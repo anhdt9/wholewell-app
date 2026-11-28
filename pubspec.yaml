@@ -14,6 +14,7 @@ workspace:
   - packages/food_library
   - packages/health_engine
   - packages/journal_db
+  - packages/platform_bridge
 
 # Lint chung cho mọi package (analysis_options.yaml ở gốc).
 dev_dependencies:

@@ -1,0 +1,74 @@
+// Định nghĩa Pigeon của platform_bridge (ADR 0009). Sửa tệp này rồi sinh lại mã:
+//   cd packages/platform_bridge && dart run pigeon --input pigeon/messages.dart && dart format lib/src/messages.g.dart
+// Mã sinh được commit; CI sinh lại và kiểm `git diff --exit-code`.
+import 'package:pigeon/pigeon.dart';
+
+@ConfigurePigeon(
+  PigeonOptions(
+    dartPackageName: 'platform_bridge',
+    dartOut: 'lib/src/messages.g.dart',
+    kotlinOut: 'android/src/main/kotlin/dev/platformbridge/platform_bridge/Messages.g.kt',
+    kotlinOptions: KotlinOptions(package: 'dev.platformbridge.platform_bridge'),
+  ),
+)
+/// Kết quả đọc khóa: có khóa, chưa có, mất vĩnh viễn (alias mất, khóa bị vô hiệu, tệp hỏng khi máy mở khóa),
+/// tạm không đọc được (máy đang khóa, lỗi khác).
+enum PbKeyStatus { present, absent, lost, unavailable }
+
+/// Tên khóa trong Android Keystore và tên tệp bản khóa trong `noBackupFilesDir`, do app quy định.
+/// Đổi một trong hai là mất dữ liệu trên máy đã cài.
+class PbKeyStoreConfig {
+  PbKeyStoreConfig({required this.alias, required this.fileName});
+  String alias;
+  String fileName;
+}
+
+class PbKeyReadReply {
+  PbKeyReadReply({required this.status, this.key});
+  PbKeyStatus status;
+
+  /// Khóa 32 byte khi [status] là `present`.
+  Uint8List? key;
+}
+
+class PbPickedFile {
+  PbPickedFile({required this.name, required this.bytes});
+  String name;
+  Uint8List bytes;
+}
+
+/// Khóa an toàn: khóa 32 byte do Dart tạo, mã hóa bằng khóa AES-256-GCM trong Android Keystore
+/// (`setUnlockedDeviceRequired`). Thao tác chạy tuần tự trên một luồng nền. Không ghi khóa ra log.
+@HostApi()
+abstract class SecureKeyApi {
+  @async
+  PbKeyReadReply read(PbKeyStoreConfig config);
+
+  /// Lỗi `exists` khi đã có bản khóa (không bao giờ ghi đè), `bad_key` khi khóa không đủ 32 byte.
+  @async
+  void create(PbKeyStoreConfig config, Uint8List key);
+
+  @async
+  void delete(PbKeyStoreConfig config);
+
+  @async
+  bool isDeviceUnlocked();
+}
+
+/// Lưu, chọn tệp qua bộ chọn của hệ thống (Storage Access Framework), không cần quyền bộ nhớ.
+@HostApi()
+abstract class FileAccessApi {
+  /// Tên tệp đã lưu, hoặc null khi người dùng hủy. Lỗi `busy`, `no_file_picker`, `write_failed`.
+  @async
+  String? saveFile(String suggestedName, String mimeType, Uint8List bytes);
+
+  /// Tệp đã chọn (tối đa 50 MB), hoặc null khi người dùng hủy. Lỗi `busy`, `no_file_picker`, `read_failed`.
+  @async
+  PbPickedFile? pickFile();
+}
+
+/// Mở màn cài đặt của app trong hệ thống.
+@HostApi()
+abstract class SystemSettingsApi {
+  void openAppSettings();
+}

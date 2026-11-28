@@ -1,23 +1,28 @@
 import 'package:flutter/services.dart';
 import 'package:journal_db/journal_db.dart';
+import 'package:platform_bridge/platform_bridge.dart';
 
-/// [SecureKeyStore] trên Android: Keystore với `setUnlockedDeviceRequired`
-/// (android/app/src/main/kotlin/vn/wholewell/app/DbKeyStore.kt).
+/// Alias khóa trong Android Keystore và tên tệp bản khóa trong `noBackupFilesDir` của WholeWell.
+/// **Không bao giờ đổi:** đổi là mất CSDL trên máy đã cài (refactor-plan ADR 0009, PR 4a).
+const wholewellKeyAlias = 'wholewell_db_wrap_v1';
+const wholewellKeyFileName = 'wholewell_db_key.bin';
+
+/// [SecureKeyStore] trên Android qua plugin `platform_bridge` (Keystore với `setUnlockedDeviceRequired`).
 ///
 /// Khóa không được ghi ra log; lỗi kênh không mang khóa.
 class AndroidDbKeyStore implements SecureKeyStore {
-  static const _channel = MethodChannel('vn.wholewell.app/db_key');
-
   const AndroidDbKeyStore();
+
+  static PbKeyStoreConfig get _config => PbKeyStoreConfig(alias: wholewellKeyAlias, fileName: wholewellKeyFileName);
 
   @override
   Future<KeyReadResult> readDbKey() async {
     try {
-      final m = await _channel.invokeMapMethod<String, Object?>('read');
-      return switch (m?['status']) {
-        'present' => KeyPresent(m!['key']! as Uint8List),
-        'absent' => const KeyAbsent(),
-        'lost' => const KeyLost(),
+      final r = await SecureKeyApi().read(_config);
+      return switch (r.status) {
+        PbKeyStatus.present when r.key != null => KeyPresent(r.key!),
+        PbKeyStatus.absent => const KeyAbsent(),
+        PbKeyStatus.lost => const KeyLost(),
         _ => const KeyUnavailable(),
       };
     } on Object {
@@ -29,7 +34,7 @@ class AndroidDbKeyStore implements SecureKeyStore {
   Future<Uint8List> createDbKey() async {
     final key = generateDbKey();
     try {
-      await _channel.invokeMethod<void>('create', {'key': key});
+      await SecureKeyApi().create(_config, key);
     } on PlatformException catch (e) {
       if (e.code == 'exists') throw const KeyAlreadyExistsException();
       throw StateError('Không tạo được khóa (${e.code})');
@@ -40,7 +45,7 @@ class AndroidDbKeyStore implements SecureKeyStore {
   @override
   Future<void> deleteDbKey() async {
     try {
-      await _channel.invokeMethod<void>('delete');
+      await SecureKeyApi().delete(_config);
     } on PlatformException catch (e) {
       throw StateError('Không xóa được khóa (${e.code})');
     }
@@ -49,7 +54,7 @@ class AndroidDbKeyStore implements SecureKeyStore {
   @override
   Future<bool> isDeviceUnlocked() async {
     try {
-      return await _channel.invokeMethod<bool>('isDeviceUnlocked') ?? false;
+      return await SecureKeyApi().isDeviceUnlocked();
     } on Object {
       return false;
     }

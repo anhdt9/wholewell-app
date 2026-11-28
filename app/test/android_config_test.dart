@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wholewell/platform/android_db_key_store.dart';
 
 // Cấu hình Android và phụ thuộc của CSDL mã hóa (docs/specs/encrypted-db.md, Tiêu chí đạt).
 void main() {
@@ -35,14 +36,25 @@ void main() {
     }
   });
 
+  test('alias và tên tệp khóa của WholeWell không bao giờ đổi (đổi là mất CSDL trên máy đã cài)', () {
+    // Giá trị từ DbKeyStore.kt trước PR 4a; plugin platform_bridge nhận chúng làm tham số.
+    expect(wholewellKeyAlias, 'wholewell_db_wrap_v1');
+    expect(wholewellKeyFileName, 'wholewell_db_key.bin');
+    final src = File('lib/platform/android_db_key_store.dart').readAsStringSync();
+    expect(src, contains('PbKeyStoreConfig(alias: wholewellKeyAlias, fileName: wholewellKeyFileName)'));
+  });
+
   test('minSdk = 28 (setUnlockedDeviceRequired)', () {
     final g = File('android/app/build.gradle.kts').readAsStringSync();
     expect(RegExp(r'^\s*minSdk = 28\s*$', multiLine: true).hasMatch(g), isTrue);
   });
 
   test('khóa Android dùng setUnlockedDeviceRequired, không dùng flutter_secure_storage', () {
-    final kt = File('android/app/src/main/kotlin/vn/wholewell/app/DbKeyStore.kt').readAsStringSync();
+    final kt = File(
+      '../packages/platform_bridge/android/src/main/kotlin/dev/platformbridge/platform_bridge/SecureKeyHost.kt',
+    ).readAsStringSync();
     expect(kt, contains('setUnlockedDeviceRequired(true)'));
+    expect(kt, contains('noBackupFilesDir'));
     expect(kt, isNot(contains('Log.')));
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, isNot(contains('flutter_secure_storage')));

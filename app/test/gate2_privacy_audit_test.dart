@@ -52,12 +52,12 @@ void main() {
         expect(manifest.contains(forbiddenPerm), isFalse, reason: 'Không xin quyền $forbiddenPerm');
       }
 
+      // Kotlin của app và của plugin platform_bridge (khóa CSDL, lưu/chọn tệp; PR 4a).
       final kotlinFiles =
-          Directory('android/app/src/main/kotlin')
-              .listSync(recursive: true)
-              .whereType<File>()
-              .where((f) => f.path.endsWith('.kt'))
-              .toList()
+          [
+              Directory('android/app/src/main/kotlin'),
+              Directory('../packages/platform_bridge/android/src/main/kotlin'),
+            ].expand((d) => d.listSync(recursive: true)).whereType<File>().where((f) => f.path.endsWith('.kt')).toList()
             ..sort((a, b) => a.path.compareTo(b.path));
       final basenames = kotlinFiles.map((f) => f.uri.pathSegments.last).toSet();
       expect(
@@ -68,9 +68,10 @@ void main() {
           'ReminderLogic.kt',
           'ReminderReceiver.kt',
           'ReminderScheduler.kt',
-          'BackupFileChannel.kt',
+          'FileAccessHost.kt',
           'DbKeyRules.kt',
-          'DbKeyStore.kt',
+          'SecureKeyHost.kt',
+          'PlatformBridgePlugin.kt',
         ]),
       );
 
@@ -118,7 +119,9 @@ void main() {
       expect(reminderLogic.toLowerCase(), isNot(contains('productname')));
       expect(reminderLogic.toLowerCase(), isNot(contains('nutrient')));
 
-      final dbKeyStore = File('android/app/src/main/kotlin/vn/wholewell/app/DbKeyStore.kt').readAsStringSync();
+      final dbKeyStore = File(
+        '../packages/platform_bridge/android/src/main/kotlin/dev/platformbridge/platform_bridge/SecureKeyHost.kt',
+      ).readAsStringSync();
       expect(dbKeyStore, contains('setUnlockedDeviceRequired(true)'));
       expect(dbKeyStore, contains('noBackupFilesDir'));
     });
