@@ -2,7 +2,6 @@
 library;
 
 import 'package:health_engine/health_engine.dart';
-import 'package:journal_db/journal_db.dart';
 
 import 'models.dart';
 
@@ -25,7 +24,7 @@ abstract interface class FoodLibraryRepository {
 List<IntakeLine> computeFoodIntakeLines(FoodDetail food, double grams, {required ReferencePack pack}) {
   if (grams <= 0) throw ArgumentError.value(grams, 'grams', 'Khối lượng phải > 0');
   final scale = grams / 100.0;
-  final dfeFactor = pack.unitConversions['folicAcid_ug_to_ug_DFE'] ?? 1.7;
+  final dfeFactor = pack.folicAcidToDfe;
   final out = <IntakeLine>[];
   for (final n in food.nutrientsPer100g) {
     // `totalSugar` chỉ dùng để hiển thị thông tin món, không đưa vào tính toán của engine.

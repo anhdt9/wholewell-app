@@ -241,7 +241,7 @@ class LabelFoodBuilder {
       );
     }
 
-    final dfeFactor = pack.unitConversions['folicAcid_ug_to_ug_DFE'] ?? 1.7;
+    final dfeFactor = pack.folicAcidToDfe;
 
     for (final m in draft.micros) {
       if (m.labelAmount <= 0) continue;

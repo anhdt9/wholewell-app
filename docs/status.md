@@ -141,7 +141,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Không làm SHA-256 trong `Isolate.run`** (khác plan): đo thấy chậm hơn ~35 ms do dựng isolate, không có lợi vì băm bất đồng bộ theo khối vốn không chặn giao diện.
     - **Chưa đo được trên máy:** lần mở đầu (phải xóa dữ liệu app), gõ tìm món/DSLD (cần điều khiển giao diện, chờ bản dev ở PR 0f để thử an toàn).
     - **Đề xuất (cần duyệt vì đổi hành vi màn Ghi món):** không chờ thư viện món trước khi hiện Hôm nay (như thư viện DSLD), bớt thêm ~160 ms; màn Ghi món cần trạng thái "đang chuẩn bị thư viện".
-27. **Build và phát hành (PR 0f, hạ tầng, không cần đặc tả)** (**PR #52 đã gộp** 29/11/2026; CI sau khi gộp hỏng ở bước lint vital của bản release: lint tự sập với `NoSuchMethodError` khi đọc mã nguồn plugin `image_picker_android`; PR sửa tắt `lint.checkReleaseBuilds`):
+27. **Build và phát hành (PR 0f, hạ tầng, không cần đặc tả)** (**PR #52 đã gộp** 29/11/2026; CI sau khi gộp hỏng ở bước lint vital của bản release: lint tự sập với `NoSuchMethodError` khi đọc mã nguồn plugin `image_picker_android`; PR #53 tắt `lint.checkReleaseBuilds`, đã gộp):
     - Flavor `dev` (`vn.wholewell.app.dev`, "WholeWell Dev") và `prod` (`vn.wholewell.app`, "WholeWell"); `default-flavor: dev` trong `app/pubspec.yaml`, nên `flutter run`/`flutter build` không ghi flavor là bản dev (dữ liệu, khóa Keystore riêng). Tên app lấy từ `@string/app_name` theo flavor.
     - Ký bản release: biến môi trường `WW_KEYSTORE_PATH`, `WW_KEYSTORE_PASSWORD`, `WW_KEY_ALIAS`, `WW_KEY_PASSWORD` (CI) hoặc `app/android/key.properties` (máy dev, không commit); thiếu thì ký bằng khóa debug như trước.
     - `release.yml`: lấy khóa từ secrets (`WW_KEYSTORE_BASE64` và 3 secret trên), thiếu thì dừng; build prod với `--obfuscate --split-debug-info`, lưu symbol thành artifact 90 ngày; kiểm APK không ký bằng khóa debug.
@@ -153,6 +153,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       3. Trong cùng dự án Google Cloud của web client hiện tại: Android OAuth client `vn.wholewell.app` với SHA-1 của khóa tải lên (sau này thêm SHA-1 khóa Play App Signing); Android OAuth client `vn.wholewell.app.dev` với SHA-1 khóa debug của máy dev (`22:67:58:F9:82:63:E3:8A:9F:16:0D:26:59:D5:77:C0:ED:18:A5:91`). Giữ client cũ (`vn.wholewell.app` + SHA-1 khóa debug) tới khi chuyển xong.
       4. Bản `vn.wholewell.app` đang cài ký bằng khóa debug nên không cài đè được bằng bản ký khóa tải lên: tạo `.wwbackup` trong app, gỡ app, cài bản mới, khôi phục. Chưa làm bước này thì đừng đặt `key.properties` trên máy dev.
     - APK dev build trên CI ký bằng khóa debug ngẫu nhiên của máy CI nên đăng nhập Drive không chạy; thử Drive ở bản dev thì build trên máy dev.
+28. **Engine: dòng nạp và phạm vi giới hạn an toàn (PR 2, không cần đặc tả, có ca golden)** (nhánh `engine/intake-line-ul`):
+    - `IntakeLine` chuyển từ `journal_db` sang `health_engine` (`intake_line.dart`); `food_library` bỏ phụ thuộc `journal_db`.
+    - `itemFromLines`: một quy tắc gom dòng thành mục duy nhất, dùng cho nhật ký (`journal_db`) và cờ vượt giới hạn theo lịch. **Sửa lỗi tính thiếu:** cờ theo lịch trước chỉ cộng `ulAmounts`, bỏ sót dòng cùng chất không ghi `ulAmounts` (vd. hai dòng vitamin E, một dòng có lượng tính giới hạn riêng: đúng 35, cũ 15).
+    - `linesTouchUl`: phản hồi sau khi ghi ("… vẫn vượt giới hạn") xét theo khóa giới hạn và phạm vi nguồn của chất, bỏ chỗ viết cứng `retinol`/`folicAcid` (điều kiện cũ trùng vế đầu, không có tác dụng). Đổi hành vi nhỏ: ghi thức ăn chứa magie hay vitamin E tự nhiên không còn kèm câu "vẫn vượt giới hạn" của chất đó, vì thức ăn không tính vào giới hạn của hai chất này.
+    - `ReferencePack.folicAcidToDfe`: gói thiếu hệ số thì lỗi khi đọc; bỏ 2 chỗ `?? 1.7` (thư viện món, món theo nhãn).
+    - `tools/reference_engine.py`: `item_from_lines`, `lines_touch_ul`; 5 ca gom dòng, 10 ca phạm vi trong `cases.json`; test Dart so từng ca.
 
 ## Để sau MVP (giai đoạn 2)
 

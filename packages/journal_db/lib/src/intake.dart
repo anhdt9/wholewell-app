@@ -53,34 +53,15 @@ IntakeItem _buildItem(
   bool addedSugarKnown,
   String entryId,
   List<IntakeLine> groupLines,
-) {
-  final amounts = <String, double>{};
-  final ulKeys = <String>{};
-  for (final l in groupLines) {
-    for (final e in l.amounts.entries) {
-      amounts[e.key] = (amounts[e.key] ?? 0) + e.value;
-    }
-    if (l.ulAmounts != null && l.ulAmounts!.isNotEmpty) {
-      ulKeys.addAll(l.ulAmounts!.keys);
-    }
-  }
-  Map<String, double>? ulNutrients;
-  if (ulKeys.isNotEmpty) {
-    ulNutrients = {
-      for (final k in ulKeys) k: groupLines.fold(0.0, (s, l) => s + (l.ulAmounts?[k] ?? l.amounts[k] ?? 0.0)),
-    };
-  }
-  return IntakeItem(
-    label: label,
-    source: source,
-    meal: meal,
-    at: at,
-    addedSugarKnown: addedSugarKnown,
-    entryId: entryId,
-    nutrients: amounts,
-    ulNutrients: ulNutrients,
-  );
-}
+) => itemFromLines(
+  label: label,
+  source: source,
+  lines: groupLines,
+  meal: meal,
+  at: at,
+  addedSugarKnown: addedSugarKnown,
+  entryId: entryId,
+);
 
 List<IntakeItem> intakeItemsOfFood(FoodEntry f) {
   if (f.lines.isEmpty && !f.addedSugarKnown) {

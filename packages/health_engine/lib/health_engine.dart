@@ -4,6 +4,7 @@ library;
 export 'src/assessment.dart';
 export 'src/dri.dart';
 export 'src/energy.dart';
+export 'src/intake_line.dart';
 export 'src/models.dart';
 export 'src/reference_pack.dart';
 export 'src/schedule.dart';

@@ -137,6 +137,46 @@ def amount_for_ul(d, items):
     return s
 
 
+def _in_ul_scope(scope, src):
+    return {"total": True, "supplement": src == "supplement",
+            "synthetic": src in ("supplement", "fortified")}[scope]
+
+
+def item_from_lines(label, source, lines):
+    """Gom các dòng cùng nguồn thành một mục (giống itemFromLines của Dart, PR 2).
+
+    ulN chỉ có với khóa mà ít nhất một dòng ghi ulAmounts; mỗi khóa cộng ulAmounts của dòng có ghi
+    và amounts của dòng không ghi (không bỏ sót dòng nào).
+    """
+    assert all(l["source"] == source for l in lines)
+    n = {}
+    ul_keys = []
+    for l in lines:
+        for k, v in l["amounts"].items():
+            n[k] = n.get(k, 0.0) + v
+        for k in (l.get("ulAmounts") or {}):
+            if k not in ul_keys:
+                ul_keys.append(k)
+    ul_n = None
+    if ul_keys:
+        ul_n = {k: sum((l.get("ulAmounts") or {}).get(k, l["amounts"].get(k, 0.0)) for l in lines) for k in ul_keys}
+    return {"label": label, "source": source, "n": n, "ulN": ul_n}
+
+
+def lines_touch_ul(nid, lines, pack=PACK):
+    """Các dòng có đổi lượng tính giới hạn của chất nid không (theo ulKey và phạm vi nguồn)."""
+    d = _nut_map(pack).get(nid)
+    if d is None:
+        return False
+    key = d.get("ulKey") or d["id"]
+    for l in lines:
+        if not _in_ul_scope(d["ulScope"], l["source"]):
+            continue
+        if (l.get("ulAmounts") or {}).get(key, l["amounts"].get(key, 0.0)) > 0:
+            return True
+    return False
+
+
 def ul_flags(p, days, kind="daily", pack=PACK):
     if kind == "sevenDayAverage":
         days = [d for d in days if len(d) > 0]
@@ -1025,6 +1065,33 @@ WINDOW_MATCH_CASES = [
 ]
 
 
+def _ln(source, amounts, ul=None):
+    return {"source": source, "amounts": amounts, "ulAmounts": ul}
+
+
+# Gom dòng thành mục (PR 2). "mixed_ul_vitE": cách gom cũ của cờ theo lịch chỉ cộng ulAmounts (ra 15, tính thiếu).
+ITEM_CASES = [
+    ("mixed_ul_vitE", "supplement", [_ln("supplement", {"vitE": 10.0}, {"vitE": 15.0}), _ln("supplement", {"vitE": 20.0})]),
+    ("no_ul", "supplement", [_ln("supplement", {"calcium": 500.0}), _ln("supplement", {"calcium": 100.0, "vitD": 10.0})]),
+    ("folic_two_lines", "fortified", [_ln("fortified", {"folate": 680.0, "folicAcid": 400.0}), _ln("fortified", {"folate": 100.0})]),
+    ("ul_only_key", "supplement", [_ln("supplement", {}, {"magnesium": 50.0}), _ln("supplement", {"magnesium": 100.0})]),
+    ("empty", "food", []),
+]
+
+# Dòng vừa ghi có đổi lượng tính giới hạn của chất không (thay chỗ viết cứng retinol/folicAcid ở app).
+TOUCH_CASES = [
+    ("vitA_food_betacarotene_only", "vitA", [_ln("food", {"vitA": 300.0})]),
+    ("vitA_supplement_retinol", "vitA", [_ln("supplement", {"vitA": 300.0, "retinol": 300.0})]),
+    ("magnesium_food", "magnesium", [_ln("food", {"magnesium": 120.0})]),
+    ("magnesium_supplement", "magnesium", [_ln("supplement", {"magnesium": 120.0})]),
+    ("folate_natural_food", "folate", [_ln("food", {"folate": 200.0})]),
+    ("folate_fortified_folic", "folate", [_ln("fortified", {"folate": 340.0, "folicAcid": 200.0})]),
+    ("vitE_food", "vitE", [_ln("food", {"vitE": 5.0})]),
+    ("vitE_supplement_ul_only", "vitE", [_ln("supplement", {}, {"vitE": 15.0})]),
+    ("calcium_food", "calcium", [_ln("food", {"calcium": 300.0})]),
+    ("unknown_nutrient", "khong_co", [_ln("supplement", {"calcium": 1.0})]),
+]
+
 SANITY_CASES = [
     ("vitD_normal_ug", "man30", {"nutrientId": "vitD", "source": "supplement", "form": "unknown", "amount": 25, "unit": "ug"}),
     ("vitD_mistake_mg", "man30", {"nutrientId": "vitD", "source": "supplement", "form": "unknown", "amount": 25, "unit": "mg"}),
@@ -1042,11 +1109,13 @@ def main():
         "workoutSets": WORKOUT_SETS,
         "extendedUnitConversions": EXTENDED_PACK["unitConversions"],
         "lineCases": [{"name": n, "extended": ext, "input": inp} for n, ext, inp in LINE_CASES],
+        "itemCases": [{"name": n, "source": src, "lines": ls} for n, src, ls in ITEM_CASES],
+        "touchCases": [{"name": n, "nutrientId": nid, "lines": ls} for n, nid, ls in TOUCH_CASES],
         "expect": {
             "eer": {}, "group": {}, "targets": {}, "uls": {}, "ulDay": {}, "macros": {},
             "sugar": {}, "ulAvg": {}, "activity": {}, "workoutKcal": {},
             "dailyReport": {}, "averageReport": {}, "convertLine": {}, "sanityCheck": {},
-            "scheduleRules": {}, "windowMatch": {},
+            "scheduleRules": {}, "windowMatch": {}, "itemFromLines": {}, "linesTouchUl": {},
         },
         "sanityCases": [{"name": n, "profile": p, "input": inp} for n, p, inp in SANITY_CASES],
         "scheduleRuleCases": [{"name": n, "mealTimes": m, "doses": d} for n, m, d in SCHEDULE_RULE_CASES],
@@ -1100,6 +1169,10 @@ def main():
         ex["sanityCheck"][sname] = check_ingredient_sanity(PROFILES[pname], inp, PACK)
     for rname, meal_t, doses in SCHEDULE_RULE_CASES:
         ex["scheduleRules"][rname] = evaluate_schedule_rules(meal_t, doses, PACK)
+    for iname, src, ls in ITEM_CASES:
+        ex["itemFromLines"][iname] = item_from_lines(iname, src, ls)
+    for tname, nid, ls in TOUCH_CASES:
+        ex["linesTouchUl"][tname] = lines_touch_ul(nid, ls)
     for wname, dt, pid, cands in WINDOW_MATCH_CASES:
         ex["windowMatch"][wname] = match_dose_to_schedule_window(dt, pid, cands)
 

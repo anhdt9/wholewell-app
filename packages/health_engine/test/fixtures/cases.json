@@ -1083,6 +1083,231 @@
    }
   }
  ],
+ "itemCases": [
+  {
+   "name": "mixed_ul_vitE",
+   "source": "supplement",
+   "lines": [
+    {
+     "source": "supplement",
+     "amounts": {
+      "vitE": 10.0
+     },
+     "ulAmounts": {
+      "vitE": 15.0
+     }
+    },
+    {
+     "source": "supplement",
+     "amounts": {
+      "vitE": 20.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "no_ul",
+   "source": "supplement",
+   "lines": [
+    {
+     "source": "supplement",
+     "amounts": {
+      "calcium": 500.0
+     },
+     "ulAmounts": null
+    },
+    {
+     "source": "supplement",
+     "amounts": {
+      "calcium": 100.0,
+      "vitD": 10.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "folic_two_lines",
+   "source": "fortified",
+   "lines": [
+    {
+     "source": "fortified",
+     "amounts": {
+      "folate": 680.0,
+      "folicAcid": 400.0
+     },
+     "ulAmounts": null
+    },
+    {
+     "source": "fortified",
+     "amounts": {
+      "folate": 100.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "ul_only_key",
+   "source": "supplement",
+   "lines": [
+    {
+     "source": "supplement",
+     "amounts": {},
+     "ulAmounts": {
+      "magnesium": 50.0
+     }
+    },
+    {
+     "source": "supplement",
+     "amounts": {
+      "magnesium": 100.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "empty",
+   "source": "food",
+   "lines": []
+  }
+ ],
+ "touchCases": [
+  {
+   "name": "vitA_food_betacarotene_only",
+   "nutrientId": "vitA",
+   "lines": [
+    {
+     "source": "food",
+     "amounts": {
+      "vitA": 300.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "vitA_supplement_retinol",
+   "nutrientId": "vitA",
+   "lines": [
+    {
+     "source": "supplement",
+     "amounts": {
+      "vitA": 300.0,
+      "retinol": 300.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "magnesium_food",
+   "nutrientId": "magnesium",
+   "lines": [
+    {
+     "source": "food",
+     "amounts": {
+      "magnesium": 120.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "magnesium_supplement",
+   "nutrientId": "magnesium",
+   "lines": [
+    {
+     "source": "supplement",
+     "amounts": {
+      "magnesium": 120.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "folate_natural_food",
+   "nutrientId": "folate",
+   "lines": [
+    {
+     "source": "food",
+     "amounts": {
+      "folate": 200.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "folate_fortified_folic",
+   "nutrientId": "folate",
+   "lines": [
+    {
+     "source": "fortified",
+     "amounts": {
+      "folate": 340.0,
+      "folicAcid": 200.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "vitE_food",
+   "nutrientId": "vitE",
+   "lines": [
+    {
+     "source": "food",
+     "amounts": {
+      "vitE": 5.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "vitE_supplement_ul_only",
+   "nutrientId": "vitE",
+   "lines": [
+    {
+     "source": "supplement",
+     "amounts": {},
+     "ulAmounts": {
+      "vitE": 15.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "calcium_food",
+   "nutrientId": "calcium",
+   "lines": [
+    {
+     "source": "food",
+     "amounts": {
+      "calcium": 300.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  },
+  {
+   "name": "unknown_nutrient",
+   "nutrientId": "khong_co",
+   "lines": [
+    {
+     "source": "supplement",
+     "amounts": {
+      "calcium": 1.0
+     },
+     "ulAmounts": null
+    }
+   ]
+  }
+ ],
  "expect": {
   "eer": {
    "man30": {
@@ -7699,6 +7924,64 @@
     "day": "2026-11-26"
    },
    "outside_2h_window": null
+  },
+  "itemFromLines": {
+   "mixed_ul_vitE": {
+    "label": "mixed_ul_vitE",
+    "source": "supplement",
+    "n": {
+     "vitE": 30.0
+    },
+    "ulN": {
+     "vitE": 35.0
+    }
+   },
+   "no_ul": {
+    "label": "no_ul",
+    "source": "supplement",
+    "n": {
+     "calcium": 600.0,
+     "vitD": 10.0
+    },
+    "ulN": null
+   },
+   "folic_two_lines": {
+    "label": "folic_two_lines",
+    "source": "fortified",
+    "n": {
+     "folate": 780.0,
+     "folicAcid": 400.0
+    },
+    "ulN": null
+   },
+   "ul_only_key": {
+    "label": "ul_only_key",
+    "source": "supplement",
+    "n": {
+     "magnesium": 100.0
+    },
+    "ulN": {
+     "magnesium": 150.0
+    }
+   },
+   "empty": {
+    "label": "empty",
+    "source": "food",
+    "n": {},
+    "ulN": null
+   }
+  },
+  "linesTouchUl": {
+   "vitA_food_betacarotene_only": false,
+   "vitA_supplement_retinol": true,
+   "magnesium_food": false,
+   "magnesium_supplement": true,
+   "folate_natural_food": false,
+   "folate_fortified_folic": true,
+   "vitE_food": false,
+   "vitE_supplement_ul_only": true,
+   "calcium_food": true,
+   "unknown_nutrient": false
   }
  },
  "sanityCases": [
