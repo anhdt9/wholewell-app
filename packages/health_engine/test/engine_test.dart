@@ -366,6 +366,63 @@ void main() {
     });
   });
 
+  group('gom dòng thành mục và dòng có đổi lượng tính giới hạn (PR 2)', () {
+    IntakeSource srcOf(String s) => IntakeSource.values.byName(s);
+    Map<String, double> mapOf(Object? m) => {
+      for (final e in ((m as Map<String, dynamic>?) ?? const {}).entries) e.key: (e.value as num).toDouble(),
+    };
+    List<IntakeLine> linesOf(List<dynamic> raw) => [
+      for (final l in raw.cast<Map<String, dynamic>>())
+        IntakeLine(
+          source: srcOf(l['source'] as String),
+          amounts: mapOf(l['amounts']),
+          ulAmounts: l['ulAmounts'] == null ? null : mapOf(l['ulAmounts']),
+        ),
+    ];
+    void expectMap(Map<String, double>? got, Object? want, String reason) {
+      if (want == null) {
+        expect(got, isNull, reason: reason);
+        return;
+      }
+      final w = mapOf(want);
+      expect(got, isNotNull, reason: reason);
+      expect(got!.keys.toSet(), w.keys.toSet(), reason: reason);
+      for (final k in w.keys) {
+        expect(got[k], closeTo(w[k]!, 1e-9), reason: '$reason.$k');
+      }
+    }
+
+    final expectItems = expect_['itemFromLines'] as Map<String, dynamic>;
+    for (final c in (cases['itemCases'] as List).cast<Map<String, dynamic>>()) {
+      final name = c['name'] as String;
+      test('itemFromLines $name', () {
+        final got = itemFromLines(
+          label: name,
+          source: srcOf(c['source'] as String),
+          lines: linesOf(c['lines'] as List),
+        );
+        final w = expectItems[name] as Map<String, dynamic>;
+        expectMap(got.nutrients, w['n'], 'n');
+        expectMap(got.ulNutrients, w['ulN'], 'ulN');
+      });
+    }
+
+    final expectTouch = expect_['linesTouchUl'] as Map<String, dynamic>;
+    for (final c in (cases['touchCases'] as List).cast<Map<String, dynamic>>()) {
+      final name = c['name'] as String;
+      test('linesTouchUl $name', () {
+        expect(linesTouchUl(pack, c['nutrientId'] as String, linesOf(c['lines'] as List)), expectTouch[name] as bool);
+      });
+    }
+  });
+
+  test('gói thiếu hệ số đổi axit folic sang DFE thì báo lỗi khi đọc, không đoán 1,7', () {
+    final raw = jsonDecode(jsonEncode(rawPack)) as Map<String, dynamic>;
+    (raw['unitConversions'] as Map<String, dynamic>).remove('folicAcid_ug_to_ug_DFE');
+    expect(() => ReferencePack.fromJson(raw), throwsFormatException);
+    expect(pack.folicAcidToDfe, 1.7);
+  });
+
   group('đổi dòng nhãn (convertIntakeLine) và đơn vị', () {
     final conv = UnitConverter(pack);
     final extConv = UnitConverter(extendedPack);

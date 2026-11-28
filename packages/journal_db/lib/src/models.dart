@@ -82,47 +82,6 @@ String nextDay(String day) {
   return dayKey(DateTime(p[0], p[1], p[2] + 1));
 }
 
-/// Một dòng chất của một lần ghi (đặc tả encrypted-db, mục Lượng đã ghi).
-class IntakeLine {
-  final String? nutrientId;
-  final String? freeName;
-  final IntakeSource source;
-  final String? form;
-  final bool uncertain;
-  final double? labelAmount;
-  final String? labelUnit;
-
-  /// Lượng theo khóa của engine, đã đổi đơn vị và nhân số khẩu phần.
-  final Map<String, double> amounts;
-
-  /// Lượng tính giới hạn khi khác [amounts]; chỉ dùng được khi engine hỗ trợ (việc 2).
-  final Map<String, double>? ulAmounts;
-
-  const IntakeLine({
-    this.nutrientId,
-    this.freeName,
-    required this.source,
-    this.form,
-    this.uncertain = false,
-    this.labelAmount,
-    this.labelUnit,
-    required this.amounts,
-    this.ulAmounts,
-  });
-
-  IntakeLine scaled(double f) => IntakeLine(
-    nutrientId: nutrientId,
-    freeName: freeName,
-    source: source,
-    form: form,
-    uncertain: uncertain,
-    labelAmount: labelAmount,
-    labelUnit: labelUnit,
-    amounts: {for (final e in amounts.entries) e.key: e.value * f},
-    ulAmounts: ulAmounts == null ? null : {for (final e in ulAmounts!.entries) e.key: e.value * f},
-  );
-}
-
 class FoodEntryInput {
   final DateTime at;
   final Meal meal;

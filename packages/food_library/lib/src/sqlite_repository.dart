@@ -5,7 +5,6 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:health_engine/health_engine.dart';
-import 'package:journal_db/journal_db.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'models.dart';

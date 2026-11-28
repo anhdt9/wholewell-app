@@ -812,21 +812,14 @@ class DiaryController extends ChangeNotifier {
       for (final f in nextReport.ulFlags)
         if (!prevKeys.contains((f.nutrientId, f.kind))) f,
     ];
-    final addedKeys = {
-      for (final l in addedLines) ...l.amounts.keys,
-      for (final l in addedLines) ...?l.ulAmounts?.keys,
-    };
     final stillOver = <String>[];
     if (newFlags.isEmpty) {
       final seenNut = <String>{};
       for (final f in nextReport.ulFlags) {
         if (f.kind == UlFlagKind.daily && seenNut.add(f.nutrientId)) {
           final ulDef = pack.nutrients[f.nutrientId];
-          final touches =
-              addedKeys.contains(f.nutrientId) ||
-              (ulDef?.id == 'retinol' && addedKeys.contains('retinol')) ||
-              (ulDef?.id == 'folicAcid' && addedKeys.contains('folicAcid'));
-          if (touches && ulDef != null) {
+          // Theo khóa giới hạn và phạm vi nguồn của chất (engine), không viết cứng tên chất.
+          if (ulDef != null && linesTouchUl(pack, f.nutrientId, addedLines)) {
             stillOver.add('${ulDef.nameVi} vẫn vượt giới hạn: ${_qtyLabel(f.amount)} ${ulDef.unit}');
           }
         }
@@ -1391,28 +1384,17 @@ class DiaryController extends ChangeNotifier {
     for (final s in scheds) {
       final ings = _ingredientsByProduct[s.productId];
       if (ings == null || ings.isEmpty) continue;
-      final lines = buildDoseLinesFromIngredients(ings, s.servings);
-      final nuts = <String, double>{};
-      final ulNuts = <String, double>{};
-      for (final l in lines) {
-        if (l.nutrientId == null) continue;
-        l.amounts.forEach((k, v) {
-          nuts[k] = (nuts[k] ?? 0) + v;
-        });
-        l.ulAmounts?.forEach((k, v) {
-          ulNuts[k] = (ulNuts[k] ?? 0) + v;
-        });
-      }
-      if (nuts.isNotEmpty) {
-        items.add(
-          IntakeItem(
-            label: prodMap[s.productId] ?? 'Bổ sung #${s.productId}',
-            source: IntakeSource.supplement,
-            nutrients: nuts,
-            ulNutrients: ulNuts.isEmpty ? null : ulNuts,
-          ),
-        );
-      }
+      final lines = [
+        for (final l in buildDoseLinesFromIngredients(ings, s.servings))
+          if (l.nutrientId != null) l,
+      ];
+      // Một quy tắc gom duy nhất của engine: dòng không ghi lượng tính giới hạn vẫn được tính (PR 2).
+      final item = itemFromLines(
+        label: prodMap[s.productId] ?? 'Bổ sung #${s.productId}',
+        source: IntakeSource.supplement,
+        lines: lines,
+      );
+      if (item.nutrients.isNotEmpty) items.add(item);
     }
     return checkUlSchedule(pack, p, items);
   }

@@ -219,6 +219,10 @@ class ReferencePack {
   final Map<String, double> palSuggestionThresholds;
 
   final Map<String, double> unitConversions;
+
+  /// Hệ số đổi axit folic (µg) sang µg DFE (FDA, 21 CFR 101.9). Gói thiếu thì [ReferencePack.fromJson] báo lỗi,
+  /// không đoán số.
+  double get folicAcidToDfe => unitConversions['folicAcid_ug_to_ug_DFE']!;
   final double? foodBetaCaroteneIuToUgRae;
   final Map<String, VitaminEEsterDef> vitaminEEsters;
   final Map<String, Map<String, double>> compounds;
@@ -326,6 +330,9 @@ class ReferencePack {
     final pal = j['palSuggestion'] as Map<String, dynamic>;
     final epg = j['energyPerGram'] as Map<String, dynamic>;
     final uc = j['unitConversions'] as Map<String, dynamic>;
+    if (uc['folicAcid_ug_to_ug_DFE'] is! num) {
+      throw const FormatException('Gói dữ liệu thiếu unitConversions.folicAcid_ug_to_ug_DFE');
+    }
 
     final estersRaw = (uc['vitaminEEsters'] as Map<String, dynamic>?) ?? const {};
     final esters = <String, VitaminEEsterDef>{
