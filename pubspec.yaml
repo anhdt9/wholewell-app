@@ -9,6 +9,7 @@ environment:
 workspace:
   - app
   - packages/app_core
+  - packages/design_system
   - packages/dsld_library
   - packages/food_library
   - packages/health_engine

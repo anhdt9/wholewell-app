@@ -1,0 +1,20 @@
+name: design_system
+description: Khung giao diện dùng chung (token, vai trò màu, hàm dựng theme, widget và biểu đồ nhỏ). Không chứa màu hay chữ riêng của WholeWell; app truyền bảng màu vào.
+version: 0.1.0
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+  lucide_icons_flutter: ^4.0.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
