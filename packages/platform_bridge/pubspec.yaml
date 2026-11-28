@@ -1,0 +1,28 @@
+name: platform_bridge
+description: Cầu nối nền tảng dùng chung (Flutter plugin, Pigeon) cho khóa an toàn, lưu/chọn tệp, mở cài đặt. Không chứa gì riêng của app; app truyền alias và tên tệp khóa.
+version: 0.1.0
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Mã Pigeon sinh ra dùng meta (immutable, protected).
+  meta: ^1.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  pigeon: ^29.0.1
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.platformbridge.platform_bridge
+        pluginClass: PlatformBridgePlugin

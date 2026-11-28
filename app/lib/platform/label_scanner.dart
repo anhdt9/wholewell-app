@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:platform_bridge/platform_bridge.dart';
 
 class OcrImagePickResult {
   final List<String> paths;
@@ -170,8 +171,7 @@ class MlKitOcrEngine implements OcrEngine {
   @override
   Future<void> openAppSettings() async {
     try {
-      const channel = MethodChannel('vn.wholewell.app/settings');
-      await channel.invokeMethod<void>('openAppSettings');
+      await SystemSettingsApi().openAppSettings();
     } on Object {
       // Nền tảng khác Android không cần mở cài đặt hệ thống qua kênh này.
     }

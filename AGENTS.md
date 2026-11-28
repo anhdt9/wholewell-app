@@ -101,6 +101,8 @@ cd packages/food_library && dart analyze && dart test
 cd packages/dsld_library && dart analyze && dart test
 cd packages/app_core && flutter analyze && flutter test   # khung: chỉ import flutter/foundation
 cd packages/design_system && flutter analyze && flutter test   # khung: theme, widget chung; không chứa màu của app
+cd packages/platform_bridge && flutter analyze && flutter test   # khung: plugin Pigeon (khóa, tệp, cài đặt)
+# Sửa pigeon/messages.dart thì sinh lại: dart run pigeon --input pigeon/messages.dart && dart format lib/src/messages.g.dart
 
 # App (flavor mặc định là dev: app id vn.wholewell.app.dev, "WholeWell Dev", dữ liệu riêng)
 cd app && flutter analyze && flutter test && flutter run

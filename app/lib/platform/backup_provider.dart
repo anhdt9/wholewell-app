@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
+import 'package:platform_bridge/platform_bridge.dart';
 
 /// Tệp sao lưu được người dùng chọn qua SAF (hoặc bản giả trong test).
 class PickedBackupFile {
@@ -21,29 +22,19 @@ abstract interface class BackupFileProvider {
   Future<PickedBackupFile?> pickFile();
 }
 
-/// Cài đặt SAF trên Android qua `MethodChannel`.
+/// Cài đặt SAF trên Android qua plugin `platform_bridge`.
 class AndroidBackupFileProvider implements BackupFileProvider {
-  static const _channel = MethodChannel('vn.wholewell.app/backup_files');
-
   const AndroidBackupFileProvider();
 
   @override
-  Future<String?> saveFile({required String suggestedName, required String mimeType, required Uint8List bytes}) async {
-    return _channel.invokeMethod<String>('saveFile', <String, Object?>{
-      'suggestedName': suggestedName,
-      'mimeType': mimeType,
-      'bytes': bytes,
-    });
-  }
+  Future<String?> saveFile({required String suggestedName, required String mimeType, required Uint8List bytes}) =>
+      FileAccessApi().saveFile(suggestedName, mimeType, bytes);
 
   @override
   Future<PickedBackupFile?> pickFile() async {
-    final res = await _channel.invokeMapMethod<String, Object?>('pickFile');
+    final res = await FileAccessApi().pickFile();
     if (res == null) return null;
-    final bytes = res['bytes'];
-    if (bytes is! Uint8List) return null;
-    final name = res['name'] as String? ?? 'backup.wwbackup';
-    return PickedBackupFile(name: name, bytes: bytes);
+    return PickedBackupFile(name: res.name, bytes: res.bytes);
   }
 }
 

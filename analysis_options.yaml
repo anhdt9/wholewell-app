@@ -11,6 +11,8 @@ analyzer:
   exclude:
     - app/build/**
     - app/android/**
+    # Mã do Pigeon sinh (commit vào repo, CI sinh lại và so).
+    - "**/*.g.dart"
 
 # dart format (CI chạy --set-exit-if-changed).
 formatter:

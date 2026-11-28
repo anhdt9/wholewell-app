@@ -16,4 +16,4 @@ Mã Kotlin do Pigeon sinh phải nằm trong module Android. Plugin nhận alias
 
 ## Thực hiện
 
-PR 4a (`platform_bridge`), PR 4b (Pigeon riêng trong `app/`).
+`packages/platform_bridge` (khóa, lưu/chọn tệp, mở cài đặt) **đã làm** ở PR 4a (29/11/2026); PR 4b: Pigeon riêng trong `app/` (nhắc giờ, AI nhãn).

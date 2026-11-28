@@ -6,3 +6,5 @@
 .claude/settings.local.json
 tools/.cache/
 __pycache__/
+# Thư mục build của mọi package (cache test, native assets): không commit.
+build/

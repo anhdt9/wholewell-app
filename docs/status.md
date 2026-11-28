@@ -164,11 +164,16 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Đổi **toàn bộ** sang `clock.now()` trong một lần: 35 chỗ `app/lib`, 15 chỗ `journal_db/lib` (giá trị mặc định viết `() => clock.now()`, không tear-off), 17 chỗ `app/test`; thêm `clock` vào `app`, `journal_db`.
     - Test kiểm toán (`architecture_rules_test.dart`) cấm `DateTime.now`, `DateTime.timestamp` và tear-off `clock.now` trong `app/lib`, `app/test`, `packages/*/lib`; đã thử chèn vi phạm, test bắt đúng.
     - Test "P1: chạm lại tab Hôm nay…" (việc 22) vẫn dùng giờ thật qua `clock.now()` ngoài vùng giả; sửa hẳn khi viết lại bằng `fake_async` ở PR 5d.
-30. **`design_system` (PR 3b, không cần đặc tả, không đổi giao diện)** (nhánh `refactor/design-system`):
+30. **`design_system` (PR 3b, không cần đặc tả, không đổi giao diện)** (**PR #56 đã gộp** 29/11/2026, CI qua):
     - `packages/design_system`: `AppSpacing`, `AppRadius`, `tabularNumberStyle`; `DsColors` (12 vai trò màu chung: nền, bề mặt, viền, `series1–3`, `positive`, `muted`, 3 màu cảnh báo) và `DsPalette`; `buildAppTheme(brightness, palette, fontFamily, extensions)` (thân hàm chuyển nguyên từ `buildWholeWellTheme`); chuyển nguyên văn `SurfaceCard`, `EmptyState`, `ErrorState`, `LoadingSkeletonBox`, `TwoSegmentProgressBar`, `TargetRangeBar` (widget không đọc trạng thái app). Test kiểm toán: chỉ import Flutter, `material_ui`, `lucide_icons_flutter`.
     - App: `WholeWellPalette` (giá trị màu, ở lại app); `WholeWellColors` thành lớp đặt tên miền lên `DsColors` (14 tên cũ, `macroProtein` = `foodSource` = `series1`, `macroCarb` = `supplementSource` = `series2`), nên không phải sửa chỗ nào đang gọi màu; `buildWholeWellTheme` gọi `buildAppTheme`. Test `wholewell_palette_test.dart` giữ đúng 28 màu cũ (sáng, tối) và font.
     - Ở lại app vì đọc trạng thái app hoặc có chữ riêng: `CalorieText`, `EnergyArcGauge`, `StepScaffold`, `ResponsiveStatRow`, `EntryTile`, `TipCard`…
     - Golden `design_system` (sáng/tối, cỡ chữ 100% và 200%) dùng bảng màu thử riêng và font mặc định của test (package không mang font của app); job CI `design-system` có tùy chọn `update_goldens`. Tên tham số `foodAmount`/`supplementAmount` của `TwoSegmentProgressBar` giữ nguyên, đổi tên trung tính ở GĐ8.
+31. **`platform_bridge` (PR 4a, không cần đặc tả, không đổi hành vi)** (nhánh `refactor/platform-bridge`):
+    - `packages/platform_bridge`: Flutter plugin, Pigeon 29 (`pigeon/messages.dart` → `lib/src/messages.g.dart`, `Messages.g.kt`; mã sinh được commit, CI sinh lại và so). 3 API: `SecureKeyApi` (đọc, tạo, xóa khóa, máy đã mở khóa chưa), `FileAccessApi` (lưu, chọn tệp qua SAF), `SystemSettingsApi` (mở cài đặt app).
+    - Kotlin chuyển nguyên logic: `DbKeyStore` → `SecureKeyHost` (alias, tên tệp là tham số `PbKeyStoreConfig`; vẫn `noBackupFilesDir`, AES-256-GCM, `setUnlockedDeviceRequired`, chạy tuần tự trên một luồng nền, cùng mã lỗi `exists`/`bad_key`), `BackupFileChannel` → `FileAccessHost` (giữ mã yêu cầu 7101/7102, tối đa 50 MB), mở cài đặt → `SettingsHost`. `DbKeyRules` và test JVM chuyển sang module plugin.
+    - App: `AndroidDbKeyStore` truyền `wholewell_db_wrap_v1` và `wholewell_db_key.bin` (hằng `wholewellKeyAlias`, `wholewellKeyFileName`, có test khóa cứng giá trị); `AndroidBackupFileProvider` và mở cài đặt gọi plugin; `MainActivity` bỏ 3 kênh và chuyển `onActivityResult`. Luật loại khỏi sao lưu trong manifest của app giữ nguyên.
+    - Test kiểm toán quyền riêng tư quét cả Kotlin của plugin. Job CI `platform-bridge`; job `app` chạy thêm `:platform_bridge:testDebugUnitTest`.
 
 ## Để sau MVP (giai đoạn 2)
 

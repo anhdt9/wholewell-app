@@ -26,6 +26,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Không commit thư mục build (cache test, native assets)
+        run: |
+          if git ls-files | grep -E '(^|/)build/'; then
+            echo "::error::Có tệp trong thư mục build/ bị commit"; exit 1
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -111,6 +116,29 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Test app_core (Result, Command, AppException)
         working-directory: packages/app_core
+        run: |
+          flutter analyze
+          flutter test
+
+  platform-bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+      - name: Lấy phụ thuộc workspace (một lần ở gốc, đúng pubspec.lock đã commit)
+        run: flutter pub get --enforce-lockfile
+      - name: Mã Pigeon khớp định nghĩa (sinh lại rồi so, ADR 0005)
+        working-directory: packages/platform_bridge
+        run: |
+          dart run pigeon --input pigeon/messages.dart
+          dart format lib/src/messages.g.dart
+          git diff --exit-code -- .
+      - name: Test platform_bridge (phần Dart)
+        working-directory: packages/platform_bridge
         run: |
           flutter analyze
           flutter test
@@ -209,9 +237,9 @@ jobs:
           path: app/build/app/outputs/flutter-apk/app-dev-debug.apk
           retention-days: 14
           if-no-files-found: error
-      - name: Test JVM phần Kotlin (kho khóa)
+      - name: Test JVM phần Kotlin (app; kho khóa trong plugin platform_bridge)
         working-directory: app/android
-        run: ./gradlew :app:testProdDebugUnitTest --no-daemon
+        run: ./gradlew :app:testProdDebugUnitTest :platform_bridge:testDebugUnitTest --no-daemon
 
   ci-ok:
     if: always()
@@ -221,6 +249,7 @@ jobs:
       - dsld-library
       - journal-db
       - app-core
+      - platform-bridge
       - design-system
       - app
     runs-on: ubuntu-latest
