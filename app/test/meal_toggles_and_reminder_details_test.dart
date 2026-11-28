@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -142,7 +143,7 @@ void main() {
       // Món cũ từng ghi ở Bữa sáng trước khi tắt vẫn mở & sửa được ở EditFoodScreen.
       final entryId = await repo.addFood(
         FoodEntryInput(
-          at: DateTime.now(),
+          at: clock.now(),
           meal: Meal.breakfast,
           name: 'Phở sáng cũ',
           portionUnit: 'bát',
@@ -229,7 +230,7 @@ void main() {
           ),
         ],
       );
-      await state.diary.addSchedule(p1!, 480, 1, validFrom: dayKey(DateTime.now()));
+      await state.diary.addSchedule(p1!, 480, 1, validFrom: dayKey(clock.now()));
       await state.syncNotifications();
 
       expect(scheduler.syncedSlots, hasLength(1));

@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -63,7 +64,7 @@ class _AddSupplementScreenState extends State<AddSupplementScreen> {
       _nameCtrl.text = d.name ?? '';
       _oneOffMode = d.productId == null;
     } else {
-      final now = DateTime.now();
+      final now = clock.now();
       _time = TimeOfDay(hour: now.hour, minute: now.minute);
     }
   }

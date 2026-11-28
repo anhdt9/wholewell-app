@@ -1,6 +1,7 @@
 /// Các thành phần giao diện dùng chung theo `docs/design/mvp-overview.md`.
 library;
 
+import 'package:clock/clock.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -713,7 +714,7 @@ String fmtTime24(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute
 
 /// Nhãn ngày ngắn gọn ("Hôm nay", "Hôm qua", "23/11").
 String fmtShortDay(DateTime d, {DateTime? now}) {
-  final n = now ?? DateTime.now();
+  final n = now ?? clock.now();
   final today = DateTime(n.year, n.month, n.day);
   final target = DateTime(d.year, d.month, d.day);
   final diff = today.difference(target).inDays;

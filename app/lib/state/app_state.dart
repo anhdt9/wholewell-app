@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show SocketException;
 
+import 'package:clock/clock.dart';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter/foundation.dart';
 import 'package:food_library/food_library.dart';
@@ -49,7 +50,7 @@ class AppState extends ChangeNotifier {
   bool _drivePendingDeleteNeedsReauth = false;
   bool _checkingDriveState = false;
   DateTime? _backgroundedAt;
-  String _lastActiveDayKey = dayKey(DateTime.now());
+  String _lastActiveDayKey = dayKey(clock.now());
 
   AppState({
     required this.pack,
@@ -171,13 +172,13 @@ class AppState extends ChangeNotifier {
 
   /// Ghi nhận thời điểm app vào nền để kiểm tra giới hạn 5 phút khi quay lại.
   void onAppBackgrounded({DateTime? now}) {
-    _backgroundedAt ??= now ?? DateTime.now();
+    _backgroundedAt ??= now ?? clock.now();
   }
 
   /// Kiểm tra tự tăng tuổi, đưa ngày đang xem về hôm nay (nếu qua nửa đêm / nền > 5 phút)
   /// và cờ chờ xóa Drive khi app quay lại tiền cảnh.
   Future<void> onAppResume({bool atRootScreen = true, DateTime? now}) async {
-    final current = now ?? DateTime.now();
+    final current = now ?? clock.now();
     final todayStr = dayKey(current);
     final crossedMidnight = todayStr != _lastActiveDayKey;
     final bg = _backgroundedAt;
@@ -306,7 +307,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> setHideCalories(bool v) => diary.setHideCalories(v);
   Future<void> setDay(DateTime d) => diary.setDay(d);
-  Future<void> resetToToday({DateTime? now}) => setDay(now ?? DateTime.now());
+  Future<void> resetToToday({DateTime? now}) => setDay(now ?? clock.now());
   Future<void> addItem(IntakeItem it) => diary.addItem(it);
   Future<void> recordDose(String name, List<IntakeLine> lines) => diary.recordDose(name, lines);
   Future<void> removeItem(int index) => diary.removeItemByIndex(index);
@@ -574,7 +575,7 @@ class AppState extends ChangeNotifier {
       iterations: iterations,
       parallelism: parallelism,
     );
-    final n = DateTime.now();
+    final n = clock.now();
     final name =
         'wholewell-${n.year}${n.month.toString().padLeft(2, '0')}${n.day.toString().padLeft(2, '0')}-${n.hour.toString().padLeft(2, '0')}${n.minute.toString().padLeft(2, '0')}.wwbackup';
     final saved = await backupFileProvider.saveFile(
@@ -608,7 +609,7 @@ class AppState extends ChangeNotifier {
     if (repo == null) return null;
     final data = await repo.exportReadableJson();
     final encoded = const JsonEncoder.withIndent('  ').convert(data);
-    final n = DateTime.now();
+    final n = clock.now();
     final name =
         'wholewell-export-${n.year}${n.month.toString().padLeft(2, '0')}${n.day.toString().padLeft(2, '0')}.json';
     return backupFileProvider.saveFile(

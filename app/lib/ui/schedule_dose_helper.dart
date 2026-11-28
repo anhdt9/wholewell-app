@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -124,7 +125,7 @@ Future<void> showReminderQuickConfirmSheet(
 }) async {
   final state = AppScope.of(context);
   final diary = state.diary;
-  final now = nowOverride ?? DateTime.now();
+  final now = nowOverride ?? clock.now();
   final todayKey = dayKey(now);
   final prevKey = dayKey(now.subtract(const Duration(days: 1)));
 

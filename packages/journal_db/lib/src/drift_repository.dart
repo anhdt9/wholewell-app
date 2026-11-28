@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
@@ -67,7 +68,7 @@ class DriftJournalRepository implements JournalRepository {
   final _changes = StreamController<void>.broadcast();
   Future<void>? _pendingWrite;
 
-  DriftJournalRepository(this.db, {DateTime Function()? now}) : _now = now ?? DateTime.now;
+  DriftJournalRepository(this.db, {DateTime Function()? now}) : _now = now ?? (() => clock.now());
 
   @override
   Stream<void> get changes => _changes.stream;

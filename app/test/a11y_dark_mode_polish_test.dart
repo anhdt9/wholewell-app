@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
@@ -103,7 +104,7 @@ void main() {
         ingredients: const [],
         initialBoxRemaining: 10,
       );
-      final nowMinutes = DateTime.now().hour * 60 + DateTime.now().minute;
+      final nowMinutes = clock.now().hour * 60 + clock.now().minute;
       await state.diary.addSchedule(pid!, nowMinutes, 1, validFrom: dayKey(state.day));
 
       await pumpApp(tester, state, const HomeScreen(), brightness: Brightness.dark, textScale: 2.0);

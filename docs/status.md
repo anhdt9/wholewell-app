@@ -153,12 +153,17 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       3. Trong cùng dự án Google Cloud của web client hiện tại: Android OAuth client `vn.wholewell.app` với SHA-1 của khóa tải lên (sau này thêm SHA-1 khóa Play App Signing); Android OAuth client `vn.wholewell.app.dev` với SHA-1 khóa debug của máy dev (`22:67:58:F9:82:63:E3:8A:9F:16:0D:26:59:D5:77:C0:ED:18:A5:91`). Giữ client cũ (`vn.wholewell.app` + SHA-1 khóa debug) tới khi chuyển xong.
       4. Bản `vn.wholewell.app` đang cài ký bằng khóa debug nên không cài đè được bằng bản ký khóa tải lên: tạo `.wwbackup` trong app, gỡ app, cài bản mới, khôi phục. Chưa làm bước này thì đừng đặt `key.properties` trên máy dev.
     - APK dev build trên CI ký bằng khóa debug ngẫu nhiên của máy CI nên đăng nhập Drive không chạy; thử Drive ở bản dev thì build trên máy dev.
-28. **Engine: dòng nạp và phạm vi giới hạn an toàn (PR 2, không cần đặc tả, có ca golden)** (nhánh `engine/intake-line-ul`):
+28. **Engine: dòng nạp và phạm vi giới hạn an toàn (PR 2, không cần đặc tả, có ca golden)** (**PR #54 đã gộp** 29/11/2026, CI qua):
     - `IntakeLine` chuyển từ `journal_db` sang `health_engine` (`intake_line.dart`); `food_library` bỏ phụ thuộc `journal_db`.
     - `itemFromLines`: một quy tắc gom dòng thành mục duy nhất, dùng cho nhật ký (`journal_db`) và cờ vượt giới hạn theo lịch. **Sửa lỗi tính thiếu:** cờ theo lịch trước chỉ cộng `ulAmounts`, bỏ sót dòng cùng chất không ghi `ulAmounts` (vd. hai dòng vitamin E, một dòng có lượng tính giới hạn riêng: đúng 35, cũ 15).
     - `linesTouchUl`: phản hồi sau khi ghi ("… vẫn vượt giới hạn") xét theo khóa giới hạn và phạm vi nguồn của chất, bỏ chỗ viết cứng `retinol`/`folicAcid` (điều kiện cũ trùng vế đầu, không có tác dụng). Đổi hành vi nhỏ: ghi thức ăn chứa magie hay vitamin E tự nhiên không còn kèm câu "vẫn vượt giới hạn" của chất đó, vì thức ăn không tính vào giới hạn của hai chất này.
     - `ReferencePack.folicAcidToDfe`: gói thiếu hệ số thì lỗi khi đọc; bỏ 2 chỗ `?? 1.7` (thư viện món, món theo nhãn).
     - `tools/reference_engine.py`: `item_from_lines`, `lines_touch_ul`; 5 ca gom dòng, 10 ca phạm vi trong `cases.json`; test Dart so từng ca.
+29. **`app_core` và đồng hồ (PR 3a, không cần đặc tả, không đổi hành vi)** (nhánh `refactor/app-core-clock`):
+    - `packages/app_core` (Flutter package, chỉ import `flutter/foundation`, có test kiểm toán): `Result<T>` (`Ok`/`Err`, tên `Err` để không trùng `Error` của `dart:core`), `Command0`/`Command1` (chống chạy chồng, không báo sau `dispose`), `sealed class AppException` (5 loại; `kind` thay `runtimeType` vì obfuscate). Job CI `app-core`.
+    - Đổi **toàn bộ** sang `clock.now()` trong một lần: 35 chỗ `app/lib`, 15 chỗ `journal_db/lib` (giá trị mặc định viết `() => clock.now()`, không tear-off), 17 chỗ `app/test`; thêm `clock` vào `app`, `journal_db`.
+    - Test kiểm toán (`architecture_rules_test.dart`) cấm `DateTime.now`, `DateTime.timestamp` và tear-off `clock.now` trong `app/lib`, `app/test`, `packages/*/lib`; đã thử chèn vi phạm, test bắt đúng.
+    - Test "P1: chạm lại tab Hôm nay…" (việc 22) vẫn dùng giờ thật qua `clock.now()` ngoài vùng giả; sửa hẳn khi viết lại bằng `fake_async` ở PR 5d.
 
 ## Để sau MVP (giai đoạn 2)
 

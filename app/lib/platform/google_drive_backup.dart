@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:http/http.dart' as http;
@@ -155,7 +156,7 @@ class GoogleDriveBackupProvider implements BackupProvider {
   static CloudBackupInfo _toInfo(drive.File f) => CloudBackupInfo(
     id: f.id ?? '',
     name: f.name ?? 'wholewell.wwbackup',
-    modifiedAt: (f.modifiedTime ?? DateTime.now()).toLocal(),
+    modifiedAt: (f.modifiedTime ?? clock.now()).toLocal(),
     sizeBytes: int.tryParse(f.size ?? '') ?? 0,
   );
 
@@ -184,7 +185,7 @@ class GoogleDriveBackupProvider implements BackupProvider {
 
   @override
   Future<CloudBackupInfo> upload(Uint8List encryptedBackupBytes) => _withDrive((api) async {
-    final n = DateTime.now().toUtc();
+    final n = clock.now().toUtc();
     String p2(int v) => v.toString().padLeft(2, '0');
     final fileName =
         'wholewell-${n.year}${p2(n.month)}${p2(n.day)}-${p2(n.hour)}${p2(n.minute)}${p2(n.second)}.wwbackup';

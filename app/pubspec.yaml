@@ -13,6 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.11.1
+  clock: ^1.1.3
   health_engine:
     path: ../packages/health_engine
   journal_db:

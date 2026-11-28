@@ -16,4 +16,4 @@ UI tự chọn lời hiển thị
 
 ## Thực hiện
 
-PR 3a (`app_core`); repository trả `Result` từ GĐ5.
+`Result`, `sealed class AppException` (`StorageException`, `ValidationException`, `PermissionException`, `UnavailableException`, `UnknownException`) **đã có** trong `packages/app_core` (PR 3a, 29/11/2026); repository trả `Result` từ GĐ5.

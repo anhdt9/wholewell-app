@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 
 /// Tệp sao lưu được người dùng chọn qua SAF (hoặc bản giả trong test).
@@ -242,7 +243,7 @@ class FakeBackupProvider implements BackupProvider {
     final info = CloudBackupInfo(
       id: id ?? 'fake-cloud-$idx',
       name: name ?? 'wholewell-backup-$idx.wwbackup',
-      modifiedAt: modifiedAt ?? DateTime.now(),
+      modifiedAt: modifiedAt ?? clock.now(),
       sizeBytes: bytes.length,
     );
     _records.insert(0, _FakeBackupRecord(info, Uint8List.fromList(bytes)));
@@ -269,7 +270,7 @@ class FakeBackupProvider implements BackupProvider {
     final info = CloudBackupInfo(
       id: 'fake-cloud-$idx',
       name: 'wholewell-backup-$idx.wwbackup',
-      modifiedAt: DateTime.now().add(Duration(milliseconds: idx)),
+      modifiedAt: clock.now().add(Duration(milliseconds: idx)),
       sizeBytes: copy.length,
     );
     _records.insert(0, _FakeBackupRecord(info, copy));

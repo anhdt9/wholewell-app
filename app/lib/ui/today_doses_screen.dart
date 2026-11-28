@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +28,7 @@ class TodayDosesScreen extends StatelessWidget {
     final doseMap = {for (final d in diary.actualTodayDoses) d.id: d};
     final prodMap = {for (final s in diary.allProducts) s.product.id: s.product};
     final notices = diary.scheduleNotices(overrideSchedules: schedules);
-    final now = nowOverride ?? DateTime.now();
+    final now = nowOverride ?? clock.now();
     final todayStr = dayKey(now);
 
     final byTime = <int, List<Schedule>>{};

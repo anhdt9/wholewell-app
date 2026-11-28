@@ -98,6 +98,23 @@ jobs:
           dart analyze
           dart test
 
+  app-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+      - name: Lấy phụ thuộc workspace (một lần ở gốc, đúng pubspec.lock đã commit)
+        run: flutter pub get --enforce-lockfile
+      - name: Test app_core (Result, Command, AppException)
+        working-directory: packages/app_core
+        run: |
+          flutter analyze
+          flutter test
+
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -174,6 +191,7 @@ jobs:
       - food-library
       - dsld-library
       - journal-db
+      - app-core
       - app
     runs-on: ubuntu-latest
     timeout-minutes: 5
