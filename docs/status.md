@@ -141,7 +141,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Không làm SHA-256 trong `Isolate.run`** (khác plan): đo thấy chậm hơn ~35 ms do dựng isolate, không có lợi vì băm bất đồng bộ theo khối vốn không chặn giao diện.
     - **Chưa đo được trên máy:** lần mở đầu (phải xóa dữ liệu app), gõ tìm món/DSLD (cần điều khiển giao diện, chờ bản dev ở PR 0f để thử an toàn).
     - **Đề xuất (cần duyệt vì đổi hành vi màn Ghi món):** không chờ thư viện món trước khi hiện Hôm nay (như thư viện DSLD), bớt thêm ~160 ms; màn Ghi món cần trạng thái "đang chuẩn bị thư viện".
-27. **Build và phát hành (PR 0f, hạ tầng, không cần đặc tả)** (nhánh `build/flavors-signing`):
+27. **Build và phát hành (PR 0f, hạ tầng, không cần đặc tả)** (**PR #52 đã gộp** 29/11/2026; CI sau khi gộp hỏng ở bước lint vital của bản release: lint tự sập với `NoSuchMethodError` khi đọc mã nguồn plugin `image_picker_android`; PR sửa tắt `lint.checkReleaseBuilds`):
     - Flavor `dev` (`vn.wholewell.app.dev`, "WholeWell Dev") và `prod` (`vn.wholewell.app`, "WholeWell"); `default-flavor: dev` trong `app/pubspec.yaml`, nên `flutter run`/`flutter build` không ghi flavor là bản dev (dữ liệu, khóa Keystore riêng). Tên app lấy từ `@string/app_name` theo flavor.
     - Ký bản release: biến môi trường `WW_KEYSTORE_PATH`, `WW_KEYSTORE_PASSWORD`, `WW_KEY_ALIAS`, `WW_KEY_PASSWORD` (CI) hoặc `app/android/key.properties` (máy dev, không commit); thiếu thì ký bằng khóa debug như trước.
     - `release.yml`: lấy khóa từ secrets (`WW_KEYSTORE_BASE64` và 3 secret trên), thiếu thì dừng; build prod với `--obfuscate --split-debug-info`, lưu symbol thành artifact 90 ngày; kiểm APK không ký bằng khóa debug.
