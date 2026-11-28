@@ -62,6 +62,12 @@ android {
     buildFeatures {
         resValues = true
     }
+    // Bước "lint vital" khi build release sập trong chính công cụ lint (NoSuchMethodError ở JavaDocParser khi
+    // đọc mã nguồn plugin image_picker_android, CI 28/11/2026), không phải lỗi của app. App không dựa vào bước
+    // này: Kotlin của app có test JVM riêng (testProdDebugUnitTest).
+    lint {
+        checkReleaseBuilds = false
+    }
     flavorDimensions += "env"
     productFlavors {
         create("dev") {
