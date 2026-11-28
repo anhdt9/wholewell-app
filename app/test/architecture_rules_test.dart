@@ -80,6 +80,29 @@ void main() {
     expect(offenders, isEmpty, reason: 'Dùng testAppState / pumpApp / wrapApp trong test/helpers/pump_app.dart');
   });
 
+  test('thời gian chỉ lấy từ clock.now(), không DateTime.now/DateTime.timestamp, không tear-off clock.now', () {
+    // refactor-plan 3.1: fake_async và testWidgets làm giả clock.now(); DateTime.now() vẫn là giờ thật nên
+    // hai đồng hồ lệch nhau trong test. Tear-off `clock.now` giữ đồng hồ của lúc tạo đối tượng.
+    final banned = [RegExp(r'DateTime\.now\b'), RegExp(r'DateTime\.timestamp\b'), RegExp(r'\bclock\.now\b(?!\s*\()')];
+    final dirs = [
+      'lib',
+      'test',
+      for (final d in Directory('../packages').listSync().whereType<Directory>())
+        if (Directory('${d.path}/lib').existsSync()) '${d.path}/lib',
+    ];
+    final offenders = <String>[];
+    for (final dir in dirs) {
+      for (final f in _dartFiles(dir)) {
+        if (_rel(f).endsWith('architecture_rules_test.dart')) continue;
+        final lines = f.readAsLinesSync();
+        for (var i = 0; i < lines.length; i++) {
+          if (banned.any((r) => r.hasMatch(lines[i]))) offenders.add('${_rel(f)}:${i + 1}');
+        }
+      }
+    }
+    expect(offenders, isEmpty, reason: 'Dùng clock.now() (package:clock); giá trị mặc định viết () => clock.now()');
+  });
+
   test('danh sách ngoại lệ trợ năng chỉ được giảm', () {
     final total = a11yExceptions.values.fold<int>(0, (n, s) => n + s.length);
     expect(total, maxA11yExceptions, reason: 'maxA11yExceptions phải bằng số cặp (màn, hướng dẫn) đang miễn');

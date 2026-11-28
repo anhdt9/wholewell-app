@@ -1,6 +1,7 @@
 /// Màn Đặt lịch uống & Bảng cảnh báo giới hạn theo lịch.
 library;
 
+import 'package:clock/clock.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,7 +48,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     if (s.hasBreakfast) return s.breakfast;
     if (s.hasLunch) return s.lunch;
     if (s.hasDinner) return s.dinner;
-    final now = DateTime.now();
+    final now = clock.now();
     return now.hour * 60 + now.minute;
   }
 
@@ -71,7 +72,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
       if (ex != null && cur.id == ex.id) continue;
       list.add(cur);
     }
-    list.add(Schedule(ex?.id ?? -1, widget.product.id, _timeOfDay, s, dayKey(DateTime.now()), null));
+    list.add(Schedule(ex?.id ?? -1, widget.product.id, _timeOfDay, s, dayKey(clock.now()), null));
     return list;
   }
 
@@ -171,7 +172,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
         if (!mounted || keep != true) return;
       }
 
-      final todayStr = dayKey(DateTime.now());
+      final todayStr = dayKey(clock.now());
       final ex = widget.existingSchedule;
       if (ex == null) {
         await diary.addSchedule(widget.product.id, _timeOfDay, servings, validFrom: todayStr);
@@ -205,7 +206,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     setState(() => _saving = true);
     try {
       final state = AppScope.of(context);
-      await state.diary.endSchedule(ex.id, today: dayKey(DateTime.now()));
+      await state.diary.endSchedule(ex.id, today: dayKey(clock.now()));
       await state.syncNotifications();
       if (mounted) Navigator.of(context).pop(true);
     } finally {

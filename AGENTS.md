@@ -99,6 +99,7 @@ cd packages/health_engine && dart analyze && dart test
 cd packages/journal_db && dart analyze && dart test
 cd packages/food_library && dart analyze && dart test
 cd packages/dsld_library && dart analyze && dart test
+cd packages/app_core && flutter analyze && flutter test   # khung: chỉ import flutter/foundation
 
 # App (flavor mặc định là dev: app id vn.wholewell.app.dev, "WholeWell Dev", dữ liệu riêng)
 cd app && flutter analyze && flutter test && flutter run

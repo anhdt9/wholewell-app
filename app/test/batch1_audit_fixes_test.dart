@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -90,7 +91,7 @@ void main() {
 
   testWidgets('P1: chạm lại tab Hôm nay và onResume nền > 5 phút đưa ngày đang xem về hôm nay', (tester) async {
     final state = await _readyState(pack);
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    final yesterday = clock.now().subtract(const Duration(days: 1));
     await state.setDay(yesterday);
     expect(state.diary.isViewingToday, isFalse);
 
@@ -103,7 +104,7 @@ void main() {
 
     // Chuyển lại hôm qua và giả lập ở nền 6 phút ở màn ghi (atRootScreen: false) -> giữ nguyên.
     await state.setDay(yesterday);
-    final baseTime = DateTime.now();
+    final baseTime = clock.now();
     state.onAppBackgrounded(now: baseTime);
     await state.onAppResume(atRootScreen: false, now: baseTime.add(const Duration(minutes: 6)));
     expect(state.diary.isViewingToday, isFalse);

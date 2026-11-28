@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'backup_codec.dart';
@@ -150,7 +151,7 @@ class DbOpener {
     this.extraFilesToWipe = const [],
     DateTime Function()? now,
   }) : migrations = migrations ?? defaultDbMigrations,
-       now = now ?? DateTime.now;
+       now = now ?? (() => clock.now());
 
   /// Mở app (luồng 2). Chỉ gọi khi giao diện đã hiện; mã chạy nền không gọi.
   Future<OpenOutcome> open() async {

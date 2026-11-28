@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -251,7 +252,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
   @override
   Widget build(BuildContext context) {
     final diary = widget.diary;
-    final now = DateTime.now();
+    final now = clock.now();
     final todayStr = dayKey(diary.day);
     final occMap = {for (final o in diary.todayOccurrences) o.scheduleId: o};
     final prodMap = {for (final s in diary.allProducts) s.product.id: s.product};

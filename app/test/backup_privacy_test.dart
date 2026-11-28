@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -60,7 +61,7 @@ void main() {
     );
     await repo.saveHideCalories(false);
     await repo.saveOnboardingStep(OnboardingStep.done);
-    await repo.addWater(DateTime.now(), waterMl);
+    await repo.addWater(clock.now(), waterMl);
     await repo.close();
 
     final state = AppState(
@@ -162,7 +163,7 @@ void main() {
         final r = srcState!.session.repo!;
         await r.grantNotificationConsent(mvpConsentVersion);
         final pid = await r.addProduct('Vitamin C', CountUnit.tablet, 1);
-        await r.addSchedule(pid, 8 * 60, 1, validFrom: dayKey(DateTime.now()));
+        await r.addSchedule(pid, 8 * 60, 1, validFrom: dayKey(clock.now()));
         await srcState.reload();
         await srcState.createEncryptedBackupFile(secret: 'mat-khau-bi-mat', memoryKiB: 256, iterations: 1);
         await srcState.session.repo?.close();
@@ -400,7 +401,7 @@ void main() {
         );
         await repo.saveHideCalories(false);
         await repo.saveOnboardingStep(OnboardingStep.done);
-        await repo.addWater(DateTime.now(), 400);
+        await repo.addWater(clock.now(), 400);
         await repo.close();
         final s = AppState(
           pack: pack,
@@ -501,7 +502,7 @@ void main() {
         await r.repository.saveHideCalories(false);
         await r.repository.saveOnboardingStep(OnboardingStep.done);
         await r.repository.grantDriveConsent(mvpConsentVersion);
-        await r.repository.addWater(DateTime.now(), 600);
+        await r.repository.addWater(clock.now(), 600);
         final bytes = await srcOpener.exportBackup(
           openRepository: r.repository,
           secret: 'cloud-restore-1',

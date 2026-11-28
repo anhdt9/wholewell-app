@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:food_library/food_library.dart';
 import 'package:journal_db/models.dart';
@@ -109,7 +110,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
   }
 
   Future<void> _pickDate() async {
-    final now = DateTime.now();
+    final now = clock.now();
     final picked = await showDatePicker(
       context: context,
       initialDate: _at.isAfter(now) ? now : _at,

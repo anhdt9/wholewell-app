@@ -1,6 +1,7 @@
 /// Trạng thái nhật ký ăn uống, thư viện món, phản hồi cảnh báo & truy vấn 7 ngày.
 library;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
@@ -104,7 +105,7 @@ class DiaryController extends ChangeNotifier {
   DateTime? _lastDriveBackupAt;
   HealthConsentStatus? _healthConsent;
   HealthConsentStatus? _driveConsent;
-  DateTime _day = _dateOnly(DateTime.now());
+  DateTime _day = _dateOnly(clock.now());
   DayJournalData _data = DayJournalData.empty;
   bool _saveFailed = false;
   bool _readFailed = false;
@@ -144,7 +145,7 @@ class DiaryController extends ChangeNotifier {
   HealthConsentStatus? get healthConsent => _healthConsent;
   HealthConsentStatus? get driveConsent => _driveConsent;
   DateTime get day => _day;
-  bool get isViewingToday => dayKey(_day) == dayKey(DateTime.now());
+  bool get isViewingToday => dayKey(_day) == dayKey(clock.now());
   bool get saveFailed => _saveFailed;
   bool get readFailed => _readFailed;
 
@@ -226,7 +227,7 @@ class DiaryController extends ChangeNotifier {
 
   /// Giờ mặc định khi ghi cho [day] và [meal]: hôm nay -> giờ hiện tại; ngày cũ -> giờ đại diện bữa.
   static DateTime defaultAtFor(DateTime day, Meal meal, {DateTime? now, DayTimesSettings? settings}) {
-    final current = now ?? DateTime.now();
+    final current = now ?? clock.now();
     if (dayKey(day) == dayKey(current)) {
       return DateTime(day.year, day.month, day.day, current.hour, current.minute, current.second);
     }
@@ -241,7 +242,7 @@ class DiaryController extends ChangeNotifier {
   }
 
   DateTime atNow() {
-    final n = DateTime.now();
+    final n = clock.now();
     return DateTime(_day.year, _day.month, _day.day, n.hour, n.minute, n.second);
   }
 
@@ -257,7 +258,7 @@ class DiaryController extends ChangeNotifier {
     final gen = ++_loadGen;
     final day = _day;
     final toDay = dayKey(day);
-    final now = DateTime.now();
+    final now = clock.now();
     final realTodayKey = dayKey(now);
     final realYesterdayKey = dayKey(now.subtract(const Duration(days: 1)));
     try {
@@ -359,7 +360,7 @@ class DiaryController extends ChangeNotifier {
     final repo = _repo;
     if (repo == null) return;
     try {
-      final bumped = await repo.bumpAgeIfDue(now ?? DateTime.now());
+      final bumped = await repo.bumpAgeIfDue(now ?? clock.now());
       final notice = await repo.loadAgeBumpedNotice();
       final p = bumped == null ? _profile : await repo.loadProfile();
       if (bumped != null) _profile = p;
@@ -484,7 +485,7 @@ class DiaryController extends ChangeNotifier {
       false;
 
   DateTime defaultWaterAt([DateTime? now]) {
-    final current = now ?? DateTime.now();
+    final current = now ?? clock.now();
     if (dayKey(_day) == dayKey(current)) {
       return DateTime(_day.year, _day.month, _day.day, current.hour, current.minute, current.second);
     }

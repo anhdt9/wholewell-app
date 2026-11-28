@@ -16,6 +16,7 @@ dependencies:
   health_engine:
     path: ../health_engine
   cryptography: ^2.7.0
+  clock: ^1.1.3
 
 dev_dependencies:
   test: ^1.25.0

@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 import 'package:food_library/food_library.dart';
@@ -26,7 +27,7 @@ class AddFoodScreen extends StatefulWidget {
 
 class _AddFoodScreenState extends State<AddFoodScreen> {
   final _searchCtrl = TextEditingController();
-  late Meal _meal = DiaryController.defaultMealFor(DateTime.now());
+  late Meal _meal = DiaryController.defaultMealFor(clock.now());
 
   Timer? _debounce;
   Timer? _spinnerDelay;
@@ -44,7 +45,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     super.didChangeDependencies();
     if (!_initialized) {
       _initialized = true;
-      _meal = DiaryController.defaultMealFor(DateTime.now(), AppScope.of(context).diary.dayTimesSettings);
+      _meal = DiaryController.defaultMealFor(clock.now(), AppScope.of(context).diary.dayTimesSettings);
       unawaited(_refreshLists(''));
     }
   }
@@ -193,7 +194,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final t = Theme.of(context).textTheme;
-    final isToday = dayKey(state.day) == dayKey(DateTime.now());
+    final isToday = dayKey(state.day) == dayKey(clock.now());
     final title = isToday ? 'Ghi món' : 'Ghi món · ${state.day.day}/${state.day.month}';
 
     if (state.foodLibraryBroken) {

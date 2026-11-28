@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -259,7 +260,7 @@ void main() {
         initialBoxRemaining: 30,
       );
       expect(pid, isNotNull);
-      await state.diary.addSchedule(pid!, 7 * 60, 1.0, validFrom: dayKey(DateTime.now()));
+      await state.diary.addSchedule(pid!, 7 * 60, 1.0, validFrom: dayKey(clock.now()));
       await state.enableNotifications(consentVersion: 'notif-1');
 
       expect(scheduler.syncedSlots, hasLength(1));

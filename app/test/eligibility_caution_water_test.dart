@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -174,7 +175,7 @@ void main() {
       await repo.saveOnboardingStep(OnboardingStep.done);
       await repo.addFood(
         FoodEntryInput(
-          at: DateTime.now(),
+          at: clock.now(),
           meal: Meal.lunch,
           name: 'Phở bò cũ',
           portionUnit: 'bát',
@@ -302,7 +303,7 @@ void main() {
     });
 
     testWidgets('tự tăng tuổi chạy khi start(), không chạy khi reload(), xóa nhắc khi bấm Sửa/Lưu', (tester) async {
-      final oldAnchor = dayKey(DateTime.now().subtract(const Duration(days: 380)));
+      final oldAnchor = dayKey(clock.now().subtract(const Duration(days: 380)));
       final repo = InMemoryJournalRepository(initialAgeYears: 35, initialAgeEnteredOn: oldAnchor);
       await repo.saveProfile(const Profile(ageYears: 35, sex: Sex.male, heightCm: 170, weightKg: 65));
       await repo.saveHideCalories(false);
@@ -384,7 +385,7 @@ void main() {
       expect(find.text('+500 ml'), findsOneWidget);
 
       // Chuyển sang ngày hôm qua rồi bấm +500 ml: ghi vào hôm qua lúc 12:00.
-      final yesterday = DateTime.now().subtract(const Duration(days: 1));
+      final yesterday = clock.now().subtract(const Duration(days: 1));
       await state.setDay(yesterday);
       await tester.pumpAndSettle();
       // _WaterCard có thể ra ngoài viewport sau khi đổi ngày – cuộn vào.

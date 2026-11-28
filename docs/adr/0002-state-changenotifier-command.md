@@ -16,4 +16,4 @@ Không thêm thư viện quản lý state, chuyển dần từng màn được
 
 ## Thực hiện
 
-`Command`, `Result` ở PR 3a (`app_core`); ViewModel ở GĐ6.
+`Command0`/`Command1`, `Result` (`Ok`/`Err`) **đã có** trong `packages/app_core` (PR 3a, 29/11/2026); ViewModel ở GĐ6.

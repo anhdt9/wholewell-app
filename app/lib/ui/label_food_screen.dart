@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -280,7 +281,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     final state = AppScope.of(context);
     final pack = state.pack;
     final t = Theme.of(context).textTheme;
-    final isToday = dayKey(state.day) == dayKey(DateTime.now());
+    final isToday = dayKey(state.day) == dayKey(clock.now());
     final title = isToday ? 'Nhập theo nhãn' : 'Nhập theo nhãn · ${state.day.day}/${state.day.month}';
 
     return Scaffold(

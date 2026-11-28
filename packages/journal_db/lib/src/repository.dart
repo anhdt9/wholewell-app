@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:health_engine/health_engine.dart';
 
 import 'intake.dart';
@@ -163,11 +164,11 @@ class InMemoryJournalRepository implements JournalRepository {
     int initialAgeYears = 30,
     String? initialAgeEnteredOn,
     String? initialCautionAnsweredOn,
-  }) : _consent = initialConsentVersion == null ? null : HealthConsentStatus(initialConsentVersion, DateTime.now()),
+  }) : _consent = initialConsentVersion == null ? null : HealthConsentStatus(initialConsentVersion, clock.now()),
        _ageYears = initialAgeYears,
-       _ageEnteredOn = initialAgeEnteredOn ?? dayKey(DateTime.now()),
+       _ageEnteredOn = initialAgeEnteredOn ?? dayKey(clock.now()),
        _caution = initialCaution,
-       _cautionAnsweredOn = initialCautionAnsweredOn ?? dayKey(DateTime.now());
+       _cautionAnsweredOn = initialCautionAnsweredOn ?? dayKey(clock.now());
 
   void _changed() => _changes.add(null);
 
@@ -187,8 +188,8 @@ class InMemoryJournalRepository implements JournalRepository {
     required int ageYears,
     required bool caution,
   }) async {
-    final today = dayKey(DateTime.now());
-    _consent = HealthConsentStatus(contentVersion, DateTime.now());
+    final today = dayKey(clock.now());
+    _consent = HealthConsentStatus(contentVersion, clock.now());
     if (_ageYears != ageYears) {
       _ageYears = ageYears;
       _ageEnteredOn = today;
@@ -218,7 +219,7 @@ class InMemoryJournalRepository implements JournalRepository {
   Future<void> saveProfile(Profile p) async {
     if (_ageYears != p.ageYears) {
       _ageYears = p.ageYears;
-      _ageEnteredOn = dayKey(DateTime.now());
+      _ageEnteredOn = dayKey(clock.now());
     }
     _profile = p;
     _changed();
@@ -226,7 +227,7 @@ class InMemoryJournalRepository implements JournalRepository {
 
   @override
   Future<void> saveProfileWithCaution(Profile p, {required bool caution}) async {
-    final today = dayKey(DateTime.now());
+    final today = dayKey(clock.now());
     if (_ageYears != p.ageYears) {
       _ageYears = p.ageYears;
       _ageEnteredOn = today;
@@ -290,7 +291,7 @@ class InMemoryJournalRepository implements JournalRepository {
 
   @override
   Future<void> grantNotificationConsent(String contentVersion) async {
-    _notificationConsent = HealthConsentStatus(contentVersion, DateTime.now());
+    _notificationConsent = HealthConsentStatus(contentVersion, clock.now());
     _changed();
   }
 
@@ -305,7 +306,7 @@ class InMemoryJournalRepository implements JournalRepository {
 
   @override
   Future<void> grantDriveConsent(String contentVersion) async {
-    _driveConsent = HealthConsentStatus(contentVersion, DateTime.now());
+    _driveConsent = HealthConsentStatus(contentVersion, clock.now());
     _changed();
   }
 
@@ -589,7 +590,7 @@ class InMemoryJournalRepository implements JournalRepository {
         portionUnit: input.portionUnit,
         labelBasisQty: input.labelBasisQty,
         labelBasisUnit: input.labelBasisUnit,
-        createdAt: DateTime.now(),
+        createdAt: clock.now(),
         archived: false,
         lines: List.unmodifiable(input.lines),
       ),
@@ -655,7 +656,7 @@ class InMemoryJournalRepository implements JournalRepository {
 
   @override
   Future<List<ProductSummary>> listProducts({bool includeArchived = false}) async {
-    final now = DateTime.now();
+    final now = clock.now();
     final today = dayKey(now);
     final from = dayKey(now.subtract(const Duration(days: 13)));
     final out = <ProductSummary>[];
@@ -734,7 +735,7 @@ class InMemoryJournalRepository implements JournalRepository {
       barcode: old.barcode,
       archived: true,
     );
-    final today = dayKey(DateTime.now());
+    final today = dayKey(clock.now());
     for (var i = 0; i < _schedules.length; i++) {
       final s = _schedules[i];
       if (s.productId == id && (s.validTo == null || s.validTo!.compareTo(today) > 0)) {
@@ -1165,7 +1166,7 @@ class InMemoryJournalRepository implements JournalRepository {
   Future<Map<String, Object?>> exportReadableJson() async => {
     'app': 'WholeWell',
     'schemaVersion': currentSchemaVersion,
-    'exportedAt': DateTime.now().toUtc().toIso8601String(),
+    'exportedAt': clock.now().toUtc().toIso8601String(),
     'consent': _consent == null
         ? null
         : {'contentVersion': _consent!.contentVersion, 'grantedAt': _consent!.grantedAt.toUtc().toIso8601String()},

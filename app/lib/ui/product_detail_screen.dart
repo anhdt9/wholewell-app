@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -308,7 +309,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           boxes: detail.boxes,
           activeSchedules: const [],
           recentDoses14Days: const [],
-          now: DateTime.now(),
+          now: clock.now(),
         );
     final unit = countUnitLabel(p.countUnit);
     final stockText = summary.validRemaining > 0 ? 'Còn ${fmt(summary.validRemaining)} $unit' : 'Kho đã hết';
@@ -626,7 +627,7 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
+    final now = clock.now();
     final curMonth = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
     final valid = [
       for (final b in _boxes)

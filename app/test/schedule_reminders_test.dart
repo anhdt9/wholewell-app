@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -273,12 +274,12 @@ void main() {
       ],
       initialBoxRemaining: 10,
     );
-    await state.diary.addSchedule(pid!, 480, 1, validFrom: dayKey(DateTime.now()));
+    await state.diary.addSchedule(pid!, 480, 1, validFrom: dayKey(clock.now()));
     await state.syncNotifications();
     expect(scheduler.syncedSlots, hasLength(1));
 
     // Lỗi 3: chuyển ngày đang xem về hôm qua, mở Bổ sung -> Lần uống hôm nay vẫn thấy lịch của hôm nay.
-    await state.setDay(DateTime.now().subtract(const Duration(days: 1)));
+    await state.setDay(clock.now().subtract(const Duration(days: 1)));
     expect(state.diary.actualTodaySchedules, hasLength(1));
 
     await pumpWholeWellApp(tester, state);
@@ -310,7 +311,7 @@ void main() {
       unitsPerServing: 1,
       ingredients: const [],
     );
-    await state.diary.addSchedule(pid2!, 720, 1, validFrom: dayKey(DateTime.now()));
+    await state.diary.addSchedule(pid2!, 720, 1, validFrom: dayKey(clock.now()));
     await state.syncNotifications();
     expect(scheduler.syncedSlots, hasLength(1));
 
