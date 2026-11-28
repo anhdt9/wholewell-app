@@ -159,11 +159,16 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `linesTouchUl`: phản hồi sau khi ghi ("… vẫn vượt giới hạn") xét theo khóa giới hạn và phạm vi nguồn của chất, bỏ chỗ viết cứng `retinol`/`folicAcid` (điều kiện cũ trùng vế đầu, không có tác dụng). Đổi hành vi nhỏ: ghi thức ăn chứa magie hay vitamin E tự nhiên không còn kèm câu "vẫn vượt giới hạn" của chất đó, vì thức ăn không tính vào giới hạn của hai chất này.
     - `ReferencePack.folicAcidToDfe`: gói thiếu hệ số thì lỗi khi đọc; bỏ 2 chỗ `?? 1.7` (thư viện món, món theo nhãn).
     - `tools/reference_engine.py`: `item_from_lines`, `lines_touch_ul`; 5 ca gom dòng, 10 ca phạm vi trong `cases.json`; test Dart so từng ca.
-29. **`app_core` và đồng hồ (PR 3a, không cần đặc tả, không đổi hành vi)** (nhánh `refactor/app-core-clock`):
+29. **`app_core` và đồng hồ (PR 3a, không cần đặc tả, không đổi hành vi)** (**PR #55 đã gộp** 29/11/2026, CI qua):
     - `packages/app_core` (Flutter package, chỉ import `flutter/foundation`, có test kiểm toán): `Result<T>` (`Ok`/`Err`, tên `Err` để không trùng `Error` của `dart:core`), `Command0`/`Command1` (chống chạy chồng, không báo sau `dispose`), `sealed class AppException` (5 loại; `kind` thay `runtimeType` vì obfuscate). Job CI `app-core`.
     - Đổi **toàn bộ** sang `clock.now()` trong một lần: 35 chỗ `app/lib`, 15 chỗ `journal_db/lib` (giá trị mặc định viết `() => clock.now()`, không tear-off), 17 chỗ `app/test`; thêm `clock` vào `app`, `journal_db`.
     - Test kiểm toán (`architecture_rules_test.dart`) cấm `DateTime.now`, `DateTime.timestamp` và tear-off `clock.now` trong `app/lib`, `app/test`, `packages/*/lib`; đã thử chèn vi phạm, test bắt đúng.
     - Test "P1: chạm lại tab Hôm nay…" (việc 22) vẫn dùng giờ thật qua `clock.now()` ngoài vùng giả; sửa hẳn khi viết lại bằng `fake_async` ở PR 5d.
+30. **`design_system` (PR 3b, không cần đặc tả, không đổi giao diện)** (nhánh `refactor/design-system`):
+    - `packages/design_system`: `AppSpacing`, `AppRadius`, `tabularNumberStyle`; `DsColors` (12 vai trò màu chung: nền, bề mặt, viền, `series1–3`, `positive`, `muted`, 3 màu cảnh báo) và `DsPalette`; `buildAppTheme(brightness, palette, fontFamily, extensions)` (thân hàm chuyển nguyên từ `buildWholeWellTheme`); chuyển nguyên văn `SurfaceCard`, `EmptyState`, `ErrorState`, `LoadingSkeletonBox`, `TwoSegmentProgressBar`, `TargetRangeBar` (widget không đọc trạng thái app). Test kiểm toán: chỉ import Flutter, `material_ui`, `lucide_icons_flutter`.
+    - App: `WholeWellPalette` (giá trị màu, ở lại app); `WholeWellColors` thành lớp đặt tên miền lên `DsColors` (14 tên cũ, `macroProtein` = `foodSource` = `series1`, `macroCarb` = `supplementSource` = `series2`), nên không phải sửa chỗ nào đang gọi màu; `buildWholeWellTheme` gọi `buildAppTheme`. Test `wholewell_palette_test.dart` giữ đúng 28 màu cũ (sáng, tối) và font.
+    - Ở lại app vì đọc trạng thái app hoặc có chữ riêng: `CalorieText`, `EnergyArcGauge`, `StepScaffold`, `ResponsiveStatRow`, `EntryTile`, `TipCard`…
+    - Golden `design_system` (sáng/tối, cỡ chữ 100% và 200%) dùng bảng màu thử riêng và font mặc định của test (package không mang font của app); job CI `design-system` có tùy chọn `update_goldens`. Tên tham số `foodAmount`/`supplementAmount` của `TwoSegmentProgressBar` giữ nguyên, đổi tên trung tính ở GĐ8.
 
 ## Để sau MVP (giai đoạn 2)
 

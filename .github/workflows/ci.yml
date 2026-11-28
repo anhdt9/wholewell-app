@@ -115,6 +115,35 @@ jobs:
           flutter analyze
           flutter test
 
+  design-system:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+      - name: Lấy phụ thuộc workspace (một lần ở gốc, đúng pubspec.lock đã commit)
+        run: flutter pub get --enforce-lockfile
+      - name: Sinh lại ảnh golden design_system (chỉ khi chạy bằng tay với update_goldens)
+        if: github.event_name == 'workflow_dispatch' && inputs.update_goldens
+        working-directory: packages/design_system
+        run: flutter test --tags golden --update-goldens
+      - name: Lưu ảnh golden design_system vừa sinh
+        if: github.event_name == 'workflow_dispatch' && inputs.update_goldens
+        uses: actions/upload-artifact@v4
+        with:
+          name: goldens-design-system
+          path: packages/design_system/test/goldens/*.png
+          retention-days: 7
+          if-no-files-found: error
+      - name: Test design_system (gồm golden, chỉ chạy trên Linux)
+        working-directory: packages/design_system
+        run: |
+          flutter analyze
+          flutter test
+
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -192,6 +221,7 @@ jobs:
       - dsld-library
       - journal-db
       - app-core
+      - design-system
       - app
     runs-on: ubuntu-latest
     timeout-minutes: 5

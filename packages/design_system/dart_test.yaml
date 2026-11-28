@@ -1,0 +1,3 @@
+# Tag của test design_system: golden chỉ chạy trên Linux (CI).
+tags:
+  golden:
