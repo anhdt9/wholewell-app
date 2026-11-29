@@ -1,0 +1,51 @@
+// Màn Nhật ký (PR 6.4): dựng với ViewModel dùng bản giả repository.
+import 'package:app_core/app_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
+import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
+
+import '../../../../testing/fakes/fake_journal_day_repository.dart';
+import '../../../../testing/fakes/fake_settings_repository.dart';
+import '../../../helpers/pump_app.dart';
+import '../view_models/diary_view_model_test.dart' show data, dose;
+
+final _day = DateTime(2026, 11, 29);
+
+void main() {
+  testWidgets('nước và bổ sung của ngày; lọc Nước; xóa lỗi thì mục hiện lại và báo snack', (tester) async {
+    final journal = FakeJournalDayRepository()..setDay(_day, data(doses: [dose(1)]));
+    final vm = DiaryViewModel(
+      viewedDay: InMemoryViewedDayRepository(initialDay: _day),
+      journalDay: journal,
+      settings: FakeSettingsRepository(),
+      pack: testPack,
+    );
+    addTearDown(vm.dispose);
+    // Màn đang có một ngoại lệ trợ năng đã ghi (DiaryScreen: labeledTapTarget), nên không kiểm ở đây.
+    await pumpScreen(tester, Scaffold(body: DiaryScreen(viewModel: vm)), settle: false);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chưa có món nào.'), findsOneWidget);
+    expect(find.text('Kẽm 1'), findsOneWidget);
+    expect(find.text('Nước  550 ml (2 lần)'), findsOneWidget);
+
+    journal.nextDeleteError = const StorageException('lỗi');
+    await tester.drag(find.text('Kẽm 1'), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Xóa'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+    expect(find.text('Kẽm 1'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Nước'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kẽm 1'), findsNothing);
+    expect(find.text('250 ml'), findsOneWidget);
+
+    journal.setDay(_day, data(waters: const []));
+    await tester.pump();
+    expect(find.text('Chưa ghi nước trong ngày này.'), findsOneWidget);
+  });
+}

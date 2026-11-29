@@ -11,17 +11,21 @@ import '../state/app_scope.dart';
 import 'common/common_widgets.dart';
 import 'common/log_sheet.dart';
 import 'design_system/tokens.dart';
-import 'diary_screen.dart';
+import 'diary/view_models/diary_view_model.dart';
+import 'diary/widgets/diary_screen.dart';
 import 'me/view_models/me_view_model.dart';
 import 'me/widgets/me_screen.dart';
 import 'supplements_screen.dart';
 import 'today_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.meViewModel});
+  const HomeScreen({super.key, required this.meViewModel, required this.diaryViewModel});
 
   /// ViewModel của tab Tôi, do builder của route `/` tạo (PR 6.1).
   final MeViewModel meViewModel;
+
+  /// ViewModel của tab Nhật ký, do builder của route `/` tạo (PR 6.4).
+  final DiaryViewModel diaryViewModel;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -59,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final d = state.day;
     final pages = [
       const TodayScreen(),
-      const DiaryScreen(),
+      DiaryScreen(viewModel: widget.diaryViewModel),
       const SupplementsScreen(),
       MeScreen(viewModel: widget.meViewModel),
     ];

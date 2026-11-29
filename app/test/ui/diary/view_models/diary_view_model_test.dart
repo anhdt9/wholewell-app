@@ -1,0 +1,125 @@
+// DiaryViewModel (PR 6.4): dữ liệu của ngày đang xem, đổi ngày, xóa theo hàng đợi, calo buổi tập.
+import 'package:app_core/app_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+import 'package:wholewell/data/repositories/journal_day_repository.dart';
+import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
+
+import '../../../../testing/fakes/fake_journal_day_repository.dart';
+import '../../../../testing/fakes/fake_settings_repository.dart';
+import '../../../helpers/pump_app.dart';
+
+final _day = DateTime(2026, 11, 29);
+
+DoseEntry dose(int id) => DoseEntry(
+  id: id,
+  at: _day.add(const Duration(hours: 8)),
+  day: dayKey(_day),
+  productId: null,
+  name: 'Kẽm $id',
+  kind: DoseKind.extra,
+  servings: 1,
+  packVersion: 'test',
+  lines: const [],
+  deductions: const [],
+);
+
+WorkoutRecord workout(int id, String code) =>
+    WorkoutRecord(id, _day.add(const Duration(hours: 18)), dayKey(_day), WorkoutEntry(activityCode: code, minutes: 30));
+
+/// Dữ liệu một ngày; mặc định có hai lần uống nước (250 ml, 300 ml).
+DayJournalData data({
+  List<DoseEntry> doses = const [],
+  List<WorkoutRecord> workouts = const [],
+  List<WaterRecord>? waters,
+}) => DayJournalData(
+  foods: const [],
+  doses: doses,
+  workouts: workouts,
+  waters:
+      waters ??
+      [
+        WaterRecord(1, _day.add(const Duration(hours: 9)), 250),
+        WaterRecord(2, _day.add(const Duration(hours: 10)), 300),
+      ],
+  last7: const [],
+  workouts7: const [],
+);
+
+({DiaryViewModel vm, FakeJournalDayRepository journal, InMemoryViewedDayRepository viewed}) _make({
+  SettingsData settings = SettingsData.empty,
+}) {
+  final journal = FakeJournalDayRepository();
+  final viewed = InMemoryViewedDayRepository(initialDay: _day);
+  final vm = DiaryViewModel(
+    viewedDay: viewed,
+    journalDay: journal,
+    settings: FakeSettingsRepository(settings),
+    pack: testPack,
+  );
+  addTearDown(vm.dispose);
+  return (vm: vm, journal: journal, viewed: viewed);
+}
+
+void main() {
+  test('chỉ nghe sau activate; đổi ngày đang xem thì nghe ngày mới', () {
+    final (:vm, :journal, :viewed) = _make();
+    journal.setDay(_day, data(doses: [dose(1)]));
+    expect(journal.watchedDays, isEmpty);
+    expect(vm.doses, isEmpty);
+
+    vm.activate();
+    expect(journal.watchedDays, [_day]);
+    expect(vm.doses.single.id, 1);
+    expect(vm.waterTotalMl, 550);
+
+    final yesterday = _day.subtract(const Duration(days: 1));
+    viewed.setDay(yesterday);
+    expect(journal.watchedDays, [yesterday]);
+    expect(vm.doses, isEmpty);
+  });
+
+  test('xóa: ẩn ngay; vuốt liền hai mục thì xóa cả hai; xóa lỗi thì hiện lại và báo lỗi', () async {
+    final (:vm, :journal, viewed: _) = _make();
+    final code = testPack.activities.keys.first;
+    journal.setDay(_day, data(doses: [dose(1), dose(2)], workouts: [workout(5, code)]));
+    vm.activate();
+
+    vm
+      ..deleteDose(1)
+      ..deleteDose(2);
+    expect(vm.doses, isEmpty);
+    await pumpEventQueue();
+    expect(journal.deleted, ['dose:1', 'dose:2']);
+    expect(vm.deletes.error, isFalse);
+
+    journal.nextDeleteError = const StorageException('đầy', full: true);
+    vm.deleteWorkout(5);
+    expect(vm.workouts, isEmpty);
+    await pumpEventQueue();
+    expect(vm.workouts.single.id, 5);
+    expect(vm.deletes.error, isTrue);
+  });
+
+  test('buổi tập: tên theo gói; calo chỉ có khi đã có hồ sơ cơ thể', () {
+    final code = testPack.activities.keys.first;
+    final none = _make().vm..activate();
+    expect(none.activityName(code), testPack.activities[code]!.nameVi);
+    expect(none.activityName('khong-co'), 'khong-co');
+    expect(none.kcalFor(WorkoutEntry(activityCode: code, minutes: 30)), isNull);
+
+    const profile = Profile(
+      ageYears: 30,
+      sex: Sex.male,
+      heightCm: 170,
+      weightKg: 65,
+      activityLevel: ActivityLevel.active,
+    );
+    final withProfile = _make(settings: const SettingsData(profile: profile)).vm..activate();
+    final w = WorkoutEntry(activityCode: code, minutes: 30);
+    expect(withProfile.kcalFor(w), workoutKcal(testPack, profile, w));
+  });
+}

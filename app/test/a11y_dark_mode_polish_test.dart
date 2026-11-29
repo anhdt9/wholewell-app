@@ -11,7 +11,7 @@ import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/log_sheet.dart';
 import 'package:wholewell/ui/confirm_ingredients_screen.dart';
-import 'package:wholewell/ui/diary_screen.dart';
+import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/food_portion_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/nutrient_detail_screen.dart';
@@ -232,7 +232,7 @@ void main() {
         tester,
         state,
         Scaffold(
-          body: const DiaryScreen(),
+          body: DiaryScreen(viewModel: testDiaryViewModel(state)),
           floatingActionButton: Builder(
             builder: (ctx) => FloatingActionButton(
               tooltip: 'Ghi',

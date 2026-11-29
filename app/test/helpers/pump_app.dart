@@ -22,6 +22,7 @@ import 'package:wholewell/main.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/state/app_scope.dart';
 import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
 import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/onboarding/view_models/onboarding_view_model.dart';
@@ -65,6 +66,7 @@ AppState testAppState({
 /// Bọc [home] trong app với theme WholeWell (sáng hoặc tối) và cỡ chữ [textScale].
 Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.light, double textScale = 1.0}) {
   return AppDependencies(
+    pack: state.pack,
     journalDb: state.journalDb,
     sessionRepository: state.sessionRepository,
     viewedDay: state.viewedDay,
@@ -156,8 +158,21 @@ OnboardingViewModel testOnboardingViewModel(AppState state, {bool upgrade = fals
   return vm;
 }
 
+/// ViewModel của tab Nhật ký đọc repository của [state] (như builder của route `/`); tự hủy sau test.
+DiaryViewModel testDiaryViewModel(AppState state) {
+  final vm = DiaryViewModel(
+    viewedDay: state.viewedDay,
+    journalDay: state.journalDayRepository,
+    settings: state.settingsRepository,
+    pack: state.pack,
+  );
+  addTearDown(vm.dispose);
+  return vm;
+}
+
 /// Màn chính với ViewModel của các tab đã chuyển sang MVVM.
-HomeScreen testHomeScreen(AppState state) => HomeScreen(meViewModel: testMeViewModel(state));
+HomeScreen testHomeScreen(AppState state) =>
+    HomeScreen(meViewModel: testMeViewModel(state), diaryViewModel: testDiaryViewModel(state));
 
 /// `AppCoordinator` cho test không dựng cả app (đồng bộ nhắc giờ, vòng đời): router riêng, không gắn vào cây
 /// widget. Tự hủy sau test. Test dựng cả app thì dùng [coordinatorOf].

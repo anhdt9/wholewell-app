@@ -1008,6 +1008,156 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chính sách quyền riêng tư'**
   String get onbPrivacyPolicy;
+
+  /// Nút xóa chung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa'**
+  String get deleteAction;
+
+  /// Nhật ký: hộp thoại xóa khi vuốt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa {item}?'**
+  String diaryDeleteTitle(String item);
+
+  /// Nhật ký: hộp thoại xóa khi vuốt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục {item} này sẽ bị xóa khỏi nhật ký.'**
+  String diaryDeleteBody(String item);
+
+  /// Nhật ký: tên mục khi xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'lần uống bổ sung'**
+  String get diaryItemDose;
+
+  /// Nhật ký: tên mục khi xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'buổi tập'**
+  String get diaryItemWorkout;
+
+  /// Tên bữa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa sáng'**
+  String get mealBreakfast;
+
+  /// Tên bữa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa trưa'**
+  String get mealLunch;
+
+  /// Tên bữa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa tối'**
+  String get mealDinner;
+
+  /// Tên bữa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa phụ'**
+  String get mealSnack;
+
+  /// Nhật ký: lượng và bữa của món.
+  ///
+  /// In vi, this message translates to:
+  /// **'{qty} {unit} · bữa {meal}'**
+  String diaryFoodSubtitle(String qty, String unit, String meal);
+
+  /// Nhật ký: bộ lọc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get diaryFilterAll;
+
+  /// Nhật ký: bộ lọc và tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Món ăn'**
+  String get diaryFood;
+
+  /// Nhật ký: bộ lọc, tiêu đề, tên lần uống chưa đặt tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bổ sung'**
+  String get diarySupplement;
+
+  /// Nhật ký: bộ lọc và tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nước'**
+  String get diaryWater;
+
+  /// Nhật ký: bộ lọc và tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi tập'**
+  String get diaryWorkout;
+
+  /// Nhật ký: chưa có món.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có món nào.'**
+  String get diaryNoFood;
+
+  /// Nhật ký: chưa có mục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có.'**
+  String get diaryNone;
+
+  /// Nhật ký: lần uống bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'{servings} lần · {count} chất'**
+  String diaryDoseSubtitle(String servings, int count);
+
+  /// Nhật ký: tổng nước trong ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nước  {ml} ml ({count} lần)'**
+  String diaryWaterHeader(String ml, int count);
+
+  /// Nhật ký: lọc Nước, chưa ghi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ghi nước trong ngày này.'**
+  String get diaryNoWaterDay;
+
+  /// Nhật ký: chưa ghi nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ghi nước.'**
+  String get diaryNoWater;
+
+  /// Nhật ký: một lần uống nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'{ml} ml'**
+  String diaryWaterMl(String ml);
+
+  /// Nhật ký: một lần uống nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nước uống'**
+  String get diaryWaterSubtitle;
+
+  /// Nhật ký: thời gian buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút'**
+  String diaryWorkoutMinutes(String minutes);
+
+  /// Nhật ký: hướng dẫn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm vào mục để sửa; vuốt sang bên để xóa bổ sung hoặc buổi tập.'**
+  String get diaryHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

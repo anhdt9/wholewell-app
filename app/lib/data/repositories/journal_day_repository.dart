@@ -3,11 +3,13 @@
 /// Cache theo ngày (`TableCache`): ViewModel hoặc use case đọc ngày từ `ViewedDayRepository` rồi truyền vào.
 library;
 
+import 'package:app_core/app_core.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
 import '../services/journal_db_service.dart';
+import 'journal_write.dart';
 import 'table_cache.dart';
 
 class DayJournalData {
@@ -109,18 +111,26 @@ abstract interface class JournalDayRepository {
   /// Đọc một lần, không vào cache (vd. báo cáo của ngày khác khi dời món sang ngày đó).
   Future<DayJournalData> readDay(DateTime day);
 
+  /// Xóa một lần uống bổ sung (kèm dòng chất và phần đã trừ kho).
+  Future<Result<void>> deleteDose(int id);
+
+  /// Xóa một buổi tập.
+  Future<Result<void>> deleteWorkout(int id);
+
   Future<void> dispose();
 }
 
 class CachedJournalDayRepository implements JournalDayRepository {
   CachedJournalDayRepository(JournalDbService db)
-    : _cache = TableCache(
+    : _db = db,
+      _cache = TableCache(
         db: db,
         reads: JournalDayRepository.reads,
         load: loadDayJournalData,
         empty: DayJournalData.empty,
       );
 
+  final JournalDbService _db;
   final TableCache<DateTime, DayJournalData> _cache;
 
   @override
@@ -128,6 +138,12 @@ class CachedJournalDayRepository implements JournalDayRepository {
 
   @override
   Future<DayJournalData> readDay(DateTime day) => _cache.read(_dateOnly(day));
+
+  @override
+  Future<Result<void>> deleteDose(int id) => writeJournal(_db, (j) => j.deleteDose(id));
+
+  @override
+  Future<Result<void>> deleteWorkout(int id) => writeJournal(_db, (j) => j.deleteWorkout(id));
 
   @override
   Future<void> dispose() => _cache.dispose();

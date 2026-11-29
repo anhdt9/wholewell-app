@@ -8,6 +8,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/backup_repository.dart';
@@ -25,6 +26,7 @@ import 'app_coordinator.dart';
 class AppDependencies extends StatelessWidget {
   const AppDependencies({
     super.key,
+    required this.pack,
     required this.journalDb,
     required this.sessionRepository,
     required this.viewedDay,
@@ -39,6 +41,8 @@ class AppDependencies extends StatelessWidget {
     required this.child,
   });
 
+  /// Gói dữ liệu đi kèm bản cài (chỉ đọc).
+  final ReferencePack pack;
   final JournalDbService journalDb;
   final SessionRepository sessionRepository;
   final ViewedDayRepository viewedDay;
@@ -57,6 +61,7 @@ class AppDependencies extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MultiProvider(
     providers: [
+      Provider<ReferencePack>.value(value: pack),
       Provider<JournalDbService>.value(value: journalDb),
       ListenableProvider<SessionRepository>.value(value: sessionRepository),
       ListenableProvider<ViewedDayRepository>.value(value: viewedDay),
