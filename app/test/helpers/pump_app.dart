@@ -14,6 +14,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
+import 'package:wholewell/config/dependencies.dart';
 import 'package:wholewell/main.dart';
 import 'package:wholewell/state/app_scope.dart';
 import 'package:wholewell/state/app_state.dart';
@@ -56,17 +57,21 @@ AppState testAppState({
 
 /// Bọc [home] trong app với theme WholeWell (sáng hoặc tối) và cỡ chữ [textScale].
 Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.light, double textScale = 1.0}) {
-  return AppScope(
-    state: state,
-    child: MaterialApp(
-      theme: buildWholeWellTheme(Brightness.light),
-      darkTheme: buildWholeWellTheme(Brightness.dark),
-      themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-      builder: (ctx, child) => MediaQuery(
-        data: MediaQuery.of(ctx).copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
+  return AppDependencies(
+    journalDb: state.journalDb,
+    sessionRepository: state.sessionRepository,
+    child: AppScope(
+      state: state,
+      child: MaterialApp(
+        theme: buildWholeWellTheme(Brightness.light),
+        darkTheme: buildWholeWellTheme(Brightness.dark),
+        themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
+        builder: (ctx, child) => MediaQuery(
+          data: MediaQuery.of(ctx).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: home,
       ),
-      home: home,
     ),
   );
 }
