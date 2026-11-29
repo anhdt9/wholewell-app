@@ -210,6 +210,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 40. **Màn Hôm nay không chờ thư viện món (chủ dự án duyệt 29/11/2026, đề xuất từ PR 0e)** (nhánh `perf/today-without-food-library`):
     - `AppState._prepareLibrariesAndReload` chỉ chờ dữ liệu nhật ký; thư viện món mở song song (DSLD vẫn mở sau như trước). `DiaryController.foodLibraryOpening`: tìm món, lấy món, ghi món thư viện, ghi lại món gần đây, sửa món chờ thư viện mở xong, không trả danh sách rỗng.
     - Test `test/state/startup_food_library_test.dart`: khởi động xong khi thư viện chưa mở; tìm món lúc đó chờ thư viện.
+    - Đo trên S24 Ultra (profile, 10 lần, cùng dữ liệu): tới Hôm nay trung vị 573,5 → 414 ms (p90 584 → 438); UI không bị chặn > 50 ms; `docs/perf/2026-11-29-today-without-food-library.json`.
 
 ## Để sau MVP (giai đoạn 2)
 
