@@ -98,9 +98,6 @@ Future<void> markScheduledDoseTaken(
 
   final fb = (outcome as DoseLogged).feedback;
   unawaited(HapticFeedback.lightImpact());
-  if (!asExtra) {
-    await state.cancelWindowIfHandled(schedule.timeOfDay);
-  }
   if (fromNotification && fb.newUlFlags.isNotEmpty) {
     await state.notificationScheduler.showUlAlertNotice();
   }

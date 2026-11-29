@@ -78,7 +78,6 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       final state = AppScope.of(context);
       final next = state.diary.dayTimesSettings.copyWith(reminderShowDetails: v);
       await state.diary.saveDayTimesSettings(next);
-      await state.syncNotifications();
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -231,7 +231,8 @@ void main() {
         ],
       );
       await state.diary.addSchedule(p1!, 480, 1, validFrom: dayKey(clock.now()));
-      await state.syncNotifications();
+      final coordinator = startTestCoordinator(state);
+      await tester.pump();
 
       expect(scheduler.syncedSlots, hasLength(1));
       expect(scheduler.syncedSlots.single.detailText, isNull);
@@ -259,6 +260,7 @@ void main() {
       expect(state.dayTimesSettings.reminderShowDetails, isFalse);
       expect(scheduler.syncedSlots.single.detailText, isNull);
       expect(scheduler.syncedSlots.single.toMap().containsKey('detailText'), isFalse);
+      coordinator.dispose(); // hủy hẹn giờ 0 giờ trước khi testWidgets kiểm Timer còn chờ
     });
   });
 }

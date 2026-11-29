@@ -140,37 +140,41 @@ void main() {
       const slot = ScheduledReminderSlot(timeOfDayMinutes: 480, itemCount: 1, scheduleIds: [1]);
       final scheduler = FakeNotificationScheduler()..syncedSlots = const [slot];
       final uc = ReminderSyncUseCase(scheduler);
-      await uc.sync(enabled: false, slots: const [slot]);
+      expect(await uc.sync(enabled: false, slots: const [slot]), isTrue);
       expect(scheduler.syncedSlots, isEmpty);
 
       scheduler.granted = false;
-      await uc.sync(enabled: true, slots: const [slot]);
+      expect(await uc.sync(enabled: true, slots: const [slot]), isFalse);
       expect(scheduler.syncedSlots, isEmpty);
 
       scheduler.granted = true;
-      await uc.sync(enabled: true, slots: const [slot]);
+      expect(await uc.sync(enabled: true, slots: const [slot]), isTrue);
       expect(scheduler.syncedSlots, hasLength(1));
     });
 
-    test('hủy thông báo của khung khi mọi lịch trong khung đã đánh dấu', () async {
-      final scheduler = FakeNotificationScheduler();
-      final uc = ReminderSyncUseCase(scheduler);
-      const schedules = [Schedule(1, 10, 480, 1, '2026-11-01', null), Schedule(2, 11, 480, 1, '2026-11-01', null)];
-      await uc.cancelWindowIfHandled(
-        480,
-        todaySchedules: schedules,
-        todayOccurrences: const [Occurrence(1, '2026-11-24', OccurrenceStatus.taken, 5)],
+    test('khung đã xử lý hết khi mọi lịch trong khung đã đánh dấu (uống hoặc bỏ qua)', () {
+      const schedules = [
+        Schedule(1, 10, 480, 1, '2026-11-01', null),
+        Schedule(2, 11, 480, 1, '2026-11-01', null),
+        Schedule(3, 11, 1200, 1, '2026-11-01', null),
+      ];
+      expect(
+        ReminderSyncUseCase.handledWindows(
+          todaySchedules: schedules,
+          todayOccurrences: const [Occurrence(1, '2026-11-24', OccurrenceStatus.taken, 5)],
+        ),
+        isEmpty,
       );
-      expect(scheduler.canceledWindows, isEmpty);
-      await uc.cancelWindowIfHandled(
-        480,
-        todaySchedules: schedules,
-        todayOccurrences: const [
-          Occurrence(1, '2026-11-24', OccurrenceStatus.taken, 5),
-          Occurrence(2, '2026-11-24', OccurrenceStatus.skipped, null),
-        ],
+      expect(
+        ReminderSyncUseCase.handledWindows(
+          todaySchedules: schedules,
+          todayOccurrences: const [
+            Occurrence(1, '2026-11-24', OccurrenceStatus.taken, 5),
+            Occurrence(2, '2026-11-24', OccurrenceStatus.skipped, null),
+          ],
+        ),
+        {480},
       );
-      expect(scheduler.canceledWindows, [480]);
     });
   });
 }

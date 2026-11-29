@@ -179,7 +179,6 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
       } else {
         await diary.updateSchedule(ex.id, timeOfDay: _timeOfDay, servings: servings, today: todayStr);
       }
-      await state.syncNotifications();
       if (!mounted) return;
 
       if (!diary.notificationsEnabled) {
@@ -207,7 +206,6 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     try {
       final state = AppScope.of(context);
       await state.diary.endSchedule(ex.id, today: dayKey(clock.now()));
-      await state.syncNotifications();
       if (mounted) Navigator.of(context).pop(true);
     } finally {
       if (mounted) setState(() => _saving = false);

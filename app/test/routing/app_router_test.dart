@@ -15,4 +15,11 @@ void main() {
       expect(rootLocationFor(s, SessionStage.ready), '/status/${s.name}', reason: s.name);
     }
   });
+
+  test('nhánh màn chính gồm `/` và Lần uống hôm nay (mở từ thông báo, PR 5d)', () {
+    expect(isHomeLocation(AppRoutes.home), isTrue);
+    expect(isHomeLocation(AppRoutes.todayDoses), isTrue);
+    expect(isHomeLocation(AppRoutes.welcome), isFalse);
+    expect(isHomeLocation(AppRoutes.status(DataStatus.loading)), isFalse);
+  });
 }

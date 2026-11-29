@@ -285,7 +285,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (ok && mounted) {
       final state = AppScope.of(context);
       await state.diary.archiveProduct(widget.productId);
-      await state.syncNotifications();
       if (mounted) Navigator.pop(context);
     }
   }

@@ -47,6 +47,8 @@ dev_dependencies:
     sdk: flutter
   # Sinh mã kênh native (pigeons/messages.dart).
   pigeon: ^29.0.1
+  # Test hẹn giờ 0 giờ của AppCoordinator (clock + Timer giả).
+  fake_async: ^1.3.3
   # Dựng tệp thư viện mẫu cho test isolate nền (cùng bản với food_library, dsld_library).
   sqlite3: 3.9.1
 

@@ -18,7 +18,6 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
 import '../data/services/journal_db_service.dart';
-import '../domain/use_cases/reminder_sync_use_case.dart';
 import '../platform/backup_provider.dart';
 import '../platform/label_scanner.dart';
 import '../platform/notification_scheduler.dart';
@@ -59,8 +58,10 @@ class AppState extends ChangeNotifier {
   bool _drivePendingDeleteActive = false;
   bool _drivePendingDeleteNeedsReauth = false;
   bool _checkingDriveState = false;
-  DateTime? _backgroundedAt;
-  String _lastActiveDayKey = dayKey(clock.now());
+
+  /// Tăng sau mỗi lần nhật ký nạp xong (mở app, đồng ý lần đầu, nâng cấp, khôi phục); `AppCoordinator` nghe để
+  /// đồng bộ nhắc giờ và lấy thao tác thông báo đang chờ.
+  final journalLoads = ValueNotifier<int>(0);
 
   AppState({
     required this.pack,
@@ -152,8 +153,6 @@ class AppState extends ChangeNotifier {
   SessionRepository get sessionRepository => session.sessionRepository;
   ViewedDayRepository get viewedDay => diary.viewedDay;
 
-  late final _reminders = ReminderSyncUseCase(notificationScheduler);
-
   /// Repository có cache (PR 5a-3b); ViewModel dùng từ GĐ6.
   late final JournalDayRepository journalDayRepository = CachedJournalDayRepository(journalDb);
   late final ScheduleRepository scheduleRepository = CachedScheduleRepository(journalDb);
@@ -197,41 +196,14 @@ class AppState extends ChangeNotifier {
           }
           await _prepareLibrariesAndReload();
           if (session.stage == SessionStage.ready) PerfProbe.markTodayReadyAfterNextFrame();
-          unawaited(syncNotifications());
         },
       );
     });
     await _checkDriveStateAndPendingDelete();
   }
 
-  /// Ghi nhận thời điểm app vào nền để kiểm tra giới hạn 5 phút khi quay lại.
-  void onAppBackgrounded({DateTime? now}) {
-    _backgroundedAt ??= now ?? clock.now();
-  }
-
-  /// Kiểm tra tự tăng tuổi, đưa ngày đang xem về hôm nay (nếu qua nửa đêm / nền > 5 phút)
-  /// và cờ chờ xóa Drive khi app quay lại tiền cảnh.
-  Future<void> onAppResume({bool atRootScreen = true, DateTime? now}) async {
-    final current = now ?? clock.now();
-    final todayStr = dayKey(current);
-    final crossedMidnight = todayStr != _lastActiveDayKey;
-    final bg = _backgroundedAt;
-    final longBackground = bg != null && current.difference(bg) > const Duration(minutes: 5);
-    _backgroundedAt = null;
-    _lastActiveDayKey = todayStr;
-
-    if (status == DataStatus.waitingForUnlock || status == DataStatus.lowStorage) {
-      await start();
-      return;
-    }
-    if (status == DataStatus.ready && stage == SessionStage.ready) {
-      if (atRootScreen && (crossedMidnight || longBackground) && dayKey(day) != todayStr) {
-        await diary.setDay(current);
-      }
-      await diary.checkAgeBumpOnReady();
-    }
-    await _checkDriveStateAndPendingDelete(fromResume: true);
-  }
+  /// Quay lại tiền cảnh (`AppCoordinator` gọi): kiểm cờ chờ xóa Drive.
+  Future<void> checkDriveStateOnResume() => _checkDriveStateAndPendingDelete(fromResume: true);
 
   /// Hoàn tất bước Đồng ý lần đầu (chỉ tạo khóa & CSDL sau khi người dùng đồng ý).
   Future<bool> completeFirstConsent({required int ageYears, required bool caution}) async {
@@ -285,6 +257,7 @@ class AppState extends ChangeNotifier {
     diary.foodLibraryOpening(food);
     try {
       await PerfProbe.step('diary_reload', diary.reload);
+      journalLoads.value++;
     } finally {
       unawaited(PerfProbe.step('dsld_library', _ensureDsldLibrary));
     }
@@ -371,24 +344,10 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<void> syncNotifications() async {
-    await _reminders.sync(enabled: diary.notificationsEnabled, slots: diary.buildReminderSlots());
-  }
-
-  Future<void> cancelWindowIfHandled(int timeOfDay) async {
-    await _reminders.cancelWindowIfHandled(
-      timeOfDay,
-      todaySchedules: diary.actualTodaySchedules,
-      todayOccurrences: diary.actualTodayOccurrences,
-    );
-  }
-
+  /// Xin quyền rồi lưu đồng ý; `AppCoordinator` thấy đồng ý mới thì đặt lịch nhắc.
   Future<bool> enableNotifications({required String consentVersion}) async {
     final granted = await notificationScheduler.requestPermission();
-    final saved = await diary.grantNotificationConsent(consentVersion);
-    if (saved && granted) {
-      await syncNotifications();
-    }
+    await diary.grantNotificationConsent(consentVersion);
     return granted;
   }
 
@@ -625,7 +584,6 @@ class AppState extends ChangeNotifier {
           await diary.checkAgeBumpOnReady();
         }
         await _prepareLibrariesAndReload();
-        unawaited(syncNotifications());
       },
     );
   }
@@ -660,6 +618,7 @@ class AppState extends ChangeNotifier {
     unawaited(settingsRepository.dispose());
     unawaited(journalDb.dispose());
     diary.dispose();
+    journalLoads.dispose();
     super.dispose();
   }
 }

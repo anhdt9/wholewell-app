@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/config/app_coordinator.dart';
+import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/data_status_screen.dart';
 import 'package:wholewell/ui/drive_backup_screens.dart';
@@ -636,7 +638,7 @@ void main() {
         // Mô phỏng hết phiên / thu hồi quyền ngoài Google Account -> hiện Đăng nhập để xóa.
         driveProvider.errorOnDelete = null;
         googleAuth.silentRevoked = true;
-        await tester.runAsync(appState.onAppResume);
+        await tester.runAsync(coordinatorOf(tester).resume);
         await tester.pumpAndSettle();
         expect(appState.drivePendingDeleteNeedsReauth, isTrue);
         expect(find.text('Chưa xóa được bản trên Google Drive do hết phiên đăng nhập.'), findsOneWidget);
@@ -701,7 +703,7 @@ void main() {
       expect((await driveProvider.listBackups()).length, 1);
     });
 
-    testWidgets('restoreFromGoogleDrive không gọi lại signInSilently; onAppResume không lặp vô hạn khi needsReauth', (
+    testWidgets('restoreFromGoogleDrive không gọi lại signInSilently; quay lại app không lặp vô hạn khi needsReauth', (
       tester,
     ) async {
       final srcDir = await makeTempDir('ww_drive_norepeat_src_');
@@ -765,15 +767,20 @@ void main() {
       expect(outcome, isA<RestoreSucceeded>());
       expect(googleAuth.signInSilentlyCalls, 0);
 
-      // Khi cần reauth (pending delete + signInSilently trả null), onAppResume thứ 2 không lặp lại signInSilently.
+      // Khi cần reauth (pending delete + signInSilently trả null), lần quay lại thứ 2 không lặp lại signInSilently.
+      // CSDL thật: tạo AppCoordinator ngoài vùng thời gian giả để truy vấn của nó chạy được.
+      final router = buildAppRouter(session: state.sessionRepository);
+      final coordinator = (await tester.runAsync(() async => AppCoordinator.forApp(state, router)..start()))!;
       await tester.runAsync(pendingStore.markPendingDelete);
       googleAuth.silentRevoked = true;
-      await tester.runAsync(state.onAppResume);
+      await tester.runAsync(coordinator.resume);
       expect(googleAuth.signInSilentlyCalls, 1);
       expect(state.drivePendingDeleteNeedsReauth, isTrue);
 
-      await tester.runAsync(state.onAppResume);
+      await tester.runAsync(coordinator.resume);
       expect(googleAuth.signInSilentlyCalls, 1);
+      coordinator.dispose();
+      router.dispose();
     });
 
     testWidgets('start() không bật CredentialManager (signInSilentlyCalls == 0) khi pending == false', (tester) async {
