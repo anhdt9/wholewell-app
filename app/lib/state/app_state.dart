@@ -16,6 +16,7 @@ import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/custom_food_repository.dart';
 import '../data/repositories/backup_repository.dart';
+import '../data/repositories/food_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
@@ -25,6 +26,7 @@ import '../platform/label_scanner.dart';
 import '../platform/notification_scheduler.dart';
 import '../platform/perf_probe.dart';
 import 'app_state_backup_repository.dart';
+import 'app_state_food_repository.dart';
 import 'app_state_onboarding_repository.dart';
 import 'db_session_controller.dart';
 import 'diary_controller.dart';
@@ -169,6 +171,9 @@ class AppState extends ChangeNotifier {
 
   /// Đồng ý lần đầu, nâng cấp, hồ sơ cơ thể lúc onboarding (PR 6.3): lớp chuyển tiếp tới PR 6.9.
   late final OnboardingRepository onboardingRepository = AppStateOnboardingRepository(this);
+
+  /// Món ăn (PR 6.5): lớp chuyển tiếp gọi lại `DiaryController` tới PR 6.9.
+  late final FoodRepository foodRepository = AppStateFoodRepository(this);
 
   DataStatus get status => session.status;
   SessionStage get stage => session.stage;

@@ -12,35 +12,14 @@ import 'package:journal_db/journal_db.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/journal_db_service.dart';
+import '../domain/meal_times.dart' as meal_times;
+import '../domain/models/food_log_feedback.dart';
 import '../domain/use_cases/daily_report_use_case.dart';
 import '../domain/use_cases/schedule_safety_use_case.dart';
 import 'label_food_builder.dart';
 
 export '../data/repositories/journal_day_repository.dart' show DayJournalData;
-
-class FoodLogFeedback {
-  final int? savedFoodId;
-  final int? savedDoseId;
-  final double stockShortfall;
-  final int? shortfallProductId;
-  final String summaryText;
-  final List<UlFlag> newUlFlags;
-  final List<String> stillOverUlLines;
-  final List<MealSugarAlert> mealsOverSugar;
-  final bool failed;
-
-  const FoodLogFeedback({
-    this.savedFoodId,
-    this.savedDoseId,
-    this.stockShortfall = 0,
-    this.shortfallProductId,
-    required this.summaryText,
-    this.newUlFlags = const [],
-    this.stillOverUlLines = const [],
-    this.mealsOverSugar = const [],
-    this.failed = false,
-  });
-}
+export '../domain/models/food_log_feedback.dart';
 
 sealed class DoseLogOutcome {
   const DoseLogOutcome();
@@ -311,31 +290,12 @@ class DiaryController extends ChangeNotifier {
 
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  /// Bữa mặc định theo giờ trong ngày (theo các bữa chính đang bật, ± 1,5 giờ).
-  static Meal defaultMealFor(DateTime now, [DayTimesSettings? settings]) {
-    final s = settings ?? const DayTimesSettings();
-    final mins = now.hour * 60 + now.minute;
-    if (s.hasBreakfast && (mins - s.breakfast).abs() <= 90) return Meal.breakfast;
-    if (s.hasLunch && (mins - s.lunch).abs() <= 90) return Meal.lunch;
-    if (s.hasDinner && (mins - s.dinner).abs() <= 90) return Meal.dinner;
-    return Meal.snack;
-  }
+  /// Bữa mặc định theo giờ trong ngày (giữ cho màn cũ; hàm ở `domain/meal_times.dart`).
+  static Meal defaultMealFor(DateTime now, [DayTimesSettings? settings]) => meal_times.defaultMealFor(now, settings);
 
-  /// Giờ mặc định khi ghi cho [day] và [meal]: hôm nay -> giờ hiện tại; ngày cũ -> giờ đại diện bữa.
-  static DateTime defaultAtFor(DateTime day, Meal meal, {DateTime? now, DayTimesSettings? settings}) {
-    final current = now ?? clock.now();
-    if (dayKey(day) == dayKey(current)) {
-      return DateTime(day.year, day.month, day.day, current.hour, current.minute, current.second);
-    }
-    final s = settings ?? const DayTimesSettings();
-    final mins = switch (meal) {
-      Meal.breakfast => s.breakfast,
-      Meal.lunch => s.lunch,
-      Meal.dinner => s.dinner,
-      Meal.snack => 15 * 60,
-    };
-    return DateTime(day.year, day.month, day.day, mins ~/ 60, mins % 60);
-  }
+  /// Giờ mặc định khi ghi cho [day] và [meal] (giữ cho màn cũ; hàm ở `domain/meal_times.dart`).
+  static DateTime defaultAtFor(DateTime day, Meal meal, {DateTime? now, DayTimesSettings? settings}) =>
+      meal_times.defaultAtFor(day, meal, now: now, settings: settings);
 
   DateTime atNow() {
     final n = clock.now();

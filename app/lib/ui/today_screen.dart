@@ -7,11 +7,12 @@ import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../routing/app_router.dart';
 import '../state/app_scope.dart';
 import '../state/diary_controller.dart';
-import 'add_food_screen.dart';
 import 'common/common_widgets.dart';
 import 'day_times_screen.dart';
 import 'common/legacy_pending_drive_delete_card.dart';
@@ -107,7 +108,7 @@ class _TodayScreenState extends State<TodayScreen> {
             state.todayWaters.isEmpty &&
             state.todayWorkouts.isEmpty) ...[
           _EmptyTodayHintCard(
-            onLogFood: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AddFoodScreen())),
+            onLogFood: () => context.push<void>(AppRoutes.addFood),
             onAddSupplement: () =>
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanProductScreen())),
           ),

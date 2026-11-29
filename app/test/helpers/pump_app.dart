@@ -23,6 +23,7 @@ import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/state/app_scope.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
+import 'package:wholewell/ui/food/view_models/add_food_view_model.dart';
 import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/onboarding/view_models/onboarding_view_model.dart';
@@ -77,6 +78,7 @@ Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.
     settingsRepository: state.settingsRepository,
     backupRepository: state.backupRepository,
     onboardingRepository: state.onboardingRepository,
+    foodRepository: state.foodRepository,
     child: AppScope(
       state: state,
       child: MaterialApp(
@@ -164,6 +166,18 @@ DiaryViewModel testDiaryViewModel(AppState state) {
     viewedDay: state.viewedDay,
     journalDay: state.journalDayRepository,
     settings: state.settingsRepository,
+    pack: state.pack,
+  );
+  addTearDown(vm.dispose);
+  return vm;
+}
+
+/// ViewModel của màn Ghi món đọc repository của [state] (như builder của route `/add-food`); tự hủy sau test.
+AddFoodViewModel testAddFoodViewModel(AppState state) {
+  final vm = AddFoodViewModel(
+    food: state.foodRepository,
+    settings: state.settingsRepository,
+    viewedDay: state.viewedDay,
     pack: state.pack,
   );
   addTearDown(vm.dispose);
