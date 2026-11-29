@@ -1,0 +1,255 @@
+// Lần uống hôm nay và sheet Đến giờ uống (PR 6.6b): ViewModel và màn, dùng bản giả repository. Luồng thật từ thông
+// báo (hộp hết hạn, báo vượt giới hạn) nằm ở test/schedule_reminders_test.dart.
+import 'dart:async';
+
+import 'package:app_core/app_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/repositories/journal_day_repository.dart';
+import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/data/repositories/supplement_dose_repository.dart';
+import 'package:wholewell/platform/notification_scheduler.dart';
+import 'package:wholewell/ui/schedule/view_models/reminder_confirm_view_model.dart';
+import 'package:wholewell/ui/schedule/view_models/today_doses_view_model.dart';
+import 'package:wholewell/ui/schedule/widgets/reminder_confirm_sheet.dart';
+import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
+
+import '../../../testing/fakes/fake_journal_day_repository.dart';
+import '../../../testing/fakes/fake_schedule_repositories.dart';
+import '../../../testing/fakes/fake_settings_repository.dart';
+import '../../helpers/pump_app.dart';
+
+final _now = DateTime(2026, 11, 29, 8, 30);
+final _today = dayKey(_now);
+final _yesterday = dayKey(_now.subtract(const Duration(days: 1)));
+
+const _zinc = Product(4, 'Kẽm 15', CountUnit.tablet, 1);
+const _vitC = Product(5, 'Vitamin C', CountUnit.tablet, 2);
+
+ProductSummary _summary(Product p) => ProductSummary(
+  product: p,
+  validRemaining: 30,
+  expiredRemaining: 0,
+  nearestExpiryMonth: null,
+  estimatedDaysLeft: null,
+  isLowStock: false,
+);
+
+Schedule _at(int id, int productId, int minutes, {double servings = 1}) =>
+    Schedule(id, productId, minutes, servings, '2026-11-01', null);
+
+class _Fakes {
+  final schedules = FakeScheduleRepository();
+  final supplements = FakeSupplementRepository((
+    products: [_summary(_zinc), _summary(_vitC)],
+    ingredients: const <int, List<ProductIngredient>>{},
+  ));
+  final journalDay = FakeJournalDayRepository();
+  final doses = FakeSupplementDoseRepository();
+  final notifications = FakeNotificationScheduler();
+
+  TodayDosesViewModel todayDoses() {
+    final vm = TodayDosesViewModel(
+      schedules: schedules,
+      supplements: supplements,
+      settings: FakeSettingsRepository(SettingsData.empty),
+      journalDay: journalDay,
+      doses: doses,
+      pack: testPack,
+      now: () => _now,
+    );
+    addTearDown(vm.dispose);
+    return vm;
+  }
+
+  ReminderConfirmViewModel reminder(int minutes, {List<int> ids = const []}) {
+    final vm = ReminderConfirmViewModel(
+      schedules: schedules,
+      supplements: supplements,
+      journalDay: journalDay,
+      doses: doses,
+      notifications: notifications,
+      pack: testPack,
+      timeOfDay: minutes,
+      scheduleIds: ids,
+      now: () => _now,
+    );
+    addTearDown(vm.dispose);
+    return vm;
+  }
+}
+
+void main() {
+  test('ViewModel: nhóm theo giờ, pha từng lần, lần uống đã ghi, bỏ qua và hủy bỏ qua', () async {
+    final f = _Fakes();
+    final s1 = _at(1, 4, 8 * 60);
+    final s2 = _at(2, 5, 8 * 60);
+    final s3 = _at(3, 4, 21 * 60);
+    f.schedules.setDay(_today, (
+      schedules: [s3, s1, s2],
+      occurrences: [
+        Occurrence(1, _today, OccurrenceStatus.taken, 7),
+        Occurrence(2, _today, OccurrenceStatus.skipped, null),
+      ],
+    ));
+    final dose = DoseEntry(
+      id: 7,
+      at: DateTime(2026, 11, 29, 8, 5),
+      day: _today,
+      productId: 4,
+      name: 'Kẽm 15',
+      kind: DoseKind.scheduled,
+      servings: 1,
+      packVersion: 'test',
+      lines: const [],
+      deductions: const [],
+    );
+    f.journalDay.setDay(
+      _now,
+      DayJournalData(foods: [], doses: [dose], workouts: [], waters: [], last7: [], workouts7: []),
+    );
+
+    final vm = f.todayDoses();
+    expect(vm.times, [8 * 60, 21 * 60]);
+    expect(vm.schedulesAt(8 * 60).map((s) => s.id), [1, 2]);
+    expect(vm.phaseOf(s1, _now), ScheduleWindowPhase.taken);
+    expect(vm.phaseOf(s2, _now), ScheduleWindowPhase.skipped);
+    expect(vm.phaseOf(s3, _now), ScheduleWindowPhase.early);
+    expect(vm.doseOf(s1)?.id, 7);
+    expect(vm.doseOf(s2), isNull);
+    expect(vm.productOf(5)?.name, 'Vitamin C');
+    expect(vm.productOf(99), isNull);
+
+    await vm.skip.execute(OccurrenceRef(3, _today));
+    await vm.clearSkip.execute(OccurrenceRef(2, _today));
+    expect(f.schedules.calls, ['skip:3:$_today', 'clear:2:$_today']);
+  });
+
+  testWidgets('màn: Đã uống ghi lần theo lịch, bấm hai lần khi đang ghi chỉ ghi một lần', (tester) async {
+    final f = _Fakes();
+    f.schedules.setDay(_today, (schedules: [_at(1, 4, 8 * 60)], occurrences: const []));
+    final gate = Completer<void>();
+    f.doses.gate = gate.future;
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+    expect(find.text('Kẽm 15 · 1 viên'), findsOneWidget);
+
+    await tester.tap(find.text('Đã uống'));
+    await tester.pump();
+    await tester.tap(find.text('Đã uống'), warnIfMissed: false);
+    await tester.pump();
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(f.doses.calls, ['take:1:$_today:08:30:ask']);
+  });
+
+  testWidgets('màn: chỉ còn hộp hết hạn thì hỏi rồi ghi lại với lựa chọn; ghi lỗi báo snack', (tester) async {
+    final f = _Fakes();
+    f.schedules.setDay(_today, (schedules: [_at(1, 4, 8 * 60)], occurrences: const []));
+    f.doses.outcomes.add(const Result.ok(DoseNeedsExpiredChoice()));
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+
+    await tester.tap(find.text('Đã uống'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trừ vào hộp đã hết hạn?'), findsOneWidget);
+    await tester.tap(find.text('Trừ'));
+    await tester.pumpAndSettle();
+    expect(f.doses.calls, ['take:1:$_today:08:30:ask', 'take:1:$_today:08:30:deduct']);
+
+    f.doses.outcomes.add(const Result.error(StorageException('đầy')));
+    await tester.tap(find.text('Đã uống'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+  });
+
+  testWidgets('màn: uống sớm hỏi theo lịch hay lần uống thêm; bỏ qua lỗi báo snack', (tester) async {
+    final f = _Fakes();
+    f.schedules.setDay(_today, (schedules: [_at(3, 5, 21 * 60)], occurrences: const []));
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+    expect(find.text('Vitamin C · 2 viên'), findsOneWidget);
+
+    await tester.tap(find.text('Uống sớm?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ghi cho lần 21:00 theo lịch hay lần uống thêm?'), findsOneWidget);
+    await tester.tap(find.text('Lần uống thêm'));
+    await tester.pumpAndSettle();
+    expect(f.doses.calls, ['take:3:$_today:08:30:extra:ask']);
+
+    f.schedules.nextWriteError = const StorageException('lỗi');
+    await tester.tap(find.text('Bỏ qua'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+  });
+
+  testWidgets('màn: chưa có lịch thì nhắc mở sản phẩm để đặt lịch', (tester) async {
+    await pumpScreen(tester, TodayDosesScreen(viewModel: _Fakes().todayDoses()));
+    expect(find.text('Chưa có lịch uống. Mở một sản phẩm để đặt lịch.'), findsOneWidget);
+  });
+
+  test('sheet Đến giờ uống: lần chưa đánh dấu của hôm nay theo giờ và lịch; không có thì của hôm qua', () async {
+    final f = _Fakes();
+    f.schedules.setDay(_today, (
+      schedules: [_at(1, 4, 8 * 60), _at(2, 5, 8 * 60), _at(3, 4, 21 * 60)],
+      occurrences: [Occurrence(2, _today, OccurrenceStatus.skipped, null)],
+    ));
+    f.schedules.setDay(_yesterday, (schedules: [_at(9, 4, 23 * 60 + 30)], occurrences: const []));
+
+    final morning = f.reminder(8 * 60);
+    await morning.load.execute();
+    expect(morning.items.map((it) => (it.schedule.id, it.day, it.product?.name)), [(1, _today, 'Kẽm 15')]);
+    expect(morning.selectedCount, 1);
+
+    final byId = f.reminder(21 * 60, ids: [99]);
+    await byId.load.execute();
+    expect(byId.items, isEmpty);
+
+    final lateNight = f.reminder(23 * 60 + 30);
+    await lateNight.load.execute();
+    expect(lateNight.items.map((it) => (it.schedule.id, it.day)), [(9, _yesterday)]);
+  });
+
+  testWidgets('sheet Đến giờ uống: ghi các lần đã chọn theo giờ chọn; vượt giới hạn thì báo trên thông báo', (
+    tester,
+  ) async {
+    final f = _Fakes();
+    f.schedules.setDay(_today, (schedules: [_at(1, 4, 8 * 60), _at(2, 5, 8 * 60)], occurrences: const []));
+    f.doses.outcomes.add(
+      const Result.ok(
+        DoseLogged(
+          FoodLogFeedback(
+            summaryText: 'Đã ghi',
+            savedDoseId: 1,
+            newUlFlags: [UlFlag('zinc', UlFlagKind.daily, 50, 40, UlScope.total)],
+          ),
+        ),
+      ),
+    );
+    final vm = f.reminder(8 * 60);
+    late BuildContext ctx;
+    await pumpScreen(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    unawaited(showReminderConfirmSheet(ctx, vm));
+    await tester.pumpAndSettle();
+    expect(find.text('Đến giờ uống · 08:00'), findsOneWidget);
+    expect(find.text('Ghi đã chọn (2)'), findsOneWidget);
+    await tester.tap(find.text('Vitamin C'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ghi đã chọn (1)'), findsOneWidget);
+
+    await tester.tap(find.text('Ghi đã chọn (1)'));
+    await tester.pumpAndSettle();
+    expect(f.doses.calls, ['take:1:$_today:08:30:ask']);
+    expect(f.notifications.ulAlertCount, 1);
+  });
+}

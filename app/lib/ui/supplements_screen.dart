@@ -4,9 +4,11 @@ library;
 import 'dart:async';
 
 import 'package:dsld_library/dsld_library.dart';
+import 'package:go_router/go_router.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../routing/app_router.dart';
 import '../state/app_scope.dart';
 import '../state/app_state.dart';
 import '../state/dsld_ingredient_mapper.dart';
@@ -16,7 +18,6 @@ import 'day_times_screen.dart';
 import 'dsld_search_screen.dart';
 import 'labels.dart';
 import 'product_detail_screen.dart';
-import 'today_doses_screen.dart';
 
 class SupplementsScreen extends StatefulWidget {
   const SupplementsScreen({super.key});
@@ -139,8 +140,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
                       style: tabularNumberStyle(t.bodySmall),
                     ),
               trailing: const Icon(LucideIcons.chevronRight),
-              onTap: () =>
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TodayDosesScreen())),
+              onTap: () => context.push<void>(AppRoutes.todayDoses),
             ),
           ),
           Text('Kho', style: t.titleMedium),

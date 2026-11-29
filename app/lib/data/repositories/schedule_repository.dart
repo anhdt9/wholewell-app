@@ -38,6 +38,12 @@ abstract interface class ScheduleRepository {
   /// Kết thúc lịch từ hôm nay (lịch sử đã uống giữ nguyên).
   Future<Result<void>> endSchedule(int id, {required String today});
 
+  /// Bỏ qua một lần theo lịch (lần đã uống thì không bỏ qua được).
+  Future<Result<void>> skipOccurrence(OccurrenceRef occurrence);
+
+  /// Hủy đánh dấu của một lần theo lịch.
+  Future<Result<void>> clearOccurrence(OccurrenceRef occurrence);
+
   Future<void> dispose();
 }
 
@@ -66,6 +72,14 @@ class CachedScheduleRepository implements ScheduleRepository {
   @override
   Future<Result<void>> endSchedule(int id, {required String today}) =>
       writeJournal(_db, (j) => j.endSchedule(id, today: today));
+
+  @override
+  Future<Result<void>> skipOccurrence(OccurrenceRef occurrence) =>
+      writeJournal(_db, (j) => j.skipOccurrence(occurrence));
+
+  @override
+  Future<Result<void>> clearOccurrence(OccurrenceRef occurrence) =>
+      writeJournal(_db, (j) => j.clearOccurrence(occurrence));
 
   @override
   Future<void> dispose() => _cache.dispose();

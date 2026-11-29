@@ -950,4 +950,91 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scheduleDelete => 'Xóa lịch này';
+
+  @override
+  String get todayDosesTitle => 'Lần uống hôm nay';
+
+  @override
+  String get todayDosesEmpty => 'Chưa có lịch uống. Mở một sản phẩm để đặt lịch.';
+
+  @override
+  String doseProductFallback(String id) {
+    return 'Sản phẩm #$id';
+  }
+
+  @override
+  String doseServings(String servings) {
+    return '$servings khẩu phần';
+  }
+
+  @override
+  String get doseTaken => 'Đã uống';
+
+  @override
+  String doseTakenAt(String time) {
+    return 'Đã uống $time';
+  }
+
+  @override
+  String get doseSkipped => 'Đã bỏ qua';
+
+  @override
+  String get doseUnskip => 'Hủy bỏ qua';
+
+  @override
+  String get doseNotMarked => 'Chưa đánh dấu';
+
+  @override
+  String get doseMark => 'Đánh dấu';
+
+  @override
+  String get doseSkip => 'Bỏ qua';
+
+  @override
+  String get doseEarly => 'Uống sớm?';
+
+  @override
+  String doseEarlyQuestion(String time) {
+    return 'Ghi cho lần $time theo lịch hay lần uống thêm?';
+  }
+
+  @override
+  String get doseEarlyExtra => 'Lần uống thêm';
+
+  @override
+  String doseEarlyScheduled(String time) {
+    return 'Lần $time theo lịch';
+  }
+
+  @override
+  String get doseExpiredTitle => 'Trừ vào hộp đã hết hạn?';
+
+  @override
+  String get doseExpiredBody =>
+      'Sản phẩm này không còn hộp còn hạn. Bạn muốn trừ vào hộp đã hết hạn hay chỉ ghi lần uống?';
+
+  @override
+  String get doseExpiredSkip => 'Không trừ';
+
+  @override
+  String get doseExpiredDeduct => 'Trừ';
+
+  @override
+  String reminderSheetTitle(String time) {
+    return 'Đến giờ uống · $time';
+  }
+
+  @override
+  String get reminderUnitFallback => 'đơn vị';
+
+  @override
+  String get reminderTimeLabel => 'Giờ uống: ';
+
+  @override
+  String reminderLogSelected(int count) {
+    return 'Ghi đã chọn ($count)';
+  }
+
+  @override
+  String get reminderLater => 'Để sau';
 }

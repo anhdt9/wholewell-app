@@ -13,7 +13,6 @@ import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
 import 'package:wholewell/ui/supplements_screen.dart';
-import 'package:wholewell/ui/today_doses_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -174,7 +173,7 @@ void main() {
     await state.diary.addSchedule(pid!, 480, 1, validFrom: dayKey(state.day));
     final now = DateTime(state.day.year, state.day.month, state.day.day, 8, 5);
 
-    await pumpApp(tester, state, TodayDosesScreen(nowOverride: now));
+    await pumpApp(tester, state, testTodayDosesScreen(state, now: now));
 
     expect(find.text('08:00'), findsOneWidget);
     expect(find.text('Đã uống'), findsOneWidget);
@@ -232,7 +231,7 @@ void main() {
     final now = DateTime(state.day.year, state.day.month, state.day.day, 12, 15);
 
     usePhoneViewport(tester);
-    await pumpApp(tester, state, TodayDosesScreen(nowOverride: now), textScale: 2.0);
+    await pumpApp(tester, state, testTodayDosesScreen(state, now: now), textScale: 2.0);
 
     expect(tester.takeException(), isNull);
     expect(find.text('Đánh dấu'), findsOneWidget);

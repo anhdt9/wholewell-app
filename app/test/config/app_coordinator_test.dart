@@ -9,7 +9,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
-import 'package:wholewell/ui/today_doses_screen.dart';
+import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
 
 import '../helpers/pump_app.dart';
 

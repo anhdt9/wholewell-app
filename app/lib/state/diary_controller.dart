@@ -13,26 +13,15 @@ import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/journal_db_service.dart';
 import '../domain/meal_times.dart' as meal_times;
+import '../domain/models/dose_log_outcome.dart';
 import '../domain/models/food_log_feedback.dart';
 import '../domain/use_cases/daily_report_use_case.dart';
 import '../domain/use_cases/schedule_safety_use_case.dart';
 import '../domain/label_food_builder.dart';
 
 export '../data/repositories/journal_day_repository.dart' show DayJournalData;
+export '../domain/models/dose_log_outcome.dart';
 export '../domain/models/food_log_feedback.dart';
-
-sealed class DoseLogOutcome {
-  const DoseLogOutcome();
-}
-
-final class DoseLogged extends DoseLogOutcome {
-  final FoodLogFeedback feedback;
-  const DoseLogged(this.feedback);
-}
-
-final class DoseNeedsExpiredChoice extends DoseLogOutcome {
-  const DoseNeedsExpiredChoice();
-}
 
 class DiaryController extends ChangeNotifier {
   final ReferencePack pack;
@@ -50,10 +39,7 @@ class DiaryController extends ChangeNotifier {
   List<Schedule> _todaySchedules = const [];
   List<Occurrence> _todayOccurrences = const [];
   List<Schedule> _actualTodaySchedules = const [];
-  List<Schedule> _actualYesterdaySchedules = const [];
   List<Occurrence> _actualTodayOccurrences = const [];
-  List<Occurrence> _actualYesterdayOccurrences = const [];
-  List<DoseEntry> _actualTodayDoses = const [];
   List<ProductSummary> _allProducts = const [];
   Map<int, List<ProductIngredient>> _ingredientsByProduct = const {};
   String? _dismissedScheduleNoticeSig;
@@ -183,10 +169,7 @@ class DiaryController extends ChangeNotifier {
   List<Schedule> get todaySchedules => _todaySchedules;
   List<Occurrence> get todayOccurrences => _todayOccurrences;
   List<Schedule> get actualTodaySchedules => _actualTodaySchedules;
-  List<Schedule> get actualYesterdaySchedules => _actualYesterdaySchedules;
   List<Occurrence> get actualTodayOccurrences => _actualTodayOccurrences;
-  List<Occurrence> get actualYesterdayOccurrences => _actualYesterdayOccurrences;
-  List<DoseEntry> get actualTodayDoses => _actualTodayDoses;
   List<ProductSummary> get allProducts => _allProducts;
   Map<int, List<ProductIngredient>> get ingredientsByProduct => _ingredientsByProduct;
   String? get dismissedScheduleNoticeSig => _dismissedScheduleNoticeSig;
@@ -262,10 +245,7 @@ class DiaryController extends ChangeNotifier {
     _todaySchedules = const [];
     _todayOccurrences = const [];
     _actualTodaySchedules = const [];
-    _actualYesterdaySchedules = const [];
     _actualTodayOccurrences = const [];
-    _actualYesterdayOccurrences = const [];
-    _actualTodayDoses = const [];
     _allProducts = const [];
     _ingredientsByProduct = const {};
     _dismissedScheduleNoticeSig = null;
@@ -322,7 +302,6 @@ class DiaryController extends ChangeNotifier {
     final toDay = dayKey(day);
     final now = clock.now();
     final realTodayKey = dayKey(now);
-    final realYesterdayKey = dayKey(now.subtract(const Duration(days: 1)));
     try {
       final profileF = repo.loadProfile();
       final hideCalF = repo.loadHideCalories();
@@ -335,10 +314,7 @@ class DiaryController extends ChangeNotifier {
       final schedsF = repo.schedulesOn(toDay);
       final occsF = repo.occurrencesOn(toDay);
       final actualTodaySchedsF = repo.schedulesOn(realTodayKey);
-      final actualYestSchedsF = repo.schedulesOn(realYesterdayKey);
       final actualTodayOccsF = repo.occurrencesOn(realTodayKey);
-      final actualYestOccsF = repo.occurrencesOn(realYesterdayKey);
-      final actualTodayDosesF = repo.dosesOn(realTodayKey);
       final productsF = repo.listProducts();
       final allIngredientsF = repo.allProductIngredients();
       final dismissedSigF = repo.getUiState('dismissed_schedule_notice_sig');
@@ -360,10 +336,7 @@ class DiaryController extends ChangeNotifier {
         schedsF,
         occsF,
         actualTodaySchedsF,
-        actualYestSchedsF,
         actualTodayOccsF,
-        actualYestOccsF,
-        actualTodayDosesF,
         productsF,
         allIngredientsF,
         dismissedSigF,
@@ -387,10 +360,7 @@ class DiaryController extends ChangeNotifier {
       _todaySchedules = await schedsF;
       _todayOccurrences = await occsF;
       _actualTodaySchedules = await actualTodaySchedsF;
-      _actualYesterdaySchedules = await actualYestSchedsF;
       _actualTodayOccurrences = await actualTodayOccsF;
-      _actualYesterdayOccurrences = await actualYestOccsF;
-      _actualTodayDoses = await actualTodayDosesF;
       _allProducts = products;
       _ingredientsByProduct = {for (final p in products) p.product.id: allIngredients[p.product.id] ?? const []};
       _dismissedScheduleNoticeSig = await dismissedSigF;
@@ -1307,10 +1277,6 @@ class DiaryController extends ChangeNotifier {
 
   Future<void> endSchedule(int id, {required String today}) =>
       _write((repo) => _own(() => repo.endSchedule(id, today: today)));
-
-  Future<void> skipOccurrence(OccurrenceRef o) => _write((repo) => _own(() => repo.skipOccurrence(o)));
-
-  Future<void> clearOccurrence(OccurrenceRef o) => _write((repo) => _own(() => repo.clearOccurrence(o)));
 
   /// Khớp lần ghi lúc [at] vào một lần theo lịch chưa đánh dấu trong khung ±2 giờ (xét cả ngày trước).
   Future<ScheduleMatch?> findUnmarkedWindowMatch({

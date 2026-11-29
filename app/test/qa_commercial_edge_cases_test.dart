@@ -11,7 +11,6 @@ import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/add_workout_screen.dart';
 import 'package:wholewell/ui/body_metrics_fields.dart';
 import 'package:wholewell/ui/supplements_screen.dart';
-import 'package:wholewell/ui/today_doses_screen.dart';
 import 'package:wholewell/ui/water_log_screen.dart';
 
 import 'helpers/pump_app.dart';
@@ -297,7 +296,7 @@ void main() {
       );
       await state.diary.addSchedule(pid!, 8 * 60, 1, validFrom: dayKey(now));
 
-      await pumpApp(tester, state, TodayDosesScreen(nowOverride: now));
+      await pumpApp(tester, state, testTodayDosesScreen(state, now: now));
 
       await tester.tap(find.text('Đã uống'));
       await tester.pump();

@@ -1806,6 +1806,150 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xóa lịch này'**
   String get scheduleDelete;
+
+  /// Lần uống hôm nay: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần uống hôm nay'**
+  String get todayDosesTitle;
+
+  /// Lần uống hôm nay: chưa có lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lịch uống. Mở một sản phẩm để đặt lịch.'**
+  String get todayDosesEmpty;
+
+  /// Lần uống: tên khi sản phẩm không còn trong danh sách.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm #{id}'**
+  String doseProductFallback(String id);
+
+  /// Lần uống: lượng khi sản phẩm không còn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{servings} khẩu phần'**
+  String doseServings(String servings);
+
+  /// Lần uống: đã uống (nhãn và nút).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống'**
+  String get doseTaken;
+
+  /// Lần uống: đã uống lúc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống {time}'**
+  String doseTakenAt(String time);
+
+  /// Lần uống: đã bỏ qua.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ qua'**
+  String get doseSkipped;
+
+  /// Lần uống: nút hủy bỏ qua.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy bỏ qua'**
+  String get doseUnskip;
+
+  /// Lần uống: quá giờ chưa đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đánh dấu'**
+  String get doseNotMarked;
+
+  /// Lần uống: nút đánh dấu (chọn giờ).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu'**
+  String get doseMark;
+
+  /// Lần uống: nút bỏ qua.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get doseSkip;
+
+  /// Lần uống: nút khi còn sớm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống sớm?'**
+  String get doseEarly;
+
+  /// Lần uống sớm: hỏi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi cho lần {time} theo lịch hay lần uống thêm?'**
+  String doseEarlyQuestion(String time);
+
+  /// Lần uống sớm: nút lần uống thêm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần uống thêm'**
+  String get doseEarlyExtra;
+
+  /// Lần uống sớm: nút theo lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần {time} theo lịch'**
+  String doseEarlyScheduled(String time);
+
+  /// Ghi lần uống: hỏi trừ hộp hết hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trừ vào hộp đã hết hạn?'**
+  String get doseExpiredTitle;
+
+  /// Ghi lần uống: hỏi trừ hộp hết hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm này không còn hộp còn hạn. Bạn muốn trừ vào hộp đã hết hạn hay chỉ ghi lần uống?'**
+  String get doseExpiredBody;
+
+  /// Ghi lần uống: nút không trừ kho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không trừ'**
+  String get doseExpiredSkip;
+
+  /// Ghi lần uống: nút trừ kho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trừ'**
+  String get doseExpiredDeduct;
+
+  /// Sheet Đến giờ uống: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến giờ uống · {time}'**
+  String reminderSheetTitle(String time);
+
+  /// Sheet Đến giờ uống: đơn vị khi sản phẩm không còn.
+  ///
+  /// In vi, this message translates to:
+  /// **'đơn vị'**
+  String get reminderUnitFallback;
+
+  /// Sheet Đến giờ uống: nhãn giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ uống: '**
+  String get reminderTimeLabel;
+
+  /// Sheet Đến giờ uống: nút ghi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi đã chọn ({count})'**
+  String reminderLogSelected(int count);
+
+  /// Sheet Đến giờ uống: nút đóng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get reminderLater;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

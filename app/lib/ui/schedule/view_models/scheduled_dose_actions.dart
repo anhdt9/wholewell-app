@@ -1,0 +1,40 @@
+/// Ghi lần uống theo lịch và hoàn tác (PR 6.6b), dùng chung cho màn Lần uống hôm nay, sheet Đến giờ uống và thẻ Lần
+/// uống trên màn Hôm nay. ViewModel giữ nó hủy nó.
+library;
+
+import 'package:app_core/app_core.dart';
+import 'package:journal_db/models.dart';
+
+import '../../../data/repositories/journal_day_repository.dart';
+import '../../../data/repositories/supplement_dose_repository.dart';
+
+export '../../../data/repositories/supplement_dose_repository.dart'
+    show DoseLogOutcome, DoseLogged, DoseNeedsExpiredChoice;
+
+/// Một lần ghi: lịch, ngày của lịch, giờ uống, có phải lần uống thêm không, cách trừ kho khi chỉ còn hộp hết hạn.
+typedef DoseTakeRequest = ({Schedule schedule, String day, DateTime at, bool asExtra, ExpiredBoxChoice expiredBoxes});
+
+class ScheduledDoseActions {
+  ScheduledDoseActions({required SupplementDoseRepository doses, required JournalDayRepository journalDay})
+    : take = Command1(
+        (r) => doses.recordScheduledDose(
+          schedule: r.schedule,
+          scheduleDay: r.day,
+          at: r.at,
+          asExtra: r.asExtra,
+          expiredBoxes: r.expiredBoxes,
+        ),
+      ),
+      undo = Command1(journalDay.deleteDose);
+
+  /// Ghi lần uống; kết quả null khi sản phẩm không còn. Bấm lần hai khi đang ghi thì bỏ qua.
+  final Command1<DoseLogOutcome?, DoseTakeRequest> take;
+
+  /// Xóa lần uống vừa ghi.
+  final Command1<void, int> undo;
+
+  void dispose() {
+    take.dispose();
+    undo.dispose();
+  }
+}

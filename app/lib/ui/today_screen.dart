@@ -10,19 +10,20 @@ import 'package:journal_db/models.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/schedule_phase.dart';
 import '../routing/app_router.dart';
 import '../state/app_scope.dart';
 import '../state/diary_controller.dart';
 import 'common/common_widgets.dart';
 import 'day_times_screen.dart';
 import 'common/legacy_pending_drive_delete_card.dart';
+import 'common/legacy_view_models.dart';
 import 'labels.dart';
 import 'nutrient_detail_screen.dart';
 import 'profile_screen.dart';
-import 'schedule_dose_helper.dart';
+import 'schedule/widgets/scheduled_dose_flow.dart';
 import 'sources_screen.dart';
 import 'supplements_screen.dart';
-import 'today_doses_screen.dart';
 import 'water_log_screen.dart';
 
 enum _NutrientFilter { all, withSupplement, underTarget }
@@ -243,12 +244,24 @@ class _NextDoseCardState extends State<_NextDoseCard> {
   Future<void> _markSlotTaken(List<Schedule> slotItems, String todayStr, DateTime now) async {
     if (_busy) return;
     setState(() => _busy = true);
+    final state = AppScope.of(context);
+    final actions = legacyScheduledDoseActions(state);
+    final products = {for (final s in widget.diary.allProducts) s.product.id: s.product};
     try {
       for (final s in slotItems) {
         if (!mounted) break;
-        await markScheduledDoseTaken(context, schedule: s, scheduleDay: todayStr, at: now);
+        await logScheduledDose(
+          context,
+          actions: actions,
+          pack: state.pack,
+          schedule: s,
+          scheduleDay: todayStr,
+          at: now,
+          product: products[s.productId],
+        );
       }
     } finally {
+      actions.dispose();
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -281,7 +294,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
           title: const Text('Lần uống hôm nay'),
           subtitle: const Text('Đã hoàn tất các lần uống theo lịch hôm nay.'),
           trailing: Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TodayDosesScreen())),
+          onTap: () => context.push<void>(AppRoutes.todayDoses),
         ),
       );
     }
@@ -320,11 +333,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
                   Text('Lần uống ${formatMinutesHhMm(firstTime)}', style: tabularNumberStyle(t.titleSmall)),
                 ],
               ),
-              TextButton(
-                onPressed: () =>
-                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TodayDosesScreen())),
-                child: const Text('Xem tất cả ›'),
-              ),
+              TextButton(onPressed: () => context.push<void>(AppRoutes.todayDoses), child: const Text('Xem tất cả ›')),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -338,8 +347,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
             )
           else
             OutlinedButton(
-              onPressed: () =>
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TodayDosesScreen())),
+              onPressed: () => context.push<void>(AppRoutes.todayDoses),
               child: Text(phase == ScheduleWindowPhase.early ? 'Uống sớm?' : 'Đánh dấu'),
             ),
         ],
