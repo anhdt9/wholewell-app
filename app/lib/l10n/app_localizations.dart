@@ -1158,6 +1158,138 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chạm vào mục để sửa; vuốt sang bên để xóa bổ sung hoặc buổi tập.'**
   String get diaryHint;
+
+  /// Ghi món: tiêu đề (hôm nay).
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi món'**
+  String get addFoodTitle;
+
+  /// Ghi món: tiêu đề (ngày khác).
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi món · {day}/{month}'**
+  String addFoodTitleDay(int day, int month);
+
+  /// Ghi món: không đọc được món thư viện.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được món này. Thử lại'**
+  String get addFoodReadFailed;
+
+  /// Ghi món: hỏi bỏ lưu món tự tạo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ lưu “{name}” khỏi danh sách?'**
+  String addFoodArchiveTitle(String name);
+
+  /// Ghi món: nút bỏ lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ lưu'**
+  String get addFoodArchive;
+
+  /// Ghi món: thư viện hỏng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được thư viện món ăn. Hãy cài lại WholeWell từ cửa hàng ứng dụng.'**
+  String get addFoodLibraryBroken;
+
+  /// Ghi món: nút nhập theo nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập theo nhãn'**
+  String get addFoodByLabel;
+
+  /// Ghi món: ô tìm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm món...'**
+  String get addFoodSearchHint;
+
+  /// Ghi món: nút xóa ô tìm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa tìm kiếm'**
+  String get addFoodClearSearch;
+
+  /// Ghi món: chưa có món gần đây.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.'**
+  String get addFoodEmptyHint;
+
+  /// Ghi món: tiêu đề nhóm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gần đây'**
+  String get addFoodRecent;
+
+  /// Ghi món: tiêu đề nhóm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Món bạn đã lưu'**
+  String get addFoodSavedFoods;
+
+  /// Ghi món: không tìm thấy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thấy “{query}”. Thử tên khác hoặc nhập theo nhãn.'**
+  String addFoodNotFound(String query);
+
+  /// Ghi món: gợi ý nhập theo nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thấy món?'**
+  String get addFoodNoMatch;
+
+  /// Nhãn món tự nhập.
+  ///
+  /// In vi, this message translates to:
+  /// **'tự nhập'**
+  String get addFoodSelfEntered;
+
+  /// Ghi món: nút menu của món đã lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tùy chọn'**
+  String get addFoodOptions;
+
+  /// Ghi món: menu món đã lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ lưu món này'**
+  String get addFoodUnsave;
+
+  /// Ghi món: món gần đây.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {qty} {unit}'**
+  String addFoodRecentTitle(String name, String qty, String unit);
+
+  /// Ghi món: món đã lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} ({qty} {unit})'**
+  String addFoodCustomTitle(String name, String qty, String unit);
+
+  /// Ghi món: khẩu phần mặc định của món thư viện.
+  ///
+  /// In vi, this message translates to:
+  /// **'{label} ({grams} g)'**
+  String addFoodPortion(String label, String grams);
+
+  /// Ghi món: món thư viện chưa có khẩu phần mặc định.
+  ///
+  /// In vi, this message translates to:
+  /// **'100 g'**
+  String get addFoodPer100g;
+
+  /// Ghi món: tên tiếng Anh và khẩu phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'{nameEn} · {portion}'**
+  String addFoodLibrarySubtitle(String nameEn, String portion);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../routing/app_router.dart';
 import '../../state/app_scope.dart';
-import '../add_food_screen.dart';
 import '../add_supplement_screen.dart';
 import '../add_workout_screen.dart';
 import '../water_log_screen.dart';
@@ -48,7 +49,11 @@ Future<void> showLogSheet(BuildContext context) {
                   icon: LucideIcons.utensils,
                   accent: ww.macroProtein,
                   label: 'Món ăn',
-                  onTap: () => open(const AddFoodScreen()),
+                  onTap: () {
+                    unawaited(HapticFeedback.selectionClick());
+                    Navigator.of(context).pop();
+                    unawaited(context.push<void>(AppRoutes.addFood));
+                  },
                 ),
               ),
               const SizedBox(width: AppSpacing.md),

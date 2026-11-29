@@ -6,7 +6,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
-import 'package:wholewell/ui/add_food_screen.dart';
+import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/edit_food_screen.dart';
 import 'package:wholewell/ui/edit_schedule_screen.dart';
 import 'package:wholewell/ui/label_food_screen.dart';
@@ -103,7 +103,7 @@ void main() {
       );
 
       // AddFoodScreen chỉ còn Trưa và Phụ.
-      await pumpApp(tester, state, const AddFoodScreen());
+      await pumpApp(tester, state, AddFoodScreen(viewModel: testAddFoodViewModel(state)));
       expect(find.text('Sáng'), findsNothing);
       expect(find.text('Trưa'), findsOneWidget);
       expect(find.text('Tối'), findsNothing);

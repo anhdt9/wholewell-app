@@ -826,5 +826,149 @@
   "diaryHint": "Chạm vào mục để sửa; vuốt sang bên để xóa bổ sung hoặc buổi tập.",
   "@diaryHint": {
     "description": "Nhật ký: hướng dẫn."
+  },
+  "addFoodTitle": "Ghi món",
+  "@addFoodTitle": {
+    "description": "Ghi món: tiêu đề (hôm nay)."
+  },
+  "addFoodTitleDay": "Ghi món · {day}/{month}",
+  "@addFoodTitleDay": {
+    "description": "Ghi món: tiêu đề (ngày khác).",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "addFoodReadFailed": "Chưa đọc được món này. Thử lại",
+  "@addFoodReadFailed": {
+    "description": "Ghi món: không đọc được món thư viện."
+  },
+  "addFoodArchiveTitle": "Bỏ lưu “{name}” khỏi danh sách?",
+  "@addFoodArchiveTitle": {
+    "description": "Ghi món: hỏi bỏ lưu món tự tạo.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addFoodArchive": "Bỏ lưu",
+  "@addFoodArchive": {
+    "description": "Ghi món: nút bỏ lưu."
+  },
+  "addFoodLibraryBroken": "Không đọc được thư viện món ăn. Hãy cài lại WholeWell từ cửa hàng ứng dụng.",
+  "@addFoodLibraryBroken": {
+    "description": "Ghi món: thư viện hỏng."
+  },
+  "addFoodByLabel": "Nhập theo nhãn",
+  "@addFoodByLabel": {
+    "description": "Ghi món: nút nhập theo nhãn."
+  },
+  "addFoodSearchHint": "Tìm món...",
+  "@addFoodSearchHint": {
+    "description": "Ghi món: ô tìm."
+  },
+  "addFoodClearSearch": "Xóa tìm kiếm",
+  "@addFoodClearSearch": {
+    "description": "Ghi món: nút xóa ô tìm."
+  },
+  "addFoodEmptyHint": "Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.",
+  "@addFoodEmptyHint": {
+    "description": "Ghi món: chưa có món gần đây."
+  },
+  "addFoodRecent": "Gần đây",
+  "@addFoodRecent": {
+    "description": "Ghi món: tiêu đề nhóm."
+  },
+  "addFoodSavedFoods": "Món bạn đã lưu",
+  "@addFoodSavedFoods": {
+    "description": "Ghi món: tiêu đề nhóm."
+  },
+  "addFoodNotFound": "Không thấy “{query}”. Thử tên khác hoặc nhập theo nhãn.",
+  "@addFoodNotFound": {
+    "description": "Ghi món: không tìm thấy.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "addFoodNoMatch": "Không thấy món?",
+  "@addFoodNoMatch": {
+    "description": "Ghi món: gợi ý nhập theo nhãn."
+  },
+  "addFoodSelfEntered": "tự nhập",
+  "@addFoodSelfEntered": {
+    "description": "Nhãn món tự nhập."
+  },
+  "addFoodOptions": "Tùy chọn",
+  "@addFoodOptions": {
+    "description": "Ghi món: nút menu của món đã lưu."
+  },
+  "addFoodUnsave": "Bỏ lưu món này",
+  "@addFoodUnsave": {
+    "description": "Ghi món: menu món đã lưu."
+  },
+  "addFoodRecentTitle": "{name} · {qty} {unit}",
+  "@addFoodRecentTitle": {
+    "description": "Ghi món: món gần đây.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "addFoodCustomTitle": "{name} ({qty} {unit})",
+  "@addFoodCustomTitle": {
+    "description": "Ghi món: món đã lưu.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "addFoodPortion": "{label} ({grams} g)",
+  "@addFoodPortion": {
+    "description": "Ghi món: khẩu phần mặc định của món thư viện.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "addFoodPer100g": "100 g",
+  "@addFoodPer100g": {
+    "description": "Ghi món: món thư viện chưa có khẩu phần mặc định."
+  },
+  "addFoodLibrarySubtitle": "{nameEn} · {portion}",
+  "@addFoodLibrarySubtitle": {
+    "description": "Ghi món: tên tiếng Anh và khẩu phần.",
+    "placeholders": {
+      "nameEn": {
+        "type": "String"
+      },
+      "portion": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/backup_repository.dart';
+import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
 import '../data/repositories/session_repository.dart';
@@ -23,6 +24,8 @@ import '../ui/backup/widgets/restore_backup_screen.dart';
 import '../ui/backup/widgets/restore_drive_backup_screen.dart';
 import '../ui/data_status_screen.dart';
 import '../ui/diary/view_models/diary_view_model.dart';
+import '../ui/food/view_models/add_food_view_model.dart';
+import '../ui/food/widgets/add_food_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/me/view_models/me_view_model.dart';
 import '../ui/onboarding/view_models/onboarding_view_model.dart';
@@ -38,6 +41,9 @@ abstract final class AppRoutes {
 
   /// Lần uống hôm nay (route con của [home], mở từ thông báo).
   static const todayDoses = '/today-doses';
+
+  /// Ghi món (route con của [home], mở từ nút Ghi và thẻ gợi ý trên Hôm nay).
+  static const addFood = '/add-food';
 
   /// Sao lưu và khôi phục (route con của [home], mở từ tab Tôi).
   static const backup = '/backup';
@@ -71,6 +77,7 @@ String rootLocationFor(DataStatus status, SessionStage stage) => switch (status)
 bool isHomeLocation(String path) =>
     path == AppRoutes.home ||
     path == AppRoutes.todayDoses ||
+    path == AppRoutes.addFood ||
     path == AppRoutes.backup ||
     path.startsWith('${AppRoutes.backup}/');
 
@@ -140,6 +147,18 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
         ),
         routes: [
           GoRoute(path: AppRoutes.todayDoses.substring(1), builder: (_, _) => const TodayDosesScreen()),
+          GoRoute(
+            path: AppRoutes.addFood.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => AddFoodViewModel(
+                food: context.read<FoodRepository>(),
+                settings: context.read<SettingsRepository>(),
+                viewedDay: context.read<ViewedDayRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+              builder: (context, _) => AddFoodScreen(viewModel: context.read<AddFoodViewModel>()),
+            ),
+          ),
           GoRoute(
             path: AppRoutes.backup.substring(1),
             builder: (_, _) => _backup((vm) => BackupRestoreScreen(viewModel: vm)),

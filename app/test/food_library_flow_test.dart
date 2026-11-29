@@ -7,7 +7,7 @@ import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:wholewell/state/app_state.dart';
-import 'package:wholewell/ui/add_food_screen.dart';
+import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/food_portion_screen.dart';
 import 'package:wholewell/ui/label_food_screen.dart';
 
@@ -226,7 +226,7 @@ void main() {
       await state.saveProfile(profile);
       await state.setHideCalories(true);
 
-      await pumpApp(tester, state, const AddFoodScreen());
+      await pumpApp(tester, state, AddFoodScreen(viewModel: testAddFoodViewModel(state)));
 
       await tester.enterText(find.byType(TextField), 'pho bo');
       await tester.pump(const Duration(milliseconds: 200));

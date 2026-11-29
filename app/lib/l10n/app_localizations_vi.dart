@@ -582,4 +582,84 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get diaryHint => 'Chạm vào mục để sửa; vuốt sang bên để xóa bổ sung hoặc buổi tập.';
+
+  @override
+  String get addFoodTitle => 'Ghi món';
+
+  @override
+  String addFoodTitleDay(int day, int month) {
+    return 'Ghi món · $day/$month';
+  }
+
+  @override
+  String get addFoodReadFailed => 'Chưa đọc được món này. Thử lại';
+
+  @override
+  String addFoodArchiveTitle(String name) {
+    return 'Bỏ lưu “$name” khỏi danh sách?';
+  }
+
+  @override
+  String get addFoodArchive => 'Bỏ lưu';
+
+  @override
+  String get addFoodLibraryBroken => 'Không đọc được thư viện món ăn. Hãy cài lại WholeWell từ cửa hàng ứng dụng.';
+
+  @override
+  String get addFoodByLabel => 'Nhập theo nhãn';
+
+  @override
+  String get addFoodSearchHint => 'Tìm món...';
+
+  @override
+  String get addFoodClearSearch => 'Xóa tìm kiếm';
+
+  @override
+  String get addFoodEmptyHint => 'Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.';
+
+  @override
+  String get addFoodRecent => 'Gần đây';
+
+  @override
+  String get addFoodSavedFoods => 'Món bạn đã lưu';
+
+  @override
+  String addFoodNotFound(String query) {
+    return 'Không thấy “$query”. Thử tên khác hoặc nhập theo nhãn.';
+  }
+
+  @override
+  String get addFoodNoMatch => 'Không thấy món?';
+
+  @override
+  String get addFoodSelfEntered => 'tự nhập';
+
+  @override
+  String get addFoodOptions => 'Tùy chọn';
+
+  @override
+  String get addFoodUnsave => 'Bỏ lưu món này';
+
+  @override
+  String addFoodRecentTitle(String name, String qty, String unit) {
+    return '$name · $qty $unit';
+  }
+
+  @override
+  String addFoodCustomTitle(String name, String qty, String unit) {
+    return '$name ($qty $unit)';
+  }
+
+  @override
+  String addFoodPortion(String label, String grams) {
+    return '$label ($grams g)';
+  }
+
+  @override
+  String get addFoodPer100g => '100 g';
+
+  @override
+  String addFoodLibrarySubtitle(String nameEn, String portion) {
+    return '$nameEn · $portion';
+  }
 }

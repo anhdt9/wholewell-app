@@ -1,0 +1,173 @@
+/// ViewModel của màn Ghi món (PR 6.5a): bữa, món gần đây, món đã lưu, tìm trong thư viện, ghi lại món gần đây.
+///
+/// Bữa mặc định theo giờ trong ngày người dùng đặt (cache cài đặt); ngày ghi là ngày đang xem.
+library;
+
+import 'dart:async';
+
+import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+
+import '../../../data/repositories/food_repository.dart';
+import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/table_cache.dart';
+import '../../../data/repositories/viewed_day_repository.dart';
+import '../../../domain/meal_times.dart';
+
+export '../../../data/repositories/food_repository.dart' show FoodDetail, FoodLogFeedback, FoodSummary;
+
+class AddFoodViewModel extends ChangeNotifier {
+  AddFoodViewModel({
+    required FoodRepository food,
+    required SettingsRepository settings,
+    required ViewedDayRepository viewedDay,
+    required this.pack,
+  }) : _food = food,
+       _viewedDay = viewedDay {
+    _settings = settings.watch(_onSettings);
+    _food.addListener(notifyListeners);
+    logRecent = Command1((e) => _food.logRecentFood(e, meal: _meal));
+    archiveCustom = Command1(_archiveCustom);
+    deleteFood = Command1(_food.deleteFood);
+    libraryFood = Command1(_food.libraryFood);
+    foodById = Command1(_food.foodById);
+    _onSettings();
+    unawaited(refresh(''));
+  }
+
+  final FoodRepository _food;
+
+  /// Gói dữ liệu (phản hồi sau khi ghi).
+  final ReferencePack pack;
+  final ViewedDayRepository _viewedDay;
+  late final CacheHandle<SettingsData> _settings;
+
+  /// Ghi lại món gần đây vào bữa đang chọn.
+  late final Command1<FoodLogFeedback, FoodEntry> logRecent;
+
+  /// Bỏ lưu món tự tạo (đối số: mã món); xong thì tải lại danh sách.
+  late final Command1<void, int> archiveCustom;
+
+  /// Xóa món vừa ghi (Hoàn tác trên phản hồi).
+  late final Command1<void, int> deleteFood;
+
+  /// Chi tiết món thư viện trước khi chọn khẩu phần.
+  late final Command1<FoodDetail?, String> libraryFood;
+
+  /// Món vừa ghi, để mở màn sửa từ phản hồi.
+  late final Command1<FoodEntry?, int> foodById;
+
+  Meal _meal = defaultMealFor(clock.now());
+  bool _mealChosen = false;
+
+  String _query = '';
+  List<FoodEntry> _recents = const [];
+  List<CustomFood> _customs = const [];
+  List<FoodSummary> _libraryHits = const [];
+  bool _loading = false;
+  bool _showSpinner = false;
+  int _searchGen = 0;
+  Timer? _debounce;
+  Timer? _spinnerDelay;
+  bool _disposed = false;
+
+  /// Bữa mặc định theo giờ đặt trong cài đặt, tới khi người dùng tự chọn bữa.
+  void _onSettings() {
+    if (!_mealChosen && _settings.loaded) _meal = defaultMealFor(clock.now(), dayTimes);
+    notifyListeners();
+  }
+
+  Meal get meal => _meal;
+  DayTimesSettings get dayTimes => _settings.value.dayTimes;
+  DateTime get day => _viewedDay.day;
+  bool get isToday => dayKey(day) == dayKey(clock.now());
+  bool get libraryBroken => _food.libraryBroken;
+
+  String get query => _query;
+  List<FoodEntry> get recents => _recents;
+  List<CustomFood> get customs => _customs;
+  List<FoodSummary> get libraryHits => _libraryHits;
+  bool get loading => _loading;
+
+  /// Đang tìm quá 200 ms: hiện vòng quay trong ô tìm.
+  bool get showSpinner => _showSpinner;
+
+  void setMeal(Meal m) {
+    _mealChosen = true;
+    _meal = m;
+    notifyListeners();
+  }
+
+  /// Giờ ghi mặc định cho bữa đang chọn của ngày đang xem.
+  DateTime defaultAt() => defaultAtFor(day, _meal, settings: dayTimes);
+
+  /// Gõ tìm: đợi 120 ms sau lần gõ cuối rồi mới tìm.
+  void search(String value) {
+    _query = value.trim();
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 120), () => unawaited(refresh(value)));
+    notifyListeners();
+  }
+
+  /// Tải lại theo [query]: trống thì món gần đây và món đã lưu; có chữ thì món đã lưu và thư viện.
+  Future<void> refresh(String query) async {
+    _query = query.trim();
+    final gen = ++_searchGen;
+    _loading = true;
+    _spinnerDelay?.cancel();
+    _spinnerDelay = Timer(const Duration(milliseconds: 200), () {
+      if (_loading && !_disposed) {
+        _showSpinner = true;
+        notifyListeners();
+      }
+    });
+
+    final q = _query;
+    if (q.isEmpty) {
+      final (recents, customs) = await (_food.recentFoods(limit: 8), _food.searchCustomFoods('', limit: 20)).wait;
+      if (_disposed || gen != _searchGen) return;
+      _recents = _listOrEmpty(recents);
+      _customs = _listOrEmpty(customs);
+      _libraryHits = const [];
+    } else {
+      final (customs, hits) = await (_food.searchCustomFoods(q, limit: 20), _food.searchLibrary(q, limit: 30)).wait;
+      if (_disposed || gen != _searchGen) return;
+      _customs = _listOrEmpty(customs);
+      _libraryHits = _listOrEmpty(hits);
+    }
+    _loading = false;
+    _showSpinner = false;
+    _spinnerDelay?.cancel();
+    notifyListeners();
+  }
+
+  /// Đọc lỗi thì danh sách trống (như trước: không báo lỗi khi tìm).
+  static List<T> _listOrEmpty<T>(Result<List<T>> r) => switch (r) {
+    Ok(:final value) => value,
+    Err() => const [],
+  };
+
+  Future<Result<void>> _archiveCustom(int id) async {
+    final r = await _food.archiveCustomFood(id);
+    if (r is Ok<void>) await refresh(_query);
+    return r;
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _debounce?.cancel();
+    _spinnerDelay?.cancel();
+    _settings.cancel();
+    _food.removeListener(notifyListeners);
+    logRecent.dispose();
+    archiveCustom.dispose();
+    deleteFood.dispose();
+    libraryFood.dispose();
+    foodById.dispose();
+    super.dispose();
+  }
+}

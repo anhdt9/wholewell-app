@@ -1,25 +1,26 @@
-/// Màn Ghi món: chọn bữa, món gần đây, món đã lưu, tìm kiếm FTS5 và chuyển sang Nhập theo nhãn.
+/// Màn Ghi món: chọn bữa, món gần đây, món đã lưu, tìm kiếm FTS5 và chuyển sang Nhập theo nhãn (route `/add-food`).
 library;
 
 import 'dart:async';
 
-import 'package:clock/clock.dart';
+import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
-import 'package:material_ui/material_ui.dart';
-import 'package:food_library/food_library.dart';
 import 'package:journal_db/models.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../state/app_scope.dart';
-import '../state/diary_controller.dart';
-import 'common/common_widgets.dart';
-import 'common/food_feedback_sheet.dart';
-import 'edit_food_screen.dart';
-import 'food_portion_screen.dart';
-import 'label_food_screen.dart';
-import 'labels.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../common/common_widgets.dart';
+import '../../common/food_feedback_sheet.dart';
+import '../../edit_food_screen.dart';
+import '../../food_portion_screen.dart';
+import '../../label_food_screen.dart';
+import '../../labels.dart';
+import '../view_models/add_food_view_model.dart';
 
 class AddFoodScreen extends StatefulWidget {
-  const AddFoodScreen({super.key});
+  const AddFoodScreen({super.key, required this.viewModel});
+
+  final AddFoodViewModel viewModel;
 
   @override
   State<AddFoodScreen> createState() => _AddFoodScreenState();
@@ -27,99 +28,57 @@ class AddFoodScreen extends StatefulWidget {
 
 class _AddFoodScreenState extends State<AddFoodScreen> {
   final _searchCtrl = TextEditingController();
-  late Meal _meal = DiaryController.defaultMealFor(clock.now());
-
-  Timer? _debounce;
-  Timer? _spinnerDelay;
-  bool _loading = false;
-  bool _showSpinner = false;
   bool _loggingRecent = false;
 
-  List<FoodEntry> _recents = const [];
-  List<CustomFood> _customs = const [];
-  List<FoodSummary> _libraryHits = const [];
-  bool _initialized = false;
+  AddFoodViewModel get _vm => widget.viewModel;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_initialized) {
-      _initialized = true;
-      _meal = DiaryController.defaultMealFor(clock.now(), AppScope.of(context).diary.dayTimesSettings);
-      unawaited(_refreshLists(''));
-    }
+  void initState() {
+    super.initState();
+    _vm.archiveCustom.addListener(_onWriteResult);
   }
 
   @override
   void dispose() {
-    _debounce?.cancel();
-    _spinnerDelay?.cancel();
+    _vm.archiveCustom.removeListener(_onWriteResult);
     _searchCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _refreshLists(String query) async {
-    final diary = AppScope.of(context).diary;
-    _spinnerDelay?.cancel();
-    _loading = true;
-    _spinnerDelay = Timer(const Duration(milliseconds: 200), () {
-      if (mounted && _loading) setState(() => _showSpinner = true);
-    });
-
-    final q = query.trim();
-    if (q.isEmpty) {
-      final res = await Future.wait([diary.recentFoods(limit: 8), diary.searchCustomFoods('', limit: 20)]);
-      if (!mounted) return;
-      _loading = false;
-      _spinnerDelay?.cancel();
-      setState(() {
-        _showSpinner = false;
-        _recents = res[0] as List<FoodEntry>;
-        _customs = res[1] as List<CustomFood>;
-        _libraryHits = const [];
-      });
-      return;
-    }
-
-    final res = await Future.wait([diary.searchCustomFoods(q, limit: 20), diary.searchLibrary(q, limit: 30)]);
-    if (!mounted) return;
-    _loading = false;
-    _spinnerDelay?.cancel();
-    setState(() {
-      _showSpinner = false;
-      _customs = res[0] as List<CustomFood>;
-      _libraryHits = res[1] as List<FoodSummary>;
-    });
-  }
-
-  void _onSearchChanged(String v) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 120), () {
-      if (mounted) unawaited(_refreshLists(v));
-    });
+  /// Bỏ lưu lỗi: báo như mọi lần ghi khác.
+  void _onWriteResult() {
+    if (!_vm.archiveCustom.error || !mounted) return;
+    _vm.archiveCustom.clearResult();
+    AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
   }
 
   Future<void> _finishWithFeedback(FoodLogFeedback fb) async {
     if (!mounted) return;
-    final state = AppScope.of(context);
+    final vm = _vm;
+    final pack = vm.pack;
     final nav = Navigator.of(context);
     nav.pop(fb);
     if (!nav.mounted) return;
+    final savedId = fb.savedFoodId;
     await presentFoodFeedback(
       nav.context,
       feedback: fb,
-      pack: state.pack,
-      onUndo: fb.savedFoodId == null ? null : () => state.diary.deleteFoodEntry(fb.savedFoodId!),
-      onEdit: fb.savedFoodId == null
+      pack: pack,
+      onUndo: savedId == null ? null : () => vm.deleteFood.execute(savedId),
+      onEdit: savedId == null
           ? null
           : () async {
-              final entry = await state.diary.foodById(fb.savedFoodId!);
+              await vm.foodById.execute(savedId);
+              final entry = switch (vm.foodById.result) {
+                Ok<FoodEntry?>(:final value) => value,
+                _ => null,
+              };
               if (entry != null && nav.mounted) {
                 final editFb = await nav.push<FoodLogFeedback>(
                   MaterialPageRoute(builder: (_) => EditFoodScreen(entry: entry)),
                 );
                 if (editFb != null && nav.mounted) {
-                  await presentFoodFeedback(nav.context, feedback: editFb, pack: state.pack);
+                  await presentFoodFeedback(nav.context, feedback: editFb, pack: pack);
                 }
               }
             },
@@ -129,9 +88,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   Future<void> _tapRecent(FoodEntry e) async {
     if (_loggingRecent) return;
     _loggingRecent = true;
+    final failedText = AppLocalizations.of(context).saveFailedSnack;
     try {
-      final diary = AppScope.of(context).diary;
-      final fb = await diary.logRecentFood(e, meal: _meal);
+      await _vm.logRecent.execute(e);
+      final fb = switch (_vm.logRecent.result) {
+        Ok<FoodLogFeedback>(:final value) => value,
+        _ => FoodLogFeedback(summaryText: failedText, failed: true),
+      };
       if (!fb.failed) unawaited(HapticFeedback.lightImpact());
       await _finishWithFeedback(fb);
     } finally {
@@ -140,34 +103,29 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   }
 
   Future<void> _openLibraryDetail(FoodSummary s) async {
-    final state = AppScope.of(context);
-    final detail = await state.diary.getLibraryFood(s.id);
+    final l10n = AppLocalizations.of(context);
+    await _vm.libraryFood.execute(s.id);
     if (!mounted) return;
+    final detail = switch (_vm.libraryFood.result) {
+      Ok<FoodDetail?>(:final value) => value,
+      _ => null,
+    };
     if (detail == null) {
-      AppFeedback.showSnack(context, 'Chưa đọc được món này. Thử lại');
+      AppFeedback.showSnack(context, l10n.addFoodReadFailed);
       return;
     }
     final fb = await Navigator.of(context).push<FoodLogFeedback>(
       MaterialPageRoute(
-        builder: (_) => FoodPortionScreen.library(
-          food: detail,
-          initialMeal: _meal,
-          initialAt: DiaryController.defaultAtFor(state.day, _meal, settings: state.dayTimesSettings),
-        ),
+        builder: (_) => FoodPortionScreen.library(food: detail, initialMeal: _vm.meal, initialAt: _vm.defaultAt()),
       ),
     );
     if (fb != null) await _finishWithFeedback(fb);
   }
 
   Future<void> _openCustomPortion(CustomFood c) async {
-    final state = AppScope.of(context);
     final fb = await Navigator.of(context).push<FoodLogFeedback>(
       MaterialPageRoute(
-        builder: (_) => FoodPortionScreen.custom(
-          custom: c,
-          initialMeal: _meal,
-          initialAt: DiaryController.defaultAtFor(state.day, _meal, settings: state.dayTimesSettings),
-        ),
+        builder: (_) => FoodPortionScreen.custom(custom: c, initialMeal: _vm.meal, initialAt: _vm.defaultAt()),
       ),
     );
     if (fb != null) await _finishWithFeedback(fb);
@@ -177,32 +135,38 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final q = _searchCtrl.text.trim();
     final fb = await Navigator.of(context).push<FoodLogFeedback>(
       MaterialPageRoute(
-        builder: (_) => LabelFoodScreen(initialMeal: _meal, initialName: q.isEmpty ? null : q),
+        builder: (_) => LabelFoodScreen(initialMeal: _vm.meal, initialName: q.isEmpty ? null : q),
       ),
     );
     if (fb != null) await _finishWithFeedback(fb);
   }
 
   Future<void> _confirmArchiveCustom(CustomFood c) async {
-    final ok = await showConfirmDialog(context, title: 'Bỏ lưu “${c.name}” khỏi danh sách?', confirmLabel: 'Bỏ lưu');
+    final l10n = AppLocalizations.of(context);
+    final ok = await showConfirmDialog(
+      context,
+      title: l10n.addFoodArchiveTitle(c.name),
+      confirmLabel: l10n.addFoodArchive,
+    );
     if (!ok || !mounted) return;
-    await AppScope.of(context).diary.archiveCustomFood(c.id);
-    if (mounted) unawaited(_refreshLists(_searchCtrl.text));
+    await _vm.archiveCustom.execute(c.id);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final t = Theme.of(context).textTheme;
-    final isToday = dayKey(state.day) == dayKey(clock.now());
-    final title = isToday ? 'Ghi món' : 'Ghi món · ${state.day.day}/${state.day.month}';
+  Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
 
-    if (state.foodLibraryBroken) {
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final vm = _vm;
+    final t = Theme.of(context).textTheme;
+    final title = vm.isToday ? l10n.addFoodTitle : l10n.addFoodTitleDay(vm.day.day, vm.day.month);
+
+    if (vm.libraryBroken) {
       return Scaffold(
         appBar: AppBar(title: Text(title)),
         body: ErrorState(
-          message: 'Không đọc được thư viện món ăn. Hãy cài lại WholeWell từ cửa hàng ứng dụng.',
-          actionLabel: 'Nhập theo nhãn',
+          message: l10n.addFoodLibraryBroken,
+          actionLabel: l10n.addFoodByLabel,
           onAction: _openLabelScreen,
         ),
       );
@@ -220,28 +184,28 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             child: Column(
               children: [
                 SegmentedButton<Meal>(
-                  segments: enabledMealSegments(state.dayTimesSettings, alwaysInclude: _meal),
-                  selected: {_meal},
-                  onSelectionChanged: (s) => setState(() => _meal = s.first),
+                  segments: enabledMealSegments(vm.dayTimes, alwaysInclude: vm.meal),
+                  selected: {vm.meal},
+                  onSelectionChanged: (s) => vm.setMeal(s.first),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _searchCtrl,
-                  onChanged: _onSearchChanged,
+                  onChanged: vm.search,
                   decoration: InputDecoration(
                     prefixIcon: const Icon(LucideIcons.search),
-                    hintText: 'Tìm món...',
-                    suffixIcon: _showSpinner
+                    hintText: l10n.addFoodSearchHint,
+                    suffixIcon: vm.showSpinner
                         ? const Padding(
                             padding: EdgeInsets.all(12),
                             child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
                           )
                         : (isSearching
                               ? IconButton(
-                                  tooltip: 'Xóa tìm kiếm',
+                                  tooltip: l10n.addFoodClearSearch,
                                   onPressed: () {
                                     _searchCtrl.clear();
-                                    unawaited(_refreshLists(''));
+                                    unawaited(vm.refresh(''));
                                   },
                                   icon: const Icon(LucideIcons.x),
                                 )
@@ -256,41 +220,38 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
                 if (!isSearching) ...[
-                  if (_recents.isEmpty && _customs.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Text('Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.'),
-                    ),
-                  if (_recents.isNotEmpty) ...[
+                  if (vm.recents.isEmpty && vm.customs.isEmpty)
+                    Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(l10n.addFoodEmptyHint)),
+                  if (vm.recents.isNotEmpty) ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text('Gần đây', style: t.titleSmall),
+                      child: Text(l10n.addFoodRecent, style: t.titleSmall),
                     ),
-                    for (final r in _recents) _buildRecentTile(r),
+                    for (final r in vm.recents) _buildRecentTile(l10n, r),
                   ],
-                  if (_customs.isNotEmpty) ...[
+                  if (vm.customs.isNotEmpty) ...[
                     Padding(
                       padding: const EdgeInsets.only(top: 12, bottom: 8),
-                      child: Text('Món bạn đã lưu', style: t.titleSmall),
+                      child: Text(l10n.addFoodSavedFoods, style: t.titleSmall),
                     ),
-                    for (final c in _customs) _buildCustomTile(c, showMenu: true),
+                    for (final c in vm.customs) _buildCustomTile(l10n, c, showMenu: true),
                   ],
                 ] else ...[
-                  for (final c in _customs) _buildCustomTile(c, showMenu: false),
-                  for (final s in _libraryHits) _buildSummaryTile(s),
-                  if (_customs.isEmpty && _libraryHits.isEmpty && !_loading)
+                  for (final c in vm.customs) _buildCustomTile(l10n, c, showMenu: false),
+                  for (final s in vm.libraryHits) _buildSummaryTile(l10n, s),
+                  if (vm.customs.isEmpty && vm.libraryHits.isEmpty && !vm.loading)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 20),
-                      child: Text('Không thấy “$query”. Thử tên khác hoặc nhập theo nhãn.'),
+                      child: Text(l10n.addFoodNotFound(query)),
                     ),
                 ],
                 const SizedBox(height: 16),
-                Text('Không thấy món?', style: t.bodySmall),
+                Text(l10n.addFoodNoMatch, style: t.bodySmall),
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 48,
                   width: double.infinity,
-                  child: OutlinedButton(onPressed: _openLabelScreen, child: const Text('Nhập theo nhãn')),
+                  child: OutlinedButton(onPressed: _openLabelScreen, child: Text(l10n.addFoodByLabel)),
                 ),
                 const SizedBox(height: 24),
               ],
@@ -301,7 +262,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     );
   }
 
-  Widget _buildRecentTile(FoodEntry r) {
+  Widget _buildRecentTile(AppLocalizations l10n, FoodEntry r) {
     final kcal = r.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0));
     final isRecipe = r.foodRef?.startsWith('recipe:') ?? false;
     final isCustom = r.foodRef?.startsWith('custom:') ?? r.labelBasisQty != null;
@@ -312,9 +273,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         spacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text('${r.name} · ${fmt(r.portionQty)} ${r.portionUnit}'),
+          Text(l10n.addFoodRecentTitle(r.name, fmt(r.portionQty), r.portionUnit)),
           if (isRecipe) const EstimateChip(),
-          if (isCustom) const EstimateChip(label: 'tự nhập'),
+          if (isCustom) EstimateChip(label: l10n.addFoodSelfEntered),
         ],
       ),
       trailing: kcal > 0 ? CalorieText(kcal, suffix: '') : null,
@@ -322,7 +283,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     );
   }
 
-  Widget _buildCustomTile(CustomFood c, {required bool showMenu}) {
+  Widget _buildCustomTile(AppLocalizations l10n, CustomFood c, {required bool showMenu}) {
     return ListTile(
       minTileHeight: 56,
       contentPadding: EdgeInsets.zero,
@@ -330,20 +291,20 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         spacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text('${c.name} (${fmt(c.labelBasisQty)} ${c.labelBasisUnit})'),
-          const EstimateChip(label: 'tự nhập'),
+          Text(l10n.addFoodCustomTitle(c.name, fmt(c.labelBasisQty), c.labelBasisUnit)),
+          EstimateChip(label: l10n.addFoodSelfEntered),
         ],
       ),
       trailing: showMenu
           ? IconButton(
-              tooltip: 'Tùy chọn',
+              tooltip: l10n.addFoodOptions,
               icon: const Icon(LucideIcons.ellipsisVertical),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 builder: (ctx) => SafeArea(
                   child: ListTile(
                     leading: const Icon(LucideIcons.trash2),
-                    title: const Text('Bỏ lưu món này'),
+                    title: Text(l10n.addFoodUnsave),
                     onTap: () {
                       Navigator.pop(ctx);
                       unawaited(_confirmArchiveCustom(c));
@@ -357,10 +318,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     );
   }
 
-  Widget _buildSummaryTile(FoodSummary s) {
+  Widget _buildSummaryTile(AppLocalizations l10n, FoodSummary s) {
     final portionText = s.defaultPortionLabel != null && s.defaultPortionGrams != null
-        ? '${s.defaultPortionLabel} (${fmt(s.defaultPortionGrams!)} g)'
-        : '100 g';
+        ? l10n.addFoodPortion(s.defaultPortionLabel!, fmt(s.defaultPortionGrams!))
+        : l10n.addFoodPer100g;
     final displayKcal = s.defaultPortionGrams != null
         ? s.energyKcalPer100g * (s.defaultPortionGrams! / 100.0)
         : s.energyKcalPer100g;
@@ -373,7 +334,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [Text(s.nameVi), if (s.isEstimate) const EstimateChip()],
       ),
-      subtitle: Text(s.nameEn != null && s.nameEn != s.nameVi ? '${s.nameEn} · $portionText' : portionText),
+      subtitle: Text(
+        s.nameEn != null && s.nameEn != s.nameVi ? l10n.addFoodLibrarySubtitle(s.nameEn!, portionText) : portionText,
+      ),
       trailing: displayKcal > 0 ? CalorieText(displayKcal, suffix: '') : null,
       onTap: () => _openLibraryDetail(s),
     );
