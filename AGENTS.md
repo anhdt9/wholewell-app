@@ -103,6 +103,7 @@ cd packages/app_core && flutter analyze && flutter test   # khung: chỉ import 
 cd packages/design_system && flutter analyze && flutter test   # khung: theme, widget chung; không chứa màu của app
 cd packages/platform_bridge && flutter analyze && flutter test   # khung: plugin Pigeon (khóa, tệp, cài đặt)
 # Sửa pigeon/messages.dart thì sinh lại: dart run pigeon --input pigeon/messages.dart && dart format lib/src/messages.g.dart
+# Kênh riêng của app (nhắc giờ, AI nhãn): sửa app/pigeons/messages.dart rồi (trong app/) dart run pigeon --input pigeons/messages.dart && dart format lib/platform/messages.g.dart
 
 # App (flavor mặc định là dev: app id vn.wholewell.app.dev, "WholeWell Dev", dữ liệu riêng)
 cd app && flutter analyze && flutter test && flutter run

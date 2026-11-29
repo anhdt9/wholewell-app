@@ -39,6 +39,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Sinh mã kênh native (pigeons/messages.dart).
+  pigeon: ^29.0.1
 
 flutter:
   # Flavor mặc định khi không ghi --flavor: dev (app id riêng, không đụng dữ liệu của bản thật).

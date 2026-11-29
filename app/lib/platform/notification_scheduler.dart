@@ -3,7 +3,7 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/services.dart';
+import 'messages.g.dart';
 
 enum NotificationActionKind { markTaken, openTodayDoses, openUlAlerts }
 
@@ -64,47 +64,64 @@ abstract interface class NotificationScheduler {
   Future<void> dispose();
 }
 
-/// Bản cài đặt Android qua MethodChannel (`AlarmManager` + `Notification.Builder.setTimeoutAfter`).
+/// Bản cài đặt Android qua Pigeon (`pigeons/messages.dart`; AlarmManager, Notification).
 class AndroidNotificationScheduler implements NotificationScheduler {
-  static const _channel = MethodChannel('vn.wholewell.app/notifications');
+  final _api = ReminderHostApi();
   final _ctrl = StreamController<NotificationAction>.broadcast();
   NotificationAction? _queued;
 
   AndroidNotificationScheduler() {
-    _channel.setMethodCallHandler((call) async {
-      if (call.method == 'onNotificationAction' && call.arguments is Map) {
-        final action = NotificationAction.fromMap(call.arguments as Map<Object?, Object?>);
-        if (_ctrl.hasListener) {
-          _ctrl.add(action);
-        } else {
-          _queued = action;
-        }
-      }
-    });
+    ReminderFlutterApi.setUp(_ReminderCallbacks(_receive));
   }
 
-  @override
-  Future<bool> hasPermission() async => await _channel.invokeMethod<bool>('hasPermission') ?? true;
+  /// Thao tác từ thông báo khi app đang chạy (native gọi qua [ReminderFlutterApi]).
+  void _receive(PbNotificationAction action) {
+    final a = _fromPigeon(action);
+    if (_ctrl.hasListener) {
+      _ctrl.add(a);
+    } else {
+      _queued = a;
+    }
+  }
+
+  static NotificationAction _fromPigeon(PbNotificationAction a) => NotificationAction(
+    kind: switch (a.kind) {
+      PbNotificationActionKind.markTaken => NotificationActionKind.markTaken,
+      PbNotificationActionKind.openUlAlerts => NotificationActionKind.openUlAlerts,
+      PbNotificationActionKind.openTodayDoses => NotificationActionKind.openTodayDoses,
+    },
+    timeOfDayMinutes: a.timeOfDayMinutes,
+    scheduleIds: a.scheduleIds,
+  );
 
   @override
-  Future<bool> requestPermission() async => await _channel.invokeMethod<bool>('requestPermission') ?? false;
+  Future<bool> hasPermission() => _api.hasPermission();
 
   @override
-  Future<bool> canScheduleExactAlarms() async => await _channel.invokeMethod<bool>('canScheduleExactAlarms') ?? true;
+  Future<bool> requestPermission() => _api.requestPermission();
 
   @override
-  Future<void> openNotificationSettings() => _channel.invokeMethod<void>('openNotificationSettings');
+  Future<bool> canScheduleExactAlarms() => _api.canScheduleExactAlarms();
 
   @override
-  Future<void> syncSchedules(List<ScheduledReminderSlot> slots) =>
-      _channel.invokeMethod<void>('syncSchedules', [for (final s in slots) s.toMap()]);
+  Future<void> openNotificationSettings() => _api.openNotificationSettings();
 
   @override
-  Future<void> cancelWindow(int timeOfDayMinutes) =>
-      _channel.invokeMethod<void>('cancelWindow', {'timeOfDayMinutes': timeOfDayMinutes});
+  Future<void> syncSchedules(List<ScheduledReminderSlot> slots) => _api.syncSchedules([
+    for (final s in slots)
+      PbReminderSlot(
+        timeOfDayMinutes: s.timeOfDayMinutes,
+        itemCount: s.itemCount,
+        scheduleIds: s.scheduleIds,
+        detailText: s.detailText,
+      ),
+  ]);
 
   @override
-  Future<void> showUlAlertNotice() => _channel.invokeMethod<void>('showUlAlertNotice');
+  Future<void> cancelWindow(int timeOfDayMinutes) => _api.cancelWindow(timeOfDayMinutes);
+
+  @override
+  Future<void> showUlAlertNotice() => _api.showUlAlertNotice();
 
   @override
   Stream<NotificationAction> get onNotificationAction => _ctrl.stream;
@@ -114,16 +131,23 @@ class AndroidNotificationScheduler implements NotificationScheduler {
     final local = _queued;
     _queued = null;
     if (local != null) return local;
-    final raw = await _channel.invokeMethod<Map<Object?, Object?>>('takePendingAction');
-    if (raw == null) return null;
-    return NotificationAction.fromMap(raw);
+    final raw = await _api.takePendingAction();
+    return raw == null ? null : _fromPigeon(raw);
   }
 
   @override
   Future<void> dispose() async {
-    _channel.setMethodCallHandler(null);
+    ReminderFlutterApi.setUp(null);
     await _ctrl.close();
   }
+}
+
+class _ReminderCallbacks implements ReminderFlutterApi {
+  _ReminderCallbacks(this._onAction);
+  final void Function(PbNotificationAction) _onAction;
+
+  @override
+  void onNotificationAction(PbNotificationAction action) => _onAction(action);
 }
 
 /// Bản giả lập cho widget test (hỗ trợ cả warm start stream lẫn cold start `pendingAction`).

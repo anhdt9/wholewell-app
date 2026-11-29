@@ -13,7 +13,7 @@ App tham chiếu dinh dưỡng, miễn phí, mọi dữ liệu nằm trên máy.
 ## 2. Trạng thái (29/11/2026)
 
 - Mọi việc MVP trong [status.md](status.md) (việc 1–19) đã gộp vào `main`. PR 1 (an toàn AI đọc nhãn, #46) đã gộp 28/11/2026.
-- **Đang làm: tái cấu trúc** theo [refactor-plan.md](refactor-plan.md), bản 15, **đã duyệt** 28/11/2026 (mục 2, mục 5, quyết định mục 7). PR 0a–0f (#47–#52), #53 (sửa CI), PR 2 (#54), 3a (#55), 3b (#56) đã gộp; đang làm PR 4a (`platform_bridge`), nhánh `refactor/platform-bridge`. Kiến trúc đích: [architecture.md](architecture.md), quyết định: [adr/](adr/README.md).
+- **Đang làm: tái cấu trúc** theo [refactor-plan.md](refactor-plan.md), bản 15, **đã duyệt** 28/11/2026 (mục 2, mục 5, quyết định mục 7). PR 0a–0f (#47–#52), #53 (sửa CI), PR 2 (#54), 3a (#55), 3b (#56), 4a (#57), sửa test (#58) đã gộp; đang làm PR 4b-1 (Pigeon của app), nhánh `refactor/app-pigeon`. Kiến trúc đích: [architecture.md](architecture.md), quyết định: [adr/](adr/README.md).
 - **Đặc tả và thiết kế cho PR 1** (an toàn AI đọc nhãn): "Bổ sung 1" ở cuối [specs/label-scan-inventory.md](specs/label-scan-inventory.md) và [design/label-scan-inventory.md](design/label-scan-inventory.md), **đã duyệt** 28/11/2026.
 - Còn thử tay trên máy thật: status.md việc 1 (mở app trước lần mở khóa đầu sau khởi động lại, đổi hoặc xóa khóa màn hình, 2 năm dữ liệu) và việc 19 (kiểm thử trực quan, chụp ảnh Store).
 
@@ -36,7 +36,7 @@ Plan qua 15 bản, mỗi bản sửa theo một vòng review của chủ dự á
 
 ### 3.2. Việc tiếp theo, theo thứ tự
 
-1. **PR 4a** (đang làm, status.md việc 31), rồi 4b, 5a-1… theo bảng ở mục 5 của plan. PR 1 (#46), 0a–0f (#47–#52), 2 (#54), 3a (#55), 3b (#56) đã gộp. Đo hiệu năng trên máy: `python tools/perf/run_perf.py --flutter <flutter> --adb <adb> --device <serial>`.
+1. **PR 4b-1** (đang làm, status.md việc 32), rồi 4b-2 (`BarcodeService`), 5a-1… theo bảng ở mục 5 của plan. PR 1 (#46), 0a–0f (#47–#52), 2 (#54), 3a (#55), 3b (#56), 4a (#57) đã gộp. Đo hiệu năng trên máy: `python tools/perf/run_perf.py --flutter <flutter> --adb <adb> --device <serial>`.
 2. **Chủ dự án** tạo khóa tải lên, GitHub secrets, các Android OAuth client và chuyển bản đang cài sang khóa mới: các bước ở status.md, việc 27. Mục 7.5 (tách repo khung) quyết trước GĐ8.
 
 ### 3.3. Khi chủ dự án gửi review

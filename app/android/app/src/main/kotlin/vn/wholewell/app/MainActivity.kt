@@ -3,22 +3,18 @@ package vn.wholewell.app
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    private var genAiExtractor: LabelGenAiExtractor? = null
     private var reminderScheduler: ReminderScheduler? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        val extractor = LabelGenAiExtractor()
-        genAiExtractor = extractor
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LabelGenAiExtractor.CHANNEL)
-            .setMethodCallHandler(extractor)
-        val notifChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ReminderScheduler.CHANNEL_NAME)
-        val scheduler = ReminderScheduler(applicationContext, this, notifChannel)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        // Kênh riêng của app qua Pigeon (pigeons/messages.dart, PR 4b).
+        LabelAiHostApi.setUp(messenger, LabelGenAiExtractor())
+        val scheduler = ReminderScheduler(applicationContext, this, ReminderFlutterApi(messenger))
         reminderScheduler = scheduler
-        notifChannel.setMethodCallHandler(scheduler)
+        ReminderHostApi.setUp(messenger, scheduler)
         scheduler.handleLaunchIntent(intent, deliverOverChannel = false)
         // Khóa CSDL, lưu/chọn tệp, mở cài đặt: plugin platform_bridge (tự đăng ký).
     }
@@ -39,8 +35,6 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
-        genAiExtractor?.dispose()
-        genAiExtractor = null
         reminderScheduler = null
         super.onDestroy()
     }

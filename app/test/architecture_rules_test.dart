@@ -61,6 +61,14 @@ void main() {
     );
   });
 
+  test('UI không import data/ (service, repository): đi qua state/ViewModel', () {
+    final offenders = _violations(
+      'lib/ui',
+      (s) => RegExp(r'''^\s*import\s+['"][./]*data/''', multiLine: true).hasMatch(s),
+    );
+    expect(offenders, isEmpty);
+  });
+
   test('không re-export journal_db.dart để lách luật', () {
     final reexports = {
       for (final dir in ['lib', '../packages/food_library/lib', '../packages/dsld_library/lib'])

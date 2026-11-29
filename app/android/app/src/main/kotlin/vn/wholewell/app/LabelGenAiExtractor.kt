@@ -3,13 +3,6 @@ package vn.wholewell.app
 import android.util.Log
 import com.google.mlkit.genai.prompt.Generation
 import com.google.mlkit.genai.prompt.GenerativeModel
-import io.flutter.plugin.common.MethodCall
-import io.flutter.plugin.common.MethodChannel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -17,28 +10,15 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Trả về `null` nếu máy chưa có sẵn mô hình, không hỗ trợ hoặc lỗi để Flutter dùng bộ đọc chữ.
  * Không tải mô hình giữa luồng quét (xem [LabelGenAiRules.shouldRun]).
  */
-class LabelGenAiExtractor : MethodChannel.MethodCallHandler {
+class LabelGenAiExtractor : LabelAiHostApi {
     companion object {
-        const val CHANNEL = "vn.wholewell.app/genai_label"
         private const val TAG = "LabelGenAi"
     }
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-
-    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method != "extractLabelJson") {
-            result.notImplemented()
-            return
-        }
-        val ocrText = call.argument<String>("ocrText")?.trim().orEmpty()
-        if (ocrText.isEmpty()) {
-            result.success(null)
-            return
-        }
-        scope.launch {
-            val json = extract(ocrText)
-            result.success(json)
-        }
+    override suspend fun extractLabelJson(ocrText: String): String? {
+        val text = ocrText.trim()
+        if (text.isEmpty()) return null
+        return extract(text)
     }
 
     private suspend fun extract(ocrText: String): String? {
@@ -82,7 +62,4 @@ $ocrText
         }
     }
 
-    fun dispose() {
-        scope.cancel()
-    }
 }
