@@ -3,6 +3,7 @@ library;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart' show IntakeLine;
 import 'package:journal_db/models.dart';
 import 'package:wholewell/data/repositories/schedule_repository.dart';
 import 'package:wholewell/data/repositories/supplement_dose_repository.dart';
@@ -218,4 +219,79 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
     if (outcomes.isNotEmpty) return outcomes.removeAt(0);
     return const Result.ok(DoseLogged(FoodLogFeedback(summaryText: 'Đã ghi', savedDoseId: 1)));
   }
+
+  /// Lần ghi tay, sửa đã nhận (đủ thông tin để test so).
+  final manual =
+      <
+        ({
+          int? doseId,
+          int? productId,
+          String? name,
+          double servings,
+          DateTime at,
+          List<IntakeLine> lines,
+          ExpiredBoxChoice expiredBoxes,
+        })
+      >[];
+
+  Future<Result<DoseLogOutcome>> _manual(
+    ({
+      int? doseId,
+      int? productId,
+      String? name,
+      double servings,
+      DateTime at,
+      List<IntakeLine> lines,
+      ExpiredBoxChoice expiredBoxes,
+    })
+    call,
+  ) async {
+    manual.add(call);
+    await gate;
+    final next = outcomes.isNotEmpty ? outcomes.removeAt(0) : null;
+    return switch (next) {
+      Ok(value: final DoseLogOutcome v) => Result.ok(v),
+      Err(:final error) => Result.error(error),
+      _ => const Result.ok(DoseLogged(FoodLogFeedback(summaryText: 'Đã ghi', savedDoseId: 2))),
+    };
+  }
+
+  @override
+  Future<Result<DoseLogOutcome>> recordDose({
+    int? productId,
+    String? name,
+    required double servings,
+    required DateTime at,
+    required List<IntakeLine> lines,
+    ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+    required String summaryLabel,
+  }) => _manual((
+    doseId: null,
+    productId: productId,
+    name: name,
+    servings: servings,
+    at: at,
+    lines: lines,
+    expiredBoxes: expiredBoxes,
+  ));
+
+  @override
+  Future<Result<DoseLogOutcome>> updateDose({
+    required int doseId,
+    int? productId,
+    String? name,
+    required double servings,
+    required DateTime at,
+    required List<IntakeLine> lines,
+    ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+    required String summaryLabel,
+  }) => _manual((
+    doseId: doseId,
+    productId: productId,
+    name: name,
+    servings: servings,
+    at: at,
+    lines: lines,
+    expiredBoxes: expiredBoxes,
+  ));
 }

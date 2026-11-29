@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../routing/app_router.dart';
 import '../../state/app_scope.dart';
-import '../add_supplement_screen.dart';
 import '../add_workout_screen.dart';
 import '../water_log_screen.dart';
 import 'common_widgets.dart';
@@ -62,7 +61,11 @@ Future<void> showLogSheet(BuildContext context) {
                   icon: LucideIcons.pill,
                   accent: ww.supplementSource,
                   label: 'Bổ sung',
-                  onTap: () => open(const AddSupplementScreen()),
+                  onTap: () {
+                    unawaited(HapticFeedback.selectionClick());
+                    Navigator.of(context).pop();
+                    unawaited(context.push<void>(AppRoutes.logSupplement));
+                  },
                 ),
               ),
             ],

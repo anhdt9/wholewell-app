@@ -1506,4 +1506,57 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get unitIncompatibleSnack => 'Đơn vị này không phù hợp với chất đã chọn.';
+
+  @override
+  String get doseLogTitle => 'Ghi bổ sung';
+
+  @override
+  String get doseChooseProduct => 'Chọn sản phẩm';
+
+  @override
+  String get doseNoProducts => 'Chưa có sản phẩm nào trong tủ.';
+
+  @override
+  String get doseOneOffOption => 'Ghi một lần (không lưu tủ)';
+
+  @override
+  String get doseEditTitle => 'Sửa lần uống';
+
+  @override
+  String get doseOneOffTitle => 'Ghi một lần';
+
+  @override
+  String doseServingsField(String units, String unit) {
+    return 'Số khẩu phần (1 khẩu phần = $units $unit)';
+  }
+
+  @override
+  String get doseNameField => 'Tên sản phẩm (tùy chọn)';
+
+  @override
+  String get doseOneOffHint => 'Nhập đúng lượng trong một lần dùng, theo nhãn.';
+
+  @override
+  String get doseAmountField => 'Lượng';
+
+  @override
+  String get doseVitENatural => 'Dạng tự nhiên (d-alpha)';
+
+  @override
+  String get doseVitESynthetic => 'Dạng tổng hợp (dl-alpha)';
+
+  @override
+  String get doseVitAPreformed => 'Dạng có sẵn (retinol, retinyl)';
+
+  @override
+  String get doseVitABetaHint => 'Tắt nếu nhãn ghi beta-caroten';
+
+  @override
+  String get doseAddNutrient => 'Thêm chất';
+
+  @override
+  String get doseServingsInvalid => 'Nhập số khẩu phần lớn hơn 0.';
+
+  @override
+  String get doseNoLines => 'Nhập ít nhất một chất.';
 }

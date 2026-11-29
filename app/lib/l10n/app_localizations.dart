@@ -2778,6 +2778,108 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đơn vị này không phù hợp với chất đã chọn.'**
   String get unitIncompatibleSnack;
+
+  /// Ghi bổ sung: tiêu đề bước chọn sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi bổ sung'**
+  String get doseLogTitle;
+
+  /// Ghi bổ sung: nhóm sản phẩm trong tủ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn sản phẩm'**
+  String get doseChooseProduct;
+
+  /// Ghi bổ sung: tủ trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có sản phẩm nào trong tủ.'**
+  String get doseNoProducts;
+
+  /// Ghi bổ sung: chọn ghi một lần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi một lần (không lưu tủ)'**
+  String get doseOneOffOption;
+
+  /// Sửa lần uống: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa lần uống'**
+  String get doseEditTitle;
+
+  /// Ghi một lần: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi một lần'**
+  String get doseOneOffTitle;
+
+  /// Ghi bổ sung: ô số khẩu phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số khẩu phần (1 khẩu phần = {units} {unit})'**
+  String doseServingsField(String units, String unit);
+
+  /// Ghi một lần: ô tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên sản phẩm (tùy chọn)'**
+  String get doseNameField;
+
+  /// Ghi một lần: hướng dẫn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập đúng lượng trong một lần dùng, theo nhãn.'**
+  String get doseOneOffHint;
+
+  /// Ghi một lần: ô lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng'**
+  String get doseAmountField;
+
+  /// Ghi một lần: vitamin E tự nhiên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng tự nhiên (d-alpha)'**
+  String get doseVitENatural;
+
+  /// Ghi một lần: vitamin E tổng hợp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng tổng hợp (dl-alpha)'**
+  String get doseVitESynthetic;
+
+  /// Ghi một lần: vitamin A dạng có sẵn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng có sẵn (retinol, retinyl)'**
+  String get doseVitAPreformed;
+
+  /// Ghi một lần: vitamin A beta-caroten.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt nếu nhãn ghi beta-caroten'**
+  String get doseVitABetaHint;
+
+  /// Ghi một lần: nút thêm chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm chất'**
+  String get doseAddNutrient;
+
+  /// Ghi bổ sung: lỗi số khẩu phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số khẩu phần lớn hơn 0.'**
+  String get doseServingsInvalid;
+
+  /// Ghi một lần: chưa có chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập ít nhất một chất.'**
+  String get doseNoLines;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

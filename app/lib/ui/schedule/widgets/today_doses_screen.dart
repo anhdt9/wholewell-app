@@ -5,11 +5,12 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:go_router/go_router.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../add_supplement_screen.dart';
+import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../day_times_screen.dart';
 import '../../labels.dart';
@@ -257,11 +258,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
             style: tabularNumberStyle(t.bodySmall),
           ),
           trailing: dose == null ? null : const Icon(LucideIcons.chevronRight),
-          onTap: dose == null
-              ? null
-              : () =>
-                    Navigator.of(context)
-                        .push(MaterialPageRoute<void>(builder: (_) => AddSupplementScreen(existingDose: dose))),
+          onTap: dose == null ? null : () => context.push<void>(AppRoutes.logSupplement, extra: dose),
         );
 
       case ScheduleWindowPhase.skipped:

@@ -3,6 +3,7 @@
 library;
 
 import 'package:app_core/app_core.dart';
+import 'package:health_engine/health_engine.dart' show IntakeLine;
 import 'package:journal_db/models.dart';
 
 import '../data/repositories/supplement_dose_repository.dart';
@@ -39,6 +40,58 @@ class AppStateSupplementDoseRepository implements SupplementDoseRepository {
         summaryLabel: asExtra ? 'lần uống thêm' : 'lần uống $hhmm theo lịch',
       );
       return Result.ok(outcome);
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
+  }
+
+  @override
+  Future<Result<DoseLogOutcome>> recordDose({
+    int? productId,
+    String? name,
+    required double servings,
+    required DateTime at,
+    required List<IntakeLine> lines,
+    ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+    required String summaryLabel,
+  }) => _guard(
+    () => _app.diary.recordSupplementDose(
+      productId: productId,
+      name: name,
+      servings: servings,
+      at: at,
+      lines: lines,
+      expiredBoxes: expiredBoxes,
+      summaryLabel: summaryLabel,
+    ),
+  );
+
+  @override
+  Future<Result<DoseLogOutcome>> updateDose({
+    required int doseId,
+    int? productId,
+    String? name,
+    required double servings,
+    required DateTime at,
+    required List<IntakeLine> lines,
+    ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+    required String summaryLabel,
+  }) => _guard(
+    () => _app.diary.updateSupplementDose(
+      doseId: doseId,
+      productId: productId,
+      name: name,
+      servings: servings,
+      at: at,
+      lines: lines,
+      expiredBoxes: expiredBoxes,
+      summaryLabel: summaryLabel,
+    ),
+  );
+
+  static Future<Result<T>> _guard<T>(Future<T> Function() action) async {
+    try {
+      return Result.ok(await action());
     } on Exception catch (e) {
       return Result.error(e);
     }

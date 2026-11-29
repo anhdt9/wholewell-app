@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
-import '../../add_supplement_screen.dart';
 import '../../common/common_widgets.dart';
 import '../../day_times_screen.dart';
 import '../../labels.dart';
@@ -240,9 +239,7 @@ class ProductDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               FilledButton(
-                onPressed: () =>
-                    Navigator.of(context)
-                        .push(MaterialPageRoute<void>(builder: (_) => AddSupplementScreen(initialProductId: p.id))),
+                onPressed: () => context.push<void>(AppRoutes.logSupplementFor(p.id)),
                 child: Text(l10n.productLogDose),
               ),
             ],
