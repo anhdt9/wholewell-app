@@ -133,6 +133,11 @@ class _WholeWellAppState extends State<WholeWellApp> {
       journalDb: state.journalDb,
       sessionRepository: state.sessionRepository,
       viewedDay: state.viewedDay,
+      journalDayRepository: state.journalDayRepository,
+      scheduleRepository: state.scheduleRepository,
+      supplementRepository: state.supplementRepository,
+      customFoodRepository: state.customFoodRepository,
+      settingsRepository: state.settingsRepository,
       child: AppScope(
         state: state,
         child: MaterialApp(

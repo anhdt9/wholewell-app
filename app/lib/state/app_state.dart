@@ -10,6 +10,11 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
 import '../data/repositories/session_repository.dart';
+import '../data/repositories/journal_day_repository.dart';
+import '../data/repositories/schedule_repository.dart';
+import '../data/repositories/supplement_repository.dart';
+import '../data/repositories/custom_food_repository.dart';
+import '../data/repositories/settings_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
 import '../data/services/journal_db_service.dart';
@@ -145,6 +150,13 @@ class AppState extends ChangeNotifier {
   JournalDbService get journalDb => session.journalDb;
   SessionRepository get sessionRepository => session.sessionRepository;
   ViewedDayRepository get viewedDay => diary.viewedDay;
+
+  /// Repository có cache (PR 5a-3b); ViewModel dùng từ GĐ6.
+  late final JournalDayRepository journalDayRepository = CachedJournalDayRepository(journalDb);
+  late final ScheduleRepository scheduleRepository = CachedScheduleRepository(journalDb);
+  late final SupplementRepository supplementRepository = CachedSupplementRepository(journalDb);
+  late final CustomFoodRepository customFoodRepository = CachedCustomFoodRepository(journalDb);
+  late final SettingsRepository settingsRepository = CachedSettingsRepository(journalDb);
 
   DataStatus get status => session.status;
   SessionStage get stage => session.stage;
@@ -646,6 +658,11 @@ class AppState extends ChangeNotifier {
     diary.removeListener(notifyListeners);
     session.dispose();
     sessionRepository.dispose();
+    unawaited(journalDayRepository.dispose());
+    unawaited(scheduleRepository.dispose());
+    unawaited(supplementRepository.dispose());
+    unawaited(customFoodRepository.dispose());
+    unawaited(settingsRepository.dispose());
     unawaited(journalDb.dispose());
     diary.dispose();
     super.dispose();
