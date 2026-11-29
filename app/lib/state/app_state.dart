@@ -9,6 +9,7 @@ import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../data/services/barcode_service.dart';
 import '../platform/backup_provider.dart';
 import '../platform/label_scanner.dart';
 import '../platform/notification_scheduler.dart';
@@ -34,7 +35,7 @@ class AppState extends ChangeNotifier {
   final DbSessionController session;
   final DiaryController diary;
   final OcrEngine ocrEngine;
-  final BarcodeScanner? barcodeScanner;
+  final BarcodeService barcodeService;
   final NotificationScheduler notificationScheduler;
   final BackupFileProvider backupFileProvider;
   final GoogleAuth googleAuth;
@@ -60,7 +61,7 @@ class AppState extends ChangeNotifier {
     Future<DsldLibraryRepository> Function()? openDsldLibrary,
     DsldLibraryRepository? dsldLibrary,
     OcrEngine? ocrEngine,
-    this.barcodeScanner,
+    BarcodeService? barcodeService,
     NotificationScheduler? notificationScheduler,
     BackupFileProvider? backupFileProvider,
     GoogleAuth? googleAuth,
@@ -70,6 +71,7 @@ class AppState extends ChangeNotifier {
        _openDsldLibrary = openDsldLibrary,
        _dsldLibrary = dsldLibrary,
        ocrEngine = ocrEngine ?? MlKitOcrEngine(),
+       barcodeService = barcodeService ?? const MobileScannerBarcodeService(),
        notificationScheduler = notificationScheduler ?? FakeNotificationScheduler(),
        backupFileProvider = backupFileProvider ?? const AndroidBackupFileProvider(),
        googleAuth = googleAuth ?? FakeGoogleAuth(),
@@ -88,7 +90,7 @@ class AppState extends ChangeNotifier {
     FoodLibraryRepository? foodLibrary,
     DsldLibraryRepository? dsldLibrary,
     OcrEngine? ocrEngine,
-    this.barcodeScanner,
+    BarcodeService? barcodeService,
     NotificationScheduler? notificationScheduler,
     BackupFileProvider? backupFileProvider,
     GoogleAuth? googleAuth,
@@ -98,6 +100,7 @@ class AppState extends ChangeNotifier {
        _openDsldLibrary = null,
        _dsldLibrary = dsldLibrary,
        ocrEngine = ocrEngine ?? FakeOcrEngine(),
+       barcodeService = barcodeService ?? FakeBarcodeService(),
        notificationScheduler = notificationScheduler ?? FakeNotificationScheduler(),
        backupFileProvider = backupFileProvider ?? FakeBackupFileProvider(),
        googleAuth = googleAuth ?? FakeGoogleAuth(),
@@ -115,7 +118,7 @@ class AppState extends ChangeNotifier {
       _openDsldLibrary = null,
       _dsldLibrary = null,
       ocrEngine = FakeOcrEngine(),
-      barcodeScanner = null,
+      barcodeService = FakeBarcodeService(),
       notificationScheduler = FakeNotificationScheduler(),
       backupFileProvider = FakeBackupFileProvider(),
       googleAuth = FakeGoogleAuth(),

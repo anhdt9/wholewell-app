@@ -112,7 +112,7 @@ Chi tiết trong [ADR 0015](adr/0015-lam-moi-du-lieu.md). Tóm tắt:
 Code hiện tại chưa theo mục 3. Tới PR 6.9 còn:
 
 - `AppState`, `DiaryController`, `DbSessionController` trong `app/lib/state/`, đưa xuống cây bằng `AppScope` (`InheritedNotifier`); màn trong `app/lib/ui/` đọc trạng thái qua `AppScope.of(context)`.
-- Interface nền tảng cũ trong `app/lib/platform/`: `NotificationScheduler`, `OcrEngine` (gồm cả AI nhãn), `BarcodeScanner`, `GoogleAuth`, `BackupProvider`, `BackupFileProvider`, `DrivePendingDeleteStore`; khóa CSDL qua `SecureKeyStore` của `journal_db` (bản Android `AndroidDbKeyStore`). Mỗi cái có bản giả. Chuyển thành service hoặc `platform_bridge` ở PR 4a, 4b, 5a-2.
+- Interface nền tảng cũ trong `app/lib/platform/`: `NotificationScheduler`, `OcrEngine` (gồm cả AI nhãn), `GoogleAuth`, `BackupProvider`, `BackupFileProvider`, `DrivePendingDeleteStore`; khóa CSDL qua `SecureKeyStore` của `journal_db` (bản Android `AndroidDbKeyStore`). Mỗi cái có bản giả. Chuyển thành service hoặc `platform_bridge` ở PR 4a, 4b, 5a-2.
 - Vi phạm còn lại (test kiểm toán giữ): 2 màn sao lưu import `journal_db.dart`; `supplements_screen.dart` dùng `mobile_scanner`.
 
 Quy tắc trong thời gian chuyển đổi: [refactor-plan.md](refactor-plan.md), mục 6. Code mới viết theo kiến trúc đích ngay.

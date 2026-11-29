@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/confirm_ingredients_screen.dart';
 import 'package:wholewell/ui/privacy_policy_screen.dart';
@@ -224,7 +225,7 @@ void main() {
         nextGalleryResult: const OcrImagePickResult(paths: ['/fake/label.jpg']),
         nextOcrResult: const OcrLabelResult(lines: ['Vitamin C 500 mg', 'Zinc Gluconate 50 mg']),
       );
-      final state = testAppState(pack: pack, repo: repo, ocrEngine: ocr, barcodeScanner: FakeBarcodeScanner());
+      final state = testAppState(pack: pack, repo: repo, ocrEngine: ocr, barcodeService: FakeBarcodeService());
       await tester.runAsync(state.start);
       addTearDown(() async {
         await repo.close();

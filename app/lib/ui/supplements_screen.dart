@@ -4,10 +4,8 @@ library;
 import 'dart:async';
 
 import 'package:dsld_library/dsld_library.dart';
-import 'package:flutter/foundation.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../state/app_scope.dart';
 import '../state/app_state.dart';
@@ -346,9 +344,6 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
   bool _scannerPaused = false;
   String? _lastLiveCode;
 
-  bool get _useLiveMobileScanner =>
-      !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
-
   Future<void> _handleBarcode(String code) async {
     final trimmed = code.trim();
     if (trimmed.isEmpty || _busy) return;
@@ -486,10 +481,8 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     }
   }
 
-  Future<void> _scanWithAdapter() async {
-    final scanner = AppScope.of(context).barcodeScanner;
-    if (scanner == null) return;
-    final code = await scanner.scanBarcode();
+  Future<void> _scanOnce() async {
+    final code = await AppScope.of(context).barcodeService.scanOnce();
     if (code != null && mounted) await _handleBarcode(code);
   }
 
@@ -501,7 +494,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       _statusMsg = null;
     });
     try {
-      // Nhả camera từ MobileScanner trước khi mở DocumentScanner / ImagePicker.
+      // Nhả camera của khung quét mã vạch trước khi mở DocumentScanner / ImagePicker.
       await Future<void>.delayed(const Duration(milliseconds: 50));
       if (!mounted) return;
       final state = AppScope.of(context);
@@ -527,7 +520,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       }
 
       if (!fromCamera && _barcode == null) {
-        final detected = await _detectBarcodeFromImages(picked.paths, state);
+        final detected = await state.barcodeService.detectFromImages(picked.paths);
         if (!mounted) return;
         if (detected != null) {
           setState(() {
@@ -563,29 +556,6 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
         });
       }
     }
-  }
-
-  Future<String?> _detectBarcodeFromImages(List<String> paths, AppState state) async {
-    final adapter = state.barcodeScanner;
-    if (adapter != null) {
-      for (final p in paths) {
-        final code = await adapter.scanBarcodeFromImage(p);
-        if (code != null && code.trim().isNotEmpty) return code.trim();
-      }
-      return null;
-    }
-    if (!_useLiveMobileScanner) return null;
-    final ctrl = MobileScannerController();
-    try {
-      for (final p in paths) {
-        final capture = await ctrl.analyzeImage(p);
-        final code = capture?.barcodes.firstOrNull?.rawValue;
-        if (code != null && code.trim().isNotEmpty) return code.trim();
-      }
-    } finally {
-      await ctrl.dispose();
-    }
-    return null;
   }
 
   Future<void> _analyzeImages() async {
@@ -656,27 +626,27 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final adapter = state.barcodeScanner;
+    final barcode = state.barcodeService;
     return Scaffold(
       appBar: AppBar(title: const Text('Thêm sản phẩm')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (adapter != null)
+          if (barcode.hasScanButton)
             OutlinedButton.icon(
-              onPressed: _busy ? null : _scanWithAdapter,
+              onPressed: _busy ? null : _scanOnce,
               icon: const Icon(LucideIcons.scanBarcode),
               label: const Text('Quét mã vạch'),
             )
-          else if (_useLiveMobileScanner && !_scannerPaused) ...[
+          else if (barcode.hasLivePreview && !_scannerPaused) ...[
             SizedBox(
               height: 180,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: MobileScanner(
-                  onDetect: (capture) {
+                child: barcode.buildLivePreview(
+                  onCode: (raw) {
                     final code = ScanProductScreen.acceptLiveCode(
-                      code: capture.barcodes.firstOrNull?.rawValue,
+                      code: raw,
                       routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true,
                       busy: _busy,
                       heldBarcode: _barcode,
