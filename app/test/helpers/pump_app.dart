@@ -72,6 +72,7 @@ Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.
     supplementRepository: state.supplementRepository,
     customFoodRepository: state.customFoodRepository,
     settingsRepository: state.settingsRepository,
+    backupRepository: state.backupRepository,
     child: AppScope(
       state: state,
       child: MaterialApp(

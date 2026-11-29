@@ -10,6 +10,7 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
+import '../data/repositories/backup_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/supplement_repository.dart';
@@ -31,6 +32,7 @@ class AppDependencies extends StatelessWidget {
     required this.supplementRepository,
     required this.customFoodRepository,
     required this.settingsRepository,
+    required this.backupRepository,
     this.coordinator,
     required this.child,
   });
@@ -43,6 +45,7 @@ class AppDependencies extends StatelessWidget {
   final SupplementRepository supplementRepository;
   final CustomFoodRepository customFoodRepository;
   final SettingsRepository settingsRepository;
+  final BackupRepository backupRepository;
 
   /// null khi test dựng một màn riêng (không có router).
   final AppCoordinator? coordinator;
@@ -59,6 +62,7 @@ class AppDependencies extends StatelessWidget {
       Provider<SupplementRepository>.value(value: supplementRepository),
       Provider<CustomFoodRepository>.value(value: customFoodRepository),
       Provider<SettingsRepository>.value(value: settingsRepository),
+      ListenableProvider<BackupRepository>.value(value: backupRepository),
       Provider<AppCoordinator?>.value(value: coordinator),
     ],
     child: child,

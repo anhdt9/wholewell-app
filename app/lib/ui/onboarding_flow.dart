@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../state/app_scope.dart';
 import 'body_metrics_fields.dart';
 import 'common/common_widgets.dart';
-import 'drive_backup_screens.dart';
+import '../routing/app_router.dart';
+import 'backup/widgets/restore_source_picker.dart';
+import 'common/legacy_pending_drive_delete_card.dart';
 import 'privacy_policy_screen.dart';
 
 enum _PreDbStep { welcome, eligibility, notEligible, consent }
@@ -99,7 +101,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         return _WelcomeView(
           onStart: () => setState(() => _step = _PreDbStep.eligibility),
           onRestore: AppScope.of(context).canRestoreFromFile
-              ? () => showRestoreSourcePicker(context, hasExistingData: false)
+              ? () => showRestoreSourcePicker(context, base: AppRoutes.welcome)
               : null,
         );
       case _PreDbStep.eligibility:
@@ -508,7 +510,7 @@ class _WelcomeView extends StatelessWidget {
           ),
           if (state.drivePendingDeleteActive) ...[
             const SizedBox(height: AppSpacing.lg),
-            const PendingDriveDeleteCard(),
+            legacyPendingDriveDeleteCard(state),
           ],
         ],
       ),

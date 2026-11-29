@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/a11y_exceptions.dart';
 
-/// Tệp UI còn cần thứ ngoài model của `journal_db` (sao lưu, mã hóa tệp). Chuyển ở GĐ6.
-const _uiFullJournalDbAllowed = {'lib/ui/backup_restore_screen.dart', 'lib/ui/drive_backup_screens.dart'};
+/// Tệp UI còn cần thứ ngoài model của `journal_db` (đã hết từ PR 6.2; giữ để danh sách chỉ giảm).
+const _uiFullJournalDbAllowed = <String>{};
 
 /// Tệp UI còn gọi thẳng plugin nền tảng (đã hết từ PR 4b-2; giữ để danh sách chỉ giảm).
 const _uiPlatformAllowed = <String>{};

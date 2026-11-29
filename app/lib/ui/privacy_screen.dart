@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state/app_scope.dart';
 import '../state/app_state.dart';
-import 'backup_restore_screen.dart';
+import 'common/legacy_pending_drive_delete_card.dart';
+import 'core/date_time_format.dart';
 import 'common/common_widgets.dart';
-import 'drive_backup_screens.dart';
 import 'privacy_policy_screen.dart';
 
 /// Hiện hộp thoại xác nhận Xóa toàn bộ dữ liệu (kèm tùy chọn Drive nếu đang bật),
@@ -244,7 +244,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           Text('Sao lưu đám mây', style: t.titleMedium),
           const SizedBox(height: 6),
           Text(driveText, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-          if (state.drivePendingDeleteActive) ...[const SizedBox(height: 12), const PendingDriveDeleteCard()],
+          if (state.drivePendingDeleteActive) ...[const SizedBox(height: 12), legacyPendingDriveDeleteCard(state)],
           const Divider(height: 32),
           Text('Tài liệu', style: t.titleMedium),
           const SizedBox(height: 4),

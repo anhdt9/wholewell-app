@@ -153,6 +153,7 @@ class _WholeWellAppState extends State<WholeWellApp> {
       supplementRepository: state.supplementRepository,
       customFoodRepository: state.customFoodRepository,
       settingsRepository: state.settingsRepository,
+      backupRepository: state.backupRepository,
       coordinator: _coordinator,
       child: AppScope(
         state: state,
