@@ -9,40 +9,13 @@ import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/journal_db_service.dart';
 import '../platform/notification_scheduler.dart';
 import 'label_food_builder.dart';
 
-class DayJournalData {
-  final List<FoodEntry> foods;
-  final List<DoseEntry> doses;
-  final List<WorkoutRecord> workouts;
-  final List<WaterRecord> waters;
-  final List<List<IntakeItem>> last7;
-  final List<({DateTime day, List<IntakeItem> items})> window7Days;
-  final List<WorkoutEntry> workouts7;
-
-  const DayJournalData({
-    required this.foods,
-    required this.doses,
-    required this.workouts,
-    required this.waters,
-    required this.last7,
-    this.window7Days = const [],
-    required this.workouts7,
-  });
-
-  static const empty = DayJournalData(
-    foods: [],
-    doses: [],
-    workouts: [],
-    waters: [],
-    last7: [],
-    window7Days: [],
-    workouts7: [],
-  );
-}
+export '../data/repositories/journal_day_repository.dart' show DayJournalData;
 
 class FoodLogFeedback {
   final int? savedFoodId;
@@ -368,7 +341,7 @@ class DiaryController extends ChangeNotifier {
       final consentProfileF = repo.loadConsentProfile();
       final lastWaterMlF = repo.lastWaterMl();
       final ageBumpedF = repo.loadAgeBumpedNotice();
-      final dayDataF = _loadDayAndWindow(repo, day);
+      final dayDataF = loadDayJournalData(repo, day);
       final dayTimesF = repo.loadDayTimesSettings();
       final notifConsentF = repo.latestNotificationConsent();
       final schedsF = repo.schedulesOn(toDay);
@@ -486,55 +459,6 @@ class DiaryController extends ChangeNotifier {
     } on StorageFullException {
       // Bỏ qua nếu đầy bộ nhớ.
     }
-  }
-
-  static Future<DayJournalData> _loadDayAndWindow(JournalRepository repo, DateTime day) async {
-    final toDay = dayKey(day);
-    final fromDay = dayKey(day.subtract(const Duration(days: 6)));
-
-    final results = await Future.wait([
-      repo.foodsBetween(fromDay, toDay),
-      repo.dosesBetween(fromDay, toDay),
-      repo.workoutsBetween(fromDay, toDay),
-      repo.waterOn(toDay),
-    ]);
-
-    final allFoods = results[0] as List<FoodEntry>;
-    final allDoses = results[1] as List<DoseEntry>;
-    final allWorkouts = results[2] as List<WorkoutRecord>;
-    final waters = results[3] as List<WaterRecord>;
-
-    final foodsByDay = <String, List<FoodEntry>>{};
-    for (final f in allFoods) {
-      (foodsByDay[f.day] ??= []).add(f);
-    }
-    final dosesByDay = <String, List<DoseEntry>>{};
-    for (final d in allDoses) {
-      (dosesByDay[d.day] ??= []).add(d);
-    }
-
-    final last7 = <List<IntakeItem>>[];
-    final window7 = <({DateTime day, List<IntakeItem> items})>[];
-    for (var i = 6; i >= 0; i--) {
-      final d = _dateOnly(day.subtract(Duration(days: i)));
-      final k = dayKey(d);
-      final items = intakeItemsFor(foodsByDay[k] ?? const [], dosesByDay[k] ?? const []);
-      window7.add((day: d, items: items));
-      if (items.isNotEmpty) last7.add(items);
-    }
-
-    return DayJournalData(
-      foods: foodsByDay[toDay] ?? const [],
-      doses: dosesByDay[toDay] ?? const [],
-      workouts: [
-        for (final w in allWorkouts)
-          if (w.day == toDay) w,
-      ],
-      waters: waters,
-      last7: last7,
-      window7Days: window7,
-      workouts7: [for (final w in allWorkouts) w.workout],
-    );
   }
 
   Future<T?> _write<T>(Future<T> Function(JournalRepository repo) fn) async {
@@ -864,7 +788,7 @@ class DiaryController extends ChangeNotifier {
   Future<DailyReport?> _reportForDay(JournalRepository repo, DateTime targetDate) async {
     final p = _profile ?? await repo.loadProfile();
     if (p == null) return null;
-    final data = await _loadDayAndWindow(repo, targetDate);
+    final data = await loadDayJournalData(repo, targetDate);
     return dailyReport(
       pack,
       p,

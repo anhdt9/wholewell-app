@@ -1,0 +1,136 @@
+// Các repository có cache (PR 5a-3b): đọc đúng dữ liệu, làm mới khi bảng mà chúng đọc bị đổi.
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart';
+import 'package:wholewell/data/repositories/custom_food_repository.dart';
+import 'package:wholewell/data/repositories/journal_day_repository.dart';
+import 'package:wholewell/data/repositories/schedule_repository.dart';
+import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/data/repositories/supplement_repository.dart';
+import 'package:wholewell/data/services/journal_db_service.dart';
+
+final _now = DateTime(2026, 11, 24, 9);
+
+(InMemoryJournalRepository, MemoryJournalDbService) _db() {
+  final journal = InMemoryJournalRepository();
+  final db = MemoryJournalDbService(journal);
+  addTearDown(db.dispose);
+  return (journal, db);
+}
+
+void main() {
+  test('JournalDay: dữ liệu của ngày và 7 ngày; ghi món, nước làm mới; ghi cài đặt thì không', () {
+    return withClock(Clock.fixed(_now), () async {
+      final (journal, db) = _db();
+      final repo = CachedJournalDayRepository(db);
+      addTearDown(repo.dispose);
+      var notified = 0;
+      final h = repo.watchDay(_now, () => notified++);
+      await pumpEventQueue();
+      expect(h.value.waters, isEmpty);
+
+      await journal.addWater(_now, 250);
+      await journal.addFood(
+        FoodEntryInput(
+          at: _now.subtract(const Duration(days: 2)),
+          meal: Meal.lunch,
+          name: 'Cơm',
+          portionUnit: 'bát',
+          portionQty: 1,
+          addedSugarKnown: true,
+          packVersion: 'p',
+          lines: const [
+            IntakeLine(nutrientId: 'iron', source: IntakeSource.food, amounts: {'iron': 1}),
+          ],
+        ),
+      );
+      await pumpEventQueue();
+      expect(h.value.waters.single.ml, 250);
+      expect(h.value.foods, isEmpty, reason: 'món ở ngày khác');
+      expect(h.value.window7Days.where((d) => d.items.isNotEmpty), hasLength(1));
+      final before = notified;
+      await journal.saveHideCalories(true);
+      await pumpEventQueue();
+      expect(notified, before);
+      expect((await repo.readDay(_now.subtract(const Duration(days: 2)))).foods, hasLength(1));
+    });
+  });
+
+  test('Schedule: lịch và lần đã đánh dấu của ngày', () {
+    return withClock(Clock.fixed(_now), () async {
+      final (journal, db) = _db();
+      final repo = CachedScheduleRepository(db);
+      addTearDown(repo.dispose);
+      final today = dayKey(_now);
+      final h = repo.watchDay(today, () {});
+      final pid = await journal.addProduct('Vitamin D', CountUnit.tablet, 1);
+      final sid = await journal.addSchedule(pid, 480, 1, validFrom: today);
+      await journal.skipOccurrence(OccurrenceRef(sid, today));
+      await pumpEventQueue();
+      expect(h.value.schedules.single.id, sid);
+      expect(h.value.occurrences.single.status, OccurrenceStatus.skipped);
+    });
+  });
+
+  test('Supplement: sản phẩm, thành phần; ghi lần uống làm mới (mức dùng 14 ngày)', () {
+    return withClock(Clock.fixed(_now), () async {
+      final (journal, db) = _db();
+      final repo = CachedSupplementRepository(db);
+      addTearDown(repo.dispose);
+      var notified = 0;
+      final h = repo.watchCatalog(() => notified++);
+      final pid = await journal.addProduct('Magie', CountUnit.tablet, 1);
+      await journal.saveProductIngredients(pid, const [
+        IngredientDraft(nutrientId: 'magnesium', amountPerServing: 100),
+      ]);
+      await pumpEventQueue();
+      expect(h.value.products.single.product.name, 'Magie');
+      expect(h.value.ingredients[pid], hasLength(1));
+      final before = notified;
+      await journal.recordDose(
+        DoseInput(at: _now, productId: pid, kind: DoseKind.extra, servings: 1, packVersion: 'p', lines: const []),
+      );
+      await pumpEventQueue();
+      expect(notified, greaterThan(before));
+    });
+  });
+
+  test('CustomFood: kết quả tìm làm mới khi lưu món tự tạo', () {
+    return withClock(Clock.fixed(_now), () async {
+      final (journal, db) = _db();
+      final repo = CachedCustomFoodRepository(db);
+      addTearDown(repo.dispose);
+      final h = repo.watchSearch('', () {});
+      await journal.saveCustomFood(
+        const CustomFoodInput(
+          name: 'Bánh',
+          portionUnit: 'cái',
+          labelBasisQty: 1,
+          labelBasisUnit: 'cái',
+          lines: [CustomFoodLine(nutrientId: 'iron', labelAmount: 1, labelUnit: 'mg', source: IntakeSource.food)],
+        ),
+      );
+      await pumpEventQueue();
+      expect(h.value.single.name, 'Bánh');
+    });
+  });
+
+  test('Settings: hồ sơ, cờ ẩn calo, trạng thái giao diện', () {
+    return withClock(Clock.fixed(_now), () async {
+      final (journal, db) = _db();
+      final repo = CachedSettingsRepository(db);
+      addTearDown(repo.dispose);
+      final h = repo.watch(() {});
+      await journal.saveProfile(
+        const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.active),
+      );
+      await journal.saveHideCalories(true);
+      await journal.setUiState(UiStateKeys.hiddenTipDay, dayKey(_now));
+      await pumpEventQueue();
+      expect(h.value.profile?.heightCm, 170);
+      expect(h.value.hideCalories, isTrue);
+      expect(h.value.uiState[UiStateKeys.hiddenTipDay], dayKey(_now));
+    });
+  });
+}

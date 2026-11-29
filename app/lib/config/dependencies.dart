@@ -10,6 +10,11 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
+import '../data/repositories/journal_day_repository.dart';
+import '../data/repositories/schedule_repository.dart';
+import '../data/repositories/supplement_repository.dart';
+import '../data/repositories/custom_food_repository.dart';
+import '../data/repositories/settings_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/journal_db_service.dart';
@@ -20,12 +25,22 @@ class AppDependencies extends StatelessWidget {
     required this.journalDb,
     required this.sessionRepository,
     required this.viewedDay,
+    required this.journalDayRepository,
+    required this.scheduleRepository,
+    required this.supplementRepository,
+    required this.customFoodRepository,
+    required this.settingsRepository,
     required this.child,
   });
 
   final JournalDbService journalDb;
   final SessionRepository sessionRepository;
   final ViewedDayRepository viewedDay;
+  final JournalDayRepository journalDayRepository;
+  final ScheduleRepository scheduleRepository;
+  final SupplementRepository supplementRepository;
+  final CustomFoodRepository customFoodRepository;
+  final SettingsRepository settingsRepository;
   final Widget child;
 
   @override
@@ -34,6 +49,11 @@ class AppDependencies extends StatelessWidget {
       Provider<JournalDbService>.value(value: journalDb),
       ListenableProvider<SessionRepository>.value(value: sessionRepository),
       ListenableProvider<ViewedDayRepository>.value(value: viewedDay),
+      Provider<JournalDayRepository>.value(value: journalDayRepository),
+      Provider<ScheduleRepository>.value(value: scheduleRepository),
+      Provider<SupplementRepository>.value(value: supplementRepository),
+      Provider<CustomFoodRepository>.value(value: customFoodRepository),
+      Provider<SettingsRepository>.value(value: settingsRepository),
     ],
     child: child,
   );
