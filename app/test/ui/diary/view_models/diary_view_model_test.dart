@@ -8,6 +8,7 @@ import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
 
+import '../../../../testing/fakes/fake_food_repository.dart';
 import '../../../../testing/fakes/fake_journal_day_repository.dart';
 import '../../../../testing/fakes/fake_settings_repository.dart';
 import '../../../helpers/pump_app.dart';
@@ -58,6 +59,7 @@ DayJournalData data({
     viewedDay: viewed,
     journalDay: journal,
     settings: FakeSettingsRepository(settings),
+    food: FakeFoodRepository(),
     pack: testPack,
   );
   addTearDown(vm.dispose);

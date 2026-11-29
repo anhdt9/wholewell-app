@@ -37,7 +37,7 @@ export '../platform/notification_scheduler.dart';
 export 'db_session_controller.dart' show DataStatus, DbSessionController, SessionStage, khungTamConsentVersion;
 export 'diary_controller.dart'
     show DayJournalData, DiaryController, DoseLogged, DoseLogOutcome, DoseNeedsExpiredChoice, FoodLogFeedback;
-export 'label_food_builder.dart';
+export '../domain/label_food_builder.dart';
 export 'supplement_ingredient_helper.dart';
 export 'label_unit_text.dart';
 export 'supplement_label_parser.dart';

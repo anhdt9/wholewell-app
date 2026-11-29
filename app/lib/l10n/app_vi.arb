@@ -970,5 +970,125 @@
         "type": "String"
       }
     }
+  },
+  "saveAction": "Lưu",
+  "@saveAction": {
+    "description": "Nút lưu chung."
+  },
+  "portionReadFailed": "Không đọc được số liệu của món đã lưu này. Hãy nhập lại món theo nhãn.",
+  "@portionReadFailed": {
+    "description": "Khẩu phần: món đã lưu hỏng."
+  },
+  "portionHeader": "Khẩu phần",
+  "@portionHeader": {
+    "description": "Khẩu phần, Sửa món: tiêu đề."
+  },
+  "portionQuantity": "Số lượng",
+  "@portionQuantity": {
+    "description": "Khẩu phần: tiêu đề."
+  },
+  "portionGram": "Gram",
+  "@portionGram": {
+    "description": "Khẩu phần: chọn theo gram."
+  },
+  "portionGrams": "(= {grams} g)",
+  "@portionGrams": {
+    "description": "Khẩu phần: quy ra gram.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "portionSugarUnknown": "Chưa rõ đường bổ sung (nguồn dữ liệu không tách riêng).",
+  "@portionSugarUnknown": {
+    "description": "Khẩu phần: lưu ý."
+  },
+  "portionFolateNote": "Folate tổng, chưa tách riêng phần tăng cường.",
+  "@portionFolateNote": {
+    "description": "Khẩu phần: lưu ý."
+  },
+  "portionNiacinNote": "Niacin tăng cường chưa tách riêng khỏi thực phẩm.",
+  "@portionNiacinNote": {
+    "description": "Khẩu phần: lưu ý."
+  },
+  "kcalApproxPrefix": "Khoảng ",
+  "@kcalApproxPrefix": {
+    "description": "Đứng trước số kcal ước tính."
+  },
+  "kcalSuffix": " kcal",
+  "@kcalSuffix": {
+    "description": "Đứng sau số kcal."
+  },
+  "previewMacros": "Đạm {protein} g · Béo {fat} g · Bột đường {carb} g",
+  "@previewMacros": {
+    "description": "Khẩu phần: đạm, béo, bột đường.",
+    "placeholders": {
+      "protein": {
+        "type": "String"
+      },
+      "fat": {
+        "type": "String"
+      },
+      "carb": {
+        "type": "String"
+      }
+    }
+  },
+  "previewAddedSugar": "Đường bổ sung: {grams} g",
+  "@previewAddedSugar": {
+    "description": "Khẩu phần: đường bổ sung.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "previewTotalSugar": "Đường tổng: {grams} g",
+  "@previewTotalSugar": {
+    "description": "Khẩu phần: đường tổng.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "editDeleteTitle": "Xóa “{name}” khỏi nhật ký?",
+  "@editDeleteTitle": {
+    "description": "Sửa món: hỏi xóa.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editDeleted": "Đã xóa {name}",
+  "@editDeleted": {
+    "description": "Sửa món: đã xóa.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editMissingFromLibrary": "Món không còn trong thư viện hiện tại; chỉnh số lượng sẽ nhân theo tỷ lệ cũ.",
+  "@editMissingFromLibrary": {
+    "description": "Sửa món: lưu ý."
+  },
+  "editMeal": "Bữa",
+  "@editMeal": {
+    "description": "Sửa món: tiêu đề chọn bữa."
+  },
+  "editDate": "Ngày",
+  "@editDate": {
+    "description": "Sửa món: dòng ngày."
+  },
+  "editTime": "Giờ",
+  "@editTime": {
+    "description": "Sửa món: dòng giờ."
+  },
+  "editDeleteFromDiary": "Xóa khỏi nhật ký",
+  "@editDeleteFromDiary": {
+    "description": "Sửa món: nút xóa."
   }
 }

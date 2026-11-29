@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/state/dsld_ingredient_mapper.dart';
 import 'package:wholewell/ui/confirm_ingredients_screen.dart';
-import 'package:wholewell/ui/food_portion_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -421,7 +420,7 @@ void main() {
       await pumpApp(
         tester,
         state,
-        FoodPortionScreen.custom(custom: corrupt, initialMeal: Meal.breakfast, initialAt: DateTime(2026, 11, 28, 8)),
+        testPortionScreen(state, custom: corrupt, initialMeal: Meal.breakfast, initialAt: DateTime(2026, 11, 28, 8)),
       );
       expect(tester.takeException(), isNull);
       expect(find.textContaining('Không đọc được số liệu của món đã lưu này'), findsOneWidget);

@@ -6,6 +6,7 @@ import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 
+import '../../../../testing/fakes/fake_food_repository.dart';
 import '../../../../testing/fakes/fake_journal_day_repository.dart';
 import '../../../../testing/fakes/fake_settings_repository.dart';
 import '../../../helpers/pump_app.dart';
@@ -20,6 +21,7 @@ void main() {
       viewedDay: InMemoryViewedDayRepository(initialDay: _day),
       journalDay: journal,
       settings: FakeSettingsRepository(),
+      food: FakeFoodRepository(),
       pack: testPack,
     );
     addTearDown(vm.dispose);

@@ -5,6 +5,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/models.dart';
 import 'package:wholewell/data/repositories/food_repository.dart';
+import 'package:wholewell/domain/label_food_builder.dart';
 
 class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
   bool _libraryBroken = false;
@@ -62,6 +63,51 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
 
   @override
   Future<Result<void>> archiveCustomFood(int id) async => _write('archive:$id');
+
+  /// Xem trước món thư viện (bản giả: kcal theo gam, không dòng chất).
+  @override
+  FoodPortionPreview previewLibraryFood(FoodDetail food, {required double grams}) =>
+      LabelFoodBuilder.previewFromLines(const [], sugarKnown: food.addedSugarKnown);
+
+  /// Kết quả của lần ghi hoặc sửa món kế tiếp.
+  Result<FoodLogFeedback> recordResult = const Result.ok(FoodLogFeedback(summaryText: 'Đã ghi.'));
+
+  @override
+  Future<Result<FoodLogFeedback>> recordLibraryFood({
+    required FoodDetail food,
+    required String portionUnit,
+    required double portionQty,
+    required double grams,
+    required Meal meal,
+    required DateTime at,
+  }) async {
+    calls.add('recordLibrary:${food.id}:$portionUnit:$portionQty:$grams:${meal.name}');
+    return recordResult;
+  }
+
+  @override
+  Future<Result<FoodLogFeedback>> recordCustomFood(
+    CustomFood custom, {
+    required double usedQty,
+    required Meal meal,
+    required DateTime at,
+  }) async {
+    calls.add('recordCustom:${custom.id}:$usedQty:${meal.name}');
+    return recordResult;
+  }
+
+  @override
+  Future<Result<FoodLogFeedback>> updateLoggedFood(
+    FoodEntry old, {
+    required double newQty,
+    String? newPortionUnit,
+    double? newGramsIfLibrary,
+    required Meal newMeal,
+    required DateTime newAt,
+  }) async {
+    calls.add('update:${old.id}:$newQty:$newPortionUnit:${newMeal.name}');
+    return recordResult;
+  }
 
   Result<void> _write(String call) {
     final e = nextWriteError;

@@ -10,7 +10,6 @@ import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/add_workout_screen.dart';
 import 'package:wholewell/ui/body_metrics_fields.dart';
-import 'package:wholewell/ui/food_portion_screen.dart';
 import 'package:wholewell/ui/label_food_screen.dart';
 import 'package:wholewell/ui/supplements_screen.dart';
 import 'package:wholewell/ui/today_doses_screen.dart';
@@ -202,7 +201,7 @@ void main() {
       await pumpApp(
         tester,
         state,
-        FoodPortionScreen.custom(custom: custom, initialMeal: Meal.breakfast, initialAt: DateTime(2026, 11, 27, 7, 0)),
+        testPortionScreen(state, custom: custom, initialMeal: Meal.breakfast, initialAt: DateTime(2026, 11, 27, 7, 0)),
       );
 
       final qtyField = find.byType(TextField);
