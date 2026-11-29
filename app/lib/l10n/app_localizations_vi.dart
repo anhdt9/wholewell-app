@@ -887,4 +887,67 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get labelSaysFolicAcid => 'Nhãn ghi là axit folic';
+
+  @override
+  String scheduleTitle(String name) {
+    return 'Đặt lịch: $name';
+  }
+
+  @override
+  String get scheduleUlTitle => '⚠ Lịch này vượt giới hạn an toàn';
+
+  @override
+  String scheduleUlAmount(String name, String amount, String unit) {
+    return '$name theo lịch: $amount $unit/ngày';
+  }
+
+  @override
+  String scheduleUlLimit(String ul, String excess, int percent) {
+    return 'Giới hạn: $ul/ngày · Vượt: $excess ($percent%)';
+  }
+
+  @override
+  String get scheduleUlFoodNote => 'Chưa tính thức ăn; thức ăn sẽ cộng thêm khi bạn ghi nhật ký.';
+
+  @override
+  String get scheduleAskDoctor => 'Hỏi bác sĩ hoặc dược sĩ nếu cần.';
+
+  @override
+  String get scheduleEdit => 'Sửa lịch';
+
+  @override
+  String get scheduleServingsError => 'Số khẩu phần phải lớn hơn 0.';
+
+  @override
+  String scheduleEndTitle(String time) {
+    return 'Kết thúc lịch uống lúc $time?';
+  }
+
+  @override
+  String get scheduleEndBody => 'Lịch sử đã uống trước đó vẫn được giữ.';
+
+  @override
+  String get scheduleEndAction => 'Xóa lịch';
+
+  @override
+  String get scheduleTime => 'Giờ uống';
+
+  @override
+  String get scheduleServingsLabel => 'Số khẩu phần mỗi lần *';
+
+  @override
+  String scheduleServingHelper(String units, String countUnit) {
+    return '1 khẩu phần = $units $countUnit';
+  }
+
+  @override
+  String scheduleSuggestion(String message) {
+    return 'Gợi ý: $message';
+  }
+
+  @override
+  String get scheduleSave => 'Lưu lịch';
+
+  @override
+  String get scheduleDelete => 'Xóa lịch này';
 }
