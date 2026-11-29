@@ -23,7 +23,7 @@ import 'nutrient_detail_screen.dart';
 import 'profile_screen.dart';
 import 'schedule/widgets/scheduled_dose_flow.dart';
 import 'sources_screen.dart';
-import 'supplements_screen.dart';
+import 'scan_product_screen.dart';
 import 'water_log_screen.dart';
 
 enum _NutrientFilter { all, withSupplement, underTarget }

@@ -1,0 +1,179 @@
+// Tab Bổ sung và Tìm trong thư viện DSLD (PR 6.7b): ViewModel và màn, dùng bản giả repository.
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:journal_db/models.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/ui/supplements/view_models/dsld_search_view_model.dart';
+import 'package:wholewell/ui/supplements/view_models/supplements_view_model.dart';
+import 'package:wholewell/ui/supplements/widgets/dsld_search_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
+
+import '../../../testing/fakes/fake_dsld_repository.dart';
+import '../../../testing/fakes/fake_schedule_repositories.dart';
+import '../../../testing/fakes/fake_settings_repository.dart';
+import '../../helpers/pump_app.dart';
+
+const _zinc = Product(4, 'Kẽm 15', CountUnit.tablet, 1);
+const _vitC = Product(5, 'Vitamin C', CountUnit.tablet, 1);
+
+ProductSummary _summary(Product p, {double remaining = 30, String? expiry, bool low = false}) => ProductSummary(
+  product: p,
+  validRemaining: remaining,
+  expiredRemaining: 0,
+  nearestExpiryMonth: expiry,
+  estimatedDaysLeft: null,
+  isLowStock: low,
+);
+
+const _summaryC = DsldProductSummary(
+  dsldId: 7,
+  barcode: '111',
+  productName: 'Vitamin C 500',
+  brandName: 'Hãng A',
+  servingSize: '1 Tablet(s)',
+  supplementForm: 'Tablet',
+);
+
+const _detailC = DsldProductDetail(
+  dsldId: 7,
+  barcode: '111',
+  productName: 'Vitamin C 500',
+  brandName: 'Hãng A',
+  servingSize: '1 Tablet(s)',
+  supplementForm: 'Tablet',
+  netContents: '',
+  suggestedUse: '',
+  otherIngredients: '',
+  facts: [],
+);
+
+void main() {
+  test('tab Bổ sung: chỉ nghe khi mở; lịch hôm nay và trạng thái từng lần; tên sản phẩm', () {
+    withClock(Clock.fixed(DateTime(2026, 11, 29, 10)), () {
+      final schedules = FakeScheduleRepository()
+        ..setDay('2026-11-29', (
+          schedules: const [Schedule(1, 4, 480, 1, '2026-11-01', null), Schedule(2, 5, 1200, 1, '2026-11-01', null)],
+          occurrences: const [Occurrence(1, '2026-11-29', OccurrenceStatus.taken, 3)],
+        ));
+      final vm = SupplementsViewModel(
+        supplements: FakeSupplementRepository((products: [_summary(_zinc), _summary(_vitC)], ingredients: const {})),
+        schedules: schedules,
+        settings: FakeSettingsRepository(SettingsData.empty),
+        pack: testPack,
+      );
+      addTearDown(vm.dispose);
+      expect(vm.loaded, isFalse);
+      expect(vm.products, isEmpty);
+
+      vm.activate();
+      expect(vm.loaded, isTrue);
+      expect(vm.products.map((p) => p.product.id), [4, 5]);
+      expect(vm.schedules.map(vm.statusOf), [OccurrenceStatus.taken, null]);
+      expect(vm.productName(5), 'Vitamin C');
+      expect(vm.overLimitProducts, isEmpty, reason: 'chưa có hồ sơ thì không tính giới hạn');
+    });
+  });
+
+  testWidgets('màn tab Bổ sung: thẻ Lần uống hôm nay, kho và nhãn trạng thái; chưa có sản phẩm', (tester) async {
+    final repo = FakeSupplementRepository((
+      products: [
+        _summary(_zinc, remaining: 0),
+        _summary(_vitC, expiry: '2027-05', low: true),
+      ],
+      ingredients: const {},
+    ));
+    final vm = SupplementsViewModel(
+      supplements: repo,
+      schedules: FakeScheduleRepository(),
+      settings: FakeSettingsRepository(SettingsData.empty),
+      pack: testPack,
+    );
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm)));
+    expect(find.text('Lần uống hôm nay'), findsOneWidget);
+    expect(find.text('Chưa có lịch uống. Mở một sản phẩm để đặt lịch.'), findsOneWidget);
+    expect(find.text('Kẽm 15'), findsOneWidget);
+    expect(find.text('Kho đã hết'), findsWidgets);
+    expect(find.text('Còn 30 viên'), findsWidgets);
+    expect(find.text('Sắp hết'), findsOneWidget);
+    expect(find.text('HSD 05/2027'), findsOneWidget);
+
+    final empty = SupplementsViewModel(
+      supplements: FakeSupplementRepository(),
+      schedules: FakeScheduleRepository(),
+      settings: FakeSettingsRepository(SettingsData.empty),
+      pack: testPack,
+    );
+    addTearDown(empty.dispose);
+    await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: empty)));
+    expect(find.text('Chưa có sản phẩm bổ sung nào.'), findsOneWidget);
+  });
+
+  test(
+    'Tìm DSLD: dưới 2 ký tự thì xóa kết quả; chỉ giữ kết quả câu tìm mới nhất; thư viện chưa mở thì không tìm',
+    () async {
+      final dsld = FakeDsldRepository()..searchResults = const [_summaryC];
+      final vm = DsldSearchViewModel(dsld: dsld);
+      addTearDown(vm.dispose);
+
+      await vm.search('v');
+      expect(vm.searched, isFalse);
+      expect(dsld.queries, isEmpty);
+
+      final first = vm.search('vit');
+      final second = vm.search('vitamin c');
+      await (first, second).wait;
+      expect(dsld.queries, ['vit', 'vitamin c']);
+      expect(vm.searched, isTrue);
+      expect(vm.results.single.productName, 'Vitamin C 500');
+
+      dsld.available = false;
+      await vm.search('kẽm');
+      expect(vm.results, isEmpty);
+      expect(dsld.queries, hasLength(2));
+    },
+  );
+
+  testWidgets('màn Tìm DSLD: gõ tìm, chọn sản phẩm thì trả chi tiết; không có kết quả thì gợi ý chụp nhãn', (
+    tester,
+  ) async {
+    final dsld = FakeDsldRepository()
+      ..searchResults = const [_summaryC]
+      ..details[7] = _detailC;
+    final vm = DsldSearchViewModel(dsld: dsld);
+    addTearDown(vm.dispose);
+    DsldProductDetail? picked;
+    await pumpScreen(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: FilledButton(
+            onPressed: () async {
+              picked = await Navigator.of(context)
+                  .push<DsldProductDetail>(MaterialPageRoute(builder: (_) => DsldSearchScreen(viewModel: vm)));
+            },
+            child: const Text('Mở'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Mở'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nhập tên sản phẩm hoặc tên hãng (tiếng Anh trên nhãn).'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'vitamin');
+    await tester.pumpAndSettle();
+    expect(find.text('Hãng A · 1 Tablet(s)'), findsOneWidget);
+    await tester.tap(find.text('Vitamin C 500'));
+    await tester.pumpAndSettle();
+    expect(picked?.dsldId, 7);
+
+    dsld.searchResults = const [];
+    await tester.tap(find.text('Mở'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'không có');
+    await tester.pumpAndSettle();
+    expect(find.text('Không thấy kết quả phù hợp.'), findsOneWidget);
+  });
+}

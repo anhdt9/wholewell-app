@@ -2256,6 +2256,90 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có hộp nào.'**
   String get boxesEmpty;
+
+  /// Tab Bổ sung: đọc danh sách lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được danh sách sản phẩm.'**
+  String get supplementsLoadFailed;
+
+  /// Tab Bổ sung: chưa có sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có sản phẩm bổ sung nào.'**
+  String get supplementsEmpty;
+
+  /// Tab Bổ sung: nút thêm sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm sản phẩm'**
+  String get supplementsAddProduct;
+
+  /// Tab Bổ sung: nhóm kho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho'**
+  String get supplementsStock;
+
+  /// Tab Bổ sung: nhãn sắp hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp hết'**
+  String get stockLowPill;
+
+  /// Tab Bổ sung: nhãn có lưu ý theo lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý lịch'**
+  String get scheduleNoticePill;
+
+  /// Tab Bổ sung: nhãn lịch vượt giới hạn an toàn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch vượt giới hạn'**
+  String get scheduleOverLimitPill;
+
+  /// Tìm DSLD: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm trong thư viện'**
+  String get dsldSearchTitle;
+
+  /// Tìm DSLD: gợi ý ô tìm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm tên sản phẩm hoặc tên hãng...'**
+  String get dsldSearchHint;
+
+  /// Tìm DSLD: thư viện chưa dùng được.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư viện nhãn tạm thời không khả dụng, vẫn dùng được chụp nhãn.'**
+  String get dsldUnavailable;
+
+  /// Tìm DSLD: chưa tìm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên sản phẩm hoặc tên hãng (tiếng Anh trên nhãn).'**
+  String get dsldSearchPrompt;
+
+  /// Tìm DSLD: không có kết quả.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thấy kết quả phù hợp.'**
+  String get dsldNoResults;
+
+  /// Tìm DSLD: nút quay lại chụp nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh bảng thành phần'**
+  String get dsldScanLabel;
+
+  /// Tìm DSLD: dòng cuối danh sách.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thấy sản phẩm? Chụp ảnh bảng thành phần'**
+  String get dsldNotFoundScan;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -15,7 +15,7 @@ import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/nutrient_detail_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
-import 'package:wholewell/ui/supplements_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -255,7 +255,7 @@ void main() {
       await pumpApp(
         tester,
         state,
-        const Scaffold(body: SupplementsScreen()),
+        Scaffold(body: SupplementsScreen(viewModel: testSupplementsViewModel(state))),
         brightness: Brightness.dark,
         textScale: 2.0,
         settle: false,

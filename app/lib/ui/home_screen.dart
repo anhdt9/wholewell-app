@@ -15,17 +15,26 @@ import 'diary/view_models/diary_view_model.dart';
 import 'diary/widgets/diary_screen.dart';
 import 'me/view_models/me_view_model.dart';
 import 'me/widgets/me_screen.dart';
-import 'supplements_screen.dart';
+import 'supplements/view_models/supplements_view_model.dart';
+import 'supplements/widgets/supplements_screen.dart';
 import 'today_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.meViewModel, required this.diaryViewModel});
+  const HomeScreen({
+    super.key,
+    required this.meViewModel,
+    required this.diaryViewModel,
+    required this.supplementsViewModel,
+  });
 
   /// ViewModel của tab Tôi, do builder của route `/` tạo (PR 6.1).
   final MeViewModel meViewModel;
 
   /// ViewModel của tab Nhật ký, do builder của route `/` tạo (PR 6.4).
   final DiaryViewModel diaryViewModel;
+
+  /// Tab Bổ sung; chỉ nghe khi tab mở.
+  final SupplementsViewModel supplementsViewModel;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -64,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final pages = [
       const TodayScreen(),
       DiaryScreen(viewModel: widget.diaryViewModel),
-      const SupplementsScreen(),
+      SupplementsScreen(viewModel: widget.supplementsViewModel),
       MeScreen(viewModel: widget.meViewModel),
     ];
     return Scaffold(

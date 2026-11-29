@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wholewell/ui/supplements_screen.dart';
+import 'package:wholewell/ui/scan_product_screen.dart';
 
 String? _accept({
   String? code = '0123456789012',

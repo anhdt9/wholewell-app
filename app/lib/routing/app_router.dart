@@ -38,6 +38,7 @@ import '../ui/onboarding/widgets/onboarding_flow.dart';
 import '../ui/schedule/view_models/today_doses_view_model.dart';
 import '../ui/supplements/view_models/product_boxes_view_model.dart';
 import '../ui/supplements/view_models/product_detail_view_model.dart';
+import '../ui/supplements/view_models/supplements_view_model.dart';
 import '../ui/supplements/widgets/product_boxes_screen.dart';
 import '../ui/supplements/widgets/product_detail_screen.dart';
 import '../ui/schedule/widgets/today_doses_screen.dart';
@@ -148,6 +149,14 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
           providers: [
             ChangeNotifierProvider(create: (context) => MeViewModel(settings: context.read<SettingsRepository>())),
             ChangeNotifierProvider(
+              create: (context) => SupplementsViewModel(
+                supplements: context.read<SupplementRepository>(),
+                schedules: context.read<ScheduleRepository>(),
+                settings: context.read<SettingsRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+            ),
+            ChangeNotifierProvider(
               create: (context) => DiaryViewModel(
                 viewedDay: context.read<ViewedDayRepository>(),
                 journalDay: context.read<JournalDayRepository>(),
@@ -157,8 +166,11 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               ),
             ),
           ],
-          builder: (context, _) =>
-              HomeScreen(meViewModel: context.read<MeViewModel>(), diaryViewModel: context.read<DiaryViewModel>()),
+          builder: (context, _) => HomeScreen(
+            meViewModel: context.read<MeViewModel>(),
+            diaryViewModel: context.read<DiaryViewModel>(),
+            supplementsViewModel: context.read<SupplementsViewModel>(),
+          ),
         ),
         routes: [
           GoRoute(

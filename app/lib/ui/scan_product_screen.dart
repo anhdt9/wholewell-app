@@ -1,11 +1,10 @@
-/// Tab Bổ sung và màn Quét mã vạch / Chụp ảnh nhãn để thêm sản phẩm mới.
+/// Màn Quét mã vạch / Chụp ảnh nhãn để thêm sản phẩm mới (chuyển sang MVVM ở PR 6.7c).
 library;
 
 import 'dart:async';
 
 import 'package:dsld_library/dsld_library.dart';
 import 'package:go_router/go_router.dart';
-import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../routing/app_router.dart';
@@ -13,299 +12,10 @@ import '../state/app_scope.dart';
 import '../state/app_state.dart';
 import '../state/dsld_ingredient_mapper.dart';
 import 'common/common_widgets.dart';
-import 'confirm_ingredients_screen.dart';
-import 'day_times_screen.dart';
-import 'dsld_search_screen.dart';
-import 'labels.dart';
 import 'common/legacy_product_info_screen.dart';
-
-class SupplementsScreen extends StatefulWidget {
-  const SupplementsScreen({super.key});
-
-  @override
-  State<SupplementsScreen> createState() => _SupplementsScreenState();
-}
-
-class _SupplementsScreenState extends State<SupplementsScreen> {
-  List<ProductSummary> _items = const [];
-  bool _loading = true;
-  Object? _error;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    unawaited(_load());
-  }
-
-  Future<void> _load() async {
-    try {
-      final list = await AppScope.of(context).diary.listProducts();
-      if (!mounted) return;
-      setState(() {
-        _items = list;
-        _loading = false;
-        _error = null;
-      });
-    } on Object catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = e;
-      });
-    }
-  }
-
-  Future<void> _addProduct() async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanProductScreen()));
-    await _load();
-  }
-
-  static double _stockBarRatio(ProductSummary s) {
-    if (s.validRemaining <= 0) return 0;
-    if (s.estimatedDaysLeft != null) {
-      return (s.estimatedDaysLeft! / 30.0).clamp(0.06, 1.0);
-    }
-    final servings = s.validRemaining / s.product.unitsPerServing;
-    return (servings / 30.0).clamp(0.06, 1.0);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
-
-    if (_loading) {
-      return const Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            LoadingSkeletonBox(height: 76, borderRadius: AppRadius.cardRadius),
-            SizedBox(height: AppSpacing.lg),
-            LoadingSkeletonBox(height: 20, width: 80),
-            SizedBox(height: AppSpacing.sm),
-            LoadingSkeletonBox(height: 84, borderRadius: AppRadius.cardRadius),
-            SizedBox(height: AppSpacing.sm),
-            LoadingSkeletonBox(height: 84, borderRadius: AppRadius.cardRadius),
-          ],
-        ),
-      );
-    }
-    if (_error != null) {
-      return ErrorState(message: 'Không tải được danh sách sản phẩm.', actionLabel: 'Thử lại', onAction: _load);
-    }
-    if (_items.isEmpty) {
-      return EmptyState(message: 'Chưa có sản phẩm bổ sung nào.', actionLabel: 'Thêm sản phẩm', onAction: _addProduct);
-    }
-
-    final diary = AppScope.of(context).diary;
-    final schedules = diary.actualTodaySchedules;
-    final occMap = {for (final o in diary.actualTodayOccurrences) o.scheduleId: o};
-    final prodMap = {for (final s in _items) s.product.id: s.product};
-    final schedFlags = diary.scheduledUlFlags(overrideSchedules: schedules);
-    final schedNotices = [
-      for (final n in diary.scheduleNotices(overrideSchedules: schedules))
-        if (n.severity == 'notice') n,
-    ];
-
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 88),
-        children: [
-          Card(
-            margin: const EdgeInsets.only(bottom: AppSpacing.lg),
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              minTileHeight: 60,
-              leading: CircleAvatar(
-                radius: 20,
-                backgroundColor: ww.subtleSurface,
-                child: Icon(LucideIcons.clock, size: 20, color: cs.primary),
-              ),
-              title: Text('Lần uống hôm nay', style: t.titleSmall),
-              subtitle: schedules.isEmpty
-                  ? const Text('Chưa có lịch uống. Mở một sản phẩm để đặt lịch.')
-                  : Text(
-                      [
-                        for (final s in schedules)
-                          '${occMap[s.id]?.status == OccurrenceStatus.taken
-                              ? "✓"
-                              : occMap[s.id]?.status == OccurrenceStatus.skipped
-                              ? "—"
-                              : "○"} ${formatMinutesHhMm(s.timeOfDay)} ${prodMap[s.productId]?.name ?? ""}',
-                      ].join(' · '),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: tabularNumberStyle(t.bodySmall),
-                    ),
-              trailing: const Icon(LucideIcons.chevronRight),
-              onTap: () => context.push<void>(AppRoutes.todayDoses),
-            ),
-          ),
-          Text('Kho', style: t.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
-          Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (var i = 0; i < _items.length; i++) ...[
-                  if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.5)),
-                  Builder(
-                    builder: (ctx) {
-                      final s = _items[i];
-                      final p = s.product;
-                      final u = countUnitLabel(p.countUnit);
-                      final hasUl = schedFlags.isNotEmpty && schedules.any((sc) => sc.productId == p.id);
-                      final hasNotice = schedNotices.any((n) => n.productIds.contains(p.id));
-                      final ratio = _stockBarRatio(s);
-                      final barColor = s.isLowStock || s.validRemaining <= 0 ? ww.warningBorder : ww.foodSource;
-
-                      return InkWell(
-                        onTap: () async {
-                          await context.push<void>(AppRoutes.product(p.id));
-                          await _load();
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.lg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: ResponsiveStatRow(
-                                      leading: Text(p.name, style: t.titleSmall),
-                                      trailing: Text(
-                                        s.validRemaining > 0 ? 'Còn ${fmt(s.validRemaining)} $u' : 'Kho đã hết',
-                                        style: tabularNumberStyle(
-                                          t.bodyMedium?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                            color: s.validRemaining <= 0 ? cs.error : cs.onSurface,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.xs),
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 2),
-                                    child: Icon(LucideIcons.chevronRight, size: 18, color: cs.onSurfaceVariant),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              Semantics(
-                                label: s.validRemaining > 0 ? 'Còn ${fmt(s.validRemaining)} $u' : 'Kho đã hết',
-                                child: ClipRRect(
-                                  borderRadius: AppRadius.pillRadius,
-                                  child: LinearProgressIndicator(
-                                    value: ratio,
-                                    minHeight: 4,
-                                    backgroundColor: ww.subtleSurface,
-                                    valueColor: AlwaysStoppedAnimation<Color>(barColor),
-                                  ),
-                                ),
-                              ),
-                              if (s.isLowStock ||
-                                  s.nearestExpiryMonth != null ||
-                                  s.expiredRemaining > 0 ||
-                                  hasNotice ||
-                                  hasUl) ...[
-                                const SizedBox(height: AppSpacing.sm),
-                                Wrap(
-                                  spacing: AppSpacing.xs,
-                                  runSpacing: AppSpacing.xs,
-                                  children: [
-                                    if (s.isLowStock)
-                                      _StockStatusPill(
-                                        label: 'Sắp hết',
-                                        backgroundColor: ww.warningContainer,
-                                        foregroundColor: ww.onWarningContainer,
-                                        borderColor: ww.warningBorder,
-                                      ),
-                                    if (s.nearestExpiryMonth != null)
-                                      _StockStatusPill(
-                                        label: 'HSD ${fmtExpiryMonth(s.nearestExpiryMonth!)}',
-                                        backgroundColor: ww.subtleSurface,
-                                        foregroundColor: cs.onSurfaceVariant,
-                                      ),
-                                    if (s.expiredRemaining > 0)
-                                      _StockStatusPill(
-                                        label: 'Đã hết hạn: ${fmt(s.expiredRemaining)} $u',
-                                        backgroundColor: cs.errorContainer,
-                                        foregroundColor: cs.onErrorContainer,
-                                      ),
-                                    if (hasNotice)
-                                      _StockStatusPill(
-                                        label: 'Lưu ý lịch',
-                                        backgroundColor: ww.subtleSurface,
-                                        foregroundColor: cs.onSurfaceVariant,
-                                      ),
-                                    if (hasUl)
-                                      _StockStatusPill(
-                                        label: 'Lịch vượt giới hạn',
-                                        backgroundColor: ww.warningContainer,
-                                        foregroundColor: ww.onWarningContainer,
-                                        borderColor: ww.warningBorder,
-                                      ),
-                                  ],
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'add_product',
-        onPressed: _addProduct,
-        icon: const Icon(LucideIcons.plus),
-        label: const Text('Thêm sản phẩm'),
-      ),
-    );
-  }
-}
-
-class _StockStatusPill extends StatelessWidget {
-  final String label;
-  final Color backgroundColor;
-  final Color foregroundColor;
-  final Color? borderColor;
-
-  const _StockStatusPill({
-    required this.label,
-    required this.backgroundColor,
-    required this.foregroundColor,
-    this.borderColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: AppRadius.pillRadius,
-        border: borderColor == null ? null : Border.all(color: borderColor!),
-      ),
-      child: Text(
-        label,
-        style: tabularNumberStyle(t.labelSmall?.copyWith(color: foregroundColor, fontWeight: FontWeight.w500)),
-      ),
-    );
-  }
-}
+import 'common/legacy_view_models.dart';
+import 'confirm_ingredients_screen.dart';
+import 'supplements/widgets/dsld_search_screen.dart';
 
 class ScanProductScreen extends StatefulWidget {
   const ScanProductScreen({super.key});
@@ -474,8 +184,15 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
   }
 
   Future<void> _openDsldSearch() async {
-    final detail = await Navigator.of(context)
-        .push<DsldProductDetail>(MaterialPageRoute<DsldProductDetail>(builder: (_) => const DsldSearchScreen()));
+    final vm = legacyDsldSearchViewModel(AppScope.of(context));
+    final DsldProductDetail? detail;
+    try {
+      detail = await Navigator.of(
+        context,
+      ).push<DsldProductDetail>(MaterialPageRoute<DsldProductDetail>(builder: (_) => DsldSearchScreen(viewModel: vm)));
+    } finally {
+      vm.dispose();
+    }
     if (detail != null && mounted) {
       _openDsldProduct(detail);
     }

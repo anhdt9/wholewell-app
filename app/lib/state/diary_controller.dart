@@ -39,7 +39,6 @@ class DiaryController extends ChangeNotifier {
   List<Schedule> _todaySchedules = const [];
   List<Occurrence> _todayOccurrences = const [];
   List<Schedule> _actualTodaySchedules = const [];
-  List<Occurrence> _actualTodayOccurrences = const [];
   List<ProductSummary> _allProducts = const [];
   Map<int, List<ProductIngredient>> _ingredientsByProduct = const {};
   String? _dismissedScheduleNoticeSig;
@@ -169,7 +168,6 @@ class DiaryController extends ChangeNotifier {
   List<Schedule> get todaySchedules => _todaySchedules;
   List<Occurrence> get todayOccurrences => _todayOccurrences;
   List<Schedule> get actualTodaySchedules => _actualTodaySchedules;
-  List<Occurrence> get actualTodayOccurrences => _actualTodayOccurrences;
   List<ProductSummary> get allProducts => _allProducts;
   Map<int, List<ProductIngredient>> get ingredientsByProduct => _ingredientsByProduct;
   String? get dismissedScheduleNoticeSig => _dismissedScheduleNoticeSig;
@@ -245,7 +243,6 @@ class DiaryController extends ChangeNotifier {
     _todaySchedules = const [];
     _todayOccurrences = const [];
     _actualTodaySchedules = const [];
-    _actualTodayOccurrences = const [];
     _allProducts = const [];
     _ingredientsByProduct = const {};
     _dismissedScheduleNoticeSig = null;
@@ -314,7 +311,6 @@ class DiaryController extends ChangeNotifier {
       final schedsF = repo.schedulesOn(toDay);
       final occsF = repo.occurrencesOn(toDay);
       final actualTodaySchedsF = repo.schedulesOn(realTodayKey);
-      final actualTodayOccsF = repo.occurrencesOn(realTodayKey);
       final productsF = repo.listProducts();
       final allIngredientsF = repo.allProductIngredients();
       final dismissedSigF = repo.getUiState('dismissed_schedule_notice_sig');
@@ -336,7 +332,6 @@ class DiaryController extends ChangeNotifier {
         schedsF,
         occsF,
         actualTodaySchedsF,
-        actualTodayOccsF,
         productsF,
         allIngredientsF,
         dismissedSigF,
@@ -360,7 +355,6 @@ class DiaryController extends ChangeNotifier {
       _todaySchedules = await schedsF;
       _todayOccurrences = await occsF;
       _actualTodaySchedules = await actualTodaySchedsF;
-      _actualTodayOccurrences = await actualTodayOccsF;
       _allProducts = products;
       _ingredientsByProduct = {for (final p in products) p.product.id: allIngredients[p.product.id] ?? const []};
       _dismissedScheduleNoticeSig = await dismissedSigF;
