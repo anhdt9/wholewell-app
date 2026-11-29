@@ -6,8 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../routing/app_router.dart';
 import '../../state/app_scope.dart';
-import '../add_workout_screen.dart';
-import '../water_log_screen.dart';
 import 'common_widgets.dart';
 
 /// Bảng Ghi 4 ô (`Món ăn`, `Bổ sung`, `Nước`, `Buổi tập`), bo 16 dp, mỗi ô ≥ 96 dp.
@@ -20,10 +18,10 @@ Future<void> showLogSheet(BuildContext context) {
   final cs = Theme.of(context).colorScheme;
   final ww = context.wwColors;
 
-  void open(Widget page) {
+  void open(String location) {
     unawaited(HapticFeedback.selectionClick());
     Navigator.of(context).pop();
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    unawaited(context.push<void>(location));
   }
 
   return showAppModalSheet<void>(
@@ -78,7 +76,7 @@ Future<void> showLogSheet(BuildContext context) {
                   icon: LucideIcons.droplet,
                   accent: cs.primary,
                   label: 'Nước',
-                  onTap: () => open(const WaterLogScreen()),
+                  onTap: () => open(AppRoutes.logWater),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -87,7 +85,7 @@ Future<void> showLogSheet(BuildContext context) {
                   icon: LucideIcons.footprints,
                   accent: ww.macroFat,
                   label: 'Buổi tập',
-                  onTap: () => open(const AddWorkoutScreen()),
+                  onTap: () => open(AppRoutes.logWorkout),
                 ),
               ),
             ],

@@ -1559,4 +1559,68 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get doseNoLines => 'Nhập ít nhất một chất.';
+
+  @override
+  String get waterLogTitle => 'Ghi nước';
+
+  @override
+  String get waterEditTitle => 'Sửa lần uống nước';
+
+  @override
+  String waterLoggingFor(int day, int month) {
+    return 'Đang ghi cho $day/$month';
+  }
+
+  @override
+  String get waterQuickPick => 'Chọn nhanh';
+
+  @override
+  String waterPresetMl(int ml) {
+    return '$ml ml';
+  }
+
+  @override
+  String get waterOtherAmount => 'Số khác';
+
+  @override
+  String get waterTime => 'Giờ';
+
+  @override
+  String get waterInvalid => 'Nhập lượng nước từ 1 đến 5.000 ml.';
+
+  @override
+  String waterDeleteConfirm(String ml) {
+    return 'Xóa lần uống $ml ml khỏi nhật ký?';
+  }
+
+  @override
+  String get removeFromDiary => 'Xóa khỏi nhật ký';
+
+  @override
+  String get workoutAddTitle => 'Thêm buổi tập';
+
+  @override
+  String get workoutEditTitle => 'Sửa buổi tập';
+
+  @override
+  String get workoutDeleteTitle => 'Xóa buổi tập?';
+
+  @override
+  String get workoutDeleteBody => 'Buổi tập này sẽ bị xóa khỏi nhật ký.';
+
+  @override
+  String get workoutSearch => 'Tìm hoạt động';
+
+  @override
+  String get workoutMinutes => 'Phút';
+
+  @override
+  String workoutSummary(String name, String met, int kcal) {
+    return '$name: MET $met, khoảng $kcal kcal';
+  }
+
+  @override
+  String workoutMet(String met) {
+    return 'MET $met';
+  }
 }

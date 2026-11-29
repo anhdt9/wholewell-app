@@ -6,7 +6,6 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
-import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/profile_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
@@ -104,7 +103,11 @@ void main() {
     final state = await _readyState(pack);
     await state.addWorkout(WorkoutEntry(activityCode: pack.activities.keys.first, minutes: 30));
 
-    await pumpApp(tester, state, Scaffold(body: DiaryScreen(viewModel: testDiaryViewModel(state))));
+    // Cả app (go_router): chạm buổi tập mở route Sửa buổi tập.
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nhật ký'));
+    await tester.pumpAndSettle();
 
     expect(find.text('30 phút'), findsOneWidget);
 

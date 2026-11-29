@@ -2880,6 +2880,114 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhập ít nhất một chất.'**
   String get doseNoLines;
+
+  /// Ghi nước: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nước'**
+  String get waterLogTitle;
+
+  /// Sửa lần uống nước: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa lần uống nước'**
+  String get waterEditTitle;
+
+  /// Ghi nước: ngày đang xem không phải hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ghi cho {day}/{month}'**
+  String waterLoggingFor(int day, int month);
+
+  /// Ghi nước: nhóm chọn nhanh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nhanh'**
+  String get waterQuickPick;
+
+  /// Ghi nước: một lượng chọn nhanh.
+  ///
+  /// In vi, this message translates to:
+  /// **'{ml} ml'**
+  String waterPresetMl(int ml);
+
+  /// Ghi nước: ô lượng khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số khác'**
+  String get waterOtherAmount;
+
+  /// Ghi nước: dòng giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ'**
+  String get waterTime;
+
+  /// Ghi nước: lỗi lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lượng nước từ 1 đến 5.000 ml.'**
+  String get waterInvalid;
+
+  /// Sửa lần uống nước: hỏi xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa lần uống {ml} ml khỏi nhật ký?'**
+  String waterDeleteConfirm(String ml);
+
+  /// Nút xóa một mục khỏi nhật ký.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa khỏi nhật ký'**
+  String get removeFromDiary;
+
+  /// Thêm buổi tập: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm buổi tập'**
+  String get workoutAddTitle;
+
+  /// Sửa buổi tập: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa buổi tập'**
+  String get workoutEditTitle;
+
+  /// Sửa buổi tập: hỏi xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa buổi tập?'**
+  String get workoutDeleteTitle;
+
+  /// Sửa buổi tập: hỏi xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi tập này sẽ bị xóa khỏi nhật ký.'**
+  String get workoutDeleteBody;
+
+  /// Thêm buổi tập: ô tìm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm hoạt động'**
+  String get workoutSearch;
+
+  /// Thêm buổi tập: ô phút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phút'**
+  String get workoutMinutes;
+
+  /// Thêm buổi tập: hoạt động đã chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: MET {met}, khoảng {kcal} kcal'**
+  String workoutSummary(String name, String met, int kcal);
+
+  /// Thêm buổi tập: MET của hoạt động.
+  ///
+  /// In vi, this message translates to:
+  /// **'MET {met}'**
+  String workoutMet(String met);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -23,7 +23,6 @@ import 'nutrient_detail_screen.dart';
 import 'profile_screen.dart';
 import 'schedule/widgets/scheduled_dose_flow.dart';
 import 'sources_screen.dart';
-import 'water_log_screen.dart';
 
 enum _NutrientFilter { all, withSupplement, underTarget }
 
@@ -121,7 +120,7 @@ class _TodayScreenState extends State<TodayScreen> {
           totalMl: state.diary.todayWaterTotalMl,
           hasEntries: state.todayWaters.isNotEmpty,
           quickMl: state.lastWaterMl,
-          onOpenLog: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WaterLogScreen())),
+          onOpenLog: () => context.push<void>(AppRoutes.logWater),
           onQuickAdd: () async {
             final ml = state.lastWaterMl;
             final id = await state.diary.quickAddWater();
