@@ -2,20 +2,24 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../state/app_scope.dart';
-import '../state/diary_controller.dart';
-import 'add_supplement_screen.dart';
-import 'add_workout_screen.dart';
-import 'common/common_widgets.dart';
-import 'common/food_feedback_sheet.dart';
-import 'edit_food_screen.dart';
-import 'labels.dart';
-import 'water_log_screen.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../state/diary_controller.dart' show FoodLogFeedback;
+import '../../add_supplement_screen.dart';
+import '../../add_workout_screen.dart';
+import '../../common/common_widgets.dart';
+import '../../common/food_feedback_sheet.dart';
+import '../../edit_food_screen.dart';
+import '../../labels.dart';
+import '../../water_log_screen.dart';
+import '../view_models/diary_view_model.dart';
 
 enum _DiaryFilter { all, food, supplement, water, workout }
 
+/// Tab Nhật ký: món, bổ sung, nước, buổi tập của ngày đang xem; chạm để sửa, vuốt để xóa bổ sung hoặc buổi tập.
 class DiaryScreen extends StatefulWidget {
-  const DiaryScreen({super.key});
+  const DiaryScreen({super.key, required this.viewModel});
+
+  final DiaryViewModel viewModel;
 
   @override
   State<DiaryScreen> createState() => _DiaryScreenState();
@@ -24,29 +28,54 @@ class DiaryScreen extends StatefulWidget {
 class _DiaryScreenState extends State<DiaryScreen> {
   _DiaryFilter _filter = _DiaryFilter.all;
 
-  Future<bool> _confirmSwipeDelete(BuildContext context, String itemLabel) => showConfirmDialog(
-    context,
-    title: 'Xóa $itemLabel?',
-    message: 'Mục $itemLabel này sẽ bị xóa khỏi nhật ký.',
-    confirmLabel: 'Xóa',
-    destructive: true,
-  );
+  DiaryViewModel get _vm => widget.viewModel;
 
-  static String _mealSectionTitle(Meal m) => switch (m) {
-    Meal.breakfast => 'Bữa sáng',
-    Meal.lunch => 'Bữa trưa',
-    Meal.dinner => 'Bữa tối',
-    Meal.snack => 'Bữa phụ',
+  @override
+  void initState() {
+    super.initState();
+    _vm.activate();
+    _vm.deletes.addListener(_onDeleteResult);
+  }
+
+  @override
+  void dispose() {
+    _vm.deletes.removeListener(_onDeleteResult);
+    super.dispose();
+  }
+
+  /// Xóa lỗi: báo như mọi lần ghi khác (mục đã hiện lại).
+  void _onDeleteResult() {
+    if (!_vm.deletes.error || !mounted) return;
+    _vm.deletes.clearResult();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).saveFailedSnack)));
+  }
+
+  Future<bool> _confirmSwipeDelete(BuildContext context, String itemLabel) {
+    final l10n = AppLocalizations.of(context);
+    return showConfirmDialog(
+      context,
+      title: l10n.diaryDeleteTitle(itemLabel),
+      message: l10n.diaryDeleteBody(itemLabel),
+      confirmLabel: l10n.deleteAction,
+      destructive: true,
+    );
+  }
+
+  static String _mealSectionTitle(AppLocalizations l10n, Meal m) => switch (m) {
+    Meal.breakfast => l10n.mealBreakfast,
+    Meal.lunch => l10n.mealLunch,
+    Meal.dinner => l10n.mealDinner,
+    Meal.snack => l10n.mealSnack,
   };
 
-  static String _foodSubtitle(FoodEntry f) {
+  static String _foodSubtitle(AppLocalizations l10n, FoodEntry f) {
     final slot = switch (f.meal) {
       Meal.breakfast => MealSlot.breakfast,
       Meal.lunch => MealSlot.lunch,
       Meal.dinner => MealSlot.dinner,
       Meal.snack => MealSlot.snack,
     };
-    return '${fmt(f.portionQty)} ${f.portionUnit} · bữa ${mealLabel(slot)}';
+    return l10n.diaryFoodSubtitle(fmt(f.portionQty), f.portionUnit, mealLabel(slot));
   }
 
   Widget _groupedCard(BuildContext context, List<Widget> children) {
@@ -66,12 +95,15 @@ class _DiaryScreenState extends State<DiaryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final foods = state.diary.todayFoods;
-    final doses = state.diary.todayDoses;
-    final waters = state.todayWaters;
-    final ws = state.diary.todayWorkouts;
+  Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final vm = _vm;
+    final foods = vm.foods;
+    final doses = vm.doses;
+    final waters = vm.waters;
+    final ws = vm.workouts;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
 
@@ -81,7 +113,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       final fb = await Navigator.of(context)
           .push<FoodLogFeedback>(MaterialPageRoute(builder: (_) => EditFoodScreen(entry: f)));
       if (fb != null && context.mounted) {
-        await presentFoodFeedback(context, feedback: fb, pack: state.pack);
+        await presentFoodFeedback(context, feedback: fb, pack: vm.pack);
       }
     }
 
@@ -105,12 +137,12 @@ class _DiaryScreenState extends State<DiaryScreen> {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
           children: [
-            for (final item in const [
-              (_DiaryFilter.all, 'Tất cả'),
-              (_DiaryFilter.food, 'Món ăn'),
-              (_DiaryFilter.supplement, 'Bổ sung'),
-              (_DiaryFilter.water, 'Nước'),
-              (_DiaryFilter.workout, 'Buổi tập'),
+            for (final item in [
+              (_DiaryFilter.all, l10n.diaryFilterAll),
+              (_DiaryFilter.food, l10n.diaryFood),
+              (_DiaryFilter.supplement, l10n.diarySupplement),
+              (_DiaryFilter.water, l10n.diaryWater),
+              (_DiaryFilter.workout, l10n.diaryWorkout),
             ])
               ChoiceChip(
                 label: Text(item.$2),
@@ -122,19 +154,19 @@ class _DiaryScreenState extends State<DiaryScreen> {
         ),
         const SizedBox(height: AppSpacing.lg),
         if (showFood) ...[
-          Text('Món ăn', style: t.titleMedium),
+          Text(l10n.diaryFood, style: t.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           if (foods.isEmpty)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Text('Chưa có món nào.', style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+              child: Text(l10n.diaryNoFood, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
             )
           else
             for (final meal in Meal.values)
               if (foodsByMeal[meal]!.isNotEmpty) ...[
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: Text(_mealSectionTitle(meal), style: t.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
+                  child: Text(_mealSectionTitle(l10n, meal), style: t.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
                 ),
                 _groupedCard(context, [
                   for (final f in foodsByMeal[meal]!)
@@ -143,7 +175,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                           ? LucideIcons.cupSoda
                           : LucideIcons.utensils,
                       title: f.name,
-                      subtitle: _foodSubtitle(f),
+                      subtitle: _foodSubtitle(l10n, f),
                       timeText: fmtTime24(f.at),
                       kcal: f.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
                       isEstimate: f.foodRef?.startsWith('recipe:') ?? false,
@@ -155,28 +187,26 @@ class _DiaryScreenState extends State<DiaryScreen> {
           const SizedBox(height: AppSpacing.sm),
         ],
         if (showSupplement) ...[
-          Text('Bổ sung', style: t.titleMedium),
+          Text(l10n.diarySupplement, style: t.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           if (doses.isEmpty)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Text('Chưa có.', style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+              child: Text(l10n.diaryNone, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
             )
           else
             _groupedCard(context, [
               for (final d in doses)
                 Dismissible(
-                  key: ValueKey('dose-${d.id}'),
-                  confirmDismiss: (_) => _confirmSwipeDelete(context, 'lần uống bổ sung'),
-                  onDismissed: (_) => state.diary.deleteDoseEntry(d.id),
+                  key: ValueKey('dose-${d.id}-${vm.failedDeletes}'),
+                  confirmDismiss: (_) => _confirmSwipeDelete(context, l10n.diaryItemDose),
+                  onDismissed: (_) => vm.deleteDose(d.id),
                   child: EntryTile(
                     leadingIcon: LucideIcons.pill,
-                    title: d.name ?? 'Bổ sung',
-                    subtitle: '${fmt(d.servings)} lần · ${d.lines.length} chất',
+                    title: d.name ?? l10n.diarySupplement,
+                    subtitle: l10n.diaryDoseSubtitle(fmt(d.servings), d.lines.length),
                     timeText: fmtTime24(d.at),
-                    onTap: () =>
-                        Navigator.of(context)
-                            .push(MaterialPageRoute<void>(builder: (_) => AddSupplementScreen(existingDose: d))),
+                    onTap: () => open(AddSupplementScreen(existingDose: d)),
                   ),
                 ),
             ]),
@@ -184,7 +214,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
         ],
         if (showWater) ...[
           Text(
-            waters.isEmpty ? 'Nước' : 'Nước  ${fmtWaterMl(state.diary.todayWaterTotalMl)} ml (${waters.length} lần)',
+            waters.isEmpty ? l10n.diaryWater : l10n.diaryWaterHeader(fmtWaterMl(vm.waterTotalMl), waters.length),
             style: tabularNumberStyle(t.titleMedium),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -192,7 +222,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
             Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),
               child: Text(
-                _filter == _DiaryFilter.water ? 'Chưa ghi nước trong ngày này.' : 'Chưa ghi nước.',
+                _filter == _DiaryFilter.water ? l10n.diaryNoWaterDay : l10n.diaryNoWater,
                 style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
             )
@@ -201,8 +231,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
               for (final w in waters)
                 EntryTile(
                   leadingIcon: LucideIcons.droplet,
-                  title: '${fmtWaterMl(w.ml)} ml',
-                  subtitle: 'Nước uống',
+                  title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
+                  subtitle: l10n.diaryWaterSubtitle,
                   timeText: fmtTime24(w.at),
                   onTap: () => open(WaterLogScreen(editing: w)),
                 ),
@@ -210,36 +240,33 @@ class _DiaryScreenState extends State<DiaryScreen> {
           const SizedBox(height: AppSpacing.lg),
         ],
         if (showWorkout) ...[
-          Text('Buổi tập', style: t.titleMedium),
+          Text(l10n.diaryWorkout, style: t.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           if (ws.isEmpty)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Text('Chưa có.', style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+              child: Text(l10n.diaryNone, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
             )
           else
             _groupedCard(context, [
               for (final w in ws)
                 Dismissible(
-                  key: ValueKey('workout-${w.id}'),
-                  confirmDismiss: (_) => _confirmSwipeDelete(context, 'buổi tập'),
-                  onDismissed: (_) => state.diary.deleteWorkout(w.id),
+                  key: ValueKey('workout-${w.id}-${vm.failedDeletes}'),
+                  confirmDismiss: (_) => _confirmSwipeDelete(context, l10n.diaryItemWorkout),
+                  onDismissed: (_) => vm.deleteWorkout(w.id),
                   child: EntryTile(
                     leadingIcon: LucideIcons.footprints,
-                    title: state.pack.activities[w.workout.activityCode]?.nameVi ?? w.workout.activityCode,
-                    subtitle: '${fmt(w.workout.minutes)} phút',
+                    title: vm.activityName(w.workout.activityCode),
+                    subtitle: l10n.diaryWorkoutMinutes(fmt(w.workout.minutes)),
                     timeText: fmtTime24(w.startAt),
-                    kcal: state.profile == null ? null : workoutKcal(state.pack, state.profile!, w.workout),
+                    kcal: vm.kcalFor(w.workout),
                     onTap: () => open(AddWorkoutScreen(editing: w)),
                   ),
                 ),
             ]),
           const SizedBox(height: AppSpacing.lg),
         ],
-        Text(
-          'Chạm vào mục để sửa; vuốt sang bên để xóa bổ sung hoặc buổi tập.',
-          style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
+        Text(l10n.diaryHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
       ],
     );
   }

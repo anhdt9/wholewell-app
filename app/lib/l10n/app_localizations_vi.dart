@@ -493,4 +493,93 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onbPrivacyPolicy => 'Chính sách quyền riêng tư';
+
+  @override
+  String get deleteAction => 'Xóa';
+
+  @override
+  String diaryDeleteTitle(String item) {
+    return 'Xóa $item?';
+  }
+
+  @override
+  String diaryDeleteBody(String item) {
+    return 'Mục $item này sẽ bị xóa khỏi nhật ký.';
+  }
+
+  @override
+  String get diaryItemDose => 'lần uống bổ sung';
+
+  @override
+  String get diaryItemWorkout => 'buổi tập';
+
+  @override
+  String get mealBreakfast => 'Bữa sáng';
+
+  @override
+  String get mealLunch => 'Bữa trưa';
+
+  @override
+  String get mealDinner => 'Bữa tối';
+
+  @override
+  String get mealSnack => 'Bữa phụ';
+
+  @override
+  String diaryFoodSubtitle(String qty, String unit, String meal) {
+    return '$qty $unit · bữa $meal';
+  }
+
+  @override
+  String get diaryFilterAll => 'Tất cả';
+
+  @override
+  String get diaryFood => 'Món ăn';
+
+  @override
+  String get diarySupplement => 'Bổ sung';
+
+  @override
+  String get diaryWater => 'Nước';
+
+  @override
+  String get diaryWorkout => 'Buổi tập';
+
+  @override
+  String get diaryNoFood => 'Chưa có món nào.';
+
+  @override
+  String get diaryNone => 'Chưa có.';
+
+  @override
+  String diaryDoseSubtitle(String servings, int count) {
+    return '$servings lần · $count chất';
+  }
+
+  @override
+  String diaryWaterHeader(String ml, int count) {
+    return 'Nước  $ml ml ($count lần)';
+  }
+
+  @override
+  String get diaryNoWaterDay => 'Chưa ghi nước trong ngày này.';
+
+  @override
+  String get diaryNoWater => 'Chưa ghi nước.';
+
+  @override
+  String diaryWaterMl(String ml) {
+    return '$ml ml';
+  }
+
+  @override
+  String get diaryWaterSubtitle => 'Nước uống';
+
+  @override
+  String diaryWorkoutMinutes(String minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get diaryHint => 'Chạm vào mục để sửa; vuốt sang bên để xóa bổ sung hoặc buổi tập.';
 }

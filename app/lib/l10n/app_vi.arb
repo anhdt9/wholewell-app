@@ -679,5 +679,152 @@
   "onbPrivacyPolicy": "Chính sách quyền riêng tư",
   "@onbPrivacyPolicy": {
     "description": "Đồng ý: nút."
+  },
+  "deleteAction": "Xóa",
+  "@deleteAction": {
+    "description": "Nút xóa chung."
+  },
+  "diaryDeleteTitle": "Xóa {item}?",
+  "@diaryDeleteTitle": {
+    "description": "Nhật ký: hộp thoại xóa khi vuốt.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryDeleteBody": "Mục {item} này sẽ bị xóa khỏi nhật ký.",
+  "@diaryDeleteBody": {
+    "description": "Nhật ký: hộp thoại xóa khi vuốt.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryItemDose": "lần uống bổ sung",
+  "@diaryItemDose": {
+    "description": "Nhật ký: tên mục khi xóa."
+  },
+  "diaryItemWorkout": "buổi tập",
+  "@diaryItemWorkout": {
+    "description": "Nhật ký: tên mục khi xóa."
+  },
+  "mealBreakfast": "Bữa sáng",
+  "@mealBreakfast": {
+    "description": "Tên bữa."
+  },
+  "mealLunch": "Bữa trưa",
+  "@mealLunch": {
+    "description": "Tên bữa."
+  },
+  "mealDinner": "Bữa tối",
+  "@mealDinner": {
+    "description": "Tên bữa."
+  },
+  "mealSnack": "Bữa phụ",
+  "@mealSnack": {
+    "description": "Tên bữa."
+  },
+  "diaryFoodSubtitle": "{qty} {unit} · bữa {meal}",
+  "@diaryFoodSubtitle": {
+    "description": "Nhật ký: lượng và bữa của món.",
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryFilterAll": "Tất cả",
+  "@diaryFilterAll": {
+    "description": "Nhật ký: bộ lọc."
+  },
+  "diaryFood": "Món ăn",
+  "@diaryFood": {
+    "description": "Nhật ký: bộ lọc và tiêu đề."
+  },
+  "diarySupplement": "Bổ sung",
+  "@diarySupplement": {
+    "description": "Nhật ký: bộ lọc, tiêu đề, tên lần uống chưa đặt tên."
+  },
+  "diaryWater": "Nước",
+  "@diaryWater": {
+    "description": "Nhật ký: bộ lọc và tiêu đề."
+  },
+  "diaryWorkout": "Buổi tập",
+  "@diaryWorkout": {
+    "description": "Nhật ký: bộ lọc và tiêu đề."
+  },
+  "diaryNoFood": "Chưa có món nào.",
+  "@diaryNoFood": {
+    "description": "Nhật ký: chưa có món."
+  },
+  "diaryNone": "Chưa có.",
+  "@diaryNone": {
+    "description": "Nhật ký: chưa có mục."
+  },
+  "diaryDoseSubtitle": "{servings} lần · {count} chất",
+  "@diaryDoseSubtitle": {
+    "description": "Nhật ký: lần uống bổ sung.",
+    "placeholders": {
+      "servings": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryWaterHeader": "Nước  {ml} ml ({count} lần)",
+  "@diaryWaterHeader": {
+    "description": "Nhật ký: tổng nước trong ngày.",
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryNoWaterDay": "Chưa ghi nước trong ngày này.",
+  "@diaryNoWaterDay": {
+    "description": "Nhật ký: lọc Nước, chưa ghi."
+  },
+  "diaryNoWater": "Chưa ghi nước.",
+  "@diaryNoWater": {
+    "description": "Nhật ký: chưa ghi nước."
+  },
+  "diaryWaterMl": "{ml} ml",
+  "@diaryWaterMl": {
+    "description": "Nhật ký: một lần uống nước.",
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryWaterSubtitle": "Nước uống",
+  "@diaryWaterSubtitle": {
+    "description": "Nhật ký: một lần uống nước."
+  },
+  "diaryWorkoutMinutes": "{minutes} phút",
+  "@diaryWorkoutMinutes": {
+    "description": "Nhật ký: thời gian buổi tập.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryHint": "Chạm vào mục để sửa; vuốt sang bên để xóa bổ sung hoặc buổi tập.",
+  "@diaryHint": {
+    "description": "Nhật ký: hướng dẫn."
   }
 }

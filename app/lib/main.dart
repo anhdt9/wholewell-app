@@ -145,6 +145,7 @@ class _WholeWellAppState extends State<WholeWellApp> {
   Widget build(BuildContext context) {
     final state = widget.state;
     return AppDependencies(
+      pack: state.pack,
       journalDb: state.journalDb,
       sessionRepository: state.sessionRepository,
       viewedDay: state.viewedDay,

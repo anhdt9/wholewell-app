@@ -4,13 +4,16 @@
 library;
 
 import 'package:go_router/go_router.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/backup_repository.dart';
+import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/viewed_day_repository.dart';
 import '../ui/backup/view_models/backup_view_model.dart';
 import '../ui/backup/widgets/backup_restore_screen.dart';
 import '../ui/backup/widgets/create_backup_screen.dart';
@@ -19,6 +22,7 @@ import '../ui/backup/widgets/drive_consent_screen.dart';
 import '../ui/backup/widgets/restore_backup_screen.dart';
 import '../ui/backup/widgets/restore_drive_backup_screen.dart';
 import '../ui/data_status_screen.dart';
+import '../ui/diary/view_models/diary_view_model.dart';
 import '../ui/home_screen.dart';
 import '../ui/me/view_models/me_view_model.dart';
 import '../ui/onboarding/view_models/onboarding_view_model.dart';
@@ -119,9 +123,20 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
       GoRoute(
         path: AppRoutes.home,
         // ViewModel tạo bằng ChangeNotifierProvider(create:): không tạo lại khi builder chạy lại, tự hủy khi rời cây.
-        builder: (_, _) => ChangeNotifierProvider(
-          create: (context) => MeViewModel(settings: context.read<SettingsRepository>()),
-          builder: (context, _) => HomeScreen(meViewModel: context.read<MeViewModel>()),
+        builder: (_, _) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (context) => MeViewModel(settings: context.read<SettingsRepository>())),
+            ChangeNotifierProvider(
+              create: (context) => DiaryViewModel(
+                viewedDay: context.read<ViewedDayRepository>(),
+                journalDay: context.read<JournalDayRepository>(),
+                settings: context.read<SettingsRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+            ),
+          ],
+          builder: (context, _) =>
+              HomeScreen(meViewModel: context.read<MeViewModel>(), diaryViewModel: context.read<DiaryViewModel>()),
         ),
         routes: [
           GoRoute(path: AppRoutes.todayDoses.substring(1), builder: (_, _) => const TodayDosesScreen()),

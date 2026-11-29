@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/log_sheet.dart';
-import 'package:wholewell/ui/diary_screen.dart';
+import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/food_portion_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
@@ -99,7 +99,7 @@ void main() {
       tester,
       state,
       Scaffold(
-        body: const DiaryScreen(),
+        body: DiaryScreen(viewModel: testDiaryViewModel(state)),
         floatingActionButton: Builder(
           builder: (ctx) =>
               FloatingActionButton(onPressed: () => unawaited(showLogSheet(ctx)), child: const Icon(LucideIcons.plus)),

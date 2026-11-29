@@ -9,6 +9,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
 import '../services/journal_db_service.dart';
+import 'journal_write.dart';
 import 'table_cache.dart';
 
 /// Khóa `ui_state` mà app đọc.
@@ -117,24 +118,10 @@ class CachedSettingsRepository implements SettingsRepository {
   Future<SettingsData> read() => _cache.read(null);
 
   @override
-  Future<Result<void>> setHideCalories(bool hide) => _write((j) => j.saveHideCalories(hide));
+  Future<Result<void>> setHideCalories(bool hide) => writeJournal(_db, (j) => j.saveHideCalories(hide));
 
   @override
-  Future<Result<void>> setShowTipCard(bool show) => _write((j) => j.saveShowTipCard(show));
-
-  /// Ghi qua kết nối hiện tại; lỗi ghi trả [StorageException] (ADR 0006). Cache tự làm mới theo bảng (ADR 0015).
-  Future<Result<void>> _write(Future<void> Function(JournalRepository journal) write) async {
-    final j = _db.journal;
-    if (j == null) return const Result.error(StorageException('Chưa mở dữ liệu trên máy.'));
-    try {
-      await write(j);
-      return const Result.ok(null);
-    } on StorageFullException catch (e) {
-      return Result.error(StorageException('Bộ nhớ máy đầy.', full: true, cause: e));
-    } on JournalStorageException catch (e) {
-      return Result.error(StorageException('Không ghi được dữ liệu.', cause: e));
-    }
-  }
+  Future<Result<void>> setShowTipCard(bool show) => writeJournal(_db, (j) => j.saveShowTipCard(show));
 
   @override
   Future<void> dispose() => _cache.dispose();
