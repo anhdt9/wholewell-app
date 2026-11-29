@@ -1,9 +1,169 @@
 {
   "@@locale": "vi",
   "saveFailedSnack": "Chưa lưu được. Thử lại",
-  "@saveFailedSnack": {"description": "Snack khi ghi nhật ký lỗi (main.dart)."},
+  "@saveFailedSnack": {
+    "description": "Snack khi ghi nhật ký lỗi (main.dart)."
+  },
   "readFailedSnack": "Chưa đọc được dữ liệu.",
-  "@readFailedSnack": {"description": "Snack khi đọc nhật ký lỗi (main.dart)."},
+  "@readFailedSnack": {
+    "description": "Snack khi đọc nhật ký lỗi (main.dart)."
+  },
   "retryAction": "Thử lại",
-  "@retryAction": {"description": "Nút thử lại trên snack."}
+  "@retryAction": {
+    "description": "Nút thử lại trên snack."
+  },
+  "meGroupProfile": "Hồ sơ & Lịch sinh hoạt",
+  "@meGroupProfile": {
+    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+  },
+  "meGroupReminders": "Nhắc giờ & Hiển thị",
+  "@meGroupReminders": {
+    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+  },
+  "meGroupBackup": "Sao lưu",
+  "@meGroupBackup": {
+    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+  },
+  "meGroupPrivacy": "Quyền riêng tư & Nguồn",
+  "@meGroupPrivacy": {
+    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+  },
+  "meProfile": "Hồ sơ",
+  "@meProfile": {
+    "description": "Tab Tôi: mục mở màn Hồ sơ."
+  },
+  "meProfileEmpty": "Chưa có thông tin",
+  "@meProfileEmpty": {
+    "description": "Tab Tôi: chưa có hồ sơ cơ thể."
+  },
+  "meProfileSummaryFemale": "Nữ · {age} tuổi · {heightCm} cm · {weightKg} kg",
+  "@meProfileSummaryFemale": {
+    "description": "Tab Tôi: tóm tắt hồ sơ (nữ).",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      },
+      "heightCm": {
+        "type": "int"
+      },
+      "weightKg": {
+        "type": "int"
+      }
+    }
+  },
+  "meProfileSummaryMale": "Nam · {age} tuổi · {heightCm} cm · {weightKg} kg",
+  "@meProfileSummaryMale": {
+    "description": "Tab Tôi: tóm tắt hồ sơ (nam).",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      },
+      "heightCm": {
+        "type": "int"
+      },
+      "weightKg": {
+        "type": "int"
+      }
+    }
+  },
+  "meDayTimes": "Giờ trong ngày",
+  "@meDayTimes": {
+    "description": "Tab Tôi: mục mở màn Giờ trong ngày."
+  },
+  "meMealBreakfast": "Sáng {time}",
+  "@meMealBreakfast": {
+    "description": "Tab Tôi: giờ bữa sáng (HH:MM).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "meMealLunch": "Trưa {time}",
+  "@meMealLunch": {
+    "description": "Tab Tôi: giờ bữa trưa (HH:MM).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "meMealDinner": "Tối {time}",
+  "@meMealDinner": {
+    "description": "Tab Tôi: giờ bữa tối (HH:MM).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "meMealSnacksOnly": "Chỉ bữa phụ",
+  "@meMealSnacksOnly": {
+    "description": "Tab Tôi: đã tắt cả 3 bữa chính."
+  },
+  "meReminders": "Nhắc giờ",
+  "@meReminders": {
+    "description": "Tab Tôi: mục mở màn Nhắc giờ."
+  },
+  "meRemindersOn": "Đang bật",
+  "@meRemindersOn": {
+    "description": "Tab Tôi: nhắc giờ đã bật."
+  },
+  "meRemindersOff": "Chưa bật",
+  "@meRemindersOff": {
+    "description": "Tab Tôi: nhắc giờ chưa bật."
+  },
+  "meDisplay": "Hiển thị",
+  "@meDisplay": {
+    "description": "Tab Tôi: mục và tiêu đề màn Hiển thị."
+  },
+  "meCaloriesHidden": "Đang ẩn số calo",
+  "@meCaloriesHidden": {
+    "description": "Tab Tôi: trạng thái ẩn calo."
+  },
+  "meCaloriesShown": "Đang hiện số calo",
+  "@meCaloriesShown": {
+    "description": "Tab Tôi: trạng thái hiện calo."
+  },
+  "meBackup": "Sao lưu và khôi phục",
+  "@meBackup": {
+    "description": "Tab Tôi: mục mở màn Sao lưu."
+  },
+  "meBackupNever": "Chưa sao lưu qua tệp",
+  "@meBackupNever": {
+    "description": "Tab Tôi: chưa có lần sao lưu tệp nào."
+  },
+  "meBackupLast": "Lần gần nhất: {time}",
+  "@meBackupLast": {
+    "description": "Tab Tôi: thời điểm sao lưu tệp gần nhất.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mePrivacy": "Quyền riêng tư",
+  "@mePrivacy": {
+    "description": "Tab Tôi: mục mở màn Quyền riêng tư."
+  },
+  "meSources": "Nguồn số liệu",
+  "@meSources": {
+    "description": "Tab Tôi: mục mở màn Nguồn số liệu."
+  },
+  "displayHideCalories": "Ẩn số calo",
+  "@displayHideCalories": {
+    "description": "Màn Hiển thị: công tắc."
+  },
+  "displayHideCaloriesHint": "App vẫn tính, chỉ không hiện con số.",
+  "@displayHideCaloriesHint": {
+    "description": "Màn Hiển thị: giải thích công tắc ẩn calo."
+  },
+  "displayShowTipCard": "Hiện thẻ \"Bạn có biết\"",
+  "@displayShowTipCard": {
+    "description": "Màn Hiển thị: công tắc thẻ Bạn có biết."
+  },
+  "displayShowTipCardHint": "Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.",
+  "@displayShowTipCardHint": {
+    "description": "Màn Hiển thị: giải thích công tắc thẻ Bạn có biết."
+  }
 }

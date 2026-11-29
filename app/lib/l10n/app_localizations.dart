@@ -108,6 +108,174 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thử lại'**
   String get retryAction;
+
+  /// Tab Tôi: tiêu đề nhóm thẻ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ & Lịch sinh hoạt'**
+  String get meGroupProfile;
+
+  /// Tab Tôi: tiêu đề nhóm thẻ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc giờ & Hiển thị'**
+  String get meGroupReminders;
+
+  /// Tab Tôi: tiêu đề nhóm thẻ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu'**
+  String get meGroupBackup;
+
+  /// Tab Tôi: tiêu đề nhóm thẻ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quyền riêng tư & Nguồn'**
+  String get meGroupPrivacy;
+
+  /// Tab Tôi: mục mở màn Hồ sơ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ'**
+  String get meProfile;
+
+  /// Tab Tôi: chưa có hồ sơ cơ thể.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thông tin'**
+  String get meProfileEmpty;
+
+  /// Tab Tôi: tóm tắt hồ sơ (nữ).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nữ · {age} tuổi · {heightCm} cm · {weightKg} kg'**
+  String meProfileSummaryFemale(int age, int heightCm, int weightKg);
+
+  /// Tab Tôi: tóm tắt hồ sơ (nam).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nam · {age} tuổi · {heightCm} cm · {weightKg} kg'**
+  String meProfileSummaryMale(int age, int heightCm, int weightKg);
+
+  /// Tab Tôi: mục mở màn Giờ trong ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ trong ngày'**
+  String get meDayTimes;
+
+  /// Tab Tôi: giờ bữa sáng (HH:MM).
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng {time}'**
+  String meMealBreakfast(String time);
+
+  /// Tab Tôi: giờ bữa trưa (HH:MM).
+  ///
+  /// In vi, this message translates to:
+  /// **'Trưa {time}'**
+  String meMealLunch(String time);
+
+  /// Tab Tôi: giờ bữa tối (HH:MM).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối {time}'**
+  String meMealDinner(String time);
+
+  /// Tab Tôi: đã tắt cả 3 bữa chính.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ bữa phụ'**
+  String get meMealSnacksOnly;
+
+  /// Tab Tôi: mục mở màn Nhắc giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc giờ'**
+  String get meReminders;
+
+  /// Tab Tôi: nhắc giờ đã bật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật'**
+  String get meRemindersOn;
+
+  /// Tab Tôi: nhắc giờ chưa bật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa bật'**
+  String get meRemindersOff;
+
+  /// Tab Tôi: mục và tiêu đề màn Hiển thị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiển thị'**
+  String get meDisplay;
+
+  /// Tab Tôi: trạng thái ẩn calo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ẩn số calo'**
+  String get meCaloriesHidden;
+
+  /// Tab Tôi: trạng thái hiện calo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang hiện số calo'**
+  String get meCaloriesShown;
+
+  /// Tab Tôi: mục mở màn Sao lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu và khôi phục'**
+  String get meBackup;
+
+  /// Tab Tôi: chưa có lần sao lưu tệp nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa sao lưu qua tệp'**
+  String get meBackupNever;
+
+  /// Tab Tôi: thời điểm sao lưu tệp gần nhất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần gần nhất: {time}'**
+  String meBackupLast(String time);
+
+  /// Tab Tôi: mục mở màn Quyền riêng tư.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quyền riêng tư'**
+  String get mePrivacy;
+
+  /// Tab Tôi: mục mở màn Nguồn số liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn số liệu'**
+  String get meSources;
+
+  /// Màn Hiển thị: công tắc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn số calo'**
+  String get displayHideCalories;
+
+  /// Màn Hiển thị: giải thích công tắc ẩn calo.
+  ///
+  /// In vi, this message translates to:
+  /// **'App vẫn tính, chỉ không hiện con số.'**
+  String get displayHideCaloriesHint;
+
+  /// Màn Hiển thị: công tắc thẻ Bạn có biết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện thẻ \"Bạn có biết\"'**
+  String get displayShowTipCard;
+
+  /// Màn Hiển thị: giải thích công tắc thẻ Bạn có biết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.'**
+  String get displayShowTipCardHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

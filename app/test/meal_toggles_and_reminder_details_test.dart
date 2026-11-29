@@ -10,7 +10,7 @@ import 'package:wholewell/ui/add_food_screen.dart';
 import 'package:wholewell/ui/edit_food_screen.dart';
 import 'package:wholewell/ui/edit_schedule_screen.dart';
 import 'package:wholewell/ui/label_food_screen.dart';
-import 'package:wholewell/ui/me_screen.dart';
+import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/notification_settings_screen.dart';
 import 'package:wholewell/ui/today_screen.dart';
 
@@ -55,7 +55,7 @@ void main() {
       final state = await _makeReadyState(pack);
       addTearDown(state.dispose);
 
-      await pumpApp(tester, state, const Scaffold(body: MeScreen()));
+      await pumpApp(tester, state, Scaffold(body: MeScreen(viewModel: testMeViewModel(state))));
       await tester.tap(find.text('Giờ trong ngày'));
       await tester.pumpAndSettle();
 

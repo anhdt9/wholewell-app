@@ -22,6 +22,8 @@ import 'package:wholewell/main.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/state/app_scope.dart';
 import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/ui/home_screen.dart';
+import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 
 import 'a11y_exceptions.dart';
@@ -105,6 +107,23 @@ Future<void> pumpApp(
   await expectA11yGuidelines(tester);
 }
 
+/// Dựng một màn đã chuyển sang MVVM (nhận ViewModel qua constructor, không cần `AppState`): theme, `locale: vi`.
+/// Với [settle] (mặc định) chờ hết hoạt ảnh rồi kiểm trợ năng.
+Future<void> pumpScreen(WidgetTester tester, Widget home, {bool settle = true}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: appLocale,
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
+      theme: buildWholeWellTheme(Brightness.light),
+      home: home,
+    ),
+  );
+  if (!settle) return;
+  await tester.pumpAndSettle();
+  await expectA11yGuidelines(tester);
+}
+
 /// Dựng cả app như khi chạy thật (màn gốc do trạng thái phiên quyết định).
 Future<void> pumpWholeWellApp(WidgetTester tester, AppState state, {double? textScale}) => tester.pumpWidget(
   textScale == null
@@ -114,6 +133,16 @@ Future<void> pumpWholeWellApp(WidgetTester tester, AppState state, {double? text
           child: WholeWellApp(state: state),
         ),
 );
+
+/// ViewModel của tab Tôi đọc repository của [state] (như builder của route `/`); tự hủy sau test.
+MeViewModel testMeViewModel(AppState state) {
+  final vm = MeViewModel(settings: state.settingsRepository);
+  addTearDown(vm.dispose);
+  return vm;
+}
+
+/// Màn chính với ViewModel của các tab đã chuyển sang MVVM.
+HomeScreen testHomeScreen(AppState state) => HomeScreen(meViewModel: testMeViewModel(state));
 
 /// `AppCoordinator` cho test không dựng cả app (đồng bộ nhắc giờ, vòng đời): router riêng, không gắn vào cây
 /// widget. Tự hủy sau test. Test dựng cả app thì dùng [coordinatorOf].

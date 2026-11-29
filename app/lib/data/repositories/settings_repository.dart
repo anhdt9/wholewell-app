@@ -3,6 +3,7 @@
 /// Không nhận `day` và chỉ có một mục cache: việc so `hidden_tip_day` với ngày đang xem do ViewModel làm.
 library;
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -92,13 +93,21 @@ abstract interface class SettingsRepository {
 
   Future<SettingsData> read();
 
+  /// Ẩn hay hiện số calo.
+  Future<Result<void>> setHideCalories(bool hide);
+
+  /// Hiện hay ẩn thẻ "Bạn có biết" trên Hôm nay.
+  Future<Result<void>> setShowTipCard(bool show);
+
   Future<void> dispose();
 }
 
 class CachedSettingsRepository implements SettingsRepository {
   CachedSettingsRepository(JournalDbService db)
-    : _cache = TableCache(db: db, reads: SettingsRepository.reads, load: loadSettings, empty: SettingsData.empty);
+    : _db = db,
+      _cache = TableCache(db: db, reads: SettingsRepository.reads, load: loadSettings, empty: SettingsData.empty);
 
+  final JournalDbService _db;
   final TableCache<void, SettingsData> _cache;
 
   @override
@@ -106,6 +115,26 @@ class CachedSettingsRepository implements SettingsRepository {
 
   @override
   Future<SettingsData> read() => _cache.read(null);
+
+  @override
+  Future<Result<void>> setHideCalories(bool hide) => _write((j) => j.saveHideCalories(hide));
+
+  @override
+  Future<Result<void>> setShowTipCard(bool show) => _write((j) => j.saveShowTipCard(show));
+
+  /// Ghi qua kết nối hiện tại; lỗi ghi trả [StorageException] (ADR 0006). Cache tự làm mới theo bảng (ADR 0015).
+  Future<Result<void>> _write(Future<void> Function(JournalRepository journal) write) async {
+    final j = _db.journal;
+    if (j == null) return const Result.error(StorageException('Chưa mở dữ liệu trên máy.'));
+    try {
+      await write(j);
+      return const Result.ok(null);
+    } on StorageFullException catch (e) {
+      return Result.error(StorageException('Bộ nhớ máy đầy.', full: true, cause: e));
+    } on JournalStorageException catch (e) {
+      return Result.error(StorageException('Không ghi được dữ liệu.', cause: e));
+    }
+  }
 
   @override
   Future<void> dispose() => _cache.dispose();

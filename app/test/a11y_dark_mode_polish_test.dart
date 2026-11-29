@@ -13,8 +13,7 @@ import 'package:wholewell/ui/common/log_sheet.dart';
 import 'package:wholewell/ui/confirm_ingredients_screen.dart';
 import 'package:wholewell/ui/diary_screen.dart';
 import 'package:wholewell/ui/food_portion_screen.dart';
-import 'package:wholewell/ui/home_screen.dart';
-import 'package:wholewell/ui/me_screen.dart';
+import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/nutrient_detail_screen.dart';
 import 'package:wholewell/ui/onboarding_flow.dart';
 import 'package:wholewell/ui/supplements_screen.dart';
@@ -53,7 +52,7 @@ void main() {
       addTearDown(state.dispose);
 
       for (final brightness in [Brightness.light, Brightness.dark]) {
-        await pumpApp(tester, state, const HomeScreen(), brightness: brightness, textScale: 2.0);
+        await pumpApp(tester, state, testHomeScreen(state), brightness: brightness, textScale: 2.0);
 
         expect(tester.takeException(), isNull);
         final prevSize = tester.getSize(find.byTooltip('Ngày trước'));
@@ -107,7 +106,7 @@ void main() {
       final nowMinutes = clock.now().hour * 60 + clock.now().minute;
       await state.diary.addSchedule(pid!, nowMinutes, 1, validFrom: dayKey(state.day));
 
-      await pumpApp(tester, state, const HomeScreen(), brightness: Brightness.dark, textScale: 2.0);
+      await pumpApp(tester, state, testHomeScreen(state), brightness: Brightness.dark, textScale: 2.0);
 
       expect(tester.takeException(), isNull);
       expect(find.text('Vượt giới hạn an toàn'), findsOneWidget);
@@ -313,7 +312,13 @@ void main() {
 
       final readyState = await _makeState(pack);
       addTearDown(readyState.dispose);
-      await pumpApp(tester, readyState, const Scaffold(body: MeScreen()), brightness: Brightness.dark, textScale: 2.0);
+      await pumpApp(
+        tester,
+        readyState,
+        Scaffold(body: MeScreen(viewModel: testMeViewModel(readyState))),
+        brightness: Brightness.dark,
+        textScale: 2.0,
+      );
       expect(tester.takeException(), isNull);
 
       await tester.scrollUntilVisible(find.text('Nguồn số liệu'), 200);

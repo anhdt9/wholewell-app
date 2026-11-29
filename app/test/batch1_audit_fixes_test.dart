@@ -7,7 +7,6 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/diary_screen.dart';
-import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/product_detail_screen.dart';
 import 'package:wholewell/ui/profile_screen.dart';
 import 'package:wholewell/ui/today_screen.dart';
@@ -102,7 +101,7 @@ void main() {
       await state.setDay(yesterday);
       expect(state.diary.isViewingToday, isFalse);
 
-      await pumpApp(tester, state, const HomeScreen());
+      await pumpApp(tester, state, testHomeScreen(state));
 
       // Chạm lại tab Hôm nay -> tự về hôm nay.
       await tester.tap(find.text('Hôm nay').last);

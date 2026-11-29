@@ -1,4 +1,5 @@
 // Các repository có cache (PR 5a-3b): đọc đúng dữ liệu, làm mới khi bảng mà chúng đọc bị đổi.
+import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
@@ -132,5 +133,22 @@ void main() {
       expect(h.value.hideCalories, isTrue);
       expect(h.value.uiState[UiStateKeys.hiddenTipDay], dayKey(_now));
     });
+  });
+
+  test('Settings: ghi ẩn calo, thẻ Bạn có biết trả Result; cache tự làm mới; chưa mở dữ liệu thì lỗi', () async {
+    final (_, db) = _db();
+    final repo = CachedSettingsRepository(db);
+    addTearDown(repo.dispose);
+    final h = repo.watch(() {});
+    expect(await repo.setHideCalories(true), isA<Ok<void>>());
+    expect(await repo.setShowTipCard(false), isA<Ok<void>>());
+    await pumpEventQueue();
+    expect(h.value.hideCalories, isTrue);
+    expect(h.value.dayTimes.showTipCard, isFalse);
+
+    final closed = MemoryJournalDbService();
+    addTearDown(closed.dispose);
+    final err = await CachedSettingsRepository(closed).setHideCalories(true);
+    expect((err as Err<void>).error, isA<StorageException>());
   });
 }

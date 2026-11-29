@@ -61,11 +61,35 @@ void main() {
     );
   });
 
-  test('UI không import data/ (service, repository): đi qua state/ViewModel', () {
+  test('widget không import data/ (service, repository): đi qua state/ViewModel', () {
     final offenders = _violations(
       'lib/ui',
       (s) => RegExp(r'''^\s*import\s+['"][./]*data/''', multiLine: true).hasMatch(s),
+    ).where((f) => !f.contains('/view_models/'));
+    expect(offenders, isEmpty);
+  });
+
+  test('ViewModel chỉ dùng foundation: không import material_ui, widgets, journal_db.dart, provider', () {
+    // refactor-plan 3.3: ViewModel nhận repository trừu tượng và use case qua constructor.
+    final banned = RegExp(
+      r'''^\s*import\s+['"]package:(material_ui/|flutter/(material|widgets|cupertino)\.dart|journal_db/journal_db\.dart|provider/)''',
+      multiLine: true,
     );
+    final vms = _dartFiles('lib/ui').where((f) => _rel(f).contains('/view_models/')).toList();
+    expect(vms, isNotEmpty);
+    expect([
+      for (final f in vms)
+        if (banned.hasMatch(f.readAsStringSync())) _rel(f),
+    ], isEmpty);
+  });
+
+  test('chỉ routing/ đọc ViewModel từ provider: thư mục tính năng mới không import provider', () {
+    final offenders = [
+      for (final f in _dartFiles('lib/ui'))
+        if (RegExp(r'^lib/ui/[a-z_]+/(widgets|view_models)/').hasMatch(_rel(f)) &&
+            RegExp(r'''^\s*import\s+['"]package:provider/''', multiLine: true).hasMatch(f.readAsStringSync()))
+          _rel(f),
+    ];
     expect(offenders, isEmpty);
   });
 
