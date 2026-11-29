@@ -42,6 +42,8 @@ dev_dependencies:
     sdk: flutter
   # Sinh mã kênh native (pigeons/messages.dart).
   pigeon: ^29.0.1
+  # Dựng tệp thư viện mẫu cho test isolate nền (cùng bản với food_library, dsld_library).
+  sqlite3: 3.9.1
 
 flutter:
   # Flavor mặc định khi không ghi --flavor: dev (app id riêng, không đụng dữ liệu của bản thật).
