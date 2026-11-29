@@ -11,6 +11,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import 'intake.dart';
+import 'journal_change.dart';
 import 'journal_database.dart';
 import 'models.dart';
 import 'repository.dart';
@@ -65,16 +66,21 @@ Map<String, double> _decode(Object? json) => {
 class DriftJournalRepository implements JournalRepository {
   final JournalDatabase db;
   final DateTime Function() _now;
-  final _changes = StreamController<void>.broadcast();
+  final _changes = StreamController<JournalChange>.broadcast();
+  int _seq = 0;
   Future<void>? _pendingWrite;
 
   DriftJournalRepository(this.db, {DateTime Function()? now}) : _now = now ?? (() => clock.now());
 
   @override
-  Stream<void> get changes => _changes.stream;
+  Stream<JournalChange> get changes => _changes.stream;
 
-  void _changed() {
-    if (!_changes.isClosed) _changes.add(null);
+  @override
+  int get lastChangeSeq => _seq;
+
+  void _changed(Set<String> tables) {
+    _seq++;
+    if (!_changes.isClosed) _changes.add(JournalChange(_seq, tables));
   }
 
   Future<T> _serializeWrite<T>(Future<T> Function() action) async {
@@ -94,11 +100,14 @@ class DriftJournalRepository implements JournalRepository {
   }
 
   /// Lỗi lưu trữ không được mang câu SQL hay giá trị ra ngoài (báo cáo crash).
-  Future<T> _guard<T>(Future<T> Function() body, {bool write = false}) async {
+  ///
+  /// Hàm ghi truyền [writes] (tập bảng có thể đổi, `JournalWrites`): ghi tuần tự, và chỉ phát `changes` khi thân
+  /// hàm xong (giao dịch đã xong); ghi lỗi thì không phát.
+  Future<T> _guard<T>(Future<T> Function() body, {Set<String>? writes}) async {
     Future<T> run() async {
       try {
         final r = await body();
-        if (write) _changed();
+        if (writes != null) _changed(writes);
         return r;
       } on Error {
         rethrow;
@@ -110,7 +119,7 @@ class DriftJournalRepository implements JournalRepository {
       }
     }
 
-    return write ? _serializeWrite(run) : run();
+    return writes != null ? _serializeWrite(run) : run();
   }
 
   static List<Variable<Object>> _vars(List<Object?> args) => [
@@ -199,7 +208,7 @@ class DriftJournalRepository implements JournalRepository {
   @override
   Future<void> upgradeHealthConsent({required String contentVersion, required int ageYears, required bool caution}) =>
       _guard(
-        write: true,
+        writes: JournalWrites.upgradeHealthConsent,
         () => db.transaction(() async {
           final nowMs = _nowMs;
           final today = dayKey(_now());
@@ -224,7 +233,7 @@ class DriftJournalRepository implements JournalRepository {
   /// Lưu giới tính, chiều cao, cân nặng, mức vận động, tuổi. Giai đoạn mang thai,
   /// cho con bú không lưu (MVP; giai đoạn 2 thêm bằng di chuyển lược đồ).
   @override
-  Future<void> saveProfile(Profile p) => _guard(write: true, () async {
+  Future<void> saveProfile(Profile p) => _guard(writes: JournalWrites.profile, () async {
     final n = await _update(
       'UPDATE profile SET '
       'age_entered_on = CASE WHEN age_years = ? THEN age_entered_on ELSE ? END, '
@@ -237,7 +246,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> saveProfileWithCaution(Profile p, {required bool caution}) => _guard(
-    write: true,
+    writes: JournalWrites.profile,
     () => db.transaction(() async {
       final today = dayKey(_now());
       final n = await _update(
@@ -267,7 +276,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<int?> bumpAgeIfDue(DateTime now) => _guard(
-    write: true,
+    writes: JournalWrites.bumpAgeIfDue,
     () => db.transaction(() async {
       final rows = await _select('SELECT age_years, age_entered_on FROM profile WHERE id = 1');
       if (rows.isEmpty) {
@@ -298,7 +307,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> saveHideCalories(bool v) =>
-      _guard(write: true, () => _update('UPDATE settings SET hide_calories = ? WHERE id = 1', [v]));
+      _guard(writes: JournalWrites.settings, () => _update('UPDATE settings SET hide_calories = ? WHERE id = 1', [v]));
 
   @override
   Future<DayTimesSettings> loadDayTimesSettings() => _guard(() async {
@@ -324,7 +333,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> saveDayTimesSettings(DayTimesSettings s) => _guard(
-    write: true,
+    writes: JournalWrites.settings,
     () => _update(
       'UPDATE settings SET wake = ?, breakfast = ?, lunch = ?, dinner = ?, sleep = ?, '
       'day_times_confirmed = ?, show_tip_card = ?, has_breakfast = ?, has_lunch = ?, '
@@ -346,8 +355,10 @@ class DriftJournalRepository implements JournalRepository {
   );
 
   @override
-  Future<void> saveShowTipCard(bool show) =>
-      _guard(write: true, () => _update('UPDATE settings SET show_tip_card = ? WHERE id = 1', [show]));
+  Future<void> saveShowTipCard(bool show) => _guard(
+    writes: JournalWrites.settings,
+    () => _update('UPDATE settings SET show_tip_card = ? WHERE id = 1', [show]),
+  );
 
   Future<HealthConsentStatus?> _latestConsent(String kind) => _guard(() async {
     final rows = await _select(
@@ -364,7 +375,7 @@ class DriftJournalRepository implements JournalRepository {
   });
 
   Future<void> _grantConsent(String kind, String contentVersion) => _guard(
-    write: true,
+    writes: JournalWrites.consents,
     () => db.transaction(() async {
       final nowMs = _nowMs;
       await _update('UPDATE consents SET withdrawn_at = ? WHERE kind = ? AND withdrawn_at IS NULL', [nowMs, kind]);
@@ -377,7 +388,7 @@ class DriftJournalRepository implements JournalRepository {
   );
 
   Future<void> _withdrawConsent(String kind) => _guard(
-    write: true,
+    writes: JournalWrites.consents,
     () => _update('UPDATE consents SET withdrawn_at = ? WHERE kind = ? AND withdrawn_at IS NULL', [_nowMs, kind]),
   );
 
@@ -406,8 +417,10 @@ class DriftJournalRepository implements JournalRepository {
   );
 
   @override
-  Future<void> saveOnboardingStep(OnboardingStep s) =>
-      _guard(write: true, () => _update('UPDATE meta SET onboarding_step = ? WHERE id = 1', [_stepDb(s)]));
+  Future<void> saveOnboardingStep(OnboardingStep s) => _guard(
+    writes: JournalWrites.onboardingStep,
+    () => _update('UPDATE meta SET onboarding_step = ? WHERE id = 1', [_stepDb(s)]),
+  );
 
   @override
   Future<String?> getUiState(String key) => _guard(() async {
@@ -417,7 +430,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> setUiState(String key, String value) => _guard(
-    write: true,
+    writes: JournalWrites.uiState,
     () => _insert(
       'INSERT INTO ui_state (key, value) VALUES (?, ?) '
       'ON CONFLICT (key) DO UPDATE SET value = excluded.value',
@@ -427,7 +440,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> deleteUiState(String key) =>
-      _guard(write: true, () => _update('DELETE FROM ui_state WHERE key = ?', [key]));
+      _guard(writes: JournalWrites.uiState, () => _update('DELETE FROM ui_state WHERE key = ?', [key]));
 
   @override
   Future<int?> loadAgeBumpedNotice() async => int.tryParse(await getUiState(ageBumpedNoticeKey) ?? '');
@@ -502,7 +515,7 @@ class DriftJournalRepository implements JournalRepository {
   Future<int> addFood(FoodEntryInput e) async {
     checkLinesWritable(e.lines);
     return _guard(
-      write: true,
+      writes: JournalWrites.food,
       () => db.transaction(() async {
         final (ms, tz, day) = _when(e.at);
         final id = await _insert(
@@ -531,7 +544,8 @@ class DriftJournalRepository implements JournalRepository {
   }
 
   @override
-  Future<void> deleteFood(int id) => _guard(write: true, () => _update('DELETE FROM food_entries WHERE id = ?', [id]));
+  Future<void> deleteFood(int id) =>
+      _guard(writes: JournalWrites.food, () => _update('DELETE FROM food_entries WHERE id = ?', [id]));
 
   @override
   Future<List<FoodEntry>> foodsOn(String day) => foodsBetween(day, day);
@@ -595,7 +609,7 @@ class DriftJournalRepository implements JournalRepository {
   /// Đổi giờ, ngày của món; các dòng chất đổi `day` cùng giao dịch.
   @override
   Future<void> moveFood(int id, DateTime at) => _guard(
-    write: true,
+    writes: JournalWrites.food,
     () => db.transaction(() async {
       final (ms, tz, day) = _when(at);
       await _update('UPDATE food_entries SET at = ?, tz_offset = ?, day = ? WHERE id = ?', [ms, tz, day, id]);
@@ -605,7 +619,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> updateFoodMeta(int id, {required DateTime at, required Meal meal}) => _guard(
-    write: true,
+    writes: JournalWrites.food,
     () => db.transaction(() async {
       final (ms, tz, day) = _when(at);
       await _update('UPDATE food_entries SET at = ?, tz_offset = ?, day = ?, meal = ? WHERE id = ?', [
@@ -624,7 +638,7 @@ class DriftJournalRepository implements JournalRepository {
   Future<void> scaleLabelFoodPortion(int id, double newQty, {DateTime? at, Meal? meal}) async {
     if (newQty <= 0) throw ArgumentError.value(newQty, 'newQty');
     return _guard(
-      write: true,
+      writes: JournalWrites.food,
       () => db.transaction(() async {
         final f = await foodById(id);
         if (f == null) throw StateError('Không có món $id');
@@ -658,7 +672,7 @@ class DriftJournalRepository implements JournalRepository {
     if (portionQty <= 0) throw ArgumentError.value(portionQty, 'portionQty');
     checkLinesWritable(lines);
     return _guard(
-      write: true,
+      writes: JournalWrites.food,
       () => db.transaction(() async {
         final rows = await _select('SELECT at, tz_offset, day, meal, portion_unit FROM food_entries WHERE id = ?', [
           id,
@@ -689,7 +703,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<int> saveCustomFood(CustomFoodInput input) => _guard(
-    write: true,
+    writes: JournalWrites.saveCustomFood,
     () => db.transaction(() async {
       final id = await _insert(
         'INSERT INTO custom_foods (name, portion_unit, label_basis_qty, label_basis_unit, created_at) '
@@ -757,8 +771,10 @@ class DriftJournalRepository implements JournalRepository {
   });
 
   @override
-  Future<void> archiveCustomFood(int id) =>
-      _guard(write: true, () => _update('UPDATE custom_foods SET archived = 1 WHERE id = ?', [id]));
+  Future<void> archiveCustomFood(int id) => _guard(
+    writes: JournalWrites.archiveCustomFood,
+    () => _update('UPDATE custom_foods SET archived = 1 WHERE id = ?', [id]),
+  );
 
   /// Số món "chưa rõ đường bổ sung" trong ngày.
   Future<int> unknownAddedSugarCount(String day) => _guard(
@@ -773,7 +789,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<int> addProduct(String name, CountUnit unit, double unitsPerServing, {String? barcode}) => _guard(
-    write: true,
+    writes: JournalWrites.product,
     () => _insert(
       'INSERT INTO products (name, count_unit, units_per_serving, barcode, created_at) VALUES (?, ?, ?, ?, ?)',
       [name, unit.name, unitsPerServing, barcode, _nowMs],
@@ -884,7 +900,7 @@ class DriftJournalRepository implements JournalRepository {
     required double unitsPerServing,
     String? barcode,
   }) => _guard(
-    write: true,
+    writes: JournalWrites.product,
     () => _update('UPDATE products SET name = ?, count_unit = ?, units_per_serving = ?, barcode = ? WHERE id = ?', [
       name,
       countUnit.name,
@@ -896,7 +912,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> archiveProduct(int id) => _guard(
-    write: true,
+    writes: JournalWrites.archiveProduct,
     () => db.transaction(() async {
       final today = dayKey(_now());
       await _update('UPDATE products SET archived = 1 WHERE id = ?', [id]);
@@ -910,7 +926,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> saveProductIngredients(int productId, List<IngredientDraft> items) => _guard(
-    write: true,
+    writes: JournalWrites.ingredients,
     () => db.transaction(() async {
       await _product(productId);
       await _update('DELETE FROM ingredients WHERE product_id = ?', [productId]);
@@ -940,7 +956,7 @@ class DriftJournalRepository implements JournalRepository {
   /// [remaining] theo đơn vị đếm của sản phẩm; [expiryMonth] dạng YYYY-MM.
   @override
   Future<int> addBox(int productId, double remaining, {String? expiryMonth}) => _guard(
-    write: true,
+    writes: JournalWrites.box,
     () => _insert('INSERT INTO boxes (product_id, remaining, expiry_month, added_at) VALUES (?, ?, ?, ?)', [
       productId,
       remaining,
@@ -961,14 +977,14 @@ class DriftJournalRepository implements JournalRepository {
   Future<void> updateBox(int boxId, {required double remaining, String? expiryMonth}) {
     if (remaining < 0) throw ArgumentError.value(remaining, 'remaining');
     return _guard(
-      write: true,
+      writes: JournalWrites.box,
       () => _update('UPDATE boxes SET remaining = ?, expiry_month = ? WHERE id = ?', [remaining, expiryMonth, boxId]),
     );
   }
 
   @override
   Future<void> deleteBox(int boxId) => _guard(
-    write: true,
+    writes: JournalWrites.deleteBox,
     () => db.transaction(() async {
       await _update('DELETE FROM dose_box_deductions WHERE box_id = ?', [boxId]);
       await _update('DELETE FROM boxes WHERE id = ?', [boxId]);
@@ -977,7 +993,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<int> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) => _guard(
-    write: true,
+    writes: JournalWrites.schedule,
     () => _insert('INSERT INTO schedules (product_id, time_of_day, servings, valid_from) VALUES (?, ?, ?, ?)', [
       productId,
       timeOfDay,
@@ -990,7 +1006,7 @@ class DriftJournalRepository implements JournalRepository {
   /// đánh dấu lần nào của lịch cũ; nếu đã đánh dấu thì từ ngày mai.
   @override
   Future<ScheduleChange> updateSchedule(int id, {int? timeOfDay, double? servings, required String today}) => _guard(
-    write: true,
+    writes: JournalWrites.schedule,
     () => db.transaction(() async {
       final rows = await _select('SELECT * FROM schedules WHERE id = ?', [id]);
       if (rows.isEmpty) throw StateError('Không có lịch $id');
@@ -1016,7 +1032,7 @@ class DriftJournalRepository implements JournalRepository {
   /// nếu hôm nay chưa đánh dấu; ngược lại từ ngày mai.
   @override
   Future<void> endSchedule(int id, {required String today}) => _guard(
-    write: true,
+    writes: JournalWrites.schedule,
     () => db.transaction(() async {
       final rows = await _select('SELECT * FROM schedules WHERE id = ?', [id]);
       if (rows.isEmpty) throw StateError('Không có lịch $id');
@@ -1069,7 +1085,7 @@ class DriftJournalRepository implements JournalRepository {
   /// [Bỏ qua] một lần theo lịch.
   @override
   Future<void> skipOccurrence(OccurrenceRef o) => _guard(
-    write: true,
+    writes: JournalWrites.occurrence,
     () => db.transaction(() async {
       final rows = await _select('SELECT status FROM dose_occurrences WHERE schedule_id = ? AND day = ?', [
         o.scheduleId,
@@ -1090,7 +1106,7 @@ class DriftJournalRepository implements JournalRepository {
   /// Bỏ đánh dấu, về "Chưa đánh dấu". Lần đã uống thì xóa lần uống và trả kho.
   @override
   Future<void> clearOccurrence(OccurrenceRef o) => _guard(
-    write: true,
+    writes: JournalWrites.dose,
     () => db.transaction(() async {
       final rows = await _select('SELECT dose_entry_id FROM dose_occurrences WHERE schedule_id = ? AND day = ?', [
         o.scheduleId,
@@ -1108,7 +1124,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> relinkDoseOccurrence(int doseId, OccurrenceRef? newOccurrence) => _guard(
-    write: true,
+    writes: JournalWrites.occurrence,
     () => db.transaction(() async {
       await _update('DELETE FROM dose_occurrences WHERE dose_entry_id = ?', [doseId]);
       if (newOccurrence != null) {
@@ -1140,7 +1156,7 @@ class DriftJournalRepository implements JournalRepository {
     checkLinesWritable(d.lines);
     if (d.servings <= 0) throw ArgumentError.value(d.servings, 'servings');
     return _guard(
-      write: true,
+      writes: JournalWrites.dose,
       () => db.transaction<DoseResult>(() async {
         final (ms, tz, day) = _when(d.at);
         final deductions = <BoxDeduction>[];
@@ -1237,12 +1253,12 @@ class DriftJournalRepository implements JournalRepository {
 
   /// Xóa, Hoàn tác: trả kho đúng các hộp đã trừ, bỏ đánh dấu lần theo lịch.
   @override
-  Future<void> deleteDose(int id) => _guard(write: true, () => db.transaction(() => _deleteDoseTx(id)));
+  Future<void> deleteDose(int id) => _guard(writes: JournalWrites.dose, () => db.transaction(() => _deleteDoseTx(id)));
 
   /// Đổi giờ, ngày của lần uống; các dòng chất đổi `day` cùng giao dịch.
   @override
   Future<void> moveDose(int id, DateTime at) => _guard(
-    write: true,
+    writes: JournalWrites.moveDose,
     () => db.transaction(() async {
       final (ms, tz, day) = _when(at);
       await _update('UPDATE dose_entries SET at = ?, tz_offset = ?, day = ? WHERE id = ?', [ms, tz, day, id]);
@@ -1257,7 +1273,7 @@ class DriftJournalRepository implements JournalRepository {
       throw ArgumentError.value(input.servings, 'servings');
     }
     return _guard(
-      write: true,
+      writes: JournalWrites.updateDose,
       () => db.transaction<DoseResult>(() async {
         final rows = await _select('SELECT * FROM dose_entries WHERE id = ?', [input.doseId]);
         if (rows.isEmpty) throw StateError('Không có lần uống ${input.doseId}');
@@ -1386,7 +1402,7 @@ class DriftJournalRepository implements JournalRepository {
   Future<int> addWater(DateTime at, double ml) {
     final (ms, tz, day) = _when(at);
     return _guard(
-      write: true,
+      writes: JournalWrites.water,
       () => _insert('INSERT INTO water_entries (at, tz_offset, day, ml) VALUES (?, ?, ?, ?)', [ms, tz, day, ml]),
     );
   }
@@ -1395,7 +1411,7 @@ class DriftJournalRepository implements JournalRepository {
   Future<void> updateWater(int id, {required DateTime at, required double ml}) {
     final (ms, tz, day) = _when(at);
     return _guard(
-      write: true,
+      writes: JournalWrites.water,
       () => _update('UPDATE water_entries SET at = ?, tz_offset = ?, day = ?, ml = ? WHERE id = ?', [
         ms,
         tz,
@@ -1408,7 +1424,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> deleteWater(int id) =>
-      _guard(write: true, () => _update('DELETE FROM water_entries WHERE id = ?', [id]));
+      _guard(writes: JournalWrites.water, () => _update('DELETE FROM water_entries WHERE id = ?', [id]));
 
   @override
   Future<List<WaterRecord>> waterOn(String day) => waterBetween(day, day);
@@ -1434,7 +1450,7 @@ class DriftJournalRepository implements JournalRepository {
   Future<int> addWorkout(DateTime startAt, WorkoutEntry w) {
     final (ms, tz, day) = _when(startAt);
     return _guard(
-      write: true,
+      writes: JournalWrites.workout,
       () => _insert(
         'INSERT INTO workout_entries (start_at, tz_offset, day, activity_code, minutes) VALUES (?, ?, ?, ?, ?)',
         [ms, tz, day, w.activityCode, w.minutes],
@@ -1446,7 +1462,7 @@ class DriftJournalRepository implements JournalRepository {
   Future<void> updateWorkout(int id, DateTime startAt, WorkoutEntry w) {
     final (ms, tz, day) = _when(startAt);
     return _guard(
-      write: true,
+      writes: JournalWrites.workout,
       () => _update(
         'UPDATE workout_entries SET start_at = ?, tz_offset = ?, day = ?, activity_code = ?, minutes = ? WHERE id = ?',
         [ms, tz, day, w.activityCode, w.minutes, id],
@@ -1456,7 +1472,7 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> deleteWorkout(int id) =>
-      _guard(write: true, () => _update('DELETE FROM workout_entries WHERE id = ?', [id]));
+      _guard(writes: JournalWrites.workout, () => _update('DELETE FROM workout_entries WHERE id = ?', [id]));
 
   @override
   Future<List<WorkoutRecord>> workoutsOn(String day) => workoutsBetween(day, day);

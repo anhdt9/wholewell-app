@@ -7,14 +7,18 @@ import 'package:clock/clock.dart';
 import 'package:health_engine/health_engine.dart';
 
 import 'intake.dart';
+import 'journal_change.dart';
 import 'models.dart';
 import 'schema.dart';
 
 /// Phần lưu trữ mà trạng thái app dùng. Kho, lịch uống chỉ có ở bản CSDL
 /// (`DriftJournalRepository`); bản bộ nhớ dùng để test giao diện.
 abstract interface class JournalRepository {
-  /// Phát sau mỗi lần ghi.
-  Stream<void> get changes;
+  /// Phát sau mỗi lần ghi xong (ADR 0015): `seq` và tập bảng có thể đã đổi. Ghi lỗi thì không phát.
+  Stream<JournalChange> get changes;
+
+  /// `seq` của lần ghi xong gần nhất (0 khi chưa ghi gì); tăng đồng bộ trước khi phát sự kiện.
+  int get lastChangeSeq;
 
   Future<HealthConsentStatus?> latestHealthConsent();
   Future<ConsentProfileState?> loadConsentProfile();
@@ -132,7 +136,8 @@ abstract interface class JournalRepository {
 
 /// Bản bộ nhớ (test giao diện). Không có kho: lần uống không trừ hộp nào.
 class InMemoryJournalRepository implements JournalRepository {
-  final _changes = StreamController<void>.broadcast();
+  final _changes = StreamController<JournalChange>.broadcast();
+  int _seq = 0;
   HealthConsentStatus? _consent;
   int _ageYears;
   String _ageEnteredOn;
@@ -170,10 +175,16 @@ class InMemoryJournalRepository implements JournalRepository {
        _caution = initialCaution,
        _cautionAnsweredOn = initialCautionAnsweredOn ?? dayKey(clock.now());
 
-  void _changed() => _changes.add(null);
+  void _changed(Set<String> tables) {
+    _seq++;
+    _changes.add(JournalChange(_seq, tables));
+  }
 
   @override
-  Stream<void> get changes => _changes.stream;
+  Stream<JournalChange> get changes => _changes.stream;
+
+  @override
+  int get lastChangeSeq => _seq;
 
   @override
   Future<HealthConsentStatus?> latestHealthConsent() async => _consent;
@@ -210,7 +221,7 @@ class InMemoryJournalRepository implements JournalRepository {
         activityLevel: p.activityLevel,
       );
     }
-    _changed();
+    _changed(JournalWrites.upgradeHealthConsent);
   }
 
   @override
@@ -222,7 +233,7 @@ class InMemoryJournalRepository implements JournalRepository {
       _ageEnteredOn = dayKey(clock.now());
     }
     _profile = p;
-    _changed();
+    _changed(JournalWrites.profile);
   }
 
   @override
@@ -235,13 +246,16 @@ class InMemoryJournalRepository implements JournalRepository {
     _caution = caution;
     _cautionAnsweredOn = today;
     _profile = p;
-    _changed();
+    _changed(JournalWrites.profile);
   }
 
   @override
   Future<int?> bumpAgeIfDue(DateTime now) async {
     final bump = computeAgeBump(_ageYears, _ageEnteredOn, now);
-    if (bump == null) return null;
+    if (bump == null) {
+      _changed(JournalWrites.bumpAgeIfDue);
+      return null;
+    }
     _ageYears = bump.newAgeYears;
     _ageEnteredOn = bump.newEnteredOn;
     if (_profile != null) {
@@ -259,7 +273,7 @@ class InMemoryJournalRepository implements JournalRepository {
       );
     }
     _uiState[ageBumpedNoticeKey] = '${bump.newAgeYears}';
-    _changed();
+    _changed(JournalWrites.bumpAgeIfDue);
     return bump.newAgeYears;
   }
 
@@ -268,7 +282,7 @@ class InMemoryJournalRepository implements JournalRepository {
   @override
   Future<void> saveHideCalories(bool v) async {
     _hide = v;
-    _changed();
+    _changed(JournalWrites.settings);
   }
 
   @override
@@ -277,13 +291,13 @@ class InMemoryJournalRepository implements JournalRepository {
   @override
   Future<void> saveDayTimesSettings(DayTimesSettings settings) async {
     _dayTimesSettings = settings;
-    _changed();
+    _changed(JournalWrites.settings);
   }
 
   @override
   Future<void> saveShowTipCard(bool show) async {
     _dayTimesSettings = _dayTimesSettings.copyWith(showTipCard: show);
-    _changed();
+    _changed(JournalWrites.settings);
   }
 
   @override
@@ -292,13 +306,13 @@ class InMemoryJournalRepository implements JournalRepository {
   @override
   Future<void> grantNotificationConsent(String contentVersion) async {
     _notificationConsent = HealthConsentStatus(contentVersion, clock.now());
-    _changed();
+    _changed(JournalWrites.consents);
   }
 
   @override
   Future<void> withdrawNotificationConsent() async {
     _notificationConsent = null;
-    _changed();
+    _changed(JournalWrites.consents);
   }
 
   @override
@@ -307,13 +321,13 @@ class InMemoryJournalRepository implements JournalRepository {
   @override
   Future<void> grantDriveConsent(String contentVersion) async {
     _driveConsent = HealthConsentStatus(contentVersion, clock.now());
-    _changed();
+    _changed(JournalWrites.consents);
   }
 
   @override
   Future<void> withdrawDriveConsent() async {
     _driveConsent = null;
-    _changed();
+    _changed(JournalWrites.consents);
   }
 
   @override
@@ -321,7 +335,7 @@ class InMemoryJournalRepository implements JournalRepository {
   @override
   Future<void> saveOnboardingStep(OnboardingStep s) async {
     _step = s;
-    _changed();
+    _changed(JournalWrites.onboardingStep);
   }
 
   @override
@@ -329,13 +343,13 @@ class InMemoryJournalRepository implements JournalRepository {
   @override
   Future<void> setUiState(String key, String value) async {
     _uiState[key] = value;
-    _changed();
+    _changed(JournalWrites.uiState);
   }
 
   @override
   Future<void> deleteUiState(String key) async {
     _uiState.remove(key);
-    _changed();
+    _changed(JournalWrites.uiState);
   }
 
   @override
@@ -347,7 +361,7 @@ class InMemoryJournalRepository implements JournalRepository {
   Future<int> addWater(DateTime at, double ml) async {
     final id = _nextId++;
     _waters.add(WaterRecord(id, at, ml));
-    _changed();
+    _changed(JournalWrites.water);
     return id;
   }
 
@@ -355,13 +369,13 @@ class InMemoryJournalRepository implements JournalRepository {
   Future<void> updateWater(int id, {required DateTime at, required double ml}) async {
     final idx = _waters.indexWhere((w) => w.id == id);
     if (idx >= 0) _waters[idx] = WaterRecord(id, at, ml);
-    _changed();
+    _changed(JournalWrites.water);
   }
 
   @override
   Future<void> deleteWater(int id) async {
     _waters.removeWhere((w) => w.id == id);
-    _changed();
+    _changed(JournalWrites.water);
   }
 
   @override
@@ -418,14 +432,14 @@ class InMemoryJournalRepository implements JournalRepository {
         lines: List.unmodifiable(e.lines),
       ),
     );
-    _changed();
+    _changed(JournalWrites.food);
     return id;
   }
 
   @override
   Future<void> deleteFood(int id) async {
     _foods.removeWhere((f) => f.id == id);
-    _changed();
+    _changed(JournalWrites.food);
   }
 
   @override
@@ -439,7 +453,10 @@ class InMemoryJournalRepository implements JournalRepository {
   @override
   Future<void> moveFood(int id, DateTime at) async {
     final idx = _foods.indexWhere((f) => f.id == id);
-    if (idx < 0) return;
+    if (idx < 0) {
+      _changed(JournalWrites.food);
+      return;
+    }
     final f = _foods[idx];
     _foods[idx] = FoodEntry(
       id: f.id,
@@ -456,13 +473,16 @@ class InMemoryJournalRepository implements JournalRepository {
       packVersion: f.packVersion,
       lines: f.lines,
     );
-    _changed();
+    _changed(JournalWrites.food);
   }
 
   @override
   Future<void> updateFoodMeta(int id, {required DateTime at, required Meal meal}) async {
     final idx = _foods.indexWhere((f) => f.id == id);
-    if (idx < 0) return;
+    if (idx < 0) {
+      _changed(JournalWrites.food);
+      return;
+    }
     final f = _foods[idx];
     _foods[idx] = FoodEntry(
       id: f.id,
@@ -479,7 +499,7 @@ class InMemoryJournalRepository implements JournalRepository {
       packVersion: f.packVersion,
       lines: f.lines,
     );
-    _changed();
+    _changed(JournalWrites.food);
   }
 
   @override
@@ -508,7 +528,7 @@ class InMemoryJournalRepository implements JournalRepository {
       packVersion: f.packVersion,
       lines: List.unmodifiable([for (final l in f.lines) l.scaled(factor)]),
     );
-    _changed();
+    _changed(JournalWrites.food);
   }
 
   @override
@@ -542,7 +562,7 @@ class InMemoryJournalRepository implements JournalRepository {
       packVersion: packVersion,
       lines: List.unmodifiable(lines),
     );
-    _changed();
+    _changed(JournalWrites.food);
   }
 
   @override
@@ -595,7 +615,7 @@ class InMemoryJournalRepository implements JournalRepository {
         lines: List.unmodifiable(input.lines),
       ),
     );
-    _changed();
+    _changed(JournalWrites.saveCustomFood);
     return id;
   }
 
@@ -619,7 +639,10 @@ class InMemoryJournalRepository implements JournalRepository {
   @override
   Future<void> archiveCustomFood(int id) async {
     final idx = _customFoods.indexWhere((c) => c.id == id);
-    if (idx < 0) return;
+    if (idx < 0) {
+      _changed(JournalWrites.archiveCustomFood);
+      return;
+    }
     final c = _customFoods[idx];
     _customFoods[idx] = CustomFood(
       id: c.id,
@@ -631,14 +654,14 @@ class InMemoryJournalRepository implements JournalRepository {
       archived: true,
       lines: c.lines,
     );
-    _changed();
+    _changed(JournalWrites.archiveCustomFood);
   }
 
   @override
   Future<int> addProduct(String name, CountUnit unit, double unitsPerServing, {String? barcode}) async {
     final id = _nextId++;
     _products.add(Product(id, name, unit, unitsPerServing, barcode: barcode));
-    _changed();
+    _changed(JournalWrites.product);
     return id;
   }
 
@@ -719,7 +742,7 @@ class InMemoryJournalRepository implements JournalRepository {
     if (idx < 0) throw StateError('Không có sản phẩm $id');
     final old = _products[idx];
     _products[idx] = Product(id, name, countUnit, unitsPerServing, barcode: barcode, archived: old.archived);
-    _changed();
+    _changed(JournalWrites.product);
   }
 
   @override
@@ -743,7 +766,7 @@ class InMemoryJournalRepository implements JournalRepository {
         _schedules[i] = Schedule(s.id, s.productId, s.timeOfDay, s.servings, s.validFrom, to);
       }
     }
-    _changed();
+    _changed(JournalWrites.archiveProduct);
   }
 
   @override
@@ -768,14 +791,14 @@ class InMemoryJournalRepository implements JournalRepository {
         ),
       );
     }
-    _changed();
+    _changed(JournalWrites.ingredients);
   }
 
   @override
   Future<int> addBox(int productId, double remaining, {String? expiryMonth}) async {
     final id = _nextId++;
     _boxes.add(StockBox(id, productId, remaining, expiryMonth));
-    _changed();
+    _changed(JournalWrites.box);
     return id;
   }
 
@@ -792,13 +815,13 @@ class InMemoryJournalRepository implements JournalRepository {
     if (idx < 0) throw StateError('Không có hộp $boxId');
     final old = _boxes[idx];
     _boxes[idx] = StockBox(old.id, old.productId, remaining, expiryMonth);
-    _changed();
+    _changed(JournalWrites.box);
   }
 
   @override
   Future<void> deleteBox(int boxId) async {
     _boxes.removeWhere((b) => b.id == boxId);
-    _changed();
+    _changed(JournalWrites.deleteBox);
   }
 
   ({List<BoxDeduction> deductions, double shortfall})? _planDeduction(
@@ -874,7 +897,7 @@ class InMemoryJournalRepository implements JournalRepository {
   Future<int> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) async {
     final id = _nextId++;
     _schedules.add(Schedule(id, productId, timeOfDay, servings, validFrom, null));
-    _changed();
+    _changed(JournalWrites.schedule);
     return id;
   }
 
@@ -890,7 +913,7 @@ class InMemoryJournalRepository implements JournalRepository {
     _schedules[idx] = Schedule(old.id, old.productId, old.timeOfDay, old.servings, old.validFrom, from);
     final newId = _nextId++;
     _schedules.add(Schedule(newId, old.productId, timeOfDay ?? old.timeOfDay, servings ?? old.servings, from, null));
-    _changed();
+    _changed(JournalWrites.schedule);
     return ScheduleChange(newId, from);
   }
 
@@ -899,12 +922,15 @@ class InMemoryJournalRepository implements JournalRepository {
     final idx = _schedules.indexWhere((s) => s.id == id);
     if (idx < 0) throw StateError('Không có lịch $id');
     final old = _schedules[idx];
-    if (old.validTo != null) return;
+    if (old.validTo != null) {
+      _changed(JournalWrites.schedule);
+      return;
+    }
     final marked = _occurrences.any((o) => o.scheduleId == id && o.day == today);
     var to = marked ? nextDay(today) : today;
     if (to.compareTo(old.validFrom) < 0) to = old.validFrom;
     _schedules[idx] = Schedule(old.id, old.productId, old.timeOfDay, old.servings, old.validFrom, to);
-    _changed();
+    _changed(JournalWrites.schedule);
   }
 
   @override
@@ -932,19 +958,22 @@ class InMemoryJournalRepository implements JournalRepository {
     if (idx < 0) {
       _occurrences.add(Occurrence(o.scheduleId, o.day, OccurrenceStatus.skipped, null));
     }
-    _changed();
+    _changed(JournalWrites.occurrence);
   }
 
   @override
   Future<void> clearOccurrence(OccurrenceRef o) async {
     final idx = _occurrences.indexWhere((x) => x.scheduleId == o.scheduleId && x.day == o.day);
-    if (idx < 0) return;
+    if (idx < 0) {
+      _changed(JournalWrites.dose);
+      return;
+    }
     final doseId = _occurrences[idx].doseEntryId;
     if (doseId != null) {
       await deleteDose(doseId);
     } else {
       _occurrences.removeAt(idx);
-      _changed();
+      _changed(JournalWrites.dose);
     }
   }
 
@@ -964,7 +993,7 @@ class InMemoryJournalRepository implements JournalRepository {
         _occurrences.add(Occurrence(newOccurrence.scheduleId, newOccurrence.day, OccurrenceStatus.taken, doseId));
       }
     }
-    _changed();
+    _changed(JournalWrites.occurrence);
   }
 
   @override
@@ -982,7 +1011,10 @@ class InMemoryJournalRepository implements JournalRepository {
     var shortfall = 0.0;
     if (d.productId != null && d.deductStock) {
       final res = _planDeduction(d.productId!, d.servings, d.at, d.expiredBoxes);
-      if (res == null) return const NeedsExpiredChoice();
+      if (res == null) {
+        _changed(JournalWrites.dose);
+        return const NeedsExpiredChoice();
+      }
       deductions = res.deductions;
       shortfall = res.shortfall;
     }
@@ -1011,7 +1043,7 @@ class InMemoryJournalRepository implements JournalRepository {
         _occurrences.add(occ);
       }
     }
-    _changed();
+    _changed(JournalWrites.dose);
     return DoseRecorded(id, shortfall);
   }
 
@@ -1037,6 +1069,7 @@ class InMemoryJournalRepository implements JournalRepository {
             _boxes[bi] = StockBox(b.id, b.productId, b.remaining - d.amount, b.expiryMonth);
           }
         }
+        _changed(JournalWrites.updateDose);
         return const NeedsExpiredChoice();
       }
       newDeductions = res.deductions;
@@ -1044,6 +1077,7 @@ class InMemoryJournalRepository implements JournalRepository {
     } else if (old.productId != null) {
       final res = _planDeduction(old.productId!, input.servings, input.at, input.expiredBoxes);
       if (res == null) {
+        _changed(JournalWrites.updateDose);
         return const NeedsExpiredChoice();
       }
       newDeductions = res.deductions;
@@ -1061,14 +1095,17 @@ class InMemoryJournalRepository implements JournalRepository {
       lines: List.unmodifiable(newDeductions.isEmpty && old.productId != null ? input.lines : input.lines),
       deductions: List.unmodifiable(newDeductions),
     );
-    _changed();
+    _changed(JournalWrites.updateDose);
     return DoseRecorded(old.id, shortfall);
   }
 
   @override
   Future<void> moveDose(int id, DateTime at) async {
     final idx = _doses.indexWhere((d) => d.id == id);
-    if (idx < 0) return;
+    if (idx < 0) {
+      _changed(JournalWrites.moveDose);
+      return;
+    }
     final old = _doses[idx];
     _doses[idx] = DoseEntry(
       id: old.id,
@@ -1082,7 +1119,7 @@ class InMemoryJournalRepository implements JournalRepository {
       lines: old.lines,
       deductions: old.deductions,
     );
-    _changed();
+    _changed(JournalWrites.moveDose);
   }
 
   @override
@@ -1092,7 +1129,7 @@ class InMemoryJournalRepository implements JournalRepository {
       _restoreDeductions(_doses[idx].deductions);
       _doses.removeAt(idx);
       _occurrences.removeWhere((o) => o.doseEntryId == id);
-      _changed();
+      _changed(JournalWrites.dose);
     }
   }
 
@@ -1119,14 +1156,17 @@ class InMemoryJournalRepository implements JournalRepository {
     _workouts.add(
       WorkoutRecord(id, startAt, d, WorkoutEntry(activityCode: w.activityCode, minutes: w.minutes, day: d)),
     );
-    _changed();
+    _changed(JournalWrites.workout);
     return id;
   }
 
   @override
   Future<void> updateWorkout(int id, DateTime startAt, WorkoutEntry w) async {
     final idx = _workouts.indexWhere((x) => x.id == id);
-    if (idx < 0) return;
+    if (idx < 0) {
+      _changed(JournalWrites.workout);
+      return;
+    }
     final d = dayKey(startAt);
     _workouts[idx] = WorkoutRecord(
       id,
@@ -1134,13 +1174,13 @@ class InMemoryJournalRepository implements JournalRepository {
       d,
       WorkoutEntry(activityCode: w.activityCode, minutes: w.minutes, day: d),
     );
-    _changed();
+    _changed(JournalWrites.workout);
   }
 
   @override
   Future<void> deleteWorkout(int id) async {
     _workouts.removeWhere((w) => w.id == id);
-    _changed();
+    _changed(JournalWrites.workout);
   }
 
   @override

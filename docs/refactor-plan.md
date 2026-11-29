@@ -140,7 +140,7 @@ ui/<feature>/widgets → ui/<feature>/view_models → (domain/use_cases) → dat
 
 Chi tiết đã chép sang [adr/0015-lam-moi-du-lieu.md](adr/0015-lam-moi-du-lieu.md) ở PR 0d (29/11/2026), gồm bảng "ghi gì thì đổi bảng nào", "repository đọc bảng nào" và các use case. Điều kiện bắt buộc:
 
-- `journal_db` phát `Stream<JournalChange>`: `seq` tăng đồng bộ trước khi phát, `tables` đúng tập bảng đã đổi (kể cả `ON DELETE CASCADE`); `InMemoryJournalRepository` làm giống hệt.
+- `journal_db` phát `Stream<JournalChange>`: `seq` tăng đồng bộ trước khi phát, `tables` là tập bảng hàm ghi có thể đổi, khai theo từng hàm, không thiếu bảng nào so với update hook (kể cả `ON DELETE CASCADE`); `InMemoryJournalRepository` làm giống hệt.
 - App chỉ nghe một stream cố định của `JournalDbService` qua mọi kết nối (thế hệ, `base + seq`); không đánh số lúc nhận sự kiện; thay kết nối theo thứ tự hủy cũ, gắn mới, phát "mọi bảng".
 - Cache chỉ giữ mục đang có người nghe; chỗ đọc một lần thì truy vấn thẳng.
 - Bỏ sự kiện cũ bằng `seq` theo từng mục cache, không dùng cờ.
