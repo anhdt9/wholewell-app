@@ -31,7 +31,7 @@ import 'package:wholewell/ui/food/widgets/edit_food_screen.dart';
 import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 import 'package:wholewell/ui/home_screen.dart';
-import 'package:wholewell/ui/common/legacy_view_models.dart';
+import 'package:wholewell/ui/schedule/view_models/edit_schedule_view_model.dart';
 import 'package:wholewell/ui/schedule/view_models/today_doses_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/edit_schedule_screen.dart';
 import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
@@ -90,6 +90,7 @@ Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.
     onboardingRepository: state.onboardingRepository,
     foodRepository: state.foodRepository,
     supplementDoseRepository: state.supplementDoseRepository,
+    dsldRepository: state.dsldRepository,
     child: AppScope(
       state: state,
       child: MaterialApp(
@@ -256,7 +257,14 @@ TodayDosesScreen testTodayDosesScreen(AppState state, {DateTime? now}) {
 
 /// Màn Đặt lịch, ViewModel đọc repository của [state].
 EditScheduleScreen testEditScheduleScreen(AppState state, Product product, {Schedule? existing}) {
-  final vm = legacyEditScheduleViewModel(state, product, existing: existing);
+  final vm = EditScheduleViewModel(
+    schedules: state.scheduleRepository,
+    supplements: state.supplementRepository,
+    settings: state.settingsRepository,
+    pack: state.pack,
+    product: product,
+    existing: existing,
+  );
   addTearDown(vm.dispose);
   return EditScheduleScreen(viewModel: vm);
 }

@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+export '../domain/expiry_month.dart';
+
 /// Nhãn tiếng Việt. Dùng lời thường, không hiện tên viết tắt của chuẩn.
 String levelLabel(ActivityLevel l) => switch (l) {
   ActivityLevel.inactive => 'Ít vận động',
@@ -133,7 +135,6 @@ String fmtExpiryMonth(String yyyyMm) {
   return '${parts[1]}/${parts[0]}';
 }
 
-/// Kiểm hợp lệ `MM/YYYY` (tháng `01..12`, năm 4 chữ số) và chuyển sang `YYYY-MM`.
 /// Ô hạn dùng `MM/YYYY`: chỉ nhận số, gõ đủ 2 số tháng thì tự thêm `/`.
 /// Số đầu từ 2 đến 9 chỉ có thể là tháng một chữ số nên thêm `0` phía trước (`8` thành `08/`).
 /// Xóa lùi qua dấu `/` thì không thêm lại.
@@ -159,14 +160,4 @@ class ExpiryMonthInputFormatter extends TextInputFormatter {
       selection: TextSelection.collapsed(offset: text.length),
     );
   }
-}
-
-({bool ok, String? yyyyMm}) parseExpiryMmYyyy(String raw) {
-  final t = raw.trim();
-  if (t.isEmpty) return (ok: true, yyyyMm: null);
-  final m = RegExp(r'^(\d{2})/(\d{4})$').firstMatch(t);
-  if (m == null) return (ok: false, yyyyMm: null);
-  final month = int.parse(m.group(1)!);
-  if (month < 1 || month > 12) return (ok: false, yyyyMm: null);
-  return (ok: true, yyyyMm: '${m.group(2)}-${m.group(1)}');
 }

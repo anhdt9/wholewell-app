@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
-import '../../product_detail_screen.dart';
+import '../../../routing/app_router.dart';
 import '../view_models/scheduled_dose_actions.dart';
 
 /// [onNewUlFlags]: gọi trước khi hiện phản hồi khi lần ghi làm vượt giới hạn an toàn (lần ghi từ thông báo).
@@ -68,16 +69,15 @@ Future<void> logScheduledDose(
         if (onNewUlFlags != null && feedback.newUlFlags.isNotEmpty) await onNewUlFlags();
         if (!context.mounted) return;
         final doseId = feedback.savedDoseId;
+        final router = GoRouter.maybeOf(context);
         await presentFoodFeedback(
           context,
           feedback: feedback,
           pack: pack,
           onUndo: doseId == null ? null : () => unawaited(actions.undo.execute(doseId)),
-          onAddBox: product == null
+          onAddBox: product == null || router == null
               ? null
-              : () =>
-                    Navigator.of(context)
-                        .push(MaterialPageRoute<void>(builder: (_) => ProductBoxesScreen(product: product))),
+              : () => unawaited(router.push<void>(AppRoutes.productBoxes(product.id))),
         );
         return;
     }

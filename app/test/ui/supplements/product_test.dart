@@ -1,0 +1,231 @@
+// Chi tiết sản phẩm, Quản lý hộp, Thông tin sản phẩm (PR 6.7a): ViewModel và màn, dùng bản giả repository. Luồng thật
+// (thêm sản phẩm, đặt lịch, lưu trữ) nằm ở test/schedule_reminders_test.dart, test/label_scan_inventory_test.dart.
+import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:journal_db/models.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/ui/supplements/view_models/product_boxes_view_model.dart';
+import 'package:wholewell/ui/supplements/view_models/product_detail_view_model.dart';
+import 'package:wholewell/ui/supplements/view_models/product_info_view_model.dart';
+import 'package:wholewell/ui/supplements/widgets/product_boxes_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
+
+import '../../../testing/fakes/fake_dsld_repository.dart';
+import '../../../testing/fakes/fake_schedule_repositories.dart';
+import '../../../testing/fakes/fake_settings_repository.dart';
+import '../../helpers/pump_app.dart';
+
+final _now = DateTime(2026, 11, 29, 10);
+final _today = dayKey(_now);
+
+const _zinc = Product(4, 'Kẽm 15', CountUnit.tablet, 1, barcode: '0123');
+
+const _ingredient = ProductIngredient(
+  id: 1,
+  productId: 4,
+  nutrientId: 'zinc',
+  freeName: null,
+  form: 'unknown',
+  amountPerServing: 15,
+  unit: 'mg',
+  labelAmount: 15,
+  labelUnit: 'mg',
+  isCompound: false,
+  origin: IngredientOrigin.manual,
+  confirmed: true,
+);
+
+ProductDetail _detail({List<StockBox> boxes = const []}) =>
+    ProductDetail(product: _zinc, ingredients: const [_ingredient], boxes: boxes);
+
+const _label = DsldProductDetail(
+  dsldId: 1,
+  barcode: '0123',
+  productName: 'Zinc 15',
+  brandName: 'Test',
+  servingSize: '1 Tablet(s)',
+  supplementForm: 'Tablet',
+  netContents: '60 Tablet(s)',
+  suggestedUse: 'Uống 1 viên mỗi ngày.',
+  otherIngredients: '',
+  facts: [],
+);
+
+ProductDetailViewModel _detailVm(FakeSupplementRepository supplements, FakeScheduleRepository schedules) {
+  final vm = ProductDetailViewModel(
+    productId: 4,
+    supplements: supplements,
+    schedules: schedules,
+    settings: FakeSettingsRepository(SettingsData.empty),
+    dsld: FakeDsldRepository({'0123': _label}),
+    pack: testPack,
+  );
+  addTearDown(vm.dispose);
+  return vm;
+}
+
+ProductInfoInput _input({
+  String name = 'Kẽm',
+  String ups = '1',
+  String box = '',
+  String expiry = '',
+  String barcode = '',
+}) => (
+  name: name,
+  barcode: barcode,
+  countUnit: CountUnit.tablet,
+  unitsPerServing: ups,
+  boxRemaining: box,
+  boxExpiry: expiry,
+);
+
+void main() {
+  test('Thông tin sản phẩm: kiểm ô nhập; thêm mới trả mã; sửa không kiểm hộp; lỗi ghi trả lỗi', () async {
+    final repo = FakeSupplementRepository();
+    final create = ProductInfoViewModel(supplements: repo, ingredients: const []);
+    addTearDown(create.dispose);
+    expect(create.validate(_input(name: ' ')), ProductInfoError.nameRequired);
+    expect(create.validate(_input(ups: '0')), ProductInfoError.servingsInvalid);
+    expect(create.validate(_input(box: '-1')), ProductInfoError.boxRemainingNegative);
+    expect(create.validate(_input(box: '30', expiry: '13/2027')), ProductInfoError.expiryInvalid);
+    expect(create.validate(_input(box: '30', expiry: '05/2027')), isNull);
+
+    await create.save.execute(_input(name: ' Kẽm ', ups: '1,5', box: '30', expiry: '05/2027', barcode: ' 0123 '));
+    expect((create.save.result! as Ok<int?>).value, 100);
+    expect(repo.calls, ['addProduct:Kẽm:tablet:1.5:0123:0:30.0:2027-05']);
+
+    final edit = ProductInfoViewModel(supplements: repo, editing: _zinc);
+    addTearDown(edit.dispose);
+    expect(edit.validate(_input(box: '-1')), isNull);
+    await edit.save.execute(_input(name: 'Kẽm mới'));
+    expect((edit.save.result! as Ok<int?>).value, isNull);
+    expect(repo.calls.last, 'updateProduct:4:Kẽm mới:tablet:1.0:null');
+
+    repo.nextWriteError = const StorageException('đầy');
+    await edit.save.execute(_input());
+    expect(edit.save.error, isTrue);
+  });
+
+  test('Quản lý hộp: chia còn hạn và hết hạn theo tháng hiện tại; thêm, sửa, xóa hộp', () async {
+    await withClock(Clock.fixed(_now), () async {
+      final repo = FakeSupplementRepository()
+        ..setDetail(
+          _detail(boxes: const [StockBox(1, 4, 10, null), StockBox(2, 4, 5, '2026-10'), StockBox(3, 4, 20, '2026-11')]),
+        );
+      final vm = ProductBoxesViewModel(supplements: repo, productId: 4);
+      addTearDown(vm.dispose);
+      expect(vm.validBoxes.map((b) => b.id), [1, 3]);
+      expect(vm.expiredBoxes.map((b) => b.id), [2]);
+
+      await vm.saveBox.execute((box: null, remaining: 30, expiryMonth: '2027-01'));
+      await vm.saveBox.execute((box: const StockBox(1, 4, 10, null), remaining: 8, expiryMonth: null));
+      await vm.deleteBox.execute(2);
+      expect(repo.calls, ['addBox:4:30.0:2027-01', 'updateBox:1:8.0:null', 'deleteBox:2']);
+    });
+  });
+
+  test(
+    'Chi tiết sản phẩm: kho tính từ hộp khi chưa có trong danh sách, lịch hôm nay của sản phẩm, nhãn DSLD',
+    () async {
+      await withClock(Clock.fixed(_now), () async {
+        final supplements = FakeSupplementRepository()..setDetail(_detail(boxes: const [StockBox(1, 4, 12, null)]));
+        final schedules = FakeScheduleRepository()
+          ..setDay(_today, (
+            schedules: const [Schedule(1, 4, 480, 1, '2026-11-01', null), Schedule(2, 5, 480, 1, '2026-11-01', null)],
+            occurrences: const [],
+          ));
+        final vm = _detailVm(supplements, schedules);
+        await pumpEventQueue();
+        expect(vm.summary!.validRemaining, 12);
+        expect(vm.schedules.map((s) => s.id), [1]);
+        expect(vm.label?.suggestedUse, 'Uống 1 viên mỗi ngày.');
+        expect(vm.dayTimesConfirmed, isFalse);
+        expect(vm.createEditInfo()..dispose(), isA<ProductInfoViewModel>());
+
+        await vm.archive.execute();
+        await vm.saveIngredients.execute(const []);
+        expect(supplements.calls, ['archive:4', 'saveIngredients:4:0']);
+      });
+    },
+  );
+
+  testWidgets('màn Chi tiết sản phẩm: kho, thành phần, lịch, cách dùng trên nhãn; lưu trữ lỗi báo snack', (
+    tester,
+  ) async {
+    final supplements = FakeSupplementRepository()..setDetail(_detail(boxes: const [StockBox(1, 4, 12, null)]));
+    final schedules = FakeScheduleRepository()
+      ..setDay(dayKey(clock.now()), (
+        schedules: const [Schedule(1, 4, 480, 1, '2026-11-01', null)],
+        occurrences: const [],
+      ));
+    final vm = _detailVm(supplements, schedules);
+    await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
+    expect(find.text('Kẽm 15'), findsOneWidget);
+    expect(find.text('Còn 12 viên'), findsOneWidget);
+    expect(find.text('Thành phần mỗi khẩu phần (1)'), findsOneWidget);
+    expect(find.text('Lịch: mỗi ngày 1 viên lúc 08:00'), findsOneWidget);
+    expect(find.text('Thêm lịch'), findsOneWidget);
+    expect(find.text('Cách dùng trên nhãn'), findsOneWidget);
+
+    supplements.nextWriteError = const StorageException('lỗi');
+    await tester.tap(find.byType(PopupMenuButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lưu trữ sản phẩm'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lưu trữ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+    expect(find.text('Kẽm 15'), findsOneWidget);
+  });
+
+  testWidgets('màn Quản lý hộp: số còn lại âm báo lỗi; lưu hộp mới; lưu lỗi báo trong hộp thoại', (tester) async {
+    final repo = FakeSupplementRepository()..setDetail(_detail());
+    final vm = ProductBoxesViewModel(supplements: repo, productId: 4);
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, ProductBoxesScreen(viewModel: vm));
+    expect(find.text('Hộp: Kẽm 15'), findsOneWidget);
+    expect(find.text('Chưa có hộp nào.'), findsOneWidget);
+
+    await tester.tap(find.text('Thêm hộp'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '-2');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Số còn lại không được âm.'), findsOneWidget);
+
+    repo.nextWriteError = const StorageException('lỗi');
+    await tester.enterText(find.byType(TextField).first, '30');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Không lưu được hộp. Thử lại.'), findsOneWidget);
+
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['addBox:4:30.0:null']);
+    expect(find.text('Sửa hộp'), findsNothing);
+  });
+
+  testWidgets('màn Thông tin sản phẩm: thiếu tên báo lỗi; sửa lỗi ghi thì ở lại và báo', (tester) async {
+    final repo = FakeSupplementRepository();
+    final vm = ProductInfoViewModel(supplements: repo, editing: _zinc);
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, ProductInfoScreen(viewModel: vm));
+    expect(find.text('Sửa thông tin sản phẩm'), findsOneWidget);
+    expect(find.text('Hộp đang mở (tùy chọn)'), findsNothing);
+
+    await tester.enterText(find.byType(TextField).first, '');
+    await tester.tap(find.text('Lưu sản phẩm'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nhập tên sản phẩm.'), findsOneWidget);
+
+    repo.nextWriteError = const StorageException('lỗi');
+    await tester.enterText(find.byType(TextField).first, 'Kẽm mới');
+    await tester.tap(find.text('Lưu sản phẩm'));
+    await tester.pumpAndSettle();
+    expect(find.text('Không lưu được sản phẩm.'), findsOneWidget);
+    expect(repo.calls, isEmpty);
+  });
+}

@@ -16,6 +16,7 @@ import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/custom_food_repository.dart';
 import '../data/repositories/backup_repository.dart';
+import '../data/repositories/dsld_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -27,6 +28,7 @@ import '../platform/label_scanner.dart';
 import '../platform/notification_scheduler.dart';
 import '../platform/perf_probe.dart';
 import 'app_state_backup_repository.dart';
+import 'app_state_dsld_repository.dart';
 import 'app_state_food_repository.dart';
 import 'app_state_supplement_dose_repository.dart';
 import 'app_state_onboarding_repository.dart';
@@ -179,6 +181,9 @@ class AppState extends ChangeNotifier {
 
   /// Ghi lần uống bổ sung (PR 6.6b): lớp chuyển tiếp gọi lại `DiaryController` tới PR 6.9.
   late final SupplementDoseRepository supplementDoseRepository = AppStateSupplementDoseRepository(this);
+
+  /// Thư viện nhãn DSLD (PR 6.7a): lớp chuyển tiếp đọc thư viện `AppState` đã mở, tới PR 6.9.
+  late final DsldRepository dsldRepository = AppStateDsldRepository(this);
 
   DataStatus get status => session.status;
   SessionStage get stage => session.stage;

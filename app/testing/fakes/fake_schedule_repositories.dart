@@ -93,13 +93,96 @@ class FakeSupplementRepository implements SupplementRepository {
   FakeSupplementRepository([this.catalog = emptySupplementCatalog]);
 
   SupplementCatalog catalog;
+  final _details = <int, ProductDetail>{};
+  final _handles = <FakeHandle<Object?>>[];
+
+  /// Lỗi trả cho lần ghi kế tiếp.
+  Exception? nextWriteError;
+  final calls = <String>[];
+
+  /// Mã trả cho sản phẩm mới.
+  int nextProductId = 100;
+
+  /// Đặt chi tiết sản phẩm như khi bảng bị ghi; báo mọi người nghe.
+  void setDetail(ProductDetail detail) {
+    _details[detail.product.id] = detail;
+    _notifyAll();
+  }
+
+  void _notifyAll() {
+    for (final h in [..._handles]) {
+      h.onChange();
+    }
+  }
+
+  FakeHandle<V> _handle<V>(V Function() read, VoidCallback onChange) {
+    late final FakeHandle<V> h;
+    h = FakeHandle<V>(read, onChange, (_) => _handles.remove(h));
+    _handles.add(h);
+    return h;
+  }
 
   @override
   CacheHandle<SupplementCatalog> watchCatalog(VoidCallback onChange, {bool includeArchived = false}) =>
-      FakeHandle(() => catalog, onChange, (_) {});
+      _handle(() => catalog, onChange);
 
   @override
   Future<SupplementCatalog> readCatalog({bool includeArchived = false}) async => catalog;
+
+  @override
+  CacheHandle<ProductDetail?> watchProduct(int id, VoidCallback onChange) => _handle(() => _details[id], onChange);
+
+  Result<T> _write<T>(String call, T value) {
+    final e = nextWriteError;
+    if (e != null) {
+      nextWriteError = null;
+      return Result.error(e);
+    }
+    calls.add(call);
+    return Result.ok(value);
+  }
+
+  @override
+  Future<Result<int>> addProduct({
+    required String name,
+    required CountUnit countUnit,
+    required double unitsPerServing,
+    String? barcode,
+    required List<IngredientDraft> ingredients,
+    double? initialBoxRemaining,
+    String? initialBoxExpiryMonth,
+  }) async => _write(
+    'addProduct:$name:${countUnit.name}:$unitsPerServing:$barcode:${ingredients.length}:$initialBoxRemaining:'
+    '$initialBoxExpiryMonth',
+    nextProductId,
+  );
+
+  @override
+  Future<Result<void>> updateProduct(
+    int id, {
+    required String name,
+    required CountUnit countUnit,
+    required double unitsPerServing,
+    String? barcode,
+  }) async => _write('updateProduct:$id:$name:${countUnit.name}:$unitsPerServing:$barcode', null);
+
+  @override
+  Future<Result<void>> saveIngredients(int productId, List<IngredientDraft> items) async =>
+      _write('saveIngredients:$productId:${items.length}', null);
+
+  @override
+  Future<Result<void>> archiveProduct(int id) async => _write('archive:$id', null);
+
+  @override
+  Future<Result<void>> addBox(int productId, {required double remaining, String? expiryMonth}) async =>
+      _write('addBox:$productId:$remaining:$expiryMonth', null);
+
+  @override
+  Future<Result<void>> updateBox(int boxId, {required double remaining, String? expiryMonth}) async =>
+      _write('updateBox:$boxId:$remaining:$expiryMonth', null);
+
+  @override
+  Future<Result<void>> deleteBox(int boxId) async => _write('deleteBox:$boxId', null);
 
   @override
   Future<void> dispose() async {}

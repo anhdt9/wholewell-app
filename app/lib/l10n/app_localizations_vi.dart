@@ -1037,4 +1037,177 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reminderLater => 'Để sau';
+
+  @override
+  String get productInfoTitle => 'Thông tin sản phẩm';
+
+  @override
+  String get productInfoEditTitle => 'Sửa thông tin sản phẩm';
+
+  @override
+  String get productNameLabel => 'Tên sản phẩm *';
+
+  @override
+  String get productBarcodeLabel => 'Mã vạch (tùy chọn)';
+
+  @override
+  String get productCountUnitLabel => 'Đơn vị đếm';
+
+  @override
+  String get productUnitsPerServingLabel => 'Số đơn vị mỗi khẩu phần *';
+
+  @override
+  String get productOpenBoxTitle => 'Hộp đang mở (tùy chọn)';
+
+  @override
+  String get boxRemainingLabel => 'Số còn lại';
+
+  @override
+  String get boxExpiryLabel => 'Hạn dùng';
+
+  @override
+  String get expiryHint => 'MM/YYYY';
+
+  @override
+  String get productSave => 'Lưu sản phẩm';
+
+  @override
+  String get productNameRequired => 'Nhập tên sản phẩm.';
+
+  @override
+  String get productServingsInvalid => 'Số đơn vị mỗi khẩu phần phải lớn hơn 0.';
+
+  @override
+  String get boxRemainingNegative => 'Số còn lại không được âm.';
+
+  @override
+  String get expiryInvalid => 'Nhập hạn dùng theo tháng/năm (MM/YYYY), tháng từ 01 đến 12.';
+
+  @override
+  String get productSaveFailed => 'Không lưu được sản phẩm.';
+
+  @override
+  String get productDetailTitle => 'Chi tiết sản phẩm';
+
+  @override
+  String get productArchive => 'Lưu trữ sản phẩm';
+
+  @override
+  String get productArchiveBody => 'Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ.';
+
+  @override
+  String get productArchiveAction => 'Lưu trữ';
+
+  @override
+  String stockRemaining(String amount, String unit) {
+    return 'Còn $amount $unit';
+  }
+
+  @override
+  String get stockEmpty => 'Kho đã hết';
+
+  @override
+  String stockWithExpiry(String stock, String month) {
+    return '$stock · HSD $month';
+  }
+
+  @override
+  String stockExpired(String amount, String unit) {
+    return 'Đã hết hạn: $amount $unit';
+  }
+
+  @override
+  String stockBoxesHint(int count) {
+    return '$count hộp · Chạm để xem / thêm hộp';
+  }
+
+  @override
+  String productIngredientsTitle(int count) {
+    return 'Thành phần mỗi khẩu phần ($count)';
+  }
+
+  @override
+  String get ingredientOther => 'Chất khác';
+
+  @override
+  String get ingredientNoReference => 'Không có mức tham chiếu';
+
+  @override
+  String get ingredientUnknownForm => 'Chưa rõ dạng';
+
+  @override
+  String ingredientLabelAmount(String amount, String unit) {
+    return 'nhãn $amount $unit';
+  }
+
+  @override
+  String get productSuggestedUse => 'Cách dùng trên nhãn';
+
+  @override
+  String get productOtherIngredients => 'Thành phần khác (theo nhãn)';
+
+  @override
+  String get productEditIngredients => 'Sửa thành phần';
+
+  @override
+  String get productSchedules => 'Lịch uống';
+
+  @override
+  String get productNoSchedule => 'Chưa có lịch uống';
+
+  @override
+  String productScheduleLine(String amount, String unit, String time) {
+    return 'Lịch: mỗi ngày $amount $unit lúc $time';
+  }
+
+  @override
+  String get productSetSchedule => 'Đặt lịch';
+
+  @override
+  String get productAddSchedule => 'Thêm lịch';
+
+  @override
+  String get productLogDose => 'Ghi lần uống';
+
+  @override
+  String boxesTitle(String name) {
+    return 'Hộp: $name';
+  }
+
+  @override
+  String get boxAdd => 'Thêm hộp';
+
+  @override
+  String get boxEdit => 'Sửa hộp';
+
+  @override
+  String boxRemainingUnit(String unit) {
+    return 'Số còn lại ($unit)';
+  }
+
+  @override
+  String get boxExpiryOptional => 'Hạn dùng (tùy chọn)';
+
+  @override
+  String get boxDeleteFailed => 'Không xóa được hộp. Thử lại.';
+
+  @override
+  String get boxSaveFailed => 'Không lưu được hộp. Thử lại.';
+
+  @override
+  String get boxesValid => 'Còn hạn';
+
+  @override
+  String get boxesExpired => 'Đã hết hạn';
+
+  @override
+  String get boxNoExpiry => 'Không ghi hạn dùng';
+
+  @override
+  String boxExpiry(String month) {
+    return 'HSD $month';
+  }
+
+  @override
+  String get boxesEmpty => 'Chưa có hộp nào.';
 }
