@@ -207,10 +207,16 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `lib/data/services/background_host.dart`: `BackgroundHost<T>` giữ một đối tượng sống trong isolate nền, chạy lời gọi (closure tạo ở hàm top-level) và trả kết quả; lỗi trong isolate ném lại với đúng kiểu (vd. `FoodLibraryIntegrityException`), lỗi không gửi được thì đổi thành `StateError`.
     - `lib/data/services/library_isolates.dart`: `IsolateFoodLibraryRepository`, `IsolateDsldLibraryRepository` (cùng interface của package): kiểm SHA-256, mở SQLite chỉ đọc, tìm FTS, lấy chi tiết chạy ở isolate nền; giải nén vẫn qua asset store (phần nặng đã ở `Isolate.run`); `computeLines` chạy tại chỗ. `main.dart` dùng hai bản này; hai package thư viện không đổi.
     - Test `test/data/services/library_isolates_test.dart` (3 test, CSDL mẫu thật): chạy ở isolate, lỗi giữ kiểu, sai SHA-256, tìm, mã vạch, chi tiết. Thêm `sqlite3` vào `dev_dependencies` của app để dựng CSDL mẫu.
-40. **Màn Hôm nay không chờ thư viện món (chủ dự án duyệt 29/11/2026, đề xuất từ PR 0e)** (nhánh `perf/today-without-food-library`):
+40. **Màn Hôm nay không chờ thư viện món (chủ dự án duyệt 29/11/2026, đề xuất từ PR 0e)** (**PR #67 đã gộp** 29/11/2026, CI qua):
     - `AppState._prepareLibrariesAndReload` chỉ chờ dữ liệu nhật ký; thư viện món mở song song (DSLD vẫn mở sau như trước). `DiaryController.foodLibraryOpening`: tìm món, lấy món, ghi món thư viện, ghi lại món gần đây, sửa món chờ thư viện mở xong, không trả danh sách rỗng.
     - Test `test/state/startup_food_library_test.dart`: khởi động xong khi thư viện chưa mở; tìm món lúc đó chờ thư viện.
     - Đo trên S24 Ultra (profile, 10 lần, cùng dữ liệu): tới Hôm nay trung vị 573,5 → 414 ms (p90 584 → 438); UI không bị chặn > 50 ms; `docs/perf/2026-11-29-today-without-food-library.json`.
+41. **Thử `go_router` (PR 5b, không đổi app)** (nhánh `trial/go-router`): thêm `go_router` 18.1.4 (đã dùng `material_ui`, `cupertino_ui`, không kéo `flutter/material`); `test/routing/go_router_assumptions_test.dart` (5 test, giữ làm test canh cho PR 5c):
+    - `GlobalMaterialLocalizations.delegates` của `material_ui` với `locale: vi`: bộ chọn ngày hiện "Chọn ngày", "Huỷ".
+    - Builder của route chạy lại (đổi tham số query, dựng lại app) thì `ChangeNotifierProvider(create:)` vẫn chỉ tạo ViewModel một lần; `refreshListenable` bắn mà redirect không đổi thì builder không chạy lại.
+    - Route có tham số: có `ValueKey` thì đổi tham số tạo ViewModel mới; không có thì giữ ViewModel cũ (đúng như cảnh báo ở 3.2).
+    - Redirect theo trạng thái phiên với `refreshListenable`: phiên đổi thì router tự chuyển màn.
+    - Kết luận: giả định của PR 5c đúng; PR 5c cần chủ dự án duyệt việc đổi chữ bộ chọn ngày, giờ sang tiếng Việt.
 
 ## Để sau MVP (giai đoạn 2)
 
