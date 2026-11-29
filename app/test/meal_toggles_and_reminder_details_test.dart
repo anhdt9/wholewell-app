@@ -7,7 +7,6 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
-import 'package:wholewell/ui/edit_food_screen.dart';
 import 'package:wholewell/ui/edit_schedule_screen.dart';
 import 'package:wholewell/ui/label_food_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
@@ -157,7 +156,7 @@ void main() {
       );
       await state.diary.reload();
       final oldEntry = state.diary.todayFoods.singleWhere((e) => e.id == entryId);
-      await pumpApp(tester, state, EditFoodScreen(entry: oldEntry));
+      await pumpApp(tester, state, testEditFoodScreen(state, oldEntry));
       expect(find.text('Sáng'), findsOneWidget);
       expect(find.text('Trưa'), findsOneWidget);
       expect(find.text('Tối'), findsNothing);

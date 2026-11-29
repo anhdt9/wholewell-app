@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state/app_scope.dart';
 import '../state/diary_controller.dart';
-import '../state/label_food_builder.dart';
+import '../domain/label_food_builder.dart';
 import 'common/common_widgets.dart';
 import 'common/food_feedback_sheet.dart';
 import 'labels.dart';

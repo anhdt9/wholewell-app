@@ -51,6 +51,56 @@ class AppStateFoodRepository implements FoodRepository {
   @override
   Future<Result<void>> archiveCustomFood(int id) => writeJournal(_app.journalDb, (j) => j.archiveCustomFood(id));
 
+  @override
+  FoodPortionPreview previewLibraryFood(FoodDetail food, {required double grams}) =>
+      LabelFoodBuilder.previewLibraryFood(food, grams: grams, pack: _app.pack, foodLibrary: _app.foodLibrary);
+
+  @override
+  Future<Result<FoodLogFeedback>> recordLibraryFood({
+    required FoodDetail food,
+    required String portionUnit,
+    required double portionQty,
+    required double grams,
+    required Meal meal,
+    required DateTime at,
+  }) => _guard(
+    () => _app.diary.recordLibraryFood(
+      food: food,
+      portionUnit: portionUnit,
+      portionQty: portionQty,
+      grams: grams,
+      meal: meal,
+      at: at,
+    ),
+  );
+
+  @override
+  Future<Result<FoodLogFeedback>> recordCustomFood(
+    CustomFood custom, {
+    required double usedQty,
+    required Meal meal,
+    required DateTime at,
+  }) => _guard(() => _app.diary.recordCustomFood(custom, usedQty: usedQty, meal: meal, at: at));
+
+  @override
+  Future<Result<FoodLogFeedback>> updateLoggedFood(
+    FoodEntry old, {
+    required double newQty,
+    String? newPortionUnit,
+    double? newGramsIfLibrary,
+    required Meal newMeal,
+    required DateTime newAt,
+  }) => _guard(
+    () => _app.diary.updateLoggedFood(
+      old,
+      newQty: newQty,
+      newPortionUnit: newPortionUnit,
+      newGramsIfLibrary: newGramsIfLibrary,
+      newMeal: newMeal,
+      newAt: newAt,
+    ),
+  );
+
   static Future<Result<T>> _guard<T>(Future<T> Function() action) async {
     try {
       return Result.ok(await action());

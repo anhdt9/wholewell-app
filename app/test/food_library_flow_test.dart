@@ -8,7 +8,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
-import 'package:wholewell/ui/food_portion_screen.dart';
+import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/ui/label_food_screen.dart';
 
 import 'helpers/pump_app.dart';

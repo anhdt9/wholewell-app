@@ -1290,6 +1290,132 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{nameEn} · {portion}'**
   String addFoodLibrarySubtitle(String nameEn, String portion);
+
+  /// Nút lưu chung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu'**
+  String get saveAction;
+
+  /// Khẩu phần: món đã lưu hỏng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được số liệu của món đã lưu này. Hãy nhập lại món theo nhãn.'**
+  String get portionReadFailed;
+
+  /// Khẩu phần, Sửa món: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khẩu phần'**
+  String get portionHeader;
+
+  /// Khẩu phần: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số lượng'**
+  String get portionQuantity;
+
+  /// Khẩu phần: chọn theo gram.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gram'**
+  String get portionGram;
+
+  /// Khẩu phần: quy ra gram.
+  ///
+  /// In vi, this message translates to:
+  /// **'(= {grams} g)'**
+  String portionGrams(String grams);
+
+  /// Khẩu phần: lưu ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ đường bổ sung (nguồn dữ liệu không tách riêng).'**
+  String get portionSugarUnknown;
+
+  /// Khẩu phần: lưu ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Folate tổng, chưa tách riêng phần tăng cường.'**
+  String get portionFolateNote;
+
+  /// Khẩu phần: lưu ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Niacin tăng cường chưa tách riêng khỏi thực phẩm.'**
+  String get portionNiacinNote;
+
+  /// Đứng trước số kcal ước tính.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoảng '**
+  String get kcalApproxPrefix;
+
+  /// Đứng sau số kcal.
+  ///
+  /// In vi, this message translates to:
+  /// **' kcal'**
+  String get kcalSuffix;
+
+  /// Khẩu phần: đạm, béo, bột đường.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đạm {protein} g · Béo {fat} g · Bột đường {carb} g'**
+  String previewMacros(String protein, String fat, String carb);
+
+  /// Khẩu phần: đường bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường bổ sung: {grams} g'**
+  String previewAddedSugar(String grams);
+
+  /// Khẩu phần: đường tổng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường tổng: {grams} g'**
+  String previewTotalSugar(String grams);
+
+  /// Sửa món: hỏi xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa “{name}” khỏi nhật ký?'**
+  String editDeleteTitle(String name);
+
+  /// Sửa món: đã xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xóa {name}'**
+  String editDeleted(String name);
+
+  /// Sửa món: lưu ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Món không còn trong thư viện hiện tại; chỉnh số lượng sẽ nhân theo tỷ lệ cũ.'**
+  String get editMissingFromLibrary;
+
+  /// Sửa món: tiêu đề chọn bữa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa'**
+  String get editMeal;
+
+  /// Sửa món: dòng ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get editDate;
+
+  /// Sửa món: dòng giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ'**
+  String get editTime;
+
+  /// Sửa món: nút xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa khỏi nhật ký'**
+  String get editDeleteFromDiary;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

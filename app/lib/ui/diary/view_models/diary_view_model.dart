@@ -12,25 +12,30 @@ import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import '../../../data/repositories/food_repository.dart';
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
+import '../../food/view_models/edit_food_view_model.dart';
 
 class DiaryViewModel extends ChangeNotifier {
   DiaryViewModel({
     required ViewedDayRepository viewedDay,
     required JournalDayRepository journalDay,
     required SettingsRepository settings,
+    required FoodRepository food,
     required this.pack,
   }) : _viewedDay = viewedDay,
        _journalDay = journalDay,
+       _food = food,
        _settingsRepo = settings {
     deletes = Command0(_flushDeletes);
   }
 
   final ViewedDayRepository _viewedDay;
   final JournalDayRepository _journalDay;
+  final FoodRepository _food;
   final SettingsRepository _settingsRepo;
 
   /// Gói dữ liệu: tên hoạt động, MET để tính calo buổi tập.
@@ -91,6 +96,10 @@ class DiaryViewModel extends ChangeNotifier {
     for (final w in _data.workouts)
       if (!_hiddenWorkouts.contains(w.id)) w,
   ];
+
+  /// ViewModel của màn Sửa món (màn hủy khi đóng).
+  EditFoodViewModel createEditFood(FoodEntry entry) =>
+      EditFoodViewModel(food: _food, settings: _settingsRepo, entry: entry);
 
   /// Tên hoạt động theo gói (chưa có thì mã hoạt động).
   String activityName(String code) => pack.activities[code]?.nameVi ?? code;

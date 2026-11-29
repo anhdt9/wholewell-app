@@ -8,7 +8,7 @@ import '../../add_supplement_screen.dart';
 import '../../add_workout_screen.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
-import '../../edit_food_screen.dart';
+import '../../food/widgets/edit_food_screen.dart';
 import '../../labels.dart';
 import '../../water_log_screen.dart';
 import '../view_models/diary_view_model.dart';
@@ -110,8 +110,14 @@ class _DiaryScreenState extends State<DiaryScreen> {
     void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
     Future<void> editFood(FoodEntry f) async {
-      final fb = await Navigator.of(context)
-          .push<FoodLogFeedback>(MaterialPageRoute(builder: (_) => EditFoodScreen(entry: f)));
+      final editVm = vm.createEditFood(f);
+      final FoodLogFeedback? fb;
+      try {
+        fb = await Navigator.of(context)
+            .push<FoodLogFeedback>(MaterialPageRoute(builder: (_) => EditFoodScreen(viewModel: editVm)));
+      } finally {
+        editVm.dispose();
+      }
       if (fb != null && context.mounted) {
         await presentFoodFeedback(context, feedback: fb, pack: vm.pack);
       }

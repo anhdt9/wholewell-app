@@ -10,7 +10,6 @@ import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/log_sheet.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
-import 'package:wholewell/ui/food_portion_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
 import 'package:wholewell/ui/supplements_screen.dart';
@@ -61,7 +60,7 @@ void main() {
     await pumpApp(
       tester,
       state,
-      FoodPortionScreen.library(food: food, initialMeal: Meal.lunch, initialAt: DateTime(2026, 11, 27, 12, 0)),
+      testPortionScreen(state, food: food, initialMeal: Meal.lunch, initialAt: DateTime(2026, 11, 27, 12, 0)),
     );
 
     expect(find.descendant(of: find.byType(SurfaceCard), matching: find.byType(AnimatedSwitcher)), findsOneWidget);

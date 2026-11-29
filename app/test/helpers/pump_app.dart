@@ -24,6 +24,10 @@ import 'package:wholewell/state/app_scope.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
 import 'package:wholewell/ui/food/view_models/add_food_view_model.dart';
+import 'package:wholewell/ui/food/view_models/edit_food_view_model.dart';
+import 'package:wholewell/ui/food/view_models/food_portion_view_model.dart';
+import 'package:wholewell/ui/food/widgets/edit_food_screen.dart';
+import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/onboarding/view_models/onboarding_view_model.dart';
@@ -166,6 +170,7 @@ DiaryViewModel testDiaryViewModel(AppState state) {
     viewedDay: state.viewedDay,
     journalDay: state.journalDayRepository,
     settings: state.settingsRepository,
+    food: state.foodRepository,
     pack: state.pack,
   );
   addTearDown(vm.dispose);
@@ -182,6 +187,42 @@ AddFoodViewModel testAddFoodViewModel(AppState state) {
   );
   addTearDown(vm.dispose);
   return vm;
+}
+
+/// Màn Chọn khẩu phần cho món thư viện ([food]) hoặc món đã lưu ([custom]), ViewModel đọc repository của [state].
+FoodPortionScreen testPortionScreen(
+  AppState state, {
+  FoodDetail? food,
+  CustomFood? custom,
+  required Meal initialMeal,
+  required DateTime initialAt,
+}) {
+  final vm = custom != null
+      ? FoodPortionViewModel.custom(
+          food: state.foodRepository,
+          settings: state.settingsRepository,
+          pack: state.pack,
+          custom: custom,
+          meal: initialMeal,
+          at: initialAt,
+        )
+      : FoodPortionViewModel.library(
+          food: state.foodRepository,
+          settings: state.settingsRepository,
+          pack: state.pack,
+          detail: food!,
+          meal: initialMeal,
+          at: initialAt,
+        );
+  addTearDown(vm.dispose);
+  return FoodPortionScreen(viewModel: vm);
+}
+
+/// Màn Sửa món, ViewModel đọc repository của [state].
+EditFoodScreen testEditFoodScreen(AppState state, FoodEntry entry) {
+  final vm = EditFoodViewModel(food: state.foodRepository, settings: state.settingsRepository, entry: entry);
+  addTearDown(vm.dispose);
+  return EditFoodScreen(viewModel: vm);
 }
 
 /// Màn chính với ViewModel của các tab đã chuyển sang MVVM.

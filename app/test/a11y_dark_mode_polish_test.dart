@@ -12,7 +12,6 @@ import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/log_sheet.dart';
 import 'package:wholewell/ui/confirm_ingredients_screen.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
-import 'package:wholewell/ui/food_portion_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/nutrient_detail_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
@@ -189,7 +188,7 @@ void main() {
       await pumpApp(
         tester,
         state,
-        FoodPortionScreen.library(food: food, initialMeal: Meal.breakfast, initialAt: DateTime(2026, 11, 27, 7, 30)),
+        testPortionScreen(state, food: food, initialMeal: Meal.breakfast, initialAt: DateTime(2026, 11, 27, 7, 30)),
         brightness: Brightness.dark,
         textScale: 2.0,
       );

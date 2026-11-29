@@ -9,10 +9,12 @@ import 'package:flutter/foundation.dart';
 import 'package:food_library/food_library.dart';
 import 'package:journal_db/models.dart';
 
+import '../../domain/label_food_builder.dart';
 import '../../domain/models/food_log_feedback.dart';
 
 export 'package:food_library/food_library.dart' show FoodDetail, FoodSummary;
 
+export '../../domain/label_food_builder.dart' show FoodPortionPreview;
 export '../../domain/models/food_log_feedback.dart';
 
 /// Báo người nghe khi trạng thái thư viện món đổi (mở xong hoặc hỏng).
@@ -39,4 +41,35 @@ abstract interface class FoodRepository implements Listenable {
 
   /// Bỏ lưu món tự tạo khỏi danh sách (món đã ghi giữ nguyên).
   Future<Result<void>> archiveCustomFood(int id);
+
+  /// Dinh dưỡng xem trước của [grams] gam món thư viện (cùng cách tính với lúc ghi).
+  FoodPortionPreview previewLibraryFood(FoodDetail food, {required double grams});
+
+  /// Ghi món thư viện với khẩu phần đã chọn.
+  Future<Result<FoodLogFeedback>> recordLibraryFood({
+    required FoodDetail food,
+    required String portionUnit,
+    required double portionQty,
+    required double grams,
+    required Meal meal,
+    required DateTime at,
+  });
+
+  /// Ghi món đã lưu với số lượng [usedQty] theo đơn vị trên nhãn.
+  Future<Result<FoodLogFeedback>> recordCustomFood(
+    CustomFood custom, {
+    required double usedQty,
+    required Meal meal,
+    required DateTime at,
+  });
+
+  /// Sửa món đã ghi (khẩu phần, bữa, ngày giờ).
+  Future<Result<FoodLogFeedback>> updateLoggedFood(
+    FoodEntry old, {
+    required double newQty,
+    String? newPortionUnit,
+    double? newGramsIfLibrary,
+    required Meal newMeal,
+    required DateTime newAt,
+  });
 }

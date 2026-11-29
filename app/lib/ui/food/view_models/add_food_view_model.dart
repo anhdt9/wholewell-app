@@ -16,6 +16,8 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
 import '../../../domain/meal_times.dart';
+import 'edit_food_view_model.dart';
+import 'food_portion_view_model.dart';
 
 export '../../../data/repositories/food_repository.dart' show FoodDetail, FoodLogFeedback, FoodSummary;
 
@@ -26,6 +28,7 @@ class AddFoodViewModel extends ChangeNotifier {
     required ViewedDayRepository viewedDay,
     required this.pack,
   }) : _food = food,
+       _settingsRepo = settings,
        _viewedDay = viewedDay {
     _settings = settings.watch(_onSettings);
     _food.addListener(notifyListeners);
@@ -39,6 +42,7 @@ class AddFoodViewModel extends ChangeNotifier {
   }
 
   final FoodRepository _food;
+  final SettingsRepository _settingsRepo;
 
   /// Gói dữ liệu (phản hồi sau khi ghi).
   final ReferencePack pack;
@@ -103,6 +107,30 @@ class AddFoodViewModel extends ChangeNotifier {
 
   /// Giờ ghi mặc định cho bữa đang chọn của ngày đang xem.
   DateTime defaultAt() => defaultAtFor(day, _meal, settings: dayTimes);
+
+  /// ViewModel của màn Chọn khẩu phần cho món thư viện (màn hủy khi đóng).
+  FoodPortionViewModel createLibraryPortion(FoodDetail detail) => FoodPortionViewModel.library(
+    food: _food,
+    settings: _settingsRepo,
+    pack: pack,
+    detail: detail,
+    meal: _meal,
+    at: defaultAt(),
+  );
+
+  /// ViewModel của màn Chọn khẩu phần cho món đã lưu (màn hủy khi đóng).
+  FoodPortionViewModel createCustomPortion(CustomFood custom) => FoodPortionViewModel.custom(
+    food: _food,
+    settings: _settingsRepo,
+    pack: pack,
+    custom: custom,
+    meal: _meal,
+    at: defaultAt(),
+  );
+
+  /// ViewModel của màn Sửa món (mở từ phản hồi sau khi ghi; màn hủy khi đóng).
+  EditFoodViewModel createEditFood(FoodEntry entry) =>
+      EditFoodViewModel(food: _food, settings: _settingsRepo, entry: entry);
 
   /// Gõ tìm: đợi 120 ms sau lần gõ cuối rồi mới tìm.
   void search(String value) {

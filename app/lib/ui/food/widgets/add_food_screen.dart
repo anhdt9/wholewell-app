@@ -11,11 +11,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
-import '../../edit_food_screen.dart';
-import '../../food_portion_screen.dart';
 import '../../label_food_screen.dart';
 import '../../labels.dart';
 import '../view_models/add_food_view_model.dart';
+import '../view_models/food_portion_view_model.dart';
+import 'edit_food_screen.dart';
+import 'food_portion_screen.dart';
 
 class AddFoodScreen extends StatefulWidget {
   const AddFoodScreen({super.key, required this.viewModel});
@@ -74,9 +75,15 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 _ => null,
               };
               if (entry != null && nav.mounted) {
-                final editFb = await nav.push<FoodLogFeedback>(
-                  MaterialPageRoute(builder: (_) => EditFoodScreen(entry: entry)),
-                );
+                final editVm = vm.createEditFood(entry);
+                final FoodLogFeedback? editFb;
+                try {
+                  editFb = await nav.push<FoodLogFeedback>(
+                    MaterialPageRoute(builder: (_) => EditFoodScreen(viewModel: editVm)),
+                  );
+                } finally {
+                  editVm.dispose();
+                }
                 if (editFb != null && nav.mounted) {
                   await presentFoodFeedback(nav.context, feedback: editFb, pack: pack);
                 }
@@ -114,20 +121,22 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       AppFeedback.showSnack(context, l10n.addFoodReadFailed);
       return;
     }
-    final fb = await Navigator.of(context).push<FoodLogFeedback>(
-      MaterialPageRoute(
-        builder: (_) => FoodPortionScreen.library(food: detail, initialMeal: _vm.meal, initialAt: _vm.defaultAt()),
-      ),
-    );
-    if (fb != null) await _finishWithFeedback(fb);
+    await _openPortion(_vm.createLibraryPortion(detail));
   }
 
   Future<void> _openCustomPortion(CustomFood c) async {
-    final fb = await Navigator.of(context).push<FoodLogFeedback>(
-      MaterialPageRoute(
-        builder: (_) => FoodPortionScreen.custom(custom: c, initialMeal: _vm.meal, initialAt: _vm.defaultAt()),
-      ),
-    );
+    await _openPortion(_vm.createCustomPortion(c));
+  }
+
+  /// Màn Chọn khẩu phần dùng ViewModel riêng, hủy khi màn đóng.
+  Future<void> _openPortion(FoodPortionViewModel portionVm) async {
+    final FoodLogFeedback? fb;
+    try {
+      fb = await Navigator.of(context)
+          .push<FoodLogFeedback>(MaterialPageRoute(builder: (_) => FoodPortionScreen(viewModel: portionVm)));
+    } finally {
+      portionVm.dispose();
+    }
     if (fb != null) await _finishWithFeedback(fb);
   }
 

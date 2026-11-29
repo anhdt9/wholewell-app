@@ -16,7 +16,7 @@ import '../domain/meal_times.dart' as meal_times;
 import '../domain/models/food_log_feedback.dart';
 import '../domain/use_cases/daily_report_use_case.dart';
 import '../domain/use_cases/schedule_safety_use_case.dart';
-import 'label_food_builder.dart';
+import '../domain/label_food_builder.dart';
 
 export '../data/repositories/journal_day_repository.dart' show DayJournalData;
 export '../domain/models/food_log_feedback.dart';

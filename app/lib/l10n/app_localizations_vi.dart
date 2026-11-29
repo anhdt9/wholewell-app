@@ -662,4 +662,79 @@ class AppLocalizationsVi extends AppLocalizations {
   String addFoodLibrarySubtitle(String nameEn, String portion) {
     return '$nameEn · $portion';
   }
+
+  @override
+  String get saveAction => 'Lưu';
+
+  @override
+  String get portionReadFailed => 'Không đọc được số liệu của món đã lưu này. Hãy nhập lại món theo nhãn.';
+
+  @override
+  String get portionHeader => 'Khẩu phần';
+
+  @override
+  String get portionQuantity => 'Số lượng';
+
+  @override
+  String get portionGram => 'Gram';
+
+  @override
+  String portionGrams(String grams) {
+    return '(= $grams g)';
+  }
+
+  @override
+  String get portionSugarUnknown => 'Chưa rõ đường bổ sung (nguồn dữ liệu không tách riêng).';
+
+  @override
+  String get portionFolateNote => 'Folate tổng, chưa tách riêng phần tăng cường.';
+
+  @override
+  String get portionNiacinNote => 'Niacin tăng cường chưa tách riêng khỏi thực phẩm.';
+
+  @override
+  String get kcalApproxPrefix => 'Khoảng ';
+
+  @override
+  String get kcalSuffix => ' kcal';
+
+  @override
+  String previewMacros(String protein, String fat, String carb) {
+    return 'Đạm $protein g · Béo $fat g · Bột đường $carb g';
+  }
+
+  @override
+  String previewAddedSugar(String grams) {
+    return 'Đường bổ sung: $grams g';
+  }
+
+  @override
+  String previewTotalSugar(String grams) {
+    return 'Đường tổng: $grams g';
+  }
+
+  @override
+  String editDeleteTitle(String name) {
+    return 'Xóa “$name” khỏi nhật ký?';
+  }
+
+  @override
+  String editDeleted(String name) {
+    return 'Đã xóa $name';
+  }
+
+  @override
+  String get editMissingFromLibrary => 'Món không còn trong thư viện hiện tại; chỉnh số lượng sẽ nhân theo tỷ lệ cũ.';
+
+  @override
+  String get editMeal => 'Bữa';
+
+  @override
+  String get editDate => 'Ngày';
+
+  @override
+  String get editTime => 'Giờ';
+
+  @override
+  String get editDeleteFromDiary => 'Xóa khỏi nhật ký';
 }
