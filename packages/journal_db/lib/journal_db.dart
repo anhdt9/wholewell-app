@@ -6,6 +6,7 @@ export 'src/connection.dart' show DbOpenException, DbOpenStage, dbCipher, dbLogS
 export 'src/db_files.dart';
 export 'src/drift_repository.dart';
 export 'src/intake.dart';
+export 'src/journal_change.dart' show JournalChange, JournalTables;
 export 'src/journal_database.dart' show ExecutorFactory, backgroundExecutor, sameIsolateExecutor;
 export 'src/key_store.dart';
 export 'src/models.dart';

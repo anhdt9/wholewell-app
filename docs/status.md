@@ -178,9 +178,14 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Kotlin: `ReminderScheduler` cài `ReminderHostApi` (thân từng hàm giữ nguyên), `LabelGenAiExtractor` cài `LabelAiHostApi`; `MainActivity` bỏ mọi `MethodChannel`. Trong `app/lib` không còn `MethodChannel` viết tay.
     - Dart: `AndroidNotificationScheduler` dùng Pigeon (giữ hàng đợi thao tác khi chưa có người nghe); `lib/data/services/label_ai_service.dart` (`LabelAiService`, bản Pigeon, bản giả), `MlKitOcrEngine` gọi AI qua service. Test kiểm toán thêm luật UI không import `data/`.
     - Thử trên S24 Ultra (29/11/2026): cài đè bản release, mở app: không có lỗi kênh (`channel-error`), không crash. Chưa thử chuông kêu thật: trên máy không có lịch nào bật nhắc; cần thử khi có lịch.
-33. **`BarcodeService` (PR 4b-2, không cần đặc tả, không đổi giao diện)** (nhánh `refactor/barcode-service`):
+33. **`BarcodeService` (PR 4b-2, không cần đặc tả, không đổi giao diện)** (**PR #60 đã gộp** 29/11/2026, CI qua):
     - `lib/data/services/barcode_service.dart`: `BarcodeService` (khung camera quét trực tiếp, nút quét một lần, tìm mã trong ảnh), bản thật `MobileScannerBarcodeService` (chuyển nguyên từ màn quét), bản giả `FakeBarcodeService` (nút "Quét mã vạch"). Bỏ `BarcodeScanner`, `FakeBarcodeScanner` trong `lib/platform/label_scanner.dart`.
     - `AppState.barcodeService` luôn có (app thật: bản `mobile_scanner`; test và nền tảng chưa hỗ trợ: bản giả). Màn quét không còn import `mobile_scanner`; danh sách vi phạm "UI gọi plugin nền tảng" của test kiểm toán còn trống.
+34. **Báo thay đổi theo bảng trong `journal_db` (PR 5a-1, không cần đặc tả, không đổi hành vi)** (nhánh `refactor/journal-changes`):
+    - `JournalRepository.changes` thành `Stream<JournalChange>` (`seq`, `tables`) và thêm `lastChangeSeq`; `seq` tăng đồng bộ trước khi phát; chỉ phát khi hàm ghi xong, ghi lỗi thì không phát. `JournalTables` (18 bảng, `all`), `JournalWrites` (tập bảng của từng hàm ghi, bản CSDL và bản bộ nhớ dùng chung). App chưa nghe `changes` (5a-2, 5a-3).
+    - Bản bộ nhớ: 11 hàm trả về sớm (vd. chưa đến hạn tăng tuổi, lịch đã kết thúc, hỏi hộp hết hạn) nay vẫn phát như bản CSDL.
+    - `test/journal_change_test.dart`: chạy đủ 46 hàm ghi trên CSDL thật với update hook (`Database.updatesSync`): mỗi lần ghi một sự kiện, `lastChangeSeq` đã tăng khi hàm trả về, không thiếu bảng (kể cả xóa theo khóa ngoại), gộp mọi ca thì không khai thừa; bản bộ nhớ báo giống hệt; ghi lỗi không phát. Đã thử khai thiếu, khai thừa: test bắt đúng.
+    - `test/write_rules_audit_test.dart`: cấm `WITHOUT ROWID`, `DELETE` không `WHERE`, `REPLACE` trong SQL của `journal_db` (update hook không thấy); hàm ghi nhiều câu lệnh phải nằm trong `db.transaction`. Đã thử chèn vi phạm: test bắt đúng.
 
 ## Để sau MVP (giai đoạn 2)
 
