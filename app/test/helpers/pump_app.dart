@@ -35,6 +35,7 @@ import 'package:wholewell/ui/schedule/view_models/edit_schedule_view_model.dart'
 import 'package:wholewell/ui/schedule/view_models/today_doses_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/edit_schedule_screen.dart';
 import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
+import 'package:wholewell/ui/supplements/view_models/supplements_view_model.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/onboarding/view_models/onboarding_view_model.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
@@ -277,8 +278,23 @@ EditFoodScreen testEditFoodScreen(AppState state, FoodEntry entry) {
 }
 
 /// Màn chính với ViewModel của các tab đã chuyển sang MVVM.
-HomeScreen testHomeScreen(AppState state) =>
-    HomeScreen(meViewModel: testMeViewModel(state), diaryViewModel: testDiaryViewModel(state));
+HomeScreen testHomeScreen(AppState state) => HomeScreen(
+  meViewModel: testMeViewModel(state),
+  diaryViewModel: testDiaryViewModel(state),
+  supplementsViewModel: testSupplementsViewModel(state),
+);
+
+/// ViewModel của tab Bổ sung đọc repository của [state] (như builder của route `/`); tự hủy sau test.
+SupplementsViewModel testSupplementsViewModel(AppState state) {
+  final vm = SupplementsViewModel(
+    supplements: state.supplementRepository,
+    schedules: state.scheduleRepository,
+    settings: state.settingsRepository,
+    pack: state.pack,
+  );
+  addTearDown(vm.dispose);
+  return vm;
+}
 
 /// `AppCoordinator` cho test không dựng cả app (đồng bộ nhắc giờ, vòng đời): router riêng, không gắn vào cây
 /// widget. Tự hủy sau test. Test dựng cả app thì dùng [coordinatorOf].

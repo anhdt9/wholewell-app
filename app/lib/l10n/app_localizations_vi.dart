@@ -1210,4 +1210,46 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get boxesEmpty => 'Chưa có hộp nào.';
+
+  @override
+  String get supplementsLoadFailed => 'Không tải được danh sách sản phẩm.';
+
+  @override
+  String get supplementsEmpty => 'Chưa có sản phẩm bổ sung nào.';
+
+  @override
+  String get supplementsAddProduct => 'Thêm sản phẩm';
+
+  @override
+  String get supplementsStock => 'Kho';
+
+  @override
+  String get stockLowPill => 'Sắp hết';
+
+  @override
+  String get scheduleNoticePill => 'Lưu ý lịch';
+
+  @override
+  String get scheduleOverLimitPill => 'Lịch vượt giới hạn';
+
+  @override
+  String get dsldSearchTitle => 'Tìm trong thư viện';
+
+  @override
+  String get dsldSearchHint => 'Tìm tên sản phẩm hoặc tên hãng...';
+
+  @override
+  String get dsldUnavailable => 'Thư viện nhãn tạm thời không khả dụng, vẫn dùng được chụp nhãn.';
+
+  @override
+  String get dsldSearchPrompt => 'Nhập tên sản phẩm hoặc tên hãng (tiếng Anh trên nhãn).';
+
+  @override
+  String get dsldNoResults => 'Không thấy kết quả phù hợp.';
+
+  @override
+  String get dsldScanLabel => 'Chụp ảnh bảng thành phần';
+
+  @override
+  String get dsldNotFoundScan => 'Không thấy sản phẩm? Chụp ảnh bảng thành phần';
 }

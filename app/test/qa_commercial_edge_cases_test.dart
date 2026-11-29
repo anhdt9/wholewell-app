@@ -10,7 +10,7 @@ import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/add_workout_screen.dart';
 import 'package:wholewell/ui/body_metrics_fields.dart';
-import 'package:wholewell/ui/supplements_screen.dart';
+import 'package:wholewell/ui/scan_product_screen.dart';
 import 'package:wholewell/ui/water_log_screen.dart';
 
 import 'helpers/pump_app.dart';

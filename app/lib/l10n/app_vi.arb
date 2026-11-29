@@ -1822,5 +1822,61 @@
   "boxesEmpty": "Chưa có hộp nào.",
   "@boxesEmpty": {
     "description": "Quản lý hộp: chưa có hộp."
+  },
+  "supplementsLoadFailed": "Không tải được danh sách sản phẩm.",
+  "@supplementsLoadFailed": {
+    "description": "Tab Bổ sung: đọc danh sách lỗi."
+  },
+  "supplementsEmpty": "Chưa có sản phẩm bổ sung nào.",
+  "@supplementsEmpty": {
+    "description": "Tab Bổ sung: chưa có sản phẩm."
+  },
+  "supplementsAddProduct": "Thêm sản phẩm",
+  "@supplementsAddProduct": {
+    "description": "Tab Bổ sung: nút thêm sản phẩm."
+  },
+  "supplementsStock": "Kho",
+  "@supplementsStock": {
+    "description": "Tab Bổ sung: nhóm kho."
+  },
+  "stockLowPill": "Sắp hết",
+  "@stockLowPill": {
+    "description": "Tab Bổ sung: nhãn sắp hết."
+  },
+  "scheduleNoticePill": "Lưu ý lịch",
+  "@scheduleNoticePill": {
+    "description": "Tab Bổ sung: nhãn có lưu ý theo lịch."
+  },
+  "scheduleOverLimitPill": "Lịch vượt giới hạn",
+  "@scheduleOverLimitPill": {
+    "description": "Tab Bổ sung: nhãn lịch vượt giới hạn an toàn."
+  },
+  "dsldSearchTitle": "Tìm trong thư viện",
+  "@dsldSearchTitle": {
+    "description": "Tìm DSLD: tiêu đề."
+  },
+  "dsldSearchHint": "Tìm tên sản phẩm hoặc tên hãng...",
+  "@dsldSearchHint": {
+    "description": "Tìm DSLD: gợi ý ô tìm."
+  },
+  "dsldUnavailable": "Thư viện nhãn tạm thời không khả dụng, vẫn dùng được chụp nhãn.",
+  "@dsldUnavailable": {
+    "description": "Tìm DSLD: thư viện chưa dùng được."
+  },
+  "dsldSearchPrompt": "Nhập tên sản phẩm hoặc tên hãng (tiếng Anh trên nhãn).",
+  "@dsldSearchPrompt": {
+    "description": "Tìm DSLD: chưa tìm."
+  },
+  "dsldNoResults": "Không thấy kết quả phù hợp.",
+  "@dsldNoResults": {
+    "description": "Tìm DSLD: không có kết quả."
+  },
+  "dsldScanLabel": "Chụp ảnh bảng thành phần",
+  "@dsldScanLabel": {
+    "description": "Tìm DSLD: nút quay lại chụp nhãn."
+  },
+  "dsldNotFoundScan": "Không thấy sản phẩm? Chụp ảnh bảng thành phần",
+  "@dsldNotFoundScan": {
+    "description": "Tìm DSLD: dòng cuối danh sách."
   }
 }

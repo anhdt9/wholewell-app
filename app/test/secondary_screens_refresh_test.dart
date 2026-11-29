@@ -12,7 +12,7 @@ import 'package:wholewell/ui/common/log_sheet.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
-import 'package:wholewell/ui/supplements_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -145,7 +145,13 @@ void main() {
     );
     await state.diary.addSchedule(pid!, 480, 1, validFrom: dayKey(state.day));
 
-    await pumpApp(tester, state, const Scaffold(body: SupplementsScreen()), brightness: Brightness.dark, settle: false);
+    await pumpApp(
+      tester,
+      state,
+      Scaffold(body: SupplementsScreen(viewModel: testSupplementsViewModel(state))),
+      brightness: Brightness.dark,
+      settle: false,
+    );
     // Dùng pump(Duration) thay vì pumpAndSettle khi LoadingSkeletonBox đang chạy animation lặp.
     expect(find.byType(LoadingSkeletonBox), findsWidgets);
     await tester.pump(const Duration(milliseconds: 120));
