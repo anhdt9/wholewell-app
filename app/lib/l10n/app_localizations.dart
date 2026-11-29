@@ -780,6 +780,234 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang tải và giải mã...'**
   String get driveDownloading;
+
+  /// Nút quay lại chung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại'**
+  String get backAction;
+
+  /// Lựa chọn Có.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có'**
+  String get yesAction;
+
+  /// Lựa chọn Không.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không'**
+  String get noAction;
+
+  /// Số bước onboarding.
+  ///
+  /// In vi, this message translates to:
+  /// **'{step}/{total}'**
+  String onbStep(int step, int total);
+
+  /// Ô tuổi: lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tuổi từ 1 đến 120.'**
+  String get onbAgeInvalid;
+
+  /// Hộp thoại khi không đồng ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'App cần đồng ý này để tính toán. Bạn có thể quay lại bất cứ lúc nào.'**
+  String get onbDeclineBody;
+
+  /// Hộp thoại không đồng ý: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về màn Chào mừng'**
+  String get onbGoWelcome;
+
+  /// Hộp thoại không đồng ý (nâng cấp): nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút đồng ý và xóa dữ liệu'**
+  String get onbWithdrawAndWipe;
+
+  /// Nâng cấp: tiêu đề bước điều kiện.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận điều kiện'**
+  String get onbEligibilityTitle;
+
+  /// Nâng cấp: tiêu đề bước đồng ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận đồng ý'**
+  String get onbConsentTitle;
+
+  /// Hồ sơ cơ thể: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get onbDone;
+
+  /// Hồ sơ cơ thể: ghi chú.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặc định hiện số calo; bạn có thể tắt trong Tôi → Hiển thị.'**
+  String get onbCaloriesHint;
+
+  /// Tên app trên Chào mừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'WholeWell'**
+  String get onbAppName;
+
+  /// Chào mừng: giới thiệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'So lượng vi chất bạn nạp từ bữa ăn và thực phẩm bổ sung với mức khuyến nghị.'**
+  String get onbTagline;
+
+  /// Chào mừng: cam kết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ để tham khảo, không thay lời khuyên của bác sĩ'**
+  String get onbCommitReference;
+
+  /// Chào mừng: cam kết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu chỉ nằm trên máy này, không gửi đi đâu'**
+  String get onbCommitOnDevice;
+
+  /// Chào mừng: cam kết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không cần mạng'**
+  String get onbCommitOffline;
+
+  /// Chào mừng: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu'**
+  String get onbStart;
+
+  /// Điều kiện: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục'**
+  String get onbContinue;
+
+  /// Điều kiện: giới thiệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vài câu để chọn mức tham chiếu phù hợp.'**
+  String get onbEligibilityIntro;
+
+  /// Điều kiện: ô tuổi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuổi'**
+  String get onbAge;
+
+  /// Điều kiện: câu hỏi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mang thai hoặc cho con bú?'**
+  String get onbPregnantQuestion;
+
+  /// Điều kiện: câu hỏi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng thuốc theo chỉ định của bác sĩ, hoặc có bệnh mạn tính (vd. thận, gan, tim, tiểu đường)?'**
+  String get onbCautionQuestion;
+
+  /// Chưa dùng được (nâng cấp): nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa toàn bộ dữ liệu'**
+  String get onbWipeAll;
+
+  /// Chưa dùng được: nội dung.
+  ///
+  /// In vi, this message translates to:
+  /// **'WholeWell hiện dành cho người từ 18 tuổi, không mang thai, không cho con bú. Hãy hỏi bác sĩ hoặc dược sĩ về dinh dưỡng và thực phẩm bổ sung.'**
+  String get onbNotEligible;
+
+  /// Chưa dùng được (nâng cấp): ghi chú.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trên máy vẫn còn dữ liệu cũ.'**
+  String get onbOldDataRemains;
+
+  /// Đồng ý: tiêu đề sheet đọc đầy đủ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin xử lý dữ liệu sức khỏe'**
+  String get onbConsentDetailsTitle;
+
+  /// Đồng ý: nội dung sheet đọc đầy đủ.
+  ///
+  /// In vi, this message translates to:
+  /// **'• Dữ liệu bạn nhập (tuổi, giới tính sinh học, chiều cao, cân nặng, mức vận động, bữa ăn, nước uống, buổi tập, thực phẩm bổ sung) chỉ dùng để so sánh với mức tham chiếu trên máy.\n• Toàn bộ được lưu trong CSDL mã hóa trên máy này; không gửi tới máy chủ hay bên thứ ba.\n• Bạn có thể sửa hồ sơ ở Tôi → Hồ sơ hoặc rút đồng ý và xóa toàn bộ dữ liệu bất cứ lúc nào ở Tôi → Quyền riêng tư.'**
+  String get onbConsentDetailsBody;
+
+  /// Đồng ý: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng ý và tiếp tục'**
+  String get onbAcceptContinue;
+
+  /// Đồng ý: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đồng ý'**
+  String get onbDecline;
+
+  /// Đồng ý: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu sức khỏe của bạn'**
+  String get onbConsentHeader;
+
+  /// Đồng ý: giới thiệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'App lưu tuổi, chiều cao, cân nặng, món ăn, bổ sung bạn ghi để so với mức tham chiếu.'**
+  String get onbConsentIntro;
+
+  /// Đồng ý: ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'• Lưu mã hóa trên máy này'**
+  String get onbConsentPointEncrypted;
+
+  /// Đồng ý: ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'• Không gửi cho ai, kể cả nhóm phát triển'**
+  String get onbConsentPointNoShare;
+
+  /// Đồng ý: ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'• Xem, sửa ở Tôi → Hồ sơ; xóa ở Tôi → Quyền riêng tư'**
+  String get onbConsentPointControl;
+
+  /// Đồng ý: ô đồng ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi đồng ý cho app xử lý dữ liệu sức khỏe của tôi cho mục đích trên.'**
+  String get onbConsentAgree;
+
+  /// Đồng ý: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc đầy đủ'**
+  String get onbReadFull;
+
+  /// Đồng ý: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính sách quyền riêng tư'**
+  String get onbPrivacyPolicy;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

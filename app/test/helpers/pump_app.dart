@@ -24,6 +24,7 @@ import 'package:wholewell/state/app_scope.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
+import 'package:wholewell/ui/onboarding/view_models/onboarding_view_model.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 
 import 'a11y_exceptions.dart';
@@ -73,6 +74,7 @@ Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.
     customFoodRepository: state.customFoodRepository,
     settingsRepository: state.settingsRepository,
     backupRepository: state.backupRepository,
+    onboardingRepository: state.onboardingRepository,
     child: AppScope(
       state: state,
       child: MaterialApp(
@@ -138,6 +140,18 @@ Future<void> pumpWholeWellApp(WidgetTester tester, AppState state, {double? text
 /// ViewModel của tab Tôi đọc repository của [state] (như builder của route `/`); tự hủy sau test.
 MeViewModel testMeViewModel(AppState state) {
   final vm = MeViewModel(settings: state.settingsRepository);
+  addTearDown(vm.dispose);
+  return vm;
+}
+
+/// ViewModel của onboarding đọc repository của [state] (như builder của route); tự hủy sau test.
+OnboardingViewModel testOnboardingViewModel(AppState state, {bool upgrade = false}) {
+  final vm = OnboardingViewModel(
+    onboarding: state.onboardingRepository,
+    backup: state.backupRepository,
+    settings: state.settingsRepository,
+    upgrade: upgrade,
+  );
   addTearDown(vm.dispose);
   return vm;
 }

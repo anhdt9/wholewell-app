@@ -374,4 +374,123 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get driveDownloading => 'Đang tải và giải mã...';
+
+  @override
+  String get backAction => 'Quay lại';
+
+  @override
+  String get yesAction => 'Có';
+
+  @override
+  String get noAction => 'Không';
+
+  @override
+  String onbStep(int step, int total) {
+    return '$step/$total';
+  }
+
+  @override
+  String get onbAgeInvalid => 'Nhập tuổi từ 1 đến 120.';
+
+  @override
+  String get onbDeclineBody => 'App cần đồng ý này để tính toán. Bạn có thể quay lại bất cứ lúc nào.';
+
+  @override
+  String get onbGoWelcome => 'Về màn Chào mừng';
+
+  @override
+  String get onbWithdrawAndWipe => 'Rút đồng ý và xóa dữ liệu';
+
+  @override
+  String get onbEligibilityTitle => 'Xác nhận điều kiện';
+
+  @override
+  String get onbConsentTitle => 'Xác nhận đồng ý';
+
+  @override
+  String get onbDone => 'Xong';
+
+  @override
+  String get onbCaloriesHint => 'Mặc định hiện số calo; bạn có thể tắt trong Tôi → Hiển thị.';
+
+  @override
+  String get onbAppName => 'WholeWell';
+
+  @override
+  String get onbTagline => 'So lượng vi chất bạn nạp từ bữa ăn và thực phẩm bổ sung với mức khuyến nghị.';
+
+  @override
+  String get onbCommitReference => 'Chỉ để tham khảo, không thay lời khuyên của bác sĩ';
+
+  @override
+  String get onbCommitOnDevice => 'Dữ liệu chỉ nằm trên máy này, không gửi đi đâu';
+
+  @override
+  String get onbCommitOffline => 'Không cần mạng';
+
+  @override
+  String get onbStart => 'Bắt đầu';
+
+  @override
+  String get onbContinue => 'Tiếp tục';
+
+  @override
+  String get onbEligibilityIntro => 'Vài câu để chọn mức tham chiếu phù hợp.';
+
+  @override
+  String get onbAge => 'Tuổi';
+
+  @override
+  String get onbPregnantQuestion => 'Đang mang thai hoặc cho con bú?';
+
+  @override
+  String get onbCautionQuestion =>
+      'Đang dùng thuốc theo chỉ định của bác sĩ, hoặc có bệnh mạn tính (vd. thận, gan, tim, tiểu đường)?';
+
+  @override
+  String get onbWipeAll => 'Xóa toàn bộ dữ liệu';
+
+  @override
+  String get onbNotEligible =>
+      'WholeWell hiện dành cho người từ 18 tuổi, không mang thai, không cho con bú. Hãy hỏi bác sĩ hoặc dược sĩ về dinh dưỡng và thực phẩm bổ sung.';
+
+  @override
+  String get onbOldDataRemains => 'Trên máy vẫn còn dữ liệu cũ.';
+
+  @override
+  String get onbConsentDetailsTitle => 'Thông tin xử lý dữ liệu sức khỏe';
+
+  @override
+  String get onbConsentDetailsBody =>
+      '• Dữ liệu bạn nhập (tuổi, giới tính sinh học, chiều cao, cân nặng, mức vận động, bữa ăn, nước uống, buổi tập, thực phẩm bổ sung) chỉ dùng để so sánh với mức tham chiếu trên máy.\n• Toàn bộ được lưu trong CSDL mã hóa trên máy này; không gửi tới máy chủ hay bên thứ ba.\n• Bạn có thể sửa hồ sơ ở Tôi → Hồ sơ hoặc rút đồng ý và xóa toàn bộ dữ liệu bất cứ lúc nào ở Tôi → Quyền riêng tư.';
+
+  @override
+  String get onbAcceptContinue => 'Đồng ý và tiếp tục';
+
+  @override
+  String get onbDecline => 'Không đồng ý';
+
+  @override
+  String get onbConsentHeader => 'Dữ liệu sức khỏe của bạn';
+
+  @override
+  String get onbConsentIntro => 'App lưu tuổi, chiều cao, cân nặng, món ăn, bổ sung bạn ghi để so với mức tham chiếu.';
+
+  @override
+  String get onbConsentPointEncrypted => '• Lưu mã hóa trên máy này';
+
+  @override
+  String get onbConsentPointNoShare => '• Không gửi cho ai, kể cả nhóm phát triển';
+
+  @override
+  String get onbConsentPointControl => '• Xem, sửa ở Tôi → Hồ sơ; xóa ở Tôi → Quyền riêng tư';
+
+  @override
+  String get onbConsentAgree => 'Tôi đồng ý cho app xử lý dữ liệu sức khỏe của tôi cho mục đích trên.';
+
+  @override
+  String get onbReadFull => 'Đọc đầy đủ';
+
+  @override
+  String get onbPrivacyPolicy => 'Chính sách quyền riêng tư';
 }

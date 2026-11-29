@@ -1,0 +1,104 @@
+/// ViewModel của onboarding (PR 6.3): Chào mừng → Điều kiện → Đồng ý (lần đầu hoặc nâng cấp từ khung tạm) và Hồ sơ
+/// cơ thể 3/3. Mỗi route (`/welcome`, `/upgrade-consent`, `/body-profile`) tạo một bản riêng.
+///
+/// Luật điều kiện (tuổi tối thiểu, không mang thai, không cho con bú) nằm ở đây; màn chỉ giữ ô nhập và bước đang hiện.
+library;
+
+import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart';
+
+import '../../../data/repositories/backup_repository.dart';
+import '../../../data/repositories/onboarding_repository.dart';
+import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/table_cache.dart';
+
+class OnboardingViewModel extends ChangeNotifier {
+  OnboardingViewModel({
+    required OnboardingRepository onboarding,
+    required BackupRepository backup,
+    required SettingsRepository settings,
+    this.upgrade = false,
+  }) : _onboarding = onboarding,
+       _backup = backup,
+       _settingsRepo = settings {
+    _settings = settings.watch(notifyListeners);
+    _backup.addListener(notifyListeners);
+    submitConsent = Command1(_submitConsent);
+    wipeAll = Command0(_onboarding.withdrawConsentAndReset);
+    saveBodyProfile = Command1(_saveBodyProfile);
+    resolvePendingDriveDelete = Command1(
+      (interactive) => _backup.resolvePendingDriveDelete(interactiveSignIn: interactive),
+    );
+  }
+
+  final OnboardingRepository _onboarding;
+  final BackupRepository _backup;
+  final SettingsRepository _settingsRepo;
+  late final CacheHandle<SettingsData> _settings;
+
+  /// Luồng nâng cấp CSDL `khung-tam-0` (không có Chào mừng; không đồng ý thì xóa dữ liệu cũ).
+  final bool upgrade;
+
+  /// Lưu đồng ý (lần đầu hoặc nâng cấp theo [upgrade]).
+  late final Command1<void, ({int ageYears, bool caution})> submitConsent;
+
+  /// Rút đồng ý và xóa toàn bộ dữ liệu (luồng nâng cấp).
+  late final Command0<void> wipeAll;
+
+  /// Lưu hồ sơ cơ thể ở bước 3/3; tuổi lấy từ bước Điều kiện.
+  late final Command1<void, ({Sex sex, double heightCm, double weightKg, ActivityLevel level})> saveBodyProfile;
+
+  /// Thẻ chờ xóa Drive trên Chào mừng: `true` đăng nhập lại để xóa, `false` bỏ cờ. Kết quả `true` khi xong.
+  late final Command1<bool, bool> resolvePendingDriveDelete;
+
+  int get minProfileAge => _onboarding.minProfileAge;
+  bool get canRestore => _backup.canRestoreFromFile;
+  bool get pendingDriveDelete => _backup.pendingDriveDelete;
+  bool get pendingDriveDeleteNeedsReauth => _backup.pendingDriveDeleteNeedsReauth;
+
+  /// Cache cài đặt đã đọc xong (để điền sẵn tuổi, hồ sơ một lần).
+  bool get settingsLoaded => _settings.loaded;
+
+  /// Tuổi đã khai ở bước Điều kiện (điền sẵn khi nâng cấp).
+  int? get consentAgeYears => _settings.value.consentProfile?.ageYears;
+
+  /// Hồ sơ đã có (tiếp tục bước 3/3 đang dở).
+  Profile? get profile => _settings.value.profile;
+
+  /// Tuổi hợp lệ (1–120) từ ô nhập; null khi trống hoặc sai.
+  static int? parseAge(String raw) {
+    final v = int.tryParse(raw.trim());
+    return v == null || v < 1 || v > 120 ? null : v;
+  }
+
+  /// Ô tuổi đã nhập nhưng sai (trống thì chưa báo).
+  static bool ageTextInvalid(String raw) => raw.trim().isNotEmpty && parseAge(raw) == null;
+
+  /// Dùng được app ở MVP: đủ tuổi tối thiểu, không mang thai, không cho con bú.
+  bool isEligible({required int ageYears, required bool pregnantOrLactating}) =>
+      ageYears >= minProfileAge && !pregnantOrLactating;
+
+  Future<Result<void>> _submitConsent(({int ageYears, bool caution}) a) => upgrade
+      ? _onboarding.completeUpgradeConsent(ageYears: a.ageYears, caution: a.caution)
+      : _onboarding.completeFirstConsent(ageYears: a.ageYears, caution: a.caution);
+
+  Future<Result<void>> _saveBodyProfile(({Sex sex, double heightCm, double weightKg, ActivityLevel level}) a) async {
+    // Đọc mới (không lấy cache) như trước: tuổi vừa ghi ở bước Đồng ý.
+    final age = (await _settingsRepo.read()).consentProfile?.ageYears ?? minProfileAge;
+    return _onboarding.saveBodyProfile(
+      Profile(ageYears: age, sex: a.sex, heightCm: a.heightCm, weightKg: a.weightKg, activityLevel: a.level),
+    );
+  }
+
+  @override
+  void dispose() {
+    _settings.cancel();
+    _backup.removeListener(notifyListeners);
+    submitConsent.dispose();
+    wipeAll.dispose();
+    saveBodyProfile.dispose();
+    resolvePendingDriveDelete.dispose();
+    super.dispose();
+  }
+}

@@ -15,7 +15,7 @@ import 'package:wholewell/ui/diary_screen.dart';
 import 'package:wholewell/ui/food_portion_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/nutrient_detail_screen.dart';
-import 'package:wholewell/ui/onboarding_flow.dart';
+import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
 import 'package:wholewell/ui/supplements_screen.dart';
 
 import 'helpers/pump_app.dart';
@@ -301,7 +301,13 @@ void main() {
       await onboardingState.start();
       addTearDown(onboardingState.dispose);
 
-      await pumpApp(tester, onboardingState, const OnboardingFlow(), brightness: Brightness.dark, textScale: 2.0);
+      await pumpApp(
+        tester,
+        onboardingState,
+        OnboardingFlow(viewModel: testOnboardingViewModel(onboardingState)),
+        brightness: Brightness.dark,
+        textScale: 2.0,
+      );
       expect(tester.takeException(), isNull);
 
       await tester.scrollUntilVisible(find.text('Bắt đầu'), 200);
