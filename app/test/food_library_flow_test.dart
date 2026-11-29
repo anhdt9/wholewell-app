@@ -9,7 +9,7 @@ import 'package:journal_db/journal_db.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
-import 'package:wholewell/ui/label_food_screen.dart';
+import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -326,7 +326,7 @@ void main() {
     await state.start();
     await state.saveProfile(profile);
 
-    await pumpApp(tester, state, const LabelFoodScreen(initialMeal: Meal.breakfast));
+    await pumpApp(tester, state, testLabelFoodScreen(state, initialMeal: Meal.breakfast));
 
     final mainScroll = find.byType(Scrollable).first;
 

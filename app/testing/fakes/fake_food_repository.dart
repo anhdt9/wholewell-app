@@ -97,6 +97,12 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
   }
 
   @override
+  Future<Result<FoodLogFeedback>> recordLabelFood(LabelFoodDraft draft, {required bool saveForReuse}) async {
+    calls.add('recordLabel:${draft.name}:${draft.usedQty}:${draft.micros.length}:$saveForReuse');
+    return recordResult;
+  }
+
+  @override
   Future<Result<FoodLogFeedback>> updateLoggedFood(
     FoodEntry old, {
     required double newQty,

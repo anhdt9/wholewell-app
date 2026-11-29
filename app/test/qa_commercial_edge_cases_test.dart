@@ -10,7 +10,6 @@ import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/add_workout_screen.dart';
 import 'package:wholewell/ui/body_metrics_fields.dart';
-import 'package:wholewell/ui/label_food_screen.dart';
 import 'package:wholewell/ui/supplements_screen.dart';
 import 'package:wholewell/ui/today_doses_screen.dart';
 import 'package:wholewell/ui/water_log_screen.dart';
@@ -218,7 +217,7 @@ void main() {
       final state = await _makeReadyState(pack);
       addTearDown(state.dispose);
 
-      await pumpApp(tester, state, const LabelFoodScreen(initialMeal: Meal.snack, initialName: 'Bánh thử'));
+      await pumpApp(tester, state, testLabelFoodScreen(state, initialMeal: Meal.snack, initialName: 'Bánh thử'));
 
       final kcalField = find.widgetWithText(TextFormField, 'Năng lượng (kcal)');
       await tester.enterText(kcalField, 'NaN');

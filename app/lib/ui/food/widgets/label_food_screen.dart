@@ -3,29 +3,29 @@ library;
 
 import 'dart:async';
 
-import 'package:clock/clock.dart';
+import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../state/app_scope.dart';
-import '../state/diary_controller.dart';
-import '../domain/label_food_builder.dart';
-import 'common/common_widgets.dart';
-import 'common/food_feedback_sheet.dart';
-import 'labels.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../common/common_widgets.dart';
+import '../../common/food_feedback_sheet.dart';
+import '../../labels.dart';
+import '../view_models/label_food_view_model.dart';
 
+/// Một dòng vi chất trên form (trạng thái của form, không lưu ở ViewModel).
 class _MicroFormRow {
   final String nutrientId;
   final TextEditingController amount = TextEditingController();
   final TextEditingController secondaryFolicAcid = TextEditingController();
-  late LabelUnit unit;
+  LabelUnit unit;
   String form;
   LabelFolateMode? folateMode;
 
-  _MicroFormRow(this.nutrientId, {required ReferencePack pack})
-    : unit = _defaultUnit(nutrientId, pack),
+  _MicroFormRow(this.nutrientId, {required LabelUnit defaultUnit})
+    : unit = defaultUnit,
       form = NutrientForm.unknown,
       folateMode = nutrientId == 'folate' ? LabelFolateMode.folateGeneral : null {
     if (nutrientId == 'folicAcid') {
@@ -35,16 +35,6 @@ class _MicroFormRow {
     }
   }
 
-  static LabelUnit _defaultUnit(String id, ReferencePack pack) {
-    final u = pack.nutrients[id]?.unit;
-    return switch (u) {
-      'g' => LabelUnit.g,
-      'mg' || 'mg_NE' => LabelUnit.mg,
-      'ug_DFE' => LabelUnit.ugDfe,
-      _ => LabelUnit.ug,
-    };
-  }
-
   void dispose() {
     amount.dispose();
     secondaryFolicAcid.dispose();
@@ -52,10 +42,9 @@ class _MicroFormRow {
 }
 
 class LabelFoodScreen extends StatefulWidget {
-  final Meal initialMeal;
-  final String? initialName;
+  const LabelFoodScreen({super.key, required this.viewModel});
 
-  const LabelFoodScreen({super.key, required this.initialMeal, this.initialName});
+  final LabelFoodViewModel viewModel;
 
   @override
   State<LabelFoodScreen> createState() => _LabelFoodScreenState();
@@ -65,16 +54,12 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   final _formKey = GlobalKey<FormState>();
   final _scroll = ScrollController();
 
-  late final TextEditingController _name = TextEditingController(text: widget.initialName ?? '');
+  late final TextEditingController _name = TextEditingController(text: _vm.initialName ?? '');
   final _basisQty = TextEditingController(text: '100');
   final _usedQty = TextEditingController(text: '100');
   String _basisUnit = 'g';
   bool _usedManuallyEdited = false;
-
-  late Meal _meal = widget.initialMeal;
-  bool _saveForReuse = false;
-  bool _saving = false;
-  final Set<String> _flaggedNutrients = {};
+  Set<String> _flaggedNutrients = const {};
 
   final _energy = TextEditingController();
   final _protein = TextEditingController();
@@ -85,7 +70,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   final _sodium = TextEditingController();
   final List<_MicroFormRow> _micros = [];
 
-  static const _basisUnits = ['g', 'ml', 'khẩu phần', 'gói', 'hộp', 'viên', 'lọ'];
+  LabelFoodViewModel get _vm => widget.viewModel;
 
   @override
   void dispose() {
@@ -116,23 +101,19 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   String? _validateNonNeg(String? s) {
     if (s == null || s.trim().isEmpty) return null;
     final v = double.tryParse(s.trim().replaceAll(',', '.'));
-    if (v == null || !v.isFinite || v < 0) return 'Nhập số ≥ 0';
+    if (v == null || !v.isFinite || v < 0) return AppLocalizations.of(context).labelInvalidNonNeg;
     return null;
   }
 
   String? _validatePos(String? s) {
     final v = double.tryParse((s ?? '').trim().replaceAll(',', '.'));
-    if (v == null || !v.isFinite || v <= 0) return 'Nhập số > 0';
+    if (v == null || !v.isFinite || v <= 0) return AppLocalizations.of(context).labelInvalidPos;
     return null;
   }
 
   Future<void> _pickMicro() async {
-    final pack = AppScope.of(context).pack;
-    final existing = _micros.map((m) => m.nutrientId).toSet();
-    final options = [
-      for (final d in pack.nutrients.values)
-        if (d.group != 'macro' && d.id != 'sodium' && d.id != 'retinol' && !existing.contains(d.id)) d,
-    ];
+    final l10n = AppLocalizations.of(context);
+    final options = _vm.availableMicros({for (final m in _micros) m.nutrientId});
     var filter = '';
     final picked = await showAppModalSheet<String>(
       context: context,
@@ -147,13 +128,13 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
             height: MediaQuery.of(ctx).size.height * 0.65,
             child: Column(
               children: [
-                Text('Chọn chất trên nhãn', style: Theme.of(ctx).textTheme.titleMedium),
+                Text(l10n.labelPickNutrient, style: Theme.of(ctx).textTheme.titleMedium),
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: TextField(
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(LucideIcons.search),
-                      hintText: 'Tìm vitamin, khoáng chất...',
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(LucideIcons.search),
+                      hintText: l10n.labelSearchNutrient,
                     ),
                     onChanged: (v) => setSheet(() => filter = v),
                   ),
@@ -165,7 +146,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                         ListTile(
                           minTileHeight: 48,
                           title: Text(d.nameVi),
-                          subtitle: d.group == 'mineral' ? const Text('Nhập theo lượng nguyên tố ghi trên nhãn') : null,
+                          subtitle: d.group == 'mineral' ? Text(l10n.labelMineralHint) : null,
                           onTap: () => Navigator.pop(ctx, d.id),
                         ),
                     ],
@@ -178,26 +159,23 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
       ),
     );
     if (picked != null && mounted) {
-      setState(() => _micros.add(_MicroFormRow(picked, pack: pack)));
+      setState(() => _micros.add(_MicroFormRow(picked, defaultUnit: _vm.defaultUnit(picked))));
     }
   }
 
   Future<void> _submit() async {
-    if (_saving) return;
+    final vm = _vm;
+    if (vm.save.running) return;
     if (!_formKey.currentState!.validate()) return;
-    final state = AppScope.of(context);
-    final pack = state.pack;
-
-    final basis = _parseOpt(_basisQty)!;
-    final used = _parseOpt(_usedQty)!;
+    final failedText = AppLocalizations.of(context).saveFailedSnack;
 
     final draft = LabelFoodDraft(
       name: _name.text.trim(),
-      meal: _meal,
-      at: DiaryController.defaultAtFor(state.day, _meal, settings: state.dayTimesSettings),
-      labelBasisQty: basis,
+      meal: vm.meal,
+      at: vm.defaultAt(),
+      labelBasisQty: _parseOpt(_basisQty)!,
       labelBasisUnit: _basisUnit,
-      usedQty: used,
+      usedQty: _parseOpt(_usedQty)!,
       energyKcal: _parseOpt(_energy),
       proteinG: _parseOpt(_protein),
       fatG: _parseOpt(_fat),
@@ -221,68 +199,64 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
       ],
     );
 
-    final built = LabelFoodBuilder.build(draft, pack: pack, profile: state.profile);
-    if (built.warnings.isNotEmpty) {
-      setState(() {
-        _flaggedNutrients.clear();
-        for (final w in built.warnings) {
-          _flaggedNutrients.add(w.nutrientId);
-          if (w.nutrientId == 'retinol') _flaggedNutrients.add('vitA');
-          if (w.nutrientId == 'folicAcid') _flaggedNutrients.add('folate');
-        }
-      });
-      final proceed = await _confirmUnitWarnings(built.warnings);
+    final warnings = vm.unitWarnings(draft);
+    if (warnings.isNotEmpty) {
+      setState(() => _flaggedNutrients = LabelFoodViewModel.flaggedRows(warnings));
+      final proceed = await _confirmUnitWarnings(warnings);
       if (proceed != true || !mounted) return;
     }
 
-    setState(() => _saving = true);
-    final FoodLogFeedback fb;
-    try {
-      fb = await state.diary.recordLabelFood(draft, saveForReuse: _saveForReuse);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    await vm.save.execute((draft: draft, saveForReuse: vm.saveForReuse));
     if (!mounted) return;
-
+    final fb = switch (vm.save.result) {
+      Ok<FoodLogFeedback>(:final value) => value,
+      _ => FoodLogFeedback(summaryText: failedText, failed: true),
+    };
     if (fb.failed) {
-      await presentFoodFeedback(context, feedback: fb, pack: pack);
+      await presentFoodFeedback(context, feedback: fb, pack: vm.pack);
       return;
     }
     unawaited(HapticFeedback.lightImpact());
     Navigator.of(context).pop(fb);
   }
 
-  Future<bool?> _confirmUnitWarnings(List<UnitPlausibilityWarning> warnings) => showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Kiểm tra lại đơn vị'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final w in warnings)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text('${w.nutrientNameVi}: ${fmt(w.displayAmount)} ${unitLabel(w.displayUnit)}'),
-            ),
-          const SizedBox(height: 8),
-          const Text('Số liệu cao bất thường, kiểm tra lại mg và µg.'),
+  Future<bool?> _confirmUnitWarnings(List<UnitPlausibilityWarning> warnings) {
+    final l10n = AppLocalizations.of(context);
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.labelCheckUnits),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final w in warnings)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(l10n.labelWarningLine(w.nutrientNameVi, fmt(w.displayAmount), unitLabel(w.displayUnit))),
+              ),
+            const SizedBox(height: 8),
+            Text(l10n.labelWarningBody),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.labelRecheck)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.labelSaveAnyway)),
         ],
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Kiểm tra lại')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Vẫn lưu')),
-      ],
-    ),
-  );
+    );
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final pack = state.pack;
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: Listenable.merge([_vm, _vm.save]), builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final vm = _vm;
     final t = Theme.of(context).textTheme;
-    final isToday = dayKey(state.day) == dayKey(clock.now());
-    final title = isToday ? 'Nhập theo nhãn' : 'Nhập theo nhãn · ${state.day.day}/${state.day.month}';
+    final title = vm.isToday ? l10n.labelTitle : l10n.labelTitleDay(vm.day.day, vm.day.month);
+    final saving = vm.save.running;
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
@@ -297,17 +271,17 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                 children: [
                   TextFormField(
                     controller: _name,
-                    decoration: const InputDecoration(labelText: 'Tên món'),
-                    validator: (s) => (s == null || s.trim().isEmpty) ? 'Nhập tên món' : null,
+                    decoration: InputDecoration(labelText: l10n.labelName),
+                    validator: (s) => (s == null || s.trim().isEmpty) ? l10n.labelNameRequired : null,
                   ),
                   const SizedBox(height: 12),
                   SegmentedButton<Meal>(
-                    segments: enabledMealSegments(state.dayTimesSettings, alwaysInclude: _meal),
-                    selected: {_meal},
-                    onSelectionChanged: (s) => setState(() => _meal = s.first),
+                    segments: enabledMealSegments(vm.dayTimes, alwaysInclude: vm.meal),
+                    selected: {vm.meal},
+                    onSelectionChanged: (s) => vm.setMeal(s.first),
                   ),
                   const SizedBox(height: 16),
-                  Text('Số trên nhãn tính cho', style: t.titleSmall),
+                  Text(l10n.labelBasis, style: t.titleSmall),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -328,7 +302,9 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                           isExpanded: true,
                           initialValue: _basisUnit,
                           decoration: const InputDecoration(),
-                          items: [for (final u in _basisUnits) DropdownMenuItem(value: u, child: Text(u))],
+                          items: [
+                            for (final u in LabelFoodViewModel.basisUnits) DropdownMenuItem(value: u, child: Text(u)),
+                          ],
                           onChanged: (u) {
                             if (u != null) setState(() => _basisUnit = u);
                           },
@@ -340,41 +316,37 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                   TextFormField(
                     controller: _usedQty,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: 'Bạn đã dùng', suffixText: _basisUnit),
+                    decoration: InputDecoration(labelText: l10n.labelUsed, suffixText: _basisUnit),
                     validator: _validatePos,
                     onChanged: (_) => _usedManuallyEdited = true,
                   ),
                   const SizedBox(height: 16),
-                  _numField(_energy, 'Năng lượng (kcal)'),
-                  _numField(_protein, 'Đạm (g)'),
-                  _numField(_fat, 'Béo (g)'),
-                  _numField(_carb, 'Bột đường (g)'),
-                  _numField(_totalSugar, 'Đường (tổng) (g)'),
-                  _numField(
-                    _addedSugar,
-                    'Đường bổ sung (g)',
-                    helper: 'Chỉ nhập nếu nhãn ghi riêng; bỏ trống nếu chỉ ghi đường tổng (nhập 0 nếu là 0 g).',
-                  ),
-                  _numField(_sodium, 'Natri (mg)'),
+                  _numField(_energy, l10n.labelEnergy),
+                  _numField(_protein, l10n.labelProtein),
+                  _numField(_fat, l10n.labelFat),
+                  _numField(_carb, l10n.labelCarb),
+                  _numField(_totalSugar, l10n.labelTotalSugar),
+                  _numField(_addedSugar, l10n.labelAddedSugar, helper: l10n.labelAddedSugarHelp),
+                  _numField(_sodium, l10n.labelSodium),
                   const SizedBox(height: 16),
-                  Text('Vi chất khác trên nhãn', style: t.titleSmall),
+                  Text(l10n.labelOtherMicros, style: t.titleSmall),
                   const SizedBox(height: 8),
-                  for (var i = 0; i < _micros.length; i++) _buildMicroCard(i, _micros[i], pack),
+                  for (var i = 0; i < _micros.length; i++) _buildMicroCard(l10n, i, _micros[i]),
                   const SizedBox(height: 8),
                   SizedBox(
                     height: 48,
                     child: OutlinedButton.icon(
                       onPressed: _pickMicro,
                       icon: const Icon(LucideIcons.plus),
-                      label: const Text('Thêm vi chất trên nhãn'),
+                      label: Text(l10n.labelAddMicro),
                     ),
                   ),
                   const SizedBox(height: 12),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    value: _saveForReuse,
-                    onChanged: (v) => setState(() => _saveForReuse = v ?? false),
-                    title: const Text('Lưu để dùng lại'),
+                    value: vm.saveForReuse,
+                    onChanged: (v) => vm.setSaveForReuse(v ?? false),
+                    title: Text(l10n.labelSaveForReuse),
                   ),
                 ],
               ),
@@ -387,10 +359,10 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                   width: double.infinity,
                   height: 48,
                   child: FilledButton(
-                    onPressed: _saving ? null : _submit,
-                    child: _saving
+                    onPressed: saving ? null : _submit,
+                    child: saving
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('Lưu'),
+                        : Text(l10n.saveAction),
                   ),
                 ),
               ),
@@ -411,8 +383,8 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     ),
   );
 
-  Widget _buildMicroCard(int index, _MicroFormRow row, ReferencePack pack) {
-    final def = pack.nutrients[row.nutrientId]!;
+  Widget _buildMicroCard(AppLocalizations l10n, int index, _MicroFormRow row) {
+    final def = _vm.pack.nutrients[row.nutrientId]!;
     final isMineral = def.group == 'mineral';
     final isFlagged = _flaggedNutrients.contains(row.nutrientId);
     final cs = Theme.of(context).colorScheme;
@@ -428,7 +400,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    isMineral ? '${def.nameVi} (nguyên tố)' : def.nameVi,
+                    isMineral ? l10n.labelMineralName(def.nameVi) : def.nameVi,
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ),
@@ -439,7 +411,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                     });
                   },
                   icon: const Icon(LucideIcons.x),
-                  tooltip: 'Xóa dòng chất',
+                  tooltip: l10n.labelRemoveRow,
                 ),
               ],
             ),
@@ -448,14 +420,11 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
               DropdownButtonFormField<LabelFolateMode>(
                 isExpanded: true,
                 initialValue: row.folateMode ?? LabelFolateMode.folateGeneral,
-                decoration: const InputDecoration(labelText: 'Cách ghi trên nhãn'),
-                items: const [
-                  DropdownMenuItem(value: LabelFolateMode.folicAcidOnly, child: Text('Axit folic')),
-                  DropdownMenuItem(
-                    value: LabelFolateMode.folateWithFolicAcid,
-                    child: Text('Folate tổng (có tách axit folic)'),
-                  ),
-                  DropdownMenuItem(value: LabelFolateMode.folateGeneral, child: Text('Folate')),
+                decoration: InputDecoration(labelText: l10n.labelFolateMode),
+                items: [
+                  DropdownMenuItem(value: LabelFolateMode.folicAcidOnly, child: Text(l10n.labelFolicAcid)),
+                  DropdownMenuItem(value: LabelFolateMode.folateWithFolicAcid, child: Text(l10n.labelFolateWithFolic)),
+                  DropdownMenuItem(value: LabelFolateMode.folateGeneral, child: Text(l10n.labelFolate)),
                 ],
                 onChanged: (m) {
                   if (m == null) return;
@@ -483,14 +452,14 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                     controller: row.amount,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
-                      labelText: 'Lượng trên nhãn',
-                      errorText: isFlagged ? 'Kiểm tra lại mg và µg' : null,
+                      labelText: l10n.labelAmount,
+                      errorText: isFlagged ? l10n.labelCheckMgUg : null,
                     ),
                     validator: _validateNonNeg,
                   ),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: _unitSelector(row, def)),
+                Expanded(child: _unitSelector(l10n, row)),
               ],
             ),
             if (row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateWithFolicAcid) ...[
@@ -498,16 +467,16 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
               TextFormField(
                 controller: row.secondaryFolicAcid,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Trong đó axit folic (µg)'),
+                decoration: InputDecoration(labelText: l10n.labelFolicPart),
                 validator: _validateNonNeg,
               ),
             ],
-            if (_needsFormDropdown(row)) ...[const SizedBox(height: 8), _formSelector(row)],
+            if (_needsFormDropdown(row)) ...[const SizedBox(height: 8), _formSelector(l10n, row)],
             if (isMineral)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  'Nhập theo lượng nguyên tố ghi trên nhãn',
+                  l10n.labelMineralHint,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ),
@@ -517,47 +486,28 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     );
   }
 
-  Widget _unitSelector(_MicroFormRow row, NutrientDef def) {
+  Widget _unitSelector(AppLocalizations l10n, _MicroFormRow row) {
+    const ug = DropdownMenuItem(value: LabelUnit.ug, child: Text('µg'));
+    const mg = DropdownMenuItem(value: LabelUnit.mg, child: Text('mg'));
+    const iu = DropdownMenuItem(value: LabelUnit.iu, child: Text('IU'));
+    final ugDfe = DropdownMenuItem(value: LabelUnit.ugDfe, child: Text(l10n.labelUgConverted));
     final items = <DropdownMenuItem<LabelUnit>>[];
-    if (row.nutrientId == 'vitA') {
-      items.addAll(const [
-        DropdownMenuItem(value: LabelUnit.ug, child: Text('µg')),
-        DropdownMenuItem(value: LabelUnit.iu, child: Text('IU')),
-      ]);
-    } else if (row.nutrientId == 'vitD') {
-      items.addAll(const [
-        DropdownMenuItem(value: LabelUnit.ug, child: Text('µg')),
-        DropdownMenuItem(value: LabelUnit.iu, child: Text('IU')),
-      ]);
+    if (row.nutrientId == 'vitA' || row.nutrientId == 'vitD') {
+      items.addAll(const [ug, iu]);
     } else if (row.nutrientId == 'vitE') {
-      items.addAll(const [
-        DropdownMenuItem(value: LabelUnit.mg, child: Text('mg')),
-        DropdownMenuItem(value: LabelUnit.iu, child: Text('IU')),
-      ]);
+      items.addAll(const [mg, iu]);
     } else if (row.nutrientId == 'folate') {
       if (row.folateMode == LabelFolateMode.folicAcidOnly) {
-        items.add(const DropdownMenuItem(value: LabelUnit.ug, child: Text('µg')));
+        items.add(ug);
       } else if (row.folateMode == LabelFolateMode.folateWithFolicAcid) {
-        items.add(const DropdownMenuItem(value: LabelUnit.ugDfe, child: Text('µg (đã quy đổi trên nhãn)')));
+        items.add(ugDfe);
       } else {
-        items.addAll(const [
-          DropdownMenuItem(value: LabelUnit.ug, child: Text('µg (lượng thực tế)')),
-          DropdownMenuItem(value: LabelUnit.ugDfe, child: Text('µg (đã quy đổi trên nhãn)')),
-        ]);
+        items.addAll([DropdownMenuItem(value: LabelUnit.ug, child: Text(l10n.labelUgActual)), ugDfe]);
       }
+    } else if (_vm.defaultUnit(row.nutrientId) == LabelUnit.ug) {
+      items.addAll(const [ug, mg]);
     } else {
-      final defUnit = _MicroFormRow._defaultUnit(row.nutrientId, AppScope.of(context).pack);
-      if (defUnit == LabelUnit.ug) {
-        items.addAll(const [
-          DropdownMenuItem(value: LabelUnit.ug, child: Text('µg')),
-          DropdownMenuItem(value: LabelUnit.mg, child: Text('mg')),
-        ]);
-      } else {
-        items.addAll(const [
-          DropdownMenuItem(value: LabelUnit.mg, child: Text('mg')),
-          DropdownMenuItem(value: LabelUnit.ug, child: Text('µg')),
-        ]);
-      }
+      items.addAll(const [mg, ug]);
     }
     return DropdownButtonFormField<LabelUnit>(
       isExpanded: true,
@@ -583,33 +533,34 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
       row.nutrientId == 'vitE' ||
       (row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateGeneral);
 
-  Widget _formSelector(_MicroFormRow row) {
+  Widget _formSelector(AppLocalizations l10n, _MicroFormRow row) {
+    DropdownMenuItem<String> item(String value, String label) => DropdownMenuItem(value: value, child: Text(label));
     final items = <DropdownMenuItem<String>>[];
     if (row.nutrientId == 'vitA') {
-      items.addAll(const [
-        DropdownMenuItem(value: NutrientForm.unknown, child: Text('Nhãn không ghi rõ')),
-        DropdownMenuItem(value: NutrientForm.retinol, child: Text('Retinol / từ động vật')),
-        DropdownMenuItem(value: NutrientForm.betaCarotene, child: Text('Beta-caroten / từ thực vật')),
+      items.addAll([
+        item(NutrientForm.unknown, l10n.labelFormUnknown),
+        item(NutrientForm.retinol, l10n.labelRetinol),
+        item(NutrientForm.betaCarotene, l10n.labelBetaCarotene),
       ]);
     } else if (row.nutrientId == 'vitE') {
       if (row.unit == LabelUnit.iu) {
-        items.addAll(const [
-          DropdownMenuItem(value: NutrientForm.unknown, child: Text('Nhãn không ghi rõ')),
-          DropdownMenuItem(value: NutrientForm.natural2r, child: Text('Tự nhiên (d-alpha)')),
-          DropdownMenuItem(value: NutrientForm.synthetic2r, child: Text('Tổng hợp (dl-alpha)')),
+        items.addAll([
+          item(NutrientForm.unknown, l10n.labelFormUnknown),
+          item(NutrientForm.natural2r, l10n.labelNatural),
+          item(NutrientForm.synthetic2r, l10n.labelSynthetic),
         ]);
       } else {
-        items.addAll(const [
-          DropdownMenuItem(value: NutrientForm.unknown, child: Text('Nhãn không ghi rõ')),
-          DropdownMenuItem(value: NutrientForm.natural2r, child: Text('Tự nhiên (d-alpha)')),
-          DropdownMenuItem(value: NutrientForm.synthetic2r, child: Text('Tổng hợp (dl-alpha, theo hoạt lực)')),
-          DropdownMenuItem(value: NutrientForm.syntheticMass, child: Text('Tổng hợp (dl-alpha, theo khối lượng)')),
+        items.addAll([
+          item(NutrientForm.unknown, l10n.labelFormUnknown),
+          item(NutrientForm.natural2r, l10n.labelNatural),
+          item(NutrientForm.synthetic2r, l10n.labelSyntheticPotency),
+          item(NutrientForm.syntheticMass, l10n.labelSyntheticMass),
         ]);
       }
     } else if (row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateGeneral) {
-      items.addAll(const [
-        DropdownMenuItem(value: NutrientForm.unknown, child: Text('Không rõ nguồn')),
-        DropdownMenuItem(value: NutrientForm.folicAcid, child: Text('Nhãn ghi là axit folic')),
+      items.addAll([
+        item(NutrientForm.unknown, l10n.labelSourceUnknown),
+        item(NutrientForm.folicAcid, l10n.labelSaysFolicAcid),
       ]);
     }
 
@@ -617,7 +568,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
       isExpanded: true,
       key: ValueKey('form-${row.nutrientId}-${row.folateMode}-${row.unit}-${row.form}'),
       initialValue: items.any((i) => i.value == row.form) ? row.form : items.first.value,
-      decoration: const InputDecoration(labelText: 'Dạng'),
+      decoration: InputDecoration(labelText: l10n.labelForm),
       items: items,
       onChanged: (v) {
         if (v != null) setState(() => row.form = v);

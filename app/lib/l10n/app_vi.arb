@@ -1090,5 +1090,221 @@
   "editDeleteFromDiary": "Xóa khỏi nhật ký",
   "@editDeleteFromDiary": {
     "description": "Sửa món: nút xóa."
+  },
+  "labelTitle": "Nhập theo nhãn",
+  "@labelTitle": {
+    "description": "Nhập theo nhãn: tiêu đề (hôm nay)."
+  },
+  "labelTitleDay": "Nhập theo nhãn · {day}/{month}",
+  "@labelTitleDay": {
+    "description": "Nhập theo nhãn: tiêu đề (ngày khác).",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "labelInvalidNonNeg": "Nhập số ≥ 0",
+  "@labelInvalidNonNeg": {
+    "description": "Nhập theo nhãn: lỗi ô số."
+  },
+  "labelInvalidPos": "Nhập số > 0",
+  "@labelInvalidPos": {
+    "description": "Nhập theo nhãn: lỗi ô số."
+  },
+  "labelPickNutrient": "Chọn chất trên nhãn",
+  "@labelPickNutrient": {
+    "description": "Nhập theo nhãn: sheet chọn chất."
+  },
+  "labelSearchNutrient": "Tìm vitamin, khoáng chất...",
+  "@labelSearchNutrient": {
+    "description": "Nhập theo nhãn: ô tìm chất."
+  },
+  "labelMineralHint": "Nhập theo lượng nguyên tố ghi trên nhãn",
+  "@labelMineralHint": {
+    "description": "Nhập theo nhãn: khoáng chất."
+  },
+  "labelCheckUnits": "Kiểm tra lại đơn vị",
+  "@labelCheckUnits": {
+    "description": "Nhập theo nhãn: hộp thoại cảnh báo đơn vị."
+  },
+  "labelWarningLine": "{name}: {amount} {unit}",
+  "@labelWarningLine": {
+    "description": "Nhập theo nhãn: một dòng cảnh báo.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "labelWarningBody": "Số liệu cao bất thường, kiểm tra lại mg và µg.",
+  "@labelWarningBody": {
+    "description": "Nhập theo nhãn: hộp thoại cảnh báo đơn vị."
+  },
+  "labelRecheck": "Kiểm tra lại",
+  "@labelRecheck": {
+    "description": "Nhập theo nhãn: nút."
+  },
+  "labelSaveAnyway": "Vẫn lưu",
+  "@labelSaveAnyway": {
+    "description": "Nhập theo nhãn: nút."
+  },
+  "labelName": "Tên món",
+  "@labelName": {
+    "description": "Nhập theo nhãn: ô tên."
+  },
+  "labelNameRequired": "Nhập tên món",
+  "@labelNameRequired": {
+    "description": "Nhập theo nhãn: lỗi ô tên."
+  },
+  "labelBasis": "Số trên nhãn tính cho",
+  "@labelBasis": {
+    "description": "Nhập theo nhãn: tiêu đề."
+  },
+  "labelUsed": "Bạn đã dùng",
+  "@labelUsed": {
+    "description": "Nhập theo nhãn: ô lượng đã dùng."
+  },
+  "labelEnergy": "Năng lượng (kcal)",
+  "@labelEnergy": {
+    "description": "Nhập theo nhãn: ô số."
+  },
+  "labelProtein": "Đạm (g)",
+  "@labelProtein": {
+    "description": "Nhập theo nhãn: ô số."
+  },
+  "labelFat": "Béo (g)",
+  "@labelFat": {
+    "description": "Nhập theo nhãn: ô số."
+  },
+  "labelCarb": "Bột đường (g)",
+  "@labelCarb": {
+    "description": "Nhập theo nhãn: ô số."
+  },
+  "labelTotalSugar": "Đường (tổng) (g)",
+  "@labelTotalSugar": {
+    "description": "Nhập theo nhãn: ô số."
+  },
+  "labelAddedSugar": "Đường bổ sung (g)",
+  "@labelAddedSugar": {
+    "description": "Nhập theo nhãn: ô số."
+  },
+  "labelAddedSugarHelp": "Chỉ nhập nếu nhãn ghi riêng; bỏ trống nếu chỉ ghi đường tổng (nhập 0 nếu là 0 g).",
+  "@labelAddedSugarHelp": {
+    "description": "Nhập theo nhãn: hướng dẫn đường bổ sung."
+  },
+  "labelSodium": "Natri (mg)",
+  "@labelSodium": {
+    "description": "Nhập theo nhãn: ô số."
+  },
+  "labelOtherMicros": "Vi chất khác trên nhãn",
+  "@labelOtherMicros": {
+    "description": "Nhập theo nhãn: tiêu đề."
+  },
+  "labelAddMicro": "Thêm vi chất trên nhãn",
+  "@labelAddMicro": {
+    "description": "Nhập theo nhãn: nút."
+  },
+  "labelSaveForReuse": "Lưu để dùng lại",
+  "@labelSaveForReuse": {
+    "description": "Nhập theo nhãn: ô chọn."
+  },
+  "labelMineralName": "{name} (nguyên tố)",
+  "@labelMineralName": {
+    "description": "Nhập theo nhãn: tên khoáng chất.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labelRemoveRow": "Xóa dòng chất",
+  "@labelRemoveRow": {
+    "description": "Nhập theo nhãn: nút xóa dòng."
+  },
+  "labelFolateMode": "Cách ghi trên nhãn",
+  "@labelFolateMode": {
+    "description": "Nhập theo nhãn: cách ghi folate."
+  },
+  "labelFolicAcid": "Axit folic",
+  "@labelFolicAcid": {
+    "description": "Nhập theo nhãn: cách ghi folate."
+  },
+  "labelFolateWithFolic": "Folate tổng (có tách axit folic)",
+  "@labelFolateWithFolic": {
+    "description": "Nhập theo nhãn: cách ghi folate."
+  },
+  "labelFolate": "Folate",
+  "@labelFolate": {
+    "description": "Nhập theo nhãn: cách ghi folate."
+  },
+  "labelAmount": "Lượng trên nhãn",
+  "@labelAmount": {
+    "description": "Nhập theo nhãn: ô lượng."
+  },
+  "labelCheckMgUg": "Kiểm tra lại mg và µg",
+  "@labelCheckMgUg": {
+    "description": "Nhập theo nhãn: lỗi lượng."
+  },
+  "labelFolicPart": "Trong đó axit folic (µg)",
+  "@labelFolicPart": {
+    "description": "Nhập theo nhãn: ô axit folic."
+  },
+  "labelUgConverted": "µg (đã quy đổi trên nhãn)",
+  "@labelUgConverted": {
+    "description": "Nhập theo nhãn: đơn vị folate."
+  },
+  "labelUgActual": "µg (lượng thực tế)",
+  "@labelUgActual": {
+    "description": "Nhập theo nhãn: đơn vị folate."
+  },
+  "labelForm": "Dạng",
+  "@labelForm": {
+    "description": "Nhập theo nhãn: ô dạng."
+  },
+  "labelFormUnknown": "Nhãn không ghi rõ",
+  "@labelFormUnknown": {
+    "description": "Nhập theo nhãn: dạng."
+  },
+  "labelRetinol": "Retinol / từ động vật",
+  "@labelRetinol": {
+    "description": "Nhập theo nhãn: dạng vitamin A."
+  },
+  "labelBetaCarotene": "Beta-caroten / từ thực vật",
+  "@labelBetaCarotene": {
+    "description": "Nhập theo nhãn: dạng vitamin A."
+  },
+  "labelNatural": "Tự nhiên (d-alpha)",
+  "@labelNatural": {
+    "description": "Nhập theo nhãn: dạng vitamin E."
+  },
+  "labelSynthetic": "Tổng hợp (dl-alpha)",
+  "@labelSynthetic": {
+    "description": "Nhập theo nhãn: dạng vitamin E."
+  },
+  "labelSyntheticPotency": "Tổng hợp (dl-alpha, theo hoạt lực)",
+  "@labelSyntheticPotency": {
+    "description": "Nhập theo nhãn: dạng vitamin E."
+  },
+  "labelSyntheticMass": "Tổng hợp (dl-alpha, theo khối lượng)",
+  "@labelSyntheticMass": {
+    "description": "Nhập theo nhãn: dạng vitamin E."
+  },
+  "labelSourceUnknown": "Không rõ nguồn",
+  "@labelSourceUnknown": {
+    "description": "Nhập theo nhãn: nguồn folate."
+  },
+  "labelSaysFolicAcid": "Nhãn ghi là axit folic",
+  "@labelSaysFolicAcid": {
+    "description": "Nhập theo nhãn: nguồn folate."
   }
 }

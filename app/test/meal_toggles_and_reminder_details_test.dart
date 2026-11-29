@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/edit_schedule_screen.dart';
-import 'package:wholewell/ui/label_food_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/notification_settings_screen.dart';
 import 'package:wholewell/ui/today_screen.dart';
@@ -109,7 +108,7 @@ void main() {
       expect(find.text('Phụ'), findsOneWidget);
 
       // LabelFoodScreen mở với initialMeal=Meal.snack cũng chỉ hiện Trưa và Phụ.
-      await pumpApp(tester, state, const LabelFoodScreen(initialMeal: Meal.snack));
+      await pumpApp(tester, state, testLabelFoodScreen(state, initialMeal: Meal.snack));
       expect(find.text('Sáng'), findsNothing);
       expect(find.text('Trưa'), findsOneWidget);
       expect(find.text('Tối'), findsNothing);

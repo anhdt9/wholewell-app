@@ -737,4 +737,154 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editDeleteFromDiary => 'Xóa khỏi nhật ký';
+
+  @override
+  String get labelTitle => 'Nhập theo nhãn';
+
+  @override
+  String labelTitleDay(int day, int month) {
+    return 'Nhập theo nhãn · $day/$month';
+  }
+
+  @override
+  String get labelInvalidNonNeg => 'Nhập số ≥ 0';
+
+  @override
+  String get labelInvalidPos => 'Nhập số > 0';
+
+  @override
+  String get labelPickNutrient => 'Chọn chất trên nhãn';
+
+  @override
+  String get labelSearchNutrient => 'Tìm vitamin, khoáng chất...';
+
+  @override
+  String get labelMineralHint => 'Nhập theo lượng nguyên tố ghi trên nhãn';
+
+  @override
+  String get labelCheckUnits => 'Kiểm tra lại đơn vị';
+
+  @override
+  String labelWarningLine(String name, String amount, String unit) {
+    return '$name: $amount $unit';
+  }
+
+  @override
+  String get labelWarningBody => 'Số liệu cao bất thường, kiểm tra lại mg và µg.';
+
+  @override
+  String get labelRecheck => 'Kiểm tra lại';
+
+  @override
+  String get labelSaveAnyway => 'Vẫn lưu';
+
+  @override
+  String get labelName => 'Tên món';
+
+  @override
+  String get labelNameRequired => 'Nhập tên món';
+
+  @override
+  String get labelBasis => 'Số trên nhãn tính cho';
+
+  @override
+  String get labelUsed => 'Bạn đã dùng';
+
+  @override
+  String get labelEnergy => 'Năng lượng (kcal)';
+
+  @override
+  String get labelProtein => 'Đạm (g)';
+
+  @override
+  String get labelFat => 'Béo (g)';
+
+  @override
+  String get labelCarb => 'Bột đường (g)';
+
+  @override
+  String get labelTotalSugar => 'Đường (tổng) (g)';
+
+  @override
+  String get labelAddedSugar => 'Đường bổ sung (g)';
+
+  @override
+  String get labelAddedSugarHelp => 'Chỉ nhập nếu nhãn ghi riêng; bỏ trống nếu chỉ ghi đường tổng (nhập 0 nếu là 0 g).';
+
+  @override
+  String get labelSodium => 'Natri (mg)';
+
+  @override
+  String get labelOtherMicros => 'Vi chất khác trên nhãn';
+
+  @override
+  String get labelAddMicro => 'Thêm vi chất trên nhãn';
+
+  @override
+  String get labelSaveForReuse => 'Lưu để dùng lại';
+
+  @override
+  String labelMineralName(String name) {
+    return '$name (nguyên tố)';
+  }
+
+  @override
+  String get labelRemoveRow => 'Xóa dòng chất';
+
+  @override
+  String get labelFolateMode => 'Cách ghi trên nhãn';
+
+  @override
+  String get labelFolicAcid => 'Axit folic';
+
+  @override
+  String get labelFolateWithFolic => 'Folate tổng (có tách axit folic)';
+
+  @override
+  String get labelFolate => 'Folate';
+
+  @override
+  String get labelAmount => 'Lượng trên nhãn';
+
+  @override
+  String get labelCheckMgUg => 'Kiểm tra lại mg và µg';
+
+  @override
+  String get labelFolicPart => 'Trong đó axit folic (µg)';
+
+  @override
+  String get labelUgConverted => 'µg (đã quy đổi trên nhãn)';
+
+  @override
+  String get labelUgActual => 'µg (lượng thực tế)';
+
+  @override
+  String get labelForm => 'Dạng';
+
+  @override
+  String get labelFormUnknown => 'Nhãn không ghi rõ';
+
+  @override
+  String get labelRetinol => 'Retinol / từ động vật';
+
+  @override
+  String get labelBetaCarotene => 'Beta-caroten / từ thực vật';
+
+  @override
+  String get labelNatural => 'Tự nhiên (d-alpha)';
+
+  @override
+  String get labelSynthetic => 'Tổng hợp (dl-alpha)';
+
+  @override
+  String get labelSyntheticPotency => 'Tổng hợp (dl-alpha, theo hoạt lực)';
+
+  @override
+  String get labelSyntheticMass => 'Tổng hợp (dl-alpha, theo khối lượng)';
+
+  @override
+  String get labelSourceUnknown => 'Không rõ nguồn';
+
+  @override
+  String get labelSaysFolicAcid => 'Nhãn ghi là axit folic';
 }
