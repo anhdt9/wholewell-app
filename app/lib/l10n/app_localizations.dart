@@ -3306,6 +3306,312 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{url} (tra {date})'**
   String sourcesRetrieved(String url, String date);
+
+  /// Chi tiết chất: tiêu đề khi chưa có dữ liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết chất'**
+  String get nutrientDetailTitle;
+
+  /// Chi tiết chất: chưa có dữ liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu cho chất này.'**
+  String get nutrientNoData;
+
+  /// Chi tiết chất: chọn xem ngày đang xem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get nutrientModeToday;
+
+  /// Chi tiết chất: chọn xem trung bình 7 ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'7 ngày'**
+  String get nutrientMode7Days;
+
+  /// Chi tiết chất: tổng trong ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng mọi nguồn: {amount} {unit}'**
+  String nutrientTotal(String amount, String unit);
+
+  /// Chi tiết chất: trung bình 7 ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình {days} ngày có ghi: {amount} {unit}/ngày'**
+  String nutrientAverage(int days, String amount, String unit);
+
+  /// Chi tiết chất: phần trăm so với mức khuyến nghị.
+  ///
+  /// In vi, this message translates to:
+  /// **'{pct}% mức khuyến nghị {target}'**
+  String nutrientPercentTarget(int pct, String target);
+
+  /// Chi tiết chất, chế độ thận trọng: phần trăm so với mức tham chiếu.
+  ///
+  /// In vi, this message translates to:
+  /// **'{pct}% mức tham chiếu {target}'**
+  String nutrientPercentTargetCaution(int pct, String target);
+
+  /// Chi tiết chất: phần trăm so với mức ước tính.
+  ///
+  /// In vi, this message translates to:
+  /// **'{pct}% mức ước tính {target}'**
+  String nutrientPercentEstimate(int pct, String target);
+
+  /// Chi tiết chất, chế độ thận trọng: phần trăm so với mức ước tính.
+  ///
+  /// In vi, this message translates to:
+  /// **'{pct}% mức tham chiếu {target} (ước tính)'**
+  String nutrientPercentEstimateCaution(int pct, String target);
+
+  /// Chi tiết chất: nhãn trợ năng của thanh tiến độ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}, {amount} trên {target} {unit}'**
+  String nutrientProgressSemantics(String name, String amount, String target, String unit);
+
+  /// Chi tiết chất: chất chỉ có mức ước tính.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đủ dữ liệu để đặt mức khuyến nghị chính thức; đây là mức ước tính.'**
+  String get nutrientEstimateNote;
+
+  /// Chi tiết chất: lượng từ thực phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực phẩm {amount} {unit}'**
+  String nutrientFromFood(String amount, String unit);
+
+  /// Chi tiết chất: lượng từ bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bổ sung {amount} {unit}'**
+  String nutrientFromSupplement(String amount, String unit);
+
+  /// Chi tiết chất: nhóm giới hạn an toàn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính vào giới hạn an toàn'**
+  String get nutrientUlHeader;
+
+  /// Chi tiết chất: lượng tính vào giới hạn trên giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} / {ul} {unit}'**
+  String nutrientUlAmount(String amount, String ul, String unit);
+
+  /// Chi tiết chất: nhãn vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt giới hạn an toàn'**
+  String get nutrientUlExceeded;
+
+  /// Chi tiết chất: phạm vi giới hạn của vitamin A.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ tính retinol (bổ sung, thực phẩm tăng cường, nguồn động vật), không tính beta-caroten.'**
+  String get nutrientUlScopeVitA;
+
+  /// Chi tiết chất: phạm vi giới hạn của folate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ tính axit folic (bổ sung, thực phẩm tăng cường), không tính folate tự nhiên.'**
+  String get nutrientUlScopeFolate;
+
+  /// Chi tiết chất: giới hạn tính mọi nguồn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính mọi nguồn (thực phẩm, tăng cường, bổ sung).'**
+  String get nutrientUlScopeTotal;
+
+  /// Chi tiết chất: giới hạn chỉ tính bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ tính bổ sung bạn ghi, không tính thức ăn.'**
+  String get nutrientUlScopeSupplement;
+
+  /// Chi tiết chất: giới hạn tính bổ sung và tăng cường.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ tính từ bổ sung và thực phẩm tăng cường.'**
+  String get nutrientUlScopeSynthetic;
+
+  /// Chi tiết chất: dưới phạm vi giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'App không tính thuốc, trừ khi bạn ghi.'**
+  String get nutrientNoMedicines;
+
+  /// Chi tiết chất: chất không có giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giới hạn an toàn được đặt cho chất này.'**
+  String get nutrientNoUl;
+
+  /// Chi tiết chất: lưu ý của sắt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vitamin C hỗ trợ hấp thu sắt không heme (sắt từ nguồn thực vật).'**
+  String get nutrientIronNote;
+
+  /// Chi tiết chất: nhóm đóng góp trong ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng góp hôm nay'**
+  String get nutrientContribHeader;
+
+  /// Chi tiết chất: chưa có mục đóng góp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mục nào đóng góp {name} trong ngày này.'**
+  String nutrientContribEmpty(String name);
+
+  /// Chi tiết chất: mục tính vào giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'tính vào giới hạn'**
+  String get nutrientCountsUl;
+
+  /// Chi tiết chất: mục không tính vào giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'không tính vào giới hạn'**
+  String get nutrientNotCountsUl;
+
+  /// Chi tiết chất: tên lần uống và số lần.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {servings} lần'**
+  String nutrientDoseTitle(String name, String servings);
+
+  /// Chi tiết chất: lần uống không có tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bổ sung'**
+  String get nutrientDoseDefaultName;
+
+  /// Chi tiết chất: nguồn bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'bổ sung'**
+  String get nutrientSourceSupplement;
+
+  /// Chi tiết chất: dạng hợp chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'dạng {form}'**
+  String nutrientForm(String form);
+
+  /// Chi tiết chất: dạng chưa rõ.
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa rõ dạng'**
+  String get nutrientFormUnknown;
+
+  /// Chi tiết chất: lượng ghi trên nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'nhãn {amount} {unit}'**
+  String nutrientLabelAmount(String amount, String unit);
+
+  /// Chi tiết chất: tên món và khẩu phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {qty} {unit}'**
+  String nutrientFoodTitle(String name, String qty, String unit);
+
+  /// Chi tiết chất: nguồn thực phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'thực phẩm'**
+  String get nutrientSourceFood;
+
+  /// Chi tiết chất: nguồn thực phẩm tăng cường.
+  ///
+  /// In vi, this message translates to:
+  /// **'thực phẩm tăng cường'**
+  String get nutrientSourceFortified;
+
+  /// Chi tiết chất: nhóm biểu đồ 7 ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'7 ngày qua'**
+  String get nutrient7DaysHeader;
+
+  /// Chi tiết chất: biểu đồ 7 ngày trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu trong 7 ngày qua.'**
+  String get nutrient7DaysEmpty;
+
+  /// Chi tiết chất: chú thích đường mức khuyến nghị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức khuyến nghị ({value} {unit})'**
+  String nutrientTargetLegend(String value, String unit);
+
+  /// Chi tiết chất, chế độ thận trọng: chú thích đường mức tham chiếu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức tham chiếu ({value} {unit})'**
+  String nutrientTargetLegendCaution(String value, String unit);
+
+  /// Chi tiết chất: chú thích đường giới hạn an toàn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới hạn an toàn ({value} {unit})'**
+  String nutrientUlLegend(String value, String unit);
+
+  /// Chi tiết chất: ngày dưới cột.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}/{month}'**
+  String nutrientDayLabel(int day, int month);
+
+  /// Chi tiết chất: nhãn trợ năng của một cột.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}/{month}: {amount} {unit}'**
+  String nutrientDaySemantics(int day, int month, String amount, String unit);
+
+  /// Chi tiết chất: nhóm tham chiếu nữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức tham chiếu cho nữ {age}.'**
+  String nutrientGroupFemale(String age);
+
+  /// Chi tiết chất: nhóm tham chiếu nam.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức tham chiếu cho nam {age}.'**
+  String nutrientGroupMale(String age);
+
+  /// Chi tiết chất: nhóm tham chiếu không theo giới.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức tham chiếu cho người lớn {age}.'**
+  String nutrientGroupAdult(String age);
+
+  /// Chi tiết chất: nhóm tuổi không có trần.
+  ///
+  /// In vi, this message translates to:
+  /// **'từ {min} tuổi'**
+  String nutrientAgeFrom(int min);
+
+  /// Chi tiết chất: khoảng tuổi.
+  ///
+  /// In vi, this message translates to:
+  /// **'{min}–{max} tuổi'**
+  String nutrientAgeRange(int min, int max);
+
+  /// Chi tiết chất: nút mở Nguồn số liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn số liệu ›'**
+  String get nutrientSourcesLink;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

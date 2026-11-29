@@ -1802,4 +1802,209 @@ class AppLocalizationsVi extends AppLocalizations {
   String sourcesRetrieved(String url, String date) {
     return '$url (tra $date)';
   }
+
+  @override
+  String get nutrientDetailTitle => 'Chi tiết chất';
+
+  @override
+  String get nutrientNoData => 'Chưa có dữ liệu cho chất này.';
+
+  @override
+  String get nutrientModeToday => 'Hôm nay';
+
+  @override
+  String get nutrientMode7Days => '7 ngày';
+
+  @override
+  String nutrientTotal(String amount, String unit) {
+    return 'Tổng mọi nguồn: $amount $unit';
+  }
+
+  @override
+  String nutrientAverage(int days, String amount, String unit) {
+    return 'Trung bình $days ngày có ghi: $amount $unit/ngày';
+  }
+
+  @override
+  String nutrientPercentTarget(int pct, String target) {
+    return '$pct% mức khuyến nghị $target';
+  }
+
+  @override
+  String nutrientPercentTargetCaution(int pct, String target) {
+    return '$pct% mức tham chiếu $target';
+  }
+
+  @override
+  String nutrientPercentEstimate(int pct, String target) {
+    return '$pct% mức ước tính $target';
+  }
+
+  @override
+  String nutrientPercentEstimateCaution(int pct, String target) {
+    return '$pct% mức tham chiếu $target (ước tính)';
+  }
+
+  @override
+  String nutrientProgressSemantics(String name, String amount, String target, String unit) {
+    return '$name, $amount trên $target $unit';
+  }
+
+  @override
+  String get nutrientEstimateNote => 'Chưa đủ dữ liệu để đặt mức khuyến nghị chính thức; đây là mức ước tính.';
+
+  @override
+  String nutrientFromFood(String amount, String unit) {
+    return 'Thực phẩm $amount $unit';
+  }
+
+  @override
+  String nutrientFromSupplement(String amount, String unit) {
+    return 'Bổ sung $amount $unit';
+  }
+
+  @override
+  String get nutrientUlHeader => 'Tính vào giới hạn an toàn';
+
+  @override
+  String nutrientUlAmount(String amount, String ul, String unit) {
+    return '$amount / $ul $unit';
+  }
+
+  @override
+  String get nutrientUlExceeded => 'Vượt giới hạn an toàn';
+
+  @override
+  String get nutrientUlScopeVitA =>
+      'Chỉ tính retinol (bổ sung, thực phẩm tăng cường, nguồn động vật), không tính beta-caroten.';
+
+  @override
+  String get nutrientUlScopeFolate =>
+      'Chỉ tính axit folic (bổ sung, thực phẩm tăng cường), không tính folate tự nhiên.';
+
+  @override
+  String get nutrientUlScopeTotal => 'Tính mọi nguồn (thực phẩm, tăng cường, bổ sung).';
+
+  @override
+  String get nutrientUlScopeSupplement => 'Chỉ tính bổ sung bạn ghi, không tính thức ăn.';
+
+  @override
+  String get nutrientUlScopeSynthetic => 'Chỉ tính từ bổ sung và thực phẩm tăng cường.';
+
+  @override
+  String get nutrientNoMedicines => 'App không tính thuốc, trừ khi bạn ghi.';
+
+  @override
+  String get nutrientNoUl => 'Chưa có giới hạn an toàn được đặt cho chất này.';
+
+  @override
+  String get nutrientIronNote => 'Vitamin C hỗ trợ hấp thu sắt không heme (sắt từ nguồn thực vật).';
+
+  @override
+  String get nutrientContribHeader => 'Đóng góp hôm nay';
+
+  @override
+  String nutrientContribEmpty(String name) {
+    return 'Chưa có mục nào đóng góp $name trong ngày này.';
+  }
+
+  @override
+  String get nutrientCountsUl => 'tính vào giới hạn';
+
+  @override
+  String get nutrientNotCountsUl => 'không tính vào giới hạn';
+
+  @override
+  String nutrientDoseTitle(String name, String servings) {
+    return '$name · $servings lần';
+  }
+
+  @override
+  String get nutrientDoseDefaultName => 'Bổ sung';
+
+  @override
+  String get nutrientSourceSupplement => 'bổ sung';
+
+  @override
+  String nutrientForm(String form) {
+    return 'dạng $form';
+  }
+
+  @override
+  String get nutrientFormUnknown => 'chưa rõ dạng';
+
+  @override
+  String nutrientLabelAmount(String amount, String unit) {
+    return 'nhãn $amount $unit';
+  }
+
+  @override
+  String nutrientFoodTitle(String name, String qty, String unit) {
+    return '$name · $qty $unit';
+  }
+
+  @override
+  String get nutrientSourceFood => 'thực phẩm';
+
+  @override
+  String get nutrientSourceFortified => 'thực phẩm tăng cường';
+
+  @override
+  String get nutrient7DaysHeader => '7 ngày qua';
+
+  @override
+  String get nutrient7DaysEmpty => 'Chưa có dữ liệu trong 7 ngày qua.';
+
+  @override
+  String nutrientTargetLegend(String value, String unit) {
+    return 'Mức khuyến nghị ($value $unit)';
+  }
+
+  @override
+  String nutrientTargetLegendCaution(String value, String unit) {
+    return 'Mức tham chiếu ($value $unit)';
+  }
+
+  @override
+  String nutrientUlLegend(String value, String unit) {
+    return 'Giới hạn an toàn ($value $unit)';
+  }
+
+  @override
+  String nutrientDayLabel(int day, int month) {
+    return '$day/$month';
+  }
+
+  @override
+  String nutrientDaySemantics(int day, int month, String amount, String unit) {
+    return '$day/$month: $amount $unit';
+  }
+
+  @override
+  String nutrientGroupFemale(String age) {
+    return 'Mức tham chiếu cho nữ $age.';
+  }
+
+  @override
+  String nutrientGroupMale(String age) {
+    return 'Mức tham chiếu cho nam $age.';
+  }
+
+  @override
+  String nutrientGroupAdult(String age) {
+    return 'Mức tham chiếu cho người lớn $age.';
+  }
+
+  @override
+  String nutrientAgeFrom(int min) {
+    return 'từ $min tuổi';
+  }
+
+  @override
+  String nutrientAgeRange(int min, int max) {
+    return '$min–$max tuổi';
+  }
+
+  @override
+  String get nutrientSourcesLink => 'Nguồn số liệu ›';
 }

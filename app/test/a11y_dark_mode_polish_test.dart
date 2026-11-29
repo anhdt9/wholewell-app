@@ -13,7 +13,6 @@ import 'package:wholewell/ui/common/log_sheet.dart';
 import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_model.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
-import 'package:wholewell/ui/nutrient_detail_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
 import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
 
@@ -135,7 +134,7 @@ void main() {
       await pumpApp(
         tester,
         state,
-        const NutrientDetailScreen(nutrientId: 'magnesium'),
+        testNutrientDetailScreen(state, 'magnesium'),
         brightness: Brightness.dark,
         textScale: 2.0,
       );

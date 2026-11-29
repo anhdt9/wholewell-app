@@ -33,6 +33,8 @@ import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/log/view_models/water_log_view_model.dart';
 import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dart';
+import 'package:wholewell/ui/nutrient/view_models/nutrient_detail_view_model.dart';
+import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
 import 'package:wholewell/ui/me/view_models/profile_view_model.dart';
 import 'package:wholewell/ui/me/widgets/notification_settings_screen.dart';
 import 'package:wholewell/ui/me/widgets/profile_screen.dart';
@@ -300,6 +302,19 @@ HomeScreen testHomeScreen(AppState state) => HomeScreen(
   diaryViewModel: testDiaryViewModel(state),
   supplementsViewModel: testSupplementsViewModel(state),
 );
+
+/// Màn Chi tiết chất [nutrientId], ViewModel đọc repository của [state]; tự hủy sau test.
+NutrientDetailScreen testNutrientDetailScreen(AppState state, String nutrientId) {
+  final vm = NutrientDetailViewModel(
+    nutrientId: nutrientId,
+    settings: state.settingsRepository,
+    journalDay: state.journalDayRepository,
+    viewedDay: state.viewedDay,
+    pack: state.pack,
+  );
+  addTearDown(vm.dispose);
+  return NutrientDetailScreen(viewModel: vm);
+}
 
 /// Màn Hồ sơ, ViewModel đọc repository của [state]; tự hủy sau test.
 ProfileScreen testProfileScreen(AppState state) {
