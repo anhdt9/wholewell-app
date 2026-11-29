@@ -1623,4 +1623,183 @@ class AppLocalizationsVi extends AppLocalizations {
   String workoutMet(String met) {
     return 'MET $met';
   }
+
+  @override
+  String profileAgeInvalid(int minAge) {
+    return 'Nhập tuổi từ $minAge đến 120.';
+  }
+
+  @override
+  String profileAgeTooYoung(int minAge) {
+    return 'WholeWell hiện chỉ hỗ trợ từ $minAge tuổi.';
+  }
+
+  @override
+  String get profileSaved => 'Đã lưu hồ sơ.';
+
+  @override
+  String get profilePregnancyNote =>
+      'Nếu bạn mang thai hoặc cho con bú, bản này của WholeWell chưa hỗ trợ. Xuất dữ liệu sẽ có ở bản cập nhật sau.';
+
+  @override
+  String get wipeAllAction => 'Xóa toàn bộ dữ liệu';
+
+  @override
+  String get wipeTitle => 'Xóa toàn bộ dữ liệu?';
+
+  @override
+  String get wipeBody => 'Mọi dữ liệu trên máy này sẽ bị xóa và không lấy lại được, trừ khi bạn có bản sao lưu.';
+
+  @override
+  String get wipeExportedFilesNote => 'Tệp sao lưu bạn đã xuất ra ngoài thì app không xóa được.';
+
+  @override
+  String wipeTypeToConfirm(String word) {
+    return 'Gõ $word để xác nhận.';
+  }
+
+  @override
+  String get wipeConfirmWord => 'XÓA';
+
+  @override
+  String get wipeConfirmAction => 'Xóa toàn bộ';
+
+  @override
+  String get wipeFailedSnack => 'Chưa xóa được dữ liệu. Thử lại';
+
+  @override
+  String get dayTimesIntro => 'Dùng để tự chọn bữa ăn và gợi ý xếp lịch vitamin D, canxi.';
+
+  @override
+  String get dayTimesWake => 'Thức dậy';
+
+  @override
+  String get dayTimesBreakfast => 'Bữa sáng';
+
+  @override
+  String get dayTimesLunch => 'Bữa trưa';
+
+  @override
+  String get dayTimesDinner => 'Bữa tối';
+
+  @override
+  String get dayTimesSleep => 'Đi ngủ';
+
+  @override
+  String get dayTimesAllMealsOff => 'Đã tắt hết bữa chính — món mới mặc định vào Phụ.';
+
+  @override
+  String get dayTimesConfirmContinue => 'Xác nhận và tiếp tục';
+
+  @override
+  String get remindersIntro => 'Nhận thông báo khi tới giờ uống bổ sung.';
+
+  @override
+  String get remindersPrivacyNotes =>
+      '• Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\", không hiện tên chất hay sản phẩm.\n• Nếu bật hiện tên sản phẩm, tên sản phẩm có thể thấy trên màn hình khóa; app vẫn không hiện tên chất hay liều lượng.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
+
+  @override
+  String get remindersConsent => 'Tôi đồng ý bật thông báo nhắc giờ trên máy này';
+
+  @override
+  String get remindersEnable => 'Bật nhắc giờ';
+
+  @override
+  String get remindersSwitch => 'Thông báo nhắc giờ';
+
+  @override
+  String get remindersShowDetails => 'Hiện tên sản phẩm trên thông báo';
+
+  @override
+  String get remindersShowDetailsExample => 'Ví dụ: \"Đến giờ uống: Vitamin C 500 mg\"';
+
+  @override
+  String get remindersShowDetailsWarning =>
+      'Tên sản phẩm bổ sung sẽ hiển thị trên thông báo và màn hình khóa. App vẫn không hiện tên chất hay liều lượng.';
+
+  @override
+  String get remindersNoPermission => 'Chưa có quyền gửi thông báo trên máy này.';
+
+  @override
+  String get remindersInexact => 'Thông báo có thể đến lệch vài phút theo chế độ tiết kiệm pin.';
+
+  @override
+  String get privacyConsentsHeader => 'Đồng ý đã cho';
+
+  @override
+  String get privacyHealthConsent => 'Xử lý dữ liệu sức khỏe';
+
+  @override
+  String get privacyNoInfo => 'Chưa có thông tin';
+
+  @override
+  String get privacyWithdraw => 'Rút đồng ý';
+
+  @override
+  String get privacyWithdrawTitle => 'Rút đồng ý?';
+
+  @override
+  String get privacyWithdrawBody =>
+      'Rút đồng ý sẽ xóa mọi dữ liệu trên máy này. Nếu có bản sao lưu, bạn có thể khôi phục sau.';
+
+  @override
+  String get privacyCloudHeader => 'Sao lưu đám mây';
+
+  @override
+  String privacyDriveOn(String account) {
+    return 'Google Drive: Đang bật ($account)';
+  }
+
+  @override
+  String get privacyDriveConnected => 'đã kết nối';
+
+  @override
+  String get privacyDriveOff => 'Google Drive: chưa bật';
+
+  @override
+  String get privacyDocsHeader => 'Tài liệu';
+
+  @override
+  String get privacyDataHeader => 'Dữ liệu của bạn';
+
+  @override
+  String get privacyExport => 'Xuất dữ liệu';
+
+  @override
+  String get privacyExportBody => 'Tệp này không được mã hóa. Ai có tệp đều đọc được.';
+
+  @override
+  String get privacyExportContinue => 'Tiếp tục xuất';
+
+  @override
+  String get privacyExportFailed => 'Chưa xuất được dữ liệu.';
+
+  @override
+  String get privacyExported => 'Đã xuất dữ liệu JSON.';
+
+  @override
+  String sourcesPackVersion(String version) {
+    return 'Phiên bản gói dữ liệu: $version';
+  }
+
+  @override
+  String get sourcesRulesHeader => 'Quy tắc lịch uống (NIH ODS)';
+
+  @override
+  String sourcesRuleSource(String title, String date) {
+    return 'Nguồn: $title · Tra ngày $date';
+  }
+
+  @override
+  String sourcesQuote(String quote) {
+    return 'Trích: \"$quote\"';
+  }
+
+  @override
+  String get sourcesAllHeader => 'Tất cả nguồn chuẩn';
+
+  @override
+  String sourcesRetrieved(String url, String date) {
+    return '$url (tra $date)';
+  }
 }

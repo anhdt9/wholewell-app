@@ -89,7 +89,8 @@ void main() {
       ),
     );
 
-    await pumpApp(tester, state, const Scaffold(body: TodayScreen()));
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
 
     // Chế độ thận trọng: bộ lọc dùng "Dưới mức tham chiếu".
     await tester.dragUntilVisible(find.text('Dưới mức tham chiếu'), find.byType(ListView).first, const Offset(0, -300));

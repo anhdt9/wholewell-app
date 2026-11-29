@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
-import '../../day_times_screen.dart';
+import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../../schedule/widgets/edit_schedule_screen.dart';
 import '../view_models/product_detail_view_model.dart';
@@ -76,9 +76,7 @@ class ProductDetailScreen extends StatelessWidget {
   Future<void> _openSchedule(BuildContext context, [Schedule? existing]) async {
     final nav = Navigator.of(context);
     if (!viewModel.dayTimesConfirmed) {
-      final confirmed = await nav.push<bool>(
-        MaterialPageRoute<bool>(builder: (_) => const DayTimesScreen(onboardingFlow: true)),
-      );
+      final confirmed = await context.push<bool>(AppRoutes.dayTimesConfirm);
       if (confirmed != true || !context.mounted) return;
     }
     final vm = viewModel.createEditSchedule(existing);

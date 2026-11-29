@@ -32,6 +32,10 @@ import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/log/view_models/water_log_view_model.dart';
+import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dart';
+import 'package:wholewell/ui/me/view_models/profile_view_model.dart';
+import 'package:wholewell/ui/me/widgets/notification_settings_screen.dart';
+import 'package:wholewell/ui/me/widgets/profile_screen.dart';
 import 'package:wholewell/ui/log/view_models/workout_log_view_model.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
 import 'package:wholewell/ui/log/widgets/workout_log_screen.dart';
@@ -104,6 +108,7 @@ Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.
     dsldRepository: state.dsldRepository,
     ocrEngine: state.ocrEngine,
     barcodeService: state.barcodeService,
+    notifications: state.notificationScheduler,
     child: AppScope(
       state: state,
       child: MaterialApp(
@@ -295,6 +300,29 @@ HomeScreen testHomeScreen(AppState state) => HomeScreen(
   diaryViewModel: testDiaryViewModel(state),
   supplementsViewModel: testSupplementsViewModel(state),
 );
+
+/// Màn Hồ sơ, ViewModel đọc repository của [state]; tự hủy sau test.
+ProfileScreen testProfileScreen(AppState state) {
+  final vm = ProfileViewModel(
+    settings: state.settingsRepository,
+    journalDay: state.journalDayRepository,
+    viewedDay: state.viewedDay,
+    onboarding: state.onboardingRepository,
+    pack: state.pack,
+  );
+  addTearDown(vm.dispose);
+  return ProfileScreen(viewModel: vm);
+}
+
+/// Màn Nhắc giờ, ViewModel đọc repository và bộ nhắc giờ của [state]; tự hủy sau test.
+NotificationSettingsScreen testNotificationSettingsScreen(AppState state) {
+  final vm = NotificationSettingsViewModel(
+    settings: state.settingsRepository,
+    notifications: state.notificationScheduler,
+  );
+  addTearDown(vm.dispose);
+  return NotificationSettingsScreen(viewModel: vm);
+}
 
 /// Màn Ghi nước, ViewModel đọc repository của [state]; tự hủy sau test.
 WaterLogScreen testWaterLogScreen(AppState state) {

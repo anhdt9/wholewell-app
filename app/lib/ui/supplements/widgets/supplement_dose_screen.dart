@@ -14,7 +14,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
-import '../../day_times_screen.dart';
+import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/supplement_dose_view_model.dart';
 

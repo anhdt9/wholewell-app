@@ -27,9 +27,12 @@ class AppStateOnboardingRepository implements OnboardingRepository {
   Future<Result<void>> saveBodyProfile(Profile profile) => _saved(() => _app.saveOnboardingBodyProfile(profile));
 
   @override
-  Future<Result<void>> withdrawConsentAndReset() async {
-    await _app.withdrawConsentAndReset();
-    return const Result.ok(null);
+  Future<Result<bool>> withdrawConsentAndReset({bool deleteDriveBackup = false}) async {
+    try {
+      return Result.ok(await _app.withdrawConsentAndReset(deleteDriveBackup: deleteDriveBackup));
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
   }
 
   /// `AppState` trả `false` khi chưa lưu được (đầy bộ nhớ, lỗi ghi).

@@ -100,6 +100,18 @@ abstract interface class SettingsRepository {
   /// Hiện hay ẩn thẻ "Bạn có biết" trên Hôm nay.
   Future<Result<void>> setShowTipCard(bool show);
 
+  /// Lưu hồ sơ và câu trả lời chế độ thận trọng từ màn Hồ sơ; bỏ dòng nhắc "tuổi đã được cập nhật".
+  Future<Result<void>> saveProfile(Profile profile, {required bool caution});
+
+  /// Lưu Giờ trong ngày (giờ thức, ngủ, bữa chính, hiện tên sản phẩm trên thông báo).
+  Future<Result<void>> saveDayTimes(DayTimesSettings dayTimes);
+
+  /// Lưu đồng ý nhận thông báo nhắc giờ (bản nội dung [contentVersion]).
+  Future<Result<void>> grantNotificationConsent(String contentVersion);
+
+  /// Rút đồng ý nhận thông báo nhắc giờ.
+  Future<Result<void>> withdrawNotificationConsent();
+
   Future<void> dispose();
 }
 
@@ -122,6 +134,23 @@ class CachedSettingsRepository implements SettingsRepository {
 
   @override
   Future<Result<void>> setShowTipCard(bool show) => writeJournal(_db, (j) => j.saveShowTipCard(show));
+
+  @override
+  Future<Result<void>> saveProfile(Profile profile, {required bool caution}) => writeJournal(_db, (j) async {
+    await j.saveProfileWithCaution(profile, caution: caution);
+    await j.clearAgeBumpedNotice();
+  });
+
+  @override
+  Future<Result<void>> saveDayTimes(DayTimesSettings dayTimes) =>
+      writeJournal(_db, (j) => j.saveDayTimesSettings(dayTimes));
+
+  @override
+  Future<Result<void>> grantNotificationConsent(String contentVersion) =>
+      writeJournal(_db, (j) => j.grantNotificationConsent(contentVersion));
+
+  @override
+  Future<Result<void>> withdrawNotificationConsent() => writeJournal(_db, (j) => j.withdrawNotificationConsent());
 
   @override
   Future<void> dispose() => _cache.dispose();

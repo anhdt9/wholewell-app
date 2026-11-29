@@ -20,6 +20,7 @@ abstract interface class OnboardingRepository {
   /// Lưu hồ sơ cơ thể ở bước 3/3; xong thì phiên sang màn chính.
   Future<Result<void>> saveBodyProfile(Profile profile);
 
-  /// Rút đồng ý và xóa toàn bộ dữ liệu trên máy.
-  Future<Result<void>> withdrawConsentAndReset();
+  /// Rút đồng ý và xóa toàn bộ dữ liệu trên máy; [deleteDriveBackup] xóa cả bản trên Google Drive. Trả `false` khi
+  /// bản trên Drive chưa xóa được (đã ghi cờ chờ xóa để thử lại).
+  Future<Result<bool>> withdrawConsentAndReset({bool deleteDriveBackup = false});
 }

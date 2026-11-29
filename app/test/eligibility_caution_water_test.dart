@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/labels.dart';
-import 'package:wholewell/ui/profile_screen.dart';
+import 'package:wholewell/ui/me/widgets/profile_screen.dart';
 import 'package:wholewell/ui/today_screen.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
 

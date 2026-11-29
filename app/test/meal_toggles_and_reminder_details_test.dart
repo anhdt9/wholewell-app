@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
-import 'package:wholewell/ui/notification_settings_screen.dart';
 import 'package:wholewell/ui/today_screen.dart';
 
 import 'helpers/pump_app.dart';
@@ -52,7 +51,10 @@ void main() {
       final state = await _makeReadyState(pack);
       addTearDown(state.dispose);
 
-      await pumpApp(tester, state, Scaffold(body: MeScreen(viewModel: testMeViewModel(state))));
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tôi'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Giờ trong ngày'));
       await tester.pumpAndSettle();
 
@@ -235,7 +237,7 @@ void main() {
       expect(scheduler.syncedSlots.single.detailText, isNull);
       expect(scheduler.syncedSlots.single.toMap().containsKey('detailText'), isFalse);
 
-      await pumpApp(tester, state, const NotificationSettingsScreen());
+      await pumpApp(tester, state, testNotificationSettingsScreen(state));
 
       final detailTile = find.widgetWithText(SwitchListTile, 'Hiện tên sản phẩm trên thông báo');
       expect(detailTile, findsOneWidget);

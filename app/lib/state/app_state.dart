@@ -374,11 +374,6 @@ class AppState extends ChangeNotifier {
     return granted;
   }
 
-  Future<void> disableNotifications() async {
-    await notificationScheduler.syncSchedules(const []);
-    await diary.withdrawNotificationConsent();
-  }
-
   bool get canBackupToFile => session.hasOpener && session.repo is DriftJournalRepository;
   bool get canRestoreFromFile => session.hasOpener;
   DateTime? get lastFileBackupAt => diary.lastFileBackupAt;

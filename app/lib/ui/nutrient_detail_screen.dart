@@ -4,13 +4,14 @@ library;
 import 'dart:math' as math;
 
 import 'package:health_engine/health_engine.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../routing/app_router.dart';
 import '../state/app_scope.dart';
 import '../state/app_state.dart';
 import 'common/common_widgets.dart';
 import 'labels.dart';
-import 'sources_screen.dart';
 
 class NutrientDetailScreen extends StatefulWidget {
   final String nutrientId;
@@ -227,8 +228,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
-              onPressed: () =>
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SourcesScreen())),
+              onPressed: () => context.push<void>(AppRoutes.sources()),
               child: const Text('Nguồn số liệu ›'),
             ),
           ),

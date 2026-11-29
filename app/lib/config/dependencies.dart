@@ -26,6 +26,7 @@ import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
 import '../data/services/journal_db_service.dart';
 import '../platform/label_scanner.dart';
+import '../platform/notification_scheduler.dart';
 import 'app_coordinator.dart';
 
 class AppDependencies extends StatelessWidget {
@@ -47,6 +48,7 @@ class AppDependencies extends StatelessWidget {
     required this.dsldRepository,
     required this.ocrEngine,
     required this.barcodeService,
+    required this.notifications,
     this.coordinator,
     required this.child,
   });
@@ -68,6 +70,9 @@ class AppDependencies extends StatelessWidget {
   final DsldRepository dsldRepository;
   final OcrEngine ocrEngine;
   final BarcodeService barcodeService;
+
+  /// Nhắc giờ (giao diện cũ `NotificationScheduler`, tới khi có `NotificationService`).
+  final NotificationScheduler notifications;
 
   /// null khi test dựng một màn riêng (không có router).
   final AppCoordinator? coordinator;
@@ -92,6 +97,7 @@ class AppDependencies extends StatelessWidget {
       ListenableProvider<DsldRepository>.value(value: dsldRepository),
       Provider<OcrEngine>.value(value: ocrEngine),
       Provider<BarcodeService>.value(value: barcodeService),
+      Provider<NotificationScheduler>.value(value: notifications),
       Provider<AppCoordinator?>.value(value: coordinator),
     ],
     child: child,

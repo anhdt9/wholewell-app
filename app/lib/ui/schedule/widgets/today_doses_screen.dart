@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
-import '../../day_times_screen.dart';
+import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/today_doses_view_model.dart';
 import 'scheduled_dose_flow.dart';

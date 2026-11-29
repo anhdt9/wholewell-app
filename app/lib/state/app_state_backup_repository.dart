@@ -43,6 +43,9 @@ class AppStateBackupRepository implements BackupRepository {
       _guard(() => _app.createEncryptedBackupFile(secret: secret));
 
   @override
+  Future<Result<String?>> exportReadableJson() => _guard(_app.exportReadableJsonFile);
+
+  @override
   Future<Result<PickedBackupFile?>> pickBackupFile() => _guard(_app.backupFileProvider.pickFile);
 
   @override

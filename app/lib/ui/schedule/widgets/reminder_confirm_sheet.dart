@@ -4,7 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../day_times_screen.dart';
+import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/reminder_confirm_view_model.dart';
 import 'scheduled_dose_flow.dart';

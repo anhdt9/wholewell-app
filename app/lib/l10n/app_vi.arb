@@ -2461,5 +2461,263 @@
         "type": "String"
       }
     }
+  },
+  "profileAgeInvalid": "Nhập tuổi từ {minAge} đến 120.",
+  "@profileAgeInvalid": {
+    "description": "Hồ sơ: tuổi trống hoặc sai.",
+    "placeholders": {
+      "minAge": {
+        "type": "int"
+      }
+    }
+  },
+  "profileAgeTooYoung": "WholeWell hiện chỉ hỗ trợ từ {minAge} tuổi.",
+  "@profileAgeTooYoung": {
+    "description": "Hồ sơ: tuổi nhỏ hơn tuổi tối thiểu.",
+    "placeholders": {
+      "minAge": {
+        "type": "int"
+      }
+    }
+  },
+  "profileSaved": "Đã lưu hồ sơ.",
+  "@profileSaved": {
+    "description": "Hồ sơ: snack sau khi lưu."
+  },
+  "profilePregnancyNote": "Nếu bạn mang thai hoặc cho con bú, bản này của WholeWell chưa hỗ trợ. Xuất dữ liệu sẽ có ở bản cập nhật sau.",
+  "@profilePregnancyNote": {
+    "description": "Hồ sơ: thẻ mang thai, cho con bú."
+  },
+  "wipeAllAction": "Xóa toàn bộ dữ liệu",
+  "@wipeAllAction": {
+    "description": "Nút xóa toàn bộ dữ liệu (Hồ sơ, Quyền riêng tư)."
+  },
+  "wipeTitle": "Xóa toàn bộ dữ liệu?",
+  "@wipeTitle": {
+    "description": "Hộp thoại xóa toàn bộ dữ liệu: tiêu đề."
+  },
+  "wipeBody": "Mọi dữ liệu trên máy này sẽ bị xóa và không lấy lại được, trừ khi bạn có bản sao lưu.",
+  "@wipeBody": {
+    "description": "Hộp thoại xóa toàn bộ dữ liệu: nội dung."
+  },
+  "wipeExportedFilesNote": "Tệp sao lưu bạn đã xuất ra ngoài thì app không xóa được.",
+  "@wipeExportedFilesNote": {
+    "description": "Hộp thoại xóa dữ liệu hoặc rút đồng ý: dưới ô xóa bản trên Drive."
+  },
+  "wipeTypeToConfirm": "Gõ {word} để xác nhận.",
+  "@wipeTypeToConfirm": {
+    "description": "Hộp thoại xóa toàn bộ dữ liệu: hướng dẫn gõ chữ xác nhận.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "wipeConfirmWord": "XÓA",
+  "@wipeConfirmWord": {
+    "description": "Chữ phải gõ để xác nhận xóa toàn bộ dữ liệu."
+  },
+  "wipeConfirmAction": "Xóa toàn bộ",
+  "@wipeConfirmAction": {
+    "description": "Hộp thoại xóa toàn bộ dữ liệu: nút xác nhận."
+  },
+  "wipeFailedSnack": "Chưa xóa được dữ liệu. Thử lại",
+  "@wipeFailedSnack": {
+    "description": "Snack khi xóa toàn bộ dữ liệu lỗi."
+  },
+  "dayTimesIntro": "Dùng để tự chọn bữa ăn và gợi ý xếp lịch vitamin D, canxi.",
+  "@dayTimesIntro": {
+    "description": "Giờ trong ngày: giới thiệu."
+  },
+  "dayTimesWake": "Thức dậy",
+  "@dayTimesWake": {
+    "description": "Giờ trong ngày: giờ thức."
+  },
+  "dayTimesBreakfast": "Bữa sáng",
+  "@dayTimesBreakfast": {
+    "description": "Giờ trong ngày: bữa sáng."
+  },
+  "dayTimesLunch": "Bữa trưa",
+  "@dayTimesLunch": {
+    "description": "Giờ trong ngày: bữa trưa."
+  },
+  "dayTimesDinner": "Bữa tối",
+  "@dayTimesDinner": {
+    "description": "Giờ trong ngày: bữa tối."
+  },
+  "dayTimesSleep": "Đi ngủ",
+  "@dayTimesSleep": {
+    "description": "Giờ trong ngày: giờ ngủ."
+  },
+  "dayTimesAllMealsOff": "Đã tắt hết bữa chính — món mới mặc định vào Phụ.",
+  "@dayTimesAllMealsOff": {
+    "description": "Giờ trong ngày: đã tắt cả 3 bữa chính."
+  },
+  "dayTimesConfirmContinue": "Xác nhận và tiếp tục",
+  "@dayTimesConfirmContinue": {
+    "description": "Giờ trong ngày: nút lưu ở bước xác nhận lần đầu."
+  },
+  "remindersIntro": "Nhận thông báo khi tới giờ uống bổ sung.",
+  "@remindersIntro": {
+    "description": "Nhắc giờ: giới thiệu."
+  },
+  "remindersPrivacyNotes": "• Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\", không hiện tên chất hay sản phẩm.\n• Nếu bật hiện tên sản phẩm, tên sản phẩm có thể thấy trên màn hình khóa; app vẫn không hiện tên chất hay liều lượng.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.",
+  "@remindersPrivacyNotes": {
+    "description": "Nhắc giờ: lưu ý quyền riêng tư."
+  },
+  "remindersConsent": "Tôi đồng ý bật thông báo nhắc giờ trên máy này",
+  "@remindersConsent": {
+    "description": "Nhắc giờ: ô đồng ý."
+  },
+  "remindersEnable": "Bật nhắc giờ",
+  "@remindersEnable": {
+    "description": "Nhắc giờ: nút bật lần đầu."
+  },
+  "remindersSwitch": "Thông báo nhắc giờ",
+  "@remindersSwitch": {
+    "description": "Nhắc giờ: công tắc bật, tắt."
+  },
+  "remindersShowDetails": "Hiện tên sản phẩm trên thông báo",
+  "@remindersShowDetails": {
+    "description": "Nhắc giờ: công tắc hiện tên sản phẩm."
+  },
+  "remindersShowDetailsExample": "Ví dụ: \"Đến giờ uống: Vitamin C 500 mg\"",
+  "@remindersShowDetailsExample": {
+    "description": "Nhắc giờ: ví dụ dưới công tắc hiện tên sản phẩm."
+  },
+  "remindersShowDetailsWarning": "Tên sản phẩm bổ sung sẽ hiển thị trên thông báo và màn hình khóa. App vẫn không hiện tên chất hay liều lượng.",
+  "@remindersShowDetailsWarning": {
+    "description": "Nhắc giờ: cảnh báo khi bật hiện tên sản phẩm."
+  },
+  "remindersNoPermission": "Chưa có quyền gửi thông báo trên máy này.",
+  "@remindersNoPermission": {
+    "description": "Nhắc giờ: máy chưa cho quyền."
+  },
+  "remindersInexact": "Thông báo có thể đến lệch vài phút theo chế độ tiết kiệm pin.",
+  "@remindersInexact": {
+    "description": "Nhắc giờ: không có báo thức chính xác."
+  },
+  "privacyConsentsHeader": "Đồng ý đã cho",
+  "@privacyConsentsHeader": {
+    "description": "Quyền riêng tư: nhóm đồng ý."
+  },
+  "privacyHealthConsent": "Xử lý dữ liệu sức khỏe",
+  "@privacyHealthConsent": {
+    "description": "Quyền riêng tư: đồng ý xử lý dữ liệu sức khỏe."
+  },
+  "privacyNoInfo": "Chưa có thông tin",
+  "@privacyNoInfo": {
+    "description": "Quyền riêng tư: chưa có ngày đồng ý."
+  },
+  "privacyWithdraw": "Rút đồng ý",
+  "@privacyWithdraw": {
+    "description": "Quyền riêng tư: nút rút đồng ý."
+  },
+  "privacyWithdrawTitle": "Rút đồng ý?",
+  "@privacyWithdrawTitle": {
+    "description": "Hộp thoại rút đồng ý: tiêu đề."
+  },
+  "privacyWithdrawBody": "Rút đồng ý sẽ xóa mọi dữ liệu trên máy này. Nếu có bản sao lưu, bạn có thể khôi phục sau.",
+  "@privacyWithdrawBody": {
+    "description": "Hộp thoại rút đồng ý: nội dung."
+  },
+  "privacyCloudHeader": "Sao lưu đám mây",
+  "@privacyCloudHeader": {
+    "description": "Quyền riêng tư: nhóm sao lưu đám mây."
+  },
+  "privacyDriveOn": "Google Drive: Đang bật ({account})",
+  "@privacyDriveOn": {
+    "description": "Quyền riêng tư: Drive đang bật.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyDriveConnected": "đã kết nối",
+  "@privacyDriveConnected": {
+    "description": "Quyền riêng tư: Drive đang bật mà chưa biết email."
+  },
+  "privacyDriveOff": "Google Drive: chưa bật",
+  "@privacyDriveOff": {
+    "description": "Quyền riêng tư: Drive chưa bật."
+  },
+  "privacyDocsHeader": "Tài liệu",
+  "@privacyDocsHeader": {
+    "description": "Quyền riêng tư: nhóm tài liệu."
+  },
+  "privacyDataHeader": "Dữ liệu của bạn",
+  "@privacyDataHeader": {
+    "description": "Quyền riêng tư: nhóm dữ liệu."
+  },
+  "privacyExport": "Xuất dữ liệu",
+  "@privacyExport": {
+    "description": "Quyền riêng tư: nút và tiêu đề hộp thoại xuất dữ liệu."
+  },
+  "privacyExportBody": "Tệp này không được mã hóa. Ai có tệp đều đọc được.",
+  "@privacyExportBody": {
+    "description": "Hộp thoại xuất dữ liệu: cảnh báo."
+  },
+  "privacyExportContinue": "Tiếp tục xuất",
+  "@privacyExportContinue": {
+    "description": "Hộp thoại xuất dữ liệu: nút tiếp tục."
+  },
+  "privacyExportFailed": "Chưa xuất được dữ liệu.",
+  "@privacyExportFailed": {
+    "description": "Quyền riêng tư: xuất dữ liệu lỗi hoặc hủy."
+  },
+  "privacyExported": "Đã xuất dữ liệu JSON.",
+  "@privacyExported": {
+    "description": "Quyền riêng tư: xuất dữ liệu xong."
+  },
+  "sourcesPackVersion": "Phiên bản gói dữ liệu: {version}",
+  "@sourcesPackVersion": {
+    "description": "Nguồn số liệu: phiên bản gói dữ liệu.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "sourcesRulesHeader": "Quy tắc lịch uống (NIH ODS)",
+  "@sourcesRulesHeader": {
+    "description": "Nguồn số liệu: nhóm quy tắc lịch."
+  },
+  "sourcesRuleSource": "Nguồn: {title} · Tra ngày {date}",
+  "@sourcesRuleSource": {
+    "description": "Nguồn số liệu: nguồn và ngày tra của một quy tắc.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sourcesQuote": "Trích: \"{quote}\"",
+  "@sourcesQuote": {
+    "description": "Nguồn số liệu: câu gốc của quy tắc.",
+    "placeholders": {
+      "quote": {
+        "type": "String"
+      }
+    }
+  },
+  "sourcesAllHeader": "Tất cả nguồn chuẩn",
+  "@sourcesAllHeader": {
+    "description": "Nguồn số liệu: nhóm mọi nguồn."
+  },
+  "sourcesRetrieved": "{url} (tra {date})",
+  "@sourcesRetrieved": {
+    "description": "Nguồn số liệu: link và ngày tra.",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

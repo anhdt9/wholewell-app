@@ -7,7 +7,6 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/home_screen.dart';
-import 'package:wholewell/ui/profile_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
 import 'package:wholewell/ui/today_screen.dart';
@@ -141,7 +140,7 @@ void main() {
 
   testWidgets('P1: xóa dữ liệu ở Hồ sơ dùng hộp thoại xác nhận gõ XÓA', (tester) async {
     final state = await _readyState(pack);
-    await pumpApp(tester, state, const ProfileScreen());
+    await pumpApp(tester, state, testProfileScreen(state));
 
     await tester.scrollUntilVisible(find.text('Xóa toàn bộ dữ liệu'), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Xóa toàn bộ dữ liệu'));

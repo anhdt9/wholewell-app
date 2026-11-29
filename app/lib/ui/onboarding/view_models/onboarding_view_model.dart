@@ -44,7 +44,7 @@ class OnboardingViewModel extends ChangeNotifier {
   late final Command1<void, ({int ageYears, bool caution})> submitConsent;
 
   /// Rút đồng ý và xóa toàn bộ dữ liệu (luồng nâng cấp).
-  late final Command0<void> wipeAll;
+  late final Command0<bool> wipeAll;
 
   /// Lưu hồ sơ cơ thể ở bước 3/3; tuổi lấy từ bước Điều kiện.
   late final Command1<void, ({Sex sex, double heightCm, double weightKg, ActivityLevel level})> saveBodyProfile;
