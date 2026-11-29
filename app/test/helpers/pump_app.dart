@@ -60,6 +60,7 @@ Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.
   return AppDependencies(
     journalDb: state.journalDb,
     sessionRepository: state.sessionRepository,
+    viewedDay: state.viewedDay,
     child: AppScope(
       state: state,
       child: MaterialApp(

@@ -132,6 +132,7 @@ class _WholeWellAppState extends State<WholeWellApp> {
     return AppDependencies(
       journalDb: state.journalDb,
       sessionRepository: state.sessionRepository,
+      viewedDay: state.viewedDay,
       child: AppScope(
         state: state,
         child: MaterialApp(

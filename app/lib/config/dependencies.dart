@@ -11,13 +11,21 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/session_repository.dart';
+import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/journal_db_service.dart';
 
 class AppDependencies extends StatelessWidget {
-  const AppDependencies({super.key, required this.journalDb, required this.sessionRepository, required this.child});
+  const AppDependencies({
+    super.key,
+    required this.journalDb,
+    required this.sessionRepository,
+    required this.viewedDay,
+    required this.child,
+  });
 
   final JournalDbService journalDb;
   final SessionRepository sessionRepository;
+  final ViewedDayRepository viewedDay;
   final Widget child;
 
   @override
@@ -25,6 +33,7 @@ class AppDependencies extends StatelessWidget {
     providers: [
       Provider<JournalDbService>.value(value: journalDb),
       ListenableProvider<SessionRepository>.value(value: sessionRepository),
+      ListenableProvider<ViewedDayRepository>.value(value: viewedDay),
     ],
     child: child,
   );

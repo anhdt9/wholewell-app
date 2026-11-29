@@ -10,6 +10,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
 import '../data/repositories/session_repository.dart';
+import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
 import '../data/services/journal_db_service.dart';
 import '../platform/backup_provider.dart';
@@ -81,6 +82,7 @@ class AppState extends ChangeNotifier {
        drivePendingDeleteStore = drivePendingDeleteStore ?? InMemoryDrivePendingDeleteStore(),
        session = _session(DriftJournalDbService(opener)),
        diary = DiaryController(pack: pack, foodLibrary: foodLibrary) {
+    diary.connectJournalDb(session.journalDb);
     session.addListener(notifyListeners);
     diary.addListener(notifyListeners);
   }
@@ -110,6 +112,7 @@ class AppState extends ChangeNotifier {
        drivePendingDeleteStore = drivePendingDeleteStore ?? InMemoryDrivePendingDeleteStore(),
        session = _session(MemoryJournalDbService(repo), DataStatus.ready),
        diary = DiaryController(pack: pack, repo: repo, foodLibrary: foodLibrary) {
+    diary.connectJournalDb(session.journalDb);
     session.addListener(notifyListeners);
     diary.addListener(notifyListeners);
   }
@@ -128,6 +131,7 @@ class AppState extends ChangeNotifier {
       drivePendingDeleteStore = InMemoryDrivePendingDeleteStore(),
       session = _session(MemoryJournalDbService(), DataStatus.unsupportedPlatform),
       diary = DiaryController(pack: pack) {
+    diary.connectJournalDb(session.journalDb);
     session.addListener(notifyListeners);
     diary.addListener(notifyListeners);
   }
@@ -140,6 +144,7 @@ class AppState extends ChangeNotifier {
   /// Kết nối CSDL và phiên (lắp vào `MultiProvider` ở `config/dependencies.dart`).
   JournalDbService get journalDb => session.journalDb;
   SessionRepository get sessionRepository => session.sessionRepository;
+  ViewedDayRepository get viewedDay => diary.viewedDay;
 
   DataStatus get status => session.status;
   SessionStage get stage => session.stage;
