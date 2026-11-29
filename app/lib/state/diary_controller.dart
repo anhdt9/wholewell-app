@@ -1,12 +1,16 @@
 /// Trạng thái nhật ký ăn uống, thư viện món, phản hồi cảnh báo & truy vấn 7 ngày.
 library;
 
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../data/repositories/viewed_day_repository.dart';
+import '../data/services/journal_db_service.dart';
 import '../platform/notification_scheduler.dart';
 import 'label_food_builder.dart';
 
@@ -105,7 +109,6 @@ class DiaryController extends ChangeNotifier {
   DateTime? _lastDriveBackupAt;
   HealthConsentStatus? _healthConsent;
   HealthConsentStatus? _driveConsent;
-  DateTime _day = _dateOnly(clock.now());
   DayJournalData _data = DayJournalData.empty;
   bool _saveFailed = false;
   bool _readFailed = false;
@@ -116,9 +119,101 @@ class DiaryController extends ChangeNotifier {
   int _periodReportVersion = -1;
   PeriodReport? _cachedPeriodReport7Days;
 
-  DiaryController({required this.pack, JournalRepository? repo, FoodLibraryRepository? foodLibrary})
-    : _repo = repo,
-      _foodLibrary = foodLibrary;
+  /// Ngày đang xem: đọc, ghi qua `ViewedDayRepository` để màn cũ và màn mới không lệch ngày (refactor-plan mục 6).
+  final ViewedDayRepository viewedDay;
+  final bool _ownsViewedDay;
+  bool _settingDay = false;
+
+  // Nghe `JournalDbService.changes` (refactor-plan mục 6, ADR 0015): lần ghi ở chỗ khác thì tải lại; bỏ sự kiện đã
+  // được một lần tải lại bao trùm (`seq` không lớn hơn `_seenSeq`), kể cả sự kiện của chính lần ghi của controller.
+  JournalDbService? _journalDb;
+  StreamSubscription<JournalChange>? _changesSub;
+  int _seenSeq = 0;
+  int _pendingSeq = 0;
+  int _ownWrites = 0;
+  bool _reactScheduled = false;
+
+  /// Số lần tải lại do nghe `changes` (để test).
+  @visibleForTesting
+  int changeReloads = 0;
+
+  DiaryController({
+    required this.pack,
+    JournalRepository? repo,
+    FoodLibraryRepository? foodLibrary,
+    ViewedDayRepository? viewedDay,
+  }) : _repo = repo,
+       _foodLibrary = foodLibrary,
+       viewedDay = viewedDay ?? InMemoryViewedDayRepository(),
+       _ownsViewedDay = viewedDay == null {
+    this.viewedDay.addListener(_onViewedDayChanged);
+  }
+
+  DateTime get _day => viewedDay.day;
+
+  /// Nghe thay đổi của nhật ký qua mọi kết nối.
+  void connectJournalDb(JournalDbService db) {
+    unawaited(_changesSub?.cancel());
+    _journalDb = db;
+    _seenSeq = db.lastChangeSeq;
+    _pendingSeq = _seenSeq;
+    _changesSub = db.changes.listen(_onJournalChange);
+  }
+
+  void _onJournalChange(JournalChange e) {
+    if (e.seq > _pendingSeq) _pendingSeq = e.seq;
+    _scheduleChangeReload();
+  }
+
+  /// Gộp các sự kiện tới trong cùng một lượt thành một lần tải lại.
+  void _scheduleChangeReload() {
+    if (_reactScheduled) return;
+    _reactScheduled = true;
+    scheduleMicrotask(() {
+      _reactScheduled = false;
+      final db = _journalDb;
+      final repo = _repo;
+      if (db == null || repo == null || _ownWrites > 0 || _pendingSeq <= _seenSeq) return;
+      // Đang đổi kết nối (mở lại, khôi phục, xóa): luồng phiên gắn kết nối mới rồi tự tải lại.
+      if (!identical(repo, db.journal)) return;
+      changeReloads++;
+      unawaited(reload());
+    });
+  }
+
+  void _markSeen() {
+    final db = _journalDb;
+    if (db != null && db.lastChangeSeq > _seenSeq) _seenSeq = db.lastChangeSeq;
+  }
+
+  /// Một lần ghi của chính controller: sau đó controller tự tải lại hoặc tự cập nhật trạng thái, nên sự kiện của
+  /// lần ghi này (và sự kiện tới trong lúc ghi) không gây thêm một lần tải lại.
+  Future<T> _own<T>(Future<T> Function() write) async {
+    _ownWrites++;
+    try {
+      final r = await write();
+      _markSeen();
+      return r;
+    } finally {
+      _ownWrites--;
+      if (_ownWrites == 0 && _pendingSeq > _seenSeq) _scheduleChangeReload();
+    }
+  }
+
+  void _onViewedDayChanged() {
+    if (_settingDay) return;
+    // Ngày đổi từ chỗ khác (màn mới, AppCoordinator).
+    notifyListeners();
+    unawaited(reload());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_changesSub?.cancel());
+    viewedDay.removeListener(_onViewedDayChanged);
+    if (_ownsViewedDay && viewedDay is ChangeNotifier) (viewedDay as ChangeNotifier).dispose();
+    super.dispose();
+  }
 
   FoodLibraryRepository? get foodLibrary => _foodLibrary;
   bool get foodLibraryBroken => _foodLibraryBroken;
@@ -247,7 +342,12 @@ class DiaryController extends ChangeNotifier {
   }
 
   Future<void> setDay(DateTime d) async {
-    _day = _dateOnly(d);
+    _settingDay = true;
+    try {
+      viewedDay.setDay(d);
+    } finally {
+      _settingDay = false;
+    }
     notifyListeners();
     await reload();
   }
@@ -256,6 +356,7 @@ class DiaryController extends ChangeNotifier {
     final repo = _repo;
     if (repo == null) return;
     final gen = ++_loadGen;
+    _markSeen();
     final day = _day;
     final toDay = dayKey(day);
     final now = clock.now();
@@ -360,7 +461,7 @@ class DiaryController extends ChangeNotifier {
     final repo = _repo;
     if (repo == null) return;
     try {
-      final bumped = await repo.bumpAgeIfDue(now ?? clock.now());
+      final bumped = await _own(() => repo.bumpAgeIfDue(now ?? clock.now()));
       final notice = await repo.loadAgeBumpedNotice();
       final p = bumped == null ? _profile : await repo.loadProfile();
       if (bumped != null) _profile = p;
@@ -379,7 +480,7 @@ class DiaryController extends ChangeNotifier {
     notifyListeners();
     if (repo == null) return;
     try {
-      await repo.clearAgeBumpedNotice();
+      await _own(repo.clearAgeBumpedNotice);
     } on JournalStorageException {
       // Bỏ qua nếu xóa khóa UI lỗi.
     } on StorageFullException {
@@ -455,31 +556,31 @@ class DiaryController extends ChangeNotifier {
 
   Future<bool> setHideCalories(bool v) async =>
       (await _write((repo) async {
-        await repo.saveHideCalories(v);
+        await _own(() => repo.saveHideCalories(v));
         return true;
       })) ??
       false;
 
   Future<bool> completeBodyProfileOnboarding(Profile p) async =>
       (await _write((repo) async {
-        await repo.saveProfile(p);
+        await _own(() => repo.saveProfile(p));
         if (await repo.loadHideCalories() == null) {
-          await repo.saveHideCalories(false);
+          await _own(() => repo.saveHideCalories(false));
         }
-        await repo.saveOnboardingStep(OnboardingStep.done);
+        await _own(() => repo.saveOnboardingStep(OnboardingStep.done));
         return true;
       })) ??
       false;
 
   Future<void> saveProfileAndDone(Profile p) => _write((repo) async {
-    await repo.saveProfile(p);
-    await repo.saveOnboardingStep(OnboardingStep.done);
+    await _own(() => repo.saveProfile(p));
+    await _own(() => repo.saveOnboardingStep(OnboardingStep.done));
   });
 
   Future<bool> saveProfileFromSettings(Profile p, {required bool caution}) async =>
       (await _write((repo) async {
-        await repo.saveProfileWithCaution(p, caution: caution);
-        await repo.clearAgeBumpedNotice();
+        await _own(() => repo.saveProfileWithCaution(p, caution: caution));
+        await _own(() => repo.clearAgeBumpedNotice());
         return true;
       })) ??
       false;
@@ -492,20 +593,20 @@ class DiaryController extends ChangeNotifier {
     return DateTime(_day.year, _day.month, _day.day, 12, 0);
   }
 
-  Future<int?> addWater(DateTime at, double ml) => _write((repo) => repo.addWater(at, ml));
+  Future<int?> addWater(DateTime at, double ml) => _write((repo) => _own(() => repo.addWater(at, ml)));
 
   Future<int?> quickAddWater({DateTime? now}) => addWater(defaultWaterAt(now), _lastWaterMl);
 
   Future<bool> updateWater(int id, {required DateTime at, required double ml}) async =>
       (await _write((repo) async {
-        await repo.updateWater(id, at: at, ml: ml);
+        await _own(() => repo.updateWater(id, at: at, ml: ml));
         return true;
       })) ??
       false;
 
   Future<bool> deleteWater(int id) async =>
       (await _write((repo) async {
-        await repo.deleteWater(id);
+        await _own(() => repo.deleteWater(id));
         return true;
       })) ??
       false;
@@ -534,7 +635,7 @@ class DiaryController extends ChangeNotifier {
     return repo.searchCustomFoods(query, limit: limit);
   }
 
-  Future<void> archiveCustomFood(int id) => _write((repo) => repo.archiveCustomFood(id));
+  Future<void> archiveCustomFood(int id) => _write((repo) => _own(() => repo.archiveCustomFood(id)));
 
   /// Ghi món từ thư viện với khẩu phần đã chọn, trả phản hồi cho Snack/WarningSheet.
   Future<FoodLogFeedback> recordLibraryFood({
@@ -614,7 +715,7 @@ class DiaryController extends ChangeNotifier {
     try {
       String? ref;
       if (saveForReuse) {
-        final cid = await repo.saveCustomFood(built.customFoodInput);
+        final cid = await _own(() => repo.saveCustomFood(built.customFoodInput));
         ref = 'custom:$cid';
       }
       final input = FoodEntryInput(
@@ -630,7 +731,7 @@ class DiaryController extends ChangeNotifier {
         packVersion: built.entryInput.packVersion,
         lines: built.entryInput.lines,
       );
-      final id = await repo.addFood(input);
+      final id = await _own(() => repo.addFood(input));
       _saveFailed = false;
       await reload();
       return _feedbackAfterChange(
@@ -697,7 +798,7 @@ class DiaryController extends ChangeNotifier {
 
       if (qtyChanged) {
         if (old.labelBasisQty != null) {
-          await repo.scaleLabelFoodPortion(old.id, newQty, at: newAt, meal: newMeal);
+          await _own(() => repo.scaleLabelFoodPortion(old.id, newQty, at: newAt, meal: newMeal));
           final reloaded = await repo.foodById(old.id);
           if (reloaded != null) updatedLines = reloaded.lines;
         } else {
@@ -709,32 +810,36 @@ class DiaryController extends ChangeNotifier {
           final grams = detail == null ? null : (newGramsIfLibrary ?? detail.gramsForPortion(targetUnit, newQty));
           if (detail != null && grams != null && grams > 0) {
             updatedLines = _foodLibrary!.computeLines(detail, grams, pack: pack);
-            await repo.replaceFoodLines(
-              old.id,
-              portionQty: newQty,
-              portionUnit: targetUnit,
-              at: newAt,
-              meal: newMeal,
-              lines: updatedLines,
-              packVersion: pack.version,
+            await _own(
+              () => repo.replaceFoodLines(
+                old.id,
+                portionQty: newQty,
+                portionUnit: targetUnit,
+                at: newAt,
+                meal: newMeal,
+                lines: updatedLines,
+                packVersion: pack.version,
+              ),
             );
           } else {
             // Fallback an toàn nếu món hoặc tên khẩu phần cũ không còn trong thư viện mới.
             final factor = newQty / old.portionQty;
             updatedLines = [for (final l in old.lines) l.scaled(factor)];
-            await repo.replaceFoodLines(
-              old.id,
-              portionQty: newQty,
-              portionUnit: targetUnit,
-              at: newAt,
-              meal: newMeal,
-              lines: updatedLines,
-              packVersion: old.packVersion,
+            await _own(
+              () => repo.replaceFoodLines(
+                old.id,
+                portionQty: newQty,
+                portionUnit: targetUnit,
+                at: newAt,
+                meal: newMeal,
+                lines: updatedLines,
+                packVersion: old.packVersion,
+              ),
             );
           }
         }
       } else if (metaChanged) {
-        await repo.updateFoodMeta(old.id, at: newAt, meal: newMeal);
+        await _own(() => repo.updateFoodMeta(old.id, at: newAt, meal: newMeal));
       }
 
       _saveFailed = false;
@@ -770,7 +875,7 @@ class DiaryController extends ChangeNotifier {
     );
   }
 
-  Future<void> deleteFoodEntry(int id) => _write((repo) => repo.deleteFood(id));
+  Future<void> deleteFoodEntry(int id) => _write((repo) => _own(() => repo.deleteFood(id)));
 
   Future<FoodLogFeedback> _recordFoodEntry(FoodEntryInput input, {String summaryVerb = 'Đã ghi'}) async {
     final repo = _repo;
@@ -779,7 +884,7 @@ class DiaryController extends ChangeNotifier {
     }
     final prevReport = report();
     try {
-      final id = await repo.addFood(input);
+      final id = await _own(() => repo.addFood(input));
       _saveFailed = false;
       await reload();
       return _feedbackAfterChange(
@@ -856,41 +961,47 @@ class DiaryController extends ChangeNotifier {
     final at = it.at ?? atNow();
     if (it.source == IntakeSource.supplement) {
       return _write(
-        (repo) => repo.recordDose(
-          DoseInput(
-            at: at,
-            name: it.label,
-            kind: DoseKind.oneOff,
-            servings: 1,
-            packVersion: pack.version,
-            lines: lines,
+        (repo) => _own(
+          () => repo.recordDose(
+            DoseInput(
+              at: at,
+              name: it.label,
+              kind: DoseKind.oneOff,
+              servings: 1,
+              packVersion: pack.version,
+              lines: lines,
+            ),
           ),
         ),
       );
     }
     return _write(
-      (repo) => repo.addFood(
-        FoodEntryInput(
-          at: at,
-          meal: _mealFromSlot(it.meal),
-          name: it.label,
-          portionUnit: 'phần',
-          portionQty: 1,
-          addedSugarKnown: it.addedSugarKnown,
-          packVersion: pack.version,
-          lines: lines,
+      (repo) => _own(
+        () => repo.addFood(
+          FoodEntryInput(
+            at: at,
+            meal: _mealFromSlot(it.meal),
+            name: it.label,
+            portionUnit: 'phần',
+            portionQty: 1,
+            addedSugarKnown: it.addedSugarKnown,
+            packVersion: pack.version,
+            lines: lines,
+          ),
         ),
       ),
     );
   }
 
   Future<void> recordDose(String name, List<IntakeLine> lines) => _write(
-    (repo) => repo.recordDose(
-      DoseInput(at: atNow(), name: name, kind: DoseKind.oneOff, servings: 1, packVersion: pack.version, lines: lines),
+    (repo) => _own(
+      () => repo.recordDose(
+        DoseInput(at: atNow(), name: name, kind: DoseKind.oneOff, servings: 1, packVersion: pack.version, lines: lines),
+      ),
     ),
   );
 
-  Future<void> deleteDoseEntry(int id) => _write((repo) => repo.deleteDose(id));
+  Future<void> deleteDoseEntry(int id) => _write((repo) => _own(() => repo.deleteDose(id)));
 
   // ---- Sản phẩm bổ sung, kho, hộp, ghi/sửa lần uống (Việc 5) ----
 
@@ -933,10 +1044,10 @@ class DiaryController extends ChangeNotifier {
     double? initialBoxRemaining,
     String? initialBoxExpiryMonth,
   }) => _write((repo) async {
-    final pid = await repo.addProduct(name, countUnit, unitsPerServing, barcode: barcode);
-    await repo.saveProductIngredients(pid, ingredients);
+    final pid = await _own(() => repo.addProduct(name, countUnit, unitsPerServing, barcode: barcode));
+    await _own(() => repo.saveProductIngredients(pid, ingredients));
     if (initialBoxRemaining != null && initialBoxRemaining >= 0) {
-      await repo.addBox(pid, initialBoxRemaining, expiryMonth: initialBoxExpiryMonth);
+      await _own(() => repo.addBox(pid, initialBoxRemaining, expiryMonth: initialBoxExpiryMonth));
     }
     return pid;
   });
@@ -949,12 +1060,14 @@ class DiaryController extends ChangeNotifier {
     String? barcode,
   }) async =>
       await _write((repo) async {
-        await repo.updateProduct(
-          id,
-          name: name,
-          countUnit: countUnit,
-          unitsPerServing: unitsPerServing,
-          barcode: barcode,
+        await _own(
+          () => repo.updateProduct(
+            id,
+            name: name,
+            countUnit: countUnit,
+            unitsPerServing: unitsPerServing,
+            barcode: barcode,
+          ),
         );
         return true;
       }) ??
@@ -962,31 +1075,31 @@ class DiaryController extends ChangeNotifier {
 
   Future<bool> saveProductIngredients(int productId, List<IngredientDraft> items) async =>
       await _write((repo) async {
-        await repo.saveProductIngredients(productId, items);
+        await _own(() => repo.saveProductIngredients(productId, items));
         return true;
       }) ??
       false;
 
   Future<bool> archiveProduct(int id) async =>
       await _write((repo) async {
-        await repo.archiveProduct(id);
+        await _own(() => repo.archiveProduct(id));
         return true;
       }) ??
       false;
 
   Future<int?> addProductBox(int productId, {required double remaining, String? expiryMonth}) =>
-      _write((repo) => repo.addBox(productId, remaining, expiryMonth: expiryMonth));
+      _write((repo) => _own(() => repo.addBox(productId, remaining, expiryMonth: expiryMonth)));
 
   Future<bool> updateProductBox(int boxId, {required double remaining, String? expiryMonth}) async =>
       await _write((repo) async {
-        await repo.updateBox(boxId, remaining: remaining, expiryMonth: expiryMonth);
+        await _own(() => repo.updateBox(boxId, remaining: remaining, expiryMonth: expiryMonth));
         return true;
       }) ??
       false;
 
   Future<bool> deleteProductBox(int boxId) async =>
       await _write((repo) async {
-        await repo.deleteBox(boxId);
+        await _own(() => repo.deleteBox(boxId));
         return true;
       }) ??
       false;
@@ -1065,17 +1178,19 @@ class DiaryController extends ChangeNotifier {
         }
       }
       final before = await _reportForDay(repo, at);
-      final res = await repo.recordDose(
-        DoseInput(
-          at: at,
-          productId: productId,
-          name: name,
-          kind: resolvedOcc != null ? DoseKind.scheduled : (productId == null ? DoseKind.oneOff : DoseKind.extra),
-          servings: servings,
-          packVersion: pack.version,
-          lines: lines,
-          expiredBoxes: expiredBoxes,
-          occurrence: resolvedOcc,
+      final res = await _own(
+        () => repo.recordDose(
+          DoseInput(
+            at: at,
+            productId: productId,
+            name: name,
+            kind: resolvedOcc != null ? DoseKind.scheduled : (productId == null ? DoseKind.oneOff : DoseKind.extra),
+            servings: servings,
+            packVersion: pack.version,
+            lines: lines,
+            expiredBoxes: expiredBoxes,
+            occurrence: resolvedOcc,
+          ),
         ),
       );
       if (res is NeedsExpiredChoice) {
@@ -1124,15 +1239,17 @@ class DiaryController extends ChangeNotifier {
     }
     try {
       final before = await _reportForDay(repo, at);
-      final res = await repo.updateDose(
-        UpdateDoseInput(
-          doseId: doseId,
-          name: name,
-          servings: servings,
-          at: at,
-          packVersion: pack.version,
-          lines: lines,
-          expiredBoxes: expiredBoxes,
+      final res = await _own(
+        () => repo.updateDose(
+          UpdateDoseInput(
+            doseId: doseId,
+            name: name,
+            servings: servings,
+            at: at,
+            packVersion: pack.version,
+            lines: lines,
+            expiredBoxes: expiredBoxes,
+          ),
         ),
       );
       if (res is NeedsExpiredChoice) {
@@ -1140,7 +1257,9 @@ class DiaryController extends ChangeNotifier {
       }
       if (relinkSchedule && productId != null) {
         final match = await findUnmarkedWindowMatch(productId: productId, at: at, ignoringDoseId: doseId);
-        await repo.relinkDoseOccurrence(doseId, match == null ? null : OccurrenceRef(match.scheduleId, match.day));
+        await _own(
+          () => repo.relinkDoseOccurrence(doseId, match == null ? null : OccurrenceRef(match.scheduleId, match.day)),
+        );
       }
       final recorded = res as DoseRecorded;
       final after = await _reportForDay(repo, at);
@@ -1214,14 +1333,15 @@ class DiaryController extends ChangeNotifier {
     return Future.value();
   }
 
-  Future<void> addWorkout(WorkoutEntry w) => _write((repo) => repo.addWorkout(atNow(), w));
+  Future<void> addWorkout(WorkoutEntry w) => _write((repo) => _own(() => repo.addWorkout(atNow(), w)));
 
-  Future<void> addWorkoutAt(DateTime startAt, WorkoutEntry w) => _write((repo) => repo.addWorkout(startAt, w));
+  Future<void> addWorkoutAt(DateTime startAt, WorkoutEntry w) =>
+      _write((repo) => _own(() => repo.addWorkout(startAt, w)));
 
   Future<void> updateWorkout(int id, DateTime startAt, WorkoutEntry w) =>
-      _write((repo) => repo.updateWorkout(id, startAt, w));
+      _write((repo) => _own(() => repo.updateWorkout(id, startAt, w)));
 
-  Future<void> deleteWorkout(int id) => _write((repo) => repo.deleteWorkout(id));
+  Future<void> deleteWorkout(int id) => _write((repo) => _own(() => repo.deleteWorkout(id)));
 
   Future<void> removeWorkoutByIndex(int index) {
     final ws = _data.workouts;
@@ -1268,28 +1388,28 @@ class DiaryController extends ChangeNotifier {
 
   Future<bool> saveDayTimesSettings(DayTimesSettings settings) async =>
       (await _write((repo) async {
-        await repo.saveDayTimesSettings(settings);
+        await _own(() => repo.saveDayTimesSettings(settings));
         return true;
       })) ??
       false;
 
   Future<bool> saveShowTipCard(bool show) async =>
       (await _write((repo) async {
-        await repo.saveShowTipCard(show);
+        await _own(() => repo.saveShowTipCard(show));
         return true;
       })) ??
       false;
 
   Future<bool> grantNotificationConsent(String contentVersion) async =>
       (await _write((repo) async {
-        await repo.grantNotificationConsent(contentVersion);
+        await _own(() => repo.grantNotificationConsent(contentVersion));
         return true;
       })) ??
       false;
 
   Future<bool> withdrawNotificationConsent() async =>
       (await _write((repo) async {
-        await repo.withdrawNotificationConsent();
+        await _own(() => repo.withdrawNotificationConsent());
         return true;
       })) ??
       false;
@@ -1311,27 +1431,28 @@ class DiaryController extends ChangeNotifier {
   Future<void> dismissScheduleNotices(String signature) {
     _dismissedScheduleNoticeSig = signature;
     notifyListeners();
-    return _writeUiStateOnly((repo) => repo.setUiState('dismissed_schedule_notice_sig', signature));
+    return _writeUiStateOnly((repo) => _own(() => repo.setUiState('dismissed_schedule_notice_sig', signature)));
   }
 
   Future<void> hideTipCardForToday() {
     final key = dayKey(_day);
     _hiddenTipDay = key;
     notifyListeners();
-    return _writeUiStateOnly((repo) => repo.setUiState('hidden_tip_day', key));
+    return _writeUiStateOnly((repo) => _own(() => repo.setUiState('hidden_tip_day', key)));
   }
 
   Future<int?> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) =>
-      _write((repo) => repo.addSchedule(productId, timeOfDay, servings, validFrom: validFrom));
+      _write((repo) => _own(() => repo.addSchedule(productId, timeOfDay, servings, validFrom: validFrom)));
 
   Future<ScheduleChange?> updateSchedule(int id, {int? timeOfDay, double? servings, required String today}) =>
-      _write((repo) => repo.updateSchedule(id, timeOfDay: timeOfDay, servings: servings, today: today));
+      _write((repo) => _own(() => repo.updateSchedule(id, timeOfDay: timeOfDay, servings: servings, today: today)));
 
-  Future<void> endSchedule(int id, {required String today}) => _write((repo) => repo.endSchedule(id, today: today));
+  Future<void> endSchedule(int id, {required String today}) =>
+      _write((repo) => _own(() => repo.endSchedule(id, today: today)));
 
-  Future<void> skipOccurrence(OccurrenceRef o) => _write((repo) => repo.skipOccurrence(o));
+  Future<void> skipOccurrence(OccurrenceRef o) => _write((repo) => _own(() => repo.skipOccurrence(o)));
 
-  Future<void> clearOccurrence(OccurrenceRef o) => _write((repo) => repo.clearOccurrence(o));
+  Future<void> clearOccurrence(OccurrenceRef o) => _write((repo) => _own(() => repo.clearOccurrence(o)));
 
   /// Khớp lần ghi lúc [at] vào một lần theo lịch chưa đánh dấu trong khung ±2 giờ (xét cả ngày trước).
   Future<ScheduleMatch?> findUnmarkedWindowMatch({
@@ -1486,7 +1607,7 @@ class DiaryController extends ChangeNotifier {
     final repo = _repo;
     if (repo == null) return;
     try {
-      await repo.setUiState('last_file_backup_at', at.toUtc().millisecondsSinceEpoch.toString());
+      await _own(() => repo.setUiState('last_file_backup_at', at.toUtc().millisecondsSinceEpoch.toString()));
     } on JournalStorageException {
       // Bỏ qua nếu không lưu được dấu thời gian.
     } on StorageFullException {
@@ -1500,7 +1621,7 @@ class DiaryController extends ChangeNotifier {
     final repo = _repo;
     if (repo == null) return;
     try {
-      await repo.setUiState('last_drive_backup_at', at.toUtc().millisecondsSinceEpoch.toString());
+      await _own(() => repo.setUiState('last_drive_backup_at', at.toUtc().millisecondsSinceEpoch.toString()));
     } on JournalStorageException {
       // Bỏ qua nếu không lưu được dấu thời gian.
     } on StorageFullException {
@@ -1510,15 +1631,15 @@ class DiaryController extends ChangeNotifier {
 
   Future<bool> grantDriveConsent(String contentVersion) async =>
       (await _write((repo) async {
-        await repo.grantDriveConsent(contentVersion);
+        await _own(() => repo.grantDriveConsent(contentVersion));
         return true;
       })) ??
       false;
 
   Future<bool> withdrawDriveConsent() async =>
       (await _write((repo) async {
-        await repo.withdrawDriveConsent();
-        await repo.deleteUiState('last_drive_backup_at');
+        await _own(() => repo.withdrawDriveConsent());
+        await _own(() => repo.deleteUiState('last_drive_backup_at'));
         return true;
       })) ??
       false;
