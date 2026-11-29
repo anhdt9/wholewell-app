@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/backup_repository.dart';
+import '../data/repositories/dsld_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
@@ -35,6 +36,10 @@ import '../ui/onboarding/view_models/onboarding_view_model.dart';
 import '../ui/onboarding/widgets/body_profile_screen.dart';
 import '../ui/onboarding/widgets/onboarding_flow.dart';
 import '../ui/schedule/view_models/today_doses_view_model.dart';
+import '../ui/supplements/view_models/product_boxes_view_model.dart';
+import '../ui/supplements/view_models/product_detail_view_model.dart';
+import '../ui/supplements/widgets/product_boxes_screen.dart';
+import '../ui/supplements/widgets/product_detail_screen.dart';
 import '../ui/schedule/widgets/today_doses_screen.dart';
 
 abstract final class AppRoutes {
@@ -45,6 +50,10 @@ abstract final class AppRoutes {
 
   /// Lần uống hôm nay (route con của [home], mở từ thông báo).
   static const todayDoses = '/today-doses';
+
+  /// Chi tiết sản phẩm bổ sung và Quản lý hộp của nó (route con của [home]).
+  static String product(int id) => '/product/$id';
+  static String productBoxes(int id) => '/product/$id/boxes';
 
   /// Ghi món (route con của [home], mở từ nút Ghi và thẻ gợi ý trên Hôm nay).
   static const addFood = '/add-food';
@@ -83,7 +92,8 @@ bool isHomeLocation(String path) =>
     path == AppRoutes.todayDoses ||
     path == AppRoutes.addFood ||
     path == AppRoutes.backup ||
-    path.startsWith('${AppRoutes.backup}/');
+    path.startsWith('${AppRoutes.backup}/') ||
+    path.startsWith('/product/');
 
 /// [loc] là màn gốc [root] hoặc route con của nó.
 bool _inBranch(String loc, String root) =>
@@ -164,6 +174,39 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               ),
               builder: (context, _) => TodayDosesScreen(viewModel: context.read<TodayDosesViewModel>()),
             ),
+          ),
+          GoRoute(
+            path: 'product/:id',
+            builder: (_, state) {
+              final id = int.parse(state.pathParameters['id']!);
+              // Gắn khóa theo mã: đổi sản phẩm mà màn vẫn ở chỗ cũ trong cây thì tạo ViewModel mới.
+              return ChangeNotifierProvider(
+                key: ValueKey(id),
+                create: (context) => ProductDetailViewModel(
+                  productId: id,
+                  supplements: context.read<SupplementRepository>(),
+                  schedules: context.read<ScheduleRepository>(),
+                  settings: context.read<SettingsRepository>(),
+                  dsld: context.read<DsldRepository>(),
+                  pack: context.read<ReferencePack>(),
+                ),
+                builder: (context, _) => ProductDetailScreen(viewModel: context.read<ProductDetailViewModel>()),
+              );
+            },
+            routes: [
+              GoRoute(
+                path: 'boxes',
+                builder: (_, state) {
+                  final id = int.parse(state.pathParameters['id']!);
+                  return ChangeNotifierProvider(
+                    key: ValueKey(id),
+                    create: (context) =>
+                        ProductBoxesViewModel(supplements: context.read<SupplementRepository>(), productId: id),
+                    builder: (context, _) => ProductBoxesScreen(viewModel: context.read<ProductBoxesViewModel>()),
+                  );
+                },
+              ),
+            ],
           ),
           GoRoute(
             path: AppRoutes.addFood.substring(1),

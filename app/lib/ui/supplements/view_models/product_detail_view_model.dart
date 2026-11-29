@@ -1,0 +1,161 @@
+/// ViewModel của màn Chi tiết sản phẩm (PR 6.7a): thành phần, kho, lịch hôm nay và lưu ý theo lịch, cách dùng trên
+/// nhãn (thư viện DSLD theo mã vạch); sửa thành phần, lưu trữ sản phẩm; tạo ViewModel cho màn Sửa thông tin và Đặt
+/// lịch.
+library;
+
+import 'dart:async';
+
+import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+
+import '../../../data/repositories/dsld_repository.dart';
+import '../../../data/repositories/schedule_repository.dart';
+import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/supplement_repository.dart';
+import '../../../data/repositories/table_cache.dart';
+import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import '../../schedule/view_models/edit_schedule_view_model.dart';
+import 'product_info_view_model.dart';
+
+export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
+
+class ProductDetailViewModel extends ChangeNotifier {
+  ProductDetailViewModel({
+    required this.productId,
+    required SupplementRepository supplements,
+    required ScheduleRepository schedules,
+    required SettingsRepository settings,
+    required DsldRepository dsld,
+    required this.pack,
+  }) : _supplements = supplements,
+       _schedulesRepo = schedules,
+       _settingsRepo = settings,
+       _dsld = dsld,
+       _safety = ScheduleSafetyUseCase(pack) {
+    _detail = supplements.watchProduct(productId, _onDetail);
+    _catalog = supplements.watchCatalog(notifyListeners, includeArchived: true);
+    _today = schedules.watchDay(dayKey(clock.now()), notifyListeners);
+    _settings = settings.watch(notifyListeners);
+    archive = Command0(() => supplements.archiveProduct(productId));
+    saveIngredients = Command1((items) => supplements.saveIngredients(productId, items));
+    _onDetail();
+  }
+
+  final int productId;
+  final ReferencePack pack;
+  final SupplementRepository _supplements;
+  final ScheduleRepository _schedulesRepo;
+  final SettingsRepository _settingsRepo;
+  final DsldRepository _dsld;
+  final ScheduleSafetyUseCase _safety;
+
+  late final CacheHandle<ProductDetail?> _detail;
+  late final CacheHandle<SupplementCatalog> _catalog;
+  late final CacheHandle<ScheduleDay> _today;
+  late final CacheHandle<SettingsData> _settings;
+
+  /// Ẩn sản phẩm khỏi danh sách.
+  late final Command0<void> archive;
+
+  /// Thay thành phần của sản phẩm.
+  late final Command1<void, List<IngredientDraft>> saveIngredients;
+
+  String? _labelBarcode;
+  DsldProductDetail? _label;
+  bool _disposed = false;
+
+  bool get loaded => _detail.loaded;
+
+  /// null khi chưa đọc xong hoặc sản phẩm không còn.
+  ProductDetail? get detail => _detail.value;
+
+  /// Sản phẩm cùng mã vạch trong thư viện nhãn DSLD.
+  DsldProductDetail? get label => _label;
+
+  /// Kho, hạn dùng gần nhất; chưa có trong danh sách thì tính từ hộp.
+  ProductSummary? get summary {
+    final d = detail;
+    if (d == null) return null;
+    for (final s in _catalog.value.products) {
+      if (s.product.id == productId) return s;
+    }
+    return summarizeProduct(
+      product: d.product,
+      boxes: d.boxes,
+      activeSchedules: const [],
+      recentDoses14Days: const [],
+      now: clock.now(),
+    );
+  }
+
+  /// Lịch hôm nay của sản phẩm.
+  List<Schedule> get schedules => [
+    for (final s in _today.value.schedules)
+      if (s.productId == productId) s,
+  ];
+
+  /// Lưu ý theo lịch hôm nay liên quan sản phẩm (không gồm gợi ý).
+  List<String> get notices => [
+    for (final n in _safety.notices(
+      schedules: _today.value.schedules,
+      ingredients: _catalog.value.ingredients,
+      dayTimes: _settings.value.dayTimes,
+    ))
+      if (n.severity == 'notice' && n.productIds.contains(productId)) n.messageVi,
+  ];
+
+  /// Đã xác nhận giờ trong ngày (trước lần đặt lịch đầu tiên phải xác nhận).
+  bool get dayTimesConfirmed => _settings.value.dayTimes.dayTimesConfirmed;
+
+  void _onDetail() {
+    final bc = detail?.product.barcode;
+    if (bc != _labelBarcode) {
+      _labelBarcode = bc;
+      _label = null;
+      if (bc != null && bc.isNotEmpty) {
+        unawaited(_loadLabel(bc));
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<void> _loadLabel(String barcode) async {
+    final DsldProductDetail? found;
+    try {
+      found = await _dsld.findByBarcode(barcode);
+    } on Exception {
+      return;
+    }
+    if (_disposed || _labelBarcode != barcode) return;
+    _label = found;
+    notifyListeners();
+  }
+
+  /// Màn Sửa thông tin sản phẩm. Bên gọi hủy ViewModel khi màn đóng.
+  ProductInfoViewModel createEditInfo() => ProductInfoViewModel(supplements: _supplements, editing: detail!.product);
+
+  /// Màn Đặt lịch (thêm, hoặc sửa [existing]). Bên gọi hủy ViewModel khi màn đóng.
+  EditScheduleViewModel createEditSchedule([Schedule? existing]) => EditScheduleViewModel(
+    schedules: _schedulesRepo,
+    supplements: _supplements,
+    settings: _settingsRepo,
+    pack: pack,
+    product: detail!.product,
+    existing: existing,
+  );
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _detail.cancel();
+    _catalog.cancel();
+    _today.cancel();
+    _settings.cancel();
+    archive.dispose();
+    saveIngredients.dispose();
+    super.dispose();
+  }
+}

@@ -19,6 +19,7 @@ import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/custom_food_repository.dart';
+import '../data/repositories/dsld_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
@@ -41,6 +42,7 @@ class AppDependencies extends StatelessWidget {
     required this.onboardingRepository,
     required this.foodRepository,
     required this.supplementDoseRepository,
+    required this.dsldRepository,
     this.coordinator,
     required this.child,
   });
@@ -59,6 +61,7 @@ class AppDependencies extends StatelessWidget {
   final OnboardingRepository onboardingRepository;
   final FoodRepository foodRepository;
   final SupplementDoseRepository supplementDoseRepository;
+  final DsldRepository dsldRepository;
 
   /// null khi test dựng một màn riêng (không có router).
   final AppCoordinator? coordinator;
@@ -80,6 +83,7 @@ class AppDependencies extends StatelessWidget {
       Provider<OnboardingRepository>.value(value: onboardingRepository),
       ListenableProvider<FoodRepository>.value(value: foodRepository),
       Provider<SupplementDoseRepository>.value(value: supplementDoseRepository),
+      Provider<DsldRepository>.value(value: dsldRepository),
       Provider<AppCoordinator?>.value(value: coordinator),
     ],
     child: child,

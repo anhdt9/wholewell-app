@@ -1550,5 +1550,277 @@
   "reminderLater": "Để sau",
   "@reminderLater": {
     "description": "Sheet Đến giờ uống: nút đóng."
+  },
+  "productInfoTitle": "Thông tin sản phẩm",
+  "@productInfoTitle": {
+    "description": "Thông tin sản phẩm: tiêu đề khi thêm."
+  },
+  "productInfoEditTitle": "Sửa thông tin sản phẩm",
+  "@productInfoEditTitle": {
+    "description": "Thông tin sản phẩm: tiêu đề khi sửa; mục trình đơn Chi tiết sản phẩm."
+  },
+  "productNameLabel": "Tên sản phẩm *",
+  "@productNameLabel": {
+    "description": "Thông tin sản phẩm: ô tên."
+  },
+  "productBarcodeLabel": "Mã vạch (tùy chọn)",
+  "@productBarcodeLabel": {
+    "description": "Thông tin sản phẩm: ô mã vạch."
+  },
+  "productCountUnitLabel": "Đơn vị đếm",
+  "@productCountUnitLabel": {
+    "description": "Thông tin sản phẩm: ô đơn vị đếm."
+  },
+  "productUnitsPerServingLabel": "Số đơn vị mỗi khẩu phần *",
+  "@productUnitsPerServingLabel": {
+    "description": "Thông tin sản phẩm: ô số đơn vị mỗi khẩu phần."
+  },
+  "productOpenBoxTitle": "Hộp đang mở (tùy chọn)",
+  "@productOpenBoxTitle": {
+    "description": "Thông tin sản phẩm: nhóm hộp đang mở."
+  },
+  "boxRemainingLabel": "Số còn lại",
+  "@boxRemainingLabel": {
+    "description": "Hộp: ô số còn lại."
+  },
+  "boxExpiryLabel": "Hạn dùng",
+  "@boxExpiryLabel": {
+    "description": "Thông tin sản phẩm: ô hạn dùng."
+  },
+  "expiryHint": "MM/YYYY",
+  "@expiryHint": {
+    "description": "Hộp: gợi ý định dạng hạn dùng."
+  },
+  "productSave": "Lưu sản phẩm",
+  "@productSave": {
+    "description": "Thông tin sản phẩm: nút lưu."
+  },
+  "productNameRequired": "Nhập tên sản phẩm.",
+  "@productNameRequired": {
+    "description": "Thông tin sản phẩm: lỗi thiếu tên."
+  },
+  "productServingsInvalid": "Số đơn vị mỗi khẩu phần phải lớn hơn 0.",
+  "@productServingsInvalid": {
+    "description": "Thông tin sản phẩm: lỗi số đơn vị."
+  },
+  "boxRemainingNegative": "Số còn lại không được âm.",
+  "@boxRemainingNegative": {
+    "description": "Hộp: lỗi số còn lại."
+  },
+  "expiryInvalid": "Nhập hạn dùng theo tháng/năm (MM/YYYY), tháng từ 01 đến 12.",
+  "@expiryInvalid": {
+    "description": "Hộp: lỗi hạn dùng."
+  },
+  "productSaveFailed": "Không lưu được sản phẩm.",
+  "@productSaveFailed": {
+    "description": "Thông tin sản phẩm: lưu lỗi."
+  },
+  "productDetailTitle": "Chi tiết sản phẩm",
+  "@productDetailTitle": {
+    "description": "Chi tiết sản phẩm: tiêu đề khi đang tải."
+  },
+  "productArchive": "Lưu trữ sản phẩm",
+  "@productArchive": {
+    "description": "Chi tiết sản phẩm: mục trình đơn, tiêu đề hộp thoại."
+  },
+  "productArchiveBody": "Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ.",
+  "@productArchiveBody": {
+    "description": "Chi tiết sản phẩm: hỏi lưu trữ."
+  },
+  "productArchiveAction": "Lưu trữ",
+  "@productArchiveAction": {
+    "description": "Chi tiết sản phẩm: nút xác nhận lưu trữ."
+  },
+  "stockRemaining": "Còn {amount} {unit}",
+  "@stockRemaining": {
+    "description": "Kho, hộp: số còn lại.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockEmpty": "Kho đã hết",
+  "@stockEmpty": {
+    "description": "Chi tiết sản phẩm: kho hết."
+  },
+  "stockWithExpiry": "{stock} · HSD {month}",
+  "@stockWithExpiry": {
+    "description": "Chi tiết sản phẩm: kho kèm hạn dùng gần nhất.",
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "stockExpired": "Đã hết hạn: {amount} {unit}",
+  "@stockExpired": {
+    "description": "Chi tiết sản phẩm: số đã hết hạn.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockBoxesHint": "{count} hộp · Chạm để xem / thêm hộp",
+  "@stockBoxesHint": {
+    "description": "Chi tiết sản phẩm: số hộp.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productIngredientsTitle": "Thành phần mỗi khẩu phần ({count})",
+  "@productIngredientsTitle": {
+    "description": "Chi tiết sản phẩm: nhóm thành phần.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingredientOther": "Chất khác",
+  "@ingredientOther": {
+    "description": "Thành phần: chất không có tên."
+  },
+  "ingredientNoReference": "Không có mức tham chiếu",
+  "@ingredientNoReference": {
+    "description": "Thành phần: chất ngoài gói dữ liệu."
+  },
+  "ingredientUnknownForm": "Chưa rõ dạng",
+  "@ingredientUnknownForm": {
+    "description": "Thành phần: dạng hợp chất chưa rõ."
+  },
+  "ingredientLabelAmount": "nhãn {amount} {unit}",
+  "@ingredientLabelAmount": {
+    "description": "Thành phần: lượng ghi trên nhãn.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productSuggestedUse": "Cách dùng trên nhãn",
+  "@productSuggestedUse": {
+    "description": "Chi tiết sản phẩm: cách dùng theo DSLD."
+  },
+  "productOtherIngredients": "Thành phần khác (theo nhãn)",
+  "@productOtherIngredients": {
+    "description": "Chi tiết sản phẩm: thành phần khác theo DSLD."
+  },
+  "productEditIngredients": "Sửa thành phần",
+  "@productEditIngredients": {
+    "description": "Chi tiết sản phẩm: nút sửa thành phần."
+  },
+  "productSchedules": "Lịch uống",
+  "@productSchedules": {
+    "description": "Chi tiết sản phẩm: nhóm lịch."
+  },
+  "productNoSchedule": "Chưa có lịch uống",
+  "@productNoSchedule": {
+    "description": "Chi tiết sản phẩm: chưa có lịch."
+  },
+  "productScheduleLine": "Lịch: mỗi ngày {amount} {unit} lúc {time}",
+  "@productScheduleLine": {
+    "description": "Chi tiết sản phẩm: một lịch.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "productSetSchedule": "Đặt lịch",
+  "@productSetSchedule": {
+    "description": "Chi tiết sản phẩm: nút đặt lịch đầu tiên."
+  },
+  "productAddSchedule": "Thêm lịch",
+  "@productAddSchedule": {
+    "description": "Chi tiết sản phẩm: nút thêm lịch."
+  },
+  "productLogDose": "Ghi lần uống",
+  "@productLogDose": {
+    "description": "Chi tiết sản phẩm: nút ghi lần uống."
+  },
+  "boxesTitle": "Hộp: {name}",
+  "@boxesTitle": {
+    "description": "Quản lý hộp: tiêu đề.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boxAdd": "Thêm hộp",
+  "@boxAdd": {
+    "description": "Quản lý hộp: nút và tiêu đề thêm hộp."
+  },
+  "boxEdit": "Sửa hộp",
+  "@boxEdit": {
+    "description": "Quản lý hộp: tiêu đề sửa hộp."
+  },
+  "boxRemainingUnit": "Số còn lại ({unit})",
+  "@boxRemainingUnit": {
+    "description": "Quản lý hộp: ô số còn lại.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "boxExpiryOptional": "Hạn dùng (tùy chọn)",
+  "@boxExpiryOptional": {
+    "description": "Quản lý hộp: ô hạn dùng."
+  },
+  "boxDeleteFailed": "Không xóa được hộp. Thử lại.",
+  "@boxDeleteFailed": {
+    "description": "Quản lý hộp: xóa lỗi."
+  },
+  "boxSaveFailed": "Không lưu được hộp. Thử lại.",
+  "@boxSaveFailed": {
+    "description": "Quản lý hộp: lưu lỗi."
+  },
+  "boxesValid": "Còn hạn",
+  "@boxesValid": {
+    "description": "Quản lý hộp: nhóm còn hạn."
+  },
+  "boxesExpired": "Đã hết hạn",
+  "@boxesExpired": {
+    "description": "Quản lý hộp: nhóm hết hạn."
+  },
+  "boxNoExpiry": "Không ghi hạn dùng",
+  "@boxNoExpiry": {
+    "description": "Quản lý hộp: hộp không có hạn."
+  },
+  "boxExpiry": "HSD {month}",
+  "@boxExpiry": {
+    "description": "Quản lý hộp: hạn dùng.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "boxesEmpty": "Chưa có hộp nào.",
+  "@boxesEmpty": {
+    "description": "Quản lý hộp: chưa có hộp."
   }
 }

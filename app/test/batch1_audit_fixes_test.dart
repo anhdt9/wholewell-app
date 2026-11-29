@@ -7,8 +7,11 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
-import 'package:wholewell/ui/product_detail_screen.dart';
+import 'package:wholewell/ui/common/legacy_product_info_screen.dart';
+import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/profile_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
 import 'package:wholewell/ui/today_screen.dart';
 
 import 'helpers/pump_app.dart';
@@ -37,44 +40,13 @@ void main() {
 
   testWidgets('P0: tạo sản phẩm mới từ stack sâu xong bấm Back về thẳng màn gốc', (tester) async {
     final state = await _readyState(pack);
-    await pumpApp(
-      tester,
-      state,
-      Builder(
-        builder: (ctx) => Scaffold(
-          body: Center(
-            child: FilledButton(
-              onPressed: () {
-                Navigator.of(ctx).push(
-                  MaterialPageRoute<void>(
-                    builder: (ctx2) => Scaffold(
-                      body: Center(
-                        child: FilledButton(
-                          onPressed: () {
-                            Navigator.of(ctx2).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const ProductInfoScreen(initialName: 'Canxi Test'),
-                              ),
-                            );
-                          },
-                          child: const Text('Mở info'),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-              child: const Text('Mở quét'),
-            ),
-          ),
-        ),
-      ),
-      settle: false,
-    );
-
-    await tester.tap(find.text('Mở quét'));
+    await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mở info'));
+
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Màn quét'))));
+    await tester.pumpAndSettle();
+    nav.push(MaterialPageRoute<void>(builder: (_) => const LegacyProductInfoScreen(initialName: 'Canxi Test')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Lưu sản phẩm'));
@@ -86,8 +58,8 @@ void main() {
     await pageBack(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('Mở quét'), findsOneWidget);
-    expect(find.text('Mở info'), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('Màn quét'), findsNothing);
     expect(find.byType(ProductInfoScreen), findsNothing);
   });
 

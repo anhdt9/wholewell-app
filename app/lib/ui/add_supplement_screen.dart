@@ -5,16 +5,17 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../routing/app_router.dart';
 import '../state/app_scope.dart';
 import '../state/app_state.dart';
 import 'common/common_widgets.dart';
 import 'common/food_feedback_sheet.dart';
 import 'labels.dart';
-import 'product_detail_screen.dart';
 
 class AddSupplementScreen extends StatefulWidget {
   final int? initialProductId;
@@ -271,6 +272,7 @@ class _AddSupplementScreenState extends State<AddSupplementScreen> {
     unawaited(HapticFeedback.lightImpact());
     final feedback = (outcome as DoseLogged).feedback;
     final navigator = Navigator.of(context);
+    final router = GoRouter.of(context);
     final rootCtx = navigator.context;
     navigator.pop();
     if (!rootCtx.mounted) return;
@@ -280,9 +282,7 @@ class _AddSupplementScreenState extends State<AddSupplementScreen> {
       feedback: feedback,
       pack: state.pack,
       onUndo: feedback.savedDoseId == null ? null : () => state.diary.deleteDoseEntry(feedback.savedDoseId!),
-      onAddBox: productForBox == null
-          ? null
-          : () => navigator.push(MaterialPageRoute<void>(builder: (_) => ProductBoxesScreen(product: productForBox))),
+      onAddBox: productForBox == null ? null : () => router.push<void>(AppRoutes.productBoxes(productForBox.id)),
     );
   }
 

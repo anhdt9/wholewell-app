@@ -1950,6 +1950,312 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Để sau'**
   String get reminderLater;
+
+  /// Thông tin sản phẩm: tiêu đề khi thêm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin sản phẩm'**
+  String get productInfoTitle;
+
+  /// Thông tin sản phẩm: tiêu đề khi sửa; mục trình đơn Chi tiết sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thông tin sản phẩm'**
+  String get productInfoEditTitle;
+
+  /// Thông tin sản phẩm: ô tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên sản phẩm *'**
+  String get productNameLabel;
+
+  /// Thông tin sản phẩm: ô mã vạch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã vạch (tùy chọn)'**
+  String get productBarcodeLabel;
+
+  /// Thông tin sản phẩm: ô đơn vị đếm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn vị đếm'**
+  String get productCountUnitLabel;
+
+  /// Thông tin sản phẩm: ô số đơn vị mỗi khẩu phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số đơn vị mỗi khẩu phần *'**
+  String get productUnitsPerServingLabel;
+
+  /// Thông tin sản phẩm: nhóm hộp đang mở.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hộp đang mở (tùy chọn)'**
+  String get productOpenBoxTitle;
+
+  /// Hộp: ô số còn lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số còn lại'**
+  String get boxRemainingLabel;
+
+  /// Thông tin sản phẩm: ô hạn dùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn dùng'**
+  String get boxExpiryLabel;
+
+  /// Hộp: gợi ý định dạng hạn dùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'MM/YYYY'**
+  String get expiryHint;
+
+  /// Thông tin sản phẩm: nút lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu sản phẩm'**
+  String get productSave;
+
+  /// Thông tin sản phẩm: lỗi thiếu tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên sản phẩm.'**
+  String get productNameRequired;
+
+  /// Thông tin sản phẩm: lỗi số đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số đơn vị mỗi khẩu phần phải lớn hơn 0.'**
+  String get productServingsInvalid;
+
+  /// Hộp: lỗi số còn lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số còn lại không được âm.'**
+  String get boxRemainingNegative;
+
+  /// Hộp: lỗi hạn dùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập hạn dùng theo tháng/năm (MM/YYYY), tháng từ 01 đến 12.'**
+  String get expiryInvalid;
+
+  /// Thông tin sản phẩm: lưu lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không lưu được sản phẩm.'**
+  String get productSaveFailed;
+
+  /// Chi tiết sản phẩm: tiêu đề khi đang tải.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết sản phẩm'**
+  String get productDetailTitle;
+
+  /// Chi tiết sản phẩm: mục trình đơn, tiêu đề hộp thoại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu trữ sản phẩm'**
+  String get productArchive;
+
+  /// Chi tiết sản phẩm: hỏi lưu trữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ.'**
+  String get productArchiveBody;
+
+  /// Chi tiết sản phẩm: nút xác nhận lưu trữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu trữ'**
+  String get productArchiveAction;
+
+  /// Kho, hộp: số còn lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {amount} {unit}'**
+  String stockRemaining(String amount, String unit);
+
+  /// Chi tiết sản phẩm: kho hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho đã hết'**
+  String get stockEmpty;
+
+  /// Chi tiết sản phẩm: kho kèm hạn dùng gần nhất.
+  ///
+  /// In vi, this message translates to:
+  /// **'{stock} · HSD {month}'**
+  String stockWithExpiry(String stock, String month);
+
+  /// Chi tiết sản phẩm: số đã hết hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hết hạn: {amount} {unit}'**
+  String stockExpired(String amount, String unit);
+
+  /// Chi tiết sản phẩm: số hộp.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} hộp · Chạm để xem / thêm hộp'**
+  String stockBoxesHint(int count);
+
+  /// Chi tiết sản phẩm: nhóm thành phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành phần mỗi khẩu phần ({count})'**
+  String productIngredientsTitle(int count);
+
+  /// Thành phần: chất không có tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất khác'**
+  String get ingredientOther;
+
+  /// Thành phần: chất ngoài gói dữ liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có mức tham chiếu'**
+  String get ingredientNoReference;
+
+  /// Thành phần: dạng hợp chất chưa rõ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ dạng'**
+  String get ingredientUnknownForm;
+
+  /// Thành phần: lượng ghi trên nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'nhãn {amount} {unit}'**
+  String ingredientLabelAmount(String amount, String unit);
+
+  /// Chi tiết sản phẩm: cách dùng theo DSLD.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách dùng trên nhãn'**
+  String get productSuggestedUse;
+
+  /// Chi tiết sản phẩm: thành phần khác theo DSLD.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành phần khác (theo nhãn)'**
+  String get productOtherIngredients;
+
+  /// Chi tiết sản phẩm: nút sửa thành phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thành phần'**
+  String get productEditIngredients;
+
+  /// Chi tiết sản phẩm: nhóm lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch uống'**
+  String get productSchedules;
+
+  /// Chi tiết sản phẩm: chưa có lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lịch uống'**
+  String get productNoSchedule;
+
+  /// Chi tiết sản phẩm: một lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch: mỗi ngày {amount} {unit} lúc {time}'**
+  String productScheduleLine(String amount, String unit, String time);
+
+  /// Chi tiết sản phẩm: nút đặt lịch đầu tiên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lịch'**
+  String get productSetSchedule;
+
+  /// Chi tiết sản phẩm: nút thêm lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm lịch'**
+  String get productAddSchedule;
+
+  /// Chi tiết sản phẩm: nút ghi lần uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi lần uống'**
+  String get productLogDose;
+
+  /// Quản lý hộp: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hộp: {name}'**
+  String boxesTitle(String name);
+
+  /// Quản lý hộp: nút và tiêu đề thêm hộp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm hộp'**
+  String get boxAdd;
+
+  /// Quản lý hộp: tiêu đề sửa hộp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa hộp'**
+  String get boxEdit;
+
+  /// Quản lý hộp: ô số còn lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số còn lại ({unit})'**
+  String boxRemainingUnit(String unit);
+
+  /// Quản lý hộp: ô hạn dùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn dùng (tùy chọn)'**
+  String get boxExpiryOptional;
+
+  /// Quản lý hộp: xóa lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không xóa được hộp. Thử lại.'**
+  String get boxDeleteFailed;
+
+  /// Quản lý hộp: lưu lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không lưu được hộp. Thử lại.'**
+  String get boxSaveFailed;
+
+  /// Quản lý hộp: nhóm còn hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn hạn'**
+  String get boxesValid;
+
+  /// Quản lý hộp: nhóm hết hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hết hạn'**
+  String get boxesExpired;
+
+  /// Quản lý hộp: hộp không có hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ghi hạn dùng'**
+  String get boxNoExpiry;
+
+  /// Quản lý hộp: hạn dùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'HSD {month}'**
+  String boxExpiry(String month);
+
+  /// Quản lý hộp: chưa có hộp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hộp nào.'**
+  String get boxesEmpty;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

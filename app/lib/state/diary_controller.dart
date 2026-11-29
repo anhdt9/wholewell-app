@@ -939,58 +939,6 @@ class DiaryController extends ChangeNotifier {
     return pid;
   });
 
-  Future<bool> updateProductInfo(
-    int id, {
-    required String name,
-    required CountUnit countUnit,
-    required double unitsPerServing,
-    String? barcode,
-  }) async =>
-      await _write((repo) async {
-        await _own(
-          () => repo.updateProduct(
-            id,
-            name: name,
-            countUnit: countUnit,
-            unitsPerServing: unitsPerServing,
-            barcode: barcode,
-          ),
-        );
-        return true;
-      }) ??
-      false;
-
-  Future<bool> saveProductIngredients(int productId, List<IngredientDraft> items) async =>
-      await _write((repo) async {
-        await _own(() => repo.saveProductIngredients(productId, items));
-        return true;
-      }) ??
-      false;
-
-  Future<bool> archiveProduct(int id) async =>
-      await _write((repo) async {
-        await _own(() => repo.archiveProduct(id));
-        return true;
-      }) ??
-      false;
-
-  Future<int?> addProductBox(int productId, {required double remaining, String? expiryMonth}) =>
-      _write((repo) => _own(() => repo.addBox(productId, remaining, expiryMonth: expiryMonth)));
-
-  Future<bool> updateProductBox(int boxId, {required double remaining, String? expiryMonth}) async =>
-      await _write((repo) async {
-        await _own(() => repo.updateBox(boxId, remaining: remaining, expiryMonth: expiryMonth));
-        return true;
-      }) ??
-      false;
-
-  Future<bool> deleteProductBox(int boxId) async =>
-      await _write((repo) async {
-        await _own(() => repo.deleteBox(boxId));
-        return true;
-      }) ??
-      false;
-
   /// Chuyển danh sách thành phần sản phẩm thành `IntakeLine` cho [servings] khẩu phần.
   List<IntakeLine> buildDoseLinesFromIngredients(List<ProductIngredient> ingredients, double servings) {
     return doseLinesFromIngredients(pack, ingredients, servings);

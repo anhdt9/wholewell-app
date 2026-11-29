@@ -17,7 +17,7 @@ import 'confirm_ingredients_screen.dart';
 import 'day_times_screen.dart';
 import 'dsld_search_screen.dart';
 import 'labels.dart';
-import 'product_detail_screen.dart';
+import 'common/legacy_product_info_screen.dart';
 
 class SupplementsScreen extends StatefulWidget {
   const SupplementsScreen({super.key});
@@ -164,8 +164,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
 
                       return InkWell(
                         onTap: () async {
-                          await Navigator.of(context)
-                              .push(MaterialPageRoute<void>(builder: (_) => ProductDetailScreen(productId: p.id)));
+                          await context.push<void>(AppRoutes.product(p.id));
                           await _load();
                         },
                         child: Padding(
@@ -355,8 +354,9 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       if (found != null) {
         setState(() => _busy = false);
         AppFeedback.showSnack(context, 'Đã tìm thấy sản phẩm đã lưu.');
-        await Navigator.of(context)
-            .pushReplacement(MaterialPageRoute<void>(builder: (_) => ProductDetailScreen(productId: found.id)));
+        final router = GoRouter.of(context);
+        Navigator.of(context).pop();
+        await router.push<void>(AppRoutes.product(found.id));
         return;
       }
 
@@ -458,7 +458,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
           onConfirmed: (ctx, drafts) async {
             await Navigator.of(ctx).pushReplacement(
               MaterialPageRoute<void>(
-                builder: (_) => ProductInfoScreen(
+                builder: (_) => LegacyProductInfoScreen(
                   initialIngredients: drafts,
                   initialBarcode: mapped.barcode,
                   initialName: mapped.displayName,
@@ -607,7 +607,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
           onConfirmed: (ctx, drafts) async {
             await Navigator.of(ctx).pushReplacement(
               MaterialPageRoute<void>(
-                builder: (_) => ProductInfoScreen(
+                builder: (_) => LegacyProductInfoScreen(
                   initialIngredients: drafts,
                   initialBarcode: _barcode,
                   initialName: pkg?.suggestedProductName,
