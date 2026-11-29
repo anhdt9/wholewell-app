@@ -10,7 +10,6 @@ import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../day_times_screen.dart';
 import '../../labels.dart';
-import '../../scan_product_screen.dart';
 import '../view_models/supplements_view_model.dart';
 
 class SupplementsScreen extends StatefulWidget {
@@ -37,8 +36,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
     if (!identical(oldWidget.viewModel, widget.viewModel)) _vm.activate();
   }
 
-  Future<void> _addProduct() =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanProductScreen()));
+  Future<void> _addProduct() => context.push<void>(AppRoutes.addProduct);
 
   static double _stockBarRatio(ProductSummary s) {
     if (s.validRemaining <= 0) return 0;

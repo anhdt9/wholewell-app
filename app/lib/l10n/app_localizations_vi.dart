@@ -1252,4 +1252,258 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dsldNotFoundScan => 'Không thấy sản phẩm? Chụp ảnh bảng thành phần';
+
+  @override
+  String get openSettingsAction => 'Mở cài đặt';
+
+  @override
+  String get closeAction => 'Đóng';
+
+  @override
+  String get editAction => 'Sửa';
+
+  @override
+  String get scanHint => 'Đưa mã vạch sản phẩm vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.';
+
+  @override
+  String get scanFoundSaved => 'Đã tìm thấy sản phẩm đã lưu.';
+
+  @override
+  String get scanNotInLibrary => 'Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.';
+
+  @override
+  String get scanLookupFailed => 'Chưa tra được mã vạch. Thử lại.';
+
+  @override
+  String get scanPickVersionTitle => 'Chọn phiên bản nhãn';
+
+  @override
+  String scanPickVersionBody(String barcode, int count) {
+    return 'Mã $barcode có $count bản ghi:';
+  }
+
+  @override
+  String get scanCameraDenied => 'Chưa có quyền máy ảnh. Bạn có thể mở cài đặt, chọn ảnh từ thư viện hoặc nhập tay.';
+
+  @override
+  String scanImagesAdded(int added, int total) {
+    return 'Đã thêm $added ảnh (tổng $total). Có thể chụp thêm mặt khác rồi bấm Đọc thông tin.';
+  }
+
+  @override
+  String get scanPickFailed => 'Chưa chọn hoặc chụp được ảnh. Thử lại.';
+
+  @override
+  String scanReading(int count) {
+    return 'Đang đọc chữ trên $count ảnh...';
+  }
+
+  @override
+  String get scanReadFailed => 'Không đọc được chữ từ ảnh. Thử lại hoặc nhập tay.';
+
+  @override
+  String get scanBarcodeButton => 'Quét mã vạch';
+
+  @override
+  String get dsldPreparing => 'Đang chuẩn bị thư viện nhãn (lần đầu)...';
+
+  @override
+  String scanHeldBarcode(String barcode) {
+    return 'Mã vạch đã quét: $barcode';
+  }
+
+  @override
+  String scanImagesTitle(int count) {
+    return 'Ảnh đã chọn ($count)';
+  }
+
+  @override
+  String scanImageItem(int index) {
+    return 'Ảnh $index';
+  }
+
+  @override
+  String get scanRemoveImage => 'Xóa ảnh';
+
+  @override
+  String scanAnalyze(int count) {
+    return 'Đọc thông tin từ $count ảnh';
+  }
+
+  @override
+  String get scanSearchByName => 'Tìm theo tên sản phẩm';
+
+  @override
+  String get scanCapture => 'Chụp ảnh nhãn (tên, thành phần)';
+
+  @override
+  String get scanCaptureMore => 'Chụp thêm ảnh khác';
+
+  @override
+  String get scanPickGallery => 'Chọn ảnh từ thư viện';
+
+  @override
+  String get scanPickGalleryMore => 'Chọn thêm ảnh từ thư viện';
+
+  @override
+  String get scanManual => 'Nhập tay từng dòng';
+
+  @override
+  String get confirmTitle => 'Xác nhận thành phần';
+
+  @override
+  String get confirmEditIntro => 'Thay đổi thành phần chỉ áp dụng cho lần uống mới.';
+
+  @override
+  String get confirmDsldIntro => 'Điền sẵn từ thư viện nhãn Mỹ (NIH DSLD). Kiểm tra lại trước khi lưu.';
+
+  @override
+  String get confirmIntro => 'Kiểm tra và đánh dấu xác nhận từng dòng trước khi lưu.';
+
+  @override
+  String get confirmAiNote => 'Gợi ý do AI trên máy tách từ chữ trên ảnh. Hãy so từng số với nhãn.';
+
+  @override
+  String confirmReviewCount(int count) {
+    return 'Còn $count dòng cần kiểm. Bấm Sửa ở từng dòng.';
+  }
+
+  @override
+  String confirmAll(int count) {
+    return 'Xác nhận tất cả ($count)';
+  }
+
+  @override
+  String confirmSelectAll(int count) {
+    return 'Chọn tất cả ($count)';
+  }
+
+  @override
+  String get confirmDeselectAll => 'Bỏ chọn tất cả';
+
+  @override
+  String get confirmNoLines => 'Chưa có dòng thành phần nào.';
+
+  @override
+  String get confirmAddLine => 'Thêm dòng thành phần';
+
+  @override
+  String confirmOcrText(int count) {
+    return 'Chữ đã đọc từ ảnh ($count dòng)';
+  }
+
+  @override
+  String confirmSaveIngredients(int done, int total) {
+    return 'Lưu thành phần ($done/$total)';
+  }
+
+  @override
+  String confirmContinue(int done, int total) {
+    return 'Tiếp tục ($done/$total đã xác nhận)';
+  }
+
+  @override
+  String get ingredientNotChosen => 'Chưa chọn chất';
+
+  @override
+  String ingredientUnitUnknown(String amount) {
+    return '$amount · Chưa rõ đơn vị';
+  }
+
+  @override
+  String ingredientCompoundLine(String form, String amount, String elemental, String unit) {
+    return '$form · nhãn $amount → nguyên tố $elemental $unit';
+  }
+
+  @override
+  String ingredientWithForm(String form, String detail) {
+    return '$form · $detail';
+  }
+
+  @override
+  String get reviewNoAmount => 'Chưa có lượng. Bấm Sửa và nhập theo nhãn.';
+
+  @override
+  String get reviewNoUnit => 'Chưa đọc được đơn vị. Bấm Sửa và chọn đơn vị theo nhãn.';
+
+  @override
+  String reviewUnitIncompatible(String unit) {
+    return 'Đơn vị \"$unit\" chưa phù hợp với chất này. Bấm Sửa để chọn lại.';
+  }
+
+  @override
+  String get reviewNotOnImage => 'Chưa thấy số này trong chữ đọc từ ảnh. Bấm Sửa để so với nhãn.';
+
+  @override
+  String get largeAmountWarning => 'Số này khá lớn so với mức thông thường, hãy kiểm lại đơn vị mg/µg trên nhãn.';
+
+  @override
+  String get reviewSemantics => 'Cần kiểm, bấm Sửa';
+
+  @override
+  String get removeLineTooltip => 'Xóa dòng';
+
+  @override
+  String get editLineTitle => 'Sửa dòng thành phần';
+
+  @override
+  String get editLineNotOnImage =>
+      'Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận dòng này.';
+
+  @override
+  String get nutrientLabel => 'Chất dinh dưỡng';
+
+  @override
+  String get otherNutrientOption => 'Chất khác (không tính giới hạn)';
+
+  @override
+  String get freeNameLabel => 'Tên chất (vd. Coenzyme Q10)';
+
+  @override
+  String get amountPerServingLabel => 'Lượng mỗi khẩu phần';
+
+  @override
+  String get unitFieldLabel => 'Đơn vị';
+
+  @override
+  String get unitHint => 'Chọn';
+
+  @override
+  String get formOnLabel => 'Dạng trên nhãn';
+
+  @override
+  String get elementalOption => 'Nguyên tố (elemental)';
+
+  @override
+  String get unknownFormCautious => 'Chưa rõ dạng (tính thận trọng)';
+
+  @override
+  String get vitEFormLabel => 'Dạng vitamin E';
+
+  @override
+  String get vitENatural => 'Tự nhiên (d-alpha)';
+
+  @override
+  String get vitESynthetic => 'Tổng hợp (dl-alpha)';
+
+  @override
+  String get vitAFormLabel => 'Dạng vitamin A';
+
+  @override
+  String get vitARetinol => 'Retinol / Retinyl (tính giới hạn)';
+
+  @override
+  String get vitABetaCarotene => 'Beta-caroten (không tính giới hạn)';
+
+  @override
+  String get confirmLineAction => 'Xác nhận dòng này';
+
+  @override
+  String get amountPositiveError => 'Nhập lượng lớn hơn 0.';
+
+  @override
+  String get unitRequiredError => 'Chọn đơn vị theo nhãn.';
+
+  @override
+  String get unitIncompatibleSnack => 'Đơn vị này không phù hợp với chất đã chọn.';
 }

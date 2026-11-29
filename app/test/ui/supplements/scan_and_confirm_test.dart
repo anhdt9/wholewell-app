@@ -1,0 +1,174 @@
+// Thêm sản phẩm (quét / chụp nhãn) và Xác nhận thành phần (PR 6.7c): ViewModel và màn, dùng bản giả repository và
+// dịch vụ. Luồng thật (OCR giả lập, AI trên máy, DSLD) nằm ở test/label_scan_inventory_test.dart,
+// test/label_ai_safety_test.dart, test/dsld_library_ui_test.dart.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/data/services/barcode_service.dart';
+import 'package:wholewell/platform/label_scanner.dart';
+import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_model.dart';
+import 'package:wholewell/ui/supplements/view_models/scan_product_view_model.dart';
+import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/scan_product_screen.dart';
+
+import '../../../testing/fakes/fake_dsld_repository.dart';
+import '../../../testing/fakes/fake_schedule_repositories.dart';
+import '../../../testing/fakes/fake_settings_repository.dart';
+import '../../helpers/pump_app.dart';
+
+DsldProductDetail _dsld(int id) => DsldProductDetail(
+  dsldId: id,
+  barcode: '111',
+  productName: 'Vitamin C $id',
+  brandName: 'Hãng A',
+  servingSize: '1 Tablet(s)',
+  supplementForm: 'Tablet',
+  netContents: '',
+  suggestedUse: '',
+  otherIngredients: '',
+  facts: const [],
+);
+
+({ScanProductViewModel vm, FakeSupplementRepository supplements, FakeDsldRepository dsld, FakeOcrEngine ocr}) _scan({
+  FakeBarcodeService? barcode,
+}) {
+  final supplements = FakeSupplementRepository();
+  final dsld = FakeDsldRepository();
+  final ocr = FakeOcrEngine();
+  final vm = ScanProductViewModel(
+    supplements: supplements,
+    dsld: dsld,
+    settings: FakeSettingsRepository(SettingsData.empty),
+    ocr: ocr,
+    barcode: barcode ?? FakeBarcodeService(),
+    pack: testPack,
+  );
+  addTearDown(vm.dispose);
+  return (vm: vm, supplements: supplements, dsld: dsld, ocr: ocr);
+}
+
+ConfirmIngredientsViewModel _confirm(List<EditableIngredient> lines, {bool fromDsld = false}) {
+  final vm = ConfirmIngredientsViewModel(
+    settings: FakeSettingsRepository(SettingsData.empty),
+    pack: testPack,
+    initialLines: lines,
+    fromDsld: fromDsld,
+  );
+  addTearDown(vm.dispose);
+  return vm;
+}
+
+void main() {
+  test('tra mã vạch: sản phẩm đã lưu trước, rồi các phiên bản DSLD; không có thì giữ mã', () async {
+    final s = _scan();
+    s.supplements.byBarcode['999'] = const Product(4, 'Kẽm 15', CountUnit.tablet, 1);
+    s.dsld.versions['111'] = [_dsld(1), _dsld(2)];
+
+    expect(await s.vm.lookupBarcode(' 999 '), isA<SavedProductFound>());
+    final matches = (await s.vm.lookupBarcode('111'))! as DsldMatchesFound;
+    expect(matches.matches.map((m) => m.dsldId), [1, 2]);
+    expect(s.vm.barcode, isNull);
+
+    expect(await s.vm.lookupBarcode('222'), isA<BarcodeNotFound>());
+    expect(s.vm.barcode, '222');
+    expect(s.vm.status, ScanStatus.notInLibrary);
+    expect(await s.vm.lookupBarcode('  '), isNull);
+  });
+
+  test('mã từ camera: bỏ mã vừa mở, bỏ khi đã giữ mã; ảnh chọn có mã vạch thì tra mã đó', () async {
+    final s = _scan(barcode: FakeBarcodeService(nextBarcodeFromImage: '333'));
+    expect(s.vm.takeLiveCode(' 444 ', routeIsCurrent: true), '444');
+    expect(s.vm.takeLiveCode('444', routeIsCurrent: true), isNull);
+    expect(s.vm.takeLiveCode('555', routeIsCurrent: false), isNull);
+
+    expect(await s.vm.addImage(fromCamera: false), isA<BarcodeNotFound>());
+    expect(s.vm.barcode, '333');
+    expect(s.vm.imagePaths, ['/fake/gallery.jpg']);
+    expect(s.vm.takeLiveCode('666', routeIsCurrent: true), isNull, reason: 'đã giữ mã');
+
+    expect(await s.vm.addImage(fromCamera: true), isNull);
+    expect(s.vm.status, ScanStatus.imagesAdded);
+    expect((s.vm.addedCount, s.vm.imagePaths.length), (1, 2));
+    s.vm.removeImage(0);
+    expect(s.vm.imagePaths, ['/fake/camera.jpg']);
+  });
+
+  test('chụp ảnh: chưa có quyền máy ảnh; đọc chữ: bộ đọc báo lỗi, đọc được thì tách thành phần', () async {
+    final s = _scan();
+    s.ocr.nextCaptureResult = const OcrImagePickResult(permissionDenied: true);
+    await s.vm.addImage(fromCamera: true);
+    expect(s.vm.status, ScanStatus.cameraDenied);
+    expect(s.vm.cameraDenied, isTrue);
+
+    await s.vm.addImage(fromCamera: false);
+    s.ocr.nextOcrResult = const OcrLabelResult(errorMessage: 'Ảnh mờ');
+    expect(await s.vm.analyzeImages(), isNull);
+    expect((s.vm.status, s.vm.ocrError), (ScanStatus.ocrError, 'Ảnh mờ'));
+
+    s.ocr.nextOcrResult = const OcrLabelResult(lines: ['Supplement Facts', 'Vitamin C 500 mg']);
+    final pkg = await s.vm.analyzeImages();
+    expect(pkg!.ingredients.single.nutrientId, 'vitC');
+    expect(pkg.fromOnDeviceAi, isFalse);
+  });
+
+  test('Xác nhận thành phần: dòng cần kiểm, chọn tất cả bỏ qua dòng cần kiểm, sửa dòng, chuyển thành thành phần', () {
+    final vm = _confirm([
+      EditableIngredient(nutrientId: 'vitC', labelAmount: 500, labelUnit: LabelUnit.mg),
+      EditableIngredient(nutrientId: 'vitD', labelAmount: 25),
+      EditableIngredient(nutrientId: 'zinc', labelUnit: LabelUnit.mg),
+    ]);
+    expect(
+      [for (final l in vm.lines) vm.reviewReason(l)],
+      [null, IngredientReviewReason.noUnit, IngredientReviewReason.noAmount],
+    );
+    expect(vm.reviewCount, 2);
+
+    vm.setAllConfirmed(true);
+    expect(vm.confirmedCount, 1);
+    expect(vm.allConfirmed, isFalse);
+
+    vm
+      ..saveLine(1, EditableIngredient(nutrientId: 'vitD', labelAmount: 25, labelUnit: LabelUnit.ug, confirmed: true))
+      ..removeLine(2);
+    expect(vm.allConfirmed, isTrue);
+    expect(vm.drafts().map((d) => d.nutrientId), ['vitC', 'vitD']);
+    expect(vm.allowedUnitsFor('vitD', isFree: false), contains(LabelUnit.iu));
+    expect(vm.allowedUnitsFor(null, isFree: true), [LabelUnit.mg, LabelUnit.ug, LabelUnit.iu, LabelUnit.g]);
+  });
+
+  testWidgets('màn Xác nhận thành phần từ DSLD: Xác nhận tất cả rồi gửi thành phần', (tester) async {
+    final vm = _confirm([
+      EditableIngredient(nutrientId: 'vitC', labelAmount: 500, labelUnit: LabelUnit.mg),
+    ], fromDsld: true);
+    List<IngredientDraft>? sent;
+    await pumpScreen(tester, ConfirmIngredientsScreen(viewModel: vm, onConfirmed: (_, drafts) async => sent = drafts));
+    expect(find.text('Điền sẵn từ thư viện nhãn Mỹ (NIH DSLD). Kiểm tra lại trước khi lưu.'), findsOneWidget);
+    expect(find.text('Tiếp tục (0/1 đã xác nhận)'), findsOneWidget);
+
+    await tester.tap(find.text('Xác nhận tất cả (1)'));
+    await tester.pumpAndSettle();
+    expect(sent?.single.nutrientId, 'vitC');
+  });
+
+  testWidgets('màn Thêm sản phẩm: mã không có trong thư viện thì giữ mã và báo; thư viện đang mở lần đầu', (
+    tester,
+  ) async {
+    final s = _scan(barcode: FakeBarcodeService(nextBarcode: '222'));
+    s.dsld.preparing = true;
+    await pumpScreen(tester, ScanProductScreen(viewModel: s.vm), settle: false);
+    await tester.pump();
+    expect(find.text('Đang chuẩn bị thư viện nhãn (lần đầu)...'), findsOneWidget);
+
+    s.dsld
+      ..preparing = false
+      ..notifyListeners();
+    await tester.pumpAndSettle();
+    expect(find.text('Đang chuẩn bị thư viện nhãn (lần đầu)...'), findsNothing);
+
+    await tester.tap(find.text('Quét mã vạch'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mã vạch đã quét: 222'), findsOneWidget);
+    expect(find.text('Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.'), findsOneWidget);
+  });
+}

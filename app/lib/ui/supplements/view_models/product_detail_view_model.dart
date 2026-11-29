@@ -18,6 +18,7 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../schedule/view_models/edit_schedule_view_model.dart';
+import 'confirm_ingredients_view_model.dart';
 import 'product_info_view_model.dart';
 
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
@@ -136,6 +137,14 @@ class ProductDetailViewModel extends ChangeNotifier {
 
   /// Màn Sửa thông tin sản phẩm. Bên gọi hủy ViewModel khi màn đóng.
   ProductInfoViewModel createEditInfo() => ProductInfoViewModel(supplements: _supplements, editing: detail!.product);
+
+  /// Màn Sửa thành phần với thành phần đang lưu. Bên gọi hủy ViewModel khi màn đóng.
+  ConfirmIngredientsViewModel createEditIngredients() => ConfirmIngredientsViewModel(
+    settings: _settingsRepo,
+    pack: pack,
+    initialLines: [for (final i in detail!.ingredients) EditableIngredient.fromSaved(i)],
+    editing: true,
+  );
 
   /// Màn Đặt lịch (thêm, hoặc sửa [existing]). Bên gọi hủy ViewModel khi màn đóng.
   EditScheduleViewModel createEditSchedule([Schedule? existing]) => EditScheduleViewModel(

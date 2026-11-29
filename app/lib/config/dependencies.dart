@@ -23,7 +23,9 @@ import '../data/repositories/dsld_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
+import '../data/services/barcode_service.dart';
 import '../data/services/journal_db_service.dart';
+import '../platform/label_scanner.dart';
 import 'app_coordinator.dart';
 
 class AppDependencies extends StatelessWidget {
@@ -43,6 +45,8 @@ class AppDependencies extends StatelessWidget {
     required this.foodRepository,
     required this.supplementDoseRepository,
     required this.dsldRepository,
+    required this.ocrEngine,
+    required this.barcodeService,
     this.coordinator,
     required this.child,
   });
@@ -62,6 +66,8 @@ class AppDependencies extends StatelessWidget {
   final FoodRepository foodRepository;
   final SupplementDoseRepository supplementDoseRepository;
   final DsldRepository dsldRepository;
+  final OcrEngine ocrEngine;
+  final BarcodeService barcodeService;
 
   /// null khi test dựng một màn riêng (không có router).
   final AppCoordinator? coordinator;
@@ -83,7 +89,9 @@ class AppDependencies extends StatelessWidget {
       Provider<OnboardingRepository>.value(value: onboardingRepository),
       ListenableProvider<FoodRepository>.value(value: foodRepository),
       Provider<SupplementDoseRepository>.value(value: supplementDoseRepository),
-      Provider<DsldRepository>.value(value: dsldRepository),
+      ListenableProvider<DsldRepository>.value(value: dsldRepository),
+      Provider<OcrEngine>.value(value: ocrEngine),
+      Provider<BarcodeService>.value(value: barcodeService),
       Provider<AppCoordinator?>.value(value: coordinator),
     ],
     child: child,

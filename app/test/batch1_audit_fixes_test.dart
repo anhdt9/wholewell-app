@@ -7,7 +7,6 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
-import 'package:wholewell/ui/common/legacy_product_info_screen.dart';
 import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/profile_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
@@ -46,7 +45,7 @@ void main() {
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Màn quét'))));
     await tester.pumpAndSettle();
-    nav.push(MaterialPageRoute<void>(builder: (_) => const LegacyProductInfoScreen(initialName: 'Canxi Test')));
+    nav.push(MaterialPageRoute<void>(builder: (_) => testProductInfoScreen(state, name: 'Canxi Test')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Lưu sản phẩm'));

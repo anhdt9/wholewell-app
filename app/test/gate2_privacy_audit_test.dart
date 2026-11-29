@@ -6,7 +6,8 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/state/app_state.dart';
-import 'package:wholewell/ui/confirm_ingredients_screen.dart';
+import 'package:wholewell/domain/models/editable_ingredient.dart';
+import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
 import 'package:wholewell/ui/privacy_policy_screen.dart';
 import 'package:wholewell/ui/privacy_policy_text.dart';
 

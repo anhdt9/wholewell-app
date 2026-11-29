@@ -23,7 +23,6 @@ import 'nutrient_detail_screen.dart';
 import 'profile_screen.dart';
 import 'schedule/widgets/scheduled_dose_flow.dart';
 import 'sources_screen.dart';
-import 'scan_product_screen.dart';
 import 'water_log_screen.dart';
 
 enum _NutrientFilter { all, withSupplement, underTarget }
@@ -110,8 +109,7 @@ class _TodayScreenState extends State<TodayScreen> {
             state.todayWorkouts.isEmpty) ...[
           _EmptyTodayHintCard(
             onLogFood: () => context.push<void>(AppRoutes.addFood),
-            onAddSupplement: () =>
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanProductScreen())),
+            onAddSupplement: () => context.push<void>(AppRoutes.addProduct),
           ),
           const SizedBox(height: AppSpacing.md),
         ],

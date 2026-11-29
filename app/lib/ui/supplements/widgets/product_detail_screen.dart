@@ -10,11 +10,11 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../add_supplement_screen.dart';
 import '../../common/common_widgets.dart';
-import '../../confirm_ingredients_screen.dart';
 import '../../day_times_screen.dart';
 import '../../labels.dart';
 import '../../schedule/widgets/edit_schedule_screen.dart';
 import '../view_models/product_detail_view_model.dart';
+import 'confirm_ingredients_screen.dart';
 import 'product_info_screen.dart';
 
 class ProductDetailScreen extends StatelessWidget {
@@ -49,25 +49,29 @@ class ProductDetailScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _editIngredients(BuildContext context, ProductDetail detail) async {
+  Future<void> _editIngredients(BuildContext context) async {
     final failed = AppLocalizations.of(context).saveFailedSnack;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ConfirmIngredientsScreen(
-          editingProductId: detail.product.id,
-          initialLines: [for (final i in detail.ingredients) EditableIngredient.fromSaved(i)],
-          onConfirmed: (ctx, drafts) async {
-            await viewModel.saveIngredients.execute(drafts);
-            if (!ctx.mounted) return;
-            if (viewModel.saveIngredients.completed) {
-              Navigator.pop(ctx);
-            } else {
-              AppFeedback.showSnack(ctx, failed);
-            }
-          },
+    final vm = viewModel.createEditIngredients();
+    try {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ConfirmIngredientsScreen(
+            viewModel: vm,
+            onConfirmed: (ctx, drafts) async {
+              await viewModel.saveIngredients.execute(drafts);
+              if (!ctx.mounted) return;
+              if (viewModel.saveIngredients.completed) {
+                Navigator.pop(ctx);
+              } else {
+                AppFeedback.showSnack(ctx, failed);
+              }
+            },
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      vm.dispose();
+    }
   }
 
   Future<void> _openSchedule(BuildContext context, [Schedule? existing]) async {
@@ -207,10 +211,7 @@ class ProductDetailScreen extends StatelessWidget {
                   ),
                 const SizedBox(height: 8),
               ],
-              OutlinedButton(
-                onPressed: () => _editIngredients(context, detail),
-                child: Text(l10n.productEditIngredients),
-              ),
+              OutlinedButton(onPressed: () => _editIngredients(context), child: Text(l10n.productEditIngredients)),
               const SizedBox(height: 12),
               if (schedules.isEmpty)
                 ListTile(

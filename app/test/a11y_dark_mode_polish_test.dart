@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/log_sheet.dart';
-import 'package:wholewell/ui/confirm_ingredients_screen.dart';
+import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_model.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/nutrient_detail_screen.dart';
@@ -271,19 +271,16 @@ void main() {
       await pumpApp(
         tester,
         state,
-        ConfirmIngredientsScreen(
-          initialLines: [
-            EditableIngredient(
-              nutrientId: 'iron',
-              form: 'ferrous_fumarate',
-              labelAmount: 30,
-              labelUnit: LabelUnit.mg,
-              isCompound: true,
-              confirmed: true,
-            ),
-          ],
-          onConfirmed: (ctx, drafts) async {},
-        ),
+        testConfirmIngredientsScreen(state, [
+          EditableIngredient(
+            nutrientId: 'iron',
+            form: 'ferrous_fumarate',
+            labelAmount: 30,
+            labelUnit: LabelUnit.mg,
+            isCompound: true,
+            confirmed: true,
+          ),
+        ]),
         brightness: Brightness.dark,
         textScale: 2.0,
       );

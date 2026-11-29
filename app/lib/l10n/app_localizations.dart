@@ -2340,6 +2340,444 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không thấy sản phẩm? Chụp ảnh bảng thành phần'**
   String get dsldNotFoundScan;
+
+  /// Nút mở cài đặt quyền của app.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở cài đặt'**
+  String get openSettingsAction;
+
+  /// Nút đóng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get closeAction;
+
+  /// Nút sửa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa'**
+  String get editAction;
+
+  /// Thêm sản phẩm: hướng dẫn dưới khung camera.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đưa mã vạch sản phẩm vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.'**
+  String get scanHint;
+
+  /// Thêm sản phẩm: mã vạch trùng sản phẩm đã lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tìm thấy sản phẩm đã lưu.'**
+  String get scanFoundSaved;
+
+  /// Thêm sản phẩm: mã chưa có ở đâu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.'**
+  String get scanNotInLibrary;
+
+  /// Thêm sản phẩm: tra mã lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tra được mã vạch. Thử lại.'**
+  String get scanLookupFailed;
+
+  /// Thêm sản phẩm: một mã nhiều bản ghi DSLD.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn phiên bản nhãn'**
+  String get scanPickVersionTitle;
+
+  /// Thêm sản phẩm: một mã nhiều bản ghi DSLD.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã {barcode} có {count} bản ghi:'**
+  String scanPickVersionBody(String barcode, int count);
+
+  /// Thêm sản phẩm: chưa có quyền máy ảnh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có quyền máy ảnh. Bạn có thể mở cài đặt, chọn ảnh từ thư viện hoặc nhập tay.'**
+  String get scanCameraDenied;
+
+  /// Thêm sản phẩm: vừa thêm ảnh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm {added} ảnh (tổng {total}). Có thể chụp thêm mặt khác rồi bấm Đọc thông tin.'**
+  String scanImagesAdded(int added, int total);
+
+  /// Thêm sản phẩm: chụp hoặc chọn ảnh lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn hoặc chụp được ảnh. Thử lại.'**
+  String get scanPickFailed;
+
+  /// Thêm sản phẩm: đang đọc chữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc chữ trên {count} ảnh...'**
+  String scanReading(int count);
+
+  /// Thêm sản phẩm: đọc chữ lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đọc được chữ từ ảnh. Thử lại hoặc nhập tay.'**
+  String get scanReadFailed;
+
+  /// Thêm sản phẩm: nút quét một lần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét mã vạch'**
+  String get scanBarcodeButton;
+
+  /// Thêm sản phẩm: thư viện DSLD đang mở lần đầu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chuẩn bị thư viện nhãn (lần đầu)...'**
+  String get dsldPreparing;
+
+  /// Thêm sản phẩm: mã đang giữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã vạch đã quét: {barcode}'**
+  String scanHeldBarcode(String barcode);
+
+  /// Thêm sản phẩm: nhóm ảnh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh đã chọn ({count})'**
+  String scanImagesTitle(int count);
+
+  /// Thêm sản phẩm: một ảnh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh {index}'**
+  String scanImageItem(int index);
+
+  /// Thêm sản phẩm: nút xóa ảnh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa ảnh'**
+  String get scanRemoveImage;
+
+  /// Thêm sản phẩm: nút đọc chữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc thông tin từ {count} ảnh'**
+  String scanAnalyze(int count);
+
+  /// Thêm sản phẩm: nút tìm trong DSLD.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm theo tên sản phẩm'**
+  String get scanSearchByName;
+
+  /// Thêm sản phẩm: nút chụp ảnh đầu tiên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh nhãn (tên, thành phần)'**
+  String get scanCapture;
+
+  /// Thêm sản phẩm: nút chụp thêm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp thêm ảnh khác'**
+  String get scanCaptureMore;
+
+  /// Thêm sản phẩm: nút chọn ảnh đầu tiên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh từ thư viện'**
+  String get scanPickGallery;
+
+  /// Thêm sản phẩm: nút chọn thêm ảnh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn thêm ảnh từ thư viện'**
+  String get scanPickGalleryMore;
+
+  /// Thêm sản phẩm: nút nhập tay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tay từng dòng'**
+  String get scanManual;
+
+  /// Xác nhận thành phần: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận thành phần'**
+  String get confirmTitle;
+
+  /// Sửa thành phần: lời đầu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay đổi thành phần chỉ áp dụng cho lần uống mới.'**
+  String get confirmEditIntro;
+
+  /// Xác nhận thành phần: lời đầu khi từ DSLD.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điền sẵn từ thư viện nhãn Mỹ (NIH DSLD). Kiểm tra lại trước khi lưu.'**
+  String get confirmDsldIntro;
+
+  /// Xác nhận thành phần: lời đầu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra và đánh dấu xác nhận từng dòng trước khi lưu.'**
+  String get confirmIntro;
+
+  /// Xác nhận thành phần: có gợi ý của AI trên máy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý do AI trên máy tách từ chữ trên ảnh. Hãy so từng số với nhãn.'**
+  String get confirmAiNote;
+
+  /// Xác nhận thành phần: số dòng cần kiểm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} dòng cần kiểm. Bấm Sửa ở từng dòng.'**
+  String confirmReviewCount(int count);
+
+  /// Xác nhận thành phần: nút xác nhận mọi dòng (DSLD).
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận tất cả ({count})'**
+  String confirmAll(int count);
+
+  /// Xác nhận thành phần: chọn mọi dòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tất cả ({count})'**
+  String confirmSelectAll(int count);
+
+  /// Xác nhận thành phần: bỏ chọn mọi dòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ chọn tất cả'**
+  String get confirmDeselectAll;
+
+  /// Xác nhận thành phần: chưa có dòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dòng thành phần nào.'**
+  String get confirmNoLines;
+
+  /// Xác nhận thành phần: nút thêm dòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm dòng thành phần'**
+  String get confirmAddLine;
+
+  /// Xác nhận thành phần: chữ OCR.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ đã đọc từ ảnh ({count} dòng)'**
+  String confirmOcrText(int count);
+
+  /// Sửa thành phần: nút lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu thành phần ({done}/{total})'**
+  String confirmSaveIngredients(int done, int total);
+
+  /// Xác nhận thành phần: nút tiếp tục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục ({done}/{total} đã xác nhận)'**
+  String confirmContinue(int done, int total);
+
+  /// Thành phần: dòng chưa chọn chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn chất'**
+  String get ingredientNotChosen;
+
+  /// Thành phần: có lượng, chưa có đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} · Chưa rõ đơn vị'**
+  String ingredientUnitUnknown(String amount);
+
+  /// Thành phần: hợp chất quy ra nguyên tố.
+  ///
+  /// In vi, this message translates to:
+  /// **'{form} · nhãn {amount} → nguyên tố {elemental} {unit}'**
+  String ingredientCompoundLine(String form, String amount, String elemental, String unit);
+
+  /// Thành phần: dạng kèm lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{form} · {detail}'**
+  String ingredientWithForm(String form, String detail);
+
+  /// Dòng cần kiểm: chưa có lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lượng. Bấm Sửa và nhập theo nhãn.'**
+  String get reviewNoAmount;
+
+  /// Dòng cần kiểm: chưa có đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được đơn vị. Bấm Sửa và chọn đơn vị theo nhãn.'**
+  String get reviewNoUnit;
+
+  /// Dòng cần kiểm: đơn vị không hợp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn vị \"{unit}\" chưa phù hợp với chất này. Bấm Sửa để chọn lại.'**
+  String reviewUnitIncompatible(String unit);
+
+  /// Dòng cần kiểm: số không có trong chữ OCR.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thấy số này trong chữ đọc từ ảnh. Bấm Sửa để so với nhãn.'**
+  String get reviewNotOnImage;
+
+  /// Thành phần: số lớn bất thường.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số này khá lớn so với mức thông thường, hãy kiểm lại đơn vị mg/µg trên nhãn.'**
+  String get largeAmountWarning;
+
+  /// Trợ năng: ô chọn của dòng cần kiểm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần kiểm, bấm Sửa'**
+  String get reviewSemantics;
+
+  /// Xác nhận thành phần: nút xóa dòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa dòng'**
+  String get removeLineTooltip;
+
+  /// Sửa dòng: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa dòng thành phần'**
+  String get editLineTitle;
+
+  /// Sửa dòng: số không có trong chữ OCR.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận dòng này.'**
+  String get editLineNotOnImage;
+
+  /// Sửa dòng: ô chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất dinh dưỡng'**
+  String get nutrientLabel;
+
+  /// Sửa dòng: chất ngoài gói dữ liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất khác (không tính giới hạn)'**
+  String get otherNutrientOption;
+
+  /// Sửa dòng: tên chất khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên chất (vd. Coenzyme Q10)'**
+  String get freeNameLabel;
+
+  /// Sửa dòng: ô lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng mỗi khẩu phần'**
+  String get amountPerServingLabel;
+
+  /// Sửa dòng: ô đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn vị'**
+  String get unitFieldLabel;
+
+  /// Sửa dòng: gợi ý ô đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn'**
+  String get unitHint;
+
+  /// Sửa dòng: ô dạng hợp chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng trên nhãn'**
+  String get formOnLabel;
+
+  /// Sửa dòng: dạng nguyên tố.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguyên tố (elemental)'**
+  String get elementalOption;
+
+  /// Sửa dòng: dạng chưa rõ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ dạng (tính thận trọng)'**
+  String get unknownFormCautious;
+
+  /// Sửa dòng: dạng vitamin E.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng vitamin E'**
+  String get vitEFormLabel;
+
+  /// Sửa dòng: vitamin E tự nhiên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự nhiên (d-alpha)'**
+  String get vitENatural;
+
+  /// Sửa dòng: vitamin E tổng hợp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng hợp (dl-alpha)'**
+  String get vitESynthetic;
+
+  /// Sửa dòng: dạng vitamin A.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng vitamin A'**
+  String get vitAFormLabel;
+
+  /// Sửa dòng: vitamin A dạng retinol.
+  ///
+  /// In vi, this message translates to:
+  /// **'Retinol / Retinyl (tính giới hạn)'**
+  String get vitARetinol;
+
+  /// Sửa dòng: vitamin A dạng beta-caroten.
+  ///
+  /// In vi, this message translates to:
+  /// **'Beta-caroten (không tính giới hạn)'**
+  String get vitABetaCarotene;
+
+  /// Sửa dòng: nút xác nhận.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận dòng này'**
+  String get confirmLineAction;
+
+  /// Sửa dòng: lỗi lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lượng lớn hơn 0.'**
+  String get amountPositiveError;
+
+  /// Sửa dòng: lỗi đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn đơn vị theo nhãn.'**
+  String get unitRequiredError;
+
+  /// Sửa dòng: đơn vị không hợp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn vị này không phù hợp với chất đã chọn.'**
+  String get unitIncompatibleSnack;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

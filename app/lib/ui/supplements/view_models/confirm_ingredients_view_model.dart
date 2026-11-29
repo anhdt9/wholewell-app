@@ -1,0 +1,171 @@
+/// ViewModel của màn Xác nhận thành phần (PR 6.7c): các dòng đang sửa, dòng nào cần kiểm (thiếu lượng, thiếu đơn vị,
+/// đơn vị không hợp, số không có trong chữ đọc từ ảnh), số khá lớn so với thường gặp, xác nhận từng dòng hoặc tất cả,
+/// chuyển các dòng đã xác nhận thành thành phần để lưu.
+///
+/// Hồ sơ (để so số lớn) đọc từ cache cài đặt. Màn mở nó (Quét / chụp nhãn, Chi tiết sản phẩm) tạo và hủy.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+
+import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/table_cache.dart';
+import '../../../domain/models/editable_ingredient.dart';
+import '../../../domain/supplement_ingredient_helper.dart';
+
+export '../../../domain/models/editable_ingredient.dart';
+
+/// Lý do một dòng phải kiểm qua bảng sửa dòng, theo thứ tự ưu tiên hiển thị.
+enum IngredientReviewReason { noAmount, noUnit, unitIncompatible, notOnImage }
+
+class ConfirmIngredientsViewModel extends ChangeNotifier {
+  ConfirmIngredientsViewModel({
+    required SettingsRepository settings,
+    required this.pack,
+    required List<EditableIngredient> initialLines,
+    this.rawOcrLines = const [],
+    this.editing = false,
+    this.fromDsld = false,
+    this.showAiNote = false,
+  }) : _lines = [...initialLines] {
+    _settings = settings.watch(notifyListeners);
+  }
+
+  final ReferencePack pack;
+
+  /// Chữ đọc được từ ảnh, hiện để người dùng so.
+  final List<String> rawOcrLines;
+
+  /// Sửa thành phần của sản phẩm đã lưu.
+  final bool editing;
+
+  /// Điền sẵn từ thư viện nhãn DSLD.
+  final bool fromDsld;
+
+  /// Có gợi ý của AI trên máy.
+  final bool showAiNote;
+
+  final List<EditableIngredient> _lines;
+  late final CacheHandle<SettingsData> _settings;
+
+  List<EditableIngredient> get lines => List.unmodifiable(_lines);
+
+  IngredientReviewReason? reviewReason(EditableIngredient l) {
+    final amount = l.labelAmount;
+    if (amount == null || !amount.isFinite || amount <= 0) return IngredientReviewReason.noAmount;
+    final unit = l.labelUnit;
+    if (unit == null) return IngredientReviewReason.noUnit;
+    if (!unitCompatible(nutrientId: l.nutrientId, form: l.form, amount: amount, unit: unit, isCompound: l.isCompound)) {
+      return IngredientReviewReason.unitIncompatible;
+    }
+    if (l.needsCheck) return IngredientReviewReason.notOnImage;
+    return null;
+  }
+
+  int get reviewCount => _lines.where((l) => reviewReason(l) != null).length;
+  int get confirmedCount => _lines.where((l) => l.confirmed).length;
+
+  /// Mọi dòng đã xác nhận và không còn dòng cần kiểm (danh sách rỗng thì chưa xong).
+  bool get allConfirmed => _lines.isNotEmpty && _lines.every((l) => l.confirmed && reviewReason(l) == null);
+
+  /// Số khá lớn so với mức thường gặp (gợi ý kiểm lại mg/µg).
+  bool largeAmountWarning(EditableIngredient l) => SupplementIngredientHelper.checkSanity(
+    pack,
+    profile: _settings.value.profile,
+    nutrientId: l.nutrientId,
+    form: l.form,
+    amount: l.labelAmount,
+    unit: l.labelUnit,
+    isCompound: l.isCompound,
+  ).sanity.hasWarning;
+
+  bool unitCompatible({
+    required String? nutrientId,
+    required String form,
+    required double amount,
+    required LabelUnit unit,
+    required bool isCompound,
+  }) => SupplementIngredientHelper.isUnitCompatible(
+    pack,
+    nutrientId: nutrientId,
+    form: form,
+    amount: amount,
+    unit: unit,
+    isCompound: isCompound,
+  );
+
+  /// Đơn vị chọn được cho chất [nutrientId] (chất khác: mg, µg, IU, g).
+  List<LabelUnit> allowedUnitsFor(String? nutrientId, {required bool isFree}) {
+    if (isFree || nutrientId == null) return const [LabelUnit.mg, LabelUnit.ug, LabelUnit.iu, LabelUnit.g];
+    return switch (nutrientId) {
+      'folate' => const [LabelUnit.ugDfe, LabelUnit.ug],
+      'folicAcid' => const [LabelUnit.ug, LabelUnit.mg],
+      'vitA' => const [LabelUnit.ugRae, LabelUnit.ug, LabelUnit.iu],
+      'niacin' => const [LabelUnit.mgNe, LabelUnit.mg],
+      'vitD' => const [LabelUnit.ug, LabelUnit.iu, LabelUnit.mg],
+      'vitE' => const [LabelUnit.mg, LabelUnit.iu],
+      _ => switch (pack.nutrients[nutrientId]?.unit) {
+        'g' => const [LabelUnit.g, LabelUnit.mg],
+        'ug' => const [LabelUnit.ug, LabelUnit.mg],
+        _ => const [LabelUnit.mg, LabelUnit.ug, LabelUnit.g],
+      },
+    };
+  }
+
+  /// Chọn hoặc bỏ chọn mọi dòng; dòng còn cần kiểm thì không chọn được.
+  void setAllConfirmed(bool value) {
+    for (final l in _lines) {
+      if (!value) {
+        l.confirmed = false;
+      } else if (reviewReason(l) == null) {
+        l.confirmed = true;
+      }
+    }
+    notifyListeners();
+  }
+
+  void setConfirmed(int index, bool value) {
+    final l = _lines[index];
+    if (reviewReason(l) != null) return;
+    l.confirmed = value;
+    notifyListeners();
+  }
+
+  /// Thêm dòng ([index] null) hoặc thay dòng [index].
+  void saveLine(int? index, EditableIngredient line) {
+    if (index == null) {
+      _lines.add(line);
+    } else {
+      _lines[index] = line;
+    }
+    notifyListeners();
+  }
+
+  void removeLine(int index) {
+    _lines.removeAt(index);
+    notifyListeners();
+  }
+
+  /// Thành phần để lưu; chỉ gọi khi [allConfirmed] (mọi dòng đã có đơn vị).
+  List<IngredientDraft> drafts() => [
+    for (final l in _lines)
+      SupplementIngredientHelper.toDraft(
+        pack,
+        nutrientId: l.nutrientId,
+        freeName: l.freeName,
+        form: l.form,
+        labelAmount: l.labelAmount,
+        labelUnit: l.labelUnit!,
+        isCompound: l.isCompound,
+        origin: l.origin,
+        confirmed: l.confirmed,
+      ),
+  ];
+
+  @override
+  void dispose() {
+    _settings.cancel();
+    super.dispose();
+  }
+}

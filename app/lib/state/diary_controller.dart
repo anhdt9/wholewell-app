@@ -906,16 +906,6 @@ class DiaryController extends ChangeNotifier {
     }
   }
 
-  Future<Product?> findProductByBarcode(String barcode) async {
-    final repo = _repo;
-    if (repo == null) return null;
-    try {
-      return await repo.productByBarcode(barcode);
-    } on Object {
-      return null;
-    }
-  }
-
   Future<int?> createProductWithIngredientsAndBox({
     required String name,
     required CountUnit countUnit,
