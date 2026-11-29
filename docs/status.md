@@ -181,11 +181,16 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 33. **`BarcodeService` (PR 4b-2, không cần đặc tả, không đổi giao diện)** (**PR #60 đã gộp** 29/11/2026, CI qua):
     - `lib/data/services/barcode_service.dart`: `BarcodeService` (khung camera quét trực tiếp, nút quét một lần, tìm mã trong ảnh), bản thật `MobileScannerBarcodeService` (chuyển nguyên từ màn quét), bản giả `FakeBarcodeService` (nút "Quét mã vạch"). Bỏ `BarcodeScanner`, `FakeBarcodeScanner` trong `lib/platform/label_scanner.dart`.
     - `AppState.barcodeService` luôn có (app thật: bản `mobile_scanner`; test và nền tảng chưa hỗ trợ: bản giả). Màn quét không còn import `mobile_scanner`; danh sách vi phạm "UI gọi plugin nền tảng" của test kiểm toán còn trống.
-34. **Báo thay đổi theo bảng trong `journal_db` (PR 5a-1, không cần đặc tả, không đổi hành vi)** (nhánh `refactor/journal-changes`):
+34. **Báo thay đổi theo bảng trong `journal_db` (PR 5a-1, không cần đặc tả, không đổi hành vi)** (**PR #61 đã gộp** 29/11/2026, CI qua):
     - `JournalRepository.changes` thành `Stream<JournalChange>` (`seq`, `tables`) và thêm `lastChangeSeq`; `seq` tăng đồng bộ trước khi phát; chỉ phát khi hàm ghi xong, ghi lỗi thì không phát. `JournalTables` (18 bảng, `all`), `JournalWrites` (tập bảng của từng hàm ghi, bản CSDL và bản bộ nhớ dùng chung). App chưa nghe `changes` (5a-2, 5a-3).
     - Bản bộ nhớ: 11 hàm trả về sớm (vd. chưa đến hạn tăng tuổi, lịch đã kết thúc, hỏi hộp hết hạn) nay vẫn phát như bản CSDL.
     - `test/journal_change_test.dart`: chạy đủ 46 hàm ghi trên CSDL thật với update hook (`Database.updatesSync`): mỗi lần ghi một sự kiện, `lastChangeSeq` đã tăng khi hàm trả về, không thiếu bảng (kể cả xóa theo khóa ngoại), gộp mọi ca thì không khai thừa; bản bộ nhớ báo giống hệt; ghi lỗi không phát. Đã thử khai thiếu, khai thừa: test bắt đúng.
     - `test/write_rules_audit_test.dart`: cấm `WITHOUT ROWID`, `DELETE` không `WHERE`, `REPLACE` trong SQL của `journal_db` (update hook không thấy); hàm ghi nhiều câu lệnh phải nằm trong `db.transaction`. Đã thử chèn vi phạm: test bắt đúng.
+35. **Phiên và kết nối (PR 5a-2, không cần đặc tả, không đổi hành vi)** (nhánh `refactor/journal-db-service`):
+    - `lib/data/services/journal_db_service.dart`: `JournalDbService` giữ kết nối hiện tại và phát một stream `changes` cố định qua mọi kết nối (`JournalChangeHub`: thế hệ, `base + seq`, thay kết nối theo thứ tự hủy cũ, gắn mới, phát "mọi bảng"; bỏ sự kiện tới muộn của thế hệ cũ; kết nối null khi xóa toàn bộ). Bản `DriftJournalDbService` (qua `DbOpener`) và `MemoryJournalDbService` (nhật ký có sẵn hoặc không có gì; dùng cho test và nền tảng chưa có kho khóa).
+    - `lib/data/repositories/session_repository.dart`: `SessionRepository`, `JournalSessionRepository` nhận phần giữ phiên của `DbSessionController` (mở, tạo, nâng cấp đồng ý, sao lưu, khôi phục, xóa; `DataStatus`, `SessionStage`); `DbSessionController` chỉ chuyển lời gọi tới PR 6.9.
+    - Thêm `provider`; `lib/config/dependencies.dart` (`AppDependencies`: `JournalDbService`, `SessionRepository` gắn bằng `.value` vì `AppState` giữ tới 6.9) bọc app và helper test. Test kiểm toán cấm `ChangeNotifierProvider.value`, `context.watch`, `Consumer`, `Selector`.
+    - Test `test/data/services/journal_db_service_test.dart` theo 3.4: seq liên tục qua các thế hệ, bỏ sự kiện của thế hệ cũ, kết nối null khi xóa, `lastChangeSeq` đã tăng khi hàm ghi trả về, mở lại thì đóng kết nối cũ; luồng phiên Chào mừng → tạo → Hồ sơ cơ thể → xóa.
 
 ## Để sau MVP (giai đoạn 2)
 

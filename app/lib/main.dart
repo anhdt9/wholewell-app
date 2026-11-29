@@ -11,6 +11,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'config/dependencies.dart';
 import 'platform/android_db_key_store.dart';
 import 'platform/google_drive_backup.dart';
 import 'platform/bundled_db_asset_store.dart';
@@ -128,27 +129,31 @@ class _WholeWellAppState extends State<WholeWellApp> {
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
-    return AppScope(
-      state: state,
-      child: MaterialApp(
-        title: 'WholeWell',
-        debugShowCheckedModeBanner: false,
-        navigatorKey: _navKey,
-        scaffoldMessengerKey: _messenger,
-        theme: buildWholeWellTheme(Brightness.light),
-        darkTheme: buildWholeWellTheme(Brightness.dark),
-        home: ListenableBuilder(
-          listenable: state,
-          builder: (context, _) => switch (state.status) {
-            DataStatus.welcome => const OnboardingFlow(),
-            DataStatus.ready => switch (state.stage) {
-              SessionStage.welcome => const OnboardingFlow(),
-              SessionStage.upgradeRequired => const UpgradeConsentFlow(),
-              SessionStage.onboardingBodyProfile => const OnboardingBodyProfileScreen(),
-              SessionStage.ready => const HomeScreen(),
+    return AppDependencies(
+      journalDb: state.journalDb,
+      sessionRepository: state.sessionRepository,
+      child: AppScope(
+        state: state,
+        child: MaterialApp(
+          title: 'WholeWell',
+          debugShowCheckedModeBanner: false,
+          navigatorKey: _navKey,
+          scaffoldMessengerKey: _messenger,
+          theme: buildWholeWellTheme(Brightness.light),
+          darkTheme: buildWholeWellTheme(Brightness.dark),
+          home: ListenableBuilder(
+            listenable: state,
+            builder: (context, _) => switch (state.status) {
+              DataStatus.welcome => const OnboardingFlow(),
+              DataStatus.ready => switch (state.stage) {
+                SessionStage.welcome => const OnboardingFlow(),
+                SessionStage.upgradeRequired => const UpgradeConsentFlow(),
+                SessionStage.onboardingBodyProfile => const OnboardingBodyProfileScreen(),
+                SessionStage.ready => const HomeScreen(),
+              },
+              final s => DataStatusScreen(status: s),
             },
-            final s => DataStatusScreen(status: s),
-          },
+          ),
         ),
       ),
     );

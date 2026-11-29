@@ -69,6 +69,14 @@ void main() {
     expect(offenders, isEmpty);
   });
 
+  test('provider chỉ để lắp phụ thuộc: không ChangeNotifierProvider.value, context.watch, Consumer, Selector', () {
+    // refactor-plan 3.2, ADR 0003: ViewModel tạo bằng ChangeNotifierProvider(create:) để provider tự hủy; widget nghe
+    // ViewModel bằng ListenableBuilder.
+    final banned = RegExp(r'\bChangeNotifierProvider(<[^>]*>)?\.value\b|\bcontext\.watch\b|\b(Consumer|Selector)\d?<');
+    String code(String s) => s.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
+    expect(_violations('lib', (s) => banned.hasMatch(code(s))), isEmpty);
+  });
+
   test('không re-export journal_db.dart để lách luật', () {
     final reexports = {
       for (final dir in ['lib', '../packages/food_library/lib', '../packages/dsld_library/lib'])
