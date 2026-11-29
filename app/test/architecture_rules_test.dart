@@ -11,8 +11,8 @@ import 'helpers/a11y_exceptions.dart';
 /// Tệp UI còn cần thứ ngoài model của `journal_db` (sao lưu, mã hóa tệp). Chuyển ở GĐ6.
 const _uiFullJournalDbAllowed = {'lib/ui/backup_restore_screen.dart', 'lib/ui/drive_backup_screens.dart'};
 
-/// Tệp UI còn gọi thẳng plugin nền tảng. `mobile_scanner` chuyển sang `BarcodeService` ở PR 4b.
-const _uiPlatformAllowed = {'lib/ui/supplements_screen.dart'};
+/// Tệp UI còn gọi thẳng plugin nền tảng (đã hết từ PR 4b-2; giữ để danh sách chỉ giảm).
+const _uiPlatformAllowed = <String>{};
 
 /// Trần của `maxA11yExceptions` lúc lập danh sách (29/11/2026). Chỉ được giảm.
 const _a11yCeiling = 4;

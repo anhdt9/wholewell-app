@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/main.dart';
 import 'package:wholewell/state/app_scope.dart';
 import 'package:wholewell/state/app_state.dart';
@@ -33,7 +34,7 @@ AppState testAppState({
   FoodLibraryRepository? foodLibrary,
   DsldLibraryRepository? dsldLibrary,
   OcrEngine? ocrEngine,
-  BarcodeScanner? barcodeScanner,
+  BarcodeService? barcodeService,
   NotificationScheduler? notificationScheduler,
   BackupFileProvider? backupFileProvider,
   GoogleAuth? googleAuth,
@@ -45,7 +46,7 @@ AppState testAppState({
   foodLibrary: foodLibrary,
   dsldLibrary: dsldLibrary,
   ocrEngine: ocrEngine,
-  barcodeScanner: barcodeScanner,
+  barcodeService: barcodeService,
   notificationScheduler: notificationScheduler,
   backupFileProvider: backupFileProvider,
   googleAuth: googleAuth,

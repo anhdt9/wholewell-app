@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/state/app_state.dart';
 
 import 'helpers/pump_app.dart';
@@ -22,7 +23,7 @@ Future<AppState> _makeReadyState({
     repo: repo,
     dsldLibrary: dsld,
     ocrEngine: ocrEngine,
-    barcodeScanner: FakeBarcodeScanner(
+    barcodeService: FakeBarcodeService(
       nextBarcode: scanBarcodeResult,
       nextBarcodeFromImage: scanBarcodeFromImageResult,
     ),

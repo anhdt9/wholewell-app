@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/labels.dart';
 
@@ -209,7 +210,7 @@ void main() {
   });
 
   group('Luồng Việc 5: 4 tab, OCR giả lập, mã vạch, kho và cảnh báo', () {
-    Future<AppState> makeReadyState({required FakeOcrEngine ocr, required FakeBarcodeScanner scanner}) async {
+    Future<AppState> makeReadyState({required FakeOcrEngine ocr, required FakeBarcodeService scanner}) async {
       final repo = InMemoryJournalRepository();
       await repo.saveProfileWithCaution(
         const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.inactive),
@@ -217,7 +218,7 @@ void main() {
       );
       await repo.saveHideCalories(false);
       await repo.saveOnboardingStep(OnboardingStep.done);
-      final state = testAppState(pack: pack, repo: repo, ocrEngine: ocr, barcodeScanner: scanner);
+      final state = testAppState(pack: pack, repo: repo, ocrEngine: ocr, barcodeService: scanner);
       await state.start();
       return state;
     }
@@ -230,7 +231,7 @@ void main() {
         nextGalleryResult: const OcrImagePickResult(paths: ['/fake/label.jpg']),
         nextOcrResult: const OcrLabelResult(lines: ['Vitamin D3 25 mg', 'Calcium carbonate 1250 mg']),
       );
-      final scanner = FakeBarcodeScanner(nextBarcode: '8935001122');
+      final scanner = FakeBarcodeService(nextBarcode: '8935001122');
       final state = await makeReadyState(ocr: ocr, scanner: scanner);
 
       await pumpWholeWellApp(tester, state);
@@ -314,7 +315,7 @@ void main() {
 
     testWidgets('hộp hết hạn hỏi Trừ/Không trừ, vừa shortfall vừa vượt UL chỉ hiện 1 bảng cảnh báo', (tester) async {
       final ocr = FakeOcrEngine();
-      final scanner = FakeBarcodeScanner();
+      final scanner = FakeBarcodeService();
       final state = await makeReadyState(ocr: ocr, scanner: scanner);
 
       final pid = await state.diary.createProductWithIngredientsAndBox(
@@ -373,7 +374,7 @@ void main() {
     });
 
     testWidgets('sửa lần uống Ghi một lần giữ tên mới và khôi phục dạng Vitamin A/E', (tester) async {
-      final state = await makeReadyState(ocr: FakeOcrEngine(), scanner: FakeBarcodeScanner());
+      final state = await makeReadyState(ocr: FakeOcrEngine(), scanner: FakeBarcodeService());
       await state.diary.recordSupplementDose(
         name: 'Viên cũ',
         servings: 1,
@@ -427,7 +428,7 @@ void main() {
           lines: ['Sports Research B-Complex', 'Folate 400 mg', 'Vitamin B12 500 mcg'],
         ),
       );
-      final state = await makeReadyState(ocr: ocr, scanner: FakeBarcodeScanner());
+      final state = await makeReadyState(ocr: ocr, scanner: FakeBarcodeService());
 
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
@@ -462,7 +463,7 @@ void main() {
         nextGalleryResult: const OcrImagePickResult(paths: ['/fake/multi.jpg']),
         nextOcrResult: const OcrLabelResult(lines: ['Vitamin C 500 mg', 'Zinc Gluconate 15 mg']),
       );
-      final state = await makeReadyState(ocr: ocr, scanner: FakeBarcodeScanner());
+      final state = await makeReadyState(ocr: ocr, scanner: FakeBarcodeService());
 
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();

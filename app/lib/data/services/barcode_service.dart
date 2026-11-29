@@ -1,0 +1,84 @@
+/// Quét mã vạch sản phẩm (refactor-plan 3.2, PR 4b): khung camera quét trực tiếp, nút quét một lần (bản giả),
+/// tìm mã trong ảnh chọn từ thư viện. Màn hình không import `mobile_scanner`; chỉ service này dùng plugin.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+
+abstract interface class BarcodeService {
+  /// Có khung camera quét trực tiếp (Android, iOS).
+  bool get hasLivePreview;
+
+  /// Có nút "Quét mã vạch" quét một lần (bản giả cho test).
+  bool get hasScanButton;
+
+  /// Khung camera quét trực tiếp; [onCode] nhận mã thô (có thể null) mỗi lần camera thấy mã.
+  Widget buildLivePreview({required ValueChanged<String?> onCode});
+
+  /// Quét một lần; null khi người dùng bỏ hoặc không có mã.
+  Future<String?> scanOnce();
+
+  /// Mã vạch đầu tiên (đã bỏ khoảng trắng) tìm thấy trong các ảnh, hoặc null.
+  Future<String?> detectFromImages(List<String> imagePaths);
+}
+
+/// Bản thật dùng `mobile_scanner`. Trên nền tảng không có camera quét thì không có khung, không có nút.
+class MobileScannerBarcodeService implements BarcodeService {
+  const MobileScannerBarcodeService();
+
+  @override
+  bool get hasLivePreview =>
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+
+  @override
+  bool get hasScanButton => false;
+
+  @override
+  Widget buildLivePreview({required ValueChanged<String?> onCode}) =>
+      MobileScanner(onDetect: (capture) => onCode(capture.barcodes.firstOrNull?.rawValue));
+
+  @override
+  Future<String?> scanOnce() async => null;
+
+  @override
+  Future<String?> detectFromImages(List<String> imagePaths) async {
+    if (!hasLivePreview) return null;
+    final ctrl = MobileScannerController();
+    try {
+      for (final p in imagePaths) {
+        final capture = await ctrl.analyzeImage(p);
+        final code = capture?.barcodes.firstOrNull?.rawValue?.trim();
+        if (code != null && code.isNotEmpty) return code;
+      }
+    } finally {
+      await ctrl.dispose();
+    }
+    return null;
+  }
+}
+
+/// Bản giả cho test: có nút "Quét mã vạch" trả [nextBarcode]; ảnh nào cũng trả [nextBarcodeFromImage].
+class FakeBarcodeService implements BarcodeService {
+  FakeBarcodeService({this.nextBarcode, this.nextBarcodeFromImage});
+  String? nextBarcode;
+  String? nextBarcodeFromImage;
+
+  @override
+  bool get hasLivePreview => false;
+
+  @override
+  bool get hasScanButton => true;
+
+  @override
+  Widget buildLivePreview({required ValueChanged<String?> onCode}) => const SizedBox.shrink();
+
+  @override
+  Future<String?> scanOnce() async => nextBarcode;
+
+  @override
+  Future<String?> detectFromImages(List<String> imagePaths) async {
+    final code = nextBarcodeFromImage?.trim();
+    return imagePaths.isEmpty || code == null || code.isEmpty ? null : code;
+  }
+}

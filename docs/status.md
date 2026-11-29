@@ -173,11 +173,14 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Kotlin chuyển nguyên logic: `DbKeyStore` → `SecureKeyHost` (alias, tên tệp là tham số `PbKeyStoreConfig`; vẫn `noBackupFilesDir`, AES-256-GCM, `setUnlockedDeviceRequired`, chạy tuần tự trên một luồng nền, cùng mã lỗi `exists`/`bad_key`), `BackupFileChannel` → `FileAccessHost` (giữ mã yêu cầu 7101/7102, tối đa 50 MB), mở cài đặt → `SettingsHost`. `DbKeyRules` và test JVM chuyển sang module plugin.
     - App: `AndroidDbKeyStore` truyền `wholewell_db_wrap_v1` và `wholewell_db_key.bin` (hằng `wholewellKeyAlias`, `wholewellKeyFileName`, có test khóa cứng giá trị); `AndroidBackupFileProvider` và mở cài đặt gọi plugin; `MainActivity` bỏ 3 kênh và chuyển `onActivityResult`. Luật loại khỏi sao lưu trong manifest của app giữ nguyên.
     - Test kiểm toán quyền riêng tư quét cả Kotlin của plugin. Job CI `platform-bridge`; job `app` chạy thêm `:platform_bridge:testDebugUnitTest`.
-32. **Pigeon riêng của app (PR 4b-1, không cần đặc tả, không đổi hành vi)** (nhánh `refactor/app-pigeon`; PR 4b tách hai: 4b-2 làm `BarcodeService`):
+32. **Pigeon riêng của app (PR 4b-1, không cần đặc tả, không đổi hành vi)** (**PR #59 đã gộp** 29/11/2026; PR 4b tách hai: 4b-2 làm `BarcodeService`):
     - `app/pigeons/messages.dart` → `lib/platform/messages.g.dart`, `Messages.g.kt` (commit; CI sinh lại và so). `ReminderHostApi` (8 hàm nhắc giờ; xin quyền chờ bằng `CompletableDeferred`), `ReminderFlutterApi` (thao tác từ thông báo khi app đang chạy), `LabelAiHostApi` (Gemini Nano).
     - Kotlin: `ReminderScheduler` cài `ReminderHostApi` (thân từng hàm giữ nguyên), `LabelGenAiExtractor` cài `LabelAiHostApi`; `MainActivity` bỏ mọi `MethodChannel`. Trong `app/lib` không còn `MethodChannel` viết tay.
     - Dart: `AndroidNotificationScheduler` dùng Pigeon (giữ hàng đợi thao tác khi chưa có người nghe); `lib/data/services/label_ai_service.dart` (`LabelAiService`, bản Pigeon, bản giả), `MlKitOcrEngine` gọi AI qua service. Test kiểm toán thêm luật UI không import `data/`.
     - Thử trên S24 Ultra (29/11/2026): cài đè bản release, mở app: không có lỗi kênh (`channel-error`), không crash. Chưa thử chuông kêu thật: trên máy không có lịch nào bật nhắc; cần thử khi có lịch.
+33. **`BarcodeService` (PR 4b-2, không cần đặc tả, không đổi giao diện)** (nhánh `refactor/barcode-service`):
+    - `lib/data/services/barcode_service.dart`: `BarcodeService` (khung camera quét trực tiếp, nút quét một lần, tìm mã trong ảnh), bản thật `MobileScannerBarcodeService` (chuyển nguyên từ màn quét), bản giả `FakeBarcodeService` (nút "Quét mã vạch"). Bỏ `BarcodeScanner`, `FakeBarcodeScanner` trong `lib/platform/label_scanner.dart`.
+    - `AppState.barcodeService` luôn có (app thật: bản `mobile_scanner`; test và nền tảng chưa hỗ trợ: bản giả). Màn quét không còn import `mobile_scanner`; danh sách vi phạm "UI gọi plugin nền tảng" của test kiểm toán còn trống.
 
 ## Để sau MVP (giai đoạn 2)
 

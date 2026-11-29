@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/add_workout_screen.dart';
 import 'package:wholewell/ui/body_metrics_fields.dart';
@@ -31,12 +32,12 @@ class _SlowWorkoutRepo extends InMemoryJournalRepository {
   }
 }
 
-class _ThrowingBarcodeScanner implements BarcodeScanner {
+class _ThrowingBarcodeService extends FakeBarcodeService {
   @override
-  Future<String?> scanBarcode() async => throw StateError('scanner failure');
+  Future<String?> scanOnce() async => throw StateError('scanner failure');
 
   @override
-  Future<String?> scanBarcodeFromImage(String path) async => throw StateError('image decode failure');
+  Future<String?> detectFromImages(List<String> imagePaths) async => throw StateError('image decode failure');
 }
 
 class _ThrowingOcrEngine implements OcrEngine {
@@ -312,7 +313,7 @@ void main() {
         pack: pack,
         repo: InMemoryJournalRepository(),
         ocrEngine: _ThrowingOcrEngine(),
-        barcodeScanner: _ThrowingBarcodeScanner(),
+        barcodeService: _ThrowingBarcodeService(),
       );
       await state.start();
       await state.completeFirstConsent(ageYears: 28, caution: false);
