@@ -2279,5 +2279,81 @@
   "unitIncompatibleSnack": "Đơn vị này không phù hợp với chất đã chọn.",
   "@unitIncompatibleSnack": {
     "description": "Sửa dòng: đơn vị không hợp."
+  },
+  "doseLogTitle": "Ghi bổ sung",
+  "@doseLogTitle": {
+    "description": "Ghi bổ sung: tiêu đề bước chọn sản phẩm."
+  },
+  "doseChooseProduct": "Chọn sản phẩm",
+  "@doseChooseProduct": {
+    "description": "Ghi bổ sung: nhóm sản phẩm trong tủ."
+  },
+  "doseNoProducts": "Chưa có sản phẩm nào trong tủ.",
+  "@doseNoProducts": {
+    "description": "Ghi bổ sung: tủ trống."
+  },
+  "doseOneOffOption": "Ghi một lần (không lưu tủ)",
+  "@doseOneOffOption": {
+    "description": "Ghi bổ sung: chọn ghi một lần."
+  },
+  "doseEditTitle": "Sửa lần uống",
+  "@doseEditTitle": {
+    "description": "Sửa lần uống: tiêu đề."
+  },
+  "doseOneOffTitle": "Ghi một lần",
+  "@doseOneOffTitle": {
+    "description": "Ghi một lần: tiêu đề."
+  },
+  "doseServingsField": "Số khẩu phần (1 khẩu phần = {units} {unit})",
+  "@doseServingsField": {
+    "description": "Ghi bổ sung: ô số khẩu phần.",
+    "placeholders": {
+      "units": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "doseNameField": "Tên sản phẩm (tùy chọn)",
+  "@doseNameField": {
+    "description": "Ghi một lần: ô tên."
+  },
+  "doseOneOffHint": "Nhập đúng lượng trong một lần dùng, theo nhãn.",
+  "@doseOneOffHint": {
+    "description": "Ghi một lần: hướng dẫn."
+  },
+  "doseAmountField": "Lượng",
+  "@doseAmountField": {
+    "description": "Ghi một lần: ô lượng."
+  },
+  "doseVitENatural": "Dạng tự nhiên (d-alpha)",
+  "@doseVitENatural": {
+    "description": "Ghi một lần: vitamin E tự nhiên."
+  },
+  "doseVitESynthetic": "Dạng tổng hợp (dl-alpha)",
+  "@doseVitESynthetic": {
+    "description": "Ghi một lần: vitamin E tổng hợp."
+  },
+  "doseVitAPreformed": "Dạng có sẵn (retinol, retinyl)",
+  "@doseVitAPreformed": {
+    "description": "Ghi một lần: vitamin A dạng có sẵn."
+  },
+  "doseVitABetaHint": "Tắt nếu nhãn ghi beta-caroten",
+  "@doseVitABetaHint": {
+    "description": "Ghi một lần: vitamin A beta-caroten."
+  },
+  "doseAddNutrient": "Thêm chất",
+  "@doseAddNutrient": {
+    "description": "Ghi một lần: nút thêm chất."
+  },
+  "doseServingsInvalid": "Nhập số khẩu phần lớn hơn 0.",
+  "@doseServingsInvalid": {
+    "description": "Ghi bổ sung: lỗi số khẩu phần."
+  },
+  "doseNoLines": "Nhập ít nhất một chất.",
+  "@doseNoLines": {
+    "description": "Ghi một lần: chưa có chất."
   }
 }

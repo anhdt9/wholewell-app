@@ -18,6 +18,9 @@ import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
+
+import 'package:journal_db/models.dart' show DoseEntry;
+
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
 import '../platform/label_scanner.dart';
@@ -41,10 +44,12 @@ import '../ui/schedule/view_models/today_doses_view_model.dart';
 import '../ui/supplements/view_models/product_boxes_view_model.dart';
 import '../ui/supplements/view_models/product_detail_view_model.dart';
 import '../ui/supplements/view_models/scan_product_view_model.dart';
+import '../ui/supplements/view_models/supplement_dose_view_model.dart';
 import '../ui/supplements/view_models/supplements_view_model.dart';
 import '../ui/supplements/widgets/product_boxes_screen.dart';
 import '../ui/supplements/widgets/product_detail_screen.dart';
 import '../ui/supplements/widgets/scan_product_screen.dart';
+import '../ui/supplements/widgets/supplement_dose_screen.dart';
 import '../ui/schedule/widgets/today_doses_screen.dart';
 
 abstract final class AppRoutes {
@@ -58,6 +63,12 @@ abstract final class AppRoutes {
 
   /// Thêm sản phẩm bổ sung: quét mã vạch, chụp nhãn, tìm DSLD, nhập tay (route con của [home]).
   static const addProduct = '/add-product';
+
+  /// Ghi bổ sung, hoặc Sửa lần uống khi `extra` là `DoseEntry` (route con của [home]).
+  static const logSupplement = '/log-supplement';
+
+  /// Ghi lần uống của sản phẩm [productId].
+  static String logSupplementFor(int productId) => '$logSupplement?product=$productId';
 
   /// Chi tiết sản phẩm bổ sung và Quản lý hộp của nó (route con của [home]).
   static String product(int id) => '/product/$id';
@@ -102,6 +113,7 @@ bool isHomeLocation(String path) =>
     path == AppRoutes.backup ||
     path.startsWith('${AppRoutes.backup}/') ||
     path == AppRoutes.addProduct ||
+    path == AppRoutes.logSupplement ||
     path.startsWith('/product/');
 
 /// [loc] là màn gốc [root] hoặc route con của nó.
@@ -214,6 +226,26 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 );
               },
             ),
+          ),
+          GoRoute(
+            path: AppRoutes.logSupplement.substring(1),
+            builder: (_, state) {
+              final dose = state.extra is DoseEntry ? state.extra! as DoseEntry : null;
+              final productId = int.tryParse(state.uri.queryParameters['product'] ?? '');
+              return ChangeNotifierProvider(
+                key: ValueKey((dose?.id, productId)),
+                create: (context) => SupplementDoseViewModel(
+                  supplements: context.read<SupplementRepository>(),
+                  doses: context.read<SupplementDoseRepository>(),
+                  journalDay: context.read<JournalDayRepository>(),
+                  viewedDay: context.read<ViewedDayRepository>(),
+                  pack: context.read<ReferencePack>(),
+                  initialProductId: productId,
+                  existing: dose,
+                ),
+                builder: (context, _) => SupplementDoseScreen(viewModel: context.read<SupplementDoseViewModel>()),
+              );
+            },
           ),
           GoRoute(
             path: 'product/:id',

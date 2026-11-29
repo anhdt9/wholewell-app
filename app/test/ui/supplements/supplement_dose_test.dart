@@ -1,0 +1,174 @@
+// Ghi bổ sung và Sửa lần uống (PR 6.7d): ViewModel và màn, dùng bản giả repository. Luồng thật (ghi, phản hồi giới hạn
+// an toàn, hộp hết hạn) nằm ở test/label_scan_inventory_test.dart, test/schedule_reminders_test.dart.
+import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/ui/supplements/view_models/supplement_dose_view_model.dart';
+import 'package:wholewell/ui/supplements/widgets/supplement_dose_screen.dart';
+
+import '../../../testing/fakes/fake_journal_day_repository.dart';
+import '../../../testing/fakes/fake_schedule_repositories.dart';
+import '../../helpers/pump_app.dart';
+
+const _zinc = Product(4, 'Kẽm 15', CountUnit.tablet, 1);
+
+const _ingredient = ProductIngredient(
+  id: 1,
+  productId: 4,
+  nutrientId: 'zinc',
+  freeName: null,
+  form: 'unknown',
+  amountPerServing: 15,
+  unit: 'mg',
+  labelAmount: 15,
+  labelUnit: 'mg',
+  isCompound: false,
+  origin: IngredientOrigin.manual,
+  confirmed: true,
+);
+
+final _now = DateTime(2026, 11, 29, 9, 30);
+
+({SupplementDoseViewModel vm, FakeSupplementDoseRepository doses, FakeJournalDayRepository journal}) _make({
+  int? productId,
+  DoseEntry? existing,
+}) {
+  final supplements = FakeSupplementRepository((
+    products: const [
+      ProductSummary(
+        product: _zinc,
+        validRemaining: 30,
+        expiredRemaining: 0,
+        nearestExpiryMonth: null,
+        estimatedDaysLeft: null,
+        isLowStock: false,
+      ),
+    ],
+    ingredients: const {},
+  ))..setDetail(const ProductDetail(product: _zinc, ingredients: [_ingredient], boxes: []));
+  final doses = FakeSupplementDoseRepository();
+  final journal = FakeJournalDayRepository();
+  final vm = SupplementDoseViewModel(
+    supplements: supplements,
+    doses: doses,
+    journalDay: journal,
+    viewedDay: InMemoryViewedDayRepository(initialDay: DateTime(2026, 11, 28)),
+    pack: testPack,
+    initialProductId: productId,
+    existing: existing,
+  );
+  addTearDown(vm.dispose);
+  return (vm: vm, doses: doses, journal: journal);
+}
+
+DoseEntry _oneOffDose() => DoseEntry(
+  id: 9,
+  at: DateTime(2026, 11, 27, 21, 15),
+  day: '2026-11-27',
+  productId: null,
+  name: 'Vitamin D giọt',
+  kind: DoseKind.oneOff,
+  servings: 1,
+  packVersion: 'test',
+  lines: const [
+    IntakeLine(
+      nutrientId: 'vitD',
+      source: IntakeSource.supplement,
+      labelAmount: 1000,
+      labelUnit: 'iu',
+      amounts: {'vitD': 25},
+    ),
+  ],
+  deductions: const [],
+);
+
+void main() {
+  test(
+    'ghi theo sản phẩm: ngày đang xem, giờ đã chọn, dòng chất theo số khẩu phần; số khẩu phần ≤ 0 báo lỗi',
+    () async {
+      await withClock(Clock.fixed(_now), () async {
+        final (:vm, :doses, journal: _) = _make(productId: 4);
+        expect(vm.choosing, isFalse);
+        expect(vm.product?.product.name, 'Kẽm 15');
+        expect(vm.minutes, 9 * 60 + 30);
+        expect(vm.validate('0'), DoseInputError.servingsInvalid);
+
+        vm.setMinutes(8 * 60);
+        await vm.save.execute((servingsText: '2', name: '', expired: ExpiredBoxChoice.ask));
+        final call = doses.manual.single;
+        expect((call.doseId, call.productId, call.name, call.servings), (null, 4, 'Kẽm 15', 2.0));
+        expect(call.at, DateTime(2026, 11, 28, 8));
+        expect(call.lines.single.amounts['zinc'], 30);
+      });
+    },
+  );
+
+  test('mở từ nút Ghi: chọn sản phẩm hoặc ghi một lần; ghi một lần cần ít nhất một chất', () async {
+    await withClock(Clock.fixed(_now), () async {
+      final (:vm, :doses, journal: _) = _make();
+      expect(vm.choosing, isTrue);
+      expect(vm.products.single.product.name, 'Kẽm 15');
+
+      vm.startOneOff();
+      expect(vm.choosing, isFalse);
+      expect(vm.validate(''), DoseInputError.noLines);
+      vm
+        ..addLine('vitC')
+        ..updateLine(vm.lines.single, (l) => l.amountText = '500');
+      expect(vm.validate(''), isNull);
+
+      await vm.save.execute((servingsText: '', name: ' ', expired: ExpiredBoxChoice.ask));
+      final call = doses.manual.single;
+      expect((call.productId, call.name, call.lines.single.nutrientId), (null, 'Bổ sung', 'vitC'));
+    });
+  });
+
+  test('sửa lần ghi một lần: dòng chất, IU, giờ cũ; lưu giữ ngày cũ; xóa lần uống', () async {
+    final (:vm, :doses, :journal) = _make(existing: _oneOffDose());
+    expect(vm.isEditing, isTrue);
+    expect(vm.oneOff, isTrue);
+    expect(vm.minutes, 21 * 60 + 15);
+    final line = vm.lines.single;
+    expect((line.nutrientId, line.amountText, line.iu), ('vitD', '1000', true));
+
+    await vm.save.execute((servingsText: '', name: 'Vitamin D giọt', expired: ExpiredBoxChoice.ask));
+    expect(doses.manual.single.doseId, 9);
+    expect(doses.manual.single.at, DateTime(2026, 11, 27, 21, 15));
+
+    await vm.delete.execute();
+    expect(journal.deleted, ['dose:9']);
+    vm.undoFor(2)();
+    await pumpEventQueue();
+    expect(journal.deleted, ['dose:9', 'dose:2']);
+  });
+
+  testWidgets('màn: bước chọn sản phẩm, ghi một lần chưa có chất báo; hộp hết hạn hỏi rồi ghi lại với lựa chọn', (
+    tester,
+  ) async {
+    final (:vm, :doses, journal: _) = _make();
+    await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
+    expect(find.text('Chọn sản phẩm'), findsOneWidget);
+    expect(find.text('Còn 30 viên'), findsOneWidget);
+
+    await tester.tap(find.text('Ghi một lần (không lưu tủ)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lưu').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Nhập ít nhất một chất.'), findsOneWidget);
+
+    final picked = _make(productId: 4);
+    picked.doses.outcomes.add(const Result.ok(DoseNeedsExpiredChoice()));
+    await pumpScreen(tester, SupplementDoseScreen(viewModel: picked.vm));
+    expect(find.text('Kẽm 15'), findsOneWidget);
+    await tester.tap(find.text('Lưu').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Trừ vào hộp đã hết hạn?'), findsOneWidget);
+    await tester.tap(find.text('Không trừ'));
+    await tester.pumpAndSettle();
+    expect(picked.doses.manual.map((c) => c.expiredBoxes), [ExpiredBoxChoice.ask, ExpiredBoxChoice.skip]);
+    expect(doses.manual, isEmpty);
+  });
+}

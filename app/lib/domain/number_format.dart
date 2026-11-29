@@ -1,0 +1,9 @@
+/// Định dạng số hiển thị theo kiểu Việt Nam (dấu phẩy thập phân, bỏ số 0 thừa).
+library;
+
+/// Từ 100 trở lên làm tròn; từ 10 giữ 1 chữ số thập phân; dưới 10 giữ tối đa 2.
+String fmt(double v) {
+  if (v >= 100) return v.round().toString();
+  if (v >= 10) return v.toStringAsFixed(1).replaceAll('.0', '').replaceAll('.', ',');
+  return v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+}

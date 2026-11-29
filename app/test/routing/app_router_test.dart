@@ -16,11 +16,13 @@ void main() {
     }
   });
 
-  test('nhánh màn chính gồm `/`, Lần uống hôm nay (PR 5d), Chi tiết sản phẩm và Quản lý hộp (PR 6.7a)', () {
+  test('nhánh màn chính gồm `/`, Lần uống hôm nay (PR 5d), Chi tiết sản phẩm, Quản lý hộp, Thêm sản phẩm, Ghi bổ sung (PR 6.7)', () {
     expect(isHomeLocation(AppRoutes.home), isTrue);
     expect(isHomeLocation(AppRoutes.todayDoses), isTrue);
     expect(isHomeLocation(AppRoutes.product(4)), isTrue);
     expect(isHomeLocation(AppRoutes.productBoxes(4)), isTrue);
+    expect(isHomeLocation(AppRoutes.addProduct), isTrue);
+    expect(isHomeLocation(AppRoutes.logSupplement), isTrue);
     expect(isHomeLocation(AppRoutes.welcome), isFalse);
     expect(isHomeLocation(AppRoutes.status(DataStatus.loading)), isFalse);
   });

@@ -1,10 +1,11 @@
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../routing/app_router.dart';
 import '../../../state/diary_controller.dart' show FoodLogFeedback;
-import '../../add_supplement_screen.dart';
 import '../../add_workout_screen.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
@@ -212,7 +213,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                     title: d.name ?? l10n.diarySupplement,
                     subtitle: l10n.diaryDoseSubtitle(fmt(d.servings), d.lines.length),
                     timeText: fmtTime24(d.at),
-                    onTap: () => open(AddSupplementScreen(existingDose: d)),
+                    onTap: () => context.push<void>(AppRoutes.logSupplement, extra: d),
                   ),
                 ),
             ]),

@@ -3,6 +3,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 export '../domain/expiry_month.dart';
+export '../domain/number_format.dart';
 
 /// Nhãn tiếng Việt. Dùng lời thường, không hiện tên viết tắt của chuẩn.
 String levelLabel(ActivityLevel l) => switch (l) {
@@ -97,12 +98,6 @@ String unitLabel(String u) => switch (u) {
   'mg_NE' || 'mgNe' => 'mg NE',
   _ => u,
 };
-
-String fmt(double v) {
-  if (v >= 100) return v.round().toString();
-  if (v >= 10) return v.toStringAsFixed(1).replaceAll('.0', '').replaceAll('.', ',');
-  return v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
-}
 
 /// Định dạng lượng nước `ml` theo chuẩn số Việt Nam (dấu chấm hàng nghìn, vd. `1.250`).
 String fmtWaterMl(double ml) {
