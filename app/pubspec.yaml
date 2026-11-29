@@ -12,6 +12,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Mã sinh của gen-l10n (lib/l10n/) cần hai gói này; chuỗi của Material vẫn lấy từ material_ui (ADR 0011).
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
   material_ui: ^1.11.1
   clock: ^1.1.3
   health_engine:
@@ -47,6 +51,7 @@ dev_dependencies:
   sqlite3: 3.9.1
 
 flutter:
+  generate: true
   # Flavor mặc định khi không ghi --flavor: dev (app id riêng, không đụng dữ liệu của bản thật).
   default-flavor: dev
   uses-material-design: true

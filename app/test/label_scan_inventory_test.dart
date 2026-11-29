@@ -304,7 +304,7 @@ void main() {
       expect(find.textContaining('Còn 30 viên'), findsOneWidget);
 
       // Quay về Bổ sung -> bấm Thêm sản phẩm -> quét lại đúng mã vạch -> mở thẳng Chi tiết sản phẩm.
-      await tester.pageBack();
+      await pageBack(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thêm sản phẩm'));
       await tester.pumpAndSettle();

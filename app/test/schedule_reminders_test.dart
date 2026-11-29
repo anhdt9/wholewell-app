@@ -167,7 +167,7 @@ void main() {
     await tester.tap(find.text('Xem nguồn ›'));
     await tester.pumpAndSettle();
     expect(find.text('Nguồn số liệu'), findsOneWidget);
-    await tester.pageBack();
+    await pageBack(tester);
     await tester.pumpAndSettle();
 
     // Sang Tôi -> Hiển thị tắt thẻ Bạn có biết.
@@ -179,7 +179,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hiện thẻ "Bạn có biết"'));
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await pageBack(tester);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Hôm nay'));
@@ -292,7 +292,7 @@ void main() {
     expect(find.textContaining('Kẽm 15'), findsOneWidget);
 
     // Lỗi 2: lưu trữ sản phẩm đồng bộ lại scheduler -> syncedSlots rỗng.
-    await tester.pageBack();
+    await pageBack(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kẽm 15'));
     await tester.pumpAndSettle();

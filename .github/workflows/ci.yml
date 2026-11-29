@@ -191,6 +191,12 @@ jobs:
           dart run pigeon --input pigeons/messages.dart
           dart format lib/platform/messages.g.dart
           git diff --exit-code -- lib/platform/messages.g.dart android/app/src/main/kotlin/vn/wholewell/app/Messages.g.kt
+      - name: Mã gen-l10n của app khớp ARB (sinh lại rồi so, ADR 0005, 0011)
+        working-directory: app
+        run: |
+          flutter gen-l10n
+          dart format lib/l10n
+          git diff --exit-code -- lib/l10n
       - name: Kiểm phụ thuộc và phân tích app
         working-directory: app
         run: |

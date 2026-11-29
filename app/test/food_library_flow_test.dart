@@ -243,7 +243,7 @@ void main() {
       expect(find.textContaining('kcal'), findsNothing);
 
       // Quay lại và thử trạng thái thư viện hỏng
-      await tester.pageBack();
+      await pageBack(tester);
       await tester.pumpAndSettle();
       state.diary.setFoodLibrary(repository: null, broken: true);
       await tester.pumpAndSettle();

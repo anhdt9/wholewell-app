@@ -3,24 +3,25 @@ import 'dart:convert';
 import 'dart:io' show File;
 
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'config/app_locale.dart';
 import 'config/dependencies.dart';
+import 'l10n/app_localizations.dart';
 import 'data/services/library_isolates.dart';
 import 'platform/android_db_key_store.dart';
+import 'routing/app_router.dart';
 import 'platform/google_drive_backup.dart';
 import 'platform/bundled_db_asset_store.dart';
 import 'platform/perf_probe.dart';
 import 'state/app_scope.dart';
 import 'state/app_state.dart';
-import 'ui/data_status_screen.dart';
 import 'ui/design_system/tokens.dart';
-import 'ui/home_screen.dart';
-import 'ui/onboarding_flow.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -82,6 +83,9 @@ class _WholeWellAppState extends State<WholeWellApp> {
   late final AppLifecycleListener _lifecycle;
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   final _navKey = GlobalKey<NavigatorState>();
+  late GoRouter _router = _buildRouter();
+
+  GoRouter _buildRouter() => buildAppRouter(session: widget.state.sessionRepository, navigatorKey: _navKey);
 
   @override
   void initState() {
@@ -103,25 +107,40 @@ class _WholeWellAppState extends State<WholeWellApp> {
 
   void _onState() {
     final s = widget.state;
+    final ctx = _messenger.currentContext;
+    if (ctx == null) return;
+    final l10n = AppLocalizations.of(ctx);
     if (s.saveFailed) {
       s.clearSaveFailed();
-      _messenger.currentState?.showSnackBar(const SnackBar(content: Text('Chưa lưu được. Thử lại')));
+      _messenger.currentState?.showSnackBar(SnackBar(content: Text(l10n.saveFailedSnack)));
     }
     if (s.readFailed) {
       s.clearReadFailed();
       _messenger.currentState?.showSnackBar(
         SnackBar(
-          content: const Text('Chưa đọc được dữ liệu.'),
-          action: SnackBarAction(label: 'Thử lại', onPressed: s.reload),
+          content: Text(l10n.readFailedSnack),
+          action: SnackBarAction(label: l10n.retryAction, onPressed: s.reload),
         ),
       );
     }
   }
 
   @override
+  void didUpdateWidget(WholeWellApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.state, widget.state)) return;
+    // App thật không đổi `AppState`; test dựng lại app với trạng thái khác.
+    oldWidget.state.removeListener(_onState);
+    widget.state.addListener(_onState);
+    _router.dispose();
+    _router = _buildRouter();
+  }
+
+  @override
   void dispose() {
     widget.state.removeListener(_onState);
     _lifecycle.dispose();
+    _router.dispose();
     super.dispose();
   }
 
@@ -139,26 +158,16 @@ class _WholeWellAppState extends State<WholeWellApp> {
       settingsRepository: state.settingsRepository,
       child: AppScope(
         state: state,
-        child: MaterialApp(
+        child: MaterialApp.router(
           title: 'WholeWell',
           debugShowCheckedModeBanner: false,
-          navigatorKey: _navKey,
           scaffoldMessengerKey: _messenger,
           theme: buildWholeWellTheme(Brightness.light),
           darkTheme: buildWholeWellTheme(Brightness.dark),
-          home: ListenableBuilder(
-            listenable: state,
-            builder: (context, _) => switch (state.status) {
-              DataStatus.welcome => const OnboardingFlow(),
-              DataStatus.ready => switch (state.stage) {
-                SessionStage.welcome => const OnboardingFlow(),
-                SessionStage.upgradeRequired => const UpgradeConsentFlow(),
-                SessionStage.onboardingBodyProfile => const OnboardingBodyProfileScreen(),
-                SessionStage.ready => const HomeScreen(),
-              },
-              final s => DataStatusScreen(status: s),
-            },
-          ),
+          locale: appLocale,
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          routerConfig: _router,
         ),
       ),
     );

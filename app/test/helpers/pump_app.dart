@@ -14,6 +14,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
+import 'package:wholewell/config/app_locale.dart';
 import 'package:wholewell/config/dependencies.dart';
 import 'package:wholewell/main.dart';
 import 'package:wholewell/state/app_scope.dart';
@@ -69,6 +70,9 @@ Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.
     child: AppScope(
       state: state,
       child: MaterialApp(
+        locale: appLocale,
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         theme: buildWholeWellTheme(Brightness.light),
         darkTheme: buildWholeWellTheme(Brightness.dark),
         themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
@@ -155,3 +159,7 @@ Future<void> expectA11yGuidelines(WidgetTester tester) async {
     handle.dispose();
   }
 }
+
+/// Bấm nút quay lại trên thanh tiêu đề (thay `tester.pageBack()`: hàm đó tìm chữ "Back" tiếng Anh, còn app dùng
+/// `locale: vi` từ PR 5c nên chữ gợi ý là "Quay lại").
+Future<void> pageBack(WidgetTester tester) => tester.tap(find.byTooltip('Quay lại').last);
