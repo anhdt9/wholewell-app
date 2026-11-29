@@ -11,6 +11,7 @@ import 'package:journal_db/journal_db.dart';
 
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
+import '../data/repositories/onboarding_repository.dart';
 import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/custom_food_repository.dart';
@@ -24,6 +25,7 @@ import '../platform/label_scanner.dart';
 import '../platform/notification_scheduler.dart';
 import '../platform/perf_probe.dart';
 import 'app_state_backup_repository.dart';
+import 'app_state_onboarding_repository.dart';
 import 'db_session_controller.dart';
 import 'diary_controller.dart';
 
@@ -165,6 +167,9 @@ class AppState extends ChangeNotifier {
   /// Sao lưu tệp và Drive (PR 6.2): lớp chuyển tiếp gọi lại `AppState` tới PR 6.9.
   late final BackupRepository backupRepository = AppStateBackupRepository(this);
 
+  /// Đồng ý lần đầu, nâng cấp, hồ sơ cơ thể lúc onboarding (PR 6.3): lớp chuyển tiếp tới PR 6.9.
+  late final OnboardingRepository onboardingRepository = AppStateOnboardingRepository(this);
+
   DataStatus get status => session.status;
   SessionStage get stage => session.stage;
   Profile? get profile => diary.profile;
@@ -244,8 +249,6 @@ class AppState extends ChangeNotifier {
       return false;
     }
   }
-
-  Future<int?> consentAgeYears() async => (await session.repo?.loadConsentProfile())?.ageYears;
 
   Future<bool> saveOnboardingBodyProfile(Profile p) async {
     final ok = await diary.completeBodyProfileOnboarding(p);

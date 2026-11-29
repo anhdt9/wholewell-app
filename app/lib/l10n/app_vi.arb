@@ -519,5 +519,165 @@
   "driveDownloading": "Đang tải và giải mã...",
   "@driveDownloading": {
     "description": "Màn khôi phục Drive: đang chạy."
+  },
+  "backAction": "Quay lại",
+  "@backAction": {
+    "description": "Nút quay lại chung."
+  },
+  "yesAction": "Có",
+  "@yesAction": {
+    "description": "Lựa chọn Có."
+  },
+  "noAction": "Không",
+  "@noAction": {
+    "description": "Lựa chọn Không."
+  },
+  "onbStep": "{step}/{total}",
+  "@onbStep": {
+    "description": "Số bước onboarding.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onbAgeInvalid": "Nhập tuổi từ 1 đến 120.",
+  "@onbAgeInvalid": {
+    "description": "Ô tuổi: lỗi."
+  },
+  "onbDeclineBody": "App cần đồng ý này để tính toán. Bạn có thể quay lại bất cứ lúc nào.",
+  "@onbDeclineBody": {
+    "description": "Hộp thoại khi không đồng ý."
+  },
+  "onbGoWelcome": "Về màn Chào mừng",
+  "@onbGoWelcome": {
+    "description": "Hộp thoại không đồng ý: nút."
+  },
+  "onbWithdrawAndWipe": "Rút đồng ý và xóa dữ liệu",
+  "@onbWithdrawAndWipe": {
+    "description": "Hộp thoại không đồng ý (nâng cấp): nút."
+  },
+  "onbEligibilityTitle": "Xác nhận điều kiện",
+  "@onbEligibilityTitle": {
+    "description": "Nâng cấp: tiêu đề bước điều kiện."
+  },
+  "onbConsentTitle": "Xác nhận đồng ý",
+  "@onbConsentTitle": {
+    "description": "Nâng cấp: tiêu đề bước đồng ý."
+  },
+  "onbDone": "Xong",
+  "@onbDone": {
+    "description": "Hồ sơ cơ thể: nút."
+  },
+  "onbCaloriesHint": "Mặc định hiện số calo; bạn có thể tắt trong Tôi → Hiển thị.",
+  "@onbCaloriesHint": {
+    "description": "Hồ sơ cơ thể: ghi chú."
+  },
+  "onbAppName": "WholeWell",
+  "@onbAppName": {
+    "description": "Tên app trên Chào mừng."
+  },
+  "onbTagline": "So lượng vi chất bạn nạp từ bữa ăn và thực phẩm bổ sung với mức khuyến nghị.",
+  "@onbTagline": {
+    "description": "Chào mừng: giới thiệu."
+  },
+  "onbCommitReference": "Chỉ để tham khảo, không thay lời khuyên của bác sĩ",
+  "@onbCommitReference": {
+    "description": "Chào mừng: cam kết."
+  },
+  "onbCommitOnDevice": "Dữ liệu chỉ nằm trên máy này, không gửi đi đâu",
+  "@onbCommitOnDevice": {
+    "description": "Chào mừng: cam kết."
+  },
+  "onbCommitOffline": "Không cần mạng",
+  "@onbCommitOffline": {
+    "description": "Chào mừng: cam kết."
+  },
+  "onbStart": "Bắt đầu",
+  "@onbStart": {
+    "description": "Chào mừng: nút."
+  },
+  "onbContinue": "Tiếp tục",
+  "@onbContinue": {
+    "description": "Điều kiện: nút."
+  },
+  "onbEligibilityIntro": "Vài câu để chọn mức tham chiếu phù hợp.",
+  "@onbEligibilityIntro": {
+    "description": "Điều kiện: giới thiệu."
+  },
+  "onbAge": "Tuổi",
+  "@onbAge": {
+    "description": "Điều kiện: ô tuổi."
+  },
+  "onbPregnantQuestion": "Đang mang thai hoặc cho con bú?",
+  "@onbPregnantQuestion": {
+    "description": "Điều kiện: câu hỏi."
+  },
+  "onbCautionQuestion": "Đang dùng thuốc theo chỉ định của bác sĩ, hoặc có bệnh mạn tính (vd. thận, gan, tim, tiểu đường)?",
+  "@onbCautionQuestion": {
+    "description": "Điều kiện: câu hỏi."
+  },
+  "onbWipeAll": "Xóa toàn bộ dữ liệu",
+  "@onbWipeAll": {
+    "description": "Chưa dùng được (nâng cấp): nút."
+  },
+  "onbNotEligible": "WholeWell hiện dành cho người từ 18 tuổi, không mang thai, không cho con bú. Hãy hỏi bác sĩ hoặc dược sĩ về dinh dưỡng và thực phẩm bổ sung.",
+  "@onbNotEligible": {
+    "description": "Chưa dùng được: nội dung."
+  },
+  "onbOldDataRemains": "Trên máy vẫn còn dữ liệu cũ.",
+  "@onbOldDataRemains": {
+    "description": "Chưa dùng được (nâng cấp): ghi chú."
+  },
+  "onbConsentDetailsTitle": "Thông tin xử lý dữ liệu sức khỏe",
+  "@onbConsentDetailsTitle": {
+    "description": "Đồng ý: tiêu đề sheet đọc đầy đủ."
+  },
+  "onbConsentDetailsBody": "• Dữ liệu bạn nhập (tuổi, giới tính sinh học, chiều cao, cân nặng, mức vận động, bữa ăn, nước uống, buổi tập, thực phẩm bổ sung) chỉ dùng để so sánh với mức tham chiếu trên máy.\n• Toàn bộ được lưu trong CSDL mã hóa trên máy này; không gửi tới máy chủ hay bên thứ ba.\n• Bạn có thể sửa hồ sơ ở Tôi → Hồ sơ hoặc rút đồng ý và xóa toàn bộ dữ liệu bất cứ lúc nào ở Tôi → Quyền riêng tư.",
+  "@onbConsentDetailsBody": {
+    "description": "Đồng ý: nội dung sheet đọc đầy đủ."
+  },
+  "onbAcceptContinue": "Đồng ý và tiếp tục",
+  "@onbAcceptContinue": {
+    "description": "Đồng ý: nút."
+  },
+  "onbDecline": "Không đồng ý",
+  "@onbDecline": {
+    "description": "Đồng ý: nút."
+  },
+  "onbConsentHeader": "Dữ liệu sức khỏe của bạn",
+  "@onbConsentHeader": {
+    "description": "Đồng ý: tiêu đề."
+  },
+  "onbConsentIntro": "App lưu tuổi, chiều cao, cân nặng, món ăn, bổ sung bạn ghi để so với mức tham chiếu.",
+  "@onbConsentIntro": {
+    "description": "Đồng ý: giới thiệu."
+  },
+  "onbConsentPointEncrypted": "• Lưu mã hóa trên máy này",
+  "@onbConsentPointEncrypted": {
+    "description": "Đồng ý: ý."
+  },
+  "onbConsentPointNoShare": "• Không gửi cho ai, kể cả nhóm phát triển",
+  "@onbConsentPointNoShare": {
+    "description": "Đồng ý: ý."
+  },
+  "onbConsentPointControl": "• Xem, sửa ở Tôi → Hồ sơ; xóa ở Tôi → Quyền riêng tư",
+  "@onbConsentPointControl": {
+    "description": "Đồng ý: ý."
+  },
+  "onbConsentAgree": "Tôi đồng ý cho app xử lý dữ liệu sức khỏe của tôi cho mục đích trên.",
+  "@onbConsentAgree": {
+    "description": "Đồng ý: ô đồng ý."
+  },
+  "onbReadFull": "Đọc đầy đủ",
+  "@onbReadFull": {
+    "description": "Đồng ý: nút."
+  },
+  "onbPrivacyPolicy": "Chính sách quyền riêng tư",
+  "@onbPrivacyPolicy": {
+    "description": "Đồng ý: nút."
   }
 }

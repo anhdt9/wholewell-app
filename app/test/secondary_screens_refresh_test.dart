@@ -12,7 +12,7 @@ import 'package:wholewell/ui/common/log_sheet.dart';
 import 'package:wholewell/ui/diary_screen.dart';
 import 'package:wholewell/ui/food_portion_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
-import 'package:wholewell/ui/onboarding_flow.dart';
+import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
 import 'package:wholewell/ui/supplements_screen.dart';
 import 'package:wholewell/ui/today_doses_screen.dart';
 
@@ -195,7 +195,7 @@ void main() {
     await state.start();
     addTearDown(state.dispose);
 
-    await pumpApp(tester, state, const OnboardingFlow());
+    await pumpApp(tester, state, OnboardingFlow(viewModel: testOnboardingViewModel(state)));
 
     expect(find.byType(CustomPaint), findsWidgets);
     expect(find.byType(SurfaceCard), findsOneWidget);

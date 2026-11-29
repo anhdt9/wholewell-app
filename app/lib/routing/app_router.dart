@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/backup_repository.dart';
+import '../data/repositories/onboarding_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../ui/backup/view_models/backup_view_model.dart';
@@ -20,7 +21,9 @@ import '../ui/backup/widgets/restore_drive_backup_screen.dart';
 import '../ui/data_status_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/me/view_models/me_view_model.dart';
-import '../ui/onboarding_flow.dart';
+import '../ui/onboarding/view_models/onboarding_view_model.dart';
+import '../ui/onboarding/widgets/body_profile_screen.dart';
+import '../ui/onboarding/widgets/onboarding_flow.dart';
 import '../ui/today_doses_screen.dart';
 
 abstract final class AppRoutes {
@@ -76,6 +79,17 @@ Widget _backup(Widget Function(BackupViewModel vm) screen) => ChangeNotifierProv
   create: (context) =>
       BackupViewModel(backup: context.read<BackupRepository>(), settings: context.read<SettingsRepository>()),
   builder: (context, _) => screen(context.read<BackupViewModel>()),
+);
+
+/// ViewModel của onboarding, tạo trong builder của route; [upgrade] cho luồng nâng cấp từ khung tạm.
+Widget _onboarding(Widget Function(OnboardingViewModel vm) screen, {bool upgrade = false}) => ChangeNotifierProvider(
+  create: (context) => OnboardingViewModel(
+    onboarding: context.read<OnboardingRepository>(),
+    backup: context.read<BackupRepository>(),
+    settings: context.read<SettingsRepository>(),
+    upgrade: upgrade,
+  ),
+  builder: (context, _) => screen(context.read<OnboardingViewModel>()),
 );
 
 /// Khôi phục từ tệp và từ Drive, gắn dưới màn mở nó; mở từ tab Tôi thì hỏi trước khi thay dữ liệu.
@@ -134,11 +148,17 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
       ),
       GoRoute(
         path: AppRoutes.welcome,
-        builder: (_, _) => const OnboardingFlow(),
+        builder: (_, _) => _onboarding((vm) => OnboardingFlow(viewModel: vm)),
         routes: _restoreRoutes(hasExistingData: false),
       ),
-      GoRoute(path: AppRoutes.upgradeConsent, builder: (_, _) => const UpgradeConsentFlow()),
-      GoRoute(path: AppRoutes.bodyProfile, builder: (_, _) => const OnboardingBodyProfileScreen()),
+      GoRoute(
+        path: AppRoutes.upgradeConsent,
+        builder: (_, _) => _onboarding((vm) => UpgradeConsentFlow(viewModel: vm), upgrade: true),
+      ),
+      GoRoute(
+        path: AppRoutes.bodyProfile,
+        builder: (_, _) => _onboarding((vm) => OnboardingBodyProfileScreen(viewModel: vm)),
+      ),
       GoRoute(
         path: '/status/:status',
         builder: (_, state) => DataStatusScreen(status: DataStatus.values.byName(state.pathParameters['status']!)),
