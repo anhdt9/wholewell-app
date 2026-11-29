@@ -259,7 +259,7 @@ void main() {
       expect(continueBtn().onPressed, isNull);
 
       // Quay lại mà không xác nhận đủ -> 0 sản phẩm, 0 thành phần, 0 dose_entries trong CSDL.
-      await tester.pageBack();
+      await pageBack(tester);
       await tester.pumpAndSettle();
 
       final savedProducts = await tester.runAsync(() => repo.listProducts(includeArchived: true));

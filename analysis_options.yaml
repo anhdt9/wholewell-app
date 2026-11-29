@@ -13,6 +13,8 @@ analyzer:
     - app/android/**
     # Mã do Pigeon sinh (commit vào repo, CI sinh lại và so).
     - "**/*.g.dart"
+    # Mã do gen-l10n sinh: danh sách tiện dụng của nó dùng delegate cũ của flutter_localizations (app không dùng).
+    - "**/l10n/app_localizations*.dart"
 
 # dart format (CI chạy --set-exit-if-changed).
 formatter:

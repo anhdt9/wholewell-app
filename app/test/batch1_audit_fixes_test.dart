@@ -84,7 +84,7 @@ void main() {
     expect(find.byType(ProductDetailScreen), findsOneWidget);
     expect(find.text('Canxi Test'), findsOneWidget);
 
-    await tester.pageBack();
+    await pageBack(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('Mở quét'), findsOneWidget);

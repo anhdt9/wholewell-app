@@ -1,0 +1,9 @@
+{
+  "@@locale": "vi",
+  "saveFailedSnack": "Chưa lưu được. Thử lại",
+  "@saveFailedSnack": {"description": "Snack khi ghi nhật ký lỗi (main.dart)."},
+  "readFailedSnack": "Chưa đọc được dữ liệu.",
+  "@readFailedSnack": {"description": "Snack khi đọc nhật ký lỗi (main.dart)."},
+  "retryAction": "Thử lại",
+  "@retryAction": {"description": "Nút thử lại trên snack."}
+}

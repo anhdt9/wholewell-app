@@ -211,12 +211,17 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `AppState._prepareLibrariesAndReload` chỉ chờ dữ liệu nhật ký; thư viện món mở song song (DSLD vẫn mở sau như trước). `DiaryController.foodLibraryOpening`: tìm món, lấy món, ghi món thư viện, ghi lại món gần đây, sửa món chờ thư viện mở xong, không trả danh sách rỗng.
     - Test `test/state/startup_food_library_test.dart`: khởi động xong khi thư viện chưa mở; tìm món lúc đó chờ thư viện.
     - Đo trên S24 Ultra (profile, 10 lần, cùng dữ liệu): tới Hôm nay trung vị 573,5 → 414 ms (p90 584 → 438); UI không bị chặn > 50 ms; `docs/perf/2026-11-29-today-without-food-library.json`.
-41. **Thử `go_router` (PR 5b, không đổi app)** (nhánh `trial/go-router`): thêm `go_router` 18.1.4 (đã dùng `material_ui`, `cupertino_ui`, không kéo `flutter/material`); `test/routing/go_router_assumptions_test.dart` (5 test, giữ làm test canh cho PR 5c):
+41. **Thử `go_router` (PR 5b, không đổi app)** (**PR #68 đã gộp** 29/11/2026, CI qua; chủ dự án duyệt đổi chữ bộ chọn ngày, giờ sang tiếng Việt): thêm `go_router` 18.1.4 (đã dùng `material_ui`, `cupertino_ui`, không kéo `flutter/material`); `test/routing/go_router_assumptions_test.dart` (5 test, giữ làm test canh cho PR 5c):
     - `GlobalMaterialLocalizations.delegates` của `material_ui` với `locale: vi`: bộ chọn ngày hiện "Chọn ngày", "Huỷ".
     - Builder của route chạy lại (đổi tham số query, dựng lại app) thì `ChangeNotifierProvider(create:)` vẫn chỉ tạo ViewModel một lần; `refreshListenable` bắn mà redirect không đổi thì builder không chạy lại.
     - Route có tham số: có `ValueKey` thì đổi tham số tạo ViewModel mới; không có thì giữ ViewModel cũ (đúng như cảnh báo ở 3.2).
     - Redirect theo trạng thái phiên với `refreshListenable`: phiên đổi thì router tự chuyển màn.
     - Kết luận: giả định của PR 5c đúng; PR 5c cần chủ dự án duyệt việc đổi chữ bộ chọn ngày, giờ sang tiếng Việt.
+42. **`go_router`, `locale: vi`, `gen-l10n` (PR 5c)** (nhánh `refactor/go-router`):
+    - `lib/routing/app_router.dart`: `MaterialApp.router`; màn gốc do redirect theo `SessionRepository` (`refreshListenable`) chọn, cùng bảng chọn màn cũ (`rootLocationFor`): `/`, `/welcome`, `/upgrade-consent`, `/body-profile`, `/status/<trạng thái>` (trạng thái nằm trong đường dẫn để màn đổi khi trạng thái đổi). Màn con vẫn mở bằng `Navigator.push` tới GĐ6; thao tác từ thông báo qua router ở PR 5d.
+    - `lib/config/app_locale.dart`: `locale: vi`, `GlobalMaterialLocalizations.delegates` của `material_ui` và `AppLocalizations.delegate`; app và `wrapApp` của test dùng chung. Chữ của Material (bộ chọn ngày, giờ, nút quay lại "Quay lại") thành tiếng Việt (chủ dự án duyệt).
+    - `gen-l10n`: `app/l10n.yaml`, `lib/l10n/app_vi.arb` (3 chuỗi snack của `main.dart` chuyển sang trước; chuỗi cũ khác chuyển dần theo tính năng). Mã sinh commit, loại khỏi phân tích; CI sinh lại và so. Thêm `flutter_localizations`, `intl` (mã sinh cần).
+    - Test: `test/routing/app_router_test.dart` (bảng chọn màn gốc); helper `pageBack(tester)` thay `tester.pageBack()` (hàm đó tìm chữ "Back" tiếng Anh). `WholeWellApp` dựng lại router khi đổi `AppState` (chỉ test làm vậy).
 
 ## Để sau MVP (giai đoạn 2)
 

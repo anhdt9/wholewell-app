@@ -1,0 +1,8 @@
+# gen-l10n (ADR 0011, PR 5c): chuỗi mới vào lib/l10n/app_vi.arb, chuỗi cũ chuyển dần theo tính năng.
+# Sinh lại (trong app/): flutter gen-l10n. Mã sinh được commit; CI sinh lại và kiểm git diff.
+arb-dir: lib/l10n
+template-arb-file: app_vi.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+preferred-supported-locales: [vi]
