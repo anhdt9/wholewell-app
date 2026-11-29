@@ -1154,13 +1154,6 @@ class DiaryController extends ChangeNotifier {
       })) ??
       false;
 
-  Future<bool> withdrawNotificationConsent() async =>
-      (await _write((repo) async {
-        await _own(() => repo.withdrawNotificationConsent());
-        return true;
-      })) ??
-      false;
-
   Future<void> _writeUiStateOnly(Future<void> Function(JournalRepository repo) fn) async {
     final repo = _repo;
     if (repo == null) return;

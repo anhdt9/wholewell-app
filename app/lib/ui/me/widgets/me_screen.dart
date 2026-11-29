@@ -6,12 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../core/date_time_format.dart';
-import '../../day_times_screen.dart';
 import '../../design_system/tokens.dart';
-import '../../notification_settings_screen.dart';
-import '../../privacy_screen.dart';
-import '../../profile_screen.dart';
-import '../../sources_screen.dart';
 import '../view_models/me_view_model.dart';
 import 'display_settings_screen.dart';
 import 'me_group_card.dart';
@@ -58,7 +53,8 @@ class _MeScreenState extends State<MeScreen> {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
 
-    void push(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    void push(String location) => context.push<void>(location);
+    void pushScreen(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
     return ListenableBuilder(
       listenable: vm,
@@ -76,13 +72,13 @@ class _MeScreenState extends State<MeScreen> {
                   icon: LucideIcons.user,
                   title: l10n.meProfile,
                   subtitle: _profileSummary(l10n, vm.profile),
-                  onTap: () => push(const ProfileScreen()),
+                  onTap: () => push(AppRoutes.profile),
                 ),
                 MeItem(
                   icon: LucideIcons.clock,
                   title: l10n.meDayTimes,
                   subtitle: _mealSummary(l10n, vm.dayTimes),
-                  onTap: () => push(const DayTimesScreen()),
+                  onTap: () => push(AppRoutes.dayTimes),
                 ),
               ],
             ),
@@ -96,13 +92,13 @@ class _MeScreenState extends State<MeScreen> {
                   icon: LucideIcons.bell,
                   title: l10n.meReminders,
                   subtitle: vm.notificationsEnabled ? l10n.meRemindersOn : l10n.meRemindersOff,
-                  onTap: () => push(const NotificationSettingsScreen()),
+                  onTap: () => push(AppRoutes.reminders),
                 ),
                 MeItem(
                   icon: LucideIcons.eye,
                   title: l10n.meDisplay,
                   subtitle: vm.hideCalories ? l10n.meCaloriesHidden : l10n.meCaloriesShown,
-                  onTap: () => push(DisplaySettingsScreen(viewModel: vm)),
+                  onTap: () => pushScreen(DisplaySettingsScreen(viewModel: vm)),
                 ),
               ],
             ),
@@ -126,8 +122,8 @@ class _MeScreenState extends State<MeScreen> {
               textTheme: t,
               cs: cs,
               items: [
-                MeItem(icon: LucideIcons.lock, title: l10n.mePrivacy, onTap: () => push(const PrivacyScreen())),
-                MeItem(icon: LucideIcons.bookOpen, title: l10n.meSources, onTap: () => push(const SourcesScreen())),
+                MeItem(icon: LucideIcons.lock, title: l10n.mePrivacy, onTap: () => push(AppRoutes.privacy)),
+                MeItem(icon: LucideIcons.bookOpen, title: l10n.meSources, onTap: () => push(AppRoutes.sources())),
               ],
             ),
           ],

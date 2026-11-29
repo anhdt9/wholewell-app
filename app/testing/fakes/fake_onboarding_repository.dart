@@ -36,9 +36,12 @@ class FakeOnboardingRepository implements OnboardingRepository {
     return saveResult;
   }
 
+  /// Kết quả của lần xóa dữ liệu kế tiếp (`false`: bản trên Drive chưa xóa được).
+  Result<bool> wipeResult = const Result.ok(true);
+
   @override
-  Future<Result<void>> withdrawConsentAndReset() async {
-    calls.add('wipe');
-    return const Result.ok(null);
+  Future<Result<bool>> withdrawConsentAndReset({bool deleteDriveBackup = false}) async {
+    calls.add(deleteDriveBackup ? 'wipe:drive' : 'wipe');
+    return wipeResult;
   }
 }

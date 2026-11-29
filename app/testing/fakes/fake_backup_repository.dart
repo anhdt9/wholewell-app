@@ -64,6 +64,15 @@ class FakeBackupRepository extends ChangeNotifier implements BackupRepository {
     return createFileResult;
   }
 
+  /// Kết quả của lần xuất JSON kế tiếp.
+  Result<String?> exportResult = const Result.ok('wholewell-export.json');
+
+  @override
+  Future<Result<String?>> exportReadableJson() async {
+    calls.add('exportReadableJson');
+    return exportResult;
+  }
+
   @override
   Future<Result<PickedBackupFile?>> pickBackupFile() async {
     calls.add('pickBackupFile');

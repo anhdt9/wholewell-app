@@ -2,7 +2,10 @@
 library;
 
 import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
 
@@ -45,6 +48,33 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<Result<void>> setShowTipCard(bool show) async => _write(() => data = _copy(showTipCard: show));
 
+  /// Lần ghi đã nhận, theo thứ tự (vd. `profile:30:caution=false`, `dayTimes`, `notifications:grant:notif-1`).
+  final writes = <String>[];
+
+  @override
+  Future<Result<void>> saveProfile(Profile profile, {required bool caution}) async => _write(() {
+    writes.add('profile:${profile.ageYears}:caution=$caution');
+    data = _copy(profile: profile, caution: caution, clearAgeBumped: true);
+  });
+
+  @override
+  Future<Result<void>> saveDayTimes(DayTimesSettings dayTimes) async => _write(() {
+    writes.add('dayTimes');
+    data = _copy(dayTimes: dayTimes);
+  });
+
+  @override
+  Future<Result<void>> grantNotificationConsent(String contentVersion) async => _write(() {
+    writes.add('notifications:grant:$contentVersion');
+    data = _copy(notificationConsent: HealthConsentStatus(contentVersion, clock.now()));
+  });
+
+  @override
+  Future<Result<void>> withdrawNotificationConsent() async => _write(() {
+    writes.add('notifications:withdraw');
+    data = _copy(withdrawNotifications: true);
+  });
+
   Result<void> _write(void Function() apply) {
     final e = nextWriteError;
     if (e != null) {
@@ -55,17 +85,38 @@ class FakeSettingsRepository implements SettingsRepository {
     return const Result.ok(null);
   }
 
-  SettingsData _copy({bool? hideCalories, bool? showTipCard}) => SettingsData(
-    profile: _data.profile,
-    hideCalories: hideCalories ?? _data.hideCalories,
-    consentProfile: _data.consentProfile,
-    dayTimes: showTipCard == null ? _data.dayTimes : _data.dayTimes.copyWith(showTipCard: showTipCard),
-    healthConsent: _data.healthConsent,
-    notificationConsent: _data.notificationConsent,
-    driveConsent: _data.driveConsent,
-    ageBumpedNotice: _data.ageBumpedNotice,
-    uiState: _data.uiState,
-  );
+  SettingsData _copy({
+    bool? hideCalories,
+    bool? showTipCard,
+    Profile? profile,
+    bool? caution,
+    bool clearAgeBumped = false,
+    DayTimesSettings? dayTimes,
+    HealthConsentStatus? notificationConsent,
+    bool withdrawNotifications = false,
+  }) {
+    var times = dayTimes ?? _data.dayTimes;
+    if (showTipCard != null) times = times.copyWith(showTipCard: showTipCard);
+    final cp = _data.consentProfile;
+    return SettingsData(
+      profile: profile ?? _data.profile,
+      hideCalories: hideCalories ?? _data.hideCalories,
+      consentProfile: caution == null
+          ? cp
+          : (
+              ageYears: profile?.ageYears ?? cp?.ageYears ?? 0,
+              ageEnteredOn: cp?.ageEnteredOn ?? '',
+              caution: caution,
+              cautionAnsweredOn: cp?.cautionAnsweredOn ?? '',
+            ),
+      dayTimes: times,
+      healthConsent: _data.healthConsent,
+      notificationConsent: withdrawNotifications ? null : notificationConsent ?? _data.notificationConsent,
+      driveConsent: _data.driveConsent,
+      ageBumpedNotice: clearAgeBumped ? null : _data.ageBumpedNotice,
+      uiState: _data.uiState,
+    );
+  }
 
   @override
   Future<void> dispose() async => _handles.clear();

@@ -15,14 +15,12 @@ import '../routing/app_router.dart';
 import '../state/app_scope.dart';
 import '../state/diary_controller.dart';
 import 'common/common_widgets.dart';
-import 'day_times_screen.dart';
+import 'core/date_time_format.dart';
 import 'common/legacy_pending_drive_delete_card.dart';
 import 'common/legacy_view_models.dart';
 import 'labels.dart';
 import 'nutrient_detail_screen.dart';
-import 'profile_screen.dart';
 import 'schedule/widgets/scheduled_dose_flow.dart';
-import 'sources_screen.dart';
 
 enum _NutrientFilter { all, withSupplement, underTarget }
 
@@ -87,11 +85,9 @@ class _TodayScreenState extends State<TodayScreen> {
           _AgeBumpedBanner(
             age: bumpedAge,
             onEdit: () async {
-              final nav = Navigator.of(context);
+              final router = GoRouter.of(context);
               await state.diary.dismissAgeBumpedNotice();
-              if (context.mounted) {
-                await nav.push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
-              }
+              if (context.mounted) await router.push<void>(AppRoutes.profile);
             },
             onDismiss: state.diary.dismissAgeBumpedNotice,
           ),
@@ -210,9 +206,7 @@ class _TodayScreenState extends State<TodayScreen> {
         if (tipRule != null) ...[
           TipCard(
             text: tipRule.tipVi,
-            onViewSource: () =>
-                Navigator.of(context)
-                    .push(MaterialPageRoute<void>(builder: (_) => SourcesScreen(highlightRuleId: tipRule.id))),
+            onViewSource: () => context.push<void>(AppRoutes.sources(highlightRuleId: tipRule.id)),
             onHide: diary.hideTipCardForToday,
           ),
           const SizedBox(height: AppSpacing.lg),

@@ -2988,6 +2988,324 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'MET {met}'**
   String workoutMet(String met);
+
+  /// Hồ sơ: tuổi trống hoặc sai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tuổi từ {minAge} đến 120.'**
+  String profileAgeInvalid(int minAge);
+
+  /// Hồ sơ: tuổi nhỏ hơn tuổi tối thiểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'WholeWell hiện chỉ hỗ trợ từ {minAge} tuổi.'**
+  String profileAgeTooYoung(int minAge);
+
+  /// Hồ sơ: snack sau khi lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu hồ sơ.'**
+  String get profileSaved;
+
+  /// Hồ sơ: thẻ mang thai, cho con bú.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nếu bạn mang thai hoặc cho con bú, bản này của WholeWell chưa hỗ trợ. Xuất dữ liệu sẽ có ở bản cập nhật sau.'**
+  String get profilePregnancyNote;
+
+  /// Nút xóa toàn bộ dữ liệu (Hồ sơ, Quyền riêng tư).
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa toàn bộ dữ liệu'**
+  String get wipeAllAction;
+
+  /// Hộp thoại xóa toàn bộ dữ liệu: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa toàn bộ dữ liệu?'**
+  String get wipeTitle;
+
+  /// Hộp thoại xóa toàn bộ dữ liệu: nội dung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi dữ liệu trên máy này sẽ bị xóa và không lấy lại được, trừ khi bạn có bản sao lưu.'**
+  String get wipeBody;
+
+  /// Hộp thoại xóa dữ liệu hoặc rút đồng ý: dưới ô xóa bản trên Drive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp sao lưu bạn đã xuất ra ngoài thì app không xóa được.'**
+  String get wipeExportedFilesNote;
+
+  /// Hộp thoại xóa toàn bộ dữ liệu: hướng dẫn gõ chữ xác nhận.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ {word} để xác nhận.'**
+  String wipeTypeToConfirm(String word);
+
+  /// Chữ phải gõ để xác nhận xóa toàn bộ dữ liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'XÓA'**
+  String get wipeConfirmWord;
+
+  /// Hộp thoại xóa toàn bộ dữ liệu: nút xác nhận.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa toàn bộ'**
+  String get wipeConfirmAction;
+
+  /// Snack khi xóa toàn bộ dữ liệu lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xóa được dữ liệu. Thử lại'**
+  String get wipeFailedSnack;
+
+  /// Giờ trong ngày: giới thiệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng để tự chọn bữa ăn và gợi ý xếp lịch vitamin D, canxi.'**
+  String get dayTimesIntro;
+
+  /// Giờ trong ngày: giờ thức.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thức dậy'**
+  String get dayTimesWake;
+
+  /// Giờ trong ngày: bữa sáng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa sáng'**
+  String get dayTimesBreakfast;
+
+  /// Giờ trong ngày: bữa trưa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa trưa'**
+  String get dayTimesLunch;
+
+  /// Giờ trong ngày: bữa tối.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa tối'**
+  String get dayTimesDinner;
+
+  /// Giờ trong ngày: giờ ngủ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đi ngủ'**
+  String get dayTimesSleep;
+
+  /// Giờ trong ngày: đã tắt cả 3 bữa chính.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tắt hết bữa chính — món mới mặc định vào Phụ.'**
+  String get dayTimesAllMealsOff;
+
+  /// Giờ trong ngày: nút lưu ở bước xác nhận lần đầu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận và tiếp tục'**
+  String get dayTimesConfirmContinue;
+
+  /// Nhắc giờ: giới thiệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận thông báo khi tới giờ uống bổ sung.'**
+  String get remindersIntro;
+
+  /// Nhắc giờ: lưu ý quyền riêng tư.
+  ///
+  /// In vi, this message translates to:
+  /// **'• Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\", không hiện tên chất hay sản phẩm.\n• Nếu bật hiện tên sản phẩm, tên sản phẩm có thể thấy trên màn hình khóa; app vẫn không hiện tên chất hay liều lượng.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
+  String get remindersPrivacyNotes;
+
+  /// Nhắc giờ: ô đồng ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi đồng ý bật thông báo nhắc giờ trên máy này'**
+  String get remindersConsent;
+
+  /// Nhắc giờ: nút bật lần đầu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật nhắc giờ'**
+  String get remindersEnable;
+
+  /// Nhắc giờ: công tắc bật, tắt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo nhắc giờ'**
+  String get remindersSwitch;
+
+  /// Nhắc giờ: công tắc hiện tên sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện tên sản phẩm trên thông báo'**
+  String get remindersShowDetails;
+
+  /// Nhắc giờ: ví dụ dưới công tắc hiện tên sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: \"Đến giờ uống: Vitamin C 500 mg\"'**
+  String get remindersShowDetailsExample;
+
+  /// Nhắc giờ: cảnh báo khi bật hiện tên sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên sản phẩm bổ sung sẽ hiển thị trên thông báo và màn hình khóa. App vẫn không hiện tên chất hay liều lượng.'**
+  String get remindersShowDetailsWarning;
+
+  /// Nhắc giờ: máy chưa cho quyền.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có quyền gửi thông báo trên máy này.'**
+  String get remindersNoPermission;
+
+  /// Nhắc giờ: không có báo thức chính xác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo có thể đến lệch vài phút theo chế độ tiết kiệm pin.'**
+  String get remindersInexact;
+
+  /// Quyền riêng tư: nhóm đồng ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng ý đã cho'**
+  String get privacyConsentsHeader;
+
+  /// Quyền riêng tư: đồng ý xử lý dữ liệu sức khỏe.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý dữ liệu sức khỏe'**
+  String get privacyHealthConsent;
+
+  /// Quyền riêng tư: chưa có ngày đồng ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thông tin'**
+  String get privacyNoInfo;
+
+  /// Quyền riêng tư: nút rút đồng ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút đồng ý'**
+  String get privacyWithdraw;
+
+  /// Hộp thoại rút đồng ý: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút đồng ý?'**
+  String get privacyWithdrawTitle;
+
+  /// Hộp thoại rút đồng ý: nội dung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút đồng ý sẽ xóa mọi dữ liệu trên máy này. Nếu có bản sao lưu, bạn có thể khôi phục sau.'**
+  String get privacyWithdrawBody;
+
+  /// Quyền riêng tư: nhóm sao lưu đám mây.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu đám mây'**
+  String get privacyCloudHeader;
+
+  /// Quyền riêng tư: Drive đang bật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Google Drive: Đang bật ({account})'**
+  String privacyDriveOn(String account);
+
+  /// Quyền riêng tư: Drive đang bật mà chưa biết email.
+  ///
+  /// In vi, this message translates to:
+  /// **'đã kết nối'**
+  String get privacyDriveConnected;
+
+  /// Quyền riêng tư: Drive chưa bật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Google Drive: chưa bật'**
+  String get privacyDriveOff;
+
+  /// Quyền riêng tư: nhóm tài liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài liệu'**
+  String get privacyDocsHeader;
+
+  /// Quyền riêng tư: nhóm dữ liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu của bạn'**
+  String get privacyDataHeader;
+
+  /// Quyền riêng tư: nút và tiêu đề hộp thoại xuất dữ liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất dữ liệu'**
+  String get privacyExport;
+
+  /// Hộp thoại xuất dữ liệu: cảnh báo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp này không được mã hóa. Ai có tệp đều đọc được.'**
+  String get privacyExportBody;
+
+  /// Hộp thoại xuất dữ liệu: nút tiếp tục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục xuất'**
+  String get privacyExportContinue;
+
+  /// Quyền riêng tư: xuất dữ liệu lỗi hoặc hủy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xuất được dữ liệu.'**
+  String get privacyExportFailed;
+
+  /// Quyền riêng tư: xuất dữ liệu xong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xuất dữ liệu JSON.'**
+  String get privacyExported;
+
+  /// Nguồn số liệu: phiên bản gói dữ liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bản gói dữ liệu: {version}'**
+  String sourcesPackVersion(String version);
+
+  /// Nguồn số liệu: nhóm quy tắc lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy tắc lịch uống (NIH ODS)'**
+  String get sourcesRulesHeader;
+
+  /// Nguồn số liệu: nguồn và ngày tra của một quy tắc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn: {title} · Tra ngày {date}'**
+  String sourcesRuleSource(String title, String date);
+
+  /// Nguồn số liệu: câu gốc của quy tắc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trích: \"{quote}\"'**
+  String sourcesQuote(String quote);
+
+  /// Nguồn số liệu: nhóm mọi nguồn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả nguồn chuẩn'**
+  String get sourcesAllHeader;
+
+  /// Nguồn số liệu: link và ngày tra.
+  ///
+  /// In vi, this message translates to:
+  /// **'{url} (tra {date})'**
+  String sourcesRetrieved(String url, String date);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

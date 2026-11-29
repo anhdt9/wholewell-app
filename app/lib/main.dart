@@ -161,6 +161,7 @@ class _WholeWellAppState extends State<WholeWellApp> {
       dsldRepository: state.dsldRepository,
       ocrEngine: state.ocrEngine,
       barcodeService: state.barcodeService,
+      notifications: state.notificationScheduler,
       coordinator: _coordinator,
       child: AppScope(
         state: state,

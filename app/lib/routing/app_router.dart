@@ -24,6 +24,7 @@ import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WorkoutReco
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
 import '../platform/label_scanner.dart';
+import '../platform/notification_scheduler.dart';
 import '../ui/backup/view_models/backup_view_model.dart';
 import '../ui/backup/widgets/backup_restore_screen.dart';
 import '../ui/backup/widgets/create_backup_screen.dart';
@@ -40,7 +41,16 @@ import '../ui/log/view_models/water_log_view_model.dart';
 import '../ui/log/view_models/workout_log_view_model.dart';
 import '../ui/log/widgets/water_log_screen.dart';
 import '../ui/log/widgets/workout_log_screen.dart';
+import '../ui/me/view_models/day_times_view_model.dart';
 import '../ui/me/view_models/me_view_model.dart';
+import '../ui/me/view_models/notification_settings_view_model.dart';
+import '../ui/me/view_models/privacy_view_model.dart';
+import '../ui/me/view_models/profile_view_model.dart';
+import '../ui/me/widgets/day_times_screen.dart';
+import '../ui/me/widgets/notification_settings_screen.dart';
+import '../ui/me/widgets/privacy_screen.dart';
+import '../ui/me/widgets/profile_screen.dart';
+import '../ui/me/widgets/sources_screen.dart';
 import '../ui/onboarding/view_models/onboarding_view_model.dart';
 import '../ui/onboarding/widgets/body_profile_screen.dart';
 import '../ui/onboarding/widgets/onboarding_flow.dart';
@@ -87,6 +97,23 @@ abstract final class AppRoutes {
   /// Ghi món (route con của [home], mở từ nút Ghi và thẻ gợi ý trên Hôm nay).
   static const addFood = '/add-food';
 
+  /// Màn con của tab Tôi (route con của [home]): Hồ sơ, Giờ trong ngày, Nhắc giờ, Quyền riêng tư, Nguồn số liệu.
+  static const me = '/me';
+  static const profile = '$me/profile';
+  static const dayTimes = '$me/day-times';
+
+  /// Giờ trong ngày ở bước xác nhận lần đầu khi Đặt lịch (lưu xong trả `true`).
+  static const dayTimesConfirm = '$dayTimes?confirm=1';
+  static const reminders = '$me/reminders';
+
+  /// Nhắc giờ ở màn xin đồng ý lần đầu sau khi đặt lịch (có "Để sau"; bật được thì trả `true`).
+  static const remindersFirstSetup = '$reminders?first=1';
+  static const privacy = '$me/privacy';
+
+  /// Nguồn số liệu; [highlightRuleId] tô nổi một quy tắc lịch.
+  static String sources({String? highlightRuleId}) =>
+      highlightRuleId == null ? '$me/sources' : '$me/sources?rule=${Uri.encodeQueryComponent(highlightRuleId)}';
+
   /// Sao lưu và khôi phục (route con của [home], mở từ tab Tôi).
   static const backup = '/backup';
   static const backupCreate = '$backup/create';
@@ -126,6 +153,7 @@ bool isHomeLocation(String path) =>
     path == AppRoutes.logSupplement ||
     path == AppRoutes.logWater ||
     path == AppRoutes.logWorkout ||
+    path.startsWith('${AppRoutes.me}/') ||
     path.startsWith('/product/');
 
 /// [loc] là màn gốc [root] hoặc route con của nó.
@@ -335,6 +363,58 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               ),
               builder: (context, _) => AddFoodScreen(viewModel: context.read<AddFoodViewModel>()),
             ),
+          ),
+          GoRoute(
+            path: AppRoutes.profile.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => ProfileViewModel(
+                settings: context.read<SettingsRepository>(),
+                journalDay: context.read<JournalDayRepository>(),
+                viewedDay: context.read<ViewedDayRepository>(),
+                onboarding: context.read<OnboardingRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+              builder: (context, _) => ProfileScreen(viewModel: context.read<ProfileViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.dayTimes.substring(1),
+            builder: (_, state) => ChangeNotifierProvider(
+              create: (context) => DayTimesViewModel(settings: context.read<SettingsRepository>()),
+              builder: (context, _) => DayTimesScreen(
+                viewModel: context.read<DayTimesViewModel>(),
+                onboardingFlow: state.uri.queryParameters['confirm'] == '1',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.reminders.substring(1),
+            builder: (_, state) => ChangeNotifierProvider(
+              create: (context) => NotificationSettingsViewModel(
+                settings: context.read<SettingsRepository>(),
+                notifications: context.read<NotificationScheduler>(),
+              ),
+              builder: (context, _) => NotificationSettingsScreen(
+                viewModel: context.read<NotificationSettingsViewModel>(),
+                firstSetupFlow: state.uri.queryParameters['first'] == '1',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.privacy.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => PrivacyViewModel(
+                settings: context.read<SettingsRepository>(),
+                backup: context.read<BackupRepository>(),
+                onboarding: context.read<OnboardingRepository>(),
+              ),
+              builder: (context, _) => PrivacyScreen(viewModel: context.read<PrivacyViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: 'me/sources',
+            builder: (context, state) =>
+                SourcesScreen(pack: context.read<ReferencePack>(), highlightRuleId: state.uri.queryParameters['rule']),
           ),
           GoRoute(
             path: AppRoutes.backup.substring(1),

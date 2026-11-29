@@ -2,13 +2,14 @@
 library;
 
 import 'package:health_engine/health_engine.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
-import '../../day_times_screen.dart';
+import '../../core/date_time_format.dart';
 import '../../labels.dart';
-import '../../notification_settings_screen.dart';
 import '../view_models/edit_schedule_view_model.dart';
 
 class EditScheduleScreen extends StatefulWidget {
@@ -133,8 +134,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
       }
 
       if (!_vm.notificationsEnabled) {
-        await Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const NotificationSettingsScreen(firstSetupFlow: true)));
+        await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
       }
       if (mounted) Navigator.of(context).pop(true);
     } finally {

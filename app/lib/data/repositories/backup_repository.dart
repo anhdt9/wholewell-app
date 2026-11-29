@@ -50,6 +50,9 @@ abstract interface class BackupRepository implements Listenable {
   /// Mã hóa và lưu ra tệp; trả tên tệp, null khi chưa lưu (người dùng hủy chọn nơi lưu).
   Future<Result<String?>> createFileBackup(String secret);
 
+  /// Xuất dữ liệu ra tệp JSON đọc được (không mã hóa); trả tên tệp, null khi chưa lưu (hủy hoặc chưa mở dữ liệu).
+  Future<Result<String?>> exportReadableJson();
+
   /// Chọn tệp `.wwbackup`; null khi người dùng hủy.
   Future<Result<PickedBackupFile?>> pickBackupFile();
 
