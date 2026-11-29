@@ -6,12 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../../state/diary_controller.dart' show FoodLogFeedback;
-import '../../add_workout_screen.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
 import '../../food/widgets/edit_food_screen.dart';
 import '../../labels.dart';
-import '../../water_log_screen.dart';
 import '../view_models/diary_view_model.dart';
 
 enum _DiaryFilter { all, food, supplement, water, workout }
@@ -107,8 +105,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final ws = vm.workouts;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-
-    void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
     Future<void> editFood(FoodEntry f) async {
       final editVm = vm.createEditFood(f);
@@ -241,7 +237,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
                   subtitle: l10n.diaryWaterSubtitle,
                   timeText: fmtTime24(w.at),
-                  onTap: () => open(WaterLogScreen(editing: w)),
+                  onTap: () => context.push<void>(AppRoutes.logWater, extra: w),
                 ),
             ]),
           const SizedBox(height: AppSpacing.lg),
@@ -267,7 +263,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                     subtitle: l10n.diaryWorkoutMinutes(fmt(w.workout.minutes)),
                     timeText: fmtTime24(w.startAt),
                     kcal: vm.kcalFor(w.workout),
-                    onTap: () => open(AddWorkoutScreen(editing: w)),
+                    onTap: () => context.push<void>(AppRoutes.logWorkout, extra: w),
                   ),
                 ),
             ]),

@@ -19,7 +19,7 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 
-import 'package:journal_db/models.dart' show DoseEntry;
+import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WorkoutRecord;
 
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
@@ -36,6 +36,10 @@ import '../ui/diary/view_models/diary_view_model.dart';
 import '../ui/food/view_models/add_food_view_model.dart';
 import '../ui/food/widgets/add_food_screen.dart';
 import '../ui/home_screen.dart';
+import '../ui/log/view_models/water_log_view_model.dart';
+import '../ui/log/view_models/workout_log_view_model.dart';
+import '../ui/log/widgets/water_log_screen.dart';
+import '../ui/log/widgets/workout_log_screen.dart';
 import '../ui/me/view_models/me_view_model.dart';
 import '../ui/onboarding/view_models/onboarding_view_model.dart';
 import '../ui/onboarding/widgets/body_profile_screen.dart';
@@ -63,6 +67,12 @@ abstract final class AppRoutes {
 
   /// Thêm sản phẩm bổ sung: quét mã vạch, chụp nhãn, tìm DSLD, nhập tay (route con của [home]).
   static const addProduct = '/add-product';
+
+  /// Ghi nước, hoặc Sửa lần uống nước khi `extra` là `WaterRecord` (route con của [home]).
+  static const logWater = '/log-water';
+
+  /// Thêm buổi tập, hoặc Sửa buổi tập khi `extra` là `WorkoutRecord` (route con của [home]).
+  static const logWorkout = '/log-workout';
 
   /// Ghi bổ sung, hoặc Sửa lần uống khi `extra` là `DoseEntry` (route con của [home]).
   static const logSupplement = '/log-supplement';
@@ -114,6 +124,8 @@ bool isHomeLocation(String path) =>
     path.startsWith('${AppRoutes.backup}/') ||
     path == AppRoutes.addProduct ||
     path == AppRoutes.logSupplement ||
+    path == AppRoutes.logWater ||
+    path == AppRoutes.logWorkout ||
     path.startsWith('/product/');
 
 /// [loc] là màn gốc [root] hoặc route con của nó.
@@ -226,6 +238,38 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 );
               },
             ),
+          ),
+          GoRoute(
+            path: AppRoutes.logWater.substring(1),
+            builder: (_, state) {
+              final editing = state.extra is WaterRecord ? state.extra! as WaterRecord : null;
+              return ChangeNotifierProvider(
+                key: ValueKey(editing?.id),
+                create: (context) => WaterLogViewModel(
+                  journalDay: context.read<JournalDayRepository>(),
+                  viewedDay: context.read<ViewedDayRepository>(),
+                  editing: editing,
+                ),
+                builder: (context, _) => WaterLogScreen(viewModel: context.read<WaterLogViewModel>()),
+              );
+            },
+          ),
+          GoRoute(
+            path: AppRoutes.logWorkout.substring(1),
+            builder: (_, state) {
+              final editing = state.extra is WorkoutRecord ? state.extra! as WorkoutRecord : null;
+              return ChangeNotifierProvider(
+                key: ValueKey(editing?.id),
+                create: (context) => WorkoutLogViewModel(
+                  journalDay: context.read<JournalDayRepository>(),
+                  viewedDay: context.read<ViewedDayRepository>(),
+                  settings: context.read<SettingsRepository>(),
+                  pack: context.read<ReferencePack>(),
+                  editing: editing,
+                ),
+                builder: (context, _) => WorkoutLogScreen(viewModel: context.read<WorkoutLogViewModel>()),
+              );
+            },
           ),
           GoRoute(
             path: AppRoutes.logSupplement.substring(1),

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
@@ -8,9 +7,7 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/state/app_state.dart';
-import 'package:wholewell/ui/add_workout_screen.dart';
 import 'package:wholewell/ui/body_metrics_fields.dart';
-import 'package:wholewell/ui/water_log_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -59,16 +56,6 @@ class _ThrowingOcrEngine implements OcrEngine {
   Future<void> dispose() async {}
 }
 
-class _ThrowingWorkoutAppState extends AppState {
-  _ThrowingWorkoutAppState({required super.pack, required super.repo}) : super.withRepository();
-
-  @override
-  Future<void> addWorkout(WorkoutEntry w) async {
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-    throw StateError('simulated storage failure');
-  }
-}
-
 Future<AppState> _makeReadyState(
   ReferencePack pack, {
   JournalRepository? repo,
@@ -104,7 +91,7 @@ void main() {
       final state = await _makeReadyState(pack);
       addTearDown(state.dispose);
 
-      await pumpApp(tester, state, const WaterLogScreen());
+      await pumpApp(tester, state, testWaterLogScreen(state));
 
       // Chuyển sang nhập số tùy chỉnh bằng cách gõ vào ô text.
       final field = find.byType(TextField);
@@ -118,12 +105,12 @@ void main() {
       }
     });
 
-    testWidgets('AddWorkoutScreen chống double-tap Lưu và chặn NaN/Infinity/0', (tester) async {
+    testWidgets('WorkoutLogScreen chống double-tap Lưu và chặn NaN/Infinity/0', (tester) async {
       final slowRepo = _SlowWorkoutRepo();
       final state = await _makeReadyState(pack, repo: slowRepo);
       addTearDown(state.dispose);
 
-      await pumpApp(tester, state, const AddWorkoutScreen());
+      await pumpApp(tester, state, testWorkoutLogScreen(state));
 
       // Chọn hoạt động đầu tiên.
       await tester.tap(find.byType(RadioListTile<String>).first);
@@ -147,35 +134,6 @@ void main() {
 
       expect(state.todayWorkouts.length, 1);
       expect(state.todayWorkouts.single.minutes, 45);
-    });
-
-    testWidgets('AddWorkoutScreen nhả _saving trong finally nếu addWorkout ném ngoại lệ', (tester) async {
-      final state = _ThrowingWorkoutAppState(pack: pack, repo: InMemoryJournalRepository());
-      await state.start();
-      await state.completeFirstConsent(ageYears: 28, caution: false);
-      await state.saveOnboardingBodyProfile(
-        const Profile(ageYears: 28, sex: Sex.male, heightCm: 172, weightKg: 68, activityLevel: ActivityLevel.active),
-      );
-      addTearDown(state.dispose);
-
-      await pumpApp(tester, state, const AddWorkoutScreen());
-
-      await tester.tap(find.byType(RadioListTile<String>).first);
-      await tester.pumpAndSettle();
-
-      Object? caught;
-      await runZonedGuarded(() async {
-        await tester.tap(find.text('Lưu'));
-        await tester.pump();
-        // Khi đang chờ addWorkout, nút Lưu tạm thời khóa.
-        expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Lưu')).onPressed, isNull);
-        await tester.pump(const Duration(milliseconds: 50));
-      }, (e, _) => caught = e);
-      expect(caught, isA<StateError>());
-      await tester.pump();
-
-      // Nhờ try/finally, màn vẫn ở lại và nút Lưu được mở khóa lại.
-      expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Lưu')).onPressed, isNotNull);
     });
 
     testWidgets('FoodPortionScreen xóa trống hoặc nhập 0/NaN sẽ khóa nút Lưu thay vì lưu số cũ', (tester) async {

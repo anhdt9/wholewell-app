@@ -31,6 +31,10 @@ import 'package:wholewell/ui/food/widgets/edit_food_screen.dart';
 import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 import 'package:wholewell/ui/home_screen.dart';
+import 'package:wholewell/ui/log/view_models/water_log_view_model.dart';
+import 'package:wholewell/ui/log/view_models/workout_log_view_model.dart';
+import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
+import 'package:wholewell/ui/log/widgets/workout_log_screen.dart';
 import 'package:wholewell/ui/schedule/view_models/edit_schedule_view_model.dart';
 import 'package:wholewell/ui/schedule/view_models/today_doses_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/edit_schedule_screen.dart';
@@ -291,6 +295,25 @@ HomeScreen testHomeScreen(AppState state) => HomeScreen(
   diaryViewModel: testDiaryViewModel(state),
   supplementsViewModel: testSupplementsViewModel(state),
 );
+
+/// Màn Ghi nước, ViewModel đọc repository của [state]; tự hủy sau test.
+WaterLogScreen testWaterLogScreen(AppState state) {
+  final vm = WaterLogViewModel(journalDay: state.journalDayRepository, viewedDay: state.viewedDay);
+  addTearDown(vm.dispose);
+  return WaterLogScreen(viewModel: vm);
+}
+
+/// Màn Thêm buổi tập, ViewModel đọc repository của [state]; tự hủy sau test.
+WorkoutLogScreen testWorkoutLogScreen(AppState state) {
+  final vm = WorkoutLogViewModel(
+    journalDay: state.journalDayRepository,
+    viewedDay: state.viewedDay,
+    settings: state.settingsRepository,
+    pack: state.pack,
+  );
+  addTearDown(vm.dispose);
+  return WorkoutLogScreen(viewModel: vm);
+}
 
 /// Màn Thêm sản phẩm, ViewModel đọc repository và dịch vụ của [state]; tự hủy sau test.
 ScanProductScreen testScanProductScreen(AppState state) {

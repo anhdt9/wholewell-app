@@ -1,0 +1,152 @@
+// Ghi nước và Ghi buổi tập (PR 6.8a): ViewModel và màn, dùng bản giả repository. Luồng thật (nút nhanh trên Hôm nay,
+// sửa và vuốt xóa trong Nhật ký) nằm ở test/eligibility_caution_water_test.dart, test/batch1_audit_fixes_test.dart.
+import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/ui/log/view_models/water_log_view_model.dart';
+import 'package:wholewell/ui/log/view_models/workout_log_view_model.dart';
+import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
+import 'package:wholewell/ui/log/widgets/workout_log_screen.dart';
+
+import '../../../testing/fakes/fake_journal_day_repository.dart';
+import '../../../testing/fakes/fake_settings_repository.dart';
+import '../../helpers/pump_app.dart';
+
+final _now = DateTime(2026, 11, 29, 9, 30);
+
+WaterLogViewModel _water(FakeJournalDayRepository repo, {DateTime? day, WaterRecord? editing}) {
+  final vm = WaterLogViewModel(
+    journalDay: repo,
+    viewedDay: InMemoryViewedDayRepository(initialDay: day ?? _now),
+    editing: editing,
+  );
+  addTearDown(vm.dispose);
+  return vm;
+}
+
+WorkoutLogViewModel _workout(FakeJournalDayRepository repo, {WorkoutRecord? editing, SettingsData? settings}) {
+  final vm = WorkoutLogViewModel(
+    journalDay: repo,
+    viewedDay: InMemoryViewedDayRepository(initialDay: DateTime(2026, 11, 28)),
+    settings: FakeSettingsRepository(settings ?? SettingsData.empty),
+    pack: testPack,
+    editing: editing,
+  );
+  addTearDown(vm.dispose);
+  return vm;
+}
+
+void main() {
+  test('Ghi nước: lượng của lần gần nhất, giờ hiện tại khi xem hôm nay, 12:00 khi xem ngày khác; ghi trả mã', () async {
+    await withClock(Clock.fixed(_now), () async {
+      final repo = FakeJournalDayRepository()..lastWater = 330;
+      final today = _water(repo);
+      expect(today.loaded, isFalse);
+      await pumpEventQueue();
+      expect((today.loaded, today.initialMl, today.viewingToday), (true, 330.0, true));
+      expect(today.initialAt, DateTime(2026, 11, 29, 9, 30));
+
+      final past = _water(FakeJournalDayRepository(), day: DateTime(2026, 11, 27));
+      await pumpEventQueue();
+      expect((past.initialMl, past.viewingToday, past.initialAt), (250.0, false, DateTime(2026, 11, 27, 12)));
+
+      await today.save.execute((ml: 500, at: DateTime(2026, 11, 29, 8)));
+      expect((today.save.result! as Ok<int?>).value, 50);
+      await today.undoFor(50)();
+      await pumpEventQueue();
+      expect(repo.writes, ['water:add:500.0@08:00', 'water:delete:50']);
+      expect(WaterLogViewModel.validMl(5001), isFalse);
+      expect(WaterLogViewModel.validMl(double.nan), isFalse);
+    });
+  });
+
+  test('Sửa lần uống nước: lượng và giờ cũ; sửa, xóa', () async {
+    final repo = FakeJournalDayRepository();
+    final vm = _water(repo, editing: WaterRecord(7, DateTime(2026, 11, 28, 15, 10), 150));
+    expect((vm.loaded, vm.initialMl, vm.initialAt), (true, 150.0, DateTime(2026, 11, 28, 15, 10)));
+    await vm.save.execute((ml: 200, at: DateTime(2026, 11, 28, 15, 10)));
+    expect((vm.save.result! as Ok<int?>).value, isNull);
+    await vm.delete.execute();
+    expect(repo.writes, ['water:update:7:200.0@15:10', 'water:delete:7']);
+  });
+
+  test('Buổi tập: tìm hoạt động, calo theo hồ sơ, ghi vào ngày đang xem; sửa giữ giờ bắt đầu cũ', () async {
+    await withClock(Clock.fixed(_now), () async {
+      final repo = FakeJournalDayRepository();
+      final noProfile = _workout(repo);
+      final walk = noProfile.activities('').first;
+      expect(noProfile.kcal(walk, 30), isNull);
+      expect(noProfile.activities(walk.nameVi.toUpperCase()), contains(walk));
+
+      const profile = Profile(
+        ageYears: 30,
+        sex: Sex.male,
+        heightCm: 170,
+        weightKg: 70,
+        activityLevel: ActivityLevel.active,
+      );
+      final withProfile = _workout(repo, settings: const SettingsData(profile: profile));
+      expect(withProfile.kcal(walk, 30), greaterThan(0));
+
+      await withProfile.save.execute(WorkoutEntry(activityCode: walk.code, minutes: 45));
+      final edit = _workout(
+        repo,
+        editing: WorkoutRecord(
+          3,
+          DateTime(2026, 11, 20, 18, 5),
+          '2026-11-20',
+          WorkoutEntry(activityCode: walk.code, minutes: 30),
+        ),
+      );
+      await edit.save.execute(WorkoutEntry(activityCode: walk.code, minutes: 20));
+      expect(repo.writes, ['workout:add:${walk.code}:45.0@09:30', 'workout:update:3:${walk.code}:20.0@18:05']);
+    });
+  });
+
+  testWidgets('màn Ghi nước: lượng sai báo lỗi; lưu lỗi báo snack và ở lại', (tester) async {
+    final repo = FakeJournalDayRepository();
+    await pumpScreen(tester, WaterLogScreen(viewModel: _water(repo)));
+    expect(find.text('Ghi nước'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '6000');
+    await tester.tap(find.text('Lưu'));
+    await tester.pump();
+    expect(find.text('Nhập lượng nước từ 1 đến 5.000 ml.'), findsOneWidget);
+
+    repo.nextWriteError = const StorageException('đầy');
+    await tester.enterText(find.byType(TextField), '300');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+    expect(find.text('Ghi nước'), findsOneWidget);
+  });
+
+  testWidgets('màn Sửa buổi tập: xóa hỏi xác nhận; xóa lỗi báo snack và ở lại', (tester) async {
+    final repo = FakeJournalDayRepository()..nextDeleteError = const StorageException('lỗi');
+    final code = testPack.activities.keys.first;
+    final vm = _workout(
+      repo,
+      editing: WorkoutRecord(
+        3,
+        DateTime(2026, 11, 20, 18, 5),
+        '2026-11-20',
+        WorkoutEntry(activityCode: code, minutes: 30),
+      ),
+    );
+    await pumpScreen(tester, WorkoutLogScreen(viewModel: vm));
+    expect(find.text('Sửa buổi tập'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Xóa khỏi nhật ký'));
+    await tester.pumpAndSettle();
+    expect(find.text('Xóa buổi tập?'), findsOneWidget);
+    await tester.tap(find.text('Xóa'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+    expect(find.text('Sửa buổi tập'), findsOneWidget);
+  });
+}

@@ -2355,5 +2355,111 @@
   "doseNoLines": "Nhập ít nhất một chất.",
   "@doseNoLines": {
     "description": "Ghi một lần: chưa có chất."
+  },
+  "waterLogTitle": "Ghi nước",
+  "@waterLogTitle": {
+    "description": "Ghi nước: tiêu đề."
+  },
+  "waterEditTitle": "Sửa lần uống nước",
+  "@waterEditTitle": {
+    "description": "Sửa lần uống nước: tiêu đề."
+  },
+  "waterLoggingFor": "Đang ghi cho {day}/{month}",
+  "@waterLoggingFor": {
+    "description": "Ghi nước: ngày đang xem không phải hôm nay.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "waterQuickPick": "Chọn nhanh",
+  "@waterQuickPick": {
+    "description": "Ghi nước: nhóm chọn nhanh."
+  },
+  "waterPresetMl": "{ml} ml",
+  "@waterPresetMl": {
+    "description": "Ghi nước: một lượng chọn nhanh.",
+    "placeholders": {
+      "ml": {
+        "type": "int"
+      }
+    }
+  },
+  "waterOtherAmount": "Số khác",
+  "@waterOtherAmount": {
+    "description": "Ghi nước: ô lượng khác."
+  },
+  "waterTime": "Giờ",
+  "@waterTime": {
+    "description": "Ghi nước: dòng giờ."
+  },
+  "waterInvalid": "Nhập lượng nước từ 1 đến 5.000 ml.",
+  "@waterInvalid": {
+    "description": "Ghi nước: lỗi lượng."
+  },
+  "waterDeleteConfirm": "Xóa lần uống {ml} ml khỏi nhật ký?",
+  "@waterDeleteConfirm": {
+    "description": "Sửa lần uống nước: hỏi xóa.",
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFromDiary": "Xóa khỏi nhật ký",
+  "@removeFromDiary": {
+    "description": "Nút xóa một mục khỏi nhật ký."
+  },
+  "workoutAddTitle": "Thêm buổi tập",
+  "@workoutAddTitle": {
+    "description": "Thêm buổi tập: tiêu đề."
+  },
+  "workoutEditTitle": "Sửa buổi tập",
+  "@workoutEditTitle": {
+    "description": "Sửa buổi tập: tiêu đề."
+  },
+  "workoutDeleteTitle": "Xóa buổi tập?",
+  "@workoutDeleteTitle": {
+    "description": "Sửa buổi tập: hỏi xóa."
+  },
+  "workoutDeleteBody": "Buổi tập này sẽ bị xóa khỏi nhật ký.",
+  "@workoutDeleteBody": {
+    "description": "Sửa buổi tập: hỏi xóa."
+  },
+  "workoutSearch": "Tìm hoạt động",
+  "@workoutSearch": {
+    "description": "Thêm buổi tập: ô tìm."
+  },
+  "workoutMinutes": "Phút",
+  "@workoutMinutes": {
+    "description": "Thêm buổi tập: ô phút."
+  },
+  "workoutSummary": "{name}: MET {met}, khoảng {kcal} kcal",
+  "@workoutSummary": {
+    "description": "Thêm buổi tập: hoạt động đã chọn.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "met": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutMet": "MET {met}",
+  "@workoutMet": {
+    "description": "Thêm buổi tập: MET của hoạt động.",
+    "placeholders": {
+      "met": {
+        "type": "String"
+      }
+    }
   }
 }

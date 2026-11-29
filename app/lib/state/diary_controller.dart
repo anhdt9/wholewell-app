@@ -473,13 +473,6 @@ class DiaryController extends ChangeNotifier {
 
   Future<int?> quickAddWater({DateTime? now}) => addWater(defaultWaterAt(now), _lastWaterMl);
 
-  Future<bool> updateWater(int id, {required DateTime at, required double ml}) async =>
-      (await _write((repo) async {
-        await _own(() => repo.updateWater(id, at: at, ml: ml));
-        return true;
-      })) ??
-      false;
-
   Future<bool> deleteWater(int id) async =>
       (await _write((repo) async {
         await _own(() => repo.deleteWater(id));
@@ -1108,12 +1101,6 @@ class DiaryController extends ChangeNotifier {
   }
 
   Future<void> addWorkout(WorkoutEntry w) => _write((repo) => _own(() => repo.addWorkout(atNow(), w)));
-
-  Future<void> addWorkoutAt(DateTime startAt, WorkoutEntry w) =>
-      _write((repo) => _own(() => repo.addWorkout(startAt, w)));
-
-  Future<void> updateWorkout(int id, DateTime startAt, WorkoutEntry w) =>
-      _write((repo) => _own(() => repo.updateWorkout(id, startAt, w)));
 
   Future<void> deleteWorkout(int id) => _write((repo) => _own(() => repo.deleteWorkout(id)));
 

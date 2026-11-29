@@ -3,6 +3,7 @@ library;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart' show WorkoutEntry;
 import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
 
@@ -71,6 +72,50 @@ class FakeJournalDayRepository implements JournalDayRepository {
       workouts7: d.workouts7,
     );
   });
+
+  /// Lần ghi nước, buổi tập đã nhận (`water:add:250.0@08:30`, `workout:update:3:walk:30.0`).
+  final writes = <String>[];
+
+  /// Lỗi trả cho lần ghi kế tiếp (nước, buổi tập).
+  Exception? nextWriteError;
+
+  /// Lượng của lần ghi nước gần nhất.
+  double? lastWater;
+
+  int _nextWaterId = 50;
+
+  static String _hhmm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  Result<T> _write<T>(String call, T value) {
+    final e = nextWriteError;
+    if (e != null) {
+      nextWriteError = null;
+      return Result.error(e);
+    }
+    writes.add(call);
+    return Result.ok(value);
+  }
+
+  @override
+  Future<Result<int>> addWater(DateTime at, double ml) async => _write('water:add:$ml@${_hhmm(at)}', _nextWaterId++);
+
+  @override
+  Future<Result<void>> updateWater(int id, {required DateTime at, required double ml}) async =>
+      _write('water:update:$id:$ml@${_hhmm(at)}', null);
+
+  @override
+  Future<Result<void>> deleteWater(int id) async => _write('water:delete:$id', null);
+
+  @override
+  Future<Result<double?>> lastWaterMl() async => Result.ok(lastWater);
+
+  @override
+  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout) async =>
+      _write('workout:add:${workout.activityCode}:${workout.minutes}@${_hhmm(startAt)}', null);
+
+  @override
+  Future<Result<void>> updateWorkout(int id, DateTime startAt, WorkoutEntry workout) async =>
+      _write('workout:update:$id:${workout.activityCode}:${workout.minutes}@${_hhmm(startAt)}', null);
 
   Result<void> _delete(String kind, int id, DayJournalData Function(DayJournalData) without) {
     final e = nextDeleteError;

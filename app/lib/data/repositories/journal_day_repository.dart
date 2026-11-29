@@ -117,6 +117,21 @@ abstract interface class JournalDayRepository {
   /// Xóa một buổi tập.
   Future<Result<void>> deleteWorkout(int id);
 
+  /// Ghi một lần uống nước; trả mã của nó (để hoàn tác).
+  Future<Result<int>> addWater(DateTime at, double ml);
+
+  Future<Result<void>> updateWater(int id, {required DateTime at, required double ml});
+
+  Future<Result<void>> deleteWater(int id);
+
+  /// Lượng nước của lần ghi gần nhất (đọc một lần); null khi chưa ghi lần nào.
+  Future<Result<double?>> lastWaterMl();
+
+  /// Ghi một buổi tập bắt đầu lúc [startAt].
+  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout);
+
+  Future<Result<void>> updateWorkout(int id, DateTime startAt, WorkoutEntry workout);
+
   Future<void> dispose();
 }
 
@@ -144,6 +159,35 @@ class CachedJournalDayRepository implements JournalDayRepository {
 
   @override
   Future<Result<void>> deleteWorkout(int id) => writeJournal(_db, (j) => j.deleteWorkout(id));
+
+  @override
+  Future<Result<int>> addWater(DateTime at, double ml) => writeJournal(_db, (j) => j.addWater(at, ml));
+
+  @override
+  Future<Result<void>> updateWater(int id, {required DateTime at, required double ml}) =>
+      writeJournal(_db, (j) => j.updateWater(id, at: at, ml: ml));
+
+  @override
+  Future<Result<void>> deleteWater(int id) => writeJournal(_db, (j) => j.deleteWater(id));
+
+  @override
+  Future<Result<double?>> lastWaterMl() async {
+    final j = _db.journal;
+    if (j == null) return const Result.ok(null);
+    try {
+      return Result.ok(await j.lastWaterMl());
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
+  }
+
+  @override
+  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout) =>
+      writeJournal(_db, (j) => j.addWorkout(startAt, workout));
+
+  @override
+  Future<Result<void>> updateWorkout(int id, DateTime startAt, WorkoutEntry workout) =>
+      writeJournal(_db, (j) => j.updateWorkout(id, startAt, workout));
 
   @override
   Future<void> dispose() => _cache.dispose();
