@@ -1,9 +1,11 @@
+import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../backup_restore_screen.dart';
+import '../../../routing/app_router.dart';
+import '../../core/date_time_format.dart';
 import '../../day_times_screen.dart';
 import '../../design_system/tokens.dart';
 import '../../notification_settings_screen.dart';
@@ -114,7 +116,7 @@ class _MeScreenState extends State<MeScreen> {
                   icon: LucideIcons.databaseBackup,
                   title: l10n.meBackup,
                   subtitle: lastBackup == null ? l10n.meBackupNever : l10n.meBackupLast(fmtBackupDateTime(lastBackup)),
-                  onTap: () => push(const BackupRestoreScreen()),
+                  onTap: () => context.push<void>(AppRoutes.backup),
                 ),
               ],
             ),

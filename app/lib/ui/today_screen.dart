@@ -14,7 +14,7 @@ import '../state/diary_controller.dart';
 import 'add_food_screen.dart';
 import 'common/common_widgets.dart';
 import 'day_times_screen.dart';
-import 'drive_backup_screens.dart';
+import 'common/legacy_pending_drive_delete_card.dart';
 import 'labels.dart';
 import 'nutrient_detail_screen.dart';
 import 'profile_screen.dart';
@@ -71,7 +71,10 @@ class _TodayScreenState extends State<TodayScreen> {
           const SizedBox(height: AppSpacing.md),
         ],
         if (state.caution) ...[const SafetyNote(message: cautionBannerMessage), const SizedBox(height: AppSpacing.md)],
-        if (state.drivePendingDeleteActive) ...[const PendingDriveDeleteCard(), const SizedBox(height: AppSpacing.md)],
+        if (state.drivePendingDeleteActive) ...[
+          legacyPendingDriveDeleteCard(state),
+          const SizedBox(height: AppSpacing.md),
+        ],
         if (activeNotices.isNotEmpty) ...[
           CollapsibleScheduleNote(
             messages: [for (final n in activeNotices) n.messageVi],

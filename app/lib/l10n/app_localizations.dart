@@ -276,6 +276,510 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.'**
   String get displayShowTipCardHint;
+
+  /// Nút hủy chung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy'**
+  String get cancelAction;
+
+  /// Nút hiện mật khẩu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện'**
+  String get showAction;
+
+  /// Nút ẩn mật khẩu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn'**
+  String get hideAction;
+
+  /// Hộp thoại ngắt Drive: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngắt kết nối Google Drive?'**
+  String get backupDisconnectTitle;
+
+  /// Hộp thoại ngắt Drive: nội dung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản Google sẽ được ngắt khỏi WholeWell trên máy này.'**
+  String get backupDisconnectBody;
+
+  /// Hộp thoại ngắt Drive: ô chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa cả bản sao lưu trên Google Drive'**
+  String get backupDisconnectDeleteRemote;
+
+  /// Hộp thoại ngắt Drive: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngắt kết nối'**
+  String get backupDisconnectAction;
+
+  /// Snack sau khi ngắt Drive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ngắt kết nối Google Drive.'**
+  String get backupDisconnected;
+
+  /// Chưa xóa được bản trên Drive (mất mạng).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xóa được bản trên Google Drive. App sẽ thử lại khi có mạng.'**
+  String get backupDrivePendingDelete;
+
+  /// Email tài khoản Google.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản: {email}'**
+  String backupDriveAccount(String email);
+
+  /// Chưa có bản sao lưu Drive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa sao lưu lên Drive'**
+  String get backupDriveNever;
+
+  /// Màn Sao lưu: giới thiệu Drive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu gửi lên thư mục ẩn (appDataFolder) trên Google Drive ở dạng đã mã hóa.'**
+  String get backupDriveIntro;
+
+  /// Màn Sao lưu: tiêu đề phần tệp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp mã hóa trên máy'**
+  String get backupFileHeader;
+
+  /// Màn Sao lưu: giới thiệu tệp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất ra tệp .wwbackup để tự giữ hoặc chép sang máy khác.'**
+  String get backupFileIntro;
+
+  /// Màn Sao lưu: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tệp sao lưu'**
+  String get backupCreateFile;
+
+  /// Màn Sao lưu: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục từ tệp'**
+  String get backupRestoreFile;
+
+  /// Màn Sao lưu: tiêu đề phần Drive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Google Drive (tùy chọn)'**
+  String get backupDriveHeader;
+
+  /// Màn Sao lưu: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối Google Drive'**
+  String get backupConnectDrive;
+
+  /// Màn Sao lưu: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu lên Drive'**
+  String get backupToDrive;
+
+  /// Màn Sao lưu: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục từ Drive'**
+  String get backupRestoreDrive;
+
+  /// Màn Sao lưu: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngắt kết nối Google Drive'**
+  String get backupDisconnectDrive;
+
+  /// Phần chọn khóa: lưu ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp.'**
+  String get backupSecretNotice;
+
+  /// Phần chọn khóa: lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu tối thiểu 8 ký tự.'**
+  String get backupPasswordTooShort;
+
+  /// Phần chọn khóa: lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu nhập lại chưa khớp.'**
+  String get backupPasswordMismatch;
+
+  /// Snack sau khi sao chép mã.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép mã khôi phục.'**
+  String get backupKeyCopied;
+
+  /// Phần chọn khóa: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách bảo vệ'**
+  String get backupProtectionHeader;
+
+  /// Phần chọn khóa: lựa chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã khôi phục 24 ký tự'**
+  String get backupModeRecoveryKey;
+
+  /// Phần chọn khóa: lựa chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự đặt mật khẩu'**
+  String get backupModePassword;
+
+  /// Phần chọn khóa: nút sao chép mã.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép'**
+  String get backupCopy;
+
+  /// Phần chọn khóa: ô xác nhận.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi đã lưu mã này ở nơi an toàn.'**
+  String get backupKeySavedConfirm;
+
+  /// Phần chọn khóa: ô nhập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu (tối thiểu 8 ký tự)'**
+  String get backupPasswordLabel;
+
+  /// Phần chọn khóa: ô nhập lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lại mật khẩu'**
+  String get backupPasswordConfirmLabel;
+
+  /// Màn Tạo tệp sao lưu: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tệp sao lưu mã hóa'**
+  String get backupCreateFileTitle;
+
+  /// Màn Tạo tệp sao lưu: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nơi lưu tệp'**
+  String get backupChooseLocation;
+
+  /// Màn Tạo tệp sao lưu: đang chạy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mã hóa bản sao lưu...'**
+  String get backupEncrypting;
+
+  /// Màn Tạo tệp sao lưu: chưa lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được tệp sao lưu.'**
+  String get backupFileNotSaved;
+
+  /// Snack sau khi lưu tệp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu bản sao lưu mã hóa.'**
+  String get backupFileSaved;
+
+  /// Khôi phục xong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã khôi phục dữ liệu.'**
+  String get restoreSucceeded;
+
+  /// Khôi phục: sai mã hoặc tệp hỏng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã khôi phục không đúng hoặc tệp đã bị hỏng.'**
+  String get restoreWrongSecret;
+
+  /// Khôi phục: cần cập nhật app.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp sao lưu được tạo bởi phiên bản WholeWell mới hơn. Hãy cập nhật app trước khi khôi phục.'**
+  String get restoreNeedsUpdate;
+
+  /// Khôi phục: lỗi khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa khôi phục được dữ liệu. Thử lại.'**
+  String get restoreFailed;
+
+  /// Khôi phục: không đọc được tệp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được tệp sao lưu.'**
+  String get restoreFileReadFailed;
+
+  /// Hộp thoại thay dữ liệu: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay dữ liệu hiện tại?'**
+  String get restoreReplaceTitle;
+
+  /// Hộp thoại thay dữ liệu: nội dung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu hiện tại trên máy này sẽ được thay bằng bản sao lưu. Tiếp tục?'**
+  String get restoreReplaceBody;
+
+  /// Nút khôi phục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục'**
+  String get restoreAction;
+
+  /// Màn khôi phục từ tệp và sheet chọn nguồn: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục từ bản sao lưu'**
+  String get restoreTitle;
+
+  /// Màn khôi phục từ tệp: hướng dẫn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tệp .wwbackup và nhập mã khôi phục hoặc mật khẩu.'**
+  String get restoreFileIntro;
+
+  /// Màn khôi phục từ tệp: tên tệp đã chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp: {name}'**
+  String restoreFileName(String name);
+
+  /// Màn khôi phục từ tệp: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tệp sao lưu'**
+  String get restorePickFile;
+
+  /// Ô nhập mã khôi phục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã khôi phục / mật khẩu'**
+  String get restoreSecretLabel;
+
+  /// Lưu ý khi đã có dữ liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục sẽ thay dữ liệu hiện tại trên máy này.'**
+  String get restoreReplaceNotice;
+
+  /// Màn khôi phục từ tệp: đang chạy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang giải mã và kiểm tra...'**
+  String get restoreDecrypting;
+
+  /// Sheet chọn nguồn khôi phục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ tệp trên máy (.wwbackup)'**
+  String get restorePickerFile;
+
+  /// Sheet chọn nguồn khôi phục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ Google Drive'**
+  String get restorePickerDrive;
+
+  /// Thẻ chờ xóa Drive: hết phiên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xóa được bản trên Google Drive do hết phiên đăng nhập.'**
+  String get pendingDeleteReauth;
+
+  /// Thẻ chờ xóa Drive: hướng dẫn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có thể đăng nhập lại để xóa hoặc vào Google Drive → Cài đặt → Quản lý ứng dụng.'**
+  String get pendingDeleteHint;
+
+  /// Thẻ chờ xóa Drive: thử lại lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xóa được bản trên Google Drive. Kiểm tra mạng hoặc thử lại.'**
+  String get pendingDeleteRetryFailed;
+
+  /// Thẻ chờ xóa Drive: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để xóa'**
+  String get pendingDeleteSignIn;
+
+  /// Thẻ chờ xóa Drive: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tự xóa / Bỏ qua'**
+  String get pendingDeleteDismiss;
+
+  /// Màn đồng ý Drive: lỗi lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được đồng ý. Thử lại.'**
+  String get driveConsentSaveFailed;
+
+  /// Lỗi mạng khi dùng Drive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa kết nối được Google Drive. Kiểm tra mạng và thử lại.'**
+  String get driveConnectFailed;
+
+  /// Màn đồng ý Drive: đăng nhập lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đăng nhập được Google Drive. Kiểm tra tài khoản Google hoặc thử lại.'**
+  String get driveSignInFailed;
+
+  /// Màn đồng ý Drive: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu Google Drive'**
+  String get driveConsentTitle;
+
+  /// Màn đồng ý Drive: giới thiệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu trên máy được mã hóa bằng mã do chỉ bạn giữ trước khi tải lên thư mục ẩn của app trên Google Drive.'**
+  String get driveConsentIntro;
+
+  /// Màn đồng ý Drive: ý 1.
+  ///
+  /// In vi, this message translates to:
+  /// **'• App chỉ truy cập thư mục ẩn riêng, không đọc tệp khác trên Drive của bạn.'**
+  String get driveConsentPoint1;
+
+  /// Màn đồng ý Drive: ý 2.
+  ///
+  /// In vi, this message translates to:
+  /// **'• Google và WholeWell không đọc được nội dung nếu không có mã khôi phục.'**
+  String get driveConsentPoint2;
+
+  /// Màn đồng ý Drive: ý 3.
+  ///
+  /// In vi, this message translates to:
+  /// **'• Bạn có thể tắt và xóa bản sao lưu bất cứ lúc nào trong Quyền riêng tư.'**
+  String get driveConsentPoint3;
+
+  /// Màn đồng ý Drive: ô đồng ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi hiểu và đồng ý bật sao lưu qua Google Drive.'**
+  String get driveConsentAgree;
+
+  /// Màn đồng ý Drive: đang chạy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kết nối Google...'**
+  String get driveConnecting;
+
+  /// Màn đồng ý Drive: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục với Google'**
+  String get driveContinue;
+
+  /// Màn sao lưu Drive: lưu ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ tối đa 3 bản gần nhất trên Drive. Khóa bản sao lưu chỉ bạn giữ; quên mã sẽ không mở lại được.'**
+  String get driveBackupNotice;
+
+  /// Màn sao lưu Drive: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu lên Google Drive'**
+  String get driveBackupTitle;
+
+  /// Màn sao lưu Drive: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải bản sao lưu lên'**
+  String get driveUpload;
+
+  /// Màn sao lưu Drive: đang chạy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mã hóa và tải lên Drive...'**
+  String get driveUploading;
+
+  /// Màn sao lưu Drive: lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được bản sao lưu lên Google Drive. Kiểm tra mạng và thử lại.'**
+  String get driveUploadFailed;
+
+  /// Snack sau khi sao lưu Drive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao lưu lên Google Drive.'**
+  String get driveUploaded;
+
+  /// Màn khôi phục Drive: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục từ Google Drive'**
+  String get driveRestoreTitle;
+
+  /// Màn khôi phục Drive: chưa đăng nhập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập tài khoản Google đã dùng để sao lưu dữ liệu.'**
+  String get driveRestoreSignInHint;
+
+  /// Màn khôi phục Drive: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập Google'**
+  String get driveSignIn;
+
+  /// Màn khôi phục Drive: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tài khoản'**
+  String get driveSwitchAccount;
+
+  /// Màn khôi phục Drive: danh sách trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bản sao lưu nào trên tài khoản Google này.'**
+  String get driveNoBackups;
+
+  /// Màn khôi phục Drive: tiêu đề danh sách.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn bản sao lưu'**
+  String get driveChooseBackup;
+
+  /// Màn khôi phục Drive: một bản sao lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time} ({sizeKb} KB)'**
+  String driveBackupItem(String time, int sizeKb);
+
+  /// Màn khôi phục Drive: đang chạy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải và giải mã...'**
+  String get driveDownloading;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

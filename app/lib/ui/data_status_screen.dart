@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state/app_scope.dart';
 import '../state/app_state.dart';
-import 'drive_backup_screens.dart';
+import '../routing/app_router.dart';
+import 'backup/widgets/restore_source_picker.dart';
 
 /// Màn chặn khi CSDL chưa mở được (thiết kế tổng thể, mục Trạng thái, dòng "Toàn app").
 class DataStatusScreen extends StatelessWidget {
@@ -13,7 +14,9 @@ class DataStatusScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final restore = FilledButton.tonal(
-      onPressed: state.canRestoreFromFile ? () => showRestoreSourcePicker(context, hasExistingData: false) : null,
+      onPressed: state.canRestoreFromFile
+          ? () => showRestoreSourcePicker(context, base: AppRoutes.status(status))
+          : null,
       child: const Text('Khôi phục từ bản sao lưu'),
     );
     final retry = FilledButton(onPressed: state.start, child: const Text('Thử lại'));

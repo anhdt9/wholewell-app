@@ -14,6 +14,7 @@ import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/custom_food_repository.dart';
+import '../data/repositories/backup_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
@@ -22,6 +23,7 @@ import '../platform/backup_provider.dart';
 import '../platform/label_scanner.dart';
 import '../platform/notification_scheduler.dart';
 import '../platform/perf_probe.dart';
+import 'app_state_backup_repository.dart';
 import 'db_session_controller.dart';
 import 'diary_controller.dart';
 
@@ -159,6 +161,9 @@ class AppState extends ChangeNotifier {
   late final SupplementRepository supplementRepository = CachedSupplementRepository(journalDb);
   late final CustomFoodRepository customFoodRepository = CachedCustomFoodRepository(journalDb);
   late final SettingsRepository settingsRepository = CachedSettingsRepository(journalDb);
+
+  /// Sao lưu tệp và Drive (PR 6.2): lớp chuyển tiếp gọi lại `AppState` tới PR 6.9.
+  late final BackupRepository backupRepository = AppStateBackupRepository(this);
 
   DataStatus get status => session.status;
   SessionStage get stage => session.stage;

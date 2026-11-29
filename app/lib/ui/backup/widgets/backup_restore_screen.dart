@@ -1,0 +1,177 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../../routing/app_router.dart';
+import '../../common/common_widgets.dart';
+import '../../core/date_time_format.dart';
+import '../view_models/backup_view_model.dart';
+import 'backup_texts.dart';
+import 'pending_drive_delete_card.dart';
+
+/// Màn Sao lưu và khôi phục (`Tôi -> Sao lưu và khôi phục`, route `/backup`).
+class BackupRestoreScreen extends StatefulWidget {
+  const BackupRestoreScreen({super.key, required this.viewModel});
+
+  final BackupViewModel viewModel;
+
+  @override
+  State<BackupRestoreScreen> createState() => _BackupRestoreScreenState();
+}
+
+class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
+  bool _busy = false;
+
+  Future<void> _disconnectDrive() async {
+    final l10n = AppLocalizations.of(context);
+    var deleteRemote = false;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final cs = Theme.of(ctx).colorScheme;
+          return AlertDialog(
+            title: Text(l10n.backupDisconnectTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.backupDisconnectBody),
+                const SizedBox(height: 8),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: deleteRemote,
+                  onChanged: (v) => setDialogState(() => deleteRemote = v ?? false),
+                  title: Text(l10n.backupDisconnectDeleteRemote),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancelAction)),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: cs.error, foregroundColor: cs.onError),
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: Text(l10n.backupDisconnectAction),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      final command = widget.viewModel.disconnectDrive;
+      await command.execute(deleteRemote);
+      if (!mounted) return;
+      final cleared = okValue(command) ?? false;
+      AppFeedback.showSnack(
+        context,
+        !deleteRemote || cleared ? l10n.backupDisconnected : l10n.backupDrivePendingDelete,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<bool> _retryPendingDelete() async {
+    final command = widget.viewModel.resolvePendingDriveDelete;
+    await command.execute(true);
+    return okValue(command) ?? false;
+  }
+
+  Future<void> _dismissPendingDelete() => widget.viewModel.resolvePendingDriveDelete.execute(false);
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = widget.viewModel;
+    final l10n = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.meBackup)),
+      body: ListenableBuilder(
+        listenable: vm,
+        builder: (context, _) {
+          final last = vm.lastFileBackupAt;
+          final statusText = last == null ? l10n.meBackupNever : l10n.meBackupLast(fmtBackupDateTime(last));
+          final lastDrive = vm.lastDriveBackupAt;
+          final driveEmail = vm.driveAccount?.email;
+          final driveStatus = vm.driveEnabled
+              ? [
+                  if (driveEmail != null) l10n.backupDriveAccount(driveEmail),
+                  lastDrive == null ? l10n.backupDriveNever : l10n.meBackupLast(fmtBackupDateTime(lastDrive)),
+                ].join(' · ')
+              : l10n.backupDriveIntro;
+          final canBackup = vm.canBackupToFile && !_busy;
+          final canRestore = vm.canRestoreFromFile && !_busy;
+
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (vm.pendingDriveDelete) ...[
+                PendingDriveDeleteCard(
+                  needsReauth: vm.pendingDriveDeleteNeedsReauth,
+                  onRetry: _retryPendingDelete,
+                  onDismiss: _dismissPendingDelete,
+                ),
+                const SizedBox(height: 16),
+              ],
+              Text(l10n.backupFileHeader, style: t.titleMedium),
+              const SizedBox(height: 6),
+              Text(l10n.backupFileIntro, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+              const SizedBox(height: 6),
+              Text(statusText, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              const SizedBox(height: 16),
+              FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                onPressed: canBackup ? () => context.push<void>(AppRoutes.backupCreate) : null,
+                child: Text(l10n.backupCreateFile),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                onPressed: canRestore ? () => context.push<void>(AppRoutes.restoreFile(AppRoutes.backup)) : null,
+                child: Text(l10n.backupRestoreFile),
+              ),
+              const Divider(height: 32),
+              Text(l10n.backupDriveHeader, style: t.titleMedium),
+              const SizedBox(height: 6),
+              Text(driveStatus, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+              const SizedBox(height: 16),
+              if (!vm.driveEnabled)
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  onPressed: canBackup ? () => context.push<void>(AppRoutes.backupDriveConsent) : null,
+                  child: Text(l10n.backupConnectDrive),
+                )
+              else
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  onPressed: canBackup ? () => context.push<void>(AppRoutes.backupDriveCreate) : null,
+                  child: Text(l10n.backupToDrive),
+                ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                onPressed: canRestore ? () => context.push<void>(AppRoutes.restoreDrive(AppRoutes.backup)) : null,
+                child: Text(l10n.backupRestoreDrive),
+              ),
+              if (vm.driveEnabled) ...[
+                const SizedBox(height: 6),
+                TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: cs.error),
+                  onPressed: _busy ? null : _disconnectDrive,
+                  child: Text(l10n.backupDisconnectDrive),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

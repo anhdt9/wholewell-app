@@ -165,5 +165,359 @@
   "displayShowTipCardHint": "Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.",
   "@displayShowTipCardHint": {
     "description": "Màn Hiển thị: giải thích công tắc thẻ Bạn có biết."
+  },
+  "cancelAction": "Hủy",
+  "@cancelAction": {
+    "description": "Nút hủy chung."
+  },
+  "showAction": "Hiện",
+  "@showAction": {
+    "description": "Nút hiện mật khẩu."
+  },
+  "hideAction": "Ẩn",
+  "@hideAction": {
+    "description": "Nút ẩn mật khẩu."
+  },
+  "backupDisconnectTitle": "Ngắt kết nối Google Drive?",
+  "@backupDisconnectTitle": {
+    "description": "Hộp thoại ngắt Drive: tiêu đề."
+  },
+  "backupDisconnectBody": "Tài khoản Google sẽ được ngắt khỏi WholeWell trên máy này.",
+  "@backupDisconnectBody": {
+    "description": "Hộp thoại ngắt Drive: nội dung."
+  },
+  "backupDisconnectDeleteRemote": "Xóa cả bản sao lưu trên Google Drive",
+  "@backupDisconnectDeleteRemote": {
+    "description": "Hộp thoại ngắt Drive: ô chọn."
+  },
+  "backupDisconnectAction": "Ngắt kết nối",
+  "@backupDisconnectAction": {
+    "description": "Hộp thoại ngắt Drive: nút."
+  },
+  "backupDisconnected": "Đã ngắt kết nối Google Drive.",
+  "@backupDisconnected": {
+    "description": "Snack sau khi ngắt Drive."
+  },
+  "backupDrivePendingDelete": "Chưa xóa được bản trên Google Drive. App sẽ thử lại khi có mạng.",
+  "@backupDrivePendingDelete": {
+    "description": "Chưa xóa được bản trên Drive (mất mạng)."
+  },
+  "backupDriveAccount": "Tài khoản: {email}",
+  "@backupDriveAccount": {
+    "description": "Email tài khoản Google.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "backupDriveNever": "Chưa sao lưu lên Drive",
+  "@backupDriveNever": {
+    "description": "Chưa có bản sao lưu Drive."
+  },
+  "backupDriveIntro": "Dữ liệu gửi lên thư mục ẩn (appDataFolder) trên Google Drive ở dạng đã mã hóa.",
+  "@backupDriveIntro": {
+    "description": "Màn Sao lưu: giới thiệu Drive."
+  },
+  "backupFileHeader": "Tệp mã hóa trên máy",
+  "@backupFileHeader": {
+    "description": "Màn Sao lưu: tiêu đề phần tệp."
+  },
+  "backupFileIntro": "Xuất ra tệp .wwbackup để tự giữ hoặc chép sang máy khác.",
+  "@backupFileIntro": {
+    "description": "Màn Sao lưu: giới thiệu tệp."
+  },
+  "backupCreateFile": "Tạo tệp sao lưu",
+  "@backupCreateFile": {
+    "description": "Màn Sao lưu: nút."
+  },
+  "backupRestoreFile": "Khôi phục từ tệp",
+  "@backupRestoreFile": {
+    "description": "Màn Sao lưu: nút."
+  },
+  "backupDriveHeader": "Google Drive (tùy chọn)",
+  "@backupDriveHeader": {
+    "description": "Màn Sao lưu: tiêu đề phần Drive."
+  },
+  "backupConnectDrive": "Kết nối Google Drive",
+  "@backupConnectDrive": {
+    "description": "Màn Sao lưu: nút."
+  },
+  "backupToDrive": "Sao lưu lên Drive",
+  "@backupToDrive": {
+    "description": "Màn Sao lưu: nút."
+  },
+  "backupRestoreDrive": "Khôi phục từ Drive",
+  "@backupRestoreDrive": {
+    "description": "Màn Sao lưu: nút."
+  },
+  "backupDisconnectDrive": "Ngắt kết nối Google Drive",
+  "@backupDisconnectDrive": {
+    "description": "Màn Sao lưu: nút."
+  },
+  "backupSecretNotice": "Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp.",
+  "@backupSecretNotice": {
+    "description": "Phần chọn khóa: lưu ý."
+  },
+  "backupPasswordTooShort": "Mật khẩu tối thiểu 8 ký tự.",
+  "@backupPasswordTooShort": {
+    "description": "Phần chọn khóa: lỗi."
+  },
+  "backupPasswordMismatch": "Mật khẩu nhập lại chưa khớp.",
+  "@backupPasswordMismatch": {
+    "description": "Phần chọn khóa: lỗi."
+  },
+  "backupKeyCopied": "Đã sao chép mã khôi phục.",
+  "@backupKeyCopied": {
+    "description": "Snack sau khi sao chép mã."
+  },
+  "backupProtectionHeader": "Cách bảo vệ",
+  "@backupProtectionHeader": {
+    "description": "Phần chọn khóa: tiêu đề."
+  },
+  "backupModeRecoveryKey": "Mã khôi phục 24 ký tự",
+  "@backupModeRecoveryKey": {
+    "description": "Phần chọn khóa: lựa chọn."
+  },
+  "backupModePassword": "Tự đặt mật khẩu",
+  "@backupModePassword": {
+    "description": "Phần chọn khóa: lựa chọn."
+  },
+  "backupCopy": "Sao chép",
+  "@backupCopy": {
+    "description": "Phần chọn khóa: nút sao chép mã."
+  },
+  "backupKeySavedConfirm": "Tôi đã lưu mã này ở nơi an toàn.",
+  "@backupKeySavedConfirm": {
+    "description": "Phần chọn khóa: ô xác nhận."
+  },
+  "backupPasswordLabel": "Mật khẩu (tối thiểu 8 ký tự)",
+  "@backupPasswordLabel": {
+    "description": "Phần chọn khóa: ô nhập."
+  },
+  "backupPasswordConfirmLabel": "Nhập lại mật khẩu",
+  "@backupPasswordConfirmLabel": {
+    "description": "Phần chọn khóa: ô nhập lại."
+  },
+  "backupCreateFileTitle": "Tạo tệp sao lưu mã hóa",
+  "@backupCreateFileTitle": {
+    "description": "Màn Tạo tệp sao lưu: tiêu đề."
+  },
+  "backupChooseLocation": "Chọn nơi lưu tệp",
+  "@backupChooseLocation": {
+    "description": "Màn Tạo tệp sao lưu: nút."
+  },
+  "backupEncrypting": "Đang mã hóa bản sao lưu...",
+  "@backupEncrypting": {
+    "description": "Màn Tạo tệp sao lưu: đang chạy."
+  },
+  "backupFileNotSaved": "Chưa lưu được tệp sao lưu.",
+  "@backupFileNotSaved": {
+    "description": "Màn Tạo tệp sao lưu: chưa lưu."
+  },
+  "backupFileSaved": "Đã lưu bản sao lưu mã hóa.",
+  "@backupFileSaved": {
+    "description": "Snack sau khi lưu tệp."
+  },
+  "restoreSucceeded": "Đã khôi phục dữ liệu.",
+  "@restoreSucceeded": {
+    "description": "Khôi phục xong."
+  },
+  "restoreWrongSecret": "Mã khôi phục không đúng hoặc tệp đã bị hỏng.",
+  "@restoreWrongSecret": {
+    "description": "Khôi phục: sai mã hoặc tệp hỏng."
+  },
+  "restoreNeedsUpdate": "Tệp sao lưu được tạo bởi phiên bản WholeWell mới hơn. Hãy cập nhật app trước khi khôi phục.",
+  "@restoreNeedsUpdate": {
+    "description": "Khôi phục: cần cập nhật app."
+  },
+  "restoreFailed": "Chưa khôi phục được dữ liệu. Thử lại.",
+  "@restoreFailed": {
+    "description": "Khôi phục: lỗi khác."
+  },
+  "restoreFileReadFailed": "Chưa đọc được tệp sao lưu.",
+  "@restoreFileReadFailed": {
+    "description": "Khôi phục: không đọc được tệp."
+  },
+  "restoreReplaceTitle": "Thay dữ liệu hiện tại?",
+  "@restoreReplaceTitle": {
+    "description": "Hộp thoại thay dữ liệu: tiêu đề."
+  },
+  "restoreReplaceBody": "Dữ liệu hiện tại trên máy này sẽ được thay bằng bản sao lưu. Tiếp tục?",
+  "@restoreReplaceBody": {
+    "description": "Hộp thoại thay dữ liệu: nội dung."
+  },
+  "restoreAction": "Khôi phục",
+  "@restoreAction": {
+    "description": "Nút khôi phục."
+  },
+  "restoreTitle": "Khôi phục từ bản sao lưu",
+  "@restoreTitle": {
+    "description": "Màn khôi phục từ tệp và sheet chọn nguồn: tiêu đề."
+  },
+  "restoreFileIntro": "Chọn tệp .wwbackup và nhập mã khôi phục hoặc mật khẩu.",
+  "@restoreFileIntro": {
+    "description": "Màn khôi phục từ tệp: hướng dẫn."
+  },
+  "restoreFileName": "Tệp: {name}",
+  "@restoreFileName": {
+    "description": "Màn khôi phục từ tệp: tên tệp đã chọn.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restorePickFile": "Chọn tệp sao lưu",
+  "@restorePickFile": {
+    "description": "Màn khôi phục từ tệp: nút."
+  },
+  "restoreSecretLabel": "Mã khôi phục / mật khẩu",
+  "@restoreSecretLabel": {
+    "description": "Ô nhập mã khôi phục."
+  },
+  "restoreReplaceNotice": "Khôi phục sẽ thay dữ liệu hiện tại trên máy này.",
+  "@restoreReplaceNotice": {
+    "description": "Lưu ý khi đã có dữ liệu."
+  },
+  "restoreDecrypting": "Đang giải mã và kiểm tra...",
+  "@restoreDecrypting": {
+    "description": "Màn khôi phục từ tệp: đang chạy."
+  },
+  "restorePickerFile": "Từ tệp trên máy (.wwbackup)",
+  "@restorePickerFile": {
+    "description": "Sheet chọn nguồn khôi phục."
+  },
+  "restorePickerDrive": "Từ Google Drive",
+  "@restorePickerDrive": {
+    "description": "Sheet chọn nguồn khôi phục."
+  },
+  "pendingDeleteReauth": "Chưa xóa được bản trên Google Drive do hết phiên đăng nhập.",
+  "@pendingDeleteReauth": {
+    "description": "Thẻ chờ xóa Drive: hết phiên."
+  },
+  "pendingDeleteHint": "Bạn có thể đăng nhập lại để xóa hoặc vào Google Drive → Cài đặt → Quản lý ứng dụng.",
+  "@pendingDeleteHint": {
+    "description": "Thẻ chờ xóa Drive: hướng dẫn."
+  },
+  "pendingDeleteRetryFailed": "Chưa xóa được bản trên Google Drive. Kiểm tra mạng hoặc thử lại.",
+  "@pendingDeleteRetryFailed": {
+    "description": "Thẻ chờ xóa Drive: thử lại lỗi."
+  },
+  "pendingDeleteSignIn": "Đăng nhập để xóa",
+  "@pendingDeleteSignIn": {
+    "description": "Thẻ chờ xóa Drive: nút."
+  },
+  "pendingDeleteDismiss": "Đã tự xóa / Bỏ qua",
+  "@pendingDeleteDismiss": {
+    "description": "Thẻ chờ xóa Drive: nút."
+  },
+  "driveConsentSaveFailed": "Chưa lưu được đồng ý. Thử lại.",
+  "@driveConsentSaveFailed": {
+    "description": "Màn đồng ý Drive: lỗi lưu."
+  },
+  "driveConnectFailed": "Chưa kết nối được Google Drive. Kiểm tra mạng và thử lại.",
+  "@driveConnectFailed": {
+    "description": "Lỗi mạng khi dùng Drive."
+  },
+  "driveSignInFailed": "Không đăng nhập được Google Drive. Kiểm tra tài khoản Google hoặc thử lại.",
+  "@driveSignInFailed": {
+    "description": "Màn đồng ý Drive: đăng nhập lỗi."
+  },
+  "driveConsentTitle": "Sao lưu Google Drive",
+  "@driveConsentTitle": {
+    "description": "Màn đồng ý Drive: tiêu đề."
+  },
+  "driveConsentIntro": "Dữ liệu trên máy được mã hóa bằng mã do chỉ bạn giữ trước khi tải lên thư mục ẩn của app trên Google Drive.",
+  "@driveConsentIntro": {
+    "description": "Màn đồng ý Drive: giới thiệu."
+  },
+  "driveConsentPoint1": "• App chỉ truy cập thư mục ẩn riêng, không đọc tệp khác trên Drive của bạn.",
+  "@driveConsentPoint1": {
+    "description": "Màn đồng ý Drive: ý 1."
+  },
+  "driveConsentPoint2": "• Google và WholeWell không đọc được nội dung nếu không có mã khôi phục.",
+  "@driveConsentPoint2": {
+    "description": "Màn đồng ý Drive: ý 2."
+  },
+  "driveConsentPoint3": "• Bạn có thể tắt và xóa bản sao lưu bất cứ lúc nào trong Quyền riêng tư.",
+  "@driveConsentPoint3": {
+    "description": "Màn đồng ý Drive: ý 3."
+  },
+  "driveConsentAgree": "Tôi hiểu và đồng ý bật sao lưu qua Google Drive.",
+  "@driveConsentAgree": {
+    "description": "Màn đồng ý Drive: ô đồng ý."
+  },
+  "driveConnecting": "Đang kết nối Google...",
+  "@driveConnecting": {
+    "description": "Màn đồng ý Drive: đang chạy."
+  },
+  "driveContinue": "Tiếp tục với Google",
+  "@driveContinue": {
+    "description": "Màn đồng ý Drive: nút."
+  },
+  "driveBackupNotice": "Giữ tối đa 3 bản gần nhất trên Drive. Khóa bản sao lưu chỉ bạn giữ; quên mã sẽ không mở lại được.",
+  "@driveBackupNotice": {
+    "description": "Màn sao lưu Drive: lưu ý."
+  },
+  "driveBackupTitle": "Sao lưu lên Google Drive",
+  "@driveBackupTitle": {
+    "description": "Màn sao lưu Drive: tiêu đề."
+  },
+  "driveUpload": "Tải bản sao lưu lên",
+  "@driveUpload": {
+    "description": "Màn sao lưu Drive: nút."
+  },
+  "driveUploading": "Đang mã hóa và tải lên Drive...",
+  "@driveUploading": {
+    "description": "Màn sao lưu Drive: đang chạy."
+  },
+  "driveUploadFailed": "Chưa tải được bản sao lưu lên Google Drive. Kiểm tra mạng và thử lại.",
+  "@driveUploadFailed": {
+    "description": "Màn sao lưu Drive: lỗi."
+  },
+  "driveUploaded": "Đã sao lưu lên Google Drive.",
+  "@driveUploaded": {
+    "description": "Snack sau khi sao lưu Drive."
+  },
+  "driveRestoreTitle": "Khôi phục từ Google Drive",
+  "@driveRestoreTitle": {
+    "description": "Màn khôi phục Drive: tiêu đề."
+  },
+  "driveRestoreSignInHint": "Đăng nhập tài khoản Google đã dùng để sao lưu dữ liệu.",
+  "@driveRestoreSignInHint": {
+    "description": "Màn khôi phục Drive: chưa đăng nhập."
+  },
+  "driveSignIn": "Đăng nhập Google",
+  "@driveSignIn": {
+    "description": "Màn khôi phục Drive: nút."
+  },
+  "driveSwitchAccount": "Đổi tài khoản",
+  "@driveSwitchAccount": {
+    "description": "Màn khôi phục Drive: nút."
+  },
+  "driveNoBackups": "Chưa có bản sao lưu nào trên tài khoản Google này.",
+  "@driveNoBackups": {
+    "description": "Màn khôi phục Drive: danh sách trống."
+  },
+  "driveChooseBackup": "Chọn bản sao lưu",
+  "@driveChooseBackup": {
+    "description": "Màn khôi phục Drive: tiêu đề danh sách."
+  },
+  "driveBackupItem": "{time} ({sizeKb} KB)",
+  "@driveBackupItem": {
+    "description": "Màn khôi phục Drive: một bản sao lưu.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "sizeKb": {
+        "type": "int"
+      }
+    }
+  },
+  "driveDownloading": "Đang tải và giải mã...",
+  "@driveDownloading": {
+    "description": "Màn khôi phục Drive: đang chạy."
   }
 }

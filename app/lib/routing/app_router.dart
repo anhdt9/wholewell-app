@@ -1,14 +1,22 @@
 /// Điều hướng gốc bằng `go_router` (ADR 0004, refactor-plan 3.2, PR 5c): màn gốc do trạng thái phiên quyết định
-/// (redirect theo `SessionRepository`). Màn con vẫn mở bằng `Navigator.push` tới khi chuyển ở GĐ6; riêng màn mở từ
-/// thông báo (Lần uống hôm nay) là route con của `/` (PR 5d).
+/// (redirect theo `SessionRepository`). Màn con chưa chuyển sang MVVM vẫn mở bằng `Navigator.push` tới GĐ6; màn đã
+/// chuyển là route con, builder của route tạo ViewModel (Lần uống hôm nay từ PR 5d, Sao lưu từ PR 6.2).
 library;
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../data/repositories/backup_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../ui/backup/view_models/backup_view_model.dart';
+import '../ui/backup/widgets/backup_restore_screen.dart';
+import '../ui/backup/widgets/create_backup_screen.dart';
+import '../ui/backup/widgets/create_drive_backup_screen.dart';
+import '../ui/backup/widgets/drive_consent_screen.dart';
+import '../ui/backup/widgets/restore_backup_screen.dart';
+import '../ui/backup/widgets/restore_drive_backup_screen.dart';
 import '../ui/data_status_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/me/view_models/me_view_model.dart';
@@ -23,6 +31,18 @@ abstract final class AppRoutes {
 
   /// Lần uống hôm nay (route con của [home], mở từ thông báo).
   static const todayDoses = '/today-doses';
+
+  /// Sao lưu và khôi phục (route con của [home], mở từ tab Tôi).
+  static const backup = '/backup';
+  static const backupCreate = '$backup/create';
+  static const backupDriveConsent = '$backup/drive-consent';
+  static const backupDriveCreate = '$backup/drive-create';
+
+  /// Khôi phục từ tệp, là route con của [base]: [backup] (đã có dữ liệu), [welcome] hoặc màn trạng thái.
+  static String restoreFile(String base) => '$base/restore';
+
+  /// Khôi phục từ Google Drive, là route con của [base] như [restoreFile].
+  static String restoreDrive(String base) => '$base/restore-drive';
 
   /// Màn trạng thái CSDL (đang mở, chờ mở khóa máy, không mở được…): `/status/<DataStatus.name>`.
   static String status(DataStatus s) => '/status/${s.name}';
@@ -41,7 +61,34 @@ String rootLocationFor(DataStatus status, SessionStage stage) => switch (status)
 };
 
 /// [path] nằm trong nhánh của màn chính (`/` và route con của nó).
-bool isHomeLocation(String path) => path == AppRoutes.home || path == AppRoutes.todayDoses;
+bool isHomeLocation(String path) =>
+    path == AppRoutes.home ||
+    path == AppRoutes.todayDoses ||
+    path == AppRoutes.backup ||
+    path.startsWith('${AppRoutes.backup}/');
+
+/// [loc] là màn gốc [root] hoặc route con của nó.
+bool _inBranch(String loc, String root) =>
+    root == AppRoutes.home ? isHomeLocation(loc) : loc == root || loc.startsWith('$root/');
+
+/// ViewModel của tính năng Sao lưu, tạo trong builder của route (ADR 3).
+Widget _backup(Widget Function(BackupViewModel vm) screen) => ChangeNotifierProvider(
+  create: (context) =>
+      BackupViewModel(backup: context.read<BackupRepository>(), settings: context.read<SettingsRepository>()),
+  builder: (context, _) => screen(context.read<BackupViewModel>()),
+);
+
+/// Khôi phục từ tệp và từ Drive, gắn dưới màn mở nó; mở từ tab Tôi thì hỏi trước khi thay dữ liệu.
+List<RouteBase> _restoreRoutes({required bool hasExistingData}) => [
+  GoRoute(
+    path: 'restore',
+    builder: (_, _) => _backup((vm) => RestoreBackupScreen(viewModel: vm, hasExistingData: hasExistingData)),
+  ),
+  GoRoute(
+    path: 'restore-drive',
+    builder: (_, _) => _backup((vm) => RestoreDriveBackupScreen(viewModel: vm, hasExistingData: hasExistingData)),
+  ),
+];
 
 /// Router của app. Phiên đổi (`refreshListenable`) thì tự chuyển màn gốc.
 GoRouter buildAppRouter({required SessionRepository session, GlobalKey<NavigatorState>? navigatorKey}) {
@@ -52,9 +99,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
     refreshListenable: session,
     redirect: (_, state) {
       final t = target();
-      final loc = state.matchedLocation;
-      if (loc == t || (t == AppRoutes.home && isHomeLocation(loc))) return null;
-      return t;
+      return _inBranch(state.matchedLocation, t) ? null : t;
     },
     routes: [
       GoRoute(
@@ -64,14 +109,40 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
           create: (context) => MeViewModel(settings: context.read<SettingsRepository>()),
           builder: (context, _) => HomeScreen(meViewModel: context.read<MeViewModel>()),
         ),
-        routes: [GoRoute(path: AppRoutes.todayDoses.substring(1), builder: (_, _) => const TodayDosesScreen())],
+        routes: [
+          GoRoute(path: AppRoutes.todayDoses.substring(1), builder: (_, _) => const TodayDosesScreen()),
+          GoRoute(
+            path: AppRoutes.backup.substring(1),
+            builder: (_, _) => _backup((vm) => BackupRestoreScreen(viewModel: vm)),
+            routes: [
+              GoRoute(
+                path: 'create',
+                builder: (_, _) => _backup((vm) => CreateBackupScreen(viewModel: vm)),
+              ),
+              GoRoute(
+                path: 'drive-consent',
+                builder: (_, _) => _backup((vm) => DriveConsentScreen(viewModel: vm)),
+              ),
+              GoRoute(
+                path: 'drive-create',
+                builder: (_, _) => _backup((vm) => CreateDriveBackupScreen(viewModel: vm)),
+              ),
+              ..._restoreRoutes(hasExistingData: true),
+            ],
+          ),
+        ],
       ),
-      GoRoute(path: AppRoutes.welcome, builder: (_, _) => const OnboardingFlow()),
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (_, _) => const OnboardingFlow(),
+        routes: _restoreRoutes(hasExistingData: false),
+      ),
       GoRoute(path: AppRoutes.upgradeConsent, builder: (_, _) => const UpgradeConsentFlow()),
       GoRoute(path: AppRoutes.bodyProfile, builder: (_, _) => const OnboardingBodyProfileScreen()),
       GoRoute(
         path: '/status/:status',
         builder: (_, state) => DataStatusScreen(status: DataStatus.values.byName(state.pathParameters['status']!)),
+        routes: _restoreRoutes(hasExistingData: false),
       ),
     ],
   );
