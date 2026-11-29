@@ -31,6 +31,8 @@ import 'package:wholewell/ui/food/widgets/edit_food_screen.dart';
 import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 import 'package:wholewell/ui/home_screen.dart';
+import 'package:wholewell/ui/common/legacy_view_models.dart';
+import 'package:wholewell/ui/schedule/widgets/edit_schedule_screen.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/onboarding/view_models/onboarding_view_model.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
@@ -232,6 +234,13 @@ LabelFoodScreen testLabelFoodScreen(AppState state, {required Meal initialMeal, 
   );
   addTearDown(vm.dispose);
   return LabelFoodScreen(viewModel: vm);
+}
+
+/// Màn Đặt lịch, ViewModel đọc repository của [state].
+EditScheduleScreen testEditScheduleScreen(AppState state, Product product, {Schedule? existing}) {
+  final vm = legacyEditScheduleViewModel(state, product, existing: existing);
+  addTearDown(vm.dispose);
+  return EditScheduleScreen(viewModel: vm);
 }
 
 /// Màn Sửa món, ViewModel đọc repository của [state].

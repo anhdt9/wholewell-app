@@ -1704,6 +1704,108 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhãn ghi là axit folic'**
   String get labelSaysFolicAcid;
+
+  /// Đặt lịch: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lịch: {name}'**
+  String scheduleTitle(String name);
+
+  /// Bảng cảnh báo lịch: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'⚠ Lịch này vượt giới hạn an toàn'**
+  String get scheduleUlTitle;
+
+  /// Bảng cảnh báo lịch: lượng theo lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} theo lịch: {amount} {unit}/ngày'**
+  String scheduleUlAmount(String name, String amount, String unit);
+
+  /// Bảng cảnh báo lịch: giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới hạn: {ul}/ngày · Vượt: {excess} ({percent}%)'**
+  String scheduleUlLimit(String ul, String excess, int percent);
+
+  /// Bảng cảnh báo lịch: lưu ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tính thức ăn; thức ăn sẽ cộng thêm khi bạn ghi nhật ký.'**
+  String get scheduleUlFoodNote;
+
+  /// Bảng cảnh báo lịch: lưu ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi bác sĩ hoặc dược sĩ nếu cần.'**
+  String get scheduleAskDoctor;
+
+  /// Bảng cảnh báo lịch: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa lịch'**
+  String get scheduleEdit;
+
+  /// Đặt lịch: lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số khẩu phần phải lớn hơn 0.'**
+  String get scheduleServingsError;
+
+  /// Đặt lịch: hỏi kết thúc lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc lịch uống lúc {time}?'**
+  String scheduleEndTitle(String time);
+
+  /// Đặt lịch: hỏi kết thúc lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử đã uống trước đó vẫn được giữ.'**
+  String get scheduleEndBody;
+
+  /// Đặt lịch: nút xác nhận kết thúc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa lịch'**
+  String get scheduleEndAction;
+
+  /// Đặt lịch: dòng giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ uống'**
+  String get scheduleTime;
+
+  /// Đặt lịch: ô khẩu phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số khẩu phần mỗi lần *'**
+  String get scheduleServingsLabel;
+
+  /// Đặt lịch: một khẩu phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'1 khẩu phần = {units} {countUnit}'**
+  String scheduleServingHelper(String units, String countUnit);
+
+  /// Đặt lịch: gợi ý theo quy tắc lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý: {message}'**
+  String scheduleSuggestion(String message);
+
+  /// Đặt lịch: nút lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu lịch'**
+  String get scheduleSave;
+
+  /// Đặt lịch: nút xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa lịch này'**
+  String get scheduleDelete;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1306,5 +1306,118 @@
   "labelSaysFolicAcid": "Nhãn ghi là axit folic",
   "@labelSaysFolicAcid": {
     "description": "Nhập theo nhãn: nguồn folate."
+  },
+  "scheduleTitle": "Đặt lịch: {name}",
+  "@scheduleTitle": {
+    "description": "Đặt lịch: tiêu đề.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleUlTitle": "⚠ Lịch này vượt giới hạn an toàn",
+  "@scheduleUlTitle": {
+    "description": "Bảng cảnh báo lịch: tiêu đề."
+  },
+  "scheduleUlAmount": "{name} theo lịch: {amount} {unit}/ngày",
+  "@scheduleUlAmount": {
+    "description": "Bảng cảnh báo lịch: lượng theo lịch.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleUlLimit": "Giới hạn: {ul}/ngày · Vượt: {excess} ({percent}%)",
+  "@scheduleUlLimit": {
+    "description": "Bảng cảnh báo lịch: giới hạn.",
+    "placeholders": {
+      "ul": {
+        "type": "String"
+      },
+      "excess": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleUlFoodNote": "Chưa tính thức ăn; thức ăn sẽ cộng thêm khi bạn ghi nhật ký.",
+  "@scheduleUlFoodNote": {
+    "description": "Bảng cảnh báo lịch: lưu ý."
+  },
+  "scheduleAskDoctor": "Hỏi bác sĩ hoặc dược sĩ nếu cần.",
+  "@scheduleAskDoctor": {
+    "description": "Bảng cảnh báo lịch: lưu ý."
+  },
+  "scheduleEdit": "Sửa lịch",
+  "@scheduleEdit": {
+    "description": "Bảng cảnh báo lịch: nút."
+  },
+  "scheduleServingsError": "Số khẩu phần phải lớn hơn 0.",
+  "@scheduleServingsError": {
+    "description": "Đặt lịch: lỗi."
+  },
+  "scheduleEndTitle": "Kết thúc lịch uống lúc {time}?",
+  "@scheduleEndTitle": {
+    "description": "Đặt lịch: hỏi kết thúc lịch.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleEndBody": "Lịch sử đã uống trước đó vẫn được giữ.",
+  "@scheduleEndBody": {
+    "description": "Đặt lịch: hỏi kết thúc lịch."
+  },
+  "scheduleEndAction": "Xóa lịch",
+  "@scheduleEndAction": {
+    "description": "Đặt lịch: nút xác nhận kết thúc."
+  },
+  "scheduleTime": "Giờ uống",
+  "@scheduleTime": {
+    "description": "Đặt lịch: dòng giờ."
+  },
+  "scheduleServingsLabel": "Số khẩu phần mỗi lần *",
+  "@scheduleServingsLabel": {
+    "description": "Đặt lịch: ô khẩu phần."
+  },
+  "scheduleServingHelper": "1 khẩu phần = {units} {countUnit}",
+  "@scheduleServingHelper": {
+    "description": "Đặt lịch: một khẩu phần.",
+    "placeholders": {
+      "units": {
+        "type": "String"
+      },
+      "countUnit": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleSuggestion": "Gợi ý: {message}",
+  "@scheduleSuggestion": {
+    "description": "Đặt lịch: gợi ý theo quy tắc lịch.",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleSave": "Lưu lịch",
+  "@scheduleSave": {
+    "description": "Đặt lịch: nút lưu."
+  },
+  "scheduleDelete": "Xóa lịch này",
+  "@scheduleDelete": {
+    "description": "Đặt lịch: nút xóa."
   }
 }

@@ -14,7 +14,8 @@ import 'add_supplement_screen.dart';
 import 'common/common_widgets.dart';
 import 'confirm_ingredients_screen.dart';
 import 'day_times_screen.dart';
-import 'edit_schedule_screen.dart';
+import 'common/legacy_view_models.dart';
+import 'schedule/widgets/edit_schedule_screen.dart';
 import 'labels.dart';
 
 class ProductInfoScreen extends StatefulWidget {
@@ -420,17 +421,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ];
               Future<void> openSchedule([Schedule? existing]) async {
                 final nav = Navigator.of(context);
+                final appState = AppScope.of(context);
                 if (!diary.dayTimesSettings.dayTimesConfirmed) {
                   final confirmed = await nav.push<bool>(
                     MaterialPageRoute<bool>(builder: (_) => const DayTimesScreen(onboardingFlow: true)),
                   );
                   if (confirmed != true || !mounted) return;
                 }
-                await nav.push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => EditScheduleScreen(product: p, existingSchedule: existing),
-                  ),
-                );
+                final vm = legacyEditScheduleViewModel(appState, p, existing: existing);
+                try {
+                  await nav.push(MaterialPageRoute<void>(builder: (_) => EditScheduleScreen(viewModel: vm)));
+                } finally {
+                  vm.dispose();
+                }
                 await _load();
               }
 

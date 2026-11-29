@@ -3,10 +3,12 @@
 /// Cache theo ngày: ngày đang xem (ViewModel nghe), hôm nay và hôm qua thật (`AppCoordinator` nghe cho nhắc giờ).
 library;
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
 import '../services/journal_db_service.dart';
+import 'journal_write.dart';
 import 'table_cache.dart';
 
 /// Lịch có hiệu lực trong ngày và trạng thái các lần theo lịch của ngày đó.
@@ -27,13 +29,24 @@ abstract interface class ScheduleRepository {
 
   Future<ScheduleDay> readDay(String day);
 
+  /// Thêm lịch uống có hiệu lực từ [validFrom].
+  Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom});
+
+  /// Sửa lịch từ hôm nay (lịch cũ giữ cho các ngày trước).
+  Future<Result<void>> updateSchedule(int id, {int? timeOfDay, double? servings, required String today});
+
+  /// Kết thúc lịch từ hôm nay (lịch sử đã uống giữ nguyên).
+  Future<Result<void>> endSchedule(int id, {required String today});
+
   Future<void> dispose();
 }
 
 class CachedScheduleRepository implements ScheduleRepository {
   CachedScheduleRepository(JournalDbService db)
-    : _cache = TableCache(db: db, reads: ScheduleRepository.reads, load: loadScheduleDay, empty: emptyScheduleDay);
+    : _db = db,
+      _cache = TableCache(db: db, reads: ScheduleRepository.reads, load: loadScheduleDay, empty: emptyScheduleDay);
 
+  final JournalDbService _db;
   final TableCache<String, ScheduleDay> _cache;
 
   @override
@@ -41,6 +54,18 @@ class CachedScheduleRepository implements ScheduleRepository {
 
   @override
   Future<ScheduleDay> readDay(String day) => _cache.read(day);
+
+  @override
+  Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) =>
+      writeJournal(_db, (j) => j.addSchedule(productId, timeOfDay, servings, validFrom: validFrom));
+
+  @override
+  Future<Result<void>> updateSchedule(int id, {int? timeOfDay, double? servings, required String today}) =>
+      writeJournal(_db, (j) => j.updateSchedule(id, timeOfDay: timeOfDay, servings: servings, today: today));
+
+  @override
+  Future<Result<void>> endSchedule(int id, {required String today}) =>
+      writeJournal(_db, (j) => j.endSchedule(id, today: today));
 
   @override
   Future<void> dispose() => _cache.dispose();
