@@ -242,6 +242,30 @@ class DiaryController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Thư viện món đang mở song song với màn Hôm nay (không chờ trước khi hiện màn): việc cần thư viện chờ [opening]
+  /// xong, để tìm món ngay sau khi mở app không trả danh sách rỗng.
+  void foodLibraryOpening(Future<void> opening) {
+    final f = opening.whenComplete(() {});
+    _foodLibraryOpening = f;
+    unawaited(
+      f.then((_) {
+        if (identical(_foodLibraryOpening, f)) _foodLibraryOpening = null;
+      }, onError: (Object _) {}),
+    );
+  }
+
+  Future<void>? _foodLibraryOpening;
+
+  Future<void> _awaitFoodLibrary() async {
+    final f = _foodLibraryOpening;
+    if (f == null) return;
+    try {
+      await f;
+    } on Object {
+      // Lỗi mở thư viện đã được ghi vào `foodLibraryBroken`.
+    }
+  }
+
   void _invalidateReportCache() {
     _reportDataVersion++;
     _cachedDailyReport = null;
@@ -548,12 +572,14 @@ class DiaryController extends ChangeNotifier {
   }
 
   Future<List<FoodSummary>> searchLibrary(String query, {int limit = 30}) async {
+    await _awaitFoodLibrary();
     final fl = _foodLibrary;
     if (fl == null || _foodLibraryBroken) return const [];
     return fl.search(query, limit: limit);
   }
 
   Future<FoodDetail?> getLibraryFood(String foodRef) async {
+    await _awaitFoodLibrary();
     final fl = _foodLibrary;
     if (fl == null || _foodLibraryBroken) return null;
     return fl.getById(foodRef);
@@ -577,6 +603,7 @@ class DiaryController extends ChangeNotifier {
     required DateTime at,
     String summaryVerb = 'Đã ghi',
   }) async {
+    await _awaitFoodLibrary();
     final fl = _foodLibrary;
     if (fl == null || _foodLibraryBroken) {
       return const FoodLogFeedback(summaryText: 'Chưa lưu được. Thử lại', failed: true);
@@ -598,6 +625,7 @@ class DiaryController extends ChangeNotifier {
 
   /// Ghi món gần đây (mở nhanh ≤3 chạm): món thư viện tính lại theo gói, món nhãn giữ nguyên.
   Future<FoodLogFeedback> logRecentFood(FoodEntry sample, {required Meal meal, DateTime? at}) async {
+    await _awaitFoodLibrary();
     final useAt = at ?? defaultAtFor(_day, meal, settings: _dayTimesSettings);
     final ref = sample.foodRef;
     if (ref != null && !ref.startsWith('custom:') && _foodLibrary != null && !_foodLibraryBroken) {
@@ -712,6 +740,7 @@ class DiaryController extends ChangeNotifier {
     required Meal newMeal,
     required DateTime newAt,
   }) async {
+    await _awaitFoodLibrary();
     final repo = _repo;
     if (repo == null) {
       return const FoodLogFeedback(summaryText: 'Chưa lưu được. Thử lại', failed: true);

@@ -281,12 +281,13 @@ class AppState extends ChangeNotifier {
   /// Mở thư viện món song song với đọc nhật ký (`reload` không dùng thư viện món), nên khởi động chỉ
   /// mất bằng việc lâu hơn trong hai việc. Thư viện DSLD (lớn, chỉ dùng khi thêm sản phẩm) bắt đầu sau,
   /// để không tranh tài nguyên với màn đầu tiên.
+  /// Màn Hôm nay chỉ chờ dữ liệu nhật ký; thư viện món và DSLD mở song song ở isolate nền (chủ dự án duyệt
+  /// 29/11/2026). Việc cần thư viện món chờ nó mở xong (`DiaryController.foodLibraryOpening`).
   Future<void> _prepareLibrariesAndReload() async {
+    final food = PerfProbe.step('food_library', _ensureFoodLibrary);
+    diary.foodLibraryOpening(food);
     try {
-      await Future.wait([
-        PerfProbe.step('food_library', _ensureFoodLibrary),
-        PerfProbe.step('diary_reload', diary.reload),
-      ]);
+      await PerfProbe.step('diary_reload', diary.reload);
     } finally {
       unawaited(PerfProbe.step('dsld_library', _ensureDsldLibrary));
     }
