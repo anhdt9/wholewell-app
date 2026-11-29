@@ -12,8 +12,11 @@ import '../data/repositories/backup_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
+import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/supplement_dose_repository.dart';
+import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../ui/backup/view_models/backup_view_model.dart';
 import '../ui/backup/widgets/backup_restore_screen.dart';
@@ -31,7 +34,8 @@ import '../ui/me/view_models/me_view_model.dart';
 import '../ui/onboarding/view_models/onboarding_view_model.dart';
 import '../ui/onboarding/widgets/body_profile_screen.dart';
 import '../ui/onboarding/widgets/onboarding_flow.dart';
-import '../ui/today_doses_screen.dart';
+import '../ui/schedule/view_models/today_doses_view_model.dart';
+import '../ui/schedule/widgets/today_doses_screen.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
@@ -147,7 +151,20 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               HomeScreen(meViewModel: context.read<MeViewModel>(), diaryViewModel: context.read<DiaryViewModel>()),
         ),
         routes: [
-          GoRoute(path: AppRoutes.todayDoses.substring(1), builder: (_, _) => const TodayDosesScreen()),
+          GoRoute(
+            path: AppRoutes.todayDoses.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => TodayDosesViewModel(
+                schedules: context.read<ScheduleRepository>(),
+                supplements: context.read<SupplementRepository>(),
+                settings: context.read<SettingsRepository>(),
+                journalDay: context.read<JournalDayRepository>(),
+                doses: context.read<SupplementDoseRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+              builder: (context, _) => TodayDosesScreen(viewModel: context.read<TodayDosesViewModel>()),
+            ),
+          ),
           GoRoute(
             path: AppRoutes.addFood.substring(1),
             builder: (_, _) => ChangeNotifierProvider(

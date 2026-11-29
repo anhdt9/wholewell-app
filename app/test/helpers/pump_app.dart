@@ -32,7 +32,9 @@ import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/common/legacy_view_models.dart';
+import 'package:wholewell/ui/schedule/view_models/today_doses_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/edit_schedule_screen.dart';
+import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/onboarding/view_models/onboarding_view_model.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
@@ -87,6 +89,7 @@ Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.
     backupRepository: state.backupRepository,
     onboardingRepository: state.onboardingRepository,
     foodRepository: state.foodRepository,
+    supplementDoseRepository: state.supplementDoseRepository,
     child: AppScope(
       state: state,
       child: MaterialApp(
@@ -234,6 +237,21 @@ LabelFoodScreen testLabelFoodScreen(AppState state, {required Meal initialMeal, 
   );
   addTearDown(vm.dispose);
   return LabelFoodScreen(viewModel: vm);
+}
+
+/// Màn Lần uống hôm nay, ViewModel đọc repository của [state]; [now] thay giờ hiện tại.
+TodayDosesScreen testTodayDosesScreen(AppState state, {DateTime? now}) {
+  final vm = TodayDosesViewModel(
+    schedules: state.scheduleRepository,
+    supplements: state.supplementRepository,
+    settings: state.settingsRepository,
+    journalDay: state.journalDayRepository,
+    doses: state.supplementDoseRepository,
+    pack: state.pack,
+    now: now == null ? null : () => now,
+  );
+  addTearDown(vm.dispose);
+  return TodayDosesScreen(viewModel: vm);
 }
 
 /// Màn Đặt lịch, ViewModel đọc repository của [state].

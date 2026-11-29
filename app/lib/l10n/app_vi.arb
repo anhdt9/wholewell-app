@@ -1419,5 +1419,136 @@
   "scheduleDelete": "Xóa lịch này",
   "@scheduleDelete": {
     "description": "Đặt lịch: nút xóa."
+  },
+  "todayDosesTitle": "Lần uống hôm nay",
+  "@todayDosesTitle": {
+    "description": "Lần uống hôm nay: tiêu đề."
+  },
+  "todayDosesEmpty": "Chưa có lịch uống. Mở một sản phẩm để đặt lịch.",
+  "@todayDosesEmpty": {
+    "description": "Lần uống hôm nay: chưa có lịch."
+  },
+  "doseProductFallback": "Sản phẩm #{id}",
+  "@doseProductFallback": {
+    "description": "Lần uống: tên khi sản phẩm không còn trong danh sách.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "doseServings": "{servings} khẩu phần",
+  "@doseServings": {
+    "description": "Lần uống: lượng khi sản phẩm không còn.",
+    "placeholders": {
+      "servings": {
+        "type": "String"
+      }
+    }
+  },
+  "doseTaken": "Đã uống",
+  "@doseTaken": {
+    "description": "Lần uống: đã uống (nhãn và nút)."
+  },
+  "doseTakenAt": "Đã uống {time}",
+  "@doseTakenAt": {
+    "description": "Lần uống: đã uống lúc.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "doseSkipped": "Đã bỏ qua",
+  "@doseSkipped": {
+    "description": "Lần uống: đã bỏ qua."
+  },
+  "doseUnskip": "Hủy bỏ qua",
+  "@doseUnskip": {
+    "description": "Lần uống: nút hủy bỏ qua."
+  },
+  "doseNotMarked": "Chưa đánh dấu",
+  "@doseNotMarked": {
+    "description": "Lần uống: quá giờ chưa đánh dấu."
+  },
+  "doseMark": "Đánh dấu",
+  "@doseMark": {
+    "description": "Lần uống: nút đánh dấu (chọn giờ)."
+  },
+  "doseSkip": "Bỏ qua",
+  "@doseSkip": {
+    "description": "Lần uống: nút bỏ qua."
+  },
+  "doseEarly": "Uống sớm?",
+  "@doseEarly": {
+    "description": "Lần uống: nút khi còn sớm."
+  },
+  "doseEarlyQuestion": "Ghi cho lần {time} theo lịch hay lần uống thêm?",
+  "@doseEarlyQuestion": {
+    "description": "Lần uống sớm: hỏi.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "doseEarlyExtra": "Lần uống thêm",
+  "@doseEarlyExtra": {
+    "description": "Lần uống sớm: nút lần uống thêm."
+  },
+  "doseEarlyScheduled": "Lần {time} theo lịch",
+  "@doseEarlyScheduled": {
+    "description": "Lần uống sớm: nút theo lịch.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "doseExpiredTitle": "Trừ vào hộp đã hết hạn?",
+  "@doseExpiredTitle": {
+    "description": "Ghi lần uống: hỏi trừ hộp hết hạn."
+  },
+  "doseExpiredBody": "Sản phẩm này không còn hộp còn hạn. Bạn muốn trừ vào hộp đã hết hạn hay chỉ ghi lần uống?",
+  "@doseExpiredBody": {
+    "description": "Ghi lần uống: hỏi trừ hộp hết hạn."
+  },
+  "doseExpiredSkip": "Không trừ",
+  "@doseExpiredSkip": {
+    "description": "Ghi lần uống: nút không trừ kho."
+  },
+  "doseExpiredDeduct": "Trừ",
+  "@doseExpiredDeduct": {
+    "description": "Ghi lần uống: nút trừ kho."
+  },
+  "reminderSheetTitle": "Đến giờ uống · {time}",
+  "@reminderSheetTitle": {
+    "description": "Sheet Đến giờ uống: tiêu đề.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderUnitFallback": "đơn vị",
+  "@reminderUnitFallback": {
+    "description": "Sheet Đến giờ uống: đơn vị khi sản phẩm không còn."
+  },
+  "reminderTimeLabel": "Giờ uống: ",
+  "@reminderTimeLabel": {
+    "description": "Sheet Đến giờ uống: nhãn giờ."
+  },
+  "reminderLogSelected": "Ghi đã chọn ({count})",
+  "@reminderLogSelected": {
+    "description": "Sheet Đến giờ uống: nút ghi.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderLater": "Để sau",
+  "@reminderLater": {
+    "description": "Sheet Đến giờ uống: nút đóng."
   }
 }

@@ -13,16 +13,19 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:journal_db/models.dart';
 
+import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/table_cache.dart';
 import '../domain/use_cases/reminder_sync_use_case.dart';
 import '../platform/perf_probe.dart';
 import '../routing/app_router.dart';
 import '../state/app_state.dart';
-import '../ui/schedule_dose_helper.dart';
+import '../ui/schedule/view_models/reminder_confirm_view_model.dart';
+import '../ui/schedule/widgets/reminder_confirm_sheet.dart';
 
 class AppCoordinator {
   AppCoordinator({
@@ -33,6 +36,8 @@ class AppCoordinator {
     required ScheduleRepository schedules,
     required SupplementRepository supplements,
     required SettingsRepository settings,
+    required JournalDayRepository journalDay,
+    required SupplementDoseRepository doses,
     @visibleForTesting bool Function()? atRootScreen,
   }) : _app = app,
        _router = router,
@@ -41,6 +46,8 @@ class AppCoordinator {
        _schedules = schedules,
        _supplements = supplements,
        _settings = settings,
+       _journalDay = journalDay,
+       _doses = doses,
        _reminders = ReminderSyncUseCase(notifications),
        _atRootOverride = atRootScreen;
 
@@ -54,6 +61,8 @@ class AppCoordinator {
         schedules: app.scheduleRepository,
         supplements: app.supplementRepository,
         settings: app.settingsRepository,
+        journalDay: app.journalDayRepository,
+        doses: app.supplementDoseRepository,
         atRootScreen: atRootScreen,
       );
 
@@ -65,6 +74,8 @@ class AppCoordinator {
   final ScheduleRepository _schedules;
   final SupplementRepository _supplements;
   final SettingsRepository _settings;
+  final JournalDayRepository _journalDay;
+  final SupplementDoseRepository _doses;
   final ReminderSyncUseCase _reminders;
   final bool Function()? _atRootOverride;
 
@@ -172,7 +183,21 @@ class AppCoordinator {
         final tod = action.timeOfDayMinutes;
         final ctx = _router.routerDelegate.navigatorKey.currentContext;
         if (tod != null && ctx != null && ctx.mounted) {
-          await showReminderQuickConfirmSheet(ctx, timeOfDayMinutes: tod, scheduleIds: action.scheduleIds);
+          final vm = ReminderConfirmViewModel(
+            schedules: _schedules,
+            supplements: _supplements,
+            journalDay: _journalDay,
+            doses: _doses,
+            notifications: _notifications,
+            pack: _app.pack,
+            timeOfDay: tod,
+            scheduleIds: action.scheduleIds,
+          );
+          try {
+            await showReminderConfirmSheet(ctx, vm);
+          } finally {
+            vm.dispose();
+          }
         } else {
           unawaited(_router.push<void>(AppRoutes.todayDoses));
         }

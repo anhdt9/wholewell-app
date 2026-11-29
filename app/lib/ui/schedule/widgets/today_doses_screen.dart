@@ -3,86 +3,70 @@ library;
 
 import 'dart:async';
 
-import 'package:clock/clock.dart';
+import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../state/app_scope.dart';
-import 'add_supplement_screen.dart';
-import 'common/common_widgets.dart';
-import 'day_times_screen.dart';
-import 'labels.dart';
-import 'schedule_dose_helper.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../add_supplement_screen.dart';
+import '../../common/common_widgets.dart';
+import '../../day_times_screen.dart';
+import '../../labels.dart';
+import '../view_models/today_doses_view_model.dart';
+import 'scheduled_dose_flow.dart';
 
 class TodayDosesScreen extends StatelessWidget {
-  final DateTime? nowOverride;
-  const TodayDosesScreen({super.key, this.nowOverride});
+  const TodayDosesScreen({super.key, required this.viewModel});
+
+  final TodayDosesViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final diary = state.diary;
-    final schedules = diary.actualTodaySchedules;
-    final occMap = {for (final o in diary.actualTodayOccurrences) o.scheduleId: o};
-    final doseMap = {for (final d in diary.actualTodayDoses) d.id: d};
-    final prodMap = {for (final s in diary.allProducts) s.product.id: s.product};
-    final notices = diary.scheduleNotices(overrideSchedules: schedules);
-    final now = nowOverride ?? clock.now();
-    final todayStr = dayKey(now);
-
-    final byTime = <int, List<Schedule>>{};
-    for (final s in schedules) {
-      (byTime[s.timeOfDay] ??= []).add(s);
-    }
-    final times = byTime.keys.toList()..sort();
-
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Lần uống hôm nay')),
-      body: schedules.isEmpty
-          ? const EmptyState(icon: LucideIcons.clock, message: 'Chưa có lịch uống. Mở một sản phẩm để đặt lịch.')
-          : ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              children: [
-                for (var ti = 0; ti < times.length; ti++)
-                  _TimelineSlotGroup(
-                    timeOfDay: times[ti],
-                    schedules: byTime[times[ti]]!,
-                    scheduleDay: todayStr,
-                    prodMap: prodMap,
-                    occMap: occMap,
-                    doseMap: doseMap,
-                    notices: [
-                      for (final n in notices)
-                        if (n.severity == 'notice' && n.timeOfDay == times[ti]) n.messageVi,
-                    ],
-                    now: now,
-                    isLastSlot: ti == times.length - 1,
-                  ),
-              ],
-            ),
+      appBar: AppBar(title: Text(l10n.todayDosesTitle)),
+      body: ListenableBuilder(
+        listenable: viewModel,
+        builder: (context, _) {
+          final vm = viewModel;
+          if (!vm.loaded) return const SizedBox.shrink();
+          if (vm.schedules.isEmpty) return EmptyState(icon: LucideIcons.clock, message: l10n.todayDosesEmpty);
+          final times = vm.times;
+          final notices = vm.noticesByTime;
+          final now = vm.now;
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [
+              for (var ti = 0; ti < times.length; ti++)
+                _TimelineSlotGroup(
+                  viewModel: vm,
+                  timeOfDay: times[ti],
+                  schedules: vm.schedulesAt(times[ti]),
+                  notices: notices[times[ti]] ?? const [],
+                  now: now,
+                  isLastSlot: ti == times.length - 1,
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
 
 class _TimelineSlotGroup extends StatelessWidget {
+  final TodayDosesViewModel viewModel;
   final int timeOfDay;
   final List<Schedule> schedules;
-  final String scheduleDay;
-  final Map<int, Product> prodMap;
-  final Map<int, Occurrence> occMap;
-  final Map<int, DoseEntry> doseMap;
   final List<String> notices;
   final DateTime now;
   final bool isLastSlot;
 
   const _TimelineSlotGroup({
+    required this.viewModel,
     required this.timeOfDay,
     required this.schedules,
-    required this.scheduleDay,
-    required this.prodMap,
-    required this.occMap,
-    required this.doseMap,
     required this.notices,
     required this.now,
     required this.isLastSlot,
@@ -94,10 +78,7 @@ class _TimelineSlotGroup extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
 
-    final phases = [
-      for (final s in schedules)
-        classifySchedulePhase(schedule: s, scheduleDay: scheduleDay, now: now, occurrence: occMap[s.id]),
-    ];
+    final phases = [for (final s in schedules) viewModel.phaseOf(s, now)];
 
     final allTaken = phases.every((p) => p == ScheduleWindowPhase.taken);
     final allHandled = phases.every((p) => p == ScheduleWindowPhase.taken || p == ScheduleWindowPhase.skipped);
@@ -173,13 +154,9 @@ class _TimelineSlotGroup extends StatelessWidget {
                         for (var i = 0; i < schedules.length; i++) ...[
                           if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.5)),
                           _ScheduleOccurrenceTile(
+                            viewModel: viewModel,
                             schedule: schedules[i],
-                            scheduleDay: scheduleDay,
-                            product: prodMap[schedules[i].productId],
-                            occurrence: occMap[schedules[i].id],
-                            dose: occMap[schedules[i].id]?.doseEntryId == null
-                                ? null
-                                : doseMap[occMap[schedules[i].id]!.doseEntryId!],
+                            phase: phases[i],
                             now: now,
                           ),
                         ],
@@ -198,19 +175,15 @@ class _TimelineSlotGroup extends StatelessWidget {
 }
 
 class _ScheduleOccurrenceTile extends StatefulWidget {
+  final TodayDosesViewModel viewModel;
   final Schedule schedule;
-  final String scheduleDay;
-  final Product? product;
-  final Occurrence? occurrence;
-  final DoseEntry? dose;
+  final ScheduleWindowPhase phase;
   final DateTime now;
 
   const _ScheduleOccurrenceTile({
+    required this.viewModel,
     required this.schedule,
-    required this.scheduleDay,
-    required this.product,
-    required this.occurrence,
-    required this.dose,
+    required this.phase,
     required this.now,
   });
 
@@ -220,6 +193,8 @@ class _ScheduleOccurrenceTile extends StatefulWidget {
 
 class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
   bool _busy = false;
+
+  TodayDosesViewModel get _vm => widget.viewModel;
 
   Future<void> _runGuarded(Future<void> Function() action) async {
     if (_busy) return;
@@ -231,34 +206,56 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
     }
   }
 
+  Future<void> _take(DateTime at, {bool asExtra = false}) => logScheduledDose(
+    context,
+    actions: _vm.actions,
+    pack: _vm.pack,
+    schedule: widget.schedule,
+    scheduleDay: _vm.day,
+    at: at,
+    product: _vm.productOf(widget.schedule.productId),
+    asExtra: asExtra,
+  );
+
+  /// Bỏ qua hoặc hủy bỏ qua; ghi lỗi thì báo.
+  Future<void> _mark(Command1<void, OccurrenceRef> command) async {
+    final failed = AppLocalizations.of(context).saveFailedSnack;
+    await command.execute(OccurrenceRef(widget.schedule.id, _vm.day));
+    if (command.error && mounted) {
+      command.clearResult();
+      AppFeedback.showSnack(context, failed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final schedule = widget.schedule;
-    final scheduleDay = widget.scheduleDay;
-    final product = widget.product;
-    final occurrence = widget.occurrence;
-    final dose = widget.dose;
+    final product = _vm.productOf(schedule.productId);
     final now = widget.now;
 
-    final diary = AppScope.of(context).diary;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
-    final phase = classifySchedulePhase(schedule: schedule, scheduleDay: scheduleDay, now: now, occurrence: occurrence);
-    final name = product?.name ?? 'Sản phẩm #${schedule.productId}';
+    final name = product?.name ?? l10n.doseProductFallback('${schedule.productId}');
     final doseLabel = product == null
-        ? '${fmt(schedule.servings)} khẩu phần'
+        ? l10n.doseServings(fmt(schedule.servings))
         : '${fmt(schedule.servings * product.unitsPerServing)} ${countUnitLabel(product.countUnit)}';
+    final skipAction = TextButton(
+      onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.skip)),
+      child: Text(l10n.doseSkip),
+    );
 
-    switch (phase) {
+    switch (widget.phase) {
       case ScheduleWindowPhase.taken:
-        final timeStr = dose == null
-            ? ''
-            : ' ${dose.at.hour.toString().padLeft(2, '0')}:${dose.at.minute.toString().padLeft(2, '0')}';
+        final dose = _vm.doseOf(schedule);
         return ListTile(
           leading: Icon(LucideIcons.circleCheck, color: ww.inRange),
           title: Text('$name · $doseLabel', style: tabularNumberStyle(t.bodyLarge)),
-          subtitle: Text('Đã uống$timeStr', style: tabularNumberStyle(t.bodySmall)),
+          subtitle: Text(
+            dose == null ? l10n.doseTaken : l10n.doseTakenAt(formatMinutesHhMm(dose.at.hour * 60 + dose.at.minute)),
+            style: tabularNumberStyle(t.bodySmall),
+          ),
           trailing: dose == null ? null : const Icon(LucideIcons.chevronRight),
           onTap: dose == null
               ? null
@@ -271,12 +268,10 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
         return ListTile(
           leading: Icon(LucideIcons.circleMinus, color: cs.onSurfaceVariant),
           title: Text('$name · $doseLabel', style: tabularNumberStyle(t.bodyLarge)),
-          subtitle: const Text('Đã bỏ qua'),
+          subtitle: Text(l10n.doseSkipped),
           trailing: TextButton(
-            onPressed: _busy
-                ? null
-                : () => _runGuarded(() => diary.clearOccurrence(OccurrenceRef(schedule.id, scheduleDay))),
-            child: const Text('Hủy bỏ qua'),
+            onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.clearSkip)),
+            child: Text(l10n.doseUnskip),
           ),
         );
 
@@ -284,7 +279,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
         return _buildActionTile(
           context: context,
           title: '$name · $doseLabel',
-          subtitle: 'Chưa đánh dấu',
+          subtitle: l10n.doseNotMarked,
           textTheme: t,
           cs: cs,
           primaryAction: OutlinedButton(
@@ -295,18 +290,12 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
                       context: context,
                       initialTime: TimeOfDay(hour: now.hour, minute: now.minute),
                     );
-                    if (picked == null || !context.mounted) return;
-                    final at = DateTime(now.year, now.month, now.day, picked.hour, picked.minute);
-                    await markScheduledDoseTaken(context, schedule: schedule, scheduleDay: scheduleDay, at: at);
+                    if (picked == null || !mounted) return;
+                    await _take(DateTime(now.year, now.month, now.day, picked.hour, picked.minute));
                   }),
-            child: const Text('Đánh dấu'),
+            child: Text(l10n.doseMark),
           ),
-          skipAction: TextButton(
-            onPressed: _busy
-                ? null
-                : () => _runGuarded(() => diary.skipOccurrence(OccurrenceRef(schedule.id, scheduleDay))),
-            child: const Text('Bỏ qua'),
-          ),
+          skipAction: skipAction,
         );
 
       case ScheduleWindowPhase.inWindow:
@@ -320,23 +309,15 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
                 ? null
                 : () {
                     unawaited(HapticFeedback.selectionClick());
-                    unawaited(
-                      _runGuarded(
-                        () => markScheduledDoseTaken(context, schedule: schedule, scheduleDay: scheduleDay, at: now),
-                      ),
-                    );
+                    unawaited(_runGuarded(() => _take(now)));
                   },
-            child: const Text('Đã uống'),
+            child: Text(l10n.doseTaken),
           ),
-          skipAction: TextButton(
-            onPressed: _busy
-                ? null
-                : () => _runGuarded(() => diary.skipOccurrence(OccurrenceRef(schedule.id, scheduleDay))),
-            child: const Text('Bỏ qua'),
-          ),
+          skipAction: skipAction,
         );
 
       case ScheduleWindowPhase.early:
+        final hhmm = formatMinutesHhMm(schedule.timeOfDay);
         return _buildActionTile(
           context: context,
           title: '$name · $doseLabel',
@@ -349,35 +330,22 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
                     final asExtra = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        title: Text(
-                          'Ghi cho lần ${formatMinutesHhMm(schedule.timeOfDay)} theo lịch hay lần uống thêm?',
-                        ),
+                        title: Text(l10n.doseEarlyQuestion(hhmm)),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Lần uống thêm')),
+                          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.doseEarlyExtra)),
                           FilledButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: Text('Lần ${formatMinutesHhMm(schedule.timeOfDay)} theo lịch'),
+                            child: Text(l10n.doseEarlyScheduled(hhmm)),
                           ),
                         ],
                       ),
                     );
-                    if (asExtra == null || !context.mounted) return;
-                    await markScheduledDoseTaken(
-                      context,
-                      schedule: schedule,
-                      scheduleDay: scheduleDay,
-                      at: now,
-                      asExtra: asExtra,
-                    );
+                    if (asExtra == null || !mounted) return;
+                    await _take(now, asExtra: asExtra);
                   }),
-            child: const Text('Uống sớm?'),
+            child: Text(l10n.doseEarly),
           ),
-          skipAction: TextButton(
-            onPressed: _busy
-                ? null
-                : () => _runGuarded(() => diary.skipOccurrence(OccurrenceRef(schedule.id, scheduleDay))),
-            child: const Text('Bỏ qua'),
-          ),
+          skipAction: skipAction,
         );
     }
   }

@@ -1,9 +1,11 @@
-/// Bản giả của `ScheduleRepository` và `SupplementRepository` (refactor-plan 3.6): dữ liệu trong bộ nhớ, ghi lại lời gọi.
+/// Bản giả của `ScheduleRepository`, `SupplementRepository`, `SupplementDoseRepository` (refactor-plan 3.6): dữ liệu trong bộ nhớ, ghi lại lời gọi.
 library;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:journal_db/models.dart';
 import 'package:wholewell/data/repositories/schedule_repository.dart';
+import 'package:wholewell/data/repositories/supplement_dose_repository.dart';
 import 'package:wholewell/data/repositories/supplement_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
 
@@ -67,6 +69,12 @@ class FakeScheduleRepository implements ScheduleRepository {
   @override
   Future<Result<void>> endSchedule(int id, {required String today}) async => _write('end:$id:$today');
 
+  @override
+  Future<Result<void>> skipOccurrence(OccurrenceRef o) async => _write('skip:${o.scheduleId}:${o.day}');
+
+  @override
+  Future<Result<void>> clearOccurrence(OccurrenceRef o) async => _write('clear:${o.scheduleId}:${o.day}');
+
   Result<void> _write(String call) {
     final e = nextWriteError;
     if (e != null) {
@@ -95,4 +103,30 @@ class FakeSupplementRepository implements SupplementRepository {
 
   @override
   Future<void> dispose() async {}
+}
+
+/// Ghi lần uống trong bộ nhớ: mỗi lời gọi trả lần lượt kết quả trong [outcomes] (hết thì "đã ghi", không phản hồi).
+class FakeSupplementDoseRepository implements SupplementDoseRepository {
+  final calls = <String>[];
+
+  /// Kết quả trả cho các lần ghi kế tiếp, theo thứ tự.
+  final outcomes = <Result<DoseLogOutcome?>>[];
+
+  /// Chờ trước khi trả (giả lập ghi chậm).
+  Future<void>? gate;
+
+  @override
+  Future<Result<DoseLogOutcome?>> recordScheduledDose({
+    required Schedule schedule,
+    required String scheduleDay,
+    required DateTime at,
+    bool asExtra = false,
+    ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+  }) async {
+    final hhmm = '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
+    calls.add('take:${schedule.id}:$scheduleDay:$hhmm${asExtra ? ':extra' : ''}:${expiredBoxes.name}');
+    await gate;
+    if (outcomes.isNotEmpty) return outcomes.removeAt(0);
+    return const Result.ok(DoseLogged(FoodLogFeedback(summaryText: 'Đã ghi', savedDoseId: 1)));
+  }
 }
