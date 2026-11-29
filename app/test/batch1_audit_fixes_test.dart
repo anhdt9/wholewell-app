@@ -24,6 +24,9 @@ Future<AppState> _readyState(ReferencePack pack, {JournalRepository? repo}) asyn
   return state;
 }
 
+/// Giờ cố định cho test phụ thuộc ngày (đổi ở đây để thử gần nửa đêm).
+final _testNow = DateTime(2026, 11, 27, 12);
+
 void main() {
   late ReferencePack pack;
 
@@ -90,29 +93,33 @@ void main() {
   });
 
   testWidgets('P1: chạm lại tab Hôm nay và onResume nền > 5 phút đưa ngày đang xem về hôm nay', (tester) async {
-    final state = await _readyState(pack);
-    final yesterday = clock.now().subtract(const Duration(days: 1));
-    await state.setDay(yesterday);
-    expect(state.diary.isViewingToday, isFalse);
+    // Cố định đồng hồ (clock.now()) giữa trưa: nếu dùng giờ thật, chạy trong khoảng 23:54–23:59 thì +6 phút
+    // sang ngày mới và test hỏng (CI 28/11/2026 lúc 23:57 UTC).
+    await withClock(Clock.fixed(_testNow), () async {
+      final state = await _readyState(pack);
+      final yesterday = clock.now().subtract(const Duration(days: 1));
+      await state.setDay(yesterday);
+      expect(state.diary.isViewingToday, isFalse);
 
-    await pumpApp(tester, state, const HomeScreen());
+      await pumpApp(tester, state, const HomeScreen());
 
-    // Chạm lại tab Hôm nay -> tự về hôm nay.
-    await tester.tap(find.text('Hôm nay').last);
-    await tester.pumpAndSettle();
-    expect(state.diary.isViewingToday, isTrue);
+      // Chạm lại tab Hôm nay -> tự về hôm nay.
+      await tester.tap(find.text('Hôm nay').last);
+      await tester.pumpAndSettle();
+      expect(state.diary.isViewingToday, isTrue);
 
-    // Chuyển lại hôm qua và giả lập ở nền 6 phút ở màn ghi (atRootScreen: false) -> giữ nguyên.
-    await state.setDay(yesterday);
-    final baseTime = clock.now();
-    state.onAppBackgrounded(now: baseTime);
-    await state.onAppResume(atRootScreen: false, now: baseTime.add(const Duration(minutes: 6)));
-    expect(state.diary.isViewingToday, isFalse);
+      // Chuyển lại hôm qua và giả lập ở nền 6 phút ở màn ghi (atRootScreen: false) -> giữ nguyên.
+      await state.setDay(yesterday);
+      final baseTime = clock.now();
+      state.onAppBackgrounded(now: baseTime);
+      await state.onAppResume(atRootScreen: false, now: baseTime.add(const Duration(minutes: 6)));
+      expect(state.diary.isViewingToday, isFalse);
 
-    // Quay lại nền > 5 phút khi ở root (atRootScreen: true) -> tự về hôm nay.
-    state.onAppBackgrounded(now: baseTime);
-    await state.onAppResume(atRootScreen: true, now: baseTime.add(const Duration(minutes: 6)));
-    expect(state.diary.isViewingToday, isTrue);
+      // Quay lại nền > 5 phút khi ở root (atRootScreen: true) -> tự về hôm nay.
+      state.onAppBackgrounded(now: baseTime);
+      await state.onAppResume(atRootScreen: true, now: baseTime.add(const Duration(minutes: 6)));
+      expect(state.diary.isViewingToday, isTrue);
+    });
   });
 
   testWidgets('P1: chạm để sửa buổi tập và vuốt xóa có hộp thoại xác nhận trong Nhật ký', (tester) async {
