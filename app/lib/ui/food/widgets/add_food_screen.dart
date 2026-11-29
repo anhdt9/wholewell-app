@@ -11,12 +11,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
-import '../../label_food_screen.dart';
 import '../../labels.dart';
 import '../view_models/add_food_view_model.dart';
 import '../view_models/food_portion_view_model.dart';
 import 'edit_food_screen.dart';
 import 'food_portion_screen.dart';
+import 'label_food_screen.dart';
 
 class AddFoodScreen extends StatefulWidget {
   const AddFoodScreen({super.key, required this.viewModel});
@@ -142,11 +142,14 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   Future<void> _openLabelScreen() async {
     final q = _searchCtrl.text.trim();
-    final fb = await Navigator.of(context).push<FoodLogFeedback>(
-      MaterialPageRoute(
-        builder: (_) => LabelFoodScreen(initialMeal: _vm.meal, initialName: q.isEmpty ? null : q),
-      ),
-    );
+    final labelVm = _vm.createLabelFood(q.isEmpty ? null : q);
+    final FoodLogFeedback? fb;
+    try {
+      fb = await Navigator.of(context)
+          .push<FoodLogFeedback>(MaterialPageRoute(builder: (_) => LabelFoodScreen(viewModel: labelVm)));
+    } finally {
+      labelVm.dispose();
+    }
     if (fb != null) await _finishWithFeedback(fb);
   }
 

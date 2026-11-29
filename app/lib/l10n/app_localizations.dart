@@ -1416,6 +1416,294 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xóa khỏi nhật ký'**
   String get editDeleteFromDiary;
+
+  /// Nhập theo nhãn: tiêu đề (hôm nay).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập theo nhãn'**
+  String get labelTitle;
+
+  /// Nhập theo nhãn: tiêu đề (ngày khác).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập theo nhãn · {day}/{month}'**
+  String labelTitleDay(int day, int month);
+
+  /// Nhập theo nhãn: lỗi ô số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số ≥ 0'**
+  String get labelInvalidNonNeg;
+
+  /// Nhập theo nhãn: lỗi ô số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số > 0'**
+  String get labelInvalidPos;
+
+  /// Nhập theo nhãn: sheet chọn chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn chất trên nhãn'**
+  String get labelPickNutrient;
+
+  /// Nhập theo nhãn: ô tìm chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm vitamin, khoáng chất...'**
+  String get labelSearchNutrient;
+
+  /// Nhập theo nhãn: khoáng chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập theo lượng nguyên tố ghi trên nhãn'**
+  String get labelMineralHint;
+
+  /// Nhập theo nhãn: hộp thoại cảnh báo đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại đơn vị'**
+  String get labelCheckUnits;
+
+  /// Nhập theo nhãn: một dòng cảnh báo.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: {amount} {unit}'**
+  String labelWarningLine(String name, String amount, String unit);
+
+  /// Nhập theo nhãn: hộp thoại cảnh báo đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số liệu cao bất thường, kiểm tra lại mg và µg.'**
+  String get labelWarningBody;
+
+  /// Nhập theo nhãn: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại'**
+  String get labelRecheck;
+
+  /// Nhập theo nhãn: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn lưu'**
+  String get labelSaveAnyway;
+
+  /// Nhập theo nhãn: ô tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên món'**
+  String get labelName;
+
+  /// Nhập theo nhãn: lỗi ô tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên món'**
+  String get labelNameRequired;
+
+  /// Nhập theo nhãn: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số trên nhãn tính cho'**
+  String get labelBasis;
+
+  /// Nhập theo nhãn: ô lượng đã dùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã dùng'**
+  String get labelUsed;
+
+  /// Nhập theo nhãn: ô số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Năng lượng (kcal)'**
+  String get labelEnergy;
+
+  /// Nhập theo nhãn: ô số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đạm (g)'**
+  String get labelProtein;
+
+  /// Nhập theo nhãn: ô số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Béo (g)'**
+  String get labelFat;
+
+  /// Nhập theo nhãn: ô số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bột đường (g)'**
+  String get labelCarb;
+
+  /// Nhập theo nhãn: ô số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường (tổng) (g)'**
+  String get labelTotalSugar;
+
+  /// Nhập theo nhãn: ô số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường bổ sung (g)'**
+  String get labelAddedSugar;
+
+  /// Nhập theo nhãn: hướng dẫn đường bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ nhập nếu nhãn ghi riêng; bỏ trống nếu chỉ ghi đường tổng (nhập 0 nếu là 0 g).'**
+  String get labelAddedSugarHelp;
+
+  /// Nhập theo nhãn: ô số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Natri (mg)'**
+  String get labelSodium;
+
+  /// Nhập theo nhãn: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vi chất khác trên nhãn'**
+  String get labelOtherMicros;
+
+  /// Nhập theo nhãn: nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm vi chất trên nhãn'**
+  String get labelAddMicro;
+
+  /// Nhập theo nhãn: ô chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu để dùng lại'**
+  String get labelSaveForReuse;
+
+  /// Nhập theo nhãn: tên khoáng chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} (nguyên tố)'**
+  String labelMineralName(String name);
+
+  /// Nhập theo nhãn: nút xóa dòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa dòng chất'**
+  String get labelRemoveRow;
+
+  /// Nhập theo nhãn: cách ghi folate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách ghi trên nhãn'**
+  String get labelFolateMode;
+
+  /// Nhập theo nhãn: cách ghi folate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Axit folic'**
+  String get labelFolicAcid;
+
+  /// Nhập theo nhãn: cách ghi folate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Folate tổng (có tách axit folic)'**
+  String get labelFolateWithFolic;
+
+  /// Nhập theo nhãn: cách ghi folate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Folate'**
+  String get labelFolate;
+
+  /// Nhập theo nhãn: ô lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng trên nhãn'**
+  String get labelAmount;
+
+  /// Nhập theo nhãn: lỗi lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại mg và µg'**
+  String get labelCheckMgUg;
+
+  /// Nhập theo nhãn: ô axit folic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong đó axit folic (µg)'**
+  String get labelFolicPart;
+
+  /// Nhập theo nhãn: đơn vị folate.
+  ///
+  /// In vi, this message translates to:
+  /// **'µg (đã quy đổi trên nhãn)'**
+  String get labelUgConverted;
+
+  /// Nhập theo nhãn: đơn vị folate.
+  ///
+  /// In vi, this message translates to:
+  /// **'µg (lượng thực tế)'**
+  String get labelUgActual;
+
+  /// Nhập theo nhãn: ô dạng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng'**
+  String get labelForm;
+
+  /// Nhập theo nhãn: dạng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn không ghi rõ'**
+  String get labelFormUnknown;
+
+  /// Nhập theo nhãn: dạng vitamin A.
+  ///
+  /// In vi, this message translates to:
+  /// **'Retinol / từ động vật'**
+  String get labelRetinol;
+
+  /// Nhập theo nhãn: dạng vitamin A.
+  ///
+  /// In vi, this message translates to:
+  /// **'Beta-caroten / từ thực vật'**
+  String get labelBetaCarotene;
+
+  /// Nhập theo nhãn: dạng vitamin E.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự nhiên (d-alpha)'**
+  String get labelNatural;
+
+  /// Nhập theo nhãn: dạng vitamin E.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng hợp (dl-alpha)'**
+  String get labelSynthetic;
+
+  /// Nhập theo nhãn: dạng vitamin E.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng hợp (dl-alpha, theo hoạt lực)'**
+  String get labelSyntheticPotency;
+
+  /// Nhập theo nhãn: dạng vitamin E.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng hợp (dl-alpha, theo khối lượng)'**
+  String get labelSyntheticMass;
+
+  /// Nhập theo nhãn: nguồn folate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không rõ nguồn'**
+  String get labelSourceUnknown;
+
+  /// Nhập theo nhãn: nguồn folate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn ghi là axit folic'**
+  String get labelSaysFolicAcid;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

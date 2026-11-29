@@ -18,6 +18,7 @@ import '../../../data/repositories/viewed_day_repository.dart';
 import '../../../domain/meal_times.dart';
 import 'edit_food_view_model.dart';
 import 'food_portion_view_model.dart';
+import 'label_food_view_model.dart';
 
 export '../../../data/repositories/food_repository.dart' show FoodDetail, FoodLogFeedback, FoodSummary;
 
@@ -126,6 +127,16 @@ class AddFoodViewModel extends ChangeNotifier {
     custom: custom,
     meal: _meal,
     at: defaultAt(),
+  );
+
+  /// ViewModel của màn Nhập theo nhãn với bữa đang chọn; [name] là chữ ở ô tìm (màn hủy khi đóng).
+  LabelFoodViewModel createLabelFood(String? name) => LabelFoodViewModel(
+    food: _food,
+    settings: _settingsRepo,
+    viewedDay: _viewedDay,
+    pack: pack,
+    initialMeal: _meal,
+    initialName: name,
   );
 
   /// ViewModel của màn Sửa món (mở từ phản hồi sau khi ghi; màn hủy khi đóng).

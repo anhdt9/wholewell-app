@@ -83,6 +83,10 @@ class AppStateFoodRepository implements FoodRepository {
   }) => _guard(() => _app.diary.recordCustomFood(custom, usedQty: usedQty, meal: meal, at: at));
 
   @override
+  Future<Result<FoodLogFeedback>> recordLabelFood(LabelFoodDraft draft, {required bool saveForReuse}) =>
+      _guard(() => _app.diary.recordLabelFood(draft, saveForReuse: saveForReuse));
+
+  @override
   Future<Result<FoodLogFeedback>> updateLoggedFood(
     FoodEntry old, {
     required double newQty,

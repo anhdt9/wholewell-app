@@ -63,6 +63,9 @@ abstract interface class FoodRepository implements Listenable {
     required DateTime at,
   });
 
+  /// Ghi món nhập theo nhãn; [saveForReuse] lưu vào Món bạn đã lưu.
+  Future<Result<FoodLogFeedback>> recordLabelFood(LabelFoodDraft draft, {required bool saveForReuse});
+
   /// Sửa món đã ghi (khẩu phần, bữa, ngày giờ).
   Future<Result<FoodLogFeedback>> updateLoggedFood(
     FoodEntry old, {

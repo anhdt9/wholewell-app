@@ -26,8 +26,10 @@ import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
 import 'package:wholewell/ui/food/view_models/add_food_view_model.dart';
 import 'package:wholewell/ui/food/view_models/edit_food_view_model.dart';
 import 'package:wholewell/ui/food/view_models/food_portion_view_model.dart';
+import 'package:wholewell/ui/food/view_models/label_food_view_model.dart';
 import 'package:wholewell/ui/food/widgets/edit_food_screen.dart';
 import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
+import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 import 'package:wholewell/ui/home_screen.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/onboarding/view_models/onboarding_view_model.dart';
@@ -216,6 +218,20 @@ FoodPortionScreen testPortionScreen(
         );
   addTearDown(vm.dispose);
   return FoodPortionScreen(viewModel: vm);
+}
+
+/// Màn Nhập theo nhãn, ViewModel đọc repository của [state].
+LabelFoodScreen testLabelFoodScreen(AppState state, {required Meal initialMeal, String? initialName}) {
+  final vm = LabelFoodViewModel(
+    food: state.foodRepository,
+    settings: state.settingsRepository,
+    viewedDay: state.viewedDay,
+    pack: state.pack,
+    initialMeal: initialMeal,
+    initialName: initialName,
+  );
+  addTearDown(vm.dispose);
+  return LabelFoodScreen(viewModel: vm);
 }
 
 /// Màn Sửa món, ViewModel đọc repository của [state].
