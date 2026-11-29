@@ -138,7 +138,8 @@ void main() {
 
   testWidgets('Sắt hiển thị lưu ý vitamin C và chịu được cỡ chữ 200%', (tester) async {
     final state = await _makeReadyState(pack);
-    await pumpApp(tester, state, const Scaffold(body: TodayScreen()), textScale: 2.0);
+    await pumpWholeWellApp(tester, state, textScale: 2.0);
+    await tester.pumpAndSettle();
 
     await tester.dragUntilVisible(find.text('Sắt'), find.byType(ListView).first, const Offset(0, -300));
     await tester.ensureVisible(find.text('Sắt'));
@@ -173,7 +174,8 @@ void main() {
       ),
     );
 
-    await pumpApp(tester, state, const Scaffold(body: TodayScreen()));
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
 
     await tester.dragUntilVisible(find.text('Vitamin A'), find.byType(ListView).first, const Offset(0, -300));
     await tester.ensureVisible(find.text('Vitamin A'));

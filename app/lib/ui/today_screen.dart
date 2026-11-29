@@ -19,7 +19,6 @@ import 'core/date_time_format.dart';
 import 'common/legacy_pending_drive_delete_card.dart';
 import 'common/legacy_view_models.dart';
 import 'labels.dart';
-import 'nutrient_detail_screen.dart';
 import 'schedule/widgets/scheduled_dose_flow.dart';
 
 enum _NutrientFilter { all, withSupplement, underTarget }
@@ -190,11 +189,7 @@ class _TodayScreenState extends State<TodayScreen> {
                       status: visible[i],
                       def: pack.nutrients[visible[i].nutrientId]!,
                       overLimit: alertIds.contains(visible[i].nutrientId),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => NutrientDetailScreen(nutrientId: visible[i].nutrientId),
-                        ),
-                      ),
+                      onTap: () => context.push<void>(AppRoutes.nutrient(visible[i].nutrientId)),
                     ),
                   ],
                 ],

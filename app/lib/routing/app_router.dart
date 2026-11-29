@@ -51,6 +51,8 @@ import '../ui/me/widgets/notification_settings_screen.dart';
 import '../ui/me/widgets/privacy_screen.dart';
 import '../ui/me/widgets/profile_screen.dart';
 import '../ui/me/widgets/sources_screen.dart';
+import '../ui/nutrient/view_models/nutrient_detail_view_model.dart';
+import '../ui/nutrient/widgets/nutrient_detail_screen.dart';
 import '../ui/onboarding/view_models/onboarding_view_model.dart';
 import '../ui/onboarding/widgets/body_profile_screen.dart';
 import '../ui/onboarding/widgets/onboarding_flow.dart';
@@ -93,6 +95,9 @@ abstract final class AppRoutes {
   /// Chi tiết sản phẩm bổ sung và Quản lý hộp của nó (route con của [home]).
   static String product(int id) => '/product/$id';
   static String productBoxes(int id) => '/product/$id/boxes';
+
+  /// Chi tiết chất [nutrientId] (route con của [home], mở từ danh sách vi chất trên Hôm nay).
+  static String nutrient(String nutrientId) => '/nutrient/${Uri.encodeComponent(nutrientId)}';
 
   /// Ghi món (route con của [home], mở từ nút Ghi và thẻ gợi ý trên Hôm nay).
   static const addFood = '/add-food';
@@ -154,7 +159,8 @@ bool isHomeLocation(String path) =>
     path == AppRoutes.logWater ||
     path == AppRoutes.logWorkout ||
     path.startsWith('${AppRoutes.me}/') ||
-    path.startsWith('/product/');
+    path.startsWith('/product/') ||
+    path.startsWith('/nutrient/');
 
 /// [loc] là màn gốc [root] hoặc route con của nó.
 bool _inBranch(String loc, String root) =>
@@ -351,6 +357,23 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 },
               ),
             ],
+          ),
+          GoRoute(
+            path: 'nutrient/:id',
+            builder: (_, state) {
+              final id = state.pathParameters['id']!;
+              return ChangeNotifierProvider(
+                key: ValueKey(id),
+                create: (context) => NutrientDetailViewModel(
+                  nutrientId: id,
+                  settings: context.read<SettingsRepository>(),
+                  journalDay: context.read<JournalDayRepository>(),
+                  viewedDay: context.read<ViewedDayRepository>(),
+                  pack: context.read<ReferencePack>(),
+                ),
+                builder: (context, _) => NutrientDetailScreen(viewModel: context.read<NutrientDetailViewModel>()),
+              );
+            },
           ),
           GoRoute(
             path: AppRoutes.addFood.substring(1),

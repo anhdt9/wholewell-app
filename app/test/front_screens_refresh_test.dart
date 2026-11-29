@@ -6,7 +6,6 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
-import 'package:wholewell/ui/nutrient_detail_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -84,7 +83,7 @@ void main() {
       ),
     ]);
 
-    await pumpApp(tester, state, const NutrientDetailScreen(nutrientId: 'magnesium'), brightness: Brightness.dark);
+    await pumpApp(tester, state, testNutrientDetailScreen(state, 'magnesium'), brightness: Brightness.dark);
 
     await tester.tap(find.text('7 ngày'));
     await tester.pumpAndSettle();

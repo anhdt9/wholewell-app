@@ -1,21 +1,23 @@
-/// Màn Chi tiết chất: 2 tổng (mức khuyến nghị vs giới hạn an toàn), đóng góp hôm nay & biểu đồ 7 ngày qua.
+/// Màn Chi tiết chất, route `/nutrient/:id`: 2 tổng (mức khuyến nghị và giới hạn an toàn), đóng góp trong ngày và
+/// biểu đồ 7 ngày qua.
 library;
 
 import 'dart:math' as math;
 
-import 'package:health_engine/health_engine.dart';
 import 'package:go_router/go_router.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../routing/app_router.dart';
-import '../state/app_scope.dart';
-import '../state/app_state.dart';
-import 'common/common_widgets.dart';
-import 'labels.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../routing/app_router.dart';
+import '../../common/common_widgets.dart';
+import '../../labels.dart';
+import '../view_models/nutrient_detail_view_model.dart';
 
 class NutrientDetailScreen extends StatefulWidget {
-  final String nutrientId;
-  const NutrientDetailScreen({super.key, required this.nutrientId});
+  const NutrientDetailScreen({super.key, required this.viewModel});
+
+  final NutrientDetailViewModel viewModel;
 
   @override
   State<NutrientDetailScreen> createState() => _NutrientDetailScreenState();
@@ -25,60 +27,52 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
   bool _sevenDayMode = false;
 
   @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final pack = state.pack;
-    final def = pack.nutrients[widget.nutrientId];
-    final daily = state.report();
-    final period = state.periodReport7Days();
-    final profile = state.profile;
-    if (def == null || daily == null || profile == null) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: widget.viewModel, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final vm = widget.viewModel;
+    final def = vm.def;
+    final group = vm.group;
+    final statusToday = vm.todayStatus;
+    if (!vm.loaded) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Chi tiết chất')),
-        body: const EmptyState(message: 'Chưa có dữ liệu cho chất này.'),
+        appBar: AppBar(title: Text(def?.nameVi ?? l10n.nutrientDetailTitle)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (def == null || group == null || statusToday == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(def?.nameVi ?? l10n.nutrientDetailTitle)),
+        body: EmptyState(message: l10n.nutrientNoData),
       );
     }
 
-    final statusToday = daily.nutrients.where((n) => n.nutrientId == def.id).firstOrNull;
-    final statusPeriod = period?.nutrients.where((n) => n.nutrientId == def.id).firstOrNull;
-    final activeStatus = _sevenDayMode ? (statusPeriod ?? statusToday) : statusToday;
-    if (activeStatus == null) {
-      return Scaffold(
-        appBar: AppBar(title: Text(def.nameVi)),
-        body: const EmptyState(message: 'Chưa có dữ liệu cho chất này.'),
-      );
-    }
-
-    final cl = CautionLabels(caution: state.caution);
+    final activeStatus = _sevenDayMode ? (vm.periodStatus ?? statusToday) : statusToday;
+    final caution = vm.caution;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
     final u = unitLabel(def.unit);
     final target = activeStatus.target;
     final foodAndFortified = activeStatus.foodAmount + activeStatus.fortifiedAmount;
-    final hasScopedUl = def.ulScope != UlScope.total || def.ulKey != null;
     final ulExceeded = activeStatus.ul != null && activeStatus.ulAmount > activeStatus.ul!;
-
-    final contribs = _buildTodayContributions(state, def);
-    final group = driGroupDefFor(pack, profile);
-    final groupText = _groupDescription(group);
+    final contribs = vm.contributions;
 
     return Scaffold(
       appBar: AppBar(title: Text(def.nameVi)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xxl),
         children: [
-          if (state.caution) ...[
-            const SafetyNote(message: cautionBannerMessage),
-            const SizedBox(height: AppSpacing.md),
-          ],
+          if (caution) ...[const SafetyNote(message: cautionBannerMessage), const SizedBox(height: AppSpacing.md)],
           SizedBox(
             width: double.infinity,
             child: SegmentedButton<bool>(
               showSelectedIcon: false,
-              segments: const [
-                ButtonSegment<bool>(value: false, label: Text('Hôm nay')),
-                ButtonSegment<bool>(value: true, label: Text('7 ngày')),
+              segments: [
+                ButtonSegment<bool>(value: false, label: Text(l10n.nutrientModeToday)),
+                ButtonSegment<bool>(value: true, label: Text(l10n.nutrientMode7Days)),
               ],
               selected: {_sevenDayMode},
               onSelectionChanged: (sel) => setState(() => _sevenDayMode = sel.first),
@@ -92,27 +86,32 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
               children: [
                 Text(
                   _sevenDayMode
-                      ? 'Trung bình ${period?.loggedDaysCount ?? 0} ngày có ghi: ${fmt(activeStatus.totalAmount)} $u/ngày'
-                      : 'Tổng mọi nguồn: ${fmt(activeStatus.totalAmount)} $u',
+                      ? l10n.nutrientAverage(vm.loggedDaysCount, fmt(activeStatus.totalAmount), u)
+                      : l10n.nutrientTotal(fmt(activeStatus.totalAmount), u),
                   style: tabularNumberStyle(t.titleMedium),
                 ),
                 if (target != null) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  Text(_targetLine(activeStatus, target, u, cl), style: tabularNumberStyle(t.bodyMedium)),
+                  Text(
+                    _targetLine(l10n, activeStatus, target, u, caution: caution),
+                    style: tabularNumberStyle(t.bodyMedium),
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   TwoSegmentProgressBar(
                     foodAmount: foodAndFortified,
                     supplementAmount: activeStatus.supplementAmount,
                     targetAmount: target.value,
                     overLimit: ulExceeded,
-                    semanticsLabel: '${def.nameVi}, ${fmt(activeStatus.totalAmount)} trên ${fmt(target.value)} $u',
+                    semanticsLabel: l10n.nutrientProgressSemantics(
+                      def.nameVi,
+                      fmt(activeStatus.totalAmount),
+                      fmt(target.value),
+                      u,
+                    ),
                   ),
                   if (target.isEstimate) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'Chưa đủ dữ liệu để đặt mức khuyến nghị chính thức; đây là mức ước tính.',
-                      style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                    ),
+                    Text(l10n.nutrientEstimateNote, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                   ],
                 ],
                 const SizedBox(height: AppSpacing.md),
@@ -120,15 +119,15 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                   spacing: AppSpacing.lg,
                   runSpacing: AppSpacing.xs,
                   children: [
-                    _SourceDotLabel(color: ww.foodSource, text: 'Thực phẩm ${fmt(foodAndFortified)} $u'),
+                    _SourceDotLabel(color: ww.foodSource, text: l10n.nutrientFromFood(fmt(foodAndFortified), u)),
                     _SourceDotLabel(
                       color: ww.supplementSource,
-                      text: 'Bổ sung ${fmt(activeStatus.supplementAmount)} $u',
+                      text: l10n.nutrientFromSupplement(fmt(activeStatus.supplementAmount), u),
                     ),
                   ],
                 ),
                 const Divider(height: AppSpacing.xl),
-                Text('Tính vào giới hạn an toàn', style: t.titleSmall),
+                Text(l10n.nutrientUlHeader, style: t.titleSmall),
                 const SizedBox(height: AppSpacing.xs),
                 if (activeStatus.ul != null) ...[
                   Wrap(
@@ -137,7 +136,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        '${fmt(activeStatus.ulAmount)} / ${fmt(activeStatus.ul!)} $u',
+                        l10n.nutrientUlAmount(fmt(activeStatus.ulAmount), fmt(activeStatus.ul!), u),
                         style: tabularNumberStyle(
                           t.titleMedium?.copyWith(color: ulExceeded ? ww.onWarningContainer : cs.onSurface),
                         ),
@@ -151,39 +150,30 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                             border: Border.all(color: ww.warningBorder),
                           ),
                           child: Text(
-                            'Vượt giới hạn an toàn',
+                            l10n.nutrientUlExceeded,
                             style: t.labelSmall?.copyWith(color: ww.onWarningContainer, fontWeight: FontWeight.w600),
                           ),
                         ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(_ulScopeDescription(def), style: t.bodySmall),
+                  Text(_ulScopeDescription(l10n, def), style: t.bodySmall),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'App không tính thuốc, trừ khi bạn ghi.',
-                    style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                  ),
+                  Text(l10n.nutrientNoMedicines, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                 ] else
-                  Text(
-                    'Chưa có giới hạn an toàn được đặt cho chất này.',
-                    style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                  ),
+                  Text(l10n.nutrientNoUl, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
               ],
             ),
           ),
-          if (def.id == 'iron') ...[
-            const SizedBox(height: AppSpacing.md),
-            const SafetyNote(message: 'Vitamin C hỗ trợ hấp thu sắt không heme (sắt từ nguồn thực vật).'),
-          ],
+          if (def.id == 'iron') ...[const SizedBox(height: AppSpacing.md), SafetyNote(message: l10n.nutrientIronNote)],
           const SizedBox(height: AppSpacing.lg),
           if (!_sevenDayMode) ...[
-            Text('Đóng góp hôm nay', style: t.titleMedium),
+            Text(l10n.nutrientContribHeader, style: t.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             if (contribs.isEmpty)
               SurfaceCard(
                 child: Text(
-                  'Chưa có mục nào đóng góp ${def.nameVi} trong ngày này.',
+                  l10n.nutrientContribEmpty(def.nameVi),
                   style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                 ),
               )
@@ -194,42 +184,30 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                   children: [
                     for (var i = 0; i < contribs.length; i++) ...[
                       if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.5)),
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(contribs[i].title),
-                        subtitle: Text(
-                          [
-                            if (contribs[i].detail != null) contribs[i].detail!,
-                            if (hasScopedUl)
-                              contribs[i].countsTowardUl ? 'tính vào giới hạn' : 'không tính vào giới hạn',
-                          ].join(' · '),
-                        ),
-                        trailing: Text('${fmt(contribs[i].amount)} $u', style: tabularNumberStyle(t.titleSmall)),
-                      ),
+                      _contributionTile(l10n, contribs[i], u, scopedUl: vm.hasScopedUl, t: t),
                     ],
                   ],
                 ),
               ),
           ] else ...[
-            Text('7 ngày qua', style: t.titleMedium),
+            Text(l10n.nutrient7DaysHeader, style: t.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             _SevenDayChartCard(
-              days: state.diary.window7Days,
-              nutrientId: def.id,
+              days: vm.sevenDays,
               targetValue: target?.value,
-              targetLabel: cl.caution ? 'Mức tham chiếu' : 'Mức khuyến nghị',
+              caution: caution,
               ulValue: activeStatus.ul,
               unit: u,
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
-          Text(groupText, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          Text(_groupDescription(l10n, group), style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: AppSpacing.xs),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
               onPressed: () => context.push<void>(AppRoutes.sources()),
-              child: const Text('Nguồn số liệu ›'),
+              child: Text(l10n.nutrientSourcesLink),
             ),
           ),
         ],
@@ -237,92 +215,71 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     );
   }
 
-  String _targetLine(NutrientStatus st, Target target, String u, CautionLabels cl) {
+  static Widget _contributionTile(
+    AppLocalizations l10n,
+    NutrientContribution c,
+    String u, {
+    required bool scopedUl,
+    required TextTheme t,
+  }) {
+    final (title, detail) = switch (c) {
+      DoseContribution() => (
+        l10n.nutrientDoseTitle(c.name ?? l10n.nutrientDoseDefaultName, fmt(c.servings)),
+        [
+          l10n.nutrientSourceSupplement,
+          if (c.formName != null) l10n.nutrientForm(c.formName!),
+          if (c.formName == null && c.formUncertain) l10n.nutrientForm(l10n.nutrientFormUnknown),
+          if (c.labelAmount != null && c.labelUnit != null)
+            l10n.nutrientLabelAmount(fmt(c.labelAmount!), unitLabel(c.labelUnit!)),
+        ].join(' · '),
+      ),
+      FoodContribution() => (
+        l10n.nutrientFoodTitle(c.name, fmt(c.portionQty), c.portionUnit),
+        c.fortified ? l10n.nutrientSourceFortified : l10n.nutrientSourceFood,
+      ),
+    };
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(title),
+      subtitle: Text(
+        [detail, if (scopedUl) c.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl].join(' · '),
+      ),
+      trailing: Text('${fmt(c.amount)} $u', style: tabularNumberStyle(t.titleSmall)),
+    );
+  }
+
+  static String _targetLine(
+    AppLocalizations l10n,
+    NutrientStatus st,
+    Target target,
+    String u, {
+    required bool caution,
+  }) {
     final pct = (st.percentOfTarget ?? 0).round();
+    final value = '${fmt(target.value)} $u';
     if (target.isEstimate) {
-      return cl.caution
-          ? '$pct% mức tham chiếu ${fmt(target.value)} $u (ước tính)'
-          : '$pct% mức ước tính ${fmt(target.value)} $u';
+      return caution ? l10n.nutrientPercentEstimateCaution(pct, value) : l10n.nutrientPercentEstimate(pct, value);
     }
-    return cl.percentTarget(pct, '${fmt(target.value)} $u');
+    return caution ? l10n.nutrientPercentTargetCaution(pct, value) : l10n.nutrientPercentTarget(pct, value);
   }
 
-  static String _ulScopeDescription(NutrientDef def) {
-    return switch (def.id) {
-      'vitA' => 'Chỉ tính retinol (bổ sung, thực phẩm tăng cường, nguồn động vật), không tính beta-caroten.',
-      'folate' => 'Chỉ tính axit folic (bổ sung, thực phẩm tăng cường), không tính folate tự nhiên.',
-      _ => switch (def.ulScope) {
-        UlScope.total => 'Tính mọi nguồn (thực phẩm, tăng cường, bổ sung).',
-        UlScope.supplement => 'Chỉ tính bổ sung bạn ghi, không tính thức ăn.',
-        UlScope.synthetic => 'Chỉ tính từ bổ sung và thực phẩm tăng cường.',
-      },
+  static String _ulScopeDescription(AppLocalizations l10n, NutrientDef def) => switch (def.id) {
+    'vitA' => l10n.nutrientUlScopeVitA,
+    'folate' => l10n.nutrientUlScopeFolate,
+    _ => switch (def.ulScope) {
+      UlScope.total => l10n.nutrientUlScopeTotal,
+      UlScope.supplement => l10n.nutrientUlScopeSupplement,
+      UlScope.synthetic => l10n.nutrientUlScopeSynthetic,
+    },
+  };
+
+  static String _groupDescription(AppLocalizations l10n, GroupDef g) {
+    final age = g.maxAge == null ? l10n.nutrientAgeFrom(g.minAge) : l10n.nutrientAgeRange(g.minAge, g.maxAge!);
+    return switch (g.sex) {
+      Sex.female => l10n.nutrientGroupFemale(age),
+      Sex.male => l10n.nutrientGroupMale(age),
+      null => l10n.nutrientGroupAdult(age),
     };
-  }
-
-  static String _groupDescription(GroupDef g) {
-    final sexText = switch (g.sex) {
-      Sex.female => 'nữ',
-      Sex.male => 'nam',
-      null => 'người lớn',
-    };
-    final ageText = g.maxAge == null ? 'từ ${g.minAge} tuổi' : '${g.minAge}–${g.maxAge} tuổi';
-    return 'Mức tham chiếu cho $sexText $ageText.';
-  }
-
-  List<_NutrientContribution> _buildTodayContributions(AppState state, NutrientDef def) {
-    final pack = state.pack;
-    final diary = state.diary;
-    final list = <_NutrientContribution>[];
-
-    for (final d in diary.todayDoses) {
-      for (final l in d.lines) {
-        final amt = l.amounts[def.id] ?? 0;
-        if (amt <= 0) continue;
-        final countsUl = lineCountsTowardUl(def, source: l.source, amounts: l.amounts, ulAmounts: l.ulAmounts);
-        final formName = l.form != null && l.form != NutrientForm.unknown
-            ? (pack.compoundMeta[def.id]?[l.form!]?.nameVi ?? l.form!)
-            : (l.uncertain ? 'chưa rõ dạng' : null);
-        final origLabel = (l.labelAmount != null && l.labelUnit != null)
-            ? 'nhãn ${fmt(l.labelAmount!)} ${unitLabel(l.labelUnit!)}'
-            : null;
-        final parts = ['bổ sung', if (formName != null) 'dạng $formName', ?origLabel];
-        list.add(
-          _NutrientContribution(
-            title: '${d.name ?? 'Bổ sung'} · ${fmt(d.servings)} lần',
-            detail: parts.join(' · '),
-            amount: amt,
-            countsTowardUl: countsUl,
-          ),
-        );
-      }
-    }
-
-    for (final f in diary.todayFoods) {
-      var sum = 0.0;
-      var countsUl = false;
-      var anyFortified = false;
-      for (final l in f.lines) {
-        if (lineCountsTowardUl(def, source: l.source, amounts: l.amounts, ulAmounts: l.ulAmounts)) {
-          countsUl = true;
-        }
-        final amt = l.amounts[def.id] ?? 0;
-        if (amt <= 0) continue;
-        sum += amt;
-        if (l.source == IntakeSource.fortified) anyFortified = true;
-      }
-      if (sum <= 0) continue;
-      list.add(
-        _NutrientContribution(
-          title: '${f.name} · ${fmt(f.portionQty)} ${f.portionUnit}',
-          detail: anyFortified ? 'thực phẩm tăng cường' : 'thực phẩm',
-          amount: sum,
-          countsTowardUl: countsUl,
-        ),
-      );
-    }
-
-    list.sort((a, b) => b.amount.compareTo(a.amount));
-    return list;
   }
 }
 
@@ -349,45 +306,35 @@ class _SourceDotLabel extends StatelessWidget {
   }
 }
 
-class _NutrientContribution {
-  final String title;
-  final String? detail;
-  final double amount;
-  final bool countsTowardUl;
-
-  const _NutrientContribution({required this.title, this.detail, required this.amount, required this.countsTowardUl});
-}
-
 class _SevenDayChartCard extends StatelessWidget {
-  final List<({DateTime day, List<IntakeItem> items})> days;
-  final String nutrientId;
+  final List<({DateTime day, double amount})> days;
   final double? targetValue;
-  final String targetLabel;
+
+  /// Chế độ thận trọng: đường mức khuyến nghị gọi là mức tham chiếu.
+  final bool caution;
   final double? ulValue;
   final String unit;
 
   const _SevenDayChartCard({
     required this.days,
-    required this.nutrientId,
     required this.targetValue,
-    required this.targetLabel,
+    required this.caution,
     required this.ulValue,
     required this.unit,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (days.isEmpty) {
-      return const SurfaceCard(child: Text('Chưa có dữ liệu trong 7 ngày qua.'));
+      return SurfaceCard(child: Text(l10n.nutrient7DaysEmpty));
     }
 
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
     final t = Theme.of(context).textTheme;
 
-    final values = [
-      for (final d in days) (day: d.day, amount: d.items.fold<double>(0, (s, it) => s + it.amount(nutrientId))),
-    ];
+    final values = days;
     final maxData = values.fold<double>(0, (m, v) => v.amount > m ? v.amount : m);
     final showUlLine = ulValue != null && ulValue! > 0 && maxData >= 0.7 * ulValue!;
     final rawPeak = [
@@ -424,11 +371,16 @@ class _SevenDayChartCard extends StatelessWidget {
               for (var i = 0; i < values.length; i++)
                 Expanded(
                   child: Semantics(
-                    label: '${values[i].day.day}/${values[i].day.month}: ${fmt(values[i].amount)} $unit',
+                    label: l10n.nutrientDaySemantics(
+                      values[i].day.day,
+                      values[i].day.month,
+                      fmt(values[i].amount),
+                      unit,
+                    ),
                     child: Column(
                       children: [
                         Text(
-                          '${values[i].day.day}/${values[i].day.month}',
+                          l10n.nutrientDayLabel(values[i].day.day, values[i].day.month),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: tabularNumberStyle(
@@ -453,10 +405,12 @@ class _SevenDayChartCard extends StatelessWidget {
                 if (targetValue != null && targetValue! > 0)
                   _DashedLegendItem(
                     color: cs.onSurfaceVariant.withValues(alpha: 0.7),
-                    text: '$targetLabel (${fmt(targetValue!)} $unit)',
+                    text: caution
+                        ? l10n.nutrientTargetLegendCaution(fmt(targetValue!), unit)
+                        : l10n.nutrientTargetLegend(fmt(targetValue!), unit),
                   ),
                 if (showUlLine)
-                  _DashedLegendItem(color: ww.warningBorder, text: 'Giới hạn an toàn (${fmt(ulValue!)} $unit)'),
+                  _DashedLegendItem(color: ww.warningBorder, text: l10n.nutrientUlLegend(fmt(ulValue!), unit)),
               ],
             ),
           ],

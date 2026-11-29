@@ -2719,5 +2719,412 @@
         "type": "String"
       }
     }
+  },
+  "nutrientDetailTitle": "Chi tiết chất",
+  "@nutrientDetailTitle": {
+    "description": "Chi tiết chất: tiêu đề khi chưa có dữ liệu."
+  },
+  "nutrientNoData": "Chưa có dữ liệu cho chất này.",
+  "@nutrientNoData": {
+    "description": "Chi tiết chất: chưa có dữ liệu."
+  },
+  "nutrientModeToday": "Hôm nay",
+  "@nutrientModeToday": {
+    "description": "Chi tiết chất: chọn xem ngày đang xem."
+  },
+  "nutrientMode7Days": "7 ngày",
+  "@nutrientMode7Days": {
+    "description": "Chi tiết chất: chọn xem trung bình 7 ngày."
+  },
+  "nutrientTotal": "Tổng mọi nguồn: {amount} {unit}",
+  "@nutrientTotal": {
+    "description": "Chi tiết chất: tổng trong ngày.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientAverage": "Trung bình {days} ngày có ghi: {amount} {unit}/ngày",
+  "@nutrientAverage": {
+    "description": "Chi tiết chất: trung bình 7 ngày.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientPercentTarget": "{pct}% mức khuyến nghị {target}",
+  "@nutrientPercentTarget": {
+    "description": "Chi tiết chất: phần trăm so với mức khuyến nghị.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientPercentTargetCaution": "{pct}% mức tham chiếu {target}",
+  "@nutrientPercentTargetCaution": {
+    "description": "Chi tiết chất, chế độ thận trọng: phần trăm so với mức tham chiếu.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientPercentEstimate": "{pct}% mức ước tính {target}",
+  "@nutrientPercentEstimate": {
+    "description": "Chi tiết chất: phần trăm so với mức ước tính.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientPercentEstimateCaution": "{pct}% mức tham chiếu {target} (ước tính)",
+  "@nutrientPercentEstimateCaution": {
+    "description": "Chi tiết chất, chế độ thận trọng: phần trăm so với mức ước tính.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientProgressSemantics": "{name}, {amount} trên {target} {unit}",
+  "@nutrientProgressSemantics": {
+    "description": "Chi tiết chất: nhãn trợ năng của thanh tiến độ.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientEstimateNote": "Chưa đủ dữ liệu để đặt mức khuyến nghị chính thức; đây là mức ước tính.",
+  "@nutrientEstimateNote": {
+    "description": "Chi tiết chất: chất chỉ có mức ước tính."
+  },
+  "nutrientFromFood": "Thực phẩm {amount} {unit}",
+  "@nutrientFromFood": {
+    "description": "Chi tiết chất: lượng từ thực phẩm.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientFromSupplement": "Bổ sung {amount} {unit}",
+  "@nutrientFromSupplement": {
+    "description": "Chi tiết chất: lượng từ bổ sung.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientUlHeader": "Tính vào giới hạn an toàn",
+  "@nutrientUlHeader": {
+    "description": "Chi tiết chất: nhóm giới hạn an toàn."
+  },
+  "nutrientUlAmount": "{amount} / {ul} {unit}",
+  "@nutrientUlAmount": {
+    "description": "Chi tiết chất: lượng tính vào giới hạn trên giới hạn.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "ul": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientUlExceeded": "Vượt giới hạn an toàn",
+  "@nutrientUlExceeded": {
+    "description": "Chi tiết chất: nhãn vượt giới hạn."
+  },
+  "nutrientUlScopeVitA": "Chỉ tính retinol (bổ sung, thực phẩm tăng cường, nguồn động vật), không tính beta-caroten.",
+  "@nutrientUlScopeVitA": {
+    "description": "Chi tiết chất: phạm vi giới hạn của vitamin A."
+  },
+  "nutrientUlScopeFolate": "Chỉ tính axit folic (bổ sung, thực phẩm tăng cường), không tính folate tự nhiên.",
+  "@nutrientUlScopeFolate": {
+    "description": "Chi tiết chất: phạm vi giới hạn của folate."
+  },
+  "nutrientUlScopeTotal": "Tính mọi nguồn (thực phẩm, tăng cường, bổ sung).",
+  "@nutrientUlScopeTotal": {
+    "description": "Chi tiết chất: giới hạn tính mọi nguồn."
+  },
+  "nutrientUlScopeSupplement": "Chỉ tính bổ sung bạn ghi, không tính thức ăn.",
+  "@nutrientUlScopeSupplement": {
+    "description": "Chi tiết chất: giới hạn chỉ tính bổ sung."
+  },
+  "nutrientUlScopeSynthetic": "Chỉ tính từ bổ sung và thực phẩm tăng cường.",
+  "@nutrientUlScopeSynthetic": {
+    "description": "Chi tiết chất: giới hạn tính bổ sung và tăng cường."
+  },
+  "nutrientNoMedicines": "App không tính thuốc, trừ khi bạn ghi.",
+  "@nutrientNoMedicines": {
+    "description": "Chi tiết chất: dưới phạm vi giới hạn."
+  },
+  "nutrientNoUl": "Chưa có giới hạn an toàn được đặt cho chất này.",
+  "@nutrientNoUl": {
+    "description": "Chi tiết chất: chất không có giới hạn."
+  },
+  "nutrientIronNote": "Vitamin C hỗ trợ hấp thu sắt không heme (sắt từ nguồn thực vật).",
+  "@nutrientIronNote": {
+    "description": "Chi tiết chất: lưu ý của sắt."
+  },
+  "nutrientContribHeader": "Đóng góp hôm nay",
+  "@nutrientContribHeader": {
+    "description": "Chi tiết chất: nhóm đóng góp trong ngày."
+  },
+  "nutrientContribEmpty": "Chưa có mục nào đóng góp {name} trong ngày này.",
+  "@nutrientContribEmpty": {
+    "description": "Chi tiết chất: chưa có mục đóng góp.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientCountsUl": "tính vào giới hạn",
+  "@nutrientCountsUl": {
+    "description": "Chi tiết chất: mục tính vào giới hạn."
+  },
+  "nutrientNotCountsUl": "không tính vào giới hạn",
+  "@nutrientNotCountsUl": {
+    "description": "Chi tiết chất: mục không tính vào giới hạn."
+  },
+  "nutrientDoseTitle": "{name} · {servings} lần",
+  "@nutrientDoseTitle": {
+    "description": "Chi tiết chất: tên lần uống và số lần.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "servings": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientDoseDefaultName": "Bổ sung",
+  "@nutrientDoseDefaultName": {
+    "description": "Chi tiết chất: lần uống không có tên."
+  },
+  "nutrientSourceSupplement": "bổ sung",
+  "@nutrientSourceSupplement": {
+    "description": "Chi tiết chất: nguồn bổ sung."
+  },
+  "nutrientForm": "dạng {form}",
+  "@nutrientForm": {
+    "description": "Chi tiết chất: dạng hợp chất.",
+    "placeholders": {
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientFormUnknown": "chưa rõ dạng",
+  "@nutrientFormUnknown": {
+    "description": "Chi tiết chất: dạng chưa rõ."
+  },
+  "nutrientLabelAmount": "nhãn {amount} {unit}",
+  "@nutrientLabelAmount": {
+    "description": "Chi tiết chất: lượng ghi trên nhãn.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientFoodTitle": "{name} · {qty} {unit}",
+  "@nutrientFoodTitle": {
+    "description": "Chi tiết chất: tên món và khẩu phần.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientSourceFood": "thực phẩm",
+  "@nutrientSourceFood": {
+    "description": "Chi tiết chất: nguồn thực phẩm."
+  },
+  "nutrientSourceFortified": "thực phẩm tăng cường",
+  "@nutrientSourceFortified": {
+    "description": "Chi tiết chất: nguồn thực phẩm tăng cường."
+  },
+  "nutrient7DaysHeader": "7 ngày qua",
+  "@nutrient7DaysHeader": {
+    "description": "Chi tiết chất: nhóm biểu đồ 7 ngày."
+  },
+  "nutrient7DaysEmpty": "Chưa có dữ liệu trong 7 ngày qua.",
+  "@nutrient7DaysEmpty": {
+    "description": "Chi tiết chất: biểu đồ 7 ngày trống."
+  },
+  "nutrientTargetLegend": "Mức khuyến nghị ({value} {unit})",
+  "@nutrientTargetLegend": {
+    "description": "Chi tiết chất: chú thích đường mức khuyến nghị.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientTargetLegendCaution": "Mức tham chiếu ({value} {unit})",
+  "@nutrientTargetLegendCaution": {
+    "description": "Chi tiết chất, chế độ thận trọng: chú thích đường mức tham chiếu.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientUlLegend": "Giới hạn an toàn ({value} {unit})",
+  "@nutrientUlLegend": {
+    "description": "Chi tiết chất: chú thích đường giới hạn an toàn.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientDayLabel": "{day}/{month}",
+  "@nutrientDayLabel": {
+    "description": "Chi tiết chất: ngày dưới cột.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "nutrientDaySemantics": "{day}/{month}: {amount} {unit}",
+  "@nutrientDaySemantics": {
+    "description": "Chi tiết chất: nhãn trợ năng của một cột.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientGroupFemale": "Mức tham chiếu cho nữ {age}.",
+  "@nutrientGroupFemale": {
+    "description": "Chi tiết chất: nhóm tham chiếu nữ.",
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientGroupMale": "Mức tham chiếu cho nam {age}.",
+  "@nutrientGroupMale": {
+    "description": "Chi tiết chất: nhóm tham chiếu nam.",
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientGroupAdult": "Mức tham chiếu cho người lớn {age}.",
+  "@nutrientGroupAdult": {
+    "description": "Chi tiết chất: nhóm tham chiếu không theo giới.",
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientAgeFrom": "từ {min} tuổi",
+  "@nutrientAgeFrom": {
+    "description": "Chi tiết chất: nhóm tuổi không có trần.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "nutrientAgeRange": "{min}–{max} tuổi",
+  "@nutrientAgeRange": {
+    "description": "Chi tiết chất: khoảng tuổi.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nutrientSourcesLink": "Nguồn số liệu ›",
+  "@nutrientSourcesLink": {
+    "description": "Chi tiết chất: nút mở Nguồn số liệu."
   }
 }
