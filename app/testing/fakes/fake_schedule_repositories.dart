@@ -132,6 +132,12 @@ class FakeSupplementRepository implements SupplementRepository {
   @override
   CacheHandle<ProductDetail?> watchProduct(int id, VoidCallback onChange) => _handle(() => _details[id], onChange);
 
+  /// Sản phẩm đã lưu theo mã vạch.
+  final byBarcode = <String, Product>{};
+
+  @override
+  Future<Result<Product?>> productByBarcode(String barcode) async => Result.ok(byBarcode[barcode]);
+
   Result<T> _write<T>(String call, T value) {
     final e = nextWriteError;
     if (e != null) {

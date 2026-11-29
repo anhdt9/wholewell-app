@@ -1,0 +1,316 @@
+/// ViewModel của màn Thêm sản phẩm (PR 6.7c): quét mã vạch (tìm sản phẩm đã lưu, rồi thư viện nhãn DSLD), chụp hoặc
+/// chọn ảnh nhãn, đọc chữ trên máy và tách thành phần (AI trên máy nếu có, đối chiếu với chữ đọc được); tạo ViewModel
+/// cho màn Xác nhận thành phần và Thông tin sản phẩm.
+library;
+
+import 'dart:async';
+
+import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+
+import '../../../data/repositories/dsld_repository.dart';
+import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/supplement_repository.dart';
+import '../../../data/services/barcode_service.dart';
+import '../../../domain/dsld_ingredient_mapper.dart';
+import '../../../domain/supplement_label_parser.dart';
+import '../../../platform/label_scanner.dart';
+import 'confirm_ingredients_view_model.dart';
+import 'dsld_search_view_model.dart';
+import 'product_info_view_model.dart';
+
+export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
+export '../../../domain/dsld_ingredient_mapper.dart' show DsldMappedProduct;
+export '../../../domain/supplement_label_parser.dart' show ParsedLabelPackage;
+
+/// Kết quả tra mã vạch.
+sealed class BarcodeLookup {
+  const BarcodeLookup();
+}
+
+/// Sản phẩm đã lưu có mã này.
+final class SavedProductFound extends BarcodeLookup {
+  const SavedProductFound(this.product);
+  final Product product;
+}
+
+/// Thư viện nhãn có một hoặc nhiều phiên bản cho mã này.
+final class DsldMatchesFound extends BarcodeLookup {
+  const DsldMatchesFound(this.matches);
+  final List<DsldProductDetail> matches;
+}
+
+/// Không có ở đâu: giữ mã để lưu cùng sản phẩm chụp nhãn hoặc nhập tay.
+final class BarcodeNotFound extends BarcodeLookup {
+  const BarcodeNotFound();
+}
+
+/// Dòng trạng thái dưới các nút.
+enum ScanStatus { notInLibrary, lookupFailed, cameraDenied, imagesAdded, pickFailed, reading, ocrError, readFailed }
+
+class ScanProductViewModel extends ChangeNotifier {
+  ScanProductViewModel({
+    required SupplementRepository supplements,
+    required DsldRepository dsld,
+    required SettingsRepository settings,
+    required OcrEngine ocr,
+    required BarcodeService barcode,
+    required this.pack,
+  }) : _supplements = supplements,
+       _dsld = dsld,
+       _settings = settings,
+       _ocr = ocr,
+       _barcode = barcode {
+    _dsld.addListener(notifyListeners);
+  }
+
+  final SupplementRepository _supplements;
+  final DsldRepository _dsld;
+  final SettingsRepository _settings;
+  final OcrEngine _ocr;
+  final BarcodeService _barcode;
+  final ReferencePack pack;
+
+  final List<String> _imagePaths = [];
+  String? _heldBarcode;
+  ScanStatus? _status;
+  String? _ocrError;
+  int _addedCount = 0;
+  bool _busy = false;
+  bool _cameraDenied = false;
+  bool _scannerPaused = false;
+  String? _lastLiveCode;
+  bool _disposed = false;
+
+  List<String> get imagePaths => List.unmodifiable(_imagePaths);
+
+  /// Mã vạch đã quét mà chưa có ở đâu (lưu cùng sản phẩm mới).
+  String? get barcode => _heldBarcode;
+  ScanStatus? get status => _status;
+
+  /// Lời báo của bộ đọc chữ khi [status] là [ScanStatus.ocrError].
+  String? get ocrError => _ocrError;
+
+  /// Số ảnh vừa thêm khi [status] là [ScanStatus.imagesAdded].
+  int get addedCount => _addedCount;
+  bool get busy => _busy;
+  bool get cameraDenied => _cameraDenied;
+
+  /// Khung camera tạm tắt để nhả camera cho màn chụp nhãn.
+  bool get scannerPaused => _scannerPaused;
+  bool get hasScanButton => _barcode.hasScanButton;
+  bool get hasLivePreview => _barcode.hasLivePreview;
+  bool get dsldAvailable => _dsld.available;
+  bool get dsldPreparing => _dsld.preparing;
+  bool get dsldBroken => _dsld.broken;
+
+  void _set(void Function() change) {
+    change();
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Camera báo mã nhiều lần mỗi giây khi mã còn trong khung. Chỉ nhận mã khi màn quét đang ở trên cùng, không bận,
+  /// chưa giữ mã nào, và không phải mã vừa mở (để bấm quay lại mà máy còn hướng vào mã thì không mở lại). Trả về mã đã
+  /// cắt khoảng trắng, hoặc null nếu bỏ qua.
+  static String? acceptLiveCode({
+    required String? code,
+    required bool routeIsCurrent,
+    required bool busy,
+    required String? heldBarcode,
+    required String? lastHandledCode,
+  }) {
+    if (!routeIsCurrent || busy || heldBarcode != null) return null;
+    final trimmed = code?.trim() ?? '';
+    if (trimmed.isEmpty || trimmed == lastHandledCode) return null;
+    return trimmed;
+  }
+
+  /// Mã từ khung camera; null khi bỏ qua (xem [acceptLiveCode]).
+  String? takeLiveCode(String? raw, {required bool routeIsCurrent}) {
+    final code = acceptLiveCode(
+      code: raw,
+      routeIsCurrent: routeIsCurrent,
+      busy: _busy,
+      heldBarcode: _heldBarcode,
+      lastHandledCode: _lastLiveCode,
+    );
+    if (code != null) _lastLiveCode = code;
+    return code;
+  }
+
+  /// Quét một lần (bản giả cho test); null khi không có mã hoặc đang bận.
+  Future<BarcodeLookup?> scanOnce() async {
+    final code = await _barcode.scanOnce();
+    return code == null ? null : lookupBarcode(code);
+  }
+
+  /// Tra mã: sản phẩm đã lưu trước, rồi thư viện nhãn. null khi đang bận, mã rỗng hoặc tra lỗi.
+  Future<BarcodeLookup?> lookupBarcode(String code) async {
+    final trimmed = code.trim();
+    if (trimmed.isEmpty || _busy) return null;
+    _set(() => _busy = true);
+    try {
+      final saved = await _supplements.productByBarcode(trimmed);
+      if (saved is Err<Product?>) return _lookupFailed();
+      final product = (saved as Ok<Product?>).value;
+      if (product != null) return SavedProductFound(product);
+      if (_dsld.available) {
+        final matches = await _dsld.matchesByBarcode(trimmed);
+        if (matches.isNotEmpty) return DsldMatchesFound(matches);
+      }
+      _set(() {
+        _heldBarcode = trimmed;
+        _status = ScanStatus.notInLibrary;
+      });
+      return const BarcodeNotFound();
+    } on Object {
+      return _lookupFailed();
+    } finally {
+      _set(() => _busy = false);
+    }
+  }
+
+  BarcodeLookup? _lookupFailed() {
+    _set(() {
+      _lastLiveCode = null; // cho camera thử lại mã này
+      _status = ScanStatus.lookupFailed;
+    });
+    return null;
+  }
+
+  /// Chụp ([fromCamera]) hoặc chọn ảnh nhãn. Ảnh chọn từ thư viện có mã vạch (khi chưa giữ mã nào) thì tra mã đó và
+  /// trả kết quả tra; còn lại trả null.
+  Future<BarcodeLookup?> addImage({required bool fromCamera}) async {
+    if (_busy) return null;
+    _set(() {
+      _busy = true;
+      _scannerPaused = true;
+      _status = null;
+    });
+    try {
+      // Nhả camera của khung quét mã vạch trước khi mở DocumentScanner / ImagePicker.
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      if (_disposed) return null;
+      final picked = fromCamera ? await _ocr.captureLabelImage() : await _ocr.pickLabelImageFromGallery();
+      if (_disposed) return null;
+      if (picked.permissionDenied) {
+        _set(() {
+          _cameraDenied = fromCamera;
+          _status = ScanStatus.cameraDenied;
+        });
+        return null;
+      }
+      if (picked.paths.isEmpty) return null;
+      if (!fromCamera && _heldBarcode == null) {
+        final detected = await _barcode.detectFromImages(picked.paths);
+        if (_disposed) return null;
+        if (detected != null) {
+          _set(() {
+            _cameraDenied = false;
+            _imagePaths.addAll(picked.paths);
+            _busy = false;
+            _scannerPaused = false;
+          });
+          return await lookupBarcode(detected);
+        }
+      }
+      _set(() {
+        _cameraDenied = false;
+        _imagePaths.addAll(picked.paths);
+        _addedCount = picked.paths.length;
+        _status = ScanStatus.imagesAdded;
+      });
+      return null;
+    } on Object {
+      _set(() => _status = ScanStatus.pickFailed);
+      return null;
+    } finally {
+      _set(() {
+        _busy = false;
+        _scannerPaused = false;
+      });
+    }
+  }
+
+  void removeImage(int index) => _set(() => _imagePaths.removeAt(index));
+
+  /// Đọc chữ trên mọi ảnh và tách thành phần; null khi không đọc được (xem [status]).
+  Future<ParsedLabelPackage?> analyzeImages() async {
+    if (_busy || _imagePaths.isEmpty) return null;
+    _set(() {
+      _busy = true;
+      _status = ScanStatus.reading;
+    });
+    try {
+      final ocr = await _ocr.recognizeLabelFromImages(_imagePaths);
+      if (_disposed) return null;
+      if (ocr.errorMessage != null && ocr.lines.isEmpty) {
+        _set(() {
+          _ocrError = ocr.errorMessage;
+          _status = ScanStatus.ocrError;
+        });
+        return null;
+      }
+      // Bộ đọc chữ luôn chạy; gợi ý của AI (nếu có) được đối chiếu với chữ trên ảnh.
+      final parsed = SupplementLabelParser.parsePackage(ocr.lines);
+      final aiJson = await _ocr.extractLabelJsonWithOnDeviceAi(ocr.lines);
+      final ai = aiJson == null ? null : SupplementLabelParser.parseAiJson(aiJson, ocr.lines);
+      return ai == null ? parsed : SupplementLabelParser.crossCheckAi(ai, parsed, ocr.lines);
+    } on Object {
+      _set(() => _status = ScanStatus.readFailed);
+      return null;
+    } finally {
+      _set(() => _busy = false);
+    }
+  }
+
+  Future<void> openAppSettings() => _ocr.openAppSettings();
+
+  /// Chuyển sản phẩm DSLD thành dòng thành phần, tên, đơn vị gợi ý.
+  DsldMappedProduct mapDsld(DsldProductDetail detail) => DsldIngredientMapper.mapProduct(detail, pack);
+
+  /// Màn Tìm trong thư viện nhãn. Bên gọi hủy ViewModel khi màn đóng.
+  DsldSearchViewModel createDsldSearch() => DsldSearchViewModel(dsld: _dsld);
+
+  /// Màn Xác nhận thành phần. Bên gọi hủy ViewModel khi màn đóng.
+  ConfirmIngredientsViewModel createConfirm(
+    List<EditableIngredient> lines, {
+    List<String> rawOcrLines = const [],
+    bool fromDsld = false,
+    bool showAiNote = false,
+  }) => ConfirmIngredientsViewModel(
+    settings: _settings,
+    pack: pack,
+    initialLines: lines,
+    rawOcrLines: rawOcrLines,
+    fromDsld: fromDsld,
+    showAiNote: showAiNote,
+  );
+
+  /// Màn Thông tin sản phẩm cho sản phẩm mới với [ingredients] đã xác nhận. Bên gọi hủy ViewModel khi màn đóng.
+  ProductInfoViewModel createProductInfo(
+    List<IngredientDraft> ingredients, {
+    String? barcode,
+    String? name,
+    double? boxRemaining,
+    double? unitsPerServing,
+    CountUnit? countUnit,
+  }) => ProductInfoViewModel(
+    supplements: _supplements,
+    ingredients: ingredients,
+    initialBarcode: barcode,
+    initialName: name,
+    initialBoxRemaining: boxRemaining,
+    initialUnitsPerServing: unitsPerServing,
+    initialCountUnit: countUnit,
+  );
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _dsld.removeListener(notifyListeners);
+    super.dispose();
+  }
+}

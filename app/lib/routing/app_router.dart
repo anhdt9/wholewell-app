@@ -19,6 +19,8 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
+import '../data/services/barcode_service.dart';
+import '../platform/label_scanner.dart';
 import '../ui/backup/view_models/backup_view_model.dart';
 import '../ui/backup/widgets/backup_restore_screen.dart';
 import '../ui/backup/widgets/create_backup_screen.dart';
@@ -38,9 +40,11 @@ import '../ui/onboarding/widgets/onboarding_flow.dart';
 import '../ui/schedule/view_models/today_doses_view_model.dart';
 import '../ui/supplements/view_models/product_boxes_view_model.dart';
 import '../ui/supplements/view_models/product_detail_view_model.dart';
+import '../ui/supplements/view_models/scan_product_view_model.dart';
 import '../ui/supplements/view_models/supplements_view_model.dart';
 import '../ui/supplements/widgets/product_boxes_screen.dart';
 import '../ui/supplements/widgets/product_detail_screen.dart';
+import '../ui/supplements/widgets/scan_product_screen.dart';
 import '../ui/schedule/widgets/today_doses_screen.dart';
 
 abstract final class AppRoutes {
@@ -51,6 +55,9 @@ abstract final class AppRoutes {
 
   /// Lần uống hôm nay (route con của [home], mở từ thông báo).
   static const todayDoses = '/today-doses';
+
+  /// Thêm sản phẩm bổ sung: quét mã vạch, chụp nhãn, tìm DSLD, nhập tay (route con của [home]).
+  static const addProduct = '/add-product';
 
   /// Chi tiết sản phẩm bổ sung và Quản lý hộp của nó (route con của [home]).
   static String product(int id) => '/product/$id';
@@ -94,6 +101,7 @@ bool isHomeLocation(String path) =>
     path == AppRoutes.addFood ||
     path == AppRoutes.backup ||
     path.startsWith('${AppRoutes.backup}/') ||
+    path == AppRoutes.addProduct ||
     path.startsWith('/product/');
 
 /// [loc] là màn gốc [root] hoặc route con của nó.
@@ -185,6 +193,26 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 pack: context.read<ReferencePack>(),
               ),
               builder: (context, _) => TodayDosesScreen(viewModel: context.read<TodayDosesViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.addProduct.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => ScanProductViewModel(
+                supplements: context.read<SupplementRepository>(),
+                dsld: context.read<DsldRepository>(),
+                settings: context.read<SettingsRepository>(),
+                ocr: context.read<OcrEngine>(),
+                barcode: context.read<BarcodeService>(),
+                pack: context.read<ReferencePack>(),
+              ),
+              builder: (context, _) {
+                final barcode = context.read<BarcodeService>();
+                return ScanProductScreen(
+                  viewModel: context.read<ScanProductViewModel>(),
+                  livePreview: barcode.hasLivePreview ? barcode.buildLivePreview : null,
+                );
+              },
             ),
           ),
           GoRoute(

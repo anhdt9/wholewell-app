@@ -55,6 +55,9 @@ abstract interface class SupplementRepository {
   /// Nghe chi tiết sản phẩm [id].
   CacheHandle<ProductDetail?> watchProduct(int id, VoidCallback onChange);
 
+  /// Sản phẩm đã lưu có mã vạch [barcode] (đọc một lần); null khi chưa có.
+  Future<Result<Product?>> productByBarcode(String barcode);
+
   /// Thêm sản phẩm với thành phần và hộp đang mở (nếu có); trả mã sản phẩm.
   Future<Result<int>> addProduct({
     required String name,
@@ -114,6 +117,17 @@ class CachedSupplementRepository implements SupplementRepository {
 
   @override
   CacheHandle<ProductDetail?> watchProduct(int id, VoidCallback onChange) => _details.listen(id, onChange);
+
+  @override
+  Future<Result<Product?>> productByBarcode(String barcode) async {
+    final j = _db.journal;
+    if (j == null) return const Result.ok(null);
+    try {
+      return Result.ok(await j.productByBarcode(barcode));
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
+  }
 
   @override
   Future<Result<int>> addProduct({

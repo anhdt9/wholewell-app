@@ -1,0 +1,64 @@
+/// Một dòng thành phần đang sửa trên màn Xác nhận thành phần (từ nhãn đọc được, thư viện DSLD, nhập tay hoặc thành phần
+/// đã lưu).
+library;
+
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+
+import '../supplement_label_parser.dart';
+
+class EditableIngredient {
+  String? nutrientId;
+  String? freeName;
+  String form;
+  double? labelAmount;
+
+  /// `null` khi chưa biết đơn vị: người dùng phải chọn theo nhãn trước khi xác nhận.
+  LabelUnit? labelUnit;
+  bool isCompound;
+  IngredientOrigin origin;
+  bool confirmed;
+
+  /// Dòng AI chưa khớp chữ đọc từ ảnh; tắt khi người dùng xác nhận qua bảng sửa dòng.
+  bool needsCheck;
+
+  EditableIngredient({
+    this.nutrientId,
+    this.freeName,
+    this.form = NutrientForm.unknown,
+    this.labelAmount,
+    this.labelUnit,
+    this.isCompound = false,
+    this.origin = IngredientOrigin.manual,
+    this.confirmed = false,
+    this.needsCheck = false,
+  });
+
+  factory EditableIngredient.fromParsed(ParsedIngredientLine p) {
+    return EditableIngredient(
+      nutrientId: p.nutrientId,
+      freeName: p.freeName,
+      form: p.form,
+      labelAmount: p.amount,
+      labelUnit: p.unit,
+      isCompound: p.compoundKind != CompoundKind.elemental,
+      origin: IngredientOrigin.ocr,
+      confirmed: false,
+      needsCheck: p.needsCheck,
+    );
+  }
+
+  factory EditableIngredient.fromSaved(ProductIngredient i) {
+    final unit = LabelUnit.values.where((u) => u.name == i.labelUnit).firstOrNull;
+    return EditableIngredient(
+      nutrientId: i.nutrientId,
+      freeName: i.freeName,
+      form: i.form,
+      labelAmount: i.labelAmount,
+      labelUnit: unit,
+      isCompound: i.isCompound,
+      origin: i.origin,
+      confirmed: unit != null && i.confirmed,
+    );
+  }
+}

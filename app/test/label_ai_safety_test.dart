@@ -8,8 +8,8 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
-import 'package:wholewell/state/dsld_ingredient_mapper.dart';
-import 'package:wholewell/ui/confirm_ingredients_screen.dart';
+import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
+import 'package:wholewell/domain/models/editable_ingredient.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -324,11 +324,7 @@ void main() {
         _dsld([_fact('Vitamin B12', '500', 'mcg'), _fact('Folate', '1.7', 'mg DFE')]),
         _pack,
       );
-      await pumpApp(
-        tester,
-        state,
-        ConfirmIngredientsScreen(initialLines: mapped.ingredients, fromDsld: true, onConfirmed: (ctx, drafts) async {}),
-      );
+      await pumpApp(tester, state, testConfirmIngredientsScreen(state, mapped.ingredients, fromDsld: true));
       expect(find.textContaining('Xác nhận tất cả'), findsNothing);
       expect(find.textContaining('Còn 1 dòng cần kiểm'), findsOneWidget);
     });
@@ -445,11 +441,7 @@ void main() {
     Future<void> pumpConfirm(WidgetTester tester, List<EditableIngredient> initial) async {
       _phoneViewport(tester);
       final state = await _readyState();
-      await pumpApp(
-        tester,
-        state,
-        ConfirmIngredientsScreen(initialLines: initial, showAiNote: true, onConfirmed: (ctx, drafts) async {}),
-      );
+      await pumpApp(tester, state, testConfirmIngredientsScreen(state, initial, showAiNote: true));
     }
 
     testWidgets('dòng cần kiểm bị khóa ô đánh dấu và hiện đúng lời nhắc', (tester) async {

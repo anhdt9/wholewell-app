@@ -42,9 +42,9 @@ export 'db_session_controller.dart' show DataStatus, DbSessionController, Sessio
 export 'diary_controller.dart'
     show DayJournalData, DiaryController, DoseLogged, DoseLogOutcome, DoseNeedsExpiredChoice, FoodLogFeedback;
 export '../domain/label_food_builder.dart';
-export 'supplement_ingredient_helper.dart';
-export 'label_unit_text.dart';
-export 'supplement_label_parser.dart';
+export '../domain/label_unit_text.dart';
+export '../domain/supplement_ingredient_helper.dart';
+export '../domain/supplement_label_parser.dart';
 
 /// Điều phối chung kết hợp [DbSessionController] và [DiaryController].
 /// Giữ tương thích với khung tạm và các test cũ, đồng thời tách miền trạng thái sang `diary`.

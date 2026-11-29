@@ -3,9 +3,9 @@ library;
 
 import 'package:dsld_library/dsld_library.dart';
 import 'package:health_engine/health_engine.dart';
-import 'package:journal_db/journal_db.dart';
+import 'package:journal_db/models.dart';
 
-import '../ui/confirm_ingredients_screen.dart';
+import 'models/editable_ingredient.dart';
 import 'label_unit_text.dart';
 import 'supplement_label_parser.dart';
 

@@ -2,6 +2,8 @@
 /// PR 6.9.
 library;
 
+import 'package:flutter/foundation.dart';
+
 import '../data/repositories/dsld_repository.dart';
 import 'app_state.dart';
 
@@ -11,7 +13,23 @@ class AppStateDsldRepository implements DsldRepository {
   final AppState _app;
 
   @override
+  void addListener(VoidCallback listener) => _app.addListener(listener);
+
+  @override
+  void removeListener(VoidCallback listener) => _app.removeListener(listener);
+
+  @override
   bool get available => _app.dsldLibrary != null;
+
+  @override
+  bool get preparing => _app.dsldLibraryPreparing;
+
+  @override
+  bool get broken => _app.dsldLibraryBroken;
+
+  @override
+  Future<List<DsldProductDetail>> matchesByBarcode(String barcode) async =>
+      await _app.dsldLibrary?.findByBarcode(barcode) ?? const [];
 
   @override
   Future<DsldProductDetail?> findByBarcode(String barcode) async {

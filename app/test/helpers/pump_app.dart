@@ -35,7 +35,13 @@ import 'package:wholewell/ui/schedule/view_models/edit_schedule_view_model.dart'
 import 'package:wholewell/ui/schedule/view_models/today_doses_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/edit_schedule_screen.dart';
 import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
+import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_model.dart';
+import 'package:wholewell/ui/supplements/view_models/product_info_view_model.dart';
+import 'package:wholewell/ui/supplements/view_models/scan_product_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/supplements_view_model.dart';
+import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/scan_product_screen.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/onboarding/view_models/onboarding_view_model.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
@@ -92,6 +98,8 @@ Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.
     foodRepository: state.foodRepository,
     supplementDoseRepository: state.supplementDoseRepository,
     dsldRepository: state.dsldRepository,
+    ocrEngine: state.ocrEngine,
+    barcodeService: state.barcodeService,
     child: AppScope(
       state: state,
       child: MaterialApp(
@@ -283,6 +291,46 @@ HomeScreen testHomeScreen(AppState state) => HomeScreen(
   diaryViewModel: testDiaryViewModel(state),
   supplementsViewModel: testSupplementsViewModel(state),
 );
+
+/// Màn Thêm sản phẩm, ViewModel đọc repository và dịch vụ của [state]; tự hủy sau test.
+ScanProductScreen testScanProductScreen(AppState state) {
+  final vm = ScanProductViewModel(
+    supplements: state.supplementRepository,
+    dsld: state.dsldRepository,
+    settings: state.settingsRepository,
+    ocr: state.ocrEngine,
+    barcode: state.barcodeService,
+    pack: state.pack,
+  );
+  addTearDown(vm.dispose);
+  return ScanProductScreen(viewModel: vm);
+}
+
+/// Màn Xác nhận thành phần với [lines]; [onConfirmed] mặc định không làm gì. Tự hủy sau test.
+ConfirmIngredientsScreen testConfirmIngredientsScreen(
+  AppState state,
+  List<EditableIngredient> lines, {
+  bool fromDsld = false,
+  bool showAiNote = false,
+  Future<void> Function(BuildContext ctx, List<IngredientDraft> drafts)? onConfirmed,
+}) {
+  final vm = ConfirmIngredientsViewModel(
+    settings: state.settingsRepository,
+    pack: state.pack,
+    initialLines: lines,
+    fromDsld: fromDsld,
+    showAiNote: showAiNote,
+  );
+  addTearDown(vm.dispose);
+  return ConfirmIngredientsScreen(viewModel: vm, onConfirmed: onConfirmed ?? (_, _) async {});
+}
+
+/// Màn Thông tin sản phẩm cho sản phẩm mới (tên [name]), ViewModel đọc repository của [state].
+ProductInfoScreen testProductInfoScreen(AppState state, {String? name}) {
+  final vm = ProductInfoViewModel(supplements: state.supplementRepository, initialName: name);
+  addTearDown(vm.dispose);
+  return ProductInfoScreen(viewModel: vm);
+}
 
 /// ViewModel của tab Bổ sung đọc repository của [state] (như builder của route `/`); tự hủy sau test.
 SupplementsViewModel testSupplementsViewModel(AppState state) {

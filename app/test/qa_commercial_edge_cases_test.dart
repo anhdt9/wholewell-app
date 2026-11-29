@@ -10,7 +10,6 @@ import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/add_workout_screen.dart';
 import 'package:wholewell/ui/body_metrics_fields.dart';
-import 'package:wholewell/ui/scan_product_screen.dart';
 import 'package:wholewell/ui/water_log_screen.dart';
 
 import 'helpers/pump_app.dart';
@@ -321,7 +320,7 @@ void main() {
       );
       addTearDown(state.dispose);
 
-      await pumpApp(tester, state, const ScanProductScreen());
+      await pumpApp(tester, state, testScanProductScreen(state));
 
       await tester.tap(find.text('Chụp ảnh nhãn (tên, thành phần)'));
       await tester.pumpAndSettle();

@@ -1878,5 +1878,406 @@
   "dsldNotFoundScan": "Không thấy sản phẩm? Chụp ảnh bảng thành phần",
   "@dsldNotFoundScan": {
     "description": "Tìm DSLD: dòng cuối danh sách."
+  },
+  "openSettingsAction": "Mở cài đặt",
+  "@openSettingsAction": {
+    "description": "Nút mở cài đặt quyền của app."
+  },
+  "closeAction": "Đóng",
+  "@closeAction": {
+    "description": "Nút đóng."
+  },
+  "editAction": "Sửa",
+  "@editAction": {
+    "description": "Nút sửa."
+  },
+  "scanHint": "Đưa mã vạch sản phẩm vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.",
+  "@scanHint": {
+    "description": "Thêm sản phẩm: hướng dẫn dưới khung camera."
+  },
+  "scanFoundSaved": "Đã tìm thấy sản phẩm đã lưu.",
+  "@scanFoundSaved": {
+    "description": "Thêm sản phẩm: mã vạch trùng sản phẩm đã lưu."
+  },
+  "scanNotInLibrary": "Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.",
+  "@scanNotInLibrary": {
+    "description": "Thêm sản phẩm: mã chưa có ở đâu."
+  },
+  "scanLookupFailed": "Chưa tra được mã vạch. Thử lại.",
+  "@scanLookupFailed": {
+    "description": "Thêm sản phẩm: tra mã lỗi."
+  },
+  "scanPickVersionTitle": "Chọn phiên bản nhãn",
+  "@scanPickVersionTitle": {
+    "description": "Thêm sản phẩm: một mã nhiều bản ghi DSLD."
+  },
+  "scanPickVersionBody": "Mã {barcode} có {count} bản ghi:",
+  "@scanPickVersionBody": {
+    "description": "Thêm sản phẩm: một mã nhiều bản ghi DSLD.",
+    "placeholders": {
+      "barcode": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanCameraDenied": "Chưa có quyền máy ảnh. Bạn có thể mở cài đặt, chọn ảnh từ thư viện hoặc nhập tay.",
+  "@scanCameraDenied": {
+    "description": "Thêm sản phẩm: chưa có quyền máy ảnh."
+  },
+  "scanImagesAdded": "Đã thêm {added} ảnh (tổng {total}). Có thể chụp thêm mặt khác rồi bấm Đọc thông tin.",
+  "@scanImagesAdded": {
+    "description": "Thêm sản phẩm: vừa thêm ảnh.",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scanPickFailed": "Chưa chọn hoặc chụp được ảnh. Thử lại.",
+  "@scanPickFailed": {
+    "description": "Thêm sản phẩm: chụp hoặc chọn ảnh lỗi."
+  },
+  "scanReading": "Đang đọc chữ trên {count} ảnh...",
+  "@scanReading": {
+    "description": "Thêm sản phẩm: đang đọc chữ.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanReadFailed": "Không đọc được chữ từ ảnh. Thử lại hoặc nhập tay.",
+  "@scanReadFailed": {
+    "description": "Thêm sản phẩm: đọc chữ lỗi."
+  },
+  "scanBarcodeButton": "Quét mã vạch",
+  "@scanBarcodeButton": {
+    "description": "Thêm sản phẩm: nút quét một lần."
+  },
+  "dsldPreparing": "Đang chuẩn bị thư viện nhãn (lần đầu)...",
+  "@dsldPreparing": {
+    "description": "Thêm sản phẩm: thư viện DSLD đang mở lần đầu."
+  },
+  "scanHeldBarcode": "Mã vạch đã quét: {barcode}",
+  "@scanHeldBarcode": {
+    "description": "Thêm sản phẩm: mã đang giữ.",
+    "placeholders": {
+      "barcode": {
+        "type": "String"
+      }
+    }
+  },
+  "scanImagesTitle": "Ảnh đã chọn ({count})",
+  "@scanImagesTitle": {
+    "description": "Thêm sản phẩm: nhóm ảnh.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanImageItem": "Ảnh {index}",
+  "@scanImageItem": {
+    "description": "Thêm sản phẩm: một ảnh.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "scanRemoveImage": "Xóa ảnh",
+  "@scanRemoveImage": {
+    "description": "Thêm sản phẩm: nút xóa ảnh."
+  },
+  "scanAnalyze": "Đọc thông tin từ {count} ảnh",
+  "@scanAnalyze": {
+    "description": "Thêm sản phẩm: nút đọc chữ.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanSearchByName": "Tìm theo tên sản phẩm",
+  "@scanSearchByName": {
+    "description": "Thêm sản phẩm: nút tìm trong DSLD."
+  },
+  "scanCapture": "Chụp ảnh nhãn (tên, thành phần)",
+  "@scanCapture": {
+    "description": "Thêm sản phẩm: nút chụp ảnh đầu tiên."
+  },
+  "scanCaptureMore": "Chụp thêm ảnh khác",
+  "@scanCaptureMore": {
+    "description": "Thêm sản phẩm: nút chụp thêm."
+  },
+  "scanPickGallery": "Chọn ảnh từ thư viện",
+  "@scanPickGallery": {
+    "description": "Thêm sản phẩm: nút chọn ảnh đầu tiên."
+  },
+  "scanPickGalleryMore": "Chọn thêm ảnh từ thư viện",
+  "@scanPickGalleryMore": {
+    "description": "Thêm sản phẩm: nút chọn thêm ảnh."
+  },
+  "scanManual": "Nhập tay từng dòng",
+  "@scanManual": {
+    "description": "Thêm sản phẩm: nút nhập tay."
+  },
+  "confirmTitle": "Xác nhận thành phần",
+  "@confirmTitle": {
+    "description": "Xác nhận thành phần: tiêu đề."
+  },
+  "confirmEditIntro": "Thay đổi thành phần chỉ áp dụng cho lần uống mới.",
+  "@confirmEditIntro": {
+    "description": "Sửa thành phần: lời đầu."
+  },
+  "confirmDsldIntro": "Điền sẵn từ thư viện nhãn Mỹ (NIH DSLD). Kiểm tra lại trước khi lưu.",
+  "@confirmDsldIntro": {
+    "description": "Xác nhận thành phần: lời đầu khi từ DSLD."
+  },
+  "confirmIntro": "Kiểm tra và đánh dấu xác nhận từng dòng trước khi lưu.",
+  "@confirmIntro": {
+    "description": "Xác nhận thành phần: lời đầu."
+  },
+  "confirmAiNote": "Gợi ý do AI trên máy tách từ chữ trên ảnh. Hãy so từng số với nhãn.",
+  "@confirmAiNote": {
+    "description": "Xác nhận thành phần: có gợi ý của AI trên máy."
+  },
+  "confirmReviewCount": "Còn {count} dòng cần kiểm. Bấm Sửa ở từng dòng.",
+  "@confirmReviewCount": {
+    "description": "Xác nhận thành phần: số dòng cần kiểm.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmAll": "Xác nhận tất cả ({count})",
+  "@confirmAll": {
+    "description": "Xác nhận thành phần: nút xác nhận mọi dòng (DSLD).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmSelectAll": "Chọn tất cả ({count})",
+  "@confirmSelectAll": {
+    "description": "Xác nhận thành phần: chọn mọi dòng.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmDeselectAll": "Bỏ chọn tất cả",
+  "@confirmDeselectAll": {
+    "description": "Xác nhận thành phần: bỏ chọn mọi dòng."
+  },
+  "confirmNoLines": "Chưa có dòng thành phần nào.",
+  "@confirmNoLines": {
+    "description": "Xác nhận thành phần: chưa có dòng."
+  },
+  "confirmAddLine": "Thêm dòng thành phần",
+  "@confirmAddLine": {
+    "description": "Xác nhận thành phần: nút thêm dòng."
+  },
+  "confirmOcrText": "Chữ đã đọc từ ảnh ({count} dòng)",
+  "@confirmOcrText": {
+    "description": "Xác nhận thành phần: chữ OCR.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmSaveIngredients": "Lưu thành phần ({done}/{total})",
+  "@confirmSaveIngredients": {
+    "description": "Sửa thành phần: nút lưu.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmContinue": "Tiếp tục ({done}/{total} đã xác nhận)",
+  "@confirmContinue": {
+    "description": "Xác nhận thành phần: nút tiếp tục.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ingredientNotChosen": "Chưa chọn chất",
+  "@ingredientNotChosen": {
+    "description": "Thành phần: dòng chưa chọn chất."
+  },
+  "ingredientUnitUnknown": "{amount} · Chưa rõ đơn vị",
+  "@ingredientUnitUnknown": {
+    "description": "Thành phần: có lượng, chưa có đơn vị.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientCompoundLine": "{form} · nhãn {amount} → nguyên tố {elemental} {unit}",
+  "@ingredientCompoundLine": {
+    "description": "Thành phần: hợp chất quy ra nguyên tố.",
+    "placeholders": {
+      "form": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "elemental": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientWithForm": "{form} · {detail}",
+  "@ingredientWithForm": {
+    "description": "Thành phần: dạng kèm lượng.",
+    "placeholders": {
+      "form": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNoAmount": "Chưa có lượng. Bấm Sửa và nhập theo nhãn.",
+  "@reviewNoAmount": {
+    "description": "Dòng cần kiểm: chưa có lượng."
+  },
+  "reviewNoUnit": "Chưa đọc được đơn vị. Bấm Sửa và chọn đơn vị theo nhãn.",
+  "@reviewNoUnit": {
+    "description": "Dòng cần kiểm: chưa có đơn vị."
+  },
+  "reviewUnitIncompatible": "Đơn vị \"{unit}\" chưa phù hợp với chất này. Bấm Sửa để chọn lại.",
+  "@reviewUnitIncompatible": {
+    "description": "Dòng cần kiểm: đơn vị không hợp.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNotOnImage": "Chưa thấy số này trong chữ đọc từ ảnh. Bấm Sửa để so với nhãn.",
+  "@reviewNotOnImage": {
+    "description": "Dòng cần kiểm: số không có trong chữ OCR."
+  },
+  "largeAmountWarning": "Số này khá lớn so với mức thông thường, hãy kiểm lại đơn vị mg/µg trên nhãn.",
+  "@largeAmountWarning": {
+    "description": "Thành phần: số lớn bất thường."
+  },
+  "reviewSemantics": "Cần kiểm, bấm Sửa",
+  "@reviewSemantics": {
+    "description": "Trợ năng: ô chọn của dòng cần kiểm."
+  },
+  "removeLineTooltip": "Xóa dòng",
+  "@removeLineTooltip": {
+    "description": "Xác nhận thành phần: nút xóa dòng."
+  },
+  "editLineTitle": "Sửa dòng thành phần",
+  "@editLineTitle": {
+    "description": "Sửa dòng: tiêu đề."
+  },
+  "editLineNotOnImage": "Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận dòng này.",
+  "@editLineNotOnImage": {
+    "description": "Sửa dòng: số không có trong chữ OCR."
+  },
+  "nutrientLabel": "Chất dinh dưỡng",
+  "@nutrientLabel": {
+    "description": "Sửa dòng: ô chất."
+  },
+  "otherNutrientOption": "Chất khác (không tính giới hạn)",
+  "@otherNutrientOption": {
+    "description": "Sửa dòng: chất ngoài gói dữ liệu."
+  },
+  "freeNameLabel": "Tên chất (vd. Coenzyme Q10)",
+  "@freeNameLabel": {
+    "description": "Sửa dòng: tên chất khác."
+  },
+  "amountPerServingLabel": "Lượng mỗi khẩu phần",
+  "@amountPerServingLabel": {
+    "description": "Sửa dòng: ô lượng."
+  },
+  "unitFieldLabel": "Đơn vị",
+  "@unitFieldLabel": {
+    "description": "Sửa dòng: ô đơn vị."
+  },
+  "unitHint": "Chọn",
+  "@unitHint": {
+    "description": "Sửa dòng: gợi ý ô đơn vị."
+  },
+  "formOnLabel": "Dạng trên nhãn",
+  "@formOnLabel": {
+    "description": "Sửa dòng: ô dạng hợp chất."
+  },
+  "elementalOption": "Nguyên tố (elemental)",
+  "@elementalOption": {
+    "description": "Sửa dòng: dạng nguyên tố."
+  },
+  "unknownFormCautious": "Chưa rõ dạng (tính thận trọng)",
+  "@unknownFormCautious": {
+    "description": "Sửa dòng: dạng chưa rõ."
+  },
+  "vitEFormLabel": "Dạng vitamin E",
+  "@vitEFormLabel": {
+    "description": "Sửa dòng: dạng vitamin E."
+  },
+  "vitENatural": "Tự nhiên (d-alpha)",
+  "@vitENatural": {
+    "description": "Sửa dòng: vitamin E tự nhiên."
+  },
+  "vitESynthetic": "Tổng hợp (dl-alpha)",
+  "@vitESynthetic": {
+    "description": "Sửa dòng: vitamin E tổng hợp."
+  },
+  "vitAFormLabel": "Dạng vitamin A",
+  "@vitAFormLabel": {
+    "description": "Sửa dòng: dạng vitamin A."
+  },
+  "vitARetinol": "Retinol / Retinyl (tính giới hạn)",
+  "@vitARetinol": {
+    "description": "Sửa dòng: vitamin A dạng retinol."
+  },
+  "vitABetaCarotene": "Beta-caroten (không tính giới hạn)",
+  "@vitABetaCarotene": {
+    "description": "Sửa dòng: vitamin A dạng beta-caroten."
+  },
+  "confirmLineAction": "Xác nhận dòng này",
+  "@confirmLineAction": {
+    "description": "Sửa dòng: nút xác nhận."
+  },
+  "amountPositiveError": "Nhập lượng lớn hơn 0.",
+  "@amountPositiveError": {
+    "description": "Sửa dòng: lỗi lượng."
+  },
+  "unitRequiredError": "Chọn đơn vị theo nhãn.",
+  "@unitRequiredError": {
+    "description": "Sửa dòng: lỗi đơn vị."
+  },
+  "unitIncompatibleSnack": "Đơn vị này không phù hợp với chất đã chọn.",
+  "@unitIncompatibleSnack": {
+    "description": "Sửa dòng: đơn vị không hợp."
   }
 }
