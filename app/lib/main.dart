@@ -2,16 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show File;
 
-import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'config/dependencies.dart';
+import 'data/services/library_isolates.dart';
 import 'platform/android_db_key_store.dart';
 import 'platform/google_drive_backup.dart';
 import 'platform/bundled_db_asset_store.dart';
@@ -47,12 +46,12 @@ Future<void> main() async {
     state = AppState(
       pack: pack,
       opener: DbOpener(files: DbFiles(dir), keys: const AndroidDbKeyStore()),
-      openFoodLibrary: () => SqliteFoodLibraryRepository.open(
+      openFoodLibrary: () => IsolateFoodLibraryRepository.open(
         store: BundledDbAssetStore.foodLibrary(supportDir: dir),
         libraryVersion: libVersion,
         expectedSha256: libSha,
       ),
-      openDsldLibrary: () => SqliteDsldLibraryRepository.open(
+      openDsldLibrary: () => IsolateDsldLibraryRepository.open(
         store: BundledDbAssetStore.dsldLibrary(supportDir: dir),
         libraryVersion: dsldVersion,
         expectedSha256: dsldSha,
