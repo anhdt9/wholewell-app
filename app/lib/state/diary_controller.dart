@@ -12,6 +12,9 @@ import 'package:journal_db/journal_db.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/journal_db_service.dart';
+import '../domain/use_cases/daily_report_use_case.dart';
+import '../domain/use_cases/reminder_sync_use_case.dart';
+import '../domain/use_cases/schedule_safety_use_case.dart';
 import '../platform/notification_scheduler.dart';
 import 'label_food_builder.dart';
 
@@ -123,6 +126,9 @@ class DiaryController extends ChangeNotifier {
   }
 
   DateTime get _day => viewedDay.day;
+
+  late final _reports = DailyReportUseCase(pack);
+  late final _safety = ScheduleSafetyUseCase(pack);
 
   /// Nghe thay đổi của nhật ký qua mọi kết nối.
   void connectJournalDb(JournalDbService db) {
@@ -1030,52 +1036,7 @@ class DiaryController extends ChangeNotifier {
 
   /// Chuyển danh sách thành phần sản phẩm thành `IntakeLine` cho [servings] khẩu phần.
   List<IntakeLine> buildDoseLinesFromIngredients(List<ProductIngredient> ingredients, double servings) {
-    final conv = UnitConverter(pack);
-    final out = <IntakeLine>[];
-    for (final ing in ingredients) {
-      if (ing.nutrientId == null || ing.labelAmount == null || ing.labelUnit == null) {
-        if (ing.freeName != null && ing.freeName!.trim().isNotEmpty) {
-          out.add(
-            IntakeLine(
-              freeName: ing.freeName,
-              source: IntakeSource.supplement,
-              form: ing.form,
-              labelAmount: ing.labelAmount == null ? null : ing.labelAmount! * servings,
-              labelUnit: ing.labelUnit,
-              amounts: const {},
-            ),
-          );
-        }
-        continue;
-      }
-      final lu = LabelUnit.values.where((u) => u.name == ing.labelUnit).firstOrNull;
-      if (lu == null) continue;
-      final converted = conv.convertIntakeLine(
-        IntakeLineInput(
-          nutrientId: ing.nutrientId,
-          source: IntakeSource.supplement,
-          form: ing.form,
-          amount: ing.labelAmount! * servings,
-          unit: lu,
-          compoundKind: ing.isCompound
-              ? (ing.form == NutrientForm.unknown ? CompoundKind.unknown : CompoundKind.compound)
-              : CompoundKind.elemental,
-        ),
-      );
-      out.add(
-        IntakeLine(
-          nutrientId: ing.nutrientId,
-          source: IntakeSource.supplement,
-          form: ing.form,
-          uncertain: converted.uncertain,
-          labelAmount: ing.labelAmount! * servings,
-          labelUnit: ing.labelUnit,
-          amounts: converted.amounts,
-          ulAmounts: converted.ulAmounts,
-        ),
-      );
-    }
-    return out;
+    return doseLinesFromIngredients(pack, ingredients, servings);
   }
 
   Future<DoseLogOutcome> recordSupplementDose({
@@ -1279,14 +1240,7 @@ class DiaryController extends ChangeNotifier {
     if (_dailyReportVersion == _reportDataVersion && _cachedDailyReport != null) {
       return _cachedDailyReport;
     }
-    final res = dailyReport(
-      pack,
-      p,
-      todayItems,
-      workouts: todayWorkoutEntries,
-      last7Days: _data.last7,
-      workouts7: _data.workouts7,
-    );
+    final res = _reports.daily(p, _data);
     _cachedDailyReport = res;
     _dailyReportVersion = _reportDataVersion;
     return res;
@@ -1298,7 +1252,7 @@ class DiaryController extends ChangeNotifier {
     if (_periodReportVersion == _reportDataVersion && _cachedPeriodReport7Days != null) {
       return _cachedPeriodReport7Days;
     }
-    final res = averageReport(pack, p, _data.last7, workouts7: _data.workouts7);
+    final res = _reports.period7(p, _data);
     _cachedPeriodReport7Days = res;
     _periodReportVersion = _reportDataVersion;
     return res;
@@ -1421,108 +1375,47 @@ class DiaryController extends ChangeNotifier {
 
   /// Kiểm tra vượt UL theo tổng lịch hằng ngày (kèm override cho màn Đặt lịch xem trước).
   List<UlFlag> scheduledUlFlags({List<Schedule>? overrideSchedules}) {
-    final p = _profile;
-    if (p == null) return const [];
-    final scheds = overrideSchedules ?? _todaySchedules;
-    if (scheds.isEmpty) return const [];
-    final prodMap = {for (final s in _allProducts) s.product.id: s.product.name};
-    final items = <IntakeItem>[];
-    for (final s in scheds) {
-      final ings = _ingredientsByProduct[s.productId];
-      if (ings == null || ings.isEmpty) continue;
-      final lines = [
-        for (final l in buildDoseLinesFromIngredients(ings, s.servings))
-          if (l.nutrientId != null) l,
-      ];
-      // Một quy tắc gom duy nhất của engine: dòng không ghi lượng tính giới hạn vẫn được tính (PR 2).
-      final item = itemFromLines(
-        label: prodMap[s.productId] ?? 'Bổ sung #${s.productId}',
-        source: IntakeSource.supplement,
-        lines: lines,
-      );
-      if (item.nutrients.isNotEmpty) items.add(item);
-    }
-    return checkUlSchedule(pack, p, items);
+    return _safety.ulFlags(
+      profile: _profile,
+      schedules: overrideSchedules ?? _todaySchedules,
+      products: _allProducts,
+      ingredients: _ingredientsByProduct,
+    );
   }
 
   /// Đánh giá 5 quy tắc lịch từ gói dữ liệu (thuần dữ liệu).
   List<ScheduleNotice> scheduleNotices({List<Schedule>? overrideSchedules}) {
-    final scheds = overrideSchedules ?? _todaySchedules;
-    if (scheds.isEmpty) return const [];
-    final mealTimes = MealTimes(
-      breakfast: _dayTimesSettings.hasBreakfast ? _dayTimesSettings.breakfast : null,
-      lunch: _dayTimesSettings.hasLunch ? _dayTimesSettings.lunch : null,
-      dinner: _dayTimesSettings.hasDinner ? _dayTimesSettings.dinner : null,
+    return _safety.notices(
+      schedules: overrideSchedules ?? _todaySchedules,
+      ingredients: _ingredientsByProduct,
+      dayTimes: _dayTimesSettings,
     );
-    final inputs = <ScheduledDoseInput>[];
-    for (final s in scheds) {
-      final ings = _ingredientsByProduct[s.productId] ?? const [];
-      final lines = buildDoseLinesFromIngredients(ings, s.servings);
-      final nuts = <ScheduledNutrient>[];
-      for (final l in lines) {
-        if (l.nutrientId == null) continue;
-        final val = l.amounts[l.nutrientId!];
-        if (val != null && val > 0) {
-          nuts.add(ScheduledNutrient(nutrientId: l.nutrientId!, form: l.form ?? 'unknown', amount: val));
-        }
-      }
-      inputs.add(ScheduledDoseInput(scheduleId: s.id, productId: s.productId, timeOfDay: s.timeOfDay, nutrients: nuts));
-    }
-    return evaluateScheduleRules(pack, mealTimes, inputs);
   }
 
   String scheduleNoticeSignature(List<ScheduleNotice> notices) {
-    final keys = [for (final n in notices) '${n.ruleId}@${n.timeOfDay}@${n.productIds.join(",")}']..sort();
-    return keys.join('|');
+    return ScheduleSafetyUseCase.signature(notices);
   }
 
   /// Chọn câu "Bạn có biết" cho hôm nay (1 câu/ngày, ẩn nếu vượt UL hoặc đã bấm Ẩn).
   ScheduleRule? todayTipRule({required bool hasUlWarnings}) {
-    if (!isViewingToday || !_dayTimesSettings.showTipCard || hasUlWarnings || tipHiddenToday) {
-      return null;
-    }
-    final activeRuleIds = {
-      for (final n in scheduleNotices())
-        if (n.severity == 'notice') n.ruleId,
-    };
-    final inStockNutrients = <String>{};
-    for (final s in _allProducts) {
-      for (final ing in _ingredientsByProduct[s.product.id] ?? const <ProductIngredient>[]) {
-        if (ing.nutrientId != null) inStockNutrients.add(ing.nutrientId!);
-      }
-    }
-    final eligible = [
-      for (final r in pack.scheduleRules)
-        if (!activeRuleIds.contains(r.id) && r.nutrients.every(inStockNutrients.contains)) r,
-    ];
-    if (eligible.isEmpty) return null;
-    final dayIdx = _day.difference(DateTime(2026, 1, 1)).inDays.abs();
-    return eligible[dayIdx % eligible.length];
+    return _safety.tipRule(
+      day: _day,
+      isViewingToday: isViewingToday,
+      dayTimes: _dayTimesSettings,
+      hasUlWarnings: hasUlWarnings,
+      tipHidden: tipHiddenToday,
+      notices: scheduleNotices(),
+      products: _allProducts,
+      ingredients: _ingredientsByProduct,
+    );
   }
 
   List<ScheduledReminderSlot> buildReminderSlots() {
-    final prodNames = {for (final p in _allProducts) p.product.id: p.product.name};
-    final byTime = <int, List<int>>{};
-    final namesByTime = <int, List<String>>{};
-    for (final s in _actualTodaySchedules) {
-      (byTime[s.timeOfDay] ??= []).add(s.id);
-      final name = prodNames[s.productId]?.trim();
-      if (name != null && name.isNotEmpty) {
-        final list = namesByTime[s.timeOfDay] ??= [];
-        if (!list.contains(name)) list.add(name);
-      }
-    }
-    final showDetails = _dayTimesSettings.reminderShowDetails;
-    final times = byTime.keys.toList()..sort();
-    return [
-      for (final t in times)
-        ScheduledReminderSlot(
-          timeOfDayMinutes: t,
-          itemCount: byTime[t]!.length,
-          scheduleIds: byTime[t]!,
-          detailText: showDetails && (namesByTime[t]?.isNotEmpty ?? false) ? namesByTime[t]!.join(', ') : null,
-        ),
-    ];
+    return ReminderSyncUseCase.slots(
+      todaySchedules: _actualTodaySchedules,
+      products: _allProducts,
+      showDetails: _dayTimesSettings.reminderShowDetails,
+    );
   }
 
   Future<void> recordFileBackupAt(DateTime at) async {

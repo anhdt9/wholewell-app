@@ -18,6 +18,7 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
 import '../data/services/journal_db_service.dart';
+import '../domain/use_cases/reminder_sync_use_case.dart';
 import '../platform/backup_provider.dart';
 import '../platform/label_scanner.dart';
 import '../platform/notification_scheduler.dart';
@@ -150,6 +151,8 @@ class AppState extends ChangeNotifier {
   JournalDbService get journalDb => session.journalDb;
   SessionRepository get sessionRepository => session.sessionRepository;
   ViewedDayRepository get viewedDay => diary.viewedDay;
+
+  late final _reminders = ReminderSyncUseCase(notificationScheduler);
 
   /// Repository có cache (PR 5a-3b); ViewModel dùng từ GĐ6.
   late final JournalDayRepository journalDayRepository = CachedJournalDayRepository(journalDb);
@@ -371,21 +374,15 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> syncNotifications() async {
-    if (!diary.notificationsEnabled) {
-      await notificationScheduler.syncSchedules(const []);
-      return;
-    }
-    if (!await notificationScheduler.hasPermission()) return;
-    await notificationScheduler.syncSchedules(diary.buildReminderSlots());
+    await _reminders.sync(enabled: diary.notificationsEnabled, slots: diary.buildReminderSlots());
   }
 
   Future<void> cancelWindowIfHandled(int timeOfDay) async {
-    final slots = diary.actualTodaySchedules.where((s) => s.timeOfDay == timeOfDay).toList();
-    if (slots.isEmpty) return;
-    final markedIds = {for (final o in diary.actualTodayOccurrences) o.scheduleId};
-    if (slots.every((s) => markedIds.contains(s.id))) {
-      await notificationScheduler.cancelWindow(timeOfDay);
-    }
+    await _reminders.cancelWindowIfHandled(
+      timeOfDay,
+      todaySchedules: diary.actualTodaySchedules,
+      todayOccurrences: diary.actualTodayOccurrences,
+    );
   }
 
   Future<bool> enableNotifications({required String consentVersion}) async {
