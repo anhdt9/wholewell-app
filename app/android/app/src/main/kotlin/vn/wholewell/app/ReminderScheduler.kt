@@ -12,17 +12,18 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import io.flutter.plugin.common.MethodCall
-import io.flutter.plugin.common.MethodChannel
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class ReminderScheduler(
     private val context: Context,
     private val activity: Activity?,
-    private val channel: MethodChannel,
-) : MethodChannel.MethodCallHandler {
+    private val flutterApi: ReminderFlutterApi,
+) : ReminderHostApi {
 
     companion object {
-        const val CHANNEL_NAME = "vn.wholewell.app/notifications"
         const val NOTIF_CHANNEL_ID = "wholewell_dose_reminders"
         const val NOTIF_ALERT_CHANNEL_ID = "wholewell_ul_alerts"
         const val PREFS_NAME = "wholewell_reminders_meta"
@@ -166,8 +167,9 @@ class ReminderScheduler(
         }
     }
 
-    private var pendingPermResult: MethodChannel.Result? = null
-    private var pendingAction: Map<String, Any?>? = null
+    private var pendingPermResult: CompletableDeferred<Boolean>? = null
+    private var pendingAction: PbNotificationAction? = null
+    private val main = CoroutineScope(Dispatchers.Main)
 
     fun handleLaunchIntent(intent: Intent?, deliverOverChannel: Boolean) {
         if (intent == null) return
@@ -185,14 +187,24 @@ class ReminderScheduler(
             nm.cancel(notificationIdForTime(timeOfDay))
         }
 
-        val payload = hashMapOf<String, Any?>(
-            "kind" to kind,
-            "timeOfDayMinutes" to timeOfDay,
-            "scheduleIds" to ids,
+        val payload = PbNotificationAction(
+            kind = when (kind) {
+                "markTaken" -> PbNotificationActionKind.MARK_TAKEN
+                "openUlAlerts" -> PbNotificationActionKind.OPEN_UL_ALERTS
+                else -> PbNotificationActionKind.OPEN_TODAY_DOSES
+            },
+            timeOfDayMinutes = timeOfDay?.toLong(),
+            scheduleIds = ids.map { it.toLong() },
         )
         pendingAction = payload
         if (deliverOverChannel) {
-            channel.invokeMethod("onNotificationAction", payload)
+            main.launch {
+                try {
+                    flutterApi.onNotificationAction(payload)
+                } catch (_: Exception) {
+                    // Dart chưa sẵn sàng: bỏ qua như kênh cũ (thao tác chỉ mở màn).
+                }
+            }
             pendingAction = null
         }
     }
@@ -200,131 +212,107 @@ class ReminderScheduler(
     fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray): Boolean {
         if (requestCode != REQUEST_CODE_PERMISSION) return false
         val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-        pendingPermResult?.success(granted)
+        pendingPermResult?.complete(granted)
         pendingPermResult = null
         return true
     }
 
-    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
-        when (call.method) {
-            "hasPermission" -> {
-                val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
-                        PackageManager.PERMISSION_GRANTED
-                } else {
-                    true
-                }
-                result.success(granted)
-            }
-
-            "requestPermission" -> {
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    result.success(true)
-                    return
-                }
-                val already = context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED
-                if (already) {
-                    result.success(true)
-                    return
-                }
-                val act = activity
-                if (act == null) {
-                    result.success(false)
-                    return
-                }
-                pendingPermResult = result
-                act.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQUEST_CODE_PERMISSION)
-            }
-
-            "canScheduleExactAlarms" -> {
-                val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                result.success(canScheduleExact(am))
-            }
-
-            "openNotificationSettings" -> {
-                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                try {
-                    context.startActivity(intent)
-                } catch (_: Exception) {
-                    val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.fromParts("package", context.packageName, null)
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    context.startActivity(fallback)
-                }
-                result.success(null)
-            }
-
-            "syncSchedules" -> {
-                val rawList = (call.arguments as? List<*>) ?: emptyList<Any>()
-                val newSlots = rawList.mapNotNull { item ->
-                    val m = item as? Map<*, *> ?: return@mapNotNull null
-                    val tod = (m["timeOfDayMinutes"] as? Number)?.toInt() ?: return@mapNotNull null
-                    val count = (m["itemCount"] as? Number)?.toInt() ?: 1
-                    val ids = ((m["scheduleIds"] as? List<*>) ?: emptyList<Any>())
-                        .mapNotNull { (it as? Number)?.toInt() }
-                    val detailText = (m["detailText"] as? String)?.trim()?.takeIf { it.isNotEmpty() }
-                    ReminderSlotMeta(tod, count, ids, detailText)
-                }
-                val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                val oldSlots = ReminderLogic.decodeSlots(prefs.getString(KEY_SLOTS, null))
-                val newTimes = newSlots.map { it.timeOfDayMinutes }.toSet()
-                for (old in oldSlots) {
-                    if (old.timeOfDayMinutes !in newTimes) {
-                        cancelAlarmAndNotification(context, old.timeOfDayMinutes)
-                    }
-                }
-                prefs.edit().putString(KEY_SLOTS, ReminderLogic.encodeSlots(newSlots)).apply()
-                for (slot in newSlots) {
-                    scheduleSingleAlarm(context, slot)
-                }
-                result.success(null)
-            }
-
-            "cancelWindow" -> {
-                val tod = call.argument<Int>("timeOfDayMinutes")
-                if (tod != null) {
-                    val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                    nm.cancel(notificationIdForTime(tod))
-                }
-                result.success(null)
-            }
-
-            "showUlAlertNotice" -> {
-                ensureChannels(context)
-                val intent = Intent(context, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra(EXTRA_ACTION_KIND, "openUlAlerts")
-                }
-                val pi = PendingIntent.getActivity(
-                    context,
-                    UL_ALERT_NOTIF_ID,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                )
-                val notif = Notification.Builder(context, NOTIF_ALERT_CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_stat_wholewell)
-                    .setContentTitle("WholeWell")
-                    .setContentText("Có thông tin mới cần xem trong WholeWell")
-                    .setVisibility(Notification.VISIBILITY_PUBLIC)
-                    .setAutoCancel(true)
-                    .setContentIntent(pi)
-                    .build()
-                val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                nm.notify(UL_ALERT_NOTIF_ID, notif)
-                result.success(null)
-            }
-
-            "takePendingAction" -> {
-                result.success(pendingAction)
-                pendingAction = null
-            }
-
-            else -> result.notImplemented()
+    override fun hasPermission(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+        } else {
+            true
         }
+
+    override suspend fun requestPermission(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
+        val already = context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        if (already) return true
+        val act = activity ?: return false
+        val deferred = CompletableDeferred<Boolean>()
+        pendingPermResult = deferred
+        act.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQUEST_CODE_PERMISSION)
+        return deferred.await()
+    }
+
+    override fun canScheduleExactAlarms(): Boolean {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        return canScheduleExact(am)
+    }
+
+    override fun openNotificationSettings() {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.fromParts("package", context.packageName, null)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(fallback)
+        }
+    }
+
+    override fun syncSchedules(slots: List<PbReminderSlot>) {
+        val newSlots = slots.map { m ->
+            ReminderSlotMeta(
+                m.timeOfDayMinutes.toInt(),
+                m.itemCount.toInt(),
+                m.scheduleIds.map { it.toInt() },
+                m.detailText?.trim()?.takeIf { it.isNotEmpty() },
+            )
+        }
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val oldSlots = ReminderLogic.decodeSlots(prefs.getString(KEY_SLOTS, null))
+        val newTimes = newSlots.map { it.timeOfDayMinutes }.toSet()
+        for (old in oldSlots) {
+            if (old.timeOfDayMinutes !in newTimes) {
+                cancelAlarmAndNotification(context, old.timeOfDayMinutes)
+            }
+        }
+        prefs.edit().putString(KEY_SLOTS, ReminderLogic.encodeSlots(newSlots)).apply()
+        for (slot in newSlots) {
+            scheduleSingleAlarm(context, slot)
+        }
+    }
+
+    override fun cancelWindow(timeOfDayMinutes: Long) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.cancel(notificationIdForTime(timeOfDayMinutes.toInt()))
+    }
+
+    override fun showUlAlertNotice() {
+        ensureChannels(context)
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_ACTION_KIND, "openUlAlerts")
+        }
+        val pi = PendingIntent.getActivity(
+            context,
+            UL_ALERT_NOTIF_ID,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notif = Notification.Builder(context, NOTIF_ALERT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_wholewell)
+            .setContentTitle("WholeWell")
+            .setContentText("Có thông tin mới cần xem trong WholeWell")
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setContentIntent(pi)
+            .build()
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(UL_ALERT_NOTIF_ID, notif)
+    }
+
+    override fun takePendingAction(): PbNotificationAction? {
+        val action = pendingAction
+        pendingAction = null
+        return action
     }
 }

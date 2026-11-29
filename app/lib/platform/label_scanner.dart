@@ -9,6 +9,8 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import 'package:image_picker/image_picker.dart';
 import 'package:platform_bridge/platform_bridge.dart';
 
+import '../data/services/label_ai_service.dart';
+
 class OcrImagePickResult {
   final List<String> paths;
   final bool permissionDenied;
@@ -46,7 +48,10 @@ class MlKitOcrEngine implements OcrEngine {
   TextRecognizer? _recognizer;
   DocumentScanner? _scanner;
 
-  MlKitOcrEngine({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
+  MlKitOcrEngine({ImagePicker? picker, LabelAiService? labelAi})
+    : _picker = picker ?? ImagePicker(),
+      _labelAi = labelAi ?? PigeonLabelAiService();
+  final LabelAiService _labelAi;
 
   @override
   Future<OcrImagePickResult> captureLabelImage() async {
@@ -158,15 +163,7 @@ class MlKitOcrEngine implements OcrEngine {
   }
 
   @override
-  Future<String?> extractLabelJsonWithOnDeviceAi(List<String> ocrLines) async {
-    if (ocrLines.isEmpty) return null;
-    try {
-      const channel = MethodChannel('vn.wholewell.app/genai_label');
-      return await channel.invokeMethod<String>('extractLabelJson', {'ocrText': ocrLines.join('\n')});
-    } on Object {
-      return null;
-    }
-  }
+  Future<String?> extractLabelJsonWithOnDeviceAi(List<String> ocrLines) => _labelAi.extractLabelJson(ocrLines);
 
   @override
   Future<void> openAppSettings() async {

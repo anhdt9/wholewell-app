@@ -185,6 +185,12 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Kiểm định dạng (dart format, độ rộng 120 khai trong analysis_options.yaml)
         run: dart format --output=none --set-exit-if-changed app packages
+      - name: Mã Pigeon của app khớp định nghĩa (sinh lại rồi so, ADR 0005)
+        working-directory: app
+        run: |
+          dart run pigeon --input pigeons/messages.dart
+          dart format lib/platform/messages.g.dart
+          git diff --exit-code -- lib/platform/messages.g.dart android/app/src/main/kotlin/vn/wholewell/app/Messages.g.kt
       - name: Kiểm phụ thuộc và phân tích app
         working-directory: app
         run: |
