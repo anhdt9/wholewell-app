@@ -11,7 +11,7 @@ import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/log_sheet.dart';
 import 'package:wholewell/ui/diary_screen.dart';
 import 'package:wholewell/ui/food_portion_screen.dart';
-import 'package:wholewell/ui/me_screen.dart';
+import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/onboarding_flow.dart';
 import 'package:wholewell/ui/supplements_screen.dart';
 import 'package:wholewell/ui/today_doses_screen.dart';
@@ -180,7 +180,7 @@ void main() {
     expect(find.text('08:00'), findsOneWidget);
     expect(find.text('Đã uống'), findsOneWidget);
 
-    await pumpApp(tester, state, const Scaffold(body: MeScreen()));
+    await pumpApp(tester, state, Scaffold(body: MeScreen(viewModel: testMeViewModel(state))));
 
     expect(find.text('Hồ sơ & Lịch sinh hoạt'), findsOneWidget);
     expect(find.text('Nhắc giờ & Hiển thị'), findsOneWidget);

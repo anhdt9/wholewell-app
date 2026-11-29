@@ -1298,13 +1298,6 @@ class DiaryController extends ChangeNotifier {
       })) ??
       false;
 
-  Future<bool> saveShowTipCard(bool show) async =>
-      (await _write((repo) async {
-        await _own(() => repo.saveShowTipCard(show));
-        return true;
-      })) ??
-      false;
-
   Future<bool> grantNotificationConsent(String contentVersion) async =>
       (await _write((repo) async {
         await _own(() => repo.grantNotificationConsent(contentVersion));

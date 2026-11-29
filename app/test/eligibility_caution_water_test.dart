@@ -140,7 +140,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hiển thị'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(SwitchListTile, 'Ẩn số calo'));
+      // CSDL thật: chờ lần ghi qua SettingsRepository và lần nạp lại của DiaryController bằng thời gian thật.
+      await tester.runAsync(() async {
+        await tester.tap(find.widgetWithText(SwitchListTile, 'Ẩn số calo'));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
       await tester.pumpAndSettle();
       expect(state2.hideCalories, isTrue);
       await tester.tap(find.byIcon(Icons.arrow_back));
@@ -153,7 +157,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hiển thị'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(SwitchListTile, 'Ẩn số calo'));
+      // CSDL thật: chờ lần ghi qua SettingsRepository và lần nạp lại của DiaryController bằng thời gian thật.
+      await tester.runAsync(() async {
+        await tester.tap(find.widgetWithText(SwitchListTile, 'Ẩn số calo'));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();

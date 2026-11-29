@@ -12,12 +12,17 @@ import 'common/common_widgets.dart';
 import 'common/log_sheet.dart';
 import 'design_system/tokens.dart';
 import 'diary_screen.dart';
-import 'me_screen.dart';
+import 'me/view_models/me_view_model.dart';
+import 'me/widgets/me_screen.dart';
 import 'supplements_screen.dart';
 import 'today_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.meViewModel});
+
+  /// ViewModel của tab Tôi, do builder của route `/` tạo (PR 6.1).
+  final MeViewModel meViewModel;
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -52,7 +57,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final d = state.day;
-    const pages = [TodayScreen(), DiaryScreen(), SupplementsScreen(), MeScreen()];
+    final pages = [
+      const TodayScreen(),
+      const DiaryScreen(),
+      const SupplementsScreen(),
+      MeScreen(viewModel: widget.meViewModel),
+    ];
     return Scaffold(
       appBar: AppBar(
         title: Text(['Hôm nay', 'Nhật ký', 'Bổ sung', 'Tôi'][_tab]),

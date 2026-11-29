@@ -5,10 +5,13 @@ library;
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../data/repositories/session_repository.dart';
+import '../data/repositories/settings_repository.dart';
 import '../ui/data_status_screen.dart';
 import '../ui/home_screen.dart';
+import '../ui/me/view_models/me_view_model.dart';
 import '../ui/onboarding_flow.dart';
 import '../ui/today_doses_screen.dart';
 
@@ -56,7 +59,11 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
     routes: [
       GoRoute(
         path: AppRoutes.home,
-        builder: (_, _) => const HomeScreen(),
+        // ViewModel tạo bằng ChangeNotifierProvider(create:): không tạo lại khi builder chạy lại, tự hủy khi rời cây.
+        builder: (_, _) => ChangeNotifierProvider(
+          create: (context) => MeViewModel(settings: context.read<SettingsRepository>()),
+          builder: (context, _) => HomeScreen(meViewModel: context.read<MeViewModel>()),
+        ),
         routes: [GoRoute(path: AppRoutes.todayDoses.substring(1), builder: (_, _) => const TodayDosesScreen())],
       ),
       GoRoute(path: AppRoutes.welcome, builder: (_, _) => const OnboardingFlow()),
