@@ -14,9 +14,12 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
+import 'package:provider/provider.dart';
+import 'package:wholewell/config/app_coordinator.dart';
 import 'package:wholewell/config/app_locale.dart';
 import 'package:wholewell/config/dependencies.dart';
 import 'package:wholewell/main.dart';
+import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/state/app_scope.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
@@ -111,6 +114,23 @@ Future<void> pumpWholeWellApp(WidgetTester tester, AppState state, {double? text
           child: WholeWellApp(state: state),
         ),
 );
+
+/// `AppCoordinator` cho test không dựng cả app (đồng bộ nhắc giờ, vòng đời): router riêng, không gắn vào cây
+/// widget. Tự hủy sau test. Test dựng cả app thì dùng [coordinatorOf].
+AppCoordinator startTestCoordinator(AppState state, {bool Function()? atRootScreen}) {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final router = buildAppRouter(session: state.sessionRepository);
+  final c = AppCoordinator.forApp(state, router, atRootScreen: atRootScreen)..start();
+  addTearDown(() {
+    c.dispose();
+    router.dispose();
+  });
+  return c;
+}
+
+/// `AppCoordinator` của app dựng bằng [pumpWholeWellApp].
+AppCoordinator coordinatorOf(WidgetTester tester) =>
+    Provider.of<AppCoordinator?>(tester.element(find.byType(MaterialApp)), listen: false)!;
 
 /// Khung điện thoại [size] (dp) với mật độ điểm ảnh 1; tự trả lại sau test.
 void usePhoneViewport(WidgetTester tester, {Size size = const Size(360, 800)}) {

@@ -275,15 +275,14 @@ void main() {
       initialBoxRemaining: 10,
     );
     await state.diary.addSchedule(pid!, 480, 1, validFrom: dayKey(clock.now()));
-    await state.syncNotifications();
-    expect(scheduler.syncedSlots, hasLength(1));
-
     // Lỗi 3: chuyển ngày đang xem về hôm qua, mở Bổ sung -> Lần uống hôm nay vẫn thấy lịch của hôm nay.
     await state.setDay(clock.now().subtract(const Duration(days: 1)));
     expect(state.diary.actualTodaySchedules, hasLength(1));
 
+    // AppCoordinator của app đồng bộ nhắc giờ theo lịch hôm nay thật.
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
+    expect(scheduler.syncedSlots, hasLength(1));
 
     await tester.tap(find.text('Bổ sung'));
     await tester.pumpAndSettle();
@@ -312,7 +311,7 @@ void main() {
       ingredients: const [],
     );
     await state.diary.addSchedule(pid2!, 720, 1, validFrom: dayKey(clock.now()));
-    await state.syncNotifications();
+    await tester.pump();
     expect(scheduler.syncedSlots, hasLength(1));
 
     await state.withdrawConsentAndReset();

@@ -13,9 +13,7 @@ import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/journal_db_service.dart';
 import '../domain/use_cases/daily_report_use_case.dart';
-import '../domain/use_cases/reminder_sync_use_case.dart';
 import '../domain/use_cases/schedule_safety_use_case.dart';
-import '../platform/notification_scheduler.dart';
 import 'label_food_builder.dart';
 
 export '../data/repositories/journal_day_repository.dart' show DayJournalData;
@@ -1436,14 +1434,6 @@ class DiaryController extends ChangeNotifier {
       notices: scheduleNotices(),
       products: _allProducts,
       ingredients: _ingredientsByProduct,
-    );
-  }
-
-  List<ScheduledReminderSlot> buildReminderSlots() {
-    return ReminderSyncUseCase.slots(
-      todaySchedules: _actualTodaySchedules,
-      products: _allProducts,
-      showDetails: _dayTimesSettings.reminderShowDetails,
     );
   }
 

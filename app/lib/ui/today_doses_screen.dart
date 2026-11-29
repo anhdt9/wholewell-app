@@ -304,12 +304,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
           skipAction: TextButton(
             onPressed: _busy
                 ? null
-                : () => _runGuarded(() async {
-                    await diary.skipOccurrence(OccurrenceRef(schedule.id, scheduleDay));
-                    if (context.mounted) {
-                      await AppScope.of(context).cancelWindowIfHandled(schedule.timeOfDay);
-                    }
-                  }),
+                : () => _runGuarded(() => diary.skipOccurrence(OccurrenceRef(schedule.id, scheduleDay))),
             child: const Text('Bỏ qua'),
           ),
         );
@@ -336,12 +331,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
           skipAction: TextButton(
             onPressed: _busy
                 ? null
-                : () => _runGuarded(() async {
-                    await diary.skipOccurrence(OccurrenceRef(schedule.id, scheduleDay));
-                    if (context.mounted) {
-                      await AppScope.of(context).cancelWindowIfHandled(schedule.timeOfDay);
-                    }
-                  }),
+                : () => _runGuarded(() => diary.skipOccurrence(OccurrenceRef(schedule.id, scheduleDay))),
             child: const Text('Bỏ qua'),
           ),
         );

@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../config/app_coordinator.dart';
 
 import '../state/app_scope.dart';
-import '../state/app_state.dart';
 import 'common/common_widgets.dart';
 import 'common/log_sheet.dart';
 import 'design_system/tokens.dart';
 import 'diary_screen.dart';
 import 'me_screen.dart';
-import 'schedule_dose_helper.dart';
 import 'supplements_screen.dart';
-import 'today_doses_screen.dart';
 import 'today_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -24,45 +24,27 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
-  StreamSubscription<NotificationAction>? _notifSub;
-  bool _checkedPending = false;
+
+  /// Thao tác từ thông báo do `AppCoordinator` xử lý (PR 5d); màn này chỉ chuyển về tab Hôm nay khi được yêu cầu.
+  Listenable? _showTodayTab;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final state = AppScope.of(context);
-    _notifSub ??= state.notificationScheduler.onNotificationAction.listen(_handleNotifAction);
-    if (!_checkedPending && state.diary.profile != null) {
-      _checkedPending = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        final pending = await state.notificationScheduler.takePendingNotificationAction();
-        if (pending != null && mounted) {
-          await _handleNotifAction(pending);
-        }
-      });
+    final requests = context.read<AppCoordinator?>()?.showTodayTabRequests;
+    if (!identical(requests, _showTodayTab)) {
+      _showTodayTab?.removeListener(_onShowTodayTab);
+      _showTodayTab = requests?..addListener(_onShowTodayTab);
     }
   }
 
-  Future<void> _handleNotifAction(NotificationAction action) async {
-    if (!mounted) return;
-    switch (action.kind) {
-      case NotificationActionKind.markTaken:
-        final tod = action.timeOfDayMinutes;
-        if (tod != null) {
-          await showReminderQuickConfirmSheet(context, timeOfDayMinutes: tod, scheduleIds: action.scheduleIds);
-        } else {
-          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TodayDosesScreen()));
-        }
-      case NotificationActionKind.openTodayDoses:
-        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TodayDosesScreen()));
-      case NotificationActionKind.openUlAlerts:
-        setState(() => _tab = 0);
-    }
+  void _onShowTodayTab() {
+    if (mounted) setState(() => _tab = 0);
   }
 
   @override
   void dispose() {
-    unawaited(_notifSub?.cancel());
+    _showTodayTab?.removeListener(_onShowTodayTab);
     super.dispose();
   }
 

@@ -262,7 +262,9 @@ void main() {
       );
       expect(pid, isNotNull);
       await state.diary.addSchedule(pid!, 7 * 60, 1.0, validFrom: dayKey(clock.now()));
+      startTestCoordinator(state);
       await state.enableNotifications(consentVersion: 'notif-1');
+      await pumpEventQueue();
 
       expect(scheduler.syncedSlots, hasLength(1));
       final payload = scheduler.syncedSlots.single.toMap().toString();

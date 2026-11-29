@@ -1,5 +1,5 @@
 /// Đồng bộ nhắc giờ uống (ADR 0015, PR 5a-3c): Schedule (lịch hôm nay thật) + Supplement (tên sản phẩm) + Settings
-/// (đồng ý, tùy chọn hiện tên). Không giữ state; từ PR 5d `AppCoordinator` gọi.
+/// (đồng ý, tùy chọn hiện tên). Không giữ state; `AppCoordinator` gọi (PR 5d).
 library;
 
 import 'package:journal_db/journal_db.dart';
@@ -41,26 +41,27 @@ class ReminderSyncUseCase {
   }
 
   /// Chưa đồng ý nhắc giờ: hủy mọi khung. Đã đồng ý mà chưa có quyền thông báo: không đổi gì.
-  Future<void> sync({required bool enabled, required List<ScheduledReminderSlot> slots}) async {
+  /// Trả `false` khi chưa đặt được (chưa có quyền), để lần sau thử lại.
+  Future<bool> sync({required bool enabled, required List<ScheduledReminderSlot> slots}) async {
     if (!enabled) {
       await _scheduler.syncSchedules(const []);
-      return;
+      return true;
     }
-    if (!await _scheduler.hasPermission()) return;
+    if (!await _scheduler.hasPermission()) return false;
     await _scheduler.syncSchedules(slots);
+    return true;
   }
 
-  /// Hủy thông báo của khung [timeOfDay] khi mọi lịch trong khung đã đánh dấu (uống hoặc bỏ qua).
-  Future<void> cancelWindowIfHandled(
-    int timeOfDay, {
-    required List<Schedule> todaySchedules,
-    required List<Occurrence> todayOccurrences,
-  }) async {
-    final slots = todaySchedules.where((s) => s.timeOfDay == timeOfDay).toList();
-    if (slots.isEmpty) return;
+  /// Khung giờ đã xử lý hết: mọi lịch trong khung đã đánh dấu (uống hoặc bỏ qua) trong ngày.
+  static Set<int> handledWindows({required List<Schedule> todaySchedules, required List<Occurrence> todayOccurrences}) {
     final markedIds = {for (final o in todayOccurrences) o.scheduleId};
-    if (slots.every((s) => markedIds.contains(s.id))) {
-      await _scheduler.cancelWindow(timeOfDay);
+    final byTime = <int, bool>{};
+    for (final s in todaySchedules) {
+      byTime[s.timeOfDay] = (byTime[s.timeOfDay] ?? true) && markedIds.contains(s.id);
     }
+    return {
+      for (final e in byTime.entries)
+        if (e.value) e.key,
+    };
   }
 }

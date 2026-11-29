@@ -10,6 +10,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'config/app_coordinator.dart';
 import 'config/app_locale.dart';
 import 'config/dependencies.dart';
 import 'l10n/app_localizations.dart';
@@ -80,28 +81,25 @@ class WholeWellApp extends StatefulWidget {
 }
 
 class _WholeWellAppState extends State<WholeWellApp> {
-  late final AppLifecycleListener _lifecycle;
   final _messenger = GlobalKey<ScaffoldMessengerState>();
-  final _navKey = GlobalKey<NavigatorState>();
-  late GoRouter _router = _buildRouter();
+  late GoRouter _router;
+  late AppCoordinator _coordinator;
 
-  GoRouter _buildRouter() => buildAppRouter(session: widget.state.sessionRepository, navigatorKey: _navKey);
+  /// Router cần `SessionRepository` cho redirect; `AppCoordinator` cần router để mở màn (refactor-plan 3.2).
+  void _buildRouterAndCoordinator() {
+    _router = buildAppRouter(session: widget.state.sessionRepository, navigatorKey: GlobalKey<NavigatorState>());
+    _coordinator = AppCoordinator.forApp(widget.state, _router)..start();
+  }
+
+  void _disposeRouterAndCoordinator() {
+    _coordinator.dispose();
+    _router.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
-    // Máy đang khóa: đọc lại khóa khi app trở lại; đã mở thì kiểm tự tăng tuổi & ngày đang xem.
-    _lifecycle = AppLifecycleListener(
-      onPause: () => widget.state.onAppBackgrounded(),
-      onHide: () {
-        PerfProbe.dumpFrameStats('to_background');
-        widget.state.onAppBackgrounded();
-      },
-      onResume: () {
-        final atRoot = !(_navKey.currentState?.canPop() ?? false);
-        unawaited(widget.state.onAppResume(atRootScreen: atRoot));
-      },
-    );
+    _buildRouterAndCoordinator();
     widget.state.addListener(_onState);
   }
 
@@ -132,15 +130,14 @@ class _WholeWellAppState extends State<WholeWellApp> {
     // App thật không đổi `AppState`; test dựng lại app với trạng thái khác.
     oldWidget.state.removeListener(_onState);
     widget.state.addListener(_onState);
-    _router.dispose();
-    _router = _buildRouter();
+    _disposeRouterAndCoordinator();
+    _buildRouterAndCoordinator();
   }
 
   @override
   void dispose() {
     widget.state.removeListener(_onState);
-    _lifecycle.dispose();
-    _router.dispose();
+    _disposeRouterAndCoordinator();
     super.dispose();
   }
 
@@ -156,6 +153,7 @@ class _WholeWellAppState extends State<WholeWellApp> {
       supplementRepository: state.supplementRepository,
       customFoodRepository: state.customFoodRepository,
       settingsRepository: state.settingsRepository,
+      coordinator: _coordinator,
       child: AppScope(
         state: state,
         child: MaterialApp.router(

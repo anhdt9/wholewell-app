@@ -1,5 +1,5 @@
-/// Lắp phụ thuộc ở gốc app bằng `provider` (ADR 0003, refactor-plan 3.2): service → repository. Router và
-/// `AppCoordinator` thêm ở PR 5c, 5d.
+/// Lắp phụ thuộc ở gốc app bằng `provider` (ADR 0003, refactor-plan 3.2): service → repository → `AppCoordinator`.
+/// Router và `AppCoordinator` do `WholeWellApp` tạo và hủy (router cần `SessionRepository`, coordinator cần router).
 ///
 /// `provider` chỉ để lắp phụ thuộc: builder của route đọc bằng `context.read()` rồi truyền vào ViewModel; không dùng
 /// `context.watch` hay `Consumer` (widget nghe ViewModel bằng `ListenableBuilder`). Tới PR 6.9, service và repository
@@ -18,6 +18,7 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/journal_db_service.dart';
+import 'app_coordinator.dart';
 
 class AppDependencies extends StatelessWidget {
   const AppDependencies({
@@ -30,6 +31,7 @@ class AppDependencies extends StatelessWidget {
     required this.supplementRepository,
     required this.customFoodRepository,
     required this.settingsRepository,
+    this.coordinator,
     required this.child,
   });
 
@@ -41,6 +43,9 @@ class AppDependencies extends StatelessWidget {
   final SupplementRepository supplementRepository;
   final CustomFoodRepository customFoodRepository;
   final SettingsRepository settingsRepository;
+
+  /// null khi test dựng một màn riêng (không có router).
+  final AppCoordinator? coordinator;
   final Widget child;
 
   @override
@@ -54,6 +59,7 @@ class AppDependencies extends StatelessWidget {
       Provider<SupplementRepository>.value(value: supplementRepository),
       Provider<CustomFoodRepository>.value(value: customFoodRepository),
       Provider<SettingsRepository>.value(value: settingsRepository),
+      Provider<AppCoordinator?>.value(value: coordinator),
     ],
     child: child,
   );
