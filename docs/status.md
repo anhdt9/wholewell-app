@@ -440,6 +440,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
 74. **Sửa lỗi nhỏ: icon cảnh báo ở thẻ Đường bổ sung lệch dòng chữ** (nhánh `fix/sugar-warning-align`): icon ⚠ nằm giữa dòng chữ đầu ở mọi cỡ chữ (trước lệch xuống 2 dp vì đệm cố định).
 
+75. **Rời tab Hôm nay/Nhật ký rồi quay lại thì về hôm nay** (nhánh `fix/tab-return-today`; [đặc tả](specs/tab-return-today.md), [thiết kế](design/tab-return-today.md), chủ dự án duyệt 01/12/2026): từ tab Bổ sung hoặc Tôi, kể cả khi mở từ thông báo, về Hôm nay hoặc Nhật ký thì ngày đang xem là hôm nay. Giữa Hôm nay và Nhật ký vẫn giữ ngày.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

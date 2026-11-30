@@ -167,4 +167,54 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  group('tab-return-today: rời Hôm nay/Nhật ký rồi quay lại thì về hôm nay', () {
+    Finder tab(String label) => find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+
+    for (final (other, back) in [('Bổ sung', 'Hôm nay'), ('Tôi', 'Nhật ký')]) {
+      testWidgets('qua $other rồi về $back', (tester) async {
+        final state = await _makeState(pack);
+        addTearDown(state.dispose);
+        await pumpWholeWellApp(tester, state);
+        await tester.pumpAndSettle();
+        await state.setDay(clock.now().subtract(const Duration(days: 2)));
+        await tester.pumpAndSettle();
+
+        // Giữa Hôm nay và Nhật ký: giữ ngày.
+        await tester.tap(tab('Nhật ký'));
+        await tester.pumpAndSettle();
+        expect(state.isViewingToday, isFalse);
+        await tester.tap(tab('Hôm nay'));
+        await tester.pumpAndSettle();
+        expect(state.isViewingToday, isFalse);
+
+        await tester.tap(tab(other));
+        await tester.pumpAndSettle();
+        await tester.tap(tab(back));
+        await tester.pumpAndSettle();
+        expect(state.isViewingToday, isTrue);
+        expect(find.textContaining('Hôm nay,'), findsOneWidget);
+        expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('ở tab Tôi, mở tab Hôm nay từ thông báo thì cũng về hôm nay', (tester) async {
+      final state = await _makeState(pack);
+      addTearDown(state.dispose);
+      final requests = ValueNotifier(0);
+      addTearDown(requests.dispose);
+      await pumpApp(tester, state, testHomeScreen(state, showTodayTabRequests: requests));
+      await state.setDay(clock.now().subtract(const Duration(days: 2)));
+      await tester.pumpAndSettle();
+      await tester.tap(tab('Tôi'));
+      await tester.pumpAndSettle();
+
+      requests.value++;
+      await tester.pumpAndSettle();
+      expect(state.isViewingToday, isTrue);
+      expect(find.textContaining('Hôm nay,'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

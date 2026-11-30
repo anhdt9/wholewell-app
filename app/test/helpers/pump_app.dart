@@ -348,11 +348,12 @@ TodayViewModel testTodayViewModel(AppBootstrap state) {
 Widget testTodayScreen(AppBootstrap state) => Scaffold(body: TodayScreen(viewModel: testTodayViewModel(state)));
 
 /// Màn chính với ViewModel của các tab đã chuyển sang MVVM.
-HomeScreen testHomeScreen(AppBootstrap state) => HomeScreen(
+HomeScreen testHomeScreen(AppBootstrap state, {Listenable? showTodayTabRequests}) => HomeScreen(
   todayViewModel: testTodayViewModel(state),
   meViewModel: testMeViewModel(state),
   diaryViewModel: testDiaryViewModel(state),
   supplementsViewModel: testSupplementsViewModel(state),
+  showTodayTabRequests: showTodayTabRequests,
 );
 
 /// Lấy giá trị của `Result` trong test (hỏng ngay nếu là lỗi).

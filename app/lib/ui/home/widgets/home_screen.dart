@@ -66,7 +66,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onShowTodayTab() {
-    if (mounted) setState(() => _tab = 0);
+    if (mounted) _selectTab(0);
+  }
+
+  /// Mọi lần đổi tab đi qua đây. Từ Bổ sung hoặc Tôi (2, 3) về Hôm nay hoặc Nhật ký (0, 1) thì ngày đang xem
+  /// về hôm nay; giữa Hôm nay và Nhật ký thì giữ ngày (đặc tả tab-return-today).
+  void _selectTab(int i) {
+    if (i == _tab) return;
+    if (i < 2 && _tab >= 2) widget.todayViewModel.resetToToday();
+    setState(() => _tab = i);
   }
 
   @override
@@ -151,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
           }
           if (i != _tab) {
             unawaited(HapticFeedback.selectionClick());
-            setState(() => _tab = i);
+            _selectTab(i);
           }
         },
         destinations: [
