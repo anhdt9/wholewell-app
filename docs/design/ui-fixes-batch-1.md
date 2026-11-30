@@ -152,7 +152,8 @@ Hôm nay      ( ‹  Hôm nay, 30/11  › )  Hôm nay      ( ‹  28/11/2026  �
 …                                      Vitamin và khoáng chất: chất vượt vẫn đỏ
 ```
 
-- **Chữ ngày mờ** (`onSurfaceVariant`) khi ngày đang xem khác hôm nay; mũi tên giữ nguyên.
+- **Chữ ngày mờ** (`onSurfaceVariant`, nét thường) khi ngày đang xem khác hôm nay; mũi tên giữ nguyên.
+- **Hôm nay chữ đậm** (`onSurface`, đậm 700) để khác rõ với ngày cũ (chủ dự án yêu cầu 01/12/2026).
 - **Thẻ vượt giới hạn** chỉ có ở hôm nay.
 
 ### Lọc "Vượt giới hạn an toàn" (mục 8)

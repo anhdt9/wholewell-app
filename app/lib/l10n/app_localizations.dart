@@ -3655,6 +3655,18 @@ abstract class AppLocalizations {
   /// **'Ngày sau'**
   String get homeNextDay;
 
+  /// Nút đổi ngày: gợi ý trợ năng khi nhấn giữ mũi tên Ngày sau.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về ngày hôm nay'**
+  String get homeNextDayLongPressHint;
+
+  /// Màn chính: nút nổi khi đang xem ngày khác hôm nay, mở bảng Ghi cho ngày đó.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa'**
+  String get homeEditAction;
+
   /// Nút đổi ngày: đang xem hôm nay.
   ///
   /// In vi, this message translates to:
@@ -3862,26 +3874,38 @@ abstract class AppLocalizations {
   /// Hôm nay: đa lượng trong khoảng.
   ///
   /// In vi, this message translates to:
-  /// **'trong khoảng'**
+  /// **'Trong khoảng'**
   String get todayMacroWithin;
 
   /// Hôm nay: đa lượng thấp hơn khoảng.
   ///
   /// In vi, this message translates to:
-  /// **'thấp hơn khoảng'**
+  /// **'Thấp hơn'**
   String get todayMacroBelow;
 
   /// Hôm nay: đa lượng cao hơn khoảng.
   ///
   /// In vi, this message translates to:
-  /// **'cao hơn khoảng'**
+  /// **'Cao hơn'**
   String get todayMacroAbove;
 
-  /// Hôm nay: khoảng của đa lượng.
+  /// Hôm nay: khoảng khuyến nghị của đa lượng (cột Khuyến nghị).
   ///
   /// In vi, this message translates to:
-  /// **'khoảng {min}–{max}% · {note}'**
-  String todayMacroRange(int min, int max, String note);
+  /// **'{min}–{max}%'**
+  String todayMacroRangeShort(int min, int max);
+
+  /// Hôm nay: khoảng khuyến nghị của đa lượng khi chữ lớn (dòng thứ hai).
+  ///
+  /// In vi, this message translates to:
+  /// **'Khuyến nghị {min}–{max}%'**
+  String todayMacroRangeLong(int min, int max);
+
+  /// Hôm nay: tiêu đề cột khoảng khuyến nghị đạm, béo, carb.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khuyến nghị'**
+  String get todayMacroRangeHeader;
 
   /// Hôm nay: tên và phần trăm đa lượng.
   ///

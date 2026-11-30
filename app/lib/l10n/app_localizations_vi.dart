@@ -2030,6 +2030,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeNextDay => 'Ngày sau';
 
   @override
+  String get homeNextDayLongPressHint => 'Về ngày hôm nay';
+
+  @override
+  String get homeEditAction => 'Sửa';
+
+  @override
   String homeDayToday(int day, int month) {
     return 'Hôm nay, $day/$month';
   }
@@ -2153,18 +2159,26 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get todayMacroWithin => 'trong khoảng';
+  String get todayMacroWithin => 'Trong khoảng';
 
   @override
-  String get todayMacroBelow => 'thấp hơn khoảng';
+  String get todayMacroBelow => 'Thấp hơn';
 
   @override
-  String get todayMacroAbove => 'cao hơn khoảng';
+  String get todayMacroAbove => 'Cao hơn';
 
   @override
-  String todayMacroRange(int min, int max, String note) {
-    return 'khoảng $min–$max% · $note';
+  String todayMacroRangeShort(int min, int max) {
+    return '$min–$max%';
   }
+
+  @override
+  String todayMacroRangeLong(int min, int max) {
+    return 'Khuyến nghị $min–$max%';
+  }
+
+  @override
+  String get todayMacroRangeHeader => 'Khuyến nghị';
 
   @override
   String todayMacroValue(String name, String pct) {

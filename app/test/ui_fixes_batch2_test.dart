@@ -1,0 +1,141 @@
+import 'dart:io';
+
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
+
+import 'helpers/pump_app.dart';
+
+/// Đợt sửa lỗi 2 (docs/specs/ui-fixes-batch-2.md), mục 2–5.
+Future<AppBootstrap> _makeState(ReferencePack pack) async {
+  final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+  await state.start();
+  await state.completeFirstConsent(ageYears: 30, caution: false);
+  await state.saveOnboardingBodyProfile(
+    const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.active),
+  );
+  return state;
+}
+
+Finder get _fab => find.byType(FloatingActionButton);
+
+void main() {
+  final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
+
+  testWidgets('mục 2–3: ngày cũ thì thẻ Nước không chạm được, nút nổi "Sửa" ở Hôm nay và Nhật ký', (tester) async {
+    final state = await _makeState(pack);
+    addTearDown(state.dispose);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+
+    // Hôm nay: "Ghi" + dấu cộng; thẻ Nước có mũi tên, chạm mở Ghi nước.
+    expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsOneWidget);
+    expect(find.descendant(of: _fab, matching: find.byIcon(LucideIcons.plus)), findsOneWidget);
+    final waterCard = find.ancestor(of: find.text('Chưa ghi nước hôm nay'), matching: find.byType(SurfaceCard));
+    expect(find.descendant(of: waterCard, matching: find.byIcon(LucideIcons.chevronRight)), findsOneWidget);
+
+    // Ngày cũ.
+    await state.setDay(clock.now().subtract(const Duration(days: 2)));
+    await tester.pumpAndSettle();
+    final oldCard = find.ancestor(of: find.text('Chưa ghi nước'), matching: find.byType(SurfaceCard));
+    expect(find.descendant(of: oldCard, matching: find.byIcon(LucideIcons.chevronRight)), findsNothing);
+    expect(find.descendant(of: oldCard, matching: find.byType(InkWell)), findsNothing);
+    await tester.tap(find.text('Chưa ghi nước'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byType(WaterLogScreen), findsNothing);
+
+    expect(find.descendant(of: _fab, matching: find.text('Sửa')), findsOneWidget);
+    expect(find.descendant(of: _fab, matching: find.byIcon(LucideIcons.pencil)), findsOneWidget);
+    expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsNothing);
+
+    // Nhật ký: cũng "Sửa"; bấm mở bảng Ghi của ngày đang xem.
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Nhật ký')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: _fab, matching: find.text('Sửa')), findsOneWidget);
+    await tester.tap(_fab);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ghi cho '), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('mục 4: nhấn giữ "Ngày sau" về hôm nay; đang ở hôm nay thì không đổi', (tester) async {
+    final state = await _makeState(pack);
+    addTearDown(state.dispose);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.bySemanticsLabel('Ngày sau'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hôm nay,'), findsOneWidget);
+
+    await state.setDay(clock.now().subtract(const Duration(days: 5)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hôm nay,'), findsNothing);
+    expect(find.bySemanticsLabel('Ngày sau'), findsOneWidget);
+
+    await tester.longPress(find.bySemanticsLabel('Ngày sau'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hôm nay,'), findsOneWidget);
+    expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  group('mục 5: dòng đạm, béo, carb', () {
+    Future<AppBootstrap> withFattyMeal() async {
+      final state = await _makeState(pack);
+      // Béo 40 g (360 kcal), đạm 10 g (40 kcal), carb 30 g (120 kcal): béo cao hơn, đạm và carb thấp hơn.
+      await state.addItem(
+        const IntakeItem(
+          label: 'Món béo',
+          source: IntakeSource.food,
+          meal: MealSlot.lunch,
+          nutrients: {'energyKcal': 520, 'protein': 10, 'fat': 40, 'carbohydrate': 30},
+        ),
+      );
+      return state;
+    }
+
+    testWidgets('chia cột: khoảng, trạng thái có icon; không còn chú giải, ⓘ', (tester) async {
+      final state = await withFattyMeal();
+      addTearDown(state.dispose);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(MacroShareBar));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Khuyến nghị'), findsOneWidget);
+      expect(find.text('10–35%'), findsOneWidget);
+      expect(find.text('20–35%'), findsOneWidget);
+      expect(find.text('45–65%'), findsOneWidget);
+      expect(find.text('Cao hơn'), findsOneWidget);
+      expect(find.text('Thấp hơn'), findsNWidgets(2));
+      expect(find.textContaining('khoảng 10'), findsNothing, reason: 'bỏ chữ cũ');
+      expect(find.byIcon(LucideIcons.info), findsNothing, reason: 'bỏ icon ⓘ');
+      expect(find.byType(ShareSwatch), findsNWidgets(3), reason: 'mỗi dòng một ô màu; không còn hàng chú giải');
+
+      final ww = tester.element(find.byType(MacroShareBar)).wwColors;
+      expect(tester.widget<Icon>(find.byIcon(LucideIcons.arrowUp)).color, ww.warningBorder);
+      expect(tester.widget<Icon>(find.byIcon(LucideIcons.arrowDown).first).color, ww.warningBorder);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('chữ 200%: mỗi nhóm hai dòng, không tràn', (tester) async {
+      final state = await withFattyMeal();
+      addTearDown(state.dispose);
+      await pumpWholeWellApp(tester, state, textScale: 2.0);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(MacroShareBar));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Khuyến nghị'), findsNothing, reason: 'chữ lớn không có hàng tiêu đề cột');
+      expect(find.textContaining('Khuyến nghị 20–35%'), findsOneWidget);
+      expect(find.byType(Table), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

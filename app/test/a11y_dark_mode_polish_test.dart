@@ -54,7 +54,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         final prevSize = tester.getSize(find.byTooltip('Ngày trước'));
-        final nextSize = tester.getSize(find.byTooltip('Ngày sau'));
+        final nextSize = tester.getSize(find.widgetWithIcon(IconButton, LucideIcons.chevronRight));
         expect(prevSize.width, greaterThanOrEqualTo(40));
         expect(prevSize.height, greaterThanOrEqualTo(44));
         expect(nextSize.width, greaterThanOrEqualTo(40));
