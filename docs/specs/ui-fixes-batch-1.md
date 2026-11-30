@@ -1,6 +1,6 @@
 # Đặc tả: Đợt sửa lỗi giao diện 1
 
-Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026; mục 5, 6 duyệt sau cùng ngày); mục 7 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026; mục 5, 6 duyệt sau cùng ngày); mục 7 duyệt sau cùng ngày; mục 8 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/ui-fixes-batch-1.md](../design/ui-fixes-batch-1.md)
 Thứ tự MVP: status.md, mục 71. Chủ dự án liệt kê lỗi khi dùng bản dev ngày 30/11/2026; mỗi lỗi một mục, thêm dần tới khi duyệt.
 
@@ -144,6 +144,24 @@ Chủ dự án yêu cầu ngày 30/11/2026.
   - Danh sách vi chất của ngày đó vẫn tô đỏ chất vượt (mục 5).
   - Thẻ "Bạn có biết" giữ điều kiện cũ (chỉ hôm nay, không có cờ vượt).
 
+### 8. Lọc "Vượt giới hạn an toàn" ở danh sách vi chất
+
+Chủ dự án yêu cầu ngày 30/11/2026.
+
+- **Nút lọc:** thêm nút thứ tư "Vượt giới hạn an toàn", sau "Dưới mức khuyến nghị", trong hàng lọc của "Vitamin và khoáng chất" ở Hôm nay.
+- **Lọc gì:** các chất có cờ vượt giới hạn **trong ngày đang xem**, tức cùng tập chất đang tô đỏ ở mục 5. Dùng `TodayViewModel.ulFlags`; không tính cờ 7 ngày hay theo lịch.
+- **Không có chất nào vượt:** hiện chữ trống sẵn có ("Không có vi chất nào thuộc mục lọc này.").
+- **Chế độ thận trọng:** cùng chữ "Vượt giới hạn an toàn" (không có bản thận trọng riêng).
+- **Lựa chọn lọc:** giữ trong màn như các nút lọc khác (không lưu).
+
+### Sửa thêm trong đợt (chủ dự án báo 30/11/2026, lỗi nhỏ)
+
+- **Xem ngày khác hôm nay, thẻ vẫn ghi "hôm nay":** đổi thành chữ không có "hôm nay".
+  - Thẻ Đường bổ sung: "{x} g".
+  - Thẻ Nước: "Chưa ghi nước".
+  - Tỷ lệ năng lượng: "Chưa ghi bữa ăn nào."
+- **Mũi tên xem chi tiết:** nút "Xem chi tiết ›" của thẻ vượt giới hạn bỏ lề phải và dùng mũi tên cỡ 24, để mép phải thẳng hàng với mũi tên của các thẻ khác.
+
 ### Lỗi và biên
 
 - Lịch có lưu ý: màn Lần uống hôm nay vẫn không có lưu ý, các màn khác không đổi.
@@ -163,6 +181,7 @@ Chủ dự án yêu cầu ngày 30/11/2026.
 - [ ] Dòng thẻ không có "tính mọi nguồn" khi giới hạn tính mọi nguồn; magie vẫn có "chỉ tính từ thuốc, thực phẩm bổ sung" (test màn).
 - [ ] Thẻ có nền và viền như thẻ khác. Lượng và cụm vượt màu `DsColors.danger`; lời khuyên màu xám. "Xem chi tiết" mở Chi tiết chất (test màn).
 - [ ] Xem ngày khác hôm nay: chữ ngày trên thanh màu `onSurfaceVariant`, không có thẻ vượt giới hạn, dù ngày đó có chất vượt; danh sách vi chất vẫn tô đỏ. Về hôm nay thì chữ ngày màu thường, thẻ hiện lại (test màn).
+- [ ] Lọc "Vượt giới hạn an toàn": chỉ còn các chất có cờ vượt trong ngày đang xem. Không có chất nào thì hiện chữ trống (test màn).
 - [ ] Thẻ Lưu ý lịch ở Hôm nay và lưu ý ở Đặt lịch uống không đổi (giữ test cũ).
 
 ## Ngoài phạm vi

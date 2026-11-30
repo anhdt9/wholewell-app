@@ -1,6 +1,6 @@
 # Thiết kế UX: Đợt sửa lỗi giao diện 1
 
-Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026; mục 5, 6 duyệt sau cùng ngày); mục 7 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026; mục 5, 6 duyệt sau cùng ngày); mục 7 duyệt sau cùng ngày; mục 8 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/ui-fixes-batch-1.md](../specs/ui-fixes-batch-1.md)
 
 Sửa phần tương ứng của [mvp-overview.md](mvp-overview.md). Mục "Lưu ý không phải cờ vượt" ở đó ghi lưu ý quy tắc 1, 3, 4 hiện ở "Đặt lịch uống, sản phẩm liên quan, Lần uống hôm nay và Hôm nay". Sau thay đổi, lưu ý không còn hiện ở Lần uống hôm nay.
@@ -154,6 +154,18 @@ Hôm nay      ( ‹  Hôm nay, 30/11  › )  Hôm nay      ( ‹  28/11/2026  �
 
 - **Chữ ngày mờ** (`onSurfaceVariant`) khi ngày đang xem khác hôm nay; mũi tên giữ nguyên.
 - **Thẻ vượt giới hạn** chỉ có ở hôm nay.
+
+### Lọc "Vượt giới hạn an toàn" (mục 8)
+
+```
+Vitamin và khoáng chất
+( Tất cả ) ( ✓ Có bổ sung )
+( Dưới mức khuyến nghị ) ( Vượt giới hạn an toàn )   ← nút mới
+```
+
+- **Chọn nút mới:** danh sách chỉ còn các chất vượt giới hạn trong ngày đang xem (thanh và chữ đỏ).
+- **Không có chất nào:** "Không có vi chất nào thuộc mục lọc này."
+- **Kiểu nút:** giống các nút lọc khác (`ChoiceChip`, vùng chạm 48 dp).
 
 ## Trạng thái
 
