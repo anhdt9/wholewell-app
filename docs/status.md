@@ -368,12 +368,18 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Đo trên máy ảo Android 15 (profile x64, bản dev, 8 lần khởi động nguội; `docs/perf/2026-11-30-emulator-before.json`, `docs/perf/2026-11-30-emulator-after.json`; tệp "after" ghi commit gốc 2c83a56 vì đo trên thay đổi chưa commit): tới Hôm nay trung vị 3.787 → 3.745 ms, dựng khung hình khi cuộn Hôm nay p90 3,9 → 2,9 ms. Chênh lệch nằm trong mức dao động của máy ảo; khung hình raster trên máy ảo do GPU giả lập nên không dùng.
     - Test mới: ghi nước không báo đổi cả màn và không tính lại báo cáo (`test/ui/today/today_test.dart`); repository ghi nước chỉ làm mới cache nước (`test/data/repositories/repositories_test.dart`); gõ nhanh chỉ gửi câu tìm cuối (`test/ui/supplements/supplements_list_test.dart`).
     - **Còn lại (PR 7b, cần S24):** đo lại bằng `run_perf.py --flavor dev` trên S24 (chạy trong `app/`), so mục tiêu ở refactor-plan 3.5 (khởi động nguội tới Hôm nay ≤ 600 ms, dựng khung hình p90 khi cuộn Hôm nay/Nhật ký < 8 ms, gõ tìm không mất khung hình), xử lý chỗ vượt.
-67. **Khuôn tính năng mới (PR 8a, hạ tầng)** (nhánh `tools/new-feature-scaffold`):
+67. **Khuôn tính năng mới (PR 8a, hạ tầng)** (**PR #95 đã gộp** 30/11/2026, CI qua cả bước kiểm khuôn):
     - `tools/new_feature.dart <thư_mục_tính_năng> <TênPascal>` sinh: `XRepository` (interface, `XData`) trong `app/lib/data/repositories/`, `FakeXRepository` trong `app/testing/fakes/`, `XViewModel` (`ChangeNotifier`, `Command0 load`, `Result`) và `XScreen` (`ListenableBuilder`; đang đọc, lỗi kèm "Thử lại", trống) trong `app/lib/ui/<tính năng>/`, test ViewModel và màn, 3 chuỗi ARB. Không ghi đè tệp hay khóa ARB đã có; in các bước còn lại (đặc tả và thiết kế đã duyệt, bản thật của repository lắp vào `AppBootstrap`, route với `ChangeNotifierProvider(create:)`, `gen-l10n`).
     - Mã sinh ra đã đúng định dạng, `flutter analyze` sạch, qua test kiểm toán kiến trúc và kiểm trợ năng của `pumpScreen` (thử với tính năng mẫu `water_goal`, đã xóa).
     - CI (job `app`) sinh tính năng mẫu `ci_sample`, chạy `gen-l10n`, kiểm định dạng, phân tích, test của mẫu và test kiểm toán, rồi dọn sạch và kiểm cây làm việc không đổi: khuôn hỏng thì CI báo.
     - `AGENTS.md` (mục Lệnh) thêm lệnh của khuôn.
     - **Còn lại của PR 8:** hướng dẫn tách `app_core`, `design_system`, `platform_bridge`, CI và `AGENTS.md` làm khung, sau khi chủ dự án quyết mục 7.5 của refactor-plan (repo template riêng hay để trong repo này).
+
+68. **Hướng dẫn dùng khung cho app mới (PR 8b, tài liệu)** (nhánh `docs/framework-guide`):
+    - [framework/README.md](framework/README.md): khung gồm gì (dùng lại nguyên hay viết lại), phần riêng WholeWell không mang sang, 10 bước dựng app mới (workspace, flavor, bảng màu, alias khóa không bao giờ đổi, ARB, gốc lắp ghép, test, CI, tính năng đầu tiên bằng `tools/new_feature.dart`), giữ khung sạch, lệnh, cách tách khi có app thứ hai (`git subtree split`, phụ thuộc `git:` theo tag).
+    - [framework/AGENTS.template.md](framework/AGENTS.template.md): khuôn `AGENTS.md` cho app mới (giao tiếp, kiến trúc, luật phụ thuộc, lệnh, flavor, quy trình đặc tả → thiết kế → test → code → PR), chừa chỗ phần sản phẩm.
+    - **Mục 7.5 của refactor-plan:** để khung trong repo này (chủ dự án chốt 30/11/2026); tách repo template khi có app thứ hai.
+    - Hết lộ trình của refactor-plan, trừ PR 7b (đo hiệu năng trên S24).
 
 ## Để sau MVP (giai đoạn 2)
 
