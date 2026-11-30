@@ -1,6 +1,6 @@
 # Thiết kế UX: Rời tab Hôm nay/Nhật ký rồi quay lại thì về hôm nay
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/tab-return-today.md](../specs/tab-return-today.md)
 
 ## Luồng người dùng

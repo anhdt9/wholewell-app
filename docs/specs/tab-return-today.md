@@ -1,6 +1,6 @@
 # Đặc tả: Rời tab Hôm nay/Nhật ký rồi quay lại thì về hôm nay
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/tab-return-today.md](../design/tab-return-today.md)
 Thứ tự MVP: mục 75 trong docs/status.md
 
