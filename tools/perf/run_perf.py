@@ -25,6 +25,8 @@ vì hai lệnh này tự gỡ bản cũ khi cài đè thất bại. App không g
 - Độ trễ isolate giao diện 6 s đầu (`WW_PERF uilag`): lúc bị chặn, chạm và cuộn không phản hồi.
 - Khung hình 5 giây đầu sau khởi động nguội (gồm lúc chuẩn bị thư viện DSLD) và khi cuộn Hôm nay:
   log `WW_PERF frames` in lúc app vào nền.
+- Khung hình khi gõ tìm ở màn Ghi món (`--typing-rounds`, mặc định 3 lượt): gõ từng chữ, xóa bớt, gõ tiếp; chỉ
+  đọc thư viện, không ghi món. Tìm nút bằng `uiautomator dump` theo chữ trên màn (Ghi, Món ăn, ô "Tìm món...").
 - Kích thước APK arm64 (bản profile và, nếu có, bản release đã build).
 """
 from __future__ import annotations
@@ -191,6 +193,72 @@ def scroll_today(adb: Adb, swipes: int = 8) -> dict:
     return frames[-1] if frames else {}
 
 
+def _ui_center(adb: Adb, *, text: str | None = None, hint: str | None = None) -> tuple[int, int] | None:
+    """Tâm của nút có chữ (hoặc mô tả) đúng bằng [text], hay ô nhập có gợi ý [hint], theo `uiautomator dump`."""
+    adb.shell('uiautomator dump /sdcard/ww_perf_ui.xml', check=False)
+    xml = adb.shell('cat /sdcard/ww_perf_ui.xml', check=False)
+    for node in re.findall(r'<node [^>]*>', xml):
+        attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', node))
+        hit = (text is not None and text in (attrs.get('text'), attrs.get('content-desc'))) or (
+            hint is not None and attrs.get('hint') == hint
+        )
+        b = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', attrs.get('bounds', ''))
+        if hit and b:
+            x1, y1, x2, y2 = map(int, b.groups())
+            return (x1 + x2) // 2, (y1 + y2) // 2
+    return None
+
+
+def _tap(adb: Adb, what: str, **kw: str) -> None:
+    pos = _ui_center(adb, **kw)
+    if pos is None:
+        sys.exit(f'Không thấy {what} trên màn hình, dừng đo gõ tìm.')
+    adb.shell(f'input tap {pos[0]} {pos[1]}')
+    time.sleep(1.2)
+
+
+SEARCH_TYPED = 'ca kho to sua chua'
+SEARCH_RETYPED = 'pho bo'
+
+
+def type_search(adb: Adb, rounds: int) -> dict:
+    """Gõ từng chữ trong ô tìm của màn Ghi món, xóa bớt rồi gõ tiếp: khung hình lúc gõ (chỉ đọc, không ghi gì)."""
+    per_round = []
+    for _ in range(rounds):
+        adb.shell(f'am force-stop {PKG}')
+        time.sleep(1.5)
+        adb.shell(f'am start -W -n {ACTIVITY}')
+        time.sleep(6.0)  # thư viện món và DSLD chuẩn bị xong
+        _tap(adb, 'nút Ghi', text='Ghi')
+        _tap(adb, 'mục Món ăn', text='Món ăn')
+        # Vào nền để xóa khung hình lúc khởi động và chuyển màn, rồi quay lại màn Ghi món.
+        adb.shell('input keyevent KEYCODE_HOME')
+        time.sleep(1.5)
+        adb.shell(f'am start -n {ACTIVITY}')
+        time.sleep(1.5)
+        adb('logcat', '-c')
+        _tap(adb, 'ô tìm món', hint='Tìm món...')
+        for ch in SEARCH_TYPED:
+            adb.shell(f'input text {"%s" if ch == " " else ch}')
+        time.sleep(0.8)
+        for _ in range(len('sua chua')):
+            adb.shell('input keyevent KEYCODE_DEL')
+        for ch in SEARCH_RETYPED:
+            adb.shell(f'input text {"%s" if ch == " " else ch}')
+        time.sleep(1.5)
+        adb.shell('input keyevent KEYCODE_HOME')
+        time.sleep(1.5)
+        frames = parse_perf(adb('logcat', '-d', '-v', 'brief', check=False))['frames']
+        if frames:
+            per_round.append(frames[-1])
+            print(f'  lượt {len(per_round)}: {frames[-1]}')
+    keys = ['n', 'build_p50', 'build_p90', 'build_p99', 'raster_p50', 'raster_p90', 'raster_p99']
+    return {
+        'rounds': per_round,
+        'median': {k: statistics.median(r[k] for r in per_round) for k in keys} if per_round else {},
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--flutter', default='flutter')
@@ -201,6 +269,7 @@ def main() -> None:
     ap.add_argument('--out')
     ap.add_argument('--flavor', choices=['prod', 'dev'], default='prod')
     ap.add_argument('--target-platform', choices=['android-arm64', 'android-x64'], default='android-arm64')
+    ap.add_argument('--typing-rounds', type=int, default=3, help='số lượt đo gõ tìm món (0: bỏ qua)')
     args = ap.parse_args()
     abi = args.target_platform.removeprefix('android-')
     use_flavor(args.flavor)
@@ -233,6 +302,10 @@ def main() -> None:
     startup = startup_frames(adb)
     print('Cuộn màn Hôm nay...')
     scroll = scroll_today(adb)
+    typing = {}
+    if args.typing_rounds > 0:
+        print(f'Gõ tìm món x{args.typing_rounds}...')
+        typing = type_search(adb, args.typing_rounds)
 
     result = {
         'date': dt.date.today().isoformat(),
@@ -243,6 +316,7 @@ def main() -> None:
         'cold_start': cold,
         'startup_5s_frames_us': startup,
         'scroll_today_frames_us': scroll,
+        'type_search_frames_us': typing,
         'apk_bytes': {
             f'profile_{abi}': PROFILE_APK.stat().st_size if PROFILE_APK.exists() else None,
             'release_arm64': RELEASE_APK.stat().st_size if RELEASE_APK.exists() else None,
@@ -254,7 +328,8 @@ def main() -> None:
     print(f'Đã ghi {out_path}')
     print(json.dumps({'total_time_ms': cold['total_time_ms'], 'to_today_ms': cold['to_today_ms'],
                       'ui_lag_max_ms': cold['ui_lag_max_ms'],
-                      'steps_ms': cold['steps_ms'], 'startup_5s': startup, 'scroll': scroll}, ensure_ascii=False, indent=2))
+                      'steps_ms': cold['steps_ms'], 'startup_5s': startup, 'scroll': scroll,
+                      'typing': typing.get('median')}, ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':

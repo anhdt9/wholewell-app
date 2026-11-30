@@ -1,6 +1,7 @@
 // Ghi món (PR 6.5a): AddFoodViewModel và màn, dùng bản giả repository.
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,6 +86,34 @@ void main() {
       expect(vm.query, 'cơm');
       expect(vm.recents.single.name, 'Phở');
       expect(food.calls, containsAll(['custom:cơm', 'library:cơm']));
+    });
+
+    test('gõ tìm: chỉ báo dựng lại khi ô chuyển trống/có chữ và khi kết quả về (PR 7b)', () {
+      fakeAsync((async) {
+        final food = FakeFoodRepository();
+        final vm = _vm(food);
+        async.flushMicrotasks();
+        var notified = 0;
+        vm.addListener(() => notified++);
+
+        vm.search('c');
+        expect(notified, 1, reason: 'trống → có chữ: đổi bố cục, hiện nút xóa');
+        vm
+          ..search('co')
+          ..search('com')
+          ..search('com ');
+        expect(notified, 1, reason: 'gõ tiếp: đợi kết quả, không dựng lại màn');
+        expect(vm.query, 'com');
+
+        async
+          ..elapse(const Duration(milliseconds: 120))
+          ..flushMicrotasks();
+        expect(notified, 2, reason: 'kết quả về: dựng lại một lần');
+        expect(food.calls.where((c) => c.startsWith('library:')), ['library:com']);
+
+        vm.search('');
+        expect(notified, 3, reason: 'có chữ → trống');
+      });
     });
 
     test('bỏ lưu: xong thì tải lại; lỗi thì Command báo lỗi', () async {

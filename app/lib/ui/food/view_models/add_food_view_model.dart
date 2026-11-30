@@ -153,11 +153,15 @@ class AddFoodViewModel extends ChangeNotifier {
       EditFoodViewModel(food: _food, settings: _settingsRepo, entry: entry);
 
   /// Gõ tìm: đợi 120 ms sau lần gõ cuối rồi mới tìm.
+  ///
+  /// Chỉ báo dựng lại màn khi ô tìm chuyển giữa trống và có chữ (đổi bố cục danh sách, nút xóa); các lần gõ khác
+  /// đợi kết quả về rồi mới dựng lại (PR 7b: dựng lại mỗi lần gõ làm trễ khung hình trên S24).
   void search(String value) {
+    final wasSearching = _query.isNotEmpty;
     _query = value.trim();
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 120), () => unawaited(refresh(value)));
-    notifyListeners();
+    if (wasSearching != _query.isNotEmpty) notifyListeners();
   }
 
   /// Tải lại theo [query]: trống thì món gần đây và món đã lưu; có chữ thì món đã lưu và thư viện.

@@ -22,10 +22,24 @@ abstract final class PerfProbe {
     _sinceMain.start();
     if (kProfileMode && !_collecting) {
       _collecting = true;
-      SchedulerBinding.instance.addTimingsCallback(_frames.addAll);
+      SchedulerBinding.instance.addTimingsCallback(_onTimings);
       _watchUiLag();
     }
     mark('main_start');
+  }
+
+  /// Ngưỡng khung chậm: quá 8 ms là trễ một nhịp ở màn 120 Hz.
+  static const _slowUs = 8000;
+
+  /// Thu thời gian khung hình; khung có build hoặc raster quá [_slowUs] in ngay `WW_PERF slow …` kèm giờ logcat,
+  /// để đối chiếu với thao tác (gõ, cuộn, mở màn).
+  static void _onTimings(List<FrameTiming> timings) {
+    _frames.addAll(timings);
+    for (final f in timings) {
+      final b = f.buildDuration.inMicroseconds;
+      final r = f.rasterDuration.inMicroseconds;
+      if (b > _slowUs || r > _slowUs) debugPrint('WW_PERF slow build=$b raster=$r');
+    }
   }
 
   /// Hẹn giờ 16 ms; mỗi lần chạy trễ hơn hẹn là lúc isolate giao diện bị chặn (chạm, cuộn không phản hồi).
