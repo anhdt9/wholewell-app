@@ -1,6 +1,6 @@
 # Thiết kế UX: Đợt sửa lỗi giao diện 1
 
-Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026); mục 5 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026; mục 5 duyệt sau); mục 6 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/ui-fixes-batch-1.md](../specs/ui-fixes-batch-1.md)
 
 Sửa phần tương ứng của [mvp-overview.md](mvp-overview.md). Mục "Lưu ý không phải cờ vượt" ở đó ghi lưu ý quy tắc 1, 3, 4 hiện ở "Đặt lịch uống, sản phẩm liên quan, Lần uống hôm nay và Hôm nay". Sau thay đổi, lưu ý không còn hiện ở Lần uống hôm nay.
@@ -116,6 +116,29 @@ Kali (ước tính)        9439/3400 mg · 278%   ← không vượt giới hạ
 - **Đỏ** (`colorScheme.error`) chỉ dùng cho viền và chữ số của chất vượt giới hạn an toàn.
 - **Vạch mốc luôn trắng.** Ở chế độ sáng, vạch có viền mảnh màu `onSurface` để phần nhô ra vẫn thấy trên nền thẻ trắng.
 - **Thẻ và nhãn cảnh báo** khác vẫn dùng tông hổ phách như hiện tại.
+
+### Thẻ "Vượt giới hạn an toàn" (mục 6)
+
+```
+Trước (6 dòng, hổ phách)              Sau (1 dòng, đỏ)
+┌──────────────────────────────┐   ┌──────────────────────────────┐
+│ ⚠ Vượt giới hạn an toàn      │   │ ⚠ Vượt giới hạn an toàn      │
+│ Sắt: 139 / 45 mg, tính mọi … │   │ Kẽm: 146 / 40 mg ·           │
+│ Kẽm: 101 / 40 mg, tính mọi … │   │   Vượt 106 (265%)          › │
+│ Selen: 819 / 400 µg, …       │   │ Xem lại liều bổ sung; hỏi bác│
+│ Canxi: 3643 / 2500 mg, …     │   │ sĩ hoặc dược sĩ nếu đang dùng│
+│ Phốt pho: 4796 / 4000 mg, …  │   │ theo đơn.                    │
+│ Mangan: 12,9 / 11 mg, …      │   └──────────────────────────────┘
+│ Xem lại liều bổ sung; …      │   (ví dụ: lần uống có kẽm 19:15 là
+└──────────────────────────────┘    mục làm kẽm vượt muộn nhất)
+
+Magie (giới hạn chỉ tính bổ sung):
+│ Magie: 457 / 350 mg, chỉ tính từ thuốc, thực phẩm bổ sung · Vượt 107 (31%) › │
+```
+
+- **Một dòng:** chất vừa bị đánh dấu vượt giới hạn gần nhất trong ngày. Các chất vượt khác thấy ở danh sách vi chất (thanh và chữ đỏ).
+- **Phạm vi:** "tính mọi nguồn" là mặc định nên không ghi. Phạm vi khác (chỉ bổ sung, chỉ dạng tổng hợp) vẫn ghi.
+- **Màu thẻ:** nền `errorContainer`, chữ `onErrorContainer`, viền `error`.
 
 ## Trạng thái
 

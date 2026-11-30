@@ -1,6 +1,6 @@
 # Đặc tả: Đợt sửa lỗi giao diện 1
 
-Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026); mục 5 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026; mục 5 duyệt sau); mục 6 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/ui-fixes-batch-1.md](../design/ui-fixes-batch-1.md)
 Thứ tự MVP: status.md, mục 71. Chủ dự án liệt kê lỗi khi dùng bản dev ngày 30/11/2026; mỗi lỗi một mục, thêm dần tới khi duyệt.
 
@@ -105,6 +105,26 @@ Chủ dự án yêu cầu ngày 30/11/2026, áp dụng cho danh sách vi chất 
   Các phần này vẫn dùng tông hổ phách. Chủ dự án muốn đồng bộ sang đỏ thì làm ở việc sau.
 - **Nguyên tắc thiết kế:** sửa `docs/design/visual-refresh.md`, ghi đỏ `error` được dùng cho viền và chữ của thanh vi chất vượt giới hạn an toàn. Vẫn không dùng đỏ cho calo hay mức thấp.
 
+### 6. Thẻ "Vượt giới hạn an toàn" ở Hôm nay: một chất, chất vừa vượt gần nhất, màu đỏ
+
+Chủ dự án yêu cầu ngày 30/11/2026, để thẻ không lặp với danh sách vi chất (mục 5 đã tô đỏ các chất vượt).
+
+- **Một dòng duy nhất:** chất vượt giới hạn trong ngày đang xem mà **thời điểm bắt đầu vượt muộn nhất**, tức chất "vừa bị đánh dấu" gần nhất.
+- **Thời điểm bắt đầu vượt** (hàm thuần mới trong `app/lib/domain/`, có test):
+  - sắp các mục trong ngày theo giờ ghi;
+  - gọi `checkUlDay` của engine trên từng phần đầu danh sách (mục 1, mục 1–2, …);
+  - thời điểm của một chất là giờ của mục làm chất đó xuất hiện cờ lần đầu.
+
+  Dùng đúng hàm của engine nên không tính lại giới hạn ở app.
+- **Bằng giờ:** chọn chất có % vượt cao hơn.
+- **Thứ tự đổi khi sửa nhật ký:** tính lại mỗi khi nhật ký trong ngày đổi.
+- **Dòng hiện:**
+  - "{Chất}: {lượng} / {giới hạn} {đơn vị} · Vượt {x} ({p}%)", chạm để mở Chi tiết chất;
+  - mặc định coi là tính mọi nguồn, nên **không ghi "tính mọi nguồn"**;
+  - chất có giới hạn **không** tính mọi nguồn vẫn ghi phạm vi: magie "chỉ tính từ thuốc, thực phẩm bổ sung"; niacin, vitamin E, axit folic "chỉ tính dạng tổng hợp". Lý do: nguyên tắc thiết kế yêu cầu cảnh báo nói rõ tính từ nguồn nào, và lượng hiện ra (vd. magie 457 mg) khác tổng ở danh sách (1790 mg).
+- **Màu thẻ:** đỏ (`colorScheme.errorContainer`, chữ `onErrorContainer`, viền `error`), thay cho tông hổ phách. Biểu tượng ⚠ và dòng "Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn." giữ nguyên.
+- **Các chất vượt khác:** vẫn tô đỏ trong danh sách vi chất (mục 5); thẻ không liệt kê lại.
+
 ### Lỗi và biên
 
 - Lịch có lưu ý: màn Lần uống hôm nay vẫn không có lưu ý, các màn khác không đổi.
@@ -120,6 +140,9 @@ Chủ dự án yêu cầu ngày 30/11/2026, áp dụng cho danh sách vi chất 
 - [ ] Đọc nhãn và DSLD nhận "Added Sugars 3 g" thành `addedSugar` 3 g. Không nhận "Total Sugars", "Sugars" (test parser/mapper).
 - [ ] Kiểm giới hạn an toàn, quy tắc lịch, danh sách vi chất không lỗi khi sản phẩm có dòng `addedSugar` (test).
 - [ ] Thanh vi chất vượt giới hạn: viền và chữ số màu `colorScheme.error`; vạch mốc màu trắng (chế độ sáng có viền mảnh). Không vượt giới hạn: viền và chữ như cũ, vạch trắng (test widget `design_system`, golden; test màn Hôm nay kiểm màu chữ).
+- [ ] Thẻ vượt giới hạn: có nhiều chất vượt thì chỉ một dòng, của chất bắt đầu vượt muộn nhất. Bằng giờ thì chọn % vượt cao hơn (test hàm thuần với mục có giờ khác nhau; test màn).
+- [ ] Dòng thẻ không có "tính mọi nguồn" khi giới hạn tính mọi nguồn; magie vẫn có "chỉ tính từ thuốc, thực phẩm bổ sung" (test màn).
+- [ ] Thẻ dùng màu đỏ `errorContainer` / `onErrorContainer` (test màn).
 - [ ] Thẻ Lưu ý lịch ở Hôm nay và lưu ý ở Đặt lịch uống không đổi (giữ test cũ).
 
 ## Ngoài phạm vi
