@@ -6,7 +6,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/body_metrics_fields.dart';
 
 import 'helpers/pump_app.dart';
@@ -56,12 +56,12 @@ class _ThrowingOcrEngine implements OcrEngine {
   Future<void> dispose() async {}
 }
 
-Future<AppState> _makeReadyState(
+Future<AppBootstrap> _makeReadyState(
   ReferencePack pack, {
   JournalRepository? repo,
   FakeNotificationScheduler? scheduler,
 }) async {
-  final state = testAppState(pack: pack, repo: repo ?? InMemoryJournalRepository(), notificationScheduler: scheduler);
+  final state = testApp(pack: pack, repo: repo ?? InMemoryJournalRepository(), notificationScheduler: scheduler);
   await state.start();
   await state.completeFirstConsent(ageYears: 28, caution: false);
   await state.saveOnboardingBodyProfile(
@@ -101,7 +101,7 @@ void main() {
         await tester.tap(find.text('Lưu'));
         await tester.pump();
         expect(find.text('Nhập lượng nước từ 1 đến 5.000 ml.'), findsOneWidget, reason: 'bad="$bad"');
-        expect(state.todayWaters, isEmpty);
+        expect(await state.todayWaters(), isEmpty);
       }
     });
 
@@ -132,8 +132,8 @@ void main() {
       await tester.tap(find.text('Lưu'), warnIfMissed: false);
       await tester.pumpAndSettle();
 
-      expect(state.todayWorkouts.length, 1);
-      expect(state.todayWorkouts.single.minutes, 45);
+      expect((await state.todayWorkouts()).length, 1);
+      expect((await state.todayWorkouts()).single.minutes, 45);
     });
 
     testWidgets('FoodPortionScreen xóa trống hoặc nhập 0/NaN sẽ khóa nút Lưu thay vì lưu số cũ', (tester) async {
@@ -166,7 +166,7 @@ void main() {
         final btn = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Lưu'));
         expect(btn.onPressed, isNull, reason: 'qty="$bad" phải vô hiệu hóa Lưu');
       }
-      expect(state.diary.todayFoods, isEmpty);
+      expect(await state.todayFoods(), isEmpty);
     });
 
     testWidgets('LabelFoodScreen từ chối NaN/Infinity/số âm trên các trường số', (tester) async {
@@ -181,14 +181,14 @@ void main() {
       await tester.tap(find.text('Lưu'));
       await tester.pump();
       expect(find.text('Nhập số ≥ 0'), findsOneWidget);
-      expect(state.diary.todayFoods, isEmpty);
+      expect(await state.todayFoods(), isEmpty);
 
       await tester.enterText(kcalField, 'Infinity');
       await tester.pump();
       await tester.tap(find.text('Lưu'));
       await tester.pump();
       expect(find.text('Nhập số ≥ 0'), findsOneWidget);
-      expect(state.diary.todayFoods, isEmpty);
+      expect(await state.todayFoods(), isEmpty);
     });
 
     test('Gói dữ liệu + schedule slot bảo mật: payload nhắc giờ không mang tên chất hay sản phẩm', () async {
@@ -196,7 +196,7 @@ void main() {
       final state = await _makeReadyState(pack, scheduler: scheduler);
       addTearDown(state.dispose);
 
-      final pid = await state.diary.createProductWithIngredientsAndBox(
+      final pid = await state.createProductWithIngredientsAndBox(
         name: 'Biochemical Secret Vitamin C 1000',
         countUnit: CountUnit.tablet,
         unitsPerServing: 1,
@@ -215,7 +215,7 @@ void main() {
         initialBoxRemaining: 30,
       );
       expect(pid, isNotNull);
-      await state.diary.addSchedule(pid!, 7 * 60, 1.0, validFrom: dayKey(clock.now()));
+      await state.addSchedule(pid, 7 * 60, 1.0, validFrom: dayKey(clock.now()));
       startTestCoordinator(state);
       await state.enableNotifications(consentVersion: 'notif-1');
       await pumpEventQueue();
@@ -233,7 +233,7 @@ void main() {
       addTearDown(state.dispose);
 
       final now = DateTime(2026, 11, 27, 8, 30);
-      final pid = await state.diary.createProductWithIngredientsAndBox(
+      final pid = await state.createProductWithIngredientsAndBox(
         name: 'Vitamin D3',
         countUnit: CountUnit.tablet,
         unitsPerServing: 1,
@@ -251,7 +251,7 @@ void main() {
         ],
         initialBoxRemaining: 30,
       );
-      await state.diary.addSchedule(pid!, 8 * 60, 1, validFrom: dayKey(now));
+      await state.addSchedule(pid, 8 * 60, 1, validFrom: dayKey(now));
 
       await pumpApp(tester, state, testTodayDosesScreen(state, now: now));
 
@@ -265,7 +265,7 @@ void main() {
     });
 
     testWidgets('ScanProductScreen nhả _busy khi quét ảnh/OCR ném ngoại lệ', (tester) async {
-      final state = testAppState(
+      final state = testApp(
         pack: pack,
         repo: InMemoryJournalRepository(),
         ocrEngine: _ThrowingOcrEngine(),

@@ -6,7 +6,6 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
-import 'package:wholewell/platform/label_scanner.dart';
 import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/scan_product_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';

@@ -1,7 +1,7 @@
 /// Thư viện món chỉ đọc (USDA, SQLite FTS5, isolate nền) sau khi mở (PR 6.9a).
 ///
 /// Thư viện mở song song với màn Hôm nay (không chờ trước khi hiện màn): việc cần thư viện gọi `ready` để chờ nó mở
-/// xong, nên tìm món ngay sau khi mở app không trả danh sách rỗng. Tới PR 6.9c, `AppState` mở thư viện rồi gắn vào đây.
+/// xong, nên tìm món ngay sau khi mở app không trả danh sách rỗng. `AppBootstrap` mở thư viện rồi gắn vào đây.
 library;
 
 import 'dart:async';

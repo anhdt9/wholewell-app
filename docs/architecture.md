@@ -102,17 +102,17 @@ Chi tiết trong [ADR 0015](adr/0015-lam-moi-du-lieu.md). Tóm tắt:
 ## 7. Test
 
 - Unit test cho mọi service, repository, use case, ViewModel; widget test cho mọi màn; `app/test/` theo cấu trúc `lib/`.
-- Một helper duy nhất [app/test/helpers/pump_app.dart](../app/test/helpers/pump_app.dart): `testAppState`, `pumpApp`, `wrapApp`, `pumpWholeWellApp`. `pumpApp` kiểm 3 hướng dẫn trợ năng của Flutter; ngoại lệ trong [a11y_exceptions.dart](../app/test/helpers/a11y_exceptions.dart), chỉ được giảm.
+- Một helper duy nhất [app/test/helpers/pump_app.dart](../app/test/helpers/pump_app.dart): `testApp`, `testAppWithOpener`, `pumpApp`, `wrapApp`, `pumpWholeWellApp`; ghi và đọc nhật ký để dựng trạng thái qua [test_journal.dart](../app/test/helpers/test_journal.dart). `pumpApp` kiểm 3 hướng dẫn trợ năng của Flutter; ngoại lệ trong [a11y_exceptions.dart](../app/test/helpers/a11y_exceptions.dart), chỉ được giảm.
 - Golden test (tag `golden`) chỉ chạy trên Linux; ảnh mẫu sinh bằng workflow CI chạy tay với `update_goldens` ([golden.dart](../app/test/helpers/golden.dart)).
 - Thời gian dùng `clock.now()` (viết `() => clock.now()`, không tear-off) và `fake_async`; cấm `DateTime.now` (PR 3a).
 - Engine: test Dart so với kết quả của `tools/reference_engine.py`.
 
-## 8. Hiện trạng chuyển đổi (29/11/2026)
+## 8. Hiện trạng chuyển đổi (30/11/2026)
 
-Code hiện tại chưa theo mục 3. Tới PR 6.9 còn:
+Từ PR 6.9c, `AppBootstrap` ([config/bootstrap.dart](../app/lib/config/bootstrap.dart)) là gốc lắp ghép duy nhất: tạo và hủy mọi service, repository, hiện thực `SessionLifecycle`; [dependencies.dart](../app/lib/config/dependencies.dart) gắn chúng vào cây bằng `provider`. `AppState`, `DiaryController`, `DbSessionController`, `AppScope` đã xóa. Còn lại:
 
-- `AppState`, `DiaryController`, `DbSessionController` trong `app/lib/state/`, đưa xuống cây bằng `AppScope` (`InheritedNotifier`); màn trong `app/lib/ui/` đọc trạng thái qua `AppScope.of(context)`.
+- Nhãn dùng chung (`ui/labels.dart`, `ui/common/common_widgets.dart`, bảng Ghi) chưa vào ARB (PR 6.9d).
 - Interface nền tảng cũ trong `app/lib/platform/`: `NotificationScheduler`, `OcrEngine` (gồm cả AI nhãn), `GoogleAuth`, `BackupProvider`, `BackupFileProvider`, `DrivePendingDeleteStore`; khóa CSDL qua `SecureKeyStore` của `journal_db` (bản Android `AndroidDbKeyStore`). Mỗi cái có bản giả. Chuyển thành service hoặc `platform_bridge` ở PR 4a, 4b, 5a-2.
-- Vi phạm còn lại (test kiểm toán giữ): 2 màn sao lưu import `journal_db.dart`; `supplements_screen.dart` dùng `mobile_scanner`.
+- Danh sách vi phạm của test kiểm toán đã rỗng.
 
 Quy tắc trong thời gian chuyển đổi: [refactor-plan.md](refactor-plan.md), mục 6. Code mới viết theo kiến trúc đích ngay.

@@ -1,6 +1,6 @@
 /// Ngày đang xem (refactor-plan 3.2, PR 5a-3a): chỉ giữ trong bộ nhớ, không đọc CSDL.
 ///
-/// Một chỗ giữ ngày cho mọi màn, để màn cũ (`DiaryController`) và màn mới không lệch ngày. Repository khác nhận
+/// Một chỗ giữ ngày cho mọi màn, để các màn không lệch ngày. Repository khác nhận
 /// `day` làm tham số; ViewModel hoặc use case đọc ngày ở đây rồi truyền vào.
 library;
 

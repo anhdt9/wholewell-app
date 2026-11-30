@@ -1,0 +1,107 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../../routing/app_router.dart';
+import '../../backup/widgets/restore_source_picker.dart';
+import '../view_models/data_status_view_model.dart';
+
+/// Màn chặn khi CSDL chưa mở được (thiết kế tổng thể, mục Trạng thái, dòng "Toàn app").
+class DataStatusScreen extends StatelessWidget {
+  const DataStatusScreen({super.key, required this.viewModel});
+
+  final DataStatusViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final vm = viewModel;
+    final status = vm.status;
+    final restore = FilledButton.tonal(
+      onPressed: vm.canRestoreFromFile ? () => showRestoreSourcePicker(context, base: AppRoutes.status(status)) : null,
+      child: Text(l10n.restoreTitle),
+    );
+    final retry = ListenableBuilder(
+      listenable: vm.retry,
+      builder: (_, _) =>
+          FilledButton(onPressed: vm.retry.running ? null : vm.retry.execute, child: Text(l10n.retryAction)),
+    );
+    final (String text, List<Widget> actions) = switch (status) {
+      DataStatus.waitingForUnlock => (l10n.dataStatusWaitingForUnlock, const <Widget>[]),
+      DataStatus.keyStuck => (l10n.dataStatusKeyStuck, [retry, restore]),
+      DataStatus.cannotOpen => (
+        l10n.dataStatusCannotOpen,
+        [restore, OutlinedButton(onPressed: () => _confirmStartOver(context), child: Text(l10n.dataStatusStartOver))],
+      ),
+      DataStatus.installBroken => (l10n.dataStatusInstallBroken, const <Widget>[]),
+      DataStatus.needsUpdate => (l10n.dataStatusNeedsUpdate, const <Widget>[]),
+      DataStatus.lowStorage => (l10n.dataStatusLowStorage, [retry]),
+      DataStatus.unsupportedPlatform => (l10n.dataStatusUnsupported, const <Widget>[]),
+      _ => ('', const <Widget>[]),
+    };
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: status == DataStatus.loading
+                ? const CircularProgressIndicator()
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(text, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+                      for (final a in actions) ...[const SizedBox(height: 12), a],
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// "Bắt đầu lại" hỏi lại và phải gõ XÓA vì dữ liệu cũ bị xóa.
+  Future<void> _confirmStartOver(BuildContext context) async {
+    final ok = await showDialog<bool>(context: context, builder: (_) => const _StartOverDialog());
+    if (ok == true) await viewModel.startOver.execute();
+  }
+}
+
+/// Hộp thoại xác nhận xóa dữ liệu cũ; tự giữ ô nhập (hủy khi hộp thoại rời cây, sau hoạt ảnh đóng).
+class _StartOverDialog extends StatefulWidget {
+  const _StartOverDialog();
+
+  @override
+  State<_StartOverDialog> createState() => _StartOverDialogState();
+}
+
+class _StartOverDialogState extends State<_StartOverDialog> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.dataStatusStartOverTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.dataStatusStartOverBody),
+          TextField(controller: _text, autofocus: true, onChanged: (_) => setState(() {})),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancelAction)),
+        TextButton(
+          onPressed: _text.text.trim() == l10n.wipeConfirmWord ? () => Navigator.pop(context, true) : null,
+          child: Text(l10n.dataStatusStartOver),
+        ),
+      ],
+    );
+  }
+}

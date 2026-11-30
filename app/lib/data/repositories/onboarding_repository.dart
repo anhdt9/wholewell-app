@@ -1,4 +1,5 @@
-/// Đồng ý lần đầu, nâng cấp từ khung tạm, hồ sơ cơ thể lúc onboarding (PR 6.3).
+/// Đồng ý lần đầu, nâng cấp từ khung tạm, hồ sơ cơ thể lúc onboarding (PR 6.3); mở lại hoặc xóa dữ liệu khi CSDL
+/// chưa mở được (PR 6.9c).
 ///
 /// Bản thật `JournalOnboardingRepository` (PR 6.9b): tạo CSDL và đổi bước của phiên qua `SessionLifecycle`.
 library;
@@ -28,6 +29,9 @@ abstract interface class OnboardingRepository {
   /// Rút đồng ý và xóa toàn bộ dữ liệu trên máy; [deleteDriveBackup] xóa cả bản trên Google Drive. Trả `false` khi
   /// bản trên Drive chưa xóa được (đã ghi cờ chờ xóa để thử lại).
   Future<Result<bool>> withdrawConsentAndReset({bool deleteDriveBackup = false});
+
+  /// Mở lại dữ liệu trên máy (màn lỗi khóa, thiếu dung lượng: "Thử lại").
+  Future<Result<void>> retryOpen();
 }
 
 class JournalOnboardingRepository implements OnboardingRepository {
@@ -79,6 +83,16 @@ class JournalOnboardingRepository implements OnboardingRepository {
       final remoteCleared = !deleteDriveBackup || await _drive.deleteAllRemote();
       await _lifecycle.clear();
       return Result.ok(remoteCleared);
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
+  }
+
+  @override
+  Future<Result<void>> retryOpen() async {
+    try {
+      await _lifecycle.start();
+      return const Result.ok(null);
     } on Exception catch (e) {
       return Result.error(e);
     }

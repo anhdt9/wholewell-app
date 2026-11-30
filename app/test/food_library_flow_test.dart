@@ -6,12 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
-import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 
 import 'helpers/pump_app.dart';
+
+import 'package:wholewell/domain/label_food_builder.dart';
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
@@ -20,7 +21,7 @@ void main() {
   group('LabelFoodBuilder và custom_foods', () {
     test('đường bổ sung bỏ trống -> false; nhập 0 -> true và giữ được qua custom_foods', () async {
       final repo = InMemoryJournalRepository();
-      final state = testAppState(pack: pack, repo: repo);
+      final state = testApp(pack: pack, repo: repo);
       await state.start();
       await state.saveProfile(profile);
 
@@ -158,7 +159,7 @@ void main() {
     test('sửa khẩu phần món thư viện gọi replaceFoodLines; thiếu món trong DB mới vẫn nhân tỷ lệ an toàn', () async {
       final repo = InMemoryJournalRepository();
       final lib = FakeFoodLibraryRepository([sampleFood]);
-      final state = testAppState(pack: pack, repo: repo, foodLibrary: lib);
+      final state = testApp(pack: pack, repo: repo, foodLibrary: lib);
       await state.start();
       await state.saveProfile(profile);
 
@@ -192,7 +193,7 @@ void main() {
       expect(edited.lines.firstWhere((l) => l.nutrientId == 'energyKcal').amounts['energyKcal'], 675);
 
       // Giả lập thư viện mới không còn món -> vẫn nhân tỷ lệ an toàn
-      state.diary.setFoodLibrary(repository: FakeFoodLibraryRepository(const []));
+      state.setFoodLibrary(repository: FakeFoodLibraryRepository(const []));
       await state.foodRepository
           .updateLoggedFood(edited, newQty: 3.0, newPortionUnit: 'Bát vừa', newMeal: Meal.lunch, newAt: edited.at)
           .ok;
@@ -222,7 +223,7 @@ void main() {
           ],
         ),
       ]);
-      final state = testAppState(pack: pack, repo: repo, foodLibrary: lib);
+      final state = testApp(pack: pack, repo: repo, foodLibrary: lib);
       await state.start();
       await state.saveProfile(profile);
       await state.setHideCalories(true);
@@ -246,7 +247,7 @@ void main() {
       // Quay lại và thử trạng thái thư viện hỏng
       await pageBack(tester);
       await tester.pumpAndSettle();
-      state.diary.setFoodLibrary(repository: null, broken: true);
+      state.setFoodLibrary(repository: null, broken: true);
       await tester.pumpAndSettle();
       expect(find.text('Không đọc được thư viện món ăn. Hãy cài lại WholeWell từ cửa hàng ứng dụng.'), findsOneWidget);
       await tester.tap(find.text('Nhập theo nhãn'));
@@ -275,7 +276,7 @@ void main() {
 
   test('updateLoggedFood đổi ngày kiểm tra đúng cờ UL và đường bổ sung của ngày đích', () async {
     final repo = InMemoryJournalRepository();
-    final state = testAppState(pack: pack, repo: repo);
+    final state = testApp(pack: pack, repo: repo);
     await state.start();
     await state.saveProfile(profile);
 
@@ -324,7 +325,7 @@ void main() {
 
   testWidgets('LabelFoodScreen đổi Vitamin E mg->IU, Folate mode không crash và tô đỏ inline vitA', (tester) async {
     final repo = InMemoryJournalRepository();
-    final state = testAppState(pack: pack, repo: repo);
+    final state = testApp(pack: pack, repo: repo);
     await state.start();
     await state.saveProfile(profile);
 

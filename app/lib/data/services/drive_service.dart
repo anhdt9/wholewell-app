@@ -1,5 +1,4 @@
-/// Google Drive: tài khoản đang đăng nhập, cờ chờ xóa bản trên Drive, tải lên, tải về, xóa (PR 6.9b, tách khỏi
-/// `AppState`).
+/// Google Drive: tài khoản đang đăng nhập, cờ chờ xóa bản trên Drive, tải lên, tải về, xóa (PR 6.9b).
 ///
 /// Dùng chung cho sao lưu (`BackupRepository`) và xóa toàn bộ dữ liệu (`OnboardingRepository`). Báo người nghe khi
 /// tài khoản hoặc cờ chờ xóa đổi.

@@ -1,6 +1,6 @@
 /// Ghi, sửa lần uống bổ sung kèm phản hồi (giới hạn an toàn, thiếu kho) (PR 6.6b, 6.7d).
 ///
-/// Bản thật `JournalSupplementDoseRepository` (PR 6.9a) thay lớp chuyển tiếp `AppStateSupplementDoseRepository`.
+/// Bản thật `JournalSupplementDoseRepository` (PR 6.9a).
 library;
 
 import 'package:app_core/app_core.dart';

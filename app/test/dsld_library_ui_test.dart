@@ -6,11 +6,11 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
 
 import 'helpers/pump_app.dart';
 
-Future<AppState> _makeReadyState({
+Future<AppBootstrap> _makeReadyState({
   required ReferencePack pack,
   DsldLibraryRepository? dsld,
   String? scanBarcodeResult,
@@ -18,7 +18,7 @@ Future<AppState> _makeReadyState({
   OcrEngine? ocrEngine,
 }) async {
   final repo = InMemoryJournalRepository();
-  final state = testAppState(
+  final state = testApp(
     pack: pack,
     repo: repo,
     dsldLibrary: dsld,

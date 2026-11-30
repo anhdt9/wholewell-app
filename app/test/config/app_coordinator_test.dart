@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
 
 import '../helpers/pump_app.dart';
@@ -26,21 +26,21 @@ class _CountingScheduler extends FakeNotificationScheduler {
 
 const _profile = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.active);
 
-Future<AppState> _readyState(FakeNotificationScheduler scheduler) async {
-  final state = testAppState(notificationScheduler: scheduler);
+Future<AppBootstrap> _readyState(FakeNotificationScheduler scheduler) async {
+  final state = testApp(notificationScheduler: scheduler);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(_profile);
-  await state.diary.grantNotificationConsent('notif-1');
+  await state.grantNotificationConsent('notif-1');
   return state;
 }
 
-Future<int> _product(AppState state, String name) async => (await state.diary.createProductWithIngredientsAndBox(
+Future<int> _product(AppBootstrap state, String name) async => await state.createProductWithIngredientsAndBox(
   name: name,
   countUnit: CountUnit.tablet,
   unitsPerServing: 1,
   ingredients: const [],
-))!;
+);
 
 /// Chạy [f] trong vùng thời gian giả tới khi xong (bản CSDL bộ nhớ không cần thời gian thật).
 T _wait<T>(FakeAsync async, Future<T> f) {
@@ -77,7 +77,7 @@ void main() {
         final tomorrow = dayKey(clock.now().add(const Duration(days: 1)));
         final pid = _wait(async, _product(state, 'Kẽm'));
         // Lịch bắt đầu từ ngày mai: hôm nay chưa có khung nhắc nào.
-        _wait(async, state.diary.addSchedule(pid, 480, 1, validFrom: tomorrow));
+        _wait(async, state.addSchedule(pid, 480, 1, validFrom: tomorrow));
 
         final coordinator = startTestCoordinator(state);
         async.flushMicrotasks();
@@ -113,7 +113,7 @@ void main() {
         final scheduler = _CountingScheduler();
         final state = _wait(async, _readyState(scheduler));
         final pid = _wait(async, _product(state, 'Magie'));
-        _wait(async, state.diary.addSchedule(pid, 480, 1, validFrom: dayKey(clock.now())));
+        _wait(async, state.addSchedule(pid, 480, 1, validFrom: dayKey(clock.now())));
         final coordinator = startTestCoordinator(state);
         async.flushMicrotasks();
         expect(scheduler.syncedSlots, hasLength(1));
@@ -123,7 +123,7 @@ void main() {
         async.flushMicrotasks();
         expect(scheduler.syncCalls, calls);
 
-        _wait(async, state.diary.addSchedule(pid, 1200, 1, validFrom: dayKey(clock.now())));
+        _wait(async, state.addSchedule(pid, 1200, 1, validFrom: dayKey(clock.now())));
         async.flushMicrotasks();
         expect(scheduler.syncCalls, calls + 1);
         expect(scheduler.syncedSlots.map((s) => s.timeOfDayMinutes), [480, 1200]);

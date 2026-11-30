@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/labels.dart';
 import 'package:wholewell/ui/me/widgets/profile_screen.dart';
@@ -35,10 +34,10 @@ void main() {
       final dir = makeTempDir();
       final keys = FakeSecureKeyStore();
       final opener = makeOpener(dir, keys);
-      final state = AppState(pack: pack, opener: opener);
+      final state = testAppWithOpener(opener, pack: pack);
       await tester.runAsync(state.start);
       addTearDown(() async {
-        await state.session.repo?.close();
+        await state.journalDb.journal?.close();
         state.dispose();
       });
 
@@ -97,14 +96,14 @@ void main() {
       expect(find.text('Xong'), findsOneWidget);
       expect(keys.key, isNotNull);
       expect(dir.listSync(), isNotEmpty);
-      expect((await state.session.repo!.latestHealthConsent())?.contentVersion, mvpConsentVersion);
+      expect((await state.journalDb.journal!.latestHealthConsent())?.contentVersion, mvpConsentVersion);
 
       // Thoát ở 3/3 rồi mở lại: vào thẳng 3/3.
-      await tester.runAsync(() => state.session.repo!.close());
-      final state2 = AppState(pack: pack, opener: opener);
+      await tester.runAsync(() => state.journalDb.journal!.close());
+      final state2 = testAppWithOpener(opener, pack: pack);
       await tester.runAsync(state2.start);
       addTearDown(() async {
-        await state2.session.repo?.close();
+        await state2.journalDb.journal?.close();
         state2.dispose();
       });
       await pumpWholeWellApp(tester, state2);
@@ -132,7 +131,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TodayScreen), findsOneWidget);
-      expect(state2.hideCalories, isFalse);
+      expect(await tester.runAsync(state2.hideCalories), isFalse);
       expect(find.text('Năng lượng'), findsOneWidget);
 
       // Mở Tôi -> Hiển thị -> bật Ẩn số calo, rồi tắt lại.
@@ -146,7 +145,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pumpAndSettle();
-      expect(state2.hideCalories, isTrue);
+      expect(await tester.runAsync(state2.hideCalories), isTrue);
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hôm nay'));
@@ -203,10 +202,10 @@ void main() {
       final dir = makeTempDir();
       final keys = FakeSecureKeyStore();
       final opener = await tester.runAsync(() => seedKhungTam(dir, keys));
-      final state = AppState(pack: pack, opener: opener!);
+      final state = testAppWithOpener(opener!, pack: pack);
       await tester.runAsync(state.start);
       addTearDown(() async {
-        await state.session.repo?.close();
+        await state.journalDb.journal?.close();
         state.dispose();
       });
 
@@ -232,21 +231,21 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TodayScreen), findsOneWidget);
-      expect(state.caution, isTrue);
+      expect(await tester.runAsync(state.caution), isTrue);
       expect(find.text(cautionBannerMessage), findsOneWidget);
       expect(find.text('Mức calo tham chiếu'), findsOneWidget);
       expect(find.textContaining('Mức calo tham chiếu là mức giữ cân'), findsOneWidget);
-      expect(state.diary.todayFoods.map((f) => f.name), ['Phở bò cũ']);
+      expect((await tester.runAsync(state.todayFoods))!.map((f) => f.name), ['Phở bò cũ']);
     });
 
     testWidgets('khung-tam-0 chọn đang mang thai -> Chưa dùng được có nút Xóa toàn bộ dữ liệu', (tester) async {
       final dir = makeTempDir();
       final keys = FakeSecureKeyStore();
       final opener = await tester.runAsync(() => seedKhungTam(dir, keys));
-      final state = AppState(pack: pack, opener: opener!);
+      final state = testAppWithOpener(opener!, pack: pack);
       await tester.runAsync(state.start);
       addTearDown(() async {
-        await state.session.repo?.close();
+        await state.journalDb.journal?.close();
         state.dispose();
       });
 
@@ -282,7 +281,7 @@ void main() {
       await repo.saveHideCalories(false);
       await repo.saveOnboardingStep(OnboardingStep.done);
 
-      final state = testAppState(pack: pack, repo: repo);
+      final state = testApp(pack: pack, repo: repo);
       await state.start();
       addTearDown(state.dispose);
 
@@ -310,19 +309,17 @@ void main() {
       expect(find.text('Chưa có mục tiêu calo cho người 18 tuổi.'), findsOneWidget);
     });
 
-    testWidgets('tự tăng tuổi chạy khi start(), không chạy khi reload(), xóa nhắc khi bấm Sửa/Lưu', (tester) async {
+    testWidgets('tự tăng tuổi chạy khi start(), không chạy trước đó, xóa nhắc khi bấm Sửa/Lưu', (tester) async {
       final oldAnchor = dayKey(clock.now().subtract(const Duration(days: 380)));
       final repo = InMemoryJournalRepository(initialAgeYears: 35, initialAgeEnteredOn: oldAnchor);
       await repo.saveProfile(const Profile(ageYears: 35, sex: Sex.male, heightCm: 170, weightKg: 65));
       await repo.saveHideCalories(false);
       await repo.saveOnboardingStep(OnboardingStep.done);
 
-      final state = testAppState(pack: pack, repo: repo);
-      // reload() không tự tăng tuổi; chỉ start() / onAppResume() khi ready mới chạy.
-      state.diary.attachRepository(repo);
-      await state.diary.reload();
-      expect(state.ageBumpedNotice, isNull);
-      expect(state.profile?.ageYears, 35);
+      final state = testApp(pack: pack, repo: repo);
+      // Chưa mở phiên thì chưa tự tăng tuổi; chỉ start() / quay lại tiền cảnh khi ready mới chạy.
+      expect(await repo.loadAgeBumpedNotice(), isNull);
+      expect((await state.profile())?.ageYears, 35);
 
       await state.start();
       addTearDown(state.dispose);
@@ -345,7 +342,7 @@ void main() {
       await repo.saveHideCalories(false);
       await repo.saveOnboardingStep(OnboardingStep.done);
 
-      final state = testAppState(pack: pack, repo: repo);
+      final state = testApp(pack: pack, repo: repo);
       await state.start();
       addTearDown(state.dispose);
 

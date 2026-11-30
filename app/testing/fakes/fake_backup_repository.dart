@@ -29,7 +29,7 @@ class FakeBackupRepository extends ChangeNotifier implements BackupRepository {
   @override
   bool get pendingDriveDeleteNeedsReauth => _pendingDriveDeleteNeedsReauth;
 
-  /// Đặt cờ chờ xóa như khi `AppState` đổi; báo người nghe.
+  /// Đặt cờ chờ xóa như khi `DriveService` đổi; báo người nghe.
   void setPendingDelete({required bool active, bool needsReauth = false}) {
     _pendingDriveDelete = active;
     _pendingDriveDeleteNeedsReauth = needsReauth;

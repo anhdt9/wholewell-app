@@ -4,18 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
 
 import 'helpers/pump_app.dart';
 
-Future<AppState> _makeReadyState(ReferencePack pack, {bool caution = false}) async {
+Future<AppBootstrap> _makeReadyState(ReferencePack pack, {bool caution = false}) async {
   final repo = InMemoryJournalRepository(initialCaution: caution, initialAgeYears: 35);
   await repo.saveProfile(
     const Profile(ageYears: 35, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.lowActive),
   );
   await repo.saveHideCalories(false);
   await repo.saveOnboardingStep(OnboardingStep.done);
-  final state = testAppState(pack: pack, repo: repo);
+  final state = testApp(pack: pack, repo: repo);
   await state.start();
   return state;
 }

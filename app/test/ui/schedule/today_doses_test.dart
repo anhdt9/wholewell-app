@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/supplement_dose_repository.dart';
-import 'package:wholewell/platform/notification_scheduler.dart';
 import 'package:wholewell/ui/schedule/view_models/reminder_confirm_view_model.dart';
 import 'package:wholewell/ui/schedule/view_models/today_doses_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/reminder_confirm_sheet.dart';

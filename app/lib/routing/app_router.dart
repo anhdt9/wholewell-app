@@ -33,7 +33,8 @@ import '../ui/backup/widgets/create_drive_backup_screen.dart';
 import '../ui/backup/widgets/drive_consent_screen.dart';
 import '../ui/backup/widgets/restore_backup_screen.dart';
 import '../ui/backup/widgets/restore_drive_backup_screen.dart';
-import '../ui/data_status_screen.dart';
+import '../ui/status/view_models/data_status_view_model.dart';
+import '../ui/status/widgets/data_status_screen.dart';
 import '../ui/diary/view_models/diary_view_model.dart';
 import '../ui/food/view_models/add_food_view_model.dart';
 import '../ui/food/widgets/add_food_screen.dart';
@@ -491,7 +492,14 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
       ),
       GoRoute(
         path: '/status/:status',
-        builder: (_, state) => DataStatusScreen(status: DataStatus.values.byName(state.pathParameters['status']!)),
+        builder: (_, state) => ChangeNotifierProvider(
+          create: (context) => DataStatusViewModel(
+            status: DataStatus.values.byName(state.pathParameters['status']!),
+            onboarding: context.read<OnboardingRepository>(),
+            backup: context.read<BackupRepository>(),
+          ),
+          builder: (context, _) => DataStatusScreen(viewModel: context.read<DataStatusViewModel>()),
+        ),
         routes: _restoreRoutes(hasExistingData: false),
       ),
     ],

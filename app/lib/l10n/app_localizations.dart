@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// **'Chưa lưu được. Thử lại'**
   String get saveFailedSnack;
 
-  /// Snack khi đọc nhật ký lỗi (main.dart).
+  /// Snack khi đọc nhật ký lỗi (tab Hôm nay).
   ///
   /// In vi, this message translates to:
   /// **'Chưa đọc được dữ liệu.'**
@@ -4005,6 +4005,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.'**
   String get todayUlFooter;
+
+  /// Màn trạng thái CSDL: chờ mở khóa máy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khóa máy để xem dữ liệu.'**
+  String get dataStatusWaitingForUnlock;
+
+  /// Màn trạng thái CSDL: chưa đọc được khóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được khóa dữ liệu trên máy này.'**
+  String get dataStatusKeyStuck;
+
+  /// Màn trạng thái CSDL: không mở được CSDL.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được dữ liệu đã lưu trên máy.'**
+  String get dataStatusCannotOpen;
+
+  /// Màn trạng thái CSDL: bản cài hỏng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được dữ liệu đã lưu trên máy. Hãy cài lại WholeWell từ cửa hàng ứng dụng.'**
+  String get dataStatusInstallBroken;
+
+  /// Màn trạng thái CSDL: CSDL mới hơn bản app.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần cập nhật WholeWell. Dữ liệu của bạn vẫn còn nguyên trên máy. Hãy cập nhật app từ cửa hàng ứng dụng.'**
+  String get dataStatusNeedsUpdate;
+
+  /// Màn trạng thái CSDL: đầy bộ nhớ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ rồi mở lại.'**
+  String get dataStatusLowStorage;
+
+  /// Màn trạng thái CSDL: nền tảng chưa hỗ trợ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản này chưa chạy được trên thiết bị của bạn.'**
+  String get dataStatusUnsupported;
+
+  /// Màn trạng thái CSDL: nút và nút xác nhận xóa dữ liệu cũ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu lại'**
+  String get dataStatusStartOver;
+
+  /// Màn trạng thái CSDL: tiêu đề hộp thoại xóa dữ liệu cũ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu lại?'**
+  String get dataStatusStartOverTitle;
+
+  /// Màn trạng thái CSDL: hộp thoại xóa dữ liệu cũ (từ cần gõ là wipeConfirmWord).
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu cũ trên máy sẽ bị xóa. Gõ XÓA để xác nhận.'**
+  String get dataStatusStartOverBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

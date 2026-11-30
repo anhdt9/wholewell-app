@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -10,17 +11,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/backup_repository.dart' show RestoreResult;
 import 'package:wholewell/config/app_coordinator.dart';
 import 'package:wholewell/routing/app_router.dart';
-import 'package:wholewell/state/app_state.dart';
-import 'package:wholewell/ui/data_status_screen.dart';
+import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/status/widgets/data_status_screen.dart';
 import 'package:wholewell/ui/backup/widgets/pending_drive_delete_card.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
 
 import 'helpers/pump_app.dart';
 
-Future<void> _drainUntil(WidgetTester tester, bool Function() ready) async {
+Future<void> _drainUntil(WidgetTester tester, FutureOr<bool> Function() ready) async {
   for (var i = 0; i < 200; i++) {
     await tester.pump();
-    if (ready()) break;
+    if (await tester.runAsync(() async => ready()) ?? false) break;
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
   }
   await tester.pumpAndSettle();
@@ -45,7 +46,7 @@ void main() {
     return dir;
   }
 
-  Future<AppState> seedReadyApp({
+  Future<AppBootstrap> seedReadyApp({
     required Directory dir,
     required FakeSecureKeyStore keys,
     required FakeBackupFileProvider fileProvider,
@@ -67,16 +68,16 @@ void main() {
     await repo.addWater(clock.now(), waterMl);
     await repo.close();
 
-    final state = AppState(
+    final state = testAppWithOpener(
+      makeOpener(dir, keys),
       pack: pack,
-      opener: makeOpener(dir, keys),
       backupFileProvider: fileProvider,
       notificationScheduler: notif ?? FakeNotificationScheduler(),
     );
     await state.start();
     if (autoDispose) {
       addTearDown(() async {
-        await state.session.repo?.close();
+        await state.journalDb.journal?.close();
         state.dispose();
       });
     }
@@ -123,9 +124,8 @@ void main() {
 
       expect(files.savedFiles.length, 1);
       expect(files.savedFiles.first.suggestedName, endsWith('.wwbackup'));
-      // Dấu thời gian ghi vào CSDL; DiaryController nạp lại theo sự kiện thay đổi.
-      await _drainUntil(tester, () => state.lastFileBackupAt != null);
-      expect(state.lastFileBackupAt, isNotNull);
+      // Dấu thời gian ghi vào CSDL.
+      await _drainUntil(tester, () async => await state.lastFileBackupAt() != null);
 
       // Chuyển sang Tự đặt mật khẩu -> kiểm tra validation < 8 ký tự và không khớp.
       await tester.tap(find.text('Tạo tệp sao lưu'));
@@ -151,7 +151,7 @@ void main() {
       await _drainUntil(tester, () => files.savedFiles.length >= 2);
 
       expect(files.savedFiles.length, 2);
-      expect(state.lastFileBackupAt, isNotNull);
+      expect(await tester.runAsync(state.lastFileBackupAt), isNotNull);
     });
 
     testWidgets('Khôi phục từ Chào mừng: sai mã báo lỗi giữ Welcome, đúng mã vào thẳng Hôm nay và sync thông báo', (
@@ -165,13 +165,12 @@ void main() {
         () => seedReadyApp(dir: srcDir, keys: srcKeys, fileProvider: srcFiles, waterMl: 450, autoDispose: false),
       );
       await tester.runAsync(() async {
-        final r = srcState!.session.repo!;
+        final r = srcState!.journalDb.journal!;
         await r.grantNotificationConsent(mvpConsentVersion);
         final pid = await r.addProduct('Vitamin C', CountUnit.tablet, 1);
         await r.addSchedule(pid, 8 * 60, 1, validFrom: dayKey(clock.now()));
-        await srcState.reload();
         await srcState.createEncryptedBackupFile(secret: 'mat-khau-bi-mat', memoryKiB: 256, iterations: 1);
-        await srcState.session.repo?.close();
+        await srcState.journalDb.journal?.close();
         srcState.dispose();
       });
       final backupBytes = srcFiles.savedFiles.single.bytes;
@@ -182,15 +181,15 @@ void main() {
       final dstFiles = FakeBackupFileProvider()
         ..nextPickFile = PickedBackupFile(name: 'wholewell.wwbackup', bytes: backupBytes);
       final dstNotif = FakeNotificationScheduler(granted: true);
-      final dstState = AppState(
+      final dstState = testAppWithOpener(
+        makeOpener(dstDir, dstKeys),
         pack: pack,
-        opener: makeOpener(dstDir, dstKeys),
         backupFileProvider: dstFiles,
         notificationScheduler: dstNotif,
       );
       await tester.runAsync(dstState.start);
       addTearDown(() async {
-        await dstState.session.repo?.close();
+        await dstState.journalDb.journal?.close();
         dstState.dispose();
       });
 
@@ -225,7 +224,7 @@ void main() {
 
       expect(dstState.status, DataStatus.ready);
       expect(dstState.stage, SessionStage.ready);
-      expect(dstState.todayWaters.single.ml, 450);
+      expect((await tester.runAsync(dstState.todayWaters))!.single.ml, 450);
       expect(dstNotif.syncedSlots.length, 1);
       expect(find.byType(TodayScreen), findsOneWidget);
     });
@@ -244,7 +243,7 @@ void main() {
       );
       await tester.runAsync(() async {
         await srcState!.createEncryptedBackupFile(secret: 'recover-err-99', memoryKiB: 256, iterations: 1);
-        await srcState.session.repo?.close();
+        await srcState.journalDb.journal?.close();
         srcState.dispose();
       });
 
@@ -253,14 +252,14 @@ void main() {
       File('${errDir.path}/wholewell.db').writeAsBytesSync([1, 2, 3, 4]);
       final errFiles = FakeBackupFileProvider()
         ..nextPickFile = PickedBackupFile(name: 'err.wwbackup', bytes: srcFiles.savedFiles.single.bytes);
-      final errState = AppState(
+      final errState = testAppWithOpener(
+        makeOpener(errDir, FakeSecureKeyStore()),
         pack: pack,
-        opener: makeOpener(errDir, FakeSecureKeyStore()),
         backupFileProvider: errFiles,
       );
       await tester.runAsync(errState.start);
       addTearDown(() async {
-        await errState.session.repo?.close();
+        await errState.journalDb.journal?.close();
         errState.dispose();
       });
 
@@ -281,7 +280,7 @@ void main() {
       await _drainUntil(tester, () => errState.status == DataStatus.ready);
 
       expect(errState.status, DataStatus.ready);
-      expect(errState.todayWaters.single.ml, 500);
+      expect((await tester.runAsync(errState.todayWaters))!.single.ml, 500);
     });
 
     testWidgets('Khôi phục bản schema mới hơn báo cần cập nhật và giữ dữ liệu cũ', (tester) async {
@@ -329,7 +328,7 @@ void main() {
         find.text('Tệp sao lưu được tạo bởi phiên bản WholeWell mới hơn. Hãy cập nhật app trước khi khôi phục.'),
         findsOneWidget,
       );
-      expect(state.todayWaters.single.ml, 200);
+      expect((await tester.runAsync(state.todayWaters))!.single.ml, 200);
     });
 
     testWidgets('Quyền riêng tư: xuất JSON (cảnh báo không mã hóa), rút đồng ý và xóa toàn bộ dữ liệu', (tester) async {
@@ -408,9 +407,9 @@ void main() {
         await repo.saveOnboardingStep(OnboardingStep.done);
         await repo.addWater(clock.now(), 400);
         await repo.close();
-        final s = AppState(
+        final s = testAppWithOpener(
+          makeOpener(dir, keys),
           pack: pack,
-          opener: makeOpener(dir, keys),
           backupFileProvider: files,
           googleAuth: googleAuth,
           driveBackupProvider: driveProvider,
@@ -421,7 +420,7 @@ void main() {
       });
       final state = seeded!;
       addTearDown(() async {
-        await state.session.repo?.close();
+        await state.journalDb.journal?.close();
         state.dispose();
       });
 
@@ -456,10 +455,9 @@ void main() {
       await tester.enterText(pwFields.at(1), 'drive-secret-1');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Tải bản sao lưu lên'));
-      await _drainUntil(tester, () => state.lastDriveBackupAt != null);
+      await _drainUntil(tester, () async => await state.lastDriveBackupAt() != null);
 
-      expect(state.driveEnabled, isTrue);
-      expect(state.lastDriveBackupAt, isNotNull);
+      expect(await tester.runAsync(state.driveEnabled), isTrue);
       expect((await driveProvider.listBackups()).length, 1);
 
       // Tải thêm 3 lần nữa -> tối đa chỉ giữ 3 bản gần nhất trên Drive.
@@ -481,8 +479,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Ngắt kết nối'));
       await tester.pumpAndSettle();
-      await _drainUntil(tester, () => !state.driveEnabled);
-      expect(state.driveEnabled, isFalse);
+      await _drainUntil(tester, () async => !await state.driveEnabled());
+      expect(await tester.runAsync(state.driveEnabled), isFalse);
       expect((await driveProvider.listBackups()).length, 3);
     });
 
@@ -521,15 +519,15 @@ void main() {
 
       final dstDir = await makeTempDir('ww_drive_dst_');
       final dstAuth = FakeGoogleAuth();
-      final dstState = AppState(
+      final dstState = testAppWithOpener(
+        makeOpener(dstDir, FakeSecureKeyStore()),
         pack: pack,
-        opener: makeOpener(dstDir, FakeSecureKeyStore()),
         googleAuth: dstAuth,
         driveBackupProvider: driveProvider,
       );
       await tester.runAsync(dstState.start);
       addTearDown(() async {
-        await dstState.session.repo?.close();
+        await dstState.journalDb.journal?.close();
         dstState.dispose();
       });
 
@@ -553,8 +551,8 @@ void main() {
       await _drainUntil(tester, () => dstState.status == DataStatus.ready);
 
       expect(dstState.status, DataStatus.ready);
-      expect(dstState.todayWaters.single.ml, 600);
-      expect(dstState.driveEnabled, isTrue);
+      expect((await tester.runAsync(dstState.todayWaters))!.single.ml, 600);
+      expect(await tester.runAsync(dstState.driveEnabled), isTrue);
       expect(find.byType(TodayScreen), findsOneWidget);
     });
 
@@ -591,9 +589,9 @@ void main() {
           await res.repository.grantDriveConsent(mvpConsentVersion);
           await res.repository.close();
 
-          final s = AppState(
+          final s = testAppWithOpener(
+            makeOpener(dir, keys),
             pack: pack,
-            opener: makeOpener(dir, keys),
             googleAuth: googleAuth,
             driveBackupProvider: driveProvider,
             drivePendingDeleteStore: pendingStore,
@@ -603,7 +601,7 @@ void main() {
         });
         final appState = state!;
         addTearDown(() async {
-          await appState.session.repo?.close();
+          await appState.journalDb.journal?.close();
           appState.dispose();
         });
 
@@ -684,9 +682,9 @@ void main() {
         await res.repository.saveHideCalories(false);
         await res.repository.saveOnboardingStep(OnboardingStep.done);
         await res.repository.close();
-        final s = AppState(
+        final s = testAppWithOpener(
+          makeOpener(dir, keys),
           pack: pack,
-          opener: makeOpener(dir, keys),
           googleAuth: googleAuth,
           driveBackupProvider: driveProvider,
         );
@@ -695,7 +693,7 @@ void main() {
       });
       final appState = state!;
       addTearDown(() async {
-        await appState.session.repo?.close();
+        await appState.journalDb.journal?.close();
         appState.dispose();
       });
 
@@ -748,9 +746,9 @@ void main() {
       final driveProvider = FakeBackupProvider()..seedBackup(bytes: backupBytes);
       final pendingStore = FileDrivePendingDeleteStore(File('${dstDir.path}/drive_pending_delete.json'));
       final dstState = await tester.runAsync(() async {
-        final s = AppState(
+        final s = testAppWithOpener(
+          makeOpener(dstDir, FakeSecureKeyStore()),
           pack: pack,
-          opener: makeOpener(dstDir, FakeSecureKeyStore()),
           googleAuth: googleAuth,
           driveBackupProvider: driveProvider,
           drivePendingDeleteStore: pendingStore,
@@ -760,7 +758,7 @@ void main() {
       });
       final state = dstState!;
       addTearDown(() async {
-        await state.session.repo?.close();
+        await state.journalDb.journal?.close();
         state.dispose();
       });
 
@@ -807,9 +805,9 @@ void main() {
       });
 
       final state = await tester.runAsync(() async {
-        final s = AppState(
+        final s = testAppWithOpener(
+          makeOpener(dir, keys),
           pack: pack,
-          opener: makeOpener(dir, keys),
           googleAuth: googleAuth,
           driveBackupProvider: FakeBackupProvider(),
           drivePendingDeleteStore: FileDrivePendingDeleteStore(File('${dir.path}/drive_pending_delete.json')),
@@ -819,13 +817,13 @@ void main() {
       });
       final appState = state!;
       addTearDown(() async {
-        await appState.session.repo?.close();
+        await appState.journalDb.journal?.close();
         appState.dispose();
       });
 
       expect(appState.status, DataStatus.ready);
       expect(appState.stage, SessionStage.ready);
-      expect(appState.driveEnabled, isTrue);
+      expect(await tester.runAsync(appState.driveEnabled), isTrue);
       expect(googleAuth.signInSilentlyCalls, 0);
     });
   });

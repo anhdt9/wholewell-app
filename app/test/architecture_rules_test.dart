@@ -111,13 +111,25 @@ void main() {
     expect(reexports, isEmpty);
   });
 
-  test('chỉ test/helpers/pump_app.dart dựng AppScope và gọi AppState.withRepository', () {
+  test('chỉ test/helpers/pump_app.dart dựng AppBootstrap (testApp, testAppWithOpener)', () {
     final offenders = {
       for (final f in _dartFiles('test'))
         if (!_rel(f).endsWith('test/helpers/pump_app.dart') && !_rel(f).endsWith('test/architecture_rules_test.dart'))
-          if (RegExp(r'\bAppScope\(|AppState\.withRepository\(').hasMatch(f.readAsStringSync())) _rel(f),
+          if (RegExp(r'\bAppBootstrap(\.withJournal)?\(').hasMatch(f.readAsStringSync())) _rel(f),
     };
-    expect(offenders, isEmpty, reason: 'Dùng testAppState / pumpApp / wrapApp trong test/helpers/pump_app.dart');
+    expect(offenders, isEmpty, reason: 'Dùng testApp / testAppWithOpener / pumpApp trong test/helpers/pump_app.dart');
+  });
+
+  test('chỉ config/bootstrap.dart tạo kết nối CSDL và phiên (gốc lắp ghép duy nhất)', () {
+    final created = RegExp(
+      r'(=>?|return|\()\s*(DriftJournalDbService|MemoryJournalDbService|JournalSessionRepository)\(',
+    );
+    final offenders = {
+      for (final f in _dartFiles('lib'))
+        if (!_rel(f).endsWith('lib/config/bootstrap.dart') && created.hasMatch(f.readAsStringSync())) _rel(f),
+    };
+    expect(offenders, isEmpty);
+    expect(Directory('lib/state').existsSync(), isFalse, reason: 'AppState và controller cũ đã xóa ở PR 6.9c');
   });
 
   test('thời gian chỉ lấy từ clock.now(), không DateTime.now/DateTime.timestamp, không tear-off clock.now', () {

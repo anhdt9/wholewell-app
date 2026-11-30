@@ -5,13 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
 
 import 'helpers/pump_app.dart';
 
-Future<AppState> _makeReadyState({required ReferencePack pack, FakeNotificationScheduler? scheduler}) async {
+Future<AppBootstrap> _makeReadyState({required ReferencePack pack, FakeNotificationScheduler? scheduler}) async {
   final repo = InMemoryJournalRepository();
-  final state = testAppState(pack: pack, repo: repo, notificationScheduler: scheduler);
+  final state = testApp(pack: pack, repo: repo, notificationScheduler: scheduler);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(
@@ -29,7 +29,7 @@ void main() {
     final scheduler = FakeNotificationScheduler();
     final state = await _makeReadyState(pack: pack, scheduler: scheduler);
 
-    await state.diary.createProductWithIngredientsAndBox(
+    await state.createProductWithIngredientsAndBox(
       name: 'Magie Cao',
       countUnit: CountUnit.tablet,
       unitsPerServing: 1,
@@ -82,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(scheduler.syncedSlots, hasLength(1));
-    expect(state.diary.todaySchedules, hasLength(1));
+    expect(await state.todaySchedules(), hasLength(1));
 
     // Sửa lịch vừa tạo -> Xóa lịch này.
     final schedTile = find.textContaining('Lịch: mỗi ngày');
@@ -96,7 +96,7 @@ void main() {
     await tester.tap(find.text('Xóa lịch'));
     await tester.pumpAndSettle();
 
-    expect(state.diary.todaySchedules, isEmpty);
+    expect(await state.todaySchedules(), isEmpty);
   });
 
   testWidgets('Hôm nay hiện SafetyNote lưu ý lịch thu gọn được, TipCard Bạn có biết & công tắc Tôi -> Hiển thị', (
@@ -104,12 +104,12 @@ void main() {
   ) async {
     final state = await _makeReadyState(pack: pack);
     // Xác nhận sẵn Giờ trong ngày và bật đồng ý thông báo.
-    await state.diary.saveDayTimesSettings(const DayTimesSettings(dayTimesConfirmed: true));
-    await state.diary.grantNotificationConsent('notif-1');
+    await state.saveDayTimesSettings(const DayTimesSettings(dayTimesConfirmed: true));
+    await state.grantNotificationConsent('notif-1');
 
     // Sản phẩm 1: Canxi carbonat 600 mg lúc 07:00 (cùng bữa sáng -> chỉ dính quy tắc 1: >500mg).
     // Sản phẩm 2: Vitamin D 25 µg -> đủ chất cho TipCard quy tắc 5 ("Chất béo trong bữa...").
-    final caId = await state.diary.createProductWithIngredientsAndBox(
+    final caId = await state.createProductWithIngredientsAndBox(
       name: 'Canxi Carbonat 600',
       countUnit: CountUnit.tablet,
       unitsPerServing: 1,
@@ -128,7 +128,7 @@ void main() {
       ],
       initialBoxRemaining: 20,
     );
-    await state.diary.createProductWithIngredientsAndBox(
+    await state.createProductWithIngredientsAndBox(
       name: 'Vitamin D3',
       countUnit: CountUnit.softgel,
       unitsPerServing: 1,
@@ -146,7 +146,7 @@ void main() {
       ],
       initialBoxRemaining: 20,
     );
-    await state.diary.addSchedule(caId!, 420, 1, validFrom: dayKey(state.day));
+    await state.addSchedule(caId, 420, 1, validFrom: dayKey(state.day));
 
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
@@ -198,7 +198,7 @@ void main() {
         scheduleIds: [4],
       ),
     );
-    final state = testAppState(pack: pack, repo: repo, notificationScheduler: scheduler);
+    final state = testApp(pack: pack, repo: repo, notificationScheduler: scheduler);
     await state.start();
     await state.completeFirstConsent(ageYears: 30, caution: false);
     await state.saveOnboardingBodyProfile(
@@ -227,7 +227,6 @@ void main() {
       timeOfDayMinutes: 480,
       scheduleIds: [sid],
     );
-    await state.diary.reload();
 
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
@@ -253,10 +252,10 @@ void main() {
   ) async {
     final scheduler = FakeNotificationScheduler();
     final state = await _makeReadyState(pack: pack, scheduler: scheduler);
-    await state.diary.grantNotificationConsent('notif-1');
-    await state.diary.saveDayTimesSettings(const DayTimesSettings(dayTimesConfirmed: true));
+    await state.grantNotificationConsent('notif-1');
+    await state.saveDayTimesSettings(const DayTimesSettings(dayTimesConfirmed: true));
 
-    final pid = await state.diary.createProductWithIngredientsAndBox(
+    final pid = await state.createProductWithIngredientsAndBox(
       name: 'Kẽm 15',
       countUnit: CountUnit.tablet,
       unitsPerServing: 1,
@@ -274,10 +273,10 @@ void main() {
       ],
       initialBoxRemaining: 10,
     );
-    await state.diary.addSchedule(pid!, 480, 1, validFrom: dayKey(clock.now()));
+    await state.addSchedule(pid, 480, 1, validFrom: dayKey(clock.now()));
     // Lỗi 3: chuyển ngày đang xem về hôm qua, mở Bổ sung -> Lần uống hôm nay vẫn thấy lịch của hôm nay.
     await state.setDay(clock.now().subtract(const Duration(days: 1)));
-    expect(state.diary.actualTodaySchedules, hasLength(1));
+    expect(await state.actualTodaySchedules(), hasLength(1));
 
     // AppCoordinator của app đồng bộ nhắc giờ theo lịch hôm nay thật.
     await pumpWholeWellApp(tester, state);
@@ -304,13 +303,13 @@ void main() {
     expect(scheduler.syncedSlots, isEmpty);
 
     // Lỗi 1: thêm lại lịch và gọi startOver() / withdrawConsentAndReset() -> xóa hết lịch nhắc Android.
-    final pid2 = await state.diary.createProductWithIngredientsAndBox(
+    final pid2 = await state.createProductWithIngredientsAndBox(
       name: 'Vitamin C',
       countUnit: CountUnit.tablet,
       unitsPerServing: 1,
       ingredients: const [],
     );
-    await state.diary.addSchedule(pid2!, 720, 1, validFrom: dayKey(clock.now()));
+    await state.addSchedule(pid2, 720, 1, validFrom: dayKey(clock.now()));
     await tester.pump();
     expect(scheduler.syncedSlots, hasLength(1));
 

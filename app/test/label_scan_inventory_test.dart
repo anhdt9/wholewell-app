@@ -5,10 +5,12 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/labels.dart';
 
 import 'helpers/pump_app.dart';
+
+import 'package:wholewell/domain/supplement_label_parser.dart';
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
@@ -210,7 +212,7 @@ void main() {
   });
 
   group('Luồng Việc 5: 4 tab, OCR giả lập, mã vạch, kho và cảnh báo', () {
-    Future<AppState> makeReadyState({required FakeOcrEngine ocr, required FakeBarcodeService scanner}) async {
+    Future<AppBootstrap> makeReadyState({required FakeOcrEngine ocr, required FakeBarcodeService scanner}) async {
       final repo = InMemoryJournalRepository();
       await repo.saveProfileWithCaution(
         const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.inactive),
@@ -218,7 +220,7 @@ void main() {
       );
       await repo.saveHideCalories(false);
       await repo.saveOnboardingStep(OnboardingStep.done);
-      final state = testAppState(pack: pack, repo: repo, ocrEngine: ocr, barcodeService: scanner);
+      final state = testApp(pack: pack, repo: repo, ocrEngine: ocr, barcodeService: scanner);
       await state.start();
       return state;
     }
@@ -318,7 +320,7 @@ void main() {
       final scanner = FakeBarcodeService();
       final state = await makeReadyState(ocr: ocr, scanner: scanner);
 
-      final pid = await state.diary.createProductWithIngredientsAndBox(
+      final pid = await state.createProductWithIngredientsAndBox(
         name: 'Magie Cao',
         countUnit: CountUnit.tablet,
         unitsPerServing: 1,
@@ -485,7 +487,7 @@ void main() {
 
       expect(find.text('Tiếp tục (2/2 đã xác nhận)'), findsOneWidget);
       expect(find.text('Bỏ chọn tất cả'), findsOneWidget);
-      expect(state.diary.allProducts, isEmpty);
+      expect(await state.allProducts(), isEmpty);
 
       await tester.tap(find.text('Bỏ chọn tất cả'));
       await tester.pumpAndSettle();

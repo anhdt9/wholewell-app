@@ -5,19 +5,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/domain/meal_times.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
 
 import 'helpers/pump_app.dart';
 
-Future<AppState> _makeReadyState(
+Future<AppBootstrap> _makeReadyState(
   ReferencePack pack, {
   FakeNotificationScheduler? scheduler,
   InMemoryJournalRepository? repo,
 }) async {
-  final state = testAppState(
+  final state = testApp(
     pack: pack,
     repo: repo ?? InMemoryJournalRepository(),
     notificationScheduler: scheduler ?? FakeNotificationScheduler(),
@@ -36,13 +37,13 @@ void main() {
   group('#26 Tắt từng bữa chính hoặc cả 3 bữa', () {
     test('defaultMealFor bỏ qua bữa đã tắt và trả Meal.snack khi tắt cả 3', () {
       const noBreakfast = DayTimesSettings(hasBreakfast: false, hasLunch: true, hasDinner: true);
-      expect(DiaryController.defaultMealFor(DateTime(2026, 11, 27, 7, 15), noBreakfast), Meal.snack);
-      expect(DiaryController.defaultMealFor(DateTime(2026, 11, 27, 12, 15), noBreakfast), Meal.lunch);
+      expect(defaultMealFor(DateTime(2026, 11, 27, 7, 15), noBreakfast), Meal.snack);
+      expect(defaultMealFor(DateTime(2026, 11, 27, 12, 15), noBreakfast), Meal.lunch);
 
       const noMeals = DayTimesSettings(hasBreakfast: false, hasLunch: false, hasDinner: false);
-      expect(DiaryController.defaultMealFor(DateTime(2026, 11, 27, 7, 15), noMeals), Meal.snack);
-      expect(DiaryController.defaultMealFor(DateTime(2026, 11, 27, 12, 15), noMeals), Meal.snack);
-      expect(DiaryController.defaultMealFor(DateTime(2026, 11, 27, 19, 15), noMeals), Meal.snack);
+      expect(defaultMealFor(DateTime(2026, 11, 27, 7, 15), noMeals), Meal.snack);
+      expect(defaultMealFor(DateTime(2026, 11, 27, 12, 15), noMeals), Meal.snack);
+      expect(defaultMealFor(DateTime(2026, 11, 27, 19, 15), noMeals), Meal.snack);
     });
 
     testWidgets('DayTimesScreen bật/tắt bữa, giữ giờ cũ khi bật lại, tắt cả 3 hiện "Chỉ bữa phụ" trên MeScreen', (
@@ -82,10 +83,10 @@ void main() {
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
 
-      expect(state.dayTimesSettings.hasBreakfast, isFalse);
-      expect(state.dayTimesSettings.hasLunch, isFalse);
-      expect(state.dayTimesSettings.hasDinner, isFalse);
-      expect(state.dayTimesSettings.breakfast, 420);
+      expect((await state.dayTimesSettings()).hasBreakfast, isFalse);
+      expect((await state.dayTimesSettings()).hasLunch, isFalse);
+      expect((await state.dayTimesSettings()).hasDinner, isFalse);
+      expect((await state.dayTimesSettings()).breakfast, 420);
       expect(find.byType(MeScreen), findsOneWidget);
       expect(find.text('Chỉ bữa phụ'), findsOneWidget);
     });
@@ -97,7 +98,7 @@ void main() {
       final state = await _makeReadyState(pack, repo: repo);
       addTearDown(state.dispose);
 
-      await state.diary.saveDayTimesSettings(
+      await state.saveDayTimesSettings(
         const DayTimesSettings(hasBreakfast: false, hasLunch: true, hasDinner: false, dayTimesConfirmed: true),
       );
 
@@ -116,7 +117,7 @@ void main() {
       expect(find.text('Phụ'), findsOneWidget);
 
       // EditScheduleScreen chỉ còn chip Trưa 12:00 và take_with_meal nhắc nếu đặt vào 07:00.
-      final prodId = await state.diary.createProductWithIngredientsAndBox(
+      final prodId = await state.createProductWithIngredientsAndBox(
         name: 'Vitamin D3 1000 IU',
         countUnit: CountUnit.tablet,
         unitsPerServing: 1,
@@ -133,7 +134,7 @@ void main() {
           ),
         ],
       );
-      final prod = state.diary.allProducts.singleWhere((p) => p.product.id == prodId).product;
+      final prod = (await state.allProducts()).singleWhere((p) => p.product.id == prodId).product;
       await pumpApp(tester, state, testEditScheduleScreen(state, prod));
       expect(find.widgetWithText(ActionChip, 'Sáng 07:00'), findsNothing);
       expect(find.widgetWithText(ActionChip, 'Trưa 12:00'), findsOneWidget);
@@ -154,8 +155,7 @@ void main() {
           ],
         ),
       );
-      await state.diary.reload();
-      final oldEntry = state.diary.todayFoods.singleWhere((e) => e.id == entryId);
+      final oldEntry = (await state.todayFoods()).singleWhere((e) => e.id == entryId);
       await pumpApp(tester, state, testEditFoodScreen(state, oldEntry));
       expect(find.text('Sáng'), findsOneWidget);
       expect(find.text('Trưa'), findsOneWidget);
@@ -186,10 +186,10 @@ void main() {
       await repo.saveOnboardingStep(OnboardingStep.calorieDisplay);
       await repo.close();
 
-      final state = AppState(pack: pack, opener: opener);
+      final state = testAppWithOpener(opener, pack: pack);
       await tester.runAsync(state.start);
       addTearDown(() async {
-        await state.session.repo?.close();
+        await state.journalDb.journal?.close();
         state.dispose();
       });
 
@@ -197,9 +197,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TodayScreen), findsOneWidget);
-      expect(state.hideCalories, isFalse);
+      expect(await tester.runAsync(state.hideCalories), isFalse);
       expect(find.text('Năng lượng'), findsOneWidget);
-      expect(await tester.runAsync(() => state.session.repo!.loadOnboardingStep()), OnboardingStep.done);
+      expect(await tester.runAsync(() => state.journalDb.journal!.loadOnboardingStep()), OnboardingStep.done);
     });
   });
 
@@ -209,10 +209,10 @@ void main() {
       final state = await _makeReadyState(pack, scheduler: scheduler);
       addTearDown(state.dispose);
 
-      await state.diary.grantNotificationConsent('notif-1');
-      await state.diary.saveDayTimesSettings(const DayTimesSettings(dayTimesConfirmed: true));
+      await state.grantNotificationConsent('notif-1');
+      await state.saveDayTimesSettings(const DayTimesSettings(dayTimesConfirmed: true));
 
-      final p1 = await state.diary.createProductWithIngredientsAndBox(
+      final p1 = await state.createProductWithIngredientsAndBox(
         name: 'Vitamin C 500 mg',
         countUnit: CountUnit.tablet,
         unitsPerServing: 1,
@@ -229,7 +229,7 @@ void main() {
           ),
         ],
       );
-      await state.diary.addSchedule(p1!, 480, 1, validFrom: dayKey(clock.now()));
+      await state.addSchedule(p1, 480, 1, validFrom: dayKey(clock.now()));
       final coordinator = startTestCoordinator(state);
       await tester.pump();
 
@@ -247,7 +247,7 @@ void main() {
       await tester.tap(detailTile);
       await tester.pumpAndSettle();
 
-      expect(state.dayTimesSettings.reminderShowDetails, isTrue);
+      expect((await state.dayTimesSettings()).reminderShowDetails, isTrue);
       expect(find.textContaining('Tên sản phẩm bổ sung sẽ hiển thị trên thông báo'), findsOneWidget);
       expect(scheduler.syncedSlots.single.detailText, 'Vitamin C 500 mg');
       expect(scheduler.syncedSlots.single.toMap()['detailText'], 'Vitamin C 500 mg');
@@ -256,7 +256,7 @@ void main() {
       await tester.tap(detailTile);
       await tester.pumpAndSettle();
 
-      expect(state.dayTimesSettings.reminderShowDetails, isFalse);
+      expect((await state.dayTimesSettings()).reminderShowDetails, isFalse);
       expect(scheduler.syncedSlots.single.detailText, isNull);
       expect(scheduler.syncedSlots.single.toMap().containsKey('detailText'), isFalse);
       coordinator.dispose(); // hủy hẹn giờ 0 giờ trước khi testWidgets kiểm Timer còn chờ

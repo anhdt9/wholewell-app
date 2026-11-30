@@ -7,7 +7,7 @@ import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/log_sheet.dart';
 import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_model.dart';
@@ -18,9 +18,9 @@ import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
 
 import 'helpers/pump_app.dart';
 
-Future<AppState> _makeState(ReferencePack pack, {bool caution = false, bool hideCalories = false}) async {
+Future<AppBootstrap> _makeState(ReferencePack pack, {bool caution = false, bool hideCalories = false}) async {
   final repo = InMemoryJournalRepository();
-  final state = testAppState(pack: pack, repo: repo);
+  final state = testApp(pack: pack, repo: repo);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: caution);
   const profile = Profile(
@@ -93,8 +93,8 @@ void main() {
           amounts: {'magnesium': 400},
         ),
       ]);
-      await state.diary.addWater(state.day, 250);
-      final pid = await state.diary.createProductWithIngredientsAndBox(
+      await state.addWater(state.day, 250);
+      final pid = await state.createProductWithIngredientsAndBox(
         name: 'Vitamin D3 1000 IU',
         countUnit: CountUnit.softgel,
         unitsPerServing: 1,
@@ -102,7 +102,7 @@ void main() {
         initialBoxRemaining: 10,
       );
       final nowMinutes = clock.now().hour * 60 + clock.now().minute;
-      await state.diary.addSchedule(pid!, nowMinutes, 1, validFrom: dayKey(state.day));
+      await state.addSchedule(pid, nowMinutes, 1, validFrom: dayKey(state.day));
 
       await pumpApp(tester, state, testHomeScreen(state), brightness: Brightness.dark, textScale: 2.0);
 
@@ -213,9 +213,9 @@ void main() {
           nutrients: {'energyKcal': 620, 'protein_g': 28, 'fat_g': 20, 'carb_g': 82},
         ),
       );
-      await state.diary.addWater(state.day, 300);
+      await state.addWater(state.day, 300);
 
-      final pid = await state.diary.createProductWithIngredientsAndBox(
+      final pid = await state.createProductWithIngredientsAndBox(
         name: 'Viên uống Phức hợp Sắt & Axit Folic',
         countUnit: CountUnit.tablet,
         unitsPerServing: 1,
@@ -292,7 +292,7 @@ void main() {
 
     testWidgets('OnboardingFlow và MeScreen không tràn ở 360dp 200% Light & Dark', (tester) async {
       usePhoneViewport(tester);
-      final onboardingState = testAppState(pack: pack, repo: InMemoryJournalRepository());
+      final onboardingState = testApp(pack: pack, repo: InMemoryJournalRepository());
       await onboardingState.start();
       addTearDown(onboardingState.dispose);
 

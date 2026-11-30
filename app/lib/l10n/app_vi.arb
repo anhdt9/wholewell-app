@@ -6,7 +6,7 @@
   },
   "readFailedSnack": "Chưa đọc được dữ liệu.",
   "@readFailedSnack": {
-    "description": "Snack khi đọc nhật ký lỗi (main.dart)."
+    "description": "Snack khi đọc nhật ký lỗi (tab Hôm nay)."
   },
   "retryAction": "Thử lại",
   "@retryAction": {
@@ -3575,5 +3575,45 @@
   "todayUlFooter": "Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.",
   "@todayUlFooter": {
     "description": "Hôm nay: dưới thẻ vượt giới hạn."
+  },
+  "dataStatusWaitingForUnlock": "Mở khóa máy để xem dữ liệu.",
+  "@dataStatusWaitingForUnlock": {
+    "description": "Màn trạng thái CSDL: chờ mở khóa máy."
+  },
+  "dataStatusKeyStuck": "Chưa đọc được khóa dữ liệu trên máy này.",
+  "@dataStatusKeyStuck": {
+    "description": "Màn trạng thái CSDL: chưa đọc được khóa."
+  },
+  "dataStatusCannotOpen": "Không mở được dữ liệu đã lưu trên máy.",
+  "@dataStatusCannotOpen": {
+    "description": "Màn trạng thái CSDL: không mở được CSDL."
+  },
+  "dataStatusInstallBroken": "Không mở được dữ liệu đã lưu trên máy. Hãy cài lại WholeWell từ cửa hàng ứng dụng.",
+  "@dataStatusInstallBroken": {
+    "description": "Màn trạng thái CSDL: bản cài hỏng."
+  },
+  "dataStatusNeedsUpdate": "Cần cập nhật WholeWell. Dữ liệu của bạn vẫn còn nguyên trên máy. Hãy cập nhật app từ cửa hàng ứng dụng.",
+  "@dataStatusNeedsUpdate": {
+    "description": "Màn trạng thái CSDL: CSDL mới hơn bản app."
+  },
+  "dataStatusLowStorage": "Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ rồi mở lại.",
+  "@dataStatusLowStorage": {
+    "description": "Màn trạng thái CSDL: đầy bộ nhớ."
+  },
+  "dataStatusUnsupported": "Bản này chưa chạy được trên thiết bị của bạn.",
+  "@dataStatusUnsupported": {
+    "description": "Màn trạng thái CSDL: nền tảng chưa hỗ trợ."
+  },
+  "dataStatusStartOver": "Bắt đầu lại",
+  "@dataStatusStartOver": {
+    "description": "Màn trạng thái CSDL: nút và nút xác nhận xóa dữ liệu cũ."
+  },
+  "dataStatusStartOverTitle": "Bắt đầu lại?",
+  "@dataStatusStartOverTitle": {
+    "description": "Màn trạng thái CSDL: tiêu đề hộp thoại xóa dữ liệu cũ."
+  },
+  "dataStatusStartOverBody": "Dữ liệu cũ trên máy sẽ bị xóa. Gõ XÓA để xác nhận.",
+  "@dataStatusStartOverBody": {
+    "description": "Màn trạng thái CSDL: hộp thoại xóa dữ liệu cũ (từ cần gõ là wipeConfirmWord)."
   }
 }

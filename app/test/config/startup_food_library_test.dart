@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
-import 'package:wholewell/state/app_state.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -31,16 +30,16 @@ void main() {
     await created.repository.close();
 
     final gate = Completer<void>();
-    final state = AppState(
+    final state = testAppWithOpener(
+      opener(),
       pack: testPack,
-      opener: opener(),
       openFoodLibrary: () async {
         await gate.future;
         return FakeFoodLibraryRepository(const []);
       },
     );
     addTearDown(state.dispose);
-    addTearDown(() async => state.session.repo?.close());
+    addTearDown(() async => state.journalDb.journal?.close());
 
     await state.start();
     expect(state.stage, SessionStage.ready, reason: 'đã vào màn Hôm nay dù thư viện món chưa mở xong');

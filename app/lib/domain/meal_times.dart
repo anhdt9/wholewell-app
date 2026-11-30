@@ -1,5 +1,4 @@
-/// Bữa và giờ mặc định khi ghi (theo giờ trong ngày người dùng đặt). Hàm thuần, dùng chung cho ViewModel và
-/// `DiaryController` (tới PR 6.9).
+/// Bữa và giờ mặc định khi ghi (theo giờ trong ngày người dùng đặt). Hàm thuần, dùng chung cho các ViewModel.
 library;
 
 import 'package:clock/clock.dart';

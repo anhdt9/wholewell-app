@@ -1,4 +1,4 @@
-/// Thư viện nhãn bổ sung NIH DSLD (chỉ đọc, SQLite FTS5, isolate nền) (PR 6.9b, tách khỏi `AppState`).
+/// Thư viện nhãn bổ sung NIH DSLD (chỉ đọc, SQLite FTS5, isolate nền) (PR 6.9b).
 ///
 /// Mở một lần, sau khi nhật ký đã nạp (không chặn màn Hôm nay). Báo người nghe khi bắt đầu chuẩn bị, mở xong hoặc
 /// hỏng.

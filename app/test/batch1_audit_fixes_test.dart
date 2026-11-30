@@ -5,15 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/home/widgets/home_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
 
 import 'helpers/pump_app.dart';
 
-Future<AppState> _readyState(ReferencePack pack, {JournalRepository? repo}) async {
-  final state = testAppState(pack: pack, repo: repo ?? InMemoryJournalRepository());
+Future<AppBootstrap> _readyState(ReferencePack pack, {JournalRepository? repo}) async {
+  final state = testApp(pack: pack, repo: repo ?? InMemoryJournalRepository());
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(
@@ -67,14 +67,14 @@ void main() {
       final state = await _readyState(pack);
       final yesterday = clock.now().subtract(const Duration(days: 1));
       await state.setDay(yesterday);
-      expect(state.diary.isViewingToday, isFalse);
+      expect(state.isViewingToday, isFalse);
 
       await pumpApp(tester, state, testHomeScreen(state));
 
       // Chạm lại tab Hôm nay -> tự về hôm nay.
       await tester.tap(find.text('Hôm nay').last);
       await tester.pumpAndSettle();
-      expect(state.diary.isViewingToday, isTrue);
+      expect(state.isViewingToday, isTrue);
 
       // Chuyển lại hôm qua và giả lập ở nền 6 phút ở màn ghi (không ở màn gốc) -> giữ nguyên.
       var atRoot = false;
@@ -84,7 +84,7 @@ void main() {
       coordinator.markBackgrounded();
       now = baseTime.add(const Duration(minutes: 6));
       await coordinator.resume();
-      expect(state.diary.isViewingToday, isFalse);
+      expect(state.isViewingToday, isFalse);
 
       // Quay lại sau nền > 5 phút khi ở màn gốc -> tự về hôm nay.
       atRoot = true;
@@ -92,7 +92,7 @@ void main() {
       coordinator.markBackgrounded();
       now = baseTime.add(const Duration(minutes: 6));
       await coordinator.resume();
-      expect(state.diary.isViewingToday, isTrue);
+      expect(state.isViewingToday, isTrue);
       coordinator.dispose(); // hủy hẹn giờ 0 giờ trước khi testWidgets kiểm Timer còn chờ
     });
   });
@@ -119,7 +119,7 @@ void main() {
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
 
-    expect(state.todayWorkouts.single.minutes, 45);
+    expect((await state.todayWorkouts()).single.minutes, 45);
     expect(find.text('45 phút'), findsOneWidget);
 
     // Vuốt xóa -> hiện hộp thoại xác nhận, Hủy giữ nguyên, Xóa mới xóa.
@@ -128,13 +128,13 @@ void main() {
     expect(find.text('Xóa buổi tập?'), findsOneWidget);
     await tester.tap(find.text('Hủy'));
     await tester.pumpAndSettle();
-    expect(state.todayWorkouts.length, 1);
+    expect((await state.todayWorkouts()).length, 1);
 
     await tester.drag(find.byType(Dismissible).first, const Offset(-500, 0));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xóa'));
     await tester.pumpAndSettle();
-    expect(state.todayWorkouts, isEmpty);
+    expect(await state.todayWorkouts(), isEmpty);
   });
 
   testWidgets('P1: xóa dữ liệu ở Hồ sơ dùng hộp thoại xác nhận gõ XÓA', (tester) async {

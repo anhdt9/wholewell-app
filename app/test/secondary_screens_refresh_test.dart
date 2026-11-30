@@ -6,7 +6,7 @@ import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/log_sheet.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
@@ -16,9 +16,9 @@ import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
 
 import 'helpers/pump_app.dart';
 
-Future<AppState> _makeReadyState(ReferencePack pack, {bool hideCalories = false}) async {
+Future<AppBootstrap> _makeReadyState(ReferencePack pack, {bool hideCalories = false}) async {
   final repo = InMemoryJournalRepository();
-  final state = testAppState(pack: pack, repo: repo);
+  final state = testApp(pack: pack, repo: repo);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(
@@ -126,7 +126,7 @@ void main() {
     final state = await _makeReadyState(pack);
     addTearDown(state.dispose);
 
-    final pid = await state.diary.createProductWithIngredientsAndBox(
+    final pid = await state.createProductWithIngredientsAndBox(
       name: 'Kẽm 15 mg',
       countUnit: CountUnit.tablet,
       unitsPerServing: 1,
@@ -145,7 +145,7 @@ void main() {
       initialBoxRemaining: 5,
       initialBoxExpiryMonth: '2027-06',
     );
-    await state.diary.addSchedule(pid!, 480, 1, validFrom: dayKey(state.day));
+    await state.addSchedule(pid, 480, 1, validFrom: dayKey(state.day));
 
     await pumpApp(
       tester,
@@ -171,14 +171,14 @@ void main() {
     final state = await _makeReadyState(pack);
     addTearDown(state.dispose);
 
-    final pid = await state.diary.createProductWithIngredientsAndBox(
+    final pid = await state.createProductWithIngredientsAndBox(
       name: 'Vitamin C 500',
       countUnit: CountUnit.tablet,
       unitsPerServing: 1,
       ingredients: const [],
       initialBoxRemaining: 30,
     );
-    await state.diary.addSchedule(pid!, 480, 1, validFrom: dayKey(state.day));
+    await state.addSchedule(pid, 480, 1, validFrom: dayKey(state.day));
     final now = DateTime(state.day.year, state.day.month, state.day.day, 8, 5);
 
     await pumpApp(tester, state, testTodayDosesScreen(state, now: now));
@@ -197,7 +197,7 @@ void main() {
 
   testWidgets('OnboardingFlow Chào mừng có huy hiệu và bước 1/3 có thanh tiến độ 3 đoạn', (tester) async {
     final repo = InMemoryJournalRepository();
-    final state = testAppState(pack: pack, repo: repo);
+    final state = testApp(pack: pack, repo: repo);
     await state.start();
     addTearDown(state.dispose);
 
@@ -224,7 +224,7 @@ void main() {
     final state = await _makeReadyState(pack);
     addTearDown(state.dispose);
 
-    final pid = await state.diary.createProductWithIngredientsAndBox(
+    final pid = await state.createProductWithIngredientsAndBox(
       name: 'Phức hợp Vitamin B Tổng Hợp Cao Cấp',
       countUnit: CountUnit.tablet,
       unitsPerServing: 1,
@@ -233,9 +233,9 @@ void main() {
     );
     final today = dayKey(state.day);
     // 06:00 overdue, 12:00 inWindow, 20:00 early khi now = 12:15
-    await state.diary.addSchedule(pid!, 360, 1, validFrom: today);
-    await state.diary.addSchedule(pid, 720, 1, validFrom: today);
-    await state.diary.addSchedule(pid, 1200, 1, validFrom: today);
+    await state.addSchedule(pid, 360, 1, validFrom: today);
+    await state.addSchedule(pid, 720, 1, validFrom: today);
+    await state.addSchedule(pid, 1200, 1, validFrom: today);
     final now = DateTime(state.day.year, state.day.month, state.day.day, 12, 15);
 
     usePhoneViewport(tester);

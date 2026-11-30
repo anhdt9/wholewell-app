@@ -44,4 +44,10 @@ class FakeOnboardingRepository implements OnboardingRepository {
     calls.add(deleteDriveBackup ? 'wipe:drive' : 'wipe');
     return wipeResult;
   }
+
+  @override
+  Future<Result<void>> retryOpen() async {
+    calls.add('retry');
+    return saveResult;
+  }
 }
