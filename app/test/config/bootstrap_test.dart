@@ -141,8 +141,8 @@ void main() {
   });
 
   test('xóa dữ liệu: hủy mọi nhắc giờ, đóng nhật ký, về Chào mừng', () async {
-    final notifications = FakeNotificationScheduler();
-    final s = testApp(pack: pack, notificationScheduler: notifications);
+    final notifications = FakeNotificationService();
+    final s = testApp(pack: pack, notifications: notifications);
     addTearDown(s.dispose);
     await s.start();
     await s.saveProfile(profile);

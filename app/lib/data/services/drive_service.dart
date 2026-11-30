@@ -8,16 +8,18 @@ import 'dart:io' show SocketException;
 
 import 'package:flutter/foundation.dart';
 
-import '../../platform/backup_provider.dart';
+import 'drive/drive_backup_files.dart';
+import 'drive/drive_pending_delete_store.dart';
+import 'drive/google_auth.dart';
 
 class DriveService extends ChangeNotifier {
-  DriveService({required GoogleAuth auth, required BackupProvider backups, required DrivePendingDeleteStore pending})
+  DriveService({required GoogleAuth auth, required DriveBackupFiles backups, required DrivePendingDeleteStore pending})
     : _auth = auth,
       _backups = backups,
       _pending = pending;
 
   final GoogleAuth _auth;
-  final BackupProvider _backups;
+  final DriveBackupFiles _backups;
   final DrivePendingDeleteStore _pending;
 
   GoogleAuthAccount? _account;

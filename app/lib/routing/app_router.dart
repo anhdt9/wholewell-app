@@ -24,8 +24,9 @@ import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WorkoutReco
 import '../data/repositories/viewed_day_repository.dart';
 import '../config/app_coordinator.dart';
 import '../data/services/barcode_service.dart';
-import '../platform/label_scanner.dart';
-import '../platform/notification_scheduler.dart';
+import '../data/services/label_ai_service.dart';
+import '../data/services/ocr_service.dart';
+import '../data/services/notification_service.dart';
 import '../ui/backup/view_models/backup_view_model.dart';
 import '../ui/backup/widgets/backup_restore_screen.dart';
 import '../ui/backup/widgets/create_backup_screen.dart';
@@ -277,7 +278,8 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 supplements: context.read<SupplementRepository>(),
                 dsld: context.read<DsldRepository>(),
                 settings: context.read<SettingsRepository>(),
-                ocr: context.read<OcrEngine>(),
+                ocr: context.read<OcrService>(),
+                labelAi: context.read<LabelAiService>(),
                 barcode: context.read<BarcodeService>(),
                 pack: context.read<ReferencePack>(),
               ),
@@ -432,7 +434,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             builder: (_, state) => ChangeNotifierProvider(
               create: (context) => NotificationSettingsViewModel(
                 settings: context.read<SettingsRepository>(),
-                notifications: context.read<NotificationScheduler>(),
+                notifications: context.read<NotificationService>(),
               ),
               builder: (context, _) => NotificationSettingsScreen(
                 viewModel: context.read<NotificationSettingsViewModel>(),

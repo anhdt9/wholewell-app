@@ -33,7 +33,7 @@ class _ThrowingBarcodeService extends FakeBarcodeService {
   Future<String?> detectFromImages(List<String> imagePaths) async => throw StateError('image decode failure');
 }
 
-class _ThrowingOcrEngine implements OcrEngine {
+class _ThrowingOcrService implements OcrService {
   @override
   Future<OcrImagePickResult> captureLabelImage() async => throw StateError('camera error');
 
@@ -47,9 +47,6 @@ class _ThrowingOcrEngine implements OcrEngine {
   Future<OcrLabelResult> recognizeLabelFromImages(List<String> paths) async => throw StateError('ocr error');
 
   @override
-  Future<String?> extractLabelJsonWithOnDeviceAi(List<String> ocrLines) async => null;
-
-  @override
   Future<void> openAppSettings() async {}
 
   @override
@@ -59,9 +56,9 @@ class _ThrowingOcrEngine implements OcrEngine {
 Future<AppBootstrap> _makeReadyState(
   ReferencePack pack, {
   JournalRepository? repo,
-  FakeNotificationScheduler? scheduler,
+  FakeNotificationService? scheduler,
 }) async {
-  final state = testApp(pack: pack, repo: repo ?? InMemoryJournalRepository(), notificationScheduler: scheduler);
+  final state = testApp(pack: pack, repo: repo ?? InMemoryJournalRepository(), notifications: scheduler);
   await state.start();
   await state.completeFirstConsent(ageYears: 28, caution: false);
   await state.saveOnboardingBodyProfile(
@@ -192,7 +189,7 @@ void main() {
     });
 
     test('Gói dữ liệu + schedule slot bảo mật: payload nhắc giờ không mang tên chất hay sản phẩm', () async {
-      final scheduler = FakeNotificationScheduler();
+      final scheduler = FakeNotificationService();
       final state = await _makeReadyState(pack, scheduler: scheduler);
       addTearDown(state.dispose);
 
@@ -268,7 +265,7 @@ void main() {
       final state = testApp(
         pack: pack,
         repo: InMemoryJournalRepository(),
-        ocrEngine: _ThrowingOcrEngine(),
+        ocr: _ThrowingOcrService(),
         barcodeService: _ThrowingBarcodeService(),
       );
       await state.start();

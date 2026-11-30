@@ -136,7 +136,7 @@ void main() {
 
     test('đồng bộ: chưa đồng ý thì hủy hết; chưa có quyền thì không đổi; có quyền thì đặt khung', () async {
       const slot = ScheduledReminderSlot(timeOfDayMinutes: 480, itemCount: 1, scheduleIds: [1]);
-      final scheduler = FakeNotificationScheduler()..syncedSlots = const [slot];
+      final scheduler = FakeNotificationService()..syncedSlots = const [slot];
       final uc = ReminderSyncUseCase(scheduler);
       expect(await uc.sync(enabled: false, slots: const [slot]), isTrue);
       expect(scheduler.syncedSlots, isEmpty);

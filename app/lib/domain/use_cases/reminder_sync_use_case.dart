@@ -4,12 +4,12 @@ library;
 
 import 'package:journal_db/journal_db.dart';
 
-import '../../platform/notification_scheduler.dart';
+import '../../data/services/notification_service.dart';
 
 class ReminderSyncUseCase {
   const ReminderSyncUseCase(this._scheduler);
 
-  final NotificationScheduler _scheduler;
+  final NotificationService _scheduler;
 
   /// Khung giờ nhắc: gom lịch theo giờ; hiện tên sản phẩm khi người dùng bật [showDetails].
   static List<ScheduledReminderSlot> slots({

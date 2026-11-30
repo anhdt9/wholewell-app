@@ -112,7 +112,7 @@ Chi tiết trong [ADR 0015](adr/0015-lam-moi-du-lieu.md). Tóm tắt:
 Từ PR 6.9c, `AppBootstrap` ([config/bootstrap.dart](../app/lib/config/bootstrap.dart)) là gốc lắp ghép duy nhất: tạo và hủy mọi service, repository, hiện thực `SessionLifecycle`; [dependencies.dart](../app/lib/config/dependencies.dart) gắn chúng vào cây bằng `provider`. `AppState`, `DiaryController`, `DbSessionController`, `AppScope` đã xóa. Còn lại:
 
 - Chữ trên giao diện lấy từ ARB (`app/lib/l10n/app_vi.arb`); test kiểm toán chặn chuỗi tiếng Việt viết cứng trong `lib/ui` (PR 6.9d).
-- Interface nền tảng cũ trong `app/lib/platform/`: `NotificationScheduler`, `OcrEngine` (gồm cả AI nhãn), `GoogleAuth`, `BackupProvider`, `BackupFileProvider`, `DrivePendingDeleteStore`; khóa CSDL qua `SecureKeyStore` của `journal_db` (bản Android `AndroidDbKeyStore`). Mỗi cái có bản giả. Chuyển thành service hoặc `platform_bridge` ở PR 4a, 4b, 5a-2.
+- Phần nền tảng đi qua service ở mục 3 (`NotificationService`, `OcrService`, `LabelAiService`, `BarcodeService`, `DriveService`, `BackupFileService`), mỗi service có bản giả `FakeX` cạnh interface (PR 6.10). `DriveService` dùng `GoogleAuth`, `DriveBackupFiles`, `DrivePendingDeleteStore` ở `data/services/drive/`. Khóa CSDL qua `SecureKeyStore` của `journal_db`, bản Android `AndroidDbKeyStore` đi qua `platform_bridge`.
 - Danh sách vi phạm của test kiểm toán đã rỗng.
 
 Quy tắc trong thời gian chuyển đổi: [refactor-plan.md](refactor-plan.md), mục 6. Code mới viết theo kiến trúc đích ngay.

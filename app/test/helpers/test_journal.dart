@@ -164,7 +164,7 @@ extension TestJournal on AppBootstrap {
 
   /// Xin quyền rồi lưu đồng ý nhắc giờ (như màn Nhắc giờ).
   Future<bool> enableNotifications({required String consentVersion}) async {
-    final granted = await notificationScheduler.requestPermission();
+    final granted = await notifications.requestPermission();
     await journal.grantNotificationConsent(consentVersion);
     return granted;
   }

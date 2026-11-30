@@ -49,8 +49,8 @@ void main() {
   Future<AppBootstrap> seedReadyApp({
     required Directory dir,
     required FakeSecureKeyStore keys,
-    required FakeBackupFileProvider fileProvider,
-    FakeNotificationScheduler? notif,
+    required FakeBackupFileService fileProvider,
+    FakeNotificationService? notif,
     double waterMl = 350,
     bool autoDispose = true,
   }) async {
@@ -71,8 +71,8 @@ void main() {
     final state = testAppWithOpener(
       makeOpener(dir, keys),
       pack: pack,
-      backupFileProvider: fileProvider,
-      notificationScheduler: notif ?? FakeNotificationScheduler(),
+      backupFiles: fileProvider,
+      notifications: notif ?? FakeNotificationService(),
     );
     await state.start();
     if (autoDispose) {
@@ -88,7 +88,7 @@ void main() {
     testWidgets('Tôi -> Sao lưu và khôi phục: mã 24 ký tự & tự đặt mật khẩu lưu tệp .wwbackup', (tester) async {
       final dir = await makeTempDir('ww_backup_ui_');
       final keys = FakeSecureKeyStore();
-      final files = FakeBackupFileProvider();
+      final files = FakeBackupFileService();
       final state = await tester.runAsync(() => seedReadyApp(dir: dir, keys: keys, fileProvider: files));
 
       await pumpWholeWellApp(tester, state!);
@@ -160,7 +160,7 @@ void main() {
       // Tạo bản sao lưu từ máy nguồn (có bật nhắc giờ và sản phẩm có lịch).
       final srcDir = await makeTempDir('ww_src_');
       final srcKeys = FakeSecureKeyStore();
-      final srcFiles = FakeBackupFileProvider();
+      final srcFiles = FakeBackupFileService();
       final srcState = await tester.runAsync(
         () => seedReadyApp(dir: srcDir, keys: srcKeys, fileProvider: srcFiles, waterMl: 450, autoDispose: false),
       );
@@ -178,14 +178,14 @@ void main() {
       // Máy mới (Welcome).
       final dstDir = await makeTempDir('ww_dst_');
       final dstKeys = FakeSecureKeyStore();
-      final dstFiles = FakeBackupFileProvider()
+      final dstFiles = FakeBackupFileService()
         ..nextPickFile = PickedBackupFile(name: 'wholewell.wwbackup', bytes: backupBytes);
-      final dstNotif = FakeNotificationScheduler(granted: true);
+      final dstNotif = FakeNotificationService(granted: true);
       final dstState = testAppWithOpener(
         makeOpener(dstDir, dstKeys),
         pack: pack,
-        backupFileProvider: dstFiles,
-        notificationScheduler: dstNotif,
+        backupFiles: dstFiles,
+        notifications: dstNotif,
       );
       await tester.runAsync(dstState.start);
       addTearDown(() async {
@@ -231,7 +231,7 @@ void main() {
 
     testWidgets('Khôi phục từ màn lỗi DataStatus.cannotOpen hoạt động', (tester) async {
       final srcDir = await makeTempDir('ww_src_err_');
-      final srcFiles = FakeBackupFileProvider();
+      final srcFiles = FakeBackupFileService();
       final srcState = await tester.runAsync(
         () => seedReadyApp(
           dir: srcDir,
@@ -250,13 +250,9 @@ void main() {
       // Máy có file db nhưng không có khóa -> CannotOpen.
       final errDir = await makeTempDir('ww_cannot_open_');
       File('${errDir.path}/wholewell.db').writeAsBytesSync([1, 2, 3, 4]);
-      final errFiles = FakeBackupFileProvider()
+      final errFiles = FakeBackupFileService()
         ..nextPickFile = PickedBackupFile(name: 'err.wwbackup', bytes: srcFiles.savedFiles.single.bytes);
-      final errState = testAppWithOpener(
-        makeOpener(errDir, FakeSecureKeyStore()),
-        pack: pack,
-        backupFileProvider: errFiles,
-      );
+      final errState = testAppWithOpener(makeOpener(errDir, FakeSecureKeyStore()), pack: pack, backupFiles: errFiles);
       await tester.runAsync(errState.start);
       addTearDown(() async {
         await errState.journalDb.journal?.close();
@@ -286,7 +282,7 @@ void main() {
     testWidgets('Khôi phục bản schema mới hơn báo cần cập nhật và giữ dữ liệu cũ', (tester) async {
       final dir = await makeTempDir('ww_newer_');
       final keys = FakeSecureKeyStore();
-      final files = FakeBackupFileProvider();
+      final files = FakeBackupFileService();
       final state = await tester.runAsync(() => seedReadyApp(dir: dir, keys: keys, fileProvider: files, waterMl: 200));
       final futureBackup = await tester.runAsync(
         () => BackupCodec.encryptSnapshot(
@@ -334,8 +330,8 @@ void main() {
     testWidgets('Quyền riêng tư: xuất JSON (cảnh báo không mã hóa), rút đồng ý và xóa toàn bộ dữ liệu', (tester) async {
       final dir = await makeTempDir('ww_privacy_');
       final keys = FakeSecureKeyStore();
-      final files = FakeBackupFileProvider();
-      final notif = FakeNotificationScheduler(granted: true);
+      final files = FakeBackupFileService();
+      final notif = FakeNotificationService(granted: true);
       final state = await tester.runAsync(
         () => seedReadyApp(dir: dir, keys: keys, fileProvider: files, notif: notif, waterMl: 300),
       );
@@ -389,9 +385,9 @@ void main() {
     testWidgets('Kết nối Drive (đồng ý riêng), tải tối đa 3 bản và ngắt kết nối', (tester) async {
       final dir = await makeTempDir('ww_drive_up_');
       final keys = FakeSecureKeyStore();
-      final files = FakeBackupFileProvider();
+      final files = FakeBackupFileService();
       final googleAuth = FakeGoogleAuth();
-      final driveProvider = FakeBackupProvider();
+      final driveProvider = FakeDriveBackupFiles();
       final pendingStore = FileDrivePendingDeleteStore(File('${dir.path}/drive_pending_delete.json'));
 
       final opener = makeOpener(dir, keys);
@@ -410,9 +406,9 @@ void main() {
         final s = testAppWithOpener(
           makeOpener(dir, keys),
           pack: pack,
-          backupFileProvider: files,
+          backupFiles: files,
           googleAuth: googleAuth,
-          driveBackupProvider: driveProvider,
+          driveBackupFiles: driveProvider,
           drivePendingDeleteStore: pendingStore,
         );
         await s.start();
@@ -485,11 +481,11 @@ void main() {
     });
 
     testWidgets('Khôi phục từ Google Drive ở Chào mừng: không hỏi màn đồng ý, mang theo drive consent', (tester) async {
-      // Tạo bản sao lưu có sẵn consents.kind = 'drive' đưa lên FakeBackupProvider.
+      // Tạo bản sao lưu có sẵn consents.kind = 'drive' đưa lên FakeDriveBackupFiles.
       final srcDir = await makeTempDir('ww_drive_src_');
       final srcKeys = FakeSecureKeyStore();
       final srcOpener = makeOpener(srcDir, srcKeys);
-      final driveProvider = FakeBackupProvider();
+      final driveProvider = FakeDriveBackupFiles();
       await tester.runAsync(() async {
         final r = (await srcOpener.createNew(
           const ConsentInput(contentVersion: mvpConsentVersion, ageYears: 31, caution: false),
@@ -523,7 +519,7 @@ void main() {
         makeOpener(dstDir, FakeSecureKeyStore()),
         pack: pack,
         googleAuth: dstAuth,
-        driveBackupProvider: driveProvider,
+        driveBackupFiles: driveProvider,
       );
       await tester.runAsync(dstState.start);
       addTearDown(() async {
@@ -566,7 +562,7 @@ void main() {
         final googleAuth = FakeGoogleAuth(
           initialUser: const GoogleAuthAccount(id: 'u1', email: 'user@gmail.com'),
         );
-        final driveProvider = FakeBackupProvider()
+        final driveProvider = FakeDriveBackupFiles()
           ..seedBackup(bytes: Uint8List.fromList([1, 2, 3]))
           ..errorOnDelete = const SocketException('offline');
 
@@ -593,7 +589,7 @@ void main() {
             makeOpener(dir, keys),
             pack: pack,
             googleAuth: googleAuth,
-            driveBackupProvider: driveProvider,
+            driveBackupFiles: driveProvider,
             drivePendingDeleteStore: pendingStore,
           );
           await s.start();
@@ -664,7 +660,7 @@ void main() {
       final googleAuth = FakeGoogleAuth(
         initialUser: const GoogleAuthAccount(id: 'u1', email: 'user@gmail.com'),
       )..fakeHeaders = null;
-      final driveProvider = FakeBackupProvider();
+      final driveProvider = FakeDriveBackupFiles();
       final state = await tester.runAsync(() async {
         final opener = makeOpener(dir, keys);
         final res = (await opener.createNew(
@@ -686,7 +682,7 @@ void main() {
           makeOpener(dir, keys),
           pack: pack,
           googleAuth: googleAuth,
-          driveBackupProvider: driveProvider,
+          driveBackupFiles: driveProvider,
         );
         await s.start();
         return s;
@@ -743,14 +739,14 @@ void main() {
       final googleAuth = FakeGoogleAuth(
         initialUser: const GoogleAuthAccount(id: 'u1', email: 'test@example.com'),
       );
-      final driveProvider = FakeBackupProvider()..seedBackup(bytes: backupBytes);
+      final driveProvider = FakeDriveBackupFiles()..seedBackup(bytes: backupBytes);
       final pendingStore = FileDrivePendingDeleteStore(File('${dstDir.path}/drive_pending_delete.json'));
       final dstState = await tester.runAsync(() async {
         final s = testAppWithOpener(
           makeOpener(dstDir, FakeSecureKeyStore()),
           pack: pack,
           googleAuth: googleAuth,
-          driveBackupProvider: driveProvider,
+          driveBackupFiles: driveProvider,
           drivePendingDeleteStore: pendingStore,
         );
         await s.start();
@@ -809,7 +805,7 @@ void main() {
           makeOpener(dir, keys),
           pack: pack,
           googleAuth: googleAuth,
-          driveBackupProvider: FakeBackupProvider(),
+          driveBackupFiles: FakeDriveBackupFiles(),
           drivePendingDeleteStore: FileDrivePendingDeleteStore(File('${dir.path}/drive_pending_delete.json')),
         );
         await s.start();

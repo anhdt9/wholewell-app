@@ -113,7 +113,7 @@ void main() {
 
   test('Nhắc giờ: bật xin quyền rồi lưu đồng ý; tắt hủy lịch rồi rút đồng ý; hiện tên sản phẩm', () async {
     final settings = FakeSettingsRepository();
-    final scheduler = FakeNotificationScheduler(granted: false, exactAlarmsGranted: false)
+    final scheduler = FakeNotificationService(granted: false, exactAlarmsGranted: false)
       ..syncedSlots = const [
         ScheduledReminderSlot(timeOfDayMinutes: 480, itemCount: 1, scheduleIds: [1]),
       ];

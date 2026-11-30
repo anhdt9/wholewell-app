@@ -26,8 +26,9 @@ import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
 import '../data/services/journal_db_service.dart';
-import '../platform/label_scanner.dart';
-import '../platform/notification_scheduler.dart';
+import '../data/services/label_ai_service.dart';
+import '../data/services/ocr_service.dart';
+import '../data/services/notification_service.dart';
 import 'app_coordinator.dart';
 import 'bootstrap.dart';
 
@@ -57,10 +58,11 @@ class AppDependencies extends StatelessWidget {
       ListenableProvider<FoodRepository>.value(value: app.foodRepository),
       Provider<SupplementDoseRepository>.value(value: app.supplementDoseRepository),
       ListenableProvider<DsldRepository>.value(value: app.dsldRepository),
-      Provider<OcrEngine>.value(value: app.ocrEngine),
+      Provider<OcrService>.value(value: app.ocr),
+      Provider<LabelAiService>.value(value: app.labelAi),
       Provider<BarcodeService>.value(value: app.barcodeService),
-      // Nhắc giờ (giao diện cũ `NotificationScheduler`, tới khi có `NotificationService`).
-      Provider<NotificationScheduler>.value(value: app.notificationScheduler),
+      // Nhắc giờ (giao diện cũ `NotificationService`, tới khi có `NotificationService`).
+      Provider<NotificationService>.value(value: app.notifications),
       Provider<AppCoordinator?>.value(value: coordinator),
     ],
     child: child,

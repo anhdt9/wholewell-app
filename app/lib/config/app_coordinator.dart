@@ -25,7 +25,7 @@ import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/drive_service.dart';
 import '../data/services/session_lifecycle.dart';
 import '../domain/use_cases/reminder_sync_use_case.dart';
-import '../platform/notification_scheduler.dart';
+import '../data/services/notification_service.dart';
 import '../platform/perf_probe.dart';
 import '../routing/app_router.dart';
 import '../ui/schedule/view_models/reminder_confirm_view_model.dart';
@@ -40,7 +40,7 @@ class AppCoordinator {
     required ReferencePack pack,
     required GoRouter router,
     required SessionRepository session,
-    required NotificationScheduler notifications,
+    required NotificationService notifications,
     required ScheduleRepository schedules,
     required SupplementRepository supplements,
     required SettingsRepository settings,
@@ -74,7 +74,7 @@ class AppCoordinator {
     pack: app.pack,
     router: router,
     session: app.sessionRepository,
-    notifications: app.notificationScheduler,
+    notifications: app.notifications,
     schedules: app.scheduleRepository,
     supplements: app.supplementRepository,
     settings: app.settingsRepository,
@@ -90,7 +90,7 @@ class AppCoordinator {
   final ReferencePack _pack;
   final GoRouter _router;
   final SessionRepository _session;
-  final NotificationScheduler _notifications;
+  final NotificationService _notifications;
   final ScheduleRepository _schedules;
   final SupplementRepository _supplements;
   final SettingsRepository _settings;

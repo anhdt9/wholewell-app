@@ -1,6 +1,8 @@
 // Thêm sản phẩm (quét / chụp nhãn) và Xác nhận thành phần (PR 6.7c): ViewModel và màn, dùng bản giả repository và
 // dịch vụ. Luồng thật (OCR giả lập, AI trên máy, DSLD) nằm ở test/label_scan_inventory_test.dart,
 // test/label_ai_safety_test.dart, test/dsld_library_ui_test.dart.
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -29,22 +31,29 @@ DsldProductDetail _dsld(int id) => DsldProductDetail(
   facts: const [],
 );
 
-({ScanProductViewModel vm, FakeSupplementRepository supplements, FakeDsldRepository dsld, FakeOcrEngine ocr}) _scan({
-  FakeBarcodeService? barcode,
-}) {
+({
+  ScanProductViewModel vm,
+  FakeSupplementRepository supplements,
+  FakeDsldRepository dsld,
+  FakeOcrService ocr,
+  FakeLabelAiService labelAi,
+})
+_scan({FakeBarcodeService? barcode}) {
   final supplements = FakeSupplementRepository();
   final dsld = FakeDsldRepository();
-  final ocr = FakeOcrEngine();
+  final ocr = FakeOcrService();
+  final labelAi = FakeLabelAiService();
   final vm = ScanProductViewModel(
     supplements: supplements,
     dsld: dsld,
     settings: FakeSettingsRepository(SettingsData.empty),
     ocr: ocr,
+    labelAi: labelAi,
     barcode: barcode ?? FakeBarcodeService(),
     pack: testPack,
   );
   addTearDown(vm.dispose);
-  return (vm: vm, supplements: supplements, dsld: dsld, ocr: ocr);
+  return (vm: vm, supplements: supplements, dsld: dsld, ocr: ocr, labelAi: labelAi);
 }
 
 ConfirmIngredientsViewModel _confirm(List<EditableIngredient> lines, {bool fromDsld = false}) {
@@ -109,6 +118,16 @@ void main() {
     final pkg = await s.vm.analyzeImages();
     expect(pkg!.ingredients.single.nutrientId, 'vitC');
     expect(pkg.fromOnDeviceAi, isFalse);
+
+    // Gợi ý của AI trên máy (LabelAiService) được đối chiếu với chữ trên ảnh.
+    s.labelAi.nextJson = jsonEncode({
+      'ingredients': [
+        {'name': 'Vitamin C', 'amount': 500, 'unit': 'mg'},
+      ],
+    });
+    final ai = await s.vm.analyzeImages();
+    expect(ai!.ingredients.single.nutrientId, 'vitC');
+    expect(ai.fromOnDeviceAi, isTrue);
   });
 
   test('Xác nhận thành phần: dòng cần kiểm, chọn tất cả bỏ qua dòng cần kiểm, sửa dòng, chuyển thành thành phần', () {

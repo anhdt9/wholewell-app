@@ -14,7 +14,7 @@ import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
 import '../helpers/pump_app.dart';
 
 /// Đếm số lần đặt lại lịch nhắc.
-class _CountingScheduler extends FakeNotificationScheduler {
+class _CountingScheduler extends FakeNotificationService {
   int syncCalls = 0;
 
   @override
@@ -26,8 +26,8 @@ class _CountingScheduler extends FakeNotificationScheduler {
 
 const _profile = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.active);
 
-Future<AppBootstrap> _readyState(FakeNotificationScheduler scheduler) async {
-  final state = testApp(notificationScheduler: scheduler);
+Future<AppBootstrap> _readyState(FakeNotificationService scheduler) async {
+  final state = testApp(notifications: scheduler);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(_profile);
@@ -134,7 +134,7 @@ void main() {
 
   group('thao tác từ thông báo và màn gốc', () {
     testWidgets('Mở Lần uống hôm nay qua go_router; thông báo cảnh báo đưa về tab Hôm nay', (tester) async {
-      final scheduler = FakeNotificationScheduler();
+      final scheduler = FakeNotificationService();
       final state = await _readyState(scheduler);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
@@ -158,7 +158,7 @@ void main() {
       final noon = DateTime(2026, 11, 29, 12);
       var now = noon;
       await withClock(Clock(() => now), () async {
-        final scheduler = FakeNotificationScheduler();
+        final scheduler = FakeNotificationService();
         final state = await _readyState(scheduler);
         final yesterday = noon.subtract(const Duration(days: 1));
         await state.setDay(yesterday);

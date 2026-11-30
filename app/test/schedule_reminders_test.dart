@@ -9,9 +9,9 @@ import 'package:wholewell/config/bootstrap.dart';
 
 import 'helpers/pump_app.dart';
 
-Future<AppBootstrap> _makeReadyState({required ReferencePack pack, FakeNotificationScheduler? scheduler}) async {
+Future<AppBootstrap> _makeReadyState({required ReferencePack pack, FakeNotificationService? scheduler}) async {
   final repo = InMemoryJournalRepository();
-  final state = testApp(pack: pack, repo: repo, notificationScheduler: scheduler);
+  final state = testApp(pack: pack, repo: repo, notifications: scheduler);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(
@@ -26,7 +26,7 @@ void main() {
   testWidgets('Đặt lịch lần đầu -> Giờ trong ngày -> Bảng cảnh báo lịch -> Đồng ý Nhắc giờ -> Xóa lịch', (
     tester,
   ) async {
-    final scheduler = FakeNotificationScheduler();
+    final scheduler = FakeNotificationService();
     final state = await _makeReadyState(pack: pack, scheduler: scheduler);
 
     await state.createProductWithIngredientsAndBox(
@@ -191,14 +191,14 @@ void main() {
     tester,
   ) async {
     final repo = InMemoryJournalRepository();
-    final scheduler = FakeNotificationScheduler(
+    final scheduler = FakeNotificationService(
       pendingAction: const NotificationAction(
         kind: NotificationActionKind.markTaken,
         timeOfDayMinutes: 480,
         scheduleIds: [4],
       ),
     );
-    final state = testApp(pack: pack, repo: repo, notificationScheduler: scheduler);
+    final state = testApp(pack: pack, repo: repo, notifications: scheduler);
     await state.start();
     await state.completeFirstConsent(ageYears: 30, caution: false);
     await state.saveOnboardingBodyProfile(
@@ -250,7 +250,7 @@ void main() {
   testWidgets('startOver, archiveProduct xóa/đồng bộ lịch nhắc và xem ngày hôm qua vẫn ghi đúng hôm nay', (
     tester,
   ) async {
-    final scheduler = FakeNotificationScheduler();
+    final scheduler = FakeNotificationService();
     final state = await _makeReadyState(pack: pack, scheduler: scheduler);
     await state.grantNotificationConsent('notif-1');
     await state.saveDayTimesSettings(const DayTimesSettings(dayTimesConfirmed: true));

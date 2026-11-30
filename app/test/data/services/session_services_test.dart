@@ -12,7 +12,9 @@ import 'package:wholewell/data/services/drive_service.dart';
 import 'package:wholewell/data/services/dsld_library_service.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
 import 'package:wholewell/data/services/session_lifecycle.dart';
-import 'package:wholewell/platform/backup_provider.dart';
+import 'package:wholewell/data/services/drive/drive_backup_files.dart';
+import 'package:wholewell/data/services/drive/drive_pending_delete_store.dart';
+import 'package:wholewell/data/services/drive/google_auth.dart';
 
 class _FakeLifecycle implements SessionLifecycle {
   final calls = <String>[];
@@ -49,7 +51,7 @@ class _FakeLifecycle implements SessionLifecycle {
   Future<void> clear() async => calls.add('clear');
 }
 
-DriveService _drive(FakeGoogleAuth auth, FakeBackupProvider backups, InMemoryDrivePendingDeleteStore pending) =>
+DriveService _drive(FakeGoogleAuth auth, FakeDriveBackupFiles backups, InMemoryDrivePendingDeleteStore pending) =>
     DriveService(auth: auth, backups: backups, pending: pending);
 
 void main() {
@@ -57,7 +59,7 @@ void main() {
     'Drive: xóa bản trên Drive khi chưa đăng nhập được thì ghi cờ chờ xóa; đăng nhập lại thì xóa và bỏ cờ',
     () async {
       final auth = FakeGoogleAuth()..silentRevoked = true;
-      final backups = FakeBackupProvider();
+      final backups = FakeDriveBackupFiles();
       final pending = InMemoryDrivePendingDeleteStore();
       final drive = _drive(auth, backups, pending);
       addTearDown(drive.dispose);
@@ -79,7 +81,7 @@ void main() {
 
   test('Drive: đăng nhập, đổi tài khoản, ngắt kết nối giữ bản trên Drive', () async {
     final auth = FakeGoogleAuth();
-    final backups = FakeBackupProvider();
+    final backups = FakeDriveBackupFiles();
     final drive = _drive(auth, backups, InMemoryDrivePendingDeleteStore());
     addTearDown(drive.dispose);
     expect(await drive.signIn(), isA<GoogleAuthSignedIn>());
@@ -117,7 +119,7 @@ void main() {
     final auth = FakeGoogleAuth(
       initialUser: const GoogleAuthAccount(id: '1', email: 'a@example.com'),
     );
-    final drive = _drive(auth, FakeBackupProvider(), InMemoryDrivePendingDeleteStore());
+    final drive = _drive(auth, FakeDriveBackupFiles(), InMemoryDrivePendingDeleteStore());
     addTearDown(drive.dispose);
     final repo = JournalOnboardingRepository(
       db: MemoryJournalDbService(journal),

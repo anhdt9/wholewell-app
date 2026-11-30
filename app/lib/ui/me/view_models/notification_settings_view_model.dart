@@ -11,10 +11,10 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
-import '../../../platform/notification_scheduler.dart';
+import '../../../data/services/notification_service.dart';
 
 class NotificationSettingsViewModel extends ChangeNotifier {
-  NotificationSettingsViewModel({required SettingsRepository settings, required NotificationScheduler notifications})
+  NotificationSettingsViewModel({required SettingsRepository settings, required NotificationService notifications})
     : _settingsRepo = settings,
       _notifications = notifications {
     _settings = settings.watch(notifyListeners);
@@ -28,7 +28,7 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   static const consentVersion = 'notif-1';
 
   final SettingsRepository _settingsRepo;
-  final NotificationScheduler _notifications;
+  final NotificationService _notifications;
   late final CacheHandle<SettingsData> _settings;
   bool _disposed = false;
   bool _hasPermission = true;

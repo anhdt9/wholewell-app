@@ -22,10 +22,14 @@ import 'package:wholewell/config/dependencies.dart';
 import 'package:wholewell/main.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/data/services/backup_file_service.dart';
+import 'package:wholewell/data/services/drive/drive_backup_files.dart';
+import 'package:wholewell/data/services/drive/drive_pending_delete_store.dart';
+import 'package:wholewell/data/services/drive/google_auth.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
-import 'package:wholewell/platform/backup_provider.dart';
-import 'package:wholewell/platform/label_scanner.dart';
-import 'package:wholewell/platform/notification_scheduler.dart';
+import 'package:wholewell/data/services/label_ai_service.dart';
+import 'package:wholewell/data/services/ocr_service.dart';
+import 'package:wholewell/data/services/notification_service.dart';
 import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
 import 'package:wholewell/ui/food/view_models/add_food_view_model.dart';
 import 'package:wholewell/ui/food/view_models/edit_food_view_model.dart';
@@ -64,9 +68,13 @@ import 'package:wholewell/ui/common/common_widgets.dart';
 
 import 'a11y_exceptions.dart';
 
-export 'package:wholewell/platform/backup_provider.dart';
-export 'package:wholewell/platform/label_scanner.dart';
-export 'package:wholewell/platform/notification_scheduler.dart';
+export 'package:wholewell/data/services/backup_file_service.dart';
+export 'package:wholewell/data/services/drive/drive_backup_files.dart';
+export 'package:wholewell/data/services/drive/drive_pending_delete_store.dart';
+export 'package:wholewell/data/services/drive/google_auth.dart';
+export 'package:wholewell/data/services/label_ai_service.dart';
+export 'package:wholewell/data/services/ocr_service.dart';
+export 'package:wholewell/data/services/notification_service.dart';
 export 'package:wholewell/data/repositories/session_repository.dart'
     show DataStatus, SessionStage, khungTamConsentVersion;
 
@@ -85,12 +93,13 @@ AppBootstrap testApp({
   FoodLibraryRepository? foodLibrary,
   Future<FoodLibraryRepository> Function()? openFoodLibrary,
   DsldLibraryRepository? dsldLibrary,
-  OcrEngine? ocrEngine,
+  OcrService? ocr,
+  LabelAiService? labelAi,
   BarcodeService? barcodeService,
-  NotificationScheduler? notificationScheduler,
-  BackupFileProvider? backupFileProvider,
+  NotificationService? notifications,
+  BackupFileService? backupFiles,
   GoogleAuth? googleAuth,
-  BackupProvider? driveBackupProvider,
+  DriveBackupFiles? driveBackupFiles,
   DrivePendingDeleteStore? drivePendingDeleteStore,
 }) => AppBootstrap.withJournal(
   pack: pack ?? testPack,
@@ -98,12 +107,13 @@ AppBootstrap testApp({
   foodLibrary: foodLibrary,
   openFoodLibrary: openFoodLibrary,
   dsldLibrary: dsldLibrary,
-  ocrEngine: ocrEngine,
+  ocr: ocr,
+  labelAi: labelAi,
   barcodeService: barcodeService,
-  notificationScheduler: notificationScheduler,
-  backupFileProvider: backupFileProvider,
+  notifications: notifications,
+  backupFiles: backupFiles,
   googleAuth: googleAuth,
-  driveBackupProvider: driveBackupProvider,
+  driveBackupFiles: driveBackupFiles,
   drivePendingDeleteStore: drivePendingDeleteStore,
 );
 
@@ -113,21 +123,22 @@ AppBootstrap testAppWithOpener(
   DbOpener opener, {
   ReferencePack? pack,
   Future<FoodLibraryRepository> Function()? openFoodLibrary,
-  NotificationScheduler? notificationScheduler,
-  BackupFileProvider? backupFileProvider,
+  NotificationService? notifications,
+  BackupFileService? backupFiles,
   GoogleAuth? googleAuth,
-  BackupProvider? driveBackupProvider,
+  DriveBackupFiles? driveBackupFiles,
   DrivePendingDeleteStore? drivePendingDeleteStore,
 }) => AppBootstrap(
   pack: pack ?? testPack,
   journalDb: DriftJournalDbService(opener),
   openFoodLibrary: openFoodLibrary,
-  ocrEngine: FakeOcrEngine(),
+  ocr: FakeOcrService(),
+  labelAi: FakeLabelAiService(),
   barcodeService: FakeBarcodeService(),
-  notificationScheduler: notificationScheduler ?? FakeNotificationScheduler(),
-  backupFileProvider: backupFileProvider ?? FakeBackupFileProvider(),
+  notifications: notifications ?? FakeNotificationService(),
+  backupFiles: backupFiles ?? FakeBackupFileService(),
   googleAuth: googleAuth ?? FakeGoogleAuth(),
-  driveBackupProvider: driveBackupProvider ?? FakeBackupProvider(),
+  driveBackupFiles: driveBackupFiles ?? FakeDriveBackupFiles(),
   drivePendingDeleteStore: drivePendingDeleteStore ?? InMemoryDrivePendingDeleteStore(),
 );
 
@@ -380,10 +391,7 @@ ProfileScreen testProfileScreen(AppBootstrap state) {
 
 /// Màn Nhắc giờ, ViewModel đọc repository và bộ nhắc giờ của [state]; tự hủy sau test.
 NotificationSettingsScreen testNotificationSettingsScreen(AppBootstrap state) {
-  final vm = NotificationSettingsViewModel(
-    settings: state.settingsRepository,
-    notifications: state.notificationScheduler,
-  );
+  final vm = NotificationSettingsViewModel(settings: state.settingsRepository, notifications: state.notifications);
   addTearDown(vm.dispose);
   return NotificationSettingsScreen(viewModel: vm);
 }
@@ -413,7 +421,8 @@ ScanProductScreen testScanProductScreen(AppBootstrap state) {
     supplements: state.supplementRepository,
     dsld: state.dsldRepository,
     settings: state.settingsRepository,
-    ocr: state.ocrEngine,
+    ocr: state.ocr,
+    labelAi: state.labelAi,
     barcode: state.barcodeService,
     pack: state.pack,
   );

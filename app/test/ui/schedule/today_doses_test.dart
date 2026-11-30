@@ -47,7 +47,7 @@ class _Fakes {
   ));
   final journalDay = FakeJournalDayRepository();
   final doses = FakeSupplementDoseRepository();
-  final notifications = FakeNotificationScheduler();
+  final notifications = FakeNotificationService();
 
   TodayDosesViewModel todayDoses() {
     final vm = TodayDosesViewModel(
