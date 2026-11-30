@@ -220,6 +220,20 @@ jobs:
       - name: Test app (gồm golden, chỉ chạy trên Linux)
         working-directory: app
         run: flutter test
+      - name: Khuôn tính năng mới sinh mã sạch (tools/new_feature.dart, PR 8)
+        run: |
+          dart run tools/new_feature.dart ci_sample CiSample
+          cd app
+          flutter gen-l10n
+          dart format --output=none --set-exit-if-changed lib test testing
+          flutter analyze
+          flutter test test/ui/ci_sample test/architecture_rules_test.dart
+          cd ..
+          git checkout -- app/lib/l10n
+          rm -rf app/lib/ui/ci_sample app/test/ui/ci_sample app/lib/data/repositories/ci_sample_repository.dart \
+            app/testing/fakes/fake_ci_sample_repository.dart
+          git status --porcelain
+          test -z "$(git status --porcelain)"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

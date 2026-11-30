@@ -105,6 +105,8 @@ cd packages/platform_bridge && flutter analyze && flutter test   # khung: plugin
 # Sửa pigeon/messages.dart thì sinh lại: dart run pigeon --input pigeon/messages.dart && dart format lib/src/messages.g.dart
 # Kênh riêng của app (nhắc giờ, AI nhãn): sửa app/pigeons/messages.dart rồi (trong app/) dart run pigeon --input pigeons/messages.dart && dart format lib/platform/messages.g.dart
 # Chuỗi mới của app vào app/lib/l10n/app_vi.arb rồi (trong app/) flutter gen-l10n && dart format lib/l10n (mã sinh commit; CI sinh lại và so)
+# Khung tính năng mới (repository + bản giả, ViewModel, màn, test, chuỗi ARB; không ghi đè; in các bước còn lại)
+dart run tools/new_feature.dart <thư_mục_tính_năng> <TênPascal>
 
 # App (flavor mặc định là dev: app id vn.wholewell.app.dev, "WholeWell Dev", dữ liệu riêng)
 cd app && flutter analyze && flutter test && flutter run
