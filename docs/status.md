@@ -350,11 +350,14 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `ui/common/common_widgets.dart` (nút chọn bữa, nhãn "ước tính", lưu ý lịch, thẻ "Bạn có biết", khung các bước, hộp thoại gõ XÓA, snack ghi nước, ngày ngắn), phản hồi sau khi ghi món, bảng Ghi, vòng năng lượng, ô nhập hồ sơ cơ thể (lời nhắn kiểm tra thành `BodyMeasureMessage`), tiêu đề Chính sách quyền riêng tư: chữ vào ARB (85 chuỗi mới, dùng lại khóa sẵn có khi trùng chữ).
     - Test kiểm toán mới: `lib/ui` không có chuỗi tiếng Việt viết cứng, trừ 2 giá trị ghi vào CSDL (đơn vị khẩu phần trên nhãn, tên mặc định của lần uống); danh sách chỉ được giảm.
     - Hết giai đoạn 6 của refactor-plan.
-65. **Interface nền tảng cũ thành service (PR 6.10, hạ tầng, không đổi giao diện)** (nhánh `refactor/platform-services`), việc tồn của PR 4a, 4b, 5a-2:
+65. **Interface nền tảng cũ thành service (PR 6.10, hạ tầng, không đổi giao diện)** ([PR #92](https://github.com/anhdt9/wholewell-app/pull/92) đã gộp ngày 30/11/2026, [CI qua cả 8 nhóm](https://github.com/anhdt9/wholewell-app/actions/runs/46355844319)), việc tồn của PR 4a, 4b, 5a-2:
     - `NotificationScheduler` → `NotificationService` (`PigeonNotificationService`, `FakeNotificationService`); `OcrEngine` → `OcrService` (`MlKitOcrService`, `FakeOcrService`), bỏ phần AI nhãn khỏi OCR: `ScanProductViewModel` nhận thẳng `LabelAiService`; `BackupFileProvider` → `BackupFileService` (`PlatformBridgeBackupFileService`, `FakeBackupFileService`). Tất cả ở `lib/data/services/`.
     - Phần trong của `DriveService` sang `lib/data/services/drive/`: `GoogleAuth` (`GoogleSignInAuth`, `FakeGoogleAuth`), `BackupProvider` đổi tên `DriveBackupFiles` (`GoogleDriveBackupFiles`, `FakeDriveBackupFiles`), `DrivePendingDeleteStore`.
     - `lib/platform/` chỉ còn `AndroidDbKeyStore` (khóa CSDL qua `platform_bridge`), `BundledDbAssetStore`, `PerfProbe` và mã Pigeon của app. `AppBootstrap` và test helper đổi tên tham số theo service (`notifications`, `ocr`, `labelAi`, `backupFiles`, `driveBackupFiles`).
     - Test mới: gợi ý của AI trên máy qua `LabelAiService` được đối chiếu với chữ trên ảnh (`test/ui/supplements/scan_and_confirm_test.dart`).
+    - Sau khi gộp, cài đè bản dev trên máy ảo Android 15. Nhắc giờ mở hộp xin quyền Android. Đóng hộp thì app báo chưa có quyền. Đã tắt lại nhắc giờ như trước khi thử.
+    - Sao lưu tệp: lưu được tệp mã hóa trong Downloads, thời điểm sao lưu cập nhật. Màn Khôi phục chọn và đọc lại đúng tệp. Đã xóa tệp thử. Google Drive: nút “Tiếp tục với Google” chỉ bật khi đánh dấu đồng ý. Chưa thử đăng nhập và truyền dữ liệu với tài khoản thật trên máy ảo.
+    - Chạy lại 36 test liên quan đến quét nhãn, nhắc giờ và sao lưu, tất cả đều qua. Quét nhãn/OCR và gợi ý AI dùng dữ liệu giả trong test vì màn Thêm sản phẩm tự mở camera trên Android. Còn thử trên S24 và đo hiệu năng giai đoạn 7.
 
 ## Để sau MVP (giai đoạn 2)
 
