@@ -34,7 +34,6 @@ class TodayDosesScreen extends StatelessWidget {
           if (!vm.loaded) return const SizedBox.shrink();
           if (vm.schedules.isEmpty) return EmptyState(icon: LucideIcons.clock, message: l10n.todayDosesEmpty);
           final times = vm.times;
-          final notices = vm.noticesByTime;
           final now = vm.now;
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -44,7 +43,6 @@ class TodayDosesScreen extends StatelessWidget {
                   viewModel: vm,
                   timeOfDay: times[ti],
                   schedules: vm.schedulesAt(times[ti]),
-                  notices: notices[times[ti]] ?? const [],
                   now: now,
                   isLastSlot: ti == times.length - 1,
                 ),
@@ -60,7 +58,6 @@ class _TimelineSlotGroup extends StatelessWidget {
   final TodayDosesViewModel viewModel;
   final int timeOfDay;
   final List<Schedule> schedules;
-  final List<String> notices;
   final DateTime now;
   final bool isLastSlot;
 
@@ -68,7 +65,6 @@ class _TimelineSlotGroup extends StatelessWidget {
     required this.viewModel,
     required this.timeOfDay,
     required this.schedules,
-    required this.notices,
     required this.now,
     required this.isLastSlot,
   });
@@ -164,7 +160,6 @@ class _TimelineSlotGroup extends StatelessWidget {
                       ],
                     ),
                   ),
-                  for (final msg in notices) ...[const SizedBox(height: AppSpacing.sm), SafetyNote(message: msg)],
                 ],
               ),
             ),

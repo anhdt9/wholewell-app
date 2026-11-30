@@ -25,6 +25,7 @@ abstract final class WholeWellPalette {
     warningContainer: Color(0xFFFFF4E0),
     onWarningContainer: Color(0xFF5E3A00),
     warningBorder: Color(0xFFE6B86A),
+    danger: Color(0xFFC62828),
   );
 
   static const dark = DsColors(
@@ -40,6 +41,7 @@ abstract final class WholeWellPalette {
     warningContainer: Color(0xFF3A2B12),
     onWarningContainer: Color(0xFFFFDCA8),
     warningBorder: Color(0xFF8A6424),
+    danger: Color(0xFFFF5449),
   );
 
   static const palette = DsPalette(light: light, dark: dark, seedLight: Color(0xFF1B6B5C), seedDark: Color(0xFF5FD4BE));
@@ -68,6 +70,7 @@ class WholeWellColors {
   Color get warningContainer => ds.warningContainer;
   Color get onWarningContainer => ds.onWarningContainer;
   Color get warningBorder => ds.warningBorder;
+  Color get danger => ds.danger;
 }
 
 extension WholeWellThemeContext on BuildContext {

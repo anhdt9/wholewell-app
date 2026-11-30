@@ -2180,8 +2180,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todaySugarHeader => 'Đường bổ sung';
 
   @override
-  String todaySugarTotal(String grams, int pct) {
-    return '$grams g hôm nay · ~$pct%';
+  String todaySugarTotal(String grams) {
+    return '$grams g hôm nay';
   }
 
   @override
@@ -2610,4 +2610,39 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayBackToToday => 'Về ngày hôm nay';
+
+  @override
+  String get addedSugarName => 'Đường bổ sung';
+
+  @override
+  String todayUlAmount(String amount, String unit) {
+    return '$amount $unit';
+  }
+
+  @override
+  String todayUlLimitPart(String ul, String unit) {
+    return 'Giới hạn $ul $unit · ';
+  }
+
+  @override
+  String todayUlExcessPart(String excess, String unit, int pct) {
+    return 'vượt $excess $unit ($pct%)';
+  }
+
+  @override
+  String get todayUlSeeDetail => 'Xem chi tiết';
+
+  @override
+  String get todayWaterNoneDay => 'Chưa ghi nước';
+
+  @override
+  String get todayNoFoodDay => 'Chưa ghi bữa ăn nào.';
+
+  @override
+  String todaySugarTotalDay(String grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get todayFilterOverLimit => 'Vượt giới hạn an toàn';
 }

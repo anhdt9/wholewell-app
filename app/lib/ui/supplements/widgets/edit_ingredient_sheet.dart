@@ -127,6 +127,10 @@ class _EditIngredientSheetState extends State<EditIngredientSheet> {
                           child: Text(d.nameVi, overflow: TextOverflow.ellipsis),
                         ),
                       DropdownMenuItem(
+                        value: addedSugarId,
+                        child: Text(l10n.addedSugarName, overflow: TextOverflow.ellipsis),
+                      ),
+                      DropdownMenuItem(
                         value: '__free__',
                         child: Text(l10n.otherNutrientOption, overflow: TextOverflow.ellipsis),
                       ),

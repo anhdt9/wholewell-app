@@ -393,7 +393,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Thẻ vượt giới hạn liệt kê một chất tới 3 lần (hôm nay, trung bình 7 ngày, theo lịch hằng ngày); dòng theo lịch ghi giống dòng hôm nay.
       - Florua, clorua hiện "0 / … · 0%" khi thư viện món không có số liệu chất đó.
 
-70. **Gọn màn Hôm nay: cảnh báo, năng lượng, tỷ lệ đạm béo carb, đường bổ sung** ([PR #98](https://github.com/anhdt9/wholewell-app/pull/98), nhánh `docs/today-warnings-and-energy`; đặc tả và thiết kế **đã duyệt** 30/11/2026): [đặc tả](specs/today-warnings-and-energy.md), [thiết kế](design/today-warnings-and-energy.md). Quyết định của chủ dự án 30/11/2026:
+70. **Gọn màn Hôm nay: cảnh báo, năng lượng, tỷ lệ đạm béo carb, đường bổ sung** ([PR #98](https://github.com/anhdt9/wholewell-app/pull/98) **đã gộp** 30/11/2026, CI qua; đặc tả và thiết kế đã duyệt): [đặc tả](specs/today-warnings-and-energy.md), [thiết kế](design/today-warnings-and-energy.md). Quyết định của chủ dự án 30/11/2026:
     - thẻ vượt giới hạn chỉ hiện tổng trong ngày, mỗi chất một dòng (không hiện cờ 7 ngày, theo lịch ở thẻ này);
     - lưu ý lịch: mỗi quy tắc một mục, xem trước một mục, mở rộng/thu gọn;
     - vòng năng lượng: phần vượt mục tiêu tông cảnh báo hổ phách kèm chữ;
@@ -404,6 +404,23 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - đang xem ngày khác, chạm tiêu đề "Hôm nay" để về hôm nay.
     - danh sách vi chất: bỏ đường kẻ ngang giữa các chất.
     - **Code** (cùng PR): `TodayViewModel.ulFlags` chỉ cờ trong ngày, xếp theo % vượt; `ScheduleSafetyUseCase.group` gộp lưu ý theo quy tắc; `CollapsibleScheduleNote` xem trước 1 mục, Xem thêm/Thu gọn; `EnergyArcGauge` vẽ phần vượt bằng `warningBorder` kèm "Hơn mục tiêu {x} kcal"; `MacroShareBar` (đặc, sọc, chấm) thay ba `TargetRangeBar` ở Hôm nay; "bột đường" thành "Carb" ở ARB và gói dữ liệu (chỉ đổi chữ, fixtures không đổi); đường bổ sung một dòng gom các bữa vượt; bỏ nút nước nhanh, thẻ Nước lên trên thẻ Lần uống tới; chạm tiêu đề "Hôm nay" về hôm nay; bỏ đường kẻ ở danh sách vi chất. Test app 324 qua, `health_engine` 316 qua; thêm golden vòng vượt mục tiêu và thanh chồng.
+
+71. **Đợt sửa lỗi giao diện 1** (nhánh `fix/ui-batch-1`; đặc tả và thiết kế **đã duyệt** 30/11/2026): [đặc tả](specs/ui-fixes-batch-1.md), [thiết kế](design/ui-fixes-batch-1.md).
+    - Lần uống hôm nay: bỏ lưu ý lịch (lặp ở từng giờ); lưu ý còn ở thẻ Hôm nay, Đặt lịch uống, Chi tiết sản phẩm.
+    - Thanh thực phẩm/bổ sung của vi chất: bỏ khe hở giữa hai nguồn; vạch mốc mức khuyến nghị nhô lên/xuống 3 px.
+    - Thẻ Đường bổ sung: bỏ phần trăm năng lượng ("~0%"), chỉ còn "{x} g hôm nay".
+    - Đường bổ sung tính từ mọi nguồn: sản phẩm bổ sung khai được "Đường bổ sung (g)" (nhập tay, đọc nhãn, DSLD "Added Sugars"); cộng vào tổng trong ngày, không vào giới hạn mỗi bữa.
+    - **Code:**
+      - `TodayDosesViewModel` bỏ `noticesByTime`.
+      - `TwoSegmentProgressBar` (`design_system`): bỏ khe hở; vạch mốc màu `onSurface`, cao hơn thanh 3 px mỗi bên; widget cao thêm 6 px.
+      - `todaySugarTotal` bỏ tham số phần trăm.
+      - Mã `addedSugarId` (`domain/added_sugar.dart`) dùng ở `doseLinesFromIngredients`, `SupplementIngredientHelper`, bộ đọc nhãn, DSLD, Sửa thành phần (mục "Đường bổ sung", chỉ g). Lần uống thêm không theo sản phẩm bỏ qua chất ngoài gói.
+      - Mục 5: thanh vi chất vượt giới hạn có viền và chữ số đỏ (`colorScheme.error`); vạch mốc luôn trắng, chế độ sáng có viền mảnh.
+      - Mục 6: thẻ vượt giới hạn chỉ hiện chất vừa vượt gần nhất (`latestUlCrossing`, dùng `checkUlDay` của engine trên từng phần đầu nhật ký theo giờ), nền đỏ; tính mọi nguồn thì không ghi phạm vi, phạm vi khác vẫn ghi.
+      - Thẻ vượt giới hạn thiết kế lại: vạch đỏ cạnh trái; tên chất và lượng (đỏ); dòng giới hạn/vượt; lời khuyên xám; nút "Xem chi tiết". Màu đỏ là vai trò mới `DsColors.danger` (sáng #C62828, tối #FF5449).
+      - Mục 7: xem ngày khác thì chữ ngày trên thanh mờ, không có thẻ vượt giới hạn, các thẻ không ghi "hôm nay".
+      - Mục 8: lọc "Vượt giới hạn an toàn" ở danh sách vi chất.
+      - Engine, gói dữ liệu, fixtures không đổi.
 
 ## Để sau MVP (giai đoạn 2)
 

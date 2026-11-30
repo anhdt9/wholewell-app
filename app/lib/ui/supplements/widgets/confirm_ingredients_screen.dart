@@ -170,7 +170,9 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
     final t = Theme.of(context).textTheme;
     final pack = _vm.pack;
     final def = l.nutrientId == null ? null : pack.nutrients[l.nutrientId!];
-    final title = def?.nameVi ?? (l.freeName ?? l10n.ingredientNotChosen);
+    final title = l.nutrientId != null
+        ? l10n.ingredientNutrientName(pack, l.nutrientId!)
+        : (l.freeName ?? l10n.ingredientNotChosen);
     final reason = _vm.reviewReason(l);
     final unit = l.labelUnit;
 

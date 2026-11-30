@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import '../domain/added_sugar.dart';
 import '../l10n/app_localizations.dart';
 
 export '../domain/expiry_month.dart';
@@ -9,6 +10,10 @@ export '../domain/number_format.dart';
 
 /// Nhãn dùng chung, chữ lấy từ ARB (`app_vi.arb`). Dùng lời thường, không hiện tên viết tắt của chuẩn.
 extension SharedLabels on AppLocalizations {
+  /// Tên chất của một dòng thành phần: chất trong gói dữ liệu, hoặc đường bổ sung (không thuộc gói).
+  String ingredientNutrientName(ReferencePack pack, String nutrientId) =>
+      isAddedSugar(nutrientId) ? addedSugarName : (pack.nutrients[nutrientId]?.nameVi ?? nutrientId);
+
   String activityLevel(ActivityLevel l) => switch (l) {
     ActivityLevel.inactive => activityInactive,
     ActivityLevel.lowActive => activityLowActive,

@@ -59,9 +59,17 @@ void main() {
     expect(find.textContaining('Hôm nay,'), findsNothing);
     expect(find.ancestor(of: title, matching: find.byType(InkWell)), findsOneWidget);
 
+    // Ngày khác hôm nay: chữ ngày trên thanh màu mờ (ui-fixes-batch-1, mục 7).
+    final cs = Theme.of(tester.element(title)).colorScheme;
+    final pillText = tester.widget<Text>(
+      find.textContaining('Hôm qua,').evaluate().isEmpty ? find.textContaining('/') : find.textContaining('Hôm qua,'),
+    );
+    expect(pillText.style?.color, cs.onSurfaceVariant);
+
     await tester.tap(title);
     await tester.pumpAndSettle();
     expect(find.textContaining('Hôm nay,'), findsOneWidget);
+    expect(tester.widget<Text>(find.textContaining('Hôm nay,')).style?.color, cs.onSurface);
     expect(tester.takeException(), isNull);
   });
 

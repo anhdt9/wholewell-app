@@ -13,6 +13,7 @@ import 'package:wholewell/data/repositories/supplement_dose_repository.dart';
 import 'package:wholewell/ui/schedule/view_models/reminder_confirm_view_model.dart';
 import 'package:wholewell/ui/schedule/view_models/today_doses_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/reminder_confirm_sheet.dart';
+import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
 
 import '../../../testing/fakes/fake_journal_day_repository.dart';
@@ -247,5 +248,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(f.doses.calls, ['take:1:$_today:08:30:ask']);
     expect(f.notifications.ulAlertCount, 1);
+  });
+
+  testWidgets('màn: không hiện lưu ý lịch dưới từng giờ (đợt sửa lỗi 1, mục 1)', (tester) async {
+    const calcium = ProductIngredient(
+      id: 1,
+      productId: 5,
+      nutrientId: 'calcium',
+      freeName: null,
+      form: 'unknown',
+      amountPerServing: 600,
+      unit: 'mg',
+      labelAmount: 600,
+      labelUnit: 'mg',
+      isCompound: false,
+      origin: IngredientOrigin.manual,
+      confirmed: true,
+    );
+    final f = _Fakes();
+    final vm = TodayDosesViewModel(
+      schedules: f.schedules,
+      supplements: FakeSupplementRepository((
+        products: [_summary(_zinc), _summary(_vitC)],
+        ingredients: const {
+          5: [calcium],
+        },
+      )),
+      settings: FakeSettingsRepository(SettingsData.empty),
+      journalDay: f.journalDay,
+      doses: f.doses,
+      pack: testPack,
+      now: () => _now,
+    );
+    addTearDown(vm.dispose);
+    f.schedules.setDay(_today, (schedules: [_at(1, 5, 480), _at(2, 4, 480)], occurrences: const []));
+    await pumpScreen(tester, TodayDosesScreen(viewModel: vm));
+    expect(find.textContaining('Vitamin C'), findsWidgets);
+    expect(find.byType(SafetyNote), findsNothing);
+    expect(find.textContaining('Canxi'), findsNothing);
   });
 }

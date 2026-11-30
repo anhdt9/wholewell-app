@@ -16,6 +16,7 @@ class DsColors extends ThemeExtension<DsColors> {
     required this.warningContainer,
     required this.onWarningContainer,
     required this.warningBorder,
+    required this.danger,
   });
 
   final Color scaffoldBackground;
@@ -37,6 +38,9 @@ class DsColors extends ThemeExtension<DsColors> {
   final Color onWarningContainer;
   final Color warningBorder;
 
+  /// Đỏ cho dữ liệu vượt giới hạn an toàn (viền, chữ); đủ tương phản trên nền thẻ.
+  final Color danger;
+
   @override
   DsColors copyWith({
     Color? scaffoldBackground,
@@ -51,6 +55,7 @@ class DsColors extends ThemeExtension<DsColors> {
     Color? warningContainer,
     Color? onWarningContainer,
     Color? warningBorder,
+    Color? danger,
   }) => DsColors(
     scaffoldBackground: scaffoldBackground ?? this.scaffoldBackground,
     cardSurface: cardSurface ?? this.cardSurface,
@@ -64,6 +69,7 @@ class DsColors extends ThemeExtension<DsColors> {
     warningContainer: warningContainer ?? this.warningContainer,
     onWarningContainer: onWarningContainer ?? this.onWarningContainer,
     warningBorder: warningBorder ?? this.warningBorder,
+    danger: danger ?? this.danger,
   );
 
   @override
@@ -83,6 +89,7 @@ class DsColors extends ThemeExtension<DsColors> {
       warningContainer: l(warningContainer, other.warningContainer),
       onWarningContainer: l(onWarningContainer, other.onWarningContainer),
       warningBorder: l(warningBorder, other.warningBorder),
+      danger: l(danger, other.danger),
     );
   }
 }

@@ -18,7 +18,6 @@ import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/schedule_phase.dart';
-import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import 'scheduled_dose_actions.dart';
 
 export '../../../domain/schedule_phase.dart';
@@ -34,7 +33,6 @@ class TodayDosesViewModel extends ChangeNotifier {
     required this.pack,
     DateTime Function()? now,
   }) : _now = now ?? (() => clock.now()),
-       _safety = ScheduleSafetyUseCase(pack),
        actions = ScheduledDoseActions(doses: doses, journalDay: journalDay),
        skip = Command1(schedules.skipOccurrence),
        clearSkip = Command1(schedules.clearOccurrence) {
@@ -47,7 +45,6 @@ class TodayDosesViewModel extends ChangeNotifier {
   }
 
   final DateTime Function() _now;
-  final ScheduleSafetyUseCase _safety;
   final ReferencePack pack;
 
   /// Ghi lần uống và hoàn tác.
@@ -105,19 +102,6 @@ class TodayDosesViewModel extends ChangeNotifier {
 
   ScheduleWindowPhase phaseOf(Schedule s, DateTime now) =>
       classifySchedulePhase(schedule: s, scheduleDay: day, now: now, occurrence: occurrenceOf(s));
-
-  /// Lưu ý (không gồm gợi ý) theo lịch hôm nay, theo giờ.
-  Map<int, List<String>> get noticesByTime {
-    final out = <int, List<String>>{};
-    for (final n in _safety.notices(
-      schedules: schedules,
-      ingredients: _catalog.value.ingredients,
-      dayTimes: _settings.value.dayTimes,
-    )) {
-      if (n.severity == 'notice') (out[n.timeOfDay] ??= []).add(n.messageVi);
-    }
-    return out;
-  }
 
   @override
   void dispose() {
