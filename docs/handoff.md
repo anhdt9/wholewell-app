@@ -42,7 +42,7 @@ App cũng quản lý kho và lịch uống bổ sung, và cảnh báo khi vượ
   | `BackupFileProvider` | `BackupFileService` |
   | `GoogleAuth`, `BackupProvider`, `DrivePendingDeleteStore` | chuyển vào `data/services/drive/`; `BackupProvider` đổi tên `DriveBackupFiles` |
 
-  Sau khi gộp, đã thử nhắc giờ, lưu và chọn lại tệp sao lưu, màn đồng ý Google Drive trên máy ảo Android 15. Quét nhãn dùng test với dữ liệu giả. Kết quả chi tiết ở [status.md, mục 65](status.md).
+  Trên máy ảo Android 15, đã thử nhắc giờ, khôi phục tệp với mã sai và mã đúng, màn đồng ý Drive, đổi ngày, Chi tiết chất và các màn cài đặt. Khi từ chối quyền camera ở Thêm sản phẩm, khung quét còn hiện lỗi bằng tiếng Anh. Tìm theo tên vẫn hoạt động. Kết quả chi tiết ở [status.md, mục 65](status.md).
 - **Còn thử tay trên máy thật:**
   - status.md việc 1: mở app trước lần mở khóa đầu sau khởi động lại; đổi hoặc xóa khóa màn hình; 2 năm dữ liệu;
   - việc 19: kiểm thử trực quan, chụp ảnh Store;
