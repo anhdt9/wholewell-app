@@ -400,6 +400,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - tỷ lệ: một thanh chồng; "bột đường" đổi thành "Carb";
     - đường bổ sung: giữ 10 g mỗi bữa, dòng cảnh báo gom các bữa vượt;
     - bỏ dòng chú thích dưới "Vitamin và khoáng chất", giữ nhãn "(ước tính)".
+    - thẻ Nước uống: bỏ nút "+{ml} ml", chuyển lên dưới thẻ Lưu ý lịch, trên thẻ Lần uống tới.
 
 ## Để sau MVP (giai đoạn 2)
 

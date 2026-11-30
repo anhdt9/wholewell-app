@@ -12,7 +12,8 @@ Màn Hôm nay khó đọc khi dữ liệu nhiều, có sáu chỗ:
 - vòng năng lượng trông y như nhau dù nạp bằng hay gấp ba mục tiêu;
 - ba thanh đạm, béo, bột đường khó hiểu;
 - thẻ đường bổ sung chỉ nói về một bữa;
-- dòng chú thích dưới "Vitamin và khoáng chất" thừa.
+- dòng chú thích dưới "Vitamin và khoáng chất" thừa;
+- thẻ Nước uống nằm sâu dưới màn và có nút "+{ml} ml" dễ chạm nhầm.
 
 Sau thay đổi, người dùng đọc nhanh được:
 - chất nào vượt giới hạn hôm nay;
@@ -34,6 +35,7 @@ Sau thay đổi, người dùng đọc nhanh được:
 4. **Tên nhóm carbohydrate:** "Carb", thay cho "bột đường".
 5. **Đường bổ sung:** giữ giới hạn 10 g mỗi bữa theo nguồn, chỉ đổi cách hiện.
 6. **Dòng chú thích dưới "Vitamin và khoáng chất":** bỏ. Giữ nhãn "(ước tính)" cạnh tên chất.
+7. **Thẻ Nước uống:** bỏ nút thêm nhanh "+{ml} ml". Chuyển thẻ lên ngay dưới thẻ Lưu ý lịch, trên thẻ Lần uống tới.
 
 ## Ràng buộc
 
@@ -129,6 +131,24 @@ Không thêm số hay quy tắc mới:
   Xóa hai chuỗi khỏi ARB nếu không còn chỗ dùng.
 - Nhãn "(ước tính)" cạnh tên chất giữ nguyên. Câu giải thích vẫn ở Chi tiết chất (`nutrientEstimateNote`).
 
+### 7. Thẻ Nước uống: bỏ nút thêm nhanh, chuyển lên trên
+
+- **Bỏ nút "+{ml} ml":**
+  - bỏ khỏi thẻ, cùng thông báo nhỏ "Đã ghi {ml} ml nước · Hoàn tác" của nút;
+  - bỏ hàm thêm nhanh ở `TodayViewModel`, cùng chuỗi ARB không còn dùng;
+  - `lastWaterMl` của journal giữ nguyên, vì màn Ghi nước còn dùng.
+- **Ghi nước:**
+  - chạm thẻ: mở màn Ghi nước như hiện tại;
+  - hoặc dùng nút Ghi → Nước.
+  - Cả hai cách trong 3 lần chạm (chạm thẻ → chọn lượng → Lưu).
+- **Vị trí thẻ trong danh sách Hôm nay:**
+  - sau thẻ vượt giới hạn, dòng thận trọng, thẻ xóa bản Drive đang chờ, thẻ Lưu ý lịch và thẻ tuổi tự cập nhật (nếu có);
+  - trước thẻ Lần uống tới.
+
+  Xem ngày cũ thì không có thẻ Lần uống tới; thẻ Nước vẫn ở vị trí đó.
+- **Nội dung thẻ:** giữ biểu tượng, "Nước uống", "Đã uống {ml} ml" / "Chưa ghi nước hôm nay". Cả thẻ là vùng chạm, cao từ 48 dp, có mũi tên › ở cuối để báo chạm được.
+- **Làm mới:** giữ cách làm mới riêng của thẻ (`waterChanges`, PR 7a).
+
 ### Lỗi và biên
 
 - **Xem ngày cũ:** thẻ vượt giới hạn hiện cờ trong ngày của ngày đó.
@@ -153,6 +173,7 @@ Không thêm số hay quy tắc mới:
 - [ ] Không còn chữ "bột đường" trong ARB; giao diện dùng "Carb" (test kiểm ARB).
 - [ ] Đường bổ sung: hai bữa vượt thì có một dòng gom cả hai bữa. Không bữa nào vượt thì không có dòng (test màn).
 - [ ] Hôm nay không còn dòng chú thích vi chất, ở cả chế độ thường và thận trọng. Chi tiết của chất ước tính vẫn có câu giải thích (test màn).
+- [ ] Thẻ Nước không còn nút "+{ml} ml". Chạm thẻ mở Ghi nước. Thẻ nằm ngay trước thẻ Lần uống tới và sau thẻ Lưu ý lịch (test màn theo thứ tự). Ghi nước ở màn Ghi nước vẫn cập nhật thẻ (giữ test cũ).
 - [ ] Kết quả engine không đổi: fixtures và test engine giữ nguyên.
 
 ## Ngoài phạm vi

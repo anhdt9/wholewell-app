@@ -28,7 +28,7 @@ flowchart LR
 
 | Màn | Mục đích | Vào từ | Ra tới |
 |---|---|---|---|
-| Hôm nay (đổi 6 phần) | Đọc nhanh cảnh báo, lưu ý, năng lượng, tỷ lệ, đường bổ sung | Tab Hôm nay | Chi tiết chất |
+| Hôm nay (đổi 7 phần) | Đọc nhanh cảnh báo, lưu ý, năng lượng, tỷ lệ, đường bổ sung | Tab Hôm nay | Chi tiết chất |
 
 Không thêm màn mới. Các màn khác chỉ đổi chữ "bột đường" thành "Carb".
 
@@ -162,6 +162,33 @@ khuyến nghị chính thức.
 - **Bỏ dòng chú thích:** cả chế độ thường và chế độ thận trọng.
 - **Giữ nhãn "(ước tính)"** cạnh tên chất. Câu giải thích nằm ở Chi tiết chất.
 
+### Thẻ Nước uống và thứ tự thẻ
+
+```
+Thứ tự thẻ ở Hôm nay (từ trên xuống)
+┌──────────────────────────────────┐
+│ ⚠ Vượt giới hạn an toàn          │  (nếu có)
+│ ⓘ Lưu ý lịch                     │  (nếu có)
+│ ┌──────────────────────────────┐ │
+│ │ 💧 Nước uống               › │ │  ← chuyển lên đây
+│ │    Đã uống 3.600 ml          │ │
+│ └──────────────────────────────┘ │
+│ Lần uống 19:15 · Sản phẩm thử 7  │  (hôm nay, nếu có lịch)
+│ Năng lượng                       │
+│ Năng lượng đến từ                │
+│ Đường bổ sung                    │
+│ Vitamin và khoáng chất           │
+└──────────────────────────────────┘
+```
+
+- **Bỏ nút "+{ml} ml"** và thông báo "Đã ghi … · Hoàn tác" của nút.
+- **Chạm cả thẻ** mở Ghi nước. Mũi tên › cuối thẻ báo chạm được.
+- **Vị trí:**
+  - dòng thận trọng, thẻ xóa bản Drive đang chờ và thẻ tuổi tự cập nhật vẫn ở trên thẻ Nước;
+  - xem ngày cũ thì thẻ Nước vẫn ở vị trí này;
+  - thẻ gợi ý lúc chưa ghi gì giữ vị trí cũ, ngay dưới thẻ Lần uống tới.
+- **Trình đọc màn hình:** "Nước uống, đã uống {ml} mililit, nút, mở Ghi nước".
+
 ## Trạng thái
 
 | Thẻ | Trống | Đang xử lý | Lỗi | Cảnh báo |
@@ -170,6 +197,7 @@ khuyến nghị chính thức.
 | Lưu ý lịch | Không có lưu ý: không hiện thẻ | – | – | Không phải cờ vượt, màu trung tính |
 | Vòng năng lượng | Chưa có món: 0 / mục tiêu, không có dòng "Hơn mục tiêu" | Như hiện tại | Như hiện tại | Vượt mục tiêu: tông cảnh báo kèm chữ |
 | Tỷ lệ | Chưa có món: không vẽ thanh, giữ chữ trống hiện tại | Như hiện tại | Như hiện tại | Không dùng màu cảnh báo |
+| Nước uống | "Chưa ghi nước hôm nay" | Như hiện tại | Như hiện tại | Không có |
 | Đường bổ sung | Chưa có món: như hiện tại | Như hiện tại | Như hiện tại | Có bữa vượt: dòng gom |
 
 ## Nội dung chữ
