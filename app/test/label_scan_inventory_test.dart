@@ -212,7 +212,7 @@ void main() {
   });
 
   group('Luồng Việc 5: 4 tab, OCR giả lập, mã vạch, kho và cảnh báo', () {
-    Future<AppBootstrap> makeReadyState({required FakeOcrEngine ocr, required FakeBarcodeService scanner}) async {
+    Future<AppBootstrap> makeReadyState({required FakeOcrService ocr, required FakeBarcodeService scanner}) async {
       final repo = InMemoryJournalRepository();
       await repo.saveProfileWithCaution(
         const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.inactive),
@@ -220,7 +220,7 @@ void main() {
       );
       await repo.saveHideCalories(false);
       await repo.saveOnboardingStep(OnboardingStep.done);
-      final state = testApp(pack: pack, repo: repo, ocrEngine: ocr, barcodeService: scanner);
+      final state = testApp(pack: pack, repo: repo, ocr: ocr, barcodeService: scanner);
       await state.start();
       return state;
     }
@@ -228,7 +228,7 @@ void main() {
     testWidgets('quét mã vạch, từ chối camera -> thư viện OCR, cảnh báo mg/µg, xác nhận từng dòng, lưu và quét lại', (
       tester,
     ) async {
-      final ocr = FakeOcrEngine(
+      final ocr = FakeOcrService(
         nextCaptureResult: const OcrImagePickResult(permissionDenied: true),
         nextGalleryResult: const OcrImagePickResult(paths: ['/fake/label.jpg']),
         nextOcrResult: const OcrLabelResult(lines: ['Vitamin D3 25 mg', 'Calcium carbonate 1250 mg']),
@@ -316,7 +316,7 @@ void main() {
     });
 
     testWidgets('hộp hết hạn hỏi Trừ/Không trừ, vừa shortfall vừa vượt UL chỉ hiện 1 bảng cảnh báo', (tester) async {
-      final ocr = FakeOcrEngine();
+      final ocr = FakeOcrService();
       final scanner = FakeBarcodeService();
       final state = await makeReadyState(ocr: ocr, scanner: scanner);
 
@@ -376,7 +376,7 @@ void main() {
     });
 
     testWidgets('sửa lần uống Ghi một lần giữ tên mới và khôi phục dạng Vitamin A/E', (tester) async {
-      final state = await makeReadyState(ocr: FakeOcrEngine(), scanner: FakeBarcodeService());
+      final state = await makeReadyState(ocr: FakeOcrService(), scanner: FakeBarcodeService());
       await state.supplementDoseRepository
           .recordDose(
             name: 'Viên cũ',
@@ -426,7 +426,7 @@ void main() {
     });
 
     testWidgets('OCR đọc nhầm đơn vị (Folate 400 mg) không crash đỏ và cho phép sửa sang µg', (tester) async {
-      final ocr = FakeOcrEngine(
+      final ocr = FakeOcrService(
         nextGalleryResult: const OcrImagePickResult(paths: ['/fake/bcomplex.jpg']),
         nextOcrResult: const OcrLabelResult(
           lines: ['Sports Research B-Complex', 'Folate 400 mg', 'Vitamin B12 500 mcg'],
@@ -463,7 +463,7 @@ void main() {
     });
 
     testWidgets('OCR nhiều chất có nút Chọn tất cả / Bỏ chọn tất cả mà không tự lưu', (tester) async {
-      final ocr = FakeOcrEngine(
+      final ocr = FakeOcrService(
         nextGalleryResult: const OcrImagePickResult(paths: ['/fake/multi.jpg']),
         nextOcrResult: const OcrLabelResult(lines: ['Vitamin C 500 mg', 'Zinc Gluconate 15 mg']),
       );

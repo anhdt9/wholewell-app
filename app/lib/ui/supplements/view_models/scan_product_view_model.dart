@@ -16,7 +16,8 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/services/barcode_service.dart';
 import '../../../domain/dsld_ingredient_mapper.dart';
 import '../../../domain/supplement_label_parser.dart';
-import '../../../platform/label_scanner.dart';
+import '../../../data/services/label_ai_service.dart';
+import '../../../data/services/ocr_service.dart';
 import 'confirm_ingredients_view_model.dart';
 import 'dsld_search_view_model.dart';
 import 'product_info_view_model.dart';
@@ -55,13 +56,15 @@ class ScanProductViewModel extends ChangeNotifier {
     required SupplementRepository supplements,
     required DsldRepository dsld,
     required SettingsRepository settings,
-    required OcrEngine ocr,
+    required OcrService ocr,
+    required LabelAiService labelAi,
     required BarcodeService barcode,
     required this.pack,
   }) : _supplements = supplements,
        _dsld = dsld,
        _settings = settings,
        _ocr = ocr,
+       _labelAi = labelAi,
        _barcode = barcode {
     _dsld.addListener(notifyListeners);
   }
@@ -69,7 +72,8 @@ class ScanProductViewModel extends ChangeNotifier {
   final SupplementRepository _supplements;
   final DsldRepository _dsld;
   final SettingsRepository _settings;
-  final OcrEngine _ocr;
+  final OcrService _ocr;
+  final LabelAiService _labelAi;
   final BarcodeService _barcode;
   final ReferencePack pack;
 
@@ -255,7 +259,7 @@ class ScanProductViewModel extends ChangeNotifier {
       }
       // Bộ đọc chữ luôn chạy; gợi ý của AI (nếu có) được đối chiếu với chữ trên ảnh.
       final parsed = SupplementLabelParser.parsePackage(ocr.lines);
-      final aiJson = await _ocr.extractLabelJsonWithOnDeviceAi(ocr.lines);
+      final aiJson = await _labelAi.extractLabelJson(ocr.lines);
       final ai = aiJson == null ? null : SupplementLabelParser.parseAiJson(aiJson, ocr.lines);
       return ai == null ? parsed : SupplementLabelParser.crossCheckAi(ai, parsed, ocr.lines);
     } on Object {

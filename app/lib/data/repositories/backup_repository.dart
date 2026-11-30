@@ -12,14 +12,18 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
-import '../../platform/backup_provider.dart';
+import '../services/backup_file_service.dart';
+import '../services/drive/drive_backup_files.dart';
+import '../services/drive/google_auth.dart';
 import '../services/drive_service.dart';
 import '../services/journal_db_service.dart';
 import '../services/session_lifecycle.dart';
 import 'journal_write.dart';
 import 'ui_state_keys.dart';
 
-export '../../platform/backup_provider.dart' show CloudBackupInfo, GoogleAuthAccount, PickedBackupFile;
+export '../services/backup_file_service.dart' show PickedBackupFile;
+export '../services/drive/drive_backup_files.dart' show CloudBackupInfo;
+export '../services/drive/google_auth.dart' show GoogleAuthAccount;
 
 /// Kết quả khôi phục từ tệp hoặc Drive.
 enum RestoreResult {
@@ -87,11 +91,11 @@ abstract interface class BackupRepository implements Listenable {
 }
 
 /// Bản thật (PR 6.9b): mã hóa qua [JournalDbService], khôi phục qua [SessionLifecycle] (đổi phiên rồi nạp lại), lưu
-/// và chọn tệp qua `BackupFileProvider`, Google Drive qua [DriveService].
+/// và chọn tệp qua `BackupFileService`, Google Drive qua [DriveService].
 class JournalBackupRepository implements BackupRepository {
   JournalBackupRepository({
     required JournalDbService db,
-    required BackupFileProvider files,
+    required BackupFileService files,
     required DriveService drive,
     required SessionLifecycle lifecycle,
     this.memoryKiB = BackupCodec.defaultMemoryKiB,
@@ -103,7 +107,7 @@ class JournalBackupRepository implements BackupRepository {
        _lifecycle = lifecycle;
 
   final JournalDbService _db;
-  final BackupFileProvider _files;
+  final BackupFileService _files;
   final DriveService _drive;
   final SessionLifecycle _lifecycle;
 

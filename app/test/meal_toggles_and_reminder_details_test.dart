@@ -15,13 +15,13 @@ import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _makeReadyState(
   ReferencePack pack, {
-  FakeNotificationScheduler? scheduler,
+  FakeNotificationService? scheduler,
   InMemoryJournalRepository? repo,
 }) async {
   final state = testApp(
     pack: pack,
     repo: repo ?? InMemoryJournalRepository(),
-    notificationScheduler: scheduler ?? FakeNotificationScheduler(),
+    notifications: scheduler ?? FakeNotificationService(),
   );
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
@@ -205,7 +205,7 @@ void main() {
 
   group('#28 Tùy chọn Hiện tên sản phẩm trên thông báo (mặc định tắt)', () {
     testWidgets('Mặc định không gửi detailText; bật công tắc đồng bộ tên SP, tắt lập tức xóa sạch', (tester) async {
-      final scheduler = FakeNotificationScheduler();
+      final scheduler = FakeNotificationService();
       final state = await _makeReadyState(pack, scheduler: scheduler);
       addTearDown(state.dispose);
 

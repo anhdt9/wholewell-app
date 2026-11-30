@@ -1,4 +1,5 @@
-/// Interface và cài đặt trên máy cho chụp/chọn ảnh nhãn và OCR (quét mã vạch: `BarcodeService`).
+/// Chụp hoặc chọn ảnh nhãn và nhận dạng chữ trên máy (refactor-plan 3.2). Quét mã vạch: `BarcodeService`; AI
+/// tách thành phần từ chữ OCR: `LabelAiService`.
 library;
 
 import 'dart:math' as math;
@@ -8,8 +9,6 @@ import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:platform_bridge/platform_bridge.dart';
-
-import '../data/services/label_ai_service.dart';
 
 class OcrImagePickResult {
   final List<String> paths;
@@ -25,27 +24,23 @@ class OcrLabelResult {
   const OcrLabelResult({this.lines = const [], this.errorMessage});
 }
 
-/// Interface nền tảng cho chụp/chọn ảnh nhãn và nhận dạng chữ trên máy.
-abstract interface class OcrEngine {
+/// Chụp/chọn ảnh nhãn và nhận dạng chữ trên máy.
+abstract interface class OcrService {
   Future<OcrImagePickResult> captureLabelImage();
   Future<OcrImagePickResult> pickLabelImageFromGallery();
   Future<OcrLabelResult> recognizeLabelFromImage(String imagePath);
   Future<OcrLabelResult> recognizeLabelFromImages(List<String> imagePaths);
-  Future<String?> extractLabelJsonWithOnDeviceAi(List<String> ocrLines);
   Future<void> openAppSettings();
   Future<void> dispose();
 }
 
 /// Cài đặt thật dùng `google_mlkit_document_scanner` (làm phẳng nhãn cong) + `image_picker` + `google_mlkit_text_recognition`.
-class MlKitOcrEngine implements OcrEngine {
+class MlKitOcrService implements OcrService {
   final ImagePicker _picker;
   TextRecognizer? _recognizer;
   DocumentScanner? _scanner;
 
-  MlKitOcrEngine({ImagePicker? picker, LabelAiService? labelAi})
-    : _picker = picker ?? ImagePicker(),
-      _labelAi = labelAi ?? PigeonLabelAiService();
-  final LabelAiService _labelAi;
+  MlKitOcrService({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
 
   @override
   Future<OcrImagePickResult> captureLabelImage() async {
@@ -157,9 +152,6 @@ class MlKitOcrEngine implements OcrEngine {
   }
 
   @override
-  Future<String?> extractLabelJsonWithOnDeviceAi(List<String> ocrLines) => _labelAi.extractLabelJson(ocrLines);
-
-  @override
   Future<void> openAppSettings() async {
     try {
       await SystemSettingsApi().openAppSettings();
@@ -178,18 +170,16 @@ class MlKitOcrEngine implements OcrEngine {
 }
 
 /// Bản giả dùng cho unit/widget test.
-class FakeOcrEngine implements OcrEngine {
+class FakeOcrService implements OcrService {
   OcrImagePickResult nextCaptureResult;
   OcrImagePickResult nextGalleryResult;
   OcrLabelResult nextOcrResult;
-  String? nextAiJson;
   final Map<String, OcrLabelResult> resultsByPath;
 
-  FakeOcrEngine({
+  FakeOcrService({
     this.nextCaptureResult = const OcrImagePickResult(paths: ['/fake/camera.jpg']),
     this.nextGalleryResult = const OcrImagePickResult(paths: ['/fake/gallery.jpg']),
     this.nextOcrResult = const OcrLabelResult(),
-    this.nextAiJson,
     this.resultsByPath = const {},
   });
 
@@ -217,9 +207,6 @@ class FakeOcrEngine implements OcrEngine {
     if (all.isEmpty && err != null) return OcrLabelResult(errorMessage: err);
     return OcrLabelResult(lines: all);
   }
-
-  @override
-  Future<String?> extractLabelJsonWithOnDeviceAi(List<String> ocrLines) async => nextAiJson;
 
   @override
   Future<void> openAppSettings() async {}

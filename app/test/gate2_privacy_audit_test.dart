@@ -221,11 +221,11 @@ void main() {
       await repo.saveHideCalories(false);
       await repo.saveOnboardingStep(OnboardingStep.done);
 
-      final ocr = FakeOcrEngine(
+      final ocr = FakeOcrService(
         nextGalleryResult: const OcrImagePickResult(paths: ['/fake/label.jpg']),
         nextOcrResult: const OcrLabelResult(lines: ['Vitamin C 500 mg', 'Zinc Gluconate 50 mg']),
       );
-      final state = testApp(pack: pack, repo: repo, ocrEngine: ocr, barcodeService: FakeBarcodeService());
+      final state = testApp(pack: pack, repo: repo, ocr: ocr, barcodeService: FakeBarcodeService());
       await tester.runAsync(state.start);
       addTearDown(() async {
         await repo.close();

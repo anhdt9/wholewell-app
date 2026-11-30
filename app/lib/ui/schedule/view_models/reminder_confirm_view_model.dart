@@ -14,7 +14,7 @@ import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
-import '../../../platform/notification_scheduler.dart';
+import '../../../data/services/notification_service.dart';
 import 'scheduled_dose_actions.dart';
 
 export 'scheduled_dose_actions.dart';
@@ -28,7 +28,7 @@ class ReminderConfirmViewModel extends ChangeNotifier {
     required SupplementRepository supplements,
     required JournalDayRepository journalDay,
     required SupplementDoseRepository doses,
-    required NotificationScheduler notifications,
+    required NotificationService notifications,
     required this.pack,
     required this.timeOfDay,
     this.scheduleIds = const [],
@@ -44,7 +44,7 @@ class ReminderConfirmViewModel extends ChangeNotifier {
 
   final ScheduleRepository _schedules;
   final SupplementRepository _supplements;
-  final NotificationScheduler _notifications;
+  final NotificationService _notifications;
   final ReferencePack pack;
 
   /// Giờ của thông báo (phút từ 0 giờ).

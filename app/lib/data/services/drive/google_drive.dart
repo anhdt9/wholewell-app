@@ -1,3 +1,6 @@
+/// Bản thật của đăng nhập Google (`google_sign_in`) và tệp sao lưu trên Drive `appDataFolder` (`googleapis`).
+library;
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -7,7 +10,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:http/http.dart' as http;
 
-import 'backup_provider.dart';
+import 'drive_backup_files.dart';
+import 'google_auth.dart';
 
 /// Scope tối thiểu chỉ truy cập thư mục ẩn `appDataFolder` của riêng app.
 const driveAppDataScope = drive.DriveApi.driveAppdataScope;
@@ -130,15 +134,15 @@ class _GoogleAuthHttpClient extends http.BaseClient {
   void close() => _inner.close();
 }
 
-/// Cài đặt [BackupProvider] qua Google Drive API v3 (`spaces: 'appDataFolder'`), giữ tối đa 3 bản.
-class GoogleDriveBackupProvider implements BackupProvider {
+/// Cài đặt [DriveBackupFiles] qua Google Drive API v3 (`spaces: 'appDataFolder'`), giữ tối đa 3 bản.
+class GoogleDriveBackupFiles implements DriveBackupFiles {
   static const int maxRetainedBackups = 3;
   static const Duration requestTimeout = Duration(seconds: 30);
   static const Duration transferTimeout = Duration(seconds: 60);
 
   final GoogleAuth auth;
 
-  const GoogleDriveBackupProvider({required this.auth});
+  const GoogleDriveBackupFiles({required this.auth});
 
   Future<T> _withDrive<T>(Future<T> Function(drive.DriveApi api) fn) async {
     final headers = await auth.authHeaders(interactive: false).timeout(requestTimeout);

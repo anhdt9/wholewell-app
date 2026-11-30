@@ -28,19 +28,23 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
+import '../data/services/backup_file_service.dart';
 import '../data/services/barcode_service.dart';
+import '../data/services/drive/drive_backup_files.dart';
+import '../data/services/drive/drive_pending_delete_store.dart';
+import '../data/services/drive/google_auth.dart';
+import '../data/services/drive/google_drive.dart';
 import '../data/services/drive_service.dart';
 import '../data/services/dsld_library_service.dart';
 import '../data/services/food_library_service.dart';
 import '../data/services/journal_db_service.dart';
+import '../data/services/label_ai_service.dart';
 import '../data/services/library_isolates.dart';
+import '../data/services/notification_service.dart';
+import '../data/services/ocr_service.dart';
 import '../data/services/session_lifecycle.dart';
 import '../platform/android_db_key_store.dart';
-import '../platform/backup_provider.dart';
 import '../platform/bundled_db_asset_store.dart';
-import '../platform/google_drive_backup.dart';
-import '../platform/label_scanner.dart';
-import '../platform/notification_scheduler.dart';
 import '../platform/perf_probe.dart';
 
 /// Đọc gói dữ liệu, chọn phần nền tảng (Android: kho khóa, thư viện ở isolate nền, Google Drive) rồi lắp app.
@@ -72,12 +76,13 @@ Future<AppBootstrap> bootstrap() async {
       libraryVersion: dsldManifest['libraryVersion'] as String,
       expectedSha256: dsldManifest['dbSha256'] as String,
     ),
-    ocrEngine: MlKitOcrEngine(),
+    ocr: MlKitOcrService(),
+    labelAi: PigeonLabelAiService(),
     barcodeService: const MobileScannerBarcodeService(),
-    notificationScheduler: AndroidNotificationScheduler(),
-    backupFileProvider: const AndroidBackupFileProvider(),
+    notifications: PigeonNotificationService(),
+    backupFiles: const PlatformBridgeBackupFileService(),
     googleAuth: googleAuth,
-    driveBackupProvider: GoogleDriveBackupProvider(auth: googleAuth),
+    driveBackupFiles: GoogleDriveBackupFiles(auth: googleAuth),
     drivePendingDeleteStore: FileDrivePendingDeleteStore(File('${dir.path}/drive_pending_delete.json')),
   );
 }
@@ -94,20 +99,21 @@ class AppBootstrap implements SessionLifecycle {
     FoodLibraryRepository? foodLibrary,
     Future<DsldLibraryRepository> Function()? openDsldLibrary,
     DsldLibraryRepository? dsldLibrary,
-    required this.ocrEngine,
+    required this.ocr,
+    required this.labelAi,
     required this.barcodeService,
-    required this.notificationScheduler,
-    required BackupFileProvider backupFileProvider,
+    required this.notifications,
+    required BackupFileService backupFiles,
     required GoogleAuth googleAuth,
-    required BackupProvider driveBackupProvider,
+    required DriveBackupFiles driveBackupFiles,
     required DrivePendingDeleteStore drivePendingDeleteStore,
   }) : _openFoodLibrary = openFoodLibrary,
        _openDsldLibrary = openDsldLibrary,
-       _backupFiles = backupFileProvider,
+       _backupFiles = backupFiles,
        sessionRepository = JournalSessionRepository(journalDb, initialStatus: initialStatus),
        foodLibraryService = FoodLibraryService(library: foodLibrary),
        dsld = DsldLibraryService(library: dsldLibrary),
-       drive = DriveService(auth: googleAuth, backups: driveBackupProvider, pending: drivePendingDeleteStore);
+       drive = DriveService(auth: googleAuth, backups: driveBackupFiles, pending: drivePendingDeleteStore);
 
   /// Nhật ký có sẵn (mặc định bản bộ nhớ), phiên đã sẵn sàng, bản giả cho mọi phần nền tảng (test).
   factory AppBootstrap.withJournal({
@@ -116,12 +122,13 @@ class AppBootstrap implements SessionLifecycle {
     FoodLibraryRepository? foodLibrary,
     Future<FoodLibraryRepository> Function()? openFoodLibrary,
     DsldLibraryRepository? dsldLibrary,
-    OcrEngine? ocrEngine,
+    OcrService? ocr,
+    LabelAiService? labelAi,
     BarcodeService? barcodeService,
-    NotificationScheduler? notificationScheduler,
-    BackupFileProvider? backupFileProvider,
+    NotificationService? notifications,
+    BackupFileService? backupFiles,
     GoogleAuth? googleAuth,
-    BackupProvider? driveBackupProvider,
+    DriveBackupFiles? driveBackupFiles,
     DrivePendingDeleteStore? drivePendingDeleteStore,
   }) => AppBootstrap(
     pack: pack,
@@ -130,12 +137,13 @@ class AppBootstrap implements SessionLifecycle {
     foodLibrary: foodLibrary,
     openFoodLibrary: openFoodLibrary,
     dsldLibrary: dsldLibrary,
-    ocrEngine: ocrEngine ?? FakeOcrEngine(),
+    ocr: ocr ?? FakeOcrService(),
+    labelAi: labelAi ?? FakeLabelAiService(),
     barcodeService: barcodeService ?? FakeBarcodeService(),
-    notificationScheduler: notificationScheduler ?? FakeNotificationScheduler(),
-    backupFileProvider: backupFileProvider ?? FakeBackupFileProvider(),
+    notifications: notifications ?? FakeNotificationService(),
+    backupFiles: backupFiles ?? FakeBackupFileService(),
     googleAuth: googleAuth ?? FakeGoogleAuth(),
-    driveBackupProvider: driveBackupProvider ?? FakeBackupProvider(),
+    driveBackupFiles: driveBackupFiles ?? FakeDriveBackupFiles(),
     drivePendingDeleteStore: drivePendingDeleteStore ?? InMemoryDrivePendingDeleteStore(),
   );
 
@@ -144,12 +152,13 @@ class AppBootstrap implements SessionLifecycle {
     pack: pack,
     journalDb: MemoryJournalDbService(),
     initialStatus: DataStatus.unsupportedPlatform,
-    ocrEngine: FakeOcrEngine(),
+    ocr: FakeOcrService(),
+    labelAi: FakeLabelAiService(),
     barcodeService: FakeBarcodeService(),
-    notificationScheduler: FakeNotificationScheduler(),
-    backupFileProvider: FakeBackupFileProvider(),
+    notifications: FakeNotificationService(),
+    backupFiles: FakeBackupFileService(),
     googleAuth: FakeGoogleAuth(),
-    driveBackupProvider: FakeBackupProvider(),
+    driveBackupFiles: FakeDriveBackupFiles(),
     drivePendingDeleteStore: InMemoryDrivePendingDeleteStore(),
   );
 
@@ -167,10 +176,13 @@ class AppBootstrap implements SessionLifecycle {
 
   /// Tài khoản Google Drive và cờ chờ xóa.
   final DriveService drive;
-  final OcrEngine ocrEngine;
+  final OcrService ocr;
+
+  /// AI đọc nhãn trên máy (Gemini Nano), chỉ gợi ý; người dùng xác nhận từng dòng.
+  final LabelAiService labelAi;
   final BarcodeService barcodeService;
-  final NotificationScheduler notificationScheduler;
-  final BackupFileProvider _backupFiles;
+  final NotificationService notifications;
+  final BackupFileService _backupFiles;
   final Future<FoodLibraryRepository> Function()? _openFoodLibrary;
   final Future<DsldLibraryRepository> Function()? _openDsldLibrary;
   Future<void>? _foodOpen;
@@ -296,7 +308,7 @@ class AppBootstrap implements SessionLifecycle {
 
   @override
   Future<void> clear() async {
-    await notificationScheduler.syncSchedules(const []);
+    await notifications.syncSchedules(const []);
     await sessionRepository.startOver(onCleared: () {});
   }
 
@@ -329,7 +341,7 @@ class AppBootstrap implements SessionLifecycle {
     dsld.dispose();
     drive.dispose();
     foodLibraryService.dispose();
-    unawaited(notificationScheduler.dispose());
+    unawaited(notifications.dispose());
     sessionRepository.dispose();
     viewedDay.dispose();
     unawaited(journalDayRepository.dispose());

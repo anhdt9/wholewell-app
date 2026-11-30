@@ -15,14 +15,14 @@ Future<AppBootstrap> _makeReadyState({
   DsldLibraryRepository? dsld,
   String? scanBarcodeResult,
   String? scanBarcodeFromImageResult,
-  OcrEngine? ocrEngine,
+  OcrService? ocr,
 }) async {
   final repo = InMemoryJournalRepository();
   final state = testApp(
     pack: pack,
     repo: repo,
     dsldLibrary: dsld,
-    ocrEngine: ocrEngine,
+    ocr: ocr,
     barcodeService: FakeBarcodeService(
       nextBarcode: scanBarcodeResult,
       nextBarcodeFromImage: scanBarcodeFromImageResult,
@@ -181,11 +181,11 @@ void main() {
   });
 
   testWidgets('Chọn ảnh từ thư viện tự dò mã vạch trên ảnh và khớp DSLD', (tester) async {
-    final ocr = FakeOcrEngine(nextGalleryResult: const OcrImagePickResult(paths: ['/tmp/bottle.jpg']));
+    final ocr = FakeOcrService(nextGalleryResult: const OcrImagePickResult(paths: ['/tmp/bottle.jpg']));
     final state = await _makeReadyState(
       pack: pack,
       dsld: _fakeDsld(),
-      ocrEngine: ocr,
+      ocr: ocr,
       scanBarcodeFromImageResult: '0 23249 01234 4',
     );
     await pumpWholeWellApp(tester, state);

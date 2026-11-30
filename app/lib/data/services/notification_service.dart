@@ -1,9 +1,9 @@
-/// Interface nền tảng cho nhắc giờ uống bổ sung (Android AlarmManager/Notification, bản giả cho test).
+/// Nhắc giờ uống bổ sung (refactor-plan 3.2): Android AlarmManager và Notification qua Pigeon, bản giả cho test.
 library;
 
 import 'dart:async';
 
-import 'messages.g.dart';
+import '../../platform/messages.g.dart';
 
 enum NotificationActionKind { markTaken, openTodayDoses, openUlAlerts }
 
@@ -51,7 +51,7 @@ class ScheduledReminderSlot {
   };
 }
 
-abstract interface class NotificationScheduler {
+abstract interface class NotificationService {
   Future<bool> hasPermission();
   Future<bool> requestPermission();
   Future<bool> canScheduleExactAlarms();
@@ -65,12 +65,12 @@ abstract interface class NotificationScheduler {
 }
 
 /// Bản cài đặt Android qua Pigeon (`pigeons/messages.dart`; AlarmManager, Notification).
-class AndroidNotificationScheduler implements NotificationScheduler {
+class PigeonNotificationService implements NotificationService {
   final _api = ReminderHostApi();
   final _ctrl = StreamController<NotificationAction>.broadcast();
   NotificationAction? _queued;
 
-  AndroidNotificationScheduler() {
+  PigeonNotificationService() {
     ReminderFlutterApi.setUp(_ReminderCallbacks(_receive));
   }
 
@@ -151,7 +151,7 @@ class _ReminderCallbacks implements ReminderFlutterApi {
 }
 
 /// Bản giả lập cho widget test (hỗ trợ cả warm start stream lẫn cold start `pendingAction`).
-class FakeNotificationScheduler implements NotificationScheduler {
+class FakeNotificationService implements NotificationService {
   bool granted;
   bool exactAlarmsGranted;
   NotificationAction? pendingAction;
@@ -161,7 +161,7 @@ class FakeNotificationScheduler implements NotificationScheduler {
   int openedSettingsCount = 0;
   final _ctrl = StreamController<NotificationAction>.broadcast();
 
-  FakeNotificationScheduler({this.granted = true, this.exactAlarmsGranted = true, this.pendingAction});
+  FakeNotificationService({this.granted = true, this.exactAlarmsGranted = true, this.pendingAction});
 
   void emitAction(NotificationAction action) {
     if (_ctrl.hasListener) {
