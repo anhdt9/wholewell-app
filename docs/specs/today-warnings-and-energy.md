@@ -13,7 +13,8 @@ Màn Hôm nay khó đọc khi dữ liệu nhiều, có sáu chỗ:
 - ba thanh đạm, béo, bột đường khó hiểu;
 - thẻ đường bổ sung chỉ nói về một bữa;
 - dòng chú thích dưới "Vitamin và khoáng chất" thừa;
-- thẻ Nước uống nằm sâu dưới màn và có nút "+{ml} ml" dễ chạm nhầm.
+- thẻ Nước uống nằm sâu dưới màn và có nút "+{ml} ml" dễ chạm nhầm;
+- đang xem ngày khác, muốn về hôm nay phải bấm › nhiều lần.
 
 Sau thay đổi, người dùng đọc nhanh được:
 - chất nào vượt giới hạn hôm nay;
@@ -36,6 +37,7 @@ Sau thay đổi, người dùng đọc nhanh được:
 5. **Đường bổ sung:** giữ giới hạn 10 g mỗi bữa theo nguồn, chỉ đổi cách hiện.
 6. **Dòng chú thích dưới "Vitamin và khoáng chất":** bỏ. Giữ nhãn "(ước tính)" cạnh tên chất.
 7. **Thẻ Nước uống:** bỏ nút thêm nhanh "+{ml} ml". Chuyển thẻ lên ngay dưới thẻ Lưu ý lịch, trên thẻ Lần uống tới.
+8. **Về hôm nay:** đang xem ngày khác, chạm tiêu đề "Hôm nay" ở đầu màn thì về ngay ngày hôm nay.
 
 ## Ràng buộc
 
@@ -149,6 +151,17 @@ Không thêm số hay quy tắc mới:
 - **Nội dung thẻ:** giữ biểu tượng, "Nước uống", "Đã uống {ml} ml" / "Chưa ghi nước hôm nay". Cả thẻ là vùng chạm, cao từ 48 dp, có mũi tên › ở cuối để báo chạm được.
 - **Làm mới:** giữ cách làm mới riêng của thẻ (`waterChanges`, PR 7a).
 
+### 8. Chạm tiêu đề "Hôm nay" để về hôm nay
+
+- **Đang xem ngày khác:**
+  - tiêu đề "Hôm nay" ở thanh trên của tab Hôm nay thành nút, vùng chạm từ 48 dp;
+  - chạm thì gọi `ViewedDayRepository.setDay(hôm nay)`, qua lệnh mới `goToToday` của `TodayViewModel`;
+  - bộ chọn ngày và dữ liệu đổi về hôm nay;
+  - tab Nhật ký cũng về hôm nay, vì hai tab dùng chung ngày đang xem.
+- **Đang xem hôm nay:** tiêu đề không phải nút, chạm không làm gì.
+- **Trình đọc màn hình:** khi là nút, nhãn "Hôm nay, nút, về ngày hôm nay".
+- **Không có hoạt ảnh riêng:** dùng cách đổi ngày hiện có.
+
 ### Lỗi và biên
 
 - **Xem ngày cũ:** thẻ vượt giới hạn hiện cờ trong ngày của ngày đó.
@@ -174,12 +187,14 @@ Không thêm số hay quy tắc mới:
 - [ ] Đường bổ sung: hai bữa vượt thì có một dòng gom cả hai bữa. Không bữa nào vượt thì không có dòng (test màn).
 - [ ] Hôm nay không còn dòng chú thích vi chất, ở cả chế độ thường và thận trọng. Chi tiết của chất ước tính vẫn có câu giải thích (test màn).
 - [ ] Thẻ Nước không còn nút "+{ml} ml". Chạm thẻ mở Ghi nước. Thẻ nằm ngay trước thẻ Lần uống tới và sau thẻ Lưu ý lịch (test màn theo thứ tự). Ghi nước ở màn Ghi nước vẫn cập nhật thẻ (giữ test cũ).
+- [ ] Đang xem ngày khác: chạm tiêu đề "Hôm nay" thì về hôm nay, bộ chọn ngày ghi "Hôm nay, {ngày}". Đang xem hôm nay: tiêu đề không phải nút (test màn, test trợ năng).
 - [ ] Kết quả engine không đổi: fixtures và test engine giữ nguyên.
 
 ## Ngoài phạm vi
 
 - Đổi cách tính cờ hay thêm giới hạn đường bổ sung theo ngày.
 - Bảng cảnh báo sau khi ghi, Bảng cảnh báo lịch, Chi tiết chất (trừ đổi tên "Carb").
+- Chạm tiêu đề "Nhật ký" để về hôm nay: chưa làm, có thể thêm sau nếu chủ dự án muốn.
 - Khẩu phần "1 1 (cup)" và florua/clorua "0%" (status.md, mục 69): làm ở đặc tả riêng.
 
 ## Câu hỏi còn mở
