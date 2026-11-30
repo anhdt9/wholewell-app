@@ -28,7 +28,7 @@ flowchart LR
 
 | Màn | Mục đích | Vào từ | Ra tới |
 |---|---|---|---|
-| Hôm nay (đổi 7 phần) | Đọc nhanh cảnh báo, lưu ý, năng lượng, tỷ lệ, đường bổ sung | Tab Hôm nay | Chi tiết chất |
+| Hôm nay (đổi 8 phần) | Đọc nhanh cảnh báo, lưu ý, năng lượng, tỷ lệ, đường bổ sung | Tab Hôm nay | Chi tiết chất |
 
 Không thêm màn mới. Các màn khác chỉ đổi chữ "bột đường" thành "Carb".
 
@@ -189,6 +189,19 @@ Thứ tự thẻ ở Hôm nay (từ trên xuống)
   - thẻ gợi ý lúc chưa ghi gì giữ vị trí cũ, ngay dưới thẻ Lần uống tới.
 - **Trình đọc màn hình:** "Nước uống, đã uống {ml} mililit, nút, mở Ghi nước".
 
+### Tiêu đề "Hôm nay"
+
+```
+Đang xem 27/11                             Sau khi chạm "Hôm nay"
+┌──────────────────────────────────┐   ┌──────────────────────────────────┐
+│ [Hôm nay]      ‹  Thứ Năm, 27/11 ›│   │ Hôm nay       ‹  Hôm nay, 30/11  │
+└──────────────────────────────────┘   └──────────────────────────────────┘
+```
+
+- **Đang xem ngày khác:** tiêu đề "Hôm nay" là nút. Giữ nguyên chữ và kiểu chữ, có hiệu ứng chạm, vùng chạm từ 48 dp. Chạm thì về hôm nay.
+- **Đang xem hôm nay:** tiêu đề chỉ là chữ.
+- **Trình đọc màn hình:** "Hôm nay, nút, về ngày hôm nay".
+
 ## Trạng thái
 
 | Thẻ | Trống | Đang xử lý | Lỗi | Cảnh báo |
@@ -213,6 +226,7 @@ Thứ tự thẻ ở Hôm nay (từ trên xuống)
 | Tỷ lệ, dòng | {Nhóm} {x}% · khoảng {a}–{b}% · trong khoảng / thấp hơn khoảng / cao hơn khoảng |
 | Tỷ lệ, trình đọc | Năng lượng đến từ: đạm {a}%, béo {b}%, carb {c}% |
 | Tên nhóm | Đạm · Béo · Carb |
+| Tiêu đề, trình đọc | Về ngày hôm nay |
 | Đường bổ sung | {x} g hôm nay · ~{p}% · Vượt 10 g mỗi bữa: {bữa} {g} g, {bữa} {g} g |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
