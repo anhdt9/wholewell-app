@@ -112,6 +112,15 @@ abstract interface class SettingsRepository {
   /// Rút đồng ý nhận thông báo nhắc giờ.
   Future<Result<void>> withdrawNotificationConsent();
 
+  /// Thu gọn bộ câu nhắc lịch có chữ ký [signature] trên Hôm nay.
+  Future<Result<void>> dismissScheduleNotices(String signature);
+
+  /// Ẩn thẻ "Bạn có biết" trong ngày [day] (`YYYY-MM-DD`).
+  Future<Result<void>> hideTipForDay(String day);
+
+  /// Bỏ dòng nhắc "tuổi trong hồ sơ đã được cập nhật".
+  Future<Result<void>> dismissAgeBumpedNotice();
+
   Future<void> dispose();
 }
 
@@ -151,6 +160,17 @@ class CachedSettingsRepository implements SettingsRepository {
 
   @override
   Future<Result<void>> withdrawNotificationConsent() => writeJournal(_db, (j) => j.withdrawNotificationConsent());
+
+  @override
+  Future<Result<void>> dismissScheduleNotices(String signature) =>
+      writeJournal(_db, (j) => j.setUiState(UiStateKeys.dismissedScheduleNoticeSig, signature));
+
+  @override
+  Future<Result<void>> hideTipForDay(String day) =>
+      writeJournal(_db, (j) => j.setUiState(UiStateKeys.hiddenTipDay, day));
+
+  @override
+  Future<Result<void>> dismissAgeBumpedNotice() => writeJournal(_db, (j) => j.clearAgeBumpedNotice());
 
   @override
   Future<void> dispose() => _cache.dispose();

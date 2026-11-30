@@ -287,6 +287,7 @@ class _NutritionPreviewCard extends StatelessWidget {
             if (!hideCalories) ...[
               CalorieText(
                 p.kcal,
+                hide: hideCalories,
                 prefix: l10n.kcalApproxPrefix,
                 suffix: l10n.kcalSuffix,
                 style: tabularNumberStyle(t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),

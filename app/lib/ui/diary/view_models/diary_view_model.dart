@@ -85,6 +85,9 @@ class DiaryViewModel extends ChangeNotifier {
   DayJournalData get _data => _day?.value ?? DayJournalData.empty;
 
   DateTime get day => _viewedDay.day;
+
+  /// Đang bật "Ẩn số calo".
+  bool get hideCalories => _settings?.value.hideCalories ?? false;
   List<FoodEntry> get foods => _data.foods;
   List<DoseEntry> get doses => [
     for (final d in _data.doses)

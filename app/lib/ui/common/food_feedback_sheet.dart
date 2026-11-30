@@ -4,7 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:health_engine/health_engine.dart';
 
-import '../../state/diary_controller.dart';
+import '../../domain/models/food_log_feedback.dart';
 import '../design_system/tokens.dart';
 import '../labels.dart';
 

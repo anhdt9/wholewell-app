@@ -99,8 +99,10 @@ void main() {
       Scaffold(
         body: DiaryScreen(viewModel: testDiaryViewModel(state)),
         floatingActionButton: Builder(
-          builder: (ctx) =>
-              FloatingActionButton(onPressed: () => unawaited(showLogSheet(ctx)), child: const Icon(LucideIcons.plus)),
+          builder: (ctx) => FloatingActionButton(
+            onPressed: () => unawaited(showLogSheet(ctx, day: state.viewedDay.day, isToday: true)),
+            child: const Icon(LucideIcons.plus),
+          ),
         ),
       ),
     );

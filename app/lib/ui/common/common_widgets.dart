@@ -5,7 +5,6 @@ import 'package:clock/clock.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../state/app_scope.dart';
 import '../design_system/tokens.dart';
 import '../labels.dart';
 
@@ -106,13 +105,14 @@ class CalorieText extends StatelessWidget {
   final String prefix;
   final String suffix;
   final TextStyle? style;
-  final bool? hideOverride;
 
-  const CalorieText(this.kcal, {super.key, this.prefix = '', this.suffix = ' kcal', this.style, this.hideOverride});
+  /// Đang bật "Ẩn số calo".
+  final bool hide;
+
+  const CalorieText(this.kcal, {super.key, required this.hide, this.prefix = '', this.suffix = ' kcal', this.style});
 
   @override
   Widget build(BuildContext context) {
-    final hide = hideOverride ?? AppScope.maybeOf(context)?.hideCalories ?? false;
     if (hide || kcal == null) return const SizedBox.shrink();
     return Text('$prefix${kcal!.round()}$suffix', style: tabularNumberStyle(style));
   }
@@ -262,6 +262,9 @@ class EntryTile extends StatelessWidget {
   final String subtitle;
   final String timeText;
   final double? kcal;
+
+  /// Đang bật "Ẩn số calo".
+  final bool hideCalories;
   final bool isEstimate;
   final VoidCallback? onTap;
 
@@ -272,6 +275,7 @@ class EntryTile extends StatelessWidget {
     required this.subtitle,
     required this.timeText,
     this.kcal,
+    required this.hideCalories,
     this.isEstimate = false,
     this.onTap,
   });
@@ -283,7 +287,7 @@ class EntryTile extends StatelessWidget {
     final hasKcal = kcal != null && kcal! > 0;
     final metaChildren = [
       Text(timeText, style: tabularNumberStyle(t.bodySmall)),
-      if (hasKcal) CalorieText(kcal, suffix: ' kcal', style: tabularNumberStyle(t.labelSmall)),
+      if (hasKcal) CalorieText(kcal, hide: hideCalories, suffix: ' kcal', style: tabularNumberStyle(t.labelSmall)),
     ];
 
     return ListTile(

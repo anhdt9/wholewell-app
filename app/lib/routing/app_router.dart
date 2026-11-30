@@ -22,6 +22,7 @@ import '../data/repositories/supplement_repository.dart';
 import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WorkoutRecord;
 
 import '../data/repositories/viewed_day_repository.dart';
+import '../config/app_coordinator.dart';
 import '../data/services/barcode_service.dart';
 import '../platform/label_scanner.dart';
 import '../platform/notification_scheduler.dart';
@@ -36,7 +37,7 @@ import '../ui/data_status_screen.dart';
 import '../ui/diary/view_models/diary_view_model.dart';
 import '../ui/food/view_models/add_food_view_model.dart';
 import '../ui/food/widgets/add_food_screen.dart';
-import '../ui/home_screen.dart';
+import '../ui/home/widgets/home_screen.dart';
 import '../ui/log/view_models/water_log_view_model.dart';
 import '../ui/log/view_models/workout_log_view_model.dart';
 import '../ui/log/widgets/water_log_screen.dart';
@@ -63,6 +64,7 @@ import '../ui/supplements/view_models/scan_product_view_model.dart';
 import '../ui/supplements/view_models/supplement_dose_view_model.dart';
 import '../ui/supplements/view_models/supplements_view_model.dart';
 import '../ui/supplements/widgets/product_boxes_screen.dart';
+import '../ui/today/view_models/today_view_model.dart';
 import '../ui/supplements/widgets/product_detail_screen.dart';
 import '../ui/supplements/widgets/scan_product_screen.dart';
 import '../ui/supplements/widgets/supplement_dose_screen.dart';
@@ -231,8 +233,22 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 pack: context.read<ReferencePack>(),
               ),
             ),
+            ChangeNotifierProvider(
+              create: (context) => TodayViewModel(
+                viewedDay: context.read<ViewedDayRepository>(),
+                journalDay: context.read<JournalDayRepository>(),
+                settings: context.read<SettingsRepository>(),
+                schedules: context.read<ScheduleRepository>(),
+                supplements: context.read<SupplementRepository>(),
+                doses: context.read<SupplementDoseRepository>(),
+                backup: context.read<BackupRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+            ),
           ],
           builder: (context, _) => HomeScreen(
+            showTodayTabRequests: context.read<AppCoordinator?>()?.showTodayTabRequests,
+            todayViewModel: context.read<TodayViewModel>(),
             meViewModel: context.read<MeViewModel>(),
             diaryViewModel: context.read<DiaryViewModel>(),
             supplementsViewModel: context.read<SupplementsViewModel>(),

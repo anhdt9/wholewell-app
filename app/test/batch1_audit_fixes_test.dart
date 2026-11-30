@@ -6,10 +6,9 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
-import 'package:wholewell/ui/home_screen.dart';
+import 'package:wholewell/ui/home/widgets/home_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
-import 'package:wholewell/ui/today_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -162,7 +161,7 @@ void main() {
       ),
     );
 
-    await pumpApp(tester, state, const Scaffold(body: TodayScreen()), brightness: Brightness.dark, textScale: 2.0);
+    await pumpApp(tester, state, testTodayScreen(state), brightness: Brightness.dark, textScale: 2.0);
 
     expect(find.text('Năng lượng'), findsOneWidget);
     expect(find.text('Tỷ lệ đạm, béo, bột đường'), findsOneWidget);

@@ -3612,6 +3612,399 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nguồn số liệu ›'**
   String get nutrientSourcesLink;
+
+  /// Màn chính: tab và tiêu đề Hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get homeTabToday;
+
+  /// Màn chính: tab và tiêu đề Nhật ký.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký'**
+  String get homeTabDiary;
+
+  /// Màn chính: tab và tiêu đề Bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bổ sung'**
+  String get homeTabSupplements;
+
+  /// Màn chính: tab và tiêu đề Tôi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi'**
+  String get homeTabMe;
+
+  /// Màn chính: nút mở bảng Ghi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi'**
+  String get homeLogAction;
+
+  /// Nút đổi ngày: lùi một ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày trước'**
+  String get homePrevDay;
+
+  /// Nút đổi ngày: tới một ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày sau'**
+  String get homeNextDay;
+
+  /// Nút đổi ngày: đang xem hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay, {day}/{month}'**
+  String homeDayToday(int day, int month);
+
+  /// Nút đổi ngày: đang xem hôm qua.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua, {day}/{month}'**
+  String homeDayYesterday(int day, int month);
+
+  /// Nút đổi ngày: ngày khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}/{month}/{year}'**
+  String homeDayOther(int day, int month, String year);
+
+  /// Hôm nay: nhóm vi chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vitamin và khoáng chất'**
+  String get todayNutrientsHeader;
+
+  /// Hôm nay: lọc mọi vi chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get todayFilterAll;
+
+  /// Hôm nay: lọc vi chất có bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có bổ sung'**
+  String get todayFilterWithSupplement;
+
+  /// Hôm nay: lọc không ra vi chất nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có vi chất nào thuộc mục lọc này.'**
+  String get todayFilterEmpty;
+
+  /// Hôm nay: dòng cuối màn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số liệu chỉ để tham khảo, không thay cho chẩn đoán hay tư vấn của bác sĩ. Nguồn: NASEM (qua NIH ODS), Dietary Guidelines 2025–2030, 2024 Adult Compendium.'**
+  String get todayDisclaimer;
+
+  /// Hôm nay: thẻ lần uống khi đã xong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần uống hôm nay'**
+  String get todayDosesDoneTitle;
+
+  /// Hôm nay: thẻ lần uống khi đã xong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn tất các lần uống theo lịch hôm nay.'**
+  String get todayDosesDoneBody;
+
+  /// Hôm nay: giờ của lần uống kế tiếp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần uống {time}'**
+  String todayNextDoseAt(String time);
+
+  /// Hôm nay: mở Lần uống hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tất cả ›'**
+  String get todayDosesSeeAll;
+
+  /// Hôm nay: sản phẩm không còn trong danh mục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm #{id}'**
+  String todayProductFallback(int id);
+
+  /// Hôm nay: ghi mọi sản phẩm cùng giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống cả {count}'**
+  String todayTakeAll(int count);
+
+  /// Hôm nay: ghi lần uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống'**
+  String get todayTakeOne;
+
+  /// Hôm nay: chưa tới khung giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống sớm?'**
+  String get todayTakeEarly;
+
+  /// Hôm nay: đã qua khung giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu'**
+  String get todayMark;
+
+  /// Hôm nay: dòng nhắc tự tăng tuổi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuổi trong hồ sơ đã được cập nhật thành {age}.'**
+  String todayAgeBumped(int age);
+
+  /// Hôm nay: mở Hồ sơ từ dòng nhắc tuổi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa'**
+  String get todayAgeBumpedEdit;
+
+  /// Hôm nay: đóng dòng nhắc tuổi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng'**
+  String get todayAgeBumpedClose;
+
+  /// Hôm nay: thẻ nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nước uống'**
+  String get todayWaterTitle;
+
+  /// Hôm nay: tổng nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống {ml} ml'**
+  String todayWaterTotal(String ml);
+
+  /// Hôm nay: chưa ghi nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ghi nước hôm nay'**
+  String get todayWaterNone;
+
+  /// Hôm nay: nút ghi nước nhanh.
+  ///
+  /// In vi, this message translates to:
+  /// **'+{ml} ml'**
+  String todayWaterQuick(String ml);
+
+  /// Hôm nay: chưa ghi gì.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mục nào hôm nay'**
+  String get todayEmptyTitle;
+
+  /// Hôm nay: chưa ghi gì.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi bữa ăn đầu tiên hoặc thêm sản phẩm bổ sung để xem tổng kết trong ngày.'**
+  String get todayEmptyBody;
+
+  /// Hôm nay: nút ghi món khi chưa ghi gì.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi món ăn'**
+  String get todayEmptyLogFood;
+
+  /// Hôm nay: nút thêm sản phẩm khi chưa ghi gì.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm bổ sung'**
+  String get todayEmptyAddSupplement;
+
+  /// Hôm nay: nhóm năng lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Năng lượng'**
+  String get todayEnergyHeader;
+
+  /// Hôm nay: số kcal.
+  ///
+  /// In vi, this message translates to:
+  /// **'{kcal} kcal'**
+  String todayKcal(int kcal);
+
+  /// Hôm nay: chưa có số.
+  ///
+  /// In vi, this message translates to:
+  /// **'—'**
+  String get todayNoValue;
+
+  /// Hôm nay: năng lượng tiêu hao khi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiêu hao khi tập'**
+  String get todayWorkoutBurn;
+
+  /// Hôm nay: nhóm đa lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tỷ lệ đạm, béo, bột đường'**
+  String get todayMacroHeader;
+
+  /// Hôm nay: chưa ghi món.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ghi bữa ăn nào hôm nay.'**
+  String get todayNoFood;
+
+  /// Hôm nay: phần trăm năng lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{pct}%'**
+  String todayPercent(int pct);
+
+  /// Hôm nay: đa lượng trong khoảng.
+  ///
+  /// In vi, this message translates to:
+  /// **'trong khoảng'**
+  String get todayMacroWithin;
+
+  /// Hôm nay: đa lượng thấp hơn khoảng.
+  ///
+  /// In vi, this message translates to:
+  /// **'thấp hơn khoảng'**
+  String get todayMacroBelow;
+
+  /// Hôm nay: đa lượng cao hơn khoảng.
+  ///
+  /// In vi, this message translates to:
+  /// **'cao hơn khoảng'**
+  String get todayMacroAbove;
+
+  /// Hôm nay: khoảng của đa lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{min}–{max}% · {note}'**
+  String todayMacroRange(int min, int max, String note);
+
+  /// Hôm nay: tên và phần trăm đa lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} {pct}'**
+  String todayMacroValue(String name, String pct);
+
+  /// Hôm nay: nhãn trợ năng của thanh đa lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} {pct}, khoảng khuyến nghị {min} đến {max}%, {note}'**
+  String todayMacroSemantics(String name, String pct, int min, int max, String note);
+
+  /// Hôm nay: thẻ đường bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường bổ sung'**
+  String get todaySugarHeader;
+
+  /// Hôm nay: tổng đường bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'{grams} g · ~{pct}%'**
+  String todaySugarTotal(String grams, int pct);
+
+  /// Hôm nay: bữa vượt đường bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa {meal}: {grams} g, vượt {max} g mỗi bữa.'**
+  String todaySugarMealOver(String meal, String grams, String max);
+
+  /// Hôm nay: món chưa rõ đường bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tính đường bổ sung của {count} món (nhãn không ghi riêng).'**
+  String todaySugarUnknown(int count);
+
+  /// Hôm nay: chú thích phần thực phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực phẩm'**
+  String get todayLegendFood;
+
+  /// Hôm nay: chú thích phần bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bổ sung'**
+  String get todayLegendSupplement;
+
+  /// Hôm nay: vi chất chỉ có mức ước tính.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} (ước tính)'**
+  String todayNutrientEstimate(String name);
+
+  /// Hôm nay: lượng so với mức.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount}/{target} {unit} · {pct}%'**
+  String todayNutrientValueTarget(String amount, String target, String unit, int pct);
+
+  /// Hôm nay: lượng của vi chất không có mức.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} {unit}'**
+  String todayNutrientValue(String amount, String unit);
+
+  /// Hôm nay: nhãn trợ năng của dòng vi chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}, {value}'**
+  String todayNutrientSemantics(String name, String value);
+
+  /// Hôm nay: phạm vi giới hạn mọi nguồn.
+  ///
+  /// In vi, this message translates to:
+  /// **'tính mọi nguồn'**
+  String get todayUlScopeTotal;
+
+  /// Hôm nay: phạm vi giới hạn chỉ bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'chỉ tính từ thuốc, thực phẩm bổ sung'**
+  String get todayUlScopeSupplement;
+
+  /// Hôm nay: phạm vi giới hạn dạng tổng hợp.
+  ///
+  /// In vi, this message translates to:
+  /// **'chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)'**
+  String get todayUlScopeSynthetic;
+
+  /// Hôm nay: một chất vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: {amount} / {ul} {unit}{average}, {scope} · Vượt {excess} ({pct}%).'**
+  String todayUlLine(
+    String name,
+    String amount,
+    String ul,
+    String unit,
+    String average,
+    String scope,
+    String excess,
+    int pct,
+  );
+
+  /// Hôm nay: cờ tính theo trung bình nhiều ngày (có dấu cách đầu).
+  ///
+  /// In vi, this message translates to:
+  /// **' (trung bình {days} ngày)'**
+  String todayUlAverage(int days);
+
+  /// Hôm nay: dưới thẻ vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.'**
+  String get todayUlFooter;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

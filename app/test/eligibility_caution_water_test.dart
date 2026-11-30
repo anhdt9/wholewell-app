@@ -9,7 +9,7 @@ import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/labels.dart';
 import 'package:wholewell/ui/me/widgets/profile_screen.dart';
-import 'package:wholewell/ui/today_screen.dart';
+import 'package:wholewell/ui/today/widgets/today_screen.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
 
 import 'helpers/pump_app.dart';

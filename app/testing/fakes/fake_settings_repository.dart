@@ -75,6 +75,24 @@ class FakeSettingsRepository implements SettingsRepository {
     data = _copy(withdrawNotifications: true);
   });
 
+  @override
+  Future<Result<void>> dismissScheduleNotices(String signature) async => _write(() {
+    writes.add('noticeSig:$signature');
+    data = _copy(uiState: {..._data.uiState, UiStateKeys.dismissedScheduleNoticeSig: signature});
+  });
+
+  @override
+  Future<Result<void>> hideTipForDay(String day) async => _write(() {
+    writes.add('hideTip:$day');
+    data = _copy(uiState: {..._data.uiState, UiStateKeys.hiddenTipDay: day});
+  });
+
+  @override
+  Future<Result<void>> dismissAgeBumpedNotice() async => _write(() {
+    writes.add('ageBumped:dismiss');
+    data = _copy(clearAgeBumped: true);
+  });
+
   Result<void> _write(void Function() apply) {
     final e = nextWriteError;
     if (e != null) {
@@ -94,6 +112,7 @@ class FakeSettingsRepository implements SettingsRepository {
     DayTimesSettings? dayTimes,
     HealthConsentStatus? notificationConsent,
     bool withdrawNotifications = false,
+    Map<String, String>? uiState,
   }) {
     var times = dayTimes ?? _data.dayTimes;
     if (showTipCard != null) times = times.copyWith(showTipCard: showTipCard);
@@ -114,7 +133,7 @@ class FakeSettingsRepository implements SettingsRepository {
       notificationConsent: withdrawNotifications ? null : notificationConsent ?? _data.notificationConsent,
       driveConsent: _data.driveConsent,
       ageBumpedNotice: clearAgeBumped ? null : _data.ageBumpedNotice,
-      uiState: _data.uiState,
+      uiState: uiState ?? _data.uiState,
     );
   }
 

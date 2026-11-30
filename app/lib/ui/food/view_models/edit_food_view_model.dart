@@ -66,6 +66,9 @@ class EditFoodViewModel extends ChangeNotifier {
   /// Tăng mỗi khi số lượng đổi do nút − / + hoặc đổi khẩu phần.
   int get qtyRevision => _qtyRevision;
 
+  /// Đang bật "Ẩn số calo".
+  bool get hideCalories => _settings.value.hideCalories ?? false;
+
   double get currentKcal =>
       LabelFoodBuilder.previewEditEntryKcal(entry, qty: _qty, unitLabel: _unitLabel, libraryDetail: _libraryDetail);
 

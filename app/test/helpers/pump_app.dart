@@ -30,7 +30,9 @@ import 'package:wholewell/ui/food/view_models/label_food_view_model.dart';
 import 'package:wholewell/ui/food/widgets/edit_food_screen.dart';
 import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
-import 'package:wholewell/ui/home_screen.dart';
+import 'package:wholewell/ui/home/widgets/home_screen.dart';
+import 'package:wholewell/ui/today/view_models/today_view_model.dart';
+import 'package:wholewell/ui/today/widgets/today_screen.dart';
 import 'package:wholewell/ui/log/view_models/water_log_view_model.dart';
 import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dart';
 import 'package:wholewell/ui/nutrient/view_models/nutrient_detail_view_model.dart';
@@ -296,8 +298,28 @@ EditFoodScreen testEditFoodScreen(AppState state, FoodEntry entry) {
   return EditFoodScreen(viewModel: vm);
 }
 
+/// ViewModel của tab Hôm nay, đọc repository của [state]; tự hủy sau test.
+TodayViewModel testTodayViewModel(AppState state) {
+  final vm = TodayViewModel(
+    viewedDay: state.viewedDay,
+    journalDay: state.journalDayRepository,
+    settings: state.settingsRepository,
+    schedules: state.scheduleRepository,
+    supplements: state.supplementRepository,
+    doses: state.supplementDoseRepository,
+    backup: state.backupRepository,
+    pack: state.pack,
+  );
+  addTearDown(vm.dispose);
+  return vm;
+}
+
+/// Tab Hôm nay trong một `Scaffold` (như trong màn chính).
+Widget testTodayScreen(AppState state) => Scaffold(body: TodayScreen(viewModel: testTodayViewModel(state)));
+
 /// Màn chính với ViewModel của các tab đã chuyển sang MVVM.
 HomeScreen testHomeScreen(AppState state) => HomeScreen(
+  todayViewModel: testTodayViewModel(state),
   meViewModel: testMeViewModel(state),
   diaryViewModel: testDiaryViewModel(state),
   supplementsViewModel: testSupplementsViewModel(state),

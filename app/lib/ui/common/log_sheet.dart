@@ -5,15 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../routing/app_router.dart';
-import '../../state/app_scope.dart';
 import 'common_widgets.dart';
 
-/// Bảng Ghi 4 ô (`Món ăn`, `Bổ sung`, `Nước`, `Buổi tập`), bo 16 dp, mỗi ô ≥ 96 dp.
-Future<void> showLogSheet(BuildContext context) {
-  final state = AppScope.of(context);
-  final d = state.day;
-  final isToday = state.diary.isViewingToday;
-  final dayLabel = fmtShortDay(d);
+/// Bảng Ghi 4 ô (`Món ăn`, `Bổ sung`, `Nước`, `Buổi tập`), bo 16 dp, mỗi ô ≥ 96 dp; ghi cho ngày đang xem [day].
+Future<void> showLogSheet(BuildContext context, {required DateTime day, required bool isToday}) {
+  final dayLabel = fmtShortDay(day);
   final t = Theme.of(context).textTheme;
   final cs = Theme.of(context).colorScheme;
   final ww = context.wwColors;

@@ -1,31 +1,32 @@
-/// Màn Hôm nay: cảnh báo giới hạn an toàn, nhắc lịch, năng lượng & đa lượng, đường, nước và vi chất.
+/// Tab Hôm nay: cảnh báo giới hạn an toàn, nhắc lịch, năng lượng và đa lượng, đường, nước, vi chất.
 library;
 
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/schedule_phase.dart';
-import '../routing/app_router.dart';
-import '../state/app_scope.dart';
-import '../state/diary_controller.dart';
-import 'common/common_widgets.dart';
-import 'core/date_time_format.dart';
-import 'common/legacy_pending_drive_delete_card.dart';
-import 'common/legacy_view_models.dart';
-import 'labels.dart';
-import 'schedule/widgets/scheduled_dose_flow.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../routing/app_router.dart';
+import '../../backup/widgets/pending_drive_delete_card.dart';
+import '../../common/common_widgets.dart';
+import '../../core/date_time_format.dart';
+import '../../labels.dart';
+import '../../schedule/widgets/scheduled_dose_flow.dart';
+import '../view_models/today_view_model.dart';
 
 enum _NutrientFilter { all, withSupplement, underTarget }
 
-/// Tổng kết ngày: cảnh báo UL, dòng thận trọng, nhắc tuổi, calo, đường, vi chất, nước.
+/// Tổng kết ngày đang xem.
 class TodayScreen extends StatefulWidget {
-  const TodayScreen({super.key});
+  const TodayScreen({super.key, required this.viewModel});
+
+  final TodayViewModel viewModel;
 
   @override
   State<TodayScreen> createState() => _TodayScreenState();
@@ -34,31 +35,53 @@ class TodayScreen extends StatefulWidget {
 class _TodayScreenState extends State<TodayScreen> {
   _NutrientFilter _nutrientFilter = _NutrientFilter.all;
 
+  TodayViewModel get _vm => widget.viewModel;
+
+  Future<void> _quickAddWater() async {
+    final ml = _vm.quickWaterMl;
+    await _vm.quickAddWater.execute();
+    if (!mounted) return;
+    final res = _vm.quickAddWater.result;
+    _vm.quickAddWater.clearResult();
+    switch (res) {
+      case Ok(:final value):
+        unawaited(HapticFeedback.selectionClick());
+        final undo = _vm.undoWater;
+        showUndoWaterSnack(context, ml: ml, onUndo: () async => undo(value));
+      case Err():
+        AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
+      case null:
+    }
+  }
+
+  Future<bool> _retryPendingDelete() async {
+    await _vm.resolvePendingDriveDelete.execute(true);
+    return switch (_vm.resolvePendingDriveDelete.result) {
+      Ok<bool>(:final value) => value,
+      _ => false,
+    };
+  }
+
   @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final r = state.report();
+  Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
+    final vm = _vm;
+    final r = vm.report;
     if (r == null) return const SizedBox.shrink();
-    final pack = state.pack;
-    final diary = state.diary;
+    final l10n = AppLocalizations.of(context);
+    final pack = vm.pack;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
-    final hasFood = state.todayItems.isNotEmpty;
-    final cl = CautionLabels(caution: state.caution);
-    final bumpedAge = state.ageBumpedNotice;
-    final isToday = diary.isViewingToday;
+    final hasFood = vm.hasIntake;
+    final cl = CautionLabels(caution: vm.caution);
+    final bumpedAge = vm.ageBumpedNotice;
+    final isToday = vm.viewingToday;
 
-    final scheduleFlags = isToday ? diary.scheduledUlFlags() : const <UlFlag>[];
-    final combinedFlags = <UlFlag>[...r.ulFlags, ...scheduleFlags];
-    final activeNotices = isToday
-        ? [
-            for (final n in diary.scheduleNotices())
-              if (n.severity == 'notice') n,
-          ]
-        : const <ScheduleNotice>[];
-    final noticeSig = diary.scheduleNoticeSignature(activeNotices);
-    final tipRule = diary.todayTipRule(hasUlWarnings: combinedFlags.isNotEmpty);
+    final combinedFlags = vm.ulFlags;
+    final activeNotices = vm.scheduleNotices;
+    final tipRule = vm.tipRule(hasUlWarnings: combinedFlags.isNotEmpty);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 96),
@@ -67,16 +90,20 @@ class _TodayScreenState extends State<TodayScreen> {
           _UlBanner(flags: combinedFlags, pack: pack),
           const SizedBox(height: AppSpacing.md),
         ],
-        if (state.caution) ...[const SafetyNote(message: cautionBannerMessage), const SizedBox(height: AppSpacing.md)],
-        if (state.drivePendingDeleteActive) ...[
-          legacyPendingDriveDeleteCard(state),
+        if (vm.caution) ...[const SafetyNote(message: cautionBannerMessage), const SizedBox(height: AppSpacing.md)],
+        if (vm.pendingDriveDelete) ...[
+          PendingDriveDeleteCard(
+            needsReauth: vm.pendingDriveDeleteNeedsReauth,
+            onRetry: _retryPendingDelete,
+            onDismiss: () => vm.resolvePendingDriveDelete.execute(false),
+          ),
           const SizedBox(height: AppSpacing.md),
         ],
         if (activeNotices.isNotEmpty) ...[
           CollapsibleScheduleNote(
             messages: [for (final n in activeNotices) n.messageVi],
-            collapsed: noticeSig == diary.dismissedScheduleNoticeSig,
-            onAcknowledge: () => diary.dismissScheduleNotices(noticeSig),
+            collapsed: vm.noticesCollapsed(activeNotices),
+            onAcknowledge: () => vm.dismissScheduleNotices(activeNotices),
           ),
           const SizedBox(height: AppSpacing.md),
         ],
@@ -85,48 +112,37 @@ class _TodayScreenState extends State<TodayScreen> {
             age: bumpedAge,
             onEdit: () async {
               final router = GoRouter.of(context);
-              await state.diary.dismissAgeBumpedNotice();
+              await vm.dismissAgeBumpedNotice();
               if (context.mounted) await router.push<void>(AppRoutes.profile);
             },
-            onDismiss: state.diary.dismissAgeBumpedNotice,
+            onDismiss: vm.dismissAgeBumpedNotice,
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        if (isToday && diary.todaySchedules.isNotEmpty) ...[
-          _NextDoseCard(diary: diary),
+        if (isToday && vm.todaySchedules.isNotEmpty) ...[
+          _NextDoseCard(viewModel: vm),
           const SizedBox(height: AppSpacing.md),
         ],
-        if (isToday &&
-            !hasFood &&
-            diary.todayDoses.isEmpty &&
-            state.todayWaters.isEmpty &&
-            state.todayWorkouts.isEmpty) ...[
+        if (isToday && !hasFood && !vm.hasWater && !vm.hasWorkouts) ...[
           _EmptyTodayHintCard(
             onLogFood: () => context.push<void>(AppRoutes.addFood),
             onAddSupplement: () => context.push<void>(AppRoutes.addProduct),
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        _EnergyAndMacroCard(report: r, labels: cl, hideCalories: state.hideCalories, hasFood: hasFood),
+        _EnergyAndMacroCard(report: r, labels: cl, hideCalories: vm.hideCalories, hasFood: hasFood),
         const SizedBox(height: AppSpacing.md),
         _SugarCard(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal),
         const SizedBox(height: AppSpacing.md),
         _WaterCard(
-          totalMl: state.diary.todayWaterTotalMl,
-          hasEntries: state.todayWaters.isNotEmpty,
-          quickMl: state.lastWaterMl,
+          totalMl: vm.waterTotalMl,
+          hasEntries: vm.hasWater,
+          quickMl: vm.quickWaterMl,
           onOpenLog: () => context.push<void>(AppRoutes.logWater),
-          onQuickAdd: () async {
-            final ml = state.lastWaterMl;
-            final id = await state.diary.quickAddWater();
-            if (id != null && context.mounted) {
-              unawaited(HapticFeedback.selectionClick());
-              showUndoWaterSnack(context, ml: ml, onUndo: () => state.diary.deleteWater(id));
-            }
-          },
+          onQuickAdd: _quickAddWater,
         ),
         const SizedBox(height: AppSpacing.xl),
-        Text('Vitamin và khoáng chất', style: t.titleMedium),
+        Text(l10n.todayNutrientsHeader, style: t.titleMedium),
         const SizedBox(height: AppSpacing.xs),
         Text(cl.nutrientsSubtitle, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
         const SizedBox(height: AppSpacing.md),
@@ -135,13 +151,13 @@ class _TodayScreenState extends State<TodayScreen> {
           runSpacing: AppSpacing.xs,
           children: [
             ChoiceChip(
-              label: const Text('Tất cả'),
+              label: Text(l10n.todayFilterAll),
               selected: _nutrientFilter == _NutrientFilter.all,
               materialTapTargetSize: MaterialTapTargetSize.padded,
               onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.all),
             ),
             ChoiceChip(
-              label: const Text('Có bổ sung'),
+              label: Text(l10n.todayFilterWithSupplement),
               selected: _nutrientFilter == _NutrientFilter.withSupplement,
               materialTapTargetSize: MaterialTapTargetSize.padded,
               onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.withSupplement),
@@ -172,10 +188,10 @@ class _TodayScreenState extends State<TodayScreen> {
                     n,
             ];
             if (visible.isEmpty) {
-              return const SurfaceCard(
+              return SurfaceCard(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  child: Text('Không có vi chất nào thuộc mục lọc này.'),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: Text(l10n.todayFilterEmpty),
                 ),
               );
             }
@@ -202,23 +218,20 @@ class _TodayScreenState extends State<TodayScreen> {
           TipCard(
             text: tipRule.tipVi,
             onViewSource: () => context.push<void>(AppRoutes.sources(highlightRuleId: tipRule.id)),
-            onHide: diary.hideTipCardForToday,
+            onHide: vm.hideTipForToday,
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
-        Text(
-          'Số liệu chỉ để tham khảo, không thay cho chẩn đoán hay tư vấn của bác sĩ. '
-          'Nguồn: NASEM (qua NIH ODS), Dietary Guidelines 2025–2030, 2024 Adult Compendium.',
-          style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
+        Text(l10n.todayDisclaimer, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
       ],
     );
   }
 }
 
 class _NextDoseCard extends StatefulWidget {
-  final DiaryController diary;
-  const _NextDoseCard({required this.diary});
+  const _NextDoseCard({required this.viewModel});
+
+  final TodayViewModel viewModel;
 
   @override
   State<_NextDoseCard> createState() => _NextDoseCardState();
@@ -230,39 +243,32 @@ class _NextDoseCardState extends State<_NextDoseCard> {
   Future<void> _markSlotTaken(List<Schedule> slotItems, String todayStr, DateTime now) async {
     if (_busy) return;
     setState(() => _busy = true);
-    final state = AppScope.of(context);
-    final actions = legacyScheduledDoseActions(state);
-    final products = {for (final s in widget.diary.allProducts) s.product.id: s.product};
+    final vm = widget.viewModel;
     try {
       for (final s in slotItems) {
         if (!mounted) break;
         await logScheduledDose(
           context,
-          actions: actions,
-          pack: state.pack,
+          actions: vm.actions,
+          pack: vm.pack,
           schedule: s,
           scheduleDay: todayStr,
           at: now,
-          product: products[s.productId],
+          product: vm.productOf(s.productId),
         );
       }
     } finally {
-      actions.dispose();
       if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final diary = widget.diary;
+    final l10n = AppLocalizations.of(context);
+    final vm = widget.viewModel;
     final now = clock.now();
-    final todayStr = dayKey(diary.day);
-    final occMap = {for (final o in diary.todayOccurrences) o.scheduleId: o};
-    final prodMap = {for (final s in diary.allProducts) s.product.id: s.product};
-    final pending = [
-      for (final s in diary.todaySchedules)
-        if (!occMap.containsKey(s.id)) s,
-    ];
+    final todayStr = dayKey(vm.day);
+    final pending = vm.pendingSchedules;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
@@ -277,8 +283,8 @@ class _NextDoseCardState extends State<_NextDoseCard> {
             backgroundColor: ww.subtleSurface,
             child: Icon(LucideIcons.circleCheck, size: 18, color: ww.inRange),
           ),
-          title: const Text('Lần uống hôm nay'),
-          subtitle: const Text('Đã hoàn tất các lần uống theo lịch hôm nay.'),
+          title: Text(l10n.todayDosesDoneTitle),
+          subtitle: Text(l10n.todayDosesDoneBody),
           trailing: Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
           onTap: () => context.push<void>(AppRoutes.todayDoses),
         ),
@@ -292,7 +298,8 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     ];
     final first = slotItems.first;
     final phase = classifySchedulePhase(schedule: first, scheduleDay: todayStr, now: now);
-    final names = [for (final s in slotItems) prodMap[s.productId]?.name ?? 'Sản phẩm #${s.productId}'].join(', ');
+    final names = [for (final s in slotItems) vm.productOf(s.productId)?.name ?? l10n.todayProductFallback(s.productId)]
+        .join(', ');
 
     return SurfaceCard(
       color: cs.primaryContainer.withValues(alpha: 0.32),
@@ -316,10 +323,10 @@ class _NextDoseCardState extends State<_NextDoseCard> {
                     child: Icon(LucideIcons.pill, size: 16, color: cs.primary),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Text('Lần uống ${formatMinutesHhMm(firstTime)}', style: tabularNumberStyle(t.titleSmall)),
+                  Text(l10n.todayNextDoseAt(formatMinutesHhMm(firstTime)), style: tabularNumberStyle(t.titleSmall)),
                 ],
               ),
-              TextButton(onPressed: () => context.push<void>(AppRoutes.todayDoses), child: const Text('Xem tất cả ›')),
+              TextButton(onPressed: () => context.push<void>(AppRoutes.todayDoses), child: Text(l10n.todayDosesSeeAll)),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -329,12 +336,12 @@ class _NextDoseCardState extends State<_NextDoseCard> {
             FilledButton.tonalIcon(
               onPressed: _busy ? null : () => _markSlotTaken(slotItems, todayStr, now),
               icon: const Icon(LucideIcons.checkCheck, size: 18),
-              label: Text(slotItems.length > 1 ? 'Đã uống cả ${slotItems.length}' : 'Đã uống'),
+              label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
             )
           else
             OutlinedButton(
               onPressed: () => context.push<void>(AppRoutes.todayDoses),
-              child: Text(phase == ScheduleWindowPhase.early ? 'Uống sớm?' : 'Đánh dấu'),
+              child: Text(phase == ScheduleWindowPhase.early ? l10n.todayTakeEarly : l10n.todayMark),
             ),
         ],
       ),
@@ -350,6 +357,7 @@ class _AgeBumpedBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SurfaceCard(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       child: Wrap(
@@ -358,12 +366,16 @@ class _AgeBumpedBanner extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         alignment: WrapAlignment.spaceBetween,
         children: [
-          Text('Tuổi trong hồ sơ đã được cập nhật thành $age.'),
+          Text(l10n.todayAgeBumped(age)),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextButton(onPressed: onEdit, child: const Text('Sửa')),
-              IconButton(tooltip: 'Đóng', icon: const Icon(LucideIcons.x, size: 18), onPressed: onDismiss),
+              TextButton(onPressed: onEdit, child: Text(l10n.todayAgeBumpedEdit)),
+              IconButton(
+                tooltip: l10n.todayAgeBumpedClose,
+                icon: const Icon(LucideIcons.x, size: 18),
+                onPressed: onDismiss,
+              ),
             ],
           ),
         ],
@@ -393,6 +405,7 @@ class _WaterCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final l10n = AppLocalizations.of(context);
 
     final info = Row(
       mainAxisSize: MainAxisSize.min,
@@ -407,12 +420,12 @@ class _WaterCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Nước uống', style: t.titleSmall),
+              Text(l10n.todayWaterTitle, style: t.titleSmall),
               const SizedBox(height: 2),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
                 child: Text(
-                  hasEntries ? 'Đã uống ${fmtWaterMl(totalMl)} ml' : 'Chưa ghi nước hôm nay',
+                  hasEntries ? l10n.todayWaterTotal(fmtWaterMl(totalMl)) : l10n.todayWaterNone,
                   key: ValueKey('${hasEntries}_${totalMl.round()}'),
                   style: tabularNumberStyle(
                     t.bodyMedium?.copyWith(color: hasEntries ? cs.onSurface : cs.onSurfaceVariant),
@@ -428,7 +441,7 @@ class _WaterCard extends StatelessWidget {
     final quickButton = OutlinedButton(
       style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48), shape: const StadiumBorder()),
       onPressed: onQuickAdd,
-      child: Text('+${fmtWaterMl(quickMl)} ml', style: tabularNumberStyle(null)),
+      child: Text(l10n.todayWaterQuick(fmtWaterMl(quickMl)), style: tabularNumberStyle(null)),
     );
 
     return SurfaceCard(
@@ -471,17 +484,15 @@ class _EmptyTodayHintCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     return SurfaceCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Chưa có mục nào hôm nay', style: t.titleMedium),
+          Text(l10n.todayEmptyTitle, style: t.titleMedium),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Ghi bữa ăn đầu tiên hoặc thêm sản phẩm bổ sung để xem tổng kết trong ngày.',
-            style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-          ),
+          Text(l10n.todayEmptyBody, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: AppSpacing.md),
           Wrap(
             spacing: AppSpacing.sm,
@@ -490,12 +501,12 @@ class _EmptyTodayHintCard extends StatelessWidget {
               FilledButton.tonalIcon(
                 onPressed: onLogFood,
                 icon: Icon(LucideIcons.utensils, size: 18, color: cs.onSecondaryContainer),
-                label: const Text('Ghi món ăn'),
+                label: Text(l10n.todayEmptyLogFood),
               ),
               OutlinedButton.icon(
                 onPressed: onAddSupplement,
                 icon: Icon(LucideIcons.pill, size: 18, color: cs.primary),
-                label: const Text('Thêm bổ sung'),
+                label: Text(l10n.todayEmptyAddSupplement),
               ),
             ],
           ),
@@ -526,6 +537,7 @@ class _EnergyAndMacroCard extends StatelessWidget {
     final r = report;
     final eer = r.eerKcal;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final l10n = AppLocalizations.of(context);
 
     return SurfaceCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -533,7 +545,7 @@ class _EnergyAndMacroCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!hideCalories) ...[
-            Text('Năng lượng', style: t.titleMedium),
+            Text(l10n.todayEnergyHeader, style: t.titleMedium),
             const SizedBox(height: AppSpacing.md),
             LayoutBuilder(
               builder: (context, constraints) {
@@ -547,9 +559,12 @@ class _EnergyAndMacroCard extends StatelessWidget {
                 final details = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _StatLine(label: labels.calorieGoalLabel, value: eer == null ? '—' : '$eer kcal'),
+                    _StatLine(
+                      label: labels.calorieGoalLabel,
+                      value: eer == null ? l10n.todayNoValue : l10n.todayKcal(eer),
+                    ),
                     const SizedBox(height: AppSpacing.sm),
-                    _StatLine(label: 'Tiêu hao khi tập', value: '${r.energyOutWorkoutKcal.round()} kcal'),
+                    _StatLine(label: l10n.todayWorkoutBurn, value: l10n.todayKcal(r.energyOutWorkoutKcal.round())),
                     if (eer != null) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Text(labels.calorieGoalExplainer, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
@@ -586,12 +601,12 @@ class _EnergyAndMacroCard extends StatelessWidget {
             ),
             const Divider(height: AppSpacing.xl),
           ],
-          Text('Tỷ lệ đạm, béo, bột đường', style: t.titleMedium),
+          Text(l10n.todayMacroHeader, style: t.titleMedium),
           const SizedBox(height: AppSpacing.xs),
           Text(labels.macroShareSubtitle, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: AppSpacing.md),
           if (!hasFood)
-            Text('Chưa ghi bữa ăn nào hôm nay.', style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
+            Text(l10n.todayNoFood, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
           else ...[
             if (hideCalories) ...[
               LayoutBuilder(
@@ -608,7 +623,7 @@ class _EnergyAndMacroCard extends StatelessWidget {
                             Text(macroLabel(m.macro), style: t.labelMedium?.copyWith(color: cs.onSurfaceVariant)),
                             const SizedBox(height: 2),
                             Text(
-                              '${m.percentEnergy.round()}%',
+                              l10n.todayPercent(m.percentEnergy.round()),
                               style: tabularNumberStyle(t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                             ),
                           ],
@@ -670,6 +685,7 @@ class _MacroRow extends StatelessWidget {
     final ww = context.wwColors;
     final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     final macroColor = switch (s.macro) {
       'protein' => ww.macroProtein,
       'fat' => ww.macroFat,
@@ -677,12 +693,12 @@ class _MacroRow extends StatelessWidget {
       _ => cs.primary,
     };
     final note = switch (s.status) {
-      RangeStatus.within => 'trong khoảng',
-      RangeStatus.below => 'thấp hơn khoảng',
-      RangeStatus.above => 'cao hơn khoảng',
+      RangeStatus.within => l10n.todayMacroWithin,
+      RangeStatus.below => l10n.todayMacroBelow,
+      RangeStatus.above => l10n.todayMacroAbove,
     };
-    final pctText = '${s.percentEnergy.round()}%';
-    final rangeNote = '${s.amdr.min.round()}–${s.amdr.max.round()}% · $note';
+    final pctText = l10n.todayPercent(s.percentEnergy.round());
+    final rangeNote = l10n.todayMacroRange(s.amdr.min.round(), s.amdr.max.round(), note);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
 
     final bar = TargetRangeBar(
@@ -690,8 +706,13 @@ class _MacroRow extends StatelessWidget {
       minPercent: s.amdr.min,
       maxPercent: s.amdr.max,
       activeColor: macroColor,
-      semanticsLabel:
-          '${macroLabel(s.macro)} $pctText, khoảng khuyến nghị ${s.amdr.min.round()} đến ${s.amdr.max.round()}%, $note',
+      semanticsLabel: l10n.todayMacroSemantics(
+        macroLabel(s.macro),
+        pctText,
+        s.amdr.min.round(),
+        s.amdr.max.round(),
+        note,
+      ),
     );
 
     return Padding(
@@ -708,7 +729,7 @@ class _MacroRow extends StatelessWidget {
                   runSpacing: 2,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text('${macroLabel(s.macro)} $pctText', style: tabularNumberStyle(t.bodyMedium)),
+                    Text(l10n.todayMacroValue(macroLabel(s.macro), pctText), style: tabularNumberStyle(t.bodyMedium)),
                     Text(rangeNote, style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant))),
                   ],
                 ),
@@ -756,6 +777,7 @@ class _SugarCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
     final hasOverMeal = sugar.mealsOverLimit.isNotEmpty;
+    final l10n = AppLocalizations.of(context);
 
     return SurfaceCard(
       color: hasOverMeal ? ww.warningContainer : null,
@@ -766,11 +788,11 @@ class _SugarCard extends StatelessWidget {
         children: [
           ResponsiveStatRow(
             leading: Text(
-              'Đường bổ sung',
+              l10n.todaySugarHeader,
               style: t.titleSmall?.copyWith(color: hasOverMeal ? ww.onWarningContainer : cs.onSurface),
             ),
             trailing: Text(
-              '${fmt(sugar.addedSugarG)} g · ~${sugar.percentEnergy.round()}%',
+              l10n.todaySugarTotal(fmt(sugar.addedSugarG), sugar.percentEnergy.round()),
               style: tabularNumberStyle(
                 t.titleSmall?.copyWith(color: hasOverMeal ? ww.onWarningContainer : cs.onSurface),
               ),
@@ -788,7 +810,7 @@ class _SugarCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    'Bữa ${mealLabel(a.meal)}: ${fmt(a.grams)} g, vượt ${fmt(maxMeal)} g mỗi bữa.',
+                    l10n.todaySugarMealOver(mealLabel(a.meal), fmt(a.grams), fmt(maxMeal)),
                     style: tabularNumberStyle(t.bodySmall?.copyWith(color: ww.onWarningContainer)),
                   ),
                 ),
@@ -798,7 +820,7 @@ class _SugarCard extends StatelessWidget {
           if (sugar.unknownSugarFoods.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Chưa tính đường bổ sung của ${sugar.unknownSugarFoods.length} món (nhãn không ghi riêng).',
+              l10n.todaySugarUnknown(sugar.unknownSugarFoods.length),
               style: t.bodySmall?.copyWith(color: hasOverMeal ? ww.onWarningContainer : cs.onSurfaceVariant),
             ),
           ],
@@ -815,6 +837,7 @@ class _TwoSegmentLegend extends StatelessWidget {
   Widget build(BuildContext context) {
     final ww = context.wwColors;
     final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     return Wrap(
       spacing: AppSpacing.lg,
       runSpacing: AppSpacing.xs,
@@ -828,7 +851,7 @@ class _TwoSegmentLegend extends StatelessWidget {
               decoration: BoxDecoration(color: ww.foodSource, shape: BoxShape.circle),
             ),
             const SizedBox(width: 6),
-            Text('Thực phẩm', style: t.bodySmall),
+            Text(l10n.todayLegendFood, style: t.bodySmall),
           ],
         ),
         Row(
@@ -840,7 +863,7 @@ class _TwoSegmentLegend extends StatelessWidget {
               decoration: BoxDecoration(color: ww.supplementSource, shape: BoxShape.circle),
             ),
             const SizedBox(width: 6),
-            Text('Bổ sung', style: t.bodySmall),
+            Text(l10n.todayLegendSupplement, style: t.bodySmall),
           ],
         ),
       ],
@@ -861,10 +884,11 @@ class _NutrientRow extends StatelessWidget {
     final target = status.target;
     final pct = status.percentOfTarget ?? 0;
     final u = unitLabel(def.unit);
-    final name = def.nameVi + (target?.isEstimate == true ? ' (ước tính)' : '');
+    final l10n = AppLocalizations.of(context);
+    final name = target?.isEstimate == true ? l10n.todayNutrientEstimate(def.nameVi) : def.nameVi;
     final valueText = target != null
-        ? '${fmt(status.totalAmount)}/${fmt(target.value)} $u · ${pct.round()}%'
-        : '${fmt(status.totalAmount)} $u';
+        ? l10n.todayNutrientValueTarget(fmt(status.totalAmount), fmt(target.value), u, pct.round())
+        : l10n.todayNutrientValue(fmt(status.totalAmount), u);
     final foodAndFort = status.foodAmount + status.fortifiedAmount;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
@@ -895,7 +919,7 @@ class _NutrientRow extends StatelessWidget {
               supplementAmount: status.supplementAmount,
               targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
               overLimit: overLimit,
-              semanticsLabel: '$name, $valueText',
+              semanticsLabel: l10n.todayNutrientSemantics(name, valueText),
             ),
           ],
         ),
@@ -909,16 +933,17 @@ class _UlBanner extends StatelessWidget {
   final ReferencePack pack;
   const _UlBanner({required this.flags, required this.pack});
 
-  String _scope(UlScope s) => switch (s) {
-    UlScope.total => 'tính mọi nguồn',
-    UlScope.supplement => 'chỉ tính từ thuốc, thực phẩm bổ sung',
-    UlScope.synthetic => 'chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)',
+  static String _scope(AppLocalizations l10n, UlScope s) => switch (s) {
+    UlScope.total => l10n.todayUlScopeTotal,
+    UlScope.supplement => l10n.todayUlScopeSupplement,
+    UlScope.synthetic => l10n.todayUlScopeSynthetic,
   };
 
   @override
   Widget build(BuildContext context) {
     final ww = context.wwColors;
     final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     return SurfaceCard(
       color: ww.warningContainer,
       borderColor: ww.warningBorder,
@@ -932,7 +957,7 @@ class _UlBanner extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Vượt giới hạn an toàn',
+                  l10n.nutrientUlExceeded,
                   style: t.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: ww.onWarningContainer),
                 ),
               ),
@@ -941,19 +966,22 @@ class _UlBanner extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           for (final f in flags) ...[
             Text(
-              '${pack.nutrients[f.nutrientId]!.nameVi}: ${fmt(f.amount)} / ${fmt(f.ul)} '
-              '${unitLabel(pack.nutrients[f.nutrientId]!.unit)}'
-              '${f.isSevenDayAverage ? ' (trung bình ${f.dayCount} ngày)' : ''}, ${_scope(f.scope)}'
-              ' · Vượt ${fmt(f.excess)} (${f.percentOver.round()}%).',
+              l10n.todayUlLine(
+                pack.nutrients[f.nutrientId]!.nameVi,
+                fmt(f.amount),
+                fmt(f.ul),
+                unitLabel(pack.nutrients[f.nutrientId]!.unit),
+                f.isSevenDayAverage ? l10n.todayUlAverage(f.dayCount ?? 0) : '',
+                _scope(l10n, f.scope),
+                fmt(f.excess),
+                f.percentOver.round(),
+              ),
               style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ww.onWarningContainer)),
             ),
             const SizedBox(height: 2),
           ],
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.',
-            style: t.bodySmall?.copyWith(color: ww.onWarningContainer),
-          ),
+          Text(l10n.todayUlFooter, style: t.bodySmall?.copyWith(color: ww.onWarningContainer)),
         ],
       ),
     );
