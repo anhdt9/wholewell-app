@@ -393,7 +393,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Thẻ vượt giới hạn liệt kê một chất tới 3 lần (hôm nay, trung bình 7 ngày, theo lịch hằng ngày); dòng theo lịch ghi giống dòng hôm nay.
       - Florua, clorua hiện "0 / … · 0%" khi thư viện món không có số liệu chất đó.
 
-70. **Gọn màn Hôm nay: cảnh báo, năng lượng, tỷ lệ đạm béo carb, đường bổ sung** ([PR #98](https://github.com/anhdt9/wholewell-app/pull/98), nhánh `docs/today-warnings-and-energy`; đặc tả và thiết kế **đã duyệt** 30/11/2026): [đặc tả](specs/today-warnings-and-energy.md), [thiết kế](design/today-warnings-and-energy.md). Quyết định của chủ dự án 30/11/2026:
+70. **Gọn màn Hôm nay: cảnh báo, năng lượng, tỷ lệ đạm béo carb, đường bổ sung** ([PR #98](https://github.com/anhdt9/wholewell-app/pull/98) **đã gộp** 30/11/2026, CI qua; đặc tả và thiết kế đã duyệt): [đặc tả](specs/today-warnings-and-energy.md), [thiết kế](design/today-warnings-and-energy.md). Quyết định của chủ dự án 30/11/2026:
     - thẻ vượt giới hạn chỉ hiện tổng trong ngày, mỗi chất một dòng (không hiện cờ 7 ngày, theo lịch ở thẻ này);
     - lưu ý lịch: mỗi quy tắc một mục, xem trước một mục, mở rộng/thu gọn;
     - vòng năng lượng: phần vượt mục tiêu tông cảnh báo hổ phách kèm chữ;
