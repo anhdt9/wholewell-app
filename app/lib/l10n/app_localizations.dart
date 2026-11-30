@@ -4065,6 +4065,516 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Dữ liệu cũ trên máy sẽ bị xóa. Gõ XÓA để xác nhận.'**
   String get dataStatusStartOverBody;
+
+  /// Nút hoàn tác trên snack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác'**
+  String get undoAction;
+
+  /// Nút đóng thẻ hoặc bảng đã đọc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hiểu'**
+  String get gotItAction;
+
+  /// Nút chọn bữa: sáng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get mealBreakfastShort;
+
+  /// Nút chọn bữa: trưa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trưa'**
+  String get mealLunchShort;
+
+  /// Nút chọn bữa: tối.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get mealDinnerShort;
+
+  /// Nút chọn bữa: phụ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ'**
+  String get mealSnackShort;
+
+  /// Tên bữa viết thường trong câu ("Bữa sáng có…").
+  ///
+  /// In vi, this message translates to:
+  /// **'sáng'**
+  String get mealInSentenceBreakfast;
+
+  /// Tên bữa viết thường trong câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'trưa'**
+  String get mealInSentenceLunch;
+
+  /// Tên bữa viết thường trong câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'tối'**
+  String get mealInSentenceDinner;
+
+  /// Tên bữa viết thường trong câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'phụ'**
+  String get mealInSentenceSnack;
+
+  /// Nhãn nhỏ cho món công thức hoặc giá trị ước tính.
+  ///
+  /// In vi, this message translates to:
+  /// **'ước tính'**
+  String get estimateChip;
+
+  /// Hôm nay: lưu ý lịch đã thu gọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý lịch ({count})'**
+  String scheduleNoteCollapsed(int count);
+
+  /// Hôm nay: thẻ "Bạn có biết".
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có biết'**
+  String get tipCardTitle;
+
+  /// Hôm nay: thẻ "Bạn có biết", mở nguồn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem nguồn ›'**
+  String get tipCardViewSource;
+
+  /// Thanh tiến độ các bước thiết lập (trình đọc màn hình).
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước {current} trên {total}'**
+  String stepProgress(int current, int total);
+
+  /// Snack sau khi ghi nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {ml} ml nước'**
+  String waterLoggedSnack(String ml);
+
+  /// Ngày ngắn: hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'hôm nay, {day}/{month}'**
+  String shortDayToday(int day, int month);
+
+  /// Ngày ngắn: hôm qua.
+  ///
+  /// In vi, this message translates to:
+  /// **'hôm qua, {day}/{month}'**
+  String shortDayYesterday(int day, int month);
+
+  /// Ngày ngắn: ngày khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}/{month}'**
+  String shortDayOther(int day, int month);
+
+  /// Bảng Ghi: tiêu đề (ngày đang xem).
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi cho {day}'**
+  String logSheetTitle(String day);
+
+  /// Vòng năng lượng (trình đọc màn hình).
+  ///
+  /// In vi, this message translates to:
+  /// **'Năng lượng {consumed} trên {target} kilocalo'**
+  String energyGaugeLabel(int consumed, int target);
+
+  /// Vòng năng lượng khi chưa có mục tiêu (trình đọc màn hình).
+  ///
+  /// In vi, this message translates to:
+  /// **'Năng lượng {consumed} kilocalo'**
+  String energyGaugeLabelNoTarget(int consumed);
+
+  /// Phạm vi giới hạn an toàn: mọi nguồn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính mọi nguồn'**
+  String get ulScopeTotal;
+
+  /// Phạm vi giới hạn an toàn: chỉ bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ tính bổ sung bạn ghi, không tính thức ăn'**
+  String get ulScopeSupplement;
+
+  /// Phạm vi giới hạn an toàn: bổ sung và thực phẩm tăng cường.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính từ thực phẩm bổ sung và thực phẩm tăng cường'**
+  String get ulScopeSynthetic;
+
+  /// Phản hồi ghi món: đường bổ sung quá giới hạn mỗi bữa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bữa {meal} có {grams} g đường bổ sung, quá giới hạn {limit} g mỗi bữa.'**
+  String feedbackSugarOverMeal(String meal, String grams, String limit);
+
+  /// Bảng cảnh báo sau khi ghi: tiêu đề (average là todayUlAverage hoặc rỗng).
+  ///
+  /// In vi, this message translates to:
+  /// **'⚠ {name} vượt giới hạn an toàn{average}'**
+  String feedbackUlTitle(String name, String average);
+
+  /// Bảng cảnh báo sau khi ghi: số liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi: {amount} {unit} · Giới hạn: {ul} · Vượt: {excess} ({percent}%)'**
+  String feedbackUlAmounts(String amount, String unit, String ul, String excess, int percent);
+
+  /// Bảng cảnh báo sau khi ghi: kho đã hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho đã hết · Thêm hộp'**
+  String get feedbackStockOut;
+
+  /// Bảng cảnh báo sau khi ghi: hoàn tác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác lần ghi'**
+  String get feedbackUndoLog;
+
+  /// Hồ sơ cơ thể: nhóm giới tính.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới tính sinh học'**
+  String get bodySexTitle;
+
+  /// Giới tính: nam.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nam'**
+  String get sexMale;
+
+  /// Giới tính: nữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nữ'**
+  String get sexFemale;
+
+  /// Hồ sơ cơ thể: ô chiều cao.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chiều cao'**
+  String get bodyHeight;
+
+  /// Hồ sơ cơ thể: ô cân nặng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cân nặng'**
+  String get bodyWeight;
+
+  /// Hồ sơ cơ thể: ô mức vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức vận động'**
+  String get bodyActivityLevel;
+
+  /// Hồ sơ cơ thể: gợi ý ô mức vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn mức vận động'**
+  String get bodyActivityHint;
+
+  /// Hồ sơ cơ thể: chiều cao không hợp lệ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập chiều cao hợp lệ (1–300 cm).'**
+  String get bodyHeightInvalid;
+
+  /// Hồ sơ cơ thể: chiều cao ngoài khoảng thường gặp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại chiều cao.'**
+  String get bodyHeightCheck;
+
+  /// Hồ sơ cơ thể: cân nặng không hợp lệ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập cân nặng hợp lệ (1–300 kg).'**
+  String get bodyWeightInvalid;
+
+  /// Hồ sơ cơ thể: cân nặng ngoài khoảng thường gặp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại cân nặng.'**
+  String get bodyWeightCheck;
+
+  /// Hồ sơ: mức vận động gợi ý từ buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý từ nhật ký 7 ngày qua: {level}'**
+  String bodySuggestedLevel(String level);
+
+  /// Mức vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít vận động'**
+  String get activityInactive;
+
+  /// Mức vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vận động nhẹ'**
+  String get activityLowActive;
+
+  /// Mức vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vận động vừa'**
+  String get activityActive;
+
+  /// Mức vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vận động nhiều'**
+  String get activityVeryActive;
+
+  /// Đa lượng: đạm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đạm'**
+  String get macroProtein;
+
+  /// Đa lượng: béo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Béo'**
+  String get macroFat;
+
+  /// Đa lượng: bột đường.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bột đường'**
+  String get macroCarbohydrate;
+
+  /// Dòng nhắc chung của chế độ thận trọng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các mức trong app dành cho người khỏe mạnh. Với tình trạng của bạn, mức phù hợp có thể khác; hãy hỏi bác sĩ.'**
+  String get cautionBanner;
+
+  /// Tên mục tiêu calo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu calo'**
+  String get calorieGoalLabel;
+
+  /// Tên mục tiêu calo ở chế độ thận trọng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức calo tham chiếu'**
+  String get calorieGoalLabelCaution;
+
+  /// Giải thích mục tiêu calo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục tiêu là mức giữ cân, đã tính mức vận động trong hồ sơ.'**
+  String get calorieGoalExplainer;
+
+  /// Giải thích mục tiêu calo (thận trọng).
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức calo tham chiếu là mức giữ cân, đã tính mức vận động trong hồ sơ.'**
+  String get calorieGoalExplainerCaution;
+
+  /// Hôm nay: phụ đề tỷ lệ đa lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'So với khoảng khuyến nghị (% năng lượng)'**
+  String get macroShareSubtitle;
+
+  /// Hôm nay: phụ đề tỷ lệ đa lượng (thận trọng).
+  ///
+  /// In vi, this message translates to:
+  /// **'So với khoảng tham chiếu (% năng lượng)'**
+  String get macroShareSubtitleCaution;
+
+  /// Hôm nay: phụ đề vi chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'% so với mức khuyến nghị hằng ngày. \"ước tính\" là chất chưa có mức khuyến nghị chính thức.'**
+  String get nutrientsSubtitle;
+
+  /// Hôm nay: phụ đề vi chất (thận trọng).
+  ///
+  /// In vi, this message translates to:
+  /// **'% so với mức tham chiếu hằng ngày. \"ước tính\" là chất chưa có mức tham chiếu chính thức.'**
+  String get nutrientsSubtitleCaution;
+
+  /// Hôm nay: lọc chất dưới mức.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dưới mức khuyến nghị'**
+  String get underTargetFilter;
+
+  /// Hôm nay: lọc chất dưới mức (thận trọng).
+  ///
+  /// In vi, this message translates to:
+  /// **'Dưới mức tham chiếu'**
+  String get underTargetFilterCaution;
+
+  /// Không có mục tiêu calo cho tuổi 18.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mục tiêu calo cho người 18 tuổi.'**
+  String get under19NoCalorieGoal;
+
+  /// Không có mục tiêu calo cho tuổi 18 (thận trọng).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mức calo tham chiếu cho người 18 tuổi.'**
+  String get under19NoCalorieGoalCaution;
+
+  /// Đa lượng: mức khuyến nghị theo gam.
+  ///
+  /// In vi, this message translates to:
+  /// **'mức khuyến nghị {grams}'**
+  String recommendedGrams(String grams);
+
+  /// Đa lượng: mức tham chiếu theo gam (thận trọng).
+  ///
+  /// In vi, this message translates to:
+  /// **'mức tham chiếu {grams}'**
+  String recommendedGramsCaution(String grams);
+
+  /// Phần trăm so với mức khuyến nghị.
+  ///
+  /// In vi, this message translates to:
+  /// **'{pct}% mức khuyến nghị'**
+  String percentTarget(int pct);
+
+  /// Phần trăm so với mức tham chiếu (thận trọng).
+  ///
+  /// In vi, this message translates to:
+  /// **'{pct}% mức tham chiếu'**
+  String percentTargetCaution(int pct);
+
+  /// Lý do chưa tính: thiếu tuần thai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tuần thai để tính mục tiêu calo.'**
+  String get reasonMissingGestationWeek;
+
+  /// Lý do chưa tính: thiếu tuần thai (thận trọng).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tuần thai để tính mức calo tham chiếu.'**
+  String get reasonMissingGestationWeekCaution;
+
+  /// Lý do chưa tính: thiếu BMI trước khi mang thai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn cân nặng trước khi mang thai (thiếu cân, bình thường…) để tính mục tiêu calo.'**
+  String get reasonMissingPrePregnancyBmi;
+
+  /// Lý do chưa tính: thiếu BMI trước khi mang thai (thận trọng).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn cân nặng trước khi mang thai (thiếu cân, bình thường…) để tính mức calo tham chiếu.'**
+  String get reasonMissingPrePregnancyBmiCaution;
+
+  /// Lý do chưa tính: tuổi chưa hỗ trợ.
+  ///
+  /// In vi, this message translates to:
+  /// **'App dành cho người từ 18 tuổi.'**
+  String get reasonAgeUnsupported;
+
+  /// Lý do chưa tính: hoạt động lạ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động không có trong danh sách.'**
+  String get reasonUnknownActivity;
+
+  /// Lý do chưa tính: thiếu hệ số beta-caroten.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hệ số beta-caroten trong thức ăn.'**
+  String get reasonMissingFoodBetaCaroteneFactor;
+
+  /// Lý do chưa tính: thiếu tỷ lệ este vitamin E.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tỷ lệ tocopherol của este vitamin E.'**
+  String get reasonMissingEsterRatio;
+
+  /// Lý do chưa tính: thiếu tỷ lệ nguyên tố.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tỷ lệ nguyên tố của hợp chất.'**
+  String get reasonMissingCompoundRatio;
+
+  /// Lý do chưa tính: chất chưa có trong gói.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất này chưa có trong gói dữ liệu tham chiếu.'**
+  String get reasonMissingNutrientInPack;
+
+  /// Đơn vị đếm: viên nén.
+  ///
+  /// In vi, this message translates to:
+  /// **'viên'**
+  String get countUnitTablet;
+
+  /// Đơn vị đếm: viên nang.
+  ///
+  /// In vi, this message translates to:
+  /// **'viên nang'**
+  String get countUnitCapsule;
+
+  /// Đơn vị đếm: viên nang mềm.
+  ///
+  /// In vi, this message translates to:
+  /// **'viên nang mềm'**
+  String get countUnitSoftgel;
+
+  /// Đơn vị đếm: gói.
+  ///
+  /// In vi, this message translates to:
+  /// **'gói'**
+  String get countUnitSachet;
+
+  /// Đơn vị đếm: giọt.
+  ///
+  /// In vi, this message translates to:
+  /// **'giọt'**
+  String get countUnitDrop;
+
+  /// Bảng Ghi: ô món ăn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Món ăn'**
+  String get logSheetFood;
+
+  /// Bảng Ghi: ô bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bổ sung'**
+  String get logSheetSupplement;
+
+  /// Bảng Ghi: ô nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nước'**
+  String get logSheetWater;
+
+  /// Bảng Ghi: ô buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi tập'**
+  String get logSheetWorkout;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

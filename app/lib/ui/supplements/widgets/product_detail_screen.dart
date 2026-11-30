@@ -122,7 +122,7 @@ class ProductDetailScreen extends StatelessWidget {
           );
         }
         final p = detail.product;
-        final unit = countUnitLabel(p.countUnit);
+        final unit = l10n.countUnit(p.countUnit);
         final stock = summary.validRemaining > 0
             ? l10n.stockRemaining(fmt(summary.validRemaining), unit)
             : l10n.stockEmpty;

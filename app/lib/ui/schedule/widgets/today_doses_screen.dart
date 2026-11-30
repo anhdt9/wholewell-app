@@ -241,7 +241,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
     final name = product?.name ?? l10n.doseProductFallback('${schedule.productId}');
     final doseLabel = product == null
         ? l10n.doseServings(fmt(schedule.servings))
-        : '${fmt(schedule.servings * product.unitsPerServing)} ${countUnitLabel(product.countUnit)}';
+        : '${fmt(schedule.servings * product.unitsPerServing)} ${l10n.countUnit(product.countUnit)}';
     final skipAction = TextButton(
       onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.skip)),
       child: Text(l10n.doseSkip),

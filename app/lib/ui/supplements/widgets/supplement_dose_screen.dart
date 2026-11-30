@@ -172,7 +172,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                   title: Text(s.product.name),
                   subtitle: Text(
                     s.validRemaining > 0
-                        ? l10n.stockRemaining(fmt(s.validRemaining), countUnitLabel(s.product.countUnit))
+                        ? l10n.stockRemaining(fmt(s.validRemaining), l10n.countUnit(s.product.countUnit))
                         : l10n.stockEmpty,
                   ),
                   trailing: const Icon(LucideIcons.chevronRight),
@@ -224,7 +224,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
               controller: _servingsCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                labelText: l10n.doseServingsField(fmt(product.unitsPerServing), countUnitLabel(product.countUnit)),
+                labelText: l10n.doseServingsField(fmt(product.unitsPerServing), l10n.countUnit(product.countUnit)),
               ),
             ),
           ] else ...[

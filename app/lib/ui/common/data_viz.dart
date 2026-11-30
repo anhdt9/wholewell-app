@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../design_system/tokens.dart';
 
 /// Vòng cung 240 độ hiển thị năng lượng nạp so với mục tiêu giữ cân.
@@ -63,8 +64,8 @@ class EnergyArcGauge extends StatelessWidget {
 
     return Semantics(
       label: safeTarget > 0
-          ? 'Năng lượng ${safeConsumed.round()} trên ${safeTarget.round()} kilocalo'
-          : 'Năng lượng ${safeConsumed.round()} kilocalo',
+          ? AppLocalizations.of(context).energyGaugeLabel(safeConsumed.round(), safeTarget.round())
+          : AppLocalizations.of(context).energyGaugeLabelNoTarget(safeConsumed.round()),
       child: SizedBox(
         width: size,
         height: size,

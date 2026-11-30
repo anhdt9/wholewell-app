@@ -2287,4 +2287,298 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dataStatusStartOverBody => 'Dữ liệu cũ trên máy sẽ bị xóa. Gõ XÓA để xác nhận.';
+
+  @override
+  String get undoAction => 'Hoàn tác';
+
+  @override
+  String get gotItAction => 'Đã hiểu';
+
+  @override
+  String get mealBreakfastShort => 'Sáng';
+
+  @override
+  String get mealLunchShort => 'Trưa';
+
+  @override
+  String get mealDinnerShort => 'Tối';
+
+  @override
+  String get mealSnackShort => 'Phụ';
+
+  @override
+  String get mealInSentenceBreakfast => 'sáng';
+
+  @override
+  String get mealInSentenceLunch => 'trưa';
+
+  @override
+  String get mealInSentenceDinner => 'tối';
+
+  @override
+  String get mealInSentenceSnack => 'phụ';
+
+  @override
+  String get estimateChip => 'ước tính';
+
+  @override
+  String scheduleNoteCollapsed(int count) {
+    return 'Lưu ý lịch ($count)';
+  }
+
+  @override
+  String get tipCardTitle => 'Bạn có biết';
+
+  @override
+  String get tipCardViewSource => 'Xem nguồn ›';
+
+  @override
+  String stepProgress(int current, int total) {
+    return 'Bước $current trên $total';
+  }
+
+  @override
+  String waterLoggedSnack(String ml) {
+    return 'Đã ghi $ml ml nước';
+  }
+
+  @override
+  String shortDayToday(int day, int month) {
+    return 'hôm nay, $day/$month';
+  }
+
+  @override
+  String shortDayYesterday(int day, int month) {
+    return 'hôm qua, $day/$month';
+  }
+
+  @override
+  String shortDayOther(int day, int month) {
+    return '$day/$month';
+  }
+
+  @override
+  String logSheetTitle(String day) {
+    return 'Ghi cho $day';
+  }
+
+  @override
+  String energyGaugeLabel(int consumed, int target) {
+    return 'Năng lượng $consumed trên $target kilocalo';
+  }
+
+  @override
+  String energyGaugeLabelNoTarget(int consumed) {
+    return 'Năng lượng $consumed kilocalo';
+  }
+
+  @override
+  String get ulScopeTotal => 'Tính mọi nguồn';
+
+  @override
+  String get ulScopeSupplement => 'Chỉ tính bổ sung bạn ghi, không tính thức ăn';
+
+  @override
+  String get ulScopeSynthetic => 'Tính từ thực phẩm bổ sung và thực phẩm tăng cường';
+
+  @override
+  String feedbackSugarOverMeal(String meal, String grams, String limit) {
+    return 'Bữa $meal có $grams g đường bổ sung, quá giới hạn $limit g mỗi bữa.';
+  }
+
+  @override
+  String feedbackUlTitle(String name, String average) {
+    return '⚠ $name vượt giới hạn an toàn$average';
+  }
+
+  @override
+  String feedbackUlAmounts(String amount, String unit, String ul, String excess, int percent) {
+    return 'Đã ghi: $amount $unit · Giới hạn: $ul · Vượt: $excess ($percent%)';
+  }
+
+  @override
+  String get feedbackStockOut => 'Kho đã hết · Thêm hộp';
+
+  @override
+  String get feedbackUndoLog => 'Hoàn tác lần ghi';
+
+  @override
+  String get bodySexTitle => 'Giới tính sinh học';
+
+  @override
+  String get sexMale => 'Nam';
+
+  @override
+  String get sexFemale => 'Nữ';
+
+  @override
+  String get bodyHeight => 'Chiều cao';
+
+  @override
+  String get bodyWeight => 'Cân nặng';
+
+  @override
+  String get bodyActivityLevel => 'Mức vận động';
+
+  @override
+  String get bodyActivityHint => 'Chọn mức vận động';
+
+  @override
+  String get bodyHeightInvalid => 'Nhập chiều cao hợp lệ (1–300 cm).';
+
+  @override
+  String get bodyHeightCheck => 'Kiểm tra lại chiều cao.';
+
+  @override
+  String get bodyWeightInvalid => 'Nhập cân nặng hợp lệ (1–300 kg).';
+
+  @override
+  String get bodyWeightCheck => 'Kiểm tra lại cân nặng.';
+
+  @override
+  String bodySuggestedLevel(String level) {
+    return 'Gợi ý từ nhật ký 7 ngày qua: $level';
+  }
+
+  @override
+  String get activityInactive => 'Ít vận động';
+
+  @override
+  String get activityLowActive => 'Vận động nhẹ';
+
+  @override
+  String get activityActive => 'Vận động vừa';
+
+  @override
+  String get activityVeryActive => 'Vận động nhiều';
+
+  @override
+  String get macroProtein => 'Đạm';
+
+  @override
+  String get macroFat => 'Béo';
+
+  @override
+  String get macroCarbohydrate => 'Bột đường';
+
+  @override
+  String get cautionBanner =>
+      'Các mức trong app dành cho người khỏe mạnh. Với tình trạng của bạn, mức phù hợp có thể khác; hãy hỏi bác sĩ.';
+
+  @override
+  String get calorieGoalLabel => 'Mục tiêu calo';
+
+  @override
+  String get calorieGoalLabelCaution => 'Mức calo tham chiếu';
+
+  @override
+  String get calorieGoalExplainer => 'Mục tiêu là mức giữ cân, đã tính mức vận động trong hồ sơ.';
+
+  @override
+  String get calorieGoalExplainerCaution => 'Mức calo tham chiếu là mức giữ cân, đã tính mức vận động trong hồ sơ.';
+
+  @override
+  String get macroShareSubtitle => 'So với khoảng khuyến nghị (% năng lượng)';
+
+  @override
+  String get macroShareSubtitleCaution => 'So với khoảng tham chiếu (% năng lượng)';
+
+  @override
+  String get nutrientsSubtitle =>
+      '% so với mức khuyến nghị hằng ngày. \"ước tính\" là chất chưa có mức khuyến nghị chính thức.';
+
+  @override
+  String get nutrientsSubtitleCaution =>
+      '% so với mức tham chiếu hằng ngày. \"ước tính\" là chất chưa có mức tham chiếu chính thức.';
+
+  @override
+  String get underTargetFilter => 'Dưới mức khuyến nghị';
+
+  @override
+  String get underTargetFilterCaution => 'Dưới mức tham chiếu';
+
+  @override
+  String get under19NoCalorieGoal => 'Chưa có mục tiêu calo cho người 18 tuổi.';
+
+  @override
+  String get under19NoCalorieGoalCaution => 'Chưa có mức calo tham chiếu cho người 18 tuổi.';
+
+  @override
+  String recommendedGrams(String grams) {
+    return 'mức khuyến nghị $grams';
+  }
+
+  @override
+  String recommendedGramsCaution(String grams) {
+    return 'mức tham chiếu $grams';
+  }
+
+  @override
+  String percentTarget(int pct) {
+    return '$pct% mức khuyến nghị';
+  }
+
+  @override
+  String percentTargetCaution(int pct) {
+    return '$pct% mức tham chiếu';
+  }
+
+  @override
+  String get reasonMissingGestationWeek => 'Nhập tuần thai để tính mục tiêu calo.';
+
+  @override
+  String get reasonMissingGestationWeekCaution => 'Nhập tuần thai để tính mức calo tham chiếu.';
+
+  @override
+  String get reasonMissingPrePregnancyBmi =>
+      'Chọn cân nặng trước khi mang thai (thiếu cân, bình thường…) để tính mục tiêu calo.';
+
+  @override
+  String get reasonMissingPrePregnancyBmiCaution =>
+      'Chọn cân nặng trước khi mang thai (thiếu cân, bình thường…) để tính mức calo tham chiếu.';
+
+  @override
+  String get reasonAgeUnsupported => 'App dành cho người từ 18 tuổi.';
+
+  @override
+  String get reasonUnknownActivity => 'Hoạt động không có trong danh sách.';
+
+  @override
+  String get reasonMissingFoodBetaCaroteneFactor => 'Chưa có hệ số beta-caroten trong thức ăn.';
+
+  @override
+  String get reasonMissingEsterRatio => 'Chưa có tỷ lệ tocopherol của este vitamin E.';
+
+  @override
+  String get reasonMissingCompoundRatio => 'Chưa có tỷ lệ nguyên tố của hợp chất.';
+
+  @override
+  String get reasonMissingNutrientInPack => 'Chất này chưa có trong gói dữ liệu tham chiếu.';
+
+  @override
+  String get countUnitTablet => 'viên';
+
+  @override
+  String get countUnitCapsule => 'viên nang';
+
+  @override
+  String get countUnitSoftgel => 'viên nang mềm';
+
+  @override
+  String get countUnitSachet => 'gói';
+
+  @override
+  String get countUnitDrop => 'giọt';
+
+  @override
+  String get logSheetFood => 'Món ăn';
+
+  @override
+  String get logSheetSupplement => 'Bổ sung';
+
+  @override
+  String get logSheetWater => 'Nước';
+
+  @override
+  String get logSheetWorkout => 'Buổi tập';
 }

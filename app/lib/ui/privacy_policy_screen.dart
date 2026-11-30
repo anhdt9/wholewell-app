@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import 'privacy_policy_text.dart';
 
 /// Màn đọc toàn văn Chính sách quyền riêng tư trực tiếp trên máy (offline 100%, hiển thị tức thì).
@@ -11,7 +12,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final lines = kPrivacyPolicyMarkdown.split('\n');
     return Scaffold(
-      appBar: AppBar(title: const Text('Chính sách quyền riêng tư')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).onbPrivacyPolicy)),
       body: SelectionArea(
         child: ListView.builder(
           padding: const EdgeInsets.all(16),

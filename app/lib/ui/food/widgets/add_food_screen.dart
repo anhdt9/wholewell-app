@@ -196,7 +196,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             child: Column(
               children: [
                 SegmentedButton<Meal>(
-                  segments: enabledMealSegments(vm.dayTimes, alwaysInclude: vm.meal),
+                  segments: enabledMealSegments(AppLocalizations.of(context), vm.dayTimes, alwaysInclude: vm.meal),
                   selected: {vm.meal},
                   onSelectionChanged: (s) => vm.setMeal(s.first),
                 ),

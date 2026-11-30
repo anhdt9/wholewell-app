@@ -65,7 +65,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xxl),
         children: [
-          if (caution) ...[const SafetyNote(message: cautionBannerMessage), const SizedBox(height: AppSpacing.md)],
+          if (caution) ...[SafetyNote(message: l10n.cautionBanner), const SizedBox(height: AppSpacing.md)],
           SizedBox(
             width: double.infinity,
             child: SegmentedButton<bool>(

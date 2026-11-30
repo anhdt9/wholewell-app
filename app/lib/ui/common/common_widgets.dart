@@ -5,6 +5,7 @@ import 'package:clock/clock.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../design_system/tokens.dart';
 import '../labels.dart';
 
@@ -58,12 +59,12 @@ abstract final class AppFeedback {
   }
 }
 
-/// Hộp thoại xác nhận hành động 2 nút chuẩn (`Hủy` / [confirmLabel]).
+/// Hộp thoại xác nhận hành động 2 nút chuẩn (`Hủy` hoặc [cancelLabel] / [confirmLabel]).
 Future<bool> showConfirmDialog(
   BuildContext context, {
   String? title,
   String? message,
-  String cancelLabel = 'Hủy',
+  String? cancelLabel,
   required String confirmLabel,
   bool destructive = false,
 }) async {
@@ -73,7 +74,10 @@ Future<bool> showConfirmDialog(
       title: title == null ? null : Text(title),
       content: message == null ? null : Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(cancelLabel)),
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: Text(cancelLabel ?? AppLocalizations.of(ctx).cancelAction),
+        ),
         FilledButton(
           style: destructive
               ? FilledButton.styleFrom(
@@ -91,12 +95,18 @@ Future<bool> showConfirmDialog(
 }
 
 /// Các nút chọn bữa theo cài đặt `Giờ trong ngày` (luôn giữ `Phụ` và [alwaysInclude]).
-List<ButtonSegment<Meal>> enabledMealSegments(DayTimesSettings settings, {Meal? alwaysInclude}) => [
+List<ButtonSegment<Meal>> enabledMealSegments(
+  AppLocalizations l10n,
+  DayTimesSettings settings, {
+  Meal? alwaysInclude,
+}) => [
   if (settings.hasBreakfast || alwaysInclude == Meal.breakfast)
-    const ButtonSegment(value: Meal.breakfast, label: Text('Sáng')),
-  if (settings.hasLunch || alwaysInclude == Meal.lunch) const ButtonSegment(value: Meal.lunch, label: Text('Trưa')),
-  if (settings.hasDinner || alwaysInclude == Meal.dinner) const ButtonSegment(value: Meal.dinner, label: Text('Tối')),
-  const ButtonSegment(value: Meal.snack, label: Text('Phụ')),
+    ButtonSegment(value: Meal.breakfast, label: Text(l10n.mealBreakfastShort)),
+  if (settings.hasLunch || alwaysInclude == Meal.lunch)
+    ButtonSegment(value: Meal.lunch, label: Text(l10n.mealLunchShort)),
+  if (settings.hasDinner || alwaysInclude == Meal.dinner)
+    ButtonSegment(value: Meal.dinner, label: Text(l10n.mealDinnerShort)),
+  ButtonSegment(value: Meal.snack, label: Text(l10n.mealSnackShort)),
 ];
 
 /// Hiển thị số kcal; biến mất hoàn toàn (không chiếm chỗ) khi bật "Ẩn số calo".
@@ -118,10 +128,10 @@ class CalorieText extends StatelessWidget {
   }
 }
 
-/// Nhãn chữ "ước tính" cho món công thức hoặc giá trị AI.
+/// Nhãn chữ "ước tính" (hoặc [label]) cho món công thức hoặc giá trị AI.
 class EstimateChip extends StatelessWidget {
-  final String label;
-  const EstimateChip({super.key, this.label = 'ước tính'});
+  final String? label;
+  const EstimateChip({super.key, this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +139,10 @@ class EstimateChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: AppRadius.pillRadius),
-      child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+      child: Text(
+        label ?? AppLocalizations.of(context).estimateChip,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+      ),
     );
   }
 }
@@ -180,6 +193,7 @@ class _CollapsibleScheduleNoteState extends State<CollapsibleScheduleNote> {
     final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final showCompact = widget.collapsed && !_manualExpand;
+    final l10n = AppLocalizations.of(context);
 
     return SurfaceCard(
       child: showCompact
@@ -189,7 +203,7 @@ class _CollapsibleScheduleNoteState extends State<CollapsibleScheduleNote> {
                 children: [
                   Icon(LucideIcons.info, size: 18, color: cs.onSurfaceVariant),
                   const SizedBox(width: 8),
-                  Expanded(child: Text('Lưu ý lịch (${widget.messages.length})', style: t.bodySmall)),
+                  Expanded(child: Text(l10n.scheduleNoteCollapsed(widget.messages.length), style: t.bodySmall)),
                   const Icon(LucideIcons.chevronRight, size: 18),
                 ],
               ),
@@ -201,13 +215,13 @@ class _CollapsibleScheduleNoteState extends State<CollapsibleScheduleNote> {
                   children: [
                     Icon(LucideIcons.info, size: 18, color: cs.onSurfaceVariant),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('Lưu ý lịch', style: t.titleSmall)),
+                    Expanded(child: Text(l10n.scheduleNoticePill, style: t.titleSmall)),
                     TextButton(
                       onPressed: () {
                         setState(() => _manualExpand = false);
                         widget.onAcknowledge();
                       },
-                      child: const Text('Đã hiểu'),
+                      child: Text(l10n.gotItAction),
                     ),
                   ],
                 ),
@@ -233,20 +247,21 @@ class TipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     return SurfaceCard(
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Bạn có biết', style: t.titleSmall),
+          Text(l10n.tipCardTitle, style: t.titleSmall),
           const SizedBox(height: 6),
           Text(text, style: t.bodyMedium),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              TextButton(onPressed: onViewSource, child: const Text('Xem nguồn ›')),
-              TextButton(onPressed: onHide, child: const Text('Ẩn')),
+              TextButton(onPressed: onViewSource, child: Text(l10n.tipCardViewSource)),
+              TextButton(onPressed: onHide, child: Text(l10n.hideAction)),
             ],
           ),
         ],
@@ -392,7 +407,11 @@ class StepScaffold extends StatelessWidget {
         automaticallyImplyLeading: false,
         leading: onBack == null
             ? null
-            : IconButton(tooltip: 'Quay lại', icon: const Icon(LucideIcons.arrowLeft), onPressed: busy ? null : onBack),
+            : IconButton(
+                tooltip: AppLocalizations.of(context).backAction,
+                icon: const Icon(LucideIcons.arrowLeft),
+                onPressed: busy ? null : onBack,
+              ),
         title: title != null ? Text(title!) : null,
         actions: [
           if (stepLabel != null)
@@ -451,7 +470,7 @@ class _StepProgressBar extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
     return Semantics(
-      label: 'Bước $current trên $total',
+      label: AppLocalizations.of(context).stepProgress(current, total),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
         child: Row(
@@ -477,43 +496,39 @@ class _StepProgressBar extends StatelessWidget {
 }
 
 /// Hộp thoại xác nhận gõ `XÓA` khi rút đồng ý hoặc xóa toàn bộ dữ liệu trên máy.
-Future<bool> showWipeConfirmDialog(
-  BuildContext context, {
-  String title = 'Xóa toàn bộ dữ liệu?',
-  String message = 'Mọi dữ liệu trên máy này sẽ bị xóa và không lấy lại được, trừ khi bạn có bản sao lưu.',
-  String actionLabel = 'Xóa toàn bộ',
-}) async {
+Future<bool> showWipeConfirmDialog(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
   var typed = '';
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setState) {
         final cs = Theme.of(ctx).colorScheme;
-        final canConfirm = typed.trim() == 'XÓA';
+        final canConfirm = typed.trim() == l10n.wipeConfirmWord;
         return AlertDialog(
-          title: Text(title),
+          title: Text(l10n.wipeTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(message),
+              Text(l10n.wipeBody),
               const SizedBox(height: 12),
-              const Text('Gõ XÓA để xác nhận.'),
+              Text(l10n.wipeTypeToConfirm(l10n.wipeConfirmWord)),
               const SizedBox(height: 8),
               TextField(
                 autofocus: true,
                 textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(hintText: 'XÓA'),
+                decoration: InputDecoration(hintText: l10n.wipeConfirmWord),
                 onChanged: (v) => setState(() => typed = v),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Hủy')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancelAction)),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: cs.error, foregroundColor: cs.onError),
               onPressed: canConfirm ? () => Navigator.of(ctx).pop(true) : null,
-              child: Text(actionLabel),
+              child: Text(l10n.wipeConfirmAction),
             ),
           ],
         );
@@ -527,23 +542,23 @@ Future<bool> showWipeConfirmDialog(
 void showUndoWaterSnack(BuildContext context, {required double ml, required Future<void> Function() onUndo}) =>
     AppFeedback.showSnack(
       context,
-      'Đã ghi ${fmtWaterMl(ml)} ml nước',
+      AppLocalizations.of(context).waterLoggedSnack(fmtWaterMl(ml)),
       duration: const Duration(seconds: 7),
-      action: SnackBarAction(label: 'Hoàn tác', onPressed: onUndo),
+      action: SnackBarAction(label: AppLocalizations.of(context).undoAction, onPressed: onUndo),
     );
 
 /// Format giờ phút theo 24 giờ (`07:30`).
 String fmtTime24(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-/// Nhãn ngày ngắn gọn ("Hôm nay", "Hôm qua", "23/11").
-String fmtShortDay(DateTime d, {DateTime? now}) {
+/// Nhãn ngày ngắn gọn ("hôm nay, 23/11", "hôm qua, 22/11", "21/11").
+String fmtShortDay(AppLocalizations l10n, DateTime d, {DateTime? now}) {
   final n = now ?? clock.now();
   final today = DateTime(n.year, n.month, n.day);
   final target = DateTime(d.year, d.month, d.day);
   final diff = today.difference(target).inDays;
-  if (diff == 0) return 'hôm nay, ${d.day}/${d.month}';
-  if (diff == 1) return 'hôm qua, ${d.day}/${d.month}';
-  return '${d.day}/${d.month}';
+  return switch (diff) {
+    0 => l10n.shortDayToday(d.day, d.month),
+    1 => l10n.shortDayYesterday(d.day, d.month),
+    _ => l10n.shortDayOther(d.day, d.month),
+  };
 }
-
-String fmtUnitShort(String u) => unitLabel(u);

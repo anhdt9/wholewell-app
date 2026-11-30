@@ -4,12 +4,16 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/config/app_locale.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 
 import '../helpers/golden.dart';
 
 Widget _frame(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
+  locale: appLocale,
+  supportedLocales: appSupportedLocales,
+  localizationsDelegates: appLocalizationsDelegates,
   theme: buildWholeWellTheme(brightness),
   home: Scaffold(
     body: Center(

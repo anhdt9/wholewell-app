@@ -169,7 +169,7 @@ class _ProductRow extends StatelessWidget {
     final ww = context.wwColors;
     final s = summary;
     final p = s.product;
-    final u = countUnitLabel(p.countUnit);
+    final u = l10n.countUnit(p.countUnit);
     final stock = s.validRemaining > 0 ? l10n.stockRemaining(fmt(s.validRemaining), u) : l10n.stockEmpty;
     final barColor = s.isLowStock || s.validRemaining <= 0 ? ww.warningBorder : ww.foodSource;
 

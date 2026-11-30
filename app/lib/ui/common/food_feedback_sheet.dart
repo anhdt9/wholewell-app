@@ -4,15 +4,19 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:health_engine/health_engine.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../domain/models/food_log_feedback.dart';
 import '../design_system/tokens.dart';
 import '../labels.dart';
 
-String _ulScopeText(UlScope s) => switch (s) {
-  UlScope.total => 'Tính mọi nguồn',
-  UlScope.supplement => 'Chỉ tính bổ sung bạn ghi, không tính thức ăn',
-  UlScope.synthetic => 'Tính từ thực phẩm bổ sung và thực phẩm tăng cường',
+String _ulScopeText(AppLocalizations l10n, UlScope s) => switch (s) {
+  UlScope.total => l10n.ulScopeTotal,
+  UlScope.supplement => l10n.ulScopeSupplement,
+  UlScope.synthetic => l10n.ulScopeSynthetic,
 };
+
+String _sugarOverMeal(AppLocalizations l10n, ReferencePack pack, MealSugarAlert s) =>
+    l10n.feedbackSugarOverMeal(l10n.mealInSentence(s.meal), fmt(s.grams), fmt(pack.addedSugarMaxGramsPerMeal));
 
 Future<void> presentFoodFeedback(
   BuildContext context, {
@@ -23,6 +27,7 @@ Future<void> presentFoodFeedback(
   VoidCallback? onAddBox,
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final l10n = AppLocalizations.of(context);
   if (feedback.failed) {
     messenger?.hideCurrentSnackBar();
     messenger?.showSnackBar(SnackBar(content: Text(feedback.summaryText)));
@@ -55,17 +60,14 @@ Future<void> presentFoodFeedback(
                           Navigator.pop(ctx);
                           onEdit();
                         },
-                        child: const Text('Sửa'),
+                        child: Text(l10n.editAction),
                       ),
                   ],
                 ),
                 for (final s in feedback.mealsOverSugar)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      'Bữa ${mealLabel(s.meal)} có ${fmt(s.grams)} g đường bổ sung, quá giới hạn ${fmt(pack.addedSugarMaxGramsPerMeal)} g mỗi bữa.',
-                      style: t.bodySmall,
-                    ),
+                    child: Text(_sugarOverMeal(l10n, pack, s), style: t.bodySmall),
                   ),
                 const SizedBox(height: 8),
                 for (final f in feedback.newUlFlags) ...[
@@ -78,23 +80,27 @@ Future<void> presentFoodFeedback(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '⚠ ${pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId} vượt giới hạn an toàn'
-                          '${f.isSevenDayAverage ? ' (trung bình ${f.dayCount} ngày)' : ''}',
+                          l10n.feedbackUlTitle(
+                            pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
+                            f.isSevenDayAverage ? l10n.todayUlAverage(f.dayCount ?? 0) : '',
+                          ),
                           style: t.titleSmall?.copyWith(color: cs.onErrorContainer, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Đã ghi: ${fmt(f.amount)} ${unitLabel(pack.nutrients[f.nutrientId]?.unit ?? '')} · '
-                          'Giới hạn: ${fmt(f.ul)} · Vượt: ${fmt(f.excess)} (${f.percentOver.round()}%)',
+                          l10n.feedbackUlAmounts(
+                            fmt(f.amount),
+                            unitLabel(pack.nutrients[f.nutrientId]?.unit ?? ''),
+                            fmt(f.ul),
+                            fmt(f.excess),
+                            f.percentOver.round(),
+                          ),
                           style: t.bodyMedium?.copyWith(color: cs.onErrorContainer),
                         ),
                         const SizedBox(height: 4),
-                        Text(_ulScopeText(f.scope), style: t.bodySmall?.copyWith(color: cs.onErrorContainer)),
+                        Text(_ulScopeText(l10n, f.scope), style: t.bodySmall?.copyWith(color: cs.onErrorContainer)),
                         const SizedBox(height: 4),
-                        Text(
-                          'Hỏi bác sĩ hoặc dược sĩ nếu cần.',
-                          style: t.bodySmall?.copyWith(color: cs.onErrorContainer),
-                        ),
+                        Text(l10n.scheduleAskDoctor, style: t.bodySmall?.copyWith(color: cs.onErrorContainer)),
                       ],
                     ),
                   ),
@@ -106,14 +112,14 @@ Future<void> presentFoodFeedback(
                       children: [
                         const Icon(LucideIcons.package, size: 18),
                         const SizedBox(width: 8),
-                        const Expanded(child: Text('Kho đã hết · Thêm hộp')),
+                        Expanded(child: Text(l10n.feedbackStockOut)),
                         if (onAddBox != null)
                           TextButton(
                             onPressed: () {
                               Navigator.pop(ctx);
                               onAddBox();
                             },
-                            child: const Text('Thêm hộp'),
+                            child: Text(l10n.boxAdd),
                           ),
                       ],
                     ),
@@ -121,7 +127,7 @@ Future<void> presentFoodFeedback(
                 Row(
                   children: [
                     Expanded(
-                      child: FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Đã hiểu')),
+                      child: FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.gotItAction)),
                     ),
                   ],
                 ),
@@ -132,7 +138,7 @@ Future<void> presentFoodFeedback(
                         Navigator.pop(ctx);
                         onUndo();
                       },
-                      child: const Text('Hoàn tác lần ghi'),
+                      child: Text(l10n.feedbackUndoLog),
                     ),
                   ),
               ],
@@ -147,8 +153,7 @@ Future<void> presentFoodFeedback(
   // Không có cờ mới: tối đa 3 dòng gộp trong UndoSnack (7 giây).
   final lines = <String>[
     ...feedback.stillOverUlLines,
-    for (final s in feedback.mealsOverSugar)
-      'Bữa ${mealLabel(s.meal)} có ${fmt(s.grams)} g đường bổ sung, quá giới hạn ${fmt(pack.addedSugarMaxGramsPerMeal)} g mỗi bữa.',
+    for (final s in feedback.mealsOverSugar) _sugarOverMeal(l10n, pack, s),
     feedback.summaryText,
   ];
   final shown = lines.take(3).join('\n');
@@ -159,8 +164,8 @@ Future<void> presentFoodFeedback(
       duration: const Duration(seconds: 7),
       content: Text(shown),
       action: onUndo != null
-          ? SnackBarAction(label: 'Hoàn tác', onPressed: onUndo)
-          : (onEdit != null ? SnackBarAction(label: 'Sửa', onPressed: onEdit) : null),
+          ? SnackBarAction(label: l10n.undoAction, onPressed: onUndo)
+          : (onEdit != null ? SnackBarAction(label: l10n.editAction, onPressed: onEdit) : null),
     ),
   );
 }

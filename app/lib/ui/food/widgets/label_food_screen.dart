@@ -276,7 +276,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                   ),
                   const SizedBox(height: 12),
                   SegmentedButton<Meal>(
-                    segments: enabledMealSegments(vm.dayTimes, alwaysInclude: vm.meal),
+                    segments: enabledMealSegments(AppLocalizations.of(context), vm.dayTimes, alwaysInclude: vm.meal),
                     selected: {vm.meal},
                     onSelectionChanged: (s) => vm.setMeal(s.first),
                   ),

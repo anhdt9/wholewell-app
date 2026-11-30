@@ -207,7 +207,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
                 Text(l10n.editMeal, style: t.titleSmall),
                 const SizedBox(height: 8),
                 SegmentedButton<Meal>(
-                  segments: enabledMealSegments(vm.dayTimes, alwaysInclude: vm.meal),
+                  segments: enabledMealSegments(AppLocalizations.of(context), vm.dayTimes, alwaysInclude: vm.meal),
                   selected: {vm.meal},
                   onSelectionChanged: (s) => vm.setMeal(s.first),
                 ),
@@ -215,7 +215,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.editDate),
-                  trailing: Text(fmtShortDay(vm.at), style: t.bodyLarge),
+                  trailing: Text(fmtShortDay(AppLocalizations.of(context), vm.at), style: t.bodyLarge),
                   onTap: _pickDate,
                 ),
                 ListTile(

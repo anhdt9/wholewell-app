@@ -4,12 +4,14 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../routing/app_router.dart';
 import 'common_widgets.dart';
 
 /// Bảng Ghi 4 ô (`Món ăn`, `Bổ sung`, `Nước`, `Buổi tập`), bo 16 dp, mỗi ô ≥ 96 dp; ghi cho ngày đang xem [day].
 Future<void> showLogSheet(BuildContext context, {required DateTime day, required bool isToday}) {
-  final dayLabel = fmtShortDay(day);
+  final l10n = AppLocalizations.of(context);
+  final dayLabel = fmtShortDay(l10n, day);
   final t = Theme.of(context).textTheme;
   final cs = Theme.of(context).colorScheme;
   final ww = context.wwColors;
@@ -29,7 +31,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Ghi cho $dayLabel',
+            l10n.logSheetTitle(dayLabel),
             style: (t.titleMedium ?? const TextStyle()).copyWith(
               fontWeight: isToday ? FontWeight.w600 : FontWeight.bold,
             ),
@@ -41,7 +43,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
                 child: _LogTile(
                   icon: LucideIcons.utensils,
                   accent: ww.macroProtein,
-                  label: 'Món ăn',
+                  label: l10n.logSheetFood,
                   onTap: () {
                     unawaited(HapticFeedback.selectionClick());
                     Navigator.of(context).pop();
@@ -54,7 +56,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
                 child: _LogTile(
                   icon: LucideIcons.pill,
                   accent: ww.supplementSource,
-                  label: 'Bổ sung',
+                  label: l10n.logSheetSupplement,
                   onTap: () {
                     unawaited(HapticFeedback.selectionClick());
                     Navigator.of(context).pop();
@@ -71,7 +73,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
                 child: _LogTile(
                   icon: LucideIcons.droplet,
                   accent: cs.primary,
-                  label: 'Nước',
+                  label: l10n.logSheetWater,
                   onTap: () => open(AppRoutes.logWater),
                 ),
               ),
@@ -80,7 +82,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
                 child: _LogTile(
                   icon: LucideIcons.footprints,
                   accent: ww.macroFat,
-                  label: 'Buổi tập',
+                  label: l10n.logSheetWorkout,
                   onTap: () => open(AppRoutes.logWorkout),
                 ),
               ),

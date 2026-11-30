@@ -124,7 +124,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
           DropdownButtonFormField<CountUnit>(
             initialValue: _countUnit,
             decoration: InputDecoration(labelText: l10n.productCountUnitLabel),
-            items: [for (final u in CountUnit.values) DropdownMenuItem(value: u, child: Text(countUnitLabel(u)))],
+            items: [for (final u in CountUnit.values) DropdownMenuItem(value: u, child: Text(l10n.countUnit(u)))],
             onChanged: (v) {
               if (v != null) setState(() => _countUnit = v);
             },
