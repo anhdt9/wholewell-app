@@ -3,7 +3,7 @@
 Cập nhật 30/11/2026 (refactor-plan PR 8b). Dành cho người dựng một app Flutter mới theo cùng kiến trúc với WholeWell.
 
 **Mục 7.5 của refactor-plan:** đặt khung ngay trong repo này hay tách thành repo template riêng.
-- **Đang chọn:** để khung trong repo này. Lý do:
+- **Đã chọn:** để khung trong repo này. Lý do:
   - hiện chỉ có một app dùng khung;
   - repo riêng phải đồng bộ hai nơi mỗi khi `app_core`, `design_system`, `platform_bridge` hay CI đổi.
 - **Tách** khi có app thứ hai (mục 5).
