@@ -175,8 +175,28 @@ jobs:
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
+      # PR chỉ chạy bước Android/Kotlin và kiểm khuôn khi có tệp liên quan đổi; chạy tay hoặc từ release thì chạy đủ.
+      # Build APK prod và kiểm kích thước chuyển sang release.yml (ADR 0014, ghi 01/12/2026).
+      - uses: dorny/paths-filter@v3
+        id: changes
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            android:
+              - 'app/android/**'
+              - 'app/pigeons/**'
+              - 'packages/platform_bridge/**'
+              - 'app/pubspec.yaml'
+              - 'pubspec.lock'
+              - '.github/workflows/ci.yml'
+            scaffold:
+              - 'tools/new_feature.dart'
+              - '.github/workflows/ci.yml'
       - uses: subosito/flutter-action@v2
         with:
           flutter-version-file: .fvmrc
@@ -221,6 +241,7 @@ jobs:
         working-directory: app
         run: flutter test
       - name: Khuôn tính năng mới sinh mã sạch (tools/new_feature.dart, PR 8)
+        if: github.event_name != 'pull_request' || steps.changes.outputs.scaffold == 'true'
         run: |
           dart run tools/new_feature.dart ci_sample CiSample
           cd app
@@ -236,22 +257,11 @@ jobs:
           git status --porcelain -- . ':!app/test/goldens' ':!packages/design_system/test/goldens'
           test -z "$(git status --porcelain -- . ':!app/test/goldens' ':!packages/design_system/test/goldens')"
       - uses: actions/setup-java@v4
+        if: github.event_name != 'pull_request' || steps.changes.outputs.android == 'true'
         with:
           distribution: temurin
           java-version: "17"
           cache: gradle
-      - name: Build APK prod arm64 và kiểm kích thước (ADR 0014)
-        working-directory: app
-        env:
-          # Ngân sách APK prod arm64 (byte). Mốc 29/11/2026: 101.497.154. Muốn tăng thì ghi lý do vào status.md.
-          APK_BUDGET_BYTES: "105000000"
-        run: |
-          flutter build apk --release --flavor prod --target-platform android-arm64
-          size=$(stat -c %s build/app/outputs/flutter-apk/app-prod-release.apk)
-          echo "APK prod arm64: $size byte (ngân sách $APK_BUDGET_BYTES)"
-          if [ "$size" -gt "$APK_BUDGET_BYTES" ]; then
-            echo "::error::APK prod arm64 $size byte vượt ngân sách $APK_BUDGET_BYTES"; exit 1
-          fi
       - name: Build APK dev (debug, arm64) để cài thử
         if: github.event_name == 'workflow_dispatch'
         working-directory: app
@@ -265,8 +275,12 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - name: Test JVM phần Kotlin (app; kho khóa trong plugin platform_bridge)
-        working-directory: app/android
-        run: ./gradlew :app:testProdDebugUnitTest :platform_bridge:testDebugUnitTest --no-daemon
+        if: github.event_name != 'pull_request' || steps.changes.outputs.android == 'true'
+        working-directory: app
+        run: |
+          # Sinh cấu hình Gradle (local.properties, plugin) mà không build APK.
+          flutter build apk --config-only
+          cd android && ./gradlew :app:testProdDebugUnitTest :platform_bridge:testDebugUnitTest --no-daemon
 
   ci-ok:
     if: always()
