@@ -405,6 +405,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - danh sách vi chất: bỏ đường kẻ ngang giữa các chất.
     - **Code** (cùng PR): `TodayViewModel.ulFlags` chỉ cờ trong ngày, xếp theo % vượt; `ScheduleSafetyUseCase.group` gộp lưu ý theo quy tắc; `CollapsibleScheduleNote` xem trước 1 mục, Xem thêm/Thu gọn; `EnergyArcGauge` vẽ phần vượt bằng `warningBorder` kèm "Hơn mục tiêu {x} kcal"; `MacroShareBar` (đặc, sọc, chấm) thay ba `TargetRangeBar` ở Hôm nay; "bột đường" thành "Carb" ở ARB và gói dữ liệu (chỉ đổi chữ, fixtures không đổi); đường bổ sung một dòng gom các bữa vượt; bỏ nút nước nhanh, thẻ Nước lên trên thẻ Lần uống tới; chạm tiêu đề "Hôm nay" về hôm nay; bỏ đường kẻ ở danh sách vi chất. Test app 324 qua, `health_engine` 316 qua; thêm golden vòng vượt mục tiêu và thanh chồng.
 
+71. **Đợt sửa lỗi giao diện 1** (nhánh `fix/ui-batch-1`; đặc tả và thiết kế **nháp**, thêm dần mục theo lỗi chủ dự án gửi): [đặc tả](specs/ui-fixes-batch-1.md), [thiết kế](design/ui-fixes-batch-1.md).
+    - Lần uống hôm nay: bỏ lưu ý lịch (lặp ở từng giờ); lưu ý còn ở thẻ Hôm nay, Đặt lịch uống, Chi tiết sản phẩm.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.
