@@ -3126,5 +3126,454 @@
   "nutrientSourcesLink": "Nguồn số liệu ›",
   "@nutrientSourcesLink": {
     "description": "Chi tiết chất: nút mở Nguồn số liệu."
+  },
+  "homeTabToday": "Hôm nay",
+  "@homeTabToday": {
+    "description": "Màn chính: tab và tiêu đề Hôm nay."
+  },
+  "homeTabDiary": "Nhật ký",
+  "@homeTabDiary": {
+    "description": "Màn chính: tab và tiêu đề Nhật ký."
+  },
+  "homeTabSupplements": "Bổ sung",
+  "@homeTabSupplements": {
+    "description": "Màn chính: tab và tiêu đề Bổ sung."
+  },
+  "homeTabMe": "Tôi",
+  "@homeTabMe": {
+    "description": "Màn chính: tab và tiêu đề Tôi."
+  },
+  "homeLogAction": "Ghi",
+  "@homeLogAction": {
+    "description": "Màn chính: nút mở bảng Ghi."
+  },
+  "homePrevDay": "Ngày trước",
+  "@homePrevDay": {
+    "description": "Nút đổi ngày: lùi một ngày."
+  },
+  "homeNextDay": "Ngày sau",
+  "@homeNextDay": {
+    "description": "Nút đổi ngày: tới một ngày."
+  },
+  "homeDayToday": "Hôm nay, {day}/{month}",
+  "@homeDayToday": {
+    "description": "Nút đổi ngày: đang xem hôm nay.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDayYesterday": "Hôm qua, {day}/{month}",
+  "@homeDayYesterday": {
+    "description": "Nút đổi ngày: đang xem hôm qua.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDayOther": "{day}/{month}/{year}",
+  "@homeDayOther": {
+    "description": "Nút đổi ngày: ngày khác.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "todayNutrientsHeader": "Vitamin và khoáng chất",
+  "@todayNutrientsHeader": {
+    "description": "Hôm nay: nhóm vi chất."
+  },
+  "todayFilterAll": "Tất cả",
+  "@todayFilterAll": {
+    "description": "Hôm nay: lọc mọi vi chất."
+  },
+  "todayFilterWithSupplement": "Có bổ sung",
+  "@todayFilterWithSupplement": {
+    "description": "Hôm nay: lọc vi chất có bổ sung."
+  },
+  "todayFilterEmpty": "Không có vi chất nào thuộc mục lọc này.",
+  "@todayFilterEmpty": {
+    "description": "Hôm nay: lọc không ra vi chất nào."
+  },
+  "todayDisclaimer": "Số liệu chỉ để tham khảo, không thay cho chẩn đoán hay tư vấn của bác sĩ. Nguồn: NASEM (qua NIH ODS), Dietary Guidelines 2025–2030, 2024 Adult Compendium.",
+  "@todayDisclaimer": {
+    "description": "Hôm nay: dòng cuối màn."
+  },
+  "todayDosesDoneTitle": "Lần uống hôm nay",
+  "@todayDosesDoneTitle": {
+    "description": "Hôm nay: thẻ lần uống khi đã xong."
+  },
+  "todayDosesDoneBody": "Đã hoàn tất các lần uống theo lịch hôm nay.",
+  "@todayDosesDoneBody": {
+    "description": "Hôm nay: thẻ lần uống khi đã xong."
+  },
+  "todayNextDoseAt": "Lần uống {time}",
+  "@todayNextDoseAt": {
+    "description": "Hôm nay: giờ của lần uống kế tiếp.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todayDosesSeeAll": "Xem tất cả ›",
+  "@todayDosesSeeAll": {
+    "description": "Hôm nay: mở Lần uống hôm nay."
+  },
+  "todayProductFallback": "Sản phẩm #{id}",
+  "@todayProductFallback": {
+    "description": "Hôm nay: sản phẩm không còn trong danh mục.",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "todayTakeAll": "Đã uống cả {count}",
+  "@todayTakeAll": {
+    "description": "Hôm nay: ghi mọi sản phẩm cùng giờ.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayTakeOne": "Đã uống",
+  "@todayTakeOne": {
+    "description": "Hôm nay: ghi lần uống."
+  },
+  "todayTakeEarly": "Uống sớm?",
+  "@todayTakeEarly": {
+    "description": "Hôm nay: chưa tới khung giờ."
+  },
+  "todayMark": "Đánh dấu",
+  "@todayMark": {
+    "description": "Hôm nay: đã qua khung giờ."
+  },
+  "todayAgeBumped": "Tuổi trong hồ sơ đã được cập nhật thành {age}.",
+  "@todayAgeBumped": {
+    "description": "Hôm nay: dòng nhắc tự tăng tuổi.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "todayAgeBumpedEdit": "Sửa",
+  "@todayAgeBumpedEdit": {
+    "description": "Hôm nay: mở Hồ sơ từ dòng nhắc tuổi."
+  },
+  "todayAgeBumpedClose": "Đóng",
+  "@todayAgeBumpedClose": {
+    "description": "Hôm nay: đóng dòng nhắc tuổi."
+  },
+  "todayWaterTitle": "Nước uống",
+  "@todayWaterTitle": {
+    "description": "Hôm nay: thẻ nước."
+  },
+  "todayWaterTotal": "Đã uống {ml} ml",
+  "@todayWaterTotal": {
+    "description": "Hôm nay: tổng nước.",
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "todayWaterNone": "Chưa ghi nước hôm nay",
+  "@todayWaterNone": {
+    "description": "Hôm nay: chưa ghi nước."
+  },
+  "todayWaterQuick": "+{ml} ml",
+  "@todayWaterQuick": {
+    "description": "Hôm nay: nút ghi nước nhanh.",
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "todayEmptyTitle": "Chưa có mục nào hôm nay",
+  "@todayEmptyTitle": {
+    "description": "Hôm nay: chưa ghi gì."
+  },
+  "todayEmptyBody": "Ghi bữa ăn đầu tiên hoặc thêm sản phẩm bổ sung để xem tổng kết trong ngày.",
+  "@todayEmptyBody": {
+    "description": "Hôm nay: chưa ghi gì."
+  },
+  "todayEmptyLogFood": "Ghi món ăn",
+  "@todayEmptyLogFood": {
+    "description": "Hôm nay: nút ghi món khi chưa ghi gì."
+  },
+  "todayEmptyAddSupplement": "Thêm bổ sung",
+  "@todayEmptyAddSupplement": {
+    "description": "Hôm nay: nút thêm sản phẩm khi chưa ghi gì."
+  },
+  "todayEnergyHeader": "Năng lượng",
+  "@todayEnergyHeader": {
+    "description": "Hôm nay: nhóm năng lượng."
+  },
+  "todayKcal": "{kcal} kcal",
+  "@todayKcal": {
+    "description": "Hôm nay: số kcal.",
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "todayNoValue": "—",
+  "@todayNoValue": {
+    "description": "Hôm nay: chưa có số."
+  },
+  "todayWorkoutBurn": "Tiêu hao khi tập",
+  "@todayWorkoutBurn": {
+    "description": "Hôm nay: năng lượng tiêu hao khi tập."
+  },
+  "todayMacroHeader": "Tỷ lệ đạm, béo, bột đường",
+  "@todayMacroHeader": {
+    "description": "Hôm nay: nhóm đa lượng."
+  },
+  "todayNoFood": "Chưa ghi bữa ăn nào hôm nay.",
+  "@todayNoFood": {
+    "description": "Hôm nay: chưa ghi món."
+  },
+  "todayPercent": "{pct}%",
+  "@todayPercent": {
+    "description": "Hôm nay: phần trăm năng lượng.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "todayMacroWithin": "trong khoảng",
+  "@todayMacroWithin": {
+    "description": "Hôm nay: đa lượng trong khoảng."
+  },
+  "todayMacroBelow": "thấp hơn khoảng",
+  "@todayMacroBelow": {
+    "description": "Hôm nay: đa lượng thấp hơn khoảng."
+  },
+  "todayMacroAbove": "cao hơn khoảng",
+  "@todayMacroAbove": {
+    "description": "Hôm nay: đa lượng cao hơn khoảng."
+  },
+  "todayMacroRange": "{min}–{max}% · {note}",
+  "@todayMacroRange": {
+    "description": "Hôm nay: khoảng của đa lượng.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "todayMacroValue": "{name} {pct}",
+  "@todayMacroValue": {
+    "description": "Hôm nay: tên và phần trăm đa lượng.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "todayMacroSemantics": "{name} {pct}, khoảng khuyến nghị {min} đến {max}%, {note}",
+  "@todayMacroSemantics": {
+    "description": "Hôm nay: nhãn trợ năng của thanh đa lượng.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      },
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySugarHeader": "Đường bổ sung",
+  "@todaySugarHeader": {
+    "description": "Hôm nay: thẻ đường bổ sung."
+  },
+  "todaySugarTotal": "{grams} g · ~{pct}%",
+  "@todaySugarTotal": {
+    "description": "Hôm nay: tổng đường bổ sung.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySugarMealOver": "Bữa {meal}: {grams} g, vượt {max} g mỗi bữa.",
+  "@todaySugarMealOver": {
+    "description": "Hôm nay: bữa vượt đường bổ sung.",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySugarUnknown": "Chưa tính đường bổ sung của {count} món (nhãn không ghi riêng).",
+  "@todaySugarUnknown": {
+    "description": "Hôm nay: món chưa rõ đường bổ sung.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayLegendFood": "Thực phẩm",
+  "@todayLegendFood": {
+    "description": "Hôm nay: chú thích phần thực phẩm."
+  },
+  "todayLegendSupplement": "Bổ sung",
+  "@todayLegendSupplement": {
+    "description": "Hôm nay: chú thích phần bổ sung."
+  },
+  "todayNutrientEstimate": "{name} (ước tính)",
+  "@todayNutrientEstimate": {
+    "description": "Hôm nay: vi chất chỉ có mức ước tính.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "todayNutrientValueTarget": "{amount}/{target} {unit} · {pct}%",
+  "@todayNutrientValueTarget": {
+    "description": "Hôm nay: lượng so với mức.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "todayNutrientValue": "{amount} {unit}",
+  "@todayNutrientValue": {
+    "description": "Hôm nay: lượng của vi chất không có mức.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "todayNutrientSemantics": "{name}, {value}",
+  "@todayNutrientSemantics": {
+    "description": "Hôm nay: nhãn trợ năng của dòng vi chất.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "todayUlScopeTotal": "tính mọi nguồn",
+  "@todayUlScopeTotal": {
+    "description": "Hôm nay: phạm vi giới hạn mọi nguồn."
+  },
+  "todayUlScopeSupplement": "chỉ tính từ thuốc, thực phẩm bổ sung",
+  "@todayUlScopeSupplement": {
+    "description": "Hôm nay: phạm vi giới hạn chỉ bổ sung."
+  },
+  "todayUlScopeSynthetic": "chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)",
+  "@todayUlScopeSynthetic": {
+    "description": "Hôm nay: phạm vi giới hạn dạng tổng hợp."
+  },
+  "todayUlLine": "{name}: {amount} / {ul} {unit}{average}, {scope} · Vượt {excess} ({pct}%).",
+  "@todayUlLine": {
+    "description": "Hôm nay: một chất vượt giới hạn.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "ul": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "average": {
+        "type": "String"
+      },
+      "scope": {
+        "type": "String"
+      },
+      "excess": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "todayUlAverage": " (trung bình {days} ngày)",
+  "@todayUlAverage": {
+    "description": "Hôm nay: cờ tính theo trung bình nhiều ngày (có dấu cách đầu).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "todayUlFooter": "Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.",
+  "@todayUlFooter": {
+    "description": "Hôm nay: dưới thẻ vượt giới hạn."
   }
 }

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
-import '../../../state/diary_controller.dart' show FoodLogFeedback;
+import '../../../domain/models/food_log_feedback.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
 import '../../food/widgets/edit_food_screen.dart';
@@ -174,6 +174,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 _groupedCard(context, [
                   for (final f in foodsByMeal[meal]!)
                     EntryTile(
+                      hideCalories: vm.hideCalories,
                       leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified)
                           ? LucideIcons.cupSoda
                           : LucideIcons.utensils,
@@ -205,6 +206,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   confirmDismiss: (_) => _confirmSwipeDelete(context, l10n.diaryItemDose),
                   onDismissed: (_) => vm.deleteDose(d.id),
                   child: EntryTile(
+                    hideCalories: vm.hideCalories,
                     leadingIcon: LucideIcons.pill,
                     title: d.name ?? l10n.diarySupplement,
                     subtitle: l10n.diaryDoseSubtitle(fmt(d.servings), d.lines.length),
@@ -233,6 +235,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
             _groupedCard(context, [
               for (final w in waters)
                 EntryTile(
+                  hideCalories: vm.hideCalories,
                   leadingIcon: LucideIcons.droplet,
                   title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
                   subtitle: l10n.diaryWaterSubtitle,
@@ -258,6 +261,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   confirmDismiss: (_) => _confirmSwipeDelete(context, l10n.diaryItemWorkout),
                   onDismissed: (_) => vm.deleteWorkout(w.id),
                   child: EntryTile(
+                    hideCalories: vm.hideCalories,
                     leadingIcon: LucideIcons.footprints,
                     title: vm.activityName(w.workout.activityCode),
                     subtitle: l10n.diaryWorkoutMinutes(fmt(w.workout.minutes)),

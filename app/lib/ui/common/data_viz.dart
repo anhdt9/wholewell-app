@@ -5,7 +5,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../state/app_scope.dart';
 import '../design_system/tokens.dart';
 
 /// Vòng cung 240 độ hiển thị năng lượng nạp so với mục tiêu giữ cân.
@@ -30,7 +29,7 @@ class EnergyArcGauge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hide = hideCaloriesOverride ?? AppScope.maybeOf(context)?.hideCalories ?? false;
+    final hide = hideCaloriesOverride ?? false;
     if (hide) return const SizedBox.shrink();
 
     final cs = Theme.of(context).colorScheme;

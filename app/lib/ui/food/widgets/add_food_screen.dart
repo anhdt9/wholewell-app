@@ -290,7 +290,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
           if (isCustom) EstimateChip(label: l10n.addFoodSelfEntered),
         ],
       ),
-      trailing: kcal > 0 ? CalorieText(kcal, suffix: '') : null,
+      trailing: kcal > 0 ? CalorieText(kcal, hide: _vm.hideCalories, suffix: '') : null,
       onTap: () => _tapRecent(r),
     );
   }
@@ -349,7 +349,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       subtitle: Text(
         s.nameEn != null && s.nameEn != s.nameVi ? l10n.addFoodLibrarySubtitle(s.nameEn!, portionText) : portionText,
       ),
-      trailing: displayKcal > 0 ? CalorieText(displayKcal, suffix: '') : null,
+      trailing: displayKcal > 0 ? CalorieText(displayKcal, hide: _vm.hideCalories, suffix: '') : null,
       onTap: () => _openLibraryDetail(s),
     );
   }

@@ -5,7 +5,6 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
-import 'package:wholewell/ui/today_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -49,7 +48,7 @@ void main() {
       ),
     );
 
-    await pumpApp(tester, state, const Scaffold(body: TodayScreen()));
+    await pumpApp(tester, state, testTodayScreen(state));
 
     // Lọc "Có bổ sung": hiện Magie, ẩn Vitamin C (không có bổ sung).
     await tester.dragUntilVisible(find.text('Có bổ sung'), find.byType(ListView).first, const Offset(0, -300));

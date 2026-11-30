@@ -87,6 +87,9 @@ class AddFoodViewModel extends ChangeNotifier {
 
   Meal get meal => _meal;
   DayTimesSettings get dayTimes => _settings.value.dayTimes;
+
+  /// Đang bật "Ẩn số calo".
+  bool get hideCalories => _settings.value.hideCalories ?? false;
   DateTime get day => _viewedDay.day;
   bool get isToday => dayKey(day) == dayKey(clock.now());
   bool get libraryBroken => _food.libraryBroken;

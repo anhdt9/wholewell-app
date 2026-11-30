@@ -2007,4 +2007,252 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get nutrientSourcesLink => 'Nguồn số liệu ›';
+
+  @override
+  String get homeTabToday => 'Hôm nay';
+
+  @override
+  String get homeTabDiary => 'Nhật ký';
+
+  @override
+  String get homeTabSupplements => 'Bổ sung';
+
+  @override
+  String get homeTabMe => 'Tôi';
+
+  @override
+  String get homeLogAction => 'Ghi';
+
+  @override
+  String get homePrevDay => 'Ngày trước';
+
+  @override
+  String get homeNextDay => 'Ngày sau';
+
+  @override
+  String homeDayToday(int day, int month) {
+    return 'Hôm nay, $day/$month';
+  }
+
+  @override
+  String homeDayYesterday(int day, int month) {
+    return 'Hôm qua, $day/$month';
+  }
+
+  @override
+  String homeDayOther(int day, int month, String year) {
+    return '$day/$month/$year';
+  }
+
+  @override
+  String get todayNutrientsHeader => 'Vitamin và khoáng chất';
+
+  @override
+  String get todayFilterAll => 'Tất cả';
+
+  @override
+  String get todayFilterWithSupplement => 'Có bổ sung';
+
+  @override
+  String get todayFilterEmpty => 'Không có vi chất nào thuộc mục lọc này.';
+
+  @override
+  String get todayDisclaimer =>
+      'Số liệu chỉ để tham khảo, không thay cho chẩn đoán hay tư vấn của bác sĩ. Nguồn: NASEM (qua NIH ODS), Dietary Guidelines 2025–2030, 2024 Adult Compendium.';
+
+  @override
+  String get todayDosesDoneTitle => 'Lần uống hôm nay';
+
+  @override
+  String get todayDosesDoneBody => 'Đã hoàn tất các lần uống theo lịch hôm nay.';
+
+  @override
+  String todayNextDoseAt(String time) {
+    return 'Lần uống $time';
+  }
+
+  @override
+  String get todayDosesSeeAll => 'Xem tất cả ›';
+
+  @override
+  String todayProductFallback(int id) {
+    return 'Sản phẩm #$id';
+  }
+
+  @override
+  String todayTakeAll(int count) {
+    return 'Đã uống cả $count';
+  }
+
+  @override
+  String get todayTakeOne => 'Đã uống';
+
+  @override
+  String get todayTakeEarly => 'Uống sớm?';
+
+  @override
+  String get todayMark => 'Đánh dấu';
+
+  @override
+  String todayAgeBumped(int age) {
+    return 'Tuổi trong hồ sơ đã được cập nhật thành $age.';
+  }
+
+  @override
+  String get todayAgeBumpedEdit => 'Sửa';
+
+  @override
+  String get todayAgeBumpedClose => 'Đóng';
+
+  @override
+  String get todayWaterTitle => 'Nước uống';
+
+  @override
+  String todayWaterTotal(String ml) {
+    return 'Đã uống $ml ml';
+  }
+
+  @override
+  String get todayWaterNone => 'Chưa ghi nước hôm nay';
+
+  @override
+  String todayWaterQuick(String ml) {
+    return '+$ml ml';
+  }
+
+  @override
+  String get todayEmptyTitle => 'Chưa có mục nào hôm nay';
+
+  @override
+  String get todayEmptyBody => 'Ghi bữa ăn đầu tiên hoặc thêm sản phẩm bổ sung để xem tổng kết trong ngày.';
+
+  @override
+  String get todayEmptyLogFood => 'Ghi món ăn';
+
+  @override
+  String get todayEmptyAddSupplement => 'Thêm bổ sung';
+
+  @override
+  String get todayEnergyHeader => 'Năng lượng';
+
+  @override
+  String todayKcal(int kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String get todayNoValue => '—';
+
+  @override
+  String get todayWorkoutBurn => 'Tiêu hao khi tập';
+
+  @override
+  String get todayMacroHeader => 'Tỷ lệ đạm, béo, bột đường';
+
+  @override
+  String get todayNoFood => 'Chưa ghi bữa ăn nào hôm nay.';
+
+  @override
+  String todayPercent(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String get todayMacroWithin => 'trong khoảng';
+
+  @override
+  String get todayMacroBelow => 'thấp hơn khoảng';
+
+  @override
+  String get todayMacroAbove => 'cao hơn khoảng';
+
+  @override
+  String todayMacroRange(int min, int max, String note) {
+    return '$min–$max% · $note';
+  }
+
+  @override
+  String todayMacroValue(String name, String pct) {
+    return '$name $pct';
+  }
+
+  @override
+  String todayMacroSemantics(String name, String pct, int min, int max, String note) {
+    return '$name $pct, khoảng khuyến nghị $min đến $max%, $note';
+  }
+
+  @override
+  String get todaySugarHeader => 'Đường bổ sung';
+
+  @override
+  String todaySugarTotal(String grams, int pct) {
+    return '$grams g · ~$pct%';
+  }
+
+  @override
+  String todaySugarMealOver(String meal, String grams, String max) {
+    return 'Bữa $meal: $grams g, vượt $max g mỗi bữa.';
+  }
+
+  @override
+  String todaySugarUnknown(int count) {
+    return 'Chưa tính đường bổ sung của $count món (nhãn không ghi riêng).';
+  }
+
+  @override
+  String get todayLegendFood => 'Thực phẩm';
+
+  @override
+  String get todayLegendSupplement => 'Bổ sung';
+
+  @override
+  String todayNutrientEstimate(String name) {
+    return '$name (ước tính)';
+  }
+
+  @override
+  String todayNutrientValueTarget(String amount, String target, String unit, int pct) {
+    return '$amount/$target $unit · $pct%';
+  }
+
+  @override
+  String todayNutrientValue(String amount, String unit) {
+    return '$amount $unit';
+  }
+
+  @override
+  String todayNutrientSemantics(String name, String value) {
+    return '$name, $value';
+  }
+
+  @override
+  String get todayUlScopeTotal => 'tính mọi nguồn';
+
+  @override
+  String get todayUlScopeSupplement => 'chỉ tính từ thuốc, thực phẩm bổ sung';
+
+  @override
+  String get todayUlScopeSynthetic => 'chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)';
+
+  @override
+  String todayUlLine(
+    String name,
+    String amount,
+    String ul,
+    String unit,
+    String average,
+    String scope,
+    String excess,
+    int pct,
+  ) {
+    return '$name: $amount / $ul $unit$average, $scope · Vượt $excess ($pct%).';
+  }
+
+  @override
+  String todayUlAverage(int days) {
+    return ' (trung bình $days ngày)';
+  }
+
+  @override
+  String get todayUlFooter => 'Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.';
 }

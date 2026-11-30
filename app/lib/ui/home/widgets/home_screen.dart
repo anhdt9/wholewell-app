@@ -3,28 +3,29 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-import '../config/app_coordinator.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../common/common_widgets.dart';
+import '../../common/log_sheet.dart';
+import '../../design_system/tokens.dart';
+import '../../diary/view_models/diary_view_model.dart';
+import '../../diary/widgets/diary_screen.dart';
+import '../../me/view_models/me_view_model.dart';
+import '../../me/widgets/me_screen.dart';
+import '../../supplements/view_models/supplements_view_model.dart';
+import '../../supplements/widgets/supplements_screen.dart';
+import '../../today/view_models/today_view_model.dart';
+import '../../today/widgets/today_screen.dart';
 
-import '../state/app_scope.dart';
-import 'common/common_widgets.dart';
-import 'common/log_sheet.dart';
-import 'design_system/tokens.dart';
-import 'diary/view_models/diary_view_model.dart';
-import 'diary/widgets/diary_screen.dart';
-import 'me/view_models/me_view_model.dart';
-import 'me/widgets/me_screen.dart';
-import 'supplements/view_models/supplements_view_model.dart';
-import 'supplements/widgets/supplements_screen.dart';
-import 'today_screen.dart';
-
+/// Khung màn chính (route `/`): 4 tab, nút đổi ngày (Hôm nay, Nhật ký), nút Ghi.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.meViewModel,
     required this.diaryViewModel,
     required this.supplementsViewModel,
+    required this.todayViewModel,
+    this.showTodayTabRequests,
   });
 
   /// ViewModel của tab Tôi, do builder của route `/` tạo (PR 6.1).
@@ -36,6 +37,12 @@ class HomeScreen extends StatefulWidget {
   /// Tab Bổ sung; chỉ nghe khi tab mở.
   final SupplementsViewModel supplementsViewModel;
 
+  /// Tab Hôm nay và nút đổi ngày (PR 6.8d).
+  final TodayViewModel todayViewModel;
+
+  /// Bắn khi cần chuyển về tab Hôm nay (`AppCoordinator`, khi chạm thông báo vượt giới hạn); null khi không có.
+  final Listenable? showTodayTabRequests;
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -43,16 +50,18 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
 
-  /// Thao tác từ thông báo do `AppCoordinator` xử lý (PR 5d); màn này chỉ chuyển về tab Hôm nay khi được yêu cầu.
-  Listenable? _showTodayTab;
+  @override
+  void initState() {
+    super.initState();
+    widget.showTodayTabRequests?.addListener(_onShowTodayTab);
+  }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final requests = context.read<AppCoordinator?>()?.showTodayTabRequests;
-    if (!identical(requests, _showTodayTab)) {
-      _showTodayTab?.removeListener(_onShowTodayTab);
-      _showTodayTab = requests?..addListener(_onShowTodayTab);
+  void didUpdateWidget(HomeScreen old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.showTodayTabRequests, widget.showTodayTabRequests)) {
+      old.showTodayTabRequests?.removeListener(_onShowTodayTab);
+      widget.showTodayTabRequests?.addListener(_onShowTodayTab);
     }
   }
 
@@ -62,31 +71,35 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _showTodayTab?.removeListener(_onShowTodayTab);
+    widget.showTodayTabRequests?.removeListener(_onShowTodayTab);
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final d = state.day;
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: widget.todayViewModel, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final today = widget.todayViewModel;
+    final d = today.day;
     final pages = [
-      const TodayScreen(),
+      TodayScreen(viewModel: today),
       DiaryScreen(viewModel: widget.diaryViewModel),
       SupplementsScreen(viewModel: widget.supplementsViewModel),
       MeScreen(viewModel: widget.meViewModel),
     ];
     return Scaffold(
       appBar: AppBar(
-        title: Text(['Hôm nay', 'Nhật ký', 'Bổ sung', 'Tôi'][_tab]),
+        title: Text([l10n.homeTabToday, l10n.homeTabDiary, l10n.homeTabSupplements, l10n.homeTabMe][_tab]),
         actions: [
           if (_tab < 2)
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.md),
               child: _DaySwitcherPill(
                 day: d,
-                isToday: state.diary.isViewingToday,
-                onSelectDay: (target) => unawaited(state.setDay(target)),
+                isToday: today.viewingToday,
+                onSelectDay: today.setDay,
                 onPickDate: () async {
                   final picked = await showDatePicker(
                     context: context,
@@ -94,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     firstDate: DateTime(2020),
                     lastDate: clock.now(),
                   );
-                  if (picked != null) unawaited(state.setDay(picked));
+                  if (picked != null) today.setDay(picked);
                 },
               ),
             ),
@@ -105,27 +118,27 @@ class _HomeScreenState extends State<HomeScreen> {
           ? FloatingActionButton.extended(
               heroTag: 'log_sheet',
               icon: const Icon(LucideIcons.plus),
-              label: const Text('Ghi'),
-              onPressed: () => showLogSheet(context),
+              label: Text(l10n.homeLogAction),
+              onPressed: () => showLogSheet(context, day: d, isToday: today.viewingToday),
             )
           : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) {
-          if (i == 0 && _tab == 0 && !state.diary.isViewingToday) {
+          if (i == 0 && _tab == 0 && !today.viewingToday) {
             unawaited(HapticFeedback.selectionClick());
-            unawaited(state.resetToToday());
+            today.resetToToday();
           }
           if (i != _tab) {
             unawaited(HapticFeedback.selectionClick());
             setState(() => _tab = i);
           }
         },
-        destinations: const [
-          NavigationDestination(icon: Icon(LucideIcons.activity), label: 'Hôm nay'),
-          NavigationDestination(icon: Icon(LucideIcons.utensils), label: 'Nhật ký'),
-          NavigationDestination(icon: Icon(LucideIcons.pill), label: 'Bổ sung'),
-          NavigationDestination(icon: Icon(LucideIcons.user), label: 'Tôi'),
+        destinations: [
+          NavigationDestination(icon: const Icon(LucideIcons.activity), label: l10n.homeTabToday),
+          NavigationDestination(icon: const Icon(LucideIcons.utensils), label: l10n.homeTabDiary),
+          NavigationDestination(icon: const Icon(LucideIcons.pill), label: l10n.homeTabSupplements),
+          NavigationDestination(icon: const Icon(LucideIcons.user), label: l10n.homeTabMe),
         ],
       ),
     );
@@ -145,14 +158,14 @@ class _DaySwitcherPill extends StatelessWidget {
     required this.onPickDate,
   });
 
-  String _pillLabel() {
+  String _pillLabel(AppLocalizations l10n) {
     final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
     final target = DateTime(day.year, day.month, day.day);
     final diff = today.difference(target).inDays;
-    if (diff == 0) return 'Hôm nay, ${day.day}/${day.month}';
-    if (diff == 1) return 'Hôm qua, ${day.day}/${day.month}';
-    return '${day.day}/${day.month}/${day.year}';
+    if (diff == 0) return l10n.homeDayToday(day.day, day.month);
+    if (diff == 1) return l10n.homeDayYesterday(day.day, day.month);
+    return l10n.homeDayOther(day.day, day.month, '${day.year}');
   }
 
   @override
@@ -161,6 +174,7 @@ class _DaySwitcherPill extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final canPrev = day.isAfter(DateTime(2020, 1, 2));
+    final l10n = AppLocalizations.of(context);
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 230),
@@ -172,7 +186,7 @@ class _DaySwitcherPill extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: 'Ngày trước',
+              tooltip: l10n.homePrevDay,
               constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
               padding: EdgeInsets.zero,
               icon: Icon(
@@ -188,7 +202,7 @@ class _DaySwitcherPill extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                   child: Text(
-                    _pillLabel(),
+                    _pillLabel(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tabularNumberStyle(t.labelLarge?.copyWith(color: cs.onSurface)),
@@ -197,7 +211,7 @@ class _DaySwitcherPill extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Ngày sau',
+              tooltip: l10n.homeNextDay,
               constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
               padding: EdgeInsets.zero,
               icon: Icon(

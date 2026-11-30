@@ -194,6 +194,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
                 const SizedBox(height: 8),
                 CalorieText(
                   vm.currentKcal,
+                  hide: vm.hideCalories,
                   prefix: l10n.kcalApproxPrefix,
                   suffix: l10n.kcalSuffix,
                   style: t.titleMedium,

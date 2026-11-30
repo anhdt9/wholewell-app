@@ -12,7 +12,7 @@ import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/data_status_screen.dart';
 import 'package:wholewell/ui/backup/widgets/pending_drive_delete_card.dart';
-import 'package:wholewell/ui/today_screen.dart';
+import 'package:wholewell/ui/today/widgets/today_screen.dart';
 
 import 'helpers/pump_app.dart';
 

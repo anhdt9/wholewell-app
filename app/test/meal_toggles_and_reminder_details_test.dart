@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/state/app_state.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
-import 'package:wholewell/ui/today_screen.dart';
+import 'package:wholewell/ui/today/widgets/today_screen.dart';
 
 import 'helpers/pump_app.dart';
 
