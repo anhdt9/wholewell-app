@@ -4,6 +4,8 @@ library;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import 'added_sugar.dart';
+
 class SupplementIngredientHelper {
   SupplementIngredientHelper._();
 
@@ -43,6 +45,7 @@ class SupplementIngredientHelper {
     required bool isCompound,
   }) {
     if (nutrientId == null || amount == null || amount <= 0) return true;
+    if (isAddedSugar(nutrientId)) return unit == LabelUnit.g;
     try {
       UnitConverter(pack).convertIntakeLine(
         _buildInput(nutrientId: nutrientId, form: form, amount: amount, unit: unit, isCompound: isCompound),
@@ -80,6 +83,12 @@ class SupplementIngredientHelper {
         unitIncompatible: false,
       );
     }
+    if (isAddedSugar(nutrientId)) {
+      return (
+        sanity: const IngredientSanityResult(suspectedUnitMistake: false, exceedsSingleServingUl: false),
+        unitIncompatible: unit != LabelUnit.g,
+      );
+    }
     try {
       final res = UnitConverter(pack).checkIngredientSanity(
         profile ?? _fallbackProfile,
@@ -114,6 +123,17 @@ class SupplementIngredientHelper {
         isCompound: false,
         origin: origin,
         confirmed: confirmed,
+      );
+    }
+    if (isAddedSugar(nutrientId)) {
+      return IngredientDraft(
+        nutrientId: addedSugarId,
+        amountPerServing: labelAmount,
+        unit: 'g',
+        labelAmount: labelAmount,
+        labelUnit: LabelUnit.g.name,
+        origin: origin,
+        confirmed: confirmed && labelUnit == LabelUnit.g,
       );
     }
     try {

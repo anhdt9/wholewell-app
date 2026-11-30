@@ -7,6 +7,7 @@ import 'package:journal_db/models.dart';
 
 import 'models/editable_ingredient.dart';
 import 'label_unit_text.dart';
+import 'added_sugar.dart';
 import 'supplement_label_parser.dart';
 
 class DsldMappedProduct {
@@ -102,7 +103,8 @@ class DsldIngredientMapper {
     final fakeLine = '$ing ${f.amount} ${f.unit}'.trim();
     final parsed = SupplementLabelParser.parseLines([fakeLine]);
     final p = parsed.isNotEmpty ? parsed.first : null;
-    final nutrientId = (p != null && p.nutrientId != null && pack.nutrients.containsKey(p.nutrientId))
+    final nutrientId =
+        (p != null && p.nutrientId != null && (pack.nutrients.containsKey(p.nutrientId) || isAddedSugar(p.nutrientId)))
         ? p.nutrientId
         : null;
 

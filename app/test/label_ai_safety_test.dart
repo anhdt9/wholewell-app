@@ -462,6 +462,31 @@ void main() {
       expect(tester.widget<FilledButton>(next).onPressed, isNull);
     });
 
+    testWidgets('bảng sửa dòng: chọn "Đường bổ sung" thì đơn vị g, xác nhận được (ui-fixes-batch-1, mục 4)', (
+      tester,
+    ) async {
+      await pumpConfirm(tester, [
+        EditableIngredient(
+          freeName: 'Added sugar',
+          labelAmount: 3,
+          labelUnit: LabelUnit.g,
+          origin: IngredientOrigin.ocr,
+        ),
+      ]);
+      await tester.tap(find.text('Sửa').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Đường bổ sung').last);
+      await tester.pumpAndSettle();
+      expect(find.text('g'), findsWidgets);
+      await tester.tap(find.text('Xác nhận dòng này'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sửa dòng thành phần'), findsNothing);
+      expect(find.text('Đường bổ sung'), findsOneWidget);
+      expect(tester.widgetList<Checkbox>(find.byType(Checkbox)).first.value, isTrue);
+    });
+
     testWidgets('bảng sửa dòng không đóng khi chưa chọn đơn vị; chọn xong thì dòng được xác nhận', (tester) async {
       await pumpConfirm(tester, lines());
 

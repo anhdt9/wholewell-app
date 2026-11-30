@@ -7,7 +7,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
 
-/// Thanh tiến độ hai đoạn (Thực phẩm vs Bổ sung) vẽ bằng [CustomPainter].
+/// Thanh tiến độ hai đoạn (Thực phẩm vs Bổ sung) vẽ bằng [CustomPainter]. Hai đoạn liền nhau, chỉ đổi màu; khi tổng
+/// vượt [targetAmount], vạch mốc 100% nhô lên và xuống [markerOverhang] để không lẫn với chỗ đổi màu (đặc tả
+/// ui-fixes-batch-1, mục 2).
 class TwoSegmentProgressBar extends StatelessWidget {
   final double foodAmount;
   final double supplementAmount;
@@ -15,6 +17,9 @@ class TwoSegmentProgressBar extends StatelessWidget {
   final bool overLimit;
   final double height;
   final String? semanticsLabel;
+
+  /// Phần vạch mốc nhô ra ngoài thanh, mỗi bên; widget cao [height] + 2 × [markerOverhang].
+  static const double markerOverhang = 3;
 
   const TwoSegmentProgressBar({
     super.key,
@@ -32,7 +37,7 @@ class TwoSegmentProgressBar extends StatelessWidget {
     final ww = context.dsColors;
     final bar = SizedBox(
       width: double.infinity,
-      height: height,
+      height: height + 2 * markerOverhang,
       child: CustomPaint(
         painter: _TwoSegmentPainter(
           foodAmount: foodAmount.isFinite ? math.max(0, foodAmount) : 0,
@@ -42,7 +47,7 @@ class TwoSegmentProgressBar extends StatelessWidget {
           trackColor: ww.subtleSurface,
           foodColor: ww.series1,
           supplementColor: ww.series2,
-          markerColor: ww.cardSurface,
+          markerColor: cs.onSurface,
           overLimitBorderColor: ww.warningBorder,
           overLimitHighlightColor: ww.warningBorder,
           outlineColor: cs.outlineVariant.withValues(alpha: 0.4),
@@ -83,10 +88,12 @@ class _TwoSegmentPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) return;
+    const overhang = TwoSegmentProgressBar.markerOverhang;
+    final barHeight = size.height - 2 * overhang;
+    if (size.width <= 0 || barHeight <= 0) return;
 
-    final radius = Radius.circular(size.height / 2);
-    final trackRect = Offset.zero & size;
+    final radius = Radius.circular(barHeight / 2);
+    final trackRect = Rect.fromLTWH(0, overhang, size.width, barHeight);
     final trackRRect = RRect.fromRectAndRadius(trackRect, radius);
 
     canvas.drawRRect(trackRRect, Paint()..color = trackColor);
@@ -96,33 +103,29 @@ class _TwoSegmentPainter extends CustomPainter {
 
     if (total > 0 && scaleMax > 0) {
       final filledW = (size.width * (total / scaleMax)).clamp(0.0, size.width);
-      final hasBoth = foodAmount > 0 && supplementAmount > 0;
-      final gap = (hasBoth && filledW > 4) ? 2.0 : 0.0;
-      final usableW = math.max(0.0, filledW - gap);
-      final foodW = usableW * (foodAmount / total);
-      final suppW = usableW - foodW;
+      final foodW = filledW * (foodAmount / total);
+      final suppW = filledW - foodW;
 
       canvas.save();
       canvas.clipRRect(trackRRect);
 
       if (foodW > 0) {
-        canvas.drawRect(Rect.fromLTWH(0, 0, foodW, size.height), Paint()..color = foodColor);
+        canvas.drawRect(Rect.fromLTWH(0, overhang, foodW, barHeight), Paint()..color = foodColor);
       }
       if (suppW > 0) {
-        final suppLeft = foodW + gap;
-        canvas.drawRect(Rect.fromLTWH(suppLeft, 0, suppW, size.height), Paint()..color = supplementColor);
-      }
-
-      // Khi tổng vượt mức khuyến nghị/tham chiếu (> 0), vẽ vạch 2 px tại mốc 100%.
-      if (targetAmount > 0 && total > targetAmount) {
-        final targetX = (size.width * (targetAmount / scaleMax)).clamp(2.0, size.width - 2.0);
-        canvas.drawRect(
-          Rect.fromLTWH(targetX - 1, 0, 2, size.height),
-          Paint()..color = overLimit ? overLimitHighlightColor : markerColor,
-        );
+        canvas.drawRect(Rect.fromLTWH(foodW, overhang, suppW, barHeight), Paint()..color = supplementColor);
       }
 
       canvas.restore();
+    }
+
+    // Tổng vượt mức khuyến nghị/tham chiếu (> 0): vạch 2 px tại mốc 100%, cao hết widget (nhô ra ngoài thanh).
+    if (targetAmount > 0 && total > targetAmount) {
+      final targetX = (size.width * (targetAmount / scaleMax)).clamp(2.0, size.width - 2.0);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(targetX - 1, 0, 2, size.height), const Radius.circular(1)),
+        Paint()..color = overLimit ? overLimitHighlightColor : markerColor,
+      );
     }
 
     if (overLimit) {

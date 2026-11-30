@@ -5,11 +5,30 @@ library;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
+import 'added_sugar.dart';
+
 /// Dòng chất của [servings] khẩu phần từ thành phần sản phẩm (đổi đơn vị theo gói dữ liệu).
 List<IntakeLine> doseLinesFromIngredients(ReferencePack pack, List<ProductIngredient> ingredients, double servings) {
   final conv = UnitConverter(pack);
   final out = <IntakeLine>[];
   for (final ing in ingredients) {
+    // Đường bổ sung: lượng theo nhãn (g), không qua bộ đổi đơn vị vi chất (không thuộc gói dữ liệu).
+    if (isAddedSugar(ing.nutrientId)) {
+      final g = ing.labelAmount ?? ing.amountPerServing;
+      if (g != null && g > 0) {
+        out.add(
+          IntakeLine(
+            nutrientId: addedSugarId,
+            source: IntakeSource.supplement,
+            form: NutrientForm.unknown,
+            labelAmount: g * servings,
+            labelUnit: LabelUnit.g.name,
+            amounts: {addedSugarId: g * servings},
+          ),
+        );
+      }
+      continue;
+    }
     if (ing.nutrientId == null || ing.labelAmount == null || ing.labelUnit == null) {
       if (ing.freeName != null && ing.freeName!.trim().isNotEmpty) {
         out.add(

@@ -2180,8 +2180,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todaySugarHeader => 'Đường bổ sung';
 
   @override
-  String todaySugarTotal(String grams, int pct) {
-    return '$grams g hôm nay · ~$pct%';
+  String todaySugarTotal(String grams) {
+    return '$grams g hôm nay';
   }
 
   @override
@@ -2610,4 +2610,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayBackToToday => 'Về ngày hôm nay';
+
+  @override
+  String get addedSugarName => 'Đường bổ sung';
 }

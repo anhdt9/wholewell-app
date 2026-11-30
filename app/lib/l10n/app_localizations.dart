@@ -3904,8 +3904,8 @@ abstract class AppLocalizations {
   /// Hôm nay: tổng đường bổ sung.
   ///
   /// In vi, this message translates to:
-  /// **'{grams} g hôm nay · ~{pct}%'**
-  String todaySugarTotal(String grams, int pct);
+  /// **'{grams} g hôm nay'**
+  String todaySugarTotal(String grams);
 
   /// Hôm nay: món chưa rõ đường bổ sung.
   ///
@@ -4611,6 +4611,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Về ngày hôm nay'**
   String get todayBackToToday;
+
+  /// Tên chất đường bổ sung trong thành phần sản phẩm bổ sung (không thuộc gói dữ liệu).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường bổ sung'**
+  String get addedSugarName;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

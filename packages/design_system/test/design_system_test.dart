@@ -97,6 +97,26 @@ void main() {
     expect(error, isA<StateError>());
   });
 
+  testWidgets('TwoSegmentProgressBar cao thêm chỗ cho vạch mốc nhô ra mỗi bên (ui-fixes-batch-1, mục 2)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(brightness: Brightness.light, palette: testPalette),
+        home: const Scaffold(
+          body: Column(
+            children: [
+              TwoSegmentProgressBar(foodAmount: 277, supplementAmount: 2000, targetAmount: 90, overLimit: true),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(TwoSegmentProgressBar.markerOverhang, 3);
+    expect(tester.getSize(find.byType(TwoSegmentProgressBar)).height, 8 + 2 * TwoSegmentProgressBar.markerOverhang);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('widget dựng được ở sáng/tối, cỡ chữ 200% mà không tràn', (tester) async {
     tester.view.physicalSize = const Size(360, 900);
     tester.view.devicePixelRatio = 1;

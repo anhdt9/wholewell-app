@@ -147,7 +147,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
     final out = <OneOffLine>[];
     for (final line in d.lines) {
       final id = line.nutrientId;
-      if (id == null) continue;
+      if (id == null || !pack.nutrients.containsKey(id)) continue;
       final amount = line.labelAmount ?? line.amounts[id];
       out.add(
         OneOffLine(id)

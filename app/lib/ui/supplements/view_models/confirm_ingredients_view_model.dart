@@ -12,8 +12,10 @@ import 'package:journal_db/models.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/models/editable_ingredient.dart';
+import '../../../domain/added_sugar.dart';
 import '../../../domain/supplement_ingredient_helper.dart';
 
+export '../../../domain/added_sugar.dart';
 export '../../../domain/models/editable_ingredient.dart';
 
 /// Lý do một dòng phải kiểm qua bảng sửa dòng, theo thứ tự ưu tiên hiển thị.
@@ -99,6 +101,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   List<LabelUnit> allowedUnitsFor(String? nutrientId, {required bool isFree}) {
     if (isFree || nutrientId == null) return const [LabelUnit.mg, LabelUnit.ug, LabelUnit.iu, LabelUnit.g];
     return switch (nutrientId) {
+      addedSugarId => const [LabelUnit.g],
       'folate' => const [LabelUnit.ugDfe, LabelUnit.ug],
       'folicAcid' => const [LabelUnit.ug, LabelUnit.mg],
       'vitA' => const [LabelUnit.ugRae, LabelUnit.ug, LabelUnit.iu],

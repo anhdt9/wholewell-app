@@ -410,6 +410,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thanh thực phẩm/bổ sung của vi chất: bỏ khe hở giữa hai nguồn; vạch mốc mức khuyến nghị nhô lên/xuống 3 px.
     - Thẻ Đường bổ sung: bỏ phần trăm năng lượng ("~0%"), chỉ còn "{x} g hôm nay".
     - Đường bổ sung tính từ mọi nguồn: sản phẩm bổ sung khai được "Đường bổ sung (g)" (nhập tay, đọc nhãn, DSLD "Added Sugars"); cộng vào tổng trong ngày, không vào giới hạn mỗi bữa.
+    - **Code:**
+      - `TodayDosesViewModel` bỏ `noticesByTime`.
+      - `TwoSegmentProgressBar` (`design_system`): bỏ khe hở; vạch mốc màu `onSurface`, cao hơn thanh 3 px mỗi bên; widget cao thêm 6 px.
+      - `todaySugarTotal` bỏ tham số phần trăm.
+      - Mã `addedSugarId` (`domain/added_sugar.dart`) dùng ở `doseLinesFromIngredients`, `SupplementIngredientHelper`, bộ đọc nhãn, DSLD, Sửa thành phần (mục "Đường bổ sung", chỉ g). Lần uống thêm không theo sản phẩm bỏ qua chất ngoài gói.
+      - Engine, gói dữ liệu, fixtures không đổi.
 
 ## Để sau MVP (giai đoạn 2)
 

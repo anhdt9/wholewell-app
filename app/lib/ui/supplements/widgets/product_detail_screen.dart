@@ -89,7 +89,7 @@ class ProductDetailScreen extends StatelessWidget {
 
   String _ingredientName(AppLocalizations l10n, ProductIngredient ing, ReferencePack pack) => ing.nutrientId == null
       ? (ing.freeName ?? l10n.ingredientOther)
-      : (pack.nutrients[ing.nutrientId!]?.nameVi ?? ing.nutrientId!);
+      : l10n.ingredientNutrientName(pack, ing.nutrientId!);
 
   String _ingredientSub(AppLocalizations l10n, ProductIngredient ing, ReferencePack pack) {
     if (ing.nutrientId == null) return l10n.ingredientNoReference;

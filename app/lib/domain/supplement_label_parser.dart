@@ -93,6 +93,8 @@ class SupplementLabelParser {
   static const elementalSourceMarkers = ['as', 'from'];
 
   static const _nutrientPatterns = <(String, List<String>)>[
+    // Đường bổ sung (đặc tả ui-fixes-batch-1, mục 4): chỉ "Added Sugars", không nhận "Sugars"/"Total Sugars".
+    ('addedSugar', ['added sugars', 'added sugar', 'đường bổ sung', 'đường thêm vào']),
     ('vitA', ['vitamin a', 'vit a', 'retinol', 'retinyl', 'beta-carotene', 'beta carotene']),
     ('vitC', ['vitamin c', 'vit c', 'ascorbic', 'ascorbat']),
     ('vitD', ['vitamin d3', 'vitamin d', 'vit d', 'cholecalciferol', 'ergocalciferol']),

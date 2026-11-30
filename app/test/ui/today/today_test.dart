@@ -241,6 +241,8 @@ void main() {
     expect(find.textContaining('Kẽm:'), findsNothing);
     expect(find.textContaining('trung bình'), findsNothing);
     expect(find.text('Vượt 10 g mỗi bữa: bữa trưa 12 g, bữa tối 15 g'), findsOneWidget);
+    expect(find.text('27 g hôm nay'), findsOneWidget, reason: 'thẻ Đường bổ sung không còn phần trăm');
+    expect(find.textContaining('~'), findsNothing);
     expect(find.byType(MacroShareBar), findsOneWidget);
     expect(find.text('Năng lượng đến từ'), findsOneWidget);
     expect(find.textContaining('Carb'), findsWidgets);

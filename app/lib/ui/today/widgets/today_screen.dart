@@ -777,7 +777,7 @@ class _SugarCard extends StatelessWidget {
               style: t.titleSmall?.copyWith(color: hasOverMeal ? ww.onWarningContainer : cs.onSurface),
             ),
             trailing: Text(
-              l10n.todaySugarTotal(fmt(sugar.addedSugarG), sugar.percentEnergy.round()),
+              l10n.todaySugarTotal(fmt(sugar.addedSugarG)),
               style: tabularNumberStyle(
                 t.titleSmall?.copyWith(color: hasOverMeal ? ww.onWarningContainer : cs.onSurface),
               ),

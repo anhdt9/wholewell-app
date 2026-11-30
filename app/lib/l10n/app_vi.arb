@@ -3417,15 +3417,12 @@
   "@todaySugarHeader": {
     "description": "Hôm nay: thẻ đường bổ sung."
   },
-  "todaySugarTotal": "{grams} g hôm nay · ~{pct}%",
+  "todaySugarTotal": "{grams} g hôm nay",
   "@todaySugarTotal": {
     "description": "Hôm nay: tổng đường bổ sung.",
     "placeholders": {
       "grams": {
         "type": "String"
-      },
-      "pct": {
-        "type": "int"
       }
     }
   },
@@ -4145,5 +4142,9 @@
   "todayBackToToday": "Về ngày hôm nay",
   "@todayBackToToday": {
     "description": "Màn chính: tiêu đề Hôm nay khi đang xem ngày khác (trình đọc màn hình)."
+  },
+  "addedSugarName": "Đường bổ sung",
+  "@addedSugarName": {
+    "description": "Tên chất đường bổ sung trong thành phần sản phẩm bổ sung (không thuộc gói dữ liệu)."
   }
 }
