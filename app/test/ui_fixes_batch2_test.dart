@@ -138,4 +138,33 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('thẻ đường bổ sung: icon cảnh báo nằm giữa dòng chữ đầu (chữ x$scale)', (tester) async {
+      final state = await _makeState(pack);
+      addTearDown(state.dispose);
+      await state.addItem(
+        const IntakeItem(
+          label: 'Trà sữa',
+          source: IntakeSource.food,
+          meal: MealSlot.lunch,
+          nutrients: {'energyKcal': 300, 'protein': 5, 'fat': 8, 'carbohydrate': 50, 'addedSugar': 12.1},
+        ),
+      );
+      await pumpWholeWellApp(tester, state, textScale: scale);
+      await tester.pumpAndSettle();
+      final text = find.textContaining('Vượt 10 g mỗi bữa');
+      await tester.scrollUntilVisible(text, 200, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+
+      final icon = find.byIcon(LucideIcons.triangleAlert);
+      final iconCenter = tester.getRect(icon).center.dy;
+      final style = tester.widget<Text>(text).style!;
+      final scaler = MediaQuery.textScalerOf(tester.element(text));
+      final lineHeight = scaler.scale(style.fontSize!) * style.height!;
+      final lineTop = tester.getTopLeft(text).dy;
+      expect((iconCenter - (lineTop + lineHeight / 2)).abs(), lessThan(0.75));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
