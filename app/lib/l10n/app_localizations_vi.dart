@@ -2642,4 +2642,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String todaySugarTotalDay(String grams) {
     return '$grams g';
   }
+
+  @override
+  String get todayFilterOverLimit => 'Vượt giới hạn an toàn';
 }

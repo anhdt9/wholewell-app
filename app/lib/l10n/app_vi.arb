@@ -4206,5 +4206,9 @@
         "type": "String"
       }
     }
+  },
+  "todayFilterOverLimit": "Vượt giới hạn an toàn",
+  "@todayFilterOverLimit": {
+    "description": "Hôm nay: lọc vi chất vượt giới hạn an toàn trong ngày đang xem."
   }
 }

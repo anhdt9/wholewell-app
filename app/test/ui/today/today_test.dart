@@ -311,15 +311,28 @@ void main() {
     expect(footer.style?.color, Theme.of(context).colorScheme.onSurfaceVariant, reason: 'lời khuyên màu xám');
     expect(inBanner(find.text('Xem chi tiết')), findsOneWidget);
 
+    // Lọc "Vượt giới hạn an toàn" (mục 8): chỉ còn sắt, kẽm.
+    final chip = find.widgetWithText(ChoiceChip, 'Vượt giới hạn an toàn');
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(find.text('Sắt'), findsOneWidget);
+    expect(inBanner(find.text('Kẽm')), findsOneWidget);
+    expect(find.text('Kẽm'), findsNWidgets(2), reason: 'thẻ và dòng trong danh sách');
+    expect(find.text('Vitamin A'), findsNothing);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Tất cả'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vitamin A'), findsOneWidget);
+
     // Xem ngày khác (mục 7): không có thẻ vượt giới hạn; danh sách vẫn có chất vượt.
     await app.setDay(d.subtract(const Duration(days: 1)));
     await tester.pumpAndSettle();
-    expect(find.text('Vượt giới hạn an toàn'), findsNothing);
+    expect(find.text('Xem chi tiết'), findsNothing, reason: 'không có thẻ vượt giới hạn');
     expect(find.text('Chưa ghi nước'), findsOneWidget);
     expect(find.textContaining('hôm nay'), findsNothing, reason: 'ngày khác không ghi "hôm nay"');
     await app.setDay(d);
     await tester.pumpAndSettle();
-    expect(find.text('Vượt giới hạn an toàn'), findsOneWidget);
+    expect(find.text('Xem chi tiết'), findsOneWidget);
 
     // Magie vượt sau cùng (giới hạn chỉ tính bổ sung): dòng vẫn ghi phạm vi.
     await dose('Magie', 3, 'magnesium', 500);

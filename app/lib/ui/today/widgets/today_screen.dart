@@ -19,7 +19,7 @@ import '../../labels.dart';
 import '../../schedule/widgets/scheduled_dose_flow.dart';
 import '../view_models/today_view_model.dart';
 
-enum _NutrientFilter { all, withSupplement, underTarget }
+enum _NutrientFilter { all, withSupplement, underTarget, overLimit }
 
 /// Tổng kết ngày đang xem.
 class TodayScreen extends StatefulWidget {
@@ -195,6 +195,12 @@ class _TodayScreenState extends State<TodayScreen> {
               materialTapTargetSize: MaterialTapTargetSize.padded,
               onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.underTarget),
             ),
+            ChoiceChip(
+              label: Text(l10n.todayFilterOverLimit),
+              selected: _nutrientFilter == _NutrientFilter.overLimit,
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.overLimit),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -211,6 +217,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     _NutrientFilter.all => true,
                     _NutrientFilter.withSupplement => n.supplementAmount > 0,
                     _NutrientFilter.underTarget => n.target != null && n.totalAmount < n.target!.value,
+                    _NutrientFilter.overLimit => alertIds.contains(n.nutrientId),
                   })
                     n,
             ];

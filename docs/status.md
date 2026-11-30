@@ -417,6 +417,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Mã `addedSugarId` (`domain/added_sugar.dart`) dùng ở `doseLinesFromIngredients`, `SupplementIngredientHelper`, bộ đọc nhãn, DSLD, Sửa thành phần (mục "Đường bổ sung", chỉ g). Lần uống thêm không theo sản phẩm bỏ qua chất ngoài gói.
       - Mục 5: thanh vi chất vượt giới hạn có viền và chữ số đỏ (`colorScheme.error`); vạch mốc luôn trắng, chế độ sáng có viền mảnh.
       - Mục 6: thẻ vượt giới hạn chỉ hiện chất vừa vượt gần nhất (`latestUlCrossing`, dùng `checkUlDay` của engine trên từng phần đầu nhật ký theo giờ), nền đỏ; tính mọi nguồn thì không ghi phạm vi, phạm vi khác vẫn ghi.
+      - Thẻ vượt giới hạn thiết kế lại: vạch đỏ cạnh trái; tên chất và lượng (đỏ); dòng giới hạn/vượt; lời khuyên xám; nút "Xem chi tiết". Màu đỏ là vai trò mới `DsColors.danger` (sáng #C62828, tối #FF5449).
+      - Mục 7: xem ngày khác thì chữ ngày trên thanh mờ, không có thẻ vượt giới hạn, các thẻ không ghi "hôm nay".
+      - Mục 8: lọc "Vượt giới hạn an toàn" ở danh sách vi chất.
       - Engine, gói dữ liệu, fixtures không đổi.
 
 ## Để sau MVP (giai đoạn 2)

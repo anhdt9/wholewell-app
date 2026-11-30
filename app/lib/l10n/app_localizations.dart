@@ -4659,6 +4659,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{grams} g'**
   String todaySugarTotalDay(String grams);
+
+  /// Hôm nay: lọc vi chất vượt giới hạn an toàn trong ngày đang xem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt giới hạn an toàn'**
+  String get todayFilterOverLimit;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
