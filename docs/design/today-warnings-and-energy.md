@@ -1,6 +1,6 @@
 # Thiết kế UX: Gọn màn Hôm nay: cảnh báo, năng lượng, tỷ lệ đạm béo carb, đường bổ sung
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/today-warnings-and-energy.md](../specs/today-warnings-and-energy.md)
 
 Thiết kế này sửa phần tương ứng của hai tệp:
