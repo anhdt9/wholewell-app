@@ -12,7 +12,7 @@ Kết quả ghi vào docs/perf/<ngày>-<nhánh>.json.
 Máy ảo x86_64 (`--target-platform android-x64`): số đo chỉ để so trước và sau trên cùng máy ảo, không thay số
 đo trên S24 Ultra (refactor-plan mục 3.5). Tệp kết quả ghi rõ `emulator: true`.
 
-AN TOÀN DỮ LIỆU: script chỉ cài bằng `adb install -r` (giữ dữ liệu). Cài không được thì dừng,
+AN TOÀN DỮ LIỆU: script chỉ cài bằng `adb install -r --user 0` (giữ dữ liệu, chỉ user chính). Cài không được thì dừng,
 **không bao giờ gỡ app**: gỡ là mất khóa Keystore và CSDL. Không dùng `flutter run` / `flutter drive`,
 vì hai lệnh này tự gỡ bản cũ khi cài đè thất bại. App không ghi gì thêm khi đo (chỉ mở, cuộn, vào nền).
 
@@ -286,7 +286,8 @@ def main() -> None:
             timeout=1800,
         )
     print('Cài đè (adb install -r, giữ dữ liệu)...')
-    out = adb('install', '-r', str(PROFILE_APK), check=False, timeout=600)
+    # Chỉ cài cho user 0: máy có thể có user phụ (Dual Messenger, Secure Folder) mà không nên cài vào.
+    out = adb('install', '-r', '--user', '0', str(PROFILE_APK), check=False, timeout=600)
     if 'Success' not in out:
         sys.exit(f'Cài đè không được, dừng (KHÔNG gỡ app):\n{out}')
 
