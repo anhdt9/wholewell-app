@@ -1,6 +1,6 @@
 # Đặc tả: Đợt sửa lỗi giao diện 1
 
-Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026; mục 5, 6 duyệt sau cùng ngày)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026; mục 5, 6 duyệt sau cùng ngày); mục 7 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/ui-fixes-batch-1.md](../design/ui-fixes-batch-1.md)
 Thứ tự MVP: status.md, mục 71. Chủ dự án liệt kê lỗi khi dùng bản dev ngày 30/11/2026; mỗi lỗi một mục, thêm dần tới khi duyệt.
 
@@ -122,8 +122,27 @@ Chủ dự án yêu cầu ngày 30/11/2026, để thẻ không lặp với danh 
   - "{Chất}: {lượng} / {giới hạn} {đơn vị} · Vượt {x} ({p}%)", chạm để mở Chi tiết chất;
   - mặc định coi là tính mọi nguồn, nên **không ghi "tính mọi nguồn"**;
   - chất có giới hạn **không** tính mọi nguồn vẫn ghi phạm vi: magie "chỉ tính từ thuốc, thực phẩm bổ sung"; niacin, vitamin E, axit folic "chỉ tính dạng tổng hợp". Lý do: nguyên tắc thiết kế yêu cầu cảnh báo nói rõ tính từ nguồn nào, và lượng hiện ra (vd. magie 457 mg) khác tổng ở danh sách (1790 mg).
-- **Màu thẻ:** nền và viền như các thẻ khác trong màn; **chữ và biểu tượng ⚠ màu đỏ** `DsColors.danger` (chủ dự án chỉnh 30/11/2026). Dòng "Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn." giữ nguyên, cũng màu đỏ.
+- **Bố cục thẻ** (thiết kế lại, chủ dự án duyệt 30/11/2026; wireframe ở thiết kế, mục 6):
+  - nền và viền như các thẻ khác, có vạch đỏ dọc 4 px ở cạnh trái;
+  - tiêu đề "⚠ Vượt giới hạn an toàn" màu đỏ;
+  - dòng chính gồm tên chất và lượng (lượng màu đỏ, đậm);
+  - dòng phụ "Giới hạn {ul} · vượt {x} ({p}%)", chỉ cụm "vượt" màu đỏ;
+  - dòng phạm vi (chỉ khi khác "mọi nguồn");
+  - lời khuyên màu xám;
+  - nút "Xem chi tiết ›" mở Chi tiết chất.
 - **Các chất vượt khác:** vẫn tô đỏ trong danh sách vi chất (mục 5); thẻ không liệt kê lại.
+
+### 7. Xem ngày khác hôm nay: chữ ngày mờ hơn, không có thẻ vượt giới hạn
+
+Chủ dự án yêu cầu ngày 30/11/2026.
+
+- **Thanh chọn ngày** (`_DaySwitcherPill`, `home_screen.dart`; dùng cho tab Hôm nay và Nhật ký):
+  - khi ngày đang xem khác hôm nay, chữ ngày (vd. "28/11/2026", "Hôm qua, 29/11") dùng màu `onSurfaceVariant` thay cho màu chữ thường;
+  - mũi tên ‹ › giữ như cũ;
+  - nhãn trình đọc màn hình không đổi.
+- **Thẻ "Vượt giới hạn an toàn"** ở Hôm nay chỉ hiện khi đang xem hôm nay; ngày khác thì không có thẻ.
+  - Danh sách vi chất của ngày đó vẫn tô đỏ chất vượt (mục 5).
+  - Thẻ "Bạn có biết" giữ điều kiện cũ (chỉ hôm nay, không có cờ vượt).
 
 ### Lỗi và biên
 
@@ -142,7 +161,8 @@ Chủ dự án yêu cầu ngày 30/11/2026, để thẻ không lặp với danh 
 - [ ] Thanh vi chất vượt giới hạn: viền và chữ số màu `DsColors.danger`; vạch mốc màu trắng (chế độ sáng có viền mảnh). Không vượt giới hạn: viền và chữ như cũ, vạch trắng (test widget `design_system`, golden; test màn Hôm nay kiểm màu chữ).
 - [ ] Thẻ vượt giới hạn: có nhiều chất vượt thì chỉ một dòng, của chất bắt đầu vượt muộn nhất. Bằng giờ thì chọn % vượt cao hơn (test hàm thuần với mục có giờ khác nhau; test màn).
 - [ ] Dòng thẻ không có "tính mọi nguồn" khi giới hạn tính mọi nguồn; magie vẫn có "chỉ tính từ thuốc, thực phẩm bổ sung" (test màn).
-- [ ] Thẻ có nền và viền như thẻ khác, chữ màu `DsColors.danger` (test màn).
+- [ ] Thẻ có nền và viền như thẻ khác. Lượng và cụm vượt màu `DsColors.danger`; lời khuyên màu xám. "Xem chi tiết" mở Chi tiết chất (test màn).
+- [ ] Xem ngày khác hôm nay: chữ ngày trên thanh màu `onSurfaceVariant`, không có thẻ vượt giới hạn, dù ngày đó có chất vượt; danh sách vi chất vẫn tô đỏ. Về hôm nay thì chữ ngày màu thường, thẻ hiện lại (test màn).
 - [ ] Thẻ Lưu ý lịch ở Hôm nay và lưu ý ở Đặt lịch uống không đổi (giữ test cũ).
 
 ## Ngoài phạm vi

@@ -1,6 +1,6 @@
 # Thiết kế UX: Đợt sửa lỗi giao diện 1
 
-Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026; mục 5, 6 duyệt sau cùng ngày)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026; mục 5, 6 duyệt sau cùng ngày); mục 7 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/ui-fixes-batch-1.md](../specs/ui-fixes-batch-1.md)
 
 Sửa phần tương ứng của [mvp-overview.md](mvp-overview.md). Mục "Lưu ý không phải cờ vượt" ở đó ghi lưu ý quy tắc 1, 3, 4 hiện ở "Đặt lịch uống, sản phẩm liên quan, Lần uống hôm nay và Hôm nay". Sau thay đổi, lưu ý không còn hiện ở Lần uống hôm nay.
@@ -117,28 +117,43 @@ Kali (ước tính)        9439/3400 mg · 278%   ← không vượt giới hạ
 - **Vạch mốc luôn trắng.** Ở chế độ sáng, vạch có viền mảnh màu `onSurface` để phần nhô ra vẫn thấy trên nền thẻ trắng.
 - **Thẻ và nhãn cảnh báo** khác vẫn dùng tông hổ phách như hiện tại.
 
-### Thẻ "Vượt giới hạn an toàn" (mục 6)
+### Thẻ "Vượt giới hạn an toàn" (mục 6, thiết kế lại; chủ dự án duyệt 30/11/2026)
 
 ```
-Trước (6 dòng, hổ phách)              Sau (1 dòng, đỏ)
-┌──────────────────────────────┐   ┌──────────────────────────────┐
-│ ⚠ Vượt giới hạn an toàn      │   │ ⚠ Vượt giới hạn an toàn      │
-│ Sắt: 139 / 45 mg, tính mọi … │   │ Kẽm: 146 / 40 mg ·           │
-│ Kẽm: 101 / 40 mg, tính mọi … │   │   Vượt 106 (265%)          › │
-│ Selen: 819 / 400 µg, …       │   │ Xem lại liều bổ sung; hỏi bác│
-│ Canxi: 3643 / 2500 mg, …     │   │ sĩ hoặc dược sĩ nếu đang dùng│
-│ Phốt pho: 4796 / 4000 mg, …  │   │ theo đơn.                    │
-│ Mangan: 12,9 / 11 mg, …      │   └──────────────────────────────┘
-│ Xem lại liều bổ sung; …      │   (ví dụ: lần uống có kẽm 19:15 là
-└──────────────────────────────┘    mục làm kẽm vượt muộn nhất)
-
-Magie (giới hạn chỉ tính bổ sung):
-│ Magie: 457 / 350 mg, chỉ tính từ thuốc, thực phẩm bổ sung · Vượt 107 (31%) › │
+┃ ⚠ Vượt giới hạn an toàn                     ← đỏ, chữ nhỏ đậm
+┃
+┃ Vitamin C                          2277 mg  ← tên chất (màu chữ thường, lớn) · lượng (đỏ, đậm, lớn)
+┃ Giới hạn 2000 mg · vượt 277 mg (14%)        ← xám; chỉ cụm "vượt …" đỏ
+┃ Chỉ tính từ thuốc, thực phẩm bổ sung        ← xám; chỉ khi phạm vi khác "mọi nguồn"
+┃ ─────────────────────────────────────
+┃ Xem lại liều bổ sung; hỏi bác sĩ hoặc       ← xám, chữ nhỏ
+┃ dược sĩ nếu đang dùng theo đơn.
+┃                               Xem chi tiết ›  ← nút chữ, mở Chi tiết chất
 ```
 
-- **Một dòng:** chất vừa bị đánh dấu vượt giới hạn gần nhất trong ngày. Các chất vượt khác thấy ở danh sách vi chất (thanh và chữ đỏ).
-- **Phạm vi:** "tính mọi nguồn" là mặc định nên không ghi. Phạm vi khác (chỉ bổ sung, chỉ dạng tổng hợp) vẫn ghi.
-- **Màu thẻ:** nền và viền như các thẻ khác; chữ và biểu tượng màu đỏ `DsColors.danger`.
+- **Một chất:** chất vừa bị đánh dấu vượt giới hạn gần nhất. Các chất vượt khác thấy ở danh sách vi chất (thanh và chữ đỏ).
+- **Khung:** nền và viền như các thẻ khác, thêm vạch đỏ dọc 4 px ở cạnh trái.
+- **Màu đỏ** (`DsColors.danger`) chỉ ở ba chỗ:
+  - biểu tượng và tiêu đề;
+  - con số lượng đã nạp;
+  - cụm "vượt … (…%)".
+
+  Còn lại dùng màu chữ thường hoặc xám (`onSurfaceVariant`).
+- **Phạm vi:** "tính mọi nguồn" là mặc định nên không ghi. Phạm vi khác có một dòng riêng, viết hoa chữ đầu.
+- **"Xem chi tiết ›":** nút chữ, vùng chạm từ 48 dp, mở Chi tiết chất.
+
+### Xem ngày khác hôm nay (mục 7)
+
+```
+Hôm nay                                Ngày khác
+Hôm nay      ( ‹  Hôm nay, 30/11  › )  Hôm nay      ( ‹  28/11/2026  › )   ← chữ ngày mờ (xám)
+┃ ⚠ Vượt giới hạn an toàn              (không có thẻ vượt giới hạn)
+┃ Vitamin C              2277 mg       Năng lượng …
+…                                      Vitamin và khoáng chất: chất vượt vẫn đỏ
+```
+
+- **Chữ ngày mờ** (`onSurfaceVariant`) khi ngày đang xem khác hôm nay; mũi tên giữ nguyên.
+- **Thẻ vượt giới hạn** chỉ có ở hôm nay.
 
 ## Trạng thái
 
