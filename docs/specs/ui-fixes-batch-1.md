@@ -93,7 +93,7 @@ Không thêm số hay quy tắc.
 Chủ dự án yêu cầu ngày 30/11/2026, áp dụng cho danh sách vi chất ở Hôm nay và thanh ở Chi tiết chất.
 
 - **Viền thanh và chữ số bên phải** (vd. "146/11 mg · 1326%") khi chất vượt giới hạn an toàn trong ngày:
-  - đổi từ hổ phách (`warningBorder`, `onWarningContainer`) sang đỏ `colorScheme.error`;
+  - đổi từ hổ phách (`warningBorder`, `onWarningContainer`) sang đỏ rực, vai trò màu mới `DsColors.danger` (sáng #C62828, tối #FF5449). Chủ dự án muốn đỏ như nền thẻ cảnh báo; đỏ đậm #93000A trên nền tối chỉ tương phản khoảng 2:1, nên chọn đỏ rực cùng tông đạt AA. `colorScheme.error` ở chế độ tối là hồng nhạt nên không dùng;
   - chữ vẫn đậm như hiện tại.
 - **Vạch mốc mức khuyến nghị:** luôn màu trắng, kể cả khi vượt giới hạn.
   - Ở chế độ sáng, phần vạch nhô ra nằm trên nền thẻ trắng nên khó thấy. Vì vậy vạch có viền mảnh 1 px màu `onSurface` ở chế độ sáng; chế độ tối không cần.
@@ -122,7 +122,7 @@ Chủ dự án yêu cầu ngày 30/11/2026, để thẻ không lặp với danh 
   - "{Chất}: {lượng} / {giới hạn} {đơn vị} · Vượt {x} ({p}%)", chạm để mở Chi tiết chất;
   - mặc định coi là tính mọi nguồn, nên **không ghi "tính mọi nguồn"**;
   - chất có giới hạn **không** tính mọi nguồn vẫn ghi phạm vi: magie "chỉ tính từ thuốc, thực phẩm bổ sung"; niacin, vitamin E, axit folic "chỉ tính dạng tổng hợp". Lý do: nguyên tắc thiết kế yêu cầu cảnh báo nói rõ tính từ nguồn nào, và lượng hiện ra (vd. magie 457 mg) khác tổng ở danh sách (1790 mg).
-- **Màu thẻ:** đỏ (`colorScheme.errorContainer`, chữ `onErrorContainer`, viền `error`), thay cho tông hổ phách. Biểu tượng ⚠ và dòng "Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn." giữ nguyên.
+- **Màu thẻ:** nền và viền như các thẻ khác trong màn; **chữ và biểu tượng ⚠ màu đỏ** `DsColors.danger` (chủ dự án chỉnh 30/11/2026). Dòng "Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn." giữ nguyên, cũng màu đỏ.
 - **Các chất vượt khác:** vẫn tô đỏ trong danh sách vi chất (mục 5); thẻ không liệt kê lại.
 
 ### Lỗi và biên
@@ -139,10 +139,10 @@ Chủ dự án yêu cầu ngày 30/11/2026, để thẻ không lặp với danh 
 - [ ] Chọn "Đường bổ sung" ở Sửa thành phần lưu `addedSugar`, đơn vị g (test màn).
 - [ ] Đọc nhãn và DSLD nhận "Added Sugars 3 g" thành `addedSugar` 3 g. Không nhận "Total Sugars", "Sugars" (test parser/mapper).
 - [ ] Kiểm giới hạn an toàn, quy tắc lịch, danh sách vi chất không lỗi khi sản phẩm có dòng `addedSugar` (test).
-- [ ] Thanh vi chất vượt giới hạn: viền và chữ số màu `colorScheme.error`; vạch mốc màu trắng (chế độ sáng có viền mảnh). Không vượt giới hạn: viền và chữ như cũ, vạch trắng (test widget `design_system`, golden; test màn Hôm nay kiểm màu chữ).
+- [ ] Thanh vi chất vượt giới hạn: viền và chữ số màu `DsColors.danger`; vạch mốc màu trắng (chế độ sáng có viền mảnh). Không vượt giới hạn: viền và chữ như cũ, vạch trắng (test widget `design_system`, golden; test màn Hôm nay kiểm màu chữ).
 - [ ] Thẻ vượt giới hạn: có nhiều chất vượt thì chỉ một dòng, của chất bắt đầu vượt muộn nhất. Bằng giờ thì chọn % vượt cao hơn (test hàm thuần với mục có giờ khác nhau; test màn).
 - [ ] Dòng thẻ không có "tính mọi nguồn" khi giới hạn tính mọi nguồn; magie vẫn có "chỉ tính từ thuốc, thực phẩm bổ sung" (test màn).
-- [ ] Thẻ dùng màu đỏ `errorContainer` / `onErrorContainer` (test màn).
+- [ ] Thẻ có nền và viền như thẻ khác, chữ màu `DsColors.danger` (test màn).
 - [ ] Thẻ Lưu ý lịch ở Hôm nay và lưu ý ở Đặt lịch uống không đổi (giữ test cũ).
 
 ## Ngoài phạm vi

@@ -113,7 +113,7 @@ Kali (ước tính)        9439/3400 mg · 278%   ← không vượt giới hạ
           │  ← vạch trắng
 ```
 
-- **Đỏ** (`colorScheme.error`) chỉ dùng cho viền và chữ số của chất vượt giới hạn an toàn.
+- **Đỏ rực** (`DsColors.danger`: sáng #C62828, tối #FF5449) cho viền và chữ số của chất vượt giới hạn an toàn.
 - **Vạch mốc luôn trắng.** Ở chế độ sáng, vạch có viền mảnh màu `onSurface` để phần nhô ra vẫn thấy trên nền thẻ trắng.
 - **Thẻ và nhãn cảnh báo** khác vẫn dùng tông hổ phách như hiện tại.
 
@@ -138,7 +138,7 @@ Magie (giới hạn chỉ tính bổ sung):
 
 - **Một dòng:** chất vừa bị đánh dấu vượt giới hạn gần nhất trong ngày. Các chất vượt khác thấy ở danh sách vi chất (thanh và chữ đỏ).
 - **Phạm vi:** "tính mọi nguồn" là mặc định nên không ghi. Phạm vi khác (chỉ bổ sung, chỉ dạng tổng hợp) vẫn ghi.
-- **Màu thẻ:** nền `errorContainer`, chữ `onErrorContainer`, viền `error`.
+- **Màu thẻ:** nền và viền như các thẻ khác; chữ và biểu tượng màu đỏ `DsColors.danger`.
 
 ## Trạng thái
 

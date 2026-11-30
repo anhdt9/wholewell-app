@@ -19,6 +19,7 @@ const testPalette = DsPalette(
     warningContainer: Color(0xFFFFF3E0),
     onWarningContainer: Color(0xFF5D4037),
     warningBorder: Color(0xFFFFB74D),
+    danger: Color(0xFFD32F2F),
   ),
   dark: DsColors(
     scaffoldBackground: Color(0xFF121212),
@@ -33,6 +34,7 @@ const testPalette = DsPalette(
     warningContainer: Color(0xFF3E2723),
     onWarningContainer: Color(0xFFFFE0B2),
     warningBorder: Color(0xFF8D6E63),
+    danger: Color(0xFFD32F2F),
   ),
   seedLight: Color(0xFF00695C),
   seedDark: Color(0xFF4DB6AC),

@@ -49,7 +49,7 @@ class TwoSegmentProgressBar extends StatelessWidget {
           supplementColor: ww.series2,
           markerColor: const Color(0xFFFFFFFF),
           markerOutlineColor: Theme.of(context).brightness == Brightness.light ? cs.onSurface : null,
-          overLimitBorderColor: cs.error,
+          overLimitBorderColor: ww.danger,
           outlineColor: cs.outlineVariant.withValues(alpha: 0.4),
         ),
       ),

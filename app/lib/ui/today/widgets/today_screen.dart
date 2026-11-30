@@ -879,6 +879,7 @@ class _NutrientRow extends StatelessWidget {
     final foodAndFort = status.foodAmount + status.fortifiedAmount;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final ww = context.wwColors;
 
     return InkWell(
       onTap: onTap,
@@ -893,7 +894,7 @@ class _NutrientRow extends StatelessWidget {
                 valueText,
                 style: tabularNumberStyle(
                   t.bodySmall?.copyWith(
-                    color: overLimit ? cs.error : cs.onSurfaceVariant,
+                    color: overLimit ? ww.danger : cs.onSurfaceVariant,
                     fontWeight: overLimit ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
@@ -929,7 +930,7 @@ class _UlBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final red = context.wwColors.danger;
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
     final f = flag;
@@ -953,21 +954,20 @@ class _UlBanner extends StatelessWidget {
             fmt(f.excess),
             f.percentOver.round(),
           );
+    // Nền và viền như các thẻ khác; chữ và biểu tượng đỏ (ui-fixes-batch-1, mục 6).
     return SurfaceCard(
-      color: cs.errorContainer,
-      borderColor: cs.error,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(LucideIcons.triangleAlert, size: 20, color: cs.onErrorContainer),
+              Icon(LucideIcons.triangleAlert, size: 20, color: red),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   l10n.nutrientUlExceeded,
-                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onErrorContainer),
+                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: red),
                 ),
               ),
             ],
@@ -980,15 +980,15 @@ class _UlBanner extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(line, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onErrorContainer))),
+                    child: Text(line, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: red))),
                   ),
-                  Icon(LucideIcons.chevronRight, size: 16, color: cs.onErrorContainer),
+                  Icon(LucideIcons.chevronRight, size: 16, color: red),
                 ],
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(l10n.todayUlFooter, style: t.bodySmall?.copyWith(color: cs.onErrorContainer)),
+          Text(l10n.todayUlFooter, style: t.bodySmall?.copyWith(color: red)),
         ],
       ),
     );

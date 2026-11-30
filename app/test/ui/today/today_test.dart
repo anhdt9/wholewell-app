@@ -298,7 +298,9 @@ void main() {
     expect(find.descendant(of: banner, matching: find.textContaining('Sắt:')), findsNothing);
     expect(find.descendant(of: banner, matching: find.textContaining('tính mọi nguồn')), findsNothing);
     final context = tester.element(banner);
-    expect(tester.widget<SurfaceCard>(banner).color, Theme.of(context).colorScheme.errorContainer);
+    expect(tester.widget<SurfaceCard>(banner).color, isNull, reason: 'nền như các thẻ khác');
+    final line = tester.widget<Text>(find.descendant(of: banner, matching: find.textContaining('Kẽm: 80 / 40 mg')));
+    expect(line.style?.color, context.wwColors.danger);
 
     // Magie vượt sau cùng (giới hạn chỉ tính bổ sung): dòng vẫn ghi phạm vi.
     await dose('Magie', 3, 'magnesium', 500);
