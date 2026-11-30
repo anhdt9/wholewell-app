@@ -249,7 +249,7 @@ Bảng xếp theo **thứ tự làm**. PR 1 làm ngay sau 0a, trước phần c�
    > AI tạo sinh chỉ chạy trên máy (Gemini Nano qua Android AICore) để gợi ý tách thành phần từ chữ OCR trên nhãn; không gửi dữ liệu ra ngoài; người dùng xác nhận từng dòng; engine quyết định mọi số và cảnh báo.
 3. **Không** viết lại lịch sử git; PR 0a chỉ gỡ APK khỏi git từ nay về sau.
 4. **Chủ dự án tự làm, cần trước PR 0f:** tạo keystore phát hành và các Android OAuth client trong cùng dự án Google Cloud (chủ dự án tự làm): `vn.wholewell.app` với SHA-1 của upload key (sau này thêm SHA-1 của khóa Play App Signing), và `vn.wholewell.app.dev`.
-5. GĐ8: tách khung thành repo template riêng, hay để trong repo này: **quyết sau**, trước GĐ8. PR 8b chọn để trong repo này, tách khi có app thứ hai ([framework/README.md](framework/README.md)); chờ chủ dự án xác nhận.
+5. GĐ8: tách khung thành repo template riêng, hay để trong repo này: **để trong repo này** (chủ dự án chốt 30/11/2026); tách khi có app thứ hai, cách làm ở [framework/README.md](framework/README.md), mục 5.
 
 ## 8. Lịch sử bản
 

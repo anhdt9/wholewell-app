@@ -7,7 +7,7 @@ Cập nhật 30/11/2026 (refactor-plan PR 8b). Dành cho người dựng một a
   - hiện chỉ có một app dùng khung;
   - repo riêng phải đồng bộ hai nơi mỗi khi `app_core`, `design_system`, `platform_bridge` hay CI đổi.
 - **Tách** khi có app thứ hai (mục 5).
-- Đây là đề xuất của agent; chủ dự án xác nhận hoặc đổi trong PR 8b.
+- Chủ dự án chốt ngày 30/11/2026.
 
 Kiến trúc đầy đủ: [architecture.md](../architecture.md). Quyết định và lý do: [adr/](../adr/README.md).
 

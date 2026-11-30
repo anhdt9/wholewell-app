@@ -378,7 +378,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 68. **Hướng dẫn dùng khung cho app mới (PR 8b, tài liệu)** (nhánh `docs/framework-guide`):
     - [framework/README.md](framework/README.md): khung gồm gì (dùng lại nguyên hay viết lại), phần riêng WholeWell không mang sang, 10 bước dựng app mới (workspace, flavor, bảng màu, alias khóa không bao giờ đổi, ARB, gốc lắp ghép, test, CI, tính năng đầu tiên bằng `tools/new_feature.dart`), giữ khung sạch, lệnh, cách tách khi có app thứ hai (`git subtree split`, phụ thuộc `git:` theo tag).
     - [framework/AGENTS.template.md](framework/AGENTS.template.md): khuôn `AGENTS.md` cho app mới (giao tiếp, kiến trúc, luật phụ thuộc, lệnh, flavor, quy trình đặc tả → thiết kế → test → code → PR), chừa chỗ phần sản phẩm.
-    - **Mục 7.5 của refactor-plan:** chọn để khung trong repo này, tách repo template khi có app thứ hai (đề xuất của agent, chờ chủ dự án xác nhận trong PR 8b).
+    - **Mục 7.5 của refactor-plan:** để khung trong repo này (chủ dự án chốt 30/11/2026); tách repo template khi có app thứ hai.
     - Hết lộ trình của refactor-plan, trừ PR 7b (đo hiệu năng trên S24).
 
 ## Để sau MVP (giai đoạn 2)
