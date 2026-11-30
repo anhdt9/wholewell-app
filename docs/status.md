@@ -381,7 +381,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Mục 7.5 của refactor-plan:** để khung trong repo này (chủ dự án chốt 30/11/2026); tách repo template khi có app thứ hai.
     - Hết lộ trình của refactor-plan, trừ PR 7b (đo hiệu năng trên S24).
 
-69. **Hiệu năng trên S24 (PR 7b, hạ tầng, không đổi giao diện)** (nhánh `perf/food-search-typing`; S24 Ultra, bản dev):
+69. **Hiệu năng trên S24 (PR 7b, hạ tầng, không đổi giao diện)** (**PR #97 đã gộp** 30/11/2026, CI qua; S24 Ultra, bản dev):
     - **Thử chức năng sau 6.8c–7a** (bản release dev từ main): mở nguội, thẻ Nước (thêm, hoàn tác, xóa; Hôm nay và Nhật ký khớp), chi tiết chất (Hôm nay, 7 ngày), tìm món, tìm bổ sung, màn con tab Tôi, báo thức nhắc giờ, mở lại app giữ dữ liệu. Bật lại Bữa sáng trên bản dev.
     - **Số đo** (bản profile dev, [docs/perf/](perf/)): tới Hôm nay trung vị 328–340 ms (mục tiêu ≤ 600); cuộn Hôm nay build p90 ≈ 1 ms, raster p90 ≈ 4–4,7 ms (mục tiêu < 8). Gõ tìm món: khung chậm 12–14 ms chỉ ở lúc kết quả về (dựng dòng mới), 1 khung mỗi lần; gõ phím và bật bàn phím không chậm.
     - **Màn Ghi món:** gõ tiếp không dựng lại màn (chỉ khi ô chuyển trống/có chữ và khi kết quả về); danh sách dựng theo dòng đang hiện. Build p50 khi gõ giảm khoảng 25% (1,45–1,84 → 1,16–1,27 ms); p90, p99 không đổi vì phần nặng là lúc kết quả về.
@@ -392,6 +392,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Thẻ "Lưu ý lịch" lặp cùng một câu nhiều lần (mỗi cặp lịch một câu) và không nêu sản phẩm nào.
       - Thẻ vượt giới hạn liệt kê một chất tới 3 lần (hôm nay, trung bình 7 ngày, theo lịch hằng ngày); dòng theo lịch ghi giống dòng hôm nay.
       - Florua, clorua hiện "0 / … · 0%" khi thư viện món không có số liệu chất đó.
+
+70. **Gọn cảnh báo ở Hôm nay, năng lượng khi vượt mục tiêu, tỷ lệ đạm béo bột đường** (nhánh `docs/today-warnings-and-energy`; đặc tả và thiết kế **nháp, chờ duyệt**): [đặc tả](specs/today-warnings-and-energy.md), [thiết kế](design/today-warnings-and-energy.md). Theo góp ý của chủ dự án 30/11/2026 sau khi xem bản dev với 2 năm dữ liệu:
+    - thẻ vượt giới hạn: mỗi chất một dòng, lượng cao nhất trong các cờ;
+    - lưu ý lịch: mỗi quy tắc một mục, xem trước một mục, mở rộng/thu gọn;
+    - vòng năng lượng: phần vượt mục tiêu vẽ vòng thứ hai màu trung tính và chữ "Hơn mục tiêu {x} kcal";
+    - tỷ lệ đạm, béo, bột đường: một thanh chồng "Năng lượng đến từ" thay ba thanh khoảng.
 
 ## Để sau MVP (giai đoạn 2)
 
