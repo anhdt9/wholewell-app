@@ -65,11 +65,14 @@ void main() {
       find.textContaining('Hôm qua,').evaluate().isEmpty ? find.textContaining('/') : find.textContaining('Hôm qua,'),
     );
     expect(pillText.style?.color, cs.onSurfaceVariant);
+    expect(pillText.style?.fontWeight, FontWeight.w400);
 
     await tester.tap(title);
     await tester.pumpAndSettle();
     expect(find.textContaining('Hôm nay,'), findsOneWidget);
-    expect(tester.widget<Text>(find.textContaining('Hôm nay,')).style?.color, cs.onSurface);
+    final todayText = tester.widget<Text>(find.textContaining('Hôm nay,'));
+    expect(todayText.style?.color, cs.onSurface);
+    expect(todayText.style?.fontWeight, FontWeight.w700, reason: 'hôm nay chữ đậm');
     expect(tester.takeException(), isNull);
   });
 

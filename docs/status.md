@@ -431,6 +431,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       Chạy tay (`workflow_dispatch`) hoặc từ `release.yml` thì chạy đủ.
     - **Test JVM** sinh cấu hình Gradle bằng `flutter build apk --config-only` thay cho bản build APK trước đó.
 
+73. **Chữ ngày hôm nay đậm** (sửa nhỏ, nhánh `fix/day-pill-bold`): ở thanh chọn ngày, hôm nay chữ đậm màu thường; ngày khác chữ thường màu mờ, để dễ phân biệt hơn (chủ dự án yêu cầu 01/12/2026).
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

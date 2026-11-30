@@ -137,7 +137,7 @@ Chủ dự án yêu cầu ngày 30/11/2026, để thẻ không lặp với danh 
 Chủ dự án yêu cầu ngày 30/11/2026.
 
 - **Thanh chọn ngày** (`_DaySwitcherPill`, `home_screen.dart`; dùng cho tab Hôm nay và Nhật ký):
-  - khi ngày đang xem khác hôm nay, chữ ngày (vd. "28/11/2026", "Hôm qua, 29/11") dùng màu `onSurfaceVariant` thay cho màu chữ thường;
+  - khi ngày đang xem khác hôm nay, chữ ngày (vd. "28/11/2026", "Hôm qua, 29/11") dùng màu `onSurfaceVariant`, nét thường, thay cho màu chữ thường; hôm nay thì chữ đậm (700) (bổ sung 01/12/2026);
   - mũi tên ‹ › giữ như cũ;
   - nhãn trình đọc màn hình không đổi.
 - **Thẻ "Vượt giới hạn an toàn"** ở Hôm nay chỉ hiện khi đang xem hôm nay; ngày khác thì không có thẻ.
