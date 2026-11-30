@@ -394,9 +394,9 @@ void main() {
       final yesterday = clock.now().subtract(const Duration(days: 1));
       await state.setDay(yesterday);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Chưa ghi nước hôm nay', skipOffstage: false));
+      await tester.ensureVisible(find.text('Chưa ghi nước', skipOffstage: false));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Chưa ghi nước hôm nay'));
+      await tester.tap(find.text('Chưa ghi nước'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('500 ml'));
       await tester.pumpAndSettle();

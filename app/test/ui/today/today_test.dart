@@ -122,6 +122,8 @@ void main() {
 
   testWidgets('màn: chưa ghi gì thì có thẻ gợi ý; thẻ chờ xóa Drive; thẻ Nước không có nút nhanh', (tester) async {
     final f = _Fakes();
+    // Xem đúng ngày hôm nay theo đồng hồ (thẻ gợi ý và chữ "hôm nay" chỉ có khi xem hôm nay).
+    f.viewedDay.setDay(clock.now());
     f.backup.setPendingDelete(active: true);
     final vm = f.vm();
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
