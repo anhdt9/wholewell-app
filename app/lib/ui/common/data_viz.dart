@@ -9,7 +9,8 @@ import '../../l10n/app_localizations.dart';
 import '../design_system/tokens.dart';
 
 /// Vòng cung 240 độ hiển thị năng lượng nạp so với mục tiêu giữ cân.
-/// Tự ẩn hoàn toàn khi bật `Ẩn số calo`.
+/// Tự ẩn hoàn toàn khi bật `Ẩn số calo`. Vượt mục tiêu: phần vượt vẽ chồng bằng tông cảnh báo (tối đa thêm một
+/// vòng) và có dòng "Hơn mục tiêu {x} kcal" dưới vòng (đặc tả today-warnings-and-energy, mục 3).
 class EnergyArcGauge extends StatelessWidget {
   final double consumedKcal;
   final double targetKcal;
@@ -39,7 +40,9 @@ class EnergyArcGauge extends StatelessWidget {
 
     final safeConsumed = consumedKcal.isFinite ? math.max(0.0, consumedKcal) : 0.0;
     final safeTarget = targetKcal.isFinite ? math.max(0.0, targetKcal) : 0.0;
-    final rawRatio = safeTarget <= 0 ? 0.0 : (safeConsumed / safeTarget).clamp(0.0, 1.0);
+    final rawRatio = safeTarget <= 0 ? 0.0 : (safeConsumed / safeTarget).clamp(0.0, 2.0);
+    final overKcal = safeTarget > 0 ? (safeConsumed - safeTarget).round() : 0;
+    final l10n = AppLocalizations.of(context);
 
     final innerContent =
         centerChild ??
@@ -62,10 +65,12 @@ class EnergyArcGauge extends StatelessWidget {
           ],
         );
 
-    return Semantics(
-      label: safeTarget > 0
-          ? AppLocalizations.of(context).energyGaugeLabel(safeConsumed.round(), safeTarget.round())
-          : AppLocalizations.of(context).energyGaugeLabelNoTarget(safeConsumed.round()),
+    final gauge = Semantics(
+      label: safeTarget <= 0
+          ? l10n.energyGaugeLabelNoTarget(safeConsumed.round())
+          : overKcal > 0
+          ? l10n.energyGaugeLabelOver(safeConsumed.round(), safeTarget.round(), overKcal)
+          : l10n.energyGaugeLabel(safeConsumed.round(), safeTarget.round()),
       child: SizedBox(
         width: size,
         height: size,
@@ -80,6 +85,7 @@ class EnergyArcGauge extends StatelessWidget {
                 strokeWidth: strokeWidth,
                 trackColor: ww.subtleSurface,
                 activeColor: cs.primary,
+                overColor: ww.warningBorder,
               ),
               child: child,
             );
@@ -93,6 +99,26 @@ class EnergyArcGauge extends StatelessWidget {
         ),
       ),
     );
+    if (overKcal <= 0) return gauge;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        gauge,
+        ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(LucideIcons.triangleAlert, size: 14, color: ww.onWarningContainer),
+              const SizedBox(width: 4),
+              Text(
+                l10n.energyOverTarget(overKcal),
+                style: tabularNumberStyle(t.bodySmall?.copyWith(color: ww.onWarningContainer)),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -101,12 +127,14 @@ class _EnergyArcPainter extends CustomPainter {
   final double strokeWidth;
   final Color trackColor;
   final Color activeColor;
+  final Color overColor;
 
   const _EnergyArcPainter({
     required this.progress,
     required this.strokeWidth,
     required this.trackColor,
     required this.activeColor,
+    required this.overColor,
   });
 
   // 150 độ (góc dưới trái) quét theo chiều kim đồng hồ 240 độ tới 30 độ (góc dưới phải).
@@ -139,6 +167,15 @@ class _EnergyArcPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round;
       canvas.drawArc(rect, _startAngle, _sweepTotal * clamped, false, activePaint);
     }
+    final over = (progress - 1).clamp(0.0, 1.0);
+    if (over > 0) {
+      final overPaint = Paint()
+        ..color = overColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round;
+      canvas.drawArc(rect, _startAngle, _sweepTotal * over, false, overPaint);
+    }
   }
 
   @override
@@ -146,6 +183,119 @@ class _EnergyArcPainter extends CustomPainter {
     return progress != oldDelegate.progress ||
         strokeWidth != oldDelegate.strokeWidth ||
         trackColor != oldDelegate.trackColor ||
-        activeColor != oldDelegate.activeColor;
+        activeColor != oldDelegate.activeColor ||
+        overColor != oldDelegate.overColor;
   }
+}
+
+/// Họa tiết phân biệt đoạn (không chỉ dùng màu): đặc, sọc chéo, chấm.
+enum BarPattern { solid, stripes, dots }
+
+/// Một đoạn của [MacroShareBar].
+class ShareSegment {
+  const ShareSegment({required this.fraction, required this.color, required this.pattern});
+
+  /// Phần của cả thanh (0–1).
+  final double fraction;
+  final Color color;
+  final BarPattern pattern;
+}
+
+/// Thanh chồng các phần cộng lại 100% (vd. năng lượng từ đạm, béo, carb); mỗi đoạn có màu và họa tiết riêng.
+class MacroShareBar extends StatelessWidget {
+  const MacroShareBar({super.key, required this.segments, required this.semanticsLabel, this.height = 14});
+
+  final List<ShareSegment> segments;
+  final String semanticsLabel;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final ww = context.wwColors;
+    return Semantics(
+      label: semanticsLabel,
+      child: ExcludeSemantics(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(height / 2),
+          child: SizedBox(
+            height: height,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _ShareBarPainter(segments: segments, trackColor: ww.subtleSurface),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Ô mẫu màu và họa tiết của một đoạn (chú thích dưới thanh).
+class ShareSwatch extends StatelessWidget {
+  const ShareSwatch({super.key, required this.color, required this.pattern, this.size = 12});
+
+  final Color color;
+  final BarPattern pattern;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(3),
+    child: SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _ShareBarPainter(
+          segments: [ShareSegment(fraction: 1, color: color, pattern: pattern)],
+          trackColor: color,
+        ),
+      ),
+    ),
+  );
+}
+
+class _ShareBarPainter extends CustomPainter {
+  const _ShareBarPainter({required this.segments, required this.trackColor});
+
+  final List<ShareSegment> segments;
+  final Color trackColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = trackColor);
+    final total = segments.fold<double>(0, (s, e) => s + math.max(0, e.fraction));
+    if (total <= 0) return;
+    var x = 0.0;
+    for (final seg in segments) {
+      final w = size.width * math.max(0, seg.fraction) / total;
+      if (w <= 0) continue;
+      final rect = Rect.fromLTWH(x, 0, w, size.height);
+      canvas.drawRect(rect, Paint()..color = seg.color);
+      final ink = Paint()
+        ..color = const Color(0x59000000)
+        ..strokeWidth = 1.5;
+      canvas
+        ..save()
+        ..clipRect(rect);
+      switch (seg.pattern) {
+        case BarPattern.solid:
+          break;
+        case BarPattern.stripes:
+          for (var sx = rect.left - size.height; sx < rect.right; sx += 5) {
+            canvas.drawLine(Offset(sx, size.height), Offset(sx + size.height, 0), ink);
+          }
+        case BarPattern.dots:
+          for (var dy = 2.5; dy < size.height; dy += 4.5) {
+            for (var dx = rect.left + 2.5; dx < rect.right; dx += 4.5) {
+              canvas.drawCircle(Offset(dx, dy), 1, ink);
+            }
+          }
+      }
+      canvas.restore();
+      x += w;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ShareBarPainter old) => old.segments != segments || old.trackColor != trackColor;
 }

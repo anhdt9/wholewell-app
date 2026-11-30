@@ -1020,9 +1020,9 @@
   "@kcalSuffix": {
     "description": "Đứng sau số kcal."
   },
-  "previewMacros": "Đạm {protein} g · Béo {fat} g · Bột đường {carb} g",
+  "previewMacros": "Đạm {protein} g · Béo {fat} g · Carb {carb} g",
   "@previewMacros": {
-    "description": "Khẩu phần: đạm, béo, bột đường.",
+    "description": "Khẩu phần: đạm, béo, carb.",
     "placeholders": {
       "protein": {
         "type": "String"
@@ -1186,7 +1186,7 @@
   "@labelFat": {
     "description": "Nhập theo nhãn: ô số."
   },
-  "labelCarb": "Bột đường (g)",
+  "labelCarb": "Carb (g)",
   "@labelCarb": {
     "description": "Nhập theo nhãn: ô số."
   },
@@ -3299,15 +3299,6 @@
   "@todayWaterNone": {
     "description": "Hôm nay: chưa ghi nước."
   },
-  "todayWaterQuick": "+{ml} ml",
-  "@todayWaterQuick": {
-    "description": "Hôm nay: nút ghi nước nhanh.",
-    "placeholders": {
-      "ml": {
-        "type": "String"
-      }
-    }
-  },
   "todayEmptyTitle": "Chưa có mục nào hôm nay",
   "@todayEmptyTitle": {
     "description": "Hôm nay: chưa ghi gì."
@@ -3345,9 +3336,9 @@
   "@todayWorkoutBurn": {
     "description": "Hôm nay: năng lượng tiêu hao khi tập."
   },
-  "todayMacroHeader": "Tỷ lệ đạm, béo, bột đường",
+  "todayMacroHeader": "Năng lượng đến từ",
   "@todayMacroHeader": {
-    "description": "Hôm nay: nhóm đa lượng."
+    "description": "Hôm nay: tiêu đề thanh chồng tỷ lệ năng lượng từ đạm, béo, carb."
   },
   "todayNoFood": "Chưa ghi bữa ăn nào hôm nay.",
   "@todayNoFood": {
@@ -3374,7 +3365,7 @@
   "@todayMacroAbove": {
     "description": "Hôm nay: đa lượng cao hơn khoảng."
   },
-  "todayMacroRange": "{min}–{max}% · {note}",
+  "todayMacroRange": "khoảng {min}–{max}% · {note}",
   "@todayMacroRange": {
     "description": "Hôm nay: khoảng của đa lượng.",
     "placeholders": {
@@ -3426,7 +3417,7 @@
   "@todaySugarHeader": {
     "description": "Hôm nay: thẻ đường bổ sung."
   },
-  "todaySugarTotal": "{grams} g · ~{pct}%",
+  "todaySugarTotal": "{grams} g hôm nay · ~{pct}%",
   "@todaySugarTotal": {
     "description": "Hôm nay: tổng đường bổ sung.",
     "placeholders": {
@@ -3435,21 +3426,6 @@
       },
       "pct": {
         "type": "int"
-      }
-    }
-  },
-  "todaySugarMealOver": "Bữa {meal}: {grams} g, vượt {max} g mỗi bữa.",
-  "@todaySugarMealOver": {
-    "description": "Hôm nay: bữa vượt đường bổ sung.",
-    "placeholders": {
-      "meal": {
-        "type": "String"
-      },
-      "grams": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
       }
     }
   },
@@ -3909,9 +3885,9 @@
   "@macroFat": {
     "description": "Đa lượng: béo."
   },
-  "macroCarbohydrate": "Bột đường",
+  "macroCarbohydrate": "Carb",
   "@macroCarbohydrate": {
-    "description": "Đa lượng: bột đường."
+    "description": "Đa lượng: carb (carbohydrate)."
   },
   "cautionBanner": "Các mức trong app dành cho người khỏe mạnh. Với tình trạng của bạn, mức phù hợp có thể khác; hãy hỏi bác sĩ.",
   "@cautionBanner": {
@@ -3932,22 +3908,6 @@
   "calorieGoalExplainerCaution": "Mức calo tham chiếu là mức giữ cân, đã tính mức vận động trong hồ sơ.",
   "@calorieGoalExplainerCaution": {
     "description": "Giải thích mục tiêu calo (thận trọng)."
-  },
-  "macroShareSubtitle": "So với khoảng khuyến nghị (% năng lượng)",
-  "@macroShareSubtitle": {
-    "description": "Hôm nay: phụ đề tỷ lệ đa lượng."
-  },
-  "macroShareSubtitleCaution": "So với khoảng tham chiếu (% năng lượng)",
-  "@macroShareSubtitleCaution": {
-    "description": "Hôm nay: phụ đề tỷ lệ đa lượng (thận trọng)."
-  },
-  "nutrientsSubtitle": "% so với mức khuyến nghị hằng ngày. \"ước tính\" là chất chưa có mức khuyến nghị chính thức.",
-  "@nutrientsSubtitle": {
-    "description": "Hôm nay: phụ đề vi chất."
-  },
-  "nutrientsSubtitleCaution": "% so với mức tham chiếu hằng ngày. \"ước tính\" là chất chưa có mức tham chiếu chính thức.",
-  "@nutrientsSubtitleCaution": {
-    "description": "Hôm nay: phụ đề vi chất (thận trọng)."
   },
   "underTargetFilter": "Dưới mức khuyến nghị",
   "@underTargetFilter": {
@@ -4084,5 +4044,106 @@
   "scanLiveCameraUnavailable": "Không mở được máy ảnh để quét mã vạch. Bạn vẫn có thể chọn ảnh từ thư viện hoặc nhập tay.",
   "@scanLiveCameraUnavailable": {
     "description": "Thêm sản phẩm: khung quét mã vạch khi máy ảnh không chạy (máy không hỗ trợ hoặc lỗi)."
+  },
+  "scheduleNoteTimes": "Lịch lúc {times}",
+  "@scheduleNoteTimes": {
+    "description": "Hôm nay, lưu ý lịch: giờ của các lịch liên quan.",
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleNoteShowMore": "Xem thêm {count} lưu ý",
+  "@scheduleNoteShowMore": {
+    "description": "Hôm nay, lưu ý lịch: mở đủ các mục.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleNoteShowLess": "Thu gọn",
+  "@scheduleNoteShowLess": {
+    "description": "Hôm nay, lưu ý lịch: về một mục."
+  },
+  "energyOverTarget": "Hơn mục tiêu {kcal} kcal",
+  "@energyOverTarget": {
+    "description": "Vòng năng lượng: phần nạp hơn mục tiêu calo.",
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "energyGaugeLabelOver": "Năng lượng {consumed} trên {target} kilocalo, hơn mục tiêu {over} kilocalo",
+  "@energyGaugeLabelOver": {
+    "description": "Vòng năng lượng, trình đọc màn hình: vượt mục tiêu.",
+    "placeholders": {
+      "consumed": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "over": {
+        "type": "int"
+      }
+    }
+  },
+  "todayMacroLine": "{name} {pct}%",
+  "@todayMacroLine": {
+    "description": "Hôm nay: tên nhóm và phần trăm năng lượng.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "todayMacroBarSemantics": "Năng lượng đến từ: đạm {protein}%, béo {fat}%, carb {carb}%",
+  "@todayMacroBarSemantics": {
+    "description": "Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng.",
+    "placeholders": {
+      "protein": {
+        "type": "int"
+      },
+      "fat": {
+        "type": "int"
+      },
+      "carb": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySugarMealsOver": "Vượt {max} g mỗi bữa: {meals}",
+  "@todaySugarMealsOver": {
+    "description": "Hôm nay: dòng gom các bữa vượt giới hạn đường bổ sung.",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "meals": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySugarMealItem": "bữa {meal} {grams} g",
+  "@todaySugarMealItem": {
+    "description": "Hôm nay: một bữa trong dòng gom đường bổ sung.",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "todayBackToToday": "Về ngày hôm nay",
+  "@todayBackToToday": {
+    "description": "Màn chính: tiêu đề Hôm nay khi đang xem ngày khác (trình đọc màn hình)."
   }
 }

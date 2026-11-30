@@ -42,7 +42,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('TodayScreen dùng EnergyArcGauge + TargetRangeBar và ẩn calo chuyển 3 cột macro', (tester) async {
+  testWidgets('chạm tiêu đề "Hôm nay" khi đang xem ngày khác thì về hôm nay; đang xem hôm nay thì không phải nút', (
+    tester,
+  ) async {
+    final state = await _makeState(pack);
+    addTearDown(state.dispose);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+
+    final title = find.descendant(of: find.byType(AppBar), matching: find.text('Hôm nay'));
+    expect(find.ancestor(of: title, matching: find.byType(InkWell)), findsNothing);
+
+    await tester.tap(find.byTooltip('Ngày trước'));
+    await tester.tap(find.byTooltip('Ngày trước'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hôm nay,'), findsNothing);
+    expect(find.ancestor(of: title, matching: find.byType(InkWell)), findsOneWidget);
+
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hôm nay,'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('TodayScreen dùng EnergyArcGauge + thanh chồng tỷ lệ; ẩn calo chỉ ẩn vòng năng lượng', (tester) async {
     final state = await _makeState(pack, hideCalories: false);
     addTearDown(state.dispose);
 
@@ -59,14 +82,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(EnergyArcGauge), findsOneWidget);
-    expect(find.byType(TargetRangeBar), findsNWidgets(3));
+    expect(find.byType(MacroShareBar), findsOneWidget);
 
     await state.setHideCalories(true);
     await tester.pumpAndSettle();
 
     expect(find.byType(EnergyArcGauge), findsNothing);
     expect(find.text('Năng lượng'), findsNothing);
-    expect(find.byType(TargetRangeBar), findsNWidgets(3));
+    expect(find.byType(MacroShareBar), findsOneWidget);
   });
 
   testWidgets('NutrientDetailScreen biểu đồ 7 ngày hiện đường Giới hạn an toàn khi đạt >= 70% UL', (tester) async {

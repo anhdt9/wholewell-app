@@ -183,7 +183,7 @@
   {
    "id": "nasem_amdr",
    "label": "A",
-   "title": "NASEM – AMDR (khoảng phân bố năng lượng từ đạm, béo, bột đường)",
+   "title": "NASEM – AMDR (khoảng phân bố năng lượng từ đạm, béo, carb)",
    "url": "https://nap.nationalacademies.org/read/10490/chapter/13"
   },
   {
@@ -1613,7 +1613,7 @@
   },
   {
    "id": "carbohydrate",
-   "nameVi": "Bột đường (carbohydrate)",
+   "nameVi": "Carb (carbohydrate)",
    "unit": "g",
    "group": "macro",
    "kind": "RDA",

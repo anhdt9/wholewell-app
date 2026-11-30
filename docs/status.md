@@ -381,7 +381,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Mục 7.5 của refactor-plan:** để khung trong repo này (chủ dự án chốt 30/11/2026); tách repo template khi có app thứ hai.
     - Hết lộ trình của refactor-plan, trừ PR 7b (đo hiệu năng trên S24).
 
-69. **Hiệu năng trên S24 (PR 7b, hạ tầng, không đổi giao diện)** (nhánh `perf/food-search-typing`; S24 Ultra, bản dev):
+69. **Hiệu năng trên S24 (PR 7b, hạ tầng, không đổi giao diện)** (**PR #97 đã gộp** 30/11/2026, CI qua; S24 Ultra, bản dev):
     - **Thử chức năng sau 6.8c–7a** (bản release dev từ main): mở nguội, thẻ Nước (thêm, hoàn tác, xóa; Hôm nay và Nhật ký khớp), chi tiết chất (Hôm nay, 7 ngày), tìm món, tìm bổ sung, màn con tab Tôi, báo thức nhắc giờ, mở lại app giữ dữ liệu. Bật lại Bữa sáng trên bản dev.
     - **Số đo** (bản profile dev, [docs/perf/](perf/)): tới Hôm nay trung vị 328–340 ms (mục tiêu ≤ 600); cuộn Hôm nay build p90 ≈ 1 ms, raster p90 ≈ 4–4,7 ms (mục tiêu < 8). Gõ tìm món: khung chậm 12–14 ms chỉ ở lúc kết quả về (dựng dòng mới), 1 khung mỗi lần; gõ phím và bật bàn phím không chậm.
     - **Màn Ghi món:** gõ tiếp không dựng lại màn (chỉ khi ô chuyển trống/có chữ và khi kết quả về); danh sách dựng theo dòng đang hiện. Build p50 khi gõ giảm khoảng 25% (1,45–1,84 → 1,16–1,27 ms); p90, p99 không đổi vì phần nặng là lúc kết quả về.
@@ -392,6 +392,18 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Thẻ "Lưu ý lịch" lặp cùng một câu nhiều lần (mỗi cặp lịch một câu) và không nêu sản phẩm nào.
       - Thẻ vượt giới hạn liệt kê một chất tới 3 lần (hôm nay, trung bình 7 ngày, theo lịch hằng ngày); dòng theo lịch ghi giống dòng hôm nay.
       - Florua, clorua hiện "0 / … · 0%" khi thư viện món không có số liệu chất đó.
+
+70. **Gọn màn Hôm nay: cảnh báo, năng lượng, tỷ lệ đạm béo carb, đường bổ sung** ([PR #98](https://github.com/anhdt9/wholewell-app/pull/98), nhánh `docs/today-warnings-and-energy`; đặc tả và thiết kế **đã duyệt** 30/11/2026): [đặc tả](specs/today-warnings-and-energy.md), [thiết kế](design/today-warnings-and-energy.md). Quyết định của chủ dự án 30/11/2026:
+    - thẻ vượt giới hạn chỉ hiện tổng trong ngày, mỗi chất một dòng (không hiện cờ 7 ngày, theo lịch ở thẻ này);
+    - lưu ý lịch: mỗi quy tắc một mục, xem trước một mục, mở rộng/thu gọn;
+    - vòng năng lượng: phần vượt mục tiêu tông cảnh báo hổ phách kèm chữ;
+    - tỷ lệ: một thanh chồng; "bột đường" đổi thành "Carb";
+    - đường bổ sung: giữ 10 g mỗi bữa, dòng cảnh báo gom các bữa vượt;
+    - bỏ dòng chú thích dưới "Vitamin và khoáng chất", giữ nhãn "(ước tính)".
+    - thẻ Nước uống: bỏ nút "+{ml} ml", chuyển lên dưới thẻ Lưu ý lịch, trên thẻ Lần uống tới.
+    - đang xem ngày khác, chạm tiêu đề "Hôm nay" để về hôm nay.
+    - danh sách vi chất: bỏ đường kẻ ngang giữa các chất.
+    - **Code** (cùng PR): `TodayViewModel.ulFlags` chỉ cờ trong ngày, xếp theo % vượt; `ScheduleSafetyUseCase.group` gộp lưu ý theo quy tắc; `CollapsibleScheduleNote` xem trước 1 mục, Xem thêm/Thu gọn; `EnergyArcGauge` vẽ phần vượt bằng `warningBorder` kèm "Hơn mục tiêu {x} kcal"; `MacroShareBar` (đặc, sọc, chấm) thay ba `TargetRangeBar` ở Hôm nay; "bột đường" thành "Carb" ở ARB và gói dữ liệu (chỉ đổi chữ, fixtures không đổi); đường bổ sung một dòng gom các bữa vượt; bỏ nút nước nhanh, thẻ Nước lên trên thẻ Lần uống tới; chạm tiêu đề "Hôm nay" về hôm nay; bỏ đường kẻ ở danh sách vi chất. Test app 324 qua, `health_engine` 316 qua; thêm golden vòng vượt mục tiêu và thanh chồng.
 
 ## Để sau MVP (giai đoạn 2)
 

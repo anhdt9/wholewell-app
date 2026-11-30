@@ -5,7 +5,6 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
-import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -72,23 +71,6 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  Future<void> _quickAddWater() async {
-    final ml = _vm.quickWaterMl;
-    await _vm.quickAddWater.execute();
-    if (!mounted) return;
-    final res = _vm.quickAddWater.result;
-    _vm.quickAddWater.clearResult();
-    switch (res) {
-      case Ok(:final value):
-        unawaited(HapticFeedback.selectionClick());
-        final undo = _vm.undoWater;
-        showUndoWaterSnack(context, ml: ml, onUndo: () async => undo(value));
-      case Err():
-        AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
-      case null:
-    }
-  }
-
   Future<bool> _retryPendingDelete() async {
     await _vm.resolvePendingDriveDelete.execute(true);
     return switch (_vm.resolvePendingDriveDelete.result) {
@@ -108,7 +90,6 @@ class _TodayScreenState extends State<TodayScreen> {
     final pack = vm.pack;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
     final hasFood = vm.hasIntake;
     final cl = CautionLabels(l10n, caution: vm.caution);
     final bumpedAge = vm.ageBumpedNotice;
@@ -122,7 +103,11 @@ class _TodayScreenState extends State<TodayScreen> {
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 96),
       children: [
         if (combinedFlags.isNotEmpty) ...[
-          _UlBanner(flags: combinedFlags, pack: pack),
+          _UlBanner(
+            flags: combinedFlags,
+            pack: pack,
+            onOpenNutrient: (id) => context.push<void>(AppRoutes.nutrient(id)),
+          ),
           const SizedBox(height: AppSpacing.md),
         ],
         if (vm.caution) ...[SafetyNote(message: l10n.cautionBanner), const SizedBox(height: AppSpacing.md)],
@@ -136,7 +121,13 @@ class _TodayScreenState extends State<TodayScreen> {
         ],
         if (activeNotices.isNotEmpty) ...[
           CollapsibleScheduleNote(
-            messages: [for (final n in activeNotices) n.messageVi],
+            items: [
+              for (final g in vm.groupedScheduleNotices)
+                ScheduleNoteItem(
+                  message: g.messageVi,
+                  detail: l10n.scheduleNoteTimes(g.timesOfDay.map(formatMinutesHhMm).join(' · ')),
+                ),
+            ],
             collapsed: vm.noticesCollapsed(activeNotices),
             onAcknowledge: () => vm.dismissScheduleNotices(activeNotices),
           ),
@@ -154,6 +145,15 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
+        ListenableBuilder(
+          listenable: vm.waterChanges,
+          builder: (context, _) => _WaterCard(
+            totalMl: vm.waterTotalMl,
+            hasEntries: vm.hasWater,
+            onOpenLog: () => context.push<void>(AppRoutes.logWater),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
         if (isToday && vm.todaySchedules.isNotEmpty) ...[
           _NextDoseCard(viewModel: vm),
           const SizedBox(height: AppSpacing.md),
@@ -168,21 +168,8 @@ class _TodayScreenState extends State<TodayScreen> {
         _EnergyAndMacroCard(report: r, labels: cl, hideCalories: vm.hideCalories, hasFood: hasFood),
         const SizedBox(height: AppSpacing.md),
         _SugarCard(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal),
-        const SizedBox(height: AppSpacing.md),
-        ListenableBuilder(
-          listenable: vm.waterChanges,
-          builder: (context, _) => _WaterCard(
-            totalMl: vm.waterTotalMl,
-            hasEntries: vm.hasWater,
-            quickMl: vm.quickWaterMl,
-            onOpenLog: () => context.push<void>(AppRoutes.logWater),
-            onQuickAdd: _quickAddWater,
-          ),
-        ),
         const SizedBox(height: AppSpacing.xl),
         Text(l10n.todayNutrientsHeader, style: t.titleMedium),
-        const SizedBox(height: AppSpacing.xs),
-        Text(cl.nutrientsSubtitle, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
         const SizedBox(height: AppSpacing.md),
         Wrap(
           spacing: AppSpacing.sm,
@@ -238,7 +225,6 @@ class _TodayScreenState extends State<TodayScreen> {
               child: Column(
                 children: [
                   for (var i = 0; i < visible.length; i++) ...[
-                    if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.6)),
                     _NutrientRow(
                       status: visible[i],
                       def: pack.nutrients[visible[i].nutrientId]!,
@@ -425,24 +411,15 @@ class _AgeBumpedBanner extends StatelessWidget {
 class _WaterCard extends StatelessWidget {
   final double totalMl;
   final bool hasEntries;
-  final double quickMl;
   final VoidCallback onOpenLog;
-  final VoidCallback onQuickAdd;
 
-  const _WaterCard({
-    required this.totalMl,
-    required this.hasEntries,
-    required this.quickMl,
-    required this.onOpenLog,
-    required this.onQuickAdd,
-  });
+  const _WaterCard({required this.totalMl, required this.hasEntries, required this.onOpenLog});
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
     final l10n = AppLocalizations.of(context);
 
     final info = Row(
@@ -476,12 +453,6 @@ class _WaterCard extends StatelessWidget {
       ],
     );
 
-    final quickButton = OutlinedButton(
-      style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48), shape: const StadiumBorder()),
-      onPressed: onQuickAdd,
-      child: Text(l10n.todayWaterQuick(fmtWaterMl(quickMl)), style: tabularNumberStyle(null)),
-    );
-
     return SurfaceCard(
       padding: EdgeInsets.zero,
       child: ClipRRect(
@@ -490,22 +461,13 @@ class _WaterCard extends StatelessWidget {
           onTap: onOpenLog,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            child: textScale >= 1.3
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      info,
-                      const SizedBox(height: AppSpacing.md),
-                      Align(alignment: Alignment.centerRight, child: quickButton),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      Expanded(child: info),
-                      const SizedBox(width: AppSpacing.md),
-                      quickButton,
-                    ],
-                  ),
+            child: Row(
+              children: [
+                Expanded(child: info),
+                const SizedBox(width: AppSpacing.sm),
+                Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
+              ],
+            ),
           ),
         ),
       ),
@@ -571,7 +533,6 @@ class _EnergyAndMacroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
     final r = report;
     final eer = r.eerKcal;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
@@ -640,51 +601,11 @@ class _EnergyAndMacroCard extends StatelessWidget {
             const Divider(height: AppSpacing.xl),
           ],
           Text(l10n.todayMacroHeader, style: t.titleMedium),
-          const SizedBox(height: AppSpacing.xs),
-          Text(labels.macroShareSubtitle, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           const SizedBox(height: AppSpacing.md),
           if (!hasFood)
             Text(l10n.todayNoFood, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
-          else ...[
-            if (hideCalories) ...[
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final stackCols = textScale >= 1.3 || constraints.maxWidth < 300;
-                  final pills = [
-                    for (final m in r.macros)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                        decoration: BoxDecoration(color: ww.subtleSurface, borderRadius: AppRadius.controlRadius),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.macroName(m.macro), style: t.labelMedium?.copyWith(color: cs.onSurfaceVariant)),
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.todayPercent(m.percentEnergy.round()),
-                              style: tabularNumberStyle(t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ];
-                  if (stackCols) {
-                    return Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: pills);
-                  }
-                  return Row(
-                    children: [
-                      for (var i = 0; i < pills.length; i++) ...[
-                        if (i > 0) const SizedBox(width: AppSpacing.sm),
-                        Expanded(child: pills[i]),
-                      ],
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
-            for (final m in r.macros) _MacroRow(share: m),
-          ],
+          else
+            _MacroShareSection(macros: r.macros),
         ],
       ),
     );
@@ -713,6 +634,69 @@ class _StatLine extends StatelessWidget {
   }
 }
 
+/// Thanh chồng "Năng lượng đến từ" và mỗi nhóm một dòng so với khoảng (đặc tả today-warnings-and-energy, mục 4).
+class _MacroShareSection extends StatelessWidget {
+  final List<MacroShare> macros;
+  const _MacroShareSection({required this.macros});
+
+  static const _order = ['protein', 'fat', 'carbohydrate'];
+
+  @override
+  Widget build(BuildContext context) {
+    final ww = context.wwColors;
+    final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+    final sorted = [
+      for (final id in _order) ...macros.where((m) => m.macro == id),
+      ...macros.where((m) => !_order.contains(m.macro)),
+    ];
+    (Color, BarPattern) style(String macro) => switch (macro) {
+      'protein' => (ww.macroProtein, BarPattern.solid),
+      'fat' => (ww.macroFat, BarPattern.stripes),
+      'carbohydrate' => (ww.macroCarb, BarPattern.dots),
+      _ => (cs.primary, BarPattern.solid),
+    };
+    int pctOf(String id) => macros.where((m) => m.macro == id).firstOrNull?.percentEnergy.round() ?? 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        MacroShareBar(
+          segments: [
+            for (final m in sorted)
+              ShareSegment(fraction: m.percentEnergy / 100, color: style(m.macro).$1, pattern: style(m.macro).$2),
+          ],
+          semanticsLabel: l10n.todayMacroBarSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate')),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        ExcludeSemantics(
+          child: Wrap(
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final m in sorted)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ShareSwatch(color: style(m.macro).$1, pattern: style(m.macro).$2),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.todayMacroLine(l10n.macroName(m.macro), m.percentEnergy.round()),
+                      style: tabularNumberStyle(t.bodySmall),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        for (final m in sorted) _MacroRow(share: m),
+      ],
+    );
+  }
+}
+
 class _MacroRow extends StatelessWidget {
   final MacroShare share;
   const _MacroRow({required this.share});
@@ -720,88 +704,48 @@ class _MacroRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = share;
-    final ww = context.wwColors;
     final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final macroColor = switch (s.macro) {
-      'protein' => ww.macroProtein,
-      'fat' => ww.macroFat,
-      'carbohydrate' => ww.macroCarb,
-      _ => cs.primary,
-    };
     final note = switch (s.status) {
       RangeStatus.within => l10n.todayMacroWithin,
       RangeStatus.below => l10n.todayMacroBelow,
       RangeStatus.above => l10n.todayMacroAbove,
     };
+    final outside = s.status != RangeStatus.within;
     final pctText = l10n.todayPercent(s.percentEnergy.round());
-    final rangeNote = l10n.todayMacroRange(s.amdr.min.round(), s.amdr.max.round(), note);
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
-
-    final bar = TargetRangeBar(
-      percent: s.percentEnergy,
-      minPercent: s.amdr.min,
-      maxPercent: s.amdr.max,
-      activeColor: macroColor,
-      semanticsLabel: l10n.todayMacroSemantics(
-        l10n.macroName(s.macro),
-        pctText,
-        s.amdr.min.round(),
-        s.amdr.max.round(),
-        note,
-      ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final narrowOrLargeText = textScale >= 1.3 || constraints.maxWidth < 340;
-          if (narrowOrLargeText) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: 2,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      l10n.todayMacroValue(l10n.macroName(s.macro), pctText),
-                      style: tabularNumberStyle(t.bodyMedium),
-                    ),
-                    Text(rangeNote, style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant))),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                bar,
-              ],
-            );
-          }
-          return Column(
+    return Semantics(
+      label: l10n.todayMacroSemantics(l10n.macroName(s.macro), pctText, s.amdr.min.round(), s.amdr.max.round(), note),
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Text(l10n.macroName(s.macro), style: t.bodyMedium),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(pctText, style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
-                  const Spacer(),
-                  Flexible(
-                    child: Text(
-                      rangeNote,
-                      textAlign: TextAlign.right,
-                      style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                    ),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: l10n.todayMacroLine(l10n.macroName(s.macro), s.percentEnergy.round()),
+                        style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      TextSpan(
+                        text: ' · ${l10n.todayMacroRange(s.amdr.min.round(), s.amdr.max.round(), note)}',
+                        style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                      ),
+                    ],
                   ),
-                ],
+                  style: tabularNumberStyle(null),
+                ),
               ),
-              const SizedBox(height: AppSpacing.xs),
-              bar,
+              if (outside) ...[
+                const SizedBox(width: AppSpacing.xs),
+                Icon(LucideIcons.info, size: 16, color: cs.onSurfaceVariant),
+              ],
             ],
-          );
-        },
+          ),
+        ),
       ),
     );
   }
@@ -839,7 +783,7 @@ class _SugarCard extends StatelessWidget {
               ),
             ),
           ),
-          for (final a in sugar.mealsOverLimit) ...[
+          if (hasOverMeal) ...[
             const SizedBox(height: AppSpacing.xs),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -851,7 +795,13 @@ class _SugarCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    l10n.todaySugarMealOver(l10n.mealInSentence(a.meal), fmt(a.grams), fmt(maxMeal)),
+                    l10n.todaySugarMealsOver(
+                      fmt(maxMeal),
+                      [
+                        for (final a in sugar.mealsOverLimit)
+                          l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams)),
+                      ].join(', '),
+                    ),
                     style: tabularNumberStyle(t.bodySmall?.copyWith(color: ww.onWarningContainer)),
                   ),
                 ),
@@ -972,7 +922,8 @@ class _NutrientRow extends StatelessWidget {
 class _UlBanner extends StatelessWidget {
   final List<UlFlag> flags;
   final ReferencePack pack;
-  const _UlBanner({required this.flags, required this.pack});
+  final ValueChanged<String> onOpenNutrient;
+  const _UlBanner({required this.flags, required this.pack, required this.onOpenNutrient});
 
   static String _scope(AppLocalizations l10n, UlScope s) => switch (s) {
     UlScope.total => l10n.todayUlScopeTotal,
@@ -1005,22 +956,33 @@ class _UlBanner extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          for (final f in flags) ...[
-            Text(
-              l10n.todayUlLine(
-                pack.nutrients[f.nutrientId]!.nameVi,
-                fmt(f.amount),
-                fmt(f.ul),
-                unitLabel(pack.nutrients[f.nutrientId]!.unit),
-                f.isSevenDayAverage ? l10n.todayUlAverage(f.dayCount ?? 0) : '',
-                _scope(l10n, f.scope),
-                fmt(f.excess),
-                f.percentOver.round(),
+          for (final f in flags)
+            InkWell(
+              onTap: () => onOpenNutrient(f.nutrientId),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.todayUlLine(
+                          pack.nutrients[f.nutrientId]!.nameVi,
+                          fmt(f.amount),
+                          fmt(f.ul),
+                          unitLabel(pack.nutrients[f.nutrientId]!.unit),
+                          '',
+                          _scope(l10n, f.scope),
+                          fmt(f.excess),
+                          f.percentOver.round(),
+                        ),
+                        style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ww.onWarningContainer)),
+                      ),
+                    ),
+                    Icon(LucideIcons.chevronRight, size: 16, color: ww.onWarningContainer),
+                  ],
+                ),
               ),
-              style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ww.onWarningContainer)),
             ),
-            const SizedBox(height: 2),
-          ],
           const SizedBox(height: AppSpacing.sm),
           Text(l10n.todayUlFooter, style: t.bodySmall?.copyWith(color: ww.onWarningContainer)),
         ],

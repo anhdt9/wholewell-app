@@ -700,7 +700,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String previewMacros(String protein, String fat, String carb) {
-    return 'Đạm $protein g · Béo $fat g · Bột đường $carb g';
+    return 'Đạm $protein g · Béo $fat g · Carb $carb g';
   }
 
   @override
@@ -800,7 +800,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get labelFat => 'Béo (g)';
 
   @override
-  String get labelCarb => 'Bột đường (g)';
+  String get labelCarb => 'Carb (g)';
 
   @override
   String get labelTotalSugar => 'Đường (tổng) (g)';
@@ -2116,11 +2116,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayWaterNone => 'Chưa ghi nước hôm nay';
 
   @override
-  String todayWaterQuick(String ml) {
-    return '+$ml ml';
-  }
-
-  @override
   String get todayEmptyTitle => 'Chưa có mục nào hôm nay';
 
   @override
@@ -2147,7 +2142,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayWorkoutBurn => 'Tiêu hao khi tập';
 
   @override
-  String get todayMacroHeader => 'Tỷ lệ đạm, béo, bột đường';
+  String get todayMacroHeader => 'Năng lượng đến từ';
 
   @override
   String get todayNoFood => 'Chưa ghi bữa ăn nào hôm nay.';
@@ -2168,7 +2163,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todayMacroRange(int min, int max, String note) {
-    return '$min–$max% · $note';
+    return 'khoảng $min–$max% · $note';
   }
 
   @override
@@ -2186,12 +2181,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todaySugarTotal(String grams, int pct) {
-    return '$grams g · ~$pct%';
-  }
-
-  @override
-  String todaySugarMealOver(String meal, String grams, String max) {
-    return 'Bữa $meal: $grams g, vượt $max g mỗi bữa.';
+    return '$grams g hôm nay · ~$pct%';
   }
 
   @override
@@ -2459,7 +2449,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get macroFat => 'Béo';
 
   @override
-  String get macroCarbohydrate => 'Bột đường';
+  String get macroCarbohydrate => 'Carb';
 
   @override
   String get cautionBanner =>
@@ -2476,20 +2466,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get calorieGoalExplainerCaution => 'Mức calo tham chiếu là mức giữ cân, đã tính mức vận động trong hồ sơ.';
-
-  @override
-  String get macroShareSubtitle => 'So với khoảng khuyến nghị (% năng lượng)';
-
-  @override
-  String get macroShareSubtitleCaution => 'So với khoảng tham chiếu (% năng lượng)';
-
-  @override
-  String get nutrientsSubtitle =>
-      '% so với mức khuyến nghị hằng ngày. \"ước tính\" là chất chưa có mức khuyến nghị chính thức.';
-
-  @override
-  String get nutrientsSubtitleCaution =>
-      '% so với mức tham chiếu hằng ngày. \"ước tính\" là chất chưa có mức tham chiếu chính thức.';
 
   @override
   String get underTargetFilter => 'Dưới mức khuyến nghị';
@@ -2588,4 +2564,50 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get scanLiveCameraUnavailable =>
       'Không mở được máy ảnh để quét mã vạch. Bạn vẫn có thể chọn ảnh từ thư viện hoặc nhập tay.';
+
+  @override
+  String scheduleNoteTimes(String times) {
+    return 'Lịch lúc $times';
+  }
+
+  @override
+  String scheduleNoteShowMore(int count) {
+    return 'Xem thêm $count lưu ý';
+  }
+
+  @override
+  String get scheduleNoteShowLess => 'Thu gọn';
+
+  @override
+  String energyOverTarget(int kcal) {
+    return 'Hơn mục tiêu $kcal kcal';
+  }
+
+  @override
+  String energyGaugeLabelOver(int consumed, int target, int over) {
+    return 'Năng lượng $consumed trên $target kilocalo, hơn mục tiêu $over kilocalo';
+  }
+
+  @override
+  String todayMacroLine(String name, int pct) {
+    return '$name $pct%';
+  }
+
+  @override
+  String todayMacroBarSemantics(int protein, int fat, int carb) {
+    return 'Năng lượng đến từ: đạm $protein%, béo $fat%, carb $carb%';
+  }
+
+  @override
+  String todaySugarMealsOver(String max, String meals) {
+    return 'Vượt $max g mỗi bữa: $meals';
+  }
+
+  @override
+  String todaySugarMealItem(String meal, String grams) {
+    return 'bữa $meal $grams g';
+  }
+
+  @override
+  String get todayBackToToday => 'Về ngày hôm nay';
 }
