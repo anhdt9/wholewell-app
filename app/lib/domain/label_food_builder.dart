@@ -13,6 +13,9 @@ class FoodPortionPreview {
   final double protein;
   final double fat;
   final double carb;
+
+  /// Chất xơ (g); 0 khi món không có số liệu.
+  final double fiber;
   final double addedSugar;
   final double? totalSugar;
   final bool sugarKnown;
@@ -22,6 +25,7 @@ class FoodPortionPreview {
     required this.protein,
     required this.fat,
     required this.carb,
+    this.fiber = 0,
     required this.addedSugar,
     this.totalSugar,
     required this.sugarKnown,
@@ -89,6 +93,7 @@ class LabelFoodDraft {
   final double? proteinG;
   final double? fatG;
   final double? carbG;
+  final double? fiberG;
   final double? totalSugarG;
 
   /// `null` nghĩa là bỏ trống ("chưa rõ đường bổ sung"); `0.0` nghĩa là nhãn ghi 0 g.
@@ -107,6 +112,7 @@ class LabelFoodDraft {
     this.proteinG,
     this.fatG,
     this.carbG,
+    this.fiberG,
     this.totalSugarG,
     this.addedSugarG,
     this.sodiumMg,
@@ -132,6 +138,7 @@ class LabelFoodBuilder {
     ('protein', _getProtein, 'g'),
     ('fat', _getFat, 'g'),
     ('carbohydrate', _getCarb, 'g'),
+    ('fiber', _getFiber, 'g'),
     ('sodium', _getSodium, 'mg'),
   ];
 
@@ -139,6 +146,7 @@ class LabelFoodBuilder {
   static double? _getProtein(LabelFoodDraft d) => d.proteinG;
   static double? _getFat(LabelFoodDraft d) => d.fatG;
   static double? _getCarb(LabelFoodDraft d) => d.carbG;
+  static double? _getFiber(LabelFoodDraft d) => d.fiberG;
   static double? _getSodium(LabelFoodDraft d) => d.sodiumMg;
 
   static IntakeSource sourceForLabelMicro(LabelMicroEntry m) {
@@ -378,7 +386,15 @@ class LabelFoodBuilder {
 
     for (final cl in custom.lines) {
       if (cl.nutrientId == 'totalSugar') continue;
-      if (const {'energyKcal', 'protein', 'fat', 'carbohydrate', 'addedSugar', 'sodium'}.contains(cl.nutrientId)) {
+      if (const {
+        'energyKcal',
+        'protein',
+        'fat',
+        'carbohydrate',
+        'fiber',
+        'addedSugar',
+        'sodium',
+      }.contains(cl.nutrientId)) {
         intakeLines.add(
           IntakeLine(
             nutrientId: cl.nutrientId,
@@ -502,12 +518,14 @@ class LabelFoodBuilder {
     var protein = 0.0;
     var fat = 0.0;
     var carb = 0.0;
+    var fiber = 0.0;
     var addedSugar = 0.0;
     for (final l in lines) {
       kcal += l.amounts['energyKcal'] ?? 0;
       protein += l.amounts['protein'] ?? 0;
       fat += l.amounts['fat'] ?? 0;
       carb += l.amounts['carbohydrate'] ?? 0;
+      fiber += l.amounts['fiber'] ?? 0;
       addedSugar += l.amounts['addedSugar'] ?? 0;
     }
     return FoodPortionPreview(
@@ -515,6 +533,7 @@ class LabelFoodBuilder {
       protein: protein,
       fat: fat,
       carb: carb,
+      fiber: fiber,
       addedSugar: addedSugar,
       totalSugar: totalSugar,
       sugarKnown: sugarKnown,

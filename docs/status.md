@@ -442,6 +442,13 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
 75. **Rời tab Hôm nay/Nhật ký rồi quay lại thì về hôm nay** (nhánh `fix/tab-return-today`; [đặc tả](specs/tab-return-today.md), [thiết kế](design/tab-return-today.md), chủ dự án duyệt 01/12/2026): từ tab Bổ sung hoặc Tôi, kể cả khi mở từ thông báo, về Hôm nay hoặc Nhật ký thì ngày đang xem là hôm nay. Giữa Hôm nay và Nhật ký vẫn giữ ngày.
 
+76. **Chất xơ** (nhánh `feat/fiber`; [đặc tả](specs/fiber.md), [thiết kế](design/fiber.md), chủ dự án duyệt 01/12/2026):
+    - Tab Hôm nay: thẻ chất xơ dưới vitamin và khoáng chất, không theo bộ lọc.
+    - Đọc nhãn bổ sung, DSLD, AI trên máy: nhận dòng chất xơ; nhãn có dòng tổng và dòng con thì chỉ lấy dòng tổng.
+    - Ô chọn chất (sửa thành phần, ghi một lần uống) có chất xơ.
+    - Nhãn thực phẩm có ô "Chất xơ (g)"; xem trước khẩu phần có dòng chất xơ.
+    - Engine, gói dữ liệu, CSDL không đổi.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.
