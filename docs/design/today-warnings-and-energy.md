@@ -1,9 +1,13 @@
-# Thiết kế UX: Gọn cảnh báo ở Hôm nay, năng lượng khi vượt mục tiêu, tỷ lệ đạm béo bột đường
+# Thiết kế UX: Gọn màn Hôm nay: cảnh báo, năng lượng, tỷ lệ đạm béo carb, đường bổ sung
 
 Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/today-warnings-and-energy.md](../specs/today-warnings-and-energy.md)
 
-Sửa phần tương ứng của [mvp-overview.md](mvp-overview.md) (Cảnh báo giới hạn an toàn: "Mỗi chất một thẻ, liệt kê đủ các loại cờ") và [visual-refresh.md](visual-refresh.md) (`EnergyArcGauge`, `TargetRangeBar`). Khi duyệt, hai tệp đó trỏ sang đây cho các phần này.
+Thiết kế này sửa phần tương ứng của hai tệp:
+- [mvp-overview.md](mvp-overview.md): cảnh báo giới hạn an toàn ở Hôm nay ("Mỗi chất một thẻ, liệt kê đủ các loại cờ"), thẻ đường bổ sung, tỷ lệ.
+- [visual-refresh.md](visual-refresh.md): `EnergyArcGauge`, `TargetRangeBar`, quy tắc màu cảnh báo.
+
+Khi duyệt, hai tệp đó trỏ sang đây cho các phần này.
 
 Dữ liệu mẫu theo ảnh chụp S24 ngày 30/11/2026 (bản dev, dữ liệu giả lập).
 
@@ -11,8 +15,8 @@ Dữ liệu mẫu theo ảnh chụp S24 ngày 30/11/2026 (bản dev, dữ liệu
 
 ```mermaid
 flowchart LR
-  H[Hôm nay] --> UL[Thẻ vượt giới hạn: mỗi chất một dòng]
-  UL -->|chạm dòng| CC[Chi tiết chất: đủ mọi loại cờ]
+  H[Hôm nay] --> UL[Thẻ vượt giới hạn: chất vượt hôm nay, mỗi chất một dòng]
+  UL -->|chạm dòng| CC[Chi tiết chất]
   H --> LN[Lưu ý lịch: 1 mục xem trước]
   LN -->|Xem thêm n lưu ý| LA[Đủ các mục]
   LA -->|Thu gọn| LN
@@ -24,45 +28,41 @@ flowchart LR
 
 | Màn | Mục đích | Vào từ | Ra tới |
 |---|---|---|---|
-| Hôm nay (đổi 4 thẻ) | Đọc nhanh cảnh báo, lưu ý, năng lượng, tỷ lệ | Tab Hôm nay | Chi tiết chất |
+| Hôm nay (đổi 6 phần) | Đọc nhanh cảnh báo, lưu ý, năng lượng, tỷ lệ, đường bổ sung | Tab Hôm nay | Chi tiết chất |
 
-Không thêm màn mới.
+Không thêm màn mới. Các màn khác chỉ đổi chữ "bột đường" thành "Carb".
 
 ## Wireframe
 
 ### Thẻ vượt giới hạn an toàn
 
-Trước (13 dòng, một chất tới 3 lần) → sau (mỗi chất một dòng, lượng cao nhất):
-
 ```
 ┌──────────────────────────────────┐
 │ ⚠ Vượt giới hạn an toàn          │
-│ Sắt: 139 / 45 mg hôm nay         │
-│   tính mọi nguồn · Vượt 94 (209%)│
-│ Kẽm: 111 / 40 mg trung bình 7    │
-│   ngày · tính mọi nguồn ·        │
-│   Vượt 71 (179%)                 │
-│ Selen: 819 / 400 µg hôm nay      │
-│   tính mọi nguồn · Vượt 419(105%)│
-│ Magie: 600 / 350 mg theo lịch    │
-│   mỗi ngày · chỉ tính bổ sung ·  │
-│   Vượt 250 (71%)                 │
-│ Canxi: 3643 / 2500 mg hôm nay    │
-│   tính mọi nguồn · Vượt 1143(46%)│
-│ Phốt pho: 4796 / 4000 mg hôm nay │
-│   tính mọi nguồn · Vượt 796 (20%)│
-│ Mangan: 12,9 / 11 mg hôm nay     │
-│   tính mọi nguồn · Vượt 1,9 (18%)│
+│ Sắt: 139 / 45 mg, tính mọi nguồn │
+│   · Vượt 94 (209%)               │
+│ Kẽm: 101 / 40 mg, tính mọi nguồn │
+│   · Vượt 61 (152%)               │
+│ Selen: 819 / 400 µg, tính mọi    │
+│   nguồn · Vượt 419 (105%)        │
+│ Canxi: 3643 / 2500 mg, tính mọi  │
+│   nguồn · Vượt 1143 (46%)        │
+│ Phốt pho: 4796 / 4000 mg, tính   │
+│   mọi nguồn · Vượt 796 (20%)     │
+│ Mangan: 12,9 / 11 mg, tính mọi   │
+│   nguồn · Vượt 1,9 (18%)         │
 │ Xem lại liều bổ sung; hỏi bác sĩ │
 │ hoặc dược sĩ nếu đang dùng theo  │
 │ đơn.                             │
 └──────────────────────────────────┘
 ```
 
-- Mỗi chất một dòng: lượng cao nhất trong các cờ của chất (hôm nay, trung bình 7 ngày, theo lịch mỗi ngày); cách tính ghi ngay sau số.
-- Sắp theo % vượt giảm dần. Ví dụ ở ảnh: Sắt có 3 cờ (139 hôm nay, 123 trung bình 7 ngày, 108 theo lịch) → còn dòng 139 hôm nay; Magie có 2 cờ (457 trung bình 7 ngày, 600 theo lịch) → còn dòng 600 theo lịch.
-- Chạm một dòng mở Chi tiết chất của chất đó; ở đó vẫn có đủ mọi loại cờ.
-- Màu, biểu tượng, dòng cuối giữ như hiện tại.
+- **Chỉ tổng trong ngày đang xem:** chất nào vượt thì có một dòng, xếp theo % vượt giảm dần.
+  - Ảnh chụp có 13 dòng, còn 6. Các dòng "trung bình 7 ngày" và "theo lịch" không hiện ở đây.
+  - Magie trong ảnh chỉ vượt theo trung bình 7 ngày và theo lịch, nên không có dòng.
+- **Chạm một dòng:** mở Chi tiết chất. Trung bình 7 ngày so với giới hạn xem ở tab 7 ngày của màn đó.
+- **Lịch vượt giới hạn:** vẫn báo ở Bảng cảnh báo lịch khi lưu lịch, và bằng nhãn "Lịch vượt giới hạn" ở tab Bổ sung.
+- Màu, biểu tượng và dòng cuối giữ như hiện tại.
 
 ### Thẻ Lưu ý lịch
 
@@ -85,10 +85,10 @@ Sau "Đã hiểu"                      │ Lịch lúc 07:15 · 19:15       │
 └──────────────────────────────┘
 ```
 
-- Mỗi quy tắc một mục (không lặp câu); dòng phụ "Lịch lúc …" liệt kê giờ của các lịch liên quan, tăng dần. Giờ trong wireframe là minh họa.
-- "Xem thêm {n} lưu ý" / "Thu gọn": nút chữ cao ≥ 48 dp, có mũi tên; trạng thái không lưu, mở lại app thì về xem trước.
-- Một mục: không có nút mở rộng.
-- "Đã hiểu" và dòng thu gọn giữ hành vi cũ (mở lại khi lịch đổi).
+- **Mỗi quy tắc một mục,** không lặp câu. Dòng phụ "Lịch lúc …" liệt kê giờ của các lịch liên quan, tăng dần. Giờ trong wireframe chỉ để minh họa.
+- **Nút "Xem thêm {n} lưu ý" / "Thu gọn":** nút chữ cao từ 48 dp, có mũi tên. Trạng thái mở rộng không lưu: mở lại app thì về chế độ xem trước.
+- **Chỉ một mục:** không có nút mở rộng.
+- **"Đã hiểu" và dòng thu gọn:** giữ hành vi cũ, mở lại khi lịch đổi.
 
 ### Vòng năng lượng
 
@@ -98,38 +98,55 @@ Tới mục tiêu (70%)            Vượt mục tiêu (150%)
    ╱ ███████   ╲                 ╱ ▓▓▓▓▓▓▓▓▓ ╲
   │█    1920    │               │█    4140    █│
   │█ / 2760 kcal│               │█ / 2760 kcal█│
-                                  Hơn mục tiêu
-                                  1380 kcal
+                                 ⚠ Hơn mục tiêu
+                                   1380 kcal
 ```
 
-- Tới 100%: như hiện tại (màu chính teal).
-- Trên 100%: vòng chính đầy; phần vượt vẽ chồng từ đầu cung bằng màu trung tính khác (tertiary), dài theo phần vượt, tối đa đầy thêm một vòng (≥ 200%).
-- Dòng chữ "Hơn mục tiêu {x} kcal" dưới số, chữ thường, không đậm, màu `onSurfaceVariant`. Không đỏ, không hổ phách, không biểu tượng cảnh báo.
-- Ẩn số calo: cả thẻ ẩn như cũ.
+- **Tới 100%:** như hiện tại (màu chính teal).
+- **Trên 100%:**
+  - vòng chính đầy;
+  - phần vượt vẽ chồng từ đầu cung bằng **tông cảnh báo hổ phách** (`WholeWellColors.warning`), dài theo phần vượt, tối đa thêm một vòng (từ 200% trở lên thì đầy);
+  - dưới số có dòng "Hơn mục tiêu {x} kcal" kèm biểu tượng ⚠ nhỏ, màu `onWarningContainer`. Không dùng đỏ.
+- **Ẩn số calo:** cả thẻ ẩn như cũ.
 
-### Tỷ lệ đạm, béo, bột đường
-
-Trước (ba thanh khoảng) → sau (một thanh chồng):
+### Tỷ lệ đạm, béo, carb
 
 ```
 ┌──────────────────────────────────┐
 │ Năng lượng đến từ                │
 │ ▓▓▓▓▓▓▓░░░░░░░░░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ │
-│ ▓ Đạm 21%   ░ Béo 31%            │
-│ ▒ Bột đường 48%                  │
+│ ▓ Đạm 21%  ░ Béo 31%  ▒ Carb 48% │
 │                                  │
 │ Đạm 21% · khoảng 10–35%          │
 │   trong khoảng                   │
 │ Béo 31% · khoảng 20–35%          │
 │   trong khoảng                   │
-│ Bột đường 48% · khoảng 45–65%    │
+│ Carb 48% · khoảng 45–65%         │
 │   trong khoảng                   │
 └──────────────────────────────────┘
 ```
 
-- Thanh dài hết chiều ngang = 100% năng lượng đã nạp; mỗi đoạn một nhóm, theo thứ tự đạm, béo, bột đường.
-- Ba đoạn khác màu và khác mật độ (đặc, sọc, chấm) để không chỉ dùng màu; chú thích ngay dưới thanh.
-- Ngoài khoảng: dòng đổi thành "thấp hơn khoảng" hoặc "cao hơn khoảng" kèm biểu tượng ⓘ nhỏ; chữ trung tính.
+- **Thanh:** hết chiều ngang là 100% năng lượng đã nạp. Mỗi đoạn là một nhóm, theo thứ tự đạm, béo, carb.
+- **Phân biệt đoạn:** ba đoạn khác màu và khác mật độ (đặc, sọc, chấm), để không chỉ dùng màu. Chú thích nằm ngay dưới thanh.
+- **Ngoài khoảng:** dòng đổi thành "thấp hơn khoảng" hoặc "cao hơn khoảng", kèm biểu tượng ⓘ nhỏ, chữ trung tính.
+- **Đổi tên:** "bột đường" thành "Carb" ở mọi chỗ trên giao diện.
+
+### Đường bổ sung
+
+```
+Không bữa nào vượt                    Có bữa vượt
+┌──────────────────────────────┐   ┌──────────────────────────────┐
+│ Đường bổ sung                │   │ Đường bổ sung                │
+│ 8 g hôm nay · ~2%            │   │ 30,5 g hôm nay · ~4%         │
+└──────────────────────────────┘   │ ⚠ Vượt 10 g mỗi bữa: bữa trưa│
+                                   │   12 g, bữa tối 15 g         │
+                                   └──────────────────────────────┘
+```
+
+- **Dòng chính:** tổng trong ngày.
+- **Dòng cảnh báo:** một dòng gom mọi bữa vượt, xếp theo giờ.
+- **Màu thẻ:** giữ quy tắc hiện tại (tông cảnh báo khi có bữa vượt).
+- **Còn món chưa tính được đường bổ sung:** giữ dòng "Chưa tính đường bổ sung của {n} món (nhãn không ghi riêng)."
 
 ### Tiêu đề vi chất
 
@@ -142,35 +159,39 @@ khuyến nghị chính thức.
 [Tất cả] [Có bổ sung] …
 ```
 
-- Bỏ dòng chú thích (cả chế độ thận trọng). Nhãn "(ước tính)" cạnh tên chất giữ nguyên; giải thích ở Chi tiết chất.
+- **Bỏ dòng chú thích:** cả chế độ thường và chế độ thận trọng.
+- **Giữ nhãn "(ước tính)"** cạnh tên chất. Câu giải thích nằm ở Chi tiết chất.
 
 ## Trạng thái
 
 | Thẻ | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Vượt giới hạn | Không có cờ: không hiện thẻ | Như Hôm nay hiện tại (khung xám) | Như hiện tại: "Chưa đọc được dữ liệu." + Thử lại | Là thẻ cảnh báo |
-| Lưu ý lịch | Không có lưu ý: không hiện thẻ | – | – | Không phải cờ vượt; màu trung tính |
-| Vòng năng lượng | Chưa có món: số 0 / mục tiêu, không có dòng "Hơn mục tiêu" | Như hiện tại | Như hiện tại | Không dùng màu cảnh báo |
+| Vượt giới hạn | Không chất nào vượt trong ngày: không hiện thẻ | Như Hôm nay hiện tại | Như hiện tại: "Chưa đọc được dữ liệu." + Thử lại | Là thẻ cảnh báo |
+| Lưu ý lịch | Không có lưu ý: không hiện thẻ | – | – | Không phải cờ vượt, màu trung tính |
+| Vòng năng lượng | Chưa có món: 0 / mục tiêu, không có dòng "Hơn mục tiêu" | Như hiện tại | Như hiện tại | Vượt mục tiêu: tông cảnh báo kèm chữ |
 | Tỷ lệ | Chưa có món: không vẽ thanh, giữ chữ trống hiện tại | Như hiện tại | Như hiện tại | Không dùng màu cảnh báo |
+| Đường bổ sung | Chưa có món: như hiện tại | Như hiện tại | Như hiện tại | Có bữa vượt: dòng gom |
 
 ## Nội dung chữ
 
 | Vị trí | Chữ hiển thị |
 |---|---|
-| Dòng vượt giới hạn | {Chất}: {lượng} / {giới hạn} {đơn vị} {cách tính} · {phạm vi} · Vượt {x} ({p}%) |
-| Cách tính | hôm nay · trung bình {n} ngày · theo lịch mỗi ngày |
+| Dòng vượt giới hạn | {Chất}: {lượng} / {giới hạn} {đơn vị}, {phạm vi} · Vượt {x} ({p}%). |
 | Lưu ý lịch, dòng phụ | Lịch lúc {giờ · giờ · …} |
 | Lưu ý lịch, mở rộng | Xem thêm {n} lưu ý · Thu gọn |
 | Vòng năng lượng | Hơn mục tiêu {x} kcal |
 | Vòng năng lượng, trình đọc | Năng lượng {a} trên {b} kilocalo, hơn mục tiêu {x} kilocalo |
 | Tỷ lệ, tiêu đề | Năng lượng đến từ |
 | Tỷ lệ, dòng | {Nhóm} {x}% · khoảng {a}–{b}% · trong khoảng / thấp hơn khoảng / cao hơn khoảng |
-| Tỷ lệ, trình đọc | Năng lượng đến từ: đạm {a}%, béo {b}%, bột đường {c}% |
+| Tỷ lệ, trình đọc | Năng lượng đến từ: đạm {a}%, béo {b}%, carb {c}% |
+| Tên nhóm | Đạm · Béo · Carb |
+| Đường bổ sung | {x} g hôm nay · ~{p}% · Vượt 10 g mỗi bữa: {bữa} {g} g, {bữa} {g} g |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
-- [x] Lời lẽ đúng vai tham chiếu, không viết tắt chuẩn ("khoảng", "giới hạn an toàn", "mục tiêu"; không "ăn quá nhiều")
-- [x] Ẩn số calo được tôn trọng (thẻ năng lượng ẩn như cũ)
-- [x] Tối đa 3 lần chạm cho thao tác chính (không đổi)
-- [x] Cỡ chữ 200%, vùng chạm 48 dp, tương phản AA (nút mở rộng ≥ 48 dp; đoạn thanh có mật độ và chú thích, không chỉ màu)
-- [x] Không quảng cáo ở màn cảnh báo
+- [x] **Lời lẽ:** đúng vai tham chiếu, không viết tắt chuẩn ("khoảng", "giới hạn an toàn", "mục tiêu"), không có "ăn quá nhiều". "Carb" theo quyết định của chủ dự án.
+- [x] **Ẩn số calo:** được tôn trọng.
+- [x] **Số lần chạm:** thao tác chính tối đa 3 lần chạm, không đổi.
+- [x] **Trợ năng:** cỡ chữ 200%, vùng chạm 48 dp, tương phản AA. Phần vượt năng lượng và đoạn thanh tỷ lệ có chữ hoặc mật độ đi kèm, không chỉ dùng màu.
+- [x] **Không quảng cáo** ở màn cảnh báo.
+- [x] **Màu:** không dùng đỏ cho calo. Tông hổ phách dùng cho phần vượt mục tiêu năng lượng theo quyết định của chủ dự án; sửa `visual-refresh.md` cho khớp.

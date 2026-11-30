@@ -393,11 +393,13 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Thẻ vượt giới hạn liệt kê một chất tới 3 lần (hôm nay, trung bình 7 ngày, theo lịch hằng ngày); dòng theo lịch ghi giống dòng hôm nay.
       - Florua, clorua hiện "0 / … · 0%" khi thư viện món không có số liệu chất đó.
 
-70. **Gọn cảnh báo ở Hôm nay, năng lượng khi vượt mục tiêu, tỷ lệ đạm béo bột đường** (nhánh `docs/today-warnings-and-energy`; đặc tả và thiết kế **nháp, chờ duyệt**): [đặc tả](specs/today-warnings-and-energy.md), [thiết kế](design/today-warnings-and-energy.md). Theo góp ý của chủ dự án 30/11/2026 sau khi xem bản dev với 2 năm dữ liệu:
-    - thẻ vượt giới hạn: mỗi chất một dòng, lượng cao nhất trong các cờ;
+70. **Gọn màn Hôm nay: cảnh báo, năng lượng, tỷ lệ đạm béo carb, đường bổ sung** ([PR #98](https://github.com/anhdt9/wholewell-app/pull/98), nhánh `docs/today-warnings-and-energy`; đặc tả và thiết kế **nháp, chờ duyệt**): [đặc tả](specs/today-warnings-and-energy.md), [thiết kế](design/today-warnings-and-energy.md). Quyết định của chủ dự án 30/11/2026:
+    - thẻ vượt giới hạn chỉ hiện tổng trong ngày, mỗi chất một dòng (không hiện cờ 7 ngày, theo lịch ở thẻ này);
     - lưu ý lịch: mỗi quy tắc một mục, xem trước một mục, mở rộng/thu gọn;
-    - vòng năng lượng: phần vượt mục tiêu vẽ vòng thứ hai màu trung tính và chữ "Hơn mục tiêu {x} kcal";
-    - tỷ lệ đạm, béo, bột đường: một thanh chồng "Năng lượng đến từ" thay ba thanh khoảng.
+    - vòng năng lượng: phần vượt mục tiêu tông cảnh báo hổ phách kèm chữ;
+    - tỷ lệ: một thanh chồng; "bột đường" đổi thành "Carb";
+    - đường bổ sung: giữ 10 g mỗi bữa, dòng cảnh báo gom các bữa vượt;
+    - bỏ dòng chú thích dưới "Vitamin và khoáng chất", giữ nhãn "(ước tính)".
 
 ## Để sau MVP (giai đoạn 2)
 
