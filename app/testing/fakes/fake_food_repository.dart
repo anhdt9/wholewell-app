@@ -53,7 +53,7 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
   Future<Result<FoodEntry?>> foodById(int id) async => const Result.ok(null);
 
   @override
-  Future<Result<FoodLogFeedback>> logRecentFood(FoodEntry sample, {required Meal meal}) async {
+  Future<Result<FoodLogFeedback>> logRecentFood(FoodEntry sample, {required Meal meal, required DateTime at}) async {
     calls.add('log:${sample.id}:${meal.name}');
     return Result.ok(logFeedback);
   }

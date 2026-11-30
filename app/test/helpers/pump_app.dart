@@ -7,6 +7,7 @@ library;
 
 import 'dart:io';
 
+import 'package:app_core/app_core.dart';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:food_library/food_library.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -324,6 +325,14 @@ HomeScreen testHomeScreen(AppState state) => HomeScreen(
   diaryViewModel: testDiaryViewModel(state),
   supplementsViewModel: testSupplementsViewModel(state),
 );
+
+/// Lấy giá trị của `Result` trong test (hỏng ngay nếu là lỗi).
+extension OkValue<T> on Future<Result<T>> {
+  Future<T> get ok async => switch (await this) {
+    Ok(:final value) => value,
+    Err(:final error) => throw StateError('Result lỗi: $error'),
+  };
+}
 
 /// Màn Chi tiết chất [nutrientId], ViewModel đọc repository của [state]; tự hủy sau test.
 NutrientDetailScreen testNutrientDetailScreen(AppState state, String nutrientId) {

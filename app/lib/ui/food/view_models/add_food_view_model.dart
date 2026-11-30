@@ -33,7 +33,13 @@ class AddFoodViewModel extends ChangeNotifier {
        _viewedDay = viewedDay {
     _settings = settings.watch(_onSettings);
     _food.addListener(notifyListeners);
-    logRecent = Command1((e) => _food.logRecentFood(e, meal: _meal));
+    logRecent = Command1(
+      (e) => _food.logRecentFood(
+        e,
+        meal: _meal,
+        at: defaultAtFor(_viewedDay.day, _meal, settings: dayTimes),
+      ),
+    );
     archiveCustom = Command1(_archiveCustom);
     deleteFood = Command1(_food.deleteFood);
     libraryFood = Command1(_food.libraryFood);

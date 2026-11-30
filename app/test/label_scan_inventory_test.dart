@@ -375,31 +375,33 @@ void main() {
 
     testWidgets('sửa lần uống Ghi một lần giữ tên mới và khôi phục dạng Vitamin A/E', (tester) async {
       final state = await makeReadyState(ocr: FakeOcrEngine(), scanner: FakeBarcodeService());
-      await state.diary.recordSupplementDose(
-        name: 'Viên cũ',
-        servings: 1,
-        at: DateTime(state.day.year, state.day.month, state.day.day, 9, 0),
-        lines: const [
-          IntakeLine(
-            nutrientId: 'vitE',
-            source: IntakeSource.supplement,
-            form: NutrientForm.synthetic2r,
-            labelAmount: 100,
-            labelUnit: 'iu',
-            amounts: {'vitE': 45},
-            ulAmounts: {'vitE': 90.9},
-          ),
-          IntakeLine(
-            nutrientId: 'vitA',
-            source: IntakeSource.supplement,
-            form: NutrientForm.betaCarotene,
-            labelAmount: 1000,
-            labelUnit: 'iu',
-            amounts: {'vitA': 300},
-          ),
-        ],
-        summaryLabel: 'Viên cũ',
-      );
+      await state.supplementDoseRepository
+          .recordDose(
+            name: 'Viên cũ',
+            servings: 1,
+            at: DateTime(state.day.year, state.day.month, state.day.day, 9, 0),
+            lines: const [
+              IntakeLine(
+                nutrientId: 'vitE',
+                source: IntakeSource.supplement,
+                form: NutrientForm.synthetic2r,
+                labelAmount: 100,
+                labelUnit: 'iu',
+                amounts: {'vitE': 45},
+                ulAmounts: {'vitE': 90.9},
+              ),
+              IntakeLine(
+                nutrientId: 'vitA',
+                source: IntakeSource.supplement,
+                form: NutrientForm.betaCarotene,
+                labelAmount: 1000,
+                labelUnit: 'iu',
+                amounts: {'vitA': 300},
+              ),
+            ],
+            summaryLabel: 'Viên cũ',
+          )
+          .ok;
 
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();

@@ -24,34 +24,38 @@ void main() {
       await state.start();
       await state.saveProfile(profile);
 
-      final blankFb = await state.diary.recordLabelFood(
-        LabelFoodDraft(
-          name: 'Sữa chua',
-          meal: Meal.snack,
-          at: DateTime(2026, 11, 23, 15, 0),
-          labelBasisQty: 100,
-          labelBasisUnit: 'ml',
-          usedQty: 180,
-          energyKcal: 100,
-          addedSugarG: null,
-        ),
-        saveForReuse: true,
-      );
+      final blankFb = await state.foodRepository
+          .recordLabelFood(
+            LabelFoodDraft(
+              name: 'Sữa chua',
+              meal: Meal.snack,
+              at: DateTime(2026, 11, 23, 15, 0),
+              labelBasisQty: 100,
+              labelBasisUnit: 'ml',
+              usedQty: 180,
+              energyKcal: 100,
+              addedSugarG: null,
+            ),
+            saveForReuse: true,
+          )
+          .ok;
       expect(blankFb.failed, isFalse);
 
-      final zeroFb = await state.diary.recordLabelFood(
-        LabelFoodDraft(
-          name: 'Sữa hạt không đường',
-          meal: Meal.breakfast,
-          at: DateTime(2026, 11, 23, 7, 30),
-          labelBasisQty: 100,
-          labelBasisUnit: 'ml',
-          usedQty: 200,
-          energyKcal: 45,
-          addedSugarG: 0,
-        ),
-        saveForReuse: true,
-      );
+      final zeroFb = await state.foodRepository
+          .recordLabelFood(
+            LabelFoodDraft(
+              name: 'Sữa hạt không đường',
+              meal: Meal.breakfast,
+              at: DateTime(2026, 11, 23, 7, 30),
+              labelBasisQty: 100,
+              labelBasisUnit: 'ml',
+              usedQty: 200,
+              energyKcal: 45,
+              addedSugarG: 0,
+            ),
+            saveForReuse: true,
+          )
+          .ok;
       expect(zeroFb.failed, isFalse);
 
       final foods = await repo.foodsOn('2026-11-23');
@@ -64,12 +68,9 @@ void main() {
 
       // Dùng lại món custom với 0 g đường bổ sung -> vẫn addedSugarKnown = true
       final zeroCustom = customs.firstWhere((c) => c.name == 'Sữa hạt không đường');
-      await state.diary.recordCustomFood(
-        zeroCustom,
-        usedQty: 150,
-        meal: Meal.dinner,
-        at: DateTime(2026, 11, 23, 19, 0),
-      );
+      await state.foodRepository
+          .recordCustomFood(zeroCustom, usedQty: 150, meal: Meal.dinner, at: DateTime(2026, 11, 23, 19, 0))
+          .ok;
       final foods2 = await repo.foodsOn('2026-11-23');
       expect(foods2.last.addedSugarKnown, isTrue);
       expect(foods2.last.lines.firstWhere((l) => l.nutrientId == 'addedSugar').amounts['addedSugar'], 0);
@@ -161,26 +162,30 @@ void main() {
       await state.start();
       await state.saveProfile(profile);
 
-      final fb = await state.diary.recordLibraryFood(
-        food: sampleFood,
-        portionUnit: 'Bát vừa',
-        portionQty: 1,
-        grams: 500,
-        meal: Meal.breakfast,
-        at: DateTime(2026, 11, 23, 7, 30),
-      );
+      final fb = await state.foodRepository
+          .recordLibraryFood(
+            food: sampleFood,
+            portionUnit: 'Bát vừa',
+            portionQty: 1,
+            grams: 500,
+            meal: Meal.breakfast,
+            at: DateTime(2026, 11, 23, 7, 30),
+          )
+          .ok;
       final entry = (await repo.foodById(fb.savedFoodId!))!;
       expect(entry.lines.firstWhere((l) => l.nutrientId == 'energyKcal').amounts['energyKcal'], 450);
 
       // Sửa lên 1.5 bát vừa
-      await state.diary.updateLoggedFood(
-        entry,
-        newQty: 1.5,
-        newPortionUnit: 'Bát vừa',
-        newGramsIfLibrary: 750,
-        newMeal: Meal.lunch,
-        newAt: DateTime(2026, 11, 23, 12, 0),
-      );
+      await state.foodRepository
+          .updateLoggedFood(
+            entry,
+            newQty: 1.5,
+            newPortionUnit: 'Bát vừa',
+            newGramsIfLibrary: 750,
+            newMeal: Meal.lunch,
+            newAt: DateTime(2026, 11, 23, 12, 0),
+          )
+          .ok;
       final edited = (await repo.foodById(entry.id))!;
       expect(edited.meal, Meal.lunch);
       expect(edited.portionQty, 1.5);
@@ -188,13 +193,9 @@ void main() {
 
       // Giả lập thư viện mới không còn món -> vẫn nhân tỷ lệ an toàn
       state.diary.setFoodLibrary(repository: FakeFoodLibraryRepository(const []));
-      await state.diary.updateLoggedFood(
-        edited,
-        newQty: 3.0,
-        newPortionUnit: 'Bát vừa',
-        newMeal: Meal.lunch,
-        newAt: edited.at,
-      );
+      await state.foodRepository
+          .updateLoggedFood(edited, newQty: 3.0, newPortionUnit: 'Bát vừa', newMeal: Meal.lunch, newAt: edited.at)
+          .ok;
       final fallback = (await repo.foodById(entry.id))!;
       expect(fallback.lines.firstWhere((l) => l.nutrientId == 'energyKcal').amounts['energyKcal'], 1350);
     });
@@ -280,42 +281,43 @@ void main() {
 
     // Đang xem 23/11: tạo sẵn 1 món ngọt ngày 23/11 (20g đường) và 1 món Vitamin A cao (3200 ug retinol) định chuyển sang 22/11
     await state.setDay(DateTime(2026, 11, 23));
-    await state.diary.recordLabelFood(
-      LabelFoodDraft(
-        name: 'Bánh ngọt 23/11',
-        meal: Meal.lunch,
-        at: DateTime(2026, 11, 23, 12, 0),
-        labelBasisQty: 100,
-        labelBasisUnit: 'g',
-        usedQty: 100,
-        addedSugarG: 20,
-      ),
-      saveForReuse: false,
-    );
-    final moveFb = await state.diary.recordLabelFood(
-      LabelFoodDraft(
-        name: 'Gan đậm đặc',
-        meal: Meal.breakfast,
-        at: DateTime(2026, 11, 23, 7, 30),
-        labelBasisQty: 100,
-        labelBasisUnit: 'g',
-        usedQty: 100,
-        addedSugarG: 0,
-        micros: const [
-          LabelMicroEntry(nutrientId: 'vitA', labelAmount: 3200, unit: LabelUnit.ug, form: NutrientForm.retinol),
-        ],
-      ),
-      saveForReuse: false,
-    );
+    await state.foodRepository
+        .recordLabelFood(
+          LabelFoodDraft(
+            name: 'Bánh ngọt 23/11',
+            meal: Meal.lunch,
+            at: DateTime(2026, 11, 23, 12, 0),
+            labelBasisQty: 100,
+            labelBasisUnit: 'g',
+            usedQty: 100,
+            addedSugarG: 20,
+          ),
+          saveForReuse: false,
+        )
+        .ok;
+    final moveFb = await state.foodRepository
+        .recordLabelFood(
+          LabelFoodDraft(
+            name: 'Gan đậm đặc',
+            meal: Meal.breakfast,
+            at: DateTime(2026, 11, 23, 7, 30),
+            labelBasisQty: 100,
+            labelBasisUnit: 'g',
+            usedQty: 100,
+            addedSugarG: 0,
+            micros: const [
+              LabelMicroEntry(nutrientId: 'vitA', labelAmount: 3200, unit: LabelUnit.ug, form: NutrientForm.retinol),
+            ],
+          ),
+          saveForReuse: false,
+        )
+        .ok;
     final entry = (await repo.foodById(moveFb.savedFoodId!))!;
 
     // Dời món từ 23/11 -> 22/11 (ngày 22/11 chưa có đường quá 10g, nhưng vừa nhận 3200 ug retinol > UL 3000)
-    final editFb = await state.diary.updateLoggedFood(
-      entry,
-      newQty: 100,
-      newMeal: Meal.breakfast,
-      newAt: DateTime(2026, 11, 22, 8, 0),
-    );
+    final editFb = await state.foodRepository
+        .updateLoggedFood(entry, newQty: 100, newMeal: Meal.breakfast, newAt: DateTime(2026, 11, 22, 8, 0))
+        .ok;
     expect(editFb.newUlFlags.any((f) => f.nutrientId == 'retinol' && f.kind == UlFlagKind.daily), isTrue);
     expect(editFb.mealsOverSugar, isEmpty); // không lẫn đường bữa trưa 20g của ngày 23/11!
   });
