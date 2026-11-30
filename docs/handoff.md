@@ -51,7 +51,7 @@ App cũng quản lý kho và lịch uống bổ sung, và cảnh báo khi vượ
 ## 3. Việc tiếp theo, theo thứ tự
 
 1. **Thử trên S24** khi chủ dự án báo "đt rảnh": phần còn nợ từ 6.8b tới 6.10. Bản dev trên S24 có thể đang tắt Bữa sáng (do lần thử 6.8b); bật lại trong Giờ trong ngày.
-2. **PR 7, hiệu năng** (refactor-plan mục 5): đo lại bằng `python tools/perf/run_perf.py --flutter <flutter> --adb <adb> --device <serial>` trên S24, so với mốc trong `docs/perf/`, rồi xử lý chỗ vượt mục tiêu (`RepaintBoundary`, `ListView.builder`, `const`, isolate). PR chạm hiệu năng dán bảng số đo trước và sau vào mô tả. Cần S24.
+2. **PR 7, hiệu năng** (refactor-plan mục 5): từ thư mục `app/`, chạy `python ../tools/perf/run_perf.py --flavor dev --flutter <flutter> --adb <adb> --device <serial-S24>`. Script gọi Flutter trong thư mục hiện hành và mặc định chọn prod nếu thiếu `--flavor dev`. So kết quả với mốc trong `docs/perf/`, ghi rõ flavor và xử lý chỗ vượt mục tiêu. PR chạm hiệu năng dán bảng số đo trước và sau vào mô tả.
    - Lưu ý: từ PR #90, mốc `today_ready` đánh dấu ngay sau khi mở CSDL, vì không còn lần nạp nhật ký của `DiaryController`; màn Hôm nay tự đọc qua cache. Số đo đầu tiên sau PR này có thể sớm hơn mốc cũ vì lý do đó.
 3. **PR 8, rút khung:**
    - `tools/new_feature.dart` tạo `XViewModel`, `XScreen`, bản giả, test, ARB;
