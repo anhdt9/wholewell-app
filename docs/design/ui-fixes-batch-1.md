@@ -17,6 +17,7 @@ flowchart LR
 
 | Màn | Mục đích | Vào từ | Ra tới |
 |---|---|---|---|
+| Hôm nay, Chi tiết chất (đổi thanh) | Xem lượng vi chất từ thực phẩm và bổ sung | Tab Hôm nay; chạm dòng vi chất | Chi tiết chất |
 | Lần uống hôm nay (đổi) | Đánh dấu từng lần uống | Hôm nay; Bổ sung; thông báo | Màn trước, Chi tiết sản phẩm |
 
 ## Wireframe
@@ -42,11 +43,29 @@ Trước                                  Sau
 - Bỏ mọi khối lưu ý dưới từng giờ.
 - Phần còn lại không đổi: giờ, trạng thái, sản phẩm, nút đánh dấu, chạm để mở Chi tiết sản phẩm.
 
+### Thanh thực phẩm/bổ sung (Hôm nay, Chi tiết chất)
+
+```
+Trước (Vitamin C 2277/90 mg: thực phẩm 277, bổ sung 2000)
+ ▕██▏█ ▕▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▕   khe hở và vạch mốc trông như nhau
+Sau
+   ╷
+ ██████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒   ▓ thực phẩm ▒ bổ sung, liền nhau
+   ╵                                     vạch mốc nhô lên/xuống 3 px
+```
+
+- **Thực phẩm và bổ sung liền nhau,** chỉ đổi màu.
+- **Vạch mốc mức khuyến nghị** chỉ có khi tổng vượt mức khuyến nghị; cao hơn thanh 3 px mỗi bên.
+  - Màu tương phản với nền thẻ và hai màu đoạn.
+  - Vượt giới hạn an toàn: vạch màu hổ phách, thanh có viền hổ phách như hiện tại.
+- **Thước đo và số bên phải** giữ nguyên.
+
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
 | Lần uống hôm nay | Như hiện tại | Như hiện tại | Như hiện tại | Không có lưu ý lịch |
+| Thanh vi chất | Chưa có lượng: thanh rỗng như hiện tại | – | – | Vượt giới hạn: viền và vạch hổ phách |
 
 ## Nội dung chữ
 

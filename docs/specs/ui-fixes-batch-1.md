@@ -15,6 +15,7 @@ Sửa triệt để các lỗi và chỗ khó dùng chủ dự án gặp khi dù
 ## Ràng buộc
 
 - Quy tắc trong AGENTS.md. Chỉ đổi cách hiện; không đổi engine, quy tắc lịch, gói dữ liệu, fixtures.
+- Sửa widget dùng chung trong `design_system` thì chạy test và golden của package đó.
 - Chữ mới vào ARB; chuỗi không còn dùng thì xóa.
 
 ## Nguồn
@@ -35,13 +36,31 @@ Không thêm số hay quy tắc.
   - Chi tiết sản phẩm.
 - Màn chỉ còn giờ, sản phẩm, trạng thái và nút đánh dấu.
 
+### 2. Thanh thực phẩm/bổ sung của vi chất: bỏ khe hở, vạch mốc dài hơn thanh
+
+- **Hiện tại** (`TwoSegmentProgressBar` trong `packages/design_system`, dùng ở danh sách vi chất của Hôm nay và ở Chi tiết chất):
+  - giữa đoạn thực phẩm và đoạn bổ sung có khe hở 2 px;
+  - khi tổng vượt mức khuyến nghị, vạch mốc 100% rộng 2 px, cao bằng thanh.
+
+  Hai thứ trông giống nhau, nên người dùng tưởng thanh có nhiều đoạn (ảnh chụp 30/11: Vitamin C, Vitamin D, Vitamin K).
+- **Sau:**
+  - **Bỏ khe hở:** đoạn bổ sung nối liền đoạn thực phẩm, chỉ đổi màu.
+  - **Vạch mốc dài hơn thanh,** nhô lên và xuống mỗi bên 3 px.
+    - Widget cao thêm 6 px; thanh nằm giữa.
+    - Vạch vẽ ngoài vùng cắt bo góc của thanh.
+    - Màu vạch: `onSurface`, tương phản với nền thẻ và cả hai màu đoạn. Khi vượt giới hạn an toàn thì dùng màu `warningBorder` như hiện tại.
+  - Thước đo, viền vượt giới hạn và nhãn trình đọc màn hình giữ nguyên.
+- **Golden:** `design_system` và app có ảnh golden của thanh thì sinh lại bằng workflow CI chạy tay (`update_goldens`).
+
 ### Lỗi và biên
 
 - Lịch có lưu ý: màn Lần uống hôm nay vẫn không có lưu ý, các màn khác không đổi.
+- Thanh chỉ có một nguồn, hoặc tổng chưa tới mức khuyến nghị: không có vạch; chiều cao widget vẫn cộng 6 px để các dòng đều nhau.
 
 ## Tiêu chí đạt
 
 - [ ] Màn Lần uống hôm nay không có `SafetyNote` hay câu lưu ý lịch, kể cả khi lịch có lưu ý canxi–sắt, sắt–kẽm (test màn).
+- [ ] Thanh thực phẩm/bổ sung: đoạn bổ sung bắt đầu đúng chỗ đoạn thực phẩm kết thúc, không có khe hở. Vạch mốc cao hơn thanh 3 px mỗi bên. Không vượt mức khuyến nghị thì không có vạch (test widget của `design_system`, golden).
 - [ ] Thẻ Lưu ý lịch ở Hôm nay và lưu ý ở Đặt lịch uống không đổi (giữ test cũ).
 
 ## Ngoài phạm vi
