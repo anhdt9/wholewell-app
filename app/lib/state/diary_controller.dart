@@ -352,6 +352,9 @@ class DiaryController extends ChangeNotifier {
       if (gen == _loadGen) _readFailed = true;
     } on StorageFullException {
       if (gen == _loadGen) _readFailed = true;
+    } on StateError {
+      // Kết nối bị đóng giữa lúc nạp (khôi phục, xóa dữ liệu, đóng app): luồng phiên gắn kết nối mới rồi tự nạp lại.
+      return;
     }
     notifyListeners();
   }

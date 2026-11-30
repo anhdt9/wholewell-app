@@ -1,11 +1,16 @@
 /// Đồng ý lần đầu, nâng cấp từ khung tạm, hồ sơ cơ thể lúc onboarding (PR 6.3).
 ///
-/// Tới PR 6.9, bản thật là `AppStateOnboardingRepository` (lớp chuyển tiếp, refactor-plan mục 6): tạo CSDL và đổi
-/// bước của phiên còn ở `AppState`.
+/// Bản thật `JournalOnboardingRepository` (PR 6.9b): tạo CSDL và đổi bước của phiên qua `SessionLifecycle`.
 library;
 
 import 'package:app_core/app_core.dart';
 import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart';
+
+import '../services/drive_service.dart';
+import '../services/journal_db_service.dart';
+import '../services/session_lifecycle.dart';
+import 'journal_write.dart';
 
 abstract interface class OnboardingRepository {
   /// Tuổi tối thiểu tạo hồ sơ, đọc từ gói dữ liệu.
@@ -23,4 +28,59 @@ abstract interface class OnboardingRepository {
   /// Rút đồng ý và xóa toàn bộ dữ liệu trên máy; [deleteDriveBackup] xóa cả bản trên Google Drive. Trả `false` khi
   /// bản trên Drive chưa xóa được (đã ghi cờ chờ xóa để thử lại).
   Future<Result<bool>> withdrawConsentAndReset({bool deleteDriveBackup = false});
+}
+
+class JournalOnboardingRepository implements OnboardingRepository {
+  JournalOnboardingRepository({
+    required JournalDbService db,
+    required DriveService drive,
+    required SessionLifecycle lifecycle,
+    required this.minProfileAge,
+  }) : _db = db,
+       _drive = drive,
+       _lifecycle = lifecycle;
+
+  final JournalDbService _db;
+  final DriveService _drive;
+  final SessionLifecycle _lifecycle;
+
+  @override
+  final int minProfileAge;
+
+  static const _notSaved = Result<void>.error(StorageException('Chưa lưu được dữ liệu onboarding.'));
+
+  @override
+  Future<Result<void>> completeFirstConsent({required int ageYears, required bool caution}) async =>
+      await _lifecycle.createForConsent(
+        ConsentInput(contentVersion: mvpConsentVersion, ageYears: ageYears, caution: caution),
+      )
+      ? const Result.ok(null)
+      : _notSaved;
+
+  @override
+  Future<Result<void>> completeUpgradeConsent({required int ageYears, required bool caution}) async =>
+      await _lifecycle.upgradeConsent(ageYears: ageYears, caution: caution) ? const Result.ok(null) : _notSaved;
+
+  @override
+  Future<Result<void>> saveBodyProfile(Profile profile) async {
+    final res = await writeJournal(_db, (j) async {
+      await j.saveProfile(profile);
+      if (await j.loadHideCalories() == null) await j.saveHideCalories(false);
+      await j.saveOnboardingStep(OnboardingStep.done);
+    });
+    if (res is Err) return _notSaved;
+    await _lifecycle.completeOnboarding();
+    return const Result.ok(null);
+  }
+
+  @override
+  Future<Result<bool>> withdrawConsentAndReset({bool deleteDriveBackup = false}) async {
+    try {
+      final remoteCleared = !deleteDriveBackup || await _drive.deleteAllRemote();
+      await _lifecycle.clear();
+      return Result.ok(remoteCleared);
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
+  }
 }
