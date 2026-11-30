@@ -408,6 +408,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 71. **Đợt sửa lỗi giao diện 1** (nhánh `fix/ui-batch-1`; đặc tả và thiết kế **nháp**, thêm dần mục theo lỗi chủ dự án gửi): [đặc tả](specs/ui-fixes-batch-1.md), [thiết kế](design/ui-fixes-batch-1.md).
     - Lần uống hôm nay: bỏ lưu ý lịch (lặp ở từng giờ); lưu ý còn ở thẻ Hôm nay, Đặt lịch uống, Chi tiết sản phẩm.
     - Thanh thực phẩm/bổ sung của vi chất: bỏ khe hở giữa hai nguồn; vạch mốc mức khuyến nghị nhô lên/xuống 3 px.
+    - Thẻ Đường bổ sung: bỏ phần trăm năng lượng ("~0%"), chỉ còn "{x} g hôm nay".
 
 ## Để sau MVP (giai đoạn 2)
 

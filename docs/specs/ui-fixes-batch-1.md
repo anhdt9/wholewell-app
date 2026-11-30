@@ -52,6 +52,18 @@ Không thêm số hay quy tắc.
   - Thước đo, viền vượt giới hạn và nhãn trình đọc màn hình giữ nguyên.
 - **Golden:** `design_system` và app có ảnh golden của thanh thì sinh lại bằng workflow CI chạy tay (`update_goldens`).
 
+### 3. Thẻ Đường bổ sung: bỏ phần trăm năng lượng
+
+- **Hiện tại:** "{x} g hôm nay · ~{p}%" (chuỗi `todaySugarTotal`, `today_screen.dart`).
+  - "~0%" dễ đọc thành "-0%".
+  - Không ghi đây là phần trăm của gì.
+  - Chuẩn được dùng (Dietary Guidelines 2025–2030) chỉ có giới hạn 10 g mỗi bữa, không có mức theo % năng lượng; AGENTS.md cũng ghi không dùng giới hạn này. Vì vậy con số % không so được với mốc nào.
+- **Sau:** chỉ hiện "{x} g hôm nay".
+  - Chuỗi `todaySugarTotal` bỏ tham số `pct`.
+  - `SugarCheck.percentEnergy` của engine giữ nguyên; giao diện không dùng nữa.
+- **Giữ nguyên:** dòng gom bữa vượt 10 g, dòng "Chưa tính đường bổ sung của {n} món", màu thẻ.
+- Thay chữ "{x} g hôm nay · ~{p}%" của thiết kế today-warnings-and-energy (PR #98), mục Đường bổ sung.
+
 ### Lỗi và biên
 
 - Lịch có lưu ý: màn Lần uống hôm nay vẫn không có lưu ý, các màn khác không đổi.
@@ -61,6 +73,7 @@ Không thêm số hay quy tắc.
 
 - [ ] Màn Lần uống hôm nay không có `SafetyNote` hay câu lưu ý lịch, kể cả khi lịch có lưu ý canxi–sắt, sắt–kẽm (test màn).
 - [ ] Thanh thực phẩm/bổ sung: đoạn bổ sung bắt đầu đúng chỗ đoạn thực phẩm kết thúc, không có khe hở. Vạch mốc cao hơn thanh 3 px mỗi bên. Không vượt mức khuyến nghị thì không có vạch (test widget của `design_system`, golden).
+- [ ] Thẻ Đường bổ sung chỉ hiện "{x} g hôm nay", không có phần trăm (test màn: không còn "%" trong thẻ).
 - [ ] Thẻ Lưu ý lịch ở Hôm nay và lưu ý ở Đặt lịch uống không đổi (giữ test cũ).
 
 ## Ngoài phạm vi

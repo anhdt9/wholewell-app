@@ -18,6 +18,7 @@ flowchart LR
 | Màn | Mục đích | Vào từ | Ra tới |
 |---|---|---|---|
 | Hôm nay, Chi tiết chất (đổi thanh) | Xem lượng vi chất từ thực phẩm và bổ sung | Tab Hôm nay; chạm dòng vi chất | Chi tiết chất |
+| Hôm nay (đổi thẻ Đường bổ sung) | Xem tổng đường bổ sung trong ngày | Tab Hôm nay | – |
 | Lần uống hôm nay (đổi) | Đánh dấu từng lần uống | Hôm nay; Bổ sung; thông báo | Màn trước, Chi tiết sản phẩm |
 
 ## Wireframe
@@ -60,6 +61,21 @@ Sau
   - Vượt giới hạn an toàn: vạch màu hổ phách, thanh có viền hổ phách như hiện tại.
 - **Thước đo và số bên phải** giữ nguyên.
 
+### Thẻ Đường bổ sung (Hôm nay)
+
+```
+Trước                                  Sau
+┌──────────────────────────────┐   ┌──────────────────────────────┐
+│ Đường bổ sung                │   │ Đường bổ sung                │
+│ 3,46 g hôm nay · ~0%         │   │ 3,46 g hôm nay               │
+│ Chưa tính đường bổ sung của  │   │ Chưa tính đường bổ sung của  │
+│ 1 món (nhãn không ghi riêng).│   │ 1 món (nhãn không ghi riêng).│
+└──────────────────────────────┘   └──────────────────────────────┘
+```
+
+- **Bỏ phần trăm năng lượng,** chỉ còn tổng gam trong ngày.
+- **Dòng gom các bữa vượt 10 g mỗi bữa** và màu thẻ cảnh báo: giữ nguyên.
+
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
@@ -69,7 +85,9 @@ Sau
 
 ## Nội dung chữ
 
-Không thêm chữ.
+| Vị trí | Chữ hiển thị |
+|---|---|
+| Thẻ Đường bổ sung | {x} g hôm nay |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
