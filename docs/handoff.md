@@ -33,8 +33,7 @@ App cũng quản lý kho và lịch uống bổ sung, và cảnh báo khi vượ
   - `AppState`, `DiaryController`, `DbSessionController`, `AppScope` đã xóa (PR #90).
   - Gốc lắp ghép duy nhất là `AppBootstrap` ([app/lib/config/bootstrap.dart](../app/lib/config/bootstrap.dart)): tạo và hủy mọi service, repository, hiện thực `SessionLifecycle`. [dependencies.dart](../app/lib/config/dependencies.dart) gắn chúng vào cây bằng `provider`.
   - Việc ở mức app (vòng đời, thao tác từ thông báo, đồng bộ nhắc giờ, mốc 0 giờ) nằm ở `AppCoordinator`.
-- **PR cuối:** #91 (nhãn dùng chung vào ARB) đã gộp, CI qua.
-- **Đang mở: PR #92** (6.10, nhánh `refactor/platform-services`), đổi interface nền tảng cũ thành service:
+- **PR tái cấu trúc gần nhất:** [#92](https://github.com/anhdt9/wholewell-app/pull/92) (6.10) đã gộp, CI qua cả 8 nhóm. PR đổi interface nền tảng cũ thành service:
 
   | Trước | Sau |
   |---|---|
@@ -43,7 +42,7 @@ App cũng quản lý kho và lịch uống bổ sung, và cảnh báo khi vượ
   | `BackupFileProvider` | `BackupFileService` |
   | `GoogleAuth`, `BackupProvider`, `DrivePendingDeleteStore` | chuyển vào `data/services/drive/`; `BackupProvider` đổi tên `DriveBackupFiles` |
 
-  Ở máy: 313 test qua, phân tích và định dạng sạch; chờ CI và chủ dự án gộp.
+  Trên máy ảo Android 15, đã thử nhắc giờ, khôi phục tệp với mã sai và mã đúng, màn đồng ý Drive, đổi ngày, Chi tiết chất và các màn cài đặt. Khi từ chối quyền camera ở Thêm sản phẩm, khung quét còn hiện lỗi bằng tiếng Anh. Tìm theo tên vẫn hoạt động. Kết quả chi tiết ở [status.md, mục 65](status.md).
 - **Còn thử tay trên máy thật:**
   - status.md việc 1: mở app trước lần mở khóa đầu sau khởi động lại; đổi hoặc xóa khóa màn hình; 2 năm dữ liệu;
   - việc 19: kiểm thử trực quan, chụp ảnh Store;
@@ -51,16 +50,15 @@ App cũng quản lý kho và lịch uống bổ sung, và cảnh báo khi vượ
 
 ## 3. Việc tiếp theo, theo thứ tự
 
-1. **PR #92:** chờ CI và chủ dự án gộp. Sau khi gộp, có thể thử lại trên máy ảo các phần nó chạm: nhắc giờ, quét nhãn (không mở camera hay thư viện ảnh), sao lưu tệp, Google Drive.
-2. **Thử trên S24** khi chủ dự án báo "đt rảnh": phần còn nợ từ 6.8b tới 6.10. Bản dev trên S24 có thể đang tắt Bữa sáng (do lần thử 6.8b); bật lại trong Giờ trong ngày.
-3. **PR 7, hiệu năng** (refactor-plan mục 5): đo lại bằng `python tools/perf/run_perf.py --flutter <flutter> --adb <adb> --device <serial>` trên S24, so với mốc trong `docs/perf/`, rồi xử lý chỗ vượt mục tiêu (`RepaintBoundary`, `ListView.builder`, `const`, isolate). PR chạm hiệu năng dán bảng số đo trước và sau vào mô tả. Cần S24.
+1. **Thử trên S24** khi chủ dự án báo "đt rảnh": phần còn nợ từ 6.8b tới 6.10. Bản dev trên S24 có thể đang tắt Bữa sáng (do lần thử 6.8b); bật lại trong Giờ trong ngày.
+2. **PR 7, hiệu năng** (refactor-plan mục 5): từ thư mục `app/`, chạy `python ../tools/perf/run_perf.py --flavor dev --flutter <flutter> --adb <adb> --device <serial-S24>`. Script gọi Flutter trong thư mục hiện hành và mặc định chọn prod nếu thiếu `--flavor dev`. So kết quả với mốc trong `docs/perf/`, ghi rõ flavor và xử lý chỗ vượt mục tiêu. PR chạm hiệu năng dán bảng số đo trước và sau vào mô tả.
    - Lưu ý: từ PR #90, mốc `today_ready` đánh dấu ngay sau khi mở CSDL, vì không còn lần nạp nhật ký của `DiaryController`; màn Hôm nay tự đọc qua cache. Số đo đầu tiên sau PR này có thể sớm hơn mốc cũ vì lý do đó.
-4. **PR 8, rút khung:**
+3. **PR 8, rút khung:**
    - `tools/new_feature.dart` tạo `XViewModel`, `XScreen`, bản giả, test, ARB;
    - hướng dẫn tách `app_core`, `design_system`, `platform_bridge`, CI và `AGENTS.md` thành khung cho dự án khác.
 
    Mục 7.5 của plan (tách repo khung) chủ dự án quyết trước khi làm.
-5. **Chủ dự án làm, trước bản phát hành đầu:** tạo khóa tải lên, GitHub secrets, các Android OAuth client, chuyển bản đang cài sang khóa mới. Các bước ở status.md, việc 27.
+4. **Chủ dự án làm, trước bản phát hành đầu:** tạo khóa tải lên, GitHub secrets, các Android OAuth client, chuyển bản đang cài sang khóa mới. Các bước ở status.md, việc 27.
 
 ## 4. Kiến trúc cần biết khi sửa code
 
@@ -121,7 +119,7 @@ Chi tiết và lý do ở AGENTS.md, plan.md, đặc tả. Những điểm hay b
   - Bản release đang ký bằng khóa debug.
   - Đổi khóa ký thì phải thêm Android OAuth client cho SHA-1 mới.
   - Bản đang cài không cài đè được: tạo `.wwbackup`, gỡ, cài bản mới, khôi phục. Việc này chủ dự án tự làm.
-- **Google Drive** chưa thử trên máy ảo, vì phải đăng nhập tài khoản Google.
+- **Google Drive:** trên máy ảo mới kiểm tra màn đồng ý. Sao lưu và khôi phục trên Drive thật cần tài khoản thử.
 - Chưa có iOS (Keychain, Application Support).
 - **Dữ liệu tiếng Việt còn trong code:** tên đơn vị khẩu phần trên nhãn và tên mặc định "Bổ sung" của lần uống được ghi vào CSDL. Đây là dữ liệu, không phải chữ giao diện; test kiểm toán cho phép 2 chỗ này.
 

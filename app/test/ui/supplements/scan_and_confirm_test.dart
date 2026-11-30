@@ -189,4 +189,24 @@ void main() {
     expect(find.text('Mã vạch đã quét: 222'), findsOneWidget);
     expect(find.text('Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.'), findsOneWidget);
   });
+
+  testWidgets('khung quét mã vạch: từ chối quyền máy ảnh thì báo tiếng Việt và mở được cài đặt', (tester) async {
+    final barcode = FakeBarcodeService(liveError: LivePreviewError.permissionDenied);
+    final s = _scan(barcode: barcode);
+    await pumpScreen(tester, ScanProductScreen(viewModel: s.vm, livePreview: barcode.buildLivePreview));
+    expect(find.text('Chưa có quyền máy ảnh.'), findsOneWidget);
+    expect(find.textContaining('permission'), findsNothing);
+
+    await tester.tap(find.text('Mở cài đặt'));
+    await tester.pump();
+    expect(s.ocr.openSettingsCalls, 1);
+  });
+
+  testWidgets('khung quét mã vạch: máy ảnh không chạy thì gợi ý chọn ảnh hoặc nhập tay', (tester) async {
+    final barcode = FakeBarcodeService(liveError: LivePreviewError.unsupported);
+    final s = _scan(barcode: barcode);
+    await pumpScreen(tester, ScanProductScreen(viewModel: s.vm, livePreview: barcode.buildLivePreview));
+    expect(find.textContaining('Không mở được máy ảnh để quét mã vạch.'), findsOneWidget);
+    expect(find.text('Mở cài đặt'), findsNothing);
+  });
 }

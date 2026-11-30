@@ -17,7 +17,10 @@ import 'dsld_search_screen.dart';
 import 'product_info_screen.dart';
 
 /// Khung camera quét trực tiếp; route lấy từ `BarcodeService` (widget không gọi service).
-typedef LivePreviewBuilder = Widget Function({required ValueChanged<String?> onCode});
+typedef LivePreviewBuilder = Widget Function({
+  required ValueChanged<String?> onCode,
+  required Widget Function(BuildContext context, LivePreviewError error) onError,
+});
 
 class ScanProductScreen extends StatefulWidget {
   const ScanProductScreen({super.key, required this.viewModel, this.livePreview});
@@ -224,6 +227,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                     final code = vm.takeLiveCode(raw, routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true);
                     if (code != null) unawaited(vm.lookupBarcode(code).then(_handleLookup));
                   },
+                  onError: (context, error) => _LivePreviewErrorView(error: error, onOpenSettings: vm.openAppSettings),
                 ),
               ),
             ),
@@ -318,6 +322,42 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
           const SizedBox(height: 8),
           TextButton(onPressed: busy ? null : _manual, child: Text(l10n.scanManual)),
         ],
+      ),
+    );
+  }
+}
+
+/// Thay khung camera khi camera không chạy: chưa có quyền thì kèm nút mở cài đặt (thiết kế label-scan-inventory).
+class _LivePreviewErrorView extends StatelessWidget {
+  const _LivePreviewErrorView({required this.error, required this.onOpenSettings});
+
+  final LivePreviewError error;
+  final VoidCallback onOpenSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final denied = error == LivePreviewError.permissionDenied;
+    return SurfaceCard(
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              denied ? l10n.scanLiveCameraDenied : l10n.scanLiveCameraUnavailable,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            if (denied) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: onOpenSettings,
+                icon: const Icon(LucideIcons.settings),
+                label: Text(l10n.openSettingsAction),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

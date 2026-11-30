@@ -6,6 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+/// Khung camera không chạy được (chữ hiển thị do màn chọn, không dùng lời lỗi tiếng Anh của plugin).
+enum LivePreviewError { permissionDenied, unsupported, failed }
+
 abstract interface class BarcodeService {
   /// Có khung camera quét trực tiếp (Android, iOS).
   bool get hasLivePreview;
@@ -13,8 +16,12 @@ abstract interface class BarcodeService {
   /// Có nút "Quét mã vạch" quét một lần (bản giả cho test).
   bool get hasScanButton;
 
-  /// Khung camera quét trực tiếp; [onCode] nhận mã thô (có thể null) mỗi lần camera thấy mã.
-  Widget buildLivePreview({required ValueChanged<String?> onCode});
+  /// Khung camera quét trực tiếp; [onCode] nhận mã thô (có thể null) mỗi lần camera thấy mã; [onError] dựng phần
+  /// thay khung khi camera không chạy (vd. người dùng từ chối quyền).
+  Widget buildLivePreview({
+    required ValueChanged<String?> onCode,
+    required Widget Function(BuildContext context, LivePreviewError error) onError,
+  });
 
   /// Quét một lần; null khi người dùng bỏ hoặc không có mã.
   Future<String?> scanOnce();
@@ -35,8 +42,17 @@ class MobileScannerBarcodeService implements BarcodeService {
   bool get hasScanButton => false;
 
   @override
-  Widget buildLivePreview({required ValueChanged<String?> onCode}) =>
-      MobileScanner(onDetect: (capture) => onCode(capture.barcodes.firstOrNull?.rawValue));
+  Widget buildLivePreview({
+    required ValueChanged<String?> onCode,
+    required Widget Function(BuildContext context, LivePreviewError error) onError,
+  }) => MobileScanner(
+    onDetect: (capture) => onCode(capture.barcodes.firstOrNull?.rawValue),
+    errorBuilder: (context, error) => onError(context, switch (error.errorCode) {
+      MobileScannerErrorCode.permissionDenied => LivePreviewError.permissionDenied,
+      MobileScannerErrorCode.unsupported => LivePreviewError.unsupported,
+      _ => LivePreviewError.failed,
+    }),
+  );
 
   @override
   Future<String?> scanOnce() async => null;
@@ -58,20 +74,28 @@ class MobileScannerBarcodeService implements BarcodeService {
   }
 }
 
-/// Bản giả cho test: có nút "Quét mã vạch" trả [nextBarcode]; ảnh nào cũng trả [nextBarcodeFromImage].
+/// Bản giả cho test: có nút "Quét mã vạch" trả [nextBarcode]; ảnh nào cũng trả [nextBarcodeFromImage]. Với
+/// [liveError] thì thay nút bằng khung camera báo lỗi đó.
 class FakeBarcodeService implements BarcodeService {
-  FakeBarcodeService({this.nextBarcode, this.nextBarcodeFromImage});
+  FakeBarcodeService({this.nextBarcode, this.nextBarcodeFromImage, this.liveError});
   String? nextBarcode;
   String? nextBarcodeFromImage;
+  final LivePreviewError? liveError;
 
   @override
-  bool get hasLivePreview => false;
+  bool get hasLivePreview => liveError != null;
 
   @override
-  bool get hasScanButton => true;
+  bool get hasScanButton => liveError == null;
 
   @override
-  Widget buildLivePreview({required ValueChanged<String?> onCode}) => const SizedBox.shrink();
+  Widget buildLivePreview({
+    required ValueChanged<String?> onCode,
+    required Widget Function(BuildContext context, LivePreviewError error) onError,
+  }) {
+    final error = liveError;
+    return error == null ? const SizedBox.shrink() : Builder(builder: (context) => onError(context, error));
+  }
 
   @override
   Future<String?> scanOnce() async => nextBarcode;

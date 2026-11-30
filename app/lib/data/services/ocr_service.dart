@@ -208,8 +208,11 @@ class FakeOcrService implements OcrService {
     return OcrLabelResult(lines: all);
   }
 
+  /// Số lần mở cài đặt của app.
+  int openSettingsCalls = 0;
+
   @override
-  Future<void> openAppSettings() async {}
+  Future<void> openAppSettings() async => openSettingsCalls++;
 
   @override
   Future<void> dispose() async {}

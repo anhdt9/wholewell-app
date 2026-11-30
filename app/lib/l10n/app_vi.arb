@@ -4076,5 +4076,13 @@
   "logSheetWorkout": "Buổi tập",
   "@logSheetWorkout": {
     "description": "Bảng Ghi: ô buổi tập."
+  },
+  "scanLiveCameraDenied": "Chưa có quyền máy ảnh.",
+  "@scanLiveCameraDenied": {
+    "description": "Thêm sản phẩm: khung quét mã vạch khi người dùng từ chối quyền máy ảnh."
+  },
+  "scanLiveCameraUnavailable": "Không mở được máy ảnh để quét mã vạch. Bạn vẫn có thể chọn ảnh từ thư viện hoặc nhập tay.",
+  "@scanLiveCameraUnavailable": {
+    "description": "Thêm sản phẩm: khung quét mã vạch khi máy ảnh không chạy (máy không hỗ trợ hoặc lỗi)."
   }
 }

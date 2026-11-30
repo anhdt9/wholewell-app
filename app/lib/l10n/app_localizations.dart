@@ -4575,6 +4575,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Buổi tập'**
   String get logSheetWorkout;
+
+  /// Thêm sản phẩm: khung quét mã vạch khi người dùng từ chối quyền máy ảnh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có quyền máy ảnh.'**
+  String get scanLiveCameraDenied;
+
+  /// Thêm sản phẩm: khung quét mã vạch khi máy ảnh không chạy (máy không hỗ trợ hoặc lỗi).
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được máy ảnh để quét mã vạch. Bạn vẫn có thể chọn ảnh từ thư viện hoặc nhập tay.'**
+  String get scanLiveCameraUnavailable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

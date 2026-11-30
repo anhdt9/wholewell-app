@@ -111,8 +111,8 @@ cd app && flutter analyze && flutter test && flutter run
 # Bản thật (vn.wholewell.app) phải ghi rõ flavor; ra app-prod-release.apk
 cd app && flutter build apk --release --flavor prod --target-platform android-arm64
 
-# Đo hiệu năng trên máy thật (chỉ cài đè, không bao giờ gỡ app)
-python tools/perf/run_perf.py --flutter <flutter> --adb <adb> --device <serial>
+# Đo hiệu năng trên máy thật (chạy từ app/, chỉ cài đè bản dev)
+python ../tools/perf/run_perf.py --flavor dev --flutter <flutter> --adb <adb> --device <serial>
 ```
 
 **Flavor và khóa ký (ADR 0012, 0014):** thử trên máy thì dùng dev, không đụng dữ liệu của bản thật. Không dùng `flutter run`/`flutter install`/`flutter drive` với bản prod trên máy có dữ liệu thật: khi cài đè lỗi, các lệnh này tự gỡ app (mất khóa Keystore và CSDL); cài bản prod bằng `adb install -r`. Bản release ký bằng khóa tải lên khi có biến môi trường `WW_KEYSTORE_PATH`, `WW_KEYSTORE_PASSWORD`, `WW_KEY_ALIAS`, `WW_KEY_PASSWORD` hoặc `app/android/key.properties` (không commit); thiếu thì ký bằng khóa debug, chỉ để thử. `release.yml` dừng nếu thiếu secrets hoặc APK ký bằng khóa debug.
