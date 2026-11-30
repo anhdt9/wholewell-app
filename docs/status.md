@@ -402,6 +402,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - bỏ dòng chú thích dưới "Vitamin và khoáng chất", giữ nhãn "(ước tính)".
     - thẻ Nước uống: bỏ nút "+{ml} ml", chuyển lên dưới thẻ Lưu ý lịch, trên thẻ Lần uống tới.
     - đang xem ngày khác, chạm tiêu đề "Hôm nay" để về hôm nay.
+    - danh sách vi chất: bỏ đường kẻ ngang giữa các chất.
 
 ## Để sau MVP (giai đoạn 2)
 

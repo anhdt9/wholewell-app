@@ -38,6 +38,7 @@ Sau thay đổi, người dùng đọc nhanh được:
 6. **Dòng chú thích dưới "Vitamin và khoáng chất":** bỏ. Giữ nhãn "(ước tính)" cạnh tên chất.
 7. **Thẻ Nước uống:** bỏ nút thêm nhanh "+{ml} ml". Chuyển thẻ lên ngay dưới thẻ Lưu ý lịch, trên thẻ Lần uống tới.
 8. **Về hôm nay:** đang xem ngày khác, chạm tiêu đề "Hôm nay" ở đầu màn thì về ngay ngày hôm nay.
+9. **Danh sách vi chất:** bỏ đường kẻ ngang giữa các chất.
 
 ## Ràng buộc
 
@@ -162,6 +163,12 @@ Không thêm số hay quy tắc mới:
 - **Trình đọc màn hình:** khi là nút, nhãn "Hôm nay, nút, về ngày hôm nay".
 - **Không có hoạt ảnh riêng:** dùng cách đổi ngày hiện có.
 
+### 9. Danh sách vi chất: bỏ đường kẻ ngang
+
+- **Bỏ `Divider`** giữa các dòng trong thẻ danh sách vi chất ở Hôm nay (`today_screen.dart`, trong `SurfaceCard` của danh sách).
+- **Khoảng cách:** giữ khoảng cách hiện có của mỗi dòng (`_NutrientRow`). Nếu sau khi bỏ đường kẻ mà các dòng sát nhau, thêm khoảng trống `AppSpacing.xs` giữa các dòng.
+- **Vùng chạm:** mỗi dòng vẫn từ 48 dp, chạm mở Chi tiết chất.
+
 ### Lỗi và biên
 
 - **Xem ngày cũ:** thẻ vượt giới hạn hiện cờ trong ngày của ngày đó.
@@ -188,6 +195,7 @@ Không thêm số hay quy tắc mới:
 - [ ] Hôm nay không còn dòng chú thích vi chất, ở cả chế độ thường và thận trọng. Chi tiết của chất ước tính vẫn có câu giải thích (test màn).
 - [ ] Thẻ Nước không còn nút "+{ml} ml". Chạm thẻ mở Ghi nước. Thẻ nằm ngay trước thẻ Lần uống tới và sau thẻ Lưu ý lịch (test màn theo thứ tự). Ghi nước ở màn Ghi nước vẫn cập nhật thẻ (giữ test cũ).
 - [ ] Đang xem ngày khác: chạm tiêu đề "Hôm nay" thì về hôm nay, bộ chọn ngày ghi "Hôm nay, {ngày}". Đang xem hôm nay: tiêu đề không phải nút (test màn, test trợ năng).
+- [ ] Thẻ danh sách vi chất ở Hôm nay không còn đường kẻ giữa các dòng (test màn: không có `Divider` trong thẻ; golden).
 - [ ] Kết quả engine không đổi: fixtures và test engine giữ nguyên.
 
 ## Ngoài phạm vi

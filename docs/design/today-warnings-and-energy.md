@@ -28,7 +28,7 @@ flowchart LR
 
 | Màn | Mục đích | Vào từ | Ra tới |
 |---|---|---|---|
-| Hôm nay (đổi 8 phần) | Đọc nhanh cảnh báo, lưu ý, năng lượng, tỷ lệ, đường bổ sung | Tab Hôm nay | Chi tiết chất |
+| Hôm nay (đổi 9 phần) | Đọc nhanh cảnh báo, lưu ý, năng lượng, tỷ lệ, đường bổ sung | Tab Hôm nay | Chi tiết chất |
 
 Không thêm màn mới. Các màn khác chỉ đổi chữ "bột đường" thành "Carb".
 
@@ -201,6 +201,22 @@ Thứ tự thẻ ở Hôm nay (từ trên xuống)
 - **Đang xem ngày khác:** tiêu đề "Hôm nay" là nút. Giữ nguyên chữ và kiểu chữ, có hiệu ứng chạm, vùng chạm từ 48 dp. Chạm thì về hôm nay.
 - **Đang xem hôm nay:** tiêu đề chỉ là chữ.
 - **Trình đọc màn hình:** "Hôm nay, nút, về ngày hôm nay".
+
+### Danh sách vi chất
+
+```
+Trước                                  Sau
+┌──────────────────────────────┐   ┌──────────────────────────────┐
+│ Vitamin A   180/900 µg · 20% │   │ Vitamin A   180/900 µg · 20% │
+│ ████░░░░░░░░░░░░░░░░░░░░░░░░ │   │ ████░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ ──────────────────────────── │   │                              │
+│ Vitamin C 2015/90 mg · 2239% │   │ Vitamin C 2015/90 mg · 2239% │
+│ ████████████████████████████ │   │ ████████████████████████████ │
+└──────────────────────────────┘   └──────────────────────────────┘
+```
+
+- **Bỏ đường kẻ ngang giữa các chất.** Các dòng tách nhau bằng khoảng trống.
+- Mỗi dòng vẫn chạm được để mở Chi tiết chất.
 
 ## Trạng thái
 
