@@ -3155,6 +3155,14 @@
   "@homeNextDay": {
     "description": "Nút đổi ngày: tới một ngày."
   },
+  "homeNextDayLongPressHint": "Về ngày hôm nay",
+  "@homeNextDayLongPressHint": {
+    "description": "Nút đổi ngày: gợi ý trợ năng khi nhấn giữ mũi tên Ngày sau."
+  },
+  "homeEditAction": "Sửa",
+  "@homeEditAction": {
+    "description": "Màn chính: nút nổi khi đang xem ngày khác hôm nay, mở bảng Ghi cho ngày đó."
+  },
   "homeDayToday": "Hôm nay, {day}/{month}",
   "@homeDayToday": {
     "description": "Nút đổi ngày: đang xem hôm nay.",
@@ -3353,32 +3361,45 @@
       }
     }
   },
-  "todayMacroWithin": "trong khoảng",
+  "todayMacroWithin": "Trong khoảng",
   "@todayMacroWithin": {
     "description": "Hôm nay: đa lượng trong khoảng."
   },
-  "todayMacroBelow": "thấp hơn khoảng",
+  "todayMacroBelow": "Thấp hơn",
   "@todayMacroBelow": {
     "description": "Hôm nay: đa lượng thấp hơn khoảng."
   },
-  "todayMacroAbove": "cao hơn khoảng",
+  "todayMacroAbove": "Cao hơn",
   "@todayMacroAbove": {
     "description": "Hôm nay: đa lượng cao hơn khoảng."
   },
-  "todayMacroRange": "khoảng {min}–{max}% · {note}",
-  "@todayMacroRange": {
-    "description": "Hôm nay: khoảng của đa lượng.",
+  "todayMacroRangeShort": "{min}–{max}%",
+  "@todayMacroRangeShort": {
+    "description": "Hôm nay: khoảng khuyến nghị của đa lượng (cột Khuyến nghị).",
     "placeholders": {
       "min": {
         "type": "int"
       },
       "max": {
         "type": "int"
-      },
-      "note": {
-        "type": "String"
       }
     }
+  },
+  "todayMacroRangeLong": "Khuyến nghị {min}–{max}%",
+  "@todayMacroRangeLong": {
+    "description": "Hôm nay: khoảng khuyến nghị của đa lượng khi chữ lớn (dòng thứ hai).",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "todayMacroRangeHeader": "Khuyến nghị",
+  "@todayMacroRangeHeader": {
+    "description": "Hôm nay: tiêu đề cột khoảng khuyến nghị đạm, béo, carb."
   },
   "todayMacroValue": "{name} {pct}",
   "@todayMacroValue": {

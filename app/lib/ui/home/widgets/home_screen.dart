@@ -136,8 +136,9 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: _tab < 2
           ? FloatingActionButton.extended(
               heroTag: 'log_sheet',
-              icon: const Icon(LucideIcons.plus),
-              label: Text(l10n.homeLogAction),
+              // Ngày khác hôm nay: "Sửa" với icon bút (ui-fixes-batch-2, mục 3).
+              icon: Icon(today.viewingToday ? LucideIcons.plus : LucideIcons.pencil),
+              label: Text(today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction),
               onPressed: () => showLogSheet(context, day: d, isToday: today.viewingToday),
             )
           : null,
@@ -176,6 +177,12 @@ class _DaySwitcherPill extends StatelessWidget {
     required this.onSelectDay,
     required this.onPickDate,
   });
+
+  void _jumpToToday() {
+    unawaited(HapticFeedback.mediumImpact());
+    final now = clock.now();
+    onSelectDay(DateTime(now.year, now.month, now.day));
+  }
 
   String _pillLabel(AppLocalizations l10n) {
     final now = clock.now();
@@ -235,16 +242,25 @@ class _DaySwitcherPill extends StatelessWidget {
                 ),
               ),
             ),
-            IconButton(
-              tooltip: l10n.homeNextDay,
-              constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
-              padding: EdgeInsets.zero,
-              icon: Icon(
-                LucideIcons.chevronRight,
-                size: 16,
-                color: isToday ? cs.onSurfaceVariant.withValues(alpha: 0.4) : cs.onSurface,
+            // Nhấn giữ: về hôm nay (ui-fixes-batch-2, mục 4). Không dùng tooltip vì tooltip chiếm thao tác nhấn giữ.
+            MergeSemantics(
+              child: Semantics(
+                label: l10n.homeNextDay,
+                onLongPressHint: isToday ? null : l10n.homeNextDayLongPressHint,
+                child: GestureDetector(
+                  onLongPress: isToday ? null : _jumpToToday,
+                  child: IconButton(
+                    constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      LucideIcons.chevronRight,
+                      size: 16,
+                      color: isToday ? cs.onSurfaceVariant.withValues(alpha: 0.4) : cs.onSurface,
+                    ),
+                    onPressed: isToday ? null : () => onSelectDay(day.add(const Duration(days: 1))),
+                  ),
+                ),
               ),
-              onPressed: isToday ? null : () => onSelectDay(day.add(const Duration(days: 1))),
             ),
           ],
         ),

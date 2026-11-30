@@ -1,6 +1,6 @@
 # Đặc tả: Đợt sửa lỗi 2 (ngày cũ, dòng đạm béo carb)
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/ui-fixes-batch-2.md](../design/ui-fixes-batch-2.md)
 Thứ tự MVP: mục 73 trong docs/status.md
 
@@ -30,9 +30,9 @@ Không có số liệu hay quy tắc mới. Khoảng đạm, béo, carb vẫn l�
 
 - **Dữ liệu:** không đổi.
 - **Interface:** không có interface mới. Chuỗi ARB:
-  - mới: `homeEditAction` "Sửa", `homeNextDayLongPressHint` "Về ngày hôm nay", `todayMacroRangeShort` "{min}–{max}%", `todayMacroRangeHeader` "Khuyến nghị";
+  - mới: `homeEditAction` "Sửa", `homeNextDayLongPressHint` "Về ngày hôm nay", `todayMacroRangeShort` "{min}–{max}%", `todayMacroRangeLong` "Khuyến nghị {min}–{max}%" (chữ lớn), `todayMacroRangeHeader` "Khuyến nghị";
   - đổi chữ: `todayMacroWithin` "Trong khoảng", `todayMacroBelow` "Thấp hơn", `todayMacroAbove` "Cao hơn";
-  - bỏ `todayMacroRange` nếu không còn chỗ dùng.
+  - bỏ `todayMacroRange`.
 
 ### 1. Chữ ngày hôm nay đậm (đã làm trong PR này)
 

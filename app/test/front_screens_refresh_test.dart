@@ -36,7 +36,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Hôm qua,'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Ngày sau'));
+    await tester.tap(find.bySemanticsLabel('Ngày sau'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Hôm nay,'), findsOneWidget);
     expect(tester.takeException(), isNull);

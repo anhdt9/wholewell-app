@@ -1,6 +1,6 @@
 # Thiết kế UX: Đợt sửa lỗi 2 (ngày cũ, dòng đạm béo carb)
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/ui-fixes-batch-2.md](../specs/ui-fixes-batch-2.md)
 
 ## Luồng người dùng

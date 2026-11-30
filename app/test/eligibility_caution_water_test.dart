@@ -390,14 +390,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Đã uống 750 ml'), findsOneWidget);
 
-      // Chuyển sang ngày hôm qua rồi chạm thẻ Nước -> 500 ml -> Lưu: ghi vào hôm qua.
+      // Hôm qua: thẻ Nước không chạm được (ui-fixes-batch-2, mục 2); ghi qua nút nổi "Sửa" -> Nước -> 500 ml -> Lưu.
       final yesterday = clock.now().subtract(const Duration(days: 1));
       await state.setDay(yesterday);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Chưa ghi nước', skipOffstage: false));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Chưa ghi nước'));
+      await tester.tap(find.text('Chưa ghi nước'), warnIfMissed: false);
       await tester.pumpAndSettle();
+      expect(find.byType(WaterLogScreen), findsNothing, reason: 'ngày cũ: thẻ Nước không mở Ghi nước');
+      expect(find.text('Ghi'), findsNothing);
+      await tester.tap(find.text('Sửa'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nước').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(WaterLogScreen), findsOneWidget);
       await tester.tap(find.text('500 ml'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lưu'));

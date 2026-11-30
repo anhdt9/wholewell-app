@@ -431,7 +431,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       Chạy tay (`workflow_dispatch`) hoặc từ `release.yml` thì chạy đủ.
     - **Test JVM** sinh cấu hình Gradle bằng `flutter build apk --config-only` thay cho bản build APK trước đó.
 
-73. **Chữ ngày hôm nay đậm** (sửa nhỏ, nhánh `fix/day-pill-bold`): ở thanh chọn ngày, hôm nay chữ đậm màu thường; ngày khác chữ thường màu mờ, để dễ phân biệt hơn (chủ dự án yêu cầu 01/12/2026).
+73. **Đợt sửa lỗi 2** (nhánh `fix/day-pill-bold`; [đặc tả](specs/ui-fixes-batch-2.md), [thiết kế](design/ui-fixes-batch-2.md), chủ dự án yêu cầu và duyệt 01/12/2026):
+    1. Thanh chọn ngày: hôm nay chữ đậm màu thường; ngày khác chữ thường màu mờ.
+    2. Tab Hôm nay, ngày cũ: thẻ Nước uống bỏ mũi tên, không chạm được.
+    3. Tab Hôm nay và Nhật ký, ngày cũ: nút nổi thành "Sửa" với icon bút.
+    4. Nhấn giữ mũi tên "Ngày sau" thì về hôm nay.
+    5. Dòng đạm, béo, carb chia cột: phần trăm, khoảng khuyến nghị, trạng thái có icon; bỏ hàng chú giải và icon ⓘ; chữ lớn thì mỗi nhóm hai dòng.
 
 ## Để sau MVP (giai đoạn 2)
 

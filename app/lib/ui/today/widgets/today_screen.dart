@@ -465,6 +465,13 @@ class _WaterCard extends StatelessWidget {
       ],
     );
 
+    // Ngày khác hôm nay: không mũi tên, không chạm được; ghi nước qua nút Sửa (ui-fixes-batch-2, mục 2).
+    if (!isToday) {
+      return SurfaceCard(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Row(children: [Expanded(child: info)]),
+      );
+    }
     return SurfaceCard(
       padding: EdgeInsets.zero,
       child: ClipRRect(
@@ -662,7 +669,6 @@ class _MacroShareSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final ww = context.wwColors;
     final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
     final sorted = [
       for (final id in _order) ...macros.where((m) => m.macro == id),
@@ -686,84 +692,167 @@ class _MacroShareSection extends StatelessWidget {
           ],
           semanticsLabel: l10n.todayMacroBarSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate')),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: AppSpacing.lg,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final m in sorted)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ShareSwatch(color: style(m.macro).$1, pattern: style(m.macro).$2),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.todayMacroLine(l10n.macroName(m.macro), m.percentEnergy.round()),
-                      style: tabularNumberStyle(t.bodySmall),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-        ),
         const SizedBox(height: AppSpacing.md),
-        for (final m in sorted) _MacroRow(share: m),
+        _MacroTable(shares: sorted, swatch: style),
       ],
     );
   }
 }
 
-class _MacroRow extends StatelessWidget {
-  final MacroShare share;
-  const _MacroRow({required this.share});
+/// Đạm, béo, carb: mỗi nhóm một dòng, chia cột ô màu và tên · phần trăm · khoảng khuyến nghị · trạng thái;
+/// chữ lớn (> 130%) thì mỗi nhóm hai dòng (ui-fixes-batch-2, mục 5).
+class _MacroTable extends StatelessWidget {
+  final List<MacroShare> shares;
+  final (Color, BarPattern) Function(String macro) swatch;
+  const _MacroTable({required this.shares, required this.swatch});
 
   @override
   Widget build(BuildContext context) {
-    final s = share;
     final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final note = switch (s.status) {
-      RangeStatus.within => l10n.todayMacroWithin,
-      RangeStatus.below => l10n.todayMacroBelow,
-      RangeStatus.above => l10n.todayMacroAbove,
-    };
-    final outside = s.status != RangeStatus.within;
-    final pctText = l10n.todayPercent(s.percentEnergy.round());
-    return Semantics(
-      label: l10n.todayMacroSemantics(l10n.macroName(s.macro), pctText, s.amdr.min.round(), s.amdr.max.round(), note),
-      child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
+    final large = MediaQuery.textScalerOf(context).scale(14) / 14 > 1.3;
+
+    String semantics(MacroShare s) => l10n.todayMacroSemantics(
+      l10n.macroName(s.macro),
+      l10n.todayPercent(s.percentEnergy.round()),
+      s.amdr.min.round(),
+      s.amdr.max.round(),
+      _statusText(l10n, s.status),
+    );
+    Widget nameCell(MacroShare s) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ShareSwatch(color: swatch(s.macro).$1, pattern: swatch(s.macro).$2),
+        const SizedBox(width: AppSpacing.sm),
+        Flexible(child: Text(l10n.macroName(s.macro), style: t.bodyMedium)),
+      ],
+    );
+    Widget pctCell(MacroShare s) => Text(
+      l10n.todayPercent(s.percentEnergy.round()),
+      textAlign: TextAlign.right,
+      style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+    );
+    final grey = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+
+    if (large) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final s in shares)
+            Semantics(
+              label: semantics(s),
+              child: ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TextSpan(
-                        text: l10n.todayMacroLine(l10n.macroName(s.macro), s.percentEnergy.round()),
-                        style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      Row(
+                        children: [
+                          Expanded(child: nameCell(s)),
+                          const SizedBox(width: AppSpacing.sm),
+                          pctCell(s),
+                        ],
                       ),
-                      TextSpan(
-                        text: ' · ${l10n.todayMacroRange(s.amdr.min.round(), s.amdr.max.round(), note)}',
-                        style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text('${l10n.todayMacroRangeLong(s.amdr.min.round(), s.amdr.max.round())} · ', style: grey),
+                          _MacroStatus(status: s.status),
+                        ],
                       ),
                     ],
                   ),
-                  style: tabularNumberStyle(null),
                 ),
               ),
-              if (outside) ...[
-                const SizedBox(width: AppSpacing.xs),
-                Icon(LucideIcons.info, size: 16, color: cs.onSurfaceVariant),
+            ),
+        ],
+      );
+    }
+
+    const gap = EdgeInsets.only(left: AppSpacing.lg);
+    const rowPad = EdgeInsets.symmetric(vertical: AppSpacing.xs);
+    return Semantics(
+      container: true,
+      label: shares.map(semantics).join('\n'),
+      child: ExcludeSemantics(
+        child: Table(
+          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+          columnWidths: const {
+            0: FlexColumnWidth(),
+            1: IntrinsicColumnWidth(),
+            2: IntrinsicColumnWidth(),
+            3: IntrinsicColumnWidth(),
+          },
+          children: [
+            TableRow(
+              children: [
+                const SizedBox.shrink(),
+                const SizedBox.shrink(),
+                Padding(
+                  padding: gap,
+                  child: Text(l10n.todayMacroRangeHeader, style: grey),
+                ),
+                const SizedBox.shrink(),
               ],
-            ],
-          ),
+            ),
+            for (final s in shares)
+              TableRow(
+                children: [
+                  Padding(padding: rowPad, child: nameCell(s)),
+                  Padding(padding: rowPad, child: pctCell(s)),
+                  Padding(
+                    padding: gap,
+                    child: Text(
+                      l10n.todayMacroRangeShort(s.amdr.min.round(), s.amdr.max.round()),
+                      style: tabularNumberStyle(grey),
+                    ),
+                  ),
+                  Padding(
+                    padding: gap,
+                    child: _MacroStatus(status: s.status),
+                  ),
+                ],
+              ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+String _statusText(AppLocalizations l10n, RangeStatus status) => switch (status) {
+  RangeStatus.within => l10n.todayMacroWithin,
+  RangeStatus.below => l10n.todayMacroBelow,
+  RangeStatus.above => l10n.todayMacroAbove,
+};
+
+/// Trạng thái so với khoảng khuyến nghị: ✓ xanh trong khoảng; ↑/↓ hổ phách ngoài khoảng (không dùng đỏ).
+class _MacroStatus extends StatelessWidget {
+  final RangeStatus status;
+  const _MacroStatus({required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final ww = context.wwColors;
+    final (icon, color) = switch (status) {
+      RangeStatus.within => (LucideIcons.circleCheck, ww.inRange),
+      RangeStatus.above => (LucideIcons.arrowUp, ww.warningBorder),
+      RangeStatus.below => (LucideIcons.arrowDown, ww.warningBorder),
+    };
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          _statusText(AppLocalizations.of(context), status),
+          style: t.bodySmall?.copyWith(color: status == RangeStatus.within ? cs.onSurfaceVariant : cs.onSurface),
+        ),
+      ],
     );
   }
 }
