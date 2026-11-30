@@ -4,6 +4,7 @@ import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository, JournalStorageException, OnboardingStep;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
@@ -56,6 +57,19 @@ class _Fakes {
     );
     addTearDown(vm.dispose);
     return vm;
+  }
+}
+
+/// Lần đọc món kế tiếp lỗi.
+class _FailingFoodsRepo extends InMemoryJournalRepository {
+  bool failNext = false;
+  @override
+  Future<List<FoodEntry>> foodsBetween(String fromDay, String toDay) async {
+    if (failNext) {
+      failNext = false;
+      throw const JournalStorageException('SqliteException(5)');
+    }
+    return super.foodsBetween(fromDay, toDay);
   }
 }
 
@@ -138,5 +152,27 @@ void main() {
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)), settle: false);
     await tester.pump();
     expect(find.byType(ListView), findsNothing);
+  });
+
+  testWidgets('đọc nhật ký lỗi: báo snack kèm Thử lại; đọc lại được thì hết lỗi', (tester) async {
+    final repo = _FailingFoodsRepo();
+    await repo.saveProfile(_profile);
+    await repo.saveHideCalories(false);
+    await repo.saveOnboardingStep(OnboardingStep.done);
+    final app = testApp(repo: repo);
+    addTearDown(app.dispose);
+    final vm = testTodayViewModel(app);
+    await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
+    expect(vm.readFailed, isFalse);
+
+    repo.failNext = true;
+    await app.addWater(app.atNow(), 100);
+    await tester.pumpAndSettle();
+    expect(vm.readFailed, isTrue);
+    expect(find.text('Chưa đọc được dữ liệu.'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Thử lại'));
+    await tester.pumpAndSettle();
+    expect(vm.readFailed, isFalse);
   });
 }

@@ -28,9 +28,9 @@ import '../domain/use_cases/reminder_sync_use_case.dart';
 import '../platform/notification_scheduler.dart';
 import '../platform/perf_probe.dart';
 import '../routing/app_router.dart';
-import '../state/app_state.dart' show AppState;
 import '../ui/schedule/view_models/reminder_confirm_view_model.dart';
 import '../ui/schedule/widgets/reminder_confirm_sheet.dart';
+import 'bootstrap.dart';
 
 class AppCoordinator {
   AppCoordinator({
@@ -62,23 +62,26 @@ class AppCoordinator {
        _reminders = ReminderSyncUseCase(notifications),
        _atRootOverride = atRootScreen;
 
-  /// Lấy mọi phụ thuộc từ [app] (tới PR 6.9c, service và repository do `AppState` tạo).
-  factory AppCoordinator.forApp(AppState app, GoRouter router, {@visibleForTesting bool Function()? atRootScreen}) =>
-      AppCoordinator(
-        lifecycle: app,
-        viewedDay: app.viewedDay,
-        drive: app.drive,
-        pack: app.pack,
-        router: router,
-        session: app.sessionRepository,
-        notifications: app.notificationScheduler,
-        schedules: app.scheduleRepository,
-        supplements: app.supplementRepository,
-        settings: app.settingsRepository,
-        journalDay: app.journalDayRepository,
-        doses: app.supplementDoseRepository,
-        atRootScreen: atRootScreen,
-      );
+  /// Lấy mọi phụ thuộc từ gốc lắp ghép [app].
+  factory AppCoordinator.forApp(
+    AppBootstrap app,
+    GoRouter router, {
+    @visibleForTesting bool Function()? atRootScreen,
+  }) => AppCoordinator(
+    lifecycle: app,
+    viewedDay: app.viewedDay,
+    drive: app.drive,
+    pack: app.pack,
+    router: router,
+    session: app.sessionRepository,
+    notifications: app.notificationScheduler,
+    schedules: app.scheduleRepository,
+    supplements: app.supplementRepository,
+    settings: app.settingsRepository,
+    journalDay: app.journalDayRepository,
+    doses: app.supplementDoseRepository,
+    atRootScreen: atRootScreen,
+  );
 
   /// Mở lại phiên, tự tăng tuổi; báo nhật ký đã nạp.
   final SessionLifecycle _sessionLifecycle;

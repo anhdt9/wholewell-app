@@ -2255,4 +2255,36 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayUlFooter => 'Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.';
+
+  @override
+  String get dataStatusWaitingForUnlock => 'Mở khóa máy để xem dữ liệu.';
+
+  @override
+  String get dataStatusKeyStuck => 'Chưa đọc được khóa dữ liệu trên máy này.';
+
+  @override
+  String get dataStatusCannotOpen => 'Không mở được dữ liệu đã lưu trên máy.';
+
+  @override
+  String get dataStatusInstallBroken =>
+      'Không mở được dữ liệu đã lưu trên máy. Hãy cài lại WholeWell từ cửa hàng ứng dụng.';
+
+  @override
+  String get dataStatusNeedsUpdate =>
+      'Cần cập nhật WholeWell. Dữ liệu của bạn vẫn còn nguyên trên máy. Hãy cập nhật app từ cửa hàng ứng dụng.';
+
+  @override
+  String get dataStatusLowStorage => 'Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ rồi mở lại.';
+
+  @override
+  String get dataStatusUnsupported => 'Bản này chưa chạy được trên thiết bị của bạn.';
+
+  @override
+  String get dataStatusStartOver => 'Bắt đầu lại';
+
+  @override
+  String get dataStatusStartOverTitle => 'Bắt đầu lại?';
+
+  @override
+  String get dataStatusStartOverBody => 'Dữ liệu cũ trên máy sẽ bị xóa. Gõ XÓA để xác nhận.';
 }

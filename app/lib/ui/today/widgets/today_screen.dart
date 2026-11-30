@@ -36,6 +36,41 @@ class _TodayScreenState extends State<TodayScreen> {
   _NutrientFilter _nutrientFilter = _NutrientFilter.all;
 
   TodayViewModel get _vm => widget.viewModel;
+  bool _readFailedShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _vm.addListener(_onReadState);
+  }
+
+  @override
+  void didUpdateWidget(TodayScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.viewModel, widget.viewModel)) return;
+    oldWidget.viewModel.removeListener(_onReadState);
+    widget.viewModel.addListener(_onReadState);
+  }
+
+  @override
+  void dispose() {
+    _vm.removeListener(_onReadState);
+    super.dispose();
+  }
+
+  /// Đọc lỗi thì báo một lần (kèm "Thử lại") tới khi đọc được lại.
+  void _onReadState() {
+    final failed = _vm.readFailed;
+    if (failed == _readFailedShown) return;
+    _readFailedShown = failed;
+    if (!failed || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    AppFeedback.showSnack(
+      context,
+      l10n.readFailedSnack,
+      action: SnackBarAction(label: l10n.retryAction, onPressed: () => unawaited(_vm.retryRead())),
+    );
+  }
 
   Future<void> _quickAddWater() async {
     final ml = _vm.quickWaterMl;

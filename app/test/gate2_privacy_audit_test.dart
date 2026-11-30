@@ -5,7 +5,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/domain/supplement_label_parser.dart';
 import 'package:wholewell/domain/models/editable_ingredient.dart';
 import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
 import 'package:wholewell/ui/privacy_policy_screen.dart';
@@ -142,10 +142,10 @@ void main() {
           executorFactory: sameIsolateExecutor,
           retryDelay: Duration.zero,
         );
-        final state = AppState(pack: pack, opener: opener);
+        final state = testAppWithOpener(opener, pack: pack);
         await tester.runAsync(state.start);
         addTearDown(() async {
-          await state.session.repo?.close();
+          await state.journalDb.journal?.close();
           state.dispose();
         });
 
@@ -179,8 +179,7 @@ void main() {
         const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 54, activityLevel: ActivityLevel.active),
       );
       await repo.saveHideCalories(false);
-      final state = testAppState(pack: pack, repo: repo);
-      await tester.runAsync(state.reload);
+      final state = testApp(pack: pack, repo: repo);
       addTearDown(() async {
         await repo.close();
         state.dispose();
@@ -226,7 +225,7 @@ void main() {
         nextGalleryResult: const OcrImagePickResult(paths: ['/fake/label.jpg']),
         nextOcrResult: const OcrLabelResult(lines: ['Vitamin C 500 mg', 'Zinc Gluconate 50 mg']),
       );
-      final state = testAppState(pack: pack, repo: repo, ocrEngine: ocr, barcodeService: FakeBarcodeService());
+      final state = testApp(pack: pack, repo: repo, ocrEngine: ocr, barcodeService: FakeBarcodeService());
       await tester.runAsync(state.start);
       addTearDown(() async {
         await repo.close();

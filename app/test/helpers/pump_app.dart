@@ -1,7 +1,7 @@
 /// Helper duy nhất để dựng app và màn hình trong test (docs/refactor-plan.md, mục 3.6).
 ///
-/// Mọi test tạo trạng thái app bằng [testAppState] và dựng màn bằng [pumpApp] / [wrapApp] /
-/// [pumpWholeWellApp]; không test nào tự dựng `AppScope` hay gọi `AppState.withRepository`.
+/// Mọi test tạo phụ thuộc của app bằng [testApp] và dựng màn bằng [pumpApp] / [wrapApp] / [pumpWholeWellApp]; không
+/// test nào tự gọi `AppBootstrap.withJournal`. Ghi và đọc nhật ký để dựng trạng thái qua `test_journal.dart`.
 /// Khi đổi kiến trúc (provider, go_router, ViewModel) chỉ sửa tệp này.
 library;
 
@@ -21,8 +21,11 @@ import 'package:wholewell/config/app_locale.dart';
 import 'package:wholewell/config/dependencies.dart';
 import 'package:wholewell/main.dart';
 import 'package:wholewell/routing/app_router.dart';
-import 'package:wholewell/state/app_scope.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/data/services/journal_db_service.dart';
+import 'package:wholewell/platform/backup_provider.dart';
+import 'package:wholewell/platform/label_scanner.dart';
+import 'package:wholewell/platform/notification_scheduler.dart';
 import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
 import 'package:wholewell/ui/food/view_models/add_food_view_model.dart';
 import 'package:wholewell/ui/food/view_models/edit_food_view_model.dart';
@@ -61,17 +64,26 @@ import 'package:wholewell/ui/common/common_widgets.dart';
 
 import 'a11y_exceptions.dart';
 
+export 'package:wholewell/platform/backup_provider.dart';
+export 'package:wholewell/platform/label_scanner.dart';
+export 'package:wholewell/platform/notification_scheduler.dart';
+export 'package:wholewell/data/repositories/session_repository.dart'
+    show DataStatus, SessionStage, khungTamConsentVersion;
+
+export 'test_journal.dart';
+
 ReferencePack? _defaultPack;
 
 /// Gói dữ liệu đi kèm app (`assets/reference_pack.json`), đọc một lần.
 ReferencePack get testPack =>
     _defaultPack ??= ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
-/// Trạng thái app dùng nhật ký có sẵn (mặc định bản bộ nhớ) và bản giả cho mọi phần nền tảng.
-AppState testAppState({
+/// Phụ thuộc của app dùng nhật ký có sẵn (mặc định bản bộ nhớ) và bản giả cho mọi phần nền tảng.
+AppBootstrap testApp({
   ReferencePack? pack,
   JournalRepository? repo,
   FoodLibraryRepository? foodLibrary,
+  Future<FoodLibraryRepository> Function()? openFoodLibrary,
   DsldLibraryRepository? dsldLibrary,
   OcrEngine? ocrEngine,
   BarcodeService? barcodeService,
@@ -80,10 +92,11 @@ AppState testAppState({
   GoogleAuth? googleAuth,
   BackupProvider? driveBackupProvider,
   DrivePendingDeleteStore? drivePendingDeleteStore,
-}) => AppState.withRepository(
+}) => AppBootstrap.withJournal(
   pack: pack ?? testPack,
-  repo: repo ?? InMemoryJournalRepository(),
+  journal: repo ?? InMemoryJournalRepository(),
   foodLibrary: foodLibrary,
+  openFoodLibrary: openFoodLibrary,
   dsldLibrary: dsldLibrary,
   ocrEngine: ocrEngine,
   barcodeService: barcodeService,
@@ -94,41 +107,46 @@ AppState testAppState({
   drivePendingDeleteStore: drivePendingDeleteStore,
 );
 
+/// Phụ thuộc của app với CSDL mã hóa thật mở bằng [opener] (phiên bắt đầu ở trạng thái đang mở), bản giả cho phần
+/// nền tảng còn lại.
+AppBootstrap testAppWithOpener(
+  DbOpener opener, {
+  ReferencePack? pack,
+  Future<FoodLibraryRepository> Function()? openFoodLibrary,
+  NotificationScheduler? notificationScheduler,
+  BackupFileProvider? backupFileProvider,
+  GoogleAuth? googleAuth,
+  BackupProvider? driveBackupProvider,
+  DrivePendingDeleteStore? drivePendingDeleteStore,
+}) => AppBootstrap(
+  pack: pack ?? testPack,
+  journalDb: DriftJournalDbService(opener),
+  openFoodLibrary: openFoodLibrary,
+  ocrEngine: FakeOcrEngine(),
+  barcodeService: FakeBarcodeService(),
+  notificationScheduler: notificationScheduler ?? FakeNotificationScheduler(),
+  backupFileProvider: backupFileProvider ?? FakeBackupFileProvider(),
+  googleAuth: googleAuth ?? FakeGoogleAuth(),
+  driveBackupProvider: driveBackupProvider ?? FakeBackupProvider(),
+  drivePendingDeleteStore: drivePendingDeleteStore ?? InMemoryDrivePendingDeleteStore(),
+);
+
 /// Bọc [home] trong app với theme WholeWell (sáng hoặc tối) và cỡ chữ [textScale].
-Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.light, double textScale = 1.0}) {
+Widget wrapApp(AppBootstrap state, Widget home, {Brightness brightness = Brightness.light, double textScale = 1.0}) {
   return AppDependencies(
-    pack: state.pack,
-    journalDb: state.journalDb,
-    sessionRepository: state.sessionRepository,
-    viewedDay: state.viewedDay,
-    journalDayRepository: state.journalDayRepository,
-    scheduleRepository: state.scheduleRepository,
-    supplementRepository: state.supplementRepository,
-    customFoodRepository: state.customFoodRepository,
-    settingsRepository: state.settingsRepository,
-    backupRepository: state.backupRepository,
-    onboardingRepository: state.onboardingRepository,
-    foodRepository: state.foodRepository,
-    supplementDoseRepository: state.supplementDoseRepository,
-    dsldRepository: state.dsldRepository,
-    ocrEngine: state.ocrEngine,
-    barcodeService: state.barcodeService,
-    notifications: state.notificationScheduler,
-    child: AppScope(
-      state: state,
-      child: MaterialApp(
-        locale: appLocale,
-        supportedLocales: appSupportedLocales,
-        localizationsDelegates: appLocalizationsDelegates,
-        theme: buildWholeWellTheme(Brightness.light),
-        darkTheme: buildWholeWellTheme(Brightness.dark),
-        themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-        builder: (ctx, child) => MediaQuery(
-          data: MediaQuery.of(ctx).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
-        ),
-        home: home,
+    app: state,
+    child: MaterialApp(
+      locale: appLocale,
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
+      theme: buildWholeWellTheme(Brightness.light),
+      darkTheme: buildWholeWellTheme(Brightness.dark),
+      themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
+      builder: (ctx, child) => MediaQuery(
+        data: MediaQuery.of(ctx).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
       ),
+      home: home,
     ),
   );
 }
@@ -137,7 +155,7 @@ Widget wrapApp(AppState state, Widget home, {Brightness brightness = Brightness.
 /// ([expectA11yGuidelines]) cho màn đang hiện.
 Future<void> pumpApp(
   WidgetTester tester,
-  AppState state,
+  AppBootstrap state,
   Widget home, {
   Brightness brightness = Brightness.light,
   double textScale = 1.0,
@@ -149,7 +167,7 @@ Future<void> pumpApp(
   await expectA11yGuidelines(tester);
 }
 
-/// Dựng một màn đã chuyển sang MVVM (nhận ViewModel qua constructor, không cần `AppState`): theme, `locale: vi`.
+/// Dựng một màn đã chuyển sang MVVM (nhận ViewModel qua constructor, không cần cả app): theme, `locale: vi`.
 /// Với [settle] (mặc định) chờ hết hoạt ảnh rồi kiểm trợ năng.
 Future<void> pumpScreen(WidgetTester tester, Widget home, {bool settle = true}) async {
   await tester.pumpWidget(
@@ -167,24 +185,24 @@ Future<void> pumpScreen(WidgetTester tester, Widget home, {bool settle = true}) 
 }
 
 /// Dựng cả app như khi chạy thật (màn gốc do trạng thái phiên quyết định).
-Future<void> pumpWholeWellApp(WidgetTester tester, AppState state, {double? textScale}) => tester.pumpWidget(
+Future<void> pumpWholeWellApp(WidgetTester tester, AppBootstrap state, {double? textScale}) => tester.pumpWidget(
   textScale == null
-      ? WholeWellApp(state: state)
+      ? WholeWellApp(app: state)
       : MediaQuery(
           data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
-          child: WholeWellApp(state: state),
+          child: WholeWellApp(app: state),
         ),
 );
 
 /// ViewModel của tab Tôi đọc repository của [state] (như builder của route `/`); tự hủy sau test.
-MeViewModel testMeViewModel(AppState state) {
+MeViewModel testMeViewModel(AppBootstrap state) {
   final vm = MeViewModel(settings: state.settingsRepository);
   addTearDown(vm.dispose);
   return vm;
 }
 
 /// ViewModel của onboarding đọc repository của [state] (như builder của route); tự hủy sau test.
-OnboardingViewModel testOnboardingViewModel(AppState state, {bool upgrade = false}) {
+OnboardingViewModel testOnboardingViewModel(AppBootstrap state, {bool upgrade = false}) {
   final vm = OnboardingViewModel(
     onboarding: state.onboardingRepository,
     backup: state.backupRepository,
@@ -196,7 +214,7 @@ OnboardingViewModel testOnboardingViewModel(AppState state, {bool upgrade = fals
 }
 
 /// ViewModel của tab Nhật ký đọc repository của [state] (như builder của route `/`); tự hủy sau test.
-DiaryViewModel testDiaryViewModel(AppState state) {
+DiaryViewModel testDiaryViewModel(AppBootstrap state) {
   final vm = DiaryViewModel(
     viewedDay: state.viewedDay,
     journalDay: state.journalDayRepository,
@@ -209,7 +227,7 @@ DiaryViewModel testDiaryViewModel(AppState state) {
 }
 
 /// ViewModel của màn Ghi món đọc repository của [state] (như builder của route `/add-food`); tự hủy sau test.
-AddFoodViewModel testAddFoodViewModel(AppState state) {
+AddFoodViewModel testAddFoodViewModel(AppBootstrap state) {
   final vm = AddFoodViewModel(
     food: state.foodRepository,
     settings: state.settingsRepository,
@@ -222,7 +240,7 @@ AddFoodViewModel testAddFoodViewModel(AppState state) {
 
 /// Màn Chọn khẩu phần cho món thư viện ([food]) hoặc món đã lưu ([custom]), ViewModel đọc repository của [state].
 FoodPortionScreen testPortionScreen(
-  AppState state, {
+  AppBootstrap state, {
   FoodDetail? food,
   CustomFood? custom,
   required Meal initialMeal,
@@ -250,7 +268,7 @@ FoodPortionScreen testPortionScreen(
 }
 
 /// Màn Nhập theo nhãn, ViewModel đọc repository của [state].
-LabelFoodScreen testLabelFoodScreen(AppState state, {required Meal initialMeal, String? initialName}) {
+LabelFoodScreen testLabelFoodScreen(AppBootstrap state, {required Meal initialMeal, String? initialName}) {
   final vm = LabelFoodViewModel(
     food: state.foodRepository,
     settings: state.settingsRepository,
@@ -264,7 +282,7 @@ LabelFoodScreen testLabelFoodScreen(AppState state, {required Meal initialMeal, 
 }
 
 /// Màn Lần uống hôm nay, ViewModel đọc repository của [state]; [now] thay giờ hiện tại.
-TodayDosesScreen testTodayDosesScreen(AppState state, {DateTime? now}) {
+TodayDosesScreen testTodayDosesScreen(AppBootstrap state, {DateTime? now}) {
   final vm = TodayDosesViewModel(
     schedules: state.scheduleRepository,
     supplements: state.supplementRepository,
@@ -279,7 +297,7 @@ TodayDosesScreen testTodayDosesScreen(AppState state, {DateTime? now}) {
 }
 
 /// Màn Đặt lịch, ViewModel đọc repository của [state].
-EditScheduleScreen testEditScheduleScreen(AppState state, Product product, {Schedule? existing}) {
+EditScheduleScreen testEditScheduleScreen(AppBootstrap state, Product product, {Schedule? existing}) {
   final vm = EditScheduleViewModel(
     schedules: state.scheduleRepository,
     supplements: state.supplementRepository,
@@ -293,14 +311,14 @@ EditScheduleScreen testEditScheduleScreen(AppState state, Product product, {Sche
 }
 
 /// Màn Sửa món, ViewModel đọc repository của [state].
-EditFoodScreen testEditFoodScreen(AppState state, FoodEntry entry) {
+EditFoodScreen testEditFoodScreen(AppBootstrap state, FoodEntry entry) {
   final vm = EditFoodViewModel(food: state.foodRepository, settings: state.settingsRepository, entry: entry);
   addTearDown(vm.dispose);
   return EditFoodScreen(viewModel: vm);
 }
 
 /// ViewModel của tab Hôm nay, đọc repository của [state]; tự hủy sau test.
-TodayViewModel testTodayViewModel(AppState state) {
+TodayViewModel testTodayViewModel(AppBootstrap state) {
   final vm = TodayViewModel(
     viewedDay: state.viewedDay,
     journalDay: state.journalDayRepository,
@@ -316,10 +334,10 @@ TodayViewModel testTodayViewModel(AppState state) {
 }
 
 /// Tab Hôm nay trong một `Scaffold` (như trong màn chính).
-Widget testTodayScreen(AppState state) => Scaffold(body: TodayScreen(viewModel: testTodayViewModel(state)));
+Widget testTodayScreen(AppBootstrap state) => Scaffold(body: TodayScreen(viewModel: testTodayViewModel(state)));
 
 /// Màn chính với ViewModel của các tab đã chuyển sang MVVM.
-HomeScreen testHomeScreen(AppState state) => HomeScreen(
+HomeScreen testHomeScreen(AppBootstrap state) => HomeScreen(
   todayViewModel: testTodayViewModel(state),
   meViewModel: testMeViewModel(state),
   diaryViewModel: testDiaryViewModel(state),
@@ -335,7 +353,7 @@ extension OkValue<T> on Future<Result<T>> {
 }
 
 /// Màn Chi tiết chất [nutrientId], ViewModel đọc repository của [state]; tự hủy sau test.
-NutrientDetailScreen testNutrientDetailScreen(AppState state, String nutrientId) {
+NutrientDetailScreen testNutrientDetailScreen(AppBootstrap state, String nutrientId) {
   final vm = NutrientDetailViewModel(
     nutrientId: nutrientId,
     settings: state.settingsRepository,
@@ -348,7 +366,7 @@ NutrientDetailScreen testNutrientDetailScreen(AppState state, String nutrientId)
 }
 
 /// Màn Hồ sơ, ViewModel đọc repository của [state]; tự hủy sau test.
-ProfileScreen testProfileScreen(AppState state) {
+ProfileScreen testProfileScreen(AppBootstrap state) {
   final vm = ProfileViewModel(
     settings: state.settingsRepository,
     journalDay: state.journalDayRepository,
@@ -361,7 +379,7 @@ ProfileScreen testProfileScreen(AppState state) {
 }
 
 /// Màn Nhắc giờ, ViewModel đọc repository và bộ nhắc giờ của [state]; tự hủy sau test.
-NotificationSettingsScreen testNotificationSettingsScreen(AppState state) {
+NotificationSettingsScreen testNotificationSettingsScreen(AppBootstrap state) {
   final vm = NotificationSettingsViewModel(
     settings: state.settingsRepository,
     notifications: state.notificationScheduler,
@@ -371,14 +389,14 @@ NotificationSettingsScreen testNotificationSettingsScreen(AppState state) {
 }
 
 /// Màn Ghi nước, ViewModel đọc repository của [state]; tự hủy sau test.
-WaterLogScreen testWaterLogScreen(AppState state) {
+WaterLogScreen testWaterLogScreen(AppBootstrap state) {
   final vm = WaterLogViewModel(journalDay: state.journalDayRepository, viewedDay: state.viewedDay);
   addTearDown(vm.dispose);
   return WaterLogScreen(viewModel: vm);
 }
 
 /// Màn Thêm buổi tập, ViewModel đọc repository của [state]; tự hủy sau test.
-WorkoutLogScreen testWorkoutLogScreen(AppState state) {
+WorkoutLogScreen testWorkoutLogScreen(AppBootstrap state) {
   final vm = WorkoutLogViewModel(
     journalDay: state.journalDayRepository,
     viewedDay: state.viewedDay,
@@ -390,7 +408,7 @@ WorkoutLogScreen testWorkoutLogScreen(AppState state) {
 }
 
 /// Màn Thêm sản phẩm, ViewModel đọc repository và dịch vụ của [state]; tự hủy sau test.
-ScanProductScreen testScanProductScreen(AppState state) {
+ScanProductScreen testScanProductScreen(AppBootstrap state) {
   final vm = ScanProductViewModel(
     supplements: state.supplementRepository,
     dsld: state.dsldRepository,
@@ -405,7 +423,7 @@ ScanProductScreen testScanProductScreen(AppState state) {
 
 /// Màn Xác nhận thành phần với [lines]; [onConfirmed] mặc định không làm gì. Tự hủy sau test.
 ConfirmIngredientsScreen testConfirmIngredientsScreen(
-  AppState state,
+  AppBootstrap state,
   List<EditableIngredient> lines, {
   bool fromDsld = false,
   bool showAiNote = false,
@@ -423,14 +441,14 @@ ConfirmIngredientsScreen testConfirmIngredientsScreen(
 }
 
 /// Màn Thông tin sản phẩm cho sản phẩm mới (tên [name]), ViewModel đọc repository của [state].
-ProductInfoScreen testProductInfoScreen(AppState state, {String? name}) {
+ProductInfoScreen testProductInfoScreen(AppBootstrap state, {String? name}) {
   final vm = ProductInfoViewModel(supplements: state.supplementRepository, initialName: name);
   addTearDown(vm.dispose);
   return ProductInfoScreen(viewModel: vm);
 }
 
 /// ViewModel của tab Bổ sung đọc repository của [state] (như builder của route `/`); tự hủy sau test.
-SupplementsViewModel testSupplementsViewModel(AppState state) {
+SupplementsViewModel testSupplementsViewModel(AppBootstrap state) {
   final vm = SupplementsViewModel(
     supplements: state.supplementRepository,
     schedules: state.scheduleRepository,
@@ -443,7 +461,7 @@ SupplementsViewModel testSupplementsViewModel(AppState state) {
 
 /// `AppCoordinator` cho test không dựng cả app (đồng bộ nhắc giờ, vòng đời): router riêng, không gắn vào cây
 /// widget. Tự hủy sau test. Test dựng cả app thì dùng [coordinatorOf].
-AppCoordinator startTestCoordinator(AppState state, {bool Function()? atRootScreen}) {
+AppCoordinator startTestCoordinator(AppBootstrap state, {bool Function()? atRootScreen}) {
   TestWidgetsFlutterBinding.ensureInitialized();
   final router = buildAppRouter(session: state.sessionRepository);
   final c = AppCoordinator.forApp(state, router, atRootScreen: atRootScreen)..start();

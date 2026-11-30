@@ -3,11 +3,10 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
-import 'package:wholewell/data/repositories/journal_day_repository.dart';
+import 'package:wholewell/data/repositories/day_journal_data.dart';
 import 'package:wholewell/domain/use_cases/daily_report_use_case.dart';
 import 'package:wholewell/domain/use_cases/reminder_sync_use_case.dart';
 import 'package:wholewell/domain/use_cases/schedule_safety_use_case.dart';
-import 'package:wholewell/platform/notification_scheduler.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -15,14 +14,14 @@ final _now = DateTime(2026, 11, 24, 9);
 const _profile = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.active);
 
 void main() {
-  test('DailyReport: báo cáo ngày giống hệt báo cáo của DiaryController', () {
+  test('DailyReport: báo cáo ngày giống hệt báo cáo đọc thẳng từ nhật ký (readDayReport)', () {
     return withClock(Clock.fixed(_now), () async {
       final journal = InMemoryJournalRepository();
-      final state = testAppState(repo: journal);
+      final state = testApp(repo: journal);
       addTearDown(state.dispose);
       await state.start();
       await state.saveProfile(_profile);
-      await state.diary.addWater(_now, 250);
+      await state.addWater(_now, 250);
       await journal.addFood(
         FoodEntryInput(
           at: _now,
@@ -37,15 +36,14 @@ void main() {
           ],
         ),
       );
-      await state.reload();
 
       final data = await loadDayJournalData(journal, _now);
       final uc = DailyReportUseCase(testPack);
       final mine = uc.daily(_profile, data);
-      final old = state.report()!;
+      final old = (await readDayReport(journal, testPack, _now))!;
       expect(mine.ulFlags.map((f) => f.nutrientId), old.ulFlags.map((f) => f.nutrientId));
       expect(mine.ulFlags, isNotEmpty, reason: '120 µg vitamin D vượt giới hạn 100 µg');
-      expect(uc.period7(_profile, data).loggedDaysCount, state.periodReport7Days()!.loggedDaysCount);
+      expect(uc.period7(_profile, data).loggedDaysCount, 1);
     });
   });
 

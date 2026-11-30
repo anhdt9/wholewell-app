@@ -1,8 +1,8 @@
 /// Phiên CSDL: trạng thái mở, giai đoạn vào app (refactor-plan 3.2, PR 5a-2).
 ///
 /// Mở, tạo, khôi phục, xóa qua `JournalDbService`; giữ `DataStatus` và `SessionStage` (giống `AuthRepository` của
-/// Compass). Không nghe `changes`: giai đoạn chỉ đổi qua thao tác phiên (ADR 0015). `DbSessionController` cũ gọi qua
-/// repository này tới PR 6.9.
+/// Compass). Không nghe `changes`: giai đoạn chỉ đổi qua thao tác phiên (ADR 0015). `AppBootstrap` gọi qua repository
+/// này trong các bước của `SessionLifecycle`.
 library;
 
 import 'package:flutter/foundation.dart';

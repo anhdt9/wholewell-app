@@ -1,0 +1,343 @@
+/// Gốc lắp ghép duy nhất của app (PR 6.9c, refactor-plan 3.2): tạo và hủy mọi service và repository, hiện thực
+/// [SessionLifecycle] (mở, tạo, nâng cấp, khôi phục, xóa phiên dữ liệu). `main` gọi [bootstrap]; `AppDependencies`
+/// gắn phần phụ thuộc vào cây widget; test dựng bằng [AppBootstrap.withJournal] qua `test/helpers/pump_app.dart`.
+library;
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io' show File;
+
+import 'package:clock/clock.dart';
+import 'package:dsld_library/dsld_library.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:food_library/food_library.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../data/repositories/backup_repository.dart';
+import '../data/repositories/custom_food_repository.dart';
+import '../data/repositories/dsld_repository.dart';
+import '../data/repositories/food_repository.dart';
+import '../data/repositories/journal_day_repository.dart';
+import '../data/repositories/onboarding_repository.dart';
+import '../data/repositories/schedule_repository.dart';
+import '../data/repositories/session_repository.dart';
+import '../data/repositories/settings_repository.dart';
+import '../data/repositories/supplement_dose_repository.dart';
+import '../data/repositories/supplement_repository.dart';
+import '../data/repositories/viewed_day_repository.dart';
+import '../data/services/barcode_service.dart';
+import '../data/services/drive_service.dart';
+import '../data/services/dsld_library_service.dart';
+import '../data/services/food_library_service.dart';
+import '../data/services/journal_db_service.dart';
+import '../data/services/library_isolates.dart';
+import '../data/services/session_lifecycle.dart';
+import '../platform/android_db_key_store.dart';
+import '../platform/backup_provider.dart';
+import '../platform/bundled_db_asset_store.dart';
+import '../platform/google_drive_backup.dart';
+import '../platform/label_scanner.dart';
+import '../platform/notification_scheduler.dart';
+import '../platform/perf_probe.dart';
+
+/// Đọc gói dữ liệu, chọn phần nền tảng (Android: kho khóa, thư viện ở isolate nền, Google Drive) rồi lắp app.
+Future<AppBootstrap> bootstrap() async {
+  final pack = ReferencePack.fromJsonString(await rootBundle.loadString('assets/reference_pack.json'));
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+    // iOS (Keychain, Application Support) làm khi có bản iOS.
+    return AppBootstrap.unsupportedPlatform(pack: pack);
+  }
+  final foodManifest = await _manifest('assets/food_library_manifest.json');
+  final dsldManifest = await _manifest('assets/dsld_library_manifest.json');
+  // Android: filesDir (không vào sao lưu tự động, xem AndroidManifest).
+  final dir = await getApplicationSupportDirectory();
+  const serverClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue: '387812227388-frfaonnafq9mrct4pcr12pau2vpbpli5.apps.googleusercontent.com',
+  );
+  final googleAuth = GoogleSignInAuth(serverClientId: serverClientId.isEmpty ? null : serverClientId);
+  return AppBootstrap(
+    pack: pack,
+    journalDb: DriftJournalDbService(DbOpener(files: DbFiles(dir), keys: const AndroidDbKeyStore())),
+    openFoodLibrary: () => IsolateFoodLibraryRepository.open(
+      store: BundledDbAssetStore.foodLibrary(supportDir: dir),
+      libraryVersion: foodManifest['libraryVersion'] as String,
+      expectedSha256: foodManifest['sha256'] as String,
+    ),
+    openDsldLibrary: () => IsolateDsldLibraryRepository.open(
+      store: BundledDbAssetStore.dsldLibrary(supportDir: dir),
+      libraryVersion: dsldManifest['libraryVersion'] as String,
+      expectedSha256: dsldManifest['dbSha256'] as String,
+    ),
+    ocrEngine: MlKitOcrEngine(),
+    barcodeService: const MobileScannerBarcodeService(),
+    notificationScheduler: AndroidNotificationScheduler(),
+    backupFileProvider: const AndroidBackupFileProvider(),
+    googleAuth: googleAuth,
+    driveBackupProvider: GoogleDriveBackupProvider(auth: googleAuth),
+    drivePendingDeleteStore: FileDrivePendingDeleteStore(File('${dir.path}/drive_pending_delete.json')),
+  );
+}
+
+Future<Map<String, dynamic>> _manifest(String asset) async =>
+    jsonDecode(await rootBundle.loadString(asset)) as Map<String, dynamic>;
+
+class AppBootstrap implements SessionLifecycle {
+  AppBootstrap({
+    required this.pack,
+    required this.journalDb,
+    DataStatus? initialStatus,
+    Future<FoodLibraryRepository> Function()? openFoodLibrary,
+    FoodLibraryRepository? foodLibrary,
+    Future<DsldLibraryRepository> Function()? openDsldLibrary,
+    DsldLibraryRepository? dsldLibrary,
+    required this.ocrEngine,
+    required this.barcodeService,
+    required this.notificationScheduler,
+    required BackupFileProvider backupFileProvider,
+    required GoogleAuth googleAuth,
+    required BackupProvider driveBackupProvider,
+    required DrivePendingDeleteStore drivePendingDeleteStore,
+  }) : _openFoodLibrary = openFoodLibrary,
+       _openDsldLibrary = openDsldLibrary,
+       _backupFiles = backupFileProvider,
+       sessionRepository = JournalSessionRepository(journalDb, initialStatus: initialStatus),
+       foodLibraryService = FoodLibraryService(library: foodLibrary),
+       dsld = DsldLibraryService(library: dsldLibrary),
+       drive = DriveService(auth: googleAuth, backups: driveBackupProvider, pending: drivePendingDeleteStore);
+
+  /// Nhật ký có sẵn (mặc định bản bộ nhớ), phiên đã sẵn sàng, bản giả cho mọi phần nền tảng (test).
+  factory AppBootstrap.withJournal({
+    required ReferencePack pack,
+    required JournalRepository journal,
+    FoodLibraryRepository? foodLibrary,
+    Future<FoodLibraryRepository> Function()? openFoodLibrary,
+    DsldLibraryRepository? dsldLibrary,
+    OcrEngine? ocrEngine,
+    BarcodeService? barcodeService,
+    NotificationScheduler? notificationScheduler,
+    BackupFileProvider? backupFileProvider,
+    GoogleAuth? googleAuth,
+    BackupProvider? driveBackupProvider,
+    DrivePendingDeleteStore? drivePendingDeleteStore,
+  }) => AppBootstrap(
+    pack: pack,
+    journalDb: MemoryJournalDbService(journal),
+    initialStatus: DataStatus.ready,
+    foodLibrary: foodLibrary,
+    openFoodLibrary: openFoodLibrary,
+    dsldLibrary: dsldLibrary,
+    ocrEngine: ocrEngine ?? FakeOcrEngine(),
+    barcodeService: barcodeService ?? FakeBarcodeService(),
+    notificationScheduler: notificationScheduler ?? FakeNotificationScheduler(),
+    backupFileProvider: backupFileProvider ?? FakeBackupFileProvider(),
+    googleAuth: googleAuth ?? FakeGoogleAuth(),
+    driveBackupProvider: driveBackupProvider ?? FakeBackupProvider(),
+    drivePendingDeleteStore: drivePendingDeleteStore ?? InMemoryDrivePendingDeleteStore(),
+  );
+
+  /// Nền tảng chưa có kho khóa: không mở, không ghi gì.
+  factory AppBootstrap.unsupportedPlatform({required ReferencePack pack}) => AppBootstrap(
+    pack: pack,
+    journalDb: MemoryJournalDbService(),
+    initialStatus: DataStatus.unsupportedPlatform,
+    ocrEngine: FakeOcrEngine(),
+    barcodeService: FakeBarcodeService(),
+    notificationScheduler: FakeNotificationScheduler(),
+    backupFileProvider: FakeBackupFileProvider(),
+    googleAuth: FakeGoogleAuth(),
+    driveBackupProvider: FakeBackupProvider(),
+    drivePendingDeleteStore: InMemoryDrivePendingDeleteStore(),
+  );
+
+  /// Gói dữ liệu đi kèm bản cài (chỉ đọc).
+  final ReferencePack pack;
+
+  // ---- Service ----
+
+  /// Kết nối CSDL mã hóa và stream `changes` cố định.
+  final JournalDbService journalDb;
+  final FoodLibraryService foodLibraryService;
+
+  /// Thư viện nhãn DSLD đã mở.
+  final DsldLibraryService dsld;
+
+  /// Tài khoản Google Drive và cờ chờ xóa.
+  final DriveService drive;
+  final OcrEngine ocrEngine;
+  final BarcodeService barcodeService;
+  final NotificationScheduler notificationScheduler;
+  final BackupFileProvider _backupFiles;
+  final Future<FoodLibraryRepository> Function()? _openFoodLibrary;
+  final Future<DsldLibraryRepository> Function()? _openDsldLibrary;
+  Future<void>? _foodOpen;
+
+  // ---- Repository ----
+
+  final JournalSessionRepository sessionRepository;
+  final InMemoryViewedDayRepository viewedDay = InMemoryViewedDayRepository();
+  late final JournalDayRepository journalDayRepository = CachedJournalDayRepository(journalDb);
+  late final ScheduleRepository scheduleRepository = CachedScheduleRepository(journalDb);
+  late final SupplementRepository supplementRepository = CachedSupplementRepository(journalDb);
+  late final CustomFoodRepository customFoodRepository = CachedCustomFoodRepository(journalDb);
+  late final SettingsRepository settingsRepository = CachedSettingsRepository(journalDb);
+  late final BackupRepository backupRepository = JournalBackupRepository(
+    db: journalDb,
+    files: _backupFiles,
+    drive: drive,
+    lifecycle: this,
+  );
+  late final OnboardingRepository onboardingRepository = JournalOnboardingRepository(
+    db: journalDb,
+    drive: drive,
+    lifecycle: this,
+    minProfileAge: pack.minProfileAge,
+  );
+  late final FoodRepository foodRepository = JournalFoodRepository(
+    db: journalDb,
+    library: foodLibraryService,
+    pack: pack,
+  );
+  late final SupplementDoseRepository supplementDoseRepository = JournalSupplementDoseRepository(
+    db: journalDb,
+    pack: pack,
+  );
+  late final DsldRepository dsldRepository = LibraryDsldRepository(dsld);
+
+  /// Sao lưu với tham số Argon2id riêng (test dùng tham số nhẹ).
+  @visibleForTesting
+  JournalBackupRepository backupRepositoryWith({
+    required int memoryKiB,
+    required int iterations,
+    required int parallelism,
+  }) => JournalBackupRepository(
+    db: journalDb,
+    files: _backupFiles,
+    drive: drive,
+    lifecycle: this,
+    memoryKiB: memoryKiB,
+    iterations: iterations,
+    parallelism: parallelism,
+  );
+
+  // ---- SessionLifecycle ----
+
+  /// `AppCoordinator` nghe để đồng bộ nhắc giờ và lấy thao tác thông báo đang chờ.
+  @override
+  final ValueNotifier<int> journalLoads = ValueNotifier<int>(0);
+
+  @override
+  Future<void> start() async {
+    await PerfProbe.step('session_start', () async {
+      await sessionRepository.start(
+        onReady: () async {
+          PerfProbe.mark('db_open');
+          await _onJournalReady();
+          if (sessionRepository.stage == SessionStage.ready) PerfProbe.markTodayReadyAfterNextFrame();
+        },
+      );
+    });
+    await drive.checkState();
+  }
+
+  @override
+  Future<bool> createForConsent(ConsentInput input) async {
+    try {
+      final created = await sessionRepository.ensureCreatedForConsent(input, onAlreadyExists: start);
+      if (!created) return false;
+      await _onJournalReady();
+      return true;
+    } on StorageFullException {
+      return false;
+    } on JournalStorageException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> upgradeConsent({required int ageYears, required bool caution}) async {
+    try {
+      if (!await sessionRepository.upgradeHealthConsent(ageYears: ageYears, caution: caution)) return false;
+      await _onJournalReady();
+      return true;
+    } on StorageFullException {
+      return false;
+    } on JournalStorageException {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> completeOnboarding() async {
+    sessionRepository.setStage(SessionStage.ready);
+    await checkAgeBump();
+  }
+
+  @override
+  Future<RestoreOutcome> restore(Uint8List bytes, String secret) =>
+      sessionRepository.restoreFromBackup(backupBytes: bytes, secret: secret, onRestored: _onJournalReady);
+
+  /// Ghi tuổi mới và dòng báo khi đủ 12 tháng; repository có cache tự đọc lại qua `changes`.
+  @override
+  Future<void> checkAgeBump() async {
+    final journal = journalDb.journal;
+    if (journal == null || sessionRepository.stage != SessionStage.ready) return;
+    try {
+      await journal.bumpAgeIfDue(clock.now());
+    } on JournalStorageException {
+      // Không chặn mở app nếu kiểm tra tự tăng tuổi lỗi tạm.
+    } on StorageFullException {
+      // Không chặn mở app nếu đầy bộ nhớ khi tự tăng tuổi.
+    }
+  }
+
+  @override
+  Future<void> clear() async {
+    await notificationScheduler.syncSchedules(const []);
+    await sessionRepository.startOver(onCleared: () {});
+  }
+
+  /// Nhật ký vừa gắn (mở app, đồng ý lần đầu, nâng cấp, khôi phục): tự tăng tuổi, mở thư viện ở isolate nền (màn
+  /// Hôm nay không chờ, chủ dự án duyệt 29/11/2026), báo `AppCoordinator`.
+  Future<void> _onJournalReady() async {
+    await checkAgeBump();
+    _openLibraries();
+    journalLoads.value++;
+  }
+
+  void _openLibraries() {
+    final openFood = _openFoodLibrary;
+    if (openFood != null && _foodOpen == null && foodLibraryService.library == null && !foodLibraryService.broken) {
+      final opening = _foodOpen = PerfProbe.step('food_library', () async {
+        try {
+          foodLibraryService.attach(await openFood());
+        } on Object {
+          // Sai mã băm (`FoodLibraryIntegrityException`) hay lỗi mở khác: chỉ còn nhập theo nhãn.
+          foodLibraryService.attach(null, broken: true);
+        }
+      });
+      foodLibraryService.opening(opening);
+    }
+    final openDsld = _openDsldLibrary;
+    if (openDsld != null) unawaited(PerfProbe.step('dsld_library', () => dsld.ensureOpen(openDsld)));
+  }
+
+  void dispose() {
+    dsld.dispose();
+    drive.dispose();
+    foodLibraryService.dispose();
+    unawaited(notificationScheduler.dispose());
+    sessionRepository.dispose();
+    viewedDay.dispose();
+    unawaited(journalDayRepository.dispose());
+    unawaited(scheduleRepository.dispose());
+    unawaited(supplementRepository.dispose());
+    unawaited(customFoodRepository.dispose());
+    unawaited(settingsRepository.dispose());
+    unawaited(journalDb.dispose());
+    journalLoads.dispose();
+  }
+}

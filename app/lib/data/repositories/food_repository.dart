@@ -1,6 +1,6 @@
 /// Món ăn: thư viện món (isolate nền), món tự lưu, món gần đây, ghi và xóa món (PR 6.5).
 ///
-/// Bản thật `JournalFoodRepository` (PR 6.9a) thay lớp chuyển tiếp `AppStateFoodRepository`.
+/// Bản thật `JournalFoodRepository` (PR 6.9a).
 library;
 
 import 'package:app_core/app_core.dart';

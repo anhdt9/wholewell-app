@@ -1,8 +1,8 @@
 /// Các bước đổi phiên dữ liệu (mở, tạo, nâng cấp, khôi phục, xóa) mà repository và `AppCoordinator` cần gọi (PR 6.9b).
 ///
 /// Mỗi bước đổi trạng thái của `SessionRepository` rồi nạp lại phần phụ thuộc (tự tăng tuổi, thư viện, nhật ký), nên
-/// repository sao lưu và onboarding đi qua đây thay vì import `SessionRepository`. Tới PR 6.9c, `AppState` hiện thực
-/// interface này (nó còn giữ `DiaryController` cần nạp lại); sau đó `bootstrap` hiện thực.
+/// repository sao lưu và onboarding đi qua đây thay vì import `SessionRepository`. `AppBootstrap`
+/// (`config/bootstrap.dart`) hiện thực interface này.
 library;
 
 import 'package:flutter/foundation.dart';

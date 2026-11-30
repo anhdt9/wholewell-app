@@ -127,6 +127,20 @@ class TodayViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Lần đọc nhật ký, cài đặt hoặc lịch gần nhất lỗi (số cũ giữ nguyên trên màn).
+  bool get readFailed => _journal?.error != null || _settings.error != null || _schedules?.error != null;
+
+  /// Đọc lại nhật ký, cài đặt và lịch sau lỗi đọc ("Thử lại").
+  Future<void> retryRead() async {
+    for (final h in <CacheHandle<Object?>?>[_journal, _settings, _schedules]) {
+      try {
+        await h?.refresh();
+      } on Exception {
+        // Lỗi giữ trong [readFailed].
+      }
+    }
+  }
+
   DayJournalData get _data => _journal?.value ?? DayJournalData.empty;
   SettingsData get _s => _settings.value;
   List<Schedule> get _daySchedules => _schedules?.value.schedules ?? const [];

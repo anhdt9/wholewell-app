@@ -7,16 +7,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wholewell/state/app_state.dart';
+import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
 import 'package:wholewell/domain/models/editable_ingredient.dart';
 
 import 'helpers/pump_app.dart';
 
+import 'package:wholewell/domain/label_food_builder.dart';
+import 'package:wholewell/domain/label_unit_text.dart';
+import 'package:wholewell/domain/supplement_ingredient_helper.dart';
+import 'package:wholewell/domain/supplement_label_parser.dart';
+
 final _packJson = File('assets/reference_pack.json').readAsStringSync();
 final _pack = ReferencePack.fromJsonString(_packJson);
 
-Future<AppState> _readyState() async {
+Future<AppBootstrap> _readyState() async {
   final repo = InMemoryJournalRepository();
   await repo.saveProfileWithCaution(
     const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.inactive),
@@ -24,7 +29,7 @@ Future<AppState> _readyState() async {
   );
   await repo.saveHideCalories(false);
   await repo.saveOnboardingStep(OnboardingStep.done);
-  final state = testAppState(pack: _pack, repo: repo);
+  final state = testApp(pack: _pack, repo: repo);
   await state.start();
   return state;
 }
@@ -380,14 +385,13 @@ void main() {
       lines: const [CustomFoodLine(nutrientId: 'vitC', labelAmount: 60, labelUnit: 'milli', source: IntakeSource.food)],
     );
 
-    test('ghi món đã lưu hỏng báo đúng lời, không bật cờ "Thử lại"', () async {
+    test('ghi món đã lưu hỏng báo đúng lời', () async {
       final state = await _readyState();
       final fb = await state.foodRepository
           .recordCustomFood(corrupt, usedQty: 1, meal: Meal.breakfast, at: DateTime(2026, 11, 28, 8))
           .ok;
       expect(fb.failed, isTrue);
       expect(fb.summaryText, 'Không đọc được số liệu của món đã lưu này. Hãy nhập lại món theo nhãn.');
-      expect(state.saveFailed, isFalse);
     });
 
     test('mọi đơn vị lưu ra đọc lại được; chữ lạ thì báo lỗi, không đoán mg', () {
