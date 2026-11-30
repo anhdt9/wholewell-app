@@ -411,6 +411,27 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thẻ Đường bổ sung: bỏ phần trăm năng lượng ("~0%"), chỉ còn "{x} g hôm nay".
     - Đường bổ sung tính từ mọi nguồn: sản phẩm bổ sung khai được "Đường bổ sung (g)" (nhập tay, đọc nhãn, DSLD "Added Sugars"); cộng vào tổng trong ngày, không vào giới hạn mỗi bữa.
 
+## Việc để sau (chủ dự án ghi khi dùng thử bản dev, 30/11/2026)
+
+Mỗi việc khi làm cần đặc tả và thiết kế (trừ khi chỉ là sửa lỗi nhỏ không đổi giao diện).
+
+- **Bố cục màn Ghi nước** (`app/lib/ui/log/widgets/water_log_screen.dart`):
+  - nút Lưu nằm ngay dưới các ô, nửa dưới màn trống; cân nhắc ghim nút ở đáy;
+  - ba nút chọn nhanh 150/250/500 ml chưa giãn đều, lề chưa khớp với ô "Số khác";
+  - dòng "Đang ghi cho {ngày}" và nhãn "Chọn nhanh" chưa rõ thứ bậc.
+
+  Từ PR #98, ghi nước luôn đi qua màn này. (Trước ghi ở issue #99, đã đóng.)
+- **Chi tiết chất, phần "Đóng góp hôm nay":**
+  - mỗi lần uống một dòng (vd. kẽm 6 dòng giống hệt nhau); hướng sửa: gộp theo sản phẩm hoặc món ("Sản phẩm X · 3 lần · 45 mg"), chạm để xem từng lần, sắp theo lượng góp;
+  - tên rỗng thì lấy tên sản phẩm theo `productId` thay cho "Bổ sung";
+  - bỏ đường kẻ giữa các dòng; giữ phân biệt tính/không tính vào giới hạn.
+
+  (Trước ghi ở issue #100, đã đóng.)
+- **Khẩu phần món USDA hiện "1 1 (cup)", "1 1 (fruit without refuse)":** đơn vị lưu là nhãn khẩu phần đã có số (`FoodPortionViewModel.unitLabel`).
+- **Florua, clorua hiện "0 / … · 0%"** khi thư viện món không có số liệu chất đó; nên ghi "chưa có số liệu".
+- **Hiệu năng với dữ liệu lớn:** lần đầu chuyển tab có một khung tới 41 ms; lùi ngày ở Hôm nay, Nhật ký có 1–2 khung 11–15 ms mỗi lần (status.md, mục 69).
+- **Đường bổ sung từ thực phẩm bổ sung theo bữa:** đợt sửa lỗi 1 chỉ cộng vào tổng trong ngày. Muốn tính vào giới hạn 10 g mỗi bữa thì cần quy tắc gán lần uống vào bữa theo giờ; nguồn không nói rõ, chủ dự án quyết trước.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.
