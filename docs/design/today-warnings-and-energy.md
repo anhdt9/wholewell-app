@@ -131,6 +131,19 @@ Trước (ba thanh khoảng) → sau (một thanh chồng):
 - Ba đoạn khác màu và khác mật độ (đặc, sọc, chấm) để không chỉ dùng màu; chú thích ngay dưới thanh.
 - Ngoài khoảng: dòng đổi thành "thấp hơn khoảng" hoặc "cao hơn khoảng" kèm biểu tượng ⓘ nhỏ; chữ trung tính.
 
+### Tiêu đề vi chất
+
+```
+Trước                                  Sau
+Vitamin và khoáng chất                 Vitamin và khoáng chất
+% so với mức khuyến nghị hằng ngày.    [Tất cả] [Có bổ sung] …
+"ước tính" là chất chưa có mức
+khuyến nghị chính thức.
+[Tất cả] [Có bổ sung] …
+```
+
+- Bỏ dòng chú thích (cả chế độ thận trọng). Nhãn "(ước tính)" cạnh tên chất giữ nguyên; giải thích ở Chi tiết chất.
+
 ## Trạng thái
 
 | Thẻ | Trống | Đang xử lý | Lỗi | Cảnh báo |

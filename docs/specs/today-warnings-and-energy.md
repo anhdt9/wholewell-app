@@ -68,6 +68,11 @@ Không thêm số hay quy tắc mới. Cờ vượt giới hạn giữ nguồn h
 - Trình đọc màn hình: một nhãn cho cả thanh "Năng lượng đến từ: đạm 21%, béo 31%, bột đường 48%", và nhãn từng dòng.
 - `TargetRangeBar` còn dùng ở chỗ khác thì giữ; không dùng nữa thì xóa khỏi `design_system`.
 
+### 5. Bỏ dòng chú thích dưới tiêu đề vi chất
+
+- Bỏ dòng "% so với mức khuyến nghị hằng ngày. "ước tính" là chất chưa có mức khuyến nghị chính thức." dưới tiêu đề "Vitamin và khoáng chất" ở Hôm nay (chuỗi `nutrientsSubtitle` và bản chế độ thận trọng `nutrientsSubtitleCaution`; xóa khỏi ARB nếu không còn chỗ dùng).
+- Ý nghĩa "ước tính" vẫn có ở Chi tiết chất (`nutrientEstimateNote`); nhãn "(ước tính)" cạnh tên chất giữ nguyên.
+
 ### Lỗi và biên
 
 - Chất có cờ của cả ngày và lịch với cùng lượng: chọn `daily` (thứ tự ưu tiên ở trên).
@@ -86,6 +91,7 @@ Không thêm số hay quy tắc mới. Cờ vượt giới hạn giữ nguồn h
 - [ ] "Đã hiểu" thu gọn thành một dòng; lịch đổi thì mở lại (giữ test cũ).
 - [ ] Vòng năng lượng: 150% vẽ vòng thứ hai 50% màu trung tính, có dòng "Hơn mục tiêu {x} kcal"; 100% không có; ẩn số calo không hiện (test widget, golden).
 - [ ] Tỷ lệ: một thanh chồng ba đoạn đúng % (test widget, golden); dòng chữ ghi khoảng và "trong khoảng / thấp hơn khoảng / cao hơn khoảng" đúng với số của `DailyReport` (test); trình đọc màn hình đọc đủ ba nhóm (test trợ năng).
+- [ ] Hôm nay không còn dòng chú thích dưới "Vitamin và khoáng chất", ở cả chế độ thường và thận trọng; Chi tiết chất của chất ước tính vẫn có câu giải thích (test màn).
 - [ ] Không đổi kết quả engine: fixtures và test engine giữ nguyên.
 
 ## Ngoài phạm vi
@@ -99,3 +105,5 @@ Không thêm số hay quy tắc mới. Cờ vượt giới hạn giữ nguồn h
 1. **"Hàm lượng cao nhất trong lịch sử uống":** đặc tả này hiểu là lượng cao nhất trong các cờ đang có của chất (hôm nay, trung bình 7 ngày, theo lịch). Cách khác là ngày cao nhất trong toàn bộ nhật ký; không chọn vì khi đó cảnh báo không bao giờ tắt sau một ngày vượt, và giới hạn an toàn là lượng mỗi ngày. Chủ dự án xác nhận khi duyệt.
 2. **Tỷ lệ đạm, béo, bột đường:** đề xuất thanh chồng; cách khác là giữ ba thanh nhưng thêm thước 0 / 50 / 100% và chữ "% năng lượng". Chủ dự án chọn khi duyệt.
 3. **Màu phần vượt năng lượng:** đề xuất màu trung tính khác (tertiary) cộng dòng chữ, đúng nguyên tắc "không màu đỏ cho ăn nhiều". Nếu chủ dự án muốn màu cảnh báo (hổ phách hay đỏ) thì cần đổi nguyên tắc ở `visual-refresh.md` và `README.md` của thiết kế.
+4. **Tên nhóm "bột đường":** chủ dự án muốn đổi thành "đường". Đề xuất "chất bột đường" (tên chuẩn, gồm cả tinh bột), vì "đường" sai nghĩa (carbohydrate gồm tinh bột, chất xơ) và dễ lẫn với thẻ "Đường bổ sung". Cách khác: "tinh bột và đường", "carb". Chờ chủ dự án chọn; đổi ở mọi chỗ trong ARB.
+5. **Đường bổ sung theo ngày thay theo bữa:** chuẩn được dùng (Dietary Guidelines 2025–2030) chỉ có 10 g mỗi bữa; AGENTS.md ghi không có giới hạn theo ngày. Hướng đề xuất: giữ theo bữa, đổi cách hiện (tổng ngày nổi bật, gom các bữa vượt thành một dòng). Đổi sang giới hạn ngày cần chủ dự án đảo quyết định và chọn nguồn. Chờ chủ dự án chọn.
