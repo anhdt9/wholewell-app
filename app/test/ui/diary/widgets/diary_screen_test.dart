@@ -10,13 +10,14 @@ import '../../../../testing/fakes/fake_food_repository.dart';
 import '../../../../testing/fakes/fake_journal_day_repository.dart';
 import '../../../../testing/fakes/fake_settings_repository.dart';
 import '../../../helpers/pump_app.dart';
-import '../view_models/diary_view_model_test.dart' show data, dose;
+import '../view_models/diary_view_model_test.dart' show dose, seed;
 
 final _day = DateTime(2026, 11, 29);
 
 void main() {
   testWidgets('nước và bổ sung của ngày; lọc Nước; xóa lỗi thì mục hiện lại và báo snack', (tester) async {
-    final journal = FakeJournalDayRepository()..setDay(_day, data(doses: [dose(1)]));
+    final journal = FakeJournalDayRepository();
+    seed(journal, doses: [dose(1)]);
     final vm = DiaryViewModel(
       viewedDay: InMemoryViewedDayRepository(initialDay: _day),
       journalDay: journal,
@@ -46,7 +47,7 @@ void main() {
     expect(find.text('Kẽm 1'), findsNothing);
     expect(find.text('250 ml'), findsOneWidget);
 
-    journal.setDay(_day, data(waters: const []));
+    journal.setWater(_day, const []);
     await tester.pump();
     expect(find.text('Chưa ghi nước trong ngày này.'), findsOneWidget);
   });

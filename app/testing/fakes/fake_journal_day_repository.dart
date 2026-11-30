@@ -4,12 +4,15 @@ library;
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart' show WorkoutEntry;
+import 'package:journal_db/models.dart' show WaterRecord;
 import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
 
 class FakeJournalDayRepository implements JournalDayRepository {
   final _byDay = <DateTime, DayJournalData>{};
-  final _handles = <_FakeHandle>[];
+  final _waterByDay = <DateTime, List<WaterRecord>>{};
+  final _handles = <_FakeHandle<DayJournalData>>[];
+  final _waterHandles = <_FakeHandle<List<WaterRecord>>>[];
 
   /// Lỗi trả cho lần xóa kế tiếp (null: xóa được).
   Exception? nextDeleteError;
@@ -33,10 +36,31 @@ class FakeJournalDayRepository implements JournalDayRepository {
     }
   }
 
+  /// Đặt nước của [day] như khi bảng nước bị ghi; chỉ báo người nghe nước của ngày đó.
+  void setWater(DateTime day, List<WaterRecord> waters) {
+    final d = _dateOnly(day);
+    _waterByDay[d] = waters;
+    for (final h in _waterHandles.toList()) {
+      if (h.day == d) h.onChange();
+    }
+  }
+
   @override
   CacheHandle<DayJournalData> watchDay(DateTime day, VoidCallback onChange) {
-    final h = _FakeHandle(this, _dateOnly(day), onChange);
+    final h = _FakeHandle<DayJournalData>(_handles, _dateOnly(day), onChange, dataOf);
     _handles.add(h);
+    return h;
+  }
+
+  @override
+  CacheHandle<List<WaterRecord>> watchWater(DateTime day, VoidCallback onChange) {
+    final h = _FakeHandle<List<WaterRecord>>(
+      _waterHandles,
+      _dateOnly(day),
+      onChange,
+      (d) => _waterByDay[_dateOnly(d)] ?? const [],
+    );
+    _waterHandles.add(h);
     return h;
   }
 
@@ -52,7 +76,6 @@ class FakeJournalDayRepository implements JournalDayRepository {
           if (x.id != id) x,
       ],
       workouts: d.workouts,
-      waters: d.waters,
       last7: d.last7,
       workouts7: d.workouts7,
     );
@@ -67,7 +90,6 @@ class FakeJournalDayRepository implements JournalDayRepository {
         for (final x in d.workouts)
           if (x.id != id) x,
       ],
-      waters: d.waters,
       last7: d.last7,
       workouts7: d.workouts7,
     );
@@ -131,18 +153,22 @@ class FakeJournalDayRepository implements JournalDayRepository {
   }
 
   @override
-  Future<void> dispose() async => _handles.clear();
+  Future<void> dispose() async {
+    _handles.clear();
+    _waterHandles.clear();
+  }
 }
 
-class _FakeHandle implements CacheHandle<DayJournalData> {
-  _FakeHandle(this._repo, this.day, this.onChange);
+class _FakeHandle<V> implements CacheHandle<V> {
+  _FakeHandle(this._owner, this.day, this.onChange, this._read);
 
-  final FakeJournalDayRepository _repo;
+  final List<_FakeHandle<V>> _owner;
   final DateTime day;
   final VoidCallback onChange;
+  final V Function(DateTime day) _read;
 
   @override
-  DayJournalData get value => _repo.dataOf(day);
+  V get value => _read(day);
 
   @override
   bool get loaded => true;
@@ -151,8 +177,8 @@ class _FakeHandle implements CacheHandle<DayJournalData> {
   Object? get error => null;
 
   @override
-  Future<DayJournalData> refresh() async => value;
+  Future<V> refresh() async => value;
 
   @override
-  void cancel() => _repo._handles.remove(this);
+  void cancel() => _owner.remove(this);
 }

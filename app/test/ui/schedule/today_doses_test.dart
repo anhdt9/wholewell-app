@@ -105,10 +105,7 @@ void main() {
       lines: const [],
       deductions: const [],
     );
-    f.journalDay.setDay(
-      _now,
-      DayJournalData(foods: [], doses: [dose], workouts: [], waters: [], last7: [], workouts7: []),
-    );
+    f.journalDay.setDay(_now, DayJournalData(foods: [], doses: [dose], workouts: [], last7: [], workouts7: []));
 
     final vm = f.todayDoses();
     expect(vm.times, [8 * 60, 21 * 60]);

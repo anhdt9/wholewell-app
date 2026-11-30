@@ -1,8 +1,9 @@
 /// ViewModel của tab Hôm nay và nút đổi ngày của màn chính (PR 6.8d).
 ///
 /// Nghe nhật ký và lịch của ngày đang xem, danh mục bổ sung, cài đặt, trạng thái Drive. Báo cáo ngày tính lại khi
-/// cache đổi. Phần theo lịch (cờ vượt giới hạn theo lịch, câu nhắc lịch, lần uống kế tiếp, "Bạn có biết") chỉ có khi
-/// đang xem hôm nay.
+/// cache đổi. Nước có kênh báo riêng (`waterChanges`, PR 7): ghi nước chỉ dựng lại thẻ Nước, không tính lại báo cáo.
+/// Phần theo lịch (cờ vượt giới hạn theo lịch, câu nhắc lịch, lần uống kế tiếp, "Bạn có biết") chỉ có khi đang xem
+/// hôm nay.
 library;
 
 import 'dart:async';
@@ -81,8 +82,14 @@ class TodayViewModel extends ChangeNotifier {
   late final CacheHandle<SettingsData> _settings;
   late final CacheHandle<SupplementCatalog> _catalog;
   CacheHandle<DayJournalData>? _journal;
+  CacheHandle<List<WaterRecord>>? _water;
   CacheHandle<ScheduleDay>? _schedules;
+  final _waterChanges = _Notifier();
+  bool _hadWater = false;
   bool _disposed = false;
+
+  /// Báo khi nước của ngày đang xem hoặc lượng của nút nhanh đổi (thẻ Nước nghe riêng).
+  Listenable get waterChanges => _waterChanges;
 
   DailyReport? _report;
   bool _reportFresh = false;
@@ -91,11 +98,14 @@ class TodayViewModel extends ChangeNotifier {
 
   void _watchDay() {
     _journal?.cancel();
+    _water?.cancel();
     _schedules?.cancel();
     final day = _viewedDay.day;
-    _journal = _journalDay.watchDay(day, _onJournal);
+    _journal = _journalDay.watchDay(day, _changed);
+    _water = _journalDay.watchWater(day, _onWater);
     _schedules = _scheduleRepo.watchDay(dayKey(day), _changed);
     _reportFresh = false;
+    _hadWater = hasWater;
     unawaited(_readLastWater());
   }
 
@@ -104,9 +114,15 @@ class TodayViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _onJournal() {
+  /// Nước đổi: chỉ báo thẻ Nước; báo cả màn khi ngày vừa có hoặc hết nước (thẻ gợi ý khi chưa ghi gì).
+  void _onWater() {
     unawaited(_readLastWater());
-    _changed();
+    _waterChanges.notify();
+    final has = hasWater;
+    if (has != _hadWater) {
+      _hadWater = has;
+      notifyListeners();
+    }
   }
 
   void _changed() {
@@ -124,15 +140,16 @@ class TodayViewModel extends ChangeNotifier {
     };
     if (ml == _lastWaterMl) return;
     _lastWaterMl = ml;
-    notifyListeners();
+    _waterChanges.notify();
   }
 
   /// Lần đọc nhật ký, cài đặt hoặc lịch gần nhất lỗi (số cũ giữ nguyên trên màn).
-  bool get readFailed => _journal?.error != null || _settings.error != null || _schedules?.error != null;
+  bool get readFailed =>
+      _journal?.error != null || _water?.error != null || _settings.error != null || _schedules?.error != null;
 
   /// Đọc lại nhật ký, cài đặt và lịch sau lỗi đọc ("Thử lại").
   Future<void> retryRead() async {
-    for (final h in <CacheHandle<Object?>?>[_journal, _settings, _schedules]) {
+    for (final h in <CacheHandle<Object?>?>[_journal, _water, _settings, _schedules]) {
       try {
         await h?.refresh();
       } on Exception {
@@ -188,8 +205,9 @@ class TodayViewModel extends ChangeNotifier {
   bool get hasIntake => _data.foods.isNotEmpty || _data.doses.isNotEmpty;
   bool get hasDoses => _data.doses.isNotEmpty;
   bool get hasWorkouts => _data.workouts.isNotEmpty;
-  bool get hasWater => _data.waters.isNotEmpty;
-  double get waterTotalMl => _data.waters.fold<double>(0, (s, w) => s + w.ml);
+  List<WaterRecord> get _waters => _water?.value ?? const [];
+  bool get hasWater => _waters.isNotEmpty;
+  double get waterTotalMl => _waters.fold<double>(0, (s, w) => s + w.ml);
 
   /// Lượng của nút ghi nước nhanh (lần gần nhất, mặc định 250 ml).
   double get quickWaterMl => _lastWaterMl;
@@ -282,7 +300,9 @@ class TodayViewModel extends ChangeNotifier {
     _settings.cancel();
     _catalog.cancel();
     _journal?.cancel();
+    _water?.cancel();
     _schedules?.cancel();
+    _waterChanges.dispose();
     _backup.removeListener(notifyListeners);
     _viewedDay.removeListener(_onDayChanged);
     actions.dispose();
@@ -290,4 +310,9 @@ class TodayViewModel extends ChangeNotifier {
     resolvePendingDriveDelete.dispose();
     super.dispose();
   }
+}
+
+/// `ChangeNotifier` báo từ ngoài lớp (kênh riêng của thẻ Nước).
+class _Notifier extends ChangeNotifier {
+  void notify() => notifyListeners();
 }

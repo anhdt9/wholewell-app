@@ -1,6 +1,7 @@
 /// Dữ liệu ghi theo ngày: món, lần uống, nước, buổi tập của một ngày và cửa sổ 7 ngày (ADR 0015, PR 5a-3b).
 ///
-/// Cache theo ngày (`TableCache`): ViewModel hoặc use case đọc ngày từ `ViewedDayRepository` rồi truyền vào.
+/// Cache theo ngày (`TableCache`): ViewModel hoặc use case đọc ngày từ `ViewedDayRepository` rồi truyền vào. Nước có
+/// cache riêng chỉ đọc bảng nước (PR 7): ghi nước không đọc lại phần còn lại, nên màn không tính lại báo cáo ngày.
 library;
 
 export 'day_journal_data.dart' show DayJournalData, loadDayJournalData;
@@ -16,18 +17,23 @@ import 'journal_write.dart';
 import 'table_cache.dart';
 
 abstract interface class JournalDayRepository {
-  /// Bảng mà truy vấn của repository đọc.
+  /// Bảng mà [watchDay] đọc.
   static const reads = {
     JournalTables.foodEntries,
     JournalTables.doseEntries,
     JournalTables.intakeLines,
     JournalTables.doseBoxDeductions,
-    JournalTables.waterEntries,
     JournalTables.workoutEntries,
   };
 
-  /// Nghe dữ liệu của [day] (chỉ ngày) và 7 ngày tới [day].
+  /// Bảng mà [watchWater] đọc.
+  static const waterReads = {JournalTables.waterEntries};
+
+  /// Nghe món, lần uống, buổi tập của [day] (chỉ ngày) và 7 ngày tới [day].
   CacheHandle<DayJournalData> watchDay(DateTime day, VoidCallback onChange);
+
+  /// Nghe các lần uống nước của [day] (chỉ ngày).
+  CacheHandle<List<WaterRecord>> watchWater(DateTime day, VoidCallback onChange);
 
   /// Đọc một lần, không vào cache (vd. báo cáo của ngày khác khi dời món sang ngày đó).
   Future<DayJournalData> readDay(DateTime day);
@@ -64,13 +70,24 @@ class CachedJournalDayRepository implements JournalDayRepository {
         reads: JournalDayRepository.reads,
         load: loadDayJournalData,
         empty: DayJournalData.empty,
+      ),
+      _water = TableCache(
+        db: db,
+        reads: JournalDayRepository.waterReads,
+        load: (j, day) => j.waterOn(dayKey(day)),
+        empty: const [],
       );
 
   final JournalDbService _db;
   final TableCache<DateTime, DayJournalData> _cache;
+  final TableCache<DateTime, List<WaterRecord>> _water;
 
   @override
   CacheHandle<DayJournalData> watchDay(DateTime day, VoidCallback onChange) => _cache.listen(_dateOnly(day), onChange);
+
+  @override
+  CacheHandle<List<WaterRecord>> watchWater(DateTime day, VoidCallback onChange) =>
+      _water.listen(_dateOnly(day), onChange);
 
   @override
   Future<DayJournalData> readDay(DateTime day) => _cache.read(_dateOnly(day));
@@ -111,7 +128,10 @@ class CachedJournalDayRepository implements JournalDayRepository {
       writeJournal(_db, (j) => j.updateWorkout(id, startAt, workout));
 
   @override
-  Future<void> dispose() => _cache.dispose();
+  Future<void> dispose() async {
+    await _cache.dispose();
+    await _water.dispose();
+  }
 }
 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);

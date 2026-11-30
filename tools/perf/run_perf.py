@@ -3,11 +3,14 @@
 Cách dùng (từ gốc repo, máy đã kết nối adb):
 
     python tools/perf/run_perf.py --flutter <đường dẫn flutter> [--device <serial>] [--runs 10] [--skip-build]
-        [--flavor prod|dev]
+        [--flavor prod|dev] [--target-platform android-arm64|android-x64]
 
 Mặc định đo flavor prod (`vn.wholewell.app`, cần hồ sơ đã xong onboarding để tới màn Hôm nay).
 
 Kết quả ghi vào docs/perf/<ngày>-<nhánh>.json.
+
+Máy ảo x86_64 (`--target-platform android-x64`): số đo chỉ để so trước và sau trên cùng máy ảo, không thay số
+đo trên S24 Ultra (refactor-plan mục 3.5). Tệp kết quả ghi rõ `emulator: true`.
 
 AN TOÀN DỮ LIỆU: script chỉ cài bằng `adb install -r` (giữ dữ liệu). Cài không được thì dừng,
 **không bao giờ gỡ app**: gỡ là mất khóa Keystore và CSDL. Không dùng `flutter run` / `flutter drive`,
@@ -197,7 +200,9 @@ def main() -> None:
     ap.add_argument('--skip-build', action='store_true')
     ap.add_argument('--out')
     ap.add_argument('--flavor', choices=['prod', 'dev'], default='prod')
+    ap.add_argument('--target-platform', choices=['android-arm64', 'android-x64'], default='android-arm64')
     args = ap.parse_args()
+    abi = args.target_platform.removeprefix('android-')
     use_flavor(args.flavor)
 
     adb = Adb(args.adb, args.device)
@@ -206,9 +211,9 @@ def main() -> None:
         sys.exit('Không thấy máy Android nào qua adb.')
 
     if not args.skip_build:
-        print('Build APK profile arm64...')
+        print(f'Build APK profile {abi}...')
         run(
-            [args.flutter, 'build', 'apk', '--profile', '--flavor', args.flavor, '--target-platform', 'android-arm64'],
+            [args.flutter, 'build', 'apk', '--profile', '--flavor', args.flavor, '--target-platform', args.target_platform],
             timeout=1800,
         )
     print('Cài đè (adb install -r, giữ dữ liệu)...')
@@ -217,6 +222,7 @@ def main() -> None:
         sys.exit(f'Cài đè không được, dừng (KHÔNG gỡ app):\n{out}')
 
     model = adb.shell('getprop ro.product.model').strip()
+    emulator = adb.shell('getprop ro.kernel.qemu').strip() == '1' or adb.shell('getprop ro.boot.qemu').strip() == '1'
     sdk = adb.shell('getprop ro.build.version.sdk').strip()
     branch = run(['git', '-C', str(ROOT), 'rev-parse', '--abbrev-ref', 'HEAD']).strip()
     sha = run(['git', '-C', str(ROOT), 'rev-parse', '--short', 'HEAD']).strip()
@@ -232,13 +238,13 @@ def main() -> None:
         'date': dt.date.today().isoformat(),
         'branch': branch,
         'commit': sha,
-        'device': {'model': model, 'sdk': sdk},
-        'build': f'profile arm64, flavor {args.flavor}',
+        'device': {'model': model, 'sdk': sdk, 'emulator': emulator},
+        'build': f'profile {abi}, flavor {args.flavor}',
         'cold_start': cold,
         'startup_5s_frames_us': startup,
         'scroll_today_frames_us': scroll,
         'apk_bytes': {
-            'profile_arm64': PROFILE_APK.stat().st_size if PROFILE_APK.exists() else None,
+            f'profile_{abi}': PROFILE_APK.stat().st_size if PROFILE_APK.exists() else None,
             'release_arm64': RELEASE_APK.stat().st_size if RELEASE_APK.exists() else None,
         },
     }

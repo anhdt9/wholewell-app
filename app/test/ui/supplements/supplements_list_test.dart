@@ -1,5 +1,6 @@
 // Tab Bổ sung và Tìm trong thư viện DSLD (PR 6.7b): ViewModel và màn, dùng bản giả repository.
 import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -135,6 +136,27 @@ void main() {
     },
   );
 
+  test('Tìm DSLD khi gõ: gõ nhanh chỉ gửi câu cuối sang thư viện; xóa còn 1 ký tự thì xóa kết quả ngay (PR 7)', () {
+    fakeAsync((async) {
+      final dsld = FakeDsldRepository()..searchResults = const [_summaryC];
+      final vm = DsldSearchViewModel(dsld: dsld);
+      for (final q in ['vi', 'vit', 'vita', 'vitamin c']) {
+        vm.searchAsTyped(q);
+        async.elapse(const Duration(milliseconds: 50));
+      }
+      expect(dsld.queries, isEmpty, reason: 'chưa hết thời gian chờ sau lần gõ cuối');
+      async.elapse(DsldSearchViewModel.typingDelay);
+      expect(dsld.queries, ['vitamin c']);
+      expect(vm.results.single.productName, 'Vitamin C 500');
+
+      vm.searchAsTyped('v');
+      async.flushMicrotasks();
+      expect(vm.results, isEmpty);
+      expect(vm.searched, isFalse);
+      vm.dispose();
+    });
+  });
+
   testWidgets('màn Tìm DSLD: gõ tìm, chọn sản phẩm thì trả chi tiết; không có kết quả thì gợi ý chụp nhãn', (
     tester,
   ) async {
@@ -163,6 +185,7 @@ void main() {
     expect(find.text('Nhập tên sản phẩm hoặc tên hãng (tiếng Anh trên nhãn).'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'vitamin');
+    await tester.pump(DsldSearchViewModel.typingDelay);
     await tester.pumpAndSettle();
     expect(find.text('Hãng A · 1 Tablet(s)'), findsOneWidget);
     await tester.tap(find.text('Vitamin C 500'));
@@ -173,6 +196,7 @@ void main() {
     await tester.tap(find.text('Mở'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'không có');
+    await tester.pump(DsldSearchViewModel.typingDelay);
     await tester.pumpAndSettle();
     expect(find.text('Không thấy kết quả phù hợp.'), findsOneWidget);
   });

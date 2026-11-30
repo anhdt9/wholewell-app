@@ -166,7 +166,7 @@ void main() {
     expect(vm.readFailed, isFalse);
 
     repo.failNext = true;
-    await app.addWater(app.atNow(), 100);
+    await app.addWorkout(WorkoutEntry(activityCode: testPack.activities.keys.first, minutes: 20));
     await tester.pumpAndSettle();
     expect(vm.readFailed, isTrue);
     expect(find.text('Chưa đọc được dữ liệu.'), findsOneWidget);
@@ -174,5 +174,34 @@ void main() {
     await tester.tap(find.widgetWithText(SnackBarAction, 'Thử lại'));
     await tester.pumpAndSettle();
     expect(vm.readFailed, isFalse);
+  });
+
+  testWidgets('ghi nước chỉ dựng lại thẻ Nước: màn không báo đổi, báo cáo không tính lại (PR 7)', (tester) async {
+    final repo = InMemoryJournalRepository();
+    await repo.saveProfile(_profile);
+    await repo.saveHideCalories(false);
+    await repo.saveOnboardingStep(OnboardingStep.done);
+    final app = testApp(repo: repo);
+    addTearDown(app.dispose);
+    final vm = testTodayViewModel(app);
+    await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
+    expect(find.text('Chưa có mục nào hôm nay'), findsOneWidget);
+
+    // Lần nước đầu tiên: ngày vừa có mục, thẻ gợi ý biến mất (cả màn dựng lại).
+    await app.addWater(app.atNow(), 100);
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa có mục nào hôm nay'), findsNothing);
+
+    final report = vm.report;
+    var screen = 0;
+    var water = 0;
+    vm.addListener(() => screen++);
+    vm.waterChanges.addListener(() => water++);
+    await app.addWater(app.atNow(), 200);
+    await tester.pumpAndSettle();
+    expect(screen, 0, reason: 'phần còn lại của màn không dựng lại');
+    expect(water, greaterThan(0));
+    expect(identical(vm.report, report), isTrue, reason: 'báo cáo ngày không tính lại');
+    expect(find.text('Đã uống 300 ml'), findsOneWidget);
   });
 }

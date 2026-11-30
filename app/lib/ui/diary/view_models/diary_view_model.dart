@@ -42,6 +42,7 @@ class DiaryViewModel extends ChangeNotifier {
   final ReferencePack pack;
 
   CacheHandle<DayJournalData>? _day;
+  CacheHandle<List<WaterRecord>>? _water;
   CacheHandle<SettingsData>? _settings;
 
   /// Xóa theo hàng đợi: vuốt nhiều mục liền nhau thì không mục nào bị bỏ (Command bỏ lời gọi khi đang chạy).
@@ -66,8 +67,11 @@ class DiaryViewModel extends ChangeNotifier {
 
   void _watchDay() {
     final old = _day;
+    final oldWater = _water;
     _day = _journalDay.watchDay(_viewedDay.day, _onData);
+    _water = _journalDay.watchWater(_viewedDay.day, notifyListeners);
     old?.cancel();
+    oldWater?.cancel();
   }
 
   void _onDayChanged() {
@@ -93,8 +97,8 @@ class DiaryViewModel extends ChangeNotifier {
     for (final d in _data.doses)
       if (!_hiddenDoses.contains(d.id)) d,
   ];
-  List<WaterRecord> get waters => _data.waters;
-  double get waterTotalMl => _data.waters.fold<double>(0, (s, w) => s + w.ml);
+  List<WaterRecord> get waters => _water?.value ?? const [];
+  double get waterTotalMl => waters.fold<double>(0, (s, w) => s + w.ml);
   List<WorkoutRecord> get workouts => [
     for (final w in _data.workouts)
       if (!_hiddenWorkouts.contains(w.id)) w,
@@ -144,6 +148,7 @@ class DiaryViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _day?.cancel();
+    _water?.cancel();
     _settings?.cancel();
     if (_settings != null) _viewedDay.removeListener(_onDayChanged);
     deletes.dispose();

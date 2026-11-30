@@ -27,9 +27,11 @@ void main() {
       final repo = CachedJournalDayRepository(db);
       addTearDown(repo.dispose);
       var notified = 0;
+      var waterNotified = 0;
       final h = repo.watchDay(_now, () => notified++);
+      final w = repo.watchWater(_now, () => waterNotified++);
       await pumpEventQueue();
-      expect(h.value.waters, isEmpty);
+      expect(w.value, isEmpty);
 
       await journal.addWater(_now, 250);
       await journal.addFood(
@@ -47,8 +49,16 @@ void main() {
         ),
       );
       await pumpEventQueue();
-      expect(h.value.waters.single.ml, 250);
+      expect(w.value.single.ml, 250);
       expect(h.value.foods, isEmpty, reason: 'món ở ngày khác');
+
+      // Ghi nước chỉ làm mới cache nước (PR 7): báo cáo ngày không phải tính lại.
+      final dayBefore = notified;
+      final waterBefore = waterNotified;
+      await journal.addWater(_now, 100);
+      await pumpEventQueue();
+      expect((notified, waterNotified > waterBefore), (dayBefore, true));
+      expect(w.value.map((x) => x.ml), containsAll([250.0, 100.0]));
       expect(h.value.window7Days.where((d) => d.items.isNotEmpty), hasLength(1));
       final before = notified;
       await journal.saveHideCalories(true);
