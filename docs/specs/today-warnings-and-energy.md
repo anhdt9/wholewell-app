@@ -100,7 +100,7 @@ Không thêm số hay quy tắc mới:
   - **Tới 100%:** như hiện tại.
   - **Trên 100%:**
     - vòng chính đầy;
-    - phần vượt vẽ chồng từ đầu cung bằng tông cảnh báo (`WholeWellColors.warning`), dài theo phần vượt, tối đa thêm một vòng (từ 200% trở lên thì đầy);
+    - phần vượt vẽ chồng từ đầu cung bằng tông cảnh báo (`WholeWellColors.warningBorder`), dài theo phần vượt, tối đa thêm một vòng (từ 200% trở lên thì đầy);
     - dưới "/ {mục tiêu} kcal" thêm dòng "Hơn mục tiêu {x} kcal" màu `onWarningContainer`, để không chỉ dùng màu.
 - **Ẩn số calo:** thẻ ẩn như cũ. **Không có mục tiêu calo:** không đổi.
 - **Trình đọc màn hình:** thêm "hơn mục tiêu {x} kilocalo".
@@ -156,7 +156,7 @@ Không thêm số hay quy tắc mới:
 
 - **Đang xem ngày khác:**
   - tiêu đề "Hôm nay" ở thanh trên của tab Hôm nay thành nút, vùng chạm từ 48 dp;
-  - chạm thì gọi `ViewedDayRepository.setDay(hôm nay)`, qua lệnh mới `goToToday` của `TodayViewModel`;
+  - chạm thì gọi `ViewedDayRepository.setDay(hôm nay)`, qua `TodayViewModel.resetToToday` (đã có);
   - bộ chọn ngày và dữ liệu đổi về hôm nay;
   - tab Nhật ký cũng về hôm nay, vì hai tab dùng chung ngày đang xem.
 - **Đang xem hôm nay:** tiêu đề không phải nút, chạm không làm gì.

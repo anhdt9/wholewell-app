@@ -30,7 +30,6 @@ export '../../../domain/schedule_phase.dart';
 export '../../schedule/view_models/scheduled_dose_actions.dart';
 
 /// Lượng nước mặc định của nút nhanh khi chưa ghi nước lần nào.
-const _defaultWaterMl = 250.0;
 
 class TodayViewModel extends ChangeNotifier {
   TodayViewModel({
@@ -55,7 +54,6 @@ class TodayViewModel extends ChangeNotifier {
     _backup.addListener(notifyListeners);
     _viewedDay.addListener(_onDayChanged);
     _watchDay();
-    quickAddWater = Command0(_quickAddWater);
     resolvePendingDriveDelete = Command1(
       (interactive) => _backup.resolvePendingDriveDelete(interactiveSignIn: interactive),
     );
@@ -73,9 +71,6 @@ class TodayViewModel extends ChangeNotifier {
   /// Ghi lần uống theo lịch từ thẻ lần uống kế tiếp, và hoàn tác.
   final ScheduledDoseActions actions;
 
-  /// Ghi nhanh lượng nước của lần gần nhất; kết quả là mã lần ghi (để hoàn tác).
-  late final Command0<int> quickAddWater;
-
   /// Thẻ chờ xóa Drive: `true` đăng nhập lại để xóa, `false` bỏ cờ. Kết quả `true` khi xong.
   late final Command1<bool, bool> resolvePendingDriveDelete;
 
@@ -86,15 +81,12 @@ class TodayViewModel extends ChangeNotifier {
   CacheHandle<ScheduleDay>? _schedules;
   final _waterChanges = _Notifier();
   bool _hadWater = false;
-  bool _disposed = false;
 
-  /// Báo khi nước của ngày đang xem hoặc lượng của nút nhanh đổi (thẻ Nước nghe riêng).
+  /// Báo khi nước của ngày đang xem đổi (thẻ Nước nghe riêng).
   Listenable get waterChanges => _waterChanges;
 
   DailyReport? _report;
   bool _reportFresh = false;
-  double _lastWaterMl = _defaultWaterMl;
-  int _waterReadSeq = 0;
 
   void _watchDay() {
     _journal?.cancel();
@@ -106,7 +98,6 @@ class TodayViewModel extends ChangeNotifier {
     _schedules = _scheduleRepo.watchDay(dayKey(day), _changed);
     _reportFresh = false;
     _hadWater = hasWater;
-    unawaited(_readLastWater());
   }
 
   void _onDayChanged() {
@@ -116,7 +107,6 @@ class TodayViewModel extends ChangeNotifier {
 
   /// Nước đổi: chỉ báo thẻ Nước; báo cả màn khi ngày vừa có hoặc hết nước (thẻ gợi ý khi chưa ghi gì).
   void _onWater() {
-    unawaited(_readLastWater());
     _waterChanges.notify();
     final has = hasWater;
     if (has != _hadWater) {
@@ -128,19 +118,6 @@ class TodayViewModel extends ChangeNotifier {
   void _changed() {
     _reportFresh = false;
     notifyListeners();
-  }
-
-  Future<void> _readLastWater() async {
-    final seq = ++_waterReadSeq;
-    final res = await _journalDay.lastWaterMl();
-    if (_disposed || seq != _waterReadSeq) return;
-    final ml = switch (res) {
-      Ok(:final value) => value ?? _defaultWaterMl,
-      Err() => _lastWaterMl,
-    };
-    if (ml == _lastWaterMl) return;
-    _lastWaterMl = ml;
-    _waterChanges.notify();
   }
 
   /// Lần đọc nhật ký, cài đặt hoặc lịch gần nhất lỗi (số cũ giữ nguyên trên màn).
@@ -209,21 +186,6 @@ class TodayViewModel extends ChangeNotifier {
   bool get hasWater => _waters.isNotEmpty;
   double get waterTotalMl => _waters.fold<double>(0, (s, w) => s + w.ml);
 
-  /// Lượng của nút ghi nước nhanh (lần gần nhất, mặc định 250 ml).
-  double get quickWaterMl => _lastWaterMl;
-
-  /// Xóa lần ghi nước [id] (Hoàn tác của nút nhanh).
-  Future<Result<void>> undoWater(int id) => _journalDay.deleteWater(id);
-
-  Future<Result<int>> _quickAddWater() {
-    final now = clock.now();
-    final d = _viewedDay.day;
-    final at = viewingToday
-        ? DateTime(d.year, d.month, d.day, now.hour, now.minute, now.second)
-        : DateTime(d.year, d.month, d.day, 12);
-    return _journalDay.addWater(at, _lastWaterMl);
-  }
-
   // ---------------------------------------------------------------------------------------------------------------
   // Lịch uống (chỉ khi đang xem hôm nay)
 
@@ -246,17 +208,12 @@ class TodayViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// Cờ vượt giới hạn an toàn: của ngày và (khi xem hôm nay) theo tổng lịch hằng ngày.
+  /// Cờ vượt giới hạn an toàn trong ngày đang xem (tổng của ngày), mỗi chất một cờ, % vượt giảm dần. Cờ trung bình
+  /// 7 ngày và cờ theo lịch không hiện ở Hôm nay (đặc tả today-warnings-and-energy, mục 1).
   List<UlFlag> get ulFlags => [
-    ...?report?.ulFlags,
-    if (viewingToday)
-      ..._safety.ulFlags(
-        profile: _s.profile,
-        schedules: _daySchedules,
-        products: _catalog.value.products,
-        ingredients: _catalog.value.ingredients,
-      ),
-  ];
+    for (final f in report?.ulFlags ?? const <UlFlag>[])
+      if (f.kind == UlFlagKind.daily) f,
+  ]..sort((a, b) => b.percentOver.compareTo(a.percentOver));
 
   List<ScheduleNotice> get _allNotices =>
       _safety.notices(schedules: _daySchedules, ingredients: _catalog.value.ingredients, dayTimes: _s.dayTimes);
@@ -268,6 +225,9 @@ class TodayViewModel extends ChangeNotifier {
             if (n.severity == 'notice') n,
         ]
       : const [];
+
+  /// Câu nhắc lịch đã gộp theo quy tắc (mỗi quy tắc một mục, kèm giờ các lịch liên quan).
+  List<GroupedScheduleNotice> get groupedScheduleNotices => ScheduleSafetyUseCase.group(scheduleNotices);
 
   /// Bộ câu nhắc lịch hiện tại đã được thu gọn.
   bool noticesCollapsed(List<ScheduleNotice> notices) =>
@@ -296,7 +256,6 @@ class TodayViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     _settings.cancel();
     _catalog.cancel();
     _journal?.cancel();
@@ -306,7 +265,6 @@ class TodayViewModel extends ChangeNotifier {
     _backup.removeListener(notifyListeners);
     _viewedDay.removeListener(_onDayChanged);
     actions.dispose();
-    quickAddWater.dispose();
     resolvePendingDriveDelete.dispose();
     super.dispose();
   }

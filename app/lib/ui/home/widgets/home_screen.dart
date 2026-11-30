@@ -91,7 +91,26 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
     return Scaffold(
       appBar: AppBar(
-        title: Text([l10n.homeTabToday, l10n.homeTabDiary, l10n.homeTabSupplements, l10n.homeTabMe][_tab]),
+        title: _tab == 0 && !today.viewingToday
+            // Đang xem ngày khác: chạm tiêu đề "Hôm nay" để về hôm nay (đặc tả today-warnings-and-energy, mục 8).
+            ? Semantics(
+                button: true,
+                label: l10n.homeTabToday,
+                hint: l10n.todayBackToToday,
+                excludeSemantics: true,
+                child: InkWell(
+                  borderRadius: AppRadius.controlRadius,
+                  onTap: () {
+                    unawaited(HapticFeedback.selectionClick());
+                    today.resetToToday();
+                  },
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                    child: Align(alignment: Alignment.centerLeft, widthFactor: 1, child: Text(l10n.homeTabToday)),
+                  ),
+                ),
+              )
+            : Text([l10n.homeTabToday, l10n.homeTabDiary, l10n.homeTabSupplements, l10n.homeTabMe][_tab]),
         actions: [
           if (_tab < 2)
             Padding(

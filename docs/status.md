@@ -403,6 +403,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - thẻ Nước uống: bỏ nút "+{ml} ml", chuyển lên dưới thẻ Lưu ý lịch, trên thẻ Lần uống tới.
     - đang xem ngày khác, chạm tiêu đề "Hôm nay" để về hôm nay.
     - danh sách vi chất: bỏ đường kẻ ngang giữa các chất.
+    - **Code** (cùng PR): `TodayViewModel.ulFlags` chỉ cờ trong ngày, xếp theo % vượt; `ScheduleSafetyUseCase.group` gộp lưu ý theo quy tắc; `CollapsibleScheduleNote` xem trước 1 mục, Xem thêm/Thu gọn; `EnergyArcGauge` vẽ phần vượt bằng `warningBorder` kèm "Hơn mục tiêu {x} kcal"; `MacroShareBar` (đặc, sọc, chấm) thay ba `TargetRangeBar` ở Hôm nay; "bột đường" thành "Carb" ở ARB và gói dữ liệu (chỉ đổi chữ, fixtures không đổi); đường bổ sung một dòng gom các bữa vượt; bỏ nút nước nhanh, thẻ Nước lên trên thẻ Lần uống tới; chạm tiêu đề "Hôm nay" về hôm nay; bỏ đường kẻ ở danh sách vi chất. Test app 324 qua, `health_engine` 316 qua; thêm golden vòng vượt mục tiêu và thanh chồng.
 
 ## Để sau MVP (giai đoạn 2)
 

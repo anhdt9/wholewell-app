@@ -28,7 +28,7 @@ SOURCES = [
      "title": "NASEM – Dietary Reference Intakes for Energy (2023), phương trình EER",
      "url": "https://www.nationalacademies.org/read/26818/chapter/7"},
     {"id": "nasem_amdr", "label": "A",
-     "title": "NASEM – AMDR (khoảng phân bố năng lượng từ đạm, béo, bột đường)",
+     "title": "NASEM – AMDR (khoảng phân bố năng lượng từ đạm, béo, carb)",
      "url": "https://nap.nationalacademies.org/read/10490/chapter/13"},
     {"id": "nasem_vit_e_2000", "label": "A",
      "title": "NASEM – Dietary Reference Intakes for Vitamin C, Vitamin E, Selenium, and Carotenoids (2000), Ch. 6 & Ch. 9",
@@ -249,7 +249,7 @@ nut("vanadium", "Vanadi", "mg", "NONE", {},
 M = "macro"
 nut("water", "Tổng nước (gồm nước trong thức ăn)", "L", "AI",
     row(3.3, 3.7, 3.7, 3.7, 3.7, 2.3, 2.7, 2.7, 2.7, 2.7, 3.0, 3.0, 3.0, 3.8, 3.8, 3.8), group=M)
-nut("carbohydrate", "Bột đường (carbohydrate)", "g", "RDA",
+nut("carbohydrate", "Carb (carbohydrate)", "g", "RDA",
     row(130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 175, 175, 175, 210, 210, 210), group=M)
 nut("fiber", "Chất xơ", "g", "AI",
     row(38, 38, 38, 30, 30, 26, 25, 25, 21, 21, 28, 28, 28, 29, 29, 29), group=M)

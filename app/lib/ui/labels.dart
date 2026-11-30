@@ -66,10 +66,6 @@ class CautionLabels {
 
   String get calorieGoalExplainer => caution ? l10n.calorieGoalExplainerCaution : l10n.calorieGoalExplainer;
 
-  String get macroShareSubtitle => caution ? l10n.macroShareSubtitleCaution : l10n.macroShareSubtitle;
-
-  String get nutrientsSubtitle => caution ? l10n.nutrientsSubtitleCaution : l10n.nutrientsSubtitle;
-
   String get underTargetFilter => caution ? l10n.underTargetFilterCaution : l10n.underTargetFilter;
 
   String get under19NoCalorieGoal => caution ? l10n.under19NoCalorieGoalCaution : l10n.under19NoCalorieGoal;

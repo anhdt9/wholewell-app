@@ -175,4 +175,26 @@ void main() {
       );
     });
   });
+
+  test('gộp lưu ý lịch: mỗi quy tắc một mục, giờ tăng dần không lặp (6 câu canxi–sắt, 2 câu sắt–kẽm còn 2 mục)', () {
+    ScheduleNotice n(String rule, int time, String msg) => ScheduleNotice(
+      ruleId: rule,
+      severity: 'notice',
+      timeOfDay: time,
+      productIds: const [1],
+      uncertain: false,
+      messageVi: msg,
+    );
+    final notices = [
+      for (final t in [1140, 420, 720, 435, 420, 1155]) n('ca_fe', t, 'Canxi có thể làm giảm hấp thu sắt.'),
+      n('fe_zn', 1155, 'Sắt từ 25 mg trở lên uống cùng lúc với kẽm làm giảm hấp thu kẽm.'),
+      n('fe_zn', 435, 'Sắt từ 25 mg trở lên uống cùng lúc với kẽm làm giảm hấp thu kẽm.'),
+    ];
+    final g = ScheduleSafetyUseCase.group(notices);
+    expect([for (final x in g) x.ruleId], ['ca_fe', 'fe_zn']);
+    expect(g[0].timesOfDay, [420, 435, 720, 1140, 1155]);
+    expect(g[1].timesOfDay, [435, 1155]);
+    expect(g[1].messageVi, startsWith('Sắt từ 25 mg'));
+    expect(ScheduleSafetyUseCase.group(const []), isEmpty);
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/app_locale.dart';
@@ -183,5 +185,68 @@ void main() {
       expect(box.size.width, 200);
       expect(box.size.height, 24);
     });
+  });
+
+  testWidgets('EnergyArcGauge vượt mục tiêu: có dòng "Hơn mục tiêu", tới mục tiêu thì không', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _wrap(const EnergyArcGauge(consumedKcal: 3000, targetKcal: 2000, hideCaloriesOverride: false)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Hơn mục tiêu 1000 kcal'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Năng lượng 3000 trên 2000 kilocalo, hơn mục tiêu 1000 kilocalo')),
+      findsOneWidget,
+    );
+    semantics.dispose();
+
+    await tester.pumpWidget(
+      _wrap(const EnergyArcGauge(consumedKcal: 2000, targetKcal: 2000, hideCaloriesOverride: false)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hơn mục tiêu'), findsNothing);
+
+    await tester.pumpWidget(
+      _wrap(const EnergyArcGauge(consumedKcal: 3000, targetKcal: 2000, hideCaloriesOverride: true)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hơn mục tiêu'), findsNothing);
+  });
+
+  testWidgets('Lưu ý lịch: xem trước 1 mục, Xem thêm / Thu gọn; 1 mục thì không có nút; Đã hiểu thu gọn', (
+    tester,
+  ) async {
+    var acknowledged = 0;
+    Widget note(List<ScheduleNoteItem> items, {bool collapsed = false}) =>
+        _wrap(CollapsibleScheduleNote(items: items, collapsed: collapsed, onAcknowledge: () => acknowledged++));
+    const a = ScheduleNoteItem(message: 'Câu A', detail: 'Lịch lúc 07:00 · 12:00');
+    const b = ScheduleNoteItem(message: 'Câu B', detail: 'Lịch lúc 19:15');
+    await tester.pumpWidget(note(const [a, b]));
+    expect(find.text('Câu A'), findsOneWidget);
+    expect(find.text('Lịch lúc 07:00 · 12:00'), findsOneWidget);
+    expect(find.text('Câu B'), findsNothing);
+    await tester.tap(find.text('Xem thêm 1 lưu ý'));
+    await tester.pumpAndSettle();
+    expect(find.text('Câu B'), findsOneWidget);
+    await tester.tap(find.text('Thu gọn'));
+    await tester.pumpAndSettle();
+    expect(find.text('Câu B'), findsNothing);
+    await tester.tap(find.text('Đã hiểu'));
+    expect(acknowledged, 1);
+
+    await tester.pumpWidget(note(const [a]));
+    expect(find.textContaining('Xem thêm'), findsNothing);
+
+    await tester.pumpWidget(note(const [a, b], collapsed: true));
+    expect(find.text('Lưu ý lịch (2)'), findsOneWidget);
+    await tester.tap(find.text('Lưu ý lịch (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Câu B'), findsOneWidget);
+  });
+
+  test('ARB không còn chữ "bột đường" (đổi thành Carb)', () {
+    final arb = File('lib/l10n/app_vi.arb').readAsStringSync().toLowerCase();
+    expect(arb.contains('bột đường'), isFalse);
+    expect(File('assets/reference_pack.json').readAsStringSync().toLowerCase().contains('bột đường'), isFalse);
   });
 }

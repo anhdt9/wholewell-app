@@ -1357,10 +1357,10 @@ abstract class AppLocalizations {
   /// **' kcal'**
   String get kcalSuffix;
 
-  /// Khẩu phần: đạm, béo, bột đường.
+  /// Khẩu phần: đạm, béo, carb.
   ///
   /// In vi, this message translates to:
-  /// **'Đạm {protein} g · Béo {fat} g · Bột đường {carb} g'**
+  /// **'Đạm {protein} g · Béo {fat} g · Carb {carb} g'**
   String previewMacros(String protein, String fat, String carb);
 
   /// Khẩu phần: đường bổ sung.
@@ -1534,7 +1534,7 @@ abstract class AppLocalizations {
   /// Nhập theo nhãn: ô số.
   ///
   /// In vi, this message translates to:
-  /// **'Bột đường (g)'**
+  /// **'Carb (g)'**
   String get labelCarb;
 
   /// Nhập theo nhãn: ô số.
@@ -3793,12 +3793,6 @@ abstract class AppLocalizations {
   /// **'Chưa ghi nước hôm nay'**
   String get todayWaterNone;
 
-  /// Hôm nay: nút ghi nước nhanh.
-  ///
-  /// In vi, this message translates to:
-  /// **'+{ml} ml'**
-  String todayWaterQuick(String ml);
-
   /// Hôm nay: chưa ghi gì.
   ///
   /// In vi, this message translates to:
@@ -3847,10 +3841,10 @@ abstract class AppLocalizations {
   /// **'Tiêu hao khi tập'**
   String get todayWorkoutBurn;
 
-  /// Hôm nay: nhóm đa lượng.
+  /// Hôm nay: tiêu đề thanh chồng tỷ lệ năng lượng từ đạm, béo, carb.
   ///
   /// In vi, this message translates to:
-  /// **'Tỷ lệ đạm, béo, bột đường'**
+  /// **'Năng lượng đến từ'**
   String get todayMacroHeader;
 
   /// Hôm nay: chưa ghi món.
@@ -3886,7 +3880,7 @@ abstract class AppLocalizations {
   /// Hôm nay: khoảng của đa lượng.
   ///
   /// In vi, this message translates to:
-  /// **'{min}–{max}% · {note}'**
+  /// **'khoảng {min}–{max}% · {note}'**
   String todayMacroRange(int min, int max, String note);
 
   /// Hôm nay: tên và phần trăm đa lượng.
@@ -3910,14 +3904,8 @@ abstract class AppLocalizations {
   /// Hôm nay: tổng đường bổ sung.
   ///
   /// In vi, this message translates to:
-  /// **'{grams} g · ~{pct}%'**
+  /// **'{grams} g hôm nay · ~{pct}%'**
   String todaySugarTotal(String grams, int pct);
-
-  /// Hôm nay: bữa vượt đường bổ sung.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bữa {meal}: {grams} g, vượt {max} g mỗi bữa.'**
-  String todaySugarMealOver(String meal, String grams, String max);
 
   /// Hôm nay: món chưa rõ đường bổ sung.
   ///
@@ -4354,10 +4342,10 @@ abstract class AppLocalizations {
   /// **'Béo'**
   String get macroFat;
 
-  /// Đa lượng: bột đường.
+  /// Đa lượng: carb (carbohydrate).
   ///
   /// In vi, this message translates to:
-  /// **'Bột đường'**
+  /// **'Carb'**
   String get macroCarbohydrate;
 
   /// Dòng nhắc chung của chế độ thận trọng.
@@ -4389,30 +4377,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mức calo tham chiếu là mức giữ cân, đã tính mức vận động trong hồ sơ.'**
   String get calorieGoalExplainerCaution;
-
-  /// Hôm nay: phụ đề tỷ lệ đa lượng.
-  ///
-  /// In vi, this message translates to:
-  /// **'So với khoảng khuyến nghị (% năng lượng)'**
-  String get macroShareSubtitle;
-
-  /// Hôm nay: phụ đề tỷ lệ đa lượng (thận trọng).
-  ///
-  /// In vi, this message translates to:
-  /// **'So với khoảng tham chiếu (% năng lượng)'**
-  String get macroShareSubtitleCaution;
-
-  /// Hôm nay: phụ đề vi chất.
-  ///
-  /// In vi, this message translates to:
-  /// **'% so với mức khuyến nghị hằng ngày. \"ước tính\" là chất chưa có mức khuyến nghị chính thức.'**
-  String get nutrientsSubtitle;
-
-  /// Hôm nay: phụ đề vi chất (thận trọng).
-  ///
-  /// In vi, this message translates to:
-  /// **'% so với mức tham chiếu hằng ngày. \"ước tính\" là chất chưa có mức tham chiếu chính thức.'**
-  String get nutrientsSubtitleCaution;
 
   /// Hôm nay: lọc chất dưới mức.
   ///
@@ -4587,6 +4551,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không mở được máy ảnh để quét mã vạch. Bạn vẫn có thể chọn ảnh từ thư viện hoặc nhập tay.'**
   String get scanLiveCameraUnavailable;
+
+  /// Hôm nay, lưu ý lịch: giờ của các lịch liên quan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch lúc {times}'**
+  String scheduleNoteTimes(String times);
+
+  /// Hôm nay, lưu ý lịch: mở đủ các mục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm {count} lưu ý'**
+  String scheduleNoteShowMore(int count);
+
+  /// Hôm nay, lưu ý lịch: về một mục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu gọn'**
+  String get scheduleNoteShowLess;
+
+  /// Vòng năng lượng: phần nạp hơn mục tiêu calo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hơn mục tiêu {kcal} kcal'**
+  String energyOverTarget(int kcal);
+
+  /// Vòng năng lượng, trình đọc màn hình: vượt mục tiêu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Năng lượng {consumed} trên {target} kilocalo, hơn mục tiêu {over} kilocalo'**
+  String energyGaugeLabelOver(int consumed, int target, int over);
+
+  /// Hôm nay: tên nhóm và phần trăm năng lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} {pct}%'**
+  String todayMacroLine(String name, int pct);
+
+  /// Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Năng lượng đến từ: đạm {protein}%, béo {fat}%, carb {carb}%'**
+  String todayMacroBarSemantics(int protein, int fat, int carb);
+
+  /// Hôm nay: dòng gom các bữa vượt giới hạn đường bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt {max} g mỗi bữa: {meals}'**
+  String todaySugarMealsOver(String max, String meals);
+
+  /// Hôm nay: một bữa trong dòng gom đường bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'bữa {meal} {grams} g'**
+  String todaySugarMealItem(String meal, String grams);
+
+  /// Màn chính: tiêu đề Hôm nay khi đang xem ngày khác (trình đọc màn hình).
+  ///
+  /// In vi, this message translates to:
+  /// **'Về ngày hôm nay'**
+  String get todayBackToToday;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1,6 +1,5 @@
 // Tab Hôm nay và nút đổi ngày (PR 6.8d): ViewModel và màn, dùng bản giả repository. Luồng thật (nút nước nhanh, mở
 // Chi tiết chất, nhắc tuổi, lần uống kế tiếp) nằm ở các test dùng `pumpWholeWellApp`.
-import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
@@ -8,6 +7,7 @@ import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository, Jour
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/today/view_models/today_view_model.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
@@ -74,25 +74,13 @@ class _FailingFoodsRepo extends InMemoryJournalRepository {
 }
 
 void main() {
-  test('nước nhanh: lượng lần gần nhất, giờ hiện tại khi xem hôm nay, 12:00 ngày khác; hoàn tác xóa', () async {
+  test('về hôm nay: đang xem ngày khác thì resetToToday về ngày hôm nay', () async {
     await withClock(Clock.fixed(_now), () async {
-      final f = _Fakes();
-      f.journal.lastWater = 330;
-      final vm = f.vm();
-      await pumpEventQueue();
-      expect((vm.viewingToday, vm.quickWaterMl), (true, 330.0));
-
-      await vm.quickAddWater.execute();
-      final id = (vm.quickAddWater.result! as Ok<int>).value;
-      await vm.undoWater(id);
-
+      final vm = _Fakes().vm();
       vm.setDay(DateTime(2026, 11, 28));
       expect(vm.viewingToday, isFalse);
-      await vm.quickAddWater.execute();
-      expect(f.journal.writes, ['water:add:330.0@09:15', 'water:delete:$id', 'water:add:330.0@12:00']);
-
       vm.resetToToday();
-      expect(vm.day, DateTime(2026, 11, 30));
+      expect((vm.viewingToday, vm.day), (true, DateTime(2026, 11, 30)));
     });
   });
 
@@ -132,19 +120,15 @@ void main() {
     });
   });
 
-  testWidgets('màn: chưa ghi gì thì có thẻ gợi ý; nước nhanh lỗi báo snack; thẻ chờ xóa Drive', (tester) async {
+  testWidgets('màn: chưa ghi gì thì có thẻ gợi ý; thẻ chờ xóa Drive; thẻ Nước không có nút nhanh', (tester) async {
     final f = _Fakes();
     f.backup.setPendingDelete(active: true);
     final vm = f.vm();
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
     expect(find.text('Chưa có mục nào hôm nay'), findsOneWidget);
     expect(find.text('Đăng nhập để xóa'), findsOneWidget);
-
-    f.journal.nextWriteError = const StorageException('đầy');
-    await tester.scrollUntilVisible(find.text('+250 ml'), 300, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text('+250 ml'));
-    await tester.pumpAndSettle();
-    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+    expect(find.text('Chưa ghi nước hôm nay'), findsOneWidget);
+    expect(find.textContaining('+250'), findsNothing);
   });
 
   testWidgets('màn: chưa có hồ sơ thì trống', (tester) async {
@@ -203,5 +187,77 @@ void main() {
     expect(water, greaterThan(0));
     expect(identical(vm.report, report), isTrue, reason: 'báo cáo ngày không tính lại');
     expect(find.text('Đã uống 300 ml'), findsOneWidget);
+  });
+
+  testWidgets('gọn màn Hôm nay: cờ trong ngày, thanh chồng, đường bổ sung gom bữa, thẻ Nước ở trên, không chú thích', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = InMemoryJournalRepository();
+    await repo.saveProfile(_profile);
+    await repo.saveHideCalories(false);
+    await repo.saveOnboardingStep(OnboardingStep.done);
+    final app = testApp(repo: repo);
+    addTearDown(app.dispose);
+
+    const zinc = [
+      IntakeLine(nutrientId: 'zinc', source: IntakeSource.supplement, amounts: {'zinc': 80}),
+    ];
+    final today = app.day;
+    // Kẽm vượt theo trung bình 7 ngày (3 ngày trước), không vượt trong ngày: không có dòng ở Hôm nay.
+    for (var k = 1; k <= 3; k++) {
+      final d = today.subtract(Duration(days: k));
+      await repo.recordDose(
+        DoseInput(
+          at: DateTime(d.year, d.month, d.day, 8),
+          name: 'Kẽm',
+          kind: DoseKind.oneOff,
+          servings: 1,
+          packVersion: app.pack.version,
+          lines: zinc,
+        ),
+      );
+    }
+    await app.recordDose('Sắt', const [
+      IntakeLine(nutrientId: 'iron', source: IntakeSource.supplement, amounts: {'iron': 60}),
+    ]);
+    for (final (meal, hour, sugar) in [(MealSlot.lunch, 12, 12.0), (MealSlot.dinner, 19, 15.0)]) {
+      await app.addItem(
+        IntakeItem(
+          label: 'Trà sữa',
+          source: IntakeSource.food,
+          meal: meal,
+          at: DateTime(today.year, today.month, today.day, hour),
+          nutrients: {'energyKcal': 400, 'protein': 15, 'fat': 12, 'carbohydrate': 60, 'addedSugar': sugar},
+        ),
+      );
+    }
+    final vm = testTodayViewModel(app);
+    await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
+
+    expect(find.textContaining('Sắt: 60 / 45 mg'), findsOneWidget);
+    expect(find.textContaining('Kẽm:'), findsNothing);
+    expect(find.textContaining('trung bình'), findsNothing);
+    expect(find.text('Vượt 10 g mỗi bữa: bữa trưa 12 g, bữa tối 15 g'), findsOneWidget);
+    expect(find.byType(MacroShareBar), findsOneWidget);
+    expect(find.text('Năng lượng đến từ'), findsOneWidget);
+    expect(find.textContaining('Carb'), findsWidgets);
+    expect(find.textContaining('so với mức khuyến nghị hằng ngày'), findsNothing);
+    expect(find.textContaining('+'), findsNothing, reason: 'không còn nút nước nhanh');
+    expect(
+      tester.getTopLeft(find.text('Nước uống')).dy,
+      lessThan(tester.getTopLeft(find.text('Năng lượng')).dy),
+      reason: 'thẻ Nước ở trên thẻ Năng lượng',
+    );
+    expect(
+      find.descendant(
+        of: find.ancestor(of: find.text('Sắt'), matching: find.byType(SurfaceCard)).first,
+        matching: find.byType(Divider),
+      ),
+      findsNothing,
+      reason: 'danh sách vi chất không có đường kẻ',
+    );
   });
 }

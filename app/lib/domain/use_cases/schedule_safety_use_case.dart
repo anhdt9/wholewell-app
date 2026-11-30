@@ -72,6 +72,21 @@ class ScheduleSafetyUseCase {
     return evaluateScheduleRules(pack, mealTimes, inputs);
   }
 
+  /// Gộp câu nhắc lịch theo quy tắc (đặc tả today-warnings-and-energy, mục 2): mỗi quy tắc một mục, kèm giờ các lịch
+  /// liên quan (tăng dần, không lặp). Thứ tự mục theo lần đầu quy tắc xuất hiện trong [notices].
+  static List<GroupedScheduleNotice> group(List<ScheduleNotice> notices) {
+    final messages = <String, String>{};
+    final times = <String, Set<int>>{};
+    for (final n in notices) {
+      messages.putIfAbsent(n.ruleId, () => n.messageVi);
+      times.putIfAbsent(n.ruleId, () => <int>{}).add(n.timeOfDay);
+    }
+    return [
+      for (final id in messages.keys)
+        GroupedScheduleNotice(ruleId: id, messageVi: messages[id]!, timesOfDay: times[id]!.toList()..sort()),
+    ];
+  }
+
   /// Chữ ký của bộ câu nhắc lịch (để nhớ người dùng đã ẩn bộ nào).
   static String signature(List<ScheduleNotice> notices) {
     final keys = [for (final n in notices) '${n.ruleId}@${n.timeOfDay}@${n.productIds.join(",")}']..sort();
@@ -109,4 +124,15 @@ class ScheduleSafetyUseCase {
     final dayIdx = day.difference(DateTime(2026, 1, 1)).inDays.abs();
     return eligible[dayIdx % eligible.length];
   }
+}
+
+/// Một lưu ý lịch đã gộp: câu của quy tắc và giờ (phút trong ngày) của các lịch liên quan.
+class GroupedScheduleNotice {
+  const GroupedScheduleNotice({required this.ruleId, required this.messageVi, required this.timesOfDay});
+
+  final String ruleId;
+  final String messageVi;
+
+  /// Phút trong ngày, tăng dần, không lặp.
+  final List<int> timesOfDay;
 }

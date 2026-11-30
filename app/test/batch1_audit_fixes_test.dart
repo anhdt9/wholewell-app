@@ -164,7 +164,7 @@ void main() {
     await pumpApp(tester, state, testTodayScreen(state), brightness: Brightness.dark, textScale: 2.0);
 
     expect(find.text('Năng lượng'), findsOneWidget);
-    expect(find.text('Tỷ lệ đạm, béo, bột đường'), findsOneWidget);
+    expect(find.text('Năng lượng đến từ'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
