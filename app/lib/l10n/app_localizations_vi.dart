@@ -2581,4 +2581,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get logSheetWorkout => 'Buổi tập';
+
+  @override
+  String get scanLiveCameraDenied => 'Chưa có quyền máy ảnh.';
+
+  @override
+  String get scanLiveCameraUnavailable =>
+      'Không mở được máy ảnh để quét mã vạch. Bạn vẫn có thể chọn ảnh từ thư viện hoặc nhập tay.';
 }

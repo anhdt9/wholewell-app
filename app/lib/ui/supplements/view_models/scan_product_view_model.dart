@@ -22,6 +22,7 @@ import 'confirm_ingredients_view_model.dart';
 import 'dsld_search_view_model.dart';
 import 'product_info_view_model.dart';
 
+export '../../../data/services/barcode_service.dart' show LivePreviewError;
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
 export '../../../domain/dsld_ingredient_mapper.dart' show DsldMappedProduct;
 export '../../../domain/supplement_label_parser.dart' show ParsedLabelPackage;
