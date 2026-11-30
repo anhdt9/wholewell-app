@@ -1,0 +1,141 @@
+{
+  "date": "2026-11-30",
+  "branch": "perf/rebuild-and-lists",
+  "commit": "2c83a56",
+  "device": {
+    "model": "sdk_gphone64_x86_64",
+    "sdk": "35",
+    "emulator": true
+  },
+  "build": "profile x64, flavor dev",
+  "cold_start": {
+    "total_time_ms": {
+      "n": 8,
+      "min": 3168,
+      "median": 3331.5,
+      "p90": 3585,
+      "max": 3850
+    },
+    "to_today_ms": {
+      "n": 8,
+      "min": 3460,
+      "median": 3744.5,
+      "p90": 4121,
+      "max": 4354
+    },
+    "ui_lag_max_ms": {
+      "n": 8,
+      "min": 884,
+      "median": 1093.5,
+      "p90": 1266,
+      "max": 1687
+    },
+    "ui_blocked_over_50ms_total_ms": {
+      "n": 8,
+      "min": 1689,
+      "median": 2115.5,
+      "p90": 2757,
+      "max": 3063
+    },
+    "steps_ms": {
+      "session_start": {
+        "n": 8,
+        "min": 559,
+        "median": 900.5,
+        "p90": 1113,
+        "max": 1181
+      },
+      "food_library": {
+        "n": 8,
+        "min": 1197,
+        "median": 1490.5,
+        "p90": 1607,
+        "max": 1776
+      },
+      "dsld_library": {
+        "n": 6,
+        "min": 3723,
+        "median": 3903.0,
+        "p90": 3966,
+        "max": 3973
+      }
+    },
+    "marks_ms": {
+      "main_start": {
+        "n": 8,
+        "min": 0,
+        "median": 0.0,
+        "p90": 0,
+        "max": 0
+      },
+      "run_app": {
+        "n": 8,
+        "min": 946,
+        "median": 1181.0,
+        "p90": 1340,
+        "max": 1760
+      },
+      "db_open": {
+        "n": 8,
+        "min": 1644,
+        "median": 1953.0,
+        "p90": 2354,
+        "max": 2776
+      },
+      "today_ready": {
+        "n": 8,
+        "min": 1750,
+        "median": 2218.5,
+        "p90": 2483,
+        "max": 2995
+      }
+    },
+    "raw": {
+      "total_time_ms": [
+        3431,
+        3585,
+        3351,
+        3312,
+        3168,
+        3302,
+        3266,
+        3850
+      ],
+      "to_today_ms": [
+        3736,
+        4121,
+        3540,
+        3753,
+        3460,
+        3902,
+        3600,
+        4354
+      ],
+      "ui_lag_max_ms": [
+        968,
+        1095,
+        884,
+        1176,
+        1061,
+        1266,
+        1092,
+        1687
+      ]
+    }
+  },
+  "startup_5s_frames_us": {},
+  "scroll_today_frames_us": {
+    "label": "to_background",
+    "n": 87,
+    "build_p50": 947,
+    "build_p90": 2928,
+    "build_p99": 7573,
+    "raster_p50": 82681,
+    "raster_p90": 122446,
+    "raster_p99": 170754
+  },
+  "apk_bytes": {
+    "profile_x64": 145011869,
+    "release_arm64": 148716537
+  }
+}

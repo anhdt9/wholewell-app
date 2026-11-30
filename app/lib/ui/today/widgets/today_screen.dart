@@ -169,12 +169,15 @@ class _TodayScreenState extends State<TodayScreen> {
         const SizedBox(height: AppSpacing.md),
         _SugarCard(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal),
         const SizedBox(height: AppSpacing.md),
-        _WaterCard(
-          totalMl: vm.waterTotalMl,
-          hasEntries: vm.hasWater,
-          quickMl: vm.quickWaterMl,
-          onOpenLog: () => context.push<void>(AppRoutes.logWater),
-          onQuickAdd: _quickAddWater,
+        ListenableBuilder(
+          listenable: vm.waterChanges,
+          builder: (context, _) => _WaterCard(
+            totalMl: vm.waterTotalMl,
+            hasEntries: vm.hasWater,
+            quickMl: vm.quickWaterMl,
+            onOpenLog: () => context.push<void>(AppRoutes.logWater),
+            onQuickAdd: _quickAddWater,
+          ),
         ),
         const SizedBox(height: AppSpacing.xl),
         Text(l10n.todayNutrientsHeader, style: t.titleMedium),

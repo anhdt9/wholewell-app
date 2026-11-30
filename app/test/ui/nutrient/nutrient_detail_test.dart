@@ -69,7 +69,6 @@ DayJournalData _data() {
     foods: [_food()],
     doses: [_dose()],
     workouts: const [],
-    waters: const [],
     last7: [items],
     window7Days: [
       for (var i = 6; i >= 0; i--)

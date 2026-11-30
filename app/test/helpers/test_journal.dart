@@ -229,7 +229,7 @@ extension TestJournal on AppBootstrap {
 
   Future<List<FoodEntry>> todayFoods() async => (await dayData()).foods;
   Future<List<WorkoutEntry>> todayWorkouts() async => [for (final w in (await dayData()).workouts) w.workout];
-  Future<List<WaterRecord>> todayWaters() async => (await dayData()).waters;
+  Future<List<WaterRecord>> todayWaters() => journal.waterOn(dayKey(day));
   Future<double> todayWaterTotalMl() async => (await todayWaters()).fold<double>(0, (s, w) => s + w.ml);
 
   Future<DailyReport?> report() async {

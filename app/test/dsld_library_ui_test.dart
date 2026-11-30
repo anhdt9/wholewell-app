@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/config/bootstrap.dart';
 
+import 'package:wholewell/ui/supplements/view_models/dsld_search_view_model.dart';
+
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _makeReadyState({
@@ -171,6 +173,7 @@ void main() {
     await tester.tap(find.text('Tìm theo tên sản phẩm'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Vitamin D3');
+    await tester.pump(DsldSearchViewModel.typingDelay);
     await tester.pumpAndSettle();
 
     expect(find.text('Vitamin D3 + K2'), findsOneWidget);

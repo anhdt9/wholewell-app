@@ -31,24 +31,28 @@ DoseEntry dose(int id) => DoseEntry(
 WorkoutRecord workout(int id, String code) =>
     WorkoutRecord(id, _day.add(const Duration(hours: 18)), dayKey(_day), WorkoutEntry(activityCode: code, minutes: 30));
 
-/// Dữ liệu một ngày; mặc định có hai lần uống nước (250 ml, 300 ml).
-DayJournalData data({
+/// Dữ liệu một ngày (món, lần uống, buổi tập).
+DayJournalData data({List<DoseEntry> doses = const [], List<WorkoutRecord> workouts = const []}) =>
+    DayJournalData(foods: const [], doses: doses, workouts: workouts, last7: const [], workouts7: const []);
+
+/// Đặt dữ liệu của ngày vào bản giả; mặc định có hai lần uống nước (250 ml, 300 ml).
+void seed(
+  FakeJournalDayRepository journal, {
   List<DoseEntry> doses = const [],
   List<WorkoutRecord> workouts = const [],
   List<WaterRecord>? waters,
-}) => DayJournalData(
-  foods: const [],
-  doses: doses,
-  workouts: workouts,
-  waters:
+}) {
+  journal
+    ..setDay(_day, data(doses: doses, workouts: workouts))
+    ..setWater(
+      _day,
       waters ??
-      [
-        WaterRecord(1, _day.add(const Duration(hours: 9)), 250),
-        WaterRecord(2, _day.add(const Duration(hours: 10)), 300),
-      ],
-  last7: const [],
-  workouts7: const [],
-);
+          [
+            WaterRecord(1, _day.add(const Duration(hours: 9)), 250),
+            WaterRecord(2, _day.add(const Duration(hours: 10)), 300),
+          ],
+    );
+}
 
 ({DiaryViewModel vm, FakeJournalDayRepository journal, InMemoryViewedDayRepository viewed}) _make({
   SettingsData settings = SettingsData.empty,
@@ -69,7 +73,7 @@ DayJournalData data({
 void main() {
   test('chỉ nghe sau activate; đổi ngày đang xem thì nghe ngày mới', () {
     final (:vm, :journal, :viewed) = _make();
-    journal.setDay(_day, data(doses: [dose(1)]));
+    seed(journal, doses: [dose(1)]);
     expect(journal.watchedDays, isEmpty);
     expect(vm.doses, isEmpty);
 
@@ -87,7 +91,7 @@ void main() {
   test('xóa: ẩn ngay; vuốt liền hai mục thì xóa cả hai; xóa lỗi thì hiện lại và báo lỗi', () async {
     final (:vm, :journal, viewed: _) = _make();
     final code = testPack.activities.keys.first;
-    journal.setDay(_day, data(doses: [dose(1), dose(2)], workouts: [workout(5, code)]));
+    seed(journal, doses: [dose(1), dose(2)], workouts: [workout(5, code)]);
     vm.activate();
 
     vm

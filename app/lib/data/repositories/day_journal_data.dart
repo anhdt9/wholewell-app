@@ -1,5 +1,8 @@
 /// Dữ liệu nhật ký của một ngày và cửa sổ 7 ngày, cùng cách đọc từ CSDL (tách khỏi `JournalDayRepository` ở PR 6.9a
 /// để repository ghi món và lần uống tính phản hồi giới hạn an toàn mà không phụ thuộc repository khác).
+///
+/// Không gồm nước (PR 7): nước có cache riêng (`JournalDayRepository.watchWater`), để ghi nước không đọc lại món,
+/// lần uống, buổi tập và không tính lại báo cáo ngày.
 library;
 
 import 'package:health_engine/health_engine.dart';
@@ -9,7 +12,6 @@ class DayJournalData {
   final List<FoodEntry> foods;
   final List<DoseEntry> doses;
   final List<WorkoutRecord> workouts;
-  final List<WaterRecord> waters;
   final List<List<IntakeItem>> last7;
   final List<({DateTime day, List<IntakeItem> items})> window7Days;
   final List<WorkoutEntry> workouts7;
@@ -18,24 +20,15 @@ class DayJournalData {
     required this.foods,
     required this.doses,
     required this.workouts,
-    required this.waters,
     required this.last7,
     this.window7Days = const [],
     required this.workouts7,
   });
 
-  static const empty = DayJournalData(
-    foods: [],
-    doses: [],
-    workouts: [],
-    waters: [],
-    last7: [],
-    window7Days: [],
-    workouts7: [],
-  );
+  static const empty = DayJournalData(foods: [], doses: [], workouts: [], last7: [], window7Days: [], workouts7: []);
 }
 
-/// Món, lần uống, buổi tập của 7 ngày tới [day] và nước của [day] (4 truy vấn).
+/// Món, lần uống, buổi tập của 7 ngày tới [day] (3 truy vấn).
 Future<DayJournalData> loadDayJournalData(JournalRepository repo, DateTime day) async {
   final toDay = dayKey(day);
   final fromDay = dayKey(day.subtract(const Duration(days: 6)));
@@ -44,13 +37,11 @@ Future<DayJournalData> loadDayJournalData(JournalRepository repo, DateTime day) 
     repo.foodsBetween(fromDay, toDay),
     repo.dosesBetween(fromDay, toDay),
     repo.workoutsBetween(fromDay, toDay),
-    repo.waterOn(toDay),
   ]);
 
   final allFoods = results[0] as List<FoodEntry>;
   final allDoses = results[1] as List<DoseEntry>;
   final allWorkouts = results[2] as List<WorkoutRecord>;
-  final waters = results[3] as List<WaterRecord>;
 
   final foodsByDay = <String, List<FoodEntry>>{};
   for (final f in allFoods) {
@@ -78,7 +69,6 @@ Future<DayJournalData> loadDayJournalData(JournalRepository repo, DateTime day) 
       for (final w in allWorkouts)
         if (w.day == toDay) w,
     ],
-    waters: waters,
     last7: last7,
     window7Days: window7,
     workouts7: [for (final w in allWorkouts) w.workout],

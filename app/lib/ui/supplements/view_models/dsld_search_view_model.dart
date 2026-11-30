@@ -2,6 +2,8 @@
 /// sản phẩm đã chọn.
 library;
 
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 
@@ -24,6 +26,10 @@ class DsldSearchViewModel extends ChangeNotifier {
   bool _searched = false;
   int _seq = 0;
   bool _disposed = false;
+  Timer? _typing;
+
+  /// Chờ sau lần gõ cuối rồi mới tìm (PR 7), như ô tìm món: gõ nhanh không gửi một truy vấn sang isolate mỗi ký tự.
+  static const typingDelay = Duration(milliseconds: 150);
 
   bool get available => _dsld.available;
   List<DsldProductSummary> get results => _results;
@@ -32,7 +38,17 @@ class DsldSearchViewModel extends ChangeNotifier {
   /// Đã có kết quả cho câu tìm hiện tại.
   bool get searched => _searched;
 
-  /// Tìm khi gõ; dưới 2 ký tự thì xóa kết quả. Chỉ giữ kết quả của câu tìm mới nhất.
+  /// Gõ vào ô tìm: dưới 2 ký tự thì xóa kết quả ngay; còn lại tìm sau [typingDelay] kể từ lần gõ cuối.
+  void searchAsTyped(String raw) {
+    _typing?.cancel();
+    if (raw.trim().length < 2) {
+      unawaited(search(raw));
+      return;
+    }
+    _typing = Timer(typingDelay, () => unawaited(search(raw)));
+  }
+
+  /// Tìm ngay; dưới 2 ký tự thì xóa kết quả. Chỉ giữ kết quả của câu tìm mới nhất.
   Future<void> search(String raw) async {
     final q = raw.trim();
     final seq = ++_seq;
@@ -69,6 +85,7 @@ class DsldSearchViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _typing?.cancel();
     pick.dispose();
     super.dispose();
   }

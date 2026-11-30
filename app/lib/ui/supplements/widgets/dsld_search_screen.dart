@@ -52,7 +52,7 @@ class _DsldSearchScreenState extends State<DsldSearchScreen> {
               controller: _ctrl,
               autofocus: true,
               decoration: InputDecoration(prefixIcon: const Icon(LucideIcons.search), hintText: l10n.dsldSearchHint),
-              onChanged: _vm.search,
+              onChanged: _vm.searchAsTyped,
             ),
           ),
           Expanded(
