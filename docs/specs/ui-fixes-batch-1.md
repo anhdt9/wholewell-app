@@ -14,7 +14,7 @@ Sửa triệt để các lỗi và chỗ khó dùng chủ dự án gặp khi dù
 
 ## Ràng buộc
 
-- Quy tắc trong AGENTS.md. Chỉ đổi cách hiện; không đổi engine, quy tắc lịch, gói dữ liệu, fixtures.
+- Quy tắc trong AGENTS.md. Không đổi engine, quy tắc lịch, gói dữ liệu, fixtures. Mục 4 thêm cách nhập dữ liệu (đường bổ sung trong sản phẩm bổ sung) nhưng không thêm số hay quy tắc.
 - Sửa widget dùng chung trong `design_system` thì chạy test và golden của package đó.
 - Chữ mới vào ARB; chuỗi không còn dùng thì xóa.
 
@@ -64,6 +64,30 @@ Không thêm số hay quy tắc.
 - **Giữ nguyên:** dòng gom bữa vượt 10 g, dòng "Chưa tính đường bổ sung của {n} món", màu thẻ.
 - Thay chữ "{x} g hôm nay · ~{p}%" của thiết kế today-warnings-and-energy (PR #98), mục Đường bổ sung.
 
+### 4. Đường bổ sung tính từ mọi nguồn, kể cả thực phẩm bổ sung
+
+- **Hiện tại:**
+  - engine (`sugarCheck`) cộng `addedSugar` của mọi mục trong ngày;
+  - chỉ món ăn mang được dòng này: thư viện món, món nhập theo nhãn, món tự nhập;
+  - thành phần sản phẩm bổ sung chỉ chọn được các chất trong gói dữ liệu, mà gói không có "đường bổ sung". Vì vậy đường trong kẹo dẻo, siro, bột vitamin không được cộng.
+- **Sau:** thẻ Đường bổ sung ở Hôm nay là tổng đường bổ sung của mọi nguồn trong ngày (món ăn và thực phẩm bổ sung).
+- **Dữ liệu:**
+  - thành phần sản phẩm bổ sung cho phép mã chất `addedSugar`, đơn vị `g`, lượng trên một khẩu phần. Dòng đường của thư viện món đã dùng đúng mã này;
+  - không thêm chất vào gói dữ liệu, không có mức khuyến nghị hay giới hạn riêng;
+  - không đổi lược đồ CSDL: `IngredientDraft.nutrientId` và `labelUnit` đã là chuỗi.
+- **Nhập:**
+  - **Sửa thành phần** (`edit_ingredient_sheet.dart`): danh sách chọn chất thêm "Đường bổ sung", đơn vị cố định g, không có dạng.
+  - **Đọc nhãn** (`supplement_label_parser.dart`) và **thư viện DSLD** (`dsld_ingredient_mapper.dart`, dùng cùng mẫu): nhận dòng "Added Sugars", "đường bổ sung" thành `addedSugar` (g).
+    - Không nhận "Sugars", "Total Sugars": đó là tổng đường, không phải đường bổ sung.
+    - Người dùng vẫn xác nhận từng dòng như hiện tại.
+- **Tính:**
+  - `doseLinesFromIngredients` tạo dòng `addedSugar` (nguồn bổ sung, lượng = nhãn × số khẩu phần), không qua bộ đổi đơn vị vi chất;
+  - kiểm giới hạn an toàn, quy tắc lịch và danh sách vi chất bỏ qua dòng này (không có trong gói dữ liệu).
+- **Giới hạn 10 g mỗi bữa:** vẫn chỉ xét món ăn theo bữa như engine hiện tại. Lần uống bổ sung không thuộc bữa nào nên chỉ cộng vào tổng trong ngày.
+- **Hiển thị:**
+  - Chi tiết sản phẩm và Sửa thành phần hiện dòng "Đường bổ sung · {x} g";
+  - Nhật ký và Chi tiết chất không đổi.
+
 ### Lỗi và biên
 
 - Lịch có lưu ý: màn Lần uống hôm nay vẫn không có lưu ý, các màn khác không đổi.
@@ -74,6 +98,10 @@ Không thêm số hay quy tắc.
 - [ ] Màn Lần uống hôm nay không có `SafetyNote` hay câu lưu ý lịch, kể cả khi lịch có lưu ý canxi–sắt, sắt–kẽm (test màn).
 - [ ] Thanh thực phẩm/bổ sung: đoạn bổ sung bắt đầu đúng chỗ đoạn thực phẩm kết thúc, không có khe hở. Vạch mốc cao hơn thanh 3 px mỗi bên. Không vượt mức khuyến nghị thì không có vạch (test widget của `design_system`, golden).
 - [ ] Thẻ Đường bổ sung chỉ hiện "{x} g hôm nay", không có phần trăm (test màn: không còn "%" trong thẻ).
+- [ ] Sản phẩm bổ sung có thành phần "Đường bổ sung 3 g": uống 2 khẩu phần thì tổng đường bổ sung hôm nay tăng 6 g. Dòng gom bữa vượt 10 g không tính lần uống này (test use case/màn).
+- [ ] Chọn "Đường bổ sung" ở Sửa thành phần lưu `addedSugar`, đơn vị g (test màn).
+- [ ] Đọc nhãn và DSLD nhận "Added Sugars 3 g" thành `addedSugar` 3 g. Không nhận "Total Sugars", "Sugars" (test parser/mapper).
+- [ ] Kiểm giới hạn an toàn, quy tắc lịch, danh sách vi chất không lỗi khi sản phẩm có dòng `addedSugar` (test).
 - [ ] Thẻ Lưu ý lịch ở Hôm nay và lưu ý ở Đặt lịch uống không đổi (giữ test cũ).
 
 ## Ngoài phạm vi

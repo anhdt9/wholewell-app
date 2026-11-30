@@ -19,6 +19,7 @@ flowchart LR
 |---|---|---|---|
 | Hôm nay, Chi tiết chất (đổi thanh) | Xem lượng vi chất từ thực phẩm và bổ sung | Tab Hôm nay; chạm dòng vi chất | Chi tiết chất |
 | Hôm nay (đổi thẻ Đường bổ sung) | Xem tổng đường bổ sung trong ngày | Tab Hôm nay | – |
+| Sửa thành phần, Chi tiết sản phẩm (thêm đường bổ sung) | Khai đường bổ sung của sản phẩm bổ sung | Chi tiết sản phẩm; Thêm sản phẩm | Màn trước |
 | Lần uống hôm nay (đổi) | Đánh dấu từng lần uống | Hôm nay; Bổ sung; thông báo | Màn trước, Chi tiết sản phẩm |
 
 ## Wireframe
@@ -76,6 +77,28 @@ Trước                                  Sau
 - **Bỏ phần trăm năng lượng,** chỉ còn tổng gam trong ngày.
 - **Dòng gom các bữa vượt 10 g mỗi bữa** và màu thẻ cảnh báo: giữ nguyên.
 
+### Đường bổ sung trong sản phẩm bổ sung
+
+```
+Sửa thành phần (chọn chất)             Chi tiết sản phẩm
+┌──────────────────────────────┐   ┌──────────────────────────────┐
+│ Chất                       ▾ │   │ Thành phần mỗi khẩu phần (3) │
+│  Vitamin C                   │   │ Vitamin C   nhãn 60 mg  60 mg│
+│  …                           │   │ Kẽm         nhãn 5 mg    5 mg│
+│  Đường bổ sung               │   │ Đường bổ sung        3 g     │
+│  Chất khác (không tính giới  │   └──────────────────────────────┘
+│  hạn)                        │
+│ Lượng mỗi khẩu phần [ 3 ] g  │   Hôm nay
+└──────────────────────────────┘   ┌──────────────────────────────┐
+                                   │ Đường bổ sung                │
+                                   │ 9,46 g hôm nay               │  ← món ăn 3,46 g + bổ sung 6 g
+                                   └──────────────────────────────┘
+```
+
+- **Danh sách chọn chất** thêm "Đường bổ sung", ngay trên "Chất khác". Chọn xong thì đơn vị cố định là g, không có ô dạng.
+- **Đọc nhãn, DSLD:** dòng "Added Sugars" tự điền thành "Đường bổ sung"; người dùng vẫn xác nhận từng dòng.
+- **Thẻ Đường bổ sung** ở Hôm nay cộng cả bổ sung. Dòng "Vượt 10 g mỗi bữa" vẫn chỉ xét món ăn theo bữa.
+
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
@@ -88,6 +111,7 @@ Trước                                  Sau
 | Vị trí | Chữ hiển thị |
 |---|---|
 | Thẻ Đường bổ sung | {x} g hôm nay |
+| Chọn chất, dòng thành phần | Đường bổ sung |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

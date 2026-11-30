@@ -409,6 +409,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Lần uống hôm nay: bỏ lưu ý lịch (lặp ở từng giờ); lưu ý còn ở thẻ Hôm nay, Đặt lịch uống, Chi tiết sản phẩm.
     - Thanh thực phẩm/bổ sung của vi chất: bỏ khe hở giữa hai nguồn; vạch mốc mức khuyến nghị nhô lên/xuống 3 px.
     - Thẻ Đường bổ sung: bỏ phần trăm năng lượng ("~0%"), chỉ còn "{x} g hôm nay".
+    - Đường bổ sung tính từ mọi nguồn: sản phẩm bổ sung khai được "Đường bổ sung (g)" (nhập tay, đọc nhãn, DSLD "Added Sugars"); cộng vào tổng trong ngày, không vào giới hạn mỗi bữa.
 
 ## Để sau MVP (giai đoạn 2)
 
