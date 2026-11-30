@@ -4617,6 +4617,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đường bổ sung'**
   String get addedSugarName;
+
+  /// Hôm nay: dòng vượt giới hạn tính mọi nguồn (mặc định, không ghi phạm vi).
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: {amount} / {ul} {unit} · Vượt {excess} ({pct}%).'**
+  String todayUlLineAllSources(String name, String amount, String ul, String unit, String excess, int pct);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

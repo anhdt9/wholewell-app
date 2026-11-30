@@ -215,6 +215,22 @@ class TodayViewModel extends ChangeNotifier {
       if (f.kind == UlFlagKind.daily) f,
   ]..sort((a, b) => b.percentOver.compareTo(a.percentOver));
 
+  DailyReport? _latestFor;
+  UlFlag? _latestFlag;
+
+  /// Cờ của chất vừa bị đánh dấu vượt giới hạn gần nhất trong ngày (thẻ vượt giới hạn chỉ hiện chất này; đặc tả
+  /// ui-fixes-batch-1, mục 6). Tính lại khi báo cáo ngày đổi.
+  UlFlag? get latestUlFlag {
+    final r = report;
+    final p = _s.profile;
+    if (r == null || p == null) return null;
+    if (!identical(r, _latestFor)) {
+      _latestFor = r;
+      _latestFlag = _reports.latestUlFlag(p, _data, ulFlags);
+    }
+    return _latestFlag;
+  }
+
   List<ScheduleNotice> get _allNotices =>
       _safety.notices(schedules: _daySchedules, ingredients: _catalog.value.ingredients, dayTimes: _s.dayTimes);
 

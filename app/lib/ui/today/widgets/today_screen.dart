@@ -102,12 +102,8 @@ class _TodayScreenState extends State<TodayScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 96),
       children: [
-        if (combinedFlags.isNotEmpty) ...[
-          _UlBanner(
-            flags: combinedFlags,
-            pack: pack,
-            onOpenNutrient: (id) => context.push<void>(AppRoutes.nutrient(id)),
-          ),
+        if (vm.latestUlFlag case final latest?) ...[
+          _UlBanner(flag: latest, pack: pack, onOpenNutrient: (id) => context.push<void>(AppRoutes.nutrient(id))),
           const SizedBox(height: AppSpacing.md),
         ],
         if (vm.caution) ...[SafetyNote(message: l10n.cautionBanner), const SizedBox(height: AppSpacing.md)],
@@ -883,7 +879,6 @@ class _NutrientRow extends StatelessWidget {
     final foodAndFort = status.foodAmount + status.fortifiedAmount;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
 
     return InkWell(
       onTap: onTap,
@@ -898,7 +893,7 @@ class _NutrientRow extends StatelessWidget {
                 valueText,
                 style: tabularNumberStyle(
                   t.bodySmall?.copyWith(
-                    color: overLimit ? ww.onWarningContainer : cs.onSurfaceVariant,
+                    color: overLimit ? cs.error : cs.onSurfaceVariant,
                     fontWeight: overLimit ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
@@ -919,11 +914,12 @@ class _NutrientRow extends StatelessWidget {
   }
 }
 
+/// Thẻ vượt giới hạn an toàn: một chất, chất vừa vượt gần nhất; màu đỏ (đặc tả ui-fixes-batch-1, mục 6).
 class _UlBanner extends StatelessWidget {
-  final List<UlFlag> flags;
+  final UlFlag flag;
   final ReferencePack pack;
   final ValueChanged<String> onOpenNutrient;
-  const _UlBanner({required this.flags, required this.pack, required this.onOpenNutrient});
+  const _UlBanner({required this.flag, required this.pack, required this.onOpenNutrient});
 
   static String _scope(AppLocalizations l10n, UlScope s) => switch (s) {
     UlScope.total => l10n.todayUlScopeTotal,
@@ -933,58 +929,66 @@ class _UlBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ww = context.wwColors;
+    final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
+    final f = flag;
+    final def = pack.nutrients[f.nutrientId]!;
+    final line = f.scope == UlScope.total
+        ? l10n.todayUlLineAllSources(
+            def.nameVi,
+            fmt(f.amount),
+            fmt(f.ul),
+            unitLabel(def.unit),
+            fmt(f.excess),
+            f.percentOver.round(),
+          )
+        : l10n.todayUlLine(
+            def.nameVi,
+            fmt(f.amount),
+            fmt(f.ul),
+            unitLabel(def.unit),
+            '',
+            _scope(l10n, f.scope),
+            fmt(f.excess),
+            f.percentOver.round(),
+          );
     return SurfaceCard(
-      color: ww.warningContainer,
-      borderColor: ww.warningBorder,
+      color: cs.errorContainer,
+      borderColor: cs.error,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(LucideIcons.triangleAlert, size: 20, color: ww.onWarningContainer),
+              Icon(LucideIcons.triangleAlert, size: 20, color: cs.onErrorContainer),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   l10n.nutrientUlExceeded,
-                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: ww.onWarningContainer),
+                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onErrorContainer),
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          for (final f in flags)
-            InkWell(
-              onTap: () => onOpenNutrient(f.nutrientId),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.todayUlLine(
-                          pack.nutrients[f.nutrientId]!.nameVi,
-                          fmt(f.amount),
-                          fmt(f.ul),
-                          unitLabel(pack.nutrients[f.nutrientId]!.unit),
-                          '',
-                          _scope(l10n, f.scope),
-                          fmt(f.excess),
-                          f.percentOver.round(),
-                        ),
-                        style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ww.onWarningContainer)),
-                      ),
-                    ),
-                    Icon(LucideIcons.chevronRight, size: 16, color: ww.onWarningContainer),
-                  ],
-                ),
+          InkWell(
+            onTap: () => onOpenNutrient(f.nutrientId),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(line, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onErrorContainer))),
+                  ),
+                  Icon(LucideIcons.chevronRight, size: 16, color: cs.onErrorContainer),
+                ],
               ),
             ),
+          ),
           const SizedBox(height: AppSpacing.sm),
-          Text(l10n.todayUlFooter, style: t.bodySmall?.copyWith(color: ww.onWarningContainer)),
+          Text(l10n.todayUlFooter, style: t.bodySmall?.copyWith(color: cs.onErrorContainer)),
         ],
       ),
     );

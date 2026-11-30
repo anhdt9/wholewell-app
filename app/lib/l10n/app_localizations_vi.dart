@@ -2613,4 +2613,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get addedSugarName => 'Đường bổ sung';
+
+  @override
+  String todayUlLineAllSources(String name, String amount, String ul, String unit, String excess, int pct) {
+    return '$name: $amount / $ul $unit · Vượt $excess ($pct%).';
+  }
 }

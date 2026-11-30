@@ -262,4 +262,50 @@ void main() {
       reason: 'danh sách vi chất không có đường kẻ',
     );
   });
+
+  testWidgets('thẻ vượt giới hạn: một chất vừa vượt gần nhất, đỏ; tính mọi nguồn không ghi phạm vi, magie có ghi', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = InMemoryJournalRepository();
+    await repo.saveProfile(_profile);
+    await repo.saveHideCalories(false);
+    await repo.saveOnboardingStep(OnboardingStep.done);
+    final app = testApp(repo: repo);
+    addTearDown(app.dispose);
+    final d = app.day;
+    Future<void> dose(String name, int hour, String id, double amount) => repo.recordDose(
+      DoseInput(
+        at: DateTime(d.year, d.month, d.day, hour),
+        name: name,
+        kind: DoseKind.oneOff,
+        servings: 1,
+        packVersion: app.pack.version,
+        lines: [
+          IntakeLine(nutrientId: id, source: IntakeSource.supplement, amounts: {id: amount}),
+        ],
+      ),
+    );
+    await dose('Sắt', 1, 'iron', 60);
+    await dose('Kẽm', 2, 'zinc', 80);
+    final vm = testTodayViewModel(app);
+    await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
+
+    final banner = find.ancestor(of: find.text('Vượt giới hạn an toàn'), matching: find.byType(SurfaceCard)).first;
+    expect(find.descendant(of: banner, matching: find.textContaining('Kẽm: 80 / 40 mg')), findsOneWidget);
+    expect(find.descendant(of: banner, matching: find.textContaining('Sắt:')), findsNothing);
+    expect(find.descendant(of: banner, matching: find.textContaining('tính mọi nguồn')), findsNothing);
+    final context = tester.element(banner);
+    expect(tester.widget<SurfaceCard>(banner).color, Theme.of(context).colorScheme.errorContainer);
+
+    // Magie vượt sau cùng (giới hạn chỉ tính bổ sung): dòng vẫn ghi phạm vi.
+    await dose('Magie', 3, 'magnesium', 500);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: banner, matching: find.textContaining('Magie: 500 / 350 mg, chỉ tính từ thuốc')),
+      findsOneWidget,
+    );
+  });
 }

@@ -47,9 +47,9 @@ class TwoSegmentProgressBar extends StatelessWidget {
           trackColor: ww.subtleSurface,
           foodColor: ww.series1,
           supplementColor: ww.series2,
-          markerColor: cs.onSurface,
-          overLimitBorderColor: ww.warningBorder,
-          overLimitHighlightColor: ww.warningBorder,
+          markerColor: const Color(0xFFFFFFFF),
+          markerOutlineColor: Theme.of(context).brightness == Brightness.light ? cs.onSurface : null,
+          overLimitBorderColor: cs.error,
           outlineColor: cs.outlineVariant.withValues(alpha: 0.4),
         ),
       ),
@@ -68,8 +68,10 @@ class _TwoSegmentPainter extends CustomPainter {
   final Color foodColor;
   final Color supplementColor;
   final Color markerColor;
+
+  /// Viền mảnh quanh vạch mốc (chế độ sáng: vạch trắng nhô ra trên nền thẻ trắng vẫn thấy).
+  final Color? markerOutlineColor;
   final Color overLimitBorderColor;
-  final Color overLimitHighlightColor;
   final Color outlineColor;
 
   const _TwoSegmentPainter({
@@ -81,8 +83,8 @@ class _TwoSegmentPainter extends CustomPainter {
     required this.foodColor,
     required this.supplementColor,
     required this.markerColor,
+    required this.markerOutlineColor,
     required this.overLimitBorderColor,
-    required this.overLimitHighlightColor,
     required this.outlineColor,
   });
 
@@ -122,10 +124,18 @@ class _TwoSegmentPainter extends CustomPainter {
     // Tổng vượt mức khuyến nghị/tham chiếu (> 0): vạch 2 px tại mốc 100%, cao hết widget (nhô ra ngoài thanh).
     if (targetAmount > 0 && total > targetAmount) {
       final targetX = (size.width * (targetAmount / scaleMax)).clamp(2.0, size.width - 2.0);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(targetX - 1, 0, 2, size.height), const Radius.circular(1)),
-        Paint()..color = overLimit ? overLimitHighlightColor : markerColor,
-      );
+      final marker = RRect.fromRectAndRadius(Rect.fromLTWH(targetX - 1, 0, 2, size.height), const Radius.circular(1));
+      canvas.drawRRect(marker, Paint()..color = markerColor);
+      final outline = markerOutlineColor;
+      if (outline != null) {
+        canvas.drawRRect(
+          marker.inflate(0.5),
+          Paint()
+            ..color = outline
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1,
+        );
+      }
     }
 
     if (overLimit) {
@@ -154,7 +164,7 @@ class _TwoSegmentPainter extends CustomPainter {
         supplementColor != oldDelegate.supplementColor ||
         markerColor != oldDelegate.markerColor ||
         overLimitBorderColor != oldDelegate.overLimitBorderColor ||
-        overLimitHighlightColor != oldDelegate.overLimitHighlightColor ||
+        markerOutlineColor != oldDelegate.markerOutlineColor ||
         outlineColor != oldDelegate.outlineColor;
   }
 }

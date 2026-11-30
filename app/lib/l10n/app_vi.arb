@@ -4146,5 +4146,29 @@
   "addedSugarName": "Đường bổ sung",
   "@addedSugarName": {
     "description": "Tên chất đường bổ sung trong thành phần sản phẩm bổ sung (không thuộc gói dữ liệu)."
+  },
+  "todayUlLineAllSources": "{name}: {amount} / {ul} {unit} · Vượt {excess} ({pct}%).",
+  "@todayUlLineAllSources": {
+    "description": "Hôm nay: dòng vượt giới hạn tính mọi nguồn (mặc định, không ghi phạm vi).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "ul": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "excess": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
   }
 }

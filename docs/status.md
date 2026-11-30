@@ -415,6 +415,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - `TwoSegmentProgressBar` (`design_system`): bỏ khe hở; vạch mốc màu `onSurface`, cao hơn thanh 3 px mỗi bên; widget cao thêm 6 px.
       - `todaySugarTotal` bỏ tham số phần trăm.
       - Mã `addedSugarId` (`domain/added_sugar.dart`) dùng ở `doseLinesFromIngredients`, `SupplementIngredientHelper`, bộ đọc nhãn, DSLD, Sửa thành phần (mục "Đường bổ sung", chỉ g). Lần uống thêm không theo sản phẩm bỏ qua chất ngoài gói.
+      - Mục 5: thanh vi chất vượt giới hạn có viền và chữ số đỏ (`colorScheme.error`); vạch mốc luôn trắng, chế độ sáng có viền mảnh.
+      - Mục 6: thẻ vượt giới hạn chỉ hiện chất vừa vượt gần nhất (`latestUlCrossing`, dùng `checkUlDay` của engine trên từng phần đầu nhật ký theo giờ), nền đỏ; tính mọi nguồn thì không ghi phạm vi, phạm vi khác vẫn ghi.
       - Engine, gói dữ liệu, fixtures không đổi.
 
 ## Để sau MVP (giai đoạn 2)
