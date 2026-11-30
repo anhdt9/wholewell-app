@@ -438,6 +438,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     4. Nhấn giữ mũi tên "Ngày sau" thì về hôm nay.
     5. Dòng đạm, béo, carb chia cột: phần trăm, khoảng khuyến nghị, trạng thái có icon; bỏ hàng chú giải và icon ⓘ; chữ lớn thì mỗi nhóm hai dòng.
 
+74. **Sửa lỗi nhỏ: icon cảnh báo ở thẻ Đường bổ sung lệch dòng chữ** (nhánh `fix/sugar-warning-align`): icon ⚠ nằm giữa dòng chữ đầu ở mọi cỡ chữ (trước lệch xuống 2 dp vì đệm cố định).
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

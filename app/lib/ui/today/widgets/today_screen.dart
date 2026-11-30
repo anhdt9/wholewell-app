@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
@@ -857,6 +858,15 @@ class _MacroStatus extends StatelessWidget {
   }
 }
 
+const double _warnIconSize = 16;
+
+/// Khoảng đệm trên để icon cỡ [iconSize] nằm giữa dòng đầu của chữ kiểu [style].
+double _firstLineIconInset(BuildContext context, TextStyle? style, double iconSize) {
+  final fontSize = style?.fontSize ?? 14;
+  final lineHeight = MediaQuery.textScalerOf(context).scale(fontSize) * (style?.height ?? 1.2);
+  return math.max(0, (lineHeight - iconSize) / 2);
+}
+
 class _SugarCard extends StatelessWidget {
   final SugarCheck sugar;
   final double maxMeal;
@@ -895,9 +905,10 @@ class _SugarCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Icon căn giữa dòng chữ đầu: đệm trên = (chiều cao dòng − cỡ icon) / 2, tính cả cỡ chữ người dùng chọn.
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(LucideIcons.triangleAlert, size: 16, color: ww.onWarningContainer),
+                  padding: EdgeInsets.only(top: _firstLineIconInset(context, t.bodySmall, _warnIconSize)),
+                  child: Icon(LucideIcons.triangleAlert, size: _warnIconSize, color: ww.onWarningContainer),
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
