@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/config/app_locale.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 
 Widget _wrap(Widget child, {Brightness brightness = Brightness.light}) {
   return MaterialApp(
+    locale: appLocale,
+    supportedLocales: appSupportedLocales,
+    localizationsDelegates: appLocalizationsDelegates,
     theme: buildWholeWellTheme(brightness),
     home: Scaffold(body: Center(child: child)),
   );

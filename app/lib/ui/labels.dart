@@ -2,93 +2,85 @@ import 'package:flutter/services.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import '../l10n/app_localizations.dart';
+
 export '../domain/expiry_month.dart';
 export '../domain/number_format.dart';
 
-/// Nhãn tiếng Việt. Dùng lời thường, không hiện tên viết tắt của chuẩn.
-String levelLabel(ActivityLevel l) => switch (l) {
-  ActivityLevel.inactive => 'Ít vận động',
-  ActivityLevel.lowActive => 'Vận động nhẹ',
-  ActivityLevel.active => 'Vận động vừa',
-  ActivityLevel.veryActive => 'Vận động nhiều',
-};
+/// Nhãn dùng chung, chữ lấy từ ARB (`app_vi.arb`). Dùng lời thường, không hiện tên viết tắt của chuẩn.
+extension SharedLabels on AppLocalizations {
+  String activityLevel(ActivityLevel l) => switch (l) {
+    ActivityLevel.inactive => activityInactive,
+    ActivityLevel.lowActive => activityLowActive,
+    ActivityLevel.active => activityActive,
+    ActivityLevel.veryActive => activityVeryActive,
+  };
 
-String bmiLabel(BmiClass b) => switch (b) {
-  BmiClass.underweight => 'Thiếu cân',
-  BmiClass.normal => 'Bình thường',
-  BmiClass.overweight => 'Thừa cân',
-  BmiClass.obese => 'Béo phì',
-};
+  /// Tên bữa viết thường trong câu ("Bữa sáng có…").
+  String mealInSentence(MealSlot m) => switch (m) {
+    MealSlot.breakfast => mealInSentenceBreakfast,
+    MealSlot.lunch => mealInSentenceLunch,
+    MealSlot.dinner => mealInSentenceDinner,
+    MealSlot.snack => mealInSentenceSnack,
+  };
 
-String stageLabel(LifeStage s) => switch (s) {
-  LifeStage.none => 'Không',
-  LifeStage.pregnant => 'Đang mang thai',
-  LifeStage.lactating => 'Đang cho con bú',
-};
+  /// Tên đa lượng (`protein`, `fat`, `carbohydrate`); mã khác giữ nguyên.
+  String macroName(String m) => switch (m) {
+    'protein' => macroProtein,
+    'fat' => macroFat,
+    'carbohydrate' => macroCarbohydrate,
+    _ => m,
+  };
 
-String mealLabel(MealSlot m) => switch (m) {
-  MealSlot.breakfast => 'sáng',
-  MealSlot.lunch => 'trưa',
-  MealSlot.dinner => 'tối',
-  MealSlot.snack => 'phụ',
-};
+  String notComputedReason(NotComputedReason r, {bool caution = false}) => switch (r) {
+    NotComputedReason.eerUnderAge19 => caution ? under19NoCalorieGoalCaution : under19NoCalorieGoal,
+    NotComputedReason.missingGestationWeek => caution ? reasonMissingGestationWeekCaution : reasonMissingGestationWeek,
+    NotComputedReason.missingPrePregnancyBmi =>
+      caution ? reasonMissingPrePregnancyBmiCaution : reasonMissingPrePregnancyBmi,
+    NotComputedReason.ageUnsupported => reasonAgeUnsupported,
+    NotComputedReason.unknownActivity => reasonUnknownActivity,
+    NotComputedReason.missingFoodBetaCaroteneFactor => reasonMissingFoodBetaCaroteneFactor,
+    NotComputedReason.missingEsterRatio => reasonMissingEsterRatio,
+    NotComputedReason.missingCompoundRatio => reasonMissingCompoundRatio,
+    NotComputedReason.missingNutrientInPack => reasonMissingNutrientInPack,
+  };
 
-String macroLabel(String m) => switch (m) {
-  'protein' => 'Đạm',
-  'fat' => 'Béo',
-  'carbohydrate' => 'Bột đường',
-  _ => m,
-};
-
-const cautionBannerMessage =
-    'Các mức trong app dành cho người khỏe mạnh. Với tình trạng của bạn, mức phù hợp có thể khác; hãy hỏi bác sĩ.';
+  String countUnit(CountUnit u) => switch (u) {
+    CountUnit.tablet => countUnitTablet,
+    CountUnit.capsule => countUnitCapsule,
+    CountUnit.softgel => countUnitSoftgel,
+    CountUnit.sachet => countUnitSachet,
+    CountUnit.drop => countUnitDrop,
+    CountUnit.ml => 'ml',
+    CountUnit.g => 'g',
+  };
+}
 
 /// Bộ nhãn đổi đồng bộ giữa chế độ thường và chế độ thận trọng (`docs/design/eligibility-caution-water.md`).
 class CautionLabels {
+  final AppLocalizations l10n;
   final bool caution;
-  const CautionLabels({required this.caution});
+  const CautionLabels(this.l10n, {required this.caution});
 
-  String get calorieGoalLabel => caution ? 'Mức calo tham chiếu' : 'Mục tiêu calo';
+  String get calorieGoalLabel => caution ? l10n.calorieGoalLabelCaution : l10n.calorieGoalLabel;
 
-  String get calorieGoalExplainer => caution
-      ? 'Mức calo tham chiếu là mức giữ cân, đã tính mức vận động trong hồ sơ.'
-      : 'Mục tiêu là mức giữ cân, đã tính mức vận động trong hồ sơ.';
+  String get calorieGoalExplainer => caution ? l10n.calorieGoalExplainerCaution : l10n.calorieGoalExplainer;
 
-  String get macroShareSubtitle =>
-      caution ? 'So với khoảng tham chiếu (% năng lượng)' : 'So với khoảng khuyến nghị (% năng lượng)';
+  String get macroShareSubtitle => caution ? l10n.macroShareSubtitleCaution : l10n.macroShareSubtitle;
 
-  String get nutrientsSubtitle => caution
-      ? '% so với mức tham chiếu hằng ngày. "ước tính" là chất chưa có mức tham chiếu chính thức.'
-      : '% so với mức khuyến nghị hằng ngày. "ước tính" là chất chưa có mức khuyến nghị chính thức.';
+  String get nutrientsSubtitle => caution ? l10n.nutrientsSubtitleCaution : l10n.nutrientsSubtitle;
 
-  String get underTargetFilter => caution ? 'Dưới mức tham chiếu' : 'Dưới mức khuyến nghị';
+  String get underTargetFilter => caution ? l10n.underTargetFilterCaution : l10n.underTargetFilter;
 
-  String get under19NoCalorieGoal =>
-      caution ? 'Chưa có mức calo tham chiếu cho người 18 tuổi.' : 'Chưa có mục tiêu calo cho người 18 tuổi.';
+  String get under19NoCalorieGoal => caution ? l10n.under19NoCalorieGoalCaution : l10n.under19NoCalorieGoal;
 
-  String recommendedGrams(String grams) => caution ? 'mức tham chiếu $grams' : 'mức khuyến nghị $grams';
+  String recommendedGrams(String grams) => caution ? l10n.recommendedGramsCaution(grams) : l10n.recommendedGrams(grams);
 
   String percentTarget(int pct, [String? amount]) {
-    final base = caution ? '$pct% mức tham chiếu' : '$pct% mức khuyến nghị';
+    final base = caution ? l10n.percentTargetCaution(pct) : l10n.percentTarget(pct);
     return amount == null ? base : '$base $amount';
   }
 }
-
-String reasonLabel(NotComputedReason r, {bool caution = false}) => switch (r) {
-  NotComputedReason.eerUnderAge19 => CautionLabels(caution: caution).under19NoCalorieGoal,
-  NotComputedReason.missingGestationWeek =>
-    caution ? 'Nhập tuần thai để tính mức calo tham chiếu.' : 'Nhập tuần thai để tính mục tiêu calo.',
-  NotComputedReason.missingPrePregnancyBmi =>
-    caution
-        ? 'Chọn cân nặng trước khi mang thai (thiếu cân, bình thường…) để tính mức calo tham chiếu.'
-        : 'Chọn cân nặng trước khi mang thai (thiếu cân, bình thường…) để tính mục tiêu calo.',
-  NotComputedReason.ageUnsupported => 'App dành cho người từ 18 tuổi.',
-  NotComputedReason.unknownActivity => 'Hoạt động không có trong danh sách.',
-  NotComputedReason.missingFoodBetaCaroteneFactor => 'Chưa có hệ số beta-caroten trong thức ăn.',
-  NotComputedReason.missingEsterRatio => 'Chưa có tỷ lệ tocopherol của este vitamin E.',
-  NotComputedReason.missingCompoundRatio => 'Chưa có tỷ lệ nguyên tố của hợp chất.',
-  NotComputedReason.missingNutrientInPack => 'Chất này chưa có trong gói dữ liệu tham chiếu.',
-};
 
 String unitLabel(String u) => switch (u) {
   'ug' => 'µg',
@@ -113,16 +105,6 @@ String fmtWaterMl(double ml) {
   }
   return ml.toStringAsFixed(1).replaceAll('.', ',');
 }
-
-String countUnitLabel(CountUnit u) => switch (u) {
-  CountUnit.tablet => 'viên',
-  CountUnit.capsule => 'viên nang',
-  CountUnit.softgel => 'viên nang mềm',
-  CountUnit.sachet => 'gói',
-  CountUnit.drop => 'giọt',
-  CountUnit.ml => 'ml',
-  CountUnit.g => 'g',
-};
 
 String fmtExpiryMonth(String yyyyMm) {
   final parts = yyyyMm.split('-');

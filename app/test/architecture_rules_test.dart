@@ -14,6 +14,12 @@ const _uiFullJournalDbAllowed = <String>{};
 /// Tệp UI còn gọi thẳng plugin nền tảng (đã hết từ PR 4b-2; giữ để danh sách chỉ giảm).
 const _uiPlatformAllowed = <String>{};
 
+/// Tệp UI còn chuỗi tiếng Việt viết cứng: giá trị ghi vào CSDL, không phải chữ trên giao diện (PR 6.9d).
+const _uiHardcodedTextAllowed = <String>{
+  'lib/ui/food/view_models/label_food_view_model.dart', // đơn vị khẩu phần trên nhãn, lưu cùng món
+  'lib/ui/supplements/view_models/supplement_dose_view_model.dart', // tên mặc định của lần uống, lưu vào nhật ký
+};
+
 /// Trần của `maxA11yExceptions` lúc lập danh sách (29/11/2026). Chỉ được giảm.
 const _a11yCeiling = 4;
 
@@ -130,6 +136,22 @@ void main() {
     };
     expect(offenders, isEmpty);
     expect(Directory('lib/state').existsSync(), isFalse, reason: 'AppState và controller cũ đã xóa ở PR 6.9c');
+  });
+
+  test('chữ trên giao diện lấy từ ARB: lib/ui không có chuỗi tiếng Việt viết cứng, trừ danh sách', () {
+    // Chuỗi có chữ tiếng Việt có dấu, trên một dòng không phải chú thích. Văn bản chính sách quyền riêng tư (chuỗi
+    // nhiều dòng) không thuộc phạm vi này.
+    final literal = RegExp(r"'[^'\n]*[À-ỹ][^'\n]*'");
+    final found = <String>{};
+    for (final f in _dartFiles('lib/ui')) {
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        final l = lines[i].trimLeft();
+        if (l.startsWith('//')) continue;
+        if (literal.hasMatch(l)) found.add(_rel(f));
+      }
+    }
+    _expectOnlyShrinks(found, _uiHardcodedTextAllowed, 'chuỗi tiếng Việt viết cứng trong lib/ui');
   });
 
   test('thời gian chỉ lấy từ clock.now(), không DateTime.now/DateTime.timestamp, không tear-off clock.now', () {

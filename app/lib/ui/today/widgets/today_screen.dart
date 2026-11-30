@@ -110,7 +110,7 @@ class _TodayScreenState extends State<TodayScreen> {
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
     final hasFood = vm.hasIntake;
-    final cl = CautionLabels(caution: vm.caution);
+    final cl = CautionLabels(l10n, caution: vm.caution);
     final bumpedAge = vm.ageBumpedNotice;
     final isToday = vm.viewingToday;
 
@@ -125,7 +125,7 @@ class _TodayScreenState extends State<TodayScreen> {
           _UlBanner(flags: combinedFlags, pack: pack),
           const SizedBox(height: AppSpacing.md),
         ],
-        if (vm.caution) ...[const SafetyNote(message: cautionBannerMessage), const SizedBox(height: AppSpacing.md)],
+        if (vm.caution) ...[SafetyNote(message: l10n.cautionBanner), const SizedBox(height: AppSpacing.md)],
         if (vm.pendingDriveDelete) ...[
           PendingDriveDeleteCard(
             needsReauth: vm.pendingDriveDeleteNeedsReauth,
@@ -607,7 +607,7 @@ class _EnergyAndMacroCard extends StatelessWidget {
                     if (r.eerNotComputed != null) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Text(
-                        reasonLabel(r.eerNotComputed!, caution: labels.caution),
+                        l10n.notComputedReason(r.eerNotComputed!, caution: labels.caution),
                         style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                       ),
                     ],
@@ -655,7 +655,7 @@ class _EnergyAndMacroCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(macroLabel(m.macro), style: t.labelMedium?.copyWith(color: cs.onSurfaceVariant)),
+                            Text(l10n.macroName(m.macro), style: t.labelMedium?.copyWith(color: cs.onSurfaceVariant)),
                             const SizedBox(height: 2),
                             Text(
                               l10n.todayPercent(m.percentEnergy.round()),
@@ -742,7 +742,7 @@ class _MacroRow extends StatelessWidget {
       maxPercent: s.amdr.max,
       activeColor: macroColor,
       semanticsLabel: l10n.todayMacroSemantics(
-        macroLabel(s.macro),
+        l10n.macroName(s.macro),
         pctText,
         s.amdr.min.round(),
         s.amdr.max.round(),
@@ -764,7 +764,10 @@ class _MacroRow extends StatelessWidget {
                   runSpacing: 2,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(l10n.todayMacroValue(macroLabel(s.macro), pctText), style: tabularNumberStyle(t.bodyMedium)),
+                    Text(
+                      l10n.todayMacroValue(l10n.macroName(s.macro), pctText),
+                      style: tabularNumberStyle(t.bodyMedium),
+                    ),
                     Text(rangeNote, style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant))),
                   ],
                 ),
@@ -778,7 +781,7 @@ class _MacroRow extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text(macroLabel(s.macro), style: t.bodyMedium),
+                  Text(l10n.macroName(s.macro), style: t.bodyMedium),
                   const SizedBox(width: AppSpacing.sm),
                   Text(pctText, style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
                   const Spacer(),
@@ -845,7 +848,7 @@ class _SugarCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    l10n.todaySugarMealOver(mealLabel(a.meal), fmt(a.grams), fmt(maxMeal)),
+                    l10n.todaySugarMealOver(l10n.mealInSentence(a.meal), fmt(a.grams), fmt(maxMeal)),
                     style: tabularNumberStyle(t.bodySmall?.copyWith(color: ww.onWarningContainer)),
                   ),
                 ),

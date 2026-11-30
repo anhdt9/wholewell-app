@@ -57,7 +57,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.scheduleUlTitle, style: t.titleMedium),
-              if (_vm.caution) ...[const SizedBox(height: 8), const SafetyNote(message: cautionBannerMessage)],
+              if (_vm.caution) ...[const SizedBox(height: 8), SafetyNote(message: l10n.cautionBanner)],
               const SizedBox(height: 12),
               for (final f in flags) ...[
                 SurfaceCard(
@@ -234,7 +234,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
               labelText: l10n.scheduleServingsLabel,
               helperText: l10n.scheduleServingHelper(
                 fmt(vm.product.unitsPerServing),
-                countUnitLabel(vm.product.countUnit),
+                l10n.countUnit(vm.product.countUnit),
               ),
               errorText: _servingsInvalid ? l10n.scheduleServingsError : null,
             ),

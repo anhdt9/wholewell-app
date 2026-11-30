@@ -1,13 +1,26 @@
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import 'labels.dart';
 
 /// Kiểm tra và hiển thị thông báo chặn (`<= 0`, trống, `> 300`) hoặc nhắc nhẹ ngoài khoảng hợp lý.
+/// Lời nhắn của ô chiều cao, cân nặng (chữ lấy từ ARB khi hiển thị).
+enum BodyMeasureMessage { heightInvalid, heightCheck, weightInvalid, weightCheck }
+
+extension on BodyMeasureMessage {
+  String text(AppLocalizations l10n) => switch (this) {
+    BodyMeasureMessage.heightInvalid => l10n.bodyHeightInvalid,
+    BodyMeasureMessage.heightCheck => l10n.bodyHeightCheck,
+    BodyMeasureMessage.weightInvalid => l10n.bodyWeightInvalid,
+    BodyMeasureMessage.weightCheck => l10n.bodyWeightCheck,
+  };
+}
+
 class BodyMeasureValidation {
   final double? value;
-  final String? blockingError;
-  final String? softWarning;
+  final BodyMeasureMessage? blockingError;
+  final BodyMeasureMessage? softWarning;
 
   const BodyMeasureValidation({this.value, this.blockingError, this.softWarning});
 
@@ -17,10 +30,10 @@ class BodyMeasureValidation {
     final t = raw.trim().replaceAll(',', '.');
     final v = double.tryParse(t);
     if (v == null || !v.isFinite || v <= 0 || v > 300) {
-      return const BodyMeasureValidation(blockingError: 'Nhập chiều cao hợp lệ (1–300 cm).');
+      return const BodyMeasureValidation(blockingError: BodyMeasureMessage.heightInvalid);
     }
     if (v < 120 || v > 220) {
-      return BodyMeasureValidation(value: v, softWarning: 'Kiểm tra lại chiều cao.');
+      return BodyMeasureValidation(value: v, softWarning: BodyMeasureMessage.heightCheck);
     }
     return BodyMeasureValidation(value: v);
   }
@@ -29,10 +42,10 @@ class BodyMeasureValidation {
     final t = raw.trim().replaceAll(',', '.');
     final v = double.tryParse(t);
     if (v == null || !v.isFinite || v <= 0 || v > 300) {
-      return const BodyMeasureValidation(blockingError: 'Nhập cân nặng hợp lệ (1–300 kg).');
+      return const BodyMeasureValidation(blockingError: BodyMeasureMessage.weightInvalid);
     }
     if (v < 30 || v > 250) {
-      return BodyMeasureValidation(value: v, softWarning: 'Kiểm tra lại cân nặng.');
+      return BodyMeasureValidation(value: v, softWarning: BodyMeasureMessage.weightCheck);
     }
     return BodyMeasureValidation(value: v);
   }
@@ -70,10 +83,11 @@ class BodyMetricsFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Giới tính sinh học', style: t.titleSmall),
+        Text(l10n.bodySexTitle, style: t.titleSmall),
         const SizedBox(height: 8),
         RadioGroup<Sex>(
           groupValue: sex,
@@ -82,13 +96,17 @@ class BodyMetricsFields extends StatelessWidget {
                   if (v != null) onSexChanged(v);
                 }
               : (_) {},
-          child: const Row(
+          child: Row(
             children: [
               Expanded(
-                child: RadioListTile<Sex>(value: Sex.male, contentPadding: EdgeInsets.zero, title: Text('Nam')),
+                child: RadioListTile<Sex>(value: Sex.male, contentPadding: EdgeInsets.zero, title: Text(l10n.sexMale)),
               ),
               Expanded(
-                child: RadioListTile<Sex>(value: Sex.female, contentPadding: EdgeInsets.zero, title: Text('Nữ')),
+                child: RadioListTile<Sex>(
+                  value: Sex.female,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.sexFemale),
+                ),
               ),
             ],
           ),
@@ -99,10 +117,10 @@ class BodyMetricsFields extends StatelessWidget {
           enabled: enabled,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
-            labelText: 'Chiều cao',
+            labelText: l10n.bodyHeight,
             suffixText: 'cm',
-            errorText: heightCheck?.blockingError,
-            helperText: heightCheck?.blockingError == null ? heightCheck?.softWarning : null,
+            errorText: heightCheck?.blockingError?.text(l10n),
+            helperText: heightCheck?.blockingError == null ? heightCheck?.softWarning?.text(l10n) : null,
           ),
           onChanged: (_) => onChanged(),
         ),
@@ -112,10 +130,10 @@ class BodyMetricsFields extends StatelessWidget {
           enabled: enabled,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
-            labelText: 'Cân nặng',
+            labelText: l10n.bodyWeight,
             suffixText: 'kg',
-            errorText: weightCheck?.blockingError,
-            helperText: weightCheck?.blockingError == null ? weightCheck?.softWarning : null,
+            errorText: weightCheck?.blockingError?.text(l10n),
+            helperText: weightCheck?.blockingError == null ? weightCheck?.softWarning?.text(l10n) : null,
           ),
           onChanged: (_) => onChanged(),
         ),
@@ -123,9 +141,9 @@ class BodyMetricsFields extends StatelessWidget {
         DropdownButtonFormField<ActivityLevel>(
           key: ValueKey(level),
           initialValue: level,
-          decoration: const InputDecoration(labelText: 'Mức vận động'),
-          hint: const Text('Chọn mức vận động'),
-          items: [for (final l in ActivityLevel.values) DropdownMenuItem(value: l, child: Text(levelLabel(l)))],
+          decoration: InputDecoration(labelText: l10n.bodyActivityLevel),
+          hint: Text(l10n.bodyActivityHint),
+          items: [for (final l in ActivityLevel.values) DropdownMenuItem(value: l, child: Text(l10n.activityLevel(l)))],
           onChanged: !enabled
               ? null
               : (v) {
@@ -134,7 +152,7 @@ class BodyMetricsFields extends StatelessWidget {
         ),
         if (suggestedLevel != null) ...[
           const SizedBox(height: 8),
-          Text('Gợi ý từ nhật ký 7 ngày qua: ${levelLabel(suggestedLevel!)}', style: t.bodySmall),
+          Text(l10n.bodySuggestedLevel(l10n.activityLevel(suggestedLevel!)), style: t.bodySmall),
         ],
       ],
     );

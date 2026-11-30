@@ -27,7 +27,7 @@ class ProductBoxesScreen extends StatelessWidget {
       builder: (context, _) {
         final vm = viewModel;
         final product = vm.product;
-        final unit = product == null ? '' : countUnitLabel(product.countUnit);
+        final unit = product == null ? '' : l10n.countUnit(product.countUnit);
         final valid = vm.validBoxes;
         final expired = vm.expiredBoxes;
         return Scaffold(
@@ -161,7 +161,7 @@ class _BoxDialogState extends State<_BoxDialog> {
             controller: _remCtrl,
             enabled: !_saving,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.boxRemainingUnit(countUnitLabel(widget.product.countUnit))),
+            decoration: InputDecoration(labelText: l10n.boxRemainingUnit(l10n.countUnit(widget.product.countUnit))),
           ),
           const SizedBox(height: 8),
           TextField(

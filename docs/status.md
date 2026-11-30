@@ -338,13 +338,18 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `AppCoordinator` nhận `SessionLifecycle`, `ViewedDayRepository`, `DriveService`, gói dữ liệu; lấy thao tác thông báo đang chờ khi cache cài đặt đã có hồ sơ.
     - `AppState` chỉ còn giữ phiên, `DiaryController` và hàm tiện ích cho test dựng trạng thái (đồng ý lần đầu, hồ sơ cơ thể, tạo bản sao lưu với Argon2id nhẹ). `DiaryController` bỏ qua lần nạp lại theo sự kiện khi kết nối vừa bị đóng (khôi phục, xóa dữ liệu).
     - Test mới `test/data/services/session_services_test.dart`; test sao lưu chờ dấu thời gian và đồng ý Drive ghi qua CSDL.
-63. **Gốc lắp ghép duy nhất; xóa AppState, DiaryController, DbSessionController, AppScope (PR 6.9c, hạ tầng, không đổi chữ)** (nhánh `refactor/composition-root`):
+63. **Gốc lắp ghép duy nhất; xóa AppState, DiaryController, DbSessionController, AppScope (PR 6.9c, hạ tầng, không đổi chữ)** (**PR #90 đã gộp** 30/11/2026, CI qua; thử trên máy ảo Android 15, bản dev: cài đè giữ dữ liệu, nước nhanh và hoàn tác, tìm món ngay sau khi mở nguội, ghi Phở gà và hoàn tác, tạo tệp sao lưu, rút đồng ý rồi onboarding lại, khôi phục từ Tôi → Sao lưu (mã sai báo lỗi, mã đúng về đủ dữ liệu) đều đúng):
     - `lib/config/bootstrap.dart`: `bootstrap()` đọc gói dữ liệu, chọn phần nền tảng (Android: kho khóa, thư viện ở isolate nền, Google Drive); `AppBootstrap` tạo và hủy mọi service, repository và hiện thực `SessionLifecycle` (mở, tạo khi đồng ý, nâng cấp, xong onboarding, khôi phục, tự tăng tuổi, xóa). `AppDependencies` nhận `AppBootstrap`; `main.dart` chỉ còn dựng router và `AppCoordinator`.
     - Xóa `lib/state/` (`AppState`, `DiaryController`, `DbSessionController`, `AppScope`): không còn cache nhật ký thứ hai đọc lại 19 truy vấn sau mỗi lần ghi; repository có cache tự đọc lại qua `changes`.
     - Màn trạng thái CSDL sang MVVM (`lib/ui/status/`, `DataStatusViewModel`; "Thử lại" qua `OnboardingRepository.retryOpen`, "Bắt đầu lại" qua `withdrawConsentAndReset`), chữ vào ARB.
     - Snack "Chưa đọc được dữ liệu." kèm "Thử lại" (trước do `DiaryController` báo ở gốc app) chuyển sang tab Hôm nay: `TodayViewModel.readFailed`, `retryRead`.
     - Test: `testApp`, `testAppWithOpener` thay `testAppState`; `test/helpers/test_journal.dart` ghi và đọc nhật ký để dựng trạng thái (thay hàm tiện ích của `AppState`, `state.diary.*`). Test mới `test/config/bootstrap_test.dart`, `test/ui/status/data_status_test.dart`, snack đọc lỗi ở `test/ui/today/today_test.dart`. Test kiểm toán: chỉ `bootstrap.dart` tạo kết nối CSDL và phiên; không còn `lib/state/`.
     - Còn lại của GĐ6: 6.9d nhãn dùng chung (`ui/labels.dart`, `ui/common/common_widgets.dart`, bảng Ghi) vào ARB.
+64. **Nhãn dùng chung vào ARB (PR 6.9d, hạ tầng, không đổi chữ)** (nhánh `refactor/shared-labels-arb`):
+    - `ui/labels.dart`: nhãn có chữ (mức vận động, tên bữa trong câu, đa lượng, lý do chưa tính, đơn vị đếm) thành extension `SharedLabels` trên `AppLocalizations`; `CautionLabels` nhận `AppLocalizations`. Hàm chỉ định dạng số, đơn vị (µg, IU, ml, hạn dùng) giữ trong code. Bỏ `bmiLabel`, `stageLabel` không còn dùng.
+    - `ui/common/common_widgets.dart` (nút chọn bữa, nhãn "ước tính", lưu ý lịch, thẻ "Bạn có biết", khung các bước, hộp thoại gõ XÓA, snack ghi nước, ngày ngắn), phản hồi sau khi ghi món, bảng Ghi, vòng năng lượng, ô nhập hồ sơ cơ thể (lời nhắn kiểm tra thành `BodyMeasureMessage`), tiêu đề Chính sách quyền riêng tư: chữ vào ARB (85 chuỗi mới, dùng lại khóa sẵn có khi trùng chữ).
+    - Test kiểm toán mới: `lib/ui` không có chuỗi tiếng Việt viết cứng, trừ 2 giá trị ghi vào CSDL (đơn vị khẩu phần trên nhãn, tên mặc định của lần uống); danh sách chỉ được giảm.
+    - Hết giai đoạn 6 của refactor-plan.
 
 ## Để sau MVP (giai đoạn 2)
 

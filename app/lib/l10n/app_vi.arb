@@ -3615,5 +3615,466 @@
   "dataStatusStartOverBody": "Dữ liệu cũ trên máy sẽ bị xóa. Gõ XÓA để xác nhận.",
   "@dataStatusStartOverBody": {
     "description": "Màn trạng thái CSDL: hộp thoại xóa dữ liệu cũ (từ cần gõ là wipeConfirmWord)."
+  },
+  "undoAction": "Hoàn tác",
+  "@undoAction": {
+    "description": "Nút hoàn tác trên snack."
+  },
+  "gotItAction": "Đã hiểu",
+  "@gotItAction": {
+    "description": "Nút đóng thẻ hoặc bảng đã đọc."
+  },
+  "mealBreakfastShort": "Sáng",
+  "@mealBreakfastShort": {
+    "description": "Nút chọn bữa: sáng."
+  },
+  "mealLunchShort": "Trưa",
+  "@mealLunchShort": {
+    "description": "Nút chọn bữa: trưa."
+  },
+  "mealDinnerShort": "Tối",
+  "@mealDinnerShort": {
+    "description": "Nút chọn bữa: tối."
+  },
+  "mealSnackShort": "Phụ",
+  "@mealSnackShort": {
+    "description": "Nút chọn bữa: phụ."
+  },
+  "mealInSentenceBreakfast": "sáng",
+  "@mealInSentenceBreakfast": {
+    "description": "Tên bữa viết thường trong câu (\"Bữa sáng có…\")."
+  },
+  "mealInSentenceLunch": "trưa",
+  "@mealInSentenceLunch": {
+    "description": "Tên bữa viết thường trong câu."
+  },
+  "mealInSentenceDinner": "tối",
+  "@mealInSentenceDinner": {
+    "description": "Tên bữa viết thường trong câu."
+  },
+  "mealInSentenceSnack": "phụ",
+  "@mealInSentenceSnack": {
+    "description": "Tên bữa viết thường trong câu."
+  },
+  "estimateChip": "ước tính",
+  "@estimateChip": {
+    "description": "Nhãn nhỏ cho món công thức hoặc giá trị ước tính."
+  },
+  "scheduleNoteCollapsed": "Lưu ý lịch ({count})",
+  "@scheduleNoteCollapsed": {
+    "description": "Hôm nay: lưu ý lịch đã thu gọn.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tipCardTitle": "Bạn có biết",
+  "@tipCardTitle": {
+    "description": "Hôm nay: thẻ \"Bạn có biết\"."
+  },
+  "tipCardViewSource": "Xem nguồn ›",
+  "@tipCardViewSource": {
+    "description": "Hôm nay: thẻ \"Bạn có biết\", mở nguồn."
+  },
+  "stepProgress": "Bước {current} trên {total}",
+  "@stepProgress": {
+    "description": "Thanh tiến độ các bước thiết lập (trình đọc màn hình).",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "waterLoggedSnack": "Đã ghi {ml} ml nước",
+  "@waterLoggedSnack": {
+    "description": "Snack sau khi ghi nước.",
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "shortDayToday": "hôm nay, {day}/{month}",
+  "@shortDayToday": {
+    "description": "Ngày ngắn: hôm nay.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "shortDayYesterday": "hôm qua, {day}/{month}",
+  "@shortDayYesterday": {
+    "description": "Ngày ngắn: hôm qua.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "shortDayOther": "{day}/{month}",
+  "@shortDayOther": {
+    "description": "Ngày ngắn: ngày khác.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "logSheetTitle": "Ghi cho {day}",
+  "@logSheetTitle": {
+    "description": "Bảng Ghi: tiêu đề (ngày đang xem).",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "energyGaugeLabel": "Năng lượng {consumed} trên {target} kilocalo",
+  "@energyGaugeLabel": {
+    "description": "Vòng năng lượng (trình đọc màn hình).",
+    "placeholders": {
+      "consumed": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "energyGaugeLabelNoTarget": "Năng lượng {consumed} kilocalo",
+  "@energyGaugeLabelNoTarget": {
+    "description": "Vòng năng lượng khi chưa có mục tiêu (trình đọc màn hình).",
+    "placeholders": {
+      "consumed": {
+        "type": "int"
+      }
+    }
+  },
+  "ulScopeTotal": "Tính mọi nguồn",
+  "@ulScopeTotal": {
+    "description": "Phạm vi giới hạn an toàn: mọi nguồn."
+  },
+  "ulScopeSupplement": "Chỉ tính bổ sung bạn ghi, không tính thức ăn",
+  "@ulScopeSupplement": {
+    "description": "Phạm vi giới hạn an toàn: chỉ bổ sung."
+  },
+  "ulScopeSynthetic": "Tính từ thực phẩm bổ sung và thực phẩm tăng cường",
+  "@ulScopeSynthetic": {
+    "description": "Phạm vi giới hạn an toàn: bổ sung và thực phẩm tăng cường."
+  },
+  "feedbackSugarOverMeal": "Bữa {meal} có {grams} g đường bổ sung, quá giới hạn {limit} g mỗi bữa.",
+  "@feedbackSugarOverMeal": {
+    "description": "Phản hồi ghi món: đường bổ sung quá giới hạn mỗi bữa.",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackUlTitle": "⚠ {name} vượt giới hạn an toàn{average}",
+  "@feedbackUlTitle": {
+    "description": "Bảng cảnh báo sau khi ghi: tiêu đề (average là todayUlAverage hoặc rỗng).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackUlAmounts": "Đã ghi: {amount} {unit} · Giới hạn: {ul} · Vượt: {excess} ({percent}%)",
+  "@feedbackUlAmounts": {
+    "description": "Bảng cảnh báo sau khi ghi: số liệu.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "ul": {
+        "type": "String"
+      },
+      "excess": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackStockOut": "Kho đã hết · Thêm hộp",
+  "@feedbackStockOut": {
+    "description": "Bảng cảnh báo sau khi ghi: kho đã hết."
+  },
+  "feedbackUndoLog": "Hoàn tác lần ghi",
+  "@feedbackUndoLog": {
+    "description": "Bảng cảnh báo sau khi ghi: hoàn tác."
+  },
+  "bodySexTitle": "Giới tính sinh học",
+  "@bodySexTitle": {
+    "description": "Hồ sơ cơ thể: nhóm giới tính."
+  },
+  "sexMale": "Nam",
+  "@sexMale": {
+    "description": "Giới tính: nam."
+  },
+  "sexFemale": "Nữ",
+  "@sexFemale": {
+    "description": "Giới tính: nữ."
+  },
+  "bodyHeight": "Chiều cao",
+  "@bodyHeight": {
+    "description": "Hồ sơ cơ thể: ô chiều cao."
+  },
+  "bodyWeight": "Cân nặng",
+  "@bodyWeight": {
+    "description": "Hồ sơ cơ thể: ô cân nặng."
+  },
+  "bodyActivityLevel": "Mức vận động",
+  "@bodyActivityLevel": {
+    "description": "Hồ sơ cơ thể: ô mức vận động."
+  },
+  "bodyActivityHint": "Chọn mức vận động",
+  "@bodyActivityHint": {
+    "description": "Hồ sơ cơ thể: gợi ý ô mức vận động."
+  },
+  "bodyHeightInvalid": "Nhập chiều cao hợp lệ (1–300 cm).",
+  "@bodyHeightInvalid": {
+    "description": "Hồ sơ cơ thể: chiều cao không hợp lệ."
+  },
+  "bodyHeightCheck": "Kiểm tra lại chiều cao.",
+  "@bodyHeightCheck": {
+    "description": "Hồ sơ cơ thể: chiều cao ngoài khoảng thường gặp."
+  },
+  "bodyWeightInvalid": "Nhập cân nặng hợp lệ (1–300 kg).",
+  "@bodyWeightInvalid": {
+    "description": "Hồ sơ cơ thể: cân nặng không hợp lệ."
+  },
+  "bodyWeightCheck": "Kiểm tra lại cân nặng.",
+  "@bodyWeightCheck": {
+    "description": "Hồ sơ cơ thể: cân nặng ngoài khoảng thường gặp."
+  },
+  "bodySuggestedLevel": "Gợi ý từ nhật ký 7 ngày qua: {level}",
+  "@bodySuggestedLevel": {
+    "description": "Hồ sơ: mức vận động gợi ý từ buổi tập.",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "activityInactive": "Ít vận động",
+  "@activityInactive": {
+    "description": "Mức vận động."
+  },
+  "activityLowActive": "Vận động nhẹ",
+  "@activityLowActive": {
+    "description": "Mức vận động."
+  },
+  "activityActive": "Vận động vừa",
+  "@activityActive": {
+    "description": "Mức vận động."
+  },
+  "activityVeryActive": "Vận động nhiều",
+  "@activityVeryActive": {
+    "description": "Mức vận động."
+  },
+  "macroProtein": "Đạm",
+  "@macroProtein": {
+    "description": "Đa lượng: đạm."
+  },
+  "macroFat": "Béo",
+  "@macroFat": {
+    "description": "Đa lượng: béo."
+  },
+  "macroCarbohydrate": "Bột đường",
+  "@macroCarbohydrate": {
+    "description": "Đa lượng: bột đường."
+  },
+  "cautionBanner": "Các mức trong app dành cho người khỏe mạnh. Với tình trạng của bạn, mức phù hợp có thể khác; hãy hỏi bác sĩ.",
+  "@cautionBanner": {
+    "description": "Dòng nhắc chung của chế độ thận trọng."
+  },
+  "calorieGoalLabel": "Mục tiêu calo",
+  "@calorieGoalLabel": {
+    "description": "Tên mục tiêu calo."
+  },
+  "calorieGoalLabelCaution": "Mức calo tham chiếu",
+  "@calorieGoalLabelCaution": {
+    "description": "Tên mục tiêu calo ở chế độ thận trọng."
+  },
+  "calorieGoalExplainer": "Mục tiêu là mức giữ cân, đã tính mức vận động trong hồ sơ.",
+  "@calorieGoalExplainer": {
+    "description": "Giải thích mục tiêu calo."
+  },
+  "calorieGoalExplainerCaution": "Mức calo tham chiếu là mức giữ cân, đã tính mức vận động trong hồ sơ.",
+  "@calorieGoalExplainerCaution": {
+    "description": "Giải thích mục tiêu calo (thận trọng)."
+  },
+  "macroShareSubtitle": "So với khoảng khuyến nghị (% năng lượng)",
+  "@macroShareSubtitle": {
+    "description": "Hôm nay: phụ đề tỷ lệ đa lượng."
+  },
+  "macroShareSubtitleCaution": "So với khoảng tham chiếu (% năng lượng)",
+  "@macroShareSubtitleCaution": {
+    "description": "Hôm nay: phụ đề tỷ lệ đa lượng (thận trọng)."
+  },
+  "nutrientsSubtitle": "% so với mức khuyến nghị hằng ngày. \"ước tính\" là chất chưa có mức khuyến nghị chính thức.",
+  "@nutrientsSubtitle": {
+    "description": "Hôm nay: phụ đề vi chất."
+  },
+  "nutrientsSubtitleCaution": "% so với mức tham chiếu hằng ngày. \"ước tính\" là chất chưa có mức tham chiếu chính thức.",
+  "@nutrientsSubtitleCaution": {
+    "description": "Hôm nay: phụ đề vi chất (thận trọng)."
+  },
+  "underTargetFilter": "Dưới mức khuyến nghị",
+  "@underTargetFilter": {
+    "description": "Hôm nay: lọc chất dưới mức."
+  },
+  "underTargetFilterCaution": "Dưới mức tham chiếu",
+  "@underTargetFilterCaution": {
+    "description": "Hôm nay: lọc chất dưới mức (thận trọng)."
+  },
+  "under19NoCalorieGoal": "Chưa có mục tiêu calo cho người 18 tuổi.",
+  "@under19NoCalorieGoal": {
+    "description": "Không có mục tiêu calo cho tuổi 18."
+  },
+  "under19NoCalorieGoalCaution": "Chưa có mức calo tham chiếu cho người 18 tuổi.",
+  "@under19NoCalorieGoalCaution": {
+    "description": "Không có mục tiêu calo cho tuổi 18 (thận trọng)."
+  },
+  "recommendedGrams": "mức khuyến nghị {grams}",
+  "@recommendedGrams": {
+    "description": "Đa lượng: mức khuyến nghị theo gam.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "recommendedGramsCaution": "mức tham chiếu {grams}",
+  "@recommendedGramsCaution": {
+    "description": "Đa lượng: mức tham chiếu theo gam (thận trọng).",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "percentTarget": "{pct}% mức khuyến nghị",
+  "@percentTarget": {
+    "description": "Phần trăm so với mức khuyến nghị.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "percentTargetCaution": "{pct}% mức tham chiếu",
+  "@percentTargetCaution": {
+    "description": "Phần trăm so với mức tham chiếu (thận trọng).",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "reasonMissingGestationWeek": "Nhập tuần thai để tính mục tiêu calo.",
+  "@reasonMissingGestationWeek": {
+    "description": "Lý do chưa tính: thiếu tuần thai."
+  },
+  "reasonMissingGestationWeekCaution": "Nhập tuần thai để tính mức calo tham chiếu.",
+  "@reasonMissingGestationWeekCaution": {
+    "description": "Lý do chưa tính: thiếu tuần thai (thận trọng)."
+  },
+  "reasonMissingPrePregnancyBmi": "Chọn cân nặng trước khi mang thai (thiếu cân, bình thường…) để tính mục tiêu calo.",
+  "@reasonMissingPrePregnancyBmi": {
+    "description": "Lý do chưa tính: thiếu BMI trước khi mang thai."
+  },
+  "reasonMissingPrePregnancyBmiCaution": "Chọn cân nặng trước khi mang thai (thiếu cân, bình thường…) để tính mức calo tham chiếu.",
+  "@reasonMissingPrePregnancyBmiCaution": {
+    "description": "Lý do chưa tính: thiếu BMI trước khi mang thai (thận trọng)."
+  },
+  "reasonAgeUnsupported": "App dành cho người từ 18 tuổi.",
+  "@reasonAgeUnsupported": {
+    "description": "Lý do chưa tính: tuổi chưa hỗ trợ."
+  },
+  "reasonUnknownActivity": "Hoạt động không có trong danh sách.",
+  "@reasonUnknownActivity": {
+    "description": "Lý do chưa tính: hoạt động lạ."
+  },
+  "reasonMissingFoodBetaCaroteneFactor": "Chưa có hệ số beta-caroten trong thức ăn.",
+  "@reasonMissingFoodBetaCaroteneFactor": {
+    "description": "Lý do chưa tính: thiếu hệ số beta-caroten."
+  },
+  "reasonMissingEsterRatio": "Chưa có tỷ lệ tocopherol của este vitamin E.",
+  "@reasonMissingEsterRatio": {
+    "description": "Lý do chưa tính: thiếu tỷ lệ este vitamin E."
+  },
+  "reasonMissingCompoundRatio": "Chưa có tỷ lệ nguyên tố của hợp chất.",
+  "@reasonMissingCompoundRatio": {
+    "description": "Lý do chưa tính: thiếu tỷ lệ nguyên tố."
+  },
+  "reasonMissingNutrientInPack": "Chất này chưa có trong gói dữ liệu tham chiếu.",
+  "@reasonMissingNutrientInPack": {
+    "description": "Lý do chưa tính: chất chưa có trong gói."
+  },
+  "countUnitTablet": "viên",
+  "@countUnitTablet": {
+    "description": "Đơn vị đếm: viên nén."
+  },
+  "countUnitCapsule": "viên nang",
+  "@countUnitCapsule": {
+    "description": "Đơn vị đếm: viên nang."
+  },
+  "countUnitSoftgel": "viên nang mềm",
+  "@countUnitSoftgel": {
+    "description": "Đơn vị đếm: viên nang mềm."
+  },
+  "countUnitSachet": "gói",
+  "@countUnitSachet": {
+    "description": "Đơn vị đếm: gói."
+  },
+  "countUnitDrop": "giọt",
+  "@countUnitDrop": {
+    "description": "Đơn vị đếm: giọt."
+  },
+  "logSheetFood": "Món ăn",
+  "@logSheetFood": {
+    "description": "Bảng Ghi: ô món ăn."
+  },
+  "logSheetSupplement": "Bổ sung",
+  "@logSheetSupplement": {
+    "description": "Bảng Ghi: ô bổ sung."
+  },
+  "logSheetWater": "Nước",
+  "@logSheetWater": {
+    "description": "Bảng Ghi: ô nước."
+  },
+  "logSheetWorkout": "Buổi tập",
+  "@logSheetWorkout": {
+    "description": "Bảng Ghi: ô buổi tập."
   }
 }

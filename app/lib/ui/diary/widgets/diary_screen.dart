@@ -74,7 +74,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       Meal.dinner => MealSlot.dinner,
       Meal.snack => MealSlot.snack,
     };
-    return l10n.diaryFoodSubtitle(fmt(f.portionQty), f.portionUnit, mealLabel(slot));
+    return l10n.diaryFoodSubtitle(fmt(f.portionQty), f.portionUnit, l10n.mealInSentence(slot));
   }
 
   Widget _groupedCard(BuildContext context, List<Widget> children) {

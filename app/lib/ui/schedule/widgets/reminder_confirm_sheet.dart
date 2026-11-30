@@ -44,7 +44,7 @@ Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewM
                     title: Text(it.product?.name ?? l10n.doseProductFallback('${it.schedule.productId}')),
                     subtitle: Text(
                       '${fmt(it.schedule.servings * (it.product?.unitsPerServing ?? 1))} '
-                      '${it.product == null ? l10n.reminderUnitFallback : countUnitLabel(it.product!.countUnit)}',
+                      '${it.product == null ? l10n.reminderUnitFallback : l10n.countUnit(it.product!.countUnit)}',
                     ),
                   ),
                 const SizedBox(height: 8),

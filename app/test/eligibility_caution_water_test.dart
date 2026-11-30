@@ -6,12 +6,14 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
-import 'package:wholewell/ui/labels.dart';
 import 'package:wholewell/ui/me/widgets/profile_screen.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
 
 import 'helpers/pump_app.dart';
+
+const _cautionBanner =
+    'Các mức trong app dành cho người khỏe mạnh. Với tình trạng của bạn, mức phù hợp có thể khác; hãy hỏi bác sĩ.';
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
@@ -232,7 +234,7 @@ void main() {
 
       expect(find.byType(TodayScreen), findsOneWidget);
       expect(await tester.runAsync(state.caution), isTrue);
-      expect(find.text(cautionBannerMessage), findsOneWidget);
+      expect(find.text(_cautionBanner), findsOneWidget);
       expect(find.text('Mức calo tham chiếu'), findsOneWidget);
       expect(find.textContaining('Mức calo tham chiếu là mức giữ cân'), findsOneWidget);
       expect((await tester.runAsync(state.todayFoods))!.map((f) => f.name), ['Phở bò cũ']);
@@ -288,7 +290,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      expect(find.text(cautionBannerMessage), findsOneWidget);
+      expect(find.text(_cautionBanner), findsOneWidget);
       expect(find.text('Chưa có mức calo tham chiếu cho người 18 tuổi.'), findsOneWidget);
 
       // Mở Tôi -> Hồ sơ -> tắt câu thận trọng -> Lưu -> Hôm nay cập nhật ngay.
@@ -305,7 +307,7 @@ void main() {
       await tester.tap(find.text('Hôm nay'));
       await tester.pumpAndSettle();
 
-      expect(find.text(cautionBannerMessage), findsNothing);
+      expect(find.text(_cautionBanner), findsNothing);
       expect(find.text('Chưa có mục tiêu calo cho người 18 tuổi.'), findsOneWidget);
     });
 
