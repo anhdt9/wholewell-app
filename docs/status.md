@@ -375,11 +375,23 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `AGENTS.md` (mục Lệnh) thêm lệnh của khuôn.
     - **Còn lại của PR 8:** hướng dẫn tách `app_core`, `design_system`, `platform_bridge`, CI và `AGENTS.md` làm khung, sau khi chủ dự án quyết mục 7.5 của refactor-plan (repo template riêng hay để trong repo này).
 
-68. **Hướng dẫn dùng khung cho app mới (PR 8b, tài liệu)** (nhánh `docs/framework-guide`):
+68. **Hướng dẫn dùng khung cho app mới (PR 8b, tài liệu)** (**PR #96 đã gộp** 30/11/2026, CI qua):
     - [framework/README.md](framework/README.md): khung gồm gì (dùng lại nguyên hay viết lại), phần riêng WholeWell không mang sang, 10 bước dựng app mới (workspace, flavor, bảng màu, alias khóa không bao giờ đổi, ARB, gốc lắp ghép, test, CI, tính năng đầu tiên bằng `tools/new_feature.dart`), giữ khung sạch, lệnh, cách tách khi có app thứ hai (`git subtree split`, phụ thuộc `git:` theo tag).
     - [framework/AGENTS.template.md](framework/AGENTS.template.md): khuôn `AGENTS.md` cho app mới (giao tiếp, kiến trúc, luật phụ thuộc, lệnh, flavor, quy trình đặc tả → thiết kế → test → code → PR), chừa chỗ phần sản phẩm.
     - **Mục 7.5 của refactor-plan:** để khung trong repo này (chủ dự án chốt 30/11/2026); tách repo template khi có app thứ hai.
     - Hết lộ trình của refactor-plan, trừ PR 7b (đo hiệu năng trên S24).
+
+69. **Hiệu năng trên S24 (PR 7b, hạ tầng, không đổi giao diện)** (nhánh `perf/food-search-typing`; S24 Ultra, bản dev):
+    - **Thử chức năng sau 6.8c–7a** (bản release dev từ main): mở nguội, thẻ Nước (thêm, hoàn tác, xóa; Hôm nay và Nhật ký khớp), chi tiết chất (Hôm nay, 7 ngày), tìm món, tìm bổ sung, màn con tab Tôi, báo thức nhắc giờ, mở lại app giữ dữ liệu. Bật lại Bữa sáng trên bản dev.
+    - **Số đo** (bản profile dev, [docs/perf/](perf/)): tới Hôm nay trung vị 328–340 ms (mục tiêu ≤ 600); cuộn Hôm nay build p90 ≈ 1 ms, raster p90 ≈ 4–4,7 ms (mục tiêu < 8). Gõ tìm món: khung chậm 12–14 ms chỉ ở lúc kết quả về (dựng dòng mới), 1 khung mỗi lần; gõ phím và bật bàn phím không chậm.
+    - **Màn Ghi món:** gõ tiếp không dựng lại màn (chỉ khi ô chuyển trống/có chữ và khi kết quả về); danh sách dựng theo dòng đang hiện. Build p50 khi gõ giảm khoảng 25% (1,45–1,84 → 1,16–1,27 ms); p90, p99 không đổi vì phần nặng là lúc kết quả về.
+    - **Công cụ đo:** `run_perf.py` thêm kịch bản gõ tìm món (`--typing-rounds`, tìm nút bằng `uiautomator dump`); bản profile in `WW_PERF slow` cho khung build hoặc raster quá 8 ms, để đối chiếu với thao tác.
+    - **Dữ liệu lớn:** [app/test/seed/seed_big_journal_test.dart](../app/test/seed/seed_big_journal_test.dart) sinh nhật ký giả lập (mặc định 731 ngày: khoảng 7.400 món từ thư viện thật, 7.900 lần uống theo lịch, 40 sản phẩm, 12 lịch, 60 món tự nhập, nước, buổi tập) rồi xuất `.wwbackup`; chỉ chạy khi đặt `WW_SEED_OUT`. Khôi phục tệp 8 MB trên S24 khoảng 4 s. Với 2 năm dữ liệu: tới Hôm nay 340 ms, cuộn và gõ không đổi; lùi ngày ở Hôm nay, Nhật ký có 1–2 khung 11–15 ms mỗi lần; lần đầu chuyển tab có một khung tới 41 ms.
+    - **Điều thấy khi dùng như người dùng (chưa sửa, cần đặc tả và thiết kế):**
+      - Khẩu phần món USDA hiện "1 1 (cup)", "1 1 (fruit without refuse)": đơn vị lưu là nhãn khẩu phần đã có số.
+      - Thẻ "Lưu ý lịch" lặp cùng một câu nhiều lần (mỗi cặp lịch một câu) và không nêu sản phẩm nào.
+      - Thẻ vượt giới hạn liệt kê một chất tới 3 lần (hôm nay, trung bình 7 ngày, theo lịch hằng ngày); dòng theo lịch ghi giống dòng hôm nay.
+      - Florua, clorua hiện "0 / … · 0%" khi thư viện món không có số liệu chất đó.
 
 ## Để sau MVP (giai đoạn 2)
 
