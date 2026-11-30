@@ -3,6 +3,8 @@
 /// Không nhận `day` và chỉ có một mục cache: việc so `hidden_tip_day` với ngày đang xem do ViewModel làm.
 library;
 
+export 'ui_state_keys.dart';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
@@ -10,15 +12,8 @@ import 'package:journal_db/journal_db.dart';
 
 import '../services/journal_db_service.dart';
 import 'journal_write.dart';
+import 'ui_state_keys.dart';
 import 'table_cache.dart';
-
-/// Khóa `ui_state` mà app đọc.
-abstract final class UiStateKeys {
-  static const dismissedScheduleNoticeSig = 'dismissed_schedule_notice_sig';
-  static const hiddenTipDay = 'hidden_tip_day';
-  static const lastFileBackupAt = 'last_file_backup_at';
-  static const lastDriveBackupAt = 'last_drive_backup_at';
-}
 
 class SettingsData {
   const SettingsData({

@@ -11,6 +11,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../data/repositories/journal_day_repository.dart';
@@ -20,16 +21,23 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/table_cache.dart';
+import '../data/repositories/viewed_day_repository.dart';
+import '../data/services/drive_service.dart';
+import '../data/services/session_lifecycle.dart';
 import '../domain/use_cases/reminder_sync_use_case.dart';
+import '../platform/notification_scheduler.dart';
 import '../platform/perf_probe.dart';
 import '../routing/app_router.dart';
-import '../state/app_state.dart';
+import '../state/app_state.dart' show AppState;
 import '../ui/schedule/view_models/reminder_confirm_view_model.dart';
 import '../ui/schedule/widgets/reminder_confirm_sheet.dart';
 
 class AppCoordinator {
   AppCoordinator({
-    required AppState app,
+    required SessionLifecycle lifecycle,
+    required ViewedDayRepository viewedDay,
+    required DriveService drive,
+    required ReferencePack pack,
     required GoRouter router,
     required SessionRepository session,
     required NotificationScheduler notifications,
@@ -39,7 +47,10 @@ class AppCoordinator {
     required JournalDayRepository journalDay,
     required SupplementDoseRepository doses,
     @visibleForTesting bool Function()? atRootScreen,
-  }) : _app = app,
+  }) : _sessionLifecycle = lifecycle,
+       _viewedDay = viewedDay,
+       _drive = drive,
+       _pack = pack,
        _router = router,
        _session = session,
        _notifications = notifications,
@@ -51,10 +62,13 @@ class AppCoordinator {
        _reminders = ReminderSyncUseCase(notifications),
        _atRootOverride = atRootScreen;
 
-  /// Lấy mọi phụ thuộc từ [app] (tới PR 6.9, service và repository do `AppState` tạo).
+  /// Lấy mọi phụ thuộc từ [app] (tới PR 6.9c, service và repository do `AppState` tạo).
   factory AppCoordinator.forApp(AppState app, GoRouter router, {@visibleForTesting bool Function()? atRootScreen}) =>
       AppCoordinator(
-        app: app,
+        lifecycle: app,
+        viewedDay: app.viewedDay,
+        drive: app.drive,
+        pack: app.pack,
         router: router,
         session: app.sessionRepository,
         notifications: app.notificationScheduler,
@@ -66,8 +80,11 @@ class AppCoordinator {
         atRootScreen: atRootScreen,
       );
 
-  /// Thao tác còn ở `AppState` (khởi động phiên, đổi ngày, tự tăng tuổi, Drive) tới GĐ6.
-  final AppState _app;
+  /// Mở lại phiên, tự tăng tuổi; báo nhật ký đã nạp.
+  final SessionLifecycle _sessionLifecycle;
+  final ViewedDayRepository _viewedDay;
+  final DriveService _drive;
+  final ReferencePack _pack;
   final GoRouter _router;
   final SessionRepository _session;
   final NotificationScheduler _notifications;
@@ -105,10 +122,10 @@ class AppCoordinator {
       onResume: () => unawaited(resume()),
     );
     _actionSub = _notifications.onNotificationAction.listen((a) => unawaited(_handleAction(a)));
-    _app.journalLoads.addListener(_onJournalLoaded);
+    _sessionLifecycle.journalLoads.addListener(_onJournalLoaded);
     _session.addListener(_maybeTakePending);
     _router.routerDelegate.addListener(_maybeTakePending);
-    if (_app.journalLoads.value > 0) _onJournalLoaded();
+    if (_sessionLifecycle.journalLoads.value > 0) _onJournalLoaded();
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeTakePending());
     _armMidnight();
   }
@@ -143,16 +160,16 @@ class AppCoordinator {
 
     final status = _session.status;
     if (status == DataStatus.waitingForUnlock || status == DataStatus.lowStorage) {
-      await _app.start();
+      await _sessionLifecycle.start();
       return;
     }
     if (status == DataStatus.ready && _session.stage == SessionStage.ready) {
-      if (_atRootScreen() && (crossedMidnight || longBackground) && dayKey(_app.day) != today) {
-        await _app.setDay(now);
+      if (_atRootScreen() && (crossedMidnight || longBackground) && dayKey(_viewedDay.day) != today) {
+        _viewedDay.setDay(now);
       }
-      await _app.diary.checkAgeBumpOnReady();
+      await _sessionLifecycle.checkAgeBump();
     }
-    await _app.checkDriveStateOnResume();
+    await _drive.checkState(fromResume: true);
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -168,7 +185,7 @@ class AppCoordinator {
 
   /// Khởi động nguội: lấy thao tác đang chờ một lần, sau khung hình đầu của màn chính đã có dữ liệu.
   void _maybeTakePending() {
-    if (_disposed || _pendingChecked || !_homeActive || _app.diary.profile == null) return;
+    if (_disposed || _pendingChecked || !_homeActive || _settingsData?.value.profile == null) return;
     _pendingChecked = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final pending = await _notifications.takePendingNotificationAction();
@@ -189,7 +206,7 @@ class AppCoordinator {
             journalDay: _journalDay,
             doses: _doses,
             notifications: _notifications,
-            pack: _app.pack,
+            pack: _pack,
             timeOfDay: tod,
             scheduleIds: action.scheduleIds,
           );
@@ -279,6 +296,8 @@ class AppCoordinator {
   }
 
   void _onReminderData() {
+    // Cache cài đặt vừa có hồ sơ: lấy thao tác thông báo đang chờ (khởi động nguội).
+    _maybeTakePending();
     if (_applyScheduled || _disposed) return;
     _applyScheduled = true;
     scheduleMicrotask(() {
@@ -357,7 +376,7 @@ class AppCoordinator {
     unawaited(_actionSub?.cancel());
     _midnight?.cancel();
     if (_started) {
-      _app.journalLoads.removeListener(_onJournalLoaded);
+      _sessionLifecycle.journalLoads.removeListener(_onJournalLoaded);
       _session.removeListener(_maybeTakePending);
       _router.routerDelegate.removeListener(_maybeTakePending);
     }

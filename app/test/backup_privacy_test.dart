@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/repositories/backup_repository.dart' show RestoreResult;
 import 'package:wholewell/config/app_coordinator.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/state/app_state.dart';
@@ -122,6 +123,8 @@ void main() {
 
       expect(files.savedFiles.length, 1);
       expect(files.savedFiles.first.suggestedName, endsWith('.wwbackup'));
+      // Dấu thời gian ghi vào CSDL; DiaryController nạp lại theo sự kiện thay đổi.
+      await _drainUntil(tester, () => state.lastFileBackupAt != null);
       expect(state.lastFileBackupAt, isNotNull);
 
       // Chuyển sang Tự đặt mật khẩu -> kiểm tra validation < 8 ký tự và không khớp.
@@ -478,6 +481,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Ngắt kết nối'));
       await tester.pumpAndSettle();
+      await _drainUntil(tester, () => !state.driveEnabled);
       expect(state.driveEnabled, isFalse);
       expect((await driveProvider.listBackups()).length, 3);
     });
@@ -764,7 +768,7 @@ void main() {
       final outcome = await tester.runAsync(
         () => state.restoreFromGoogleDrive(backupId: backups.single.id, secret: 'no-loop-secret'),
       );
-      expect(outcome, isA<RestoreSucceeded>());
+      expect(outcome, RestoreResult.succeeded);
       expect(googleAuth.signInSilentlyCalls, 0);
 
       // Khi cần reauth (pending delete + signInSilently trả null), lần quay lại thứ 2 không lặp lại signInSilently.

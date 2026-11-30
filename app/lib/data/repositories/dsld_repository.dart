@@ -1,10 +1,12 @@
 /// Thư viện nhãn bổ sung NIH DSLD (chỉ đọc) (PR 6.7a–6.7c).
 ///
-/// Tới PR 6.9, bản thật là `AppStateDsldRepository` (lớp chuyển tiếp): thư viện do `AppState` mở khi cần.
+/// Bản thật `LibraryDsldRepository` (PR 6.9b) đọc thư viện mà `DsldLibraryService` đã mở.
 library;
 
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter/foundation.dart';
+
+import '../services/dsld_library_service.dart';
 
 export 'package:dsld_library/dsld_library.dart' show DsldProductDetail, DsldProductSummary;
 
@@ -30,4 +32,40 @@ abstract interface class DsldRepository implements Listenable {
 
   /// Chi tiết sản phẩm [dsldId]; null khi không có hoặc thư viện chưa mở.
   Future<DsldProductDetail?> detail(int dsldId);
+}
+
+class LibraryDsldRepository implements DsldRepository {
+  LibraryDsldRepository(this._service);
+
+  final DsldLibraryService _service;
+
+  @override
+  void addListener(VoidCallback listener) => _service.addListener(listener);
+
+  @override
+  void removeListener(VoidCallback listener) => _service.removeListener(listener);
+
+  @override
+  bool get available => _service.library != null;
+
+  @override
+  bool get preparing => _service.preparing;
+
+  @override
+  bool get broken => _service.broken;
+
+  @override
+  Future<List<DsldProductDetail>> matchesByBarcode(String barcode) async =>
+      await _service.library?.findByBarcode(barcode) ?? const [];
+
+  @override
+  Future<DsldProductDetail?> findByBarcode(String barcode) async =>
+      (await _service.library?.findByBarcode(barcode))?.firstOrNull;
+
+  @override
+  Future<List<DsldProductSummary>> searchByName(String query, {int limit = 30}) async =>
+      await _service.library?.searchByName(query, limit: limit) ?? const [];
+
+  @override
+  Future<DsldProductDetail?> detail(int dsldId) async => _service.library?.getDetail(dsldId);
 }

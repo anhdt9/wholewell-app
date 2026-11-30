@@ -5,7 +5,7 @@ import '../../common/common_widgets.dart';
 
 /// Thẻ nhắc khi còn bản sao lưu trên Google Drive chưa xóa được (mất mạng hoặc hết phiên).
 ///
-/// Widget thuần: màn đặt nó truyền trạng thái và thao tác (màn Sao lưu qua ViewModel, màn cũ qua `AppState`).
+/// Widget thuần: màn đặt nó truyền trạng thái và thao tác từ ViewModel (Sao lưu, Chào mừng, Hôm nay, Quyền riêng tư).
 class PendingDriveDeleteCard extends StatefulWidget {
   const PendingDriveDeleteCard({super.key, required this.needsReauth, required this.onRetry, required this.onDismiss});
 
