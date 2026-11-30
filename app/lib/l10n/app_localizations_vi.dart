@@ -2615,7 +2615,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addedSugarName => 'Đường bổ sung';
 
   @override
-  String todayUlLineAllSources(String name, String amount, String ul, String unit, String excess, int pct) {
-    return '$name: $amount / $ul $unit · Vượt $excess ($pct%).';
+  String todayUlAmount(String amount, String unit) {
+    return '$amount $unit';
+  }
+
+  @override
+  String todayUlLimitPart(String ul, String unit) {
+    return 'Giới hạn $ul $unit · ';
+  }
+
+  @override
+  String todayUlExcessPart(String excess, String unit, int pct) {
+    return 'vượt $excess $unit ($pct%)';
+  }
+
+  @override
+  String get todayUlSeeDetail => 'Xem chi tiết';
+
+  @override
+  String get todayWaterNoneDay => 'Chưa ghi nước';
+
+  @override
+  String get todayNoFoodDay => 'Chưa ghi bữa ăn nào.';
+
+  @override
+  String todaySugarTotalDay(String grams) {
+    return '$grams g';
   }
 }

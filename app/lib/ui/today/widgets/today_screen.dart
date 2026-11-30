@@ -102,8 +102,13 @@ class _TodayScreenState extends State<TodayScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 96),
       children: [
-        if (vm.latestUlFlag case final latest?) ...[
-          _UlBanner(flag: latest, pack: pack, onOpenNutrient: (id) => context.push<void>(AppRoutes.nutrient(id))),
+        // Thẻ vượt giới hạn chỉ khi xem hôm nay (ui-fixes-batch-1, mục 7).
+        if (isToday && vm.latestUlFlag != null) ...[
+          _UlBanner(
+            flag: vm.latestUlFlag!,
+            pack: pack,
+            onOpenNutrient: (id) => context.push<void>(AppRoutes.nutrient(id)),
+          ),
           const SizedBox(height: AppSpacing.md),
         ],
         if (vm.caution) ...[SafetyNote(message: l10n.cautionBanner), const SizedBox(height: AppSpacing.md)],
@@ -146,6 +151,7 @@ class _TodayScreenState extends State<TodayScreen> {
           builder: (context, _) => _WaterCard(
             totalMl: vm.waterTotalMl,
             hasEntries: vm.hasWater,
+            isToday: isToday,
             onOpenLog: () => context.push<void>(AppRoutes.logWater),
           ),
         ),
@@ -161,9 +167,9 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        _EnergyAndMacroCard(report: r, labels: cl, hideCalories: vm.hideCalories, hasFood: hasFood),
+        _EnergyAndMacroCard(report: r, labels: cl, hideCalories: vm.hideCalories, hasFood: hasFood, isToday: isToday),
         const SizedBox(height: AppSpacing.md),
-        _SugarCard(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal),
+        _SugarCard(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal, isToday: isToday),
         const SizedBox(height: AppSpacing.xl),
         Text(l10n.todayNutrientsHeader, style: t.titleMedium),
         const SizedBox(height: AppSpacing.md),
@@ -407,9 +413,10 @@ class _AgeBumpedBanner extends StatelessWidget {
 class _WaterCard extends StatelessWidget {
   final double totalMl;
   final bool hasEntries;
+  final bool isToday;
   final VoidCallback onOpenLog;
 
-  const _WaterCard({required this.totalMl, required this.hasEntries, required this.onOpenLog});
+  const _WaterCard({required this.totalMl, required this.hasEntries, required this.isToday, required this.onOpenLog});
 
   @override
   Widget build(BuildContext context) {
@@ -436,7 +443,9 @@ class _WaterCard extends StatelessWidget {
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
                 child: Text(
-                  hasEntries ? l10n.todayWaterTotal(fmtWaterMl(totalMl)) : l10n.todayWaterNone,
+                  hasEntries
+                      ? l10n.todayWaterTotal(fmtWaterMl(totalMl))
+                      : (isToday ? l10n.todayWaterNone : l10n.todayWaterNoneDay),
                   key: ValueKey('${hasEntries}_${totalMl.round()}'),
                   style: tabularNumberStyle(
                     t.bodyMedium?.copyWith(color: hasEntries ? cs.onSurface : cs.onSurfaceVariant),
@@ -517,12 +526,14 @@ class _EnergyAndMacroCard extends StatelessWidget {
   final CautionLabels labels;
   final bool hideCalories;
   final bool hasFood;
+  final bool isToday;
 
   const _EnergyAndMacroCard({
     required this.report,
     required this.labels,
     required this.hideCalories,
     required this.hasFood,
+    required this.isToday,
   });
 
   @override
@@ -599,7 +610,10 @@ class _EnergyAndMacroCard extends StatelessWidget {
           Text(l10n.todayMacroHeader, style: t.titleMedium),
           const SizedBox(height: AppSpacing.md),
           if (!hasFood)
-            Text(l10n.todayNoFood, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
+            Text(
+              isToday ? l10n.todayNoFood : l10n.todayNoFoodDay,
+              style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            )
           else
             _MacroShareSection(macros: r.macros),
         ],
@@ -750,7 +764,8 @@ class _MacroRow extends StatelessWidget {
 class _SugarCard extends StatelessWidget {
   final SugarCheck sugar;
   final double maxMeal;
-  const _SugarCard({required this.sugar, required this.maxMeal});
+  final bool isToday;
+  const _SugarCard({required this.sugar, required this.maxMeal, required this.isToday});
 
   @override
   Widget build(BuildContext context) {
@@ -773,7 +788,7 @@ class _SugarCard extends StatelessWidget {
               style: t.titleSmall?.copyWith(color: hasOverMeal ? ww.onWarningContainer : cs.onSurface),
             ),
             trailing: Text(
-              l10n.todaySugarTotal(fmt(sugar.addedSugarG)),
+              isToday ? l10n.todaySugarTotal(fmt(sugar.addedSugarG)) : l10n.todaySugarTotalDay(fmt(sugar.addedSugarG)),
               style: tabularNumberStyle(
                 t.titleSmall?.copyWith(color: hasOverMeal ? ww.onWarningContainer : cs.onSurface),
               ),
@@ -930,66 +945,103 @@ class _UlBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final red = context.wwColors.danger;
+    final ww = context.wwColors;
+    final red = ww.danger;
+    final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
     final f = flag;
     final def = pack.nutrients[f.nutrientId]!;
-    final line = f.scope == UlScope.total
-        ? l10n.todayUlLineAllSources(
-            def.nameVi,
-            fmt(f.amount),
-            fmt(f.ul),
-            unitLabel(def.unit),
-            fmt(f.excess),
-            f.percentOver.round(),
-          )
-        : l10n.todayUlLine(
-            def.nameVi,
-            fmt(f.amount),
-            fmt(f.ul),
-            unitLabel(def.unit),
-            '',
-            _scope(l10n, f.scope),
-            fmt(f.excess),
-            f.percentOver.round(),
-          );
-    // Nền và viền như các thẻ khác; chữ và biểu tượng đỏ (ui-fixes-batch-1, mục 6).
+    final unit = unitLabel(def.unit);
+    final grey = cs.onSurfaceVariant;
+    final scope = _scope(l10n, f.scope);
+    // Thiết kế lại (ui-fixes-batch-1, mục 6): khung như thẻ khác, vạch đỏ cạnh trái; đỏ chỉ ở tiêu đề, lượng, cụm vượt.
     return SurfaceCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: AppRadius.cardRadius,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(LucideIcons.triangleAlert, size: 20, color: red),
-              const SizedBox(width: AppSpacing.sm),
+              Container(width: 4, color: red),
               Expanded(
-                child: Text(
-                  l10n.nutrientUlExceeded,
-                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: red),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(LucideIcons.triangleAlert, size: 18, color: red),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              l10n.nutrientUlExceeded,
+                              style: t.labelLarge?.copyWith(fontWeight: FontWeight.w600, color: red),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Expanded(child: Text(def.nameVi, style: t.titleMedium)),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            l10n.todayUlAmount(fmt(f.amount), unit),
+                            style: tabularNumberStyle(t.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: red)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: l10n.todayUlLimitPart(fmt(f.ul), unit),
+                              style: TextStyle(color: grey),
+                            ),
+                            TextSpan(
+                              text: l10n.todayUlExcessPart(fmt(f.excess), unit, f.percentOver.round()),
+                              style: TextStyle(color: red, fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
+                        style: tabularNumberStyle(t.bodyMedium),
+                      ),
+                      if (f.scope != UlScope.total) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          scope.isEmpty ? scope : scope[0].toUpperCase() + scope.substring(1),
+                          style: t.bodySmall?.copyWith(color: grey),
+                        ),
+                      ],
+                      Divider(height: AppSpacing.xl, color: ww.outlineSubtle),
+                      Text(l10n.todayUlFooter, style: t.bodySmall?.copyWith(color: grey)),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          // Không lề phải, mũi tên cỡ 24: mép phải thẳng hàng với mũi tên của các thẻ khác.
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            padding: const EdgeInsets.only(left: AppSpacing.sm),
+                          ),
+                          onPressed: () => onOpenNutrient(f.nutrientId),
+                          iconAlignment: IconAlignment.end,
+                          icon: const Icon(LucideIcons.chevronRight),
+                          label: Text(l10n.todayUlSeeDetail),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          InkWell(
-            onTap: () => onOpenNutrient(f.nutrientId),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(line, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: red))),
-                  ),
-                  Icon(LucideIcons.chevronRight, size: 16, color: red),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(l10n.todayUlFooter, style: t.bodySmall?.copyWith(color: red)),
-        ],
+        ),
       ),
     );
   }

@@ -4618,11 +4618,47 @@ abstract class AppLocalizations {
   /// **'Đường bổ sung'**
   String get addedSugarName;
 
-  /// Hôm nay: dòng vượt giới hạn tính mọi nguồn (mặc định, không ghi phạm vi).
+  /// Thẻ vượt giới hạn: lượng đã nạp (đỏ, lớn).
   ///
   /// In vi, this message translates to:
-  /// **'{name}: {amount} / {ul} {unit} · Vượt {excess} ({pct}%).'**
-  String todayUlLineAllSources(String name, String amount, String ul, String unit, String excess, int pct);
+  /// **'{amount} {unit}'**
+  String todayUlAmount(String amount, String unit);
+
+  /// Thẻ vượt giới hạn: phần giới hạn của dòng phụ (xám).
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới hạn {ul} {unit} · '**
+  String todayUlLimitPart(String ul, String unit);
+
+  /// Thẻ vượt giới hạn: phần vượt của dòng phụ (đỏ).
+  ///
+  /// In vi, this message translates to:
+  /// **'vượt {excess} {unit} ({pct}%)'**
+  String todayUlExcessPart(String excess, String unit, int pct);
+
+  /// Thẻ vượt giới hạn: nút mở Chi tiết chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem chi tiết'**
+  String get todayUlSeeDetail;
+
+  /// Hôm nay: thẻ nước khi xem ngày khác hôm nay, chưa ghi nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ghi nước'**
+  String get todayWaterNoneDay;
+
+  /// Hôm nay: tỷ lệ năng lượng khi xem ngày khác, chưa ghi món.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ghi bữa ăn nào.'**
+  String get todayNoFoodDay;
+
+  /// Hôm nay: tổng đường bổ sung khi xem ngày khác hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'{grams} g'**
+  String todaySugarTotalDay(String grams);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

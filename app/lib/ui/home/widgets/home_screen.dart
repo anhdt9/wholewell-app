@@ -224,7 +224,10 @@ class _DaySwitcherPill extends StatelessWidget {
                     _pillLabel(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tabularNumberStyle(t.labelLarge?.copyWith(color: cs.onSurface)),
+                    // Ngày khác hôm nay: chữ mờ (ui-fixes-batch-1, mục 7).
+                    style: tabularNumberStyle(
+                      t.labelLarge?.copyWith(color: isToday ? cs.onSurface : cs.onSurfaceVariant),
+                    ),
                   ),
                 ),
               ),

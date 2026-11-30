@@ -237,7 +237,8 @@ void main() {
     final vm = testTodayViewModel(app);
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
 
-    expect(find.textContaining('Sắt: 60 / 45 mg'), findsOneWidget);
+    expect(find.text('60 mg'), findsOneWidget, reason: 'thẻ vượt giới hạn: lượng sắt');
+    expect(find.textContaining('Giới hạn 45 mg'), findsOneWidget);
     expect(find.textContaining('Kẽm:'), findsNothing);
     expect(find.textContaining('trung bình'), findsNothing);
     expect(find.text('Vượt 10 g mỗi bữa: bữa trưa 12 g, bữa tối 15 g'), findsOneWidget);
@@ -255,7 +256,7 @@ void main() {
     );
     expect(
       find.descendant(
-        of: find.ancestor(of: find.text('Sắt'), matching: find.byType(SurfaceCard)).first,
+        of: find.ancestor(of: find.text('Vitamin A'), matching: find.byType(SurfaceCard)).first,
         matching: find.byType(Divider),
       ),
       findsNothing,
@@ -294,20 +295,35 @@ void main() {
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
 
     final banner = find.ancestor(of: find.text('Vượt giới hạn an toàn'), matching: find.byType(SurfaceCard)).first;
-    expect(find.descendant(of: banner, matching: find.textContaining('Kẽm: 80 / 40 mg')), findsOneWidget);
-    expect(find.descendant(of: banner, matching: find.textContaining('Sắt:')), findsNothing);
-    expect(find.descendant(of: banner, matching: find.textContaining('tính mọi nguồn')), findsNothing);
+    Finder inBanner(Finder f) => find.descendant(of: banner, matching: f);
+    expect(inBanner(find.text('Kẽm')), findsOneWidget);
+    expect(inBanner(find.text('80 mg')), findsOneWidget);
+    expect(inBanner(find.textContaining('Giới hạn 40 mg')), findsOneWidget);
+    expect(inBanner(find.text('Sắt')), findsNothing);
+    expect(inBanner(find.textContaining('tính mọi nguồn')), findsNothing);
     final context = tester.element(banner);
+    final ww = context.wwColors;
     expect(tester.widget<SurfaceCard>(banner).color, isNull, reason: 'nền như các thẻ khác');
-    final line = tester.widget<Text>(find.descendant(of: banner, matching: find.textContaining('Kẽm: 80 / 40 mg')));
-    expect(line.style?.color, context.wwColors.danger);
+    expect(tester.widget<Text>(inBanner(find.text('80 mg'))).style?.color, ww.danger, reason: 'lượng màu đỏ');
+    final footer = tester.widget<Text>(inBanner(find.textContaining('Xem lại liều bổ sung')));
+    expect(footer.style?.color, Theme.of(context).colorScheme.onSurfaceVariant, reason: 'lời khuyên màu xám');
+    expect(inBanner(find.text('Xem chi tiết')), findsOneWidget);
+
+    // Xem ngày khác (mục 7): không có thẻ vượt giới hạn; danh sách vẫn có chất vượt.
+    await app.setDay(d.subtract(const Duration(days: 1)));
+    await tester.pumpAndSettle();
+    expect(find.text('Vượt giới hạn an toàn'), findsNothing);
+    expect(find.text('Chưa ghi nước'), findsOneWidget);
+    expect(find.textContaining('hôm nay'), findsNothing, reason: 'ngày khác không ghi "hôm nay"');
+    await app.setDay(d);
+    await tester.pumpAndSettle();
+    expect(find.text('Vượt giới hạn an toàn'), findsOneWidget);
 
     // Magie vượt sau cùng (giới hạn chỉ tính bổ sung): dòng vẫn ghi phạm vi.
     await dose('Magie', 3, 'magnesium', 500);
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(of: banner, matching: find.textContaining('Magie: 500 / 350 mg, chỉ tính từ thuốc')),
-      findsOneWidget,
-    );
+    expect(inBanner(find.text('Magie')), findsOneWidget);
+    expect(inBanner(find.text('500 mg')), findsOneWidget);
+    expect(inBanner(find.text('Chỉ tính từ thuốc, thực phẩm bổ sung')), findsOneWidget);
   });
 }
