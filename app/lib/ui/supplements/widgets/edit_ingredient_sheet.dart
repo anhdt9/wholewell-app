@@ -75,7 +75,7 @@ class _EditIngredientSheetState extends State<EditIngredientSheet> {
   @override
   Widget build(BuildContext context) {
     final nutrients = widget.viewModel.pack.nutrients.values
-        .where((d) => d.group != 'macro' && d.id != 'retinol')
+        .where((d) => (d.group != 'macro' || d.id == 'fiber') && d.id != 'retinol')
         .toList();
     final compounds = _nutrientId == null ? null : widget.viewModel.pack.compounds[_nutrientId!];
     final compoundMeta = _nutrientId == null ? null : widget.viewModel.pack.compoundMeta[_nutrientId!];

@@ -295,6 +295,10 @@ class _NutritionPreviewCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
             ],
             Text(l10n.previewMacros(fmt(p.protein), fmt(p.fat), fmt(p.carb)), style: tabularNumberStyle(t.bodyMedium)),
+            if (p.fiber > 0) ...[
+              const SizedBox(height: 2),
+              Text(l10n.previewFiber(fmt(p.fiber)), style: tabularNumberStyle(t.bodyMedium)),
+            ],
             if (p.sugarKnown) ...[
               const SizedBox(height: 2),
               Text(l10n.previewAddedSugar(fmt(p.addedSugar)), style: tabularNumberStyle(t.bodyMedium)),

@@ -1363,6 +1363,12 @@ abstract class AppLocalizations {
   /// **'Đạm {protein} g · Béo {fat} g · Carb {carb} g'**
   String previewMacros(String protein, String fat, String carb);
 
+  /// Xem trước khẩu phần: lượng chất xơ (đặc tả fiber).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất xơ: {grams} g'**
+  String previewFiber(String grams);
+
   /// Khẩu phần: đường bổ sung.
   ///
   /// In vi, this message translates to:
@@ -1536,6 +1542,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Carb (g)'**
   String get labelCarb;
+
+  /// Nhập nhãn thực phẩm: ô chất xơ (đặc tả fiber).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất xơ (g)'**
+  String get labelFiber;
 
   /// Nhập theo nhãn: ô số.
   ///

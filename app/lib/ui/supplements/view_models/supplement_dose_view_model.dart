@@ -100,10 +100,14 @@ class SupplementDoseViewModel extends ChangeNotifier {
 
   bool iuCapable(String nutrientId) => _iuCapable.contains(nutrientId);
 
-  /// Chất chọn được khi ghi một lần (không gồm nhóm đa lượng, retinol, chất không có đơn vị nhãn tương ứng).
+  /// Chất chọn được khi ghi một lần (không gồm nhóm đa lượng trừ chất xơ, retinol, chất không có đơn vị nhãn
+  /// tương ứng).
   List<NutrientDef> get oneOffOptions => [
     for (final d in pack.nutrients.values)
-      if (d.group != 'macro' && d.id != 'retinol' && SupplementIngredientHelper.labelUnitForPackUnit(d.unit) != null) d,
+      if ((d.group != 'macro' || d.id == 'fiber') &&
+          d.id != 'retinol' &&
+          SupplementIngredientHelper.labelUnitForPackUnit(d.unit) != null)
+        d,
   ];
 
   void _watchProduct(int id) {

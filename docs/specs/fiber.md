@@ -1,6 +1,6 @@
 # Đặc tả: Chất xơ
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/fiber.md](../design/fiber.md)
 Thứ tự MVP: mục 76 trong docs/status.md
 

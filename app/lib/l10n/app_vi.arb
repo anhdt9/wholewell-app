@@ -1035,6 +1035,15 @@
       }
     }
   },
+  "previewFiber": "Chất xơ: {grams} g",
+  "@previewFiber": {
+    "description": "Xem trước khẩu phần: lượng chất xơ (đặc tả fiber).",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "previewAddedSugar": "Đường bổ sung: {grams} g",
   "@previewAddedSugar": {
     "description": "Khẩu phần: đường bổ sung.",
@@ -1189,6 +1198,10 @@
   "labelCarb": "Carb (g)",
   "@labelCarb": {
     "description": "Nhập theo nhãn: ô số."
+  },
+  "labelFiber": "Chất xơ (g)",
+  "@labelFiber": {
+    "description": "Nhập nhãn thực phẩm: ô chất xơ (đặc tả fiber)."
   },
   "labelTotalSugar": "Đường (tổng) (g)",
   "@labelTotalSugar": {

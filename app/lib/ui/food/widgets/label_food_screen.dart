@@ -65,6 +65,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   final _protein = TextEditingController();
   final _fat = TextEditingController();
   final _carb = TextEditingController();
+  final _fiber = TextEditingController();
   final _totalSugar = TextEditingController();
   final _addedSugar = TextEditingController();
   final _sodium = TextEditingController();
@@ -82,6 +83,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     _protein.dispose();
     _fat.dispose();
     _carb.dispose();
+    _fiber.dispose();
     _totalSugar.dispose();
     _addedSugar.dispose();
     _sodium.dispose();
@@ -180,6 +182,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
       proteinG: _parseOpt(_protein),
       fatG: _parseOpt(_fat),
       carbG: _parseOpt(_carb),
+      fiberG: _parseOpt(_fiber),
       totalSugarG: _parseOpt(_totalSugar),
       addedSugarG: _parseOpt(_addedSugar),
       sodiumMg: _parseOpt(_sodium),
@@ -325,6 +328,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                   _numField(_protein, l10n.labelProtein),
                   _numField(_fat, l10n.labelFat),
                   _numField(_carb, l10n.labelCarb),
+                  _numField(_fiber, l10n.labelFiber),
                   _numField(_totalSugar, l10n.labelTotalSugar),
                   _numField(_addedSugar, l10n.labelAddedSugar, helper: l10n.labelAddedSugarHelp),
                   _numField(_sodium, l10n.labelSodium),

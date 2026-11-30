@@ -171,4 +171,10 @@ void main() {
     expect(picked.doses.manual.map((c) => c.expiredBoxes), [ExpiredBoxChoice.ask, ExpiredBoxChoice.skip]);
     expect(doses.manual, isEmpty);
   });
+
+  test('ô chọn chất ghi một lần có Chất xơ (đặc tả fiber), không có đạm, béo, carb', () {
+    final ids = [for (final d in _make().vm.oneOffOptions) d.id];
+    expect(ids, contains('fiber'));
+    expect(ids, isNot(anyOf(contains('protein'), contains('fat'), contains('carbohydrate'))));
+  });
 }

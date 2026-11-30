@@ -704,6 +704,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String previewFiber(String grams) {
+    return 'Chất xơ: $grams g';
+  }
+
+  @override
   String previewAddedSugar(String grams) {
     return 'Đường bổ sung: $grams g';
   }
@@ -801,6 +806,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get labelCarb => 'Carb (g)';
+
+  @override
+  String get labelFiber => 'Chất xơ (g)';
 
   @override
   String get labelTotalSugar => 'Đường (tổng) (g)';

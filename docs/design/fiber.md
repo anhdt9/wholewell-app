@@ -1,6 +1,6 @@
 # Thiết kế UX: Chất xơ
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/fiber.md](../specs/fiber.md)
 
 ## Luồng người dùng

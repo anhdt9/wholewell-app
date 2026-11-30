@@ -119,7 +119,24 @@ class SupplementLabelParser {
     ('iodine', ['iodine', 'iốt', 'iod']),
     ('phosphorus', ['phosphorus', 'phốt pho']),
     ('potassium', ['potassium', 'kali']),
+    // Chất xơ (đặc tả fiber): dòng tổng và dòng con; [_firstFiberOnly] chỉ giữ dòng đầu.
+    ('fiber', ['dietary fiber', 'total fiber', 'soluble fiber', 'fiber', 'fibre', 'chất xơ']),
   ];
+
+  /// Nhãn ghi cả dòng tổng ("Dietary Fiber 6 g") và dòng con ("Soluble Fiber 4 g"): chỉ giữ dòng chất xơ đầu tiên
+  /// (dòng tổng đứng trước dòng con theo 21 CFR 101.9), để không cộng hai lần.
+  static List<ParsedIngredientLine> _firstFiberOnly(List<ParsedIngredientLine> lines) {
+    final out = <ParsedIngredientLine>[];
+    var seenFiber = false;
+    for (final l in lines) {
+      if (l.nutrientId == 'fiber') {
+        if (seenFiber) continue;
+        seenFiber = true;
+      }
+      out.add(l);
+    }
+    return out;
+  }
 
   // Từ đơn dài >= 5 ký tự cho phép fuzzy matching (Levenshtein <= 2 cho >= 7 ký tự, <= 1 cho 5..6 ký tự).
   static const _fuzzyKeywords = <(String, String)>[
@@ -501,7 +518,7 @@ class SupplementLabelParser {
     }
 
     return ParsedLabelPackage(
-      ingredients: ingredients,
+      ingredients: _firstFiberOnly(ingredients),
       suggestedProductName: suggestedName,
       suggestedBoxRemaining: suggestedBoxCount,
       suggestedUnitsPerServing: suggestedUnitsPerServing,
@@ -581,7 +598,7 @@ class SupplementLabelParser {
       final unitName = (decoded['unit'] as String?)?.toLowerCase().trim();
       final countUnit = CountUnit.values.where((u) => u.name == unitName).firstOrNull;
       return ParsedLabelPackage(
-        ingredients: ingredients,
+        ingredients: _firstFiberOnly(ingredients),
         suggestedProductName: (decoded['productName'] as String?)?.trim(),
         suggestedBoxRemaining: (decoded['boxCount'] as num?)?.toDouble(),
         suggestedUnitsPerServing: (decoded['servings'] as num?)?.toDouble(),

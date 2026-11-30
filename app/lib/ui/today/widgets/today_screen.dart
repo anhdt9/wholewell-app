@@ -247,6 +247,19 @@ class _TodayScreenState extends State<TodayScreen> {
             );
           },
         ),
+        // Chất xơ: thẻ riêng dưới vitamin và khoáng chất, không theo bộ lọc (đặc tả fiber).
+        if (r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull case final fiber?) ...[
+          const SizedBox(height: AppSpacing.lg),
+          SurfaceCard(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+            child: _NutrientRow(
+              status: fiber,
+              def: pack.nutrients['fiber']!,
+              overLimit: false,
+              onTap: () => context.push<void>(AppRoutes.nutrient('fiber')),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         if (tipRule != null) ...[
           TipCard(
