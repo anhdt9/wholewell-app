@@ -1,6 +1,6 @@
 # Đặc tả: Đợt sửa lỗi giao diện 1
 
-Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026); mục 5 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/ui-fixes-batch-1.md](../design/ui-fixes-batch-1.md)
 Thứ tự MVP: status.md, mục 71. Chủ dự án liệt kê lỗi khi dùng bản dev ngày 30/11/2026; mỗi lỗi một mục, thêm dần tới khi duyệt.
 
@@ -88,6 +88,23 @@ Không thêm số hay quy tắc.
   - Chi tiết sản phẩm và Sửa thành phần hiện dòng "Đường bổ sung · {x} g";
   - Nhật ký và Chi tiết chất không đổi.
 
+### 5. Thanh vi chất vượt giới hạn an toàn: viền và chữ đỏ, vạch mốc luôn trắng
+
+Chủ dự án yêu cầu ngày 30/11/2026, áp dụng cho danh sách vi chất ở Hôm nay và thanh ở Chi tiết chất.
+
+- **Viền thanh và chữ số bên phải** (vd. "146/11 mg · 1326%") khi chất vượt giới hạn an toàn trong ngày:
+  - đổi từ hổ phách (`warningBorder`, `onWarningContainer`) sang đỏ `colorScheme.error`;
+  - chữ vẫn đậm như hiện tại.
+- **Vạch mốc mức khuyến nghị:** luôn màu trắng, kể cả khi vượt giới hạn.
+  - Ở chế độ sáng, phần vạch nhô ra nằm trên nền thẻ trắng nên khó thấy. Vì vậy vạch có viền mảnh 1 px màu `onSurface` ở chế độ sáng; chế độ tối không cần.
+- **Không đổi:**
+  - thẻ "Vượt giới hạn an toàn" ở đầu Hôm nay;
+  - nhãn "Vượt giới hạn an toàn" ở Chi tiết chất;
+  - các bảng cảnh báo.
+
+  Các phần này vẫn dùng tông hổ phách. Chủ dự án muốn đồng bộ sang đỏ thì làm ở việc sau.
+- **Nguyên tắc thiết kế:** sửa `docs/design/visual-refresh.md`, ghi đỏ `error` được dùng cho viền và chữ của thanh vi chất vượt giới hạn an toàn. Vẫn không dùng đỏ cho calo hay mức thấp.
+
 ### Lỗi và biên
 
 - Lịch có lưu ý: màn Lần uống hôm nay vẫn không có lưu ý, các màn khác không đổi.
@@ -102,6 +119,7 @@ Không thêm số hay quy tắc.
 - [ ] Chọn "Đường bổ sung" ở Sửa thành phần lưu `addedSugar`, đơn vị g (test màn).
 - [ ] Đọc nhãn và DSLD nhận "Added Sugars 3 g" thành `addedSugar` 3 g. Không nhận "Total Sugars", "Sugars" (test parser/mapper).
 - [ ] Kiểm giới hạn an toàn, quy tắc lịch, danh sách vi chất không lỗi khi sản phẩm có dòng `addedSugar` (test).
+- [ ] Thanh vi chất vượt giới hạn: viền và chữ số màu `colorScheme.error`; vạch mốc màu trắng (chế độ sáng có viền mảnh). Không vượt giới hạn: viền và chữ như cũ, vạch trắng (test widget `design_system`, golden; test màn Hôm nay kiểm màu chữ).
 - [ ] Thẻ Lưu ý lịch ở Hôm nay và lưu ý ở Đặt lịch uống không đổi (giữ test cũ).
 
 ## Ngoài phạm vi

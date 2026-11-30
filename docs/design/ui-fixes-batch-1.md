@@ -1,6 +1,6 @@
 # Thiết kế UX: Đợt sửa lỗi giao diện 1
 
-Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/11/2026); mục 5 thêm sau, chờ duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/ui-fixes-batch-1.md](../specs/ui-fixes-batch-1.md)
 
 Sửa phần tương ứng của [mvp-overview.md](mvp-overview.md). Mục "Lưu ý không phải cờ vượt" ở đó ghi lưu ý quy tắc 1, 3, 4 hiện ở "Đặt lịch uống, sản phẩm liên quan, Lần uống hôm nay và Hôm nay". Sau thay đổi, lưu ý không còn hiện ở Lần uống hôm nay.
@@ -98,6 +98,24 @@ Sửa thành phần (chọn chất)             Chi tiết sản phẩm
 - **Danh sách chọn chất** thêm "Đường bổ sung", ngay trên "Chất khác". Chọn xong thì đơn vị cố định là g, không có ô dạng.
 - **Đọc nhãn, DSLD:** dòng "Added Sugars" tự điền thành "Đường bổ sung"; người dùng vẫn xác nhận từng dòng.
 - **Thẻ Đường bổ sung** ở Hôm nay cộng cả bổ sung. Dòng "Vượt 10 g mỗi bữa" vẫn chỉ xét món ăn theo bữa.
+
+### Thanh vi chất vượt giới hạn: màu (mục 5)
+
+```
+Kẽm                     146/11 mg · 1326%   ← chữ đỏ, đậm
+     │
+ ┏━━━┿━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓   ← viền đỏ
+ ┗━━━┿━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+     │  ← vạch mốc mức khuyến nghị: luôn trắng
+Kali (ước tính)        9439/3400 mg · 278%   ← không vượt giới hạn: chữ thường
+          │
+ ━━━━━━━━━┿━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   ← không viền
+          │  ← vạch trắng
+```
+
+- **Đỏ** (`colorScheme.error`) chỉ dùng cho viền và chữ số của chất vượt giới hạn an toàn.
+- **Vạch mốc luôn trắng.** Ở chế độ sáng, vạch có viền mảnh màu `onSurface` để phần nhô ra vẫn thấy trên nền thẻ trắng.
+- **Thẻ và nhãn cảnh báo** khác vẫn dùng tông hổ phách như hiện tại.
 
 ## Trạng thái
 
