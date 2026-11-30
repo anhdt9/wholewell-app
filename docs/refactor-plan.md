@@ -151,7 +151,7 @@ Chi tiết đã chép sang [adr/0015-lam-moi-du-lieu.md](adr/0015-lam-moi-du-lie
 
 ### 3.5. Hiệu năng: đo trên máy thật
 
-- **Không** kiểm hiệu năng trong CI: runner Ubuntu không có máy thật, số đo trên máy ảo không có giá trị. CI chỉ kiểm **kích thước APK** (`--analyze-size`, báo lỗi khi vượt ngân sách).
+- **Không** kiểm hiệu năng trong CI: runner Ubuntu không có máy thật, số đo trên máy ảo không có giá trị. CI chỉ kiểm **kích thước APK** (`--analyze-size`, báo lỗi khi vượt ngân sách). Từ 01/12/2026 bước này chạy trong `release.yml`, không chạy ở mỗi PR (status.md, mục 72).
 - `tools/perf/run_perf.(ps1|sh)` chạy `integration_test` + `traceAction` ở `--profile` trên S24 Ultra, ghi `docs/perf/<ngày>-<nhánh>.json`.
 
 | Chỉ số | Hiện tại | Mục tiêu |

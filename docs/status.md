@@ -405,7 +405,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - danh sách vi chất: bỏ đường kẻ ngang giữa các chất.
     - **Code** (cùng PR): `TodayViewModel.ulFlags` chỉ cờ trong ngày, xếp theo % vượt; `ScheduleSafetyUseCase.group` gộp lưu ý theo quy tắc; `CollapsibleScheduleNote` xem trước 1 mục, Xem thêm/Thu gọn; `EnergyArcGauge` vẽ phần vượt bằng `warningBorder` kèm "Hơn mục tiêu {x} kcal"; `MacroShareBar` (đặc, sọc, chấm) thay ba `TargetRangeBar` ở Hôm nay; "bột đường" thành "Carb" ở ARB và gói dữ liệu (chỉ đổi chữ, fixtures không đổi); đường bổ sung một dòng gom các bữa vượt; bỏ nút nước nhanh, thẻ Nước lên trên thẻ Lần uống tới; chạm tiêu đề "Hôm nay" về hôm nay; bỏ đường kẻ ở danh sách vi chất. Test app 324 qua, `health_engine` 316 qua; thêm golden vòng vượt mục tiêu và thanh chồng.
 
-71. **Đợt sửa lỗi giao diện 1** (nhánh `fix/ui-batch-1`; đặc tả và thiết kế **đã duyệt** 30/11/2026): [đặc tả](specs/ui-fixes-batch-1.md), [thiết kế](design/ui-fixes-batch-1.md).
+71. **Đợt sửa lỗi giao diện 1** (**PR #101 đã gộp** 01/12/2026, CI qua; đặc tả và thiết kế **đã duyệt** 30/11/2026): [đặc tả](specs/ui-fixes-batch-1.md), [thiết kế](design/ui-fixes-batch-1.md).
     - Lần uống hôm nay: bỏ lưu ý lịch (lặp ở từng giờ); lưu ý còn ở thẻ Hôm nay, Đặt lịch uống, Chi tiết sản phẩm.
     - Thanh thực phẩm/bổ sung của vi chất: bỏ khe hở giữa hai nguồn; vạch mốc mức khuyến nghị nhô lên/xuống 3 px.
     - Thẻ Đường bổ sung: bỏ phần trăm năng lượng ("~0%"), chỉ còn "{x} g hôm nay".
@@ -421,6 +421,15 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Mục 7: xem ngày khác thì chữ ngày trên thanh mờ, không có thẻ vượt giới hạn, các thẻ không ghi "hôm nay".
       - Mục 8: lọc "Vượt giới hạn an toàn" ở danh sách vi chất.
       - Engine, gói dữ liệu, fixtures không đổi.
+
+72. **CI của PR nhanh hơn (hạ tầng)** (nhánh `ci/faster-pr-checks`): job `app` mất khoảng 8 phút, chủ yếu do build APK prod (~4 phút).
+    - **Bỏ khỏi CI của PR:** build APK prod arm64 và kiểm kích thước. Bước kiểm kích thước (cùng ngân sách 105.000.000 byte) chuyển sang `release.yml`, ngay sau khi build APK phát hành.
+    - **Chỉ chạy khi tệp liên quan đổi** (`dorny/paths-filter`):
+      - cài Java và test JVM Kotlin: khi đổi `app/android`, `app/pigeons`, `packages/platform_bridge`, `app/pubspec.yaml`, `pubspec.lock` hoặc `ci.yml`;
+      - kiểm khuôn tính năng: khi đổi `tools/new_feature.dart` hoặc `ci.yml`.
+
+      Chạy tay (`workflow_dispatch`) hoặc từ `release.yml` thì chạy đủ.
+    - **Test JVM** sinh cấu hình Gradle bằng `flutter build apk --config-only` thay cho bản build APK trước đó.
 
 ## Để sau MVP (giai đoạn 2)
 
