@@ -228,44 +228,51 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             ),
           ),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
+            // Dựng theo dòng đang hiện: kết quả tìm tới 50 dòng, dựng hết mỗi lần kết quả về làm trễ khung hình.
+            child: _LazyList(
+              rows: [
                 if (!isSearching) ...[
                   if (vm.recents.isEmpty && vm.customs.isEmpty)
-                    Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(l10n.addFoodEmptyHint)),
+                    () =>
+                        Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(l10n.addFoodEmptyHint)),
                   if (vm.recents.isNotEmpty) ...[
-                    Padding(
+                    () => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Text(l10n.addFoodRecent, style: t.titleSmall),
                     ),
-                    for (final r in vm.recents) _buildRecentTile(l10n, r),
+                    for (final r in vm.recents) () => _buildRecentTile(l10n, r),
                   ],
                   if (vm.customs.isNotEmpty) ...[
-                    Padding(
+                    () => Padding(
                       padding: const EdgeInsets.only(top: 12, bottom: 8),
                       child: Text(l10n.addFoodSavedFoods, style: t.titleSmall),
                     ),
-                    for (final c in vm.customs) _buildCustomTile(l10n, c, showMenu: true),
+                    for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: true),
                   ],
                 ] else ...[
-                  for (final c in vm.customs) _buildCustomTile(l10n, c, showMenu: false),
-                  for (final s in vm.libraryHits) _buildSummaryTile(l10n, s),
+                  for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: false),
+                  for (final s in vm.libraryHits) () => _buildSummaryTile(l10n, s),
                   if (vm.customs.isEmpty && vm.libraryHits.isEmpty && !vm.loading)
-                    Padding(
+                    () => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Text(l10n.addFoodNotFound(query)),
                     ),
                 ],
-                const SizedBox(height: 16),
-                Text(l10n.addFoodNoMatch, style: t.bodySmall),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 48,
-                  width: double.infinity,
-                  child: OutlinedButton(onPressed: _openLabelScreen, child: Text(l10n.addFoodByLabel)),
+                () => Padding(
+                  padding: const EdgeInsets.only(top: 16, bottom: 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.addFoodNoMatch, style: t.bodySmall),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 48,
+                        width: double.infinity,
+                        child: OutlinedButton(onPressed: _openLabelScreen, child: Text(l10n.addFoodByLabel)),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 24),
               ],
             ),
           ),
@@ -353,4 +360,18 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       onTap: () => _openLibraryDetail(s),
     );
   }
+}
+
+/// Danh sách chỉ dựng các dòng đang hiện (cộng vùng đệm cuộn); mỗi dòng là một hàm dựng.
+class _LazyList extends StatelessWidget {
+  const _LazyList({required this.rows});
+
+  final List<Widget Function()> rows;
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    itemCount: rows.length,
+    itemBuilder: (context, i) => rows[i](),
+  );
 }
