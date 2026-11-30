@@ -382,12 +382,9 @@ void main() {
 
     test('ghi món đã lưu hỏng báo đúng lời, không bật cờ "Thử lại"', () async {
       final state = await _readyState();
-      final fb = await state.diary.recordCustomFood(
-        corrupt,
-        usedQty: 1,
-        meal: Meal.breakfast,
-        at: DateTime(2026, 11, 28, 8),
-      );
+      final fb = await state.foodRepository
+          .recordCustomFood(corrupt, usedQty: 1, meal: Meal.breakfast, at: DateTime(2026, 11, 28, 8))
+          .ok;
       expect(fb.failed, isTrue);
       expect(fb.summaryText, 'Không đọc được số liệu của món đã lưu này. Hãy nhập lại món theo nhãn.');
       expect(state.saveFailed, isFalse);

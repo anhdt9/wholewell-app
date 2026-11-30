@@ -11,13 +11,11 @@ import 'package:journal_db/journal_db.dart';
 
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
+import '../data/services/food_library_service.dart';
 import '../data/services/journal_db_service.dart';
 import '../domain/meal_times.dart' as meal_times;
-import '../domain/models/dose_log_outcome.dart';
-import '../domain/models/food_log_feedback.dart';
 import '../domain/use_cases/daily_report_use_case.dart';
 import '../domain/use_cases/schedule_safety_use_case.dart';
-import '../domain/label_food_builder.dart';
 
 export '../data/repositories/journal_day_repository.dart' show DayJournalData;
 export '../domain/models/dose_log_outcome.dart';
@@ -26,8 +24,6 @@ export '../domain/models/food_log_feedback.dart';
 class DiaryController extends ChangeNotifier {
   final ReferencePack pack;
   JournalRepository? _repo;
-  FoodLibraryRepository? _foodLibrary;
-  bool _foodLibraryBroken = false;
 
   Profile? _profile;
   bool _hideCalories = false;
@@ -81,11 +77,15 @@ class DiaryController extends ChangeNotifier {
     FoodLibraryRepository? foodLibrary,
     ViewedDayRepository? viewedDay,
   }) : _repo = repo,
-       _foodLibrary = foodLibrary,
+       foodLibraryService = FoodLibraryService(library: foodLibrary),
        viewedDay = viewedDay ?? InMemoryViewedDayRepository(),
        _ownsViewedDay = viewedDay == null {
     this.viewedDay.addListener(_onViewedDayChanged);
+    foodLibraryService.addListener(notifyListeners);
   }
+
+  /// Thư viện món (dùng chung với `JournalFoodRepository`).
+  final FoodLibraryService foodLibraryService;
 
   DateTime get _day => viewedDay.day;
 
@@ -152,12 +152,13 @@ class DiaryController extends ChangeNotifier {
   void dispose() {
     unawaited(_changesSub?.cancel());
     viewedDay.removeListener(_onViewedDayChanged);
+    foodLibraryService.removeListener(notifyListeners);
     if (_ownsViewedDay && viewedDay is ChangeNotifier) (viewedDay as ChangeNotifier).dispose();
     super.dispose();
   }
 
-  FoodLibraryRepository? get foodLibrary => _foodLibrary;
-  bool get foodLibraryBroken => _foodLibraryBroken;
+  FoodLibraryRepository? get foodLibrary => foodLibraryService.library;
+  bool get foodLibraryBroken => foodLibraryService.broken;
   Profile? get profile => _profile;
   bool get hideCalories => _hideCalories;
   bool get caution => _caution;
@@ -194,35 +195,11 @@ class DiaryController extends ChangeNotifier {
     _repo = repo;
   }
 
-  void setFoodLibrary({FoodLibraryRepository? repository, bool broken = false}) {
-    _foodLibrary = repository;
-    _foodLibraryBroken = broken;
-    notifyListeners();
-  }
+  void setFoodLibrary({FoodLibraryRepository? repository, bool broken = false}) =>
+      foodLibraryService.attach(repository, broken: broken);
 
-  /// Thư viện món đang mở song song với màn Hôm nay (không chờ trước khi hiện màn): việc cần thư viện chờ [opening]
-  /// xong, để tìm món ngay sau khi mở app không trả danh sách rỗng.
-  void foodLibraryOpening(Future<void> opening) {
-    final f = opening.whenComplete(() {});
-    _foodLibraryOpening = f;
-    unawaited(
-      f.then((_) {
-        if (identical(_foodLibraryOpening, f)) _foodLibraryOpening = null;
-      }, onError: (Object _) {}),
-    );
-  }
-
-  Future<void>? _foodLibraryOpening;
-
-  Future<void> _awaitFoodLibrary() async {
-    final f = _foodLibraryOpening;
-    if (f == null) return;
-    try {
-      await f;
-    } on Object {
-      // Lỗi mở thư viện đã được ghi vào `foodLibraryBroken`.
-    }
-  }
+  /// Thư viện món đang mở song song với màn Hôm nay; việc cần thư viện chờ nó mở xong.
+  void foodLibraryOpening(Future<void> opening) => foodLibraryService.opening(opening);
 
   void _invalidateReportCache() {
     _reportDataVersion++;
@@ -264,8 +241,6 @@ class DiaryController extends ChangeNotifier {
     _readFailed = false;
     notifyListeners();
   }
-
-  static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
   /// Bữa mặc định theo giờ trong ngày (giữ cho màn cũ; hàm ở `domain/meal_times.dart`).
   static Meal defaultMealFor(DateTime now, [DayTimesSettings? settings]) => meal_times.defaultMealFor(now, settings);
@@ -480,344 +455,7 @@ class DiaryController extends ChangeNotifier {
       })) ??
       false;
 
-  Future<List<FoodEntry>> recentFoods({int limit = 10}) async {
-    final repo = _repo;
-    if (repo == null) return const [];
-    return repo.recentFoods(limit: limit);
-  }
-
-  Future<List<FoodSummary>> searchLibrary(String query, {int limit = 30}) async {
-    await _awaitFoodLibrary();
-    final fl = _foodLibrary;
-    if (fl == null || _foodLibraryBroken) return const [];
-    return fl.search(query, limit: limit);
-  }
-
-  Future<FoodDetail?> getLibraryFood(String foodRef) async {
-    await _awaitFoodLibrary();
-    final fl = _foodLibrary;
-    if (fl == null || _foodLibraryBroken) return null;
-    return fl.getById(foodRef);
-  }
-
-  Future<List<CustomFood>> searchCustomFoods(String query, {int limit = 30}) async {
-    final repo = _repo;
-    if (repo == null) return const [];
-    return repo.searchCustomFoods(query, limit: limit);
-  }
-
-  Future<void> archiveCustomFood(int id) => _write((repo) => _own(() => repo.archiveCustomFood(id)));
-
-  /// Ghi món từ thư viện với khẩu phần đã chọn, trả phản hồi cho Snack/WarningSheet.
-  Future<FoodLogFeedback> recordLibraryFood({
-    required FoodDetail food,
-    required String portionUnit,
-    required double portionQty,
-    required double grams,
-    required Meal meal,
-    required DateTime at,
-    String summaryVerb = 'Đã ghi',
-  }) async {
-    await _awaitFoodLibrary();
-    final fl = _foodLibrary;
-    if (fl == null || _foodLibraryBroken) {
-      return const FoodLogFeedback(summaryText: 'Chưa lưu được. Thử lại', failed: true);
-    }
-    final lines = fl.computeLines(food, grams, pack: pack);
-    final input = FoodEntryInput(
-      at: at,
-      meal: meal,
-      name: food.nameVi,
-      foodRef: food.id,
-      portionUnit: portionUnit,
-      portionQty: portionQty,
-      addedSugarKnown: food.addedSugarKnown,
-      packVersion: pack.version,
-      lines: lines,
-    );
-    return _recordFoodEntry(input, summaryVerb: summaryVerb);
-  }
-
-  /// Ghi món gần đây (mở nhanh ≤3 chạm): món thư viện tính lại theo gói, món nhãn giữ nguyên.
-  Future<FoodLogFeedback> logRecentFood(FoodEntry sample, {required Meal meal, DateTime? at}) async {
-    await _awaitFoodLibrary();
-    final useAt = at ?? defaultAtFor(_day, meal, settings: _dayTimesSettings);
-    final ref = sample.foodRef;
-    if (ref != null && !ref.startsWith('custom:') && _foodLibrary != null && !_foodLibraryBroken) {
-      final detail = await _foodLibrary!.getById(ref);
-      if (detail != null) {
-        final grams = detail.gramsForPortion(sample.portionUnit, sample.portionQty);
-        if (grams != null && grams > 0) {
-          return recordLibraryFood(
-            food: detail,
-            portionUnit: sample.portionUnit,
-            portionQty: sample.portionQty,
-            grams: grams,
-            meal: meal,
-            at: useAt,
-          );
-        }
-      }
-    }
-    // Fallback an toàn cho món nhãn, món custom hoặc món không còn trong thư viện mới.
-    return _recordFoodEntry(
-      FoodEntryInput(
-        at: useAt,
-        meal: meal,
-        name: sample.name,
-        foodRef: sample.foodRef,
-        portionUnit: sample.portionUnit,
-        portionQty: sample.portionQty,
-        labelBasisQty: sample.labelBasisQty,
-        labelBasisUnit: sample.labelBasisUnit,
-        addedSugarKnown: sample.addedSugarKnown,
-        packVersion: sample.packVersion,
-        lines: sample.lines,
-      ),
-    );
-  }
-
-  /// Ghi món từ Nhập theo nhãn (tùy chọn lưu vào `custom_foods`).
-  Future<FoodLogFeedback> recordLabelFood(LabelFoodDraft draft, {required bool saveForReuse}) async {
-    final repo = _repo;
-    if (repo == null) {
-      return const FoodLogFeedback(summaryText: 'Chưa lưu được. Thử lại', failed: true);
-    }
-    final built = LabelFoodBuilder.build(draft, pack: pack, profile: _profile);
-    final prevReport = report();
-    try {
-      String? ref;
-      if (saveForReuse) {
-        final cid = await _own(() => repo.saveCustomFood(built.customFoodInput));
-        ref = 'custom:$cid';
-      }
-      final input = FoodEntryInput(
-        at: built.entryInput.at,
-        meal: built.entryInput.meal,
-        name: built.entryInput.name,
-        foodRef: ref,
-        portionUnit: built.entryInput.portionUnit,
-        portionQty: built.entryInput.portionQty,
-        labelBasisQty: built.entryInput.labelBasisQty,
-        labelBasisUnit: built.entryInput.labelBasisUnit,
-        addedSugarKnown: built.entryInput.addedSugarKnown,
-        packVersion: built.entryInput.packVersion,
-        lines: built.entryInput.lines,
-      );
-      final id = await _own(() => repo.addFood(input));
-      _saveFailed = false;
-      await reload();
-      return _feedbackAfterChange(
-        savedFoodId: id,
-        summaryText: 'Đã ghi ${input.name}, ${_qtyLabel(input.portionQty)} ${input.portionUnit}',
-        prevReport: prevReport,
-        nextReport: report(),
-        addedLines: input.lines,
-      );
-    } on StorageFullException {
-      _saveFailed = true;
-    } on JournalStorageException {
-      _saveFailed = true;
-    }
-    notifyListeners();
-    return const FoodLogFeedback(summaryText: 'Chưa lưu được. Thử lại', failed: true);
-  }
-
-  /// Ghi món từ `Món bạn đã lưu` (`custom:<id>`).
-  Future<FoodLogFeedback> recordCustomFood(
-    CustomFood custom, {
-    required double usedQty,
-    required Meal meal,
-    required DateTime at,
-  }) {
-    final FoodEntryInput input;
-    try {
-      input = LabelFoodBuilder.entryFromCustomFood(custom, usedQty: usedQty, meal: meal, at: at, pack: pack);
-    } on FormatException {
-      // Món đã lưu có đơn vị không đọc được: không ghi, không đoán đơn vị. Thử lại cũng không được,
-      // nên không bật `_saveFailed` (cờ đó hiện snackbar "Chưa lưu được. Thử lại").
-      return Future.value(
-        const FoodLogFeedback(
-          summaryText: 'Không đọc được số liệu của món đã lưu này. Hãy nhập lại món theo nhãn.',
-          failed: true,
-        ),
-      );
-    }
-    return _recordFoodEntry(input);
-  }
-
-  /// Sửa mục món ăn đã ghi (khẩu phần, bữa, ngày, giờ) trong một giao dịch duy nhất.
-  Future<FoodLogFeedback> updateLoggedFood(
-    FoodEntry old, {
-    required double newQty,
-    String? newPortionUnit,
-    double? newGramsIfLibrary,
-    required Meal newMeal,
-    required DateTime newAt,
-  }) async {
-    await _awaitFoodLibrary();
-    final repo = _repo;
-    if (repo == null) {
-      return const FoodLogFeedback(summaryText: 'Chưa lưu được. Thử lại', failed: true);
-    }
-    final targetDayKey = dayKey(newAt);
-    final isSameViewedDay = targetDayKey == dayKey(_day);
-    final prevTargetReport = isSameViewedDay ? report() : await _reportForDay(repo, _dateOnly(newAt));
-    final targetUnit = newPortionUnit ?? old.portionUnit;
-    var updatedLines = old.lines;
-
-    try {
-      final qtyChanged = (newQty - old.portionQty).abs() > 1e-9 || targetUnit != old.portionUnit;
-      final metaChanged = newMeal != old.meal || newAt != old.at;
-
-      if (qtyChanged) {
-        if (old.labelBasisQty != null) {
-          await _own(() => repo.scaleLabelFoodPortion(old.id, newQty, at: newAt, meal: newMeal));
-          final reloaded = await repo.foodById(old.id);
-          if (reloaded != null) updatedLines = reloaded.lines;
-        } else {
-          FoodDetail? detail;
-          final ref = old.foodRef;
-          if (ref != null && !ref.startsWith('custom:') && _foodLibrary != null && !_foodLibraryBroken) {
-            detail = await _foodLibrary!.getById(ref);
-          }
-          final grams = detail == null ? null : (newGramsIfLibrary ?? detail.gramsForPortion(targetUnit, newQty));
-          if (detail != null && grams != null && grams > 0) {
-            updatedLines = _foodLibrary!.computeLines(detail, grams, pack: pack);
-            await _own(
-              () => repo.replaceFoodLines(
-                old.id,
-                portionQty: newQty,
-                portionUnit: targetUnit,
-                at: newAt,
-                meal: newMeal,
-                lines: updatedLines,
-                packVersion: pack.version,
-              ),
-            );
-          } else {
-            // Fallback an toàn nếu món hoặc tên khẩu phần cũ không còn trong thư viện mới.
-            final factor = newQty / old.portionQty;
-            updatedLines = [for (final l in old.lines) l.scaled(factor)];
-            await _own(
-              () => repo.replaceFoodLines(
-                old.id,
-                portionQty: newQty,
-                portionUnit: targetUnit,
-                at: newAt,
-                meal: newMeal,
-                lines: updatedLines,
-                packVersion: old.packVersion,
-              ),
-            );
-          }
-        }
-      } else if (metaChanged) {
-        await _own(() => repo.updateFoodMeta(old.id, at: newAt, meal: newMeal));
-      }
-
-      _saveFailed = false;
-      await reload();
-      final nextTargetReport = isSameViewedDay ? report() : await _reportForDay(repo, _dateOnly(newAt));
-      return _feedbackAfterChange(
-        savedFoodId: old.id,
-        summaryText: 'Đã lưu ${old.name}, ${_qtyLabel(newQty)} $targetUnit',
-        prevReport: prevTargetReport,
-        nextReport: nextTargetReport,
-        addedLines: updatedLines,
-      );
-    } on StorageFullException {
-      _saveFailed = true;
-    } on JournalStorageException {
-      _saveFailed = true;
-    }
-    notifyListeners();
-    return const FoodLogFeedback(summaryText: 'Chưa lưu được. Thử lại', failed: true);
-  }
-
-  Future<DailyReport?> _reportForDay(JournalRepository repo, DateTime targetDate) async {
-    final p = _profile ?? await repo.loadProfile();
-    if (p == null) return null;
-    final data = await loadDayJournalData(repo, targetDate);
-    return dailyReport(
-      pack,
-      p,
-      intakeItemsFor(data.foods, data.doses),
-      workouts: [for (final w in data.workouts) w.workout],
-      last7Days: data.last7,
-      workouts7: data.workouts7,
-    );
-  }
-
   Future<void> deleteFoodEntry(int id) => _write((repo) => _own(() => repo.deleteFood(id)));
-
-  Future<FoodLogFeedback> _recordFoodEntry(FoodEntryInput input, {String summaryVerb = 'Đã ghi'}) async {
-    final repo = _repo;
-    if (repo == null) {
-      return const FoodLogFeedback(summaryText: 'Chưa lưu được. Thử lại', failed: true);
-    }
-    final prevReport = report();
-    try {
-      final id = await _own(() => repo.addFood(input));
-      _saveFailed = false;
-      await reload();
-      return _feedbackAfterChange(
-        savedFoodId: id,
-        summaryText: '$summaryVerb ${input.name}, ${_qtyLabel(input.portionQty)} ${input.portionUnit}',
-        prevReport: prevReport,
-        nextReport: report(),
-        addedLines: input.lines,
-      );
-    } on StorageFullException {
-      _saveFailed = true;
-    } on JournalStorageException {
-      _saveFailed = true;
-    }
-    notifyListeners();
-    return const FoodLogFeedback(summaryText: 'Chưa lưu được. Thử lại', failed: true);
-  }
-
-  FoodLogFeedback _feedbackAfterChange({
-    required int savedFoodId,
-    required String summaryText,
-    required DailyReport? prevReport,
-    required DailyReport? nextReport,
-    required List<IntakeLine> addedLines,
-  }) {
-    if (nextReport == null) {
-      return FoodLogFeedback(savedFoodId: savedFoodId, summaryText: summaryText);
-    }
-    final prevKeys = {for (final f in prevReport?.ulFlags ?? const <UlFlag>[]) (f.nutrientId, f.kind)};
-    final newFlags = [
-      for (final f in nextReport.ulFlags)
-        if (!prevKeys.contains((f.nutrientId, f.kind))) f,
-    ];
-    final stillOver = <String>[];
-    if (newFlags.isEmpty) {
-      final seenNut = <String>{};
-      for (final f in nextReport.ulFlags) {
-        if (f.kind == UlFlagKind.daily && seenNut.add(f.nutrientId)) {
-          final ulDef = pack.nutrients[f.nutrientId];
-          // Theo khóa giới hạn và phạm vi nguồn của chất (engine), không viết cứng tên chất.
-          if (ulDef != null && linesTouchUl(pack, f.nutrientId, addedLines)) {
-            stillOver.add('${ulDef.nameVi} vẫn vượt giới hạn: ${_qtyLabel(f.amount)} ${ulDef.unit}');
-          }
-        }
-      }
-    }
-    return FoodLogFeedback(
-      savedFoodId: savedFoodId,
-      summaryText: summaryText,
-      newUlFlags: newFlags,
-      stillOverUlLines: stillOver,
-      mealsOverSugar: nextReport.sugar.mealsOverLimit,
-    );
-  }
-
-  static String _qtyLabel(double v) {
-    if ((v - v.roundToDouble()).abs() < 1e-6) return v.round().toString();
-    return v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
-  }
 
   // ---- Các API tương thích với khung tạm cũ ----
 
@@ -879,26 +517,6 @@ class DiaryController extends ChangeNotifier {
 
   // ---- Sản phẩm bổ sung, kho, hộp, ghi/sửa lần uống (Việc 5) ----
 
-  Future<List<ProductSummary>> listProducts({bool includeArchived = false}) async {
-    final repo = _repo;
-    if (repo == null) return const [];
-    try {
-      return await repo.listProducts(includeArchived: includeArchived);
-    } on Object {
-      return const [];
-    }
-  }
-
-  Future<ProductDetail?> getProductDetail(int productId) async {
-    final repo = _repo;
-    if (repo == null) return null;
-    try {
-      return await repo.productDetail(productId);
-    } on Object {
-      return null;
-    }
-  }
-
   Future<int?> createProductWithIngredientsAndBox({
     required String name,
     required CountUnit countUnit,
@@ -915,175 +533,6 @@ class DiaryController extends ChangeNotifier {
     }
     return pid;
   });
-
-  /// Chuyển danh sách thành phần sản phẩm thành `IntakeLine` cho [servings] khẩu phần.
-  List<IntakeLine> buildDoseLinesFromIngredients(List<ProductIngredient> ingredients, double servings) {
-    return doseLinesFromIngredients(pack, ingredients, servings);
-  }
-
-  Future<DoseLogOutcome> recordSupplementDose({
-    int? productId,
-    String? name,
-    required double servings,
-    required DateTime at,
-    required List<IntakeLine> lines,
-    ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
-    OccurrenceRef? occurrence,
-    bool skipAutoMatch = false,
-    required String summaryLabel,
-  }) async {
-    final repo = _repo;
-    if (repo == null) {
-      return const DoseLogged(FoodLogFeedback(summaryText: 'Không lưu được.', failed: true));
-    }
-    try {
-      OccurrenceRef? resolvedOcc = occurrence;
-      if (resolvedOcc == null && !skipAutoMatch && productId != null) {
-        final match = await findUnmarkedWindowMatch(productId: productId, at: at);
-        if (match != null) {
-          resolvedOcc = OccurrenceRef(match.scheduleId, match.day);
-        }
-      }
-      final before = await _reportForDay(repo, at);
-      final res = await _own(
-        () => repo.recordDose(
-          DoseInput(
-            at: at,
-            productId: productId,
-            name: name,
-            kind: resolvedOcc != null ? DoseKind.scheduled : (productId == null ? DoseKind.oneOff : DoseKind.extra),
-            servings: servings,
-            packVersion: pack.version,
-            lines: lines,
-            expiredBoxes: expiredBoxes,
-            occurrence: resolvedOcc,
-          ),
-        ),
-      );
-      if (res is NeedsExpiredChoice) {
-        return const DoseNeedsExpiredChoice();
-      }
-      final recorded = res as DoseRecorded;
-      final after = await _reportForDay(repo, at);
-      await reload();
-      return DoseLogged(
-        _buildDoseFeedback(
-          doseId: recorded.id,
-          shortfall: recorded.shortfall,
-          productId: productId,
-          summaryLabel: summaryLabel,
-          before: before,
-          after: after,
-        ),
-      );
-    } on StorageFullException {
-      _saveFailed = true;
-      notifyListeners();
-      return const DoseLogged(
-        FoodLogFeedback(summaryText: 'Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ.', failed: true),
-      );
-    } on JournalStorageException {
-      _saveFailed = true;
-      notifyListeners();
-      return const DoseLogged(FoodLogFeedback(summaryText: 'Không lưu được.', failed: true));
-    }
-  }
-
-  Future<DoseLogOutcome> updateSupplementDose({
-    required int doseId,
-    int? productId,
-    String? name,
-    required double servings,
-    required DateTime at,
-    required List<IntakeLine> lines,
-    ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
-    bool relinkSchedule = true,
-    required String summaryLabel,
-  }) async {
-    final repo = _repo;
-    if (repo == null) {
-      return const DoseLogged(FoodLogFeedback(summaryText: 'Không lưu được.', failed: true));
-    }
-    try {
-      final before = await _reportForDay(repo, at);
-      final res = await _own(
-        () => repo.updateDose(
-          UpdateDoseInput(
-            doseId: doseId,
-            name: name,
-            servings: servings,
-            at: at,
-            packVersion: pack.version,
-            lines: lines,
-            expiredBoxes: expiredBoxes,
-          ),
-        ),
-      );
-      if (res is NeedsExpiredChoice) {
-        return const DoseNeedsExpiredChoice();
-      }
-      if (relinkSchedule && productId != null) {
-        final match = await findUnmarkedWindowMatch(productId: productId, at: at, ignoringDoseId: doseId);
-        await _own(
-          () => repo.relinkDoseOccurrence(doseId, match == null ? null : OccurrenceRef(match.scheduleId, match.day)),
-        );
-      }
-      final recorded = res as DoseRecorded;
-      final after = await _reportForDay(repo, at);
-      await reload();
-      return DoseLogged(
-        _buildDoseFeedback(
-          doseId: recorded.id,
-          shortfall: recorded.shortfall,
-          productId: productId,
-          summaryLabel: summaryLabel,
-          before: before,
-          after: after,
-        ),
-      );
-    } on StorageFullException {
-      _saveFailed = true;
-      notifyListeners();
-      return const DoseLogged(
-        FoodLogFeedback(summaryText: 'Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ.', failed: true),
-      );
-    } on JournalStorageException {
-      _saveFailed = true;
-      notifyListeners();
-      return const DoseLogged(FoodLogFeedback(summaryText: 'Không lưu được.', failed: true));
-    }
-  }
-
-  FoodLogFeedback _buildDoseFeedback({
-    required int doseId,
-    required double shortfall,
-    required int? productId,
-    required String summaryLabel,
-    required DailyReport? before,
-    required DailyReport? after,
-  }) {
-    final beforeKeys = {for (final f in before?.ulFlags ?? const <UlFlag>[]) (f.nutrientId, f.kind)};
-    final newFlags = [
-      for (final f in after?.ulFlags ?? const <UlFlag>[])
-        if (!beforeKeys.contains((f.nutrientId, f.kind))) f,
-    ];
-    final stillOver = <String>[];
-    if (newFlags.isEmpty && after != null) {
-      for (final f in after.ulFlags) {
-        final name = pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId;
-        stillOver.add('Đã vượt giới hạn $name');
-      }
-    }
-    final summary = shortfall > 0 && newFlags.isEmpty ? 'Đã ghi $summaryLabel · Kho đã hết' : 'Đã ghi $summaryLabel';
-    return FoodLogFeedback(
-      savedDoseId: doseId,
-      stockShortfall: shortfall,
-      shortfallProductId: shortfall > 0 ? productId : null,
-      summaryText: summary,
-      newUlFlags: newFlags,
-      stillOverUlLines: stillOver,
-    );
-  }
 
   Future<void> removeItemByIndex(int index) {
     var i = index;
@@ -1133,8 +582,6 @@ class DiaryController extends ChangeNotifier {
     _periodReportVersion = _reportDataVersion;
     return res;
   }
-
-  Future<FoodEntry?> foodById(int id) async => _repo?.foodById(id);
 
   ActivityLevel suggestedLevel() => suggestActivityLevel(pack, _data.workouts7);
 
@@ -1189,47 +636,6 @@ class DiaryController extends ChangeNotifier {
 
   Future<void> endSchedule(int id, {required String today}) =>
       _write((repo) => _own(() => repo.endSchedule(id, today: today)));
-
-  /// Khớp lần ghi lúc [at] vào một lần theo lịch chưa đánh dấu trong khung ±2 giờ (xét cả ngày trước).
-  Future<ScheduleMatch?> findUnmarkedWindowMatch({
-    required int productId,
-    required DateTime at,
-    int? ignoringDoseId,
-  }) async {
-    final repo = _repo;
-    if (repo == null) return null;
-    final dStr = dayKey(at);
-    final prevStr = dayKey(at.subtract(const Duration(days: 1)));
-    final res = await Future.wait([
-      repo.schedulesOn(dStr),
-      repo.schedulesOn(prevStr),
-      repo.occurrencesOn(dStr),
-      repo.occurrencesOn(prevStr),
-    ]);
-    final sToday = res[0] as List<Schedule>;
-    final sPrev = res[1] as List<Schedule>;
-    final oToday = res[2] as List<Occurrence>;
-    final oPrev = res[3] as List<Occurrence>;
-
-    final markedToday = {
-      for (final o in oToday)
-        if (ignoringDoseId == null || o.doseEntryId != ignoringDoseId) o.scheduleId,
-    };
-    final markedPrev = {
-      for (final o in oPrev)
-        if (ignoringDoseId == null || o.doseEntryId != ignoringDoseId) o.scheduleId,
-    };
-
-    final candidates = <ScheduleCandidate>[
-      for (final s in sPrev)
-        if (!markedPrev.contains(s.id))
-          ScheduleCandidate(scheduleId: s.id, productId: s.productId, day: prevStr, timeOfDay: s.timeOfDay),
-      for (final s in sToday)
-        if (!markedToday.contains(s.id))
-          ScheduleCandidate(scheduleId: s.id, productId: s.productId, day: dStr, timeOfDay: s.timeOfDay),
-    ];
-    return matchDoseToScheduleWindow(at, productId, candidates);
-  }
 
   /// Kiểm tra vượt UL theo tổng lịch hằng ngày (kèm override cho màn Đặt lịch xem trước).
   List<UlFlag> scheduledUlFlags({List<Schedule>? overrideSchedules}) {

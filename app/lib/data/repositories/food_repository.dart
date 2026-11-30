@@ -1,16 +1,20 @@
 /// Món ăn: thư viện món (isolate nền), món tự lưu, món gần đây, ghi và xóa món (PR 6.5).
 ///
-/// Tới PR 6.9, bản thật là `AppStateFoodRepository` (lớp chuyển tiếp, refactor-plan mục 6): tìm thư viện và ghi món
-/// (tính dòng chất, phản hồi giới hạn an toàn) còn ở `DiaryController`; xóa và bỏ lưu ghi thẳng qua `writeJournal`.
+/// Bản thật `JournalFoodRepository` (PR 6.9a) thay lớp chuyển tiếp `AppStateFoodRepository`.
 library;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:food_library/food_library.dart';
-import 'package:journal_db/models.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart';
 
 import '../../domain/label_food_builder.dart';
 import '../../domain/models/food_log_feedback.dart';
+import '../services/food_library_service.dart';
+import '../services/journal_db_service.dart';
+import 'day_journal_data.dart';
+import 'journal_write.dart';
 
 export 'package:food_library/food_library.dart' show FoodDetail, FoodSummary;
 
@@ -34,8 +38,8 @@ abstract interface class FoodRepository implements Listenable {
 
   Future<Result<FoodEntry?>> foodById(int id);
 
-  /// Ghi lại một món gần đây vào [meal] của ngày đang xem.
-  Future<Result<FoodLogFeedback>> logRecentFood(FoodEntry sample, {required Meal meal});
+  /// Ghi lại một món gần đây vào bữa [meal] lúc [at].
+  Future<Result<FoodLogFeedback>> logRecentFood(FoodEntry sample, {required Meal meal, required DateTime at});
 
   Future<Result<void>> deleteFood(int id);
 
@@ -75,4 +79,319 @@ abstract interface class FoodRepository implements Listenable {
     required Meal newMeal,
     required DateTime newAt,
   });
+}
+
+/// Bản thật (PR 6.9a): thư viện món qua [FoodLibraryService], nhật ký qua [JournalDbService]. Phản hồi sau khi ghi so
+/// báo cáo của ngày được ghi trước và sau lần ghi (cờ giới hạn mới, chất vẫn vượt, bữa vượt đường bổ sung).
+class JournalFoodRepository implements FoodRepository {
+  JournalFoodRepository({required JournalDbService db, required FoodLibraryService library, required this.pack})
+    : _db = db,
+      _library = library;
+
+  final JournalDbService _db;
+  final FoodLibraryService _library;
+  final ReferencePack pack;
+
+  static const _failed = FoodLogFeedback(summaryText: 'Chưa lưu được. Thử lại', failed: true);
+
+  @override
+  void addListener(VoidCallback listener) => _library.addListener(listener);
+
+  @override
+  void removeListener(VoidCallback listener) => _library.removeListener(listener);
+
+  @override
+  bool get libraryBroken => _library.broken;
+
+  @override
+  Future<Result<List<FoodEntry>>> recentFoods({int limit = 10}) => _read(const [], (j) => j.recentFoods(limit: limit));
+
+  @override
+  Future<Result<List<CustomFood>>> searchCustomFoods(String query, {int limit = 30}) =>
+      _read(const [], (j) => j.searchCustomFoods(query, limit: limit));
+
+  @override
+  Future<Result<List<FoodSummary>>> searchLibrary(String query, {int limit = 30}) => _guard(() async {
+    final fl = await _library.ready();
+    return fl == null ? const <FoodSummary>[] : fl.search(query, limit: limit);
+  });
+
+  @override
+  Future<Result<FoodDetail?>> libraryFood(String foodRef) => _guard(() async {
+    final fl = await _library.ready();
+    return fl?.getById(foodRef);
+  });
+
+  @override
+  Future<Result<FoodEntry?>> foodById(int id) => _read(null, (j) => j.foodById(id));
+
+  @override
+  Future<Result<void>> deleteFood(int id) => writeJournal(_db, (j) => j.deleteFood(id));
+
+  @override
+  Future<Result<void>> archiveCustomFood(int id) => writeJournal(_db, (j) => j.archiveCustomFood(id));
+
+  @override
+  FoodPortionPreview previewLibraryFood(FoodDetail food, {required double grams}) =>
+      LabelFoodBuilder.previewLibraryFood(food, grams: grams, pack: pack, foodLibrary: _library.library);
+
+  @override
+  Future<Result<FoodLogFeedback>> recordLibraryFood({
+    required FoodDetail food,
+    required String portionUnit,
+    required double portionQty,
+    required double grams,
+    required Meal meal,
+    required DateTime at,
+  }) async {
+    final fl = await _library.ready();
+    if (fl == null) return const Result.ok(_failed);
+    return _record(
+      FoodEntryInput(
+        at: at,
+        meal: meal,
+        name: food.nameVi,
+        foodRef: food.id,
+        portionUnit: portionUnit,
+        portionQty: portionQty,
+        addedSugarKnown: food.addedSugarKnown,
+        packVersion: pack.version,
+        lines: fl.computeLines(food, grams, pack: pack),
+      ),
+    );
+  }
+
+  @override
+  Future<Result<FoodLogFeedback>> logRecentFood(FoodEntry sample, {required Meal meal, required DateTime at}) async {
+    final fl = await _library.ready();
+    final ref = sample.foodRef;
+    if (ref != null && !ref.startsWith('custom:') && fl != null) {
+      final detail = await fl.getById(ref);
+      final grams = detail?.gramsForPortion(sample.portionUnit, sample.portionQty);
+      if (detail != null && grams != null && grams > 0) {
+        return recordLibraryFood(
+          food: detail,
+          portionUnit: sample.portionUnit,
+          portionQty: sample.portionQty,
+          grams: grams,
+          meal: meal,
+          at: at,
+        );
+      }
+    }
+    // Món nhãn, món đã lưu hoặc món không còn trong thư viện: giữ nguyên dòng chất đã ghi.
+    return _record(
+      FoodEntryInput(
+        at: at,
+        meal: meal,
+        name: sample.name,
+        foodRef: sample.foodRef,
+        portionUnit: sample.portionUnit,
+        portionQty: sample.portionQty,
+        labelBasisQty: sample.labelBasisQty,
+        labelBasisUnit: sample.labelBasisUnit,
+        addedSugarKnown: sample.addedSugarKnown,
+        packVersion: sample.packVersion,
+        lines: sample.lines,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<FoodLogFeedback>> recordCustomFood(
+    CustomFood custom, {
+    required double usedQty,
+    required Meal meal,
+    required DateTime at,
+  }) {
+    final FoodEntryInput input;
+    try {
+      input = LabelFoodBuilder.entryFromCustomFood(custom, usedQty: usedQty, meal: meal, at: at, pack: pack);
+    } on FormatException {
+      // Món đã lưu có đơn vị không đọc được: không ghi, không đoán đơn vị.
+      return Future.value(
+        const Result.ok(
+          FoodLogFeedback(
+            summaryText: 'Không đọc được số liệu của món đã lưu này. Hãy nhập lại món theo nhãn.',
+            failed: true,
+          ),
+        ),
+      );
+    }
+    return _record(input);
+  }
+
+  @override
+  Future<Result<FoodLogFeedback>> recordLabelFood(LabelFoodDraft draft, {required bool saveForReuse}) async {
+    final j = _db.journal;
+    if (j == null) return const Result.ok(_failed);
+    final built = LabelFoodBuilder.build(draft, pack: pack, profile: await j.loadProfile());
+    final e = built.entryInput;
+    return _record(
+      e,
+      write: (j) async {
+        final ref = saveForReuse ? 'custom:${await j.saveCustomFood(built.customFoodInput)}' : null;
+        return j.addFood(
+          FoodEntryInput(
+            at: e.at,
+            meal: e.meal,
+            name: e.name,
+            foodRef: ref,
+            portionUnit: e.portionUnit,
+            portionQty: e.portionQty,
+            labelBasisQty: e.labelBasisQty,
+            labelBasisUnit: e.labelBasisUnit,
+            addedSugarKnown: e.addedSugarKnown,
+            packVersion: e.packVersion,
+            lines: e.lines,
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Future<Result<FoodLogFeedback>> updateLoggedFood(
+    FoodEntry old, {
+    required double newQty,
+    String? newPortionUnit,
+    double? newGramsIfLibrary,
+    required Meal newMeal,
+    required DateTime newAt,
+  }) async {
+    final fl = await _library.ready();
+    final j = _db.journal;
+    if (j == null) return const Result.ok(_failed);
+    final targetUnit = newPortionUnit ?? old.portionUnit;
+    final qtyChanged = (newQty - old.portionQty).abs() > 1e-9 || targetUnit != old.portionUnit;
+    final metaChanged = newMeal != old.meal || newAt != old.at;
+    var lines = old.lines;
+
+    final before = await _reportOf(j, newAt);
+    final res = await writeJournal(_db, (j) async {
+      if (qtyChanged) {
+        if (old.labelBasisQty != null) {
+          await j.scaleLabelFoodPortion(old.id, newQty, at: newAt, meal: newMeal);
+          lines = (await j.foodById(old.id))?.lines ?? lines;
+        } else {
+          final ref = old.foodRef;
+          final detail = ref != null && !ref.startsWith('custom:') && fl != null ? await fl.getById(ref) : null;
+          final grams = detail == null ? null : (newGramsIfLibrary ?? detail.gramsForPortion(targetUnit, newQty));
+          final fromLibrary = fl != null && detail != null && grams != null && grams > 0;
+          // Món hoặc tên khẩu phần cũ không còn trong thư viện mới: nhân theo tỉ lệ, giữ bản gói cũ.
+          lines = fl != null && detail != null && grams != null && grams > 0
+              ? fl.computeLines(detail, grams, pack: pack)
+              : [for (final l in old.lines) l.scaled(newQty / old.portionQty)];
+          await j.replaceFoodLines(
+            old.id,
+            portionQty: newQty,
+            portionUnit: targetUnit,
+            at: newAt,
+            meal: newMeal,
+            lines: lines,
+            packVersion: fromLibrary ? pack.version : old.packVersion,
+          );
+        }
+      } else if (metaChanged) {
+        await j.updateFoodMeta(old.id, at: newAt, meal: newMeal);
+      }
+    });
+    if (res is Err) return const Result.ok(_failed);
+    return Result.ok(
+      _feedback(
+        savedFoodId: old.id,
+        summaryText: 'Đã lưu ${old.name}, ${_qtyLabel(newQty)} $targetUnit',
+        before: before,
+        after: await _reportOf(j, newAt),
+        addedLines: lines,
+      ),
+    );
+  }
+
+  /// Ghi [input] (hoặc [write] khi cần ghi kèm, vd. lưu món để dùng lại), rồi so báo cáo của ngày đó.
+  Future<Result<FoodLogFeedback>> _record(
+    FoodEntryInput input, {
+    Future<int> Function(JournalRepository j)? write,
+  }) async {
+    final j = _db.journal;
+    if (j == null) return const Result.ok(_failed);
+    final before = await _reportOf(j, input.at);
+    final res = await writeJournal(_db, write ?? (j) => j.addFood(input));
+    final id = switch (res) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+    if (id == null) return const Result.ok(_failed);
+    return Result.ok(
+      _feedback(
+        savedFoodId: id,
+        summaryText: 'Đã ghi ${input.name}, ${_qtyLabel(input.portionQty)} ${input.portionUnit}',
+        before: before,
+        after: await _reportOf(j, input.at),
+        addedLines: input.lines,
+      ),
+    );
+  }
+
+  Future<DailyReport?> _reportOf(JournalRepository j, DateTime at) async {
+    try {
+      return await readDayReport(j, pack, DateTime(at.year, at.month, at.day));
+    } on JournalStorageException {
+      return null;
+    }
+  }
+
+  FoodLogFeedback _feedback({
+    required int savedFoodId,
+    required String summaryText,
+    required DailyReport? before,
+    required DailyReport? after,
+    required List<IntakeLine> addedLines,
+  }) {
+    if (after == null) return FoodLogFeedback(savedFoodId: savedFoodId, summaryText: summaryText);
+    final prevKeys = {for (final f in before?.ulFlags ?? const <UlFlag>[]) (f.nutrientId, f.kind)};
+    final newFlags = [
+      for (final f in after.ulFlags)
+        if (!prevKeys.contains((f.nutrientId, f.kind))) f,
+    ];
+    final stillOver = <String>[];
+    if (newFlags.isEmpty) {
+      final seen = <String>{};
+      for (final f in after.ulFlags) {
+        if (f.kind == UlFlagKind.daily && seen.add(f.nutrientId)) {
+          final def = pack.nutrients[f.nutrientId];
+          // Theo khóa giới hạn và phạm vi nguồn của chất (engine), không viết cứng tên chất.
+          if (def != null && linesTouchUl(pack, f.nutrientId, addedLines)) {
+            stillOver.add('${def.nameVi} vẫn vượt giới hạn: ${_qtyLabel(f.amount)} ${def.unit}');
+          }
+        }
+      }
+    }
+    return FoodLogFeedback(
+      savedFoodId: savedFoodId,
+      summaryText: summaryText,
+      newUlFlags: newFlags,
+      stillOverUlLines: stillOver,
+      mealsOverSugar: after.sugar.mealsOverLimit,
+    );
+  }
+
+  static String _qtyLabel(double v) {
+    if ((v - v.roundToDouble()).abs() < 1e-6) return v.round().toString();
+    return v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+  }
+
+  /// Đọc nhật ký; chưa mở dữ liệu thì trả [empty] như trước.
+  Future<Result<T>> _read<T>(T empty, Future<T> Function(JournalRepository j) read) => _guard(() async {
+    final j = _db.journal;
+    return j == null ? empty : read(j);
+  });
+
+  static Future<Result<T>> _guard<T>(Future<T> Function() action) async {
+    try {
+      return Result.ok(await action());
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
+  }
 }

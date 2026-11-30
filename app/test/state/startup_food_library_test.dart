@@ -47,7 +47,7 @@ void main() {
     expect(state.foodLibrary, isNull);
 
     var searched = false;
-    final search = state.diary.searchLibrary('pho').then((r) {
+    final search = state.foodRepository.searchLibrary('pho').ok.then((r) {
       searched = true;
       return r;
     });
