@@ -63,12 +63,19 @@ class MlKitOcrService implements OcrService {
       if (e.code == 'camera_access_denied') {
         return const OcrImagePickResult(permissionDenied: true);
       }
-      // Fallback sang ImagePicker nếu máy không hỗ trợ DocumentScanner.
+      // Người dùng đóng trình chụp (plugin báo lỗi "Operation cancelled"): không mở thêm camera hệ thống.
+      if (_scannerClosedByUser(e)) return const OcrImagePickResult();
+      // Fallback sang ImagePicker nếu máy không mở được DocumentScanner.
       return _pick(ImageSource.camera);
     } on Object {
       return _pick(ImageSource.camera);
     }
   }
+
+  /// DocumentScanner trả `PlatformException(code: 'DocumentScanner')` cả khi người dùng huỷ lẫn khi lỗi sau lúc đã mở
+  /// màn chụp; chỉ "Failed to start…" / "Invalid options" mới là không mở được màn chụp.
+  static bool _scannerClosedByUser(PlatformException e) =>
+      e.code == 'DocumentScanner' && (e.message == 'Operation cancelled' || e.message == 'Unknown Error');
 
   @override
   Future<OcrImagePickResult> pickLabelImageFromGallery() => _pick(ImageSource.gallery);
