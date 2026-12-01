@@ -1,0 +1,70 @@
+# Đặc tả: Nhật ký xếp theo giờ, và sửa chữ khẩu phần thừa số
+
+Trạng thái: Nháp
+Thiết kế UX: [docs/design/diary-sort.md](../design/diary-sort.md)
+Thứ tự MVP: mục 81 trong docs/status.md
+
+## Mục tiêu
+
+- **A.** Tab Nhật ký xem được mọi mục của ngày theo thứ tự giờ (món, bổ sung, nước, buổi tập xen nhau), ngoài cách xem theo bữa như hiện nay. Chủ dự án yêu cầu 01/12/2026.
+- **B.** Sửa chữ khẩu phần bị thừa số, vd. "1 1 (cup)", "1 2 tablespoon".
+
+## Người dùng và tình huống
+
+- Cuối ngày xem lại mình đã ăn, uống, tập gì theo trình tự thời gian.
+
+## Ràng buộc
+
+- Quy tắc trong AGENTS.md. Không đổi engine, gói dữ liệu, thư viện món, lược đồ CSDL.
+
+## Nguồn
+
+- Không có số liệu hay quy tắc mới.
+
+## Thiết kế kỹ thuật
+
+### A. Xếp theo giờ
+
+- **Hàng lọc:** các chip lọc (Tất cả, Món ăn, Bổ sung, Nước, Buổi tập) thành **một hàng cuộn ngang** (hiện xuống 2 hàng). Nút **⇅** (`LucideIcons.arrowDownUp`, vùng chạm 48 dp) đứng yên ở lề phải hàng, không cuộn theo.
+- **Chạm ⇅:** bảng chọn nhỏ (bottom sheet) hai mục, mục đang dùng có dấu ✓:
+  - "Theo bữa" (mặc định, như hiện nay);
+  - "Theo giờ" (sớm trước).
+
+  Đang ở "Theo giờ" thì nút ⇅ tô màu nhấn (nền `secondaryContainer`) để biết đang khác mặc định.
+- **Chế độ "Theo giờ":** một danh sách liền (một thẻ), mọi mục đang hiện theo bộ lọc, xếp theo giờ tăng dần (món: giờ ghi; bổ sung: giờ uống; nước: giờ ghi; buổi tập: giờ bắt đầu). Cùng giờ thì theo thứ tự món, bổ sung, nước, buổi tập, rồi theo thứ tự ghi.
+  - Mỗi dòng giữ nguyên như ở chế độ "Theo bữa": icon, chữ, giờ, kcal, chạm để sửa, vuốt để xóa (ở loại đang vuốt được).
+  - Không có tiêu đề nhóm (Món ăn, Bữa sáng…). Dòng món vẫn ghi bữa trong dòng phụ ("… · bữa sáng").
+  - Bộ lọc vẫn áp dụng: lọc "Món ăn" + "Theo giờ" là các món xếp theo giờ, không chia bữa.
+  - Không có mục nào: "Chưa ghi gì trong ngày này."
+- **Nhớ lựa chọn:** lưu trong trạng thái giao diện (khóa mới `diary_sort`, giá trị `meal` hoặc `time`), qua `SettingsRepository.setDiarySort`; không đổi lược đồ CSDL. Bộ lọc vẫn không nhớ (như hiện nay).
+- **ViewModel:** `DiaryViewModel.sortByTime` và `setSortByTime(bool)`; danh sách theo giờ dựng trong ViewModel (`timeline(filter)` trả các mục đã xếp), widget chỉ vẽ.
+
+### B. Chữ khẩu phần
+
+- Tên khẩu phần lấy từ USDA đã gồm số lượng ("1 (cup)", "2 tablespoon"), trong khi app ghi "{số phần} {tên khẩu phần}".
+- Hàm dùng chung `portionLabel(qty, unit)` (`domain/`): tên khẩu phần bắt đầu bằng chữ số thì ghi "{số phần} × {tên}" ("1 × 1 (cup)", "2 × 2 tablespoon"); còn lại giữ "{số phần} {tên}" ("1 Tô", "150 Gram").
+- Dùng ở mọi chỗ ghi số phần kèm tên khẩu phần: dòng phụ món ở Nhật ký, câu "Đã ghi …" / "Đã lưu …" sau khi ghi hoặc sửa món, mục "gần đây" ở màn Thêm món, mục món trong Chi tiết chất.
+- Không đổi dữ liệu đã ghi, không dịch tên khẩu phần (dịch đơn vị và tách số lượng khỏi tên khẩu phần là một đợt riêng về thư viện món).
+
+### Lỗi và biên
+
+- Ghi lỗi lựa chọn "Theo giờ": vẫn đổi trên màn trong phiên này, lần mở sau về mặc định.
+- Hai mục cùng phút: thứ tự cố định như trên, không nhảy khi dựng lại.
+- Tên khẩu phần như "½ cup" hoặc bắt đầu bằng khoảng trắng: chỉ xét chữ số 0–9 ở ký tự đầu sau khi bỏ khoảng trắng.
+
+## Tiêu chí đạt
+
+- [ ] Chip lọc một hàng cuộn ngang; ⇅ đứng yên ở lề phải, vùng chạm 48 dp.
+- [ ] Chọn "Theo giờ": món 07:00, nước 08:05, bổ sung 07:30, buổi tập 17:00 hiện đúng thứ tự 07:00, 07:30, 08:05, 17:00; không tiêu đề nhóm; chạm dòng mở đúng màn sửa; vuốt xóa lần uống vẫn được.
+- [ ] Lọc "Món ăn" + "Theo giờ": chỉ món, theo giờ, không chia bữa.
+- [ ] Đóng mở lại app (dựng lại màn): vẫn "Theo giờ"; ⇅ tô màu nhấn.
+- [ ] Món USDA "1 (cup)", 1 phần: "1 × 1 (cup) · bữa sáng"; món "Tô": "1 Tô · bữa sáng"; câu "Đã ghi …" cùng cách ghi.
+- [ ] Cỡ chữ 200%, rộng 360 dp: không tràn.
+
+## Ngoài phạm vi
+
+- Xếp muộn trước; nhớ bộ lọc; dịch tên khẩu phần USDA; tách số lượng khỏi tên khẩu phần trong thư viện món.
+
+## Câu hỏi còn mở
+
+- Không (chủ dự án chốt theo đề xuất 01/12/2026: chỉ sớm trước, nhớ lựa chọn, lọc vẫn áp dụng khi xếp theo giờ, sửa chữ khẩu phần cách A).
