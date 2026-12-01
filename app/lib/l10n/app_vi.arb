@@ -3252,10 +3252,6 @@
       }
     }
   },
-  "todayDosesSeeAll": "Xem tất cả ›",
-  "@todayDosesSeeAll": {
-    "description": "Hôm nay: mở Lần uống hôm nay."
-  },
   "todayProductFallback": "Sản phẩm #{id}",
   "@todayProductFallback": {
     "description": "Hôm nay: sản phẩm không còn trong danh mục.",
@@ -4367,6 +4363,18 @@
   "scheduleNoteShowLess": "Thu gọn",
   "@scheduleNoteShowLess": {
     "description": "Hôm nay, lưu ý lịch: về một mục."
+  },
+  "todayNextDoseSemantics": "Lần uống {time}, {products}. Xem tất cả lần uống hôm nay",
+  "@todayNextDoseSemantics": {
+    "description": "Hôm nay, thẻ lần uống kế tiếp: nhãn trợ năng của hàng đầu (chạm mở Lần uống hôm nay; đặc tả next-dose-card).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "products": {
+        "type": "String"
+      }
+    }
   },
   "diaryTimelineEmpty": "Chưa ghi gì trong ngày này.",
   "@diaryTimelineEmpty": {

@@ -3745,12 +3745,6 @@ abstract class AppLocalizations {
   /// **'Lần uống {time}'**
   String todayNextDoseAt(String time);
 
-  /// Hôm nay: mở Lần uống hôm nay.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xem tất cả ›'**
-  String get todayDosesSeeAll;
-
   /// Hôm nay: sản phẩm không còn trong danh mục.
   ///
   /// In vi, this message translates to:
@@ -4797,6 +4791,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thu gọn'**
   String get scheduleNoteShowLess;
+
+  /// Hôm nay, thẻ lần uống kế tiếp: nhãn trợ năng của hàng đầu (chạm mở Lần uống hôm nay; đặc tả next-dose-card).
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần uống {time}, {products}. Xem tất cả lần uống hôm nay'**
+  String todayNextDoseSemantics(String time, String products);
 
   /// Nhật ký, xếp theo giờ: không có mục nào theo bộ lọc.
   ///

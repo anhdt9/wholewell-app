@@ -465,6 +465,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thẻ đã đọc thì ẩn khỏi Hôm nay, xem lại qua chuông: thẻ Lưu ý lịch (như trước, xem trước 1 mục) ẩn hẳn khi bấm "Đã hiểu"; thẻ vượt giới hạn chỉ hiện chất chưa đọc (đã đọc: mở Chi tiết chất từ bất kỳ đâu khi xem hôm nay, hoặc bảng phản hồi sau khi ghi báo chất mới vượt; nhớ theo ngày, khóa `seen_ul_nutrients`).
     - Chuông hiện khi có chất vượt hoặc lưu ý lịch, kể cả đã đọc; huy hiệu chỉ đếm mục chưa đọc. Bảng chuông không có nút "Đã hiểu".
 
+80. **Bố cục thẻ lần uống kế tiếp** (nhánh `fix/next-dose-card`; [đặc tả](specs/next-dose-card.md), [thiết kế](design/next-dose-card.md), chủ dự án duyệt 01/12/2026): cùng bố cục thẻ Nước uống (icon 40 dp, tiêu đề và tên sản phẩm hai dòng, mũi tên ›; chạm hàng đầu mở Lần uống hôm nay thay nút chữ "Xem tất cả ›"); nút thẳng lề chữ, rộng tới lề phải. Thẻ "đã hoàn tất" cùng bố cục.
+
 81. **Nhật ký xếp theo giờ, sửa chữ khẩu phần thừa số** (nhánh `feat/diary-sort`; [đặc tả](specs/diary-sort.md), [thiết kế](design/diary-sort.md), chủ dự án duyệt 01/12/2026):
     - Chip lọc một hàng cuộn ngang; nút ⇅ bật/tắt "Theo bữa" (mặc định) ⇄ "Theo giờ" (mọi mục một danh sách, sớm trước, bộ lọc vẫn áp dụng). Nhớ lựa chọn (khóa `diary_sort`).
     - Khẩu phần USDA có số ở đầu ghi "1 × 1 (cup)" thay "1 1 (cup)" (Nhật ký, câu "Đã ghi…", món gần đây, Chi tiết chất).

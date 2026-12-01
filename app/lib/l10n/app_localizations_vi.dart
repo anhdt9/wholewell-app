@@ -2086,9 +2086,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get todayDosesSeeAll => 'Xem tất cả ›';
-
-  @override
   String todayProductFallback(int id) {
     return 'Sản phẩm #$id';
   }
@@ -2730,6 +2727,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scheduleNoteShowLess => 'Thu gọn';
+
+  @override
+  String todayNextDoseSemantics(String time, String products) {
+    return 'Lần uống $time, $products. Xem tất cả lần uống hôm nay';
+  }
 
   @override
   String get diaryTimelineEmpty => 'Chưa ghi gì trong ngày này.';
