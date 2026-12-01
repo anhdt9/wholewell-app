@@ -471,6 +471,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Chip lọc một hàng cuộn ngang; nút ⇅ bật/tắt "Theo bữa" (mặc định) ⇄ "Theo giờ" (mọi mục một danh sách, sớm trước, bộ lọc vẫn áp dụng). Nhớ lựa chọn (khóa `diary_sort`).
     - Khẩu phần USDA có số ở đầu ghi "1 × 1 (cup)" thay "1 1 (cup)" (Nhật ký, câu "Đã ghi…", món gần đây, Chi tiết chất).
     - Hôm nay: chip lọc vi chất một hàng cuộn ngang; chữ trạng thái bảng đạm, béo, carb không tràn ở 360 dp.
+    - Bổ sung, thẻ Lần uống hôm nay: mỗi lần uống một dòng, xem trước 2 lần, dòng dài cắt "…".
 
 ## Để sau MVP (giai đoạn 2)
 
