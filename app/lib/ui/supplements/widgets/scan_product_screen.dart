@@ -312,6 +312,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
             ),
           if (images.isNotEmpty) ...[
             FilledButton.icon(
+              style: FilledButton.styleFrom(alignment: Alignment.centerLeft, padding: _actionPadding),
               onPressed: busy ? null : _analyzeImages,
               icon: const Icon(LucideIcons.scanText),
               label: Text(l10n.scanAnalyze(images.length)),
@@ -320,6 +321,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
           ],
           if (vm.dsldAvailable) ...[
             OutlinedButton.icon(
+              style: _outlinedLeft,
               onPressed: busy ? null : _openDsldSearch,
               icon: const Icon(LucideIcons.search),
               label: Text(l10n.scanSearchByName),
@@ -327,23 +329,34 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
             const SizedBox(height: 8),
           ],
           OutlinedButton.icon(
+            style: _outlinedLeft,
             onPressed: busy ? null : () async => _handleLookup(await vm.addImage(fromCamera: true)),
             icon: const Icon(LucideIcons.camera),
             label: Text(images.isEmpty ? l10n.scanCapture : l10n.scanCaptureMore),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
+            style: _outlinedLeft,
             onPressed: busy ? null : () async => _handleLookup(await vm.addImage(fromCamera: false)),
             icon: const Icon(LucideIcons.image),
             label: Text(images.isEmpty ? l10n.scanPickGallery : l10n.scanPickGalleryMore),
           ),
           const SizedBox(height: 8),
-          TextButton(onPressed: busy ? null : _manual, child: Text(l10n.scanManual)),
+          TextButton.icon(
+            style: TextButton.styleFrom(alignment: Alignment.centerLeft, padding: _actionPadding),
+            onPressed: busy ? null : _manual,
+            icon: const Icon(LucideIcons.filePenLine),
+            label: Text(l10n.scanManual),
+          ),
         ],
       ),
     );
   }
 }
+
+/// Các nút thao tác rộng hết màn: icon và chữ dồn trái với cùng lề trong, để icon các nút thẳng hàng.
+const _actionPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 12);
+final _outlinedLeft = OutlinedButton.styleFrom(alignment: Alignment.centerLeft, padding: _actionPadding);
 
 /// Thay khung camera khi camera không chạy: chưa có quyền thì kèm nút mở cài đặt (thiết kế label-scan-inventory).
 class _LivePreviewErrorView extends StatelessWidget {

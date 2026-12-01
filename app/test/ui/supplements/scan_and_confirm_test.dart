@@ -11,6 +11,7 @@ import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/scan_product_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
+import 'package:wholewell/ui/design_system/tokens.dart' show LucideIcons;
 import 'package:wholewell/ui/supplements/widgets/scan_product_screen.dart';
 
 import '../../../testing/fakes/fake_dsld_repository.dart';
@@ -238,5 +239,14 @@ void main() {
     expect(find.text('Mã vạch đã quét: 222'), findsNothing);
     expect(find.text('Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.'), findsNothing);
     expect(find.text('Quét mã khác'), findsNothing);
+  });
+
+  testWidgets('các nút thao tác: icon thẳng một lề trái (tìm theo tên, chụp ảnh, chọn ảnh, nhập tay)', (tester) async {
+    final s = _scan();
+    s.dsld.available = true;
+    await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
+    final icons = [LucideIcons.search, LucideIcons.camera, LucideIcons.image, LucideIcons.filePenLine];
+    final xs = {for (final ic in icons) tester.getTopLeft(find.byIcon(ic)).dx};
+    expect(xs, hasLength(1), reason: 'icon các nút cùng lề trái');
   });
 }
