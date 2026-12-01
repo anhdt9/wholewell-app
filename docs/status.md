@@ -477,6 +477,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thêm sản phẩm: icon và chữ của các nút thao tác (tìm theo tên, chụp ảnh nhãn, chọn ảnh, nhập tay) dồn trái, cùng lề trong, nên icon thẳng hàng; "Nhập tay từng dòng" có icon.
     - "Tiếp tục với Google" không chạy (02/12/2026): log Google Play Services báo `UNREGISTERED_ON_API_CONSOLE` cho cả `vn.wholewell.app.dev` và `vn.wholewell.app` (SHA-1 khóa debug `22:67:58:…:A5:91`). Nguyên nhân là cấu hình Google Cloud, không phải code: chủ dự án đã tạo hoặc sửa Android OAuth client đúng tên gói và SHA-1 trong dự án của web client, sau đó đăng nhập chạy. Ghi chú mục 27 ("đã có client") không còn đúng với dự án lúc đó.
     - Từ 02/12/2026 máy S24 chỉ dùng bản prod (dữ liệu thử); bản dev dùng cho máy ảo.
+83. **Quét lại mã vạch, icon buổi tập, đơn vị vitamin D** (nhánh `feat/ui-batch-3`; [đặc tả](specs/ui-batch-3.md), [thiết kế](design/ui-batch-3.md), chủ dự án duyệt 02/12/2026):
+    - Thêm sản phẩm: mã không có trong dữ liệu thì có nút "Quét mã khác", quét mã khác ngay (vẫn bỏ qua đúng mã cũ).
+    - Buổi tập có icon theo nhóm hoạt động (Nhật ký, Ghi buổi tập); bộ Lucide không có hình người chạy nên chạy dùng icon gió.
+    - Tôi → Hiển thị: "Đơn vị vitamin D" (µg | IU, mặc định IU, khóa `unit_vitD`); mọi chỗ hiện lượng vitamin D đổi theo (hệ số FDA trong gói); engine vẫn tính theo µg.
 
 ## Để sau MVP (giai đoạn 2)
 

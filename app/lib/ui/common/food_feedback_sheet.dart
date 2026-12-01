@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../domain/models/food_log_feedback.dart';
 import '../design_system/tokens.dart';
 import '../labels.dart';
+import '../core/nutrient_units.dart';
 
 String _ulScopeText(AppLocalizations l10n, UlScope s) => switch (s) {
   UlScope.total => l10n.ulScopeTotal,
@@ -89,10 +90,10 @@ Future<void> presentFoodFeedback(
                         const SizedBox(height: 6),
                         Text(
                           l10n.feedbackUlAmounts(
-                            fmt(f.amount),
-                            unitLabel(pack.nutrients[f.nutrientId]?.unit ?? ''),
-                            fmt(f.ul),
-                            fmt(f.excess),
+                            NutrientUnits.of(ctx).text(f.nutrientId, f.amount),
+                            NutrientUnits.of(ctx).unitOf(pack, f.nutrientId),
+                            NutrientUnits.of(ctx).text(f.nutrientId, f.ul),
+                            NutrientUnits.of(ctx).text(f.nutrientId, f.excess),
                             f.percentOver.round(),
                           ),
                           style: t.bodyMedium?.copyWith(color: cs.onErrorContainer),

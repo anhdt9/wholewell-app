@@ -251,8 +251,26 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
             Text(l10n.dsldUnavailable),
             const SizedBox(height: 12),
           ],
-          if (vm.barcode != null)
-            Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(l10n.scanHeldBarcode(vm.barcode!))),
+          if (vm.barcode != null) ...[
+            Text(l10n.scanHeldBarcode(vm.barcode!)),
+            // Mã không có trong dữ liệu: quét lại ngay mã khác (đặc tả ui-batch-3, mục A).
+            if (images.isEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          vm.rescan();
+                          if (vm.hasScanButton) await _handleLookup(await vm.scanOnce());
+                        },
+                  icon: const Icon(LucideIcons.refreshCw),
+                  label: Text(l10n.scanRescan),
+                ),
+              ),
+            const SizedBox(height: 8),
+          ],
           if (images.isNotEmpty) ...[
             Text(l10n.scanImagesTitle(images.length), style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 4),

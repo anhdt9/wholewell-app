@@ -211,6 +211,36 @@ void main() {
     expect(find.text('Mở cài đặt'), findsNothing);
   });
 
+  test('A. Quét mã khác: bỏ mã không có; vẫn bỏ qua đúng mã cũ, nhận mã khác ngay (ui-batch-3)', () async {
+    final s = _scan();
+    expect(s.vm.takeLiveCode('222', routeIsCurrent: true), '222');
+    expect(await s.vm.lookupBarcode('222'), isA<BarcodeNotFound>());
+    expect(s.vm.barcode, '222');
+    expect(s.vm.takeLiveCode('333', routeIsCurrent: true), isNull, reason: 'đang giữ mã thì bỏ qua mọi mã');
+
+    s.vm.rescan();
+    expect(s.vm.barcode, isNull);
+    expect(s.vm.status, isNull);
+    expect(s.vm.takeLiveCode('222', routeIsCurrent: true), isNull, reason: 'máy còn hướng vào mã cũ');
+    expect(s.vm.takeLiveCode('333', routeIsCurrent: true), '333');
+  });
+
+  testWidgets('A. màn: mã không có thì có nút Quét mã khác; bấm thì mất dòng mã và câu báo', (tester) async {
+    final s = _scan(barcode: FakeBarcodeService(nextBarcode: '222'));
+    await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
+    expect(find.text('Quét mã khác'), findsNothing);
+    await tester.tap(find.text('Quét mã vạch'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mã vạch đã quét: 222'), findsOneWidget);
+    expect(find.text('Quét mã khác'), findsOneWidget);
+
+    s.vm.rescan();
+    await tester.pumpAndSettle();
+    expect(find.text('Mã vạch đã quét: 222'), findsNothing);
+    expect(find.text('Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.'), findsNothing);
+    expect(find.text('Quét mã khác'), findsNothing);
+  });
+
   testWidgets('các nút thao tác: icon thẳng một lề trái (tìm theo tên, chụp ảnh, chọn ảnh, nhập tay)', (tester) async {
     final s = _scan();
     s.dsld.available = true;

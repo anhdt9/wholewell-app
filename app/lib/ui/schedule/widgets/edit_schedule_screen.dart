@@ -10,6 +10,7 @@ import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
+import '../../core/nutrient_units.dart';
 import '../view_models/edit_schedule_view_model.dart';
 
 class EditScheduleScreen extends StatefulWidget {
@@ -71,14 +72,18 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
                       Text(
                         l10n.scheduleUlAmount(
                           pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
-                          fmt(f.amount),
-                          unitLabel(pack.nutrients[f.nutrientId]?.unit ?? ''),
+                          NutrientUnits.of(context).text(f.nutrientId, f.amount),
+                          NutrientUnits.of(context).unitOf(pack, f.nutrientId),
                         ),
                         style: t.titleSmall?.copyWith(color: cs.onErrorContainer, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        l10n.scheduleUlLimit(fmt(f.ul), fmt(f.excess), f.percentOver.round()),
+                        l10n.scheduleUlLimit(
+                          NutrientUnits.of(context).text(f.nutrientId, f.ul),
+                          NutrientUnits.of(context).text(f.nutrientId, f.excess),
+                          f.percentOver.round(),
+                        ),
                         style: t.bodyMedium?.copyWith(color: cs.onErrorContainer),
                       ),
                       if (f.scope == UlScope.total) ...[

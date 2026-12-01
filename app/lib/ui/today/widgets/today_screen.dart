@@ -16,6 +16,7 @@ import '../../../routing/app_router.dart';
 import '../../backup/widgets/pending_drive_delete_card.dart';
 import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
+import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 import '../../schedule/widgets/scheduled_dose_flow.dart';
 import '../view_models/today_view_model.dart';
@@ -1076,12 +1077,19 @@ class _NutrientRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final target = status.target;
     final pct = status.percentOfTarget ?? 0;
-    final u = unitLabel(def.unit);
+    // Đơn vị hiển thị (vitamin D mcg hoặc IU; đặc tả ui-batch-3, mục C).
+    final nu = NutrientUnits.of(context);
+    final u = nu.unit(def);
     final l10n = AppLocalizations.of(context);
     final name = target?.isEstimate == true ? l10n.todayNutrientEstimate(def.nameVi) : def.nameVi;
     final valueText = target != null
-        ? l10n.todayNutrientValueTarget(fmt(status.totalAmount), fmt(target.value), u, pct.round())
-        : l10n.todayNutrientValue(fmt(status.totalAmount), u);
+        ? l10n.todayNutrientValueTarget(
+            nu.text(def.id, status.totalAmount),
+            nu.text(def.id, target.value),
+            u,
+            pct.round(),
+          )
+        : l10n.todayNutrientValue(nu.text(def.id, status.totalAmount), u);
     final foodAndFort = status.foodAmount + status.fortifiedAmount;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
@@ -1144,10 +1152,12 @@ class _UlBanner extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final f = flag;
     final def = pack.nutrients[f.nutrientId]!;
-    final unit = unitLabel(def.unit);
+    final nu = NutrientUnits.of(context);
+    final unit = nu.unit(def);
+    String n(double v) => nu.text(def.id, v);
     final grey = cs.onSurfaceVariant;
     final scope = _scope(l10n, f.scope);
-    final source = ulSourceLine(l10n, split, unit);
+    final source = ulSourceLine(l10n, split, unit, format: n);
     // ui-fixes-batch-1, mục 6: nền và viền hổ phách như thiết kế đầu (chủ dự án yêu cầu 01/12/2026), không vạch đỏ;
     // đỏ chỉ ở tiêu đề, lượng, cụm vượt.
     return SurfaceCard(
@@ -1186,7 +1196,7 @@ class _UlBanner extends StatelessWidget {
                           Expanded(child: Text(def.nameVi, style: t.titleMedium)),
                           const SizedBox(width: AppSpacing.sm),
                           Text(
-                            l10n.todayUlAmount(fmt(f.amount), unit),
+                            l10n.todayUlAmount(n(f.amount), unit),
                             style: tabularNumberStyle(t.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: red)),
                           ),
                         ],
@@ -1196,11 +1206,11 @@ class _UlBanner extends StatelessWidget {
                         TextSpan(
                           children: [
                             TextSpan(
-                              text: l10n.todayUlLimitPart(fmt(f.ul), unit),
+                              text: l10n.todayUlLimitPart(n(f.ul), unit),
                               style: TextStyle(color: grey),
                             ),
                             TextSpan(
-                              text: l10n.todayUlExcessPart(fmt(f.excess), unit, f.percentOver.round()),
+                              text: l10n.todayUlExcessPart(n(f.excess), unit, f.percentOver.round()),
                               style: TextStyle(color: red, fontWeight: FontWeight.w600),
                             ),
                           ],

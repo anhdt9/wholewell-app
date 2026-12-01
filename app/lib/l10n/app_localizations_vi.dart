@@ -2741,4 +2741,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get diarySortTimeOn => 'Đang xếp theo giờ. Chạm để xếp theo bữa';
+
+  @override
+  String get scanRescan => 'Quét mã khác';
+
+  @override
+  String get meVitaminDUnit => 'Đơn vị vitamin D';
+
+  @override
+  String get meVitaminDUnitUg => 'µg';
+
+  @override
+  String get meVitaminDUnitIu => 'IU';
 }

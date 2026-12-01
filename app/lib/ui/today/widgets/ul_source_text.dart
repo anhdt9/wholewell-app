@@ -8,14 +8,16 @@ import '../view_models/today_view_model.dart' show UlOtherKind, UlSourceSplit;
 
 /// Dòng nguồn: "Từ bổ sung {a} · từ món ăn {b}" khi có cả hai phần; "Tất cả từ …" khi chỉ có một; null khi không
 /// tách được.
-String? ulSourceLine(AppLocalizations l10n, UlSourceSplit? split, String unit) {
+/// [format] định dạng lượng theo đơn vị hiển thị (vd. vitamin D theo IU); mặc định [fmt].
+String? ulSourceLine(AppLocalizations l10n, UlSourceSplit? split, String unit, {String Function(double)? format}) {
   final s = split;
   if (s == null) return null;
+  final f = format ?? fmt;
   final fortified = s.otherKind == UlOtherKind.fortified;
   if (s.hasSupplement && s.hasOther) {
     return fortified
-        ? l10n.todayUlSplitFortified(fmt(s.supplement), fmt(s.other), unit)
-        : l10n.todayUlSplit(fmt(s.supplement), fmt(s.other), unit);
+        ? l10n.todayUlSplitFortified(f(s.supplement), f(s.other), unit)
+        : l10n.todayUlSplit(f(s.supplement), f(s.other), unit);
   }
   if (s.hasSupplement) return l10n.todayUlAllSupplement;
   return fortified ? l10n.todayUlAllFortified : l10n.todayUlAllFood;

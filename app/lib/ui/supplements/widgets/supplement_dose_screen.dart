@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../core/nutrient_units.dart';
 import '../../common/food_feedback_sheet.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
@@ -350,9 +351,9 @@ class _UlPreviewBox extends StatelessWidget {
                         TextSpan(text: '${pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId} '),
                         TextSpan(
                           text: l10n.dosePreviewAmount(
-                            fmt(f.amount),
-                            fmt(f.ul),
-                            unitLabel(pack.nutrients[f.nutrientId]?.unit ?? ''),
+                            NutrientUnits.of(context).text(f.nutrientId, f.amount),
+                            NutrientUnits.of(context).text(f.nutrientId, f.ul),
+                            NutrientUnits.of(context).unitOf(pack, f.nutrientId),
                           ),
                           style: red,
                         ),

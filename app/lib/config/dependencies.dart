@@ -31,6 +31,7 @@ import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
 import 'app_coordinator.dart';
 import 'bootstrap.dart';
+import 'nutrient_units_host.dart';
 
 class AppDependencies extends StatelessWidget {
   const AppDependencies({super.key, required this.app, this.coordinator, required this.child});
@@ -65,6 +66,7 @@ class AppDependencies extends StatelessWidget {
       Provider<NotificationService>.value(value: app.notifications),
       Provider<AppCoordinator?>.value(value: coordinator),
     ],
-    child: child,
+    // Đơn vị hiển thị (vitamin D mcg hoặc IU) cho mọi màn (đặc tả ui-batch-3, mục C).
+    child: NutrientUnitsHost(settings: app.settingsRepository, pack: app.pack, child: child),
   );
 }
