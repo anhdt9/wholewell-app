@@ -2732,4 +2732,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String todayNextDoseSemantics(String time, String products) {
     return 'Lần uống $time, $products. Xem tất cả lần uống hôm nay';
   }
+
+  @override
+  String get diaryTimelineEmpty => 'Chưa ghi gì trong ngày này.';
+
+  @override
+  String get diarySortTimeOff => 'Đang xếp theo bữa. Chạm để xếp theo giờ';
+
+  @override
+  String get diarySortTimeOn => 'Đang xếp theo giờ. Chạm để xếp theo bữa';
 }

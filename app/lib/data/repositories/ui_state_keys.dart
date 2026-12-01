@@ -5,6 +5,9 @@ abstract final class UiStateKeys {
 
   /// Chất vượt giới hạn an toàn đã đọc hôm nay: "{ngày}|{chất},{chất}" (đặc tả alerts-improve-1, mục D).
   static const seenUlNutrients = 'seen_ul_nutrients';
+
+  /// Cách xếp tab Nhật ký: `meal` (mặc định) hoặc `time` (đặc tả diary-sort).
+  static const diarySort = 'diary_sort';
   static const lastFileBackupAt = 'last_file_backup_at';
   static const lastDriveBackupAt = 'last_drive_backup_at';
 }

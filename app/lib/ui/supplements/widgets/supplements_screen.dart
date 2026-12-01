@@ -112,11 +112,18 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
               title: Text(l10n.todayDosesTitle, style: t.titleSmall),
               subtitle: schedules.isEmpty
                   ? Text(l10n.todayDosesEmpty)
-                  : Text(
-                      [for (final s in schedules) _scheduleLine(vm, s)].join(' · '),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: tabularNumberStyle(t.bodySmall),
+                  // Mỗi lần uống một dòng, xem trước 2 lần đầu; dòng dài cắt "…" (đặc tả diary-sort, mục D).
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final s in schedules.take(2))
+                          Text(
+                            _scheduleLine(vm, s),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tabularNumberStyle(t.bodySmall),
+                          ),
+                      ],
                     ),
               trailing: const Icon(LucideIcons.chevronRight),
               onTap: () => context.push<void>(AppRoutes.todayDoses),

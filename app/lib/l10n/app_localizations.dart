@@ -4797,6 +4797,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lần uống {time}, {products}. Xem tất cả lần uống hôm nay'**
   String todayNextDoseSemantics(String time, String products);
+
+  /// Nhật ký, xếp theo giờ: không có mục nào theo bộ lọc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ghi gì trong ngày này.'**
+  String get diaryTimelineEmpty;
+
+  /// Nhật ký: nhãn nút xếp khi đang theo bữa (đặc tả diary-sort).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xếp theo bữa. Chạm để xếp theo giờ'**
+  String get diarySortTimeOff;
+
+  /// Nhật ký: nhãn nút xếp khi đang theo giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xếp theo giờ. Chạm để xếp theo bữa'**
+  String get diarySortTimeOn;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

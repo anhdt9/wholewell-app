@@ -11,6 +11,7 @@ import 'package:journal_db/journal_db.dart';
 
 import '../../domain/label_food_builder.dart';
 import '../../domain/models/food_log_feedback.dart';
+import '../../domain/portion_label.dart';
 import '../services/food_library_service.dart';
 import '../services/journal_db_service.dart';
 import 'day_journal_data.dart';
@@ -300,7 +301,7 @@ class JournalFoodRepository implements FoodRepository {
     if (res is Err) return const Result.ok(_failed);
     final fb = _feedback(
       savedFoodId: old.id,
-      summaryText: 'Đã lưu ${old.name}, ${_qtyLabel(newQty)} $targetUnit',
+      summaryText: 'Đã lưu ${old.name}, ${portionLabel(_qtyLabel(newQty), targetUnit)}',
       before: before,
       after: await _reportOf(j, newAt),
       addedLines: lines,
@@ -325,7 +326,7 @@ class JournalFoodRepository implements FoodRepository {
     if (id == null) return const Result.ok(_failed);
     final fb = _feedback(
       savedFoodId: id,
-      summaryText: 'Đã ghi ${input.name}, ${_qtyLabel(input.portionQty)} ${input.portionUnit}',
+      summaryText: 'Đã ghi ${input.name}, ${portionLabel(_qtyLabel(input.portionQty), input.portionUnit)}',
       before: before,
       after: await _reportOf(j, input.at),
       addedLines: input.lines,

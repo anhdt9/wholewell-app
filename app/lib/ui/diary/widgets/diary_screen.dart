@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:go_router/go_router.dart';
@@ -74,7 +76,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
       Meal.dinner => MealSlot.dinner,
       Meal.snack => MealSlot.snack,
     };
-    return l10n.diaryFoodSubtitle(fmt(f.portionQty), f.portionUnit, l10n.mealInSentence(slot));
+    final qty = fmt(f.portionQty);
+    return l10n.diaryFoodSubtitle(portionQtyText(qty, f.portionUnit), f.portionUnit, l10n.mealInSentence(slot));
   }
 
   Widget _groupedCard(BuildContext context, List<Widget> children) {
@@ -120,10 +123,58 @@ class _DiaryScreenState extends State<DiaryScreen> {
       }
     }
 
+    // Từng dòng, dùng chung cho "Theo bữa" và "Theo giờ" (đặc tả diary-sort): chạm sửa, vuốt xóa như cũ.
+    Widget foodTile(FoodEntry f) => EntryTile(
+      hideCalories: vm.hideCalories,
+      leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified) ? LucideIcons.cupSoda : LucideIcons.utensils,
+      title: f.name,
+      subtitle: _foodSubtitle(l10n, f),
+      timeText: fmtTime24(f.at),
+      kcal: f.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
+      isEstimate: f.foodRef?.startsWith('recipe:') ?? false,
+      onTap: () => editFood(f),
+    );
+    Widget doseTile(DoseEntry d) => Dismissible(
+      key: ValueKey('dose-${d.id}-${vm.failedDeletes}'),
+      confirmDismiss: (_) => _confirmSwipeDelete(context, l10n.diaryItemDose),
+      onDismissed: (_) => vm.deleteDose(d.id),
+      child: EntryTile(
+        hideCalories: vm.hideCalories,
+        leadingIcon: LucideIcons.pill,
+        title: d.name ?? l10n.diarySupplement,
+        subtitle: l10n.diaryDoseSubtitle(fmt(d.servings), d.lines.length),
+        timeText: fmtTime24(d.at),
+        onTap: () => context.push<void>(AppRoutes.logSupplement, extra: d),
+      ),
+    );
+    Widget waterTile(WaterRecord w) => EntryTile(
+      hideCalories: vm.hideCalories,
+      leadingIcon: LucideIcons.droplet,
+      title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
+      subtitle: l10n.diaryWaterSubtitle,
+      timeText: fmtTime24(w.at),
+      onTap: () => context.push<void>(AppRoutes.logWater, extra: w),
+    );
+    Widget workoutTile(WorkoutRecord w) => Dismissible(
+      key: ValueKey('workout-${w.id}-${vm.failedDeletes}'),
+      confirmDismiss: (_) => _confirmSwipeDelete(context, l10n.diaryItemWorkout),
+      onDismissed: (_) => vm.deleteWorkout(w.id),
+      child: EntryTile(
+        hideCalories: vm.hideCalories,
+        leadingIcon: LucideIcons.footprints,
+        title: vm.activityName(w.workout.activityCode),
+        subtitle: l10n.diaryWorkoutMinutes(fmt(w.workout.minutes)),
+        timeText: fmtTime24(w.startAt),
+        kcal: vm.kcalFor(w.workout),
+        onTap: () => context.push<void>(AppRoutes.logWorkout, extra: w),
+      ),
+    );
+
     final showFood = _filter == _DiaryFilter.all || _filter == _DiaryFilter.food;
     final showSupplement = _filter == _DiaryFilter.all || _filter == _DiaryFilter.supplement;
     final showWater = _filter == _DiaryFilter.all || _filter == _DiaryFilter.water;
     final showWorkout = _filter == _DiaryFilter.all || _filter == _DiaryFilter.workout;
+    final byTime = vm.sortByTime;
 
     final foodsByMeal = <Meal, List<FoodEntry>>{
       for (final m in Meal.values)
@@ -133,28 +184,82 @@ class _DiaryScreenState extends State<DiaryScreen> {
         ],
     };
 
+    // Chip lọc một hàng cuộn ngang; nút sắp xếp đứng yên ở lề phải (đặc tả diary-sort).
+    final filterRow = Row(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final item in [
+                  (_DiaryFilter.all, l10n.diaryFilterAll),
+                  (_DiaryFilter.food, l10n.diaryFood),
+                  (_DiaryFilter.supplement, l10n.diarySupplement),
+                  (_DiaryFilter.water, l10n.diaryWater),
+                  (_DiaryFilter.workout, l10n.diaryWorkout),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: ChoiceChip(
+                      label: Text(item.$2),
+                      selected: _filter == item.$1,
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                      onSelected: (_) => setState(() => _filter = item.$1),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        // Nút bật/tắt hai trạng thái, chạm là đổi; không menu (chủ dự án góp ý 01/12/2026). Bật (theo giờ): nền màu nhấn.
+        IconButton(
+          tooltip: byTime ? l10n.diarySortTimeOn : l10n.diarySortTimeOff,
+          isSelected: byTime,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          style: IconButton.styleFrom(
+            backgroundColor: byTime ? cs.secondaryContainer : null,
+            foregroundColor: byTime ? cs.onSecondaryContainer : cs.onSurfaceVariant,
+          ),
+          icon: const Icon(LucideIcons.arrowDownUp),
+          onPressed: () => unawaited(vm.setSortByTime(!byTime)),
+        ),
+      ],
+    );
+
+    if (byTime) {
+      final items = vm.timeline(food: showFood, supplement: showSupplement, water: showWater, workout: showWorkout);
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 96),
+        children: [
+          filterRow,
+          const SizedBox(height: AppSpacing.lg),
+          if (items.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Text(l10n.diaryTimelineEmpty, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+            )
+          else
+            _groupedCard(context, [
+              for (final it in items)
+                switch (it) {
+                  DiaryFoodItem(:final entry) => foodTile(entry),
+                  DiaryDoseItem(:final entry) => doseTile(entry),
+                  DiaryWaterItem(:final entry) => waterTile(entry),
+                  DiaryWorkoutItem(:final entry) => workoutTile(entry),
+                },
+            ]),
+          const SizedBox(height: AppSpacing.lg),
+          Text(l10n.diaryHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        ],
+      );
+    }
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 96),
       children: [
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final item in [
-              (_DiaryFilter.all, l10n.diaryFilterAll),
-              (_DiaryFilter.food, l10n.diaryFood),
-              (_DiaryFilter.supplement, l10n.diarySupplement),
-              (_DiaryFilter.water, l10n.diaryWater),
-              (_DiaryFilter.workout, l10n.diaryWorkout),
-            ])
-              ChoiceChip(
-                label: Text(item.$2),
-                selected: _filter == item.$1,
-                materialTapTargetSize: MaterialTapTargetSize.padded,
-                onSelected: (_) => setState(() => _filter = item.$1),
-              ),
-          ],
-        ),
+        filterRow,
         const SizedBox(height: AppSpacing.lg),
         if (showFood) ...[
           Text(l10n.diaryFood, style: t.titleMedium),
@@ -171,21 +276,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: Text(_mealSectionTitle(l10n, meal), style: t.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
                 ),
-                _groupedCard(context, [
-                  for (final f in foodsByMeal[meal]!)
-                    EntryTile(
-                      hideCalories: vm.hideCalories,
-                      leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified)
-                          ? LucideIcons.cupSoda
-                          : LucideIcons.utensils,
-                      title: f.name,
-                      subtitle: _foodSubtitle(l10n, f),
-                      timeText: fmtTime24(f.at),
-                      kcal: f.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
-                      isEstimate: f.foodRef?.startsWith('recipe:') ?? false,
-                      onTap: () => editFood(f),
-                    ),
-                ]),
+                _groupedCard(context, [for (final f in foodsByMeal[meal]!) foodTile(f)]),
                 const SizedBox(height: AppSpacing.md),
               ],
           const SizedBox(height: AppSpacing.sm),
@@ -199,22 +290,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
               child: Text(l10n.diaryNone, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
             )
           else
-            _groupedCard(context, [
-              for (final d in doses)
-                Dismissible(
-                  key: ValueKey('dose-${d.id}-${vm.failedDeletes}'),
-                  confirmDismiss: (_) => _confirmSwipeDelete(context, l10n.diaryItemDose),
-                  onDismissed: (_) => vm.deleteDose(d.id),
-                  child: EntryTile(
-                    hideCalories: vm.hideCalories,
-                    leadingIcon: LucideIcons.pill,
-                    title: d.name ?? l10n.diarySupplement,
-                    subtitle: l10n.diaryDoseSubtitle(fmt(d.servings), d.lines.length),
-                    timeText: fmtTime24(d.at),
-                    onTap: () => context.push<void>(AppRoutes.logSupplement, extra: d),
-                  ),
-                ),
-            ]),
+            _groupedCard(context, [for (final d in doses) doseTile(d)]),
           const SizedBox(height: AppSpacing.lg),
         ],
         if (showWater) ...[
@@ -232,17 +308,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
               ),
             )
           else
-            _groupedCard(context, [
-              for (final w in waters)
-                EntryTile(
-                  hideCalories: vm.hideCalories,
-                  leadingIcon: LucideIcons.droplet,
-                  title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
-                  subtitle: l10n.diaryWaterSubtitle,
-                  timeText: fmtTime24(w.at),
-                  onTap: () => context.push<void>(AppRoutes.logWater, extra: w),
-                ),
-            ]),
+            _groupedCard(context, [for (final w in waters) waterTile(w)]),
           const SizedBox(height: AppSpacing.lg),
         ],
         if (showWorkout) ...[
@@ -254,23 +320,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
               child: Text(l10n.diaryNone, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
             )
           else
-            _groupedCard(context, [
-              for (final w in ws)
-                Dismissible(
-                  key: ValueKey('workout-${w.id}-${vm.failedDeletes}'),
-                  confirmDismiss: (_) => _confirmSwipeDelete(context, l10n.diaryItemWorkout),
-                  onDismissed: (_) => vm.deleteWorkout(w.id),
-                  child: EntryTile(
-                    hideCalories: vm.hideCalories,
-                    leadingIcon: LucideIcons.footprints,
-                    title: vm.activityName(w.workout.activityCode),
-                    subtitle: l10n.diaryWorkoutMinutes(fmt(w.workout.minutes)),
-                    timeText: fmtTime24(w.startAt),
-                    kcal: vm.kcalFor(w.workout),
-                    onTap: () => context.push<void>(AppRoutes.logWorkout, extra: w),
-                  ),
-                ),
-            ]),
+            _groupedCard(context, [for (final w in ws) workoutTile(w)]),
           const SizedBox(height: AppSpacing.lg),
         ],
         Text(l10n.diaryHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),

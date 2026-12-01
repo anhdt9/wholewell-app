@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 
 export '../domain/expiry_month.dart';
 export '../domain/number_format.dart';
+export '../domain/portion_label.dart';
 
 /// Nhãn dùng chung, chữ lấy từ ARB (`app_vi.arb`). Dùng lời thường, không hiện tên viết tắt của chuẩn.
 extension SharedLabels on AppLocalizations {

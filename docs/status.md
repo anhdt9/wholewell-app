@@ -467,6 +467,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
 80. **Bố cục thẻ lần uống kế tiếp** (nhánh `fix/next-dose-card`; [đặc tả](specs/next-dose-card.md), [thiết kế](design/next-dose-card.md), chủ dự án duyệt 01/12/2026): cùng bố cục thẻ Nước uống (icon 40 dp, tiêu đề và tên sản phẩm hai dòng, mũi tên ›; chạm hàng đầu mở Lần uống hôm nay thay nút chữ "Xem tất cả ›"); nút thẳng lề chữ, rộng tới lề phải. Thẻ "đã hoàn tất" cùng bố cục.
 
+81. **Nhật ký xếp theo giờ, sửa chữ khẩu phần thừa số** (nhánh `feat/diary-sort`; [đặc tả](specs/diary-sort.md), [thiết kế](design/diary-sort.md), chủ dự án duyệt 01/12/2026):
+    - Chip lọc một hàng cuộn ngang; nút ⇅ bật/tắt "Theo bữa" (mặc định) ⇄ "Theo giờ" (mọi mục một danh sách, sớm trước, bộ lọc vẫn áp dụng). Nhớ lựa chọn (khóa `diary_sort`).
+    - Khẩu phần USDA có số ở đầu ghi "1 × 1 (cup)" thay "1 1 (cup)" (Nhật ký, câu "Đã ghi…", món gần đây, Chi tiết chất).
+    - Hôm nay: chip lọc vi chất một hàng cuộn ngang; chữ trạng thái bảng đạm, béo, carb không tràn ở 360 dp.
+    - Bổ sung, thẻ Lần uống hôm nay: mỗi lần uống một dòng, xem trước 2 lần, dòng dài cắt "…".
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

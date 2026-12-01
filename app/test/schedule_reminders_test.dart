@@ -158,7 +158,7 @@ void main() {
     expect(find.text('Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg.'), findsNothing);
 
     // TipCard "Bạn có biết" hiện vì không có cảnh báo vượt UL.
-    await tester.scrollUntilVisible(find.text('Bạn có biết'), 300);
+    await tester.scrollUntilVisible(find.text('Bạn có biết'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Bạn có biết'), findsOneWidget);
 
     // Bấm Xem nguồn › -> mở màn Nguồn số liệu.
