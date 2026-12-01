@@ -1,6 +1,6 @@
 # Đặc tả: Nhật ký xếp theo giờ, và sửa chữ khẩu phần thừa số
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/diary-sort.md](../design/diary-sort.md)
 Thứ tự MVP: mục 81 trong docs/status.md
 
@@ -54,12 +54,12 @@ Thứ tự MVP: mục 81 trong docs/status.md
 
 ## Tiêu chí đạt
 
-- [ ] Chip lọc một hàng cuộn ngang; ⇅ đứng yên ở lề phải, vùng chạm 48 dp.
-- [ ] Chọn "Theo giờ": món 07:00, nước 08:05, bổ sung 07:30, buổi tập 17:00 hiện đúng thứ tự 07:00, 07:30, 08:05, 17:00; không tiêu đề nhóm; chạm dòng mở đúng màn sửa; vuốt xóa lần uống vẫn được.
-- [ ] Lọc "Món ăn" + "Theo giờ": chỉ món, theo giờ, không chia bữa.
-- [ ] Đóng mở lại app (dựng lại màn): vẫn "Theo giờ"; ⇅ tô màu nhấn.
-- [ ] Món USDA "1 (cup)", 1 phần: "1 × 1 (cup) · bữa sáng"; món "Tô": "1 Tô · bữa sáng"; câu "Đã ghi …" cùng cách ghi.
-- [ ] Cỡ chữ 200%, rộng 360 dp: không tràn.
+- [x] Chip lọc một hàng cuộn ngang; ⇅ đứng yên ở lề phải, vùng chạm 48 dp.
+- [x] Chọn "Theo giờ": món 07:00, nước 08:05, bổ sung 07:30, buổi tập 17:00 hiện đúng thứ tự 07:00, 07:30, 08:05, 17:00; không tiêu đề nhóm; chạm dòng mở đúng màn sửa; vuốt xóa lần uống vẫn được.
+- [x] Lọc "Món ăn" + "Theo giờ": chỉ món, theo giờ, không chia bữa.
+- [x] Đóng mở lại app (dựng lại màn): vẫn "Theo giờ"; ⇅ tô màu nhấn.
+- [x] Món USDA "1 (cup)", 1 phần: "1 × 1 (cup) · bữa sáng"; món "Tô": "1 Tô · bữa sáng"; câu "Đã ghi …" cùng cách ghi.
+- [x] Cỡ chữ 200%, rộng 360 dp: không tràn.
 
 ## Ngoài phạm vi
 

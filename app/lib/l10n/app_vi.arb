@@ -4367,5 +4367,30 @@
   "scheduleNoteShowLess": "Thu gọn",
   "@scheduleNoteShowLess": {
     "description": "Hôm nay, lưu ý lịch: về một mục."
+  },
+  "diarySortTooltip": "Sắp xếp: {mode}",
+  "@diarySortTooltip": {
+    "description": "Nhật ký: nhãn nút sắp xếp kèm cách đang dùng (đặc tả diary-sort).",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "diarySortTitle": "Sắp xếp",
+  "@diarySortTitle": {
+    "description": "Nhật ký: tiêu đề bảng chọn cách xếp."
+  },
+  "diarySortByMeal": "Theo bữa",
+  "@diarySortByMeal": {
+    "description": "Nhật ký: xếp theo bữa (mặc định)."
+  },
+  "diarySortByTime": "Theo giờ",
+  "@diarySortByTime": {
+    "description": "Nhật ký: mọi mục xếp theo giờ, sớm trước."
+  },
+  "diaryTimelineEmpty": "Chưa ghi gì trong ngày này.",
+  "@diaryTimelineEmpty": {
+    "description": "Nhật ký, xếp theo giờ: không có mục nào theo bộ lọc."
   }
 }

@@ -234,7 +234,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
         ].join(' · '),
       ),
       FoodContribution() => (
-        l10n.nutrientFoodTitle(c.name, fmt(c.portionQty), c.portionUnit),
+        l10n.nutrientFoodTitle(c.name, portionQtyText(fmt(c.portionQty), c.portionUnit), c.portionUnit),
         c.fortified ? l10n.nutrientSourceFortified : l10n.nutrientSourceFood,
       ),
     };

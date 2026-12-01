@@ -465,6 +465,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thẻ đã đọc thì ẩn khỏi Hôm nay, xem lại qua chuông: thẻ Lưu ý lịch (như trước, xem trước 1 mục) ẩn hẳn khi bấm "Đã hiểu"; thẻ vượt giới hạn chỉ hiện chất chưa đọc (đã đọc: mở Chi tiết chất từ bất kỳ đâu khi xem hôm nay, hoặc bảng phản hồi sau khi ghi báo chất mới vượt; nhớ theo ngày, khóa `seen_ul_nutrients`).
     - Chuông hiện khi có chất vượt hoặc lưu ý lịch, kể cả đã đọc; huy hiệu chỉ đếm mục chưa đọc. Bảng chuông không có nút "Đã hiểu".
 
+81. **Nhật ký xếp theo giờ, sửa chữ khẩu phần thừa số** (nhánh `feat/diary-sort`; [đặc tả](specs/diary-sort.md), [thiết kế](design/diary-sort.md), chủ dự án duyệt 01/12/2026):
+    - Chip lọc một hàng cuộn ngang; nút ⇅ ở lề phải chọn "Theo bữa" (mặc định) hoặc "Theo giờ" (mọi mục một danh sách, sớm trước, bộ lọc vẫn áp dụng). Nhớ lựa chọn (khóa `diary_sort`).
+    - Khẩu phần USDA có số ở đầu ghi "1 × 1 (cup)" thay "1 1 (cup)" (Nhật ký, câu "Đã ghi…", món gần đây, Chi tiết chất).
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

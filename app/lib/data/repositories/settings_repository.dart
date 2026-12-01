@@ -54,6 +54,7 @@ Future<SettingsData> loadSettings(JournalRepository journal, void _) async {
     UiStateKeys.dismissedScheduleNoticeSig,
     UiStateKeys.hiddenTipDay,
     UiStateKeys.seenUlNutrients,
+    UiStateKeys.diarySort,
     UiStateKeys.lastFileBackupAt,
     UiStateKeys.lastDriveBackupAt,
   ];
@@ -119,6 +120,9 @@ abstract interface class SettingsRepository {
   /// nay (đặc tả alerts-improve-1, mục D).
   Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds);
 
+  /// Lưu cách xếp tab Nhật ký: [byTime] true là theo giờ, false là theo bữa (đặc tả diary-sort).
+  Future<Result<void>> setDiarySort({required bool byTime});
+
   /// Bỏ dòng nhắc "tuổi trong hồ sơ đã được cập nhật".
   Future<Result<void>> dismissAgeBumpedNotice();
 
@@ -173,6 +177,10 @@ class CachedSettingsRepository implements SettingsRepository {
   @override
   Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds) =>
       writeJournal(_db, (j) => markUlSeenInJournal(j, at, nutrientIds));
+
+  @override
+  Future<Result<void>> setDiarySort({required bool byTime}) =>
+      writeJournal(_db, (j) => j.setUiState(UiStateKeys.diarySort, byTime ? 'time' : 'meal'));
 
   @override
   Future<Result<void>> dismissAgeBumpedNotice() => writeJournal(_db, (j) => j.clearAgeBumpedNotice());

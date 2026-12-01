@@ -98,6 +98,12 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
+  Future<Result<void>> setDiarySort({required bool byTime}) async => _write(() {
+    writes.add('diarySort:${byTime ? 'time' : 'meal'}');
+    data = _copy(uiState: {..._data.uiState, UiStateKeys.diarySort: byTime ? 'time' : 'meal'});
+  });
+
+  @override
   Future<Result<void>> dismissAgeBumpedNotice() async => _write(() {
     writes.add('ageBumped:dismiss');
     data = _copy(clearAgeBumped: true);

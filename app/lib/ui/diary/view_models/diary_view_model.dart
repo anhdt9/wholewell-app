@@ -3,6 +3,9 @@
 /// Ngày đọc từ `ViewedDayRepository`, dữ liệu từ cache của `JournalDayRepository` (đổi ngày thì nghe ngày mới), hồ sơ
 /// (tính calo buổi tập) từ cache cài đặt. Chỉ bắt đầu nghe khi tab được mở (`activate`), để không thêm truy vấn lúc
 /// khởi động.
+///
+/// Xếp theo bữa (mặc định) hoặc theo giờ (đặc tả diary-sort): lựa chọn nhớ trong trạng thái giao diện; danh sách theo
+/// giờ dựng ở [DiaryViewModel.timeline].
 library;
 
 import 'dart:async';
@@ -18,6 +21,53 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
 import '../../food/view_models/edit_food_view_model.dart';
+
+/// Một mục trong danh sách theo giờ của Nhật ký.
+sealed class DiaryItem {
+  const DiaryItem();
+
+  /// Giờ dùng để xếp (món, nước: giờ ghi; bổ sung: giờ uống; buổi tập: giờ bắt đầu).
+  DateTime get at;
+
+  /// Thứ tự khi cùng giờ: món, bổ sung, nước, buổi tập.
+  int get _kindOrder;
+}
+
+final class DiaryFoodItem extends DiaryItem {
+  const DiaryFoodItem(this.entry);
+  final FoodEntry entry;
+  @override
+  DateTime get at => entry.at;
+  @override
+  int get _kindOrder => 0;
+}
+
+final class DiaryDoseItem extends DiaryItem {
+  const DiaryDoseItem(this.entry);
+  final DoseEntry entry;
+  @override
+  DateTime get at => entry.at;
+  @override
+  int get _kindOrder => 1;
+}
+
+final class DiaryWaterItem extends DiaryItem {
+  const DiaryWaterItem(this.entry);
+  final WaterRecord entry;
+  @override
+  DateTime get at => entry.at;
+  @override
+  int get _kindOrder => 2;
+}
+
+final class DiaryWorkoutItem extends DiaryItem {
+  const DiaryWorkoutItem(this.entry);
+  final WorkoutRecord entry;
+  @override
+  DateTime get at => entry.startAt;
+  @override
+  int get _kindOrder => 3;
+}
 
 class DiaryViewModel extends ChangeNotifier {
   DiaryViewModel({
@@ -103,6 +153,42 @@ class DiaryViewModel extends ChangeNotifier {
     for (final w in _data.workouts)
       if (!_hiddenWorkouts.contains(w.id)) w,
   ];
+
+  bool? _sortOverride;
+
+  /// Đang xếp theo giờ (đặc tả diary-sort); mặc định theo bữa.
+  bool get sortByTime => _sortOverride ?? (_settings?.value.uiState[UiStateKeys.diarySort] == 'time');
+
+  /// Đổi cách xếp: đổi ngay trên màn và nhớ cho lần sau; ghi lỗi thì vẫn giữ trong phiên này.
+  Future<void> setSortByTime(bool byTime) async {
+    if (byTime == sortByTime) return;
+    _sortOverride = byTime;
+    notifyListeners();
+    await _settingsRepo.setDiarySort(byTime: byTime);
+  }
+
+  /// Các mục đang hiện theo bộ lọc, xếp theo giờ tăng dần; cùng giờ thì món, bổ sung, nước, buổi tập, rồi theo thứ
+  /// tự ghi.
+  List<DiaryItem> timeline({required bool food, required bool supplement, required bool water, required bool workout}) {
+    final items = <DiaryItem>[
+      if (food)
+        for (final f in foods) DiaryFoodItem(f),
+      if (supplement)
+        for (final d in doses) DiaryDoseItem(d),
+      if (water)
+        for (final w in waters) DiaryWaterItem(w),
+      if (workout)
+        for (final w in workouts) DiaryWorkoutItem(w),
+    ];
+    final indexed = [for (var i = 0; i < items.length; i++) (i, items[i])];
+    indexed.sort((a, b) {
+      final c = a.$2.at.compareTo(b.$2.at);
+      if (c != 0) return c;
+      final k = a.$2._kindOrder.compareTo(b.$2._kindOrder);
+      return k != 0 ? k : a.$1.compareTo(b.$1);
+    });
+    return [for (final (_, it) in indexed) it];
+  }
 
   /// ViewModel của màn Sửa món (màn hủy khi đóng).
   EditFoodViewModel createEditFood(FoodEntry entry) =>

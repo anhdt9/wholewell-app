@@ -1,6 +1,6 @@
 # Thiết kế UX: Nhật ký xếp theo giờ, và sửa chữ khẩu phần thừa số
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/diary-sort.md](../specs/diary-sort.md)
 
 ## Luồng người dùng

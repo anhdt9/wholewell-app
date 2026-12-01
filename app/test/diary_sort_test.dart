@@ -1,0 +1,204 @@
+// Nhật ký xếp theo giờ, và sửa chữ khẩu phần thừa số (docs/specs/diary-sort.md).
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/domain/portion_label.dart';
+import 'package:wholewell/ui/common/common_widgets.dart';
+
+import 'helpers/pump_app.dart';
+
+Future<AppBootstrap> _state(ReferencePack pack) async {
+  final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+  await state.start();
+  await state.completeFirstConsent(ageYears: 30, caution: false);
+  await state.saveOnboardingBodyProfile(
+    const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.active),
+  );
+  return state;
+}
+
+DateTime _at(AppBootstrap s, int h, int m) => DateTime(s.day.year, s.day.month, s.day.day, h, m);
+
+Future<void> _food(AppBootstrap s, String name, DateTime at, Meal meal, String unit) => s.journal.addFood(
+  FoodEntryInput(
+    at: at,
+    meal: meal,
+    name: name,
+    portionUnit: unit,
+    portionQty: 1,
+    addedSugarKnown: true,
+    packVersion: s.pack.version,
+    lines: const [
+      IntakeLine(nutrientId: 'energyKcal', source: IntakeSource.food, amounts: {'energyKcal': 100}),
+    ],
+  ),
+);
+
+/// Món 07:00 và 12:00, bổ sung 07:30, nước 08:05, buổi tập 17:00.
+Future<void> _seed(AppBootstrap s) async {
+  await _food(s, 'Rau luộc', _at(s, 7, 0), Meal.breakfast, '1 (cup)');
+  await _food(s, 'Phở bò', _at(s, 12, 0), Meal.lunch, 'Tô');
+  await s.journal.recordDose(
+    DoseInput(
+      at: _at(s, 7, 30),
+      name: 'Viên kẽm',
+      kind: DoseKind.oneOff,
+      servings: 1,
+      packVersion: s.pack.version,
+      lines: const [
+        IntakeLine(nutrientId: 'zinc', source: IntakeSource.supplement, amounts: {'zinc': 10}),
+      ],
+    ),
+  );
+  await s.journal.addWater(_at(s, 8, 5), 250);
+  await s.journal.addWorkout(_at(s, 17, 0), const WorkoutEntry(activityCode: '17190', minutes: 30));
+}
+
+Finder get _sortButton => find.byIcon(LucideIcons.arrowDownUp);
+
+Future<void> _openDiary(WidgetTester tester) async {
+  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Nhật ký')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _chooseSort(WidgetTester tester, String label) async {
+  await tester.tap(_sortButton);
+  await tester.pumpAndSettle();
+  await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text(label)));
+  await tester.pumpAndSettle();
+}
+
+List<String> _rowTitles(WidgetTester tester, List<String> titles) {
+  final found = [for (final t in titles) (t, tester.getTopLeft(find.text(t)).dy)]..sort((a, b) => a.$2.compareTo(b.$2));
+  return [for (final f in found) f.$1];
+}
+
+void main() {
+  final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
+
+  group('B. chữ khẩu phần', () {
+    test('tên khẩu phần bắt đầu bằng số thì có dấu ×', () {
+      expect(portionLabel('1', '1 (cup)'), '1 × 1 (cup)');
+      expect(portionLabel('2', '2 tablespoon'), '2 × 2 tablespoon');
+      expect(portionLabel('1', 'Tô'), '1 Tô');
+      expect(portionLabel('150', 'Gram'), '150 Gram');
+      expect(portionLabel('1', ' 5 tomatoes'), '1 ×  5 tomatoes');
+    });
+
+    testWidgets('Nhật ký: "1 × 1 (cup) · bữa sáng" và "1 Tô · bữa trưa"', (tester) async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _seed(state);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await _openDiary(tester);
+      expect(find.text('1 × 1 (cup) · bữa sáng'), findsOneWidget);
+      expect(find.text('1 Tô · bữa trưa'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('A. xếp theo giờ', () {
+    testWidgets('chip một hàng, nút sắp xếp 48 dp; Theo giờ xếp đúng thứ tự, không tiêu đề nhóm; nhớ lựa chọn', (
+      tester,
+    ) async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _seed(state);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await _openDiary(tester);
+
+      // Mọi chip cùng một hàng.
+      final chipYs = {for (final e in find.byType(ChoiceChip).evaluate()) tester.getCenter(find.byWidget(e.widget)).dy};
+      expect(chipYs, hasLength(1));
+      final btn = tester.getSize(find.ancestor(of: _sortButton, matching: find.byType(IconButton)));
+      expect(btn.width, greaterThanOrEqualTo(48));
+      expect(find.text('Bữa sáng'), findsOneWidget, reason: 'mặc định theo bữa');
+
+      await _chooseSort(tester, 'Theo giờ');
+      expect(find.text('Bữa sáng'), findsNothing);
+      expect(find.text('Buổi tập'), findsOneWidget, reason: 'chỉ còn chip Buổi tập, không tiêu đề nhóm');
+      expect(_rowTitles(tester, ['Rau luộc', 'Viên kẽm', '250 ml', 'Phở bò']), [
+        'Rau luộc',
+        'Viên kẽm',
+        '250 ml',
+        'Phở bò',
+      ]);
+      final iconBtn = tester.widget<IconButton>(find.ancestor(of: _sortButton, matching: find.byType(IconButton)));
+      expect(iconBtn.style, isNotNull, reason: 'nút tô màu nhấn khi theo giờ');
+      expect(await state.journal.getUiState('diary_sort'), 'time');
+
+      // Lọc Món ăn + Theo giờ: chỉ món, không chia bữa.
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Món ăn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Rau luộc'), findsOneWidget);
+      expect(find.text('Phở bò'), findsOneWidget);
+      expect(find.text('Viên kẽm'), findsNothing);
+      expect(find.text('Bữa trưa'), findsNothing);
+
+      // Dựng lại app: vẫn theo giờ.
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await _openDiary(tester);
+      expect(find.text('Bữa sáng'), findsNothing);
+
+      await _chooseSort(tester, 'Theo bữa');
+      expect(find.text('Bữa sáng'), findsOneWidget);
+      expect(await state.journal.getUiState('diary_sort'), 'meal');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Theo giờ: chạm dòng mở màn sửa; vuốt xóa lần uống vẫn được', (tester) async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _seed(state);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await _openDiary(tester);
+      await _chooseSort(tester, 'Theo giờ');
+
+      await tester.drag(find.text('Viên kẽm'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Xóa').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Viên kẽm'), findsNothing);
+      expect((await state.dayData()).doses, isEmpty);
+
+      await tester.tap(find.text('250 ml'));
+      await tester.pumpAndSettle();
+      expect(find.text('Phở bò'), findsNothing, reason: 'đã mở màn sửa nước');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Theo giờ, không có mục: câu trống', (tester) async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await _openDiary(tester);
+      await _chooseSort(tester, 'Theo giờ');
+      expect(find.text('Chưa ghi gì trong ngày này.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('rộng 360 dp, cỡ chữ 200%: không tràn', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _seed(state);
+      await pumpWholeWellApp(tester, state, textScale: 2);
+      await tester.pumpAndSettle();
+      await _openDiary(tester);
+      expect(tester.takeException(), isNull);
+      await _chooseSort(tester, 'Theo giờ');
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
