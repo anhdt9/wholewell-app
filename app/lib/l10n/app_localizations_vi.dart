@@ -2732,16 +2732,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleNoteShowLess => 'Thu gọn';
 
   @override
-  String diarySortTooltip(String mode) {
-    return 'Sắp xếp: $mode';
-  }
-
-  @override
-  String get diarySortByMeal => 'Theo bữa';
-
-  @override
-  String get diarySortByTime => 'Theo giờ';
-
-  @override
   String get diaryTimelineEmpty => 'Chưa ghi gì trong ngày này.';
+
+  @override
+  String get diarySortTimeOff => 'Đang xếp theo bữa. Chạm để xếp theo giờ';
+
+  @override
+  String get diarySortTimeOn => 'Đang xếp theo giờ. Chạm để xếp theo bữa';
 }

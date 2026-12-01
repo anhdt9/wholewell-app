@@ -7,9 +7,8 @@ Trạng thái: Đã duyệt
 
 ```mermaid
 flowchart LR
-  A[Tab Nhật ký] -- chạm ⇅ --> B[Menu dưới nút: Theo bữa / Theo giờ]
-  B -- Theo giờ --> C[Một danh sách theo giờ; ⇅ tô màu]
-  B -- Theo bữa --> A
+  A[Tab Nhật ký, Theo bữa] -- chạm ⇅ --> C[Theo giờ: một danh sách; ⇅ tô màu]
+  C -- chạm ⇅ --> A
   C -- chạm dòng --> D[Màn sửa của mục đó, như cũ]
 ```
 
@@ -18,7 +17,6 @@ flowchart LR
 | Màn | Mục đích | Vào từ | Ra tới |
 |---|---|---|---|
 | Tab Nhật ký | Xem các mục của ngày theo bữa hoặc theo giờ | Thanh dưới | Màn sửa từng mục |
-| Menu cách xếp (bật ra dưới nút ⇅) | Chọn Theo bữa / Theo giờ | Nút ⇅ | Tab Nhật ký |
 
 ## Wireframe
 
@@ -63,17 +61,10 @@ flowchart LR
 
 - Một thẻ liền, không tiêu đề nhóm. Mỗi dòng y như ở "Theo bữa" (chạm sửa, vuốt xóa ở lần uống và buổi tập).
 
-### Menu cách xếp (bật ra ngay dưới nút ⇅)
+### Nút ⇅ (bật/tắt)
 
-```
-│ [✓ Tất cả] [Món ăn] [Bổ sung] [Nư…  │  ⇅  │
-│                          ┌────────────────┐│
-│                          │ ✓ Theo bữa     ││  ← menu canh lề phải theo nút, ngay dưới nút
-│                          │   Theo giờ     ││
-│                          └────────────────┘│
-```
-
-- Menu bật ra tại chỗ nút ⇅ (không phải bảng ở đáy màn; chủ dự án góp ý 01/12/2026). Chọn một mục: menu đóng, danh sách đổi ngay, app nhớ cho lần sau. Chạm ra ngoài: đóng, không đổi.
+- Chạm là đổi ngay Theo bữa ⇄ Theo giờ, không menu, không bảng (chủ dự án góp ý 01/12/2026). App nhớ cho lần sau.
+- Tắt (Theo bữa): icon xám, không nền. Bật (Theo giờ): nền màu nhấn.
 
 ## Trạng thái
 
@@ -86,14 +77,13 @@ flowchart LR
 
 | Vị trí | Chữ hiển thị |
 |---|---|
-| Nhãn trợ năng nút ⇅ | Sắp xếp: {Theo bữa / Theo giờ} |
-| Mục menu | Theo bữa / Theo giờ |
+| Nhãn trợ năng nút ⇅ | Đang xếp theo bữa. Chạm để xếp theo giờ / Đang xếp theo giờ. Chạm để xếp theo bữa |
 | Trống, Theo giờ | Chưa ghi gì trong ngày này. |
 | Khẩu phần có số ở đầu | {số phần} × {tên khẩu phần} |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
-- [x] Tối đa 3 lần chạm cho thao tác chính (2 lần: ⇅, chọn)
+- [x] Tối đa 3 lần chạm cho thao tác chính (1 lần: ⇅)
 - [x] Cỡ chữ 200%, vùng chạm 48 dp
 - [x] Ẩn số calo được tôn trọng (dòng giữ như cũ)
 - [x] Không quảng cáo

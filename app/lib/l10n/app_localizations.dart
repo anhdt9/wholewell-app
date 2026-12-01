@@ -4798,29 +4798,23 @@ abstract class AppLocalizations {
   /// **'Thu gọn'**
   String get scheduleNoteShowLess;
 
-  /// Nhật ký: nhãn nút sắp xếp kèm cách đang dùng (đặc tả diary-sort).
-  ///
-  /// In vi, this message translates to:
-  /// **'Sắp xếp: {mode}'**
-  String diarySortTooltip(String mode);
-
-  /// Nhật ký: xếp theo bữa (mặc định).
-  ///
-  /// In vi, this message translates to:
-  /// **'Theo bữa'**
-  String get diarySortByMeal;
-
-  /// Nhật ký: mọi mục xếp theo giờ, sớm trước.
-  ///
-  /// In vi, this message translates to:
-  /// **'Theo giờ'**
-  String get diarySortByTime;
-
   /// Nhật ký, xếp theo giờ: không có mục nào theo bộ lọc.
   ///
   /// In vi, this message translates to:
   /// **'Chưa ghi gì trong ngày này.'**
   String get diaryTimelineEmpty;
+
+  /// Nhật ký: nhãn nút xếp khi đang theo bữa (đặc tả diary-sort).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xếp theo bữa. Chạm để xếp theo giờ'**
+  String get diarySortTimeOff;
+
+  /// Nhật ký: nhãn nút xếp khi đang theo giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xếp theo giờ. Chạm để xếp theo bữa'**
+  String get diarySortTimeOn;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

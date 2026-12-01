@@ -26,11 +26,7 @@ Thứ tự MVP: mục 81 trong docs/status.md
 ### A. Xếp theo giờ
 
 - **Hàng lọc:** các chip lọc (Tất cả, Món ăn, Bổ sung, Nước, Buổi tập) thành **một hàng cuộn ngang** (hiện xuống 2 hàng). Nút **⇅** (`LucideIcons.arrowDownUp`, vùng chạm 48 dp) đứng yên ở lề phải hàng, không cuộn theo.
-- **Chạm ⇅:** menu bật ra ngay dưới nút (`PopupMenuButton`, canh theo nút; không dùng bảng ở đáy màn, chủ dự án góp ý 01/12/2026), hai mục, mục đang dùng có dấu ✓:
-  - "Theo bữa" (mặc định, như hiện nay);
-  - "Theo giờ" (sớm trước).
-
-  Đang ở "Theo giờ" thì nút ⇅ tô màu nhấn (nền `secondaryContainer`) để biết đang khác mặc định.
+- **Chạm ⇅:** nút bật/tắt hai trạng thái, chạm là đổi ngay giữa "Theo bữa" (mặc định, như hiện nay) và "Theo giờ" (sớm trước); không menu, không bảng (chủ dự án góp ý 01/12/2026). Đang "Theo giờ" thì nút tô màu nhấn (nền `secondaryContainer`). Nhãn trợ năng: "Đang xếp theo bữa. Chạm để xếp theo giờ" / "Đang xếp theo giờ. Chạm để xếp theo bữa".
 - **Chế độ "Theo giờ":** một danh sách liền (một thẻ), mọi mục đang hiện theo bộ lọc, xếp theo giờ tăng dần (món: giờ ghi; bổ sung: giờ uống; nước: giờ ghi; buổi tập: giờ bắt đầu). Cùng giờ thì theo thứ tự món, bổ sung, nước, buổi tập, rồi theo thứ tự ghi.
   - Mỗi dòng giữ nguyên như ở chế độ "Theo bữa": icon, chữ, giờ, kcal, chạm để sửa, vuốt để xóa (ở loại đang vuốt được).
   - Không có tiêu đề nhóm (Món ăn, Bữa sáng…). Dòng món vẫn ghi bữa trong dòng phụ ("… · bữa sáng").

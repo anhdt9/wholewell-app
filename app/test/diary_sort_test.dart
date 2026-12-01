@@ -65,10 +65,9 @@ Future<void> _openDiary(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _chooseSort(WidgetTester tester, String label) async {
+/// Chạm nút xếp: đổi qua lại Theo bữa / Theo giờ, không menu.
+Future<void> _toggleSort(WidgetTester tester) async {
   await tester.tap(_sortButton);
-  await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(CheckedPopupMenuItem<bool>, label));
   await tester.pumpAndSettle();
 }
 
@@ -120,16 +119,11 @@ void main() {
       expect(btn.width, greaterThanOrEqualTo(48));
       expect(find.text('Bữa sáng'), findsOneWidget, reason: 'mặc định theo bữa');
 
-      // Menu bật ra ngay dưới nút sắp xếp, không phải bảng ở đáy màn.
-      await tester.tap(_sortButton);
-      await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsNothing);
-      final item = find.widgetWithText(CheckedPopupMenuItem<bool>, 'Theo giờ');
-      final btnRect = tester.getRect(find.byType(PopupMenuButton<bool>));
-      expect(tester.getTopLeft(item).dy, lessThan(btnRect.bottom + 120), reason: 'menu sát dưới nút');
-      expect(tester.getRect(item).right, closeTo(btnRect.right, 24), reason: 'menu canh theo nút');
-      await tester.tap(item);
-      await tester.pumpAndSettle();
+      expect(find.byTooltip('Đang xếp theo bữa. Chạm để xếp theo giờ'), findsOneWidget);
+      await _toggleSort(tester);
+      expect(find.byType(BottomSheet), findsNothing, reason: 'không bảng, không menu');
+      expect(find.byType(PopupMenuItem<bool>), findsNothing);
+      expect(find.byTooltip('Đang xếp theo giờ. Chạm để xếp theo bữa'), findsOneWidget);
       expect(find.text('Bữa sáng'), findsNothing);
       expect(find.text('Buổi tập'), findsOneWidget, reason: 'chỉ còn chip Buổi tập, không tiêu đề nhóm');
       expect(_rowTitles(tester, ['Rau luộc', 'Viên kẽm', '250 ml', 'Phở bò']), [
@@ -138,8 +132,9 @@ void main() {
         '250 ml',
         'Phở bò',
       ]);
-      final menu = tester.widget<PopupMenuButton<bool>>(find.byType(PopupMenuButton<bool>));
-      expect(menu.style?.backgroundColor?.resolve({}), isNotNull, reason: 'nút tô màu nhấn khi theo giờ');
+      final toggle = tester.widget<IconButton>(find.ancestor(of: _sortButton, matching: find.byType(IconButton)));
+      expect(toggle.isSelected, isTrue);
+      expect(toggle.style?.backgroundColor?.resolve({}), isNotNull, reason: 'nút tô màu nhấn khi theo giờ');
       expect(await state.journal.getUiState('diary_sort'), 'time');
 
       // Lọc Món ăn + Theo giờ: chỉ món, không chia bữa.
@@ -156,7 +151,7 @@ void main() {
       await _openDiary(tester);
       expect(find.text('Bữa sáng'), findsNothing);
 
-      await _chooseSort(tester, 'Theo bữa');
+      await _toggleSort(tester);
       expect(find.text('Bữa sáng'), findsOneWidget);
       expect(await state.journal.getUiState('diary_sort'), 'meal');
       expect(tester.takeException(), isNull);
@@ -169,7 +164,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
       await _openDiary(tester);
-      await _chooseSort(tester, 'Theo giờ');
+      await _toggleSort(tester);
 
       await tester.drag(find.text('Viên kẽm'), const Offset(-500, 0));
       await tester.pumpAndSettle();
@@ -190,7 +185,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
       await _openDiary(tester);
-      await _chooseSort(tester, 'Theo giờ');
+      await _toggleSort(tester);
       expect(find.text('Chưa ghi gì trong ngày này.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -206,7 +201,7 @@ void main() {
       await tester.pumpAndSettle();
       await _openDiary(tester);
       expect(tester.takeException(), isNull);
-      await _chooseSort(tester, 'Theo giờ');
+      await _toggleSort(tester);
       expect(tester.takeException(), isNull);
     });
   });

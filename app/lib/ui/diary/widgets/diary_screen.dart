@@ -213,23 +213,17 @@ class _DiaryScreenState extends State<DiaryScreen> {
           ),
         ),
         const SizedBox(width: AppSpacing.xs),
-        // Menu bật ra ngay dưới nút (chủ dự án góp ý 01/12/2026), mục đang dùng có dấu ✓.
-        PopupMenuButton<bool>(
-          tooltip: l10n.diarySortTooltip(byTime ? l10n.diarySortByTime : l10n.diarySortByMeal),
-          position: PopupMenuPosition.under,
-          constraints: const BoxConstraints(minWidth: 160),
+        // Nút bật/tắt hai trạng thái, chạm là đổi; không menu (chủ dự án góp ý 01/12/2026). Bật (theo giờ): nền màu nhấn.
+        IconButton(
+          tooltip: byTime ? l10n.diarySortTimeOn : l10n.diarySortTimeOff,
+          isSelected: byTime,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           style: IconButton.styleFrom(
-            minimumSize: const Size(48, 48),
             backgroundColor: byTime ? cs.secondaryContainer : null,
+            foregroundColor: byTime ? cs.onSecondaryContainer : cs.onSurfaceVariant,
           ),
-          iconColor: byTime ? cs.onSecondaryContainer : cs.onSurfaceVariant,
           icon: const Icon(LucideIcons.arrowDownUp),
-          initialValue: byTime,
-          onSelected: (v) => unawaited(vm.setSortByTime(v)),
-          itemBuilder: (ctx) => [
-            CheckedPopupMenuItem(value: false, checked: !byTime, child: Text(l10n.diarySortByMeal)),
-            CheckedPopupMenuItem(value: true, checked: byTime, child: Text(l10n.diarySortByTime)),
-          ],
+          onPressed: () => unawaited(vm.setSortByTime(!byTime)),
         ),
       ],
     );
