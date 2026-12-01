@@ -8,6 +8,7 @@ Thứ tự MVP: mục 81 trong docs/status.md
 
 - **A.** Tab Nhật ký xem được mọi mục của ngày theo thứ tự giờ (món, bổ sung, nước, buổi tập xen nhau), ngoài cách xem theo bữa như hiện nay. Chủ dự án yêu cầu 01/12/2026.
 - **B.** Sửa chữ khẩu phần bị thừa số, vd. "1 1 (cup)", "1 2 tablespoon".
+- **C.** Tab Hôm nay, thẻ Vitamin và khoáng chất: chip lọc (Tất cả, Có bổ sung, Dưới mức khuyến nghị, Vượt giới hạn an toàn) thành một hàng cuộn ngang như Nhật ký (chủ dự án yêu cầu 01/12/2026). Kèm sửa lỗi có sẵn: chữ trạng thái bảng đạm, béo, carb ("Trong khoảng") tràn 11 px ở màn rộng 360 dp, nay xuống dòng.
 
 ## Người dùng và tình huống
 
@@ -56,6 +57,7 @@ Thứ tự MVP: mục 81 trong docs/status.md
 - [x] Đóng mở lại app (dựng lại màn): vẫn "Theo giờ"; ⇅ tô màu nhấn.
 - [x] Món USDA "1 (cup)", 1 phần: "1 × 1 (cup) · bữa sáng"; món "Tô": "1 Tô · bữa sáng"; câu "Đã ghi …" cùng cách ghi.
 - [x] Cỡ chữ 200%, rộng 360 dp: không tràn.
+- [x] C: Hôm nay rộng 360 dp: chip lọc vi chất một hàng, chọn được chip cuối; bảng đạm, béo, carb không tràn.
 
 ## Ngoài phạm vi
 

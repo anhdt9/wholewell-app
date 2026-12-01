@@ -205,4 +205,32 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  testWidgets('C. Hôm nay: chip lọc vi chất một hàng cuộn ngang (rộng 360 dp); chọn chip cuối vẫn được', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await _seed(state);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    final all = find.widgetWithText(ChoiceChip, 'Tất cả');
+    await tester.scrollUntilVisible(all, 300, scrollable: find.byType(Scrollable).first);
+    final chips = find.ancestor(of: all, matching: find.byType(Row)).first;
+    final ys = {
+      for (final e in find.descendant(of: chips, matching: find.byType(ChoiceChip)).evaluate())
+        tester.getCenter(find.byWidget(e.widget)).dy,
+    };
+    expect(ys, hasLength(1));
+    final last = find.widgetWithText(ChoiceChip, 'Vượt giới hạn an toàn');
+    await tester.ensureVisible(last);
+    await tester.pumpAndSettle();
+    await tester.tap(last);
+    await tester.pumpAndSettle();
+    expect(tester.widget<ChoiceChip>(last).selected, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -180,35 +180,38 @@ class _TodayScreenState extends State<TodayScreen> {
         const SizedBox(height: AppSpacing.xl),
         Text(l10n.todayNutrientsHeader, style: t.titleMedium),
         const SizedBox(height: AppSpacing.md),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
-          children: [
-            ChoiceChip(
-              label: Text(l10n.todayFilterAll),
-              selected: _nutrientFilter == _NutrientFilter.all,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.all),
-            ),
-            ChoiceChip(
-              label: Text(l10n.todayFilterWithSupplement),
-              selected: _nutrientFilter == _NutrientFilter.withSupplement,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.withSupplement),
-            ),
-            ChoiceChip(
-              label: Text(cl.underTargetFilter),
-              selected: _nutrientFilter == _NutrientFilter.underTarget,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.underTarget),
-            ),
-            ChoiceChip(
-              label: Text(l10n.todayFilterOverLimit),
-              selected: _nutrientFilter == _NutrientFilter.overLimit,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.overLimit),
-            ),
-          ],
+        // Một hàng cuộn ngang như chip lọc ở Nhật ký (đặc tả diary-sort, mục C).
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            spacing: AppSpacing.sm,
+            children: [
+              ChoiceChip(
+                label: Text(l10n.todayFilterAll),
+                selected: _nutrientFilter == _NutrientFilter.all,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.all),
+              ),
+              ChoiceChip(
+                label: Text(l10n.todayFilterWithSupplement),
+                selected: _nutrientFilter == _NutrientFilter.withSupplement,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.withSupplement),
+              ),
+              ChoiceChip(
+                label: Text(cl.underTargetFilter),
+                selected: _nutrientFilter == _NutrientFilter.underTarget,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.underTarget),
+              ),
+              ChoiceChip(
+                label: Text(l10n.todayFilterOverLimit),
+                selected: _nutrientFilter == _NutrientFilter.overLimit,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (_) => setState(() => _nutrientFilter = _NutrientFilter.overLimit),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         const _TwoSegmentLegend(),
@@ -894,9 +897,12 @@ class _MacroStatus extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(width: AppSpacing.xs),
-        Text(
-          _statusText(AppLocalizations.of(context), status),
-          style: t.bodySmall?.copyWith(color: status == RangeStatus.within ? cs.onSurfaceVariant : cs.onSurface),
+        // Màn hẹp (360 dp): chữ xuống dòng thay vì tràn.
+        Flexible(
+          child: Text(
+            _statusText(AppLocalizations.of(context), status),
+            style: t.bodySmall?.copyWith(color: status == RangeStatus.within ? cs.onSurfaceVariant : cs.onSurface),
+          ),
         ),
       ],
     );

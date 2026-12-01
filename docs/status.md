@@ -466,8 +466,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Chuông hiện khi có chất vượt hoặc lưu ý lịch, kể cả đã đọc; huy hiệu chỉ đếm mục chưa đọc. Bảng chuông không có nút "Đã hiểu".
 
 81. **Nhật ký xếp theo giờ, sửa chữ khẩu phần thừa số** (nhánh `feat/diary-sort`; [đặc tả](specs/diary-sort.md), [thiết kế](design/diary-sort.md), chủ dự án duyệt 01/12/2026):
-    - Chip lọc một hàng cuộn ngang; nút ⇅ ở lề phải chọn "Theo bữa" (mặc định) hoặc "Theo giờ" (mọi mục một danh sách, sớm trước, bộ lọc vẫn áp dụng). Nhớ lựa chọn (khóa `diary_sort`).
+    - Chip lọc một hàng cuộn ngang; nút ⇅ bật/tắt "Theo bữa" (mặc định) ⇄ "Theo giờ" (mọi mục một danh sách, sớm trước, bộ lọc vẫn áp dụng). Nhớ lựa chọn (khóa `diary_sort`).
     - Khẩu phần USDA có số ở đầu ghi "1 × 1 (cup)" thay "1 1 (cup)" (Nhật ký, câu "Đã ghi…", món gần đây, Chi tiết chất).
+    - Hôm nay: chip lọc vi chất một hàng cuộn ngang; chữ trạng thái bảng đạm, béo, carb không tràn ở 360 dp.
 
 ## Để sau MVP (giai đoạn 2)
 
