@@ -168,8 +168,10 @@ void main() {
     await tester.tap(find.text('Quét mã vạch'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.'), findsOneWidget);
+    expect(find.text('Hãy chụp bảng thành phần hoặc nhập tay.'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Tìm theo tên sản phẩm'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Tìm theo tên sản phẩm'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Vitamin D3');

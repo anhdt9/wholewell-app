@@ -482,6 +482,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Buổi tập có icon theo nhóm hoạt động (Nhật ký, Ghi buổi tập); bộ Lucide không có hình người chạy nên chạy dùng icon gió.
     - Tôi → Hiển thị: "Đơn vị vitamin D" (µg | IU, mặc định IU, khóa `unit_vitD`); mọi chỗ hiện lượng vitamin D đổi theo (hệ số FDA trong gói); engine vẫn tính theo µg.
 
+84. **Bố cục màn Thêm sản phẩm** (nhánh `feat/scan-screen-layout`; [đặc tả](specs/scan-screen-layout.md), [thiết kế](design/scan-screen-layout.md), chủ dự án duyệt 02/12/2026): ba phần (quét mã; thẻ kết quả gom mã không có, câu báo, nút Quét mã khác; "Cách khác" là một thẻ danh sách có mũi tên thay bốn nút viền); có ảnh thì nút đặc "Đọc thông tin từ {n} ảnh" ở trên. Không đổi hành vi.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

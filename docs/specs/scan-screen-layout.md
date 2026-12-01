@@ -1,6 +1,6 @@
 # Đặc tả: Bố cục màn Thêm sản phẩm
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/scan-screen-layout.md](../design/scan-screen-layout.md)
 Thứ tự MVP: mục 84 trong docs/status.md
 
@@ -36,10 +36,10 @@ Chỉ đổi cách xếp trong `scan_product_screen.dart`, chia ba phần:
 
 ## Tiêu chí đạt
 
-- [ ] Mã không có: một thẻ kết quả có mã, câu hướng dẫn, nút "Quét mã khác"; không còn dòng "Mã vạch đã quét: …" riêng.
-- [ ] Bốn cách thêm khác nằm trong một thẻ danh sách dưới tiêu đề "Cách khác", icon thẳng một lề, có mũi tên ›; bấm mỗi dòng làm đúng việc cũ.
-- [ ] Có ảnh: nút "Đọc thông tin từ {n} ảnh" ở trên "Cách khác".
-- [ ] Cỡ chữ 200%, rộng 360 dp: không tràn (test màn).
+- [x] Mã không có: một thẻ kết quả có mã, câu hướng dẫn, nút "Quét mã khác"; không còn dòng "Mã vạch đã quét: …" riêng.
+- [x] Bốn cách thêm khác nằm trong một thẻ danh sách dưới tiêu đề "Cách khác", icon thẳng một lề, có mũi tên ›; bấm mỗi dòng làm đúng việc cũ.
+- [x] Có ảnh: nút "Đọc thông tin từ {n} ảnh" ở trên "Cách khác".
+- [x] Cỡ chữ 200%, rộng 360 dp: không tràn (test màn).
 
 ## Ngoài phạm vi
 

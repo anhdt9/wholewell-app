@@ -199,65 +199,85 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
 
-  Widget _build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+  /// Trạng thái là lỗi (chữ màu lỗi trong thẻ kết quả).
+  bool get _statusIsError => switch (_vm.status) {
+    ScanStatus.lookupFailed ||
+    ScanStatus.cameraDenied ||
+    ScanStatus.pickFailed ||
+    ScanStatus.ocrError ||
+    ScanStatus.readFailed => true,
+    _ => false,
+  };
+
+  /// Thẻ kết quả quét (đặc tả scan-screen-layout): mã không có, câu báo, đang xử lý, nút Quét mã khác. null khi không
+  /// có gì để báo.
+  Widget? _resultCard(BuildContext context, AppLocalizations l10n) {
     final vm = _vm;
     final busy = vm.busy;
-    final images = vm.imagePaths;
-    final status = _statusText(l10n);
-    final livePreview = widget.livePreview;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.supplementsAddProduct)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+    final code = vm.barcode;
+    final notFound = code != null && vm.status == ScanStatus.notInLibrary;
+    final status = notFound ? null : _statusText(l10n);
+    if (code == null && status == null && !busy) return null;
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final grey = t.bodyMedium?.copyWith(color: cs.onSurfaceVariant);
+    return SurfaceCard(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (vm.hasScanButton)
-            OutlinedButton.icon(
-              onPressed: busy ? null : () async => _handleLookup(await vm.scanOnce()),
-              icon: const Icon(LucideIcons.scanBarcode),
-              label: Text(l10n.scanBarcodeButton),
-            )
-          else if (livePreview != null && vm.hasLivePreview && !vm.scannerPaused) ...[
-            SizedBox(
-              height: 180,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: livePreview(
-                  onCode: (raw) {
-                    final code = vm.takeLiveCode(raw, routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true);
-                    if (code != null) unawaited(vm.lookupBarcode(code).then(_handleLookup));
-                  },
-                  onError: (context, error) => _LivePreviewErrorView(error: error, onOpenSettings: vm.openAppSettings),
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(
+                    _statusIsError ? LucideIcons.circleAlert : LucideIcons.info,
+                    size: 20,
+                    color: _statusIsError ? cs.error : cs.onSurfaceVariant,
+                  ),
                 ),
-              ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (code != null) Text(l10n.scanNotInLibraryCode(code), style: t.bodyMedium),
+                      if (notFound) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(l10n.scanNotInLibraryHint, style: grey),
+                      ],
+                      if (status != null) ...[
+                        if (code != null) const SizedBox(height: AppSpacing.xs),
+                        Text(status, style: _statusIsError ? t.bodyMedium?.copyWith(color: cs.error) : t.bodyMedium),
+                      ],
+                      if (busy)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                          child: LinearProgressIndicator(),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(l10n.scanHint, textAlign: TextAlign.center),
-          ] else
-            SizedBox(
-              height: 110,
-              child: SurfaceCard(
-                color: Colors.transparent,
-                child: Center(child: Text(l10n.scanHint, textAlign: TextAlign.center)),
-              ),
-            ),
-          const SizedBox(height: 12),
-          if (vm.dsldPreparing) ...[
-            Text(l10n.dsldPreparing),
-            const SizedBox(height: 6),
-            const LinearProgressIndicator(),
-            const SizedBox(height: 12),
-          ] else if (vm.dsldBroken) ...[
-            Text(l10n.dsldUnavailable),
-            const SizedBox(height: 12),
-          ],
-          if (vm.barcode != null) ...[
-            Text(l10n.scanHeldBarcode(vm.barcode!)),
-            // Mã không có trong dữ liệu: quét lại ngay mã khác (đặc tả ui-batch-3, mục A).
-            if (images.isEmpty)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
+          ),
+          // Wrap: cỡ chữ lớn thì nút xuống dòng thay vì tràn.
+          Wrap(
+            alignment: WrapAlignment.end,
+            children: [
+              if (vm.cameraDenied)
+                TextButton.icon(
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  onPressed: vm.openAppSettings,
+                  icon: const Icon(LucideIcons.settings),
+                  label: Text(l10n.openSettingsAction),
+                ),
+              // Mã không có trong dữ liệu: quét lại ngay mã khác (đặc tả ui-batch-3, mục A).
+              if (code != null && vm.imagePaths.isEmpty)
+                TextButton.icon(
                   style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                   onPressed: busy
                       ? null
@@ -268,12 +288,97 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                   icon: const Icon(LucideIcons.refreshCw),
                   label: Text(l10n.scanRescan),
                 ),
+            ],
+          ),
+          if (!vm.cameraDenied && (code == null || vm.imagePaths.isNotEmpty)) const SizedBox(height: AppSpacing.sm),
+        ],
+      ),
+    );
+  }
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final vm = _vm;
+    final busy = vm.busy;
+    final images = vm.imagePaths;
+    final livePreview = widget.livePreview;
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final ww = context.wwColors;
+    final hintStyle = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    final result = _resultCard(context, l10n);
+
+    Widget option(IconData icon, String label, VoidCallback onTap) => ListTile(
+      minTileHeight: 56,
+      enabled: !busy,
+      leading: Icon(icon),
+      title: Text(label),
+      trailing: const Icon(LucideIcons.chevronRight),
+      onTap: onTap,
+    );
+
+    final options = <Widget>[
+      if (vm.dsldAvailable) option(LucideIcons.search, l10n.scanSearchByName, _openDsldSearch),
+      option(
+        LucideIcons.camera,
+        images.isEmpty ? l10n.scanCapture : l10n.scanCaptureMore,
+        () async => _handleLookup(await vm.addImage(fromCamera: true)),
+      ),
+      option(
+        LucideIcons.image,
+        images.isEmpty ? l10n.scanPickGallery : l10n.scanPickGalleryMore,
+        () async => _handleLookup(await vm.addImage(fromCamera: false)),
+      ),
+      option(LucideIcons.filePenLine, l10n.scanManual, _manual),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.supplementsAddProduct)),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        children: [
+          // 1. Quét mã vạch.
+          if (vm.hasScanButton)
+            OutlinedButton.icon(
+              onPressed: busy ? null : () async => _handleLookup(await vm.scanOnce()),
+              icon: const Icon(LucideIcons.scanBarcode),
+              label: Text(l10n.scanBarcodeButton),
+            )
+          else if (livePreview != null && vm.hasLivePreview && !vm.scannerPaused)
+            SizedBox(
+              height: 180,
+              child: ClipRRect(
+                borderRadius: AppRadius.cardRadius,
+                child: livePreview(
+                  onCode: (raw) {
+                    final code = vm.takeLiveCode(raw, routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true);
+                    if (code != null) unawaited(vm.lookupBarcode(code).then(_handleLookup));
+                  },
+                  onError: (context, error) => _LivePreviewErrorView(error: error, onOpenSettings: vm.openAppSettings),
+                ),
               ),
-            const SizedBox(height: 8),
+            )
+          else
+            SizedBox(
+              height: 110,
+              child: SurfaceCard(
+                color: Colors.transparent,
+                child: Center(
+                  child: Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
+                ),
+              ),
+            ),
+          if (!vm.hasScanButton && livePreview != null && vm.hasLivePreview && !vm.scannerPaused) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
           ],
+          // 2. Kết quả quét.
+          if (result != null) ...[const SizedBox(height: AppSpacing.lg), result],
+          // Ảnh đã chọn và nút chính đọc ảnh.
           if (images.isNotEmpty) ...[
-            Text(l10n.scanImagesTitle(images.length), style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.lg),
+            Text(l10n.scanImagesTitle(images.length), style: t.titleSmall),
+            const SizedBox(height: AppSpacing.xs),
             for (var i = 0; i < images.length; i++)
               ListTile(
                 dense: true,
@@ -286,77 +391,45 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                   onPressed: busy ? null : () => vm.removeImage(i),
                 ),
               ),
-            const SizedBox(height: 8),
-          ],
-          if (status != null) ...[
-            Text(
-              status,
-              style: vm.cameraDenied
-                  ? TextStyle(color: Theme.of(context).colorScheme.error)
-                  : Theme.of(context).textTheme.bodyMedium,
-            ),
-            if (vm.cameraDenied) ...[
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: vm.openAppSettings,
-                icon: const Icon(LucideIcons.settings),
-                label: Text(l10n.openSettingsAction),
-              ),
-            ],
-            const SizedBox(height: 12),
-          ],
-          if (busy)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          if (images.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
             FilledButton.icon(
-              style: FilledButton.styleFrom(alignment: Alignment.centerLeft, padding: _actionPadding),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
               onPressed: busy ? null : _analyzeImages,
               icon: const Icon(LucideIcons.scanText),
               label: Text(l10n.scanAnalyze(images.length)),
             ),
-            const SizedBox(height: 8),
           ],
-          if (vm.dsldAvailable) ...[
-            OutlinedButton.icon(
-              style: _outlinedLeft,
-              onPressed: busy ? null : _openDsldSearch,
-              icon: const Icon(LucideIcons.search),
-              label: Text(l10n.scanSearchByName),
+          // 3. Cách khác: một thẻ danh sách (đặc tả scan-screen-layout).
+          const SizedBox(height: AppSpacing.xl),
+          if (vm.dsldPreparing) ...[
+            Text(l10n.dsldPreparing, style: hintStyle),
+            const SizedBox(height: AppSpacing.xs),
+            const LinearProgressIndicator(),
+            const SizedBox(height: AppSpacing.md),
+          ] else if (vm.dsldBroken) ...[
+            Text(l10n.dsldUnavailable, style: hintStyle),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          Text(l10n.scanOtherWays, style: t.titleSmall),
+          const SizedBox(height: AppSpacing.sm),
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (var i = 0; i < options.length; i++) ...[
+                  if (i > 0)
+                    Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg, color: ww.outlineSubtle),
+                  options[i],
+                ],
+              ],
             ),
-            const SizedBox(height: 8),
-          ],
-          OutlinedButton.icon(
-            style: _outlinedLeft,
-            onPressed: busy ? null : () async => _handleLookup(await vm.addImage(fromCamera: true)),
-            icon: const Icon(LucideIcons.camera),
-            label: Text(images.isEmpty ? l10n.scanCapture : l10n.scanCaptureMore),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            style: _outlinedLeft,
-            onPressed: busy ? null : () async => _handleLookup(await vm.addImage(fromCamera: false)),
-            icon: const Icon(LucideIcons.image),
-            label: Text(images.isEmpty ? l10n.scanPickGallery : l10n.scanPickGalleryMore),
-          ),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            style: TextButton.styleFrom(alignment: Alignment.centerLeft, padding: _actionPadding),
-            onPressed: busy ? null : _manual,
-            icon: const Icon(LucideIcons.filePenLine),
-            label: Text(l10n.scanManual),
           ),
         ],
       ),
     );
   }
 }
-
-/// Các nút thao tác rộng hết màn: icon và chữ dồn trái với cùng lề trong, để icon các nút thẳng hàng.
-const _actionPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 12);
-final _outlinedLeft = OutlinedButton.styleFrom(alignment: Alignment.centerLeft, padding: _actionPadding);
 
 /// Thay khung camera khi camera không chạy: chưa có quyền thì kèm nút mở cài đặt (thiết kế label-scan-inventory).
 class _LivePreviewErrorView extends StatelessWidget {

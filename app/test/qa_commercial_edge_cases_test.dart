@@ -277,24 +277,30 @@ void main() {
 
       await pumpApp(tester, state, testScanProductScreen(state));
 
+      await tester.ensureVisible(find.text('Chụp ảnh nhãn (tên, thành phần)'));
+
+      await tester.pumpAndSettle();
+
       await tester.tap(find.text('Chụp ảnh nhãn (tên, thành phần)'));
       await tester.pumpAndSettle();
 
       // Sau lỗi, thông báo lỗi hiển thị và nút không bị khóa kẹt.
       expect(find.text('Chưa chọn hoặc chụp được ảnh. Thử lại.'), findsOneWidget);
-      final cameraBtn = tester.widget<ButtonStyleButton>(
-        find.ancestor(of: find.text('Chụp ảnh nhãn (tên, thành phần)'), matching: find.bySubtype<ButtonStyleButton>()),
+      final cameraRow = tester.widget<ListTile>(
+        find.ancestor(of: find.text('Chụp ảnh nhãn (tên, thành phần)'), matching: find.byType(ListTile)),
       );
-      expect(cameraBtn.onPressed, isNotNull);
+      expect(cameraRow.enabled, isTrue);
 
       // Thử chọn ảnh từ thư viện -> barcode scanner ném lỗi vẫn phục hồi trạng thái _busy.
+      await tester.ensureVisible(find.text('Chọn ảnh từ thư viện'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Chọn ảnh từ thư viện'));
       await tester.pumpAndSettle();
       expect(find.text('Chưa chọn hoặc chụp được ảnh. Thử lại.'), findsOneWidget);
-      final galleryBtn = tester.widget<ButtonStyleButton>(
-        find.ancestor(of: find.text('Chọn ảnh từ thư viện'), matching: find.bySubtype<ButtonStyleButton>()),
+      final galleryRow = tester.widget<ListTile>(
+        find.ancestor(of: find.text('Chọn ảnh từ thư viện'), matching: find.byType(ListTile)),
       );
-      expect(galleryBtn.onPressed, isNotNull);
+      expect(galleryRow.enabled, isTrue);
     });
   });
 }

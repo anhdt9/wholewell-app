@@ -1316,11 +1316,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dsldPreparing => 'Đang chuẩn bị thư viện nhãn (lần đầu)...';
 
   @override
-  String scanHeldBarcode(String barcode) {
-    return 'Mã vạch đã quét: $barcode';
-  }
-
-  @override
   String scanImagesTitle(int count) {
     return 'Ảnh đã chọn ($count)';
   }
@@ -2753,4 +2748,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get meVitaminDUnitIu => 'IU';
+
+  @override
+  String scanNotInLibraryCode(String barcode) {
+    return 'Mã $barcode chưa có trong thư viện nhãn.';
+  }
+
+  @override
+  String get scanNotInLibraryHint => 'Hãy chụp bảng thành phần hoặc nhập tay.';
+
+  @override
+  String get scanOtherWays => 'Cách khác';
 }

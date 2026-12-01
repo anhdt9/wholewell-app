@@ -1,6 +1,6 @@
 # Thiết kế UX: Bố cục màn Thêm sản phẩm
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/scan-screen-layout.md](../specs/scan-screen-layout.md)
 
 ## Luồng người dùng

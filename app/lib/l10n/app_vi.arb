@@ -1977,15 +1977,6 @@
   "@dsldPreparing": {
     "description": "Thêm sản phẩm: thư viện DSLD đang mở lần đầu."
   },
-  "scanHeldBarcode": "Mã vạch đã quét: {barcode}",
-  "@scanHeldBarcode": {
-    "description": "Thêm sản phẩm: mã đang giữ.",
-    "placeholders": {
-      "barcode": {
-        "type": "String"
-      }
-    }
-  },
   "scanImagesTitle": "Ảnh đã chọn ({count})",
   "@scanImagesTitle": {
     "description": "Thêm sản phẩm: nhóm ảnh.",
@@ -4403,5 +4394,22 @@
   "meVitaminDUnitIu": "IU",
   "@meVitaminDUnitIu": {
     "description": "Tôi → Hiển thị: vitamin D theo IU (1 IU = 0,025 mcg)."
+  },
+  "scanNotInLibraryCode": "Mã {barcode} chưa có trong thư viện nhãn.",
+  "@scanNotInLibraryCode": {
+    "description": "Thêm sản phẩm, thẻ kết quả: mã vừa quét không có trong sản phẩm đã lưu và thư viện nhãn (đặc tả scan-screen-layout).",
+    "placeholders": {
+      "barcode": {
+        "type": "String"
+      }
+    }
+  },
+  "scanNotInLibraryHint": "Hãy chụp bảng thành phần hoặc nhập tay.",
+  "@scanNotInLibraryHint": {
+    "description": "Thêm sản phẩm, thẻ kết quả: dòng phụ khi mã không có."
+  },
+  "scanOtherWays": "Cách khác",
+  "@scanOtherWays": {
+    "description": "Thêm sản phẩm: tiêu đề danh sách các cách thêm khác (tìm theo tên, chụp ảnh, chọn ảnh, nhập tay)."
   }
 }

@@ -253,13 +253,19 @@ void main() {
       expect(find.textContaining('8935001122'), findsOneWidget);
 
       // Chụp ảnh bị từ chối quyền camera -> thông báo chuyển sang chọn ảnh thư viện + nút Mở cài đặt.
+      await tester.ensureVisible(find.text('Chụp ảnh nhãn (tên, thành phần)'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Chụp ảnh nhãn (tên, thành phần)'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Chưa có quyền máy ảnh'), findsOneWidget);
       expect(find.text('Mở cài đặt'), findsOneWidget);
 
       // Chọn ảnh từ thư viện -> bấm Đọc thông tin từ 1 ảnh -> mở Xác nhận thành phần.
+      await tester.ensureVisible(find.text('Chọn ảnh từ thư viện'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Chọn ảnh từ thư viện'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Đọc thông tin từ 1 ảnh'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Đọc thông tin từ 1 ảnh'));
       await tester.pumpAndSettle();
@@ -441,7 +447,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thêm sản phẩm'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Chọn ảnh từ thư viện'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Chọn ảnh từ thư viện'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Đọc thông tin từ 1 ảnh'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Đọc thông tin từ 1 ảnh'));
       await tester.pumpAndSettle();
@@ -476,7 +486,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thêm sản phẩm'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Chọn ảnh từ thư viện'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Chọn ảnh từ thư viện'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Đọc thông tin từ 1 ảnh'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Đọc thông tin từ 1 ảnh'));
       await tester.pumpAndSettle();
