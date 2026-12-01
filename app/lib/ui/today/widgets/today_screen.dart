@@ -152,6 +152,7 @@ class _TodayScreenState extends State<TodayScreen> {
           builder: (context, _) => _WaterCard(
             totalMl: vm.waterTotalMl,
             hasEntries: vm.hasWater,
+            referenceLiters: vm.waterReferenceLiters,
             isToday: isToday,
             onOpenLog: () => context.push<void>(AppRoutes.logWater),
           ),
@@ -437,7 +438,16 @@ class _WaterCard extends StatelessWidget {
   final bool isToday;
   final VoidCallback onOpenLog;
 
-  const _WaterCard({required this.totalMl, required this.hasEntries, required this.isToday, required this.onOpenLog});
+  /// Mức tham chiếu tổng nước (L/ngày); null thì không hiện dòng tham chiếu.
+  final double? referenceLiters;
+
+  const _WaterCard({
+    required this.totalMl,
+    required this.hasEntries,
+    required this.isToday,
+    required this.onOpenLog,
+    this.referenceLiters,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -473,6 +483,14 @@ class _WaterCard extends StatelessWidget {
                   ),
                 ),
               ),
+              // Chỉ tham khảo: không thanh, không phần trăm, không so với lượng đã uống (đặc tả water-reference).
+              if (referenceLiters case final l?) ...[
+                const SizedBox(height: 2),
+                Text(
+                  l10n.todayWaterReference(fmt(l)),
+                  style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                ),
+              ],
             ],
           ),
         ),

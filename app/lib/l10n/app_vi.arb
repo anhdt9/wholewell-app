@@ -3303,6 +3303,15 @@
   "@todayAgeBumpedClose": {
     "description": "Hôm nay: đóng dòng nhắc tuổi."
   },
+  "todayWaterReference": "Tham chiếu tổng nước: {liters} L/ngày, gồm cả nước trong thức ăn",
+  "@todayWaterReference": {
+    "description": "Thẻ Nước uống: mức tham chiếu tổng nước theo giới và tuổi; chỉ tham khảo, không so (đặc tả water-reference).",
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
   "todayWaterTitle": "Nước uống",
   "@todayWaterTitle": {
     "description": "Hôm nay: thẻ nước."

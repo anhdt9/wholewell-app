@@ -1,6 +1,6 @@
 # Đặc tả: Mức tham chiếu tổng nước trên thẻ Nước uống
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/water-reference.md](../design/water-reference.md)
 Thứ tự MVP: mục 77 trong docs/status.md
 

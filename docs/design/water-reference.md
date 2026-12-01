@@ -1,6 +1,6 @@
 # Thiết kế UX: Mức tham chiếu tổng nước trên thẻ Nước uống
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/water-reference.md](../specs/water-reference.md)
 
 ## Luồng người dùng

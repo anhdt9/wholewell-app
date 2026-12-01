@@ -106,7 +106,7 @@ Tất cả đóng vào gói dữ liệu có phiên bản đi kèm bản cài, đ
 - **Mục tiêu calo** theo EER; mức vận động người dùng chọn, app gợi ý từ buổi tập 7 ngày theo quy tắc của app (phút tương đương vừa/ngày: ≥30 nhẹ, ≥60 vừa, ≥120 nhiều). Không cộng calo buổi tập vào mục tiêu. Chưa tính cho người dưới 19 tuổi.
 - **Đường bổ sung:** hiện số gam và % năng lượng đã ăn, không có ngưỡng trong ngày; giới hạn 10 g áp cho từng bữa chính; món bữa phụ cách món phụ ngay trước dưới 30 phút thì vào cùng bữa (nối chuỗi, quy tắc của app); quá thì báo ngay. Nguồn: FPED cho món FNDDS, nguyên liệu cho món tự soạn; nhãn chỉ ghi đường tổng thì "chưa rõ".
 - **Vận động** do người dùng tự nhập; kcal ≈ MET × kg × giờ, ghi "khoảng"; không đọc thiết bị đeo, Health Connect, HealthKit.
-- **Nước** chỉ hiện lượng đã uống, không so, vì mức tham chiếu là tổng nước gồm cả nước trong thức ăn ([NAP](https://www.nationalacademies.org/read/10925/chapter/6)).
+- **Nước** hiện lượng đã uống và mức tham chiếu tổng nước theo giới và tuổi, ghi rõ gồm cả nước trong thức ăn; không đặt mục tiêu, không so lượng uống với mức này ([NAP](https://www.nationalacademies.org/read/10925/chapter/6); chủ dự án quyết 01/12/2026, [đặc tả](specs/water-reference.md)).
 
 ### Thực phẩm bổ sung
 

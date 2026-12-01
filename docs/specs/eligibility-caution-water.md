@@ -24,7 +24,7 @@ Hoàn thiện luồng kiểm tra điều kiện và xin đồng ý trước khi 
   - Đổi toàn bộ nhãn chữ `"mức khuyến nghị"` / `"Mục tiêu calo"` sang `"mức tham chiếu"` / `"Mức calo tham chiếu"` theo đúng bảng ở `mvp-overview.md` (giữ nguyên `"ước tính"` / `"mức ước tính"`).
   - Hiện `SafetyNote` nhắc chung (không có nút thu gọn) ở đầu `Hôm nay`; giữ nguyên mọi cảnh báo vượt giới hạn an toàn (`WarningCard`). (Ẩn ODA thuộc giai đoạn 3).
 - **Không hiện tên viết tắt chuẩn (`RDA`, `UL`, `EER`, `AMDR`)** và lời văn đánh giá/kê đơn cho người dùng cuối.
-- **Nước uống không có mục tiêu và không so sánh (`plan.md`):** Chỉ cộng và hiển thị tổng `ml` (và số lần trong `Nhật ký`), không đặt mục tiêu ml/ngày, không có thanh tiến độ hay cảnh báo thiếu nước.
+- **Nước uống không có mục tiêu và không so sánh (`plan.md`):** Chỉ cộng và hiển thị tổng `ml` (và số lần trong `Nhật ký`), không đặt mục tiêu ml/ngày, không có thanh tiến độ hay cảnh báo thiếu nước. *(Từ 01/12/2026 thẻ Nước thêm dòng mức tham chiếu tổng nước, chỉ để tham khảo, vẫn không so sánh: [water-reference.md](water-reference.md).)*
 - **Tuổi tối thiểu MVP (`AGENTS.md`, `status.md`):** Đọc từ `pack.minProfileAge` (`18`). Vì app không lưu ngày sinh, `HealthEngine` đã tự lấy giới hạn an toàn thấp hơn khi ở trong 12 tháng trước mốc đổi nhóm (19, 31, 51, 71); phần app có trách nhiệm tự cộng `1` vào `age_years` sau mỗi 12 tháng kể từ `age_entered_on` và báo cho người dùng trên `Hôm nay`.
 - **An toàn khi nâng cấp `khung-tam-0`:** Không tự động gán đồng ý mới thay người dùng, và không âm thầm xóa dữ liệu cũ của người dùng thử; nếu người dùng từ chối đồng ý mới thì giữ ở màn chặn/xác nhận, chỉ xóa khi người dùng tự chọn xóa.
 
