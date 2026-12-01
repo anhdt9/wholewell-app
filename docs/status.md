@@ -483,6 +483,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Tôi → Hiển thị: "Đơn vị vitamin D" (µg | IU, mặc định IU, khóa `unit_vitD`); mọi chỗ hiện lượng vitamin D đổi theo (hệ số FDA trong gói); engine vẫn tính theo µg.
 
 84. **Bố cục màn Thêm sản phẩm** (nhánh `feat/scan-screen-layout`; [đặc tả](specs/scan-screen-layout.md), [thiết kế](design/scan-screen-layout.md), chủ dự án duyệt 02/12/2026): ba phần (quét mã; thẻ kết quả gom mã không có, câu báo, nút Quét mã khác; "Cách khác" là một thẻ danh sách có mũi tên thay bốn nút viền); có ảnh thì nút đặc "Đọc thông tin từ {n} ảnh" ở trên. Không đổi hành vi.
+85. **Sửa lỗi: đóng trình chụp nhãn vẫn mở camera hệ thống** (nhánh `fix/label-scanner-cancel`; sửa lỗi nhỏ, không cần đặc tả): DocumentScanner báo "Operation cancelled" khi người dùng đóng, code cũ coi là máy không hỗ trợ nên mở tiếp camera của `image_picker`. Nay huỷ (hoặc lỗi sau khi đã mở màn chụp) thì không mở gì thêm; chỉ khi không mở được trình chụp mới dùng camera hệ thống. Test `app/test/data/services/ocr_service_test.dart`.
 
 ## Để sau MVP (giai đoạn 2)
 
