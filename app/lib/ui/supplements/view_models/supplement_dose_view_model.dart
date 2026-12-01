@@ -3,7 +3,12 @@
 ///
 /// Sản phẩm đọc từ `SupplementRepository`, ngày ghi (lần mới) từ `ViewedDayRepository`, ghi qua
 /// `SupplementDoseRepository`, xóa và hoàn tác qua `JournalDayRepository`. Builder của route tạo.
+///
+/// Xem trước giới hạn an toàn (đặc tả alerts-improve-1, mục B): sau mỗi thay đổi (sản phẩm, số khẩu phần, giờ, chất
+/// ghi một lần), chờ 300 ms rồi hỏi repository lần uống này có làm vượt giới hạn không; kết quả trong `ulPreview`.
 library;
+
+import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
@@ -53,6 +58,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
     final d = existing;
     final at = d?.at ?? clock.now();
     _minutes = at.hour * 60 + at.minute;
+    _servingsText = d == null ? '1' : fmt(d.servings);
     _oneOff = d != null && d.productId == null;
     if (d != null && d.productId == null) _lines.addAll(_linesFromDose(d));
     _catalog = supplements.watchCatalog(notifyListeners);
@@ -60,7 +66,12 @@ class SupplementDoseViewModel extends ChangeNotifier {
     if (pid != null) _watchProduct(pid);
     save = Command1(_save);
     delete = Command0(() => _journalDay.deleteDose(existing!.id));
+    if (d == null) _viewedDay.addListener(_schedulePreview);
+    _schedulePreview();
   }
+
+  /// Thời gian chờ sau thay đổi cuối trước khi xem trước giới hạn an toàn.
+  static const previewDelay = Duration(milliseconds: 300);
 
   final SupplementRepository _supplements;
   final SupplementDoseRepository _doses;
@@ -76,8 +87,17 @@ class SupplementDoseViewModel extends ChangeNotifier {
   late final CacheHandle<SupplementCatalog> _catalog;
   CacheHandle<ProductDetail?>? _product;
   late int _minutes;
+  late String _servingsText;
   late bool _oneOff;
   final _lines = <OneOffLine>[];
+  Timer? _previewTimer;
+  int _previewSeq = 0;
+  bool _disposed = false;
+  List<UlFlag> _ulPreview = const [];
+
+  /// Chất sẽ vượt giới hạn an toàn trong ngày nếu lưu lần uống này (rỗng khi không vượt, chưa đủ thông tin hoặc lỗi).
+  /// Đang tính thì giữ kết quả cũ.
+  List<UlFlag> get ulPreview => _ulPreview;
 
   /// Ghi hoặc sửa với số khẩu phần (chữ trong ô) và cách trừ kho khi chỉ còn hộp hết hạn.
   late final Command1<DoseLogOutcome, ({String servingsText, String name, ExpiredBoxChoice expired})> save;
@@ -112,34 +132,101 @@ class SupplementDoseViewModel extends ChangeNotifier {
 
   void _watchProduct(int id) {
     final old = _product;
-    _product = _supplements.watchProduct(id, notifyListeners);
+    _product = _supplements.watchProduct(id, _onProduct);
     old?.cancel();
+  }
+
+  void _onProduct() {
+    notifyListeners();
+    _schedulePreview();
   }
 
   void pickProduct(int productId) {
     _oneOff = false;
     _watchProduct(productId);
     notifyListeners();
+    _schedulePreview();
   }
 
   void startOneOff() {
     _oneOff = true;
     notifyListeners();
+    _schedulePreview();
   }
 
   void setMinutes(int minutes) {
     _minutes = minutes;
     notifyListeners();
+    _schedulePreview();
+  }
+
+  /// Chữ trong ô số khẩu phần đổi (để xem trước giới hạn an toàn).
+  void setServingsText(String text) {
+    if (text == _servingsText) return;
+    _servingsText = text;
+    _schedulePreview();
   }
 
   void addLine(String nutrientId) {
     _lines.add(OneOffLine(nutrientId));
     notifyListeners();
+    _schedulePreview();
   }
 
   void updateLine(OneOffLine line, void Function(OneOffLine) change) {
     change(line);
     notifyListeners();
+    _schedulePreview();
+  }
+
+  void _schedulePreview() {
+    _previewTimer?.cancel();
+    _previewTimer = Timer(previewDelay, () => unawaited(_runPreview()));
+  }
+
+  /// Giờ của lần uống: ngày của lần đang sửa, hoặc ngày đang xem khi ghi mới.
+  DateTime get _at {
+    final day = existing?.at ?? _viewedDay.day;
+    return DateTime(day.year, day.month, day.day, _minutes ~/ 60, _minutes % 60);
+  }
+
+  /// Dòng chất của lần uống theo ô nhập hiện tại; null khi chưa đủ thông tin (chưa chọn sản phẩm, số khẩu phần sai).
+  List<IntakeLine>? _currentLines(String servingsText) {
+    final p = product;
+    if (p != null) {
+      final servings = _parse(servingsText);
+      return servings == null ? null : doseLinesFromIngredients(pack, p.ingredients, servings);
+    }
+    if (!_oneOff) return null;
+    final lines = _oneOffIntakeLines();
+    return lines.isEmpty ? null : lines;
+  }
+
+  Future<void> _runPreview() async {
+    final seq = ++_previewSeq;
+    final lines = _currentLines(_servingsText);
+    List<UlFlag> next;
+    if (lines == null) {
+      next = const [];
+    } else {
+      final res = await _doses.previewUl(at: _at, lines: lines, replacingDoseId: existing?.id);
+      next = switch (res) {
+        Ok(:final value) => value,
+        Err() => const [],
+      };
+    }
+    if (_disposed || seq != _previewSeq) return;
+    if (_sameFlags(next, _ulPreview)) return;
+    _ulPreview = next;
+    notifyListeners();
+  }
+
+  static bool _sameFlags(List<UlFlag> a, List<UlFlag> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].nutrientId != b[i].nutrientId || a[i].amount != b[i].amount || a[i].ul != b[i].ul) return false;
+    }
+    return true;
   }
 
   static double? _parse(String raw) {
@@ -203,8 +290,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
   Future<Result<DoseLogOutcome>> _save(({String servingsText, String name, ExpiredBoxChoice expired}) input) async {
     final error = validate(input.servingsText);
     if (error != null) return Result.error(FormatException(error.name));
-    final day = existing?.at ?? _viewedDay.day;
-    final at = DateTime(day.year, day.month, day.day, _minutes ~/ 60, _minutes % 60);
+    final at = _at;
     final p = product;
     final servings = p == null ? 1.0 : _parse(input.servingsText)!;
     final name = p?.product.name ?? (input.name.trim().isEmpty ? 'Bổ sung' : input.name.trim());
@@ -240,6 +326,9 @@ class SupplementDoseViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _previewTimer?.cancel();
+    if (existing == null) _viewedDay.removeListener(_schedulePreview);
     _catalog.cancel();
     _product?.cancel();
     save.dispose();

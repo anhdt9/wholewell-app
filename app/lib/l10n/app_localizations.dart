@@ -4198,12 +4198,6 @@ abstract class AppLocalizations {
   /// **'ước tính'**
   String get estimateChip;
 
-  /// Hôm nay: lưu ý lịch đã thu gọn.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lưu ý lịch ({count})'**
-  String scheduleNoteCollapsed(int count);
-
   /// Hôm nay: thẻ "Bạn có biết".
   ///
   /// In vi, this message translates to:
@@ -4630,24 +4624,6 @@ abstract class AppLocalizations {
   /// **'Không mở được máy ảnh để quét mã vạch. Bạn vẫn có thể chọn ảnh từ thư viện hoặc nhập tay.'**
   String get scanLiveCameraUnavailable;
 
-  /// Hôm nay, lưu ý lịch: giờ của các lịch liên quan.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lịch lúc {times}'**
-  String scheduleNoteTimes(String times);
-
-  /// Hôm nay, lưu ý lịch: mở đủ các mục.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xem thêm {count} lưu ý'**
-  String scheduleNoteShowMore(int count);
-
-  /// Hôm nay, lưu ý lịch: về một mục.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thu gọn'**
-  String get scheduleNoteShowLess;
-
   /// Vòng năng lượng: phần nạp hơn mục tiêu calo.
   ///
   /// In vi, this message translates to:
@@ -4743,6 +4719,78 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Vượt giới hạn an toàn'**
   String get todayFilterOverLimit;
+
+  /// Cảnh báo vượt giới hạn: lượng từ bổ sung và từ món ăn (đặc tả alerts-improve-1, mục A).
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ bổ sung {supplement} {unit} · từ món ăn {other} {unit}'**
+  String todayUlSplit(String supplement, String other, String unit);
+
+  /// Cảnh báo vượt giới hạn: chất chỉ tính dạng tổng hợp, lượng từ bổ sung và từ thực phẩm tăng cường.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ bổ sung {supplement} {unit} · từ thực phẩm tăng cường {other} {unit}'**
+  String todayUlSplitFortified(String supplement, String other, String unit);
+
+  /// Cảnh báo vượt giới hạn: cả lượng đến từ món ăn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả từ món ăn'**
+  String get todayUlAllFood;
+
+  /// Cảnh báo vượt giới hạn: chất chỉ tính dạng tổng hợp, cả lượng đến từ thực phẩm tăng cường.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả từ thực phẩm tăng cường'**
+  String get todayUlAllFortified;
+
+  /// Cảnh báo vượt giới hạn: cả lượng đến từ bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả từ bổ sung'**
+  String get todayUlAllSupplement;
+
+  /// Cảnh báo vượt giới hạn: câu thay câu khuyên về bổ sung khi không có phần từ bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng này đến từ món ăn trong ngày. Giới hạn an toàn là mức nạp trung bình mỗi ngày, không phải mức cho một bữa.'**
+  String get todayUlFoodAdvice;
+
+  /// Ghi bổ sung: khung báo trước trên nút Lưu (đặc tả alerts-improve-1, mục B).
+  ///
+  /// In vi, this message translates to:
+  /// **'Sau lần này sẽ vượt giới hạn an toàn:'**
+  String get dosePreviewTitle;
+
+  /// Ghi bổ sung, khung báo trước: lượng sau lần uống / giới hạn (đỏ).
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} / {ul} {unit}'**
+  String dosePreviewAmount(String amount, String ul, String unit);
+
+  /// Ghi bổ sung, khung báo trước: phần trăm vượt (đỏ).
+  ///
+  /// In vi, this message translates to:
+  /// **' (vượt {pct}%)'**
+  String dosePreviewOver(int pct);
+
+  /// Lưu ý lịch: sản phẩm (nối bằng ' + ') và giờ của một lần liên quan; các lần nối bằng '; ' (mục C).
+  ///
+  /// In vi, this message translates to:
+  /// **'{products} lúc {time}'**
+  String scheduleNoticeOccurrence(String products, String time);
+
+  /// Lưu ý lịch: tên thay cho sản phẩm không còn trong kho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm đã xóa'**
+  String get scheduleNoticeDeletedProduct;
+
+  /// Hôm nay: dòng lưu ý lịch, chạm mở bảng chuông ở phần lưu ý (mục D).
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lưu ý lịch hôm nay'**
+  String todayNoticeRow(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

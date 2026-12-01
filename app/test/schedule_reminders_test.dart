@@ -151,11 +151,16 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    // Lưu ý lịch quy tắc 1 hiện trên Hôm nay và thu gọn với "Đã hiểu".
+    // Lưu ý lịch quy tắc 1: một dòng trên Hôm nay, mở bảng chuông; "Đã hiểu" trong bảng (alerts-improve-1, mục D).
+    expect(find.text('1 lưu ý lịch hôm nay'), findsOneWidget);
+    await tester.tap(find.text('1 lưu ý lịch hôm nay'));
+    await tester.pumpAndSettle();
     expect(find.text('Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg.'), findsOneWidget);
     await tester.tap(find.text('Đã hiểu'));
     await tester.pumpAndSettle();
-    expect(find.text('Lưu ý lịch (1)'), findsOneWidget);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(find.text('1 lưu ý lịch hôm nay'), findsOneWidget);
 
     // TipCard "Bạn có biết" hiện vì không có cảnh báo vượt UL.
     await tester.scrollUntilVisible(find.text('Bạn có biết'), 300);

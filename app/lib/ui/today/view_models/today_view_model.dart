@@ -27,6 +27,8 @@ import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../schedule/view_models/scheduled_dose_actions.dart';
 
 export '../../../domain/schedule_phase.dart';
+export '../../../domain/use_cases/daily_report_use_case.dart' show UlOtherKind, UlSourceSplit;
+export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice;
 export '../../schedule/view_models/scheduled_dose_actions.dart';
 
 /// Lượng nước mặc định của nút nhanh khi chưa ghi nước lần nào.
@@ -273,6 +275,26 @@ class TodayViewModel extends ChangeNotifier {
   /// Bộ câu nhắc lịch hiện tại đã được thu gọn.
   bool noticesCollapsed(List<ScheduleNotice> notices) =>
       ScheduleSafetyUseCase.signature(notices) == _s.uiState[UiStateKeys.dismissedScheduleNoticeSig];
+
+  DayJournalData? _splitFor;
+  final _splits = <String, UlSourceSplit?>{};
+
+  /// Lượng tính giới hạn của [flag] theo nguồn trong ngày đang xem; null khi không tách (phạm vi chỉ tính bổ sung).
+  UlSourceSplit? ulSourceSplit(UlFlag flag) {
+    final data = _data;
+    if (!identical(data, _splitFor)) {
+      _splitFor = data;
+      _splits.clear();
+    }
+    return _splits.putIfAbsent(flag.nutrientId, () => _reports.ulSourceSplit(data, flag));
+  }
+
+  /// Các lần liên quan của lưu ý [notice]: tên sản phẩm (null khi sản phẩm đã xóa) và giờ (đặc tả alerts-improve-1,
+  /// mục C).
+  List<({List<String?> names, int timeOfDay})> noticeDetail(GroupedScheduleNotice notice) => [
+    for (final o in notice.occurrences)
+      (names: [for (final id in o.productIds) productOf(id)?.name], timeOfDay: o.timeOfDay),
+  ];
 
   /// Câu "Bạn có biết" của ngày; null khi không hiện.
   ScheduleRule? tipRule({required bool hasUlWarnings}) => _safety.tipRule(

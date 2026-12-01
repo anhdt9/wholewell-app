@@ -1,6 +1,6 @@
 # Thiết kế UX: Cải thiện cảnh báo vượt giới hạn và lưu ý lịch, đợt 1
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/alerts-improve-1.md](../specs/alerts-improve-1.md)
 
 ## Luồng người dùng

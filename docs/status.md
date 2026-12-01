@@ -458,6 +458,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Bỏ thao tác chạm tiêu đề "Hôm nay" (today-warnings-and-energy, mục 8).
     - Hạ tầng (cùng PR): CI thử lại tối đa 3 lần khi build hook của sqlite3 không tải được thư viện dựng sẵn từ GitHub (lỗi tạm "618 jwt:expired"), qua `tools/ci/retry_download.sh`; lỗi test thật trả về ngay.
 
+79. **Cải thiện cảnh báo vượt giới hạn và lưu ý lịch, đợt 1** (nhánh `feat/alerts-improve-1`; [đặc tả](specs/alerts-improve-1.md), [thiết kế](design/alerts-improve-1.md), chủ dự án duyệt 01/12/2026):
+    - Thẻ vượt giới hạn và bảng chuông ghi nguồn: "Từ bổ sung {a} · từ món ăn {b}" (hoặc "Tất cả từ món ăn/bổ sung"). Không có phần từ bổ sung thì câu khuyên đổi thành câu về món ăn và định nghĩa giới hạn an toàn. Chất chỉ tính bổ sung (magie) không tách.
+    - Ghi bổ sung, Sửa lần uống: khung hổ phách trên nút Lưu báo trước chất sẽ vượt nếu lưu (chờ 300 ms sau thay đổi cuối); vẫn lưu được.
+    - Lưu ý lịch ghi tên sản phẩm: "Canxi Carbonat 600 + Sắt 18 lúc 07:15".
+    - Tab Hôm nay: thẻ Lưu ý lịch thành một dòng "{n} lưu ý lịch hôm nay ›", mở bảng chuông ở phần lưu ý; "Đã hiểu" chuyển vào bảng. Bỏ `CollapsibleScheduleNote`.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

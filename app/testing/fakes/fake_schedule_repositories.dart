@@ -3,7 +3,7 @@ library;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:health_engine/health_engine.dart' show IntakeLine;
+import 'package:health_engine/health_engine.dart' show IntakeLine, UlFlag;
 import 'package:journal_db/models.dart';
 import 'package:wholewell/data/repositories/schedule_repository.dart';
 import 'package:wholewell/data/repositories/supplement_dose_repository.dart';
@@ -294,4 +294,20 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
     lines: lines,
     expiredBoxes: expiredBoxes,
   ));
+
+  /// Lần xem trước đã nhận.
+  final previews = <({DateTime at, List<IntakeLine> lines, int? replacingDoseId})>[];
+
+  /// Kết quả xem trước theo `lines`; null thì không vượt.
+  Result<List<UlFlag>> Function(List<IntakeLine> lines)? previewResult;
+
+  @override
+  Future<Result<List<UlFlag>>> previewUl({
+    required DateTime at,
+    required List<IntakeLine> lines,
+    int? replacingDoseId,
+  }) async {
+    previews.add((at: at, lines: lines, replacingDoseId: replacingDoseId));
+    return previewResult?.call(lines) ?? const Result.ok([]);
+  }
 }

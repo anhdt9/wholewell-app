@@ -1,4 +1,5 @@
-/// Màn Ghi bổ sung (từ sản phẩm có sẵn hoặc Ghi một lần) và Sửa lần uống.
+/// Màn Ghi bổ sung (từ sản phẩm có sẵn hoặc Ghi một lần) và Sửa lần uống. Khung hổ phách trên nút Lưu báo trước
+/// chất sẽ vượt giới hạn an toàn nếu lưu (đặc tả alerts-improve-1, mục B); vẫn lưu được.
 library;
 
 import 'dart:async';
@@ -222,6 +223,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
           if (product != null) ...[
             TextField(
               controller: _servingsCtrl,
+              onChanged: vm.setServingsText,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: l10n.doseServingsField(fmt(product.unitsPerServing), l10n.countUnit(product.countUnit)),
@@ -243,6 +245,16 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
             ),
           ],
           const SizedBox(height: 20),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            alignment: Alignment.topCenter,
+            child: vm.ulPreview.isEmpty
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: _UlPreviewBox(flags: vm.ulPreview, pack: vm.pack),
+                  ),
+          ),
           FilledButton(onPressed: saving ? null : _save, child: Text(l10n.saveAction)),
         ],
       ),
@@ -298,5 +310,63 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
           onChanged: (v) => vm.updateLine(l, (x) => x.vitAPreformed = v),
         ),
     ];
+  }
+}
+
+/// Khung báo trước: "Sau lần này sẽ vượt giới hạn an toàn:" và mỗi chất một dòng "Kẽm 80 / 40 mg (vượt 100%)", số và
+/// cụm vượt màu đỏ; nền, viền hổ phách như thẻ vượt giới hạn.
+class _UlPreviewBox extends StatelessWidget {
+  final List<UlFlag> flags;
+  final ReferencePack pack;
+  const _UlPreviewBox({required this.flags, required this.pack});
+
+  @override
+  Widget build(BuildContext context) {
+    final ww = context.wwColors;
+    final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+    final red = TextStyle(color: ww.danger, fontWeight: FontWeight.w600);
+    return SurfaceCard(
+      color: ww.warningContainer,
+      borderColor: ww.warningBorder,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(LucideIcons.triangleAlert, size: 18, color: ww.danger),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.dosePreviewTitle, style: t.bodyMedium?.copyWith(color: ww.onWarningContainer)),
+                for (final f in flags) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: '${pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId} '),
+                        TextSpan(
+                          text: l10n.dosePreviewAmount(
+                            fmt(f.amount),
+                            fmt(f.ul),
+                            unitLabel(pack.nutrients[f.nutrientId]?.unit ?? ''),
+                          ),
+                          style: red,
+                        ),
+                        TextSpan(text: l10n.dosePreviewOver(f.percentOver.round()), style: red),
+                      ],
+                    ),
+                    style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ww.onWarningContainer)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

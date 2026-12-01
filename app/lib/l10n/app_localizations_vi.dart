@@ -2363,11 +2363,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get estimateChip => 'ước tính';
 
   @override
-  String scheduleNoteCollapsed(int count) {
-    return 'Lưu ý lịch ($count)';
-  }
-
-  @override
   String get tipCardTitle => 'Bạn có biết';
 
   @override
@@ -2617,19 +2612,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không mở được máy ảnh để quét mã vạch. Bạn vẫn có thể chọn ảnh từ thư viện hoặc nhập tay.';
 
   @override
-  String scheduleNoteTimes(String times) {
-    return 'Lịch lúc $times';
-  }
-
-  @override
-  String scheduleNoteShowMore(int count) {
-    return 'Xem thêm $count lưu ý';
-  }
-
-  @override
-  String get scheduleNoteShowLess => 'Thu gọn';
-
-  @override
   String energyOverTarget(int kcal) {
     return 'Hơn mục tiêu $kcal kcal';
   }
@@ -2696,4 +2678,53 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayFilterOverLimit => 'Vượt giới hạn an toàn';
+
+  @override
+  String todayUlSplit(String supplement, String other, String unit) {
+    return 'Từ bổ sung $supplement $unit · từ món ăn $other $unit';
+  }
+
+  @override
+  String todayUlSplitFortified(String supplement, String other, String unit) {
+    return 'Từ bổ sung $supplement $unit · từ thực phẩm tăng cường $other $unit';
+  }
+
+  @override
+  String get todayUlAllFood => 'Tất cả từ món ăn';
+
+  @override
+  String get todayUlAllFortified => 'Tất cả từ thực phẩm tăng cường';
+
+  @override
+  String get todayUlAllSupplement => 'Tất cả từ bổ sung';
+
+  @override
+  String get todayUlFoodAdvice =>
+      'Lượng này đến từ món ăn trong ngày. Giới hạn an toàn là mức nạp trung bình mỗi ngày, không phải mức cho một bữa.';
+
+  @override
+  String get dosePreviewTitle => 'Sau lần này sẽ vượt giới hạn an toàn:';
+
+  @override
+  String dosePreviewAmount(String amount, String ul, String unit) {
+    return '$amount / $ul $unit';
+  }
+
+  @override
+  String dosePreviewOver(int pct) {
+    return ' (vượt $pct%)';
+  }
+
+  @override
+  String scheduleNoticeOccurrence(String products, String time) {
+    return '$products lúc $time';
+  }
+
+  @override
+  String get scheduleNoticeDeletedProduct => 'Sản phẩm đã xóa';
+
+  @override
+  String todayNoticeRow(int count) {
+    return '$count lưu ý lịch hôm nay';
+  }
 }

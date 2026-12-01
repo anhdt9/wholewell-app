@@ -101,7 +101,7 @@ void main() {
     expect(find.descendant(of: sheet, matching: find.textContaining('Giới hạn 40 mg')), findsOneWidget);
     expect(find.descendant(of: sheet, matching: find.text('Lưu ý lịch hôm nay (1)')), findsOneWidget);
     expect(find.descendant(of: sheet, matching: find.text(_caNotice)), findsOneWidget);
-    expect(find.descendant(of: sheet, matching: find.textContaining('Lịch lúc 07:00')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Canxi Carbonat 600 lúc 07:00')), findsOneWidget);
 
     // Chạm một chất: đóng bảng, mở Chi tiết chất.
     await tester.tap(find.descendant(of: sheet, matching: find.text('Sắt')));
@@ -129,9 +129,13 @@ void main() {
     final ww = tester.element(_bell).wwColors;
     expect(tester.widget<Badge>(_badge).backgroundColor, ww.warningBorder);
 
-    await tester.tap(find.text('Đã hiểu'));
+    await tester.tap(_bell);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Đã hiểu')));
     await tester.pumpAndSettle();
     expect(_bell, findsNothing, reason: 'lưu ý đã hiểu không tính vào chuông');
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
 
     await _dose(state, 'zinc', 80);
     await tester.pumpAndSettle();
