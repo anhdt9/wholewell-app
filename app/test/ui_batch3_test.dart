@@ -71,7 +71,7 @@ void main() {
       expect(NutrientUnits.standard.text('vitD', 15), '15');
     });
 
-    testWidgets('chọn IU ở Tôi → Hiển thị: Hôm nay hiện vitamin D theo IU; chọn mcg lại như cũ', (tester) async {
+    testWidgets('mặc định IU: Hôm nay, Chi tiết chất theo IU; chọn µg ở Tôi → Hiển thị thì về µg', (tester) async {
       final state = await _state(pack);
       addTearDown(state.dispose);
       await state.recordDose('Vitamin D', const [
@@ -80,16 +80,18 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      final vitD = find.textContaining('15/15 µg');
+      // Chưa chọn gì: mặc định IU (chủ dự án chốt 02/12/2026).
+      final vitD = find.textContaining('600/600 IU');
       await tester.scrollUntilVisible(vitD, 300, scrollable: find.byType(Scrollable).first);
       expect(vitD, findsOneWidget);
-
-      await state.journal.setUiState('unit_vitD', 'iu');
-      await tester.pumpAndSettle();
-      expect(find.textContaining('600/600 IU'), findsOneWidget);
+      expect(await state.journal.getUiState('unit_vitD'), isNull);
 
       // Chi tiết chất cũng theo IU: tổng, mức khuyến nghị, giới hạn an toàn.
-      await tester.tap(find.textContaining('600/600 IU'));
+      // Đưa dòng vào giữa màn (không nằm dưới nút nổi Ghi) rồi chạm tên.
+      final name = find.text('Vitamin D').first;
+      await Scrollable.ensureVisible(tester.element(name), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(name);
       await tester.pumpAndSettle();
       expect(find.textContaining('600 IU'), findsWidgets);
       expect(find.textContaining('4000 IU'), findsWidgets, reason: 'giới hạn an toàn 100 µg = 4000 IU');
@@ -105,6 +107,12 @@ void main() {
       await tester.tap(find.text('µg'));
       await tester.pumpAndSettle();
       expect(await state.journal.getUiState('unit_vitD'), 'ug');
+      await pageBack(tester);
+      await tester.pumpAndSettle();
+      await _openTab(tester, 'Hôm nay');
+      final ug = find.textContaining('15/15 µg');
+      await tester.scrollUntilVisible(ug, 300, scrollable: find.byType(Scrollable).first);
+      expect(ug, findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

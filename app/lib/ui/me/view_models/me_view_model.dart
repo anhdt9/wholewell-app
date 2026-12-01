@@ -44,7 +44,9 @@ class MeViewModel extends ChangeNotifier {
   bool get notificationsEnabled => _data.notificationConsent != null;
   bool get hideCalories => _data.hideCalories ?? false;
   bool get showTipCard => _data.dayTimes.showTipCard;
-  bool get vitaminDIu => _data.uiState[UiStateKeys.vitaminDUnit] == 'iu';
+
+  /// Mặc định IU; chỉ µg khi người dùng chọn.
+  bool get vitaminDIu => _data.uiState[UiStateKeys.vitaminDUnit] != 'ug';
 
   /// Lần sao lưu tệp gần nhất (giờ máy); null khi chưa sao lưu.
   DateTime? get lastFileBackupAt {

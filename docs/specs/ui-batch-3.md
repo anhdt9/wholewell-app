@@ -38,7 +38,7 @@ Ba việc chủ dự án nêu ngày 01/12/2026:
 
 ### C. Đơn vị vitamin D
 
-- Trạng thái giao diện khóa mới `unit_vitD` (`ug` mặc định hoặc `iu`), đọc qua `SettingsData.uiState`; ghi qua `SettingsRepository.setVitaminDUnit`. Không đổi lược đồ.
+- Trạng thái giao diện khóa mới `unit_vitD` (`iu` hoặc `ug`; **chưa chọn thì mặc định IU**, chủ dự án chốt 02/12/2026), đọc qua `SettingsData.uiState`; ghi qua `SettingsRepository.setVitaminDUnit`. Không đổi lược đồ.
 - **Tôi → Hiển thị:** thêm dòng "Đơn vị vitamin D" với hai lựa chọn "µg" / "IU" (cùng ký hiệu µg như mọi chỗ khác trong app).
 - Hàm hiển thị dùng chung `NutrientDisplay` (`domain/`): từ lượng theo đơn vị gói và cài đặt, trả số và nhãn đơn vị để hiện; chỉ đổi khi chất là `vitD` và cài đặt là `iu` (chia cho 0,025 của gói). Không đổi số lưu, số so sánh, cờ.
 - Áp dụng mọi chỗ hiện lượng vitamin D: danh sách vi chất ở Hôm nay, Chi tiết chất (tổng, mức khuyến nghị, giới hạn an toàn, đóng góp, cột 7 ngày), thẻ vượt giới hạn, bảng chuông, khung báo trước khi ghi bổ sung, bảng phản hồi sau khi ghi. Màn nhập nhãn và ghi một lần giữ như cũ (đã cho chọn IU khi nhập).
@@ -52,7 +52,7 @@ Ba việc chủ dự án nêu ngày 01/12/2026:
 
 - [x] A: quét mã 222 không có: hiện "Mã vạch đã quét: 222" và nút "Quét mã khác"; bấm nút: mất dòng mã và câu báo; khung camera báo lại mã 222 thì bỏ qua; mã 333 có trong thư viện thì mở kết quả (test ViewModel và màn).
 - [x] B: buổi tập "Đi bộ vừa" có icon bàn chân, "Đạp xe 16–19 km/h" có icon xe đạp, "Bơi ếch" có icon sóng nước; mã lạ có icon chung (test đơn vị và màn).
-- [x] C: chọn IU: vitamin D 15 mcg hiện "600 IU" ở Hôm nay và Chi tiết chất, mức khuyến nghị và giới hạn cũng theo IU; chọn mcg lại như cũ; chất khác không đổi (test đơn vị và màn).
+- [x] C: mặc định (chưa chọn): vitamin D 15 µg hiện "600 IU" ở Hôm nay và Chi tiết chất, mức khuyến nghị và giới hạn cũng theo IU; chọn µg thì về µg; chất khác không đổi (test đơn vị và màn).
 - [x] Engine, gói dữ liệu, fixtures không đổi.
 
 ## Ngoài phạm vi

@@ -480,7 +480,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 83. **Quét lại mã vạch, icon buổi tập, đơn vị vitamin D** (nhánh `feat/ui-batch-3`; [đặc tả](specs/ui-batch-3.md), [thiết kế](design/ui-batch-3.md), chủ dự án duyệt 02/12/2026):
     - Thêm sản phẩm: mã không có trong dữ liệu thì có nút "Quét mã khác", quét mã khác ngay (vẫn bỏ qua đúng mã cũ).
     - Buổi tập có icon theo nhóm hoạt động (Nhật ký, Ghi buổi tập); bộ Lucide không có hình người chạy nên chạy dùng icon gió.
-    - Tôi → Hiển thị: "Đơn vị vitamin D" (µg | IU, khóa `unit_vitD`); mọi chỗ hiện lượng vitamin D đổi theo (hệ số FDA trong gói); engine vẫn tính theo µg.
+    - Tôi → Hiển thị: "Đơn vị vitamin D" (µg | IU, mặc định IU, khóa `unit_vitD`); mọi chỗ hiện lượng vitamin D đổi theo (hệ số FDA trong gói); engine vẫn tính theo µg.
 
 ## Để sau MVP (giai đoạn 2)
 

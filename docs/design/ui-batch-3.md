@@ -73,7 +73,7 @@ flowchart LR
 │ Đơn vị vitamin D          ( µg | IU )     │  ← mới, nút chọn hai mục
 ```
 
-Hôm nay, chọn IU:
+Hôm nay, mặc định (IU):
 
 ```
 │ Vitamin D                    600 / 600 IU  │  ← thay 15 / 15 mcg
@@ -84,7 +84,7 @@ Hôm nay, chọn IU:
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
 | Thêm sản phẩm (A) | — | Đang tra mã: nút mờ | — | — |
-| Hiển thị (C) | Mặc định mcg | — | Ghi lỗi: vẫn đổi trong phiên | — |
+| Hiển thị (C) | Mặc định IU | — | Ghi lỗi: vẫn đổi trong phiên | — |
 
 ## Nội dung chữ
 

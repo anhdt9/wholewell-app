@@ -49,7 +49,8 @@ class _NutrientUnitsHostState extends State<NutrientUnitsHost> {
   @override
   Widget build(BuildContext context) => NutrientUnitsScope(
     units: NutrientUnits(
-      vitaminDIu: _handle.value.uiState[UiStateKeys.vitaminDUnit] == 'iu',
+      // Mặc định IU (chủ dự án chốt 02/12/2026); chỉ µg khi người dùng chọn.
+      vitaminDIu: _handle.value.uiState[UiStateKeys.vitaminDUnit] != 'ug',
       vitDIuToUg: widget.pack.unitConversions['vitD_IU_to_ug'] ?? 0.025,
     ),
     child: widget.child,
