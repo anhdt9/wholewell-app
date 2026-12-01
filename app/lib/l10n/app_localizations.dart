@@ -2449,12 +2449,6 @@ abstract class AppLocalizations {
   /// **'Đang chuẩn bị thư viện nhãn (lần đầu)...'**
   String get dsldPreparing;
 
-  /// Thêm sản phẩm: mã đang giữ.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mã vạch đã quét: {barcode}'**
-  String scanHeldBarcode(String barcode);
-
   /// Thêm sản phẩm: nhóm ảnh.
   ///
   /// In vi, this message translates to:
@@ -4839,6 +4833,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'IU'**
   String get meVitaminDUnitIu;
+
+  /// Thêm sản phẩm, thẻ kết quả: mã vừa quét không có trong sản phẩm đã lưu và thư viện nhãn (đặc tả scan-screen-layout).
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã {barcode} chưa có trong thư viện nhãn.'**
+  String scanNotInLibraryCode(String barcode);
+
+  /// Thêm sản phẩm, thẻ kết quả: dòng phụ khi mã không có.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy chụp bảng thành phần hoặc nhập tay.'**
+  String get scanNotInLibraryHint;
+
+  /// Thêm sản phẩm: tiêu đề danh sách các cách thêm khác (tìm theo tên, chụp ảnh, chọn ảnh, nhập tay).
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách khác'**
+  String get scanOtherWays;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

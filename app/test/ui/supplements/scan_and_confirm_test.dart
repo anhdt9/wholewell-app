@@ -6,12 +6,15 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
+import 'package:wholewell/ui/common/common_widgets.dart' show SurfaceCard;
 import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/scan_product_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show LucideIcons;
+import 'package:wholewell/config/app_locale.dart';
+import 'package:wholewell/ui/design_system/tokens.dart' show LucideIcons, buildWholeWellTheme;
 import 'package:wholewell/ui/supplements/widgets/scan_product_screen.dart';
 
 import '../../../testing/fakes/fake_dsld_repository.dart';
@@ -187,8 +190,8 @@ void main() {
 
     await tester.tap(find.text('Quét mã vạch'));
     await tester.pumpAndSettle();
-    expect(find.text('Mã vạch đã quét: 222'), findsOneWidget);
-    expect(find.text('Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.'), findsOneWidget);
+    expect(find.text('Mã 222 chưa có trong thư viện nhãn.'), findsOneWidget);
+    expect(find.text('Hãy chụp bảng thành phần hoặc nhập tay.'), findsOneWidget);
   });
 
   testWidgets('khung quét mã vạch: từ chối quyền máy ảnh thì báo tiếng Việt và mở được cài đặt', (tester) async {
@@ -231,13 +234,13 @@ void main() {
     expect(find.text('Quét mã khác'), findsNothing);
     await tester.tap(find.text('Quét mã vạch'));
     await tester.pumpAndSettle();
-    expect(find.text('Mã vạch đã quét: 222'), findsOneWidget);
+    expect(find.text('Mã 222 chưa có trong thư viện nhãn.'), findsOneWidget);
     expect(find.text('Quét mã khác'), findsOneWidget);
 
     s.vm.rescan();
     await tester.pumpAndSettle();
-    expect(find.text('Mã vạch đã quét: 222'), findsNothing);
-    expect(find.text('Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.'), findsNothing);
+    expect(find.text('Mã 222 chưa có trong thư viện nhãn.'), findsNothing);
+    expect(find.text('Hãy chụp bảng thành phần hoặc nhập tay.'), findsNothing);
     expect(find.text('Quét mã khác'), findsNothing);
   });
 
@@ -248,5 +251,85 @@ void main() {
     final icons = [LucideIcons.search, LucideIcons.camera, LucideIcons.image, LucideIcons.filePenLine];
     final xs = {for (final ic in icons) tester.getTopLeft(find.byIcon(ic)).dx};
     expect(xs, hasLength(1), reason: 'icon các nút cùng lề trái');
+  });
+
+  group('bố cục màn Thêm sản phẩm (scan-screen-layout)', () {
+    testWidgets('mã không có: một thẻ kết quả; bốn cách khác trong một thẻ danh sách có mũi tên', (tester) async {
+      final s = _scan(barcode: FakeBarcodeService(nextBarcode: '222'));
+      await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
+      await tester.tap(find.text('Quét mã vạch'));
+      await tester.pumpAndSettle();
+
+      final code = find.text('Mã 222 chưa có trong thư viện nhãn.');
+      final resultCard = find.ancestor(of: code, matching: find.byType(SurfaceCard));
+      expect(resultCard, findsOneWidget);
+      for (final t in ['Hãy chụp bảng thành phần hoặc nhập tay.', 'Quét mã khác']) {
+        expect(
+          find.descendant(of: resultCard, matching: find.text(t)),
+          findsOneWidget,
+          reason: t,
+        );
+      }
+
+      expect(find.text('Cách khác'), findsOneWidget);
+      final rows = [
+        'Tìm theo tên sản phẩm',
+        'Chụp ảnh nhãn (tên, thành phần)',
+        'Chọn ảnh từ thư viện',
+        'Nhập tay từng dòng',
+      ];
+      final cards = {
+        for (final r in rows) find.ancestor(of: find.text(r), matching: find.byType(Card)).evaluate().single,
+      };
+      expect(cards, hasLength(1), reason: 'cùng một thẻ danh sách');
+      for (final r in rows) {
+        expect(
+          find.descendant(
+            of: find.ancestor(of: find.text(r), matching: find.byType(ListTile)),
+            matching: find.byIcon(LucideIcons.chevronRight),
+          ),
+          findsOneWidget,
+          reason: r,
+        );
+        expect(tester.getTopLeft(find.text(r)).dy, greaterThan(tester.getTopLeft(find.text('Cách khác')).dy));
+      }
+    });
+
+    testWidgets('có ảnh: nút Đọc thông tin ở trên Cách khác; dòng ảnh đổi chữ', (tester) async {
+      final s = _scan();
+      await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
+      await tester.ensureVisible(find.text('Chọn ảnh từ thư viện'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Chọn ảnh từ thư viện'));
+      await tester.pumpAndSettle();
+      final read = find.text('Đọc thông tin từ 1 ảnh');
+      expect(read, findsOneWidget);
+      expect(tester.getTopLeft(read).dy, lessThan(tester.getTopLeft(find.text('Cách khác')).dy));
+      expect(find.text('Chụp thêm ảnh khác'), findsOneWidget);
+    });
+
+    testWidgets('rộng 360 dp, cỡ chữ 200%: không tràn', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final s = _scan(barcode: FakeBarcodeService(nextBarcode: '222'));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: appLocale,
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          theme: buildWholeWellTheme(Brightness.light),
+          builder: (ctx, child) => MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: ScanProductScreen(viewModel: s.vm),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Quét mã vạch'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
   });
 }
