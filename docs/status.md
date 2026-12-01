@@ -465,6 +465,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thẻ đã đọc thì ẩn khỏi Hôm nay, xem lại qua chuông: thẻ Lưu ý lịch (như trước, xem trước 1 mục) ẩn hẳn khi bấm "Đã hiểu"; thẻ vượt giới hạn chỉ hiện chất chưa đọc (đã đọc: mở Chi tiết chất từ bất kỳ đâu khi xem hôm nay, hoặc bảng phản hồi sau khi ghi báo chất mới vượt; nhớ theo ngày, khóa `seen_ul_nutrients`).
     - Chuông hiện khi có chất vượt hoặc lưu ý lịch, kể cả đã đọc; huy hiệu chỉ đếm mục chưa đọc. Bảng chuông không có nút "Đã hiểu".
 
+80. **Bố cục thẻ lần uống kế tiếp** (nhánh `fix/next-dose-card`; [đặc tả](specs/next-dose-card.md), [thiết kế](design/next-dose-card.md), chủ dự án duyệt 01/12/2026): cùng bố cục thẻ Nước uống (icon 40 dp, tiêu đề và tên sản phẩm hai dòng, mũi tên ›; chạm hàng đầu mở Lần uống hôm nay thay nút chữ "Xem tất cả ›"); nút thẳng lề chữ, rộng tới lề phải. Thẻ "đã hoàn tất" cùng bố cục.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

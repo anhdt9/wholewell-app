@@ -326,20 +326,52 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
 
-    if (pending.isEmpty) {
-      return Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          leading: CircleAvatar(
-            radius: 18,
-            backgroundColor: ww.subtleSurface,
-            child: Icon(LucideIcons.circleCheck, size: 18, color: ww.inRange),
+    void openAll() => unawaited(context.push<void>(AppRoutes.todayDoses));
+
+    // Hàng đầu như thẻ Nước uống: icon tròn 40 dp, hai dòng chữ, mũi tên ›; chạm mở Lần uống hôm nay (đặc tả
+    // next-dose-card).
+    Widget header({required IconData icon, required Color iconColor, required String title, required String body}) =>
+        InkWell(
+          borderRadius: AppRadius.cardRadius,
+          onTap: openAll,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: _waterIconSize / 2,
+                  backgroundColor: ww.subtleSurface,
+                  child: Icon(icon, size: 20, color: iconColor),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: tabularNumberStyle(t.titleSmall)),
+                      const SizedBox(height: 2),
+                      Text(body, style: t.bodyMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
+              ],
+            ),
           ),
-          title: Text(l10n.todayDosesDoneTitle),
-          subtitle: Text(l10n.todayDosesDoneBody),
-          trailing: Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
-          onTap: () => context.push<void>(AppRoutes.todayDoses),
+        );
+
+    if (pending.isEmpty) {
+      return SurfaceCard(
+        padding: EdgeInsets.zero,
+        child: ClipRRect(
+          borderRadius: AppRadius.cardRadius,
+          child: header(
+            icon: LucideIcons.circleCheck,
+            iconColor: ww.inRange,
+            title: l10n.todayDosesDoneTitle,
+            body: l10n.todayDosesDoneBody,
+          ),
         ),
       );
     }
@@ -354,49 +386,50 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     final names = [for (final s in slotItems) vm.productOf(s.productId)?.name ?? l10n.todayProductFallback(s.productId)]
         .join(', ');
 
+    const buttonSize = Size.fromHeight(44);
     return SurfaceCard(
       color: cs.primaryContainer.withValues(alpha: 0.32),
       borderColor: cs.primary.withValues(alpha: 0.28),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircleAvatar(
-                    radius: 16,
-                    backgroundColor: ww.cardSurface,
-                    child: Icon(LucideIcons.pill, size: 16, color: cs.primary),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(l10n.todayNextDoseAt(formatMinutesHhMm(firstTime)), style: tabularNumberStyle(t.titleSmall)),
-                ],
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: AppRadius.cardRadius,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              button: true,
+              label: l10n.todayNextDoseSemantics(formatMinutesHhMm(firstTime), names),
+              excludeSemantics: true,
+              child: header(
+                icon: LucideIcons.pill,
+                iconColor: cs.primary,
+                title: l10n.todayNextDoseAt(formatMinutesHhMm(firstTime)),
+                body: names,
               ),
-              TextButton(onPressed: () => context.push<void>(AppRoutes.todayDoses), child: Text(l10n.todayDosesSeeAll)),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(names, style: t.bodyMedium),
-          const SizedBox(height: AppSpacing.md),
-          if (phase == ScheduleWindowPhase.inWindow)
-            FilledButton.tonalIcon(
-              onPressed: _busy ? null : () => _markSlotTaken(slotItems, todayStr, now),
-              icon: const Icon(LucideIcons.checkCheck, size: 18),
-              label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
-            )
-          else
-            OutlinedButton(
-              onPressed: () => context.push<void>(AppRoutes.todayDoses),
-              child: Text(phase == ScheduleWindowPhase.early ? l10n.todayTakeEarly : l10n.todayMark),
             ),
-        ],
+            // Nút thẳng lề với chữ "Lần uống", rộng tới lề phải.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg + _waterIconSize + AppSpacing.md,
+                0,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              child: phase == ScheduleWindowPhase.inWindow
+                  ? FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(minimumSize: buttonSize),
+                      onPressed: _busy ? null : () => _markSlotTaken(slotItems, todayStr, now),
+                      icon: const Icon(LucideIcons.checkCheck, size: 18),
+                      label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
+                    )
+                  : OutlinedButton(
+                      style: OutlinedButton.styleFrom(minimumSize: buttonSize),
+                      onPressed: openAll,
+                      child: Text(phase == ScheduleWindowPhase.early ? l10n.todayTakeEarly : l10n.todayMark),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -35,10 +35,10 @@ Thẻ lần uống kế tiếp ở tab Hôm nay gọn và cân đối, cùng b�
 
 ## Tiêu chí đạt
 
-- [ ] Icon thẻ lần uống cùng cỡ icon thẻ Nước uống (40 dp); chữ "Lần uống" và tên sản phẩm thẳng lề trái với nhau và với nút.
-- [ ] Không còn nút chữ "Xem tất cả ›"; chạm hàng đầu mở màn Lần uống hôm nay.
-- [ ] Bấm "Đã uống" ghi như hiện nay.
-- [ ] Cỡ chữ 200%, rộng 360 dp: không tràn (test màn).
+- [x] Icon thẻ lần uống cùng cỡ icon thẻ Nước uống (40 dp); chữ "Lần uống" và tên sản phẩm thẳng lề trái với nhau và với nút.
+- [x] Không còn nút chữ "Xem tất cả ›"; chạm hàng đầu mở màn Lần uống hôm nay.
+- [x] Bấm "Đã uống" ghi như hiện nay.
+- [x] Cỡ chữ 200%, rộng 360 dp: không tràn (test màn).
 
 ## Ngoài phạm vi
 
