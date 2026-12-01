@@ -152,6 +152,8 @@ class _TodayScreenState extends State<TodayScreen> {
           builder: (context, _) => _WaterCard(
             totalMl: vm.waterTotalMl,
             hasEntries: vm.hasWater,
+            // Chỉ hiện ở hôm nay (chủ dự án yêu cầu 01/12/2026).
+            referenceLiters: isToday ? vm.waterReferenceLiters : null,
             isToday: isToday,
             onOpenLog: () => context.push<void>(AppRoutes.logWater),
           ),
@@ -431,13 +433,24 @@ class _AgeBumpedBanner extends StatelessWidget {
   }
 }
 
+const double _waterIconSize = 40;
+
 class _WaterCard extends StatelessWidget {
   final double totalMl;
   final bool hasEntries;
   final bool isToday;
   final VoidCallback onOpenLog;
 
-  const _WaterCard({required this.totalMl, required this.hasEntries, required this.isToday, required this.onOpenLog});
+  /// Mức tham chiếu tổng nước (L/ngày); null thì không hiện dòng tham chiếu.
+  final double? referenceLiters;
+
+  const _WaterCard({
+    required this.totalMl,
+    required this.hasEntries,
+    required this.isToday,
+    required this.onOpenLog,
+    this.referenceLiters,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -450,7 +463,7 @@ class _WaterCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         CircleAvatar(
-          radius: 20,
+          radius: _waterIconSize / 2,
           backgroundColor: ww.subtleSurface,
           child: Icon(LucideIcons.droplet, size: 20, color: cs.primary),
         ),
@@ -479,12 +492,36 @@ class _WaterCard extends StatelessWidget {
       ],
     );
 
+    // Hàng chính (icon, tên, lượng, mũi tên) giống hệt nhau dù có dòng tham chiếu hay không; dòng tham chiếu là phần
+    // chân, thẳng lề với chữ "Nước uống", nên thẻ luôn cân (đặc tả water-reference).
+    Widget body({required bool chevron}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Expanded(child: info),
+            if (chevron) ...[
+              const SizedBox(width: AppSpacing.sm),
+              Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
+            ],
+          ],
+        ),
+        // Chỉ tham khảo: không thanh, không phần trăm, không so với lượng đã uống.
+        if (referenceLiters case final l?)
+          Padding(
+            padding: const EdgeInsets.only(left: _waterIconSize + AppSpacing.md, top: AppSpacing.sm),
+            child: Text(
+              l10n.todayWaterReference(fmt(l)),
+              style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+            ),
+          ),
+      ],
+    );
+
     // Ngày khác hôm nay: không mũi tên, không chạm được; ghi nước qua nút Sửa (ui-fixes-batch-2, mục 2).
     if (!isToday) {
-      return SurfaceCard(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(children: [Expanded(child: info)]),
-      );
+      return SurfaceCard(padding: const EdgeInsets.all(AppSpacing.lg), child: body(chevron: false));
     }
     return SurfaceCard(
       padding: EdgeInsets.zero,
@@ -492,16 +529,7 @@ class _WaterCard extends StatelessWidget {
         borderRadius: AppRadius.cardRadius,
         child: InkWell(
           onTap: onOpenLog,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Row(
-              children: [
-                Expanded(child: info),
-                const SizedBox(width: AppSpacing.sm),
-                Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
-              ],
-            ),
-          ),
+          child: Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: body(chevron: true)),
         ),
       ),
     );
@@ -1075,16 +1103,18 @@ class _UlBanner extends StatelessWidget {
     final unit = unitLabel(def.unit);
     final grey = cs.onSurfaceVariant;
     final scope = _scope(l10n, f.scope);
-    // Thiết kế lại (ui-fixes-batch-1, mục 6): khung như thẻ khác, vạch đỏ cạnh trái; đỏ chỉ ở tiêu đề, lượng, cụm vượt.
+    // ui-fixes-batch-1, mục 6: nền và viền hổ phách như thiết kế đầu (chủ dự án yêu cầu 01/12/2026), không vạch đỏ;
+    // đỏ chỉ ở tiêu đề, lượng, cụm vượt.
     return SurfaceCard(
       padding: EdgeInsets.zero,
+      color: ww.warningContainer,
+      borderColor: ww.warningBorder,
       child: ClipRRect(
         borderRadius: AppRadius.cardRadius,
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(width: 4, color: red),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
@@ -1139,7 +1169,7 @@ class _UlBanner extends StatelessWidget {
                           style: t.bodySmall?.copyWith(color: grey),
                         ),
                       ],
-                      Divider(height: AppSpacing.xl, color: ww.outlineSubtle),
+                      Divider(height: AppSpacing.xl, color: ww.warningBorder),
                       Text(l10n.todayUlFooter, style: t.bodySmall?.copyWith(color: grey)),
                       Align(
                         alignment: Alignment.centerRight,

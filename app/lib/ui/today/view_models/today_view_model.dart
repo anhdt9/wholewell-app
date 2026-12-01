@@ -167,6 +167,15 @@ class TodayViewModel extends ChangeNotifier {
   }
 
   bool get caution => _s.caution;
+
+  /// Mức tham chiếu tổng nước (L/ngày, gồm cả nước trong thức ăn) theo nhóm của hồ sơ; null khi chưa có hồ sơ
+  /// hoặc nhóm không có số. Chỉ để tham khảo, không so với nước đã uống (đặc tả water-reference).
+  double? get waterReferenceLiters {
+    final p = _s.profile;
+    if (p == null) return null;
+    return pack.nutrients['water']?.target[driGroupFor(pack, p)];
+  }
+
   bool get hideCalories => _s.hideCalories ?? false;
 
   /// Tuổi mới sau khi app tự tăng tuổi (hiện dòng nhắc); null khi không nhắc.

@@ -3799,6 +3799,12 @@ abstract class AppLocalizations {
   /// **'Đóng'**
   String get todayAgeBumpedClose;
 
+  /// Thẻ Nước uống: mức tham chiếu tổng nước theo giới và tuổi; chỉ tham khảo, không so (đặc tả water-reference).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tham chiếu tổng nước: {liters} L/ngày, gồm cả nước trong thức ăn'**
+  String todayWaterReference(String liters);
+
   /// Hôm nay: thẻ nước.
   ///
   /// In vi, this message translates to:

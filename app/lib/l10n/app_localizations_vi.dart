@@ -2119,6 +2119,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayAgeBumpedClose => 'Đóng';
 
   @override
+  String todayWaterReference(String liters) {
+    return 'Tham chiếu tổng nước: $liters L/ngày, gồm cả nước trong thức ăn';
+  }
+
+  @override
   String get todayWaterTitle => 'Nước uống';
 
   @override
