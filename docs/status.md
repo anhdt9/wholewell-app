@@ -473,6 +473,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Hôm nay: chip lọc vi chất một hàng cuộn ngang; chữ trạng thái bảng đạm, béo, carb không tràn ở 360 dp.
     - Bổ sung, thẻ Lần uống hôm nay: mỗi lần uống một dòng, xem trước 2 lần, dòng dài cắt "…".
 
+82. **Sửa lỗi: nút ở màn Thêm sản phẩm lệch lề; đăng nhập Google Drive** (nhánh `fix/add-product-buttons-drive`, sửa lỗi nhỏ, không cần đặc tả):
+    - Thêm sản phẩm: icon và chữ của các nút thao tác (tìm theo tên, chụp ảnh nhãn, chọn ảnh, nhập tay) dồn trái, cùng lề trong, nên icon thẳng hàng; "Nhập tay từng dòng" có icon.
+    - "Tiếp tục với Google" không chạy (02/12/2026): log Google Play Services báo `UNREGISTERED_ON_API_CONSOLE` cho cả `vn.wholewell.app.dev` và `vn.wholewell.app` (SHA-1 khóa debug `22:67:58:…:A5:91`). Nguyên nhân là cấu hình Google Cloud, không phải code: chủ dự án đã tạo hoặc sửa Android OAuth client đúng tên gói và SHA-1 trong dự án của web client, sau đó đăng nhập chạy. Ghi chú mục 27 ("đã có client") không còn đúng với dự án lúc đó.
+    - Từ 02/12/2026 máy S24 chỉ dùng bản prod (dữ liệu thử); bản dev dùng cho máy ảo.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.
