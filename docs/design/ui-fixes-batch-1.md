@@ -132,7 +132,7 @@ Kali (ước tính)        9439/3400 mg · 278%   ← không vượt giới hạ
 ```
 
 - **Một chất:** chất vừa bị đánh dấu vượt giới hạn gần nhất. Các chất vượt khác thấy ở danh sách vi chất (thanh và chữ đỏ).
-- **Khung:** nền và viền như các thẻ khác, thêm vạch đỏ dọc 4 px ở cạnh trái.
+- **Khung:** ~~nền và viền như các thẻ khác, thêm vạch đỏ dọc 4 px ở cạnh trái~~. Từ 01/12/2026 (chủ dự án yêu cầu): nền `warningContainer` và viền `warningBorder` tông hổ phách như thiết kế đầu, bỏ vạch đỏ; đường kẻ trong thẻ màu `warningBorder`. Chữ đỏ giữ nguyên.
 - **Màu đỏ** (`DsColors.danger`) chỉ ở ba chỗ:
   - biểu tượng và tiêu đề;
   - con số lượng đã nạp;

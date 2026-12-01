@@ -305,7 +305,8 @@ void main() {
     expect(inBanner(find.textContaining('tính mọi nguồn')), findsNothing);
     final context = tester.element(banner);
     final ww = context.wwColors;
-    expect(tester.widget<SurfaceCard>(banner).color, isNull, reason: 'nền như các thẻ khác');
+    expect(tester.widget<SurfaceCard>(banner).color, ww.warningContainer, reason: 'nền hổ phách');
+    expect(tester.widget<SurfaceCard>(banner).borderColor, ww.warningBorder, reason: 'viền hổ phách');
     expect(tester.widget<Text>(inBanner(find.text('80 mg'))).style?.color, ww.danger, reason: 'lượng màu đỏ');
     final footer = tester.widget<Text>(inBanner(find.textContaining('Xem lại liều bổ sung')));
     expect(footer.style?.color, Theme.of(context).colorScheme.onSurfaceVariant, reason: 'lời khuyên màu xám');

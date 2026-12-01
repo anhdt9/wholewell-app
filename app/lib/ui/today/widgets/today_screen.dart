@@ -1103,16 +1103,18 @@ class _UlBanner extends StatelessWidget {
     final unit = unitLabel(def.unit);
     final grey = cs.onSurfaceVariant;
     final scope = _scope(l10n, f.scope);
-    // Thiết kế lại (ui-fixes-batch-1, mục 6): khung như thẻ khác, vạch đỏ cạnh trái; đỏ chỉ ở tiêu đề, lượng, cụm vượt.
+    // ui-fixes-batch-1, mục 6: nền và viền hổ phách như thiết kế đầu (chủ dự án yêu cầu 01/12/2026), không vạch đỏ;
+    // đỏ chỉ ở tiêu đề, lượng, cụm vượt.
     return SurfaceCard(
       padding: EdgeInsets.zero,
+      color: ww.warningContainer,
+      borderColor: ww.warningBorder,
       child: ClipRRect(
         borderRadius: AppRadius.cardRadius,
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(width: 4, color: red),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
@@ -1167,7 +1169,7 @@ class _UlBanner extends StatelessWidget {
                           style: t.bodySmall?.copyWith(color: grey),
                         ),
                       ],
-                      Divider(height: AppSpacing.xl, color: ww.outlineSubtle),
+                      Divider(height: AppSpacing.xl, color: ww.warningBorder),
                       Text(l10n.todayUlFooter, style: t.bodySmall?.copyWith(color: grey)),
                       Align(
                         alignment: Alignment.centerRight,
