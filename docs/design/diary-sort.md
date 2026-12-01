@@ -7,7 +7,7 @@ Trạng thái: Đã duyệt
 
 ```mermaid
 flowchart LR
-  A[Tab Nhật ký] -- chạm ⇅ --> B[Bảng: Theo bữa / Theo giờ]
+  A[Tab Nhật ký] -- chạm ⇅ --> B[Menu dưới nút: Theo bữa / Theo giờ]
   B -- Theo giờ --> C[Một danh sách theo giờ; ⇅ tô màu]
   B -- Theo bữa --> A
   C -- chạm dòng --> D[Màn sửa của mục đó, như cũ]
@@ -18,7 +18,7 @@ flowchart LR
 | Màn | Mục đích | Vào từ | Ra tới |
 |---|---|---|---|
 | Tab Nhật ký | Xem các mục của ngày theo bữa hoặc theo giờ | Thanh dưới | Màn sửa từng mục |
-| Bảng chọn cách xếp | Chọn Theo bữa / Theo giờ | Nút ⇅ | Tab Nhật ký |
+| Menu cách xếp (bật ra dưới nút ⇅) | Chọn Theo bữa / Theo giờ | Nút ⇅ | Tab Nhật ký |
 
 ## Wireframe
 
@@ -63,17 +63,17 @@ flowchart LR
 
 - Một thẻ liền, không tiêu đề nhóm. Mỗi dòng y như ở "Theo bữa" (chạm sửa, vuốt xóa ở lần uống và buổi tập).
 
-### Bảng chọn cách xếp
+### Menu cách xếp (bật ra ngay dưới nút ⇅)
 
 ```
-┌────────────────────────────────────────────┐
-│ Sắp xếp                                    │
-│ ✓  Theo bữa                                │
-│    Theo giờ                                │
-└────────────────────────────────────────────┘
+│ [✓ Tất cả] [Món ăn] [Bổ sung] [Nư…  │  ⇅  │
+│                          ┌────────────────┐│
+│                          │ ✓ Theo bữa     ││  ← menu canh lề phải theo nút, ngay dưới nút
+│                          │   Theo giờ     ││
+│                          └────────────────┘│
 ```
 
-- Chọn một mục: đóng bảng, danh sách đổi ngay, app nhớ cho lần sau.
+- Menu bật ra tại chỗ nút ⇅ (không phải bảng ở đáy màn; chủ dự án góp ý 01/12/2026). Chọn một mục: menu đóng, danh sách đổi ngay, app nhớ cho lần sau. Chạm ra ngoài: đóng, không đổi.
 
 ## Trạng thái
 
@@ -87,8 +87,7 @@ flowchart LR
 | Vị trí | Chữ hiển thị |
 |---|---|
 | Nhãn trợ năng nút ⇅ | Sắp xếp: {Theo bữa / Theo giờ} |
-| Tiêu đề bảng | Sắp xếp |
-| Mục bảng | Theo bữa / Theo giờ |
+| Mục menu | Theo bữa / Theo giờ |
 | Trống, Theo giờ | Chưa ghi gì trong ngày này. |
 | Khẩu phần có số ở đầu | {số phần} × {tên khẩu phần} |
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:go_router/go_router.dart';
@@ -96,41 +98,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
-
-  Future<void> _pickSort() async {
-    final vm = _vm;
-    final l10n = AppLocalizations.of(context);
-    final byTime = await showAppModalSheet<bool>(
-      context: context,
-      isScrollControlled: false,
-      builder: (ctx) {
-        final t = Theme.of(ctx).textTheme;
-        final cs = Theme.of(ctx).colorScheme;
-        Widget option(String label, bool value) => ListTile(
-          leading: Icon(LucideIcons.check, color: vm.sortByTime == value ? cs.primary : const Color(0x00000000)),
-          title: Text(label),
-          selected: vm.sortByTime == value,
-          onTap: () => Navigator.pop(ctx, value),
-        );
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
-                child: Text(l10n.diarySortTitle, style: t.titleMedium),
-              ),
-              option(l10n.diarySortByMeal, false),
-              option(l10n.diarySortByTime, true),
-              const SizedBox(height: AppSpacing.md),
-            ],
-          ),
-        );
-      },
-    );
-    if (byTime != null) await vm.setSortByTime(byTime);
-  }
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -246,13 +213,23 @@ class _DiaryScreenState extends State<DiaryScreen> {
           ),
         ),
         const SizedBox(width: AppSpacing.xs),
-        IconButton(
+        // Menu bật ra ngay dưới nút (chủ dự án góp ý 01/12/2026), mục đang dùng có dấu ✓.
+        PopupMenuButton<bool>(
           tooltip: l10n.diarySortTooltip(byTime ? l10n.diarySortByTime : l10n.diarySortByMeal),
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          style: byTime ? IconButton.styleFrom(backgroundColor: cs.secondaryContainer) : null,
-          color: byTime ? cs.onSecondaryContainer : cs.onSurfaceVariant,
+          position: PopupMenuPosition.under,
+          constraints: const BoxConstraints(minWidth: 160),
+          style: IconButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            backgroundColor: byTime ? cs.secondaryContainer : null,
+          ),
+          iconColor: byTime ? cs.onSecondaryContainer : cs.onSurfaceVariant,
           icon: const Icon(LucideIcons.arrowDownUp),
-          onPressed: _pickSort,
+          initialValue: byTime,
+          onSelected: (v) => unawaited(vm.setSortByTime(v)),
+          itemBuilder: (ctx) => [
+            CheckedPopupMenuItem(value: false, checked: !byTime, child: Text(l10n.diarySortByMeal)),
+            CheckedPopupMenuItem(value: true, checked: byTime, child: Text(l10n.diarySortByTime)),
+          ],
         ),
       ],
     );

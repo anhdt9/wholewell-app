@@ -4804,12 +4804,6 @@ abstract class AppLocalizations {
   /// **'Sắp xếp: {mode}'**
   String diarySortTooltip(String mode);
 
-  /// Nhật ký: tiêu đề bảng chọn cách xếp.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sắp xếp'**
-  String get diarySortTitle;
-
   /// Nhật ký: xếp theo bữa (mặc định).
   ///
   /// In vi, this message translates to:

@@ -26,7 +26,7 @@ Thứ tự MVP: mục 81 trong docs/status.md
 ### A. Xếp theo giờ
 
 - **Hàng lọc:** các chip lọc (Tất cả, Món ăn, Bổ sung, Nước, Buổi tập) thành **một hàng cuộn ngang** (hiện xuống 2 hàng). Nút **⇅** (`LucideIcons.arrowDownUp`, vùng chạm 48 dp) đứng yên ở lề phải hàng, không cuộn theo.
-- **Chạm ⇅:** bảng chọn nhỏ (bottom sheet) hai mục, mục đang dùng có dấu ✓:
+- **Chạm ⇅:** menu bật ra ngay dưới nút (`PopupMenuButton`, canh theo nút; không dùng bảng ở đáy màn, chủ dự án góp ý 01/12/2026), hai mục, mục đang dùng có dấu ✓:
   - "Theo bữa" (mặc định, như hiện nay);
   - "Theo giờ" (sớm trước).
 

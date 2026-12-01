@@ -2737,9 +2737,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get diarySortTitle => 'Sắp xếp';
-
-  @override
   String get diarySortByMeal => 'Theo bữa';
 
   @override

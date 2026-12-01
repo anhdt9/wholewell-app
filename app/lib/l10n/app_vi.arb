@@ -4377,10 +4377,6 @@
       }
     }
   },
-  "diarySortTitle": "Sắp xếp",
-  "@diarySortTitle": {
-    "description": "Nhật ký: tiêu đề bảng chọn cách xếp."
-  },
   "diarySortByMeal": "Theo bữa",
   "@diarySortByMeal": {
     "description": "Nhật ký: xếp theo bữa (mặc định)."

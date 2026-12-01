@@ -68,7 +68,7 @@ Future<void> _openDiary(WidgetTester tester) async {
 Future<void> _chooseSort(WidgetTester tester, String label) async {
   await tester.tap(_sortButton);
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text(label)));
+  await tester.tap(find.widgetWithText(CheckedPopupMenuItem<bool>, label));
   await tester.pumpAndSettle();
 }
 
@@ -120,7 +120,16 @@ void main() {
       expect(btn.width, greaterThanOrEqualTo(48));
       expect(find.text('Bữa sáng'), findsOneWidget, reason: 'mặc định theo bữa');
 
-      await _chooseSort(tester, 'Theo giờ');
+      // Menu bật ra ngay dưới nút sắp xếp, không phải bảng ở đáy màn.
+      await tester.tap(_sortButton);
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      final item = find.widgetWithText(CheckedPopupMenuItem<bool>, 'Theo giờ');
+      final btnRect = tester.getRect(find.byType(PopupMenuButton<bool>));
+      expect(tester.getTopLeft(item).dy, lessThan(btnRect.bottom + 120), reason: 'menu sát dưới nút');
+      expect(tester.getRect(item).right, closeTo(btnRect.right, 24), reason: 'menu canh theo nút');
+      await tester.tap(item);
+      await tester.pumpAndSettle();
       expect(find.text('Bữa sáng'), findsNothing);
       expect(find.text('Buổi tập'), findsOneWidget, reason: 'chỉ còn chip Buổi tập, không tiêu đề nhóm');
       expect(_rowTitles(tester, ['Rau luộc', 'Viên kẽm', '250 ml', 'Phở bò']), [
@@ -129,8 +138,8 @@ void main() {
         '250 ml',
         'Phở bò',
       ]);
-      final iconBtn = tester.widget<IconButton>(find.ancestor(of: _sortButton, matching: find.byType(IconButton)));
-      expect(iconBtn.style, isNotNull, reason: 'nút tô màu nhấn khi theo giờ');
+      final menu = tester.widget<PopupMenuButton<bool>>(find.byType(PopupMenuButton<bool>));
+      expect(menu.style?.backgroundColor?.resolve({}), isNotNull, reason: 'nút tô màu nhấn khi theo giờ');
       expect(await state.journal.getUiState('diary_sort'), 'time');
 
       // Lọc Món ăn + Theo giờ: chỉ món, không chia bữa.
