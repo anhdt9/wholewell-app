@@ -2724,7 +2724,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleNoticeDeletedProduct => 'Sản phẩm đã xóa';
 
   @override
-  String todayNoticeRow(int count) {
-    return '$count lưu ý lịch hôm nay';
+  String scheduleNoteShowMore(int count) {
+    return 'Xem thêm $count lưu ý';
   }
+
+  @override
+  String get scheduleNoteShowLess => 'Thu gọn';
 }

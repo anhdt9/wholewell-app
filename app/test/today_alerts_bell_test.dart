@@ -117,7 +117,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('chỉ có lưu ý: huy hiệu hổ phách; "Đã hiểu" thì mất chuông; thêm chất vượt thì chuông đếm chất vượt', (
+  testWidgets('chỉ có lưu ý: huy hiệu hổ phách; "Đã hiểu" thì chuông còn, mất huy hiệu; thêm chất vượt thì đếm 1', (
     tester,
   ) async {
     final state = await _state(pack);
@@ -129,13 +129,10 @@ void main() {
     final ww = tester.element(_bell).wwColors;
     expect(tester.widget<Badge>(_badge).backgroundColor, ww.warningBorder);
 
-    await tester.tap(_bell);
+    await tester.tap(find.text('Đã hiểu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Đã hiểu')));
-    await tester.pumpAndSettle();
-    expect(_bell, findsNothing, reason: 'lưu ý đã hiểu không tính vào chuông');
-    await tester.tapAt(const Offset(20, 20));
-    await tester.pumpAndSettle();
+    expect(_bell, findsOneWidget, reason: 'chuông hiện cả khi đã hiểu (alerts-improve-1, mục D)');
+    expect(tester.widget<Badge>(_badge).isLabelVisible, isFalse, reason: 'lưu ý đã hiểu không tính vào huy hiệu');
 
     await _dose(state, 'zinc', 80);
     await tester.pumpAndSettle();

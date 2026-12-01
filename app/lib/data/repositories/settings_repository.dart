@@ -13,6 +13,7 @@ import 'package:journal_db/journal_db.dart';
 import '../services/journal_db_service.dart';
 import 'journal_write.dart';
 import 'ui_state_keys.dart';
+import 'ul_seen_store.dart';
 import 'table_cache.dart';
 
 class SettingsData {
@@ -52,6 +53,7 @@ Future<SettingsData> loadSettings(JournalRepository journal, void _) async {
   const keys = [
     UiStateKeys.dismissedScheduleNoticeSig,
     UiStateKeys.hiddenTipDay,
+    UiStateKeys.seenUlNutrients,
     UiStateKeys.lastFileBackupAt,
     UiStateKeys.lastDriveBackupAt,
   ];
@@ -113,6 +115,10 @@ abstract interface class SettingsRepository {
   /// Ẩn thẻ "Bạn có biết" trong ngày [day] (`YYYY-MM-DD`).
   Future<Result<void>> hideTipForDay(String day);
 
+  /// Ghi đã đọc các chất vượt giới hạn [nutrientIds] (id theo cờ) trong ngày của [at]; bỏ qua khi không phải hôm
+  /// nay (đặc tả alerts-improve-1, mục D).
+  Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds);
+
   /// Bỏ dòng nhắc "tuổi trong hồ sơ đã được cập nhật".
   Future<Result<void>> dismissAgeBumpedNotice();
 
@@ -163,6 +169,10 @@ class CachedSettingsRepository implements SettingsRepository {
   @override
   Future<Result<void>> hideTipForDay(String day) =>
       writeJournal(_db, (j) => j.setUiState(UiStateKeys.hiddenTipDay, day));
+
+  @override
+  Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds) =>
+      writeJournal(_db, (j) => markUlSeenInJournal(j, at, nutrientIds));
 
   @override
   Future<Result<void>> dismissAgeBumpedNotice() => writeJournal(_db, (j) => j.clearAgeBumpedNotice());

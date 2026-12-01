@@ -4786,11 +4786,17 @@ abstract class AppLocalizations {
   /// **'Sản phẩm đã xóa'**
   String get scheduleNoticeDeletedProduct;
 
-  /// Hôm nay: dòng lưu ý lịch, chạm mở bảng chuông ở phần lưu ý (mục D).
+  /// Hôm nay, lưu ý lịch: mở đủ các mục.
   ///
   /// In vi, this message translates to:
-  /// **'{count} lưu ý lịch hôm nay'**
-  String todayNoticeRow(int count);
+  /// **'Xem thêm {count} lưu ý'**
+  String scheduleNoteShowMore(int count);
+
+  /// Hôm nay, lưu ý lịch: về một mục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu gọn'**
+  String get scheduleNoteShowLess;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

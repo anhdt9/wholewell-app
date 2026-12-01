@@ -111,7 +111,11 @@ class _TodayScreenState extends State<TodayScreen> {
             flag: vm.latestUlFlag!,
             split: vm.ulSourceSplit(vm.latestUlFlag!),
             pack: pack,
-            onOpenNutrient: (id) => context.push<void>(AppRoutes.nutrient(id)),
+            // Xem chi tiết: ghi đã đọc, quay lại thì thẻ ẩn; xem lại qua chuông (alerts-improve-1, mục D).
+            onOpenNutrient: (id) {
+              unawaited(vm.markUlSeen(id));
+              unawaited(context.push<void>(AppRoutes.nutrient(id)));
+            },
           ),
           const SizedBox(height: AppSpacing.md),
         ],
@@ -124,12 +128,14 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        // Một dòng thay thẻ Lưu ý lịch; chạm mở bảng chuông ở phần lưu ý (đặc tả alerts-improve-1, mục D).
-        if (activeNotices.isNotEmpty) ...[
-          _ScheduleNoticeRow(
-            count: vm.groupedScheduleNotices.length,
-            acknowledged: vm.noticesCollapsed(activeNotices),
-            onTap: () => showTodayAlertsSheet(context, vm, scrollToNotices: true),
+        // "Đã hiểu" thì ẩn hẳn thẻ; xem lại qua chuông (đặc tả alerts-improve-1, mục D).
+        if (activeNotices.isNotEmpty && !vm.noticesCollapsed(activeNotices)) ...[
+          CollapsibleScheduleNote(
+            items: [
+              for (final g in vm.groupedScheduleNotices)
+                ScheduleNoteItem(message: g.messageVi, detail: scheduleNoticeDetailText(l10n, vm, g)),
+            ],
+            onAcknowledge: () => vm.dismissScheduleNotices(activeNotices),
           ),
           const SizedBox(height: AppSpacing.md),
         ],
@@ -1198,51 +1204,6 @@ class _UlBanner extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Dòng lưu ý lịch hôm nay (đặc tả alerts-improve-1, mục D): "{n} lưu ý lịch hôm nay ›", cao 56 dp. Chưa "Đã hiểu":
-/// icon và viền hổ phách; đã hiểu: xám.
-class _ScheduleNoticeRow extends StatelessWidget {
-  final int count;
-  final bool acknowledged;
-  final VoidCallback onTap;
-  const _ScheduleNoticeRow({required this.count, required this.acknowledged, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final ww = context.wwColors;
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
-    final iconColor = acknowledged ? cs.onSurfaceVariant : ww.onWarningContainer;
-    return SurfaceCard(
-      padding: EdgeInsets.zero,
-      borderColor: acknowledged ? null : ww.warningBorder,
-      child: InkWell(
-        borderRadius: AppRadius.cardRadius,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-            child: Row(
-              children: [
-                Icon(LucideIcons.info, size: 20, color: iconColor),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    l10n.todayNoticeRow(count),
-                    style: t.bodyMedium?.copyWith(color: acknowledged ? cs.onSurfaceVariant : null),
-                  ),
-                ),
-                Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
-              ],
-            ),
           ),
         ),
       ),

@@ -462,7 +462,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thẻ vượt giới hạn và bảng chuông ghi nguồn: "Từ bổ sung {a} · từ món ăn {b}" (hoặc "Tất cả từ món ăn/bổ sung"). Không có phần từ bổ sung thì câu khuyên đổi thành câu về món ăn và định nghĩa giới hạn an toàn. Chất chỉ tính bổ sung (magie) không tách.
     - Ghi bổ sung, Sửa lần uống: khung hổ phách trên nút Lưu báo trước chất sẽ vượt nếu lưu (chờ 300 ms sau thay đổi cuối); vẫn lưu được.
     - Lưu ý lịch ghi tên sản phẩm: "Canxi Carbonat 600 + Sắt 18 lúc 07:15".
-    - Tab Hôm nay: thẻ Lưu ý lịch thành một dòng "{n} lưu ý lịch hôm nay ›", mở bảng chuông ở phần lưu ý; "Đã hiểu" chuyển vào bảng. Bỏ `CollapsibleScheduleNote`.
+    - Thẻ đã đọc thì ẩn khỏi Hôm nay, xem lại qua chuông: thẻ Lưu ý lịch (như trước, xem trước 1 mục) ẩn hẳn khi bấm "Đã hiểu"; thẻ vượt giới hạn chỉ hiện chất chưa đọc (đã đọc: mở Chi tiết chất từ bất kỳ đâu khi xem hôm nay, hoặc bảng phản hồi sau khi ghi báo chất mới vượt; nhớ theo ngày, khóa `seen_ul_nutrients`).
+    - Chuông hiện khi có chất vượt hoặc lưu ý lịch, kể cả đã đọc; huy hiệu chỉ đếm mục chưa đọc. Bảng chuông không có nút "Đã hiểu".
 
 ## Để sau MVP (giai đoạn 2)
 

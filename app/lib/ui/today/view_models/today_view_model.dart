@@ -23,6 +23,7 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
+import '../../../domain/ul_seen.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../schedule/view_models/scheduled_dose_actions.dart';
 
@@ -226,20 +227,45 @@ class TodayViewModel extends ChangeNotifier {
       if (f.kind == UlFlagKind.daily) f,
   ]..sort((a, b) => b.percentOver.compareTo(a.percentOver));
 
+  /// Chất vượt giới hạn người dùng đã đọc hôm nay (mở Chi tiết chất, hoặc bảng phản hồi sau khi ghi; đặc tả
+  /// alerts-improve-1, mục D). Rỗng khi không xem hôm nay.
+  Set<String> get _seenUl =>
+      viewingToday ? seenUlIdsFor(_s.uiState[UiStateKeys.seenUlNutrients], dayKey(clock.now())) : const {};
+
+  /// Cờ vượt giới hạn trong ngày mà người dùng chưa đọc.
+  List<UlFlag> get unseenUlFlags {
+    final seen = _seenUl;
+    return [
+      for (final f in ulFlags)
+        if (!seen.contains(f.nutrientId)) f,
+    ];
+  }
+
   DailyReport? _latestFor;
+  String? _latestSeenKey;
   UlFlag? _latestFlag;
 
-  /// Cờ của chất vừa bị đánh dấu vượt giới hạn gần nhất trong ngày (thẻ vượt giới hạn chỉ hiện chất này; đặc tả
-  /// ui-fixes-batch-1, mục 6). Tính lại khi báo cáo ngày đổi.
+  /// Cờ của chất vừa bị đánh dấu vượt giới hạn gần nhất trong số chất chưa đọc (thẻ vượt giới hạn chỉ hiện chất này;
+  /// đặc tả ui-fixes-batch-1, mục 6 và alerts-improve-1, mục D); null khi đã đọc hết. Tính lại khi báo cáo ngày hoặc
+  /// danh sách đã đọc đổi.
   UlFlag? get latestUlFlag {
     final r = report;
     final p = _s.profile;
     if (r == null || p == null) return null;
-    if (!identical(r, _latestFor)) {
+    final seenKey = (_seenUl.toList()..sort()).join(',');
+    if (!identical(r, _latestFor) || seenKey != _latestSeenKey) {
       _latestFor = r;
-      _latestFlag = _reports.latestUlFlag(p, _data, ulFlags);
+      _latestSeenKey = seenKey;
+      final unseen = unseenUlFlags;
+      _latestFlag = unseen.isEmpty ? null : _reports.latestUlFlag(p, _data, unseen);
     }
     return _latestFlag;
+  }
+
+  /// Ghi đã đọc chất vượt [nutrientId] (mở Chi tiết chất từ thẻ hoặc bảng chuông). Ghi lỗi thì bỏ qua.
+  Future<void> markUlSeen(String nutrientId) async {
+    if (!viewingToday || _seenUl.contains(nutrientId)) return;
+    await _settingsRepo.markUlSeen(clock.now(), [nutrientId]);
   }
 
   List<ScheduleNotice> get _allNotices =>
@@ -266,11 +292,12 @@ class TodayViewModel extends ChangeNotifier {
   /// Đã đọc xong cài đặt, nhật ký, lịch và kho: chuông không chớp lúc mở app.
   bool get alertsLoaded => loaded && (_schedules?.loaded ?? false) && _catalog.loaded;
 
-  /// Số trên huy hiệu chuông: chất vượt + lưu ý chưa "Đã hiểu" (đặc tả today-alerts-bell).
-  int get alertsBadgeCount => viewingToday ? ulFlags.length + unacknowledgedNotices.length : 0;
+  /// Số trên huy hiệu chuông: chất vượt chưa đọc + lưu ý chưa "Đã hiểu" (đặc tả alerts-improve-1, mục D); 0 thì
+  /// chuông không có huy hiệu.
+  int get alertsBadgeCount => viewingToday ? unseenUlFlags.length + unacknowledgedNotices.length : 0;
 
-  /// Chuông chỉ hiện khi xem hôm nay, đã đọc xong dữ liệu và có chất vượt hoặc lưu ý chưa "Đã hiểu".
-  bool get showAlertsBell => viewingToday && alertsLoaded && alertsBadgeCount > 0;
+  /// Chuông hiện khi xem hôm nay, đã đọc xong dữ liệu và có chất vượt hoặc lưu ý lịch, kể cả đã đọc.
+  bool get showAlertsBell => viewingToday && alertsLoaded && (ulFlags.isNotEmpty || scheduleNotices.isNotEmpty);
 
   /// Bộ câu nhắc lịch hiện tại đã được thu gọn.
   bool noticesCollapsed(List<ScheduleNotice> notices) =>

@@ -15,6 +15,7 @@ import '../services/food_library_service.dart';
 import '../services/journal_db_service.dart';
 import 'day_journal_data.dart';
 import 'journal_write.dart';
+import 'ul_seen_store.dart';
 
 export 'package:food_library/food_library.dart' show FoodDetail, FoodSummary;
 
@@ -297,15 +298,15 @@ class JournalFoodRepository implements FoodRepository {
       }
     });
     if (res is Err) return const Result.ok(_failed);
-    return Result.ok(
-      _feedback(
-        savedFoodId: old.id,
-        summaryText: 'Đã lưu ${old.name}, ${_qtyLabel(newQty)} $targetUnit',
-        before: before,
-        after: await _reportOf(j, newAt),
-        addedLines: lines,
-      ),
+    final fb = _feedback(
+      savedFoodId: old.id,
+      summaryText: 'Đã lưu ${old.name}, ${_qtyLabel(newQty)} $targetUnit',
+      before: before,
+      after: await _reportOf(j, newAt),
+      addedLines: lines,
     );
+    await markNewUlFlagsSeen(j, newAt, fb.newUlFlags);
+    return Result.ok(fb);
   }
 
   /// Ghi [input] (hoặc [write] khi cần ghi kèm, vd. lưu món để dùng lại), rồi so báo cáo của ngày đó.
@@ -322,15 +323,16 @@ class JournalFoodRepository implements FoodRepository {
       Err() => null,
     };
     if (id == null) return const Result.ok(_failed);
-    return Result.ok(
-      _feedback(
-        savedFoodId: id,
-        summaryText: 'Đã ghi ${input.name}, ${_qtyLabel(input.portionQty)} ${input.portionUnit}',
-        before: before,
-        after: await _reportOf(j, input.at),
-        addedLines: input.lines,
-      ),
+    final fb = _feedback(
+      savedFoodId: id,
+      summaryText: 'Đã ghi ${input.name}, ${_qtyLabel(input.portionQty)} ${input.portionUnit}',
+      before: before,
+      after: await _reportOf(j, input.at),
+      addedLines: input.lines,
     );
+    // Bảng phản hồi báo chất mới vượt: tính là đã đọc (alerts-improve-1, mục D).
+    await markNewUlFlagsSeen(j, input.at, fb.newUlFlags);
+    return Result.ok(fb);
   }
 
   Future<DailyReport?> _reportOf(JournalRepository j, DateTime at) async {

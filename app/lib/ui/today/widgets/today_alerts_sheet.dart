@@ -1,6 +1,7 @@
 /// Chuông cảnh báo hôm nay và bảng tổng hợp (đặc tả today-alerts-bell): mọi chất vượt giới hạn an toàn và mọi lưu ý
 /// lịch hôm nay, lấy đúng dữ liệu tab Hôm nay đang dùng và tự cập nhật khi dữ liệu đổi. Đợt cải thiện 1 (đặc tả
-/// alerts-improve-1): dòng nguồn mỗi chất, câu khuyên theo nguồn, tên sản phẩm trong lưu ý, nút "Đã hiểu".
+/// alerts-improve-1): dòng nguồn mỗi chất, câu khuyên theo nguồn, tên sản phẩm trong lưu ý; chuông hiện cả khi đã đọc
+/// hết, huy hiệu chỉ đếm mục chưa đọc.
 library;
 
 import 'dart:async';
@@ -18,7 +19,8 @@ import '../../labels.dart';
 import '../view_models/today_view_model.dart';
 import 'ul_source_text.dart';
 
-/// Nút chuông 48 dp có huy hiệu: đỏ khi có chất vượt, hổ phách khi chỉ có lưu ý.
+/// Nút chuông 48 dp có huy hiệu: đỏ khi còn chất vượt chưa đọc, hổ phách khi chỉ còn lưu ý chưa hiểu; đọc hết thì
+/// không huy hiệu.
 class TodayAlertsBell extends StatelessWidget {
   final TodayViewModel viewModel;
   const TodayAlertsBell({super.key, required this.viewModel});
@@ -28,9 +30,10 @@ class TodayAlertsBell extends StatelessWidget {
     final vm = viewModel;
     final ww = context.wwColors;
     final l10n = AppLocalizations.of(context);
-    final ul = vm.ulFlags.length;
+    final ul = vm.unseenUlFlags.length;
     final notices = vm.unacknowledgedNotices.length;
     final hasUl = ul > 0;
+    final count = vm.alertsBadgeCount;
     return Semantics(
       button: true,
       label: l10n.todayAlertsBellSemantics(ul, notices),
@@ -42,7 +45,8 @@ class TodayAlertsBell extends StatelessWidget {
           unawaited(showTodayAlertsSheet(context, vm));
         },
         icon: Badge(
-          label: Text('${vm.alertsBadgeCount}'),
+          isLabelVisible: count > 0,
+          label: Text('$count'),
           backgroundColor: hasUl ? ww.danger : ww.warningBorder,
           textColor: hasUl ? const Color(0xFFFFFFFF) : ww.onWarningContainer,
           child: const Icon(LucideIcons.bell),
@@ -52,26 +56,24 @@ class TodayAlertsBell extends StatelessWidget {
   }
 }
 
-/// Mở bảng cảnh báo hôm nay; nội dung dựng lại mỗi khi [vm] báo đổi. [scrollToNotices]: cuộn sẵn tới phần lưu ý
-/// lịch (mở từ dòng lưu ý ở tab Hôm nay).
-Future<void> showTodayAlertsSheet(BuildContext context, TodayViewModel vm, {bool scrollToNotices = false}) =>
-    showAppModalSheet<void>(
-      context: context,
-      builder: (ctx) => ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.85),
-        child: ListenableBuilder(
-          listenable: vm,
-          builder: (ctx, _) => _AlertsContent(
-            viewModel: vm,
-            scrollToNotices: scrollToNotices,
-            onOpenNutrient: (id) {
-              Navigator.of(ctx).pop();
-              unawaited(context.push<void>(AppRoutes.nutrient(id)));
-            },
-          ),
-        ),
+/// Mở bảng cảnh báo hôm nay; nội dung dựng lại mỗi khi [vm] báo đổi. Chạm một chất: ghi đã đọc rồi mở Chi tiết chất.
+Future<void> showTodayAlertsSheet(BuildContext context, TodayViewModel vm) => showAppModalSheet<void>(
+  context: context,
+  builder: (ctx) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.85),
+    child: ListenableBuilder(
+      listenable: vm,
+      builder: (ctx, _) => _AlertsContent(
+        viewModel: vm,
+        onOpenNutrient: (id) {
+          Navigator.of(ctx).pop();
+          unawaited(vm.markUlSeen(id));
+          unawaited(context.push<void>(AppRoutes.nutrient(id)));
+        },
       ),
-    );
+    ),
+  ),
+);
 
 /// Chi tiết một lưu ý lịch: "{sp1} + {sp2} lúc {giờ}; …" (đặc tả alerts-improve-1, mục C).
 String scheduleNoticeDetailText(AppLocalizations l10n, TodayViewModel vm, GroupedScheduleNotice notice) {
@@ -86,41 +88,20 @@ String scheduleNoticeDetailText(AppLocalizations l10n, TodayViewModel vm, Groupe
   ].join('; ');
 }
 
-class _AlertsContent extends StatefulWidget {
+class _AlertsContent extends StatelessWidget {
   final TodayViewModel viewModel;
-  final bool scrollToNotices;
   final ValueChanged<String> onOpenNutrient;
-  const _AlertsContent({required this.viewModel, required this.scrollToNotices, required this.onOpenNutrient});
-
-  @override
-  State<_AlertsContent> createState() => _AlertsContentState();
-}
-
-class _AlertsContentState extends State<_AlertsContent> {
-  final _noticesKey = GlobalKey();
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.scrollToNotices) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final ctx = _noticesKey.currentContext;
-        if (ctx != null) Scrollable.ensureVisible(ctx);
-      });
-    }
-  }
+  const _AlertsContent({required this.viewModel, required this.onOpenNutrient});
 
   @override
   Widget build(BuildContext context) {
-    final onOpenNutrient = widget.onOpenNutrient;
-    final vm = widget.viewModel;
+    final vm = viewModel;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
     final l10n = AppLocalizations.of(context);
     final flags = vm.ulFlags;
     final notices = vm.groupedScheduleNotices;
-    final canAcknowledge = vm.unacknowledgedNotices.isNotEmpty;
     final grey = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
     // Câu khuyên chung về liều bổ sung chỉ khi có ít nhất một chất có phần từ bổ sung (mục A).
     final anySupplement = flags.any((f) => !ulFromFoodOnly(vm.ulSourceSplit(f)));
@@ -176,28 +157,17 @@ class _AlertsContentState extends State<_AlertsContent> {
           ],
           const SizedBox(height: AppSpacing.xl),
           // 2. Lưu ý lịch hôm nay (cả lưu ý đã "Đã hiểu").
-          ConstrainedBox(
-            key: _noticesKey,
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Row(
-              children: [
-                Icon(LucideIcons.info, size: 18, color: cs.onSurfaceVariant),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    l10n.todayAlertsNoticeSection(notices.length),
-                    style: t.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-                  ),
+          Row(
+            children: [
+              Icon(LucideIcons.info, size: 18, color: cs.onSurfaceVariant),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.todayAlertsNoticeSection(notices.length),
+                  style: t.labelLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
-                // Như "Đã hiểu" cũ của thẻ Lưu ý lịch: nhớ bộ lưu ý hiện tại, chuông bỏ đếm; bảng vẫn hiện lưu ý (mục D).
-                if (canAcknowledge)
-                  TextButton(
-                    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                    onPressed: () => unawaited(vm.dismissScheduleNotices(vm.scheduleNotices)),
-                    child: Text(l10n.gotItAction),
-                  ),
-              ],
-            ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
           if (notices.isEmpty)

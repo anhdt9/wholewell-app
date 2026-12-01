@@ -1,6 +1,6 @@
 # Đặc tả: Cải thiện cảnh báo vượt giới hạn và lưu ý lịch, đợt 1
 
-Trạng thái: Nháp (sửa mục D theo góp ý của chủ dự án 01/12/2026; A, B, C đã duyệt và đã code)
+Trạng thái: Đã duyệt (mục D sửa và duyệt lại 01/12/2026)
 Thiết kế UX: [docs/design/alerts-improve-1.md](../design/alerts-improve-1.md)
 Thứ tự MVP: mục 79 trong docs/status.md
 
@@ -68,8 +68,13 @@ Bản đầu (thẻ Lưu ý lịch thu thành một dòng mở bảng chuông, n
 
 **"Đã đọc"** của từng mục:
 - Lưu ý lịch: bấm "Đã hiểu" trên thẻ Lưu ý lịch ở Hôm nay. Ghi chữ ký bộ lưu ý (`dismissScheduleNotices`, như hiện nay); bộ lưu ý đổi (lịch đổi) thì thành chưa đọc.
-- Chất vượt giới hạn: mở Chi tiết chất từ thẻ vượt giới hạn ("Xem chi tiết") hoặc từ một chất trong bảng chuông. Ghi theo ngày và chất vào trạng thái giao diện (khóa mới `seen_ul_nutrients`, giá trị "{ngày}|{chất},{chất}"; ngày khác thì coi như chưa đọc chất nào). Không đổi lược đồ CSDL.
+- Chất vượt giới hạn, một trong các cách:
+  - mở Chi tiết chất của chất đó từ bất kỳ đâu (thẻ vượt giới hạn, bảng chuông, danh sách vi chất, bộ lọc) khi đang xem hôm nay và chất đó đang vượt (vitamin A, folate: tính cho chất giới hạn retinol, axit folic);
+  - bảng phản hồi sau khi ghi báo chất đó mới vượt. Bảng này che màn và chỉ đóng bằng "Đã hiểu" hoặc vuốt xuống, nên app ghi đã đọc ngay khi lưu lần ghi (repository ghi món, ghi bổ sung), chỉ khi lần ghi thuộc hôm nay.
+
+  Ghi theo ngày và chất vào trạng thái giao diện (khóa mới `seen_ul_nutrients`, giá trị "{ngày}|{chất},{chất}"; ngày khác thì coi như chưa đọc chất nào). Không đổi lược đồ CSDL.
 - Chỉ mở bảng chuông thì **không** tính là đã đọc.
+- Lưu ý lịch tính theo cả bộ: bộ lưu ý đổi (vd. thêm lịch sinh lưu ý mới) thì thẻ hiện lại với mọi lưu ý và huy hiệu đếm lại tất cả. "Đã hiểu" theo từng lưu ý là đề xuất 8, ngoài phạm vi.
 
 **Thẻ Lưu ý lịch (tab Hôm nay):** như trước PR #109 (`CollapsibleScheduleNote`): xem trước 1 mục, "Xem thêm {n} lưu ý" / "Thu gọn", nút "Đã hiểu"; dòng chi tiết ghi tên sản phẩm (mục C).
 - Bấm "Đã hiểu": thẻ **ẩn hẳn** (không còn dòng thu gọn "Lưu ý lịch (n)" như trước). Xem lại qua chuông.
@@ -103,6 +108,8 @@ Bản đầu (thẻ Lưu ý lịch thu thành một dòng mở bảng chuông, n
   - lưu ý lịch: thẻ xem trước 1 mục, Xem thêm / Thu gọn; "Đã hiểu" thì thẻ ẩn hẳn, chuông vẫn hiện, không huy hiệu; bảng chuông vẫn có lưu ý và không có nút "Đã hiểu"; đổi lịch làm bộ lưu ý khác thì thẻ và huy hiệu hiện lại;
   - kẽm vượt: thẻ hiện kẽm, huy hiệu 1. "Xem chi tiết" rồi quay lại: không thẻ, chuông không huy hiệu. Sắt mới vượt: thẻ hiện sắt, huy hiệu 1. Chạm sắt trong bảng chuông rồi quay lại: không thẻ, không huy hiệu;
   - chỉ mở bảng chuông rồi đóng: thẻ và huy hiệu giữ nguyên;
+  - ghi bổ sung làm kẽm mới vượt (bảng phản hồi hiện): về Hôm nay không có thẻ kẽm, chuông không huy hiệu;
+  - mở Kẽm từ danh sách vi chất ở Hôm nay rồi quay lại: không thẻ, không huy hiệu;
   - sang ngày mới (đổi giờ giả lập): chất vượt lại thành chưa đọc.
 - [x] Engine, gói dữ liệu, fixtures không đổi.
 

@@ -12,14 +12,15 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/data/repositories/supplement_dose_repository.dart';
+import 'package:wholewell/domain/ul_seen.dart';
 import 'package:wholewell/domain/ul_source_split.dart';
 import 'package:wholewell/domain/use_cases/schedule_safety_use_case.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
 
 import 'helpers/pump_app.dart';
 
-const _caNotice = 'Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg.';
 const _supplementAdvice = 'Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.';
 const _foodAdvice =
     'Lượng này đến từ món ăn trong ngày. Giới hạn an toàn là mức nạp trung bình mỗi ngày, không phải mức cho một bữa.';
@@ -66,6 +67,7 @@ IntakeLine _zincLine(double mg) =>
     IntakeLine(nutrientId: 'zinc', source: IntakeSource.supplement, amounts: {'zinc': mg});
 
 Finder get _bell => find.byIcon(LucideIcons.bell);
+Finder get _badge => find.descendant(of: find.byType(AppBar), matching: find.byType(Badge));
 Finder _inSheet(Finder f) => find.descendant(of: find.byType(BottomSheet), matching: f);
 
 void main() {
@@ -292,7 +294,7 @@ void main() {
     });
 
     testWidgets(
-      'canxi và sắt 07:15: một dòng ở Hôm nay; chạm mở bảng ở phần lưu ý có tên sản phẩm; Đã hiểu thì dòng xám',
+      'canxi và sắt 07:15: thẻ ghi tên sản phẩm; Đã hiểu thì ẩn thẻ, chuông còn không huy hiệu; đổi lịch thì hiện lại',
       (tester) async {
         final state = await _state(pack);
         addTearDown(state.dispose);
@@ -307,55 +309,132 @@ void main() {
         await pumpWholeWellApp(tester, state);
         await tester.pumpAndSettle();
 
-        final row = find.text('2 lưu ý lịch hôm nay');
-        expect(row, findsOneWidget);
-        expect(find.text(_caNotice), findsNothing, reason: 'Hôm nay chỉ còn một dòng');
-        final ww = tester.element(row).wwColors;
-        Color? iconColor() => tester
-            .widget<Icon>(
-              find.descendant(
-                of: find.ancestor(of: row, matching: find.byType(Row)),
-                matching: find.byIcon(LucideIcons.info),
-              ),
-            )
-            .color;
-        expect(iconColor(), ww.onWarningContainer);
+        // Thẻ như trước: xem trước 1 mục, Xem thêm; dòng phụ ghi tên sản phẩm (mục C).
+        expect(find.text('Lưu ý lịch'), findsOneWidget);
+        await tester.tap(find.text('Xem thêm 1 lưu ý'));
+        await tester.pumpAndSettle();
+        expect(find.text('Canxi Carbonat 600 + Sắt 18 lúc 07:15'), findsOneWidget);
+        expect(find.text('Canxi Carbonat 600 lúc 07:15'), findsOneWidget);
+        expect((tester.widget<Badge>(_badge).label! as Text).data, '2');
 
-        await tester.tap(row);
+        await tester.tap(find.text('Đã hiểu'));
+        await tester.pumpAndSettle();
+        expect(find.text('Lưu ý lịch'), findsNothing, reason: 'Đã hiểu thì ẩn hẳn thẻ');
+        expect(_bell, findsOneWidget, reason: 'chuông còn khi đã hiểu');
+        expect(tester.widget<Badge>(_badge).isLabelVisible, isFalse);
+
+        // Bảng chuông vẫn đủ lưu ý, không có nút Đã hiểu.
+        await tester.tap(_bell);
         await tester.pumpAndSettle();
         expect(_inSheet(find.text('Lưu ý lịch hôm nay (2)')), findsOneWidget);
-        expect(_inSheet(find.text('Canxi Carbonat 600 + Sắt 18 lúc 07:15')), findsWidgets);
-        final badge = find.descendant(of: find.byType(AppBar), matching: find.byType(Badge));
-        expect((tester.widget<Badge>(badge).label! as Text).data, '2');
-
-        await tester.tap(_inSheet(find.text('Đã hiểu')));
-        await tester.pumpAndSettle();
-        expect(_inSheet(find.text('Đã hiểu')), findsNothing, reason: 'hết lưu ý chưa hiểu');
-        expect(_inSheet(find.text('Lưu ý lịch hôm nay (2)')), findsOneWidget, reason: 'bảng vẫn hiện lưu ý');
-        expect(_bell, findsNothing, reason: 'chuông bỏ đếm');
-
+        expect(_inSheet(find.text('Canxi Carbonat 600 + Sắt 18 lúc 07:15')), findsOneWidget);
+        expect(_inSheet(find.text('Đã hiểu')), findsNothing);
         await tester.tapAt(const Offset(20, 20));
         await tester.pumpAndSettle();
-        expect(row, findsOneWidget);
-        expect(iconColor(), Theme.of(tester.element(row)).colorScheme.onSurfaceVariant);
+
+        // Thêm lịch làm bộ lưu ý khác: thẻ và huy hiệu hiện lại (tính theo cả bộ).
+        await state.addSchedule(ca, 1140, 1, validFrom: dayKey(state.day));
+        await tester.pumpAndSettle();
+        expect(find.text('Lưu ý lịch'), findsOneWidget);
+        expect(tester.widget<Badge>(_badge).isLabelVisible, isTrue);
         expect(tester.takeException(), isNull);
       },
     );
+  });
 
-    testWidgets('một sản phẩm: "{tên} lúc {giờ}" thay "Lịch lúc …"', (tester) async {
+  group('D. chất vượt đã đọc', () {
+    Finder seeDetail() => find.text('Xem chi tiết');
+
+    test('đã đọc chỉ tính trong ngày đã ghi', () {
+      final raw = encodeSeenUl('2026-12-01', ['zinc', 'iron', 'zinc']);
+      expect(raw, '2026-12-01|iron,zinc');
+      expect(seenUlIdsFor(raw, '2026-12-01'), {'iron', 'zinc'});
+      expect(seenUlIdsFor(raw, '2026-12-02'), isEmpty, reason: 'ngày mới: chưa đọc chất nào');
+      expect(seenUlIdsFor(null, '2026-12-01'), isEmpty);
+    });
+
+    testWidgets('Xem chi tiết rồi quay lại: không thẻ, chuông không huy hiệu; chất mới vượt thì thẻ hiện chất đó; '
+        'mở bảng không tính đã đọc; chạm chất trong bảng thì tính', (tester) async {
       final state = await _state(pack);
       addTearDown(state.dispose);
-      final ca = await _product(
-        state,
-        'Canxi Carbonat 600',
-        _ing('calcium', 'calcium_carbonate', 600, labelAmount: 1500),
-      );
-      await state.addSchedule(ca, 420, 1, validFrom: dayKey(state.day));
+      await _dose(state, 'zinc', 80);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('1 lưu ý lịch hôm nay'));
+      expect(seeDetail(), findsOneWidget);
+      expect((tester.widget<Badge>(_badge).label! as Text).data, '1');
+
+      await tester.tap(seeDetail());
       await tester.pumpAndSettle();
-      expect(_inSheet(find.text('Canxi Carbonat 600 lúc 07:00')), findsOneWidget);
+      expect(find.byType(NutrientDetailScreen), findsOneWidget);
+      await pageBack(tester);
+      await tester.pumpAndSettle();
+      expect(seeDetail(), findsNothing, reason: 'kẽm đã đọc');
+      expect(_bell, findsOneWidget);
+      expect(tester.widget<Badge>(_badge).isLabelVisible, isFalse);
+
+      await _dose(state, 'iron', 60);
+      await tester.pumpAndSettle();
+      expect(seeDetail(), findsOneWidget, reason: 'sắt mới vượt, chưa đọc');
+      expect(find.text('Sắt'), findsWidgets);
+      expect((tester.widget<Badge>(_badge).label! as Text).data, '1');
+
+      // Chỉ mở bảng rồi đóng: không đổi.
+      await tester.tap(_bell);
+      await tester.pumpAndSettle();
+      expect(_inSheet(find.text('Vượt giới hạn an toàn (2)')), findsOneWidget, reason: 'bảng vẫn đủ chất đã đọc');
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
+      expect(seeDetail(), findsOneWidget);
+      expect((tester.widget<Badge>(_badge).label! as Text).data, '1');
+
+      // Chạm sắt trong bảng.
+      await tester.tap(_bell);
+      await tester.pumpAndSettle();
+      await tester.tap(_inSheet(find.text('Sắt')));
+      await tester.pumpAndSettle();
+      await pageBack(tester);
+      await tester.pumpAndSettle();
+      expect(seeDetail(), findsNothing);
+      expect(tester.widget<Badge>(_badge).isLabelVisible, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('mở Chi tiết chất từ chỗ khác cũng tính đã đọc', (tester) async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _dose(state, 'zinc', 80);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      expect(seeDetail(), findsOneWidget);
+
+      unawaited(GoRouter.of(tester.element(find.byType(NavigationBar))).push(AppRoutes.nutrient('zinc')));
+      await tester.pumpAndSettle();
+      await pageBack(tester);
+      await tester.pumpAndSettle();
+      expect(seeDetail(), findsNothing);
+      expect(tester.widget<Badge>(_badge).isLabelVisible, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('ghi bổ sung làm kẽm mới vượt (bảng phản hồi hiện): về Hôm nay không thẻ, không huy hiệu', (
+      tester,
+    ) async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      final res = await state.supplementDoseRepository.recordDose(
+        name: 'Kẽm',
+        servings: 1,
+        at: clock.now(),
+        lines: [_zincLine(80)],
+        summaryLabel: 'Kẽm',
+      );
+      final fb = ((res as Ok<DoseLogOutcome>).value as DoseLogged).feedback;
+      expect([for (final f in fb.newUlFlags) f.nutrientId], contains('zinc'));
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      expect(seeDetail(), findsNothing);
+      expect(_bell, findsOneWidget);
+      expect(tester.widget<Badge>(_badge).isLabelVisible, isFalse);
       expect(tester.takeException(), isNull);
     });
   });

@@ -1,6 +1,6 @@
 # Thiết kế UX: Cải thiện cảnh báo vượt giới hạn và lưu ý lịch, đợt 1
 
-Trạng thái: Nháp (sửa mục D theo góp ý của chủ dự án 01/12/2026)
+Trạng thái: Đã duyệt (mục D sửa và duyệt lại 01/12/2026)
 Đặc tả: [docs/specs/alerts-improve-1.md](../specs/alerts-improve-1.md)
 
 ## Luồng người dùng
@@ -112,6 +112,8 @@ Còn mục chưa đọc:            Đã đọc hết:
 - Huy hiệu = chất vượt chưa đọc + lưu ý chưa "Đã hiểu". Đỏ khi còn chất vượt chưa đọc, hổ phách khi chỉ còn lưu ý.
 - Thẻ vượt giới hạn chỉ hiện chất chưa đọc (chất vượt gần nhất trong số đó). "Xem chi tiết" ghi đã đọc rồi mở Chi tiết chất; quay lại Hôm nay thì thẻ không còn (hoặc hiện chất chưa đọc khác).
 - Mở bảng chuông không làm mất huy hiệu; chạm một chất trong bảng thì chất đó thành đã đọc.
+- Cũng tính đã đọc: mở Chi tiết chất của chất đang vượt từ bất kỳ đâu (danh sách vi chất, bộ lọc) khi xem hôm nay; bảng phản hồi sau khi ghi báo chất đó mới vượt.
+- Lưu ý lịch tính theo cả bộ: thêm lịch sinh lưu ý mới thì thẻ hiện lại với mọi lưu ý.
 
 ## Trạng thái
 

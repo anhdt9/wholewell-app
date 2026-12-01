@@ -168,6 +168,74 @@ class SafetyNote extends StatelessWidget {
   }
 }
 
+/// Một mục của thẻ Lưu ý lịch: câu lưu ý và dòng phụ (vd. sản phẩm và giờ các lịch liên quan).
+class ScheduleNoteItem {
+  const ScheduleNoteItem({required this.message, this.detail});
+
+  final String message;
+  final String? detail;
+}
+
+/// Lưu ý lịch trên Hôm nay: xem trước mục đầu, "Xem thêm {n} lưu ý" / "Thu gọn" khi có nhiều mục, nút "Đã hiểu".
+/// Bấm "Đã hiểu" thì nơi dùng ẩn hẳn thẻ (đặc tả alerts-improve-1, mục D); xem lại qua chuông.
+class CollapsibleScheduleNote extends StatefulWidget {
+  final List<ScheduleNoteItem> items;
+  final VoidCallback onAcknowledge;
+
+  const CollapsibleScheduleNote({super.key, required this.items, required this.onAcknowledge});
+
+  @override
+  State<CollapsibleScheduleNote> createState() => _CollapsibleScheduleNoteState();
+}
+
+class _CollapsibleScheduleNoteState extends State<CollapsibleScheduleNote> {
+  bool _showAll = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+    final items = widget.items;
+    final visible = _showAll ? items : items.take(1).toList();
+    final hidden = items.length - 1;
+
+    return SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(LucideIcons.info, size: 18, color: cs.onSurfaceVariant),
+              const SizedBox(width: 8),
+              Expanded(child: Text(l10n.scheduleNoticePill, style: t.titleSmall)),
+              TextButton(onPressed: widget.onAcknowledge, child: Text(l10n.gotItAction)),
+            ],
+          ),
+          for (final it in visible) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(it.message, style: t.bodySmall),
+            ),
+            if (it.detail != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(it.detail!, style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant))),
+              ),
+          ],
+          if (hidden > 0)
+            TextButton.icon(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48), padding: EdgeInsets.zero),
+              onPressed: () => setState(() => _showAll = !_showAll),
+              icon: Icon(_showAll ? LucideIcons.chevronUp : LucideIcons.chevronDown, size: 18),
+              label: Text(_showAll ? l10n.scheduleNoteShowLess : l10n.scheduleNoteShowMore(hidden)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Thẻ "Bạn có biết" đứng yên ở cuối màn Hôm nay.
 class TipCard extends StatelessWidget {
   final String text;

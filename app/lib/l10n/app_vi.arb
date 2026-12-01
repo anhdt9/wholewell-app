@@ -4355,13 +4355,17 @@
   "@scheduleNoticeDeletedProduct": {
     "description": "Lưu ý lịch: tên thay cho sản phẩm không còn trong kho."
   },
-  "todayNoticeRow": "{count} lưu ý lịch hôm nay",
-  "@todayNoticeRow": {
-    "description": "Hôm nay: dòng lưu ý lịch, chạm mở bảng chuông ở phần lưu ý (mục D).",
+  "scheduleNoteShowMore": "Xem thêm {count} lưu ý",
+  "@scheduleNoteShowMore": {
+    "description": "Hôm nay, lưu ý lịch: mở đủ các mục.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
+  },
+  "scheduleNoteShowLess": "Thu gọn",
+  "@scheduleNoteShowLess": {
+    "description": "Hôm nay, lưu ý lịch: về một mục."
   }
 }

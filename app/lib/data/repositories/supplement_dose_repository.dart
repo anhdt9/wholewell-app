@@ -12,6 +12,7 @@ import '../../domain/models/dose_log_outcome.dart';
 import '../../domain/models/food_log_feedback.dart';
 import '../services/journal_db_service.dart';
 import 'day_journal_data.dart';
+import 'ul_seen_store.dart';
 
 export '../../domain/models/dose_log_outcome.dart';
 export '../../domain/models/food_log_feedback.dart';
@@ -161,16 +162,17 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       );
       if (res is NeedsExpiredChoice) return const DoseNeedsExpiredChoice();
       final recorded = res as DoseRecorded;
-      return DoseLogged(
-        _feedback(
-          doseId: recorded.id,
-          shortfall: recorded.shortfall,
-          productId: productId,
-          summaryLabel: summaryLabel,
-          before: before,
-          after: await readDayReport(j, pack, at),
-        ),
+      final fb = _feedback(
+        doseId: recorded.id,
+        shortfall: recorded.shortfall,
+        productId: productId,
+        summaryLabel: summaryLabel,
+        before: before,
+        after: await readDayReport(j, pack, at),
       );
+      // Bảng phản hồi báo chất mới vượt: tính là đã đọc (alerts-improve-1, mục D).
+      await markNewUlFlagsSeen(j, at, fb.newUlFlags);
+      return DoseLogged(fb);
     } on StorageFullException {
       return _full;
     } on JournalStorageException {
@@ -210,18 +212,16 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
         await j.relinkDoseOccurrence(doseId, match == null ? null : OccurrenceRef(match.scheduleId, match.day));
       }
       final recorded = res as DoseRecorded;
-      return Result.ok(
-        DoseLogged(
-          _feedback(
-            doseId: recorded.id,
-            shortfall: recorded.shortfall,
-            productId: productId,
-            summaryLabel: summaryLabel,
-            before: before,
-            after: await readDayReport(j, pack, at),
-          ),
-        ),
+      final fb = _feedback(
+        doseId: recorded.id,
+        shortfall: recorded.shortfall,
+        productId: productId,
+        summaryLabel: summaryLabel,
+        before: before,
+        after: await readDayReport(j, pack, at),
       );
+      await markNewUlFlagsSeen(j, at, fb.newUlFlags);
+      return Result.ok(DoseLogged(fb));
     } on StorageFullException {
       return const Result.ok(_full);
     } on JournalStorageException {

@@ -213,6 +213,31 @@ void main() {
     expect(find.textContaining('Hơn mục tiêu'), findsNothing);
   });
 
+  testWidgets('Lưu ý lịch: xem trước 1 mục, Xem thêm / Thu gọn; 1 mục thì không có nút; Đã hiểu gọi lại', (
+    tester,
+  ) async {
+    var acknowledged = 0;
+    Widget note(List<ScheduleNoteItem> items) =>
+        _wrap(CollapsibleScheduleNote(items: items, onAcknowledge: () => acknowledged++));
+    const a = ScheduleNoteItem(message: 'Câu A', detail: 'Canxi lúc 07:00');
+    const b = ScheduleNoteItem(message: 'Câu B', detail: 'Sắt lúc 19:15');
+    await tester.pumpWidget(note(const [a, b]));
+    expect(find.text('Câu A'), findsOneWidget);
+    expect(find.text('Canxi lúc 07:00'), findsOneWidget);
+    expect(find.text('Câu B'), findsNothing);
+    await tester.tap(find.text('Xem thêm 1 lưu ý'));
+    await tester.pumpAndSettle();
+    expect(find.text('Câu B'), findsOneWidget);
+    await tester.tap(find.text('Thu gọn'));
+    await tester.pumpAndSettle();
+    expect(find.text('Câu B'), findsNothing);
+    await tester.tap(find.text('Đã hiểu'));
+    expect(acknowledged, 1);
+
+    await tester.pumpWidget(note(const [a]));
+    expect(find.textContaining('Xem thêm'), findsNothing);
+  });
+
   test('ARB không còn chữ "bột đường" (đổi thành Carb)', () {
     final arb = File('lib/l10n/app_vi.arb').readAsStringSync().toLowerCase();
     expect(arb.contains('bột đường'), isFalse);
