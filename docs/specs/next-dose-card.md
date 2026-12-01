@@ -1,6 +1,6 @@
 # Đặc tả: Bố cục thẻ lần uống kế tiếp
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/next-dose-card.md](../design/next-dose-card.md)
 Thứ tự MVP: mục 80 trong docs/status.md
 

@@ -1,6 +1,6 @@
 # Thiết kế UX: Bố cục thẻ lần uống kế tiếp
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/next-dose-card.md](../specs/next-dose-card.md)
 
 ## Luồng người dùng
