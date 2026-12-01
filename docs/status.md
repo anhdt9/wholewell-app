@@ -456,6 +456,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Chuông chỉ hiện khi xem hôm nay và có chất vượt hoặc lưu ý lịch chưa "Đã hiểu". Huy hiệu đếm cả hai: đỏ khi có chất vượt, hổ phách khi chỉ có lưu ý.
     - Chạm chuông mở bảng hai phần: mọi chất vượt giới hạn (đủ thông tin, chạm mở Chi tiết chất) và mọi lưu ý lịch hôm nay. Bảng tự cập nhật theo dữ liệu.
     - Bỏ thao tác chạm tiêu đề "Hôm nay" (today-warnings-and-energy, mục 8).
+    - Hạ tầng (cùng PR): CI thử lại tối đa 3 lần khi build hook của sqlite3 không tải được thư viện dựng sẵn từ GitHub (lỗi tạm "618 jwt:expired"), qua `tools/ci/retry_download.sh`; lỗi test thật trả về ngay.
 
 ## Để sau MVP (giai đoạn 2)
 

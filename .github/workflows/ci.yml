@@ -99,9 +99,11 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Test CSDL mã hóa (SQLite3MultipleCiphers)
         working-directory: packages/journal_db
+        # Build hook của sqlite3 tải thư viện dựng sẵn từ GitHub Releases; GitHub đôi khi trả lỗi tạm
+        # ("618 jwt:expired"), nên thử lại khi hỏng đúng vì lỗi tải đó.
         run: |
           dart analyze
-          dart test
+          bash ../../tools/ci/retry_download.sh dart test
 
   app-core:
     runs-on: ubuntu-latest
@@ -239,7 +241,8 @@ jobs:
           if-no-files-found: error
       - name: Test app (gồm golden, chỉ chạy trên Linux)
         working-directory: app
-        run: flutter test
+        # Thử lại khi build hook của sqlite3 không tải được thư viện dựng sẵn (lỗi tạm của GitHub), như job journal-db.
+        run: bash ../tools/ci/retry_download.sh flutter test
       - name: Khuôn tính năng mới sinh mã sạch (tools/new_feature.dart, PR 8)
         if: github.event_name != 'pull_request' || steps.changes.outputs.scaffold == 'true'
         run: |
