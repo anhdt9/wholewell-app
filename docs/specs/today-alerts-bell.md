@@ -1,6 +1,6 @@
 # Đặc tả: Chuông cảnh báo hôm nay và thanh chọn ngày ở giữa
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/today-alerts-bell.md](../design/today-alerts-bell.md)
 Thứ tự MVP: mục 78 trong docs/status.md
 
@@ -43,8 +43,15 @@ Không có số hay quy tắc mới. Giới hạn an toàn và quy tắc lịch 
   - chạm lại tab Hôm nay;
   - rời tab Bổ sung hoặc Tôi rồi quay lại.
 - **Chuông** (`LucideIcons.bell`):
-  - chỉ hiện khi `viewingToday` **và** lúc đó có ít nhất một chất vượt hoặc một lưu ý lịch; không có gì thì không hiện chuông (chủ dự án yêu cầu 01/12/2026). Chỗ chuông vẫn chừa;
-  - có huy hiệu số = số chất vượt + số lưu ý (sau gộp). Huy hiệu đỏ (`danger`) khi có chất vượt, hổ phách (`warningBorder`, chữ `onWarningContainer`) khi chỉ có lưu ý;
+  - **Điều kiện hiện** (chủ dự án duyệt 01/12/2026):
+    - đang xem hôm nay (`viewingToday`);
+    - đã đọc xong cài đặt, nhật ký, lịch và kho (`loaded`, lịch và kho đã nạp), để chuông không chớp lúc mở app;
+    - có ít nhất một chất vượt (`ulFlags`), hoặc có lưu ý lịch **chưa "Đã hiểu"**.
+
+    Không đủ cả ba thì không hiện chuông, nhưng chỗ chuông vẫn được chừa.
+  - **Không tính vào chuông:** lưu ý đã "Đã hiểu"; cờ trung bình 7 ngày; cờ lịch dự kiến vượt; lưu ý lịch mức khác "notice". Giống tab Hôm nay.
+  - **Huy hiệu số** = số chất vượt + số lưu ý chưa "Đã hiểu" (sau gộp). Đỏ (`danger`) khi có chất vượt; hổ phách (`warningBorder`, chữ `onWarningContainer`) khi chỉ có lưu ý.
+  - **Chỉ ở tab Hôm nay và Nhật ký.** Tab Bổ sung và Tôi không có chuông.
   - nhãn trợ năng "Cảnh báo hôm nay: {a} chất vượt giới hạn, {b} lưu ý lịch".
 - **Bảng mở ra** khi chạm chuông: bảng kéo từ dưới lên (`showAppModalSheet`), cao tối đa 85% màn, cuộn được. Bảng bọc `ListenableBuilder` theo `TodayViewModel`, nên khi dữ liệu đổi lúc bảng đang mở thì nội dung cập nhật ngay.
   - Ví dụ dữ liệu đổi: qua nửa đêm, nhắc giờ ghi lần uống, khôi phục sao lưu.
@@ -56,10 +63,11 @@ Không có số hay quy tắc mới. Giới hạn an toàn và quy tắc lịch 
      - dòng phạm vi nếu khác "mọi nguồn";
      - mũi tên › mở Chi tiết chất, đồng thời đóng bảng.
      Cuối phần là một dòng lời khuyên chung: "Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn." Phần trống thì ghi "Không có chất nào vượt giới hạn an toàn."
-  2. **Phần "Lưu ý lịch hôm nay"**: mọi mục trong `groupedScheduleNotices`, đủ chữ, không thu gọn, kèm "Lịch lúc 07:15 · 19:00". Hiện cả lưu ý đã bấm "Đã hiểu" ở tab Hôm nay. Phần trống thì ghi "Không có lưu ý lịch hôm nay."
+  2. **Phần "Lưu ý lịch hôm nay"**: mọi mục trong `groupedScheduleNotices`, đủ chữ, không thu gọn, kèm "Lịch lúc 07:15 · 19:00". Hiện cả lưu ý đã bấm "Đã hiểu" ở tab Hôm nay; các lưu ý này không tính vào việc hiện chuông và số trên huy hiệu. Bảng vẫn mở được qua chuông khi có chất vượt. Phần trống thì ghi "Không có lưu ý lịch hôm nay."
 - **Tab Hôm nay giữ nguyên** thẻ vượt giới hạn (một chất) và thẻ Lưu ý lịch.
 - **Lỗi và biên:**
-  - chưa có hồ sơ: không có báo cáo, nên không có chất vượt; chuông chỉ hiện nếu có lưu ý lịch;
+  - chưa có hồ sơ: không có báo cáo, nên không có chất vượt; chuông chỉ hiện nếu có lưu ý lịch chưa "Đã hiểu";
+  - qua nửa đêm: ngày mới chưa có gì, nên chuông ẩn; đang xem ngày cũ thì cũng ẩn;
   - bảng đang mở mà cảnh báo và lưu ý cùng hết (vd. sửa lần uống): bảng ghi hai câu trống; đóng bảng thì chuông ẩn;
   - đang ở tab Nhật ký: chuông vẫn dùng dữ liệu hôm nay của `TodayViewModel` (hai tab dùng chung ngày);
   - cỡ chữ 200%: thanh chọn ngày co lại, chữ ngày rút gọn bằng dấu "…" như hiện nay.
@@ -73,10 +81,10 @@ Không có số hay quy tắc mới. Giới hạn an toàn và quy tắc lịch 
   - phần lưu ý với 2 mục, đủ chữ và giờ (test màn).
 - [ ] Chỉ có lưu ý, không chất vượt: huy hiệu hổ phách; phần vượt giới hạn ghi câu trống (test màn).
 - [ ] Không có chất vượt và không có lưu ý: không có chuông; thanh chọn ngày vẫn ở giữa (test màn).
+- [ ] Chỉ có lưu ý và đã bấm "Đã hiểu": không có chuông. Có thêm chất vượt: chuông hiện, huy hiệu chỉ đếm chất vượt, và bảng vẫn có lưu ý đã hiểu (test màn).
 - [ ] Bảng đang mở, sửa dữ liệu làm hết cả cảnh báo lẫn lưu ý: bảng ghi hai câu trống (test màn).
 - [ ] Bảng đang mở, ghi thêm lần uống làm một chất mới vượt: bảng có thêm mục đó mà không cần đóng mở lại (test màn).
 - [ ] Chạm › ở một mục thì mở Chi tiết chất đó (test màn).
-- [ ] Đã "Đã hiểu" lưu ý ở Hôm nay: bảng vẫn hiện lưu ý đó (test màn).
 - [ ] Cỡ chữ 200%: thanh trên cùng không tràn; vùng chạm chuông ≥ 48 dp; `pumpApp` kiểm trợ năng qua.
 
 ## Ngoài phạm vi

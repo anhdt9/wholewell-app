@@ -254,6 +254,22 @@ class TodayViewModel extends ChangeNotifier {
   /// Câu nhắc lịch đã gộp theo quy tắc (mỗi quy tắc một mục, kèm giờ các lịch liên quan).
   List<GroupedScheduleNotice> get groupedScheduleNotices => ScheduleSafetyUseCase.group(scheduleNotices);
 
+  /// Lưu ý lịch hôm nay chưa bấm "Đã hiểu" (đã gộp); rỗng khi đã hiểu hoặc không có.
+  List<GroupedScheduleNotice> get unacknowledgedNotices {
+    final n = scheduleNotices;
+    if (n.isEmpty || noticesCollapsed(n)) return const [];
+    return ScheduleSafetyUseCase.group(n);
+  }
+
+  /// Đã đọc xong cài đặt, nhật ký, lịch và kho: chuông không chớp lúc mở app.
+  bool get alertsLoaded => loaded && (_schedules?.loaded ?? false) && _catalog.loaded;
+
+  /// Số trên huy hiệu chuông: chất vượt + lưu ý chưa "Đã hiểu" (đặc tả today-alerts-bell).
+  int get alertsBadgeCount => viewingToday ? ulFlags.length + unacknowledgedNotices.length : 0;
+
+  /// Chuông chỉ hiện khi xem hôm nay, đã đọc xong dữ liệu và có chất vượt hoặc lưu ý chưa "Đã hiểu".
+  bool get showAlertsBell => viewingToday && alertsLoaded && alertsBadgeCount > 0;
+
   /// Bộ câu nhắc lịch hiện tại đã được thu gọn.
   bool noticesCollapsed(List<ScheduleNotice> notices) =>
       ScheduleSafetyUseCase.signature(notices) == _s.uiState[UiStateKeys.dismissedScheduleNoticeSig];

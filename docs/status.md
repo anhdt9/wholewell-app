@@ -451,6 +451,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
 77. **Mức tham chiếu tổng nước** (nhánh `feat/water-reference`; [đặc tả](specs/water-reference.md), [thiết kế](design/water-reference.md), chủ dự án duyệt 01/12/2026): thẻ Nước uống thêm dòng "Tham chiếu tổng nước: {lít} L/ngày, gồm cả nước trong thức ăn" theo giới và tuổi (số có sẵn trong gói), chỉ khi xem hôm nay; không mục tiêu, không so sánh.
 
+78. **Chuông cảnh báo hôm nay** (nhánh `feat/today-alerts-bell`; [đặc tả](specs/today-alerts-bell.md), [thiết kế](design/today-alerts-bell.md), chủ dự án duyệt 01/12/2026):
+    - Tab Hôm nay và Nhật ký: bỏ chữ tiêu đề; thanh chọn ngày ở giữa; chuông ở lề phải.
+    - Chuông chỉ hiện khi xem hôm nay và có chất vượt hoặc lưu ý lịch chưa "Đã hiểu". Huy hiệu đếm cả hai: đỏ khi có chất vượt, hổ phách khi chỉ có lưu ý.
+    - Chạm chuông mở bảng hai phần: mọi chất vượt giới hạn (đủ thông tin, chạm mở Chi tiết chất) và mọi lưu ý lịch hôm nay. Bảng tự cập nhật theo dữ liệu.
+    - Bỏ thao tác chạm tiêu đề "Hôm nay" (today-warnings-and-energy, mục 8).
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

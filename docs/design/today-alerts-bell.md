@@ -1,6 +1,6 @@
 # Thiết kế UX: Chuông cảnh báo hôm nay và thanh chọn ngày ở giữa
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/today-alerts-bell.md](../specs/today-alerts-bell.md)
 
 ## Luồng người dùng
@@ -32,7 +32,8 @@ Hôm nay, có cảnh báo:
 └────────────────────────────────────────┘
 
 Hôm nay, chỉ có lưu ý:                🔔②   ← huy hiệu hổ phách
-Hôm nay, không có gì:                       ← không có chuông (chỗ vẫn chừa)
+Hôm nay, không có gì (hoặc chỉ có lưu ý đã "Đã hiểu"):
+                                            ← không có chuông (chỗ vẫn chừa)
 
 Ngày cũ:
 ┌────────────────────────────────────────┐

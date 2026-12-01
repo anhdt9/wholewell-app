@@ -1,0 +1,190 @@
+// Chuông cảnh báo hôm nay (docs/specs/today-alerts-bell.md).
+import 'dart:io';
+
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
+
+import 'helpers/pump_app.dart';
+
+const _caNotice = 'Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg.';
+
+Future<AppBootstrap> _state(ReferencePack pack) async {
+  final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+  await state.start();
+  await state.completeFirstConsent(ageYears: 30, caution: false);
+  await state.saveOnboardingBodyProfile(
+    const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.active),
+  );
+  return state;
+}
+
+/// Lịch canxi carbonat 600 mg lúc 07:00: một lưu ý lịch ("không quá 500 mg mỗi lần").
+Future<void> _addCalciumSchedule(AppBootstrap state) async {
+  final caId = await state.createProductWithIngredientsAndBox(
+    name: 'Canxi Carbonat 600',
+    countUnit: CountUnit.tablet,
+    unitsPerServing: 1,
+    ingredients: const [
+      IngredientDraft(
+        nutrientId: 'calcium',
+        form: 'calcium_carbonate',
+        amountPerServing: 600,
+        unit: 'mg',
+        labelAmount: 1500,
+        labelUnit: 'mg',
+        isCompound: true,
+        origin: IngredientOrigin.manual,
+        confirmed: true,
+      ),
+    ],
+    initialBoxRemaining: 20,
+  );
+  await state.addSchedule(caId, 420, 1, validFrom: dayKey(state.day));
+}
+
+Future<void> _dose(AppBootstrap state, String nutrient, double amount) => state.recordDose('Viên $nutrient', [
+  IntakeLine(nutrientId: nutrient, source: IntakeSource.supplement, amounts: {nutrient: amount}),
+]);
+
+Finder get _bell => find.byIcon(LucideIcons.bell);
+Finder get _badge => find.descendant(of: find.byType(AppBar), matching: find.byType(Badge));
+
+void main() {
+  final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
+
+  testWidgets('không có chất vượt và lưu ý: không có chuông; thanh chọn ngày vẫn ở giữa', (tester) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    expect(_bell, findsNothing);
+    final center = tester.getSize(find.byType(Scaffold).first).width / 2;
+    final pill =
+        (tester.getCenter(find.byTooltip('Ngày trước')).dx + tester.getCenter(find.bySemanticsLabel('Ngày sau')).dx) /
+        2;
+    expect(pill, closeTo(center, 1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('có 2 chất vượt và 1 lưu ý: huy hiệu 3 đỏ; bảng đủ hai phần, % vượt giảm dần; ngày cũ không chuông', (
+    tester,
+  ) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await _addCalciumSchedule(state);
+    await _dose(state, 'zinc', 80); // giới hạn 40 mg: vượt 100%
+    await _dose(state, 'iron', 60); // giới hạn 45 mg: vượt 33%
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+
+    expect(_bell, findsOneWidget);
+    final ww = tester.element(_bell).wwColors;
+    final badge = tester.widget<Badge>(_badge);
+    expect((badge.label! as Text).data, '3');
+    expect(badge.backgroundColor, ww.danger);
+
+    await tester.tap(_bell);
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    expect(find.descendant(of: sheet, matching: find.text('Cảnh báo hôm nay')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Vượt giới hạn an toàn (2)')), findsOneWidget);
+    final zinc = tester.getTopLeft(find.descendant(of: sheet, matching: find.text('Kẽm'))).dy;
+    final iron = tester.getTopLeft(find.descendant(of: sheet, matching: find.text('Sắt'))).dy;
+    expect(zinc, lessThan(iron), reason: '% vượt giảm dần');
+    expect(find.descendant(of: sheet, matching: find.text('80 mg')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.textContaining('Giới hạn 40 mg')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Lưu ý lịch hôm nay (1)')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text(_caNotice)), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.textContaining('Lịch lúc 07:00')), findsOneWidget);
+
+    // Chạm một chất: đóng bảng, mở Chi tiết chất.
+    await tester.tap(find.descendant(of: sheet, matching: find.text('Sắt')));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(NutrientDetailScreen), findsOneWidget);
+    await pageBack(tester);
+    await tester.pumpAndSettle();
+
+    await state.setDay(clock.now().subtract(const Duration(days: 1)));
+    await tester.pumpAndSettle();
+    expect(_bell, findsNothing, reason: 'ngày cũ');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('chỉ có lưu ý: huy hiệu hổ phách; "Đã hiểu" thì mất chuông; thêm chất vượt thì chuông đếm chất vượt', (
+    tester,
+  ) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await _addCalciumSchedule(state);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+
+    final ww = tester.element(_bell).wwColors;
+    expect(tester.widget<Badge>(_badge).backgroundColor, ww.warningBorder);
+
+    await tester.tap(find.text('Đã hiểu'));
+    await tester.pumpAndSettle();
+    expect(_bell, findsNothing, reason: 'lưu ý đã hiểu không tính vào chuông');
+
+    await _dose(state, 'zinc', 80);
+    await tester.pumpAndSettle();
+    expect(_bell, findsOneWidget);
+    expect((tester.widget<Badge>(_badge).label! as Text).data, '1');
+
+    await tester.tap(_bell);
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    expect(
+      find.descendant(of: sheet, matching: find.text(_caNotice)),
+      findsOneWidget,
+      reason: 'bảng vẫn có lưu ý',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('bảng đang mở: ghi thêm lần uống làm chất mới vượt thì bảng có ngay; hết cảnh báo thì ghi câu trống', (
+    tester,
+  ) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await _dose(state, 'zinc', 80);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    await tester.tap(_bell);
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    expect(find.descendant(of: sheet, matching: find.text('Vượt giới hạn an toàn (1)')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Không có lưu ý lịch hôm nay.')), findsOneWidget);
+
+    await _dose(state, 'iron', 60);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: sheet, matching: find.text('Vượt giới hạn an toàn (2)')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Sắt')), findsOneWidget);
+
+    // Xóa mọi lần uống: bảng ghi câu trống.
+    await state.removeItem(0);
+    await state.removeItem(0);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: sheet, matching: find.text('Không có chất nào vượt giới hạn an toàn.')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cỡ chữ 200%: thanh trên cùng không tràn, chuông ≥ 48 dp', (tester) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await _dose(state, 'zinc', 80);
+    await pumpWholeWellApp(tester, state, textScale: 2);
+    await tester.pumpAndSettle();
+    final size = tester.getSize(find.ancestor(of: _bell, matching: find.byType(IconButton)));
+    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(48));
+    expect(tester.takeException(), isNull);
+  });
+}

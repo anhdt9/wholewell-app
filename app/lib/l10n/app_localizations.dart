@@ -3805,6 +3805,42 @@ abstract class AppLocalizations {
   /// **'Tham chiếu tổng nước: {liters} L/ngày, gồm cả nước trong thức ăn'**
   String todayWaterReference(String liters);
 
+  /// Bảng chuông: tiêu đề (đặc tả today-alerts-bell).
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảnh báo hôm nay'**
+  String get todayAlertsTitle;
+
+  /// Bảng chuông: tiêu đề phần chất vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt giới hạn an toàn ({count})'**
+  String todayAlertsUlSection(int count);
+
+  /// Bảng chuông: phần chất vượt trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có chất nào vượt giới hạn an toàn.'**
+  String get todayAlertsUlEmpty;
+
+  /// Bảng chuông: tiêu đề phần lưu ý lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý lịch hôm nay ({count})'**
+  String todayAlertsNoticeSection(int count);
+
+  /// Bảng chuông: phần lưu ý trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có lưu ý lịch hôm nay.'**
+  String get todayAlertsNoticeEmpty;
+
+  /// Nhãn trợ năng của chuông.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch'**
+  String todayAlertsBellSemantics(int ul, int notices);
+
   /// Hôm nay: thẻ nước.
   ///
   /// In vi, this message translates to:

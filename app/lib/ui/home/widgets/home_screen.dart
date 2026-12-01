@@ -15,6 +15,7 @@ import '../../me/widgets/me_screen.dart';
 import '../../supplements/view_models/supplements_view_model.dart';
 import '../../supplements/widgets/supplements_screen.dart';
 import '../../today/view_models/today_view_model.dart';
+import '../../today/widgets/today_alerts_sheet.dart';
 import '../../today/widgets/today_screen.dart';
 
 /// Khung màn chính (route `/`): 4 tab, nút đổi ngày (Hôm nay, Nhật ký), nút Ghi.
@@ -99,31 +100,11 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
     return Scaffold(
       appBar: AppBar(
-        title: _tab == 0 && !today.viewingToday
-            // Đang xem ngày khác: chạm tiêu đề "Hôm nay" để về hôm nay (đặc tả today-warnings-and-energy, mục 8).
-            ? Semantics(
-                button: true,
-                label: l10n.homeTabToday,
-                hint: l10n.todayBackToToday,
-                excludeSemantics: true,
-                child: InkWell(
-                  borderRadius: AppRadius.controlRadius,
-                  onTap: () {
-                    unawaited(HapticFeedback.selectionClick());
-                    today.resetToToday();
-                  },
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-                    child: Align(alignment: Alignment.centerLeft, widthFactor: 1, child: Text(l10n.homeTabToday)),
-                  ),
-                ),
-              )
-            : Text([l10n.homeTabToday, l10n.homeTabDiary, l10n.homeTabSupplements, l10n.homeTabMe][_tab]),
-        actions: [
-          if (_tab < 2)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.md),
-              child: _DaySwitcherPill(
+        // Hôm nay, Nhật ký: thanh chọn ngày ở giữa, chuông ở lề phải (đặc tả today-alerts-bell). Chỗ chuông luôn chừa
+        // để thanh chọn ngày không xê dịch; bỏ chữ tiêu đề vì thanh chọn ngày và thanh tab dưới đã cho biết.
+        centerTitle: _tab < 2,
+        title: _tab < 2
+            ? _DaySwitcherPill(
                 day: d,
                 isToday: today.viewingToday,
                 onSelectDay: today.setDay,
@@ -136,6 +117,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                   if (picked != null) today.setDay(picked);
                 },
+              )
+            : Text([l10n.homeTabToday, l10n.homeTabDiary, l10n.homeTabSupplements, l10n.homeTabMe][_tab]),
+        actions: [
+          if (_tab < 2)
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: today.showAlertsBell ? TodayAlertsBell(viewModel: today) : null,
               ),
             ),
         ],

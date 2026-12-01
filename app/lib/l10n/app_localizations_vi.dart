@@ -2124,6 +2124,30 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get todayAlertsTitle => 'Cảnh báo hôm nay';
+
+  @override
+  String todayAlertsUlSection(int count) {
+    return 'Vượt giới hạn an toàn ($count)';
+  }
+
+  @override
+  String get todayAlertsUlEmpty => 'Không có chất nào vượt giới hạn an toàn.';
+
+  @override
+  String todayAlertsNoticeSection(int count) {
+    return 'Lưu ý lịch hôm nay ($count)';
+  }
+
+  @override
+  String get todayAlertsNoticeEmpty => 'Không có lưu ý lịch hôm nay.';
+
+  @override
+  String todayAlertsBellSemantics(int ul, int notices) {
+    return 'Cảnh báo hôm nay: $ul chất vượt giới hạn, $notices lưu ý lịch';
+  }
+
+  @override
   String get todayWaterTitle => 'Nước uống';
 
   @override
