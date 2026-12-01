@@ -98,6 +98,12 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
+  Future<Result<void>> setVitaminDUnit({required bool iu}) async => _write(() {
+    writes.add('vitDUnit:${iu ? 'iu' : 'ug'}');
+    data = _copy(uiState: {..._data.uiState, UiStateKeys.vitaminDUnit: iu ? 'iu' : 'ug'});
+  });
+
+  @override
   Future<Result<void>> setDiarySort({required bool byTime}) async => _write(() {
     writes.add('diarySort:${byTime ? 'time' : 'meal'}');
     data = _copy(uiState: {..._data.uiState, UiStateKeys.diarySort: byTime ? 'time' : 'meal'});

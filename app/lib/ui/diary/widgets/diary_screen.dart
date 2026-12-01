@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../../domain/models/food_log_feedback.dart';
 import '../../common/common_widgets.dart';
+import '../../core/activity_icon.dart';
 import '../../common/food_feedback_sheet.dart';
 import '../../food/widgets/edit_food_screen.dart';
 import '../../labels.dart';
@@ -161,7 +162,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       onDismissed: (_) => vm.deleteWorkout(w.id),
       child: EntryTile(
         hideCalories: vm.hideCalories,
-        leadingIcon: LucideIcons.footprints,
+        leadingIcon: activityIcon(w.workout.activityCode),
         title: vm.activityName(w.workout.activityCode),
         subtitle: l10n.diaryWorkoutMinutes(fmt(w.workout.minutes)),
         timeText: fmtTime24(w.startAt),

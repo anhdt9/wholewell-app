@@ -473,6 +473,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Hôm nay: chip lọc vi chất một hàng cuộn ngang; chữ trạng thái bảng đạm, béo, carb không tràn ở 360 dp.
     - Bổ sung, thẻ Lần uống hôm nay: mỗi lần uống một dòng, xem trước 2 lần, dòng dài cắt "…".
 
+83. **Quét lại mã vạch, icon buổi tập, đơn vị vitamin D** (nhánh `feat/ui-batch-3`; [đặc tả](specs/ui-batch-3.md), [thiết kế](design/ui-batch-3.md), chủ dự án duyệt 02/12/2026):
+    - Thêm sản phẩm: mã không có trong dữ liệu thì có nút "Quét mã khác", quét mã khác ngay (vẫn bỏ qua đúng mã cũ).
+    - Buổi tập có icon theo nhóm hoạt động (Nhật ký, Ghi buổi tập); bộ Lucide không có hình người chạy nên chạy dùng icon gió.
+    - Tôi → Hiển thị: "Đơn vị vitamin D" (µg | IU, khóa `unit_vitD`); mọi chỗ hiện lượng vitamin D đổi theo (hệ số FDA trong gói); engine vẫn tính theo µg.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

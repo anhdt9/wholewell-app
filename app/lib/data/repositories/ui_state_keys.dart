@@ -8,6 +8,9 @@ abstract final class UiStateKeys {
 
   /// Cách xếp tab Nhật ký: `meal` (mặc định) hoặc `time` (đặc tả diary-sort).
   static const diarySort = 'diary_sort';
+
+  /// Đơn vị hiện vitamin D: `ug` (mặc định) hoặc `iu` (đặc tả ui-batch-3, mục C).
+  static const vitaminDUnit = 'unit_vitD';
   static const lastFileBackupAt = 'last_file_backup_at';
   static const lastDriveBackupAt = 'last_drive_backup_at';
 }

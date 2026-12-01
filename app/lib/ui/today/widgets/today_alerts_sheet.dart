@@ -15,7 +15,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
-import '../../labels.dart';
+import '../../core/nutrient_units.dart';
 import '../view_models/today_view_model.dart';
 import 'ul_source_text.dart';
 
@@ -217,13 +217,15 @@ class _UlRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final f = flag;
     final def = pack.nutrients[f.nutrientId]!;
-    final unit = unitLabel(def.unit);
+    final nu = NutrientUnits.of(context);
+    final unit = nu.unit(def);
+    String n(double v) => nu.text(def.id, v);
     final scope = switch (f.scope) {
       UlScope.total => null,
       UlScope.supplement => l10n.todayUlScopeSupplement,
       UlScope.synthetic => l10n.todayUlScopeSynthetic,
     };
-    final source = ulSourceLine(l10n, split, unit);
+    final source = ulSourceLine(l10n, split, unit, format: n);
     final grey = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
     return InkWell(
       onTap: onTap,
@@ -244,7 +246,7 @@ class _UlRow extends StatelessWidget {
                         Expanded(child: Text(def.nameVi, style: t.titleSmall)),
                         const SizedBox(width: AppSpacing.sm),
                         Text(
-                          l10n.todayUlAmount(fmt(f.amount), unit),
+                          l10n.todayUlAmount(n(f.amount), unit),
                           style: tabularNumberStyle(
                             t.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: ww.danger),
                           ),
@@ -256,11 +258,11 @@ class _UlRow extends StatelessWidget {
                       TextSpan(
                         children: [
                           TextSpan(
-                            text: l10n.todayUlLimitPart(fmt(f.ul), unit),
+                            text: l10n.todayUlLimitPart(n(f.ul), unit),
                             style: TextStyle(color: cs.onSurfaceVariant),
                           ),
                           TextSpan(
-                            text: l10n.todayUlExcessPart(fmt(f.excess), unit, f.percentOver.round()),
+                            text: l10n.todayUlExcessPart(n(f.excess), unit, f.percentOver.round()),
                             style: TextStyle(color: ww.danger, fontWeight: FontWeight.w600),
                           ),
                         ],

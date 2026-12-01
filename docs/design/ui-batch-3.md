@@ -1,6 +1,6 @@
 # Thiết kế UX: Quét lại mã vạch, icon buổi tập, đơn vị vitamin D
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/ui-batch-3.md](../specs/ui-batch-3.md)
 
 ## Luồng người dùng
@@ -70,7 +70,7 @@ flowchart LR
 │ Hiển thị                                   │
 │ Ẩn số calo                          [  ○ ] │
 │ Thẻ "Bạn có biết"                   [ ●  ] │
-│ Đơn vị vitamin D          ( mcg | IU )     │  ← mới, nút chọn hai mục
+│ Đơn vị vitamin D          ( µg | IU )     │  ← mới, nút chọn hai mục
 ```
 
 Hôm nay, chọn IU:
@@ -92,7 +92,7 @@ Hôm nay, chọn IU:
 |---|---|
 | Nút A | Quét mã khác |
 | Dòng C | Đơn vị vitamin D |
-| Lựa chọn C | mcg / IU |
+| Lựa chọn C | µg / IU |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

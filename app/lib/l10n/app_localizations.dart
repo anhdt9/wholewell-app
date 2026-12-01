@@ -4815,6 +4815,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang xếp theo giờ. Chạm để xếp theo bữa'**
   String get diarySortTimeOn;
+
+  /// Thêm sản phẩm: bỏ mã vừa quét (không có trong dữ liệu) để quét mã khác (đặc tả ui-batch-3, mục A).
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét mã khác'**
+  String get scanRescan;
+
+  /// Tôi → Hiển thị: chọn đơn vị hiện vitamin D (mục C).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn vị vitamin D'**
+  String get meVitaminDUnit;
+
+  /// Tôi → Hiển thị: vitamin D theo microgam.
+  ///
+  /// In vi, this message translates to:
+  /// **'µg'**
+  String get meVitaminDUnitUg;
+
+  /// Tôi → Hiển thị: vitamin D theo IU (1 IU = 0,025 mcg).
+  ///
+  /// In vi, this message translates to:
+  /// **'IU'**
+  String get meVitaminDUnitIu;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

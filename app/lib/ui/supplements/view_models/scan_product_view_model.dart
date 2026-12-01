@@ -145,6 +145,16 @@ class ScanProductViewModel extends ChangeNotifier {
     return code;
   }
 
+  /// Bỏ mã vừa quét mà không có trong dữ liệu để quét mã khác ngay (đặc tả ui-batch-3, mục A). Vẫn bỏ qua đúng mã vừa
+  /// quét khi camera còn hướng vào nó.
+  void rescan() {
+    if (_heldBarcode == null) return;
+    _set(() {
+      _heldBarcode = null;
+      if (_status == ScanStatus.notInLibrary) _status = null;
+    });
+  }
+
   /// Quét một lần (bản giả cho test); null khi không có mã hoặc đang bận.
   Future<BarcodeLookup?> scanOnce() async {
     final code = await _barcode.scanOnce();

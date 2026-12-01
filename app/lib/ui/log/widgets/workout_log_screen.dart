@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../core/activity_icon.dart';
 import '../../labels.dart';
 import '../view_models/workout_log_view_model.dart';
 
@@ -137,6 +138,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                   for (final a in acts)
                     RadioListTile<String>(
                       value: a.code,
+                      secondary: Icon(activityIcon(a.code)),
                       title: Text(a.nameVi),
                       subtitle: Text(l10n.workoutMet(fmt(a.met))),
                     ),

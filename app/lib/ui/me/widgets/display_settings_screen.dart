@@ -22,10 +22,12 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.activate();
     widget.viewModel.setHideCalories.addListener(_onHideCaloriesResult);
     widget.viewModel.setShowTipCard.addListener(_onShowTipCardResult);
+    widget.viewModel.setVitaminDIu.addListener(_onVitaminDResult);
   }
 
   void _onHideCaloriesResult() => _showErrorOnce(widget.viewModel.setHideCalories);
   void _onShowTipCardResult() => _showErrorOnce(widget.viewModel.setShowTipCard);
+  void _onVitaminDResult() => _showErrorOnce(widget.viewModel.setVitaminDIu);
 
   /// Ghi lỗi: báo bằng snack như mọi lần ghi khác, rồi xóa kết quả để không báo lại.
   void _showErrorOnce(Command<void> command) {
@@ -38,6 +40,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
   void dispose() {
     widget.viewModel.setHideCalories.removeListener(_onHideCaloriesResult);
     widget.viewModel.setShowTipCard.removeListener(_onShowTipCardResult);
+    widget.viewModel.setVitaminDIu.removeListener(_onVitaminDResult);
     super.dispose();
   }
 
@@ -63,6 +66,19 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
               subtitle: Text(l10n.displayShowTipCardHint),
               value: vm.showTipCard,
               onChanged: vm.setShowTipCard.execute,
+            ),
+            // Đơn vị hiện vitamin D (đặc tả ui-batch-3, mục C); engine vẫn tính theo mcg.
+            ListTile(
+              title: Text(l10n.meVitaminDUnit),
+              trailing: SegmentedButton<bool>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: false, label: Text(l10n.meVitaminDUnitUg)),
+                  ButtonSegment(value: true, label: Text(l10n.meVitaminDUnitIu)),
+                ],
+                selected: {vm.vitaminDIu},
+                onSelectionChanged: (s) => vm.setVitaminDIu.execute(s.first),
+              ),
             ),
           ],
         ),

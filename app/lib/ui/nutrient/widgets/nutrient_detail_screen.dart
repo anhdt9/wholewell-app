@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 import '../view_models/nutrient_detail_view_model.dart';
 
@@ -24,6 +25,8 @@ class NutrientDetailScreen extends StatefulWidget {
 }
 
 class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
+  /// Định dạng lượng theo đơn vị hiển thị, gán ở mỗi lần dựng.
+  String Function(double) _amt = fmt;
   bool _sevenDayMode = false;
 
   @override
@@ -54,7 +57,10 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
-    final u = unitLabel(def.unit);
+    // Đơn vị hiển thị (vitamin D mcg hoặc IU; đặc tả ui-batch-3, mục C).
+    final nu = NutrientUnits.of(context);
+    _amt = (v) => nu.text(def.id, v);
+    final u = nu.unit(def);
     final target = activeStatus.target;
     final foodAndFortified = activeStatus.foodAmount + activeStatus.fortifiedAmount;
     final ulExceeded = activeStatus.ul != null && activeStatus.ulAmount > activeStatus.ul!;
@@ -86,8 +92,8 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
               children: [
                 Text(
                   _sevenDayMode
-                      ? l10n.nutrientAverage(vm.loggedDaysCount, fmt(activeStatus.totalAmount), u)
-                      : l10n.nutrientTotal(fmt(activeStatus.totalAmount), u),
+                      ? l10n.nutrientAverage(vm.loggedDaysCount, _amt(activeStatus.totalAmount), u)
+                      : l10n.nutrientTotal(_amt(activeStatus.totalAmount), u),
                   style: tabularNumberStyle(t.titleMedium),
                 ),
                 if (target != null) ...[
@@ -104,8 +110,8 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                     overLimit: ulExceeded,
                     semanticsLabel: l10n.nutrientProgressSemantics(
                       def.nameVi,
-                      fmt(activeStatus.totalAmount),
-                      fmt(target.value),
+                      _amt(activeStatus.totalAmount),
+                      _amt(target.value),
                       u,
                     ),
                   ),
@@ -119,10 +125,10 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                   spacing: AppSpacing.lg,
                   runSpacing: AppSpacing.xs,
                   children: [
-                    _SourceDotLabel(color: ww.foodSource, text: l10n.nutrientFromFood(fmt(foodAndFortified), u)),
+                    _SourceDotLabel(color: ww.foodSource, text: l10n.nutrientFromFood(_amt(foodAndFortified), u)),
                     _SourceDotLabel(
                       color: ww.supplementSource,
-                      text: l10n.nutrientFromSupplement(fmt(activeStatus.supplementAmount), u),
+                      text: l10n.nutrientFromSupplement(_amt(activeStatus.supplementAmount), u),
                     ),
                   ],
                 ),
@@ -136,7 +142,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        l10n.nutrientUlAmount(fmt(activeStatus.ulAmount), fmt(activeStatus.ul!), u),
+                        l10n.nutrientUlAmount(_amt(activeStatus.ulAmount), _amt(activeStatus.ul!), u),
                         style: tabularNumberStyle(
                           t.titleMedium?.copyWith(color: ulExceeded ? ww.onWarningContainer : cs.onSurface),
                         ),
@@ -198,6 +204,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
               caution: caution,
               ulValue: activeStatus.ul,
               unit: u,
+              format: _amt,
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
@@ -215,7 +222,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     );
   }
 
-  static Widget _contributionTile(
+  Widget _contributionTile(
     AppLocalizations l10n,
     NutrientContribution c,
     String u, {
@@ -244,19 +251,13 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
       subtitle: Text(
         [detail, if (scopedUl) c.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl].join(' · '),
       ),
-      trailing: Text('${fmt(c.amount)} $u', style: tabularNumberStyle(t.titleSmall)),
+      trailing: Text('${_amt(c.amount)} $u', style: tabularNumberStyle(t.titleSmall)),
     );
   }
 
-  static String _targetLine(
-    AppLocalizations l10n,
-    NutrientStatus st,
-    Target target,
-    String u, {
-    required bool caution,
-  }) {
+  String _targetLine(AppLocalizations l10n, NutrientStatus st, Target target, String u, {required bool caution}) {
     final pct = (st.percentOfTarget ?? 0).round();
-    final value = '${fmt(target.value)} $u';
+    final value = '${_amt(target.value)} $u';
     if (target.isEstimate) {
       return caution ? l10n.nutrientPercentEstimateCaution(pct, value) : l10n.nutrientPercentEstimate(pct, value);
     }
@@ -315,12 +316,16 @@ class _SevenDayChartCard extends StatelessWidget {
   final double? ulValue;
   final String unit;
 
+  /// Định dạng lượng theo đơn vị hiển thị.
+  final String Function(double) format;
+
   const _SevenDayChartCard({
     required this.days,
     required this.targetValue,
     required this.caution,
     required this.ulValue,
     required this.unit,
+    required this.format,
   });
 
   @override
@@ -374,7 +379,7 @@ class _SevenDayChartCard extends StatelessWidget {
                     label: l10n.nutrientDaySemantics(
                       values[i].day.day,
                       values[i].day.month,
-                      fmt(values[i].amount),
+                      format(values[i].amount),
                       unit,
                     ),
                     child: Column(
@@ -406,11 +411,11 @@ class _SevenDayChartCard extends StatelessWidget {
                   _DashedLegendItem(
                     color: cs.onSurfaceVariant.withValues(alpha: 0.7),
                     text: caution
-                        ? l10n.nutrientTargetLegendCaution(fmt(targetValue!), unit)
-                        : l10n.nutrientTargetLegend(fmt(targetValue!), unit),
+                        ? l10n.nutrientTargetLegendCaution(format(targetValue!), unit)
+                        : l10n.nutrientTargetLegend(format(targetValue!), unit),
                   ),
                 if (showUlLine)
-                  _DashedLegendItem(color: ww.warningBorder, text: l10n.nutrientUlLegend(fmt(ulValue!), unit)),
+                  _DashedLegendItem(color: ww.warningBorder, text: l10n.nutrientUlLegend(format(ulValue!), unit)),
               ],
             ),
           ],

@@ -16,6 +16,7 @@ class MeViewModel extends ChangeNotifier {
   MeViewModel({required SettingsRepository settings}) : _settings = settings {
     setHideCalories = Command1<void, bool>(_settings.setHideCalories);
     setShowTipCard = Command1<void, bool>(_settings.setShowTipCard);
+    setVitaminDIu = Command1<void, bool>((iu) => _settings.setVitaminDUnit(iu: iu));
   }
 
   final SettingsRepository _settings;
@@ -26,6 +27,9 @@ class MeViewModel extends ChangeNotifier {
 
   /// Hiện hay ẩn thẻ "Bạn có biết".
   late final Command1<void, bool> setShowTipCard;
+
+  /// Hiện vitamin D theo IU (true) hay mcg (false) (đặc tả ui-batch-3, mục C).
+  late final Command1<void, bool> setVitaminDIu;
 
   /// Bắt đầu nghe cài đặt (gọi lại không sao).
   void activate() {
@@ -40,6 +44,7 @@ class MeViewModel extends ChangeNotifier {
   bool get notificationsEnabled => _data.notificationConsent != null;
   bool get hideCalories => _data.hideCalories ?? false;
   bool get showTipCard => _data.dayTimes.showTipCard;
+  bool get vitaminDIu => _data.uiState[UiStateKeys.vitaminDUnit] == 'iu';
 
   /// Lần sao lưu tệp gần nhất (giờ máy); null khi chưa sao lưu.
   DateTime? get lastFileBackupAt {
@@ -52,6 +57,7 @@ class MeViewModel extends ChangeNotifier {
     _handle?.cancel();
     setHideCalories.dispose();
     setShowTipCard.dispose();
+    setVitaminDIu.dispose();
     super.dispose();
   }
 }
