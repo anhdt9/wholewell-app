@@ -1,6 +1,6 @@
 # Thiết kế UX: Cải thiện cảnh báo vượt giới hạn và lưu ý lịch, đợt 1
 
-Trạng thái: Đã duyệt
+Trạng thái: Nháp (sửa mục D theo góp ý của chủ dự án 01/12/2026)
 Đặc tả: [docs/specs/alerts-improve-1.md](../specs/alerts-improve-1.md)
 
 ## Luồng người dùng
@@ -11,8 +11,9 @@ flowchart LR
   B -- có --> C[Khung hổ phách trên nút Lưu]
   B -- không --> D[Lưu như cũ]
   C -- Lưu vẫn được --> D
-  H[Tab Hôm nay] -- chạm dòng 2 lưu ý lịch --> S[Bảng chuông, cuộn tới phần lưu ý]
-  S -- Đã hiểu --> S
+  H[Tab Hôm nay] -- Đã hiểu trên thẻ lưu ý --> H2[Thẻ lưu ý ẩn; chuông còn, bớt huy hiệu]
+  H -- Xem chi tiết trên thẻ vượt --> N[Chi tiết chất] -- quay lại --> H3[Thẻ vượt ẩn; chuông còn, bớt huy hiệu]
+  H -- chuông --> S[Bảng chuông: đủ hai phần] -- chạm một chất --> N
 ```
 
 ## Danh sách màn hình
@@ -20,9 +21,11 @@ flowchart LR
 | Màn | Mục | Thay đổi |
 |---|---|---|
 | Tab Hôm nay, thẻ vượt giới hạn | A | Dòng nguồn; câu khuyên theo nguồn |
-| Bảng chuông | A, C, D | Dòng nguồn mỗi chất; lưu ý ghi tên sản phẩm; nút "Đã hiểu" |
+| Bảng chuông | A, C, D | Dòng nguồn mỗi chất; lưu ý ghi tên sản phẩm; không có nút "Đã hiểu"; chạm chất thì tính đã đọc |
 | Ghi bổ sung, Sửa lần uống | B | Khung báo trước trên nút Lưu |
-| Tab Hôm nay, lưu ý lịch | D | Thẻ thành một dòng chạm được |
+| Tab Hôm nay, thẻ Lưu ý lịch | C, D | Như trước (xem trước 1 mục, Xem thêm / Thu gọn); ghi tên sản phẩm; "Đã hiểu" thì ẩn hẳn |
+| Tab Hôm nay, thẻ vượt giới hạn | D | Chỉ chất chưa đọc; "Xem chi tiết" rồi quay lại thì ẩn |
+| Thanh trên cùng, chuông | D | Hiện khi có cảnh báo hoặc lưu ý, kể cả đã đọc; huy hiệu chỉ đếm mục chưa đọc |
 
 ## Wireframe
 
@@ -69,10 +72,10 @@ Chỉ từ món ăn:
 
 - Khung hiện hoặc ẩn khi đổi sản phẩm hoặc số khẩu phần, sau 300 ms, không giật bố cục (AnimatedSize).
 
-### C và D. Bảng chuông, phần lưu ý
+### C. Bảng chuông, phần lưu ý (không có nút "Đã hiểu")
 
 ```
-│ ⓘ Lưu ý lịch hôm nay (2)      Đã hiểu  │  ← "Đã hiểu" chỉ khi còn lưu ý chưa hiểu
+│ ⓘ Lưu ý lịch hôm nay (2)               │
 │ ┌────────────────────────────────────┐ │
 │ │ Canxi có thể làm giảm hấp thu sắt   │ │
 │ │ (chưa chắc chắn); có thể xếp hai    │ │
@@ -83,15 +86,32 @@ Chỉ từ món ăn:
 │ └────────────────────────────────────┘ │
 ```
 
-### D. Tab Hôm nay: dòng lưu ý lịch
+### C và D. Tab Hôm nay: thẻ Lưu ý lịch (như trước, thêm tên sản phẩm)
 
 ```
 ┌────────────────────────────────────────┐
-│ ⓘ  2 lưu ý lịch hôm nay              › │  ← chưa hiểu: icon, viền hổ phách; đã hiểu: xám
+│ ⓘ Lưu ý lịch                  Đã hiểu  │
+│ Canxi hấp thu tốt nhất khi mỗi lần      │
+│ không quá 500 mg.                       │
+│ Canxi Carbonat 600 lúc 07:00            │  ← xám
+│ ˅ Xem thêm 1 lưu ý                      │  ← mở ra: "˄ Thu gọn"
 └────────────────────────────────────────┘
 ```
 
-- Cao 56 dp. Chạm mở bảng chuông, cuộn tới phần lưu ý.
+- Bấm "Đã hiểu": thẻ ẩn hẳn (không còn dòng "Lưu ý lịch (n)"). Lịch đổi làm bộ lưu ý khác: thẻ hiện lại.
+
+### D. Chuông và huy hiệu
+
+```
+Còn mục chưa đọc:            Đã đọc hết:
+┌──────────────────────┐     ┌──────────────────────┐
+│ ‹  Thứ 3, 1/12  ›  🔔③│     │ ‹  Thứ 3, 1/12  ›  🔔 │  ← chuông vẫn còn, không huy hiệu
+└──────────────────────┘     └──────────────────────┘
+```
+
+- Huy hiệu = chất vượt chưa đọc + lưu ý chưa "Đã hiểu". Đỏ khi còn chất vượt chưa đọc, hổ phách khi chỉ còn lưu ý.
+- Thẻ vượt giới hạn chỉ hiện chất chưa đọc (chất vượt gần nhất trong số đó). "Xem chi tiết" ghi đã đọc rồi mở Chi tiết chất; quay lại Hôm nay thì thẻ không còn (hoặc hiện chất chưa đọc khác).
+- Mở bảng chuông không làm mất huy hiệu; chạm một chất trong bảng thì chất đó thành đã đọc.
 
 ## Trạng thái
 
@@ -99,7 +119,8 @@ Chỉ từ món ăn:
 |---|---|---|---|---|
 | Thẻ vượt (A) | Không tách được: không có dòng nguồn | — | — | Như hiện nay |
 | Ghi bổ sung (B) | Không vượt: không có khung | Đang tính: giữ khung cũ tới khi có kết quả | Lỗi tính: không có khung, vẫn lưu được | Khung hổ phách |
-| Dòng lưu ý (D) | Không lưu ý: không có dòng | — | — | Hổ phách khi chưa hiểu |
+| Thẻ Lưu ý lịch (D) | Không lưu ý hoặc đã hiểu: không có thẻ | — | — | — |
+| Chuông (D) | Không chất vượt và không lưu ý: không chuông; đã đọc hết: chuông không huy hiệu | Đang đọc dữ liệu: không chuông | Ghi "đã đọc" lỗi: thẻ vẫn hiện | Huy hiệu đỏ hoặc hổ phách |
 
 ## Nội dung chữ
 
@@ -110,8 +131,6 @@ Chỉ từ món ăn:
 | Khung báo trước | Sau lần này sẽ vượt giới hạn an toàn: |
 | Dòng chất trong khung | {chất} {sau} / {giới hạn} {đơn vị} (vượt {%}%) |
 | Chi tiết lưu ý | {sp1} + {sp2} lúc {giờ}; … |
-| Dòng lưu ý ở Hôm nay | {n} lưu ý lịch hôm nay |
-| Nút trong bảng | Đã hiểu |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
