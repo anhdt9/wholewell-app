@@ -154,6 +154,8 @@ Không thêm số hay quy tắc mới:
 
 ### 8. Chạm tiêu đề "Hôm nay" để về hôm nay
 
+> Bỏ từ 01/12/2026 (chủ dự án duyệt [today-alerts-bell](today-alerts-bell.md)): tab Hôm nay và Nhật ký không còn chữ tiêu đề; về hôm nay bằng nhấn giữ ›, chạm lại tab Hôm nay, hoặc rời tab rồi quay lại.
+
 - **Đang xem ngày khác:**
   - tiêu đề "Hôm nay" ở thanh trên của tab Hôm nay thành nút, vùng chạm từ 48 dp;
   - chạm thì gọi `ViewedDayRepository.setDay(hôm nay)`, qua `TodayViewModel.resetToToday` (đã có);

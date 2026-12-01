@@ -151,7 +151,8 @@ void main() {
       expect(find.widgetWithText(AppBar, 'Bổ sung'), findsOneWidget);
       scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openUlAlerts));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Hôm nay'), findsOneWidget);
+      // Tab Hôm nay: thanh trên cùng là thanh chọn ngày, không còn chữ tiêu đề (đặc tả today-alerts-bell).
+      expect(find.descendant(of: find.byType(AppBar), matching: find.textContaining('Hôm nay,')), findsOneWidget);
     });
 
     testWidgets('quay lại sau nền > 5 phút: chỉ đưa ngày về hôm nay khi đang ở màn gốc của router', (tester) async {

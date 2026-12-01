@@ -3312,6 +3312,48 @@
       }
     }
   },
+  "todayAlertsTitle": "Cảnh báo hôm nay",
+  "@todayAlertsTitle": {
+    "description": "Bảng chuông: tiêu đề (đặc tả today-alerts-bell)."
+  },
+  "todayAlertsUlSection": "Vượt giới hạn an toàn ({count})",
+  "@todayAlertsUlSection": {
+    "description": "Bảng chuông: tiêu đề phần chất vượt giới hạn.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayAlertsUlEmpty": "Không có chất nào vượt giới hạn an toàn.",
+  "@todayAlertsUlEmpty": {
+    "description": "Bảng chuông: phần chất vượt trống."
+  },
+  "todayAlertsNoticeSection": "Lưu ý lịch hôm nay ({count})",
+  "@todayAlertsNoticeSection": {
+    "description": "Bảng chuông: tiêu đề phần lưu ý lịch.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayAlertsNoticeEmpty": "Không có lưu ý lịch hôm nay.",
+  "@todayAlertsNoticeEmpty": {
+    "description": "Bảng chuông: phần lưu ý trống."
+  },
+  "todayAlertsBellSemantics": "Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch",
+  "@todayAlertsBellSemantics": {
+    "description": "Nhãn trợ năng của chuông.",
+    "placeholders": {
+      "ul": {
+        "type": "int"
+      },
+      "notices": {
+        "type": "int"
+      }
+    }
+  },
   "todayWaterTitle": "Nước uống",
   "@todayWaterTitle": {
     "description": "Hôm nay: thẻ nước."
