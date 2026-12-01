@@ -11,6 +11,7 @@ flowchart LR
   B -- chạm › ở một chất --> C[Chi tiết chất]
   B -- vuốt xuống / chạm ngoài / Quay lại --> A
   A -- lùi ngày --> D[Ngày cũ: không chuông]
+  A -- không có cảnh báo, lưu ý --> E[Không chuông]
 ```
 
 ## Danh sách màn hình
@@ -31,7 +32,7 @@ Hôm nay, có cảnh báo:
 └────────────────────────────────────────┘
 
 Hôm nay, chỉ có lưu ý:                🔔②   ← huy hiệu hổ phách
-Hôm nay, không có gì:                 🔔    ← không huy hiệu
+Hôm nay, không có gì:                       ← không có chuông (chỗ vẫn chừa)
 
 Ngày cũ:
 ┌────────────────────────────────────────┐
@@ -79,7 +80,7 @@ Ngày cũ:
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Chuông | Không huy hiệu | — | — | Huy hiệu đỏ (có chất vượt) / hổ phách (chỉ lưu ý) |
+| Chuông | Không có cảnh báo và lưu ý: không hiện chuông | — | — | Huy hiệu đỏ (có chất vượt) / hổ phách (chỉ lưu ý) |
 | Phần Vượt giới hạn | "Không có chất nào vượt giới hạn an toàn." (xám, không khung) | — | — | Danh sách chất vượt |
 | Phần Lưu ý lịch | "Không có lưu ý lịch hôm nay." (xám, không khung) | — | — | Danh sách lưu ý |
 

@@ -43,8 +43,8 @@ Không có số hay quy tắc mới. Giới hạn an toàn và quy tắc lịch 
   - chạm lại tab Hôm nay;
   - rời tab Bổ sung hoặc Tôi rồi quay lại.
 - **Chuông** (`LucideIcons.bell`):
-  - chỉ hiện khi `viewingToday`;
-  - có huy hiệu số = số chất vượt + số lưu ý (sau gộp). Huy hiệu đỏ (`danger`) khi có chất vượt; hổ phách (`warningBorder`, chữ `onWarningContainer`) khi chỉ có lưu ý. Không có gì thì không có huy hiệu;
+  - chỉ hiện khi `viewingToday` **và** lúc đó có ít nhất một chất vượt hoặc một lưu ý lịch; không có gì thì không hiện chuông (chủ dự án yêu cầu 01/12/2026). Chỗ chuông vẫn chừa;
+  - có huy hiệu số = số chất vượt + số lưu ý (sau gộp). Huy hiệu đỏ (`danger`) khi có chất vượt, hổ phách (`warningBorder`, chữ `onWarningContainer`) khi chỉ có lưu ý;
   - nhãn trợ năng "Cảnh báo hôm nay: {a} chất vượt giới hạn, {b} lưu ý lịch".
 - **Bảng mở ra** khi chạm chuông: bảng kéo từ dưới lên (`showAppModalSheet`), cao tối đa 85% màn, cuộn được. Bảng bọc `ListenableBuilder` theo `TodayViewModel`, nên khi dữ liệu đổi lúc bảng đang mở thì nội dung cập nhật ngay.
   - Ví dụ dữ liệu đổi: qua nửa đêm, nhắc giờ ghi lần uống, khôi phục sao lưu.
@@ -59,7 +59,8 @@ Không có số hay quy tắc mới. Giới hạn an toàn và quy tắc lịch 
   2. **Phần "Lưu ý lịch hôm nay"**: mọi mục trong `groupedScheduleNotices`, đủ chữ, không thu gọn, kèm "Lịch lúc 07:15 · 19:00". Hiện cả lưu ý đã bấm "Đã hiểu" ở tab Hôm nay. Phần trống thì ghi "Không có lưu ý lịch hôm nay."
 - **Tab Hôm nay giữ nguyên** thẻ vượt giới hạn (một chất) và thẻ Lưu ý lịch.
 - **Lỗi và biên:**
-  - chưa có hồ sơ: không có báo cáo, nên chuông không có huy hiệu và phần vượt giới hạn ghi câu trống;
+  - chưa có hồ sơ: không có báo cáo, nên không có chất vượt; chuông chỉ hiện nếu có lưu ý lịch;
+  - bảng đang mở mà cảnh báo và lưu ý cùng hết (vd. sửa lần uống): bảng ghi hai câu trống; đóng bảng thì chuông ẩn;
   - đang ở tab Nhật ký: chuông vẫn dùng dữ liệu hôm nay của `TodayViewModel` (hai tab dùng chung ngày);
   - cỡ chữ 200%: thanh chọn ngày co lại, chữ ngày rút gọn bằng dấu "…" như hiện nay.
 
@@ -71,7 +72,8 @@ Không có số hay quy tắc mới. Giới hạn an toàn và quy tắc lịch 
   - phần vượt giới hạn với 2 mục, đủ lượng, giới hạn, % vượt, theo thứ tự % giảm dần;
   - phần lưu ý với 2 mục, đủ chữ và giờ (test màn).
 - [ ] Chỉ có lưu ý, không chất vượt: huy hiệu hổ phách; phần vượt giới hạn ghi câu trống (test màn).
-- [ ] Không có gì: không có huy hiệu; cả hai phần ghi câu trống (test màn).
+- [ ] Không có chất vượt và không có lưu ý: không có chuông; thanh chọn ngày vẫn ở giữa (test màn).
+- [ ] Bảng đang mở, sửa dữ liệu làm hết cả cảnh báo lẫn lưu ý: bảng ghi hai câu trống (test màn).
 - [ ] Bảng đang mở, ghi thêm lần uống làm một chất mới vượt: bảng có thêm mục đó mà không cần đóng mở lại (test màn).
 - [ ] Chạm › ở một mục thì mở Chi tiết chất đó (test màn).
 - [ ] Đã "Đã hiểu" lưu ý ở Hôm nay: bảng vẫn hiện lưu ý đó (test màn).
