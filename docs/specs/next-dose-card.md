@@ -1,0 +1,49 @@
+# Đặc tả: Bố cục thẻ lần uống kế tiếp
+
+Trạng thái: Nháp
+Thiết kế UX: [docs/design/next-dose-card.md](../design/next-dose-card.md)
+Thứ tự MVP: mục 80 trong docs/status.md
+
+## Mục tiêu
+
+Thẻ lần uống kế tiếp ở tab Hôm nay gọn và cân đối, cùng bố cục với thẻ Nước uống (chủ dự án yêu cầu 01/12/2026). Hiện nay icon nhỏ hơn các thẻ khác, "Xem tất cả ›" lơ lửng cạnh tiêu đề, tên sản phẩm và nút không thẳng lề với tiêu đề.
+
+## Người dùng và tình huống
+
+- Mở Hôm nay, thấy lần uống sắp tới và đánh dấu đã uống.
+
+## Ràng buộc
+
+- Quy tắc trong AGENTS.md. Không đổi hành vi: cùng nút, cùng chữ trên nút, cùng màn mở ra. Không đổi dữ liệu, engine.
+
+## Nguồn
+
+- Không có số liệu hay quy tắc mới.
+
+## Thiết kế kỹ thuật
+
+- `_NextDoseCard` (`today_screen.dart`), khi còn lần uống chưa đánh dấu:
+  - **Hàng đầu** như thẻ Nước uống: icon viên thuốc tròn 40 dp, cạnh đó hai dòng "Lần uống {giờ}" (cỡ `titleSmall`) và tên sản phẩm (`bodyMedium`, nhiều sản phẩm nối bằng dấu phẩy, tối đa 2 dòng rồi "…"), mũi tên › ở lề phải. Chạm hàng đầu mở màn Lần uống hôm nay (thay nút chữ "Xem tất cả ›").
+  - **Nút** ("Đã uống", "Đã uống cả {n}", "Uống sớm?", "Đánh dấu") ở dưới, thẳng lề trái với chữ "Lần uống" (lùi 40 dp + khoảng cách), rộng tới lề phải của thẻ, cao 44 dp.
+  - Giữ màu nền và viền nhấn của thẻ.
+- Khi đã đánh dấu hết ("Lần uống hôm nay" / "Đã hoàn tất…"): cùng hàng đầu như trên (icon 40 dp, hai dòng, mũi tên ›), nền thẻ thường như hiện nay.
+- Chuỗi "Xem tất cả ›" không còn dùng ở thẻ thì bỏ khỏi ARB nếu không chỗ nào khác dùng. Nhãn trợ năng của hàng đầu: "Lần uống {giờ}, {sản phẩm}. Xem tất cả lần uống hôm nay".
+
+### Lỗi và biên
+
+- Tên sản phẩm dài hoặc nhiều sản phẩm: tối đa 2 dòng, "…". Cỡ chữ 200%: không tràn, nút cao ít nhất 44 dp.
+
+## Tiêu chí đạt
+
+- [ ] Icon thẻ lần uống cùng cỡ icon thẻ Nước uống (40 dp); chữ "Lần uống" và tên sản phẩm thẳng lề trái với nhau và với nút.
+- [ ] Không còn nút chữ "Xem tất cả ›"; chạm hàng đầu mở màn Lần uống hôm nay.
+- [ ] Bấm "Đã uống" ghi như hiện nay.
+- [ ] Cỡ chữ 200%, rộng 360 dp: không tràn (test màn).
+
+## Ngoài phạm vi
+
+- Đổi màu thẻ, đổi luồng đánh dấu, màn Lần uống hôm nay.
+
+## Câu hỏi còn mở
+
+- Không.
