@@ -1,5 +1,7 @@
 /// Chuông cảnh báo hôm nay và bảng tổng hợp (đặc tả today-alerts-bell): mọi chất vượt giới hạn an toàn và mọi lưu ý
-/// lịch hôm nay, lấy đúng dữ liệu tab Hôm nay đang dùng và tự cập nhật khi dữ liệu đổi.
+/// lịch hôm nay, lấy đúng dữ liệu tab Hôm nay đang dùng và tự cập nhật khi dữ liệu đổi. Đợt cải thiện 1 (đặc tả
+/// alerts-improve-1): dòng nguồn mỗi chất, câu khuyên theo nguồn, tên sản phẩm trong lưu ý; chuông hiện cả khi đã đọc
+/// hết, huy hiệu chỉ đếm mục chưa đọc.
 library;
 
 import 'dart:async';
@@ -15,8 +17,10 @@ import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/today_view_model.dart';
+import 'ul_source_text.dart';
 
-/// Nút chuông 48 dp có huy hiệu: đỏ khi có chất vượt, hổ phách khi chỉ có lưu ý.
+/// Nút chuông 48 dp có huy hiệu: đỏ khi còn chất vượt chưa đọc, hổ phách khi chỉ còn lưu ý chưa hiểu; đọc hết thì
+/// không huy hiệu.
 class TodayAlertsBell extends StatelessWidget {
   final TodayViewModel viewModel;
   const TodayAlertsBell({super.key, required this.viewModel});
@@ -26,9 +30,10 @@ class TodayAlertsBell extends StatelessWidget {
     final vm = viewModel;
     final ww = context.wwColors;
     final l10n = AppLocalizations.of(context);
-    final ul = vm.ulFlags.length;
+    final ul = vm.unseenUlFlags.length;
     final notices = vm.unacknowledgedNotices.length;
     final hasUl = ul > 0;
+    final count = vm.alertsBadgeCount;
     return Semantics(
       button: true,
       label: l10n.todayAlertsBellSemantics(ul, notices),
@@ -40,7 +45,8 @@ class TodayAlertsBell extends StatelessWidget {
           unawaited(showTodayAlertsSheet(context, vm));
         },
         icon: Badge(
-          label: Text('${vm.alertsBadgeCount}'),
+          isLabelVisible: count > 0,
+          label: Text('$count'),
           backgroundColor: hasUl ? ww.danger : ww.warningBorder,
           textColor: hasUl ? const Color(0xFFFFFFFF) : ww.onWarningContainer,
           child: const Icon(LucideIcons.bell),
@@ -50,7 +56,7 @@ class TodayAlertsBell extends StatelessWidget {
   }
 }
 
-/// Mở bảng cảnh báo hôm nay; nội dung dựng lại mỗi khi [vm] báo đổi.
+/// Mở bảng cảnh báo hôm nay; nội dung dựng lại mỗi khi [vm] báo đổi. Chạm một chất: ghi đã đọc rồi mở Chi tiết chất.
 Future<void> showTodayAlertsSheet(BuildContext context, TodayViewModel vm) => showAppModalSheet<void>(
   context: context,
   builder: (ctx) => ConstrainedBox(
@@ -61,12 +67,26 @@ Future<void> showTodayAlertsSheet(BuildContext context, TodayViewModel vm) => sh
         viewModel: vm,
         onOpenNutrient: (id) {
           Navigator.of(ctx).pop();
+          unawaited(vm.markUlSeen(id));
           unawaited(context.push<void>(AppRoutes.nutrient(id)));
         },
       ),
     ),
   ),
 );
+
+/// Chi tiết một lưu ý lịch: "{sp1} + {sp2} lúc {giờ}; …" (đặc tả alerts-improve-1, mục C).
+String scheduleNoticeDetailText(AppLocalizations l10n, TodayViewModel vm, GroupedScheduleNotice notice) {
+  final parts = vm.noticeDetail(notice);
+  if (parts.isEmpty) return notice.timesOfDay.map(formatMinutesHhMm).join(' · ');
+  return [
+    for (final o in parts)
+      l10n.scheduleNoticeOccurrence(
+        [for (final n in o.names) n ?? l10n.scheduleNoticeDeletedProduct].join(' + '),
+        formatMinutesHhMm(o.timeOfDay),
+      ),
+  ].join('; ');
+}
 
 class _AlertsContent extends StatelessWidget {
   final TodayViewModel viewModel;
@@ -83,6 +103,8 @@ class _AlertsContent extends StatelessWidget {
     final flags = vm.ulFlags;
     final notices = vm.groupedScheduleNotices;
     final grey = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    // Câu khuyên chung về liều bổ sung chỉ khi có ít nhất một chất có phần từ bổ sung (mục A).
+    final anySupplement = flags.any((f) => !ulFromFoodOnly(vm.ulSourceSplit(f)));
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
@@ -121,13 +143,17 @@ class _AlertsContent extends StatelessWidget {
                   for (var i = 0; i < flags.length; i++) ...[
                     if (i > 0)
                       Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg, color: ww.warningBorder),
-                    _UlRow(flag: flags[i], pack: vm.pack, onTap: () => onOpenNutrient(flags[i].nutrientId)),
+                    _UlRow(
+                      flag: flags[i],
+                      split: vm.ulSourceSplit(flags[i]),
+                      pack: vm.pack,
+                      onTap: () => onOpenNutrient(flags[i].nutrientId),
+                    ),
                   ],
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(l10n.todayUlFooter, style: grey),
+            if (anySupplement) ...[const SizedBox(height: AppSpacing.sm), Text(l10n.todayUlFooter, style: grey)],
           ],
           const SizedBox(height: AppSpacing.xl),
           // 2. Lưu ý lịch hôm nay (cả lưu ý đã "Đã hiểu").
@@ -161,10 +187,7 @@ class _AlertsContent extends StatelessWidget {
                         children: [
                           Text(notices[i].messageVi, style: t.bodyMedium),
                           const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            l10n.scheduleNoteTimes(notices[i].timesOfDay.map(formatMinutesHhMm).join(' · ')),
-                            style: tabularNumberStyle(grey),
-                          ),
+                          Text(scheduleNoticeDetailText(l10n, vm, notices[i]), style: tabularNumberStyle(grey)),
                         ],
                       ),
                     ),
@@ -181,9 +204,10 @@ class _AlertsContent extends StatelessWidget {
 /// Một chất vượt: tên · lượng (đỏ) / "Giới hạn … · vượt …" / phạm vi nếu khác mọi nguồn; chạm mở Chi tiết chất.
 class _UlRow extends StatelessWidget {
   final UlFlag flag;
+  final UlSourceSplit? split;
   final ReferencePack pack;
   final VoidCallback onTap;
-  const _UlRow({required this.flag, required this.pack, required this.onTap});
+  const _UlRow({required this.flag, required this.split, required this.pack, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -199,6 +223,8 @@ class _UlRow extends StatelessWidget {
       UlScope.supplement => l10n.todayUlScopeSupplement,
       UlScope.synthetic => l10n.todayUlScopeSynthetic,
     };
+    final source = ulSourceLine(l10n, split, unit);
+    final grey = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
@@ -243,10 +269,12 @@ class _UlRow extends StatelessWidget {
                     ),
                     if (scope != null) ...[
                       const SizedBox(height: 2),
-                      Text(
-                        scope.isEmpty ? scope : scope[0].toUpperCase() + scope.substring(1),
-                        style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                      ),
+                      Text(scope.isEmpty ? scope : scope[0].toUpperCase() + scope.substring(1), style: grey),
+                    ],
+                    if (source != null) ...[const SizedBox(height: 2), Text(source, style: tabularNumberStyle(grey))],
+                    if (ulFromFoodOnly(split)) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(l10n.todayUlFoodAdvice, style: grey),
                     ],
                   ],
                 ),

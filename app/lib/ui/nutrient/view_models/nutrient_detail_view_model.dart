@@ -3,10 +3,17 @@
 ///
 /// Ngày là ngày đang xem lúc mở màn (màn mở từ Hôm nay, không đổi ngày khi màn đang mở). Báo cáo tính lại khi cache
 /// nhật ký hoặc cài đặt đổi.
+///
+/// Mở màn khi đang xem hôm nay và chất đang vượt giới hạn an toàn: ghi chất đó là đã đọc (thẻ vượt giới hạn ở Hôm nay
+/// ẩn, chuông bớt huy hiệu; đặc tả alerts-improve-1, mục D).
 library;
 
+import 'dart:async';
+
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart' show dayKey;
 
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -79,9 +86,31 @@ class NutrientDetailViewModel extends ChangeNotifier {
     required ViewedDayRepository viewedDay,
     required ReferencePack pack,
   }) : _pack = pack,
-       _reports = DailyReportUseCase(pack) {
+       _reports = DailyReportUseCase(pack),
+       _settingsRepo = settings,
+       _isToday = dayKey(viewedDay.day) == dayKey(clock.now()) {
     _settings = settings.watch(_changed);
     _day = journalDay.watchDay(viewedDay.day, _changed);
+    _markSeenOnce();
+  }
+
+  final SettingsRepository _settingsRepo;
+  final bool _isToday;
+  bool _seenMarked = false;
+
+  /// Một lần, khi đã đọc xong: chất đang vượt trong ngày (theo id của chính nó hoặc chất giới hạn của nó, vd. retinol
+  /// của vitamin A) thì ghi đã đọc.
+  void _markSeenOnce() {
+    if (_seenMarked || !loaded) return;
+    _seenMarked = true;
+    if (!_isToday) return;
+    _ensureReports();
+    final ids = {nutrientId, ?def?.ulKey};
+    final hit = [
+      for (final f in _daily?.ulFlags ?? const <UlFlag>[])
+        if (f.kind == UlFlagKind.daily && ids.contains(f.nutrientId)) f.nutrientId,
+    ];
+    if (hit.isNotEmpty) unawaited(_settingsRepo.markUlSeen(clock.now(), hit));
   }
 
   final String nutrientId;
@@ -97,6 +126,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
   void _changed() {
     _reportsFresh = false;
     notifyListeners();
+    _markSeenOnce();
   }
 
   void _ensureReports() {

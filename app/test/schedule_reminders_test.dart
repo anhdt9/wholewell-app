@@ -151,11 +151,11 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    // Lưu ý lịch quy tắc 1 hiện trên Hôm nay và thu gọn với "Đã hiểu".
+    // Lưu ý lịch quy tắc 1 hiện trên Hôm nay; "Đã hiểu" thì ẩn hẳn thẻ (alerts-improve-1, mục D).
     expect(find.text('Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg.'), findsOneWidget);
     await tester.tap(find.text('Đã hiểu'));
     await tester.pumpAndSettle();
-    expect(find.text('Lưu ý lịch (1)'), findsOneWidget);
+    expect(find.text('Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg.'), findsNothing);
 
     // TipCard "Bạn có biết" hiện vì không có cảnh báo vượt UL.
     await tester.scrollUntilVisible(find.text('Bạn có biết'), 300);

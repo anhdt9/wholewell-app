@@ -3718,15 +3718,6 @@
   "@estimateChip": {
     "description": "Nhãn nhỏ cho món công thức hoặc giá trị ước tính."
   },
-  "scheduleNoteCollapsed": "Lưu ý lịch ({count})",
-  "@scheduleNoteCollapsed": {
-    "description": "Hôm nay: lưu ý lịch đã thu gọn.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "tipCardTitle": "Bạn có biết",
   "@tipCardTitle": {
     "description": "Hôm nay: thẻ \"Bạn có biết\"."
@@ -4127,28 +4118,6 @@
   "@scanLiveCameraUnavailable": {
     "description": "Thêm sản phẩm: khung quét mã vạch khi máy ảnh không chạy (máy không hỗ trợ hoặc lỗi)."
   },
-  "scheduleNoteTimes": "Lịch lúc {times}",
-  "@scheduleNoteTimes": {
-    "description": "Hôm nay, lưu ý lịch: giờ của các lịch liên quan.",
-    "placeholders": {
-      "times": {
-        "type": "String"
-      }
-    }
-  },
-  "scheduleNoteShowMore": "Xem thêm {count} lưu ý",
-  "@scheduleNoteShowMore": {
-    "description": "Hôm nay, lưu ý lịch: mở đủ các mục.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "scheduleNoteShowLess": "Thu gọn",
-  "@scheduleNoteShowLess": {
-    "description": "Hôm nay, lưu ý lịch: về một mục."
-  },
   "energyOverTarget": "Hơn mục tiêu {kcal} kcal",
   "@energyOverTarget": {
     "description": "Vòng năng lượng: phần nạp hơn mục tiêu calo.",
@@ -4295,5 +4264,108 @@
   "todayFilterOverLimit": "Vượt giới hạn an toàn",
   "@todayFilterOverLimit": {
     "description": "Hôm nay: lọc vi chất vượt giới hạn an toàn trong ngày đang xem."
+  },
+  "todayUlSplit": "Từ bổ sung {supplement} {unit} · từ món ăn {other} {unit}",
+  "@todayUlSplit": {
+    "description": "Cảnh báo vượt giới hạn: lượng từ bổ sung và từ món ăn (đặc tả alerts-improve-1, mục A).",
+    "placeholders": {
+      "supplement": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "todayUlSplitFortified": "Từ bổ sung {supplement} {unit} · từ thực phẩm tăng cường {other} {unit}",
+  "@todayUlSplitFortified": {
+    "description": "Cảnh báo vượt giới hạn: chất chỉ tính dạng tổng hợp, lượng từ bổ sung và từ thực phẩm tăng cường.",
+    "placeholders": {
+      "supplement": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "todayUlAllFood": "Tất cả từ món ăn",
+  "@todayUlAllFood": {
+    "description": "Cảnh báo vượt giới hạn: cả lượng đến từ món ăn."
+  },
+  "todayUlAllFortified": "Tất cả từ thực phẩm tăng cường",
+  "@todayUlAllFortified": {
+    "description": "Cảnh báo vượt giới hạn: chất chỉ tính dạng tổng hợp, cả lượng đến từ thực phẩm tăng cường."
+  },
+  "todayUlAllSupplement": "Tất cả từ bổ sung",
+  "@todayUlAllSupplement": {
+    "description": "Cảnh báo vượt giới hạn: cả lượng đến từ bổ sung."
+  },
+  "todayUlFoodAdvice": "Lượng này đến từ món ăn trong ngày. Giới hạn an toàn là mức nạp trung bình mỗi ngày, không phải mức cho một bữa.",
+  "@todayUlFoodAdvice": {
+    "description": "Cảnh báo vượt giới hạn: câu thay câu khuyên về bổ sung khi không có phần từ bổ sung."
+  },
+  "dosePreviewTitle": "Sau lần này sẽ vượt giới hạn an toàn:",
+  "@dosePreviewTitle": {
+    "description": "Ghi bổ sung: khung báo trước trên nút Lưu (đặc tả alerts-improve-1, mục B)."
+  },
+  "dosePreviewAmount": "{amount} / {ul} {unit}",
+  "@dosePreviewAmount": {
+    "description": "Ghi bổ sung, khung báo trước: lượng sau lần uống / giới hạn (đỏ).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "ul": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "dosePreviewOver": " (vượt {pct}%)",
+  "@dosePreviewOver": {
+    "description": "Ghi bổ sung, khung báo trước: phần trăm vượt (đỏ).",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleNoticeOccurrence": "{products} lúc {time}",
+  "@scheduleNoticeOccurrence": {
+    "description": "Lưu ý lịch: sản phẩm (nối bằng ' + ') và giờ của một lần liên quan; các lần nối bằng '; ' (mục C).",
+    "placeholders": {
+      "products": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleNoticeDeletedProduct": "Sản phẩm đã xóa",
+  "@scheduleNoticeDeletedProduct": {
+    "description": "Lưu ý lịch: tên thay cho sản phẩm không còn trong kho."
+  },
+  "scheduleNoteShowMore": "Xem thêm {count} lưu ý",
+  "@scheduleNoteShowMore": {
+    "description": "Hôm nay, lưu ý lịch: mở đủ các mục.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleNoteShowLess": "Thu gọn",
+  "@scheduleNoteShowLess": {
+    "description": "Hôm nay, lưu ý lịch: về một mục."
   }
 }

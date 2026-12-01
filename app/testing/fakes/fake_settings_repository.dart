@@ -8,6 +8,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
+import 'package:wholewell/domain/ul_seen.dart';
 
 class FakeSettingsRepository implements SettingsRepository {
   FakeSettingsRepository([SettingsData initial = SettingsData.empty]) : _data = initial;
@@ -85,6 +86,15 @@ class FakeSettingsRepository implements SettingsRepository {
   Future<Result<void>> hideTipForDay(String day) async => _write(() {
     writes.add('hideTip:$day');
     data = _copy(uiState: {..._data.uiState, UiStateKeys.hiddenTipDay: day});
+  });
+
+  @override
+  Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds) async => _write(() {
+    final day = dayKey(at);
+    if (day != dayKey(clock.now())) return;
+    final ids = {...seenUlIdsFor(_data.uiState[UiStateKeys.seenUlNutrients], day), ...nutrientIds};
+    writes.add('ulSeen:${(ids.toList()..sort()).join(',')}');
+    data = _copy(uiState: {..._data.uiState, UiStateKeys.seenUlNutrients: encodeSeenUl(day, ids)});
   });
 
   @override

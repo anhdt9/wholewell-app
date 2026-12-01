@@ -19,6 +19,8 @@ import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../../schedule/widgets/scheduled_dose_flow.dart';
 import '../view_models/today_view_model.dart';
+import 'today_alerts_sheet.dart';
+import 'ul_source_text.dart';
 
 enum _NutrientFilter { all, withSupplement, underTarget, overLimit }
 
@@ -107,8 +109,13 @@ class _TodayScreenState extends State<TodayScreen> {
         if (isToday && vm.latestUlFlag != null) ...[
           _UlBanner(
             flag: vm.latestUlFlag!,
+            split: vm.ulSourceSplit(vm.latestUlFlag!),
             pack: pack,
-            onOpenNutrient: (id) => context.push<void>(AppRoutes.nutrient(id)),
+            // Xem chi tiết: ghi đã đọc, quay lại thì thẻ ẩn; xem lại qua chuông (alerts-improve-1, mục D).
+            onOpenNutrient: (id) {
+              unawaited(vm.markUlSeen(id));
+              unawaited(context.push<void>(AppRoutes.nutrient(id)));
+            },
           ),
           const SizedBox(height: AppSpacing.md),
         ],
@@ -121,16 +128,13 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        if (activeNotices.isNotEmpty) ...[
+        // "Đã hiểu" thì ẩn hẳn thẻ; xem lại qua chuông (đặc tả alerts-improve-1, mục D).
+        if (activeNotices.isNotEmpty && !vm.noticesCollapsed(activeNotices)) ...[
           CollapsibleScheduleNote(
             items: [
               for (final g in vm.groupedScheduleNotices)
-                ScheduleNoteItem(
-                  message: g.messageVi,
-                  detail: l10n.scheduleNoteTimes(g.timesOfDay.map(formatMinutesHhMm).join(' · ')),
-                ),
+                ScheduleNoteItem(message: g.messageVi, detail: scheduleNoticeDetailText(l10n, vm, g)),
             ],
-            collapsed: vm.noticesCollapsed(activeNotices),
             onAcknowledge: () => vm.dismissScheduleNotices(activeNotices),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -1081,9 +1085,10 @@ class _NutrientRow extends StatelessWidget {
 /// Thẻ vượt giới hạn an toàn: một chất, chất vừa vượt gần nhất; màu đỏ (đặc tả ui-fixes-batch-1, mục 6).
 class _UlBanner extends StatelessWidget {
   final UlFlag flag;
+  final UlSourceSplit? split;
   final ReferencePack pack;
   final ValueChanged<String> onOpenNutrient;
-  const _UlBanner({required this.flag, required this.pack, required this.onOpenNutrient});
+  const _UlBanner({required this.flag, required this.split, required this.pack, required this.onOpenNutrient});
 
   static String _scope(AppLocalizations l10n, UlScope s) => switch (s) {
     UlScope.total => l10n.todayUlScopeTotal,
@@ -1103,6 +1108,7 @@ class _UlBanner extends StatelessWidget {
     final unit = unitLabel(def.unit);
     final grey = cs.onSurfaceVariant;
     final scope = _scope(l10n, f.scope);
+    final source = ulSourceLine(l10n, split, unit);
     // ui-fixes-batch-1, mục 6: nền và viền hổ phách như thiết kế đầu (chủ dự án yêu cầu 01/12/2026), không vạch đỏ;
     // đỏ chỉ ở tiêu đề, lượng, cụm vượt.
     return SurfaceCard(
@@ -1169,8 +1175,16 @@ class _UlBanner extends StatelessWidget {
                           style: t.bodySmall?.copyWith(color: grey),
                         ),
                       ],
+                      // Nguồn của lượng vượt; câu khuyên theo nguồn (đặc tả alerts-improve-1, mục A).
+                      if (source != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(source, style: tabularNumberStyle(t.bodySmall?.copyWith(color: grey))),
+                      ],
                       Divider(height: AppSpacing.xl, color: ww.warningBorder),
-                      Text(l10n.todayUlFooter, style: t.bodySmall?.copyWith(color: grey)),
+                      Text(
+                        ulFromFoodOnly(split) ? l10n.todayUlFoodAdvice : l10n.todayUlFooter,
+                        style: t.bodySmall?.copyWith(color: grey),
+                      ),
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton.icon(

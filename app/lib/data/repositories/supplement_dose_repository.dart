@@ -12,6 +12,7 @@ import '../../domain/models/dose_log_outcome.dart';
 import '../../domain/models/food_log_feedback.dart';
 import '../services/journal_db_service.dart';
 import 'day_journal_data.dart';
+import 'ul_seen_store.dart';
 
 export '../../domain/models/dose_log_outcome.dart';
 export '../../domain/models/food_log_feedback.dart';
@@ -50,6 +51,11 @@ abstract interface class SupplementDoseRepository {
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
     required String summaryLabel,
   });
+
+  /// Xem trước (không ghi gì): cờ vượt giới hạn an toàn trong ngày của [at] nếu thêm lần uống [lines], bỏ lần uống
+  /// [replacingDoseId] đang sửa. Chỉ trả cờ của chất mà [lines] góp vào (đặc tả alerts-improve-1, mục B). Rỗng khi
+  /// chưa có hồ sơ.
+  Future<Result<List<UlFlag>>> previewUl({required DateTime at, required List<IntakeLine> lines, int? replacingDoseId});
 }
 
 /// Bản thật (PR 6.9a): ghi qua [JournalDbService]; tự gắn lần uống tay với lần theo lịch chưa đánh dấu trong khung
@@ -156,16 +162,17 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       );
       if (res is NeedsExpiredChoice) return const DoseNeedsExpiredChoice();
       final recorded = res as DoseRecorded;
-      return DoseLogged(
-        _feedback(
-          doseId: recorded.id,
-          shortfall: recorded.shortfall,
-          productId: productId,
-          summaryLabel: summaryLabel,
-          before: before,
-          after: await readDayReport(j, pack, at),
-        ),
+      final fb = _feedback(
+        doseId: recorded.id,
+        shortfall: recorded.shortfall,
+        productId: productId,
+        summaryLabel: summaryLabel,
+        before: before,
+        after: await readDayReport(j, pack, at),
       );
+      // Bảng phản hồi báo chất mới vượt: tính là đã đọc (alerts-improve-1, mục D).
+      await markNewUlFlagsSeen(j, at, fb.newUlFlags);
+      return DoseLogged(fb);
     } on StorageFullException {
       return _full;
     } on JournalStorageException {
@@ -205,22 +212,42 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
         await j.relinkDoseOccurrence(doseId, match == null ? null : OccurrenceRef(match.scheduleId, match.day));
       }
       final recorded = res as DoseRecorded;
-      return Result.ok(
-        DoseLogged(
-          _feedback(
-            doseId: recorded.id,
-            shortfall: recorded.shortfall,
-            productId: productId,
-            summaryLabel: summaryLabel,
-            before: before,
-            after: await readDayReport(j, pack, at),
-          ),
-        ),
+      final fb = _feedback(
+        doseId: recorded.id,
+        shortfall: recorded.shortfall,
+        productId: productId,
+        summaryLabel: summaryLabel,
+        before: before,
+        after: await readDayReport(j, pack, at),
       );
+      await markNewUlFlagsSeen(j, at, fb.newUlFlags);
+      return Result.ok(DoseLogged(fb));
     } on StorageFullException {
       return const Result.ok(_full);
     } on JournalStorageException {
       return const Result.ok(_failed);
+    }
+  }
+
+  @override
+  Future<Result<List<UlFlag>>> previewUl({
+    required DateTime at,
+    required List<IntakeLine> lines,
+    int? replacingDoseId,
+  }) async {
+    final j = _db.journal;
+    if (j == null || lines.isEmpty) return const Result.ok([]);
+    try {
+      final profile = await j.loadProfile();
+      if (profile == null) return const Result.ok([]);
+      final data = await loadDayJournalData(j, at);
+      final items = intakeItemsFor(data.foods, [
+        for (final d in data.doses)
+          if (d.id != replacingDoseId) d,
+      ]);
+      return Result.ok(ulPreviewFlags(pack, profile, items, at: at, lines: lines));
+    } on Exception catch (e) {
+      return Result.error(e);
     }
   }
 
@@ -281,4 +308,28 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       stillOverUlLines: stillOver,
     );
   }
+}
+
+/// Cờ vượt giới hạn trong ngày (`checkUlDay` của engine) khi thêm lần uống [lines] vào [dayItems]; chỉ giữ cờ của
+/// chất mà [lines] góp vào theo đúng phạm vi giới hạn (`lineCountsTowardUl`).
+List<UlFlag> ulPreviewFlags(
+  ReferencePack pack,
+  Profile profile,
+  List<IntakeItem> dayItems, {
+  required DateTime at,
+  required List<IntakeLine> lines,
+}) {
+  final bySource = <IntakeSource, List<IntakeLine>>{};
+  for (final l in lines) {
+    (bySource[l.source] ??= []).add(l);
+  }
+  final added = [
+    for (final e in bySource.entries) itemFromLines(label: 'preview', source: e.key, lines: e.value, at: at),
+  ];
+  return [
+    for (final f in checkUlDay(pack, profile, [...dayItems, ...added]))
+      if (pack.nutrients[f.nutrientId] case final def?
+          when lines.any((l) => lineCountsTowardUl(def, source: l.source, amounts: l.amounts, ulAmounts: l.ulAmounts)))
+        f,
+  ];
 }

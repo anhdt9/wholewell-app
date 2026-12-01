@@ -77,13 +77,27 @@ class ScheduleSafetyUseCase {
   static List<GroupedScheduleNotice> group(List<ScheduleNotice> notices) {
     final messages = <String, String>{};
     final times = <String, Set<int>>{};
+    final occurrences = <String, Map<String, ScheduleNoticeOccurrence>>{};
     for (final n in notices) {
       messages.putIfAbsent(n.ruleId, () => n.messageVi);
       times.putIfAbsent(n.ruleId, () => <int>{}).add(n.timeOfDay);
+      final ids = [...n.productIds]..sort();
+      occurrences
+          .putIfAbsent(n.ruleId, () => {})
+          .putIfAbsent('${n.timeOfDay}|${ids.join(',')}', () => (productIds: ids, timeOfDay: n.timeOfDay));
     }
     return [
       for (final id in messages.keys)
-        GroupedScheduleNotice(ruleId: id, messageVi: messages[id]!, timesOfDay: times[id]!.toList()..sort()),
+        GroupedScheduleNotice(
+          ruleId: id,
+          messageVi: messages[id]!,
+          timesOfDay: times[id]!.toList()..sort(),
+          occurrences: occurrences[id]!.values.toList()
+            ..sort((a, b) {
+              final c = a.timeOfDay.compareTo(b.timeOfDay);
+              return c != 0 ? c : a.productIds.join(',').compareTo(b.productIds.join(','));
+            }),
+        ),
     ];
   }
 
@@ -126,13 +140,24 @@ class ScheduleSafetyUseCase {
   }
 }
 
-/// Một lưu ý lịch đã gộp: câu của quy tắc và giờ (phút trong ngày) của các lịch liên quan.
+/// Một lần liên quan của lưu ý lịch: các sản phẩm (id tăng dần) và giờ (phút trong ngày).
+typedef ScheduleNoticeOccurrence = ({List<int> productIds, int timeOfDay});
+
+/// Một lưu ý lịch đã gộp: câu của quy tắc, giờ (phút trong ngày) và các lần liên quan.
 class GroupedScheduleNotice {
-  const GroupedScheduleNotice({required this.ruleId, required this.messageVi, required this.timesOfDay});
+  const GroupedScheduleNotice({
+    required this.ruleId,
+    required this.messageVi,
+    required this.timesOfDay,
+    this.occurrences = const [],
+  });
 
   final String ruleId;
   final String messageVi;
 
   /// Phút trong ngày, tăng dần, không lặp.
   final List<int> timesOfDay;
+
+  /// Các lần liên quan (sản phẩm và giờ), không lặp, theo giờ tăng dần (đặc tả alerts-improve-1, mục C).
+  final List<ScheduleNoticeOccurrence> occurrences;
 }
