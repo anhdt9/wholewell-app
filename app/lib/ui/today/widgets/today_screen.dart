@@ -152,7 +152,8 @@ class _TodayScreenState extends State<TodayScreen> {
           builder: (context, _) => _WaterCard(
             totalMl: vm.waterTotalMl,
             hasEntries: vm.hasWater,
-            referenceLiters: vm.waterReferenceLiters,
+            // Chỉ hiện ở hôm nay (chủ dự án yêu cầu 01/12/2026).
+            referenceLiters: isToday ? vm.waterReferenceLiters : null,
             isToday: isToday,
             onOpenLog: () => context.push<void>(AppRoutes.logWater),
           ),
@@ -432,6 +433,8 @@ class _AgeBumpedBanner extends StatelessWidget {
   }
 }
 
+const double _waterIconSize = 40;
+
 class _WaterCard extends StatelessWidget {
   final double totalMl;
   final bool hasEntries;
@@ -460,7 +463,7 @@ class _WaterCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         CircleAvatar(
-          radius: 20,
+          radius: _waterIconSize / 2,
           backgroundColor: ww.subtleSurface,
           child: Icon(LucideIcons.droplet, size: 20, color: cs.primary),
         ),
@@ -483,26 +486,42 @@ class _WaterCard extends StatelessWidget {
                   ),
                 ),
               ),
-              // Chỉ tham khảo: không thanh, không phần trăm, không so với lượng đã uống (đặc tả water-reference).
-              if (referenceLiters case final l?) ...[
-                const SizedBox(height: 2),
-                Text(
-                  l10n.todayWaterReference(fmt(l)),
-                  style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                ),
-              ],
             ],
           ),
         ),
       ],
     );
 
+    // Hàng chính (icon, tên, lượng, mũi tên) giống hệt nhau dù có dòng tham chiếu hay không; dòng tham chiếu là phần
+    // chân, thẳng lề với chữ "Nước uống", nên thẻ luôn cân (đặc tả water-reference).
+    Widget body({required bool chevron}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Expanded(child: info),
+            if (chevron) ...[
+              const SizedBox(width: AppSpacing.sm),
+              Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
+            ],
+          ],
+        ),
+        // Chỉ tham khảo: không thanh, không phần trăm, không so với lượng đã uống.
+        if (referenceLiters case final l?)
+          Padding(
+            padding: const EdgeInsets.only(left: _waterIconSize + AppSpacing.md, top: AppSpacing.sm),
+            child: Text(
+              l10n.todayWaterReference(fmt(l)),
+              style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+            ),
+          ),
+      ],
+    );
+
     // Ngày khác hôm nay: không mũi tên, không chạm được; ghi nước qua nút Sửa (ui-fixes-batch-2, mục 2).
     if (!isToday) {
-      return SurfaceCard(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(children: [Expanded(child: info)]),
-      );
+      return SurfaceCard(padding: const EdgeInsets.all(AppSpacing.lg), child: body(chevron: false));
     }
     return SurfaceCard(
       padding: EdgeInsets.zero,
@@ -510,16 +529,7 @@ class _WaterCard extends StatelessWidget {
         borderRadius: AppRadius.cardRadius,
         child: InkWell(
           onTap: onOpenLog,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Row(
-              children: [
-                Expanded(child: info),
-                const SizedBox(width: AppSpacing.sm),
-                Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
-              ],
-            ),
-          ),
+          child: Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: body(chevron: true)),
         ),
       ),
     );

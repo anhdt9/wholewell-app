@@ -23,21 +23,22 @@ flowchart LR
 
 ```
 ┌────────────────────────────────────────┐
-│ (💧)  Nước uống                     ›  │
+│ (💧)  Nước uống                     ›  │  ← hàng chính: giống hệt khi không có dòng tham chiếu
 │       Đã uống 1.350 ml                 │
-│       Tham chiếu tổng nước: 2,7 L/ngày,│  ← bodySmall, xám; tự xuống dòng
-│       gồm cả nước trong thức ăn        │
+│                                        │  ← cách 8 dp
+│       Tham chiếu tổng nước: 2,7 L/ngày,│  ← phần chân: bodySmall, xám; thẳng lề chữ "Nước uống",
+│       gồm cả nước trong thức ăn        │     rộng tới mép phải thẻ (qua cả cột mũi tên)
 └────────────────────────────────────────┘
 ```
 
-### Thẻ Nước uống (ngày cũ, chưa ghi)
+- Icon, tên, lượng và mũi tên luôn ở cùng vị trí, dù có hay không có dòng tham chiếu; dòng tham chiếu chỉ thêm phần chân bên dưới (chủ dự án yêu cầu thẻ cân ở cả hai trạng thái, 01/12/2026).
+
+### Thẻ Nước uống (ngày cũ)
 
 ```
 ┌────────────────────────────────────────┐
 │ (💧)  Nước uống                         │  ← không mũi tên (ui-fixes-batch-2)
-│       Chưa ghi nước                    │
-│       Tham chiếu tổng nước: 2,7 L/ngày,│
-│       gồm cả nước trong thức ăn        │
+│       Chưa ghi nước                    │  ← không có dòng tham chiếu
 └────────────────────────────────────────┘
 ```
 
@@ -48,7 +49,7 @@ flowchart LR
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Thẻ Nước uống | "Chưa ghi nước hôm nay" + dòng tham chiếu | — | Chưa có hồ sơ: không có dòng tham chiếu | Không có (kể cả uống nhiều hay ít) |
+| Thẻ Nước uống | "Chưa ghi nước hôm nay" + dòng tham chiếu; ngày cũ không có dòng tham chiếu | — | Chưa có hồ sơ: không có dòng tham chiếu | Không có (kể cả uống nhiều hay ít) |
 
 ## Nội dung chữ
 

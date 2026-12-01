@@ -31,7 +31,7 @@ Người dùng thấy mức nước NASEM khuyến nghị cho giới và tuổi 
   - chuỗi ARB mới `todayWaterReference`: "Tham chiếu tổng nước: {liters} L/ngày, gồm cả nước trong thức ăn".
 - **Luồng xử lý:** thẻ Nước uống ở tab Hôm nay thêm một dòng chữ nhỏ màu `onSurfaceVariant` dưới dòng "Đã uống …" hoặc "Chưa ghi nước".
   - Số lít hiện dấu phẩy thập phân, vd. "2,7".
-  - Dòng hiện ở mọi ngày, kể cả ngày cũ, vì mức tham chiếu không phụ thuộc ngày.
+  - Dòng chỉ hiện khi xem hôm nay; xem ngày cũ thì không có dòng này (chủ dự án yêu cầu 01/12/2026, sau khi xem bản thử).
   - Không có thanh, phần trăm hay màu cảnh báo.
 - **Lỗi và biên:**
   - chưa có hồ sơ: không hiện dòng;
@@ -42,7 +42,7 @@ Người dùng thấy mức nước NASEM khuyến nghị cho giới và tuổi 
 
 - [ ] Nữ 30 tuổi: thẻ Nước uống có "Tham chiếu tổng nước: 2,7 L/ngày, gồm cả nước trong thức ăn". Nam 30 tuổi: 3,7 L. Nam 18 tuổi: 3,3 L (test màn).
 - [ ] Thẻ không có thanh tiến độ hay phần trăm; uống 3.000 ml vẫn không có cảnh báo hay màu khác (test màn).
-- [ ] Xem ngày cũ: dòng tham chiếu vẫn hiện (test màn).
+- [ ] Xem ngày cũ: không có dòng tham chiếu; về hôm nay thì hiện lại (test màn).
 - [ ] `plan.md` và đặc tả `eligibility-caution-water.md` ghi lại quyết định mới.
 
 ## Ngoài phạm vi

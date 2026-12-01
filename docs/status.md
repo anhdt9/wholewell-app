@@ -449,7 +449,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Nhãn thực phẩm có ô "Chất xơ (g)"; xem trước khẩu phần có dòng chất xơ.
     - Engine, gói dữ liệu, CSDL không đổi.
 
-77. **Mức tham chiếu tổng nước** (nhánh `feat/water-reference`; [đặc tả](specs/water-reference.md), [thiết kế](design/water-reference.md), chủ dự án duyệt 01/12/2026): thẻ Nước uống thêm dòng "Tham chiếu tổng nước: {lít} L/ngày, gồm cả nước trong thức ăn" theo giới và tuổi (số có sẵn trong gói); không mục tiêu, không so sánh.
+77. **Mức tham chiếu tổng nước** (nhánh `feat/water-reference`; [đặc tả](specs/water-reference.md), [thiết kế](design/water-reference.md), chủ dự án duyệt 01/12/2026): thẻ Nước uống thêm dòng "Tham chiếu tổng nước: {lít} L/ngày, gồm cả nước trong thức ăn" theo giới và tuổi (số có sẵn trong gói), chỉ khi xem hôm nay; không mục tiêu, không so sánh.
 
 ## Để sau MVP (giai đoạn 2)
 
