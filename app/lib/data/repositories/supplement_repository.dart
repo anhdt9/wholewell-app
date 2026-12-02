@@ -138,14 +138,17 @@ class CachedSupplementRepository implements SupplementRepository {
     required List<IngredientDraft> ingredients,
     double? initialBoxRemaining,
     String? initialBoxExpiryMonth,
-  }) => writeJournal(_db, (j) async {
-    final id = await j.addProduct(name, countUnit, unitsPerServing, barcode: barcode);
-    await j.saveProductIngredients(id, ingredients);
-    if (initialBoxRemaining != null && initialBoxRemaining >= 0) {
-      await j.addBox(id, initialBoxRemaining, expiryMonth: initialBoxExpiryMonth);
-    }
-    return id;
-  });
+  }) => writeJournal(
+    _db,
+    (j) => j.transaction(() async {
+      final id = await j.addProduct(name, countUnit, unitsPerServing, barcode: barcode);
+      await j.saveProductIngredients(id, ingredients);
+      if (initialBoxRemaining != null && initialBoxRemaining >= 0) {
+        await j.addBox(id, initialBoxRemaining, expiryMonth: initialBoxExpiryMonth);
+      }
+      return id;
+    }),
+  );
 
   @override
   Future<Result<void>> updateProduct(

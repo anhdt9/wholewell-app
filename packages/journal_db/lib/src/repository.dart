@@ -20,6 +20,10 @@ abstract interface class JournalRepository {
   /// `seq` của lần ghi xong gần nhất (0 khi chưa ghi gì); tăng đồng bộ trước khi phát sự kiện.
   int get lastChangeSeq;
 
+  /// Chạy [action] (gồm nhiều lần ghi của một thao tác người dùng) trong một giao dịch: lỗi ở bất kỳ bước nào thì
+  /// không lần ghi nào được giữ, và `changes` chỉ phát khi cả giao dịch xong. Gọi lồng thì chạy trong giao dịch ngoài.
+  Future<T> transaction<T>(Future<T> Function() action);
+
   Future<HealthConsentStatus?> latestHealthConsent();
   Future<ConsentProfileState?> loadConsentProfile();
   Future<void> upgradeHealthConsent({required String contentVersion, required int ageYears, required bool caution});
@@ -140,6 +144,10 @@ abstract interface class JournalRepository {
 
 /// Bản bộ nhớ (test giao diện). Không có kho: lần uống không trừ hộp nào.
 class InMemoryJournalRepository implements JournalRepository {
+  /// Bản trong bộ nhớ (test, máy không hỗ trợ): chạy thẳng, không hoàn tác khi lỗi.
+  @override
+  Future<T> transaction<T>(Future<T> Function() action) => action();
+
   final _changes = StreamController<JournalChange>.broadcast();
   int _seq = 0;
   HealthConsentStatus? _consent;

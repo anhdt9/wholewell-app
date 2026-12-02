@@ -231,7 +231,7 @@ class JournalFoodRepository implements FoodRepository {
     final e = built.entryInput;
     return _record(
       e,
-      write: (j) async {
+      write: (j) => j.transaction(() async {
         final ref = saveForReuse ? 'custom:${await j.saveCustomFood(built.customFoodInput)}' : null;
         return j.addFood(
           FoodEntryInput(
@@ -248,7 +248,7 @@ class JournalFoodRepository implements FoodRepository {
             lines: e.lines,
           ),
         );
-      },
+      }),
     );
   }
 
@@ -270,34 +270,37 @@ class JournalFoodRepository implements FoodRepository {
     var lines = old.lines;
 
     final before = await _reportOf(j, newAt);
-    final res = await writeJournal(_db, (j) async {
-      if (qtyChanged) {
-        if (old.labelBasisQty != null) {
-          await j.scaleLabelFoodPortion(old.id, newQty, at: newAt, meal: newMeal);
-          lines = (await j.foodById(old.id))?.lines ?? lines;
-        } else {
-          final ref = old.foodRef;
-          final detail = ref != null && !ref.startsWith('custom:') && fl != null ? await fl.getById(ref) : null;
-          final grams = detail == null ? null : (newGramsIfLibrary ?? detail.gramsForPortion(targetUnit, newQty));
-          final fromLibrary = fl != null && detail != null && grams != null && grams > 0;
-          // Món hoặc tên khẩu phần cũ không còn trong thư viện mới: nhân theo tỉ lệ, giữ bản gói cũ.
-          lines = fl != null && detail != null && grams != null && grams > 0
-              ? fl.computeLines(detail, grams, pack: pack)
-              : [for (final l in old.lines) l.scaled(newQty / old.portionQty)];
-          await j.replaceFoodLines(
-            old.id,
-            portionQty: newQty,
-            portionUnit: targetUnit,
-            at: newAt,
-            meal: newMeal,
-            lines: lines,
-            packVersion: fromLibrary ? pack.version : old.packVersion,
-          );
+    final res = await writeJournal(
+      _db,
+      (j) => j.transaction(() async {
+        if (qtyChanged) {
+          if (old.labelBasisQty != null) {
+            await j.scaleLabelFoodPortion(old.id, newQty, at: newAt, meal: newMeal);
+            lines = (await j.foodById(old.id))?.lines ?? lines;
+          } else {
+            final ref = old.foodRef;
+            final detail = ref != null && !ref.startsWith('custom:') && fl != null ? await fl.getById(ref) : null;
+            final grams = detail == null ? null : (newGramsIfLibrary ?? detail.gramsForPortion(targetUnit, newQty));
+            final fromLibrary = fl != null && detail != null && grams != null && grams > 0;
+            // Món hoặc tên khẩu phần cũ không còn trong thư viện mới: nhân theo tỉ lệ, giữ bản gói cũ.
+            lines = fl != null && detail != null && grams != null && grams > 0
+                ? fl.computeLines(detail, grams, pack: pack)
+                : [for (final l in old.lines) l.scaled(newQty / old.portionQty)];
+            await j.replaceFoodLines(
+              old.id,
+              portionQty: newQty,
+              portionUnit: targetUnit,
+              at: newAt,
+              meal: newMeal,
+              lines: lines,
+              packVersion: fromLibrary ? pack.version : old.packVersion,
+            );
+          }
+        } else if (metaChanged) {
+          await j.updateFoodMeta(old.id, at: newAt, meal: newMeal);
         }
-      } else if (metaChanged) {
-        await j.updateFoodMeta(old.id, at: newAt, meal: newMeal);
-      }
-    });
+      }),
+    );
     if (res is Err) return const Result.ok(_failed);
     final fb = _feedback(
       savedFoodId: old.id,

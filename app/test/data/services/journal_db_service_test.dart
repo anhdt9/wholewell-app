@@ -8,17 +8,28 @@ import 'package:journal_db/journal_db.dart';
 import 'package:wholewell/data/repositories/session_repository.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
 
-DbOpener _opener() {
+DbOpener _opener([FakeSecureKeyStore? keys]) {
   final dir = Directory.systemTemp.createTempSync('wholewell_jdb_');
   addTearDown(() {
     if (dir.existsSync()) dir.deleteSync(recursive: true);
   });
   return DbOpener(
     files: DbFiles(dir),
-    keys: FakeSecureKeyStore(),
+    keys: keys ?? FakeSecureKeyStore(),
     executorFactory: sameIsolateExecutor,
     retryDelay: Duration.zero,
   );
+}
+
+/// Từ lần đọc thứ [failFromRead], ba lần đọc liền trả `KeyUnavailable`.
+class _FlakyKeyStore extends FakeSecureKeyStore {
+  int? failFromRead;
+
+  @override
+  Future<KeyReadResult> readDbKey() {
+    if (failFromRead != null && reads + 1 == failFromRead) unavailableReads = 3;
+    return super.readDbKey();
+  }
 }
 
 List<JournalChange> _collect(Stream<JournalChange> s) {
@@ -145,6 +156,36 @@ void main() {
       await expectLater(old.loadHideCalories(), throwsA(anything), reason: 'kết nối cũ đã đóng');
       await service.journal!.close();
     });
+  });
+
+  test('khôi phục lỗi sau khi đã đóng kết nối cũ (kiểm toán 02/12/2026): gắn lại CSDL cũ đã mở lại', () async {
+    final src = _opener();
+    final srcRepo = (await src.createNew(
+      const ConsentInput(contentVersion: mvpConsentVersion, ageYears: 30, caution: false),
+    ) as Opened).repository;
+    await srcRepo.saveHideCalories(false);
+    final backup = await src.exportBackup(
+      openRepository: srcRepo,
+      secret: 'mat-khau-thu-1234',
+      memoryKiB: 256,
+      iterations: 1,
+    );
+    await srcRepo.close();
+
+    final keys = _FlakyKeyStore();
+    final service = DriftJournalDbService(_opener(keys));
+    addTearDown(service.dispose);
+    await service.createNew(const ConsentInput(contentVersion: mvpConsentVersion, ageYears: 30, caution: false));
+    await service.journal!.saveHideCalories(true);
+    final old = service.journal!;
+
+    // Lần đọc khóa của bước khôi phục được; bước mở bản mới đọc khóa lỗi 3 lần; lần mở lại CSDL cũ đọc được.
+    keys.failFromRead = keys.reads + 2;
+    final out = await service.restoreFromBackup(backupBytes: backup, secret: 'mat-khau-thu-1234');
+    expect(out, isA<RestoreFailed>());
+    expect(service.journal, isNot(same(old)));
+    expect(await service.journal!.loadHideCalories(), isTrue, reason: 'dữ liệu cũ còn nguyên, kết nối dùng được');
+    await service.journal!.close();
   });
 
   group('JournalSessionRepository', () {

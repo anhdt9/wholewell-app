@@ -88,11 +88,11 @@ Sửa mọi lỗi kiểm toán còn mở trước khi thử với người ngoà
 - [x] A7: nhãn món, niacin chỉ có `mg`; mọi lựa chọn đơn vị hiển thị lưu được.
 - [x] A8: món làm vitamin D vẫn vượt: câu báo theo IU khi bật IU, theo µg khi tắt.
 - [x] B: chè đậu xanh 220 g → đường bổ sung lớn hơn 10 g, có cảnh báo bữa; công thức có nguyên liệu chưa rõ → "chưa rõ đường bổ sung"; kiểm dữ liệu chặn công thức đánh dấu sai.
-- [ ] C1: ngắt khi đang sao trước nâng lược đồ → mở lại đọc đủ nhật ký cũ.
-- [ ] C2: ngắt ở từng bước thay tệp khi khôi phục → luôn mở được bản cũ hoặc bản mới; `open()` lỗi sau khôi phục → báo thất bại.
-- [ ] C3: mọi đường lỗi khôi phục → không còn tệp SQLite rõ ngay sau khi hàm trả về.
-- [ ] C4: tham số Argon2 quá giới hạn → "tệp hỏng" trước khi dẫn xuất khóa; giải nén quá 512 MiB → "tệp hỏng".
-- [ ] C5: lỗi đầy bộ nhớ ở bước thêm hộp / thêm món → không còn sản phẩm / món dùng lại dở; thử lại thành công không tạo bản trùng.
+- [x] C1: ngắt khi đang sao trước nâng lược đồ → mở lại đọc đủ nhật ký cũ.
+- [x] C2: ngắt ở từng bước thay tệp khi khôi phục → luôn mở được bản cũ hoặc bản mới; `open()` lỗi sau khôi phục → báo thất bại.
+- [x] C3: mọi đường lỗi khôi phục → không còn tệp SQLite rõ ngay sau khi hàm trả về.
+- [x] C4: tham số Argon2 quá giới hạn → "tệp hỏng" trước khi dẫn xuất khóa; giải nén quá 512 MiB → "tệp hỏng".
+- [x] C5: lỗi đầy bộ nhớ ở bước thêm hộp / thêm món → không còn sản phẩm / món dùng lại dở; thử lại thành công không tạo bản trùng.
 - [ ] D: A mất mạng khi xóa, B đăng nhập thử lại → bản của B còn nguyên, cờ của A vẫn chờ; cờ cũ không mã → hỏi xác nhận kèm email.
 - [ ] E: thiếu `retrieved` ở một nguồn hay thiếu câu gốc ở một nhóm số → `verify_pack.py` thất bại; chính sách quyền riêng tư nêu đúng dữ liệu kỹ thuật của SDK Google.
 

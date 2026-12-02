@@ -67,11 +67,14 @@ class JournalOnboardingRepository implements OnboardingRepository {
 
   @override
   Future<Result<void>> saveBodyProfile(Profile profile) async {
-    final res = await writeJournal(_db, (j) async {
-      await j.saveProfile(profile);
-      if (await j.loadHideCalories() == null) await j.saveHideCalories(false);
-      await j.saveOnboardingStep(OnboardingStep.done);
-    });
+    final res = await writeJournal(
+      _db,
+      (j) => j.transaction(() async {
+        await j.saveProfile(profile);
+        if (await j.loadHideCalories() == null) await j.saveHideCalories(false);
+        await j.saveOnboardingStep(OnboardingStep.done);
+      }),
+    );
     if (res is Err) return _notSaved;
     await _lifecycle.completeOnboarding();
     return const Result.ok(null);

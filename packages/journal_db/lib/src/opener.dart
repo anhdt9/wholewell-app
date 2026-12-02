@@ -98,7 +98,10 @@ final class RestoreNeedsUpdate extends RestoreOutcome {
 
 final class RestoreFailed extends RestoreOutcome {
   final OpenOutcome reason;
-  const RestoreFailed(this.reason);
+
+  /// Khôi phục lỗi sau khi đã đóng nhật ký đang mở: CSDL cũ đã được trả về và mở lại (null nếu không mở lại được).
+  final Opened? reopened;
+  const RestoreFailed(this.reason, {this.reopened});
 }
 
 /// Di chuyển lược đồ từ phiên bản n lên n + 1, chạy trong giao dịch.
@@ -171,6 +174,12 @@ class DbOpener {
       return const Welcome();
     }
     _deleteCreatingFiles();
+    for (final f in files.preMigrationTempCopies()) {
+      DbFiles.deleteIfExists(f);
+    }
+    // Bị ngắt giữa lúc thay tệp khi khôi phục (CSDL cũ đã đổi tên, bản mới chưa vào): trả CSDL cũ về.
+    final previousBack = _restorePreviousIfMissing();
+    if (previousBack != null) return previousBack;
     _deleteBackupRestoreTempFiles();
     final restored = _restorePreMigrationCopy();
     if (restored != null) return restored;
@@ -185,7 +194,10 @@ class DbOpener {
           await keys.deleteDbKey();
           return const Welcome();
         }
-        return _openExisting(k);
+        final opened = await _openExisting(k);
+        // Mở được CSDL hiện tại: bản cũ giữ lại lúc khôi phục không cần nữa.
+        if (opened is Opened) _deletePreviousFiles();
+        return opened;
       case KeyAbsent():
         return hasFile ? const CannotOpen() : const Welcome();
       case KeyLost():
@@ -246,12 +258,26 @@ class DbOpener {
     return Opened(DriftJournalRepository(jdb, now: now));
   }
 
-  /// Sao tệp nguyên byte (giữ mã hóa) rồi di chuyển trong một giao dịch.
+  /// Sao tệp nguyên byte (giữ mã hóa) rồi di chuyển trong một giao dịch. Sao vào tên tạm, ghi xuống đĩa, kiểm đủ kích
+  /// thước rồi mới đổi tên thành bản sao: bị ngắt giữa lúc sao thì lần mở sau không lấy bản sao dở thay CSDL tốt.
   OpenOutcome? _migrate(Uint8List key, int from) {
     final copy = files.preMigrationCopy(from);
+    final tmp = files.preMigrationCopyTmp(from);
     try {
-      files.db.copySync(copy.path);
+      DbFiles.deleteIfExists(tmp);
+      files.db.copySync(tmp.path);
+      final raf = tmp.openSync(mode: FileMode.append);
+      try {
+        raf.flushSync();
+      } finally {
+        raf.closeSync();
+      }
+      if (tmp.lengthSync() != files.db.lengthSync()) {
+        throw FileSystemException('Bản sao trước di chuyển chưa đủ', tmp.path);
+      }
+      tmp.renameSync(copy.path);
     } on FileSystemException catch (e) {
+      DbFiles.deleteIfExists(tmp);
       DbFiles.deleteIfExists(copy);
       return _isDiskFull(e) ? const LowStorage() : const NeedsUpdate();
     }
@@ -320,6 +346,51 @@ class DbOpener {
     }
   }
 
+  void _deletePreviousFiles() {
+    for (final f in [files.previous, files.previousWal, files.previousShm]) {
+      DbFiles.deleteIfExists(f);
+    }
+  }
+
+  /// Đưa CSDL cũ ([DbFiles.previous] cùng `-wal`, `-shm`) về tên chính; tệp chính hiện có (bản mới) bị bỏ.
+  void _movePreviousBack() {
+    for (final f in [files.db, files.wal, files.shm]) {
+      DbFiles.deleteIfExists(f);
+    }
+    files.previous.renameSync(files.db.path);
+    if (files.previousWal.existsSync()) files.previousWal.renameSync(files.wal.path);
+    if (files.previousShm.existsSync()) files.previousShm.renameSync(files.shm.path);
+  }
+
+  /// Thiếu CSDL chính mà còn CSDL cũ của lần khôi phục bị ngắt: trả về tên chính. Null khi không có gì cần làm.
+  OpenOutcome? _restorePreviousIfMissing() {
+    if (files.db.existsSync() || !files.previous.existsSync()) return null;
+    try {
+      _movePreviousBack();
+    } on FileSystemException catch (e) {
+      return _isDiskFull(e) ? const LowStorage() : const CannotOpen();
+    }
+    return null;
+  }
+
+  /// Thay CSDL bằng bản khôi phục (đã mã hóa ở [DbFiles.restoreTmp]) mà luôn còn ít nhất một CSDL: đổi tên CSDL cũ thành
+  /// [DbFiles.previous] trước, rồi mới đổi tên bản mới vào.
+  void _swapInRestored() {
+    for (final f in files.preMigrationCopies()) {
+      DbFiles.deleteIfExists(f);
+    }
+    _deletePreviousFiles();
+    if (files.db.existsSync()) {
+      files.db.renameSync(files.previous.path);
+      if (files.wal.existsSync()) files.wal.renameSync(files.previousWal.path);
+      if (files.shm.existsSync()) files.shm.renameSync(files.previousShm.path);
+    } else {
+      DbFiles.deleteIfExists(files.wal);
+      DbFiles.deleteIfExists(files.shm);
+    }
+    files.restoreTmp.renameSync(files.db.path);
+  }
+
   /// Tạo bản sao lưu `.wwbackup` đã mã hóa Argon2id + ChaCha20-Poly1305.
   Future<Uint8List> exportBackup({
     required DriftJournalRepository openRepository,
@@ -382,54 +453,82 @@ class DbOpener {
       return const RestoreNeedsUpdate();
     }
 
+    // Mọi đường trả về từ đây đều xóa tệp tạm (kể cả bản SQLite chưa mã hóa) trong `finally`.
     try {
-      files.restoreTmp.writeAsBytesSync(dec.plainSqliteBytes, flush: true);
-      dec.plainSqliteBytes.fillRange(0, dec.plainSqliteBytes.length, 0);
-      final foundVer = verifyPlainBackupFile(files.restoreTmp);
-      if (foundVer > schemaVersion) {
-        return const RestoreNeedsUpdate();
+      try {
+        files.restoreTmp.writeAsBytesSync(dec.plainSqliteBytes, flush: true);
+        final foundVer = verifyPlainBackupFile(files.restoreTmp);
+        if (foundVer > schemaVersion) {
+          return const RestoreNeedsUpdate();
+        }
+      } on DbOpenException {
+        return const RestoreCorrupted();
+      } on SqliteException {
+        return const RestoreCorrupted();
+      } on FileSystemException catch (e) {
+        return RestoreFailed(_isDiskFull(e) ? const LowStorage() : const CannotOpen());
+      } finally {
+        dec.plainSqliteBytes.fillRange(0, dec.plainSqliteBytes.length, 0);
       }
-    } on DbOpenException {
-      return const RestoreCorrupted();
-    } on SqliteException {
-      return const RestoreCorrupted();
-    } on FileSystemException catch (e) {
-      return RestoreFailed(_isDiskFull(e) ? const LowStorage() : const CannotOpen());
-    }
 
-    try {
       Uint8List targetKey;
-      if (openRepository != null) {
-        // Nhánh A: Máy đang mở khóa -> giữ nguyên khóa hiện tại để tránh KeyAlreadyExistsException.
-        final cur = await _readKey();
-        if (cur is OpenOutcome) return RestoreFailed(cur);
-        if (cur is! KeyPresent) return const RestoreFailed(KeyStuck());
-        targetKey = cur.key;
-        encryptPlainFileInPlace(files.restoreTmp, targetKey);
-        await openRepository.close();
-      } else {
-        // Nhánh B: Chào mừng / KeyLost / KeyStuck / CannotOpen -> chỉ xóa khóa/cờ cũ sau khi bản tạm đã hợp lệ.
+      var closedOpenRepository = false;
+      // Lỗi sau khi đã đóng nhật ký đang mở: trả CSDL cũ về và mở lại để app chạy tiếp với dữ liệu cũ.
+      Future<RestoreFailed> failed(OpenOutcome reason) async {
+        if (!closedOpenRepository) return RestoreFailed(reason);
         try {
-          await keys.deleteDbKey();
-        } on Object {
-          // Bỏ qua nếu chưa có khóa.
+          if (files.previous.existsSync()) _movePreviousBack();
+        } on FileSystemException {
+          // Để lần mở sau thử lại (_restorePreviousIfMissing).
         }
-        try {
-          targetKey = await keys.createDbKey();
-        } on KeyAlreadyExistsException {
-          await keys.deleteDbKey();
-          targetKey = await keys.createDbKey();
-        }
-        encryptPlainFileInPlace(files.restoreTmp, targetKey);
-        DbFiles.deleteIfExists(files.wipeMarker);
+        final again = await open();
+        return RestoreFailed(reason, reopened: again is Opened ? again : null);
       }
 
-      for (final f in [files.db, files.wal, files.shm, ...files.preMigrationCopies()]) {
-        DbFiles.deleteIfExists(f);
+      try {
+        if (openRepository != null) {
+          // Nhánh A: Máy đang mở khóa -> giữ nguyên khóa hiện tại để tránh KeyAlreadyExistsException.
+          final cur = await _readKey();
+          if (cur is OpenOutcome) return RestoreFailed(cur);
+          if (cur is! KeyPresent) return const RestoreFailed(KeyStuck());
+          targetKey = cur.key;
+          encryptPlainFileInPlace(files.restoreTmp, targetKey);
+          await openRepository.close();
+          closedOpenRepository = true;
+        } else {
+          // Nhánh B: Chào mừng / KeyLost / KeyStuck / CannotOpen -> chỉ xóa khóa/cờ cũ sau khi bản tạm đã hợp lệ.
+          try {
+            await keys.deleteDbKey();
+          } on Object {
+            // Bỏ qua nếu chưa có khóa.
+          }
+          try {
+            targetKey = await keys.createDbKey();
+          } on KeyAlreadyExistsException {
+            await keys.deleteDbKey();
+            targetKey = await keys.createDbKey();
+          }
+          encryptPlainFileInPlace(files.restoreTmp, targetKey);
+          DbFiles.deleteIfExists(files.wipeMarker);
+        }
+
+        _swapInRestored();
+        _deleteBackupRestoreTempFiles();
+        final opened = await open();
+        // Chỉ báo thành công khi mở được bản mới; không thì trả CSDL cũ về (không xóa dữ liệu nào).
+        if (opened is Opened) return RestoreSucceeded(opened);
+        if (files.previous.existsSync()) _movePreviousBack();
+        if (closedOpenRepository) return await failed(opened);
+        return RestoreFailed(opened);
+      } on DbOpenException catch (e) {
+        return await failed(e.stage == DbOpenStage.cipher ? const InstallBroken() : const CannotOpen());
+      } on FileSystemException catch (e) {
+        return await failed(_isDiskFull(e) ? const LowStorage() : const CannotOpen());
+      } on KeyAlreadyExistsException {
+        return await failed(const KeyStuck());
+      } on StateError {
+        return await failed(const KeyStuck());
       }
-      files.restoreTmp.renameSync(files.db.path);
-      _deleteBackupRestoreTempFiles();
-      return RestoreSucceeded(await open());
     } on DbOpenException catch (e) {
       return RestoreFailed(e.stage == DbOpenStage.cipher ? const InstallBroken() : const CannotOpen());
     } on FileSystemException catch (e) {

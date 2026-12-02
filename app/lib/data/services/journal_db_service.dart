@@ -157,6 +157,8 @@ class DriftJournalDbService implements JournalDbService {
       openRepository: _hub.current,
     );
     if (outcome is RestoreSucceeded) _attach(outcome.openOutcome);
+    // Lỗi sau khi đã đóng kết nối cũ: opener đã mở lại CSDL cũ.
+    if (outcome is RestoreFailed && outcome.reopened != null) _attach(outcome.reopened!);
     return outcome;
   }
 

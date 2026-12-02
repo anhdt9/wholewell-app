@@ -22,6 +22,16 @@ class DbFiles {
   /// Bản sao nguyên byte trước khi di chuyển từ phiên bản [fromVersion].
   File preMigrationCopy(int fromVersion) => File('${db.path}.pre-v$fromVersion');
 
+  /// Bản sao đang ghi dở của [preMigrationCopy]; chỉ đổi tên thành bản sao khi đã sao đủ. Luồng phục hồi bỏ qua và xóa.
+  File preMigrationCopyTmp(int fromVersion) => File('${db.path}.pre-v$fromVersion$_tmpSuffix');
+
+  static const _tmpSuffix = '.tmp';
+
+  /// CSDL cũ giữ lại trong lúc khôi phục, tới khi mở được bản mới (luôn còn ít nhất một CSDL).
+  File get previous => File('${db.path}.old');
+  File get previousWal => File('${previous.path}-wal');
+  File get previousShm => File('${previous.path}-shm');
+
   /// Tệp tạm phục vụ sao lưu (sẽ xóa ngay sau khi mã hóa hoặc khi mở lại sau crash).
   File get backupTmp => File('${db.path}.backup-tmp');
 
@@ -45,7 +55,17 @@ class DbFiles {
     const prefix = '$dbName.pre-v';
     return [
       for (final e in dir.listSync())
-        if (e is File && p.basename(e.path).startsWith(prefix)) e,
+        if (e is File && p.basename(e.path).startsWith(prefix) && !e.path.endsWith(_tmpSuffix)) e,
+    ];
+  }
+
+  /// Bản sao trước di chuyển còn ghi dở (app bị ngắt khi đang sao).
+  List<File> preMigrationTempCopies() {
+    if (!dir.existsSync()) return const [];
+    const prefix = '$dbName.pre-v';
+    return [
+      for (final e in dir.listSync())
+        if (e is File && p.basename(e.path).startsWith(prefix) && e.path.endsWith(_tmpSuffix)) e,
     ];
   }
 
@@ -59,6 +79,10 @@ class DbFiles {
     File('${creating.path}-shm'),
     ...backupRestoreTempFiles(),
     ...preMigrationCopies(),
+    ...preMigrationTempCopies(),
+    previous,
+    previousWal,
+    previousShm,
   ];
 
   static void deleteIfExists(File f) {
