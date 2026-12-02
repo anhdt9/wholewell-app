@@ -500,7 +500,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **A1:** đọc đủ số nhiều nhóm hàng nghìn (`1,234,567 IU`, `1.000.000 IU`), test đi tới nhật ký.
     - **A2:** không tách dòng tại dấu phẩy trong ngoặc; dòng AI khớp ảnh lấy dạng vitamin A theo cả chữ trên ảnh (AI chỉ nhận beta-caroten mà ảnh ghi cả retinyl thì vẫn tính 5.000 µg vào giới hạn sau khi lưu).
     - **A3:** nhánh AI bỏ dòng axit folic ghi lại trong ngoặc của dòng folate, hai thứ tự chữ.
-    - **A5:** câu tiêu chí sửa cho khớp phần kỹ thuật (từ hai nhóm trở lên); nhãn một nhóm giữ nguyên, **chờ chủ dự án xác nhận**.
+    - **A5:** câu tiêu chí sửa cho khớp phần kỹ thuật (từ hai nhóm trở lên); nhãn một nhóm giữ nguyên; chủ dự án xác nhận 02/12/2026.
     - **A6:** khẩu phần DSLD đọc `.46 g`, không điền khi có khoảng hay nhiều lượng, đơn vị theo chữ đứng đầu (sửa thêm `15 Gram(s) [1 packet]` bị coi là 15 gói, `30 Drop(s)` là 30 mL, ounce có ghi mL); test đọc bản ghi thật trong thư viện đóng gói (`app/test/audit_recheck_dsld_test.dart`).
     - **C2:** bản khôi phục đã mã hóa xong đổi tên thành `restore-ready`, lần mở sau thay nốt (kể cả khi khóa đã đổi); còn `.old` mà bản khôi phục không mở được thì trả `.old` về.
     - **D:** thử lại im lặng gặp tài khoản khác thì đăng xuất; xác nhận xóa kiểm phiên đúng tài khoản đã hiện.
@@ -516,6 +516,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **A6:** DSLD 13892, 26281 để trống.
     - **C2:** bản đã mã hóa xong còn tên `.restore-tmp` được kiểm bằng khóa hiện tại rồi thay nốt; `-journal` của tệp tạm được dọn.
     - **D:** thẻ chờ xóa báo "Đây không phải tài khoản đã yêu cầu xóa" cả sau lần thử lại im lặng.
+
+    Gộp 02/12/2026: #117–#122 đã gộp, nhưng #118–#122 gộp vào nhánh nền nên `main` chỉ có phần A; phần B–F vào `main` qua PR #123 (`fix/audit-2026-12-e`).
+
+88. **Đánh dấu đã đọc mọi cảnh báo trong bảng chuông** ([đặc tả](specs/alerts-mark-all-read.md), nháp, chờ duyệt).
 
 ## Để sau MVP (giai đoạn 2)
 
