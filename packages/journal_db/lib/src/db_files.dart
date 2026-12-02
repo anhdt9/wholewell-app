@@ -42,6 +42,11 @@ class DbFiles {
   /// đã mã hóa và kiểm xong (bản tạm có thể còn chữ rõ); bị ngắt trước khi thay thì lần mở sau thay nốt.
   File get restoreReady => File('${db.path}.restore-ready');
 
+  /// Dấu "khôi phục đang đổi khóa" (không chứa dữ liệu): ghi trước khi xóa khóa cũ ở nhánh khôi phục tạo khóa mới, xóa
+  /// khi bản khôi phục đã mã hóa xong và thành [restoreReady]. Còn dấu thì [restoreTmp] (chữ rõ, đã kiểm) là bản duy nhất
+  /// mở được bằng khóa mới: lần mở sau mã hóa nốt bằng khóa đang có rồi thay vào, không xóa.
+  File get restoreKeySwapMarker => File('${db.path}.restore-keyswap');
+
   /// Dấu "đang xóa" (ngoài CSDL, không chứa dữ liệu sức khỏe).
   File get wipeMarker => File(p.join(dir.path, 'wholewell.wiping'));
 
@@ -88,6 +93,7 @@ class DbFiles {
     File('${creating.path}-shm'),
     ...backupRestoreTempFiles(),
     restoreReady,
+    restoreKeySwapMarker,
     ...preMigrationCopies(),
     ...preMigrationTempCopies(),
     previous,

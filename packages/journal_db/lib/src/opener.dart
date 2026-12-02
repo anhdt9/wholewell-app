@@ -199,13 +199,20 @@ class DbOpener {
     final previousBack = _restorePreviousIfMissing();
     if (previousBack != null) return previousBack;
     // Bản khôi phục đã mã hóa xong nhưng chưa kịp đổi tên thành `restore-ready` (bị ngắt ngay sau khi đổi khóa): giữ
-    // tới khi đọc được khóa để kiểm ([_promoteEncryptedRestore]); bản chữ rõ hay mã hóa dở thì xóa ngay.
-    _deleteBackupRestoreTempFiles(keepEncryptedRestore: true);
+    // tới khi đọc được khóa để kiểm ([_promoteEncryptedRestore]); bản chữ rõ hay mã hóa dở thì xóa ngay, trừ khi còn dấu
+    // đổi khóa (bản chữ rõ là bản duy nhất dùng được với khóa mới: [_resumeKeySwapRestore]).
+    _deleteBackupRestoreTempFiles(
+      keepEncryptedRestore: true,
+      keepPendingKeySwap: files.restoreKeySwapMarker.existsSync(),
+    );
     final restored = _restorePreMigrationCopy();
     if (restored != null) return restored;
 
-    final key = await _readKey();
+    var key = await _readKey();
     if (key is OpenOutcome) return key;
+    if (files.restoreKeySwapMarker.existsSync()) {
+      key = await _resumeKeySwapRestore(key as KeyReadResult);
+    }
     if (key is KeyPresent) {
       final promoted = _promoteEncryptedRestore(key.key);
       if (promoted != null) return promoted;
@@ -385,17 +392,46 @@ class DbOpener {
 
   /// [keepEncryptedRestore]: giữ [DbFiles.restoreTmp] khi nó đã mã hóa xong (không phải SQLite chữ rõ, không còn nhật ký
   /// rollback của lần mã hóa tại chỗ).
-  void _deleteBackupRestoreTempFiles({bool keepEncryptedRestore = false}) {
-    final keep =
-        keepEncryptedRestore &&
-        files.restoreTmp.existsSync() &&
-        !files.restoreTmpJournal.existsSync() &&
-        files.restoreTmp.lengthSync() >= 16 &&
-        !looksLikePlainSqlite(files.restoreTmp);
+  ///
+  /// [keepPendingKeySwap]: còn dấu đổi khóa và [DbFiles.restoreTmp] còn đầu tệp chữ rõ: giữ cả tệp lẫn nhật ký rollback
+  /// (cần để hoàn tác lần mã hóa dở) tới khi đọc được khóa.
+  void _deleteBackupRestoreTempFiles({bool keepEncryptedRestore = false, bool keepPendingKeySwap = false}) {
+    final tmp = files.restoreTmp;
+    final hasTmp = tmp.existsSync() && tmp.lengthSync() >= 16;
+    final plain = hasTmp && looksLikePlainSqlite(tmp);
+    final keepEncrypted = keepEncryptedRestore && hasTmp && !files.restoreTmpJournal.existsSync() && !plain;
+    final keepPlain = keepPendingKeySwap && plain;
     for (final f in files.backupRestoreTempFiles()) {
-      if (keep && f.path == files.restoreTmp.path) continue;
+      if ((keepEncrypted || keepPlain) && f.path == tmp.path) continue;
+      if (keepPlain && f.path == files.restoreTmpJournal.path) continue;
       DbFiles.deleteIfExists(f);
     }
+  }
+
+  /// Còn dấu đổi khóa của lần khôi phục bị ngắt (tái kiểm 03/12/2026, C2): khóa cũ có thể đã bị xóa, CSDL cũ không mở
+  /// được nữa, bản khôi phục chữ rõ đã kiểm là bản duy nhất dùng được. Làm nốt: thiếu khóa (ngắt giữa lúc xóa khóa cũ và
+  /// tạo khóa mới) thì tạo; mã hóa bản tạm bằng khóa đang có; xóa dấu. Bước sau ([_promoteEncryptedRestore]) thay bản
+  /// này vào. Bản tạm không làm tiếp được (hỏng, mã hóa dở mà mất đầu tệp chữ rõ) thì bỏ như trước. Trả khóa dùng tiếp.
+  Future<KeyReadResult> _resumeKeySwapRestore(KeyReadResult key) async {
+    var result = key;
+    final tmp = files.restoreTmp;
+    try {
+      if (tmp.existsSync() && tmp.lengthSync() >= 16 && looksLikePlainSqlite(tmp)) {
+        if (result is! KeyPresent) {
+          try {
+            await keys.deleteDbKey();
+          } on Object {
+            // Chưa có khóa.
+          }
+          result = KeyPresent(await keys.createDbKey());
+        }
+        await _resumePlainRestoreInIsolate(tmp.path, result.key);
+      }
+    } on Object {
+      _deleteBackupRestoreTempFiles();
+    }
+    DbFiles.deleteIfExists(files.restoreKeySwapMarker);
+    return result;
   }
 
   /// Còn [DbFiles.restoreTmp] đã mã hóa: mở được bằng khóa hiện tại, `integrity_check` đạt và có bảng `meta` thì đây là
@@ -554,6 +590,7 @@ class DbOpener {
     files.dir.createSync(recursive: true);
     _deleteBackupRestoreTempFiles();
     DbFiles.deleteIfExists(files.restoreReady);
+    DbFiles.deleteIfExists(files.restoreKeySwapMarker);
 
     late final DecryptedBackupSnapshot dec;
     try {
@@ -614,6 +651,9 @@ class DbOpener {
           closedOpenRepository = true;
         } else {
           // Nhánh B: Chào mừng / KeyLost / KeyStuck / CannotOpen -> chỉ xóa khóa/cờ cũ sau khi bản tạm đã hợp lệ.
+          // Ghi dấu trước khi đổi khóa: bị ngắt từ đây tới khi bản tạm thành `restore-ready` thì lần mở sau làm nốt bằng
+          // khóa đang có, không xóa bản tạm (CSDL cũ có thể đã không mở được bằng khóa mới).
+          files.restoreKeySwapMarker.writeAsBytesSync(const [], flush: true);
           try {
             await keys.deleteDbKey();
           } on Object {
@@ -631,6 +671,7 @@ class DbOpener {
 
         // Bản tạm đã mã hóa và kiểm xong: từ đây lần mở sau (kể cả khi bị ngắt) thay nốt bản này vào.
         files.restoreTmp.renameSync(files.restoreReady.path);
+        DbFiles.deleteIfExists(files.restoreKeySwapMarker);
         _swapInRestored();
         _deleteBackupRestoreTempFiles();
         // Mở không tự quay về CSDL cũ ở đây: lỗi thì nhánh dưới trả CSDL cũ về và báo khôi phục thất bại.
@@ -657,6 +698,7 @@ class DbOpener {
       return const RestoreFailed(KeyStuck());
     } finally {
       _deleteBackupRestoreTempFiles();
+      DbFiles.deleteIfExists(files.restoreKeySwapMarker);
     }
   }
 
@@ -819,3 +861,6 @@ Future<int> _writeAndVerifyPlainInIsolate(String path, Uint8List plain) =>
 
 Future<void> _encryptInPlaceInIsolate(String path, Uint8List key) =>
     runDbWork(() => encryptPlainFileInPlace(File(path), key));
+
+Future<void> _resumePlainRestoreInIsolate(String path, Uint8List key) =>
+    runDbWork(() => resumePlainRestore(File(path), key));

@@ -199,6 +199,28 @@ int verifyPlainBackupFile(File file) {
 }
 
 /// Mã hóa tệp SQLite thuần tại chỗ bằng khóa Keystore và kiểm lại bản mã hóa.
+/// Làm nốt bản khôi phục bị ngắt giữa lúc đổi khóa (tái kiểm 03/12/2026, C2): [file] là SQLite chữ rõ đã kiểm ở lần
+/// khôi phục. Mở đọc ghi (nhật ký rollback còn sót của lần mã hóa dở được hoàn tác, trả tệp về chữ rõ), kiểm lại như
+/// [verifyPlainBackupFile] rồi mã hóa tại chỗ bằng [key]. Lỗi thì ném [DbOpenException].
+void resumePlainRestore(File file, Uint8List key) {
+  final db = sqlite3.open(file.path, mode: OpenMode.readWrite);
+  try {
+    final ic = db.select('PRAGMA integrity_check').first.values.first;
+    if (ic != 'ok') throw const DbOpenException(DbOpenStage.wrongKeyOrCorrupt);
+    if (db.select('SELECT schema_version FROM meta WHERE id = 1').isEmpty) {
+      throw const DbOpenException(DbOpenStage.wrongKeyOrCorrupt);
+    }
+    db.select('SELECT count(*) FROM consents');
+  } on DbOpenException {
+    rethrow;
+  } on Object {
+    throw const DbOpenException(DbOpenStage.wrongKeyOrCorrupt);
+  } finally {
+    db.close();
+  }
+  encryptPlainFileInPlace(file, key);
+}
+
 void encryptPlainFileInPlace(File file, Uint8List key) {
   final db = sqlite3.open(file.path, mode: OpenMode.readWrite);
   try {

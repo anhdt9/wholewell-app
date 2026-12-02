@@ -261,6 +261,87 @@ void main() {
       );
     });
 
+    group('tái kiểm 03/12/2026: nhánh tạo khóa mới bị ngắt sau khi đổi khóa, trước khi mã hóa bản tạm', () {
+      /// CSDL cũ (`hide = true`) ở [dir]; bản khôi phục (`hide = false`) là SQLite chữ rõ đã kiểm ở `restore-tmp`, còn dấu
+      /// đổi khóa. [keyState]: `new` khóa mới đã tạo, `absent` khóa cũ đã xóa mà chưa tạo khóa mới, `lost` chưa kịp xóa
+      /// khóa cũ hỏng, `old` chưa kịp xóa khóa cũ đọc được.
+      Future<(DbOpener, DbFiles, FakeSecureKeyStore)> interrupted(String keyState) async {
+        final dir = tempDir();
+        final keys = FakeSecureKeyStore();
+        await _dbWith(testOpener(dir, keys), hide: true);
+        final files = DbFiles(dir);
+        final dec = await BackupCodec.decryptSnapshot(
+          backupBytes: await _backupWith(hide: false, secret: _secret),
+          secret: _secret,
+        );
+        files.restoreTmp.writeAsBytesSync(dec.plainSqliteBytes);
+        files.restoreKeySwapMarker.writeAsBytesSync(const []);
+        switch (keyState) {
+          case 'new':
+            keys.key = generateDbKey();
+          case 'absent':
+            keys.key = null;
+          case 'lost':
+            keys.lost = true;
+        }
+        return (testOpener(dir, keys), files, keys);
+      }
+
+      List<File> leftovers(DbFiles files) => [
+        ...files.backupRestoreTempFiles(),
+        files.restoreReady,
+        files.restoreKeySwapMarker,
+        files.previous,
+      ].where((f) => f.existsSync()).toList();
+
+      for (final state in ['new', 'absent', 'lost', 'old']) {
+        test('khóa $state: lần mở sau mã hóa nốt, mở bản khôi phục; mở lần nữa vẫn được', () async {
+          final (o, files, _) = await interrupted(state);
+          final r = await reopened(o);
+          expect(await r.loadHideCalories(), isFalse, reason: 'bản khôi phục');
+          await r.close();
+          expect(leftovers(files), isEmpty);
+          expect(looksLikePlainSqlite(files.db), isFalse);
+          final again = await reopened(o);
+          expect(await again.loadHideCalories(), isFalse);
+        });
+      }
+
+      test('máy đang khóa: giữ bản tạm và dấu; mở khóa máy thì mở bản khôi phục', () async {
+        final (o, files, keys) = await interrupted('new');
+        keys
+          ..unavailableReads = -1
+          ..unlocked = false;
+        expect(await o.open(), isA<WaitingForUnlock>());
+        expect(files.restoreTmp.existsSync(), isTrue);
+        expect(files.restoreKeySwapMarker.existsSync(), isTrue);
+        keys
+          ..unavailableReads = 0
+          ..unlocked = true;
+        final r = await reopened(o);
+        expect(await r.loadHideCalories(), isFalse);
+        expect(leftovers(files), isEmpty);
+      });
+
+      test('bản tạm hỏng: bỏ bản tạm và dấu như trước, không còn tệp chữ rõ', () async {
+        final (o, files, _) = await interrupted('new');
+        files.restoreTmp.writeAsBytesSync('SQLite format 3\u0000'.codeUnits + List.filled(4096, 7));
+        expect(await o.open(), isA<CannotOpen>());
+        expect(files.backupRestoreTempFiles().where((f) => f.existsSync()), isEmpty);
+        expect(files.restoreKeySwapMarker.existsSync(), isFalse);
+      });
+
+      test('nhánh tạo khóa mới chạy hết: không còn dấu đổi khóa', () async {
+        final backup = await _backupWith(hide: false, secret: _secret);
+        final dir = tempDir();
+        final o = testOpener(dir, FakeSecureKeyStore());
+        final out = await o.restoreFromBackup(backupBytes: backup, secret: _secret);
+        expect(out, isA<RestoreSucceeded>());
+        addTearDown(((out as RestoreSucceeded).openOutcome as Opened).repository.close);
+        expect(DbFiles(dir).restoreKeySwapMarker.existsSync(), isFalse);
+      });
+    });
+
     test('khôi phục thành công: dùng bản mới, không còn CSDL cũ hay tệp tạm', () async {
       final backup = await _backupWith(hide: false, secret: _secret);
       final dir = tempDir();
