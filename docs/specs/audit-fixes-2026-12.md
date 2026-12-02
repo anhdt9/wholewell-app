@@ -1,0 +1,107 @@
+# Đặc tả: Sửa các lỗi của đợt kiểm toán 02/12/2026
+
+Trạng thái: Nháp
+Thiết kế UX: [docs/design/audit-fixes-2026-12.md](../design/audit-fixes-2026-12.md)
+Thứ tự MVP: mục 87 trong docs/status.md
+Báo cáo gốc: [docs/audit-2026-12-02.md](../audit-2026-12-02.md) (agent đã đối chiếu với `main` ở `16a1112`: mọi mục đúng, trừ mục nhắc giờ đã sửa ở PR #116)
+
+## Mục tiêu
+
+Sửa mọi lỗi kiểm toán còn mở trước khi thử với người ngoài: **0 vi phạm UL, 0 lỗi đơn vị** trên mọi đường nhập thật (OCR, AI nhãn, DSLD, Ghi một lần, nhãn món, thư viện món), không mất nhật ký khi bị ngắt lúc nâng lược đồ hay khôi phục, không xóa nhầm bản sao lưu Drive của tài khoản khác.
+
+## Ràng buộc
+
+- Quy tắc trong AGENTS.md: chỉ chuẩn Mỹ, nguồn kiểm được; dạng chưa rõ thì tính giới hạn theo cách thận trọng nhất; engine quyết định mọi số; số liệu chỉ sửa trong `tools/`.
+- Mỗi phần là **một PR riêng**, làm lần lượt (một PR mở một lúc), thứ tự A → E. Mỗi lỗi có ít nhất một test đi qua **đường nhập thật** (từ chữ nhãn hoặc dữ liệu đóng gói tới dòng nhật ký / lượng tính giới hạn), không chỉ test engine.
+
+## Nguồn
+
+- Vitamin A chỉ tính retinol vào UL; vitamin E UL theo dạng; folate UL chỉ axit folic: NASEM (đã có trong gói, không thêm số).
+- Đường bổ sung của nguyên liệu: USDA FPED (đã dùng). Không thêm hệ số mới.
+- Hệ số đổi IU, DFE, NE, RAE: FDA (đã có).
+- Phần E (bằng chứng nguồn): trang NASEM EER 2023, NASEM AMDR, 2024 Adult Compendium, mở bằng Claude in Chrome để ghi ngày tra và câu gốc ngắn; trang Google "ML Kit Android data disclosure" cho phần quyền riêng tư.
+
+## Thiết kế kỹ thuật
+
+### Phần A: Số liệu khi nhập nhãn bổ sung và món (PR 1)
+
+1. **Số có dấu phân cách** (`SupplementLabelParser._parseNumber`, cả nhánh OCR và AI):
+   - Phần nguyên là `0` (`0.025`, `0,025`): luôn là số thập phân.
+   - Dạng `1–3 chữ số` + `.` hoặc `,` + đúng 3 chữ số, phần nguyên khác 0 (`1.000`, `2,500`): giữ cách đọc hàng nghìn như hiện nay nhưng đánh dấu dòng **cần kiểm** (`needsCheck`, như dòng AI chưa khớp): người dùng phải mở bảng sửa dòng trước khi lưu.
+   - Còn lại như hiện nay.
+2. **Vitamin A hỗn hợp:** chữ trên dòng có cả từ chỉ retinol (`retinyl`, `retinol`, `preformed`) **và** `beta`: dạng `unknown` (engine tính toàn bộ vào giới hạn, cách thận trọng). Chỉ `beta`: beta-caroten; chỉ retinol: retinol. Áp dụng cả nhánh OCR và nhánh JSON của AI.
+3. **Folate kèm axit folic trong ngoặc:** dòng folate (µg DFE) có đoạn axit folic cùng dòng nhãn, dù chữ đứng trước hay sau số, chỉ cho **một** dòng folate, dạng `unknown` (engine tính phần giới hạn theo cách thận trọng như hiện nay với dòng `680 mcg DFE (400 mcg folic acid)`). Hai thứ tự chữ cho cùng kết quả.
+4. **Vitamin E ở Ghi một lần:** thêm lựa chọn "Nhãn không ghi" (`NutrientForm.unknown`), là **mặc định** khi thêm dòng; khi điền sẵn từ sản phẩm có dạng chưa rõ cũng chọn "Nhãn không ghi" (hiện điền thành tự nhiên). Engine giữ cách tính thận trọng sẵn có.
+5. **DSLD nhiều nhóm giá trị hằng ngày** (`DsldIngredientMapper`): khi các dòng của sản phẩm có từ 2 `dvGroup` khác rỗng trở lên:
+   - Chọn nhóm người lớn: tên nhóm chứa `adult` và không chứa `pregnan`, `lactat`, `less than 4`; giữ các dòng có `dvGroup` rỗng.
+   - Không xác định được nhóm người lớn: gộp các dòng trùng (chất, lượng, đơn vị); dòng cùng chất mà khác lượng giữa các nhóm thì giữ một dòng và đánh dấu cần kiểm.
+   - Dữ liệu DSLD đóng gói không đổi (đã có `dv_group`).
+6. **Khẩu phần DSLD theo thìa:** khẩu phần ghi theo thìa (`teaspoon`, `tablespoon`, `tsp`, `tbsp`) hoặc muỗng (`scoop`) mà không ghi khối lượng trong chuỗi (vd. `[3 g]`): không gợi ý số đơn vị mỗi khẩu phần (ô để trống, bắt buộc nhập), kèm dòng nhắc. Có khối lượng ghi rõ thì dùng số gam đó.
+7. **Đơn vị niacin ở nhãn món:** chất có đơn vị `mg_NE` chỉ cho chọn `mg` (bỏ µg). Ô chọn đơn vị và bộ đổi đơn vị dùng chung một danh sách đơn vị hỗ trợ cho từng chất; test mọi lựa chọn hiển thị đi tới bước lưu không lỗi.
+8. **Câu "vẫn vượt giới hạn" sau khi ghi món:** repository trả mã chất và lượng (không ghép chuỗi), giao diện định dạng theo `NutrientUnits` (vitamin D theo tùy chọn µg/IU, `ug` hiện là `µg`).
+
+### Phần B: Đường bổ sung trong công thức món Việt (PR 2)
+
+- `tools/build_food_library.py`: công thức chỉ `added_sugar_known = 1` khi **mọi** nguyên liệu đã biết đường bổ sung; lượng đường bổ sung của công thức = tổng phần đường bổ sung của nguyên liệu theo gam (như các chất khác). Nguyên liệu chưa rõ thì công thức "chưa rõ đường bổ sung" (giao diện sẵn có).
+- Đường cát và nguyên liệu khác chưa có FPED: thay bằng món FNDDS tương ứng có số FPED khi có món tương đương (vd. đường trắng hạt), ghi trong `tools/data/vn_recipes.json`; không có món tương đương thì để "chưa rõ".
+- Sinh lại `app/assets/food_library.db` và manifest (cần tải lại bộ dữ liệu USDA FDC và FPED vào `tools/.cache`, đều CC0 / U.S. Public Domain). Thêm kiểm trong CI hoặc `tools/check_vietnamese_foods.py`: công thức có nguyên liệu chưa rõ thì không được đánh dấu đã biết.
+
+### Phần C: An toàn tệp nhật ký và sao lưu (PR 3, `journal_db`)
+
+1. **Nâng lược đồ:** sao vào tên tạm `.pre-vN.tmp` (luồng phục hồi bỏ qua và xóa tệp `.tmp`), `flush`, kiểm kích thước khớp, rồi mới đổi tên thành `.pre-vN`.
+2. **Khôi phục không có khoảng trống:**
+   - Đổi tên CSDL cũ (cùng `-wal`, `-shm` sau khi đóng) thành `wholewell.db.old` trước khi đổi tên bản mới vào; mở được bản mới thì xóa `.old`.
+   - Lúc mở app: thiếu `wholewell.db` mà còn `.old` thì trả `.old` về (trước bước dọn tệp tạm).
+   - Nhánh không có CSDL mở (Chào mừng, mất khóa…): tạo khóa mới chỉ sau khi tệp tạm hợp lệ (như hiện nay); bị ngắt giữa chừng thì lần mở sau vẫn có ít nhất một tệp và không tự xóa.
+   - **Chỉ báo thành công khi mở được bản mới:** `open()` không trả `Opened` thì trả `RestoreFailed(kết quả mở)`.
+3. **Tệp SQLite chưa mã hóa:** bước ghi tệp tạm và kiểm tệp nằm trong cùng `try/finally` xóa tệp tạm; mọi đường trả về lỗi đều không còn tệp rõ.
+4. **Giới hạn tài nguyên khi nhập tệp:** trước khi dẫn xuất khóa, kiểm tham số Argon2 trong khoảng cho phép (`memoryKiB` ≤ 262.144 tức 256 MiB, `iterations` ≤ 10, `parallelism` ≤ 4; bản sao lưu đã phát hành dùng 19.456 / 2 / 1). Giải nén theo luồng, dừng khi quá 512 MiB.
+5. **Một thao tác người dùng là một giao dịch:** `JournalRepository.transaction<T>(Future<T> Function() action)` (drift: `db.transaction`; bản bộ nhớ: chạy thẳng). Dùng cho: thêm sản phẩm + thành phần + hộp; lưu món dùng lại + thêm món vào nhật ký; các đường ghi nhiều bước khác do test kiểm toán liệt kê.
+
+### Phần D: Xóa bản trên Drive đúng tài khoản (PR 4)
+
+- Cờ chờ xóa lưu thêm **mã tài khoản Google** (`GoogleAuthAccount.id`, không phải email, không có dữ liệu sức khỏe): `{"pendingDelete": true, "accountId": "..."}`.
+- Thử lại (im lặng hay đăng nhập lại): chỉ `deleteAll()` khi tài khoản đang đăng nhập có cùng mã. Khác mã: không xóa, giữ cờ, đăng xuất tài khoản vừa đăng nhập, báo "Đây không phải tài khoản đã yêu cầu xóa".
+- Cờ cũ không có mã: khi đăng nhập lại để xóa, hỏi xác nhận kèm email tài khoản trước khi xóa; đường thử lại im lặng không xóa với cờ cũ.
+- Cập nhật `docs/privacy-policy.md` (dấu cờ có thêm mã tài khoản, không có dữ liệu sức khỏe).
+
+### Phần E: Bằng chứng nguồn và quyền riêng tư (PR 5)
+
+- Mở bằng Claude in Chrome trang nguồn EER 2023, AMDR, 2024 Compendium; thêm `retrieved` và câu gốc ngắn vào `SOURCES` (`tools/build_pack.py`).
+- `tools/verify_pack.py`: **mọi** nguồn phải có `url` và `retrieved`; mỗi nhóm số (mức khuyến nghị, giới hạn, EER, AMDR, MET, PAG, quy tắc lịch, hệ số đổi) phải trỏ tới nguồn có câu gốc ngắn và ngày tra; thiếu thì CI thất bại (thêm test âm trong `verify_pack`).
+- Quyền riêng tư: đối chiếu trang Google về dữ liệu ML Kit (và Google Play services cho trình chụp tài liệu); sửa `docs/privacy-policy.md` mục 6 và `docs/legal-checklist.md` cho đúng (SDK của Google có thể gửi số liệu kỹ thuật như phiên bản app, độ trễ API; không có ảnh, chữ trên nhãn, dữ liệu sức khỏe).
+
+### Lỗi và biên
+
+- Nhãn ghi số kiểu châu Âu `1.000 mg` mà thực là 1 mg: dòng bị đánh dấu cần kiểm, người dùng sửa được.
+- Sản phẩm DSLD chỉ có nhóm trẻ em hoặc mang thai: gộp dòng trùng, đánh dấu cần kiểm (MVP chỉ người lớn).
+- Bộ nhớ đầy giữa lúc khôi phục: vẫn còn CSDL cũ hoặc bản mới mở được; báo "Bộ nhớ máy đầy" như hiện nay.
+
+## Tiêu chí đạt
+
+- [ ] A1: `Vitamin D 0.025 mg` và `0,025 mg` → 0,025 mg = 25 µg qua tới dòng nhật ký; `Vitamin D 1.000 IU` → 1.000 IU, dòng cần kiểm.
+- [ ] A2: nhãn vitamin A chỉ beta / chỉ retinyl / có cả hai → beta-caroten / retinol / chưa rõ; lượng tính giới hạn sau khi lưu đúng (OCR và AI).
+- [ ] A3: `Folate 680 mcg DFE (folic acid 400 mcg)` và `(400 mcg folic acid)` cho cùng một dòng, cùng lượng tính giới hạn.
+- [ ] A4: Ghi một lần 1.200 IU vitamin E giữ mặc định → 1.090,91 mg tính vào giới hạn, có cảnh báo khi giới hạn 1.000 mg; xem trước và nhật ký khớp đường qua kho.
+- [ ] A5: DSLD 2870 → một dòng vitamin C 90 mg; sản phẩm không có nhóm người lớn → gộp và đánh dấu cần kiểm.
+- [ ] A6: `0.25 Teaspoon(s) [1/4 teaspoon]` dạng bột → ô số đơn vị trống, có dòng nhắc; `1 Scoop(s) [30 g]` → 30 g.
+- [ ] A7: nhãn món, niacin chỉ có `mg`; mọi lựa chọn đơn vị hiển thị lưu được.
+- [ ] A8: món làm vitamin D vẫn vượt: câu báo theo IU khi bật IU, theo µg khi tắt.
+- [ ] B: chè đậu xanh 220 g → đường bổ sung lớn hơn 10 g, có cảnh báo bữa; công thức có nguyên liệu chưa rõ → "chưa rõ đường bổ sung"; kiểm dữ liệu chặn công thức đánh dấu sai.
+- [ ] C1: ngắt khi đang sao trước nâng lược đồ → mở lại đọc đủ nhật ký cũ.
+- [ ] C2: ngắt ở từng bước thay tệp khi khôi phục → luôn mở được bản cũ hoặc bản mới; `open()` lỗi sau khôi phục → báo thất bại.
+- [ ] C3: mọi đường lỗi khôi phục → không còn tệp SQLite rõ ngay sau khi hàm trả về.
+- [ ] C4: tham số Argon2 quá giới hạn → "tệp hỏng" trước khi dẫn xuất khóa; giải nén quá 512 MiB → "tệp hỏng".
+- [ ] C5: lỗi đầy bộ nhớ ở bước thêm hộp / thêm món → không còn sản phẩm / món dùng lại dở; thử lại thành công không tạo bản trùng.
+- [ ] D: A mất mạng khi xóa, B đăng nhập thử lại → bản của B còn nguyên, cờ của A vẫn chờ; cờ cũ không mã → hỏi xác nhận kèm email.
+- [ ] E: thiếu `retrieved` ở một nguồn hay thiếu câu gốc ở một nhóm số → `verify_pack.py` thất bại; chính sách quyền riêng tư nêu đúng dữ liệu kỹ thuật của SDK Google.
+
+## Ngoài phạm vi
+
+- Đổi chuẩn, thêm chất, thêm hệ số.
+- Thử ngắt điện thật trên thiết bị (test dùng ngắt giả lập ở từng bước), thử Drive với hai tài khoản thật (test dùng bản giả hai tài khoản).
+- Golden Linux, ký bản phát hành.
+
+## Câu hỏi còn mở
+
+- **Phần B, công thức chưa rõ đường:** sửa xong, khoảng 21 công thức sẽ hiện "chưa rõ đường bổ sung" trừ khi thay được nguyên liệu bằng món FNDDS có số FPED. Đề xuất: thay những nguyên liệu có món tương đương rõ ràng (đường, nước mắm, nước tương…), còn lại để "chưa rõ". Việc này cần tải bộ dữ liệu USDA (vài trăm MB, CC0) về máy để sinh lại thư viện. Anh đồng ý?
