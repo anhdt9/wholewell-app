@@ -1,8 +1,10 @@
 # Trạng thái dự án
 
-Cập nhật 29/11/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 02/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
+
+Kiểm toán kỹ thuật ngày 02/12/2026 ghi nhận lỗi trong đường nhập nhãn, thư viện món, xử lý gián đoạn CSDL và xóa bản sao lưu Drive. Các lỗi đang mở, kèm bằng chứng, thứ tự ưu tiên và ca nghiệm thu trong [báo cáo kiểm toán](audit-2026-12-02.md).
 
 ## Đã xong
 
@@ -485,6 +487,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 84. **Bố cục màn Thêm sản phẩm** (nhánh `feat/scan-screen-layout`; [đặc tả](specs/scan-screen-layout.md), [thiết kế](design/scan-screen-layout.md), chủ dự án duyệt 02/12/2026): ba phần (quét mã; thẻ kết quả gom mã không có, câu báo, nút Quét mã khác; "Cách khác" là một thẻ danh sách có mũi tên thay bốn nút viền); có ảnh thì nút đặc "Đọc thông tin từ {n} ảnh" ở trên. Không đổi hành vi.
 85. **Sửa lỗi: đóng trình chụp nhãn vẫn mở camera hệ thống** (nhánh `fix/label-scanner-cancel`; sửa lỗi nhỏ, không cần đặc tả): DocumentScanner báo "Operation cancelled" khi người dùng đóng, code cũ coi là máy không hỗ trợ nên mở tiếp camera của `image_picker`. Nay huỷ (hoặc lỗi sau khi đã mở màn chụp) thì không mở gì thêm; chỉ khi không mở được trình chụp mới dùng camera hệ thống. Test `app/test/data/services/ocr_service_test.dart`.
 86. **Nhắc giờ đúng ngày hiệu lực của lịch** (nhánh `feat/reminder-validity`; [đặc tả](specs/reminder-validity.md), chủ dự án duyệt 02/12/2026, không cần thiết kế UX): phần Android nhận mọi lịch chưa kết thúc kèm ngày hiệu lực (`schedulesFrom` trong `journal_db`, Pigeon `PbReminderEntry`) và mã lịch đã đánh dấu hôm nay (`markHandled`); lúc chuông kêu chỉ nhắc lịch còn hiệu lực, chưa đánh dấu; khung hết lịch thì không đặt chuông nữa. Sửa lỗ hổng ở việc 1 (chuông kêu cho lịch đã kết thúc khi không mở app) và lỗi đánh dấu trước giờ nhắc mà chuông vẫn kêu. Dữ liệu dạng cũ vẫn đọc được tới lần đồng bộ kế tiếp. Test: JVM `ReminderLogicTest`, `app_coordinator_test`, `use_cases_test`, `journal_db` (Drift và bộ nhớ).
+87. **Sửa lỗi kiểm toán 02/12/2026** ([báo cáo](audit-2026-12-02.md); [đặc tả](specs/audit-fixes-2026-12.md), [thiết kế](design/audit-fixes-2026-12.md), chủ dự án duyệt 02/12/2026; 5 PR lần lượt A → E):
+    - **A, số liệu khi nhập nhãn** (nhánh `fix/audit-2026-12`): `0.025 mg`/`0,025 mg` là số thập phân, số kiểu `1.000` phải kiểm (OCR và AI); vitamin A hỗn hợp là dạng chưa rõ (tính cả vào giới hạn); folate kèm axit folic trong ngoặc chỉ một dòng; Ghi một lần vitamin E thêm "Nhãn không ghi" (mặc định); DSLD nhiều nhóm giá trị hằng ngày chọn nhóm người lớn, không có thì gộp và đánh dấu cần kiểm; khẩu phần theo thìa không ghi gam để trống; nhãn món chỉ cho đơn vị đổi được (niacin chỉ mg); câu "vẫn vượt giới hạn" theo đơn vị đã chọn. Test `app/test/audit_fixes_a_test.dart`.
+    - **B–E:** chưa làm (đường bổ sung trong công thức; an toàn tệp nhật ký và sao lưu; xóa Drive đúng tài khoản; bằng chứng nguồn và quyền riêng tư).
 
 ## Để sau MVP (giai đoạn 2)
 

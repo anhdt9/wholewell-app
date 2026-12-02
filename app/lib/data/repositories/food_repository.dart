@@ -357,7 +357,7 @@ class JournalFoodRepository implements FoodRepository {
       for (final f in after.ulFlags)
         if (!prevKeys.contains((f.nutrientId, f.kind))) f,
     ];
-    final stillOver = <String>[];
+    final stillOver = <StillOverUl>[];
     if (newFlags.isEmpty) {
       final seen = <String>{};
       for (final f in after.ulFlags) {
@@ -365,7 +365,7 @@ class JournalFoodRepository implements FoodRepository {
           final def = pack.nutrients[f.nutrientId];
           // Theo khóa giới hạn và phạm vi nguồn của chất (engine), không viết cứng tên chất.
           if (def != null && linesTouchUl(pack, f.nutrientId, addedLines)) {
-            stillOver.add('${def.nameVi} vẫn vượt giới hạn: ${_qtyLabel(f.amount)} ${def.unit}');
+            stillOver.add(StillOverUl(f.nutrientId, f.amount));
           }
         }
       }
@@ -374,7 +374,7 @@ class JournalFoodRepository implements FoodRepository {
       savedFoodId: savedFoodId,
       summaryText: summaryText,
       newUlFlags: newFlags,
-      stillOverUlLines: stillOver,
+      stillOverUl: stillOver,
       mealsOverSugar: after.sugar.mealsOverLimit,
     );
   }

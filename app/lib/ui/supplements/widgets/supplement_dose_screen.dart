@@ -294,13 +294,14 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
         ],
       ),
       if (l.nutrientId == 'vitE')
-        DropdownButton<VitaminEForm>(
+        DropdownButton<OneOffVitEForm>(
           value: l.eForm,
           items: [
-            DropdownMenuItem(value: VitaminEForm.natural, child: Text(l10n.doseVitENatural)),
-            DropdownMenuItem(value: VitaminEForm.synthetic, child: Text(l10n.doseVitESynthetic)),
+            DropdownMenuItem(value: OneOffVitEForm.unknown, child: Text(l10n.doseVitEUnknown)),
+            DropdownMenuItem(value: OneOffVitEForm.natural, child: Text(l10n.doseVitENatural)),
+            DropdownMenuItem(value: OneOffVitEForm.synthetic, child: Text(l10n.doseVitESynthetic)),
           ],
-          onChanged: (f) => vm.updateLine(l, (x) => x.eForm = f ?? VitaminEForm.natural),
+          onChanged: (f) => vm.updateLine(l, (x) => x.eForm = f ?? OneOffVitEForm.unknown),
         ),
       if (l.nutrientId == 'vitA')
         SwitchListTile(

@@ -39,7 +39,13 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     _name = TextEditingController(text: p?.name ?? _vm.initialName ?? '');
     _barcode = TextEditingController(text: p?.barcode ?? _vm.initialBarcode ?? '');
     final ups = p?.unitsPerServing ?? _vm.initialUnitsPerServing;
-    _unitsPerServing = TextEditingController(text: ups == null ? '1' : fmt(ups));
+    _unitsPerServing = TextEditingController(
+      text: ups != null
+          ? fmt(ups)
+          : _vm.servingNeedsInput
+          ? ''
+          : '1',
+    );
     _countUnit = p?.countUnit ?? _vm.initialCountUnit ?? CountUnit.tablet;
     final box = _vm.initialBoxRemaining;
     if (p == null && box != null) _boxRemaining.text = fmt(box);
@@ -133,7 +139,11 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
           TextField(
             controller: _unitsPerServing,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.productUnitsPerServingLabel),
+            decoration: InputDecoration(
+              labelText: l10n.productUnitsPerServingLabel,
+              helperText: _vm.servingNeedsInput ? l10n.productServingSpoonHint : null,
+              helperMaxLines: 3,
+            ),
           ),
           if (!_vm.isEdit) ...[
             const SizedBox(height: 20),

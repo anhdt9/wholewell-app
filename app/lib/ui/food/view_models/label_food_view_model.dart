@@ -84,6 +84,27 @@ class LabelFoodViewModel extends ChangeNotifier {
     _ => LabelUnit.ug,
   };
 
+  /// Trong [candidates], các đơn vị mà bộ đổi đơn vị của engine đổi được sang đơn vị chuẩn của [nutrientId] (cùng bộ
+  /// đổi dùng lúc lưu), để ô chọn không có đơn vị làm lưu lỗi (vd. µg cho niacin `mg_NE`).
+  List<LabelUnit> convertibleUnits(String nutrientId, List<LabelUnit> candidates) {
+    final converter = UnitConverter(pack);
+    return [
+      for (final u in candidates)
+        if (_converts(converter, nutrientId, u)) u,
+    ];
+  }
+
+  static bool _converts(UnitConverter converter, String nutrientId, LabelUnit unit) {
+    try {
+      converter.convertIntakeLine(
+        IntakeLineInput(nutrientId: nutrientId, source: IntakeSource.food, amount: 1, unit: unit),
+      );
+      return true;
+    } on ArgumentError {
+      return false;
+    }
+  }
+
   /// Số liệu cao bất thường so với giới hạn (kiểm lại mg và µg) trước khi lưu.
   List<UnitPlausibilityWarning> unitWarnings(LabelFoodDraft draft) =>
       LabelFoodBuilder.build(draft, pack: pack, profile: _settings.value.profile).warnings;

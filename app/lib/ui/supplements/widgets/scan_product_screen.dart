@@ -111,6 +111,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     double? boxRemaining,
     double? unitsPerServing,
     CountUnit? countUnit,
+    bool servingNeedsInput = false,
   }) async {
     try {
       await Navigator.of(context).push(
@@ -125,6 +126,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                 boxRemaining: boxRemaining,
                 unitsPerServing: unitsPerServing,
                 countUnit: countUnit,
+                servingNeedsInput: servingNeedsInput,
               );
               try {
                 await Navigator.of(ctx)
@@ -149,6 +151,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       name: mapped.displayName,
       unitsPerServing: mapped.suggestedUnitsPerServing,
       countUnit: mapped.suggestedCountUnit,
+      servingNeedsInput: mapped.servingNeedsInput,
     );
   }
 

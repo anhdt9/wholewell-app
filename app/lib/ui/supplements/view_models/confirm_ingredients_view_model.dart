@@ -19,7 +19,7 @@ export '../../../domain/added_sugar.dart';
 export '../../../domain/models/editable_ingredient.dart';
 
 /// Lý do một dòng phải kiểm qua bảng sửa dòng, theo thứ tự ưu tiên hiển thị.
-enum IngredientReviewReason { noAmount, noUnit, unitIncompatible, notOnImage }
+enum IngredientReviewReason { noAmount, noUnit, unitIncompatible, notOnImage, ambiguousNumber, groupsDiffer }
 
 class ConfirmIngredientsViewModel extends ChangeNotifier {
   ConfirmIngredientsViewModel({
@@ -62,6 +62,8 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
       return IngredientReviewReason.unitIncompatible;
     }
     if (l.needsCheck) return IngredientReviewReason.notOnImage;
+    if (l.groupsDiffer) return IngredientReviewReason.groupsDiffer;
+    if (l.ambiguousAmount) return IngredientReviewReason.ambiguousNumber;
     return null;
   }
 

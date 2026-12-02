@@ -28,6 +28,9 @@ import '../../../domain/use_cases/schedule_safety_use_case.dart';
 export '../../../data/repositories/supplement_dose_repository.dart'
     show DoseLogOutcome, DoseLogged, DoseNeedsExpiredChoice;
 
+/// Dạng vitamin E khi ghi một lần; [unknown] (nhãn không ghi) là mặc định, engine tính giới hạn theo cách thận trọng.
+enum OneOffVitEForm { unknown, natural, synthetic }
+
 /// Một chất khi ghi một lần: lượng theo nhãn, có thể ghi IU (vitamin D, A, E), dạng vitamin E, vitamin A có sẵn hay
 /// beta-caroten.
 class OneOffLine {
@@ -36,7 +39,7 @@ class OneOffLine {
   final String nutrientId;
   String amountText = '';
   bool iu = false;
-  VitaminEForm eForm = VitaminEForm.natural;
+  OneOffVitEForm eForm = OneOffVitEForm.unknown;
   bool vitAPreformed = true;
 }
 
@@ -244,9 +247,16 @@ class SupplementDoseViewModel extends ChangeNotifier {
         OneOffLine(id)
           ..amountText = amount == null ? '' : fmt(amount)
           ..iu = line.labelUnit == LabelUnit.iu.name
-          ..eForm = line.form == NutrientForm.synthetic2r || line.form == NutrientForm.syntheticMass
-              ? VitaminEForm.synthetic
-              : VitaminEForm.natural
+          ..eForm = switch (line.form) {
+            NutrientForm.synthetic2r ||
+            NutrientForm.syntheticMass ||
+            NutrientForm.dlAlphaTocopherylAcetate ||
+            NutrientForm.dlAlphaTocopherylSuccinate => OneOffVitEForm.synthetic,
+            NutrientForm.natural2r ||
+            NutrientForm.dAlphaTocopherylAcetate ||
+            NutrientForm.dAlphaTocopherylSuccinate => OneOffVitEForm.natural,
+            _ => OneOffVitEForm.unknown,
+          }
           ..vitAPreformed = line.form != NutrientForm.betaCarotene,
       );
     }
@@ -264,7 +274,11 @@ class SupplementDoseViewModel extends ChangeNotifier {
       // Danh sách chọn đã bỏ chất không có đơn vị tương ứng; không đoán đơn vị.
       if (unit == null) continue;
       final form = switch (l.nutrientId) {
-        'vitE' => l.eForm == VitaminEForm.natural ? NutrientForm.natural2r : NutrientForm.synthetic2r,
+        'vitE' => switch (l.eForm) {
+          OneOffVitEForm.natural => NutrientForm.natural2r,
+          OneOffVitEForm.synthetic => NutrientForm.synthetic2r,
+          OneOffVitEForm.unknown => NutrientForm.unknown,
+        },
         'vitA' => l.vitAPreformed ? NutrientForm.retinol : NutrientForm.betaCarotene,
         'folicAcid' => NutrientForm.folicAcid,
         _ => NutrientForm.unknown,

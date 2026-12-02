@@ -513,6 +513,8 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     } else {
       items.addAll(const [mg, ug]);
     }
+    final allowed = _vm.convertibleUnits(row.nutrientId, [for (final i in items) i.value!]);
+    items.removeWhere((i) => !allowed.contains(i.value));
     return DropdownButtonFormField<LabelUnit>(
       isExpanded: true,
       key: ValueKey('unit-${row.nutrientId}-${row.folateMode}-${row.unit}'),

@@ -295,9 +295,9 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       for (final f in after?.ulFlags ?? const <UlFlag>[])
         if (!beforeKeys.contains((f.nutrientId, f.kind))) f,
     ];
-    final stillOver = <String>[
+    final stillOver = <StillOverUl>[
       if (newFlags.isEmpty && after != null)
-        for (final f in after.ulFlags) 'Đã vượt giới hạn ${pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId}',
+        for (final f in after.ulFlags) StillOverUl(f.nutrientId),
     ];
     return FoodLogFeedback(
       savedDoseId: doseId,
@@ -305,7 +305,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       shortfallProductId: shortfall > 0 ? productId : null,
       summaryText: shortfall > 0 && newFlags.isEmpty ? 'Đã ghi $summaryLabel · Kho đã hết' : 'Đã ghi $summaryLabel',
       newUlFlags: newFlags,
-      stillOverUlLines: stillOver,
+      stillOverUl: stillOver,
     );
   }
 }

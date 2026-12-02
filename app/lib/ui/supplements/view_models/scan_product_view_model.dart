@@ -312,6 +312,7 @@ class ScanProductViewModel extends ChangeNotifier {
     double? boxRemaining,
     double? unitsPerServing,
     CountUnit? countUnit,
+    bool servingNeedsInput = false,
   }) => ProductInfoViewModel(
     supplements: _supplements,
     ingredients: ingredients,
@@ -320,6 +321,7 @@ class ScanProductViewModel extends ChangeNotifier {
     initialBoxRemaining: boxRemaining,
     initialUnitsPerServing: unitsPerServing,
     initialCountUnit: countUnit,
+    servingNeedsInput: servingNeedsInput,
   );
 
   @override

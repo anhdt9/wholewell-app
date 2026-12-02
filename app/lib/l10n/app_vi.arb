@@ -4411,5 +4411,53 @@
   "scanOtherWays": "Cách khác",
   "@scanOtherWays": {
     "description": "Thêm sản phẩm: tiêu đề danh sách các cách thêm khác (tìm theo tên, chụp ảnh, chọn ảnh, nhập tay)."
+  },
+  "reviewAmbiguousNumber": "Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. Bấm Sửa để so với nhãn.",
+  "@reviewAmbiguousNumber": {
+    "description": "Dòng cần kiểm: số kiểu 1.000 có hai cách đọc."
+  },
+  "editLineAmbiguousNumber": "Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận dòng này.",
+  "@editLineAmbiguousNumber": {
+    "description": "Sửa dòng: số kiểu 1.000 có hai cách đọc."
+  },
+  "reviewGroupsDiffer": "Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Bấm Sửa để nhập lượng cho người lớn.",
+  "@reviewGroupsDiffer": {
+    "description": "Dòng cần kiểm: DSLD có nhiều nhóm đối tượng, lượng khác nhau."
+  },
+  "editLineGroupsDiffer": "Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Nhập lượng cho người lớn theo nhãn rồi bấm Xác nhận dòng này.",
+  "@editLineGroupsDiffer": {
+    "description": "Sửa dòng: DSLD có nhiều nhóm đối tượng, lượng khác nhau."
+  },
+  "doseVitEUnknown": "Nhãn không ghi",
+  "@doseVitEUnknown": {
+    "description": "Ghi một lần: dạng vitamin E khi nhãn không ghi (tính giới hạn theo cách thận trọng)."
+  },
+  "productServingSpoonHint": "Nhãn ghi khẩu phần theo thìa, không ghi số gam. Nhập theo nhãn hoặc chọn đơn vị khác.",
+  "@productServingSpoonHint": {
+    "description": "Thông tin sản phẩm từ DSLD: khẩu phần theo thìa không có khối lượng."
+  },
+  "feedbackStillOverAmount": "{name} vẫn vượt giới hạn: {amount} {unit}",
+  "@feedbackStillOverAmount": {
+    "description": "Sau khi ghi món: chất vẫn vượt giới hạn, kèm lượng trong ngày.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackStillOver": "Đã vượt giới hạn {name}",
+  "@feedbackStillOver": {
+    "description": "Sau khi ghi lần uống: chất đã vượt giới hạn trong ngày.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

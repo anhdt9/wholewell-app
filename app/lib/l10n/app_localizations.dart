@@ -4851,6 +4851,54 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cách khác'**
   String get scanOtherWays;
+
+  /// Dòng cần kiểm: số kiểu 1.000 có hai cách đọc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. Bấm Sửa để so với nhãn.'**
+  String get reviewAmbiguousNumber;
+
+  /// Sửa dòng: số kiểu 1.000 có hai cách đọc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận dòng này.'**
+  String get editLineAmbiguousNumber;
+
+  /// Dòng cần kiểm: DSLD có nhiều nhóm đối tượng, lượng khác nhau.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Bấm Sửa để nhập lượng cho người lớn.'**
+  String get reviewGroupsDiffer;
+
+  /// Sửa dòng: DSLD có nhiều nhóm đối tượng, lượng khác nhau.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Nhập lượng cho người lớn theo nhãn rồi bấm Xác nhận dòng này.'**
+  String get editLineGroupsDiffer;
+
+  /// Ghi một lần: dạng vitamin E khi nhãn không ghi (tính giới hạn theo cách thận trọng).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn không ghi'**
+  String get doseVitEUnknown;
+
+  /// Thông tin sản phẩm từ DSLD: khẩu phần theo thìa không có khối lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn ghi khẩu phần theo thìa, không ghi số gam. Nhập theo nhãn hoặc chọn đơn vị khác.'**
+  String get productServingSpoonHint;
+
+  /// Sau khi ghi món: chất vẫn vượt giới hạn, kèm lượng trong ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} vẫn vượt giới hạn: {amount} {unit}'**
+  String feedbackStillOverAmount(String name, String amount, String unit);
+
+  /// Sau khi ghi lần uống: chất đã vượt giới hạn trong ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã vượt giới hạn {name}'**
+  String feedbackStillOver(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
