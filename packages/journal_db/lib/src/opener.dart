@@ -362,6 +362,15 @@ class DbOpener {
     if (files.previousShm.existsSync()) files.previousShm.renameSync(files.shm.path);
   }
 
+  /// Bỏ bản vừa khôi phục, trả CSDL cũ về. Bản sao trước nâng lược đồ (`.pre-vN`) lúc này là của bản khôi phục
+  /// (lần nâng của nó lỗi); để lại thì lần mở sau lấy nó đè lên CSDL cũ vừa trả về.
+  void _discardRestored() {
+    for (final f in [...files.preMigrationCopies(), ...files.preMigrationTempCopies()]) {
+      DbFiles.deleteIfExists(f);
+    }
+    _movePreviousBack();
+  }
+
   /// Thiếu CSDL chính mà còn CSDL cũ của lần khôi phục bị ngắt: trả về tên chính. Null khi không có gì cần làm.
   OpenOutcome? _restorePreviousIfMissing() {
     if (files.db.existsSync() || !files.previous.existsSync()) return null;
@@ -477,7 +486,7 @@ class DbOpener {
       Future<RestoreFailed> failed(OpenOutcome reason) async {
         if (!closedOpenRepository) return RestoreFailed(reason);
         try {
-          if (files.previous.existsSync()) _movePreviousBack();
+          if (files.previous.existsSync()) _discardRestored();
         } on FileSystemException {
           // Để lần mở sau thử lại (_restorePreviousIfMissing).
         }
@@ -517,7 +526,7 @@ class DbOpener {
         final opened = await open();
         // Chỉ báo thành công khi mở được bản mới; không thì trả CSDL cũ về (không xóa dữ liệu nào).
         if (opened is Opened) return RestoreSucceeded(opened);
-        if (files.previous.existsSync()) _movePreviousBack();
+        if (files.previous.existsSync()) _discardRestored();
         if (closedOpenRepository) return await failed(opened);
         return RestoreFailed(opened);
       } on DbOpenException catch (e) {

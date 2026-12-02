@@ -122,6 +122,39 @@ void main() {
       expect(DbFiles(dir).previous.existsSync(), isFalse);
     });
 
+    test('bản sao lưu cũ cần nâng lược đồ nhưng nâng lỗi: báo thất bại, CSDL cũ được trả về và mở lại', () async {
+      final backup = await _backupWith(hide: false, secret: _secret);
+      final dir = tempDir();
+      final keys = FakeSecureKeyStore();
+      // CSDL trên máy đã ở lược đồ mới (nâng thành công); bản sao lưu ở lược đồ cũ, lần nâng của nó lỗi.
+      await _dbWith(testOpener(dir, keys), hide: true);
+      final upgraded = await reopened(
+        testOpener(
+          dir,
+          keys,
+          schemaVersion: currentSchemaVersion + 1,
+          migrations: {currentSchemaVersion: (db) => db.execute('CREATE TABLE extra (x)')},
+        ),
+      );
+      await upgraded.close();
+      final o = testOpener(
+        dir,
+        keys,
+        schemaVersion: currentSchemaVersion + 1,
+        migrations: {currentSchemaVersion: (db) => db.execute('KHÔNG PHẢI SQL')},
+      );
+      final cur = await reopened(o);
+
+      final out = await o.restoreFromBackup(backupBytes: backup, secret: _secret, openRepository: cur);
+      expect(out, isA<RestoreFailed>());
+      final again = (out as RestoreFailed).reopened!.repository;
+      addTearDown(again.close);
+      expect(await again.loadHideCalories(), isTrue, reason: 'dữ liệu cũ còn nguyên');
+      final files = DbFiles(dir);
+      expect(files.previous.existsSync(), isFalse);
+      expect(files.backupRestoreTempFiles().where((f) => f.existsSync()), isEmpty);
+    });
+
     test('khôi phục thành công: dùng bản mới, không còn CSDL cũ hay tệp tạm', () async {
       final backup = await _backupWith(hide: false, secret: _secret);
       final dir = tempDir();
