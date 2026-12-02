@@ -249,6 +249,27 @@ class DbOpener {
   }
 
   Future<OpenOutcome> _openExisting(Uint8List key) async {
+    // Dò tệp (mở, kiểm mã hóa, đọc phiên bản) và nâng lược đồ chạy trên isolate riêng, không chặn giao diện (rà soát
+    // chất lượng 02/12/2026, P1-7). Chỉ gửi dữ liệu gửi được: thư mục, khóa, bảng bước di chuyển.
+    final probed = await _probeAndMigrateInIsolate(files.dir.path, key, schemaVersion, migrations);
+    if (probed != null) return probed;
+    final jdb = JournalDatabase(executorFactory(files.db, key));
+    try {
+      await jdb.customSelect('SELECT 1').get();
+    } on Object {
+      await jdb.close();
+      return const CannotOpen();
+    }
+    return Opened(DriftJournalRepository(jdb, now: now));
+  }
+
+  /// Dò tệp CSDL và nâng lược đồ khi cần (chạy trên isolate riêng). Null khi mở tiếp được.
+  static OpenOutcome? _probeAndMigrate(
+    DbFiles files,
+    Uint8List key,
+    int schemaVersion,
+    Map<int, Migration> migrations,
+  ) {
     int version;
     Database? db;
     try {
@@ -270,23 +291,19 @@ class DbOpener {
     } finally {
       db?.close();
     }
-    if (version < schemaVersion) {
-      final o = _migrate(key, version);
-      if (o != null) return o;
-    }
-    final jdb = JournalDatabase(executorFactory(files.db, key));
-    try {
-      await jdb.customSelect('SELECT 1').get();
-    } on Object {
-      await jdb.close();
-      return const CannotOpen();
-    }
-    return Opened(DriftJournalRepository(jdb, now: now));
+    if (version < schemaVersion) return _migrate(files, key, version, schemaVersion, migrations);
+    return null;
   }
 
   /// Sao tệp nguyên byte (giữ mã hóa) rồi di chuyển trong một giao dịch. Sao vào tên tạm, ghi xuống đĩa, kiểm đủ kích
   /// thước rồi mới đổi tên thành bản sao: bị ngắt giữa lúc sao thì lần mở sau không lấy bản sao dở thay CSDL tốt.
-  OpenOutcome? _migrate(Uint8List key, int from) {
+  static OpenOutcome? _migrate(
+    DbFiles files,
+    Uint8List key,
+    int from,
+    int schemaVersion,
+    Map<int, Migration> migrations,
+  ) {
     final copy = files.preMigrationCopy(from);
     final tmp = files.preMigrationCopyTmp(from);
     try {
@@ -504,9 +521,10 @@ class DbOpener {
     Uint8List? plainBytes;
     try {
       await openRepository.copyTruncatedDbTo(files.backupTmp);
-      decryptFileInPlace(files.backupTmp, keyRes.key);
-      plainBytes = files.backupTmp.readAsBytesSync();
-      final dbVer = verifyPlainBackupFile(files.backupTmp);
+      // Giải mã tại chỗ, đọc và kiểm toàn vẹn trên isolate riêng (rà soát P1-7); byte trả về được chuyển sang (không
+      // sao chép), nên xóa trắng ở `finally` là xóa bản duy nhất.
+      final (bytes, dbVer) = await _decryptBackupCopyInIsolate(files.backupTmp.path, keyRes.key);
+      plainBytes = bytes;
       _deleteBackupRestoreTempFiles();
       return await BackupCodec.encryptSnapshot(
         plainSqliteBytes: plainBytes,
@@ -554,8 +572,7 @@ class DbOpener {
     // Mọi đường trả về từ đây đều xóa tệp tạm (kể cả bản SQLite chưa mã hóa) trong `finally`.
     try {
       try {
-        files.restoreTmp.writeAsBytesSync(dec.plainSqliteBytes, flush: true);
-        final foundVer = verifyPlainBackupFile(files.restoreTmp);
+        final foundVer = await _writeAndVerifyPlainInIsolate(files.restoreTmp.path, dec.plainSqliteBytes);
         if (foundVer > schemaVersion) {
           return const RestoreNeedsUpdate();
         }
@@ -592,7 +609,7 @@ class DbOpener {
           if (cur is OpenOutcome) return RestoreFailed(cur);
           if (cur is! KeyPresent) return const RestoreFailed(KeyStuck());
           targetKey = cur.key;
-          encryptPlainFileInPlace(files.restoreTmp, targetKey);
+          await _encryptRestoreTmp(targetKey);
           await openRepository.close();
           closedOpenRepository = true;
         } else {
@@ -608,7 +625,7 @@ class DbOpener {
             await keys.deleteDbKey();
             targetKey = await keys.createDbKey();
           }
-          encryptPlainFileInPlace(files.restoreTmp, targetKey);
+          await _encryptRestoreTmp(targetKey);
           DbFiles.deleteIfExists(files.wipeMarker);
         }
 
@@ -642,6 +659,9 @@ class DbOpener {
       _deleteBackupRestoreTempFiles();
     }
   }
+
+  /// Mã hóa tại chỗ [DbFiles.restoreTmp] bằng [key] trên isolate riêng (rà soát P1-7).
+  Future<void> _encryptRestoreTmp(Uint8List key) => _encryptInPlaceInIsolate(files.restoreTmp.path, key);
 
   /// Bước "Đồng ý và tiếp tục" (luồng 1). Gọi từ màn Chào mừng: chưa có tệp CSDL.
   ///
@@ -760,3 +780,42 @@ class DbOpener {
     return done;
   }
 }
+
+/// Chạy trên isolate riêng: giải mã tại chỗ bản sao ở [path], đọc byte và phiên bản lược đồ (kiểm toàn vẹn).
+(Uint8List, int) _decryptBackupCopy(String path, Uint8List key) {
+  final f = File(path);
+  decryptFileInPlace(f, key);
+  final bytes = f.readAsBytesSync();
+  return (bytes, verifyPlainBackupFile(f));
+}
+
+/// Chạy trên isolate riêng: ghi bản SQLite chữ rõ [plain] ra [path], kiểm toàn vẹn, trả phiên bản lược đồ. Bản sao của
+/// [plain] ở isolate này được xóa trắng sau khi ghi.
+int _writeAndVerifyPlain(String path, Uint8List plain) {
+  final f = File(path);
+  try {
+    f.writeAsBytesSync(plain, flush: true);
+  } finally {
+    plain.fillRange(0, plain.length, 0);
+  }
+  return verifyPlainBackupFile(f);
+}
+
+// Các hàm gọi `runDbWork` (Isolate.run) là hàm cấp cao nhất, chỉ nhận tham số gửi được: closure tạo trong hàm của [DbOpener] có thể
+// mang theo ngữ cảnh của hàm (kể cả `this` với kho khóa của nền tảng, không gửi sang isolate được).
+
+Future<OpenOutcome?> _probeAndMigrateInIsolate(
+  String dir,
+  Uint8List key,
+  int schemaVersion,
+  Map<int, Migration> steps,
+) => runDbWork(() => DbOpener._probeAndMigrate(DbFiles(Directory(dir)), key, schemaVersion, steps));
+
+Future<(Uint8List, int)> _decryptBackupCopyInIsolate(String path, Uint8List key) =>
+    runDbWork(() => _decryptBackupCopy(path, key));
+
+Future<int> _writeAndVerifyPlainInIsolate(String path, Uint8List plain) =>
+    runDbWork(() => _writeAndVerifyPlain(path, plain));
+
+Future<void> _encryptInPlaceInIsolate(String path, Uint8List key) =>
+    runDbWork(() => encryptPlainFileInPlace(File(path), key));

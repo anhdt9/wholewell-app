@@ -176,15 +176,24 @@ void main() {
         executorFactory: sameIsolateExecutor,
         retryDelay: Duration.zero,
       );
-      final res = await opener.createNew(
-        const ConsentInput(contentVersion: mvpConsentVersion, ageYears: 29, caution: false),
-      );
-      final repo = (res as Opened).repository;
-      await repo.saveProfile(
-        const Profile(ageYears: 29, sex: Sex.female, heightCm: 162, weightKg: 54, activityLevel: ActivityLevel.active),
-      );
-      await repo.saveOnboardingStep(OnboardingStep.calorieDisplay);
-      await repo.close();
+      // Mở và dò CSDL chạy trên isolate riêng (rà soát P1-7): cần thời gian thật, không chạy trong thời gian giả lập.
+      await tester.runAsync(() async {
+        final res = await opener.createNew(
+          const ConsentInput(contentVersion: mvpConsentVersion, ageYears: 29, caution: false),
+        );
+        final repo = (res as Opened).repository;
+        await repo.saveProfile(
+          const Profile(
+            ageYears: 29,
+            sex: Sex.female,
+            heightCm: 162,
+            weightKg: 54,
+            activityLevel: ActivityLevel.active,
+          ),
+        );
+        await repo.saveOnboardingStep(OnboardingStep.calorieDisplay);
+        await repo.close();
+      });
 
       final state = testAppWithOpener(opener, pack: pack);
       await tester.runAsync(state.start);
