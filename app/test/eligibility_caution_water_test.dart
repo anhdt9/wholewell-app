@@ -15,6 +15,14 @@ import 'helpers/pump_app.dart';
 const _cautionBanner =
     'Các mức trong app dành cho người khỏe mạnh. Với tình trạng của bạn, mức phù hợp có thể khác; hãy hỏi bác sĩ.';
 
+/// Chờ (thời gian thật) tới khi [done] đúng, tối đa 5 giây: lần ghi chạy bất đồng bộ, chờ cố định thì chập chờn khi
+/// máy bận.
+Future<void> _until(Future<bool> Function() done) async {
+  for (var i = 0; i < 250 && !await done(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+}
+
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
@@ -90,7 +98,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
         await tester.tap(find.text('Đồng ý và tiếp tục'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await _until(() async => keys.key != null && state.journalDb.journal != null);
       });
       await tester.pumpAndSettle();
 
@@ -128,7 +136,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
         await tester.tap(find.text('Xong'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await _until(() async => await state2.journalDb.journal!.loadOnboardingStep() == OnboardingStep.done);
       });
       await tester.pumpAndSettle();
 

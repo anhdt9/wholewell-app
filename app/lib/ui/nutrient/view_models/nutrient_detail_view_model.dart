@@ -180,17 +180,38 @@ class NutrientDetailViewModel extends ChangeNotifier {
     return d != null && (d.ulScope != UlScope.total || d.ulKey != null);
   }
 
+  // Hai danh sách dưới tính một lần cho mỗi bản dữ liệu ngày (getter đọc trong build; rà soát P2-1).
+  DayJournalData? _sevenDaysFor;
+  List<({DateTime day, double amount})> _sevenDays = const [];
+  DayJournalData? _contributionsFor;
+  List<NutrientContribution> _contributions = const [];
+
   /// Lượng của chất theo từng ngày trong 7 ngày tới ngày đang xem (ngày cuối là ngày đang xem).
-  List<({DateTime day, double amount})> get sevenDays => [
-    for (final d in _day.value.window7Days)
-      (day: d.day, amount: d.items.fold<double>(0, (s, it) => s + it.amount(nutrientId))),
-  ];
+  List<({DateTime day, double amount})> get sevenDays {
+    final data = _day.value;
+    if (!identical(data, _sevenDaysFor)) {
+      _sevenDaysFor = data;
+      _sevenDays = List.unmodifiable([
+        for (final d in data.window7Days)
+          (day: d.day, amount: d.items.fold<double>(0, (s, it) => s + it.amount(nutrientId))),
+      ]);
+    }
+    return _sevenDays;
+  }
 
   /// Các mục trong ngày góp vào chất, nhiều nhất trước.
   List<NutrientContribution> get contributions {
+    final data = _day.value;
+    if (!identical(data, _contributionsFor)) {
+      _contributionsFor = data;
+      _contributions = List.unmodifiable(_computeContributions(data));
+    }
+    return _contributions;
+  }
+
+  List<NutrientContribution> _computeContributions(DayJournalData data) {
     final d = def;
     if (d == null) return const [];
-    final data = _day.value;
     final list = <NutrientContribution>[];
 
     for (final dose in data.doses) {

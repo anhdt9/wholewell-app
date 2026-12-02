@@ -219,19 +219,38 @@ class TodayViewModel extends ChangeNotifier {
     ];
   }
 
+  List<ProductSummary>? _productsFor;
+  Map<int, Product> _productById = const {};
+
+  /// Tra theo mã; bảng tra dựng lại khi danh sách sản phẩm đổi (rà soát P2-1).
   Product? productOf(int productId) {
-    for (final p in _catalog.value.products) {
-      if (p.product.id == productId) return p.product;
+    final products = _catalog.value.products;
+    if (!identical(products, _productsFor)) {
+      _productsFor = products;
+      _productById = {for (final p in products) p.product.id: p.product};
     }
-    return null;
+    return _productById[productId];
   }
 
   /// Cờ vượt giới hạn an toàn trong ngày đang xem (tổng của ngày), mỗi chất một cờ, % vượt giảm dần. Cờ trung bình
   /// 7 ngày và cờ theo lịch không hiện ở Hôm nay (đặc tả today-warnings-and-energy, mục 1).
-  List<UlFlag> get ulFlags => [
-    for (final f in report?.ulFlags ?? const <UlFlag>[])
-      if (f.kind == UlFlagKind.daily) f,
-  ]..sort((a, b) => b.percentOver.compareTo(a.percentOver));
+  List<UlFlag> get ulFlags {
+    final r = report;
+    if (!identical(r, _ulFlagsFor) || _ulFlags == null) {
+      _ulFlagsFor = r;
+      _ulFlags = List<UlFlag>.unmodifiable(
+        <UlFlag>[
+          for (final f in r?.ulFlags ?? const <UlFlag>[])
+            if (f.kind == UlFlagKind.daily) f,
+        ]..sort((a, b) => b.percentOver.compareTo(a.percentOver)),
+      );
+    }
+    return _ulFlags!;
+  }
+
+  // Tính một lần cho mỗi báo cáo ngày (getter được đọc nhiều lần trong một khung hình; rà soát P2-1).
+  DailyReport? _ulFlagsFor;
+  List<UlFlag>? _ulFlags;
 
   /// Chất vượt giới hạn người dùng đã đọc hôm nay (mở Chi tiết chất, hoặc bảng phản hồi sau khi ghi; đặc tả
   /// alerts-improve-1, mục D). Rỗng khi không xem hôm nay.
@@ -289,8 +308,27 @@ class TodayViewModel extends ChangeNotifier {
     );
   }
 
-  List<ScheduleNotice> get _allNotices =>
-      _safety.notices(schedules: _daySchedules, ingredients: _catalog.value.ingredients, dayTimes: _s.dayTimes);
+  List<ScheduleNotice> get _allNotices {
+    final schedules = _daySchedules;
+    final ingredients = _catalog.value.ingredients;
+    final dayTimes = _s.dayTimes;
+    if (_notices == null ||
+        !identical(schedules, _noticesSchedules) ||
+        !identical(ingredients, _noticesIngredients) ||
+        !identical(dayTimes, _noticesDayTimes)) {
+      _noticesSchedules = schedules;
+      _noticesIngredients = ingredients;
+      _noticesDayTimes = dayTimes;
+      _notices = _safety.notices(schedules: schedules, ingredients: ingredients, dayTimes: dayTimes);
+    }
+    return _notices!;
+  }
+
+  // Lưu ý lịch tính lại chỉ khi lịch, thành phần hoặc giờ trong ngày đổi (rà soát P2-1).
+  List<Schedule>? _noticesSchedules;
+  Map<int, List<ProductIngredient>>? _noticesIngredients;
+  DayTimesSettings? _noticesDayTimes;
+  List<ScheduleNotice>? _notices;
 
   /// Câu nhắc lịch (mức "notice") khi xem hôm nay.
   List<ScheduleNotice> get scheduleNotices => viewingToday
