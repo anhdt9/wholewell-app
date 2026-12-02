@@ -36,9 +36,25 @@ class DsldMappedProduct {
 class DsldIngredientMapper {
   DsldIngredientMapper._();
 
-  static final _servingNumRe = RegExp(r'^(\d+(?:[.,]\d+)?)');
+  /// Số, kể cả số thập phân thiếu số 0 đầu như `.46` (cách ghi của DSLD).
+  static const _num = r'(?:\d+(?:[.,]\d+)?|[.,]\d+)';
+  static final _servingNumRe = RegExp('^($_num)');
   static final _spoonRe = RegExp(r'teaspoon|tablespoon|\btsp\b|\btbsp\b|scoop');
-  static final _gramsRe = RegExp(r'(\d+(?:[.,]\d+)?)\s*(?:g|grams?)(?![a-z])');
+  static final _gramsRe = RegExp('(?<![\\d.,])($_num)\\s*(?:g|grams?)(?![a-z])');
+  static final _mlRe = RegExp('(?<![\\d.,])($_num)\\s*(?:ml|milliliters?)(?![a-z])');
+  static final _gramRangeRe = RegExp('$_num\\s*(?:g|grams?)?\\s*[-–]\\s*$_num\\s*(?:g|grams?)(?![a-z])');
+  static final _mlRangeRe = RegExp('$_num\\s*(?:ml)?\\s*[-–]\\s*$_num\\s*(?:ml|milliliters?)(?![a-z])');
+
+  /// Số và chữ đứng đầu một khẩu phần, vd. `2 Vegetarian Capsule(s) [...]` → (2, `vegetarian capsule`).
+  static final _leadRe = RegExp('^\\s*($_num)\\s*([^\\[;(]*)');
+
+  /// Chữ đứng đầu chỉ thìa, muỗng, đơn vị thể tích hay khối lượng của Mỹ: khối lượng một khẩu phần chỉ lấy từ phần mô
+  /// tả (đúng một số gam hoặc mL, không phải khoảng).
+  static const _measureWords = [
+    'tsp', 'tbsp', 'teaspoon', 'tablespoon', 'scoop', 'oz', 'ounce', 'cup', 'can', 'bottle', 'dropper', //
+  ];
+
+  static const _pillUnits = {CountUnit.tablet, CountUnit.capsule, CountUnit.softgel};
 
   static DsldMappedProduct mapProduct(DsldProductDetail detail, ReferencePack pack) {
     final brand = detail.brandName.trim();
@@ -119,37 +135,109 @@ class DsldIngredientMapper {
       !g.contains('less than 4') &&
       !g.contains('infant');
 
+  static double? _toNumber(String raw) {
+    final v = double.tryParse(raw.replaceAll(',', '.'));
+    return (v != null && v.isFinite && v > 0) ? v : null;
+  }
+
+  /// Đơn vị đếm theo chữ đứng đầu khẩu phần; null khi chữ đó không phải đơn vị đếm (thìa, ounce, `mg`, chữ lạ).
+  static CountUnit? _leadUnit(String word) {
+    final w = word.trim();
+    if (w.isEmpty) return null;
+    if (w.contains('softgel') || w.contains('soft gel') || w.contains('soft-gel') || w.contains('softsule')) {
+      return CountUnit.softgel;
+    }
+    if (_measureWords.any((m) => RegExp('\\b$m').hasMatch(w))) return null;
+    if (RegExp(r'tablet|caplet|gumm|lozenge|\bpill|wafer|chew').hasMatch(w)) return CountUnit.tablet;
+    if (w.contains('cap')) return CountUnit.capsule;
+    if (RegExp(r'packet|sachet|\bpack\b|stick').hasMatch(w)) return CountUnit.sachet;
+    if (RegExp(r'^(?:g|grams?|gram)$').hasMatch(w)) return CountUnit.g;
+    if (RegExp(r'^(?:ml|milliliters?)$').hasMatch(w)) return CountUnit.ml;
+    if (RegExp(r'^drops?$').hasMatch(w)) return CountUnit.drop;
+    return null;
+  }
+
+  /// Tách các khẩu phần ghi cách nhau bằng `;` (không tách bên trong ngoặc), vd. `1 Capsule(s); 2 Capsule(s)`.
+  static List<String> _servingParts(String lower) {
+    final parts = <String>[];
+    var depth = 0;
+    var start = 0;
+    for (var i = 0; i < lower.length; i++) {
+      final ch = lower[i];
+      if (ch == '[' || ch == '(') depth++;
+      if ((ch == ']' || ch == ')') && depth > 0) depth--;
+      if (ch == ';' && depth == 0) {
+        parts.add(lower.substring(start, i).trim());
+        start = i + 1;
+      }
+    }
+    parts.add(lower.substring(start).trim());
+    return [
+      for (final p in parts)
+        if (p.isNotEmpty) p,
+    ];
+  }
+
+  /// Khẩu phần gợi ý từ `serving_size` của DSLD (đặc tả audit-fixes-2026-12, A6). Số đứng đầu mỗi phần là khẩu phần;
+  /// chữ đứng đầu là đơn vị. Chỉ điền khi xác định được đúng một lượng cho một khẩu phần; không thì để người dùng nhập
+  /// (lượng sai làm trừ kho sai).
   static (CountUnit, double?) _parseServing(String servingSize, String supplementForm) {
-    final lower = '$servingSize $supplementForm'.toLowerCase();
-    final CountUnit unit;
-    if (lower.contains('softgel')) {
-      unit = CountUnit.softgel;
-    } else if (lower.contains('capsule') || lower.contains('veggie cap')) {
-      unit = CountUnit.capsule;
-    } else if (lower.contains('packet') || lower.contains('sachet')) {
-      unit = CountUnit.sachet;
-    } else if (lower.contains('gram') || lower.contains('powder') || lower.contains('scoop')) {
-      unit = CountUnit.g;
-    } else if (lower.contains('ml') || lower.contains('liquid')) {
-      unit = CountUnit.ml;
-    } else if (lower.contains('drop')) {
-      unit = CountUnit.drop;
-    } else {
-      unit = CountUnit.tablet;
+    final lower = servingSize.toLowerCase().trim();
+    final fallbackUnit = _keywordUnit(lower, supplementForm.toLowerCase());
+    final leads = <(CountUnit, double)>{};
+    var measureLead = false;
+    for (final part in _servingParts(lower)) {
+      final m = _leadRe.firstMatch(part);
+      if (m == null) continue;
+      final amount = _toNumber(m.group(1)!);
+      final word = m.group(2)!.trim();
+      if (amount == null) continue;
+      if (word == 'mg') {
+        leads.add((CountUnit.g, amount / 1000));
+        continue;
+      }
+      final unit = _leadUnit(word);
+      if (unit != null) {
+        leads.add((unit, amount));
+      } else if (_measureWords.any((w) => RegExp('\\b$w').hasMatch(word))) {
+        measureLead = true;
+      }
     }
-
-    // Thìa, muỗng: chỉ dùng số gam ghi rõ; không có thì để người dùng nhập (không lấy số thìa làm số gam).
-    if (_spoonRe.hasMatch(servingSize.toLowerCase())) {
-      final g = _gramsRe.firstMatch(servingSize.toLowerCase());
-      final grams = g == null ? null : double.tryParse(g.group(1)!.replaceAll(',', '.'));
-      if (grams != null && grams.isFinite && grams > 0) return (CountUnit.g, grams);
-      return (unit, null);
+    if (leads.length == 1) {
+      final (unit, amount) = leads.single;
+      // Viên nén, viên nang, viên nang mềm: giữ loại viên theo dạng bào chế (vd. dạng "Softgel" ghi "1 Capsule(s)").
+      if (_pillUnits.contains(unit) && _pillUnits.contains(fallbackUnit)) return (fallbackUnit, amount);
+      return (unit, amount);
     }
+    if (leads.length > 1) return (leads.first.$1, null);
+    if (measureLead || _spoonRe.hasMatch(lower)) {
+      final grams = _singleAmount(lower, _gramsRe, _gramRangeRe);
+      if (grams != null) return (CountUnit.g, grams);
+      final ml = _singleAmount(lower, _mlRe, _mlRangeRe);
+      if (ml != null) return (CountUnit.ml, ml);
+      return (fallbackUnit, null);
+    }
+    final m = _servingNumRe.firstMatch(lower);
+    return (fallbackUnit, (m == null ? null : _toNumber(m.group(1)!)) ?? 1.0);
+  }
 
-    final m = _servingNumRe.firstMatch(servingSize.trim());
-    final parsedUps = m == null ? null : double.tryParse(m.group(1)!.replaceAll(',', '.'));
-    final ups = (parsedUps != null && parsedUps.isFinite && parsedUps > 0) ? parsedUps : 1.0;
-    return (unit, ups);
+  /// Lượng duy nhất theo [re] trong chuỗi; null khi không có, có nhiều số khác nhau, hoặc có khoảng (vd. `6-18 g`).
+  static double? _singleAmount(String lower, RegExp re, RegExp rangeRe) {
+    if (rangeRe.hasMatch(lower)) return null;
+    final values = {for (final m in re.allMatches(lower)) ?_toNumber(m.group(1)!)};
+    return values.length == 1 ? values.single : null;
+  }
+
+  /// Đơn vị theo từ khóa ở bất kỳ đâu trong khẩu phần và dạng bào chế; chỉ dùng khi chữ đứng đầu không cho biết.
+  static CountUnit _keywordUnit(String lower, String form) {
+    final text = '$lower $form';
+    if (text.contains('softgel')) return CountUnit.softgel;
+    if (text.contains('capsule') || text.contains('veggie cap')) return CountUnit.capsule;
+    if (text.contains('packet') || text.contains('sachet')) return CountUnit.sachet;
+    if (text.contains('gram') || text.contains('powder') || text.contains('scoop')) return CountUnit.g;
+    if (text.contains('ml') || text.contains('liquid')) return CountUnit.ml;
+    if (text.contains('drop')) return CountUnit.drop;
+    return CountUnit.tablet;
   }
 
   static EditableIngredient? _mapFact(DsldFact f, ReferencePack pack) {
