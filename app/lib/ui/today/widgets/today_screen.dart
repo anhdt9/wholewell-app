@@ -1160,7 +1160,8 @@ class _UlBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ww = context.wwColors;
-    final red = ww.danger;
+    // Chữ đỏ trên nền hổ phách: đạt 4,5:1 cả giao diện tối (kiểm giao diện 03/12/2026).
+    final red = ww.dangerOnWarning;
     final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);

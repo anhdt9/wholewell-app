@@ -142,6 +142,10 @@ class BodyMetricsFields extends StatelessWidget {
           key: ValueKey(level),
           initialValue: level,
           decoration: InputDecoration(labelText: l10n.bodyActivityLevel),
+          // Nhãn xuống dòng theo phần rộng còn lại, chừa chỗ cho mũi tên; mục cao theo chữ (kiểm giao diện 03/12/2026:
+          // chữ 200% tràn 43–51 dp).
+          isExpanded: true,
+          itemHeight: null,
           hint: Text(l10n.bodyActivityHint),
           items: [for (final l in ActivityLevel.values) DropdownMenuItem(value: l, child: Text(l10n.activityLevel(l)))],
           onChanged: !enabled

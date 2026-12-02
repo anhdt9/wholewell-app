@@ -519,6 +519,24 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
     Gộp 02/12/2026: #117–#122 đã gộp, nhưng #118–#122 gộp vào nhánh nền nên `main` chỉ có phần A; phần B–F vào `main` qua PR #123 (`fix/audit-2026-12-e`).
 
+    Tái kiểm 03/12/2026 trên `main` tại `df07d4c`. Các ca nêu trong phần sửa sau `f2ccbf7` đạt. A2, A3 và C2 còn các trường hợp bỏ sót hoặc báo sai cảnh báo và không mở lại được nhật ký sau khi thay khóa. [Đối chiếu A1–E và các ca còn lỗi](audit-2026-12-02-2462660.md)
+
+    Kiểm giao diện trên cùng bản bao phủ 36 lớp màn hình. Cần xử lý bảng nhắc uống, bảng đọc đầy đủ khi đồng ý và hộp xác nhận xóa ở chữ lớn. Có thêm phát hiện về lịch uống, tương phản, nhập nhãn, biểu đồ và số lần chạm. [Báo cáo trải nghiệm](audit-ui-2026-12-03.md) · [Ảnh đối chiếu](audit-ui-2026-12-03.pdf)
+
+    **Sửa sau tái kiểm 03/12/2026** (nhánh `fix/audit-2026-12-g`; sửa lỗi, không đổi luồng):
+    - **A2:** dạng vitamin A lấy theo cụm chữ chứa đúng lượng đó (tách ở `;`/`,` ngoài ngoặc, kể cả dòng OCR bị ngắt), nên "3000 mcg RAE (as beta-carotene), 500 mcg RAE (as retinyl palmitate)" chỉ tính 500 µg retinol vào giới hạn. Nhãn ghi hai lượng liền nhau không có dấu tách vẫn tính thận trọng cả hai là dạng chưa rõ.
+    - **A3:** dòng folate µg DFE giữ lượng axit folic nhãn ghi kèm ("1700 mcg DFE (1020 mcg folic acid)"), có hay không có AI; lưu theo thành phần (CSDL lên v5, cột `ingredients.folic_acid_ug`), lần uống tính axit folic đúng lượng đó cho giới hạn. Sửa chất, đơn vị hay lượng trong bảng sửa dòng thì bỏ số này.
+    - **C2:** khôi phục bản sao lưu bị ngắt sau khi xóa khóa cũ mà trước khi mã hóa bản tạm: dấu `.restore-keyswap` giữ bản tạm; lần mở sau tạo khóa mới (hoặc dùng khóa mới đã có), mã hóa bản tạm rồi làm nốt. Còn lại: ngắt giữa lúc đang mã hóa tại chỗ (trang đầu đã mã hóa) thì vẫn bỏ bản tạm như trước.
+    - Test `app/test/audit_fixes_a_test.dart`, `packages/journal_db/test/audit_fixes_c_test.dart`, `quality_review_test.dart`, `lifecycle_test.dart`.
+
+    **Sửa theo kiểm giao diện 03/12/2026** (cùng nhánh; sửa lỗi bố cục, không đổi luồng):
+    - Bảng Đến giờ uống: danh sách cuộn, giờ và nút "Ghi đã chọn" luôn ở đáy; màn thấp (xoay ngang) thì cả bảng cuộn. Bảng Đọc đầy đủ khi đồng ý cuộn được. Hộp xác nhận Xóa toàn bộ, Bắt đầu lại, Thêm/Sửa hộp cuộn khi chữ lớn hoặc bàn phím mở; màn Trạng thái dữ liệu cuộn.
+    - Lần uống hôm nay: nút đứng cạnh tên chỉ khi tên vừa tối đa 2 dòng, không thì xuống dưới tên.
+    - Tương phản chế độ tối: chữ đỏ trên thẻ vượt giới hạn, số trên huy hiệu chuông (đỏ và hổ phách) đạt ≥ 4,5:1.
+    - Ô mức vận động, ô đơn vị đếm (Thông tin sản phẩm) không tràn ở chữ 200%. Nhập theo nhãn: đơn vị ở đuôi ô (nhãn còn "Năng lượng", "Đạm"…), lời dẫn hiện đủ. Thông tin sản phẩm: nhãn dài xuống dòng, "Số còn lại" và "Hạn dùng" xếp dọc ở chữ lớn. Biểu đồ 7 ngày: không đủ chỗ thì ngày và tháng hai dòng. Thanh chọn ngày ở chữ lớn: "Hôm nay"/"Hôm qua"/"3/12", trình đọc màn hình vẫn đọc ngày đầy đủ. Mã khôi phục: vùng chọn cao ≥ 48 dp.
+    - Chưa làm: giảm số lần chạm khi ghi món và ghi bổ sung, vì đổi luồng nên cần đặc tả và thiết kế.
+    - Test `app/test/ui_audit_2026_12_03_test.dart`, `app/test/ui/schedule/today_doses_test.dart` (nhóm "kiểm giao diện 03/12/2026").
+
 88. **Đánh dấu đã đọc mọi cảnh báo trong bảng chuông** (nhánh `spec/alerts-mark-all-read`; [đặc tả](specs/alerts-mark-all-read.md), [thiết kế](design/alerts-mark-all-read.md), chủ dự án duyệt 02/12/2026): hàng tiêu đề bảng chuông đứng yên khi cuộn, bên phải có nút "Đánh dấu đã đọc" khi còn mục chưa đọc. Bấm thì ghi đã đọc mọi chất vượt và bộ lưu ý lịch hiện tại (cùng cách ghi của alerts-improve-1, mục D, không đổi dữ liệu); bảng vẫn mở, nút ẩn; chuông hết huy hiệu, tab Hôm nay ẩn thẻ vượt giới hạn và thẻ Lưu ý lịch. Cỡ chữ từ 1,5 lần thì nút xuống dòng dưới tiêu đề. Test `app/test/alerts_mark_all_read_test.dart`. Sửa sau (nhánh `fix/alerts-header-height`, sửa lỗi nhỏ): bấm nút thì bảng co lại vài dp (hàng tiêu đề thấp hơn và tiêu đề hết bị ép xuống dòng khi nút ẩn), gây nháy; nay nút ẩn vẫn giữ chỗ tới khi đóng bảng, hàng tiêu đề luôn cao tối thiểu 48 dp.
 
 89. **Sửa theo rà soát chất lượng kỹ thuật 02/12/2026** (nhánh `fix/quality-review-2026-12`; [báo cáo](quality-review-2026-12-02.md); sửa lỗi, hiệu năng, hạ tầng CSDL, không đổi màn hay chữ ngoài các mục dưới):

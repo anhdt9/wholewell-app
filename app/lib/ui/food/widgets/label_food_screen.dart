@@ -324,14 +324,14 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                     onChanged: (_) => _usedManuallyEdited = true,
                   ),
                   const SizedBox(height: 16),
-                  _numField(_energy, l10n.labelEnergy),
-                  _numField(_protein, l10n.labelProtein),
-                  _numField(_fat, l10n.labelFat),
-                  _numField(_carb, l10n.labelCarb),
-                  _numField(_fiber, l10n.labelFiber),
-                  _numField(_totalSugar, l10n.labelTotalSugar),
-                  _numField(_addedSugar, l10n.labelAddedSugar, helper: l10n.labelAddedSugarHelp),
-                  _numField(_sodium, l10n.labelSodium),
+                  _numField(_energy, l10n.labelEnergy, unit: 'kcal'),
+                  _numField(_protein, l10n.labelProtein, unit: 'g'),
+                  _numField(_fat, l10n.labelFat, unit: 'g'),
+                  _numField(_carb, l10n.labelCarb, unit: 'g'),
+                  _numField(_fiber, l10n.labelFiber, unit: 'g'),
+                  _numField(_totalSugar, l10n.labelTotalSugar, unit: 'g'),
+                  _numField(_addedSugar, l10n.labelAddedSugar, unit: 'g', helper: l10n.labelAddedSugarHelp),
+                  _numField(_sodium, l10n.labelSodium, unit: 'mg'),
                   const SizedBox(height: 16),
                   Text(l10n.labelOtherMicros, style: t.titleSmall),
                   const SizedBox(height: 8),
@@ -377,12 +377,14 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     );
   }
 
-  Widget _numField(TextEditingController ctrl, String label, {String? helper}) => Padding(
+  /// Đơn vị ở đuôi ô (luôn thấy, kể cả chữ 200%), nhãn ngắn; lời dẫn xuống dòng đủ (kiểm giao diện 03/12/2026: nhãn
+  /// một dòng mất "(g)", lời dẫn dừng ở "(nhập …").
+  Widget _numField(TextEditingController ctrl, String label, {required String unit, String? helper}) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: TextFormField(
       controller: ctrl,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(labelText: label, helperText: helper, helperMaxLines: 3),
+      decoration: InputDecoration(labelText: label, suffixText: unit, helperText: helper, helperMaxLines: 10),
       validator: _validateNonNeg,
     ),
   );

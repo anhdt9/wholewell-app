@@ -134,9 +134,13 @@ class _BackupSecretSectionState extends State<BackupSecretSection> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SelectableText(
-                  widget.recoveryKey,
-                  style: t.titleMedium?.copyWith(fontFamily: 'monospace', letterSpacing: 1.1),
+                // Vùng nhấn giữ để chọn mã cao ít nhất 48 dp (kiểm giao diện 03/12/2026).
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: SelectableText(
+                    widget.recoveryKey,
+                    style: t.titleMedium?.copyWith(fontFamily: 'monospace', letterSpacing: 1.1),
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Align(

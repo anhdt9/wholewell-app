@@ -329,6 +329,14 @@ class _EditIngredientSheetState extends State<EditIngredientSheet> {
         isCompound: _isCompound,
         origin: widget.initial.origin,
         confirmed: true,
+        // Lượng axit folic kèm dòng folate chỉ còn đúng khi chất, đơn vị và lượng không đổi.
+        folicAcidUg:
+            !_isFree &&
+                _nutrientId == widget.initial.nutrientId &&
+                unit == widget.initial.labelUnit &&
+                amt == widget.initial.labelAmount
+            ? widget.initial.folicAcidUg
+            : null,
       ),
     );
   }

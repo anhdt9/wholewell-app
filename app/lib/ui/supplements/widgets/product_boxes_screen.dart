@@ -152,7 +152,9 @@ class _BoxDialogState extends State<_BoxDialog> {
     final l10n = AppLocalizations.of(context);
     final box = widget.box;
     final error = Theme.of(context).colorScheme.error;
+    // Nội dung cuộn khi màn thấp (xoay ngang, bàn phím mở; kiểm giao diện 03/12/2026).
     return AlertDialog(
+      scrollable: true,
       title: Text(box == null ? l10n.boxAdd : l10n.boxEdit),
       content: Column(
         mainAxisSize: MainAxisSize.min,

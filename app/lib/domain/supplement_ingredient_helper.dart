@@ -27,6 +27,7 @@ class SupplementIngredientHelper {
     required double amount,
     required LabelUnit unit,
     required bool isCompound,
+    double? folicAcidUg,
   }) => IntakeLineInput(
     nutrientId: nutrientId,
     source: IntakeSource.supplement,
@@ -34,7 +35,12 @@ class SupplementIngredientHelper {
     amount: amount,
     unit: unit,
     compoundKind: _compoundKind(isCompound, form),
+    secondaryFolicAcidUg: folicAcidFor(nutrientId, unit, folicAcidUg),
   );
+
+  /// Lượng axit folic kèm dòng chỉ dùng cho dòng folate µg DFE (cách engine nhận `secondaryFolicAcidUg`).
+  static double? folicAcidFor(String? nutrientId, LabelUnit? unit, double? folicAcidUg) =>
+      nutrientId == 'folate' && unit == LabelUnit.ugDfe && folicAcidUg != null && folicAcidUg >= 0 ? folicAcidUg : null;
 
   static bool isUnitCompatible(
     ReferencePack pack, {
@@ -63,8 +69,16 @@ class SupplementIngredientHelper {
     required double amount,
     required LabelUnit unit,
     required bool isCompound,
+    double? folicAcidUg,
   }) => UnitConverter(pack).convertIntakeLine(
-    _buildInput(nutrientId: nutrientId, form: form, amount: amount, unit: unit, isCompound: isCompound),
+    _buildInput(
+      nutrientId: nutrientId,
+      form: form,
+      amount: amount,
+      unit: unit,
+      isCompound: isCompound,
+      folicAcidUg: folicAcidUg,
+    ),
   );
 
   static ({IngredientSanityResult sanity, bool unitIncompatible}) checkSanity(
@@ -75,6 +89,7 @@ class SupplementIngredientHelper {
     required double? amount,
     required LabelUnit? unit,
     required bool isCompound,
+    double? folicAcidUg,
   }) {
     // Đơn vị trống: màn xác nhận đã hiện lời nhắc "Chưa rõ đơn vị", không kiểm thêm.
     if (nutrientId == null || amount == null || amount <= 0 || unit == null) {
@@ -92,7 +107,14 @@ class SupplementIngredientHelper {
     try {
       final res = UnitConverter(pack).checkIngredientSanity(
         profile ?? _fallbackProfile,
-        _buildInput(nutrientId: nutrientId, form: form, amount: amount, unit: unit, isCompound: isCompound),
+        _buildInput(
+          nutrientId: nutrientId,
+          form: form,
+          amount: amount,
+          unit: unit,
+          isCompound: isCompound,
+          folicAcidUg: folicAcidUg,
+        ),
       );
       return (sanity: res, unitIncompatible: false);
     } on ArgumentError {
@@ -113,6 +135,7 @@ class SupplementIngredientHelper {
     required bool isCompound,
     required IngredientOrigin origin,
     required bool confirmed,
+    double? folicAcidUg,
   }) {
     if (nutrientId == null || labelAmount == null) {
       return IngredientDraft(
@@ -137,6 +160,7 @@ class SupplementIngredientHelper {
       );
     }
     try {
+      final folic = folicAcidFor(nutrientId, labelUnit, folicAcidUg);
       final converted = convertLine(
         pack,
         nutrientId: nutrientId,
@@ -144,6 +168,7 @@ class SupplementIngredientHelper {
         amount: labelAmount,
         unit: labelUnit,
         isCompound: isCompound,
+        folicAcidUg: folic,
       );
       final def = pack.nutrients[nutrientId];
       final stdAmount = converted.amounts[nutrientId] ?? converted.amounts.values.firstOrNull;
@@ -157,6 +182,7 @@ class SupplementIngredientHelper {
         isCompound: isCompound,
         origin: origin,
         confirmed: confirmed,
+        folicAcidUg: folic,
       );
     } on ArgumentError {
       return IngredientDraft(

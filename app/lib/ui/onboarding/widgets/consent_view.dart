@@ -36,7 +36,8 @@ class ConsentView extends StatelessWidget {
     unawaited(
       showAppModalSheet<void>(
         context: context,
-        builder: (ctx) => Padding(
+        // Cuộn trong chính bảng: chữ lớn vẫn đọc được tới câu cuối (kiểm giao diện 03/12/2026, luồng 2).
+        builder: (ctx) => SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xs, AppSpacing.xl, AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,

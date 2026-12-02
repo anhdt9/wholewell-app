@@ -6,6 +6,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
 import 'added_sugar.dart';
+import 'supplement_ingredient_helper.dart';
 
 /// Dòng chất của [servings] khẩu phần từ thành phần sản phẩm (đổi đơn vị theo gói dữ liệu).
 List<IntakeLine> doseLinesFromIngredients(ReferencePack pack, List<ProductIngredient> ingredients, double servings) {
@@ -56,6 +57,10 @@ List<IntakeLine> doseLinesFromIngredients(ReferencePack pack, List<ProductIngred
         compoundKind: ing.isCompound
             ? (ing.form == NutrientForm.unknown ? CompoundKind.unknown : CompoundKind.compound)
             : CompoundKind.elemental,
+        secondaryFolicAcidUg: switch (SupplementIngredientHelper.folicAcidFor(ing.nutrientId, lu, ing.folicAcidUg)) {
+          final ug? => ug * servings,
+          null => null,
+        },
       ),
     );
     out.add(

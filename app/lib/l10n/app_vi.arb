@@ -1183,31 +1183,31 @@
   "@labelUsed": {
     "description": "Nhập theo nhãn: ô lượng đã dùng."
   },
-  "labelEnergy": "Năng lượng (kcal)",
+  "labelEnergy": "Năng lượng",
   "@labelEnergy": {
     "description": "Nhập theo nhãn: ô số."
   },
-  "labelProtein": "Đạm (g)",
+  "labelProtein": "Đạm",
   "@labelProtein": {
     "description": "Nhập theo nhãn: ô số."
   },
-  "labelFat": "Béo (g)",
+  "labelFat": "Béo",
   "@labelFat": {
     "description": "Nhập theo nhãn: ô số."
   },
-  "labelCarb": "Carb (g)",
+  "labelCarb": "Carb",
   "@labelCarb": {
     "description": "Nhập theo nhãn: ô số."
   },
-  "labelFiber": "Chất xơ (g)",
+  "labelFiber": "Chất xơ",
   "@labelFiber": {
     "description": "Nhập nhãn thực phẩm: ô chất xơ (đặc tả fiber)."
   },
-  "labelTotalSugar": "Đường (tổng) (g)",
+  "labelTotalSugar": "Đường tổng",
   "@labelTotalSugar": {
     "description": "Nhập theo nhãn: ô số."
   },
-  "labelAddedSugar": "Đường bổ sung (g)",
+  "labelAddedSugar": "Đường bổ sung",
   "@labelAddedSugar": {
     "description": "Nhập theo nhãn: ô số."
   },
@@ -1215,7 +1215,7 @@
   "@labelAddedSugarHelp": {
     "description": "Nhập theo nhãn: hướng dẫn đường bổ sung."
   },
-  "labelSodium": "Natri (mg)",
+  "labelSodium": "Natri",
   "@labelSodium": {
     "description": "Nhập theo nhãn: ô số."
   },
@@ -2151,6 +2151,18 @@
         "type": "String"
       },
       "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientFolicAcidPart": "{detail} · trong đó axit folic {amount} µg",
+  "@ingredientFolicAcidPart": {
+    "description": "Thành phần: dòng folate µg DFE kèm lượng axit folic nhãn ghi trong ngoặc.",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      },
+      "amount": {
         "type": "String"
       }
     }
@@ -3182,6 +3194,26 @@
   "homeDayYesterday": "Hôm qua, {day}/{month}",
   "@homeDayYesterday": {
     "description": "Nút đổi ngày: đang xem hôm qua.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDayTodayShort": "Hôm nay",
+  "@homeDayTodayShort": {
+    "description": "Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ."
+  },
+  "homeDayYesterdayShort": "Hôm qua",
+  "@homeDayYesterdayShort": {
+    "description": "Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ."
+  },
+  "homeDayOtherShort": "{day}/{month}",
+  "@homeDayOtherShort": {
+    "description": "Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ.",
     "placeholders": {
       "day": {
         "type": "int"
