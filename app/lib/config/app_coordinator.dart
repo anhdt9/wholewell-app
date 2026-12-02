@@ -232,6 +232,9 @@ class AppCoordinator {
   // Đồng bộ nhắc giờ
 
   CacheHandle<ScheduleDay>? _today;
+
+  /// Mọi lịch chưa kết thúc tính tới [_reminderDay] (phần native tự chọn lịch theo ngày chuông kêu).
+  CacheHandle<List<Schedule>>? _upcoming;
   String? _reminderDay;
   CacheHandle<SupplementCatalog>? _catalog;
   CacheHandle<SettingsData>? _settingsData;
@@ -244,6 +247,9 @@ class AppCoordinator {
   /// Khung giờ đã xử lý hết của [_reminderDay] ở lần tính trước; null: chưa có mốc so.
   Set<int>? _handledWindows;
 
+  /// Lần báo phần native gần nhất: các lịch đã đánh dấu của ngày (`ngày|mã,mã`); null: chưa báo.
+  String? _sentHandled;
+
   bool _applyScheduled = false;
   bool _applying = false;
   bool _applyAgain = false;
@@ -254,6 +260,7 @@ class AppCoordinator {
     if (_settingsData == null) {
       _reminderDay = dayKey(clock.now());
       _today = _schedules.watchDay(_reminderDay!, _onReminderData);
+      _upcoming = _schedules.watchFrom(_reminderDay!, _onReminderData);
       _catalog = _supplements.watchCatalog(_onReminderData);
       _settingsData = _settings.watch(_onReminderData);
       _forceSync = true;
@@ -265,7 +272,7 @@ class AppCoordinator {
 
   Future<void> _refreshReminderData() async {
     try {
-      await Future.wait([_today!.refresh(), _catalog!.refresh(), _settingsData!.refresh()]);
+      await Future.wait([_today!.refresh(), _upcoming!.refresh(), _catalog!.refresh(), _settingsData!.refresh()]);
     } on Object {
       // Đọc lỗi: giữ giá trị cũ, lần ghi sau sẽ đọc lại.
     }
@@ -278,12 +285,15 @@ class AppCoordinator {
   void _rollReminderDay() {
     final today = dayKey(clock.now());
     final old = _today;
+    final oldUpcoming = _upcoming;
     if (old == null || today == _reminderDay) return;
     _reminderDay = today;
     _handledWindows = null;
     _forceSync = true;
     _today = _schedules.watchDay(today, _onReminderData);
+    _upcoming = _schedules.watchFrom(today, _onReminderData);
     old.cancel();
+    oldUpcoming?.cancel();
   }
 
   void _armMidnight() {
@@ -327,13 +337,15 @@ class AppCoordinator {
 
   Future<void> _applyOnce() async {
     final day = _today;
+    final upcoming = _upcoming;
     final catalog = _catalog;
     final settings = _settingsData;
-    if (_disposed || day == null || catalog == null || settings == null) return;
-    if (!day.loaded || !catalog.loaded || !settings.loaded) return;
+    final reminderDay = _reminderDay;
+    if (_disposed || day == null || upcoming == null || catalog == null || settings == null) return;
+    if (!day.loaded || !upcoming.loaded || !catalog.loaded || !settings.loaded || reminderDay == null) return;
     final enabled = settings.value.notificationConsent != null;
     final slots = ReminderSyncUseCase.slots(
-      todaySchedules: day.value.schedules,
+      schedules: upcoming.value,
       products: catalog.value.products,
       showDetails: settings.value.dayTimes.reminderShowDetails,
     );
@@ -343,6 +355,18 @@ class AppCoordinator {
       // Chưa có quyền thông báo: lần đổi dữ liệu sau thử lại.
       _syncedEnabled = applied ? enabled : null;
       _syncedSlots = applied ? slots : null;
+      if (!applied) _sentHandled = null;
+    }
+    // Báo phần native các lịch đã đánh dấu hôm nay để chuông bỏ qua (chỉ khi nhắc giờ đang bật và đã đặt được).
+    if (_syncedEnabled ?? false) {
+      final ids = ReminderSyncUseCase.handledIds(day.value.occurrences);
+      final key = '$reminderDay|${ids.join(',')}';
+      if (key != _sentHandled) {
+        _sentHandled = key;
+        await _notifications.markHandled(reminderDay, ids);
+      }
+    } else {
+      _sentHandled = null;
     }
     // Khung vừa xử lý hết (uống hoặc bỏ qua mọi lịch trong khung) thì gỡ thông báo đang hiện của khung đó.
     final handled = ReminderSyncUseCase.handledWindows(
@@ -362,10 +386,7 @@ class AppCoordinator {
     for (var i = 0; i < a.length; i++) {
       final x = a[i];
       final y = b[i];
-      if (x.timeOfDayMinutes != y.timeOfDayMinutes ||
-          x.itemCount != y.itemCount ||
-          x.detailText != y.detailText ||
-          !listEquals(x.scheduleIds, y.scheduleIds)) {
+      if (x.timeOfDayMinutes != y.timeOfDayMinutes || !listEquals(x.entries, y.entries)) {
         return false;
       }
     }
@@ -384,6 +405,7 @@ class AppCoordinator {
       _router.routerDelegate.removeListener(_maybeTakePending);
     }
     _today?.cancel();
+    _upcoming?.cancel();
     _catalog?.cancel();
     _settingsData?.cancel();
     _showTodayTab.dispose();

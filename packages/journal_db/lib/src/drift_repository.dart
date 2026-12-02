@@ -1051,23 +1051,24 @@ class DriftJournalRepository implements JournalRepository {
 
   /// Các dòng lịch có hiệu lực trong [day] (khoảng [valid_from, valid_to)).
   @override
-  Future<List<Schedule>> schedulesOn(String day) => _guard(
-    () async => [
-      for (final r in await _select(
-        'SELECT * FROM schedules WHERE valid_from <= ? AND (valid_to IS NULL OR valid_to > ?) '
-        'ORDER BY time_of_day, id',
-        [day, day],
-      ))
-        Schedule(
-          r['id']! as int,
-          r['product_id']! as int,
-          r['time_of_day']! as int,
-          _d(r['servings']),
-          r['valid_from']! as String,
-          r['valid_to'] as String?,
-        ),
-    ],
-  );
+  Future<List<Schedule>> schedulesOn(String day) =>
+      _guard(() async => _schedulesWhere('valid_from <= ? AND (valid_to IS NULL OR valid_to > ?)', [day, day]));
+
+  @override
+  Future<List<Schedule>> schedulesFrom(String day) =>
+      _guard(() async => _schedulesWhere('valid_to IS NULL OR valid_to > ?', [day]));
+
+  Future<List<Schedule>> _schedulesWhere(String where, List<Object?> args) async => [
+    for (final r in await _select('SELECT * FROM schedules WHERE $where ORDER BY time_of_day, id', args))
+      Schedule(
+        r['id']! as int,
+        r['product_id']! as int,
+        r['time_of_day']! as int,
+        _d(r['servings']),
+        r['valid_from']! as String,
+        r['valid_to'] as String?,
+      ),
+  ];
 
   @override
   Future<List<Occurrence>> occurrencesOn(String day) => _guard(

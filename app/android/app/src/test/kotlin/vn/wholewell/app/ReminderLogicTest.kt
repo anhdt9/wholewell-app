@@ -1,6 +1,8 @@
 package vn.wholewell.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
@@ -46,34 +48,109 @@ class ReminderLogicTest {
         assertEquals(8, calMorn.get(Calendar.HOUR_OF_DAY))
     }
 
+    private fun slot(tod: Int, vararg entries: ReminderEntry) = ReminderSlot(tod, entries.toList())
+
     @Test
-    fun encodeDecodeSlotsChiChuaMaVaGio() {
+    fun encodeDecodeSlotsChiChuaMaGioVaNgayHieuLuc() {
         val slots = listOf(
-            ReminderSlotMeta(timeOfDayMinutes = 480, itemCount = 2, scheduleIds = listOf(1, 3)),
-            ReminderSlotMeta(timeOfDayMinutes = 1200, itemCount = 1, scheduleIds = listOf(2)),
+            slot(480, ReminderEntry(1, "2026-11-01"), ReminderEntry(3, "2026-11-01", "2026-12-03")),
+            slot(1200, ReminderEntry(2, "2026-12-03")),
         )
-        val json = ReminderLogic.encodeSlots(slots)
-        assertTrue(!json.contains("Canxi") && !json.contains("Vitamin"))
-        assertEquals(slots, ReminderLogic.decodeSlots(json))
+        val encoded = ReminderLogic.encodeSlots(slots)
+        assertTrue(!encoded.contains("Canxi") && !encoded.contains("Vitamin"))
+        assertEquals(slots, ReminderLogic.decodeSlots(encoded))
     }
 
     @Test
-    fun encodeDecodeSlotsVoiTenHienThiCoDauPhayVaXoaSachKhiTat() {
+    fun encodeDecodeSlotsVoiTenCoDauPhayVaXoaSachKhiTat() {
         val slots = listOf(
-            ReminderSlotMeta(
-                timeOfDayMinutes = 480,
-                itemCount = 2,
-                scheduleIds = listOf(1, 3),
-                detailText = "Canxi D3, Vitamin C 500 mg",
-            ),
-            ReminderSlotMeta(timeOfDayMinutes = 1200, itemCount = 1, scheduleIds = listOf(2)),
+            slot(480, ReminderEntry(1, "2026-11-01", name = "Canxi, D3"), ReminderEntry(3, "2026-11-01", name = "Vitamin C")),
         )
-        val encoded = ReminderLogic.encodeSlots(slots)
-        assertEquals(slots, ReminderLogic.decodeSlots(encoded))
+        assertEquals(slots, ReminderLogic.decodeSlots(ReminderLogic.encodeSlots(slots)))
 
-        val cleared = slots.map { it.copy(detailText = null) }
+        val cleared = slots.map { s -> s.copy(entries = s.entries.map { it.copy(name = null) }) }
         val encodedCleared = ReminderLogic.encodeSlots(cleared)
         assertTrue(!encodedCleared.contains("Canxi") && !encodedCleared.contains("Vitamin"))
         assertEquals(cleared, ReminderLogic.decodeSlots(encodedCleared))
+    }
+
+    @Test
+    fun docDuocDuLieuDangCu() {
+        val legacy = "480,2,1;3,Canxi D3\\, Vitamin C\n1200,1,2"
+        val slots = ReminderLogic.decodeLegacySlots(legacy)
+        assertEquals(listOf(480, 1200), slots.map { it.timeOfDayMinutes })
+        assertEquals(listOf(1, 3), slots[0].entries.map { it.scheduleId })
+        // Dạng cũ: mọi lịch coi như còn hiệu lực, giữ dòng tên của cả khung.
+        val due = ReminderLogic.dueEntries(slots[0], "2026-12-02", null)
+        assertEquals(listOf(1, 3), due.map { it.scheduleId })
+        assertEquals("Canxi D3, Vitamin C", ReminderLogic.detailText(slots[0], due))
+        assertNull(ReminderLogic.detailText(slots[1], ReminderLogic.dueEntries(slots[1], "2026-12-02", null)))
+        assertTrue(ReminderLogic.hasEntriesFrom(slots[1], "2099-01-01"))
+    }
+
+    @Test
+    fun ketThucLichSauKhiDaUongHomNay_tuMaiKhongNhac() {
+        // Lịch 20:00 kết thúc tối 02/12 sau khi đã uống: hiệu lực tới hết 02/12 (validTo = 03/12).
+        val s = slot(1200, ReminderEntry(7, "2026-11-01", "2026-12-03"))
+        assertEquals(listOf(7), ReminderLogic.dueEntries(s, "2026-12-02", null).map { it.scheduleId })
+        assertTrue(ReminderLogic.dueEntries(s, "2026-12-03", null).isEmpty())
+        // Chuông 02/12 kêu xong: không còn lịch từ 03/12 -> không đặt chuông nữa.
+        assertFalse(ReminderLogic.hasEntriesFrom(s, ReminderLogic.nextDay("2026-12-02")))
+    }
+
+    @Test
+    fun doiGioSauKhiDaUongHomNay_maiNhacGioMoi() {
+        val old = slot(420, ReminderEntry(1, "2026-11-01", "2026-12-03"))
+        val new = slot(480, ReminderEntry(2, "2026-12-03"))
+        // Hôm nay 02/12: khung 8:00 chưa có lịch nào, nhưng vẫn cần đặt chuông cho mai.
+        assertTrue(ReminderLogic.dueEntries(new, "2026-12-02", null).isEmpty())
+        assertTrue(ReminderLogic.hasEntriesFrom(new, "2026-12-03"))
+        // Mai 03/12: nhắc 8:00, không nhắc 7:00.
+        assertEquals(listOf(2), ReminderLogic.dueEntries(new, "2026-12-03", null).map { it.scheduleId })
+        assertTrue(ReminderLogic.dueEntries(old, "2026-12-03", null).isEmpty())
+        assertFalse(ReminderLogic.hasEntriesFrom(old, "2026-12-03"))
+    }
+
+    @Test
+    fun haiLichCungGio_motLichHetHieuLuc_thongBaoChiGomLichCon() {
+        val s = slot(
+            480,
+            ReminderEntry(1, "2026-11-01", "2026-12-03", name = "Canxi D3"),
+            ReminderEntry(2, "2026-11-01", name = "Vitamin C"),
+        )
+        val due = ReminderLogic.dueEntries(s, "2026-12-03", null)
+        assertEquals(listOf(2), due.map { it.scheduleId })
+        assertEquals("Vitamin C", ReminderLogic.detailText(s, due))
+        assertEquals("Đến giờ uống", ReminderLogic.formatNotificationBody(due.size))
+    }
+
+    @Test
+    fun daDanhDauTruocGioNhac_khongNhacHomNay_maiVanNhac() {
+        val s = slot(420, ReminderEntry(1, "2026-11-01"), ReminderEntry(2, "2026-11-01"))
+        val all = HandledDay("2026-12-02", setOf(1, 2))
+        assertTrue(ReminderLogic.dueEntries(s, "2026-12-02", all).isEmpty())
+        // Danh sách đánh dấu của ngày khác không dùng.
+        assertEquals(listOf(1, 2), ReminderLogic.dueEntries(s, "2026-12-03", all).map { it.scheduleId })
+        // Đánh dấu một trong hai: chỉ nhắc lịch còn lại.
+        val one = HandledDay("2026-12-02", setOf(1))
+        assertEquals(listOf(2), ReminderLogic.dueEntries(s, "2026-12-02", one).map { it.scheduleId })
+        // Bỏ đánh dấu (danh sách thay hẳn, rỗng): nhắc lại cả hai.
+        val cleared = HandledDay("2026-12-02", emptySet())
+        assertEquals(listOf(1, 2), ReminderLogic.dueEntries(s, "2026-12-02", cleared).map { it.scheduleId })
+    }
+
+    @Test
+    fun encodeDecodeHandledVaNgay() {
+        val h = HandledDay("2026-12-02", setOf(3, 1))
+        assertEquals("2026-12-02,1;3", ReminderLogic.encodeHandled(h))
+        assertEquals(h, ReminderLogic.decodeHandled(ReminderLogic.encodeHandled(h)))
+        assertEquals(HandledDay("2026-12-02", emptySet()), ReminderLogic.decodeHandled("2026-12-02,"))
+        assertNull(ReminderLogic.decodeHandled(null))
+        assertEquals("2026-12-03", ReminderLogic.nextDay("2026-12-02"))
+        assertEquals("2027-01-01", ReminderLogic.nextDay("2026-12-31"))
+        assertEquals("2028-02-29", ReminderLogic.nextDay("2028-02-28"))
+        val tz = TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+        val late = Calendar.getInstance(tz).apply { set(2026, Calendar.DECEMBER, 2, 23, 59, 0) }.timeInMillis
+        assertEquals("2026-12-02", ReminderLogic.dayKey(late, tz))
     }
 }

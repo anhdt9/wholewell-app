@@ -3,16 +3,38 @@ package vn.wholewell.app
 import java.util.Calendar
 import java.util.TimeZone
 
-data class ReminderSlotMeta(
+/** Một lịch trong khung giờ: hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`); [name] chỉ có khi bật hiện tên. */
+data class ReminderEntry(
+    val scheduleId: Int,
+    val validFrom: String,
+    val validTo: String? = null,
+    val name: String? = null,
+) {
+    fun activeOn(day: String): Boolean = validFrom <= day && (validTo == null || validTo > day)
+
+    /** Còn hiệu lực vào [day] hoặc một ngày sau đó. */
+    fun activeOnOrAfter(day: String): Boolean = validTo == null || validTo > day
+}
+
+/**
+ * Một khung giờ nhắc và các lịch chưa kết thúc ở giờ đó. [legacyDetail]: dòng tên của dữ liệu dạng cũ (trước khi có
+ * ngày hiệu lực), chỉ dùng tới lần đồng bộ kế tiếp.
+ */
+data class ReminderSlot(
     val timeOfDayMinutes: Int,
-    val itemCount: Int,
-    val scheduleIds: List<Int>,
-    val detailText: String? = null,
+    val entries: List<ReminderEntry>,
+    val legacyDetail: String? = null,
 )
+
+/** Các lịch đã đánh dấu (uống hoặc bỏ qua) trong một ngày. */
+data class HandledDay(val day: String, val scheduleIds: Set<Int>)
 
 /** Quy tắc thuần Kotlin cho nhắc giờ (tách khỏi Android SDK để test JVM). */
 object ReminderLogic {
     const val TIMEOUT_MILLIS: Long = 120L * 60L * 1000L
+
+    /** Ngày dữ liệu cũ không có: coi như lịch đã có hiệu lực từ trước. */
+    private const val LEGACY_VALID_FROM = "0000-01-01"
 
     fun formatHhMm(minutesOfDay: Int): String {
         val m = ((minutesOfDay % 1440) + 1440) % 1440
@@ -29,6 +51,44 @@ object ReminderLogic {
         val clean = detailText?.trim().orEmpty()
         if (clean.isNotEmpty()) return "Đến giờ uống: $clean"
         return if (itemCount > 1) "Đến giờ uống, $itemCount loại" else "Đến giờ uống"
+    }
+
+    /** Ngày `YYYY-MM-DD` theo giờ máy. */
+    fun dayKey(millis: Long, timeZone: TimeZone = TimeZone.getDefault()): String {
+        val cal = Calendar.getInstance(timeZone).apply { timeInMillis = millis }
+        return "%04d-%02d-%02d".format(
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH) + 1,
+            cal.get(Calendar.DAY_OF_MONTH),
+        )
+    }
+
+    /** Ngày kế tiếp của [day] (`YYYY-MM-DD`). */
+    fun nextDay(day: String): String {
+        val (y, m, d) = day.split('-').map { it.toInt() }
+        val tz = TimeZone.getTimeZone("UTC")
+        val cal = Calendar.getInstance(tz).apply {
+            clear()
+            set(y, m - 1, d, 12, 0, 0)
+            add(Calendar.DAY_OF_YEAR, 1)
+        }
+        return dayKey(cal.timeInMillis, tz)
+    }
+
+    /** Lịch cần nhắc trong [day]: còn hiệu lực ngày đó và chưa đánh dấu trong ngày đó. */
+    fun dueEntries(slot: ReminderSlot, day: String, handled: HandledDay?): List<ReminderEntry> {
+        val marked = if (handled != null && handled.day == day) handled.scheduleIds else emptySet()
+        return slot.entries.filter { it.activeOn(day) && it.scheduleId !in marked }
+    }
+
+    /** Khung còn lịch có hiệu lực vào [day] hoặc sau đó (còn cần đặt chuông). */
+    fun hasEntriesFrom(slot: ReminderSlot, day: String): Boolean = slot.entries.any { it.activeOnOrAfter(day) }
+
+    /** Dòng tên trên thông báo: tên không trùng của các lịch cần nhắc; không có thì dòng tên dạng cũ. */
+    fun detailText(slot: ReminderSlot, due: List<ReminderEntry>): String? {
+        val names = due.mapNotNull { it.name?.trim()?.takeIf { n -> n.isNotEmpty() } }.distinct()
+        if (names.isNotEmpty()) return names.joinToString(", ")
+        return slot.legacyDetail?.trim()?.takeIf { it.isNotEmpty() }
     }
 
     fun nextTriggerAtMillis(
@@ -92,35 +152,67 @@ object ReminderLogic {
         return out
     }
 
-    fun encodeSlots(slots: List<ReminderSlotMeta>): String =
-        slots.joinToString("\n") { s ->
-            val detail = s.detailText?.trim()?.takeIf { it.isNotEmpty() }
-            val base = "${s.timeOfDayMinutes},${s.itemCount},${s.scheduleIds.joinToString(";")}"
-            if (detail == null) base else "$base,${escapeField(detail)}"
-        }
+    /** Dạng lưu: mỗi dòng một lịch `giờ,mã,từ ngày,tới ngày,tên` (tới ngày, tên để trống khi không có). */
+    fun encodeSlots(slots: List<ReminderSlot>): String =
+        slots.flatMap { s ->
+            s.entries.map { e ->
+                val name = e.name?.trim()?.takeIf { it.isNotEmpty() }?.let(::escapeField).orEmpty()
+                "${s.timeOfDayMinutes},${e.scheduleId},${e.validFrom},${e.validTo.orEmpty()},$name"
+            }
+        }.joinToString("\n")
 
-    fun decodeSlots(raw: String?): List<ReminderSlotMeta> {
+    fun decodeSlots(raw: String?): List<ReminderSlot> {
         if (raw.isNullOrBlank()) return emptyList()
-        val out = ArrayList<ReminderSlotMeta>()
+        val byTime = LinkedHashMap<Int, MutableList<ReminderEntry>>()
+        for (line in raw.split('\n')) {
+            val trimmed = line.trim()
+            if (trimmed.isEmpty()) continue
+            val parts = splitEscapedComma(trimmed)
+            if (parts.size < 3) continue
+            val tod = parts[0].toIntOrNull() ?: continue
+            val id = parts[1].toIntOrNull() ?: continue
+            val from = parts[2].takeIf { it.isNotEmpty() } ?: continue
+            val to = parts.getOrNull(3)?.takeIf { it.isNotEmpty() }
+            val name = parts.getOrNull(4)?.trim()?.takeIf { it.isNotEmpty() }
+            byTime.getOrPut(tod) { ArrayList() }.add(ReminderEntry(id, from, to, name))
+        }
+        return byTime.map { (tod, entries) -> ReminderSlot(tod, entries) }
+    }
+
+    /**
+     * Dữ liệu dạng cũ (`giờ,số loại,mã;mã,tên`, chưa có ngày hiệu lực): coi mọi lịch còn hiệu lực như trước, giữ dòng
+     * tên của cả khung, tới lần đồng bộ kế tiếp.
+     */
+    fun decodeLegacySlots(raw: String?): List<ReminderSlot> {
+        if (raw.isNullOrBlank()) return emptyList()
+        val out = ArrayList<ReminderSlot>()
         for (line in raw.split('\n')) {
             val trimmed = line.trim()
             if (trimmed.isEmpty()) continue
             val parts = splitEscapedComma(trimmed)
             if (parts.size < 2) continue
             val tod = parts[0].toIntOrNull() ?: continue
-            val count = parts[1].toIntOrNull() ?: 1
             val ids = if (parts.size >= 3 && parts[2].isNotEmpty()) {
                 parts[2].split(';').mapNotNull { it.toIntOrNull() }
             } else {
                 emptyList()
             }
-            val detail = if (parts.size >= 4) {
-                parts[3].trim().takeIf { it.isNotEmpty() }
-            } else {
-                null
-            }
-            out.add(ReminderSlotMeta(tod, count, ids, detail))
+            if (ids.isEmpty()) continue
+            val detail = parts.getOrNull(3)?.trim()?.takeIf { it.isNotEmpty() }
+            out.add(ReminderSlot(tod, ids.map { ReminderEntry(it, LEGACY_VALID_FROM) }, detail))
         }
         return out
+    }
+
+    /** Dạng lưu: `ngày,mã;mã`. */
+    fun encodeHandled(handled: HandledDay): String =
+        "${handled.day},${handled.scheduleIds.sorted().joinToString(";")}"
+
+    fun decodeHandled(raw: String?): HandledDay? {
+        if (raw.isNullOrBlank()) return null
+        val parts = raw.trim().split(',', limit = 2)
+        val day = parts[0].takeIf { it.isNotEmpty() } ?: return null
+        val ids = parts.getOrNull(1).orEmpty().split(';').mapNotNull { it.toIntOrNull() }.toSet()
+        return HandledDay(day, ids)
     }
 }

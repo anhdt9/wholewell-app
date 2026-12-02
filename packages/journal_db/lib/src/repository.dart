@@ -110,6 +110,10 @@ abstract interface class JournalRepository {
   Future<ScheduleChange> updateSchedule(int id, {int? timeOfDay, double? servings, required String today});
   Future<void> endSchedule(int id, {required String today});
   Future<List<Schedule>> schedulesOn(String day);
+
+  /// Mọi lịch chưa kết thúc tính tới [day] (`validTo == null || validTo > day`), gồm cả lịch bắt đầu sau [day]; xếp
+  /// theo giờ rồi mã (cho nhắc giờ ở phần native biết ngày hiệu lực).
+  Future<List<Schedule>> schedulesFrom(String day);
   Future<List<Occurrence>> occurrencesOn(String day);
   Future<void> skipOccurrence(OccurrenceRef o);
   Future<void> clearOccurrence(OccurrenceRef o);
@@ -932,6 +936,16 @@ class InMemoryJournalRepository implements JournalRepository {
     _schedules[idx] = Schedule(old.id, old.productId, old.timeOfDay, old.servings, old.validFrom, to);
     _changed(JournalWrites.schedule);
   }
+
+  @override
+  Future<List<Schedule>> schedulesFrom(String day) async =>
+      [
+        for (final s in _schedules)
+          if (s.validTo == null || s.validTo!.compareTo(day) > 0) s,
+      ]..sort((a, b) {
+        final c = a.timeOfDay.compareTo(b.timeOfDay);
+        return c != 0 ? c : a.id.compareTo(b.id);
+      });
 
   @override
   Future<List<Schedule>> schedulesOn(String day) async =>

@@ -262,32 +262,80 @@ data class PbNotificationAction (
 }
 
 /**
- * Một khung giờ nhắc: phút trong ngày, số món, các lịch, dòng chi tiết (tùy chọn hiện tên).
+ * Một lịch trong khung giờ nhắc: mã lịch, ngày hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`), tên sản phẩm (chỉ khi
+ * người dùng bật hiện tên trên thông báo).
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PbReminderEntry (
+  val scheduleId: Long,
+  val validFrom: String,
+  val validTo: String? = null,
+  val name: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PbReminderEntry {
+      val scheduleId = pigeonVar_list[0] as Long
+      val validFrom = pigeonVar_list[1] as String
+      val validTo = pigeonVar_list[2] as String?
+      val name = pigeonVar_list[3] as String?
+      return PbReminderEntry(scheduleId, validFrom, validTo, name)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      scheduleId,
+      validFrom,
+      validTo,
+      name,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PbReminderEntry
+    return MessagesPigeonUtils.deepEquals(this.scheduleId, other.scheduleId) && MessagesPigeonUtils.deepEquals(this.validFrom, other.validFrom) && MessagesPigeonUtils.deepEquals(this.validTo, other.validTo) && MessagesPigeonUtils.deepEquals(this.name, other.name)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.scheduleId)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.validFrom)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.validTo)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.name)
+    return result
+  }
+  override fun toString(): String {
+    return "PbReminderEntry(scheduleId=$scheduleId, validFrom=$validFrom, validTo=$validTo, name=$name)"
+  }
+}
+
+/**
+ * Một khung giờ nhắc: phút trong ngày và các lịch chưa kết thúc ở giờ đó (phần native tự chọn lịch theo ngày).
  *
  * Generated class from Pigeon that represents data sent in messages.
  */
 data class PbReminderSlot (
   val timeOfDayMinutes: Long,
-  val itemCount: Long,
-  val scheduleIds: List<Long>,
-  val detailText: String? = null
+  val entries: List<PbReminderEntry>
 )
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): PbReminderSlot {
       val timeOfDayMinutes = pigeonVar_list[0] as Long
-      val itemCount = pigeonVar_list[1] as Long
-      val scheduleIds = pigeonVar_list[2] as List<Long>
-      val detailText = pigeonVar_list[3] as String?
-      return PbReminderSlot(timeOfDayMinutes, itemCount, scheduleIds, detailText)
+      val entries = pigeonVar_list[1] as List<PbReminderEntry>
+      return PbReminderSlot(timeOfDayMinutes, entries)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       timeOfDayMinutes,
-      itemCount,
-      scheduleIds,
-      detailText,
+      entries,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -298,19 +346,17 @@ data class PbReminderSlot (
       return true
     }
     val other = other as PbReminderSlot
-    return MessagesPigeonUtils.deepEquals(this.timeOfDayMinutes, other.timeOfDayMinutes) && MessagesPigeonUtils.deepEquals(this.itemCount, other.itemCount) && MessagesPigeonUtils.deepEquals(this.scheduleIds, other.scheduleIds) && MessagesPigeonUtils.deepEquals(this.detailText, other.detailText)
+    return MessagesPigeonUtils.deepEquals(this.timeOfDayMinutes, other.timeOfDayMinutes) && MessagesPigeonUtils.deepEquals(this.entries, other.entries)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + MessagesPigeonUtils.deepHash(this.timeOfDayMinutes)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.itemCount)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.scheduleIds)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.detailText)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.entries)
     return result
   }
   override fun toString(): String {
-    return "PbReminderSlot(timeOfDayMinutes=$timeOfDayMinutes, itemCount=$itemCount, scheduleIds=$scheduleIds, detailText=$detailText)"
+    return "PbReminderSlot(timeOfDayMinutes=$timeOfDayMinutes, entries=$entries)"
   }
 }
 private open class MessagesPigeonCodec : StandardMessageCodec() {
@@ -328,6 +374,11 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       }
       131.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          PbReminderEntry.fromList(it)
+        }
+      }
+      132.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           PbReminderSlot.fromList(it)
         }
       }
@@ -344,8 +395,12 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.toList())
       }
-      is PbReminderSlot -> {
+      is PbReminderEntry -> {
         stream.write(131)
+        writeValue(stream, value.toList())
+      }
+      is PbReminderSlot -> {
+        stream.write(132)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -369,6 +424,11 @@ interface ReminderHostApi {
   fun syncSchedules(slots: List<PbReminderSlot>)
   /** Hủy thông báo đang hiện của khung giờ (đã xử lý). */
   fun cancelWindow(timeOfDayMinutes: Long)
+  /**
+   * Mã lịch đã đánh dấu (uống hoặc bỏ qua) trong ngày [day]; thay hẳn danh sách trước. Chuông của ngày đó bỏ qua
+   * các lịch này.
+   */
+  fun markHandled(day: String, scheduleIds: List<Long>)
   fun showUlAlertNotice()
   /** Thao tác từ thông báo lúc khởi động nguội (null nếu không có). */
   fun takePendingAction(): PbNotificationAction?
@@ -471,6 +531,25 @@ interface ReminderHostApi {
             val timeOfDayMinutesArg = args[0] as Long
             val wrapped: List<Any?> = try {
               api.cancelWindow(timeOfDayMinutesArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderHostApi.markHandled$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val dayArg = args[0] as String
+            val scheduleIdsArg = args[1] as List<Long>
+            val wrapped: List<Any?> = try {
+              api.markHandled(dayArg, scheduleIdsArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)

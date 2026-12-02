@@ -37,14 +37,25 @@ class FakeHandle<V> implements CacheHandle<V> {
 class FakeScheduleRepository implements ScheduleRepository {
   final _byDay = <String, ScheduleDay>{};
   final _handles = <String, List<FakeHandle<ScheduleDay>>>{};
+  final _fromByDay = <String, List<Schedule>>{};
+  final _fromHandles = <String, List<FakeHandle<List<Schedule>>>>{};
 
   /// Lỗi trả cho lần ghi kế tiếp.
   Exception? nextWriteError;
   final calls = <String>[];
 
+  /// Đặt lịch của [day]; [watchFrom] của ngày đó trả cùng lịch nếu chưa [setFrom].
   void setDay(String day, ScheduleDay data) {
     _byDay[day] = data;
-    for (final h in [...?_handles[day]]) {
+    for (final h in [...?_handles[day], ...?_fromHandles[day]]) {
+      h.onChange();
+    }
+  }
+
+  /// Đặt lịch chưa kết thúc tính tới [day] (gồm lịch bắt đầu sau [day]).
+  void setFrom(String day, List<Schedule> schedules) {
+    _fromByDay[day] = schedules;
+    for (final h in [...?_fromHandles[day]]) {
       h.onChange();
     }
   }
@@ -58,6 +69,17 @@ class FakeScheduleRepository implements ScheduleRepository {
 
   @override
   Future<ScheduleDay> readDay(String day) async => _byDay[day] ?? emptyScheduleDay;
+
+  @override
+  CacheHandle<List<Schedule>> watchFrom(String day, VoidCallback onChange) {
+    final h = FakeHandle<List<Schedule>>(
+      () => _fromByDay[day] ?? _byDay[day]?.schedules ?? const [],
+      onChange,
+      (h) => _fromHandles[day]?.remove(h),
+    );
+    (_fromHandles[day] ??= []).add(h);
+    return h;
+  }
 
   @override
   Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) async =>
@@ -87,7 +109,10 @@ class FakeScheduleRepository implements ScheduleRepository {
   }
 
   @override
-  Future<void> dispose() async => _handles.clear();
+  Future<void> dispose() async {
+    _handles.clear();
+    _fromHandles.clear();
+  }
 }
 
 class FakeSupplementRepository implements SupplementRepository {

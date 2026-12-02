@@ -22,13 +22,21 @@ class PbNotificationAction {
   List<int> scheduleIds;
 }
 
-/// Một khung giờ nhắc: phút trong ngày, số món, các lịch, dòng chi tiết (tùy chọn hiện tên).
+/// Một lịch trong khung giờ nhắc: mã lịch, ngày hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`), tên sản phẩm (chỉ khi
+/// người dùng bật hiện tên trên thông báo).
+class PbReminderEntry {
+  PbReminderEntry({required this.scheduleId, required this.validFrom, this.validTo, this.name});
+  int scheduleId;
+  String validFrom;
+  String? validTo;
+  String? name;
+}
+
+/// Một khung giờ nhắc: phút trong ngày và các lịch chưa kết thúc ở giờ đó (phần native tự chọn lịch theo ngày).
 class PbReminderSlot {
-  PbReminderSlot({required this.timeOfDayMinutes, required this.itemCount, required this.scheduleIds, this.detailText});
+  PbReminderSlot({required this.timeOfDayMinutes, required this.entries});
   int timeOfDayMinutes;
-  int itemCount;
-  List<int> scheduleIds;
-  String? detailText;
+  List<PbReminderEntry> entries;
 }
 
 /// Nhắc giờ uống bổ sung (AlarmManager, Notification).
@@ -49,6 +57,10 @@ abstract class ReminderHostApi {
 
   /// Hủy thông báo đang hiện của khung giờ (đã xử lý).
   void cancelWindow(int timeOfDayMinutes);
+
+  /// Mã lịch đã đánh dấu (uống hoặc bỏ qua) trong ngày [day]; thay hẳn danh sách trước. Chuông của ngày đó bỏ qua
+  /// các lịch này.
+  void markHandled(String day, List<int> scheduleIds);
 
   void showUlAlertNotice();
 

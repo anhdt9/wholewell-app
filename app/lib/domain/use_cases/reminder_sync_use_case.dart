@@ -11,34 +11,33 @@ class ReminderSyncUseCase {
 
   final NotificationService _scheduler;
 
-  /// Khung giờ nhắc: gom lịch theo giờ; hiện tên sản phẩm khi người dùng bật [showDetails].
+  /// Khung giờ nhắc từ mọi lịch chưa kết thúc ([schedules], `schedulesFrom(hôm nay)`): gom theo giờ, mỗi lịch kèm
+  /// ngày hiệu lực; tên sản phẩm chỉ kèm khi người dùng bật [showDetails].
   static List<ScheduledReminderSlot> slots({
-    required List<Schedule> todaySchedules,
+    required List<Schedule> schedules,
     required List<ProductSummary> products,
     required bool showDetails,
   }) {
     final prodNames = {for (final p in products) p.product.id: p.product.name};
-    final byTime = <int, List<int>>{};
-    final namesByTime = <int, List<String>>{};
-    for (final s in todaySchedules) {
-      (byTime[s.timeOfDay] ??= []).add(s.id);
-      final name = prodNames[s.productId]?.trim();
-      if (name != null && name.isNotEmpty) {
-        final list = namesByTime[s.timeOfDay] ??= [];
-        if (!list.contains(name)) list.add(name);
-      }
+    final byTime = <int, List<ReminderEntry>>{};
+    for (final s in [...schedules]..sort((a, b) => a.id.compareTo(b.id))) {
+      final name = showDetails ? prodNames[s.productId]?.trim() : null;
+      (byTime[s.timeOfDay] ??= []).add(
+        ReminderEntry(
+          scheduleId: s.id,
+          validFrom: s.validFrom,
+          validTo: s.validTo,
+          name: name == null || name.isEmpty ? null : name,
+        ),
+      );
     }
     final times = byTime.keys.toList()..sort();
-    return [
-      for (final t in times)
-        ScheduledReminderSlot(
-          timeOfDayMinutes: t,
-          itemCount: byTime[t]!.length,
-          scheduleIds: byTime[t]!,
-          detailText: showDetails && (namesByTime[t]?.isNotEmpty ?? false) ? namesByTime[t]!.join(', ') : null,
-        ),
-    ];
+    return [for (final t in times) ScheduledReminderSlot(timeOfDayMinutes: t, entries: byTime[t]!)];
   }
+
+  /// Mã lịch đã đánh dấu (uống hoặc bỏ qua) trong ngày, xếp tăng.
+  static List<int> handledIds(List<Occurrence> occurrences) =>
+      ({for (final o in occurrences) o.scheduleId}.toList()..sort());
 
   /// Chưa đồng ý nhắc giờ: hủy mọi khung. Đã đồng ý mà chưa có quyền thông báo: không đổi gì.
   /// Trả `false` khi chưa đặt được (chưa có quyền), để lần sau thử lại.

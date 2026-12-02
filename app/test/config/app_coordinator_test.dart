@@ -65,6 +65,12 @@ T _wait<T>(FakeAsync async, Future<T> f) {
   return value as T;
 }
 
+/// Lần báo lịch đã đánh dấu gần nhất, dạng `ngày|mã,mã`.
+String? _handled(FakeNotificationService s) {
+  final h = s.handled;
+  return h == null ? null : '${h.day}|${h.scheduleIds.join(',')}';
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -76,12 +82,12 @@ void main() {
         final today = dayKey(clock.now());
         final tomorrow = dayKey(clock.now().add(const Duration(days: 1)));
         final pid = _wait(async, _product(state, 'Kẽm'));
-        // Lịch bắt đầu từ ngày mai: hôm nay chưa có khung nhắc nào.
-        _wait(async, state.addSchedule(pid, 480, 1, validFrom: tomorrow));
+        // Lịch bắt đầu từ ngày mai: đặt khung 08:00 ngay hôm nay, kèm ngày bắt đầu (phần native không nhắc hôm nay).
+        final sid = _wait(async, state.addSchedule(pid, 480, 1, validFrom: tomorrow));
 
         final coordinator = startTestCoordinator(state);
         async.flushMicrotasks();
-        expect(scheduler.syncedSlots, isEmpty);
+        expect(scheduler.syncedSlots.single.entries, [ReminderEntry(scheduleId: sid, validFrom: tomorrow)]);
         final callsBefore = scheduler.syncCalls;
         expect(callsBefore, greaterThan(0));
 
@@ -89,7 +95,7 @@ void main() {
         async.elapse(const Duration(hours: 1, minutes: 59, seconds: 59));
         expect(scheduler.syncCalls, callsBefore);
 
-        // Qua 0 giờ: lịch mới có hiệu lực -> có khung 08:00.
+        // Qua 0 giờ: đồng bộ lại, vẫn khung 08:00.
         async.elapse(const Duration(seconds: 2));
         async.flushMicrotasks();
         expect(dayKey(clock.now()), tomorrow);
@@ -129,6 +135,85 @@ void main() {
         expect(scheduler.syncedSlots.map((s) => s.timeOfDayMinutes), [480, 1200]);
         coordinator.dispose();
       }, initialTime: DateTime(2026, 11, 29, 10));
+    });
+  });
+
+  group('ngày hiệu lực và lịch đã đánh dấu (reminder-validity)', () {
+    test('kết thúc lịch, đổi giờ sau khi đã đánh dấu: gửi lịch chưa kết thúc kèm ngày hiệu lực', () {
+      fakeAsync((async) {
+        final scheduler = FakeNotificationService();
+        final state = _wait(async, _readyState(scheduler));
+        final today = dayKey(clock.now());
+        final tomorrow = nextDay(today);
+        final pid = _wait(async, _product(state, 'Magie'));
+        final stop = _wait(async, state.addSchedule(pid, 1200, 1, validFrom: today));
+        final move = _wait(async, state.addSchedule(pid, 420, 1, validFrom: today));
+        final coordinator = startTestCoordinator(state);
+        async.flushMicrotasks();
+
+        _wait(async, state.journal.skipOccurrence(OccurrenceRef(stop, today)));
+        _wait(async, state.journal.skipOccurrence(OccurrenceRef(move, today)));
+        _wait(async, state.journal.endSchedule(stop, today: today));
+        final change = _wait(async, state.journal.updateSchedule(move, timeOfDay: 480, today: today));
+        async.flushMicrotasks();
+
+        expect([for (final s in scheduler.syncedSlots) s.timeOfDayMinutes], [420, 480, 1200]);
+        expect(scheduler.syncedSlots[0].entries.single.validTo, tomorrow);
+        expect(
+          scheduler.syncedSlots[1].entries.single,
+          ReminderEntry(scheduleId: change.newScheduleId, validFrom: tomorrow),
+        );
+        expect(scheduler.syncedSlots[2].entries.single.validTo, tomorrow);
+        coordinator.dispose();
+      }, initialTime: DateTime(2026, 12, 2, 21));
+    });
+
+    test('đánh dấu trước giờ nhắc thì báo phần native; bỏ đánh dấu báo lại danh sách mới; qua ngày báo ngày mới', () {
+      fakeAsync((async) {
+        final scheduler = FakeNotificationService();
+        final state = _wait(async, _readyState(scheduler));
+        final today = dayKey(clock.now());
+        final pid = _wait(async, _product(state, 'Kẽm'));
+        final a = _wait(async, state.addSchedule(pid, 420, 1, validFrom: today));
+        final b = _wait(async, state.addSchedule(pid, 420, 1, validFrom: today));
+        final coordinator = startTestCoordinator(state);
+        async.flushMicrotasks();
+        expect(_handled(scheduler), '$today|');
+
+        _wait(async, state.journal.skipOccurrence(OccurrenceRef(a, today)));
+        async.flushMicrotasks();
+        expect(_handled(scheduler), '$today|$a');
+
+        _wait(async, state.journal.skipOccurrence(OccurrenceRef(b, today)));
+        async.flushMicrotasks();
+        expect(_handled(scheduler), '$today|$a,$b');
+
+        _wait(async, state.journal.clearOccurrence(OccurrenceRef(a, today)));
+        async.flushMicrotasks();
+        expect(_handled(scheduler), '$today|$b');
+
+        // Qua 0 giờ: ngày mới chưa đánh dấu gì.
+        async.elapse(const Duration(hours: 18));
+        async.flushMicrotasks();
+        expect(_handled(scheduler), '${nextDay(today)}|');
+        coordinator.dispose();
+      }, initialTime: DateTime(2026, 12, 2, 6, 50));
+    });
+
+    test('chưa có quyền thông báo: không báo lịch đã đánh dấu', () {
+      fakeAsync((async) {
+        final scheduler = FakeNotificationService(granted: false);
+        final state = _wait(async, _readyState(scheduler));
+        final today = dayKey(clock.now());
+        final pid = _wait(async, _product(state, 'Kẽm'));
+        final a = _wait(async, state.addSchedule(pid, 420, 1, validFrom: today));
+        final coordinator = startTestCoordinator(state);
+        async.flushMicrotasks();
+        _wait(async, state.journal.skipOccurrence(OccurrenceRef(a, today)));
+        async.flushMicrotasks();
+        expect(_handled(scheduler), isNull);
+        coordinator.dispose();
+      }, initialTime: DateTime(2026, 12, 2, 6, 50));
     });
   });
 

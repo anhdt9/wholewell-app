@@ -112,30 +112,62 @@ void main() {
   });
 
   group('ReminderSync', () {
-    test('khung giờ: gom theo giờ, sắp theo giờ, tên không lặp, chỉ hiện tên khi bật', () {
+    test('khung giờ: gom theo giờ, sắp theo giờ, mỗi lịch kèm ngày hiệu lực; chỉ kèm tên khi bật', () {
       return withClock(Clock.fixed(_now), () async {
         final journal = InMemoryJournalRepository();
         final a = await journal.addProduct('Vitamin D', CountUnit.tablet, 1);
         final b = await journal.addProduct('Magie', CountUnit.tablet, 1);
         final today = dayKey(_now);
-        await journal.addSchedule(b, 1200, 1, validFrom: today);
-        await journal.addSchedule(a, 480, 1, validFrom: today);
-        await journal.addSchedule(a, 480, 2, validFrom: today);
-        final schedules = await journal.schedulesOn(today);
+        final sb = await journal.addSchedule(b, 1200, 1, validFrom: today);
+        final sa1 = await journal.addSchedule(a, 480, 1, validFrom: today);
+        final sa2 = await journal.addSchedule(a, 480, 2, validFrom: today);
+        final schedules = await journal.schedulesFrom(today);
         final products = await journal.listProducts();
 
-        final shown = ReminderSyncUseCase.slots(todaySchedules: schedules, products: products, showDetails: true);
-        expect(
-          [for (final s in shown) (s.timeOfDayMinutes, s.itemCount, s.detailText)],
-          [(480, 2, 'Vitamin D'), (1200, 1, 'Magie')],
+        final shown = ReminderSyncUseCase.slots(schedules: schedules, products: products, showDetails: true);
+        expect([for (final s in shown) s.timeOfDayMinutes], [480, 1200]);
+        expect(shown[0].entries, [
+          ReminderEntry(scheduleId: sa1, validFrom: today, name: 'Vitamin D'),
+          ReminderEntry(scheduleId: sa2, validFrom: today, name: 'Vitamin D'),
+        ]);
+        expect(shown[1].entries, [ReminderEntry(scheduleId: sb, validFrom: today, name: 'Magie')]);
+        final hidden = ReminderSyncUseCase.slots(schedules: schedules, products: products, showDetails: false);
+        expect(hidden.expand((s) => s.entries).every((e) => e.name == null), isTrue);
+        expect(hidden.toString(), isNot(contains('Vitamin')));
+      });
+    });
+
+    test('kết thúc lịch, đổi giờ sau khi đã đánh dấu hôm nay: gửi kèm ngày hiệu lực cho phần native', () {
+      return withClock(Clock.fixed(_now), () async {
+        final journal = InMemoryJournalRepository();
+        final p = await journal.addProduct('Magie', CountUnit.tablet, 1);
+        final today = dayKey(_now);
+        final tomorrow = nextDay(today);
+        final stop = await journal.addSchedule(p, 1200, 1, validFrom: today);
+        final move = await journal.addSchedule(p, 420, 1, validFrom: today);
+        await journal.skipOccurrence(OccurrenceRef(stop, today));
+        await journal.skipOccurrence(OccurrenceRef(move, today));
+        await journal.endSchedule(stop, today: today);
+        final change = await journal.updateSchedule(move, timeOfDay: 480, today: today);
+
+        final slots = ReminderSyncUseCase.slots(
+          schedules: await journal.schedulesFrom(today),
+          products: await journal.listProducts(),
+          showDetails: false,
         );
-        final hidden = ReminderSyncUseCase.slots(todaySchedules: schedules, products: products, showDetails: false);
-        expect(hidden.every((s) => s.detailText == null), isTrue);
+        expect([for (final s in slots) s.timeOfDayMinutes], [420, 480, 1200]);
+        expect(slots[0].entries.single.validTo, tomorrow, reason: '7:00 chỉ tới hết hôm nay');
+        expect(slots[1].entries.single, ReminderEntry(scheduleId: change.newScheduleId, validFrom: tomorrow));
+        expect(slots[2].entries.single.validTo, tomorrow, reason: 'lịch đã kết thúc: hết từ mai');
+        expect(ReminderSyncUseCase.handledIds(await journal.occurrencesOn(today)), [stop, move]..sort());
       });
     });
 
     test('đồng bộ: chưa đồng ý thì hủy hết; chưa có quyền thì không đổi; có quyền thì đặt khung', () async {
-      const slot = ScheduledReminderSlot(timeOfDayMinutes: 480, itemCount: 1, scheduleIds: [1]);
+      const slot = ScheduledReminderSlot(
+        timeOfDayMinutes: 480,
+        entries: [ReminderEntry(scheduleId: 1, validFrom: '2026-11-01')],
+      );
       final scheduler = FakeNotificationService()..syncedSlots = const [slot];
       final uc = ReminderSyncUseCase(scheduler);
       expect(await uc.sync(enabled: false, slots: const [slot]), isTrue);
