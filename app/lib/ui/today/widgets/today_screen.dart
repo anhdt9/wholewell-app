@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../platform/perf_probe.dart';
 import '../../../routing/app_router.dart';
 import '../../backup/widgets/pending_drive_delete_card.dart';
 import '../../common/common_widgets.dart';
@@ -99,6 +100,8 @@ class _TodayScreenState extends State<TodayScreen> {
     final vm = _vm;
     final r = vm.report;
     if (r == null) return const SizedBox.shrink();
+    // Mốc đo khởi động: khung hình đầu có thẻ nội dung thật (chỉ bản profile, chỉ một lần; rà soát P1-6).
+    PerfProbe.markTodayReadyAfterNextFrame();
     final l10n = AppLocalizations.of(context);
     final pack = vm.pack;
     final t = Theme.of(context).textTheme;

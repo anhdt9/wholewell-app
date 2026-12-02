@@ -1,6 +1,7 @@
 // Sửa theo rà soát chất lượng kỹ thuật 02/12/2026 (docs/quality-review-2026-12-02.md): các mục cần test màn.
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -42,7 +43,7 @@ void main() {
     final offset = todayScroll().pixels;
     expect(offset, greaterThan(0));
 
-    await state.setDay(DateTime.now().subtract(const Duration(days: 1)));
+    await state.setDay(clock.now().subtract(const Duration(days: 1)));
     await tester.pumpAndSettle();
     await tester.tap(_tab('Tôi'));
     await tester.pumpAndSettle();

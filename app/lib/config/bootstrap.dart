@@ -248,7 +248,7 @@ class AppBootstrap implements SessionLifecycle {
         onReady: () async {
           PerfProbe.mark('db_open');
           await _onJournalReady();
-          if (sessionRepository.stage == SessionStage.ready) PerfProbe.markTodayReadyAfterNextFrame();
+          // Mốc `today_ready` ghi ở TodayScreen khi lần đầu có báo cáo ngày (rà soát P1-6), không ghi ở đây.
         },
       );
     });
