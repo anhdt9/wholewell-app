@@ -91,6 +91,26 @@ void main() {
     expect(await backups.byId[_b.id]!.listBackups(), hasLength(1));
     expect((drive.pendingDelete, drive.needsReauth), (true, true));
     expect(await pending.pendingAccountId(), _a.id);
+    expect(await auth.currentUser(), isNull, reason: 'phiên B bị đăng xuất, không lệnh Drive nào chạy trên B');
+    expect(drive.account, isNull);
+  });
+
+  test('cờ cũ: phiên đổi sang tài khoản khác trong lúc hộp xác nhận mở thì không xóa', () async {
+    await pending.markPendingDelete();
+    auth.nextSignInAccount = _b;
+    final ask = await drive.resolvePendingDelete(interactiveSignIn: true);
+    expect((ask.status, ask.email), (PendingDeleteStatus.needsConfirm, _b.email));
+    // Phiên đổi sang A (vd. đăng nhập lại ở chỗ khác) trước khi người dùng bấm xác nhận cho B.
+    await auth.signOut();
+    auth.nextSignInAccount = _a;
+    await auth.signIn();
+
+    final out = await drive.confirmPendingDelete(confirm: true);
+    expect(out.status, PendingDeleteStatus.wrongAccount);
+    expect(backups.byId[_a.id]!.deleteAllCalls, 0);
+    expect(backups.byId[_b.id]!.deleteAllCalls, 0);
+    expect(await pending.hasPendingDelete(), isTrue);
+    expect(await auth.currentUser(), isNull);
   });
 
   test('cờ cũ không ghi tài khoản: đăng nhập hỏi xác nhận kèm email; hủy thì không xóa, xác nhận thì xóa', () async {
