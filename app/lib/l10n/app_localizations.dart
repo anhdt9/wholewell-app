@@ -2611,6 +2611,12 @@ abstract class AppLocalizations {
   /// **'{form} · nhãn {amount} → nguyên tố {elemental} {unit}'**
   String ingredientCompoundLine(String form, String amount, String elemental, String unit);
 
+  /// Thành phần: dòng folate µg DFE kèm lượng axit folic nhãn ghi trong ngoặc.
+  ///
+  /// In vi, this message translates to:
+  /// **'{detail} · trong đó axit folic {amount} µg'**
+  String ingredientFolicAcidPart(String detail, String amount);
+
   /// Thành phần: dạng kèm lượng.
   ///
   /// In vi, this message translates to:

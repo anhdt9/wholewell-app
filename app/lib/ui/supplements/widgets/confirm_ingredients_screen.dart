@@ -194,6 +194,8 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
             subtitle = l10n.ingredientWithForm(l10n.ingredientUnknownForm, subtitle);
           }
         }
+        final folic = _vm.folicAcidOf(l);
+        if (folic != null) subtitle = l10n.ingredientFolicAcidPart(subtitle, fmt(folic));
       }
     }
 

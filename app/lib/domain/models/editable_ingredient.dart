@@ -29,6 +29,10 @@ class EditableIngredient {
   /// qua bảng sửa dòng.
   bool groupsDiffer;
 
+  /// Dòng folate µg DFE: lượng axit folic (µg mỗi khẩu phần) nhãn ghi kèm; null khi nhãn không ghi. Bảng sửa dòng bỏ số
+  /// này khi người dùng đổi chất, đơn vị hay lượng.
+  double? folicAcidUg;
+
   EditableIngredient({
     this.nutrientId,
     this.freeName,
@@ -41,6 +45,7 @@ class EditableIngredient {
     this.needsCheck = false,
     this.ambiguousAmount = false,
     this.groupsDiffer = false,
+    this.folicAcidUg,
   });
 
   factory EditableIngredient.fromParsed(ParsedIngredientLine p) {
@@ -55,6 +60,7 @@ class EditableIngredient {
       confirmed: false,
       needsCheck: p.needsCheck,
       ambiguousAmount: p.ambiguousAmount,
+      folicAcidUg: p.folicAcidUg,
     );
   }
 
@@ -69,6 +75,7 @@ class EditableIngredient {
       isCompound: i.isCompound,
       origin: i.origin,
       confirmed: unit != null && i.confirmed,
+      folicAcidUg: i.folicAcidUg,
     );
   }
 }

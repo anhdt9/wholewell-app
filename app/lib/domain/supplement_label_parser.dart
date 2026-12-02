@@ -27,6 +27,10 @@ class ParsedIngredientLine {
   /// thập phân; người dùng phải kiểm qua bảng sửa dòng.
   final bool ambiguousAmount;
 
+  /// Dòng folate µg DFE: lượng axit folic (µg) nhãn ghi kèm trong ngoặc, vd. "Folate 1700 mcg DFE (1020 mcg folic
+  /// acid)"; null khi nhãn không ghi (tái kiểm 03/12/2026, A3).
+  final double? folicAcidUg;
+
   const ParsedIngredientLine({
     required this.rawLine,
     this.nutrientId,
@@ -37,20 +41,27 @@ class ParsedIngredientLine {
     this.compoundKind = CompoundKind.elemental,
     this.needsCheck = false,
     this.ambiguousAmount = false,
+    this.folicAcidUg,
   });
 
-  ParsedIngredientLine copyWith({String? form, CompoundKind? compoundKind, bool? needsCheck, bool? ambiguousAmount}) =>
-      ParsedIngredientLine(
-        rawLine: rawLine,
-        nutrientId: nutrientId,
-        freeName: freeName,
-        form: form ?? this.form,
-        amount: amount,
-        unit: unit,
-        compoundKind: compoundKind ?? this.compoundKind,
-        needsCheck: needsCheck ?? this.needsCheck,
-        ambiguousAmount: ambiguousAmount ?? this.ambiguousAmount,
-      );
+  ParsedIngredientLine copyWith({
+    String? form,
+    CompoundKind? compoundKind,
+    bool? needsCheck,
+    bool? ambiguousAmount,
+    double? folicAcidUg,
+  }) => ParsedIngredientLine(
+    rawLine: rawLine,
+    nutrientId: nutrientId,
+    freeName: freeName,
+    form: form ?? this.form,
+    amount: amount,
+    unit: unit,
+    compoundKind: compoundKind ?? this.compoundKind,
+    needsCheck: needsCheck ?? this.needsCheck,
+    ambiguousAmount: ambiguousAmount ?? this.ambiguousAmount,
+    folicAcidUg: folicAcidUg ?? this.folicAcidUg,
+  );
 }
 
 class ParsedLabelPackage {
@@ -288,6 +299,82 @@ class SupplementLabelParser {
     if (beta) return NutrientForm.betaCarotene;
     if (retinol) return NutrientForm.retinol;
     return NutrientForm.unknown;
+  }
+
+  static bool _hasVitAFormWord(String lower) => _vitAForm(lower) != NutrientForm.unknown || lower.contains('beta');
+
+  static final _chunkBreakRe = RegExp(r'[;,]\s+');
+
+  /// Tách [line] tại `;`/`, ` nằm ngoài ngoặc, kể cả trước số (khác [_splitOutsideParens]): mỗi cụm thường là một lượng
+  /// kèm chữ mô tả của nó, vd. "Beta-carotene 3000 mcg RAE" | "Retinyl palmitate 500 mcg RAE".
+  static List<String> _chunksOutsideParens(String line) {
+    final parts = <String>[];
+    var start = 0;
+    for (final m in _chunkBreakRe.allMatches(line)) {
+      final before = line.substring(0, m.start);
+      if ('('.allMatches(before).length > ')'.allMatches(before).length) continue;
+      parts.add(line.substring(start, m.start));
+      start = m.end;
+    }
+    parts.add(line.substring(start));
+    return _joinSameNutrient(parts);
+  }
+
+  /// Dạng vitamin A của lượng [amount] [unit] trên dòng nhãn [raw] (tái kiểm 03/12/2026, A2).
+  ///
+  /// Dòng có nhiều cụm, mỗi cụm một lượng (vd. "Beta-carotene 3000 mcg RAE, Retinyl palmitate 500 mcg RAE"): dạng theo
+  /// đúng cụm chứa lượng này, không theo cả dòng (cả dòng có hai dạng thì cả hai lượng thành chưa rõ, tính cả 3.500 µg
+  /// vào giới hạn). [context]: chữ dòng trước nêu vitamin A mà chưa có lượng (OCR ngắt dòng ngay sau
+  /// "retinyl palmitate,"), luôn xét cùng. Không tách được cụm riêng thì xét cả dòng như trước (thận trọng).
+  static String _vitAFormOf(String raw, String segmentLower, double amount, LabelUnit? unit, String context) {
+    final chunks = _chunksOutsideParens(raw);
+    final amountsPerChunk = [for (final c in chunks) _amountUnitRe.allMatches(c).toList()];
+    if (amountsPerChunk.every((ms) => ms.length <= 1)) {
+      final hits = [
+        for (var k = 0; k < chunks.length; k++)
+          if (amountsPerChunk[k].any((m) {
+            final a = _parseNumber(m.group(1)!);
+            return a != null && _sameAmount(a, amount) && _ocrUnit(m.group(2)!) == unit;
+          }))
+            chunks[k],
+      ];
+      if (hits.length == 1) {
+        final text = '$context ${hits.single.toLowerCase()}';
+        if (_hasVitAFormWord(text)) return _vitAForm(text);
+      }
+    }
+    return _vitAForm('$context $segmentLower ${raw.toLowerCase()}');
+  }
+
+  static final _parenGroupRe = RegExp(r'\(([^()]*)\)?');
+
+  /// Lượng axit folic (µg) ghi trong ngoặc của dòng folate trên dòng nhãn [raw], hoặc ở đầu dòng OCR sau [next] khi OCR
+  /// tách phần ngoặc sang dòng sau, vd. "(1020 mcg folic acid)", "(folic acid 1020 mcg)". Null khi không có.
+  static double? _folicAcidInParens(String raw, String? next) {
+    for (final text in [raw, if (next != null && next.trimLeft().startsWith('(')) next]) {
+      for (final g in _parenGroupRe.allMatches(text)) {
+        final inner = g.group(1)!;
+        if (!inner.toLowerCase().contains('folic')) continue;
+        final m = _amountUnitRe.firstMatch(inner);
+        final amount = m == null ? null : _parseNumber(m.group(1)!);
+        if (amount == null || amount <= 0) continue;
+        final ug = switch (_ocrUnit(m!.group(2)!)) {
+          LabelUnit.ug => amount,
+          LabelUnit.mg => amount * 1000,
+          _ => null,
+        };
+        if (ug != null) return ug;
+      }
+    }
+    return null;
+  }
+
+  /// Đoạn bắt đầu bằng phần ngoặc đã đóng trước số, vd. "(as retinyl palmitate) 500 mcg RAE": lượng nằm ngoài ngoặc là
+  /// một lượng mới của dạng ghi trong ngoặc, không phải ghi lại lượng của dòng trước.
+  static bool _quantityAfterParens(String line, RegExpMatch m) {
+    if (!line.startsWith('(')) return false;
+    final close = line.indexOf(')');
+    return close >= 0 && close < m.start;
   }
 
   static String? _matchNutrientId(String lower) {
@@ -531,7 +618,11 @@ class SupplementLabelParser {
       // phải thêm một dòng; dòng folate dạng chưa rõ đã tính phần giới hạn theo cách thận trọng.
       final restatesFolate =
           lineNutrient == 'folicAcid' && ingredients.isNotEmpty && ingredients.last.nutrientId == 'folate';
+      // "(as beta-carotene) 3000 mcg RAE, (as retinyl palmitate) 500 mcg RAE": phần ngoặc nêu dạng của lượng đứng sau
+      // nó, không ghi lại lượng trước; bỏ thì mất 500 µg retinol.
+      final separateVitA = lineNutrient == 'vitA' && _quantityAfterParens(line, m);
       if (line.startsWith('(') &&
+          !separateVitA &&
           lineNutrient != null &&
           ingredients.isNotEmpty &&
           (ingredients.last.nutrientId == lineNutrient || restatesFolate) &&
@@ -553,6 +644,10 @@ class SupplementLabelParser {
 
       String? matchedNid = lineNutrient;
       String combinedLine = line;
+      // Dòng trước nêu cùng chất mà chưa có lượng (OCR ngắt giữa thành phần): chữ đó mô tả dạng của lượng này.
+      final sameNutrientContext = lineNutrient != null && pendingNutrientId == lineNutrient && i - pendingIndex <= 3
+          ? contextBuffer.join(' ').toLowerCase()
+          : '';
       if (matchedNid == null && pendingNutrientId != null && i - pendingIndex <= 3) {
         matchedNid = pendingNutrientId;
         combinedLine = '${contextBuffer.join(' ')} $line';
@@ -576,12 +671,12 @@ class SupplementLabelParser {
           form = NutrientForm.natural2r;
         }
       } else if (matchedNid == 'vitA') {
-        // Xét cả dòng nhãn gốc: đoạn đã tách có thể chỉ còn một dạng (vd. "beta-carotene 5000 mcg" sau dấu phẩy).
-        form = _vitAForm('$lower ${rawLines[indexed[i].$2].toLowerCase()}');
+        form = _vitAFormOf(rawLines[indexed[i].$2], lower, amount, unit, sameNutrientContext);
       } else if (matchedNid == 'folicAcid') {
         form = NutrientForm.folicAcid;
       }
 
+      final rawIndex = indexed[i].$2;
       ingredients.add(
         ParsedIngredientLine(
           rawLine: combinedLine,
@@ -592,9 +687,12 @@ class SupplementLabelParser {
           unit: unit,
           compoundKind: compoundKind,
           ambiguousAmount: ambiguous,
+          folicAcidUg: matchedNid == 'folate' && unit == LabelUnit.ugDfe
+              ? _folicAcidInParens(rawLines[rawIndex], rawIndex + 1 < rawLines.length ? rawLines[rawIndex + 1] : null)
+              : null,
         ),
       );
-      lastAddedRaw = indexed[i].$2;
+      lastAddedRaw = rawIndex;
     }
 
     return ParsedLabelPackage(
@@ -751,12 +849,23 @@ class SupplementLabelParser {
       if (a.nutrientId == 'vitA') {
         // Dạng vitamin A theo chữ trên ảnh, không chỉ theo AI: AI bỏ sót một dạng (vd. chỉ nhận beta-caroten trong
         // "retinyl palmitate and beta-carotene") thì phần retinol mất khỏi giới hạn. Khác nhau thì là dạng chưa rõ.
+        // Bộ đọc chữ đọc cùng lượng thì lấy dạng của nó (theo đúng cụm chữ của lượng, kể cả dòng trước bị ngắt); không
+        // thì xét các dòng ảnh có lượng này, kèm dòng trước nêu vitamin A mà chưa có lượng.
         final sameParser = sameToken.where((p) => p.nutrientId == 'vitA').firstOrNull;
-        final forms = {
-          a.form,
-          _vitAForm({for (final t in onImage) ocrLines[t.$4]}.join(' ').toLowerCase()),
-          ?sameParser?.form,
-        };
+        final imageForm =
+            sameParser?.form ??
+            _vitAForm(
+              {
+                for (final t in onImage) ...[
+                  if (t.$4 > 0 &&
+                      _matchNutrientId(ocrLines[t.$4 - 1].toLowerCase()) == 'vitA' &&
+                      !_amountUnitRe.hasMatch(ocrLines[t.$4 - 1]))
+                    ocrLines[t.$4 - 1],
+                  ocrLines[t.$4],
+                ],
+              }.join(' ').toLowerCase(),
+            );
+        final forms = {a.form, imageForm};
         merged.add(
           a.copyWith(form: forms.length == 1 ? forms.single : NutrientForm.unknown, ambiguousAmount: ambiguous),
         );
@@ -767,7 +876,11 @@ class SupplementLabelParser {
             : classifyMineral(a.nutrientId, onImage.first.$3);
         merged.add(a.copyWith(form: form, compoundKind: kind, ambiguousAmount: ambiguous));
       } else {
-        final line = a.copyWith(ambiguousAmount: ambiguous);
+        // Folate µg DFE: giữ lượng axit folic bộ đọc chữ thấy trong ngoặc của cùng dòng (A3).
+        final folic = a.nutrientId == 'folate'
+            ? sameToken.where((p) => p.nutrientId == 'folate' && p.folicAcidUg != null).firstOrNull?.folicAcidUg
+            : null;
+        final line = a.copyWith(ambiguousAmount: ambiguous, folicAcidUg: folic);
         merged.add(line);
         if (restatesFolate) folicCandidates.add(line);
       }
@@ -835,7 +948,19 @@ class SupplementLabelParser {
         LabelUnit.mg => c.amount == null ? null : c.amount! * 1000,
         _ => null,
       };
-      if (ug != null && ug * 1.7 <= folateDfe * 1.05) merged.remove(c);
+      if (ug == null || ug * 1.7 > folateDfe * 1.05) continue;
+      merged.remove(c);
+      // Giữ đúng số axit folic trên nhãn ở dòng folate (tái kiểm 03/12/2026, A3): nhãn làm tròn, vd. 1700 µg DFE với
+      // 1020 µg axit folic, thì số suy ra từ DFE (1000 µg) thấp hơn số thật và bỏ sót cảnh báo.
+      final k = merged.indexWhere(
+        (l) =>
+            l.nutrientId == 'folate' &&
+            l.unit == LabelUnit.ugDfe &&
+            l.form == NutrientForm.unknown &&
+            !l.needsCheck &&
+            l.amount == folateDfe,
+      );
+      if (k >= 0 && (merged[k].folicAcidUg ?? 0) < ug) merged[k] = merged[k].copyWith(folicAcidUg: ug);
     }
   }
 

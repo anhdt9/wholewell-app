@@ -21,14 +21,14 @@ Set<String> _indexNames(Database db) => {
 };
 
 void main() {
-  test('CSDL mới ở lược đồ v4 có đủ index; truy vấn món gần đây dùng index (at, id)', () async {
+  test('CSDL mới có đủ index v4; truy vấn món gần đây dùng index (at, id)', () async {
     final dir = tempDir();
     final keys = FakeSecureKeyStore();
     final repo = await createdRepo(testOpener(dir, keys));
     await repo.close();
     final db = _raw(DbFiles(dir), keys);
     addTearDown(db.close);
-    expect(currentSchemaVersion, 4);
+    expect(currentSchemaVersion, 5);
     expect(_indexNames(db), containsAll(_indexes));
     final plan = db
         .select('EXPLAIN QUERY PLAN SELECT * FROM food_entries ORDER BY at DESC, id DESC LIMIT 20')
@@ -37,7 +37,7 @@ void main() {
     expect(plan, contains('food_entries_at'));
   });
 
-  test('CSDL v3 nâng lên v4: thêm index, dữ liệu giữ nguyên', () async {
+  test('CSDL v3 nâng lên bản mới nhất: thêm index, dữ liệu giữ nguyên', () async {
     final dir = tempDir();
     final keys = FakeSecureKeyStore();
     final o = testOpener(dir, keys);
@@ -50,6 +50,7 @@ void main() {
     for (final name in _indexes) {
       db.execute('DROP INDEX $name');
     }
+    db.execute('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
     db.execute('UPDATE meta SET schema_version = 3 WHERE id = 1');
     db.close();
 
@@ -59,7 +60,49 @@ void main() {
     final after = _raw(files, keys);
     addTearDown(after.close);
     expect(_indexNames(after), containsAll(_indexes));
-    expect(after.select('SELECT schema_version FROM meta').single.values.single, 4);
+    expect(after.select('SELECT schema_version FROM meta').single.values.single, currentSchemaVersion);
+  });
+
+  test('tái kiểm 03/12/2026, A3: CSDL v4 nâng lên v5 có cột axit folic, thành phần cũ giữ nguyên', () async {
+    final dir = tempDir();
+    final keys = FakeSecureKeyStore();
+    final o = testOpener(dir, keys);
+    final repo = await createdRepo(o);
+    final pid = await repo.addProduct('A', CountUnit.tablet, 1);
+    await repo.saveProductIngredients(pid, const [
+      IngredientDraft(
+        nutrientId: 'folate',
+        amountPerServing: 680,
+        unit: 'ug_DFE',
+        labelAmount: 680,
+        labelUnit: 'ugDfe',
+      ),
+    ]);
+    await repo.close();
+    final files = DbFiles(dir);
+    final db = _raw(files, keys);
+    db.execute('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    db.execute('UPDATE meta SET schema_version = 4 WHERE id = 1');
+    db.close();
+
+    final again = await reopened(o);
+    final old = (await again.productDetail(pid)).ingredients.single;
+    expect((old.labelAmount, old.folicAcidUg), (680.0, null));
+    await again.saveProductIngredients(pid, const [
+      IngredientDraft(
+        nutrientId: 'folate',
+        amountPerServing: 1700,
+        unit: 'ug_DFE',
+        labelAmount: 1700,
+        labelUnit: 'ugDfe',
+        folicAcidUg: 1020,
+      ),
+    ]);
+    expect((await again.productDetail(pid)).ingredients.single.folicAcidUg, 1020);
+    await again.close();
+    final after = _raw(files, keys);
+    addTearDown(after.close);
+    expect(after.select('SELECT schema_version FROM meta').single.values.single, 5);
   });
 
   test('danh sách sản phẩm: hộp đúng sản phẩm; sản phẩm đã lưu trữ chỉ khi xin', () async {

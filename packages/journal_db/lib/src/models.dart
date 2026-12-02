@@ -258,6 +258,9 @@ class IngredientDraft {
   final IngredientOrigin origin;
   final bool confirmed;
 
+  /// Dòng folate µg DFE: lượng axit folic (µg mỗi khẩu phần) nhãn ghi kèm; null khi nhãn không ghi.
+  final double? folicAcidUg;
+
   const IngredientDraft({
     this.nutrientId,
     this.freeName,
@@ -269,6 +272,7 @@ class IngredientDraft {
     this.isCompound = false,
     this.origin = IngredientOrigin.manual,
     this.confirmed = false,
+    this.folicAcidUg,
   });
 }
 
@@ -286,6 +290,9 @@ class ProductIngredient {
   final IngredientOrigin origin;
   final bool confirmed;
 
+  /// Dòng folate µg DFE: lượng axit folic (µg mỗi khẩu phần) nhãn ghi kèm; null khi nhãn không ghi.
+  final double? folicAcidUg;
+
   const ProductIngredient({
     required this.id,
     required this.productId,
@@ -299,6 +306,7 @@ class ProductIngredient {
     required this.isCompound,
     required this.origin,
     required this.confirmed,
+    this.folicAcidUg,
   });
 }
 

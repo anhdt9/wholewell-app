@@ -111,6 +111,7 @@ void main() {
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN has_lunch');
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN has_dinner');
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN reminder_show_details');
+    await repo.db.customStatement('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
     await repo.db.customStatement('UPDATE meta SET schema_version = 1');
     await repo.close();
 
@@ -137,6 +138,7 @@ void main() {
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN has_lunch');
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN has_dinner');
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN reminder_show_details');
+    await repo.db.customStatement('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
     await repo.db.customStatement('UPDATE meta SET schema_version = 2');
     await repo.close();
 
@@ -155,7 +157,7 @@ void main() {
     final keys = FakeSecureKeyStore();
     final o = testOpener(dir, keys);
     final repo = await createdRepo(o);
-    await repo.db.customStatement('UPDATE meta SET schema_version = 5');
+    await repo.db.customStatement('UPDATE meta SET schema_version = ${currentSchemaVersion + 1}');
     await repo.close();
     final before = DbFiles(dir).db.readAsBytesSync();
     expect(await o.open(), isA<NeedsUpdate>());

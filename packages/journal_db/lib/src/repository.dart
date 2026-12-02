@@ -807,6 +807,7 @@ class InMemoryJournalRepository implements JournalRepository {
           isCompound: item.isCompound,
           origin: item.origin,
           confirmed: item.confirmed,
+          folicAcidUg: item.folicAcidUg,
         ),
       );
     }

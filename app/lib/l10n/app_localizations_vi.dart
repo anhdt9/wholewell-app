@@ -1419,6 +1419,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String ingredientFolicAcidPart(String detail, String amount) {
+    return '$detail · trong đó axit folic $amount µg';
+  }
+
+  @override
   String ingredientWithForm(String form, String detail) {
     return '$form · $detail';
   }

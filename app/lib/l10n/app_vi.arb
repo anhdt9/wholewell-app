@@ -2155,6 +2155,18 @@
       }
     }
   },
+  "ingredientFolicAcidPart": "{detail} · trong đó axit folic {amount} µg",
+  "@ingredientFolicAcidPart": {
+    "description": "Thành phần: dòng folate µg DFE kèm lượng axit folic nhãn ghi trong ngoặc.",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ingredientWithForm": "{form} · {detail}",
   "@ingredientWithForm": {
     "description": "Thành phần: dạng kèm lượng.",
