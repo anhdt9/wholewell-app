@@ -1,6 +1,7 @@
 // Sửa lỗi kiểm toán 02/12/2026, phần C (docs/specs/audit-fixes-2026-12.md): an toàn tệp nhật ký và sao lưu. Bị ngắt
 // giả lập ở từng bước bằng cách dựng đúng tệp còn lại sau bước đó.
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:journal_db/journal_db.dart';
@@ -153,6 +154,82 @@ void main() {
       final files = DbFiles(dir);
       expect(files.previous.existsSync(), isFalse);
       expect(files.backupRestoreTempFiles().where((f) => f.existsSync()), isEmpty);
+    });
+
+    group('tái kiểm 2462660: bị ngắt giữa lúc khôi phục, lần khởi động sau tự mở được dữ liệu', () {
+      /// CSDL cũ (`hide = true`, khóa riêng) ở [dir] và bản khôi phục (`hide = false`) đã mã hóa bằng khóa mới, đặt ở
+      /// `restore-ready`; kho khóa đã đổi sang khóa mới (nhánh khôi phục tạo khóa mới).
+      Future<(DbOpener, DbFiles)> readyWithNewKey(Directory dir) async {
+        final keys = FakeSecureKeyStore();
+        await _dbWith(testOpener(dir, keys), hide: true);
+        final otherDir = tempDir();
+        final newKeys = FakeSecureKeyStore();
+        await _dbWith(testOpener(otherDir, newKeys), hide: false);
+        final files = DbFiles(dir);
+        DbFiles(otherDir).db.copySync(files.restoreReady.path);
+        files.restoreTmp.writeAsBytesSync([1, 2, 3]); // bản tạm chữ rõ còn sót: phải bị xóa
+        keys.key = newKeys.key;
+        return (testOpener(dir, keys), files);
+      }
+
+      test('đổi khóa, ngắt sau khi bản khôi phục đã mã hóa bằng khóa mới, trước khi thay: mở bản khôi phục', () async {
+        final dir = tempDir();
+        final (o, files) = await readyWithNewKey(dir);
+        final r = await reopened(o);
+        expect(await r.loadHideCalories(), isFalse, reason: 'bản khôi phục');
+        expect([files.restoreReady, files.restoreTmp, files.previous].where((f) => f.existsSync()), isEmpty);
+      });
+
+      test('đổi khóa, ngắt giữa hai lần đổi tên (CSDL cũ đã thành .old): mở bản khôi phục', () async {
+        final dir = tempDir();
+        final (o, files) = await readyWithNewKey(dir);
+        files.db.renameSync(files.previous.path);
+        final r = await reopened(o);
+        expect(await r.loadHideCalories(), isFalse);
+        expect([files.restoreReady, files.previous].where((f) => f.existsSync()), isEmpty);
+      });
+
+      test(
+        'giữ khóa, bản mới đã vào tên chính, cần nâng lược đồ và nâng lỗi: mở lại CSDL cũ, hai lần đều được',
+        () async {
+          final dir = tempDir();
+          final keys = FakeSecureKeyStore();
+          final files = DbFiles(dir);
+          // Bản sao lưu ở lược đồ hiện tại, cùng khóa (`hide = false`).
+          await _dbWith(testOpener(dir, keys), hide: false);
+          final backupCopy = File('${dir.path}/backup-copy.db');
+          files.db.copySync(backupCopy.path);
+          // CSDL trên máy đã nâng lên lược đồ mới, `hide = true`.
+          final upgraded = await reopened(
+            testOpener(
+              dir,
+              keys,
+              schemaVersion: currentSchemaVersion + 1,
+              migrations: {currentSchemaVersion: (db) => db.execute('CREATE TABLE extra (x)')},
+            ),
+          );
+          await upgraded.saveHideCalories(true);
+          await upgraded.close();
+          // Trạng thái khi bị ngắt: CSDL cũ là `.old`, bản khôi phục ở tên chính và bản sao trước khi nâng lỗi.
+          files.db.renameSync(files.previous.path);
+          backupCopy.copySync(files.db.path);
+          backupCopy.renameSync(files.preMigrationCopy(currentSchemaVersion).path);
+
+          final o = testOpener(
+            dir,
+            keys,
+            schemaVersion: currentSchemaVersion + 1,
+            migrations: {currentSchemaVersion: (db) => db.execute('KHÔNG PHẢI SQL')},
+          );
+          for (var i = 0; i < 2; i++) {
+            final r = await reopened(o);
+            expect(await r.loadHideCalories(), isTrue, reason: 'CSDL cũ, lần mở ${i + 1}');
+            await r.close();
+          }
+          expect(files.previous.existsSync(), isFalse);
+          expect([...files.preMigrationCopies(), ...files.preMigrationTempCopies()], isEmpty);
+        },
+      );
     });
 
     test('khôi phục thành công: dùng bản mới, không còn CSDL cũ hay tệp tạm', () async {

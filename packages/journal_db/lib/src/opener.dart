@@ -157,7 +157,22 @@ class DbOpener {
        now = now ?? (() => clock.now());
 
   /// Mở app (luồng 2). Chỉ gọi khi giao diện đã hiện; mã chạy nền không gọi.
+  ///
+  /// Còn CSDL cũ của lần khôi phục chưa xong ([DbFiles.previous]) mà bản khôi phục không mở được (hỏng, cần nâng lược
+  /// đồ mà nâng lỗi): bỏ bản khôi phục, trả CSDL cũ về rồi mở lại. CSDL cũ chỉ bị xóa khi bản mới đã mở và đọc được.
   Future<OpenOutcome> open() async {
+    final first = await _openGuarded();
+    if (first is! CannotOpen && first is! NeedsUpdate && first is! InstallBroken) return first;
+    if (!files.previous.existsSync()) return first;
+    try {
+      _discardRestored();
+    } on FileSystemException catch (e) {
+      return _isDiskFull(e) ? const LowStorage() : first;
+    }
+    return _openGuarded();
+  }
+
+  Future<OpenOutcome> _openGuarded() async {
     try {
       return await _open();
     } on Object {
@@ -177,6 +192,9 @@ class DbOpener {
     for (final f in files.preMigrationTempCopies()) {
       DbFiles.deleteIfExists(f);
     }
+    // Bản khôi phục đã mã hóa xong bằng khóa hiện tại nhưng chưa kịp thay vào (khóa có thể đã đổi): thay nốt.
+    final finished = _finishReadyRestore();
+    if (finished != null) return finished;
     // Bị ngắt giữa lúc thay tệp khi khôi phục (CSDL cũ đã đổi tên, bản mới chưa vào): trả CSDL cũ về.
     final previousBack = _restorePreviousIfMissing();
     if (previousBack != null) return previousBack;
@@ -371,6 +389,25 @@ class DbOpener {
     _movePreviousBack();
   }
 
+  /// Còn [DbFiles.restoreReady]: thay vào tên chính (CSDL hiện có thành [DbFiles.previous]). Null khi không có gì cần làm
+  /// hoặc đã thay xong.
+  OpenOutcome? _finishReadyRestore() {
+    if (!files.restoreReady.existsSync()) return null;
+    try {
+      if (!files.db.existsSync() && files.previous.existsSync()) {
+        // Bị ngắt giữa hai lần đổi tên của [_swapInRestored]: CSDL cũ đã thành bản `.old`.
+        DbFiles.deleteIfExists(files.wal);
+        DbFiles.deleteIfExists(files.shm);
+        files.restoreReady.renameSync(files.db.path);
+      } else {
+        _swapInRestored();
+      }
+    } on FileSystemException catch (e) {
+      return _isDiskFull(e) ? const LowStorage() : const CannotOpen();
+    }
+    return null;
+  }
+
   /// Thiếu CSDL chính mà còn CSDL cũ của lần khôi phục bị ngắt: trả về tên chính. Null khi không có gì cần làm.
   OpenOutcome? _restorePreviousIfMissing() {
     if (files.db.existsSync() || !files.previous.existsSync()) return null;
@@ -382,8 +419,8 @@ class DbOpener {
     return null;
   }
 
-  /// Thay CSDL bằng bản khôi phục (đã mã hóa ở [DbFiles.restoreTmp]) mà luôn còn ít nhất một CSDL: đổi tên CSDL cũ thành
-  /// [DbFiles.previous] trước, rồi mới đổi tên bản mới vào.
+  /// Thay CSDL bằng bản khôi phục (đã mã hóa ở [DbFiles.restoreReady]) mà luôn còn ít nhất một CSDL: đổi tên CSDL cũ
+  /// thành [DbFiles.previous] trước, rồi mới đổi tên bản mới vào.
   void _swapInRestored() {
     for (final f in files.preMigrationCopies()) {
       DbFiles.deleteIfExists(f);
@@ -397,7 +434,7 @@ class DbOpener {
       DbFiles.deleteIfExists(files.wal);
       DbFiles.deleteIfExists(files.shm);
     }
-    files.restoreTmp.renameSync(files.db.path);
+    files.restoreReady.renameSync(files.db.path);
   }
 
   /// Tạo bản sao lưu `.wwbackup` đã mã hóa Argon2id + ChaCha20-Poly1305.
@@ -447,6 +484,7 @@ class DbOpener {
   }) async {
     files.dir.createSync(recursive: true);
     _deleteBackupRestoreTempFiles();
+    DbFiles.deleteIfExists(files.restoreReady);
 
     late final DecryptedBackupSnapshot dec;
     try {
@@ -486,6 +524,8 @@ class DbOpener {
       Future<RestoreFailed> failed(OpenOutcome reason) async {
         if (!closedOpenRepository) return RestoreFailed(reason);
         try {
+          // Khóa không đổi ở nhánh này: bỏ bản khôi phục chưa thay vào để lần mở sau không thay nốt.
+          DbFiles.deleteIfExists(files.restoreReady);
           if (files.previous.existsSync()) _discardRestored();
         } on FileSystemException {
           // Để lần mở sau thử lại (_restorePreviousIfMissing).
@@ -521,9 +561,12 @@ class DbOpener {
           DbFiles.deleteIfExists(files.wipeMarker);
         }
 
+        // Bản tạm đã mã hóa và kiểm xong: từ đây lần mở sau (kể cả khi bị ngắt) thay nốt bản này vào.
+        files.restoreTmp.renameSync(files.restoreReady.path);
         _swapInRestored();
         _deleteBackupRestoreTempFiles();
-        final opened = await open();
+        // Mở không tự quay về CSDL cũ ở đây: lỗi thì nhánh dưới trả CSDL cũ về và báo khôi phục thất bại.
+        final opened = await _openGuarded();
         // Chỉ báo thành công khi mở được bản mới; không thì trả CSDL cũ về (không xóa dữ liệu nào).
         if (opened is Opened) return RestoreSucceeded(opened);
         if (files.previous.existsSync()) _discardRestored();

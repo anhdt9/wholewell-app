@@ -54,6 +54,8 @@ Sửa mọi lỗi kiểm toán còn mở trước khi thử với người ngoà
    - Lúc mở app: thiếu `wholewell.db` mà còn `.old` thì trả `.old` về (trước bước dọn tệp tạm).
    - Nhánh không có CSDL mở (Chào mừng, mất khóa…): tạo khóa mới chỉ sau khi tệp tạm hợp lệ (như hiện nay); bị ngắt giữa chừng thì lần mở sau vẫn có ít nhất một tệp và không tự xóa.
    - **Chỉ báo thành công khi mở được bản mới:** `open()` không trả `Opened` thì trả `RestoreFailed(kết quả mở)`.
+   - (Tái kiểm `2462660`) Bản tạm đã mã hóa và kiểm xong thì đổi tên thành `wholewell.db.restore-ready` rồi mới thay vào; lúc mở app còn `restore-ready` thì thay nốt (khóa trong kho có thể đã là khóa mới). Bị ngắt khi tệp tạm chưa thành `restore-ready` thì bản tạm bị xóa như cũ.
+   - (Tái kiểm `2462660`) Lúc mở app còn `.old` mà bản ở tên chính không mở được (không đọc được, cần nâng lược đồ mà nâng lỗi, hỏng mã hóa): bỏ bản đó cùng bản sao `.pre-vN` của nó, trả `.old` về rồi mở lại. `.old` chỉ bị xóa khi bản ở tên chính đã mở và đọc được.
 3. **Tệp SQLite chưa mã hóa:** bước ghi tệp tạm và kiểm tệp nằm trong cùng `try/finally` xóa tệp tạm; mọi đường trả về lỗi đều không còn tệp rõ.
 4. **Giới hạn tài nguyên khi nhập tệp:** trước khi dẫn xuất khóa, kiểm tham số Argon2 trong khoảng cho phép (`memoryKiB` ≤ 262.144 tức 256 MiB, `iterations` ≤ 10, `parallelism` ≤ 4; bản sao lưu đã phát hành dùng 19.456 / 2 / 1). Giải nén theo luồng, dừng khi quá 512 MiB.
 5. **Một thao tác người dùng là một giao dịch:** `JournalRepository.transaction<T>(Future<T> Function() action)` (drift: `db.transaction`; bản bộ nhớ: chạy thẳng). Dùng cho: thêm sản phẩm + thành phần + hộp; lưu món dùng lại + thêm món vào nhật ký; các đường ghi nhiều bước khác do test kiểm toán liệt kê.
