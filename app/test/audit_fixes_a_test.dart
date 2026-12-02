@@ -40,6 +40,7 @@ Future<List<IntakeLine>> _savedDoseLines(List<EditableIngredient> lines) async {
         isCompound: l.isCompound,
         origin: l.origin,
         confirmed: true,
+        folicAcidUg: l.folicAcidUg,
       ),
   ]);
   final detail = await journal.productDetail(pid);
@@ -200,6 +201,46 @@ void main() {
       expect(_sum(ai, 'retinol'), closeTo(5000, 1e-9));
     });
 
+    test('tái kiểm 03/12/2026: OCR ngắt dòng ngay sau "retinyl palmitate,": OCR và AI vẫn tính 5.000 µg', () async {
+      for (final ocr in [
+        ['Vitamin A (as retinyl palmitate,', 'beta-carotene) 5000 mcg RAE'],
+        ['Vitamin A as retinyl palmitate,', 'beta-carotene 5000 mcg RAE'],
+      ]) {
+        final parsed = await _savedDoseLines([
+          for (final p in SupplementLabelParser.parseLines(ocr)) EditableIngredient.fromParsed(p),
+        ]);
+        expect(_sum(parsed, 'retinol'), closeTo(5000, 1e-9), reason: '$ocr');
+        final ai = await _fromAi(ocr, [
+          {'name': 'Vitamin A', 'amount': 5000, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
+        ]);
+        expect(_sum(ai, 'retinol'), closeTo(5000, 1e-9), reason: 'AI $ocr');
+      }
+    });
+
+    test('tái kiểm 03/12/2026: hai lượng ghi riêng trên một dòng: chỉ 500 µg retinyl tính vào giới hạn', () async {
+      for (final ocr in [
+        'Vitamin A as beta-carotene 3000 mcg RAE, as retinyl palmitate 500 mcg RAE',
+        'Beta-carotene 3000 mcg RAE, Retinyl palmitate 500 mcg RAE',
+        'Vitamin A 3000 mcg RAE as beta-carotene, 500 mcg RAE as retinyl palmitate',
+        'Vitamin A (as beta-carotene) 3000 mcg RAE, (as retinyl palmitate) 500 mcg RAE',
+      ]) {
+        final lines = await _fromLabel(ocr);
+        expect(_sum(lines, 'retinol'), closeTo(500, 1e-9), reason: ocr);
+        expect(_sum(lines, 'vitA'), closeTo(3500, 1e-9), reason: ocr);
+        final ai = await _fromAi(
+          [ocr],
+          [
+            {'name': 'Vitamin A', 'amount': 3000, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
+            {'name': 'Vitamin A', 'amount': 500, 'unit': 'mcg RAE', 'form': 'retinyl palmitate'},
+          ],
+        );
+        expect(_sum(ai, 'retinol'), closeTo(500, 1e-9), reason: 'AI $ocr');
+      }
+      // Không tách được lượng nào thuộc dạng nào: vẫn tính thận trọng (không bao giờ ít hơn phần retinyl).
+      final mixed = await _fromLabel('Vitamin A 3000 mcg RAE (as beta-carotene) 500 mcg RAE (as retinyl palmitate)');
+      expect(_sum(mixed, 'retinol'), greaterThanOrEqualTo(500));
+    });
+
     test('nhánh AI: hỗn hợp cũng là dạng chưa rõ', () {
       final ai = SupplementLabelParser.parseAiJson(
         '{"ingredients":[{"name":"Vitamin A","amount":5000,"unit":"mcg RAE", '
@@ -267,6 +308,76 @@ void main() {
         ],
       );
       expect(separate, hasLength(2));
+    },
+  );
+
+  test(
+    'A3 tái kiểm 03/12/2026: nhãn làm tròn (1700 µg DFE, 1020 µg axit folic): lưu đúng 1.020 µg, một dòng',
+    () async {
+      for (final ocr in [
+        ['Folate 1700 mcg DFE (1020 mcg folic acid)'],
+        ['Folate 1700 mcg DFE (folic acid 1020 mcg)'],
+        ['Folate 1700 mcg DFE (1.02 mg folic acid)'],
+        ['Folate 1700 mcg DFE', '(1020 mcg folic acid)'],
+      ]) {
+        final parsed = SupplementLabelParser.parseLines(ocr);
+        expect(parsed.single.folicAcidUg, closeTo(1020, 1e-9), reason: '$ocr');
+        final saved = await _savedDoseLines([for (final p in parsed) EditableIngredient.fromParsed(p)]);
+        expect(saved, hasLength(1), reason: '$ocr');
+        expect(_sum(saved, 'folate'), closeTo(1700, 1e-9), reason: '$ocr');
+        expect(_sum(saved, 'folicAcid'), closeTo(1020, 1e-9), reason: '$ocr');
+        // AI trả cả hai, hoặc bỏ lượng axit folic: vẫn một dòng, 1.020 µg.
+        for (final ai in [
+          [
+            {'name': 'Folate', 'amount': 1700, 'unit': 'mcg DFE'},
+            if (ocr.first.contains('1.02 mg'))
+              {'name': 'Folic acid', 'amount': 1.02, 'unit': 'mg'}
+            else
+              {'name': 'Folic acid', 'amount': 1020, 'unit': 'mcg'},
+          ],
+          [
+            {'name': 'Folate', 'amount': 1700, 'unit': 'mcg DFE'},
+          ],
+        ]) {
+          final lines = await _fromAi(ocr, ai);
+          expect(lines, hasLength(1), reason: 'AI $ocr ${ai.length}');
+          expect(_sum(lines, 'folicAcid'), closeTo(1020, 1e-9), reason: 'AI $ocr ${ai.length}');
+        }
+      }
+      // Lượng vượt giới hạn 1.000 µg của người lớn: có cờ vượt.
+      final p = testPack;
+      final lines = await _fromLabel('Folate 1700 mcg DFE (1020 mcg folic acid)');
+      final flags = UnitConverter(p).convertIntakeLine(
+        const IntakeLineInput(
+          nutrientId: 'folate',
+          source: IntakeSource.supplement,
+          form: NutrientForm.unknown,
+          amount: 1700,
+          unit: LabelUnit.ugDfe,
+          secondaryFolicAcidUg: 1020,
+        ),
+      );
+      expect(flags.amounts['folicAcid'], _sum(lines, 'folicAcid'));
+      // Lưu rồi mở lại để sửa: còn số axit folic; đổi lượng thì bỏ (bảng sửa dòng).
+      final journal = InMemoryJournalRepository();
+      final pid = await journal.addProduct('Thử', CountUnit.tablet, 1);
+      final draft = SupplementIngredientHelper.toDraft(
+        testPack,
+        nutrientId: 'folate',
+        freeName: null,
+        form: NutrientForm.unknown,
+        labelAmount: 1700,
+        labelUnit: LabelUnit.ugDfe,
+        isCompound: false,
+        origin: IngredientOrigin.ocr,
+        confirmed: true,
+        folicAcidUg: 1020,
+      );
+      await journal.saveProductIngredients(pid, [draft]);
+      final again = EditableIngredient.fromSaved((await journal.productDetail(pid)).ingredients.single);
+      expect(again.folicAcidUg, 1020);
+      // Đổi sang µg axit folic thì số kèm không còn ý nghĩa.
+      expect(SupplementIngredientHelper.folicAcidFor('folate', LabelUnit.ug, 1020), isNull);
     },
   );
 

@@ -40,8 +40,9 @@ class DataStatusScreen extends StatelessWidget {
     };
     return Scaffold(
       body: SafeArea(
+        // Cuộn khi màn thấp (chữ lớn, bàn phím của hộp thoại Bắt đầu lại; kiểm giao diện 03/12/2026).
         child: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: status == DataStatus.loading
                 ? const CircularProgressIndicator()
@@ -86,12 +87,16 @@ class _StartOverDialogState extends State<_StartOverDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Cuộn khi bàn phím mở ở chữ lớn; Hủy luôn ở dưới (kiểm giao diện 03/12/2026, luồng 3).
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.dataStatusStartOverTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.dataStatusStartOverBody),
+          const SizedBox(height: 8),
           TextField(controller: _text, autofocus: true, onChanged: (_) => setState(() {})),
         ],
       ),

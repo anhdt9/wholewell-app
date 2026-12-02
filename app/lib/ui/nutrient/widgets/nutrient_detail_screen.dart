@@ -382,20 +382,27 @@ class _SevenDayChartCard extends StatelessWidget {
                       format(values[i].amount),
                       unit,
                     ),
-                    child: Column(
-                      children: [
-                        Text(
-                          l10n.nutrientDayLabel(values[i].day.day, values[i].day.month),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tabularNumberStyle(
-                            t.labelSmall?.copyWith(
-                              fontWeight: i == values.length - 1 ? FontWeight.w600 : FontWeight.w400,
-                              color: i == values.length - 1 ? cs.onSurface : cs.onSurfaceVariant,
-                            ),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final style = tabularNumberStyle(
+                          t.labelSmall?.copyWith(
+                            fontWeight: i == values.length - 1 ? FontWeight.w600 : FontWeight.w400,
+                            color: i == values.length - 1 ? cs.onSurface : cs.onSurfaceVariant,
                           ),
-                        ),
-                      ],
+                        );
+                        final full = l10n.nutrientDayLabel(values[i].day.day, values[i].day.month);
+                        final fullWidth = (TextPainter(
+                          text: TextSpan(text: full, style: style),
+                          textScaler: MediaQuery.textScalerOf(context),
+                          textDirection: Directionality.of(context),
+                        )..layout()).width;
+                        // Chữ lớn không đủ chỗ cho "29/11" trên một dòng: ngày ở dòng trên, tháng ở dòng dưới, đọc đủ
+                        // từng cột (kiểm giao diện 03/12/2026: 7/7 nhãn bị rút thành "2…").
+                        final text = fullWidth <= constraints.maxWidth
+                            ? full
+                            : '${values[i].day.day}\n/${values[i].day.month}';
+                        return Text(text, textAlign: TextAlign.center, softWrap: false, style: style);
+                      },
                     ),
                   ),
                 ),

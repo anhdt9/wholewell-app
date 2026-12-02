@@ -224,6 +224,15 @@ class _DaySwitcherPill extends StatelessWidget {
     return l10n.homeDayOther(day.day, day.month, '${day.year}');
   }
 
+  /// Nhãn ngắn khi chữ lớn không đủ chỗ cho nhãn đầy đủ: "Hôm nay", "Hôm qua", "3/12".
+  String _shortPillLabel(AppLocalizations l10n) {
+    final now = clock.now();
+    final diff = DateTime(now.year, now.month, now.day).difference(DateTime(day.year, day.month, day.day)).inDays;
+    if (diff == 0) return l10n.homeDayTodayShort;
+    if (diff == 1) return l10n.homeDayYesterdayShort;
+    return l10n.homeDayOtherShort(day.day, day.month);
+  }
+
   @override
   Widget build(BuildContext context) {
     final ww = context.wwColors;
@@ -259,17 +268,38 @@ class _DaySwitcherPill extends StatelessWidget {
                   constraints: const BoxConstraints(minHeight: 48),
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    _pillLabel(l10n),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    // Hôm nay: chữ đậm, màu thường; ngày khác: chữ thường, mờ (ui-fixes-batch-1, mục 7).
-                    style: tabularNumberStyle(
-                      t.labelLarge?.copyWith(
-                        color: isToday ? cs.onSurface : cs.onSurfaceVariant,
-                        fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
-                      ),
-                    ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Hôm nay: chữ đậm, màu thường; ngày khác: chữ thường, mờ (ui-fixes-batch-1, mục 7).
+                      final style = tabularNumberStyle(
+                        t.labelLarge?.copyWith(
+                          color: isToday ? cs.onSurface : cs.onSurfaceVariant,
+                          fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
+                        ),
+                      );
+                      final full = _pillLabel(l10n);
+                      final scaler = MediaQuery.textScalerOf(context);
+                      final fits =
+                          scaler.scale(1) < 1.3 ||
+                          (TextPainter(
+                                text: TextSpan(text: full, style: style),
+                                textScaler: scaler,
+                                textDirection: Directionality.of(context),
+                              )..layout()).width <=
+                              constraints.maxWidth;
+                      // Chữ lớn (từ 130%) không đủ chỗ: nhãn ngắn đọc trọn ("Hôm nay") thay cho "Hôm nay, 3…"; trình đọc màn hình
+                      // vẫn đọc ngày đầy đủ (kiểm giao diện 03/12/2026).
+                      return Semantics(
+                        label: full,
+                        excludeSemantics: true,
+                        child: Text(
+                          fits ? full : _shortPillLabel(l10n),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: style,
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),

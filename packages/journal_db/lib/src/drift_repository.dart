@@ -929,6 +929,7 @@ class DriftJournalRepository implements JournalRepository {
     isCompound: (r['is_compound'] as int? ?? 0) != 0,
     origin: IngredientOrigin.values.byName(r['origin']! as String),
     confirmed: (r['confirmed'] as int? ?? 0) != 0,
+    folicAcidUg: r['folic_acid_ug'] == null ? null : _d(r['folic_acid_ug']),
   );
 
   @override
@@ -992,8 +993,9 @@ class DriftJournalRepository implements JournalRepository {
       for (final item in items) {
         await _insert(
           'INSERT INTO ingredients '
-          '(product_id, nutrient_id, free_name, form, amount_per_serving, unit, label_amount, label_unit, is_compound, origin, confirmed) '
-          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          '(product_id, nutrient_id, free_name, form, amount_per_serving, unit, label_amount, label_unit, is_compound, origin, '
+          'confirmed, folic_acid_ug) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
           [
             productId,
             item.nutrientId,
@@ -1006,6 +1008,7 @@ class DriftJournalRepository implements JournalRepository {
             item.isCompound ? 1 : 0,
             item.origin.name,
             item.confirmed ? 1 : 0,
+            item.folicAcidUg,
           ],
         );
       }

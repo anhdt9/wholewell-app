@@ -48,7 +48,7 @@ class TodayAlertsBell extends StatelessWidget {
           isLabelVisible: count > 0,
           label: Text('$count'),
           backgroundColor: hasUl ? ww.danger : ww.warningBorder,
-          textColor: hasUl ? const Color(0xFFFFFFFF) : ww.onWarningContainer,
+          textColor: hasUl ? ww.onDanger : ww.onWarningBorder,
           child: const Icon(LucideIcons.bell),
         ),
       ),

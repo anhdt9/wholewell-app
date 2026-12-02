@@ -796,31 +796,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get labelUsed => 'Bạn đã dùng';
 
   @override
-  String get labelEnergy => 'Năng lượng (kcal)';
+  String get labelEnergy => 'Năng lượng';
 
   @override
-  String get labelProtein => 'Đạm (g)';
+  String get labelProtein => 'Đạm';
 
   @override
-  String get labelFat => 'Béo (g)';
+  String get labelFat => 'Béo';
 
   @override
-  String get labelCarb => 'Carb (g)';
+  String get labelCarb => 'Carb';
 
   @override
-  String get labelFiber => 'Chất xơ (g)';
+  String get labelFiber => 'Chất xơ';
 
   @override
-  String get labelTotalSugar => 'Đường (tổng) (g)';
+  String get labelTotalSugar => 'Đường tổng';
 
   @override
-  String get labelAddedSugar => 'Đường bổ sung (g)';
+  String get labelAddedSugar => 'Đường bổ sung';
 
   @override
   String get labelAddedSugarHelp => 'Chỉ nhập nếu nhãn ghi riêng; bỏ trống nếu chỉ ghi đường tổng (nhập 0 nếu là 0 g).';
 
   @override
-  String get labelSodium => 'Natri (mg)';
+  String get labelSodium => 'Natri';
 
   @override
   String get labelOtherMicros => 'Vi chất khác trên nhãn';
@@ -1416,6 +1416,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String ingredientCompoundLine(String form, String amount, String elemental, String unit) {
     return '$form · nhãn $amount → nguyên tố $elemental $unit';
+  }
+
+  @override
+  String ingredientFolicAcidPart(String detail, String amount) {
+    return '$detail · trong đó axit folic $amount µg';
   }
 
   @override
@@ -2046,6 +2051,17 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String homeDayYesterday(int day, int month) {
     return 'Hôm qua, $day/$month';
+  }
+
+  @override
+  String get homeDayTodayShort => 'Hôm nay';
+
+  @override
+  String get homeDayYesterdayShort => 'Hôm qua';
+
+  @override
+  String homeDayOtherShort(int day, int month) {
+    return '$day/$month';
   }
 
   @override

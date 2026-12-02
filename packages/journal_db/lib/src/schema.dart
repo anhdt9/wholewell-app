@@ -8,7 +8,7 @@ library;
 import 'package:sqlite3/sqlite3.dart' show Database;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 4;
+const currentSchemaVersion = 5;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -31,7 +31,14 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       db.execute(sql);
     }
   },
+  4: (db) => db.execute(ingredientsFolicAcidColumn),
 };
+
+/// Lượng axit folic (µg mỗi khẩu phần) nhãn ghi kèm dòng folate µg DFE, vd. "Folate 1700 mcg DFE (1020 mcg folic acid)"
+/// (v5; tái kiểm 03/12/2026, A3): phần tính giới hạn lấy đúng số này thay cho số suy ra từ DFE (làm tròn trên nhãn có
+/// thể làm số suy ra thấp hơn). Null khi nhãn không ghi.
+const ingredientsFolicAcidColumn =
+    'ALTER TABLE ingredients ADD COLUMN folic_acid_ug REAL CHECK (folic_acid_ug IS NULL OR folic_acid_ug >= 0)';
 
 /// Index cho các truy vấn nóng (v4; rà soát chất lượng 02/12/2026, P2-6): món gần đây, lần uống nước gần nhất, lần
 /// uống theo ngày, lịch còn hiệu lực.
@@ -42,7 +49,7 @@ const hotQueryIndexes = <String>[
   'CREATE INDEX IF NOT EXISTS schedules_valid ON schedules (valid_to, valid_from)',
 ];
 
-/// Các câu tạo lược đồ mới nhất (v4), chạy trong một giao dịch khi tạo CSDL mới.
+/// Các câu tạo lược đồ mới nhất (v5), chạy trong một giao dịch khi tạo CSDL mới.
 List<String> get schemaCurrent => [
   ...schemaV1.map((s) {
     if (s.contains('CREATE TABLE products (')) {
@@ -80,6 +87,7 @@ CREATE TABLE settings (
   }),
   'CREATE INDEX IF NOT EXISTS idx_products_barcode ON products (barcode) WHERE barcode IS NOT NULL',
   ...hotQueryIndexes,
+  ingredientsFolicAcidColumn,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

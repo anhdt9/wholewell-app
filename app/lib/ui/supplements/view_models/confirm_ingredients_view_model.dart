@@ -73,6 +73,10 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   /// Mọi dòng đã xác nhận và không còn dòng cần kiểm (danh sách rỗng thì chưa xong).
   bool get allConfirmed => _lines.isNotEmpty && _lines.every((l) => l.confirmed && reviewReason(l) == null);
 
+  /// Lượng axit folic (µg) nhãn ghi kèm dòng folate µg DFE, để hiện cạnh dòng; null khi không có.
+  double? folicAcidOf(EditableIngredient l) =>
+      SupplementIngredientHelper.folicAcidFor(l.nutrientId, l.labelUnit, l.folicAcidUg);
+
   /// Số khá lớn so với mức thường gặp (gợi ý kiểm lại mg/µg).
   bool largeAmountWarning(EditableIngredient l) => SupplementIngredientHelper.checkSanity(
     pack,
@@ -82,6 +86,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     amount: l.labelAmount,
     unit: l.labelUnit,
     isCompound: l.isCompound,
+    folicAcidUg: l.folicAcidUg,
   ).sanity.hasWarning;
 
   bool unitCompatible({
@@ -165,6 +170,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
         isCompound: l.isCompound,
         origin: l.origin,
         confirmed: l.confirmed,
+        folicAcidUg: l.folicAcidUg,
       ),
   ];
 

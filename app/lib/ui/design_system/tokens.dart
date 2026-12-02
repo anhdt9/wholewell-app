@@ -4,6 +4,8 @@
 /// [WholeWellColors] đặt tên miền (nguồn thức ăn, bổ sung, tỷ lệ chất…) lên các vai trò đó.
 library;
 
+import 'dart:math' as math;
+
 import 'package:design_system/design_system.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,6 +73,34 @@ class WholeWellColors {
   Color get onWarningContainer => ds.onWarningContainer;
   Color get warningBorder => ds.warningBorder;
   Color get danger => ds.danger;
+
+  /// Chữ đỏ nhỏ trên nền hổ phách (thẻ vượt giới hạn): [danger] kéo dần về phía chữ của nền hổ phách tới khi đạt 4,6:1
+  /// (WCAG 1.4.3 cho chữ nhỏ là 4,5:1). Chế độ sáng giữ nguyên đỏ; tối sáng hơn một chút (kiểm giao diện 03/12/2026).
+  Color get dangerOnWarning {
+    for (var t = 0.0; t <= 1; t += 0.05) {
+      final c = Color.lerp(ds.danger, ds.onWarningContainer, t)!;
+      if (contrastRatio(c, ds.warningContainer) >= 4.6) return c;
+    }
+    return ds.onWarningContainer;
+  }
+
+  /// Chữ trên nền [warningBorder] (số trên huy hiệu chuông khi chỉ có lưu ý): màu nào tương phản hơn giữa
+  /// [onWarningContainer] và trắng.
+  Color get onWarningBorder =>
+      contrastRatio(ds.onWarningContainer, ds.warningBorder) >= contrastRatio(const Color(0xFFFFFFFF), ds.warningBorder)
+      ? ds.onWarningContainer
+      : const Color(0xFFFFFFFF);
+
+  /// Chữ trên nền [danger] (số trên huy hiệu chuông): trắng khi đủ 4,5:1, không thì chữ tối (chế độ tối).
+  Color get onDanger =>
+      contrastRatio(const Color(0xFFFFFFFF), ds.danger) >= 4.5 ? const Color(0xFFFFFFFF) : const Color(0xFF410002);
+}
+
+/// Tỷ lệ tương phản WCAG giữa hai màu đặc.
+double contrastRatio(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }
 
 extension WholeWellThemeContext on BuildContext {
