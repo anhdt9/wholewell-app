@@ -64,15 +64,15 @@ Chuông nhắc chỉ kêu cho những lịch còn hiệu lực trong ngày, **k�
 
 ## Tiêu chí đạt
 
-- [ ] Kết thúc lịch sau khi đã uống hôm nay, không mở app: hôm nay không nhắc lại, từ mai không nhắc (test JVM `ReminderLogic` + test Dart phần gom lịch).
-- [ ] Đổi giờ sau khi đã uống hôm nay: mai nhắc giờ mới, không nhắc giờ cũ (test JVM + Dart).
-- [ ] Hai lịch cùng giờ, một lịch hết hiệu lực: số loại, tên, mã lịch trên thông báo chỉ gồm lịch còn hiệu lực (test JVM).
-- [ ] Khung không còn lịch nào từ mai: không đặt chuông ngày kế tiếp, gỡ khỏi danh sách (test JVM).
-- [ ] Đã đánh dấu mọi lịch của khung trước giờ nhắc: chuông không hiện thông báo; ngày mai vẫn kêu (test JVM + test `AppCoordinator` gọi `markHandled`).
-- [ ] Đánh dấu một trong hai lịch cùng khung: thông báo chỉ còn lịch chưa đánh dấu (test JVM).
-- [ ] Bỏ đánh dấu: chuông kêu lại (test JVM + Dart).
-- [ ] Đọc được dữ liệu dạng cũ đã lưu (test JVM).
-- [ ] `schedulesFrom` đúng trên drift + SQLite3MultipleCiphers (test `journal_db`).
+- [x] Kết thúc lịch sau khi đã uống hôm nay, không mở app: hôm nay không nhắc lại, từ mai không nhắc (test JVM `ReminderLogic` + test Dart phần gom lịch).
+- [x] Đổi giờ sau khi đã uống hôm nay: mai nhắc giờ mới, không nhắc giờ cũ (test JVM + Dart).
+- [x] Hai lịch cùng giờ, một lịch hết hiệu lực: số loại, tên, mã lịch trên thông báo chỉ gồm lịch còn hiệu lực (test JVM).
+- [x] Khung không còn lịch nào từ mai: không đặt chuông ngày kế tiếp, gỡ khỏi danh sách (test JVM).
+- [x] Đã đánh dấu mọi lịch của khung trước giờ nhắc: chuông không hiện thông báo; ngày mai vẫn kêu (test JVM + test `AppCoordinator` gọi `markHandled`).
+- [x] Đánh dấu một trong hai lịch cùng khung: thông báo chỉ còn lịch chưa đánh dấu (test JVM).
+- [x] Bỏ đánh dấu: chuông kêu lại (test JVM + Dart).
+- [x] Đọc được dữ liệu dạng cũ đã lưu (test JVM).
+- [x] `schedulesFrom` đúng trên drift + SQLite3MultipleCiphers (test `journal_db`).
 - [ ] Thử trên máy ảo: kết thúc lịch, chỉnh giờ máy sang ngày mai, không mở app: không có thông báo. Đánh dấu "Đã uống" trước giờ nhắc, đóng app: tới giờ không có thông báo.
 
 ## Ngoài phạm vi
