@@ -82,6 +82,14 @@ const _child = 'Children less than 4 years of age';
 
 void main() {
   group('A1 số có dấu phân cách', () {
+    test('kiểm lại f2ccbf7: số thiếu số 0 đầu (.025 mg, ,025 mg) là 25 µg, không cần kiểm', () async {
+      for (final label in ['Vitamin D .025 mg', 'Vitamin D ,025 mg']) {
+        final parsed = SupplementLabelParser.parseLines([label]).single;
+        expect((parsed.amount, parsed.unit, parsed.ambiguousAmount), (0.025, LabelUnit.mg, false), reason: label);
+        expect(_sum(await _fromLabel(label), 'vitD'), closeTo(25, 1e-9), reason: label);
+      }
+    });
+
     test('tái kiểm: số nhiều nhóm hàng nghìn (1,234,567 và 1.000.000) đọc đủ, không cần kiểm, tới nhật ký', () async {
       for (final (label, amount) in [('Vitamin D 1,234,567 IU', 1234567.0), ('Vitamin D 1.000.000 IU', 1000000.0)]) {
         final parsed = SupplementLabelParser.parseLines([label]).single;
@@ -178,6 +186,20 @@ void main() {
       },
     );
 
+    test('kiểm lại f2ccbf7: hai dạng không có ngoặc, cách nhau dấu phẩy: OCR và AI đều tính 5.000 µg', () async {
+      const ocr = 'Vitamin A as retinyl palmitate, beta-carotene 5000 mcg RAE';
+      final lines = await _fromLabel(ocr);
+      expect(lines, hasLength(1));
+      expect(_sum(lines, 'retinol'), closeTo(5000, 1e-9));
+      final ai = await _fromAi(
+        [ocr],
+        [
+          {'name': 'Vitamin A', 'amount': 5000, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
+        ],
+      );
+      expect(_sum(ai, 'retinol'), closeTo(5000, 1e-9));
+    });
+
     test('nhánh AI: hỗn hợp cũng là dạng chưa rõ', () {
       final ai = SupplementLabelParser.parseAiJson(
         '{"ingredients":[{"name":"Vitamin A","amount":5000,"unit":"mcg RAE", '
@@ -214,6 +236,27 @@ void main() {
         expect(lines, hasLength(1), reason: ocr);
         expect(_sum(lines, 'folate'), closeTo(680, 1e-9), reason: ocr);
         expect(_sum(lines, 'folicAcid'), closeTo(_sum(ocrOnly, 'folicAcid'), 1e-9), reason: ocr);
+      }
+      // Kiểm lại f2ccbf7: OCR tách phần ngoặc sang dòng sau, hoặc đọc thêm một dòng rời "400 mcg".
+      const bothAi = [
+        {'name': 'Folate', 'amount': 680, 'unit': 'mcg DFE'},
+        {'name': 'Folic acid', 'amount': 400, 'unit': 'mcg'},
+      ];
+      for (final ocr in [
+        ['Folate 680 mcg DFE', '(400 mcg folic acid)'],
+        ['Folate 680 mcg DFE', '(folic acid 400 mcg)'],
+        ['Folate 680 mcg DFE (400 mcg folic acid)', '400 mcg'],
+      ]) {
+        for (final lines in [
+          await _savedDoseLines([
+            for (final p in SupplementLabelParser.parseLines(ocr)) EditableIngredient.fromParsed(p),
+          ]),
+          await _fromAi(ocr, bothAi),
+        ]) {
+          expect(lines, hasLength(1), reason: '$ocr');
+          expect(_sum(lines, 'folate'), closeTo(680, 1e-9), reason: '$ocr');
+          expect(_sum(lines, 'folicAcid'), closeTo(_sum(ocrOnly, 'folicAcid'), 1e-9), reason: '$ocr');
+        }
       }
       // Axit folic ghi riêng một dòng nhãn (không phải trong ngoặc của dòng folate): vẫn là một dòng riêng.
       final separate = await _fromAi(
