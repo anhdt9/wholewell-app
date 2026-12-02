@@ -25,8 +25,8 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.11.25-1"
-BUILT_AT = "2026-11-25"
+LIBRARY_VERSION = "2026.12.02-1"
+BUILT_AT = "2026-12-02"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
 
@@ -314,21 +314,24 @@ def extract_portions(food_id: str, food_obj: dict) -> tuple[list[tuple], str | N
     return portions, default_id
 
 
-def build_recipe_record(rec: dict, by_fdc: dict[str, list[tuple]], by_fdc_meta: dict[str, tuple[bool, bool]]):
+def build_recipe_record(rec: dict, by_fdc: dict[str, list[tuple]], by_fdc_meta: dict[str, tuple[bool, bool, bool]]):
     total_grams = sum(ing["grams"] for ing in rec["ingredients"])
     acc: dict[tuple, float] = {}  # (nutrient_id, source, form, unit) -> amount per 100g dish
     ul_acc: dict[tuple, float] = {}
     has_unsep_niacin = False
     has_unsep_folate = False
+    # Công thức chỉ "đã biết đường bổ sung" khi mọi nguyên liệu có lượng đều đã biết (FPED hoặc nguyên liệu thô 0 g).
+    sugar_known = True
 
     for ing in rec["ingredients"]:
         fid = f"usda:{ing['fdcId']}"
         if fid not in by_fdc:
             raise KeyError(f"Công thức {rec['slug']} thiếu nguyên liệu fdcId={ing['fdcId']}")
         if ing["grams"] > 0:
-            n_unsep, f_unsep = by_fdc_meta.get(fid, (False, False))
+            n_unsep, f_unsep, s_known = by_fdc_meta.get(fid, (False, False, False))
             has_unsep_niacin |= n_unsep
             has_unsep_folate |= f_unsep
+            sugar_known &= s_known
         weight = ing["grams"] / total_grams
         for nid, src, form, amt, ul_amt, unit in by_fdc[fid]:
             key = (nid, src, form, unit)
@@ -355,15 +358,20 @@ def build_recipe_record(rec: dict, by_fdc: dict[str, list[tuple]], by_fdc_meta: 
         rec.get("aliases_vi"),
         search_blob,
         1,  # is_estimate
-        1,  # added_sugar_known (mọi thành phần đường/nguyên liệu trong công thức đều rõ)
+        1 if sugar_known else 0,  # added_sugar_known: mọi nguyên liệu đều đã biết đường bổ sung
         1 if has_unsep_niacin else 0,
         1 if has_unsep_folate else 0,
         default_pid,
     )
     nut_rows = []
-    # Bảo đảm luôn có addedSugar nếu mọi nguyên liệu không có đường thêm
-    if not any(k[0] == "addedSugar" for k in acc):
-        acc[("addedSugar", "food", None, "g")] = 0.0
+    if sugar_known:
+        # Mọi nguyên liệu đã biết mà không có đường thêm: ghi rõ 0 g.
+        if not any(k[0] == "addedSugar" for k in acc):
+            acc[("addedSugar", "food", None, "g")] = 0.0
+    else:
+        # Có nguyên liệu chưa rõ: không ghi tổng dở (app hiện "chưa rõ đường bổ sung").
+        acc = {k: v for k, v in acc.items() if k[0] != "addedSugar"}
+        ul_acc = {k: v for k, v in ul_acc.items() if k[0] != "addedSugar"}
     for (nid, src, form, unit), amt in acc.items():
         ul_v = ul_acc.get((nid, src, form, unit))
         nut_rows.append((food_id, nid, src, form, round(amt, 5), None if ul_v is None else round(ul_v, 5), unit))
@@ -461,7 +469,7 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
 
         food_id = f"usda:{fdc_id}"
         by_fdc_nuts[food_id] = nuts
-        by_fdc_meta[food_id] = (niacin_unsep, folate_unsep)
+        by_fdc_meta[food_id] = (niacin_unsep, folate_unsep, bool(added_sugar_known))
         vi_name, aliases_vi = COMMON_VI_NAMES.get(fdc_id, (desc, None))
         # Chỉ đưa tên tiếng Việt không dấu vào search_ascii; name_en đã được FTS5 đánh chỉ mục riêng.
         search_ascii = norm_ascii(f"{vi_name} {aliases_vi or ''}")

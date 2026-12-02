@@ -269,9 +269,20 @@ void main() {
     expect(hits.any((h) => h.id == 'recipe:pho-bo'), isTrue);
     final detail = (await lib.getById('recipe:pho-bo'))!;
     expect(detail.isEstimate, isTrue);
-    expect(detail.addedSugarKnown, isTrue);
+    // Nước dùng bò chưa có số đường bổ sung (FPED): cả công thức là "chưa rõ", không ghi 0 g (kiểm toán 02/12/2026).
+    expect(detail.addedSugarKnown, isFalse);
     final lines = lib.computeLines(detail, detail.defaultPortion!.grams, pack: pack);
     expect(lines.any((l) => l.nutrientId == 'energyKcal' && (l.amounts['energyKcal'] ?? 0) > 200), isTrue);
+    expect(lines.any((l) => l.nutrientId == 'addedSugar'), isFalse);
+
+    // Chè đậu xanh: đường cát trong công thức tính vào đường bổ sung; một cốc 220 g quá 10 g/bữa.
+    final che = (await lib.getById('recipe:che-dau-xanh'))!;
+    expect(che.addedSugarKnown, isTrue);
+    final sugar = lib
+        .computeLines(che, 220, pack: pack)
+        .where((l) => l.nutrientId == 'addedSugar')
+        .fold(0.0, (s, l) => s + l.amounts['addedSugar']!);
+    expect(sugar, greaterThan(pack.addedSugarMaxGramsPerMeal));
   });
 
   test('updateLoggedFood đổi ngày kiểm tra đúng cờ UL và đường bổ sung của ngày đích', () async {

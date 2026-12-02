@@ -87,7 +87,7 @@ Sửa mọi lỗi kiểm toán còn mở trước khi thử với người ngoà
 - [x] A6: `0.25 Teaspoon(s) [1/4 teaspoon]` dạng bột → ô số đơn vị trống, có dòng nhắc; `1 Scoop(s) [30 g]` → 30 g.
 - [x] A7: nhãn món, niacin chỉ có `mg`; mọi lựa chọn đơn vị hiển thị lưu được.
 - [x] A8: món làm vitamin D vẫn vượt: câu báo theo IU khi bật IU, theo µg khi tắt.
-- [ ] B: chè đậu xanh 220 g → đường bổ sung lớn hơn 10 g, có cảnh báo bữa; công thức có nguyên liệu chưa rõ → "chưa rõ đường bổ sung"; kiểm dữ liệu chặn công thức đánh dấu sai.
+- [x] B: chè đậu xanh 220 g → đường bổ sung lớn hơn 10 g, có cảnh báo bữa; công thức có nguyên liệu chưa rõ → "chưa rõ đường bổ sung"; kiểm dữ liệu chặn công thức đánh dấu sai.
 - [ ] C1: ngắt khi đang sao trước nâng lược đồ → mở lại đọc đủ nhật ký cũ.
 - [ ] C2: ngắt ở từng bước thay tệp khi khôi phục → luôn mở được bản cũ hoặc bản mới; `open()` lỗi sau khôi phục → báo thất bại.
 - [ ] C3: mọi đường lỗi khôi phục → không còn tệp SQLite rõ ngay sau khi hàm trả về.

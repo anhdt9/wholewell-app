@@ -39,6 +39,7 @@ jobs:
           python3 tools/build_pack.py
           python3 tools/verify_pack.py
           python3 tools/reference_engine.py
+          python3 tools/check_food_library.py
           git diff --exit-code -- packages/health_engine/assets app/assets packages/health_engine/test/fixtures
       - uses: subosito/flutter-action@v2
         with:

@@ -62,7 +62,7 @@
       {"fdcId": 2346406, "grams": 25},
       {"fdcId": 170050, "grams": 20},
       {"fdcId": 172370, "grams": 8},
-      {"fdcId": 746784, "grams": 4},
+      {"fdcId": 2710258, "grams": 4},
       {"fdcId": 2706457, "grams": 3}
     ]
   },
@@ -97,7 +97,7 @@
       {"fdcId": 167819, "grams": 60},
       {"fdcId": 746769, "grams": 60},
       {"fdcId": 2258586, "grams": 25},
-      {"fdcId": 746784, "grams": 10},
+      {"fdcId": 2710258, "grams": 10},
       {"fdcId": 172237, "grams": 10},
       {"fdcId": 2706457, "grams": 5}
     ]
@@ -133,7 +133,7 @@
       {"fdcId": 746769, "grams": 60},
       {"fdcId": 2346406, "grams": 40},
       {"fdcId": 173806, "grams": 15},
-      {"fdcId": 746784, "grams": 8},
+      {"fdcId": 2710258, "grams": 8},
       {"fdcId": 172370, "grams": 12},
       {"fdcId": 2706457, "grams": 5}
     ]
@@ -180,7 +180,7 @@
       {"id": "p_banh_mi_o", "label_vi": "Ổ", "grams": 220, "default": true}
     ],
     "ingredients": [
-      {"fdcId": 172675, "grams": 90},
+      {"fdcId": 2707610, "grams": 90},
       {"fdcId": 167819, "grams": 45},
       {"fdcId": 323604, "grams": 45},
       {"fdcId": 2346406, "grams": 15},
@@ -198,11 +198,11 @@
       {"id": "p_banh_mi_op_o", "label_vi": "Ổ", "grams": 175, "default": true}
     ],
     "ingredients": [
-      {"fdcId": 172675, "grams": 90},
+      {"fdcId": 2707610, "grams": 90},
       {"fdcId": 323604, "grams": 60},
       {"fdcId": 2346406, "grams": 15},
       {"fdcId": 172370, "grams": 7},
-      {"fdcId": 172473, "grams": 3}
+      {"fdcId": 2707443, "grams": 3}
     ]
   },
   {
@@ -264,7 +264,7 @@
     "ingredients": [
       {"fdcId": 167812, "grams": 90},
       {"fdcId": 173424, "grams": 50},
-      {"fdcId": 746784, "grams": 5},
+      {"fdcId": 2710258, "grams": 5},
       {"fdcId": 2706457, "grams": 5}
     ]
   },
@@ -278,7 +278,7 @@
     ],
     "ingredients": [
       {"fdcId": 171994, "grams": 100},
-      {"fdcId": 746784, "grams": 6},
+      {"fdcId": 2710258, "grams": 6},
       {"fdcId": 172370, "grams": 6},
       {"fdcId": 2706457, "grams": 5},
       {"fdcId": 1104647, "grams": 2},
@@ -297,7 +297,7 @@
       {"fdcId": 2684442, "grams": 110},
       {"fdcId": 790577, "grams": 15},
       {"fdcId": 169231, "grams": 5},
-      {"fdcId": 172473, "grams": 5}
+      {"fdcId": 2707443, "grams": 5}
     ]
   },
   {
@@ -372,7 +372,7 @@
       {"fdcId": 2684443, "grams": 65},
       {"fdcId": 167812, "grams": 50},
       {"fdcId": 172370, "grams": 6},
-      {"fdcId": 746784, "grams": 4},
+      {"fdcId": 2710258, "grams": 4},
       {"fdcId": 2706457, "grams": 3},
       {"fdcId": 1104647, "grams": 2}
     ]
@@ -407,7 +407,7 @@
       {"fdcId": 168517, "grams": 100},
       {"fdcId": 172370, "grams": 8},
       {"fdcId": 1104647, "grams": 4},
-      {"fdcId": 172473, "grams": 3}
+      {"fdcId": 2707443, "grams": 3}
     ]
   },
   {
@@ -422,7 +422,7 @@
       {"fdcId": 172385, "grams": 115},
       {"fdcId": 169231, "grams": 10},
       {"fdcId": 172370, "grams": 6},
-      {"fdcId": 746784, "grams": 5},
+      {"fdcId": 2710258, "grams": 5},
       {"fdcId": 2706457, "grams": 4}
     ]
   },
@@ -455,7 +455,7 @@
       {"fdcId": 2346398, "grams": 35},
       {"fdcId": 169137, "grams": 30},
       {"fdcId": 171609, "grams": 105},
-      {"fdcId": 746784, "grams": 6},
+      {"fdcId": 2710258, "grams": 6},
       {"fdcId": 2706457, "grams": 4}
     ]
   },
@@ -500,8 +500,8 @@
       {"id": "p_ca_phe_sua_ly", "label_vi": "Ly", "grams": 135, "default": true}
     ],
     "ingredients": [
-      {"fdcId": 171881, "grams": 100},
-      {"fdcId": 171275, "grams": 35}
+      {"fdcId": 2710375, "grams": 100},
+      {"fdcId": 2705402, "grams": 35}
     ]
   },
   {
@@ -515,7 +515,7 @@
     "ingredients": [
       {"fdcId": 171705, "grams": 110},
       {"fdcId": 746782, "grams": 80},
-      {"fdcId": 171275, "grams": 30}
+      {"fdcId": 2705402, "grams": 30}
     ]
   },
   {
@@ -528,7 +528,7 @@
     ],
     "ingredients": [
       {"fdcId": 174256, "grams": 45},
-      {"fdcId": 746784, "grams": 25},
+      {"fdcId": 2710258, "grams": 25},
       {"fdcId": 170172, "grams": 40},
       {"fdcId": 168935, "grams": 110}
     ]
