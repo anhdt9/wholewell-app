@@ -1178,96 +1178,85 @@ class _UlBanner extends StatelessWidget {
       padding: EdgeInsets.zero,
       color: ww.warningContainer,
       borderColor: ww.warningBorder,
-      child: ClipRRect(
-        borderRadius: AppRadius.cardRadius,
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(LucideIcons.triangleAlert, size: 18, color: red),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(
-                              l10n.nutrientUlExceeded,
-                              style: t.labelLarge?.copyWith(fontWeight: FontWeight.w600, color: red),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Expanded(child: Text(def.nameVi, style: t.titleMedium)),
-                          const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            l10n.todayUlAmount(n(f.amount), unit),
-                            style: tabularNumberStyle(t.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: red)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: l10n.todayUlLimitPart(n(f.ul), unit),
-                              style: TextStyle(color: grey),
-                            ),
-                            TextSpan(
-                              text: l10n.todayUlExcessPart(n(f.excess), unit, f.percentOver.round()),
-                              style: TextStyle(color: red, fontWeight: FontWeight.w600),
-                            ),
-                          ],
-                        ),
-                        style: tabularNumberStyle(t.bodyMedium),
-                      ),
-                      if (f.scope != UlScope.total) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          scope.isEmpty ? scope : scope[0].toUpperCase() + scope.substring(1),
-                          style: t.bodySmall?.copyWith(color: grey),
-                        ),
-                      ],
-                      // Nguồn của lượng vượt; câu khuyên theo nguồn (đặc tả alerts-improve-1, mục A).
-                      if (source != null) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(source, style: tabularNumberStyle(t.bodySmall?.copyWith(color: grey))),
-                      ],
-                      Divider(height: AppSpacing.xl, color: ww.warningBorder),
-                      Text(
-                        ulFromFoodOnly(split) ? l10n.todayUlFoodAdvice : l10n.todayUlFooter,
-                        style: t.bodySmall?.copyWith(color: grey),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton.icon(
-                          // Không lề phải, mũi tên cỡ 24: mép phải thẳng hàng với mũi tên của các thẻ khác.
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(48, 48),
-                            padding: const EdgeInsets.only(left: AppSpacing.sm),
-                          ),
-                          onPressed: () => onOpenNutrient(f.nutrientId),
-                          iconAlignment: IconAlignment.end,
-                          icon: const Icon(LucideIcons.chevronRight),
-                          label: Text(l10n.todayUlSeeDetail),
-                        ),
-                      ),
-                    ],
+      // Một cột nội dung: không cần cắt góc, IntrinsicHeight hay Row (phần vạch bên đã bỏ; rà soát P2-3).
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(LucideIcons.triangleAlert, size: 18, color: red),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    l10n.nutrientUlExceeded,
+                    style: t.labelLarge?.copyWith(fontWeight: FontWeight.w600, color: red),
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(child: Text(def.nameVi, style: t.titleMedium)),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  l10n.todayUlAmount(n(f.amount), unit),
+                  style: tabularNumberStyle(t.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: red)),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: l10n.todayUlLimitPart(n(f.ul), unit),
+                    style: TextStyle(color: grey),
+                  ),
+                  TextSpan(
+                    text: l10n.todayUlExcessPart(n(f.excess), unit, f.percentOver.round()),
+                    style: TextStyle(color: red, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+              style: tabularNumberStyle(t.bodyMedium),
+            ),
+            if (f.scope != UlScope.total) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                scope.isEmpty ? scope : scope[0].toUpperCase() + scope.substring(1),
+                style: t.bodySmall?.copyWith(color: grey),
               ),
             ],
-          ),
+            // Nguồn của lượng vượt; câu khuyên theo nguồn (đặc tả alerts-improve-1, mục A).
+            if (source != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(source, style: tabularNumberStyle(t.bodySmall?.copyWith(color: grey))),
+            ],
+            Divider(height: AppSpacing.xl, color: ww.warningBorder),
+            Text(
+              ulFromFoodOnly(split) ? l10n.todayUlFoodAdvice : l10n.todayUlFooter,
+              style: t.bodySmall?.copyWith(color: grey),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                // Không lề phải, mũi tên cỡ 24: mép phải thẳng hàng với mũi tên của các thẻ khác.
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  padding: const EdgeInsets.only(left: AppSpacing.sm),
+                ),
+                onPressed: () => onOpenNutrient(f.nutrientId),
+                iconAlignment: IconAlignment.end,
+                icon: const Icon(LucideIcons.chevronRight),
+                label: Text(l10n.todayUlSeeDetail),
+              ),
+            ),
+          ],
         ),
       ),
     );

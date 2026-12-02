@@ -3,6 +3,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -192,6 +193,7 @@ class _EnergyArcPainter extends CustomPainter {
 enum BarPattern { solid, stripes, dots }
 
 /// Một đoạn của [MacroShareBar].
+@immutable
 class ShareSegment {
   const ShareSegment({required this.fraction, required this.color, required this.pattern});
 
@@ -199,6 +201,14 @@ class ShareSegment {
   final double fraction;
   final Color color;
   final BarPattern pattern;
+
+  // So theo giá trị: bên gọi tạo danh sách mới mỗi lần dựng, nên thanh chỉ vẽ lại khi số liệu đổi (rà soát P2-3).
+  @override
+  bool operator ==(Object other) =>
+      other is ShareSegment && other.fraction == fraction && other.color == color && other.pattern == pattern;
+
+  @override
+  int get hashCode => Object.hash(fraction, color, pattern);
 }
 
 /// Thanh chồng các phần cộng lại 100% (vd. năng lượng từ đạm, béo, carb); mỗi đoạn có màu và họa tiết riêng.
@@ -297,5 +307,6 @@ class _ShareBarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ShareBarPainter old) => old.segments != segments || old.trackColor != trackColor;
+  bool shouldRepaint(covariant _ShareBarPainter old) =>
+      !listEquals(old.segments, segments) || old.trackColor != trackColor;
 }

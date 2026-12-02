@@ -169,6 +169,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               },
             )
+          : _tab == 2
+          ? SupplementsAddProductFab(viewModel: widget.supplementsViewModel)
           : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
