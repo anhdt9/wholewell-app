@@ -45,13 +45,18 @@ class DbFiles {
   /// Dấu "đang xóa" (ngoài CSDL, không chứa dữ liệu sức khỏe).
   File get wipeMarker => File(p.join(dir.path, 'wholewell.wiping'));
 
+  /// Nhật ký rollback của [restoreTmp]: còn tệp này nghĩa là lần mã hóa tại chỗ chưa xong (có thể còn trang chữ rõ).
+  File get restoreTmpJournal => File('${restoreTmp.path}-journal');
+
   List<File> backupRestoreTempFiles() => [
     backupTmp,
     File('${backupTmp.path}-wal'),
     File('${backupTmp.path}-shm'),
+    File('${backupTmp.path}-journal'),
     restoreTmp,
     File('${restoreTmp.path}-wal'),
     File('${restoreTmp.path}-shm'),
+    restoreTmpJournal,
   ];
 
   List<File> preMigrationCopies() {

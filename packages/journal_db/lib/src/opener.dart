@@ -198,12 +198,20 @@ class DbOpener {
     // Bị ngắt giữa lúc thay tệp khi khôi phục (CSDL cũ đã đổi tên, bản mới chưa vào): trả CSDL cũ về.
     final previousBack = _restorePreviousIfMissing();
     if (previousBack != null) return previousBack;
-    _deleteBackupRestoreTempFiles();
+    // Bản khôi phục đã mã hóa xong nhưng chưa kịp đổi tên thành `restore-ready` (bị ngắt ngay sau khi đổi khóa): giữ
+    // tới khi đọc được khóa để kiểm ([_promoteEncryptedRestore]); bản chữ rõ hay mã hóa dở thì xóa ngay.
+    _deleteBackupRestoreTempFiles(keepEncryptedRestore: true);
     final restored = _restorePreMigrationCopy();
     if (restored != null) return restored;
 
     final key = await _readKey();
     if (key is OpenOutcome) return key;
+    if (key is KeyPresent) {
+      final promoted = _promoteEncryptedRestore(key.key);
+      if (promoted != null) return promoted;
+    } else {
+      _deleteBackupRestoreTempFiles();
+    }
     final hasFile = files.db.existsSync();
     switch (key as KeyReadResult) {
       case KeyPresent(key: final k):
@@ -358,10 +366,53 @@ class DbOpener {
     }
   }
 
-  void _deleteBackupRestoreTempFiles() {
+  /// [keepEncryptedRestore]: giữ [DbFiles.restoreTmp] khi nó đã mã hóa xong (không phải SQLite chữ rõ, không còn nhật ký
+  /// rollback của lần mã hóa tại chỗ).
+  void _deleteBackupRestoreTempFiles({bool keepEncryptedRestore = false}) {
+    final keep =
+        keepEncryptedRestore &&
+        files.restoreTmp.existsSync() &&
+        !files.restoreTmpJournal.existsSync() &&
+        files.restoreTmp.lengthSync() >= 16 &&
+        !looksLikePlainSqlite(files.restoreTmp);
     for (final f in files.backupRestoreTempFiles()) {
+      if (keep && f.path == files.restoreTmp.path) continue;
       DbFiles.deleteIfExists(f);
     }
+  }
+
+  /// Còn [DbFiles.restoreTmp] đã mã hóa: mở được bằng khóa hiện tại, `integrity_check` đạt và có bảng `meta` thì đây là
+  /// bản khôi phục hoàn chỉnh bị ngắt ngay trước khi đổi tên (khóa có thể đã là khóa mới): thay nốt như
+  /// [DbFiles.restoreReady]. Không thì xóa. Null khi không có gì cần làm hoặc đã thay xong.
+  OpenOutcome? _promoteEncryptedRestore(Uint8List key) {
+    if (!files.restoreTmp.existsSync()) return null;
+    var ok = false;
+    Database? db;
+    try {
+      db = sqlite3.open(files.restoreTmp.path, mode: OpenMode.readWrite);
+      applyKey(db, key);
+      verifyEncryption(db);
+      ok =
+          db.select('PRAGMA integrity_check').first.values.first == 'ok' &&
+          db.select('SELECT schema_version FROM meta WHERE id = 1').isNotEmpty;
+    } on Object {
+      ok = false;
+    } finally {
+      db?.close();
+    }
+    try {
+      if (!ok) {
+        _deleteBackupRestoreTempFiles();
+        return null;
+      }
+      for (final f in [File('${files.restoreTmp.path}-wal'), File('${files.restoreTmp.path}-shm')]) {
+        DbFiles.deleteIfExists(f);
+      }
+      files.restoreTmp.renameSync(files.restoreReady.path);
+    } on FileSystemException catch (e) {
+      return _isDiskFull(e) ? const LowStorage() : const CannotOpen();
+    }
+    return _finishReadyRestore();
   }
 
   void _deletePreviousFiles() {

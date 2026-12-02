@@ -180,6 +180,35 @@ void main() {
         expect([files.restoreReady, files.restoreTmp, files.previous].where((f) => f.existsSync()), isEmpty);
       });
 
+      test('kiểm lại f2ccbf7: đổi khóa, ngắt khi bản mã hóa xong còn tên .restore-tmp: mở bản khôi phục', () async {
+        final dir = tempDir();
+        final (o, files) = await readyWithNewKey(dir);
+        files.restoreReady.renameSync(files.restoreTmp.path);
+        final r = await reopened(o);
+        expect(await r.loadHideCalories(), isFalse, reason: 'bản khôi phục');
+        expect([files.restoreReady, files.restoreTmp, files.previous].where((f) => f.existsSync()), isEmpty);
+      });
+
+      test('bản tạm còn nhật ký rollback (mã hóa dở) hoặc là chữ rõ: xóa ngay, mở CSDL cũ', () async {
+        for (final journal in [true, false]) {
+          final dir = tempDir();
+          final keys = FakeSecureKeyStore();
+          final o = testOpener(dir, keys);
+          await _dbWith(o, hide: true);
+          final files = DbFiles(dir);
+          if (journal) {
+            files.db.copySync(files.restoreTmp.path); // mã hóa cùng khóa nhưng lần mã hóa chưa xong
+            files.restoreTmpJournal.writeAsBytesSync([0]);
+          } else {
+            files.restoreTmp.writeAsBytesSync('SQLite format 3\u0000'.codeUnits + List.filled(4096, 0));
+          }
+          final r = await reopened(o);
+          expect(await r.loadHideCalories(), isTrue, reason: 'journal=$journal');
+          await r.close();
+          expect(files.backupRestoreTempFiles().where((f) => f.existsSync()), isEmpty, reason: 'journal=$journal');
+        }
+      });
+
       test('đổi khóa, ngắt giữa hai lần đổi tên (CSDL cũ đã thành .old): mở bản khôi phục', () async {
         final dir = tempDir();
         final (o, files) = await readyWithNewKey(dir);
