@@ -2119,6 +2119,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayAlertsTitle => 'Cảnh báo hôm nay';
 
   @override
+  String get foodPortionDecrease => 'Giảm số lượng';
+
+  @override
+  String get foodPortionIncrease => 'Tăng số lượng';
+
+  @override
   String get todayAlertsMarkAllRead => 'Đánh dấu đã đọc';
 
   @override

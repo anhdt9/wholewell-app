@@ -49,7 +49,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
   void _onDeleteResult() {
     if (!_vm.deletes.error || !mounted) return;
     _vm.deletes.clearResult();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).saveFailedSnack)));
+    AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
   }
 
   Future<bool> _confirmSwipeDelete(BuildContext context, String itemLabel) {

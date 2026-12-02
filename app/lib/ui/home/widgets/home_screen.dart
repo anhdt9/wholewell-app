@@ -241,7 +241,7 @@ class _DaySwitcherPill extends StatelessWidget {
           children: [
             IconButton(
               tooltip: l10n.homePrevDay,
-              constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48), // vùng chạm 48 dp (rà soát P2-8)
               padding: EdgeInsets.zero,
               icon: Icon(
                 LucideIcons.chevronLeft,
@@ -253,8 +253,10 @@ class _DaySwitcherPill extends StatelessWidget {
             Flexible(
               child: InkWell(
                 onTap: onPickDate,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
                     _pillLabel(l10n),
                     maxLines: 1,
@@ -278,7 +280,7 @@ class _DaySwitcherPill extends StatelessWidget {
                 child: GestureDetector(
                   onLongPress: isToday ? null : _jumpToToday,
                   child: IconButton(
-                    constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48), // vùng chạm 48 dp (rà soát P2-8)
                     padding: EdgeInsets.zero,
                     icon: Icon(
                       LucideIcons.chevronRight,

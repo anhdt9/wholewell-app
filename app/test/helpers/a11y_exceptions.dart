@@ -20,14 +20,7 @@ enum A11yGuideline {
 
 /// Tên màn (kiểu widget) → các hướng dẫn chưa đạt.
 /// Lập ngày 29/11/2026 (PR 0c) bằng `A11Y_DISCOVER`; xem `expectA11yGuidelines`.
-const Map<String, Set<A11yGuideline>> a11yExceptions = {
-  // Có nút bấm được nhưng chưa có nhãn cho trình đọc màn hình.
-  'DiaryScreen': {A11yGuideline.labeledTapTarget},
-  'EditFoodScreen': {A11yGuideline.labeledTapTarget},
-  'FoodPortionScreen': {A11yGuideline.labeledTapTarget},
-  // Nút chọn ngày ("Hôm qua, 28/11") cao 36 dp, dưới 48 dp.
-  'HomeScreen': {A11yGuideline.androidTapTarget},
-};
+const Map<String, Set<A11yGuideline>> a11yExceptions = {};
 
 /// Tổng số cặp (màn, hướng dẫn) được miễn. Chỉ được giảm.
-const maxA11yExceptions = 4;
+const maxA11yExceptions = 0;
