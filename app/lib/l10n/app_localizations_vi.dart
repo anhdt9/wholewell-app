@@ -2759,4 +2759,37 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scanOtherWays => 'Cách khác';
+
+  @override
+  String get reviewAmbiguousNumber =>
+      'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. Bấm Sửa để so với nhãn.';
+
+  @override
+  String get editLineAmbiguousNumber =>
+      'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận dòng này.';
+
+  @override
+  String get reviewGroupsDiffer =>
+      'Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Bấm Sửa để nhập lượng cho người lớn.';
+
+  @override
+  String get editLineGroupsDiffer =>
+      'Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Nhập lượng cho người lớn theo nhãn rồi bấm Xác nhận dòng này.';
+
+  @override
+  String get doseVitEUnknown => 'Nhãn không ghi';
+
+  @override
+  String get productServingSpoonHint =>
+      'Nhãn ghi khẩu phần theo thìa, không ghi số gam. Nhập theo nhãn hoặc chọn đơn vị khác.';
+
+  @override
+  String feedbackStillOverAmount(String name, String amount, String unit) {
+    return '$name vẫn vượt giới hạn: $amount $unit';
+  }
+
+  @override
+  String feedbackStillOver(String name) {
+    return 'Đã vượt giới hạn $name';
+  }
 }

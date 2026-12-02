@@ -31,6 +31,7 @@ class ProductInfoViewModel extends ChangeNotifier {
     this.initialBoxRemaining,
     this.initialUnitsPerServing,
     this.initialCountUnit,
+    this.servingNeedsInput = false,
   }) : _supplements = supplements {
     save = Command1(_save);
   }
@@ -47,6 +48,9 @@ class ProductInfoViewModel extends ChangeNotifier {
   final double? initialBoxRemaining;
   final double? initialUnitsPerServing;
   final CountUnit? initialCountUnit;
+
+  /// Nhãn ghi khẩu phần theo thìa, không ghi số gam: ô số đơn vị để trống, người dùng tự nhập.
+  final bool servingNeedsInput;
 
   /// Lưu; kết quả là mã sản phẩm mới, null khi sửa.
   late final Command1<int?, ProductInfoInput> save;

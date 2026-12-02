@@ -202,6 +202,8 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       IngredientReviewReason.noUnit => _note(l10n.reviewNoUnit),
       IngredientReviewReason.unitIncompatible => _note(l10n.reviewUnitIncompatible(unitLabel(unit!.name)), error: true),
       IngredientReviewReason.notOnImage => _note(l10n.reviewNotOnImage),
+      IngredientReviewReason.ambiguousNumber => _note(l10n.reviewAmbiguousNumber),
+      IngredientReviewReason.groupsDiffer => _note(l10n.reviewGroupsDiffer),
       null => _vm.largeAmountWarning(l) ? _note(l10n.largeAmountWarning) : null,
     };
 

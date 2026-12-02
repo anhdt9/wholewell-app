@@ -3,6 +3,14 @@ library;
 
 import 'package:health_engine/health_engine.dart';
 
+/// Chất vẫn vượt giới hạn sau lần ghi (không phải cờ mới); [amount] là lượng tính giới hạn trong ngày theo đơn vị chuẩn
+/// của chất, null khi không kèm lượng. Giao diện định dạng theo đơn vị người dùng chọn.
+class StillOverUl {
+  final String nutrientId;
+  final double? amount;
+  const StillOverUl(this.nutrientId, [this.amount]);
+}
+
 class FoodLogFeedback {
   final int? savedFoodId;
   final int? savedDoseId;
@@ -10,7 +18,7 @@ class FoodLogFeedback {
   final int? shortfallProductId;
   final String summaryText;
   final List<UlFlag> newUlFlags;
-  final List<String> stillOverUlLines;
+  final List<StillOverUl> stillOverUl;
   final List<MealSugarAlert> mealsOverSugar;
   final bool failed;
 
@@ -21,7 +29,7 @@ class FoodLogFeedback {
     this.shortfallProductId,
     required this.summaryText,
     this.newUlFlags = const [],
-    this.stillOverUlLines = const [],
+    this.stillOverUl = const [],
     this.mealsOverSugar = const [],
     this.failed = false,
   });

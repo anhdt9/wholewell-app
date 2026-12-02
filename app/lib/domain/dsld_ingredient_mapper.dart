@@ -14,9 +14,14 @@ class DsldMappedProduct {
   final String displayName;
   final String barcode;
   final CountUnit suggestedCountUnit;
-  final double suggestedUnitsPerServing;
+
+  /// Null khi nhãn ghi khẩu phần theo thìa hoặc muỗng mà không ghi số gam: người dùng tự nhập.
+  final double? suggestedUnitsPerServing;
   final List<EditableIngredient> ingredients;
   final bool hasUnknownForm;
+
+  /// Khẩu phần theo thìa hoặc muỗng, không ghi số gam.
+  bool get servingNeedsInput => suggestedUnitsPerServing == null;
 
   const DsldMappedProduct({
     required this.displayName,
@@ -32,6 +37,8 @@ class DsldIngredientMapper {
   DsldIngredientMapper._();
 
   static final _servingNumRe = RegExp(r'^(\d+(?:[.,]\d+)?)');
+  static final _spoonRe = RegExp(r'teaspoon|tablespoon|\btsp\b|\btbsp\b|scoop');
+  static final _gramsRe = RegExp(r'(\d+(?:[.,]\d+)?)\s*(?:g|grams?)(?![a-z])');
 
   static DsldMappedProduct mapProduct(DsldProductDetail detail, ReferencePack pack) {
     final brand = detail.brandName.trim();
@@ -42,12 +49,14 @@ class DsldIngredientMapper {
     final lines = <EditableIngredient>[];
     var hasUnknownForm = false;
 
-    for (final f in detail.facts) {
+    final (facts, differing) = _factsForAdults(detail.facts);
+    for (final f in facts) {
       final mapped = _mapFact(f, pack);
       if (mapped == null) continue;
       if (mapped.nutrientId != null && mapped.form == NutrientForm.unknown) {
         hasUnknownForm = true;
       }
+      if (differing.contains(_ingredientKey(f))) mapped.groupsDiffer = true;
       lines.add(mapped);
     }
 
@@ -61,7 +70,56 @@ class DsldIngredientMapper {
     );
   }
 
-  static (CountUnit, double) _parseServing(String servingSize, String supplementForm) {
+  static String _ingredientKey(DsldFact f) => '${f.ingredient.trim().toLowerCase()}|${f.unit.trim().toLowerCase()}';
+
+  /// Nhãn ghi lượng cho nhiều nhóm giá trị hằng ngày (`dvGroup`): mỗi chất lặp lại một dòng cho mỗi nhóm. Có đúng một
+  /// nhóm người lớn (không mang thai, cho con bú, trẻ dưới 4 tuổi) thì chỉ lấy nhóm đó và các dòng không ghi nhóm.
+  /// Không có thì gộp các dòng trùng chất, lượng, đơn vị; chất khác lượng giữa các nhóm giữ dòng đầu và trả khóa của nó
+  /// để đánh dấu cần kiểm.
+  static (List<DsldFact>, Set<String>) _factsForAdults(List<DsldFact> facts) {
+    final groups = {
+      for (final f in facts)
+        if (f.dvGroup.trim().isNotEmpty) f.dvGroup.trim(),
+    };
+    if (groups.length < 2) return (facts, const {});
+    final adult = [
+      for (final g in groups)
+        if (_isAdultGroup(g.toLowerCase())) g,
+    ];
+    if (adult.length == 1) {
+      return (
+        [
+          for (final f in facts)
+            if (f.dvGroup.trim().isEmpty || f.dvGroup.trim() == adult.single) f,
+        ],
+        const {},
+      );
+    }
+    final kept = <DsldFact>[];
+    final amountsByKey = <String, Set<String>>{};
+    final seen = <String>{};
+    for (final f in facts) {
+      final key = _ingredientKey(f);
+      (amountsByKey[key] ??= {}).add(f.amount.trim());
+      if (seen.add(key)) kept.add(f);
+    }
+    return (
+      kept,
+      {
+        for (final e in amountsByKey.entries)
+          if (e.value.length > 1) e.key,
+      },
+    );
+  }
+
+  static bool _isAdultGroup(String g) =>
+      g.contains('adult') &&
+      !g.contains('pregnan') &&
+      !g.contains('lactat') &&
+      !g.contains('less than 4') &&
+      !g.contains('infant');
+
+  static (CountUnit, double?) _parseServing(String servingSize, String supplementForm) {
     final lower = '$servingSize $supplementForm'.toLowerCase();
     final CountUnit unit;
     if (lower.contains('softgel')) {
@@ -78,6 +136,14 @@ class DsldIngredientMapper {
       unit = CountUnit.drop;
     } else {
       unit = CountUnit.tablet;
+    }
+
+    // Thìa, muỗng: chỉ dùng số gam ghi rõ; không có thì để người dùng nhập (không lấy số thìa làm số gam).
+    if (_spoonRe.hasMatch(servingSize.toLowerCase())) {
+      final g = _gramsRe.firstMatch(servingSize.toLowerCase());
+      final grams = g == null ? null : double.tryParse(g.group(1)!.replaceAll(',', '.'));
+      if (grams != null && grams.isFinite && grams > 0) return (CountUnit.g, grams);
+      return (unit, null);
     }
 
     final m = _servingNumRe.firstMatch(servingSize.trim());

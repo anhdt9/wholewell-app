@@ -101,7 +101,11 @@ class _EditIngredientSheetState extends State<EditIngredientSheet> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.initial.needsCheck) ...[
+                  for (final warning in [
+                    if (widget.initial.needsCheck) l10n.editLineNotOnImage,
+                    if (widget.initial.groupsDiffer) l10n.editLineGroupsDiffer,
+                    if (widget.initial.ambiguousAmount) l10n.editLineAmbiguousNumber,
+                  ]) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                       decoration: BoxDecoration(
@@ -109,10 +113,7 @@ class _EditIngredientSheetState extends State<EditIngredientSheet> {
                         borderRadius: AppRadius.controlRadius,
                         border: Border.all(color: ww.warningBorder),
                       ),
-                      child: Text(
-                        '⚠ ${l10n.editLineNotOnImage}',
-                        style: t.bodySmall?.copyWith(color: ww.onWarningContainer),
-                      ),
+                      child: Text('⚠ $warning', style: t.bodySmall?.copyWith(color: ww.onWarningContainer)),
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],

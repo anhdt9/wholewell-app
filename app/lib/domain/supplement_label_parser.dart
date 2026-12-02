@@ -23,6 +23,10 @@ class ParsedIngredientLine {
   /// Dòng AI chưa khớp chữ đọc từ ảnh: người dùng phải kiểm qua bảng sửa dòng.
   final bool needsCheck;
 
+  /// Số trên nhãn có một dấu chấm/phẩy và đúng 3 chữ số sau (vd. `1.000`): đọc là hàng nghìn nhưng có thể là phần
+  /// thập phân; người dùng phải kiểm qua bảng sửa dòng.
+  final bool ambiguousAmount;
+
   const ParsedIngredientLine({
     required this.rawLine,
     this.nutrientId,
@@ -32,18 +36,21 @@ class ParsedIngredientLine {
     this.unit,
     this.compoundKind = CompoundKind.elemental,
     this.needsCheck = false,
+    this.ambiguousAmount = false,
   });
 
-  ParsedIngredientLine copyWith({String? form, CompoundKind? compoundKind, bool? needsCheck}) => ParsedIngredientLine(
-    rawLine: rawLine,
-    nutrientId: nutrientId,
-    freeName: freeName,
-    form: form ?? this.form,
-    amount: amount,
-    unit: unit,
-    compoundKind: compoundKind ?? this.compoundKind,
-    needsCheck: needsCheck ?? this.needsCheck,
-  );
+  ParsedIngredientLine copyWith({String? form, CompoundKind? compoundKind, bool? needsCheck, bool? ambiguousAmount}) =>
+      ParsedIngredientLine(
+        rawLine: rawLine,
+        nutrientId: nutrientId,
+        freeName: freeName,
+        form: form ?? this.form,
+        amount: amount,
+        unit: unit,
+        compoundKind: compoundKind ?? this.compoundKind,
+        needsCheck: needsCheck ?? this.needsCheck,
+        ambiguousAmount: ambiguousAmount ?? this.ambiguousAmount,
+      );
 }
 
 class ParsedLabelPackage {
@@ -236,18 +243,24 @@ class SupplementLabelParser {
     return false;
   }
 
+  /// Số trên nhãn. Phần nguyên là `0` (`0.025`, `0,025`) luôn là số thập phân; `1–3 chữ số` + nhóm 3 chữ số sau dấu
+  /// chấm/phẩy (phần nguyên khác 0) đọc là hàng nghìn (xem [_isAmbiguousNumber]).
   static double? _parseNumber(String raw) {
     final s = raw.trim();
     final double? v;
-    if (RegExp(r'^\d{1,3}(,\d{3})+$').hasMatch(s)) {
+    if (RegExp(r'^[1-9]\d{0,2}(,\d{3})+$').hasMatch(s)) {
       v = double.tryParse(s.replaceAll(',', ''));
-    } else if (RegExp(r'^\d{1,3}(\.\d{3})+$').hasMatch(s)) {
+    } else if (RegExp(r'^[1-9]\d{0,2}(\.\d{3})+$').hasMatch(s)) {
       v = double.tryParse(s.replaceAll('.', ''));
     } else {
       v = double.tryParse(s.replaceAll(',', '.'));
     }
     return (v != null && v.isFinite) ? v : null;
   }
+
+  /// Đúng một dấu chấm/phẩy và đúng 3 chữ số sau, phần nguyên khác 0 (`1.000`, `2,500`): có thể là hàng nghìn hay phần
+  /// thập phân. Nhiều nhóm (`1.000.000`) thì chỉ có thể là hàng nghìn.
+  static bool _isAmbiguousNumber(String raw) => RegExp(r'^[1-9]\d{0,2}[.,]\d{3}$').hasMatch(raw.trim());
 
   /// Đơn vị OCR: bỏ hết khoảng trắng trước khi so, nên `mcgdfe`, `mgne` cũng đọc được.
   static LabelUnit? _ocrUnit(String raw) {
@@ -262,6 +275,17 @@ class SupplementLabelParser {
       'g' || 'gram' || 'grams' => LabelUnit.g,
       _ => null,
     };
+  }
+
+  /// Dạng vitamin A theo chữ trên nhãn: chỉ beta-caroten, chỉ retinol, hay hỗn hợp (chưa rõ tỷ lệ: dạng chưa rõ, engine
+  /// tính cả vào giới hạn).
+  static String _vitAForm(String lower) {
+    final beta = lower.contains('beta');
+    final retinol = lower.contains('retinyl') || lower.contains('retinol') || lower.contains('preformed');
+    if (beta && retinol) return NutrientForm.unknown;
+    if (beta) return NutrientForm.betaCarotene;
+    if (retinol) return NutrientForm.retinol;
+    return NutrientForm.unknown;
   }
 
   static String? _matchNutrientId(String lower) {
@@ -444,16 +468,21 @@ class SupplementLabelParser {
 
       final amount = _parseNumber(m.group(1)!);
       if (amount == null || amount <= 0) continue;
+      final ambiguous = _isAmbiguousNumber(m.group(1)!);
 
       final unit = _ocrUnit(m.group(2)!);
 
       // Đoạn trong ngoặc ghi lại cùng chất trên cùng dòng nhãn, vd.
       // "Calcium 500 mg (as calcium carbonate 1250 mg)": số trong ngoặc là khối lượng nguồn,
       // không phải thêm một lượng canxi. Bỏ đoạn này, chỉ lấy dạng nguồn cho dòng trước.
+      // "Folate 680 mcg DFE (folic acid 400 mcg)": axit folic trong ngoặc là một phần của tổng folate (DFE), không
+      // phải thêm một dòng; dòng folate dạng chưa rõ đã tính phần giới hạn theo cách thận trọng.
+      final restatesFolate =
+          lineNutrient == 'folicAcid' && ingredients.isNotEmpty && ingredients.last.nutrientId == 'folate';
       if (line.startsWith('(') &&
           lineNutrient != null &&
           ingredients.isNotEmpty &&
-          ingredients.last.nutrientId == lineNutrient &&
+          (ingredients.last.nutrientId == lineNutrient || restatesFolate) &&
           lastAddedRaw == indexed[i].$2) {
         final prev = ingredients.last;
         if ((lineNutrient == 'calcium' || lineNutrient == 'iron') &&
@@ -494,11 +523,7 @@ class SupplementLabelParser {
           form = NutrientForm.natural2r;
         }
       } else if (matchedNid == 'vitA') {
-        if (lower.contains('beta')) {
-          form = NutrientForm.betaCarotene;
-        } else if (lower.contains('retinyl') || lower.contains('retinol')) {
-          form = NutrientForm.retinol;
-        }
+        form = _vitAForm(lower);
       } else if (matchedNid == 'folicAcid') {
         form = NutrientForm.folicAcid;
       }
@@ -512,6 +537,7 @@ class SupplementLabelParser {
           amount: amount,
           unit: unit,
           compoundKind: compoundKind,
+          ambiguousAmount: ambiguous,
         ),
       );
       lastAddedRaw = indexed[i].$2;
@@ -572,11 +598,7 @@ class SupplementLabelParser {
             form = NutrientForm.natural2r;
           }
         } else if (nid == 'vitA') {
-          if (combined.contains('beta')) {
-            form = NutrientForm.betaCarotene;
-          } else if (combined.contains('retinyl') || combined.contains('retinol')) {
-            form = NutrientForm.retinol;
-          }
+          form = _vitAForm(combined);
         } else if (nid == 'folicAcid') {
           form = NutrientForm.folicAcid;
         }
@@ -621,11 +643,15 @@ class SupplementLabelParser {
   /// - chất AI bỏ sót mà bộ đọc chữ thấy được thêm vào cuối.
   static ParsedLabelPackage crossCheckAi(ParsedLabelPackage ai, ParsedLabelPackage parsed, List<String> ocrLines) {
     final tokens = <(double, LabelUnit, String, int)>[];
+    final ambiguousTokens = <(double, LabelUnit)>{};
     for (final (seg, raw) in _splitSegmentsIndexed(ocrLines)) {
       for (final m in _amountUnitRe.allMatches(seg)) {
         final amount = _parseNumber(m.group(1)!);
         final unit = _ocrUnit(m.group(2)!);
-        if (amount != null && unit != null) tokens.add((amount, unit, seg, raw));
+        if (amount != null && unit != null) {
+          tokens.add((amount, unit, seg, raw));
+          if (_isAmbiguousNumber(m.group(1)!)) ambiguousTokens.add((amount, unit));
+        }
       }
     }
     bool same(ParsedIngredientLine p, double amount, LabelUnit unit) =>
@@ -659,14 +685,16 @@ class SupplementLabelParser {
         merged.add(a.copyWith(needsCheck: true));
         continue;
       }
+      // Số trên ảnh viết kiểu có thể là hàng nghìn hay phần thập phân: người dùng kiểm lại.
+      final ambiguous = ambiguousTokens.any((t) => t.$2 == unit && _sameAmount(t.$1, amount));
       if (a.nutrientId == 'calcium' || a.nutrientId == 'iron') {
         final sameParser = sameToken.where((p) => p.nutrientId == a.nutrientId).firstOrNull;
         final (form, kind) = sameParser != null
             ? (sameParser.form, sameParser.compoundKind)
             : classifyMineral(a.nutrientId, onImage.first.$3);
-        merged.add(a.copyWith(form: form, compoundKind: kind));
+        merged.add(a.copyWith(form: form, compoundKind: kind, ambiguousAmount: ambiguous));
       } else {
-        merged.add(a);
+        merged.add(a.copyWith(ambiguousAmount: ambiguous));
       }
     }
 

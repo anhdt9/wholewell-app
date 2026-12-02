@@ -22,6 +22,13 @@ class EditableIngredient {
   /// Dòng AI chưa khớp chữ đọc từ ảnh; tắt khi người dùng xác nhận qua bảng sửa dòng.
   bool needsCheck;
 
+  /// Số trên nhãn có thể là hàng nghìn hay phần thập phân (`1.000`); tắt khi người dùng xác nhận qua bảng sửa dòng.
+  bool ambiguousAmount;
+
+  /// Thư viện nhãn ghi lượng khác nhau cho các nhóm đối tượng mà không có nhóm người lớn; tắt khi người dùng xác nhận
+  /// qua bảng sửa dòng.
+  bool groupsDiffer;
+
   EditableIngredient({
     this.nutrientId,
     this.freeName,
@@ -32,6 +39,8 @@ class EditableIngredient {
     this.origin = IngredientOrigin.manual,
     this.confirmed = false,
     this.needsCheck = false,
+    this.ambiguousAmount = false,
+    this.groupsDiffer = false,
   });
 
   factory EditableIngredient.fromParsed(ParsedIngredientLine p) {
@@ -45,6 +54,7 @@ class EditableIngredient {
       origin: IngredientOrigin.ocr,
       confirmed: false,
       needsCheck: p.needsCheck,
+      ambiguousAmount: p.ambiguousAmount,
     );
   }
 

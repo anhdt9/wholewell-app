@@ -1,6 +1,6 @@
 # Thiết kế UX: Sửa các lỗi của đợt kiểm toán 02/12/2026
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/audit-fixes-2026-12.md](../specs/audit-fixes-2026-12.md)
 
 Chỉ ghi phần giao diện đổi. Các phần B, C, E không đổi màn nào (B dùng nhãn "chưa rõ đường bổ sung" sẵn có; C dùng các câu báo khôi phục sẵn có).

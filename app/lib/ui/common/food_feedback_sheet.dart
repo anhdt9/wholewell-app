@@ -152,8 +152,9 @@ Future<void> presentFoodFeedback(
   }
 
   // Không có cờ mới: tối đa 3 dòng gộp trong UndoSnack (7 giây).
+  final units = NutrientUnits.of(context);
   final lines = <String>[
-    ...feedback.stillOverUlLines,
+    for (final s in feedback.stillOverUl) _stillOverLine(l10n, pack, units, s),
     for (final s in feedback.mealsOverSugar) _sugarOverMeal(l10n, pack, s),
     feedback.summaryText,
   ];
@@ -169,4 +170,13 @@ Future<void> presentFoodFeedback(
           : (onEdit != null ? SnackBarAction(label: l10n.editAction, onPressed: onEdit) : null),
     ),
   );
+}
+
+/// Câu "vẫn vượt giới hạn": lượng theo đơn vị người dùng chọn (vitamin D theo µg hoặc IU).
+String _stillOverLine(AppLocalizations l10n, ReferencePack pack, NutrientUnits units, StillOverUl s) {
+  final def = pack.nutrients[s.nutrientId];
+  final name = def?.nameVi ?? s.nutrientId;
+  final amount = s.amount;
+  if (def == null || amount == null) return l10n.feedbackStillOver(name);
+  return l10n.feedbackStillOverAmount(name, units.text(s.nutrientId, amount), units.unit(def));
 }

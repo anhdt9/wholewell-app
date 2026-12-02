@@ -1,6 +1,6 @@
 # Đặc tả: Sửa các lỗi của đợt kiểm toán 02/12/2026
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/audit-fixes-2026-12.md](../design/audit-fixes-2026-12.md)
 Thứ tự MVP: mục 87 trong docs/status.md
 Báo cáo gốc: [docs/audit-2026-12-02.md](../audit-2026-12-02.md) (agent đã đối chiếu với `main` ở `16a1112`: mọi mục đúng, trừ mục nhắc giờ đã sửa ở PR #116)
@@ -79,14 +79,14 @@ Sửa mọi lỗi kiểm toán còn mở trước khi thử với người ngoà
 
 ## Tiêu chí đạt
 
-- [ ] A1: `Vitamin D 0.025 mg` và `0,025 mg` → 0,025 mg = 25 µg qua tới dòng nhật ký; `Vitamin D 1.000 IU` → 1.000 IU, dòng cần kiểm.
-- [ ] A2: nhãn vitamin A chỉ beta / chỉ retinyl / có cả hai → beta-caroten / retinol / chưa rõ; lượng tính giới hạn sau khi lưu đúng (OCR và AI).
-- [ ] A3: `Folate 680 mcg DFE (folic acid 400 mcg)` và `(400 mcg folic acid)` cho cùng một dòng, cùng lượng tính giới hạn.
-- [ ] A4: Ghi một lần 1.200 IU vitamin E giữ mặc định → 1.090,91 mg tính vào giới hạn, có cảnh báo khi giới hạn 1.000 mg; xem trước và nhật ký khớp đường qua kho.
-- [ ] A5: DSLD 2870 → một dòng vitamin C 90 mg; sản phẩm không có nhóm người lớn → gộp và đánh dấu cần kiểm.
-- [ ] A6: `0.25 Teaspoon(s) [1/4 teaspoon]` dạng bột → ô số đơn vị trống, có dòng nhắc; `1 Scoop(s) [30 g]` → 30 g.
-- [ ] A7: nhãn món, niacin chỉ có `mg`; mọi lựa chọn đơn vị hiển thị lưu được.
-- [ ] A8: món làm vitamin D vẫn vượt: câu báo theo IU khi bật IU, theo µg khi tắt.
+- [x] A1: `Vitamin D 0.025 mg` và `0,025 mg` → 0,025 mg = 25 µg qua tới dòng nhật ký; `Vitamin D 1.000 IU` → 1.000 IU, dòng cần kiểm.
+- [x] A2: nhãn vitamin A chỉ beta / chỉ retinyl / có cả hai → beta-caroten / retinol / chưa rõ; lượng tính giới hạn sau khi lưu đúng (OCR và AI).
+- [x] A3: `Folate 680 mcg DFE (folic acid 400 mcg)` và `(400 mcg folic acid)` cho cùng một dòng, cùng lượng tính giới hạn.
+- [x] A4: Ghi một lần 1.200 IU vitamin E giữ mặc định → 1.090,91 mg tính vào giới hạn, có cảnh báo khi giới hạn 1.000 mg; xem trước và nhật ký khớp đường qua kho.
+- [x] A5: DSLD 2870 → một dòng vitamin C 90 mg; sản phẩm không có nhóm người lớn → gộp và đánh dấu cần kiểm.
+- [x] A6: `0.25 Teaspoon(s) [1/4 teaspoon]` dạng bột → ô số đơn vị trống, có dòng nhắc; `1 Scoop(s) [30 g]` → 30 g.
+- [x] A7: nhãn món, niacin chỉ có `mg`; mọi lựa chọn đơn vị hiển thị lưu được.
+- [x] A8: món làm vitamin D vẫn vượt: câu báo theo IU khi bật IU, theo µg khi tắt.
 - [ ] B: chè đậu xanh 220 g → đường bổ sung lớn hơn 10 g, có cảnh báo bữa; công thức có nguyên liệu chưa rõ → "chưa rõ đường bổ sung"; kiểm dữ liệu chặn công thức đánh dấu sai.
 - [ ] C1: ngắt khi đang sao trước nâng lược đồ → mở lại đọc đủ nhật ký cũ.
 - [ ] C2: ngắt ở từng bước thay tệp khi khôi phục → luôn mở được bản cũ hoặc bản mới; `open()` lỗi sau khôi phục → báo thất bại.
@@ -102,6 +102,6 @@ Sửa mọi lỗi kiểm toán còn mở trước khi thử với người ngoà
 - Thử ngắt điện thật trên thiết bị (test dùng ngắt giả lập ở từng bước), thử Drive với hai tài khoản thật (test dùng bản giả hai tài khoản).
 - Golden Linux, ký bản phát hành.
 
-## Câu hỏi còn mở
+## Câu hỏi đã chốt
 
-- **Phần B, công thức chưa rõ đường:** sửa xong, khoảng 21 công thức sẽ hiện "chưa rõ đường bổ sung" trừ khi thay được nguyên liệu bằng món FNDDS có số FPED. Đề xuất: thay những nguyên liệu có món tương đương rõ ràng (đường, nước mắm, nước tương…), còn lại để "chưa rõ". Việc này cần tải bộ dữ liệu USDA (vài trăm MB, CC0) về máy để sinh lại thư viện. Anh đồng ý?
+- **Phần B, công thức chưa rõ đường:** theo đề xuất (chủ dự án duyệt 02/12/2026): thay nguyên liệu có món FNDDS tương đương rõ ràng có số FPED (đường, nước mắm, nước tương…), còn lại để "chưa rõ"; tải bộ dữ liệu USDA (CC0) về `tools/.cache` để sinh lại thư viện.
