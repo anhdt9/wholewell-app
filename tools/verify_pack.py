@@ -259,6 +259,27 @@ DATE_RE = __import__("re").compile(r"^\d{4}-\d{2}-\d{2}$")
 SOURCE_KEYS = ("source", "ulSource", "ulCrossRefSource")
 
 
+def required_source_refs(pack):
+    """(đường dẫn, giá trị khóa nguồn) của mọi nhóm số bắt buộc khai nguồn, kể cả khi nhóm hay khóa bị bỏ."""
+    refs = []
+    for top in ("eer", "amdr", "addedSugar", "pag", "unitConversions", "supplementFactsElemental"):
+        refs.append((f"pack.{top}.source", (pack.get(top) or {}).get("source")))
+    refs.append(("pack.unitConversions.ulSource", (pack.get("unitConversions") or {}).get("ulSource")))
+    for name in ("nutrients", "activities", "scheduleRules"):
+        items = pack.get(name) or []
+        if not items:
+            refs.append((f"pack.{name}", None))
+        for i, it in enumerate(items):
+            refs.append((f"pack.{name}[{it.get('id', it.get('code', i))}].source", it.get("source")))
+    meta = pack.get("compoundMeta") or {}
+    if not meta:
+        refs.append(("pack.compoundMeta", None))
+    for nid, forms in meta.items():
+        for fid, form in forms.items():
+            refs.append((f"pack.compoundMeta.{nid}.{fid}.source", form.get("source")))
+    return refs
+
+
 def evidence_errors(pack):
     """Mọi nguồn có url và ngày tra; mọi nhóm số trỏ tới nguồn có câu gốc ngắn và ngày tra (hoặc tự có `quote`,
     `accessedDate`, `url` như quy tắc lịch)."""
@@ -293,6 +314,10 @@ def evidence_errors(pack):
 
     missing_quote = {}
     walk(pack, "pack")
+    # Khóa nguồn bị bỏ thì bộ duyệt trên không thấy gì để kiểm: mọi nhóm số phải tự khai nguồn.
+    for path, key in required_source_refs(pack):
+        if not isinstance(key, str) or not key:
+            out.append(f"{path}: thiếu tham chiếu nguồn")
     for sid, paths in missing_quote.items():
         more = f" và {len(paths) - 1} chỗ khác" if len(paths) > 1 else ""
         out.append(f"nguồn {sid} chưa có câu gốc ngắn (dùng ở {paths[0]}{more})")
@@ -300,7 +325,7 @@ def evidence_errors(pack):
 
 
 def self_test():
-    """Ca âm: thiếu ngày tra, thiếu câu gốc của nguồn, câu gốc quá dài, quy tắc lịch thiếu câu gốc."""
+    """Ca âm: thiếu ngày tra, thiếu câu gốc của nguồn, câu gốc quá dài, quy tắc lịch thiếu câu gốc, bỏ khóa nguồn."""
     import copy
 
     base = evidence_errors(p)
@@ -319,6 +344,16 @@ def self_test():
     q["scheduleRules"][0].pop("quote")
     next(s for s in q["sources"] if s["id"] == q["scheduleRules"][0]["source"]).pop("quote", None)
     cases.append(("quy tắc lịch thiếu câu gốc", q, "chưa có câu gốc"))
+    for top in ("eer", "amdr"):
+        q = copy.deepcopy(p)
+        q[top].pop("source")
+        cases.append((f"bỏ {top}.source", q, f"pack.{top}.source: thiếu tham chiếu nguồn"))
+    q = copy.deepcopy(p)
+    q["nutrients"][0].pop("source")
+    cases.append(("chất thiếu nguồn", q, "thiếu tham chiếu nguồn"))
+    q = copy.deepcopy(p)
+    q["unitConversions"].pop("ulSource")
+    cases.append(("bỏ ulSource", q, "pack.unitConversions.ulSource: thiếu tham chiếu nguồn"))
     for name, pack, want in cases:
         got = evidence_errors(pack)
         assert any(want in e for e in got), (name, got)
