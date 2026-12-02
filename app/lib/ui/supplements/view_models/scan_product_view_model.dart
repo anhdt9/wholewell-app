@@ -204,6 +204,8 @@ class ScanProductViewModel extends ChangeNotifier {
       _scannerPaused = true;
       _status = null;
     });
+    // Kết quả tra sẽ mở màn hoặc bảng: giữ camera tạm dừng tới khi màn gọi [resumeScanner] (rà soát P1-3).
+    var keepPaused = false;
     try {
       // Nhả camera của khung quét mã vạch trước khi mở DocumentScanner / ImagePicker.
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -222,13 +224,13 @@ class ScanProductViewModel extends ChangeNotifier {
         final detected = await _barcode.detectFromImages(picked.paths);
         if (_disposed) return null;
         if (detected != null) {
-          _set(() {
-            _cameraDenied = false;
-            _imagePaths.addAll(picked.paths);
-            _busy = false;
-            _scannerPaused = false;
-          });
-          return await lookupBarcode(detected);
+          // Không báo thay đổi ở đây: [lookupBarcode] báo ngay khi bắt đầu tra. Camera vẫn tạm dừng trong lúc tra.
+          _cameraDenied = false;
+          _imagePaths.addAll(picked.paths);
+          _busy = false;
+          final found = await lookupBarcode(detected);
+          keepPaused = found is SavedProductFound || found is DsldMatchesFound;
+          return found;
         }
       }
       _set(() {
@@ -244,9 +246,14 @@ class ScanProductViewModel extends ChangeNotifier {
     } finally {
       _set(() {
         _busy = false;
-        _scannerPaused = false;
+        if (!keepPaused) _scannerPaused = false;
       });
     }
+  }
+
+  /// Bật lại khung quét mã vạch sau khi màn hoặc bảng mở từ kết quả của [addImage] đã đóng.
+  void resumeScanner() {
+    if (_scannerPaused && !_busy) _set(() => _scannerPaused = false);
   }
 
   void removeImage(int index) => _set(() => _imagePaths.removeAt(index));
