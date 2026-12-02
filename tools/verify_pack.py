@@ -254,6 +254,82 @@ for sr in s_rules:
         if nid not in N:
             err(f"scheduleRule {sr.get('id')}: chất lạ {nid}")
 
+# ---- bằng chứng nguồn (kiểm toán 02/12/2026, phần E)
+DATE_RE = __import__("re").compile(r"^\d{4}-\d{2}-\d{2}$")
+SOURCE_KEYS = ("source", "ulSource", "ulCrossRefSource")
+
+
+def evidence_errors(pack):
+    """Mọi nguồn có url và ngày tra; mọi nhóm số trỏ tới nguồn có câu gốc ngắn và ngày tra (hoặc tự có `quote`,
+    `accessedDate`, `url` như quy tắc lịch)."""
+    out = []
+    sources = {s["id"]: s for s in pack["sources"]}
+    for s in pack["sources"]:
+        if not s.get("url"):
+            out.append(f"nguồn {s['id']}: thiếu url")
+        if not DATE_RE.match(str(s.get("retrieved", ""))):
+            out.append(f"nguồn {s['id']}: thiếu ngày tra (retrieved)")
+        q = s.get("quote")
+        if q is not None and len(q) > 200:
+            out.append(f"nguồn {s['id']}: câu gốc phải ngắn (≤ 200 ký tự)")
+
+    def walk(o, path):
+        if isinstance(o, dict):
+            own = bool(o.get("quote")) and DATE_RE.match(str(o.get("accessedDate", ""))) and bool(o.get("url"))
+            for k in SOURCE_KEYS:
+                sid = o.get(k)
+                if not isinstance(sid, str):
+                    continue
+                if sid not in sources:
+                    out.append(f"{path}.{k}: nguồn lạ {sid}")
+                elif not own and not sources[sid].get("quote"):
+                    missing_quote.setdefault(sid, []).append(f"{path}.{k}")
+            for k, v in o.items():
+                if k != "sources":
+                    walk(v, f"{path}.{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, f"{path}[{v.get('id', v.get('code', i)) if isinstance(v, dict) else i}]")
+
+    missing_quote = {}
+    walk(pack, "pack")
+    for sid, paths in missing_quote.items():
+        more = f" và {len(paths) - 1} chỗ khác" if len(paths) > 1 else ""
+        out.append(f"nguồn {sid} chưa có câu gốc ngắn (dùng ở {paths[0]}{more})")
+    return out
+
+
+def self_test():
+    """Ca âm: thiếu ngày tra, thiếu câu gốc của nguồn, câu gốc quá dài, quy tắc lịch thiếu câu gốc."""
+    import copy
+
+    base = evidence_errors(p)
+    assert not base, base
+    cases = []
+    q = copy.deepcopy(p)
+    next(s for s in q["sources"] if s["id"] == "nasem_amdr").pop("retrieved", None)
+    cases.append(("thiếu ngày tra AMDR", q, "nasem_amdr: thiếu ngày tra"))
+    q = copy.deepcopy(p)
+    next(s for s in q["sources"] if s["id"] == "compendium_2024").pop("quote", None)
+    cases.append(("thiếu câu gốc Compendium", q, "nguồn compendium_2024 chưa có câu gốc"))
+    q = copy.deepcopy(p)
+    next(s for s in q["sources"] if s["id"] == "nasem_energy_2023")["quote"] = "x" * 201
+    cases.append(("câu gốc quá dài", q, "nasem_energy_2023: câu gốc phải ngắn"))
+    q = copy.deepcopy(p)
+    q["scheduleRules"][0].pop("quote")
+    next(s for s in q["sources"] if s["id"] == q["scheduleRules"][0]["source"]).pop("quote", None)
+    cases.append(("quy tắc lịch thiếu câu gốc", q, "chưa có câu gốc"))
+    for name, pack, want in cases:
+        got = evidence_errors(pack)
+        assert any(want in e for e in got), (name, got)
+        print(f"self-test OK: {name}")
+
+
+if "--self-test" in sys.argv:
+    self_test()
+
+errors.extend(evidence_errors(p))
+
 if errors:
     print("LỖI:")
     for x in errors:

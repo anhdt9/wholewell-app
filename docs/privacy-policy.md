@@ -47,6 +47,7 @@ Theo quy định về bảo vệ dữ liệu cá nhân (bao gồm dữ liệu s�
 
 - Phiên bản hiện tại miễn phí hoàn toàn, **không** hiển thị quảng cáo và **không** nhúng SDK quảng cáo.
 - Ứng dụng **không** nhúng SDK phân tích hành vi hay thu thập báo lỗi của bên thứ ba; thông số kỹ thuật tổng hợp (nếu có từ Google Play Console) không chứa bất kỳ dữ liệu sức khỏe hay nhật ký cá nhân nào.
+- **Thư viện ML Kit của Google** (đọc mã vạch và chữ trên nhãn ngay trên máy; trình chụp nhãn chạy qua Google Play services): ảnh và chữ đọc được **không** được gửi tới Google. Theo Google, ML Kit gửi về Google số liệu kỹ thuật để chẩn đoán và thống kê sử dụng: thông tin thiết bị (hãng, đời máy, phiên bản hệ điều hành, bộ tăng tốc máy học), thông tin ứng dụng (tên gói, phiên bản), mã định danh cài đặt hoặc thiết bị, số đo hiệu năng (vd. độ trễ), cấu hình API (vd. định dạng và độ phân giải ảnh), kích thước dữ liệu vào và ra, phiên bản tính năng, loại sự kiện và mã lỗi. Các số liệu này không chứa dữ liệu sức khỏe hay nhật ký của bạn; ứng dụng không tắt được phần này. Nguồn: [ML Kit: Android data disclosure](https://developers.google.com/ml-kit/android-data-disclosure), [ML Kit terms](https://developers.google.com/ml-kit/terms) (Google cập nhật 14/05/2025, tra 02/12/2026).
 
 ## 7. Liên hệ
 
