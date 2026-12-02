@@ -274,6 +274,16 @@ class TodayViewModel extends ChangeNotifier {
     await _settingsRepo.markUlSeen(clock.now(), [nutrientId]);
   }
 
+  /// Nút "Đánh dấu đã đọc" của bảng chuông (đặc tả alerts-mark-all-read): ghi đã đọc mọi chất vượt chưa đọc và bộ lưu
+  /// ý lịch hiện tại, chỉ các mục có lúc bấm. Ghi lỗi thì bỏ qua (huy hiệu còn, bấm lại được).
+  Future<void> markAllAlertsRead() async {
+    if (!viewingToday) return;
+    final ids = [for (final f in unseenUlFlags) f.nutrientId];
+    final notices = unacknowledgedNotices.isEmpty ? const <ScheduleNotice>[] : scheduleNotices;
+    if (ids.isNotEmpty) await _settingsRepo.markUlSeen(clock.now(), ids);
+    if (notices.isNotEmpty) await _settingsRepo.dismissScheduleNotices(ScheduleSafetyUseCase.signature(notices));
+  }
+
   List<ScheduleNotice> get _allNotices =>
       _safety.notices(schedules: _daySchedules, ingredients: _catalog.value.ingredients, dayTimes: _s.dayTimes);
 

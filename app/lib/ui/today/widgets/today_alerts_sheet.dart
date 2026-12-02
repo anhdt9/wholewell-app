@@ -63,13 +63,23 @@ Future<void> showTodayAlertsSheet(BuildContext context, TodayViewModel vm) => sh
     constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.85),
     child: ListenableBuilder(
       listenable: vm,
-      builder: (ctx, _) => _AlertsContent(
-        viewModel: vm,
-        onOpenNutrient: (id) {
-          Navigator.of(ctx).pop();
-          unawaited(vm.markUlSeen(id));
-          unawaited(context.push<void>(AppRoutes.nutrient(id)));
-        },
+      builder: (ctx, _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Hàng tiêu đề đứng yên khi cuộn (đặc tả alerts-mark-all-read).
+          _AlertsHeader(viewModel: vm),
+          Flexible(
+            child: _AlertsContent(
+              viewModel: vm,
+              onOpenNutrient: (id) {
+                Navigator.of(ctx).pop();
+                unawaited(vm.markUlSeen(id));
+                unawaited(context.push<void>(AppRoutes.nutrient(id)));
+              },
+            ),
+          ),
+        ],
       ),
     ),
   ),
@@ -86,6 +96,68 @@ String scheduleNoticeDetailText(AppLocalizations l10n, TodayViewModel vm, Groupe
         formatMinutesHhMm(o.timeOfDay),
       ),
   ].join('; ');
+}
+
+/// Tiêu đề bảng và nút "Đánh dấu đã đọc" (chỉ khi còn mục chưa đọc). Cỡ chữ lớn thì nút xuống dòng, căn phải.
+class _AlertsHeader extends StatefulWidget {
+  final TodayViewModel viewModel;
+  const _AlertsHeader({required this.viewModel});
+
+  @override
+  State<_AlertsHeader> createState() => _AlertsHeaderState();
+}
+
+class _AlertsHeaderState extends State<_AlertsHeader> {
+  bool _busy = false;
+
+  Future<void> _markAll() async {
+    unawaited(HapticFeedback.selectionClick());
+    setState(() => _busy = true);
+    await widget.viewModel.markAllAlertsRead();
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+    final title = Text(l10n.todayAlertsTitle, style: t.titleMedium);
+    final showButton = widget.viewModel.alertsBadgeCount > 0;
+    final button = Semantics(
+      button: true,
+      label: l10n.todayAlertsMarkAllReadSemantics,
+      excludeSemantics: true,
+      child: TextButton(
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+        onPressed: _busy ? null : _markAll,
+        child: Text(l10n.todayAlertsMarkAllRead, textAlign: TextAlign.end),
+      ),
+    );
+    // Chữ phóng to từ 1,5 lần: hàng không đủ chỗ cho cả tiêu đề và nút, nên nút xuống dòng dưới tiêu đề.
+    final stacked = MediaQuery.textScalerOf(context).scale(16) >= 24;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.sm, AppSpacing.sm),
+      child: !showButton
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: title,
+            )
+          : stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                title,
+                Align(alignment: AlignmentDirectional.centerEnd, child: button),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: title),
+                button,
+              ],
+            ),
+    );
+  }
 }
 
 class _AlertsContent extends StatelessWidget {
@@ -112,8 +184,7 @@ class _AlertsContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(l10n.todayAlertsTitle, style: t.titleMedium),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.sm),
           // 1. Vượt giới hạn an toàn.
           Row(
             children: [
