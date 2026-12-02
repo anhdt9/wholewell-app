@@ -73,6 +73,17 @@ const _child = 'Children less than 4 years of age';
 
 void main() {
   group('A1 số có dấu phân cách', () {
+    test('tái kiểm: số nhiều nhóm hàng nghìn (1,234,567 và 1.000.000) đọc đủ, không cần kiểm, tới nhật ký', () async {
+      for (final (label, amount) in [('Vitamin D 1,234,567 IU', 1234567.0), ('Vitamin D 1.000.000 IU', 1000000.0)]) {
+        final parsed = SupplementLabelParser.parseLines([label]).single;
+        expect((parsed.amount, parsed.unit, parsed.ambiguousAmount), (amount, LabelUnit.iu, false), reason: label);
+        expect(_sum(await _fromLabel(label), 'vitD'), closeTo(amount * 0.025, 1e-6), reason: label);
+      }
+      // Nhiều dòng trên một dòng OCR: số của dòng sau không bị cắt mất chữ số đầu.
+      final two = SupplementLabelParser.parseLines(['Vitamin D 1,000,000 IU, Vitamin C 1,250 mg']);
+      expect([for (final p in two) (p.nutrientId, p.amount)], [('vitD', 1000000.0), ('vitC', 1250.0)]);
+    });
+
     test('0.025 mg và 0,025 mg là 25 µg tới dòng nhật ký, không cần kiểm', () async {
       for (final label in ['Vitamin D 0.025 mg', 'Vitamin D 0,025 mg']) {
         final parsed = SupplementLabelParser.parseLines([label]).single;
@@ -81,7 +92,7 @@ void main() {
       }
     });
 
-    test('1.000 IU và 2,500 mcg đọc hàng nghìn nhưng phải kiểm; 1.000.000 không phải kiểm', () async {
+    test('1.000 IU và 2,500 mcg đọc hàng nghìn nhưng phải kiểm; 500 mg không phải kiểm', () async {
       final a = SupplementLabelParser.parseLines(['Vitamin D 1.000 IU']).single;
       expect((a.amount, a.ambiguousAmount), (1000.0, true));
       final b = SupplementLabelParser.parseLines(['Biotin 2,500 mcg']).single;
