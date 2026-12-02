@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../backup/widgets/pending_drive_delete_card.dart';
@@ -146,11 +147,19 @@ class _ConsentFlowState extends State<_ConsentFlow> {
     }
   }
 
-  Future<bool> _retryPendingDelete() async {
+  Future<PendingDeleteOutcome> _retryPendingDelete() async {
     await _vm.resolvePendingDriveDelete.execute(true);
     return switch (_vm.resolvePendingDriveDelete.result) {
-      Ok<bool>(:final value) => value,
-      _ => false,
+      Ok<PendingDeleteOutcome>(:final value) => value,
+      _ => PendingDeleteOutcome.failed,
+    };
+  }
+
+  Future<PendingDeleteOutcome> _confirmPendingDelete(bool confirm) async {
+    await _vm.confirmPendingDriveDelete.execute(confirm);
+    return switch (_vm.confirmPendingDriveDelete.result) {
+      Ok<PendingDeleteOutcome>(:final value) => value,
+      _ => PendingDeleteOutcome.failed,
     };
   }
 
@@ -170,6 +179,7 @@ class _ConsentFlowState extends State<_ConsentFlow> {
               ? PendingDriveDeleteCard(
                   needsReauth: _vm.pendingDriveDeleteNeedsReauth,
                   onRetry: _retryPendingDelete,
+                  onConfirm: _confirmPendingDelete,
                   onDismiss: () => _vm.resolvePendingDriveDelete.execute(false),
                 )
               : null,

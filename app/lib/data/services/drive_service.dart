@@ -8,6 +8,7 @@ import 'dart:io' show SocketException;
 
 import 'package:flutter/foundation.dart';
 
+import '../../domain/models/pending_delete_outcome.dart';
 import 'drive/drive_backup_files.dart';
 import 'drive/drive_pending_delete_store.dart';
 import 'drive/google_auth.dart';
@@ -23,6 +24,9 @@ class DriveService extends ChangeNotifier {
   final DrivePendingDeleteStore _pending;
 
   GoogleAuthAccount? _account;
+
+  /// Tài khoản vừa đăng nhập để xóa theo cờ chưa ghi tài khoản, đang chờ người dùng xác nhận.
+  GoogleAuthAccount? _awaitingConfirm;
   bool _pendingDelete = false;
   bool _needsReauth = false;
   bool _checking = false;
@@ -59,8 +63,10 @@ class DriveService extends ChangeNotifier {
 
   Future<bool> _attemptSilentPendingDelete() async {
     try {
+      final target = await _pending.pendingAccountId();
       final acc = await _auth.signInSilently();
-      if (acc == null) {
+      // Không có phiên, cờ chưa ghi tài khoản (cần người dùng xác nhận), hoặc phiên là tài khoản khác: không xóa.
+      if (acc == null || target == null || acc.id != target) {
         _account = null;
         _needsReauth = true;
         return false;
@@ -86,8 +92,9 @@ class DriveService extends ChangeNotifier {
   /// Xóa mọi bản trên Drive (khi xóa toàn bộ dữ liệu hoặc ngắt Drive kèm xóa); chưa xóa được thì ghi cờ chờ xóa và
   /// trả `false`.
   Future<bool> deleteAllRemote() async {
+    GoogleAuthAccount? acc;
     try {
-      var acc = _account ?? await _auth.currentUser();
+      acc = _account ?? await _auth.currentUser();
       acc ??= await _auth.signInSilently();
       if (acc == null) {
         await _pending.markPendingDelete();
@@ -110,7 +117,8 @@ class DriveService extends ChangeNotifier {
       notifyListeners();
       return true;
     } on Object {
-      await _pending.markPendingDelete();
+      // Ghi kèm tài khoản đích để lần thử lại chỉ xóa trên đúng tài khoản này.
+      await _pending.markPendingDelete(accountId: acc?.id);
       _pendingDelete = true;
       _needsReauth = false;
       notifyListeners();
@@ -159,17 +167,52 @@ class DriveService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Cờ chờ xóa: [interactiveSignIn] đăng nhập lại để xóa; không thì bỏ cờ (người dùng tự xóa). Trả `true` khi xong.
-  Future<bool> resolvePendingDelete({required bool interactiveSignIn}) async {
+  /// Cờ chờ xóa: [interactiveSignIn] đăng nhập lại để xóa; không thì bỏ cờ (người dùng tự xóa).
+  ///
+  /// Chỉ xóa khi tài khoản vừa đăng nhập đúng là tài khoản đã yêu cầu xóa; khác thì đăng xuất, giữ cờ, trả
+  /// [PendingDeleteStatus.wrongAccount]. Cờ chưa ghi tài khoản thì trả [PendingDeleteStatus.needsConfirm] kèm email để
+  /// người dùng xác nhận qua [confirmPendingDelete].
+  Future<PendingDeleteOutcome> resolvePendingDelete({required bool interactiveSignIn}) async {
+    _awaitingConfirm = null;
     if (!interactiveSignIn) {
       await _pending.clearPendingDelete();
       _pendingDelete = false;
       _needsReauth = false;
       notifyListeners();
-      return true;
+      return PendingDeleteOutcome.deleted;
     }
+    final target = await _pending.pendingAccountId();
     final auth = await _auth.signIn();
-    if (auth is! GoogleAuthSignedIn) return false;
+    if (auth is! GoogleAuthSignedIn) return PendingDeleteOutcome.failed;
+    final acc = auth.account;
+    if (target == null) {
+      _awaitingConfirm = acc;
+      return PendingDeleteOutcome(PendingDeleteStatus.needsConfirm, email: acc.email);
+    }
+    if (acc.id != target) {
+      await _signOutQuietly();
+      _needsReauth = true;
+      notifyListeners();
+      return PendingDeleteOutcome.wrongAccount;
+    }
+    return _deleteWith(acc);
+  }
+
+  /// Người dùng trả lời hộp xác nhận của [PendingDeleteStatus.needsConfirm]: [confirm] thì xóa trên tài khoản vừa đăng
+  /// nhập; không thì đăng xuất, giữ cờ.
+  Future<PendingDeleteOutcome> confirmPendingDelete({required bool confirm}) async {
+    final acc = _awaitingConfirm;
+    _awaitingConfirm = null;
+    if (acc == null) return PendingDeleteOutcome.failed;
+    if (!confirm) {
+      await _signOutQuietly();
+      notifyListeners();
+      return PendingDeleteOutcome.cancelled;
+    }
+    return _deleteWith(acc);
+  }
+
+  Future<PendingDeleteOutcome> _deleteWith(GoogleAuthAccount acc) async {
     try {
       await _backups.deleteAll();
       await _auth.disconnect();
@@ -178,10 +221,19 @@ class DriveService extends ChangeNotifier {
       _pendingDelete = false;
       _needsReauth = false;
       notifyListeners();
-      return true;
+      return PendingDeleteOutcome.deleted;
     } on Object {
       notifyListeners();
-      return false;
+      return PendingDeleteOutcome.failed;
     }
+  }
+
+  Future<void> _signOutQuietly() async {
+    try {
+      await _auth.signOut();
+    } on Object {
+      // Bỏ qua: không xóa gì trên tài khoản này.
+    }
+    _account = null;
   }
 }

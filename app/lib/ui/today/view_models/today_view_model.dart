@@ -15,6 +15,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/backup_repository.dart';
+import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -60,6 +61,7 @@ class TodayViewModel extends ChangeNotifier {
     resolvePendingDriveDelete = Command1(
       (interactive) => _backup.resolvePendingDriveDelete(interactiveSignIn: interactive),
     );
+    confirmPendingDriveDelete = Command1((confirm) => _backup.confirmPendingDriveDelete(confirm: confirm));
   }
 
   final ReferencePack pack;
@@ -75,7 +77,10 @@ class TodayViewModel extends ChangeNotifier {
   final ScheduledDoseActions actions;
 
   /// Thẻ chờ xóa Drive: `true` đăng nhập lại để xóa, `false` bỏ cờ. Kết quả `true` khi xong.
-  late final Command1<bool, bool> resolvePendingDriveDelete;
+  late final Command1<PendingDeleteOutcome, bool> resolvePendingDriveDelete;
+
+  /// Trả lời hộp xác nhận xóa bản trên Drive (sau `needsConfirm`).
+  late final Command1<PendingDeleteOutcome, bool> confirmPendingDriveDelete;
 
   late final CacheHandle<SettingsData> _settings;
   late final CacheHandle<SupplementCatalog> _catalog;
@@ -356,6 +361,7 @@ class TodayViewModel extends ChangeNotifier {
     _viewedDay.removeListener(_onDayChanged);
     actions.dispose();
     resolvePendingDriveDelete.dispose();
+    confirmPendingDriveDelete.dispose();
     super.dispose();
   }
 }

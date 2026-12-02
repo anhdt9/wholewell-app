@@ -93,7 +93,7 @@ Sửa mọi lỗi kiểm toán còn mở trước khi thử với người ngoà
 - [x] C3: mọi đường lỗi khôi phục → không còn tệp SQLite rõ ngay sau khi hàm trả về.
 - [x] C4: tham số Argon2 quá giới hạn → "tệp hỏng" trước khi dẫn xuất khóa; giải nén quá 512 MiB → "tệp hỏng".
 - [x] C5: lỗi đầy bộ nhớ ở bước thêm hộp / thêm món → không còn sản phẩm / món dùng lại dở; thử lại thành công không tạo bản trùng.
-- [ ] D: A mất mạng khi xóa, B đăng nhập thử lại → bản của B còn nguyên, cờ của A vẫn chờ; cờ cũ không mã → hỏi xác nhận kèm email.
+- [x] D: A mất mạng khi xóa, B đăng nhập thử lại → bản của B còn nguyên, cờ của A vẫn chờ; cờ cũ không mã → hỏi xác nhận kèm email.
 - [ ] E: thiếu `retrieved` ở một nguồn hay thiếu câu gốc ở một nhóm số → `verify_pack.py` thất bại; chính sách quyền riêng tư nêu đúng dữ liệu kỹ thuật của SDK Google.
 
 ## Ngoài phạm vi

@@ -2792,4 +2792,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String feedbackStillOver(String name) {
     return 'Đã vượt giới hạn $name';
   }
+
+  @override
+  String get pendingDeleteWrongAccount => 'Đây không phải tài khoản đã yêu cầu xóa. Chưa xóa gì trên tài khoản này.';
+
+  @override
+  String get pendingDeleteSignInAgain => 'Đăng nhập lại';
+
+  @override
+  String get pendingDeleteConfirmTitle => 'Xóa bản sao lưu trên Google Drive?';
+
+  @override
+  String pendingDeleteConfirmBody(String email) {
+    return 'Tài khoản: $email. Chỉ xóa các bản sao lưu của WholeWell trong tài khoản này.';
+  }
 }

@@ -11,6 +11,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../backup/widgets/pending_drive_delete_card.dart';
@@ -75,11 +76,19 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  Future<bool> _retryPendingDelete() async {
+  Future<PendingDeleteOutcome> _retryPendingDelete() async {
     await _vm.resolvePendingDriveDelete.execute(true);
     return switch (_vm.resolvePendingDriveDelete.result) {
-      Ok<bool>(:final value) => value,
-      _ => false,
+      Ok<PendingDeleteOutcome>(:final value) => value,
+      _ => PendingDeleteOutcome.failed,
+    };
+  }
+
+  Future<PendingDeleteOutcome> _confirmPendingDelete(bool confirm) async {
+    await _vm.confirmPendingDriveDelete.execute(confirm);
+    return switch (_vm.confirmPendingDriveDelete.result) {
+      Ok<PendingDeleteOutcome>(:final value) => value,
+      _ => PendingDeleteOutcome.failed,
     };
   }
 
@@ -125,6 +134,7 @@ class _TodayScreenState extends State<TodayScreen> {
           PendingDriveDeleteCard(
             needsReauth: vm.pendingDriveDeleteNeedsReauth,
             onRetry: _retryPendingDelete,
+            onConfirm: _confirmPendingDelete,
             onDismiss: () => vm.resolvePendingDriveDelete.execute(false),
           ),
           const SizedBox(height: AppSpacing.md),

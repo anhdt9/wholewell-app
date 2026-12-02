@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../backup/widgets/pending_drive_delete_card.dart';
 import '../../common/common_widgets.dart';
@@ -39,11 +40,19 @@ class PrivacyScreen extends StatelessWidget {
     AppFeedback.showSnack(context, saved == null ? l10n.privacyExportFailed : l10n.privacyExported);
   }
 
-  Future<bool> _retryPendingDelete() async {
+  Future<PendingDeleteOutcome> _retryPendingDelete() async {
     await viewModel.resolvePendingDriveDelete.execute(true);
     return switch (viewModel.resolvePendingDriveDelete.result) {
-      Ok<bool>(:final value) => value,
-      _ => false,
+      Ok<PendingDeleteOutcome>(:final value) => value,
+      _ => PendingDeleteOutcome.failed,
+    };
+  }
+
+  Future<PendingDeleteOutcome> _confirmPendingDelete(bool confirm) async {
+    await viewModel.confirmPendingDriveDelete.execute(confirm);
+    return switch (viewModel.confirmPendingDriveDelete.result) {
+      Ok<PendingDeleteOutcome>(:final value) => value,
+      _ => PendingDeleteOutcome.failed,
     };
   }
 
@@ -94,6 +103,7 @@ class PrivacyScreen extends StatelessWidget {
             PendingDriveDeleteCard(
               needsReauth: vm.pendingDriveDeleteNeedsReauth,
               onRetry: _retryPendingDelete,
+              onConfirm: _confirmPendingDelete,
               onDismiss: () => vm.resolvePendingDriveDelete.execute(false),
             ),
           ],

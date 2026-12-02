@@ -4899,6 +4899,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã vượt giới hạn {name}'**
   String feedbackStillOver(String name);
+
+  /// Thẻ chờ xóa Drive: đăng nhập tài khoản khác tài khoản đã yêu cầu xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đây không phải tài khoản đã yêu cầu xóa. Chưa xóa gì trên tài khoản này.'**
+  String get pendingDeleteWrongAccount;
+
+  /// Thẻ chờ xóa Drive: nút đăng nhập lại sau khi chọn nhầm tài khoản.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập lại'**
+  String get pendingDeleteSignInAgain;
+
+  /// Hộp xác nhận xóa bản trên Drive khi cờ chờ xóa chưa ghi tài khoản.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa bản sao lưu trên Google Drive?'**
+  String get pendingDeleteConfirmTitle;
+
+  /// Hộp xác nhận xóa bản trên Drive: nội dung kèm email tài khoản đang đăng nhập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản: {email}. Chỉ xóa các bản sao lưu của WholeWell trong tài khoản này.'**
+  String pendingDeleteConfirmBody(String email);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

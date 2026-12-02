@@ -7,6 +7,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/backup_repository.dart';
+import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../data/repositories/onboarding_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
@@ -24,6 +25,7 @@ class PrivacyViewModel extends ChangeNotifier {
     resolvePendingDriveDelete = Command1(
       (interactive) => _backup.resolvePendingDriveDelete(interactiveSignIn: interactive),
     );
+    confirmPendingDriveDelete = Command1((confirm) => _backup.confirmPendingDriveDelete(confirm: confirm));
   }
 
   final BackupRepository _backup;
@@ -37,7 +39,10 @@ class PrivacyViewModel extends ChangeNotifier {
   late final Command1<bool, bool> wipeAll;
 
   /// Thẻ chờ xóa Drive: `true` đăng nhập lại để xóa, `false` bỏ cờ. Kết quả `true` khi xong.
-  late final Command1<bool, bool> resolvePendingDriveDelete;
+  late final Command1<PendingDeleteOutcome, bool> resolvePendingDriveDelete;
+
+  /// Trả lời hộp xác nhận xóa bản trên Drive (sau `needsConfirm`).
+  late final Command1<PendingDeleteOutcome, bool> confirmPendingDriveDelete;
 
   /// Lúc đồng ý xử lý dữ liệu sức khỏe; null khi chưa có thông tin.
   DateTime? get healthConsentAt => _settings.value.healthConsent?.grantedAt;
@@ -59,6 +64,7 @@ class PrivacyViewModel extends ChangeNotifier {
     exportData.dispose();
     wipeAll.dispose();
     resolvePendingDriveDelete.dispose();
+    confirmPendingDriveDelete.dispose();
     super.dispose();
   }
 }

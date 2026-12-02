@@ -62,6 +62,9 @@ class FakeGoogleAuth implements GoogleAuth {
   int disconnectCalls = 0;
   Map<String, String>? fakeHeaders = const {'Authorization': 'Bearer fake-token'};
 
+  /// Tài khoản người dùng chọn ở lần đăng nhập kế tiếp (giả lập chọn tài khoản khác); null thì giữ tài khoản cũ.
+  GoogleAuthAccount? nextSignInAccount;
+
   FakeGoogleAuth({GoogleAuthAccount? initialUser}) : _user = initialUser;
 
   @override
@@ -75,6 +78,11 @@ class FakeGoogleAuth implements GoogleAuth {
       return const GoogleAuthFailed('network', isNetworkError: true);
     }
     if (failReason != null) return GoogleAuthFailed(failReason!);
+    final next = nextSignInAccount;
+    if (next != null) {
+      _user = next;
+      nextSignInAccount = null;
+    }
     _user ??= const GoogleAuthAccount(id: 'fake-user', email: 'test@example.com');
     silentRevoked = false;
     return GoogleAuthSignedIn(_user!);

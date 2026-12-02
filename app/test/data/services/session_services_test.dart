@@ -12,6 +12,7 @@ import 'package:wholewell/data/services/drive_service.dart';
 import 'package:wholewell/data/services/dsld_library_service.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
 import 'package:wholewell/data/services/session_lifecycle.dart';
+import 'package:wholewell/domain/models/pending_delete_outcome.dart';
 import 'package:wholewell/data/services/drive/drive_backup_files.dart';
 import 'package:wholewell/data/services/drive/drive_pending_delete_store.dart';
 import 'package:wholewell/data/services/drive/google_auth.dart';
@@ -73,7 +74,9 @@ void main() {
       await drive.checkState(fromResume: true);
       expect(auth.signInSilentlyCalls, silentBefore);
 
-      expect(await drive.resolvePendingDelete(interactiveSignIn: true), isTrue);
+      // Lúc ghi cờ chưa biết tài khoản: đăng nhập lại phải xác nhận đúng tài khoản rồi mới xóa (kiểm toán 02/12/2026).
+      expect((await drive.resolvePendingDelete(interactiveSignIn: true)).status, PendingDeleteStatus.needsConfirm);
+      expect((await drive.confirmPendingDelete(confirm: true)).isDeleted, isTrue);
       expect((drive.pendingDelete, drive.account), (false, null));
       expect(await backups.listBackups(), isEmpty);
     },

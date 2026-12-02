@@ -1,18 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 
 /// Thẻ nhắc khi còn bản sao lưu trên Google Drive chưa xóa được (mất mạng hoặc hết phiên).
 ///
 /// Widget thuần: màn đặt nó truyền trạng thái và thao tác từ ViewModel (Sao lưu, Chào mừng, Hôm nay, Quyền riêng tư).
+/// Chỉ xóa trên đúng tài khoản đã yêu cầu; cờ chưa ghi tài khoản thì hỏi xác nhận kèm email (kiểm toán 02/12/2026).
 class PendingDriveDeleteCard extends StatefulWidget {
-  const PendingDriveDeleteCard({super.key, required this.needsReauth, required this.onRetry, required this.onDismiss});
+  const PendingDriveDeleteCard({
+    super.key,
+    required this.needsReauth,
+    required this.onRetry,
+    required this.onConfirm,
+    required this.onDismiss,
+  });
 
   final bool needsReauth;
 
-  /// Đăng nhập lại để xóa; trả `true` khi đã xóa.
-  final Future<bool> Function() onRetry;
+  /// Đăng nhập lại để xóa.
+  final Future<PendingDeleteOutcome> Function() onRetry;
+
+  /// Trả lời hộp xác nhận xóa (khi [onRetry] trả `needsConfirm`).
+  final Future<PendingDeleteOutcome> Function(bool confirm) onConfirm;
 
   /// Người dùng tự xóa hoặc bỏ qua: bỏ cờ chờ xóa.
   final Future<void> Function() onDismiss;
@@ -24,18 +35,43 @@ class PendingDriveDeleteCard extends StatefulWidget {
 class _PendingDriveDeleteCardState extends State<PendingDriveDeleteCard> {
   bool _busy = false;
   String? _error;
+  bool _wrongAccount = false;
 
   Future<void> _retry() async {
-    final failed = AppLocalizations.of(context).pendingDeleteRetryFailed;
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _busy = true;
       _error = null;
     });
-    final ok = await widget.onRetry();
+    var out = await widget.onRetry();
     if (!mounted) return;
+    if (out.status == PendingDeleteStatus.needsConfirm) {
+      // Không quay vòng xoay trong lúc chờ người dùng trả lời.
+      setState(() => _busy = false);
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.pendingDeleteConfirmTitle),
+          content: Text(l10n.pendingDeleteConfirmBody(out.email ?? '')),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancelAction)),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l10n.deleteAction)),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      setState(() => _busy = true);
+      out = await widget.onConfirm(ok ?? false);
+      if (!mounted) return;
+    }
     setState(() {
       _busy = false;
-      if (!ok) _error = failed;
+      _wrongAccount = out.status == PendingDeleteStatus.wrongAccount;
+      _error = switch (out.status) {
+        PendingDeleteStatus.failed => l10n.pendingDeleteRetryFailed,
+        PendingDeleteStatus.wrongAccount => l10n.pendingDeleteWrongAccount,
+        _ => null,
+      };
     });
   }
 
@@ -78,7 +114,7 @@ class _PendingDriveDeleteCardState extends State<PendingDriveDeleteCard> {
             onPressed: _busy ? null : _retry,
             child: _busy
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(l10n.pendingDeleteSignIn),
+                : Text(_wrongAccount ? l10n.pendingDeleteSignInAgain : l10n.pendingDeleteSignIn),
           ),
           TextButton(
             style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),

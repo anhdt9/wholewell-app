@@ -641,7 +641,8 @@ void main() {
         expect(appState.drivePendingDeleteNeedsReauth, isTrue);
         expect(find.text('Chưa xóa được bản trên Google Drive do hết phiên đăng nhập.'), findsOneWidget);
 
-        // Bấm Đăng nhập để xóa -> xóa sạch trên Drive, xóa cờ và thu hồi quyền.
+        // Bấm Đăng nhập để xóa, chọn đúng tài khoản đã yêu cầu xóa -> xóa sạch trên Drive, xóa cờ và thu hồi quyền.
+        googleAuth.nextSignInAccount = const GoogleAuthAccount(id: 'u1', email: 'user@gmail.com');
         await tester.ensureVisible(find.text('Đăng nhập để xóa'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Đăng nhập để xóa'));

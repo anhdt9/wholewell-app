@@ -6,6 +6,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/domain/models/pending_delete_outcome.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/ui/backup/view_models/backup_view_model.dart';
 import 'package:wholewell/ui/backup/widgets/backup_restore_screen.dart';
@@ -38,7 +39,7 @@ void main() {
     expect(find.text('Chưa xóa được bản trên Google Drive do hết phiên đăng nhập.'), findsOneWidget);
 
     // Thẻ chờ xóa: đăng nhập lại chưa xóa được -> báo lỗi trong thẻ.
-    backup.resolveResult = const Result.ok(false);
+    backup.resolveResult = const Result.ok(PendingDeleteOutcome.failed);
     await tester.tap(find.text('Đăng nhập để xóa'));
     await tester.pumpAndSettle();
     expect(find.text('Chưa xóa được bản trên Google Drive. Kiểm tra mạng hoặc thử lại.'), findsOneWidget);

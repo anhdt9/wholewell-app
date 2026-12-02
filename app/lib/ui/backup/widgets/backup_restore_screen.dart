@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
@@ -76,10 +77,16 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     }
   }
 
-  Future<bool> _retryPendingDelete() async {
+  Future<PendingDeleteOutcome> _retryPendingDelete() async {
     final command = widget.viewModel.resolvePendingDriveDelete;
     await command.execute(true);
-    return okValue(command) ?? false;
+    return okValue(command) ?? PendingDeleteOutcome.failed;
+  }
+
+  Future<PendingDeleteOutcome> _confirmPendingDelete(bool confirm) async {
+    final command = widget.viewModel.confirmPendingDriveDelete;
+    await command.execute(confirm);
+    return okValue(command) ?? PendingDeleteOutcome.failed;
   }
 
   Future<void> _dismissPendingDelete() => widget.viewModel.resolvePendingDriveDelete.execute(false);
@@ -116,6 +123,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                 PendingDriveDeleteCard(
                   needsReauth: vm.pendingDriveDeleteNeedsReauth,
                   onRetry: _retryPendingDelete,
+                  onConfirm: _confirmPendingDelete,
                   onDismiss: _dismissPendingDelete,
                 ),
                 const SizedBox(height: 16),
