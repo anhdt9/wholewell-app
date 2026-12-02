@@ -28,15 +28,16 @@ Sửa mọi lỗi kiểm toán còn mở trước khi thử với người ngoà
 1. **Số có dấu phân cách** (`SupplementLabelParser._parseNumber`, cả nhánh OCR và AI):
    - Phần nguyên là `0` (`0.025`, `0,025`): luôn là số thập phân.
    - Dạng `1–3 chữ số` + `.` hoặc `,` + đúng 3 chữ số, phần nguyên khác 0 (`1.000`, `2,500`): giữ cách đọc hàng nghìn như hiện nay nhưng đánh dấu dòng **cần kiểm** (`needsCheck`, như dòng AI chưa khớp): người dùng phải mở bảng sửa dòng trước khi lưu.
+   - (Tái kiểm `2462660`) Nhiều nhóm hàng nghìn cùng một dấu (`1,234,567`, `1.000.000`): đọc đủ số, không cần kiểm; bộ tìm số không bắt đầu giữa một số khác.
    - Còn lại như hiện nay.
-2. **Vitamin A hỗn hợp:** chữ trên dòng có cả từ chỉ retinol (`retinyl`, `retinol`, `preformed`) **và** `beta`: dạng `unknown` (engine tính toàn bộ vào giới hạn, cách thận trọng). Chỉ `beta`: beta-caroten; chỉ retinol: retinol. Áp dụng cả nhánh OCR và nhánh JSON của AI.
-3. **Folate kèm axit folic trong ngoặc:** dòng folate (µg DFE) có đoạn axit folic cùng dòng nhãn, dù chữ đứng trước hay sau số, chỉ cho **một** dòng folate, dạng `unknown` (engine tính phần giới hạn theo cách thận trọng như hiện nay với dòng `680 mcg DFE (400 mcg folic acid)`). Hai thứ tự chữ cho cùng kết quả.
+2. **Vitamin A hỗn hợp:** chữ trên dòng có cả từ chỉ retinol (`retinyl`, `retinol`, `preformed`) **và** `beta`: dạng `unknown` (engine tính toàn bộ vào giới hạn, cách thận trọng). Chỉ `beta`: beta-caroten; chỉ retinol: retinol. Áp dụng cả nhánh OCR và nhánh JSON của AI. (Tái kiểm `2462660`) Không tách dòng tại dấu phẩy nằm trong ngoặc (`(as retinyl palmitate, beta-carotene)`); dòng AI khớp ảnh lấy dạng theo cả AI lẫn chữ trên dòng ảnh chứa số đó, hai bên khác nhau thì là dạng chưa rõ.
+3. **Folate kèm axit folic trong ngoặc:** dòng folate (µg DFE) có đoạn axit folic cùng dòng nhãn, dù chữ đứng trước hay sau số, chỉ cho **một** dòng folate, dạng `unknown` (engine tính phần giới hạn theo cách thận trọng như hiện nay với dòng `680 mcg DFE (400 mcg folic acid)`). Hai thứ tự chữ cho cùng kết quả. (Tái kiểm `2462660`) Nhánh AI: dòng axit folic mà số trên ảnh nằm cùng dòng nhãn với số µg DFE, và bộ đọc chữ không đọc ra dòng axit folic đó, thì bỏ (không cộng hai lần).
 4. **Vitamin E ở Ghi một lần:** thêm lựa chọn "Nhãn không ghi" (`NutrientForm.unknown`), là **mặc định** khi thêm dòng; khi điền sẵn từ sản phẩm có dạng chưa rõ cũng chọn "Nhãn không ghi" (hiện điền thành tự nhiên). Engine giữ cách tính thận trọng sẵn có.
 5. **DSLD nhiều nhóm giá trị hằng ngày** (`DsldIngredientMapper`): khi các dòng của sản phẩm có từ 2 `dvGroup` khác rỗng trở lên:
    - Chọn nhóm người lớn: tên nhóm chứa `adult` và không chứa `pregnan`, `lactat`, `less than 4`; giữ các dòng có `dvGroup` rỗng.
    - Không xác định được nhóm người lớn: gộp các dòng trùng (chất, lượng, đơn vị); dòng cùng chất mà khác lượng giữa các nhóm thì giữ một dòng và đánh dấu cần kiểm.
    - Dữ liệu DSLD đóng gói không đổi (đã có `dv_group`).
-6. **Khẩu phần DSLD theo thìa:** khẩu phần ghi theo thìa (`teaspoon`, `tablespoon`, `tsp`, `tbsp`) hoặc muỗng (`scoop`) mà không ghi khối lượng trong chuỗi (vd. `[3 g]`): không gợi ý số đơn vị mỗi khẩu phần (ô để trống, bắt buộc nhập), kèm dòng nhắc. Có khối lượng ghi rõ thì dùng số gam đó.
+6. **Khẩu phần DSLD theo thìa:** khẩu phần ghi theo thìa (`teaspoon`, `tablespoon`, `tsp`, `tbsp`) hoặc muỗng (`scoop`) mà không ghi khối lượng trong chuỗi (vd. `[3 g]`): không gợi ý số đơn vị mỗi khẩu phần (ô để trống, bắt buộc nhập), kèm dòng nhắc. Có khối lượng ghi rõ thì dùng số gam đó. (Tái kiểm `2462660`) Đọc số thập phân thiếu số 0 (`.46 g`); chỉ điền khi có đúng một số gam (hoặc mL), không phải khoảng (`6-18 g`); số và chữ đứng đầu mỗi khẩu phần quyết định đơn vị (`15 Gram(s) [1 packet]` là 15 g, `30 Drop(s)` là 30 giọt, `1 fl. Oz. [30 mL]` là 30 mL, `275 mg [...]` là 0,275 g); nhiều khẩu phần khác lượng (`1 Capsule(s); 2 Capsule(s)`) thì để người dùng nhập.
 7. **Đơn vị niacin ở nhãn món:** chất có đơn vị `mg_NE` chỉ cho chọn `mg` (bỏ µg). Ô chọn đơn vị và bộ đổi đơn vị dùng chung một danh sách đơn vị hỗ trợ cho từng chất; test mọi lựa chọn hiển thị đi tới bước lưu không lỗi.
 8. **Câu "vẫn vượt giới hạn" sau khi ghi món:** repository trả mã chất và lượng (không ghép chuỗi), giao diện định dạng theo `NutrientUnits` (vitamin D theo tùy chọn µg/IU, `ug` hiện là `µg`).
 
@@ -85,8 +86,8 @@ Sửa mọi lỗi kiểm toán còn mở trước khi thử với người ngoà
 - [x] A2: nhãn vitamin A chỉ beta / chỉ retinyl / có cả hai → beta-caroten / retinol / chưa rõ; lượng tính giới hạn sau khi lưu đúng (OCR và AI).
 - [x] A3: `Folate 680 mcg DFE (folic acid 400 mcg)` và `(400 mcg folic acid)` cho cùng một dòng, cùng lượng tính giới hạn.
 - [x] A4: Ghi một lần 1.200 IU vitamin E giữ mặc định → 1.090,91 mg tính vào giới hạn, có cảnh báo khi giới hạn 1.000 mg; xem trước và nhật ký khớp đường qua kho.
-- [x] A5: DSLD 2870 → một dòng vitamin C 90 mg; sản phẩm không có nhóm người lớn → gộp và đánh dấu cần kiểm.
-- [x] A6: `0.25 Teaspoon(s) [1/4 teaspoon]` dạng bột → ô số đơn vị trống, có dòng nhắc; `1 Scoop(s) [30 g]` → 30 g.
+- [x] A5: DSLD 2870 → một dòng vitamin C 90 mg; sản phẩm có từ hai nhóm trở lên mà không có nhóm người lớn → gộp và đánh dấu cần kiểm dòng khác lượng giữa các nhóm. Nhãn chỉ có một nhóm: giữ nguyên các dòng (lượng là lượng của một khẩu phần ghi trên nhãn, không có gì để gộp).
+- [x] A6: `0.25 Teaspoon(s) [1/4 teaspoon]` dạng bột → ô số đơn vị trống, có dòng nhắc; `1 Scoop(s) [30 g]` → 30 g. Bản ghi thật: DSLD 4518 → 0,46 g; 27785, 27787, 56107 → 0,75 g; 26736 (`6-18 g; 12 g SS`) → để trống.
 - [x] A7: nhãn món, niacin chỉ có `mg`; mọi lựa chọn đơn vị hiển thị lưu được.
 - [x] A8: món làm vitamin D vẫn vượt: câu báo theo IU khi bật IU, theo µg khi tắt.
 - [x] B: chè đậu xanh 220 g → đường bổ sung lớn hơn 10 g, có cảnh báo bữa; công thức có nguyên liệu chưa rõ → "chưa rõ đường bổ sung"; kiểm dữ liệu chặn công thức đánh dấu sai.

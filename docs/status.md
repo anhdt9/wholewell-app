@@ -496,6 +496,17 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
     **Tái kiểm tại `2462660` ngày 02/12/2026.** Mục 87 còn mở. A2, A3, A6 và C2 còn lỗi đã tái hiện. D còn lệch ở nhánh thử lại im lặng và E chưa bắt được tham chiếu nguồn bị bỏ. Đã xác nhận trên thư viện đóng gói rằng DSLD 2870 chỉ ghi một dòng vitamin C 90 mg và chè đậu xanh 220 g có 24,99 g đường bổ sung, phát cảnh báo bữa. [Báo cáo đối chiếu đủ 16 tiêu chí](audit-2026-12-02-2462660.md)
 
+    **Sửa sau tái kiểm** (nhánh `fix/audit-2026-12-f`, chồng lên E):
+    - **A1:** đọc đủ số nhiều nhóm hàng nghìn (`1,234,567 IU`, `1.000.000 IU`), test đi tới nhật ký.
+    - **A2:** không tách dòng tại dấu phẩy trong ngoặc; dòng AI khớp ảnh lấy dạng vitamin A theo cả chữ trên ảnh (AI chỉ nhận beta-caroten mà ảnh ghi cả retinyl thì vẫn tính 5.000 µg vào giới hạn sau khi lưu).
+    - **A3:** nhánh AI bỏ dòng axit folic ghi lại trong ngoặc của dòng folate, hai thứ tự chữ.
+    - **A5:** câu tiêu chí sửa cho khớp phần kỹ thuật (từ hai nhóm trở lên); nhãn một nhóm giữ nguyên, **chờ chủ dự án xác nhận**.
+    - **A6:** khẩu phần DSLD đọc `.46 g`, không điền khi có khoảng hay nhiều lượng, đơn vị theo chữ đứng đầu (sửa thêm `15 Gram(s) [1 packet]` bị coi là 15 gói, `30 Drop(s)` là 30 mL, ounce có ghi mL); test đọc bản ghi thật trong thư viện đóng gói (`app/test/audit_recheck_dsld_test.dart`).
+    - **C2:** bản khôi phục đã mã hóa xong đổi tên thành `restore-ready`, lần mở sau thay nốt (kể cả khi khóa đã đổi); còn `.old` mà bản khôi phục không mở được thì trả `.old` về.
+    - **D:** thử lại im lặng gặp tài khoản khác thì đăng xuất; xác nhận xóa kiểm phiên đúng tài khoản đã hiện.
+    - **E:** `verify_pack.py` bắt buộc khóa nguồn trên từng nhóm số (bỏ `eer.source`, `amdr.source` thì lỗi); CI chạy `--self-test`.
+    - **Công cụ:** `check_vietnamese_foods.py` dùng quy tắc cờ đường mới.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.
