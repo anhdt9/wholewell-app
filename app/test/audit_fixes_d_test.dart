@@ -93,6 +93,32 @@ void main() {
     expect(await pending.pendingAccountId(), _a.id);
     expect(await auth.currentUser(), isNull, reason: 'phiên B bị đăng xuất, không lệnh Drive nào chạy trên B');
     expect(drive.account, isNull);
+    expect(drive.wrongAccount, isTrue, reason: 'thẻ báo sai tài khoản cả ở nhánh im lặng');
+
+    // Đăng nhập lại đúng A: xóa, bỏ cờ sai tài khoản.
+    auth.nextSignInAccount = _a;
+    expect((await drive.resolvePendingDelete(interactiveSignIn: true)).isDeleted, isTrue);
+    expect(drive.wrongAccount, isFalse);
+  });
+
+  testWidgets('thẻ chờ xóa: sau lần thử im lặng gặp tài khoản khác thì báo ngay, nút Đăng nhập lại', (tester) async {
+    await pumpApp(
+      tester,
+      testApp(),
+      Scaffold(
+        body: SingleChildScrollView(
+          child: PendingDriveDeleteCard(
+            needsReauth: true,
+            wrongAccount: true,
+            onRetry: () async => PendingDeleteOutcome.wrongAccount,
+            onConfirm: (_) async => PendingDeleteOutcome.cancelled,
+            onDismiss: () async {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Đây không phải tài khoản đã yêu cầu xóa. Chưa xóa gì trên tài khoản này.'), findsOneWidget);
+    expect(find.text('Đăng nhập lại'), findsOneWidget);
   });
 
   test('cờ cũ: phiên đổi sang tài khoản khác trong lúc hộp xác nhận mở thì không xóa', () async {

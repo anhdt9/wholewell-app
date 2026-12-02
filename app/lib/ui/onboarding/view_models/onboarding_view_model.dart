@@ -61,6 +61,7 @@ class OnboardingViewModel extends ChangeNotifier {
   bool get canRestore => _backup.canRestoreFromFile;
   bool get pendingDriveDelete => _backup.pendingDriveDelete;
   bool get pendingDriveDeleteNeedsReauth => _backup.pendingDriveDeleteNeedsReauth;
+  bool get pendingDriveDeleteWrongAccount => _backup.pendingDriveDeleteWrongAccount;
 
   /// Cache cài đặt đã đọc xong (để điền sẵn tuổi, hồ sơ một lần).
   bool get settingsLoaded => _settings.loaded;

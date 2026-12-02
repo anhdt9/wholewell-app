@@ -122,6 +122,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
               if (vm.pendingDriveDelete) ...[
                 PendingDriveDeleteCard(
                   needsReauth: vm.pendingDriveDeleteNeedsReauth,
+                  wrongAccount: vm.pendingDriveDeleteWrongAccount,
                   onRetry: _retryPendingDelete,
                   onConfirm: _confirmPendingDelete,
                   onDismiss: _dismissPendingDelete,

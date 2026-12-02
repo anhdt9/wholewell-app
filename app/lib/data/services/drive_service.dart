@@ -29,6 +29,7 @@ class DriveService extends ChangeNotifier {
   GoogleAuthAccount? _awaitingConfirm;
   bool _pendingDelete = false;
   bool _needsReauth = false;
+  bool _wrongAccount = false;
   bool _checking = false;
 
   /// Tài khoản Google đang đăng nhập (null: chưa đăng nhập).
@@ -39,6 +40,9 @@ class DriveService extends ChangeNotifier {
 
   /// Cần đăng nhập lại mới xóa được bản trên Drive.
   bool get needsReauth => _needsReauth;
+
+  /// Lần thử xóa gần nhất (kể cả thử lại im lặng) gặp tài khoản Google khác tài khoản đã yêu cầu xóa.
+  bool get wrongAccount => _wrongAccount;
 
   /// Đọc cờ chờ xóa và tài khoản hiện tại; còn cờ thì thử xóa lặng lẽ (trừ khi quay lại tiền cảnh mà đã biết cần đăng
   /// nhập lại).
@@ -54,6 +58,7 @@ class DriveService extends ChangeNotifier {
         return;
       }
       _needsReauth = false;
+      _wrongAccount = false;
       _account = _account ?? await _auth.currentUser();
       notifyListeners();
     } finally {
@@ -71,6 +76,7 @@ class DriveService extends ChangeNotifier {
         if (acc != null) await _signOutQuietly();
         _account = null;
         _needsReauth = true;
+        _wrongAccount = acc != null && target != null;
         return false;
       }
       _account = acc;
@@ -79,6 +85,7 @@ class DriveService extends ChangeNotifier {
       await _pending.clearPendingDelete();
       _account = null;
       _pendingDelete = false;
+      _wrongAccount = false;
       _needsReauth = false;
       return true;
     } on SocketException {
@@ -115,6 +122,7 @@ class DriveService extends ChangeNotifier {
       await _pending.clearPendingDelete();
       _account = null;
       _pendingDelete = false;
+      _wrongAccount = false;
       _needsReauth = false;
       notifyListeners();
       return true;
@@ -176,9 +184,11 @@ class DriveService extends ChangeNotifier {
   /// người dùng xác nhận qua [confirmPendingDelete].
   Future<PendingDeleteOutcome> resolvePendingDelete({required bool interactiveSignIn}) async {
     _awaitingConfirm = null;
+    _wrongAccount = false;
     if (!interactiveSignIn) {
       await _pending.clearPendingDelete();
       _pendingDelete = false;
+      _wrongAccount = false;
       _needsReauth = false;
       notifyListeners();
       return PendingDeleteOutcome.deleted;
@@ -194,6 +204,7 @@ class DriveService extends ChangeNotifier {
     if (acc.id != target) {
       await _signOutQuietly();
       _needsReauth = true;
+      _wrongAccount = true;
       notifyListeners();
       return PendingDeleteOutcome.wrongAccount;
     }
@@ -222,6 +233,7 @@ class DriveService extends ChangeNotifier {
       if (current?.id != acc.id) {
         await _signOutQuietly();
         _needsReauth = true;
+        _wrongAccount = true;
         notifyListeners();
         return PendingDeleteOutcome.wrongAccount;
       }
@@ -230,6 +242,7 @@ class DriveService extends ChangeNotifier {
       await _pending.clearPendingDelete();
       _account = null;
       _pendingDelete = false;
+      _wrongAccount = false;
       _needsReauth = false;
       notifyListeners();
       return PendingDeleteOutcome.deleted;
