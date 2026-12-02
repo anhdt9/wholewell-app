@@ -1,6 +1,6 @@
 # Đặc tả: Nhắc giờ đúng ngày hiệu lực của lịch
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: không cần (chữ thông báo, màn, luồng giữ nguyên; chỉ đổi ngày nào chuông kêu)
 Thứ tự MVP: mục 86 trong docs/status.md
 

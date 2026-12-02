@@ -149,20 +149,72 @@ class PbNotificationAction {
   }
 }
 
-/// Một khung giờ nhắc: phút trong ngày, số món, các lịch, dòng chi tiết (tùy chọn hiện tên).
+/// Một lịch trong khung giờ nhắc: mã lịch, ngày hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`), tên sản phẩm (chỉ khi
+/// người dùng bật hiện tên trên thông báo).
+class PbReminderEntry {
+  PbReminderEntry({required this.scheduleId, required this.validFrom, this.validTo, this.name});
+
+  int scheduleId;
+
+  String validFrom;
+
+  String? validTo;
+
+  String? name;
+
+  List<Object?> _toList() {
+    return <Object?>[scheduleId, validFrom, validTo, name];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PbReminderEntry decode(Object result) {
+    result as List<Object?>;
+    return PbReminderEntry(
+      scheduleId: result[0]! as int,
+      validFrom: result[1]! as String,
+      validTo: result[2] as String?,
+      name: result[3] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PbReminderEntry || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(scheduleId, other.scheduleId) &&
+        _deepEquals(validFrom, other.validFrom) &&
+        _deepEquals(validTo, other.validTo) &&
+        _deepEquals(name, other.name);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PbReminderEntry(scheduleId: $scheduleId, validFrom: $validFrom, validTo: $validTo, name: $name)';
+  }
+}
+
+/// Một khung giờ nhắc: phút trong ngày và các lịch chưa kết thúc ở giờ đó (phần native tự chọn lịch theo ngày).
 class PbReminderSlot {
-  PbReminderSlot({required this.timeOfDayMinutes, required this.itemCount, required this.scheduleIds, this.detailText});
+  PbReminderSlot({required this.timeOfDayMinutes, required this.entries});
 
   int timeOfDayMinutes;
 
-  int itemCount;
-
-  List<int> scheduleIds;
-
-  String? detailText;
+  List<PbReminderEntry> entries;
 
   List<Object?> _toList() {
-    return <Object?>[timeOfDayMinutes, itemCount, scheduleIds, detailText];
+    return <Object?>[timeOfDayMinutes, entries];
   }
 
   Object encode() {
@@ -173,9 +225,7 @@ class PbReminderSlot {
     result as List<Object?>;
     return PbReminderSlot(
       timeOfDayMinutes: result[0]! as int,
-      itemCount: result[1]! as int,
-      scheduleIds: (result[2]! as List<Object?>).cast<int>(),
-      detailText: result[3] as String?,
+      entries: (result[1]! as List<Object?>).cast<PbReminderEntry>(),
     );
   }
 
@@ -188,10 +238,7 @@ class PbReminderSlot {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(timeOfDayMinutes, other.timeOfDayMinutes) &&
-        _deepEquals(itemCount, other.itemCount) &&
-        _deepEquals(scheduleIds, other.scheduleIds) &&
-        _deepEquals(detailText, other.detailText);
+    return _deepEquals(timeOfDayMinutes, other.timeOfDayMinutes) && _deepEquals(entries, other.entries);
   }
 
   @override
@@ -200,7 +247,7 @@ class PbReminderSlot {
 
   @override
   String toString() {
-    return 'PbReminderSlot(timeOfDayMinutes: $timeOfDayMinutes, itemCount: $itemCount, scheduleIds: $scheduleIds, detailText: $detailText)';
+    return 'PbReminderSlot(timeOfDayMinutes: $timeOfDayMinutes, entries: $entries)';
   }
 }
 
@@ -217,8 +264,11 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PbNotificationAction) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
-    } else if (value is PbReminderSlot) {
+    } else if (value is PbReminderEntry) {
       buffer.putUint8(131);
+      writeValue(buffer, value.encode());
+    } else if (value is PbReminderSlot) {
+      buffer.putUint8(132);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -234,6 +284,8 @@ class _PigeonCodec extends StandardMessageCodec {
       case 130:
         return PbNotificationAction.decode(readValue(buffer)!);
       case 131:
+        return PbReminderEntry.decode(readValue(buffer)!);
+      case 132:
         return PbReminderSlot.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -347,6 +399,21 @@ class ReminderHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[timeOfDayMinutes]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Mã lịch đã đánh dấu (uống hoặc bỏ qua) trong ngày [day]; thay hẳn danh sách trước. Chuông của ngày đó bỏ qua
+  /// các lịch này.
+  Future<void> markHandled(String day, List<int> scheduleIds) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderHostApi.markHandled$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[day, scheduleIds]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }

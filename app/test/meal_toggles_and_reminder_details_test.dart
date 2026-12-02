@@ -234,8 +234,8 @@ void main() {
       await tester.pump();
 
       expect(scheduler.syncedSlots, hasLength(1));
-      expect(scheduler.syncedSlots.single.detailText, isNull);
-      expect(scheduler.syncedSlots.single.toMap().containsKey('detailText'), isFalse);
+      expect(scheduler.syncedSlots.single.entries.single.name, isNull);
+      expect(scheduler.syncedSlots.single.toMap().toString(), isNot(contains('name')));
 
       await pumpApp(tester, state, testNotificationSettingsScreen(state));
 
@@ -249,16 +249,16 @@ void main() {
 
       expect((await state.dayTimesSettings()).reminderShowDetails, isTrue);
       expect(find.textContaining('Tên sản phẩm bổ sung sẽ hiển thị trên thông báo'), findsOneWidget);
-      expect(scheduler.syncedSlots.single.detailText, 'Vitamin C 500 mg');
-      expect(scheduler.syncedSlots.single.toMap()['detailText'], 'Vitamin C 500 mg');
+      expect(scheduler.syncedSlots.single.entries.single.name, 'Vitamin C 500 mg');
+      expect(scheduler.syncedSlots.single.toMap().toString(), contains('name: Vitamin C 500 mg'));
 
       // Tắt lại -> xóa ngay tên sản phẩm khỏi syncedSlots.
       await tester.tap(detailTile);
       await tester.pumpAndSettle();
 
       expect((await state.dayTimesSettings()).reminderShowDetails, isFalse);
-      expect(scheduler.syncedSlots.single.detailText, isNull);
-      expect(scheduler.syncedSlots.single.toMap().containsKey('detailText'), isFalse);
+      expect(scheduler.syncedSlots.single.entries.single.name, isNull);
+      expect(scheduler.syncedSlots.single.toMap().toString(), isNot(contains('name')));
       coordinator.dispose(); // hủy hẹn giờ 0 giờ trước khi testWidgets kiểm Timer còn chờ
     });
   });

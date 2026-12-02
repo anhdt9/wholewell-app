@@ -27,7 +27,10 @@ class ReminderScheduler(
         const val NOTIF_CHANNEL_ID = "wholewell_dose_reminders"
         const val NOTIF_ALERT_CHANNEL_ID = "wholewell_ul_alerts"
         const val PREFS_NAME = "wholewell_reminders_meta"
+        /** Dạng cũ (chưa có ngày hiệu lực); chỉ đọc khi chưa có [KEY_SLOTS_V2]. */
         const val KEY_SLOTS = "slots_json"
+        const val KEY_SLOTS_V2 = "slots_v2"
+        const val KEY_HANDLED = "handled_day"
         const val REQUEST_CODE_PERMISSION = 4201
         const val UL_ALERT_NOTIF_ID = 9001
 
@@ -66,15 +69,37 @@ class ReminderScheduler(
         fun canScheduleExact(am: AlarmManager): Boolean =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) am.canScheduleExactAlarms() else true
 
-        fun scheduleSingleAlarm(ctx: Context, slot: ReminderSlotMeta, minDelayFromNow: Boolean = false) {
+        /** Khung giờ đã lưu; chưa có dạng mới thì đọc dạng cũ. */
+        fun loadSlots(ctx: Context): List<ReminderSlot> {
+            val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            return if (prefs.contains(KEY_SLOTS_V2)) {
+                ReminderLogic.decodeSlots(prefs.getString(KEY_SLOTS_V2, null))
+            } else {
+                ReminderLogic.decodeLegacySlots(prefs.getString(KEY_SLOTS, null))
+            }
+        }
+
+        fun saveSlots(ctx: Context, slots: List<ReminderSlot>) {
+            ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                .putString(KEY_SLOTS_V2, ReminderLogic.encodeSlots(slots))
+                .remove(KEY_SLOTS)
+                .apply()
+        }
+
+        fun loadHandled(ctx: Context): HandledDay? =
+            ReminderLogic.decodeHandled(
+                ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_HANDLED, null),
+            )
+
+        fun today(): String = ReminderLogic.dayKey(System.currentTimeMillis())
+
+        fun scheduleSingleAlarm(ctx: Context, slot: ReminderSlot, minDelayFromNow: Boolean = false) {
             val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val now = System.currentTimeMillis() + if (minDelayFromNow) 61_000L else 0L
             val triggerAt = ReminderLogic.nextTriggerAtMillis(slot.timeOfDayMinutes, now)
             val intent = Intent(ctx, ReminderReceiver::class.java).apply {
                 action = ReminderReceiver.ACTION_TRIGGER
                 putExtra(EXTRA_TIME_OF_DAY, slot.timeOfDayMinutes)
-                putExtra("itemCount", slot.itemCount)
-                putExtra(EXTRA_SCHEDULE_IDS, slot.scheduleIds.toIntArray())
             }
             val pi = PendingIntent.getBroadcast(
                 ctx,
@@ -112,9 +137,11 @@ class ReminderScheduler(
             nm.cancel(notificationIdForTime(timeOfDayMinutes))
         }
 
-        fun showDoseNotification(ctx: Context, slot: ReminderSlotMeta) {
+        /** Thông báo cho các lịch cần nhắc [due] của khung (số loại, tên, mã lịch chỉ gồm các lịch này). */
+        fun showDoseNotification(ctx: Context, slot: ReminderSlot, due: List<ReminderEntry>) {
             ensureChannels(ctx)
-            val idsArray = slot.scheduleIds.toIntArray()
+            val idsArray = due.map { it.scheduleId }.toIntArray()
+            val detailText = ReminderLogic.detailText(slot, due)
 
             val openAppIntent = Intent(ctx, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -142,7 +169,7 @@ class ReminderScheduler(
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
-            val body = ReminderLogic.formatNotificationBody(slot.itemCount, slot.detailText)
+            val body = ReminderLogic.formatNotificationBody(due.size, detailText)
             val builder = Notification.Builder(ctx, NOTIF_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_wholewell)
                 .setContentTitle(ReminderLogic.formatNotificationTitle(slot.timeOfDayMinutes))
@@ -157,7 +184,7 @@ class ReminderScheduler(
                 .addAction(
                     Notification.Action.Builder(null, "Mở app", openAppPi).build(),
                 )
-            if (!slot.detailText.isNullOrBlank()) {
+            if (!detailText.isNullOrBlank()) {
                 builder.setStyle(Notification.BigTextStyle().bigText(body))
             }
             val notif = builder.build()
@@ -259,26 +286,36 @@ class ReminderScheduler(
     }
 
     override fun syncSchedules(slots: List<PbReminderSlot>) {
+        val day = today()
         val newSlots = slots.map { m ->
-            ReminderSlotMeta(
+            ReminderSlot(
                 m.timeOfDayMinutes.toInt(),
-                m.itemCount.toInt(),
-                m.scheduleIds.map { it.toInt() },
-                m.detailText?.trim()?.takeIf { it.isNotEmpty() },
+                m.entries.map { e ->
+                    ReminderEntry(
+                        e.scheduleId.toInt(),
+                        e.validFrom,
+                        e.validTo?.takeIf { it.isNotEmpty() },
+                        e.name?.trim()?.takeIf { it.isNotEmpty() },
+                    )
+                },
             )
-        }
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val oldSlots = ReminderLogic.decodeSlots(prefs.getString(KEY_SLOTS, null))
+        }.filter { ReminderLogic.hasEntriesFrom(it, day) }
         val newTimes = newSlots.map { it.timeOfDayMinutes }.toSet()
-        for (old in oldSlots) {
+        for (old in loadSlots(context)) {
             if (old.timeOfDayMinutes !in newTimes) {
                 cancelAlarmAndNotification(context, old.timeOfDayMinutes)
             }
         }
-        prefs.edit().putString(KEY_SLOTS, ReminderLogic.encodeSlots(newSlots)).apply()
+        saveSlots(context, newSlots)
         for (slot in newSlots) {
             scheduleSingleAlarm(context, slot)
         }
+    }
+
+    override fun markHandled(day: String, scheduleIds: List<Long>) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putString(KEY_HANDLED, ReminderLogic.encodeHandled(HandledDay(day, scheduleIds.map { it.toInt() }.toSet())))
+            .apply()
     }
 
     override fun cancelWindow(timeOfDayMinutes: Long) {

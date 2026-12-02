@@ -3,6 +3,8 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show immutable;
+
 import '../../platform/messages.g.dart';
 
 enum NotificationActionKind { markTaken, openTodayDoses, openUlAlerts }
@@ -30,24 +32,48 @@ class NotificationAction {
   }
 }
 
+/// Một lịch trong khung giờ nhắc: hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`); [name] chỉ có khi người dùng bật hiện
+/// tên trên thông báo.
+@immutable
+class ReminderEntry {
+  final int scheduleId;
+  final String validFrom;
+  final String? validTo;
+  final String? name;
+
+  const ReminderEntry({required this.scheduleId, required this.validFrom, this.validTo, this.name});
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReminderEntry &&
+      other.scheduleId == scheduleId &&
+      other.validFrom == validFrom &&
+      other.validTo == validTo &&
+      other.name == name;
+
+  @override
+  int get hashCode => Object.hash(scheduleId, validFrom, validTo, name);
+
+  Map<String, Object?> toMap() => {
+    'scheduleId': scheduleId,
+    'validFrom': validFrom,
+    if (validTo != null) 'validTo': validTo,
+    if (name != null && name!.isNotEmpty) 'name': name,
+  };
+}
+
+/// Một khung giờ nhắc và các lịch chưa kết thúc ở giờ đó; phần native chọn lịch theo ngày chuông kêu.
 class ScheduledReminderSlot {
   final int timeOfDayMinutes;
-  final int itemCount;
-  final List<int> scheduleIds;
-  final String? detailText;
+  final List<ReminderEntry> entries;
 
-  const ScheduledReminderSlot({
-    required this.timeOfDayMinutes,
-    required this.itemCount,
-    required this.scheduleIds,
-    this.detailText,
-  });
+  const ScheduledReminderSlot({required this.timeOfDayMinutes, required this.entries});
+
+  List<int> get scheduleIds => [for (final e in entries) e.scheduleId];
 
   Map<String, Object?> toMap() => {
     'timeOfDayMinutes': timeOfDayMinutes,
-    'itemCount': itemCount,
-    'scheduleIds': scheduleIds,
-    if (detailText != null && detailText!.isNotEmpty) 'detailText': detailText,
+    'entries': [for (final e in entries) e.toMap()],
   };
 }
 
@@ -58,6 +84,9 @@ abstract interface class NotificationService {
   Future<void> openNotificationSettings();
   Future<void> syncSchedules(List<ScheduledReminderSlot> slots);
   Future<void> cancelWindow(int timeOfDayMinutes);
+
+  /// Mã lịch đã đánh dấu (uống hoặc bỏ qua) trong [day]; thay hẳn danh sách trước. Chuông ngày đó bỏ qua các lịch này.
+  Future<void> markHandled(String day, List<int> scheduleIds);
   Future<void> showUlAlertNotice();
   Stream<NotificationAction> get onNotificationAction;
   Future<NotificationAction?> takePendingNotificationAction();
@@ -111,11 +140,15 @@ class PigeonNotificationService implements NotificationService {
     for (final s in slots)
       PbReminderSlot(
         timeOfDayMinutes: s.timeOfDayMinutes,
-        itemCount: s.itemCount,
-        scheduleIds: s.scheduleIds,
-        detailText: s.detailText,
+        entries: [
+          for (final e in s.entries)
+            PbReminderEntry(scheduleId: e.scheduleId, validFrom: e.validFrom, validTo: e.validTo, name: e.name),
+        ],
       ),
   ]);
+
+  @override
+  Future<void> markHandled(String day, List<int> scheduleIds) => _api.markHandled(day, scheduleIds);
 
   @override
   Future<void> cancelWindow(int timeOfDayMinutes) => _api.cancelWindow(timeOfDayMinutes);
@@ -157,6 +190,9 @@ class FakeNotificationService implements NotificationService {
   NotificationAction? pendingAction;
   List<ScheduledReminderSlot> syncedSlots = const [];
   final List<int> canceledWindows = [];
+
+  /// Lần gọi [markHandled] gần nhất (null: chưa gọi).
+  ({String day, List<int> scheduleIds})? handled;
   int ulAlertCount = 0;
   int openedSettingsCount = 0;
   final _ctrl = StreamController<NotificationAction>.broadcast();
@@ -193,6 +229,11 @@ class FakeNotificationService implements NotificationService {
   @override
   Future<void> cancelWindow(int timeOfDayMinutes) async {
     canceledWindows.add(timeOfDayMinutes);
+  }
+
+  @override
+  Future<void> markHandled(String day, List<int> scheduleIds) async {
+    handled = (day: day, scheduleIds: List.unmodifiable(scheduleIds));
   }
 
   @override

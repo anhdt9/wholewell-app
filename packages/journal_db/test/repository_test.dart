@@ -249,6 +249,29 @@ void main() {
       expect((await repo.schedulesOn('2026-11-24')).single.timeOfDay, 8 * 60);
       expect((await repo.schedulesOn('2026-11-25')).single.timeOfDay, 9 * 60);
     });
+
+    test('schedulesFrom: gồm lịch bắt đầu sau ngày, bỏ lịch đã kết thúc (Drift và bộ nhớ như nhau)', () async {
+      final mem = InMemoryJournalRepository();
+      final memPid = await mem.addProduct('Magie', CountUnit.tablet, 1);
+      for (final (JournalRepository r, int p) in [(repo, pid), (mem, memPid)]) {
+        final ended = await r.addSchedule(p, 7 * 60, 1, validFrom: '2026-11-01');
+        await r.endSchedule(ended, today: '2026-11-20'); // hết từ 20/11
+        final moved = await r.addSchedule(p, 8 * 60, 1, validFrom: '2026-11-01');
+        await r.skipOccurrence(OccurrenceRef(moved, '2026-11-24'));
+        await r.updateSchedule(moved, timeOfDay: 9 * 60, today: '2026-11-24'); // 8:00 tới hết 24/11, 9:00 từ 25/11
+        final stopped = await r.addSchedule(p, 20 * 60, 1, validFrom: '2026-11-01');
+        await r.skipOccurrence(OccurrenceRef(stopped, '2026-11-24'));
+        await r.endSchedule(stopped, today: '2026-11-24'); // hết từ 25/11
+
+        final from24 = await r.schedulesFrom('2026-11-24');
+        expect(
+          [for (final s in from24) (s.timeOfDay, s.validFrom, s.validTo)],
+          [(8 * 60, '2026-11-01', '2026-11-25'), (9 * 60, '2026-11-25', null), (20 * 60, '2026-11-01', '2026-11-25')],
+        );
+        expect([for (final s in await r.schedulesFrom('2026-11-25')) s.timeOfDay], [9 * 60]);
+      }
+      await mem.close();
+    });
   });
 
   group('món ăn, dòng chất', () {

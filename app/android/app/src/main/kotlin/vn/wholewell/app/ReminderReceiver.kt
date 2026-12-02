@@ -10,16 +10,25 @@ class ReminderReceiver : BroadcastReceiver() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        val prefs = context.getSharedPreferences(ReminderScheduler.PREFS_NAME, Context.MODE_PRIVATE)
-        val slots = ReminderLogic.decodeSlots(prefs.getString(ReminderScheduler.KEY_SLOTS, null))
+        val slots = ReminderScheduler.loadSlots(context)
+        val today = ReminderScheduler.today()
         when (intent.action) {
             ACTION_TRIGGER -> {
                 val tod = intent.getIntExtra(ReminderScheduler.EXTRA_TIME_OF_DAY, -1)
                 if (tod < 0) return
                 val slot = slots.firstOrNull { it.timeOfDayMinutes == tod } ?: return
-                ReminderScheduler.showDoseNotification(context, slot)
-                // Đặt lại cho ngày hôm sau.
-                ReminderScheduler.scheduleSingleAlarm(context, slot, minDelayFromNow = true)
+                // Chỉ nhắc lịch còn hiệu lực hôm nay và chưa đánh dấu hôm nay.
+                val due = ReminderLogic.dueEntries(slot, today, ReminderScheduler.loadHandled(context))
+                if (due.isNotEmpty()) {
+                    ReminderScheduler.showDoseNotification(context, slot, due)
+                }
+                if (ReminderLogic.hasEntriesFrom(slot, ReminderLogic.nextDay(today))) {
+                    // Đặt lại cho ngày hôm sau.
+                    ReminderScheduler.scheduleSingleAlarm(context, slot, minDelayFromNow = true)
+                } else {
+                    // Khung không còn lịch nào từ mai: gỡ khỏi danh sách, không đặt chuông nữa.
+                    ReminderScheduler.saveSlots(context, slots.filter { it.timeOfDayMinutes != tod })
+                }
             }
 
             Intent.ACTION_BOOT_COMPLETED,
@@ -27,7 +36,9 @@ class ReminderReceiver : BroadcastReceiver() {
             Intent.ACTION_TIMEZONE_CHANGED,
             -> {
                 for (slot in slots) {
-                    ReminderScheduler.scheduleSingleAlarm(context, slot)
+                    if (ReminderLogic.hasEntriesFrom(slot, today)) {
+                        ReminderScheduler.scheduleSingleAlarm(context, slot)
+                    }
                 }
             }
         }

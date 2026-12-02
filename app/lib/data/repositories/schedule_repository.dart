@@ -29,6 +29,9 @@ abstract interface class ScheduleRepository {
 
   Future<ScheduleDay> readDay(String day);
 
+  /// Nghe mọi lịch chưa kết thúc tính tới [day], gồm lịch bắt đầu sau [day] (nhắc giờ ở phần native).
+  CacheHandle<List<Schedule>> watchFrom(String day, VoidCallback onChange);
+
   /// Thêm lịch uống có hiệu lực từ [validFrom].
   Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom});
 
@@ -50,16 +53,26 @@ abstract interface class ScheduleRepository {
 class CachedScheduleRepository implements ScheduleRepository {
   CachedScheduleRepository(JournalDbService db)
     : _db = db,
-      _cache = TableCache(db: db, reads: ScheduleRepository.reads, load: loadScheduleDay, empty: emptyScheduleDay);
+      _cache = TableCache(db: db, reads: ScheduleRepository.reads, load: loadScheduleDay, empty: emptyScheduleDay),
+      _fromCache = TableCache(
+        db: db,
+        reads: const {JournalTables.schedules},
+        load: (j, day) => j.schedulesFrom(day),
+        empty: const [],
+      );
 
   final JournalDbService _db;
   final TableCache<String, ScheduleDay> _cache;
+  final TableCache<String, List<Schedule>> _fromCache;
 
   @override
   CacheHandle<ScheduleDay> watchDay(String day, VoidCallback onChange) => _cache.listen(day, onChange);
 
   @override
   Future<ScheduleDay> readDay(String day) => _cache.read(day);
+
+  @override
+  CacheHandle<List<Schedule>> watchFrom(String day, VoidCallback onChange) => _fromCache.listen(day, onChange);
 
   @override
   Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) =>
@@ -82,5 +95,8 @@ class CachedScheduleRepository implements ScheduleRepository {
       writeJournal(_db, (j) => j.clearOccurrence(occurrence));
 
   @override
-  Future<void> dispose() => _cache.dispose();
+  Future<void> dispose() async {
+    await _cache.dispose();
+    await _fromCache.dispose();
+  }
 }

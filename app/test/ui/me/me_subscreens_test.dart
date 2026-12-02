@@ -115,7 +115,7 @@ void main() {
     final settings = FakeSettingsRepository();
     final scheduler = FakeNotificationService(granted: false, exactAlarmsGranted: false)
       ..syncedSlots = const [
-        ScheduledReminderSlot(timeOfDayMinutes: 480, itemCount: 1, scheduleIds: [1]),
+        ScheduledReminderSlot(timeOfDayMinutes: 480, entries: [ReminderEntry(scheduleId: 1, validFrom: '2026-11-01')]),
       ];
     final vm = NotificationSettingsViewModel(settings: settings, notifications: scheduler);
     addTearDown(vm.dispose);
