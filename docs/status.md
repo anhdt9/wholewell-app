@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 02/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 03/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -534,7 +534,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **P2-6:** **lược đồ CSDL v4**: 4 index (`food_entries (at, id)`, `water_entries (at, id)`, `dose_occurrences (day)`, `schedules (valid_to, valid_from)`), nâng từ v3 qua bước di chuyển có bản sao `.pre-v3`; `listProducts` đọc hộp trong một truy vấn.
     - **P2-7:** cài đặt đọc mọi khóa trạng thái giao diện trong một truy vấn (`getUiStates`).
     - **P2-8:** báo lỗi qua `AppFeedback.showSnack`; hết ngoại lệ trợ năng (`maxA11yExceptions = 0`): nút chọn ngày 48 dp, nhãn nút giảm/tăng số lượng.
-    - **Chưa làm:** P2-5 (khung chậm khi gõ tìm món) cần đo trên máy bằng bản profile, mà S24 chỉ cài bản prod; `IntrinsicHeight` ở màn Lần uống hôm nay giữ lại (vạch nối thời gian cần chiều cao hàng, ít hàng); chuyển Hôm nay sang sliver là việc dài hạn; mục P3 (ABI 32-bit, dung lượng APK, iOS, ML Kit, khóa ký) chờ chủ dự án quyết.
+    - **Chưa làm:** P2-5 (khung chậm khi gõ tìm món) cần đo trên máy bằng bản profile, mà S24 chỉ cài bản prod; `IntrinsicHeight` ở màn Lần uống hôm nay giữ lại (vạch nối thời gian cần chiều cao hàng, ít hàng); chuyển Hôm nay sang sliver là việc dài hạn. P2-5 và mục P3 (ABI 32-bit, dung lượng APK, iOS, ML Kit, khóa ký) chuyển vào [việc để sau](later/README.md), mục 5 và 7 (chủ dự án quyết 03/12/2026).
     - Test: `app/test/quality_review_test.dart`, `packages/journal_db/test/quality_review_test.dart` và các test của từng mục.
 
 ## Để sau MVP (giai đoạn 2)
