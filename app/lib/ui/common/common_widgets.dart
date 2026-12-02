@@ -505,7 +505,10 @@ Future<bool> showWipeConfirmDialog(BuildContext context) async {
       builder: (ctx, setState) {
         final cs = Theme.of(ctx).colorScheme;
         final canConfirm = typed.trim() == l10n.wipeConfirmWord;
+        // Tiêu đề và nội dung cuộn trong phần còn lại khi bàn phím mở, chữ 200%; Hủy và Xóa luôn ở dưới (kiểm giao
+        // diện 03/12/2026, luồng 3).
         return AlertDialog(
+          scrollable: true,
           title: Text(l10n.wipeTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,

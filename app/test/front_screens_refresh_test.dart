@@ -31,14 +31,19 @@ void main() {
     await pumpWholeWellApp(tester, state, textScale: 2.0);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Hôm nay,'), findsOneWidget);
+    // Chữ 200% không đủ chỗ cho "Hôm nay, 3/12": nhãn ngắn đọc trọn, trình đọc màn hình vẫn đọc ngày đầy đủ
+    // (kiểm giao diện 03/12/2026).
+    final appBar = find.byType(AppBar);
+    expect(find.descendant(of: appBar, matching: find.text('Hôm nay')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Hôm nay, ')), findsOneWidget);
     await tester.tap(find.byTooltip('Ngày trước'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Hôm qua,'), findsOneWidget);
+    expect(find.descendant(of: appBar, matching: find.text('Hôm qua')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Hôm qua, ')), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Ngày sau'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Hôm nay,'), findsOneWidget);
+    expect(find.descendant(of: appBar, matching: find.text('Hôm nay')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

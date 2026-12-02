@@ -1522,43 +1522,43 @@ abstract class AppLocalizations {
   /// Nhập theo nhãn: ô số.
   ///
   /// In vi, this message translates to:
-  /// **'Năng lượng (kcal)'**
+  /// **'Năng lượng'**
   String get labelEnergy;
 
   /// Nhập theo nhãn: ô số.
   ///
   /// In vi, this message translates to:
-  /// **'Đạm (g)'**
+  /// **'Đạm'**
   String get labelProtein;
 
   /// Nhập theo nhãn: ô số.
   ///
   /// In vi, this message translates to:
-  /// **'Béo (g)'**
+  /// **'Béo'**
   String get labelFat;
 
   /// Nhập theo nhãn: ô số.
   ///
   /// In vi, this message translates to:
-  /// **'Carb (g)'**
+  /// **'Carb'**
   String get labelCarb;
 
   /// Nhập nhãn thực phẩm: ô chất xơ (đặc tả fiber).
   ///
   /// In vi, this message translates to:
-  /// **'Chất xơ (g)'**
+  /// **'Chất xơ'**
   String get labelFiber;
 
   /// Nhập theo nhãn: ô số.
   ///
   /// In vi, this message translates to:
-  /// **'Đường (tổng) (g)'**
+  /// **'Đường tổng'**
   String get labelTotalSugar;
 
   /// Nhập theo nhãn: ô số.
   ///
   /// In vi, this message translates to:
-  /// **'Đường bổ sung (g)'**
+  /// **'Đường bổ sung'**
   String get labelAddedSugar;
 
   /// Nhập theo nhãn: hướng dẫn đường bổ sung.
@@ -1570,7 +1570,7 @@ abstract class AppLocalizations {
   /// Nhập theo nhãn: ô số.
   ///
   /// In vi, this message translates to:
-  /// **'Natri (mg)'**
+  /// **'Natri'**
   String get labelSodium;
 
   /// Nhập theo nhãn: tiêu đề.
@@ -3690,6 +3690,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Hôm qua, {day}/{month}'**
   String homeDayYesterday(int day, int month);
+
+  /// Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get homeDayTodayShort;
+
+  /// Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua'**
+  String get homeDayYesterdayShort;
+
+  /// Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}/{month}'**
+  String homeDayOtherShort(int day, int month);
 
   /// Nút đổi ngày: ngày khác.
   ///

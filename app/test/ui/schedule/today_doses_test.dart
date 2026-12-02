@@ -41,11 +41,14 @@ Schedule _at(int id, int productId, int minutes, {double servings = 1}) =>
     Schedule(id, productId, minutes, servings, '2026-11-01', null);
 
 class _Fakes {
+  _Fakes({List<Product> products = const [_zinc, _vitC]})
+    : supplements = FakeSupplementRepository((
+        products: [for (final p in products) _summary(p)],
+        ingredients: const <int, List<ProductIngredient>>{},
+      ));
+
   final schedules = FakeScheduleRepository();
-  final supplements = FakeSupplementRepository((
-    products: [_summary(_zinc), _summary(_vitC)],
-    ingredients: const <int, List<ProductIngredient>>{},
-  ));
+  final FakeSupplementRepository supplements;
   final journalDay = FakeJournalDayRepository();
   final doses = FakeSupplementDoseRepository();
   final notifications = FakeNotificationService();
@@ -296,5 +299,78 @@ void main() {
     expect(find.textContaining('Vitamin C'), findsWidgets);
     expect(find.byType(SafetyNote), findsNothing);
     expect(find.textContaining('Canxi'), findsNothing);
+  });
+
+  group('kiểm giao diện 03/12/2026', () {
+    final many = [for (var i = 0; i < 6; i++) Product(10 + i, 'Sản phẩm bổ sung số ${i + 1}', CountUnit.tablet, 1)];
+
+    Future<void> openSheet(WidgetTester tester, Size size, double textScale) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final f = _Fakes(products: many);
+      f.schedules.setDay(_today, (schedules: [for (final p in many) _at(p.id, p.id, 8 * 60)], occurrences: const []));
+      final vm = f.reminder(8 * 60);
+      late BuildContext ctx;
+      await pumpScreen(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (c) {
+              ctx = c;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+        settle: false,
+      );
+      await tester.pumpAndSettle();
+      unawaited(showReminderConfirmSheet(ctx, vm));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      // Nút ghi luôn trong màn (cuộn tới nếu cần) và bấm được: ghi đủ 6 lần.
+      final button = find.text('Ghi đã chọn (6)');
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(f.doses.calls, hasLength(6));
+    }
+
+    testWidgets('sheet Đến giờ uống 6 sản phẩm, dọc, chữ 200%: không tràn, nút ghi bấm được', (tester) async {
+      await openSheet(tester, const Size(360, 740), 2);
+    });
+
+    testWidgets('sheet Đến giờ uống 6 sản phẩm, xoay ngang, chữ 100%', (tester) async {
+      await openSheet(tester, const Size(740, 360), 1);
+    });
+
+    testWidgets('sheet Đến giờ uống 6 sản phẩm, xoay ngang, chữ 200%', (tester) async {
+      await openSheet(tester, const Size(740, 360), 2);
+    });
+
+    testWidgets('dòng lần uống tên dài, rộng 390: tên không bị bóp quá 2 dòng', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const long = Product(4, 'Viên tổng hợp vitamin và khoáng chất cho người trưởng thành', CountUnit.tablet, 1);
+      final f = _Fakes(products: [long]);
+      f.schedules.setDay(_today, (schedules: [_at(1, 4, 8 * 60)], occurrences: const []));
+      await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()), settle: false);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final name = find.textContaining('Viên tổng hợp');
+      expect(name, findsOneWidget);
+      // Tên dài không đủ 2 dòng cạnh nút: nút xuống dưới tên, tên dùng hết bề rộng thẻ.
+      final card = find.ancestor(of: name, matching: find.byType(Card));
+      final buttons = find.descendant(of: card, matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      expect(buttons, findsNWidgets(2));
+      for (final b in buttons.evaluate()) {
+        expect(tester.getTopLeft(find.byWidget(b.widget)).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
+      }
+      expect(tester.getSize(name).width, greaterThan(tester.getSize(card).width - 2 * 16 - 40));
+    });
   });
 }

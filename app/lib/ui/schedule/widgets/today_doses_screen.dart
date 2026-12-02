@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -102,7 +103,7 @@ class _TimelineSlotGroup extends StatelessWidget {
       statusIcon = LucideIcons.circle;
     }
 
-    return IntrinsicHeight(
+    Widget slot(double cardWidth) => IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -155,6 +156,7 @@ class _TimelineSlotGroup extends StatelessWidget {
                             schedule: schedules[i],
                             phase: phases[i],
                             now: now,
+                            cardWidth: cardWidth,
                           ),
                         ],
                       ],
@@ -167,6 +169,8 @@ class _TimelineSlotGroup extends StatelessWidget {
         ],
       ),
     );
+    // Đo bề rộng ở ngoài IntrinsicHeight (LayoutBuilder không chạy được bên trong): bề rộng thẻ cho từng dòng.
+    return LayoutBuilder(builder: (context, constraints) => slot(constraints.maxWidth - 56 - AppSpacing.md));
   }
 }
 
@@ -176,11 +180,15 @@ class _ScheduleOccurrenceTile extends StatefulWidget {
   final ScheduleWindowPhase phase;
   final DateTime now;
 
+  /// Bề rộng thẻ (đo ở nhóm giờ, ngoài IntrinsicHeight) để chọn nút cạnh tên hay dưới tên.
+  final double cardWidth;
+
   const _ScheduleOccurrenceTile({
     required this.viewModel,
     required this.schedule,
     required this.phase,
     required this.now,
+    required this.cardWidth,
   });
 
   @override
@@ -274,6 +282,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
           subtitle: l10n.doseNotMarked,
           textTheme: t,
           cs: cs,
+          actionLabels: [l10n.doseMark, l10n.doseSkip],
           primaryAction: OutlinedButton(
             onPressed: _busy
                 ? null
@@ -296,6 +305,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
           title: '$name · $doseLabel',
           textTheme: t,
           cs: cs,
+          actionLabels: [l10n.doseTaken, l10n.doseSkip],
           primaryAction: FilledButton.tonal(
             onPressed: _busy
                 ? null
@@ -315,6 +325,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
           title: '$name · $doseLabel',
           textTheme: t,
           cs: cs,
+          actionLabels: [l10n.doseEarly, l10n.doseSkip],
           primaryAction: OutlinedButton(
             onPressed: _busy
                 ? null
@@ -348,32 +359,58 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
     String? subtitle,
     required TextTheme textTheme,
     required ColorScheme cs,
+    required List<String> actionLabels,
     required Widget primaryAction,
     required Widget skipAction,
   }) {
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final titleStyle = tabularNumberStyle(textTheme.bodyLarge);
     final titleBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: tabularNumberStyle(textTheme.bodyLarge)),
+        Text(title, style: titleStyle),
         if (subtitle != null) Text(subtitle, style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
       ],
     );
+    final stacked = Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          titleBlock,
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [primaryAction, skipAction]),
+        ],
+      ),
+    );
+    final scaler = MediaQuery.textScalerOf(context);
+    if (scaler.scale(1) >= 1.3) return stacked;
 
-    if (textScale >= 1.3) {
-      return Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            titleBlock,
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [primaryAction, skipAction]),
-          ],
-        ),
-      );
-    }
-
+    // Nút cạnh tên chỉ khi tên còn đủ chỗ (tối đa 2 dòng, không tách giữa từ), theo bề rộng thật của thẻ; không thì
+    // xuống dưới tên (kiểm giao diện 03/12/2026: ở 390 dp tên dài bị ép thành 5 dòng).
+    final direction = Directionality.of(context);
+    double textWidth(String text, TextStyle? style) => (TextPainter(
+      text: TextSpan(text: text, style: style),
+      textScaler: scaler,
+      textDirection: direction,
+    )..layout()).width;
+    final labelStyle = Theme.of(context).textTheme.labelLarge;
+    // Nút Material 3: lề trong 24 dp mỗi bên (nút chữ 12 dp), rộng tối thiểu 64 dp.
+    final buttons = [
+      for (final (i, label) in actionLabels.indexed)
+        math.max(64, textWidth(label, labelStyle) + (i == actionLabels.length - 1 ? 24 : 48)),
+    ].fold<double>(0, (a, b) => a + b);
+    final titleRoom =
+        widget.cardWidth - 2 * AppSpacing.md - AppSpacing.sm - AppSpacing.xs * (actionLabels.length - 1) - buttons;
+    final longestWord = title.split(RegExp(r'\s+')).fold<double>(0, (m, w) => math.max(m, textWidth(w, titleStyle)));
+    final fits =
+        titleRoom > longestWord &&
+        (TextPainter(
+              text: TextSpan(text: title, style: titleStyle),
+              textScaler: scaler,
+              textDirection: direction,
+            )..layout(maxWidth: titleRoom)).computeLineMetrics().length <=
+            2;
+    if (!fits) return stacked;
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(

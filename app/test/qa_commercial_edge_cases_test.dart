@@ -172,7 +172,7 @@ void main() {
 
       await pumpApp(tester, state, testLabelFoodScreen(state, initialMeal: Meal.snack, initialName: 'Bánh thử'));
 
-      final kcalField = find.widgetWithText(TextFormField, 'Năng lượng (kcal)');
+      final kcalField = find.widgetWithText(TextFormField, 'Năng lượng');
       await tester.enterText(kcalField, 'NaN');
       await tester.pump();
       await tester.tap(find.text('Lưu'));

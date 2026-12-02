@@ -128,6 +128,8 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<CountUnit>(
+            // Chữ lớn: tên đơn vị cắt trong ô thay vì tràn ngang (kiểm giao diện 03/12/2026).
+            isExpanded: true,
             initialValue: _countUnit,
             decoration: InputDecoration(labelText: l10n.productCountUnitLabel),
             items: [for (final u in CountUnit.values) DropdownMenuItem(value: u, child: Text(l10n.countUnit(u)))],
@@ -140,34 +142,41 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
             controller: _unitsPerServing,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: l10n.productUnitsPerServingLabel,
+              // Nhãn dài xuống dòng thay vì bị cắt ở chữ lớn (kiểm giao diện 03/12/2026).
+              label: Text(l10n.productUnitsPerServingLabel, maxLines: 3),
               helperText: _vm.servingNeedsInput ? l10n.productServingSpoonHint : null,
-              helperMaxLines: 3,
+              helperMaxLines: 10,
             ),
           ),
           if (!_vm.isEdit) ...[
             const SizedBox(height: 20),
             Text(l10n.productOpenBoxTitle, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _boxRemaining,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: l10n.boxRemainingLabel),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: _boxExpiry,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: const [ExpiryMonthInputFormatter()],
-                    decoration: InputDecoration(labelText: l10n.boxExpiryLabel, hintText: l10n.expiryHint),
-                  ),
-                ),
-              ],
+            // Hai ô cạnh nhau khi đủ chỗ; chữ lớn thì xếp dọc để nhãn không bị cắt (kiểm giao diện 03/12/2026).
+            Builder(
+              builder: (context) {
+                final remaining = TextField(
+                  controller: _boxRemaining,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(label: Text(l10n.boxRemainingLabel, maxLines: 2)),
+                );
+                final expiry = TextField(
+                  controller: _boxExpiry,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: const [ExpiryMonthInputFormatter()],
+                  decoration: InputDecoration(label: Text(l10n.boxExpiryLabel, maxLines: 2), hintText: l10n.expiryHint),
+                );
+                if (MediaQuery.textScalerOf(context).scale(1) >= 1.3) {
+                  return Column(children: [remaining, const SizedBox(height: 12), expiry]);
+                }
+                return Row(
+                  children: [
+                    Expanded(child: remaining),
+                    const SizedBox(width: 12),
+                    Expanded(child: expiry),
+                  ],
+                );
+              },
             ),
           ],
           if (_error != null) ...[

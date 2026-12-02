@@ -24,58 +24,92 @@ Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewM
       builder: (ctx, _) {
         final l10n = AppLocalizations.of(ctx);
         final count = vm.selectedCount;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+        // Danh sách cuộn trong chiều cao còn lại; giờ và hai nút luôn ở dưới, kể cả 6 sản phẩm, chữ 200%, xoay ngang
+        // (kiểm giao diện 03/12/2026, luồng 1). Phần dưới tự cuộn khi chính nó cao hơn bảng.
+        final footer = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  l10n.reminderSheetTitle(formatMinutesHhMm(vm.timeOfDay)),
-                  style: Theme.of(ctx).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                for (final it in vm.items)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: vm.isSelected(it.schedule),
-                    onChanged: (v) => vm.setSelected(it.schedule, v ?? false),
-                    title: Text(it.product?.name ?? l10n.doseProductFallback('${it.schedule.productId}')),
-                    subtitle: Text(
-                      '${fmt(it.schedule.servings * (it.product?.unitsPerServing ?? 1))} '
-                      '${it.product == null ? l10n.reminderUnitFallback : l10n.countUnit(it.product!.countUnit)}',
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Text(l10n.reminderTimeLabel),
-                    OutlinedButton(
-                      onPressed: () async {
-                        final m = vm.pickedMinutes;
-                        final t = await showTimePicker(
-                          context: ctx,
-                          initialTime: TimeOfDay(hour: m ~/ 60, minute: m % 60),
-                        );
-                        if (t != null) vm.setPickedMinutes(t.hour * 60 + t.minute);
-                      },
-                      child: Text(formatMinutesHhMm(vm.pickedMinutes)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: count > 0 ? () => Navigator.pop(ctx, true) : null,
-                    child: Text(l10n.reminderLogSelected(count)),
-                  ),
-                ),
-                Center(
-                  child: TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.reminderLater)),
+                Text(l10n.reminderTimeLabel),
+                OutlinedButton(
+                  onPressed: () async {
+                    final m = vm.pickedMinutes;
+                    final t = await showTimePicker(
+                      context: ctx,
+                      initialTime: TimeOfDay(hour: m ~/ 60, minute: m % 60),
+                    );
+                    if (t != null) vm.setPickedMinutes(t.hour * 60 + t.minute);
+                  },
+                  child: Text(formatMinutesHhMm(vm.pickedMinutes)),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              onPressed: count > 0 ? () => Navigator.pop(ctx, true) : null,
+              child: Text(l10n.reminderLogSelected(count), textAlign: TextAlign.center),
+            ),
+            Center(
+              child: TextButton(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.reminderLater),
+              ),
+            ),
+          ],
+        );
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            child: LayoutBuilder(
+              builder: (ctx, constraints) {
+                final list = Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.reminderSheetTitle(formatMinutesHhMm(vm.timeOfDay)),
+                      style: Theme.of(ctx).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    for (final it in vm.items)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: vm.isSelected(it.schedule),
+                        onChanged: (v) => vm.setSelected(it.schedule, v ?? false),
+                        title: Text(it.product?.name ?? l10n.doseProductFallback('${it.schedule.productId}')),
+                        subtitle: Text(
+                          '${fmt(it.schedule.servings * (it.product?.unitsPerServing ?? 1))} '
+                          '${it.product == null ? l10n.reminderUnitFallback : l10n.countUnit(it.product!.countUnit)}',
+                        ),
+                      ),
+                  ],
+                );
+                // Bảng thấp (xoay ngang, chữ lớn): cuộn cả bảng, nút ghi ở cuối vẫn tới được.
+                if (constraints.maxHeight < 320) {
+                  return SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [list, footer],
+                    ),
+                  );
+                }
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Flexible(child: SingleChildScrollView(child: list)),
+                    footer,
+                  ],
+                );
+              },
             ),
           ),
         );
