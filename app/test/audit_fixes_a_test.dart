@@ -1,5 +1,7 @@
 // Sửa lỗi kiểm toán 02/12/2026, phần A (docs/specs/audit-fixes-2026-12.md): số liệu khi nhập nhãn bổ sung và món, đi
 // qua đường nhập thật (chữ nhãn hoặc dữ liệu DSLD → dòng thành phần đã lưu → dòng nhật ký, lượng tính giới hạn).
+import 'dart:convert';
+
 import 'package:clock/clock.dart';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +49,13 @@ Future<List<IntakeLine>> _savedDoseLines(List<EditableIngredient> lines) async {
 Future<List<IntakeLine>> _fromLabel(String line) => _savedDoseLines([
   for (final p in SupplementLabelParser.parseLines([line])) EditableIngredient.fromParsed(p),
 ]);
+
+/// Chữ OCR [ocr] và gợi ý AI [aiIngredients] qua bước hợp nhất của màn quét, rồi lưu như bấm Xác nhận.
+Future<List<IntakeLine>> _fromAi(List<String> ocr, List<Map<String, Object>> aiIngredients) {
+  final ai = SupplementLabelParser.parseAiJson(jsonEncode({'ingredients': aiIngredients}), ocr)!;
+  final merged = SupplementLabelParser.crossCheckAi(ai, SupplementLabelParser.parsePackage(ocr), ocr);
+  return _savedDoseLines([for (final p in merged.ingredients) EditableIngredient.fromParsed(p)]);
+}
 
 double _sum(List<IntakeLine> lines, String nutrientId, {bool ul = false}) =>
     lines.fold(0.0, (s, l) => s + ((ul ? l.ulAmounts : l.amounts)?[nutrientId] ?? 0));
@@ -137,6 +146,38 @@ void main() {
       expect(_sum(mixed, 'retinol'), closeTo(5000, 1e-9), reason: 'chưa rõ tỷ lệ: tính cả vào giới hạn');
     });
 
+    test('tái kiểm: dấu phẩy giữa hai dạng không làm mất phần retinol (OCR)', () async {
+      final lines = await _fromLabel('Vitamin A (as retinyl palmitate, beta-carotene) 5000 mcg RAE');
+      expect(lines, hasLength(1));
+      expect(_sum(lines, 'retinol'), closeTo(5000, 1e-9));
+    });
+
+    test(
+      'tái kiểm: AI chỉ nhận beta-caroten mà ảnh ghi cả retinyl: vẫn tính 5.000 µg vào giới hạn sau khi lưu',
+      () async {
+        for (final ocr in [
+          'Vitamin A (as retinyl palmitate and beta-carotene) 5000 mcg RAE',
+          'Vitamin A (as retinyl palmitate, beta-carotene) 5000 mcg RAE',
+        ]) {
+          final lines = await _fromAi(
+            [ocr],
+            [
+              {'name': 'Vitamin A', 'amount': 5000, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
+            ],
+          );
+          expect(_sum(lines, 'retinol'), closeTo(5000, 1e-9), reason: ocr);
+        }
+        // Ảnh chỉ ghi beta-caroten và AI cũng vậy: không tính vào giới hạn.
+        final beta = await _fromAi(
+          ['Vitamin A (as beta-carotene) 900 mcg RAE'],
+          [
+            {'name': 'Vitamin A', 'amount': 900, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
+          ],
+        );
+        expect(_sum(beta, 'retinol'), 0);
+      },
+    );
+
     test('nhánh AI: hỗn hợp cũng là dạng chưa rõ', () {
       final ai = SupplementLabelParser.parseAiJson(
         '{"ingredients":[{"name":"Vitamin A","amount":5000,"unit":"mcg RAE", '
@@ -157,6 +198,34 @@ void main() {
     expect(_sum(a, 'folicAcid'), closeTo(400, 1e-9), reason: 'phần giới hạn: axit folic suy ra từ DFE, không cộng đôi');
     expect(_sum(b, 'folicAcid'), _sum(a, 'folicAcid'));
   });
+
+  test(
+    'A3 tái kiểm: AI trả cả folate và axit folic trong ngoặc: hai thứ tự chữ, sau khi lưu bằng kết quả OCR',
+    () async {
+      final ocrOnly = await _fromLabel('Folate 680 mcg DFE (folic acid 400 mcg)');
+      for (final ocr in ['Folate 680 mcg DFE (folic acid 400 mcg)', 'Folate 680 mcg DFE (400 mcg folic acid)']) {
+        final lines = await _fromAi(
+          [ocr],
+          [
+            {'name': 'Folate', 'amount': 680, 'unit': 'mcg DFE'},
+            {'name': 'Folic acid', 'amount': 400, 'unit': 'mcg'},
+          ],
+        );
+        expect(lines, hasLength(1), reason: ocr);
+        expect(_sum(lines, 'folate'), closeTo(680, 1e-9), reason: ocr);
+        expect(_sum(lines, 'folicAcid'), closeTo(_sum(ocrOnly, 'folicAcid'), 1e-9), reason: ocr);
+      }
+      // Axit folic ghi riêng một dòng nhãn (không phải trong ngoặc của dòng folate): vẫn là một dòng riêng.
+      final separate = await _fromAi(
+        ['Folate 680 mcg DFE', 'Folic acid 400 mcg'],
+        [
+          {'name': 'Folate', 'amount': 680, 'unit': 'mcg DFE'},
+          {'name': 'Folic acid', 'amount': 400, 'unit': 'mcg'},
+        ],
+      );
+      expect(separate, hasLength(2));
+    },
+  );
 
   test('A4 Ghi một lần vitamin E 1.200 IU giữ mặc định: tính như nhãn không ghi (1.090,91 mg vào giới hạn)', () async {
     await withClock(Clock.fixed(DateTime(2026, 12, 2, 9)), () async {
