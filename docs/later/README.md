@@ -36,6 +36,8 @@ Tệp: `app/lib/ui/log/widgets/water_log_screen.dart`.
 
 Nguyên nhân: đơn vị lưu là nhãn khẩu phần đã có sẵn số (`FoodPortionViewModel.unitLabel`), nên số lượng bị lặp.
 
+**Đã xong** ở [status.md](../status.md), mục 81: ghi "1 × 1 (cup)".
+
 ## 4. Florua, clorua hiện "0 / … · 0%"
 
 ![Florua 0%](2026-11-30-fluoride-chloride-zero.png)
@@ -47,8 +49,20 @@ Thư viện món không có số liệu hai chất này. Nên ghi "chưa có s�
 - Lần đầu chuyển tab có một khung tới 41 ms.
 - Mỗi lần lùi ngày ở Hôm nay, Nhật ký có 1–2 khung 11–15 ms.
 
-Số đo: `docs/perf/2026-11-30-s24-big-data.json`.
+- Gõ tìm món có khung chậm (mục P2-5 của [rà soát 02/12/2026](../quality-review-2026-12-02.md)). Cần đo bằng bản profile trên máy; S24 chỉ cài bản prod nên phải đo trên máy khác.
+
+Số đo: `docs/perf/2026-11-30-s24-big-data.json`. Từ PR #126 các tab giữ trạng thái khi đổi qua lại (dựng lần đầu khi mở), nên đo lại trước khi sửa.
 
 ## 6. Đường bổ sung từ thực phẩm bổ sung theo bữa
 
 Đợt sửa lỗi 1 chỉ cộng đường từ thực phẩm bổ sung vào tổng trong ngày. Muốn tính cả vào giới hạn 10 g mỗi bữa thì cần quy tắc gán lần uống vào bữa theo giờ. Nguồn không nói rõ cách gán, nên chủ dự án quyết trước.
+
+## 7. Chuẩn bị phát hành (mục P3 của rà soát 02/12/2026)
+
+Từ [rà soát chất lượng kỹ thuật](../quality-review-2026-12-02.md), mục P3. Chủ dự án chuyển vào danh sách này ngày 03/12/2026; quyết từng việc trước khi làm.
+
+- **Máy Android 32-bit:** app chỉ đóng gói `arm64-v8a`, `minSdk = 28` (do khóa CSDL cần `setUnlockedDeviceRequired`), và tắt `lint.checkReleaseBuilds`. Cần chọn: giữ chỉ arm64, thêm `armeabi-v7a` (APK tách theo ABI) hay phát hành AAB.
+- **Dung lượng APK:** bản prod arm64 đo ngày 30/11/2026 là 102,6 MB, bản dựng ngày 03/12/2026 là 98,1 MB; `release.yml` chặn ở 105 MB. Phần lớn là hai CSDL tài sản (thư viện DSLD khoảng 24 MB nén, thư viện món khoảng 17 MB) và thư viện native (ML Kit, `mobile_scanner`, `sqlite3mc`). Cần cách giảm trước khi thêm tài sản.
+- **iOS:** chưa có `app/ios/` và `packages/platform_bridge/ios/` (Keychain, thư mục dữ liệu, nhắc giờ, lưu và chọn tệp).
+- **ML Kit:** rà việc các gói `google_mlkit_*` gửi dữ liệu sử dụng, so với cam kết không thu thập dữ liệu trong chính sách quyền riêng tư.
+- **Khóa ký và OAuth:** tạo khóa tải lên, GitHub secrets, Android OAuth client cho SHA-1 mới. Bản đang cài ký bằng khóa debug, nên phải tạo tệp sao lưu, gỡ, cài bản mới, khôi phục. Chủ dự án tự làm; các bước ở [status.md](../status.md), việc 27.
