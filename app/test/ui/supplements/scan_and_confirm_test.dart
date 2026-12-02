@@ -106,6 +106,30 @@ void main() {
     expect(s.vm.imagePaths, ['/fake/camera.jpg']);
   });
 
+  test(
+    'rà soát P1-3: ảnh chọn có mã của sản phẩm đã lưu: camera tạm dừng tới khi màn gọi bật lại; báo đổi không thừa',
+    () async {
+      final s = _scan(barcode: FakeBarcodeService(nextBarcodeFromImage: '999'));
+      s.supplements.byBarcode['999'] = const Product(4, 'Kẽm 15', CountUnit.tablet, 1);
+      final paused = <bool>[];
+      void onChange() => paused.add(s.vm.scannerPaused);
+      s.vm.addListener(onChange);
+      addTearDown(() => s.vm.removeListener(onChange));
+
+      expect(await s.vm.addImage(fromCamera: false), isA<SavedProductFound>());
+      expect(s.vm.scannerPaused, isTrue, reason: 'sắp mở màn sản phẩm: chưa bật lại camera');
+      expect(paused, everyElement(isTrue), reason: 'không bật camera giữa chừng rồi tắt lại');
+      expect(s.vm.busy, isFalse);
+      s.vm.resumeScanner();
+      expect(s.vm.scannerPaused, isFalse);
+
+      // Mã không có trong thư viện: ở lại màn, camera bật lại ngay.
+      final s2 = _scan(barcode: FakeBarcodeService(nextBarcodeFromImage: '222'));
+      expect(await s2.vm.addImage(fromCamera: false), isA<BarcodeNotFound>());
+      expect(s2.vm.scannerPaused, isFalse);
+    },
+  );
+
   test('chụp ảnh: chưa có quyền máy ảnh; đọc chữ: bộ đọc báo lỗi, đọc được thì tách thành phần', () async {
     final s = _scan();
     s.ocr.nextCaptureResult = const OcrImagePickResult(permissionDenied: true);

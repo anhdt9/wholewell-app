@@ -74,7 +74,7 @@ Future<void> logScheduledDose(
           context,
           feedback: feedback,
           pack: pack,
-          onUndo: doseId == null ? null : () => unawaited(actions.undo.execute(doseId)),
+          onUndo: doseId == null ? null : actions.undoFor(doseId),
           onAddBox: product == null || router == null
               ? null
               : () => unawaited(router.push<void>(AppRoutes.productBoxes(product.id))),

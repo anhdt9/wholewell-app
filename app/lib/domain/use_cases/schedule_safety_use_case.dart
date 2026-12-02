@@ -23,8 +23,40 @@ class ScheduleSafetyUseCase {
   }) {
     final p = profile;
     if (p == null || schedules.isEmpty) return const [];
+    return checkUlSchedule(pack, p, [for (final (_, item) in _scheduleItems(schedules, products, ingredients)) item]);
+  }
+
+  /// Sản phẩm có lịch (trong [schedules]) góp lượng vào ít nhất một chất đang vượt giới hạn an toàn theo lịch hằng
+  /// ngày; sản phẩm không chứa chất vượt thì không có trong tập (rà soát chất lượng 02/12/2026, P0-1).
+  Set<int> ulFlagProducts({
+    required Profile? profile,
+    required List<Schedule> schedules,
+    required List<ProductSummary> products,
+    required Map<int, List<ProductIngredient>> ingredients,
+  }) {
+    final p = profile;
+    if (p == null || schedules.isEmpty) return const {};
+    final items = _scheduleItems(schedules, products, ingredients);
+    final flags = checkUlSchedule(pack, p, [for (final (_, item) in items) item]);
+    if (flags.isEmpty) return const {};
+    return {
+      for (final (productId, item) in items)
+        if (flags.any((f) {
+          final def = pack.nutrients[f.nutrientId];
+          return def != null && amountForUl(def, [item]) > 0;
+        }))
+          productId,
+    };
+  }
+
+  /// Mỗi lịch một mục (mã sản phẩm, lượng một ngày theo lịch).
+  List<(int, IntakeItem)> _scheduleItems(
+    List<Schedule> schedules,
+    List<ProductSummary> products,
+    Map<int, List<ProductIngredient>> ingredients,
+  ) {
     final prodMap = {for (final s in products) s.product.id: s.product.name};
-    final items = <IntakeItem>[];
+    final items = <(int, IntakeItem)>[];
     for (final s in schedules) {
       final ings = ingredients[s.productId];
       if (ings == null || ings.isEmpty) continue;
@@ -38,9 +70,9 @@ class ScheduleSafetyUseCase {
         source: IntakeSource.supplement,
         lines: lines,
       );
-      if (item.nutrients.isNotEmpty) items.add(item);
+      if (item.nutrients.isNotEmpty) items.add((s.productId, item));
     }
-    return checkUlSchedule(pack, p, items);
+    return items;
   }
 
   /// Đánh giá các quy tắc lịch từ gói dữ liệu (thuần dữ liệu).

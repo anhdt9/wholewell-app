@@ -465,6 +465,17 @@ class DriftJournalRepository implements JournalRepository {
   });
 
   @override
+  Future<Map<String, String>> getUiStates(Iterable<String> keys) => _guard(() async {
+    final list = keys.toSet().toList();
+    if (list.isEmpty) return const <String, String>{};
+    final marks = List.filled(list.length, '?').join(', ');
+    return {
+      for (final r in await _select('SELECT key, value FROM ui_state WHERE key IN ($marks)', list))
+        r['key']! as String: r['value']! as String,
+    };
+  });
+
+  @override
   Future<void> setUiState(String key, String value) => _guard(
     writes: JournalWrites.uiState,
     () => _insert(
@@ -870,10 +881,22 @@ class DriftJournalRepository implements JournalRepository {
     );
     final activeScheds = await schedulesOn(today);
     final recentDoses = await dosesBetween(from, today);
+    // Hộp của mọi sản phẩm trong một truy vấn, không truy vấn theo từng sản phẩm (rà soát P2-6).
+    final boxesByProduct = <int, List<StockBox>>{};
+    for (final r in await _select(
+      includeArchived
+          ? 'SELECT * FROM boxes ORDER BY id'
+          : 'SELECT b.* FROM boxes b JOIN products p ON p.id = b.product_id WHERE p.archived = 0 ORDER BY b.id',
+    )) {
+      final pid = r['product_id']! as int;
+      (boxesByProduct[pid] ??= []).add(
+        StockBox(r['id']! as int, pid, _d(r['remaining']), r['expiry_month'] as String?),
+      );
+    }
     final out = <ProductSummary>[];
     for (final r in prods) {
       final p = _productFromRow(r);
-      final boxes = await boxesOf(p.id);
+      final boxes = boxesByProduct[p.id] ?? const <StockBox>[];
       out.add(
         summarizeProduct(
           product: p,

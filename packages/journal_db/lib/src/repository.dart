@@ -54,6 +54,9 @@ abstract interface class JournalRepository {
   Future<void> saveOnboardingStep(OnboardingStep s);
 
   Future<String?> getUiState(String key);
+
+  /// Giá trị của nhiều khóa trong một lần đọc; khóa chưa có thì không có trong map.
+  Future<Map<String, String>> getUiStates(Iterable<String> keys);
   Future<void> setUiState(String key, String value);
   Future<void> deleteUiState(String key);
   Future<int?> loadAgeBumpedNotice();
@@ -352,6 +355,10 @@ class InMemoryJournalRepository implements JournalRepository {
 
   @override
   Future<String?> getUiState(String key) async => _uiState[key];
+
+  @override
+  Future<Map<String, String>> getUiStates(Iterable<String> keys) async => {for (final k in keys) k: ?_uiState[k]};
+
   @override
   Future<void> setUiState(String key, String value) async {
     _uiState[key] = value;

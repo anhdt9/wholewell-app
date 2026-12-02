@@ -174,16 +174,19 @@ class _LoadingSkeletonBoxState extends State<LoadingSkeletonBox> with SingleTick
   @override
   Widget build(BuildContext context) {
     final ww = context.dsColors;
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final color = Color.lerp(ww.subtleSurface, ww.outlineSubtle, _controller.value)!;
-        return Container(
-          width: widget.width ?? double.infinity,
-          height: widget.height,
-          decoration: BoxDecoration(color: color, borderRadius: widget.borderRadius),
-        );
-      },
+    // Lớp vẽ riêng: mỗi nhịp đổi màu chỉ vẽ lại ô này, không vẽ lại màn xung quanh.
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final color = Color.lerp(ww.subtleSurface, ww.outlineSubtle, _controller.value)!;
+          return Container(
+            width: widget.width ?? double.infinity,
+            height: widget.height,
+            decoration: BoxDecoration(color: color, borderRadius: widget.borderRadius),
+          );
+        },
+      ),
     );
   }
 }

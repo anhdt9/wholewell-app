@@ -8,7 +8,7 @@ library;
 import 'package:sqlite3/sqlite3.dart' show Database;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 3;
+const currentSchemaVersion = 4;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -26,9 +26,23 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       'ALTER TABLE settings ADD COLUMN reminder_show_details INTEGER NOT NULL DEFAULT 0 CHECK (reminder_show_details IN (0, 1))',
     );
   },
+  3: (db) {
+    for (final sql in hotQueryIndexes) {
+      db.execute(sql);
+    }
+  },
 };
 
-/// Các câu tạo lược đồ mới nhất (v3), chạy trong một giao dịch khi tạo CSDL mới.
+/// Index cho các truy vấn nóng (v4; rà soát chất lượng 02/12/2026, P2-6): món gần đây, lần uống nước gần nhất, lần
+/// uống theo ngày, lịch còn hiệu lực.
+const hotQueryIndexes = <String>[
+  'CREATE INDEX IF NOT EXISTS food_entries_at ON food_entries (at, id)',
+  'CREATE INDEX IF NOT EXISTS water_entries_at ON water_entries (at, id)',
+  'CREATE INDEX IF NOT EXISTS dose_occurrences_day ON dose_occurrences (day)',
+  'CREATE INDEX IF NOT EXISTS schedules_valid ON schedules (valid_to, valid_from)',
+];
+
+/// Các câu tạo lược đồ mới nhất (v4), chạy trong một giao dịch khi tạo CSDL mới.
 List<String> get schemaCurrent => [
   ...schemaV1.map((s) {
     if (s.contains('CREATE TABLE products (')) {
@@ -65,6 +79,7 @@ CREATE TABLE settings (
     return s;
   }),
   'CREATE INDEX IF NOT EXISTS idx_products_barcode ON products (barcode) WHERE barcode IS NOT NULL',
+  ...hotQueryIndexes,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

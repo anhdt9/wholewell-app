@@ -2,6 +2,7 @@
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
@@ -73,6 +74,55 @@ void main() {
       expect(vm.schedules.map(vm.statusOf), [OccurrenceStatus.taken, null]);
       expect(vm.productName(5), 'Vitamin C');
       expect(vm.overLimitProducts, isEmpty, reason: 'chưa có hồ sơ thì không tính giới hạn');
+    });
+  });
+
+  test('rà soát P0-1: chỉ sản phẩm chứa chất vượt mới bị gắn nhãn vượt giới hạn', () {
+    withClock(Clock.fixed(DateTime(2026, 11, 29, 10)), () {
+      ProductIngredient ing(int id, int productId, String nutrient, double mg) => ProductIngredient(
+        id: id,
+        productId: productId,
+        nutrientId: nutrient,
+        freeName: null,
+        form: 'unknown',
+        amountPerServing: mg,
+        unit: 'mg',
+        labelAmount: mg,
+        labelUnit: 'mg',
+        isCompound: false,
+        origin: IngredientOrigin.manual,
+        confirmed: true,
+      );
+      final schedules = FakeScheduleRepository()
+        ..setDay('2026-11-29', (
+          schedules: const [Schedule(1, 4, 480, 1, '2026-11-01', null), Schedule(2, 5, 1200, 1, '2026-11-01', null)],
+          occurrences: const [],
+        ));
+      final vm = SupplementsViewModel(
+        supplements: FakeSupplementRepository((
+          products: [_summary(_zinc), _summary(_vitC)],
+          ingredients: {
+            4: [ing(1, 4, 'zinc', 60)],
+            5: [ing(2, 5, 'vitC', 100)],
+          },
+        )),
+        schedules: schedules,
+        settings: FakeSettingsRepository(
+          const SettingsData(
+            profile: Profile(
+              ageYears: 30,
+              sex: Sex.female,
+              heightCm: 160,
+              weightKg: 55,
+              activityLevel: ActivityLevel.active,
+            ),
+          ),
+        ),
+        pack: testPack,
+      );
+      addTearDown(vm.dispose);
+      vm.activate();
+      expect(vm.overLimitProducts, {4}, reason: 'kẽm 60 mg vượt 40 mg; vitamin C 100 mg không vượt, không gắn nhãn');
     });
   });
 

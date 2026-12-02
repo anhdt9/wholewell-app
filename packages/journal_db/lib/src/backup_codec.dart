@@ -91,14 +91,15 @@ class BackupCodec {
     if (secret.isEmpty) {
       throw ArgumentError.value(secret, 'secret', 'Không được rỗng');
     }
-    final compressed = Uint8List.fromList(gzip.encode(plainSqliteBytes));
     final rng = Random.secure();
     final salt = Uint8List.fromList(List<int>.generate(_saltLength, (_) => rng.nextInt(256)));
     final nonce = Uint8List.fromList(List<int>.generate(_nonceLength, (_) => rng.nextInt(256)));
 
+    // Nén cũng chạy trên isolate (rà soát P1-7); bản chữ rõ gửi sang được xóa trắng ở đó sau khi nén.
+    final plain = plainSqliteBytes;
     return Isolate.run(
       () => _encryptInIsolate(
-        compressedPayload: compressed,
+        compressedPayload: _gzipAndWipe(plain),
         schemaVersion: schemaVersion,
         secretBytes: Uint8List.fromList(utf8.encode(secret)),
         memoryKiB: memoryKiB,
@@ -253,4 +254,13 @@ class _LimitedSink implements Sink<List<int>> {
 
   @override
   void close() {}
+}
+
+/// Nén [plain] rồi xóa trắng nó (chạy trên isolate của [BackupCodec.encryptSnapshot]).
+Uint8List _gzipAndWipe(Uint8List plain) {
+  try {
+    return Uint8List.fromList(gzip.encode(plain));
+  } finally {
+    plain.fillRange(0, plain.length, 0);
+  }
 }

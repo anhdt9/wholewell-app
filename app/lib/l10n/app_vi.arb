@@ -3303,6 +3303,14 @@
   "@todayAlertsTitle": {
     "description": "Bảng chuông: tiêu đề (đặc tả today-alerts-bell)."
   },
+  "foodPortionDecrease": "Giảm số lượng",
+  "@foodPortionDecrease": {
+    "description": "Nhãn trợ năng nút − ở ô số lượng (màn Khẩu phần, Sửa món)."
+  },
+  "foodPortionIncrease": "Tăng số lượng",
+  "@foodPortionIncrease": {
+    "description": "Nhãn trợ năng nút + ở ô số lượng (màn Khẩu phần, Sửa món)."
+  },
   "todayAlertsMarkAllRead": "Đánh dấu đã đọc",
   "@todayAlertsMarkAllRead": {
     "description": "Bảng chuông: nút ở góc trên bên phải, ghi đã đọc mọi cảnh báo và lưu ý (đặc tả alerts-mark-all-read)."

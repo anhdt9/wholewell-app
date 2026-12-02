@@ -56,6 +56,21 @@ AddFoodViewModel _vm(FakeFoodRepository food, {DateTime? day, SettingsData setti
 
 void main() {
   group('AddFoodViewModel', () {
+    test('rà soát P1-1: Hoàn tác và Sửa từ phản hồi chạy được sau khi ViewModel đã hủy', () async {
+      final food = FakeFoodRepository();
+      final vm = AddFoodViewModel(
+        food: food,
+        settings: FakeSettingsRepository(SettingsData.empty),
+        viewedDay: InMemoryViewedDayRepository(initialDay: _noon),
+        pack: testPack,
+      );
+      final followUp = vm.followUpFor(42);
+      vm.dispose(); // như `nav.pop` hủy ViewModel của route
+      await followUp.undo();
+      expect(food.calls, contains('delete:42'));
+      expect(await followUp.load(), isNull);
+    });
+
     test('bữa mặc định theo giờ đặt; người dùng chọn bữa thì giữ; giờ ghi của ngày cũ là giờ của bữa', () {
       withClock(Clock.fixed(_noon), () {
         final vm = _vm(FakeFoodRepository());

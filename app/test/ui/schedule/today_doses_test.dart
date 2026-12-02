@@ -82,6 +82,16 @@ class _Fakes {
 }
 
 void main() {
+  test('rà soát P1-2: Hoàn tác lần uống theo lịch chạy được sau khi đối tượng giữ thao tác đã hủy', () async {
+    final journalDay = FakeJournalDayRepository();
+    final actions = ScheduledDoseActions(doses: FakeSupplementDoseRepository(), journalDay: journalDay);
+    final undo = actions.undoFor(7);
+    actions.dispose(); // như ReminderConfirmViewModel bị hủy khi thông báo nhỏ còn hiện
+    undo();
+    await pumpEventQueue();
+    expect(journalDay.deleted, ['dose:7']);
+  });
+
   test('ViewModel: nhóm theo giờ, pha từng lần, lần uống đã ghi, bỏ qua và hủy bỏ qua', () async {
     final f = _Fakes();
     final s1 = _at(1, 4, 8 * 60);

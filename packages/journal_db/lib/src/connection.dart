@@ -2,6 +2,7 @@
 library;
 
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
@@ -58,6 +59,18 @@ void Function(Database db, String sql)? debugKeyExecutor;
 /// Ghi đè để test: thay câu kiểm cipher (giả lập bản SQLite thường).
 @visibleForTesting
 String? debugCipherProbeSql;
+
+/// Chạy [body] (việc tệp và SQLite đồng bộ, vd. đổi khóa, kiểm toàn vẹn) trên isolate riêng để không chặn giao diện,
+/// kèm các móc gỡ lỗi ở trên (biến cấp cao nhất là riêng của từng isolate). [body] chỉ được giữ dữ liệu gửi được.
+Future<T> runDbWork<T>(T Function() body) {
+  final keyExecutor = debugKeyExecutor;
+  final cipherProbe = debugCipherProbeSql;
+  return Isolate.run(() {
+    debugKeyExecutor = keyExecutor;
+    debugCipherProbeSql = cipherProbe;
+    return body();
+  });
+}
 
 /// Đặt cipher, tham số rồi khóa; thư viện yêu cầu cipher và tham số trước khóa.
 ///

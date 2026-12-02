@@ -2,7 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../design_system/tokens.dart';
+import '../../common/common_widgets.dart';
 import '../view_models/me_view_model.dart';
 
 /// Cài đặt Hiển thị (`Tôi -> Hiển thị`): công tắc Ẩn số calo và thẻ Bạn có biết.
@@ -33,7 +33,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
   void _showErrorOnce(Command<void> command) {
     if (!command.error || !mounted) return;
     command.clearResult();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).saveFailedSnack)));
+    AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
   }
 
   @override

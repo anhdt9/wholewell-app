@@ -37,6 +37,12 @@ class ScanProductScreen extends StatefulWidget {
 class _ScanProductScreenState extends State<ScanProductScreen> {
   ScanProductViewModel get _vm => widget.viewModel;
 
+  /// Chụp hoặc chọn ảnh; ảnh có mã vạch thì xử lý kết quả tra, xong mới bật lại khung quét (rà soát P1-3).
+  Future<void> _addImage({required bool fromCamera}) async {
+    await _handleLookup(await _vm.addImage(fromCamera: fromCamera));
+    if (mounted) _vm.resumeScanner();
+  }
+
   Future<void> _handleLookup(BarcodeLookup? lookup) async {
     if (!mounted || lookup == null) return;
     switch (lookup) {
@@ -325,12 +331,12 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       option(
         LucideIcons.camera,
         images.isEmpty ? l10n.scanCapture : l10n.scanCaptureMore,
-        () async => _handleLookup(await vm.addImage(fromCamera: true)),
+        () => _addImage(fromCamera: true),
       ),
       option(
         LucideIcons.image,
         images.isEmpty ? l10n.scanPickGallery : l10n.scanPickGalleryMore,
-        () async => _handleLookup(await vm.addImage(fromCamera: false)),
+        () => _addImage(fromCamera: false),
       ),
       option(LucideIcons.filePenLine, l10n.scanManual, _manual),
     ];
@@ -361,6 +367,16 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                 ),
               ),
             )
+          else if (livePreview != null && vm.hasLivePreview)
+            // Camera tạm dừng (đang chọn ảnh, đang tra mã): giữ đúng chiều cao khung quét, không nhảy bố cục (rà soát
+            // P2-4).
+            SizedBox(
+              height: 180,
+              child: SurfaceCard(
+                color: Colors.transparent,
+                child: Center(child: Icon(LucideIcons.scanBarcode, size: 32, color: hintStyle?.color)),
+              ),
+            )
           else
             SizedBox(
               height: 110,
@@ -371,7 +387,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                 ),
               ),
             ),
-          if (!vm.hasScanButton && livePreview != null && vm.hasLivePreview && !vm.scannerPaused) ...[
+          if (!vm.hasScanButton && livePreview != null && vm.hasLivePreview) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
           ],

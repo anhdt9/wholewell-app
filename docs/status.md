@@ -521,6 +521,22 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
 88. **Đánh dấu đã đọc mọi cảnh báo trong bảng chuông** (nhánh `spec/alerts-mark-all-read`; [đặc tả](specs/alerts-mark-all-read.md), [thiết kế](design/alerts-mark-all-read.md), chủ dự án duyệt 02/12/2026): hàng tiêu đề bảng chuông đứng yên khi cuộn, bên phải có nút "Đánh dấu đã đọc" khi còn mục chưa đọc. Bấm thì ghi đã đọc mọi chất vượt và bộ lưu ý lịch hiện tại (cùng cách ghi của alerts-improve-1, mục D, không đổi dữ liệu); bảng vẫn mở, nút ẩn; chuông hết huy hiệu, tab Hôm nay ẩn thẻ vượt giới hạn và thẻ Lưu ý lịch. Cỡ chữ từ 1,5 lần thì nút xuống dòng dưới tiêu đề. Test `app/test/alerts_mark_all_read_test.dart`. Sửa sau (nhánh `fix/alerts-header-height`, sửa lỗi nhỏ): bấm nút thì bảng co lại vài dp (hàng tiêu đề thấp hơn và tiêu đề hết bị ép xuống dòng khi nút ẩn), gây nháy; nay nút ẩn vẫn giữ chỗ tới khi đóng bảng, hàng tiêu đề luôn cao tối thiểu 48 dp.
 
+89. **Sửa theo rà soát chất lượng kỹ thuật 02/12/2026** (nhánh `fix/quality-review-2026-12`; [báo cáo](quality-review-2026-12-02.md); sửa lỗi, hiệu năng, hạ tầng CSDL, không đổi màn hay chữ ngoài các mục dưới):
+    - **P0-1:** tab Bổ sung chỉ gắn nhãn vượt giới hạn cho sản phẩm chứa chất vượt (`ScheduleSafetyUseCase.ulFlagProducts`).
+    - **P1-1, P1-2:** Hoàn tác, Sửa sau khi ghi món và Hoàn tác lần uống theo lịch không dùng ViewModel đã hủy (`FoodLogFollowUp`, `ScheduledDoseActions.undoFor`).
+    - **P1-3, P2-4:** camera quét mã giữ tạm dừng tới khi màn hoặc bảng mở từ ảnh có mã đóng; khung tạm dừng giữ 180 dp.
+    - **P1-4, P2-2:** "Đánh dấu đã đọc" ghi một giao dịch (`markAlertsRead`), nút luôn hết trạng thái bận.
+    - **P1-5:** màn chính giữ các tab đã mở (vị trí cuộn); tab ẩn không vẽ, không chạy hiệu ứng; chỉ thanh trên cùng và nút Ghi nghe `TodayViewModel`. Đổi hành vi nhỏ: quay lại tab cũ giữ vị trí cuộn (trước đây về đầu); tab-return-today giữ nguyên.
+    - **P1-6:** mốc `today_ready` ghi khi Hôm nay lần đầu có báo cáo ngày.
+    - **P1-7:** dò và nâng lược đồ khi mở CSDL, giải mã/kiểm khi sao lưu, ghi/kiểm/mã hóa khi khôi phục, nén gzip chạy trên isolate riêng (`runDbWork`); bản chữ rõ gửi sang isolate được xóa trắng ở đó.
+    - **P2-1:** ghi nhớ cờ vượt, lưu ý lịch, bảng tra sản phẩm, danh sách 7 ngày và mục góp theo dữ liệu nguồn.
+    - **P2-3:** bỏ `IntrinsicHeight`/`ClipRRect` thừa ở thẻ vượt giới hạn; `ShareSegment` so theo giá trị; ô tải có `RepaintBoundary`; bỏ `Scaffold` lồng ở tab Bổ sung (nút Thêm sản phẩm nằm ở màn chính).
+    - **P2-6:** **lược đồ CSDL v4**: 4 index (`food_entries (at, id)`, `water_entries (at, id)`, `dose_occurrences (day)`, `schedules (valid_to, valid_from)`), nâng từ v3 qua bước di chuyển có bản sao `.pre-v3`; `listProducts` đọc hộp trong một truy vấn.
+    - **P2-7:** cài đặt đọc mọi khóa trạng thái giao diện trong một truy vấn (`getUiStates`).
+    - **P2-8:** báo lỗi qua `AppFeedback.showSnack`; hết ngoại lệ trợ năng (`maxA11yExceptions = 0`): nút chọn ngày 48 dp, nhãn nút giảm/tăng số lượng.
+    - **Chưa làm:** P2-5 (khung chậm khi gõ tìm món) cần đo trên máy bằng bản profile, mà S24 chỉ cài bản prod; `IntrinsicHeight` ở màn Lần uống hôm nay giữ lại (vạch nối thời gian cần chiều cao hàng, ít hàng); chuyển Hôm nay sang sliver là việc dài hạn; mục P3 (ABI 32-bit, dung lượng APK, iOS, ML Kit, khóa ký) chờ chủ dự án quyết.
+    - Test: `app/test/quality_review_test.dart`, `packages/journal_db/test/quality_review_test.dart` và các test của từng mục.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

@@ -95,69 +95,84 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
     final overLimit = vm.overLimitProducts;
     final withNotice = vm.noticeProducts;
 
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 88),
-        children: [
-          Card(
-            margin: const EdgeInsets.only(bottom: AppSpacing.lg),
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              minTileHeight: 60,
-              leading: CircleAvatar(
-                radius: 20,
-                backgroundColor: ww.subtleSurface,
-                child: Icon(LucideIcons.clock, size: 20, color: cs.primary),
-              ),
-              title: Text(l10n.todayDosesTitle, style: t.titleSmall),
-              subtitle: schedules.isEmpty
-                  ? Text(l10n.todayDosesEmpty)
-                  // Mỗi lần uống một dòng, xem trước 2 lần đầu; dòng dài cắt "…" (đặc tả diary-sort, mục D).
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (final s in schedules.take(2))
-                          Text(
-                            _scheduleLine(vm, s),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: tabularNumberStyle(t.bodySmall),
-                          ),
-                      ],
-                    ),
-              trailing: const Icon(LucideIcons.chevronRight),
-              onTap: () => context.push<void>(AppRoutes.todayDoses),
+    // Không lồng Scaffold trong thân của màn chính: nút Thêm sản phẩm là [SupplementsAddProductFab] (rà soát P2-3).
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 88),
+      children: [
+        Card(
+          margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            minTileHeight: 60,
+            leading: CircleAvatar(
+              radius: 20,
+              backgroundColor: ww.subtleSurface,
+              child: Icon(LucideIcons.clock, size: 20, color: cs.primary),
             ),
-          ),
-          Text(l10n.supplementsStock, style: t.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
-          Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (var i = 0; i < items.length; i++) ...[
-                  if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.5)),
-                  _ProductRow(
-                    summary: items[i],
-                    overLimit: overLimit.contains(items[i].product.id),
-                    hasNotice: withNotice.contains(items[i].product.id),
-                    ratio: _stockBarRatio(items[i]),
+            title: Text(l10n.todayDosesTitle, style: t.titleSmall),
+            subtitle: schedules.isEmpty
+                ? Text(l10n.todayDosesEmpty)
+                // Mỗi lần uống một dòng, xem trước 2 lần đầu; dòng dài cắt "…" (đặc tả diary-sort, mục D).
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final s in schedules.take(2))
+                        Text(
+                          _scheduleLine(vm, s),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tabularNumberStyle(t.bodySmall),
+                        ),
+                    ],
                   ),
-                ],
-              ],
-            ),
+            trailing: const Icon(LucideIcons.chevronRight),
+            onTap: () => context.push<void>(AppRoutes.todayDoses),
           ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'add_product',
-        onPressed: _addProduct,
-        icon: const Icon(LucideIcons.plus),
-        label: Text(l10n.supplementsAddProduct),
-      ),
+        ),
+        Text(l10n.supplementsStock, style: t.titleMedium),
+        const SizedBox(height: AppSpacing.sm),
+        Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.5)),
+                _ProductRow(
+                  summary: items[i],
+                  overLimit: overLimit.contains(items[i].product.id),
+                  hasNotice: withNotice.contains(items[i].product.id),
+                  ratio: _stockBarRatio(items[i]),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
+}
+
+/// Nút "Thêm sản phẩm" của tab Bổ sung, đặt ở Scaffold của màn chính. Chỉ hiện khi đã có sản phẩm (danh sách trống thì
+/// nút nằm trong màn trống), không hiện khi đang tải hoặc lỗi.
+class SupplementsAddProductFab extends StatelessWidget {
+  const SupplementsAddProductFab({super.key, required this.viewModel});
+
+  final SupplementsViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: viewModel,
+    builder: (context, _) {
+      if (viewModel.failed || !viewModel.loaded || viewModel.products.isEmpty) return const SizedBox.shrink();
+      return FloatingActionButton.extended(
+        heroTag: 'add_product',
+        onPressed: () => context.push<void>(AppRoutes.addProduct),
+        icon: const Icon(LucideIcons.plus),
+        label: Text(AppLocalizations.of(context).supplementsAddProduct),
+      );
+    },
+  );
 }
 
 class _ProductRow extends StatelessWidget {
@@ -214,14 +229,12 @@ class _ProductRow extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Semantics(
               label: stock,
-              child: ClipRRect(
+              child: LinearProgressIndicator(
+                value: ratio,
+                minHeight: 4,
                 borderRadius: AppRadius.pillRadius,
-                child: LinearProgressIndicator(
-                  value: ratio,
-                  minHeight: 4,
-                  backgroundColor: ww.subtleSurface,
-                  valueColor: AlwaysStoppedAnimation<Color>(barColor),
-                ),
+                backgroundColor: ww.subtleSurface,
+                valueColor: AlwaysStoppedAnimation<Color>(barColor),
               ),
             ),
             if (s.isLowStock || s.nearestExpiryMonth != null || s.expiredRemaining > 0 || hasNotice || overLimit) ...[

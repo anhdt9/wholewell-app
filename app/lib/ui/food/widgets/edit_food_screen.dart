@@ -166,7 +166,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
                       child: OutlinedButton(
                         onPressed: () => vm.step(-1),
                         style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                        child: const Icon(LucideIcons.minus),
+                        child: Icon(LucideIcons.minus, semanticLabel: AppLocalizations.of(context).foodPortionDecrease),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -186,7 +186,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
                       child: OutlinedButton(
                         onPressed: () => vm.step(1),
                         style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                        child: const Icon(LucideIcons.plus),
+                        child: Icon(LucideIcons.plus, semanticLabel: AppLocalizations.of(context).foodPortionIncrease),
                       ),
                     ),
                   ],

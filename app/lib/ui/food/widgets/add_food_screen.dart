@@ -61,21 +61,19 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     nav.pop(fb);
     if (!nav.mounted) return;
     final savedId = fb.savedFoodId;
+    // `nav.pop` hủy ViewModel của màn: hoàn tác và sửa đi qua đối tượng chỉ giữ repository.
+    final followUp = savedId == null ? null : vm.followUpFor(savedId);
     await presentFoodFeedback(
       nav.context,
       feedback: fb,
       pack: pack,
-      onUndo: savedId == null ? null : () => vm.deleteFood.execute(savedId),
-      onEdit: savedId == null
+      onUndo: followUp?.undo,
+      onEdit: followUp == null
           ? null
           : () async {
-              await vm.foodById.execute(savedId);
-              final entry = switch (vm.foodById.result) {
-                Ok<FoodEntry?>(:final value) => value,
-                _ => null,
-              };
+              final entry = await followUp.load();
               if (entry != null && nav.mounted) {
-                final editVm = vm.createEditFood(entry);
+                final editVm = followUp.createEditFood(entry);
                 final FoodLogFeedback? editFb;
                 try {
                   editFb = await nav.push<FoodLogFeedback>(

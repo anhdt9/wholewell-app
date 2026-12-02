@@ -3799,6 +3799,18 @@ abstract class AppLocalizations {
   /// **'Cảnh báo hôm nay'**
   String get todayAlertsTitle;
 
+  /// Nhãn trợ năng nút − ở ô số lượng (màn Khẩu phần, Sửa món).
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm số lượng'**
+  String get foodPortionDecrease;
+
+  /// Nhãn trợ năng nút + ở ô số lượng (màn Khẩu phần, Sửa món).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tăng số lượng'**
+  String get foodPortionIncrease;
+
   /// Bảng chuông: nút ở góc trên bên phải, ghi đã đọc mọi cảnh báo và lưu ý (đặc tả alerts-mark-all-read).
   ///
   /// In vi, this message translates to:

@@ -116,8 +116,11 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
   Future<void> _markAll() async {
     unawaited(HapticFeedback.selectionClick());
     setState(() => _busy = true);
-    await widget.viewModel.markAllAlertsRead();
-    if (mounted) setState(() => _busy = false);
+    try {
+      await widget.viewModel.markAllAlertsRead();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override

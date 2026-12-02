@@ -2,7 +2,10 @@
 /// uống trên màn Hôm nay. ViewModel giữ nó hủy nó.
 library;
 
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/journal_day_repository.dart';
@@ -16,7 +19,8 @@ typedef DoseTakeRequest = ({Schedule schedule, String day, DateTime at, bool asE
 
 class ScheduledDoseActions {
   ScheduledDoseActions({required SupplementDoseRepository doses, required JournalDayRepository journalDay})
-    : take = Command1(
+    : _journalDay = journalDay,
+      take = Command1(
         (r) => doses.recordScheduledDose(
           schedule: r.schedule,
           scheduleDay: r.day,
@@ -24,17 +28,22 @@ class ScheduledDoseActions {
           asExtra: r.asExtra,
           expiredBoxes: r.expiredBoxes,
         ),
-      ),
-      undo = Command1(journalDay.deleteDose);
+      );
+
+  final JournalDayRepository _journalDay;
 
   /// Ghi lần uống; kết quả null khi sản phẩm không còn. Bấm lần hai khi đang ghi thì bỏ qua.
   final Command1<DoseLogOutcome?, DoseTakeRequest> take;
 
-  /// Xóa lần uống vừa ghi.
-  final Command1<void, int> undo;
+  /// Hoàn tác lần uống [doseId] vừa ghi. Gọi thẳng repository, không qua [Command], nên dùng được cả khi chủ của đối
+  /// tượng này đã hủy (vd. bảng xác nhận từ thông báo đóng trước khi thông báo nhỏ có Hoàn tác hết hạn; rà soát chất
+  /// lượng 02/12/2026, P1-2).
+  VoidCallback undoFor(int doseId) {
+    final journalDay = _journalDay;
+    return () => unawaited(journalDay.deleteDose(doseId));
+  }
 
   void dispose() {
     take.dispose();
-    undo.dispose();
   }
 }

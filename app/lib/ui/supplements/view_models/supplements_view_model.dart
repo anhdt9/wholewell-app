@@ -68,16 +68,13 @@ class SupplementsViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// Sản phẩm có lịch hôm nay mà lịch hôm nay vượt giới hạn an toàn.
-  Set<int> get overLimitProducts {
-    final flags = _safety.ulFlags(
-      profile: _settings?.value.profile,
-      schedules: schedules,
-      products: products,
-      ingredients: _catalog?.value.ingredients ?? const {},
-    );
-    return flags.isEmpty ? const {} : {for (final s in schedules) s.productId};
-  }
+  /// Sản phẩm có lịch hôm nay góp vào chất vượt giới hạn an toàn theo lịch hôm nay (sản phẩm khác chất thì không).
+  Set<int> get overLimitProducts => _safety.ulFlagProducts(
+    profile: _settings?.value.profile,
+    schedules: schedules,
+    products: products,
+    ingredients: _catalog?.value.ingredients ?? const {},
+  );
 
   /// Sản phẩm có lưu ý theo lịch hôm nay (không gồm gợi ý).
   Set<int> get noticeProducts => {
