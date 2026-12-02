@@ -187,6 +187,12 @@ class DsldIngredientMapper {
     final leads = <(CountUnit, double)>{};
     var measureLead = false;
     for (final part in _servingParts(lower)) {
+      // Phần đứng đầu là thìa, muỗng, ounce mà ghi khoảng gam hay mL (vd. `0.25 tsp [1.25-2.5 g]; 2.5 g`): không biết
+      // một khẩu phần là bao nhiêu, kể cả khi phần khác ghi một số.
+      if (_measureLead(part)) {
+        if (_gramRangeRe.hasMatch(part)) return (CountUnit.g, null);
+        if (_mlRangeRe.hasMatch(part)) return (CountUnit.ml, null);
+      }
       final m = _leadRe.firstMatch(part);
       if (m == null) continue;
       final amount = _toNumber(m.group(1)!);
@@ -199,8 +205,13 @@ class DsldIngredientMapper {
       final unit = _leadUnit(word);
       if (unit != null) {
         leads.add((unit, amount));
-      } else if (_measureWords.any((w) => RegExp('\\b$w').hasMatch(word))) {
+      } else if (_isMeasureWord(word)) {
         measureLead = true;
+        // Thìa, muỗng, ounce: khối lượng hay thể tích ghi trong chính phần này là một cách ghi của khẩu phần.
+        final grams = _singleAmount(part, _gramsRe, _gramRangeRe);
+        final ml = grams == null ? _singleAmount(part, _mlRe, _mlRangeRe) : null;
+        if (grams != null) leads.add((CountUnit.g, grams));
+        if (ml != null) leads.add((CountUnit.ml, ml));
       }
     }
     if (leads.length == 1) {
@@ -219,6 +230,14 @@ class DsldIngredientMapper {
     }
     final m = _servingNumRe.firstMatch(lower);
     return (fallbackUnit, (m == null ? null : _toNumber(m.group(1)!)) ?? 1.0);
+  }
+
+  static bool _isMeasureWord(String word) => _measureWords.any((w) => RegExp('\\b$w').hasMatch(word));
+
+  /// Phần khẩu phần đứng đầu là thìa, muỗng hay ounce (không phải đơn vị đếm, gam, mL).
+  static bool _measureLead(String part) {
+    final m = _leadRe.firstMatch(part);
+    return m != null && _isMeasureWord(m.group(2)!.trim());
   }
 
   /// Lượng duy nhất theo [re] trong chuỗi; null khi không có, có nhiều số khác nhau, hoặc có khoảng (vd. `6-18 g`).

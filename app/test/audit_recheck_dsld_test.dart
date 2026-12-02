@@ -62,6 +62,14 @@ void main() {
       expect(ups, isNull);
       expect((await mapped(26736)).servingNeedsInput, isTrue);
     });
+
+    test('kiểm lại f2ccbf7: phần đầu ghi khoảng thì không lấy lượng ở phần sau', () async {
+      final (text13892, _, ups13892) = await serving(13892);
+      expect((text13892, ups13892), ('0.25 tsp [1.25-2.5 g]; 2.5 g [1/2 teaspoon]', null));
+      final (text, _, ups) = await serving(26281);
+      expect((text, ups), ('0.75 tsp [(3.2-5.4 mL)]; 5.4 mL', null));
+      expect((await mapped(13892)).servingNeedsInput, isTrue);
+    });
   });
 
   test('A6 rà cả thư viện: đơn vị theo chữ đứng đầu, không lấy số gam, mL, giọt làm số gói hay số viên', () async {
