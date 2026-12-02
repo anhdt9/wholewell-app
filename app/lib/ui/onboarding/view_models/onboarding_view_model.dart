@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 
 import '../../../data/repositories/backup_repository.dart';
+import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../data/repositories/onboarding_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
@@ -30,6 +31,7 @@ class OnboardingViewModel extends ChangeNotifier {
     resolvePendingDriveDelete = Command1(
       (interactive) => _backup.resolvePendingDriveDelete(interactiveSignIn: interactive),
     );
+    confirmPendingDriveDelete = Command1((confirm) => _backup.confirmPendingDriveDelete(confirm: confirm));
   }
 
   final OnboardingRepository _onboarding;
@@ -50,12 +52,16 @@ class OnboardingViewModel extends ChangeNotifier {
   late final Command1<void, ({Sex sex, double heightCm, double weightKg, ActivityLevel level})> saveBodyProfile;
 
   /// Thẻ chờ xóa Drive trên Chào mừng: `true` đăng nhập lại để xóa, `false` bỏ cờ. Kết quả `true` khi xong.
-  late final Command1<bool, bool> resolvePendingDriveDelete;
+  late final Command1<PendingDeleteOutcome, bool> resolvePendingDriveDelete;
+
+  /// Trả lời hộp xác nhận xóa bản trên Drive (sau `needsConfirm`).
+  late final Command1<PendingDeleteOutcome, bool> confirmPendingDriveDelete;
 
   int get minProfileAge => _onboarding.minProfileAge;
   bool get canRestore => _backup.canRestoreFromFile;
   bool get pendingDriveDelete => _backup.pendingDriveDelete;
   bool get pendingDriveDeleteNeedsReauth => _backup.pendingDriveDeleteNeedsReauth;
+  bool get pendingDriveDeleteWrongAccount => _backup.pendingDriveDeleteWrongAccount;
 
   /// Cache cài đặt đã đọc xong (để điền sẵn tuổi, hồ sơ một lần).
   bool get settingsLoaded => _settings.loaded;
@@ -99,6 +105,7 @@ class OnboardingViewModel extends ChangeNotifier {
     wipeAll.dispose();
     saveBodyProfile.dispose();
     resolvePendingDriveDelete.dispose();
+    confirmPendingDriveDelete.dispose();
     super.dispose();
   }
 }

@@ -172,33 +172,45 @@
    "title": "NASEM – bảng tóm tắt DRI (RDA, AI, UL), cập nhật 2019",
    "url": "https://www.nationalacademies.org/read/25353/chapter/28",
    "via": "https://ods.od.nih.gov/healthinformation/nutrientrecommendations/",
-   "retrieved": "2026-11-25"
+   "retrieved": "2026-12-02",
+   "quote": "Dietary Reference Intakes (DRIs): Recommended Dietary Allowances and Adequate Intakes, Vitamins",
+   "quoteAt": "Phụ lục J, tiêu đề bảng"
   },
   {
    "id": "nasem_energy_2023",
    "label": "A",
    "title": "NASEM – Dietary Reference Intakes for Energy (2023), phương trình EER",
-   "url": "https://www.nationalacademies.org/read/26818/chapter/7"
+   "url": "https://www.nationalacademies.org/read/26818/chapter/7",
+   "retrieved": "2026-12-02",
+   "quote": "Inactive TEE = 753.07 – (10.83 × age) + (6.50 × height) + (14.10 × weight)",
+   "quoteAt": "Bảng 5-5"
   },
   {
    "id": "nasem_amdr",
    "label": "A",
    "title": "NASEM – AMDR (khoảng phân bố năng lượng từ đạm, béo, carb)",
-   "url": "https://nap.nationalacademies.org/read/10490/chapter/13"
+   "url": "https://nap.nationalacademies.org/read/10490/chapter/13",
+   "retrieved": "2026-12-02",
+   "quote": "estimated to be 20 to 35 and 45 to 65 percent of energy for adults",
+   "quoteAt": "Ch. 11, tr. 769"
   },
   {
    "id": "nasem_vit_e_2000",
    "label": "A",
    "title": "NASEM – Dietary Reference Intakes for Vitamin C, Vitamin E, Selenium, and Carotenoids (2000), Ch. 6 & Ch. 9",
    "url": "https://www.nationalacademies.org/read/9810/chapter/8",
-   "retrieved": "2026-11-25"
+   "retrieved": "2026-12-02",
+   "quote": "1,000 mg (2,325 µmol)/day of any form of supplemental α-tocopherol",
+   "quoteAt": "Ch. 6, tóm tắt"
   },
   {
    "id": "nih_ods_vit_e",
    "label": "A",
    "title": "NIH ODS – Vitamin E Fact Sheet for Health Professionals (cập nhật 19/10/2026)",
    "url": "https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/",
-   "retrieved": "2026-11-25"
+   "retrieved": "2026-12-02",
+   "quote": "Doses of up to 1,000 mg/day (1,500 IU/day of the natural form or 1,100 IU/day of the synthetic form)",
+   "quoteAt": "mục Health Risks from Excessive Vitamin E"
   },
   {
    "id": "fda_21cfr_101_36",
@@ -212,41 +224,54 @@
    "label": "A",
    "title": "FDA – Guidance for Industry: Converting Units of Measure for Folate, Niacin, and Vitamins A, D, and E (2019); 21 CFR 101.9, 101.36",
    "url": "https://www.fda.gov/media/129863/download",
-   "retrieved": "2026-11-25"
+   "retrieved": "2026-12-02",
+   "quote": "Table 3. Conversion factors from vitamin A (IU) to Vitamin A (mcg RAE)",
+   "quoteAt": "tr. 19"
   },
   {
    "id": "dga_2025_2030",
    "label": "A",
    "title": "USDA, HHS – Dietary Guidelines for Americans 2025–2030",
-   "url": "https://cdn.realfood.gov/DGA.pdf",
-   "retrieved": "2026-11-24"
+   "url": "https://www.realfood.gov/documents/DGA.pdf",
+   "retrieved": "2026-12-02",
+   "quote": "one meal should contain no more than 10 grams of added sugars",
+   "quoteAt": "trang in 4 (trang 5 của PDF)"
   },
   {
    "id": "compendium_2024",
    "label": "A",
    "title": "2024 Adult Compendium of Physical Activities (miễn phí cả cho mục đích thương mại)",
-   "url": "https://pacompendium.com/adult-compendium/"
+   "url": "https://pacompendium.com/adult-compendium/",
+   "retrieved": "2026-12-02",
+   "quote": "17152 2.8 Walking, 2.0 to 2.4 mph, level, slow pace, firm surface",
+   "quoteAt": "trang Walking (17)"
   },
   {
    "id": "pag_2",
    "label": "A",
    "title": "HHS – Physical Activity Guidelines for Americans, bản 2 (2018)",
    "url": "https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf",
-   "retrieved": "2026-11-25"
+   "retrieved": "2026-12-02",
+   "quote": "adults should do at least 150 minutes (2 hours and 30 minutes) to 300 minutes (5 hours) a week of moderate-intensity",
+   "quoteAt": "Key Guidelines for Adults, tr. 8"
   },
   {
    "id": "nih_ods_calcium",
    "label": "A",
    "title": "NIH ODS – Calcium Fact Sheet for Health Professionals",
    "url": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
-   "retrieved": "2026-11-25"
+   "retrieved": "2026-12-02",
+   "quote": "calcium carbonate is 40% calcium by weight, whereas calcium citrate is 21% calcium",
+   "quoteAt": "mục Dietary supplements"
   },
   {
    "id": "nih_ods_iron",
    "label": "A",
    "title": "NIH ODS – Iron Fact Sheet for Health Professionals",
    "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/",
-   "retrieved": "2026-11-25"
+   "retrieved": "2026-12-02",
+   "quote": "ferrous fumarate is 33% elemental iron by weight, whereas ferrous sulfate is 20% and ferrous gluconate is 12% elemental iron",
+   "quoteAt": "mục Dietary supplements"
   },
   {
    "id": "nih_ods_zinc",

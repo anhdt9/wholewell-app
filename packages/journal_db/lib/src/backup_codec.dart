@@ -58,6 +58,15 @@ class BackupCodec {
   static const int _macLength = 16;
 
   static const int defaultMemoryKiB = 19456; // ~19 MiB (OWASP khuyến nghị cho di động)
+
+  /// Giới hạn tham số Argon2id khi nhập tệp (kiểm trước khi dẫn xuất khóa): tệp đòi nhiều hơn coi là hỏng. Bản đã phát
+  /// hành dùng [defaultMemoryKiB] / [defaultIterations] / [defaultParallelism].
+  static const int maxMemoryKiB = 262144; // 256 MiB
+  static const int maxIterations = 10;
+  static const int maxParallelism = 4;
+
+  /// Giới hạn dung lượng SQLite sau giải nén (512 MiB); quá thì coi là hỏng.
+  static const int defaultMaxPlainBytes = 512 * 1024 * 1024;
   static const int defaultIterations = 2;
   static const int defaultParallelism = 1;
 
@@ -101,12 +110,20 @@ class BackupCodec {
     );
   }
 
-  static Future<DecryptedBackupSnapshot> decryptSnapshot({required Uint8List backupBytes, required String secret}) {
+  static Future<DecryptedBackupSnapshot> decryptSnapshot({
+    required Uint8List backupBytes,
+    required String secret,
+    int maxPlainBytes = defaultMaxPlainBytes,
+  }) {
     if (secret.isEmpty) {
       return Future.error(const BackupWrongSecretException());
     }
     return Isolate.run(
-      () => _decryptInIsolate(backupBytes: backupBytes, secretBytes: Uint8List.fromList(utf8.encode(secret))),
+      () => _decryptInIsolate(
+        backupBytes: backupBytes,
+        secretBytes: Uint8List.fromList(utf8.encode(secret)),
+        maxPlainBytes: maxPlainBytes,
+      ),
     );
   }
 
@@ -147,6 +164,7 @@ class BackupCodec {
   static Future<DecryptedBackupSnapshot> _decryptInIsolate({
     required Uint8List backupBytes,
     required Uint8List secretBytes,
+    required int maxPlainBytes,
   }) async {
     if (backupBytes.length < headerLength + _macLength + 1) {
       throw const BackupCorruptedException('too_short');
@@ -166,7 +184,12 @@ class BackupCodec {
     final memoryKiB = bd.getUint32(12);
     final iterations = bd.getUint32(16);
     final parallelism = bd.getUint16(20);
-    if (memoryKiB < 8 || iterations < 1 || parallelism < 1) {
+    if (memoryKiB < 8 ||
+        iterations < 1 ||
+        parallelism < 1 ||
+        memoryKiB > maxMemoryKiB ||
+        iterations > maxIterations ||
+        parallelism > maxParallelism) {
       throw const BackupCorruptedException('bad_params');
     }
     final salt = Uint8List.sublistView(header, 22, 38);
@@ -192,10 +215,42 @@ class BackupCodec {
     }
 
     try {
-      final plain = Uint8List.fromList(gzip.decode(compressed));
+      final plain = _gunzipLimited(compressed, maxPlainBytes);
       return DecryptedBackupSnapshot(plainSqliteBytes: plain, schemaVersion: schemaVer);
+    } on BackupCorruptedException {
+      rethrow;
     } on Object {
       throw const BackupCorruptedException('bad_gzip');
     }
   }
+
+  /// Giải nén theo từng khúc, dừng ngay khi quá [maxBytes] (không cấp phát cả phần giải nén trước khi biết cỡ).
+  static Uint8List _gunzipLimited(List<int> compressed, int maxBytes) {
+    final out = BytesBuilder(copy: false);
+    final sink = _LimitedSink(out, maxBytes);
+    final conv = gzip.decoder.startChunkedConversion(sink);
+    const chunk = 64 * 1024;
+    for (var i = 0; i < compressed.length; i += chunk) {
+      conv.add(compressed.sublist(i, min(i + chunk, compressed.length)));
+    }
+    conv.close();
+    return out.takeBytes();
+  }
+}
+
+/// Nhận phần giải nén; quá [_max] byte thì ném [BackupCorruptedException].
+class _LimitedSink implements Sink<List<int>> {
+  _LimitedSink(this._out, this._max);
+
+  final BytesBuilder _out;
+  final int _max;
+
+  @override
+  void add(List<int> data) {
+    if (_out.length + data.length > _max) throw const BackupCorruptedException('too_large');
+    _out.add(data);
+  }
+
+  @override
+  void close() {}
 }

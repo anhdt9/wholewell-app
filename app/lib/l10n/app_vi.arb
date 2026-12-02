@@ -4459,5 +4459,26 @@
         "type": "String"
       }
     }
+  },
+  "pendingDeleteWrongAccount": "Đây không phải tài khoản đã yêu cầu xóa. Chưa xóa gì trên tài khoản này.",
+  "@pendingDeleteWrongAccount": {
+    "description": "Thẻ chờ xóa Drive: đăng nhập tài khoản khác tài khoản đã yêu cầu xóa."
+  },
+  "pendingDeleteSignInAgain": "Đăng nhập lại",
+  "@pendingDeleteSignInAgain": {
+    "description": "Thẻ chờ xóa Drive: nút đăng nhập lại sau khi chọn nhầm tài khoản."
+  },
+  "pendingDeleteConfirmTitle": "Xóa bản sao lưu trên Google Drive?",
+  "@pendingDeleteConfirmTitle": {
+    "description": "Hộp xác nhận xóa bản trên Drive khi cờ chờ xóa chưa ghi tài khoản."
+  },
+  "pendingDeleteConfirmBody": "Tài khoản: {email}. Chỉ xóa các bản sao lưu của WholeWell trong tài khoản này.",
+  "@pendingDeleteConfirmBody": {
+    "description": "Hộp xác nhận xóa bản trên Drive: nội dung kèm email tài khoản đang đăng nhập.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
   }
 }

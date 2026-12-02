@@ -154,10 +154,13 @@ class CachedSettingsRepository implements SettingsRepository {
   Future<Result<void>> setShowTipCard(bool show) => writeJournal(_db, (j) => j.saveShowTipCard(show));
 
   @override
-  Future<Result<void>> saveProfile(Profile profile, {required bool caution}) => writeJournal(_db, (j) async {
-    await j.saveProfileWithCaution(profile, caution: caution);
-    await j.clearAgeBumpedNotice();
-  });
+  Future<Result<void>> saveProfile(Profile profile, {required bool caution}) => writeJournal(
+    _db,
+    (j) => j.transaction(() async {
+      await j.saveProfileWithCaution(profile, caution: caution);
+      await j.clearAgeBumpedNotice();
+    }),
+  );
 
   @override
   Future<Result<void>> saveDayTimes(DayTimesSettings dayTimes) =>

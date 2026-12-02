@@ -4,6 +4,7 @@ library;
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:wholewell/data/repositories/backup_repository.dart';
+import 'package:wholewell/domain/models/pending_delete_outcome.dart';
 
 class FakeBackupRepository extends ChangeNotifier implements BackupRepository {
   @override
@@ -15,6 +16,7 @@ class FakeBackupRepository extends ChangeNotifier implements BackupRepository {
   GoogleAuthAccount? _driveAccount;
   bool _pendingDriveDelete = false;
   bool _pendingDriveDeleteNeedsReauth = false;
+  bool _pendingDriveDeleteWrongAccount = false;
 
   @override
   GoogleAuthAccount? get driveAccount => _driveAccount;
@@ -29,10 +31,14 @@ class FakeBackupRepository extends ChangeNotifier implements BackupRepository {
   @override
   bool get pendingDriveDeleteNeedsReauth => _pendingDriveDeleteNeedsReauth;
 
+  @override
+  bool get pendingDriveDeleteWrongAccount => _pendingDriveDeleteWrongAccount;
+
   /// Đặt cờ chờ xóa như khi `DriveService` đổi; báo người nghe.
-  void setPendingDelete({required bool active, bool needsReauth = false}) {
+  void setPendingDelete({required bool active, bool needsReauth = false, bool wrongAccount = false}) {
     _pendingDriveDelete = active;
     _pendingDriveDeleteNeedsReauth = needsReauth;
+    _pendingDriveDeleteWrongAccount = wrongAccount;
     notifyListeners();
   }
 
@@ -50,7 +56,8 @@ class FakeBackupRepository extends ChangeNotifier implements BackupRepository {
   Result<void> createDriveResult = const Result.ok(null);
   Result<List<CloudBackupInfo>> listResult = const Result.ok([]);
   Result<bool> disconnectResult = const Result.ok(true);
-  Result<bool> resolveResult = const Result.ok(true);
+  Result<PendingDeleteOutcome> resolveResult = const Result.ok(PendingDeleteOutcome.deleted);
+  Result<PendingDeleteOutcome> confirmResult = const Result.ok(PendingDeleteOutcome.deleted);
 
   /// Lần gọi gần nhất (tên thao tác và đối số) để test kiểm.
   final calls = <String>[];
@@ -122,8 +129,14 @@ class FakeBackupRepository extends ChangeNotifier implements BackupRepository {
   }
 
   @override
-  Future<Result<bool>> resolvePendingDriveDelete({required bool interactiveSignIn}) async {
+  Future<Result<PendingDeleteOutcome>> resolvePendingDriveDelete({required bool interactiveSignIn}) async {
     calls.add('resolvePendingDriveDelete:$interactiveSignIn');
     return resolveResult;
+  }
+
+  @override
+  Future<Result<PendingDeleteOutcome>> confirmPendingDriveDelete({required bool confirm}) async {
+    calls.add('confirmPendingDriveDelete:$confirm');
+    return confirmResult;
   }
 }

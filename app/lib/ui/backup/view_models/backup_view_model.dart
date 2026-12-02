@@ -9,6 +9,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/backup_repository.dart';
+import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 
@@ -31,6 +32,7 @@ class BackupViewModel extends ChangeNotifier {
     resolvePendingDriveDelete = Command1(
       (interactive) => _backup.resolvePendingDriveDelete(interactiveSignIn: interactive),
     );
+    confirmPendingDriveDelete = Command1((confirm) => _backup.confirmPendingDriveDelete(confirm: confirm));
   }
 
   final BackupRepository _backup;
@@ -52,13 +54,17 @@ class BackupViewModel extends ChangeNotifier {
   late final Command1<bool, bool> disconnectDrive;
 
   /// Đối số: đăng nhập lại để xóa (`false`: người dùng tự xóa, bỏ cờ). Kết quả `true` khi xong.
-  late final Command1<bool, bool> resolvePendingDriveDelete;
+  late final Command1<PendingDeleteOutcome, bool> resolvePendingDriveDelete;
+
+  /// Trả lời hộp xác nhận xóa bản trên Drive (sau `needsConfirm`).
+  late final Command1<PendingDeleteOutcome, bool> confirmPendingDriveDelete;
 
   bool get canBackupToFile => _backup.canBackupToFile;
   bool get canRestoreFromFile => _backup.canRestoreFromFile;
   GoogleAuthAccount? get driveAccount => _backup.driveAccount;
   bool get pendingDriveDelete => _backup.pendingDriveDelete;
   bool get pendingDriveDeleteNeedsReauth => _backup.pendingDriveDeleteNeedsReauth;
+  bool get pendingDriveDeleteWrongAccount => _backup.pendingDriveDeleteWrongAccount;
 
   /// Đã đồng ý bật sao lưu Drive.
   bool get driveEnabled => _settings.value.driveConsent != null;
@@ -88,6 +94,7 @@ class BackupViewModel extends ChangeNotifier {
       restoreFromDrive,
       disconnectDrive,
       resolvePendingDriveDelete,
+      confirmPendingDriveDelete,
     ]) {
       c.dispose();
     }

@@ -33,7 +33,7 @@ Sửa lỗi quy đổi giới hạn vitamin E tổng hợp (đang tính thiếu 
 - **Vận động và tập tăng cơ:**
   - HHS – *Physical Activity Guidelines for Americans*, bản 2 (2018, tr. 8, 56, 59–61, tra Chrome 25/11/2026): người lớn 150–300 phút vận động vừa (3,0–5,9 MET) hoặc 75–150 phút mạnh (≥6,0 MET), 1 phút mạnh ≈ 2 phút vừa; tập tăng cơ cường độ vừa trở lên ≥2 ngày/tuần (nêu rõ ví dụ nâng tạ, dây kháng lực, bài tập trọng lượng cơ thể như *push-ups, pull-ups, planks*; yoga có thể là tăng cơ tùy kiểu/tư thế như Vinyasa/power yoga; không nhắc Pilates hay circuit training). Link: <https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf>
 - **Đường bổ sung:**
-  - Dietary Guidelines for Americans 2025–2030 (trang 3, tra 24/11/2026): ≤10 g đường bổ sung mỗi bữa. Link: <https://cdn.realfood.gov/DGA.pdf>
+  - Dietary Guidelines for Americans 2025–2030 (trang in 4, tra lại 02/12/2026): ≤10 g đường bổ sung mỗi bữa. Link: <https://www.realfood.gov/documents/DGA.pdf>
 - **Quy tắc của app** ([plan.md](../plan.md), [design/mvp-overview.md](../design/mvp-overview.md), [specs/encrypted-db.md](encrypted-db.md)):
   - 12 tháng trước mốc đổi nhóm tuổi (19, 31, 51, 71): giới hạn an toàn lấy mức thấp hơn giữa nhóm hiện tại và nhóm kế tiếp; mức khuyến nghị giữ theo nhóm hiện tại.
   - Bữa phụ có giờ ăn cách món phụ ngay trước dưới 30 phút thì nối chuỗi vào cùng bữa.

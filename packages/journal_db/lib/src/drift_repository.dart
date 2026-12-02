@@ -78,12 +78,48 @@ class DriftJournalRepository implements JournalRepository {
   @override
   int get lastChangeSeq => _seq;
 
+  /// Khóa vùng (zone) đánh dấu đang ở trong [transaction] của repository này, và danh sách bảng chờ phát.
+  static final _txKey = Object();
+  static final _txPendingKey = Object();
+
+  bool get _inTransaction => identical(Zone.current[_txKey], this);
+
   void _changed(Set<String> tables) {
+    final pending = Zone.current[_txPendingKey];
+    if (_inTransaction && pending is List<Set<String>>) {
+      pending.add(tables);
+      return;
+    }
     _seq++;
     if (!_changes.isClosed) _changes.add(JournalChange(_seq, tables));
   }
 
+  @override
+  Future<T> transaction<T>(Future<T> Function() action) {
+    if (_inTransaction) return action();
+    return _serializeWrite(() async {
+      final pending = <Set<String>>[];
+      final T result;
+      try {
+        result = await runZoned(() => db.transaction(action), zoneValues: {_txKey: this, _txPendingKey: pending});
+      } on Error {
+        rethrow;
+      } on StorageFullException {
+        rethrow;
+      } on JournalStorageException {
+        rethrow;
+      } on Object catch (e) {
+        if (_isFull(e)) throw const StorageFullException();
+        throw JournalStorageException(_kind(e));
+      }
+      if (pending.isNotEmpty) _changed({for (final t in pending) ...t});
+      return result;
+    });
+  }
+
   Future<T> _serializeWrite<T>(Future<T> Function() action) async {
+    // Trong giao dịch: giao dịch đã giữ lượt ghi.
+    if (_inTransaction) return action();
     while (_pendingWrite != null) {
       await _pendingWrite;
     }

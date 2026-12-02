@@ -12,6 +12,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../../domain/models/pending_delete_outcome.dart';
 import '../services/backup_file_service.dart';
 import '../services/drive/drive_backup_files.dart';
 import '../services/drive/google_auth.dart';
@@ -57,6 +58,9 @@ abstract interface class BackupRepository implements Listenable {
   /// Cần đăng nhập lại mới xóa được bản trên Drive.
   bool get pendingDriveDeleteNeedsReauth;
 
+  /// Lần thử xóa gần nhất gặp tài khoản Google khác tài khoản đã yêu cầu xóa (kể cả thử lại im lặng).
+  bool get pendingDriveDeleteWrongAccount;
+
   /// Mã khôi phục 24 ký tự mới.
   String newRecoveryKey();
 
@@ -86,8 +90,12 @@ abstract interface class BackupRepository implements Listenable {
   /// Tắt Drive trên máy; trả `false` khi người dùng chọn xóa bản trên Drive mà chưa xóa được (đã ghi cờ chờ xóa).
   Future<Result<bool>> disconnectDrive({required bool deleteRemoteBackups});
 
-  /// Xử lý cờ chờ xóa: đăng nhập lại để xóa ([interactiveSignIn]) hoặc bỏ cờ (người dùng tự xóa). Trả `true` khi xong.
-  Future<Result<bool>> resolvePendingDriveDelete({required bool interactiveSignIn});
+  /// Xử lý cờ chờ xóa: đăng nhập lại để xóa ([interactiveSignIn]) hoặc bỏ cờ (người dùng tự xóa). Chỉ xóa trên đúng
+  /// tài khoản đã yêu cầu; cờ chưa ghi tài khoản thì trả `needsConfirm` để hỏi người dùng.
+  Future<Result<PendingDeleteOutcome>> resolvePendingDriveDelete({required bool interactiveSignIn});
+
+  /// Trả lời hộp xác nhận xóa (sau `needsConfirm`).
+  Future<Result<PendingDeleteOutcome>> confirmPendingDriveDelete({required bool confirm});
 }
 
 /// Bản thật (PR 6.9b): mã hóa qua [JournalDbService], khôi phục qua [SessionLifecycle] (đổi phiên rồi nạp lại), lưu
@@ -136,6 +144,9 @@ class JournalBackupRepository implements BackupRepository {
 
   @override
   bool get pendingDriveDeleteNeedsReauth => _drive.needsReauth;
+
+  @override
+  bool get pendingDriveDeleteWrongAccount => _drive.wrongAccount;
 
   @override
   String newRecoveryKey() => BackupCodec.generateRecoveryKey();
@@ -234,8 +245,12 @@ class JournalBackupRepository implements BackupRepository {
   });
 
   @override
-  Future<Result<bool>> resolvePendingDriveDelete({required bool interactiveSignIn}) =>
+  Future<Result<PendingDeleteOutcome>> resolvePendingDriveDelete({required bool interactiveSignIn}) =>
       _guard(() => _drive.resolvePendingDelete(interactiveSignIn: interactiveSignIn));
+
+  @override
+  Future<Result<PendingDeleteOutcome>> confirmPendingDriveDelete({required bool confirm}) =>
+      _guard(() => _drive.confirmPendingDelete(confirm: confirm));
 
   /// Ghi lúc sao lưu gần nhất; lỗi thì bỏ qua (chỉ để hiện trên tab Tôi).
   Future<void> _stamp(String key, DateTime at) async {

@@ -80,6 +80,7 @@ Công cụ Python `tools/build_food_library.py` đọc dữ liệu tải về c�
   - **Đường bổ sung (đã kiểm Chrome 25/11/2026 — Foundation, SR Legacy, FNDDS đều không có `Sugars, added` ID `1235`; chỉ Branded Foods mới có):**
     - **FNDDS `2021–2023`:** ghép qua mã WWEIA/FNDDS trong **FPED `2021–2023`** (`addedSugar = ADD_SUGARS × 4,2 g / 100 g`, `added_sugar_known = 1`).
     - **Foundation Foods & SR Legacy:** không có FPED, không có `1235` → xử lý theo Câu hỏi đã chốt 1 (nhóm nguyên liệu thô/tươi: `addedSugar = 0`, `added_sugar_known = 1`; còn lại `added_sugar_known = 0`).
+    - **Công thức món Việt (`recipe`, sửa theo kiểm toán 02/12/2026):** `added_sugar_known = 1` chỉ khi mọi nguyên liệu có lượng đều đã biết; `addedSugar` là trung bình theo gam của nguyên liệu (đường cát dùng món FNDDS `Sugar, white, granulated or lump` có FPED). Có nguyên liệu chưa rõ (vd. nước dùng SR Legacy) thì `added_sugar_known = 0` và không có dòng `addedSugar`. `tools/check_food_library.py` kiểm điều này trong CI.
 - **Danh sách món Việt & báo cáo kiểm khớp (`tools/check_vietnamese_foods.py`):**
   - Danh sách kiểm sớm 200 thực phẩm phổ biến + 30 công thức món Việt đầu tiên (`tools/data/vn_recipes.json`) và danh sách "món chỉ có ở Việt Nam" chưa có công thức chuẩn (`tools/data/vn_only_foods.json`) để UI/tài liệu tham chiếu.
 

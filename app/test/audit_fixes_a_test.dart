@@ -1,5 +1,7 @@
 // Sửa lỗi kiểm toán 02/12/2026, phần A (docs/specs/audit-fixes-2026-12.md): số liệu khi nhập nhãn bổ sung và món, đi
 // qua đường nhập thật (chữ nhãn hoặc dữ liệu DSLD → dòng thành phần đã lưu → dòng nhật ký, lượng tính giới hạn).
+import 'dart:convert';
+
 import 'package:clock/clock.dart';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +50,13 @@ Future<List<IntakeLine>> _fromLabel(String line) => _savedDoseLines([
   for (final p in SupplementLabelParser.parseLines([line])) EditableIngredient.fromParsed(p),
 ]);
 
+/// Chữ OCR [ocr] và gợi ý AI [aiIngredients] qua bước hợp nhất của màn quét, rồi lưu như bấm Xác nhận.
+Future<List<IntakeLine>> _fromAi(List<String> ocr, List<Map<String, Object>> aiIngredients) {
+  final ai = SupplementLabelParser.parseAiJson(jsonEncode({'ingredients': aiIngredients}), ocr)!;
+  final merged = SupplementLabelParser.crossCheckAi(ai, SupplementLabelParser.parsePackage(ocr), ocr);
+  return _savedDoseLines([for (final p in merged.ingredients) EditableIngredient.fromParsed(p)]);
+}
+
 double _sum(List<IntakeLine> lines, String nutrientId, {bool ul = false}) =>
     lines.fold(0.0, (s, l) => s + ((ul ? l.ulAmounts : l.amounts)?[nutrientId] ?? 0));
 
@@ -73,6 +82,25 @@ const _child = 'Children less than 4 years of age';
 
 void main() {
   group('A1 số có dấu phân cách', () {
+    test('kiểm lại f2ccbf7: số thiếu số 0 đầu (.025 mg, ,025 mg) là 25 µg, không cần kiểm', () async {
+      for (final label in ['Vitamin D .025 mg', 'Vitamin D ,025 mg']) {
+        final parsed = SupplementLabelParser.parseLines([label]).single;
+        expect((parsed.amount, parsed.unit, parsed.ambiguousAmount), (0.025, LabelUnit.mg, false), reason: label);
+        expect(_sum(await _fromLabel(label), 'vitD'), closeTo(25, 1e-9), reason: label);
+      }
+    });
+
+    test('tái kiểm: số nhiều nhóm hàng nghìn (1,234,567 và 1.000.000) đọc đủ, không cần kiểm, tới nhật ký', () async {
+      for (final (label, amount) in [('Vitamin D 1,234,567 IU', 1234567.0), ('Vitamin D 1.000.000 IU', 1000000.0)]) {
+        final parsed = SupplementLabelParser.parseLines([label]).single;
+        expect((parsed.amount, parsed.unit, parsed.ambiguousAmount), (amount, LabelUnit.iu, false), reason: label);
+        expect(_sum(await _fromLabel(label), 'vitD'), closeTo(amount * 0.025, 1e-6), reason: label);
+      }
+      // Nhiều dòng trên một dòng OCR: số của dòng sau không bị cắt mất chữ số đầu.
+      final two = SupplementLabelParser.parseLines(['Vitamin D 1,000,000 IU, Vitamin C 1,250 mg']);
+      expect([for (final p in two) (p.nutrientId, p.amount)], [('vitD', 1000000.0), ('vitC', 1250.0)]);
+    });
+
     test('0.025 mg và 0,025 mg là 25 µg tới dòng nhật ký, không cần kiểm', () async {
       for (final label in ['Vitamin D 0.025 mg', 'Vitamin D 0,025 mg']) {
         final parsed = SupplementLabelParser.parseLines([label]).single;
@@ -81,7 +109,7 @@ void main() {
       }
     });
 
-    test('1.000 IU và 2,500 mcg đọc hàng nghìn nhưng phải kiểm; 1.000.000 không phải kiểm', () async {
+    test('1.000 IU và 2,500 mcg đọc hàng nghìn nhưng phải kiểm; 500 mg không phải kiểm', () async {
       final a = SupplementLabelParser.parseLines(['Vitamin D 1.000 IU']).single;
       expect((a.amount, a.ambiguousAmount), (1000.0, true));
       final b = SupplementLabelParser.parseLines(['Biotin 2,500 mcg']).single;
@@ -126,6 +154,52 @@ void main() {
       expect(_sum(mixed, 'retinol'), closeTo(5000, 1e-9), reason: 'chưa rõ tỷ lệ: tính cả vào giới hạn');
     });
 
+    test('tái kiểm: dấu phẩy giữa hai dạng không làm mất phần retinol (OCR)', () async {
+      final lines = await _fromLabel('Vitamin A (as retinyl palmitate, beta-carotene) 5000 mcg RAE');
+      expect(lines, hasLength(1));
+      expect(_sum(lines, 'retinol'), closeTo(5000, 1e-9));
+    });
+
+    test(
+      'tái kiểm: AI chỉ nhận beta-caroten mà ảnh ghi cả retinyl: vẫn tính 5.000 µg vào giới hạn sau khi lưu',
+      () async {
+        for (final ocr in [
+          'Vitamin A (as retinyl palmitate and beta-carotene) 5000 mcg RAE',
+          'Vitamin A (as retinyl palmitate, beta-carotene) 5000 mcg RAE',
+        ]) {
+          final lines = await _fromAi(
+            [ocr],
+            [
+              {'name': 'Vitamin A', 'amount': 5000, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
+            ],
+          );
+          expect(_sum(lines, 'retinol'), closeTo(5000, 1e-9), reason: ocr);
+        }
+        // Ảnh chỉ ghi beta-caroten và AI cũng vậy: không tính vào giới hạn.
+        final beta = await _fromAi(
+          ['Vitamin A (as beta-carotene) 900 mcg RAE'],
+          [
+            {'name': 'Vitamin A', 'amount': 900, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
+          ],
+        );
+        expect(_sum(beta, 'retinol'), 0);
+      },
+    );
+
+    test('kiểm lại f2ccbf7: hai dạng không có ngoặc, cách nhau dấu phẩy: OCR và AI đều tính 5.000 µg', () async {
+      const ocr = 'Vitamin A as retinyl palmitate, beta-carotene 5000 mcg RAE';
+      final lines = await _fromLabel(ocr);
+      expect(lines, hasLength(1));
+      expect(_sum(lines, 'retinol'), closeTo(5000, 1e-9));
+      final ai = await _fromAi(
+        [ocr],
+        [
+          {'name': 'Vitamin A', 'amount': 5000, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
+        ],
+      );
+      expect(_sum(ai, 'retinol'), closeTo(5000, 1e-9));
+    });
+
     test('nhánh AI: hỗn hợp cũng là dạng chưa rõ', () {
       final ai = SupplementLabelParser.parseAiJson(
         '{"ingredients":[{"name":"Vitamin A","amount":5000,"unit":"mcg RAE", '
@@ -146,6 +220,55 @@ void main() {
     expect(_sum(a, 'folicAcid'), closeTo(400, 1e-9), reason: 'phần giới hạn: axit folic suy ra từ DFE, không cộng đôi');
     expect(_sum(b, 'folicAcid'), _sum(a, 'folicAcid'));
   });
+
+  test(
+    'A3 tái kiểm: AI trả cả folate và axit folic trong ngoặc: hai thứ tự chữ, sau khi lưu bằng kết quả OCR',
+    () async {
+      final ocrOnly = await _fromLabel('Folate 680 mcg DFE (folic acid 400 mcg)');
+      for (final ocr in ['Folate 680 mcg DFE (folic acid 400 mcg)', 'Folate 680 mcg DFE (400 mcg folic acid)']) {
+        final lines = await _fromAi(
+          [ocr],
+          [
+            {'name': 'Folate', 'amount': 680, 'unit': 'mcg DFE'},
+            {'name': 'Folic acid', 'amount': 400, 'unit': 'mcg'},
+          ],
+        );
+        expect(lines, hasLength(1), reason: ocr);
+        expect(_sum(lines, 'folate'), closeTo(680, 1e-9), reason: ocr);
+        expect(_sum(lines, 'folicAcid'), closeTo(_sum(ocrOnly, 'folicAcid'), 1e-9), reason: ocr);
+      }
+      // Kiểm lại f2ccbf7: OCR tách phần ngoặc sang dòng sau, hoặc đọc thêm một dòng rời "400 mcg".
+      const bothAi = [
+        {'name': 'Folate', 'amount': 680, 'unit': 'mcg DFE'},
+        {'name': 'Folic acid', 'amount': 400, 'unit': 'mcg'},
+      ];
+      for (final ocr in [
+        ['Folate 680 mcg DFE', '(400 mcg folic acid)'],
+        ['Folate 680 mcg DFE', '(folic acid 400 mcg)'],
+        ['Folate 680 mcg DFE (400 mcg folic acid)', '400 mcg'],
+      ]) {
+        for (final lines in [
+          await _savedDoseLines([
+            for (final p in SupplementLabelParser.parseLines(ocr)) EditableIngredient.fromParsed(p),
+          ]),
+          await _fromAi(ocr, bothAi),
+        ]) {
+          expect(lines, hasLength(1), reason: '$ocr');
+          expect(_sum(lines, 'folate'), closeTo(680, 1e-9), reason: '$ocr');
+          expect(_sum(lines, 'folicAcid'), closeTo(_sum(ocrOnly, 'folicAcid'), 1e-9), reason: '$ocr');
+        }
+      }
+      // Axit folic ghi riêng một dòng nhãn (không phải trong ngoặc của dòng folate): vẫn là một dòng riêng.
+      final separate = await _fromAi(
+        ['Folate 680 mcg DFE', 'Folic acid 400 mcg'],
+        [
+          {'name': 'Folate', 'amount': 680, 'unit': 'mcg DFE'},
+          {'name': 'Folic acid', 'amount': 400, 'unit': 'mcg'},
+        ],
+      );
+      expect(separate, hasLength(2));
+    },
+  );
 
   test('A4 Ghi một lần vitamin E 1.200 IU giữ mặc định: tính như nhãn không ghi (1.090,91 mg vào giới hạn)', () async {
     await withClock(Clock.fixed(DateTime(2026, 12, 2, 9)), () async {
