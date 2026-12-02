@@ -280,8 +280,13 @@ class TodayViewModel extends ChangeNotifier {
     if (!viewingToday) return;
     final ids = [for (final f in unseenUlFlags) f.nutrientId];
     final notices = unacknowledgedNotices.isEmpty ? const <ScheduleNotice>[] : scheduleNotices;
-    if (ids.isNotEmpty) await _settingsRepo.markUlSeen(clock.now(), ids);
-    if (notices.isNotEmpty) await _settingsRepo.dismissScheduleNotices(ScheduleSafetyUseCase.signature(notices));
+    if (ids.isEmpty && notices.isEmpty) return;
+    // Một giao dịch: không ghi được nửa chừng, cài đặt chỉ nạp lại một lần (rà soát P2-2).
+    await _settingsRepo.markAlertsRead(
+      clock.now(),
+      ids,
+      noticeSignature: notices.isEmpty ? null : ScheduleSafetyUseCase.signature(notices),
+    );
   }
 
   List<ScheduleNotice> get _allNotices =>

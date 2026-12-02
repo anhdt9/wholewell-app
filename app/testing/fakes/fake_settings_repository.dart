@@ -98,6 +98,22 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
+  Future<Result<void>> markAlertsRead(DateTime at, Iterable<String> nutrientIds, {String? noticeSignature}) async =>
+      _write(() {
+        final day = dayKey(at);
+        final ui = {..._data.uiState};
+        if (day == dayKey(clock.now()) && nutrientIds.isNotEmpty) {
+          ui[UiStateKeys.seenUlNutrients] = encodeSeenUl(day, {
+            ...seenUlIdsFor(ui[UiStateKeys.seenUlNutrients], day),
+            ...nutrientIds,
+          });
+        }
+        if (noticeSignature != null) ui[UiStateKeys.dismissedScheduleNoticeSig] = noticeSignature;
+        writes.add('alertsRead:${nutrientIds.join(',')}:${noticeSignature ?? ''}');
+        data = _copy(uiState: ui);
+      });
+
+  @override
   Future<Result<void>> setVitaminDUnit({required bool iu}) async => _write(() {
     writes.add('vitDUnit:${iu ? 'iu' : 'ug'}');
     data = _copy(uiState: {..._data.uiState, UiStateKeys.vitaminDUnit: iu ? 'iu' : 'ug'});

@@ -121,6 +121,10 @@ abstract interface class SettingsRepository {
   /// nay (đặc tả alerts-improve-1, mục D).
   Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds);
 
+  /// Nút "Đánh dấu đã đọc" của bảng chuông (đặc tả alerts-mark-all-read): ghi đã đọc [nutrientIds] trong ngày của
+  /// [at] và, khi có, chữ ký bộ lưu ý lịch [noticeSignature], trong **một** giao dịch (rà soát chất lượng, P2-2).
+  Future<Result<void>> markAlertsRead(DateTime at, Iterable<String> nutrientIds, {String? noticeSignature});
+
   /// Lưu cách xếp tab Nhật ký: [byTime] true là theo giờ, false là theo bữa (đặc tả diary-sort).
   Future<Result<void>> setDiarySort({required bool byTime});
 
@@ -184,6 +188,16 @@ class CachedSettingsRepository implements SettingsRepository {
   @override
   Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds) =>
       writeJournal(_db, (j) => markUlSeenInJournal(j, at, nutrientIds));
+
+  @override
+  Future<Result<void>> markAlertsRead(DateTime at, Iterable<String> nutrientIds, {String? noticeSignature}) =>
+      writeJournal(
+        _db,
+        (j) => j.transaction(() async {
+          await markUlSeenInJournal(j, at, nutrientIds);
+          if (noticeSignature != null) await j.setUiState(UiStateKeys.dismissedScheduleNoticeSig, noticeSignature);
+        }),
+      );
 
   @override
   Future<Result<void>> setVitaminDUnit({required bool iu}) =>
