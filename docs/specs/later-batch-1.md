@@ -1,7 +1,7 @@
 # Đặc tả: Việc để sau, đợt 1 (màn Ghi nước, đóng góp ở Chi tiết chất, chất thiếu số liệu)
 
-Trạng thái: Nháp
-Thiết kế UX: [docs/design/later-batch-1.md](../design/later-batch-1.md) (làm sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt
+Thiết kế UX: [docs/design/later-batch-1.md](../design/later-batch-1.md)
 Thứ tự MVP: mục 90 trong docs/status.md
 
 ## Mục tiêu
@@ -149,7 +149,9 @@ Không làm trong đợt này:
 - Gộp ở chế độ "7 ngày" của Chi tiết chất.
 - Mục 3, 5, 6, 7 của danh sách việc để sau.
 
-## Câu hỏi còn mở
+## Quyết định
 
-1. **Mục 4:** danh sách để sau chỉ ghi florua và clorua. Đề xuất áp cho mọi chất có số liệu ở dưới 5% số món, tức thêm crom, iốt, molypden, biotin, vì cùng hiện 0% dù đã ăn. Anh đồng ý mở rộng không?
-2. **Mục 4:** ngưỡng 5% là quy tắc của app. Giữ 5% hay chọn số khác?
+Chủ dự án duyệt 03/12/2026, theo đề xuất trong bản nháp:
+
+1. **Mục 4** áp cho mọi chất có số liệu ở dưới 5% số món, không chỉ florua và clorua. Tức là thêm crom, iốt, molypden và biotin.
+2. **Mục 4** giữ ngưỡng 5% (quy tắc của app).
