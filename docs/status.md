@@ -519,7 +519,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
     Gộp 02/12/2026: #117–#122 đã gộp, nhưng #118–#122 gộp vào nhánh nền nên `main` chỉ có phần A; phần B–F vào `main` qua PR #123 (`fix/audit-2026-12-e`).
 
-88. **Đánh dấu đã đọc mọi cảnh báo trong bảng chuông** ([đặc tả](specs/alerts-mark-all-read.md), nháp, chờ duyệt).
+88. **Đánh dấu đã đọc mọi cảnh báo trong bảng chuông** ([đặc tả](specs/alerts-mark-all-read.md), chủ dự án duyệt 02/12/2026; [thiết kế](design/alerts-mark-all-read.md), nháp, chờ duyệt).
 
 ## Để sau MVP (giai đoạn 2)
 

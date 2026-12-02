@@ -1,7 +1,7 @@
 # Đặc tả: Đánh dấu đã đọc mọi cảnh báo trong bảng chuông
 
-Trạng thái: Nháp
-Thiết kế UX: [docs/design/alerts-mark-all-read.md](../design/alerts-mark-all-read.md) (làm sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt (chủ dự án duyệt 02/12/2026)
+Thiết kế UX: [docs/design/alerts-mark-all-read.md](../design/alerts-mark-all-read.md)
 Thứ tự MVP: mục 88 trong docs/status.md
 
 ## Mục tiêu
@@ -62,7 +62,8 @@ Không có số hay quy tắc mới.
 - "Đã hiểu" theo từng lưu ý (đề xuất 8 của alerts-improve-1).
 - Thông báo hệ thống, lịch sử cảnh báo ngày trước.
 
-## Câu hỏi còn mở
+## Câu hỏi đã chốt
 
-- Khi không còn mục chưa đọc: **ẩn** nút (đề xuất) hay hiện nút mờ không bấm được?
-- Bấm xong: giữ bảng mở (đề xuất, để người dùng thấy huy hiệu đã tắt mà không mất chỗ đang đọc) hay đóng bảng luôn?
+Chủ dự án duyệt theo đề xuất (02/12/2026):
+- không còn mục chưa đọc thì **ẩn** nút;
+- bấm xong **giữ bảng mở**.
