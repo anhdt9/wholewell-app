@@ -41,9 +41,7 @@ class AddFoodViewModel extends ChangeNotifier {
       ),
     );
     archiveCustom = Command1(_archiveCustom);
-    deleteFood = Command1(_food.deleteFood);
     libraryFood = Command1(_food.libraryFood);
-    foodById = Command1(_food.foodById);
     _onSettings();
     unawaited(refresh(''));
   }
@@ -62,14 +60,8 @@ class AddFoodViewModel extends ChangeNotifier {
   /// Bỏ lưu món tự tạo (đối số: mã món); xong thì tải lại danh sách.
   late final Command1<void, int> archiveCustom;
 
-  /// Xóa món vừa ghi (Hoàn tác trên phản hồi).
-  late final Command1<void, int> deleteFood;
-
   /// Chi tiết món thư viện trước khi chọn khẩu phần.
   late final Command1<FoodDetail?, String> libraryFood;
-
-  /// Món vừa ghi, để mở màn sửa từ phản hồi.
-  late final Command1<FoodEntry?, int> foodById;
 
   Meal _meal = defaultMealFor(clock.now());
   bool _mealChosen = false;
@@ -152,6 +144,10 @@ class AddFoodViewModel extends ChangeNotifier {
   EditFoodViewModel createEditFood(FoodEntry entry) =>
       EditFoodViewModel(food: _food, settings: _settingsRepo, entry: entry);
 
+  /// Hoàn tác và sửa món [foodId] vừa ghi từ bảng phản hồi. Màn đã đóng (ViewModel đã hủy) khi phản hồi hiện, nên đối
+  /// tượng này chỉ giữ repository, không giữ ViewModel (rà soát chất lượng 02/12/2026, P1-1).
+  FoodLogFollowUp followUpFor(int foodId) => FoodLogFollowUp._(_food, _settingsRepo, foodId);
+
   /// Gõ tìm: đợi 120 ms sau lần gõ cuối rồi mới tìm.
   ///
   /// Chỉ báo dựng lại màn khi ô tìm chuyển giữa trống và có chữ (đổi bố cục danh sách, nút xóa); các lần gõ khác
@@ -217,9 +213,31 @@ class AddFoodViewModel extends ChangeNotifier {
     _food.removeListener(notifyListeners);
     logRecent.dispose();
     archiveCustom.dispose();
-    deleteFood.dispose();
     libraryFood.dispose();
-    foodById.dispose();
     super.dispose();
   }
+}
+
+/// Hoàn tác, sửa món vừa ghi sau khi màn thêm món đã đóng (xem [AddFoodViewModel.followUpFor]).
+class FoodLogFollowUp {
+  FoodLogFollowUp._(this._food, this._settings, this.foodId);
+
+  final FoodRepository _food;
+  final SettingsRepository _settings;
+  final int foodId;
+
+  /// Xóa món vừa ghi (Hoàn tác).
+  Future<void> undo() async {
+    await _food.deleteFood(foodId);
+  }
+
+  /// Món vừa ghi; null khi không đọc được hoặc đã xóa.
+  Future<FoodEntry?> load() async => switch (await _food.foodById(foodId)) {
+    Ok<FoodEntry?>(:final value) => value,
+    _ => null,
+  };
+
+  /// ViewModel màn sửa món; bên gọi hủy khi màn đóng.
+  EditFoodViewModel createEditFood(FoodEntry entry) =>
+      EditFoodViewModel(food: _food, settings: _settings, entry: entry);
 }
