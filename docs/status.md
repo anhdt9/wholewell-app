@@ -507,6 +507,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **E:** `verify_pack.py` bắt buộc khóa nguồn trên từng nhóm số (bỏ `eer.source`, `amdr.source` thì lỗi); CI chạy `--self-test`.
     - **Công cụ:** `check_vietnamese_foods.py` dùng quy tắc cờ đường mới.
 
+    **Kiểm lại nhánh F tại `f2ccbf7`.** Chưa đóng mục 87. Các ví dụ A1, A2, A3 và A6 ở lần trước đã đúng. Vẫn tái hiện sai lượng khi nhãn thiếu số 0 đầu, hai dạng vitamin A nằm ngoài ngoặc, hoặc OCR xuống dòng ở folate. Hai bản ghi DSLD còn tự điền dù có khoảng. C2 mở lại được từ `.restore-ready`, còn ngắt sau khi đổi khóa nhưng trước khi đổi tên tệp vẫn trả `CannotOpen`. [Kết quả và bằng chứng](audit-2026-12-02-2462660.md#kết-quả-trên-nhánh-f-tại-f2ccbf7)
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.
