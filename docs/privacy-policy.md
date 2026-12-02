@@ -1,6 +1,6 @@
 # Chính sách quyền riêng tư — WholeWell
 
-Cập nhật lần cuối: 29/11/2026  
+Cập nhật lần cuối: 02/12/2026  
 Nhà phát triển: Đặng Thế Anh  
 Email liên hệ: wholewell.apps@gmail.com
 

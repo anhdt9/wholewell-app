@@ -1,7 +1,7 @@
 /// Toàn văn Chính sách quyền riêng tư nhúng tĩnh trong app (khớp 100% với docs/privacy-policy.md).
 const String kPrivacyPolicyMarkdown = r'''# Chính sách quyền riêng tư — WholeWell
 
-Cập nhật lần cuối: 29/11/2026  
+Cập nhật lần cuối: 02/12/2026  
 Nhà phát triển: Đặng Thế Anh  
 Email liên hệ: wholewell.apps@gmail.com
 
@@ -42,7 +42,7 @@ Theo quy định về bảo vệ dữ liệu cá nhân (bao gồm dữ liệu s�
 
 - **Sao lưu tệp mã hóa (`.wwbackup`):** Bạn có thể tự xuất tệp sao lưu được mã hóa bằng Argon2id + ChaCha20-Poly1305 thông qua khóa khôi phục 24 ký tự hoặc mật khẩu do chính bạn đặt. Ứng dụng không lưu khóa này.
 - **Sao lưu Google Drive (`appDataFolder`, tùy chọn):** Chỉ kích hoạt sau khi bạn đọc giải thích và tự đánh dấu đồng ý riêng. WholeWell chỉ xin phạm vi quyền tối thiểu `https://www.googleapis.com/auth/drive.appdata` để lưu bản sao lưu đã mã hóa Argon2id vào thư mục ẩn riêng của ứng dụng trên Google Drive của bạn, giữ tối đa 3 bản gần nhất và không đọc các tệp khác trên Drive. Google và nhà phát triển không thể đọc nội dung bản sao lưu nếu không có mã khôi phục của bạn.
-- Khi rút đồng ý hoặc xóa dữ liệu, bạn có thể chọn xóa cả bản sao lưu trên Google Drive; nếu lúc đó mất kết nối mạng, ứng dụng vẫn xóa ngay dữ liệu trên máy và chỉ lưu một dấu cờ kỹ thuật không chứa dữ liệu sức khỏe để thử xóa nốt bản trên Drive khi có mạng trở lại.
+- Khi rút đồng ý hoặc xóa dữ liệu, bạn có thể chọn xóa cả bản sao lưu trên Google Drive; nếu lúc đó mất kết nối mạng, ứng dụng vẫn xóa ngay dữ liệu trên máy và chỉ lưu một dấu cờ kỹ thuật không chứa dữ liệu sức khỏe (kèm mã định danh tài khoản Google cần xóa, không có email) để thử xóa nốt bản trên Drive khi có mạng trở lại; ứng dụng chỉ xóa khi bạn đăng nhập đúng tài khoản đó, hoặc hỏi bạn xác nhận tài khoản trước khi xóa.
 
 ## 6. Không thu thập dữ liệu ngầm, không theo dõi, không quảng cáo
 
