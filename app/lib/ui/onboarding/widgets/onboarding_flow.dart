@@ -178,6 +178,7 @@ class _ConsentFlowState extends State<_ConsentFlow> {
           pendingDeleteCard: _vm.pendingDriveDelete
               ? PendingDriveDeleteCard(
                   needsReauth: _vm.pendingDriveDeleteNeedsReauth,
+                  wrongAccount: _vm.pendingDriveDeleteWrongAccount,
                   onRetry: _retryPendingDelete,
                   onConfirm: _confirmPendingDelete,
                   onDismiss: () => _vm.resolvePendingDriveDelete.execute(false),

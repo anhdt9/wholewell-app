@@ -58,6 +58,9 @@ abstract interface class BackupRepository implements Listenable {
   /// Cần đăng nhập lại mới xóa được bản trên Drive.
   bool get pendingDriveDeleteNeedsReauth;
 
+  /// Lần thử xóa gần nhất gặp tài khoản Google khác tài khoản đã yêu cầu xóa (kể cả thử lại im lặng).
+  bool get pendingDriveDeleteWrongAccount;
+
   /// Mã khôi phục 24 ký tự mới.
   String newRecoveryKey();
 
@@ -141,6 +144,9 @@ class JournalBackupRepository implements BackupRepository {
 
   @override
   bool get pendingDriveDeleteNeedsReauth => _drive.needsReauth;
+
+  @override
+  bool get pendingDriveDeleteWrongAccount => _drive.wrongAccount;
 
   @override
   String newRecoveryKey() => BackupCodec.generateRecoveryKey();

@@ -102,6 +102,7 @@ class PrivacyScreen extends StatelessWidget {
             const SizedBox(height: 12),
             PendingDriveDeleteCard(
               needsReauth: vm.pendingDriveDeleteNeedsReauth,
+              wrongAccount: vm.pendingDriveDeleteWrongAccount,
               onRetry: _retryPendingDelete,
               onConfirm: _confirmPendingDelete,
               onDismiss: () => vm.resolvePendingDriveDelete.execute(false),

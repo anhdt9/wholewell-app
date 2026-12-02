@@ -54,6 +54,7 @@ class PrivacyViewModel extends ChangeNotifier {
 
   bool get pendingDriveDelete => _backup.pendingDriveDelete;
   bool get pendingDriveDeleteNeedsReauth => _backup.pendingDriveDeleteNeedsReauth;
+  bool get pendingDriveDeleteWrongAccount => _backup.pendingDriveDeleteWrongAccount;
 
   bool get busy => exportData.running || wipeAll.running;
 

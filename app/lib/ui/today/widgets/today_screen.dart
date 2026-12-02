@@ -133,6 +133,7 @@ class _TodayScreenState extends State<TodayScreen> {
         if (vm.pendingDriveDelete) ...[
           PendingDriveDeleteCard(
             needsReauth: vm.pendingDriveDeleteNeedsReauth,
+            wrongAccount: vm.pendingDriveDeleteWrongAccount,
             onRetry: _retryPendingDelete,
             onConfirm: _confirmPendingDelete,
             onDismiss: () => vm.resolvePendingDriveDelete.execute(false),

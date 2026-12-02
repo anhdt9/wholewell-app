@@ -38,16 +38,25 @@ class DbFiles {
   /// Tệp tạm phục vụ khôi phục (sẽ xóa ngay sau khi thay thế hoặc khi mở lại sau crash).
   File get restoreTmp => File('${db.path}.restore-tmp');
 
+  /// Bản khôi phục đã mã hóa xong bằng khóa đang lưu trong kho khóa, chờ thay vào [db]. Chỉ đổi tên từ [restoreTmp] khi
+  /// đã mã hóa và kiểm xong (bản tạm có thể còn chữ rõ); bị ngắt trước khi thay thì lần mở sau thay nốt.
+  File get restoreReady => File('${db.path}.restore-ready');
+
   /// Dấu "đang xóa" (ngoài CSDL, không chứa dữ liệu sức khỏe).
   File get wipeMarker => File(p.join(dir.path, 'wholewell.wiping'));
+
+  /// Nhật ký rollback của [restoreTmp]: còn tệp này nghĩa là lần mã hóa tại chỗ chưa xong (có thể còn trang chữ rõ).
+  File get restoreTmpJournal => File('${restoreTmp.path}-journal');
 
   List<File> backupRestoreTempFiles() => [
     backupTmp,
     File('${backupTmp.path}-wal'),
     File('${backupTmp.path}-shm'),
+    File('${backupTmp.path}-journal'),
     restoreTmp,
     File('${restoreTmp.path}-wal'),
     File('${restoreTmp.path}-shm'),
+    restoreTmpJournal,
   ];
 
   List<File> preMigrationCopies() {
@@ -78,6 +87,7 @@ class DbFiles {
     File('${creating.path}-wal'),
     File('${creating.path}-shm'),
     ...backupRestoreTempFiles(),
+    restoreReady,
     ...preMigrationCopies(),
     ...preMigrationTempCopies(),
     previous,

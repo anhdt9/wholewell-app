@@ -16,6 +16,7 @@ class FakeBackupRepository extends ChangeNotifier implements BackupRepository {
   GoogleAuthAccount? _driveAccount;
   bool _pendingDriveDelete = false;
   bool _pendingDriveDeleteNeedsReauth = false;
+  bool _pendingDriveDeleteWrongAccount = false;
 
   @override
   GoogleAuthAccount? get driveAccount => _driveAccount;
@@ -30,10 +31,14 @@ class FakeBackupRepository extends ChangeNotifier implements BackupRepository {
   @override
   bool get pendingDriveDeleteNeedsReauth => _pendingDriveDeleteNeedsReauth;
 
+  @override
+  bool get pendingDriveDeleteWrongAccount => _pendingDriveDeleteWrongAccount;
+
   /// Đặt cờ chờ xóa như khi `DriveService` đổi; báo người nghe.
-  void setPendingDelete({required bool active, bool needsReauth = false}) {
+  void setPendingDelete({required bool active, bool needsReauth = false, bool wrongAccount = false}) {
     _pendingDriveDelete = active;
     _pendingDriveDeleteNeedsReauth = needsReauth;
+    _pendingDriveDeleteWrongAccount = wrongAccount;
     notifyListeners();
   }
 

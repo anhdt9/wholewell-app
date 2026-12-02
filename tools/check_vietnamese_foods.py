@@ -76,13 +76,14 @@ def main():
     recipes = json.loads(RECIPES_PATH.read_text(encoding="utf-8"))
     vn_only = json.loads(VN_ONLY_PATH.read_text(encoding="utf-8"))
 
-    # Kiểm mọi công thức có đủ dinh dưỡng, is_estimate=1, added_sugar_known=1
+    # Kiểm mọi công thức có trong thư viện, is_estimate=1. Cờ đường bổ sung theo quy tắc mới (chỉ "đã biết" khi mọi
+    # nguyên liệu có lượng đều đã biết) và lượng đường do tools/check_food_library.py kiểm; ở đây chỉ kiểm cờ hợp lệ.
     for r in recipes:
         fid = f"recipe:{r['slug']}"
         row = cur.execute(
             "SELECT is_estimate, added_sugar_known FROM foods WHERE id = ?", (fid,)
         ).fetchone()
-        assert row == (1, 1), f"{fid} sai cờ: {row}"
+        assert row is not None and row[0] == 1 and row[1] in (0, 1), f"{fid} sai cờ: {row}"
 
     unique_q = list(dict.fromkeys(QUERIES_200))
     matched = 0

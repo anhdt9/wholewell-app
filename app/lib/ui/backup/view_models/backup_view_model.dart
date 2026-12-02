@@ -64,6 +64,7 @@ class BackupViewModel extends ChangeNotifier {
   GoogleAuthAccount? get driveAccount => _backup.driveAccount;
   bool get pendingDriveDelete => _backup.pendingDriveDelete;
   bool get pendingDriveDeleteNeedsReauth => _backup.pendingDriveDeleteNeedsReauth;
+  bool get pendingDriveDeleteWrongAccount => _backup.pendingDriveDeleteWrongAccount;
 
   /// Đã đồng ý bật sao lưu Drive.
   bool get driveEnabled => _settings.value.driveConsent != null;

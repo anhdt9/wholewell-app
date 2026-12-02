@@ -12,12 +12,16 @@ class PendingDriveDeleteCard extends StatefulWidget {
   const PendingDriveDeleteCard({
     super.key,
     required this.needsReauth,
+    this.wrongAccount = false,
     required this.onRetry,
     required this.onConfirm,
     required this.onDismiss,
   });
 
   final bool needsReauth;
+
+  /// Lần thử xóa gần nhất (kể cả thử lại im lặng khi mở app) gặp tài khoản khác tài khoản đã yêu cầu xóa.
+  final bool wrongAccount;
 
   /// Đăng nhập lại để xóa.
   final Future<PendingDeleteOutcome> Function() onRetry;
@@ -86,6 +90,9 @@ class _PendingDriveDeleteCardState extends State<PendingDriveDeleteCard> {
     final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
+    // Chưa bấm thử lần nào: dùng trạng thái của lần thử lại im lặng.
+    final wrongAccount = _wrongAccount || (_error == null && widget.wrongAccount);
+    final error = _error ?? (widget.wrongAccount ? l10n.pendingDeleteWrongAccount : null);
 
     return SurfaceCard(
       color: cs.surfaceContainerHighest,
@@ -107,14 +114,14 @@ class _PendingDriveDeleteCardState extends State<PendingDriveDeleteCard> {
           ),
           const SizedBox(height: 6),
           Text(l10n.pendingDeleteHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-          if (_error != null) ...[const SizedBox(height: 6), Text(_error!, style: TextStyle(color: cs.error))],
+          if (error != null) ...[const SizedBox(height: 6), Text(error, style: TextStyle(color: cs.error))],
           const SizedBox(height: 10),
           FilledButton.tonal(
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             onPressed: _busy ? null : _retry,
             child: _busy
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(_wrongAccount ? l10n.pendingDeleteSignInAgain : l10n.pendingDeleteSignIn),
+                : Text(wrongAccount ? l10n.pendingDeleteSignInAgain : l10n.pendingDeleteSignIn),
           ),
           TextButton(
             style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),

@@ -29,6 +29,7 @@ class DriveService extends ChangeNotifier {
   GoogleAuthAccount? _awaitingConfirm;
   bool _pendingDelete = false;
   bool _needsReauth = false;
+  bool _wrongAccount = false;
   bool _checking = false;
 
   /// Tài khoản Google đang đăng nhập (null: chưa đăng nhập).
@@ -39,6 +40,9 @@ class DriveService extends ChangeNotifier {
 
   /// Cần đăng nhập lại mới xóa được bản trên Drive.
   bool get needsReauth => _needsReauth;
+
+  /// Lần thử xóa gần nhất (kể cả thử lại im lặng) gặp tài khoản Google khác tài khoản đã yêu cầu xóa.
+  bool get wrongAccount => _wrongAccount;
 
   /// Đọc cờ chờ xóa và tài khoản hiện tại; còn cờ thì thử xóa lặng lẽ (trừ khi quay lại tiền cảnh mà đã biết cần đăng
   /// nhập lại).
@@ -54,6 +58,7 @@ class DriveService extends ChangeNotifier {
         return;
       }
       _needsReauth = false;
+      _wrongAccount = false;
       _account = _account ?? await _auth.currentUser();
       notifyListeners();
     } finally {
@@ -65,10 +70,13 @@ class DriveService extends ChangeNotifier {
     try {
       final target = await _pending.pendingAccountId();
       final acc = await _auth.signInSilently();
-      // Không có phiên, cờ chưa ghi tài khoản (cần người dùng xác nhận), hoặc phiên là tài khoản khác: không xóa.
+      // Không có phiên, cờ chưa ghi tài khoản (cần người dùng xác nhận), hoặc phiên là tài khoản khác: không xóa. Còn
+      // phiên của tài khoản khác thì đăng xuất luôn, để không lệnh Drive nào sau đó chạy trên tài khoản ấy.
       if (acc == null || target == null || acc.id != target) {
+        if (acc != null) await _signOutQuietly();
         _account = null;
         _needsReauth = true;
+        _wrongAccount = acc != null && target != null;
         return false;
       }
       _account = acc;
@@ -77,6 +85,7 @@ class DriveService extends ChangeNotifier {
       await _pending.clearPendingDelete();
       _account = null;
       _pendingDelete = false;
+      _wrongAccount = false;
       _needsReauth = false;
       return true;
     } on SocketException {
@@ -113,6 +122,7 @@ class DriveService extends ChangeNotifier {
       await _pending.clearPendingDelete();
       _account = null;
       _pendingDelete = false;
+      _wrongAccount = false;
       _needsReauth = false;
       notifyListeners();
       return true;
@@ -174,9 +184,11 @@ class DriveService extends ChangeNotifier {
   /// người dùng xác nhận qua [confirmPendingDelete].
   Future<PendingDeleteOutcome> resolvePendingDelete({required bool interactiveSignIn}) async {
     _awaitingConfirm = null;
+    _wrongAccount = false;
     if (!interactiveSignIn) {
       await _pending.clearPendingDelete();
       _pendingDelete = false;
+      _wrongAccount = false;
       _needsReauth = false;
       notifyListeners();
       return PendingDeleteOutcome.deleted;
@@ -192,6 +204,7 @@ class DriveService extends ChangeNotifier {
     if (acc.id != target) {
       await _signOutQuietly();
       _needsReauth = true;
+      _wrongAccount = true;
       notifyListeners();
       return PendingDeleteOutcome.wrongAccount;
     }
@@ -212,13 +225,24 @@ class DriveService extends ChangeNotifier {
     return _deleteWith(acc);
   }
 
+  /// Xóa trên [acc]. Lớp Drive lấy quyền từ phiên hiện hành, nên kiểm phiên đúng là [acc] ngay trước khi xóa; phiên đã
+  /// đổi (vd. trong lúc hộp xác nhận đang mở) thì không xóa, đăng xuất, giữ cờ.
   Future<PendingDeleteOutcome> _deleteWith(GoogleAuthAccount acc) async {
     try {
+      final current = await _auth.currentUser();
+      if (current?.id != acc.id) {
+        await _signOutQuietly();
+        _needsReauth = true;
+        _wrongAccount = true;
+        notifyListeners();
+        return PendingDeleteOutcome.wrongAccount;
+      }
       await _backups.deleteAll();
       await _auth.disconnect();
       await _pending.clearPendingDelete();
       _account = null;
       _pendingDelete = false;
+      _wrongAccount = false;
       _needsReauth = false;
       notifyListeners();
       return PendingDeleteOutcome.deleted;

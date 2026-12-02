@@ -191,6 +191,7 @@ class TodayViewModel extends ChangeNotifier {
 
   bool get pendingDriveDelete => _backup.pendingDriveDelete;
   bool get pendingDriveDeleteNeedsReauth => _backup.pendingDriveDeleteNeedsReauth;
+  bool get pendingDriveDeleteWrongAccount => _backup.pendingDriveDeleteWrongAccount;
 
   // ---------------------------------------------------------------------------------------------------------------
   // Mục trong ngày
