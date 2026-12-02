@@ -536,6 +536,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **P2-8:** báo lỗi qua `AppFeedback.showSnack`; hết ngoại lệ trợ năng (`maxA11yExceptions = 0`): nút chọn ngày 48 dp, nhãn nút giảm/tăng số lượng.
     - **Chưa làm:** P2-5 (khung chậm khi gõ tìm món) cần đo trên máy bằng bản profile, mà S24 chỉ cài bản prod; `IntrinsicHeight` ở màn Lần uống hôm nay giữ lại (vạch nối thời gian cần chiều cao hàng, ít hàng); chuyển Hôm nay sang sliver là việc dài hạn; mục P3 (ABI 32-bit, dung lượng APK, iOS, ML Kit, khóa ký) chờ chủ dự án quyết.
     - Test: `app/test/quality_review_test.dart`, `packages/journal_db/test/quality_review_test.dart` và các test của từng mục.
+90. **Việc để sau, đợt 1: màn Ghi nước, đóng góp ở Chi tiết chất, chất thư viện món thiếu số liệu** (nhánh `spec/later-batch-1`; [đặc tả](specs/later-batch-1.md): **nháp**, chờ chủ dự án duyệt; thiết kế làm sau khi đặc tả được duyệt): mục 1, 2, 4 trong [việc để sau](later/README.md).
 
 ## Để sau MVP (giai đoạn 2)
 
