@@ -84,61 +84,90 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: widget.todayViewModel, builder: (context, _) => _build(context));
+  /// Tab đã mở ít nhất một lần: dựng ở lần mở đầu rồi giữ (vị trí cuộn, trạng thái) khi đổi tab; tab ẩn không vẽ, không
+  /// chạy hiệu ứng (rà soát chất lượng 02/12/2026, P1-5).
+  final _visited = <int>{0};
 
-  Widget _build(BuildContext context) {
+  Widget _page(int i) => switch (i) {
+    0 => TodayScreen(viewModel: widget.todayViewModel),
+    1 => DiaryScreen(viewModel: widget.diaryViewModel),
+    2 => SupplementsScreen(viewModel: widget.supplementsViewModel),
+    _ => MeScreen(viewModel: widget.meViewModel),
+  };
+
+  /// Chỉ thanh trên cùng và nút Ghi nghe [HomeScreen.todayViewModel]; thân các tab tự nghe ViewModel của mình.
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final today = widget.todayViewModel;
-    final d = today.day;
-    final pages = [
-      TodayScreen(viewModel: today),
-      DiaryScreen(viewModel: widget.diaryViewModel),
-      SupplementsScreen(viewModel: widget.supplementsViewModel),
-      MeScreen(viewModel: widget.meViewModel),
-    ];
+    _visited.add(_tab);
     return Scaffold(
-      appBar: AppBar(
-        // Hôm nay, Nhật ký: thanh chọn ngày ở giữa, chuông ở lề phải (đặc tả today-alerts-bell). Chỗ chuông luôn chừa
-        // để thanh chọn ngày không xê dịch; bỏ chữ tiêu đề vì thanh chọn ngày và thanh tab dưới đã cho biết.
-        centerTitle: _tab < 2,
-        title: _tab < 2
-            ? _DaySwitcherPill(
-                day: d,
-                isToday: today.viewingToday,
-                onSelectDay: today.setDay,
-                onPickDate: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: d,
-                    firstDate: DateTime(2020),
-                    lastDate: clock.now(),
-                  );
-                  if (picked != null) today.setDay(picked);
-                },
-              )
-            : Text([l10n.homeTabToday, l10n.homeTabDiary, l10n.homeTabSupplements, l10n.homeTabMe][_tab]),
-        actions: [
-          if (_tab < 2)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
-              child: SizedBox(
-                width: 48,
-                height: 48,
-                child: today.showAlertsBell ? TodayAlertsBell(viewModel: today) : null,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: ListenableBuilder(
+          listenable: today,
+          builder: (context, _) {
+            final d = today.day;
+            return AppBar(
+              // Hôm nay, Nhật ký: thanh chọn ngày ở giữa, chuông ở lề phải (đặc tả today-alerts-bell). Chỗ chuông luôn chừa
+              // để thanh chọn ngày không xê dịch; bỏ chữ tiêu đề vì thanh chọn ngày và thanh tab dưới đã cho biết.
+              centerTitle: _tab < 2,
+              title: _tab < 2
+                  ? _DaySwitcherPill(
+                      day: d,
+                      isToday: today.viewingToday,
+                      onSelectDay: today.setDay,
+                      onPickDate: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: d,
+                          firstDate: DateTime(2020),
+                          lastDate: clock.now(),
+                        );
+                        if (picked != null) today.setDay(picked);
+                      },
+                    )
+                  : Text([l10n.homeTabToday, l10n.homeTabDiary, l10n.homeTabSupplements, l10n.homeTabMe][_tab]),
+              actions: [
+                if (_tab < 2)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: today.showAlertsBell ? TodayAlertsBell(viewModel: today) : null,
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          for (var i = 0; i < 4; i++)
+            if (_visited.contains(i))
+              Offstage(
+                key: ValueKey(i),
+                offstage: i != _tab,
+                child: TickerMode(enabled: i == _tab, child: _page(i)),
               ),
-            ),
         ],
       ),
-      body: pages[_tab],
       floatingActionButton: _tab < 2
-          ? FloatingActionButton.extended(
-              heroTag: 'log_sheet',
-              // Ngày khác hôm nay: "Sửa" với icon bút (ui-fixes-batch-2, mục 3).
-              icon: Icon(today.viewingToday ? LucideIcons.plus : LucideIcons.pencil),
-              label: Text(today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction),
-              onPressed: () => showLogSheet(context, day: d, isToday: today.viewingToday),
+          ? ListenableBuilder(
+              listenable: today,
+              builder: (context, _) {
+                final d = today.day;
+                return FloatingActionButton.extended(
+                  heroTag: 'log_sheet',
+                  // Ngày khác hôm nay: "Sửa" với icon bút (ui-fixes-batch-2, mục 3).
+                  icon: Icon(today.viewingToday ? LucideIcons.plus : LucideIcons.pencil),
+                  label: Text(today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction),
+                  onPressed: () => showLogSheet(context, day: d, isToday: today.viewingToday),
+                );
+              },
             )
           : null,
       bottomNavigationBar: NavigationBar(
