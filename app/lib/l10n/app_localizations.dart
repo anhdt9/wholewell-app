@@ -3799,6 +3799,18 @@ abstract class AppLocalizations {
   /// **'Cảnh báo hôm nay'**
   String get todayAlertsTitle;
 
+  /// Bảng chuông: nút ở góc trên bên phải, ghi đã đọc mọi cảnh báo và lưu ý (đặc tả alerts-mark-all-read).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu đã đọc'**
+  String get todayAlertsMarkAllRead;
+
+  /// Nhãn trợ năng của nút Đánh dấu đã đọc trong bảng chuông.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu đã đọc mọi cảnh báo và lưu ý hôm nay'**
+  String get todayAlertsMarkAllReadSemantics;
+
   /// Bảng chuông: tiêu đề phần chất vượt giới hạn.
   ///
   /// In vi, this message translates to:

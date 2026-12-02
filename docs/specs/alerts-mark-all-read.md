@@ -49,12 +49,14 @@ Không có số hay quy tắc mới.
 
 ## Tiêu chí đạt
 
-- [ ] Kẽm, sắt vượt chưa đọc và 2 lưu ý chưa "Đã hiểu": bảng có nút "Đánh dấu đã đọc". Bấm: nút biến mất, bảng vẫn đủ 2 chất và 2 lưu ý; đóng bảng thì chuông còn, không huy hiệu; tab Hôm nay không có thẻ vượt giới hạn và thẻ Lưu ý lịch (test màn).
-- [ ] Đọc hết rồi (huy hiệu 0): mở bảng không có nút (test màn).
-- [ ] Sau khi bấm, ghi bổ sung làm selen mới vượt: huy hiệu 1, thẻ hiện selen (test ViewModel hoặc màn).
-- [ ] Sau khi bấm, sang ngày mới (giờ giả lập) có chất vượt: huy hiệu đếm lại (test ViewModel).
-- [ ] Ghi đã đọc lỗi: không báo lỗi, nút còn (test ViewModel với repository giả ném lỗi).
-- [ ] Cỡ chữ 200%: hàng tiêu đề không tràn; `pumpApp` kiểm trợ năng qua.
+Test: `app/test/alerts_mark_all_read_test.dart`.
+
+- [x] Kẽm, sắt vượt chưa đọc và 2 lưu ý chưa "Đã hiểu": bảng có nút "Đánh dấu đã đọc". Bấm: nút biến mất, bảng vẫn đủ 2 chất và 2 lưu ý; đóng bảng thì chuông còn, không huy hiệu; tab Hôm nay không có thẻ vượt giới hạn và thẻ Lưu ý lịch (test màn).
+- [x] Đọc hết rồi (huy hiệu 0): mở bảng không có nút (test màn).
+- [x] Sau khi bấm, ghi bổ sung làm selen mới vượt: huy hiệu 1, thẻ hiện selen (test ViewModel hoặc màn).
+- [x] Sau khi bấm, sang ngày mới (giờ giả lập) có chất vượt: huy hiệu đếm lại (test ViewModel).
+- [x] Ghi đã đọc lỗi: không báo lỗi, nút còn (test ViewModel với repository giả ném lỗi).
+- [x] Cỡ chữ 200%: hàng tiêu đề không tràn; `pumpApp` kiểm trợ năng qua.
 
 ## Ngoài phạm vi
 

@@ -1,6 +1,6 @@
 # Thiết kế UX: Đánh dấu đã đọc mọi cảnh báo trong bảng chuông
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt (chủ dự án duyệt 02/12/2026)
 Đặc tả: [docs/specs/alerts-mark-all-read.md](../specs/alerts-mark-all-read.md)
 
 ## Luồng người dùng

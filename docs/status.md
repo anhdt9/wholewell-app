@@ -519,7 +519,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
     Gộp 02/12/2026: #117–#122 đã gộp, nhưng #118–#122 gộp vào nhánh nền nên `main` chỉ có phần A; phần B–F vào `main` qua PR #123 (`fix/audit-2026-12-e`).
 
-88. **Đánh dấu đã đọc mọi cảnh báo trong bảng chuông** ([đặc tả](specs/alerts-mark-all-read.md), chủ dự án duyệt 02/12/2026; [thiết kế](design/alerts-mark-all-read.md), nháp, chờ duyệt).
+88. **Đánh dấu đã đọc mọi cảnh báo trong bảng chuông** (nhánh `spec/alerts-mark-all-read`; [đặc tả](specs/alerts-mark-all-read.md), [thiết kế](design/alerts-mark-all-read.md), chủ dự án duyệt 02/12/2026): hàng tiêu đề bảng chuông đứng yên khi cuộn, bên phải có nút "Đánh dấu đã đọc" khi còn mục chưa đọc. Bấm thì ghi đã đọc mọi chất vượt và bộ lưu ý lịch hiện tại (cùng cách ghi của alerts-improve-1, mục D, không đổi dữ liệu); bảng vẫn mở, nút ẩn; chuông hết huy hiệu, tab Hôm nay ẩn thẻ vượt giới hạn và thẻ Lưu ý lịch. Cỡ chữ từ 1,5 lần thì nút xuống dòng dưới tiêu đề. Test `app/test/alerts_mark_all_read_test.dart`.
 
 ## Để sau MVP (giai đoạn 2)
 

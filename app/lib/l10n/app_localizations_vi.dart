@@ -2119,6 +2119,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayAlertsTitle => 'Cảnh báo hôm nay';
 
   @override
+  String get todayAlertsMarkAllRead => 'Đánh dấu đã đọc';
+
+  @override
+  String get todayAlertsMarkAllReadSemantics => 'Đánh dấu đã đọc mọi cảnh báo và lưu ý hôm nay';
+
+  @override
   String todayAlertsUlSection(int count) {
     return 'Vượt giới hạn an toàn ($count)';
   }
