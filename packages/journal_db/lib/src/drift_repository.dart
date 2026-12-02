@@ -465,6 +465,17 @@ class DriftJournalRepository implements JournalRepository {
   });
 
   @override
+  Future<Map<String, String>> getUiStates(Iterable<String> keys) => _guard(() async {
+    final list = keys.toSet().toList();
+    if (list.isEmpty) return const <String, String>{};
+    final marks = List.filled(list.length, '?').join(', ');
+    return {
+      for (final r in await _select('SELECT key, value FROM ui_state WHERE key IN ($marks)', list))
+        r['key']! as String: r['value']! as String,
+    };
+  });
+
+  @override
   Future<void> setUiState(String key, String value) => _guard(
     writes: JournalWrites.uiState,
     () => _insert(

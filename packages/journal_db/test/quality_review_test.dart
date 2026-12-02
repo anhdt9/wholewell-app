@@ -75,4 +75,14 @@ void main() {
     final all = await repo.listProducts(includeArchived: true);
     expect({for (final p in all) p.product.name: p.validRemaining}, {'A': 35.0, 'B': 10.0});
   });
+
+  test('P2-7: getUiStates đọc nhiều khóa một lần, khóa chưa có thì không có; Drift và bộ nhớ như nhau', () async {
+    final drift = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));
+    for (final JournalRepository j in [drift, InMemoryJournalRepository()]) {
+      await j.setUiState('a', '1');
+      await j.setUiState('b', '2');
+      expect(await j.getUiStates(['a', 'b', 'c', 'a']), {'a': '1', 'b': '2'}, reason: '${j.runtimeType}');
+      expect(await j.getUiStates(const []), isEmpty);
+    }
+  });
 }

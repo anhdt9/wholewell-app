@@ -68,7 +68,8 @@ Future<SettingsData> loadSettings(JournalRepository journal, void _) async {
     journal.latestNotificationConsent(),
     journal.latestDriveConsent(),
     journal.loadAgeBumpedNotice(),
-    Future.wait([for (final k in keys) journal.getUiState(k)]),
+    // Một truy vấn cho mọi khóa trạng thái giao diện (rà soát P2-7).
+    journal.getUiStates(keys),
   ).wait;
   return SettingsData(
     profile: profile,
@@ -79,10 +80,7 @@ Future<SettingsData> loadSettings(JournalRepository journal, void _) async {
     notificationConsent: notifications,
     driveConsent: drive,
     ageBumpedNotice: ageBumped,
-    uiState: {
-      for (var i = 0; i < keys.length; i++)
-        if (ui[i] != null) keys[i]: ui[i]!,
-    },
+    uiState: ui,
   );
 }
 
