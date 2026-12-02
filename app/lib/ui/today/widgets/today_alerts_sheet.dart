@@ -110,6 +110,9 @@ class _AlertsHeader extends StatefulWidget {
 class _AlertsHeaderState extends State<_AlertsHeader> {
   bool _busy = false;
 
+  /// Nút đã hiện trong lần mở bảng này: ẩn nút thì vẫn giữ chỗ, để bảng không co lại (nháy) khi bấm.
+  bool _buttonShown = false;
+
   Future<void> _markAll() async {
     unawaited(HapticFeedback.selectionClick());
     setState(() => _busy = true);
@@ -123,7 +126,8 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
     final l10n = AppLocalizations.of(context);
     final title = Text(l10n.todayAlertsTitle, style: t.titleMedium);
     final showButton = widget.viewModel.alertsBadgeCount > 0;
-    final button = Semantics(
+    if (showButton) _buttonShown = true;
+    final visibleButton = Semantics(
       button: true,
       label: l10n.todayAlertsMarkAllReadSemantics,
       excludeSemantics: true,
@@ -133,14 +137,22 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
         child: Text(l10n.todayAlertsMarkAllRead, textAlign: TextAlign.end),
       ),
     );
+    final button = Visibility(
+      visible: showButton,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
+      child: visibleButton,
+    );
     // Chữ phóng to từ 1,5 lần: hàng không đủ chỗ cho cả tiêu đề và nút, nên nút xuống dòng dưới tiêu đề.
     final stacked = MediaQuery.textScalerOf(context).scale(16) >= 24;
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.sm, AppSpacing.sm),
-      child: !showButton
-          ? Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: title,
+      child: !_buttonShown
+          // Cao bằng hàng có nút (48 dp), để tiêu đề cùng chỗ dù có nút hay không.
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Align(alignment: AlignmentDirectional.centerStart, child: title),
             )
           : stacked
           ? Column(

@@ -98,9 +98,13 @@ void main() {
     await _openBell(tester);
     expect(_markAll, findsOneWidget);
     expect(find.bySemanticsLabel('Đánh dấu đã đọc mọi cảnh báo và lưu ý hôm nay'), findsOneWidget);
+    final sheetHeight = tester.getSize(find.byType(BottomSheet)).height;
+    final titleTop = tester.getTopLeft(_inSheet(find.text('Cảnh báo hôm nay'))).dy;
     await tester.tap(_markAll);
     await tester.pumpAndSettle();
-    expect(_markAll, findsNothing, reason: 'đọc hết thì ẩn nút');
+    expect(_markAll.hitTestable(), findsNothing, reason: 'đọc hết thì ẩn nút');
+    expect(tester.getSize(find.byType(BottomSheet)).height, sheetHeight, reason: 'bảng không co lại khi ẩn nút');
+    expect(tester.getTopLeft(_inSheet(find.text('Cảnh báo hôm nay'))).dy, titleTop);
     expect(_inSheet(find.text('Cảnh báo hôm nay')), findsOneWidget);
     expect(_inSheet(find.text('Vượt giới hạn an toàn (2)')), findsOneWidget, reason: 'bảng giữ đủ nội dung');
     expect(_inSheet(find.text('Lưu ý lịch hôm nay (2)')), findsOneWidget);
@@ -124,6 +128,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('bảng ngắn hơn trần chiều cao: bấm thì bảng không co lại (không nháy)', (tester) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await _dose(state, 'zinc', 80);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    await _openBell(tester);
+    final sheet = find.byType(BottomSheet);
+    final before = tester.getRect(sheet);
+    expect(before.height, lessThan(tester.view.physicalSize.height / tester.view.devicePixelRatio * 0.85));
+    await tester.tap(_markAll);
+    await tester.pumpAndSettle();
+    expect(_markAll.hitTestable(), findsNothing);
+    expect(tester.getRect(sheet), before);
+  });
+
   testWidgets('ghi đã đọc lỗi: không báo lỗi, nút và huy hiệu còn; bấm lại khi ghi được thì xong', (tester) async {
     final repo = _FlakyUiStateJournal();
     final state = await _state(pack, repo: repo);
@@ -144,7 +166,7 @@ void main() {
     repo.failUiState = false;
     await tester.tap(_markAll);
     await tester.pumpAndSettle();
-    expect(_markAll, findsNothing);
+    expect(_markAll.hitTestable(), findsNothing);
     await _closeSheet(tester);
     expect(tester.widget<Badge>(_badge).isLabelVisible, isFalse);
   });
@@ -154,7 +176,9 @@ void main() {
     addTearDown(state.dispose);
     await _twoNotices(state);
     await _dose(state, 'zinc', 80);
-    await pumpWholeWellApp(tester, state, textScale: 2);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
     await _openBell(tester);
     expect(_markAll, findsOneWidget);
