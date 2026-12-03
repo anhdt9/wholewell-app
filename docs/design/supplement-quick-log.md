@@ -1,6 +1,6 @@
 # Thiết kế UX: Ghi nhanh lần uống bổ sung
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/supplement-quick-log.md](../specs/supplement-quick-log.md)
 
 ## Luồng người dùng
