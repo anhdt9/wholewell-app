@@ -4,6 +4,8 @@ Cập nhật 03/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
+Hai lượt rà soát ngày 03/12/2026 trên `29de4b4` ghi nhận bốn lỗi ưu tiên trước phát hành ở luồng sửa lần uống, nhập DSLD và khôi phục bản sao lưu. Các mục đang mở, kèm vị trí mã và ca nghiệm thu trong [báo cáo tổng hợp logic, hiệu năng và chất lượng mã](audit-logic-quality-2026-12-03.md).
+
 Kiểm toán kỹ thuật ngày 02/12/2026 ghi nhận lỗi trong đường nhập nhãn, thư viện món, xử lý gián đoạn CSDL và xóa bản sao lưu Drive. Các lỗi đang mở, kèm bằng chứng, thứ tự ưu tiên và ca nghiệm thu trong [báo cáo kiểm toán](audit-2026-12-02.md).
 
 ## Đã xong
@@ -610,6 +612,17 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **T6, giờ mặc định:** ghi cho hôm nay mà bữa chính đã qua giờ bữa hơn 90 phút thì lấy giờ của bữa đó (`defaultAtFor`).
     - **Phát hiện kèm, đã sửa (chủ dự án quyết 03/12/2026):** thông báo nhỏ có nút (Hoàn tác, Sửa) sau khi ghi món, lần uống, nước hay xóa tự đóng sau 3 giây (`actionSnackDuration`). Trình đọc màn hình đang bật thì ở lại tới khi đóng. Trước đây Flutter mặc định để thông báo có nút ở lại mãi (`SnackBar.persist`), không phải 7 giây như thiết kế cũ ghi. Test: `app/test/feedback_snack_test.dart`.
     - Test: `app/test/audit_decisions_2026_12_test.dart`, `packages/journal_db/test/entry_day_count_test.dart`, và các test cũ đổi theo cách xóa mới.
+
+95. **Thử tải 2 năm dữ liệu trên máy ảo yếu 03/12/2026** (nhánh `fix/stress-2y-findings`; sửa lỗi, không cần đặc tả): bản dev trên máy ảo Android 11, 2 lõi, 2 GB RAM, nhật ký giả lập 730 ngày (6.399 món, 1.643 lần uống, 3.999 lần uống nước, 619 buổi tập).
+    - **Chạy đúng:** khởi động 2,7–3,2 s tới Hôm nay; lùi ngày liên tục, nhảy về ngày đầu; ghi món, chạm Lưu nhiều lần chỉ ghi một món; vượt giới hạn, hết kho, Hoàn tác; vuốt xóa rồi tắt app; chữ 130%, phóng to màn hình, chế độ tối; sao lưu 4,46 MB trong khoảng 2,5 s. Trên máy tính, CSDL mã hóa 2 năm: đếm ngày 3 ms, đọc một ngày 31 ms, sao lưu 2,8 s, khôi phục 2,4 s.
+    - **Đã sửa:**
+      - Xuất dữ liệu đọc được (cũng là mục 10 của [báo cáo rà soát logic](audit-logic-quality-2026-12-03.md)): với 2 năm, tệp 77 MB, chờ 8,5 s, bộ nhớ app từ 166 lên 482 MB; mảng byte phía Android 76 MB trong giới hạn 192 MB, nên vài năm nữa sẽ hết bộ nhớ. Nay CSDL trả từng khúc 2.000 dòng (`readableJsonChunks`), app ghi dần ra tệp tạm trong thư mục cache (`BackupFileService.saveStream`), plugin chép từ tệp sang nơi người dùng chọn (`FileAccessApi.saveFileFromPath`). JSON không còn thụt lề, mỗi dòng bảng một dòng chữ. Mỗi khúc mã hóa UTF-8 một lần và ghi theo khối 256 KiB (lần đầu dùng `utf8.encoder` trên luồng: 38.708 lần ghi 1 KiB, mất 78 s). Sau khi sửa, trên cùng máy ảo: 3,9 s tới chỗ chọn nơi lưu, bộ nhớ đỉnh 183 MB, tệp 49 MB, lưu xong sau khoảng 6 s.
+      - Câu gợi ý cuối Nhật ký còn ghi "vuốt để xóa bổ sung hoặc buổi tập" sau T2: nay là "vuốt sang bên để xóa".
+      - Ngày của năm khác không có năm: màn Sửa món và bảng Ghi hiện "4/12/2024" thay vì "4/12".
+      - Script đo hiệu năng: tìm ô gõ trên Android 11 (bản dump không có gợi ý ô nhập); số "tới Hôm nay" không còn âm.
+    - **Chưa sửa:** thư viện món còn nhãn khẩu phần tiếng Anh, viết tắt ("1 RACC", "1 (NLEA serving)", "1 cup (sections no membranes)"); sửa ở bước dựng thư viện món, việc riêng.
+    - **Giới hạn của lần thử:** bộ chọn tệp của máy ảo không chọn được tệp nên khôi phục chỉ thử trên máy tính; số đo khung hình trên máy ảo không dùng được (vẽ bằng GPU giả lập).
+    - Test: `readableJsonChunks` trong `packages/journal_db/test/backup_test.dart`, `app/test/data/services/backup_file_service_test.dart`, `app/test/ui/common/short_day_test.dart`.
 
 96. **Sửa luồng ghi bổ sung theo rà soát logic 03/12/2026** (nhánh `fix/audit-logic-dose-flow`; [báo cáo](audit-logic-quality-2026-12-03.md) mục 1, 2, 5, 6, 7; sửa lỗi, không đổi giao diện):
     - **Mục 1, sửa giữ lượng:**

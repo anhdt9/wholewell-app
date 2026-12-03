@@ -505,6 +505,11 @@ interface SecureKeyApi {
 interface FileAccessApi {
   /** Tên tệp đã lưu, hoặc null khi người dùng hủy. Lỗi `busy`, `no_file_picker`, `write_failed`. */
   suspend fun saveFile(suggestedName: String, mimeType: String, bytes: ByteArray): String?
+  /**
+   * Như [saveFile] nhưng chép từ tệp [sourcePath] (trong thư mục riêng của app) theo từng khúc, không nạp cả tệp vào
+   * bộ nhớ: cho tệp lớn (vd. xuất dữ liệu đọc được). Không xóa [sourcePath]; bên gọi tự xóa.
+   */
+  suspend fun saveFileFromPath(suggestedName: String, mimeType: String, sourcePath: String): String?
   /** Tệp đã chọn (tối đa 50 MB), hoặc null khi người dùng hủy. Lỗi `busy`, `no_file_picker`, `read_failed`. */
   suspend fun pickFile(): PbPickedFile?
 
@@ -528,6 +533,27 @@ interface FileAccessApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 listOf(api.saveFile(suggestedNameArg, mimeTypeArg, bytesArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.platform_bridge.FileAccessApi.saveFileFromPath$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val suggestedNameArg = args[0] as String
+            val mimeTypeArg = args[1] as String
+            val sourcePathArg = args[2] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.saveFileFromPath(suggestedNameArg, mimeTypeArg, sourcePathArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }

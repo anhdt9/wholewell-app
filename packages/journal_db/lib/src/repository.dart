@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:clock/clock.dart';
 import 'package:health_engine/health_engine.dart';
@@ -155,6 +156,10 @@ abstract interface class JournalRepository {
 
   /// Xuất toàn bộ dữ liệu người dùng dạng JSON đọc được (dùng cho Quyền riêng tư → Xuất dữ liệu).
   Future<Map<String, Object?>> exportReadableJson();
+
+  /// Cùng nội dung với [exportReadableJson] dạng các khúc chữ JSON nối liền nhau, đọc từng phần bảng: ghi thẳng ra tệp
+  /// mà không giữ cả bản xuất trong bộ nhớ (nhật ký nhiều năm có hàng trăm nghìn dòng chất).
+  Stream<String> readableJsonChunks();
 }
 
 /// Bản bộ nhớ (test giao diện). Không có kho: lần uống không trừ hộp nào.
@@ -1256,6 +1261,11 @@ class InMemoryJournalRepository implements JournalRepository {
 
   @override
   Future<void> close() async => _changes.close();
+
+  @override
+  Stream<String> readableJsonChunks() async* {
+    yield jsonEncode(await exportReadableJson());
+  }
 
   @override
   Future<Map<String, Object?>> exportReadableJson() async => {

@@ -348,6 +348,14 @@ void main() {
       expect(find.text('Xử lý dữ liệu sức khỏe'), findsOneWidget);
       expect(find.text('Google Drive: chưa bật'), findsOneWidget);
 
+      // Đủ dòng để khúc nước vượt 1 KiB (thử tải 2 năm: `utf8.encoder` cắt luồng thành mảnh 1 KiB, mỗi mảnh một lần
+      // ghi tệp).
+      await tester.runAsync(() async {
+        for (var i = 0; i < 100; i++) {
+          await state.journal.addWater(clock.now().subtract(Duration(minutes: i + 1)), 150);
+        }
+      });
+
       // Xuất dữ liệu -> cảnh báo không mã hóa -> lưu .json đọc được.
       await tester.tap(find.text('Xuất dữ liệu'));
       await tester.pumpAndSettle();
@@ -362,7 +370,10 @@ void main() {
       expect(exported['app'], 'WholeWell');
       final tables = exported['tables'] as Map<String, Object?>?;
       expect(tables, isNotNull);
-      expect((tables!['water_entries'] as List?)?.length, 1);
+      expect((tables!['water_entries'] as List?)?.length, 101);
+      // Mỗi khúc của CSDL là một phần khi ghi, không bị cắt nhỏ.
+      final chunks = (await tester.runAsync(() => state.journal.readableJsonChunks().toList()))!;
+      expect(files.lastStreamEventSizes.length, chunks.length);
 
       // Rút đồng ý -> xác nhận -> xóa CSDL, hủy thông báo, về màn Chào mừng.
       await tester.tap(find.widgetWithText(OutlinedButton, 'Rút đồng ý'));

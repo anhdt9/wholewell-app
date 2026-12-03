@@ -2,7 +2,11 @@
 /// cần quyền bộ nhớ; bản giả cho test.
 library;
 
+import 'dart:io' show Directory, File, FileMode, FileSystemException;
+import 'dart:typed_data' show BytesBuilder;
+
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:platform_bridge/platform_bridge.dart';
 
 /// Tệp sao lưu được người dùng chọn qua SAF (hoặc bản giả trong test).
@@ -18,17 +22,63 @@ abstract interface class BackupFileService {
   /// Mở bộ chọn nơi lưu tệp. Trả về tên tệp đã lưu, hoặc `null` nếu người dùng hủy.
   Future<String?> saveFile({required String suggestedName, required String mimeType, required Uint8List bytes});
 
+  /// Như [saveFile] cho nội dung lớn (vd. xuất dữ liệu đọc được): ghi dần [content] ra tệp tạm của app rồi chép sang
+  /// nơi người dùng chọn, không giữ cả nội dung trong bộ nhớ. Tệp tạm bị xóa cả khi hủy hay lỗi.
+  Future<String?> saveStream({
+    required String suggestedName,
+    required String mimeType,
+    required Stream<List<int>> content,
+  });
+
   /// Mở bộ chọn tệp để đọc bản sao lưu. Trả về `null` nếu người dùng hủy.
   Future<PickedBackupFile?> pickFile();
 }
 
 /// Cài đặt SAF trên Android qua plugin `platform_bridge`.
 class PlatformBridgeBackupFileService implements BackupFileService {
-  const PlatformBridgeBackupFileService();
+  const PlatformBridgeBackupFileService({Future<Directory> Function() tempDir = getTemporaryDirectory})
+    : _tempDir = tempDir;
+
+  /// Thư mục tạm riêng của app (Android: cache, không vào sao lưu tự động).
+  final Future<Directory> Function() _tempDir;
+
+  /// Cỡ khối mỗi lần ghi tệp tạm.
+  static const writeBlockBytes = 256 * 1024;
 
   @override
   Future<String?> saveFile({required String suggestedName, required String mimeType, required Uint8List bytes}) =>
       FileAccessApi().saveFile(suggestedName, mimeType, bytes);
+
+  @override
+  Future<String?> saveStream({
+    required String suggestedName,
+    required String mimeType,
+    required Stream<List<int>> content,
+  }) async {
+    final tmp = File('${(await _tempDir()).path}/wholewell-export.tmp');
+    try {
+      final out = await tmp.open(mode: FileMode.write);
+      try {
+        // Gom mảnh nhỏ thành khối lớn: mỗi lần ghi là một lượt bất đồng bộ (thử tải 2 năm: 38.708 mảnh 1 KiB mất
+        // khoảng 60 s trên máy ảo yếu).
+        final buf = BytesBuilder(copy: false);
+        await for (final c in content) {
+          buf.add(c);
+          if (buf.length >= writeBlockBytes) await out.writeFrom(buf.takeBytes());
+        }
+        if (buf.isNotEmpty) await out.writeFrom(buf.takeBytes());
+      } finally {
+        await out.close();
+      }
+      return await FileAccessApi().saveFileFromPath(suggestedName, mimeType, tmp.path);
+    } finally {
+      try {
+        if (tmp.existsSync()) tmp.deleteSync();
+      } on FileSystemException {
+        // Thư mục tạm; lần xuất sau ghi đè cùng tên.
+      }
+    }
+  }
 
   @override
   Future<PickedBackupFile?> pickFile() async {
@@ -57,6 +107,9 @@ class FakeBackupFileService implements BackupFileService {
   Object? pickError;
   final List<SavedFakeFile> savedFiles = [];
 
+  /// Cỡ từng phần của lần [saveStream] gần nhất (kiểm bên gọi không cắt nội dung thành mảnh nhỏ).
+  final List<int> lastStreamEventSizes = [];
+
   @override
   Future<String?> saveFile({required String suggestedName, required String mimeType, required Uint8List bytes}) async {
     if (saveError != null) Error.throwWithStackTrace(saveError!, StackTrace.current);
@@ -71,6 +124,21 @@ class FakeBackupFileService implements BackupFileService {
       ),
     );
     return name;
+  }
+
+  @override
+  Future<String?> saveStream({
+    required String suggestedName,
+    required String mimeType,
+    required Stream<List<int>> content,
+  }) async {
+    final b = BytesBuilder(copy: false);
+    lastStreamEventSizes.clear();
+    await content.forEach((c) {
+      lastStreamEventSizes.add(c.length);
+      b.add(c);
+    });
+    return saveFile(suggestedName: suggestedName, mimeType: mimeType, bytes: b.takeBytes());
   }
 
   @override
