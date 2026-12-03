@@ -336,7 +336,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(button);
       await tester.pumpAndSettle();
-      expect(f.doses.calls, hasLength(6));
+      // Cả 6 lần ghi trong một giao dịch (đặc tả audit-ux-2026-12, mục A).
+      expect(f.doses.calls, [startsWith('takeAll:')]);
+      expect(f.doses.calls.single.split(':')[1].split(','), hasLength(6));
     }
 
     testWidgets('sheet Đến giờ uống 6 sản phẩm, dọc, chữ 200%: không tràn, nút ghi bấm được', (tester) async {

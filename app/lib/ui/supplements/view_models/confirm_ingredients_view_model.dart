@@ -124,7 +124,14 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   }
 
   /// Chọn hoặc bỏ chọn mọi dòng; dòng còn cần kiểm thì không chọn được.
+  bool _edited = false;
+
+  /// Người dùng đã sửa, thêm, xóa hay xác nhận dòng nào (hỏi "Bỏ thay đổi?" khi Quay lại, đặc tả audit-ux-2026-12,
+  /// mục B).
+  bool get hasUnsavedChanges => _edited;
+
   void setAllConfirmed(bool value) {
+    _edited = true;
     for (final l in _lines) {
       if (!value) {
         l.confirmed = false;
@@ -136,6 +143,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   }
 
   void setConfirmed(int index, bool value) {
+    _edited = true;
     final l = _lines[index];
     if (reviewReason(l) != null) return;
     l.confirmed = value;
@@ -144,6 +152,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
 
   /// Thêm dòng ([index] null) hoặc thay dòng [index].
   void saveLine(int? index, EditableIngredient line) {
+    _edited = true;
     if (index == null) {
       _lines.add(line);
     } else {
@@ -153,6 +162,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   }
 
   void removeLine(int index) {
+    _edited = true;
     _lines.removeAt(index);
     notifyListeners();
   }

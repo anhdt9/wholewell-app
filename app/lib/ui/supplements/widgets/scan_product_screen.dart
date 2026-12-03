@@ -20,6 +20,7 @@ import 'product_info_screen.dart';
 typedef LivePreviewBuilder = Widget Function({
   required ValueChanged<String?> onCode,
   required Widget Function(BuildContext context, LivePreviewError error) onError,
+  Widget Function(BuildContext context, LiveScannerTorch torch)? overlay,
 });
 
 class ScanProductScreen extends StatefulWidget {
@@ -368,6 +369,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                     if (code != null) unawaited(vm.lookupBarcode(code).then(_handleLookup));
                   },
                   onError: (context, error) => _LivePreviewErrorView(error: error, onOpenSettings: vm.openAppSettings),
+                  overlay: (context, torch) => _ScanOverlay(torch: torch),
                 ),
               ),
             )
@@ -488,4 +490,75 @@ class _LivePreviewErrorView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Khung ngắm (ngoài khung tối đi) và nút đèn pin trên khung camera (đặc tả audit-ux-2026-12, mục E).
+class _ScanOverlay extends StatelessWidget {
+  const _ScanOverlay({required this.torch});
+
+  final LiveScannerTorch torch;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const IgnorePointer(child: CustomPaint(painter: _ScanFramePainter())),
+        ListenableBuilder(
+          listenable: torch,
+          builder: (context, _) {
+            if (!torch.available) return const SizedBox.shrink();
+            final on = torch.on;
+            return Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.xs),
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  label: on ? l10n.scanTorchOff : l10n.scanTorchOn,
+                  excludeSemantics: true,
+                  child: IconButton(
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      backgroundColor: on ? Colors.white : Colors.black54,
+                      foregroundColor: on ? Colors.black87 : Colors.white,
+                    ),
+                    onPressed: () => unawaited(torch.toggle()),
+                    icon: Icon(on ? LucideIcons.flashlight : LucideIcons.flashlightOff),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _ScanFramePainter extends CustomPainter {
+  const _ScanFramePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final frame = RRect.fromRectAndRadius(liveScanFrame(size), const Radius.circular(12));
+    final outside = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size)
+      ..addRRect(frame);
+    canvas
+      ..drawPath(outside, Paint()..color = Colors.black.withValues(alpha: 0.4))
+      ..drawRRect(
+        frame,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_ScanFramePainter oldDelegate) => false;
 }

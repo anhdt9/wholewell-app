@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import 'backup_radio_row.dart';
+import '../../core/unsaved_changes.dart';
 
 enum BackupSecretMode { recoveryKey, customPassword }
 
@@ -98,6 +99,15 @@ class _BackupSecretSectionState extends State<BackupSecretSection> {
     final t = Theme.of(context).textTheme;
     final pwErr = _passwordError(l10n);
 
+    // Đã gõ mật khẩu hay đã đánh dấu lưu mã khôi phục: Quay lại thì hỏi "Bỏ thay đổi?" (đặc tả audit-ux-2026-12, mục B).
+    return UnsavedChangesScope(
+      hasChanges: () => _confirmedSaved || _passCtl.text.isNotEmpty || _confirmCtl.text.isNotEmpty,
+      busy: () => _busy,
+      child: _buildSection(context, l10n, cs, t, pwErr),
+    );
+  }
+
+  Widget _buildSection(BuildContext context, AppLocalizations l10n, ColorScheme cs, TextTheme t, String? pwErr) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

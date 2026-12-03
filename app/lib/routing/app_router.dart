@@ -216,46 +216,50 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
       GoRoute(
         path: AppRoutes.home,
         // ViewModel tạo bằng ChangeNotifierProvider(create:): không tạo lại khi builder chạy lại, tự hủy khi rời cây.
-        builder: (_, _) => MultiProvider(
-          providers: [
-            ChangeNotifierProvider(create: (context) => MeViewModel(settings: context.read<SettingsRepository>())),
-            ChangeNotifierProvider(
-              create: (context) => SupplementsViewModel(
-                supplements: context.read<SupplementRepository>(),
-                schedules: context.read<ScheduleRepository>(),
-                settings: context.read<SettingsRepository>(),
-                pack: context.read<ReferencePack>(),
+        // Không hiệu ứng khi từ màn trạng thái (đang tải) vào màn chính (đặc tả audit-ux-2026-12, mục C).
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: MultiProvider(
+            providers: [
+              ChangeNotifierProvider(create: (context) => MeViewModel(settings: context.read<SettingsRepository>())),
+              ChangeNotifierProvider(
+                create: (context) => SupplementsViewModel(
+                  supplements: context.read<SupplementRepository>(),
+                  schedules: context.read<ScheduleRepository>(),
+                  settings: context.read<SettingsRepository>(),
+                  pack: context.read<ReferencePack>(),
+                ),
               ),
-            ),
-            ChangeNotifierProvider(
-              create: (context) => DiaryViewModel(
-                viewedDay: context.read<ViewedDayRepository>(),
-                journalDay: context.read<JournalDayRepository>(),
-                settings: context.read<SettingsRepository>(),
-                food: context.read<FoodRepository>(),
-                pack: context.read<ReferencePack>(),
+              ChangeNotifierProvider(
+                create: (context) => DiaryViewModel(
+                  viewedDay: context.read<ViewedDayRepository>(),
+                  journalDay: context.read<JournalDayRepository>(),
+                  settings: context.read<SettingsRepository>(),
+                  food: context.read<FoodRepository>(),
+                  pack: context.read<ReferencePack>(),
+                ),
               ),
-            ),
-            ChangeNotifierProvider(
-              create: (context) => TodayViewModel(
-                viewedDay: context.read<ViewedDayRepository>(),
-                journalDay: context.read<JournalDayRepository>(),
-                settings: context.read<SettingsRepository>(),
-                schedules: context.read<ScheduleRepository>(),
-                supplements: context.read<SupplementRepository>(),
-                doses: context.read<SupplementDoseRepository>(),
-                backup: context.read<BackupRepository>(),
-                pack: context.read<ReferencePack>(),
-                foodDataCoverage: context.read<FoodDataCoverage>(),
+              ChangeNotifierProvider(
+                create: (context) => TodayViewModel(
+                  viewedDay: context.read<ViewedDayRepository>(),
+                  journalDay: context.read<JournalDayRepository>(),
+                  settings: context.read<SettingsRepository>(),
+                  schedules: context.read<ScheduleRepository>(),
+                  supplements: context.read<SupplementRepository>(),
+                  doses: context.read<SupplementDoseRepository>(),
+                  backup: context.read<BackupRepository>(),
+                  pack: context.read<ReferencePack>(),
+                  foodDataCoverage: context.read<FoodDataCoverage>(),
+                ),
               ),
+            ],
+            builder: (context, _) => HomeScreen(
+              showTodayTabRequests: context.read<AppCoordinator?>()?.showTodayTabRequests,
+              todayViewModel: context.read<TodayViewModel>(),
+              meViewModel: context.read<MeViewModel>(),
+              diaryViewModel: context.read<DiaryViewModel>(),
+              supplementsViewModel: context.read<SupplementsViewModel>(),
             ),
-          ],
-          builder: (context, _) => HomeScreen(
-            showTodayTabRequests: context.read<AppCoordinator?>()?.showTodayTabRequests,
-            todayViewModel: context.read<TodayViewModel>(),
-            meViewModel: context.read<MeViewModel>(),
-            diaryViewModel: context.read<DiaryViewModel>(),
-            supplementsViewModel: context.read<SupplementsViewModel>(),
           ),
         ),
         routes: [
@@ -498,13 +502,16 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
       ),
       GoRoute(
         path: '/status/:status',
-        builder: (_, state) => ChangeNotifierProvider(
-          create: (context) => DataStatusViewModel(
-            status: DataStatus.values.byName(state.pathParameters['status']!),
-            onboarding: context.read<OnboardingRepository>(),
-            backup: context.read<BackupRepository>(),
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: ChangeNotifierProvider(
+            create: (context) => DataStatusViewModel(
+              status: DataStatus.values.byName(state.pathParameters['status']!),
+              onboarding: context.read<OnboardingRepository>(),
+              backup: context.read<BackupRepository>(),
+            ),
+            builder: (context, _) => DataStatusScreen(viewModel: context.read<DataStatusViewModel>()),
           ),
-          builder: (context, _) => DataStatusScreen(viewModel: context.read<DataStatusViewModel>()),
         ),
         routes: _restoreRoutes(hasExistingData: false),
       ),

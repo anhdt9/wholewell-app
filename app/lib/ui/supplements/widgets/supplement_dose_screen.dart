@@ -484,6 +484,7 @@ class _ProductChoiceRow extends StatelessWidget {
       );
     }
     final button = Semantics(
+      container: true,
       button: true,
       label: quickLogSemantics,
       excludeSemantics: true,

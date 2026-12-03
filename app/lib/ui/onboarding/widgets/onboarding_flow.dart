@@ -164,8 +164,24 @@ class _ConsentFlowState extends State<_ConsentFlow> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: _vm, builder: (context, _) => _buildStep(context));
+  Widget build(BuildContext context) => PopScope(
+    // Nút Quay lại lùi từng bước; ở bước đầu (Chào mừng, hoặc Điều kiện khi nâng cấp) thì thoát app như mặc định
+    // (đặc tả audit-ux-2026-12, mục B).
+    canPop: _previousStep == null,
+    onPopInvokedWithResult: (didPop, _) {
+      final previous = _previousStep;
+      if (didPop || previous == null || _busy) return;
+      setState(() => _step = previous);
+    },
+    child: ListenableBuilder(listenable: _vm, builder: (context, _) => _buildStep(context)),
+  );
+
+  /// Bước trước của [_step] khi bấm Quay lại; null khi đang ở bước đầu.
+  _Step? get _previousStep => switch (_step) {
+    _Step.welcome => null,
+    _Step.eligibility => _vm.upgrade ? null : _Step.welcome,
+    _Step.notEligible || _Step.consent => _Step.eligibility,
+  };
 
   Widget _buildStep(BuildContext context) {
     final l10n = AppLocalizations.of(context);

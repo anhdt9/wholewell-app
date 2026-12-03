@@ -575,9 +575,29 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - **T5:** màn quét bỏ khung camera khi màn khác (kết quả, Nhập tay, hộp thoại) che lên, nên camera tắt; quay lại thì chạy lại. Chỉ nhận mã EAN-13, EAN-8, UPC-A, UPC-E, cả khi tìm mã trong ảnh. Mã được lọc theo loại sau khi nhận; giới hạn loại mã ngay ở bộ điều khiển camera chưa làm, vì cần thử trên máy thật.
       - Test: `app/test/audit_flow_perf_2026_12_03_test.dart`, `app/test/bundled_db_asset_store_test.dart`.
     - **Chưa làm:**
-      - **Cần đặc tả:** L2 (phản hồi chung khi ghi nhiều lần), L3 (nút Quay lại), L5 (lúc mở app), T3 (thư viện món hỏng), đèn pin và khung ngắm của T5.
+      - **Cần đặc tả:** xong ở mục 93.
       - **Cần đo trước:** H2, H3, H5, H6, H9. Ở H4, việc mỗi thẻ chỉ nghe phần dữ liệu của mình và chuyển trang sang sliver vẫn là việc dài hạn. Ở L4, giữ mục cache thêm một lúc sau khi không còn ai nghe cũng chưa làm.
-      - **Chủ dự án quyết:** T1 (nhắc sao lưu, tự sao lưu), T2 (một cách xóa chung), T6 (giờ theo bữa).
+      - **Chủ dự án quyết (03/12/2026):** T1 không tự sao lưu, chỉ nhắc; T2 xóa ngay, Hoàn tác 3 giây; T6 giờ theo bữa theo đề xuất của agent. [Đặc tả](specs/audit-decisions-2026-12.md) đã duyệt, [thiết kế](design/audit-decisions-2026-12.md) chờ duyệt.
+
+93. **Sửa trải nghiệm theo rà soát 03/12/2026** (nhánh `feat/audit-ux-2026-12`; [đặc tả](specs/audit-ux-2026-12.md) và [thiết kế](design/audit-ux-2026-12.md) chủ dự án duyệt 03/12/2026):
+    - **A, ghi nhiều lần (L2):**
+      - "Đã uống cả N" và "Ghi đã chọn (N)" ghi cả nhóm trong một giao dịch, qua `SupplementDoseRepository.recordScheduledDoses`. Repository kiểm hộp hết hạn trước khi ghi và hỏi một lần.
+      - Phản hồi chung "Đã ghi N lần uống". Hoàn tác gỡ cả nhóm (`deleteDoses`). Vượt giới hạn thì một bảng cảnh báo cho cả nhóm.
+      - "Thêm hộp" chỉ có khi đúng một sản phẩm hết kho.
+    - **B, nút Quay lại (L3):**
+      - Onboarding lùi từng bước. Màn chính: tab khác về Hôm nay.
+      - Nhập theo nhãn, Thông tin sản phẩm, Xác nhận thành phần, Đặt lịch, mật khẩu sao lưu: đã sửa thì hỏi "Bỏ thay đổi?" (`ui/core/unsaved_changes.dart`).
+    - **C, lúc mở app (L5):**
+      - Màn chờ Android cùng màu nền app, cả sáng và tối, gồm `values-v31` cho màn chờ hệ thống.
+      - Vòng xoay chờ 300 ms mới hiện. Route gốc (màn chính, màn trạng thái) không có hiệu ứng.
+    - **D, thư viện món hỏng (T3):** màn Ghi món giữ món gần đây, món tự tạo, Nhập theo nhãn; tìm thì có dải báo lỗi ở chỗ kết quả thư viện.
+    - **E, đèn pin và khung ngắm (T5):**
+      - Khung camera tự giữ bộ điều khiển chỉ nhận mã EAN/UPC, dừng khi app vào nền và chạy lại khi trở lại.
+      - Khung ngắm 80% × 45%; mã ngoài khung không nhận.
+      - Nút đèn pin 48 dp đọc "Bật/Tắt đèn pin". Máy không có đèn thì không có nút.
+      - Dòng gợi ý dưới khung giữ chữ đã có ("Đưa mã vạch sản phẩm vào khung…").
+      - **Cần thử trên máy thật:** đèn pin, khung ngắm, dừng và chạy lại camera.
+    - Test: `app/test/audit_ux_2026_12_test.dart`, thêm ở `test/ui/food/add_food_test.dart`, `test/ui/supplements/scan_and_confirm_test.dart`.
 
 ## Để sau MVP (giai đoạn 2)
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Màu nền của app (scaffoldBackground trong ui/design_system/tokens.dart), chế độ sáng; màn chờ cùng màu nền
+         với app (rà soát 03/12, L5). -->
+    <color name="ww_background">#FFF7F9F8</color>
+</resources>

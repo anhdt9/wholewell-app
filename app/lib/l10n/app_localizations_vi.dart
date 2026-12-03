@@ -31,6 +31,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get feedbackLoggedExtra => 'Đã ghi lần uống thêm';
 
   @override
+  String feedbackLoggedGroup(int count) {
+    return 'Đã ghi $count lần uống';
+  }
+
+  @override
   String feedbackOutOfStock(String summary) {
     return '$summary · Kho đã hết';
   }
@@ -42,6 +47,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get feedbackStorageFull => 'Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ.';
+
+  @override
+  String get discardChangesTitle => 'Bỏ thay đổi?';
+
+  @override
+  String get discardChangesBody => 'Những gì vừa nhập sẽ không được lưu.';
+
+  @override
+  String get discardChangesStay => 'Ở lại';
+
+  @override
+  String get discardChangesConfirm => 'Bỏ thay đổi';
 
   @override
   String get readFailedSnack => 'Chưa đọc được dữ liệu.';
@@ -1300,6 +1317,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editAction => 'Sửa';
+
+  @override
+  String get scanTorchOn => 'Bật đèn pin';
+
+  @override
+  String get scanTorchOff => 'Tắt đèn pin';
 
   @override
   String get scanHint => 'Đưa mã vạch sản phẩm vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.';

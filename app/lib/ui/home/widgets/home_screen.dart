@@ -102,6 +102,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final l10n = AppLocalizations.of(context);
     final today = widget.todayViewModel;
     _visited.add(_tab);
+    // Nút Quay lại ở tab khác thì về Hôm nay; ở Hôm nay thì thoát app như mặc định (đặc tả audit-ux-2026-12, mục B).
+    return PopScope(
+      canPop: _tab == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _selectTab(0);
+      },
+      child: _scaffold(context, l10n, today),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, AppLocalizations l10n, TodayViewModel today) {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),

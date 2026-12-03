@@ -25,6 +25,13 @@ class ScheduledLoggedSummary extends FeedbackSummary {
   const ScheduledLoggedSummary(this.timeOfDay, {this.outOfStock = false});
 }
 
+/// Ghi cả khung giờ: "Đã ghi {count} lần uống"; [outOfStock]: thêm "· Kho đã hết" (đặc tả audit-ux-2026-12, mục A).
+class ScheduledGroupSummary extends FeedbackSummary {
+  final int count;
+  final bool outOfStock;
+  const ScheduledGroupSummary(this.count, {this.outOfStock = false});
+}
+
 /// "Đã lưu {name}, {portion}" (sửa món).
 class SavedSummary extends FeedbackSummary {
   final String name;
@@ -64,6 +71,9 @@ class StillOverUl {
 class FoodLogFeedback {
   final int? savedFoodId;
   final int? savedDoseId;
+
+  /// Các lần uống vừa ghi khi ghi cả nhóm (Hoàn tác gỡ cả nhóm); rỗng khi ghi một lần.
+  final List<int> savedDoseIds;
   final double stockShortfall;
   final int? shortfallProductId;
   final FeedbackSummary summary;
@@ -75,6 +85,7 @@ class FoodLogFeedback {
   const FoodLogFeedback({
     this.savedFoodId,
     this.savedDoseId,
+    this.savedDoseIds = const [],
     this.stockShortfall = 0,
     this.shortfallProductId,
     required this.summary,

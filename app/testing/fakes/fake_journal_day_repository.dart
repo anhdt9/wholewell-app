@@ -85,6 +85,15 @@ class FakeJournalDayRepository implements JournalDayRepository {
   Future<DayJournalData> readDay(DateTime day) async => dataOf(day);
 
   @override
+  Future<Result<void>> deleteDoses(List<int> ids) async {
+    for (final id in ids) {
+      final r = await deleteDose(id);
+      if (r is Err) return r;
+    }
+    return const Result.ok(null);
+  }
+
+  @override
   Future<Result<void>> deleteDose(int id) async => _delete('dose', id, (d) {
     return DayJournalData(
       foods: d.foods,

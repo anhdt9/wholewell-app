@@ -57,6 +57,9 @@ class EditScheduleViewModel extends ChangeNotifier {
 
   bool get isEdit => existing != null;
   int get timeOfDay => _timeOfDay;
+
+  /// Người dùng đã tự chọn giờ (giờ mặc định theo giờ trong ngày thì không tính).
+  bool get timeChosen => _timeChosen;
   DayTimesSettings get dayTimes => _settings.value.dayTimes;
   bool get caution => _settings.value.caution;
   bool get notificationsEnabled => _settings.value.notificationConsent != null;
