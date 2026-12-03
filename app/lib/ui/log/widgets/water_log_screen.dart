@@ -1,4 +1,4 @@
-/// Ghi nước mới hoặc sửa/xóa một lần uống nước đã ghi.
+/// Ghi nước mới hoặc sửa/xóa một lần uống nước đã ghi: hộp thoại toàn màn hình (đặc tả ui-dong-bo, K3).
 library;
 
 import 'package:app_core/app_core.dart';
@@ -6,9 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../common/delete_undo.dart';
+import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/water_log_view_model.dart';
-import '../../common/delete_undo.dart';
 
 class WaterLogScreen extends StatelessWidget {
   const WaterLogScreen({super.key, required this.viewModel});
@@ -23,8 +24,11 @@ class WaterLogScreen extends StatelessWidget {
       builder: (context, _) => viewModel.loaded
           ? _WaterForm(viewModel: viewModel)
           : Scaffold(
-              appBar: AppBar(title: Text(viewModel.isEditing ? l10n.waterEditTitle : l10n.waterLogTitle)),
-              body: const Center(child: CircularProgressIndicator()),
+              appBar: AppBar(
+                leading: const CloseButton(),
+                title: Text(viewModel.isEditing ? l10n.waterEditTitle : l10n.waterLogTitle),
+              ),
+              body: const DelayedProgress(),
             ),
     );
   }
@@ -46,7 +50,12 @@ class _WaterFormState extends State<_WaterForm> {
   late DateTime _at;
   String? _errorText;
 
+  /// Giá trị lúc mở, để biết người dùng đã sửa chưa (hỏi "Bỏ thay đổi?").
+  late final (double?, String, DateTime) _initial;
+
   WaterLogViewModel get _vm => widget.viewModel;
+
+  (double?, String, DateTime) get _current => (_presetMl, _customCtl.text, _at);
 
   @override
   void initState() {
@@ -59,6 +68,7 @@ class _WaterFormState extends State<_WaterForm> {
     } else {
       _customCtl.text = _plainNumber(initialMl);
     }
+    _initial = _current;
   }
 
   @override
@@ -85,26 +95,24 @@ class _WaterFormState extends State<_WaterForm> {
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context);
+    if (_vm.save.running || _vm.delete.running) return;
     final ml = _parsedMl();
     if (!WaterLogViewModel.validMl(ml)) {
-      setState(() => _errorText = l10n.waterInvalid);
+      setState(() => _errorText = AppLocalizations.of(context).waterInvalid);
       return;
     }
     setState(() => _errorText = null);
     await _vm.save.execute((ml: ml!, at: _at));
     if (!mounted) return;
-    final result = _vm.save.result;
-    switch (result) {
+    switch (_vm.save.result) {
       case Ok(value: final int id):
-        final undo = _vm.undoFor(id);
-        showUndoWaterSnack(context, ml: ml, onUndo: undo);
+        showUndoWaterSnack(context, ml: ml, onUndo: _vm.undoFor(id));
         Navigator.of(context).pop();
       case Ok():
         Navigator.of(context).pop();
       case Err():
         _vm.save.clearResult();
-        AppFeedback.showSnack(context, l10n.saveFailedSnack);
+        await showSaveFailedDialog(context);
       case null:
     }
   }
@@ -128,176 +136,50 @@ class _WaterFormState extends State<_WaterForm> {
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    final saving = _vm.save.running || _vm.delete.running;
-    final day = _vm.viewedDay;
 
-    // Nút Lưu ghim ở đáy (vùng thanh dưới của Scaffold: thông báo nhỏ hiện phía trên, không che nút), ngay trên bàn
-    // phím khi bàn phím mở; thân màn cuộn (đặc tả later-batch-1, mục 1).
-    return Scaffold(
-      appBar: AppBar(title: Text(_vm.isEditing ? l10n.waterEditTitle : l10n.waterLogTitle)),
+    return FormDialog(
+      title: _vm.isEditing ? l10n.waterEditTitle : l10n.waterLogTitle,
+      onConfirm: _save,
+      busy: _vm.save.running || _vm.delete.running,
+      hasChanges: () => _current != _initial,
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
         children: [
-          if (!_vm.isEditing && !_vm.viewingToday) ...[
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                children: [
-                  Icon(Symbols.calendar_today, size: 18, color: cs.onSurfaceVariant),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.waterLoggingFor(day.day, day.month),
-                      style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          Text(l10n.waterQuickPick, style: t.titleSmall),
-          const SizedBox(height: 8),
-          // Ba ô cao bằng nhau (ô có chữ xuống dòng ở cỡ chữ lớn kéo cả hàng).
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          if (!_vm.isEditing && !_vm.viewingToday) LoggingDayNote(_vm.viewedDay),
+          SectionHeader(l10n.waterQuickPick, padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 0)),
+          Gutter(
+            child: Wrap(
+              spacing: AppSpacing.sm,
               children: [
-                for (final (i, preset) in WaterLogViewModel.presets.indexed) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: _PresetOption(
-                      label: l10n.waterPresetMl(preset.round()),
-                      selected: _presetMl == preset,
-                      onTap: saving
-                          ? null
-                          : () => setState(() {
-                              _presetMl = preset;
-                              _customCtl.clear();
-                              _errorText = null;
-                            }),
-                    ),
+                for (final preset in WaterLogViewModel.presets)
+                  FilterChip(
+                    label: Text(l10n.waterPresetMl(preset.round())),
+                    selected: _presetMl == preset,
+                    onSelected: (_) => setState(() {
+                      _presetMl = preset;
+                      _customCtl.clear();
+                      _errorText = null;
+                    }),
                   ),
-                ],
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          // Nhãn cùng kiểu với "Chọn nhanh"; trình đọc màn hình đọc nhãn qua ô nhập.
-          ExcludeSemantics(child: Text(l10n.waterOtherAmount, style: t.titleSmall)),
-          const SizedBox(height: 8),
-          Semantics(
-            label: l10n.waterOtherAmount,
+          Gutter(
+            top: AppSpacing.md,
+            bottom: AppSpacing.sm,
             child: TextField(
               controller: _customCtl,
-              enabled: !saving,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(suffixText: 'ml', errorText: _errorText, errorMaxLines: 3),
-              onChanged: (v) {
-                setState(() {
-                  if (v.trim().isNotEmpty) _presetMl = null;
-                  _errorText = null;
-                });
-              },
+              decoration: InputDecoration(labelText: l10n.waterOtherAmount, suffixText: 'ml', errorText: _errorText),
+              onChanged: (v) => setState(() {
+                if (v.trim().isNotEmpty) _presetMl = null;
+                _errorText = null;
+              }),
             ),
           ),
-          const SizedBox(height: 12),
-          ListTile(
-            minTileHeight: 56,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-              side: BorderSide(color: cs.outlineVariant),
-            ),
-            leading: const Icon(Symbols.schedule),
-            title: Text(l10n.waterTime),
-            trailing: Text(fmtTime24(_at), style: t.titleMedium),
-            onTap: saving ? null : _pickTime,
-          ),
-          if (_vm.isEditing) ...[
-            const SizedBox(height: 24),
-            TextButton.icon(
-              style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: cs.error),
-              onPressed: saving ? null : _delete,
-              icon: const Icon(Symbols.delete),
-              label: Text(l10n.removeFromDiary),
-            ),
-          ],
+          ValueTile(icon: Symbols.schedule, label: l10n.waterTime, value: fmtTime24(_at), onTap: _pickTime),
+          if (_vm.isEditing) DestructiveButton(label: l10n.removeFromDiary, onPressed: _delete),
         ],
-      ),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-              onPressed: saving ? null : _save,
-              child: saving
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(l10n.saveAction),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Một ô chọn nhanh: rộng bằng nhau trong hàng, đang chọn thì nền tô và dấu ✓ (không chỉ dựa vào màu), chữ lớn thì
-/// xuống dòng thay vì bị cắt.
-class _PresetOption extends StatelessWidget {
-  const _PresetOption({required this.label, required this.selected, required this.onTap});
-
-  final String label;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    final fg = selected ? cs.onSecondaryContainer : cs.onSurface;
-    return Semantics(
-      button: true,
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      excludeSemantics: true,
-      label: label,
-      onTap: onTap,
-      child: Material(
-        color: selected ? cs.secondaryContainer : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: selected ? cs.secondaryContainer : cs.outline),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-              child: Center(
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 4,
-                  children: [
-                    if (selected) Icon(Symbols.check, size: 16, color: fg),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: t.labelLarge?.copyWith(color: fg),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

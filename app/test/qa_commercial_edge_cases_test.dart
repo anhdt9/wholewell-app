@@ -114,12 +114,14 @@ void main() {
       await tester.tap(find.byType(RadioListTile<String>).first);
       await tester.pumpAndSettle();
 
-      final minutesField = find.widgetWithText(TextField, 'Phút');
-      for (final bad in ['NaN', 'Infinity', '0', '-15']) {
+      final minutesField = find.widgetWithText(TextField, 'Thời lượng');
+      for (final bad in ['', 'NaN', 'Infinity', '0', '-15']) {
         await tester.enterText(minutesField, bad);
         await tester.pump();
-        final saveBtn = tester.widget<TextButton>(find.widgetWithText(TextButton, 'Lưu'));
-        expect(saveBtn.onPressed, isNull, reason: 'minutes="$bad" phải khóa nút Lưu');
+        await tester.tap(find.text('Lưu'));
+        await tester.pumpAndSettle();
+        expect(find.text('Nhập số > 0'), findsOneWidget, reason: 'minutes="$bad" phải báo lỗi');
+        expect(await state.todayWorkouts(), isEmpty);
       }
 
       // Nhập hợp lệ rồi tap Lưu liên tiếp 2 lần khi DB đang ghi chậm.
@@ -127,7 +129,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Lưu'));
       await tester.pump();
-      await tester.tap(find.text('Lưu'), warnIfMissed: false);
+      expect(find.text('Lưu'), findsNothing, reason: 'đang ghi: nút Lưu thành vòng quay, không bấm lần nữa được');
       await tester.pumpAndSettle();
 
       expect((await state.todayWorkouts()).length, 1);

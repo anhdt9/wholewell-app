@@ -49,6 +49,8 @@ class WorkoutLogViewModel extends ChangeNotifier {
 
   bool get isEditing => editing != null;
   bool get hideCalories => _settings.value.hideCalories ?? false;
+  DateTime get viewedDay => _viewedDay.day;
+  bool get viewingToday => dayKey(_viewedDay.day) == dayKey(clock.now());
 
   /// Hoạt động có tên chứa [query] (không phân biệt hoa thường).
   List<Activity> activities(String query) {

@@ -705,7 +705,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addFoodSearchHint => 'Tìm món';
 
   @override
-  String get addFoodClearSearch => 'Xóa tìm kiếm';
+  String get searchClearTooltip => 'Xóa tìm kiếm';
 
   @override
   String get addFoodEmptyHint => 'Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.';
@@ -843,21 +843,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get labelTitle => 'Nhập theo nhãn';
 
   @override
-  String labelTitleDay(int day, int month) {
-    return 'Nhập theo nhãn · $day/$month';
-  }
-
-  @override
   String get labelInvalidNonNeg => 'Nhập số ≥ 0';
 
   @override
   String get labelInvalidPos => 'Nhập số > 0';
 
   @override
-  String get labelPickNutrient => 'Chọn chất trên nhãn';
+  String get labelSearchNutrient => 'Tìm vitamin, khoáng chất...';
 
   @override
-  String get labelSearchNutrient => 'Tìm vitamin, khoáng chất...';
+  String get labelNoNutrientMatch => 'Không có chất khớp.';
 
   @override
   String get labelMineralHint => 'Nhập theo lượng nguyên tố ghi trên nhãn';
@@ -887,6 +882,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get labelBasis => 'Số trên nhãn tính cho';
+
+  @override
+  String get labelBasisAmount => 'Lượng';
 
   @override
   String get labelUsed => 'Bạn đã dùng';
@@ -922,7 +920,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get labelOtherMicros => 'Vi chất khác trên nhãn';
 
   @override
-  String get labelAddMicro => 'Thêm vi chất trên nhãn';
+  String get labelAddMicro => 'Thêm vi chất';
 
   @override
   String get labelSaveForReuse => 'Lưu để dùng lại';
@@ -1688,7 +1686,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get waterEditTitle => 'Sửa lần uống nước';
 
   @override
-  String waterLoggingFor(int day, int month) {
+  String loggingForDay(int day, int month) {
     return 'Đang ghi cho $day/$month';
   }
 
@@ -1733,7 +1731,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get workoutSearch => 'Tìm hoạt động';
 
   @override
-  String get workoutMinutes => 'Phút';
+  String get workoutPickRequired => 'Chọn một hoạt động.';
+
+  @override
+  String get workoutNoMatch => 'Không có hoạt động khớp.';
+
+  @override
+  String get workoutDuration => 'Thời lượng';
+
+  @override
+  String get workoutMinutesSuffix => 'phút';
 
   @override
   String workoutSummary(String name, String met, int kcal) {

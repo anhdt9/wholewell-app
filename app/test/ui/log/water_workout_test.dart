@@ -109,7 +109,7 @@ void main() {
     });
   });
 
-  testWidgets('màn Ghi nước: lượng sai báo lỗi; lưu lỗi báo snack và ở lại', (tester) async {
+  testWidgets('màn Ghi nước: lượng sai báo lỗi; lưu lỗi hiện hộp thoại và giữ biểu mẫu', (tester) async {
     final repo = FakeJournalDayRepository();
     await pumpScreen(tester, WaterLogScreen(viewModel: _water(repo)));
     expect(find.text('Ghi nước'), findsOneWidget);
@@ -123,8 +123,36 @@ void main() {
     await tester.enterText(find.byType(TextField), '300');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
-    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+    expect(find.text('Chưa lưu được'), findsOneWidget);
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
     expect(find.text('Ghi nước'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '300');
+  });
+
+  testWidgets('màn Thêm buổi tập: chưa chọn thì báo; chọn trong màn tìm rồi Lưu (ui-dong-bo)', (tester) async {
+    final repo = FakeJournalDayRepository();
+    final target = testPack.activities.values.last;
+    await pumpScreen(tester, WorkoutLogScreen(viewModel: _workout(repo)));
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chọn một hoạt động.'), findsOneWidget);
+    expect(repo.writes, isEmpty);
+
+    await tester.tap(find.byType(SearchBar));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'không có hoạt động này');
+    await tester.pumpAndSettle();
+    expect(find.text('Không có hoạt động khớp.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, target.nameVi);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, target.nameVi).last);
+    await tester.pumpAndSettle();
+    expect(find.text('Chọn một hoạt động.'), findsNothing);
+
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(repo.writes.single, startsWith('workout:add:${target.code}:30.0@'));
   });
 
   testWidgets('màn Sửa buổi tập: xóa ngay không hỏi, đóng màn, Hoàn tác (ui-dong-bo)', (tester) async {
@@ -148,7 +176,9 @@ void main() {
     await expectA11yGuidelines(tester);
     expect(find.text('Sửa buổi tập'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Xóa khỏi nhật ký'));
+    await tester.scrollUntilVisible(find.text('Xóa khỏi nhật ký'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xóa khỏi nhật ký'));
     await tester.pumpAndSettle();
     expect(find.text('Xóa buổi tập?'), findsNothing);
     expect(repo.deleted, ['workout:3']);

@@ -360,6 +360,33 @@ class Gutter extends StatelessWidget {
       Padding(padding: EdgeInsets.fromLTRB(AppSpacing.lg, top, AppSpacing.lg, bottom), child: child);
 }
 
+/// Biểu mẫu đang ghi vào ngày khác hôm nay: một dòng nói ngày, kèm biểu tượng lịch.
+class LoggingDayNote extends StatelessWidget {
+  const LoggingDayNote(this.day, {super.key});
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Gutter(
+      bottom: AppSpacing.md,
+      child: Row(
+        children: [
+          Icon(Symbols.calendar_today, size: 18, color: color),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context).loggingForDay(day.day, day.month),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Nút chữ màu lỗi cho việc xóa ở cuối trang.
 class DestructiveButton extends StatelessWidget {
   const DestructiveButton({super.key, required this.label, required this.onPressed});

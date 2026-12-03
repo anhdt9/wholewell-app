@@ -215,7 +215,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             child: SearchViewBar(
               controller: _search,
               hint: l10n.addFoodSearchHint,
-              clearTooltip: l10n.addFoodClearSearch,
+              clearTooltip: l10n.searchClearTooltip,
               onQueryChanged: vm.search,
               onClose: _onSearchClosed,
               results: _searchResults,

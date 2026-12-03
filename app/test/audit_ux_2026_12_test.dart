@@ -201,9 +201,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Bánh quy'), findsOneWidget);
 
-      await tester.tap(find.byType(BackButton));
+      await closeDialog(tester);
       await tester.pumpAndSettle();
-      expect(find.text('Bỏ thay đổi?'), findsOneWidget, reason: 'nút ← trên thanh tiêu đề cũng hỏi');
+      expect(find.text('Bỏ thay đổi?'), findsOneWidget, reason: 'nút ✕ trên thanh tiêu đề cũng hỏi');
       await tester.tap(find.text('Bỏ thay đổi'));
       await tester.pumpAndSettle();
       expect(find.text('Bánh quy'), findsNothing);

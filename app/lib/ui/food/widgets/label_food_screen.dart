@@ -1,4 +1,4 @@
-/// Màn Nhập theo nhãn (theo `docs/design/food-library.md`).
+/// Màn Nhập theo nhãn: hộp thoại toàn màn hình (đặc tả ui-dong-bo, K3; theo `docs/design/food-library.md`).
 library;
 
 import 'dart:async';
@@ -7,15 +7,14 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:health_engine/health_engine.dart';
-import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
+import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/label_food_view_model.dart';
-import '../../core/unsaved_changes.dart';
 
 /// Một dòng vi chất trên form (trạng thái của form, không lưu ở ViewModel).
 class _MicroFormRow {
@@ -37,6 +36,12 @@ class _MicroFormRow {
     }
   }
 
+  void setFolateMode(LabelFolateMode mode) {
+    folateMode = mode;
+    unit = mode == LabelFolateMode.folateWithFolicAcid ? LabelUnit.ugDfe : LabelUnit.ug;
+    form = mode == LabelFolateMode.folicAcidOnly ? NutrientForm.folicAcid : NutrientForm.unknown;
+  }
+
   void dispose() {
     amount.dispose();
     secondaryFolicAcid.dispose();
@@ -54,7 +59,6 @@ class LabelFoodScreen extends StatefulWidget {
 
 class _LabelFoodScreenState extends State<LabelFoodScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _scroll = ScrollController();
 
   late final TextEditingController _name = TextEditingController(text: _vm.initialName ?? '');
   final _basisQty = TextEditingController(text: '100');
@@ -100,7 +104,6 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
 
   @override
   void dispose() {
-    _scroll.dispose();
     _name.dispose();
     _basisQty.dispose();
     _usedQty.dispose();
@@ -138,63 +141,10 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     return null;
   }
 
-  Future<void> _pickMicro() async {
-    final l10n = AppLocalizations.of(context);
-    final options = _vm.availableMicros({for (final m in _micros) m.nutrientId});
-    var filter = '';
-    final picked = await showAppModalSheet<String>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) {
-          final q = normalizeSearchAscii(filter);
-          final shown = [
-            for (final d in options)
-              if (q.isEmpty || normalizeSearchAscii(d.nameVi).contains(q)) d,
-          ];
-          return SizedBox(
-            height: MediaQuery.of(ctx).size.height * 0.65,
-            child: Column(
-              children: [
-                Text(l10n.labelPickNutrient, style: Theme.of(ctx).textTheme.titleMedium),
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: TextField(
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Symbols.search),
-                      hintText: l10n.labelSearchNutrient,
-                    ),
-                    onChanged: (v) => setSheet(() => filter = v),
-                  ),
-                ),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      for (final d in shown)
-                        ListTile(
-                          minTileHeight: 48,
-                          title: Text(d.nameVi),
-                          subtitle: d.group == 'mineral' ? Text(l10n.labelMineralHint) : null,
-                          onTap: () => Navigator.pop(ctx, d.id),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-    if (picked != null && mounted) {
-      setState(() => _micros.add(_MicroFormRow(picked, defaultUnit: _vm.defaultUnit(picked))));
-    }
-  }
-
   Future<void> _submit() async {
     final vm = _vm;
     if (vm.save.running) return;
-    if (!_formKey.currentState!.validate()) return;
-    final failedText = AppLocalizations.of(context).saveFailedSnack;
+    if (!validateAndReveal(_formKey)) return;
 
     final draft = LabelFoodDraft(
       name: _name.text.trim(),
@@ -238,10 +188,10 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     if (!mounted) return;
     final fb = switch (vm.save.result) {
       Ok<FoodLogFeedback>(:final value) => value,
-      _ => FoodLogFeedback(summary: TextSummary(failedText), failed: true),
+      _ => null,
     };
-    if (fb.failed) {
-      await presentFoodFeedback(context, feedback: fb, pack: vm.pack);
+    if (fb == null || fb.failed) {
+      await showFoodSaveFailed(context, fb);
       return;
     }
     unawaited(HapticFeedback.lightImpact());
@@ -253,6 +203,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(l10n.labelCheckUnits),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -260,155 +211,154 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
           children: [
             for (final w in warnings)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: Text(l10n.labelWarningLine(w.nutrientNameVi, fmt(w.displayAmount), unitLabel(w.displayUnit))),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(l10n.labelWarningBody),
           ],
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.labelRecheck)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.labelSaveAnyway)),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.labelSaveAnyway)),
         ],
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) => UnsavedChangesScope(
-    hasChanges: () => _hasUnsavedChanges,
-    busy: () => _vm.save.running,
-    child: ListenableBuilder(listenable: _changes, builder: (context, _) => _build(context)),
-  );
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: _changes, builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
-    final t = Theme.of(context).textTheme;
-    final title = vm.isToday ? l10n.labelTitle : l10n.labelTitleDay(vm.day.day, vm.day.month);
-    final saving = vm.save.running;
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
+    return FormDialog(
+      title: l10n.labelTitle,
+      onConfirm: _submit,
+      busy: vm.save.running,
+      hasChanges: () => _hasUnsavedChanges,
       body: Form(
         key: _formKey,
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                controller: _scroll,
-                padding: const EdgeInsets.all(16),
-                children: [
-                  TextFormField(
-                    controller: _name,
-                    decoration: InputDecoration(labelText: l10n.labelName),
-                    validator: (s) => (s == null || s.trim().isEmpty) ? l10n.labelNameRequired : null,
-                  ),
-                  const SizedBox(height: 12),
-                  SegmentedButton<Meal>(
-                    segments: enabledMealSegments(AppLocalizations.of(context), vm.dayTimes, alwaysInclude: vm.meal),
-                    selected: {vm.meal},
-                    onSelectionChanged: (s) => vm.setMeal(s.first),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(l10n.labelBasis, style: t.titleSmall),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _basisQty,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: const InputDecoration(),
-                          validator: _validatePos,
-                          onChanged: (v) {
-                            if (!_usedManuallyEdited) _usedQty.text = v;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          isExpanded: true,
-                          initialValue: _basisUnit,
-                          decoration: const InputDecoration(),
-                          items: [
-                            for (final u in LabelFoodViewModel.basisUnits) DropdownMenuItem(value: u, child: Text(u)),
-                          ],
-                          onChanged: (u) {
-                            if (u != null) setState(() => _basisUnit = u);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _usedQty,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: l10n.labelUsed, suffixText: _basisUnit),
-                    validator: _validatePos,
-                    onChanged: (_) => _usedManuallyEdited = true,
-                  ),
-                  const SizedBox(height: 16),
-                  _numField(_energy, l10n.labelEnergy, unit: 'kcal'),
-                  _numField(_protein, l10n.labelProtein, unit: 'g'),
-                  _numField(_fat, l10n.labelFat, unit: 'g'),
-                  _numField(_carb, l10n.labelCarb, unit: 'g'),
-                  _numField(_fiber, l10n.labelFiber, unit: 'g'),
-                  _numField(_totalSugar, l10n.labelTotalSugar, unit: 'g'),
-                  _numField(_addedSugar, l10n.labelAddedSugar, unit: 'g', helper: l10n.labelAddedSugarHelp),
-                  _numField(_sodium, l10n.labelSodium, unit: 'mg'),
-                  const SizedBox(height: 16),
-                  Text(l10n.labelOtherMicros, style: t.titleSmall),
-                  const SizedBox(height: 8),
-                  for (var i = 0; i < _micros.length; i++) _buildMicroCard(l10n, i, _micros[i]),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 48,
-                    child: OutlinedButton.icon(
-                      onPressed: _pickMicro,
-                      icon: const Icon(Symbols.add),
-                      label: Text(l10n.labelAddMicro),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: vm.saveForReuse,
-                    onChanged: (v) => vm.setSaveForReuse(v ?? false),
-                    title: Text(l10n.labelSaveForReuse),
-                  ),
-                ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!vm.isToday) LoggingDayNote(vm.day),
+              Gutter(
+                child: TextFormField(
+                  controller: _name,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(labelText: l10n.labelName),
+                  validator: (s) => (s == null || s.trim().isEmpty) ? l10n.labelNameRequired : null,
+                ),
               ),
-            ),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: FilledButton(
-                    onPressed: saving ? null : _submit,
-                    child: saving
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(l10n.saveAction),
+              Gutter(
+                top: AppSpacing.sm,
+                child: MealChips(
+                  selected: vm.meal,
+                  settings: vm.dayTimes,
+                  alwaysInclude: vm.meal,
+                  onSelected: vm.setMeal,
+                ),
+              ),
+              SectionHeader(l10n.labelBasis),
+              Gutter(
+                child: _pair(
+                  large,
+                  TextFormField(
+                    controller: _basisQty,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(labelText: l10n.labelBasisAmount),
+                    validator: _validatePos,
+                    onChanged: (v) {
+                      if (!_usedManuallyEdited) _usedQty.text = v;
+                    },
+                  ),
+                  DsDropdown<String>(
+                    label: l10n.unitFieldLabel,
+                    value: _basisUnit,
+                    entries: [for (final u in LabelFoodViewModel.basisUnits) (value: u, label: u)],
+                    onSelected: (u) => setState(() => _basisUnit = u),
                   ),
                 ),
               ),
-            ),
-          ],
+              Gutter(
+                top: AppSpacing.md,
+                child: TextFormField(
+                  controller: _usedQty,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(labelText: l10n.labelUsed, suffixText: _basisUnit),
+                  validator: _validatePos,
+                  onChanged: (_) => _usedManuallyEdited = true,
+                ),
+              ),
+              _numField(_energy, l10n.labelEnergy, unit: 'kcal'),
+              _numField(_protein, l10n.labelProtein, unit: 'g'),
+              _numField(_fat, l10n.labelFat, unit: 'g'),
+              _numField(_carb, l10n.labelCarb, unit: 'g'),
+              _numField(_fiber, l10n.labelFiber, unit: 'g'),
+              _numField(_totalSugar, l10n.labelTotalSugar, unit: 'g'),
+              _numField(_addedSugar, l10n.labelAddedSugar, unit: 'g', helper: l10n.labelAddedSugarHelp),
+              _numField(_sodium, l10n.labelSodium, unit: 'mg'),
+              SectionHeader(l10n.labelOtherMicros),
+              for (final row in _micros)
+                Gutter(key: ObjectKey(row), bottom: AppSpacing.md, child: _microCard(l10n, row, large)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SearchViewButton(
+                    hint: l10n.labelSearchNutrient,
+                    clearTooltip: l10n.searchClearTooltip,
+                    anchor: (context, open) => TextButton.icon(
+                      onPressed: open,
+                      icon: const Icon(Symbols.add),
+                      label: Text(l10n.labelAddMicro),
+                    ),
+                    results: _nutrientResults,
+                  ),
+                ),
+              ),
+              CheckboxListTile(
+                controlAffinity: ListTileControlAffinity.leading,
+                value: vm.saveForReuse,
+                onChanged: (v) => vm.setSaveForReuse(v ?? false),
+                title: Text(l10n.labelSaveForReuse),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
+  /// Hai ô cạnh nhau; chữ lớn thì xếp dọc.
+  Widget _pair(bool large, Widget first, Widget second) => large
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            first,
+            const SizedBox(height: AppSpacing.md),
+            second,
+          ],
+        )
+      : Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: first),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: second),
+          ],
+        );
+
   /// Đơn vị ở đuôi ô (luôn thấy, kể cả chữ 200%), nhãn ngắn; lời dẫn xuống dòng đủ (kiểm giao diện 03/12/2026: nhãn
   /// một dòng mất "(g)", lời dẫn dừng ở "(nhập …").
-  Widget _numField(TextEditingController ctrl, String label, {required String unit, String? helper}) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
+  Widget _numField(TextEditingController ctrl, String label, {required String unit, String? helper}) => Gutter(
+    top: AppSpacing.md,
     child: TextFormField(
       controller: ctrl,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -417,87 +367,97 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     ),
   );
 
-  Widget _buildMicroCard(AppLocalizations l10n, int index, _MicroFormRow row) {
+  /// Dòng của màn tìm vi chất: các chất chưa có trên form; chọn thì thêm thẻ chất.
+  List<Widget> _nutrientResults(BuildContext context, String query, VoidCallback close) {
+    final l10n = AppLocalizations.of(context);
+    final q = normalizeSearchAscii(query);
+    final shown = [
+      for (final d in _vm.availableMicros({for (final m in _micros) m.nutrientId}))
+        if (q.isEmpty || normalizeSearchAscii(d.nameVi).contains(q)) d,
+    ];
+    if (shown.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Text(l10n.labelNoNutrientMatch, textAlign: TextAlign.center),
+        ),
+      ];
+    }
+    return [
+      for (final d in shown)
+        ListTile(
+          title: Text(d.nameVi),
+          subtitle: d.group == 'mineral' ? Text(l10n.labelMineralHint) : null,
+          onTap: () {
+            close();
+            setState(() => _micros.add(_MicroFormRow(d.id, defaultUnit: _vm.defaultUnit(d.id))));
+          },
+        ),
+    ];
+  }
+
+  void _removeMicro(_MicroFormRow row) {
+    setState(() => _micros.remove(row));
+    // Hủy sau khung dựng này: các ô còn đang dùng bộ điều khiển tới khi gỡ.
+    WidgetsBinding.instance.addPostFrameCallback((_) => row.dispose());
+  }
+
+  Widget _microCard(AppLocalizations l10n, _MicroFormRow row, bool large) {
     final def = _vm.pack.nutrients[row.nutrientId]!;
     final isMineral = def.group == 'mineral';
-    final isFlagged = _flaggedNutrients.contains(row.nutrientId);
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+    return Card.outlined(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Expanded(
                   child: Text(
                     isMineral ? l10n.labelMineralName(def.nameVi) : def.nameVi,
-                    style: Theme.of(context).textTheme.titleSmall,
+                    style: theme.textTheme.titleSmall,
                   ),
                 ),
                 IconButton(
-                  onPressed: () {
-                    setState(() {
-                      _micros.removeAt(index).dispose();
-                    });
-                  },
+                  onPressed: () => _removeMicro(row),
                   icon: const Icon(Symbols.close),
                   tooltip: l10n.labelRemoveRow,
                 ),
               ],
             ),
+            const SizedBox(height: AppSpacing.xs),
             if (row.nutrientId == 'folate') ...[
-              const SizedBox(height: 6),
-              DropdownButtonFormField<LabelFolateMode>(
-                isExpanded: true,
-                initialValue: row.folateMode ?? LabelFolateMode.folateGeneral,
-                decoration: InputDecoration(labelText: l10n.labelFolateMode),
-                items: [
-                  DropdownMenuItem(value: LabelFolateMode.folicAcidOnly, child: Text(l10n.labelFolicAcid)),
-                  DropdownMenuItem(value: LabelFolateMode.folateWithFolicAcid, child: Text(l10n.labelFolateWithFolic)),
-                  DropdownMenuItem(value: LabelFolateMode.folateGeneral, child: Text(l10n.labelFolate)),
+              DsDropdown<LabelFolateMode>(
+                label: l10n.labelFolateMode,
+                value: row.folateMode ?? LabelFolateMode.folateGeneral,
+                entries: [
+                  (value: LabelFolateMode.folicAcidOnly, label: l10n.labelFolicAcid),
+                  (value: LabelFolateMode.folateWithFolicAcid, label: l10n.labelFolateWithFolic),
+                  (value: LabelFolateMode.folateGeneral, label: l10n.labelFolate),
                 ],
-                onChanged: (m) {
-                  if (m == null) return;
-                  setState(() {
-                    row.folateMode = m;
-                    if (m == LabelFolateMode.folicAcidOnly) {
-                      row.unit = LabelUnit.ug;
-                      row.form = NutrientForm.folicAcid;
-                    } else if (m == LabelFolateMode.folateWithFolicAcid) {
-                      row.unit = LabelUnit.ugDfe;
-                      row.form = NutrientForm.unknown;
-                    } else {
-                      row.unit = LabelUnit.ug;
-                      row.form = NutrientForm.unknown;
-                    }
-                  });
-                },
+                onSelected: (m) => setState(() => row.setFolateMode(m)),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.md),
             ],
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: row.amount,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      labelText: l10n.labelAmount,
-                      errorText: isFlagged ? l10n.labelCheckMgUg : null,
-                    ),
-                    validator: _validateNonNeg,
-                  ),
+            _pair(
+              large,
+              TextFormField(
+                controller: row.amount,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: l10n.labelAmount,
+                  errorText: _flaggedNutrients.contains(row.nutrientId) ? l10n.labelCheckMgUg : null,
                 ),
-                const SizedBox(width: 8),
-                Expanded(child: _unitSelector(l10n, row)),
-              ],
+                validator: _validateNonNeg,
+              ),
+              _unitSelector(l10n, row),
             ),
             if (row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateWithFolicAcid) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: row.secondaryFolicAcid,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -505,13 +465,13 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                 validator: _validateNonNeg,
               ),
             ],
-            if (_needsFormDropdown(row)) ...[const SizedBox(height: 8), _formSelector(l10n, row)],
+            if (_needsForm(row)) ...[const SizedBox(height: AppSpacing.md), _formSelector(l10n, row)],
             if (isMineral)
               Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
                 child: Text(
                   l10n.labelMineralHint,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
           ],
@@ -521,94 +481,71 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   }
 
   Widget _unitSelector(AppLocalizations l10n, _MicroFormRow row) {
-    const ug = DropdownMenuItem(value: LabelUnit.ug, child: Text('µg'));
-    const mg = DropdownMenuItem(value: LabelUnit.mg, child: Text('mg'));
-    const iu = DropdownMenuItem(value: LabelUnit.iu, child: Text('IU'));
-    final ugDfe = DropdownMenuItem(value: LabelUnit.ugDfe, child: Text(l10n.labelUgConverted));
-    final items = <DropdownMenuItem<LabelUnit>>[];
-    if (row.nutrientId == 'vitA' || row.nutrientId == 'vitD') {
-      items.addAll(const [ug, iu]);
-    } else if (row.nutrientId == 'vitE') {
-      items.addAll(const [mg, iu]);
-    } else if (row.nutrientId == 'folate') {
-      if (row.folateMode == LabelFolateMode.folicAcidOnly) {
-        items.add(ug);
-      } else if (row.folateMode == LabelFolateMode.folateWithFolicAcid) {
-        items.add(ugDfe);
-      } else {
-        items.addAll([DropdownMenuItem(value: LabelUnit.ug, child: Text(l10n.labelUgActual)), ugDfe]);
-      }
-    } else if (_vm.defaultUnit(row.nutrientId) == LabelUnit.ug) {
-      items.addAll(const [ug, mg]);
-    } else {
-      items.addAll(const [mg, ug]);
-    }
-    final allowed = _vm.convertibleUnits(row.nutrientId, [for (final i in items) i.value!]);
-    items.removeWhere((i) => !allowed.contains(i.value));
-    return DropdownButtonFormField<LabelUnit>(
-      isExpanded: true,
-      key: ValueKey('unit-${row.nutrientId}-${row.folateMode}-${row.unit}'),
-      initialValue: items.any((i) => i.value == row.unit) ? row.unit : items.first.value,
-      decoration: const InputDecoration(),
-      items: items,
-      onChanged: (u) {
-        if (u != null) {
-          setState(() {
-            row.unit = u;
-            if (row.nutrientId == 'vitE' && u == LabelUnit.iu && row.form == NutrientForm.syntheticMass) {
-              row.form = NutrientForm.synthetic2r;
-            }
-          });
-        }
+    final candidates = switch (row.nutrientId) {
+      'vitA' || 'vitD' => [LabelUnit.ug, LabelUnit.iu],
+      'vitE' => [LabelUnit.mg, LabelUnit.iu],
+      'folate' => switch (row.folateMode) {
+        LabelFolateMode.folicAcidOnly => [LabelUnit.ug],
+        LabelFolateMode.folateWithFolicAcid => [LabelUnit.ugDfe],
+        _ => [LabelUnit.ug, LabelUnit.ugDfe],
       },
+      _ when _vm.defaultUnit(row.nutrientId) == LabelUnit.ug => [LabelUnit.ug, LabelUnit.mg],
+      _ => [LabelUnit.mg, LabelUnit.ug],
+    };
+    final units = _vm.convertibleUnits(row.nutrientId, candidates);
+    final generalFolate = row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateGeneral;
+    String label(LabelUnit u) => switch (u) {
+      LabelUnit.ug => generalFolate ? l10n.labelUgActual : 'µg',
+      LabelUnit.mg => 'mg',
+      LabelUnit.iu => 'IU',
+      LabelUnit.ugDfe => l10n.labelUgConverted,
+      _ => u.name,
+    };
+    return DsDropdown<LabelUnit>(
+      label: l10n.unitFieldLabel,
+      value: units.contains(row.unit) ? row.unit : units.first,
+      entries: [for (final u in units) (value: u, label: label(u))],
+      onSelected: (u) => setState(() {
+        row.unit = u;
+        if (row.nutrientId == 'vitE' && u == LabelUnit.iu && row.form == NutrientForm.syntheticMass) {
+          row.form = NutrientForm.synthetic2r;
+        }
+      }),
     );
   }
 
-  bool _needsFormDropdown(_MicroFormRow row) =>
+  bool _needsForm(_MicroFormRow row) =>
       row.nutrientId == 'vitA' ||
       row.nutrientId == 'vitE' ||
       (row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateGeneral);
 
   Widget _formSelector(AppLocalizations l10n, _MicroFormRow row) {
-    DropdownMenuItem<String> item(String value, String label) => DropdownMenuItem(value: value, child: Text(label));
-    final items = <DropdownMenuItem<String>>[];
-    if (row.nutrientId == 'vitA') {
-      items.addAll([
-        item(NutrientForm.unknown, l10n.labelFormUnknown),
-        item(NutrientForm.retinol, l10n.labelRetinol),
-        item(NutrientForm.betaCarotene, l10n.labelBetaCarotene),
-      ]);
-    } else if (row.nutrientId == 'vitE') {
-      if (row.unit == LabelUnit.iu) {
-        items.addAll([
-          item(NutrientForm.unknown, l10n.labelFormUnknown),
-          item(NutrientForm.natural2r, l10n.labelNatural),
-          item(NutrientForm.synthetic2r, l10n.labelSynthetic),
-        ]);
-      } else {
-        items.addAll([
-          item(NutrientForm.unknown, l10n.labelFormUnknown),
-          item(NutrientForm.natural2r, l10n.labelNatural),
-          item(NutrientForm.synthetic2r, l10n.labelSyntheticPotency),
-          item(NutrientForm.syntheticMass, l10n.labelSyntheticMass),
-        ]);
-      }
-    } else if (row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateGeneral) {
-      items.addAll([
-        item(NutrientForm.unknown, l10n.labelSourceUnknown),
-        item(NutrientForm.folicAcid, l10n.labelSaysFolicAcid),
-      ]);
-    }
-
-    return DropdownButtonFormField<String>(
-      isExpanded: true,
-      key: ValueKey('form-${row.nutrientId}-${row.folateMode}-${row.unit}-${row.form}'),
-      initialValue: items.any((i) => i.value == row.form) ? row.form : items.first.value,
-      decoration: InputDecoration(labelText: l10n.labelForm),
-      items: items,
-      onChanged: (v) {
-        if (v != null) setState(() => row.form = v);
-      },
+    final entries = switch (row.nutrientId) {
+      'vitA' => [
+        (value: NutrientForm.unknown, label: l10n.labelFormUnknown),
+        (value: NutrientForm.retinol, label: l10n.labelRetinol),
+        (value: NutrientForm.betaCarotene, label: l10n.labelBetaCarotene),
+      ],
+      'vitE' => [
+        (value: NutrientForm.unknown, label: l10n.labelFormUnknown),
+        (value: NutrientForm.natural2r, label: l10n.labelNatural),
+        if (row.unit == LabelUnit.iu)
+          (value: NutrientForm.synthetic2r, label: l10n.labelSynthetic)
+        else ...[
+          (value: NutrientForm.synthetic2r, label: l10n.labelSyntheticPotency),
+          (value: NutrientForm.syntheticMass, label: l10n.labelSyntheticMass),
+        ],
+      ],
+      _ => [
+        (value: NutrientForm.unknown, label: l10n.labelSourceUnknown),
+        (value: NutrientForm.folicAcid, label: l10n.labelSaysFolicAcid),
+      ],
+    };
+    return DsDropdown<String>(
+      label: l10n.labelForm,
+      value: entries.any((e) => e.value == row.form) ? row.form : entries.first.value,
+      entries: entries,
+      onSelected: (v) => setState(() => row.form = v),
     );
   }
 }

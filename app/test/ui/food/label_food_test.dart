@@ -78,13 +78,13 @@ void main() {
     expect(find.widgetWithText(TextFormField, 'Bánh quy'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextFormField, 'Bánh quy'), '');
-    await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+    await tester.tap(find.widgetWithText(TextButton, 'Lưu'));
     await tester.pumpAndSettle();
     expect(find.text('Nhập tên món'), findsOneWidget);
     expect(food.calls, isEmpty);
 
     await tester.enterText(find.widgetWithText(TextFormField, 'Tên món'), 'Bánh');
-    await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+    await tester.tap(find.widgetWithText(TextButton, 'Lưu'));
     await tester.pumpAndSettle();
     expect(food.calls.single, startsWith('recordLabel:Bánh:100.0:0:false'));
   });

@@ -1357,11 +1357,11 @@ abstract class AppLocalizations {
   /// **'Tìm món'**
   String get addFoodSearchHint;
 
-  /// Ghi món: nút xóa ô tìm.
+  /// Màn tìm: nút xóa chữ đã gõ.
   ///
   /// In vi, this message translates to:
   /// **'Xóa tìm kiếm'**
-  String get addFoodClearSearch;
+  String get searchClearTooltip;
 
   /// Ghi món: chưa có món gần đây.
   ///
@@ -1585,12 +1585,6 @@ abstract class AppLocalizations {
   /// **'Nhập theo nhãn'**
   String get labelTitle;
 
-  /// Nhập theo nhãn: tiêu đề (ngày khác).
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập theo nhãn · {day}/{month}'**
-  String labelTitleDay(int day, int month);
-
   /// Nhập theo nhãn: lỗi ô số.
   ///
   /// In vi, this message translates to:
@@ -1603,17 +1597,17 @@ abstract class AppLocalizations {
   /// **'Nhập số > 0'**
   String get labelInvalidPos;
 
-  /// Nhập theo nhãn: sheet chọn chất.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chọn chất trên nhãn'**
-  String get labelPickNutrient;
-
   /// Nhập theo nhãn: ô tìm chất.
   ///
   /// In vi, this message translates to:
   /// **'Tìm vitamin, khoáng chất...'**
   String get labelSearchNutrient;
+
+  /// Nhập theo nhãn: tìm chất không có kết quả.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có chất khớp.'**
+  String get labelNoNutrientMatch;
 
   /// Nhập theo nhãn: khoáng chất.
   ///
@@ -1668,6 +1662,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Số trên nhãn tính cho'**
   String get labelBasis;
+
+  /// Nhập theo nhãn: ô lượng mà số trên nhãn tính cho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng'**
+  String get labelBasisAmount;
 
   /// Nhập theo nhãn: ô lượng đã dùng.
   ///
@@ -1738,7 +1738,7 @@ abstract class AppLocalizations {
   /// Nhập theo nhãn: nút.
   ///
   /// In vi, this message translates to:
-  /// **'Thêm vi chất trên nhãn'**
+  /// **'Thêm vi chất'**
   String get labelAddMicro;
 
   /// Nhập theo nhãn: ô chọn.
@@ -3091,11 +3091,11 @@ abstract class AppLocalizations {
   /// **'Sửa lần uống nước'**
   String get waterEditTitle;
 
-  /// Ghi nước: ngày đang xem không phải hôm nay.
+  /// Biểu mẫu ghi vào ngày đang xem không phải hôm nay.
   ///
   /// In vi, this message translates to:
   /// **'Đang ghi cho {day}/{month}'**
-  String waterLoggingFor(int day, int month);
+  String loggingForDay(int day, int month);
 
   /// Ghi nước: nhóm chọn nhanh.
   ///
@@ -3169,11 +3169,29 @@ abstract class AppLocalizations {
   /// **'Tìm hoạt động'**
   String get workoutSearch;
 
-  /// Thêm buổi tập: ô phút.
+  /// Thêm buổi tập: bấm Lưu khi chưa chọn hoạt động.
   ///
   /// In vi, this message translates to:
-  /// **'Phút'**
-  String get workoutMinutes;
+  /// **'Chọn một hoạt động.'**
+  String get workoutPickRequired;
+
+  /// Thêm buổi tập: tìm không có kết quả.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có hoạt động khớp.'**
+  String get workoutNoMatch;
+
+  /// Thêm buổi tập: ô thời lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời lượng'**
+  String get workoutDuration;
+
+  /// Thêm buổi tập: đuôi ô thời lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'phút'**
+  String get workoutMinutesSuffix;
 
   /// Thêm buổi tập: hoạt động đã chọn.
   ///

@@ -6,6 +6,7 @@ library;
 export 'src/data_viz.dart';
 export 'src/date_picker.dart';
 export 'src/dialog_scaffold.dart';
+export 'src/dropdown.dart';
 export 'src/ds_colors.dart';
 export 'src/fab_and_search.dart';
 export 'src/sheet.dart';

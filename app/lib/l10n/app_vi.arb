@@ -981,9 +981,9 @@
   "@addFoodSearchHint": {
     "description": "Ghi món: ô tìm."
   },
-  "addFoodClearSearch": "Xóa tìm kiếm",
-  "@addFoodClearSearch": {
-    "description": "Ghi món: nút xóa ô tìm."
+  "searchClearTooltip": "Xóa tìm kiếm",
+  "@searchClearTooltip": {
+    "description": "Màn tìm: nút xóa chữ đã gõ."
   },
   "addFoodEmptyHint": "Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.",
   "@addFoodEmptyHint": {
@@ -1217,18 +1217,6 @@
   "@labelTitle": {
     "description": "Nhập theo nhãn: tiêu đề (hôm nay)."
   },
-  "labelTitleDay": "Nhập theo nhãn · {day}/{month}",
-  "@labelTitleDay": {
-    "description": "Nhập theo nhãn: tiêu đề (ngày khác).",
-    "placeholders": {
-      "day": {
-        "type": "int"
-      },
-      "month": {
-        "type": "int"
-      }
-    }
-  },
   "labelInvalidNonNeg": "Nhập số ≥ 0",
   "@labelInvalidNonNeg": {
     "description": "Nhập theo nhãn: lỗi ô số."
@@ -1237,13 +1225,13 @@
   "@labelInvalidPos": {
     "description": "Nhập theo nhãn: lỗi ô số."
   },
-  "labelPickNutrient": "Chọn chất trên nhãn",
-  "@labelPickNutrient": {
-    "description": "Nhập theo nhãn: sheet chọn chất."
-  },
   "labelSearchNutrient": "Tìm vitamin, khoáng chất...",
   "@labelSearchNutrient": {
     "description": "Nhập theo nhãn: ô tìm chất."
+  },
+  "labelNoNutrientMatch": "Không có chất khớp.",
+  "@labelNoNutrientMatch": {
+    "description": "Nhập theo nhãn: tìm chất không có kết quả."
   },
   "labelMineralHint": "Nhập theo lượng nguyên tố ghi trên nhãn",
   "@labelMineralHint": {
@@ -1292,6 +1280,10 @@
   "@labelBasis": {
     "description": "Nhập theo nhãn: tiêu đề."
   },
+  "labelBasisAmount": "Lượng",
+  "@labelBasisAmount": {
+    "description": "Nhập theo nhãn: ô lượng mà số trên nhãn tính cho."
+  },
   "labelUsed": "Bạn đã dùng",
   "@labelUsed": {
     "description": "Nhập theo nhãn: ô lượng đã dùng."
@@ -1336,7 +1328,7 @@
   "@labelOtherMicros": {
     "description": "Nhập theo nhãn: tiêu đề."
   },
-  "labelAddMicro": "Thêm vi chất trên nhãn",
+  "labelAddMicro": "Thêm vi chất",
   "@labelAddMicro": {
     "description": "Nhập theo nhãn: nút."
   },
@@ -2518,9 +2510,9 @@
   "@waterEditTitle": {
     "description": "Sửa lần uống nước: tiêu đề."
   },
-  "waterLoggingFor": "Đang ghi cho {day}/{month}",
-  "@waterLoggingFor": {
-    "description": "Ghi nước: ngày đang xem không phải hôm nay.",
+  "loggingForDay": "Đang ghi cho {day}/{month}",
+  "@loggingForDay": {
+    "description": "Biểu mẫu ghi vào ngày đang xem không phải hôm nay.",
     "placeholders": {
       "day": {
         "type": "int"
@@ -2588,9 +2580,21 @@
   "@workoutSearch": {
     "description": "Thêm buổi tập: ô tìm."
   },
-  "workoutMinutes": "Phút",
-  "@workoutMinutes": {
-    "description": "Thêm buổi tập: ô phút."
+  "workoutPickRequired": "Chọn một hoạt động.",
+  "@workoutPickRequired": {
+    "description": "Thêm buổi tập: bấm Lưu khi chưa chọn hoạt động."
+  },
+  "workoutNoMatch": "Không có hoạt động khớp.",
+  "@workoutNoMatch": {
+    "description": "Thêm buổi tập: tìm không có kết quả."
+  },
+  "workoutDuration": "Thời lượng",
+  "@workoutDuration": {
+    "description": "Thêm buổi tập: ô thời lượng."
+  },
+  "workoutMinutesSuffix": "phút",
+  "@workoutMinutesSuffix": {
+    "description": "Thêm buổi tập: đuôi ô thời lượng."
   },
   "workoutSummary": "{name}: MET {met}, khoảng {kcal} kcal",
   "@workoutSummary": {

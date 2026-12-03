@@ -136,37 +136,32 @@ ProductSummary _summary(Product p) => ProductSummary(
 
 void main() {
   group('mục 1: màn Ghi nước', () {
-    Finder option(String label) =>
-        find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is Semantics)).first;
     bool isSelected(WidgetTester tester, String label) =>
-        find.descendant(of: option(label), matching: find.byIcon(Symbols.check)).evaluate().isNotEmpty;
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, label)).selected;
 
     for (final scale in [1.0, 2.0]) {
-      testWidgets('chữ ${scale == 1 ? '100' : '200'}%, 360 dp: Lưu ở đáy, ba ô bằng nhau thẳng lề, không tràn', (
-        tester,
-      ) async {
-        usePhoneViewport(tester, size: const Size(360, 740));
-        final state = await _makeState();
-        addTearDown(state.dispose);
-        await pumpApp(tester, state, testWaterLogScreen(state), textScale: scale);
-        expect(tester.takeException(), isNull);
+      testWidgets(
+        'chữ ${scale == 1 ? '100' : '200'}%, 360 dp: Lưu trên thanh, thẻ chọn nhanh một dòng, thẳng lề ô số',
+        (tester) async {
+          usePhoneViewport(tester, size: const Size(360, 740));
+          final state = await _makeState();
+          addTearDown(state.dispose);
+          await pumpApp(tester, state, testWaterLogScreen(state), textScale: scale);
+          expect(tester.takeException(), isNull);
 
-        final save = find.widgetWithText(FilledButton, 'Lưu');
-        expect(tester.getBottomLeft(save).dy, closeTo(740 - 16, 1));
-
-        final field = find.byType(TextField);
-        final rects = [
-          for (final l in ['150 ml', '250 ml', '500 ml']) tester.getRect(option(l)),
-        ];
-        expect(rects[0].width, closeTo(rects[1].width, 0.5));
-        expect(rects[1].width, closeTo(rects[2].width, 0.5));
-        expect(rects[0].height, greaterThanOrEqualTo(48));
-        expect(rects[0].left, closeTo(tester.getTopLeft(field).dx, 0.5));
-        expect(rects[2].right, closeTo(tester.getTopRight(field).dx, 0.5));
-      });
+          expect(tester.getCenter(find.widgetWithText(TextButton, 'Lưu')).dy, lessThan(100), reason: 'Lưu trên thanh');
+          expect(
+            tester.getTopLeft(find.widgetWithText(FilterChip, '150 ml')).dx,
+            closeTo(tester.getTopLeft(find.byType(TextField)).dx, 0.5),
+          );
+          for (final l in ['150 ml', '250 ml', '500 ml']) {
+            expect(tester.getSize(find.text(l)).height, lessThan(30 * scale), reason: 'nhãn "$l" một dòng');
+          }
+        },
+      );
     }
 
-    testWidgets('chọn ô rồi gõ số khác thì bỏ chọn ô; chọn lại ô thì xóa số khác', (tester) async {
+    testWidgets('chọn thẻ rồi gõ số khác thì bỏ chọn thẻ; chọn lại thẻ thì xóa số khác', (tester) async {
       usePhoneViewport(tester, size: const Size(360, 740));
       final state = await _makeState();
       addTearDown(state.dispose);

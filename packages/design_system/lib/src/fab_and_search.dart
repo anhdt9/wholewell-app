@@ -85,21 +85,7 @@ class SearchViewBar extends StatelessWidget {
     viewOnClose: onClose,
     // Nút quay lại mặc định của màn tìm thu vùng chạm còn 40 dp.
     viewLeading: const BackButton(),
-    viewTrailing: [
-      ValueListenableBuilder<TextEditingValue>(
-        valueListenable: controller,
-        builder: (context, value, _) => value.text.isEmpty
-            ? const SizedBox.shrink()
-            : IconButton(
-                tooltip: clearTooltip,
-                icon: const Icon(Symbols.close),
-                onPressed: () {
-                  controller.clear();
-                  onQueryChanged('');
-                },
-              ),
-      ),
-    ],
+    viewTrailing: [_ClearQueryButton(controller: controller, tooltip: clearTooltip, onCleared: onQueryChanged)],
     // Thanh tìm chỉ mở màn tìm: trình đọc màn hình đọc như một nút có tên.
     builder: (context, c) => ValueListenableBuilder<TextEditingValue>(
       valueListenable: c,
@@ -122,5 +108,78 @@ class SearchViewBar extends StatelessWidget {
     ),
     suggestionsBuilder: (_, _) => const [],
     viewBuilder: (_) => Builder(builder: results),
+  );
+}
+
+/// Mở màn tìm toàn màn hình (K7) từ một nút để chọn một mục trong danh sách có sẵn: ←, ô gõ tự bật bàn phím, ✕ xóa
+/// chữ; mỗi lần mở bắt đầu với ô trống. [anchor] dựng nút mở; [results] dựng các dòng theo chữ đang gõ, chọn xong
+/// thì gọi `close`.
+class SearchViewButton extends StatefulWidget {
+  const SearchViewButton({
+    super.key,
+    required this.hint,
+    required this.clearTooltip,
+    required this.anchor,
+    required this.results,
+  });
+
+  final String hint;
+  final String clearTooltip;
+  final Widget Function(BuildContext context, VoidCallback open) anchor;
+  final List<Widget> Function(BuildContext context, String query, VoidCallback close) results;
+
+  @override
+  State<SearchViewButton> createState() => _SearchViewButtonState();
+}
+
+class _SearchViewButtonState extends State<SearchViewButton> {
+  final _controller = SearchController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _open() {
+    _controller
+      ..clear()
+      ..openView();
+  }
+
+  @override
+  Widget build(BuildContext context) => SearchAnchor(
+    searchController: _controller,
+    isFullScreen: true,
+    enableTapHandling: false,
+    viewHintText: widget.hint,
+    viewLeading: const BackButton(),
+    viewTrailing: [_ClearQueryButton(controller: _controller, tooltip: widget.clearTooltip)],
+    builder: (context, _) => widget.anchor(context, _open),
+    suggestionsBuilder: (context, c) => widget.results(context, c.text, () => c.closeView(null)),
+  );
+}
+
+/// ✕ xóa chữ trong màn tìm; ô trống thì ẩn.
+class _ClearQueryButton extends StatelessWidget {
+  const _ClearQueryButton({required this.controller, required this.tooltip, this.onCleared});
+
+  final TextEditingController controller;
+  final String tooltip;
+  final ValueChanged<String>? onCleared;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<TextEditingValue>(
+    valueListenable: controller,
+    builder: (context, value, _) => value.text.isEmpty
+        ? const SizedBox.shrink()
+        : IconButton(
+            tooltip: tooltip,
+            icon: const Icon(Symbols.close),
+            onPressed: () {
+              controller.clear();
+              onCleared?.call('');
+            },
+          ),
   );
 }

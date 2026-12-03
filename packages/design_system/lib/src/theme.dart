@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
 
+/// Ô nhập viền của Material 3; lời dẫn và lỗi dài thì xuống dòng thay vì bị cắt (chữ lớn).
+const _inputTheme = InputDecorationThemeData(border: OutlineInputBorder(), helperMaxLines: 10, errorMaxLines: 5);
+
 /// Tạo [ThemeData] Material 3 cho chế độ [brightness] từ màu gốc [palette] của app (ADR 0001, PR 3b).
 ///
 /// Hình dạng, kích thước, kiểu chữ, màu của thành phần theo mặc định Material 3 (đặc tả ui-dong-bo): theme chỉ đặt
@@ -16,7 +19,9 @@ ThemeData buildAppTheme({
 }) => ThemeData(
   colorScheme: ColorScheme.fromSeed(seedColor: palette.seed, brightness: brightness),
   fontFamily: fontFamily,
-  inputDecorationTheme: const InputDecorationThemeData(border: OutlineInputBorder()),
+  inputDecorationTheme: _inputTheme,
+  // DropdownMenu không lấy kiểu ô nhập của theme: đặt riêng cùng kiểu.
+  dropdownMenuTheme: const DropdownMenuThemeData(inputDecorationTheme: _inputTheme),
   snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   // Bản tiến trình mới nhất của Material 3 (cập nhật 12/2023), cờ cũ của Flutter vẫn bật mặc định.
   // ignore: deprecated_member_use

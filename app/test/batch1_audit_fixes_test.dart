@@ -114,7 +114,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sửa buổi tập'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextField, 'Phút'), '45');
+    await tester.enterText(find.widgetWithText(TextField, 'Thời lượng'), '45');
     await tester.pump();
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();

@@ -81,6 +81,15 @@ class _BusyCover extends StatelessWidget {
   );
 }
 
+/// Kiểm biểu mẫu khi bấm nút xác nhận. Sai thì cuộn tới ô lỗi đầu tiên: nút nằm trên thanh nên ô lỗi có thể ngoài
+/// màn. Thân biểu mẫu phải dựng đủ mọi ô (không dùng danh sách dựng dần) để ô ngoài màn cũng được kiểm.
+bool validateAndReveal(GlobalKey<FormState> form) {
+  final invalid = form.currentState!.validateGranularly();
+  if (invalid.isEmpty) return true;
+  Scrollable.ensureVisible(invalid.first.context, alignment: 0.1, duration: Durations.medium2);
+  return false;
+}
+
 /// Lưu hỏng ở hộp thoại toàn màn hình: giữ nguyên biểu mẫu, báo bằng hộp thoại một nút "Đóng".
 Future<void> showSaveFailedDialog(BuildContext context, {String? title, String? message}) => showDialog<void>(
   context: context,

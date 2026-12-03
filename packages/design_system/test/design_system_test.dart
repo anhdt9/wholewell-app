@@ -271,6 +271,82 @@ void main() {
     });
   });
 
+  testWidgets('danh sách thả: chọn mục; mục hay nhãn đổi từ ngoài thì ô theo đúng', (tester) async {
+    _phone(tester);
+    var value = 'mg';
+    var longLabels = false;
+    late StateSetter rebuild;
+    await _pumpHome(
+      tester,
+      (context) => StatefulBuilder(
+        builder: (context, setState) {
+          rebuild = setState;
+          return DsDropdown<String>(
+            label: 'Đơn vị',
+            value: value,
+            entries: [(value: 'mg', label: 'mg'), (value: 'ug', label: longLabels ? 'µg (lượng thực tế)' : 'µg')],
+            onSelected: (v) => setState(() => value = v),
+          );
+        },
+      ),
+    );
+    String shown() => tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+    expect(shown(), 'mg');
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('µg').last);
+    await tester.pumpAndSettle();
+    expect((value, shown()), ('ug', 'µg'));
+    rebuild(() => longLabels = true);
+    await tester.pumpAndSettle();
+    expect(shown(), 'µg (lượng thực tế)');
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  });
+
+  testWidgets('nút mở màn tìm: lọc theo chữ gõ, chọn thì đóng, mở lại ô trống', (tester) async {
+    _phone(tester);
+    const items = ['Vitamin C', 'Vitamin E', 'Kẽm'];
+    String? picked;
+    await _pumpHome(
+      tester,
+      (context) => SearchViewButton(
+        hint: 'Tìm chất',
+        clearTooltip: 'Xóa chữ',
+        anchor: (context, open) => TextButton(onPressed: open, child: const Text('Thêm chất')),
+        results: (context, query, close) => [
+          for (final i in items)
+            if (i.toLowerCase().contains(query.toLowerCase()))
+              ListTile(
+                title: Text(i),
+                onTap: () {
+                  close();
+                  picked = i;
+                },
+              ),
+        ],
+      ),
+    );
+    await tester.tap(find.text('Thêm chất'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kẽm'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'vit');
+    await tester.pumpAndSettle();
+    expect(find.text('Kẽm'), findsNothing);
+    expect(find.byTooltip('Xóa chữ'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await tester.tap(find.text('Vitamin E'));
+    await tester.pumpAndSettle();
+    expect(picked, 'Vitamin E');
+    expect(find.text('Vitamin C'), findsNothing);
+
+    await tester.tap(find.text('Thêm chất'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kẽm'), findsOneWidget);
+    expect(find.byTooltip('Xóa chữ'), findsNothing);
+  });
+
   testWidgets('chọn ngày toàn màn hình: chọn trên lịch hoặc gõ rồi Lưu; ✕ trả null', (tester) async {
     _phone(tester);
     DateTime? picked;
