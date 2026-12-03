@@ -1,7 +1,7 @@
 # Đặc tả: Ghi nhanh lần uống bổ sung
 
-Trạng thái: Nháp
-Thiết kế UX: [docs/design/supplement-quick-log.md](../design/supplement-quick-log.md) (làm sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt
+Thiết kế UX: [docs/design/supplement-quick-log.md](../design/supplement-quick-log.md)
 Thứ tự MVP: mục 91 trong docs/status.md
 
 ## Mục tiêu

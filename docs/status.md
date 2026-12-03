@@ -560,7 +560,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Mục 4, chất thiếu số liệu:** `tools/food_coverage.py` tính chất có số liệu ở dưới 5% số món; `build_food_library.py --manifest-only` ghi `nutrientsWithoutFoodData` vào manifest (không dựng lại thư viện, SHA-256 không đổi); `check_food_library.py` đếm lại trong CI. App đọc qua `FoodDataCoverage`: Hôm nay hiện "Chưa có số liệu từ món ăn" khi tổng bằng 0 (lọc dưới mức bỏ qua), Chi tiết chất có dòng ghi chú.
     - Test `app/test/later_batch_1_test.dart`.
 
-91. **Ghi nhanh lần uống bổ sung** (nhánh `spec/supplement-quick-log`; [đặc tả](specs/supplement-quick-log.md): **nháp**, chờ chủ dự án duyệt): nút ghi nhanh trên từng sản phẩm ở màn chọn sản phẩm, ghi 1 khẩu phần vào giờ hiện tại trong 3 lần chạm (kiểm giao diện 03/12/2026; chủ dự án chọn cách A).
+91. **Ghi nhanh lần uống bổ sung** (nhánh `spec/supplement-quick-log`; [đặc tả](specs/supplement-quick-log.md) chủ dự án duyệt 03/12/2026; [thiết kế](design/supplement-quick-log.md): **nháp**, chờ duyệt): nút ghi nhanh trên từng sản phẩm ở màn chọn sản phẩm, ghi 1 khẩu phần vào giờ hiện tại trong 3 lần chạm (kiểm giao diện 03/12/2026; chủ dự án chọn cách A).
 
 ## Để sau MVP (giai đoạn 2)
 
