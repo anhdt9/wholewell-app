@@ -1,9 +1,37 @@
 // Chất vừa bị đánh dấu vượt giới hạn gần nhất (đặc tả ui-fixes-batch-1, mục 6).
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:wholewell/domain/latest_ul_crossing.dart';
+
+/// Cách cũ (gọi engine trên từng phần đầu danh sách), giữ làm bản đối chiếu cho cách tìm nhị phân (rà soát logic
+/// 03/12/2026, mục 9).
+UlFlag? _reference(ReferencePack pack, Profile profile, List<IntakeItem> dayItems, List<UlFlag> flags) {
+  if (flags.isEmpty) return null;
+  if (flags.length == 1) return flags.first;
+  final wanted = {for (final f in flags) f.nutrientId};
+  final sorted = [...dayItems]
+    ..sort((a, b) {
+      final ta = a.at;
+      final tb = b.at;
+      if (ta == null || tb == null) return (ta == null ? 0 : 1) - (tb == null ? 0 : 1);
+      return ta.compareTo(tb);
+    });
+  final firstIndex = <String, int>{};
+  for (var k = 1; k <= sorted.length && firstIndex.length < wanted.length; k++) {
+    for (final f in checkUlDay(pack, profile, sorted.sublist(0, k))) {
+      if (wanted.contains(f.nutrientId)) firstIndex.putIfAbsent(f.nutrientId, () => k);
+    }
+  }
+  int indexOf(UlFlag f) => firstIndex[f.nutrientId] ?? sorted.length + 1;
+  return flags.reduce((best, f) {
+    final c = indexOf(f).compareTo(indexOf(best));
+    if (c != 0) return c > 0 ? f : best;
+    return f.percentOver > best.percentOver ? f : best;
+  });
+}
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
@@ -49,5 +77,57 @@ void main() {
     ];
     final flags = checkUlDay(pack, profile, items);
     expect(latestUlCrossing(pack, profile, items, flags), same(flags.single));
+  });
+
+  /// Ngày có [n] mục: món nhỏ, vài lần uống bổ sung; [crossAtEnd]: hai chất cùng vượt ở mục cuối.
+  List<IntakeItem> day(Random r, int n, {bool crossAtEnd = false}) => [
+    for (var i = 0; i < n; i++)
+      IntakeItem(
+        label: 'Mục $i',
+        source: i.isEven ? IntakeSource.food : IntakeSource.supplement,
+        at: i % 17 == 0 ? null : DateTime(2026, 11, 30).add(Duration(minutes: r.nextInt(24 * 60))),
+        nutrients: {
+          'zinc': r.nextDouble() * (crossAtEnd ? 0.02 : 4),
+          'iron': r.nextDouble() * (crossAtEnd ? 0.02 : 4),
+          'vitC': r.nextDouble() * 20,
+        },
+      ),
+    if (crossAtEnd) dose('Cuối', 23, {'zinc': 60, 'iron': 60}),
+  ];
+
+  test('cùng kết quả với cách cũ trên dữ liệu ngẫu nhiên, kể cả hai chất cùng vượt ở một mục', () {
+    final r = Random(7);
+    var compared = 0;
+    for (var round = 0; round < 60; round++) {
+      final items = day(r, 5 + r.nextInt(60), crossAtEnd: round % 5 == 0);
+      final flags = checkUlDay(pack, profile, items);
+      if (flags.length < 2) continue;
+      compared++;
+      expect(
+        latestUlCrossing(pack, profile, items, flags)?.nutrientId,
+        _reference(pack, profile, items, flags)?.nutrientId,
+        reason: 'vòng $round',
+      );
+    }
+    expect(compared, greaterThan(10));
+  });
+
+  test('đo: 100, 500, 1.000 mục, hai chất cùng vượt ở mục cuối', () {
+    final r = Random(1);
+    for (final n in [100, 500, 1000]) {
+      final items = day(r, n, crossAtEnd: true);
+      final flags = checkUlDay(pack, profile, items);
+      expect(flags.length, greaterThanOrEqualTo(2));
+      final sw = Stopwatch()..start();
+      final fast = latestUlCrossing(pack, profile, items, flags);
+      final fastMs = sw.elapsedMilliseconds;
+      sw.reset();
+      final ref = _reference(pack, profile, items, flags);
+      final refMs = sw.elapsedMilliseconds;
+      expect(fast?.nutrientId, ref?.nutrientId);
+      // In số đo để so trước và sau (nghiệm thu mục 9), không phải log của app.
+      // ignore: avoid_print
+      print('latestUlCrossing $n mục: tìm nhị phân $fastMs ms, cách cũ $refMs ms');
+    }
   });
 }

@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/drive_service.dart';
 import 'package:wholewell/domain/models/pending_delete_outcome.dart';
-import 'package:wholewell/ui/backup/widgets/pending_drive_delete_card.dart';
+import 'package:wholewell/ui/common/pending_drive_delete_card.dart';
 
 import 'helpers/pump_app.dart';
 
