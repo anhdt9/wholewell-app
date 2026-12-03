@@ -232,7 +232,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tôi đã lưu mã này ở nơi an toàn.'));
       await tester.pump();
-      await tester.tap(find.text('Chọn nơi lưu tệp'));
+      await tester.tap(find.widgetWithText(TextButton, 'Tạo tệp'));
       await tester.pumpAndSettle();
       const msg = 'Nhật ký quá lớn để sao lưu vào một tệp. Dữ liệu trên máy vẫn nguyên.';
       expect(find.text(msg), findsOneWidget);

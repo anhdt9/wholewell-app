@@ -111,13 +111,16 @@ void main() {
       await tester.tap(find.text('Tạo tệp sao lưu'));
       await tester.pumpAndSettle();
 
-      // Nút lưu tắt khi chưa tick xác nhận đã lưu mã.
-      final saveBtn = find.widgetWithText(FilledButton, 'Chọn nơi lưu tệp');
-      expect(tester.widget<FilledButton>(saveBtn).onPressed, isNull);
+      // Nút trên thanh luôn bấm được: chưa đánh dấu đã lưu mã thì báo ngay dưới ô, không lưu tệp.
+      final saveBtn = find.widgetWithText(TextButton, 'Tạo tệp');
+      await tester.tap(saveBtn);
+      await tester.pumpAndSettle();
+      expect(find.text('Hãy lưu mã rồi đánh dấu ô này.'), findsOneWidget);
+      expect(files.savedFiles, isEmpty);
 
       await tester.tap(find.text('Tôi đã lưu mã này ở nơi an toàn.'));
       await tester.pumpAndSettle();
-      expect(tester.widget<FilledButton>(saveBtn).onPressed, isNotNull);
+      expect(find.text('Hãy lưu mã rồi đánh dấu ô này.'), findsNothing);
 
       await tester.tap(saveBtn);
       await tester.pump();
@@ -147,7 +150,7 @@ void main() {
 
       await tester.enterText(pwFields.at(1), 'matkhau123');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Chọn nơi lưu tệp'));
+      await tester.tap(find.widgetWithText(TextButton, 'Tạo tệp'));
       await tester.pump();
       await _drainUntil(tester, () => files.savedFiles.length >= 2);
 
@@ -210,7 +213,7 @@ void main() {
       // Thử mật khẩu sai.
       await tester.enterText(find.byType(TextField), 'sai-mat-khau');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Khôi phục'));
+      await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
       await _drainUntil(tester, () => find.text('Mã khôi phục không đúng hoặc tệp đã bị hỏng.').evaluate().isNotEmpty);
 
       expect(find.text('Mã khôi phục không đúng hoặc tệp đã bị hỏng.'), findsOneWidget);
@@ -219,7 +222,7 @@ void main() {
       // Nhập mật khẩu đúng -> vào thẳng Hôm nay & đồng bộ lại lịch nhắc.
       await tester.enterText(find.byType(TextField), 'mat-khau-bi-mat');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Khôi phục'));
+      await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
       await tester.pump();
       await _drainUntil(tester, () => dstState.status == DataStatus.ready);
 
@@ -272,7 +275,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'recover-err-99');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Khôi phục'));
+      await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
       await tester.pump();
       await _drainUntil(tester, () => errState.status == DataStatus.ready);
 
@@ -310,9 +313,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'future-pass');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Khôi phục'));
+      await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Khôi phục').last);
+      await tester.tap(
+        find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(TextButton, 'Khôi phục')),
+      );
       await _drainUntil(
         tester,
         () => find
@@ -398,6 +403,7 @@ void main() {
 
   group('Phần 7b: Sao lưu Google Drive (appDataFolder)', () {
     testWidgets('Kết nối Drive (đồng ý riêng), tải tối đa 3 bản và ngắt kết nối', (tester) async {
+      usePhoneViewport(tester, size: const Size(800, 1200));
       final dir = await makeTempDir('ww_drive_up_');
       final keys = FakeSecureKeyStore();
       final files = FakeBackupFileService();
@@ -465,7 +471,7 @@ void main() {
       await tester.enterText(pwFields.at(0), 'drive-secret-1');
       await tester.enterText(pwFields.at(1), 'drive-secret-1');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Tải bản sao lưu lên'));
+      await tester.tap(find.widgetWithText(TextButton, 'Tải lên'));
       await _drainUntil(tester, () async => await state.lastDriveBackupAt() != null);
 
       expect(await tester.runAsync(state.driveEnabled), isTrue);
@@ -484,11 +490,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Ngắt kết nối Google Drive (giữ bản trên Drive).
-      final disconnectBtn = find.text('Ngắt kết nối Google Drive');
+      final disconnectBtn = find.widgetWithText(TextButton, 'Ngắt kết nối');
       await tester.ensureVisible(disconnectBtn);
       await tester.tap(disconnectBtn);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Ngắt kết nối'));
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: disconnectBtn));
       await tester.pumpAndSettle();
       await _drainUntil(tester, () async => !await state.driveEnabled());
       expect(await tester.runAsync(state.driveEnabled), isFalse);
@@ -558,7 +564,7 @@ void main() {
 
       await tester.enterText(find.byType(TextField), 'cloud-restore-1');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Khôi phục'));
+      await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
       await _drainUntil(tester, () => dstState.status == DataStatus.ready);
 
       expect(dstState.status, DataStatus.ready);

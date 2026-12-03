@@ -44,35 +44,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Chưa xóa được bản trên Google Drive. Kiểm tra mạng hoặc thử lại.'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('Ngắt kết nối Google Drive'), 200);
-    await tester.tap(find.text('Ngắt kết nối Google Drive'));
+    final disconnect = find.widgetWithText(TextButton, 'Ngắt kết nối');
+    await tester.scrollUntilVisible(disconnect, 200);
+    await tester.tap(disconnect);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xóa cả bản sao lưu trên Google Drive'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Ngắt kết nối'));
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: disconnect));
     await tester.pumpAndSettle();
     expect(backup.calls.last, 'disconnectDrive:true');
     expect(find.text('Chưa xóa được bản trên Google Drive. App sẽ thử lại khi có mạng.'), findsWidgets);
   });
 
-  testWidgets('Tạo tệp sao lưu: hủy chọn nơi lưu và lỗi ghi hiện lời dưới nút', (tester) async {
+  testWidgets('Tạo tệp sao lưu: hủy chọn nơi lưu thì báo nhanh, lỗi ghi hiện hộp thoại', (tester) async {
     final backup = FakeBackupRepository()..createFileResult = const Result.ok(null);
-    // Dòng mã khôi phục (SelectableText cao 24 px) chưa đạt vùng chạm 48 px từ trước PR 6.2; sửa khi làm lại giao diện
-    // theo thiết kế, nên test này không kiểm trợ năng.
-    await pumpScreen(tester, CreateBackupScreen(viewModel: _vm(backup)), settle: false);
-    await tester.pumpAndSettle();
+    await pumpScreen(tester, CreateBackupScreen(viewModel: _vm(backup)));
     expect(find.text(backup.recoveryKey), findsOneWidget);
 
     await tester.tap(find.text('Tôi đã lưu mã này ở nơi an toàn.'));
     await tester.pump();
-    await tester.tap(find.text('Chọn nơi lưu tệp'));
+    final create = find.widgetWithText(TextButton, 'Tạo tệp');
+    await tester.tap(create);
     await tester.pumpAndSettle();
     expect(backup.calls.single, 'createFileBackup:${backup.recoveryKey}');
     expect(find.text('Chưa lưu được tệp sao lưu.'), findsOneWidget);
 
     backup.createFileResult = const Result.error(UnknownException('x', cause: 'Bad state: chưa mở'));
-    await tester.tap(find.text('Chọn nơi lưu tệp'));
+    await tester.tap(create);
     await tester.pumpAndSettle();
-    expect(find.text('Bad state: chưa mở'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Bad state: chưa mở')), findsOneWidget);
   });
 
   testWidgets('Khôi phục từ tệp: sai mã báo lỗi; lỗi đọc tệp báo lỗi; đã có dữ liệu thì hiện lưu ý', (tester) async {
@@ -87,7 +86,7 @@ void main() {
     expect(find.text('Tệp: a.wwbackup'), findsOneWidget);
     await tester.enterText(find.byType(TextField), ' sai ');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Khôi phục'));
+    await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
     await tester.pumpAndSettle();
     expect(backup.calls.last, 'restoreFromFile:4:sai');
     expect(find.text('Mã khôi phục không đúng hoặc tệp đã bị hỏng.'), findsOneWidget);

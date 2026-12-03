@@ -1,0 +1,231 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../common/common_widgets.dart';
+import '../../common/form_dialog.dart';
+
+enum BackupSecretMode { recoveryKey, customPassword }
+
+/// Hộp thoại toàn màn hình (K3) chọn mã khôi phục 24 ký tự hoặc mật khẩu tự đặt, dùng chung cho sao lưu tệp và Drive.
+///
+/// Nút trên thanh luôn bấm được: thiếu điều kiện thì báo ngay chỗ thiếu. [onSubmit] trả lời báo lỗi (hiện trong hộp
+/// thoại "Chưa lưu được"), hoặc null khi xong hay đã tự báo.
+class BackupSecretDialog extends StatefulWidget {
+  const BackupSecretDialog({
+    super.key,
+    required this.title,
+    required this.confirmLabel,
+    required this.busyMessage,
+    required this.recoveryKey,
+    this.noticeText,
+    required this.onSubmit,
+  });
+
+  final String title;
+  final String confirmLabel;
+  final String busyMessage;
+
+  /// Mã khôi phục do ViewModel tạo một lần cho màn.
+  final String recoveryKey;
+
+  /// null: lời nhắc mặc định về việc chỉ người dùng giữ khóa.
+  final String? noticeText;
+  final Future<String?> Function(String secret) onSubmit;
+
+  @override
+  State<BackupSecretDialog> createState() => _BackupSecretDialogState();
+}
+
+class _BackupSecretDialogState extends State<BackupSecretDialog> {
+  static const _minPassword = 8;
+
+  BackupSecretMode _mode = BackupSecretMode.recoveryKey;
+  bool _confirmedSaved = false;
+  final _passCtl = TextEditingController();
+  final _confirmCtl = TextEditingController();
+  bool _obscurePass = true;
+  bool _busy = false;
+
+  /// Đã bấm nút trên thanh: báo mọi chỗ còn thiếu, kể cả ô đang trống.
+  bool _submitted = false;
+
+  /// Các chỗ có thể còn thiếu, để cuộn tới.
+  final _savedKey = GlobalKey();
+  final _passKey = GlobalKey();
+  final _confirmKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _passCtl.dispose();
+    _confirmCtl.dispose();
+    super.dispose();
+  }
+
+  String? _passwordError(AppLocalizations l10n) {
+    final p = _passCtl.text;
+    return (p.isNotEmpty || _submitted) && p.length < _minPassword ? l10n.backupPasswordTooShort : null;
+  }
+
+  String? _confirmError(AppLocalizations l10n) {
+    final c = _confirmCtl.text;
+    return (c.isNotEmpty || _submitted) && c != _passCtl.text ? l10n.backupPasswordMismatch : null;
+  }
+
+  bool get _ready => switch (_mode) {
+    BackupSecretMode.recoveryKey => _confirmedSaved,
+    BackupSecretMode.customPassword => _passCtl.text.length >= _minPassword && _passCtl.text == _confirmCtl.text,
+  };
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    if (!_ready) {
+      setState(() => _submitted = true);
+      final missing = switch (_mode) {
+        BackupSecretMode.recoveryKey => _savedKey,
+        BackupSecretMode.customPassword => _passCtl.text.length < _minPassword ? _passKey : _confirmKey,
+      };
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final field = missing.currentContext;
+        if (field != null) Scrollable.ensureVisible(field, alignment: 0.1, duration: Durations.medium2);
+      });
+      return;
+    }
+    final secret = _mode == BackupSecretMode.recoveryKey ? widget.recoveryKey : _passCtl.text;
+    setState(() => _busy = true);
+    final error = await widget.onSubmit(secret);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (error != null) await showSaveFailedDialog(context, message: error);
+  }
+
+  Future<void> _copyKey() async {
+    final copied = AppLocalizations.of(context).backupKeyCopied;
+    await Clipboard.setData(ClipboardData(text: widget.recoveryKey));
+    if (!mounted) return;
+    AppFeedback.showSnack(context, copied);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FormDialog(
+      title: widget.title,
+      confirmLabel: widget.confirmLabel,
+      onConfirm: _submit,
+      busy: _busy,
+      busyMessage: widget.busyMessage,
+      // Đã gõ mật khẩu hay đã đánh dấu lưu mã khôi phục: đóng thì hỏi "Bỏ thay đổi?" (đặc tả audit-ux-2026-12, mục B).
+      hasChanges: () => _confirmedSaved || _passCtl.text.isNotEmpty || _confirmCtl.text.isNotEmpty,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Gutter(child: NoticeCard(message: widget.noticeText ?? l10n.backupSecretNotice)),
+            SectionHeader(l10n.backupProtectionHeader),
+            RadioGroup<BackupSecretMode>(
+              groupValue: _mode,
+              onChanged: (v) => setState(() {
+                _mode = v ?? _mode;
+                _submitted = false;
+              }),
+              child: Column(
+                children: [
+                  RadioListTile(value: BackupSecretMode.recoveryKey, title: Text(l10n.backupModeRecoveryKey)),
+                  RadioListTile(value: BackupSecretMode.customPassword, title: Text(l10n.backupModePassword)),
+                ],
+              ),
+            ),
+            ...switch (_mode) {
+              BackupSecretMode.recoveryKey => _recoveryKeyFields(context, l10n),
+              BackupSecretMode.customPassword => _passwordFields(l10n),
+            },
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _recoveryKeyFields(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final missing = _submitted && !_confirmedSaved;
+    return [
+      Gutter(
+        top: AppSpacing.sm,
+        child: Card.outlined(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Vùng nhấn giữ để chọn mã cao ít nhất 48 dp (kiểm giao diện 03/12/2026).
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+                  child: SelectableText(
+                    widget.recoveryKey,
+                    style: theme.textTheme.titleMedium?.copyWith(fontFamily: 'monospace'),
+                  ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    onPressed: _copyKey,
+                    icon: const Icon(Symbols.content_copy),
+                    label: Text(l10n.backupCopy),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      CheckboxListTile(
+        key: _savedKey,
+        controlAffinity: ListTileControlAffinity.leading,
+        isError: missing,
+        value: _confirmedSaved,
+        onChanged: (v) => setState(() => _confirmedSaved = v ?? false),
+        title: Text(l10n.backupKeySavedConfirm),
+        subtitle: missing
+            ? Text(l10n.backupKeyConfirmRequired, style: TextStyle(color: theme.colorScheme.error))
+            : null,
+      ),
+    ];
+  }
+
+  List<Widget> _passwordFields(AppLocalizations l10n) {
+    final passwordError = _passwordError(l10n);
+    return [
+      Gutter(
+        key: _passKey,
+        top: AppSpacing.lg,
+        child: TextField(
+          controller: _passCtl,
+          obscureText: _obscurePass,
+          decoration: InputDecoration(
+            labelText: l10n.backupPasswordLabel,
+            errorText: passwordError,
+            suffixIcon: IconButton(
+              tooltip: _obscurePass ? l10n.showAction : l10n.hideAction,
+              onPressed: () => setState(() => _obscurePass = !_obscurePass),
+              icon: Icon(_obscurePass ? Symbols.visibility : Symbols.visibility_off),
+            ),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+      ),
+      Gutter(
+        key: _confirmKey,
+        top: AppSpacing.lg,
+        child: TextField(
+          controller: _confirmCtl,
+          obscureText: _obscurePass,
+          decoration: InputDecoration(labelText: l10n.backupPasswordConfirmLabel, errorText: _confirmError(l10n)),
+          onChanged: (_) => setState(() {}),
+        ),
+      ),
+    ];
+  }
+}

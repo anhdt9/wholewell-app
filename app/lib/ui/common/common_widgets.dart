@@ -398,6 +398,23 @@ class YesNoField extends StatelessWidget {
   }
 }
 
+/// Dòng báo lỗi cho chỗ không phải ô nhập (nút chọn tệp, ô chọn, danh sách): như chữ lỗi dưới ô của M3, được trình
+/// đọc màn hình đọc ngay khi hiện.
+class FieldErrorText extends StatelessWidget {
+  const FieldErrorText(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Text(message, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+    );
+  }
+}
+
 /// Biểu mẫu đang ghi vào ngày khác hôm nay: một dòng nói ngày, kèm biểu tượng lịch.
 class LoggingDayNote extends StatelessWidget {
   const LoggingDayNote(this.day, {super.key});
@@ -433,12 +450,27 @@ class DestructiveButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
+  Widget build(BuildContext context) =>
+      StandaloneTextButton(label: label, onPressed: onPressed, color: Theme.of(context).colorScheme.error);
+}
+
+/// Nút chữ đứng riêng một dòng trong màn trải hết bề ngang, nhãn thẳng lề nội dung.
+class StandaloneTextButton extends StatelessWidget {
+  const StandaloneTextButton({super.key, required this.label, required this.onPressed, this.color});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  /// null: màu chữ của nút chữ.
+  final Color? color;
+
+  @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       child: TextButton(
-        style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+        style: color == null ? null : TextButton.styleFrom(foregroundColor: color),
         onPressed: onPressed,
         child: Text(label),
       ),

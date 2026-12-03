@@ -8,7 +8,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
-import 'package:wholewell/ui/backup/widgets/backup_secret_section.dart';
+import 'package:wholewell/ui/backup/widgets/backup_secret_dialog.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/wipe_confirm_dialog.dart';
 import 'package:wholewell/ui/onboarding/widgets/consent_view.dart';
@@ -210,15 +210,12 @@ void main() {
   testWidgets('mã khôi phục: vùng chọn cao ít nhất 48 dp', (tester) async {
     await pumpScreen(
       tester,
-      Scaffold(
-        body: SingleChildScrollView(
-          child: BackupSecretSection(
-            recoveryKey: 'S72U-6QAG-ME59-UVK8-ZTEA-8A5K',
-            primaryLabel: 'Tạo',
-            busyLabel: 'Đang tạo',
-            onSubmit: (_) async => null,
-          ),
-        ),
+      BackupSecretDialog(
+        title: 'Tạo tệp sao lưu',
+        confirmLabel: 'Tạo tệp',
+        busyMessage: 'Đang tạo',
+        recoveryKey: 'S72U-6QAG-ME59-UVK8-ZTEA-8A5K',
+        onSubmit: (_) async => null,
       ),
     );
     final area = find.ancestor(of: find.byType(SelectableText), matching: find.byType(ConstrainedBox)).first;

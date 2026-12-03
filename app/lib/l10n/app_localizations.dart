@@ -541,12 +541,6 @@ abstract class AppLocalizations {
   /// **'Khôi phục từ Drive'**
   String get backupRestoreDrive;
 
-  /// Màn Sao lưu: nút.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ngắt kết nối Google Drive'**
-  String get backupDisconnectDrive;
-
   /// Phần chọn khóa: lưu ý.
   ///
   /// In vi, this message translates to:
@@ -601,6 +595,12 @@ abstract class AppLocalizations {
   /// **'Tôi đã lưu mã này ở nơi an toàn.'**
   String get backupKeySavedConfirm;
 
+  /// Tạo bản sao lưu: bấm nút trên thanh khi chưa xác nhận đã lưu mã.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy lưu mã rồi đánh dấu ô này.'**
+  String get backupKeyConfirmRequired;
+
   /// Phần chọn khóa: ô nhập.
   ///
   /// In vi, this message translates to:
@@ -613,17 +613,11 @@ abstract class AppLocalizations {
   /// **'Nhập lại mật khẩu'**
   String get backupPasswordConfirmLabel;
 
-  /// Màn Tạo tệp sao lưu: tiêu đề.
+  /// Tạo tệp sao lưu: nút trên thanh.
   ///
   /// In vi, this message translates to:
-  /// **'Tạo tệp sao lưu mã hóa'**
-  String get backupCreateFileTitle;
-
-  /// Màn Tạo tệp sao lưu: nút.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chọn nơi lưu tệp'**
-  String get backupChooseLocation;
+  /// **'Tạo tệp'**
+  String get backupCreateConfirm;
 
   /// Màn Tạo tệp sao lưu: đang chạy.
   ///
@@ -673,6 +667,12 @@ abstract class AppLocalizations {
   /// **'Chưa khôi phục được dữ liệu. Thử lại.'**
   String get restoreFailed;
 
+  /// Khôi phục hỏng: tiêu đề hộp thoại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa khôi phục được'**
+  String get restoreFailedTitle;
+
   /// Khôi phục: không đọc được tệp.
   ///
   /// In vi, this message translates to:
@@ -715,6 +715,12 @@ abstract class AppLocalizations {
   /// **'Tệp: {name}'**
   String restoreFileName(String name);
 
+  /// Khôi phục từ tệp: bấm Khôi phục khi chưa chọn tệp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn tệp sao lưu.'**
+  String get restorePickFileRequired;
+
   /// Màn khôi phục từ tệp: nút.
   ///
   /// In vi, this message translates to:
@@ -726,6 +732,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mã khôi phục / mật khẩu'**
   String get restoreSecretLabel;
+
+  /// Khôi phục: ô mã còn trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã khôi phục hoặc mật khẩu.'**
+  String get restoreSecretRequired;
 
   /// Lưu ý khi đã có dữ liệu.
   ///
@@ -853,16 +865,10 @@ abstract class AppLocalizations {
   /// **'Giữ tối đa 3 bản gần nhất trên Drive. Khóa bản sao lưu chỉ bạn giữ; quên mã sẽ không mở lại được.'**
   String get driveBackupNotice;
 
-  /// Màn sao lưu Drive: tiêu đề.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sao lưu lên Google Drive'**
-  String get driveBackupTitle;
-
   /// Màn sao lưu Drive: nút.
   ///
   /// In vi, this message translates to:
-  /// **'Tải bản sao lưu lên'**
+  /// **'Tải lên'**
   String get driveUpload;
 
   /// Màn sao lưu Drive: đang chạy.
@@ -883,12 +889,6 @@ abstract class AppLocalizations {
   /// **'Đã sao lưu lên Google Drive.'**
   String get driveUploaded;
 
-  /// Màn khôi phục Drive: tiêu đề.
-  ///
-  /// In vi, this message translates to:
-  /// **'Khôi phục từ Google Drive'**
-  String get driveRestoreTitle;
-
   /// Màn khôi phục Drive: chưa đăng nhập.
   ///
   /// In vi, this message translates to:
@@ -900,6 +900,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đăng nhập Google'**
   String get driveSignIn;
+
+  /// Khôi phục từ Drive: bấm Khôi phục khi chưa đăng nhập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập Google để chọn bản sao lưu.'**
+  String get driveSignInRequired;
 
   /// Màn khôi phục Drive: nút.
   ///

@@ -988,6 +988,10 @@ Chỉ chữ thêm hoặc đổi; còn lại giữ nguyên `app_vi.arb`.
 | Nút đóng thông báo nhỏ, hộp thoại toàn màn hình | tooltip "Đóng" | |
 | Tiêu đề nhóm ở tab Tôi | Hồ sơ và lịch sinh hoạt · Nhắc giờ và hiển thị · Sao lưu · Thông tin | Hồ sơ & Lịch sinh hoạt · Nhắc giờ & Hiển thị · Sao lưu · Quyền riêng tư & Nguồn |
 | Giờ trong ngày ở bước xác nhận lần đầu: nút trên thanh | Tiếp tục | Xác nhận và tiếp tục (xuống dòng ở chữ 200%) |
+| Tạo bản sao lưu, bấm nút trên thanh khi chưa đánh dấu đã lưu mã | Hãy lưu mã rồi đánh dấu ô này. | (nút bị khóa) |
+| Khôi phục, bấm Khôi phục khi thiếu | Chưa chọn tệp sao lưu. · Nhập mã khôi phục hoặc mật khẩu. · Đăng nhập Google để chọn bản sao lưu. | (nút bị khóa) |
+| Hộp thoại khôi phục hỏng | Chưa khôi phục được · "Đóng" | (dòng chữ trên màn) |
+| Hủy chọn nơi lưu tệp sao lưu | thông báo nhỏ "Chưa lưu được tệp sao lưu." | (dòng chữ dưới nút) |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

@@ -267,9 +267,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupRestoreDrive => 'Khôi phục từ Drive';
 
   @override
-  String get backupDisconnectDrive => 'Ngắt kết nối Google Drive';
-
-  @override
   String get backupSecretNotice => 'Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp.';
 
   @override
@@ -297,16 +294,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupKeySavedConfirm => 'Tôi đã lưu mã này ở nơi an toàn.';
 
   @override
+  String get backupKeyConfirmRequired => 'Hãy lưu mã rồi đánh dấu ô này.';
+
+  @override
   String get backupPasswordLabel => 'Mật khẩu (tối thiểu 8 ký tự)';
 
   @override
   String get backupPasswordConfirmLabel => 'Nhập lại mật khẩu';
 
   @override
-  String get backupCreateFileTitle => 'Tạo tệp sao lưu mã hóa';
-
-  @override
-  String get backupChooseLocation => 'Chọn nơi lưu tệp';
+  String get backupCreateConfirm => 'Tạo tệp';
 
   @override
   String get backupEncrypting => 'Đang mã hóa bản sao lưu...';
@@ -334,6 +331,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get restoreFailed => 'Chưa khôi phục được dữ liệu. Thử lại.';
 
   @override
+  String get restoreFailedTitle => 'Chưa khôi phục được';
+
+  @override
   String get restoreFileReadFailed => 'Chưa đọc được tệp sao lưu.';
 
   @override
@@ -357,10 +357,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get restorePickFileRequired => 'Chưa chọn tệp sao lưu.';
+
+  @override
   String get restorePickFile => 'Chọn tệp sao lưu';
 
   @override
   String get restoreSecretLabel => 'Mã khôi phục / mật khẩu';
+
+  @override
+  String get restoreSecretRequired => 'Nhập mã khôi phục hoặc mật khẩu.';
 
   @override
   String get restoreReplaceNotice => 'Khôi phục sẽ thay dữ liệu hiện tại trên máy này.';
@@ -428,10 +434,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Giữ tối đa 3 bản gần nhất trên Drive. Khóa bản sao lưu chỉ bạn giữ; quên mã sẽ không mở lại được.';
 
   @override
-  String get driveBackupTitle => 'Sao lưu lên Google Drive';
-
-  @override
-  String get driveUpload => 'Tải bản sao lưu lên';
+  String get driveUpload => 'Tải lên';
 
   @override
   String get driveUploading => 'Đang mã hóa và tải lên Drive...';
@@ -443,13 +446,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get driveUploaded => 'Đã sao lưu lên Google Drive.';
 
   @override
-  String get driveRestoreTitle => 'Khôi phục từ Google Drive';
-
-  @override
   String get driveRestoreSignInHint => 'Đăng nhập tài khoản Google đã dùng để sao lưu dữ liệu.';
 
   @override
   String get driveSignIn => 'Đăng nhập Google';
+
+  @override
+  String get driveSignInRequired => 'Đăng nhập Google để chọn bản sao lưu.';
 
   @override
   String get driveSwitchAccount => 'Đổi tài khoản';
