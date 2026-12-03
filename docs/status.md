@@ -608,7 +608,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Thông báo "Đã xóa …" có Hoàn tác, tự đóng sau 3 giây; trình đọc màn hình bật thì không tự đóng.
       - Mục ẩn ngay qua `JournalDayRepository.deleteSoon`, xóa thật khi thông báo đóng hoặc khi app vào nền.
     - **T6, giờ mặc định:** ghi cho hôm nay mà bữa chính đã qua giờ bữa hơn 90 phút thì lấy giờ của bữa đó (`defaultAtFor`).
-    - **Phát hiện kèm, chưa sửa:** thông báo nhỏ có nút của Flutter bản này mặc định không tự đóng (`SnackBar.persist`). Vì vậy thông báo sau khi ghi (Hoàn tác, Sửa) đang ở lại tới khi người dùng đóng, không phải 7 giây như các thiết kế cũ ghi.
+    - **Phát hiện kèm, đã sửa (chủ dự án quyết 03/12/2026):** thông báo nhỏ có nút (Hoàn tác, Sửa) sau khi ghi món, lần uống, nước hay xóa tự đóng sau 3 giây (`actionSnackDuration`). Trình đọc màn hình đang bật thì ở lại tới khi đóng. Trước đây Flutter mặc định để thông báo có nút ở lại mãi (`SnackBar.persist`), không phải 7 giây như thiết kế cũ ghi. Test: `app/test/feedback_snack_test.dart`.
     - Test: `app/test/audit_decisions_2026_12_test.dart`, `packages/journal_db/test/entry_day_count_test.dart`, và các test cũ đổi theo cách xóa mới.
 
 ## Để sau MVP (giai đoạn 2)
