@@ -322,8 +322,12 @@ void main() {
       expect(find.text('90 mg'), findsOneWidget);
       expect(find.text('Thịt bò · 1 bát'), findsOneWidget);
       expect(find.text('thực phẩm'), findsOneWidget);
-      final card = find.ancestor(of: find.text('Kẽm 15'), matching: find.byType(SurfaceCard));
-      expect(find.descendant(of: card, matching: find.byType(Divider)), findsNothing);
+      // Danh sách đóng góp không kẻ đường giữa các nhóm.
+      final header = tester.getTopLeft(find.text('Đóng góp hôm nay')).dy;
+      expect(
+        find.byType(Divider).evaluate().where((e) => tester.getTopLeft(find.byWidget(e.widget)).dy > header),
+        isEmpty,
+      );
       expect(find.text('07:00 · 1 lần'), findsNothing);
 
       await tester.tap(find.text('Kẽm 15'));

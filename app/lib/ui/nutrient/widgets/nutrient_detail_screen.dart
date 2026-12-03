@@ -43,15 +43,14 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     final def = vm.def;
     final group = vm.group;
     final statusToday = vm.todayStatus;
+    // Thanh tiêu đề ngắn, cố định; tên chất ở thân (tên dài được xuống dòng).
+    final appBar = AppBar(title: Text(l10n.nutrientDetailTitle));
     if (!vm.loaded) {
-      return Scaffold(
-        appBar: AppBar(title: Text(def?.nameVi ?? l10n.nutrientDetailTitle)),
-        body: const Center(child: CircularProgressIndicator()),
-      );
+      return Scaffold(appBar: appBar, body: const DelayedProgress());
     }
     if (def == null || group == null || statusToday == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(def?.nameVi ?? l10n.nutrientDetailTitle)),
+        appBar: appBar,
         body: EmptyState(message: l10n.nutrientNoData),
       );
     }
@@ -71,185 +70,188 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     final groups = vm.contributionGroups;
 
     return Scaffold(
-      appBar: AppBar(title: Text(def.nameVi)),
+      appBar: appBar,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xxl),
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xxl),
         children: [
-          if (caution) ...[SafetyNote(message: l10n.cautionBanner), const SizedBox(height: AppSpacing.md)],
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<bool>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment<bool>(value: false, label: Text(l10n.nutrientModeToday)),
-                ButtonSegment<bool>(value: true, label: Text(l10n.nutrientMode7Days)),
-              ],
-              selected: {_sevenDayMode},
-              onSelectionChanged: (sel) => setState(() {
-                _sevenDayMode = sel.first;
-                _expanded.clear();
-              }),
+          if (caution)
+            Gutter(
+              bottom: AppSpacing.md,
+              child: SafetyNote(message: l10n.cautionBanner),
+            ),
+          Gutter(
+            child: Semantics(header: true, child: Text(def.nameVi, style: t.headlineSmall)),
+          ),
+          Gutter(
+            top: AppSpacing.md,
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment<bool>(value: false, label: Text(l10n.nutrientModeToday)),
+                  ButtonSegment<bool>(value: true, label: Text(l10n.nutrientMode7Days)),
+                ],
+                selected: {_sevenDayMode},
+                onSelectionChanged: (sel) => setState(() {
+                  _sevenDayMode = sel.first;
+                  _expanded.clear();
+                }),
+              ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          SurfaceCard(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _sevenDayMode
-                      ? l10n.nutrientAverage(vm.loggedDaysCount, _amt(activeStatus.totalAmount), u)
-                      : l10n.nutrientTotal(_amt(activeStatus.totalAmount), u),
-                  style: tabularNumberStyle(t.titleMedium),
-                ),
-                if (target != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    _targetLine(l10n, activeStatus, target, u, caution: caution),
-                    style: tabularNumberStyle(t.bodyMedium),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TwoSegmentProgressBar(
-                    foodAmount: foodAndFortified,
-                    supplementAmount: activeStatus.supplementAmount,
-                    targetAmount: target.value,
-                    overLimit: ulExceeded,
-                    semanticsLabel: l10n.nutrientProgressSemantics(
-                      def.nameVi,
-                      _amt(activeStatus.totalAmount),
-                      _amt(target.value),
-                      u,
-                    ),
-                  ),
-                  if (target.isEstimate) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(l10n.nutrientEstimateNote, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                  ],
-                ],
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.lg,
-                  runSpacing: AppSpacing.xs,
+          Gutter(
+            top: AppSpacing.lg,
+            child: Card.outlined(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _SourceDotLabel(color: ww.foodSource, text: l10n.nutrientFromFood(_amt(foodAndFortified), u)),
-                    _SourceDotLabel(
-                      color: ww.supplementSource,
-                      text: l10n.nutrientFromSupplement(_amt(activeStatus.supplementAmount), u),
+                    Text(
+                      _sevenDayMode
+                          ? l10n.nutrientAverage(vm.loggedDaysCount, _amt(activeStatus.totalAmount), u)
+                          : l10n.nutrientTotal(_amt(activeStatus.totalAmount), u),
+                      style: tabularNumberStyle(t.titleMedium),
                     ),
-                  ],
-                ),
-                const Divider(height: AppSpacing.xl),
-                Text(l10n.nutrientUlHeader, style: t.titleSmall),
-                const SizedBox(height: AppSpacing.xs),
-                if (activeStatus.ul != null) ...[
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
+                    if (target != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
-                        l10n.nutrientUlAmount(_amt(activeStatus.ulAmount), _amt(activeStatus.ul!), u),
-                        style: tabularNumberStyle(
-                          t.titleMedium?.copyWith(color: ulExceeded ? ww.onWarningContainer : cs.onSurface),
+                        _targetLine(l10n, activeStatus, target, u, caution: caution),
+                        style: tabularNumberStyle(t.bodyMedium),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      TwoSegmentProgressBar(
+                        foodAmount: foodAndFortified,
+                        supplementAmount: activeStatus.supplementAmount,
+                        targetAmount: target.value,
+                        overLimit: ulExceeded,
+                        semanticsLabel: l10n.nutrientProgressSemantics(
+                          def.nameVi,
+                          _amt(activeStatus.totalAmount),
+                          _amt(target.value),
+                          u,
                         ),
                       ),
-                      if (ulExceeded)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: ww.warningContainer,
-                            borderRadius: AppRadius.pillRadius,
-                            border: Border.all(color: ww.warning),
-                          ),
-                          child: Text(
-                            l10n.nutrientUlExceeded,
-                            style: t.labelSmall?.copyWith(color: ww.onWarningContainer, fontWeight: FontWeight.w600),
-                          ),
-                        ),
+                      if (target.isEstimate) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(l10n.nutrientEstimateNote, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                      ],
                     ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(_ulScopeDescription(l10n, def), style: t.bodySmall),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(l10n.nutrientNoMedicines, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                ] else
-                  Text(l10n.nutrientNoUl, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-              ],
+                    const SizedBox(height: AppSpacing.md),
+                    Wrap(
+                      spacing: AppSpacing.lg,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        _SourceDotLabel(color: ww.foodSource, text: l10n.nutrientFromFood(_amt(foodAndFortified), u)),
+                        _SourceDotLabel(
+                          color: ww.supplementSource,
+                          text: l10n.nutrientFromSupplement(_amt(activeStatus.supplementAmount), u),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: AppSpacing.xl),
+                    Text(l10n.nutrientUlHeader, style: t.titleSmall),
+                    const SizedBox(height: AppSpacing.xs),
+                    if (activeStatus.ul != null) ...[
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            l10n.nutrientUlAmount(_amt(activeStatus.ulAmount), _amt(activeStatus.ul!), u),
+                            style: tabularNumberStyle(
+                              t.titleMedium?.copyWith(color: ulExceeded ? ww.onWarningContainer : cs.onSurface),
+                            ),
+                          ),
+                          if (ulExceeded) StatusTag(l10n.nutrientUlExceeded, tone: NoticeTone.warning),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(_ulScopeDescription(l10n, def), style: t.bodySmall),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(l10n.nutrientNoMedicines, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                    ] else
+                      Text(l10n.nutrientNoUl, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                  ],
+                ),
+              ),
             ),
           ),
           // Thư viện món hầu như không có số liệu chất này (đặc tả later-batch-1, mục 4): ghi chú trung tính.
-          if (vm.lacksFoodData) ...[
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(Symbols.info, size: 16, color: cs.onSurfaceVariant),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    l10n.nutrientNoFoodDataNote(def.nameVi.toLowerCase()),
-                    style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          if (vm.lacksFoodData)
+            Gutter(
+              top: AppSpacing.md,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(Symbols.info, size: 16, color: cs.onSurfaceVariant),
                   ),
-                ),
-              ],
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      l10n.nutrientNoFoodDataNote(def.nameVi.toLowerCase()),
+                      style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
-          if (def.id == 'iron') ...[const SizedBox(height: AppSpacing.md), SafetyNote(message: l10n.nutrientIronNote)],
-          const SizedBox(height: AppSpacing.lg),
+          if (def.id == 'iron')
+            Gutter(
+              top: AppSpacing.md,
+              child: SafetyNote(message: l10n.nutrientIronNote),
+            ),
           if (!_sevenDayMode) ...[
-            Text(l10n.nutrientContribHeader, style: t.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
+            SectionHeader(l10n.nutrientContribHeader),
             if (groups.isEmpty)
-              SurfaceCard(
+              Gutter(
                 child: Text(
                   l10n.nutrientContribEmpty(def.nameVi),
                   style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                 ),
               )
             else
-              SurfaceCard(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
-                // Nhóm cách nhau 8 dp, không đường kẻ (đặc tả later-batch-1, mục 2).
-                child: Column(
-                  children: [
-                    for (var i = 0; i < groups.length; i++) ...[
-                      if (i > 0) const SizedBox(height: AppSpacing.sm),
-                      // Một lần (kể cả lần có nhiều dạng cùng chất): từng dòng như trước.
-                      if (groups[i].count == 1)
-                        for (final (j, line) in groups[i].lines.indexed) ...[
-                          if (j > 0) const SizedBox(height: AppSpacing.sm),
-                          _contributionTile(l10n, line, u, scopedUl: vm.hasScopedUl, t: t),
-                        ]
-                      else
-                        _groupTile(l10n, groups[i], u, scopedUl: vm.hasScopedUl, t: t, cs: cs),
-                    ],
-                  ],
-                ),
-              ),
+              // Nhóm cách nhau 8 dp, không đường kẻ (đặc tả later-batch-1, mục 2).
+              for (var i = 0; i < groups.length; i++) ...[
+                if (i > 0) const SizedBox(height: AppSpacing.sm),
+                // Một lần (kể cả lần có nhiều dạng cùng chất): từng dòng như trước.
+                if (groups[i].count == 1)
+                  for (final (j, line) in groups[i].lines.indexed) ...[
+                    if (j > 0) const SizedBox(height: AppSpacing.sm),
+                    _contributionTile(l10n, line, u, scopedUl: vm.hasScopedUl, t: t),
+                  ]
+                else
+                  _groupTile(l10n, groups[i], u, scopedUl: vm.hasScopedUl, t: t, cs: cs),
+              ],
           ] else ...[
-            Text(l10n.nutrient7DaysHeader, style: t.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
-            _SevenDayChartCard(
-              days: vm.sevenDays,
-              targetValue: target?.value,
-              caution: caution,
-              ulValue: activeStatus.ul,
-              unit: u,
-              format: _amt,
+            SectionHeader(l10n.nutrient7DaysHeader),
+            Gutter(
+              child: _SevenDayChartCard(
+                days: vm.sevenDays,
+                targetValue: target?.value,
+                caution: caution,
+                ulValue: activeStatus.ul,
+                unit: u,
+                format: _amt,
+              ),
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
-          Text(_groupDescription(l10n, group), style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-          const SizedBox(height: AppSpacing.xs),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () => context.pushOnce<void>(AppRoutes.sources()),
-              child: Text(l10n.nutrientSourcesLink),
+          Gutter(
+            top: AppSpacing.lg,
+            child: Text(_groupDescription(l10n, group), style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => context.pushOnce<void>(AppRoutes.sources()),
+                child: Text(l10n.nutrientSourcesLink),
+              ),
             ),
           ),
         ],
@@ -281,7 +283,6 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
       ),
     };
     return ListTile(
-      contentPadding: EdgeInsets.zero,
       title: Text(title),
       subtitle: Text(
         [detail, if (scopedUl) c.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl].join(' · '),
@@ -328,8 +329,6 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     final expandable = g.count > 1;
     final expanded = expandable && _expanded.contains(g.key);
     final header = ListTile(
-      contentPadding: EdgeInsets.zero,
-      minTileHeight: 48,
       title: Text(g.name ?? l10n.nutrientDoseDefaultName),
       subtitle: Text(
         [detail, if (scopedUl) g.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl].join(' · '),
@@ -350,17 +349,13 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (expandable)
-          // Material trong suốt: hiệu ứng chạm vẽ trên nền thẻ (thẻ có màu nền riêng).
-          Material(
-            type: MaterialType.transparency,
-            child: Semantics(expanded: expanded, onTapHint: l10n.nutrientGroupExpandHint, child: header),
-          )
+          Semantics(expanded: expanded, onTapHint: l10n.nutrientGroupExpandHint, child: header)
         else
           header,
         if (expanded)
           for (final o in g.occurrences)
             Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.lg, bottom: AppSpacing.xs),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.xxl, 0, AppSpacing.xl, AppSpacing.xs),
               child: Row(
                 children: [
                   Expanded(
@@ -459,7 +454,10 @@ class _SevenDayChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (days.isEmpty) {
-      return SurfaceCard(child: Text(l10n.nutrient7DaysEmpty));
+      return Card.outlined(
+        margin: EdgeInsets.zero,
+        child: Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Text(l10n.nutrient7DaysEmpty)),
+      );
     }
 
     final cs = Theme.of(context).colorScheme;
@@ -476,85 +474,88 @@ class _SevenDayChartCard extends StatelessWidget {
     ].fold<double>(0, math.max);
     final scaleMax = rawPeak <= 0 ? 1.0 : rawPeak * 1.15;
 
-    return SurfaceCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: 156,
-            child: CustomPaint(
-              painter: _SevenDayColumnsPainter(
-                amounts: [for (final v in values) v.amount],
-                scaleMax: scaleMax,
-                targetValue: targetValue,
-                ulValue: showUlLine ? ulValue : null,
-                pastBarColor: cs.primary.withValues(alpha: 0.40),
-                latestBarColor: cs.primary,
-                trackColor: ww.scheme.surfaceContainerHighest,
-                targetLineColor: cs.onSurfaceVariant.withValues(alpha: 0.65),
-                ulLineColor: ww.warning,
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 156,
+              child: CustomPaint(
+                painter: _SevenDayColumnsPainter(
+                  amounts: [for (final v in values) v.amount],
+                  scaleMax: scaleMax,
+                  targetValue: targetValue,
+                  ulValue: showUlLine ? ulValue : null,
+                  pastBarColor: cs.primary.withValues(alpha: 0.40),
+                  latestBarColor: cs.primary,
+                  trackColor: ww.scheme.surfaceContainerHighest,
+                  targetLineColor: cs.onSurfaceVariant.withValues(alpha: 0.65),
+                  ulLineColor: ww.warning,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              for (var i = 0; i < values.length; i++)
-                Expanded(
-                  child: Semantics(
-                    label: l10n.nutrientDaySemantics(
-                      values[i].day.day,
-                      values[i].day.month,
-                      format(values[i].amount),
-                      unit,
-                    ),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final style = tabularNumberStyle(
-                          t.labelSmall?.copyWith(
-                            fontWeight: i == values.length - 1 ? FontWeight.w600 : FontWeight.w400,
-                            color: i == values.length - 1 ? cs.onSurface : cs.onSurfaceVariant,
-                          ),
-                        );
-                        final full = l10n.nutrientDayLabel(values[i].day.day, values[i].day.month);
-                        final fullWidth = measureTextWidth(
-                          full,
-                          style,
-                          scaler: MediaQuery.textScalerOf(context),
-                          direction: Directionality.of(context),
-                        );
-                        // Chữ lớn không đủ chỗ cho "29/11" trên một dòng: ngày ở dòng trên, tháng ở dòng dưới, đọc đủ
-                        // từng cột (kiểm giao diện 03/12/2026: 7/7 nhãn bị rút thành "2…").
-                        final text = fullWidth <= constraints.maxWidth
-                            ? full
-                            : '${values[i].day.day}\n/${values[i].day.month}';
-                        return Text(text, textAlign: TextAlign.center, softWrap: false, style: style);
-                      },
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          if ((targetValue != null && targetValue! > 0) || showUlLine) ...[
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.lg,
-              runSpacing: AppSpacing.xs,
+            const SizedBox(height: AppSpacing.sm),
+            Row(
               children: [
-                if (targetValue != null && targetValue! > 0)
-                  _DashedLegendItem(
-                    color: cs.onSurfaceVariant.withValues(alpha: 0.7),
-                    text: caution
-                        ? l10n.nutrientTargetLegendCaution(format(targetValue!), unit)
-                        : l10n.nutrientTargetLegend(format(targetValue!), unit),
+                for (var i = 0; i < values.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      label: l10n.nutrientDaySemantics(
+                        values[i].day.day,
+                        values[i].day.month,
+                        format(values[i].amount),
+                        unit,
+                      ),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final style = tabularNumberStyle(
+                            t.labelSmall?.copyWith(
+                              fontWeight: i == values.length - 1 ? FontWeight.w600 : FontWeight.w400,
+                              color: i == values.length - 1 ? cs.onSurface : cs.onSurfaceVariant,
+                            ),
+                          );
+                          final full = l10n.nutrientDayLabel(values[i].day.day, values[i].day.month);
+                          final fullWidth = measureTextWidth(
+                            full,
+                            style,
+                            scaler: MediaQuery.textScalerOf(context),
+                            direction: Directionality.of(context),
+                          );
+                          // Chữ lớn không đủ chỗ cho "29/11" trên một dòng: ngày ở dòng trên, tháng ở dòng dưới, đọc đủ
+                          // từng cột (kiểm giao diện 03/12/2026: 7/7 nhãn bị rút thành "2…").
+                          final text = fullWidth <= constraints.maxWidth
+                              ? full
+                              : '${values[i].day.day}\n/${values[i].day.month}';
+                          return Text(text, textAlign: TextAlign.center, softWrap: false, style: style);
+                        },
+                      ),
+                    ),
                   ),
-                if (showUlLine)
-                  _DashedLegendItem(color: ww.warning, text: l10n.nutrientUlLegend(format(ulValue!), unit)),
               ],
             ),
+            if ((targetValue != null && targetValue! > 0) || showUlLine) ...[
+              const SizedBox(height: AppSpacing.md),
+              Wrap(
+                spacing: AppSpacing.lg,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  if (targetValue != null && targetValue! > 0)
+                    _DashedLegendItem(
+                      color: cs.onSurfaceVariant.withValues(alpha: 0.7),
+                      text: caution
+                          ? l10n.nutrientTargetLegendCaution(format(targetValue!), unit)
+                          : l10n.nutrientTargetLegend(format(targetValue!), unit),
+                    ),
+                  if (showUlLine)
+                    _DashedLegendItem(color: ww.warning, text: l10n.nutrientUlLegend(format(ulValue!), unit)),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
