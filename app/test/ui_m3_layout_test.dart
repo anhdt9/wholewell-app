@@ -15,9 +15,18 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/models/editable_ingredient.dart';
+import 'package:wholewell/domain/models/pending_delete_outcome.dart';
 import 'package:wholewell/routing/app_router.dart';
+import 'package:wholewell/ui/common/pending_drive_delete_card.dart';
 import 'package:wholewell/ui/me/widgets/display_settings_screen.dart';
+import 'package:wholewell/ui/onboarding/widgets/body_profile_screen.dart';
+import 'package:wholewell/ui/onboarding/widgets/consent_view.dart';
+import 'package:wholewell/ui/onboarding/widgets/eligibility_view.dart';
+import 'package:wholewell/ui/onboarding/widgets/not_eligible_view.dart';
+import 'package:wholewell/ui/onboarding/widgets/welcome_view.dart';
 import 'package:wholewell/ui/privacy_policy_screen.dart';
+import 'package:wholewell/ui/status/view_models/data_status_view_model.dart';
+import 'package:wholewell/ui/status/widgets/data_status_screen.dart';
 
 import 'helpers/golden.dart';
 import 'helpers/pump_app.dart';
@@ -91,6 +100,16 @@ Future<_Seeded> _seeded({bool drive = false}) async {
   );
 }
 
+DataStatusViewModel _statusViewModel(_Seeded s, DataStatus status) {
+  final vm = DataStatusViewModel(
+    status: status,
+    onboarding: s.state.onboardingRepository,
+    backup: s.state.backupRepository,
+  );
+  addTearDown(vm.dispose);
+  return vm;
+}
+
 /// Các route của màn (tab nằm ở màn gốc).
 List<String> _routes(int productId) => [
   AppRoutes.addFood,
@@ -123,6 +142,45 @@ Map<String, Widget Function(_Seeded s)> _pushed() => {
   'FoodPortionScreen': (s) =>
       testPortionScreen(s.state, custom: s.custom, initialMeal: Meal.snack, initialAt: s.state.atNow()),
   'ProductInfoScreen': (s) => testProductInfoScreen(s.state, name: 'Magie B6'),
+  'WelcomeView': (s) => WelcomeView(
+    onStart: () {},
+    onRestore: () {},
+    pendingDeleteCard: PendingDriveDeleteCard(
+      needsReauth: true,
+      wrongAccount: true,
+      onRetry: () async => PendingDeleteOutcome.failed,
+      onConfirm: (_) async => PendingDeleteOutcome.failed,
+      onDismiss: () async {},
+    ),
+  ),
+  'EligibilityView': (s) => EligibilityView(
+    stepLabel: '1/3',
+    title: null,
+    onBack: () {},
+    ageCtl: TextEditingController(text: '130'),
+    ageError: 'Nhập tuổi từ 1 đến 120.',
+    onAgeChanged: (_) {},
+    pregnantOrLactating: false,
+    onPregnantChanged: (_) {},
+    caution: null,
+    onCautionChanged: (_) {},
+    onContinue: null,
+  ),
+  'ConsentView': (s) => ConsentView(
+    stepLabel: '2/3',
+    title: null,
+    onBack: () {},
+    agreed: true,
+    onAgreedChanged: (_) {},
+    busy: false,
+    errorText: 'Chưa lưu được. Thử lại',
+    onAccept: () {},
+    onDecline: () {},
+  ),
+  'NotEligibleView': (s) => NotEligibleView(isUpgrade: true, busy: false, onBack: () {}, onWipeAll: () {}),
+  'OnboardingBodyProfileScreen': (s) => OnboardingBodyProfileScreen(viewModel: testOnboardingViewModel(s.state)),
+  'DataStatusScreen (không mở được)': (s) => DataStatusScreen(viewModel: _statusViewModel(s, DataStatus.cannotOpen)),
+  'DataStatusScreen (khóa kẹt)': (s) => DataStatusScreen(viewModel: _statusViewModel(s, DataStatus.keyStuck)),
   'EditScheduleScreen': (s) => testEditScheduleScreen(s.state, s.product),
   'ConfirmIngredientsScreen': (s) => testConfirmIngredientsScreen(s.state, [
     EditableIngredient(nutrientId: 'zinc', labelAmount: 15, labelUnit: LabelUnit.mg),

@@ -200,8 +200,8 @@ void main() {
       await pumpWholeWellApp(tester, dstState);
       await tester.pumpAndSettle();
 
-      expect(find.text('Khôi phục từ bản sao lưu'), findsOneWidget);
-      await tester.tap(find.text('Khôi phục từ bản sao lưu'));
+      expect(find.text('Khôi phục dữ liệu'), findsOneWidget);
+      await tester.tap(find.text('Khôi phục dữ liệu'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Từ tệp trên máy (.wwbackup)'));
       await tester.pumpAndSettle();
@@ -267,7 +267,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(DataStatusScreen), findsOneWidget);
-      await tester.tap(find.text('Khôi phục từ bản sao lưu'));
+      await tester.tap(find.text('Khôi phục dữ liệu'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Từ tệp trên máy (.wwbackup)'));
       await tester.pumpAndSettle();
@@ -551,7 +551,7 @@ void main() {
       await pumpWholeWellApp(tester, dstState);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Khôi phục từ bản sao lưu'));
+      await tester.tap(find.text('Khôi phục dữ liệu'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Từ Google Drive'));
       await tester.pumpAndSettle();

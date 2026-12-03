@@ -494,7 +494,8 @@ class BottomActions extends StatelessWidget {
   );
 }
 
-/// Khung chuẩn các bước thiết lập (`1/3`..`3/3`, nâng cấp): nút chính luôn thấy khi bàn phím mở.
+/// Khung chuẩn các bước thiết lập (`1/3`..`3/3`, nâng cấp): nút chính ghim đáy, luôn thấy khi bàn phím mở. [body] trải
+/// hết bề ngang (danh sách, ô chọn tràn lề); đoạn chữ và ô nhập tự đặt lề bằng [Gutter].
 class StepScaffold extends StatelessWidget {
   final String? stepLabel;
   final String? title;
@@ -505,6 +506,9 @@ class StepScaffold extends StatelessWidget {
   final bool busy;
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
+
+  /// Nút phụ là việc phá hủy (xóa dữ liệu): chữ màu lỗi.
+  final bool secondaryDestructive;
 
   const StepScaffold({
     super.key,
@@ -517,6 +521,7 @@ class StepScaffold extends StatelessWidget {
     this.busy = false,
     this.secondaryLabel,
     this.onSecondary,
+    this.secondaryDestructive = false,
   });
 
   static ({int current, int total})? _parseStepProgress(String? label) {
@@ -564,26 +569,27 @@ class StepScaffold extends StatelessWidget {
               ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xl),
+                padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xl),
                 child: body,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FilledButton(
-                    onPressed: busy ? null : onPrimary,
-                    child: busy ? ButtonSpinner(semanticsLabel: primaryLabel) : Text(primaryLabel),
+            BottomActions(
+              children: [
+                FilledButton(
+                  onPressed: busy ? null : onPrimary,
+                  child: busy ? ButtonSpinner(semanticsLabel: primaryLabel) : Text(primaryLabel),
+                ),
+                if (secondaryLabel != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  TextButton(
+                    style: secondaryDestructive
+                        ? TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error)
+                        : null,
+                    onPressed: busy ? null : onSecondary,
+                    child: Text(secondaryLabel!),
                   ),
-                  if (secondaryLabel != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    TextButton(onPressed: busy ? null : onSecondary, child: Text(secondaryLabel!)),
-                  ],
                 ],
-              ),
+              ],
             ),
           ],
         ),

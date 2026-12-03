@@ -24,7 +24,7 @@ void main() {
     final onboarding = FakeOnboardingRepository();
     await pumpScreen(tester, DataStatusScreen(viewModel: _vm(DataStatus.keyStuck, onboarding, canRestore: false)));
     expect(find.text('Chưa đọc được khóa dữ liệu trên máy này.'), findsOneWidget);
-    final restore = find.widgetWithText(FilledButton, 'Khôi phục từ bản sao lưu');
+    final restore = find.widgetWithText(FilledButton, 'Khôi phục dữ liệu');
     expect(tester.widget<FilledButton>(restore).onPressed, isNull);
 
     await tester.tap(find.text('Thử lại'));
@@ -37,9 +37,12 @@ void main() {
     await pumpScreen(tester, DataStatusScreen(viewModel: _vm(DataStatus.cannotOpen, onboarding)));
     expect(find.text('Không mở được dữ liệu đã lưu trên máy.'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Bắt đầu lại'));
+    await tester.tap(find.widgetWithText(TextButton, 'Bắt đầu lại'));
     await tester.pumpAndSettle();
-    final confirm = find.widgetWithText(TextButton, 'Bắt đầu lại');
+    final confirm = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.widgetWithText(TextButton, 'Bắt đầu lại'),
+    );
     expect(tester.widget<TextButton>(confirm).onPressed, isNull);
     await tester.enterText(find.byType(TextField), 'XÓA');
     await tester.pump();

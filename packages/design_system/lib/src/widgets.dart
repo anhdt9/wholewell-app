@@ -245,12 +245,22 @@ class EmptyState extends StatelessWidget {
 
 /// Lỗi tải: một câu và nút thử lại.
 class ErrorState extends StatelessWidget {
-  const ErrorState({super.key, this.title, required this.message, this.actionLabel, this.onAction});
+  const ErrorState({
+    super.key,
+    this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    this.actions = const [],
+  });
 
   final String? title;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Nút thêm bên dưới nút chính (vd. màn lỗi có cả khôi phục và bắt đầu lại; nút đang khóa vẫn hiện).
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) => _CenteredState(
@@ -258,7 +268,10 @@ class ErrorState extends StatelessWidget {
     iconColor: Theme.of(context).colorScheme.error,
     title: title,
     message: message,
-    actions: [if (onAction != null) FilledButton(onPressed: onAction, child: Text(actionLabel ?? 'Thử lại'))],
+    actions: [
+      if (onAction != null) FilledButton(onPressed: onAction, child: Text(actionLabel ?? 'Thử lại')),
+      ...actions,
+    ],
   );
 }
 

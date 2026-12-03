@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
+import '../../common/common_widgets.dart';
 import '../../common/restore_source_picker.dart';
 import '../../common/wipe_confirm_dialog.dart';
 import '../view_models/data_status_view_model.dart';
@@ -19,46 +20,43 @@ class DataStatusScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final vm = viewModel;
     final status = vm.status;
-    final restore = FilledButton.tonal(
-      onPressed: vm.canRestoreFromFile ? () => showRestoreSourcePicker(context, base: AppRoutes.status(status)) : null,
-      child: Text(l10n.restoreTitle),
-    );
-    final retry = ListenableBuilder(
+    final restoreRoute = vm.canRestoreFromFile
+        ? () => showRestoreSourcePicker(context, base: AppRoutes.status(status))
+        : null;
+    Widget retry() => ListenableBuilder(
       listenable: vm.retry,
       builder: (_, _) =>
           FilledButton(onPressed: vm.retry.running ? null : vm.retry.execute, child: Text(l10n.retryAction)),
     );
     final (String text, List<Widget> actions) = switch (status) {
       DataStatus.waitingForUnlock => (l10n.dataStatusWaitingForUnlock, const <Widget>[]),
-      DataStatus.keyStuck => (l10n.dataStatusKeyStuck, [retry, restore]),
+      DataStatus.keyStuck => (
+        l10n.dataStatusKeyStuck,
+        [retry(), FilledButton.tonal(onPressed: restoreRoute, child: Text(l10n.restoreDataAction))],
+      ),
       DataStatus.cannotOpen => (
         l10n.dataStatusCannotOpen,
-        [restore, OutlinedButton(onPressed: () => _confirmStartOver(context), child: Text(l10n.dataStatusStartOver))],
+        [
+          FilledButton(onPressed: restoreRoute, child: Text(l10n.restoreDataAction)),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+            onPressed: () => _confirmStartOver(context),
+            child: Text(l10n.dataStatusStartOver),
+          ),
+        ],
       ),
       DataStatus.installBroken => (l10n.dataStatusInstallBroken, const <Widget>[]),
       DataStatus.needsUpdate => (l10n.dataStatusNeedsUpdate, const <Widget>[]),
-      DataStatus.lowStorage => (l10n.dataStatusLowStorage, [retry]),
+      DataStatus.lowStorage => (l10n.dataStatusLowStorage, [retry()]),
       DataStatus.unsupportedPlatform => (l10n.dataStatusUnsupported, const <Widget>[]),
       _ => ('', const <Widget>[]),
     };
     return Scaffold(
       body: SafeArea(
-        // Cuộn khi màn thấp (chữ lớn, bàn phím của hộp thoại Bắt đầu lại; kiểm giao diện 03/12/2026).
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: status == DataStatus.loading
-                ? const _DelayedSpinner()
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(text, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
-                      for (final a in actions) ...[const SizedBox(height: 12), a],
-                    ],
-                  ),
-          ),
-        ),
+        child: status == DataStatus.loading
+            ? const Center(child: _DelayedSpinner())
+            // Cuộn khi màn thấp (chữ lớn, bàn phím của hộp thoại Bắt đầu lại; kiểm giao diện 03/12/2026).
+            : ErrorState(message: text, actions: actions),
       ),
     );
   }

@@ -101,7 +101,7 @@ void main() {
     addTearDown(vm.dispose);
     await pumpScreen(tester, DataStatusScreen(viewModel: vm), settle: false);
     await tester.pumpAndSettle();
-    final open = find.widgetWithText(OutlinedButton, 'Bắt đầu lại');
+    final open = find.widgetWithText(TextButton, 'Bắt đầu lại');
     await tester.ensureVisible(open);
     await tester.pumpAndSettle();
     await tester.tap(open);
@@ -112,7 +112,10 @@ void main() {
     await tester.ensureVisible(find.byType(TextField));
     await tester.enterText(find.byType(TextField), 'XÓA');
     await tester.pumpAndSettle();
-    final confirm = find.widgetWithText(TextButton, 'Bắt đầu lại');
+    final confirm = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.widgetWithText(TextButton, 'Bắt đầu lại'),
+    );
     await tester.tap(confirm);
     await tester.pumpAndSettle();
     expect(onboarding.calls, ['wipe']);

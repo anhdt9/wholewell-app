@@ -212,7 +212,8 @@ void main() {
     await pumpApp(tester, state, OnboardingFlow(viewModel: testOnboardingViewModel(state)));
 
     expect(find.byType(CustomPaint), findsWidgets);
-    expect(find.byType(SurfaceCard), findsOneWidget);
+    // Ba cam kết trong một thẻ viền, mỗi cam kết một dòng danh sách.
+    expect(find.descendant(of: find.byType(Card), matching: find.byType(ListTile)), findsNWidgets(3));
 
     await tester.tap(find.text('Bắt đầu'));
     await tester.pumpAndSettle();

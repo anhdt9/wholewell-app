@@ -55,9 +55,9 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      // Chào mừng: có nút Bắt đầu và Khôi phục từ bản sao lưu.
+      // Chào mừng: có nút Bắt đầu và Khôi phục dữ liệu.
       expect(find.text('WholeWell'), findsOneWidget);
-      expect(find.text('Khôi phục từ bản sao lưu'), findsOneWidget);
+      expect(find.text('Khôi phục dữ liệu'), findsOneWidget);
       await tester.tap(find.text('Bắt đầu'));
       await tester.pumpAndSettle();
 

@@ -104,26 +104,28 @@ class _OnboardingBodyProfileScreenState extends State<OnboardingBodyProfileScree
       busy: _saving,
       onPrimary: canSubmit ? _submit : null,
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BodyMetricsFields(
-            sex: _sex,
-            onSexChanged: (s) => setState(() => _sex = s),
-            heightCtl: _heightCtl,
-            weightCtl: _weightCtl,
-            heightCheck: _heightCheck,
-            weightCheck: _weightCheck,
-            level: _level,
-            onLevelChanged: (l) => setState(() => _level = l),
-            onChanged: _revalidate,
-            enabled: !_saving,
+          Gutter(
+            top: AppSpacing.sm,
+            child: BodyMetricsFields(
+              sex: _sex,
+              onSexChanged: (s) => setState(() => _sex = s),
+              heightCtl: _heightCtl,
+              weightCtl: _weightCtl,
+              heightCheck: _heightCheck,
+              weightCheck: _weightCheck,
+              level: _level,
+              onLevelChanged: (l) => setState(() => _level = l),
+              onChanged: _revalidate,
+              enabled: !_saving,
+            ),
           ),
-          const SizedBox(height: 12),
-          Text(l10n.onbCaloriesHint, style: Theme.of(context).textTheme.bodySmall),
-          if (_saveFailed) ...[
-            const SizedBox(height: 12),
-            Text(l10n.saveFailedSnack, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ],
+          Gutter(
+            top: AppSpacing.md,
+            child: Text(l10n.onbCaloriesHint, style: Theme.of(context).textTheme.bodySmall),
+          ),
+          if (_saveFailed) Gutter(top: AppSpacing.md, child: FieldErrorText(l10n.saveFailedSnack)),
         ],
       ),
     );

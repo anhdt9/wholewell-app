@@ -10,8 +10,6 @@ import 'package:material_ui/material_ui.dart';
 export 'package:design_system/design_system.dart';
 export 'package:material_symbols_icons/symbols.dart';
 
-export 'legacy.dart';
-
 /// Màu gốc của WholeWell: một hạt teal cho cả bảng Material 3; màu riêng cho nguồn, chuỗi dữ liệu và trạng thái.
 abstract final class WholeWellPalette {
   static const palette = DsPalette(

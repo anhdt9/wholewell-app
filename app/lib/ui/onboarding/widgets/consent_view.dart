@@ -34,21 +34,13 @@ class ConsentView extends StatelessWidget {
   void _showFullDetails(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     unawaited(
-      showAppModalSheet<void>(
+      showDsBottomSheet<void>(
         context: context,
-        // Cuộn trong chính bảng: chữ lớn vẫn đọc được tới câu cuối (kiểm giao diện 03/12/2026, luồng 2).
-        builder: (ctx) => SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xs, AppSpacing.xl, AppSpacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.onbConsentDetailsTitle, style: Theme.of(ctx).textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.md),
-              Text(l10n.onbConsentDetailsBody),
-            ],
-          ),
+        header: (ctx) => Gutter(
+          bottom: AppSpacing.md,
+          child: Text(l10n.onbConsentDetailsTitle, style: Theme.of(ctx).textTheme.titleLarge),
         ),
+        builder: (_) => Text(l10n.onbConsentDetailsBody),
       ),
     );
   }
@@ -57,6 +49,8 @@ class ConsentView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
+    final error = errorText;
+    const chevron = Icon(Symbols.chevron_right);
     return StepScaffold(
       stepLabel: stepLabel,
       title: title,
@@ -67,48 +61,38 @@ class ConsentView extends StatelessWidget {
       secondaryLabel: l10n.onbDecline,
       onSecondary: onDecline,
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.onbConsentHeader, style: t.titleLarge),
-          const SizedBox(height: 12),
-          Text(l10n.onbConsentIntro),
-          const SizedBox(height: 12),
-          Text(l10n.onbConsentPointEncrypted),
-          const SizedBox(height: 6),
-          Text(l10n.onbConsentPointNoShare),
-          const SizedBox(height: 6),
-          Text(l10n.onbConsentPointControl),
-          const SizedBox(height: 20),
+          Gutter(
+            top: AppSpacing.sm,
+            child: Text(l10n.onbConsentHeader, style: t.headlineSmall),
+          ),
+          Gutter(top: AppSpacing.md, child: Text(l10n.onbConsentIntro)),
+          Gutter(top: AppSpacing.md, child: Text(l10n.onbConsentPointEncrypted)),
+          Gutter(top: AppSpacing.sm, child: Text(l10n.onbConsentPointNoShare)),
+          Gutter(top: AppSpacing.sm, bottom: AppSpacing.md, child: Text(l10n.onbConsentPointControl)),
+          ListTile(
+            leading: const Icon(Symbols.description),
+            title: Text(l10n.onbReadFull),
+            trailing: chevron,
+            enabled: !busy,
+            onTap: () => _showFullDetails(context),
+          ),
+          ListTile(
+            leading: const Icon(Symbols.verified_user),
+            title: Text(l10n.onbPrivacyPolicy),
+            trailing: chevron,
+            enabled: !busy,
+            onTap: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
+          ),
           CheckboxListTile(
             value: agreed,
-            contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             title: Text(l10n.onbConsentAgree),
             onChanged: busy ? null : (v) => onAgreedChanged(v == true),
           ),
-          Wrap(
-            spacing: 8,
-            children: [
-              TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: busy ? null : () => _showFullDetails(context),
-                child: Text(l10n.onbReadFull),
-              ),
-              TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: busy
-                    ? null
-                    : () =>
-                          Navigator.of(context)
-                              .push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
-                child: Text(l10n.onbPrivacyPolicy),
-              ),
-            ],
-          ),
-          if (errorText != null) ...[
-            const SizedBox(height: 8),
-            Text(errorText!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ],
+          if (error != null) Gutter(top: AppSpacing.sm, child: FieldErrorText(error)),
         ],
       ),
     );

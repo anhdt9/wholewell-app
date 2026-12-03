@@ -133,48 +133,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(retried, isTrue);
     });
-
-    testWidgets('showAppModalSheet mở sheet bo góc 24 px và trả về kết quả', (tester) async {
-      String? picked;
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: buildWholeWellTheme(Brightness.light),
-          home: Scaffold(
-            body: Builder(
-              builder: (ctx) => Center(
-                child: FilledButton(
-                  onPressed: () async {
-                    picked = await showAppModalSheet<String>(
-                      context: ctx,
-                      builder: (sheetCtx) => Padding(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text('Nội dung sheet'),
-                            const SizedBox(height: AppSpacing.md),
-                            FilledButton(onPressed: () => Navigator.of(sheetCtx).pop('ok'), child: const Text('Chọn')),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                  child: const Text('Mở sheet'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Mở sheet'));
-      await tester.pumpAndSettle();
-      expect(find.text('Nội dung sheet'), findsOneWidget);
-
-      await tester.tap(find.text('Chọn'));
-      await tester.pumpAndSettle();
-      expect(picked, 'ok');
-    });
   });
 
   testWidgets('EnergyArcGauge vượt mục tiêu: có dòng "Hơn mục tiêu", tới mục tiêu thì không', (tester) async {
