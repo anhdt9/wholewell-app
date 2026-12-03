@@ -624,6 +624,20 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Giới hạn của lần thử:** bộ chọn tệp của máy ảo không chọn được tệp nên khôi phục chỉ thử trên máy tính; số đo khung hình trên máy ảo không dùng được (vẽ bằng GPU giả lập).
     - Test: `readableJsonChunks` trong `packages/journal_db/test/backup_test.dart`, `app/test/data/services/backup_file_service_test.dart`, `app/test/ui/common/short_day_test.dart`.
 
+96. **Sửa luồng ghi bổ sung theo rà soát logic 03/12/2026** (nhánh `fix/audit-logic-dose-flow`; [báo cáo](audit-logic-quality-2026-12-03.md) mục 1, 2, 5, 6, 7; sửa lỗi, không đổi giao diện):
+    - **Mục 1, sửa giữ lượng:**
+      - Sửa lần uống mà dòng chất chưa đổi (ô hiện số đã làm tròn) thì ghi lại đúng dòng đã lưu: lượng, đơn vị nhãn, dạng chất, nên cờ vượt giữ nguyên.
+      - Lần uống theo sản phẩm giữ đúng số khẩu phần và dòng chất khi không đổi ô khẩu phần.
+      - Dòng chất màn không hiện được giữ nguyên.
+    - **Mục 2, Hoàn tác sau khi sửa:** trả lần uống về bản chụp trước khi sửa (`doseSnapshot`, `restoreDose`): giờ, tên, khẩu phần, dòng chất, lần theo lịch, phần trừ từng hộp. Trước đây Hoàn tác xóa luôn lần uống. Ghi mới thì Hoàn tác vẫn xóa lần vừa ghi.
+    - **Mục 5, ba pha ghi:**
+      - Lỗi trước hoặc trong lúc ghi: báo "Chưa lưu được", ở lại màn, giữ nội dung.
+      - Đã ghi xong mà đọc báo cáo lỗi: vẫn trả lần đã ghi (không ghi lần hai), chỉ thiếu phần so cảnh báo.
+      - Sửa lần uống và gắn lại lần theo lịch nay trong một giao dịch.
+    - **Mục 6:** tính nguyên tử của ghi cả nhóm kiểm trên CSDL mã hóa thật: lần thứ hai lỗi thì cả nhóm quay lui, kho và lần theo lịch giữ nguyên, không phát thay đổi.
+    - **Mục 7:** một quy tắc trừ kho dùng chung `planStockDeduction` (`journal_db`) cho Drift, bản bộ nhớ và bước xem trước khi ghi cả nhóm.
+    - Test: `app/test/audit_logic_2026_12_test.dart`, `packages/journal_db/test/dose_snapshot_stock_plan_test.dart`.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

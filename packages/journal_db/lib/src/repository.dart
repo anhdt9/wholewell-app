@@ -11,6 +11,7 @@ import 'intake.dart';
 import 'journal_change.dart';
 import 'models.dart';
 import 'schema.dart';
+import 'stock_plan.dart';
 
 /// Phần lưu trữ mà trạng thái app dùng. Kho, lịch uống chỉ có ở bản CSDL
 /// (`DriftJournalRepository`); bản bộ nhớ dùng để test giao diện.
@@ -135,6 +136,13 @@ abstract interface class JournalRepository {
   Future<DoseResult> updateDose(UpdateDoseInput input);
   Future<void> moveDose(int id, DateTime at);
   Future<void> deleteDose(int id);
+
+  /// Bản chụp lần uống [id] trước khi sửa; null khi không còn.
+  Future<DoseSnapshot?> doseSnapshot(int id);
+
+  /// Trả lần uống về đúng [snapshot] trong một giao dịch: trả phần kho đang trừ rồi trừ lại đúng từng hộp như bản chụp,
+  /// thay giờ, tên, loại, khẩu phần, dòng chất, gắn lại lần theo lịch. Lỗi `StateError` khi lần uống không còn.
+  Future<void> restoreDose(DoseSnapshot snapshot);
   Future<List<DoseEntry>> dosesOn(String day);
   Future<List<DoseEntry>> dosesBetween(String fromDay, String toDay);
 
@@ -864,6 +872,7 @@ class InMemoryJournalRepository implements JournalRepository {
     _changed(JournalWrites.deleteBox);
   }
 
+  /// Trừ kho theo [planStockDeduction] (quy tắc dùng chung); null khi cần hỏi về hộp hết hạn (không trừ gì).
   ({List<BoxDeduction> deductions, double shortfall})? _planDeduction(
     int productId,
     double servings,
@@ -874,53 +883,25 @@ class InMemoryJournalRepository implements JournalRepository {
       (p) => p.id == productId,
       orElse: () => throw StateError('Không có sản phẩm $productId'),
     );
-    var need = servings * prod.unitsPerServing;
-    final month = monthKey(at);
-    final candidates =
-        [
-          for (final b in _boxes)
-            if (b.productId == productId && b.remaining > 0) b,
-        ]..sort((a, b) {
-          if (a.expiryMonth == null && b.expiryMonth == null) return a.id.compareTo(b.id);
-          if (a.expiryMonth == null) return 1;
-          if (b.expiryMonth == null) return -1;
-          final c = a.expiryMonth!.compareTo(b.expiryMonth!);
-          return c != 0 ? c : a.id.compareTo(b.id);
-        });
-    bool isExpired(StockBox b) => b.expiryMonth != null && b.expiryMonth!.compareTo(month) < 0;
-    final valid = [
-      for (final b in candidates)
-        if (!isExpired(b)) b,
-    ];
-    final old = [
-      for (final b in candidates)
-        if (isExpired(b)) b,
-    ];
-    final List<StockBox> use;
-    if (valid.isNotEmpty) {
-      use = valid;
-    } else if (old.isNotEmpty) {
-      switch (expiredChoice) {
-        case ExpiredBoxChoice.ask:
-          return null;
-        case ExpiredBoxChoice.deduct:
-          use = old;
-        case ExpiredBoxChoice.skip:
-          use = const [];
-      }
-    } else {
-      use = const [];
+    final plan = planStockDeduction(
+      boxes: [
+        for (final b in _boxes)
+          if (b.productId == productId) b,
+      ],
+      need: servings * prod.unitsPerServing,
+      at: at,
+      choice: expiredChoice,
+    );
+    switch (plan) {
+      case StockPlanNeedsChoice():
+        return null;
+      case StockPlanReady(:final deductions, :final shortfall):
+        final next = applyStockDeductions(_boxes, deductions);
+        _boxes
+          ..clear()
+          ..addAll(next);
+        return (deductions: deductions, shortfall: shortfall);
     }
-    final deductions = <BoxDeduction>[];
-    for (final b in use) {
-      if (need <= 0) break;
-      final take = b.remaining < need ? b.remaining : need;
-      final idx = _boxes.indexWhere((x) => x.id == b.id);
-      _boxes[idx] = StockBox(b.id, b.productId, b.remaining - take, b.expiryMonth);
-      deductions.add(BoxDeduction(b.id, take));
-      need -= take;
-    }
-    return (deductions: deductions, shortfall: need > 1e-9 ? need : 0.0);
   }
 
   void _restoreDeductions(List<BoxDeduction> deductions) {
@@ -1181,6 +1162,35 @@ class InMemoryJournalRepository implements JournalRepository {
       _occurrences.removeWhere((o) => o.doseEntryId == id);
       _changed(JournalWrites.dose);
     }
+  }
+
+  @override
+  Future<DoseSnapshot?> doseSnapshot(int id) async {
+    final d = _doses.where((x) => x.id == id).firstOrNull;
+    if (d == null) return null;
+    final o = _occurrences.where((x) => x.doseEntryId == id).firstOrNull;
+    return DoseSnapshot(d, o == null ? null : OccurrenceRef(o.scheduleId, o.day));
+  }
+
+  @override
+  Future<void> restoreDose(DoseSnapshot snapshot) async {
+    final e = snapshot.entry;
+    final idx = _doses.indexWhere((x) => x.id == e.id);
+    if (idx < 0) throw StateError('Không có lần uống ${e.id}');
+    _restoreDeductions(_doses[idx].deductions);
+    final next = applyStockDeductions(_boxes, e.deductions);
+    _boxes
+      ..clear()
+      ..addAll(next);
+    _doses[idx] = e;
+    _occurrences.removeWhere((o) => o.doseEntryId == e.id);
+    final o = snapshot.occurrence;
+    if (o != null) {
+      _occurrences
+        ..removeWhere((x) => x.scheduleId == o.scheduleId && x.day == o.day)
+        ..add(Occurrence(o.scheduleId, o.day, OccurrenceStatus.taken, e.id));
+    }
+    _changed(JournalWrites.restoreDose);
   }
 
   @override

@@ -111,4 +111,7 @@ abstract final class JournalWrites {
     JournalTables.boxes,
   };
   static const moveDose = {JournalTables.doseEntries, JournalTables.intakeLines};
+
+  /// Trả lần uống về bản chụp: như sửa, kèm gắn lại lần theo lịch.
+  static const restoreDose = {...updateDose, JournalTables.doseOccurrences};
 }
