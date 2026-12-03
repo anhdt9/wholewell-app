@@ -160,7 +160,8 @@ class _SearchViewButtonState extends State<SearchViewButton> {
   );
 }
 
-/// ✕ xóa chữ trong màn tìm; ô trống thì ẩn.
+/// ✕ xóa chữ trong màn tìm; ô trống thì ẩn. Thuộc vùng chạm của ô gõ để bàn phím giữ nguyên cả khi chạm bằng bút
+/// (mặc định Flutter bỏ focus khi bút hay chuột chạm ngoài ô gõ).
 class _ClearQueryButton extends StatelessWidget {
   const _ClearQueryButton({required this.controller, required this.tooltip, this.onCleared});
 
@@ -173,13 +174,15 @@ class _ClearQueryButton extends StatelessWidget {
     valueListenable: controller,
     builder: (context, value, _) => value.text.isEmpty
         ? const SizedBox.shrink()
-        : IconButton(
-            tooltip: tooltip,
-            icon: const Icon(Symbols.close),
-            onPressed: () {
-              controller.clear();
-              onCleared?.call('');
-            },
+        : TextFieldTapRegion(
+            child: IconButton(
+              tooltip: tooltip,
+              icon: const Icon(Symbols.close),
+              onPressed: () {
+                controller.clear();
+                onCleared?.call('');
+              },
+            ),
           ),
   );
 }

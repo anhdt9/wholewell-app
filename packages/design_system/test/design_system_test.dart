@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:design_system/design_system.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -345,6 +346,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kẽm'), findsOneWidget);
     expect(find.byTooltip('Xóa chữ'), findsNothing);
+  });
+
+  testWidgets('màn tìm: ✕ xóa chữ rồi vẫn giữ bàn phím để gõ tiếp', (tester) async {
+    _phone(tester);
+    final controller = SearchController();
+    addTearDown(controller.dispose);
+    final queries = <String>[];
+    await _pumpHome(
+      tester,
+      (context) => Column(
+        children: [
+          SearchViewBar(
+            controller: controller,
+            hint: 'Tìm món',
+            clearTooltip: 'Xóa chữ',
+            results: (_) => const SizedBox.shrink(),
+            onQueryChanged: queries.add,
+          ),
+          SearchViewButton(
+            hint: 'Tìm chất',
+            clearTooltip: 'Xóa chữ',
+            anchor: (context, open) => TextButton(onPressed: open, child: const Text('Thêm chất')),
+            results: (context, query, close) => const [],
+          ),
+        ],
+      ),
+    );
+
+    for (final opener in [find.byType(SearchBar), find.text('Thêm chất')]) {
+      // Bút S Pen (và công cụ bơm sự kiện) không phải "chạm": mặc định Flutter bỏ focus khi chúng chạm ngoài ô gõ.
+      for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.stylus, PointerDeviceKind.unknown]) {
+        await tester.tap(opener.first);
+        await tester.pumpAndSettle();
+        // Ô gõ của màn tìm nằm trên cùng.
+        final field = find.byType(EditableText).last;
+        await tester.enterText(field, 'com ga');
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Xóa chữ'), kind: kind);
+        await tester.pumpAndSettle();
+        expect(tester.widget<EditableText>(field).controller.text, '');
+        expect(tester.widget<EditableText>(field).focusNode.hasFocus, isTrue, reason: 'mất bàn phím: ${kind.name}');
+        expect(tester.testTextInput.isVisible, isTrue);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(queries.last, '');
   });
 
   testWidgets('chọn ngày toàn màn hình: chọn trên lịch hoặc gõ rồi Lưu; ✕ trả null', (tester) async {
