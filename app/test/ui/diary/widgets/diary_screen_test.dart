@@ -26,9 +26,9 @@ void main() {
       pack: testPack,
     );
     addTearDown(vm.dispose);
-    // Màn đang có một ngoại lệ trợ năng đã ghi (DiaryScreen: labeledTapTarget), nên không kiểm ở đây.
     await pumpScreen(tester, Scaffold(body: DiaryScreen(viewModel: vm)), settle: false);
     await tester.pumpAndSettle();
+    await expectA11yGuidelines(tester);
 
     expect(find.text('Chưa có món nào.'), findsOneWidget);
     expect(find.text('Kẽm 1'), findsOneWidget);
@@ -48,7 +48,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kẽm 1'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Nước'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Nước'));
     await tester.pumpAndSettle();
     expect(find.text('Kẽm 1'), findsNothing);
     expect(find.text('250 ml'), findsOneWidget);
@@ -56,5 +56,25 @@ void main() {
     journal.setWater(_day, const []);
     await tester.pump();
     expect(find.text('Chưa ghi nước trong ngày này.'), findsOneWidget);
+  });
+
+  testWidgets('cả ngày chưa ghi: một câu và nút Ghi mở bảng Ghi (ui-dong-bo)', (tester) async {
+    final vm = DiaryViewModel(
+      viewedDay: InMemoryViewedDayRepository(initialDay: _day),
+      journalDay: FakeJournalDayRepository(),
+      settings: FakeSettingsRepository(),
+      food: FakeFoodRepository(),
+      pack: testPack,
+    );
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, Scaffold(body: DiaryScreen(viewModel: vm)), settle: false);
+    await tester.pumpAndSettle();
+    await expectA11yGuidelines(tester);
+
+    expect(find.text('Chưa ghi gì trong ngày này.'), findsOneWidget);
+    expect(find.text('Chưa có.'), findsNothing, reason: 'không liệt kê từng nhóm trống');
+    await tester.tap(find.widgetWithText(FilledButton, 'Ghi'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ghi cho '), findsOneWidget, reason: 'mở bảng Ghi');
   });
 }

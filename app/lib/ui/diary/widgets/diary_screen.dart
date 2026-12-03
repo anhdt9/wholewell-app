@@ -9,6 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../../domain/models/food_log_feedback.dart';
 import '../../common/common_widgets.dart';
+import '../../common/log_sheet.dart';
 import '../../core/activity_icon.dart';
 import '../../common/food_feedback_sheet.dart';
 import '../../food/widgets/edit_food_screen.dart';
@@ -96,22 +97,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
     };
     final qty = fmt(f.portionQty);
     return l10n.diaryFoodSubtitle(portionQtyText(qty, f.portionUnit), f.portionUnit, l10n.mealInSentence(slot));
-  }
-
-  Widget _groupedCard(BuildContext context, List<Widget> children) {
-    final ww = context.wwColors;
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: ww.scheme.outlineVariant.withValues(alpha: 0.5)),
-            children[i],
-          ],
-        ],
-      ),
-    );
   }
 
   @override
@@ -220,15 +205,16 @@ class _DiaryScreenState extends State<DiaryScreen> {
         ],
     };
 
-    // Chip lọc một hàng cuộn ngang; nút sắp xếp đứng yên ở lề phải (đặc tả diary-sort).
+    // Thẻ lọc một hàng cuộn ngang; nút sắp xếp đứng yên ở lề phải (đặc tả diary-sort).
     final filterRow = Row(
       children: [
         Expanded(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.only(left: AppSpacing.lg),
             child: Row(
               children: [
-                for (final item in [
+                for (final (filter, label) in [
                   (_DiaryFilter.all, l10n.diaryFilterAll),
                   (_DiaryFilter.food, l10n.diaryFood),
                   (_DiaryFilter.supplement, l10n.diarySupplement),
@@ -237,129 +223,105 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 ])
                   Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.sm),
-                    child: ChoiceChip(
-                      label: Text(item.$2),
-                      selected: _filter == item.$1,
-                      materialTapTargetSize: MaterialTapTargetSize.padded,
-                      onSelected: (_) => setState(() => _filter = item.$1),
+                    child: FilterChip(
+                      label: Text(label),
+                      selected: _filter == filter,
+                      onSelected: (_) => setState(() => _filter = filter),
                     ),
                   ),
               ],
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.xs),
-        // Nút bật/tắt hai trạng thái, chạm là đổi; không menu (chủ dự án góp ý 01/12/2026). Bật (theo giờ): nền màu nhấn.
-        IconButton(
+        // Nút bật/tắt hai trạng thái, chạm là đổi; không menu (chủ dự án góp ý 01/12/2026).
+        IconButton.filledTonal(
           tooltip: byTime ? l10n.diarySortTimeOn : l10n.diarySortTimeOff,
           isSelected: byTime,
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          style: IconButton.styleFrom(
-            backgroundColor: byTime ? cs.secondaryContainer : null,
-            foregroundColor: byTime ? cs.onSecondaryContainer : cs.onSurfaceVariant,
-          ),
           icon: const Icon(Symbols.swap_vert),
           onPressed: () => unawaited(vm.setSortByTime(!byTime)),
         ),
+        const SizedBox(width: AppSpacing.sm),
       ],
     );
 
-    if (byTime) {
-      final items = vm.timeline(food: showFood, supplement: showSupplement, water: showWater, workout: showWorkout);
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 96),
+    // Cả ngày chưa có gì (không lọc): một câu và nút Ghi (nút nổi vẫn còn).
+    if (_filter == _DiaryFilter.all && foods.isEmpty && doses.isEmpty && waters.isEmpty && ws.isEmpty) {
+      return Column(
         children: [
-          filterRow,
-          const SizedBox(height: AppSpacing.lg),
-          if (items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Text(l10n.diaryTimelineEmpty, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-            )
-          else
-            _groupedCard(context, [
-              for (final it in items)
-                switch (it) {
-                  DiaryFoodItem(:final entry) => foodTile(entry),
-                  DiaryDoseItem(:final entry) => doseTile(entry),
-                  DiaryWaterItem(:final entry) => waterTile(entry),
-                  DiaryWorkoutItem(:final entry) => workoutTile(entry),
-                },
-            ]),
-          const SizedBox(height: AppSpacing.lg),
-          Text(l10n.diaryHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: filterRow,
+          ),
+          Expanded(
+            child: EmptyState(
+              icon: Symbols.restaurant,
+              message: l10n.diaryTimelineEmpty,
+              actionLabel: l10n.homeLogAction,
+              tonal: true,
+              onAction: () => unawaited(showLogSheet(context, day: vm.day, isToday: vm.viewingToday)),
+            ),
+          ),
         ],
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 96),
-      children: [
-        filterRow,
-        const SizedBox(height: AppSpacing.lg),
+    Widget emptyLine(String text) => Gutter(
+      bottom: AppSpacing.sm,
+      child: Text(text, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+    );
+
+    final List<Widget> sections;
+    if (byTime) {
+      final items = vm.timeline(food: showFood, supplement: showSupplement, water: showWater, workout: showWorkout);
+      sections = [
+        const SizedBox(height: AppSpacing.sm),
+        if (items.isEmpty) emptyLine(l10n.diaryTimelineEmpty),
+        for (final it in items)
+          switch (it) {
+            DiaryFoodItem(:final entry) => foodTile(entry),
+            DiaryDoseItem(:final entry) => doseTile(entry),
+            DiaryWaterItem(:final entry) => waterTile(entry),
+            DiaryWorkoutItem(:final entry) => workoutTile(entry),
+          },
+      ];
+    } else {
+      sections = [
         if (showFood) ...[
-          Text(l10n.diaryFood, style: t.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
-          if (foods.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Text(l10n.diaryNoFood, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-            )
-          else
-            for (final meal in Meal.values)
-              if (foodsByMeal[meal]!.isNotEmpty) ...[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: Text(_mealSectionTitle(l10n, meal), style: t.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
-                ),
-                _groupedCard(context, [for (final f in foodsByMeal[meal]!) foodTile(f)]),
-                const SizedBox(height: AppSpacing.md),
-              ],
-          const SizedBox(height: AppSpacing.sm),
+          if (foods.isEmpty) ...[SectionHeader(l10n.diaryFood), emptyLine(l10n.diaryNoFood)],
+          for (final meal in Meal.values)
+            if (foodsByMeal[meal]!.isNotEmpty) ...[
+              SectionHeader(_mealSectionTitle(l10n, meal)),
+              for (final f in foodsByMeal[meal]!) foodTile(f),
+            ],
         ],
         if (showSupplement) ...[
-          Text(l10n.diarySupplement, style: t.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
-          if (doses.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Text(l10n.diaryNone, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-            )
-          else
-            _groupedCard(context, [for (final d in doses) doseTile(d)]),
-          const SizedBox(height: AppSpacing.lg),
+          SectionHeader(l10n.diarySupplement),
+          if (doses.isEmpty) emptyLine(l10n.diaryNone),
+          for (final d in doses) doseTile(d),
         ],
         if (showWater) ...[
-          Text(
+          SectionHeader(
             waters.isEmpty ? l10n.diaryWater : l10n.diaryWaterHeader(fmtWaterMl(vm.waterTotalMl), waters.length),
-            style: tabularNumberStyle(t.titleMedium),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          if (waters.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Text(
-                _filter == _DiaryFilter.water ? l10n.diaryNoWaterDay : l10n.diaryNoWater,
-                style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            )
-          else
-            _groupedCard(context, [for (final w in waters) waterTile(w)]),
-          const SizedBox(height: AppSpacing.lg),
+          if (waters.isEmpty) emptyLine(_filter == _DiaryFilter.water ? l10n.diaryNoWaterDay : l10n.diaryNoWater),
+          for (final w in waters) waterTile(w),
         ],
         if (showWorkout) ...[
-          Text(l10n.diaryWorkout, style: t.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
-          if (ws.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Text(l10n.diaryNone, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-            )
-          else
-            _groupedCard(context, [for (final w in ws) workoutTile(w)]),
-          const SizedBox(height: AppSpacing.lg),
+          SectionHeader(l10n.diaryWorkout),
+          if (ws.isEmpty) emptyLine(l10n.diaryNone),
+          for (final w in ws) workoutTile(w),
         ],
-        Text(l10n.diaryHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+      ];
+    }
+
+    return ListView(
+      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.fabClearance),
+      children: [
+        filterRow,
+        Gutter(
+          child: Text(l10n.diaryHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        ),
+        ...sections,
       ],
     );
   }

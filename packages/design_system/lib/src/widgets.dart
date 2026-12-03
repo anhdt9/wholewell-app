@@ -210,6 +210,7 @@ class EmptyState extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.tonal = false,
     this.secondaryLabel,
     this.onSecondary,
   });
@@ -219,6 +220,9 @@ class EmptyState extends StatelessWidget {
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Nút hành động kiểu phụ (tonal): màn đã có nút nổi làm việc chính.
+  final bool tonal;
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
 
@@ -229,7 +233,10 @@ class EmptyState extends StatelessWidget {
     title: title,
     message: message,
     actions: [
-      if (actionLabel != null && onAction != null) FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+      if (actionLabel != null && onAction != null)
+        tonal
+            ? FilledButton.tonal(onPressed: onAction, child: Text(actionLabel!))
+            : FilledButton(onPressed: onAction, child: Text(actionLabel!)),
       if (secondaryLabel != null && onSecondary != null)
         TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
     ],

@@ -113,7 +113,7 @@ void main() {
       await _openDiary(tester);
 
       // Mọi chip cùng một hàng.
-      final chipYs = {for (final e in find.byType(ChoiceChip).evaluate()) tester.getCenter(find.byWidget(e.widget)).dy};
+      final chipYs = {for (final e in find.byType(FilterChip).evaluate()) tester.getCenter(find.byWidget(e.widget)).dy};
       expect(chipYs, hasLength(1));
       final btn = tester.getSize(find.ancestor(of: _sortButton, matching: find.byType(IconButton)));
       expect(btn.width, greaterThanOrEqualTo(48));
@@ -134,11 +134,10 @@ void main() {
       ]);
       final toggle = tester.widget<IconButton>(find.ancestor(of: _sortButton, matching: find.byType(IconButton)));
       expect(toggle.isSelected, isTrue);
-      expect(toggle.style?.backgroundColor?.resolve({}), isNotNull, reason: 'nút tô màu nhấn khi theo giờ');
       expect(await state.journal.getUiState('diary_sort'), 'time');
 
       // Lọc Món ăn + Theo giờ: chỉ món, không chia bữa.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Món ăn'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Món ăn'));
       await tester.pumpAndSettle();
       expect(find.text('Rau luộc'), findsOneWidget);
       expect(find.text('Phở bò'), findsOneWidget);

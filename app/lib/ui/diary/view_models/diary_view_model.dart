@@ -11,6 +11,7 @@ library;
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -135,6 +136,7 @@ class DiaryViewModel extends ChangeNotifier {
   bool get loaded => (_day?.loaded ?? false) && (_water?.loaded ?? false) && (_settings?.loaded ?? false);
 
   DateTime get day => _viewedDay.day;
+  bool get viewingToday => dayKey(_viewedDay.day) == dayKey(clock.now());
 
   /// Đang bật "Ẩn số calo".
   bool get hideCalories => _settings?.value.hideCalories ?? false;

@@ -72,7 +72,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('LogSheet 4 ô và DiaryScreen nhóm món ăn theo bữa trong Card', (tester) async {
+  testWidgets('LogSheet 4 ô và DiaryScreen nhóm món ăn theo bữa', (tester) async {
     // Màn đủ cao để cả nhật ký nằm trên nút nổi: kiểm tương phản không lấy nhầm màu nút nổi đè lên chữ.
     tester.view.physicalSize = const Size(400, 1200);
     tester.view.devicePixelRatio = 1;
