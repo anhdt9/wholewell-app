@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/pending_delete_outcome.dart';
-import '../../../l10n/app_localizations.dart';
-import '../../common/common_widgets.dart';
+import '../../domain/models/pending_delete_outcome.dart';
+import '../../l10n/app_localizations.dart';
+import 'common_widgets.dart';
 
 /// Thẻ nhắc khi còn bản sao lưu trên Google Drive chưa xóa được (mất mạng hoặc hết phiên).
 ///

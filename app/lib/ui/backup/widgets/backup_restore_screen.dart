@@ -7,7 +7,7 @@ import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../view_models/backup_view_model.dart';
 import 'backup_texts.dart';
-import 'pending_drive_delete_card.dart';
+import '../../common/pending_drive_delete_card.dart';
 import '../../core/push_once.dart';
 
 /// Màn Sao lưu và khôi phục (`Tôi -> Sao lưu và khôi phục`, route `/backup`).

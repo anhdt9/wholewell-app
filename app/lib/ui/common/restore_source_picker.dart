@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../../routing/app_router.dart';
-import '../../design_system/tokens.dart';
-import '../../core/push_once.dart';
+import '../../l10n/app_localizations.dart';
+import '../../routing/app_router.dart';
+import '../design_system/tokens.dart';
+import '../core/push_once.dart';
 
 /// Sheet chọn nguồn khôi phục khi bấm "Khôi phục từ bản sao lưu" ở Chào mừng hoặc màn lỗi khóa.
 ///

@@ -15,7 +15,7 @@ import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../platform/perf_probe.dart';
 import '../../../routing/app_router.dart';
-import '../../backup/widgets/pending_drive_delete_card.dart';
+import '../../common/pending_drive_delete_card.dart';
 import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../../core/nutrient_units.dart';

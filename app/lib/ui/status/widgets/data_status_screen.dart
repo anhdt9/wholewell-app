@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
-import '../../backup/widgets/restore_source_picker.dart';
+import '../../common/restore_source_picker.dart';
 import '../view_models/data_status_view_model.dart';
 
 /// Màn chặn khi CSDL chưa mở được (thiết kế tổng thể, mục Trạng thái, dòng "Toàn app").
