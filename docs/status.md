@@ -611,6 +611,18 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Phát hiện kèm, đã sửa (chủ dự án quyết 03/12/2026):** thông báo nhỏ có nút (Hoàn tác, Sửa) sau khi ghi món, lần uống, nước hay xóa tự đóng sau 3 giây (`actionSnackDuration`). Trình đọc màn hình đang bật thì ở lại tới khi đóng. Trước đây Flutter mặc định để thông báo có nút ở lại mãi (`SnackBar.persist`), không phải 7 giây như thiết kế cũ ghi. Test: `app/test/feedback_snack_test.dart`.
     - Test: `app/test/audit_decisions_2026_12_test.dart`, `packages/journal_db/test/entry_day_count_test.dart`, và các test cũ đổi theo cách xóa mới.
 
+97. **Test kiến trúc và hiệu năng theo rà soát logic 03/12/2026** (nhánh `fix/audit-logic-arch-perf`; [báo cáo](audit-logic-quality-2026-12-03.md) mục 8, 9; sửa lỗi, không đổi giao diện):
+    - **Mục 8, phụ thuộc chéo giữa tính năng:**
+      - Luật mới trong `app/test/architecture_rules_test.dart` bắt cả import, export, đường tương đối và `package:wholewell/`.
+      - Ngoại lệ chung: `home` ghép bốn tab.
+      - Cạnh còn lại (6, chỉ được giảm): Nhật ký mở Sửa món, Chi tiết sản phẩm mở Sửa lịch, Hôm nay dùng luồng ghi theo lịch.
+      - Hai widget dùng chung của Sao lưu (`pending_drive_delete_card`, `restore_source_picker`) chuyển về `ui/common`, bớt 5 cạnh.
+      - Luật "widget không import `data/`" nay bắt cả `package:wholewell/data/`.
+    - **Mục 9, tìm chất vượt gần nhất:**
+      - Tìm nhị phân mục làm từng chất bắt đầu vượt, vẫn dùng `checkUlDay` của engine nên kết quả không đổi; lượng chỉ cộng thêm nên cờ không mất khi thêm mục.
+      - Trên máy tính, cùng dữ liệu, hai chất cùng vượt ở mục cuối: 100 mục 1 ms (cũ 6 ms), 500 mục 7 ms (cũ 107 ms), 1.000 mục 16 ms (cũ 422 ms).
+      - Test so với cách cũ trên dữ liệu ngẫu nhiên: `app/test/domain/latest_ul_crossing_test.dart`.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

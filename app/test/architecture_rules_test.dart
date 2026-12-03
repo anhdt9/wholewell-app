@@ -20,6 +20,49 @@ const _uiHardcodedTextAllowed = <String>{
   'lib/ui/supplements/view_models/supplement_dose_view_model.dart', // tên mặc định của lần uống, lưu vào nhật ký
 };
 
+/// Tính năng ghép các tab của màn chính: được dùng màn và ViewModel của các tab (phạm vi ngoại lệ thống nhất theo rà
+/// soát logic 03/12/2026, mục 8).
+const _tabHost = 'home';
+const _tabFeatures = {'today', 'diary', 'supplements', 'me'};
+
+/// Thư mục dùng chung trong lib/ui, không phải tính năng.
+const _uiShared = {'core', 'common', 'design_system'};
+
+/// Cạnh phụ thuộc chéo giữa tính năng còn lại (lập 03/12/2026, rà soát logic mục 8). Chỉ được giảm: chuyển điều hướng
+/// về routing hoặc đưa phần dùng chung về ui/common, ui/core.
+const _crossFeatureAllowed = <String>{
+  'lib/ui/diary/view_models/diary_view_model.dart -> lib/ui/food/view_models/edit_food_view_model.dart',
+  'lib/ui/diary/widgets/diary_screen.dart -> lib/ui/food/widgets/edit_food_screen.dart',
+  'lib/ui/supplements/view_models/product_detail_view_model.dart -> lib/ui/schedule/view_models/edit_schedule_view_model.dart',
+  'lib/ui/supplements/widgets/product_detail_screen.dart -> lib/ui/schedule/widgets/edit_schedule_screen.dart',
+  'lib/ui/today/view_models/today_view_model.dart -> lib/ui/schedule/view_models/scheduled_dose_actions.dart',
+  'lib/ui/today/widgets/today_screen.dart -> lib/ui/schedule/widgets/scheduled_dose_flow.dart',
+};
+
+final _importOrExport = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''', multiLine: true);
+
+/// Đích của một import trong [from] (tương đối hay `package:wholewell/`), dạng `lib/...`; null khi ngoài app.
+String? _importTarget(String from, String uri) {
+  if (uri.startsWith('package:wholewell/')) return 'lib/${uri.substring('package:wholewell/'.length)}';
+  if (uri.contains(':')) return null;
+  final parts = from.split('/')..removeLast();
+  for (final seg in uri.split('/')) {
+    if (seg == '..') {
+      parts.removeLast();
+    } else if (seg != '.') {
+      parts.add(seg);
+    }
+  }
+  return parts.join('/');
+}
+
+/// Tính năng của tệp `lib/ui/<tính năng>/...`; null với thư mục dùng chung và tệp nằm thẳng trong lib/ui.
+String? _featureOf(String path) {
+  final p = path.split('/');
+  if (p.length < 4 || p[0] != 'lib' || p[1] != 'ui' || _uiShared.contains(p[2])) return null;
+  return p[2];
+}
+
 /// Trần của `maxA11yExceptions` lúc lập danh sách (29/11/2026). Chỉ được giảm.
 const _a11yCeiling = 4;
 
@@ -70,7 +113,7 @@ void main() {
   test('widget không import data/ (service, repository): đi qua state/ViewModel', () {
     final offenders = _violations(
       'lib/ui',
-      (s) => RegExp(r'''^\s*import\s+['"][./]*data/''', multiLine: true).hasMatch(s),
+      (s) => RegExp(r'''^\s*import\s+['"]([./]*|package:wholewell/)data/''', multiLine: true).hasMatch(s),
     ).where((f) => !f.contains('/view_models/'));
     expect(offenders, isEmpty);
   });
@@ -184,5 +227,31 @@ void main() {
     for (final entry in a11yExceptions.entries) {
       expect(entry.value, isNotEmpty, reason: 'Xóa dòng rỗng ${entry.key}');
     }
+  });
+
+  test('tính năng không import tính năng khác (cả đường tương đối và package:wholewell/), trừ Home ghép tab', () {
+    final edges = <String>{};
+    for (final f in _dartFiles('lib/ui')) {
+      final from = _rel(f);
+      final feature = _featureOf(from);
+      if (feature == null) continue;
+      for (final m in _importOrExport.allMatches(f.readAsStringSync())) {
+        final to = _importTarget(from, m.group(1)!);
+        final target = to == null ? null : _featureOf(to);
+        if (target == null || target == feature) continue;
+        if (feature == _tabHost && _tabFeatures.contains(target)) continue;
+        edges.add('$from -> $to');
+      }
+    }
+    _expectOnlyShrinks(edges, _crossFeatureAllowed, 'tính năng import tính năng khác');
+  });
+
+  test('luật phụ thuộc tính năng nhận cả đường package:wholewell/ và export', () {
+    expect(_importTarget('lib/ui/diary/widgets/x.dart', '../../food/widgets/y.dart'), 'lib/ui/food/widgets/y.dart');
+    expect(_importTarget('lib/ui/diary/widgets/x.dart', 'package:wholewell/ui/food/y.dart'), 'lib/ui/food/y.dart');
+    expect(_importTarget('lib/ui/diary/widgets/x.dart', 'package:material_ui/material_ui.dart'), isNull);
+    expect(_featureOf('lib/ui/common/x.dart'), isNull);
+    expect(_featureOf('lib/ui/labels.dart'), isNull);
+    expect(_importOrExport.firstMatch("export '../../food/y.dart';")?.group(1), '../../food/y.dart');
   });
 }
