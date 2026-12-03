@@ -53,6 +53,13 @@ abstract interface class JournalDayRepository {
   /// Xóa cả nhóm lần uống trong một giao dịch (Hoàn tác khi ghi cả khung giờ, đặc tả audit-ux-2026-12, mục A).
   Future<Result<void>> deleteDoses(List<int> ids);
 
+  /// Bản chụp lần uống [id] trước khi sửa, để Hoàn tác trả lại đúng như cũ (rà soát logic 03/12/2026, mục 2); null khi
+  /// không còn hay không đọc được.
+  Future<DoseSnapshot?> doseSnapshot(int id);
+
+  /// Trả lần uống về [snapshot]: giờ, khẩu phần, dòng chất, lần theo lịch, phần trừ từng hộp.
+  Future<Result<void>> restoreDose(DoseSnapshot snapshot);
+
   /// Xóa một buổi tập.
   Future<Result<void>> deleteWorkout(int id);
 
@@ -187,6 +194,18 @@ class CachedJournalDayRepository implements JournalDayRepository {
 
   @override
   Future<Result<void>> deleteDose(int id) => writeJournal(_db, (j) => j.deleteDose(id));
+
+  @override
+  Future<DoseSnapshot?> doseSnapshot(int id) async {
+    try {
+      return await _db.journal?.doseSnapshot(id);
+    } on Exception {
+      return null;
+    }
+  }
+
+  @override
+  Future<Result<void>> restoreDose(DoseSnapshot snapshot) => writeJournal(_db, (j) => j.restoreDose(snapshot));
 
   @override
   Future<Result<void>> deleteDoses(List<int> ids) => writeJournal(

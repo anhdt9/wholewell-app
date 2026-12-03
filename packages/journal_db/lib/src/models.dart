@@ -217,6 +217,17 @@ class DoseEntry {
   });
 }
 
+/// Một lần uống đúng như lúc chụp: dùng để Hoàn tác sau khi sửa (rà soát logic 03/12/2026, mục 2) trả lại giờ, tên,
+/// loại, khẩu phần, dòng chất, phần trừ từng hộp và lần theo lịch đã gắn.
+class DoseSnapshot {
+  final DoseEntry entry;
+
+  /// Lần theo lịch đang gắn với lần uống; null khi không gắn.
+  final OccurrenceRef? occurrence;
+
+  const DoseSnapshot(this.entry, this.occurrence);
+}
+
 sealed class DoseResult {
   const DoseResult();
 }

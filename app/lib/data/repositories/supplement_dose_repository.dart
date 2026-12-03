@@ -117,21 +117,23 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
   }) async {
     final j = _db.journal;
     if (j == null || items.isEmpty) return const Result.ok(null);
+    final details = <int, ProductDetail>{};
+    for (final it in items) {
+      final pid = it.schedule.productId;
+      try {
+        details[pid] ??= await j.productDetail(pid);
+      } on Object {
+        return const Result.ok(null);
+      }
+    }
+    if (expiredBoxes == ExpiredBoxChoice.ask && _groupNeedsExpiredChoice(items, details, at)) {
+      return const Result.ok(DoseNeedsExpiredChoice());
+    }
+    late final DailyReport? before;
+    late final List<(int productId, DoseRecorded)> recorded;
     try {
-      final details = <int, ProductDetail>{};
-      for (final it in items) {
-        final pid = it.schedule.productId;
-        try {
-          details[pid] ??= await j.productDetail(pid);
-        } on Object {
-          return const Result.ok(null);
-        }
-      }
-      if (expiredBoxes == ExpiredBoxChoice.ask && _groupNeedsExpiredChoice(items, details, at)) {
-        return const Result.ok(DoseNeedsExpiredChoice());
-      }
-      final before = await readDayReport(j, pack, at);
-      final recorded = await j.transaction(() async {
+      before = await readDayReport(j, pack, at);
+      recorded = await j.transaction(() async {
         final out = <(int productId, DoseRecorded)>[];
         for (final it in items) {
           final d = details[it.schedule.productId]!;
@@ -154,54 +156,63 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
         }
         return out;
       });
-      final after = await readDayReport(j, pack, at);
-      final short = {
-        for (final (pid, r) in recorded)
-          if (r.shortfall > 0) pid,
-      };
-      final base = _feedback(
-        doseId: recorded.last.$2.id,
-        shortfall: recorded.fold<double>(0, (s, r) => s + r.$2.shortfall),
-        productId: short.length == 1 ? short.single : null,
-        summary: (outOfStock) => ScheduledGroupSummary(recorded.length, outOfStock: outOfStock),
-        before: before,
-        after: after,
-      );
-      final fb = FoodLogFeedback(
-        savedDoseIds: [for (final (_, r) in recorded) r.id],
-        stockShortfall: base.stockShortfall,
-        shortfallProductId: base.shortfallProductId,
-        summary: base.summary,
-        newUlFlags: base.newUlFlags,
-        stillOverUl: base.stillOverUl,
-      );
-      await markNewUlFlagsSeen(j, at, fb.newUlFlags);
-      return Result.ok(DoseLogged(fb));
     } on StorageFullException {
       return const Result.ok(_full);
     } on JournalStorageException {
       return const Result.ok(_failed);
+    } on StateError {
+      // Lần theo lịch vừa được đánh dấu ở nơi khác: giao dịch đã quay lui.
+      return const Result.ok(_failed);
     }
+    final after = await _reportAfterWrite(j, at);
+    final short = {
+      for (final (pid, r) in recorded)
+        if (r.shortfall > 0) pid,
+    };
+    final base = _feedback(
+      doseId: recorded.last.$2.id,
+      shortfall: recorded.fold<double>(0, (s, r) => s + r.$2.shortfall),
+      productId: short.length == 1 ? short.single : null,
+      summary: (outOfStock) => ScheduledGroupSummary(recorded.length, outOfStock: outOfStock),
+      before: before,
+      after: after,
+    );
+    final fb = FoodLogFeedback(
+      savedDoseIds: [for (final (_, r) in recorded) r.id],
+      stockShortfall: base.stockShortfall,
+      shortfallProductId: base.shortfallProductId,
+      summary: base.summary,
+      newUlFlags: base.newUlFlags,
+      stillOverUl: base.stillOverUl,
+    );
+    await _markSeenAfterWrite(j, at, fb.newUlFlags);
+    return Result.ok(DoseLogged(fb));
   }
 
-  /// Như quy tắc trừ kho của `recordDose`: lần uống cần hỏi khi tới lượt nó sản phẩm không còn hộp hợp lệ (chưa hết
-  /// hạn theo tháng của [at]) mà còn hộp hết hạn. Tính lần lượt các lần cùng sản phẩm trong nhóm.
+  /// Lần uống nào trong nhóm cần hỏi về hộp hết hạn: xem trước bằng đúng quy tắc trừ kho của giao dịch
+  /// (`planStockDeduction`), lần lượt từng lần, các lần cùng sản phẩm dùng kho còn lại sau lần trước (rà soát logic
+  /// 03/12/2026, mục 7).
   static bool _groupNeedsExpiredChoice(
     List<({Schedule schedule, String day})> items,
     Map<int, ProductDetail> details,
     DateTime at,
   ) {
-    final month = monthKey(at);
-    final validLeft = <int, double>{};
+    final boxes = <int, List<StockBox>>{};
     for (final it in items) {
       final d = details[it.schedule.productId]!;
-      bool expired(StockBox b) => b.expiryMonth != null && b.expiryMonth!.compareTo(month) < 0;
-      final valid = validLeft[d.product.id] ??= d.boxes
-          .where((b) => b.remaining > 0 && !expired(b))
-          .fold<double>(0, (s, b) => s + b.remaining);
-      final hasExpired = d.boxes.any((b) => b.remaining > 0 && expired(b));
-      if (valid <= 0 && hasExpired) return true;
-      validLeft[d.product.id] = valid - it.schedule.servings * d.product.unitsPerServing;
+      final current = boxes[d.product.id] ??= d.boxes;
+      final plan = planStockDeduction(
+        boxes: current,
+        need: it.schedule.servings * d.product.unitsPerServing,
+        at: at,
+        choice: ExpiredBoxChoice.ask,
+      );
+      switch (plan) {
+        case StockPlanNeedsChoice():
+          return true;
+        case StockPlanReady(:final deductions):
+          boxes[d.product.id] = applyStockDeductions(current, deductions);
+      }
     }
     return false;
   }
@@ -229,6 +240,9 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     ),
   );
 
+  /// Ba pha (rà soát logic 03/12/2026, mục 5): đọc trước khi ghi và ghi lỗi thì trả "chưa lưu" (nhật ký, kho giữ
+  /// nguyên, màn giữ nội dung để thử lại); đã ghi xong mà đọc báo cáo lỗi thì vẫn trả lần đã ghi, chỉ thiếu phần so
+  /// cảnh báo, để người dùng không ghi lần hai.
   Future<DoseLogOutcome> _record({
     required int? productId,
     required String? name,
@@ -242,14 +256,16 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
   }) async {
     final j = _db.journal;
     if (j == null) return _failed;
+    late final DailyReport? before;
+    late final DoseResult res;
     try {
       var occ = occurrence;
       if (occ == null && autoMatch && productId != null) {
         final match = await _unmarkedWindowMatch(j, productId: productId, at: at);
         if (match != null) occ = OccurrenceRef(match.scheduleId, match.day);
       }
-      final before = await readDayReport(j, pack, at);
-      final res = await j.recordDose(
+      before = await readDayReport(j, pack, at);
+      res = await j.recordDose(
         DoseInput(
           at: at,
           productId: productId,
@@ -262,24 +278,26 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
           occurrence: occ,
         ),
       );
-      if (res is NeedsExpiredChoice) return const DoseNeedsExpiredChoice();
-      final recorded = res as DoseRecorded;
-      final fb = _feedback(
-        doseId: recorded.id,
-        shortfall: recorded.shortfall,
-        productId: productId,
-        summary: summary,
-        before: before,
-        after: await readDayReport(j, pack, at),
-      );
-      // Bảng phản hồi báo chất mới vượt: tính là đã đọc (alerts-improve-1, mục D).
-      await markNewUlFlagsSeen(j, at, fb.newUlFlags);
-      return DoseLogged(fb);
     } on StorageFullException {
       return _full;
     } on JournalStorageException {
       return _failed;
+    } on StateError {
+      return _failed;
     }
+    if (res is NeedsExpiredChoice) return const DoseNeedsExpiredChoice();
+    final recorded = res as DoseRecorded;
+    final fb = _feedback(
+      doseId: recorded.id,
+      shortfall: recorded.shortfall,
+      productId: productId,
+      summary: summary,
+      before: before,
+      after: await _reportAfterWrite(j, at),
+    );
+    // Bảng phản hồi báo chất mới vượt: tính là đã đọc (alerts-improve-1, mục D).
+    await _markSeenAfterWrite(j, at, fb.newUlFlags);
+    return DoseLogged(fb);
   }
 
   @override
@@ -295,39 +313,65 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
   }) async {
     final j = _db.journal;
     if (j == null) return const Result.ok(_failed);
+    late final DailyReport? before;
+    late final DoseResult res;
     try {
-      final before = await readDayReport(j, pack, at);
-      final res = await j.updateDose(
-        UpdateDoseInput(
-          doseId: doseId,
-          name: name,
-          servings: servings,
-          at: at,
-          packVersion: pack.version,
-          lines: lines,
-          expiredBoxes: expiredBoxes,
-        ),
-      );
-      if (res is NeedsExpiredChoice) return const Result.ok(DoseNeedsExpiredChoice());
-      if (productId != null) {
-        final match = await _unmarkedWindowMatch(j, productId: productId, at: at, ignoringDoseId: doseId);
-        await j.relinkDoseOccurrence(doseId, match == null ? null : OccurrenceRef(match.scheduleId, match.day));
-      }
-      final recorded = res as DoseRecorded;
-      final fb = _feedback(
-        doseId: recorded.id,
-        shortfall: recorded.shortfall,
-        productId: productId,
-        summary: (outOfStock) => LoggedSummary(summaryLabel, outOfStock: outOfStock),
-        before: before,
-        after: await readDayReport(j, pack, at),
-      );
-      await markNewUlFlagsSeen(j, at, fb.newUlFlags);
-      return Result.ok(DoseLogged(fb));
+      before = await readDayReport(j, pack, at);
+      // Sửa và gắn lại lần theo lịch trong một giao dịch: gắn lỗi thì lần sửa cũng quay lui.
+      res = await j.transaction(() async {
+        final r = await j.updateDose(
+          UpdateDoseInput(
+            doseId: doseId,
+            name: name,
+            servings: servings,
+            at: at,
+            packVersion: pack.version,
+            lines: lines,
+            expiredBoxes: expiredBoxes,
+          ),
+        );
+        if (r is DoseRecorded && productId != null) {
+          final match = await _unmarkedWindowMatch(j, productId: productId, at: at, ignoringDoseId: doseId);
+          await j.relinkDoseOccurrence(doseId, match == null ? null : OccurrenceRef(match.scheduleId, match.day));
+        }
+        return r;
+      });
     } on StorageFullException {
       return const Result.ok(_full);
     } on JournalStorageException {
       return const Result.ok(_failed);
+    } on StateError {
+      return const Result.ok(_failed);
+    }
+    if (res is NeedsExpiredChoice) return const Result.ok(DoseNeedsExpiredChoice());
+    final recorded = res as DoseRecorded;
+    final fb = _feedback(
+      doseId: recorded.id,
+      shortfall: recorded.shortfall,
+      productId: productId,
+      summary: (outOfStock) => LoggedSummary(summaryLabel, outOfStock: outOfStock),
+      before: before,
+      after: await _reportAfterWrite(j, at),
+    );
+    await _markSeenAfterWrite(j, at, fb.newUlFlags);
+    return Result.ok(DoseLogged(fb));
+  }
+
+  /// Báo cáo ngày sau khi đã ghi; lỗi đọc thì null (lần uống đã lưu, phản hồi thiếu phần so cảnh báo).
+  Future<DailyReport?> _reportAfterWrite(JournalRepository j, DateTime at) async {
+    try {
+      return await readDayReport(j, pack, at);
+    } on Exception {
+      return null;
+    }
+  }
+
+  /// Đánh dấu cờ đã đọc sau khi ghi; lỗi thì bỏ qua (lần uống đã lưu, màn Hôm nay vẫn hiện cờ).
+  static Future<void> _markSeenAfterWrite(JournalRepository j, DateTime at, List<UlFlag> flags) async {
+    try {
+      await markNewUlFlagsSeen(j, at, flags);
+    } on Exception {
+      // Giữ kết quả đã lưu.
     }
   }
 

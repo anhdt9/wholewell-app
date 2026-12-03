@@ -13,3 +13,4 @@ export 'src/models.dart';
 export 'src/opener.dart';
 export 'src/repository.dart';
 export 'src/schema.dart' show currentSchemaVersion;
+export 'src/stock_plan.dart';

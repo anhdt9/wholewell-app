@@ -4,7 +4,7 @@ library;
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart' show WorkoutEntry;
-import 'package:journal_db/models.dart' show WaterRecord;
+import 'package:journal_db/models.dart' show DoseSnapshot, WaterRecord;
 import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
 
@@ -175,6 +175,37 @@ class FakeJournalDayRepository implements JournalDayRepository {
 
   @override
   Future<DayJournalData> readDay(DateTime day) async => dataOf(day);
+
+  /// Mã lần uống đã trả về bản chụp, theo thứ tự.
+  final restoredDoses = <int>[];
+
+  @override
+  Future<DoseSnapshot?> doseSnapshot(int id) async {
+    for (final d in _byDay.values) {
+      final dose = d.doses.where((x) => x.id == id).firstOrNull;
+      if (dose != null) return DoseSnapshot(dose, null);
+    }
+    return null;
+  }
+
+  @override
+  Future<Result<void>> restoreDose(DoseSnapshot snapshot) async {
+    restoredDoses.add(snapshot.entry.id);
+    for (final e in _byDay.entries.toList()) {
+      final d = e.value;
+      if (!d.doses.any((x) => x.id == snapshot.entry.id)) continue;
+      _byDay[e.key] = DayJournalData(
+        foods: d.foods,
+        doses: [for (final x in d.doses) x.id == snapshot.entry.id ? snapshot.entry : x],
+        workouts: d.workouts,
+        last7: d.last7,
+        window7Days: d.window7Days,
+        workouts7: d.workouts7,
+      );
+    }
+    _notifyAll();
+    return const Result.ok(null);
+  }
 
   @override
   Future<Result<void>> deleteDoses(List<int> ids) async {
