@@ -85,11 +85,18 @@ def _ts(line: str) -> float:
 
 
 def parse_to_today(log: str) -> int | None:
-    start = next((ln for ln in log.splitlines() if 'Start proc' in ln and f':{PKG}/' in ln), None)
-    ready = next((ln for ln in log.splitlines() if 'WW_PERF mark today_ready' in ln), None)
-    if not start or not ready:
-        return None
-    return int(_ts(ready) - _ts(start))
+    """Từ lần tạo tiến trình gần nhất trước mốc `today_ready` tới mốc đó; None khi thiếu mốc hoặc thứ tự sai (logcat
+    còn sót dòng của lần trước: trước đây lấy dòng `Start proc` đầu tiên nên có lần ra số âm)."""
+    start = None
+    for ln in log.splitlines():
+        if 'Start proc' in ln and f':{PKG}/' in ln:
+            start = ln
+        elif 'WW_PERF mark today_ready' in ln:
+            if start is None:
+                return None
+            ms = int(_ts(ln) - _ts(start))
+            return ms if ms >= 0 else None
+    return None
 
 
 def parse_perf(log: str) -> dict:
@@ -194,19 +201,27 @@ def scroll_today(adb: Adb, swipes: int = 8) -> dict:
 
 
 def _ui_center(adb: Adb, *, text: str | None = None, hint: str | None = None) -> tuple[int, int] | None:
-    """Tâm của nút có chữ (hoặc mô tả) đúng bằng [text], hay ô nhập có gợi ý [hint], theo `uiautomator dump`."""
+    """Tâm của nút có chữ (hoặc mô tả) đúng bằng [text], hay ô nhập có gợi ý [hint], theo `uiautomator dump`.
+
+    Android 11 trở về trước không ghi thuộc tính `hint` trong bản dump: khi không ô nào có gợi ý, lấy ô nhập đầu tiên.
+    """
     adb.shell('uiautomator dump /sdcard/ww_perf_ui.xml', check=False)
     xml = adb.shell('cat /sdcard/ww_perf_ui.xml', check=False)
+    first_edit = None
     for node in re.findall(r'<node [^>]*>', xml):
         attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', node))
-        hit = (text is not None and text in (attrs.get('text'), attrs.get('content-desc'))) or (
-            hint is not None and attrs.get('hint') == hint
-        )
         b = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', attrs.get('bounds', ''))
-        if hit and b:
-            x1, y1, x2, y2 = map(int, b.groups())
-            return (x1 + x2) // 2, (y1 + y2) // 2
-    return None
+        if not b:
+            continue
+        x1, y1, x2, y2 = map(int, b.groups())
+        center = (x1 + x2) // 2, (y1 + y2) // 2
+        if (text is not None and text in (attrs.get('text'), attrs.get('content-desc'))) or (
+            hint is not None and attrs.get('hint') == hint
+        ):
+            return center
+        if hint is not None and first_edit is None and attrs.get('class') == 'android.widget.EditText':
+            first_edit = center
+    return first_edit
 
 
 def _tap(adb: Adb, what: str, **kw: str) -> None:

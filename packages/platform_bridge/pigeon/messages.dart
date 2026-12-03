@@ -62,6 +62,11 @@ abstract class FileAccessApi {
   @async
   String? saveFile(String suggestedName, String mimeType, Uint8List bytes);
 
+  /// Như [saveFile] nhưng chép từ tệp [sourcePath] (trong thư mục riêng của app) theo từng khúc, không nạp cả tệp vào
+  /// bộ nhớ: cho tệp lớn (vd. xuất dữ liệu đọc được). Không xóa [sourcePath]; bên gọi tự xóa.
+  @async
+  String? saveFileFromPath(String suggestedName, String mimeType, String sourcePath);
+
   /// Tệp đã chọn (tối đa 50 MB), hoặc null khi người dùng hủy. Lỗi `busy`, `no_file_picker`, `read_failed`.
   @async
   PbPickedFile? pickFile();

@@ -372,6 +372,26 @@ class FileAccessApi {
     return pigeonVar_replyValue as String?;
   }
 
+  /// Như [saveFile] nhưng chép từ tệp [sourcePath] (trong thư mục riêng của app) theo từng khúc, không nạp cả tệp vào
+  /// bộ nhớ: cho tệp lớn (vd. xuất dữ liệu đọc được). Không xóa [sourcePath]; bên gọi tự xóa.
+  Future<String?> saveFileFromPath(String suggestedName, String mimeType, String sourcePath) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_bridge.FileAccessApi.saveFileFromPath$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[suggestedName, mimeType, sourcePath]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
+  }
+
   /// Tệp đã chọn (tối đa 50 MB), hoặc null khi người dùng hủy. Lỗi `busy`, `no_file_picker`, `read_failed`.
   Future<PbPickedFile?> pickFile() async {
     final pigeonVar_channelName =
