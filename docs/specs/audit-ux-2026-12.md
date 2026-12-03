@@ -1,6 +1,6 @@
 # Đặc tả: Sửa trải nghiệm theo rà soát 03/12/2026 (ghi nhiều lần, nút Quay lại, lúc mở app, thư viện món hỏng, đèn pin khi quét)
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/audit-ux-2026-12.md](../design/audit-ux-2026-12.md) (viết sau khi đặc tả được duyệt)
 Thứ tự MVP: mục 92 trong docs/status.md
 
@@ -171,14 +171,9 @@ Không có số hay quy tắc dinh dưỡng mới.
 - iOS (mục C).
 - Hỏi "Bỏ thay đổi?" ở form ngắn: Ghi nước, buổi tập, sửa món. Các form này đã có Hoàn tác hoặc chỉ có ít ô.
 
-## Câu hỏi còn mở
+## Quyết định (chủ dự án, 03/12/2026: làm theo đề xuất)
 
-1. **A, ghi cả nhóm mà có lần hỏng.**
-   - Đề xuất: không ghi lần nào (một giao dịch).
-   - Cách khác: ghi các lần được và báo "Đã ghi 2/3".
-2. **B, đang xem ngày khác ở Hôm nay** (ví dụ hôm qua): Quay lại có về hôm nay trước khi thoát không?
-   - Đề xuất: không. Ngày đang xem là trạng thái, không phải một màn. Nút "Hôm nay" trên thanh ngày đã làm việc này.
-3. **C, màn chờ trước Android 12:** chỉ có màu nền, hay có thêm icon app ở giữa?
-   - Đề xuất: chỉ màu nền. Android 12 trở lên đã tự hiện icon.
-4. **E, khung ngắm có giới hạn vùng nhận mã không?**
-   - Đề xuất: có. Như vậy không nhận nhầm mã của hộp bên cạnh.
+1. **A:** ghi cả nhóm trong một giao dịch. Một lần hỏng thì không lần nào được ghi.
+2. **B:** đang xem ngày khác ở Hôm nay thì Quay lại vẫn thoát app, không về hôm nay trước. Nút "Hôm nay" trên thanh ngày đã làm việc này.
+3. **C:** trước Android 12, màn chờ chỉ có màu nền, không có icon. Android 12 trở lên hệ thống tự hiện icon.
+4. **E:** khung ngắm giới hạn vùng nhận mã.
