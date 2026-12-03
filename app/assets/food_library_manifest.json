@@ -8,5 +8,17 @@
   "portionCount": 18164,
   "nutrientRowCount": 203690,
   "rawBytes": 17174528,
-  "compressedApproxBytes": 3681122
+  "compressedApproxBytes": 3681122,
+  "nutrientsWithoutFoodData": [
+    "biotin",
+    "chromium",
+    "fluoride",
+    "iodine",
+    "molybdenum",
+    "chloride",
+    "boron",
+    "nickel",
+    "vanadium",
+    "water"
+  ]
 }

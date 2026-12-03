@@ -29,6 +29,9 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
   String Function(double) _amt = fmt;
   bool _sevenDayMode = false;
 
+  /// Nhóm đóng góp đang mở (theo khóa gộp); thu gọn khi đổi chế độ hay rời màn.
+  final Set<Object> _expanded = {};
+
   @override
   Widget build(BuildContext context) =>
       ListenableBuilder(listenable: widget.viewModel, builder: (context, _) => _build(context));
@@ -64,7 +67,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     final target = activeStatus.target;
     final foodAndFortified = activeStatus.foodAmount + activeStatus.fortifiedAmount;
     final ulExceeded = activeStatus.ul != null && activeStatus.ulAmount > activeStatus.ul!;
-    final contribs = vm.contributions;
+    final groups = vm.contributionGroups;
 
     return Scaffold(
       appBar: AppBar(title: Text(def.nameVi)),
@@ -81,7 +84,10 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                 ButtonSegment<bool>(value: true, label: Text(l10n.nutrientMode7Days)),
               ],
               selected: {_sevenDayMode},
-              onSelectionChanged: (sel) => setState(() => _sevenDayMode = sel.first),
+              onSelectionChanged: (sel) => setState(() {
+                _sevenDayMode = sel.first;
+                _expanded.clear();
+              }),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -171,12 +177,32 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
               ],
             ),
           ),
+          // Thư viện món hầu như không có số liệu chất này (đặc tả later-batch-1, mục 4): ghi chú trung tính.
+          if (vm.lacksFoodData) ...[
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(LucideIcons.info, size: 16, color: cs.onSurfaceVariant),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    l10n.nutrientNoFoodDataNote(def.nameVi.toLowerCase()),
+                    style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (def.id == 'iron') ...[const SizedBox(height: AppSpacing.md), SafetyNote(message: l10n.nutrientIronNote)],
           const SizedBox(height: AppSpacing.lg),
           if (!_sevenDayMode) ...[
             Text(l10n.nutrientContribHeader, style: t.titleMedium),
             const SizedBox(height: AppSpacing.sm),
-            if (contribs.isEmpty)
+            if (groups.isEmpty)
               SurfaceCard(
                 child: Text(
                   l10n.nutrientContribEmpty(def.nameVi),
@@ -186,11 +212,19 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
             else
               SurfaceCard(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+                // Nhóm cách nhau 8 dp, không đường kẻ (đặc tả later-batch-1, mục 2).
                 child: Column(
                   children: [
-                    for (var i = 0; i < contribs.length; i++) ...[
-                      if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.5)),
-                      _contributionTile(l10n, contribs[i], u, scopedUl: vm.hasScopedUl, t: t),
+                    for (var i = 0; i < groups.length; i++) ...[
+                      if (i > 0) const SizedBox(height: AppSpacing.sm),
+                      // Một lần (kể cả lần có nhiều dạng cùng chất): từng dòng như trước.
+                      if (groups[i].count == 1)
+                        for (final (j, line) in groups[i].lines.indexed) ...[
+                          if (j > 0) const SizedBox(height: AppSpacing.sm),
+                          _contributionTile(l10n, line, u, scopedUl: vm.hasScopedUl, t: t),
+                        ]
+                      else
+                        _groupTile(l10n, groups[i], u, scopedUl: vm.hasScopedUl, t: t, cs: cs),
                     ],
                   ],
                 ),
@@ -252,6 +286,98 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
         [detail, if (scopedUl) c.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl].join(' · '),
       ),
       trailing: Text('${_amt(c.amount)} $u', style: tabularNumberStyle(t.titleSmall)),
+    );
+  }
+
+  /// Nhóm từ 2 dòng: tên, số lần, loại, dạng và lượng trên nhãn khi mọi lần giống nhau; chạm (khi từ 2 lần) mở ra
+  /// từng lần.
+  Widget _groupTile(
+    AppLocalizations l10n,
+    ContributionGroup g,
+    String u, {
+    required bool scopedUl,
+    required TextTheme t,
+    required ColorScheme cs,
+  }) {
+    final String detail;
+    if (g.isDose) {
+      final doses = g.lines.cast<DoseContribution>();
+      final forms = {for (final d in doses) (d.formName, d.formUncertain)};
+      final labels = {for (final d in doses) (d.labelAmount, d.labelUnit)};
+      final (formName, formUncertain) = forms.first;
+      final (labelAmount, labelUnit) = labels.first;
+      detail = [
+        l10n.nutrientGroupDoseCount(g.count),
+        l10n.nutrientSourceSupplement,
+        if (forms.length > 1)
+          l10n.nutrientManyForms
+        else if (formName != null)
+          l10n.nutrientForm(formName)
+        else if (formUncertain)
+          l10n.nutrientForm(l10n.nutrientFormUnknown),
+        if (labels.length == 1 && labelAmount != null && labelUnit != null)
+          l10n.nutrientLabelAmount(fmt(labelAmount), unitLabel(labelUnit)),
+      ].join(' · ');
+    } else {
+      detail = [
+        l10n.nutrientGroupFoodCount(g.count),
+        if (g.fortified) l10n.nutrientSourceFortified else l10n.nutrientSourceFood,
+      ].join(' · ');
+    }
+    final expandable = g.count > 1;
+    final expanded = expandable && _expanded.contains(g.key);
+    final header = ListTile(
+      contentPadding: EdgeInsets.zero,
+      minTileHeight: 48,
+      title: Text(g.name ?? l10n.nutrientDoseDefaultName),
+      subtitle: Text(
+        [detail, if (scopedUl) g.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl].join(' · '),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('${_amt(g.amount)} $u', style: tabularNumberStyle(t.titleSmall)),
+          if (expandable) ...[
+            const SizedBox(width: AppSpacing.xs),
+            Icon(expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown, size: 20, color: cs.onSurfaceVariant),
+          ],
+        ],
+      ),
+      onTap: expandable ? () => setState(() => expanded ? _expanded.remove(g.key) : _expanded.add(g.key)) : null,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (expandable)
+          // Material trong suốt: hiệu ứng chạm vẽ trên nền thẻ (thẻ có màu nền riêng).
+          Material(
+            type: MaterialType.transparency,
+            child: Semantics(expanded: expanded, onTapHint: l10n.nutrientGroupExpandHint, child: header),
+          )
+        else
+          header,
+        if (expanded)
+          for (final o in g.occurrences)
+            Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.lg, bottom: AppSpacing.xs),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(switch (o.first) {
+                      final DoseContribution d => l10n.nutrientDoseTitle(fmtTime24(d.at), fmt(d.servings)),
+                      final FoodContribution f => l10n.nutrientFoodTitle(
+                        fmtTime24(f.at),
+                        portionQtyText(fmt(f.portionQty), f.portionUnit),
+                        f.portionUnit,
+                      ),
+                    }, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text('${_amt(o.amount)} $u', style: tabularNumberStyle(t.bodyMedium)),
+                ],
+              ),
+            ),
+      ],
     );
   }
 

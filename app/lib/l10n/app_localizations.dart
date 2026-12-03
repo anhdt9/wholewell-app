@@ -3529,6 +3529,36 @@ abstract class AppLocalizations {
   /// **'nhãn {amount} {unit}'**
   String nutrientLabelAmount(String amount, String unit);
 
+  /// Chi tiết chất, nhóm đóng góp: số lần uống cùng sản phẩm trong ngày (later-batch-1, mục 2).
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lần uống'**
+  String nutrientGroupDoseCount(int count);
+
+  /// Chi tiết chất, nhóm đóng góp: số lần ghi cùng món trong ngày (later-batch-1, mục 2).
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lần ghi'**
+  String nutrientGroupFoodCount(int count);
+
+  /// Chi tiết chất, nhóm đóng góp: các lần có dạng khác nhau.
+  ///
+  /// In vi, this message translates to:
+  /// **'nhiều dạng'**
+  String get nutrientManyForms;
+
+  /// Gợi ý của trình đọc màn hình khi chạm nhóm đóng góp (đọc sau "chạm hai lần để").
+  ///
+  /// In vi, this message translates to:
+  /// **'xem từng lần'**
+  String get nutrientGroupExpandHint;
+
+  /// Chi tiết chất của chất mà thư viện món hầu như không có số liệu (later-batch-1, mục 4). name viết thường.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư viện món ăn hầu như chưa có số liệu {name}, nên lượng từ món ăn có thể chưa được tính.'**
+  String nutrientNoFoodDataNote(String name);
+
   /// Chi tiết chất: tên món và khẩu phần.
   ///
   /// In vi, this message translates to:
@@ -4056,6 +4086,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{amount} {unit}'**
   String todayNutrientValue(String amount, String unit);
+
+  /// Dòng vi chất ở Hôm nay khi thư viện món hầu như không có số liệu chất này và tổng trong ngày bằng 0 (later-batch-1, mục 4).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có số liệu từ món ăn'**
+  String get todayNutrientNoFoodData;
 
   /// Hôm nay: nhãn trợ năng của dòng vi chất.
   ///

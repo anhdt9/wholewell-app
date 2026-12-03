@@ -2994,6 +2994,41 @@
       }
     }
   },
+  "nutrientGroupDoseCount": "{count} lần uống",
+  "@nutrientGroupDoseCount": {
+    "description": "Chi tiết chất, nhóm đóng góp: số lần uống cùng sản phẩm trong ngày (later-batch-1, mục 2).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutrientGroupFoodCount": "{count} lần ghi",
+  "@nutrientGroupFoodCount": {
+    "description": "Chi tiết chất, nhóm đóng góp: số lần ghi cùng món trong ngày (later-batch-1, mục 2).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutrientManyForms": "nhiều dạng",
+  "@nutrientManyForms": {
+    "description": "Chi tiết chất, nhóm đóng góp: các lần có dạng khác nhau."
+  },
+  "nutrientGroupExpandHint": "xem từng lần",
+  "@nutrientGroupExpandHint": {
+    "description": "Gợi ý của trình đọc màn hình khi chạm nhóm đóng góp (đọc sau \"chạm hai lần để\")."
+  },
+  "nutrientNoFoodDataNote": "Thư viện món ăn hầu như chưa có số liệu {name}, nên lượng từ món ăn có thể chưa được tính.",
+  "@nutrientNoFoodDataNote": {
+    "description": "Chi tiết chất của chất mà thư viện món hầu như không có số liệu (later-batch-1, mục 4). name viết thường.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "nutrientFoodTitle": "{name} · {qty} {unit}",
   "@nutrientFoodTitle": {
     "description": "Chi tiết chất: tên món và khẩu phần.",
@@ -3601,6 +3636,10 @@
         "type": "String"
       }
     }
+  },
+  "todayNutrientNoFoodData": "Chưa có số liệu từ món ăn",
+  "@todayNutrientNoFoodData": {
+    "description": "Dòng vi chất ở Hôm nay khi thư viện món hầu như không có số liệu chất này và tổng trong ngày bằng 0 (later-batch-1, mục 4)."
   },
   "todayNutrientSemantics": "{name}, {value}",
   "@todayNutrientSemantics": {

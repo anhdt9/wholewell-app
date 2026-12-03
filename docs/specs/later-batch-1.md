@@ -119,13 +119,13 @@ Không làm trong đợt này:
 
 ## Tiêu chí đạt
 
-- [ ] **Mục 1** (test màn ở cỡ chữ thường và 200%, màn 360 dp):
+- [x] **Mục 1** (test màn ở cỡ chữ thường và 200%, màn 360 dp):
   - nút Lưu nằm ở đáy màn, cả khi danh sách ngắn;
   - ba ô chọn nhanh rộng bằng nhau và thẳng lề với ô "Số khác";
   - chọn ô rồi gõ số khác thì bỏ chọn ô, và ngược lại;
   - ghi cho ngày khác hôm nay thì có dòng "Đang ghi cho …" kèm icon;
   - không tràn khung.
-- [ ] **Mục 2** (test ViewModel và màn):
+- [x] **Mục 2** (test ViewModel và màn):
   - 6 lần uống cùng sản phẩm thành một nhóm "6 lần", tổng đúng;
   - chạm mở ra 6 dòng có giờ, sớm trước; chạm lại thu gọn;
   - món cùng tên gộp lại;
@@ -134,13 +134,13 @@ Không làm trong đợt này:
   - lần uống tên rỗng lấy tên sản phẩm;
   - nhóm một lần hiện như dòng hiện nay;
   - không còn `Divider` giữa các dòng.
-- [ ] **Mục 4:**
+- [x] **Mục 4:**
   - manifest có `nutrientsWithoutFoodData` đúng danh sách ở mục Nguồn;
   - một test đếm lại từ `food_library.db` và so với manifest;
   - Hôm nay: florua với tổng 0 hiện "Chưa có số liệu", không có trong lọc "Dưới mức khuyến nghị"; ghi một lần uống có florua thì hiện số;
   - Chi tiết chất florua có dòng ghi chú; kẽm thì không;
   - manifest thiếu trường thì hiện như cũ.
-- [ ] `docs/later/README.md` ghi mục 1, 2, 4 đã xong.
+- [x] `docs/later/README.md` ghi mục 1, 2, 4 đã xong.
 
 ## Ngoài phạm vi
 

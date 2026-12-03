@@ -17,6 +17,8 @@ Tệp: `app/lib/ui/log/widgets/water_log_screen.dart`.
 
 (Trước ghi ở issue #99, đã đóng.)
 
+**Đã xong** ở [status.md](../status.md), mục 90 ([đặc tả](../specs/later-batch-1.md)). Nút Lưu ghim ở đáy, ba ô chọn nhanh rộng bằng nhau.
+
 ## 2. Đóng góp hôm nay ở Chi tiết chất (màn vi chất)
 
 ![Đóng góp hôm nay](2026-11-30-nutrient-contributions.png)
@@ -29,6 +31,8 @@ Tệp: `app/lib/ui/log/widgets/water_log_screen.dart`.
 - Bỏ đường kẻ giữa các dòng; giữ phân biệt tính và không tính vào giới hạn.
 
 (Trước ghi ở issue #100, đã đóng.)
+
+**Đã xong** ở [status.md](../status.md), mục 90 ([đặc tả](../specs/later-batch-1.md)). Gộp theo sản phẩm hoặc tên món, chạm để xem từng lần.
 
 ## 3. Khẩu phần món USDA hiện "1 1 cup", "1 100 g", "1 1 RACC"
 
@@ -43,6 +47,8 @@ Nguyên nhân: đơn vị lưu là nhãn khẩu phần đã có sẵn số (`Foo
 ![Florua 0%](2026-11-30-fluoride-chloride-zero.png)
 
 Thư viện món không có số liệu hai chất này. Nên ghi "chưa có số liệu" thay cho 0%.
+
+**Đã xong** ở [status.md](../status.md), mục 90 ([đặc tả](../specs/later-batch-1.md)). Áp cho mọi chất có số liệu ở dưới 5% số món: crom, florua, clorua, iốt, molypden, biotin (và bo, niken, vanadi, tổng nước, vốn không hiện ở danh sách).
 
 ## 5. Hiệu năng khi dữ liệu lớn
 

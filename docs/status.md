@@ -554,7 +554,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **P2-8:** báo lỗi qua `AppFeedback.showSnack`; hết ngoại lệ trợ năng (`maxA11yExceptions = 0`): nút chọn ngày 48 dp, nhãn nút giảm/tăng số lượng.
     - **Chưa làm:** P2-5 (khung chậm khi gõ tìm món) cần đo trên máy bằng bản profile, mà S24 chỉ cài bản prod; `IntrinsicHeight` ở màn Lần uống hôm nay giữ lại (vạch nối thời gian cần chiều cao hàng, ít hàng); chuyển Hôm nay sang sliver là việc dài hạn. P2-5 và mục P3 (ABI 32-bit, dung lượng APK, iOS, ML Kit, khóa ký) chuyển vào [việc để sau](later/README.md), mục 5 và 7 (chủ dự án quyết 03/12/2026).
     - Test: `app/test/quality_review_test.dart`, `packages/journal_db/test/quality_review_test.dart` và các test của từng mục.
-90. **Việc để sau, đợt 1: màn Ghi nước, đóng góp ở Chi tiết chất, chất thư viện món thiếu số liệu** (nhánh `spec/later-batch-1`; [đặc tả](specs/later-batch-1.md) chủ dự án duyệt 03/12/2026, mục 4 áp cho mọi chất có số liệu ở dưới 5% số món; [thiết kế](design/later-batch-1.md): **nháp**, chờ duyệt): mục 1, 2, 4 trong [việc để sau](later/README.md).
+90. **Việc để sau, đợt 1: màn Ghi nước, đóng góp ở Chi tiết chất, chất thư viện món thiếu số liệu** (nhánh `feat/later-batch-1`; [đặc tả](specs/later-batch-1.md) và [thiết kế](design/later-batch-1.md) chủ dự án duyệt 03/12/2026): mục 1, 2, 4 trong [việc để sau](later/README.md).
+    - **Mục 1, Ghi nước:** nút Lưu ghim ở đáy (vùng thanh dưới của Scaffold, nằm trên bàn phím; thông báo nhỏ hiện phía trên, không che nút); ba ô 150/250/500 ml rộng bằng nhau, thẳng lề với ô "Số khác", ô đang chọn có dấu ✓; "Đang ghi cho …" thành dòng thông tin có icon lịch; "Chọn nhanh" và "Số khác" cùng kiểu chữ.
+    - **Mục 2, Đóng góp hôm nay:** `NutrientDetailViewModel.contributionGroups` gộp lần uống theo sản phẩm (không có sản phẩm thì theo tên), món theo tên; dòng tính và không tính vào giới hạn không chung nhóm; số lần đếm theo lần uống/món. Nhóm từ 2 lần: "N lần uống/lần ghi", tổng, chạm mở từng lần. Lần uống tên rỗng lấy tên sản phẩm. Bỏ đường kẻ.
+    - **Mục 4, chất thiếu số liệu:** `tools/food_coverage.py` tính chất có số liệu ở dưới 5% số món; `build_food_library.py --manifest-only` ghi `nutrientsWithoutFoodData` vào manifest (không dựng lại thư viện, SHA-256 không đổi); `check_food_library.py` đếm lại trong CI. App đọc qua `FoodDataCoverage`: Hôm nay hiện "Chưa có số liệu từ món ăn" khi tổng bằng 0 (lọc dưới mức bỏ qua), Chi tiết chất có dòng ghi chú.
+    - Test `app/test/later_batch_1_test.dart`.
 
 ## Để sau MVP (giai đoạn 2)
 

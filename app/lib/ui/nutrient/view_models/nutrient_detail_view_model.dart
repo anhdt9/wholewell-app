@@ -17,14 +17,18 @@ import 'package:journal_db/models.dart' show dayKey;
 
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
+import '../../../domain/models/food_data_coverage.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
 
 /// Một mục trong ngày góp vào chất đang xem.
 sealed class NutrientContribution {
-  const NutrientContribution({required this.amount, required this.countsTowardUl});
+  const NutrientContribution({required this.at, required this.amount, required this.countsTowardUl});
 
+  /// Giờ ghi của lần uống hoặc món.
+  final DateTime at;
   final double amount;
 
   /// Lượng này tính vào giới hạn an toàn (theo phạm vi giới hạn của chất).
@@ -34,6 +38,9 @@ sealed class NutrientContribution {
 /// Một dòng thành phần của lần uống bổ sung.
 class DoseContribution extends NutrientContribution {
   const DoseContribution({
+    required this.doseId,
+    required this.productId,
+    required super.at,
     required this.name,
     required this.servings,
     required this.formName,
@@ -43,6 +50,11 @@ class DoseContribution extends NutrientContribution {
     required super.amount,
     required super.countsTowardUl,
   });
+
+  final int doseId;
+
+  /// null: lần uống không theo sản phẩm đã lưu.
+  final int? productId;
 
   /// null: lần uống không có tên.
   final String? name;
@@ -62,6 +74,8 @@ class DoseContribution extends NutrientContribution {
 /// Một món ăn (cộng mọi dòng của món).
 class FoodContribution extends NutrientContribution {
   const FoodContribution({
+    required this.entryId,
+    required super.at,
     required this.name,
     required this.portionQty,
     required this.portionUnit,
@@ -70,12 +84,51 @@ class FoodContribution extends NutrientContribution {
     required super.countsTowardUl,
   });
 
+  final int entryId;
   final String name;
   final double portionQty;
   final String portionUnit;
 
   /// Có dòng thực phẩm tăng cường.
   final bool fortified;
+}
+
+/// Một lần uống hoặc một món trong nhóm (cộng mọi dòng cùng chất của lần đó).
+class ContributionOccurrence {
+  const ContributionOccurrence({required this.first, required this.amount});
+
+  /// Dòng đầu của lần này (giờ, khẩu phần, lượng món).
+  final NutrientContribution first;
+  final double amount;
+}
+
+/// Các mục giống nhau trong ngày gộp thành một dòng (đặc tả later-batch-1, mục 2): lần uống cùng sản phẩm (không có
+/// sản phẩm thì cùng tên), món cùng tên; dòng tính và không tính vào giới hạn không chung nhóm.
+class ContributionGroup {
+  const ContributionGroup({required this.key, required this.name, required this.lines, required this.occurrences});
+
+  /// Khóa gộp (giữ trạng thái mở của nhóm khi dữ liệu ngày đổi).
+  final Object key;
+
+  /// Tên hiển thị; null: lần uống không có tên ("Bổ sung").
+  final String? name;
+
+  /// Mọi dòng của nhóm, sớm trước.
+  final List<NutrientContribution> lines;
+
+  /// Từng lần uống hoặc món, sớm trước.
+  final List<ContributionOccurrence> occurrences;
+
+  NutrientContribution get first => lines.first;
+  bool get isDose => first is DoseContribution;
+  bool get countsTowardUl => first.countsTowardUl;
+
+  /// Số lần (theo lần uống hoặc món, không theo dòng).
+  int get count => occurrences.length;
+  double get amount => lines.fold(0, (s, l) => s + l.amount);
+
+  /// Món có dòng thực phẩm tăng cường.
+  bool get fortified => lines.any((l) => l is FoodContribution && l.fortified);
 }
 
 class NutrientDetailViewModel extends ChangeNotifier {
@@ -85,14 +138,26 @@ class NutrientDetailViewModel extends ChangeNotifier {
     required JournalDayRepository journalDay,
     required ViewedDayRepository viewedDay,
     required ReferencePack pack,
+    SupplementRepository? supplements,
+    FoodDataCoverage foodDataCoverage = FoodDataCoverage.none,
   }) : _pack = pack,
+       _coverage = foodDataCoverage,
        _reports = DailyReportUseCase(pack),
        _settingsRepo = settings,
        _isToday = dayKey(viewedDay.day) == dayKey(clock.now()) {
     _settings = settings.watch(_changed);
     _day = journalDay.watchDay(viewedDay.day, _changed);
+    _catalog = supplements?.watchCatalog(_changed, includeArchived: true);
     _markSeenOnce();
   }
+
+  final FoodDataCoverage _coverage;
+
+  /// Tên sản phẩm cho lần uống không lưu tên; null khi không có repository (test cũ).
+  CacheHandle<SupplementCatalog>? _catalog;
+
+  /// Thư viện món hầu như không có số liệu chất này: Chi tiết chất có dòng ghi chú (đặc tả later-batch-1, mục 4).
+  bool get lacksFoodData => _coverage.lacksFoodData(nutrientId);
 
   final SettingsRepository _settingsRepo;
   final bool _isToday;
@@ -185,6 +250,9 @@ class NutrientDetailViewModel extends ChangeNotifier {
   List<({DateTime day, double amount})> _sevenDays = const [];
   DayJournalData? _contributionsFor;
   List<NutrientContribution> _contributions = const [];
+  List<NutrientContribution>? _groupsFor;
+  SupplementCatalog? _groupsCatalog;
+  List<ContributionGroup> _groups = const [];
 
   /// Lượng của chất theo từng ngày trong 7 ngày tới ngày đang xem (ngày cuối là ngày đang xem).
   List<({DateTime day, double amount})> get sevenDays {
@@ -209,6 +277,68 @@ class NutrientDetailViewModel extends ChangeNotifier {
     return _contributions;
   }
 
+  /// Các mục trong ngày gộp theo sản phẩm hoặc tên món, tổng nhiều nhất trước.
+  List<ContributionGroup> get contributionGroups {
+    final list = contributions;
+    final catalog = _catalog?.value;
+    if (!identical(list, _groupsFor) || !identical(catalog, _groupsCatalog)) {
+      _groupsFor = list;
+      _groupsCatalog = catalog;
+      _groups = List.unmodifiable(_computeGroups(list, catalog));
+    }
+    return _groups;
+  }
+
+  static List<ContributionGroup> _computeGroups(List<NutrientContribution> list, SupplementCatalog? catalog) {
+    String? productName(int? id) {
+      if (id == null || catalog == null) return null;
+      return catalog.products.where((p) => p.product.id == id).firstOrNull?.product.name;
+    }
+
+    String? nonEmpty(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
+
+    final byKey = <(String, Object?, bool), List<NutrientContribution>>{};
+    final names = <(String, Object?, bool), String?>{};
+    for (final c in list) {
+      final (key, name) = switch (c) {
+        DoseContribution() when c.productId != null => (
+          ('product', c.productId, c.countsTowardUl),
+          nonEmpty(c.name) ?? productName(c.productId),
+        ),
+        DoseContribution() => (('dose', nonEmpty(c.name), c.countsTowardUl), nonEmpty(c.name)),
+        FoodContribution() => (('food', c.name, c.countsTowardUl), c.name),
+      };
+      byKey.putIfAbsent(key, () => []).add(c);
+      names[key] ??= name;
+    }
+
+    final groups = <ContributionGroup>[];
+    for (final MapEntry(:key, value: lines) in byKey.entries) {
+      lines.sort((a, b) => a.at.compareTo(b.at));
+      final byOccurrence = <int, List<NutrientContribution>>{};
+      for (final l in lines) {
+        final id = switch (l) {
+          DoseContribution() => l.doseId,
+          FoodContribution() => l.entryId,
+        };
+        byOccurrence.putIfAbsent(id, () => []).add(l);
+      }
+      groups.add(
+        ContributionGroup(
+          key: key,
+          name: names[key],
+          lines: List.unmodifiable(lines),
+          occurrences: List.unmodifiable([
+            for (final ls in byOccurrence.values)
+              ContributionOccurrence(first: ls.first, amount: ls.fold(0, (s, l) => s + l.amount)),
+          ]),
+        ),
+      );
+    }
+    groups.sort((a, b) => b.amount.compareTo(a.amount));
+    return groups;
+  }
+
   List<NutrientContribution> _computeContributions(DayJournalData data) {
     final d = def;
     if (d == null) return const [];
@@ -222,6 +352,9 @@ class NutrientDetailViewModel extends ChangeNotifier {
         final known = form != null && form != NutrientForm.unknown;
         list.add(
           DoseContribution(
+            doseId: dose.id,
+            productId: dose.productId,
+            at: dose.at,
             name: dose.name,
             servings: dose.servings,
             formName: known ? (_pack.compoundMeta[d.id]?[form]?.nameVi ?? form) : null,
@@ -249,6 +382,8 @@ class NutrientDetailViewModel extends ChangeNotifier {
       if (sum <= 0) continue;
       list.add(
         FoodContribution(
+          entryId: f.id,
+          at: f.at,
           name: f.name,
           portionQty: f.portionQty,
           portionUnit: f.portionUnit,
@@ -267,6 +402,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
   void dispose() {
     _settings.cancel();
     _day.cancel();
+    _catalog?.cancel();
     super.dispose();
   }
 }

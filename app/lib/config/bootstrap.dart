@@ -43,6 +43,7 @@ import '../data/services/library_isolates.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/ocr_service.dart';
 import '../data/services/session_lifecycle.dart';
+import '../domain/models/food_data_coverage.dart';
 import '../platform/android_db_key_store.dart';
 import '../platform/bundled_db_asset_store.dart';
 import '../platform/perf_probe.dart';
@@ -65,6 +66,7 @@ Future<AppBootstrap> bootstrap() async {
   final googleAuth = GoogleSignInAuth(serverClientId: serverClientId.isEmpty ? null : serverClientId);
   return AppBootstrap(
     pack: pack,
+    foodDataCoverage: FoodDataCoverage.fromManifest(foodManifest),
     journalDb: DriftJournalDbService(DbOpener(files: DbFiles(dir), keys: const AndroidDbKeyStore())),
     openFoodLibrary: () => IsolateFoodLibraryRepository.open(
       store: BundledDbAssetStore.foodLibrary(supportDir: dir),
@@ -93,6 +95,7 @@ Future<Map<String, dynamic>> _manifest(String asset) async =>
 class AppBootstrap implements SessionLifecycle {
   AppBootstrap({
     required this.pack,
+    this.foodDataCoverage = FoodDataCoverage.none,
     required this.journalDb,
     DataStatus? initialStatus,
     Future<FoodLibraryRepository> Function()? openFoodLibrary,
@@ -119,6 +122,7 @@ class AppBootstrap implements SessionLifecycle {
   factory AppBootstrap.withJournal({
     required ReferencePack pack,
     required JournalRepository journal,
+    FoodDataCoverage foodDataCoverage = FoodDataCoverage.none,
     FoodLibraryRepository? foodLibrary,
     Future<FoodLibraryRepository> Function()? openFoodLibrary,
     DsldLibraryRepository? dsldLibrary,
@@ -132,6 +136,7 @@ class AppBootstrap implements SessionLifecycle {
     DrivePendingDeleteStore? drivePendingDeleteStore,
   }) => AppBootstrap(
     pack: pack,
+    foodDataCoverage: foodDataCoverage,
     journalDb: MemoryJournalDbService(journal),
     initialStatus: DataStatus.ready,
     foodLibrary: foodLibrary,
@@ -164,6 +169,9 @@ class AppBootstrap implements SessionLifecycle {
 
   /// Gói dữ liệu đi kèm bản cài (chỉ đọc).
   final ReferencePack pack;
+
+  /// Chất mà thư viện món hầu như không có số liệu (từ manifest thư viện món).
+  final FoodDataCoverage foodDataCoverage;
 
   // ---- Service ----
 

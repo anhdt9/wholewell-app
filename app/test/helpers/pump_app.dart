@@ -15,6 +15,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
+import 'package:wholewell/domain/models/food_data_coverage.dart';
 import 'package:provider/provider.dart';
 import 'package:wholewell/config/app_coordinator.dart';
 import 'package:wholewell/config/app_locale.dart';
@@ -101,9 +102,11 @@ AppBootstrap testApp({
   GoogleAuth? googleAuth,
   DriveBackupFiles? driveBackupFiles,
   DrivePendingDeleteStore? drivePendingDeleteStore,
+  FoodDataCoverage foodDataCoverage = FoodDataCoverage.none,
 }) => AppBootstrap.withJournal(
   pack: pack ?? testPack,
   journal: repo ?? InMemoryJournalRepository(),
+  foodDataCoverage: foodDataCoverage,
   foodLibrary: foodLibrary,
   openFoodLibrary: openFoodLibrary,
   dsldLibrary: dsldLibrary,
@@ -339,6 +342,7 @@ TodayViewModel testTodayViewModel(AppBootstrap state) {
     doses: state.supplementDoseRepository,
     backup: state.backupRepository,
     pack: state.pack,
+    foodDataCoverage: state.foodDataCoverage,
   );
   addTearDown(vm.dispose);
   return vm;
@@ -372,6 +376,8 @@ NutrientDetailScreen testNutrientDetailScreen(AppBootstrap state, String nutrien
     journalDay: state.journalDayRepository,
     viewedDay: state.viewedDay,
     pack: state.pack,
+    supplements: state.supplementRepository,
+    foodDataCoverage: state.foodDataCoverage,
   );
   addTearDown(vm.dispose);
   return NutrientDetailScreen(viewModel: vm);

@@ -15,6 +15,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/backup_repository.dart';
+import '../../../domain/models/food_data_coverage.dart';
 import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
@@ -45,7 +46,9 @@ class TodayViewModel extends ChangeNotifier {
     required SupplementDoseRepository doses,
     required BackupRepository backup,
     required this.pack,
+    FoodDataCoverage foodDataCoverage = FoodDataCoverage.none,
   }) : _viewedDay = viewedDay,
+       _coverage = foodDataCoverage,
        _journalDay = journalDay,
        _scheduleRepo = schedules,
        _settingsRepo = settings,
@@ -65,6 +68,12 @@ class TodayViewModel extends ChangeNotifier {
   }
 
   final ReferencePack pack;
+  final FoodDataCoverage _coverage;
+
+  /// Dòng vi chất hiện "Chưa có số liệu từ món ăn" thay cho "0 / … · 0%": thư viện món hầu như không có số liệu chất
+  /// này và tổng trong ngày bằng 0 (đặc tả later-batch-1, mục 4). Lọc "Dưới mức khuyến nghị" bỏ qua dòng này.
+  bool showsNoFoodData(NutrientStatus status) => status.totalAmount <= 0 && _coverage.lacksFoodData(status.nutrientId);
+
   final ViewedDayRepository _viewedDay;
   final JournalDayRepository _journalDay;
   final ScheduleRepository _scheduleRepo;
