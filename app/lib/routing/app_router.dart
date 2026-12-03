@@ -27,6 +27,7 @@ import '../data/services/barcode_service.dart';
 import '../data/services/label_ai_service.dart';
 import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
+import '../domain/models/food_data_coverage.dart';
 import '../ui/backup/view_models/backup_view_model.dart';
 import '../ui/backup/widgets/backup_restore_screen.dart';
 import '../ui/backup/widgets/create_backup_screen.dart';
@@ -245,6 +246,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 doses: context.read<SupplementDoseRepository>(),
                 backup: context.read<BackupRepository>(),
                 pack: context.read<ReferencePack>(),
+                foodDataCoverage: context.read<FoodDataCoverage>(),
               ),
             ),
           ],
@@ -389,6 +391,8 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   journalDay: context.read<JournalDayRepository>(),
                   viewedDay: context.read<ViewedDayRepository>(),
                   pack: context.read<ReferencePack>(),
+                  supplements: context.read<SupplementRepository>(),
+                  foodDataCoverage: context.read<FoodDataCoverage>(),
                 ),
                 builder: (context, _) => NutrientDetailScreen(viewModel: context.read<NutrientDetailViewModel>()),
               );

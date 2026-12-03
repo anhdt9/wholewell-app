@@ -241,7 +241,8 @@ class _TodayScreenState extends State<TodayScreen> {
                   if (switch (_nutrientFilter) {
                     _NutrientFilter.all => true,
                     _NutrientFilter.withSupplement => n.supplementAmount > 0,
-                    _NutrientFilter.underTarget => n.target != null && n.totalAmount < n.target!.value,
+                    _NutrientFilter.underTarget =>
+                      n.target != null && n.totalAmount < n.target!.value && !vm.showsNoFoodData(n),
                     _NutrientFilter.overLimit => alertIds.contains(n.nutrientId),
                   })
                     n,
@@ -263,6 +264,7 @@ class _TodayScreenState extends State<TodayScreen> {
                       status: visible[i],
                       def: pack.nutrients[visible[i].nutrientId]!,
                       overLimit: alertIds.contains(visible[i].nutrientId),
+                      noFoodData: vm.showsNoFoodData(visible[i]),
                       onTap: () => context.push<void>(AppRoutes.nutrient(visible[i].nutrientId)),
                     ),
                   ],
@@ -1085,7 +1087,16 @@ class _NutrientRow extends StatelessWidget {
   final bool overLimit;
   final VoidCallback onTap;
 
-  const _NutrientRow({required this.status, required this.def, required this.overLimit, required this.onTap});
+  /// Thư viện món hầu như không có số liệu chất này và tổng bằng 0: "Chưa có số liệu từ món ăn", thanh trống.
+  final bool noFoodData;
+
+  const _NutrientRow({
+    required this.status,
+    required this.def,
+    required this.overLimit,
+    required this.onTap,
+    this.noFoodData = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1096,7 +1107,9 @@ class _NutrientRow extends StatelessWidget {
     final u = nu.unit(def);
     final l10n = AppLocalizations.of(context);
     final name = target?.isEstimate == true ? l10n.todayNutrientEstimate(def.nameVi) : def.nameVi;
-    final valueText = target != null
+    final valueText = noFoodData
+        ? l10n.todayNutrientNoFoodData
+        : target != null
         ? l10n.todayNutrientValueTarget(
             nu.text(def.id, status.totalAmount),
             nu.text(def.id, target.value),

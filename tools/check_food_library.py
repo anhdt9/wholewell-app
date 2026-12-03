@@ -11,9 +11,13 @@ import pathlib
 import sqlite3
 import sys
 
+from food_coverage import nutrients_without_food_data
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "app/assets/food_library.db"
 RECIPES_PATH = ROOT / "tools/data/vn_recipes.json"
+MANIFEST_PATH = ROOT / "app/assets/food_library_manifest.json"
+PACK_PATH = ROOT / "packages/health_engine/assets/reference_pack.json"
 
 errors: list[str] = []
 
@@ -25,6 +29,13 @@ def err(msg: str) -> None:
 def main() -> int:
     con = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
     recipes = json.loads(RECIPES_PATH.read_text(encoding="utf-8"))
+
+    # Danh sách chất thiếu số liệu trong manifest khớp số đếm lại từ thư viện (đặc tả later-batch-1, mục 4).
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    sparse = nutrients_without_food_data(con, pack)
+    if manifest.get("nutrientsWithoutFoodData") != sparse:
+        err(f"manifest nutrientsWithoutFoodData={manifest.get('nutrientsWithoutFoodData')} nhưng đếm lại ra {sparse}")
 
     def food(fid: str):
         return con.execute("SELECT added_sugar_known FROM foods WHERE id = ?", (fid,)).fetchone()

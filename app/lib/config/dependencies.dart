@@ -29,6 +29,7 @@ import '../data/services/journal_db_service.dart';
 import '../data/services/label_ai_service.dart';
 import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
+import '../domain/models/food_data_coverage.dart';
 import 'app_coordinator.dart';
 import 'bootstrap.dart';
 import 'nutrient_units_host.dart';
@@ -46,6 +47,7 @@ class AppDependencies extends StatelessWidget {
   Widget build(BuildContext context) => MultiProvider(
     providers: [
       Provider<ReferencePack>.value(value: app.pack),
+      Provider<FoodDataCoverage>.value(value: app.foodDataCoverage),
       Provider<JournalDbService>.value(value: app.journalDb),
       ListenableProvider<SessionRepository>.value(value: app.sessionRepository),
       ListenableProvider<ViewedDayRepository>.value(value: app.viewedDay),

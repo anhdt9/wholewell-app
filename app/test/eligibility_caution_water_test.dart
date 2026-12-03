@@ -383,7 +383,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(WaterLogScreen), findsOneWidget);
 
-      await tester.enterText(find.widgetWithText(TextField, 'Số khác'), '6000');
+      await tester.enterText(find.byType(TextField), '6000');
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
       expect(find.text('Nhập lượng nước từ 1 đến 5.000 ml.'), findsOneWidget);
@@ -429,7 +429,7 @@ void main() {
 
       await tester.tap(find.text('500 ml').last);
       await tester.pumpAndSettle();
-      await tester.enterText(find.widgetWithText(TextField, 'Số khác'), '350');
+      await tester.enterText(find.byType(TextField), '350');
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
       expect(find.text('Nước  350 ml (1 lần)'), findsOneWidget);

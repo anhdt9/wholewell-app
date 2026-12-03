@@ -1947,6 +1947,27 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String nutrientGroupDoseCount(int count) {
+    return '$count lần uống';
+  }
+
+  @override
+  String nutrientGroupFoodCount(int count) {
+    return '$count lần ghi';
+  }
+
+  @override
+  String get nutrientManyForms => 'nhiều dạng';
+
+  @override
+  String get nutrientGroupExpandHint => 'xem từng lần';
+
+  @override
+  String nutrientNoFoodDataNote(String name) {
+    return 'Thư viện món ăn hầu như chưa có số liệu $name, nên lượng từ món ăn có thể chưa được tính.';
+  }
+
+  @override
   String nutrientFoodTitle(String name, String qty, String unit) {
     return '$name · $qty $unit';
   }
@@ -2280,6 +2301,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String todayNutrientValue(String amount, String unit) {
     return '$amount $unit';
   }
+
+  @override
+  String get todayNutrientNoFoodData => 'Chưa có số liệu từ món ăn';
 
   @override
   String todayNutrientSemantics(String name, String value) {

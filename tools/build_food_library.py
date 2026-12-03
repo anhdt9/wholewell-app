@@ -11,11 +11,14 @@ import json
 import pathlib
 import re
 import sqlite3
+import sys
 import unicodedata
 import zipfile
 import zlib
 
 import xlrd
+
+from food_coverage import nutrients_without_food_data
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = pathlib.Path(__file__).resolve().parent / ".cache"
@@ -579,7 +582,30 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
     return len(foods_rows), len(portions_rows), len(nutrient_rows)
 
 
+def sparse_nutrients() -> list[str]:
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    con = sqlite3.connect(f"file:{OUT_DB}?mode=ro", uri=True)
+    try:
+        return nutrients_without_food_data(con, pack)
+    finally:
+        con.close()
+
+
+def update_manifest_only():
+    """Chỉ tính lại các trường suy từ thư viện đã có (không dựng lại, SHA-256 không đổi)."""
+    manifest = json.loads(OUT_MANIFEST.read_text(encoding="utf-8"))
+    sha = hashlib.sha256(OUT_DB.read_bytes()).hexdigest()
+    if sha != manifest["sha256"]:
+        raise SystemExit(f"food_library.db không khớp manifest ({sha} != {manifest['sha256']})")
+    manifest["nutrientsWithoutFoodData"] = sparse_nutrients()
+    OUT_MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Manifest updated: nutrientsWithoutFoodData={manifest['nutrientsWithoutFoodData']}")
+
+
 def main():
+    if "--manifest-only" in sys.argv[1:]:
+        update_manifest_only()
+        return
     n_foods, n_portions, n_nuts = build_db(include_all_sr=True)
     raw_bytes = OUT_DB.read_bytes()
     zlib_bytes = len(zlib.compress(raw_bytes, level=9))
@@ -606,6 +632,7 @@ def main():
         "nutrientRowCount": n_nuts,
         "rawBytes": len(raw_bytes),
         "compressedApproxBytes": zlib_bytes,
+        "nutrientsWithoutFoodData": sparse_nutrients(),
     }
     OUT_MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Manifest written: sha256={sha}")
