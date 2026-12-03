@@ -101,7 +101,7 @@ Một hạt màu cho cả sáng và tối (`ColorScheme.fromSeed`). Màu riêng 
 | Thanh tiêu đề | Tiêu đề ngắn, không cắt, không xuống dòng; tên món, sản phẩm, chất đưa vào thân (headlineSmall). Tối đa hai nút bên phải. Mọi tiêu đề trong tài liệu này đã đo vừa một dòng ở 360 dp, chữ 100% |
 | Nút nổi | Extended FAB ở Hôm nay ("Ghi"), Nhật ký ("Ghi"), Bổ sung ("Thêm sản phẩm"), Hộp ("Thêm hộp"). Cuộn xuống thu thành nút tròn. Danh sách chừa đáy 88 dp |
 | Thông báo nhỏ | Theo K6; đổi dữ liệu (khôi phục, xóa toàn bộ) thì đóng mọi thông báo |
-| Tiến trình | Dưới 200 ms không hiện gì; sau đó vòng quay (một kiểu, bản M3 mới nhất Flutter có). Bỏ khung xương (`LoadingSkeletonBox`). Quét, nhận chữ: thanh tiến trình thẳng như nay. Trong nút: vòng quay nhỏ màu chữ nút |
+| Tiến trình | Dưới 200 ms không hiện gì; sau đó vòng quay (một kiểu, bản M3 mới nhất Flutter có). Bỏ khung xương (`LoadingSkeletonBox`). Quét, nhận chữ: thanh tiến trình thẳng như nay. Trong nút: vòng quay nhỏ màu chữ nút. Riêng màn chờ mở dữ liệu giữ mốc 300 ms đã duyệt ở [audit-ux-2026-12](../specs/audit-ux-2026-12.md) |
 | Trống | `EmptyState`: biểu tượng, một câu, một nút |
 | Lỗi tải | `ErrorState`: một câu, nút "Thử lại" |
 | Lưu ý, cảnh báo | Một thẻ `NoticeCard` ba mức: **thông tin** (`surfaceContainerHighest`, biểu tượng info); **cảnh báo** (hổ phách, biểu tượng tam giác, số vượt màu lỗi); **lỗi** (`errorContainer`) |
@@ -125,7 +125,7 @@ Một hạt màu cho cả sáng và tối (`ColorScheme.fromSeed`). Màu riêng 
 | check, checkCheck | check, done_all | pill | pill |
 | chevronLeft, chevronRight | chevron_left, chevron_right | repeat | repeat |
 | chevronDown, chevronUp | expand_more, expand_less | refreshCw | refresh |
-| circle, circleDot (chọn) | radio_button_unchecked, radio_button_checked | sailboat | rowing |
+| circle (liều chưa đánh dấu) | radio_button_unchecked (dấu chọn dùng `RadioListTile`) | sailboat | rowing |
 | circleDot (môn bóng) | sports_soccer | scanBarcode | barcode_scanner |
 | circleAlert, circleCheck | error, check_circle | scanText | document_scanner |
 | circleMinus, circleX | do_not_disturb_on, cancel | search, settings | search, settings |
@@ -135,13 +135,15 @@ Một hạt màu cho cả sáng và tối (`ColorScheme.fromSeed`). Màu riêng 
 | cupSoda, droplet | local_drink, water_drop | triangleAlert | warning |
 | databaseBackup | backup | user | person |
 | dumbbell | fitness_center | utensils | restaurant |
-| ellipsisVertical | bỏ (C4) | volleyball | sports_volleyball |
+| ellipsisVertical | more_vert (chỉ còn ở món tự nhập trong Ghi món; Chi tiết sản phẩm bỏ menu, C5) | volleyball | sports_volleyball |
 | eye, eyeOff | visibility, visibility_off | waves | pool |
 | filePenLine | edit_document | wifiOff | wifi_off |
-| flashlight, flashlightOff | flashlight_on, flashlight_off | wind | directions_run |
+| flashlight, flashlightOff | flashlight_on, flashlight_off | wind (môn chạy) | sprint |
 | folderOpen | folder_open | x | close |
 | footprints | steps | zap | bolt |
 | goal | sports_score | | |
+
+Thêm mới (không thay Lucide nào): description (chính sách, văn bản đồng ý), download (xuất dữ liệu), archive (lưu trữ sản phẩm), bookmark_remove (bỏ lưu món), alarm, bedtime (giờ dậy, giờ ngủ), calendar_month (xem lịch ở màn chọn ngày), arrow_drop_down, arrow_drop_up (danh sách thả).
 
 Tên kiểm lại với gói khi thêm. Nút quay lại, đóng, mũi tên thả, dấu chọn của Flutter cũng đổi sang bộ này.
 
@@ -253,7 +255,7 @@ Ký hiệu: `[Nút]` Filled; `(Nút)` tonal; `‹Nút›` chữ; `┌┐` thẻ 
 │ │ Tham chiếu tổng nước: 3,7 L…   │ │
 │ └────────────────────────────────┘ │
 │ ┌ Năng lượng ────────────────────┐ │
-│ │        (vòng) 2906 / 2971 kcal │ │ ẩn số calo: không số, chỉ vòng
+│ │        (vòng) 2906 / 2971 kcal │ │ ẩn số calo: bỏ vòng và hai số, còn đạm, béo, carb
 │ │ Mục tiêu calo      2971 kcal   │ │
 │ │ Tiêu hao khi tập     0 kcal    │ │
 │ │ ■ Đạm   21%  10–35%  ✓         │ │ mỗi chất một dòng,
