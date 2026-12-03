@@ -16,6 +16,7 @@ import 'journal_database.dart';
 import 'models.dart';
 import 'repository.dart';
 import 'schema.dart';
+import 'stock_plan.dart';
 
 /// SQLITE_FULL.
 const _sqliteFull = 13;
@@ -1211,6 +1212,16 @@ class DriftJournalRepository implements JournalRepository {
 
   // ---------------------------------------------------------------- lần uống
 
+  /// Hộp của sản phẩm theo thứ tự thêm (đưa vào [planStockDeduction]); [includeEmpty]: cả hộp đã hết.
+  Future<List<StockBox>> _boxesOf(int productId, {bool includeEmpty = false}) async => [
+    for (final b in await _select(
+      'SELECT id, remaining, expiry_month FROM boxes WHERE product_id = ?${includeEmpty ? '' : ' AND remaining > 0'} '
+      'ORDER BY added_at, id',
+      [productId],
+    ))
+      StockBox(b['id']! as int, productId, _d(b['remaining']), b['expiry_month'] as String?),
+  ];
+
   /// Ghi lần uống. Luôn ghi và luôn tính vào giới hạn; kho chỉ ảnh hưởng việc trừ.
   /// Trừ hộp còn hạn hết hạn sớm nhất trước; chỉ còn hộp hết hạn thì theo
   /// [DoseInput.expiredBoxes]; số còn không bao giờ âm.
@@ -1226,50 +1237,22 @@ class DriftJournalRepository implements JournalRepository {
         var shortfall = 0.0;
         if (d.productId != null && d.deductStock) {
           final product = await _product(d.productId!);
-          var need = d.servings * product.unitsPerServing;
-          final boxes = await _select(
-            'SELECT id, remaining, expiry_month FROM boxes WHERE product_id = ? AND remaining > 0 '
-            'ORDER BY expiry_month IS NULL, expiry_month, added_at, id',
-            [d.productId],
+          final plan = planStockDeduction(
+            boxes: await _boxesOf(d.productId!),
+            need: d.servings * product.unitsPerServing,
+            at: d.at,
+            choice: d.expiredBoxes,
           );
-          final month = monthKey(d.at);
-          bool expired(Map<String, Object?> b) {
-            final m = b['expiry_month'] as String?;
-            return m != null && m.compareTo(month) < 0;
+          switch (plan) {
+            case StockPlanNeedsChoice():
+              return const NeedsExpiredChoice();
+            case StockPlanReady(deductions: final planned, shortfall: final short):
+              for (final x in planned) {
+                await _update('UPDATE boxes SET remaining = remaining - ? WHERE id = ?', [x.amount, x.boxId]);
+                deductions.add(x);
+              }
+              shortfall = short;
           }
-
-          final valid = [
-            for (final b in boxes)
-              if (!expired(b)) b,
-          ];
-          final old = [
-            for (final b in boxes)
-              if (expired(b)) b,
-          ];
-          final List<Map<String, Object?>> use;
-          if (valid.isNotEmpty) {
-            use = valid;
-          } else if (old.isNotEmpty) {
-            switch (d.expiredBoxes) {
-              case ExpiredBoxChoice.ask:
-                return const NeedsExpiredChoice();
-              case ExpiredBoxChoice.deduct:
-                use = old;
-              case ExpiredBoxChoice.skip:
-                use = const [];
-            }
-          } else {
-            use = const [];
-          }
-          for (final b in use) {
-            if (need <= 0) break;
-            final rem = _d(b['remaining']);
-            final take = rem < need ? rem : need;
-            await _update('UPDATE boxes SET remaining = remaining - ? WHERE id = ?', [take, b['id']]);
-            deductions.add(BoxDeduction(b['id']! as int, take));
-            need -= take;
-          }
-          shortfall = need > 1e-9 ? need : 0;
         }
         final id = await _insert(
           'INSERT INTO dose_entries (at, tz_offset, day, product_id, name, kind, servings, pack_version) '
@@ -1346,25 +1329,24 @@ class DriftJournalRepository implements JournalRepository {
           input.doseId,
         ]);
 
-        final month = monthKey(input.at);
-        bool expired(Map<String, Object?> b) {
-          final m = b['expiry_month'] as String?;
-          return m != null && m.compareTo(month) < 0;
-        }
-
-        if (productId != null && input.expiredBoxes == ExpiredBoxChoice.ask) {
-          final restoredByBox = <int, double>{for (final r in oldDeductions) r['box_id']! as int: _d(r['amount'])};
-          final allBoxes = await _select('SELECT id, remaining, expiry_month FROM boxes WHERE product_id = ?', [
-            productId,
-          ]);
-          final effective = [
-            for (final b in allBoxes)
-              if (_d(b['remaining']) + (restoredByBox[b['id']! as int] ?? 0) > 0) b,
-          ];
-          final hasValid = effective.any((b) => !expired(b));
-          final hasOld = effective.any(expired);
-          if (!hasValid && hasOld) {
-            return const NeedsExpiredChoice();
+        // Kế hoạch trừ trên kho đã trả lại phần của lần cũ; cần hỏi thì dừng trước mọi thay đổi.
+        var newDeductions = const <BoxDeduction>[];
+        var shortfall = 0.0;
+        if (productId != null) {
+          final product = await _product(productId);
+          final restored = [for (final r in oldDeductions) BoxDeduction(r['box_id']! as int, -_d(r['amount']))];
+          final plan = planStockDeduction(
+            boxes: applyStockDeductions(await _boxesOf(productId, includeEmpty: true), restored),
+            need: input.servings * product.unitsPerServing,
+            at: input.at,
+            choice: input.expiredBoxes,
+          );
+          switch (plan) {
+            case StockPlanNeedsChoice():
+              return const NeedsExpiredChoice();
+            case StockPlanReady(:final deductions, shortfall: final short):
+              newDeductions = deductions;
+              shortfall = short;
           }
         }
 
@@ -1372,45 +1354,13 @@ class DriftJournalRepository implements JournalRepository {
           await _update('UPDATE boxes SET remaining = remaining + ? WHERE id = ?', [_d(r['amount']), r['box_id']]);
         }
         await _update('DELETE FROM dose_box_deductions WHERE dose_entry_id = ?', [input.doseId]);
-
-        var shortfall = 0.0;
-        if (productId != null) {
-          final product = await _product(productId);
-          var need = input.servings * product.unitsPerServing;
-          final boxes = await _select(
-            'SELECT id, remaining, expiry_month FROM boxes WHERE product_id = ? AND remaining > 0 '
-            'ORDER BY expiry_month IS NULL, expiry_month, added_at, id',
-            [productId],
-          );
-          final valid = [
-            for (final b in boxes)
-              if (!expired(b)) b,
-          ];
-          final oldBoxes = [
-            for (final b in boxes)
-              if (expired(b)) b,
-          ];
-          final List<Map<String, Object?>> use;
-          if (valid.isNotEmpty) {
-            use = valid;
-          } else if (oldBoxes.isNotEmpty) {
-            use = input.expiredBoxes == ExpiredBoxChoice.deduct ? oldBoxes : const [];
-          } else {
-            use = const [];
-          }
-          for (final b in use) {
-            if (need <= 0) break;
-            final rem = _d(b['remaining']);
-            final take = rem < need ? rem : need;
-            await _update('UPDATE boxes SET remaining = remaining - ? WHERE id = ?', [take, b['id']]);
-            await _insert('INSERT INTO dose_box_deductions (dose_entry_id, box_id, amount) VALUES (?, ?, ?)', [
-              input.doseId,
-              b['id'],
-              take,
-            ]);
-            need -= take;
-          }
-          shortfall = need > 1e-9 ? need : 0.0;
+        for (final x in newDeductions) {
+          await _update('UPDATE boxes SET remaining = remaining - ? WHERE id = ?', [x.amount, x.boxId]);
+          await _insert('INSERT INTO dose_box_deductions (dose_entry_id, box_id, amount) VALUES (?, ?, ?)', [
+            input.doseId,
+            x.boxId,
+            x.amount,
+          ]);
         }
 
         final (ms, tz, day) = _when(input.at);
@@ -1421,6 +1371,66 @@ class DriftJournalRepository implements JournalRepository {
         await _update('DELETE FROM intake_lines WHERE dose_entry_id = ?', [input.doseId]);
         await _insertLines(input.lines, doseId: input.doseId, day: day);
         return DoseRecorded(input.doseId, shortfall);
+      }),
+    );
+  }
+
+  @override
+  Future<DoseSnapshot?> doseSnapshot(int id) => _guard(() async {
+    final rows = await _select('SELECT day FROM dose_entries WHERE id = ?', [id]);
+    if (rows.isEmpty) return null;
+    final entry = (await dosesOn(rows.first['day']! as String)).where((d) => d.id == id).firstOrNull;
+    if (entry == null) return null;
+    final occ = await _select('SELECT schedule_id, day FROM dose_occurrences WHERE dose_entry_id = ?', [id]);
+    return DoseSnapshot(
+      entry,
+      occ.isEmpty ? null : OccurrenceRef(occ.first['schedule_id']! as int, occ.first['day']! as String),
+    );
+  });
+
+  @override
+  Future<void> restoreDose(DoseSnapshot snapshot) {
+    final e = snapshot.entry;
+    checkLinesWritable(e.lines);
+    return _guard(
+      writes: JournalWrites.restoreDose,
+      () => db.transaction(() async {
+        if ((await _select('SELECT 1 FROM dose_entries WHERE id = ?', [e.id])).isEmpty) {
+          throw StateError('Không có lần uống ${e.id}');
+        }
+        for (final r in await _select('SELECT box_id, amount FROM dose_box_deductions WHERE dose_entry_id = ?', [
+          e.id,
+        ])) {
+          await _update('UPDATE boxes SET remaining = remaining + ? WHERE id = ?', [_d(r['amount']), r['box_id']]);
+        }
+        await _update('DELETE FROM dose_box_deductions WHERE dose_entry_id = ?', [e.id]);
+        for (final x in e.deductions) {
+          await _update('UPDATE boxes SET remaining = remaining - ? WHERE id = ?', [x.amount, x.boxId]);
+          await _insert('INSERT INTO dose_box_deductions (dose_entry_id, box_id, amount) VALUES (?, ?, ?)', [
+            e.id,
+            x.boxId,
+            x.amount,
+          ]);
+        }
+        final (ms, tz, day) = _when(e.at);
+        await _update(
+          'UPDATE dose_entries SET at = ?, tz_offset = ?, day = ?, name = ?, kind = ?, servings = ?, pack_version = ? '
+          'WHERE id = ?',
+          [ms, tz, day, e.name, _doseKindDb(e.kind), e.servings, e.packVersion, e.id],
+        );
+        await _update('DELETE FROM intake_lines WHERE dose_entry_id = ?', [e.id]);
+        await _insertLines(e.lines, doseId: e.id, day: day);
+        await _update('DELETE FROM dose_occurrences WHERE dose_entry_id = ?', [e.id]);
+        final o = snapshot.occurrence;
+        if (o != null) {
+          await _insert(
+            'INSERT INTO dose_occurrences (schedule_id, day, status, dose_entry_id, updated_at) '
+            "VALUES (?, ?, 'taken', ?, ?) "
+            "ON CONFLICT (schedule_id, day) DO UPDATE SET status = 'taken', "
+            'dose_entry_id = excluded.dose_entry_id, updated_at = excluded.updated_at',
+            [o.scheduleId, o.day, e.id, _nowMs],
+          );
+        }
       }),
     );
   }
