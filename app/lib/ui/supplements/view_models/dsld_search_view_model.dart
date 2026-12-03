@@ -1,5 +1,5 @@
-/// ViewModel của màn Tìm trong thư viện nhãn DSLD (PR 6.7b): tìm theo tên sản phẩm hoặc tên hãng khi gõ, lấy chi tiết
-/// sản phẩm đã chọn.
+/// ViewModel của màn tìm trong thư viện nhãn DSLD (PR 6.7b): tìm theo tên sản phẩm, tên hãng hoặc mã vạch khi gõ, lấy
+/// chi tiết sản phẩm đã chọn.
 library;
 
 import 'dart:async';
@@ -63,7 +63,7 @@ class DsldSearchViewModel extends ChangeNotifier {
     notifyListeners();
     List<DsldProductSummary> hits;
     try {
-      hits = await _dsld.searchByName(q);
+      hits = await _find(q);
     } on Exception {
       hits = const [];
     }
@@ -72,6 +72,24 @@ class DsldSearchViewModel extends ChangeNotifier {
     _searching = false;
     _searched = true;
     notifyListeners();
+  }
+
+  /// Câu tìm là mã vạch (8–14 chữ số, bỏ khoảng trắng và gạch nối) thì tra theo mã; còn lại tìm theo tên. Chỉ mục tìm
+  /// của thư viện chỉ có tên sản phẩm và tên hãng.
+  Future<List<DsldProductSummary>> _find(String q) async {
+    final digits = q.replaceAll(RegExp(r'[\s-]'), '');
+    if (!RegExp(r'^\d{8,14}$').hasMatch(digits)) return _dsld.searchByName(q);
+    return [
+      for (final p in await _dsld.matchesByBarcode(digits))
+        DsldProductSummary(
+          dsldId: p.dsldId,
+          barcode: p.barcode,
+          productName: p.productName,
+          brandName: p.brandName,
+          servingSize: p.servingSize,
+          supplementForm: p.supplementForm,
+        ),
+    ];
   }
 
   Future<Result<DsldProductDetail?>> _pick(int dsldId) async {

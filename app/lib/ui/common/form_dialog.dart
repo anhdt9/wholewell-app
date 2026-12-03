@@ -19,6 +19,7 @@ class FormDialog extends StatelessWidget {
     required this.hasChanges,
     this.busy = false,
     this.busyMessage,
+    this.onClose,
     required this.body,
   });
 
@@ -28,6 +29,9 @@ class FormDialog extends StatelessWidget {
   final bool Function() hasChanges;
   final bool busy;
   final String? busyMessage;
+
+  /// Đóng biểu mẫu bằng lời gọi này thay cho đóng màn (biểu mẫu mở trong cùng màn với bước trước).
+  final VoidCallback? onClose;
   final Widget body;
 
   @override
@@ -37,6 +41,7 @@ class FormDialog extends StatelessWidget {
     return UnsavedChangesScope(
       hasChanges: hasChanges,
       busy: () => busy,
+      onClose: onClose,
       child: FullScreenDialogScaffold(
         title: title,
         confirmLabel: confirmLabel ?? l10n.saveAction,

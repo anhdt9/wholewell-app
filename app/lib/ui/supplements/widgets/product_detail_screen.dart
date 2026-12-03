@@ -1,4 +1,5 @@
-/// Màn Chi tiết sản phẩm: kho, thành phần mỗi khẩu phần, cách dùng trên nhãn, lịch uống hôm nay, ghi lần uống.
+/// Màn Sản phẩm (K2): tên, kho, thành phần mỗi khẩu phần, cách dùng trên nhãn, lịch uống hôm nay, quản lý; nút "Ghi
+/// lần uống" ghim đáy.
 library;
 
 import 'package:health_engine/health_engine.dart';
@@ -24,7 +25,9 @@ class ProductDetailScreen extends StatelessWidget {
   Future<void> _editInfo(BuildContext context) async {
     final vm = viewModel.createEditInfo();
     try {
-      await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(builder: (_) => ProductInfoScreen(viewModel: vm)));
+      await Navigator.of(
+        context,
+      ).push<bool>(MaterialPageRoute<bool>(fullscreenDialog: true, builder: (_) => ProductInfoScreen(viewModel: vm)));
     } finally {
       vm.dispose();
     }
@@ -34,7 +37,7 @@ class ProductDetailScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final ok = await showConfirmDialog(
       context,
-      title: l10n.productArchive,
+      title: l10n.productArchiveTitle,
       message: l10n.productArchiveBody,
       confirmLabel: l10n.productArchiveAction,
     );
@@ -81,7 +84,9 @@ class ProductDetailScreen extends StatelessWidget {
     }
     final vm = viewModel.createEditSchedule(existing);
     try {
-      await nav.push(MaterialPageRoute<void>(builder: (_) => EditScheduleScreen(viewModel: vm)));
+      await nav.push(
+        MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => EditScheduleScreen(viewModel: vm)),
+      );
     } finally {
       vm.dispose();
     }
@@ -106,144 +111,161 @@ class ProductDetailScreen extends StatelessWidget {
     return parts.join(' · ');
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return ListenableBuilder(
-      listenable: viewModel,
-      builder: (context, _) {
-        final vm = viewModel;
-        final detail = vm.detail;
-        final summary = vm.summary;
-        if (!vm.loaded || detail == null || summary == null) {
-          return Scaffold(
-            appBar: AppBar(title: Text(l10n.productDetailTitle)),
-            body: const Center(child: CircularProgressIndicator()),
-          );
-        }
-        final p = detail.product;
-        final unit = l10n.countUnit(p.countUnit);
-        final stock = summary.validRemaining > 0
-            ? l10n.stockRemaining(fmt(summary.validRemaining), unit)
-            : l10n.stockEmpty;
-        final expiry = summary.nearestExpiryMonth;
-        final label = vm.label;
-        final schedules = vm.schedules;
-        final t = Theme.of(context).textTheme;
+  String _ingredientAmount(ProductIngredient ing) {
+    if (ing.amountPerServing != null && ing.unit != null) {
+      return '${fmt(ing.amountPerServing!)} ${unitLabel(ing.unit!)}';
+    }
+    if (ing.labelAmount != null && ing.labelUnit != null) {
+      return '${fmt(ing.labelAmount!)} ${unitLabel(ing.labelUnit!)}';
+    }
+    return '';
+  }
 
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(p.name),
-            actions: [
-              PopupMenuButton<String>(
-                onSelected: (v) async {
-                  if (v == 'edit') {
-                    await _editInfo(context);
-                  } else if (v == 'archive') {
-                    await _archive(context);
-                  }
-                },
-                itemBuilder: (_) => [
-                  PopupMenuItem(value: 'edit', child: Text(l10n.productInfoEditTitle)),
-                  PopupMenuItem(value: 'archive', child: Text(l10n.productArchive)),
-                ],
-              ),
-            ],
+  @override
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: viewModel, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final vm = viewModel;
+    final detail = vm.detail;
+    final summary = vm.summary;
+    if (!vm.loaded || detail == null || summary == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.productDetailTitle)),
+        body: const DelayedProgress(),
+      );
+    }
+    final p = detail.product;
+    final unit = l10n.countUnit(p.countUnit);
+    final stock = summary.validRemaining > 0 ? l10n.stockRemaining(fmt(summary.validRemaining), unit) : l10n.stockEmpty;
+    final expiry = summary.nearestExpiryMonth;
+    final label = vm.label;
+    final schedules = vm.schedules;
+    final t = Theme.of(context).textTheme;
+    final muted = t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.productDetailTitle)),
+      body: ListView(
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
+        children: [
+          Gutter(child: Text(p.name, style: t.headlineSmall)),
+          Gutter(
+            top: AppSpacing.xs,
+            child: Text(l10n.scheduleServingHelper(fmt(p.unitsPerServing), unit), style: muted),
           ),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(l10n.scheduleServingHelper(fmt(p.unitsPerServing), unit)),
-              const SizedBox(height: 8),
-              Card(
-                child: ListTile(
-                  title: Text(expiry == null ? stock : l10n.stockWithExpiry(stock, fmtExpiryMonth(expiry))),
-                  subtitle: summary.expiredRemaining > 0
-                      ? Text(l10n.stockExpired(fmt(summary.expiredRemaining), unit))
-                      : Text(l10n.stockBoxesHint(detail.boxes.length)),
-                  trailing: const Icon(Symbols.chevron_right),
-                  onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(l10n.productIngredientsTitle(detail.ingredients.length), style: t.titleMedium),
-              const SizedBox(height: 8),
-              for (final ing in detail.ingredients)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(_ingredientName(l10n, ing, vm.pack)),
-                  subtitle: Text(_ingredientSub(l10n, ing, vm.pack)),
-                  trailing: Text(
-                    ing.amountPerServing != null && ing.unit != null
-                        ? '${fmt(ing.amountPerServing!)} ${unitLabel(ing.unit!)}'
-                        : (ing.labelAmount != null && ing.labelUnit != null
-                              ? '${fmt(ing.labelAmount!)} ${unitLabel(ing.labelUnit!)}'
-                              : ''),
-                    style: t.titleSmall,
-                  ),
-                ),
-              const SizedBox(height: 16),
-              if (label != null && (label.suggestedUse.isNotEmpty || label.otherIngredients.isNotEmpty)) ...[
-                if (label.suggestedUse.isNotEmpty)
-                  ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(l10n.productSuggestedUse),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Align(alignment: Alignment.centerLeft, child: Text(label.suggestedUse)),
-                      ),
-                    ],
-                  ),
-                if (label.otherIngredients.isNotEmpty)
-                  ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(l10n.productOtherIngredients),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Align(alignment: Alignment.centerLeft, child: Text(label.otherIngredients)),
-                      ),
-                    ],
-                  ),
-                const SizedBox(height: 8),
-              ],
-              OutlinedButton(onPressed: () => _editIngredients(context), child: Text(l10n.productEditIngredients)),
-              const SizedBox(height: 12),
-              if (schedules.isEmpty)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.productSchedules),
-                  subtitle: Text(l10n.productNoSchedule),
-                )
-              else
-                for (final s in schedules)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      l10n.productScheduleLine(
-                        fmt(s.servings * p.unitsPerServing),
-                        unit,
-                        formatMinutesHhMm(s.timeOfDay),
-                      ),
-                    ),
-                    trailing: const Icon(Symbols.chevron_right),
-                    onTap: () => _openSchedule(context, s),
-                  ),
-              for (final n in vm.notices) ...[SafetyNote(message: n), const SizedBox(height: 8)],
-              OutlinedButton(
-                onPressed: () => _openSchedule(context),
-                child: Text(schedules.isEmpty ? l10n.productSetSchedule : l10n.productAddSchedule),
-              ),
-              const SizedBox(height: 8),
-              FilledButton(
-                onPressed: () => context.pushOnce<void>(AppRoutes.logSupplementFor(p.id)),
-                child: Text(l10n.productLogDose),
-              ),
-            ],
+          SectionHeader(l10n.supplementsStock),
+          ListTile(
+            leading: const Icon(Symbols.package_2),
+            title: Text(expiry == null ? stock : l10n.stockWithExpiry(stock, fmtExpiryMonth(expiry))),
+            subtitle: summary.expiredRemaining > 0
+                ? Text(l10n.stockExpired(fmt(summary.expiredRemaining), unit))
+                : Text(l10n.stockBoxesHint(detail.boxes.length)),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
           ),
-        );
-      },
+          SectionHeader(l10n.productIngredientsTitle(detail.ingredients.length)),
+          for (final ing in detail.ingredients)
+            _IngredientTile(
+              name: _ingredientName(l10n, ing, vm.pack),
+              details: _ingredientSub(l10n, ing, vm.pack),
+              amount: _ingredientAmount(ing),
+            ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              child: TextButton(onPressed: () => _editIngredients(context), child: Text(l10n.productEditIngredients)),
+            ),
+          ),
+          if (label != null && label.suggestedUse.isNotEmpty)
+            _LabelSection(title: l10n.productSuggestedUse, text: label.suggestedUse),
+          if (label != null && label.otherIngredients.isNotEmpty)
+            _LabelSection(title: l10n.productOtherIngredients, text: label.otherIngredients),
+          SectionHeader(l10n.productSchedules),
+          for (final s in schedules)
+            ListTile(
+              leading: const Icon(Symbols.schedule),
+              title: Text(
+                l10n.productScheduleLine(fmt(s.servings * p.unitsPerServing), unit, formatMinutesHhMm(s.timeOfDay)),
+              ),
+              trailing: const Icon(Symbols.chevron_right),
+              onTap: () => _openSchedule(context, s),
+            ),
+          ListTile(
+            leading: const Icon(Symbols.add),
+            title: Text(schedules.isEmpty ? l10n.productSetSchedule : l10n.productAddSchedule),
+            subtitle: schedules.isEmpty ? Text(l10n.productNoSchedule) : null,
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => _openSchedule(context),
+          ),
+          for (final n in vm.notices)
+            Gutter(
+              top: AppSpacing.sm,
+              child: SafetyNote(message: n),
+            ),
+          SectionHeader(l10n.productManage),
+          ListTile(
+            leading: const Icon(Symbols.edit),
+            title: Text(l10n.productEditInfo),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => _editInfo(context),
+          ),
+          ListTile(
+            leading: const Icon(Symbols.archive),
+            title: Text(l10n.productArchive),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => _archive(context),
+          ),
+        ],
+      ),
+      bottomNavigationBar: BottomActions(
+        children: [
+          FilledButton(
+            onPressed: () => context.pushOnce<void>(AppRoutes.logSupplementFor(p.id)),
+            child: Text(l10n.productLogDose),
+          ),
+        ],
+      ),
     );
   }
+}
+
+/// Một thành phần: tên chất, dạng và lượng ghi trên nhãn; lượng mỗi khẩu phần ở đuôi (chữ lớn thì xuống dòng dưới).
+class _IngredientTile extends StatelessWidget {
+  const _IngredientTile({required this.name, required this.details, required this.amount});
+
+  final String name;
+  final String details;
+  final String amount;
+
+  @override
+  Widget build(BuildContext context) {
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final amountText = Text(amount, style: tabularNumberStyle(Theme.of(context).textTheme.titleSmall));
+    final below = [if (details.isNotEmpty) Text(details), if (large && amount.isNotEmpty) amountText];
+    return ListTile(
+      title: Text(name),
+      subtitle: below.isEmpty ? null : Column(crossAxisAlignment: CrossAxisAlignment.start, children: below),
+      trailing: large || amount.isEmpty ? null : amountText,
+    );
+  }
+}
+
+/// Đoạn chữ trên nhãn (cách dùng, thành phần khác) thu gọn được.
+class _LabelSection extends StatelessWidget {
+  const _LabelSection({required this.title, required this.text});
+
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+    title: Text(title),
+    childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
+    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+    expandedAlignment: Alignment.centerLeft,
+    children: [Text(text)],
+  );
 }

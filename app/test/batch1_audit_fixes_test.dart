@@ -45,7 +45,7 @@ void main() {
     nav.push(MaterialPageRoute<void>(builder: (_) => testProductInfoScreen(state, name: 'Canxi Test')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Lưu sản phẩm'));
+    await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
 
     expect(find.byType(ProductDetailScreen), findsOneWidget);

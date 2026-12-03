@@ -253,7 +253,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       expect(find.text('Sau lần này sẽ vượt giới hạn an toàn:'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+      await tester.tap(find.widgetWithText(TextButton, 'Lưu'));
       await tester.pumpAndSettle();
       expect((await state.dayData()).doses, hasLength(2), reason: 'Lưu không bị chặn');
       expect(tester.takeException(), isNull);

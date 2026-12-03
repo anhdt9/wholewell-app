@@ -182,11 +182,11 @@ void main() {
     await tester.ensureVisible(expiry);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(expiry).dy, greaterThan(tester.getBottomLeft(remaining).dy));
-    final units = tester.widget<Text>(find.text('Số đơn vị mỗi khẩu phần *'));
+    final units = tester.widget<Text>(find.text('Số đơn vị mỗi khẩu phần'));
     expect(units.maxLines, greaterThanOrEqualTo(2));
   });
 
-  testWidgets('hộp thoại Thêm hộp xoay ngang, chữ 200%: cuộn được, không tràn, lưu được', (tester) async {
+  testWidgets('hộp thoại toàn màn hình Thêm hộp xoay ngang, chữ 200%: cuộn được, không tràn, lưu được', (tester) async {
     usePhoneViewport(tester, size: const Size(740, 360));
     _useTextScale(tester, 2);
     final repo = FakeSupplementRepository()
@@ -200,7 +200,7 @@ void main() {
     await tester.tap(add);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(tester.widget<AlertDialog>(find.byType(AlertDialog)).scrollable, isTrue);
+    expect(find.byType(AlertDialog), findsNothing);
     await tester.enterText(find.byType(TextField).first, '30');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();

@@ -700,15 +700,16 @@ Bấm Lưu mà lịch vượt giới hạn: bảng cảnh báo (K4) với thẻ 
 ┌──────────────────────────────┐   ┌──────────────────────────────┐
 │ ←  Thêm sản phẩm             │   │ ←  Tên sản phẩm, mã vạch   ✕ │
 ├──────────────────────────────┤   ├──────────────────────────────┤
-│ [ ▤ Quét mã vạch ]           │   │ (màn tìm thư viện, K7)       │
-│ Cách khác                    │   │ Vitamin D3 + K2            ▸ │
-│ 📷 Chụp ảnh nhãn…          ▸ │   │   Sports Research · 1 Softgel│
-│ 🖼 Chọn ảnh từ thư viện     ▸ │   │ …                            │
-│ ✎ Nhập tay từng dòng        ▸ │   │ 📷 Không thấy sản phẩm? …  ▸ │
+│ ( 🔍 Tên sản phẩm, mã vạch ) │   │ (màn tìm thư viện, K7)       │
+│ [ ▤ Quét mã vạch ]           │   │ Vitamin D3 + K2            ▸ │
+│ Cách khác                    │   │   Sports Research · 1 Softgel│
+│ 📷 Chụp ảnh nhãn…          ▸ │   │ …                            │
+│ 🖼 Chọn ảnh từ thư viện     ▸ │   │ 📷 Không thấy sản phẩm? …  ▸ │
+│ ✎ Nhập tay từng dòng        ▸ │   │                              │
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
 
-Khung máy quét, xin quyền camera, chọn phiên bản nhãn, ảnh đã chọn: giữ bố cục hiện có, đổi thành phần theo chuẩn.
+Ô tìm trên đầu thay dòng "Tìm theo tên sản phẩm"; gõ 8–14 chữ số thì tra theo mã vạch. Đã chọn ảnh thì "Đọc N ảnh" là nút chính, "Quét mã vạch" thành nút tonal. Chọn phiên bản nhãn là bảng đáy. Khung máy quét, xin quyền camera: giữ bố cục hiện có, đổi thành phần theo chuẩn.
 
 ### Sản phẩm mới, Sửa sản phẩm (K3)
 
@@ -978,6 +979,11 @@ Chỉ chữ thêm hoặc đổi; còn lại giữ nguyên `app_vi.arb`.
 | Hộp thoại xuất dữ liệu | Xuất | Tiếp tục xuất |
 | Bảng uống sớm: tiêu đề | Uống sớm | (hộp thoại không tiêu đề riêng) |
 | Chọn ngày: tiêu đề, nút đổi | Chọn ngày · tooltip "Gõ ngày", "Xem lịch" | |
+| Nút đọc ảnh ở Thêm sản phẩm | Đọc {n} ảnh | Đọc thông tin từ {n} ảnh (xuống dòng ở chữ 200%) |
+| Nút ở màn tìm thư viện khi không có kết quả | Chụp ảnh nhãn | Chụp ảnh bảng thành phần (xuống dòng ở chữ 200%) |
+| Tiêu đề bảng cảnh báo lịch (thẻ đã có biểu tượng) | Lịch này vượt giới hạn an toàn | ⚠ Lịch này vượt giới hạn an toàn |
+| Thêm dòng thành phần (hộp thoại) | Thêm dòng · "Chọn chất dinh dưỡng." · "Nhập tên chất." | (thông báo nhỏ) |
+| Hộp, đọc lỗi | Không tải được danh sách hộp. | |
 | Hộp thoại lưu hỏng | Chưa lưu được · "Đóng" | (thông báo nhỏ) |
 | Nút đóng thông báo nhỏ, hộp thoại toàn màn hình | tooltip "Đóng" | |
 

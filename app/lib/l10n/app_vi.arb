@@ -1425,18 +1425,17 @@
   "@labelSaysFolicAcid": {
     "description": "Nhập theo nhãn: nguồn folate."
   },
-  "scheduleTitle": "Đặt lịch: {name}",
-  "@scheduleTitle": {
-    "description": "Đặt lịch: tiêu đề.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "scheduleUlTitle": "⚠ Lịch này vượt giới hạn an toàn",
+  "scheduleUlTitle": "Lịch này vượt giới hạn an toàn",
   "@scheduleUlTitle": {
     "description": "Bảng cảnh báo lịch: tiêu đề."
+  },
+  "scheduleAddTitle": "Đặt lịch",
+  "@scheduleAddTitle": {
+    "description": "Đặt lịch: tiêu đề khi thêm."
+  },
+  "scheduleEditTitle": "Sửa lịch",
+  "@scheduleEditTitle": {
+    "description": "Đặt lịch: tiêu đề khi sửa."
   },
   "scheduleUlAmount": "{name} theo lịch: {amount} {unit}/ngày",
   "@scheduleUlAmount": {
@@ -1505,7 +1504,7 @@
   "@scheduleTime": {
     "description": "Đặt lịch: dòng giờ."
   },
-  "scheduleServingsLabel": "Số khẩu phần mỗi lần *",
+  "scheduleServingsLabel": "Số khẩu phần mỗi lần",
   "@scheduleServingsLabel": {
     "description": "Đặt lịch: ô khẩu phần."
   },
@@ -1529,10 +1528,6 @@
         "type": "String"
       }
     }
-  },
-  "scheduleSave": "Lưu lịch",
-  "@scheduleSave": {
-    "description": "Đặt lịch: nút lưu."
   },
   "scheduleDelete": "Xóa lịch này",
   "@scheduleDelete": {
@@ -1673,15 +1668,15 @@
   "@reminderLater": {
     "description": "Sheet Đến giờ uống: nút đóng."
   },
-  "productInfoTitle": "Thông tin sản phẩm",
+  "productInfoTitle": "Sản phẩm mới",
   "@productInfoTitle": {
-    "description": "Thông tin sản phẩm: tiêu đề khi thêm."
+    "description": "Sản phẩm: tiêu đề hộp thoại khi thêm sản phẩm mới."
   },
-  "productInfoEditTitle": "Sửa thông tin sản phẩm",
+  "productInfoEditTitle": "Sửa sản phẩm",
   "@productInfoEditTitle": {
-    "description": "Thông tin sản phẩm: tiêu đề khi sửa; mục trình đơn Chi tiết sản phẩm."
+    "description": "Sản phẩm: tiêu đề hộp thoại sửa thông tin."
   },
-  "productNameLabel": "Tên sản phẩm *",
+  "productNameLabel": "Tên sản phẩm",
   "@productNameLabel": {
     "description": "Thông tin sản phẩm: ô tên."
   },
@@ -1693,7 +1688,7 @@
   "@productCountUnitLabel": {
     "description": "Thông tin sản phẩm: ô đơn vị đếm."
   },
-  "productUnitsPerServingLabel": "Số đơn vị mỗi khẩu phần *",
+  "productUnitsPerServingLabel": "Số đơn vị mỗi khẩu phần",
   "@productUnitsPerServingLabel": {
     "description": "Thông tin sản phẩm: ô số đơn vị mỗi khẩu phần."
   },
@@ -1713,10 +1708,6 @@
   "@expiryHint": {
     "description": "Hộp: gợi ý định dạng hạn dùng."
   },
-  "productSave": "Lưu sản phẩm",
-  "@productSave": {
-    "description": "Thông tin sản phẩm: nút lưu."
-  },
   "productNameRequired": "Nhập tên sản phẩm.",
   "@productNameRequired": {
     "description": "Thông tin sản phẩm: lỗi thiếu tên."
@@ -1733,17 +1724,25 @@
   "@expiryInvalid": {
     "description": "Hộp: lỗi hạn dùng."
   },
-  "productSaveFailed": "Không lưu được sản phẩm.",
-  "@productSaveFailed": {
-    "description": "Thông tin sản phẩm: lưu lỗi."
-  },
-  "productDetailTitle": "Chi tiết sản phẩm",
+  "productDetailTitle": "Sản phẩm",
   "@productDetailTitle": {
-    "description": "Chi tiết sản phẩm: tiêu đề khi đang tải."
+    "description": "Sản phẩm: tiêu đề thanh trên."
   },
   "productArchive": "Lưu trữ sản phẩm",
   "@productArchive": {
-    "description": "Chi tiết sản phẩm: mục trình đơn, tiêu đề hộp thoại."
+    "description": "Sản phẩm: dòng lưu trữ trong nhóm Quản lý."
+  },
+  "productArchiveTitle": "Lưu trữ sản phẩm?",
+  "@productArchiveTitle": {
+    "description": "Sản phẩm: tiêu đề hộp thoại lưu trữ."
+  },
+  "productManage": "Quản lý",
+  "@productManage": {
+    "description": "Sản phẩm: tiêu đề nhóm cuối trang."
+  },
+  "productEditInfo": "Sửa thông tin sản phẩm",
+  "@productEditInfo": {
+    "description": "Sản phẩm: dòng mở hộp thoại sửa thông tin."
   },
   "productArchiveBody": "Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ.",
   "@productArchiveBody": {
@@ -1847,17 +1846,17 @@
   "@productEditIngredients": {
     "description": "Chi tiết sản phẩm: nút sửa thành phần."
   },
-  "productSchedules": "Lịch uống",
+  "productSchedules": "Lịch",
   "@productSchedules": {
-    "description": "Chi tiết sản phẩm: nhóm lịch."
+    "description": "Sản phẩm: tiêu đề nhóm lịch."
   },
   "productNoSchedule": "Chưa có lịch uống",
   "@productNoSchedule": {
     "description": "Chi tiết sản phẩm: chưa có lịch."
   },
-  "productScheduleLine": "Lịch: mỗi ngày {amount} {unit} lúc {time}",
+  "productScheduleLine": "Mỗi ngày {amount} {unit} lúc {time}",
   "@productScheduleLine": {
-    "description": "Chi tiết sản phẩm: một lịch.",
+    "description": "Sản phẩm: một dòng lịch.",
     "placeholders": {
       "amount": {
         "type": "String"
@@ -1882,14 +1881,9 @@
   "@productLogDose": {
     "description": "Chi tiết sản phẩm: nút ghi lần uống."
   },
-  "boxesTitle": "Hộp: {name}",
+  "boxesTitle": "Hộp",
   "@boxesTitle": {
-    "description": "Quản lý hộp: tiêu đề.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
+    "description": "Hộp: tiêu đề thanh trên."
   },
   "boxAdd": "Thêm hộp",
   "@boxAdd": {
@@ -1916,10 +1910,6 @@
   "@boxDeleteFailed": {
     "description": "Quản lý hộp: xóa lỗi."
   },
-  "boxSaveFailed": "Không lưu được hộp. Thử lại.",
-  "@boxSaveFailed": {
-    "description": "Quản lý hộp: lưu lỗi."
-  },
   "boxesValid": "Còn hạn",
   "@boxesValid": {
     "description": "Quản lý hộp: nhóm còn hạn."
@@ -1944,6 +1934,10 @@
   "boxesEmpty": "Chưa có hộp nào.",
   "@boxesEmpty": {
     "description": "Quản lý hộp: chưa có hộp."
+  },
+  "boxesLoadFailed": "Không tải được danh sách hộp.",
+  "@boxesLoadFailed": {
+    "description": "Hộp: lỗi tải."
   },
   "supplementsLoadFailed": "Không tải được danh sách sản phẩm.",
   "@supplementsLoadFailed": {
@@ -1973,13 +1967,9 @@
   "@scheduleOverLimitPill": {
     "description": "Tab Bổ sung: nhãn lịch vượt giới hạn an toàn."
   },
-  "dsldSearchTitle": "Tìm trong thư viện",
-  "@dsldSearchTitle": {
-    "description": "Tìm DSLD: tiêu đề."
-  },
-  "dsldSearchHint": "Tìm tên sản phẩm hoặc tên hãng...",
+  "dsldSearchHint": "Tên sản phẩm, mã vạch",
   "@dsldSearchHint": {
-    "description": "Tìm DSLD: gợi ý ô tìm."
+    "description": "Thêm sản phẩm: ô tìm trong thư viện nhãn."
   },
   "dsldUnavailable": "Thư viện nhãn tạm thời không khả dụng, vẫn dùng được chụp nhãn.",
   "@dsldUnavailable": {
@@ -1993,7 +1983,7 @@
   "@dsldNoResults": {
     "description": "Tìm DSLD: không có kết quả."
   },
-  "dsldScanLabel": "Chụp ảnh bảng thành phần",
+  "dsldScanLabel": "Chụp ảnh nhãn",
   "@dsldScanLabel": {
     "description": "Tìm DSLD: nút quay lại chụp nhãn."
   },
@@ -2116,7 +2106,7 @@
   "@scanRemoveImage": {
     "description": "Thêm sản phẩm: nút xóa ảnh."
   },
-  "scanAnalyze": "Đọc thông tin từ {count} ảnh",
+  "scanAnalyze": "Đọc {count} ảnh",
   "@scanAnalyze": {
     "description": "Thêm sản phẩm: nút đọc chữ.",
     "placeholders": {
@@ -2124,10 +2114,6 @@
         "type": "int"
       }
     }
-  },
-  "scanSearchByName": "Tìm theo tên sản phẩm",
-  "@scanSearchByName": {
-    "description": "Thêm sản phẩm: nút tìm trong DSLD."
   },
   "scanCapture": "Chụp ảnh nhãn (tên, thành phần)",
   "@scanCapture": {
@@ -2217,29 +2203,13 @@
       }
     }
   },
-  "confirmSaveIngredients": "Lưu thành phần ({done}/{total})",
-  "@confirmSaveIngredients": {
-    "description": "Sửa thành phần: nút lưu.",
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "confirmContinue": "Tiếp tục ({done}/{total} đã xác nhận)",
+  "confirmContinue": "Tiếp tục",
   "@confirmContinue": {
-    "description": "Xác nhận thành phần: nút tiếp tục.",
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
+    "description": "Xác nhận thành phần: nút tiếp tục."
+  },
+  "confirmCount": "Đã xác nhận {done}/{total} dòng",
+  "@confirmCount": {
+    "description": "Xác nhận thành phần: dòng đếm trên nút."
   },
   "ingredientNotChosen": "Chưa chọn chất",
   "@ingredientNotChosen": {
@@ -2329,11 +2299,15 @@
   "@removeLineTooltip": {
     "description": "Xác nhận thành phần: nút xóa dòng."
   },
-  "editLineTitle": "Sửa dòng thành phần",
+  "editLineTitle": "Sửa dòng",
   "@editLineTitle": {
     "description": "Sửa dòng: tiêu đề."
   },
-  "editLineNotOnImage": "Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận dòng này.",
+  "editLineNewTitle": "Thêm dòng",
+  "@editLineNewTitle": {
+    "description": "Sửa dòng thành phần: tiêu đề khi thêm dòng mới."
+  },
+  "editLineNotOnImage": "Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận.",
   "@editLineNotOnImage": {
     "description": "Sửa dòng: số không có trong chữ OCR."
   },
@@ -2397,9 +2371,9 @@
   "@vitABetaCarotene": {
     "description": "Sửa dòng: vitamin A dạng beta-caroten."
   },
-  "confirmLineAction": "Xác nhận dòng này",
+  "confirmLineAction": "Xác nhận",
   "@confirmLineAction": {
-    "description": "Sửa dòng: nút xác nhận."
+    "description": "Sửa dòng thành phần: nút xác nhận trên thanh."
   },
   "amountPositiveError": "Nhập lượng lớn hơn 0.",
   "@amountPositiveError": {
@@ -2409,13 +2383,25 @@
   "@unitRequiredError": {
     "description": "Sửa dòng: lỗi đơn vị."
   },
-  "unitIncompatibleSnack": "Đơn vị này không phù hợp với chất đã chọn.",
-  "@unitIncompatibleSnack": {
-    "description": "Sửa dòng: đơn vị không hợp."
+  "nutrientRequiredError": "Chọn chất dinh dưỡng.",
+  "@nutrientRequiredError": {
+    "description": "Sửa dòng thành phần: chưa chọn chất."
+  },
+  "freeNameRequiredError": "Nhập tên chất.",
+  "@freeNameRequiredError": {
+    "description": "Sửa dòng thành phần: chất khác chưa có tên."
+  },
+  "unitIncompatibleError": "Đơn vị này không phù hợp với chất đã chọn.",
+  "@unitIncompatibleError": {
+    "description": "Sửa dòng thành phần: lỗi đơn vị không hợp chất."
   },
   "doseLogTitle": "Ghi bổ sung",
   "@doseLogTitle": {
     "description": "Ghi bổ sung: tiêu đề bước chọn sản phẩm."
+  },
+  "doseNewTitle": "Ghi lần uống",
+  "@doseNewTitle": {
+    "description": "Ghi lần uống: tiêu đề khi ghi mới."
   },
   "doseChooseProduct": "Chọn sản phẩm",
   "@doseChooseProduct": {
@@ -2442,25 +2428,13 @@
   "@doseOneOffOption": {
     "description": "Ghi bổ sung: chọn ghi một lần."
   },
+  "doseServingsLabel": "Số khẩu phần",
+  "@doseServingsLabel": {
+    "description": "Ghi lần uống: ô số khẩu phần."
+  },
   "doseEditTitle": "Sửa lần uống",
   "@doseEditTitle": {
     "description": "Sửa lần uống: tiêu đề."
-  },
-  "doseOneOffTitle": "Ghi một lần",
-  "@doseOneOffTitle": {
-    "description": "Ghi một lần: tiêu đề."
-  },
-  "doseServingsField": "Số khẩu phần (1 khẩu phần = {units} {unit})",
-  "@doseServingsField": {
-    "description": "Ghi bổ sung: ô số khẩu phần.",
-    "placeholders": {
-      "units": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
   },
   "doseNameField": "Tên sản phẩm (tùy chọn)",
   "@doseNameField": {
@@ -4660,7 +4634,7 @@
   "@reviewAmbiguousNumber": {
     "description": "Dòng cần kiểm: số kiểu 1.000 có hai cách đọc."
   },
-  "editLineAmbiguousNumber": "Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận dòng này.",
+  "editLineAmbiguousNumber": "Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận.",
   "@editLineAmbiguousNumber": {
     "description": "Sửa dòng: số kiểu 1.000 có hai cách đọc."
   },
@@ -4676,7 +4650,7 @@
   "@reviewGroupsDiffer": {
     "description": "Dòng cần kiểm: DSLD có nhiều nhóm đối tượng, lượng khác nhau."
   },
-  "editLineGroupsDiffer": "Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Nhập lượng cho người lớn theo nhãn rồi bấm Xác nhận dòng này.",
+  "editLineGroupsDiffer": "Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Nhập lượng cho người lớn theo nhãn rồi bấm Xác nhận.",
   "@editLineGroupsDiffer": {
     "description": "Sửa dòng: DSLD có nhiều nhóm đối tượng, lượng khác nhau."
   },

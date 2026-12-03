@@ -4,11 +4,8 @@ import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/config/bootstrap.dart';
-
-import 'package:wholewell/ui/supplements/view_models/dsld_search_view_model.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -128,8 +125,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Sang màn Thông tin sản phẩm đã điền sẵn tên & mã vạch.
-    expect(find.text('Thông tin sản phẩm'), findsOneWidget);
-    await tester.tap(find.text('Lưu sản phẩm'));
+    expect(find.text('Sản phẩm mới'), findsOneWidget);
+    await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
 
     // Sang Chi tiết sản phẩm: có mục Cách dùng trên nhãn & Thành phần khác (theo nhãn).
@@ -170,13 +167,7 @@ void main() {
 
     expect(find.text('Hãy chụp bảng thành phần hoặc nhập tay.'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Tìm theo tên sản phẩm'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Tìm theo tên sản phẩm'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Vitamin D3');
-    await tester.pump(DsldSearchViewModel.typingDelay);
-    await tester.pumpAndSettle();
+    await searchFor(tester, 'Vitamin D3');
 
     expect(find.text('Vitamin D3 + K2'), findsOneWidget);
     await tester.tap(find.text('Vitamin D3 + K2'));

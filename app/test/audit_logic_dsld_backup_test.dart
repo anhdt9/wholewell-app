@@ -153,7 +153,7 @@ void main() {
       final vm = _confirm(DsldIngredientMapper.mapProduct(_like2955(), testPack).ingredients);
       await pumpScreen(tester, ConfirmIngredientsScreen(viewModel: vm, onConfirmed: (_, _) async {}));
       expect(
-        find.text('⚠ Nhãn có hai dòng cùng chất này. So với nhãn: xóa dòng thừa, hoặc bấm Sửa để xác nhận từng dòng.'),
+        find.text('Nhãn có hai dòng cùng chất này. So với nhãn: xóa dòng thừa, hoặc bấm Sửa để xác nhận từng dòng.'),
         findsWidgets,
       );
     });

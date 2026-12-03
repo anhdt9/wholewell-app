@@ -1,190 +1,240 @@
-/// Màn Quản lý hộp của một sản phẩm: số còn lại, hạn dùng; thêm, sửa, xóa hộp.
+/// Màn Hộp của một sản phẩm (K2): số còn lại, hạn dùng; thêm, sửa, xóa hộp trong hộp thoại toàn màn hình (K3).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:journal_db/models.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/product_boxes_view_model.dart';
 
-class ProductBoxesScreen extends StatelessWidget {
+class ProductBoxesScreen extends StatefulWidget {
   const ProductBoxesScreen({super.key, required this.viewModel});
 
   final ProductBoxesViewModel viewModel;
 
-  Future<void> _editBox(BuildContext context, Product product, [StockBox? box]) => showDialog<void>(
-    context: context,
-    builder: (_) => _BoxDialog(viewModel: viewModel, product: product, box: box),
+  @override
+  State<ProductBoxesScreen> createState() => _ProductBoxesScreenState();
+}
+
+class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
+  final _fab = FabExtension();
+
+  ProductBoxesViewModel get _vm => widget.viewModel;
+
+  @override
+  void dispose() {
+    _fab.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openBox(Product product, [StockBox? box]) => Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => _BoxForm(viewModel: _vm, product: product, box: box),
+    ),
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ListenableBuilder(
-      listenable: viewModel,
-      builder: (context, _) {
-        final vm = viewModel;
-        final product = vm.product;
-        final unit = product == null ? '' : l10n.countUnit(product.countUnit);
-        final valid = vm.validBoxes;
-        final expired = vm.expiredBoxes;
-        return Scaffold(
-          appBar: AppBar(title: Text(product == null ? '' : l10n.boxesTitle(product.name))),
-          body: !vm.loaded || product == null
-              ? const Center(child: CircularProgressIndicator())
-              : vm.boxes.isEmpty
-              ? Center(child: Text(l10n.boxesEmpty))
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    if (valid.isNotEmpty) ...[
-                      Text(l10n.boxesValid, style: Theme.of(context).textTheme.titleSmall),
-                      for (final b in valid)
-                        ListTile(
-                          title: Text(l10n.stockRemaining(fmt(b.remaining), unit)),
-                          subtitle: Text(
-                            b.expiryMonth == null ? l10n.boxNoExpiry : l10n.boxExpiry(fmtExpiryMonth(b.expiryMonth!)),
-                          ),
-                          trailing: const Icon(Symbols.chevron_right),
-                          onTap: () => _editBox(context, product, b),
-                        ),
-                    ],
-                    if (expired.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      Text(l10n.boxesExpired, style: Theme.of(context).textTheme.titleSmall),
-                      for (final b in expired)
-                        ListTile(
-                          title: Text(l10n.stockRemaining(fmt(b.remaining), unit)),
-                          subtitle: Text(l10n.boxExpiry(fmtExpiryMonth(b.expiryMonth!))),
-                          trailing: const Icon(Symbols.chevron_right),
-                          onTap: () => _editBox(context, product, b),
-                        ),
-                    ],
+    final vm = _vm;
+    final product = vm.product;
+    final ready = vm.loaded && product != null;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.boxesTitle)),
+      body: !ready
+          ? vm.failed
+                ? ErrorState(message: l10n.boxesLoadFailed, actionLabel: l10n.retryAction, onAction: vm.retry)
+                : const DelayedProgress()
+          : vm.boxes.isEmpty
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _ProductName(product.name),
+                Expanded(
+                  child: EmptyState(
+                    message: l10n.boxesEmpty,
+                    actionLabel: l10n.boxAdd,
+                    onAction: () => _openBox(product),
+                  ),
+                ),
+              ],
+            )
+          : NotificationListener<ScrollNotification>(
+              onNotification: _fab.handle,
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: AppSpacing.fabClearance),
+                children: [
+                  _ProductName(product.name),
+                  if (vm.validBoxes.isNotEmpty) ...[
+                    SectionHeader(l10n.boxesValid),
+                    for (final b in vm.validBoxes) _boxTile(l10n, product, b),
                   ],
-                ),
-          floatingActionButton: product == null
-              ? null
-              : FloatingActionButton.extended(
-                  onPressed: () => _editBox(context, product),
-                  icon: const Icon(Symbols.add),
-                  label: Text(l10n.boxAdd),
-                ),
-        );
-      },
+                  if (vm.expiredBoxes.isNotEmpty) ...[
+                    SectionHeader(l10n.boxesExpired),
+                    for (final b in vm.expiredBoxes) _boxTile(l10n, product, b),
+                  ],
+                ],
+              ),
+            ),
+      floatingActionButton: ready && vm.boxes.isNotEmpty
+          ? ExtendedFab(extension: _fab, icon: Symbols.add, label: l10n.boxAdd, onPressed: () => _openBox(product))
+          : null,
     );
   }
+
+  Widget _boxTile(AppLocalizations l10n, Product product, StockBox b) => ListTile(
+    title: Text(l10n.stockRemaining(fmt(b.remaining), l10n.countUnit(product.countUnit))),
+    subtitle: Text(b.expiryMonth == null ? l10n.boxNoExpiry : l10n.boxExpiry(fmtExpiryMonth(b.expiryMonth!))),
+    trailing: const Icon(Symbols.chevron_right),
+    onTap: () => _openBox(product, b),
+  );
 }
 
-/// Hộp thoại Thêm hộp / Sửa hộp; giữ ô nhập tới khi hộp thoại rời cây.
-class _BoxDialog extends StatefulWidget {
-  const _BoxDialog({required this.viewModel, required this.product, this.box});
+/// Tên sản phẩm ở đầu thân màn (tên dài xuống dòng, không đưa lên thanh tiêu đề).
+class _ProductName extends StatelessWidget {
+  const _ProductName(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Gutter(
+    top: AppSpacing.sm,
+    child: Text(name, style: Theme.of(context).textTheme.headlineSmall),
+  );
+}
+
+/// Hộp thoại toàn màn hình Thêm hộp, Sửa hộp (K3).
+class _BoxForm extends StatefulWidget {
+  const _BoxForm({required this.viewModel, required this.product, this.box});
 
   final ProductBoxesViewModel viewModel;
   final Product product;
   final StockBox? box;
 
   @override
-  State<_BoxDialog> createState() => _BoxDialogState();
+  State<_BoxForm> createState() => _BoxFormState();
 }
 
-class _BoxDialogState extends State<_BoxDialog> {
-  late final _remCtrl = TextEditingController(text: widget.box == null ? '' : fmt(widget.box!.remaining));
-  late final _expCtrl = TextEditingController(
+class _BoxFormState extends State<_BoxForm> {
+  late final _remaining = TextEditingController(text: widget.box == null ? '' : fmt(widget.box!.remaining));
+  late final _expiry = TextEditingController(
     text: widget.box?.expiryMonth == null ? '' : fmtExpiryMonth(widget.box!.expiryMonth!),
   );
-  String? _err;
-  bool _saving = false;
+
+  /// Giá trị lúc mở, để biết người dùng đã sửa chưa (hỏi "Bỏ thay đổi?").
+  late final (String, String) _initial;
+
+  bool _remainingError = false;
+  bool _expiryError = false;
+
+  ProductBoxesViewModel get _vm => widget.viewModel;
+
+  bool get _busy => _vm.saveBox.running || _vm.deleteBox.running;
+
+  @override
+  void initState() {
+    super.initState();
+    _initial = (_remaining.text, _expiry.text);
+  }
 
   @override
   void dispose() {
-    _remCtrl.dispose();
-    _expCtrl.dispose();
+    _remaining.dispose();
+    _expiry.dispose();
     super.dispose();
   }
 
-  Future<void> _delete(AppLocalizations l10n, StockBox box) async {
-    final vm = widget.viewModel;
-    setState(() => _saving = true);
-    await vm.deleteBox.execute(box.id);
-    if (!mounted) return;
-    if (vm.deleteBox.completed) {
-      Navigator.pop(context);
+  Future<void> _save() async {
+    if (_busy) return;
+    final rem = double.tryParse(_remaining.text.trim().replaceAll(',', '.'));
+    final remOk = rem != null && rem.isFinite && rem >= 0;
+    final parsed = parseExpiryMmYyyy(_expiry.text);
+    setState(() {
+      _remainingError = !remOk;
+      _expiryError = !parsed.ok;
+    });
+    if (!remOk || !parsed.ok) return;
+    await _vm.saveBox.execute((box: widget.box, remaining: rem, expiryMonth: parsed.yyyyMm));
+    if (!mounted || _vm.saveBox.result == null) return;
+    if (_vm.saveBox.completed) {
+      Navigator.of(context).pop();
     } else {
-      setState(() {
-        _saving = false;
-        _err = l10n.boxDeleteFailed;
-      });
+      _vm.saveBox.clearResult();
+      await showSaveFailedDialog(context);
     }
   }
 
-  Future<void> _save(AppLocalizations l10n) async {
-    final vm = widget.viewModel;
-    final rem = double.tryParse(_remCtrl.text.trim().replaceAll(',', '.'));
-    if (rem == null || !rem.isFinite || rem < 0) {
-      setState(() => _err = l10n.boxRemainingNegative);
-      return;
-    }
-    final parsed = parseExpiryMmYyyy(_expCtrl.text);
-    if (!parsed.ok) {
-      setState(() => _err = l10n.expiryInvalid);
-      return;
-    }
-    setState(() {
-      _saving = true;
-      _err = null;
-    });
-    await vm.saveBox.execute((box: widget.box, remaining: rem, expiryMonth: parsed.yyyyMm));
-    if (!mounted) return;
-    if (vm.saveBox.completed) {
-      Navigator.pop(context);
+  /// Xóa hộp ngay; xóa hỏng thì ở lại và báo.
+  Future<void> _delete(StockBox box) async {
+    if (_busy) return;
+    final failed = AppLocalizations.of(context).boxDeleteFailed;
+    await _vm.deleteBox.execute(box.id);
+    if (!mounted || _vm.deleteBox.result == null) return;
+    if (_vm.deleteBox.completed) {
+      Navigator.of(context).pop();
     } else {
-      setState(() {
-        _saving = false;
-        _err = l10n.boxSaveFailed;
-      });
+      _vm.deleteBox.clearResult();
+      AppFeedback.showSnack(context, failed);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final box = widget.box;
-    final error = Theme.of(context).colorScheme.error;
-    // Nội dung cuộn khi màn thấp (xoay ngang, bàn phím mở; kiểm giao diện 03/12/2026).
-    return AlertDialog(
-      scrollable: true,
-      title: Text(box == null ? l10n.boxAdd : l10n.boxEdit),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _remCtrl,
-            enabled: !_saving,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.boxRemainingUnit(l10n.countUnit(widget.product.countUnit))),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _expCtrl,
-            enabled: !_saving,
-            keyboardType: TextInputType.number,
-            inputFormatters: const [ExpiryMonthInputFormatter()],
-            decoration: InputDecoration(labelText: l10n.boxExpiryOptional, hintText: l10n.expiryHint),
-          ),
-          if (_err != null) ...[const SizedBox(height: 8), Text(_err!, style: TextStyle(color: error))],
-        ],
-      ),
-      actions: [
-        if (box != null)
-          TextButton(
-            onPressed: _saving ? null : () => _delete(l10n, box),
-            child: Text(l10n.deleteAction, style: TextStyle(color: error)),
-          ),
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text(l10n.cancelAction)),
-        FilledButton(onPressed: _saving ? null : () => _save(l10n), child: Text(l10n.saveAction)),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_vm.saveBox, _vm.deleteBox]),
+    builder: (context, _) {
+      final l10n = AppLocalizations.of(context);
+      final box = widget.box;
+      return FormDialog(
+        title: box == null ? l10n.boxAdd : l10n.boxEdit,
+        onConfirm: _save,
+        busy: _busy,
+        hasChanges: () => (_remaining.text, _expiry.text) != _initial,
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+          children: [
+            _ProductName(widget.product.name),
+            Gutter(
+              top: AppSpacing.lg,
+              child: TextField(
+                controller: _remaining,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: l10n.boxRemainingUnit(l10n.countUnit(widget.product.countUnit)),
+                  errorText: _remainingError ? l10n.boxRemainingNegative : null,
+                ),
+                onChanged: (_) {
+                  if (_remainingError) setState(() => _remainingError = false);
+                },
+              ),
+            ),
+            Gutter(
+              top: AppSpacing.lg,
+              bottom: AppSpacing.sm,
+              child: TextField(
+                controller: _expiry,
+                keyboardType: TextInputType.number,
+                inputFormatters: const [ExpiryMonthInputFormatter()],
+                decoration: InputDecoration(
+                  labelText: l10n.boxExpiryOptional,
+                  helperText: l10n.expiryHint,
+                  errorText: _expiryError ? l10n.expiryInvalid : null,
+                ),
+                onChanged: (_) {
+                  if (_expiryError) setState(() => _expiryError = false);
+                },
+              ),
+            ),
+            if (box != null) DestructiveButton(label: l10n.deleteAction, onPressed: () => _delete(box)),
+          ],
+        ),
+      );
+    },
+  );
 }

@@ -8,8 +8,9 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/data/repositories/dsld_repository.dart' show DsldProductSummary;
 import 'package:wholewell/data/services/barcode_service.dart';
-import 'package:wholewell/ui/common/common_widgets.dart' show SurfaceCard;
+import 'package:design_system/design_system.dart' show NoticeCard;
 import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/scan_product_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
@@ -190,7 +191,7 @@ void main() {
     List<IngredientDraft>? sent;
     await pumpScreen(tester, ConfirmIngredientsScreen(viewModel: vm, onConfirmed: (_, drafts) async => sent = drafts));
     expect(find.text('Điền sẵn từ thư viện nhãn Mỹ (NIH DSLD). Kiểm tra lại trước khi lưu.'), findsOneWidget);
-    expect(find.text('Tiếp tục (0/1 đã xác nhận)'), findsOneWidget);
+    expect(find.text('Đã xác nhận 0/1 dòng'), findsOneWidget);
 
     await tester.tap(find.text('Xác nhận tất cả (1)'));
     await tester.pumpAndSettle();
@@ -201,16 +202,21 @@ void main() {
     tester,
   ) async {
     final s = _scan(barcode: FakeBarcodeService(nextBarcode: '222'));
-    s.dsld.preparing = true;
+    s.dsld
+      ..available = false
+      ..preparing = true;
     await pumpScreen(tester, ScanProductScreen(viewModel: s.vm), settle: false);
     await tester.pump();
     expect(find.text('Đang chuẩn bị thư viện nhãn (lần đầu)...'), findsOneWidget);
+    expect(find.byType(SearchBar), findsNothing);
 
     s.dsld
+      ..available = true
       ..preparing = false
       ..notifyListeners();
     await tester.pumpAndSettle();
     expect(find.text('Đang chuẩn bị thư viện nhãn (lần đầu)...'), findsNothing);
+    expect(find.byType(SearchBar), findsOneWidget);
 
     await tester.tap(find.text('Quét mã vạch'));
     await tester.pumpAndSettle();
@@ -291,24 +297,50 @@ void main() {
     expect(find.text('Quét mã khác'), findsNothing);
   });
 
-  testWidgets('các nút thao tác: icon thẳng một lề trái (tìm theo tên, chụp ảnh, chọn ảnh, nhập tay)', (tester) async {
+  testWidgets('ô tìm thư viện nhãn: gõ, chọn sản phẩm thì mở Xác nhận thành phần', (tester) async {
     final s = _scan();
-    s.dsld.available = true;
+    s.dsld
+      ..searchResults = const [
+        DsldProductSummary(
+          dsldId: 1,
+          barcode: '111',
+          productName: 'Vitamin C 1',
+          brandName: 'Hãng A',
+          servingSize: '1 Tablet(s)',
+          supplementForm: 'Tablet',
+        ),
+      ]
+      ..details[1] = _dsld(1);
     await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
-    final icons = [Symbols.search, Symbols.photo_camera, Symbols.image, Symbols.edit_document];
+    await searchFor(tester, 'vitamin');
+    await tester.tap(find.text('Vitamin C 1'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ConfirmIngredientsScreen), findsOneWidget);
+
+    // Quay lại: màn Thêm sản phẩm, màn tìm đã đóng và ô tìm trống.
+    await pageBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Cách khác'), findsOneWidget);
+    expect(find.text('vitamin'), findsNothing);
+  });
+
+  testWidgets('các cách khác: biểu tượng thẳng một lề trái (chụp ảnh, chọn ảnh, nhập tay)', (tester) async {
+    final s = _scan();
+    await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
+    final icons = [Symbols.photo_camera, Symbols.image, Symbols.edit_document];
     final xs = {for (final ic in icons) tester.getTopLeft(find.byIcon(ic)).dx};
-    expect(xs, hasLength(1), reason: 'icon các nút cùng lề trái');
+    expect(xs, hasLength(1), reason: 'icon các dòng cùng lề trái');
   });
 
   group('bố cục màn Thêm sản phẩm (scan-screen-layout)', () {
-    testWidgets('mã không có: một thẻ kết quả; bốn cách khác trong một thẻ danh sách có mũi tên', (tester) async {
+    testWidgets('mã không có: một thẻ kết quả; các cách khác là dòng trải ngang có mũi tên', (tester) async {
       final s = _scan(barcode: FakeBarcodeService(nextBarcode: '222'));
       await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
       await tester.tap(find.text('Quét mã vạch'));
       await tester.pumpAndSettle();
 
       final code = find.text('Mã 222 chưa có trong thư viện nhãn.');
-      final resultCard = find.ancestor(of: code, matching: find.byType(SurfaceCard));
+      final resultCard = find.ancestor(of: code, matching: find.byType(NoticeCard));
       expect(resultCard, findsOneWidget);
       for (final t in ['Hãy chụp bảng thành phần hoặc nhập tay.', 'Quét mã khác']) {
         expect(
@@ -319,17 +351,12 @@ void main() {
       }
 
       expect(find.text('Cách khác'), findsOneWidget);
-      final rows = [
-        'Tìm theo tên sản phẩm',
-        'Chụp ảnh nhãn (tên, thành phần)',
-        'Chọn ảnh từ thư viện',
-        'Nhập tay từng dòng',
-      ];
-      final cards = {
-        for (final r in rows) find.ancestor(of: find.text(r), matching: find.byType(Card)).evaluate().single,
-      };
-      expect(cards, hasLength(1), reason: 'cùng một thẻ danh sách');
-      for (final r in rows) {
+      for (final r in ['Chụp ảnh nhãn (tên, thành phần)', 'Chọn ảnh từ thư viện', 'Nhập tay từng dòng']) {
+        expect(
+          find.ancestor(of: find.text(r), matching: find.byType(Card)),
+          findsNothing,
+          reason: r,
+        );
         expect(
           find.descendant(
             of: find.ancestor(of: find.text(r), matching: find.byType(ListTile)),
@@ -342,14 +369,14 @@ void main() {
       }
     });
 
-    testWidgets('có ảnh: nút Đọc thông tin ở trên Cách khác; dòng ảnh đổi chữ', (tester) async {
+    testWidgets('có ảnh: nút Đọc ảnh ở trên Cách khác là nút chính duy nhất; dòng ảnh đổi chữ', (tester) async {
       final s = _scan();
       await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
       await tester.ensureVisible(find.text('Chọn ảnh từ thư viện'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Chọn ảnh từ thư viện'));
       await tester.pumpAndSettle();
-      final read = find.text('Đọc thông tin từ 1 ảnh');
+      final read = find.text('Đọc 1 ảnh');
       expect(read, findsOneWidget);
       expect(tester.getTopLeft(read).dy, lessThan(tester.getTopLeft(find.text('Cách khác')).dy));
       expect(find.text('Chụp thêm ảnh khác'), findsOneWidget);

@@ -75,7 +75,8 @@ class SupplementDoseViewModel extends ChangeNotifier {
        _viewedDay = viewedDay {
     final d = existing;
     final at = d?.at ?? clock.now();
-    _minutes = at.hour * 60 + at.minute;
+    _initialMinutes = at.hour * 60 + at.minute;
+    _minutes = _initialMinutes;
     _servingsText = d == null ? '1' : fmt(d.servings);
     _initialServingsText = _servingsText;
     _oneOff = d != null && d.productId == null;
@@ -106,6 +107,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
 
   late final CacheHandle<SupplementCatalog> _catalog;
   CacheHandle<ProductDetail?>? _product;
+  late final int _initialMinutes;
   late int _minutes;
   late String _servingsText;
   late final String _initialServingsText;
@@ -224,6 +226,19 @@ class SupplementDoseViewModel extends ChangeNotifier {
 
   void startOneOff() {
     _oneOff = true;
+    notifyListeners();
+    _schedulePreview();
+  }
+
+  /// Đóng biểu mẫu mở từ bước chọn: bỏ những gì đã nhập, quay lại bước chọn sản phẩm.
+  void backToChoosing() {
+    _product?.cancel();
+    _product = null;
+    _oneOff = false;
+    _lines.clear();
+    _servingsText = _initialServingsText;
+    _minutes = _initialMinutes;
+    _ulPreview = const [];
     notifyListeners();
     _schedulePreview();
   }

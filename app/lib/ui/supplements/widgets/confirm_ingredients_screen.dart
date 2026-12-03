@@ -1,4 +1,5 @@
-/// Màn Xác nhận thành phần (sau khi đọc nhãn, chọn từ thư viện DSLD, nhập tay, hoặc sửa thành phần sản phẩm đã lưu).
+/// Màn Xác nhận thành phần (K2): sau khi đọc nhãn, chọn từ thư viện DSLD, nhập tay, hoặc sửa thành phần sản phẩm đã
+/// lưu. Sửa hay thêm dòng mở hộp thoại toàn màn hình; "Tiếp tục" ghim đáy, bật khi đã xác nhận hết.
 library;
 
 import 'package:journal_db/models.dart';
@@ -8,7 +9,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../labels.dart';
 import '../view_models/confirm_ingredients_view_model.dart';
-import 'edit_ingredient_sheet.dart';
+import 'edit_ingredient_screen.dart';
 import '../../core/unsaved_changes.dart';
 
 /// [onConfirmed] nhận thành phần đã xác nhận; màn mở nó quyết định lưu hay đi tiếp.
@@ -34,9 +35,11 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
 
   Future<void> _editOrAddLine([int? index]) async {
     final initial = index == null ? EditableIngredient() : _vm.lines[index];
-    final edited = await showAppModalSheet<EditableIngredient>(
-      context: context,
-      builder: (_) => EditIngredientSheet(viewModel: _vm, initial: initial),
+    final edited = await Navigator.of(context).push<EditableIngredient>(
+      MaterialPageRoute<EditableIngredient>(
+        fullscreenDialog: true,
+        builder: (_) => EditIngredientScreen(viewModel: _vm, initial: initial, isNew: index == null),
+      ),
     );
     if (edited != null) _vm.saveLine(index, edited);
   }
@@ -51,22 +54,6 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
     }
   }
 
-  Widget _note(String text, {bool error = false}) {
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
-    final t = Theme.of(context).textTheme;
-    return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.xs),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: error ? cs.errorContainer : ww.warningContainer,
-        borderRadius: AppRadius.mediumRadius,
-        border: error ? null : Border.all(color: ww.warning),
-      ),
-      child: Text('⚠ $text', style: t.bodySmall?.copyWith(color: error ? cs.onErrorContainer : ww.onWarningContainer)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => UnsavedChangesScope(
     hasChanges: () => _vm.hasUnsavedChanges,
@@ -78,101 +65,115 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
     final lines = vm.lines;
+    final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final confirmedCount = vm.confirmedCount;
     final reviewCount = vm.reviewCount;
     final allConfirmed = vm.allConfirmed;
+    final submitLabel = vm.editing ? l10n.saveAction : l10n.confirmContinue;
 
     return Scaffold(
       appBar: AppBar(title: Text(vm.editing ? l10n.productEditIngredients : l10n.confirmTitle)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
         children: [
-          Text(
-            vm.editing
-                ? l10n.confirmEditIntro
-                : vm.fromDsld
-                ? l10n.confirmDsldIntro
-                : l10n.confirmIntro,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          if (vm.showAiNote) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Symbols.info, size: 18, color: cs.onSurfaceVariant),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(child: Text(l10n.confirmAiNote, style: Theme.of(context).textTheme.bodyMedium)),
-              ],
-            ),
-          ],
-          if (reviewCount > 0) ...[
-            const SizedBox(height: AppSpacing.sm),
-            _note(l10n.confirmReviewCount(reviewCount)),
-          ] else if (vm.fromDsld && lines.isNotEmpty && !allConfirmed) ...[
-            const SizedBox(height: 12),
-            FilledButton.tonalIcon(
-              onPressed: _saving ? null : _confirmAllAndSubmit,
-              icon: const Icon(Symbols.done_all),
-              label: Text(l10n.confirmAll(lines.length)),
-            ),
-          ] else if (!vm.fromDsld && lines.length > 1) ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: _saving ? null : () => vm.setAllConfirmed(!allConfirmed),
-                icon: Icon(allConfirmed ? Symbols.cancel : Symbols.done_all),
-                label: Text(allConfirmed ? l10n.confirmDeselectAll : l10n.confirmSelectAll(lines.length)),
-              ),
-            ),
-          ],
-          const SizedBox(height: 12),
-          if (lines.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: Text(l10n.confirmNoLines)),
-            ),
-          for (var i = 0; i < lines.length; i++) ...[_buildLineTile(l10n, i, lines[i]), const Divider(height: 1)],
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _editOrAddLine,
-            icon: const Icon(Symbols.add),
-            label: Text(l10n.confirmAddLine),
-          ),
-          if (vm.rawOcrLines.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ExpansionTile(
-              title: Text(l10n.confirmOcrText(vm.rawOcrLines.length)),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: SelectableText(vm.rawOcrLines.join('\n')),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            onPressed: allConfirmed && !_saving ? _submit : null,
+          Gutter(
             child: Text(
               vm.editing
-                  ? l10n.confirmSaveIngredients(confirmedCount, lines.length)
-                  : l10n.confirmContinue(confirmedCount, lines.length),
+                  ? l10n.confirmEditIntro
+                  : vm.fromDsld
+                  ? l10n.confirmDsldIntro
+                  : l10n.confirmIntro,
+              style: t.bodyMedium,
             ),
           ),
-        ),
+          if (vm.showAiNote)
+            Gutter(
+              top: AppSpacing.md,
+              child: NoticeCard(message: l10n.confirmAiNote),
+            ),
+          if (reviewCount > 0)
+            Gutter(
+              top: AppSpacing.md,
+              child: NoticeCard(tone: NoticeTone.warning, message: l10n.confirmReviewCount(reviewCount)),
+            )
+          else if (vm.fromDsld && lines.isNotEmpty && !allConfirmed)
+            Gutter(
+              top: AppSpacing.md,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton.tonalIcon(
+                  onPressed: _saving ? null : _confirmAllAndSubmit,
+                  icon: const Icon(Symbols.done_all),
+                  label: Text(l10n.confirmAll(lines.length)),
+                ),
+              ),
+            )
+          else if (!vm.fromDsld && lines.length > 1)
+            Gutter(
+              top: AppSpacing.sm,
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  onPressed: _saving ? null : () => vm.setAllConfirmed(!allConfirmed),
+                  icon: Icon(allConfirmed ? Symbols.cancel : Symbols.done_all),
+                  label: Text(allConfirmed ? l10n.confirmDeselectAll : l10n.confirmSelectAll(lines.length)),
+                ),
+              ),
+            ),
+          const SizedBox(height: AppSpacing.sm),
+          if (lines.isEmpty)
+            Gutter(
+              top: AppSpacing.lg,
+              bottom: AppSpacing.lg,
+              child: Text(
+                l10n.confirmNoLines,
+                textAlign: TextAlign.center,
+                style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ),
+          for (var i = 0; i < lines.length; i++) _buildLine(l10n, i, lines[i]),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: _saving ? null : _editOrAddLine,
+                icon: const Icon(Symbols.add),
+                label: Text(l10n.confirmAddLine),
+              ),
+            ),
+          ),
+          if (vm.rawOcrLines.isNotEmpty)
+            ExpansionTile(
+              title: Text(l10n.confirmOcrText(vm.rawOcrLines.length)),
+              childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              expandedAlignment: Alignment.centerLeft,
+              children: [SelectableText(vm.rawOcrLines.join('\n'))],
+            ),
+        ],
+      ),
+      bottomNavigationBar: BottomActions(
+        children: [
+          Text(
+            l10n.confirmCount(vm.confirmedCount, lines.length),
+            textAlign: TextAlign.center,
+            style: tabularNumberStyle(t.bodyMedium),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          FilledButton(
+            onPressed: allConfirmed && !_saving ? _submit : null,
+            child: BusyLabel(submitLabel, busy: _saving),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildLineTile(AppLocalizations l10n, int index, EditableIngredient l) {
+  /// Một dòng thành phần: ô chọn xác nhận, chất và lượng, câu cần kiểm; nút sửa và xóa (chữ lớn thì xuống dưới).
+  Widget _buildLine(AppLocalizations l10n, int index, EditableIngredient l) {
     final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
     final pack = _vm.pack;
     final def = l.nutrientId == null ? null : pack.nutrients[l.nutrientId!];
     final title = l.nutrientId != null
@@ -204,43 +205,90 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       }
     }
 
-    final Widget? note = switch (reason) {
-      IngredientReviewReason.noAmount => _note(l10n.reviewNoAmount),
-      IngredientReviewReason.noUnit => _note(l10n.reviewNoUnit),
-      IngredientReviewReason.unitIncompatible => _note(l10n.reviewUnitIncompatible(unitLabel(unit!.name)), error: true),
-      IngredientReviewReason.notOnImage => _note(l10n.reviewNotOnImage),
-      IngredientReviewReason.ambiguousNumber => _note(l10n.reviewAmbiguousNumber),
-      IngredientReviewReason.groupsDiffer => _note(l10n.reviewGroupsDiffer),
-      IngredientReviewReason.duplicateNutrient => _note(l10n.reviewDuplicateNutrient),
-      null => _vm.largeAmountWarning(l) ? _note(l10n.largeAmountWarning) : null,
+    final _LineNote? note = switch (reason) {
+      IngredientReviewReason.noAmount => _LineNote(l10n.reviewNoAmount),
+      IngredientReviewReason.noUnit => _LineNote(l10n.reviewNoUnit),
+      IngredientReviewReason.unitIncompatible => _LineNote(
+        l10n.reviewUnitIncompatible(unitLabel(unit!.name)),
+        error: true,
+      ),
+      IngredientReviewReason.notOnImage => _LineNote(l10n.reviewNotOnImage),
+      IngredientReviewReason.ambiguousNumber => _LineNote(l10n.reviewAmbiguousNumber),
+      IngredientReviewReason.groupsDiffer => _LineNote(l10n.reviewGroupsDiffer),
+      IngredientReviewReason.duplicateNutrient => _LineNote(l10n.reviewDuplicateNutrient),
+      null => _vm.largeAmountWarning(l) ? _LineNote(l10n.largeAmountWarning) : null,
     };
 
     final checkbox = Checkbox(
       value: reason == null && l.confirmed,
       onChanged: reason == null ? (v) => _vm.setConfirmed(index, v ?? false) : null,
     );
+    final heading = Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: t.bodyLarge),
+          if (subtitle.isNotEmpty)
+            Text(subtitle, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))),
+        ],
+      ),
+    );
+    final actions = [
+      TextButton(onPressed: () => _editOrAddLine(index), child: Text(l10n.editAction)),
+      IconButton(
+        tooltip: l10n.removeLineTooltip,
+        icon: const Icon(Symbols.delete),
+        onPressed: () => _vm.removeLine(index),
+      ),
+    ];
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
 
+    // Câu cần kiểm trải hết bề ngang dưới dòng, thụt bằng ô chọn.
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.all(AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (reason == null) checkbox else Semantics(label: l10n.reviewSemantics, child: checkbox),
+              Expanded(child: heading),
+              if (!large) ...actions,
+            ],
+          ),
+          if (note != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: kMinInteractiveDimension, end: AppSpacing.md),
+              child: note,
+            ),
+          if (large) Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
+        ],
+      ),
+    );
+  }
+}
+
+/// Câu cần kiểm của một dòng: biểu tượng cảnh báo và chữ; đơn vị không hợp chất thì màu lỗi.
+class _LineNote extends StatelessWidget {
+  const _LineNote(this.message, {this.error = false});
+
+  final String message;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = error ? Theme.of(context).colorScheme.error : context.wwColors.warning;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (reason == null) checkbox else Semantics(label: l10n.reviewSemantics, child: checkbox),
+          ExcludeSemantics(child: Icon(error ? Symbols.error : Symbols.warning, size: 16, color: color)),
+          const SizedBox(width: AppSpacing.xs),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: t.titleSmall),
-                if (subtitle.isNotEmpty) Text(subtitle, style: tabularNumberStyle(t.bodySmall)),
-                ?note,
-              ],
-            ),
-          ),
-          TextButton(onPressed: () => _editOrAddLine(index), child: Text(l10n.editAction)),
-          IconButton(
-            tooltip: l10n.removeLineTooltip,
-            icon: const Icon(Symbols.delete),
-            onPressed: () => _vm.removeLine(index),
+            child: Text(message, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color)),
           ),
         ],
       ),

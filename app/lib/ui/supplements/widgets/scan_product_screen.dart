@@ -1,8 +1,10 @@
-/// Màn Thêm sản phẩm: quét mã vạch, tìm theo tên trong thư viện nhãn, chụp hoặc chọn ảnh nhãn, nhập tay.
+/// Màn Thêm sản phẩm (K2): tìm trong thư viện nhãn (màn tìm toàn màn hình, K7), quét mã vạch, chụp hoặc chọn ảnh
+/// nhãn, nhập tay.
 library;
 
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,9 +13,10 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../view_models/confirm_ingredients_view_model.dart';
+import '../view_models/dsld_search_view_model.dart';
 import '../view_models/scan_product_view_model.dart';
 import 'confirm_ingredients_screen.dart';
-import 'dsld_search_screen.dart';
+import 'dsld_search_results.dart';
 import 'product_info_screen.dart';
 
 /// Khung camera quét trực tiếp; route lấy từ `BarcodeService` (widget không gọi service).
@@ -38,6 +41,23 @@ class ScanProductScreen extends StatefulWidget {
 class _ScanProductScreenState extends State<ScanProductScreen> {
   ScanProductViewModel get _vm => widget.viewModel;
 
+  /// Màn tìm thư viện nhãn mở từ ô tìm đầu màn.
+  final _search = SearchController();
+  late final DsldSearchViewModel _dsldSearch;
+
+  @override
+  void initState() {
+    super.initState();
+    _dsldSearch = _vm.createDsldSearch();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _dsldSearch.dispose();
+    super.dispose();
+  }
+
   /// Chụp hoặc chọn ảnh; ảnh có mã vạch thì xử lý kết quả tra, xong mới bật lại khung quét (rà soát P1-3).
   Future<void> _addImage({required bool fromCamera}) async {
     await _handleLookup(await _vm.addImage(fromCamera: fromCamera));
@@ -60,55 +80,39 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     }
   }
 
-  Future<DsldProductDetail?> _pickDsldVersion(List<DsldProductDetail> matches) {
-    final l10n = AppLocalizations.of(context);
-    final barcode = matches.first.barcode;
-    return showModalBottomSheet<DsldProductDetail>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.scanPickVersionTitle, style: Theme.of(ctx).textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(l10n.scanPickVersionBody(barcode, matches.length)),
-              const SizedBox(height: 8),
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: matches.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (_, i) {
-                    final m = matches[i];
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(m.productName),
-                      subtitle: Text(
-                        [
-                          if (m.brandName.isNotEmpty) m.brandName,
-                          if (m.servingSize.isNotEmpty) m.servingSize,
-                        ].join(' · '),
-                      ),
-                      trailing: const Icon(Symbols.chevron_right),
-                      onTap: () => Navigator.pop(ctx, m),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.closeAction)),
-              ),
-            ],
-          ),
+  /// Một mã có nhiều phiên bản nhãn: chọn trong bảng đáy (K4).
+  Future<DsldProductDetail?> _pickDsldVersion(List<DsldProductDetail> matches) => showDsBottomSheet<DsldProductDetail>(
+    context: context,
+    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+    header: (ctx) {
+      final l10n = AppLocalizations.of(ctx);
+      return Gutter(
+        bottom: AppSpacing.sm,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.scanPickVersionTitle, style: Theme.of(ctx).textTheme.titleLarge),
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.scanPickVersionBody(matches.first.barcode, matches.length)),
+          ],
         ),
-      ),
-    );
-  }
+      );
+    },
+    builder: (ctx) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final m in matches)
+          ListTile(
+            title: Text(m.productName),
+            subtitle: Text(
+              [if (m.brandName.isNotEmpty) m.brandName, if (m.servingSize.isNotEmpty) m.servingSize].join(' · '),
+            ),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => Navigator.pop(ctx, m),
+          ),
+      ],
+    ),
+  );
 
   /// Mở Xác nhận thành phần, xác nhận xong thì thay bằng Thông tin sản phẩm (sản phẩm mới).
   Future<void> _openConfirm(
@@ -136,8 +140,9 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                 servingNeedsInput: servingNeedsInput,
               );
               try {
-                await Navigator.of(ctx)
-                    .pushReplacement(MaterialPageRoute<void>(builder: (_) => ProductInfoScreen(viewModel: infoVm)));
+                await Navigator.of(ctx).pushReplacement(
+                  MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => ProductInfoScreen(viewModel: infoVm)),
+                );
               } finally {
                 infoVm.dispose();
               }
@@ -162,17 +167,24 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     );
   }
 
-  Future<void> _openDsldSearch() async {
-    final vm = _vm.createDsldSearch();
-    final DsldProductDetail? detail;
-    try {
-      detail = await Navigator.of(
-        context,
-      ).push<DsldProductDetail>(MaterialPageRoute<DsldProductDetail>(builder: (_) => DsldSearchScreen(viewModel: vm)));
-    } finally {
-      vm.dispose();
-    }
-    if (detail != null && mounted) await _openDsldProduct(detail);
+  /// Chọn một sản phẩm trong màn tìm: lấy chi tiết, đóng màn tìm rồi mở Xác nhận thành phần. Màn tìm đã đóng trong
+  /// lúc đang lấy thì thôi.
+  Future<void> _pickFromSearch(DsldProductSummary item) async {
+    await _dsldSearch.pick.execute(item.dsldId);
+    if (!mounted || !_search.isOpen) return;
+    final detail = switch (_dsldSearch.pick.result) {
+      Ok<DsldProductDetail?>(:final value) => value,
+      _ => null,
+    };
+    if (detail == null) return;
+    _search.closeView(null);
+    await _openDsldProduct(detail);
+  }
+
+  /// Màn tìm đóng: lần mở sau bắt đầu từ ô trống.
+  void _onSearchClosed() {
+    _search.clear();
+    _dsldSearch.searchAsTyped('');
   }
 
   Future<void> _analyzeImages() async {
@@ -209,7 +221,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
 
-  /// Trạng thái là lỗi (chữ màu lỗi trong thẻ kết quả).
+  /// Trạng thái là lỗi (thẻ kết quả màu lỗi).
   bool get _statusIsError => switch (_vm.status) {
     ScanStatus.lookupFailed ||
     ScanStatus.cameraDenied ||
@@ -221,88 +233,143 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
 
   /// Thẻ kết quả quét (đặc tả scan-screen-layout): mã không có, câu báo, đang xử lý, nút Quét mã khác. null khi không
   /// có gì để báo.
-  Widget? _resultCard(BuildContext context, AppLocalizations l10n) {
+  Widget? _resultCard(AppLocalizations l10n) {
     final vm = _vm;
     final busy = vm.busy;
     final code = vm.barcode;
     final notFound = code != null && vm.status == ScanStatus.notInLibrary;
     final status = notFound ? null : _statusText(l10n);
     if (code == null && status == null && !busy) return null;
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final grey = t.bodyMedium?.copyWith(color: cs.onSurfaceVariant);
-    return SurfaceCard(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.xs),
-      child: Column(
+    final lines = [if (code != null) l10n.scanNotInLibraryCode(code), if (notFound) l10n.scanNotInLibraryHint, ?status];
+    return NoticeCard(
+      tone: _statusIsError ? NoticeTone.error : NoticeTone.info,
+      message: lines.firstOrNull,
+      actions: [
+        if (vm.cameraDenied) TextButton(onPressed: vm.openAppSettings, child: Text(l10n.openSettingsAction)),
+        // Mã không có trong dữ liệu: quét lại ngay mã khác (đặc tả ui-batch-3, mục A).
+        if (code != null && vm.imagePaths.isEmpty)
+          TextButton(
+            onPressed: busy
+                ? null
+                : () async {
+                    vm.rescan();
+                    if (vm.hasScanButton) await _handleLookup(await vm.scanOnce());
+                  },
+            child: Text(l10n.scanRescan),
+          ),
+      ],
+      children: [
+        for (final line in lines.skip(1))
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(line),
+          ),
+        if (busy)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: LinearProgressIndicator(),
+          ),
+      ],
+    );
+  }
+
+  /// Thư viện nhãn: ô tìm khi mở xong; đang chuẩn bị hoặc hỏng thì báo.
+  Widget? _libraryEntry(AppLocalizations l10n) {
+    final vm = _vm;
+    if (vm.dsldAvailable) {
+      return SearchViewBar(
+        controller: _search,
+        hint: l10n.dsldSearchHint,
+        clearTooltip: l10n.searchClearTooltip,
+        onQueryChanged: _dsldSearch.searchAsTyped,
+        onClose: _onSearchClosed,
+        results: (_) => DsldSearchResults(
+          viewModel: _dsldSearch,
+          onPick: _pickFromSearch,
+          onScanLabel: () => _search.closeView(null),
+        ),
+      );
+    }
+    if (vm.dsldPreparing) {
+      final theme = Theme.of(context);
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.sm),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(
-                    _statusIsError ? Symbols.error : Symbols.info,
-                    size: 20,
-                    color: _statusIsError ? cs.error : cs.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (code != null) Text(l10n.scanNotInLibraryCode(code), style: t.bodyMedium),
-                      if (notFound) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(l10n.scanNotInLibraryHint, style: grey),
-                      ],
-                      if (status != null) ...[
-                        if (code != null) const SizedBox(height: AppSpacing.xs),
-                        Text(status, style: _statusIsError ? t.bodyMedium?.copyWith(color: cs.error) : t.bodyMedium),
-                      ],
-                      if (busy)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                          child: LinearProgressIndicator(),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+          Text(
+            l10n.dsldPreparing,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          const LinearProgressIndicator(),
+        ],
+      );
+    }
+    if (vm.dsldBroken) return NoticeCard(tone: NoticeTone.warning, message: l10n.dsldUnavailable);
+    return null;
+  }
+
+  /// Nút quét mã vạch, hoặc khung quét trực tiếp (tạm dừng thì giữ chỗ), hoặc câu gợi ý. Đã chọn ảnh thì nút quét
+  /// nhường nút chính cho "Đọc ảnh".
+  Widget _scanArea(AppLocalizations l10n) {
+    final vm = _vm;
+    final theme = Theme.of(context);
+    final hintStyle = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final livePreview = widget.livePreview;
+    // Phụ thuộc trạng thái route: màn khác mở lên trên hay đóng đi thì dựng lại.
+    final onTop = ModalRoute.of(context)?.isCurrent ?? true;
+    if (vm.hasScanButton) {
+      final onPressed = vm.busy ? null : () async => _handleLookup(await vm.scanOnce());
+      const icon = Icon(Symbols.barcode_scanner);
+      final label = Text(l10n.scanBarcodeButton);
+      return vm.imagePaths.isEmpty
+          ? FilledButton.icon(onPressed: onPressed, icon: icon, label: label)
+          : FilledButton.tonalIcon(onPressed: onPressed, icon: icon, label: label);
+    }
+    if (livePreview == null || !vm.hasLivePreview) {
+      return Card.outlined(
+        margin: EdgeInsets.zero,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 112),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Center(
+              child: Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
             ),
           ),
-          // Wrap: cỡ chữ lớn thì nút xuống dòng thay vì tràn.
-          Wrap(
-            alignment: WrapAlignment.end,
-            children: [
-              if (vm.cameraDenied)
-                TextButton.icon(
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                  onPressed: vm.openAppSettings,
-                  icon: const Icon(Symbols.settings),
-                  label: Text(l10n.openSettingsAction),
+        ),
+      );
+    }
+    // Màn khác (kết quả tra mã, Nhập tay, hộp thoại, màn tìm) che màn này thì bỏ khung quét để tắt camera (rà soát
+    // 03/12, T5); quay lại thì camera chạy lại. Camera tạm dừng (đang chọn ảnh, đang tra mã) cũng giữ đúng chiều cao
+    // khung quét, không nhảy bố cục (rà soát P2-4).
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 180,
+          child: !vm.scannerPaused && onTop
+              ? ClipRRect(
+                  borderRadius: AppRadius.mediumRadius,
+                  child: livePreview(
+                    onCode: (raw) {
+                      final code = vm.takeLiveCode(raw, routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true);
+                      if (code != null) unawaited(vm.lookupBarcode(code).then(_handleLookup));
+                    },
+                    onError: (context, error) =>
+                        _LivePreviewErrorView(error: error, onOpenSettings: vm.openAppSettings),
+                    overlay: (context, torch) => _ScanOverlay(torch: torch),
+                  ),
+                )
+              : Card.outlined(
+                  margin: EdgeInsets.zero,
+                  child: Center(
+                    child: Icon(Symbols.barcode_scanner, size: 32, color: theme.colorScheme.onSurfaceVariant),
+                  ),
                 ),
-              // Mã không có trong dữ liệu: quét lại ngay mã khác (đặc tả ui-batch-3, mục A).
-              if (code != null && vm.imagePaths.isEmpty)
-                TextButton.icon(
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                  onPressed: busy
-                      ? null
-                      : () async {
-                          vm.rescan();
-                          if (vm.hasScanButton) await _handleLookup(await vm.scanOnce());
-                        },
-                  icon: const Icon(Symbols.refresh),
-                  label: Text(l10n.scanRescan),
-                ),
-            ],
-          ),
-          if (!vm.cameraDenied && (code == null || vm.imagePaths.isNotEmpty)) const SizedBox(height: AppSpacing.sm),
-        ],
-      ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
+      ],
     );
   }
 
@@ -311,17 +378,10 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     final vm = _vm;
     final busy = vm.busy;
     final images = vm.imagePaths;
-    final livePreview = widget.livePreview;
-    // Phụ thuộc trạng thái route: màn khác mở lên trên hay đóng đi thì dựng lại.
-    final onTop = ModalRoute.of(context)?.isCurrent ?? true;
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
-    final hintStyle = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
-    final result = _resultCard(context, l10n);
+    final library = _libraryEntry(l10n);
+    final result = _resultCard(l10n);
 
     Widget option(IconData icon, String label, VoidCallback onTap) => ListTile(
-      minTileHeight: 56,
       enabled: !busy,
       leading: Icon(icon),
       title: Text(label),
@@ -329,85 +389,21 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       onTap: onTap,
     );
 
-    final options = <Widget>[
-      if (vm.dsldAvailable) option(Symbols.search, l10n.scanSearchByName, _openDsldSearch),
-      option(
-        Symbols.photo_camera,
-        images.isEmpty ? l10n.scanCapture : l10n.scanCaptureMore,
-        () => _addImage(fromCamera: true),
-      ),
-      option(
-        Symbols.image,
-        images.isEmpty ? l10n.scanPickGallery : l10n.scanPickGalleryMore,
-        () => _addImage(fromCamera: false),
-      ),
-      option(Symbols.edit_document, l10n.scanManual, _manual),
-    ];
-
     return Scaffold(
       appBar: AppBar(title: Text(l10n.supplementsAddProduct)),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         children: [
-          // 1. Quét mã vạch.
-          if (vm.hasScanButton)
-            OutlinedButton.icon(
-              onPressed: busy ? null : () async => _handleLookup(await vm.scanOnce()),
-              icon: const Icon(Symbols.barcode_scanner),
-              label: Text(l10n.scanBarcodeButton),
-            )
-          // Màn khác (kết quả tra mã, Nhập tay, hộp thoại) che màn này thì bỏ khung quét để tắt camera (rà soát 03/12,
-          // T5); quay lại thì camera chạy lại.
-          else if (livePreview != null && vm.hasLivePreview && !vm.scannerPaused && onTop)
-            SizedBox(
-              height: 180,
-              child: ClipRRect(
-                borderRadius: AppRadius.mediumRadius,
-                child: livePreview(
-                  onCode: (raw) {
-                    final code = vm.takeLiveCode(raw, routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true);
-                    if (code != null) unawaited(vm.lookupBarcode(code).then(_handleLookup));
-                  },
-                  onError: (context, error) => _LivePreviewErrorView(error: error, onOpenSettings: vm.openAppSettings),
-                  overlay: (context, torch) => _ScanOverlay(torch: torch),
-                ),
-              ),
-            )
-          else if (livePreview != null && vm.hasLivePreview)
-            // Camera tạm dừng (đang chọn ảnh, đang tra mã): giữ đúng chiều cao khung quét, không nhảy bố cục (rà soát
-            // P2-4).
-            SizedBox(
-              height: 180,
-              child: SurfaceCard(
-                color: Colors.transparent,
-                child: Center(child: Icon(Symbols.barcode_scanner, size: 32, color: hintStyle?.color)),
-              ),
-            )
-          else
-            SizedBox(
-              height: 110,
-              child: SurfaceCard(
-                color: Colors.transparent,
-                child: Center(
-                  child: Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
-                ),
-              ),
-            ),
-          if (!vm.hasScanButton && livePreview != null && vm.hasLivePreview) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
-          ],
-          // 2. Kết quả quét.
-          if (result != null) ...[const SizedBox(height: AppSpacing.lg), result],
-          // Ảnh đã chọn và nút chính đọc ảnh.
+          // 1. Thư viện nhãn.
+          if (library != null) Gutter(bottom: AppSpacing.lg, child: library),
+          // 2. Quét mã vạch và kết quả quét.
+          Gutter(child: _scanArea(l10n)),
+          if (result != null) Gutter(top: AppSpacing.lg, child: result),
+          // 3. Ảnh đã chọn và nút đọc ảnh.
           if (images.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.lg),
-            Text(l10n.scanImagesTitle(images.length), style: t.titleSmall),
-            const SizedBox(height: AppSpacing.xs),
+            SectionHeader(l10n.scanImagesTitle(images.length)),
             for (var i = 0; i < images.length; i++)
               ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
                 leading: const Icon(Symbols.image),
                 title: Text(l10n.scanImageItem(i + 1)),
                 trailing: IconButton(
@@ -416,45 +412,28 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                   onPressed: busy ? null : () => vm.removeImage(i),
                 ),
               ),
-            const SizedBox(height: AppSpacing.sm),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-              onPressed: busy ? null : _analyzeImages,
-              icon: const Icon(Symbols.document_scanner),
-              label: Text(l10n.scanAnalyze(images.length)),
+            Gutter(
+              top: AppSpacing.sm,
+              child: FilledButton.icon(
+                onPressed: busy ? null : _analyzeImages,
+                icon: const Icon(Symbols.document_scanner),
+                label: Text(l10n.scanAnalyze(images.length)),
+              ),
             ),
           ],
-          // 3. Cách khác: một thẻ danh sách (đặc tả scan-screen-layout).
-          const SizedBox(height: AppSpacing.xl),
-          if (vm.dsldPreparing) ...[
-            Text(l10n.dsldPreparing, style: hintStyle),
-            const SizedBox(height: AppSpacing.xs),
-            const LinearProgressIndicator(),
-            const SizedBox(height: AppSpacing.md),
-          ] else if (vm.dsldBroken) ...[
-            Text(l10n.dsldUnavailable, style: hintStyle),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          Text(l10n.scanOtherWays, style: t.titleSmall),
-          const SizedBox(height: AppSpacing.sm),
-          Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (var i = 0; i < options.length; i++) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      indent: AppSpacing.lg,
-                      endIndent: AppSpacing.lg,
-                      color: ww.scheme.outlineVariant,
-                    ),
-                  options[i],
-                ],
-              ],
-            ),
+          // 4. Cách khác.
+          SectionHeader(l10n.scanOtherWays),
+          option(
+            Symbols.photo_camera,
+            images.isEmpty ? l10n.scanCapture : l10n.scanCaptureMore,
+            () => _addImage(fromCamera: true),
           ),
+          option(
+            Symbols.image,
+            images.isEmpty ? l10n.scanPickGallery : l10n.scanPickGalleryMore,
+            () => _addImage(fromCamera: false),
+          ),
+          option(Symbols.edit_document, l10n.scanManual, _manual),
         ],
       ),
     );
@@ -472,25 +451,28 @@ class _LivePreviewErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final denied = error == LivePreviewError.permissionDenied;
-    return SurfaceCard(
+    final theme = Theme.of(context);
+    return Card.outlined(
+      margin: EdgeInsets.zero,
       child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              denied ? l10n.scanLiveCameraDenied : l10n.scanLiveCameraUnavailable,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-            if (denied) ...[
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: onOpenSettings,
-                icon: const Icon(Symbols.settings),
-                label: Text(l10n.openSettingsAction),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                denied ? l10n.scanLiveCameraDenied : l10n.scanLiveCameraUnavailable,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
               ),
+              if (denied)
+                TextButton.icon(
+                  onPressed: onOpenSettings,
+                  icon: const Icon(Symbols.settings),
+                  label: Text(l10n.openSettingsAction),
+                ),
             ],
-          ],
+          ),
         ),
       ),
     );

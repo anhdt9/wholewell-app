@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -260,50 +261,48 @@ void main() {
       expect(find.textContaining('Chưa có quyền máy ảnh'), findsOneWidget);
       expect(find.text('Mở cài đặt'), findsOneWidget);
 
-      // Chọn ảnh từ thư viện -> bấm Đọc thông tin từ 1 ảnh -> mở Xác nhận thành phần.
+      // Chọn ảnh từ thư viện -> bấm Đọc 1 ảnh -> mở Xác nhận thành phần.
       await tester.ensureVisible(find.text('Chọn ảnh từ thư viện'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Chọn ảnh từ thư viện'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Đọc thông tin từ 1 ảnh'));
+      await tester.ensureVisible(find.text('Đọc 1 ảnh'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Đọc thông tin từ 1 ảnh'));
+      await tester.tap(find.text('Đọc 1 ảnh'));
       await tester.pumpAndSettle();
       expect(find.text('Xác nhận thành phần'), findsOneWidget);
       // Vitamin D3 25 mg phải hiện cảnh báo nghi nhầm đơn vị!
       expect(find.textContaining('kiểm lại đơn vị mg/µg'), findsOneWidget);
 
       // Nút Tiếp tục chưa bật vì chưa xác nhận dòng nào.
-      final continueBtn = find.widgetWithText(FilledButton, 'Tiếp tục (0/2 đã xác nhận)');
-      expect(tester.widget<FilledButton>(continueBtn).onPressed, isNull);
+      expect(find.text('Đã xác nhận 0/2 dòng'), findsOneWidget);
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Tiếp tục')).onPressed, isNull);
 
       // Sửa Vitamin D3 thành 25 µg rồi xác nhận cả 2 dòng.
       await tester.tap(find.text('Sửa').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('mg').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('µg').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Xác nhận dòng này'));
+      await pickFromDropdown(tester, find.byType(DsDropdown<LabelUnit>), 'µg');
+      await tester.tap(find.text('Xác nhận'));
       await tester.pumpAndSettle();
       expect(find.textContaining('kiểm lại đơn vị mg/µg'), findsNothing);
 
       // Đánh dấu xác nhận dòng Canxi còn lại.
       await tester.tap(find.byType(Checkbox).last);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Tiếp tục (2/2 đã xác nhận)'));
+      expect(find.text('Đã xác nhận 2/2 dòng'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Tiếp tục'));
       await tester.pumpAndSettle();
 
       // Nhập tên sản phẩm và hạn dùng sai rồi sửa thành đúng.
-      await tester.enterText(find.widgetWithText(TextField, 'Tên sản phẩm *'), 'Canxi D3 Test');
+      await tester.enterText(find.widgetWithText(TextField, 'Tên sản phẩm'), 'Canxi D3 Test');
       await tester.enterText(find.widgetWithText(TextField, 'Số còn lại'), '30');
       await tester.enterText(find.widgetWithText(TextField, 'Hạn dùng'), '13/2027');
-      await tester.tap(find.text('Lưu sản phẩm'));
+      await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
       expect(find.text('Nhập hạn dùng theo tháng/năm (MM/YYYY), tháng từ 01 đến 12.'), findsOneWidget);
 
       await tester.enterText(find.widgetWithText(TextField, 'Hạn dùng'), '08/2027');
-      await tester.tap(find.text('Lưu sản phẩm'));
+      await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
 
       // Đã sang Chi tiết sản phẩm: Canxi carbonat 1.250 mg -> nguyên tố 500 mg.
@@ -419,10 +418,10 @@ void main() {
       await tester.tap(find.text('Viên cũ'));
       await tester.pumpAndSettle();
 
-      // Khôi phục đúng dạng Vitamin E tổng hợp và Vitamin A beta-caroten (Switch == false).
+      // Khôi phục đúng dạng Vitamin E tổng hợp và Vitamin A beta-caroten (ô chọn retinol chưa đánh dấu).
       expect(find.text('Dạng tổng hợp (dl-alpha)'), findsOneWidget);
-      final vitASwitch = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
-      expect(vitASwitch.value, isFalse);
+      final vitABox = tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
+      expect(vitABox.value, isFalse);
 
       // Đổi tên mới -> Lưu -> Nhật ký hiện tên mới.
       await tester.enterText(find.widgetWithText(TextField, 'Tên sản phẩm (tùy chọn)'), 'Viên mới');
@@ -451,9 +450,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Chọn ảnh từ thư viện'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Đọc thông tin từ 1 ảnh'));
+      await tester.ensureVisible(find.text('Đọc 1 ảnh'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Đọc thông tin từ 1 ảnh'));
+      await tester.tap(find.text('Đọc 1 ảnh'));
       await tester.pumpAndSettle();
 
       // Không crash đỏ, hiện cảnh báo đơn vị chưa phù hợp cho Folate 400 mg.
@@ -463,11 +462,8 @@ void main() {
       // Sửa Folate: `mg` không hợp nên ô đơn vị để trống (không tự chọn), chọn µg -> cảnh báo biến mất.
       await tester.tap(find.text('Sửa').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButton<LabelUnit>));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('µg').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Xác nhận dòng này'));
+      await pickFromDropdown(tester, find.byType(DsDropdown<LabelUnit>), 'µg');
+      await tester.tap(find.text('Xác nhận'));
       await tester.pumpAndSettle();
       expect(find.textContaining('chưa phù hợp với chất này'), findsNothing);
     });
@@ -490,22 +486,22 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Chọn ảnh từ thư viện'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Đọc thông tin từ 1 ảnh'));
+      await tester.ensureVisible(find.text('Đọc 1 ảnh'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Đọc thông tin từ 1 ảnh'));
+      await tester.tap(find.text('Đọc 1 ảnh'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Tiếp tục (0/2 đã xác nhận)'), findsOneWidget);
+      expect(find.text('Đã xác nhận 0/2 dòng'), findsOneWidget);
       await tester.tap(find.text('Chọn tất cả (2)'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Tiếp tục (2/2 đã xác nhận)'), findsOneWidget);
+      expect(find.text('Đã xác nhận 2/2 dòng'), findsOneWidget);
       expect(find.text('Bỏ chọn tất cả'), findsOneWidget);
       expect(await state.allProducts(), isEmpty);
 
       await tester.tap(find.text('Bỏ chọn tất cả'));
       await tester.pumpAndSettle();
-      expect(find.text('Tiếp tục (0/2 đã xác nhận)'), findsOneWidget);
+      expect(find.text('Đã xác nhận 0/2 dòng'), findsOneWidget);
     });
   });
 }

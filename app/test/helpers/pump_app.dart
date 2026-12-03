@@ -553,6 +553,16 @@ Future<void> expectA11yGuidelines(WidgetTester tester) async {
 /// `locale: vi` từ PR 5c nên chữ gợi ý là "Quay lại").
 Future<void> pageBack(WidgetTester tester) => tester.tap(find.byTooltip('Quay lại').last);
 
+/// Mở danh sách thả [dropdown] (DropdownMenu) rồi chọn mục có chữ [label].
+Future<void> pickFromDropdown(WidgetTester tester, Finder dropdown, String label) async {
+  await tester.ensureVisible(dropdown);
+  await tester.pumpAndSettle();
+  await tester.tap(dropdown);
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(MenuItemButton, label).last);
+  await tester.pumpAndSettle();
+}
+
 /// Đóng hộp thoại toàn màn hình đang mở bằng ✕.
 Future<void> closeDialog(WidgetTester tester) => tester.tap(find.byTooltip('Đóng').last);
 

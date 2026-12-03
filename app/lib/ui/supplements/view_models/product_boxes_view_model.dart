@@ -30,6 +30,20 @@ class ProductBoxesViewModel extends ChangeNotifier {
   late final Command1<void, int> deleteBox;
 
   bool get loaded => _detail.loaded;
+
+  /// Đọc hộp lỗi.
+  bool get failed => _detail.error != null;
+
+  /// Đọc lại sau khi lỗi.
+  Future<void> retry() async {
+    try {
+      await _detail.refresh();
+    } on Exception {
+      // Lỗi giữ trong handle, màn vẫn hiện "Thử lại".
+    }
+    notifyListeners();
+  }
+
   Product? get product => _detail.value?.product;
   List<StockBox> get boxes => _detail.value?.boxes ?? const [];
 

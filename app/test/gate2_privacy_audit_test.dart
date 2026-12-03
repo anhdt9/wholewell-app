@@ -242,20 +242,18 @@ void main() {
 
       await tester.tap(find.text('Chọn ảnh từ thư viện'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Đọc thông tin từ 1 ảnh'));
+      await tester.tap(find.text('Đọc 1 ảnh'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ConfirmIngredientsScreen), findsOneWidget);
-      expect(find.text('Tiếp tục (0/2 đã xác nhận)'), findsOneWidget);
-      FilledButton continueBtn() => tester.widget<FilledButton>(
-        find.ancestor(of: find.textContaining('Tiếp tục ('), matching: find.byType(FilledButton)),
-      );
+      expect(find.text('Đã xác nhận 0/2 dòng'), findsOneWidget);
+      FilledButton continueBtn() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Tiếp tục'));
       expect(continueBtn().onPressed, isNull);
 
       // Xác nhận mới 1/2 dòng -> nút Tiếp tục vẫn khóa.
       await tester.tap(find.byType(Checkbox).first);
       await tester.pumpAndSettle();
-      expect(find.text('Tiếp tục (1/2 đã xác nhận)'), findsOneWidget);
+      expect(find.text('Đã xác nhận 1/2 dòng'), findsOneWidget);
       expect(continueBtn().onPressed, isNull);
 
       // Quay lại mà không xác nhận đủ -> 0 sản phẩm, 0 thành phần, 0 dose_entries trong CSDL.

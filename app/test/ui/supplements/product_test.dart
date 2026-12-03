@@ -162,17 +162,16 @@ void main() {
         occurrences: const [],
       ));
     final vm = _detailVm(supplements, schedules);
+    usePhoneViewport(tester, size: const Size(400, 1600));
     await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
     expect(find.text('Kẽm 15'), findsOneWidget);
     expect(find.text('Còn 12 viên'), findsOneWidget);
     expect(find.text('Thành phần mỗi khẩu phần (1)'), findsOneWidget);
-    expect(find.text('Lịch: mỗi ngày 1 viên lúc 08:00'), findsOneWidget);
+    expect(find.text('Mỗi ngày 1 viên lúc 08:00'), findsOneWidget);
     expect(find.text('Thêm lịch'), findsOneWidget);
     expect(find.text('Cách dùng trên nhãn'), findsOneWidget);
 
     supplements.nextWriteError = const StorageException('lỗi');
-    await tester.tap(find.byType(PopupMenuButton<String>));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Lưu trữ sản phẩm'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lưu trữ'));
@@ -181,12 +180,13 @@ void main() {
     expect(find.text('Kẽm 15'), findsOneWidget);
   });
 
-  testWidgets('màn Quản lý hộp: số còn lại âm báo lỗi; lưu hộp mới; lưu lỗi báo trong hộp thoại', (tester) async {
+  testWidgets('màn Hộp: số còn lại âm báo lỗi dưới ô; lưu lỗi mở hộp thoại; lưu hộp mới', (tester) async {
     final repo = FakeSupplementRepository()..setDetail(_detail());
     final vm = ProductBoxesViewModel(supplements: repo, productId: 4);
     addTearDown(vm.dispose);
     await pumpScreen(tester, ProductBoxesScreen(viewModel: vm));
-    expect(find.text('Hộp: Kẽm 15'), findsOneWidget);
+    expect(find.text('Hộp'), findsOneWidget);
+    expect(find.text('Kẽm 15'), findsOneWidget);
     expect(find.text('Chưa có hộp nào.'), findsOneWidget);
 
     await tester.tap(find.text('Thêm hộp'));
@@ -200,7 +200,9 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '30');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
-    expect(find.text('Không lưu được hộp. Thử lại.'), findsOneWidget);
+    expect(find.text('Chưa lưu được'), findsOneWidget);
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
@@ -213,19 +215,19 @@ void main() {
     final vm = ProductInfoViewModel(supplements: repo, editing: _zinc);
     addTearDown(vm.dispose);
     await pumpScreen(tester, ProductInfoScreen(viewModel: vm));
-    expect(find.text('Sửa thông tin sản phẩm'), findsOneWidget);
+    expect(find.text('Sửa sản phẩm'), findsOneWidget);
     expect(find.text('Hộp đang mở (tùy chọn)'), findsNothing);
 
     await tester.enterText(find.byType(TextField).first, '');
-    await tester.tap(find.text('Lưu sản phẩm'));
+    await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
     expect(find.text('Nhập tên sản phẩm.'), findsOneWidget);
 
     repo.nextWriteError = const StorageException('lỗi');
     await tester.enterText(find.byType(TextField).first, 'Kẽm mới');
-    await tester.tap(find.text('Lưu sản phẩm'));
+    await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
-    expect(find.text('Không lưu được sản phẩm.'), findsOneWidget);
+    expect(find.text('Chưa lưu được'), findsOneWidget);
     expect(repo.calls, isEmpty);
   });
 }
