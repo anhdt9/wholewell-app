@@ -65,7 +65,7 @@ Số đo: `docs/perf/2026-11-30-s24-big-data.json`. Từ PR #126 các tab giữ 
 
 **Không làm** (chủ dự án quyết 03/12/2026).
 
-Chủ dự án hỏi thêm về giới hạn đường bổ sung theo ngày (chưa quyết). Agent đề xuất không thêm: Dietary Guidelines 2025–2030 chỉ có giới hạn 10 g mỗi bữa, không có mức theo ngày. Tổng đường bổ sung trong ngày (món ăn và bổ sung) đã hiện ở thẻ Đường bổ sung, không kèm cảnh báo.
+Giới hạn đường bổ sung theo ngày: **không thêm** (chủ dự án quyết 03/12/2026). Lý do: Dietary Guidelines 2025–2030 chỉ có giới hạn 10 g mỗi bữa, không có mức theo ngày. Tổng đường bổ sung trong ngày (món ăn và bổ sung) đã hiện ở thẻ Đường bổ sung, không kèm cảnh báo.
 
 ## 7. Chuẩn bị phát hành (mục P3 của rà soát 02/12/2026)
 
