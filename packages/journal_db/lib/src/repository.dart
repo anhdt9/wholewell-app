@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:health_engine/health_engine.dart';
@@ -74,6 +75,15 @@ abstract interface class JournalRepository {
   /// Số ngày khác nhau có ít nhất một mục (món, lần uống, nước, buổi tập), đếm tối đa tới [atMost] (nhắc sao lưu chỉ
   /// cần biết đã đủ vài ngày chưa).
   Future<int> entryDayCount({int atMost = 1000});
+
+  /// Xóa ngay một mục nhật ký và trả bản để [restoreEntry] làm lại; null khi mục không còn. Lần uống: trả kho và bỏ
+  /// đánh dấu lần theo lịch như [deleteDose].
+  Future<DeletedEntry?> deleteEntry(JournalEntryKind kind, int id);
+
+  /// Hoàn tác [deleteEntry] trong một giao dịch, trả mã của mục (mã cũ khi còn trống). Lần uống: trừ lại đúng các
+  /// hộp đã trừ (bỏ hộp đã xóa, không trừ quá số còn) và đánh dấu lại lần theo lịch, trừ khi lần đó đã có lần uống
+  /// khác. `StateError` khi bản này đã khôi phục rồi; `ArgumentError` khi không phải bản của kho này.
+  Future<int> restoreEntry(DeletedEntry deleted);
 
   Future<int> addFood(FoodEntryInput e);
   Future<void> deleteFood(int id);
@@ -456,6 +466,89 @@ class InMemoryJournalRepository implements JournalRepository {
         return c != 0 ? c : b.id.compareTo(a.id);
       });
     return sorted.first.ml;
+  }
+
+  @override
+  Future<DeletedEntry?> deleteEntry(JournalEntryKind kind, int id) async {
+    final Object? entry;
+    Occurrence? occurrence;
+    switch (kind) {
+      case JournalEntryKind.food:
+        entry = _take<FoodEntry>(_foods, (f) => f.id == id);
+      case JournalEntryKind.dose:
+        final dose = _take(_doses, (d) => d.id == id);
+        if (dose != null) {
+          _restoreDeductions(dose.deductions);
+          occurrence = _take(_occurrences, (o) => o.doseEntryId == id);
+        }
+        entry = dose;
+      case JournalEntryKind.water:
+        entry = _take<WaterRecord>(_waters, (w) => w.id == id);
+      case JournalEntryKind.workout:
+        entry = _take<WorkoutRecord>(_workouts, (w) => w.id == id);
+    }
+    _changed(JournalWrites.entry(kind));
+    return entry == null ? null : _MemoryDeletedEntry(this, kind, id, entry, occurrence);
+  }
+
+  static T? _take<T>(List<T> list, bool Function(T) test) {
+    final i = list.indexWhere(test);
+    return i < 0 ? null : list.removeAt(i);
+  }
+
+  @override
+  Future<int> restoreEntry(DeletedEntry deleted) async {
+    if (deleted is! _MemoryDeletedEntry || !identical(deleted.owner, this)) {
+      throw ArgumentError.value(deleted, 'deleted', 'Không phải bản xóa của kho này');
+    }
+    if (deleted.restored) throw StateError('Mục này đã khôi phục');
+    deleted.restored = true;
+    // Bộ đếm mã chỉ tăng nên mã cũ còn trống.
+    switch (deleted.entry) {
+      case final FoodEntry food:
+        _foods.add(food);
+      case final DoseEntry dose:
+        _addDeletedDose(dose, deleted.occurrence);
+      case final WaterRecord water:
+        _waters.add(water);
+      case final WorkoutRecord workout:
+        _workouts.add(workout);
+    }
+    _changed(JournalWrites.entry(deleted.kind));
+    return deleted.id;
+  }
+
+  void _addDeletedDose(DoseEntry old, Occurrence? occurrence) {
+    final deductions = <BoxDeduction>[];
+    for (final x in old.deductions) {
+      final i = _boxes.indexWhere((b) => b.id == x.boxId);
+      if (i < 0) continue;
+      final b = _boxes[i];
+      final amount = math.min(x.amount, b.remaining);
+      if (amount <= 0) continue;
+      _boxes[i] = StockBox(b.id, b.productId, b.remaining - amount, b.expiryMonth);
+      deductions.add(BoxDeduction(b.id, amount));
+    }
+    _doses.add(
+      DoseEntry(
+        id: old.id,
+        at: old.at,
+        day: old.day,
+        productId: old.productId,
+        name: old.name,
+        kind: old.kind,
+        servings: old.servings,
+        packVersion: old.packVersion,
+        lines: old.lines,
+        deductions: List.unmodifiable(deductions),
+      ),
+    );
+    if (occurrence == null) return;
+    bool same(Occurrence o) => o.scheduleId == occurrence.scheduleId && o.day == occurrence.day;
+    if (_occurrences.any((o) => same(o) && o.status == OccurrenceStatus.taken)) return;
+    _occurrences
+      ..removeWhere(same)
+      ..add(occurrence);
   }
 
   @override
@@ -1306,4 +1399,22 @@ class InMemoryJournalRepository implements JournalRepository {
     'productsCount': _products.length,
     'schedulesCount': _schedules.length,
   };
+}
+
+/// Mục đã xóa của bản bộ nhớ: giữ nguyên bản ghi và lần theo lịch đã gắn.
+final class _MemoryDeletedEntry implements DeletedEntry {
+  _MemoryDeletedEntry(this.owner, this.kind, this.id, this.entry, this.occurrence);
+
+  final InMemoryJournalRepository owner;
+
+  @override
+  final JournalEntryKind kind;
+
+  @override
+  final int id;
+
+  /// `FoodEntry`, `DoseEntry`, `WaterRecord` hoặc `WorkoutRecord`.
+  final Object entry;
+  final Occurrence? occurrence;
+  bool restored = false;
 }

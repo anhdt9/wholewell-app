@@ -1,6 +1,8 @@
 /// Báo thay đổi theo bảng (ADR 0015, PR 5a-1): mỗi lần ghi xong phát một [JournalChange].
 library;
 
+import 'models.dart';
+
 /// Tên các bảng của nhật ký, đúng như trong lược đồ (`schema.dart`).
 abstract final class JournalTables {
   static const meta = 'meta';
@@ -114,4 +116,12 @@ abstract final class JournalWrites {
 
   /// Trả lần uống về bản chụp: như sửa, kèm gắn lại lần theo lịch.
   static const restoreDose = {...updateDose, JournalTables.doseOccurrences};
+
+  /// Xóa ngay một mục và Hoàn tác (`deleteEntry`, `restoreEntry`).
+  static Set<String> entry(JournalEntryKind kind) => switch (kind) {
+    JournalEntryKind.food => food,
+    JournalEntryKind.dose => dose,
+    JournalEntryKind.water => water,
+    JournalEntryKind.workout => workout,
+  };
 }

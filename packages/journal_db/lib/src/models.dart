@@ -62,6 +62,9 @@ enum OccurrenceStatus { taken, skipped }
 /// Khi chỉ còn hộp đã hết hạn: hỏi, trừ, hay không trừ.
 enum ExpiredBoxChoice { ask, deduct, skip }
 
+/// Loại mục trong nhật ký xóa ngay được rồi Hoàn tác.
+enum JournalEntryKind { food, dose, water, workout }
+
 /// YYYY-MM-DD theo giờ địa phương của [t].
 String dayKey(DateTime t) {
   final l = t.toLocal();
@@ -226,6 +229,15 @@ class DoseSnapshot {
   final OccurrenceRef? occurrence;
 
   const DoseSnapshot(this.entry, this.occurrence);
+}
+
+/// Một mục vừa xóa bằng `JournalRepository.deleteEntry`, đủ để `restoreEntry` làm lại đúng như trước (đặc tả
+/// ui-dong-bo: xóa ngay, có Hoàn tác). Chỉ kho đã tạo ra bản này mới khôi phục được, và chỉ một lần.
+abstract interface class DeletedEntry {
+  JournalEntryKind get kind;
+
+  /// Mã của mục lúc xóa.
+  int get id;
 }
 
 sealed class DoseResult {
