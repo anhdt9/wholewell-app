@@ -211,6 +211,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       IngredientReviewReason.notOnImage => _note(l10n.reviewNotOnImage),
       IngredientReviewReason.ambiguousNumber => _note(l10n.reviewAmbiguousNumber),
       IngredientReviewReason.groupsDiffer => _note(l10n.reviewGroupsDiffer),
+      IngredientReviewReason.duplicateNutrient => _note(l10n.reviewDuplicateNutrient),
       null => _vm.largeAmountWarning(l) ? _note(l10n.largeAmountWarning) : null,
     };
 

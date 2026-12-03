@@ -650,6 +650,16 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Trên máy tính, cùng dữ liệu, hai chất cùng vượt ở mục cuối: 100 mục 1 ms (cũ 6 ms), 500 mục 7 ms (cũ 107 ms), 1.000 mục 16 ms (cũ 422 ms).
       - Test so với cách cũ trên dữ liệu ngẫu nhiên: `app/test/domain/latest_ul_crossing_test.dart`.
 
+98. **Dòng chất trùng trong nhãn DSLD, giới hạn kích thước bản sao lưu** (nhánh `feat/audit-logic-dsld-backup`; [đặc tả](specs/audit-logic-2026-12.md) và [thiết kế](design/audit-logic-2026-12.md) chủ dự án duyệt 03/12/2026; [báo cáo rà soát logic](audit-logic-quality-2026-12-03.md) mục 3, 4):
+    - **Mục 3, dòng chất trùng:**
+      - Ở màn Xác nhận thành phần, hai dòng cùng chất, cùng dạng (dù khác hay cùng lượng) là "cần kiểm" với lý do mới; "Xác nhận tất cả" bỏ qua chúng, nút Tiếp tục chờ tới khi hết dòng cần kiểm.
+      - Xóa dòng thừa thì dòng còn lại hết lý do. Sửa và bấm "Xác nhận dòng này" ở bảng sửa (có câu cảnh báo) thì dòng đó được chọn, lượng ghi là tổng như cũ.
+      - Khác dạng chất (vd. vitamin A có sẵn và beta-caroten) không bị đánh dấu. Áp dụng cho mọi nguồn dòng (DSLD, đọc nhãn, nhập tay, thành phần đã lưu).
+    - **Mục 4, giới hạn kích thước bản sao lưu:**
+      - Lúc tạo (tệp và Drive), `BackupCodec.encryptSnapshot` kiểm cả SQLite trước khi nén (512 MiB) và tệp `.wwbackup` (50 MiB, hằng số mới `maxBackupFileBytes`). Vượt thì không mở chỗ lưu, không tải lên, không ghi mốc sao lưu, hiện "Nhật ký quá lớn để sao lưu vào một tệp. Dữ liệu trên máy vẫn nguyên." (không tự đóng, có nút Đóng).
+      - Bộ chọn tệp Android nhận giới hạn từ Dart (`FileAccessApi.pickFile(maxBytes)`), khôi phục từ Drive cũng từ chối tệp lớn hơn: tạo và khôi phục dùng cùng một số.
+    - Test: `app/test/audit_logic_dsld_backup_test.dart`, nhóm giới hạn kích thước trong `packages/journal_db/test/backup_test.dart`.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

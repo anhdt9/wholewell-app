@@ -29,6 +29,10 @@ class EditableIngredient {
   /// qua bảng sửa dòng.
   bool groupsDiffer;
 
+  /// Người dùng đã xác nhận riêng dòng này qua bảng sửa dòng dù danh sách có dòng khác cùng chất, cùng dạng (đặc tả
+  /// audit-logic-2026-12, mục 3). Chưa xác nhận riêng thì dòng trùng là "cần kiểm".
+  bool duplicateReviewed;
+
   /// Dòng folate µg DFE: lượng axit folic (µg mỗi khẩu phần) nhãn ghi kèm; null khi nhãn không ghi. Bảng sửa dòng bỏ số
   /// này khi người dùng đổi chất, đơn vị hay lượng.
   double? folicAcidUg;
@@ -45,6 +49,7 @@ class EditableIngredient {
     this.needsCheck = false,
     this.ambiguousAmount = false,
     this.groupsDiffer = false,
+    this.duplicateReviewed = false,
     this.folicAcidUg,
   });
 

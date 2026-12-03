@@ -85,6 +85,73 @@ void main() {
     });
   });
 
+  group('Giới hạn kích thước bản sao lưu (đặc tả audit-logic-2026-12, mục 4)', () {
+    final plain = Uint8List.fromList(List<int>.generate(4096, (i) => (i * 7919) % 251));
+    Future<Uint8List> enc({int? maxPlain, int? maxFile}) => BackupCodec.encryptSnapshot(
+      plainSqliteBytes: Uint8List.fromList(plain),
+      schemaVersion: currentSchemaVersion,
+      secret: 'secret-1234',
+      memoryKiB: 256,
+      iterations: 1,
+      maxPlainBytes: maxPlain ?? BackupCodec.defaultMaxPlainBytes,
+      maxFileBytes: maxFile ?? BackupCodec.maxBackupFileBytes,
+    );
+
+    test('SQLite đúng ngưỡng thì tạo và khôi phục được; vượt 1 byte thì báo quá lớn, không tạo', () async {
+      final ok = await enc(maxPlain: plain.length);
+      final back = await BackupCodec.decryptSnapshot(
+        backupBytes: ok,
+        secret: 'secret-1234',
+        maxPlainBytes: plain.length,
+      );
+      expect(back.plainSqliteBytes, plain);
+      await expectLater(
+        enc(maxPlain: plain.length - 1),
+        throwsA(isA<BackupTooLargeException>().having((e) => e.limit, 'limit', 'plain')),
+      );
+    });
+
+    test('tệp đúng ngưỡng thì tạo và khôi phục được; vượt 1 byte thì báo quá lớn; tệp lớn hơn ngưỡng khi khôi phục là hỏng', () async {
+      final size = (await enc()).length;
+      final ok = await enc(maxFile: size);
+      expect(ok.length, size);
+      expect(
+        (await BackupCodec.decryptSnapshot(
+          backupBytes: ok,
+          secret: 'secret-1234',
+          maxFileBytes: size,
+        )).plainSqliteBytes,
+        plain,
+      );
+      await expectLater(
+        enc(maxFile: size - 1),
+        throwsA(isA<BackupTooLargeException>().having((e) => e.limit, 'limit', 'file')),
+      );
+      await expectLater(
+        BackupCodec.decryptSnapshot(backupBytes: ok, secret: 'secret-1234', maxFileBytes: size - 1),
+        throwsA(isA<BackupCorruptedException>()),
+      );
+    });
+
+    test('DbOpener.exportBackup để lỗi quá lớn đi ra, không để lại tệp tạm', () async {
+      final dir = tempDir();
+      final opener = testOpener(dir, FakeSecureKeyStore());
+      final repo = await createdRepo(opener);
+      await repo.addWater(testNow(), 200);
+      await expectLater(
+        opener.exportBackup(
+          openRepository: repo,
+          secret: 'secret-1234',
+          memoryKiB: 256,
+          iterations: 1,
+          maxFileBytes: 64,
+        ),
+        throwsA(isA<BackupTooLargeException>()),
+      );
+      expect(opener.files.backupTmp.existsSync(), isFalse);
+    });
+  });
+
   group('DbOpener exportBackup & restoreFromBackup', () {
     test('Nhánh A (đang mở khóa): sao lưu, thêm/xóa dữ liệu, khôi phục về đúng trạng thái cũ mà không KeyAlreadyExistsException', () async {
       final dir = tempDir();

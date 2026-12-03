@@ -72,6 +72,21 @@ abstract final class AppFeedback {
   }
 }
 
+/// Thông báo cần đọc kỹ: không tự đóng, có nút Đóng (vd. bản sao lưu quá lớn, đặc tả audit-logic-2026-12, mục 4).
+void showStickySnack(BuildContext context, String message) {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        persist: true,
+        action: SnackBarAction(label: AppLocalizations.of(context).closeAction, onPressed: () {}),
+      ),
+    );
+}
+
 /// Hộp thoại xác nhận hành động 2 nút chuẩn (`Hủy` hoặc [cancelLabel] / [confirmLabel]).
 Future<bool> showConfirmDialog(
   BuildContext context, {

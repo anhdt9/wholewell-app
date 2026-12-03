@@ -19,7 +19,17 @@ export '../../../domain/added_sugar.dart';
 export '../../../domain/models/editable_ingredient.dart';
 
 /// Lý do một dòng phải kiểm qua bảng sửa dòng, theo thứ tự ưu tiên hiển thị.
-enum IngredientReviewReason { noAmount, noUnit, unitIncompatible, notOnImage, ambiguousNumber, groupsDiffer }
+enum IngredientReviewReason {
+  noAmount,
+  noUnit,
+  unitIncompatible,
+  notOnImage,
+  ambiguousNumber,
+  groupsDiffer,
+
+  /// Danh sách có dòng khác cùng chất, cùng dạng: cộng cả hai có thể gấp đôi lượng (đặc tả audit-logic-2026-12, mục 3).
+  duplicateNutrient,
+}
 
 class ConfirmIngredientsViewModel extends ChangeNotifier {
   ConfirmIngredientsViewModel({
@@ -64,11 +74,20 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     if (l.needsCheck) return IngredientReviewReason.notOnImage;
     if (l.groupsDiffer) return IngredientReviewReason.groupsDiffer;
     if (l.ambiguousAmount) return IngredientReviewReason.ambiguousNumber;
+    if (!l.duplicateReviewed && hasDuplicate(l)) return IngredientReviewReason.duplicateNutrient;
     return null;
   }
 
+  /// Danh sách có dòng khác (không phải [l]) cùng chất và cùng dạng với [l]. Khác dạng (vd. vitamin A có sẵn và
+  /// beta-caroten) là hai dòng hợp lệ, không tính.
+  bool hasDuplicate(EditableIngredient l) {
+    final id = l.nutrientId;
+    if (id == null) return false;
+    return _lines.any((o) => !identical(o, l) && o.nutrientId == id && o.form == l.form);
+  }
+
   int get reviewCount => _lines.where((l) => reviewReason(l) != null).length;
-  int get confirmedCount => _lines.where((l) => l.confirmed).length;
+  int get confirmedCount => _lines.where((l) => l.confirmed && reviewReason(l) == null).length;
 
   /// Mọi dòng đã xác nhận và không còn dòng cần kiểm (danh sách rỗng thì chưa xong).
   bool get allConfirmed => _lines.isNotEmpty && _lines.every((l) => l.confirmed && reviewReason(l) == null);

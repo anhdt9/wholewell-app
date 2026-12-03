@@ -12,6 +12,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../../domain/models/backup_size_limit.dart';
 import '../../domain/models/pending_delete_outcome.dart';
 import '../services/backup_file_service.dart';
 import '../services/drive/drive_backup_files.dart';
@@ -22,6 +23,7 @@ import '../services/session_lifecycle.dart';
 import 'journal_write.dart';
 import 'ui_state_keys.dart';
 
+export '../../domain/models/backup_size_limit.dart';
 export '../services/backup_file_service.dart' show PickedBackupFile;
 export '../services/drive/drive_backup_files.dart' show CloudBackupInfo;
 export '../services/drive/google_auth.dart' show GoogleAuthAccount;
@@ -109,6 +111,7 @@ class JournalBackupRepository implements BackupRepository {
     this.memoryKiB = BackupCodec.defaultMemoryKiB,
     this.iterations = BackupCodec.defaultIterations,
     this.parallelism = BackupCodec.defaultParallelism,
+    this.maxBackupFileBytes = BackupCodec.maxBackupFileBytes,
   }) : _db = db,
        _files = files,
        _drive = drive,
@@ -123,6 +126,9 @@ class JournalBackupRepository implements BackupRepository {
   final int memoryKiB;
   final int iterations;
   final int parallelism;
+
+  /// Giới hạn tệp sao lưu (test hạ xuống để kiểm nhánh quá lớn).
+  final int maxBackupFileBytes;
 
   @override
   void addListener(VoidCallback listener) => _drive.addListener(listener);
@@ -151,8 +157,21 @@ class JournalBackupRepository implements BackupRepository {
   @override
   String newRecoveryKey() => BackupCodec.generateRecoveryKey();
 
-  Future<Uint8List> _export(String secret) =>
-      _db.exportBackup(secret: secret, memoryKiB: memoryKiB, iterations: iterations, parallelism: parallelism);
+  /// Bản sao lưu đã mã hóa; vượt giới hạn khôi phục được thì [BackupSizeLimitExceeded] trước khi mở chỗ lưu hay tải lên
+  /// (đặc tả audit-logic-2026-12, mục 4).
+  Future<Uint8List> _export(String secret) async {
+    try {
+      return await _db.exportBackup(
+        secret: secret,
+        memoryKiB: memoryKiB,
+        iterations: iterations,
+        parallelism: parallelism,
+        maxFileBytes: maxBackupFileBytes,
+      );
+    } on BackupTooLargeException {
+      throw const BackupSizeLimitExceeded();
+    }
+  }
 
   @override
   Future<Result<String?>> createFileBackup(String secret) => _guard(() async {

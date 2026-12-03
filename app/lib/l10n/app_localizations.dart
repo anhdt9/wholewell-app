@@ -631,6 +631,12 @@ abstract class AppLocalizations {
   /// **'Đang mã hóa bản sao lưu...'**
   String get backupEncrypting;
 
+  /// Sao lưu: bản sao lưu vượt giới hạn khôi phục được, không tạo tệp, không tải lên (đặc tả audit-logic-2026-12, mục 4).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký quá lớn để sao lưu vào một tệp. Dữ liệu trên máy vẫn nguyên.'**
+  String get backupTooLarge;
+
   /// Màn Tạo tệp sao lưu: chưa lưu.
   ///
   /// In vi, this message translates to:
@@ -5121,6 +5127,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận dòng này.'**
   String get editLineAmbiguousNumber;
+
+  /// Xác nhận thành phần: dòng cùng chất, cùng dạng với dòng khác (đặc tả audit-logic-2026-12, mục 3).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn có hai dòng cùng chất này. So với nhãn: xóa dòng thừa, hoặc bấm Sửa để xác nhận từng dòng.'**
+  String get reviewDuplicateNutrient;
+
+  /// Bảng sửa dòng thành phần: dòng đang trùng chất với dòng khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách có dòng khác cùng chất này. Chỉ xác nhận khi nhãn thật sự ghi cả hai lượng cho một khẩu phần.'**
+  String get editLineDuplicateNutrient;
 
   /// Dòng cần kiểm: DSLD có nhiều nhóm đối tượng, lượng khác nhau.
   ///

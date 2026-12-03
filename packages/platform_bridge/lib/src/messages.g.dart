@@ -392,8 +392,9 @@ class FileAccessApi {
     return pigeonVar_replyValue as String?;
   }
 
-  /// Tệp đã chọn (tối đa 50 MB), hoặc null khi người dùng hủy. Lỗi `busy`, `no_file_picker`, `read_failed`.
-  Future<PbPickedFile?> pickFile() async {
+  /// Tệp đã chọn, hoặc null khi người dùng hủy. Tệp lớn hơn [maxBytes] thì lỗi `read_failed` (giới hạn do app đưa vào,
+  /// cùng số với lúc tạo bản sao lưu). Lỗi `busy`, `no_file_picker`, `read_failed`.
+  Future<PbPickedFile?> pickFile(int maxBytes) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.platform_bridge.FileAccessApi.pickFile$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -401,7 +402,7 @@ class FileAccessApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[maxBytes]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
       pigeonVar_replyList,

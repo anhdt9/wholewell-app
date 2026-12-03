@@ -312,6 +312,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupEncrypting => 'Đang mã hóa bản sao lưu...';
 
   @override
+  String get backupTooLarge => 'Nhật ký quá lớn để sao lưu vào một tệp. Dữ liệu trên máy vẫn nguyên.';
+
+  @override
   String get backupFileNotSaved => 'Chưa lưu được tệp sao lưu.';
 
   @override
@@ -2928,6 +2931,14 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get editLineAmbiguousNumber =>
       'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận dòng này.';
+
+  @override
+  String get reviewDuplicateNutrient =>
+      'Nhãn có hai dòng cùng chất này. So với nhãn: xóa dòng thừa, hoặc bấm Sửa để xác nhận từng dòng.';
+
+  @override
+  String get editLineDuplicateNutrient =>
+      'Danh sách có dòng khác cùng chất này. Chỉ xác nhận khi nhãn thật sự ghi cả hai lượng cho một khẩu phần.';
 
   @override
   String get reviewGroupsDiffer =>

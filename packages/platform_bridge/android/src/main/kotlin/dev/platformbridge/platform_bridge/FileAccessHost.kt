@@ -25,7 +25,6 @@ class FileAccessHost(private val activity: Activity) : FileAccessApi, PluginRegi
         // Giữ nguyên mã yêu cầu của bản trước.
         private const val REQ_SAVE = 7101
         private const val REQ_PICK = 7102
-        private const val MAX_PICK_BYTES = 50 * 1024 * 1024
     }
 
     private val io = Executors.newSingleThreadExecutor()
@@ -75,7 +74,7 @@ class FileAccessHost(private val activity: Activity) : FileAccessApi, PluginRegi
         }
     }
 
-    override suspend fun pickFile(): PbPickedFile? {
+    override suspend fun pickFile(maxBytes: Long): PbPickedFile? {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
@@ -91,7 +90,7 @@ class FileAccessHost(private val activity: Activity) : FileAccessApi, PluginRegi
                         val n = stream.read(buf)
                         if (n < 0) break
                         total += n
-                        if (total > MAX_PICK_BYTES) throw IllegalStateException("too_large")
+                        if (total > maxBytes) throw IllegalStateException("too_large")
                         out.write(buf, 0, n)
                     }
                     out.toByteArray()

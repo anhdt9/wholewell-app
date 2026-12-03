@@ -67,9 +67,10 @@ abstract class FileAccessApi {
   @async
   String? saveFileFromPath(String suggestedName, String mimeType, String sourcePath);
 
-  /// Tệp đã chọn (tối đa 50 MB), hoặc null khi người dùng hủy. Lỗi `busy`, `no_file_picker`, `read_failed`.
+  /// Tệp đã chọn, hoặc null khi người dùng hủy. Tệp lớn hơn [maxBytes] thì lỗi `read_failed` (giới hạn do app đưa vào,
+  /// cùng số với lúc tạo bản sao lưu). Lỗi `busy`, `no_file_picker`, `read_failed`.
   @async
-  PbPickedFile? pickFile();
+  PbPickedFile? pickFile(int maxBytes);
 }
 
 /// Mở màn cài đặt của app trong hệ thống.

@@ -416,6 +416,10 @@
   "@backupEncrypting": {
     "description": "Màn Tạo tệp sao lưu: đang chạy."
   },
+  "backupTooLarge": "Nhật ký quá lớn để sao lưu vào một tệp. Dữ liệu trên máy vẫn nguyên.",
+  "@backupTooLarge": {
+    "description": "Sao lưu: bản sao lưu vượt giới hạn khôi phục được, không tạo tệp, không tải lên (đặc tả audit-logic-2026-12, mục 4)."
+  },
   "backupFileNotSaved": "Chưa lưu được tệp sao lưu.",
   "@backupFileNotSaved": {
     "description": "Màn Tạo tệp sao lưu: chưa lưu."
@@ -4647,6 +4651,14 @@
   "editLineAmbiguousNumber": "Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận dòng này.",
   "@editLineAmbiguousNumber": {
     "description": "Sửa dòng: số kiểu 1.000 có hai cách đọc."
+  },
+  "reviewDuplicateNutrient": "Nhãn có hai dòng cùng chất này. So với nhãn: xóa dòng thừa, hoặc bấm Sửa để xác nhận từng dòng.",
+  "@reviewDuplicateNutrient": {
+    "description": "Xác nhận thành phần: dòng cùng chất, cùng dạng với dòng khác (đặc tả audit-logic-2026-12, mục 3)."
+  },
+  "editLineDuplicateNutrient": "Danh sách có dòng khác cùng chất này. Chỉ xác nhận khi nhãn thật sự ghi cả hai lượng cho một khẩu phần.",
+  "@editLineDuplicateNutrient": {
+    "description": "Bảng sửa dòng thành phần: dòng đang trùng chất với dòng khác."
   },
   "reviewGroupsDiffer": "Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Bấm Sửa để nhập lượng cho người lớn.",
   "@reviewGroupsDiffer": {
