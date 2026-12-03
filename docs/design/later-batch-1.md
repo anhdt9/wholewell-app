@@ -1,6 +1,6 @@
 # Thiết kế UX: Việc để sau, đợt 1 (màn Ghi nước, đóng góp ở Chi tiết chất, chất thiếu số liệu)
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/later-batch-1.md](../specs/later-batch-1.md)
 
 ## Luồng người dùng
