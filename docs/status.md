@@ -660,6 +660,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Bộ chọn tệp Android nhận giới hạn từ Dart (`FileAccessApi.pickFile(maxBytes)`), khôi phục từ Drive cũng từ chối tệp lớn hơn: tạo và khôi phục dùng cùng một số.
     - Test: `app/test/audit_logic_dsld_backup_test.dart`, nhóm giới hạn kích thước trong `packages/journal_db/test/backup_test.dart`.
 
+99. **Đồng bộ giao diện theo Material Design 3** ([đặc tả](specs/ui-dong-bo.md), [thiết kế](design/ui-dong-bo.md) duyệt 03/12/2026; chủ dự án: "làm full luôn, đúng chuẩn m3 cho tôi không có ngoại lệ"; nhánh `feat/ui-dong-bo-m3`, đang làm):
+    - Soát giao diện 03/12/2026: 6 lỗi hiển thị (E1: tiêu đề mọi màn chỉ cỡ 14; E6: thông báo sau khi ghi bổ sung lặp dòng chất vượt) và 15 chỗ thiếu đồng bộ (D1–D15).
+    - Chốt: M3 bản gốc, không ngoại lệ; màu sinh từ teal, màu riêng theo "custom color" của M3; Material Symbols; biểu mẫu thành hộp thoại toàn màn hình; danh sách trải hết bề ngang; một PR cho cả bốn nhóm màn.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.
