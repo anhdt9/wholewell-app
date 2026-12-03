@@ -138,6 +138,9 @@ class DiaryViewModel extends ChangeNotifier {
 
   DayJournalData get _data => _day?.value ?? DayJournalData.empty;
 
+  /// Đã đọc xong nhật ký, nước và cài đặt của ngày đang xem (rà soát 03/12, L4).
+  bool get loaded => (_day?.loaded ?? false) && (_water?.loaded ?? false) && (_settings?.loaded ?? false);
+
   DateTime get day => _viewedDay.day;
 
   /// Đang bật "Ẩn số calo".

@@ -4,7 +4,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +13,8 @@ import '../../common/common_widgets.dart';
 import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 import '../view_models/nutrient_detail_view_model.dart';
+import '../../core/push_once.dart';
+import '../../core/text_measure.dart';
 
 class NutrientDetailScreen extends StatefulWidget {
   const NutrientDetailScreen({super.key, required this.viewModel});
@@ -247,7 +248,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
-              onPressed: () => context.push<void>(AppRoutes.sources()),
+              onPressed: () => context.pushOnce<void>(AppRoutes.sources()),
               child: Text(l10n.nutrientSourcesLink),
             ),
           ),
@@ -517,11 +518,12 @@ class _SevenDayChartCard extends StatelessWidget {
                           ),
                         );
                         final full = l10n.nutrientDayLabel(values[i].day.day, values[i].day.month);
-                        final fullWidth = (TextPainter(
-                          text: TextSpan(text: full, style: style),
-                          textScaler: MediaQuery.textScalerOf(context),
-                          textDirection: Directionality.of(context),
-                        )..layout()).width;
+                        final fullWidth = measureTextWidth(
+                          full,
+                          style,
+                          scaler: MediaQuery.textScalerOf(context),
+                          direction: Directionality.of(context),
+                        );
                         // Chữ lớn không đủ chỗ cho "29/11" trên một dòng: ngày ở dòng trên, tháng ở dòng dưới, đọc đủ
                         // từng cột (kiểm giao diện 03/12/2026: 7/7 nhãn bị rút thành "2…").
                         final text = fullWidth <= constraints.maxWidth

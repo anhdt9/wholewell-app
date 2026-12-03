@@ -29,7 +29,9 @@ class AddFoodScreen extends StatefulWidget {
 
 class _AddFoodScreenState extends State<AddFoodScreen> {
   final _searchCtrl = TextEditingController();
-  bool _loggingRecent = false;
+
+  /// Món gần đây đang ghi: mọi dòng tắt, dòng này có vòng xoay (rà soát 03/12, T4).
+  int? _loggingRecentId;
 
   AddFoodViewModel get _vm => widget.viewModel;
 
@@ -91,19 +93,19 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   }
 
   Future<void> _tapRecent(FoodEntry e) async {
-    if (_loggingRecent) return;
-    _loggingRecent = true;
+    if (_loggingRecentId != null) return;
+    setState(() => _loggingRecentId = e.id);
     final failedText = AppLocalizations.of(context).saveFailedSnack;
     try {
       await _vm.logRecent.execute(e);
       final fb = switch (_vm.logRecent.result) {
         Ok<FoodLogFeedback>(:final value) => value,
-        _ => FoodLogFeedback(summaryText: failedText, failed: true),
+        _ => FoodLogFeedback(summary: TextSummary(failedText), failed: true),
       };
       if (!fb.failed) unawaited(HapticFeedback.lightImpact());
       await _finishWithFeedback(fb);
     } finally {
-      _loggingRecent = false;
+      if (mounted) setState(() => _loggingRecentId = null);
     }
   }
 
@@ -230,7 +232,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             child: _LazyList(
               rows: [
                 if (!isSearching) ...[
-                  if (vm.recents.isEmpty && vm.customs.isEmpty)
+                  if (vm.recentsLoaded && vm.recents.isEmpty && vm.customs.isEmpty)
                     () =>
                         Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(l10n.addFoodEmptyHint)),
                   if (vm.recents.isNotEmpty) ...[
@@ -295,8 +297,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
           if (isCustom) EstimateChip(label: l10n.addFoodSelfEntered),
         ],
       ),
-      trailing: kcal > 0 ? CalorieText(kcal, hide: _vm.hideCalories, suffix: '') : null,
-      onTap: () => _tapRecent(r),
+      trailing: _loggingRecentId == r.id
+          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          : (kcal > 0 ? CalorieText(kcal, hide: _vm.hideCalories, suffix: '') : null),
+      onTap: _loggingRecentId != null ? null : () => _tapRecent(r),
     );
   }
 

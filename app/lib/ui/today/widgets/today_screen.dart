@@ -24,6 +24,7 @@ import '../../schedule/widgets/scheduled_dose_flow.dart';
 import '../view_models/today_view_model.dart';
 import 'today_alerts_sheet.dart';
 import 'ul_source_text.dart';
+import '../../core/push_once.dart';
 
 enum _NutrientFilter { all, withSupplement, underTarget, overLimit }
 
@@ -96,11 +97,20 @@ class _TodayScreenState extends State<TodayScreen> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
 
+  /// Nội dung đã dựng gần nhất: khi ngày mới chưa tải xong thì giữ nội dung này thay vì hiện ngày trống rồi nhảy số
+  /// (rà soát 03/12, L4).
+  Widget? _lastBody;
+
   Widget _build(BuildContext context) {
+    if (!_vm.loaded) return _lastBody ?? const SizedBox.shrink();
+    return _lastBody = _buildLoaded(context);
+  }
+
+  Widget _buildLoaded(BuildContext context) {
     final vm = _vm;
     final r = vm.report;
     if (r == null) return const SizedBox.shrink();
-    // Mốc đo khởi động: khung hình đầu có thẻ nội dung thật (chỉ bản profile, chỉ một lần; rà soát P1-6).
+    // Mốc đo khởi động: khung hình đầu có số liệu thật của ngày (chỉ bản profile, chỉ một lần; rà soát P1-6, L4).
     PerfProbe.markTodayReadyAfterNextFrame();
     final l10n = AppLocalizations.of(context);
     final pack = vm.pack;
@@ -127,7 +137,7 @@ class _TodayScreenState extends State<TodayScreen> {
             // Xem chi tiết: ghi đã đọc, quay lại thì thẻ ẩn; xem lại qua chuông (alerts-improve-1, mục D).
             onOpenNutrient: (id) {
               unawaited(vm.markUlSeen(id));
-              unawaited(context.push<void>(AppRoutes.nutrient(id)));
+              unawaited(context.pushOnce<void>(AppRoutes.nutrient(id)));
             },
           ),
           const SizedBox(height: AppSpacing.md),
@@ -174,7 +184,7 @@ class _TodayScreenState extends State<TodayScreen> {
             // Chỉ hiện ở hôm nay (chủ dự án yêu cầu 01/12/2026).
             referenceLiters: isToday ? vm.waterReferenceLiters : null,
             isToday: isToday,
-            onOpenLog: () => context.push<void>(AppRoutes.logWater),
+            onOpenLog: () => context.pushOnce<void>(AppRoutes.logWater),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -184,8 +194,8 @@ class _TodayScreenState extends State<TodayScreen> {
         ],
         if (isToday && !hasFood && !vm.hasWater && !vm.hasWorkouts) ...[
           _EmptyTodayHintCard(
-            onLogFood: () => context.push<void>(AppRoutes.addFood),
-            onAddSupplement: () => context.push<void>(AppRoutes.addProduct),
+            onLogFood: () => context.pushOnce<void>(AppRoutes.addFood),
+            onAddSupplement: () => context.pushOnce<void>(AppRoutes.addProduct),
           ),
           const SizedBox(height: AppSpacing.md),
         ],
@@ -265,7 +275,7 @@ class _TodayScreenState extends State<TodayScreen> {
                       def: pack.nutrients[visible[i].nutrientId]!,
                       overLimit: alertIds.contains(visible[i].nutrientId),
                       noFoodData: vm.showsNoFoodData(visible[i]),
-                      onTap: () => context.push<void>(AppRoutes.nutrient(visible[i].nutrientId)),
+                      onTap: () => context.pushOnce<void>(AppRoutes.nutrient(visible[i].nutrientId)),
                     ),
                   ],
                 ],
@@ -282,7 +292,7 @@ class _TodayScreenState extends State<TodayScreen> {
               status: fiber,
               def: pack.nutrients['fiber']!,
               overLimit: false,
-              onTap: () => context.push<void>(AppRoutes.nutrient('fiber')),
+              onTap: () => context.pushOnce<void>(AppRoutes.nutrient('fiber')),
             ),
           ),
         ],
@@ -290,7 +300,7 @@ class _TodayScreenState extends State<TodayScreen> {
         if (tipRule != null) ...[
           TipCard(
             text: tipRule.tipVi,
-            onViewSource: () => context.push<void>(AppRoutes.sources(highlightRuleId: tipRule.id)),
+            onViewSource: () => context.pushOnce<void>(AppRoutes.sources(highlightRuleId: tipRule.id)),
             onHide: vm.hideTipForToday,
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -313,8 +323,44 @@ class _NextDoseCard extends StatefulWidget {
 class _NextDoseCardState extends State<_NextDoseCard> {
   bool _busy = false;
 
-  Future<void> _markSlotTaken(List<Schedule> slotItems, String todayStr, DateTime now) async {
+  // Nút và trạng thái tự đổi khi qua mốc ±2 giờ, qua nửa đêm hay khi app trở lại (rà soát 03/12, L1); không dựa vào
+  // việc màn được dựng lại vì lý do khác.
+  Timer? _tick;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  void _armTick(Iterable<int> times, DateTime now) {
+    _tick?.cancel();
+    final wait = nextSchedulePhaseChange(times, now).difference(now);
+    _tick = Timer(wait.isNegative ? Duration.zero : wait, _refresh);
+  }
+
+  Future<void> _markSlotTaken(List<Schedule> slotItems, String todayStr) async {
     if (_busy) return;
+    // Giờ lúc chạm, không phải lúc dựng thẻ (rà soát 03/12, L1). Đã ra khỏi khung hay qua ngày thì chỉ làm mới thẻ.
+    final now = clock.now();
+    if (dayKey(now) != todayStr ||
+        classifySchedulePhase(schedule: slotItems.first, scheduleDay: todayStr, now: now) !=
+            ScheduleWindowPhase.inWindow) {
+      _refresh();
+      return;
+    }
     setState(() => _busy = true);
     final vm = widget.viewModel;
     try {
@@ -340,13 +386,14 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     final l10n = AppLocalizations.of(context);
     final vm = widget.viewModel;
     final now = clock.now();
+    _armTick([for (final s in vm.pendingSchedules) s.timeOfDay], now);
     final todayStr = dayKey(vm.day);
     final pending = vm.pendingSchedules;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
 
-    void openAll() => unawaited(context.push<void>(AppRoutes.todayDoses));
+    void openAll() => unawaited(context.pushOnce<void>(AppRoutes.todayDoses));
 
     // Hàng đầu như thẻ Nước uống: icon tròn 40 dp, hai dòng chữ, mũi tên ›; chạm mở Lần uống hôm nay (đặc tả
     // next-dose-card).
@@ -438,7 +485,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
               child: phase == ScheduleWindowPhase.inWindow
                   ? FilledButton.tonalIcon(
                       style: FilledButton.styleFrom(minimumSize: buttonSize),
-                      onPressed: _busy ? null : () => _markSlotTaken(slotItems, todayStr, now),
+                      onPressed: _busy ? null : () => _markSlotTaken(slotItems, todayStr),
                       icon: const Icon(LucideIcons.checkCheck, size: 18),
                       label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
                     )

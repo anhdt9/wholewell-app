@@ -7,7 +7,6 @@ library;
 import 'dart:async';
 
 import 'package:flutter/services.dart' show HapticFeedback;
-import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +17,7 @@ import '../../core/date_time_format.dart';
 import '../../core/nutrient_units.dart';
 import '../view_models/today_view_model.dart';
 import 'ul_source_text.dart';
+import '../../core/push_once.dart';
 
 /// Nút chuông 48 dp có huy hiệu: đỏ khi còn chất vượt chưa đọc, hổ phách khi chỉ còn lưu ý chưa hiểu; đọc hết thì
 /// không huy hiệu.
@@ -75,7 +75,7 @@ Future<void> showTodayAlertsSheet(BuildContext context, TodayViewModel vm) => sh
               onOpenNutrient: (id) {
                 Navigator.of(ctx).pop();
                 unawaited(vm.markUlSeen(id));
-                unawaited(context.push<void>(AppRoutes.nutrient(id)));
+                unawaited(context.pushOnce<void>(AppRoutes.nutrient(id)));
               },
             ),
           ),

@@ -57,7 +57,7 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
     if (!mounted) return;
     final fb = switch (vm.save.result) {
       Ok<FoodLogFeedback>(:final value) => value,
-      _ => FoodLogFeedback(summaryText: failedText, failed: true),
+      _ => FoodLogFeedback(summary: TextSummary(failedText), failed: true),
     };
     if (fb.failed) {
       await presentFoodFeedback(context, feedback: fb, pack: vm.pack);

@@ -20,6 +20,21 @@ class FakeJournalDayRepository implements JournalDayRepository {
   /// Mã đã xóa, theo thứ tự (`dose:1`, `workout:2`).
   final deleted = <String>[];
 
+  /// Ngày chưa tải xong: handle báo `loaded == false` và trả dữ liệu rỗng như cache thật lúc mới mở, tới khi
+  /// [finishLoading].
+  final loadingDays = <DateTime>{};
+
+  /// Ngày [day] tải xong: báo người nghe ngày đó.
+  void finishLoading(DateTime day) {
+    final d = _dateOnly(day);
+    loadingDays.remove(d);
+    for (final h in [..._handles, ..._waterHandles]) {
+      if (h.day == d) h.onChange();
+    }
+  }
+
+  bool _isLoading(DateTime day) => loadingDays.contains(_dateOnly(day));
+
   /// Ngày đang có người nghe.
   List<DateTime> get watchedDays => [for (final h in _handles) h.day];
 
@@ -47,7 +62,7 @@ class FakeJournalDayRepository implements JournalDayRepository {
 
   @override
   CacheHandle<DayJournalData> watchDay(DateTime day, VoidCallback onChange) {
-    final h = _FakeHandle<DayJournalData>(_handles, _dateOnly(day), onChange, dataOf);
+    final h = _FakeHandle<DayJournalData>(_handles, _dateOnly(day), onChange, dataOf, _isLoading, DayJournalData.empty);
     _handles.add(h);
     return h;
   }
@@ -59,6 +74,8 @@ class FakeJournalDayRepository implements JournalDayRepository {
       _dateOnly(day),
       onChange,
       (d) => _waterByDay[_dateOnly(d)] ?? const [],
+      _isLoading,
+      const [],
     );
     _waterHandles.add(h);
     return h;
@@ -160,18 +177,20 @@ class FakeJournalDayRepository implements JournalDayRepository {
 }
 
 class _FakeHandle<V> implements CacheHandle<V> {
-  _FakeHandle(this._owner, this.day, this.onChange, this._read);
+  _FakeHandle(this._owner, this.day, this.onChange, this._read, this._isLoading, this._empty);
 
   final List<_FakeHandle<V>> _owner;
   final DateTime day;
   final VoidCallback onChange;
   final V Function(DateTime day) _read;
+  final bool Function(DateTime day) _isLoading;
+  final V _empty;
 
   @override
-  V get value => _read(day);
+  V get value => _isLoading(day) ? _empty : _read(day);
 
   @override
-  bool get loaded => true;
+  bool get loaded => !_isLoading(day);
 
   @override
   Object? get error => null;

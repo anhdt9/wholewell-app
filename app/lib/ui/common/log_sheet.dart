@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart' show HapticFeedback;
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../routing/app_router.dart';
 import 'common_widgets.dart';
+import '../core/push_once.dart';
 
 /// Bảng Ghi 4 ô (`Món ăn`, `Bổ sung`, `Nước`, `Buổi tập`), bo 16 dp, mỗi ô ≥ 96 dp; ghi cho ngày đang xem [day].
 Future<void> showLogSheet(BuildContext context, {required DateTime day, required bool isToday}) {
@@ -19,7 +19,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
   void open(String location) {
     unawaited(HapticFeedback.selectionClick());
     Navigator.of(context).pop();
-    unawaited(context.push<void>(location));
+    unawaited(context.pushOnce<void>(location));
   }
 
   return showAppModalSheet<void>(
@@ -47,7 +47,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
                   onTap: () {
                     unawaited(HapticFeedback.selectionClick());
                     Navigator.of(context).pop();
-                    unawaited(context.push<void>(AppRoutes.addFood));
+                    unawaited(context.pushOnce<void>(AppRoutes.addFood));
                   },
                 ),
               ),
@@ -60,7 +60,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
                   onTap: () {
                     unawaited(HapticFeedback.selectionClick());
                     Navigator.of(context).pop();
-                    unawaited(context.push<void>(AppRoutes.logSupplement));
+                    unawaited(context.pushOnce<void>(AppRoutes.logSupplement));
                   },
                 ),
               ),

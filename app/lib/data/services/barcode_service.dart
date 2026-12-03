@@ -30,6 +30,19 @@ abstract interface class BarcodeService {
   Future<String?> detectFromImages(List<String> imagePaths);
 }
 
+/// Loại mã trên bao bì sản phẩm (GTIN): bỏ qua QR và mã khác (rà soát 03/12, T5).
+const productBarcodeFormats = {BarcodeFormat.ean13, BarcodeFormat.ean8, BarcodeFormat.upcA, BarcodeFormat.upcE};
+
+/// Mã sản phẩm đầu tiên trong [barcodes] (đã bỏ khoảng trắng), hoặc null.
+String? firstProductCode(Iterable<Barcode> barcodes) {
+  for (final b in barcodes) {
+    if (!productBarcodeFormats.contains(b.format)) continue;
+    final code = b.rawValue?.trim();
+    if (code != null && code.isNotEmpty) return code;
+  }
+  return null;
+}
+
 /// Bản thật dùng `mobile_scanner`. Trên nền tảng không có camera quét thì không có khung, không có nút.
 class MobileScannerBarcodeService implements BarcodeService {
   const MobileScannerBarcodeService();
@@ -46,7 +59,10 @@ class MobileScannerBarcodeService implements BarcodeService {
     required ValueChanged<String?> onCode,
     required Widget Function(BuildContext context, LivePreviewError error) onError,
   }) => MobileScanner(
-    onDetect: (capture) => onCode(capture.barcodes.firstOrNull?.rawValue),
+    onDetect: (capture) {
+      final code = firstProductCode(capture.barcodes);
+      if (code != null) onCode(code);
+    },
     errorBuilder: (context, error) => onError(context, switch (error.errorCode) {
       MobileScannerErrorCode.permissionDenied => LivePreviewError.permissionDenied,
       MobileScannerErrorCode.unsupported => LivePreviewError.unsupported,
@@ -64,8 +80,8 @@ class MobileScannerBarcodeService implements BarcodeService {
     try {
       for (final p in imagePaths) {
         final capture = await ctrl.analyzeImage(p);
-        final code = capture?.barcodes.firstOrNull?.rawValue?.trim();
-        if (code != null && code.isNotEmpty) return code;
+        final code = firstProductCode(capture?.barcodes ?? const []);
+        if (code != null) return code;
       }
     } finally {
       await ctrl.dispose();

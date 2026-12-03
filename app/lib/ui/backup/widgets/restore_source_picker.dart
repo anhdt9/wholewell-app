@@ -1,9 +1,9 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../design_system/tokens.dart';
+import '../../core/push_once.dart';
 
 /// Sheet chọn nguồn khôi phục khi bấm "Khôi phục từ bản sao lưu" ở Chào mừng hoặc màn lỗi khóa.
 ///
@@ -41,8 +41,8 @@ Future<void> showRestoreSourcePicker(BuildContext context, {required String base
   );
   if (!context.mounted || choice == null) return;
   if (choice == 'file') {
-    await context.push<void>(AppRoutes.restoreFile(base));
+    await context.pushOnce<void>(AppRoutes.restoreFile(base));
   } else if (choice == 'drive') {
-    await context.push<void>(AppRoutes.restoreDrive(base));
+    await context.pushOnce<void>(AppRoutes.restoreDrive(base));
   }
 }

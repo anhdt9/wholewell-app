@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -14,6 +13,7 @@ import '../../common/food_feedback_sheet.dart';
 import '../../food/widgets/edit_food_screen.dart';
 import '../../labels.dart';
 import '../view_models/diary_view_model.dart';
+import '../../core/push_once.dart';
 
 enum _DiaryFilter { all, food, supplement, water, workout }
 
@@ -100,7 +100,15 @@ class _DiaryScreenState extends State<DiaryScreen> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
 
+  /// Nội dung đã dựng gần nhất: giữ tới khi ngày mới tải xong, không hiện ngày trống (rà soát 03/12, L4).
+  Widget? _lastBody;
+
   Widget _build(BuildContext context) {
+    if (!_vm.loaded) return _lastBody ?? const SizedBox.shrink();
+    return _lastBody = _buildLoaded(context);
+  }
+
+  Widget _buildLoaded(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
     final foods = vm.foods;
@@ -145,7 +153,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
         title: d.name ?? l10n.diarySupplement,
         subtitle: l10n.diaryDoseSubtitle(fmt(d.servings), d.lines.length),
         timeText: fmtTime24(d.at),
-        onTap: () => context.push<void>(AppRoutes.logSupplement, extra: d),
+        onTap: () => context.pushOnce<void>(AppRoutes.logSupplement, extra: d),
       ),
     );
     Widget waterTile(WaterRecord w) => EntryTile(
@@ -154,7 +162,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
       subtitle: l10n.diaryWaterSubtitle,
       timeText: fmtTime24(w.at),
-      onTap: () => context.push<void>(AppRoutes.logWater, extra: w),
+      onTap: () => context.pushOnce<void>(AppRoutes.logWater, extra: w),
     );
     Widget workoutTile(WorkoutRecord w) => Dismissible(
       key: ValueKey('workout-${w.id}-${vm.failedDeletes}'),
@@ -167,7 +175,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
         subtitle: l10n.diaryWorkoutMinutes(fmt(w.workout.minutes)),
         timeText: fmtTime24(w.startAt),
         kcal: vm.kcalFor(w.workout),
-        onTap: () => context.push<void>(AppRoutes.logWorkout, extra: w),
+        onTap: () => context.pushOnce<void>(AppRoutes.logWorkout, extra: w),
       ),
     );
 

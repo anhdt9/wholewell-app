@@ -49,20 +49,22 @@ class DriveService extends ChangeNotifier {
   Future<void> checkState({bool fromResume = false}) async {
     if (_checking) return;
     _checking = true;
+    // Chỉ báo khi trạng thái thật sự đổi: trước đây lần nào quay lại app cũng báo, làm Hôm nay dựng lại cả trang (rà
+    // soát 03/12, H4).
+    final before = (_pendingDelete, _needsReauth, _wrongAccount, _account?.id);
     try {
       final pending = await _pending.hasPendingDelete();
       _pendingDelete = pending;
       if (pending) {
         if (!(fromResume && _needsReauth)) await _attemptSilentPendingDelete();
-        notifyListeners();
         return;
       }
       _needsReauth = false;
       _wrongAccount = false;
       _account = _account ?? await _auth.currentUser();
-      notifyListeners();
     } finally {
       _checking = false;
+      if ((_pendingDelete, _needsReauth, _wrongAccount, _account?.id) != before) notifyListeners();
     }
   }
 

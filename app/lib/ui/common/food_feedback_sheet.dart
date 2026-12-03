@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../domain/models/food_log_feedback.dart';
 import '../design_system/tokens.dart';
 import '../labels.dart';
+import '../core/date_time_format.dart';
 import '../core/nutrient_units.dart';
 
 String _ulScopeText(AppLocalizations l10n, UlScope s) => switch (s) {
@@ -18,6 +19,28 @@ String _ulScopeText(AppLocalizations l10n, UlScope s) => switch (s) {
 
 String _sugarOverMeal(AppLocalizations l10n, ReferencePack pack, MealSugarAlert s) =>
     l10n.feedbackSugarOverMeal(l10n.mealInSentence(s.meal), fmt(s.grams), fmt(pack.addedSugarMaxGramsPerMeal));
+
+/// Chữ của câu tóm tắt phản hồi (rà soát 03/12, L6: lớp dữ liệu trả kiểu, chữ lấy từ `app_vi.arb`).
+String feedbackSummaryText(AppLocalizations l10n, FeedbackSummary s) => switch (s) {
+  LoggedSummary(:final name, :final portion, :final outOfStock) => _withStock(
+    l10n,
+    portion == null ? l10n.feedbackLoggedName(name) : l10n.feedbackLogged(name, portion),
+    outOfStock,
+  ),
+  ScheduledLoggedSummary(:final timeOfDay, :final outOfStock) => _withStock(
+    l10n,
+    timeOfDay == null ? l10n.feedbackLoggedExtra : l10n.feedbackLoggedScheduled(formatMinutesHhMm(timeOfDay)),
+    outOfStock,
+  ),
+  SavedSummary(:final name, :final portion) => l10n.feedbackSaved(name, portion),
+  SaveFailedSummary() => l10n.saveFailedSnack,
+  StorageFullSummary() => l10n.feedbackStorageFull,
+  CustomFoodUnreadableSummary() => l10n.portionReadFailed,
+  TextSummary(:final text) => text,
+};
+
+String _withStock(AppLocalizations l10n, String text, bool outOfStock) =>
+    outOfStock ? l10n.feedbackOutOfStock(text) : text;
 
 Future<void> presentFoodFeedback(
   BuildContext context, {
@@ -32,7 +55,7 @@ Future<void> presentFoodFeedback(
   final l10n = AppLocalizations.of(context);
   if (feedback.failed) {
     messenger?.hideCurrentSnackBar();
-    messenger?.showSnackBar(SnackBar(content: Text(feedback.summaryText)));
+    messenger?.showSnackBar(SnackBar(content: Text(feedbackSummaryText(l10n, feedback.summary))));
     return;
   }
 
@@ -55,7 +78,7 @@ Future<void> presentFoodFeedback(
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text(feedback.summaryText, style: t.bodyMedium)),
+                    Expanded(child: Text(feedbackSummaryText(l10n, feedback.summary), style: t.bodyMedium)),
                     if (onEdit != null)
                       TextButton(
                         onPressed: () {
@@ -157,7 +180,7 @@ Future<void> presentFoodFeedback(
   final lines = <String>[
     for (final s in feedback.stillOverUl) _stillOverLine(l10n, pack, units, s),
     for (final s in feedback.mealsOverSugar) _sugarOverMeal(l10n, pack, s),
-    feedback.summaryText,
+    feedbackSummaryText(l10n, feedback.summary),
   ];
   final shown = lines.take(3).join('\n');
 

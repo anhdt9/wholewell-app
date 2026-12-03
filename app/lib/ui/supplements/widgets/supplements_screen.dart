@@ -1,7 +1,6 @@
 /// Tab Bổ sung: thẻ Lần uống hôm nay và kho từng sản phẩm (số còn lại, hạn dùng, lịch vượt giới hạn, lưu ý lịch).
 library;
 
-import 'package:go_router/go_router.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +10,7 @@ import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/supplements_view_model.dart';
+import '../../core/push_once.dart';
 
 class SupplementsScreen extends StatefulWidget {
   const SupplementsScreen({super.key, required this.viewModel});
@@ -36,7 +36,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
     if (!identical(oldWidget.viewModel, widget.viewModel)) _vm.activate();
   }
 
-  Future<void> _addProduct() => context.push<void>(AppRoutes.addProduct);
+  Future<void> _addProduct() => context.pushOnce<void>(AppRoutes.addProduct);
 
   static double _stockBarRatio(ProductSummary s) {
     if (s.validRemaining <= 0) return 0;
@@ -126,7 +126,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
                     ],
                   ),
             trailing: const Icon(LucideIcons.chevronRight),
-            onTap: () => context.push<void>(AppRoutes.todayDoses),
+            onTap: () => context.pushOnce<void>(AppRoutes.todayDoses),
           ),
         ),
         Text(l10n.supplementsStock, style: t.titleMedium),
@@ -167,7 +167,7 @@ class SupplementsAddProductFab extends StatelessWidget {
       if (viewModel.failed || !viewModel.loaded || viewModel.products.isEmpty) return const SizedBox.shrink();
       return FloatingActionButton.extended(
         heroTag: 'add_product',
-        onPressed: () => context.push<void>(AppRoutes.addProduct),
+        onPressed: () => context.pushOnce<void>(AppRoutes.addProduct),
         icon: const Icon(LucideIcons.plus),
         label: Text(AppLocalizations.of(context).supplementsAddProduct),
       );
@@ -196,7 +196,7 @@ class _ProductRow extends StatelessWidget {
     final barColor = s.isLowStock || s.validRemaining <= 0 ? ww.warningBorder : ww.foodSource;
 
     return InkWell(
-      onTap: () => context.push<void>(AppRoutes.product(p.id)),
+      onTap: () => context.pushOnce<void>(AppRoutes.product(p.id)),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(

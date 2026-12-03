@@ -4,6 +4,39 @@
   "@saveFailedSnack": {
     "description": "Snack khi ghi nhật ký lỗi (main.dart)."
   },
+  "feedbackLogged": "Đã ghi {name}, {portion}",
+  "@feedbackLogged": {
+    "description": "Phản hồi sau khi ghi món hoặc lần uống: tên và khẩu phần.",
+    "placeholders": {"name": {"type": "String"}, "portion": {"type": "String"}}
+  },
+  "feedbackLoggedName": "Đã ghi {name}",
+  "@feedbackLoggedName": {
+    "description": "Phản hồi sau khi ghi lần uống: tên sản phẩm hoặc tên lần ghi một lần.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "feedbackLoggedScheduled": "Đã ghi lần uống {time} theo lịch",
+  "@feedbackLoggedScheduled": {
+    "description": "Phản hồi sau khi ghi lần uống theo lịch; time là giờ lịch HH:mm.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "feedbackLoggedExtra": "Đã ghi lần uống thêm",
+  "@feedbackLoggedExtra": {
+    "description": "Phản hồi sau khi ghi lần uống thêm (uống sớm, ngoài lịch)."
+  },
+  "feedbackOutOfStock": "{summary} · Kho đã hết",
+  "@feedbackOutOfStock": {
+    "description": "Phản hồi sau khi ghi lần uống mà kho đã hết: câu tóm tắt rồi nhắc kho hết.",
+    "placeholders": {"summary": {"type": "String"}}
+  },
+  "feedbackSaved": "Đã lưu {name}, {portion}",
+  "@feedbackSaved": {
+    "description": "Phản hồi sau khi sửa món: tên và khẩu phần mới.",
+    "placeholders": {"name": {"type": "String"}, "portion": {"type": "String"}}
+  },
+  "feedbackStorageFull": "Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ.",
+  "@feedbackStorageFull": {
+    "description": "Phản hồi khi ghi hỏng vì máy hết dung lượng."
+  },
   "readFailedSnack": "Chưa đọc được dữ liệu.",
   "@readFailedSnack": {
     "description": "Snack khi đọc nhật ký lỗi (tab Hôm nay)."

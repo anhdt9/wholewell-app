@@ -14,6 +14,7 @@ import 'package:wholewell/domain/models/editable_ingredient.dart';
 import 'helpers/pump_app.dart';
 
 import 'package:wholewell/domain/label_food_builder.dart';
+import 'package:wholewell/domain/models/food_log_feedback.dart';
 import 'package:wholewell/domain/label_unit_text.dart';
 import 'package:wholewell/domain/supplement_ingredient_helper.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
@@ -391,7 +392,7 @@ void main() {
           .recordCustomFood(corrupt, usedQty: 1, meal: Meal.breakfast, at: DateTime(2026, 11, 28, 8))
           .ok;
       expect(fb.failed, isTrue);
-      expect(fb.summaryText, 'Không đọc được số liệu của món đã lưu này. Hãy nhập lại món theo nhãn.');
+      expect(fb.summary, isA<CustomFoodUnreadableSummary>());
     });
 
     test('mọi đơn vị lưu ra đọc lại được; chữ lạ thì báo lỗi, không đoán mg', () {

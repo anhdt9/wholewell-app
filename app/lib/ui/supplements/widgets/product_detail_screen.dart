@@ -1,7 +1,6 @@
 /// Màn Chi tiết sản phẩm: kho, thành phần mỗi khẩu phần, cách dùng trên nhãn, lịch uống hôm nay, ghi lần uống.
 library;
 
-import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +14,7 @@ import '../../schedule/widgets/edit_schedule_screen.dart';
 import '../view_models/product_detail_view_model.dart';
 import 'confirm_ingredients_screen.dart';
 import 'product_info_screen.dart';
+import '../../core/push_once.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   const ProductDetailScreen({super.key, required this.viewModel});
@@ -76,7 +76,7 @@ class ProductDetailScreen extends StatelessWidget {
   Future<void> _openSchedule(BuildContext context, [Schedule? existing]) async {
     final nav = Navigator.of(context);
     if (!viewModel.dayTimesConfirmed) {
-      final confirmed = await context.push<bool>(AppRoutes.dayTimesConfirm);
+      final confirmed = await context.pushOnce<bool>(AppRoutes.dayTimesConfirm);
       if (confirmed != true || !context.mounted) return;
     }
     final vm = viewModel.createEditSchedule(existing);
@@ -162,7 +162,7 @@ class ProductDetailScreen extends StatelessWidget {
                       ? Text(l10n.stockExpired(fmt(summary.expiredRemaining), unit))
                       : Text(l10n.stockBoxesHint(detail.boxes.length)),
                   trailing: const Icon(LucideIcons.chevronRight),
-                  onTap: () => context.push<void>(AppRoutes.productBoxes(p.id)),
+                  onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
                 ),
               ),
               const SizedBox(height: 16),
@@ -237,7 +237,7 @@ class ProductDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               FilledButton(
-                onPressed: () => context.push<void>(AppRoutes.logSupplementFor(p.id)),
+                onPressed: () => context.pushOnce<void>(AppRoutes.logSupplementFor(p.id)),
                 child: Text(l10n.productLogDose),
               ),
             ],

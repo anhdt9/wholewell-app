@@ -17,6 +17,7 @@ import '../../supplements/widgets/supplements_screen.dart';
 import '../../today/view_models/today_view_model.dart';
 import '../../today/widgets/today_alerts_sheet.dart';
 import '../../today/widgets/today_screen.dart';
+import '../../core/text_measure.dart';
 
 /// Khung màn chính (route `/`): 4 tab, nút đổi ngày (Hôm nay, Nhật ký), nút Ghi.
 class HomeScreen extends StatefulWidget {
@@ -281,11 +282,7 @@ class _DaySwitcherPill extends StatelessWidget {
                       final scaler = MediaQuery.textScalerOf(context);
                       final fits =
                           scaler.scale(1) < 1.3 ||
-                          (TextPainter(
-                                text: TextSpan(text: full, style: style),
-                                textScaler: scaler,
-                                textDirection: Directionality.of(context),
-                              )..layout()).width <=
+                          measureTextWidth(full, style, scaler: scaler, direction: Directionality.of(context)) <=
                               constraints.maxWidth;
                       // Chữ lớn (từ 130%) không đủ chỗ: nhãn ngắn đọc trọn ("Hôm nay") thay cho "Hôm nay, 3…"; trình đọc màn hình
                       // vẫn đọc ngày đầy đủ (kiểm giao diện 03/12/2026).

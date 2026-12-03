@@ -14,7 +14,8 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../domain/label_food_builder.dart';
 import '../../../domain/portion_steps.dart';
 
-export '../../../data/repositories/food_repository.dart' show FoodDetail, FoodLogFeedback, FoodPortionPreview;
+export '../../../data/repositories/food_repository.dart'
+    show FoodDetail, FoodLogFeedback, FoodPortionPreview, TextSummary;
 
 class FoodPortionViewModel extends ChangeNotifier {
   /// Món thư viện: mặc định khẩu phần đầu của món (1), chưa có thì 100 g.

@@ -65,12 +65,14 @@ class SqliteFoodLibraryRepository implements FoodLibraryRepository {
     return openVerifiedPath(path: path, expectedSha256: expectedSha256);
   }
 
-  /// Mở trực tiếp đường dẫn tệp sau khi xác minh SHA-256 (dùng cho test và [open]).
+  /// Mở trực tiếp đường dẫn tệp sau khi xác minh SHA-256 (dùng cho test và [open]). [alreadyVerified]: bên gọi đã kiểm
+  /// SHA-256 của tệp này (kho tệp ghi dấu sau lần kiểm đầu), không băm lại.
   static Future<SqliteFoodLibraryRepository> openVerifiedPath({
     required String path,
     required String expectedSha256,
+    bool alreadyVerified = false,
   }) async {
-    final actual = await computeFileSha256(path);
+    final actual = alreadyVerified ? expectedSha256 : await computeFileSha256(path);
     if (actual.toLowerCase() != expectedSha256.toLowerCase()) {
       throw FoodLibraryIntegrityException('Sai SHA-256 thư viện món (kỳ vọng $expectedSha256, thực tế $actual)');
     }

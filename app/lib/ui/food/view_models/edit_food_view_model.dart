@@ -14,7 +14,8 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../domain/label_food_builder.dart';
 import '../../../domain/portion_steps.dart';
 
-export '../../../data/repositories/food_repository.dart' show FoodDetail, FoodLogFeedback;
+export '../../../data/repositories/food_repository.dart'
+    show FoodDetail, FoodLogFeedback, SaveFailedSummary, TextSummary;
 
 class EditFoodViewModel extends ChangeNotifier {
   EditFoodViewModel({required FoodRepository food, required SettingsRepository settings, required this.entry})

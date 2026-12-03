@@ -3,6 +3,56 @@ library;
 
 import 'package:health_engine/health_engine.dart';
 
+/// Câu tóm tắt của phản hồi, theo kiểu (rà soát 03/12, L6): lớp dữ liệu không viết chữ hiển thị; giao diện lấy chữ từ
+/// `app_vi.arb` (`feedbackSummaryText`).
+sealed class FeedbackSummary {
+  const FeedbackSummary();
+}
+
+/// "Đã ghi {name}, {portion}" ([portion] null: "Đã ghi {name}"); [outOfStock]: thêm "· Kho đã hết".
+class LoggedSummary extends FeedbackSummary {
+  final String name;
+  final String? portion;
+  final bool outOfStock;
+  const LoggedSummary(this.name, {this.portion, this.outOfStock = false});
+}
+
+/// Lần uống theo lịch: "Đã ghi lần uống {HH:mm} theo lịch"; [timeOfDay] null: "Đã ghi lần uống thêm". [outOfStock]:
+/// thêm "· Kho đã hết".
+class ScheduledLoggedSummary extends FeedbackSummary {
+  final int? timeOfDay;
+  final bool outOfStock;
+  const ScheduledLoggedSummary(this.timeOfDay, {this.outOfStock = false});
+}
+
+/// "Đã lưu {name}, {portion}" (sửa món).
+class SavedSummary extends FeedbackSummary {
+  final String name;
+  final String portion;
+  const SavedSummary(this.name, this.portion);
+}
+
+/// Ghi hỏng: "Chưa lưu được. Thử lại".
+class SaveFailedSummary extends FeedbackSummary {
+  const SaveFailedSummary();
+}
+
+/// Máy hết dung lượng.
+class StorageFullSummary extends FeedbackSummary {
+  const StorageFullSummary();
+}
+
+/// Món tự tạo đã lưu có đơn vị không đọc được.
+class CustomFoodUnreadableSummary extends FeedbackSummary {
+  const CustomFoodUnreadableSummary();
+}
+
+/// Chữ giao diện đã dịch sẵn (phản hồi dựng ở giao diện, vd. "Đã xóa …").
+class TextSummary extends FeedbackSummary {
+  final String text;
+  const TextSummary(this.text);
+}
+
 /// Chất vẫn vượt giới hạn sau lần ghi (không phải cờ mới); [amount] là lượng tính giới hạn trong ngày theo đơn vị chuẩn
 /// của chất, null khi không kèm lượng. Giao diện định dạng theo đơn vị người dùng chọn.
 class StillOverUl {
@@ -16,7 +66,7 @@ class FoodLogFeedback {
   final int? savedDoseId;
   final double stockShortfall;
   final int? shortfallProductId;
-  final String summaryText;
+  final FeedbackSummary summary;
   final List<UlFlag> newUlFlags;
   final List<StillOverUl> stillOverUl;
   final List<MealSugarAlert> mealsOverSugar;
@@ -27,7 +77,7 @@ class FoodLogFeedback {
     this.savedDoseId,
     this.stockShortfall = 0,
     this.shortfallProductId,
-    required this.summaryText,
+    required this.summary,
     this.newUlFlags = const [],
     this.stillOverUl = const [],
     this.mealsOverSugar = const [],
