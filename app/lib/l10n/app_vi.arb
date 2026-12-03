@@ -3000,6 +3000,15 @@
   "@nutrientContribHeader": {
     "description": "Chi tiết chất: nhóm đóng góp trong ngày."
   },
+  "nutrientContribHeaderDay": "Đóng góp {day}",
+  "@nutrientContribHeaderDay": {
+    "description": "Chi tiết chất: nhóm đóng góp khi ngày đang xem khác hôm nay (ngày ngắn: \"hôm qua, 3/12\", \"21/11\").",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "nutrientContribEmpty": "Chưa có mục nào đóng góp {name} trong ngày này.",
   "@nutrientContribEmpty": {
     "description": "Chi tiết chất: chưa có mục đóng góp.",
@@ -3123,6 +3132,15 @@
   "nutrient7DaysHeader": "7 ngày qua",
   "@nutrient7DaysHeader": {
     "description": "Chi tiết chất: nhóm biểu đồ 7 ngày."
+  },
+  "nutrient7DaysHeaderDay": "7 ngày đến {day}",
+  "@nutrient7DaysHeaderDay": {
+    "description": "Chi tiết chất: nhóm biểu đồ 7 ngày khi ngày đang xem khác hôm nay.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   },
   "nutrient7DaysEmpty": "Chưa có dữ liệu trong 7 ngày qua.",
   "@nutrient7DaysEmpty": {
@@ -3312,11 +3330,11 @@
   },
   "homeDayYesterdayShort": "Hôm qua",
   "@homeDayYesterdayShort": {
-    "description": "Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ."
+    "description": "Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ; nút chọn ngày ở Chi tiết chất."
   },
   "homeDayOtherShort": "{day}/{month}",
   "@homeDayOtherShort": {
-    "description": "Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ.",
+    "description": "Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ; nút chọn ngày ở Chi tiết chất.",
     "placeholders": {
       "day": {
         "type": "int"

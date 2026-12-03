@@ -112,14 +112,18 @@ NutrientDetailViewModel _vm(
   FoodDataCoverage coverage = FoodDataCoverage.none,
 }) {
   final journal = FakeJournalDayRepository()..setDay(_day, data);
-  final vm = NutrientDetailViewModel(
-    nutrientId: id,
-    settings: FakeSettingsRepository(const SettingsData(profile: _profile)),
-    journalDay: journal,
-    viewedDay: InMemoryViewedDayRepository(initialDay: _day),
-    pack: testPack,
-    supplements: supplements,
-    foodDataCoverage: coverage,
+  // Mở màn trong chính ngày đang xem: phần đóng góp là "Đóng góp hôm nay".
+  final vm = withClock(
+    Clock.fixed(_day.add(const Duration(hours: 22))),
+    () => NutrientDetailViewModel(
+      nutrientId: id,
+      settings: FakeSettingsRepository(const SettingsData(profile: _profile)),
+      journalDay: journal,
+      viewedDay: InMemoryViewedDayRepository(initialDay: _day),
+      pack: testPack,
+      supplements: supplements,
+      foodDataCoverage: coverage,
+    ),
   );
   addTearDown(vm.dispose);
   return vm;

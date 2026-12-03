@@ -1,5 +1,6 @@
 // Chi tiết chất (PR 6.8c): ViewModel và màn, dùng bản giả repository. Luồng thật (chạm vi chất trên Hôm nay, mở Nguồn
 // số liệu) nằm ở test/nutrient_detail_filter_test.dart.
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 // Test dựng dữ liệu nhật ký giả: cần `intakeItemsFor` (chỉ có trong journal_db.dart).
@@ -164,6 +165,33 @@ void main() {
     );
     expect(find.text('Giới hạn an toàn (350 mg)'), findsOneWidget);
   });
+
+  // Mở từ một ngày cũ thì gọi đúng ngày, không ghi "hôm nay" (đặc tả ui-dong-bo).
+  for (final (now, segment, contributions, week) in [
+    (DateTime(2026, 11, 30, 20), 'Hôm nay', 'Đóng góp hôm nay', '7 ngày qua'),
+    (DateTime(2026, 12, 1, 9), 'Hôm qua', 'Đóng góp hôm qua, 30/11', '7 ngày đến hôm qua, 30/11'),
+    (DateTime(2026, 12, 4, 9), '30/11', 'Đóng góp 30/11', '7 ngày đến 30/11'),
+    (DateTime(2027, 1, 2, 9), '30/11', 'Đóng góp 30/11/2026', '7 ngày đến 30/11/2026'),
+  ]) {
+    testWidgets('màn: ngày đang xem 30/11 hiện "$contributions" và "$week"', (tester) async {
+      final journal = FakeJournalDayRepository()..setDay(_day, _data());
+      final vm = withClock(
+        Clock.fixed(now),
+        () => _vm(journal, FakeSettingsRepository(const SettingsData(profile: _profile))),
+      );
+      usePhoneViewport(tester, size: const Size(400, 2000));
+      await pumpScreen(tester, NutrientDetailScreen(viewModel: vm));
+      final today = find.textContaining(RegExp('[Hh]ôm nay'));
+      expect(find.descendant(of: find.byType(SegmentedButton<bool>), matching: find.text(segment)), findsOneWidget);
+      expect(find.text(contributions), findsOneWidget);
+      if (!vm.isToday) expect(today, findsNothing);
+
+      await tester.tap(find.text('7 ngày'));
+      await tester.pumpAndSettle();
+      expect(find.text(week), findsOneWidget);
+      if (!vm.isToday) expect(today, findsNothing);
+    });
+  }
 
   testWidgets('màn: chưa có hồ sơ thì báo chưa có dữ liệu', (tester) async {
     await pumpScreen(

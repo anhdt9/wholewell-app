@@ -3649,6 +3649,12 @@ abstract class AppLocalizations {
   /// **'Đóng góp hôm nay'**
   String get nutrientContribHeader;
 
+  /// Chi tiết chất: nhóm đóng góp khi ngày đang xem khác hôm nay (ngày ngắn: "hôm qua, 3/12", "21/11").
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng góp {day}'**
+  String nutrientContribHeaderDay(String day);
+
   /// Chi tiết chất: chưa có mục đóng góp.
   ///
   /// In vi, this message translates to:
@@ -3756,6 +3762,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'7 ngày qua'**
   String get nutrient7DaysHeader;
+
+  /// Chi tiết chất: nhóm biểu đồ 7 ngày khi ngày đang xem khác hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'7 ngày đến {day}'**
+  String nutrient7DaysHeaderDay(String day);
 
   /// Chi tiết chất: biểu đồ 7 ngày trống.
   ///
@@ -3901,13 +3913,13 @@ abstract class AppLocalizations {
   /// **'Hôm nay'**
   String get homeDayTodayShort;
 
-  /// Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ.
+  /// Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ; nút chọn ngày ở Chi tiết chất.
   ///
   /// In vi, this message translates to:
   /// **'Hôm qua'**
   String get homeDayYesterdayShort;
 
-  /// Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ.
+  /// Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ; nút chọn ngày ở Chi tiết chất.
   ///
   /// In vi, this message translates to:
   /// **'{day}/{month}'**

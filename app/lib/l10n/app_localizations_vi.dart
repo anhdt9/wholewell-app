@@ -2000,6 +2000,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nutrientContribHeader => 'Đóng góp hôm nay';
 
   @override
+  String nutrientContribHeaderDay(String day) {
+    return 'Đóng góp $day';
+  }
+
+  @override
   String nutrientContribEmpty(String name) {
     return 'Chưa có mục nào đóng góp $name trong ngày này.';
   }
@@ -2068,6 +2073,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get nutrient7DaysHeader => '7 ngày qua';
+
+  @override
+  String nutrient7DaysHeaderDay(String day) {
+    return '7 ngày đến $day';
+  }
 
   @override
   String get nutrient7DaysEmpty => 'Chưa có dữ liệu trong 7 ngày qua.';

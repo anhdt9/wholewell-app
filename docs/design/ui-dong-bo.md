@@ -503,6 +503,8 @@ Bấm Lưu khi chưa chọn: dòng lỗi "Chọn một hoạt động." trên da
 
 7 ngày: biểu đồ và danh sách ngày như nay; vạch giới hạn dùng màu cảnh báo mới.
 
+Ngày đang xem khác hôm nay (chủ dự án yêu cầu 04/12/2026): ô thứ nhất ghi "Hôm qua" hoặc "21/11"; tiêu đề nhóm là "Đóng góp hôm qua, 3/12" hoặc "Đóng góp 21/11" (năm khác thì kèm năm); ở 7 ngày là "7 ngày đến …".
+
 ### Cảnh báo hôm nay (K4)
 
 ```
@@ -994,6 +996,8 @@ Chỉ chữ thêm hoặc đổi; còn lại giữ nguyên `app_vi.arb`.
 | Khôi phục, bấm Khôi phục khi thiếu | Chưa chọn tệp sao lưu. · Nhập mã khôi phục hoặc mật khẩu. · Đăng nhập Google để chọn bản sao lưu. | (nút bị khóa) |
 | Hộp thoại khôi phục hỏng | Chưa khôi phục được · "Đóng" | (dòng chữ trên màn) |
 | Hủy chọn nơi lưu tệp sao lưu | thông báo nhỏ "Chưa lưu được tệp sao lưu." | (dòng chữ dưới nút) |
+| Chi tiết chất khi xem ngày khác: ô thứ nhất | Hôm qua · 21/11 | Hôm nay |
+| Chi tiết chất khi xem ngày khác: tiêu đề nhóm | Đóng góp hôm qua, 3/12 · 7 ngày đến 21/11 | Đóng góp hôm nay · 7 ngày qua |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

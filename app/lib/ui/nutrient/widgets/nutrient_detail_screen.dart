@@ -68,6 +68,13 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     final foodAndFortified = activeStatus.foodAmount + activeStatus.fortifiedAmount;
     final ulExceeded = activeStatus.ul != null && activeStatus.ulAmount > activeStatus.ul!;
     final groups = vm.contributionGroups;
+    // Ngày đang xem khác hôm nay: gọi đúng ngày, không ghi "hôm nay".
+    final dayText = fmtShortDay(l10n, vm.day, now: vm.openedAt);
+    final daySegment = vm.isToday
+        ? l10n.nutrientModeToday
+        : vm.isYesterday
+        ? l10n.homeDayYesterdayShort
+        : l10n.homeDayOtherShort(vm.day.day, vm.day.month);
 
     return Scaffold(
       appBar: appBar,
@@ -88,7 +95,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
               width: double.infinity,
               child: SegmentedButton<bool>(
                 segments: [
-                  ButtonSegment<bool>(value: false, label: Text(l10n.nutrientModeToday)),
+                  ButtonSegment<bool>(value: false, label: Text(daySegment)),
                   ButtonSegment<bool>(value: true, label: Text(l10n.nutrientMode7Days)),
                 ],
                 selected: {_sevenDayMode},
@@ -203,7 +210,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
               child: SafetyNote(message: l10n.nutrientIronNote),
             ),
           if (!_sevenDayMode) ...[
-            SectionHeader(l10n.nutrientContribHeader),
+            SectionHeader(vm.isToday ? l10n.nutrientContribHeader : l10n.nutrientContribHeaderDay(dayText)),
             if (groups.isEmpty)
               Gutter(
                 child: Text(
@@ -225,7 +232,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                   _groupTile(l10n, groups[i], u, scopedUl: vm.hasScopedUl, t: t, cs: cs),
               ],
           ] else ...[
-            SectionHeader(l10n.nutrient7DaysHeader),
+            SectionHeader(vm.isToday ? l10n.nutrient7DaysHeader : l10n.nutrient7DaysHeaderDay(dayText)),
             Gutter(
               child: _SevenDayChartCard(
                 days: vm.sevenDays,

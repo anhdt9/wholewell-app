@@ -668,7 +668,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Test mới: `app/test/ui_m3_layout_test.dart` (mọi màn ở 360 dp, chữ 100/130/200%, sáng và tối: không tràn, không đứt chữ giữa từ, tiêu đề không bị cắt, nút một dòng ở 200%, tối đa một nút Filled, vùng chạm 48 dp); nhóm "giao diện theo Material 3" trong `architecture_rules_test.dart`; tương phản trong `wholewell_palette_test.dart`; `journal_db/test/delete_restore_test.dart`.
     - APK prod arm64 101.599.240 byte (ngân sách 105.000.000): biểu tượng được cắt bớt phông khi build nên gần như không tăng.
     - Kiểm trên máy ảo Android 11 (360 × 640 dp, bản dev, nhật ký giả lập 2 năm) và sửa 6 chỗ: bảng đạm, béo, carb dính cột và "Trong khoảng" xuống dòng; bảng Ghi bị cắt đáy hai thẻ; thông báo đẩy "Hoàn tác" xuống hàng dù câu ngắn; giờ bữa ở tab Tôi rơi một mình; "km/h" bị ngắt; ✕ xóa chữ ở màn tìm làm mất bàn phím khi chạm bằng bút S Pen (ngón tay không bị). Test bố cục thêm khung cao 592 dp. Ảnh sau khi làm: [1](design/ui-dong-bo/sau-1.png), [2](design/ui-dong-bo/sau-2.png), [3](design/ui-dong-bo/sau-3.png).
-    - 04/12/2026: đã cài bản prod lên S24 (`adb install -r --user 0`, giữ dữ liệu); bản đó build trước chỗ sửa thứ 6.
+    - Chủ dự án yêu cầu thêm: Chi tiết chất mở từ ngày cũ gọi đúng ngày ("Hôm qua", "Đóng góp 21/11", "7 ngày đến …") thay vì "hôm nay" (lỗi có từ trước).
+    - Ảnh golden đã sinh lại trên CI và commit.
+    - S24: ngày 04/12/2026 đã cài bản prod build trước hai chỗ sửa trên (`adb install -r --user 0`, giữ dữ liệu).
 
 ## Để sau MVP (giai đoạn 2)
 
