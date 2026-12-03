@@ -4,14 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
+import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
-import '../../design_system/tokens.dart';
+import '../../core/push_once.dart';
 import '../view_models/me_view_model.dart';
 import 'display_settings_screen.dart';
-import 'me_group_card.dart';
-import '../../core/push_once.dart';
 
-/// Tab Tôi: 4 nhóm thẻ (`Hồ sơ & Lịch sinh hoạt`, `Nhắc giờ & Hiển thị`, `Sao lưu`, `Quyền riêng tư & Nguồn`).
+/// Tab Tôi: bốn nhóm dòng (Hồ sơ và lịch sinh hoạt, Nhắc giờ và hiển thị, Sao lưu, Thông tin).
 class MeScreen extends StatefulWidget {
   const MeScreen({super.key, required this.viewModel});
 
@@ -50,8 +49,6 @@ class _MeScreenState extends State<MeScreen> {
   Widget build(BuildContext context) {
     final vm = widget.viewModel;
     final l10n = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
 
     void push(String location) => context.pushOnce<void>(location);
     void pushScreen(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -63,80 +60,90 @@ class _MeScreenState extends State<MeScreen> {
         final backup = vm.backupStatus;
         final lastBackup = backup.lastAt;
         return ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
+          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
           children: [
-            MeGroupCard(
-              header: l10n.meGroupProfile,
-              textTheme: t,
-              cs: cs,
-              items: [
-                MeItem(
-                  icon: Symbols.person,
-                  title: l10n.meProfile,
-                  subtitle: _profileSummary(l10n, vm.profile),
-                  onTap: () => push(AppRoutes.profile),
-                ),
-                MeItem(
-                  icon: Symbols.schedule,
-                  title: l10n.meDayTimes,
-                  subtitle: _mealSummary(l10n, vm.dayTimes),
-                  onTap: () => push(AppRoutes.dayTimes),
-                ),
-              ],
+            SectionHeader(l10n.meGroupProfile),
+            _MeRow(
+              icon: Symbols.person,
+              title: l10n.meProfile,
+              subtitle: _profileSummary(l10n, vm.profile),
+              onTap: () => push(AppRoutes.profile),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            MeGroupCard(
-              header: l10n.meGroupReminders,
-              textTheme: t,
-              cs: cs,
-              items: [
-                MeItem(
-                  icon: Symbols.notifications,
-                  title: l10n.meReminders,
-                  subtitle: vm.notificationsEnabled ? l10n.meRemindersOn : l10n.meRemindersOff,
-                  onTap: () => push(AppRoutes.reminders),
-                ),
-                MeItem(
-                  icon: Symbols.visibility,
-                  title: l10n.meDisplay,
-                  subtitle: vm.hideCalories ? l10n.meCaloriesHidden : l10n.meCaloriesShown,
-                  onTap: () => pushScreen(DisplaySettingsScreen(viewModel: vm)),
-                ),
-              ],
+            _MeRow(
+              icon: Symbols.schedule,
+              title: l10n.meDayTimes,
+              subtitle: _mealSummary(l10n, vm.dayTimes),
+              onTap: () => push(AppRoutes.dayTimes),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            MeGroupCard(
-              header: l10n.meGroupBackup,
-              textTheme: t,
-              cs: cs,
-              items: [
-                MeItem(
-                  icon: Symbols.backup,
-                  title: l10n.meBackup,
-                  subtitle: lastBackup == null
-                      ? l10n.meBackupNone
-                      : l10n.meBackupLastAt(
-                          fmtBackupDateTime(lastBackup),
-                          backup.place == BackupPlace.drive ? l10n.meBackupPlaceDrive : l10n.meBackupPlaceFile,
-                        ),
-                  subtitleWarning: backup.shouldRemind,
-                  onTap: () => context.pushOnce<void>(AppRoutes.backup),
-                ),
-              ],
+            SectionHeader(l10n.meGroupReminders),
+            _MeRow(
+              icon: Symbols.notifications,
+              title: l10n.meReminders,
+              subtitle: vm.notificationsEnabled ? l10n.meRemindersOn : l10n.meRemindersOff,
+              onTap: () => push(AppRoutes.reminders),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            MeGroupCard(
-              header: l10n.meGroupPrivacy,
-              textTheme: t,
-              cs: cs,
-              items: [
-                MeItem(icon: Symbols.lock, title: l10n.mePrivacy, onTap: () => push(AppRoutes.privacy)),
-                MeItem(icon: Symbols.menu_book, title: l10n.meSources, onTap: () => push(AppRoutes.sources())),
-              ],
+            _MeRow(
+              icon: Symbols.visibility,
+              title: l10n.meDisplay,
+              subtitle: vm.hideCalories ? l10n.meCaloriesHidden : l10n.meCaloriesShown,
+              onTap: () => pushScreen(DisplaySettingsScreen(viewModel: vm)),
             ),
+            SectionHeader(l10n.meGroupBackup),
+            _MeRow(
+              icon: Symbols.backup,
+              title: l10n.meBackup,
+              subtitle: lastBackup == null
+                  ? l10n.meBackupNone
+                  : l10n.meBackupLastAt(
+                      fmtBackupDateTime(lastBackup),
+                      backup.place == BackupPlace.drive ? l10n.meBackupPlaceDrive : l10n.meBackupPlaceFile,
+                    ),
+              warning: backup.shouldRemind,
+              onTap: () => push(AppRoutes.backup),
+            ),
+            SectionHeader(l10n.meGroupPrivacy),
+            _MeRow(icon: Symbols.lock, title: l10n.mePrivacy, onTap: () => push(AppRoutes.privacy)),
+            _MeRow(icon: Symbols.menu_book, title: l10n.meSources, onTap: () => push(AppRoutes.sources())),
           ],
         );
       },
+    );
+  }
+}
+
+/// Một dòng mở màn con. Dòng phụ cần nhắc (vd. lâu chưa sao lưu) có biểu tượng và màu cảnh báo.
+class _MeRow extends StatelessWidget {
+  const _MeRow({required this.icon, required this.title, this.subtitle, this.warning = false, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final bool warning;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = subtitle;
+    final color = context.wwColors.warning;
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: text == null
+          ? null
+          : !warning
+          ? Text(text, style: tabularNumberStyle(null))
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(child: Icon(Symbols.warning, size: 16, color: color)),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(text, style: tabularNumberStyle(null).copyWith(color: color)),
+                ),
+              ],
+            ),
+      trailing: const Icon(Symbols.chevron_right),
+      onTap: onTap,
     );
   }
 }

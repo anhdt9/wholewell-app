@@ -62,7 +62,7 @@ void main() {
 
     // Lần đầu: qua Giờ trong ngày trước.
     expect(find.text('Giờ trong ngày'), findsOneWidget);
-    await tester.tap(find.text('Xác nhận và tiếp tục'));
+    await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
 
     // Sang Đặt lịch -> Lưu -> vượt UL 350 mg -> Bảng cảnh báo lịch.

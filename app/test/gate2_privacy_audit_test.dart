@@ -173,6 +173,7 @@ void main() {
     );
 
     testWidgets('Tôi -> Quyền riêng tư -> Chính sách quyền riêng tư mở tức thì đọc toàn văn offline', (tester) async {
+      usePhoneViewport(tester, size: const Size(800, 1200));
       final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
       final repo = InMemoryJournalRepository();
       await repo.saveProfile(

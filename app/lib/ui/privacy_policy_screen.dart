@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'design_system/tokens.dart';
 import 'privacy_policy_text.dart';
 
 /// Màn đọc toàn văn Chính sách quyền riêng tư trực tiếp trên máy (offline 100%, hiển thị tức thì).
@@ -12,29 +13,30 @@ class PrivacyPolicyScreen extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final lines = kPrivacyPolicyMarkdown.split('\n');
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).onbPrivacyPolicy)),
+      // Tên đầy đủ không vừa thanh ở 360 dp; đầu thân vẫn ghi đủ.
+      appBar: AppBar(title: Text(AppLocalizations.of(context).policyAppBarTitle)),
       body: SelectionArea(
         child: ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           itemCount: lines.length,
           itemBuilder: (context, index) {
             final raw = lines[index].trimRight();
-            if (raw.isEmpty) return const SizedBox(height: 8);
+            if (raw.isEmpty) return const SizedBox(height: AppSpacing.sm);
             if (raw.startsWith('# ')) {
               return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: Text(raw.substring(2), style: t.headlineSmall),
               );
             }
             if (raw.startsWith('## ')) {
               return Padding(
-                padding: const EdgeInsets.only(top: 12, bottom: 6),
+                padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.sm),
                 child: Text(raw.substring(3), style: t.titleMedium),
               );
             }
             final clean = raw.replaceAll('**', '').replaceAll('`', '');
             return Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
               child: Text(clean, style: t.bodyMedium),
             );
           },

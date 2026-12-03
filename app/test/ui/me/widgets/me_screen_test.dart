@@ -35,7 +35,7 @@ void main() {
     );
     await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: _vm(repo))));
 
-    expect(find.text('Hồ sơ & Lịch sinh hoạt'), findsOneWidget);
+    expect(find.text('Hồ sơ và lịch sinh hoạt'), findsOneWidget);
     expect(find.text('Nữ · 30 tuổi · 160 cm · 55 kg'), findsOneWidget);
     expect(find.textContaining('Sáng '), findsOneWidget);
     expect(find.textContaining('Trưa '), findsNothing);

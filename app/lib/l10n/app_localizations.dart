@@ -253,28 +253,28 @@ abstract class AppLocalizations {
   /// **'Thử lại'**
   String get retryAction;
 
-  /// Tab Tôi: tiêu đề nhóm thẻ.
+  /// Tab Tôi: tiêu đề nhóm dòng.
   ///
   /// In vi, this message translates to:
-  /// **'Hồ sơ & Lịch sinh hoạt'**
+  /// **'Hồ sơ và lịch sinh hoạt'**
   String get meGroupProfile;
 
-  /// Tab Tôi: tiêu đề nhóm thẻ.
+  /// Tab Tôi: tiêu đề nhóm dòng.
   ///
   /// In vi, this message translates to:
-  /// **'Nhắc giờ & Hiển thị'**
+  /// **'Nhắc giờ và hiển thị'**
   String get meGroupReminders;
 
-  /// Tab Tôi: tiêu đề nhóm thẻ.
+  /// Tab Tôi: tiêu đề nhóm dòng.
   ///
   /// In vi, this message translates to:
   /// **'Sao lưu'**
   String get meGroupBackup;
 
-  /// Tab Tôi: tiêu đề nhóm thẻ.
+  /// Tab Tôi: tiêu đề nhóm dòng.
   ///
   /// In vi, this message translates to:
-  /// **'Quyền riêng tư & Nguồn'**
+  /// **'Thông tin'**
   String get meGroupPrivacy;
 
   /// Tab Tôi: mục mở màn Hồ sơ.
@@ -1158,6 +1158,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chính sách quyền riêng tư'**
   String get onbPrivacyPolicy;
+
+  /// Tiêu đề thanh của màn đọc chính sách (tên đầy đủ không vừa 360 dp).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính sách riêng tư'**
+  String get policyAppBarTitle;
 
   /// Nút xóa chung.
   ///
@@ -3334,7 +3340,7 @@ abstract class AppLocalizations {
   /// Giờ trong ngày: nút lưu ở bước xác nhận lần đầu.
   ///
   /// In vi, this message translates to:
-  /// **'Xác nhận và tiếp tục'**
+  /// **'Tiếp tục'**
   String get dayTimesConfirmContinue;
 
   /// Nhắc giờ: giới thiệu.
@@ -3484,7 +3490,7 @@ abstract class AppLocalizations {
   /// Hộp thoại xuất dữ liệu: nút tiếp tục.
   ///
   /// In vi, this message translates to:
-  /// **'Tiếp tục xuất'**
+  /// **'Xuất'**
   String get privacyExportContinue;
 
   /// Quyền riêng tư: xuất dữ liệu lỗi hoặc hủy.

@@ -5,7 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../view_models/me_view_model.dart';
 
-/// Cài đặt Hiển thị (`Tôi -> Hiển thị`): công tắc Ẩn số calo và thẻ Bạn có biết.
+/// Cài đặt Hiển thị (`Tôi -> Hiển thị`): công tắc Ẩn số calo và thẻ Bạn có biết, đơn vị vitamin D.
 class DisplaySettingsScreen extends StatefulWidget {
   const DisplaySettingsScreen({super.key, required this.viewModel});
 
@@ -68,10 +68,14 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
               onChanged: vm.setShowTipCard.execute,
             ),
             // Đơn vị hiện vitamin D (đặc tả ui-batch-3, mục C); engine vẫn tính theo mcg.
-            ListTile(
-              title: Text(l10n.meVitaminDUnit),
-              trailing: SegmentedButton<bool>(
-                showSelectedIcon: false,
+            Gutter(
+              top: AppSpacing.md,
+              child: Text(l10n.meVitaminDUnit, style: Theme.of(context).textTheme.bodyLarge),
+            ),
+            Gutter(
+              top: AppSpacing.sm,
+              child: SegmentedButton<bool>(
+                expandedInsets: EdgeInsets.zero,
                 segments: [
                   ButtonSegment(value: false, label: Text(l10n.meVitaminDUnitUg)),
                   ButtonSegment(value: true, label: Text(l10n.meVitaminDUnitIu)),

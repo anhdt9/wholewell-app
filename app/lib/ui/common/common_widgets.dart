@@ -360,6 +360,44 @@ class Gutter extends StatelessWidget {
       Padding(padding: EdgeInsets.fromLTRB(AppSpacing.lg, top, AppSpacing.lg, bottom), child: child);
 }
 
+/// Câu hỏi Có/Không: câu hỏi và thanh chia hai ô (đặc tả ui-dong-bo); chưa trả lời thì không ô nào được đánh dấu.
+class YesNoField extends StatelessWidget {
+  const YesNoField({super.key, required this.question, required this.value, required this.onChanged});
+
+  final String question;
+  final bool? value;
+
+  /// null khi đang khóa.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final changed = onChanged;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(question, style: Theme.of(context).textTheme.bodyLarge),
+        const SizedBox(height: AppSpacing.sm),
+        SegmentedButton<bool>(
+          expandedInsets: EdgeInsets.zero,
+          emptySelectionAllowed: true,
+          segments: [
+            ButtonSegment(value: true, label: Text(l10n.yesAction)),
+            ButtonSegment(value: false, label: Text(l10n.noAction)),
+          ],
+          selected: {?value},
+          onSelectionChanged: changed == null
+              ? null
+              : (s) {
+                  if (s.isNotEmpty) changed(s.first);
+                },
+        ),
+      ],
+    );
+  }
+}
+
 /// Biểu mẫu đang ghi vào ngày khác hôm nay: một dòng nói ngày, kèm biểu tượng lịch.
 class LoggingDayNote extends StatelessWidget {
   const LoggingDayNote(this.day, {super.key});

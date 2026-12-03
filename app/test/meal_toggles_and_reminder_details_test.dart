@@ -59,24 +59,25 @@ void main() {
       await tester.tap(find.text('Giờ trong ngày'));
       await tester.pumpAndSettle();
 
-      // Đổi giờ bữa sáng hoặc giữ 07:00, rồi tắt cả 3 bữa.
+      // Bỏ chọn bữa sáng: giờ mờ, không bấm được; chọn lại thì giờ cũ 07:00 vẫn được giữ.
+      ListTile breakfast() => tester.widget<ListTile>(find.widgetWithText(ListTile, 'Bữa sáng'));
       expect(find.text('07:00'), findsOneWidget);
-      final switches = find.byType(Switch);
-      expect(switches, findsNWidgets(3));
+      final boxes = find.byType(Checkbox);
+      expect(boxes, findsNWidgets(3));
 
-      await tester.tap(switches.at(0));
+      await tester.tap(boxes.at(0));
       await tester.pumpAndSettle();
-      expect(find.text('07:00'), findsNothing);
+      expect(breakfast().onTap, isNull);
 
-      // Bật lại bữa sáng -> giờ cũ 07:00 vẫn được giữ.
-      await tester.tap(switches.at(0));
+      await tester.tap(boxes.at(0));
       await tester.pumpAndSettle();
+      expect(breakfast().onTap, isNotNull);
       expect(find.text('07:00'), findsOneWidget);
 
-      // Tắt cả 3 bữa -> hiện note và lưu.
-      await tester.tap(switches.at(0));
-      await tester.tap(switches.at(1));
-      await tester.tap(switches.at(2));
+      // Bỏ chọn cả 3 bữa -> hiện note và lưu.
+      await tester.tap(boxes.at(0));
+      await tester.tap(boxes.at(1));
+      await tester.tap(boxes.at(2));
       await tester.pumpAndSettle();
       expect(find.text('Đã tắt hết bữa chính — món mới mặc định vào Phụ.'), findsOneWidget);
 

@@ -2,6 +2,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'common/common_widgets.dart';
 import 'labels.dart';
 
 /// Kiểm tra và hiển thị thông báo chặn (`<= 0`, trống, `> 300`) hoặc nhắc nhẹ ngoài khoảng hợp lý.
@@ -84,34 +85,28 @@ class BodyMetricsFields extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
+    final suggested = suggestedLevel;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.bodySexTitle, style: t.titleSmall),
-        const SizedBox(height: 8),
-        RadioGroup<Sex>(
-          groupValue: sex,
-          onChanged: enabled
-              ? (v) {
-                  if (v != null) onSexChanged(v);
-                }
-              : (_) {},
-          child: Row(
-            children: [
-              Expanded(
-                child: RadioListTile<Sex>(value: Sex.male, contentPadding: EdgeInsets.zero, title: Text(l10n.sexMale)),
-              ),
-              Expanded(
-                child: RadioListTile<Sex>(
-                  value: Sex.female,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.sexFemale),
-                ),
-              ),
-            ],
-          ),
+        Text(l10n.bodySexTitle, style: t.bodyLarge),
+        const SizedBox(height: AppSpacing.sm),
+        SegmentedButton<Sex>(
+          expandedInsets: EdgeInsets.zero,
+          // Bước hồ sơ cơ thể chưa chọn gì thì không ô nào được đánh dấu.
+          emptySelectionAllowed: true,
+          segments: [
+            ButtonSegment(value: Sex.male, label: Text(l10n.sexMale)),
+            ButtonSegment(value: Sex.female, label: Text(l10n.sexFemale)),
+          ],
+          selected: {?sex},
+          onSelectionChanged: !enabled
+              ? null
+              : (s) {
+                  if (s.isNotEmpty) onSexChanged(s.first);
+                },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.lg),
         TextField(
           controller: heightCtl,
           enabled: enabled,
@@ -124,7 +119,7 @@ class BodyMetricsFields extends StatelessWidget {
           ),
           onChanged: (_) => onChanged(),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.lg),
         TextField(
           controller: weightCtl,
           enabled: enabled,
@@ -137,26 +132,18 @@ class BodyMetricsFields extends StatelessWidget {
           ),
           onChanged: (_) => onChanged(),
         ),
-        const SizedBox(height: 16),
-        DropdownButtonFormField<ActivityLevel>(
-          key: ValueKey(level),
-          initialValue: level,
-          decoration: InputDecoration(labelText: l10n.bodyActivityLevel),
-          // Nhãn xuống dòng theo phần rộng còn lại, chừa chỗ cho mũi tên; mục cao theo chữ (kiểm giao diện 03/12/2026:
-          // chữ 200% tràn 43–51 dp).
-          isExpanded: true,
-          itemHeight: null,
-          hint: Text(l10n.bodyActivityHint),
-          items: [for (final l in ActivityLevel.values) DropdownMenuItem(value: l, child: Text(l10n.activityLevel(l)))],
-          onChanged: !enabled
-              ? null
-              : (v) {
-                  if (v != null) onLevelChanged(v);
-                },
+        const SizedBox(height: AppSpacing.lg),
+        DsDropdown<ActivityLevel>(
+          label: l10n.bodyActivityLevel,
+          value: level,
+          entries: [for (final l in ActivityLevel.values) (value: l, label: l10n.activityLevel(l))],
+          onSelected: onLevelChanged,
+          helperText: level == null ? l10n.bodyActivityHint : null,
+          enabled: enabled,
         ),
-        if (suggestedLevel != null) ...[
-          const SizedBox(height: 8),
-          Text(l10n.bodySuggestedLevel(l10n.activityLevel(suggestedLevel!)), style: t.bodySmall),
+        if (suggested != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.bodySuggestedLevel(l10n.activityLevel(suggested)), style: t.bodySmall),
         ],
       ],
     );

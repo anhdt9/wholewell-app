@@ -117,21 +117,21 @@
   "@retryAction": {
     "description": "Nút thử lại trên snack."
   },
-  "meGroupProfile": "Hồ sơ & Lịch sinh hoạt",
+  "meGroupProfile": "Hồ sơ và lịch sinh hoạt",
   "@meGroupProfile": {
-    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+    "description": "Tab Tôi: tiêu đề nhóm dòng."
   },
-  "meGroupReminders": "Nhắc giờ & Hiển thị",
+  "meGroupReminders": "Nhắc giờ và hiển thị",
   "@meGroupReminders": {
-    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+    "description": "Tab Tôi: tiêu đề nhóm dòng."
   },
   "meGroupBackup": "Sao lưu",
   "@meGroupBackup": {
-    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+    "description": "Tab Tôi: tiêu đề nhóm dòng."
   },
-  "meGroupPrivacy": "Quyền riêng tư & Nguồn",
+  "meGroupPrivacy": "Thông tin",
   "@meGroupPrivacy": {
-    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+    "description": "Tab Tôi: tiêu đề nhóm dòng."
   },
   "meProfile": "Hồ sơ",
   "@meProfile": {
@@ -788,6 +788,10 @@
   "onbPrivacyPolicy": "Chính sách quyền riêng tư",
   "@onbPrivacyPolicy": {
     "description": "Đồng ý: nút."
+  },
+  "policyAppBarTitle": "Chính sách riêng tư",
+  "@policyAppBarTitle": {
+    "description": "Tiêu đề thanh của màn đọc chính sách (tên đầy đủ không vừa 360 dp)."
   },
   "deleteAction": "Xóa",
   "@deleteAction": {
@@ -2685,7 +2689,7 @@
   "@dayTimesAllMealsOff": {
     "description": "Giờ trong ngày: đã tắt cả 3 bữa chính."
   },
-  "dayTimesConfirmContinue": "Xác nhận và tiếp tục",
+  "dayTimesConfirmContinue": "Tiếp tục",
   "@dayTimesConfirmContinue": {
     "description": "Giờ trong ngày: nút lưu ở bước xác nhận lần đầu."
   },
@@ -2790,7 +2794,7 @@
   "@privacyExportBody": {
     "description": "Hộp thoại xuất dữ liệu: cảnh báo."
   },
-  "privacyExportContinue": "Tiếp tục xuất",
+  "privacyExportContinue": "Xuất",
   "@privacyExportContinue": {
     "description": "Hộp thoại xuất dữ liệu: nút tiếp tục."
   },

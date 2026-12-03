@@ -231,14 +231,14 @@ void main() {
     addTearDown(state.dispose);
     await pumpApp(tester, state, testProfileScreen(state), textScale: 2, settle: false);
     await tester.pumpAndSettle();
-    final dropdown = find.byType(DropdownButtonFormField<ActivityLevel>);
+    final dropdown = find.byType(DsDropdown<ActivityLevel>);
     await tester.ensureVisible(dropdown);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(tester.widget<DropdownButton<ActivityLevel>>(find.byType(DropdownButton<ActivityLevel>)).isExpanded, isTrue);
     await tester.tap(dropdown);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    expect(find.widgetWithText(MenuItemButton, 'Vận động nhiều'), findsWidgets);
   });
 
   testWidgets('Chi tiết chất 7 ngày chữ 200% ở 360 dp: nhãn ngày đọc đủ (ngày/tháng hai dòng), không có "…"', (

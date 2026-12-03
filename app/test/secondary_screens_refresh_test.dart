@@ -173,7 +173,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('TodayDosesScreen timeline dọc và MeScreen 4 nhóm thẻ', (tester) async {
+  testWidgets('TodayDosesScreen timeline dọc và MeScreen 4 nhóm dòng', (tester) async {
     final state = await _makeReadyState(pack);
     addTearDown(state.dispose);
 
@@ -192,13 +192,15 @@ void main() {
     expect(find.text('08:00'), findsOneWidget);
     expect(find.text('Đã uống'), findsOneWidget);
 
+    usePhoneViewport(tester, size: const Size(800, 1200));
     await pumpApp(tester, state, Scaffold(body: MeScreen(viewModel: testMeViewModel(state))));
 
-    expect(find.text('Hồ sơ & Lịch sinh hoạt'), findsOneWidget);
-    expect(find.text('Nhắc giờ & Hiển thị'), findsOneWidget);
+    expect(find.text('Hồ sơ và lịch sinh hoạt'), findsOneWidget);
+    expect(find.text('Nhắc giờ và hiển thị'), findsOneWidget);
     expect(find.text('Sao lưu'), findsOneWidget);
-    expect(find.text('Quyền riêng tư & Nguồn'), findsOneWidget);
-    expect(find.byType(Card), findsNWidgets(4));
+    expect(find.text('Thông tin'), findsOneWidget);
+    expect(find.byType(SectionHeader), findsNWidgets(4));
+    expect(find.byType(Card), findsNothing);
   });
 
   testWidgets('OnboardingFlow Chào mừng có huy hiệu và bước 1/3 có thanh tiến độ 3 đoạn', (tester) async {

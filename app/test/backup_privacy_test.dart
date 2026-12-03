@@ -86,6 +86,7 @@ void main() {
 
   group('Sao lưu tệp mã hóa, khôi phục và Quyền riêng tư', () {
     testWidgets('Tôi -> Sao lưu và khôi phục: mã 24 ký tự & tự đặt mật khẩu lưu tệp .wwbackup', (tester) async {
+      usePhoneViewport(tester, size: const Size(800, 1200));
       final dir = await makeTempDir('ww_backup_ui_');
       final keys = FakeSecureKeyStore();
       final files = FakeBackupFileService();
@@ -328,6 +329,7 @@ void main() {
     });
 
     testWidgets('Quyền riêng tư: xuất JSON (cảnh báo không mã hóa), rút đồng ý và xóa toàn bộ dữ liệu', (tester) async {
+      usePhoneViewport(tester, size: const Size(800, 1200));
       final dir = await makeTempDir('ww_privacy_');
       final keys = FakeSecureKeyStore();
       final files = FakeBackupFileService();
@@ -360,7 +362,7 @@ void main() {
       await tester.tap(find.text('Xuất dữ liệu'));
       await tester.pumpAndSettle();
       expect(find.text('Tệp này không được mã hóa. Ai có tệp đều đọc được.'), findsOneWidget);
-      await tester.tap(find.text('Tiếp tục xuất'));
+      await tester.tap(find.text('Xuất'));
       await tester.pump();
       await _drainUntil(tester, () => files.savedFiles.isNotEmpty);
 
@@ -376,13 +378,15 @@ void main() {
       expect(files.lastStreamEventSizes.length, chunks.length);
 
       // Rút đồng ý -> xác nhận -> xóa CSDL, hủy thông báo, về màn Chào mừng.
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Rút đồng ý'));
+      await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
       await tester.pumpAndSettle();
       expect(
         find.text('Rút đồng ý sẽ xóa mọi dữ liệu trên máy này. Nếu có bản sao lưu, bạn có thể khôi phục sau.'),
         findsOneWidget,
       );
-      await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
+      await tester.tap(
+        find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(TextButton, 'Rút đồng ý')),
+      );
       await tester.pump();
       await _drainUntil(tester, () => state.status == DataStatus.welcome);
 
@@ -566,6 +570,7 @@ void main() {
     testWidgets(
       'Rút đồng ý & Xóa toàn bộ khi bật Drive: mất mạng giữ pending_delete ngoài CSDL rồi tự xóa khi có mạng / hết phiên',
       (tester) async {
+        usePhoneViewport(tester, size: const Size(800, 1200));
         final dir = await makeTempDir('ww_drive_del_');
         final keys = FakeSecureKeyStore();
         final pendingFile = File('${dir.path}/drive_pending_delete.json');
@@ -622,19 +627,21 @@ void main() {
         await tester.pumpAndSettle();
 
         // Kiểm tra hộp thoại Xóa toàn bộ: ô Xóa cả bản Drive KHÔNG đánh sẵn.
-        await tester.tap(find.widgetWithText(OutlinedButton, 'Xóa toàn bộ dữ liệu'));
+        await tester.tap(find.text('Xóa toàn bộ dữ liệu'));
         await tester.pumpAndSettle();
         expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isFalse);
         await tester.tap(find.text('Hủy'));
         await tester.pumpAndSettle();
 
         // Kiểm tra hộp thoại Rút đồng ý: ô Xóa cả bản Drive ĐÁNH SẴN.
-        await tester.tap(find.widgetWithText(OutlinedButton, 'Rút đồng ý'));
+        await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
         await tester.pumpAndSettle();
         expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
         expect(find.text('Tệp sao lưu bạn đã xuất ra ngoài thì app không xóa được.'), findsOneWidget);
 
-        await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
+        await tester.tap(
+          find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(TextButton, 'Rút đồng ý')),
+        );
         await _drainUntil(tester, () => appState.status == DataStatus.welcome);
 
         // Dữ liệu trên máy xóa ngay dù mất mạng, nhưng drive_pending_delete.json vẫn còn ngoài CSDL.

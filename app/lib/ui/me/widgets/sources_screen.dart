@@ -21,48 +21,69 @@ class SourcesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.meSources)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         children: [
-          Text(l10n.sourcesPackVersion(pack.version), style: t.bodySmall),
-          const SizedBox(height: 16),
-          Text(l10n.sourcesRulesHeader, style: t.titleMedium),
-          const SizedBox(height: 8),
-          for (final r in pack.scheduleRules)
-            SurfaceCard(
-              margin: const EdgeInsets.only(bottom: 10),
-              color: r.id == highlightRuleId ? cs.secondaryContainer : cs.surfaceContainerLow,
-              borderColor: r.id == highlightRuleId ? cs.primary : cs.outlineVariant,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(r.messageVi, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.sourcesRuleSource(pack.sources[r.source]?.title ?? r.source, r.accessedDate),
-                    style: t.bodySmall,
-                  ),
-                  const SizedBox(height: 2),
-                  SelectableText(r.url, style: t.bodySmall?.copyWith(color: cs.primary)),
-                  const SizedBox(height: 4),
-                  Text(l10n.sourcesQuote(r.quote), style: t.bodySmall),
-                ],
-              ),
+          Gutter(
+            top: AppSpacing.sm,
+            child: Text(l10n.sourcesPackVersion(pack.version), style: t.bodySmall),
+          ),
+          SectionHeader(l10n.sourcesRulesHeader),
+          for (final (i, r) in pack.scheduleRules.indexed) ...[
+            if (i > 0) const Divider(),
+            _RuleItem(
+              rule: r,
+              sourceTitle: pack.sources[r.source]?.title ?? r.source,
+              highlighted: r.id == highlightRuleId,
             ),
-          const SizedBox(height: 12),
-          Text(l10n.sourcesAllHeader, style: t.titleMedium),
-          const SizedBox(height: 8),
+          ],
+          SectionHeader(l10n.sourcesAllHeader),
           for (final s in pack.sources.values)
             ListTile(
-              contentPadding: EdgeInsets.zero,
               title: Text(s.title),
               subtitle: SelectableText(s.retrieved == null ? s.url : l10n.sourcesRetrieved(s.url, s.retrieved!)),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Một quy tắc lịch: câu quy tắc, nguồn và ngày tra, đường dẫn, câu trích gốc.
+class _RuleItem extends StatelessWidget {
+  const _RuleItem({required this.rule, required this.sourceTitle, required this.highlighted});
+
+  final ScheduleRule rule;
+  final String sourceTitle;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final color = highlighted ? cs.onSecondaryContainer : cs.onSurface;
+    final small = t.bodySmall?.copyWith(color: color);
+    return ColoredBox(
+      color: highlighted ? cs.secondaryContainer : Colors.transparent,
+      child: Gutter(
+        top: AppSpacing.sm,
+        bottom: AppSpacing.sm,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(rule.messageVi, style: t.titleSmall?.copyWith(color: color)),
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.sourcesRuleSource(sourceTitle, rule.accessedDate), style: small),
+            const SizedBox(height: AppSpacing.xs),
+            SelectableText(rule.url, style: highlighted ? small : small?.copyWith(color: cs.primary)),
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.sourcesQuote(rule.quote), style: small),
+          ],
+        ),
       ),
     );
   }

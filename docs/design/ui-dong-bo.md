@@ -787,7 +787,7 @@ Sửa dòng là K3, việc chính "Xác nhận" trên thanh; thiếu chất hay 
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
 
-Bữa bỏ chọn: giờ mờ, không bấm được (C2).
+Bữa bỏ chọn: giờ mờ, không bấm được (C3).
 
 ### Nhắc giờ, Hiển thị (K2)
 
@@ -986,6 +986,8 @@ Chỉ chữ thêm hoặc đổi; còn lại giữ nguyên `app_vi.arb`.
 | Hộp, đọc lỗi | Không tải được danh sách hộp. | |
 | Hộp thoại lưu hỏng | Chưa lưu được · "Đóng" | (thông báo nhỏ) |
 | Nút đóng thông báo nhỏ, hộp thoại toàn màn hình | tooltip "Đóng" | |
+| Tiêu đề nhóm ở tab Tôi | Hồ sơ và lịch sinh hoạt · Nhắc giờ và hiển thị · Sao lưu · Thông tin | Hồ sơ & Lịch sinh hoạt · Nhắc giờ & Hiển thị · Sao lưu · Quyền riêng tư & Nguồn |
+| Giờ trong ngày ở bước xác nhận lần đầu: nút trên thanh | Tiếp tục | Xác nhận và tiếp tục (xuống dòng ở chữ 200%) |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

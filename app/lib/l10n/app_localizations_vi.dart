@@ -109,16 +109,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get retryAction => 'Thử lại';
 
   @override
-  String get meGroupProfile => 'Hồ sơ & Lịch sinh hoạt';
+  String get meGroupProfile => 'Hồ sơ và lịch sinh hoạt';
 
   @override
-  String get meGroupReminders => 'Nhắc giờ & Hiển thị';
+  String get meGroupReminders => 'Nhắc giờ và hiển thị';
 
   @override
   String get meGroupBackup => 'Sao lưu';
 
   @override
-  String get meGroupPrivacy => 'Quyền riêng tư & Nguồn';
+  String get meGroupPrivacy => 'Thông tin';
 
   @override
   String get meProfile => 'Hồ sơ';
@@ -586,6 +586,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onbPrivacyPolicy => 'Chính sách quyền riêng tư';
+
+  @override
+  String get policyAppBarTitle => 'Chính sách riêng tư';
 
   @override
   String get deleteAction => 'Xóa';
@@ -1814,7 +1817,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dayTimesAllMealsOff => 'Đã tắt hết bữa chính — món mới mặc định vào Phụ.';
 
   @override
-  String get dayTimesConfirmContinue => 'Xác nhận và tiếp tục';
+  String get dayTimesConfirmContinue => 'Tiếp tục';
 
   @override
   String get remindersIntro => 'Nhận thông báo khi tới giờ uống bổ sung.';
@@ -1894,7 +1897,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get privacyExportBody => 'Tệp này không được mã hóa. Ai có tệp đều đọc được.';
 
   @override
-  String get privacyExportContinue => 'Tiếp tục xuất';
+  String get privacyExportContinue => 'Xuất';
 
   @override
   String get privacyExportFailed => 'Chưa xuất được dữ liệu.';

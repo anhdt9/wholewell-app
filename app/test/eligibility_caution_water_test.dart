@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:clock/clock.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -130,10 +131,7 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'Chiều cao'), '110');
       await tester.pumpAndSettle();
       expect(find.text('Kiểm tra lại chiều cao.'), findsOneWidget);
-      await tester.tap(find.byType(DropdownButtonFormField<ActivityLevel>));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Vận động nhẹ').last);
-      await tester.pumpAndSettle();
+      await pickFromDropdown(tester, find.byType(DsDropdown<ActivityLevel>), 'Vận động nhẹ');
       await tester.runAsync(() async {
         await tester.tap(find.text('Xong'));
         await _until(() async => await state2.journalDb.journal!.loadOnboardingStep() == OnboardingStep.done);
@@ -341,7 +339,7 @@ void main() {
       await tester.tap(find.text('Sửa'));
       await tester.pumpAndSettle();
       expect(find.byType(ProfileScreen), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
+      await closeDialog(tester);
       await tester.pumpAndSettle();
       expect(find.text('Tuổi trong hồ sơ đã được cập nhật thành 36.'), findsNothing);
     });

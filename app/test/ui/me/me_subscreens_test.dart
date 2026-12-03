@@ -12,6 +12,7 @@ import 'package:wholewell/ui/me/view_models/day_times_view_model.dart';
 import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dart';
 import 'package:wholewell/ui/me/view_models/privacy_view_model.dart';
 import 'package:wholewell/ui/me/view_models/profile_view_model.dart';
+import 'package:wholewell/ui/me/widgets/day_times_screen.dart';
 import 'package:wholewell/ui/me/widgets/privacy_screen.dart';
 import 'package:wholewell/ui/me/widgets/profile_screen.dart';
 import 'package:wholewell/ui/me/widgets/sources_screen.dart';
@@ -43,6 +44,10 @@ PrivacyViewModel _privacyVm(FakeSettingsRepository settings, FakeBackupRepositor
   return vm;
 }
 
+/// Nút trong hộp thoại đang mở (màn phía sau có thể có nút cùng chữ).
+Finder _dialogButton(String label) =>
+    find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(TextButton, label));
+
 void main() {
   test('Hồ sơ: điền sẵn từ cài đặt, kiểm tuổi theo gói dữ liệu, lưu kèm câu trả lời thận trọng', () async {
     final settings = FakeSettingsRepository(const SettingsData(profile: _profile, ageBumpedNotice: 31));
@@ -62,7 +67,7 @@ void main() {
     expect(settings.data.ageBumpedNotice, isNull);
   });
 
-  testWidgets('màn Hồ sơ: lưu lỗi báo snack và ở lại; Xóa toàn bộ dữ liệu khi bật Drive hỏi xóa bản trên Drive', (
+  testWidgets('màn Hồ sơ: lưu lỗi hiện hộp thoại và ở lại; Xóa toàn bộ dữ liệu khi bật Drive hỏi xóa bản trên Drive', (
     tester,
   ) async {
     final settings = FakeSettingsRepository(SettingsData(profile: _profile, driveConsent: _drive));
@@ -71,13 +76,12 @@ void main() {
     expect(find.widgetWithText(TextField, '30'), findsOneWidget);
 
     settings.nextWriteError = const StorageException('đầy');
-    await tester.scrollUntilVisible(find.text('Lưu'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
-    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
-    expect(find.text('Hồ sơ'), findsOneWidget);
-    tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger)).hideCurrentSnackBar();
+    expect(find.text('Chưa lưu được'), findsOneWidget);
+    await tester.tap(find.text('Đóng'));
     await tester.pumpAndSettle();
+    expect(find.text('Hồ sơ'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Xóa toàn bộ dữ liệu'), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Xóa toàn bộ dữ liệu'));
@@ -92,6 +96,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(onboarding.calls, ['wipe:drive']);
     expect(find.text('Chưa xóa được bản trên Google Drive. App sẽ thử lại khi có mạng.'), findsOneWidget);
+  });
+
+  testWidgets('Hồ sơ, Giờ trong ngày: sửa rồi đóng thì hỏi bỏ thay đổi; lưu giờ lỗi hiện hộp thoại', (tester) async {
+    final profile = FakeSettingsRepository(const SettingsData(profile: _profile));
+    await pumpScreen(tester, ProfileScreen(viewModel: _profileVm(profile, FakeOnboardingRepository())));
+    await tester.enterText(find.widgetWithText(TextField, '30'), '31');
+    await closeDialog(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Bỏ thay đổi?'), findsOneWidget);
+    await tester.tap(find.text('Ở lại'));
+    await tester.pumpAndSettle();
+    expect(find.text('31'), findsOneWidget);
+    expect(profile.writes, isEmpty);
+
+    final settings = FakeSettingsRepository();
+    final vm = DayTimesViewModel(settings: settings);
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, DayTimesScreen(key: UniqueKey(), viewModel: vm));
+    expect(vm.hasChanges, isFalse);
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    expect(vm.hasChanges, isTrue);
+    await closeDialog(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Bỏ thay đổi?'), findsOneWidget);
+    await tester.tap(find.text('Ở lại'));
+    await tester.pumpAndSettle();
+
+    settings.nextWriteError = const StorageException('đầy');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa lưu được'), findsOneWidget);
+    expect(settings.data.dayTimes.hasBreakfast, isTrue);
   });
 
   test('Giờ trong ngày: đọc một lần, sửa bản nháp, lưu thì đánh dấu đã xác nhận', () async {
@@ -151,14 +188,14 @@ void main() {
     backup.exportResult = const Result.ok(null);
     await tester.tap(find.text('Xuất dữ liệu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tiếp tục xuất'));
+    await tester.tap(find.text('Xuất'));
     await tester.pumpAndSettle();
     expect(find.text('Chưa xuất được dữ liệu.'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Rút đồng ý'));
+    await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
-    await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
+    await tester.tap(_dialogButton('Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(onboarding.calls, ['wipe:drive']);
     expect(backup.calls, ['exportReadableJson']);
@@ -172,10 +209,10 @@ void main() {
     expect(find.text('Chưa có thông tin'), findsOneWidget);
     expect(find.text('Chưa xóa được bản trên Google Drive do hết phiên đăng nhập.'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Rút đồng ý'));
+    await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(find.byType(CheckboxListTile), findsNothing);
-    await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
+    await tester.tap(_dialogButton('Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(onboarding.calls, ['wipe']);
   });

@@ -1,4 +1,5 @@
-/// Màn Giờ trong ngày (`Tôi -> Giờ trong ngày` hoặc bước xác nhận lần đầu khi Đặt lịch), route `/me/day-times`.
+/// Màn Giờ trong ngày (`Tôi -> Giờ trong ngày` hoặc bước xác nhận lần đầu khi Đặt lịch), hộp thoại toàn màn hình
+/// (K3), route `/me/day-times`.
 library;
 
 import 'package:journal_db/models.dart';
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../common/form_dialog.dart';
 import '../../core/date_time_format.dart';
 import '../view_models/day_times_view_model.dart';
 
@@ -14,7 +16,7 @@ class DayTimesScreen extends StatefulWidget {
 
   final DayTimesViewModel viewModel;
 
-  /// Bước xác nhận lần đầu: nút là "Xác nhận và tiếp tục", lưu xong trả `true`.
+  /// Bước xác nhận lần đầu: nút trên thanh là "Tiếp tục", lưu xong trả `true`.
   final bool onboardingFlow;
 
   @override
@@ -33,13 +35,15 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
   }
 
   Future<void> _save() async {
+    if (!_vm.loaded || _vm.save.running) return;
     await _vm.save.execute();
     if (!mounted || _vm.save.result == null) return;
-    if (_vm.save.completed) {
+    final ok = _vm.save.completed;
+    _vm.save.clearResult();
+    if (ok) {
       Navigator.of(context).pop(true);
     } else {
-      _vm.save.clearResult();
-      AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
+      await showSaveFailedDialog(context);
     }
   }
 
@@ -50,81 +54,112 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = _vm.draft;
-    final saving = _vm.save.running;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.meDayTimes)),
+
+    Widget time(String label, IconData icon, int minutes, DayTimesSettings Function(DayTimesSettings s, int m) apply) =>
+        _TimeRow(leading: Icon(icon), label: label, minutes: minutes, onTap: () => _pickTime(minutes, apply));
+
+    Widget meal(
+      String label,
+      bool on,
+      int minutes,
+      DayTimesSettings Function(DayTimesSettings s, bool on) toggle,
+      DayTimesSettings Function(DayTimesSettings s, int m) apply,
+    ) => _TimeRow(
+      leading: Checkbox(value: on, semanticLabel: label, onChanged: (v) => _vm.update((s) => toggle(s, v ?? false))),
+      label: label,
+      minutes: minutes,
+      // Bữa bỏ chọn: giờ mờ, không bấm được.
+      onTap: on ? () => _pickTime(minutes, apply) : null,
+    );
+
+    return FormDialog(
+      title: l10n.meDayTimes,
+      confirmLabel: widget.onboardingFlow ? l10n.dayTimesConfirmContinue : null,
+      onConfirm: _save,
+      busy: _vm.save.running,
+      hasChanges: () => _vm.hasChanges,
       body: !_vm.loaded
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text(l10n.dayTimesIntro),
-                const SizedBox(height: 12),
-                _timeRow(l10n.dayTimesWake, s.wake, (s, v) => s.copyWith(wake: v)),
-                _mealRow(
-                  label: l10n.dayTimesBreakfast,
-                  enabled: s.hasBreakfast,
-                  mins: s.breakfast,
-                  saving: saving,
-                  onToggle: (v) => _vm.update((s) => s.copyWith(hasBreakfast: v)),
-                  apply: (s, v) => s.copyWith(breakfast: v),
-                ),
-                _mealRow(
-                  label: l10n.dayTimesLunch,
-                  enabled: s.hasLunch,
-                  mins: s.lunch,
-                  saving: saving,
-                  onToggle: (v) => _vm.update((s) => s.copyWith(hasLunch: v)),
-                  apply: (s, v) => s.copyWith(lunch: v),
-                ),
-                _mealRow(
-                  label: l10n.dayTimesDinner,
-                  enabled: s.hasDinner,
-                  mins: s.dinner,
-                  saving: saving,
-                  onToggle: (v) => _vm.update((s) => s.copyWith(hasDinner: v)),
-                  apply: (s, v) => s.copyWith(dinner: v),
-                ),
-                _timeRow(l10n.dayTimesSleep, s.sleep, (s, v) => s.copyWith(sleep: v)),
-                if (_vm.allMealsOff) ...[const SizedBox(height: 12), SafetyNote(message: l10n.dayTimesAllMealsOff)],
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: saving ? null : _save,
-                  child: Text(widget.onboardingFlow ? l10n.dayTimesConfirmContinue : l10n.saveAction),
-                ),
-              ],
+          ? const DelayedProgress()
+          : SingleChildScrollView(
+              padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Gutter(bottom: AppSpacing.sm, child: Text(l10n.dayTimesIntro)),
+                  time(l10n.dayTimesWake, Symbols.alarm, s.wake, (s, v) => s.copyWith(wake: v)),
+                  meal(
+                    l10n.dayTimesBreakfast,
+                    s.hasBreakfast,
+                    s.breakfast,
+                    (s, v) => s.copyWith(hasBreakfast: v),
+                    (s, v) => s.copyWith(breakfast: v),
+                  ),
+                  meal(
+                    l10n.dayTimesLunch,
+                    s.hasLunch,
+                    s.lunch,
+                    (s, v) => s.copyWith(hasLunch: v),
+                    (s, v) => s.copyWith(lunch: v),
+                  ),
+                  meal(
+                    l10n.dayTimesDinner,
+                    s.hasDinner,
+                    s.dinner,
+                    (s, v) => s.copyWith(hasDinner: v),
+                    (s, v) => s.copyWith(dinner: v),
+                  ),
+                  time(l10n.dayTimesSleep, Symbols.bedtime, s.sleep, (s, v) => s.copyWith(sleep: v)),
+                  if (_vm.allMealsOff)
+                    Gutter(
+                      top: AppSpacing.md,
+                      child: SafetyNote(message: l10n.dayTimesAllMealsOff),
+                    ),
+                ],
+              ),
             ),
     );
   }
+}
 
-  Widget _mealRow({
-    required String label,
-    required bool enabled,
-    required int mins,
-    required bool saving,
-    required ValueChanged<bool> onToggle,
-    required DayTimesSettings Function(DayTimesSettings s, int minutes) apply,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
+/// Một dòng giờ: biểu tượng hoặc ô chọn ở đầu (cùng một cột, canh theo lề danh sách M3), nhãn, giờ ở đuôi (chữ lớn thì
+/// giờ xuống dòng dưới). [onTap] null thì giờ mờ và không bấm được.
+class _TimeRow extends StatelessWidget {
+  const _TimeRow({required this.leading, required this.label, required this.minutes, required this.onTap});
+
+  final Widget leading;
+  final String label;
+  final int minutes;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final color = onTap == null ? theme.colorScheme.onSurface.withValues(alpha: 0.38) : null;
+    final time = Text(
+      formatMinutesHhMm(minutes),
+      style: tabularNumberStyle(theme.textTheme.bodyMedium).copyWith(color: color),
+    );
+    // Giờ mờ được báo là đang tắt cho trình đọc màn hình.
+    final value = onTap == null ? Semantics(container: true, enabled: false, child: time) : time;
+    return ListTile(
+      contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.xs, end: AppSpacing.xl),
+      horizontalTitleGap: AppSpacing.xs,
+      leading: SizedBox(
+        width: kMinInteractiveDimension,
+        child: Center(child: leading),
+      ),
+      title: Text(label),
+      subtitle: large ? value : null,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyLarge)),
-          if (enabled) ...[
-            OutlinedButton(onPressed: () => _pickTime(mins, apply), child: Text(formatMinutesHhMm(mins))),
-            const SizedBox(width: 8),
-          ],
-          Switch(value: enabled, onChanged: saving ? null : onToggle),
+          if (!large) value,
+          const SizedBox(width: AppSpacing.sm),
+          Icon(Symbols.chevron_right, color: color),
         ],
       ),
-    );
-  }
-
-  Widget _timeRow(String label, int mins, DayTimesSettings Function(DayTimesSettings s, int minutes) apply) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(label),
-      trailing: OutlinedButton(onPressed: () => _pickTime(mins, apply), child: Text(formatMinutesHhMm(mins))),
+      onTap: onTap,
     );
   }
 }

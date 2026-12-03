@@ -69,59 +69,64 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     return Scaffold(
       appBar: AppBar(title: Text(l10n.meReminders)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         children: [
-          Text(l10n.remindersIntro),
-          const SizedBox(height: 12),
-          Text(l10n.remindersPrivacyNotes, style: t.bodySmall),
-          const SizedBox(height: 16),
-          if (!vm.enabled) ...[
+          Gutter(top: AppSpacing.sm, child: Text(l10n.remindersIntro)),
+          Gutter(
+            top: AppSpacing.md,
+            bottom: AppSpacing.md,
+            child: Text(l10n.remindersPrivacyNotes, style: t.bodySmall),
+          ),
+          if (!vm.enabled)
             CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               value: _checked,
               onChanged: busy ? null : (v) => setState(() => _checked = v ?? false),
               title: Text(l10n.remindersConsent),
-            ),
-            const SizedBox(height: 12),
-            FilledButton(onPressed: _checked && !busy ? _enableFirstTime : null, child: Text(l10n.remindersEnable)),
-            if (widget.firstSetupFlow)
-              TextButton(
-                onPressed: busy ? null : () => Navigator.of(context).pop(false),
-                child: Text(l10n.reminderLater),
-              ),
-          ] else ...[
+            )
+          else ...[
+            SwitchListTile(title: Text(l10n.remindersSwitch), value: true, onChanged: busy ? null : _toggle),
             SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.remindersSwitch),
-              value: true,
-              onChanged: busy ? null : _toggle,
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
               title: Text(l10n.remindersShowDetails),
               subtitle: Text(l10n.remindersShowDetailsExample),
               value: vm.showDetails,
               onChanged: busy ? null : _toggleShowDetails,
             ),
-            if (vm.showDetails) ...[const SizedBox(height: 8), SafetyNote(message: l10n.remindersShowDetailsWarning)],
+            if (vm.showDetails)
+              Gutter(
+                top: AppSpacing.sm,
+                child: NoticeCard(tone: NoticeTone.warning, message: l10n.remindersShowDetailsWarning),
+              ),
           ],
-          if (!vm.hasPermission) ...[
-            const SizedBox(height: 12),
-            SafetyNote(message: l10n.remindersNoPermission),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: vm.openSystemSettings,
-              icon: const Icon(Symbols.settings),
-              label: Text(l10n.openSettingsAction),
+          if (!vm.hasPermission)
+            Gutter(
+              top: AppSpacing.md,
+              child: NoticeCard(
+                tone: NoticeTone.warning,
+                message: l10n.remindersNoPermission,
+                actions: [TextButton(onPressed: vm.openSystemSettings, child: Text(l10n.openSettingsAction))],
+              ),
             ),
-          ],
-          if (vm.enabled && vm.hasPermission && !vm.exactAlarmsOk) ...[
-            const SizedBox(height: 12),
-            SafetyNote(message: l10n.remindersInexact),
-          ],
+          if (vm.enabled && vm.hasPermission && !vm.exactAlarmsOk)
+            Gutter(
+              top: AppSpacing.md,
+              child: SafetyNote(message: l10n.remindersInexact),
+            ),
         ],
       ),
+      // Chưa bật: nút chính ghim đáy, khóa tới khi tích đồng ý.
+      bottomNavigationBar: vm.enabled
+          ? null
+          : BottomActions(
+              children: [
+                FilledButton(onPressed: _checked && !busy ? _enableFirstTime : null, child: Text(l10n.remindersEnable)),
+                if (widget.firstSetupFlow)
+                  TextButton(
+                    onPressed: busy ? null : () => Navigator.of(context).pop(false),
+                    child: Text(l10n.reminderLater),
+                  ),
+              ],
+            ),
     );
   }
 }
