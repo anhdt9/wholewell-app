@@ -45,6 +45,28 @@ void main() {
     expect(tmp.listSync(), isEmpty);
   });
 
+  test('nhiều mảnh nhỏ và vượt một khối ghi: tệp đủ nội dung, đúng thứ tự', () async {
+    String? seen;
+    mockPlatform((path) {
+      seen = File(path).readAsStringSync();
+      return ['x.json'];
+    });
+    final parts = [for (var i = 0; i < 40000; i++) '${i % 10}'];
+    await service.saveStream(
+      suggestedName: 'x.json',
+      mimeType: 'application/json',
+      content: Stream.fromIterable(parts).map(utf8.encode),
+    );
+    expect(seen, parts.join());
+    final big = 'a' * (PlatformBridgeBackupFileService.writeBlockBytes + 7);
+    await service.saveStream(
+      suggestedName: 'x.json',
+      mimeType: 'application/json',
+      content: Stream.fromIterable(['[', big, ']']).map(utf8.encode),
+    );
+    expect(seen, '[$big]');
+  });
+
   test('người dùng hủy: trả null, vẫn xóa tệp tạm', () async {
     mockPlatform((_) => [null]);
     expect(await service.saveStream(suggestedName: 'x.json', mimeType: 'application/json', content: chunks()), isNull);

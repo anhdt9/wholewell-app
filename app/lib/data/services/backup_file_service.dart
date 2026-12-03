@@ -2,7 +2,7 @@
 /// cần quyền bộ nhớ; bản giả cho test.
 library;
 
-import 'dart:io' show Directory, File, FileSystemException;
+import 'dart:io' show Directory, File, FileMode, FileSystemException;
 import 'dart:typed_data' show BytesBuilder;
 
 import 'package:flutter/services.dart';
@@ -42,6 +42,9 @@ class PlatformBridgeBackupFileService implements BackupFileService {
   /// Thư mục tạm riêng của app (Android: cache, không vào sao lưu tự động).
   final Future<Directory> Function() _tempDir;
 
+  /// Cỡ khối mỗi lần ghi tệp tạm.
+  static const writeBlockBytes = 256 * 1024;
+
   @override
   Future<String?> saveFile({required String suggestedName, required String mimeType, required Uint8List bytes}) =>
       FileAccessApi().saveFile(suggestedName, mimeType, bytes);
@@ -54,15 +57,19 @@ class PlatformBridgeBackupFileService implements BackupFileService {
   }) async {
     final tmp = File('${(await _tempDir()).path}/wholewell-export.tmp');
     try {
-      final sink = tmp.openWrite();
+      final out = await tmp.open(mode: FileMode.write);
       try {
-        await sink.addStream(content);
-      } on Object {
-        // Lỗi gốc (vd. đọc CSDL) quan trọng hơn lỗi đóng tệp dở.
-        await sink.close().then((_) {}, onError: (Object _) {});
-        rethrow;
+        // Gom mảnh nhỏ thành khối lớn: mỗi lần ghi là một lượt bất đồng bộ (thử tải 2 năm: 38.708 mảnh 1 KiB mất
+        // khoảng 60 s trên máy ảo yếu).
+        final buf = BytesBuilder(copy: false);
+        await for (final c in content) {
+          buf.add(c);
+          if (buf.length >= writeBlockBytes) await out.writeFrom(buf.takeBytes());
+        }
+        if (buf.isNotEmpty) await out.writeFrom(buf.takeBytes());
+      } finally {
+        await out.close();
       }
-      await sink.close();
       return await FileAccessApi().saveFileFromPath(suggestedName, mimeType, tmp.path);
     } finally {
       try {
@@ -100,6 +107,9 @@ class FakeBackupFileService implements BackupFileService {
   Object? pickError;
   final List<SavedFakeFile> savedFiles = [];
 
+  /// Cỡ từng phần của lần [saveStream] gần nhất (kiểm bên gọi không cắt nội dung thành mảnh nhỏ).
+  final List<int> lastStreamEventSizes = [];
+
   @override
   Future<String?> saveFile({required String suggestedName, required String mimeType, required Uint8List bytes}) async {
     if (saveError != null) Error.throwWithStackTrace(saveError!, StackTrace.current);
@@ -123,7 +133,11 @@ class FakeBackupFileService implements BackupFileService {
     required Stream<List<int>> content,
   }) async {
     final b = BytesBuilder(copy: false);
-    await content.forEach(b.add);
+    lastStreamEventSizes.clear();
+    await content.forEach((c) {
+      lastStreamEventSizes.add(c.length);
+      b.add(c);
+    });
     return saveFile(suggestedName: suggestedName, mimeType: mimeType, bytes: b.takeBytes());
   }
 

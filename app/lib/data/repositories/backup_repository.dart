@@ -179,7 +179,8 @@ class JournalBackupRepository implements BackupRepository {
     return _files.saveStream(
       suggestedName: 'wholewell-export-${n.year}${p(n.month)}${p(n.day)}.json',
       mimeType: 'application/json',
-      content: j.readableJsonChunks().transform(utf8.encoder),
+      // Mã hóa cả khúc một lần: `utf8.encoder` trên luồng cắt thành mảnh 1 KiB.
+      content: j.readableJsonChunks().map(utf8.encode),
     );
   });
 
