@@ -560,7 +560,16 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Mục 4, chất thiếu số liệu:** `tools/food_coverage.py` tính chất có số liệu ở dưới 5% số món; `build_food_library.py --manifest-only` ghi `nutrientsWithoutFoodData` vào manifest (không dựng lại thư viện, SHA-256 không đổi); `check_food_library.py` đếm lại trong CI. App đọc qua `FoodDataCoverage`: Hôm nay hiện "Chưa có số liệu từ món ăn" khi tổng bằng 0 (lọc dưới mức bỏ qua), Chi tiết chất có dòng ghi chú.
     - Test `app/test/later_batch_1_test.dart`.
 
-91. **Ghi nhanh lần uống bổ sung** (nhánh `feat/supplement-quick-log`; [đặc tả](specs/supplement-quick-log.md) và [thiết kế](design/supplement-quick-log.md) chủ dự án duyệt 03/12/2026; **code xong, PR chờ duyệt**): nút "Ghi" trên từng sản phẩm ở màn chọn sản phẩm ghi 1 khẩu phần vào giờ hiện tại của ngày đang xem, 3 lần chạm từ Hôm nay (kiểm giao diện 03/12/2026; chủ dự án chọn cách A). Cùng đường ghi với nút Lưu: hỏi hộp hết hạn, bảng cảnh báo khi vượt giới hạn, thông báo nhỏ có "Sửa" cạnh "Hoàn tác". Sản phẩm chưa ra dòng chất nào thì không có nút. Chữ từ 130% thì nút xuống dưới tên. Test: `app/test/supplement_quick_log_test.dart`, nhóm ghi nhanh trong `test/ui/supplements/supplement_dose_test.dart`.
+91. **Ghi nhanh lần uống bổ sung** ([PR #130](https://github.com/anhdt9/wholewell-app/pull/130) **đã gộp** 03/12/2026, CI qua; [đặc tả](specs/supplement-quick-log.md) và [thiết kế](design/supplement-quick-log.md) chủ dự án duyệt 03/12/2026): nút "Ghi" trên từng sản phẩm ở màn chọn sản phẩm ghi 1 khẩu phần vào giờ hiện tại của ngày đang xem, 3 lần chạm từ Hôm nay (kiểm giao diện 03/12/2026; chủ dự án chọn cách A). Cùng đường ghi với nút Lưu: hỏi hộp hết hạn, bảng cảnh báo khi vượt giới hạn, thông báo nhỏ có "Sửa" cạnh "Hoàn tác". Sản phẩm chưa ra dòng chất nào thì không có nút. Chữ từ 130% thì nút xuống dưới tên. Test: `app/test/supplement_quick_log_test.dart`, nhóm ghi nhanh trong `test/ui/supplements/supplement_dose_test.dart`.
+
+92. **Rà soát luồng, hiệu năng và trải nghiệm 03/12/2026** ([báo cáo](audit-flow-perf-ux-2026-12-03.md); đọc mã `main` tại `bdbcdfe`, chưa sửa mục nào): 6 mục luồng (L1–L6), 9 mục hiệu năng (H1–H9), 6 mục trải nghiệm (T1–T6). Nên sửa trước:
+    - giờ ghi lần uống lấy lúc dựng màn (L1);
+    - ghi nhiều lần một lúc chỉ hoàn tác được lần cuối (L2);
+    - chưa xử lý nút Quay lại (L3);
+    - màn nháy ngày trống trước khi có dữ liệu, kéo theo mốc `today_ready` ghi sớm (L4);
+    - băm khoảng 125 MB mỗi lần mở app (H1).
+
+    Thứ tự đề xuất ở phần 5 của báo cáo: nhóm 1 là sửa lỗi không cần đặc tả; các nhóm còn lại cần đặc tả hoặc chủ dự án quyết.
 
 ## Để sau MVP (giai đoạn 2)
 
