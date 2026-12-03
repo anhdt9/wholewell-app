@@ -41,7 +41,7 @@ void main() {
     expect(find.textContaining('Trưa '), findsNothing);
     expect(find.text('Chưa bật'), findsOneWidget);
     expect(find.text('Đang ẩn số calo'), findsOneWidget);
-    expect(find.text('Chưa sao lưu qua tệp'), findsOneWidget);
+    expect(find.text('Chưa sao lưu'), findsOneWidget);
 
     repo.data = const SettingsData(dayTimes: DayTimesSettings(hasBreakfast: false, hasLunch: false, hasDinner: false));
     await tester.pump();

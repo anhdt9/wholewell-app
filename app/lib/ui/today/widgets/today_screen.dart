@@ -305,6 +305,15 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
+        // Nhắc sao lưu ở cuối trang, dưới các thẻ số liệu (đặc tả audit-decisions-2026-12, T1).
+        if (vm.showBackupReminder) ...[
+          _BackupReminderCard(
+            daysSince: vm.backupStatus.daysSince,
+            onBackup: () => context.pushOnce<void>(AppRoutes.backup),
+            onLater: () => unawaited(vm.snoozeBackupReminder()),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         Text(l10n.todayDisclaimer, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
       ],
     );
@@ -1315,6 +1324,76 @@ class _UlBanner extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Thẻ nhắc sao lưu: chưa sao lưu hoặc lâu chưa sao lưu; "Để sau" ẩn 14 ngày.
+class _BackupReminderCard extends StatelessWidget {
+  const _BackupReminderCard({required this.daysSince, required this.onBackup, required this.onLater});
+
+  final int? daysSince;
+  final VoidCallback onBackup;
+  final VoidCallback onLater;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final ww = context.wwColors;
+    final days = daysSince;
+    return SurfaceCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: CircleAvatar(
+                  radius: _waterIconSize / 2,
+                  backgroundColor: ww.subtleSurface,
+                  child: Icon(LucideIcons.cloudUpload, size: 20, color: cs.primary),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      days == null ? l10n.backupRemindNeverTitle : l10n.backupRemindDaysTitle(days),
+                      style: t.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(l10n.backupRemindBody, style: t.bodyMedium),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              TextButton(
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: onLater,
+                child: Text(l10n.backupRemindLater),
+              ),
+              FilledButton.tonal(
+                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: onBackup,
+                child: Text(l10n.backupRemindAction),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

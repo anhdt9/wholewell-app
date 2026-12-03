@@ -94,11 +94,11 @@ void main() {
       await pumpWholeWellApp(tester, state!);
       await tester.pumpAndSettle();
 
-      // Vào tab Tôi -> thấy Chưa sao lưu qua tệp.
+      // Vào tab Tôi -> thấy Chưa sao lưu (gộp tệp và Drive, đặc tả audit-decisions-2026-12, T1).
       await tester.tap(find.text('Tôi'));
       await tester.pumpAndSettle();
       expect(find.text('Sao lưu và khôi phục'), findsOneWidget);
-      expect(find.text('Chưa sao lưu qua tệp'), findsOneWidget);
+      expect(find.text('Chưa sao lưu'), findsOneWidget);
       expect(find.text('Quyền riêng tư'), findsOneWidget);
 
       await tester.tap(find.text('Sao lưu và khôi phục'));

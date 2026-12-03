@@ -88,27 +88,34 @@ void main() {
     expect(vm.doses, isEmpty);
   });
 
-  test('xóa: ẩn ngay; vuốt liền hai mục thì xóa cả hai; xóa lỗi thì hiện lại và báo lỗi', () async {
-    final (:vm, :journal, viewed: _) = _make();
-    final code = testPack.activities.keys.first;
-    seed(journal, doses: [dose(1), dose(2)], workouts: [workout(5, code)]);
-    vm.activate();
+  test(
+    'xóa có Hoàn tác (audit-decisions T2): ẩn ngay; Hoàn tác hiện lại; commit xóa thật; xóa lỗi thì hiện lại',
+    () async {
+      final (:vm, :journal, viewed: _) = _make();
+      final code = testPack.activities.keys.first;
+      seed(journal, doses: [dose(1), dose(2)], workouts: [workout(5, code)]);
+      vm.activate();
 
-    vm
-      ..deleteDose(1)
-      ..deleteDose(2);
-    expect(vm.doses, isEmpty);
-    await pumpEventQueue();
-    expect(journal.deleted, ['dose:1', 'dose:2']);
-    expect(vm.deletes.error, isFalse);
+      final first = vm.deleteEntry((kind: JournalEntryKind.dose, id: 1));
+      final second = vm.deleteEntry((kind: JournalEntryKind.dose, id: 2));
+      expect(vm.doses, isEmpty);
+      expect(journal.deletedSoon, ['dose:1', 'dose:2']);
+      expect(journal.deleted, isEmpty, reason: 'chưa xóa thật trước khi thông báo đóng');
 
-    journal.nextDeleteError = const StorageException('đầy', full: true);
-    vm.deleteWorkout(5);
-    expect(vm.workouts, isEmpty);
-    await pumpEventQueue();
-    expect(vm.workouts.single.id, 5);
-    expect(vm.deletes.error, isTrue);
-  });
+      first.undo();
+      expect(vm.doses.map((d) => d.id), [1]);
+      expect((await second.commit()) is Ok, isTrue);
+      expect(journal.deleted, ['dose:2']);
+      expect(vm.doses.map((d) => d.id), [1]);
+
+      journal.nextDeleteError = const StorageException('đầy', full: true);
+      final failed = vm.deleteEntry((kind: JournalEntryKind.workout, id: 5));
+      expect(vm.workouts, isEmpty);
+      expect((await failed.commit()) is Err, isTrue);
+      expect(vm.workouts.single.id, 5);
+      expect(vm.failedDeletes, 1);
+    },
+  );
 
   test('buổi tập: tên theo gói; calo chỉ có khi đã có hồ sơ cơ thể', () {
     final code = testPack.activities.keys.first;

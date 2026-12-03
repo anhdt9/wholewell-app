@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -14,6 +15,8 @@ import '../../food/widgets/edit_food_screen.dart';
 import '../../labels.dart';
 import '../view_models/diary_view_model.dart';
 import '../../core/push_once.dart';
+import '../../common/delete_undo.dart';
+import '../../../domain/models/journal_entry_ref.dart';
 
 enum _DiaryFilter { all, food, supplement, water, workout }
 
@@ -36,30 +39,39 @@ class _DiaryScreenState extends State<DiaryScreen> {
   void initState() {
     super.initState();
     _vm.activate();
-    _vm.deletes.addListener(_onDeleteResult);
   }
 
-  @override
-  void dispose() {
-    _vm.deletes.removeListener(_onDeleteResult);
-    super.dispose();
-  }
+  /// Xóa ngay, có Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
+  void _delete(JournalEntryRef ref, String name) =>
+      showDeleteUndo(ScaffoldMessenger.of(context), AppLocalizations.of(context), name, _vm.deleteEntry(ref));
 
-  /// Xóa lỗi: báo như mọi lần ghi khác (mục đã hiện lại).
-  void _onDeleteResult() {
-    if (!_vm.deletes.error || !mounted) return;
-    _vm.deletes.clearResult();
-    AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
-  }
-
-  Future<bool> _confirmSwipeDelete(BuildContext context, String itemLabel) {
+  /// Dòng vuốt sang trái để xóa (không hỏi), kèm thao tác trợ năng "Xóa" thay cho vuốt.
+  Widget _swipeToDelete(JournalEntryKind kind, int id, String name, Widget child) {
     final l10n = AppLocalizations.of(context);
-    return showConfirmDialog(
-      context,
-      title: l10n.diaryDeleteTitle(itemLabel),
-      message: l10n.diaryDeleteBody(itemLabel),
-      confirmLabel: l10n.deleteAction,
-      destructive: true,
+    final cs = Theme.of(context).colorScheme;
+    final ref = (kind: kind, id: id);
+    return Dismissible(
+      key: ValueKey('${kind.name}-$id-${_vm.failedDeletes}'),
+      direction: DismissDirection.endToStart,
+      background: ColoredBox(
+        color: cs.error,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(l10n.swipeDeleteLabel, style: TextStyle(color: cs.onError)),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(LucideIcons.trash2, color: cs.onError),
+            ],
+          ),
+        ),
+      ),
+      onDismissed: (_) => _delete(ref, name),
+      child: Semantics(
+        customSemanticsActions: {CustomSemanticsAction(label: l10n.swipeDeleteLabel): () => _delete(ref, name)},
+        child: child,
+      ),
     );
   }
 
@@ -133,21 +145,28 @@ class _DiaryScreenState extends State<DiaryScreen> {
     }
 
     // Từng dòng, dùng chung cho "Theo bữa" và "Theo giờ" (đặc tả diary-sort): chạm sửa, vuốt xóa như cũ.
-    Widget foodTile(FoodEntry f) => EntryTile(
-      hideCalories: vm.hideCalories,
-      leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified) ? LucideIcons.cupSoda : LucideIcons.utensils,
-      title: f.name,
-      subtitle: _foodSubtitle(l10n, f),
-      timeText: fmtTime24(f.at),
-      kcal: f.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
-      isEstimate: f.foodRef?.startsWith('recipe:') ?? false,
-      onTap: () => editFood(f),
+    Widget foodTile(FoodEntry f) => _swipeToDelete(
+      JournalEntryKind.food,
+      f.id,
+      f.name,
+      EntryTile(
+        hideCalories: vm.hideCalories,
+        leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified)
+            ? LucideIcons.cupSoda
+            : LucideIcons.utensils,
+        title: f.name,
+        subtitle: _foodSubtitle(l10n, f),
+        timeText: fmtTime24(f.at),
+        kcal: f.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
+        isEstimate: f.foodRef?.startsWith('recipe:') ?? false,
+        onTap: () => editFood(f),
+      ),
     );
-    Widget doseTile(DoseEntry d) => Dismissible(
-      key: ValueKey('dose-${d.id}-${vm.failedDeletes}'),
-      confirmDismiss: (_) => _confirmSwipeDelete(context, l10n.diaryItemDose),
-      onDismissed: (_) => vm.deleteDose(d.id),
-      child: EntryTile(
+    Widget doseTile(DoseEntry d) => _swipeToDelete(
+      JournalEntryKind.dose,
+      d.id,
+      d.name ?? l10n.diarySupplement,
+      EntryTile(
         hideCalories: vm.hideCalories,
         leadingIcon: LucideIcons.pill,
         title: d.name ?? l10n.diarySupplement,
@@ -156,19 +175,24 @@ class _DiaryScreenState extends State<DiaryScreen> {
         onTap: () => context.pushOnce<void>(AppRoutes.logSupplement, extra: d),
       ),
     );
-    Widget waterTile(WaterRecord w) => EntryTile(
-      hideCalories: vm.hideCalories,
-      leadingIcon: LucideIcons.droplet,
-      title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
-      subtitle: l10n.diaryWaterSubtitle,
-      timeText: fmtTime24(w.at),
-      onTap: () => context.pushOnce<void>(AppRoutes.logWater, extra: w),
+    Widget waterTile(WaterRecord w) => _swipeToDelete(
+      JournalEntryKind.water,
+      w.id,
+      l10n.deletedWaterName(fmtWaterMl(w.ml)),
+      EntryTile(
+        hideCalories: vm.hideCalories,
+        leadingIcon: LucideIcons.droplet,
+        title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
+        subtitle: l10n.diaryWaterSubtitle,
+        timeText: fmtTime24(w.at),
+        onTap: () => context.pushOnce<void>(AppRoutes.logWater, extra: w),
+      ),
     );
-    Widget workoutTile(WorkoutRecord w) => Dismissible(
-      key: ValueKey('workout-${w.id}-${vm.failedDeletes}'),
-      confirmDismiss: (_) => _confirmSwipeDelete(context, l10n.diaryItemWorkout),
-      onDismissed: (_) => vm.deleteWorkout(w.id),
-      child: EntryTile(
+    Widget workoutTile(WorkoutRecord w) => _swipeToDelete(
+      JournalEntryKind.workout,
+      w.id,
+      vm.activityName(w.workout.activityCode),
+      EntryTile(
         hideCalories: vm.hideCalories,
         leadingIcon: activityIcon(w.workout.activityCode),
         title: vm.activityName(w.workout.activityCode),

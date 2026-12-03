@@ -438,8 +438,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Xóa khỏi nhật ký'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Xóa'));
-      await tester.pumpAndSettle();
+      expect(find.text('Đã xóa 350 ml nước'), findsOneWidget, reason: 'không hỏi, có Hoàn tác (T2)');
       expect(find.text('Chưa ghi nước trong ngày này.'), findsOneWidget);
     });
   });

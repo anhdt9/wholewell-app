@@ -7,9 +7,18 @@ class MeItem {
   final IconData icon;
   final String title;
   final String? subtitle;
+
+  /// Dòng phụ dùng màu cảnh báo (vd. lâu chưa sao lưu); chữ đã nói rõ nên màu không là tín hiệu duy nhất.
+  final bool subtitleWarning;
   final VoidCallback onTap;
 
-  const MeItem({required this.icon, required this.title, this.subtitle, required this.onTap});
+  const MeItem({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.subtitleWarning = false,
+    required this.onTap,
+  });
 }
 
 /// Thẻ nhóm của tab Tôi: tiêu đề và các dòng mở màn con.
@@ -48,7 +57,11 @@ class MeGroupCard extends StatelessWidget {
                   title: Text(items[i].title),
                   subtitle: items[i].subtitle == null
                       ? null
-                      : Text(items[i].subtitle!, style: tabularNumberStyle(null)),
+                      : Text(
+                          items[i].subtitle!,
+                          style: tabularNumberStyle(null)
+                              .copyWith(color: items[i].subtitleWarning ? Theme.of(context).colorScheme.error : null),
+                        ),
                   trailing: const Icon(LucideIcons.chevronRight),
                   onTap: items[i].onTap,
                 ),

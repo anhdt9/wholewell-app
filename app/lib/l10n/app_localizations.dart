@@ -169,6 +169,78 @@ abstract class AppLocalizations {
   /// **'Bỏ thay đổi'**
   String get discardChangesConfirm;
 
+  /// Thông báo khi xóa mục nhật ký hỏng (mục hiện lại).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xóa được. Thử lại'**
+  String get deleteFailedSnack;
+
+  /// Nền khi vuốt một dòng ở Nhật ký để xóa, và thao tác trợ năng Xóa của dòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa'**
+  String get swipeDeleteLabel;
+
+  /// Tên lần uống nước trong thông báo Đã xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'{ml} ml nước'**
+  String deletedWaterName(String ml);
+
+  /// Thẻ nhắc sao lưu ở Hôm nay: tiêu đề khi chưa sao lưu lần nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa sao lưu nhật ký'**
+  String get backupRemindNeverTitle;
+
+  /// Thẻ nhắc sao lưu ở Hôm nay: tiêu đề khi lần sao lưu gần nhất đã lâu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã {days} ngày chưa sao lưu'**
+  String backupRemindDaysTitle(int days);
+
+  /// Thẻ nhắc sao lưu ở Hôm nay: nội dung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu chỉ nằm trên máy này. Sao lưu để không mất khi đổi hay mất máy.'**
+  String get backupRemindBody;
+
+  /// Thẻ nhắc sao lưu: nút ẩn 14 ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get backupRemindLater;
+
+  /// Thẻ nhắc sao lưu: nút mở màn Sao lưu và khôi phục.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao lưu'**
+  String get backupRemindAction;
+
+  /// Tab Tôi: chưa sao lưu lần nào (cả tệp và Google Drive).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa sao lưu'**
+  String get meBackupNone;
+
+  /// Tab Tôi: lần sao lưu gần nhất và nơi lưu (Google Drive hoặc Tệp).
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần gần nhất: {time} · {place}'**
+  String meBackupLastAt(String time, String place);
+
+  /// Tab Tôi: nơi lưu bản sao lưu gần nhất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Google Drive'**
+  String get meBackupPlaceDrive;
+
+  /// Tab Tôi: nơi lưu bản sao lưu gần nhất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp'**
+  String get meBackupPlaceFile;
+
   /// Snack khi đọc nhật ký lỗi (tab Hôm nay).
   ///
   /// In vi, this message translates to:

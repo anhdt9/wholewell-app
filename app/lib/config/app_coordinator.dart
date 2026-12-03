@@ -136,7 +136,11 @@ class AppCoordinator {
   // ---------------------------------------------------------------------------------------------------------------
   // Vòng đời app
 
-  void _onBackground() => _backgroundedAt ??= clock.now();
+  void _onBackground() {
+    _backgroundedAt ??= clock.now();
+    // Mục đang chờ xóa (có Hoàn tác) được xóa thật khi app vào nền (đặc tả audit-decisions-2026-12, T2).
+    unawaited(_journalDay.commitPendingDeletes());
+  }
 
   /// Như khi app vào nền (test không giả lập vòng đời).
   @visibleForTesting

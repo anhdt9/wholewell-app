@@ -105,31 +105,31 @@ Bỏ mọi hộp xác nhận xóa ở các chỗ trên.
 
 **T1. Sao lưu**
 
-- [ ] Tab Tôi hiện lần sao lưu gần nhất của cả tệp và Drive, kèm nơi lưu. Người chỉ sao lưu lên Drive không còn thấy "Chưa sao lưu".
-- [ ] Thẻ nhắc hiện khi chưa sao lưu, hoặc quá 14 ngày chưa sao lưu, và nhật ký có ít nhất 3 ngày.
-- [ ] Thẻ không hiện khi nhật ký dưới 3 ngày, khi đang "Để sau", hay khi xem ngày cũ.
-- [ ] "Để sau" ẩn thẻ 14 ngày. "Sao lưu" mở màn Sao lưu và khôi phục.
-- [ ] Không có lệnh nào gửi lên Drive khi người dùng chưa bấm.
+- [x] Tab Tôi hiện lần sao lưu gần nhất của cả tệp và Drive, kèm nơi lưu. Người chỉ sao lưu lên Drive không còn thấy "Chưa sao lưu".
+- [x] Thẻ nhắc hiện khi chưa sao lưu, hoặc quá 14 ngày chưa sao lưu, và nhật ký có ít nhất 3 ngày.
+- [x] Thẻ không hiện khi nhật ký dưới 3 ngày, khi đang "Để sau", hay khi xem ngày cũ.
+- [x] "Để sau" ẩn thẻ 14 ngày. "Sao lưu" mở màn Sao lưu và khôi phục.
+- [x] Không có lệnh nào gửi lên Drive khi người dùng chưa bấm.
 
 **T2. Xóa**
 
-- [ ] Vuốt món, lần uống, nước hay buổi tập ở Nhật ký: mục biến mất ngay, không hỏi; có thông báo "Đã xóa …" với nút Hoàn tác.
-- [ ] Hoàn tác trong 3 giây thì mục hiện lại, CSDL không đổi.
-- [ ] Không bấm thì sau 3 giây mục bị xóa thật. Xóa lần uống thì kho được trả lại.
-- [ ] Nút Xóa ở bốn màn Sửa không hỏi xác nhận: đóng màn rồi hiện thông báo có Hoàn tác.
-- [ ] App vào nền khi còn mục chờ: mục bị xóa thật.
-- [ ] Mỗi dòng có thao tác trợ năng "Xóa".
+- [x] Vuốt món, lần uống, nước hay buổi tập ở Nhật ký: mục biến mất ngay, không hỏi; có thông báo "Đã xóa …" với nút Hoàn tác.
+- [x] Hoàn tác trong 3 giây thì mục hiện lại, CSDL không đổi.
+- [x] Không bấm thì sau 3 giây mục bị xóa thật. Xóa lần uống thì kho được trả lại.
+- [x] Nút Xóa ở bốn màn Sửa không hỏi xác nhận: đóng màn rồi hiện thông báo có Hoàn tác.
+- [x] App vào nền khi còn mục chờ: mục bị xóa thật.
+- [x] Mỗi dòng có thao tác trợ năng "Xóa".
 
 **T6. Giờ theo bữa**
 
-- [ ] Lúc 15:00 chọn Bữa trưa (giờ trưa 12:00) thì món ghi lúc 12:00.
-- [ ] Lúc 12:30 chọn Bữa trưa thì ghi 12:30.
-- [ ] Lúc 15:00 chọn Bữa phụ thì ghi 15:00.
-- [ ] Ghi cho ngày cũ giữ như cũ.
+- [x] Lúc 15:00 chọn Bữa trưa (giờ trưa 12:00) thì món ghi lúc 12:00.
+- [x] Lúc 12:30 chọn Bữa trưa thì ghi 12:30.
+- [x] Lúc 15:00 chọn Bữa phụ thì ghi 15:00.
+- [x] Ghi cho ngày cũ giữ như cũ.
 
 **Chung**
 
-- [ ] Chữ 200% ở màn 360 dp không tràn với thẻ nhắc sao lưu và thông báo xóa.
+- [x] Chữ 200% ở màn 360 dp không tràn với thẻ nhắc sao lưu và thông báo xóa.
 
 ## Ngoài phạm vi
 

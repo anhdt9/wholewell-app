@@ -1504,6 +1504,16 @@ class DriftJournalRepository implements JournalRepository {
   );
 
   @override
+  Future<int> entryDayCount({int atMost = 1000}) => _guard(() async {
+    final rows = await _select(
+      'SELECT COUNT(*) AS n FROM (SELECT day FROM food_entries UNION SELECT day FROM dose_entries '
+      'UNION SELECT day FROM water_entries UNION SELECT day FROM workout_entries LIMIT ?)',
+      [atMost],
+    );
+    return rows.first['n']! as int;
+  });
+
+  @override
   Future<double?> lastWaterMl() => _guard(() async {
     final rows = await _select('SELECT ml FROM water_entries ORDER BY at DESC, id DESC LIMIT 1');
     return rows.isEmpty ? null : _d(rows.first['ml']);

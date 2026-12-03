@@ -10,6 +10,7 @@ import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/food/view_models/add_food_view_model.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 
+import '../../../testing/fakes/fake_journal_day_repository.dart';
 import '../../../testing/fakes/fake_food_repository.dart';
 import '../../../testing/fakes/fake_settings_repository.dart';
 import '../../helpers/pump_app.dart';
@@ -48,6 +49,7 @@ AddFoodViewModel _vm(FakeFoodRepository food, {DateTime? day, SettingsData setti
     food: food,
     settings: FakeSettingsRepository(settings),
     viewedDay: InMemoryViewedDayRepository(initialDay: day ?? _noon),
+    journalDay: FakeJournalDayRepository(),
     pack: testPack,
   );
   addTearDown(vm.dispose);
@@ -62,6 +64,7 @@ void main() {
         food: food,
         settings: FakeSettingsRepository(SettingsData.empty),
         viewedDay: InMemoryViewedDayRepository(initialDay: _noon),
+        journalDay: FakeJournalDayRepository(),
         pack: testPack,
       );
       final followUp = vm.followUpFor(42);

@@ -79,9 +79,7 @@ class DiaryViewModel extends ChangeNotifier {
   }) : _viewedDay = viewedDay,
        _journalDay = journalDay,
        _food = food,
-       _settingsRepo = settings {
-    deletes = Command0(_flushDeletes);
-  }
+       _settingsRepo = settings;
 
   final ViewedDayRepository _viewedDay;
   final JournalDayRepository _journalDay;
@@ -95,13 +93,10 @@ class DiaryViewModel extends ChangeNotifier {
   CacheHandle<List<WaterRecord>>? _water;
   CacheHandle<SettingsData>? _settings;
 
-  /// Xóa theo hàng đợi: vuốt nhiều mục liền nhau thì không mục nào bị bỏ (Command bỏ lời gọi khi đang chạy).
-  /// Kết quả là lỗi của lần xóa hỏng gần nhất trong đợt.
-  late final Command0<void> deletes;
-  final _pending = <({bool dose, int id})>[];
-  final _hiddenDoses = <int>{};
-  final _hiddenWorkouts = <int>{};
+  /// Mục vừa vuốt xóa: ẩn ngay (trước khi cache tải lại), tới khi hoàn tác hoặc xóa xong.
+  final _hidden = <JournalEntryRef>{};
   int _failedDeletes = 0;
+  bool _disposed = false;
 
   /// Số lần xóa hỏng. Màn gắn vào key của mục vuốt để xóa: mục hiện lại sau khi xóa hỏng là phần tử mới, không phải
   /// `Dismissible` đã vuốt (Flutter không cho phần tử đã vuốt ở lại trong cây).
@@ -129,12 +124,9 @@ class DiaryViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _onData() {
-    final d = _data;
-    _hiddenDoses.removeWhere((id) => !d.doses.any((x) => x.id == id));
-    _hiddenWorkouts.removeWhere((id) => !d.workouts.any((x) => x.id == id));
-    notifyListeners();
-  }
+  void _onData() => notifyListeners();
+
+  bool _shown(JournalEntryKind kind, int id) => !_hidden.contains((kind: kind, id: id));
 
   DayJournalData get _data => _day?.value ?? DayJournalData.empty;
 
@@ -145,16 +137,22 @@ class DiaryViewModel extends ChangeNotifier {
 
   /// Đang bật "Ẩn số calo".
   bool get hideCalories => _settings?.value.hideCalories ?? false;
-  List<FoodEntry> get foods => _data.foods;
+  List<FoodEntry> get foods => [
+    for (final f in _data.foods)
+      if (_shown(JournalEntryKind.food, f.id)) f,
+  ];
   List<DoseEntry> get doses => [
     for (final d in _data.doses)
-      if (!_hiddenDoses.contains(d.id)) d,
+      if (_shown(JournalEntryKind.dose, d.id)) d,
   ];
-  List<WaterRecord> get waters => _water?.value ?? const [];
+  List<WaterRecord> get waters => [
+    for (final w in _water?.value ?? const <WaterRecord>[])
+      if (_shown(JournalEntryKind.water, w.id)) w,
+  ];
   double get waterTotalMl => waters.fold<double>(0, (s, w) => s + w.ml);
   List<WorkoutRecord> get workouts => [
     for (final w in _data.workouts)
-      if (!_hiddenWorkouts.contains(w.id)) w,
+      if (_shown(JournalEntryKind.workout, w.id)) w,
   ];
 
   bool? _sortOverride;
@@ -195,7 +193,7 @@ class DiaryViewModel extends ChangeNotifier {
 
   /// ViewModel của màn Sửa món (màn hủy khi đóng).
   EditFoodViewModel createEditFood(FoodEntry entry) =>
-      EditFoodViewModel(food: _food, settings: _settingsRepo, entry: entry);
+      EditFoodViewModel(food: _food, settings: _settingsRepo, journalDay: _journalDay, entry: entry);
 
   /// Tên hoạt động theo gói (chưa có thì mã hoạt động).
   String activityName(String code) => pack.activities[code]?.nameVi ?? code;
@@ -206,32 +204,19 @@ class DiaryViewModel extends ChangeNotifier {
     return p == null ? null : workoutKcal(pack, p, w);
   }
 
-  /// Xóa lần uống bổ sung: ẩn ngay, xóa lỗi thì hiện lại (lỗi ở [deletes]).
-  void deleteDose(int id) => _enqueueDelete(dose: true, id: id);
-
-  /// Xóa buổi tập: ẩn ngay, xóa lỗi thì hiện lại (lỗi ở [deletes]).
-  void deleteWorkout(int id) => _enqueueDelete(dose: false, id: id);
-
-  void _enqueueDelete({required bool dose, required int id}) {
-    (dose ? _hiddenDoses : _hiddenWorkouts).add(id);
-    _pending.add((dose: dose, id: id));
+  /// Xóa có Hoàn tác (đặc tả audit-decisions-2026-12, T2): mục ẩn ngay ở đây và ở mọi màn đọc nhật ký ngày; màn
+  /// hiện thông báo có Hoàn tác rồi gọi `commit` hoặc `undo`. Xóa hỏng thì mục hiện lại.
+  UndoableDelete deleteEntry(JournalEntryRef ref) {
+    _hidden.add(ref);
     notifyListeners();
-    unawaited(deletes.execute());
+    return _DiaryDelete(this, _journalDay.deleteSoon(ref));
   }
 
-  Future<Result<void>> _flushDeletes() async {
-    Result<void> last = const Result.ok(null);
-    while (_pending.isNotEmpty) {
-      final p = _pending.removeAt(0);
-      final r = p.dose ? await _journalDay.deleteDose(p.id) : await _journalDay.deleteWorkout(p.id);
-      if (r is Err<void>) {
-        (p.dose ? _hiddenDoses : _hiddenWorkouts).remove(p.id);
-        _failedDeletes++;
-        last = r;
-        notifyListeners();
-      }
-    }
-    return last;
+  void _show(JournalEntryRef ref, {bool failed = false}) {
+    if (_disposed) return;
+    _hidden.remove(ref);
+    if (failed) _failedDeletes++;
+    notifyListeners();
   }
 
   @override
@@ -240,7 +225,31 @@ class DiaryViewModel extends ChangeNotifier {
     _water?.cancel();
     _settings?.cancel();
     if (_settings != null) _viewedDay.removeListener(_onDayChanged);
-    deletes.dispose();
+    _disposed = true;
     super.dispose();
+  }
+}
+
+class _DiaryDelete implements UndoableDelete {
+  _DiaryDelete(this._vm, this._inner);
+
+  final DiaryViewModel _vm;
+  final UndoableDelete _inner;
+
+  @override
+  JournalEntryRef get ref => _inner.ref;
+
+  @override
+  void undo() {
+    _inner.undo();
+    _vm._show(ref);
+  }
+
+  @override
+  Future<Result<void>> commit() async {
+    final r = await _inner.commit();
+    // Xóa được: cache đã bỏ mục; xóa hỏng: hiện lại.
+    _vm._show(ref, failed: r is Err);
+    return r;
   }
 }

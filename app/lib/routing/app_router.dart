@@ -221,7 +221,12 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
           key: state.pageKey,
           child: MultiProvider(
             providers: [
-              ChangeNotifierProvider(create: (context) => MeViewModel(settings: context.read<SettingsRepository>())),
+              ChangeNotifierProvider(
+                create: (context) => MeViewModel(
+                  settings: context.read<SettingsRepository>(),
+                  journalDay: context.read<JournalDayRepository>(),
+                ),
+              ),
               ChangeNotifierProvider(
                 create: (context) => SupplementsViewModel(
                   supplements: context.read<SupplementRepository>(),
@@ -409,6 +414,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 food: context.read<FoodRepository>(),
                 settings: context.read<SettingsRepository>(),
                 viewedDay: context.read<ViewedDayRepository>(),
+                journalDay: context.read<JournalDayRepository>(),
                 pack: context.read<ReferencePack>(),
               ),
               builder: (context, _) => AddFoodScreen(viewModel: context.read<AddFoodViewModel>()),

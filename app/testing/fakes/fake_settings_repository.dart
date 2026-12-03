@@ -89,6 +89,14 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
+  Future<Result<void>> snoozeBackupReminder(DateTime until) async => _write(() {
+    writes.add('snoozeBackup');
+    data = _copy(
+      uiState: {..._data.uiState, UiStateKeys.backupReminderSnoozedUntil: '${until.toUtc().millisecondsSinceEpoch}'},
+    );
+  });
+
+  @override
   Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds) async => _write(() {
     final day = dayKey(at);
     if (day != dayKey(clock.now())) return;

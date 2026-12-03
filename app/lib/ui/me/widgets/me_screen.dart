@@ -59,7 +59,9 @@ class _MeScreenState extends State<MeScreen> {
     return ListenableBuilder(
       listenable: vm,
       builder: (context, _) {
-        final lastBackup = vm.lastFileBackupAt;
+        // Lần sao lưu gần nhất của cả tệp và Drive (đặc tả audit-decisions-2026-12, T1).
+        final backup = vm.backupStatus;
+        final lastBackup = backup.lastAt;
         return ListView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
           children: [
@@ -111,7 +113,13 @@ class _MeScreenState extends State<MeScreen> {
                 MeItem(
                   icon: LucideIcons.databaseBackup,
                   title: l10n.meBackup,
-                  subtitle: lastBackup == null ? l10n.meBackupNever : l10n.meBackupLast(fmtBackupDateTime(lastBackup)),
+                  subtitle: lastBackup == null
+                      ? l10n.meBackupNone
+                      : l10n.meBackupLastAt(
+                          fmtBackupDateTime(lastBackup),
+                          backup.place == BackupPlace.drive ? l10n.meBackupPlaceDrive : l10n.meBackupPlaceFile,
+                        ),
+                  subtitleWarning: backup.shouldRemind,
                   onTap: () => context.pushOnce<void>(AppRoutes.backup),
                 ),
               ],

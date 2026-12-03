@@ -10,6 +10,7 @@ import 'package:wholewell/ui/food/view_models/edit_food_view_model.dart';
 import 'package:wholewell/ui/food/view_models/food_portion_view_model.dart';
 import 'package:wholewell/ui/food/widgets/edit_food_screen.dart';
 
+import '../../../testing/fakes/fake_journal_day_repository.dart';
 import '../../../testing/fakes/fake_food_repository.dart';
 import '../../../testing/fakes/fake_settings_repository.dart';
 import '../../helpers/pump_app.dart';
@@ -84,7 +85,12 @@ void main() {
 
   test('Sửa món: món không còn trong thư viện thì báo; đổi khẩu phần, bữa; lưu và xóa', () async {
     final food = FakeFoodRepository();
-    final vm = EditFoodViewModel(food: food, settings: FakeSettingsRepository(), entry: _entry());
+    final vm = EditFoodViewModel(
+      food: food,
+      settings: FakeSettingsRepository(),
+      journalDay: FakeJournalDayRepository(),
+      entry: _entry(),
+    );
     addTearDown(vm.dispose);
     await pumpEventQueue();
     expect(vm.missingFromLibrary, isTrue);
@@ -105,6 +111,7 @@ void main() {
     final vm = EditFoodViewModel(
       food: FakeFoodRepository(),
       settings: FakeSettingsRepository(),
+      journalDay: FakeJournalDayRepository(),
       entry: _entry(foodRef: 'custom:7', unit: 'g', qty: 100),
     );
     addTearDown(vm.dispose);
@@ -115,7 +122,12 @@ void main() {
   });
 
   testWidgets('màn Sửa món: lưu ý món không còn trong thư viện; nút − / + cập nhật ô nhập', (tester) async {
-    final vm = EditFoodViewModel(food: FakeFoodRepository(), settings: FakeSettingsRepository(), entry: _entry());
+    final vm = EditFoodViewModel(
+      food: FakeFoodRepository(),
+      settings: FakeSettingsRepository(),
+      journalDay: FakeJournalDayRepository(),
+      entry: _entry(),
+    );
     addTearDown(vm.dispose);
     // Màn có ngoại lệ trợ năng đã ghi (EditFoodScreen: labeledTapTarget), nên không kiểm ở đây.
     await pumpScreen(tester, EditFoodScreen(viewModel: vm), settle: false);

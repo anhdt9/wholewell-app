@@ -15,6 +15,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/backup_repository.dart';
+import '../../../domain/backup_status.dart';
 import '../../../domain/models/food_data_coverage.dart';
 import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../data/repositories/journal_day_repository.dart';
@@ -61,6 +62,7 @@ class TodayViewModel extends ChangeNotifier {
     _backup.addListener(notifyListeners);
     _viewedDay.addListener(_onDayChanged);
     _watchDay();
+    unawaited(_loadJournalDays());
     resolvePendingDriveDelete = Command1(
       (interactive) => _backup.resolvePendingDriveDelete(interactiveSignIn: interactive),
     );
@@ -134,8 +136,33 @@ class TodayViewModel extends ChangeNotifier {
 
   void _changed() {
     _reportFresh = false;
+    unawaited(_loadJournalDays());
     notifyListeners();
   }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Nhắc sao lưu (đặc tả audit-decisions-2026-12, T1)
+
+  int _journalDays = 0;
+  bool _disposed = false;
+
+  /// Đếm ngày có nhật ký tới khi đủ mốc nhắc (đủ rồi thì thôi đọc).
+  Future<void> _loadJournalDays() async {
+    if (_journalDays >= backupRemindMinDays) return;
+    final n = await _journalDay.entryDayCount(atMost: backupRemindMinDays);
+    if (_disposed || n == _journalDays) return;
+    _journalDays = n;
+    notifyListeners();
+  }
+
+  /// Lần sao lưu gần nhất (tệp hay Drive) và có cần nhắc.
+  BackupStatus get backupStatus => backupStatusFromUiState(_s.uiState, journalDays: _journalDays, now: clock.now());
+
+  /// Thẻ nhắc sao lưu ở cuối Hôm nay: chỉ khi xem hôm nay.
+  bool get showBackupReminder => viewingToday && _settings.loaded && backupStatus.shouldRemind;
+
+  /// "Để sau": ẩn thẻ 14 ngày.
+  Future<void> snoozeBackupReminder() => _settingsRepo.snoozeBackupReminder(clock.now().add(backupRemindAfter));
 
   /// Cài đặt đổi: báo cáo chỉ tính lại khi hồ sơ đổi; trạng thái giao diện, lịch hay danh mục bổ sung đổi thì không
   /// (vd. mở Chi tiết chất ghi "đã xem cờ vượt") (rà soát 03/12, H4).
@@ -439,6 +466,7 @@ class TodayViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _settings.cancel();
     _catalog.cancel();
     _journal?.cancel();

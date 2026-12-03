@@ -36,6 +36,12 @@ class WorkoutLogViewModel extends ChangeNotifier {
   /// Buổi tập đang sửa; null khi thêm mới.
   final WorkoutRecord? editing;
 
+  /// Xóa có Hoàn tác (đặc tả audit-decisions-2026-12, T2): ẩn ngay, màn trước hiện thông báo rồi xóa thật.
+  UndoableDelete deleteSoon() => _journalDay.deleteSoon((kind: JournalEntryKind.workout, id: editing!.id));
+
+  /// Tên hoạt động của buổi tập đang sửa (chưa có trong gói thì mã).
+  String get editingName => activity(editing?.workout.activityCode)?.nameVi ?? editing?.workout.activityCode ?? '';
+
   late final CacheHandle<SettingsData> _settings;
 
   /// Thêm hoặc sửa buổi tập.

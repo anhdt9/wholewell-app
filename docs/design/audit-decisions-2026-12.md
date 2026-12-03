@@ -1,6 +1,6 @@
 # Thiết kế UX: Nhắc sao lưu, xóa có Hoàn tác, giờ mặc định theo bữa
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/audit-decisions-2026-12.md](../specs/audit-decisions-2026-12.md)
 
 ## Luồng người dùng
