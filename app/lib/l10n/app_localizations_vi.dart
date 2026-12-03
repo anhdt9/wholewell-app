@@ -597,22 +597,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get deleteAction => 'Xóa';
 
   @override
-  String diaryDeleteTitle(String item) {
-    return 'Xóa $item?';
-  }
-
-  @override
-  String diaryDeleteBody(String item) {
-    return 'Mục $item này sẽ bị xóa khỏi nhật ký.';
-  }
-
-  @override
-  String get diaryItemDose => 'lần uống bổ sung';
-
-  @override
-  String get diaryItemWorkout => 'buổi tập';
-
-  @override
   String get mealBreakfast => 'Bữa sáng';
 
   @override
@@ -815,11 +799,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String previewTotalSugar(String grams) {
     return 'Đường tổng: $grams g';
-  }
-
-  @override
-  String editDeleteTitle(String name) {
-    return 'Xóa “$name” khỏi nhật ký?';
   }
 
   @override
@@ -1576,9 +1555,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get unitFieldLabel => 'Đơn vị';
 
   @override
-  String get unitHint => 'Chọn';
-
-  @override
   String get formOnLabel => 'Dạng trên nhãn';
 
   @override
@@ -1711,11 +1687,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get waterInvalid => 'Nhập lượng nước từ 1 đến 5.000 ml.';
 
   @override
-  String waterDeleteConfirm(String ml) {
-    return 'Xóa lần uống $ml ml khỏi nhật ký?';
-  }
-
-  @override
   String get removeFromDiary => 'Xóa khỏi nhật ký';
 
   @override
@@ -1723,12 +1694,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get workoutEditTitle => 'Sửa buổi tập';
-
-  @override
-  String get workoutDeleteTitle => 'Xóa buổi tập?';
-
-  @override
-  String get workoutDeleteBody => 'Buổi tập này sẽ bị xóa khỏi nhật ký.';
 
   @override
   String get workoutSearch => 'Tìm hoạt động';
@@ -2382,11 +2347,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayMacroRangeHeader => 'Khuyến nghị';
 
   @override
-  String todayMacroValue(String name, String pct) {
-    return '$name $pct';
-  }
-
-  @override
   String todayMacroSemantics(String name, String pct, int min, int max, String note) {
     return '$name $pct, khoảng khuyến nghị $min đến $max%, $note';
   }
@@ -2441,20 +2401,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayUlScopeSynthetic => 'chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)';
-
-  @override
-  String todayUlLine(
-    String name,
-    String amount,
-    String ul,
-    String unit,
-    String average,
-    String scope,
-    String excess,
-    int pct,
-  ) {
-    return '$name: $amount / $ul $unit$average, $scope · Vượt $excess ($pct%).';
-  }
 
   @override
   String todayUlAverage(int days) {
@@ -2794,11 +2740,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String todayMacroLine(String name, int pct) {
-    return '$name $pct%';
-  }
-
-  @override
   String todayMacroBarSemantics(int protein, int fat, int carb) {
     return 'Năng lượng đến từ: đạm $protein%, béo $fat%, carb $carb%';
   }
@@ -2812,9 +2753,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String todaySugarMealItem(String meal, String grams) {
     return 'bữa $meal $grams g';
   }
-
-  @override
-  String get todayBackToToday => 'Về ngày hôm nay';
 
   @override
   String get addedSugarName => 'Đường bổ sung';

@@ -1,11 +1,14 @@
 /// Kiểm bố cục theo Material 3 (đặc tả ui-dong-bo): khung rộng 360 dp, chữ 100/130/200%, sáng và tối.
 ///
-/// - Không màn nào tràn.
+/// - Không màn nào tràn, không bẻ chữ giữa từ.
+/// - Chữ 100%: không chữ nào trên thanh tiêu đề bị cắt hay xuống dòng; vùng chạm đạt 48 dp và có nhãn trợ năng
+///   (tương phản kiểm theo cặp màu ở test theme: chữ khử răng cưa làm phép đo trên ảnh sai).
 /// - Chữ 200%: nhãn nút, thẻ chọn, đoạn chọn và mục thanh điều hướng nằm một dòng.
-/// - Mỗi màn tối đa một `FilledButton` (không tính tonal).
+/// - Mỗi màn tối đa một `FilledButton` (không tính tonal) và một nút "Lưu".
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +31,7 @@ import 'package:wholewell/ui/privacy_policy_screen.dart';
 import 'package:wholewell/ui/status/view_models/data_status_view_model.dart';
 import 'package:wholewell/ui/status/widgets/data_status_screen.dart';
 
+import 'helpers/a11y_exceptions.dart';
 import 'helpers/golden.dart';
 import 'helpers/pump_app.dart';
 
@@ -38,7 +42,7 @@ Future<_Seeded> _seeded({bool drive = false}) async {
   final state = testApp(
     googleAuth: drive
         ? FakeGoogleAuth(
-            initialUser: const GoogleAuthAccount(id: 'u1', email: 'nguoi.dung.dia.chi.rat.dai@example.com'),
+            initialUser: const GoogleAuthAccount(id: 'u1', email: 'nguoi.dung.thu@example.com'),
           )
         : null,
   );
@@ -220,18 +224,65 @@ List<String> _filledButtons(WidgetTester tester) => [
       ].join(' '),
 ];
 
-/// Kiểm màn đang hiện; trả danh sách lỗi.
-List<String> _check(WidgetTester tester, String screen, {required double textScale}) {
-  final problems = <String>[];
+/// Từ bị bẻ làm hai dòng (vd. "Car / b"). Chỗ được ngắt: khoảng trắng, gạch nối, gạch chéo, dấu chấm.
+List<String> _brokenWords(WidgetTester tester) {
+  final broken = <String>[];
+  for (final e in find.byType(RichText).evaluate()) {
+    final paragraph = e.renderObject! as RenderParagraph;
+    // Địa chỉ thư không có chỗ ngắt tự nhiên, được phép ngắt bất kỳ đâu.
+    final text = paragraph.text.toPlainText().replaceAllMapped(RegExp(r'\S+@\S+'), (m) => ' ' * m[0]!.length);
+    for (final word in RegExp(r'[^\s\-–—/.]{2,}').allMatches(text)) {
+      final boxes = paragraph.getBoxesForSelection(TextSelection(baseOffset: word.start, extentOffset: word.end));
+      if (boxes.length < 2) continue;
+      final centers = [for (final b in boxes) (b.top + b.bottom) / 2];
+      if (centers.reduce(math.max) - centers.reduce(math.min) > (boxes.first.bottom - boxes.first.top) / 2) {
+        broken.add(word.group(0)!);
+      }
+    }
+  }
+  return broken;
+}
+
+/// Chữ trên thanh tiêu đề không đủ chỗ (bị cắt "…" hay xuống dòng).
+List<String> _cutTitles(WidgetTester tester) => [
+  for (final e in find.descendant(of: find.byType(AppBar), matching: find.byType(RichText)).evaluate())
+    if (e.renderObject case final RenderParagraph p
+        when p.text.toPlainText().runes.length > 1 && p.getMaxIntrinsicWidth(double.infinity) > p.size.width + 0.5)
+      p.text.toPlainText(),
+];
+
+/// Kiểm màn đang hiện; thêm lỗi vào [problems].
+Future<void> _check(
+  WidgetTester tester,
+  String screen,
+  List<String> problems, {
+  required double textScale,
+  required bool a11y,
+}) async {
   final error = tester.takeException();
   if (error != null) problems.add('$screen: $error');
+  final broken = _brokenWords(tester);
+  if (broken.isNotEmpty) problems.add('$screen: bẻ giữa từ ${broken.join(' | ')}');
+  if (textScale <= 1) {
+    final cut = _cutTitles(tester);
+    if (cut.isNotEmpty) problems.add('$screen: tiêu đề bị cắt ${cut.join(' | ')}');
+  }
   if (textScale >= 2) {
     final wrapped = _wrappedLabels(tester);
     if (wrapped.isNotEmpty) problems.add('$screen: nhãn xuống dòng ${wrapped.join(' | ')}');
   }
   final filled = _filledButtons(tester);
   if (filled.length > 1) problems.add('$screen: ${filled.length} nút Filled (${filled.join(' | ')})');
-  return problems;
+  final saves = find.descendant(of: find.byWidgetPredicate((w) => w is ButtonStyleButton), matching: find.text('Lưu'));
+  if (saves.evaluate().length > 1) problems.add('$screen: ${saves.evaluate().length} nút "Lưu"');
+  if (a11y) {
+    final handle = tester.ensureSemantics();
+    for (final g in [A11yGuideline.androidTapTarget, A11yGuideline.labeledTapTarget]) {
+      final result = await g.guideline.evaluate(tester);
+      if (!result.passed) problems.add('$screen: ${g.name}: ${result.reason}');
+    }
+    handle.dispose();
+  }
 }
 
 void main() {
@@ -248,6 +299,9 @@ void main() {
           tester.platformDispatcher.platformBrightnessTestValue = brightness;
           addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
           final problems = <String>[];
+          // Hướng dẫn trợ năng kiểm ở khung thật, chữ 100%.
+          final a11y = textScale <= 1 && height <= 800;
+          Future<void> check(String screen) => _check(tester, screen, problems, textScale: textScale, a11y: a11y);
 
           for (final drive in const [false, true]) {
             final seeded = await _seeded(drive: drive);
@@ -259,7 +313,7 @@ void main() {
               for (final tab in _tabs) {
                 await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
                 await tester.pumpAndSettle();
-                problems.addAll(_check(tester, 'tab $tab', textScale: textScale));
+                await check('tab $tab');
               }
             }
             final routes = drive ? [AppRoutes.backup, AppRoutes.backupDriveCreate] : _routes(seeded.product.id);
@@ -268,7 +322,7 @@ void main() {
               await tester.pumpAndSettle();
               unawaited(router.push(route));
               await tester.pumpAndSettle();
-              problems.addAll(_check(tester, drive ? '$route (Drive)' : route, textScale: textScale));
+              await check(drive ? '$route (Drive)' : route);
             }
             if (!drive) {
               for (final MapEntry(:key, :value) in _pushed().entries) {
@@ -276,7 +330,7 @@ void main() {
                   wrapApp(seeded.state, value(seeded), brightness: brightness, textScale: textScale),
                 );
                 await tester.pumpAndSettle();
-                problems.addAll(_check(tester, key, textScale: textScale));
+                await check(key);
               }
             }
             await tester.pumpWidget(const SizedBox.shrink());

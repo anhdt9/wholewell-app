@@ -50,18 +50,10 @@ class EnergyArcGauge extends StatelessWidget {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${safeConsumed.round()}',
-              style: tabularNumberStyle(
-                t.headlineMedium?.copyWith(fontSize: 28, fontWeight: FontWeight.w600, height: 1.1, color: cs.onSurface),
-              ),
-            ),
-            const SizedBox(height: 2),
+            Text('${safeConsumed.round()}', style: tabularNumberStyle(t.headlineSmall)),
             Text(
               safeTarget > 0 ? '/ ${safeTarget.round()} kcal' : 'kcal',
-              style: tabularNumberStyle(
-                t.bodySmall?.copyWith(fontSize: 13, fontWeight: FontWeight.w500, color: cs.onSurfaceVariant),
-              ),
+              style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             ),
           ],
         );
@@ -110,7 +102,7 @@ class EnergyArcGauge extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Symbols.warning, size: 14, color: ww.onWarningContainer),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 l10n.energyOverTarget(overKcal),
                 style: tabularNumberStyle(t.bodySmall?.copyWith(color: ww.onWarningContainer)),

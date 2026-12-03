@@ -1177,30 +1177,6 @@ abstract class AppLocalizations {
   /// **'Xóa'**
   String get deleteAction;
 
-  /// Nhật ký: hộp thoại xóa khi vuốt.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xóa {item}?'**
-  String diaryDeleteTitle(String item);
-
-  /// Nhật ký: hộp thoại xóa khi vuốt.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mục {item} này sẽ bị xóa khỏi nhật ký.'**
-  String diaryDeleteBody(String item);
-
-  /// Nhật ký: tên mục khi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'lần uống bổ sung'**
-  String get diaryItemDose;
-
-  /// Nhật ký: tên mục khi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'buổi tập'**
-  String get diaryItemWorkout;
-
   /// Tên bữa.
   ///
   /// In vi, this message translates to:
@@ -1542,12 +1518,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đường tổng: {grams} g'**
   String previewTotalSugar(String grams);
-
-  /// Sửa món: hỏi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xóa “{name}” khỏi nhật ký?'**
-  String editDeleteTitle(String name);
 
   /// Sửa món: đã xóa.
   ///
@@ -2893,12 +2863,6 @@ abstract class AppLocalizations {
   /// **'Đơn vị'**
   String get unitFieldLabel;
 
-  /// Sửa dòng: gợi ý ô đơn vị.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chọn'**
-  String get unitHint;
-
   /// Sửa dòng: ô dạng hợp chất.
   ///
   /// In vi, this message translates to:
@@ -3151,12 +3115,6 @@ abstract class AppLocalizations {
   /// **'Nhập lượng nước từ 1 đến 5.000 ml.'**
   String get waterInvalid;
 
-  /// Sửa lần uống nước: hỏi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xóa lần uống {ml} ml khỏi nhật ký?'**
-  String waterDeleteConfirm(String ml);
-
   /// Nút xóa một mục khỏi nhật ký.
   ///
   /// In vi, this message translates to:
@@ -3174,18 +3132,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Sửa buổi tập'**
   String get workoutEditTitle;
-
-  /// Sửa buổi tập: hỏi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xóa buổi tập?'**
-  String get workoutDeleteTitle;
-
-  /// Sửa buổi tập: hỏi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'Buổi tập này sẽ bị xóa khỏi nhật ký.'**
-  String get workoutDeleteBody;
 
   /// Thêm buổi tập: ô tìm.
   ///
@@ -4255,12 +4201,6 @@ abstract class AppLocalizations {
   /// **'Khuyến nghị'**
   String get todayMacroRangeHeader;
 
-  /// Hôm nay: tên và phần trăm đa lượng.
-  ///
-  /// In vi, this message translates to:
-  /// **'{name} {pct}'**
-  String todayMacroValue(String name, String pct);
-
   /// Hôm nay: nhãn trợ năng của thanh đa lượng.
   ///
   /// In vi, this message translates to:
@@ -4344,21 +4284,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)'**
   String get todayUlScopeSynthetic;
-
-  /// Hôm nay: một chất vượt giới hạn.
-  ///
-  /// In vi, this message translates to:
-  /// **'{name}: {amount} / {ul} {unit}{average}, {scope} · Vượt {excess} ({pct}%).'**
-  String todayUlLine(
-    String name,
-    String amount,
-    String ul,
-    String unit,
-    String average,
-    String scope,
-    String excess,
-    int pct,
-  );
 
   /// Hôm nay: cờ tính theo trung bình nhiều ngày (có dấu cách đầu).
   ///
@@ -4942,12 +4867,6 @@ abstract class AppLocalizations {
   /// **'Năng lượng {consumed} trên {target} kilocalo, hơn mục tiêu {over} kilocalo'**
   String energyGaugeLabelOver(int consumed, int target, int over);
 
-  /// Hôm nay: tên nhóm và phần trăm năng lượng.
-  ///
-  /// In vi, this message translates to:
-  /// **'{name} {pct}%'**
-  String todayMacroLine(String name, int pct);
-
   /// Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng.
   ///
   /// In vi, this message translates to:
@@ -4965,12 +4884,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'bữa {meal} {grams} g'**
   String todaySugarMealItem(String meal, String grams);
-
-  /// Màn chính: tiêu đề Hôm nay khi đang xem ngày khác (trình đọc màn hình).
-  ///
-  /// In vi, this message translates to:
-  /// **'Về ngày hôm nay'**
-  String get todayBackToToday;
 
   /// Tên chất đường bổ sung trong thành phần sản phẩm bổ sung (không thuộc gói dữ liệu).
   ///

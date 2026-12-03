@@ -97,7 +97,7 @@ class _PendingDriveDeleteCardState extends State<PendingDriveDeleteCard> {
         TextButton(
           onPressed: _busy ? null : _retry,
           child: _busy
-              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const ButtonSpinner()
               : Text(wrongAccount ? l10n.pendingDeleteSignInAgain : l10n.pendingDeleteSignIn),
         ),
       ],

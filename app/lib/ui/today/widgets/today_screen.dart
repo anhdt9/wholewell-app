@@ -867,7 +867,8 @@ class _MacroTable extends StatelessWidget {
         child: Table(
           defaultVerticalAlignment: TableCellVerticalAlignment.middle,
           columnWidths: const {
-            0: FlexColumnWidth(),
+            // Cột tên giãn khi thừa chỗ, không bị ép hẹp hơn tên: thiếu chỗ thì cột trạng thái xuống dòng giữa các từ.
+            0: IntrinsicColumnWidth(flex: 1),
             1: IntrinsicColumnWidth(),
             2: IntrinsicColumnWidth(),
             3: IntrinsicColumnWidth(),
@@ -1026,7 +1027,7 @@ class _TwoSegmentLegend extends StatelessWidget {
               height: 8,
               decoration: BoxDecoration(color: ww.foodSource, shape: BoxShape.circle),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.sm),
             Text(l10n.todayLegendFood, style: t.bodySmall),
           ],
         ),
@@ -1038,7 +1039,7 @@ class _TwoSegmentLegend extends StatelessWidget {
               height: 8,
               decoration: BoxDecoration(color: ww.supplementSource, shape: BoxShape.circle),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.sm),
             Text(l10n.todayLegendSupplement, style: t.bodySmall),
           ],
         ),

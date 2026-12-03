@@ -801,32 +801,6 @@
   "@deleteAction": {
     "description": "Nút xóa chung."
   },
-  "diaryDeleteTitle": "Xóa {item}?",
-  "@diaryDeleteTitle": {
-    "description": "Nhật ký: hộp thoại xóa khi vuốt.",
-    "placeholders": {
-      "item": {
-        "type": "String"
-      }
-    }
-  },
-  "diaryDeleteBody": "Mục {item} này sẽ bị xóa khỏi nhật ký.",
-  "@diaryDeleteBody": {
-    "description": "Nhật ký: hộp thoại xóa khi vuốt.",
-    "placeholders": {
-      "item": {
-        "type": "String"
-      }
-    }
-  },
-  "diaryItemDose": "lần uống bổ sung",
-  "@diaryItemDose": {
-    "description": "Nhật ký: tên mục khi xóa."
-  },
-  "diaryItemWorkout": "buổi tập",
-  "@diaryItemWorkout": {
-    "description": "Nhật ký: tên mục khi xóa."
-  },
   "mealBreakfast": "Bữa sáng",
   "@mealBreakfast": {
     "description": "Tên bữa."
@@ -1175,15 +1149,6 @@
     "description": "Khẩu phần: đường tổng.",
     "placeholders": {
       "grams": {
-        "type": "String"
-      }
-    }
-  },
-  "editDeleteTitle": "Xóa “{name}” khỏi nhật ký?",
-  "@editDeleteTitle": {
-    "description": "Sửa món: hỏi xóa.",
-    "placeholders": {
-      "name": {
         "type": "String"
       }
     }
@@ -2339,10 +2304,6 @@
   "@unitFieldLabel": {
     "description": "Sửa dòng: ô đơn vị."
   },
-  "unitHint": "Chọn",
-  "@unitHint": {
-    "description": "Sửa dòng: gợi ý ô đơn vị."
-  },
   "formOnLabel": "Dạng trên nhãn",
   "@formOnLabel": {
     "description": "Sửa dòng: ô dạng hợp chất."
@@ -2529,15 +2490,6 @@
   "@waterInvalid": {
     "description": "Ghi nước: lỗi lượng."
   },
-  "waterDeleteConfirm": "Xóa lần uống {ml} ml khỏi nhật ký?",
-  "@waterDeleteConfirm": {
-    "description": "Sửa lần uống nước: hỏi xóa.",
-    "placeholders": {
-      "ml": {
-        "type": "String"
-      }
-    }
-  },
   "removeFromDiary": "Xóa khỏi nhật ký",
   "@removeFromDiary": {
     "description": "Nút xóa một mục khỏi nhật ký."
@@ -2549,14 +2501,6 @@
   "workoutEditTitle": "Sửa buổi tập",
   "@workoutEditTitle": {
     "description": "Sửa buổi tập: tiêu đề."
-  },
-  "workoutDeleteTitle": "Xóa buổi tập?",
-  "@workoutDeleteTitle": {
-    "description": "Sửa buổi tập: hỏi xóa."
-  },
-  "workoutDeleteBody": "Buổi tập này sẽ bị xóa khỏi nhật ký.",
-  "@workoutDeleteBody": {
-    "description": "Sửa buổi tập: hỏi xóa."
   },
   "workoutSearch": "Tìm hoạt động",
   "@workoutSearch": {
@@ -3659,18 +3603,6 @@
   "@todayMacroRangeHeader": {
     "description": "Hôm nay: tiêu đề cột khoảng khuyến nghị đạm, béo, carb."
   },
-  "todayMacroValue": "{name} {pct}",
-  "@todayMacroValue": {
-    "description": "Hôm nay: tên và phần trăm đa lượng.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "String"
-      }
-    }
-  },
   "todayMacroSemantics": "{name} {pct}, khoảng khuyến nghị {min} đến {max}%, {note}",
   "@todayMacroSemantics": {
     "description": "Hôm nay: nhãn trợ năng của thanh đa lượng.",
@@ -3788,36 +3720,6 @@
   "todayUlScopeSynthetic": "chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)",
   "@todayUlScopeSynthetic": {
     "description": "Hôm nay: phạm vi giới hạn dạng tổng hợp."
-  },
-  "todayUlLine": "{name}: {amount} / {ul} {unit}{average}, {scope} · Vượt {excess} ({pct}%).",
-  "@todayUlLine": {
-    "description": "Hôm nay: một chất vượt giới hạn.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      },
-      "ul": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      },
-      "average": {
-        "type": "String"
-      },
-      "scope": {
-        "type": "String"
-      },
-      "excess": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      }
-    }
   },
   "todayUlAverage": " (trung bình {days} ngày)",
   "@todayUlAverage": {
@@ -4355,18 +4257,6 @@
       }
     }
   },
-  "todayMacroLine": "{name} {pct}%",
-  "@todayMacroLine": {
-    "description": "Hôm nay: tên nhóm và phần trăm năng lượng.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
   "todayMacroBarSemantics": "Năng lượng đến từ: đạm {protein}%, béo {fat}%, carb {carb}%",
   "@todayMacroBarSemantics": {
     "description": "Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng.",
@@ -4405,10 +4295,6 @@
         "type": "String"
       }
     }
-  },
-  "todayBackToToday": "Về ngày hôm nay",
-  "@todayBackToToday": {
-    "description": "Màn chính: tiêu đề Hôm nay khi đang xem ngày khác (trình đọc màn hình)."
   },
   "addedSugarName": "Đường bổ sung",
   "@addedSugarName": {

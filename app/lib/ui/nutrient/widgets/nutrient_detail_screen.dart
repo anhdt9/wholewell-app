@@ -186,10 +186,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Icon(Symbols.info, size: 16, color: cs.onSurfaceVariant),
-                  ),
+                  Icon(Symbols.info, size: 16, color: cs.onSurfaceVariant),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
@@ -422,7 +419,7 @@ class _SourceDotLabel extends StatelessWidget {
           height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpacing.sm),
         Flexible(child: Text(text, style: tabularNumberStyle(t.bodySmall))),
       ],
     );
@@ -573,7 +570,7 @@ class _DashedLegendItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(width: 14, height: 2, color: color),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpacing.sm),
         Flexible(child: Text(text, style: tabularNumberStyle(t.bodySmall))),
       ],
     );

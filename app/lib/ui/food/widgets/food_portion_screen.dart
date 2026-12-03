@@ -224,15 +224,15 @@ class _NutritionPreviewCard extends StatelessWidget {
                 style: tabularNumberStyle(t.bodyMedium),
               ),
               if (p.fiber > 0) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.xs),
                 Text(l10n.previewFiber(fmt(p.fiber)), style: tabularNumberStyle(t.bodyMedium)),
               ],
               if (p.sugarKnown) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.xs),
                 Text(l10n.previewAddedSugar(fmt(p.addedSugar)), style: tabularNumberStyle(t.bodyMedium)),
               ],
               if (totalSugar != null && (!p.sugarKnown || (totalSugar - p.addedSugar).abs() > 0.05)) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.previewTotalSugar(fmt(totalSugar)),
                   style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),

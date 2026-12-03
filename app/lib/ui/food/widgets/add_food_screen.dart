@@ -398,13 +398,13 @@ class _LazyList extends StatelessWidget {
   );
 }
 
-/// Đang tìm quá 200 ms: vòng quay mảnh dưới ô tìm.
+/// Đang tìm quá 200 ms: vòng quay dưới ô tìm.
 class _SearchSpinner extends StatelessWidget {
   const _SearchSpinner();
 
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.only(top: AppSpacing.md),
-    child: Center(child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+    child: Center(child: CircularProgressIndicator()),
   );
 }

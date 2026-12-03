@@ -246,7 +246,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-        SizedBox(width: 48, height: 48, child: today.showAlertsBell ? TodayAlertsBell(viewModel: today) : null),
+        SizedBox.square(
+          dimension: kMinInteractiveDimension,
+          child: today.showAlertsBell ? TodayAlertsBell(viewModel: today) : null,
+        ),
         const SizedBox(width: AppSpacing.xs),
       ],
     );

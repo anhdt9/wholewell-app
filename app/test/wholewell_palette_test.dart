@@ -66,6 +66,20 @@ void main() {
         reason: 'số vượt trên nền cảnh báo',
       );
       expect(contrastRatio(ww.onWarning, ww.warning), greaterThanOrEqualTo(4.5), reason: 'chữ trên huy hiệu cảnh báo');
+      // Các cặp còn lại của bảng màu trong thiết kế: chữ đạt 4,5:1, đồ họa (mũi tên, vạch, thanh trên đường ray) 3:1.
+      for (final (name, color) in [
+        ('chính', cs.primary),
+        ('bổ sung', ww.supplementSource),
+        ('béo', ww.macroFat),
+        ('trong khoảng', ww.inRange),
+        ('cảnh báo', ww.warning),
+        ('xóa, vượt', cs.error),
+      ]) {
+        expect(contrastRatio(color, cs.surface), greaterThanOrEqualTo(4.5), reason: '$name trên nền');
+        expect(contrastRatio(color, cs.surfaceContainerHighest), greaterThanOrEqualTo(3), reason: '$name trên ray');
+      }
+      expect(contrastRatio(cs.onSecondaryContainer, cs.secondaryContainer), greaterThanOrEqualTo(4.5));
+      expect(contrastRatio(ww.onWarningContainer, ww.warningContainer), greaterThanOrEqualTo(4.5));
     });
   }
 

@@ -86,12 +86,7 @@ class _DriveConsentScreenState extends State<DriveConsentScreen> {
             ),
           FilledButton(
             onPressed: _agreed && !_busy ? _continue : null,
-            child: _busy
-                ? SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, semanticsLabel: l10n.driveConnecting),
-                  )
-                : Text(l10n.driveContinue),
+            child: _busy ? ButtonSpinner(semanticsLabel: l10n.driveConnecting) : Text(l10n.driveContinue),
           ),
         ],
       ),
