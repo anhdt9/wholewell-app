@@ -104,6 +104,7 @@ class _EditIngredientSheetState extends State<EditIngredientSheet> {
                   for (final warning in [
                     if (widget.initial.needsCheck) l10n.editLineNotOnImage,
                     if (widget.initial.groupsDiffer) l10n.editLineGroupsDiffer,
+                    if (widget.viewModel.hasDuplicate(widget.initial)) l10n.editLineDuplicateNutrient,
                     if (widget.initial.ambiguousAmount) l10n.editLineAmbiguousNumber,
                   ]) ...[
                     Container(
@@ -329,6 +330,8 @@ class _EditIngredientSheetState extends State<EditIngredientSheet> {
         isCompound: _isCompound,
         origin: widget.initial.origin,
         confirmed: true,
+        // Người dùng đã xem câu cảnh báo dòng trùng trong bảng này và xác nhận riêng dòng.
+        duplicateReviewed: true,
         // Lượng axit folic kèm dòng folate chỉ còn đúng khi chất, đơn vị và lượng không đổi.
         folicAcidUg:
             !_isFree &&
