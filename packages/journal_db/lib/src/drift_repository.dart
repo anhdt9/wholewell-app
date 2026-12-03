@@ -1597,38 +1597,77 @@ class DriftJournalRepository implements JournalRepository {
   });
 
   @override
-  Future<Map<String, Object?>> exportReadableJson() => _guard(() async {
-    const tables = <String, String>{
-      'meta': 'SELECT * FROM meta',
-      'consents': 'SELECT * FROM consents ORDER BY id',
-      'profile': 'SELECT * FROM profile ORDER BY id',
-      'settings': 'SELECT * FROM settings ORDER BY id',
-      'products': 'SELECT * FROM products ORDER BY id',
-      'ingredients': 'SELECT * FROM ingredients ORDER BY id',
-      'boxes': 'SELECT * FROM boxes ORDER BY id',
-      'schedules': 'SELECT * FROM schedules ORDER BY id',
-      'dose_entries': 'SELECT * FROM dose_entries ORDER BY id',
-      'dose_occurrences': 'SELECT * FROM dose_occurrences ORDER BY schedule_id, day',
-      'dose_box_deductions': 'SELECT * FROM dose_box_deductions ORDER BY dose_entry_id, box_id',
-      'food_entries': 'SELECT * FROM food_entries ORDER BY id',
-      'custom_foods': 'SELECT * FROM custom_foods ORDER BY id',
-      'custom_food_lines': 'SELECT * FROM custom_food_lines ORDER BY custom_food_id, nutrient_id',
-      'intake_lines': 'SELECT * FROM intake_lines ORDER BY id',
-      'water_entries': 'SELECT * FROM water_entries ORDER BY id',
-      'workout_entries': 'SELECT * FROM workout_entries ORDER BY id',
-      'ui_state': 'SELECT * FROM ui_state ORDER BY key',
-    };
-    final data = <String, Object?>{};
-    for (final entry in tables.entries) {
-      data[entry.key] = await _select(entry.value);
-    }
-    return <String, Object?>{
+  Future<Map<String, Object?>> exportReadableJson() async =>
+      jsonDecode((await readableJsonChunks().toList()).join()) as Map<String, Object?>;
+
+  /// Bảng xuất theo thứ tự. Thứ tự sắp `null`: bảng có khóa `id` số nguyên, đọc từng phần theo `id`; còn lại là bảng
+  /// nhỏ, đọc một lần.
+  static const _readableTables = <(String, String?)>[
+    ('meta', null),
+    ('consents', null),
+    ('profile', null),
+    ('settings', null),
+    ('products', null),
+    ('ingredients', null),
+    ('boxes', null),
+    ('schedules', null),
+    ('dose_entries', null),
+    ('dose_occurrences', 'schedule_id, day'),
+    ('dose_box_deductions', 'dose_entry_id, box_id'),
+    ('food_entries', null),
+    ('custom_foods', null),
+    ('custom_food_lines', 'custom_food_id, nutrient_id'),
+    ('intake_lines', null),
+    ('water_entries', null),
+    ('workout_entries', null),
+    ('ui_state', 'key'),
+  ];
+
+  /// Số dòng mỗi lần đọc khi xuất: giữ bộ nhớ và thời gian mỗi khúc nhỏ.
+  static const readableChunkRows = 2000;
+
+  @override
+  Stream<String> readableJsonChunks() async* {
+    final head = jsonEncode({
       'app': 'WholeWell',
       'schemaVersion': currentSchemaVersion,
       'exportedAt': _now().toUtc().toIso8601String(),
-      'tables': data,
-    };
-  });
+    });
+    yield '${head.substring(0, head.length - 1)},"tables":{';
+    for (var t = 0; t < _readableTables.length; t++) {
+      final (name, order) = _readableTables[t];
+      yield '${t == 0 ? '' : ','}\n${jsonEncode(name)}:[';
+      var first = true;
+      String rowsJson(List<Map<String, Object?>> rows) {
+        final b = StringBuffer();
+        for (final r in rows) {
+          b
+            ..write(first ? '\n' : ',\n')
+            ..write(jsonEncode(r));
+          first = false;
+        }
+        return b.toString();
+      }
+
+      if (order != null) {
+        yield rowsJson(await _guard(() => _select('SELECT * FROM $name ORDER BY $order')));
+      } else {
+        var last = -1;
+        while (true) {
+          final after = last;
+          final rows = await _guard(
+            () => _select('SELECT * FROM $name WHERE id > ? ORDER BY id LIMIT ?', [after, readableChunkRows]),
+          );
+          if (rows.isEmpty) break;
+          yield rowsJson(rows);
+          last = rows.last['id']! as int;
+          if (rows.length < readableChunkRows) break;
+        }
+      }
+      yield '\n]';
+    }
+    yield '\n}}\n';
+  }
 
   @override
   Future<void> close() async {

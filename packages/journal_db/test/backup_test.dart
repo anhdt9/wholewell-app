@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:health_engine/health_engine.dart';
@@ -301,6 +302,32 @@ void main() {
       final memJson = await memRepo.exportReadableJson();
       expect(memJson['app'], 'WholeWell');
       expect(memJson['watersCount'], 1);
+    });
+
+    test('readableJsonChunks: bảng lớn đọc theo nhiều khúc, ghép lại đủ dòng, đúng thứ tự (rà tải 2 năm)', () async {
+      final dir = tempDir();
+      final opener = testOpener(dir, FakeSecureKeyStore());
+      final repo = await createdRepo(opener);
+      const n = DriftJournalRepository.readableChunkRows * 2 + 5;
+      await repo.transaction(() async {
+        for (var i = 0; i < n; i++) {
+          await repo.addWater(testNow().subtract(Duration(minutes: i)), 100.0 + i);
+        }
+      });
+      await repo.setUiState('k', 'v');
+
+      final chunks = await repo.readableJsonChunks().toList();
+      // Mỗi khúc chỉ chứa tối đa một phần bảng, không phải cả bản xuất.
+      final waterChunks = chunks.where((c) => c.contains('"ml":')).toList();
+      expect(waterChunks.length, 3);
+      final json = jsonDecode(chunks.join()) as Map<String, Object?>;
+      expect(json['app'], 'WholeWell');
+      final tables = json['tables']! as Map<String, Object?>;
+      final water = (tables['water_entries']! as List).cast<Map<String, Object?>>();
+      expect(water.length, n);
+      expect([for (final w in water) w['id']! as int], [for (var i = 1; i <= n; i++) i]);
+      expect((tables['ui_state']! as List).length, greaterThanOrEqualTo(1));
+      expect(await repo.exportReadableJson(), containsPair('tables', isA<Map<String, Object?>>()));
     });
 
     test('Nhánh B khôi phục bản schema v1 tự nâng cấp lên v3 và bảo toàn dữ liệu', () async {

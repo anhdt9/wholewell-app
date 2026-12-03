@@ -172,13 +172,14 @@ class JournalBackupRepository implements BackupRepository {
   Future<Result<String?>> exportReadableJson() => _guard(() async {
     final j = _db.journal;
     if (j == null) return null;
-    final encoded = const JsonEncoder.withIndent('  ').convert(await j.exportReadableJson());
     final n = clock.now();
     String p(int v) => v.toString().padLeft(2, '0');
-    return _files.saveFile(
+    // Ghi dần từng khúc ra tệp (rà tải 2 năm, 03/12/2026): gom cả bản xuất trong bộ nhớ làm treo giao diện vài giây và
+    // hết bộ nhớ khi nhật ký nhiều năm.
+    return _files.saveStream(
       suggestedName: 'wholewell-export-${n.year}${p(n.month)}${p(n.day)}.json',
       mimeType: 'application/json',
-      bytes: Uint8List.fromList(utf8.encode(encoded)),
+      content: j.readableJsonChunks().transform(utf8.encoder),
     );
   });
 
