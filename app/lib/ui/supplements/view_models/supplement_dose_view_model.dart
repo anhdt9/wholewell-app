@@ -41,6 +41,21 @@ class OneOffLine {
   bool iu = false;
   OneOffVitEForm eForm = OneOffVitEForm.unknown;
   bool vitAPreformed = true;
+
+  // Dòng đã lưu khi mở để sửa, và các ô như lúc mở (rà soát logic 03/12/2026, mục 1): ô hiện số đã làm tròn, nên
+  // dòng chưa đổi thì ghi lại đúng dòng cũ thay vì đọc ngược số trên ô.
+  IntakeLine? _original;
+  String _originalText = '';
+  bool _originalIu = false;
+  OneOffVitEForm _originalEForm = OneOffVitEForm.unknown;
+  bool _originalVitAPreformed = true;
+
+  bool get _unchanged =>
+      _original != null &&
+      amountText == _originalText &&
+      iu == _originalIu &&
+      eForm == _originalEForm &&
+      vitAPreformed == _originalVitAPreformed;
 }
 
 enum DoseInputError { servingsInvalid, noLines }
@@ -62,6 +77,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
     final at = d?.at ?? clock.now();
     _minutes = at.hour * 60 + at.minute;
     _servingsText = d == null ? '1' : fmt(d.servings);
+    _initialServingsText = _servingsText;
     _oneOff = d != null && d.productId == null;
     if (d != null && d.productId == null) _lines.addAll(_linesFromDose(d));
     _catalog = supplements.watchCatalog(notifyListeners);
@@ -92,6 +108,13 @@ class SupplementDoseViewModel extends ChangeNotifier {
   CacheHandle<ProductDetail?>? _product;
   late int _minutes;
   late String _servingsText;
+  late final String _initialServingsText;
+
+  /// Dòng chất của lần đang sửa mà màn không hiện (chất không còn trong gói, dòng không gắn chất): ghi lại nguyên.
+  final _keptLines = <IntakeLine>[];
+
+  /// Bản chụp lần uống ngay trước lần lưu gần nhất khi sửa (Hoàn tác sau khi sửa).
+  DoseSnapshot? _editSnapshot;
   late bool _oneOff;
   final _lines = <OneOffLine>[];
   Timer? _previewTimer;
@@ -247,10 +270,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
   /// Dòng chất của lần uống theo ô nhập hiện tại; null khi chưa đủ thông tin (chưa chọn sản phẩm, số khẩu phần sai).
   List<IntakeLine>? _currentLines(String servingsText) {
     final p = product;
-    if (p != null) {
-      final servings = _parse(servingsText);
-      return servings == null ? null : doseLinesFromIngredients(pack, p.ingredients, servings);
-    }
+    if (p != null) return _productDose(p, servingsText)?.lines;
     if (!_oneOff) return null;
     final lines = _oneOffIntakeLines();
     return lines.isEmpty ? null : lines;
@@ -288,11 +308,27 @@ class SupplementDoseViewModel extends ChangeNotifier {
     return v == null || !v.isFinite || v <= 0 ? null : v;
   }
 
+  /// Khẩu phần và dòng chất của lần uống theo sản phẩm [p]. Sửa mà không đổi sản phẩm và số khẩu phần thì giữ đúng
+  /// khẩu phần và dòng chất đã lưu (ô hiện số làm tròn; thành phần có thể đã sửa sau lần uống), rà soát logic mục 1.
+  ({double servings, List<IntakeLine> lines})? _productDose(ProductDetail p, String servingsText) {
+    final ex = existing;
+    if (ex != null && ex.productId == p.product.id && servingsText.trim() == _initialServingsText) {
+      return (servings: ex.servings, lines: ex.lines);
+    }
+    final servings = _parse(servingsText);
+    return servings == null
+        ? null
+        : (servings: servings, lines: doseLinesFromIngredients(pack, p.ingredients, servings));
+  }
+
   List<OneOffLine> _linesFromDose(DoseEntry d) {
     final out = <OneOffLine>[];
     for (final line in d.lines) {
       final id = line.nutrientId;
-      if (id == null || !pack.nutrients.containsKey(id)) continue;
+      if (id == null || !pack.nutrients.containsKey(id)) {
+        _keptLines.add(line);
+        continue;
+      }
       final amount = line.labelAmount ?? line.amounts[id];
       out.add(
         OneOffLine(id)
@@ -310,6 +346,12 @@ class SupplementDoseViewModel extends ChangeNotifier {
           }
           ..vitAPreformed = line.form != NutrientForm.betaCarotene,
       );
+      final l = out.last.._original = line;
+      l
+        .._originalText = l.amountText
+        .._originalIu = l.iu
+        .._originalEForm = l.eForm
+        .._originalVitAPreformed = l.vitAPreformed;
     }
     return out;
   }
@@ -317,6 +359,10 @@ class SupplementDoseViewModel extends ChangeNotifier {
   List<IntakeLine> _oneOffIntakeLines() {
     final out = <IntakeLine>[];
     for (final l in _lines) {
+      if (l._unchanged) {
+        out.add(l._original!);
+        continue;
+      }
       final amount = _parse(l.amountText);
       if (amount == null) continue;
       final unit = l.iu
@@ -343,6 +389,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
       );
       if (line != null) out.add(line);
     }
+    if (out.isNotEmpty) out.addAll(_keptLines);
     return out;
   }
 
@@ -357,10 +404,12 @@ class SupplementDoseViewModel extends ChangeNotifier {
     if (error != null) return Result.error(FormatException(error.name));
     final at = _at;
     final p = product;
-    final servings = p == null ? 1.0 : _parse(input.servingsText)!;
+    final dose = p == null ? null : _productDose(p, input.servingsText)!;
+    final servings = dose?.servings ?? 1.0;
     final name = p?.product.name ?? (input.name.trim().isEmpty ? 'Bổ sung' : input.name.trim());
-    final lines = p == null ? _oneOffIntakeLines() : doseLinesFromIngredients(pack, p.ingredients, servings);
+    final lines = dose?.lines ?? _oneOffIntakeLines();
     final ex = existing;
+    if (ex != null) _editSnapshot = await _journalDay.doseSnapshot(ex.id);
     return ex == null
         ? _doses.recordDose(
             productId: p?.product.id,
@@ -387,6 +436,15 @@ class SupplementDoseViewModel extends ChangeNotifier {
   VoidCallback undoFor(int doseId) {
     final journalDay = _journalDay;
     return () => journalDay.deleteDose(doseId);
+  }
+
+  /// Hoàn tác lần sửa vừa lưu: trả lần uống về đúng như trước khi sửa (giờ, dòng chất, lần theo lịch, phần trừ từng
+  /// hộp), không xóa (rà soát logic 03/12/2026, mục 2). null khi chưa chụp được: không có Hoàn tác.
+  VoidCallback? undoEdit() {
+    final snapshot = _editSnapshot;
+    if (snapshot == null) return null;
+    final journalDay = _journalDay;
+    return () => unawaited(journalDay.restoreDose(snapshot));
   }
 
   @override

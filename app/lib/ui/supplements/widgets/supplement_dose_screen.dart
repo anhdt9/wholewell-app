@@ -98,14 +98,20 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
       return;
     }
 
-    unawaited(HapticFeedback.lightImpact());
     final feedback = (outcome as DoseLogged).feedback;
+    if (feedback.failed) {
+      // Chưa lưu (nhật ký, kho giữ nguyên): ở lại màn, giữ nội dung để thử lại (rà soát logic 03/12/2026, mục 5).
+      AppFeedback.showSnack(context, feedbackSummaryText(l10n, feedback.summary));
+      return;
+    }
+    unawaited(HapticFeedback.lightImpact());
     final navigator = Navigator.of(context);
     final router = GoRouter.maybeOf(context);
     final rootCtx = navigator.context;
     final pack = vm.pack;
     final doseId = feedback.savedDoseId;
-    final undo = doseId == null ? null : vm.undoFor(doseId);
+    // Sửa: Hoàn tác trả lần uống về như trước khi sửa; ghi mới: Hoàn tác xóa lần vừa ghi.
+    final undo = vm.isEditing ? vm.undoEdit() : (doseId == null ? null : vm.undoFor(doseId));
     final product = vm.product?.product;
     navigator.pop();
     if (!rootCtx.mounted) return;
@@ -164,8 +170,13 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
       return;
     }
 
-    unawaited(HapticFeedback.lightImpact());
     final feedback = (outcome as DoseLogged).feedback;
+    if (feedback.failed) {
+      // Chưa lưu: ở lại bước chọn sản phẩm để thử lại.
+      AppFeedback.showSnack(context, feedbackSummaryText(l10n, feedback.summary));
+      return;
+    }
+    unawaited(HapticFeedback.lightImpact());
     final navigator = Navigator.of(context);
     final router = GoRouter.maybeOf(context);
     final rootCtx = navigator.context;
