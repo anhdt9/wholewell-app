@@ -1300,7 +1300,7 @@ abstract class AppLocalizations {
   /// Nhật ký: hướng dẫn.
   ///
   /// In vi, this message translates to:
-  /// **'Chạm vào mục để sửa; vuốt sang bên để xóa bổ sung hoặc buổi tập.'**
+  /// **'Chạm vào mục để sửa; vuốt sang bên để xóa.'**
   String get diaryHint;
 
   /// Ghi món: tiêu đề (hôm nay).
@@ -4479,6 +4479,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{day}/{month}'**
   String shortDayOther(int day, int month);
+
+  /// Ngày ngắn: ngày của năm khác năm nay (rà tải 2 năm: không để 4/12/2024 trông như 4/12 năm nay).
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}/{month}/{year}'**
+  String shortDayOtherYear(int day, int month, String year);
 
   /// Bảng Ghi: tiêu đề (ngày đang xem).
   ///

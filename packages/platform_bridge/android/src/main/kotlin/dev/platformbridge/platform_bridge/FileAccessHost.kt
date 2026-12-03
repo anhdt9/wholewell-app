@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import io.flutter.plugin.common.PluginRegistry
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -44,6 +45,28 @@ class FileAccessHost(private val activity: Activity) : FileAccessApi, PluginRegi
                 activity.contentResolver.openOutputStream(uri)?.use { stream ->
                     stream.write(bytes)
                     stream.flush()
+                } ?: throw IllegalStateException("open")
+                queryDisplayName(uri) ?: suggestedName
+            } catch (e: Exception) {
+                throw FlutterError("write_failed", e.message)
+            }
+        }
+    }
+
+    override suspend fun saveFileFromPath(suggestedName: String, mimeType: String, sourcePath: String): String? {
+        val source = File(sourcePath)
+        if (!source.isFile) throw FlutterError("write_failed", "source")
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = mimeType
+            putExtra(Intent.EXTRA_TITLE, suggestedName)
+        }
+        val uri = awaitDocument(intent, REQ_SAVE) ?: return null
+        return withContext(ioDispatcher) {
+            try {
+                activity.contentResolver.openOutputStream(uri)?.use { out ->
+                    source.inputStream().use { input -> input.copyTo(out, 64 * 1024) }
+                    out.flush()
                 } ?: throw IllegalStateException("open")
                 queryDisplayName(uri) ?: suggestedName
             } catch (e: Exception) {

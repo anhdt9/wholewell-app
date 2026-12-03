@@ -575,6 +575,7 @@ String fmtShortDay(AppLocalizations l10n, DateTime d, {DateTime? now}) {
   return switch (diff) {
     0 => l10n.shortDayToday(d.day, d.month),
     1 => l10n.shortDayYesterday(d.day, d.month),
+    _ when d.year != n.year => l10n.shortDayOtherYear(d.day, d.month, '${d.year}'),
     _ => l10n.shortDayOther(d.day, d.month),
   };
 }

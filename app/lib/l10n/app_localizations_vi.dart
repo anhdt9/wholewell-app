@@ -671,7 +671,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get diaryHint => 'Chạm vào mục để sửa; vuốt sang bên để xóa bổ sung hoặc buổi tập.';
+  String get diaryHint => 'Chạm vào mục để sửa; vuốt sang bên để xóa.';
 
   @override
   String get addFoodTitle => 'Ghi món';
@@ -2539,6 +2539,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String shortDayOther(int day, int month) {
     return '$day/$month';
+  }
+
+  @override
+  String shortDayOtherYear(int day, int month, String year) {
+    return '$day/$month/$year';
   }
 
   @override
