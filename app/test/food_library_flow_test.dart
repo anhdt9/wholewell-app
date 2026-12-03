@@ -242,8 +242,8 @@ void main() {
       expect(find.byType(FoodPortionScreen), findsOneWidget);
       expect(find.textContaining('kcal'), findsNothing);
 
-      // Quay lại màn tìm còn kết quả; quay lại nữa về Ghi món, thử trạng thái thư viện hỏng.
-      await pageBack(tester);
+      // Đóng Khẩu phần: màn tìm còn kết quả; quay lại nữa về Ghi món, thử trạng thái thư viện hỏng.
+      await closeDialog(tester);
       await tester.pumpAndSettle();
       expect(find.text('Phở bò'), findsOneWidget);
       await pageBack(tester);

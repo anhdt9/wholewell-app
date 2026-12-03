@@ -553,6 +553,9 @@ Future<void> expectA11yGuidelines(WidgetTester tester) async {
 /// `locale: vi` từ PR 5c nên chữ gợi ý là "Quay lại").
 Future<void> pageBack(WidgetTester tester) => tester.tap(find.byTooltip('Quay lại').last);
 
+/// Đóng hộp thoại toàn màn hình đang mở bằng ✕.
+Future<void> closeDialog(WidgetTester tester) => tester.tap(find.byTooltip('Đóng').last);
+
 /// Chạm ô tìm để mở màn tìm toàn màn hình rồi gõ [query]; đợi kết quả.
 Future<void> searchFor(WidgetTester tester, String query) async {
   if (find.byType(SearchBar).hitTestable().evaluate().isNotEmpty) {

@@ -334,7 +334,13 @@ class ValueTile extends StatelessWidget {
       leading: Icon(icon),
       title: Text(label),
       subtitle: large ? valueText : null,
-      trailing: large ? null : valueText,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!large) valueText,
+          if (onTap != null) ...[const SizedBox(width: AppSpacing.sm), const Icon(Symbols.chevron_right)],
+        ],
+      ),
       enabled: onTap != null,
       onTap: onTap,
     );

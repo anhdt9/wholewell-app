@@ -1100,7 +1100,7 @@
   "@portionGram": {
     "description": "Khẩu phần: chọn theo gram."
   },
-  "portionGrams": "(= {grams} g)",
+  "portionGrams": "= {grams} g",
   "@portionGrams": {
     "description": "Khẩu phần: quy ra gram.",
     "placeholders": {
@@ -1192,6 +1192,10 @@
   "editMissingFromLibrary": "Món không còn trong thư viện hiện tại; chỉnh số lượng sẽ nhân theo tỷ lệ cũ.",
   "@editMissingFromLibrary": {
     "description": "Sửa món: lưu ý."
+  },
+  "editFoodTitle": "Sửa món",
+  "@editFoodTitle": {
+    "description": "Tiêu đề màn sửa món đã ghi."
   },
   "editMeal": "Bữa",
   "@editMeal": {

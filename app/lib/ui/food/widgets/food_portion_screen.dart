@@ -1,4 +1,4 @@
-/// Màn Chọn khẩu phần cho món từ thư viện hoặc Món bạn đã lưu.
+/// Màn Chọn khẩu phần cho món từ thư viện hoặc Món bạn đã lưu: hộp thoại toàn màn hình (đặc tả ui-dong-bo, K3).
 library;
 
 import 'dart:async';
@@ -10,8 +10,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
+import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/food_portion_view_model.dart';
+import 'quantity_stepper.dart';
 
 class FoodPortionScreen extends StatefulWidget {
   const FoodPortionScreen({super.key, required this.viewModel});
@@ -24,13 +26,20 @@ class FoodPortionScreen extends StatefulWidget {
 
 class _FoodPortionScreenState extends State<FoodPortionScreen> {
   late final TextEditingController _qtyCtrl = TextEditingController(text: fmt(_vm.qty));
+  late final double _initialQty;
+  late final String _initialUnit;
   int _qtyRevision = 0;
+
+  /// Đã bấm Lưu khi số lượng chưa hợp lệ: hiện lỗi dưới ô.
+  bool _showQtyError = false;
 
   FoodPortionViewModel get _vm => widget.viewModel;
 
   @override
   void initState() {
     super.initState();
+    _initialQty = _vm.qty;
+    _initialUnit = _vm.unitId;
     _qtyRevision = _vm.qtyRevision;
     _vm.addListener(_syncQtyText);
   }
@@ -51,16 +60,19 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
 
   Future<void> _save() async {
     final vm = _vm;
-    if (vm.save.running || vm.qty <= 0) return;
-    final failedText = AppLocalizations.of(context).saveFailedSnack;
+    if (vm.save.running) return;
+    if (vm.qty <= 0) {
+      setState(() => _showQtyError = true);
+      return;
+    }
     await vm.save.execute();
     if (!mounted) return;
     final fb = switch (vm.save.result) {
       Ok<FoodLogFeedback>(:final value) => value,
-      _ => FoodLogFeedback(summary: TextSummary(failedText), failed: true),
+      _ => null,
     };
-    if (fb.failed) {
-      await presentFoodFeedback(context, feedback: fb, pack: vm.pack);
+    if (fb == null || fb.failed) {
+      await showFoodSaveFailed(context, fb);
       return;
     }
     unawaited(HapticFeedback.lightImpact());
@@ -79,12 +91,10 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
     final cs = Theme.of(context).colorScheme;
     final lib = vm.libraryFood;
     final cus = vm.customFood;
-    final title = lib?.nameVi ?? cus!.name;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final screenHeight = MediaQuery.sizeOf(context).height;
     final scrollWholePage = textScale >= 1.5 && screenHeight < 760;
     final isGram = vm.unitId == FoodPortionViewModel.gramId;
-    final saving = vm.save.running;
 
     final FoodPortionPreview preview;
     try {
@@ -92,18 +102,8 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
     } on FormatException {
       // Món đã lưu có đơn vị không đọc được (chỉ khi dữ liệu hỏng): báo lỗi, không đoán đơn vị.
       return Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(leading: const CloseButton(), title: Text(l10n.portionHeader)),
         body: ErrorState(message: l10n.portionReadFailed),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
-            child: SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: FilledButton(onPressed: null, child: Text(l10n.saveAction)),
-            ),
-          ),
-        ),
       );
     }
 
@@ -113,150 +113,73 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
       summaryKey: '${vm.qty.toStringAsFixed(2)}-${vm.unitId}-${preview.kcal.round()}',
     );
 
-    final formWidgets = <Widget>[
-      Wrap(
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.xs,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(title, style: t.titleLarge),
-          if (lib != null && lib.isEstimate) const EstimateChip(),
-          if (vm.isCustom) EstimateChip(label: l10n.addFoodSelfEntered),
-        ],
-      ),
-      if (lib?.nameEn != null && lib!.nameEn!.isNotEmpty) ...[
-        const SizedBox(height: 2),
-        Text(lib.nameEn!, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-      ],
-      const SizedBox(height: AppSpacing.lg),
-      Text(l10n.portionHeader, style: t.titleSmall),
-      const SizedBox(height: AppSpacing.sm),
-      if (vm.isCustom)
-        Wrap(
+    final form = <Widget>[
+      Gutter(
+        child: Wrap(
           spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ChoiceChip(
-              label: Text(cus!.labelBasisUnit),
-              selected: true,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onSelected: (_) {},
-            ),
-          ],
-        )
-      else
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final p in lib!.portions)
-              ChoiceChip(
-                label: Text(p.labelVi),
-                selected: vm.unitId == p.id,
-                materialTapTargetSize: MaterialTapTargetSize.padded,
-                onSelected: (_) => vm.selectUnit(p.id),
-              ),
-            ChoiceChip(
-              label: Text(l10n.portionGram),
-              selected: isGram,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onSelected: (_) => vm.selectUnit(FoodPortionViewModel.gramId),
-            ),
+            Semantics(header: true, child: Text(lib?.nameVi ?? cus!.name, style: t.headlineSmall)),
+            if (lib != null && lib.isEstimate) const EstimateChip(),
+            if (vm.isCustom) EstimateChip(label: l10n.addFoodSelfEntered),
           ],
         ),
-      const SizedBox(height: AppSpacing.lg),
-      Text(l10n.portionQuantity, style: t.titleSmall),
-      const SizedBox(height: AppSpacing.sm),
-      Row(
-        children: [
-          SizedBox(
-            width: 48,
-            height: 48,
-            child: OutlinedButton(
-              onPressed: () => vm.step(-1),
-              style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-              child: Icon(Symbols.remove, semanticLabel: AppLocalizations.of(context).foodPortionDecrease),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: TextField(
-              controller: _qtyCtrl,
-              textAlign: TextAlign.center,
-              style: tabularNumberStyle(t.bodyLarge),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(suffixText: vm.isCustom || isGram ? vm.unitLabel : null),
-              onChanged: vm.setQtyText,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          SizedBox(
-            width: 48,
-            height: 48,
-            child: OutlinedButton(
-              onPressed: () => vm.step(1),
-              style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-              child: Icon(Symbols.add, semanticLabel: AppLocalizations.of(context).foodPortionIncrease),
-            ),
-          ),
-        ],
       ),
-      if (!vm.isCustom && !isGram) ...[
-        const SizedBox(height: 6),
-        Text(l10n.portionGrams(fmt(vm.grams)), style: tabularNumberStyle(t.bodySmall)),
-      ],
-      if (!preview.sugarKnown) ...[
-        const SizedBox(height: AppSpacing.md),
-        SafetyNote(message: l10n.portionSugarUnknown),
-      ],
-      if (lib != null && lib.folateUnseparated) ...[
-        const SizedBox(height: AppSpacing.sm),
-        SafetyNote(message: l10n.portionFolateNote),
-      ],
-      if (lib != null && lib.niacinFortifiedUnseparated) ...[
-        const SizedBox(height: AppSpacing.sm),
-        SafetyNote(message: l10n.portionNiacinNote),
-      ],
+      if (lib?.nameEn != null && lib!.nameEn!.isNotEmpty)
+        Gutter(
+          top: AppSpacing.xs,
+          child: Text(lib.nameEn!, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+        ),
+      if (lib != null)
+        PortionChoices(
+          options: [
+            for (final p in lib.portions) (id: p.id, label: p.labelVi),
+            (id: FoodPortionViewModel.gramId, label: l10n.portionGram),
+          ],
+          selected: vm.unitId,
+          onSelected: vm.selectUnit,
+        ),
+      QuantityStepper(
+        controller: _qtyCtrl,
+        onChanged: vm.setQtyText,
+        onStep: vm.step,
+        suffix: vm.isCustom || isGram ? vm.unitLabel : null,
+        helper: !vm.isCustom && !isGram ? l10n.portionGrams(fmt(vm.grams)) : null,
+        error: _showQtyError && vm.qty <= 0 ? l10n.labelInvalidPos : null,
+      ),
+      if (!preview.sugarKnown) _note(l10n.portionSugarUnknown),
+      if (lib != null && lib.folateUnseparated) _note(l10n.portionFolateNote),
+      if (lib != null && lib.niacinFortifiedUnseparated) _note(l10n.portionNiacinNote),
     ];
 
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
+    return FormDialog(
+      title: l10n.portionHeader,
+      onConfirm: _save,
+      busy: vm.save.running,
+      hasChanges: () => vm.qty != _initialQty || vm.unitId != _initialUnit,
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!scrollWholePage)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
-              child: summaryCard,
-            ),
+          // Khoảng dinh dưỡng luôn ở đầu; màn thấp với chữ lớn thì cuộn cùng nội dung.
+          if (!scrollWholePage) Gutter(top: AppSpacing.sm, bottom: AppSpacing.sm, child: summaryCard),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
               children: [
-                if (scrollWholePage) ...[summaryCard, const SizedBox(height: AppSpacing.lg)],
-                ...formWidgets,
+                if (scrollWholePage) Gutter(bottom: AppSpacing.lg, child: summaryCard),
+                ...form,
               ],
-            ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton(
-                  onPressed: saving || vm.qty <= 0 ? null : _save,
-                  child: saving
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(l10n.saveAction),
-                ),
-              ),
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _note(String message) => Gutter(
+    top: AppSpacing.md,
+    child: SafetyNote(message: message),
+  );
 }
 
 class _NutritionPreviewCard extends StatelessWidget {
@@ -271,46 +194,52 @@ class _NutritionPreviewCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
     final p = preview;
     final totalSugar = p.totalSugar;
 
-    return SurfaceCard(
-      color: ww.scheme.surfaceContainerHighest,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 200),
-        child: Column(
-          key: ValueKey('${summaryKey}_$hideCalories'),
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!hideCalories) ...[
-              CalorieText(
-                p.kcal,
-                hide: hideCalories,
-                prefix: l10n.kcalApproxPrefix,
-                suffix: l10n.kcalSuffix,
-                style: tabularNumberStyle(t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-            ],
-            Text(l10n.previewMacros(fmt(p.protein), fmt(p.fat), fmt(p.carb)), style: tabularNumberStyle(t.bodyMedium)),
-            if (p.fiber > 0) ...[
-              const SizedBox(height: 2),
-              Text(l10n.previewFiber(fmt(p.fiber)), style: tabularNumberStyle(t.bodyMedium)),
-            ],
-            if (p.sugarKnown) ...[
-              const SizedBox(height: 2),
-              Text(l10n.previewAddedSugar(fmt(p.addedSugar)), style: tabularNumberStyle(t.bodyMedium)),
-            ],
-            if (totalSugar != null && (!p.sugarKnown || (totalSugar - p.addedSugar).abs() > 0.05)) ...[
-              const SizedBox(height: 2),
+    return Card.filled(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: AnimatedSwitcher(
+          duration: Durations.short4,
+          layoutBuilder: (current, previous) =>
+              Stack(alignment: AlignmentDirectional.topStart, children: [...previous, ?current]),
+          child: Column(
+            key: ValueKey('${summaryKey}_$hideCalories'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!hideCalories) ...[
+                CalorieText(
+                  p.kcal,
+                  hide: hideCalories,
+                  prefix: l10n.kcalApproxPrefix,
+                  suffix: l10n.kcalSuffix,
+                  style: tabularNumberStyle(t.titleMedium),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+              ],
               Text(
-                l10n.previewTotalSugar(fmt(totalSugar)),
-                style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                l10n.previewMacros(fmt(p.protein), fmt(p.fat), fmt(p.carb)),
+                style: tabularNumberStyle(t.bodyMedium),
               ),
+              if (p.fiber > 0) ...[
+                const SizedBox(height: 2),
+                Text(l10n.previewFiber(fmt(p.fiber)), style: tabularNumberStyle(t.bodyMedium)),
+              ],
+              if (p.sugarKnown) ...[
+                const SizedBox(height: 2),
+                Text(l10n.previewAddedSugar(fmt(p.addedSugar)), style: tabularNumberStyle(t.bodyMedium)),
+              ],
+              if (totalSugar != null && (!p.sugarKnown || (totalSugar - p.addedSugar).abs() > 0.05)) ...[
+                const SizedBox(height: 2),
+                Text(
+                  l10n.previewTotalSugar(fmt(totalSugar)),
+                  style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

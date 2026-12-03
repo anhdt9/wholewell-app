@@ -1474,7 +1474,7 @@ abstract class AppLocalizations {
   /// Khẩu phần: quy ra gram.
   ///
   /// In vi, this message translates to:
-  /// **'(= {grams} g)'**
+  /// **'= {grams} g'**
   String portionGrams(String grams);
 
   /// Khẩu phần: lưu ý.
@@ -1548,6 +1548,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Món không còn trong thư viện hiện tại; chỉnh số lượng sẽ nhân theo tỷ lệ cũ.'**
   String get editMissingFromLibrary;
+
+  /// Tiêu đề màn sửa món đã ghi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa món'**
+  String get editFoodTitle;
 
   /// Sửa món: tiêu đề chọn bữa.
   ///

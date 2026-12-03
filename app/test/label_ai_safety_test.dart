@@ -412,7 +412,7 @@ void main() {
       );
     });
 
-    testWidgets('màn Chọn khẩu phần hiện lỗi thay vì màn đỏ, nút Lưu khóa', (tester) async {
+    testWidgets('màn Chọn khẩu phần hiện lỗi thay vì màn đỏ, không có nút Lưu', (tester) async {
       _phoneViewport(tester);
       final state = await _readyState();
       await pumpApp(
@@ -422,7 +422,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.textContaining('Không đọc được số liệu của món đã lưu này'), findsOneWidget);
-      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Lưu')).onPressed, isNull);
+      expect(find.text('Lưu'), findsNothing);
     });
   });
 

@@ -127,12 +127,45 @@ void main() {
       entry: _entry(),
     );
     addTearDown(vm.dispose);
-    // Màn có ngoại lệ trợ năng đã ghi (EditFoodScreen: labeledTapTarget), nên không kiểm ở đây.
-    await pumpScreen(tester, EditFoodScreen(viewModel: vm), settle: false);
-    await tester.pumpAndSettle();
+    await pumpScreen(tester, EditFoodScreen(viewModel: vm));
     expect(find.text('Món không còn trong thư viện hiện tại; chỉnh số lượng sẽ nhân theo tỷ lệ cũ.'), findsOneWidget);
     await tester.tap(find.byIcon(Symbols.add));
     await tester.pump();
     expect(find.widgetWithText(TextField, '1,5'), findsOneWidget);
+  });
+
+  testWidgets('màn Sửa món là hộp thoại: sai số thì lỗi dưới ô; lưu hỏng giữ màn; ✕ sau khi sửa thì hỏi', (
+    tester,
+  ) async {
+    final food = FakeFoodRepository()..recordResult = const Result.error(StorageException('đầy'));
+    final vm = EditFoodViewModel(
+      food: food,
+      settings: FakeSettingsRepository(),
+      journalDay: FakeJournalDayRepository(),
+      entry: _entry(),
+    );
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, EditFoodScreen(viewModel: vm));
+
+    await tester.enterText(find.byType(TextField), '0');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nhập số > 0'), findsOneWidget);
+    expect(food.calls.where((c) => c.startsWith('update:')), isEmpty);
+
+    await tester.enterText(find.byType(TextField), '2');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa lưu được'), findsOneWidget);
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditFoodScreen), findsOneWidget);
+
+    await closeDialog(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Bỏ thay đổi?'), findsOneWidget);
+    await tester.tap(find.text('Ở lại'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, '2'), findsOneWidget);
   });
 }

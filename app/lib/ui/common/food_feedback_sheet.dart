@@ -10,6 +10,7 @@ import '../core/date_time_format.dart';
 import '../core/nutrient_units.dart';
 import '../labels.dart';
 import 'common_widgets.dart';
+import 'form_dialog.dart';
 
 String _ulScopeText(AppLocalizations l10n, UlScope s) => switch (s) {
   UlScope.total => l10n.ulScopeTotal,
@@ -21,6 +22,16 @@ String _sugarOverMeal(AppLocalizations l10n, ReferencePack pack, MealSugarAlert 
     l10n.feedbackSugarOverMeal(l10n.mealInSentence(s.meal), fmt(s.grams), fmt(pack.addedSugarMaxGramsPerMeal));
 
 /// Chữ của câu tóm tắt phản hồi (rà soát 03/12, L6: lớp dữ liệu trả kiểu, chữ lấy từ `app_vi.arb`).
+/// Lưu món hỏng ở hộp thoại toàn màn hình: giữ biểu mẫu, hộp thoại "Chưa lưu được" kèm lý do riêng nếu có.
+Future<void> showFoodSaveFailed(BuildContext context, FoodLogFeedback? feedback) {
+  final l10n = AppLocalizations.of(context);
+  final summary = feedback?.summary;
+  return showSaveFailedDialog(
+    context,
+    message: summary == null || summary is SaveFailedSummary ? null : feedbackSummaryText(l10n, summary),
+  );
+}
+
 String feedbackSummaryText(AppLocalizations l10n, FeedbackSummary s) => switch (s) {
   LoggedSummary(:final name, :final portion, :final outOfStock) => _withStock(
     l10n,

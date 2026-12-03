@@ -62,7 +62,7 @@ void main() {
       testPortionScreen(state, food: food, initialMeal: Meal.lunch, initialAt: DateTime(2026, 11, 27, 12, 0)),
     );
 
-    expect(find.descendant(of: find.byType(SurfaceCard), matching: find.byType(AnimatedSwitcher)), findsOneWidget);
+    expect(find.descendant(of: find.byType(Card), matching: find.byType(AnimatedSwitcher)), findsOneWidget);
     expect(find.textContaining('kcal'), findsOneWidget);
 
     await state.setHideCalories(true);

@@ -773,7 +773,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String portionGrams(String grams) {
-    return '(= $grams g)';
+    return '= $grams g';
   }
 
   @override
@@ -823,6 +823,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editMissingFromLibrary => 'Món không còn trong thư viện hiện tại; chỉnh số lượng sẽ nhân theo tỷ lệ cũ.';
+
+  @override
+  String get editFoodTitle => 'Sửa món';
 
   @override
   String get editMeal => 'Bữa';
