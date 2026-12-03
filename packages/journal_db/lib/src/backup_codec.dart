@@ -22,6 +22,15 @@ class BackupCorruptedException implements Exception {
   String toString() => 'BackupCorruptedException($reason)';
 }
 
+/// Bản sao lưu vượt giới hạn mà chính app khôi phục được (đặc tả audit-logic-2026-12, mục 4): báo ngay lúc tạo, không
+/// tạo tệp. [limit] là `file` (tệp `.wwbackup`) hoặc `plain` (SQLite trước khi nén).
+class BackupTooLargeException implements Exception {
+  final String limit;
+  const BackupTooLargeException(this.limit);
+  @override
+  String toString() => 'BackupTooLargeException($limit)';
+}
+
 class BackupSchemaTooNewException implements Exception {
   final int foundVersion;
   final int supportedVersion;
@@ -65,8 +74,12 @@ class BackupCodec {
   static const int maxIterations = 10;
   static const int maxParallelism = 4;
 
-  /// Giới hạn dung lượng SQLite sau giải nén (512 MiB); quá thì coi là hỏng.
+  /// Giới hạn dung lượng SQLite sau giải nén (512 MiB); quá thì coi là hỏng. Lúc tạo bản sao lưu cũng kiểm số này.
   static const int defaultMaxPlainBytes = 512 * 1024 * 1024;
+
+  /// Giới hạn tệp `.wwbackup` (50 MiB): bộ chọn tệp Android đọc tới mức này (`FileAccessApi.pickFile`), lúc tạo và lúc
+  /// khôi phục (cả từ Drive) cùng dùng số này.
+  static const int maxBackupFileBytes = 50 * 1024 * 1024;
   static const int defaultIterations = 2;
   static const int defaultParallelism = 1;
 
@@ -87,17 +100,21 @@ class BackupCodec {
     int memoryKiB = defaultMemoryKiB,
     int iterations = defaultIterations,
     int parallelism = defaultParallelism,
-  }) {
+    int maxPlainBytes = defaultMaxPlainBytes,
+    int maxFileBytes = maxBackupFileBytes,
+  }) async {
     if (secret.isEmpty) {
       throw ArgumentError.value(secret, 'secret', 'Không được rỗng');
     }
+    // Bản khôi phục từ chối SQLite lớn hơn [maxPlainBytes]: không tạo bản không khôi phục được.
+    if (plainSqliteBytes.length > maxPlainBytes) throw const BackupTooLargeException('plain');
     final rng = Random.secure();
     final salt = Uint8List.fromList(List<int>.generate(_saltLength, (_) => rng.nextInt(256)));
     final nonce = Uint8List.fromList(List<int>.generate(_nonceLength, (_) => rng.nextInt(256)));
 
     // Nén cũng chạy trên isolate (rà soát P1-7); bản chữ rõ gửi sang được xóa trắng ở đó sau khi nén.
     final plain = plainSqliteBytes;
-    return Isolate.run(
+    final out = await Isolate.run(
       () => _encryptInIsolate(
         compressedPayload: _gzipAndWipe(plain),
         schemaVersion: schemaVersion,
@@ -109,16 +126,20 @@ class BackupCodec {
         nonce: nonce,
       ),
     );
+    if (out.length > maxFileBytes) throw const BackupTooLargeException('file');
+    return out;
   }
 
   static Future<DecryptedBackupSnapshot> decryptSnapshot({
     required Uint8List backupBytes,
     required String secret,
     int maxPlainBytes = defaultMaxPlainBytes,
+    int maxFileBytes = maxBackupFileBytes,
   }) {
     if (secret.isEmpty) {
       return Future.error(const BackupWrongSecretException());
     }
+    if (backupBytes.length > maxFileBytes) return Future.error(const BackupCorruptedException('too_large'));
     return Isolate.run(
       () => _decryptInIsolate(
         backupBytes: backupBytes,

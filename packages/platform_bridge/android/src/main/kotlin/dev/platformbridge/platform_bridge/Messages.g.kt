@@ -510,8 +510,11 @@ interface FileAccessApi {
    * bộ nhớ: cho tệp lớn (vd. xuất dữ liệu đọc được). Không xóa [sourcePath]; bên gọi tự xóa.
    */
   suspend fun saveFileFromPath(suggestedName: String, mimeType: String, sourcePath: String): String?
-  /** Tệp đã chọn (tối đa 50 MB), hoặc null khi người dùng hủy. Lỗi `busy`, `no_file_picker`, `read_failed`. */
-  suspend fun pickFile(): PbPickedFile?
+  /**
+   * Tệp đã chọn, hoặc null khi người dùng hủy. Tệp lớn hơn [maxBytes] thì lỗi `read_failed` (giới hạn do app đưa vào,
+   * cùng số với lúc tạo bản sao lưu). Lỗi `busy`, `no_file_picker`, `read_failed`.
+   */
+  suspend fun pickFile(maxBytes: Long): PbPickedFile?
 
   companion object {
     /** The codec used by FileAccessApi. */
@@ -567,10 +570,12 @@ interface FileAccessApi {
       run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.platform_bridge.FileAccessApi.pickFile$separatedMessageChannelSuffix", codec)
         if (api != null) {
-          channel.setMessageHandler { _, reply ->
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val maxBytesArg = args[0] as Long
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.pickFile())
+                listOf(api.pickFile(maxBytesArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }

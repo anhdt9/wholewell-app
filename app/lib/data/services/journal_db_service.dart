@@ -34,6 +34,7 @@ abstract interface class JournalDbService {
     int memoryKiB = BackupCodec.defaultMemoryKiB,
     int iterations = BackupCodec.defaultIterations,
     int parallelism = BackupCodec.defaultParallelism,
+    int maxFileBytes = BackupCodec.maxBackupFileBytes,
   });
 
   /// Khôi phục thành công thì thay kết nối bằng kết nối của bản khôi phục (null nếu không mở được).
@@ -135,6 +136,7 @@ class DriftJournalDbService implements JournalDbService {
     int memoryKiB = BackupCodec.defaultMemoryKiB,
     int iterations = BackupCodec.defaultIterations,
     int parallelism = BackupCodec.defaultParallelism,
+    int maxFileBytes = BackupCodec.maxBackupFileBytes,
   }) {
     final r = _hub.current;
     if (r is! DriftJournalRepository) {
@@ -146,6 +148,7 @@ class DriftJournalDbService implements JournalDbService {
       memoryKiB: memoryKiB,
       iterations: iterations,
       parallelism: parallelism,
+      maxFileBytes: maxFileBytes,
     );
   }
 
@@ -208,6 +211,7 @@ class MemoryJournalDbService implements JournalDbService {
     int memoryKiB = BackupCodec.defaultMemoryKiB,
     int iterations = BackupCodec.defaultIterations,
     int parallelism = BackupCodec.defaultParallelism,
+    int maxFileBytes = BackupCodec.maxBackupFileBytes,
   }) async => throw StateError('Chỉ sao lưu qua tệp khi CSDL mã hóa đang mở.');
 
   @override

@@ -2,6 +2,7 @@ import 'package:app_core/app_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/backup_size_limit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../view_models/backup_view_model.dart';
@@ -34,6 +35,9 @@ class _CreateBackupScreenState extends State<CreateBackupScreen> {
         return null;
       case Ok<String?>():
         return l10n.backupFileNotSaved;
+      case Err<String?>(error: BackupSizeLimitExceeded()):
+        if (mounted) showStickySnack(context, l10n.backupTooLarge);
+        return null;
       case Err<String?>(:final error):
         return rawErrorText(error);
       case null:

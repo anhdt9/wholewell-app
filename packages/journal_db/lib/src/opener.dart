@@ -548,6 +548,7 @@ class DbOpener {
     int memoryKiB = BackupCodec.defaultMemoryKiB,
     int iterations = BackupCodec.defaultIterations,
     int parallelism = BackupCodec.defaultParallelism,
+    int maxFileBytes = BackupCodec.maxBackupFileBytes,
   }) async {
     final keyRes = await _readKey();
     if (keyRes is! KeyPresent) {
@@ -569,6 +570,7 @@ class DbOpener {
         memoryKiB: memoryKiB,
         iterations: iterations,
         parallelism: parallelism,
+        maxFileBytes: maxFileBytes,
       );
     } finally {
       if (plainBytes != null) {

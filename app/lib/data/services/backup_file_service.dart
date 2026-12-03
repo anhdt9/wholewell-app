@@ -6,6 +6,7 @@ import 'dart:io' show Directory, File, FileMode, FileSystemException;
 import 'dart:typed_data' show BytesBuilder;
 
 import 'package:flutter/services.dart';
+import 'package:journal_db/journal_db.dart' show BackupCodec;
 import 'package:path_provider/path_provider.dart';
 import 'package:platform_bridge/platform_bridge.dart';
 
@@ -82,7 +83,8 @@ class PlatformBridgeBackupFileService implements BackupFileService {
 
   @override
   Future<PickedBackupFile?> pickFile() async {
-    final res = await FileAccessApi().pickFile();
+    // Cùng giới hạn với lúc tạo bản sao lưu (đặc tả audit-logic-2026-12, mục 4).
+    final res = await FileAccessApi().pickFile(BackupCodec.maxBackupFileBytes);
     if (res == null) return null;
     return PickedBackupFile(name: res.name, bytes: res.bytes);
   }
