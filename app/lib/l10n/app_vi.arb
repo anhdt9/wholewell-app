@@ -928,7 +928,7 @@
       }
     }
   },
-  "diaryHint": "Chạm vào mục để sửa; vuốt sang bên để xóa bổ sung hoặc buổi tập.",
+  "diaryHint": "Chạm vào mục để sửa; vuốt sang bên để xóa.",
   "@diaryHint": {
     "description": "Nhật ký: hướng dẫn."
   },
@@ -3980,6 +3980,21 @@
       },
       "month": {
         "type": "int"
+      }
+    }
+  },
+  "shortDayOtherYear": "{day}/{month}/{year}",
+  "@shortDayOtherYear": {
+    "description": "Ngày ngắn: ngày của năm khác năm nay (rà tải 2 năm: không để 4/12/2024 trông như 4/12 năm nay).",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "String"
       }
     }
   },
