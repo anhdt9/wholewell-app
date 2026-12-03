@@ -1,11 +1,15 @@
 // Ghi bổ sung và Sửa lần uống (PR 6.7d): ViewModel và màn, dùng bản giả repository. Luồng thật (ghi, phản hồi giới hạn
 // an toàn, hộp hết hạn) nằm ở test/label_scan_inventory_test.dart, test/schedule_reminders_test.dart.
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/supplements/view_models/supplement_dose_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/supplement_dose_screen.dart';
 
@@ -35,6 +39,7 @@ final _now = DateTime(2026, 11, 29, 9, 30);
 ({SupplementDoseViewModel vm, FakeSupplementDoseRepository doses, FakeJournalDayRepository journal}) _make({
   int? productId,
   DoseEntry? existing,
+  bool withIngredients = false,
 }) {
   final supplements = FakeSupplementRepository((
     products: const [
@@ -47,7 +52,11 @@ final _now = DateTime(2026, 11, 29, 9, 30);
         isLowStock: false,
       ),
     ],
-    ingredients: const {},
+    ingredients: withIngredients
+        ? const {
+            4: [_ingredient],
+          }
+        : const {},
   ))..setDetail(const ProductDetail(product: _zinc, ingredients: [_ingredient], boxes: []));
   final doses = FakeSupplementDoseRepository();
   final journal = FakeJournalDayRepository();
@@ -176,5 +185,77 @@ void main() {
     final ids = [for (final d in _make().vm.oneOffOptions) d.id];
     expect(ids, contains('fiber'));
     expect(ids, isNot(anyOf(contains('protein'), contains('fat'), contains('carbohydrate'))));
+  });
+  group('ghi nhanh (đặc tả supplement-quick-log)', () {
+    test(
+      'không có thành phần thì không ghi nhanh được; có thì ghi 1 khẩu phần, giờ hiện tại của ngày đang xem',
+      () async {
+        await withClock(Clock.fixed(_now), () async {
+          expect(_make().vm.canQuickLog(4), isFalse);
+          final (:vm, :doses, journal: _) = _make(withIngredients: true);
+          expect(vm.canQuickLog(4), isTrue);
+
+          await vm.quickLog.execute((productId: 4, expired: ExpiredBoxChoice.ask));
+          final call = doses.manual.single;
+          expect((call.doseId, call.productId, call.name, call.servings), (null, 4, 'Kẽm 15', 1.0));
+          expect(call.at, DateTime(2026, 11, 28, 9, 30), reason: 'ngày đang xem 28/11, giờ hiện tại 9:30');
+          expect(call.lines.single.amounts['zinc'], 15);
+          expect(call.expiredBoxes, ExpiredBoxChoice.ask);
+          expect(vm.quickLog.result, isA<Ok<DoseLogOutcome>>());
+
+          vm.quickLog.clearResult();
+          await vm.quickLog.execute((productId: 4, expired: ExpiredBoxChoice.deduct));
+          expect(doses.manual.last.expiredBoxes, ExpiredBoxChoice.deduct);
+        });
+      },
+    );
+
+    test('sản phẩm không còn trong danh sách: lỗi, không ghi', () async {
+      final (:vm, :doses, journal: _) = _make(withIngredients: true);
+      await vm.quickLog.execute((productId: 99, expired: ExpiredBoxChoice.ask));
+      expect(vm.quickLog.result, isA<Err<DoseLogOutcome>>());
+      expect(doses.manual, isEmpty);
+    });
+
+    testWidgets('màn: nút Ghi thay mũi tên; chạm hai lần nhanh chỉ ghi một lần, nút có vòng xoay khi đang ghi', (
+      tester,
+    ) async {
+      final (:vm, :doses, journal: _) = _make(withIngredients: true);
+      final gate = Completer<void>();
+      doses.gate = gate.future;
+      await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
+      expect(find.byIcon(LucideIcons.chevronRight), findsOneWidget, reason: 'chỉ còn ở lối Ghi một lần');
+      final button = find.widgetWithText(FilledButton, 'Ghi');
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+
+      await tester.tap(button);
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(tester.widget<FilledButton>(button).onPressed, isNull);
+      await tester.tap(button, warnIfMissed: false);
+      await tester.pump();
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(doses.manual, hasLength(1));
+    });
+
+    testWidgets('màn: lỗi ghi báo "Chưa lưu được", ở lại màn chọn', (tester) async {
+      final (:vm, :doses, journal: _) = _make(withIngredients: true);
+      doses.outcomes.add(const Result.error(FormatException('lỗi')));
+      await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
+      await tester.tap(find.widgetWithText(FilledButton, 'Ghi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+      expect(find.text('Chọn sản phẩm'), findsOneWidget);
+    });
+
+    testWidgets('màn: chạm tên sản phẩm có nút Ghi vẫn mở màn nhập', (tester) async {
+      final (:vm, :doses, journal: _) = _make(withIngredients: true);
+      await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
+      await tester.tap(find.text('Kẽm 15'));
+      await tester.pumpAndSettle();
+      expect(vm.choosing, isFalse);
+      expect(doses.manual, isEmpty);
+    });
   });
 }

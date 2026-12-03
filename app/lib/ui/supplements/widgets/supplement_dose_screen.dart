@@ -92,20 +92,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
         return;
     }
     if (outcome is DoseNeedsExpiredChoice) {
-      final choice = await showDialog<ExpiredBoxChoice>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(l10n.doseExpiredTitle),
-          content: Text(l10n.doseExpiredBody),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.skip), child: Text(l10n.doseExpiredSkip)),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.deduct),
-              child: Text(l10n.doseExpiredDeduct),
-            ),
-          ],
-        ),
-      );
+      final choice = await _askExpired();
       if (choice != null && mounted) await _save(expired: choice);
       return;
     }
@@ -132,6 +119,77 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     );
   }
 
+  /// Chỉ còn hộp hết hạn: trừ vào hộp hết hạn hay chỉ ghi lần uống; null khi đóng hộp thoại (không ghi).
+  Future<ExpiredBoxChoice?> _askExpired() {
+    final l10n = AppLocalizations.of(context);
+    return showDialog<ExpiredBoxChoice>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.doseExpiredTitle),
+        content: Text(l10n.doseExpiredBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.skip), child: Text(l10n.doseExpiredSkip)),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.deduct),
+            child: Text(l10n.doseExpiredDeduct),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Ghi nhanh 1 khẩu phần [productId] từ bước chọn sản phẩm (đặc tả supplement-quick-log); cùng phản hồi với nút Lưu,
+  /// thêm "Sửa" cạnh "Hoàn tác" trên thông báo nhỏ.
+  Future<void> _quickLog(int productId, {ExpiredBoxChoice expired = ExpiredBoxChoice.ask}) async {
+    final vm = _vm;
+    if (vm.quickLog.running) return;
+    final l10n = AppLocalizations.of(context);
+    await vm.quickLog.execute((productId: productId, expired: expired));
+    if (!mounted) return;
+    final result = vm.quickLog.result;
+    if (result == null) return;
+    vm.quickLog.clearResult();
+    final DoseLogOutcome outcome;
+    switch (result) {
+      case Ok(:final value):
+        outcome = value;
+      case Err():
+        AppFeedback.showSnack(context, l10n.saveFailedSnack);
+        return;
+    }
+    if (outcome is DoseNeedsExpiredChoice) {
+      final choice = await _askExpired();
+      if (choice != null && mounted) await _quickLog(productId, expired: choice);
+      return;
+    }
+
+    unawaited(HapticFeedback.lightImpact());
+    final feedback = (outcome as DoseLogged).feedback;
+    final navigator = Navigator.of(context);
+    final router = GoRouter.maybeOf(context);
+    final rootCtx = navigator.context;
+    final pack = vm.pack;
+    final doseId = feedback.savedDoseId;
+    final undo = doseId == null ? null : vm.undoFor(doseId);
+    final load = doseId == null ? null : vm.quickLoggedDoseLoader(doseId);
+    navigator.pop();
+    if (!rootCtx.mounted) return;
+    await presentFoodFeedback(
+      rootCtx,
+      feedback: feedback,
+      pack: pack,
+      onUndo: undo,
+      onEdit: load == null || router == null
+          ? null
+          : () async {
+              final dose = await load();
+              if (dose != null) unawaited(router.push<void>(AppRoutes.logSupplement, extra: dose));
+            },
+      onAddBox: router == null ? null : () => unawaited(router.push<void>(AppRoutes.productBoxes(productId))),
+      editBesideUndo: true,
+    );
+  }
+
   Future<void> _deleteExisting() async {
     final failed = AppLocalizations.of(context).saveFailedSnack;
     await _vm.delete.execute();
@@ -145,7 +203,8 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: Listenable.merge([_vm, _vm.quickLog]), builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -169,16 +228,18 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
               Text(l10n.doseChooseProduct, style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
               for (final s in products)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(s.product.name),
-                  subtitle: Text(
-                    s.validRemaining > 0
-                        ? l10n.stockRemaining(fmt(s.validRemaining), l10n.countUnit(s.product.countUnit))
-                        : l10n.stockEmpty,
-                  ),
-                  trailing: const Icon(LucideIcons.chevronRight),
-                  onTap: () => vm.pickProduct(s.product.id),
+                _ProductChoiceRow(
+                  name: s.product.name,
+                  stock: s.validRemaining > 0
+                      ? l10n.stockRemaining(fmt(s.validRemaining), l10n.countUnit(s.product.countUnit))
+                      : l10n.stockEmpty,
+                  quickLogLabel: l10n.doseQuickLog,
+                  quickLogSemantics: l10n.doseQuickLogSemantics(s.product.name),
+                  canQuickLog: vm.canQuickLog(s.product.id),
+                  busy: vm.quickLog.running,
+                  loading: vm.quickLoggingProductId == s.product.id,
+                  onOpen: () => vm.pickProduct(s.product.id),
+                  onQuickLog: () => _quickLog(s.product.id),
                 ),
               const Divider(),
             ] else
@@ -369,6 +430,106 @@ class _UlPreviewBox extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Một sản phẩm ở bước chọn: chạm dòng mở màn nhập; nút "Ghi" ghi nhanh 1 khẩu phần (đặc tả supplement-quick-log).
+/// Chữ lớn (từ 130%) thì nút xuống dưới tên để tên không bị ép.
+class _ProductChoiceRow extends StatelessWidget {
+  const _ProductChoiceRow({
+    required this.name,
+    required this.stock,
+    required this.quickLogLabel,
+    required this.quickLogSemantics,
+    required this.canQuickLog,
+    required this.busy,
+    required this.loading,
+    required this.onOpen,
+    required this.onQuickLog,
+  });
+
+  final String name;
+  final String stock;
+  final String quickLogLabel;
+  final String quickLogSemantics;
+  final bool canQuickLog;
+
+  /// Đang ghi nhanh (bất kỳ sản phẩm nào): mọi nút tắt.
+  final bool busy;
+
+  /// Sản phẩm này đang ghi: vòng xoay thay cho icon.
+  final bool loading;
+  final VoidCallback onOpen;
+  final VoidCallback onQuickLog;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(name, style: t.bodyLarge),
+        Text(stock, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+      ],
+    );
+    if (!canQuickLog) {
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(name),
+        subtitle: Text(stock),
+        trailing: const Icon(LucideIcons.chevronRight),
+        onTap: onOpen,
+      );
+    }
+    final button = Semantics(
+      button: true,
+      label: quickLogSemantics,
+      excludeSemantics: true,
+      onTap: busy ? null : onQuickLog,
+      child: FilledButton.tonalIcon(
+        style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+        onPressed: busy ? null : onQuickLog,
+        icon: loading
+            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(LucideIcons.plus),
+        label: Text(quickLogLabel),
+      ),
+    );
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: large
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                InkWell(
+                  onTap: onOpen,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Align(alignment: Alignment.centerLeft, child: text),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                button,
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: onOpen,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 56),
+                      child: Align(alignment: Alignment.centerLeft, child: text),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                button,
+              ],
+            ),
     );
   }
 }

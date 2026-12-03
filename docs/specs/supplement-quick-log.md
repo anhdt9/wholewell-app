@@ -73,14 +73,14 @@ Màn nhập báo trước khi lưu: khung hổ phách trên nút Lưu (alerts-im
 
 ## Tiêu chí đạt
 
-- [ ] Từ Hôm nay: Ghi → Bổ sung → nút ghi nhanh là 3 lần chạm, nhật ký có thêm một lần uống: 1 khẩu phần, giờ hiện tại, đúng dòng chất như ghi qua màn nhập với giá trị mặc định.
-- [ ] Sản phẩm không ra dòng chất nào thì không có nút ghi nhanh; chạm dòng vẫn mở màn nhập.
-- [ ] Chỉ còn hộp hết hạn: hỏi; chọn trừ thì trừ hộp hết hạn, chọn không trừ thì không trừ; đóng hộp thoại thì không ghi.
-- [ ] Lần ghi làm vượt giới hạn: mở bảng cảnh báo, không có thông báo nhỏ; Hoàn tác xóa lần uống.
-- [ ] Không vượt: thông báo nhỏ có "Hoàn tác" và "Sửa". "Sửa" mở màn Sửa lần uống của đúng lần vừa ghi.
-- [ ] Chạm nút hai lần nhanh chỉ ghi một lần.
-- [ ] Lỗi ghi: thông báo "Chưa lưu được", không đóng màn.
-- [ ] Chữ 200%, màn 360 dp: không tràn, vùng chạm của nút ≥ 48 dp.
+- [x] Từ Hôm nay: Ghi → Bổ sung → nút ghi nhanh là 3 lần chạm, nhật ký có thêm một lần uống: 1 khẩu phần, giờ hiện tại, đúng dòng chất như ghi qua màn nhập với giá trị mặc định.
+- [x] Sản phẩm không ra dòng chất nào thì không có nút ghi nhanh; chạm dòng vẫn mở màn nhập.
+- [x] Chỉ còn hộp hết hạn: hỏi; chọn trừ thì trừ hộp hết hạn, chọn không trừ thì không trừ; đóng hộp thoại thì không ghi.
+- [x] Lần ghi làm vượt giới hạn: mở bảng cảnh báo, không có thông báo nhỏ; Hoàn tác xóa lần uống.
+- [x] Không vượt: thông báo nhỏ có "Hoàn tác" và "Sửa". "Sửa" mở màn Sửa lần uống của đúng lần vừa ghi.
+- [x] Chạm nút hai lần nhanh chỉ ghi một lần.
+- [x] Lỗi ghi: thông báo "Chưa lưu được", không đóng màn.
+- [x] Chữ 200%, màn 360 dp: không tràn, vùng chạm của nút ≥ 48 dp.
 
 ## Ngoài phạm vi
 

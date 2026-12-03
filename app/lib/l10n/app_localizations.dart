@@ -2809,6 +2809,18 @@ abstract class AppLocalizations {
   /// **'Chưa có sản phẩm nào trong tủ.'**
   String get doseNoProducts;
 
+  /// Nút ghi nhanh 1 khẩu phần trên dòng sản phẩm ở màn Ghi bổ sung (supplement-quick-log).
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi'**
+  String get doseQuickLog;
+
+  /// Nhãn trình đọc màn hình của nút ghi nhanh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi 1 khẩu phần {name}'**
+  String doseQuickLogSemantics(String name);
+
   /// Ghi bổ sung: chọn ghi một lần.
   ///
   /// In vi, this message translates to:
