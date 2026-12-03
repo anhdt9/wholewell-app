@@ -63,7 +63,9 @@ Số đo: `docs/perf/2026-11-30-s24-big-data.json`. Từ PR #126 các tab giữ 
 
 Đợt sửa lỗi 1 chỉ cộng đường từ thực phẩm bổ sung vào tổng trong ngày. Muốn tính cả vào giới hạn 10 g mỗi bữa thì cần quy tắc gán lần uống vào bữa theo giờ. Nguồn không nói rõ cách gán, nên chủ dự án quyết trước.
 
-**Không làm** (chủ dự án quyết 03/12/2026). Cũng không thêm giới hạn đường bổ sung theo ngày: Dietary Guidelines 2025–2030 chỉ có giới hạn 10 g mỗi bữa, không có mức theo ngày. Tổng đường bổ sung trong ngày (món ăn và bổ sung) vẫn hiện ở thẻ Đường bổ sung, không kèm cảnh báo.
+**Không làm** (chủ dự án quyết 03/12/2026).
+
+Chủ dự án hỏi thêm về giới hạn đường bổ sung theo ngày (chưa quyết). Agent đề xuất không thêm: Dietary Guidelines 2025–2030 chỉ có giới hạn 10 g mỗi bữa, không có mức theo ngày. Tổng đường bổ sung trong ngày (món ăn và bổ sung) đã hiện ở thẻ Đường bổ sung, không kèm cảnh báo.
 
 ## 7. Chuẩn bị phát hành (mục P3 của rà soát 02/12/2026)
 
