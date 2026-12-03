@@ -2308,6 +2308,19 @@
   "@doseNoProducts": {
     "description": "Ghi bổ sung: tủ trống."
   },
+  "doseQuickLog": "Ghi",
+  "@doseQuickLog": {
+    "description": "Nút ghi nhanh 1 khẩu phần trên dòng sản phẩm ở màn Ghi bổ sung (supplement-quick-log)."
+  },
+  "doseQuickLogSemantics": "Ghi 1 khẩu phần {name}",
+  "@doseQuickLogSemantics": {
+    "description": "Nhãn trình đọc màn hình của nút ghi nhanh.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "doseOneOffOption": "Ghi một lần (không lưu tủ)",
   "@doseOneOffOption": {
     "description": "Ghi bổ sung: chọn ghi một lần."

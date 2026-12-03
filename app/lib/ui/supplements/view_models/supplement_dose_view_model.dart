@@ -68,6 +68,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
     final pid = d?.productId ?? initialProductId;
     if (pid != null) _watchProduct(pid);
     save = Command1(_save);
+    quickLog = Command1(_quickLog);
     delete = Command0(() => _journalDay.deleteDose(existing!.id));
     if (d == null) _viewedDay.addListener(_schedulePreview);
     _schedulePreview();
@@ -107,6 +108,53 @@ class SupplementDoseViewModel extends ChangeNotifier {
 
   /// Xóa lần uống đang sửa.
   late final Command0<void> delete;
+
+  /// Ghi nhanh từ bước chọn sản phẩm (đặc tả supplement-quick-log): 1 khẩu phần, giờ hiện tại của ngày đang xem, cùng
+  /// đường ghi với nút Lưu; [ExpiredBoxChoice] khi chỉ còn hộp hết hạn.
+  late final Command1<DoseLogOutcome, ({int productId, ExpiredBoxChoice expired})> quickLog;
+
+  int? _quickProductId;
+  DateTime? _quickAt;
+
+  /// Sản phẩm đang ghi nhanh (vòng xoay trên nút); null khi không ghi.
+  int? get quickLoggingProductId => quickLog.running ? _quickProductId : null;
+
+  /// Dòng chất của 1 khẩu phần sản phẩm [productId] theo thành phần đã lưu.
+  List<IntakeLine> _quickLines(int productId) =>
+      doseLinesFromIngredients(pack, _catalog.value.ingredients[productId] ?? const [], 1);
+
+  /// Sản phẩm ra ít nhất một dòng chất (có thành phần đủ chất, lượng, đơn vị): có nút ghi nhanh.
+  bool canQuickLog(int productId) => _quickLines(productId).any((l) => l.nutrientId != null);
+
+  Future<Result<DoseLogOutcome>> _quickLog(({int productId, ExpiredBoxChoice expired}) input) async {
+    _quickProductId = input.productId;
+    final summary = products.where((s) => s.product.id == input.productId).firstOrNull;
+    if (summary == null || !canQuickLog(input.productId)) {
+      return Result.error(FormatException('Không ghi nhanh được sản phẩm ${input.productId}'));
+    }
+    final now = clock.now();
+    final day = _viewedDay.day;
+    final at = DateTime(day.year, day.month, day.day, now.hour, now.minute);
+    _quickAt = at;
+    final name = summary.product.name;
+    return _doses.recordDose(
+      productId: input.productId,
+      name: name,
+      servings: 1,
+      at: at,
+      lines: _quickLines(input.productId),
+      expiredBoxes: input.expired,
+      summaryLabel: name,
+    );
+  }
+
+  /// Đọc lại lần uống [doseId] vừa ghi nhanh (để mở màn Sửa); null khi không còn (đã hoàn tác). Dùng được sau khi màn
+  /// đóng (không giữ ViewModel).
+  Future<DoseEntry?> Function() quickLoggedDoseLoader(int doseId) {
+    final journalDay = _journalDay;
+    final day = _quickAt ?? _viewedDay.day;
+    return () async => (await journalDay.readDay(day)).doses.where((d) => d.id == doseId).firstOrNull;
+  }
 
   bool get isEditing => existing != null;
   bool get oneOff => _oneOff;
@@ -346,6 +394,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
     _catalog.cancel();
     _product?.cancel();
     save.dispose();
+    quickLog.dispose();
     delete.dispose();
     super.dispose();
   }

@@ -1525,6 +1525,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseNoProducts => 'Chưa có sản phẩm nào trong tủ.';
 
   @override
+  String get doseQuickLog => 'Ghi';
+
+  @override
+  String doseQuickLogSemantics(String name) {
+    return 'Ghi 1 khẩu phần $name';
+  }
+
+  @override
   String get doseOneOffOption => 'Ghi một lần (không lưu tủ)';
 
   @override

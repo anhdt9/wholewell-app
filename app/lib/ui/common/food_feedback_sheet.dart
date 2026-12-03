@@ -26,6 +26,7 @@ Future<void> presentFoodFeedback(
   VoidCallback? onEdit,
   VoidCallback? onUndo,
   VoidCallback? onAddBox,
+  bool editBesideUndo = false,
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l10n = AppLocalizations.of(context);
@@ -160,11 +161,32 @@ Future<void> presentFoodFeedback(
   ];
   final shown = lines.take(3).join('\n');
 
+  // [editBesideUndo] (ghi nhanh lần uống, đặc tả supplement-quick-log): thông báo nhỏ chỉ có một nút, nên "Sửa" nằm
+  // trong nội dung, cạnh "Hoàn tác".
+  final edit = editBesideUndo && onUndo != null ? onEdit : null;
   messenger?.hideCurrentSnackBar();
   messenger?.showSnackBar(
     SnackBar(
       duration: const Duration(seconds: 7),
-      content: Text(shown),
+      content: edit == null
+          ? Text(shown)
+          : Row(
+              children: [
+                Expanded(child: Text(shown)),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    foregroundColor:
+                        Theme.of(context).snackBarTheme.actionTextColor ?? Theme.of(context).colorScheme.inversePrimary,
+                  ),
+                  onPressed: () {
+                    messenger.hideCurrentSnackBar();
+                    edit();
+                  },
+                  child: Text(l10n.editAction),
+                ),
+              ],
+            ),
       action: onUndo != null
           ? SnackBarAction(label: l10n.undoAction, onPressed: onUndo)
           : (onEdit != null ? SnackBarAction(label: l10n.editAction, onPressed: onEdit) : null),
