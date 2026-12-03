@@ -747,7 +747,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 | `DaySwitcher` | ‹ ngày › | Mũi tên 48 dp; chạm ngày mở lịch |
 | `LogSheet` | 4 ô, tiêu đề có ngày | Ô ≥96 dp |
 | `EntryTile` | Tên, khẩu phần, giờ, kcal | Chạm mở sửa |
-| `UndoSnack` | Câu ngắn + Sửa + Hoàn tác | 7 giây; được đọc to |
+| `UndoSnack` | Câu ngắn + Sửa + Hoàn tác | 3 giây (chủ dự án đổi từ 7 giây ngày 03/12/2026); trình đọc màn hình đang bật thì ở lại tới khi đóng; được đọc to |
 | `EmptyState`, `ErrorState` | Câu ngắn + một hành động | Không mã lỗi kỹ thuật, không hình kiểu "chưa cố gắng" |
 | `StepScaffold` | Quay lại, "n/4", nút chính dưới cùng | Nút chính luôn thấy khi bàn phím mở |
 

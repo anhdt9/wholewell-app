@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:health_engine/health_engine.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'common_widgets.dart';
 import '../../domain/models/food_log_feedback.dart';
-import '../design_system/tokens.dart';
 import '../labels.dart';
 import '../core/date_time_format.dart';
 import '../core/nutrient_units.dart';
@@ -180,7 +180,7 @@ Future<void> presentFoodFeedback(
     return;
   }
 
-  // Không có cờ mới: tối đa 3 dòng gộp trong UndoSnack (7 giây).
+  // Không có cờ mới: tối đa 3 dòng gộp trong UndoSnack (3 giây).
   final units = NutrientUnits.of(context);
   final lines = <String>[
     for (final s in feedback.stillOverUl) _stillOverLine(l10n, pack, units, s),
@@ -195,7 +195,9 @@ Future<void> presentFoodFeedback(
   messenger?.hideCurrentSnackBar();
   messenger?.showSnackBar(
     SnackBar(
-      duration: const Duration(seconds: 7),
+      // Tự đóng sau 3 giây, trừ khi trình đọc màn hình đang bật (chủ dự án quyết 03/12/2026).
+      duration: actionSnackDuration,
+      persist: onUndo == null && onEdit == null ? null : actionSnackPersist(context),
       content: edit == null
           ? Text(shown)
           : Row(

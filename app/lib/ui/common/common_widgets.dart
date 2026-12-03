@@ -44,6 +44,12 @@ class ResponsiveStatRow extends StatelessWidget {
 }
 
 /// Hiển thị thông báo SnackBar nhất quán trên toàn app.
+/// Thông báo nhỏ có nút (Hoàn tác, Sửa) sau khi ghi hoặc xóa tự đóng sau chừng này (chủ dự án quyết 03/12/2026).
+const actionSnackDuration = Duration(seconds: 3);
+
+/// Thông báo có nút chỉ ở lại khi trình đọc màn hình đang bật, để người dùng kịp bấm (Flutter mặc định luôn ở lại).
+bool actionSnackPersist(BuildContext context) => MediaQuery.accessibleNavigationOf(context);
+
 abstract final class AppFeedback {
   static void showSnack(
     BuildContext context,
@@ -55,7 +61,14 @@ abstract final class AppFeedback {
     if (messenger == null) return;
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(duration: duration, content: Text(message), action: action));
+      ..showSnackBar(
+        SnackBar(
+          duration: duration,
+          content: Text(message),
+          action: action,
+          persist: action == null ? null : actionSnackPersist(context),
+        ),
+      );
   }
 }
 
@@ -541,12 +554,12 @@ Future<bool> showWipeConfirmDialog(BuildContext context) async {
   return ok == true;
 }
 
-/// Thông báo ngắn 7 giây sau khi ghi nước, kèm nút Hoàn tác.
+/// Thông báo ngắn 3 giây sau khi ghi nước, kèm nút Hoàn tác.
 void showUndoWaterSnack(BuildContext context, {required double ml, required Future<void> Function() onUndo}) =>
     AppFeedback.showSnack(
       context,
       AppLocalizations.of(context).waterLoggedSnack(fmtWaterMl(ml)),
-      duration: const Duration(seconds: 7),
+      duration: actionSnackDuration,
       action: SnackBarAction(label: AppLocalizations.of(context).undoAction, onPressed: onUndo),
     );
 
