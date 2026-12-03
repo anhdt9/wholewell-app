@@ -126,8 +126,8 @@ void main() {
     expect(find.text('Ghi nước'), findsOneWidget);
   });
 
-  testWidgets('màn Sửa buổi tập: xóa hỏi xác nhận; xóa lỗi báo snack và ở lại', (tester) async {
-    final repo = FakeJournalDayRepository()..nextDeleteError = const StorageException('lỗi');
+  testWidgets('màn Sửa buổi tập: xóa không hỏi, đóng màn, Hoàn tác 3 giây (audit-decisions T2)', (tester) async {
+    final repo = FakeJournalDayRepository();
     final code = testPack.activities.keys.first;
     final vm = _workout(
       repo,
@@ -143,10 +143,11 @@ void main() {
 
     await tester.tap(find.byTooltip('Xóa khỏi nhật ký'));
     await tester.pumpAndSettle();
-    expect(find.text('Xóa buổi tập?'), findsOneWidget);
-    await tester.tap(find.text('Xóa'));
+    expect(find.text('Xóa buổi tập?'), findsNothing);
+    expect(repo.deletedSoon, ['workout:3']);
+    expect(repo.deleted, isEmpty);
+    await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
-    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
-    expect(find.text('Sửa buổi tập'), findsOneWidget);
+    expect(repo.deleted, ['workout:3']);
   });
 }

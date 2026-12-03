@@ -12,6 +12,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/food_repository.dart';
+import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
@@ -27,8 +28,10 @@ class AddFoodViewModel extends ChangeNotifier {
     required FoodRepository food,
     required SettingsRepository settings,
     required ViewedDayRepository viewedDay,
+    required JournalDayRepository journalDay,
     required this.pack,
   }) : _food = food,
+       _journalDay = journalDay,
        _settingsRepo = settings,
        _viewedDay = viewedDay {
     _settings = settings.watch(_onSettings);
@@ -146,11 +149,13 @@ class AddFoodViewModel extends ChangeNotifier {
 
   /// ViewModel của màn Sửa món (mở từ phản hồi sau khi ghi; màn hủy khi đóng).
   EditFoodViewModel createEditFood(FoodEntry entry) =>
-      EditFoodViewModel(food: _food, settings: _settingsRepo, entry: entry);
+      EditFoodViewModel(food: _food, settings: _settingsRepo, journalDay: _journalDay, entry: entry);
+
+  final JournalDayRepository _journalDay;
 
   /// Hoàn tác và sửa món [foodId] vừa ghi từ bảng phản hồi. Màn đã đóng (ViewModel đã hủy) khi phản hồi hiện, nên đối
   /// tượng này chỉ giữ repository, không giữ ViewModel (rà soát chất lượng 02/12/2026, P1-1).
-  FoodLogFollowUp followUpFor(int foodId) => FoodLogFollowUp._(_food, _settingsRepo, foodId);
+  FoodLogFollowUp followUpFor(int foodId) => FoodLogFollowUp._(_food, _settingsRepo, _journalDay, foodId);
 
   /// Gõ tìm: đợi 120 ms sau lần gõ cuối rồi mới tìm.
   ///
@@ -225,10 +230,11 @@ class AddFoodViewModel extends ChangeNotifier {
 
 /// Hoàn tác, sửa món vừa ghi sau khi màn thêm món đã đóng (xem [AddFoodViewModel.followUpFor]).
 class FoodLogFollowUp {
-  FoodLogFollowUp._(this._food, this._settings, this.foodId);
+  FoodLogFollowUp._(this._food, this._settings, this._journalDay, this.foodId);
 
   final FoodRepository _food;
   final SettingsRepository _settings;
+  final JournalDayRepository _journalDay;
   final int foodId;
 
   /// Xóa món vừa ghi (Hoàn tác).
@@ -244,5 +250,5 @@ class FoodLogFollowUp {
 
   /// ViewModel màn sửa món; bên gọi hủy khi màn đóng.
   EditFoodViewModel createEditFood(FoodEntry entry) =>
-      EditFoodViewModel(food: _food, settings: _settings, entry: entry);
+      EditFoodViewModel(food: _food, settings: _settings, journalDay: _journalDay, entry: entry);
 }

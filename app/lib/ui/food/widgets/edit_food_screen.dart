@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../common/delete_undo.dart';
 import '../../labels.dart';
 import '../view_models/edit_food_view_model.dart';
 
@@ -83,23 +84,13 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
     Navigator.of(context).pop(fb);
   }
 
-  Future<void> _confirmDelete() async {
+  /// Xóa ngay, không hỏi; màn trước hiện "Đã xóa …" với Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
+  void _confirmDelete() {
     final l10n = AppLocalizations.of(context);
-    final name = _vm.entry.name;
-    final ok = await showConfirmDialog(
-      context,
-      title: l10n.editDeleteTitle(name),
-      confirmLabel: l10n.deleteAction,
-      destructive: true,
-    );
-    if (!ok || !mounted) return;
-    await _vm.delete.execute();
-    if (!mounted) return;
-    Navigator.of(context).pop(
-      _vm.delete.completed
-          ? FoodLogFeedback(summary: TextSummary(l10n.editDeleted(name)))
-          : const FoodLogFeedback(summary: SaveFailedSummary(), failed: true),
-    );
+    final messenger = ScaffoldMessenger.of(context);
+    final pending = _vm.deleteSoon();
+    Navigator.of(context).pop();
+    showDeleteUndo(messenger, l10n, _vm.entry.name, pending);
   }
 
   @override

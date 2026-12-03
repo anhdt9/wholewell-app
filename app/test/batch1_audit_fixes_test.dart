@@ -122,17 +122,18 @@ void main() {
     expect((await state.todayWorkouts()).single.minutes, 45);
     expect(find.text('45 phút'), findsOneWidget);
 
-    // Vuốt xóa -> hiện hộp thoại xác nhận, Hủy giữ nguyên, Xóa mới xóa.
+    // Vuốt xóa: xóa ngay, có Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2; trước đây hỏi xác nhận).
     await tester.drag(find.byType(Dismissible).first, const Offset(-500, 0));
     await tester.pumpAndSettle();
-    expect(find.text('Xóa buổi tập?'), findsOneWidget);
-    await tester.tap(find.text('Hủy'));
+    expect(find.text('45 phút'), findsNothing);
+    await tester.tap(find.text('Hoàn tác'));
     await tester.pumpAndSettle();
+    expect(find.text('45 phút'), findsOneWidget);
     expect((await state.todayWorkouts()).length, 1);
 
     await tester.drag(find.byType(Dismissible).first, const Offset(-500, 0));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Xóa'));
+    await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
     expect(await state.todayWorkouts(), isEmpty);
   });

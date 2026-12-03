@@ -13,4 +13,7 @@ abstract final class UiStateKeys {
   static const vitaminDUnit = 'unit_vitD';
   static const lastFileBackupAt = 'last_file_backup_at';
   static const lastDriveBackupAt = 'last_drive_backup_at';
+
+  /// Nhắc sao lưu ẩn tới lúc này (mili giây UTC), sau khi chọn "Để sau" (đặc tả audit-decisions-2026-12, T1).
+  static const backupReminderSnoozedUntil = 'backup_reminder_snoozed_until';
 }

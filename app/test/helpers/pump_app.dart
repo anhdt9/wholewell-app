@@ -210,7 +210,7 @@ Future<void> pumpWholeWellApp(WidgetTester tester, AppBootstrap state, {double? 
 
 /// ViewModel của tab Tôi đọc repository của [state] (như builder của route `/`); tự hủy sau test.
 MeViewModel testMeViewModel(AppBootstrap state) {
-  final vm = MeViewModel(settings: state.settingsRepository);
+  final vm = MeViewModel(settings: state.settingsRepository, journalDay: state.journalDayRepository);
   addTearDown(vm.dispose);
   return vm;
 }
@@ -246,6 +246,7 @@ AddFoodViewModel testAddFoodViewModel(AppBootstrap state) {
     food: state.foodRepository,
     settings: state.settingsRepository,
     viewedDay: state.viewedDay,
+    journalDay: state.journalDayRepository,
     pack: state.pack,
   );
   addTearDown(vm.dispose);
@@ -326,7 +327,12 @@ EditScheduleScreen testEditScheduleScreen(AppBootstrap state, Product product, {
 
 /// Màn Sửa món, ViewModel đọc repository của [state].
 EditFoodScreen testEditFoodScreen(AppBootstrap state, FoodEntry entry) {
-  final vm = EditFoodViewModel(food: state.foodRepository, settings: state.settingsRepository, entry: entry);
+  final vm = EditFoodViewModel(
+    food: state.foodRepository,
+    settings: state.settingsRepository,
+    journalDay: state.journalDayRepository,
+    entry: entry,
+  );
   addTearDown(vm.dispose);
   return EditFoodScreen(viewModel: vm);
 }

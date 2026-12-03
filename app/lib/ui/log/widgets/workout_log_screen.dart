@@ -9,6 +9,7 @@ import '../../common/common_widgets.dart';
 import '../../core/activity_icon.dart';
 import '../../labels.dart';
 import '../view_models/workout_log_view_model.dart';
+import '../../common/delete_undo.dart';
 
 class WorkoutLogScreen extends StatefulWidget {
   const WorkoutLogScreen({super.key, required this.viewModel});
@@ -43,25 +44,15 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     }
   }
 
-  Future<void> _delete() async {
-    if (_vm.editing == null || _vm.save.running || _vm.delete.running) return;
+  /// Xóa ngay, không hỏi; màn trước hiện "Đã xóa …" với Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
+  void _delete() {
+    if (_vm.editing == null || _vm.save.running) return;
     final l10n = AppLocalizations.of(context);
-    final ok = await showConfirmDialog(
-      context,
-      title: l10n.workoutDeleteTitle,
-      message: l10n.workoutDeleteBody,
-      confirmLabel: l10n.deleteAction,
-      destructive: true,
-    );
-    if (!ok || !mounted) return;
-    await _vm.delete.execute();
-    if (!mounted) return;
-    if (_vm.delete.completed) {
-      Navigator.of(context).pop();
-    } else {
-      _vm.delete.clearResult();
-      AppFeedback.showSnack(context, l10n.saveFailedSnack);
-    }
+    final messenger = ScaffoldMessenger.of(context);
+    final name = _vm.editingName;
+    final pending = _vm.deleteSoon();
+    Navigator.of(context).pop();
+    showDeleteUndo(messenger, l10n, name, pending);
   }
 
   @override

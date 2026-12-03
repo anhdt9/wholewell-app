@@ -58,6 +58,7 @@ Future<SettingsData> loadSettings(JournalRepository journal, void _) async {
     UiStateKeys.vitaminDUnit,
     UiStateKeys.lastFileBackupAt,
     UiStateKeys.lastDriveBackupAt,
+    UiStateKeys.backupReminderSnoozedUntil,
   ];
   final (profile, hide, consentProfile, dayTimes, health, notifications, drive, ageBumped, ui) = await (
     journal.loadProfile(),
@@ -114,6 +115,9 @@ abstract interface class SettingsRepository {
 
   /// Ẩn thẻ "Bạn có biết" trong ngày [day] (`YYYY-MM-DD`).
   Future<Result<void>> hideTipForDay(String day);
+
+  /// "Để sau" ở thẻ nhắc sao lưu: ẩn nhắc tới [until].
+  Future<Result<void>> snoozeBackupReminder(DateTime until);
 
   /// Ghi đã đọc các chất vượt giới hạn [nutrientIds] (id theo cờ) trong ngày của [at]; bỏ qua khi không phải hôm
   /// nay (đặc tả alerts-improve-1, mục D).
@@ -182,6 +186,12 @@ class CachedSettingsRepository implements SettingsRepository {
   @override
   Future<Result<void>> hideTipForDay(String day) =>
       writeJournal(_db, (j) => j.setUiState(UiStateKeys.hiddenTipDay, day));
+
+  @override
+  Future<Result<void>> snoozeBackupReminder(DateTime until) => writeJournal(
+    _db,
+    (j) => j.setUiState(UiStateKeys.backupReminderSnoozedUntil, '${until.toUtc().millisecondsSinceEpoch}'),
+  );
 
   @override
   Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds) =>

@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/food_repository.dart';
+import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/label_food_builder.dart';
@@ -18,12 +19,17 @@ export '../../../data/repositories/food_repository.dart'
     show FoodDetail, FoodLogFeedback, SaveFailedSummary, TextSummary;
 
 class EditFoodViewModel extends ChangeNotifier {
-  EditFoodViewModel({required FoodRepository food, required SettingsRepository settings, required this.entry})
-    : _food = food,
-      _unitLabel = entry.portionUnit,
-      _qty = entry.portionQty,
-      _meal = entry.meal,
-      _at = entry.at {
+  EditFoodViewModel({
+    required FoodRepository food,
+    required SettingsRepository settings,
+    required JournalDayRepository journalDay,
+    required this.entry,
+  }) : _food = food,
+       _journalDay = journalDay,
+       _unitLabel = entry.portionUnit,
+       _qty = entry.portionQty,
+       _meal = entry.meal,
+       _at = entry.at {
     _settings = settings.watch(notifyListeners);
     save = Command0(_save);
     delete = Command0(() => _food.deleteFood(entry.id));
@@ -42,6 +48,11 @@ class EditFoodViewModel extends ChangeNotifier {
 
   /// Xóa món khỏi nhật ký.
   late final Command0<void> delete;
+
+  final JournalDayRepository _journalDay;
+
+  /// Xóa có Hoàn tác (đặc tả audit-decisions-2026-12, T2): ẩn món ngay, màn trước hiện thông báo rồi xóa thật.
+  UndoableDelete deleteSoon() => _journalDay.deleteSoon((kind: JournalEntryKind.food, id: entry.id));
 
   FoodDetail? _libraryDetail;
   bool _missingFromLibrary = false;

@@ -577,7 +577,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Chưa làm:**
       - **Cần đặc tả:** xong ở mục 93.
       - **Cần đo trước:** H2, H3, H5, H6, H9. Ở H4, việc mỗi thẻ chỉ nghe phần dữ liệu của mình và chuyển trang sang sliver vẫn là việc dài hạn. Ở L4, giữ mục cache thêm một lúc sau khi không còn ai nghe cũng chưa làm.
-      - **Chủ dự án quyết (03/12/2026):** T1 không tự sao lưu, chỉ nhắc; T2 xóa ngay, Hoàn tác 3 giây; T6 giờ theo bữa theo đề xuất của agent. [Đặc tả](specs/audit-decisions-2026-12.md) đã duyệt, [thiết kế](design/audit-decisions-2026-12.md) chờ duyệt.
+      - **Chủ dự án quyết (03/12/2026):** T1 không tự sao lưu, chỉ nhắc; T2 xóa ngay, Hoàn tác 3 giây; T6 giờ theo bữa theo đề xuất của agent. Xong ở mục 94.
 
 93. **Sửa trải nghiệm theo rà soát 03/12/2026** (nhánh `feat/audit-ux-2026-12`; [đặc tả](specs/audit-ux-2026-12.md) và [thiết kế](design/audit-ux-2026-12.md) chủ dự án duyệt 03/12/2026):
     - **A, ghi nhiều lần (L2):**
@@ -598,6 +598,18 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Dòng gợi ý dưới khung giữ chữ đã có ("Đưa mã vạch sản phẩm vào khung…").
       - **Cần thử trên máy thật:** đèn pin, khung ngắm, dừng và chạy lại camera.
     - Test: `app/test/audit_ux_2026_12_test.dart`, thêm ở `test/ui/food/add_food_test.dart`, `test/ui/supplements/scan_and_confirm_test.dart`.
+
+94. **Nhắc sao lưu, xóa có Hoàn tác, giờ mặc định theo bữa** (nhánh `feat/audit-decisions-2026-12`; [đặc tả](specs/audit-decisions-2026-12.md) và [thiết kế](design/audit-decisions-2026-12.md) chủ dự án duyệt 03/12/2026; rà soát 03/12, T1, T2, T6):
+    - **T1, sao lưu (không tự sao lưu):**
+      - Tab Tôi hiện lần sao lưu gần nhất của cả tệp và Drive kèm nơi lưu; chữ màu cảnh báo khi cần nhắc.
+      - Thẻ nhắc ở cuối Hôm nay khi đủ cả ba điều kiện: chưa sao lưu hoặc quá 14 ngày; nhật ký có ít nhất 3 ngày; không trong thời gian "Để sau". "Để sau" ẩn 14 ngày.
+      - Mã: `domain/backup_status.dart`; `entryDayCount` mới trong `journal_db`.
+    - **T2, xóa:** cả bốn loại mục ở Nhật ký vuốt để xóa ngay, có thao tác trợ năng "Xóa". Nút Xóa ở bốn màn Sửa không hỏi nữa.
+      - Thông báo "Đã xóa …" có Hoàn tác, tự đóng sau 3 giây; trình đọc màn hình bật thì không tự đóng.
+      - Mục ẩn ngay qua `JournalDayRepository.deleteSoon`, xóa thật khi thông báo đóng hoặc khi app vào nền.
+    - **T6, giờ mặc định:** ghi cho hôm nay mà bữa chính đã qua giờ bữa hơn 90 phút thì lấy giờ của bữa đó (`defaultAtFor`).
+    - **Phát hiện kèm, chưa sửa:** thông báo nhỏ có nút của Flutter bản này mặc định không tự đóng (`SnackBar.persist`). Vì vậy thông báo sau khi ghi (Hoàn tác, Sửa) đang ở lại tới khi người dùng đóng, không phải 7 giây như các thiết kế cũ ghi.
+    - Test: `app/test/audit_decisions_2026_12_test.dart`, `packages/journal_db/test/entry_day_count_test.dart`, và các test cũ đổi theo cách xóa mới.
 
 ## Để sau MVP (giai đoạn 2)
 

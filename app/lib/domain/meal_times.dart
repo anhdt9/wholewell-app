@@ -14,18 +14,26 @@ Meal defaultMealFor(DateTime now, [DayTimesSettings? settings]) {
   return Meal.snack;
 }
 
-/// Giờ mặc định khi ghi cho [day] và [meal]: hôm nay -> giờ hiện tại; ngày cũ -> giờ đại diện bữa.
+/// Giờ mặc định khi ghi cho [day] và [meal]:
+/// - hôm nay: giờ hiện tại; riêng bữa chính (sáng, trưa, tối) đã qua giờ bữa hơn 90 phút thì lấy giờ của bữa đó (ghi
+///   bù, đặc tả audit-decisions-2026-12, T6);
+/// - ngày cũ: giờ đại diện bữa (bữa phụ 15:00).
 DateTime defaultAtFor(DateTime day, Meal meal, {DateTime? now, DayTimesSettings? settings}) {
   final current = now ?? clock.now();
-  if (dayKey(day) == dayKey(current)) {
-    return DateTime(day.year, day.month, day.day, current.hour, current.minute, current.second);
-  }
   final s = settings ?? const DayTimesSettings();
-  final mins = switch (meal) {
+  final mealMins = switch (meal) {
     Meal.breakfast => s.breakfast,
     Meal.lunch => s.lunch,
     Meal.dinner => s.dinner,
-    Meal.snack => 15 * 60,
+    Meal.snack => null,
   };
+  if (dayKey(day) == dayKey(current)) {
+    final nowMins = current.hour * 60 + current.minute;
+    if (mealMins != null && nowMins - mealMins > 90) {
+      return DateTime(day.year, day.month, day.day, mealMins ~/ 60, mealMins % 60);
+    }
+    return DateTime(day.year, day.month, day.day, current.hour, current.minute, current.second);
+  }
+  final mins = mealMins ?? 15 * 60;
   return DateTime(day.year, day.month, day.day, mins ~/ 60, mins % 60);
 }

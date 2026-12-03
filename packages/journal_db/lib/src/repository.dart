@@ -69,6 +69,10 @@ abstract interface class JournalRepository {
   Future<List<WaterRecord>> waterBetween(String fromDay, String toDay);
   Future<double?> lastWaterMl();
 
+  /// Số ngày khác nhau có ít nhất một mục (món, lần uống, nước, buổi tập), đếm tối đa tới [atMost] (nhắc sao lưu chỉ
+  /// cần biết đã đủ vài ngày chưa).
+  Future<int> entryDayCount({int atMost = 1000});
+
   Future<int> addFood(FoodEntryInput e);
   Future<void> deleteFood(int id);
   Future<FoodEntry?> foodById(int id);
@@ -395,6 +399,17 @@ class InMemoryJournalRepository implements JournalRepository {
   Future<void> deleteWater(int id) async {
     _waters.removeWhere((w) => w.id == id);
     _changed(JournalWrites.water);
+  }
+
+  @override
+  Future<int> entryDayCount({int atMost = 1000}) async {
+    final days = {
+      for (final f in _foods) f.day,
+      for (final d in _doses) d.day,
+      for (final w in _workouts) w.day,
+      for (final w in _waters) dayKey(w.at),
+    };
+    return days.length < atMost ? days.length : atMost;
   }
 
   @override

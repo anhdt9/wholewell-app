@@ -168,9 +168,9 @@ void main() {
 
       await tester.drag(find.text('Viên kẽm'), const Offset(-500, 0));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Xóa').last);
-      await tester.pumpAndSettle();
       expect(find.text('Viên kẽm'), findsNothing);
+      await tester.pump(const Duration(seconds: 4)); // hết Hoàn tác thì xóa thật
+      await tester.pumpAndSettle();
       expect((await state.dayData()).doses, isEmpty);
 
       await tester.tap(find.text('250 ml'));

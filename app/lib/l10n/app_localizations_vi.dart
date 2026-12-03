@@ -61,6 +61,48 @@ class AppLocalizationsVi extends AppLocalizations {
   String get discardChangesConfirm => 'Bỏ thay đổi';
 
   @override
+  String get deleteFailedSnack => 'Chưa xóa được. Thử lại';
+
+  @override
+  String get swipeDeleteLabel => 'Xóa';
+
+  @override
+  String deletedWaterName(String ml) {
+    return '$ml ml nước';
+  }
+
+  @override
+  String get backupRemindNeverTitle => 'Chưa sao lưu nhật ký';
+
+  @override
+  String backupRemindDaysTitle(int days) {
+    return 'Đã $days ngày chưa sao lưu';
+  }
+
+  @override
+  String get backupRemindBody => 'Dữ liệu chỉ nằm trên máy này. Sao lưu để không mất khi đổi hay mất máy.';
+
+  @override
+  String get backupRemindLater => 'Để sau';
+
+  @override
+  String get backupRemindAction => 'Sao lưu';
+
+  @override
+  String get meBackupNone => 'Chưa sao lưu';
+
+  @override
+  String meBackupLastAt(String time, String place) {
+    return 'Lần gần nhất: $time · $place';
+  }
+
+  @override
+  String get meBackupPlaceDrive => 'Google Drive';
+
+  @override
+  String get meBackupPlaceFile => 'Tệp';
+
+  @override
   String get readFailedSnack => 'Chưa đọc được dữ liệu.';
 
   @override

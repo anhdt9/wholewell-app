@@ -109,6 +109,9 @@ class SupplementDoseViewModel extends ChangeNotifier {
   /// Xóa lần uống đang sửa.
   late final Command0<void> delete;
 
+  /// Xóa có Hoàn tác (đặc tả audit-decisions-2026-12, T2): ẩn ngay, màn trước hiện thông báo rồi xóa thật.
+  UndoableDelete deleteSoon() => _journalDay.deleteSoon((kind: JournalEntryKind.dose, id: existing!.id));
+
   /// Ghi nhanh từ bước chọn sản phẩm (đặc tả supplement-quick-log): 1 khẩu phần, giờ hiện tại của ngày đang xem, cùng
   /// đường ghi với nút Lưu; [ExpiredBoxChoice] khi chỉ còn hộp hết hạn.
   late final Command1<DoseLogOutcome, ({int productId, ExpiredBoxChoice expired})> quickLog;

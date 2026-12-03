@@ -8,6 +8,8 @@ library;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../../domain/models/journal_entry_ref.dart';
+
 class DayJournalData {
   final List<FoodEntry> foods;
   final List<DoseEntry> doses;
@@ -28,8 +30,13 @@ class DayJournalData {
   static const empty = DayJournalData(foods: [], doses: [], workouts: [], last7: [], window7Days: [], workouts7: []);
 }
 
-/// Món, lần uống, buổi tập của 7 ngày tới [day] (3 truy vấn).
-Future<DayJournalData> loadDayJournalData(JournalRepository repo, DateTime day) async {
+/// Món, lần uống, buổi tập của 7 ngày tới [day] (3 truy vấn). [hidden]: mục đang chờ xóa (có Hoàn tác) bị bỏ ra, kể
+/// cả khỏi cửa sổ 7 ngày.
+Future<DayJournalData> loadDayJournalData(
+  JournalRepository repo,
+  DateTime day, {
+  bool Function(JournalEntryRef ref)? hidden,
+}) async {
   final toDay = dayKey(day);
   final fromDay = dayKey(day.subtract(const Duration(days: 6)));
 
@@ -39,9 +46,19 @@ Future<DayJournalData> loadDayJournalData(JournalRepository repo, DateTime day) 
     repo.workoutsBetween(fromDay, toDay),
   ]);
 
-  final allFoods = results[0] as List<FoodEntry>;
-  final allDoses = results[1] as List<DoseEntry>;
-  final allWorkouts = results[2] as List<WorkoutRecord>;
+  bool shown(JournalEntryKind kind, int id) => hidden == null || !hidden((kind: kind, id: id));
+  final allFoods = [
+    for (final f in results[0] as List<FoodEntry>)
+      if (shown(JournalEntryKind.food, f.id)) f,
+  ];
+  final allDoses = [
+    for (final d in results[1] as List<DoseEntry>)
+      if (shown(JournalEntryKind.dose, d.id)) d,
+  ];
+  final allWorkouts = [
+    for (final w in results[2] as List<WorkoutRecord>)
+      if (shown(JournalEntryKind.workout, w.id)) w,
+  ];
 
   final foodsByDay = <String, List<FoodEntry>>{};
   for (final f in allFoods) {

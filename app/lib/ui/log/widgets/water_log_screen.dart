@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../labels.dart';
 import '../view_models/water_log_view_model.dart';
+import '../../common/delete_undo.dart';
 
 class WaterLogScreen extends StatelessWidget {
   const WaterLogScreen({super.key, required this.viewModel});
@@ -108,25 +109,15 @@ class _WaterFormState extends State<_WaterForm> {
     }
   }
 
-  Future<void> _delete() async {
+  /// Xóa ngay, không hỏi; màn trước hiện "Đã xóa …" với Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
+  void _delete() {
     final e = _vm.editing;
-    if (e == null || _vm.save.running || _vm.delete.running) return;
+    if (e == null || _vm.save.running) return;
     final l10n = AppLocalizations.of(context);
-    final confirm = await showConfirmDialog(
-      context,
-      message: l10n.waterDeleteConfirm(fmtWaterMl(e.ml)),
-      confirmLabel: l10n.deleteAction,
-      destructive: true,
-    );
-    if (!confirm || !mounted) return;
-    await _vm.delete.execute();
-    if (!mounted) return;
-    if (_vm.delete.completed) {
-      Navigator.of(context).pop();
-    } else {
-      _vm.delete.clearResult();
-      AppFeedback.showSnack(context, l10n.saveFailedSnack);
-    }
+    final messenger = ScaffoldMessenger.of(context);
+    final pending = _vm.deleteSoon();
+    Navigator.of(context).pop();
+    showDeleteUndo(messenger, l10n, l10n.deletedWaterName(fmtWaterMl(e.ml)), pending);
   }
 
   @override

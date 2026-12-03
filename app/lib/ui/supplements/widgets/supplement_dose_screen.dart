@@ -19,6 +19,7 @@ import '../../common/food_feedback_sheet.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/supplement_dose_view_model.dart';
+import '../../common/delete_undo.dart';
 
 class SupplementDoseScreen extends StatefulWidget {
   const SupplementDoseScreen({super.key, required this.viewModel});
@@ -190,16 +191,14 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     );
   }
 
-  Future<void> _deleteExisting() async {
-    final failed = AppLocalizations.of(context).saveFailedSnack;
-    await _vm.delete.execute();
-    if (!mounted) return;
-    if (_vm.delete.completed) {
-      Navigator.pop(context);
-    } else {
-      _vm.delete.clearResult();
-      AppFeedback.showSnack(context, failed);
-    }
+  /// Xóa ngay; màn trước hiện "Đã xóa …" với Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
+  void _deleteExisting() {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final name = _vm.existing?.name ?? l10n.diarySupplement;
+    final pending = _vm.deleteSoon();
+    Navigator.pop(context);
+    showDeleteUndo(messenger, l10n, name, pending);
   }
 
   @override

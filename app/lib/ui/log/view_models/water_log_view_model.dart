@@ -35,6 +35,9 @@ class WaterLogViewModel extends ChangeNotifier {
   /// Lần uống đang sửa; null khi ghi mới.
   final WaterRecord? editing;
 
+  /// Xóa có Hoàn tác (đặc tả audit-decisions-2026-12, T2): ẩn ngay, màn trước hiện thông báo rồi xóa thật.
+  UndoableDelete deleteSoon() => _journalDay.deleteSoon((kind: JournalEntryKind.water, id: editing!.id));
+
   /// Lượng chọn nhanh (ml).
   static const presets = [150.0, 250.0, 500.0];
 
