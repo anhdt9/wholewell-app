@@ -53,7 +53,8 @@ void main() {
         await pumpApp(tester, state, testHomeScreen(state), brightness: brightness, textScale: 2.0);
 
         expect(tester.takeException(), isNull);
-        final prevSize = tester.getSize(find.byTooltip('Ngày trước'));
+        // Nút biểu tượng Material 3: khung 40 dp trong vùng chạm 48 dp.
+        final prevSize = tester.getSize(find.widgetWithIcon(IconButton, Symbols.chevron_left));
         final nextSize = tester.getSize(find.widgetWithIcon(IconButton, Symbols.chevron_right));
         expect(prevSize.width, greaterThanOrEqualTo(40));
         expect(prevSize.height, greaterThanOrEqualTo(44));

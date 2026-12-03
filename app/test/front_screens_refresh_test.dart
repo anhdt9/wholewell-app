@@ -24,7 +24,8 @@ Future<AppBootstrap> _makeState(ReferencePack pack, {bool hideCalories = false})
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
-  testWidgets('HomeScreen DaySwitcher pill chuyển ngày trước/sau và không tràn ở cỡ chữ 200%', (tester) async {
+  testWidgets('HomeScreen thanh ngày chuyển ngày trước/sau và không tràn ở 360 dp, cỡ chữ 200%', (tester) async {
+    usePhoneViewport(tester);
     final state = await _makeState(pack);
     addTearDown(state.dispose);
 
@@ -62,30 +63,27 @@ void main() {
       reason: 'không còn chữ tiêu đề',
     );
     final screenCenter = tester.getSize(find.byType(Scaffold).first).width / 2;
-    double pillCenter() =>
-        tester.getCenter(find.byTooltip('Ngày trước').hitTestable()).dx / 2 +
-        tester.getCenter(find.bySemanticsLabel('Ngày sau')).dx / 2;
-    expect(pillCenter(), closeTo(screenCenter, 1));
+    Finder dateButton() => find.descendant(of: appBar, matching: find.byType(TextButton));
+    double dateCenter() => tester.getCenter(dateButton()).dx;
+    expect(dateCenter(), closeTo(screenCenter, 1));
 
     await tester.tap(find.byTooltip('Ngày trước'));
     await tester.tap(find.byTooltip('Ngày trước'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Hôm nay,'), findsNothing);
-    expect(pillCenter(), closeTo(screenCenter, 1), reason: 'ngày cũ: thanh không xê dịch');
+    expect(dateCenter(), closeTo(screenCenter, 1), reason: 'ngày cũ: ngày vẫn ở giữa');
 
     // Ngày khác hôm nay: chữ ngày trên thanh màu mờ (ui-fixes-batch-1, mục 7).
     final cs = Theme.of(tester.element(appBar)).colorScheme;
-    final pillText = tester.widget<Text>(
-      find.textContaining('Hôm qua,').evaluate().isEmpty ? find.textContaining('/') : find.textContaining('Hôm qua,'),
-    );
-    expect(pillText.style?.color, cs.onSurfaceVariant);
-    expect(pillText.style?.fontWeight, FontWeight.w400);
+    final dateText = tester.widget<Text>(find.descendant(of: dateButton(), matching: find.byType(Text)));
+    expect(dateText.style?.color, cs.onSurfaceVariant);
+    expect(dateText.style?.fontWeight, FontWeight.w400);
 
     await tester.longPress(find.bySemanticsLabel('Ngày sau'));
     await tester.pumpAndSettle();
     final todayText = tester.widget<Text>(find.textContaining('Hôm nay,'));
     expect(todayText.style?.color, cs.onSurface);
-    expect(todayText.style?.fontWeight, FontWeight.w700, reason: 'hôm nay chữ đậm');
+    expect(todayText.style?.fontWeight, FontWeight.w500, reason: 'hôm nay chữ đậm vừa (titleMedium)');
     expect(tester.takeException(), isNull);
   });
 

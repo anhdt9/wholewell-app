@@ -86,8 +86,6 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Đã uống'));
     await tester.pumpAndSettle();
     expect((await state.dayData()).doses, hasLength(1));
-    await tester.tapAt(const Offset(20, 20));
-    await tester.pumpAndSettle();
 
     expect(find.text('Đã hoàn tất các lần uống theo lịch hôm nay.'), findsOneWidget);
     expect(tester.getSize(_avatarOf(Symbols.check_circle)).width, 40);

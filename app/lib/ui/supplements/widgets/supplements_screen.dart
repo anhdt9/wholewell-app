@@ -1,6 +1,7 @@
 /// Tab Bổ sung: thẻ Lần uống hôm nay và kho từng sản phẩm (số còn lại, hạn dùng, lịch vượt giới hạn, lưu ý lịch).
 library;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -142,20 +143,22 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
 /// Nút "Thêm sản phẩm" của tab Bổ sung, đặt ở Scaffold của màn chính. Chỉ hiện khi đã có sản phẩm (danh sách trống thì
 /// nút nằm trong màn trống), không hiện khi đang tải hoặc lỗi.
 class SupplementsAddProductFab extends StatelessWidget {
-  const SupplementsAddProductFab({super.key, required this.viewModel});
+  const SupplementsAddProductFab({super.key, required this.viewModel, required this.extension});
 
   final SupplementsViewModel viewModel;
+  final ValueListenable<bool> extension;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: viewModel,
     builder: (context, _) {
       if (viewModel.failed || !viewModel.loaded || viewModel.products.isEmpty) return const SizedBox.shrink();
-      return FloatingActionButton.extended(
+      return ExtendedFab(
+        extension: extension,
         heroTag: 'add_product',
+        icon: Symbols.add,
+        label: AppLocalizations.of(context).supplementsAddProduct,
         onPressed: () => context.pushOnce<void>(AppRoutes.addProduct),
-        icon: const Icon(Symbols.add),
-        label: Text(AppLocalizations.of(context).supplementsAddProduct),
       );
     },
   );

@@ -58,17 +58,15 @@ Finder get _badge => find.descendant(of: find.byType(AppBar), matching: find.byT
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
-  testWidgets('không có chất vượt và lưu ý: không có chuông; thanh chọn ngày vẫn ở giữa', (tester) async {
+  testWidgets('không có chất vượt và lưu ý: không có chuông; ngày vẫn ở giữa', (tester) async {
     final state = await _state(pack);
     addTearDown(state.dispose);
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
     expect(_bell, findsNothing);
     final center = tester.getSize(find.byType(Scaffold).first).width / 2;
-    final pill =
-        (tester.getCenter(find.byTooltip('Ngày trước')).dx + tester.getCenter(find.bySemanticsLabel('Ngày sau')).dx) /
-        2;
-    expect(pill, closeTo(center, 1));
+    final date = find.descendant(of: find.byType(AppBar), matching: find.byType(TextButton));
+    expect(tester.getCenter(date).dx, closeTo(center, 1));
     expect(tester.takeException(), isNull);
   });
 
