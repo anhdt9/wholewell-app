@@ -660,9 +660,15 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Bộ chọn tệp Android nhận giới hạn từ Dart (`FileAccessApi.pickFile(maxBytes)`), khôi phục từ Drive cũng từ chối tệp lớn hơn: tạo và khôi phục dùng cùng một số.
     - Test: `app/test/audit_logic_dsld_backup_test.dart`, nhóm giới hạn kích thước trong `packages/journal_db/test/backup_test.dart`.
 
-99. **Đồng bộ giao diện theo Material Design 3** ([đặc tả](specs/ui-dong-bo.md), [thiết kế](design/ui-dong-bo.md) duyệt 03/12/2026; chủ dự án: "làm full luôn, đúng chuẩn m3 cho tôi không có ngoại lệ"; nhánh `feat/ui-dong-bo-m3`, đang làm):
+99. **Đồng bộ giao diện theo Material Design 3** ([đặc tả](specs/ui-dong-bo.md), [thiết kế](design/ui-dong-bo.md) duyệt 03/12/2026; chủ dự án: "làm full luôn, đúng chuẩn m3 cho tôi không có ngoại lệ"; nhánh `feat/ui-dong-bo-m3`, PR chờ duyệt):
     - Soát giao diện 03/12/2026: 6 lỗi hiển thị (E1: tiêu đề mọi màn chỉ cỡ 14; E6: thông báo sau khi ghi bổ sung lặp dòng chất vượt) và 15 chỗ thiếu đồng bộ (D1–D15).
     - Chốt: M3 bản gốc, không ngoại lệ; màu sinh từ teal, màu riêng theo "custom color" của M3; Material Symbols; biểu mẫu thành hộp thoại toàn màn hình; danh sách trải hết bề ngang; một PR cho cả bốn nhóm màn.
+    - **Làm xong 04/12/2026:** nền (theme một hạt teal không ghi đè thành phần, Material Symbols thay Lucide, thành phần chung trong `design_system`) và mọi màn: khung 4 tab, Hôm nay, Lần uống hôm nay, Ghi món, Khẩu phần, Sửa món, Nhập theo nhãn, Nước, Buổi tập, Nhật ký, Chi tiết chất, nhóm Bổ sung, nhóm Tôi, Sao lưu và khôi phục, thiết lập ban đầu, Trạng thái dữ liệu.
+    - **Đổi hành vi** (đủ trong thiết kế, bảng C1–C11 và "Nội dung chữ"): xóa món, lần uống, nước, buổi tập thì xóa ngay, thông báo "Hoàn tác" ở lại tới khi bấm, đóng hoặc bị thay (thay mốc 3 giây của audit-decisions T2; `journal_db` thêm `deleteEntry`/`restoreEntry`, không đổi lược đồ); thông báo ghi nhanh bỏ nút "Sửa"; biểu mẫu thành hộp thoại toàn màn hình, "Lưu" luôn bấm được, lỗi dưới ô, hỏi "Bỏ thay đổi?".
+    - Test mới: `app/test/ui_m3_layout_test.dart` (mọi màn ở 360 dp, chữ 100/130/200%, sáng và tối: không tràn, không đứt chữ giữa từ, tiêu đề không bị cắt, nút một dòng ở 200%, tối đa một nút Filled, vùng chạm 48 dp); nhóm "giao diện theo Material 3" trong `architecture_rules_test.dart`; tương phản trong `wholewell_palette_test.dart`; `journal_db/test/delete_restore_test.dart`.
+    - APK prod arm64 101.599.240 byte (ngân sách 105.000.000): biểu tượng được cắt bớt phông khi build nên gần như không tăng.
+    - Kiểm trên máy ảo Android 11 (360 × 640 dp, bản dev, nhật ký giả lập 2 năm) và sửa 6 chỗ: bảng đạm, béo, carb dính cột và "Trong khoảng" xuống dòng; bảng Ghi bị cắt đáy hai thẻ; thông báo đẩy "Hoàn tác" xuống hàng dù câu ngắn; giờ bữa ở tab Tôi rơi một mình; "km/h" bị ngắt; ✕ xóa chữ ở màn tìm làm mất bàn phím khi chạm bằng bút S Pen (ngón tay không bị). Test bố cục thêm khung cao 592 dp. Ảnh sau khi làm: [1](design/ui-dong-bo/sau-1.png), [2](design/ui-dong-bo/sau-2.png), [3](design/ui-dong-bo/sau-3.png).
+    - 04/12/2026: đã cài bản prod lên S24 (`adb install -r --user 0`, giữ dữ liệu); bản đó build trước chỗ sửa thứ 6.
 
 ## Để sau MVP (giai đoạn 2)
 
