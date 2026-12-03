@@ -12,6 +12,7 @@ import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../../core/nutrient_units.dart';
 import '../view_models/edit_schedule_view_model.dart';
+import '../../core/unsaved_changes.dart';
 
 class EditScheduleScreen extends StatefulWidget {
   const EditScheduleScreen({super.key, required this.viewModel});
@@ -28,6 +29,17 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
   bool _saving = false;
 
   EditScheduleViewModel get _vm => widget.viewModel;
+
+  /// Số khẩu phần lúc mở; đổi số hay tự chọn giờ thì hỏi "Bỏ thay đổi?" khi Quay lại (đặc tả audit-ux-2026-12, mục B).
+  late final String _initialServings;
+
+  bool get _hasUnsavedChanges => _vm.timeChosen || _servingsCtrl.text != _initialServings;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialServings = _servingsCtrl.text;
+  }
 
   @override
   void dispose() {
@@ -174,7 +186,11 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
+  Widget build(BuildContext context) => UnsavedChangesScope(
+    hasChanges: () => _hasUnsavedChanges,
+    busy: () => _saving,
+    child: ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context)),
+  );
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

@@ -2,6 +2,7 @@
 library;
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:go_router/go_router.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../labels.dart';
 import '../view_models/product_info_view_model.dart';
+import '../../core/unsaved_changes.dart';
 
 class ProductInfoScreen extends StatefulWidget {
   const ProductInfoScreen({super.key, required this.viewModel});
@@ -49,7 +51,22 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     _countUnit = p?.countUnit ?? _vm.initialCountUnit ?? CountUnit.tablet;
     final box = _vm.initialBoxRemaining;
     if (p == null && box != null) _boxRemaining.text = fmt(box);
+    _initialForm = _formSnapshot();
   }
+
+  /// Giá trị form lúc mở, để hỏi "Bỏ thay đổi?" khi đã sửa (đặc tả audit-ux-2026-12, mục B).
+  late final List<Object?> _initialForm;
+
+  List<Object?> _formSnapshot() => [
+    _name.text,
+    _barcode.text,
+    _unitsPerServing.text,
+    _boxRemaining.text,
+    _boxExpiry.text,
+    _countUnit,
+  ];
+
+  bool get _hasUnsavedChanges => !listEquals(_formSnapshot(), _initialForm);
 
   @override
   void dispose() {
@@ -110,7 +127,10 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      UnsavedChangesScope(hasChanges: () => _hasUnsavedChanges, busy: () => _saving, child: _buildForm(context));
+
+  Widget _buildForm(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(_vm.isEdit ? l10n.productInfoEditTitle : l10n.productInfoTitle)),

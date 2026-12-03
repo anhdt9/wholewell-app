@@ -121,6 +121,12 @@ abstract class AppLocalizations {
   /// **'Đã ghi lần uống thêm'**
   String get feedbackLoggedExtra;
 
+  /// Phản hồi sau khi ghi cả khung giờ (Đã uống cả N, Ghi đã chọn N).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {count} lần uống'**
+  String feedbackLoggedGroup(int count);
+
   /// Phản hồi sau khi ghi lần uống mà kho đã hết: câu tóm tắt rồi nhắc kho hết.
   ///
   /// In vi, this message translates to:
@@ -138,6 +144,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ.'**
   String get feedbackStorageFull;
+
+  /// Hộp thoại khi Quay lại ở form đã sửa: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ thay đổi?'**
+  String get discardChangesTitle;
+
+  /// Hộp thoại khi Quay lại ở form đã sửa: nội dung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Những gì vừa nhập sẽ không được lưu.'**
+  String get discardChangesBody;
+
+  /// Hộp thoại khi Quay lại ở form đã sửa: nút giữ form.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ở lại'**
+  String get discardChangesStay;
+
+  /// Hộp thoại khi Quay lại ở form đã sửa: nút bỏ dữ liệu và đóng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ thay đổi'**
+  String get discardChangesConfirm;
 
   /// Snack khi đọc nhật ký lỗi (tab Hôm nay).
   ///
@@ -2412,6 +2442,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Sửa'**
   String get editAction;
+
+  /// Thêm sản phẩm: nhãn đọc của nút đèn pin khi đèn đang tắt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật đèn pin'**
+  String get scanTorchOn;
+
+  /// Thêm sản phẩm: nhãn đọc của nút đèn pin khi đèn đang bật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt đèn pin'**
+  String get scanTorchOff;
 
   /// Thêm sản phẩm: hướng dẫn dưới khung camera.
   ///

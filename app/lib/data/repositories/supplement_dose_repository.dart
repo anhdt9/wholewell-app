@@ -28,6 +28,15 @@ abstract interface class SupplementDoseRepository {
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
   });
 
+  /// Ghi cả nhóm lần uống theo lịch ([items], cùng giờ [at]) trong một giao dịch: một lần hỏng thì không lần nào được
+  /// ghi. Có sản phẩm chỉ còn hộp hết hạn mà [expiredBoxes] là `ask` thì trả `DoseNeedsExpiredChoice`, không ghi gì.
+  /// Phản hồi chung: so báo cáo trước và sau một lần (đặc tả audit-ux-2026-12, mục A). null khi sản phẩm không còn.
+  Future<Result<DoseLogOutcome?>> recordScheduledDoses({
+    required List<({Schedule schedule, String day})> items,
+    required DateTime at,
+    ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+  });
+
   /// Ghi lần uống tay: của sản phẩm [productId] (tự gắn với lần theo lịch chưa đánh dấu gần giờ đó) hoặc ghi một lần
   /// ([productId] null). [summaryLabel]: tên hiện trong phản hồi.
   Future<Result<DoseLogOutcome>> recordDose({
@@ -98,6 +107,103 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
         summary: (outOfStock) => ScheduledLoggedSummary(asExtra ? null : schedule.timeOfDay, outOfStock: outOfStock),
       ),
     );
+  }
+
+  @override
+  Future<Result<DoseLogOutcome?>> recordScheduledDoses({
+    required List<({Schedule schedule, String day})> items,
+    required DateTime at,
+    ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+  }) async {
+    final j = _db.journal;
+    if (j == null || items.isEmpty) return const Result.ok(null);
+    try {
+      final details = <int, ProductDetail>{};
+      for (final it in items) {
+        final pid = it.schedule.productId;
+        try {
+          details[pid] ??= await j.productDetail(pid);
+        } on Object {
+          return const Result.ok(null);
+        }
+      }
+      if (expiredBoxes == ExpiredBoxChoice.ask && _groupNeedsExpiredChoice(items, details, at)) {
+        return const Result.ok(DoseNeedsExpiredChoice());
+      }
+      final before = await readDayReport(j, pack, at);
+      final recorded = await j.transaction(() async {
+        final out = <(int productId, DoseRecorded)>[];
+        for (final it in items) {
+          final d = details[it.schedule.productId]!;
+          final res = await j.recordDose(
+            DoseInput(
+              at: at,
+              productId: d.product.id,
+              name: d.product.name,
+              kind: DoseKind.scheduled,
+              servings: it.schedule.servings,
+              packVersion: pack.version,
+              lines: doseLinesFromIngredients(pack, d.ingredients, it.schedule.servings),
+              expiredBoxes: expiredBoxes,
+              occurrence: OccurrenceRef(it.schedule.id, it.day),
+            ),
+          );
+          // Kho đổi giữa lúc kiểm và lúc ghi: hủy cả nhóm (giao dịch quay lui), báo chưa lưu được.
+          if (res is! DoseRecorded) throw const FormatException('Kho đổi trong lúc ghi cả nhóm');
+          out.add((d.product.id, res));
+        }
+        return out;
+      });
+      final after = await readDayReport(j, pack, at);
+      final short = {
+        for (final (pid, r) in recorded)
+          if (r.shortfall > 0) pid,
+      };
+      final base = _feedback(
+        doseId: recorded.last.$2.id,
+        shortfall: recorded.fold<double>(0, (s, r) => s + r.$2.shortfall),
+        productId: short.length == 1 ? short.single : null,
+        summary: (outOfStock) => ScheduledGroupSummary(recorded.length, outOfStock: outOfStock),
+        before: before,
+        after: after,
+      );
+      final fb = FoodLogFeedback(
+        savedDoseIds: [for (final (_, r) in recorded) r.id],
+        stockShortfall: base.stockShortfall,
+        shortfallProductId: base.shortfallProductId,
+        summary: base.summary,
+        newUlFlags: base.newUlFlags,
+        stillOverUl: base.stillOverUl,
+      );
+      await markNewUlFlagsSeen(j, at, fb.newUlFlags);
+      return Result.ok(DoseLogged(fb));
+    } on StorageFullException {
+      return const Result.ok(_full);
+    } on JournalStorageException {
+      return const Result.ok(_failed);
+    }
+  }
+
+  /// Như quy tắc trừ kho của `recordDose`: lần uống cần hỏi khi tới lượt nó sản phẩm không còn hộp hợp lệ (chưa hết
+  /// hạn theo tháng của [at]) mà còn hộp hết hạn. Tính lần lượt các lần cùng sản phẩm trong nhóm.
+  static bool _groupNeedsExpiredChoice(
+    List<({Schedule schedule, String day})> items,
+    Map<int, ProductDetail> details,
+    DateTime at,
+  ) {
+    final month = monthKey(at);
+    final validLeft = <int, double>{};
+    for (final it in items) {
+      final d = details[it.schedule.productId]!;
+      bool expired(StockBox b) => b.expiryMonth != null && b.expiryMonth!.compareTo(month) < 0;
+      final valid = validLeft[d.product.id] ??= d.boxes
+          .where((b) => b.remaining > 0 && !expired(b))
+          .fold<double>(0, (s, b) => s + b.remaining);
+      final hasExpired = d.boxes.any((b) => b.remaining > 0 && expired(b));
+      if (valid <= 0 && hasExpired) return true;
+      validLeft[d.product.id] = valid - it.schedule.servings * d.product.unitsPerServing;
+    }
+    return false;
   }
 
   @override

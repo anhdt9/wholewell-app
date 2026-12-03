@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -14,6 +15,7 @@ import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
 import '../../labels.dart';
 import '../view_models/label_food_view_model.dart';
+import '../../core/unsaved_changes.dart';
 
 /// Một dòng vi chất trên form (trạng thái của form, không lưu ở ViewModel).
 class _MicroFormRow {
@@ -72,6 +74,29 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   final List<_MicroFormRow> _micros = [];
 
   LabelFoodViewModel get _vm => widget.viewModel;
+
+  /// Gộp một lần: màn còn dựng lại trong lúc đóng (ViewModel đã hủy) thì không đăng ký lại người nghe.
+  late final Listenable _changes = Listenable.merge([_vm, _vm.save]);
+
+  /// Giá trị form lúc mở, để biết người dùng đã sửa chưa (hỏi "Bỏ thay đổi?", đặc tả audit-ux-2026-12, mục B).
+  late final List<Object?> _initialForm;
+
+  List<Object?> _formSnapshot() => [
+    _name.text,
+    _basisQty.text,
+    _usedQty.text,
+    _basisUnit,
+    for (final c in [_energy, _protein, _fat, _carb, _fiber, _totalSugar, _addedSugar, _sodium]) c.text,
+    for (final m in _micros) ...[m.nutrientId, m.amount.text, m.secondaryFolicAcid.text, m.unit, m.form, m.folateMode],
+  ];
+
+  bool get _hasUnsavedChanges => !listEquals(_formSnapshot(), _initialForm);
+
+  @override
+  void initState() {
+    super.initState();
+    _initialForm = _formSnapshot();
+  }
 
   @override
   void dispose() {
@@ -251,8 +276,11 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: Listenable.merge([_vm, _vm.save]), builder: (context, _) => _build(context));
+  Widget build(BuildContext context) => UnsavedChangesScope(
+    hasChanges: () => _hasUnsavedChanges,
+    busy: () => _vm.save.running,
+    child: ListenableBuilder(listenable: _changes, builder: (context, _) => _build(context)),
+  );
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

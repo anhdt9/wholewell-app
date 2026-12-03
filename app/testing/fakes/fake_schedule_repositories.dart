@@ -231,6 +231,26 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
   Future<void>? gate;
 
   @override
+  Future<Result<DoseLogOutcome?>> recordScheduledDoses({
+    required List<({Schedule schedule, String day})> items,
+    required DateTime at,
+    ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+  }) async {
+    final hhmm = '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
+    calls.add('takeAll:${[for (final it in items) it.schedule.id].join(',')}:$hhmm:${expiredBoxes.name}');
+    await gate;
+    if (outcomes.isNotEmpty) return outcomes.removeAt(0);
+    return Result.ok(
+      DoseLogged(
+        FoodLogFeedback(
+          summary: ScheduledGroupSummary(items.length),
+          savedDoseIds: [for (var i = 0; i < items.length; i++) 10 + i],
+        ),
+      ),
+    );
+  }
+
+  @override
   Future<Result<DoseLogOutcome?>> recordScheduledDose({
     required Schedule schedule,
     required String scheduleDay,

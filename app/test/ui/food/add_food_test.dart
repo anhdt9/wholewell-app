@@ -168,11 +168,22 @@ void main() {
       expect(find.text('Không thấy “xyz”. Thử tên khác hoặc nhập theo nhãn.'), findsOneWidget);
     });
 
-    testWidgets('thư viện hỏng: chỉ còn nhập theo nhãn', (tester) async {
-      final food = FakeFoodRepository()..libraryBroken = true;
+    testWidgets('thư viện hỏng: món gần đây và Nhập theo nhãn vẫn dùng được; tìm thì có dải báo lỗi', (tester) async {
+      // Đặc tả audit-ux-2026-12, mục D (trước đây cả màn thành màn lỗi).
+      const broken = 'Không đọc được thư viện món ăn. Hãy cài lại WholeWell từ cửa hàng ứng dụng.';
+      final food = FakeFoodRepository()
+        ..libraryBroken = true
+        ..recents = [_recent(1, 'Phở bò')];
       await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
-      expect(find.text('Không đọc được thư viện món ăn. Hãy cài lại WholeWell từ cửa hàng ứng dụng.'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Nhập theo nhãn'), findsOneWidget);
+      expect(find.text(broken), findsNothing);
+      expect(find.textContaining('Phở bò'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Nhập theo nhãn'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'phở');
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(find.text(broken), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Nhập theo nhãn'), findsOneWidget);
     });
   });
 }

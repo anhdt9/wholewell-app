@@ -238,6 +238,29 @@ void main() {
     expect(find.text('Mở cài đặt'), findsNothing);
   });
 
+  testWidgets('đặc tả audit-ux-2026-12 E: nút đèn pin 48 dp đọc theo trạng thái; máy không có đèn thì không có nút', (
+    tester,
+  ) async {
+    final torch = FakeTorch();
+    final barcode = FakeBarcodeService(torch: torch);
+    final s = _scan(barcode: barcode);
+    await pumpScreen(tester, ScanProductScreen(viewModel: s.vm, livePreview: barcode.buildLivePreview));
+    final semantics = tester.ensureSemantics();
+    final on = find.bySemanticsLabel('Bật đèn pin');
+    expect(on, findsOneWidget);
+    expect(tester.getSize(find.byType(IconButton).first).height, greaterThanOrEqualTo(48));
+    await tester.tap(on);
+    await tester.pump();
+    expect(torch.on, isTrue);
+    expect(find.bySemanticsLabel('Tắt đèn pin'), findsOneWidget);
+    semantics.dispose();
+
+    final none = FakeBarcodeService(torch: FakeTorch(available: false));
+    final s2 = _scan(barcode: none);
+    await pumpScreen(tester, ScanProductScreen(viewModel: s2.vm, livePreview: none.buildLivePreview));
+    expect(find.byType(IconButton), findsNothing);
+  });
+
   test('A. Quét mã khác: bỏ mã không có; vẫn bỏ qua đúng mã cũ, nhận mã khác ngay (ui-batch-3)', () async {
     final s = _scan();
     expect(s.vm.takeLiveCode('222', routeIsCurrent: true), '222');

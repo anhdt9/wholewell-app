@@ -17,6 +17,13 @@ export '../../../data/repositories/supplement_dose_repository.dart'
 /// Một lần ghi: lịch, ngày của lịch, giờ uống, có phải lần uống thêm không, cách trừ kho khi chỉ còn hộp hết hạn.
 typedef DoseTakeRequest = ({Schedule schedule, String day, DateTime at, bool asExtra, ExpiredBoxChoice expiredBoxes});
 
+/// Ghi cả nhóm (cùng giờ): các lịch và ngày của lịch, giờ uống, cách trừ kho khi chỉ còn hộp hết hạn.
+typedef DoseGroupRequest = ({
+  List<({Schedule schedule, String day})> items,
+  DateTime at,
+  ExpiredBoxChoice expiredBoxes,
+});
+
 class ScheduledDoseActions {
   ScheduledDoseActions({required SupplementDoseRepository doses, required JournalDayRepository journalDay})
     : _journalDay = journalDay,
@@ -28,12 +35,16 @@ class ScheduledDoseActions {
           asExtra: r.asExtra,
           expiredBoxes: r.expiredBoxes,
         ),
-      );
+      ),
+      takeGroup = Command1((r) => doses.recordScheduledDoses(items: r.items, at: r.at, expiredBoxes: r.expiredBoxes));
 
   final JournalDayRepository _journalDay;
 
   /// Ghi lần uống; kết quả null khi sản phẩm không còn. Bấm lần hai khi đang ghi thì bỏ qua.
   final Command1<DoseLogOutcome?, DoseTakeRequest> take;
+
+  /// Ghi cả nhóm trong một giao dịch (đặc tả audit-ux-2026-12, mục A).
+  final Command1<DoseLogOutcome?, DoseGroupRequest> takeGroup;
 
   /// Hoàn tác lần uống [doseId] vừa ghi. Gọi thẳng repository, không qua [Command], nên dùng được cả khi chủ của đối
   /// tượng này đã hủy (vd. bảng xác nhận từ thông báo đóng trước khi thông báo nhỏ có Hoàn tác hết hạn; rà soát chất
@@ -43,7 +54,14 @@ class ScheduledDoseActions {
     return () => unawaited(journalDay.deleteDose(doseId));
   }
 
+  /// Hoàn tác cả nhóm vừa ghi (một giao dịch); dùng được sau khi chủ đã hủy như [undoFor].
+  VoidCallback undoGroup(List<int> doseIds) {
+    final journalDay = _journalDay;
+    return () => unawaited(journalDay.deleteDoses(doseIds));
+  }
+
   void dispose() {
     take.dispose();
+    takeGroup.dispose();
   }
 }

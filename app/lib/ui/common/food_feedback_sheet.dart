@@ -32,6 +32,11 @@ String feedbackSummaryText(AppLocalizations l10n, FeedbackSummary s) => switch (
     timeOfDay == null ? l10n.feedbackLoggedExtra : l10n.feedbackLoggedScheduled(formatMinutesHhMm(timeOfDay)),
     outOfStock,
   ),
+  ScheduledGroupSummary(:final count, :final outOfStock) => _withStock(
+    l10n,
+    l10n.feedbackLoggedGroup(count),
+    outOfStock,
+  ),
   SavedSummary(:final name, :final portion) => l10n.feedbackSaved(name, portion),
   SaveFailedSummary() => l10n.saveFailedSnack,
   StorageFullSummary() => l10n.feedbackStorageFull,

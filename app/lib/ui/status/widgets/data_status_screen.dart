@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -45,7 +47,7 @@ class DataStatusScreen extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: status == DataStatus.loading
-                ? const CircularProgressIndicator()
+                ? const _DelayedSpinner()
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,4 +111,34 @@ class _StartOverDialogState extends State<_StartOverDialog> {
       ],
     );
   }
+}
+
+/// Vòng xoay chỉ hiện khi chờ lâu hơn 300 ms: mở app nhanh thì chỉ thấy màu nền (đặc tả audit-ux-2026-12, mục C).
+class _DelayedSpinner extends StatefulWidget {
+  const _DelayedSpinner();
+
+  @override
+  State<_DelayedSpinner> createState() => _DelayedSpinnerState();
+}
+
+class _DelayedSpinnerState extends State<_DelayedSpinner> {
+  static const delay = Duration(milliseconds: 300);
+  late final Timer _timer;
+  bool _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(delay, () => setState(() => _visible = true));
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _visible ? const CircularProgressIndicator() : const SizedBox(width: 36, height: 36);
 }

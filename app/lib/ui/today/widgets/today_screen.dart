@@ -364,18 +364,14 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     setState(() => _busy = true);
     final vm = widget.viewModel;
     try {
-      for (final s in slotItems) {
-        if (!mounted) break;
-        await logScheduledDose(
-          context,
-          actions: vm.actions,
-          pack: vm.pack,
-          schedule: s,
-          scheduleDay: todayStr,
-          at: now,
-          product: vm.productOf(s.productId),
-        );
-      }
+      // Cả khung giờ ghi trong một giao dịch, một phản hồi chung (đặc tả audit-ux-2026-12, mục A).
+      await logScheduledDoses(
+        context,
+        actions: vm.actions,
+        pack: vm.pack,
+        items: [for (final s in slotItems) (schedule: s, day: todayStr, product: vm.productOf(s.productId))],
+        at: now,
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -118,18 +118,14 @@ Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewM
   );
 
   if (confirmed != true || !context.mounted) return;
-  final at = vm.logAt;
-  for (final it in vm.selectedItems) {
-    if (!context.mounted) return;
-    await logScheduledDose(
-      context,
-      actions: vm.actions,
-      pack: vm.pack,
-      schedule: it.schedule,
-      scheduleDay: it.day,
-      at: at,
-      product: it.product,
-      onNewUlFlags: vm.showUlAlertNotice,
-    );
-  }
+  if (!context.mounted) return;
+  // Các lần đã chọn ghi trong một giao dịch, một phản hồi chung (đặc tả audit-ux-2026-12, mục A).
+  await logScheduledDoses(
+    context,
+    actions: vm.actions,
+    pack: vm.pack,
+    items: [for (final it in vm.selectedItems) (schedule: it.schedule, day: it.day, product: it.product)],
+    at: vm.logAt,
+    onNewUlFlags: vm.showUlAlertNotice,
+  );
 }

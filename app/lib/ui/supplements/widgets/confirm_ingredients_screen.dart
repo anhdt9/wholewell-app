@@ -9,6 +9,7 @@ import '../../common/common_widgets.dart';
 import '../../labels.dart';
 import '../view_models/confirm_ingredients_view_model.dart';
 import 'edit_ingredient_sheet.dart';
+import '../../core/unsaved_changes.dart';
 
 /// [onConfirmed] nhận thành phần đã xác nhận; màn mở nó quyết định lưu hay đi tiếp.
 class ConfirmIngredientsScreen extends StatefulWidget {
@@ -67,7 +68,11 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
+  Widget build(BuildContext context) => UnsavedChangesScope(
+    hasChanges: () => _vm.hasUnsavedChanges,
+    busy: () => _saving,
+    child: ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context)),
+  );
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

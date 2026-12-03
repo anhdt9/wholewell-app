@@ -23,6 +23,11 @@
   "@feedbackLoggedExtra": {
     "description": "Phản hồi sau khi ghi lần uống thêm (uống sớm, ngoài lịch)."
   },
+  "feedbackLoggedGroup": "Đã ghi {count} lần uống",
+  "@feedbackLoggedGroup": {
+    "description": "Phản hồi sau khi ghi cả khung giờ (Đã uống cả N, Ghi đã chọn N).",
+    "placeholders": {"count": {"type": "int"}}
+  },
   "feedbackOutOfStock": "{summary} · Kho đã hết",
   "@feedbackOutOfStock": {
     "description": "Phản hồi sau khi ghi lần uống mà kho đã hết: câu tóm tắt rồi nhắc kho hết.",
@@ -36,6 +41,22 @@
   "feedbackStorageFull": "Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ.",
   "@feedbackStorageFull": {
     "description": "Phản hồi khi ghi hỏng vì máy hết dung lượng."
+  },
+  "discardChangesTitle": "Bỏ thay đổi?",
+  "@discardChangesTitle": {
+    "description": "Hộp thoại khi Quay lại ở form đã sửa: tiêu đề."
+  },
+  "discardChangesBody": "Những gì vừa nhập sẽ không được lưu.",
+  "@discardChangesBody": {
+    "description": "Hộp thoại khi Quay lại ở form đã sửa: nội dung."
+  },
+  "discardChangesStay": "Ở lại",
+  "@discardChangesStay": {
+    "description": "Hộp thoại khi Quay lại ở form đã sửa: nút giữ form."
+  },
+  "discardChangesConfirm": "Bỏ thay đổi",
+  "@discardChangesConfirm": {
+    "description": "Hộp thoại khi Quay lại ở form đã sửa: nút bỏ dữ liệu và đóng."
   },
   "readFailedSnack": "Chưa đọc được dữ liệu.",
   "@readFailedSnack": {
@@ -1936,6 +1957,14 @@
   "editAction": "Sửa",
   "@editAction": {
     "description": "Nút sửa."
+  },
+  "scanTorchOn": "Bật đèn pin",
+  "@scanTorchOn": {
+    "description": "Thêm sản phẩm: nhãn đọc của nút đèn pin khi đèn đang tắt."
+  },
+  "scanTorchOff": "Tắt đèn pin",
+  "@scanTorchOff": {
+    "description": "Thêm sản phẩm: nhãn đọc của nút đèn pin khi đèn đang bật."
   },
   "scanHint": "Đưa mã vạch sản phẩm vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.",
   "@scanHint": {

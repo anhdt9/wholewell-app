@@ -2,9 +2,30 @@
 /// tìm mã trong ảnh chọn từ thư viện. Màn hình không import `mobile_scanner`; chỉ service này dùng plugin.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+
+/// Khung ngắm trong khung camera: rộng 80%, cao 45%, ở giữa. Chỉ mã nằm trong khung được nhận (đặc tả
+/// audit-ux-2026-12, mục E); màn vẽ viền theo cùng tỷ lệ.
+const liveScanFrameWidthFactor = 0.8;
+const liveScanFrameHeightFactor = 0.45;
+
+/// Khung ngắm trong ô [size].
+Rect liveScanFrame(Size size) => Rect.fromCenter(
+  center: size.center(Offset.zero),
+  width: size.width * liveScanFrameWidthFactor,
+  height: size.height * liveScanFrameHeightFactor,
+);
+
+/// Đèn pin của khung camera: báo khi đổi; [available] false khi máy không có đèn hoặc camera chưa chạy.
+abstract interface class LiveScannerTorch implements Listenable {
+  bool get available;
+  bool get on;
+  Future<void> toggle();
+}
 
 /// Khung camera không chạy được (chữ hiển thị do màn chọn, không dùng lời lỗi tiếng Anh của plugin).
 enum LivePreviewError { permissionDenied, unsupported, failed }
@@ -16,11 +37,13 @@ abstract interface class BarcodeService {
   /// Có nút "Quét mã vạch" quét một lần (bản giả cho test).
   bool get hasScanButton;
 
-  /// Khung camera quét trực tiếp; [onCode] nhận mã thô (có thể null) mỗi lần camera thấy mã; [onError] dựng phần
-  /// thay khung khi camera không chạy (vd. người dùng từ chối quyền).
+  /// Khung camera quét trực tiếp; [onCode] nhận mã sản phẩm (EAN/UPC) mỗi lần camera thấy mã trong khung ngắm;
+  /// [onError] dựng phần thay khung khi camera không chạy (vd. người dùng từ chối quyền); [overlay] vẽ lên khung camera
+  /// (khung ngắm, nút đèn pin).
   Widget buildLivePreview({
     required ValueChanged<String?> onCode,
     required Widget Function(BuildContext context, LivePreviewError error) onError,
+    Widget Function(BuildContext context, LiveScannerTorch torch)? overlay,
   });
 
   /// Quét một lần; null khi người dùng bỏ hoặc không có mã.
@@ -58,17 +81,8 @@ class MobileScannerBarcodeService implements BarcodeService {
   Widget buildLivePreview({
     required ValueChanged<String?> onCode,
     required Widget Function(BuildContext context, LivePreviewError error) onError,
-  }) => MobileScanner(
-    onDetect: (capture) {
-      final code = firstProductCode(capture.barcodes);
-      if (code != null) onCode(code);
-    },
-    errorBuilder: (context, error) => onError(context, switch (error.errorCode) {
-      MobileScannerErrorCode.permissionDenied => LivePreviewError.permissionDenied,
-      MobileScannerErrorCode.unsupported => LivePreviewError.unsupported,
-      _ => LivePreviewError.failed,
-    }),
-  );
+    Widget Function(BuildContext context, LiveScannerTorch torch)? overlay,
+  }) => _LiveScanner(onCode: onCode, onError: onError, overlay: overlay);
 
   @override
   Future<String?> scanOnce() async => null;
@@ -93,24 +107,37 @@ class MobileScannerBarcodeService implements BarcodeService {
 /// Bản giả cho test: có nút "Quét mã vạch" trả [nextBarcode]; ảnh nào cũng trả [nextBarcodeFromImage]. Với
 /// [liveError] thì thay nút bằng khung camera báo lỗi đó.
 class FakeBarcodeService implements BarcodeService {
-  FakeBarcodeService({this.nextBarcode, this.nextBarcodeFromImage, this.liveError});
+  FakeBarcodeService({this.nextBarcode, this.nextBarcodeFromImage, this.liveError, this.torch});
   String? nextBarcode;
   String? nextBarcodeFromImage;
   final LivePreviewError? liveError;
 
-  @override
-  bool get hasLivePreview => liveError != null;
+  /// Có thì khung camera giả chạy (nền đen, vẽ [BarcodeService.buildLivePreview] `overlay` với đèn pin giả này).
+  final FakeTorch? torch;
 
   @override
-  bool get hasScanButton => liveError == null;
+  bool get hasLivePreview => liveError != null || torch != null;
+
+  @override
+  bool get hasScanButton => liveError == null && torch == null;
 
   @override
   Widget buildLivePreview({
     required ValueChanged<String?> onCode,
     required Widget Function(BuildContext context, LivePreviewError error) onError,
+    Widget Function(BuildContext context, LiveScannerTorch torch)? overlay,
   }) {
     final error = liveError;
-    return error == null ? const SizedBox.shrink() : Builder(builder: (context) => onError(context, error));
+    if (error != null) return Builder(builder: (context) => onError(context, error));
+    final t = torch;
+    if (t == null) return const SizedBox.shrink();
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Color(0xFF000000)),
+        if (overlay != null) Builder(builder: (context) => overlay(context, t)),
+      ],
+    );
   }
 
   @override
@@ -121,4 +148,107 @@ class FakeBarcodeService implements BarcodeService {
     final code = nextBarcodeFromImage?.trim();
     return imagePaths.isEmpty || code == null || code.isEmpty ? null : code;
   }
+}
+
+/// Đèn pin giả cho test.
+class FakeTorch extends ChangeNotifier implements LiveScannerTorch {
+  FakeTorch({this.available = true});
+
+  @override
+  final bool available;
+
+  @override
+  bool on = false;
+
+  @override
+  Future<void> toggle() async {
+    on = !on;
+    notifyListeners();
+  }
+}
+
+/// Khung camera thật: tự giữ bộ điều khiển chỉ nhận mã sản phẩm, dừng khi app vào nền và chạy lại khi trở lại, tắt
+/// đèn khi đóng; chỉ nhận mã trong khung ngắm (đặc tả audit-ux-2026-12, mục E).
+class _LiveScanner extends StatefulWidget {
+  const _LiveScanner({required this.onCode, required this.onError, this.overlay});
+
+  final ValueChanged<String?> onCode;
+  final Widget Function(BuildContext context, LivePreviewError error) onError;
+  final Widget Function(BuildContext context, LiveScannerTorch torch)? overlay;
+
+  @override
+  State<_LiveScanner> createState() => _LiveScannerState();
+}
+
+class _LiveScannerState extends State<_LiveScanner> with WidgetsBindingObserver {
+  final _controller = MobileScannerController(formats: productBarcodeFormats.toList());
+  late final _torch = _ControllerTorch(_controller);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!_controller.value.hasCameraPermission) return;
+    switch (state) {
+      case AppLifecycleState.resumed:
+        unawaited(_controller.start().catchError((Object _) {}));
+      case AppLifecycleState.inactive:
+        unawaited(_controller.stop().catchError((Object _) {}));
+      case AppLifecycleState.detached || AppLifecycleState.hidden || AppLifecycleState.paused:
+        break;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_controller.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final overlay = widget.overlay;
+      return MobileScanner(
+        controller: _controller,
+        scanWindow: liveScanFrame(constraints.biggest),
+        onDetect: (capture) {
+          final code = firstProductCode(capture.barcodes);
+          if (code != null) widget.onCode(code);
+        },
+        errorBuilder: (context, error) => widget.onError(context, switch (error.errorCode) {
+          MobileScannerErrorCode.permissionDenied => LivePreviewError.permissionDenied,
+          MobileScannerErrorCode.unsupported => LivePreviewError.unsupported,
+          _ => LivePreviewError.failed,
+        }),
+        overlayBuilder: overlay == null ? null : (context, _) => overlay(context, _torch),
+      );
+    },
+  );
+}
+
+class _ControllerTorch implements LiveScannerTorch {
+  _ControllerTorch(this._controller);
+
+  final MobileScannerController _controller;
+
+  @override
+  bool get available => _controller.value.isRunning && _controller.value.torchState != TorchState.unavailable;
+
+  @override
+  bool get on => _controller.value.torchState == TorchState.on;
+
+  @override
+  Future<void> toggle() => _controller.toggleTorch();
+
+  @override
+  void addListener(VoidCallback listener) => _controller.addListener(listener);
+
+  @override
+  void removeListener(VoidCallback listener) => _controller.removeListener(listener);
 }

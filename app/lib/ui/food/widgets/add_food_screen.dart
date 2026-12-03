@@ -173,17 +173,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final t = Theme.of(context).textTheme;
     final title = vm.isToday ? l10n.addFoodTitle : l10n.addFoodTitleDay(vm.day.day, vm.day.month);
 
-    if (vm.libraryBroken) {
-      return Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: ErrorState(
-          message: l10n.addFoodLibraryBroken,
-          actionLabel: l10n.addFoodByLabel,
-          onAction: _openLabelScreen,
-        ),
-      );
-    }
-
     final query = _searchCtrl.text.trim();
     final isSearching = query.isNotEmpty;
 
@@ -251,8 +240,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   ],
                 ] else ...[
                   for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: false),
-                  for (final s in vm.libraryHits) () => _buildSummaryTile(l10n, s),
-                  if (vm.customs.isEmpty && vm.libraryHits.isEmpty && !vm.loading)
+                  // Thư viện món hỏng: món gần đây, món tự tạo, Nhập theo nhãn vẫn dùng được; chỗ kết quả thư viện là
+                  // dải báo lỗi (đặc tả audit-ux-2026-12, mục D).
+                  if (vm.libraryBroken)
+                    () => _LibraryBrokenBanner(text: l10n.addFoodLibraryBroken)
+                  else
+                    for (final s in vm.libraryHits) () => _buildSummaryTile(l10n, s),
+                  if (!vm.libraryBroken && vm.customs.isEmpty && vm.libraryHits.isEmpty && !vm.loading)
                     () => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Text(l10n.addFoodNotFound(query)),
@@ -376,4 +370,42 @@ class _LazyList extends StatelessWidget {
     itemCount: rows.length,
     itemBuilder: (context, i) => rows[i](),
   );
+}
+
+/// Dải báo thư viện món hỏng, ở chỗ kết quả thư viện khi tìm.
+class _LibraryBrokenBanner extends StatelessWidget {
+  const _LibraryBrokenBanner({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ww = context.wwColors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: ww.warningContainer,
+          border: Border.all(color: ww.warningBorder),
+          borderRadius: AppRadius.cardRadius,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(child: Icon(LucideIcons.triangleAlert, color: ww.onWarningContainer)),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  text,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ww.onWarningContainer),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

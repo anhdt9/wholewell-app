@@ -131,38 +131,38 @@ Không có số hay quy tắc dinh dưỡng mới.
 
 **A. Ghi nhiều lần**
 
-- [ ] "Đã uống cả 3" ghi 3 lần uống cùng giờ, trong một giao dịch, và hiện một thông báo nhỏ "Đã ghi 3 lần uống". Hoàn tác gỡ cả 3 và trả lại kho.
-- [ ] Ghi cả nhóm mà có lần hỏng thì không lần nào được ghi, và báo "Chưa lưu được. Thử lại".
-- [ ] Nhóm làm vượt giới hạn: một bảng cảnh báo liệt kê mọi chất vừa vượt. "Hoàn tác lần ghi" gỡ cả nhóm.
-- [ ] Có sản phẩm chỉ còn hộp hết hạn: hỏi một lần, trước khi ghi. Đóng hộp thoại thì không ghi.
-- [ ] "Ghi đã chọn (N)" trên bảng nhắc giờ chạy giống hệt.
+- [x] "Đã uống cả 3" ghi 3 lần uống cùng giờ, trong một giao dịch, và hiện một thông báo nhỏ "Đã ghi 3 lần uống". Hoàn tác gỡ cả 3 và trả lại kho.
+- [x] Ghi cả nhóm mà có lần hỏng thì không lần nào được ghi, và báo "Chưa lưu được. Thử lại".
+- [x] Nhóm làm vượt giới hạn: một bảng cảnh báo liệt kê mọi chất vừa vượt. "Hoàn tác lần ghi" gỡ cả nhóm.
+- [x] Có sản phẩm chỉ còn hộp hết hạn: hỏi một lần, trước khi ghi. Đóng hộp thoại thì không ghi.
+- [x] "Ghi đã chọn (N)" trên bảng nhắc giờ chạy giống hệt.
 
 **B. Nút Quay lại**
 
-- [ ] Onboarding: Quay lại ở bước Đồng ý thì về bước Điều kiện, ở bước Điều kiện thì về Chào mừng, ở Chào mừng thì thoát.
-- [ ] Màn chính: Quay lại ở tab Nhật ký, Bổ sung, Tôi thì về Hôm nay. Ở Hôm nay thì thoát.
-- [ ] Bốn form ở mục B: đã sửa thì Quay lại, vuốt hay nút ← đều hỏi. "Ở lại" giữ nguyên dữ liệu, "Bỏ thay đổi" thì đóng. Chưa sửa thì đóng ngay.
+- [x] Onboarding: Quay lại ở bước Đồng ý thì về bước Điều kiện, ở bước Điều kiện thì về Chào mừng, ở Chào mừng thì thoát.
+- [x] Màn chính: Quay lại ở tab Nhật ký, Bổ sung, Tôi thì về Hôm nay. Ở Hôm nay thì thoát.
+- [x] Bốn form ở mục B: đã sửa thì Quay lại, vuốt hay nút ← đều hỏi. "Ở lại" giữ nguyên dữ liệu, "Bỏ thay đổi" thì đóng. Chưa sửa thì đóng ngay.
 
 **C. Lúc mở app**
 
-- [ ] Màu nền màn chờ đúng màu nền app ở cả chế độ sáng và tối (kiểm tệp tài nguyên).
-- [ ] Màn đang tải không hiện vòng xoay trong 300 ms đầu.
-- [ ] Chuyển từ màn trạng thái sang màn chính không có hiệu ứng.
+- [x] Màu nền màn chờ đúng màu nền app ở cả chế độ sáng và tối (kiểm tệp tài nguyên).
+- [x] Màn đang tải không hiện vòng xoay trong 300 ms đầu.
+- [x] Chuyển từ màn trạng thái sang màn chính không có hiệu ứng.
 
 **D. Thư viện món hỏng**
 
-- [ ] Màn Ghi món vẫn hiện món gần đây, món tự tạo và Nhập theo nhãn.
-- [ ] Khi tìm thì hiện dải báo lỗi ở chỗ kết quả thư viện.
+- [x] Màn Ghi món vẫn hiện món gần đây, món tự tạo và Nhập theo nhãn.
+- [x] Khi tìm thì hiện dải báo lỗi ở chỗ kết quả thư viện.
 
 **E. Đèn pin và khung ngắm**
 
-- [ ] Có nút đèn pin 48 dp với nhãn đọc đúng trạng thái. Máy không có đèn thì không có nút.
-- [ ] Khung ngắm hiện ở giữa; mã ngoài khung không được nhận.
-- [ ] Camera dừng khi app vào nền và chạy lại khi trở lại. Phần này kiểm trên máy thật.
+- [x] Có nút đèn pin 48 dp với nhãn đọc đúng trạng thái. Máy không có đèn thì không có nút.
+- [x] Khung ngắm hiện ở giữa; mã ngoài khung không được nhận.
+- [x] Camera dừng khi app vào nền và chạy lại khi trở lại. Phần này kiểm trên máy thật.
 
 **Chung**
 
-- [ ] Chữ 200% ở màn 360 dp không tràn ở mọi màn có thay đổi.
+- [x] Chữ 200% ở màn 360 dp không tràn ở mọi màn có thay đổi.
 
 ## Ngoài phạm vi
 
