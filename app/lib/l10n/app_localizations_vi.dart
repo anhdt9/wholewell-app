@@ -13,6 +13,37 @@ class AppLocalizationsVi extends AppLocalizations {
   String get saveFailedSnack => 'Chưa lưu được. Thử lại';
 
   @override
+  String feedbackLogged(String name, String portion) {
+    return 'Đã ghi $name, $portion';
+  }
+
+  @override
+  String feedbackLoggedName(String name) {
+    return 'Đã ghi $name';
+  }
+
+  @override
+  String feedbackLoggedScheduled(String time) {
+    return 'Đã ghi lần uống $time theo lịch';
+  }
+
+  @override
+  String get feedbackLoggedExtra => 'Đã ghi lần uống thêm';
+
+  @override
+  String feedbackOutOfStock(String summary) {
+    return '$summary · Kho đã hết';
+  }
+
+  @override
+  String feedbackSaved(String name, String portion) {
+    return 'Đã lưu $name, $portion';
+  }
+
+  @override
+  String get feedbackStorageFull => 'Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ.';
+
+  @override
   String get readFailedSnack => 'Chưa đọc được dữ liệu.';
 
   @override

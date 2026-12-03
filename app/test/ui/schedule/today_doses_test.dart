@@ -228,7 +228,7 @@ void main() {
       const Result.ok(
         DoseLogged(
           FoodLogFeedback(
-            summaryText: 'Đã ghi',
+            summary: TextSummary('Đã ghi'),
             savedDoseId: 1,
             newUlFlags: [UlFlag('zinc', UlFlagKind.daily, 50, 40, UlScope.total)],
           ),

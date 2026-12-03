@@ -66,10 +66,8 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
   final JournalDbService _db;
   final ReferencePack pack;
 
-  static const _failed = DoseLogged(FoodLogFeedback(summaryText: 'Không lưu được.', failed: true));
-  static const _full = DoseLogged(
-    FoodLogFeedback(summaryText: 'Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ.', failed: true),
-  );
+  static const _failed = DoseLogged(FoodLogFeedback(summary: SaveFailedSummary(), failed: true));
+  static const _full = DoseLogged(FoodLogFeedback(summary: StorageFullSummary(), failed: true));
 
   @override
   Future<Result<DoseLogOutcome?>> recordScheduledDose({
@@ -87,8 +85,6 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     } on Object {
       return const Result.ok(null);
     }
-    final hhmm =
-        '${(schedule.timeOfDay ~/ 60).toString().padLeft(2, '0')}:${(schedule.timeOfDay % 60).toString().padLeft(2, '0')}';
     return Result.ok(
       await _record(
         productId: detail.product.id,
@@ -99,7 +95,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
         expiredBoxes: expiredBoxes,
         occurrence: asExtra ? null : OccurrenceRef(schedule.id, scheduleDay),
         autoMatch: !asExtra,
-        summaryLabel: asExtra ? 'lần uống thêm' : 'lần uống $hhmm theo lịch',
+        summary: (outOfStock) => ScheduledLoggedSummary(asExtra ? null : schedule.timeOfDay, outOfStock: outOfStock),
       ),
     );
   }
@@ -123,7 +119,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       expiredBoxes: expiredBoxes,
       occurrence: null,
       autoMatch: true,
-      summaryLabel: summaryLabel,
+      summary: (outOfStock) => LoggedSummary(summaryLabel, outOfStock: outOfStock),
     ),
   );
 
@@ -136,7 +132,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     required ExpiredBoxChoice expiredBoxes,
     required OccurrenceRef? occurrence,
     required bool autoMatch,
-    required String summaryLabel,
+    required FeedbackSummary Function(bool outOfStock) summary,
   }) async {
     final j = _db.journal;
     if (j == null) return _failed;
@@ -166,7 +162,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
         doseId: recorded.id,
         shortfall: recorded.shortfall,
         productId: productId,
-        summaryLabel: summaryLabel,
+        summary: summary,
         before: before,
         after: await readDayReport(j, pack, at),
       );
@@ -216,7 +212,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
         doseId: recorded.id,
         shortfall: recorded.shortfall,
         productId: productId,
-        summaryLabel: summaryLabel,
+        summary: (outOfStock) => LoggedSummary(summaryLabel, outOfStock: outOfStock),
         before: before,
         after: await readDayReport(j, pack, at),
       );
@@ -286,7 +282,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     required int doseId,
     required double shortfall,
     required int? productId,
-    required String summaryLabel,
+    required FeedbackSummary Function(bool outOfStock) summary,
     required DailyReport? before,
     required DailyReport? after,
   }) {
@@ -303,7 +299,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       savedDoseId: doseId,
       stockShortfall: shortfall,
       shortfallProductId: shortfall > 0 ? productId : null,
-      summaryText: shortfall > 0 && newFlags.isEmpty ? 'Đã ghi $summaryLabel · Kho đã hết' : 'Đã ghi $summaryLabel',
+      summary: summary(shortfall > 0 && newFlags.isEmpty),
       newUlFlags: newFlags,
       stillOverUl: stillOver,
     );

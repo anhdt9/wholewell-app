@@ -1,7 +1,8 @@
 /// Thư viện món và thư viện DSLD chạy ở isolate nền (ADR 0008, PR 5a-4).
 ///
 /// Giải nén tệp (qua `FoodLibraryAssetStore`/`DsldLibraryAssetStore`, cần asset của Flutter) chạy trên isolate giao
-/// diện như trước, phần nặng đã ở `Isolate.run`. Kiểm SHA-256, mở SQLite và mọi truy vấn FTS chạy ở isolate nền, nên
+/// diện như trước, phần nặng đã ở `Isolate.run`; kho tệp kiểm SHA-256 một lần rồi ghi dấu (rà soát 03/12, H1). Mở
+/// SQLite và mọi truy vấn FTS chạy ở isolate nền, nên
 /// tìm trên 94 nghìn dòng không chặn khung hình. Tính dòng chất của món (`computeLines`) là phép tính nhỏ, chạy tại
 /// chỗ.
 library;
@@ -16,8 +17,8 @@ import 'background_host.dart';
 
 // Closure gửi sang isolate nền tạo ở hàm top-level, chỉ giữ tham số của lời gọi.
 
-FutureOr<FoodLibraryRepository> Function() _openFood(String path, String sha) =>
-    () => SqliteFoodLibraryRepository.openVerifiedPath(path: path, expectedSha256: sha);
+FutureOr<FoodLibraryRepository> Function() _openFood(String path, String sha, bool verified) =>
+    () => SqliteFoodLibraryRepository.openVerifiedPath(path: path, expectedSha256: sha, alreadyVerified: verified);
 
 FoodLibraryMeta _foodMeta(FoodLibraryRepository r) => r.meta;
 
@@ -29,8 +30,8 @@ BackgroundCall<FoodLibraryRepository, FoodDetail?> _foodById(String foodRef) =>
 
 Future<void> _closeFood(FoodLibraryRepository r) => r.close();
 
-FutureOr<DsldLibraryRepository> Function() _openDsld(String path, String sha) =>
-    () => SqliteDsldLibraryRepository.openVerifiedPath(path: path, expectedSha256: sha);
+FutureOr<DsldLibraryRepository> Function() _openDsld(String path, String sha, bool verified) =>
+    () => SqliteDsldLibraryRepository.openVerifiedPath(path: path, expectedSha256: sha, alreadyVerified: verified);
 
 DsldLibraryMeta _dsldMeta(DsldLibraryRepository r) => r.meta;
 
@@ -53,27 +54,32 @@ class IsolateFoodLibraryRepository implements FoodLibraryRepository {
   @override
   final FoodLibraryMeta meta;
 
-  /// Chuẩn bị tệp qua [store] rồi kiểm SHA-256 và mở chỉ đọc ở isolate nền. Sai SHA-256 thì ném
-  /// `FoodLibraryIntegrityException` như bản chạy tại chỗ.
+  /// Chuẩn bị tệp qua [store] (kho tệp kiểm SHA-256 một lần và ghi dấu, rà soát 03/12 H1) rồi mở chỉ đọc ở isolate
+  /// nền. Sai SHA-256 thì ném `FoodLibraryIntegrityException` như bản chạy tại chỗ.
   static Future<IsolateFoodLibraryRepository> open({
     required FoodLibraryAssetStore store,
     required String libraryVersion,
     required String expectedSha256,
   }) async {
     final path = await store.prepareDatabaseFile(libraryVersion: libraryVersion, expectedSha256: expectedSha256);
-    return openVerifiedPath(path: path, expectedSha256: expectedSha256);
+    return openVerifiedPath(path: path, expectedSha256: expectedSha256, alreadyVerified: true);
   }
 
   static Future<IsolateFoodLibraryRepository> openVerifiedPath({
     required String path,
     required String expectedSha256,
+    bool alreadyVerified = false,
   }) async {
-    final host = await BackgroundHost.spawn(_openFood(path, expectedSha256), debugName: 'food_library');
+    final host = await BackgroundHost.spawn(
+      _openFood(path, expectedSha256, alreadyVerified),
+      debugName: 'food_library',
+    );
     return IsolateFoodLibraryRepository._(host, await host.run(_foodMeta));
   }
 
   @override
-  Future<List<FoodSummary>> search(String query, {int limit = 30}) => _host.run(_foodSearch(query, limit));
+  Future<List<FoodSummary>> search(String query, {int limit = 30}) =>
+      _host.runLatest(#search, _foodSearch(query, limit), superseded: const []);
 
   @override
   Future<FoodDetail?> getById(String foodRef) => _host.run(_foodById(foodRef));
@@ -100,14 +106,18 @@ class IsolateDsldLibraryRepository implements DsldLibraryRepository {
     required String expectedSha256,
   }) async {
     final path = await store.prepareDatabaseFile(libraryVersion: libraryVersion, expectedSha256: expectedSha256);
-    return openVerifiedPath(path: path, expectedSha256: expectedSha256);
+    return openVerifiedPath(path: path, expectedSha256: expectedSha256, alreadyVerified: true);
   }
 
   static Future<IsolateDsldLibraryRepository> openVerifiedPath({
     required String path,
     required String expectedSha256,
+    bool alreadyVerified = false,
   }) async {
-    final host = await BackgroundHost.spawn(_openDsld(path, expectedSha256), debugName: 'dsld_library');
+    final host = await BackgroundHost.spawn(
+      _openDsld(path, expectedSha256, alreadyVerified),
+      debugName: 'dsld_library',
+    );
     return IsolateDsldLibraryRepository._(host, await host.run(_dsldMeta));
   }
 
@@ -115,7 +125,8 @@ class IsolateDsldLibraryRepository implements DsldLibraryRepository {
   Future<List<DsldProductDetail>> findByBarcode(String barcode) => _host.run(_dsldBarcode(barcode));
 
   @override
-  Future<List<DsldProductSummary>> searchByName(String query, {int limit = 30}) => _host.run(_dsldSearch(query, limit));
+  Future<List<DsldProductSummary>> searchByName(String query, {int limit = 30}) =>
+      _host.runLatest(#search, _dsldSearch(query, limit), superseded: const []);
 
   @override
   Future<DsldProductDetail?> getDetail(int dsldId) => _host.run(_dsldDetail(dsldId));

@@ -50,7 +50,9 @@ void main() {
     final fb = await repo
         .recordLibraryFood(food: _pho, portionUnit: 'Bát vừa', portionQty: 1, grams: 500, meal: Meal.breakfast, at: at)
         .ok;
-    expect((fb.failed, fb.summaryText), (false, 'Đã ghi Phở bò, 1 Bát vừa'));
+    expect(fb.failed, isFalse);
+    final summary = fb.summary as LoggedSummary;
+    expect((summary.name, summary.portion, summary.outOfStock), ('Phở bò', '1 Bát vừa', false));
 
     final sample = (await journal.foodById(fb.savedFoodId!))!;
     final again = await repo.logRecentFood(sample, meal: Meal.lunch, at: DateTime(2026, 11, 30, 12)).ok;

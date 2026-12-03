@@ -1,7 +1,11 @@
 /// Chép thư viện SQLite chỉ đọc đi kèm app (asset) ra thư mục cục bộ để mở (thư viện món, thư viện DSLD).
 ///
 /// Asset `.gz` được giải nén theo luồng trong isolate nền, ghi thẳng ra tệp: không giữ cả tệp đã giải nén
-/// trong RAM và không chặn giao diện. SHA-256 do repository kiểm khi mở (cũng trong isolate nền).
+/// trong RAM và không chặn giao diện.
+///
+/// SHA-256 kiểm một lần sau khi giải nén (isolate nền), rồi ghi tệp đánh dấu `<tệp>.sha256` (hash và kích thước) cạnh
+/// CSDL. Lần mở sau chỉ so tệp đánh dấu với hash mong đợi và kích thước tệp, không băm lại khoảng 125 MB mỗi lần mở
+/// app (rà soát 03/12, H1). Tệp sai hash thì xóa, giải nén lại một lần; vẫn sai mới báo hỏng.
 library;
 
 import 'dart:io';
@@ -24,11 +28,15 @@ class BundledDbAssetStore implements FoodLibraryAssetStore, DsldLibraryAssetStor
   /// Lỗi riêng của từng thư viện (để repository báo đúng loại).
   final Exception Function(String message) integrityError;
 
+  /// Tính SHA-256 của tệp (hàm top-level của package thư viện, chạy trong isolate nền).
+  final Future<String> Function(String path) hashFile;
+
   BundledDbAssetStore({
     required this.supportDir,
     required this.assetPath,
     required this.filePrefix,
     required this.integrityError,
+    required this.hashFile,
     AssetBundle? bundle,
   }) : bundle = bundle ?? rootBundle;
 
@@ -40,6 +48,7 @@ class BundledDbAssetStore implements FoodLibraryAssetStore, DsldLibraryAssetStor
         assetPath: 'assets/food_library.db',
         filePrefix: 'food_library_',
         integrityError: (m) => FoodLibraryIntegrityException('Không giải nén được thư viện món: $m'),
+        hashFile: computeFileSha256,
       );
 
   /// Thư viện nhãn NIH DSLD: `assets/dsld_library.db.gz`.
@@ -50,6 +59,7 @@ class BundledDbAssetStore implements FoodLibraryAssetStore, DsldLibraryAssetStor
         assetPath: 'assets/dsld_library.db.gz',
         filePrefix: 'dsld_library_',
         integrityError: (m) => DsldLibraryIntegrityException('Không giải nén được thư viện nhãn: $m'),
+        hashFile: computeDsldFileSha256,
       );
 
   @override
@@ -58,32 +68,38 @@ class BundledDbAssetStore implements FoodLibraryAssetStore, DsldLibraryAssetStor
       await supportDir.create(recursive: true);
       final targetName = '$filePrefix$libraryVersion.db';
       final targetFile = File('${supportDir.path}/$targetName');
+      final marker = File('${targetFile.path}.sha256');
 
-      // Xóa các bản phiên bản cũ nếu còn sót.
+      // Xóa các bản phiên bản cũ (cả tệp đánh dấu) nếu còn sót.
       await for (final entity in supportDir.list()) {
         if (entity is File) {
           final base = entity.uri.pathSegments.isEmpty ? '' : entity.uri.pathSegments.last;
-          if (base.startsWith(filePrefix) && base.endsWith('.db') && base != targetName) {
+          final stale = base.startsWith(filePrefix) && (base.endsWith('.db') || base.endsWith('.db.sha256'));
+          if (stale && base != targetName && base != '$targetName.sha256') {
             await entity.delete();
           }
         }
       }
 
-      // Bản đúng phiên bản đã có: trả về ngay, repository kiểm SHA-256 một lần khi mở.
+      final expected = expectedSha256.toLowerCase();
       if (await targetFile.exists() && await targetFile.length() > 0) {
-        return targetFile.path;
+        // Đã kiểm ở lần trước: tệp đánh dấu khớp hash và kích thước thì mở ngay, không băm lại.
+        if (await _markerMatches(marker, expected, await targetFile.length())) return targetFile.path;
+        if (await _verify(targetFile, expected)) {
+          await _writeMarker(marker, expected, await targetFile.length());
+          return targetFile.path;
+        }
+        // Sai hash (tệp hỏng): xóa, giải nén lại một lần.
+        await targetFile.delete();
       }
+      if (await marker.exists()) await marker.delete();
 
-      final data = await bundle.load(assetPath);
-      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-      final tmpPath = '${targetFile.path}.tmp';
-      if (assetPath.endsWith('.gz')) {
-        await Isolate.run(() => gunzipToFile(bytes, tmpPath));
-      } else {
-        await File(tmpPath).writeAsBytes(bytes, flush: true);
+      await _extract(targetFile);
+      if (!await _verify(targetFile, expected)) {
+        await targetFile.delete();
+        throw integrityError('sai SHA-256 sau khi giải nén');
       }
-      if (await targetFile.exists()) await targetFile.delete();
-      await File(tmpPath).rename(targetFile.path);
+      await _writeMarker(marker, expected, await targetFile.length());
       return targetFile.path;
     } on FoodLibraryIntegrityException {
       rethrow;
@@ -92,6 +108,34 @@ class BundledDbAssetStore implements FoodLibraryAssetStore, DsldLibraryAssetStor
     } on Object catch (e) {
       throw integrityError('$e');
     }
+  }
+
+  Future<bool> _verify(File file, String expected) async {
+    final hash = hashFile;
+    final path = file.path;
+    final actual = await Isolate.run(() => hash(path));
+    return actual.toLowerCase() == expected;
+  }
+
+  static Future<bool> _markerMatches(File marker, String expected, int length) async {
+    if (!await marker.exists()) return false;
+    return (await marker.readAsString()).trim() == '$expected $length';
+  }
+
+  static Future<void> _writeMarker(File marker, String expected, int length) =>
+      marker.writeAsString('$expected $length', flush: true);
+
+  Future<void> _extract(File targetFile) async {
+    final data = await bundle.load(assetPath);
+    final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    final tmpPath = '${targetFile.path}.tmp';
+    if (assetPath.endsWith('.gz')) {
+      await Isolate.run(() => gunzipToFile(bytes, tmpPath));
+    } else {
+      await File(tmpPath).writeAsBytes(bytes, flush: true);
+    }
+    if (await targetFile.exists()) await targetFile.delete();
+    await File(tmpPath).rename(targetFile.path);
   }
 }
 

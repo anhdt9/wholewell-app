@@ -37,7 +37,8 @@ class ReminderConfirmViewModel extends ChangeNotifier {
        _supplements = supplements,
        _notifications = notifications,
        actions = ScheduledDoseActions(doses: doses, journalDay: journalDay) {
-    _openedAt = (now ?? () => clock.now())();
+    _now = now ?? (() => clock.now());
+    _openedAt = _now();
     _pickedMinutes = _openedAt.hour * 60 + _openedAt.minute;
     load = Command0(_load);
   }
@@ -59,6 +60,7 @@ class ReminderConfirmViewModel extends ChangeNotifier {
   /// Đọc các lần chưa đánh dấu.
   late final Command0<void> load;
 
+  late final DateTime Function() _now;
   late final DateTime _openedAt;
   late int _pickedMinutes;
   List<ReminderItem> _items = const [];
@@ -73,9 +75,14 @@ class ReminderConfirmViewModel extends ChangeNotifier {
       if (_selected.contains(it.schedule.id)) it,
   ];
 
-  /// Giờ ghi: ngày mở sheet, giờ đang chọn.
-  DateTime get logAt =>
-      DateTime(_openedAt.year, _openedAt.month, _openedAt.day, _pickedMinutes ~/ 60, _pickedMinutes % 60);
+  /// Giờ ghi: ngày mở sheet, giờ đang chọn. Giờ chọn nằm sau lúc hiện tại (vd. 00:30 xác nhận lần 23:00 của hôm qua)
+  /// thì lùi về ngày trước, không ghi vào giờ tương lai (rà soát 03/12, L6).
+  DateTime get logAt {
+    final at = DateTime(_openedAt.year, _openedAt.month, _openedAt.day, _pickedMinutes ~/ 60, _pickedMinutes % 60);
+    final now = _now();
+    final latest = DateTime(now.year, now.month, now.day, now.hour, now.minute);
+    return at.isAfter(latest) ? DateTime(at.year, at.month, at.day - 1, at.hour, at.minute) : at;
+  }
 
   void setSelected(Schedule s, bool selected) {
     selected ? _selected.add(s.id) : _selected.remove(s.id);

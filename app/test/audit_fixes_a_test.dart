@@ -504,7 +504,10 @@ void main() {
             builder: (ctx) => TextButton(
               onPressed: () => presentFoodFeedback(
                 ctx,
-                feedback: const FoodLogFeedback(summaryText: 'Đã ghi', stillOverUl: [StillOverUl('vitD', 125)]),
+                feedback: const FoodLogFeedback(
+                  summary: TextSummary('Đã ghi'),
+                  stillOverUl: [StillOverUl('vitD', 125)],
+                ),
                 pack: testPack,
               ),
               child: const Text('Hiện'),

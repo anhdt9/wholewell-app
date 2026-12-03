@@ -20,7 +20,7 @@ import 'edit_food_view_model.dart';
 import 'food_portion_view_model.dart';
 import 'label_food_view_model.dart';
 
-export '../../../data/repositories/food_repository.dart' show FoodDetail, FoodLogFeedback, FoodSummary;
+export '../../../data/repositories/food_repository.dart' show FoodDetail, FoodLogFeedback, FoodSummary, TextSummary;
 
 class AddFoodViewModel extends ChangeNotifier {
   AddFoodViewModel({
@@ -94,6 +94,10 @@ class AddFoodViewModel extends ChangeNotifier {
 
   String get query => _query;
   List<FoodEntry> get recents => _recents;
+
+  /// Đã đọc xong món gần đây và món tự tạo lần đầu: chỉ khi đó mới hiện gợi ý "chưa có món" (rà soát 03/12, L4).
+  bool get recentsLoaded => _recentsLoaded;
+  bool _recentsLoaded = false;
   List<CustomFood> get customs => _customs;
   List<FoodSummary> get libraryHits => _libraryHits;
   bool get loading => _loading;
@@ -180,6 +184,7 @@ class AddFoodViewModel extends ChangeNotifier {
       _recents = _listOrEmpty(recents);
       _customs = _listOrEmpty(customs);
       _libraryHits = const [];
+      _recentsLoaded = true;
     } else {
       final (customs, hits) = await (_food.searchCustomFoods(q, limit: 20), _food.searchLibrary(q, limit: 30)).wait;
       if (_disposed || gen != _searchGen) return;

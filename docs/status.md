@@ -560,7 +560,24 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Mục 4, chất thiếu số liệu:** `tools/food_coverage.py` tính chất có số liệu ở dưới 5% số món; `build_food_library.py --manifest-only` ghi `nutrientsWithoutFoodData` vào manifest (không dựng lại thư viện, SHA-256 không đổi); `check_food_library.py` đếm lại trong CI. App đọc qua `FoodDataCoverage`: Hôm nay hiện "Chưa có số liệu từ món ăn" khi tổng bằng 0 (lọc dưới mức bỏ qua), Chi tiết chất có dòng ghi chú.
     - Test `app/test/later_batch_1_test.dart`.
 
-91. **Ghi nhanh lần uống bổ sung** (nhánh `feat/supplement-quick-log`; [đặc tả](specs/supplement-quick-log.md) và [thiết kế](design/supplement-quick-log.md) chủ dự án duyệt 03/12/2026; **code xong, PR chờ duyệt**): nút "Ghi" trên từng sản phẩm ở màn chọn sản phẩm ghi 1 khẩu phần vào giờ hiện tại của ngày đang xem, 3 lần chạm từ Hôm nay (kiểm giao diện 03/12/2026; chủ dự án chọn cách A). Cùng đường ghi với nút Lưu: hỏi hộp hết hạn, bảng cảnh báo khi vượt giới hạn, thông báo nhỏ có "Sửa" cạnh "Hoàn tác". Sản phẩm chưa ra dòng chất nào thì không có nút. Chữ từ 130% thì nút xuống dưới tên. Test: `app/test/supplement_quick_log_test.dart`, nhóm ghi nhanh trong `test/ui/supplements/supplement_dose_test.dart`.
+91. **Ghi nhanh lần uống bổ sung** ([PR #130](https://github.com/anhdt9/wholewell-app/pull/130) **đã gộp** 03/12/2026, CI qua; [đặc tả](specs/supplement-quick-log.md) và [thiết kế](design/supplement-quick-log.md) chủ dự án duyệt 03/12/2026): nút "Ghi" trên từng sản phẩm ở màn chọn sản phẩm ghi 1 khẩu phần vào giờ hiện tại của ngày đang xem, 3 lần chạm từ Hôm nay (kiểm giao diện 03/12/2026; chủ dự án chọn cách A). Cùng đường ghi với nút Lưu: hỏi hộp hết hạn, bảng cảnh báo khi vượt giới hạn, thông báo nhỏ có "Sửa" cạnh "Hoàn tác". Sản phẩm chưa ra dòng chất nào thì không có nút. Chữ từ 130% thì nút xuống dưới tên. Test: `app/test/supplement_quick_log_test.dart`, nhóm ghi nhanh trong `test/ui/supplements/supplement_dose_test.dart`.
+
+92. **Rà soát luồng, hiệu năng và trải nghiệm 03/12/2026** ([báo cáo](audit-flow-perf-ux-2026-12-03.md), đọc mã `main` tại `bdbcdfe`): 6 mục luồng (L1–L6), 9 mục hiệu năng (H1–H9), 6 mục trải nghiệm (T1–T6).
+    - **Đã sửa** (nhánh `fix/audit-flow-perf-2026-12-03`; sửa lỗi, không cần đặc tả):
+      - **L1:** giờ ghi lần uống lấy lúc chạm, không lấy lúc dựng màn (thẻ lần uống kế tiếp, Lần uống hôm nay). Hai màn hẹn giờ làm mới tới mốc đổi pha kế tiếp (`nextSchedulePhaseChange`) hoặc nửa đêm, và làm mới khi app trở lại. Lần uống hôm nay qua ngày thì chuyển sang lịch ngày mới. Thẻ ở Hôm nay đã ra khỏi khung lúc chạm thì chỉ làm mới, không ghi.
+      - **L4:** Hôm nay và Nhật ký chờ dữ liệu ngày tải xong (`loaded`, gồm cả nước). Lúc đổi ngày giữ nội dung cũ tới khi ngày mới tải xong. Mốc `today_ready` chỉ ghi khi đã có số thật. Ghi món chỉ hiện "chưa có món" sau khi đọc xong món gần đây.
+      - **L6:** sheet nhắc giờ: giờ chọn sau giờ hiện tại thì lùi về hôm trước. Chữ phản hồi sau khi ghi không còn viết trong repository: repository trả kiểu `FeedbackSummary`, giao diện lấy chữ từ `app_vi.arb` (`feedbackSummaryText`). Lần uống ghi hỏng nay báo "Chưa lưu được. Thử lại" như món (trước là "Không lưu được.").
+      - **H1:** kho tệp thư viện băm SHA-256 một lần sau khi giải nén rồi ghi tệp đánh dấu `<tệp>.sha256` (hash, kích thước). Lần mở sau chỉ so tệp đánh dấu. Sai hash thì giải nén lại một lần, vẫn sai mới báo hỏng.
+      - **H4:** `DriveService.checkState` chỉ báo khi trạng thái đổi. Hôm nay chỉ tính lại báo cáo khi hồ sơ hoặc nhật ký ngày đổi, không tính lại khi lịch, danh mục bổ sung hay trạng thái giao diện đổi.
+      - **H7:** tìm món và tìm thư viện nhãn: lệnh tìm đang chờ bị thay bằng lệnh mới (`BackgroundHost.runLatest`).
+      - **H8:** đo chữ qua `ui/core/text_measure.dart` (đo, `dispose`, nhớ kết quả).
+      - **T4:** mở màn bằng `context.pushOnce` (`ui/core/push_once.dart`): bỏ lần chạm thứ hai trong cùng khung hình và lần chạm từ màn đã bị che. Dòng món gần đây tắt trong lúc ghi, dòng đang ghi có vòng xoay.
+      - **T5:** màn quét bỏ khung camera khi màn khác (kết quả, Nhập tay, hộp thoại) che lên, nên camera tắt; quay lại thì chạy lại. Chỉ nhận mã EAN-13, EAN-8, UPC-A, UPC-E, cả khi tìm mã trong ảnh. Mã được lọc theo loại sau khi nhận; giới hạn loại mã ngay ở bộ điều khiển camera chưa làm, vì cần thử trên máy thật.
+      - Test: `app/test/audit_flow_perf_2026_12_03_test.dart`, `app/test/bundled_db_asset_store_test.dart`.
+    - **Chưa làm:**
+      - **Cần đặc tả:** L2 (phản hồi chung khi ghi nhiều lần), L3 (nút Quay lại), L5 (lúc mở app), T3 (thư viện món hỏng), đèn pin và khung ngắm của T5.
+      - **Cần đo trước:** H2, H3, H5, H6, H9. Ở H4, việc mỗi thẻ chỉ nghe phần dữ liệu của mình và chuyển trang sang sliver vẫn là việc dài hạn. Ở L4, giữ mục cache thêm một lúc sau khi không còn ai nghe cũng chưa làm.
+      - **Chủ dự án quyết:** T1 (nhắc sao lưu, tự sao lưu), T2 (một cách xóa chung), T6 (giờ theo bữa).
 
 ## Để sau MVP (giai đoạn 2)
 

@@ -56,8 +56,8 @@ class TodayViewModel extends ChangeNotifier {
        _reports = DailyReportUseCase(pack),
        _safety = ScheduleSafetyUseCase(pack),
        actions = ScheduledDoseActions(doses: doses, journalDay: journalDay) {
-    _settings = settings.watch(_changed);
-    _catalog = supplements.watchCatalog(_changed);
+    _settings = settings.watch(_onSettings);
+    _catalog = supplements.watchCatalog(notifyListeners);
     _backup.addListener(notifyListeners);
     _viewedDay.addListener(_onDayChanged);
     _watchDay();
@@ -112,7 +112,7 @@ class TodayViewModel extends ChangeNotifier {
     final day = _viewedDay.day;
     _journal = _journalDay.watchDay(day, _changed);
     _water = _journalDay.watchWater(day, _onWater);
-    _schedules = _scheduleRepo.watchDay(dayKey(day), _changed);
+    _schedules = _scheduleRepo.watchDay(dayKey(day), notifyListeners);
     _reportFresh = false;
     _hadWater = hasWater;
   }
@@ -136,6 +136,29 @@ class TodayViewModel extends ChangeNotifier {
     _reportFresh = false;
     notifyListeners();
   }
+
+  /// Cài đặt đổi: báo cáo chỉ tính lại khi hồ sơ đổi; trạng thái giao diện, lịch hay danh mục bổ sung đổi thì không
+  /// (vd. mở Chi tiết chất ghi "đã xem cờ vượt") (rà soát 03/12, H4).
+  void _onSettings() {
+    if (_profileKey(_s.profile) != _reportProfileKey) _reportFresh = false;
+    notifyListeners();
+  }
+
+  Object? _reportProfileKey;
+
+  static Object? _profileKey(Profile? p) => p == null
+      ? null
+      : (
+          p.ageYears,
+          p.sex,
+          p.heightCm,
+          p.weightKg,
+          p.stage,
+          p.gestationWeek,
+          p.prePregnancyBmi,
+          p.monthsPostpartum,
+          p.activityLevel,
+        );
 
   /// Lần đọc nhật ký, cài đặt hoặc lịch gần nhất lỗi (số cũ giữ nguyên trên màn).
   bool get readFailed =>
@@ -170,14 +193,16 @@ class TodayViewModel extends ChangeNotifier {
   // ---------------------------------------------------------------------------------------------------------------
   // Báo cáo và cài đặt
 
-  /// Đã đọc xong cài đặt và nhật ký của ngày đang xem.
-  bool get loaded => _settings.loaded && (_journal?.loaded ?? false);
+  /// Đã đọc xong cài đặt, nhật ký và nước của ngày đang xem. Màn chờ cờ này để không hiện ngày trống trước khi có số
+  /// (rà soát 03/12, L4).
+  bool get loaded => _settings.loaded && (_journal?.loaded ?? false) && (_water?.loaded ?? false);
 
   /// Báo cáo của ngày đang xem; null khi chưa có hồ sơ.
   DailyReport? get report {
     if (!_reportFresh) {
       _reportFresh = true;
       final p = _s.profile;
+      _reportProfileKey = _profileKey(p);
       _report = p == null ? null : _reports.daily(p, _data);
     }
     return _report;

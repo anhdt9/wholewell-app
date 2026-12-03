@@ -6,7 +6,6 @@ import 'dart:math' as math;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
-import 'package:go_router/go_router.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,11 +16,35 @@ import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/today_doses_view_model.dart';
 import 'scheduled_dose_flow.dart';
+import '../../core/push_once.dart';
+import '../../core/text_measure.dart';
 
-class TodayDosesScreen extends StatelessWidget {
+class TodayDosesScreen extends StatefulWidget {
   const TodayDosesScreen({super.key, required this.viewModel});
 
   final TodayDosesViewModel viewModel;
+
+  @override
+  State<TodayDosesScreen> createState() => _TodayDosesScreenState();
+}
+
+class _TodayDosesScreenState extends State<TodayDosesScreen> {
+  // App trở lại thì làm mới theo giờ hiện tại (rà soát 03/12, L1).
+  late final AppLifecycleListener _lifecycle;
+
+  TodayDosesViewModel get viewModel => widget.viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: viewModel.refresh);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +178,6 @@ class _TimelineSlotGroup extends StatelessWidget {
                             viewModel: viewModel,
                             schedule: schedules[i],
                             phase: phases[i],
-                            now: now,
                             cardWidth: cardWidth,
                           ),
                         ],
@@ -178,7 +200,6 @@ class _ScheduleOccurrenceTile extends StatefulWidget {
   final TodayDosesViewModel viewModel;
   final Schedule schedule;
   final ScheduleWindowPhase phase;
-  final DateTime now;
 
   /// Bề rộng thẻ (đo ở nhóm giờ, ngoài IntrinsicHeight) để chọn nút cạnh tên hay dưới tên.
   final double cardWidth;
@@ -187,7 +208,6 @@ class _ScheduleOccurrenceTile extends StatefulWidget {
     required this.viewModel,
     required this.schedule,
     required this.phase,
-    required this.now,
     required this.cardWidth,
   });
 
@@ -236,7 +256,6 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
     final l10n = AppLocalizations.of(context);
     final schedule = widget.schedule;
     final product = _vm.productOf(schedule.productId);
-    final now = widget.now;
 
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
@@ -261,7 +280,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
             style: tabularNumberStyle(t.bodySmall),
           ),
           trailing: dose == null ? null : const Icon(LucideIcons.chevronRight),
-          onTap: dose == null ? null : () => context.push<void>(AppRoutes.logSupplement, extra: dose),
+          onTap: dose == null ? null : () => context.pushOnce<void>(AppRoutes.logSupplement, extra: dose),
         );
 
       case ScheduleWindowPhase.skipped:
@@ -287,12 +306,14 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
             onPressed: _busy
                 ? null
                 : () => _runGuarded(() async {
+                    // Giờ lúc chạm, không phải lúc dựng màn (rà soát 03/12, L1).
+                    final at = _vm.now;
                     final picked = await showTimePicker(
                       context: context,
-                      initialTime: TimeOfDay(hour: now.hour, minute: now.minute),
+                      initialTime: TimeOfDay(hour: at.hour, minute: at.minute),
                     );
                     if (picked == null || !mounted) return;
-                    await _take(DateTime(now.year, now.month, now.day, picked.hour, picked.minute));
+                    await _take(DateTime(at.year, at.month, at.day, picked.hour, picked.minute));
                   }),
             child: Text(l10n.doseMark),
           ),
@@ -311,7 +332,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
                 ? null
                 : () {
                     unawaited(HapticFeedback.selectionClick());
-                    unawaited(_runGuarded(() => _take(now)));
+                    unawaited(_runGuarded(() => _take(_vm.now)));
                   },
             child: Text(l10n.doseTaken),
           ),
@@ -344,7 +365,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
                       ),
                     );
                     if (asExtra == null || !mounted) return;
-                    await _take(now, asExtra: asExtra);
+                    await _take(_vm.now, asExtra: asExtra);
                   }),
             child: Text(l10n.doseEarly),
           ),
@@ -388,11 +409,8 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
     // Nút cạnh tên chỉ khi tên còn đủ chỗ (tối đa 2 dòng, không tách giữa từ), theo bề rộng thật của thẻ; không thì
     // xuống dưới tên (kiểm giao diện 03/12/2026: ở 390 dp tên dài bị ép thành 5 dòng).
     final direction = Directionality.of(context);
-    double textWidth(String text, TextStyle? style) => (TextPainter(
-      text: TextSpan(text: text, style: style),
-      textScaler: scaler,
-      textDirection: direction,
-    )..layout()).width;
+    double textWidth(String text, TextStyle? style) =>
+        measureTextWidth(text, style, scaler: scaler, direction: direction);
     final labelStyle = Theme.of(context).textTheme.labelLarge;
     // Nút Material 3: lề trong 24 dp mỗi bên (nút chữ 12 dp), rộng tối thiểu 64 dp.
     final buttons = [
@@ -404,12 +422,7 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
     final longestWord = title.split(RegExp(r'\s+')).fold<double>(0, (m, w) => math.max(m, textWidth(w, titleStyle)));
     final fits =
         titleRoom > longestWord &&
-        (TextPainter(
-              text: TextSpan(text: title, style: titleStyle),
-              textScaler: scaler,
-              textDirection: direction,
-            )..layout(maxWidth: titleRoom)).computeLineMetrics().length <=
-            2;
+        measureTextLines(title, titleStyle, maxWidth: titleRoom, scaler: scaler, direction: direction) <= 2;
     if (!fits) return stacked;
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),

@@ -242,7 +242,7 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
     calls.add('take:${schedule.id}:$scheduleDay:$hhmm${asExtra ? ':extra' : ''}:${expiredBoxes.name}');
     await gate;
     if (outcomes.isNotEmpty) return outcomes.removeAt(0);
-    return const Result.ok(DoseLogged(FoodLogFeedback(summaryText: 'Đã ghi', savedDoseId: 1)));
+    return const Result.ok(DoseLogged(FoodLogFeedback(summary: TextSummary('Đã ghi'), savedDoseId: 1)));
   }
 
   /// Lần ghi tay, sửa đã nhận (đủ thông tin để test so).
@@ -277,7 +277,7 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
     return switch (next) {
       Ok(value: final DoseLogOutcome v) => Result.ok(v),
       Err(:final error) => Result.error(error),
-      _ => const Result.ok(DoseLogged(FoodLogFeedback(summaryText: 'Đã ghi', savedDoseId: 2))),
+      _ => const Result.ok(DoseLogged(FoodLogFeedback(summary: TextSummary('Đã ghi'), savedDoseId: 2))),
     };
   }
 

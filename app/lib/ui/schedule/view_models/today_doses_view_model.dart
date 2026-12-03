@@ -5,6 +5,8 @@
 /// `JournalDayRepository`, giờ trong ngày từ cache cài đặt.
 library;
 
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
@@ -35,13 +37,52 @@ class TodayDosesViewModel extends ChangeNotifier {
   }) : _now = now ?? (() => clock.now()),
        actions = ScheduledDoseActions(doses: doses, journalDay: journalDay),
        skip = Command1(schedules.skipOccurrence),
-       clearSkip = Command1(schedules.clearOccurrence) {
-    final today = _now();
-    day = dayKey(today);
-    _schedules = schedules.watchDay(day, notifyListeners);
+       clearSkip = Command1(schedules.clearOccurrence),
+       _scheduleRepo = schedules,
+       _journalDayRepo = journalDay {
     _catalog = supplements.watchCatalog(notifyListeners);
     _settings = settings.watch(notifyListeners);
-    _journal = journalDay.watchDay(today, notifyListeners);
+    _bindDay(_now());
+  }
+
+  final ScheduleRepository _scheduleRepo;
+  final JournalDayRepository _journalDayRepo;
+  Timer? _tick;
+  bool _disposed = false;
+
+  void _bindDay(DateTime today) {
+    day = dayKey(today);
+    _schedules = _scheduleRepo.watchDay(day, _onData);
+    _journal = _journalDayRepo.watchDay(today, notifyListeners);
+    _armTick();
+  }
+
+  void _onData() {
+    _armTick();
+    notifyListeners();
+  }
+
+  /// Hẹn làm mới tới mốc đổi pha kế tiếp hoặc nửa đêm (rà soát 03/12, L1): nút và trạng thái tự đổi khi màn mở.
+  void _armTick() {
+    _tick?.cancel();
+    if (_disposed) return;
+    final now = _now();
+    final wait = nextSchedulePhaseChange(times, now).difference(now);
+    _tick = Timer(wait.isNegative ? Duration.zero : wait, refresh);
+  }
+
+  /// Làm mới theo giờ hiện tại (hẹn giờ, app trở lại): qua ngày thì chuyển sang lịch của ngày mới.
+  void refresh() {
+    if (_disposed) return;
+    final today = _now();
+    if (dayKey(today) != day) {
+      _schedules.cancel();
+      _journal.cancel();
+      _bindDay(today);
+    } else {
+      _armTick();
+    }
+    notifyListeners();
   }
 
   final DateTime Function() _now;
@@ -56,13 +97,13 @@ class TodayDosesViewModel extends ChangeNotifier {
   /// Hủy bỏ qua.
   final Command1<void, OccurrenceRef> clearSkip;
 
-  /// Hôm nay thật (`YYYY-MM-DD`) lúc mở màn.
-  late final String day;
+  /// Hôm nay thật (`YYYY-MM-DD`); đổi khi qua nửa đêm ([refresh]).
+  late String day;
 
-  late final CacheHandle<ScheduleDay> _schedules;
+  late CacheHandle<ScheduleDay> _schedules;
   late final CacheHandle<SupplementCatalog> _catalog;
   late final CacheHandle<SettingsData> _settings;
-  late final CacheHandle<DayJournalData> _journal;
+  late CacheHandle<DayJournalData> _journal;
 
   DateTime get now => _now();
   bool get loaded => _schedules.loaded;
@@ -105,6 +146,8 @@ class TodayDosesViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _tick?.cancel();
     _schedules.cancel();
     _catalog.cancel();
     _settings.cancel();

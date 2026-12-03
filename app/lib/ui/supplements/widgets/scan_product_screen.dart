@@ -311,6 +311,8 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     final busy = vm.busy;
     final images = vm.imagePaths;
     final livePreview = widget.livePreview;
+    // Phụ thuộc trạng thái route: màn khác mở lên trên hay đóng đi thì dựng lại.
+    final onTop = ModalRoute.of(context)?.isCurrent ?? true;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
@@ -353,7 +355,9 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
               icon: const Icon(LucideIcons.scanBarcode),
               label: Text(l10n.scanBarcodeButton),
             )
-          else if (livePreview != null && vm.hasLivePreview && !vm.scannerPaused)
+          // Màn khác (kết quả tra mã, Nhập tay, hộp thoại) che màn này thì bỏ khung quét để tắt camera (rà soát 03/12,
+          // T5); quay lại thì camera chạy lại.
+          else if (livePreview != null && vm.hasLivePreview && !vm.scannerPaused && onTop)
             SizedBox(
               height: 180,
               child: ClipRRect(

@@ -78,7 +78,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
     if (!mounted) return;
     final fb = switch (_vm.save.result) {
       Ok<FoodLogFeedback>(:final value) => value,
-      _ => FoodLogFeedback(summaryText: failedText, failed: true),
+      _ => FoodLogFeedback(summary: TextSummary(failedText), failed: true),
     };
     Navigator.of(context).pop(fb);
   }
@@ -97,8 +97,8 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
     if (!mounted) return;
     Navigator.of(context).pop(
       _vm.delete.completed
-          ? FoodLogFeedback(summaryText: l10n.editDeleted(name))
-          : FoodLogFeedback(summaryText: l10n.saveFailedSnack, failed: true),
+          ? FoodLogFeedback(summary: TextSummary(l10n.editDeleted(name)))
+          : const FoodLogFeedback(summary: SaveFailedSummary(), failed: true),
     );
   }
 

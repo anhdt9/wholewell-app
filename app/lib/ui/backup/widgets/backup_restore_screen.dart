@@ -1,4 +1,3 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/pending_delete_outcome.dart';
@@ -9,6 +8,7 @@ import '../../core/date_time_format.dart';
 import '../view_models/backup_view_model.dart';
 import 'backup_texts.dart';
 import 'pending_drive_delete_card.dart';
+import '../../core/push_once.dart';
 
 /// Màn Sao lưu và khôi phục (`Tôi -> Sao lưu và khôi phục`, route `/backup`).
 class BackupRestoreScreen extends StatefulWidget {
@@ -137,13 +137,13 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
               const SizedBox(height: 16),
               FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                onPressed: canBackup ? () => context.push<void>(AppRoutes.backupCreate) : null,
+                onPressed: canBackup ? () => context.pushOnce<void>(AppRoutes.backupCreate) : null,
                 child: Text(l10n.backupCreateFile),
               ),
               const SizedBox(height: 10),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                onPressed: canRestore ? () => context.push<void>(AppRoutes.restoreFile(AppRoutes.backup)) : null,
+                onPressed: canRestore ? () => context.pushOnce<void>(AppRoutes.restoreFile(AppRoutes.backup)) : null,
                 child: Text(l10n.backupRestoreFile),
               ),
               const Divider(height: 32),
@@ -154,19 +154,19 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
               if (!vm.driveEnabled)
                 FilledButton.tonal(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                  onPressed: canBackup ? () => context.push<void>(AppRoutes.backupDriveConsent) : null,
+                  onPressed: canBackup ? () => context.pushOnce<void>(AppRoutes.backupDriveConsent) : null,
                   child: Text(l10n.backupConnectDrive),
                 )
               else
                 FilledButton.tonal(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                  onPressed: canBackup ? () => context.push<void>(AppRoutes.backupDriveCreate) : null,
+                  onPressed: canBackup ? () => context.pushOnce<void>(AppRoutes.backupDriveCreate) : null,
                   child: Text(l10n.backupToDrive),
                 ),
               const SizedBox(height: 10),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                onPressed: canRestore ? () => context.push<void>(AppRoutes.restoreDrive(AppRoutes.backup)) : null,
+                onPressed: canRestore ? () => context.pushOnce<void>(AppRoutes.restoreDrive(AppRoutes.backup)) : null,
                 child: Text(l10n.backupRestoreDrive),
               ),
               if (vm.driveEnabled) ...[

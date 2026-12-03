@@ -17,7 +17,7 @@ import '../../../domain/meal_times.dart';
 
 export '../../../domain/label_food_builder.dart'
     show LabelFolateMode, LabelFoodDraft, LabelMicroEntry, UnitPlausibilityWarning;
-export '../../../data/repositories/food_repository.dart' show FoodLogFeedback;
+export '../../../data/repositories/food_repository.dart' show FoodLogFeedback, TextSummary;
 
 class LabelFoodViewModel extends ChangeNotifier {
   LabelFoodViewModel({

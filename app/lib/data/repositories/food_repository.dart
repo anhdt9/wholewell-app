@@ -94,7 +94,7 @@ class JournalFoodRepository implements FoodRepository {
   final FoodLibraryService _library;
   final ReferencePack pack;
 
-  static const _failed = FoodLogFeedback(summaryText: 'Chưa lưu được. Thử lại', failed: true);
+  static const _failed = FoodLogFeedback(summary: SaveFailedSummary(), failed: true);
 
   @override
   void addListener(VoidCallback listener) => _library.addListener(listener);
@@ -211,14 +211,7 @@ class JournalFoodRepository implements FoodRepository {
       input = LabelFoodBuilder.entryFromCustomFood(custom, usedQty: usedQty, meal: meal, at: at, pack: pack);
     } on FormatException {
       // Món đã lưu có đơn vị không đọc được: không ghi, không đoán đơn vị.
-      return Future.value(
-        const Result.ok(
-          FoodLogFeedback(
-            summaryText: 'Không đọc được số liệu của món đã lưu này. Hãy nhập lại món theo nhãn.',
-            failed: true,
-          ),
-        ),
-      );
+      return Future.value(const Result.ok(FoodLogFeedback(summary: CustomFoodUnreadableSummary(), failed: true)));
     }
     return _record(input);
   }
@@ -304,7 +297,7 @@ class JournalFoodRepository implements FoodRepository {
     if (res is Err) return const Result.ok(_failed);
     final fb = _feedback(
       savedFoodId: old.id,
-      summaryText: 'Đã lưu ${old.name}, ${portionLabel(_qtyLabel(newQty), targetUnit)}',
+      summary: SavedSummary(old.name, portionLabel(_qtyLabel(newQty), targetUnit)),
       before: before,
       after: await _reportOf(j, newAt),
       addedLines: lines,
@@ -329,7 +322,7 @@ class JournalFoodRepository implements FoodRepository {
     if (id == null) return const Result.ok(_failed);
     final fb = _feedback(
       savedFoodId: id,
-      summaryText: 'Đã ghi ${input.name}, ${portionLabel(_qtyLabel(input.portionQty), input.portionUnit)}',
+      summary: LoggedSummary(input.name, portion: portionLabel(_qtyLabel(input.portionQty), input.portionUnit)),
       before: before,
       after: await _reportOf(j, input.at),
       addedLines: input.lines,
@@ -349,12 +342,12 @@ class JournalFoodRepository implements FoodRepository {
 
   FoodLogFeedback _feedback({
     required int savedFoodId,
-    required String summaryText,
+    required FeedbackSummary summary,
     required DailyReport? before,
     required DailyReport? after,
     required List<IntakeLine> addedLines,
   }) {
-    if (after == null) return FoodLogFeedback(savedFoodId: savedFoodId, summaryText: summaryText);
+    if (after == null) return FoodLogFeedback(savedFoodId: savedFoodId, summary: summary);
     final prevKeys = {for (final f in before?.ulFlags ?? const <UlFlag>[]) (f.nutrientId, f.kind)};
     final newFlags = [
       for (final f in after.ulFlags)
@@ -375,7 +368,7 @@ class JournalFoodRepository implements FoodRepository {
     }
     return FoodLogFeedback(
       savedFoodId: savedFoodId,
-      summaryText: summaryText,
+      summary: summary,
       newUlFlags: newFlags,
       stillOverUl: stillOver,
       mealsOverSugar: after.sugar.mealsOverLimit,

@@ -21,7 +21,7 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
   List<CustomFood> customs = const [];
   List<FoodSummary> libraryHits = const [];
   FoodDetail? detail;
-  FoodLogFeedback logFeedback = const FoodLogFeedback(summaryText: 'Đã ghi.');
+  FoodLogFeedback logFeedback = const FoodLogFeedback(summary: TextSummary('Đã ghi.'));
 
   /// Lỗi trả cho lần ghi kế tiếp (bỏ lưu, xóa).
   Exception? nextWriteError;
@@ -70,7 +70,7 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
       LabelFoodBuilder.previewFromLines(const [], sugarKnown: food.addedSugarKnown);
 
   /// Kết quả của lần ghi hoặc sửa món kế tiếp.
-  Result<FoodLogFeedback> recordResult = const Result.ok(FoodLogFeedback(summaryText: 'Đã ghi.'));
+  Result<FoodLogFeedback> recordResult = const Result.ok(FoodLogFeedback(summary: TextSummary('Đã ghi.')));
 
   @override
   Future<Result<FoodLogFeedback>> recordLibraryFood({

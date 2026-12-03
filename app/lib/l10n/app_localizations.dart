@@ -97,6 +97,48 @@ abstract class AppLocalizations {
   /// **'Chưa lưu được. Thử lại'**
   String get saveFailedSnack;
 
+  /// Phản hồi sau khi ghi món hoặc lần uống: tên và khẩu phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {name}, {portion}'**
+  String feedbackLogged(String name, String portion);
+
+  /// Phản hồi sau khi ghi lần uống: tên sản phẩm hoặc tên lần ghi một lần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {name}'**
+  String feedbackLoggedName(String name);
+
+  /// Phản hồi sau khi ghi lần uống theo lịch; time là giờ lịch HH:mm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi lần uống {time} theo lịch'**
+  String feedbackLoggedScheduled(String time);
+
+  /// Phản hồi sau khi ghi lần uống thêm (uống sớm, ngoài lịch).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi lần uống thêm'**
+  String get feedbackLoggedExtra;
+
+  /// Phản hồi sau khi ghi lần uống mà kho đã hết: câu tóm tắt rồi nhắc kho hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'{summary} · Kho đã hết'**
+  String feedbackOutOfStock(String summary);
+
+  /// Phản hồi sau khi sửa món: tên và khẩu phần mới.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu {name}, {portion}'**
+  String feedbackSaved(String name, String portion);
+
+  /// Phản hồi khi ghi hỏng vì máy hết dung lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy không còn đủ dung lượng. Hãy giải phóng bộ nhớ.'**
+  String get feedbackStorageFull;
+
   /// Snack khi đọc nhật ký lỗi (tab Hôm nay).
   ///
   /// In vi, this message translates to:
