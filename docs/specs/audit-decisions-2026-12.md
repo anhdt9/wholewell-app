@@ -1,6 +1,6 @@
 # Đặc tả: Nhắc sao lưu, xóa có Hoàn tác, giờ mặc định theo bữa (rà soát 03/12/2026: T1, T2, T6)
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/audit-decisions-2026-12.md](../design/audit-decisions-2026-12.md) (viết sau khi đặc tả được duyệt)
 Thứ tự MVP: mục 92 trong docs/status.md
 
@@ -139,14 +139,8 @@ Bỏ mọi hộp xác nhận xóa ở các chỗ trên.
 - Xóa nhiều mục một lúc.
 - Gợi ý chỉnh giờ khi ghi bù bữa phụ.
 
-## Câu hỏi còn mở
+## Quyết định (chủ dự án, 03/12/2026: duyệt theo đề xuất)
 
-1. **T1, mốc nhắc.**
-   - Đề xuất: 14 ngày chưa sao lưu, và nhật ký có ít nhất 3 ngày.
-   - Mốc ngắn hơn (7 ngày) nhắc nhiều hơn, dễ làm phiền.
-2. **T1, chỗ nhắc.**
-   - Đề xuất: thẻ ở cuối Hôm nay, vì người dùng ít mở tab Tôi.
-   - Cách khác: chỉ đổi màu dòng sao lưu ở tab Tôi.
-3. **T2, 3 giây.** Material khuyên thông báo có nút nên hiện ít nhất 4 giây; app hiện dùng 7 giây cho thông báo sau khi ghi.
-   - Đề xuất: giữ 3 giây theo quyết định của chủ dự án.
-   - Lý do giữ được: khi trình đọc màn hình đang bật, thông báo có nút không tự đóng, nên người cần thêm thời gian vẫn kịp bấm Hoàn tác.
+1. **T1, mốc nhắc:** nhắc khi chưa sao lưu hoặc đã quá 14 ngày chưa sao lưu, và nhật ký có ít nhất 3 ngày.
+2. **T1, chỗ nhắc:** thẻ ở cuối Hôm nay, và chữ màu cảnh báo ở dòng sao lưu của tab Tôi.
+3. **T2:** Hoàn tác 3 giây. Khi trình đọc màn hình đang bật thì thông báo không tự đóng.

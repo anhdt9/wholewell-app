@@ -1,6 +1,6 @@
 # Thiết kế UX: Sửa trải nghiệm theo rà soát 03/12/2026
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/audit-ux-2026-12.md](../specs/audit-ux-2026-12.md)
 
 ## Luồng người dùng
