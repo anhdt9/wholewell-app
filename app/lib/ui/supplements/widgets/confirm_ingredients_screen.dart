@@ -60,8 +60,8 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: error ? cs.errorContainer : ww.warningContainer,
-        borderRadius: AppRadius.controlRadius,
-        border: error ? null : Border.all(color: ww.warningBorder),
+        borderRadius: AppRadius.mediumRadius,
+        border: error ? null : Border.all(color: ww.warning),
       ),
       child: Text('⚠ $text', style: t.bodySmall?.copyWith(color: error ? cs.onErrorContainer : ww.onWarningContainer)),
     );
@@ -101,7 +101,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(LucideIcons.info, size: 18, color: cs.onSurfaceVariant),
+                Icon(Symbols.info, size: 18, color: cs.onSurfaceVariant),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(child: Text(l10n.confirmAiNote, style: Theme.of(context).textTheme.bodyMedium)),
               ],
@@ -114,7 +114,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
             const SizedBox(height: 12),
             FilledButton.tonalIcon(
               onPressed: _saving ? null : _confirmAllAndSubmit,
-              icon: const Icon(LucideIcons.checkCheck),
+              icon: const Icon(Symbols.done_all),
               label: Text(l10n.confirmAll(lines.length)),
             ),
           ] else if (!vm.fromDsld && lines.length > 1) ...[
@@ -123,7 +123,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
               alignment: Alignment.centerRight,
               child: TextButton.icon(
                 onPressed: _saving ? null : () => vm.setAllConfirmed(!allConfirmed),
-                icon: Icon(allConfirmed ? LucideIcons.circleX : LucideIcons.checkCheck),
+                icon: Icon(allConfirmed ? Symbols.cancel : Symbols.done_all),
                 label: Text(allConfirmed ? l10n.confirmDeselectAll : l10n.confirmSelectAll(lines.length)),
               ),
             ),
@@ -138,7 +138,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _editOrAddLine,
-            icon: const Icon(LucideIcons.plus),
+            icon: const Icon(Symbols.add),
             label: Text(l10n.confirmAddLine),
           ),
           if (vm.rawOcrLines.isNotEmpty) ...[
@@ -239,7 +239,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
           TextButton(onPressed: () => _editOrAddLine(index), child: Text(l10n.editAction)),
           IconButton(
             tooltip: l10n.removeLineTooltip,
-            icon: const Icon(LucideIcons.trash2),
+            icon: const Icon(Symbols.delete),
             onPressed: () => _vm.removeLine(index),
           ),
         ],

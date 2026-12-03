@@ -58,7 +58,7 @@ Future<void> _seed(AppBootstrap s) async {
   await s.journal.addWorkout(_at(s, 17, 0), const WorkoutEntry(activityCode: '17190', minutes: 30));
 }
 
-Finder get _sortButton => find.byIcon(LucideIcons.arrowDownUp);
+Finder get _sortButton => find.byIcon(Symbols.swap_vert);
 
 Future<void> _openDiary(WidgetTester tester) async {
   await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Nhật ký')));

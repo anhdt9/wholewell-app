@@ -70,21 +70,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
       return ErrorState(message: l10n.supplementsLoadFailed, actionLabel: l10n.retryAction, onAction: vm.retry);
     }
     if (!vm.loaded) {
-      return const Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            LoadingSkeletonBox(height: 76, borderRadius: AppRadius.cardRadius),
-            SizedBox(height: AppSpacing.lg),
-            LoadingSkeletonBox(height: 20, width: 80),
-            SizedBox(height: AppSpacing.sm),
-            LoadingSkeletonBox(height: 84, borderRadius: AppRadius.cardRadius),
-            SizedBox(height: AppSpacing.sm),
-            LoadingSkeletonBox(height: 84, borderRadius: AppRadius.cardRadius),
-          ],
-        ),
-      );
+      return const DelayedProgress();
     }
     final items = vm.products;
     if (items.isEmpty) {
@@ -106,8 +92,8 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
             minTileHeight: 60,
             leading: CircleAvatar(
               radius: 20,
-              backgroundColor: ww.subtleSurface,
-              child: Icon(LucideIcons.clock, size: 20, color: cs.primary),
+              backgroundColor: ww.scheme.surfaceContainerHighest,
+              child: Icon(Symbols.schedule, size: 20, color: cs.primary),
             ),
             title: Text(l10n.todayDosesTitle, style: t.titleSmall),
             subtitle: schedules.isEmpty
@@ -125,7 +111,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
                         ),
                     ],
                   ),
-            trailing: const Icon(LucideIcons.chevronRight),
+            trailing: const Icon(Symbols.chevron_right),
             onTap: () => context.pushOnce<void>(AppRoutes.todayDoses),
           ),
         ),
@@ -137,7 +123,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
           child: Column(
             children: [
               for (var i = 0; i < items.length; i++) ...[
-                if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.5)),
+                if (i > 0) Divider(height: 1, color: ww.scheme.outlineVariant.withValues(alpha: 0.5)),
                 _ProductRow(
                   summary: items[i],
                   overLimit: overLimit.contains(items[i].product.id),
@@ -168,7 +154,7 @@ class SupplementsAddProductFab extends StatelessWidget {
       return FloatingActionButton.extended(
         heroTag: 'add_product',
         onPressed: () => context.pushOnce<void>(AppRoutes.addProduct),
-        icon: const Icon(LucideIcons.plus),
+        icon: const Icon(Symbols.add),
         label: Text(AppLocalizations.of(context).supplementsAddProduct),
       );
     },
@@ -193,7 +179,7 @@ class _ProductRow extends StatelessWidget {
     final p = s.product;
     final u = l10n.countUnit(p.countUnit);
     final stock = s.validRemaining > 0 ? l10n.stockRemaining(fmt(s.validRemaining), u) : l10n.stockEmpty;
-    final barColor = s.isLowStock || s.validRemaining <= 0 ? ww.warningBorder : ww.foodSource;
+    final barColor = s.isLowStock || s.validRemaining <= 0 ? ww.warning : ww.foodSource;
 
     return InkWell(
       onTap: () => context.pushOnce<void>(AppRoutes.product(p.id)),
@@ -222,7 +208,7 @@ class _ProductRow extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Icon(LucideIcons.chevronRight, size: 18, color: cs.onSurfaceVariant),
+                  child: Icon(Symbols.chevron_right, size: 18, color: cs.onSurfaceVariant),
                 ),
               ],
             ),
@@ -233,7 +219,7 @@ class _ProductRow extends StatelessWidget {
                 value: ratio,
                 minHeight: 4,
                 borderRadius: AppRadius.pillRadius,
-                backgroundColor: ww.subtleSurface,
+                backgroundColor: ww.scheme.surfaceContainerHighest,
                 valueColor: AlwaysStoppedAnimation<Color>(barColor),
               ),
             ),
@@ -248,12 +234,12 @@ class _ProductRow extends StatelessWidget {
                       label: l10n.stockLowPill,
                       backgroundColor: ww.warningContainer,
                       foregroundColor: ww.onWarningContainer,
-                      borderColor: ww.warningBorder,
+                      borderColor: ww.warning,
                     ),
                   if (s.nearestExpiryMonth != null)
                     _StockStatusPill(
                       label: l10n.boxExpiry(fmtExpiryMonth(s.nearestExpiryMonth!)),
-                      backgroundColor: ww.subtleSurface,
+                      backgroundColor: ww.scheme.surfaceContainerHighest,
                       foregroundColor: cs.onSurfaceVariant,
                     ),
                   if (s.expiredRemaining > 0)
@@ -265,7 +251,7 @@ class _ProductRow extends StatelessWidget {
                   if (hasNotice)
                     _StockStatusPill(
                       label: l10n.scheduleNoticePill,
-                      backgroundColor: ww.subtleSurface,
+                      backgroundColor: ww.scheme.surfaceContainerHighest,
                       foregroundColor: cs.onSurfaceVariant,
                     ),
                   if (overLimit)
@@ -273,7 +259,7 @@ class _ProductRow extends StatelessWidget {
                       label: l10n.scheduleOverLimitPill,
                       backgroundColor: ww.warningContainer,
                       foregroundColor: ww.onWarningContainer,
-                      borderColor: ww.warningBorder,
+                      borderColor: ww.warning,
                     ),
                 ],
               ),

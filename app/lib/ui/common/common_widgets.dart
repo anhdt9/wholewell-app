@@ -1,4 +1,4 @@
-/// Các thành phần giao diện dùng chung theo `docs/design/mvp-overview.md`.
+/// Thành phần giao diện dùng chung có chữ của app, dựng trên Material 3 và `design_system` (đặc tả ui-dong-bo).
 library;
 
 import 'package:clock/clock.dart';
@@ -43,51 +43,23 @@ class ResponsiveStatRow extends StatelessWidget {
   }
 }
 
-/// Hiển thị thông báo SnackBar nhất quán trên toàn app.
-/// Thông báo nhỏ có nút (Hoàn tác, Sửa) sau khi ghi hoặc xóa tự đóng sau chừng này (chủ dự án quyết 03/12/2026).
-const actionSnackDuration = Duration(seconds: 3);
-
-/// Thông báo có nút chỉ ở lại khi trình đọc màn hình đang bật, để người dùng kịp bấm (Flutter mặc định luôn ở lại).
-bool actionSnackPersist(BuildContext context) => MediaQuery.accessibleNavigationOf(context);
-
+/// Thông báo nhỏ của Material 3 (đặc tả ui-dong-bo, K6): một lần một thông báo; có nút thì kèm ✕ và ở lại tới khi
+/// bấm, đóng hoặc có thông báo khác (mặc định của Flutter khi có nút); không nút thì tự đóng sau 4 giây.
 abstract final class AppFeedback {
-  static void showSnack(
-    BuildContext context,
-    String message, {
-    Duration duration = const Duration(seconds: 4),
-    SnackBarAction? action,
-  }) {
+  static void showSnack(BuildContext context, String message, {SnackBarAction? action}) {
     final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
+    if (messenger != null) show(messenger, message, action: action);
+  }
+
+  /// Như [showSnack] khi đã giữ sẵn [messenger] (màn đóng trước khi hiện).
+  static void show(ScaffoldMessengerState messenger, String message, {SnackBarAction? action}) {
     messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          duration: duration,
-          content: Text(message),
-          action: action,
-          persist: action == null ? null : actionSnackPersist(context),
-        ),
-      );
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message), action: action, showCloseIcon: action != null));
   }
 }
 
-/// Thông báo cần đọc kỹ: không tự đóng, có nút Đóng (vd. bản sao lưu quá lớn, đặc tả audit-logic-2026-12, mục 4).
-void showStickySnack(BuildContext context, String message) {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  if (messenger == null) return;
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        persist: true,
-        action: SnackBarAction(label: AppLocalizations.of(context).closeAction, onPressed: () {}),
-      ),
-    );
-}
-
-/// Hộp thoại xác nhận hành động 2 nút chuẩn (`Hủy` hoặc [cancelLabel] / [confirmLabel]).
+/// Hộp thoại xác nhận cơ bản của Material 3: hai nút chữ, xác nhận ở cuối; việc phá hủy dùng màu lỗi.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   String? title,
@@ -99,6 +71,7 @@ Future<bool> showConfirmDialog(
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
+      scrollable: true,
       title: title == null ? null : Text(title),
       content: message == null ? null : Text(message),
       actions: [
@@ -106,13 +79,8 @@ Future<bool> showConfirmDialog(
           onPressed: () => Navigator.of(ctx).pop(false),
           child: Text(cancelLabel ?? AppLocalizations.of(ctx).cancelAction),
         ),
-        FilledButton(
-          style: destructive
-              ? FilledButton.styleFrom(
-                  backgroundColor: Theme.of(ctx).colorScheme.error,
-                  foregroundColor: Theme.of(ctx).colorScheme.onError,
-                )
-              : null,
+        TextButton(
+          style: destructive ? TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error) : null,
           onPressed: () => Navigator.of(ctx).pop(true),
           child: Text(confirmLabel),
         ),
@@ -122,20 +90,45 @@ Future<bool> showConfirmDialog(
   return ok == true;
 }
 
-/// Các nút chọn bữa theo cài đặt `Giờ trong ngày` (luôn giữ `Phụ` và [alwaysInclude]).
-List<ButtonSegment<Meal>> enabledMealSegments(
-  AppLocalizations l10n,
-  DayTimesSettings settings, {
-  Meal? alwaysInclude,
-}) => [
-  if (settings.hasBreakfast || alwaysInclude == Meal.breakfast)
-    ButtonSegment(value: Meal.breakfast, label: Text(l10n.mealBreakfastShort)),
-  if (settings.hasLunch || alwaysInclude == Meal.lunch)
-    ButtonSegment(value: Meal.lunch, label: Text(l10n.mealLunchShort)),
-  if (settings.hasDinner || alwaysInclude == Meal.dinner)
-    ButtonSegment(value: Meal.dinner, label: Text(l10n.mealDinnerShort)),
-  ButtonSegment(value: Meal.snack, label: Text(l10n.mealSnackShort)),
-];
+/// Chọn bữa theo cài đặt `Giờ trong ngày` (luôn giữ `Phụ` và [alwaysInclude]): thẻ lọc chọn một (C6).
+class MealChips extends StatelessWidget {
+  const MealChips({
+    super.key,
+    required this.selected,
+    required this.settings,
+    this.alwaysInclude,
+    required this.onSelected,
+    this.enabled = true,
+  });
+
+  final Meal? selected;
+  final DayTimesSettings settings;
+  final Meal? alwaysInclude;
+  final ValueChanged<Meal> onSelected;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final meals = [
+      if (settings.hasBreakfast || alwaysInclude == Meal.breakfast) (Meal.breakfast, l10n.mealBreakfastShort),
+      if (settings.hasLunch || alwaysInclude == Meal.lunch) (Meal.lunch, l10n.mealLunchShort),
+      if (settings.hasDinner || alwaysInclude == Meal.dinner) (Meal.dinner, l10n.mealDinnerShort),
+      (Meal.snack, l10n.mealSnackShort),
+    ];
+    return Wrap(
+      spacing: AppSpacing.sm,
+      children: [
+        for (final (meal, label) in meals)
+          FilterChip(
+            label: Text(label),
+            selected: meal == selected,
+            onSelected: enabled ? (_) => onSelected(meal) : null,
+          ),
+      ],
+    );
+  }
+}
 
 /// Hiển thị số kcal; biến mất hoàn toàn (không chiếm chỗ) khi bật "Ẩn số calo".
 class CalorieText extends StatelessWidget {
@@ -156,44 +149,22 @@ class CalorieText extends StatelessWidget {
   }
 }
 
-/// Nhãn chữ "ước tính" (hoặc [label]) cho món công thức hoặc giá trị AI.
+/// Nhãn "ước tính" (hoặc [label]) cho món công thức hoặc giá trị tự nhập.
 class EstimateChip extends StatelessWidget {
   final String? label;
   const EstimateChip({super.key, this.label});
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: AppRadius.pillRadius),
-      child: Text(
-        label ?? AppLocalizations.of(context).estimateChip,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => StatusTag(label ?? AppLocalizations.of(context).estimateChip);
 }
 
-/// Ghi chú an toàn / dữ liệu trung tính (không phải cờ vượt giới hạn).
+/// Ghi chú an toàn, dữ liệu trung tính (không phải cờ vượt giới hạn): thẻ lưu ý mức thông tin.
 class SafetyNote extends StatelessWidget {
   final String message;
   const SafetyNote({super.key, required this.message});
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return SurfaceCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(LucideIcons.info, size: 18, color: cs.onSurfaceVariant),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(message, style: Theme.of(context).textTheme.bodySmall)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => NoticeCard(message: message);
 }
 
 /// Một mục của thẻ Lưu ý lịch: câu lưu ý và dòng phụ (vd. sản phẩm và giờ các lịch liên quan).
@@ -221,45 +192,29 @@ class _CollapsibleScheduleNoteState extends State<CollapsibleScheduleNote> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
     final items = widget.items;
     final visible = _showAll ? items : items.take(1).toList();
     final hidden = items.length - 1;
-
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(LucideIcons.info, size: 18, color: cs.onSurfaceVariant),
-              const SizedBox(width: 8),
-              Expanded(child: Text(l10n.scheduleNoticePill, style: t.titleSmall)),
-              TextButton(onPressed: widget.onAcknowledge, child: Text(l10n.gotItAction)),
-            ],
+    return NoticeCard(
+      title: l10n.scheduleNoticePill,
+      actions: [
+        if (hidden > 0)
+          TextButton.icon(
+            onPressed: () => setState(() => _showAll = !_showAll),
+            icon: Icon(_showAll ? Symbols.expand_less : Symbols.expand_more),
+            label: Text(_showAll ? l10n.scheduleNoteShowLess : l10n.scheduleNoteShowMore(hidden)),
           ),
-          for (final it in visible) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(it.message, style: t.bodySmall),
-            ),
-            if (it.detail != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(it.detail!, style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant))),
-              ),
-          ],
-          if (hidden > 0)
-            TextButton.icon(
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48), padding: EdgeInsets.zero),
-              onPressed: () => setState(() => _showAll = !_showAll),
-              icon: Icon(_showAll ? LucideIcons.chevronUp : LucideIcons.chevronDown, size: 18),
-              label: Text(_showAll ? l10n.scheduleNoteShowLess : l10n.scheduleNoteShowMore(hidden)),
-            ),
+        TextButton(onPressed: widget.onAcknowledge, child: Text(l10n.gotItAction)),
+      ],
+      children: [
+        for (final (i, it) in visible.indexed) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.sm),
+          Text(it.message),
+          if (it.detail != null) Text(it.detail!, style: tabularNumberStyle(t.bodySmall)),
         ],
-      ),
+      ],
     );
   }
 }
@@ -276,23 +231,26 @@ class TipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    return SurfaceCard(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.tipCardTitle, style: t.titleSmall),
-          const SizedBox(height: 6),
-          Text(text, style: t.bodyMedium),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              TextButton(onPressed: onViewSource, child: Text(l10n.tipCardViewSource)),
-              TextButton(onPressed: onHide, child: Text(l10n.hideAction)),
-            ],
-          ),
-        ],
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.tipCardTitle, style: t.titleSmall),
+            const SizedBox(height: AppSpacing.xs),
+            Text(text, style: t.bodyMedium),
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              overflowAlignment: OverflowBarAlignment.end,
+              children: [
+                TextButton(onPressed: onViewSource, child: Text(l10n.tipCardViewSource)),
+                TextButton(onPressed: onHide, child: Text(l10n.hideAction)),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -325,68 +283,110 @@ class EntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     final hasKcal = kcal != null && kcal! > 0;
-    final metaChildren = [
-      Text(timeText, style: tabularNumberStyle(t.bodySmall)),
-      if (hasKcal) CalorieText(kcal, hide: hideCalories, suffix: ' kcal', style: tabularNumberStyle(t.labelSmall)),
-    ];
-
+    final meta = [Text(timeText, style: tabularNumberStyle(null)), if (hasKcal) CalorieText(kcal, hide: hideCalories)];
     return ListTile(
-      minTileHeight: 56,
       leading: Icon(leadingIcon),
       title: Wrap(
-        spacing: 8,
+        spacing: AppSpacing.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(title, style: t.bodyLarge),
-          if (isEstimate) const EstimateChip(),
-        ],
+        children: [Text(title), if (isEstimate) const EstimateChip()],
       ),
-      subtitle: textScale >= 1.3
+      subtitle: large
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(subtitle, style: t.bodySmall),
+                Text(subtitle),
                 const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: metaChildren,
-                ),
+                Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.xs, children: meta),
               ],
             )
-          : Text(subtitle, style: t.bodySmall),
-      trailing: textScale >= 1.3
+          : Text(subtitle),
+      trailing: large
           ? null
           : Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
-              children: metaChildren,
+              children: meta,
             ),
       onTap: onTap,
     );
   }
 }
 
-/// Mở Bottom Sheet chuẩn với `SafeArea`, bo trên 24 px, drag handle và tự đệm bàn phím.
-Future<T?> showAppModalSheet<T>({
-  required BuildContext context,
-  required WidgetBuilder builder,
-  bool isScrollControlled = true,
-}) {
-  return showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: isScrollControlled,
-    useSafeArea: true,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetTopRadius),
-    builder: (ctx) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-      child: SafeArea(top: false, child: builder(ctx)),
+/// Dòng chọn giờ, ngày hay một giá trị: biểu tượng, nhãn, giá trị ở đuôi (chữ lớn thì giá trị xuống dòng dưới); chạm
+/// mở bộ chọn.
+class ValueTile extends StatelessWidget {
+  const ValueTile({super.key, required this.icon, required this.label, required this.value, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final valueText = Text(value, style: tabularNumberStyle(Theme.of(context).textTheme.bodyMedium));
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(label),
+      subtitle: large ? valueText : null,
+      trailing: large ? null : valueText,
+      enabled: onTap != null,
+      onTap: onTap,
+    );
+  }
+}
+
+/// Lề ngang của nội dung trong màn trải hết bề ngang (ô nhập, đoạn chữ, nhóm thẻ).
+class Gutter extends StatelessWidget {
+  const Gutter({super.key, this.top = 0, this.bottom = 0, required this.child});
+
+  final double top;
+  final double bottom;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Padding(padding: EdgeInsets.fromLTRB(AppSpacing.lg, top, AppSpacing.lg, bottom), child: child);
+}
+
+/// Nút chữ màu lỗi cho việc xóa ở cuối trang.
+class DestructiveButton extends StatelessWidget {
+  const DestructiveButton({super.key, required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      child: TextButton(
+        style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+        onPressed: onPressed,
+        child: Text(label),
+      ),
+    ),
+  );
+}
+
+/// Nút ghim đáy màn: đặt vào `Scaffold.bottomNavigationBar` để thông báo nhỏ nổi phía trên nút.
+class BottomActions extends StatelessWidget {
+  const BottomActions({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     ),
   );
 }
@@ -428,7 +428,7 @@ class StepScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     final progress = _parseStepProgress(stepLabel);
     return Scaffold(
       appBar: AppBar(
@@ -436,46 +436,48 @@ class StepScaffold extends StatelessWidget {
         leading: onBack == null
             ? null
             : IconButton(
-                tooltip: AppLocalizations.of(context).backAction,
-                icon: const Icon(LucideIcons.arrowLeft),
+                tooltip: l10n.backAction,
+                icon: const Icon(Symbols.arrow_back),
                 onPressed: busy ? null : onBack,
               ),
         title: title != null ? Text(title!) : null,
         actions: [
           if (stepLabel != null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Center(child: Text(stepLabel!, style: tabularNumberStyle(t.titleSmall))),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Center(child: Text(stepLabel!, style: tabularNumberStyle(Theme.of(context).textTheme.titleSmall))),
             ),
         ],
       ),
       body: SafeArea(
         child: Column(
           children: [
-            if (progress != null) _StepProgressBar(current: progress.current, total: progress.total),
+            if (progress != null)
+              Gutter(
+                child: LinearProgressIndicator(
+                  value: progress.current / progress.total,
+                  semanticsLabel: l10n.stepProgress(progress.current, progress.total),
+                ),
+              ),
             Expanded(
-              child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), child: body),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xl),
+                child: body,
+              ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   FilledButton(
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                     onPressed: busy ? null : onPrimary,
-                    child: busy
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(primaryLabel),
+                    child: busy ? ButtonSpinner(semanticsLabel: primaryLabel) : Text(primaryLabel),
                   ),
                   if (secondaryLabel != null) ...[
-                    const SizedBox(height: 8),
-                    TextButton(
-                      style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                      onPressed: busy ? null : onSecondary,
-                      child: Text(secondaryLabel!),
-                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextButton(onPressed: busy ? null : onSecondary, child: Text(secondaryLabel!)),
                   ],
                 ],
               ),
@@ -487,96 +489,15 @@ class StepScaffold extends StatelessWidget {
   }
 }
 
-/// Thanh tiến độ nhiều đoạn mảnh cho các bước thiết lập (`1/3`, `2/3`, `3/3`).
-class _StepProgressBar extends StatelessWidget {
-  final int current;
-  final int total;
-  const _StepProgressBar({required this.current, required this.total});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
-    return Semantics(
-      label: AppLocalizations.of(context).stepProgress(current, total),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-        child: Row(
-          children: [
-            for (var i = 1; i <= total; i++) ...[
-              if (i > 1) const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: i <= current ? cs.primary : ww.subtleSurface,
-                    borderRadius: AppRadius.pillRadius,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Hộp thoại xác nhận gõ `XÓA` khi rút đồng ý hoặc xóa toàn bộ dữ liệu trên máy.
-Future<bool> showWipeConfirmDialog(BuildContext context) async {
+/// Thông báo sau khi ghi nước, kèm nút Hoàn tác.
+void showUndoWaterSnack(BuildContext context, {required double ml, required Future<void> Function() onUndo}) {
   final l10n = AppLocalizations.of(context);
-  var typed = '';
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setState) {
-        final cs = Theme.of(ctx).colorScheme;
-        final canConfirm = typed.trim() == l10n.wipeConfirmWord;
-        // Tiêu đề và nội dung cuộn trong phần còn lại khi bàn phím mở, chữ 200%; Hủy và Xóa luôn ở dưới (kiểm giao
-        // diện 03/12/2026, luồng 3).
-        return AlertDialog(
-          scrollable: true,
-          title: Text(l10n.wipeTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.wipeBody),
-              const SizedBox(height: 12),
-              Text(l10n.wipeTypeToConfirm(l10n.wipeConfirmWord)),
-              const SizedBox(height: 8),
-              TextField(
-                autofocus: true,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(hintText: l10n.wipeConfirmWord),
-                onChanged: (v) => setState(() => typed = v),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancelAction)),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: cs.error, foregroundColor: cs.onError),
-              onPressed: canConfirm ? () => Navigator.of(ctx).pop(true) : null,
-              child: Text(l10n.wipeConfirmAction),
-            ),
-          ],
-        );
-      },
-    ),
+  AppFeedback.showSnack(
+    context,
+    l10n.waterLoggedSnack(fmtWaterMl(ml)),
+    action: SnackBarAction(label: l10n.undoAction, onPressed: onUndo),
   );
-  return ok == true;
 }
-
-/// Thông báo ngắn 3 giây sau khi ghi nước, kèm nút Hoàn tác.
-void showUndoWaterSnack(BuildContext context, {required double ml, required Future<void> Function() onUndo}) =>
-    AppFeedback.showSnack(
-      context,
-      AppLocalizations.of(context).waterLoggedSnack(fmtWaterMl(ml)),
-      duration: actionSnackDuration,
-      action: SnackBarAction(label: AppLocalizations.of(context).undoAction, onPressed: onUndo),
-    );
 
 /// Format giờ phút theo 24 giờ (`07:30`).
 String fmtTime24(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';

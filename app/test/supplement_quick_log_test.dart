@@ -191,7 +191,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     expect(_quick('Viên mới'), findsNothing);
     semantics.dispose();
-    expect(find.byIcon(LucideIcons.chevronRight), findsWidgets);
+    expect(find.byIcon(Symbols.chevron_right), findsWidgets);
     await tester.tap(find.text('Viên mới'));
     await tester.pumpAndSettle();
     expect(find.text('Lưu'), findsWidgets);

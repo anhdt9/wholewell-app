@@ -353,24 +353,11 @@ class JournalFoodRepository implements FoodRepository {
       for (final f in after.ulFlags)
         if (!prevKeys.contains((f.nutrientId, f.kind))) f,
     ];
-    final stillOver = <StillOverUl>[];
-    if (newFlags.isEmpty) {
-      final seen = <String>{};
-      for (final f in after.ulFlags) {
-        if (f.kind == UlFlagKind.daily && seen.add(f.nutrientId)) {
-          final def = pack.nutrients[f.nutrientId];
-          // Theo khóa giới hạn và phạm vi nguồn của chất (engine), không viết cứng tên chất.
-          if (def != null && linesTouchUl(pack, f.nutrientId, addedLines)) {
-            stillOver.add(StillOverUl(f.nutrientId, f.amount));
-          }
-        }
-      }
-    }
     return FoodLogFeedback(
       savedFoodId: savedFoodId,
       summary: summary,
       newUlFlags: newFlags,
-      stillOverUl: stillOver,
+      stillOverUl: newFlags.isEmpty ? stillOverUlOf(pack, after, addedLines) : const [],
       mealsOverSugar: after.sugar.mealsOverLimit,
     );
   }

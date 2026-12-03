@@ -41,7 +41,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
             children: [
               Expanded(
                 child: _LogTile(
-                  icon: LucideIcons.utensils,
+                  icon: Symbols.restaurant,
                   accent: ww.macroProtein,
                   label: l10n.logSheetFood,
                   onTap: () {
@@ -54,7 +54,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: _LogTile(
-                  icon: LucideIcons.pill,
+                  icon: Symbols.pill,
                   accent: ww.supplementSource,
                   label: l10n.logSheetSupplement,
                   onTap: () {
@@ -71,7 +71,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
             children: [
               Expanded(
                 child: _LogTile(
-                  icon: LucideIcons.droplet,
+                  icon: Symbols.water_drop,
                   accent: cs.primary,
                   label: l10n.logSheetWater,
                   onTap: () => open(AppRoutes.logWater),
@@ -80,7 +80,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: _LogTile(
-                  icon: LucideIcons.footprints,
+                  icon: Symbols.steps,
                   accent: ww.macroFat,
                   label: l10n.logSheetWorkout,
                   onTap: () => open(AppRoutes.logWorkout),
@@ -107,10 +107,10 @@ class _LogTile extends StatelessWidget {
     final ww = context.wwColors;
     final t = Theme.of(context).textTheme;
     return Material(
-      color: ww.cardSurface,
+      color: ww.scheme.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.cardRadius,
-        side: BorderSide(color: ww.outlineSubtle),
+        borderRadius: AppRadius.mediumRadius,
+        side: BorderSide(color: ww.scheme.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

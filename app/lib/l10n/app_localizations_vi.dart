@@ -489,10 +489,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onbDeclineBody => 'App cần đồng ý này để tính toán. Bạn có thể quay lại bất cứ lúc nào.';
 
   @override
-  String get onbGoWelcome => 'Về màn Chào mừng';
+  String get onbGoWelcome => 'Về đầu';
 
   @override
-  String get onbWithdrawAndWipe => 'Rút đồng ý và xóa dữ liệu';
+  String get onbWithdrawAndWipe => 'Xóa dữ liệu';
 
   @override
   String get onbEligibilityTitle => 'Xác nhận điều kiện';
@@ -2978,4 +2978,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String pendingDeleteConfirmBody(String email) {
     return 'Tài khoản: $email. Chỉ xóa các bản sao lưu của WholeWell trong tài khoản này.';
   }
+
+  @override
+  String get saveFailedDialogTitle => 'Chưa lưu được';
+
+  @override
+  String get datePickerTitle => 'Chọn ngày';
+
+  @override
+  String get datePickerInputMode => 'Gõ ngày';
+
+  @override
+  String get datePickerCalendarMode => 'Xem lịch';
+
+  @override
+  String get onbDeclineStay => 'Xem lại';
+
+  @override
+  String get restoreDataAction => 'Khôi phục dữ liệu';
+
+  @override
+  String get undoFailedSnack => 'Chưa hoàn tác được.';
 }

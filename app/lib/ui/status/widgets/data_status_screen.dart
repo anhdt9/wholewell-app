@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/restore_source_picker.dart';
+import '../../common/wipe_confirm_dialog.dart';
 import '../view_models/data_status_view_model.dart';
 
 /// Màn chặn khi CSDL chưa mở được (thiết kế tổng thể, mục Trạng thái, dòng "Toàn app").
@@ -64,52 +65,15 @@ class DataStatusScreen extends StatelessWidget {
 
   /// "Bắt đầu lại" hỏi lại và phải gõ XÓA vì dữ liệu cũ bị xóa.
   Future<void> _confirmStartOver(BuildContext context) async {
-    final ok = await showDialog<bool>(context: context, builder: (_) => const _StartOverDialog());
-    if (ok == true) await viewModel.startOver.execute();
-  }
-}
-
-/// Hộp thoại xác nhận xóa dữ liệu cũ; tự giữ ô nhập (hủy khi hộp thoại rời cây, sau hoạt ảnh đóng).
-class _StartOverDialog extends StatefulWidget {
-  const _StartOverDialog();
-
-  @override
-  State<_StartOverDialog> createState() => _StartOverDialogState();
-}
-
-class _StartOverDialogState extends State<_StartOverDialog> {
-  final _text = TextEditingController();
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // Cuộn khi bàn phím mở ở chữ lớn; Hủy luôn ở dưới (kiểm giao diện 03/12/2026, luồng 3).
-    return AlertDialog(
-      scrollable: true,
-      title: Text(l10n.dataStatusStartOverTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.dataStatusStartOverBody),
-          const SizedBox(height: 8),
-          TextField(controller: _text, autofocus: true, onChanged: (_) => setState(() {})),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancelAction)),
-        TextButton(
-          onPressed: _text.text.trim() == l10n.wipeConfirmWord ? () => Navigator.pop(context, true) : null,
-          child: Text(l10n.dataStatusStartOver),
-        ),
-      ],
+    final ok = await showWipeConfirmDialog(
+      context,
+      title: l10n.dataStatusStartOverTitle,
+      body: l10n.dataStatusStartOverBody,
+      confirmLabel: l10n.dataStatusStartOver,
+      showInstruction: false,
     );
+    if (ok) await viewModel.startOver.execute();
   }
 }
 

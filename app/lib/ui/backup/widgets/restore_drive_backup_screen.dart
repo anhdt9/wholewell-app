@@ -142,7 +142,7 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
                 FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                   onPressed: _loadingList ? null : _signInAndLoad,
-                  icon: const Icon(LucideIcons.logIn),
+                  icon: const Icon(Symbols.login),
                   label: Text(l10n.driveSignIn),
                 ),
               ] else ...[
@@ -157,16 +157,7 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
                 ),
                 const SizedBox(height: 12),
                 if (_loadingList)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                    child: Column(
-                      children: [
-                        LoadingSkeletonBox(height: 52),
-                        SizedBox(height: AppSpacing.sm),
-                        LoadingSkeletonBox(height: 52),
-                      ],
-                    ),
-                  )
+                  const DelayedProgress()
                 else if (backups == null || backups.isEmpty)
                   Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(l10n.driveNoBackups))
                 else ...[
@@ -192,7 +183,7 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
                       suffixIcon: IconButton(
                         tooltip: _obscure ? l10n.showAction : l10n.hideAction,
                         onPressed: () => setState(() => _obscure = !_obscure),
-                        icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff),
+                        icon: Icon(_obscure ? Symbols.visibility : Symbols.visibility_off),
                       ),
                     ),
                     onChanged: (_) => setState(() => _errorText = null),

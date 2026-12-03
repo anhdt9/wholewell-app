@@ -3,7 +3,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/domain/portion_steps.dart';
 import 'package:wholewell/ui/food/view_models/edit_food_view_model.dart';
@@ -85,12 +85,8 @@ void main() {
 
   test('Sửa món: món không còn trong thư viện thì báo; đổi khẩu phần, bữa; lưu và xóa', () async {
     final food = FakeFoodRepository();
-    final vm = EditFoodViewModel(
-      food: food,
-      settings: FakeSettingsRepository(),
-      journalDay: FakeJournalDayRepository(),
-      entry: _entry(),
-    );
+    final journal = FakeJournalDayRepository();
+    final vm = EditFoodViewModel(food: food, settings: FakeSettingsRepository(), journalDay: journal, entry: _entry());
     addTearDown(vm.dispose);
     await pumpEventQueue();
     expect(vm.missingFromLibrary, isTrue);
@@ -102,9 +98,11 @@ void main() {
     await vm.save.execute();
     expect(food.calls.last, 'update:3:1.5:Bát:dinner');
 
-    food.nextWriteError = const StorageException('đầy');
+    journal.nextDeleteError = const StorageException('đầy');
     await vm.delete.execute();
     expect(vm.delete.error, isTrue);
+    await vm.delete.execute();
+    expect(journal.deleted, ['food:3']);
   });
 
   test('Sửa món đã lưu (custom:) không tra thư viện', () async {
@@ -133,7 +131,7 @@ void main() {
     await pumpScreen(tester, EditFoodScreen(viewModel: vm), settle: false);
     await tester.pumpAndSettle();
     expect(find.text('Món không còn trong thư viện hiện tại; chỉnh số lượng sẽ nhân theo tỷ lệ cũ.'), findsOneWidget);
-    await tester.tap(find.byIcon(LucideIcons.plus));
+    await tester.tap(find.byIcon(Symbols.add));
     await tester.pump();
     expect(find.widgetWithText(TextField, '1,5'), findsOneWidget);
   });

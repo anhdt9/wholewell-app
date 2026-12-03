@@ -140,7 +140,7 @@ Future<void> presentFoodFeedback(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Row(
                       children: [
-                        const Icon(LucideIcons.package, size: 18),
+                        const Icon(Symbols.package_2, size: 18),
                         const SizedBox(width: 8),
                         Expanded(child: Text(l10n.feedbackStockOut)),
                         if (onAddBox != null)
@@ -192,12 +192,10 @@ Future<void> presentFoodFeedback(
   // [editBesideUndo] (ghi nhanh lần uống, đặc tả supplement-quick-log): thông báo nhỏ chỉ có một nút, nên "Sửa" nằm
   // trong nội dung, cạnh "Hoàn tác".
   final edit = editBesideUndo && onUndo != null ? onEdit : null;
-  messenger?.hideCurrentSnackBar();
+  messenger?.clearSnackBars();
   messenger?.showSnackBar(
     SnackBar(
-      // Tự đóng sau 3 giây, trừ khi trình đọc màn hình đang bật (chủ dự án quyết 03/12/2026).
-      duration: actionSnackDuration,
-      persist: onUndo == null && onEdit == null ? null : actionSnackPersist(context),
+      showCloseIcon: onUndo != null || onEdit != null,
       content: edit == null
           ? Text(shown)
           : Row(

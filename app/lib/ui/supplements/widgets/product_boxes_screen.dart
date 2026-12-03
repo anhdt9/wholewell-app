@@ -47,7 +47,7 @@ class ProductBoxesScreen extends StatelessWidget {
                           subtitle: Text(
                             b.expiryMonth == null ? l10n.boxNoExpiry : l10n.boxExpiry(fmtExpiryMonth(b.expiryMonth!)),
                           ),
-                          trailing: const Icon(LucideIcons.chevronRight),
+                          trailing: const Icon(Symbols.chevron_right),
                           onTap: () => _editBox(context, product, b),
                         ),
                     ],
@@ -58,7 +58,7 @@ class ProductBoxesScreen extends StatelessWidget {
                         ListTile(
                           title: Text(l10n.stockRemaining(fmt(b.remaining), unit)),
                           subtitle: Text(l10n.boxExpiry(fmtExpiryMonth(b.expiryMonth!))),
-                          trailing: const Icon(LucideIcons.chevronRight),
+                          trailing: const Icon(Symbols.chevron_right),
                           onTap: () => _editBox(context, product, b),
                         ),
                     ],
@@ -68,7 +68,7 @@ class ProductBoxesScreen extends StatelessWidget {
               ? null
               : FloatingActionButton.extended(
                   onPressed: () => _editBox(context, product),
-                  icon: const Icon(LucideIcons.plus),
+                  icon: const Icon(Symbols.add),
                   label: Text(l10n.boxAdd),
                 ),
         );

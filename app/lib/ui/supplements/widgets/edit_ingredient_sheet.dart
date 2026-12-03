@@ -111,8 +111,8 @@ class _EditIngredientSheetState extends State<EditIngredientSheet> {
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                       decoration: BoxDecoration(
                         color: ww.warningContainer,
-                        borderRadius: AppRadius.controlRadius,
-                        border: Border.all(color: ww.warningBorder),
+                        borderRadius: AppRadius.mediumRadius,
+                        border: Border.all(color: ww.warning),
                       ),
                       child: Text('⚠ $warning', style: t.bodySmall?.copyWith(color: ww.onWarningContainer)),
                     ),

@@ -139,7 +139,7 @@ void main() {
     Finder option(String label) =>
         find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is Semantics)).first;
     bool isSelected(WidgetTester tester, String label) =>
-        find.descendant(of: option(label), matching: find.byIcon(LucideIcons.check)).evaluate().isNotEmpty;
+        find.descendant(of: option(label), matching: find.byIcon(Symbols.check)).evaluate().isNotEmpty;
 
     for (final scale in [1.0, 2.0]) {
       testWidgets('chữ ${scale == 1 ? '100' : '200'}%, 360 dp: Lưu ở đáy, ba ô bằng nhau thẳng lề, không tràn', (
@@ -199,7 +199,7 @@ void main() {
       expect(line, findsOneWidget);
       expect(tester.widget<Text>(line).style?.fontWeight, isNot(FontWeight.bold));
       final row = find.ancestor(of: line, matching: find.byType(Row)).first;
-      expect(find.descendant(of: row, matching: find.byIcon(LucideIcons.calendar)), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.byIcon(Symbols.calendar_today)), findsOneWidget);
     });
   });
 

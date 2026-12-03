@@ -33,7 +33,7 @@ class BackupRadioRow extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  selected ? LucideIcons.circleDot : LucideIcons.circle,
+                  selected ? Symbols.radio_button_checked : Symbols.radio_button_unchecked,
                   color: selected ? cs.primary : cs.onSurfaceVariant,
                 ),
                 const SizedBox(width: 12),

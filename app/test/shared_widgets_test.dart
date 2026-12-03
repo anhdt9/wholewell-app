@@ -175,16 +175,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(picked, 'ok');
     });
-
-    testWidgets('LoadingSkeletonBox render kích thước chuẩn và chạy animation an toàn', (tester) async {
-      await tester.pumpWidget(
-        _wrap(const Padding(padding: EdgeInsets.all(16), child: LoadingSkeletonBox(width: 200, height: 24))),
-      );
-      await tester.pump(const Duration(milliseconds: 280));
-      final box = tester.renderObject<RenderBox>(find.byType(LoadingSkeletonBox));
-      expect(box.size.width, 200);
-      expect(box.size.height, 24);
-    });
   });
 
   testWidgets('EnergyArcGauge vượt mục tiêu: có dòng "Hơn mục tiêu", tới mục tiêu thì không', (tester) async {

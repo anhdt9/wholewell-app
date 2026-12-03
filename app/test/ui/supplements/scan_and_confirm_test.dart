@@ -14,7 +14,7 @@ import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_mo
 import 'package:wholewell/ui/supplements/view_models/scan_product_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
 import 'package:wholewell/config/app_locale.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show LucideIcons, buildWholeWellTheme;
+import 'package:wholewell/ui/design_system/tokens.dart' show Symbols, buildWholeWellTheme;
 import 'package:wholewell/ui/supplements/widgets/scan_product_screen.dart';
 
 import '../../../testing/fakes/fake_dsld_repository.dart';
@@ -295,7 +295,7 @@ void main() {
     final s = _scan();
     s.dsld.available = true;
     await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
-    final icons = [LucideIcons.search, LucideIcons.camera, LucideIcons.image, LucideIcons.filePenLine];
+    final icons = [Symbols.search, Symbols.photo_camera, Symbols.image, Symbols.edit_document];
     final xs = {for (final ic in icons) tester.getTopLeft(find.byIcon(ic)).dx};
     expect(xs, hasLength(1), reason: 'icon các nút cùng lề trái');
   });
@@ -333,7 +333,7 @@ void main() {
         expect(
           find.descendant(
             of: find.ancestor(of: find.text(r), matching: find.byType(ListTile)),
-            matching: find.byIcon(LucideIcons.chevronRight),
+            matching: find.byIcon(Symbols.chevron_right),
           ),
           findsOneWidget,
           reason: r,

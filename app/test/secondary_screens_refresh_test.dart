@@ -73,6 +73,11 @@ void main() {
   });
 
   testWidgets('LogSheet 4 ô và DiaryScreen nhóm món ăn theo bữa trong Card', (tester) async {
+    // Màn đủ cao để cả nhật ký nằm trên nút nổi: kiểm tương phản không lấy nhầm màu nút nổi đè lên chữ.
+    tester.view.physicalSize = const Size(400, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
     final state = await _makeReadyState(pack);
     addTearDown(state.dispose);
 
@@ -102,7 +107,7 @@ void main() {
           builder: (ctx) => FloatingActionButton(
             tooltip: 'Ghi',
             onPressed: () => unawaited(showLogSheet(ctx, day: state.viewedDay.day, isToday: true)),
-            child: const Icon(LucideIcons.plus),
+            child: const Icon(Symbols.add),
           ),
         ),
       ),
@@ -155,12 +160,12 @@ void main() {
       brightness: Brightness.dark,
       settle: false,
     );
-    // Dùng pump(Duration) thay vì pumpAndSettle khi LoadingSkeletonBox đang chạy animation lặp.
-    expect(find.byType(LoadingSkeletonBox), findsWidgets);
+    // Đang tải: vòng quay chỉ hiện sau 200 ms (đặc tả ui-dong-bo).
+    expect(find.byType(DelayedProgress), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 120));
     await tester.pumpAndSettle();
 
-    expect(find.byType(LoadingSkeletonBox), findsNothing);
+    expect(find.byType(DelayedProgress), findsNothing);
     expect(find.text('Kẽm 15 mg'), findsOneWidget);
     expect(find.text('Sắp hết'), findsOneWidget);
     expect(find.text('HSD 06/2027'), findsOneWidget);

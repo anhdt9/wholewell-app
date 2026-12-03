@@ -52,7 +52,7 @@ Future<void> _dose(AppBootstrap state, String nutrient, double amount) => state.
   IntakeLine(nutrientId: nutrient, source: IntakeSource.supplement, amounts: {nutrient: amount}),
 ]);
 
-Finder get _bell => find.byIcon(LucideIcons.bell);
+Finder get _bell => find.byIcon(Symbols.notifications);
 Finder get _badge => find.descendant(of: find.byType(AppBar), matching: find.byType(Badge));
 
 void main() {
@@ -87,7 +87,7 @@ void main() {
     final ww = tester.element(_bell).wwColors;
     final badge = tester.widget<Badge>(_badge);
     expect((badge.label! as Text).data, '3');
-    expect(badge.backgroundColor, ww.danger);
+    expect(badge.backgroundColor, ww.scheme.error);
 
     await tester.tap(_bell);
     await tester.pumpAndSettle();
@@ -127,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final ww = tester.element(_bell).wwColors;
-    expect(tester.widget<Badge>(_badge).backgroundColor, ww.warningBorder);
+    expect(tester.widget<Badge>(_badge).backgroundColor, ww.warning);
 
     await tester.tap(find.text('Đã hiểu'));
     await tester.pumpAndSettle();

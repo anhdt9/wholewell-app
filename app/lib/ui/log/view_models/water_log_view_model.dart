@@ -19,7 +19,7 @@ class WaterLogViewModel extends ChangeNotifier {
     : _journalDay = journalDay,
       _viewedDay = viewedDay {
     save = Command1(_save);
-    delete = Command0(() => _journalDay.deleteWater(editing!.id));
+    delete = Command0(() => _journalDay.deleteEntry((kind: JournalEntryKind.water, id: editing!.id)));
     final e = editing;
     if (e != null) {
       _initialMl = e.ml;
@@ -35,17 +35,14 @@ class WaterLogViewModel extends ChangeNotifier {
   /// Lần uống đang sửa; null khi ghi mới.
   final WaterRecord? editing;
 
-  /// Xóa có Hoàn tác (đặc tả audit-decisions-2026-12, T2): ẩn ngay, màn trước hiện thông báo rồi xóa thật.
-  UndoableDelete deleteSoon() => _journalDay.deleteSoon((kind: JournalEntryKind.water, id: editing!.id));
-
   /// Lượng chọn nhanh (ml).
   static const presets = [150.0, 250.0, 500.0];
 
   /// Ghi (kết quả là mã lần mới, để hoàn tác) hoặc sửa (kết quả null) với lượng ml và giờ.
   late final Command1<int?, ({double ml, DateTime at})> save;
 
-  /// Xóa lần uống đang sửa.
-  late final Command0<void> delete;
+  /// Xóa lần uống đang sửa (xóa ngay, kết quả là mục để Hoàn tác).
+  late final Command0<UndoableDelete?> delete;
 
   double _initialMl = 250;
   bool _loaded = false;

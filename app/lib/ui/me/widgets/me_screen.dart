@@ -71,13 +71,13 @@ class _MeScreenState extends State<MeScreen> {
               cs: cs,
               items: [
                 MeItem(
-                  icon: LucideIcons.user,
+                  icon: Symbols.person,
                   title: l10n.meProfile,
                   subtitle: _profileSummary(l10n, vm.profile),
                   onTap: () => push(AppRoutes.profile),
                 ),
                 MeItem(
-                  icon: LucideIcons.clock,
+                  icon: Symbols.schedule,
                   title: l10n.meDayTimes,
                   subtitle: _mealSummary(l10n, vm.dayTimes),
                   onTap: () => push(AppRoutes.dayTimes),
@@ -91,13 +91,13 @@ class _MeScreenState extends State<MeScreen> {
               cs: cs,
               items: [
                 MeItem(
-                  icon: LucideIcons.bell,
+                  icon: Symbols.notifications,
                   title: l10n.meReminders,
                   subtitle: vm.notificationsEnabled ? l10n.meRemindersOn : l10n.meRemindersOff,
                   onTap: () => push(AppRoutes.reminders),
                 ),
                 MeItem(
-                  icon: LucideIcons.eye,
+                  icon: Symbols.visibility,
                   title: l10n.meDisplay,
                   subtitle: vm.hideCalories ? l10n.meCaloriesHidden : l10n.meCaloriesShown,
                   onTap: () => pushScreen(DisplaySettingsScreen(viewModel: vm)),
@@ -111,7 +111,7 @@ class _MeScreenState extends State<MeScreen> {
               cs: cs,
               items: [
                 MeItem(
-                  icon: LucideIcons.databaseBackup,
+                  icon: Symbols.backup,
                   title: l10n.meBackup,
                   subtitle: lastBackup == null
                       ? l10n.meBackupNone
@@ -130,8 +130,8 @@ class _MeScreenState extends State<MeScreen> {
               textTheme: t,
               cs: cs,
               items: [
-                MeItem(icon: LucideIcons.lock, title: l10n.mePrivacy, onTap: () => push(AppRoutes.privacy)),
-                MeItem(icon: LucideIcons.bookOpen, title: l10n.meSources, onTap: () => push(AppRoutes.sources())),
+                MeItem(icon: Symbols.lock, title: l10n.mePrivacy, onTap: () => push(AppRoutes.privacy)),
+                MeItem(icon: Symbols.menu_book, title: l10n.meSources, onTap: () => push(AppRoutes.sources())),
               ],
             ),
           ],

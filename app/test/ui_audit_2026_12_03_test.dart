@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/backup/widgets/backup_secret_section.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/common/wipe_confirm_dialog.dart';
 import 'package:wholewell/ui/onboarding/widgets/consent_view.dart';
 import 'package:wholewell/ui/status/view_models/data_status_view_model.dart';
 import 'package:wholewell/ui/status/widgets/data_status_screen.dart';
@@ -21,6 +22,7 @@ import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
 import '../testing/fakes/fake_backup_repository.dart';
 import '../testing/fakes/fake_onboarding_repository.dart';
 import '../testing/fakes/fake_schedule_repositories.dart';
+import 'helpers/contrast.dart';
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _makeState(ReferencePack pack) async {
@@ -58,11 +60,14 @@ void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
   group('tương phản chữ nhỏ ≥ 4,5:1 (sáng và tối)', () {
-    for (final (name, ww) in [('sáng', WholeWellColors.light), ('tối', WholeWellColors.dark)]) {
-      test('chế độ $name', () {
-        expect(contrastRatio(ww.dangerOnWarning, ww.warningContainer), greaterThanOrEqualTo(4.5));
-        expect(contrastRatio(ww.onDanger, ww.danger), greaterThanOrEqualTo(4.5));
-        expect(contrastRatio(ww.onWarningBorder, ww.warningBorder), greaterThanOrEqualTo(4.5));
+    for (final brightness in Brightness.values) {
+      test('chế độ ${brightness.name}', () {
+        final theme = buildWholeWellTheme(brightness);
+        final cs = theme.colorScheme;
+        final ww = WholeWellColors(cs, theme.extension<DsColors>()!);
+        expect(contrastRatio(cs.error, ww.warningContainer), greaterThanOrEqualTo(4.5));
+        expect(contrastRatio(cs.onError, cs.error), greaterThanOrEqualTo(4.5));
+        expect(contrastRatio(ww.onWarning, ww.warning), greaterThanOrEqualTo(4.5));
       });
     }
   });

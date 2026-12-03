@@ -102,7 +102,7 @@ class _PendingDriveDeleteCardState extends State<PendingDriveDeleteCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(LucideIcons.info, size: 18),
+              const Icon(Symbols.info, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

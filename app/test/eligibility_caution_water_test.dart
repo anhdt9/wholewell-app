@@ -88,7 +88,7 @@ void main() {
       await tester.tap(find.text('Không đồng ý'));
       await tester.pumpAndSettle();
       expect(find.textContaining('App cần đồng ý này để tính toán'), findsOneWidget);
-      await tester.tap(find.text('Quay lại'));
+      await tester.tap(find.text('Xem lại'));
       await tester.pumpAndSettle();
       expect(dir.listSync(), isEmpty);
       expect(keys.key, isNull);
@@ -156,7 +156,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(await tester.runAsync(state2.hideCalories), isTrue);
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hôm nay'));
       await tester.pumpAndSettle();
@@ -172,7 +172,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hôm nay'));
       await tester.pumpAndSettle();
@@ -341,7 +341,7 @@ void main() {
       await tester.tap(find.text('Sửa'));
       await tester.pumpAndSettle();
       expect(find.byType(ProfileScreen), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.text('Tuổi trong hồ sơ đã được cập nhật thành 36.'), findsNothing);
     });

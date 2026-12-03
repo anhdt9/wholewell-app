@@ -175,7 +175,7 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
             child: OutlinedButton(
               onPressed: () => vm.step(-1),
               style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-              child: Icon(LucideIcons.minus, semanticLabel: AppLocalizations.of(context).foodPortionDecrease),
+              child: Icon(Symbols.remove, semanticLabel: AppLocalizations.of(context).foodPortionDecrease),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -196,7 +196,7 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
             child: OutlinedButton(
               onPressed: () => vm.step(1),
               style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-              child: Icon(LucideIcons.plus, semanticLabel: AppLocalizations.of(context).foodPortionIncrease),
+              child: Icon(Symbols.add, semanticLabel: AppLocalizations.of(context).foodPortionIncrease),
             ),
           ),
         ],
@@ -276,7 +276,7 @@ class _NutritionPreviewCard extends StatelessWidget {
     final totalSugar = p.totalSugar;
 
     return SurfaceCard(
-      color: ww.subtleSurface,
+      color: ww.scheme.surfaceContainerHighest,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),

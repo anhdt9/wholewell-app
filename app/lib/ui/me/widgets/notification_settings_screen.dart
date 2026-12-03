@@ -112,7 +112,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: vm.openSystemSettings,
-              icon: const Icon(LucideIcons.settings),
+              icon: const Icon(Symbols.settings),
               label: Text(l10n.openSettingsAction),
             ),
           ],

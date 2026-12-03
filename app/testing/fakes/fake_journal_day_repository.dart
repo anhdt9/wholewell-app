@@ -4,7 +4,7 @@ library;
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart' show WorkoutEntry;
-import 'package:journal_db/models.dart' show DoseSnapshot, WaterRecord;
+import 'package:journal_db/models.dart' show DoseSnapshot, JournalEntryKind, WaterRecord;
 import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
 
@@ -40,36 +40,7 @@ class FakeJournalDayRepository implements JournalDayRepository {
 
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  DayJournalData dataOf(DateTime day) {
-    final d = _byDay[_dateOnly(day)] ?? DayJournalData.empty;
-    if (hidden.isEmpty) return d;
-    bool shown(JournalEntryKind kind, int id) => !hidden.contains((kind: kind, id: id));
-    return DayJournalData(
-      foods: [
-        for (final f in d.foods)
-          if (shown(JournalEntryKind.food, f.id)) f,
-      ],
-      doses: [
-        for (final x in d.doses)
-          if (shown(JournalEntryKind.dose, x.id)) x,
-      ],
-      workouts: [
-        for (final w in d.workouts)
-          if (shown(JournalEntryKind.workout, w.id)) w,
-      ],
-      last7: d.last7,
-      window7Days: d.window7Days,
-      workouts7: d.workouts7,
-    );
-  }
-
-  /// Mục đang chờ xóa (xóa có Hoàn tác): ẩn khỏi [dataOf] và nước.
-  final hidden = <JournalEntryRef>{};
-
-  /// Lần gọi xóa có Hoàn tác (`kind:id`), theo thứ tự.
-  final deletedSoon = <String>[];
-
-  final _pending = <PendingDelete>[];
+  DayJournalData dataOf(DateTime day) => _byDay[_dateOnly(day)] ?? DayJournalData.empty;
 
   void _notifyAll() {
     for (final h in [..._handles, ..._waterHandles]) {
@@ -77,45 +48,63 @@ class FakeJournalDayRepository implements JournalDayRepository {
     }
   }
 
+  /// Mã đã Hoàn tác, theo thứ tự.
+  final restored = <String>[];
+
+  /// Lỗi trả cho lần Hoàn tác kế tiếp.
+  Exception? nextUndoError;
+
   @override
-  PendingDelete deleteSoon(JournalEntryRef ref) {
-    deletedSoon.add('${ref.kind.name}:${ref.id}');
-    hidden.add(ref);
-    _notifyAll();
-    late final PendingDelete p;
-    p = PendingDelete(
-      ref,
-      onUndo: () {
-        _pending.remove(p);
-        hidden.remove(ref);
-        _notifyAll();
-      },
-      onCommit: () async {
-        _pending.remove(p);
-        hidden.remove(ref);
-        final r = switch (ref.kind) {
-          JournalEntryKind.dose => await deleteDose(ref.id),
-          JournalEntryKind.workout => await deleteWorkout(ref.id),
-          JournalEntryKind.water => await deleteWater(ref.id),
-          JournalEntryKind.food => _delete('food', ref.id, (d) {
-            return DayJournalData(
-              foods: [
-                for (final f in d.foods)
-                  if (f.id != ref.id) f,
-              ],
-              doses: d.doses,
-              workouts: d.workouts,
-              last7: d.last7,
-              workouts7: d.workouts7,
-            );
-          }),
-        };
-        if (r is Err) _notifyAll();
-        return r;
-      },
-    );
-    _pending.add(p);
-    return p;
+  Future<Result<UndoableDelete?>> deleteEntry(JournalEntryRef ref) async {
+    final days = Map.of(_byDay);
+    final waterDays = Map.of(_waterByDay);
+    final r = switch (ref.kind) {
+      JournalEntryKind.dose => await deleteDose(ref.id),
+      JournalEntryKind.workout => await deleteWorkout(ref.id),
+      JournalEntryKind.water => _deleteWater(ref.id),
+      JournalEntryKind.food => _delete('food', ref.id, (d) {
+        return DayJournalData(
+          foods: [
+            for (final f in d.foods)
+              if (f.id != ref.id) f,
+          ],
+          doses: d.doses,
+          workouts: d.workouts,
+          last7: d.last7,
+          workouts7: d.workouts7,
+        );
+      }),
+    };
+    if (r case Err(:final error)) return Result.error(error);
+    return Result.ok(_FakeUndo(ref, () async => _undo(ref, days, waterDays)));
+  }
+
+  Result<void> _deleteWater(int id) {
+    final e = nextDeleteError;
+    if (e != null) {
+      nextDeleteError = null;
+      return Result.error(e);
+    }
+    deleted.add('water:$id');
+    for (final day in _waterByDay.keys.toList()) {
+      setWater(day, [
+        for (final w in _waterByDay[day]!)
+          if (w.id != id) w,
+      ]);
+    }
+    return const Result.ok(null);
+  }
+
+  Result<void> _undo(JournalEntryRef ref, Map<DateTime, DayJournalData> days, Map<DateTime, List<WaterRecord>> waters) {
+    final e = nextUndoError;
+    if (e != null) {
+      nextUndoError = null;
+      return Result.error(e);
+    }
+    restored.add('${ref.kind.name}:${ref.id}');
+    days.forEach(setDay);
+    waters.forEach(setWater);
+    return const Result.ok(null);
   }
 
   /// Số ngày có mục nhật ký trả cho [entryDayCount].
@@ -123,13 +112,6 @@ class FakeJournalDayRepository implements JournalDayRepository {
 
   @override
   Future<int> entryDayCount({int atMost = 3}) async => entryDays < atMost ? entryDays : atMost;
-
-  @override
-  Future<void> commitPendingDeletes() async {
-    for (final p in _pending.toList()) {
-      await p.commit();
-    }
-  }
 
   /// Đặt dữ liệu của [day] như khi bảng bị ghi; báo người nghe ngày đó.
   void setDay(DateTime day, DayJournalData data) {
@@ -162,10 +144,7 @@ class FakeJournalDayRepository implements JournalDayRepository {
       _waterHandles,
       _dateOnly(day),
       onChange,
-      (d) => [
-        for (final w in _waterByDay[_dateOnly(d)] ?? const <WaterRecord>[])
-          if (!hidden.contains((kind: JournalEntryKind.water, id: w.id))) w,
-      ],
+      (d) => _waterByDay[_dateOnly(d)] ?? const <WaterRecord>[],
       _isLoading,
       const [],
     );
@@ -332,4 +311,15 @@ class _FakeHandle<V> implements CacheHandle<V> {
 
   @override
   void cancel() => _owner.remove(this);
+}
+
+class _FakeUndo implements UndoableDelete {
+  _FakeUndo(this.ref, this._restore);
+
+  @override
+  final JournalEntryRef ref;
+  final Future<Result<void>> Function() _restore;
+
+  @override
+  Future<Result<void>> undo() => _restore();
 }

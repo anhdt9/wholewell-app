@@ -4,35 +4,35 @@ library;
 
 import 'package:flutter/widgets.dart' show IconData;
 
-import '../design_system/tokens.dart' show LucideIcons;
+import '../design_system/tokens.dart' show Symbols;
 
 const _byCode = <String, IconData>{
-  '17080': LucideIcons.mountain,
-  '02050': LucideIcons.dumbbell,
-  '02054': LucideIcons.dumbbell,
-  '02020': LucideIcons.bicepsFlexed,
-  '02022': LucideIcons.bicepsFlexed,
-  '02024': LucideIcons.bicepsFlexed,
-  '02150': LucideIcons.personStanding,
-  '02160': LucideIcons.personStanding,
-  '02105': LucideIcons.personStanding,
-  '02101': LucideIcons.personStanding,
-  '15670': LucideIcons.leaf,
-  '02048': LucideIcons.zap,
-  '02035': LucideIcons.zap,
-  '02040': LucideIcons.zap,
-  '02210': LucideIcons.zap,
-  '02214': LucideIcons.zap,
-  '02071': LucideIcons.sailboat,
-  '02068': LucideIcons.repeat,
-  '15605': LucideIcons.goal,
-  '15610': LucideIcons.goal,
-  '15720': LucideIcons.volleyball,
-  '15020': LucideIcons.circleDot,
-  '15030': LucideIcons.circleDot,
-  '15675': LucideIcons.circleDot,
-  '15660': LucideIcons.circleDot,
-  '15055': LucideIcons.circleDot,
+  '17080': Symbols.hiking,
+  '02050': Symbols.fitness_center,
+  '02054': Symbols.fitness_center,
+  '02020': Symbols.exercise,
+  '02022': Symbols.exercise,
+  '02024': Symbols.exercise,
+  '02150': Symbols.accessibility_new,
+  '02160': Symbols.accessibility_new,
+  '02105': Symbols.accessibility_new,
+  '02101': Symbols.accessibility_new,
+  '15670': Symbols.self_improvement,
+  '02048': Symbols.bolt,
+  '02035': Symbols.bolt,
+  '02040': Symbols.bolt,
+  '02210': Symbols.bolt,
+  '02214': Symbols.bolt,
+  '02071': Symbols.rowing,
+  '02068': Symbols.repeat,
+  '15605': Symbols.sports_score,
+  '15610': Symbols.sports_score,
+  '15720': Symbols.sports_volleyball,
+  '15020': Symbols.sports_soccer,
+  '15030': Symbols.sports_soccer,
+  '15675': Symbols.sports_soccer,
+  '15660': Symbols.sports_soccer,
+  '15055': Symbols.sports_soccer,
 };
 
 /// Icon của hoạt động [code]: theo mã, rồi theo nhóm hai chữ số đầu (đi bộ, chạy, đạp xe, bơi), còn lại icon chung.
@@ -40,10 +40,10 @@ IconData activityIcon(String code) {
   final exact = _byCode[code];
   if (exact != null) return exact;
   return switch (code.length >= 2 ? code.substring(0, 2) : code) {
-    '17' => LucideIcons.footprints,
-    '12' => LucideIcons.wind,
-    '01' => LucideIcons.bike,
-    '18' => LucideIcons.waves,
-    _ => LucideIcons.activity,
+    '17' => Symbols.steps,
+    '12' => Symbols.sprint,
+    '01' => Symbols.directions_bike,
+    '18' => Symbols.pool,
+    _ => Symbols.directions_run,
   };
 }

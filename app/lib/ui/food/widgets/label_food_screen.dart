@@ -160,7 +160,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: TextField(
                     decoration: InputDecoration(
-                      prefixIcon: const Icon(LucideIcons.search),
+                      prefixIcon: const Icon(Symbols.search),
                       hintText: l10n.labelSearchNutrient,
                     ),
                     onChanged: (v) => setSheet(() => filter = v),
@@ -369,7 +369,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                     height: 48,
                     child: OutlinedButton.icon(
                       onPressed: _pickMicro,
-                      icon: const Icon(LucideIcons.plus),
+                      icon: const Icon(Symbols.add),
                       label: Text(l10n.labelAddMicro),
                     ),
                   ),
@@ -444,7 +444,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                       _micros.removeAt(index).dispose();
                     });
                   },
-                  icon: const Icon(LucideIcons.x),
+                  icon: const Icon(Symbols.close),
                   tooltip: l10n.labelRemoveRow,
                 ),
               ],

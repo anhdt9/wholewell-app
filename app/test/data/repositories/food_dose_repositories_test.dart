@@ -95,6 +95,32 @@ void main() {
     expect((failed as DoseLogged).feedback.failed, isTrue);
   });
 
+  test('lần uống: "vẫn vượt" chỉ gồm chất mà lần này có góp theo phạm vi giới hạn, kèm lượng cả ngày', () async {
+    final journal = InMemoryJournalRepository();
+    await journal.saveProfile(_profile);
+    final repo = JournalSupplementDoseRepository(db: MemoryJournalDbService(journal), pack: testPack);
+    Future<FoodLogFeedback> take(String nutrientId, double amount, int hour) async {
+      final out = await repo
+          .recordDose(
+            servings: 1,
+            at: DateTime(2026, 11, 30, hour),
+            lines: [
+              IntakeLine(nutrientId: nutrientId, source: IntakeSource.supplement, amounts: {nutrientId: amount}),
+            ],
+            summaryLabel: nutrientId,
+          )
+          .ok;
+      return (out as DoseLogged).feedback;
+    }
+
+    expect({for (final f in (await take('magnesium', 500, 7)).newUlFlags) f.nutrientId}, {'magnesium'});
+    final other = await take('vitC', 100, 8);
+    expect(other.newUlFlags, isEmpty);
+    expect(other.stillOverUl, isEmpty, reason: 'vitamin C không góp vào giới hạn magie');
+    final again = await take('magnesium', 100, 9);
+    expect([for (final s in again.stillOverUl) (s.nutrientId, s.amount)], [('magnesium', 600.0)]);
+  });
+
   test('Result lỗi không bị nuốt trong phần mở rộng ok', () {
     expect(Future.value(const Result<int>.error(StorageException('x'))).ok, throwsStateError);
   });

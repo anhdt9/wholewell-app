@@ -970,13 +970,13 @@ abstract class AppLocalizations {
   /// Hộp thoại không đồng ý: nút.
   ///
   /// In vi, this message translates to:
-  /// **'Về màn Chào mừng'**
+  /// **'Về đầu'**
   String get onbGoWelcome;
 
   /// Hộp thoại không đồng ý (nâng cấp): nút.
   ///
   /// In vi, this message translates to:
-  /// **'Rút đồng ý và xóa dữ liệu'**
+  /// **'Xóa dữ liệu'**
   String get onbWithdrawAndWipe;
 
   /// Nâng cấp: tiêu đề bước điều kiện.
@@ -5199,6 +5199,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tài khoản: {email}. Chỉ xóa các bản sao lưu của WholeWell trong tài khoản này.'**
   String pendingDeleteConfirmBody(String email);
+
+  /// Hộp thoại khi lưu hỏng ở biểu mẫu toàn màn hình: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được'**
+  String get saveFailedDialogTitle;
+
+  /// Màn chọn ngày toàn màn hình: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngày'**
+  String get datePickerTitle;
+
+  /// Màn chọn ngày: nút đổi sang gõ ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ ngày'**
+  String get datePickerInputMode;
+
+  /// Màn chọn ngày: nút đổi về lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lịch'**
+  String get datePickerCalendarMode;
+
+  /// Hộp thoại không đồng ý: nút ở lại xem lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lại'**
+  String get onbDeclineStay;
+
+  /// Chào mừng, Trạng thái dữ liệu: nút khôi phục từ bản sao lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục dữ liệu'**
+  String get restoreDataAction;
+
+  /// Hoàn tác xóa hỏng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa hoàn tác được.'**
+  String get undoFailedSnack;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

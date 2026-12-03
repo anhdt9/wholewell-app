@@ -1,50 +1,44 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:design_system/design_system.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Bảng màu thử, không phải màu của app nào (package phải đứng độc lập).
+/// Màu gốc thử, không phải màu của app nào (package phải đứng độc lập).
 const testPalette = DsPalette(
-  light: DsColors(
-    scaffoldBackground: Color(0xFFFAFAFA),
-    cardSurface: Color(0xFFFFFFFF),
-    subtleSurface: Color(0xFFEEEEEE),
-    outlineSubtle: Color(0xFFDDDDDD),
-    series1: Color(0xFF00695C),
-    series2: Color(0xFF1565C0),
-    series3: Color(0xFFEF6C00),
-    positive: Color(0xFF2E7D32),
-    muted: Color(0xFF757575),
-    warningContainer: Color(0xFFFFF3E0),
-    onWarningContainer: Color(0xFF5D4037),
-    warningBorder: Color(0xFFFFB74D),
-    danger: Color(0xFFD32F2F),
-  ),
-  dark: DsColors(
-    scaffoldBackground: Color(0xFF121212),
-    cardSurface: Color(0xFF1E1E1E),
-    subtleSurface: Color(0xFF2A2A2A),
-    outlineSubtle: Color(0xFF333333),
-    series1: Color(0xFF4DB6AC),
-    series2: Color(0xFF64B5F6),
-    series3: Color(0xFFFFB74D),
-    positive: Color(0xFF81C784),
-    muted: Color(0xFF9E9E9E),
-    warningContainer: Color(0xFF3E2723),
-    onWarningContainer: Color(0xFFFFE0B2),
-    warningBorder: Color(0xFF8D6E63),
-    danger: Color(0xFFD32F2F),
-  ),
-  seedLight: Color(0xFF00695C),
-  seedDark: Color(0xFF4DB6AC),
+  seed: Color(0xFF00695C),
+  series2: Color(0xFF1565C0),
+  series3: Color(0xFFEF6C00),
+  positive: Color(0xFF2E7D32),
+  warning: Color(0xFFB26A00),
 );
+
+double _contrast(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+ThemeData _theme([Brightness b = Brightness.light]) => buildAppTheme(brightness: b, palette: testPalette);
 
 Widget _sample() => const SingleChildScrollView(
   padding: EdgeInsets.all(AppSpacing.lg),
   child: Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SurfaceCard(child: Text('SurfaceCard')),
+      NoticeCard(title: 'Thông tin', message: 'Một câu.'),
+      NoticeCard(tone: NoticeTone.warning, title: 'Cảnh báo', message: 'Một câu.'),
+      NoticeCard(tone: NoticeTone.error, title: 'Lỗi', message: 'Một câu.'),
+      Wrap(
+        spacing: AppSpacing.sm,
+        children: [
+          StatusTag('ước tính'),
+          StatusTag('Sắp hết', tone: NoticeTone.warning),
+        ],
+      ),
+      SectionHeader('Nhóm'),
       SizedBox(height: AppSpacing.md),
       TwoSegmentProgressBar(foodAmount: 40, supplementAmount: 30, targetAmount: 100),
       SizedBox(height: AppSpacing.md),
@@ -61,23 +55,94 @@ Widget _sample() => const SingleChildScrollView(
 
 Widget _app(Brightness b, double textScale) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  theme: buildAppTheme(brightness: b, palette: testPalette),
+  theme: _theme(b),
   home: MediaQuery(
-    data: MediaQueryData(size: const Size(360, 900), textScaler: TextScaler.linear(textScale)),
+    data: MediaQueryData(size: const Size(360, 1200), textScaler: TextScaler.linear(textScale)),
     child: Scaffold(
       body: RepaintBoundary(key: const ValueKey('golden'), child: _sample()),
     ),
   ),
 );
 
+Future<void> _pumpHome(WidgetTester tester, Widget Function(BuildContext) body) => tester.pumpWidget(
+  MaterialApp(
+    theme: _theme(),
+    home: Scaffold(body: Builder(builder: body)),
+  ),
+);
+
+void _phone(WidgetTester tester, [Size size = const Size(360, 800)]) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 void main() {
-  test('buildAppTheme gắn DsColors của đúng chế độ sáng/tối', () {
-    for (final b in Brightness.values) {
-      final t = buildAppTheme(brightness: b, palette: testPalette);
-      expect(t.extension<DsColors>(), same(testPalette.of(b)));
-      expect(t.scaffoldBackgroundColor, testPalette.of(b).scaffoldBackground);
-      expect(t.brightness, b);
-    }
+  group('theme', () {
+    test('một hạt sinh ColorScheme, màu riêng sinh theo từng chế độ', () {
+      for (final b in Brightness.values) {
+        final t = _theme(b);
+        expect(t.brightness, b);
+        expect(t.colorScheme.primary, ColorScheme.fromSeed(seedColor: testPalette.seed, brightness: b).primary);
+        expect(t.extension<DsColors>()!.warning, testPalette.colors(b).warning);
+      }
+    });
+
+    test('không ghi đè hình dạng, kích thước, kiểu chữ của thành phần (theo mặc định Material 3)', () {
+      final t = _theme();
+      expect(t.appBarTheme.titleTextStyle, isNull);
+      expect(t.cardTheme.shape, isNull);
+      expect(t.filledButtonTheme.style, isNull);
+      expect(t.outlinedButtonTheme.style, isNull);
+      expect(t.chipTheme.shape, isNull);
+      expect(t.bottomSheetTheme.shape, isNull);
+      expect(t.navigationBarTheme.indicatorColor, isNull);
+      expect(t.inputDecorationTheme.filled, isFalse);
+    });
+
+    testWidgets('tiêu đề màn theo titleLarge 22, tiêu đề nhóm titleSmall 14, tên dòng bodyLarge 16 (E1)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme(),
+          home: Scaffold(
+            appBar: AppBar(title: const Text('Tiêu đề')),
+            body: const Column(
+              children: [
+                SectionHeader('Nhóm'),
+                ListTile(title: Text('Tên dòng'), subtitle: Text('Dòng phụ')),
+              ],
+            ),
+          ),
+        ),
+      );
+      double size(String s) => tester.renderObject<RenderParagraph>(find.text(s)).text.style!.fontSize!;
+      expect(size('Tiêu đề'), 22);
+      expect(size('Nhóm'), 14);
+      expect(size('Tên dòng'), 16);
+      expect(size('Dòng phụ'), 14);
+    });
+
+    test('tương phản: màu riêng đạt 4,5:1 trên nền và chữ trên nền tô, ở sáng và tối', () {
+      for (final b in Brightness.values) {
+        final t = _theme(b);
+        final cs = t.colorScheme;
+        final ds = t.extension<DsColors>()!;
+        for (final r in [ds.series2, ds.series3, ds.positive, ds.warning]) {
+          expect(_contrast(r.color, cs.surface), greaterThanOrEqualTo(4.5), reason: '$b trên nền');
+          // Đồ họa trên đường ray thanh: 3:1.
+          expect(_contrast(r.color, cs.surfaceContainerHighest), greaterThanOrEqualTo(3), reason: '$b trên ray');
+          expect(_contrast(r.onColor, r.color), greaterThanOrEqualTo(4.5), reason: '$b chữ trên màu');
+          expect(_contrast(r.onContainer, r.container), greaterThanOrEqualTo(4.5), reason: '$b chữ trên nền tô');
+        }
+        expect(_contrast(cs.error, ds.warning.container), greaterThanOrEqualTo(4.5), reason: '$b đỏ trên nền cảnh báo');
+        expect(_contrast(cs.onSurfaceVariant, cs.surface), greaterThanOrEqualTo(4.5));
+        expect(_contrast(cs.onSecondaryContainer, cs.secondaryContainer), greaterThanOrEqualTo(4.5));
+        expect(_contrast(cs.error, cs.secondaryContainer), greaterThanOrEqualTo(4.5));
+        expect(_contrast(cs.primary, cs.surfaceContainerHighest), greaterThanOrEqualTo(3));
+      }
+    });
   });
 
   testWidgets('dsColors báo lỗi rõ khi theme không có DsColors', (tester) async {
@@ -102,16 +167,10 @@ void main() {
   testWidgets('TwoSegmentProgressBar cao thêm chỗ cho vạch mốc nhô ra mỗi bên (ui-fixes-batch-1, mục 2)', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(brightness: Brightness.light, palette: testPalette),
-        home: const Scaffold(
-          body: Column(
-            children: [
-              TwoSegmentProgressBar(foodAmount: 277, supplementAmount: 2000, targetAmount: 90, overLimit: true),
-            ],
-          ),
-        ),
+    await _pumpHome(
+      tester,
+      (_) => const Column(
+        children: [TwoSegmentProgressBar(foodAmount: 277, supplementAmount: 2000, targetAmount: 90, overLimit: true)],
       ),
     );
     expect(TwoSegmentProgressBar.markerOverhang, 3);
@@ -120,14 +179,147 @@ void main() {
   });
 
   testWidgets('widget dựng được ở sáng/tối, cỡ chữ 200% mà không tràn', (tester) async {
-    tester.view.physicalSize = const Size(360, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    _phone(tester, const Size(360, 1200));
     for (final b in Brightness.values) {
       await tester.pumpWidget(_app(b, 2));
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('DelayedProgress: dưới 200 ms không hiện gì, sau đó hiện vòng quay', (tester) async {
+    await _pumpHome(tester, (_) => const DelayedProgress());
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pump(const Duration(milliseconds: 199));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  group('bảng đáy', () {
+    Future<void> open(WidgetTester tester, {required int rows}) async {
+      await _pumpHome(
+        tester,
+        (context) => TextButton(
+          onPressed: () => showDsBottomSheet<void>(
+            context: context,
+            builder: (_) =>
+                Column(children: [for (var i = 0; i < rows; i++) SizedBox(height: 56, child: Text('Dòng $i'))]),
+            actions: (_) => FilledButton(onPressed: () {}, child: const Text('Đã hiểu')),
+          ),
+          child: const Text('Mở'),
+        ),
+      );
+      await tester.tap(find.text('Mở'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('nội dung ngắn: bảng cao theo nội dung; chạm tay kéo thì đóng', (tester) async {
+      _phone(tester);
+      await open(tester, rows: 2);
+      expect(tester.getTopLeft(find.byType(BottomSheet)).dy, greaterThan(400));
+      expect(find.byTooltip('Close'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Dismiss').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Dòng 0'), findsNothing);
+    });
+
+    testWidgets('nội dung dài: mở nửa màn, nút chính ghim đáy; cuộn thì mở hết màn và có ✕', (tester) async {
+      _phone(tester);
+      await open(tester, rows: 30);
+      expect(tester.getTopLeft(find.byType(BottomSheet)).dy, closeTo(400, 1));
+      expect(find.text('Đã hiểu').hitTestable(), findsOneWidget);
+      await tester.drag(find.text('Dòng 3'), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byType(BottomSheet)).dy, lessThan(1));
+      expect(find.byTooltip('Close'), findsOneWidget);
+      expect(find.text('Đã hiểu').hitTestable(), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã hiểu'), findsNothing);
+    });
+  });
+
+  testWidgets('chọn ngày toàn màn hình: chọn trên lịch hoặc gõ rồi Lưu; ✕ trả null', (tester) async {
+    _phone(tester);
+    DateTime? picked;
+    var returned = false;
+    await _pumpHome(
+      tester,
+      (context) => TextButton(
+        onPressed: () async {
+          returned = false;
+          picked = await showFullScreenDatePicker(
+            context: context,
+            initialDate: DateTime(2026, 12, 3),
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2026, 12, 3),
+            strings: const DatePickerStrings(
+              title: 'Chọn ngày',
+              confirm: 'Lưu',
+              inputModeTooltip: 'Gõ ngày',
+              calendarModeTooltip: 'Xem lịch',
+            ),
+          );
+          returned = true;
+        },
+        child: const Text('Mở'),
+      ),
+    );
+    await tester.tap(find.text('Mở'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1'));
+    await tester.pump();
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(picked, DateTime(2026, 12));
+
+    await tester.tap(find.text('Mở'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Gõ ngày'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '13/13/2026');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(InputDatePickerFormField), findsOneWidget, reason: 'ngày sai: giữ màn, báo lỗi dưới ô');
+    await tester.enterText(find.byType(TextField), '11/30/2026');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(picked, DateTime(2026, 11, 30));
+
+    await tester.tap(find.text('Mở'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(returned, isTrue);
+    expect(picked, isNull);
+  });
+
+  testWidgets('nút nổi thu gọn khi cuộn xuống, mở lại khi cuộn lên', (tester) async {
+    _phone(tester);
+    final extension = FabExtension();
+    addTearDown(extension.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _theme(),
+        home: Scaffold(
+          body: NotificationListener<ScrollNotification>(
+            onNotification: extension.handle,
+            child: ListView(children: [for (var i = 0; i < 40; i++) ListTile(title: Text('Dòng $i'))]),
+          ),
+          floatingActionButton: ExtendedFab(extension: extension, icon: Icons.add, label: 'Ghi', onPressed: () {}),
+        ),
+      ),
+    );
+    bool extended() => tester.widget<FloatingActionButton>(find.byType(FloatingActionButton)).isExtended;
+    expect(extended(), isTrue);
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(extended(), isFalse);
+    expect(find.byTooltip('Ghi'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, 100));
+    await tester.pumpAndSettle();
+    expect(extended(), isTrue);
   });
 
   group('golden', () {
@@ -136,9 +328,7 @@ void main() {
         testWidgets(
           '${b.name} ${scale}x',
           (tester) async {
-            tester.view.physicalSize = const Size(360, 900);
-            tester.view.devicePixelRatio = 1;
-            addTearDown(tester.view.reset);
+            _phone(tester, const Size(360, 1200));
             await tester.pumpWidget(_app(b, scale));
             await tester.pump(const Duration(milliseconds: 100));
             await expectLater(
@@ -153,8 +343,8 @@ void main() {
     }
   });
 
-  test('lib/ không import gì riêng của app (chỉ Flutter, material_ui, lucide và tệp trong package)', () {
-    const allowed = {'package:flutter/', 'package:material_ui/', 'package:lucide_icons_flutter/', 'dart:'};
+  test('lib/ không import gì riêng của app (chỉ Flutter, material_ui, Material Symbols và tệp trong package)', () {
+    const allowed = {'package:flutter/', 'package:material_ui/', 'package:material_symbols_icons/', 'dart:'};
     final directive = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''', multiLine: true);
     final bad = <String>[];
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {

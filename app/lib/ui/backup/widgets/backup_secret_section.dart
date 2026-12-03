@@ -157,7 +157,7 @@ class _BackupSecretSectionState extends State<BackupSecretSection> {
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
                     onPressed: _busy ? null : _copyKey,
-                    icon: const Icon(LucideIcons.copy, size: 18),
+                    icon: const Icon(Symbols.content_copy, size: 18),
                     label: Text(l10n.backupCopy),
                   ),
                 ),
@@ -182,7 +182,7 @@ class _BackupSecretSectionState extends State<BackupSecretSection> {
               suffixIcon: IconButton(
                 tooltip: _obscurePass ? l10n.showAction : l10n.hideAction,
                 onPressed: () => setState(() => _obscurePass = !_obscurePass),
-                icon: Icon(_obscurePass ? LucideIcons.eye : LucideIcons.eyeOff),
+                icon: Icon(_obscurePass ? Symbols.visibility : Symbols.visibility_off),
               ),
             ),
             onChanged: (_) => setState(() => _errorText = null),

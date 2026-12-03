@@ -64,7 +64,7 @@ Future<void> _twoNotices(AppBootstrap state) async {
   await state.addSchedule(fe, 435, 1, validFrom: dayKey(state.day));
 }
 
-Finder get _bell => find.byIcon(LucideIcons.bell);
+Finder get _bell => find.byIcon(Symbols.notifications);
 Finder get _badge => find.descendant(of: find.byType(AppBar), matching: find.byType(Badge));
 Finder _inSheet(Finder f) => find.descendant(of: find.byType(BottomSheet), matching: f);
 Finder get _markAll => _inSheet(find.text('Đánh dấu đã đọc'));

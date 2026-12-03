@@ -72,7 +72,7 @@ void main() {
 
     Rect cardOf(Finder f) => tester.getRect(find.ancestor(of: f, matching: find.byType(SurfaceCard)).first);
     final title = find.text('Nước uống');
-    final icon = find.byIcon(LucideIcons.droplet);
+    final icon = find.byIcon(Symbols.water_drop);
     final todayCard = cardOf(title);
     final todayIconTop = tester.getRect(icon).top - todayCard.top;
     final todayTitleTop = tester.getRect(title).top - todayCard.top;

@@ -661,11 +661,11 @@
   "@onbDeclineBody": {
     "description": "Hộp thoại khi không đồng ý."
   },
-  "onbGoWelcome": "Về màn Chào mừng",
+  "onbGoWelcome": "Về đầu",
   "@onbGoWelcome": {
     "description": "Hộp thoại không đồng ý: nút."
   },
-  "onbWithdrawAndWipe": "Rút đồng ý và xóa dữ liệu",
+  "onbWithdrawAndWipe": "Xóa dữ liệu",
   "@onbWithdrawAndWipe": {
     "description": "Hộp thoại không đồng ý (nâng cấp): nút."
   },
@@ -4720,5 +4720,33 @@
         "type": "String"
       }
     }
+  },
+  "saveFailedDialogTitle": "Chưa lưu được",
+  "@saveFailedDialogTitle": {
+    "description": "Hộp thoại khi lưu hỏng ở biểu mẫu toàn màn hình: tiêu đề."
+  },
+  "datePickerTitle": "Chọn ngày",
+  "@datePickerTitle": {
+    "description": "Màn chọn ngày toàn màn hình: tiêu đề."
+  },
+  "datePickerInputMode": "Gõ ngày",
+  "@datePickerInputMode": {
+    "description": "Màn chọn ngày: nút đổi sang gõ ngày."
+  },
+  "datePickerCalendarMode": "Xem lịch",
+  "@datePickerCalendarMode": {
+    "description": "Màn chọn ngày: nút đổi về lịch."
+  },
+  "onbDeclineStay": "Xem lại",
+  "@onbDeclineStay": {
+    "description": "Hộp thoại không đồng ý: nút ở lại xem lại."
+  },
+  "restoreDataAction": "Khôi phục dữ liệu",
+  "@restoreDataAction": {
+    "description": "Chào mừng, Trạng thái dữ liệu: nút khôi phục từ bản sao lưu."
+  },
+  "undoFailedSnack": "Chưa hoàn tác được.",
+  "@undoFailedSnack": {
+    "description": "Hoàn tác xóa hỏng."
   }
 }

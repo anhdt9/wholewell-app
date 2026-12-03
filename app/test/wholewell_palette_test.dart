@@ -1,71 +1,75 @@
-// Bảng màu WholeWell giữ nguyên 14 màu cũ sau khi chuyển theme sang design_system (PR 3b).
-// Giá trị lấy từ app/lib/ui/design_system/tokens.dart trước PR 3b.
+// Màu của WholeWell sinh từ một hạt teal theo Material 3 (đặc tả ui-dong-bo); giá trị theo bảng màu của thiết kế.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/ui/design_system/tokens.dart';
 
+import 'helpers/contrast.dart';
+
 void main() {
-  testWidgets('wwColors light giữ đúng màu cũ', (tester) async {
-    late WholeWellColors c;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildWholeWellTheme(Brightness.light),
-        home: Builder(
-          builder: (ctx) {
-            c = ctx.wwColors;
-            return const SizedBox();
-          },
-        ),
-      ),
-    );
-    expect(c.scaffoldBackground, const Color(0xFFF7F9F8), reason: 'scaffoldBackground');
-    expect(c.cardSurface, const Color(0xFFFFFFFF), reason: 'cardSurface');
-    expect(c.subtleSurface, const Color(0xFFEFF3F1), reason: 'subtleSurface');
-    expect(c.outlineSubtle, const Color(0xFFDCE3DF), reason: 'outlineSubtle');
-    expect(c.foodSource, const Color(0xFF1B6B5C), reason: 'foodSource');
-    expect(c.supplementSource, const Color(0xFF3B67B0), reason: 'supplementSource');
-    expect(c.macroProtein, const Color(0xFF1B6B5C), reason: 'macroProtein');
-    expect(c.macroFat, const Color(0xFFB07B27), reason: 'macroFat');
-    expect(c.macroCarb, const Color(0xFF3B67B0), reason: 'macroCarb');
-    expect(c.inRange, const Color(0xFF1F7A52), reason: 'inRange');
-    expect(c.belowTarget, const Color(0xFF6F7C77), reason: 'belowTarget');
-    expect(c.warningContainer, const Color(0xFFFFF4E0), reason: 'warningContainer');
-    expect(c.onWarningContainer, const Color(0xFF5E3A00), reason: 'onWarningContainer');
-    expect(c.warningBorder, const Color(0xFFE6B86A), reason: 'warningBorder');
-  });
+  const expected = {
+    Brightness.light: (
+      surface: Color(0xFFF5FBF7),
+      primary: Color(0xFF076B5B),
+      error: Color(0xFFBA1A1A),
+      supplement: Color(0xFF425E91),
+      fat: Color(0xFF805610),
+      inRange: Color(0xFF266A4A),
+      warning: Color(0xFF855317),
+      warningContainer: Color(0xFFFFDCBD),
+      onWarningContainer: Color(0xFF693C00),
+    ),
+    Brightness.dark: (
+      surface: Color(0xFF0E1513),
+      primary: Color(0xFF84D6C2),
+      error: Color(0xFFFFB4AB),
+      supplement: Color(0xFFACC7FF),
+      fat: Color(0xFFF4BD6F),
+      inRange: Color(0xFF91D5AD),
+      warning: Color(0xFFFCB974),
+      warningContainer: Color(0xFF693C00),
+      onWarningContainer: Color(0xFFFFDCBD),
+    ),
+  };
 
-  testWidgets('wwColors dark giữ đúng màu cũ', (tester) async {
-    late WholeWellColors c;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildWholeWellTheme(Brightness.dark),
-        home: Builder(
-          builder: (ctx) {
-            c = ctx.wwColors;
-            return const SizedBox();
-          },
+  for (final MapEntry(key: brightness, value: c) in expected.entries) {
+    testWidgets('màu $brightness theo bảng của thiết kế', (tester) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildWholeWellTheme(brightness),
+          home: Builder(
+            builder: (ctx) {
+              context = ctx;
+              return const SizedBox();
+            },
+          ),
         ),
-      ),
-    );
-    expect(c.scaffoldBackground, const Color(0xFF111413), reason: 'scaffoldBackground');
-    expect(c.cardSurface, const Color(0xFF1A1F1D), reason: 'cardSurface');
-    expect(c.subtleSurface, const Color(0xFF222825), reason: 'subtleSurface');
-    expect(c.outlineSubtle, const Color(0xFF2D3532), reason: 'outlineSubtle');
-    expect(c.foodSource, const Color(0xFF5FD4BE), reason: 'foodSource');
-    expect(c.supplementSource, const Color(0xFF8AB4F8), reason: 'supplementSource');
-    expect(c.macroProtein, const Color(0xFF5FD4BE), reason: 'macroProtein');
-    expect(c.macroFat, const Color(0xFFE3B463), reason: 'macroFat');
-    expect(c.macroCarb, const Color(0xFF8AB4F8), reason: 'macroCarb');
-    expect(c.inRange, const Color(0xFF6CD49E), reason: 'inRange');
-    expect(c.belowTarget, const Color(0xFF8E9B96), reason: 'belowTarget');
-    expect(c.warningContainer, const Color(0xFF3A2B12), reason: 'warningContainer');
-    expect(c.onWarningContainer, const Color(0xFFFFDCA8), reason: 'onWarningContainer');
-    expect(c.warningBorder, const Color(0xFF8A6424), reason: 'warningBorder');
-  });
+      );
+      final cs = Theme.of(context).colorScheme;
+      final ww = context.wwColors;
+      expect(cs.surface, c.surface, reason: 'surface');
+      expect(cs.primary, c.primary, reason: 'primary');
+      expect(cs.error, c.error, reason: 'error');
+      expect(ww.foodSource, cs.primary, reason: 'thực phẩm theo màu chính');
+      expect(ww.macroProtein, cs.primary, reason: 'đạm theo màu chính');
+      expect(ww.supplementSource, c.supplement, reason: 'bổ sung');
+      expect(ww.macroCarb, c.supplement, reason: 'carb');
+      expect(ww.macroFat, c.fat, reason: 'béo');
+      expect(ww.inRange, c.inRange, reason: 'trong khoảng');
+      expect(ww.belowTarget, cs.onSurfaceVariant, reason: 'dưới mức');
+      expect(ww.warning, c.warning, reason: 'cảnh báo');
+      expect(ww.warningContainer, c.warningContainer, reason: 'nền cảnh báo');
+      expect(ww.onWarningContainer, c.onWarningContainer, reason: 'chữ trên nền cảnh báo');
+      expect(
+        contrastRatio(cs.error, ww.warningContainer),
+        greaterThanOrEqualTo(4.5),
+        reason: 'số vượt trên nền cảnh báo',
+      );
+      expect(contrastRatio(ww.onWarning, ww.warning), greaterThanOrEqualTo(4.5), reason: 'chữ trên huy hiệu cảnh báo');
+    });
+  }
 
-  test('theme WholeWell vẫn dùng font BeVietnamPro và màu gốc cũ', () {
+  test('theme dùng phông BeVietnamPro', () {
     expect(buildWholeWellTheme(Brightness.light).textTheme.bodyMedium?.fontFamily, 'BeVietnamPro');
-    expect(WholeWellPalette.palette.seedLight, const Color(0xFF1B6B5C));
-    expect(WholeWellPalette.palette.seedDark, const Color(0xFF5FD4BE));
   });
 }

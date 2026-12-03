@@ -47,9 +47,9 @@ class TodayAlertsBell extends StatelessWidget {
         icon: Badge(
           isLabelVisible: count > 0,
           label: Text('$count'),
-          backgroundColor: hasUl ? ww.danger : ww.warningBorder,
-          textColor: hasUl ? ww.onDanger : ww.onWarningBorder,
-          child: const Icon(LucideIcons.bell),
+          backgroundColor: hasUl ? ww.scheme.error : ww.warning,
+          textColor: hasUl ? ww.scheme.onError : ww.onWarning,
+          child: const Icon(Symbols.notifications),
         ),
       ),
     );
@@ -203,14 +203,14 @@ class _AlertsContent extends StatelessWidget {
           // 1. Vượt giới hạn an toàn.
           Row(
             children: [
-              Icon(LucideIcons.triangleAlert, size: 18, color: flags.isEmpty ? cs.onSurfaceVariant : ww.danger),
+              Icon(Symbols.warning, size: 18, color: flags.isEmpty ? cs.onSurfaceVariant : ww.scheme.error),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   l10n.todayAlertsUlSection(flags.length),
                   style: t.labelLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: flags.isEmpty ? cs.onSurface : ww.danger,
+                    color: flags.isEmpty ? cs.onSurface : ww.scheme.error,
                   ),
                 ),
               ),
@@ -223,12 +223,11 @@ class _AlertsContent extends StatelessWidget {
             SurfaceCard(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
               color: ww.warningContainer,
-              borderColor: ww.warningBorder,
+              borderColor: ww.warning,
               child: Column(
                 children: [
                   for (var i = 0; i < flags.length; i++) ...[
-                    if (i > 0)
-                      Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg, color: ww.warningBorder),
+                    if (i > 0) Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg, color: ww.warning),
                     _UlRow(
                       flag: flags[i],
                       split: vm.ulSourceSplit(flags[i]),
@@ -245,7 +244,7 @@ class _AlertsContent extends StatelessWidget {
           // 2. Lưu ý lịch hôm nay (cả lưu ý đã "Đã hiểu").
           Row(
             children: [
-              Icon(LucideIcons.info, size: 18, color: cs.onSurfaceVariant),
+              Icon(Symbols.info, size: 18, color: cs.onSurfaceVariant),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
@@ -265,7 +264,7 @@ class _AlertsContent extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var i = 0; i < notices.length; i++) ...[
-                    if (i > 0) Divider(height: AppSpacing.lg, color: ww.outlineSubtle),
+                    if (i > 0) Divider(height: AppSpacing.lg, color: ww.scheme.outlineVariant),
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                       child: Column(
@@ -334,7 +333,7 @@ class _UlRow extends StatelessWidget {
                         Text(
                           l10n.todayUlAmount(n(f.amount), unit),
                           style: tabularNumberStyle(
-                            t.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: ww.danger),
+                            t.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: ww.scheme.error),
                           ),
                         ),
                       ],
@@ -349,7 +348,7 @@ class _UlRow extends StatelessWidget {
                           ),
                           TextSpan(
                             text: l10n.todayUlExcessPart(n(f.excess), unit, f.percentOver.round()),
-                            style: TextStyle(color: ww.danger, fontWeight: FontWeight.w600),
+                            style: TextStyle(color: ww.scheme.error, fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
@@ -368,7 +367,7 @@ class _UlRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
-              Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
+              Icon(Symbols.chevron_right, color: cs.onSurfaceVariant),
             ],
           ),
         ),

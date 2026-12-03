@@ -19,6 +19,7 @@ import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
 import '../../../testing/fakes/fake_journal_day_repository.dart';
 import '../../../testing/fakes/fake_schedule_repositories.dart';
 import '../../../testing/fakes/fake_settings_repository.dart';
+import '../../helpers/golden.dart';
 import '../../helpers/pump_app.dart';
 
 final _now = DateTime(2026, 11, 29, 8, 30);
@@ -302,6 +303,10 @@ void main() {
   });
 
   group('kiểm giao diện 03/12/2026', () {
+    // Đo bằng phông của app: phông thử (mỗi chữ là ô vuông) rộng gấp rưỡi chữ thật, làm thông báo nhỏ "Hoàn tác ✕"
+    // tràn giả ở 200%. Nạp trước khi dựng cây để thông báo đổi phông không rơi vào giữa một test.
+    setUpAll(loadAppFonts);
+
     final many = [for (var i = 0; i < 6; i++) Product(10 + i, 'Sản phẩm bổ sung số ${i + 1}', CountUnit.tablet, 1)];
 
     Future<void> openSheet(WidgetTester tester, Size size, double textScale) async {

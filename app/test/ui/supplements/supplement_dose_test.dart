@@ -224,7 +224,7 @@ void main() {
       final gate = Completer<void>();
       doses.gate = gate.future;
       await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
-      expect(find.byIcon(LucideIcons.chevronRight), findsOneWidget, reason: 'chỉ còn ở lối Ghi một lần');
+      expect(find.byIcon(Symbols.chevron_right), findsOneWidget, reason: 'chỉ còn ở lối Ghi một lần');
       final button = find.widgetWithText(FilledButton, 'Ghi');
       expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
 

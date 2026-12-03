@@ -43,7 +43,7 @@ class ReplaceDataNotice extends StatelessWidget {
       borderColor: cs.surfaceContainerHighest,
       child: Row(
         children: [
-          const Icon(LucideIcons.info, size: 18),
+          const Icon(Symbols.info, size: 18),
           const SizedBox(width: 8),
           Expanded(child: Text(AppLocalizations.of(context).restoreReplaceNotice)),
         ],
@@ -146,7 +146,7 @@ class _RestoreBackupScreenState extends State<RestoreBackupScreen> {
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             onPressed: _busy ? null : _pickFile,
-            icon: const Icon(LucideIcons.folderOpen),
+            icon: const Icon(Symbols.folder_open),
             label: Text(l10n.restorePickFile),
           ),
           const SizedBox(height: 16),
@@ -159,7 +159,7 @@ class _RestoreBackupScreenState extends State<RestoreBackupScreen> {
               suffixIcon: IconButton(
                 tooltip: _obscure ? l10n.showAction : l10n.hideAction,
                 onPressed: () => setState(() => _obscure = !_obscure),
-                icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff),
+                icon: Icon(_obscure ? Symbols.visibility : Symbols.visibility_off),
               ),
             ),
             onChanged: (_) => setState(() => _errorText = null),

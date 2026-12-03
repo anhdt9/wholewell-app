@@ -83,7 +83,7 @@ void main() {
     await tester.tap(find.text('Xóa toàn bộ dữ liệu'));
     await tester.pumpAndSettle();
     expect(find.text('Xóa cả bản sao lưu trên Google Drive'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Xóa toàn bộ')).onPressed, isNull);
+    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Xóa toàn bộ')).onPressed, isNull);
 
     await tester.tap(find.text('Xóa cả bản sao lưu trên Google Drive'));
     await tester.enterText(find.byType(TextField).last, 'XÓA');
@@ -158,7 +158,7 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
-    await tester.tap(find.widgetWithText(FilledButton, 'Rút đồng ý'));
+    await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(onboarding.calls, ['wipe:drive']);
     expect(backup.calls, ['exportReadableJson']);
@@ -175,7 +175,7 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(find.byType(CheckboxListTile), findsNothing);
-    await tester.tap(find.widgetWithText(FilledButton, 'Rút đồng ý'));
+    await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(onboarding.calls, ['wipe']);
   });

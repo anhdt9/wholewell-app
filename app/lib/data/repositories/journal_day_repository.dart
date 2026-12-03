@@ -40,12 +40,8 @@ abstract interface class JournalDayRepository {
   /// Đọc một lần, không vào cache (vd. báo cáo của ngày khác khi dời món sang ngày đó).
   Future<DayJournalData> readDay(DateTime day);
 
-  /// Xóa có Hoàn tác (đặc tả audit-decisions-2026-12, T2): ẩn [ref] ngay khỏi mọi màn đọc nhật ký ngày; xóa thật khi
-  /// gọi `commit` của mục trả về (hoặc [commitPendingDeletes]), hiện lại khi `undo`.
-  PendingDelete deleteSoon(JournalEntryRef ref);
-
-  /// Xóa thật mọi mục đang chờ (app vào nền).
-  Future<void> commitPendingDeletes();
+  /// Xóa ngay một mục (đặc tả ui-dong-bo: xóa ngay, có Hoàn tác): kết quả là mục để Hoàn tác, null khi mục không còn.
+  Future<Result<UndoableDelete?>> deleteEntry(JournalEntryRef ref);
 
   /// Xóa một lần uống bổ sung (kèm dòng chất và phần đã trừ kho).
   Future<Result<void>> deleteDose(int id);
@@ -84,50 +80,18 @@ abstract interface class JournalDayRepository {
   Future<void> dispose();
 }
 
-/// Một mục đang chờ xóa: [undo] hiện lại, [commit] xóa thật (gọi lần hai không làm gì).
-class PendingDelete implements UndoableDelete {
-  PendingDelete(this.ref, {required void Function() onUndo, required Future<Result<void>> Function() onCommit})
-    : _onUndo = onUndo,
-      _onCommit = onCommit;
-
-  @override
-  final JournalEntryRef ref;
-  final void Function() _onUndo;
-  final Future<Result<void>> Function() _onCommit;
-  bool _done = false;
-
-  bool get done => _done;
-
-  @override
-  void undo() {
-    if (_done) return;
-    _done = true;
-    _onUndo();
-  }
-
-  @override
-  Future<Result<void>> commit() {
-    if (_done) return Future.value(const Result.ok(null));
-    _done = true;
-    return _onCommit();
-  }
-}
-
 class CachedJournalDayRepository implements JournalDayRepository {
   CachedJournalDayRepository(JournalDbService db) : _db = db {
     _cache = TableCache(
       db: db,
       reads: JournalDayRepository.reads,
-      load: (j, day) => loadDayJournalData(j, day, hidden: _hidden.contains),
+      load: loadDayJournalData,
       empty: DayJournalData.empty,
     );
     _water = TableCache(
       db: db,
       reads: JournalDayRepository.waterReads,
-      load: (j, day) async => [
-        for (final w in await j.waterOn(dayKey(day)))
-          if (!_hidden.contains((kind: JournalEntryKind.water, id: w.id))) w,
-      ],
+      load: (j, day) => j.waterOn(dayKey(day)),
       empty: const [],
     );
   }
@@ -136,51 +100,11 @@ class CachedJournalDayRepository implements JournalDayRepository {
   late final TableCache<DateTime, DayJournalData> _cache;
   late final TableCache<DateTime, List<WaterRecord>> _water;
 
-  /// Mục đang chờ xóa (ẩn khỏi cache) và mục chờ của từng mục.
-  final _hidden = <JournalEntryRef>{};
-  final _pending = <JournalEntryRef, PendingDelete>{};
-
-  void _reload(JournalEntryRef ref) => (ref.kind == JournalEntryKind.water ? _water : _cache).invalidateAll();
-
   @override
-  PendingDelete deleteSoon(JournalEntryRef ref) {
-    _pending.remove(ref)?.undo();
-    _hidden.add(ref);
-    _reload(ref);
-    late final PendingDelete pending;
-    pending = PendingDelete(
-      ref,
-      onUndo: () {
-        _pending.remove(ref);
-        _hidden.remove(ref);
-        _reload(ref);
-      },
-      onCommit: () async {
-        _pending.remove(ref);
-        final r = await writeJournal(_db, (j) => _deleteNow(j, ref));
-        // Xóa được: CSDL không còn mục, bỏ khỏi danh sách ẩn. Hỏng: hiện lại.
-        _hidden.remove(ref);
-        if (r is Err) _reload(ref);
-        return r;
-      },
-    );
-    _pending[ref] = pending;
-    return pending;
-  }
-
-  static Future<void> _deleteNow(JournalRepository j, JournalEntryRef ref) => switch (ref.kind) {
-    JournalEntryKind.food => j.deleteFood(ref.id),
-    JournalEntryKind.dose => j.deleteDose(ref.id),
-    JournalEntryKind.water => j.deleteWater(ref.id),
-    JournalEntryKind.workout => j.deleteWorkout(ref.id),
-  };
-
-  @override
-  Future<void> commitPendingDeletes() async {
-    for (final p in _pending.values.toList()) {
-      await p.commit();
-    }
-  }
+  Future<Result<UndoableDelete?>> deleteEntry(JournalEntryRef ref) => writeJournal(_db, (j) async {
+    final deleted = await j.deleteEntry(ref.kind, ref.id);
+    return deleted == null ? null : _UndoDelete(_db, j, deleted);
+  });
 
   @override
   CacheHandle<DayJournalData> watchDay(DateTime day, VoidCallback onChange) => _cache.listen(_dateOnly(day), onChange);
@@ -268,3 +192,21 @@ class CachedJournalDayRepository implements JournalDayRepository {
 }
 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// Hoàn tác một lần xóa, chỉ trên đúng kết nối đã xóa: khôi phục hay xóa toàn bộ dữ liệu thay kết nối thì thôi.
+class _UndoDelete implements UndoableDelete {
+  _UndoDelete(this._db, this._journal, this._deleted);
+
+  final JournalDbService _db;
+  final JournalRepository _journal;
+  final DeletedEntry _deleted;
+
+  @override
+  JournalEntryRef get ref => (kind: _deleted.kind, id: _deleted.id);
+
+  @override
+  Future<Result<void>> undo() async {
+    if (!identical(_db.journal, _journal)) return const Result.error(StorageException('Dữ liệu đã được thay.'));
+    return writeJournal(_db, (j) => j.restoreEntry(_deleted));
+  }
+}

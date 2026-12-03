@@ -109,15 +109,17 @@ class _WaterFormState extends State<_WaterForm> {
     }
   }
 
-  /// Xóa ngay, không hỏi; màn trước hiện "Đã xóa …" với Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
-  void _delete() {
+  /// Xóa ngay, không hỏi; xóa được thì đóng màn, màn trước hiện "Đã xóa …" kèm Hoàn tác (đặc tả ui-dong-bo).
+  Future<void> _delete() async {
     final e = _vm.editing;
-    if (e == null || _vm.save.running) return;
+    if (e == null || _vm.save.running || _vm.delete.running) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final pending = _vm.deleteSoon();
-    Navigator.of(context).pop();
-    showDeleteUndo(messenger, l10n, l10n.deletedWaterName(fmtWaterMl(e.ml)), pending);
+    await _vm.delete.execute();
+    final result = _vm.delete.result;
+    if (result == null) return;
+    if (result is Ok && mounted) Navigator.of(context).pop();
+    showDeleteResult(messenger, l10n, l10n.deletedWaterName(fmtWaterMl(e.ml)), result);
   }
 
   @override
@@ -143,7 +145,7 @@ class _WaterFormState extends State<_WaterForm> {
               padding: const EdgeInsets.only(bottom: 12),
               child: Row(
                 children: [
-                  Icon(LucideIcons.calendar, size: 18, color: cs.onSurfaceVariant),
+                  Icon(Symbols.calendar_today, size: 18, color: cs.onSurfaceVariant),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -208,7 +210,7 @@ class _WaterFormState extends State<_WaterForm> {
               borderRadius: BorderRadius.circular(8),
               side: BorderSide(color: cs.outlineVariant),
             ),
-            leading: const Icon(LucideIcons.clock),
+            leading: const Icon(Symbols.schedule),
             title: Text(l10n.waterTime),
             trailing: Text(fmtTime24(_at), style: t.titleMedium),
             onTap: saving ? null : _pickTime,
@@ -218,7 +220,7 @@ class _WaterFormState extends State<_WaterForm> {
             TextButton.icon(
               style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: cs.error),
               onPressed: saving ? null : _delete,
-              icon: const Icon(LucideIcons.trash2),
+              icon: const Icon(Symbols.delete),
               label: Text(l10n.removeFromDiary),
             ),
           ],
@@ -284,7 +286,7 @@ class _PresetOption extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 4,
                   children: [
-                    if (selected) Icon(LucideIcons.check, size: 16, color: fg),
+                    if (selected) Icon(Symbols.check, size: 16, color: fg),
                     Text(
                       label,
                       textAlign: TextAlign.center,

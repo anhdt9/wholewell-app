@@ -46,12 +46,12 @@ class MeGroupCard extends StatelessWidget {
           child: Column(
             children: [
               for (var i = 0; i < items.length; i++) ...[
-                if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.5)),
+                if (i > 0) Divider(height: 1, color: ww.scheme.outlineVariant.withValues(alpha: 0.5)),
                 ListTile(
                   minTileHeight: 56,
                   leading: CircleAvatar(
                     radius: 18,
-                    backgroundColor: ww.subtleSurface,
+                    backgroundColor: ww.scheme.surfaceContainerHighest,
                     child: Icon(items[i].icon, size: 18, color: cs.primary),
                   ),
                   title: Text(items[i].title),
@@ -62,7 +62,7 @@ class MeGroupCard extends StatelessWidget {
                           style: tabularNumberStyle(null)
                               .copyWith(color: items[i].subtitleWarning ? Theme.of(context).colorScheme.error : null),
                         ),
-                  trailing: const Icon(LucideIcons.chevronRight),
+                  trailing: const Icon(Symbols.chevron_right),
                   onTap: items[i].onTap,
                 ),
               ],

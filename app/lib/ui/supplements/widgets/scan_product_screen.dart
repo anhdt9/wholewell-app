@@ -92,7 +92,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                           if (m.servingSize.isNotEmpty) m.servingSize,
                         ].join(' · '),
                       ),
-                      trailing: const Icon(LucideIcons.chevronRight),
+                      trailing: const Icon(Symbols.chevron_right),
                       onTap: () => Navigator.pop(ctx, m),
                     );
                   },
@@ -244,7 +244,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Icon(
-                    _statusIsError ? LucideIcons.circleAlert : LucideIcons.info,
+                    _statusIsError ? Symbols.error : Symbols.info,
                     size: 20,
                     color: _statusIsError ? cs.error : cs.onSurfaceVariant,
                   ),
@@ -282,7 +282,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                 TextButton.icon(
                   style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                   onPressed: vm.openAppSettings,
-                  icon: const Icon(LucideIcons.settings),
+                  icon: const Icon(Symbols.settings),
                   label: Text(l10n.openSettingsAction),
                 ),
               // Mã không có trong dữ liệu: quét lại ngay mã khác (đặc tả ui-batch-3, mục A).
@@ -295,7 +295,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                           vm.rescan();
                           if (vm.hasScanButton) await _handleLookup(await vm.scanOnce());
                         },
-                  icon: const Icon(LucideIcons.refreshCw),
+                  icon: const Icon(Symbols.refresh),
                   label: Text(l10n.scanRescan),
                 ),
             ],
@@ -325,23 +325,23 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       enabled: !busy,
       leading: Icon(icon),
       title: Text(label),
-      trailing: const Icon(LucideIcons.chevronRight),
+      trailing: const Icon(Symbols.chevron_right),
       onTap: onTap,
     );
 
     final options = <Widget>[
-      if (vm.dsldAvailable) option(LucideIcons.search, l10n.scanSearchByName, _openDsldSearch),
+      if (vm.dsldAvailable) option(Symbols.search, l10n.scanSearchByName, _openDsldSearch),
       option(
-        LucideIcons.camera,
+        Symbols.photo_camera,
         images.isEmpty ? l10n.scanCapture : l10n.scanCaptureMore,
         () => _addImage(fromCamera: true),
       ),
       option(
-        LucideIcons.image,
+        Symbols.image,
         images.isEmpty ? l10n.scanPickGallery : l10n.scanPickGalleryMore,
         () => _addImage(fromCamera: false),
       ),
-      option(LucideIcons.filePenLine, l10n.scanManual, _manual),
+      option(Symbols.edit_document, l10n.scanManual, _manual),
     ];
 
     return Scaffold(
@@ -353,7 +353,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
           if (vm.hasScanButton)
             OutlinedButton.icon(
               onPressed: busy ? null : () async => _handleLookup(await vm.scanOnce()),
-              icon: const Icon(LucideIcons.scanBarcode),
+              icon: const Icon(Symbols.barcode_scanner),
               label: Text(l10n.scanBarcodeButton),
             )
           // Màn khác (kết quả tra mã, Nhập tay, hộp thoại) che màn này thì bỏ khung quét để tắt camera (rà soát 03/12,
@@ -362,7 +362,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
             SizedBox(
               height: 180,
               child: ClipRRect(
-                borderRadius: AppRadius.cardRadius,
+                borderRadius: AppRadius.mediumRadius,
                 child: livePreview(
                   onCode: (raw) {
                     final code = vm.takeLiveCode(raw, routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true);
@@ -380,7 +380,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
               height: 180,
               child: SurfaceCard(
                 color: Colors.transparent,
-                child: Center(child: Icon(LucideIcons.scanBarcode, size: 32, color: hintStyle?.color)),
+                child: Center(child: Icon(Symbols.barcode_scanner, size: 32, color: hintStyle?.color)),
               ),
             )
           else
@@ -408,11 +408,11 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
               ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(LucideIcons.image),
+                leading: const Icon(Symbols.image),
                 title: Text(l10n.scanImageItem(i + 1)),
                 trailing: IconButton(
                   tooltip: l10n.scanRemoveImage,
-                  icon: const Icon(LucideIcons.x),
+                  icon: const Icon(Symbols.close),
                   onPressed: busy ? null : () => vm.removeImage(i),
                 ),
               ),
@@ -420,7 +420,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
             FilledButton.icon(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
               onPressed: busy ? null : _analyzeImages,
-              icon: const Icon(LucideIcons.scanText),
+              icon: const Icon(Symbols.document_scanner),
               label: Text(l10n.scanAnalyze(images.length)),
             ),
           ],
@@ -444,7 +444,12 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
               children: [
                 for (var i = 0; i < options.length; i++) ...[
                   if (i > 0)
-                    Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg, color: ww.outlineSubtle),
+                    Divider(
+                      height: 1,
+                      indent: AppSpacing.lg,
+                      endIndent: AppSpacing.lg,
+                      color: ww.scheme.outlineVariant,
+                    ),
                   options[i],
                 ],
               ],
@@ -481,7 +486,7 @@ class _LivePreviewErrorView extends StatelessWidget {
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: onOpenSettings,
-                icon: const Icon(LucideIcons.settings),
+                icon: const Icon(Symbols.settings),
                 label: Text(l10n.openSettingsAction),
               ),
             ],
@@ -526,7 +531,7 @@ class _ScanOverlay extends StatelessWidget {
                       foregroundColor: on ? Colors.black87 : Colors.white,
                     ),
                     onPressed: () => unawaited(torch.toggle()),
-                    icon: Icon(on ? LucideIcons.flashlight : LucideIcons.flashlightOff),
+                    icon: Icon(on ? Symbols.flashlight_on : Symbols.flashlight_off),
                   ),
                 ),
               ),

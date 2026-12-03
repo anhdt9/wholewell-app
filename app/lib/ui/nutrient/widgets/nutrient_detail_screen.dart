@@ -160,7 +160,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                           decoration: BoxDecoration(
                             color: ww.warningContainer,
                             borderRadius: AppRadius.pillRadius,
-                            border: Border.all(color: ww.warningBorder),
+                            border: Border.all(color: ww.warning),
                           ),
                           child: Text(
                             l10n.nutrientUlExceeded,
@@ -186,7 +186,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Icon(LucideIcons.info, size: 16, color: cs.onSurfaceVariant),
+                  child: Icon(Symbols.info, size: 16, color: cs.onSurfaceVariant),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
@@ -340,7 +340,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
           Text('${_amt(g.amount)} $u', style: tabularNumberStyle(t.titleSmall)),
           if (expandable) ...[
             const SizedBox(width: AppSpacing.xs),
-            Icon(expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown, size: 20, color: cs.onSurfaceVariant),
+            Icon(expanded ? Symbols.expand_less : Symbols.expand_more, size: 20, color: cs.onSurfaceVariant),
           ],
         ],
       ),
@@ -491,9 +491,9 @@ class _SevenDayChartCard extends StatelessWidget {
                 ulValue: showUlLine ? ulValue : null,
                 pastBarColor: cs.primary.withValues(alpha: 0.40),
                 latestBarColor: cs.primary,
-                trackColor: ww.subtleSurface,
+                trackColor: ww.scheme.surfaceContainerHighest,
                 targetLineColor: cs.onSurfaceVariant.withValues(alpha: 0.65),
-                ulLineColor: ww.warningBorder,
+                ulLineColor: ww.warning,
               ),
             ),
           ),
@@ -550,7 +550,7 @@ class _SevenDayChartCard extends StatelessWidget {
                         : l10n.nutrientTargetLegend(format(targetValue!), unit),
                   ),
                 if (showUlLine)
-                  _DashedLegendItem(color: ww.warningBorder, text: l10n.nutrientUlLegend(format(ulValue!), unit)),
+                  _DashedLegendItem(color: ww.warning, text: l10n.nutrientUlLegend(format(ulValue!), unit)),
               ],
             ),
           ],

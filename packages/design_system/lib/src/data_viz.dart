@@ -1,4 +1,4 @@
-/// Biểu đồ nhỏ dùng chung (chuyển nguyên văn từ app, PR 3b).
+/// Biểu đồ nhỏ dùng chung; màu theo vai màu Material 3 và [DsColors].
 library;
 
 import 'dart:math' as math;
@@ -34,7 +34,7 @@ class TwoSegmentProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final ww = context.dsColors;
+    final ds = context.dsColors;
     final bar = SizedBox(
       width: double.infinity,
       height: height + 2 * markerOverhang,
@@ -44,13 +44,14 @@ class TwoSegmentProgressBar extends StatelessWidget {
           supplementAmount: supplementAmount.isFinite ? math.max(0, supplementAmount) : 0,
           targetAmount: targetAmount.isFinite ? math.max(0, targetAmount) : 0,
           overLimit: overLimit,
-          trackColor: ww.subtleSurface,
-          foodColor: ww.series1,
-          supplementColor: ww.series2,
-          markerColor: const Color(0xFFFFFFFF),
-          markerOutlineColor: Theme.of(context).brightness == Brightness.light ? cs.onSurface : null,
-          overLimitBorderColor: ww.danger,
-          outlineColor: cs.outlineVariant.withValues(alpha: 0.4),
+          trackColor: cs.surfaceContainerHighest,
+          foodColor: cs.primary,
+          supplementColor: ds.series2.color,
+          // Vạch mốc: màu chữ trên nền, viền màu nền để tách khỏi đoạn tô ở cả sáng và tối.
+          markerColor: cs.onSurface,
+          markerOutlineColor: cs.surface,
+          overLimitBorderColor: cs.error,
+          outlineColor: cs.outlineVariant,
         ),
       ),
     );
@@ -191,14 +192,15 @@ class TargetRangeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ww = context.dsColors;
+    final cs = Theme.of(context).colorScheme;
+    final ds = context.dsColors;
     final safePct = percent.isFinite ? percent.clamp(0.0, 100.0) : 0.0;
     final safeMin = minPercent.isFinite ? minPercent.clamp(0.0, 100.0) : 0.0;
     final safeMax = maxPercent.isFinite ? math.max(safeMin, maxPercent.clamp(0.0, 100.0)) : safeMin;
     final inRange = safePct >= safeMin && safePct <= safeMax;
 
-    final baseAccent = activeColor ?? ww.positive;
-    final dotColor = inRange ? baseAccent : (safePct > safeMax ? ww.warningBorder : ww.muted);
+    final baseAccent = activeColor ?? ds.positive.color;
+    final dotColor = inRange ? baseAccent : (safePct > safeMax ? ds.warning.color : cs.onSurfaceVariant);
 
     final bar = SizedBox(
       width: double.infinity,
@@ -208,11 +210,11 @@ class TargetRangeBar extends StatelessWidget {
           percent: safePct,
           minPercent: safeMin,
           maxPercent: safeMax,
-          trackColor: ww.subtleSurface,
+          trackColor: cs.surfaceContainerHighest,
           bandColor: baseAccent.withValues(alpha: 0.24),
           bandTickColor: baseAccent.withValues(alpha: 0.7),
           dotColor: dotColor,
-          dotHaloColor: ww.cardSurface,
+          dotHaloColor: cs.surface,
         ),
       ),
     );

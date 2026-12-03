@@ -175,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 return FloatingActionButton.extended(
                   heroTag: 'log_sheet',
                   // Ngày khác hôm nay: "Sửa" với icon bút (ui-fixes-batch-2, mục 3).
-                  icon: Icon(today.viewingToday ? LucideIcons.plus : LucideIcons.pencil),
+                  icon: Icon(today.viewingToday ? Symbols.add : Symbols.edit),
                   label: Text(today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction),
                   onPressed: () => showLogSheet(context, day: d, isToday: today.viewingToday),
                 );
@@ -197,10 +197,10 @@ class _HomeScreenState extends State<HomeScreen> {
           }
         },
         destinations: [
-          NavigationDestination(icon: const Icon(LucideIcons.activity), label: l10n.homeTabToday),
-          NavigationDestination(icon: const Icon(LucideIcons.utensils), label: l10n.homeTabDiary),
-          NavigationDestination(icon: const Icon(LucideIcons.pill), label: l10n.homeTabSupplements),
-          NavigationDestination(icon: const Icon(LucideIcons.user), label: l10n.homeTabMe),
+          NavigationDestination(icon: const Icon(Symbols.today), label: l10n.homeTabToday),
+          NavigationDestination(icon: const Icon(Symbols.restaurant), label: l10n.homeTabDiary),
+          NavigationDestination(icon: const Icon(Symbols.pill), label: l10n.homeTabSupplements),
+          NavigationDestination(icon: const Icon(Symbols.person), label: l10n.homeTabMe),
         ],
       ),
     );
@@ -256,8 +256,8 @@ class _DaySwitcherPill extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 230),
       child: Material(
-        color: ww.subtleSurface,
-        shape: StadiumBorder(side: BorderSide(color: ww.outlineSubtle)),
+        color: ww.scheme.surfaceContainerHighest,
+        shape: StadiumBorder(side: BorderSide(color: ww.scheme.outlineVariant)),
         clipBehavior: Clip.antiAlias,
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -267,7 +267,7 @@ class _DaySwitcherPill extends StatelessWidget {
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48), // vùng chạm 48 dp (rà soát P2-8)
               padding: EdgeInsets.zero,
               icon: Icon(
-                LucideIcons.chevronLeft,
+                Symbols.chevron_left,
                 size: 16,
                 color: canPrev ? cs.onSurface : cs.onSurfaceVariant.withValues(alpha: 0.4),
               ),
@@ -323,7 +323,7 @@ class _DaySwitcherPill extends StatelessWidget {
                     constraints: const BoxConstraints(minWidth: 48, minHeight: 48), // vùng chạm 48 dp (rà soát P2-8)
                     padding: EdgeInsets.zero,
                     icon: Icon(
-                      LucideIcons.chevronRight,
+                      Symbols.chevron_right,
                       size: 16,
                       color: isToday ? cs.onSurfaceVariant.withValues(alpha: 0.4) : cs.onSurface,
                     ),

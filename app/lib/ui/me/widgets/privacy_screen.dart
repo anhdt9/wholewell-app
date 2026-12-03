@@ -115,7 +115,7 @@ class PrivacyScreen extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             minTileHeight: 56,
             title: Text(l10n.onbPrivacyPolicy),
-            trailing: const Icon(LucideIcons.chevronRight),
+            trailing: const Icon(Symbols.chevron_right),
             onTap: () =>
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
           ),

@@ -382,7 +382,7 @@ void main() {
         find.text('Rút đồng ý sẽ xóa mọi dữ liệu trên máy này. Nếu có bản sao lưu, bạn có thể khôi phục sau.'),
         findsOneWidget,
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Rút đồng ý'));
+      await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
       await tester.pump();
       await _drainUntil(tester, () => state.status == DataStatus.welcome);
 
@@ -634,7 +634,7 @@ void main() {
         expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
         expect(find.text('Tệp sao lưu bạn đã xuất ra ngoài thì app không xóa được.'), findsOneWidget);
 
-        await tester.tap(find.widgetWithText(FilledButton, 'Rút đồng ý'));
+        await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
         await _drainUntil(tester, () => appState.status == DataStatus.welcome);
 
         // Dữ liệu trên máy xóa ngay dù mất mạng, nhưng drive_pending_delete.json vẫn còn ngoài CSDL.

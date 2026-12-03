@@ -13,7 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.11.1
-  lucide_icons_flutter: ^4.0.5
+  material_symbols_icons: 4.2960.0
 
 dev_dependencies:
   flutter_test:

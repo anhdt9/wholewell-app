@@ -51,7 +51,7 @@ class _DsldSearchScreenState extends State<DsldSearchScreen> {
             child: TextField(
               controller: _ctrl,
               autofocus: true,
-              decoration: InputDecoration(prefixIcon: const Icon(LucideIcons.search), hintText: l10n.dsldSearchHint),
+              decoration: InputDecoration(prefixIcon: const Icon(Symbols.search), hintText: l10n.dsldSearchHint),
               onChanged: _vm.searchAsTyped,
             ),
           ),
@@ -74,18 +74,7 @@ class _DsldSearchScreenState extends State<DsldSearchScreen> {
       );
     }
     if (vm.searching || vm.pick.running) {
-      return const Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          children: [
-            LoadingSkeletonBox(height: 56),
-            SizedBox(height: AppSpacing.sm),
-            LoadingSkeletonBox(height: 56),
-            SizedBox(height: AppSpacing.sm),
-            LoadingSkeletonBox(height: 56),
-          ],
-        ),
-      );
+      return const DelayedProgress();
     }
     if (!vm.searched) {
       return Center(
@@ -115,7 +104,7 @@ class _DsldSearchScreenState extends State<DsldSearchScreen> {
         if (i == results.length) {
           return ListTile(
             title: Text(l10n.dsldNotFoundScan),
-            trailing: const Icon(LucideIcons.camera),
+            trailing: const Icon(Symbols.photo_camera),
             onTap: () => Navigator.of(context).pop(),
           );
         }
@@ -127,7 +116,7 @@ class _DsldSearchScreenState extends State<DsldSearchScreen> {
         return ListTile(
           title: Text(item.productName),
           subtitle: sub.isEmpty ? null : Text(sub),
-          trailing: const Icon(LucideIcons.chevronRight),
+          trailing: const Icon(Symbols.chevron_right),
           onTap: () => _pick(item),
         );
       },

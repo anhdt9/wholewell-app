@@ -24,14 +24,14 @@ Future<void> showRestoreSourcePicker(BuildContext context, {required String base
             FilledButton.tonalIcon(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
               onPressed: () => Navigator.of(ctx).pop('file'),
-              icon: const Icon(LucideIcons.folderOpen),
+              icon: const Icon(Symbols.folder_open),
               label: Text(l10n.restorePickerFile),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
               onPressed: () => Navigator.of(ctx).pop('drive'),
-              icon: const Icon(LucideIcons.cloudDownload),
+              icon: const Icon(Symbols.cloud_download),
               label: Text(l10n.restorePickerDrive),
             ),
           ],

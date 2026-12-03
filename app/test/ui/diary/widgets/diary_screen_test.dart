@@ -37,11 +37,15 @@ void main() {
     journal.nextDeleteError = const StorageException('lỗi');
     await tester.drag(find.text('Kẽm 1'), const Offset(-600, 0));
     await tester.pumpAndSettle();
+    expect(find.text('Chưa xóa được. Thử lại'), findsOneWidget);
+    expect(find.text('Kẽm 1'), findsOneWidget, reason: 'xóa hỏng: mục hiện lại');
+
+    await tester.drag(find.text('Kẽm 1'), const Offset(-600, 0));
+    await tester.pumpAndSettle();
     expect(find.text('Kẽm 1'), findsNothing);
     expect(find.text('Đã xóa Kẽm 1'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4)); // hết Hoàn tác: xóa thật, hỏng
+    await tester.tap(find.text('Hoàn tác'));
     await tester.pumpAndSettle();
-    expect(find.text('Chưa xóa được. Thử lại'), findsOneWidget);
     expect(find.text('Kẽm 1'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Nước'));

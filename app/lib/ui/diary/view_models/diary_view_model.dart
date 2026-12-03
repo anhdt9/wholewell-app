@@ -93,7 +93,8 @@ class DiaryViewModel extends ChangeNotifier {
   CacheHandle<List<WaterRecord>>? _water;
   CacheHandle<SettingsData>? _settings;
 
-  /// Mục vừa vuốt xóa: ẩn ngay (trước khi cache tải lại), tới khi hoàn tác hoặc xóa xong.
+  /// Mục vừa vuốt xóa: ẩn ngay (dòng đã vuốt phải rời cây ở khung hình kế tiếp), tới khi cache đã bỏ mục hoặc xóa
+  /// hỏng.
   final _hidden = <JournalEntryRef>{};
   int _failedDeletes = 0;
   bool _disposed = false;
@@ -204,12 +205,22 @@ class DiaryViewModel extends ChangeNotifier {
     return p == null ? null : workoutKcal(pack, p, w);
   }
 
-  /// Xóa có Hoàn tác (đặc tả audit-decisions-2026-12, T2): mục ẩn ngay ở đây và ở mọi màn đọc nhật ký ngày; màn
-  /// hiện thông báo có Hoàn tác rồi gọi `commit` hoặc `undo`. Xóa hỏng thì mục hiện lại.
-  UndoableDelete deleteEntry(JournalEntryRef ref) {
+  /// Xóa ngay (đặc tả ui-dong-bo: xóa ngay, có Hoàn tác): mục ẩn tức thì; kết quả là mục để Hoàn tác (null khi mục
+  /// không còn). Xóa hỏng thì mục hiện lại.
+  Future<Result<UndoableDelete?>> deleteEntry(JournalEntryRef ref) async {
     _hidden.add(ref);
     notifyListeners();
-    return _DiaryDelete(this, _journalDay.deleteSoon(ref));
+    final r = await _journalDay.deleteEntry(ref);
+    if (r is Ok) {
+      // Cache đã bỏ mục rồi mới thôi ẩn, để mã được dùng lại không bị ẩn oan; đọc lại hỏng thì vẫn ẩn.
+      try {
+        await (ref.kind == JournalEntryKind.water ? _water?.refresh() : _day?.refresh());
+      } on Exception {
+        return r;
+      }
+    }
+    _show(ref, failed: r is Err);
+    return r;
   }
 
   void _show(JournalEntryRef ref, {bool failed = false}) {
@@ -227,29 +238,5 @@ class DiaryViewModel extends ChangeNotifier {
     if (_settings != null) _viewedDay.removeListener(_onDayChanged);
     _disposed = true;
     super.dispose();
-  }
-}
-
-class _DiaryDelete implements UndoableDelete {
-  _DiaryDelete(this._vm, this._inner);
-
-  final DiaryViewModel _vm;
-  final UndoableDelete _inner;
-
-  @override
-  JournalEntryRef get ref => _inner.ref;
-
-  @override
-  void undo() {
-    _inner.undo();
-    _vm._show(ref);
-  }
-
-  @override
-  Future<Result<void>> commit() async {
-    final r = await _inner.commit();
-    // Xóa được: cache đã bỏ mục; xóa hỏng: hiện lại.
-    _vm._show(ref, failed: r is Err);
-    return r;
   }
 }

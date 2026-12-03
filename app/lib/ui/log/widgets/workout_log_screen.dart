@@ -1,6 +1,7 @@
 /// Thêm buổi tập mới hoặc sửa/xóa một buổi tập đã ghi.
 library;
 
+import 'package:app_core/app_core.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,15 +45,17 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     }
   }
 
-  /// Xóa ngay, không hỏi; màn trước hiện "Đã xóa …" với Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
-  void _delete() {
-    if (_vm.editing == null || _vm.save.running) return;
+  /// Xóa ngay, không hỏi; xóa được thì đóng màn, màn trước hiện "Đã xóa …" kèm Hoàn tác (đặc tả ui-dong-bo).
+  Future<void> _delete() async {
+    if (_vm.editing == null || _vm.save.running || _vm.delete.running) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final name = _vm.editingName;
-    final pending = _vm.deleteSoon();
-    Navigator.of(context).pop();
-    showDeleteUndo(messenger, l10n, name, pending);
+    await _vm.delete.execute();
+    final result = _vm.delete.result;
+    if (result == null) return;
+    if (result is Ok && mounted) Navigator.of(context).pop();
+    showDeleteResult(messenger, l10n, name, result);
   }
 
   @override
@@ -78,7 +81,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
           if (vm.isEditing)
             IconButton(
               tooltip: l10n.removeFromDiary,
-              icon: Icon(LucideIcons.trash2, color: Theme.of(context).colorScheme.error),
+              icon: Icon(Symbols.delete, color: Theme.of(context).colorScheme.error),
               onPressed: saving ? null : _delete,
             ),
           TextButton(
@@ -95,10 +98,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
               children: [
                 Expanded(
                   child: TextField(
-                    decoration: InputDecoration(
-                      labelText: l10n.workoutSearch,
-                      prefixIcon: const Icon(LucideIcons.search),
-                    ),
+                    decoration: InputDecoration(labelText: l10n.workoutSearch, prefixIcon: const Icon(Symbols.search)),
                     onChanged: (s) => setState(() => _query = s),
                   ),
                 ),

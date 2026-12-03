@@ -84,9 +84,9 @@ class EnergyArcGauge extends StatelessWidget {
               painter: _EnergyArcPainter(
                 progress: animatedRatio,
                 strokeWidth: strokeWidth,
-                trackColor: ww.subtleSurface,
+                trackColor: ww.scheme.surfaceContainerHighest,
                 activeColor: cs.primary,
-                overColor: ww.warningBorder,
+                overColor: ww.warning,
               ),
               child: child,
             );
@@ -109,7 +109,7 @@ class EnergyArcGauge extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.triangleAlert, size: 14, color: ww.onWarningContainer),
+              Icon(Symbols.warning, size: 14, color: ww.onWarningContainer),
               const SizedBox(width: 4),
               Text(
                 l10n.energyOverTarget(overKcal),
@@ -231,7 +231,7 @@ class MacroShareBar extends StatelessWidget {
             height: height,
             width: double.infinity,
             child: CustomPaint(
-              painter: _ShareBarPainter(segments: segments, trackColor: ww.subtleSurface),
+              painter: _ShareBarPainter(segments: segments, trackColor: ww.scheme.surfaceContainerHighest),
             ),
           ),
         ),

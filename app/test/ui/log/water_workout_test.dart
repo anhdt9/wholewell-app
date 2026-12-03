@@ -72,7 +72,8 @@ void main() {
     await vm.save.execute((ml: 200, at: DateTime(2026, 11, 28, 15, 10)));
     expect((vm.save.result! as Ok<int?>).value, isNull);
     await vm.delete.execute();
-    expect(repo.writes, ['water:update:7:200.0@15:10', 'water:delete:7']);
+    expect(repo.writes, ['water:update:7:200.0@15:10']);
+    expect(repo.deleted, ['water:7']);
   });
 
   test('Buổi tập: tìm hoạt động, calo theo hồ sơ, ghi vào ngày đang xem; sửa giữ giờ bắt đầu cũ', () async {
@@ -126,7 +127,7 @@ void main() {
     expect(find.text('Ghi nước'), findsOneWidget);
   });
 
-  testWidgets('màn Sửa buổi tập: xóa không hỏi, đóng màn, Hoàn tác 3 giây (audit-decisions T2)', (tester) async {
+  testWidgets('màn Sửa buổi tập: xóa ngay không hỏi, đóng màn, Hoàn tác (ui-dong-bo)', (tester) async {
     final repo = FakeJournalDayRepository();
     final code = testPack.activities.keys.first;
     final vm = _workout(
@@ -138,16 +139,21 @@ void main() {
         WorkoutEntry(activityCode: code, minutes: 30),
       ),
     );
-    await pumpScreen(tester, WorkoutLogScreen(viewModel: vm));
+    // Mở từ một màn gốc để thông báo "Đã xóa" hiện trên màn trước sau khi đóng.
+    await pumpScreen(tester, const Scaffold(), settle: false);
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(MaterialPageRoute<void>(builder: (_) => WorkoutLogScreen(viewModel: vm)));
+    await tester.pumpAndSettle();
+    await expectA11yGuidelines(tester);
     expect(find.text('Sửa buổi tập'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Xóa khỏi nhật ký'));
     await tester.pumpAndSettle();
     expect(find.text('Xóa buổi tập?'), findsNothing);
-    expect(repo.deletedSoon, ['workout:3']);
-    expect(repo.deleted, isEmpty);
-    await tester.pump(const Duration(seconds: 4));
-    await tester.pumpAndSettle();
     expect(repo.deleted, ['workout:3']);
+    await tester.tap(find.text('Hoàn tác'));
+    await tester.pumpAndSettle();
+    expect(repo.restored, ['workout:3']);
   });
 }

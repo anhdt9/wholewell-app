@@ -224,7 +224,7 @@ void main() {
       expect(files.savedFiles, hasLength(1));
     });
 
-    testWidgets('màn Tạo tệp sao lưu: quá lớn thì hiện thông báo không tự đóng, có nút Đóng', (tester) async {
+    testWidgets('màn Tạo tệp sao lưu: quá lớn thì hiện hộp thoại "Chưa lưu được" có nút Đóng', (tester) async {
       final backup = FakeBackupRepository()..createFileResult = const Result.error(BackupSizeLimitExceeded());
       final vm = BackupViewModel(backup: backup, settings: FakeSettingsRepository(SettingsData.empty));
       addTearDown(vm.dispose);
@@ -237,8 +237,9 @@ void main() {
       const msg = 'Nhật ký quá lớn để sao lưu vào một tệp. Dữ liệu trên máy vẫn nguyên.';
       expect(find.text(msg), findsOneWidget);
       await tester.pump(const Duration(seconds: 30));
-      expect(find.text(msg), findsOneWidget);
-      await tester.tap(find.widgetWithText(SnackBarAction, 'Đóng'));
+      expect(find.descendant(of: find.byType(AlertDialog), matching: find.text(msg)), findsOneWidget);
+      expect(find.text('Chưa lưu được'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Đóng'));
       await tester.pumpAndSettle();
       expect(find.text(msg), findsNothing);
     });

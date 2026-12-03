@@ -23,9 +23,9 @@ class WelcomeView extends StatelessWidget {
     final ww = context.wwColors;
 
     final commitments = [
-      (icon: LucideIcons.shieldCheck, text: l10n.onbCommitReference),
-      (icon: LucideIcons.smartphone, text: l10n.onbCommitOnDevice),
-      (icon: LucideIcons.wifiOff, text: l10n.onbCommitOffline),
+      (icon: Symbols.verified_user, text: l10n.onbCommitReference),
+      (icon: Symbols.smartphone, text: l10n.onbCommitOnDevice),
+      (icon: Symbols.wifi_off, text: l10n.onbCommitOffline),
     ];
 
     return StepScaffold(
@@ -66,7 +66,7 @@ class WelcomeView extends StatelessWidget {
                       Container(
                         width: 32,
                         height: 32,
-                        decoration: BoxDecoration(color: ww.subtleSurface, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: ww.scheme.surfaceContainerHighest, shape: BoxShape.circle),
                         child: Icon(commitments[i].icon, size: 16, color: cs.primary),
                       ),
                       const SizedBox(width: AppSpacing.md),

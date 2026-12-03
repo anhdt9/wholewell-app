@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/backup_size_limit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../common/form_dialog.dart';
 import '../view_models/backup_view_model.dart';
 import 'backup_secret_section.dart';
 import 'backup_texts.dart';
@@ -36,7 +39,7 @@ class _CreateBackupScreenState extends State<CreateBackupScreen> {
       case Ok<String?>():
         return l10n.backupFileNotSaved;
       case Err<String?>(error: BackupSizeLimitExceeded()):
-        if (mounted) showStickySnack(context, l10n.backupTooLarge);
+        if (mounted) unawaited(showSaveFailedDialog(context, message: l10n.backupTooLarge));
         return null;
       case Err<String?>(:final error):
         return rawErrorText(error);

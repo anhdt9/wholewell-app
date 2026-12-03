@@ -41,9 +41,12 @@ class _DiaryScreenState extends State<DiaryScreen> {
     _vm.activate();
   }
 
-  /// Xóa ngay, có Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
-  void _delete(JournalEntryRef ref, String name) =>
-      showDeleteUndo(ScaffoldMessenger.of(context), AppLocalizations.of(context), name, _vm.deleteEntry(ref));
+  /// Xóa ngay, "Đã xóa …" kèm Hoàn tác (đặc tả ui-dong-bo).
+  Future<void> _delete(JournalEntryRef ref, String name) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    showDeleteResult(messenger, l10n, name, await _vm.deleteEntry(ref));
+  }
 
   /// Dòng vuốt sang trái để xóa (không hỏi), kèm thao tác trợ năng "Xóa" thay cho vuốt.
   Widget _swipeToDelete(JournalEntryKind kind, int id, String name, Widget child) {
@@ -62,14 +65,16 @@ class _DiaryScreenState extends State<DiaryScreen> {
             children: [
               Text(l10n.swipeDeleteLabel, style: TextStyle(color: cs.onError)),
               const SizedBox(width: AppSpacing.sm),
-              Icon(LucideIcons.trash2, color: cs.onError),
+              Icon(Symbols.delete, color: cs.onError),
             ],
           ),
         ),
       ),
-      onDismissed: (_) => _delete(ref, name),
+      onDismissed: (_) => unawaited(_delete(ref, name)),
       child: Semantics(
-        customSemanticsActions: {CustomSemanticsAction(label: l10n.swipeDeleteLabel): () => _delete(ref, name)},
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l10n.swipeDeleteLabel): () => unawaited(_delete(ref, name)),
+        },
         child: child,
       ),
     );
@@ -101,7 +106,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.5)),
+            if (i > 0) Divider(height: 1, color: ww.scheme.outlineVariant.withValues(alpha: 0.5)),
             children[i],
           ],
         ],
@@ -151,9 +156,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       f.name,
       EntryTile(
         hideCalories: vm.hideCalories,
-        leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified)
-            ? LucideIcons.cupSoda
-            : LucideIcons.utensils,
+        leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified) ? Symbols.local_drink : Symbols.restaurant,
         title: f.name,
         subtitle: _foodSubtitle(l10n, f),
         timeText: fmtTime24(f.at),
@@ -168,7 +171,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       d.name ?? l10n.diarySupplement,
       EntryTile(
         hideCalories: vm.hideCalories,
-        leadingIcon: LucideIcons.pill,
+        leadingIcon: Symbols.pill,
         title: d.name ?? l10n.diarySupplement,
         subtitle: l10n.diaryDoseSubtitle(fmt(d.servings), d.lines.length),
         timeText: fmtTime24(d.at),
@@ -181,7 +184,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       l10n.deletedWaterName(fmtWaterMl(w.ml)),
       EntryTile(
         hideCalories: vm.hideCalories,
-        leadingIcon: LucideIcons.droplet,
+        leadingIcon: Symbols.water_drop,
         title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
         subtitle: l10n.diaryWaterSubtitle,
         timeText: fmtTime24(w.at),
@@ -255,7 +258,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
             backgroundColor: byTime ? cs.secondaryContainer : null,
             foregroundColor: byTime ? cs.onSecondaryContainer : cs.onSurfaceVariant,
           ),
-          icon: const Icon(LucideIcons.arrowDownUp),
+          icon: const Icon(Symbols.swap_vert),
           onPressed: () => unawaited(vm.setSortByTime(!byTime)),
         ),
       ],

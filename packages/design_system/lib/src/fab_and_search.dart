@@ -1,0 +1,109 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Trạng thái mở rộng của nút nổi theo hướng cuộn (Material 3): cuộn xuống thu thành nút tròn, cuộn lên mở lại.
+class FabExtension extends ValueNotifier<bool> {
+  FabExtension() : super(true);
+
+  /// Dùng làm `onNotification` của `NotificationListener<ScrollNotification>` bọc thân màn.
+  bool handle(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    if (n is UserScrollNotification) {
+      if (n.direction == ScrollDirection.reverse) value = false;
+      if (n.direction == ScrollDirection.forward) value = true;
+    } else if (n is ScrollEndNotification && n.metrics.pixels <= n.metrics.minScrollExtent) {
+      value = true;
+    }
+    return false;
+  }
+}
+
+/// Nút nổi mở rộng thu gọn theo [extension].
+class ExtendedFab extends StatelessWidget {
+  const ExtendedFab({
+    super.key,
+    required this.extension,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.heroTag,
+  });
+
+  final ValueListenable<bool> extension;
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  final Object? heroTag;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: extension,
+    builder: (context, extended, _) => FloatingActionButton.extended(
+      heroTag: heroTag,
+      isExtended: extended,
+      tooltip: extended ? null : label,
+      icon: Icon(icon),
+      label: Text(label),
+      onPressed: onPressed,
+    ),
+  );
+}
+
+/// Ô tìm của Material 3: thanh tìm, chạm thì mở màn tìm toàn màn hình (←, ô gõ, ✕ xóa chữ). [results] dựng thân màn
+/// tìm; tự nghe dữ liệu của mình để cập nhật khi kết quả về.
+class SearchViewBar extends StatelessWidget {
+  const SearchViewBar({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.clearTooltip,
+    required this.results,
+    required this.onQueryChanged,
+    this.onOpen,
+    this.onClose,
+  });
+
+  final SearchController controller;
+  final String hint;
+  final String clearTooltip;
+  final WidgetBuilder results;
+  final ValueChanged<String> onQueryChanged;
+  final VoidCallback? onOpen;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) => SearchAnchor(
+    searchController: controller,
+    isFullScreen: true,
+    viewHintText: hint,
+    viewOnChanged: onQueryChanged,
+    viewOnOpen: onOpen,
+    viewOnClose: onClose,
+    viewTrailing: [
+      ValueListenableBuilder<TextEditingValue>(
+        valueListenable: controller,
+        builder: (context, value, _) => value.text.isEmpty
+            ? const SizedBox.shrink()
+            : IconButton(
+                tooltip: clearTooltip,
+                icon: const Icon(Symbols.close),
+                onPressed: () {
+                  controller.clear();
+                  onQueryChanged('');
+                },
+              ),
+      ),
+    ],
+    builder: (context, c) => SearchBar(
+      controller: c,
+      hintText: hint,
+      leading: const Icon(Symbols.search),
+      onTap: c.openView,
+      onChanged: (_) => c.openView(),
+    ),
+    suggestionsBuilder: (_, _) => const [],
+    viewBuilder: (_) => Builder(builder: results),
+  );
+}

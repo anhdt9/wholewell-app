@@ -404,7 +404,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     // next-dose-card).
     Widget header({required IconData icon, required Color iconColor, required String title, required String body}) =>
         InkWell(
-          borderRadius: AppRadius.cardRadius,
+          borderRadius: AppRadius.mediumRadius,
           onTap: openAll,
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -412,7 +412,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
               children: [
                 CircleAvatar(
                   radius: _waterIconSize / 2,
-                  backgroundColor: ww.subtleSurface,
+                  backgroundColor: ww.scheme.surfaceContainerHighest,
                   child: Icon(icon, size: 20, color: iconColor),
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -427,7 +427,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
+                Icon(Symbols.chevron_right, color: cs.onSurfaceVariant),
               ],
             ),
           ),
@@ -437,9 +437,9 @@ class _NextDoseCardState extends State<_NextDoseCard> {
       return SurfaceCard(
         padding: EdgeInsets.zero,
         child: ClipRRect(
-          borderRadius: AppRadius.cardRadius,
+          borderRadius: AppRadius.mediumRadius,
           child: header(
-            icon: LucideIcons.circleCheck,
+            icon: Symbols.check_circle,
             iconColor: ww.inRange,
             title: l10n.todayDosesDoneTitle,
             body: l10n.todayDosesDoneBody,
@@ -464,7 +464,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
       borderColor: cs.primary.withValues(alpha: 0.28),
       padding: EdgeInsets.zero,
       child: ClipRRect(
-        borderRadius: AppRadius.cardRadius,
+        borderRadius: AppRadius.mediumRadius,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -473,7 +473,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
               label: l10n.todayNextDoseSemantics(formatMinutesHhMm(firstTime), names),
               excludeSemantics: true,
               child: header(
-                icon: LucideIcons.pill,
+                icon: Symbols.pill,
                 iconColor: cs.primary,
                 title: l10n.todayNextDoseAt(formatMinutesHhMm(firstTime)),
                 body: names,
@@ -491,7 +491,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
                   ? FilledButton.tonalIcon(
                       style: FilledButton.styleFrom(minimumSize: buttonSize),
                       onPressed: _busy ? null : () => _markSlotTaken(slotItems, todayStr),
-                      icon: const Icon(LucideIcons.checkCheck, size: 18),
+                      icon: const Icon(Symbols.done_all, size: 18),
                       label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
                     )
                   : OutlinedButton(
@@ -531,7 +531,7 @@ class _AgeBumpedBanner extends StatelessWidget {
               TextButton(onPressed: onEdit, child: Text(l10n.todayAgeBumpedEdit)),
               IconButton(
                 tooltip: l10n.todayAgeBumpedClose,
-                icon: const Icon(LucideIcons.x, size: 18),
+                icon: const Icon(Symbols.close, size: 18),
                 onPressed: onDismiss,
               ),
             ],
@@ -573,8 +573,8 @@ class _WaterCard extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: _waterIconSize / 2,
-          backgroundColor: ww.subtleSurface,
-          child: Icon(LucideIcons.droplet, size: 20, color: cs.primary),
+          backgroundColor: ww.scheme.surfaceContainerHighest,
+          child: Icon(Symbols.water_drop, size: 20, color: cs.primary),
         ),
         const SizedBox(width: AppSpacing.md),
         Flexible(
@@ -612,7 +612,7 @@ class _WaterCard extends StatelessWidget {
             Expanded(child: info),
             if (chevron) ...[
               const SizedBox(width: AppSpacing.sm),
-              Icon(LucideIcons.chevronRight, color: cs.onSurfaceVariant),
+              Icon(Symbols.chevron_right, color: cs.onSurfaceVariant),
             ],
           ],
         ),
@@ -635,7 +635,7 @@ class _WaterCard extends StatelessWidget {
     return SurfaceCard(
       padding: EdgeInsets.zero,
       child: ClipRRect(
-        borderRadius: AppRadius.cardRadius,
+        borderRadius: AppRadius.mediumRadius,
         child: InkWell(
           onTap: onOpenLog,
           child: Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: body(chevron: true)),
@@ -670,12 +670,12 @@ class _EmptyTodayHintCard extends StatelessWidget {
             children: [
               FilledButton.tonalIcon(
                 onPressed: onLogFood,
-                icon: Icon(LucideIcons.utensils, size: 18, color: cs.onSecondaryContainer),
+                icon: Icon(Symbols.restaurant, size: 18, color: cs.onSecondaryContainer),
                 label: Text(l10n.todayEmptyLogFood),
               ),
               OutlinedButton.icon(
                 onPressed: onAddSupplement,
-                icon: Icon(LucideIcons.pill, size: 18, color: cs.primary),
+                icon: Icon(Symbols.pill, size: 18, color: cs.primary),
                 label: Text(l10n.todayEmptyAddSupplement),
               ),
             ],
@@ -990,9 +990,9 @@ class _MacroStatus extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final ww = context.wwColors;
     final (icon, color) = switch (status) {
-      RangeStatus.within => (LucideIcons.circleCheck, ww.inRange),
-      RangeStatus.above => (LucideIcons.arrowUp, ww.warningBorder),
-      RangeStatus.below => (LucideIcons.arrowDown, ww.warningBorder),
+      RangeStatus.within => (Symbols.check_circle, ww.inRange),
+      RangeStatus.above => (Symbols.arrow_upward, ww.warning),
+      RangeStatus.below => (Symbols.arrow_downward, ww.warning),
     };
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -1036,7 +1036,7 @@ class _SugarCard extends StatelessWidget {
 
     return SurfaceCard(
       color: hasOverMeal ? ww.warningContainer : null,
-      borderColor: hasOverMeal ? ww.warningBorder : null,
+      borderColor: hasOverMeal ? ww.warning : null,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1061,7 +1061,7 @@ class _SugarCard extends StatelessWidget {
                 // Icon căn giữa dòng chữ đầu: đệm trên = (chiều cao dòng − cỡ icon) / 2, tính cả cỡ chữ người dùng chọn.
                 Padding(
                   padding: EdgeInsets.only(top: _firstLineIconInset(context, t.bodySmall, _warnIconSize)),
-                  child: Icon(LucideIcons.triangleAlert, size: _warnIconSize, color: ww.onWarningContainer),
+                  child: Icon(Symbols.warning, size: _warnIconSize, color: ww.onWarningContainer),
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
@@ -1187,7 +1187,7 @@ class _NutrientRow extends StatelessWidget {
                 valueText,
                 style: tabularNumberStyle(
                   t.bodySmall?.copyWith(
-                    color: overLimit ? ww.danger : cs.onSurfaceVariant,
+                    color: overLimit ? ww.scheme.error : cs.onSurfaceVariant,
                     fontWeight: overLimit ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
@@ -1226,7 +1226,7 @@ class _UlBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final ww = context.wwColors;
     // Chữ đỏ trên nền hổ phách: đạt 4,5:1 cả giao diện tối (kiểm giao diện 03/12/2026).
-    final red = ww.dangerOnWarning;
+    final red = ww.scheme.error;
     final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
@@ -1243,7 +1243,7 @@ class _UlBanner extends StatelessWidget {
     return SurfaceCard(
       padding: EdgeInsets.zero,
       color: ww.warningContainer,
-      borderColor: ww.warningBorder,
+      borderColor: ww.warning,
       // Một cột nội dung: không cần cắt góc, IntrinsicHeight hay Row (phần vạch bên đã bỏ; rà soát P2-3).
       child: Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
@@ -1252,7 +1252,7 @@ class _UlBanner extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(LucideIcons.triangleAlert, size: 18, color: red),
+                Icon(Symbols.warning, size: 18, color: red),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
@@ -1303,7 +1303,7 @@ class _UlBanner extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(source, style: tabularNumberStyle(t.bodySmall?.copyWith(color: grey))),
             ],
-            Divider(height: AppSpacing.xl, color: ww.warningBorder),
+            Divider(height: AppSpacing.xl, color: ww.warning),
             Text(
               ulFromFoodOnly(split) ? l10n.todayUlFoodAdvice : l10n.todayUlFooter,
               style: t.bodySmall?.copyWith(color: grey),
@@ -1318,7 +1318,7 @@ class _UlBanner extends StatelessWidget {
                 ),
                 onPressed: () => onOpenNutrient(f.nutrientId),
                 iconAlignment: IconAlignment.end,
-                icon: const Icon(LucideIcons.chevronRight),
+                icon: const Icon(Symbols.chevron_right),
                 label: Text(l10n.todayUlSeeDetail),
               ),
             ),
@@ -1355,8 +1355,8 @@ class _BackupReminderCard extends StatelessWidget {
               ExcludeSemantics(
                 child: CircleAvatar(
                   radius: _waterIconSize / 2,
-                  backgroundColor: ww.subtleSurface,
-                  child: Icon(LucideIcons.cloudUpload, size: 20, color: cs.primary),
+                  backgroundColor: ww.scheme.surfaceContainerHighest,
+                  child: Icon(Symbols.cloud_upload, size: 20, color: cs.primary),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),

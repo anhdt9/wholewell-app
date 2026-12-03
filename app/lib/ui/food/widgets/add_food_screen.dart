@@ -194,7 +194,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   controller: _searchCtrl,
                   onChanged: vm.search,
                   decoration: InputDecoration(
-                    prefixIcon: const Icon(LucideIcons.search),
+                    prefixIcon: const Icon(Symbols.search),
                     hintText: l10n.addFoodSearchHint,
                     suffixIcon: vm.showSpinner
                         ? const Padding(
@@ -208,7 +208,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                                     _searchCtrl.clear();
                                     unawaited(vm.refresh(''));
                                   },
-                                  icon: const Icon(LucideIcons.x),
+                                  icon: const Icon(Symbols.close),
                                 )
                               : null),
                   ),
@@ -313,12 +313,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       trailing: showMenu
           ? IconButton(
               tooltip: l10n.addFoodOptions,
-              icon: const Icon(LucideIcons.ellipsisVertical),
+              icon: const Icon(Symbols.more_vert),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 builder: (ctx) => SafeArea(
                   child: ListTile(
-                    leading: const Icon(LucideIcons.trash2),
+                    leading: const Icon(Symbols.delete),
                     title: Text(l10n.addFoodUnsave),
                     onTap: () {
                       Navigator.pop(ctx);
@@ -386,15 +386,15 @@ class _LibraryBrokenBanner extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: ww.warningContainer,
-          border: Border.all(color: ww.warningBorder),
-          borderRadius: AppRadius.cardRadius,
+          border: Border.all(color: ww.warning),
+          borderRadius: AppRadius.mediumRadius,
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ExcludeSemantics(child: Icon(LucideIcons.triangleAlert, color: ww.onWarningContainer)),
+              ExcludeSemantics(child: Icon(Symbols.warning, color: ww.onWarningContainer)),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(

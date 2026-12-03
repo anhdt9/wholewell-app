@@ -202,14 +202,17 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     );
   }
 
-  /// Xóa ngay; màn trước hiện "Đã xóa …" với Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
-  void _deleteExisting() {
+  /// Xóa ngay; xóa được thì đóng màn, màn trước hiện "Đã xóa …" kèm Hoàn tác (đặc tả ui-dong-bo).
+  Future<void> _deleteExisting() async {
+    if (_vm.delete.running || _vm.save.running) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final name = _vm.existing?.name ?? l10n.diarySupplement;
-    final pending = _vm.deleteSoon();
-    Navigator.pop(context);
-    showDeleteUndo(messenger, l10n, name, pending);
+    await _vm.delete.execute();
+    final result = _vm.delete.result;
+    if (result == null) return;
+    if (result is Ok && mounted) Navigator.pop(context);
+    showDeleteResult(messenger, l10n, name, result);
   }
 
   @override
@@ -256,9 +259,9 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
               Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(l10n.doseNoProducts)),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(LucideIcons.filePenLine),
+              leading: const Icon(Symbols.edit_document),
               title: Text(l10n.doseOneOffOption),
-              trailing: const Icon(LucideIcons.chevronRight),
+              trailing: const Icon(Symbols.chevron_right),
               onTap: vm.startOneOff,
             ),
           ],
@@ -275,7 +278,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
           if (vm.isEditing)
             IconButton(
               tooltip: l10n.deleteAction,
-              icon: Icon(LucideIcons.trash2, color: Theme.of(context).colorScheme.error),
+              icon: Icon(Symbols.delete, color: Theme.of(context).colorScheme.error),
               onPressed: _deleteExisting,
             ),
           TextButton(onPressed: saving ? null : _save, child: Text(l10n.saveAction)),
@@ -286,7 +289,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
         children: [
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(LucideIcons.clock),
+            leading: const Icon(Symbols.schedule),
             title: Text(l10n.scheduleTime),
             trailing: Text(formatMinutesHhMm(vm.minutes), style: Theme.of(context).textTheme.titleMedium),
             onTap: _pickTime,
@@ -312,7 +315,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: _addOneOffLine,
-              icon: const Icon(LucideIcons.plus),
+              icon: const Icon(Symbols.add),
               label: Text(l10n.doseAddNutrient),
             ),
           ],
@@ -398,16 +401,16 @@ class _UlPreviewBox extends StatelessWidget {
     final ww = context.wwColors;
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final red = TextStyle(color: ww.danger, fontWeight: FontWeight.w600);
+    final red = TextStyle(color: ww.scheme.error, fontWeight: FontWeight.w600);
     return SurfaceCard(
       color: ww.warningContainer,
-      borderColor: ww.warningBorder,
+      borderColor: ww.warning,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(LucideIcons.triangleAlert, size: 18, color: ww.danger),
+            child: Icon(Symbols.warning, size: 18, color: ww.scheme.error),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -489,7 +492,7 @@ class _ProductChoiceRow extends StatelessWidget {
         contentPadding: EdgeInsets.zero,
         title: Text(name),
         subtitle: Text(stock),
-        trailing: const Icon(LucideIcons.chevronRight),
+        trailing: const Icon(Symbols.chevron_right),
         onTap: onOpen,
       );
     }
@@ -504,7 +507,7 @@ class _ProductChoiceRow extends StatelessWidget {
         onPressed: busy ? null : onQuickLog,
         icon: loading
             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(LucideIcons.plus),
+            : const Icon(Symbols.add),
         label: Text(quickLogLabel),
       ),
     );

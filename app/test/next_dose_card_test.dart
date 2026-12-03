@@ -59,8 +59,8 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    expect(tester.getSize(_avatarOf(LucideIcons.pill)), tester.getSize(_avatarOf(LucideIcons.droplet)));
-    expect(tester.getSize(_avatarOf(LucideIcons.pill)).width, 40);
+    expect(tester.getSize(_avatarOf(Symbols.pill)), tester.getSize(_avatarOf(Symbols.water_drop)));
+    expect(tester.getSize(_avatarOf(Symbols.pill)).width, 40);
     final title = find.textContaining('Lần uống ');
     final name = find.text('Vitamin C 500');
     final button = find.widgetWithText(FilledButton, 'Đã uống');
@@ -90,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Đã hoàn tất các lần uống theo lịch hôm nay.'), findsOneWidget);
-    expect(tester.getSize(_avatarOf(LucideIcons.circleCheck)).width, 40);
+    expect(tester.getSize(_avatarOf(Symbols.check_circle)).width, 40);
     expect(tester.getTopLeft(find.text('Lần uống hôm nay')).dx, tester.getTopLeft(find.text('Nước uống')).dx);
     expect(tester.takeException(), isNull);
   });

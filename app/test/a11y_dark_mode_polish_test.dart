@@ -54,7 +54,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         final prevSize = tester.getSize(find.byTooltip('Ngày trước'));
-        final nextSize = tester.getSize(find.widgetWithIcon(IconButton, LucideIcons.chevronRight));
+        final nextSize = tester.getSize(find.widgetWithIcon(IconButton, Symbols.chevron_right));
         expect(prevSize.width, greaterThanOrEqualTo(40));
         expect(prevSize.height, greaterThanOrEqualTo(44));
         expect(nextSize.width, greaterThanOrEqualTo(40));
@@ -235,7 +235,7 @@ void main() {
             builder: (ctx) => FloatingActionButton(
               tooltip: 'Ghi',
               onPressed: () => unawaited(showLogSheet(ctx, day: state.viewedDay.day, isToday: true)),
-              child: const Icon(LucideIcons.plus),
+              child: const Icon(Symbols.add),
             ),
           ),
         ),

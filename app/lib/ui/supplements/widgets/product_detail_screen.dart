@@ -161,7 +161,7 @@ class ProductDetailScreen extends StatelessWidget {
                   subtitle: summary.expiredRemaining > 0
                       ? Text(l10n.stockExpired(fmt(summary.expiredRemaining), unit))
                       : Text(l10n.stockBoxesHint(detail.boxes.length)),
-                  trailing: const Icon(LucideIcons.chevronRight),
+                  trailing: const Icon(Symbols.chevron_right),
                   onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
                 ),
               ),
@@ -227,7 +227,7 @@ class ProductDetailScreen extends StatelessWidget {
                         formatMinutesHhMm(s.timeOfDay),
                       ),
                     ),
-                    trailing: const Icon(LucideIcons.chevronRight),
+                    trailing: const Icon(Symbols.chevron_right),
                     onTap: () => _openSchedule(context, s),
                   ),
               for (final n in vm.notices) ...[SafetyNote(message: n), const SizedBox(height: 8)],

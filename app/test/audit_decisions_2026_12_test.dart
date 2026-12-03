@@ -226,7 +226,7 @@ void main() {
       return state;
     }
 
-    testWidgets('vuốt món ở Nhật ký: biến mất ngay, không hỏi; Hoàn tác hiện lại; hết 3 giây thì xóa thật', (
+    testWidgets('vuốt món ở Nhật ký: xóa ngay, không hỏi; Hoàn tác trả lại; thông báo ở lại tới khi đóng', (
       tester,
     ) async {
       final state = await diaryState(tester);
@@ -234,6 +234,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Phở bò'), findsNothing);
       expect(find.text('Đã xóa Phở bò'), findsOneWidget);
+      expect(await state.todayFoods(), isEmpty, reason: 'xóa ngay trong CSDL');
       await tester.tap(find.text('Hoàn tác'));
       await tester.pumpAndSettle();
       expect(find.text('Phở bò'), findsOneWidget);
@@ -241,29 +242,27 @@ void main() {
 
       await tester.drag(find.text('Phở bò'), const Offset(-600, 0));
       await tester.pumpAndSettle();
-      expect(await state.todayFoods(), hasLength(1), reason: 'chưa xóa thật trong 3 giây');
-      await tester.pump(const Duration(seconds: 4));
+      await tester.pump(const Duration(seconds: 30));
       await tester.pumpAndSettle();
+      expect(find.text('Đã xóa Phở bò'), findsOneWidget, reason: 'có nút thì không tự đóng');
+      await tester.tap(find.descendant(of: find.byType(SnackBar), matching: find.byType(IconButton)));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
       expect(await state.todayFoods(), isEmpty);
       expect(find.text('Phở bò'), findsNothing);
     });
 
-    testWidgets('nước cũng vuốt xóa được; app vào nền thì mục đang chờ bị xóa thật', (tester) async {
+    testWidgets('nước cũng vuốt xóa được; xóa toàn bộ dữ liệu thì đóng thông báo, không còn Hoàn tác', (tester) async {
       final state = await diaryState(tester);
       await tester.drag(find.text('250 ml'), const Offset(-600, 0));
       await tester.pumpAndSettle();
       expect(find.text('Đã xóa 250 ml nước'), findsOneWidget);
-      expect(await state.todayWaters(), hasLength(1));
-
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      await tester.pumpAndSettle();
       expect(await state.todayWaters(), isEmpty);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+
+      await state.clear();
       await tester.pumpAndSettle();
+      expect(find.text('Đã xóa 250 ml nước'), findsNothing);
+      expect(find.text('Hoàn tác'), findsNothing);
     });
 
     testWidgets('mỗi dòng có thao tác trợ năng "Xóa" thay cho vuốt', (tester) async {

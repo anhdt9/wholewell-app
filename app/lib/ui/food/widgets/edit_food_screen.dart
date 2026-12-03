@@ -84,13 +84,17 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
     Navigator.of(context).pop(fb);
   }
 
-  /// Xóa ngay, không hỏi; màn trước hiện "Đã xóa …" với Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
-  void _confirmDelete() {
+  /// Xóa ngay, không hỏi; xóa được thì đóng màn, màn trước hiện "Đã xóa …" kèm Hoàn tác (đặc tả ui-dong-bo).
+  Future<void> _delete() async {
+    if (_vm.delete.running || _vm.save.running) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final pending = _vm.deleteSoon();
-    Navigator.of(context).pop();
-    showDeleteUndo(messenger, l10n, _vm.entry.name, pending);
+    final name = _vm.entry.name;
+    await _vm.delete.execute();
+    final result = _vm.delete.result;
+    if (result == null) return;
+    if (result is Ok && mounted) Navigator.of(context).pop();
+    showDeleteResult(messenger, l10n, name, result);
   }
 
   @override
@@ -157,7 +161,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
                       child: OutlinedButton(
                         onPressed: () => vm.step(-1),
                         style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                        child: Icon(LucideIcons.minus, semanticLabel: AppLocalizations.of(context).foodPortionDecrease),
+                        child: Icon(Symbols.remove, semanticLabel: AppLocalizations.of(context).foodPortionDecrease),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -177,7 +181,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
                       child: OutlinedButton(
                         onPressed: () => vm.step(1),
                         style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                        child: Icon(LucideIcons.plus, semanticLabel: AppLocalizations.of(context).foodPortionIncrease),
+                        child: Icon(Symbols.add, semanticLabel: AppLocalizations.of(context).foodPortionIncrease),
                       ),
                     ),
                   ],
@@ -240,7 +244,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
                     width: double.infinity,
                     height: 48,
                     child: TextButton(
-                      onPressed: _confirmDelete,
+                      onPressed: _delete,
                       style: TextButton.styleFrom(foregroundColor: cs.error),
                       child: Text(l10n.editDeleteFromDiary),
                     ),

@@ -88,34 +88,27 @@ void main() {
     expect(vm.doses, isEmpty);
   });
 
-  test(
-    'xóa có Hoàn tác (audit-decisions T2): ẩn ngay; Hoàn tác hiện lại; commit xóa thật; xóa lỗi thì hiện lại',
-    () async {
-      final (:vm, :journal, viewed: _) = _make();
-      final code = testPack.activities.keys.first;
-      seed(journal, doses: [dose(1), dose(2)], workouts: [workout(5, code)]);
-      vm.activate();
+  test('xóa ngay có Hoàn tác (ui-dong-bo): ẩn tức thì; Hoàn tác trả lại; xóa lỗi thì hiện lại', () async {
+    final (:vm, :journal, viewed: _) = _make();
+    final code = testPack.activities.keys.first;
+    seed(journal, doses: [dose(1), dose(2)], workouts: [workout(5, code)]);
+    vm.activate();
 
-      final first = vm.deleteEntry((kind: JournalEntryKind.dose, id: 1));
-      final second = vm.deleteEntry((kind: JournalEntryKind.dose, id: 2));
-      expect(vm.doses, isEmpty);
-      expect(journal.deletedSoon, ['dose:1', 'dose:2']);
-      expect(journal.deleted, isEmpty, reason: 'chưa xóa thật trước khi thông báo đóng');
+    final deleting = vm.deleteEntry((kind: JournalEntryKind.dose, id: 1));
+    expect(vm.doses.map((d) => d.id), [2], reason: 'ẩn trước cả khi CSDL xóa xong');
+    final undo = ((await deleting) as Ok<UndoableDelete?>).value!;
+    expect(journal.deleted, ['dose:1']);
+    expect(vm.doses.map((d) => d.id), [2]);
 
-      first.undo();
-      expect(vm.doses.map((d) => d.id), [1]);
-      expect((await second.commit()) is Ok, isTrue);
-      expect(journal.deleted, ['dose:2']);
-      expect(vm.doses.map((d) => d.id), [1]);
+    expect((await undo.undo()) is Ok, isTrue);
+    expect(journal.restored, ['dose:1']);
+    expect(vm.doses.map((d) => d.id), [1, 2]);
 
-      journal.nextDeleteError = const StorageException('đầy', full: true);
-      final failed = vm.deleteEntry((kind: JournalEntryKind.workout, id: 5));
-      expect(vm.workouts, isEmpty);
-      expect((await failed.commit()) is Err, isTrue);
-      expect(vm.workouts.single.id, 5);
-      expect(vm.failedDeletes, 1);
-    },
-  );
+    journal.nextDeleteError = const StorageException('đầy', full: true);
+    expect((await vm.deleteEntry((kind: JournalEntryKind.workout, id: 5))) is Err, isTrue);
+    expect(vm.workouts.single.id, 5);
+    expect(vm.failedDeletes, 1);
+  });
 
   test('buổi tập: tên theo gói; calo chỉ có khi đã có hồ sơ cơ thể', () {
     final code = testPack.activities.keys.first;

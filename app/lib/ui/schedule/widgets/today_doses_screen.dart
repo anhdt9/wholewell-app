@@ -56,7 +56,7 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
         builder: (context, _) {
           final vm = viewModel;
           if (!vm.loaded) return const SizedBox.shrink();
-          if (vm.schedules.isEmpty) return EmptyState(icon: LucideIcons.clock, message: l10n.todayDosesEmpty);
+          if (vm.schedules.isEmpty) return EmptyState(icon: Symbols.schedule, message: l10n.todayDosesEmpty);
           final times = vm.times;
           final now = vm.now;
           return ListView(
@@ -111,19 +111,19 @@ class _TimelineSlotGroup extends StatelessWidget {
     if (allTaken) {
       badgeBg = ww.inRange;
       badgeFg = cs.onPrimary;
-      statusIcon = LucideIcons.check;
+      statusIcon = Symbols.check;
     } else if (allHandled) {
-      badgeBg = ww.subtleSurface;
+      badgeBg = ww.scheme.surfaceContainerHighest;
       badgeFg = cs.onSurfaceVariant;
-      statusIcon = LucideIcons.minus;
+      statusIcon = Symbols.remove;
     } else if (anyActive) {
       badgeBg = cs.primaryContainer;
       badgeFg = cs.onPrimaryContainer;
-      statusIcon = LucideIcons.clock;
+      statusIcon = Symbols.schedule;
     } else {
-      badgeBg = ww.subtleSurface;
+      badgeBg = ww.scheme.surfaceContainerHighest;
       badgeFg = cs.onSurfaceVariant;
-      statusIcon = LucideIcons.circle;
+      statusIcon = Symbols.radio_button_unchecked;
     }
 
     Widget slot(double cardWidth) => IntrinsicHeight(
@@ -145,7 +145,7 @@ class _TimelineSlotGroup extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: badgeBg,
                     shape: BoxShape.circle,
-                    border: allTaken || anyActive ? null : Border.all(color: ww.outlineSubtle),
+                    border: allTaken || anyActive ? null : Border.all(color: ww.scheme.outlineVariant),
                   ),
                   child: Icon(statusIcon, size: 16, color: badgeFg),
                 ),
@@ -154,7 +154,7 @@ class _TimelineSlotGroup extends StatelessWidget {
                     child: Container(
                       width: 2,
                       margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                      color: ww.outlineSubtle,
+                      color: ww.scheme.outlineVariant,
                     ),
                   ),
               ],
@@ -173,7 +173,7 @@ class _TimelineSlotGroup extends StatelessWidget {
                     child: Column(
                       children: [
                         for (var i = 0; i < schedules.length; i++) ...[
-                          if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.5)),
+                          if (i > 0) Divider(height: 1, color: ww.scheme.outlineVariant.withValues(alpha: 0.5)),
                           _ScheduleOccurrenceTile(
                             viewModel: viewModel,
                             schedule: schedules[i],
@@ -273,19 +273,19 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
       case ScheduleWindowPhase.taken:
         final dose = _vm.doseOf(schedule);
         return ListTile(
-          leading: Icon(LucideIcons.circleCheck, color: ww.inRange),
+          leading: Icon(Symbols.check_circle, color: ww.inRange),
           title: Text('$name · $doseLabel', style: tabularNumberStyle(t.bodyLarge)),
           subtitle: Text(
             dose == null ? l10n.doseTaken : l10n.doseTakenAt(formatMinutesHhMm(dose.at.hour * 60 + dose.at.minute)),
             style: tabularNumberStyle(t.bodySmall),
           ),
-          trailing: dose == null ? null : const Icon(LucideIcons.chevronRight),
+          trailing: dose == null ? null : const Icon(Symbols.chevron_right),
           onTap: dose == null ? null : () => context.pushOnce<void>(AppRoutes.logSupplement, extra: dose),
         );
 
       case ScheduleWindowPhase.skipped:
         return ListTile(
-          leading: Icon(LucideIcons.circleMinus, color: cs.onSurfaceVariant),
+          leading: Icon(Symbols.do_not_disturb_on, color: cs.onSurfaceVariant),
           title: Text('$name · $doseLabel', style: tabularNumberStyle(t.bodyLarge)),
           subtitle: Text(l10n.doseSkipped),
           trailing: TextButton(
