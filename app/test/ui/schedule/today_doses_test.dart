@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -183,6 +184,15 @@ void main() {
     await tester.tap(find.text('Uống sớm?'));
     await tester.pumpAndSettle();
     expect(find.text('Ghi cho lần 21:00 theo lịch hay lần uống thêm?'), findsOneWidget);
+    expect(find.text('Uống sớm'), findsOneWidget);
+    // Đóng bảng thì không ghi.
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Lần uống thêm'), findsNothing);
+    expect(f.doses.calls, isEmpty);
+
+    await tester.tap(find.text('Uống sớm?'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Lần uống thêm'));
     await tester.pumpAndSettle();
     expect(f.doses.calls, ['take:3:$_today:08:30:extra:ask']);
@@ -254,6 +264,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Đến giờ uống · 08:00'), findsOneWidget);
     expect(find.text('Ghi đã chọn (2)'), findsOneWidget);
+    // Màn thử thấp: danh sách cuộn trong bảng, nút ghim đáy.
+    await tester.ensureVisible(find.text('Vitamin C'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Vitamin C'));
     await tester.pumpAndSettle();
     expect(find.text('Ghi đã chọn (1)'), findsOneWidget);
@@ -370,14 +383,15 @@ void main() {
       expect(tester.takeException(), isNull);
       final name = find.textContaining('Viên tổng hợp');
       expect(name, findsOneWidget);
-      // Tên dài không đủ 2 dòng cạnh nút: nút xuống dưới tên, tên dùng hết bề rộng thẻ.
-      final card = find.ancestor(of: name, matching: find.byType(Card));
-      final buttons = find.descendant(of: card, matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      // Nút luôn nằm dưới tên; tên dùng hết bề rộng dòng.
+      final tile = find.ancestor(of: name, matching: find.byType(ListTile));
+      final buttons = find.descendant(of: tile, matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
       expect(buttons, findsNWidgets(2));
       for (final b in buttons.evaluate()) {
         expect(tester.getTopLeft(find.byWidget(b.widget)).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
       }
-      expect(tester.getSize(name).width, greaterThan(tester.getSize(card).width - 2 * 16 - 40));
+      final box = tester.renderObject<RenderParagraph>(name);
+      expect(box.constraints.maxWidth, greaterThanOrEqualTo(tester.getSize(tile).width - 16 - 24 - 40));
     });
   });
 }

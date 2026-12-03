@@ -2041,6 +2041,12 @@ abstract class AppLocalizations {
   /// **'Uống sớm?'**
   String get doseEarly;
 
+  /// Tiêu đề bảng đáy hỏi uống sớm là lần theo lịch hay lần uống thêm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống sớm'**
+  String get doseEarlyTitle;
+
   /// Lần uống sớm: hỏi.
   ///
   /// In vi, this message translates to:
@@ -2098,7 +2104,7 @@ abstract class AppLocalizations {
   /// Sheet Đến giờ uống: nhãn giờ.
   ///
   /// In vi, this message translates to:
-  /// **'Giờ uống: '**
+  /// **'Giờ uống'**
   String get reminderTimeLabel;
 
   /// Sheet Đến giờ uống: nút ghi.

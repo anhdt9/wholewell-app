@@ -339,6 +339,23 @@ class _DelayedProgressState extends State<DelayedProgress> {
       : const SizedBox.shrink();
 }
 
+/// Nhãn nút đang xử lý: giữ nguyên bề rộng, thay chữ bằng [ButtonSpinner].
+class BusyLabel extends StatelessWidget {
+  const BusyLabel(this.label, {super.key, required this.busy});
+
+  final String label;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.center,
+    children: [
+      Visibility(visible: !busy, maintainSize: true, maintainAnimation: true, maintainState: true, child: Text(label)),
+      if (busy) ButtonSpinner(semanticsLabel: label),
+    ],
+  );
+}
+
 /// Vòng quay nhỏ trong nút (hoặc đuôi dòng) đang xử lý, cùng màu chữ nút.
 class ButtonSpinner extends StatelessWidget {
   const ButtonSpinner({super.key, this.semanticsLabel});

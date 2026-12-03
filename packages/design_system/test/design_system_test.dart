@@ -238,6 +238,37 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Đã hiểu'), findsNothing);
     });
+
+    testWidgets('màn thấp (xoay ngang), chữ 200%: mở hết chỗ, nút ghim bấm được, không tràn', (tester) async {
+      _phone(tester, const Size(740, 360));
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      var pressed = 0;
+      await _pumpHome(
+        tester,
+        (context) => TextButton(
+          onPressed: () => showDsBottomSheet<void>(
+            context: context,
+            header: (_) => const Text('Đến giờ uống · 20:00'),
+            builder: (_) =>
+                Column(children: [for (var i = 0; i < 6; i++) SizedBox(height: 56, child: Text('Dòng $i'))]),
+            actions: (_) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FilledButton(onPressed: () => pressed++, child: const Text('Ghi')),
+                TextButton(onPressed: () {}, child: const Text('Để sau')),
+              ],
+            ),
+          ),
+          child: const Text('Mở'),
+        ),
+      );
+      await tester.tap(find.text('Mở'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Ghi'));
+      expect(pressed, 1);
+    });
   });
 
   testWidgets('chọn ngày toàn màn hình: chọn trên lịch hoặc gõ rồi Lưu; ✕ trả null', (tester) async {

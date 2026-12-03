@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 /// Mở bảng đáy modal theo Material 3: cao theo nội dung, lúc mở tối đa nửa màn; cuộn nội dung dài, kéo hay chạm tay kéo
-/// thì mở hết màn (khi đó có ✕). Nội dung cuộn trong bảng; [header] ghim trên, [actions] ghim ở đáy bảng. Bàn phím mở
-/// thì bảng nằm trên bàn phím.
+/// thì mở hết màn (khi đó có ✕). Nội dung cuộn trong bảng; [header] ghim trên (màn thấp thì cuộn cùng nội dung),
+/// [actions] ghim ở đáy bảng. Màn thấp (xoay ngang) hoặc bàn phím mở thì bảng mở hết chỗ còn lại, trên bàn phím.
 Future<T?> showDsBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -43,6 +43,12 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
     super.dispose();
   }
 
+  /// Màn thấp hơn mức này (xoay ngang) thì mở hết chỗ ngay: nửa màn không đủ cho tay kéo và nút ghim.
+  static const _shortScreen = 480.0;
+
+  /// Bảng thấp hơn mức này thì tiêu đề cuộn cùng nội dung, nhường chỗ cho nội dung.
+  static const _pinHeaderFrom = 400.0;
+
   bool get _overflows => _scroll.hasClients && _scroll.position.maxScrollExtent > 0;
 
   void _expand() {
@@ -71,9 +77,10 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
     final available = media.size.height - media.padding.top - keyboard;
-    final cap = _full || keyboard > 0 ? available : available * 0.5;
+    final cap = _full || keyboard > 0 || available < _shortScreen ? available : available * 0.5;
     final header = widget.header;
     final actions = widget.actions;
+    final pinHeader = header != null && cap >= _pinHeaderFrom;
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
       child: ConstrainedBox(
@@ -97,7 +104,7 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
                     ),
                   ),
                 ),
-              if (header != null) Builder(builder: header),
+              if (pinHeader) Builder(builder: header),
               Flexible(
                 fit: _full ? FlexFit.tight : FlexFit.loose,
                 child: NotificationListener<UserScrollNotification>(
@@ -107,15 +114,28 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
                   },
                   child: SingleChildScrollView(
                     controller: _scroll,
-                    padding: widget.padding,
-                    child: Builder(builder: widget.builder),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (header != null && !pinHeader) Builder(builder: header),
+                        Padding(
+                          padding: widget.padding,
+                          child: Builder(builder: widget.builder),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
+              // Nút ghim đáy; cao quá thì tự cuộn, không đẩy tràn bảng.
               if (actions != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
-                  child: Builder(builder: actions),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: cap * 0.6),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
+                    child: Builder(builder: actions),
+                  ),
                 ),
             ],
           ),

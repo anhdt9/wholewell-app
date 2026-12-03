@@ -1605,6 +1605,10 @@
   "@doseEarly": {
     "description": "Lần uống: nút khi còn sớm."
   },
+  "doseEarlyTitle": "Uống sớm",
+  "@doseEarlyTitle": {
+    "description": "Tiêu đề bảng đáy hỏi uống sớm là lần theo lịch hay lần uống thêm."
+  },
   "doseEarlyQuestion": "Ghi cho lần {time} theo lịch hay lần uống thêm?",
   "@doseEarlyQuestion": {
     "description": "Lần uống sớm: hỏi.",
@@ -1656,7 +1660,7 @@
   "@reminderUnitFallback": {
     "description": "Sheet Đến giờ uống: đơn vị khi sản phẩm không còn."
   },
-  "reminderTimeLabel": "Giờ uống: ",
+  "reminderTimeLabel": "Giờ uống",
   "@reminderTimeLabel": {
     "description": "Sheet Đến giờ uống: nhãn giờ."
   },

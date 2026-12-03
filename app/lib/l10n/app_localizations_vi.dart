@@ -1095,6 +1095,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseEarly => 'Uống sớm?';
 
   @override
+  String get doseEarlyTitle => 'Uống sớm';
+
+  @override
   String doseEarlyQuestion(String time) {
     return 'Ghi cho lần $time theo lịch hay lần uống thêm?';
   }
@@ -1129,7 +1132,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reminderUnitFallback => 'đơn vị';
 
   @override
-  String get reminderTimeLabel => 'Giờ uống: ';
+  String get reminderTimeLabel => 'Giờ uống';
 
   @override
   String reminderLogSelected(int count) {
