@@ -2961,6 +2961,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String feedbackStillOverMany(String names) {
+    return 'Vẫn vượt giới hạn $names';
+  }
+
+  @override
   String feedbackStillOver(String name) {
     return 'Đã vượt giới hạn $name';
   }

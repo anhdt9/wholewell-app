@@ -176,7 +176,7 @@ void main() {
         await tester.tap(take);
         await tester.pumpAndSettle();
         expect((await state.dayData()).doses, isEmpty);
-        expect(find.widgetWithText(OutlinedButton, 'Đánh dấu'), findsOneWidget);
+        expect(find.widgetWithText(TextButton, 'Đánh dấu'), findsOneWidget);
 
         // Lùi về 08:40 (trong khung): thẻ tự đổi khi app trở lại, ghi đúng 08:40.
         now = DateTime(2026, 11, 29, 8, 40);

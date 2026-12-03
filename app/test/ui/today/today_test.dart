@@ -257,12 +257,9 @@ void main() {
       reason: 'thẻ Nước ở trên thẻ Năng lượng',
     );
     expect(
-      find.descendant(
-        of: find.ancestor(of: find.text('Vitamin A'), matching: find.byType(SurfaceCard)).first,
-        matching: find.byType(Divider),
-      ),
+      find.ancestor(of: find.text('Vitamin A'), matching: find.byType(Card)),
       findsNothing,
-      reason: 'danh sách vi chất không có đường kẻ',
+      reason: 'danh sách vi chất trải hết bề ngang, không bọc thẻ',
     );
   });
 
@@ -296,7 +293,7 @@ void main() {
     final vm = testTodayViewModel(app);
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
 
-    final banner = find.ancestor(of: find.text('Vượt giới hạn an toàn'), matching: find.byType(SurfaceCard)).first;
+    final banner = find.ancestor(of: find.text('Vượt giới hạn an toàn'), matching: find.byType(NoticeCard)).first;
     Finder inBanner(Finder f) => find.descendant(of: banner, matching: f);
     expect(inBanner(find.text('Kẽm')), findsOneWidget);
     expect(inBanner(find.text('80 mg')), findsOneWidget);
@@ -305,15 +302,14 @@ void main() {
     expect(inBanner(find.textContaining('tính mọi nguồn')), findsNothing);
     final context = tester.element(banner);
     final ww = context.wwColors;
-    expect(tester.widget<SurfaceCard>(banner).color, ww.warningContainer, reason: 'nền hổ phách');
-    expect(tester.widget<SurfaceCard>(banner).borderColor, ww.warning, reason: 'viền hổ phách');
+    expect(tester.widget<NoticeCard>(banner).tone, NoticeTone.warning, reason: 'nền hổ phách');
     expect(tester.widget<Text>(inBanner(find.text('80 mg'))).style?.color, ww.scheme.error, reason: 'lượng màu đỏ');
     final footer = tester.widget<Text>(inBanner(find.textContaining('Xem lại liều bổ sung')));
-    expect(footer.style?.color, Theme.of(context).colorScheme.onSurfaceVariant, reason: 'lời khuyên màu xám');
+    expect(footer.style?.color, ww.onWarningContainer, reason: 'lời khuyên màu chữ trên nền cảnh báo');
     expect(inBanner(find.text('Xem chi tiết')), findsOneWidget);
 
     // Lọc "Vượt giới hạn an toàn" (mục 8): chỉ còn sắt, kẽm.
-    final chip = find.widgetWithText(ChoiceChip, 'Vượt giới hạn an toàn');
+    final chip = find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn');
     await tester.ensureVisible(chip);
     await tester.tap(chip);
     await tester.pumpAndSettle();
@@ -321,7 +317,7 @@ void main() {
     expect(inBanner(find.text('Kẽm')), findsOneWidget);
     expect(find.text('Kẽm'), findsNWidgets(2), reason: 'thẻ và dòng trong danh sách');
     expect(find.text('Vitamin A'), findsNothing);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Tất cả'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Tất cả'));
     await tester.pumpAndSettle();
     expect(find.text('Vitamin A'), findsOneWidget);
 

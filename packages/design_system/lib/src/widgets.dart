@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,8 @@ enum NoticeTone {
   };
 }
 
+const double _noticeIconSize = 20;
+
 /// Thẻ lưu ý, cảnh báo, lỗi: thẻ tô (filled card) có biểu tượng đầu, tiêu đề, nội dung và nút chữ.
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
@@ -46,9 +49,13 @@ class NoticeCard extends StatelessWidget {
     this.actions = const [],
     this.onTap,
     this.margin = EdgeInsets.zero,
+    this.accentColor,
   });
 
   final NoticeTone tone;
+
+  /// Màu biểu tượng và tiêu đề khi cần nhấn (vd. màu lỗi cho vượt giới hạn trên nền cảnh báo); mặc định theo nền.
+  final Color? accentColor;
 
   /// Biểu tượng đầu thẻ; mặc định theo [tone].
   final IconData? icon;
@@ -68,6 +75,11 @@ class NoticeCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final colors = noticeColors(context, tone);
     final fg = colors.onContainer;
+    final accent = accentColor ?? fg;
+    // Biểu tượng nằm giữa dòng chữ đầu, kể cả chữ lớn.
+    final firstLine = title != null ? t.titleSmall : t.bodyMedium;
+    final lineHeight = MediaQuery.textScalerOf(context).scale(firstLine?.fontSize ?? 14) * (firstLine?.height ?? 1.43);
+    final iconTop = math.max<double>(0, (lineHeight - _noticeIconSize) / 2);
     final content = Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -81,16 +93,19 @@ class NoticeCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ExcludeSemantics(
-                child: Icon(
-                  icon ??
-                      switch (tone) {
-                        NoticeTone.info => Symbols.info,
-                        NoticeTone.warning => Symbols.warning,
-                        NoticeTone.error => Symbols.error,
-                      },
-                  size: 20,
-                  color: fg,
+              Padding(
+                padding: EdgeInsets.only(top: iconTop),
+                child: ExcludeSemantics(
+                  child: Icon(
+                    icon ??
+                        switch (tone) {
+                          NoticeTone.info => Symbols.info,
+                          NoticeTone.warning => Symbols.warning,
+                          NoticeTone.error => Symbols.error,
+                        },
+                    size: _noticeIconSize,
+                    color: accent,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -100,7 +115,7 @@ class NoticeCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (title != null) Text(title!, style: t.titleSmall?.copyWith(color: fg)),
+                      if (title != null) Text(title!, style: t.titleSmall?.copyWith(color: accent)),
                       if (title != null && (message != null || children.isNotEmpty))
                         const SizedBox(height: AppSpacing.xs),
                       if (message != null) Text(message!),

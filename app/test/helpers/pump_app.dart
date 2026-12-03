@@ -202,9 +202,12 @@ Future<void> pumpScreen(WidgetTester tester, Widget home, {bool settle = true}) 
 Future<void> pumpWholeWellApp(WidgetTester tester, AppBootstrap state, {double? textScale}) => tester.pumpWidget(
   textScale == null
       ? WholeWellApp(app: state)
-      : MediaQuery(
-          data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
-          child: WholeWellApp(app: state),
+      // Giữ kích thước màn thật; chỉ đổi cỡ chữ (bảng đáy cao theo nửa màn).
+      : Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: WholeWellApp(app: state),
+          ),
         ),
 );
 

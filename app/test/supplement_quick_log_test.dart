@@ -65,7 +65,7 @@ Future<void> _openChooser(WidgetTester tester) async {
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
-  testWidgets('3 lần chạm: 1 khẩu phần, giờ hiện tại, cùng dòng chất như màn nhập; thông báo có Sửa và Hoàn tác', (
+  testWidgets('3 lần chạm: 1 khẩu phần, giờ hiện tại, cùng dòng chất như màn nhập; thông báo một nút Hoàn tác', (
     tester,
   ) async {
     final state = await _state(pack);
@@ -95,17 +95,13 @@ void main() {
 
     final snack = find.byType(SnackBar);
     expect(snack, findsOneWidget);
-    expect(find.descendant(of: snack, matching: find.text('Sửa')), findsOneWidget);
     expect(find.descendant(of: snack, matching: find.text('Hoàn tác')), findsOneWidget);
-    expect(tester.getSize(find.widgetWithText(TextButton, 'Sửa')).height, greaterThanOrEqualTo(48));
-
-    // "Sửa" mở màn Sửa lần uống của đúng lần vừa ghi.
-    await tester.tap(find.text('Sửa'));
-    await tester.pumpAndSettle();
-    expect(find.text('Sửa lần uống'), findsOneWidget);
-    String two(int v) => v.toString().padLeft(2, '0');
-    expect(find.text('${two(dose.at.hour)}:${two(dose.at.minute)}'), findsOneWidget);
-    expect(tester.widget<TextField>(find.byType(TextField).first).controller?.text, '1');
+    expect(
+      find.descendant(of: snack, matching: find.byType(SnackBarAction)),
+      findsOneWidget,
+      reason: 'một nút (C1)',
+    );
+    expect(find.descendant(of: snack, matching: find.text('Sửa')), findsNothing);
   });
 
   testWidgets('Hoàn tác trên thông báo nhỏ xóa lần uống và trả lại kho', (tester) async {

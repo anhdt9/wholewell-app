@@ -45,12 +45,12 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    final card = find.ancestor(of: find.text('Đã uống 3.000 ml'), matching: find.byType(SurfaceCard));
+    final card = find.ancestor(of: find.text('Đã uống 3.000 ml'), matching: find.byType(Card));
     expect(card, findsOneWidget);
     expect(find.descendant(of: card, matching: find.byType(LinearProgressIndicator)), findsNothing);
     expect(find.descendant(of: card, matching: find.byType(TwoSegmentProgressBar)), findsNothing);
     expect(find.descendant(of: card, matching: find.textContaining('%')), findsNothing);
-    expect(tester.widget<SurfaceCard>(card).color, isNull, reason: 'không đổi nền thẻ');
+    expect(tester.widget<Card>(card).color, isNull, reason: 'không đổi nền thẻ');
     expect(find.descendant(of: card, matching: find.textContaining('Tham chiếu tổng nước: 2,7')), findsOneWidget);
 
     await state.setDay(clock.now().subtract(const Duration(days: 3)));
@@ -70,7 +70,7 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    Rect cardOf(Finder f) => tester.getRect(find.ancestor(of: f, matching: find.byType(SurfaceCard)).first);
+    Rect cardOf(Finder f) => tester.getRect(find.ancestor(of: f, matching: find.byType(Card)).first);
     final title = find.text('Nước uống');
     final icon = find.byIcon(Symbols.water_drop);
     final todayCard = cardOf(title);

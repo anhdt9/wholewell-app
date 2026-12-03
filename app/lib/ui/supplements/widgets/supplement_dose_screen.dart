@@ -198,7 +198,6 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
               if (dose != null) unawaited(router.push<void>(AppRoutes.logSupplement, extra: dose));
             },
       onAddBox: router == null ? null : () => unawaited(router.push<void>(AppRoutes.productBoxes(productId))),
-      editBesideUndo: true,
     );
   }
 

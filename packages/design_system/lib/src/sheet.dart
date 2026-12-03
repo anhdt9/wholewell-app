@@ -5,11 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 /// Mở bảng đáy modal theo Material 3: cao theo nội dung, lúc mở tối đa nửa màn; cuộn nội dung dài, kéo hay chạm tay kéo
-/// thì mở hết màn (khi đó có ✕). Nội dung cuộn trong bảng; [actions] ghim ở đáy bảng. Bàn phím mở thì bảng nằm trên
-/// bàn phím.
+/// thì mở hết màn (khi đó có ✕). Nội dung cuộn trong bảng; [header] ghim trên, [actions] ghim ở đáy bảng. Bàn phím mở
+/// thì bảng nằm trên bàn phím.
 Future<T?> showDsBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  WidgetBuilder? header,
   WidgetBuilder? actions,
   EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
 }) => showModalBottomSheet<T>(
@@ -17,13 +18,14 @@ Future<T?> showDsBottomSheet<T>({
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: false,
-  builder: (context) => _AdaptiveSheet(builder: builder, actions: actions, padding: padding),
+  builder: (context) => _AdaptiveSheet(builder: builder, header: header, actions: actions, padding: padding),
 );
 
 class _AdaptiveSheet extends StatefulWidget {
-  const _AdaptiveSheet({required this.builder, required this.actions, required this.padding});
+  const _AdaptiveSheet({required this.builder, required this.header, required this.actions, required this.padding});
 
   final WidgetBuilder builder;
+  final WidgetBuilder? header;
   final WidgetBuilder? actions;
   final EdgeInsetsGeometry padding;
 
@@ -70,6 +72,7 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
     final keyboard = media.viewInsets.bottom;
     final available = media.size.height - media.padding.top - keyboard;
     final cap = _full || keyboard > 0 ? available : available * 0.5;
+    final header = widget.header;
     final actions = widget.actions;
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
@@ -94,6 +97,7 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
                     ),
                   ),
                 ),
+              if (header != null) Builder(builder: header),
               Flexible(
                 fit: _full ? FlexFit.tight : FlexFit.loose,
                 child: NotificationListener<UserScrollNotification>(

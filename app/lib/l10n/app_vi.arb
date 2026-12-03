@@ -4691,6 +4691,15 @@
       }
     }
   },
+  "feedbackStillOverMany": "Vẫn vượt giới hạn {names}",
+  "@feedbackStillOverMany": {
+    "description": "Sau khi ghi: nhiều chất vẫn vượt giới hạn, gộp một câu.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "feedbackStillOver": "Đã vượt giới hạn {name}",
   "@feedbackStillOver": {
     "description": "Sau khi ghi lần uống: chất đã vượt giới hạn trong ngày.",

@@ -79,7 +79,7 @@ Future<ExpiredBoxChoice?> _askExpired(BuildContext context, AppLocalizations l10
     content: Text(l10n.doseExpiredBody),
     actions: [
       TextButton(onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.skip), child: Text(l10n.doseExpiredSkip)),
-      FilledButton(onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.deduct), child: Text(l10n.doseExpiredDeduct)),
+      TextButton(onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.deduct), child: Text(l10n.doseExpiredDeduct)),
     ],
   ),
 );

@@ -5170,6 +5170,12 @@ abstract class AppLocalizations {
   /// **'{name} vẫn vượt giới hạn: {amount} {unit}'**
   String feedbackStillOverAmount(String name, String amount, String unit);
 
+  /// Sau khi ghi: nhiều chất vẫn vượt giới hạn, gộp một câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn vượt giới hạn {names}'**
+  String feedbackStillOverMany(String names);
+
   /// Sau khi ghi lần uống: chất đã vượt giới hạn trong ngày.
   ///
   /// In vi, this message translates to:
