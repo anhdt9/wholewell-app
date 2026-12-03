@@ -552,3 +552,14 @@ Future<void> expectA11yGuidelines(WidgetTester tester) async {
 /// Bấm nút quay lại trên thanh tiêu đề (thay `tester.pageBack()`: hàm đó tìm chữ "Back" tiếng Anh, còn app dùng
 /// `locale: vi` từ PR 5c nên chữ gợi ý là "Quay lại").
 Future<void> pageBack(WidgetTester tester) => tester.tap(find.byTooltip('Quay lại').last);
+
+/// Chạm ô tìm để mở màn tìm toàn màn hình rồi gõ [query]; đợi kết quả.
+Future<void> searchFor(WidgetTester tester, String query) async {
+  if (find.byType(SearchBar).hitTestable().evaluate().isNotEmpty) {
+    await tester.tap(find.byType(SearchBar).hitTestable().first);
+    await tester.pumpAndSettle();
+  }
+  await tester.enterText(find.byType(TextField).last, query);
+  await tester.pump(const Duration(milliseconds: 250));
+  await tester.pumpAndSettle();
+}

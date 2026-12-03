@@ -977,7 +977,7 @@
   "@addFoodByLabel": {
     "description": "Ghi món: nút nhập theo nhãn."
   },
-  "addFoodSearchHint": "Tìm món...",
+  "addFoodSearchHint": "Tìm món",
   "@addFoodSearchHint": {
     "description": "Ghi món: ô tìm."
   },

@@ -702,7 +702,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addFoodByLabel => 'Nhập theo nhãn';
 
   @override
-  String get addFoodSearchHint => 'Tìm món...';
+  String get addFoodSearchHint => 'Tìm món';
 
   @override
   String get addFoodClearSearch => 'Xóa tìm kiếm';

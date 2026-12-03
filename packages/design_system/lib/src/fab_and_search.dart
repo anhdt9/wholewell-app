@@ -77,10 +77,14 @@ class SearchViewBar extends StatelessWidget {
   Widget build(BuildContext context) => SearchAnchor(
     searchController: controller,
     isFullScreen: true,
+    // Thanh tìm tự nhận chạm; không bọc thêm vùng chạm không tên.
+    enableTapHandling: false,
     viewHintText: hint,
     viewOnChanged: onQueryChanged,
     viewOnOpen: onOpen,
     viewOnClose: onClose,
+    // Nút quay lại mặc định của màn tìm thu vùng chạm còn 40 dp.
+    viewLeading: const BackButton(),
     viewTrailing: [
       ValueListenableBuilder<TextEditingValue>(
         valueListenable: controller,
@@ -96,12 +100,25 @@ class SearchViewBar extends StatelessWidget {
               ),
       ),
     ],
-    builder: (context, c) => SearchBar(
-      controller: c,
-      hintText: hint,
-      leading: const Icon(Symbols.search),
-      onTap: c.openView,
-      onChanged: (_) => c.openView(),
+    // Thanh tìm chỉ mở màn tìm: trình đọc màn hình đọc như một nút có tên.
+    builder: (context, c) => ValueListenableBuilder<TextEditingValue>(
+      valueListenable: c,
+      builder: (context, value, _) => Semantics(
+        button: true,
+        label: value.text.isEmpty ? hint : '$hint: ${value.text}',
+        onTap: c.openView,
+        excludeSemantics: true,
+        child: SearchBar(
+          controller: c,
+          hintText: hint,
+          leading: const Icon(Symbols.search),
+          onTap: c.openView,
+          onChanged: (text) {
+            c.openView();
+            onQueryChanged(text);
+          },
+        ),
+      ),
     ),
     suggestionsBuilder: (_, _) => const [],
     viewBuilder: (_) => Builder(builder: results),

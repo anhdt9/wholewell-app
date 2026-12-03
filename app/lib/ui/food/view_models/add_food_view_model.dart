@@ -169,6 +169,12 @@ class AddFoodViewModel extends ChangeNotifier {
     if (wasSearching != _query.isNotEmpty) notifyListeners();
   }
 
+  /// Đóng màn tìm: bỏ lần tìm đang đợi, về món gần đây và món đã lưu.
+  Future<void> clearSearch() {
+    _debounce?.cancel();
+    return refresh('');
+  }
+
   /// Tải lại theo [query]: trống thì món gần đây và món đã lưu; có chữ thì món đã lưu và thư viện.
   Future<void> refresh(String query) async {
     _query = query.trim();

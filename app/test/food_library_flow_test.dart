@@ -230,9 +230,7 @@ void main() {
 
       await pumpApp(tester, state, AddFoodScreen(viewModel: testAddFoodViewModel(state)));
 
-      await tester.enterText(find.byType(TextField), 'pho bo');
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.pumpAndSettle();
+      await searchFor(tester, 'pho bo');
 
       expect(find.text('Phở bò'), findsOneWidget);
       expect(find.text('ước tính'), findsOneWidget);
@@ -244,7 +242,10 @@ void main() {
       expect(find.byType(FoodPortionScreen), findsOneWidget);
       expect(find.textContaining('kcal'), findsNothing);
 
-      // Quay lại và thử trạng thái thư viện hỏng
+      // Quay lại màn tìm còn kết quả; quay lại nữa về Ghi món, thử trạng thái thư viện hỏng.
+      await pageBack(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Phở bò'), findsOneWidget);
       await pageBack(tester);
       await tester.pumpAndSettle();
       state.setFoodLibrary(repository: null, broken: true);

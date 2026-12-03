@@ -1,4 +1,5 @@
-/// Màn Ghi món: chọn bữa, món gần đây, món đã lưu, tìm kiếm FTS5 và chuyển sang Nhập theo nhãn (route `/add-food`).
+/// Màn Ghi món: chọn bữa, món gần đây, món đã lưu, tìm trong thư viện (màn tìm toàn màn hình) và chuyển sang Nhập theo
+/// nhãn (route `/add-food`).
 library;
 
 import 'dart:async';
@@ -28,7 +29,10 @@ class AddFoodScreen extends StatefulWidget {
 }
 
 class _AddFoodScreenState extends State<AddFoodScreen> {
-  final _searchCtrl = TextEditingController();
+  final _search = SearchController();
+
+  /// Route của màn tìm, ghi lại khi dựng thân màn tìm.
+  Route<Object?>? _searchRoute;
 
   /// Món gần đây đang ghi: mọi dòng tắt, dòng này có vòng xoay (rà soát 03/12, T4).
   int? _loggingRecentId;
@@ -44,7 +48,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   @override
   void dispose() {
     _vm.archiveCustom.removeListener(_onWriteResult);
-    _searchCtrl.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -53,6 +57,23 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     if (!_vm.archiveCustom.error || !mounted) return;
     _vm.archiveCustom.clearResult();
     AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
+  }
+
+  /// Đóng màn tìm nếu đang mở (để thấy báo lỗi trên màn này).
+  void _closeSearch() {
+    if (_search.isOpen) _search.closeView(null);
+  }
+
+  /// Ghi xong, sắp đóng màn Ghi món: gỡ màn tìm ngay (đóng có hoạt ảnh thì màn tìm còn dựng sau khi màn này đã hủy).
+  void _dropSearch() {
+    final route = _searchRoute;
+    if (route != null && route.isActive) route.navigator?.removeRoute(route);
+    _searchRoute = null;
+  }
+
+  void _onSearchClosed() {
+    _search.clear();
+    unawaited(_vm.clearSearch());
   }
 
   Future<void> _finishWithFeedback(FoodLogFeedback fb) async {
@@ -94,6 +115,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   Future<void> _tapRecent(FoodEntry e) async {
     if (_loggingRecentId != null) return;
+    _dropSearch();
     setState(() => _loggingRecentId = e.id);
     final failedText = AppLocalizations.of(context).saveFailedSnack;
     try {
@@ -118,6 +140,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       _ => null,
     };
     if (detail == null) {
+      _closeSearch();
       AppFeedback.showSnack(context, l10n.addFoodReadFailed);
       return;
     }
@@ -128,7 +151,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     await _openPortion(_vm.createCustomPortion(c));
   }
 
-  /// Màn Chọn khẩu phần dùng ViewModel riêng, hủy khi màn đóng.
+  /// Màn Chọn khẩu phần dùng ViewModel riêng, hủy khi màn đóng. Mở trên màn tìm (nếu đang mở): quay lại thì còn kết
+  /// quả, ghi xong thì đóng cả màn tìm.
   Future<void> _openPortion(FoodPortionViewModel portionVm) async {
     final FoodLogFeedback? fb;
     try {
@@ -137,11 +161,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     } finally {
       portionVm.dispose();
     }
-    if (fb != null) await _finishWithFeedback(fb);
+    if (fb == null || !mounted) return;
+    _dropSearch();
+    await _finishWithFeedback(fb);
   }
 
   Future<void> _openLabelScreen() async {
-    final q = _searchCtrl.text.trim();
+    final q = _search.text.trim();
     final labelVm = _vm.createLabelFood(q.isEmpty ? null : q);
     final FoodLogFeedback? fb;
     try {
@@ -150,7 +176,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     } finally {
       labelVm.dispose();
     }
-    if (fb != null) await _finishWithFeedback(fb);
+    if (fb == null || !mounted) return;
+    _dropSearch();
+    await _finishWithFeedback(fb);
   }
 
   Future<void> _confirmArchiveCustom(CustomFood c) async {
@@ -170,108 +198,115 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
-    final t = Theme.of(context).textTheme;
     final title = vm.isToday ? l10n.addFoodTitle : l10n.addFoodTitleDay(vm.day.day, vm.day.month);
-
-    final query = _searchCtrl.text.trim();
-    final isSearching = query.isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Gutter(
+            top: AppSpacing.sm,
+            child: MealChips(selected: vm.meal, settings: vm.dayTimes, alwaysInclude: vm.meal, onSelected: vm.setMeal),
+          ),
+          if (vm.libraryBroken) _libraryBrokenNotice(l10n),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Column(
-              children: [
-                SegmentedButton<Meal>(
-                  segments: enabledMealSegments(AppLocalizations.of(context), vm.dayTimes, alwaysInclude: vm.meal),
-                  selected: {vm.meal},
-                  onSelectionChanged: (s) => vm.setMeal(s.first),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _searchCtrl,
-                  onChanged: vm.search,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Symbols.search),
-                    hintText: l10n.addFoodSearchHint,
-                    suffixIcon: vm.showSpinner
-                        ? const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-                          )
-                        : (isSearching
-                              ? IconButton(
-                                  tooltip: l10n.addFoodClearSearch,
-                                  onPressed: () {
-                                    _searchCtrl.clear();
-                                    unawaited(vm.refresh(''));
-                                  },
-                                  icon: const Icon(Symbols.close),
-                                )
-                              : null),
-                  ),
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+            child: SearchViewBar(
+              controller: _search,
+              hint: l10n.addFoodSearchHint,
+              clearTooltip: l10n.addFoodClearSearch,
+              onQueryChanged: vm.search,
+              onClose: _onSearchClosed,
+              results: _searchResults,
             ),
           ),
           Expanded(
-            // Dựng theo dòng đang hiện: kết quả tìm tới 50 dòng, dựng hết mỗi lần kết quả về làm trễ khung hình.
             child: _LazyList(
               rows: [
-                if (!isSearching) ...[
-                  if (vm.recentsLoaded && vm.recents.isEmpty && vm.customs.isEmpty)
-                    () =>
-                        Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: Text(l10n.addFoodEmptyHint)),
-                  if (vm.recents.isNotEmpty) ...[
-                    () => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text(l10n.addFoodRecent, style: t.titleSmall),
-                    ),
-                    for (final r in vm.recents) () => _buildRecentTile(l10n, r),
-                  ],
-                  if (vm.customs.isNotEmpty) ...[
-                    () => Padding(
-                      padding: const EdgeInsets.only(top: 12, bottom: 8),
-                      child: Text(l10n.addFoodSavedFoods, style: t.titleSmall),
-                    ),
-                    for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: true),
-                  ],
-                ] else ...[
-                  for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: false),
-                  // Thư viện món hỏng: món gần đây, món tự tạo, Nhập theo nhãn vẫn dùng được; chỗ kết quả thư viện là
-                  // dải báo lỗi (đặc tả audit-ux-2026-12, mục D).
-                  if (vm.libraryBroken)
-                    () => _LibraryBrokenBanner(text: l10n.addFoodLibraryBroken)
-                  else
-                    for (final s in vm.libraryHits) () => _buildSummaryTile(l10n, s),
-                  if (!vm.libraryBroken && vm.customs.isEmpty && vm.libraryHits.isEmpty && !vm.loading)
-                    () => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      child: Text(l10n.addFoodNotFound(query)),
-                    ),
-                ],
-                () => Padding(
-                  padding: const EdgeInsets.only(top: 16, bottom: 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.addFoodNoMatch, style: t.bodySmall),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 48,
-                        width: double.infinity,
-                        child: OutlinedButton(onPressed: _openLabelScreen, child: Text(l10n.addFoodByLabel)),
-                      ),
-                    ],
-                  ),
-                ),
+                if (vm.recentsLoaded && vm.recents.isEmpty && vm.customs.isEmpty)
+                  () => Gutter(top: AppSpacing.sm, bottom: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
+                ..._recentAndSavedRows(l10n, showMenu: true),
+                () => _labelEntry(context, l10n),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// Thân màn tìm: chưa gõ thì món gần đây và món đã lưu; gõ rồi thì món đã lưu và kết quả thư viện.
+  Widget _searchResults(BuildContext context) {
+    _searchRoute = ModalRoute.of(context);
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) {
+        final l10n = AppLocalizations.of(context);
+        final vm = _vm;
+        final query = vm.query;
+        return _LazyList(
+          rows: [
+            if (vm.showSpinner) () => const _SearchSpinner(),
+            if (query.isEmpty) ..._recentAndSavedRows(l10n, showMenu: false),
+            if (query.isNotEmpty) ...[
+              for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: false),
+              // Thư viện món hỏng: món tự tạo, Nhập theo nhãn vẫn dùng được; chỗ kết quả thư viện là dải báo lỗi (đặc tả
+              // audit-ux-2026-12, mục D).
+              if (vm.libraryBroken)
+                () => _libraryBrokenNotice(l10n)
+              else
+                for (final s in vm.libraryHits) () => _buildSummaryTile(l10n, s),
+              if (!vm.libraryBroken && vm.customs.isEmpty && vm.libraryHits.isEmpty && !vm.loading)
+                () => Gutter(top: AppSpacing.lg, bottom: AppSpacing.lg, child: Text(l10n.addFoodNotFound(query))),
+            ],
+            () => _labelEntry(context, l10n),
+          ],
+        );
+      },
+    );
+  }
+
+  List<Widget Function()> _recentAndSavedRows(AppLocalizations l10n, {required bool showMenu}) {
+    final vm = _vm;
+    return [
+      if (vm.recents.isNotEmpty) ...[
+        () => SectionHeader(l10n.addFoodRecent),
+        for (final r in vm.recents) () => _buildRecentTile(l10n, r),
+      ],
+      if (vm.customs.isNotEmpty) ...[
+        () => SectionHeader(l10n.addFoodSavedFoods),
+        for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: showMenu),
+      ],
+    ];
+  }
+
+  Widget _libraryBrokenNotice(AppLocalizations l10n) => NoticeCard(
+    tone: NoticeTone.warning,
+    message: l10n.addFoodLibraryBroken,
+    margin: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+  );
+
+  Widget _labelEntry(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(),
+        Gutter(
+          top: AppSpacing.sm,
+          child: Text(
+            l10n.addFoodNoMatch,
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Symbols.edit),
+          title: Text(l10n.addFoodByLabel),
+          trailing: const Icon(Symbols.chevron_right),
+          onTap: _openLabelScreen,
+        ),
+      ],
     );
   }
 
@@ -280,10 +315,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final isRecipe = r.foodRef?.startsWith('recipe:') ?? false;
     final isCustom = r.foodRef?.startsWith('custom:') ?? r.labelBasisQty != null;
     return ListTile(
-      minTileHeight: 56,
-      contentPadding: EdgeInsets.zero,
       title: Wrap(
-        spacing: 8,
+        spacing: AppSpacing.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(l10n.addFoodRecentTitle(r.name, portionQtyText(fmt(r.portionQty), r.portionUnit), r.portionUnit)),
@@ -292,7 +325,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         ],
       ),
       trailing: _loggingRecentId == r.id
-          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          ? const ButtonSpinner()
           : (kcal > 0 ? CalorieText(kcal, hide: _vm.hideCalories, suffix: '') : null),
       onTap: _loggingRecentId != null ? null : () => _tapRecent(r),
     );
@@ -300,10 +333,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   Widget _buildCustomTile(AppLocalizations l10n, CustomFood c, {required bool showMenu}) {
     return ListTile(
-      minTileHeight: 56,
-      contentPadding: EdgeInsets.zero,
       title: Wrap(
-        spacing: 8,
+        spacing: AppSpacing.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(l10n.addFoodCustomTitle(c.name, fmt(c.labelBasisQty), c.labelBasisUnit)),
@@ -311,21 +342,18 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         ],
       ),
       trailing: showMenu
-          ? IconButton(
-              tooltip: l10n.addFoodOptions,
-              icon: const Icon(Symbols.more_vert),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                builder: (ctx) => SafeArea(
-                  child: ListTile(
-                    leading: const Icon(Symbols.delete),
-                    title: Text(l10n.addFoodUnsave),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      unawaited(_confirmArchiveCustom(c));
-                    },
-                  ),
+          ? MenuAnchor(
+              menuChildren: [
+                MenuItemButton(
+                  leadingIcon: const Icon(Symbols.bookmark_remove),
+                  onPressed: () => _confirmArchiveCustom(c),
+                  child: Text(l10n.addFoodUnsave),
                 ),
+              ],
+              builder: (context, menu, _) => IconButton(
+                tooltip: l10n.addFoodOptions,
+                icon: const Icon(Symbols.more_vert),
+                onPressed: () => menu.isOpen ? menu.close() : menu.open(),
               ),
             )
           : null,
@@ -342,10 +370,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         : s.energyKcalPer100g;
 
     return ListTile(
-      minTileHeight: 56,
-      contentPadding: EdgeInsets.zero,
       title: Wrap(
-        spacing: 8,
+        spacing: AppSpacing.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [Text(s.nameVi), if (s.isEstimate) const EstimateChip()],
       ),
@@ -366,46 +392,19 @@ class _LazyList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView.builder(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
+    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
     itemCount: rows.length,
     itemBuilder: (context, i) => rows[i](),
   );
 }
 
-/// Dải báo thư viện món hỏng, ở chỗ kết quả thư viện khi tìm.
-class _LibraryBrokenBanner extends StatelessWidget {
-  const _LibraryBrokenBanner({required this.text});
-
-  final String text;
+/// Đang tìm quá 200 ms: vòng quay mảnh dưới ô tìm.
+class _SearchSpinner extends StatelessWidget {
+  const _SearchSpinner();
 
   @override
-  Widget build(BuildContext context) {
-    final ww = context.wwColors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: ww.warningContainer,
-          border: Border.all(color: ww.warning),
-          borderRadius: AppRadius.mediumRadius,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ExcludeSemantics(child: Icon(Symbols.warning, color: ww.onWarningContainer)),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  text,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ww.onWarningContainer),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.only(top: AppSpacing.md),
+    child: Center(child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+  );
 }

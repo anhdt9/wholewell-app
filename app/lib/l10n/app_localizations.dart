@@ -1354,7 +1354,7 @@ abstract class AppLocalizations {
   /// Ghi món: ô tìm.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm món...'**
+  /// **'Tìm món'**
   String get addFoodSearchHint;
 
   /// Ghi món: nút xóa ô tìm.
