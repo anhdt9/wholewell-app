@@ -860,6 +860,7 @@ class _MacroTable extends StatelessWidget {
 
     const gap = EdgeInsets.only(left: AppSpacing.lg);
     const rowPad = EdgeInsets.symmetric(vertical: AppSpacing.xs);
+    const pctPad = EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, 0, AppSpacing.xs);
     return Semantics(
       container: true,
       label: shares.map(semantics).join('\n'),
@@ -867,10 +868,11 @@ class _MacroTable extends StatelessWidget {
         child: Table(
           defaultVerticalAlignment: TableCellVerticalAlignment.middle,
           columnWidths: const {
-            // Cột tên giãn khi thừa chỗ, không bị ép hẹp hơn tên: thiếu chỗ thì cột trạng thái xuống dòng giữa các từ.
+            // Thừa chỗ: cột tên giãn. Thiếu chỗ: cột khoảng co trước (tiêu đề cột xuống dòng, ở 360 dp là đủ),
+            // sau đó cột trạng thái xuống dòng giữa các từ. Tên không bao giờ hẹp hơn chữ.
             0: IntrinsicColumnWidth(flex: 1),
             1: IntrinsicColumnWidth(),
-            2: IntrinsicColumnWidth(),
+            2: IntrinsicColumnWidth(flex: 0.001),
             3: IntrinsicColumnWidth(),
           },
           children: [
@@ -889,12 +891,15 @@ class _MacroTable extends StatelessWidget {
               TableRow(
                 children: [
                   Padding(padding: rowPad, child: nameCell(s)),
-                  Padding(padding: rowPad, child: pctCell(s)),
+                  Padding(padding: pctPad, child: pctCell(s)),
                   Padding(
                     padding: gap,
-                    child: Text(
-                      l10n.todayMacroRangeShort(s.amdr.min.round(), s.amdr.max.round()),
-                      style: tabularNumberStyle(grey),
+                    // Khoảng "45–65%" không bị ngắt ở gạch ngang khi cột co.
+                    child: IntrinsicWidth(
+                      child: Text(
+                        l10n.todayMacroRangeShort(s.amdr.min.round(), s.amdr.max.round()),
+                        style: tabularNumberStyle(grey),
+                      ),
                     ),
                   ),
                   Padding(

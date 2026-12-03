@@ -179,11 +179,11 @@ class _DiaryScreenState extends State<DiaryScreen> {
     Widget workoutTile(WorkoutRecord w) => _swipeToDelete(
       JournalEntryKind.workout,
       w.id,
-      vm.activityName(w.workout.activityCode),
+      activityLabel(vm.activityName(w.workout.activityCode)),
       EntryTile(
         hideCalories: vm.hideCalories,
         leadingIcon: activityIcon(w.workout.activityCode),
-        title: vm.activityName(w.workout.activityCode),
+        title: activityLabel(vm.activityName(w.workout.activityCode)),
         subtitle: l10n.diaryWorkoutMinutes(fmt(w.workout.minutes)),
         timeText: fmtTime24(w.startAt),
         kcal: vm.kcalFor(w.workout),

@@ -47,3 +47,6 @@ IconData activityIcon(String code) {
     _ => Symbols.directions_run,
   };
 }
+
+/// Tên hoạt động để hiển thị: không cho xuống dòng giữa đơn vị "km/h" (ký tự nối không rộng).
+String activityLabel(String name) => name.replaceAll('km/h', 'km⁠/⁠h');

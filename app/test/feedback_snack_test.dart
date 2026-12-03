@@ -6,6 +6,7 @@ import 'package:wholewell/domain/models/food_log_feedback.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/food_feedback_sheet.dart';
 
+import 'helpers/golden.dart';
 import 'helpers/pump_app.dart';
 
 Future<void> _show(WidgetTester tester, void Function(BuildContext context) show) async {
@@ -25,6 +26,9 @@ Future<void> _show(WidgetTester tester, void Function(BuildContext context) show
 Finder get _close => find.descendant(of: find.byType(SnackBar), matching: find.byType(IconButton));
 
 void main() {
+  // Bề rộng chữ thật: quyết định nút có phải xuống hàng không.
+  setUpAll(loadAppFonts);
+
   void logged(BuildContext context) => presentFoodFeedback(
     context,
     feedback: const FoodLogFeedback(summary: TextSummary('Đã ghi Phở bò'), savedFoodId: 1),
@@ -41,6 +45,18 @@ void main() {
     await tester.tap(_close);
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('360 dp: câu ngắn thì Hoàn tác và ✕ cùng hàng; chữ 200% mới xuống hàng', (tester) async {
+    usePhoneViewport(tester);
+    await _show(tester, logged);
+    final message = tester.getRect(find.text('Đã ghi Phở bò'));
+    expect((tester.getCenter(find.text('Hoàn tác')).dy - message.center.dy).abs(), lessThan(2));
+
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(find.text('Hoàn tác')).dy, greaterThan(tester.getRect(find.text('Đã ghi Phở bò')).bottom));
   });
 
   testWidgets('ghi nước: Hoàn tác bấm được sau lâu, bấm xong thì đóng', (tester) async {

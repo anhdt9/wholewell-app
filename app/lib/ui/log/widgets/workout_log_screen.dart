@@ -92,7 +92,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     if (_vm.editing == null || _vm.save.running || _vm.delete.running) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final name = _vm.editingName;
+    final name = activityLabel(_vm.editingName);
     await _vm.delete.execute();
     final result = _vm.delete.result;
     if (result == null) return;
@@ -157,7 +157,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
               Gutter(
                 bottom: AppSpacing.sm,
                 child: Text(
-                  l10n.workoutSummary(selected.nameVi, fmt(selected.met), kcal.round()),
+                  l10n.workoutSummary(activityLabel(selected.nameVi), fmt(selected.met), kcal.round()),
                   style: tabularNumberStyle(theme.textTheme.bodyMedium),
                 ),
               ),
@@ -184,7 +184,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
               RadioListTile<String>(
                 value: a.code,
                 secondary: Icon(activityIcon(a.code)),
-                title: Text(a.nameVi),
+                title: Text(activityLabel(a.nameVi)),
                 subtitle: Text(l10n.workoutMet(fmt(a.met))),
               ),
             if (vm.isEditing) DestructiveButton(label: l10n.removeFromDiary, onPressed: _delete),
@@ -212,7 +212,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
           for (final a in acts)
             ListTile(
               leading: Icon(activityIcon(a.code)),
-              title: Text(a.nameVi),
+              title: Text(activityLabel(a.nameVi)),
               subtitle: Text(l10n.workoutMet(fmt(a.met))),
               selected: a.code == _code,
               trailing: a.code == _code ? const Icon(Symbols.check) : null,

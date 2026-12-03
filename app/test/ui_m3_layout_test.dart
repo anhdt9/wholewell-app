@@ -21,6 +21,7 @@ import 'package:wholewell/domain/models/editable_ingredient.dart';
 import 'package:wholewell/domain/models/pending_delete_outcome.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/ui/common/pending_drive_delete_card.dart';
+import 'package:wholewell/ui/design_system/tokens.dart' show AppSpacing;
 import 'package:wholewell/ui/me/widgets/display_settings_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/body_profile_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/consent_view.dart';
@@ -58,7 +59,8 @@ Future<_Seeded> _seeded({bool drive = false}) async {
       label: 'Cơm gà xối mỡ, rau muống luộc và canh chua cá lóc',
       source: IntakeSource.food,
       meal: MealSlot.lunch,
-      nutrients: {'energyKcal': 720, 'protein_g': 38, 'fat_g': 24, 'carb_g': 82, 'zinc': 4},
+      // Đạm trong khoảng, béo cao hơn, carb thấp hơn: đủ ba nhãn trạng thái.
+      nutrients: {'energyKcal': 720, 'protein': 40, 'fat': 36, 'carbohydrate': 60, 'zinc': 4},
     ),
   );
   await state.recordDose('Kẽm gluconate 50 mg', [
@@ -224,14 +226,15 @@ List<String> _filledButtons(WidgetTester tester) => [
       ].join(' '),
 ];
 
-/// Từ bị bẻ làm hai dòng (vd. "Car / b"). Chỗ được ngắt: khoảng trắng, gạch nối, gạch chéo, dấu chấm.
+/// Từ bị bẻ làm hai dòng (vd. "Car / b"). Chỗ được ngắt: khoảng trắng, gạch nối, gạch chéo, dấu chấm; riêng
+/// đơn vị "km/h" không được ngắt.
 List<String> _brokenWords(WidgetTester tester) {
   final broken = <String>[];
   for (final e in find.byType(RichText).evaluate()) {
     final paragraph = e.renderObject! as RenderParagraph;
     // Địa chỉ thư không có chỗ ngắt tự nhiên, được phép ngắt bất kỳ đâu.
     final text = paragraph.text.toPlainText().replaceAllMapped(RegExp(r'\S+@\S+'), (m) => ' ' * m[0]!.length);
-    for (final word in RegExp(r'[^\s\-–—/.]{2,}').allMatches(text)) {
+    for (final word in RegExp(r'km⁠?/⁠?h|[^\s\-–—/.]{2,}').allMatches(text)) {
       final boxes = paragraph.getBoxesForSelection(TextSelection(baseOffset: word.start, extentOffset: word.end));
       if (boxes.length < 2) continue;
       final centers = [for (final b in boxes) (b.top + b.bottom) / 2];
@@ -285,17 +288,80 @@ Future<void> _check(
   }
 }
 
+/// Vùng chữ thật (không tính phần ô trống của đoạn căn phải) theo tọa độ màn.
+Rect _inkRect(RenderParagraph p) {
+  final boxes = p.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: p.text.toPlainText().length));
+  return boxes.map((b) => b.toRect()).reduce((a, b) => a.expandToInclude(b)).shift(p.localToGlobal(Offset.zero));
+}
+
 void main() {
   setUpAll(loadAppFonts);
 
+  testWidgets('máy thấp 360 × 640 dp, chữ 100%: bảng Ghi mở nửa màn vẫn thấy đủ bốn thẻ', (tester) async {
+    // Trên máy: cửa sổ cao 592 dp (640 trừ thanh điều hướng), thanh trạng thái 24 dp.
+    usePhoneViewport(tester, size: const Size(360, 592));
+    tester.view.padding = const FakeViewPadding(top: 24);
+    addTearDown(tester.view.resetPadding);
+    final seeded = await _seeded();
+    await pumpWholeWellApp(tester, seeded.state);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    final workout = find.text('Buổi tập');
+    final scrollable = find.ancestor(of: workout, matching: find.byType(Scrollable)).first;
+    expect(tester.state<ScrollableState>(scrollable).position.maxScrollExtent, 0, reason: 'không phải cuộn');
+    for (final label in ['Món ăn', 'Bổ sung', 'Nước', 'Buổi tập']) {
+      final card = find.ancestor(of: find.text(label), matching: find.byType(Card)).first;
+      expect(tester.getRect(card).bottom, lessThanOrEqualTo(592), reason: label);
+      expect(tester.getSize(card).height, greaterThanOrEqualTo(96), reason: '$label ≥ 96 dp');
+    }
+  });
+
+  testWidgets('360 dp, chữ 100%: bảng đạm, béo, carb mỗi nhóm một dòng, các cột cách nhau', (tester) async {
+    usePhoneViewport(tester);
+    final seeded = await _seeded();
+    await pumpWholeWellApp(tester, seeded.state);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(Table));
+    await tester.pumpAndSettle();
+
+    final cells = [
+      for (final e in find.descendant(of: find.byType(Table), matching: find.byType(RichText)).evaluate())
+        if ((e.renderObject! as RenderParagraph).text.toPlainText() case final text when text.runes.length > 1)
+          (text: text, paragraph: e.renderObject! as RenderParagraph),
+    ];
+    expect(cells.map((c) => c.text), containsAll(['Trong khoảng', 'Cao hơn', 'Thấp hơn', 'Carb']));
+    final problems = <String>[];
+    for (final c in cells.where((c) => c.text != 'Khuyến nghị')) {
+      final length = c.text.length;
+      final tops = c.paragraph.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: length));
+      if ({for (final b in tops) b.top.round()}.length > 1) problems.add('xuống dòng: ${c.text}');
+    }
+    for (final a in cells) {
+      for (final b in cells) {
+        final ra = _inkRect(a.paragraph);
+        final rb = _inkRect(b.paragraph);
+        final sameRow = (ra.center.dy - rb.center.dy).abs() < 4;
+        if (sameRow && ra.left < rb.left && rb.left - ra.right < AppSpacing.xs) {
+          problems.add('dính: ${a.text} | ${b.text}');
+        }
+      }
+    }
+    expect(problems, isEmpty, reason: problems.join('\n'));
+  });
+
   for (final textScale in const [1.0, 1.3, 2.0]) {
     for (final brightness in Brightness.values) {
-      // Cao 800 dp bắt tràn ở khung thật; cao 2400 dp dựng cả phần dưới của danh sách.
-      for (final height in const [800.0, 2400.0]) {
+      // Cao 592 dp (máy thấp 360 × 640 trừ thanh điều hướng) và 800 dp bắt tràn ở khung thật; 2400 dp dựng cả phần
+      // dưới của danh sách.
+      for (final height in const [592.0, 800.0, 2400.0]) {
         testWidgets('360×${height.toInt()}, chữ ${(textScale * 100).round()}%, ${brightness.name}: các màn', (
           tester,
         ) async {
           usePhoneViewport(tester, size: Size(360, height));
+          tester.view.padding = const FakeViewPadding(top: 24);
+          addTearDown(tester.view.resetPadding);
           tester.platformDispatcher.platformBrightnessTestValue = brightness;
           addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
           final problems = <String>[];

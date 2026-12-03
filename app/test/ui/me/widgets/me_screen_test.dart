@@ -37,8 +37,9 @@ void main() {
 
     expect(find.text('Hồ sơ và lịch sinh hoạt'), findsOneWidget);
     expect(find.text('Nữ · 30 tuổi · 160 cm · 55 kg'), findsOneWidget);
-    expect(find.textContaining('Sáng '), findsOneWidget);
-    expect(find.textContaining('Trưa '), findsNothing);
+    // Bữa và giờ nối bằng dấu cách không ngắt.
+    expect(find.textContaining('Sáng '), findsOneWidget);
+    expect(find.textContaining('Trưa '), findsNothing);
     expect(find.text('Chưa bật'), findsOneWidget);
     expect(find.text('Đang ẩn số calo'), findsOneWidget);
     expect(find.text('Chưa sao lưu'), findsOneWidget);

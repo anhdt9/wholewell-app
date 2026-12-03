@@ -16,8 +16,10 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
   final cs = Theme.of(context).colorScheme;
   final ww = context.wwColors;
 
+  // Khoảng cách gọn để bốn thẻ vừa nửa màn trên máy 360 × 640 dp (bảng đáy chỉ mở nửa màn lúc đầu).
   return showDsBottomSheet<void>(
     context: context,
+    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
     builder: (ctx) {
       Widget tile(IconData icon, Color accent, String label, String location) => Expanded(
         child: _LogTile(
@@ -42,7 +44,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
               style: t.titleMedium?.copyWith(fontWeight: isToday ? null : FontWeight.w700),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,7 +55,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,7 +89,7 @@ class _LogTile extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 96),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

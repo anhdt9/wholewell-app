@@ -55,7 +55,15 @@ abstract final class AppFeedback {
   static void show(ScaffoldMessengerState messenger, String message, {SnackBarAction? action}) {
     messenger
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(message), action: action, showCloseIcon: action != null));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: action,
+          showCloseIcon: action != null,
+          // Mức mặc định 0,25 đẩy "Hoàn tác" xuống hàng ở 360 dp dù câu ngắn; 0,4 giữ một hàng tới khi chữ rất lớn.
+          actionOverflowThreshold: 0.4,
+        ),
+      );
   }
 }
 

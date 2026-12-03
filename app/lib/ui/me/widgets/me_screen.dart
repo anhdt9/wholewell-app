@@ -33,7 +33,8 @@ class _MeScreenState extends State<MeScreen> {
       if (s.hasLunch) l10n.meMealLunch(formatMinutesHhMm(s.lunch)),
       if (s.hasDinner) l10n.meMealDinner(formatMinutesHhMm(s.dinner)),
     ];
-    return parts.isEmpty ? l10n.meMealSnacksOnly : parts.join(' · ');
+    // Dấu cách không ngắt giữa bữa và giờ: xuống dòng chỉ giữa các bữa, không để giờ rơi một mình.
+    return parts.isEmpty ? l10n.meMealSnacksOnly : parts.map((p) => p.replaceAll(' ', ' ')).join(' · ');
   }
 
   static String _profileSummary(AppLocalizations l10n, Profile? p) {
