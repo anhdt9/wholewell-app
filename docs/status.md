@@ -685,11 +685,14 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Sao lưu, quyền riêng tư:** mã khôi phục gõ chữ thường, thiếu gạch hay thừa cách vẫn mở được (thử nguyên văn trước; định dạng bản sao lưu giữ nguyên); lỗi tạo tệp bằng tiếng Việt; hủy chọn chỗ lưu khi xuất dữ liệu thì không báo lỗi; sửa hai câu đồng ý Drive (nghĩa không đổi nên giữ phiên bản đồng ý), câu xuất dữ liệu ở Hồ sơ, hộp thoại lưu trữ (nói rõ lịch dừng, chưa khôi phục được); "Rút đồng ý" phải gõ "XÓA".
     - **Màn và chữ:** nút dẫn đúng chỗ (Hôm nay trống mở Ghi bổ sung khi đã có sản phẩm; Ghi bổ sung và Lần uống hôm nay trống có "Thêm sản phẩm"; "Chụp ảnh nhãn" ở tìm thư viện mở chụp luôn); một từ "Kho"; ô nhập nhãn luôn thấy đơn vị; Ghi món ghi "kcal"; mục tiêu calo ở Hôm nay còn một chỗ; Nhật ký "vuốt sang trái", bỏ chữ lặp, ngày trống chỉ còn nút nổi; ẩn mục lưu ý trống; ô mã vạch mở bàn phím số; bỏ mũi tên ở dòng mở hộp thoại; tên nguồn trong gói viết lời thường (đổi 4 tên, số liệu không đổi).
     - **Lỗi có từ trước, phát hiện khi viết test:** đổi ngày mà nước đọc xong sau cùng thì Hôm nay kẹt nội dung ngày cũ dưới tiêu đề ngày mới và bảng cảnh báo không mở (`TodayViewModel`).
-    - **Mục 3, 16, 17** (chất chưa biết hiện thành 0, màn buổi tập, mức vận động): nháp [đặc tả](specs/audit-ux-2026-12-04.md), chờ duyệt, chưa code.
+    - **Mục 3, 16, 17** (chất chưa biết hiện thành 0, màn buổi tập, mức vận động): làm ở mục 101.
     - **Chủ dự án yêu cầu thêm sau khi xem trên máy** (04/12/2026): Giờ trong ngày mở từ Tôi chỉ hiện "Lưu" khi đã đổi, lưu xong báo "Đã lưu giờ trong ngày."; sửa màn này mở chậm: nó đọc lại CSDL nên khung đầu trống, mà hiệu ứng chuyển màn Material 3 chụp khung đầu rồi giữ tới hết 450 ms (đã kiểm bằng test tạm). Nay lấy từ cache cài đặt, có nội dung ngay khung đầu.
     - **Lần uống hôm nay lấy lại dòng thời gian** (chủ dự án thấy bản trước M3 đẹp hơn, 04/12/2026): cột giờ, dấu trạng thái và đường nối, bên phải là dòng danh sách M3 như hiện nay (không khung thẻ, không biểu tượng đầu dòng). M3 không có thành phần này nên tự dựng, không thêm thư viện. Không dùng `IntrinsicHeight` như bản cũ: `ListTile` tính thiếu chiều cao khi tên xuống dòng, là lý do hai khung từng chạm nhau.
     - Test: app 627 đạt, 7 bỏ qua trên máy dev (6 golden chỉ chạy trên Linux, 1 test sinh dữ liệu giả lập), `journal_db` 147, engine 316; `flutter analyze` và `verify_pack.py` sạch. CI của PR #141 đạt.
     - S24: 04/12/2026 đã cài bản prod build từ commit c255e3a, có dòng thời gian (`adb install -r --user 0`, giữ dữ liệu); APK 101.599.692 byte, tệp trên máy trùng sha256 với bản build. Máy ảo Android 11 còn ở commit 0127358 (bản dev, x64): app mở được vào màn Hôm nay.
+101. **Chất chưa biết, màn buổi tập, mức vận động** (nhánh `feat/audit-ux-3-16-17`; mục 3, 16, 17 của [báo cáo rà soát](audit-ux-2026-12-04.md)):
+    - [Đặc tả](specs/audit-ux-2026-12-04.md) chủ dự án duyệt 04/12/2026 (theo cả ba đề xuất).
+    - [Thiết kế UX](design/audit-ux-2026-12-04.md): nháp, chờ duyệt. Chưa code.
 
 ## Để sau MVP (giai đoạn 2)
 
