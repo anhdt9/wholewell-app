@@ -185,6 +185,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ghi cho lần 21:00 theo lịch hay lần uống thêm?'), findsOneWidget);
     expect(find.text('Uống sớm'), findsOneWidget);
+    // Chạm dòng là ghi ngay: không có mũi tên › như dòng mở màn khác.
+    final sheet = find.byType(BottomSheet);
+    expect(find.descendant(of: sheet, matching: find.byType(ListTile)), findsNWidgets(2));
+    expect(find.descendant(of: sheet, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
     // Đóng bảng thì không ghi.
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();

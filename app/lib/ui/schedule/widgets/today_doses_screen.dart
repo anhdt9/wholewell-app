@@ -247,12 +247,9 @@ Future<bool?> _showEarlyDoseSheet(BuildContext context, String time) => showDsBo
   builder: (ctx) {
     final l10n = AppLocalizations.of(ctx);
     final t = Theme.of(ctx).textTheme;
-    Widget option(IconData icon, String label, {required bool asExtra}) => ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      trailing: const Icon(Symbols.chevron_right),
-      onTap: () => Navigator.pop(ctx, asExtra),
-    );
+    // Chạm cả dòng là ghi ngay, không mở màn nào: không đặt mũi tên › ở đuôi.
+    Widget option(IconData icon, String label, {required bool asExtra}) =>
+        ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(ctx, asExtra));
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
