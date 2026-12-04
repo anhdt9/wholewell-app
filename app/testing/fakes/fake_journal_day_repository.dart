@@ -244,6 +244,17 @@ class FakeJournalDayRepository implements JournalDayRepository {
   /// Lượng của lần ghi nước gần nhất.
   double? lastWater;
 
+  /// Lượng lần gần nhất chưa đọc xong (như cache thật khi chưa ai nghe sẵn), tới khi [finishLastWaterLoading].
+  bool lastWaterLoading = false;
+  final _lastWaterHandles = <_FakeHandle<double?>>[];
+
+  void finishLastWaterLoading() {
+    lastWaterLoading = false;
+    for (final h in _lastWaterHandles.toList()) {
+      h.onChange();
+    }
+  }
+
   int _nextWaterId = 50;
 
   static String _hhmm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
@@ -269,7 +280,18 @@ class FakeJournalDayRepository implements JournalDayRepository {
   Future<Result<void>> deleteWater(int id) async => _write('water:delete:$id', null);
 
   @override
-  Future<Result<double?>> lastWaterMl() async => Result.ok(lastWater);
+  CacheHandle<double?> watchLastWaterMl(VoidCallback onChange) {
+    final h = _FakeHandle<double?>(
+      _lastWaterHandles,
+      DateTime(0),
+      onChange,
+      (_) => lastWater,
+      (_) => lastWaterLoading,
+      null,
+    );
+    _lastWaterHandles.add(h);
+    return h;
+  }
 
   @override
   Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout) async =>
@@ -296,6 +318,7 @@ class FakeJournalDayRepository implements JournalDayRepository {
   Future<void> dispose() async {
     _handles.clear();
     _waterHandles.clear();
+    _lastWaterHandles.clear();
   }
 }
 
