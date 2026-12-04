@@ -199,7 +199,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
             errorText: vm.timeNotYet ? l10n.entryTimeNotYet : null,
           ),
           const SizedBox(height: AppSpacing.sm),
-          DestructiveButton(label: l10n.editDeleteFromDiary, onPressed: _delete),
+          DestructiveTile(label: l10n.editDeleteFromDiary, onPressed: _delete),
         ],
       ),
     );

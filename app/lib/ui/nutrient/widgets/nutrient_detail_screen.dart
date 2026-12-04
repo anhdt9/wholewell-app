@@ -257,15 +257,11 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
             top: AppSpacing.lg,
             child: Text(_groupDescription(l10n, group), style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: () => context.pushOnce<void>(AppRoutes.sources()),
-                child: Text(l10n.nutrientSourcesLink),
-              ),
-            ),
+          ListTile(
+            leading: const Icon(Symbols.menu_book),
+            title: Text(l10n.nutrientSourcesLink),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => context.pushOnce<void>(AppRoutes.sources()),
           ),
         ],
       ),

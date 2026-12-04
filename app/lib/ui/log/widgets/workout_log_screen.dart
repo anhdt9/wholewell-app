@@ -198,7 +198,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                         title: Text(activityLabel(a.nameVi)),
                         subtitle: Text(l10n.workoutMet(fmt(a.met))),
                       ),
-                    if (vm.isEditing) DestructiveButton(label: l10n.removeFromDiary, onPressed: _delete),
+                    if (vm.isEditing) DestructiveTile(label: l10n.removeFromDiary, onPressed: _delete),
                   ],
                 ),
               ),

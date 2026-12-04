@@ -329,21 +329,39 @@ class _DateTitle extends StatelessWidget {
     final full = _label(l10n);
     return TextButton(
       onPressed: onTap,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final scaler = MediaQuery.textScalerOf(context);
-          final fits =
-              scaler.scale(1) < 1.3 ||
-              measureTextWidth(full, style, scaler: scaler, direction: Directionality.of(context)) <=
-                  constraints.maxWidth;
-          // Chữ lớn (từ 130%) không đủ chỗ: nhãn ngắn đọc trọn ("Hôm nay") thay cho "Hôm nay, 3…"; trình đọc màn hình
-          // vẫn đọc ngày đầy đủ (kiểm giao diện 03/12/2026).
-          return Semantics(
-            label: full,
-            excludeSemantics: true,
-            child: Text(fits ? full : _shortLabel(l10n), maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
-          );
-        },
+      // Lề ngang hẹp hơn mặc định: có ▾ mà ngày dài nhất ("Hôm qua, 24/10") vẫn đọc trọn ở màn 360 dp.
+      style: TextButton.styleFrom(
+        padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm, end: AppSpacing.xs),
+      ),
+      // ▾: ngày trên thanh chạm được, mở chọn ngày (ui-dong-bo, "Nhận ra chỗ bấm được").
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final scaler = MediaQuery.textScalerOf(context);
+                final fits =
+                    scaler.scale(1) <= 1 ||
+                    measureTextWidth(full, style, scaler: scaler, direction: Directionality.of(context)) <=
+                        constraints.maxWidth;
+                // Chữ lớn không đủ chỗ: nhãn ngắn đọc trọn ("Hôm nay") thay cho "Hôm nay, 3…"; trình đọc màn hình vẫn
+                // đọc ngày đầy đủ (kiểm giao diện 03/12/2026).
+                return Semantics(
+                  label: full,
+                  excludeSemantics: true,
+                  child: Text(
+                    fits ? full : _shortLabel(l10n),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style,
+                  ),
+                );
+              },
+            ),
+          ),
+          Icon(Symbols.arrow_drop_down, color: style.color),
+        ],
       ),
     );
   }

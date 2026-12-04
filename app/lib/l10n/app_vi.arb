@@ -3323,9 +3323,9 @@
       }
     }
   },
-  "nutrientSourcesLink": "Nguồn số liệu ›",
+  "nutrientSourcesLink": "Nguồn số liệu",
   "@nutrientSourcesLink": {
-    "description": "Chi tiết chất: nút mở Nguồn số liệu."
+    "description": "Chi tiết chất: dòng mở Nguồn số liệu."
   },
   "homeTabToday": "Hôm nay",
   "@homeTabToday": {

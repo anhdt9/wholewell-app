@@ -128,15 +128,16 @@ void main() {
       await tester.pumpAndSettle();
 
       final title = find.text('Lần uống 19:15');
-      final button = find.widgetWithText(TextButton, 'Uống sớm?');
+      // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
+      final button = find.widgetWithText(OutlinedButton, 'Uống sớm?');
       final card = find.ancestor(of: title, matching: find.byType(Card)).first;
       expect(tester.getSize(card).height, 72, reason: 'một dòng danh sách, không chừa hàng riêng cho nút');
       expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
       expect(tester.getCenter(button).dy, moreOrLessEquals(tester.getCenter(card).dy, epsilon: 1));
       expect(
-        tester.getRect(find.text('Uống sớm?')).right,
-        moreOrLessEquals(tester.getRect(card).right - 24, epsilon: 1),
-        reason: 'chữ nút thẳng với mũi tên của thẻ Nước',
+        tester.getRect(button).right,
+        moreOrLessEquals(tester.getRect(card).right - 16, epsilon: 1),
+        reason: 'viền nút cách mép thẻ 16 như nút "Đã uống"',
       );
       expect(tester.getRect(title).right, lessThanOrEqualTo(tester.getRect(button).left));
 
@@ -187,9 +188,9 @@ void main() {
       await tester.pumpAndSettle();
 
       final title = find.text('Lần uống 19:15');
-      final label = find.text('Uống sớm?');
-      expect(tester.getTopLeft(label).dy, greaterThan(tester.getBottomLeft(find.text('Vitamin C 500')).dy));
-      expect(tester.getTopLeft(label).dx, moreOrLessEquals(tester.getTopLeft(title).dx, epsilon: 1));
+      final button = find.widgetWithText(OutlinedButton, 'Uống sớm?');
+      expect(tester.getTopLeft(button).dy, greaterThanOrEqualTo(tester.getBottomLeft(find.text('Vitamin C 500')).dy));
+      expect(tester.getTopLeft(button).dx, moreOrLessEquals(tester.getTopLeft(title).dx, epsilon: 1));
       expect(tester.takeException(), isNull);
     });
   });

@@ -98,6 +98,11 @@ void main() {
     await _openBell(tester);
     expect(_markAll, findsOneWidget);
     expect(find.bySemanticsLabel('Đánh dấu đã đọc mọi cảnh báo và lưu ý hôm nay'), findsOneWidget);
+    expect(
+      find.descendant(of: _inSheet(find.bySubtype<TextButton>()), matching: find.byIcon(Symbols.done_all)),
+      findsOneWidget,
+      reason: 'nút chữ cạnh tiêu đề có biểu tượng',
+    );
     final sheetHeight = tester.getSize(find.byType(BottomSheet)).height;
     final titleTop = tester.getTopLeft(_inSheet(find.text('Cảnh báo hôm nay'))).dy;
     await tester.tap(_markAll);

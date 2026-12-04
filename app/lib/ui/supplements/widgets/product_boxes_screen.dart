@@ -236,7 +236,7 @@ class _BoxFormState extends State<_BoxForm> {
                 },
               ),
             ),
-            if (box != null) DestructiveButton(label: l10n.deleteAction, onPressed: () => _delete(box)),
+            if (box != null) DestructiveTile(label: l10n.deleteAction, onPressed: () => _delete(box)),
           ],
         ),
       );

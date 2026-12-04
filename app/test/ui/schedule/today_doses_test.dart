@@ -176,9 +176,11 @@ void main() {
     await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
 
     // 05:00 đã uống, 06:00 bỏ qua, 08:00 đến giờ; 21:00 chưa tới giờ là vòng viền, không biểu tượng.
-    expect(find.byIcon(Symbols.check), findsOneWidget);
-    expect(find.byIcon(Symbols.remove), findsOneWidget);
-    expect(find.byIcon(Symbols.schedule), findsOneWidget);
+    // Dấu trên dòng thời gian cỡ 14, khác biểu tượng đầu nút ("Uống sớm?" cũng dùng đồng hồ).
+    Finder mark(IconData icon) => find.byWidgetPredicate((w) => w is Icon && w.icon == icon && w.size == 14);
+    expect(mark(Symbols.check), findsOneWidget);
+    expect(mark(Symbols.remove), findsOneWidget);
+    expect(mark(Symbols.schedule), findsOneWidget);
     // Đường nối liền giữa hai giờ: đoạn dưới dấu của giờ này tiếp đoạn ngay trên giờ sau.
     final lines = find.byType(VerticalDivider);
     expect(lines, findsNWidgets(6));
