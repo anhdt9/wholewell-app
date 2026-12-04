@@ -660,7 +660,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Bộ chọn tệp Android nhận giới hạn từ Dart (`FileAccessApi.pickFile(maxBytes)`), khôi phục từ Drive cũng từ chối tệp lớn hơn: tạo và khôi phục dùng cùng một số.
     - Test: `app/test/audit_logic_dsld_backup_test.dart`, nhóm giới hạn kích thước trong `packages/journal_db/test/backup_test.dart`.
 
-99. **Đồng bộ giao diện theo Material Design 3** ([đặc tả](specs/ui-dong-bo.md), [thiết kế](design/ui-dong-bo.md) duyệt 03/12/2026; chủ dự án: "làm full luôn, đúng chuẩn m3 cho tôi không có ngoại lệ"; nhánh `feat/ui-dong-bo-m3`, PR chờ duyệt):
+99. **Đồng bộ giao diện theo Material Design 3** ([đặc tả](specs/ui-dong-bo.md), [thiết kế](design/ui-dong-bo.md) duyệt 03/12/2026; chủ dự án: "làm full luôn, đúng chuẩn m3 cho tôi không có ngoại lệ"; nhánh `feat/ui-dong-bo-m3`, [PR #140](https://github.com/anhdt9/wholewell-app/pull/140) **đã gộp** 04/12/2026):
     - Soát giao diện 03/12/2026: 6 lỗi hiển thị (E1: tiêu đề mọi màn chỉ cỡ 14; E6: thông báo sau khi ghi bổ sung lặp dòng chất vượt) và 15 chỗ thiếu đồng bộ (D1–D15).
     - Chốt: M3 bản gốc, không ngoại lệ (04/12/2026 chủ dự án thêm một: thông báo có nút tự đóng sau 3 giây); màu sinh từ teal, màu riêng theo "custom color" của M3; Material Symbols; biểu mẫu thành hộp thoại toàn màn hình; danh sách trải hết bề ngang; một PR cho cả bốn nhóm màn.
     - **Làm xong 04/12/2026:** nền (theme một hạt teal không ghi đè thành phần, Material Symbols thay Lucide, thành phần chung trong `design_system`) và mọi màn: khung 4 tab, Hôm nay, Lần uống hôm nay, Ghi món, Khẩu phần, Sửa món, Nhập theo nhãn, Nước, Buổi tập, Nhật ký, Chi tiết chất, nhóm Bổ sung, nhóm Tôi, Sao lưu và khôi phục, thiết lập ban đầu, Trạng thái dữ liệu.
@@ -679,7 +679,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Bảng "Uống sớm": bỏ mũi tên ở hai lựa chọn (chạm là ghi).
       - Thêm, Sửa buổi tập: ô Thời lượng và Tìm hoạt động ghim trên đầu, chỉ danh sách cuộn.
 
-100. **Sửa theo rà soát logic và trải nghiệm 04/12/2026** (nhánh `fix/ra-soat-ux-0412`, nối trên `feat/ui-dong-bo-m3` của PR #140; [báo cáo](audit-ux-2026-12-04.md) 28 mục, chủ dự án đồng ý làm theo đề xuất; sửa lỗi và câu chữ, không cần đặc tả; PR chờ duyệt):
+100. **Sửa theo rà soát logic và trải nghiệm 04/12/2026** (nhánh `fix/ra-soat-ux-0412`, [PR #141](https://github.com/anhdt9/wholewell-app/pull/141) **đã gộp** 04/12/2026 sau #140; [báo cáo](audit-ux-2026-12-04.md) 28 mục, chủ dự án đồng ý làm theo đề xuất; sửa lỗi và câu chữ, không cần đặc tả):
     - **Ghi nhật ký, kho, nhắc giờ:** xóa hộp có "Hoàn tác" 3 giây (`journal_db` thêm `deleteBox`/`restoreBox`, không đổi lược đồ); không ghi được giờ chưa tới (nước, sửa món, lần uống, "Đánh dấu"); có hạn dùng mà trống số còn lại thì báo lỗi; "Đã uống" trên thông báo mà không còn lần nào thì báo; đọc lại quyền thông báo khi quay về app; chạm thông báo vượt giới hạn thì về màn gốc, về hôm nay, mở bảng cảnh báo (biểu mẫu đã sửa vẫn hỏi "Bỏ thay đổi?"); lịch mới mặc định bữa chưa có lịch, chip bữa cho thấy đang chọn.
     - **Chi tiết chất:** cột 7 ngày tô riêng phần tính vào giới hạn và chỉ so vạch với phần đó; vượt giới hạn có lời khuyên xem lại liều, hỏi bác sĩ hoặc dược sĩ; viết lại câu về thuốc.
     - **Sao lưu, quyền riêng tư:** mã khôi phục gõ chữ thường, thiếu gạch hay thừa cách vẫn mở được (thử nguyên văn trước; định dạng bản sao lưu giữ nguyên); lỗi tạo tệp bằng tiếng Việt; hủy chọn chỗ lưu khi xuất dữ liệu thì không báo lỗi; sửa hai câu đồng ý Drive (nghĩa không đổi nên giữ phiên bản đồng ý), câu xuất dữ liệu ở Hồ sơ, hộp thoại lưu trữ (nói rõ lịch dừng, chưa khôi phục được); "Rút đồng ý" phải gõ "XÓA".
@@ -689,7 +689,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Chủ dự án yêu cầu thêm sau khi xem trên máy** (04/12/2026): Giờ trong ngày mở từ Tôi chỉ hiện "Lưu" khi đã đổi, lưu xong báo "Đã lưu giờ trong ngày."; sửa màn này mở chậm: nó đọc lại CSDL nên khung đầu trống, mà hiệu ứng chuyển màn Material 3 chụp khung đầu rồi giữ tới hết 450 ms (đã kiểm bằng test tạm). Nay lấy từ cache cài đặt, có nội dung ngay khung đầu.
     - **Lần uống hôm nay lấy lại dòng thời gian** (chủ dự án thấy bản trước M3 đẹp hơn, 04/12/2026): cột giờ, dấu trạng thái và đường nối, bên phải là dòng danh sách M3 như hiện nay (không khung thẻ, không biểu tượng đầu dòng). M3 không có thành phần này nên tự dựng, không thêm thư viện. Không dùng `IntrinsicHeight` như bản cũ: `ListTile` tính thiếu chiều cao khi tên xuống dòng, là lý do hai khung từng chạm nhau.
     - Test: app 627 đạt, 7 bỏ qua trên máy dev (6 golden chỉ chạy trên Linux, 1 test sinh dữ liệu giả lập), `journal_db` 147, engine 316; `flutter analyze` và `verify_pack.py` sạch. CI của PR #141 đạt.
-    - S24: 04/12/2026 đã cài bản prod build từ commit 46b95b4 (`adb install -r --user 0`, giữ dữ liệu); APK 101.600.348 byte, tệp trên máy trùng sha256 với bản build. Máy ảo Android 11 còn ở commit 0127358 (bản dev, x64): app mở được vào màn Hôm nay.
+    - S24: 04/12/2026 đã cài bản prod build từ commit c255e3a, có dòng thời gian (`adb install -r --user 0`, giữ dữ liệu); APK 101.599.692 byte, tệp trên máy trùng sha256 với bản build. Máy ảo Android 11 còn ở commit 0127358 (bản dev, x64): app mở được vào màn Hôm nay.
 
 ## Để sau MVP (giai đoạn 2)
 
