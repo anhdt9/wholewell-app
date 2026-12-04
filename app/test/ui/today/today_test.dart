@@ -84,6 +84,22 @@ void main() {
     });
   });
 
+  test('đổi ngày mà nước đọc xong sau cùng thì báo cả màn, không kẹt nội dung ngày cũ (rà soát UX 04/12)', () {
+    final f = _Fakes();
+    final yesterday = DateTime(2026, 11, 29);
+    f.journal.loadingWaterDays.add(yesterday);
+    final vm = f.vm();
+    var changes = 0;
+    vm
+      ..addListener(() => changes++)
+      ..setDay(yesterday);
+    expect(vm.loaded, isFalse);
+    final before = changes;
+    f.journal.finishWaterLoading(yesterday);
+    expect(vm.loaded, isTrue);
+    expect(changes, before + 1);
+  });
+
   test('lịch chỉ khi xem hôm nay: lần chưa đánh dấu, tên sản phẩm; báo cáo cần hồ sơ', () async {
     await withClock(Clock.fixed(_now), () async {
       final f = _Fakes();
