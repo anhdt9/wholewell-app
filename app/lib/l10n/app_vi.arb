@@ -117,21 +117,21 @@
   "@retryAction": {
     "description": "Nút thử lại trên snack."
   },
-  "meGroupProfile": "Hồ sơ & Lịch sinh hoạt",
+  "meGroupProfile": "Hồ sơ và lịch sinh hoạt",
   "@meGroupProfile": {
-    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+    "description": "Tab Tôi: tiêu đề nhóm dòng."
   },
-  "meGroupReminders": "Nhắc giờ & Hiển thị",
+  "meGroupReminders": "Nhắc giờ và hiển thị",
   "@meGroupReminders": {
-    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+    "description": "Tab Tôi: tiêu đề nhóm dòng."
   },
   "meGroupBackup": "Sao lưu",
   "@meGroupBackup": {
-    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+    "description": "Tab Tôi: tiêu đề nhóm dòng."
   },
-  "meGroupPrivacy": "Quyền riêng tư & Nguồn",
+  "meGroupPrivacy": "Thông tin",
   "@meGroupPrivacy": {
-    "description": "Tab Tôi: tiêu đề nhóm thẻ."
+    "description": "Tab Tôi: tiêu đề nhóm dòng."
   },
   "meProfile": "Hồ sơ",
   "@meProfile": {
@@ -344,7 +344,7 @@
   "@backupDriveHeader": {
     "description": "Màn Sao lưu: tiêu đề phần Drive."
   },
-  "backupConnectDrive": "Kết nối Google Drive",
+  "backupConnectDrive": "Kết nối Drive",
   "@backupConnectDrive": {
     "description": "Màn Sao lưu: nút."
   },
@@ -354,10 +354,6 @@
   },
   "backupRestoreDrive": "Khôi phục từ Drive",
   "@backupRestoreDrive": {
-    "description": "Màn Sao lưu: nút."
-  },
-  "backupDisconnectDrive": "Ngắt kết nối Google Drive",
-  "@backupDisconnectDrive": {
     "description": "Màn Sao lưu: nút."
   },
   "backupSecretNotice": "Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp.",
@@ -396,6 +392,10 @@
   "@backupKeySavedConfirm": {
     "description": "Phần chọn khóa: ô xác nhận."
   },
+  "backupKeyConfirmRequired": "Hãy lưu mã rồi đánh dấu ô này.",
+  "@backupKeyConfirmRequired": {
+    "description": "Tạo bản sao lưu: bấm nút trên thanh khi chưa xác nhận đã lưu mã."
+  },
   "backupPasswordLabel": "Mật khẩu (tối thiểu 8 ký tự)",
   "@backupPasswordLabel": {
     "description": "Phần chọn khóa: ô nhập."
@@ -404,13 +404,9 @@
   "@backupPasswordConfirmLabel": {
     "description": "Phần chọn khóa: ô nhập lại."
   },
-  "backupCreateFileTitle": "Tạo tệp sao lưu mã hóa",
-  "@backupCreateFileTitle": {
-    "description": "Màn Tạo tệp sao lưu: tiêu đề."
-  },
-  "backupChooseLocation": "Chọn nơi lưu tệp",
-  "@backupChooseLocation": {
-    "description": "Màn Tạo tệp sao lưu: nút."
+  "backupCreateConfirm": "Tạo tệp",
+  "@backupCreateConfirm": {
+    "description": "Tạo tệp sao lưu: nút trên thanh."
   },
   "backupEncrypting": "Đang mã hóa bản sao lưu...",
   "@backupEncrypting": {
@@ -443,6 +439,10 @@
   "restoreFailed": "Chưa khôi phục được dữ liệu. Thử lại.",
   "@restoreFailed": {
     "description": "Khôi phục: lỗi khác."
+  },
+  "restoreFailedTitle": "Chưa khôi phục được",
+  "@restoreFailedTitle": {
+    "description": "Khôi phục hỏng: tiêu đề hộp thoại."
   },
   "restoreFileReadFailed": "Chưa đọc được tệp sao lưu.",
   "@restoreFileReadFailed": {
@@ -477,6 +477,10 @@
       }
     }
   },
+  "restorePickFileRequired": "Chưa chọn tệp sao lưu.",
+  "@restorePickFileRequired": {
+    "description": "Khôi phục từ tệp: bấm Khôi phục khi chưa chọn tệp."
+  },
   "restorePickFile": "Chọn tệp sao lưu",
   "@restorePickFile": {
     "description": "Màn khôi phục từ tệp: nút."
@@ -484,6 +488,10 @@
   "restoreSecretLabel": "Mã khôi phục / mật khẩu",
   "@restoreSecretLabel": {
     "description": "Ô nhập mã khôi phục."
+  },
+  "restoreSecretRequired": "Nhập mã khôi phục hoặc mật khẩu.",
+  "@restoreSecretRequired": {
+    "description": "Khôi phục: ô mã còn trống."
   },
   "restoreReplaceNotice": "Khôi phục sẽ thay dữ liệu hiện tại trên máy này.",
   "@restoreReplaceNotice": {
@@ -569,11 +577,7 @@
   "@driveBackupNotice": {
     "description": "Màn sao lưu Drive: lưu ý."
   },
-  "driveBackupTitle": "Sao lưu lên Google Drive",
-  "@driveBackupTitle": {
-    "description": "Màn sao lưu Drive: tiêu đề."
-  },
-  "driveUpload": "Tải bản sao lưu lên",
+  "driveUpload": "Tải lên",
   "@driveUpload": {
     "description": "Màn sao lưu Drive: nút."
   },
@@ -589,10 +593,6 @@
   "@driveUploaded": {
     "description": "Snack sau khi sao lưu Drive."
   },
-  "driveRestoreTitle": "Khôi phục từ Google Drive",
-  "@driveRestoreTitle": {
-    "description": "Màn khôi phục Drive: tiêu đề."
-  },
   "driveRestoreSignInHint": "Đăng nhập tài khoản Google đã dùng để sao lưu dữ liệu.",
   "@driveRestoreSignInHint": {
     "description": "Màn khôi phục Drive: chưa đăng nhập."
@@ -600,6 +600,10 @@
   "driveSignIn": "Đăng nhập Google",
   "@driveSignIn": {
     "description": "Màn khôi phục Drive: nút."
+  },
+  "driveSignInRequired": "Đăng nhập Google để chọn bản sao lưu.",
+  "@driveSignInRequired": {
+    "description": "Khôi phục từ Drive: bấm Khôi phục khi chưa đăng nhập."
   },
   "driveSwitchAccount": "Đổi tài khoản",
   "@driveSwitchAccount": {
@@ -661,11 +665,11 @@
   "@onbDeclineBody": {
     "description": "Hộp thoại khi không đồng ý."
   },
-  "onbGoWelcome": "Về màn Chào mừng",
+  "onbGoWelcome": "Về đầu",
   "@onbGoWelcome": {
     "description": "Hộp thoại không đồng ý: nút."
   },
-  "onbWithdrawAndWipe": "Rút đồng ý và xóa dữ liệu",
+  "onbWithdrawAndWipe": "Xóa dữ liệu",
   "@onbWithdrawAndWipe": {
     "description": "Hộp thoại không đồng ý (nâng cấp): nút."
   },
@@ -789,35 +793,13 @@
   "@onbPrivacyPolicy": {
     "description": "Đồng ý: nút."
   },
+  "policyAppBarTitle": "Chính sách riêng tư",
+  "@policyAppBarTitle": {
+    "description": "Tiêu đề thanh của màn đọc chính sách (tên đầy đủ không vừa 360 dp)."
+  },
   "deleteAction": "Xóa",
   "@deleteAction": {
     "description": "Nút xóa chung."
-  },
-  "diaryDeleteTitle": "Xóa {item}?",
-  "@diaryDeleteTitle": {
-    "description": "Nhật ký: hộp thoại xóa khi vuốt.",
-    "placeholders": {
-      "item": {
-        "type": "String"
-      }
-    }
-  },
-  "diaryDeleteBody": "Mục {item} này sẽ bị xóa khỏi nhật ký.",
-  "@diaryDeleteBody": {
-    "description": "Nhật ký: hộp thoại xóa khi vuốt.",
-    "placeholders": {
-      "item": {
-        "type": "String"
-      }
-    }
-  },
-  "diaryItemDose": "lần uống bổ sung",
-  "@diaryItemDose": {
-    "description": "Nhật ký: tên mục khi xóa."
-  },
-  "diaryItemWorkout": "buổi tập",
-  "@diaryItemWorkout": {
-    "description": "Nhật ký: tên mục khi xóa."
   },
   "mealBreakfast": "Bữa sáng",
   "@mealBreakfast": {
@@ -977,13 +959,13 @@
   "@addFoodByLabel": {
     "description": "Ghi món: nút nhập theo nhãn."
   },
-  "addFoodSearchHint": "Tìm món...",
+  "addFoodSearchHint": "Tìm món",
   "@addFoodSearchHint": {
     "description": "Ghi món: ô tìm."
   },
-  "addFoodClearSearch": "Xóa tìm kiếm",
-  "@addFoodClearSearch": {
-    "description": "Ghi món: nút xóa ô tìm."
+  "searchClearTooltip": "Xóa tìm kiếm",
+  "@searchClearTooltip": {
+    "description": "Màn tìm: nút xóa chữ đã gõ."
   },
   "addFoodEmptyHint": "Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.",
   "@addFoodEmptyHint": {
@@ -1100,7 +1082,7 @@
   "@portionGram": {
     "description": "Khẩu phần: chọn theo gram."
   },
-  "portionGrams": "(= {grams} g)",
+  "portionGrams": "= {grams} g",
   "@portionGrams": {
     "description": "Khẩu phần: quy ra gram.",
     "placeholders": {
@@ -1171,15 +1153,6 @@
       }
     }
   },
-  "editDeleteTitle": "Xóa “{name}” khỏi nhật ký?",
-  "@editDeleteTitle": {
-    "description": "Sửa món: hỏi xóa.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "editDeleted": "Đã xóa {name}",
   "@editDeleted": {
     "description": "Sửa món: đã xóa.",
@@ -1192,6 +1165,10 @@
   "editMissingFromLibrary": "Món không còn trong thư viện hiện tại; chỉnh số lượng sẽ nhân theo tỷ lệ cũ.",
   "@editMissingFromLibrary": {
     "description": "Sửa món: lưu ý."
+  },
+  "editFoodTitle": "Sửa món",
+  "@editFoodTitle": {
+    "description": "Tiêu đề màn sửa món đã ghi."
   },
   "editMeal": "Bữa",
   "@editMeal": {
@@ -1213,18 +1190,6 @@
   "@labelTitle": {
     "description": "Nhập theo nhãn: tiêu đề (hôm nay)."
   },
-  "labelTitleDay": "Nhập theo nhãn · {day}/{month}",
-  "@labelTitleDay": {
-    "description": "Nhập theo nhãn: tiêu đề (ngày khác).",
-    "placeholders": {
-      "day": {
-        "type": "int"
-      },
-      "month": {
-        "type": "int"
-      }
-    }
-  },
   "labelInvalidNonNeg": "Nhập số ≥ 0",
   "@labelInvalidNonNeg": {
     "description": "Nhập theo nhãn: lỗi ô số."
@@ -1233,13 +1198,13 @@
   "@labelInvalidPos": {
     "description": "Nhập theo nhãn: lỗi ô số."
   },
-  "labelPickNutrient": "Chọn chất trên nhãn",
-  "@labelPickNutrient": {
-    "description": "Nhập theo nhãn: sheet chọn chất."
-  },
   "labelSearchNutrient": "Tìm vitamin, khoáng chất...",
   "@labelSearchNutrient": {
     "description": "Nhập theo nhãn: ô tìm chất."
+  },
+  "labelNoNutrientMatch": "Không có chất khớp.",
+  "@labelNoNutrientMatch": {
+    "description": "Nhập theo nhãn: tìm chất không có kết quả."
   },
   "labelMineralHint": "Nhập theo lượng nguyên tố ghi trên nhãn",
   "@labelMineralHint": {
@@ -1288,6 +1253,10 @@
   "@labelBasis": {
     "description": "Nhập theo nhãn: tiêu đề."
   },
+  "labelBasisAmount": "Lượng",
+  "@labelBasisAmount": {
+    "description": "Nhập theo nhãn: ô lượng mà số trên nhãn tính cho."
+  },
   "labelUsed": "Bạn đã dùng",
   "@labelUsed": {
     "description": "Nhập theo nhãn: ô lượng đã dùng."
@@ -1332,7 +1301,7 @@
   "@labelOtherMicros": {
     "description": "Nhập theo nhãn: tiêu đề."
   },
-  "labelAddMicro": "Thêm vi chất trên nhãn",
+  "labelAddMicro": "Thêm vi chất",
   "@labelAddMicro": {
     "description": "Nhập theo nhãn: nút."
   },
@@ -1429,18 +1398,17 @@
   "@labelSaysFolicAcid": {
     "description": "Nhập theo nhãn: nguồn folate."
   },
-  "scheduleTitle": "Đặt lịch: {name}",
-  "@scheduleTitle": {
-    "description": "Đặt lịch: tiêu đề.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "scheduleUlTitle": "⚠ Lịch này vượt giới hạn an toàn",
+  "scheduleUlTitle": "Lịch này vượt giới hạn an toàn",
   "@scheduleUlTitle": {
     "description": "Bảng cảnh báo lịch: tiêu đề."
+  },
+  "scheduleAddTitle": "Đặt lịch",
+  "@scheduleAddTitle": {
+    "description": "Đặt lịch: tiêu đề khi thêm."
+  },
+  "scheduleEditTitle": "Sửa lịch",
+  "@scheduleEditTitle": {
+    "description": "Đặt lịch: tiêu đề khi sửa."
   },
   "scheduleUlAmount": "{name} theo lịch: {amount} {unit}/ngày",
   "@scheduleUlAmount": {
@@ -1509,7 +1477,7 @@
   "@scheduleTime": {
     "description": "Đặt lịch: dòng giờ."
   },
-  "scheduleServingsLabel": "Số khẩu phần mỗi lần *",
+  "scheduleServingsLabel": "Số khẩu phần mỗi lần",
   "@scheduleServingsLabel": {
     "description": "Đặt lịch: ô khẩu phần."
   },
@@ -1533,10 +1501,6 @@
         "type": "String"
       }
     }
-  },
-  "scheduleSave": "Lưu lịch",
-  "@scheduleSave": {
-    "description": "Đặt lịch: nút lưu."
   },
   "scheduleDelete": "Xóa lịch này",
   "@scheduleDelete": {
@@ -1605,6 +1569,10 @@
   "@doseEarly": {
     "description": "Lần uống: nút khi còn sớm."
   },
+  "doseEarlyTitle": "Uống sớm",
+  "@doseEarlyTitle": {
+    "description": "Tiêu đề bảng đáy hỏi uống sớm là lần theo lịch hay lần uống thêm."
+  },
   "doseEarlyQuestion": "Ghi cho lần {time} theo lịch hay lần uống thêm?",
   "@doseEarlyQuestion": {
     "description": "Lần uống sớm: hỏi.",
@@ -1656,7 +1624,7 @@
   "@reminderUnitFallback": {
     "description": "Sheet Đến giờ uống: đơn vị khi sản phẩm không còn."
   },
-  "reminderTimeLabel": "Giờ uống: ",
+  "reminderTimeLabel": "Giờ uống",
   "@reminderTimeLabel": {
     "description": "Sheet Đến giờ uống: nhãn giờ."
   },
@@ -1673,15 +1641,15 @@
   "@reminderLater": {
     "description": "Sheet Đến giờ uống: nút đóng."
   },
-  "productInfoTitle": "Thông tin sản phẩm",
+  "productInfoTitle": "Sản phẩm mới",
   "@productInfoTitle": {
-    "description": "Thông tin sản phẩm: tiêu đề khi thêm."
+    "description": "Sản phẩm: tiêu đề hộp thoại khi thêm sản phẩm mới."
   },
-  "productInfoEditTitle": "Sửa thông tin sản phẩm",
+  "productInfoEditTitle": "Sửa sản phẩm",
   "@productInfoEditTitle": {
-    "description": "Thông tin sản phẩm: tiêu đề khi sửa; mục trình đơn Chi tiết sản phẩm."
+    "description": "Sản phẩm: tiêu đề hộp thoại sửa thông tin."
   },
-  "productNameLabel": "Tên sản phẩm *",
+  "productNameLabel": "Tên sản phẩm",
   "@productNameLabel": {
     "description": "Thông tin sản phẩm: ô tên."
   },
@@ -1693,7 +1661,7 @@
   "@productCountUnitLabel": {
     "description": "Thông tin sản phẩm: ô đơn vị đếm."
   },
-  "productUnitsPerServingLabel": "Số đơn vị mỗi khẩu phần *",
+  "productUnitsPerServingLabel": "Số đơn vị mỗi khẩu phần",
   "@productUnitsPerServingLabel": {
     "description": "Thông tin sản phẩm: ô số đơn vị mỗi khẩu phần."
   },
@@ -1713,10 +1681,6 @@
   "@expiryHint": {
     "description": "Hộp: gợi ý định dạng hạn dùng."
   },
-  "productSave": "Lưu sản phẩm",
-  "@productSave": {
-    "description": "Thông tin sản phẩm: nút lưu."
-  },
   "productNameRequired": "Nhập tên sản phẩm.",
   "@productNameRequired": {
     "description": "Thông tin sản phẩm: lỗi thiếu tên."
@@ -1733,17 +1697,25 @@
   "@expiryInvalid": {
     "description": "Hộp: lỗi hạn dùng."
   },
-  "productSaveFailed": "Không lưu được sản phẩm.",
-  "@productSaveFailed": {
-    "description": "Thông tin sản phẩm: lưu lỗi."
-  },
-  "productDetailTitle": "Chi tiết sản phẩm",
+  "productDetailTitle": "Sản phẩm",
   "@productDetailTitle": {
-    "description": "Chi tiết sản phẩm: tiêu đề khi đang tải."
+    "description": "Sản phẩm: tiêu đề thanh trên."
   },
   "productArchive": "Lưu trữ sản phẩm",
   "@productArchive": {
-    "description": "Chi tiết sản phẩm: mục trình đơn, tiêu đề hộp thoại."
+    "description": "Sản phẩm: dòng lưu trữ trong nhóm Quản lý."
+  },
+  "productArchiveTitle": "Lưu trữ sản phẩm?",
+  "@productArchiveTitle": {
+    "description": "Sản phẩm: tiêu đề hộp thoại lưu trữ."
+  },
+  "productManage": "Quản lý",
+  "@productManage": {
+    "description": "Sản phẩm: tiêu đề nhóm cuối trang."
+  },
+  "productEditInfo": "Sửa thông tin sản phẩm",
+  "@productEditInfo": {
+    "description": "Sản phẩm: dòng mở hộp thoại sửa thông tin."
   },
   "productArchiveBody": "Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ.",
   "@productArchiveBody": {
@@ -1847,17 +1819,17 @@
   "@productEditIngredients": {
     "description": "Chi tiết sản phẩm: nút sửa thành phần."
   },
-  "productSchedules": "Lịch uống",
+  "productSchedules": "Lịch",
   "@productSchedules": {
-    "description": "Chi tiết sản phẩm: nhóm lịch."
+    "description": "Sản phẩm: tiêu đề nhóm lịch."
   },
   "productNoSchedule": "Chưa có lịch uống",
   "@productNoSchedule": {
     "description": "Chi tiết sản phẩm: chưa có lịch."
   },
-  "productScheduleLine": "Lịch: mỗi ngày {amount} {unit} lúc {time}",
+  "productScheduleLine": "Mỗi ngày {amount} {unit} lúc {time}",
   "@productScheduleLine": {
-    "description": "Chi tiết sản phẩm: một lịch.",
+    "description": "Sản phẩm: một dòng lịch.",
     "placeholders": {
       "amount": {
         "type": "String"
@@ -1882,14 +1854,9 @@
   "@productLogDose": {
     "description": "Chi tiết sản phẩm: nút ghi lần uống."
   },
-  "boxesTitle": "Hộp: {name}",
+  "boxesTitle": "Hộp",
   "@boxesTitle": {
-    "description": "Quản lý hộp: tiêu đề.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
+    "description": "Hộp: tiêu đề thanh trên."
   },
   "boxAdd": "Thêm hộp",
   "@boxAdd": {
@@ -1916,10 +1883,6 @@
   "@boxDeleteFailed": {
     "description": "Quản lý hộp: xóa lỗi."
   },
-  "boxSaveFailed": "Không lưu được hộp. Thử lại.",
-  "@boxSaveFailed": {
-    "description": "Quản lý hộp: lưu lỗi."
-  },
   "boxesValid": "Còn hạn",
   "@boxesValid": {
     "description": "Quản lý hộp: nhóm còn hạn."
@@ -1944,6 +1907,10 @@
   "boxesEmpty": "Chưa có hộp nào.",
   "@boxesEmpty": {
     "description": "Quản lý hộp: chưa có hộp."
+  },
+  "boxesLoadFailed": "Không tải được danh sách hộp.",
+  "@boxesLoadFailed": {
+    "description": "Hộp: lỗi tải."
   },
   "supplementsLoadFailed": "Không tải được danh sách sản phẩm.",
   "@supplementsLoadFailed": {
@@ -1973,13 +1940,9 @@
   "@scheduleOverLimitPill": {
     "description": "Tab Bổ sung: nhãn lịch vượt giới hạn an toàn."
   },
-  "dsldSearchTitle": "Tìm trong thư viện",
-  "@dsldSearchTitle": {
-    "description": "Tìm DSLD: tiêu đề."
-  },
-  "dsldSearchHint": "Tìm tên sản phẩm hoặc tên hãng...",
+  "dsldSearchHint": "Tên sản phẩm, mã vạch",
   "@dsldSearchHint": {
-    "description": "Tìm DSLD: gợi ý ô tìm."
+    "description": "Thêm sản phẩm: ô tìm trong thư viện nhãn."
   },
   "dsldUnavailable": "Thư viện nhãn tạm thời không khả dụng, vẫn dùng được chụp nhãn.",
   "@dsldUnavailable": {
@@ -1993,7 +1956,7 @@
   "@dsldNoResults": {
     "description": "Tìm DSLD: không có kết quả."
   },
-  "dsldScanLabel": "Chụp ảnh bảng thành phần",
+  "dsldScanLabel": "Chụp ảnh nhãn",
   "@dsldScanLabel": {
     "description": "Tìm DSLD: nút quay lại chụp nhãn."
   },
@@ -2021,7 +1984,7 @@
   "@scanTorchOff": {
     "description": "Thêm sản phẩm: nhãn đọc của nút đèn pin khi đèn đang bật."
   },
-  "scanHint": "Đưa mã vạch sản phẩm vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.",
+  "scanHint": "Đưa mã vạch vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.",
   "@scanHint": {
     "description": "Thêm sản phẩm: hướng dẫn dưới khung camera."
   },
@@ -2116,7 +2079,7 @@
   "@scanRemoveImage": {
     "description": "Thêm sản phẩm: nút xóa ảnh."
   },
-  "scanAnalyze": "Đọc thông tin từ {count} ảnh",
+  "scanAnalyze": "Đọc {count} ảnh",
   "@scanAnalyze": {
     "description": "Thêm sản phẩm: nút đọc chữ.",
     "placeholders": {
@@ -2124,10 +2087,6 @@
         "type": "int"
       }
     }
-  },
-  "scanSearchByName": "Tìm theo tên sản phẩm",
-  "@scanSearchByName": {
-    "description": "Thêm sản phẩm: nút tìm trong DSLD."
   },
   "scanCapture": "Chụp ảnh nhãn (tên, thành phần)",
   "@scanCapture": {
@@ -2217,29 +2176,13 @@
       }
     }
   },
-  "confirmSaveIngredients": "Lưu thành phần ({done}/{total})",
-  "@confirmSaveIngredients": {
-    "description": "Sửa thành phần: nút lưu.",
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "confirmContinue": "Tiếp tục ({done}/{total} đã xác nhận)",
+  "confirmContinue": "Tiếp tục",
   "@confirmContinue": {
-    "description": "Xác nhận thành phần: nút tiếp tục.",
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
+    "description": "Xác nhận thành phần: nút tiếp tục."
+  },
+  "confirmCount": "Đã xác nhận {done}/{total} dòng",
+  "@confirmCount": {
+    "description": "Xác nhận thành phần: dòng đếm trên nút."
   },
   "ingredientNotChosen": "Chưa chọn chất",
   "@ingredientNotChosen": {
@@ -2329,11 +2272,15 @@
   "@removeLineTooltip": {
     "description": "Xác nhận thành phần: nút xóa dòng."
   },
-  "editLineTitle": "Sửa dòng thành phần",
+  "editLineTitle": "Sửa dòng",
   "@editLineTitle": {
     "description": "Sửa dòng: tiêu đề."
   },
-  "editLineNotOnImage": "Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận dòng này.",
+  "editLineNewTitle": "Thêm dòng",
+  "@editLineNewTitle": {
+    "description": "Sửa dòng thành phần: tiêu đề khi thêm dòng mới."
+  },
+  "editLineNotOnImage": "Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận.",
   "@editLineNotOnImage": {
     "description": "Sửa dòng: số không có trong chữ OCR."
   },
@@ -2356,10 +2303,6 @@
   "unitFieldLabel": "Đơn vị",
   "@unitFieldLabel": {
     "description": "Sửa dòng: ô đơn vị."
-  },
-  "unitHint": "Chọn",
-  "@unitHint": {
-    "description": "Sửa dòng: gợi ý ô đơn vị."
   },
   "formOnLabel": "Dạng trên nhãn",
   "@formOnLabel": {
@@ -2397,9 +2340,9 @@
   "@vitABetaCarotene": {
     "description": "Sửa dòng: vitamin A dạng beta-caroten."
   },
-  "confirmLineAction": "Xác nhận dòng này",
+  "confirmLineAction": "Xác nhận",
   "@confirmLineAction": {
-    "description": "Sửa dòng: nút xác nhận."
+    "description": "Sửa dòng thành phần: nút xác nhận trên thanh."
   },
   "amountPositiveError": "Nhập lượng lớn hơn 0.",
   "@amountPositiveError": {
@@ -2409,13 +2352,25 @@
   "@unitRequiredError": {
     "description": "Sửa dòng: lỗi đơn vị."
   },
-  "unitIncompatibleSnack": "Đơn vị này không phù hợp với chất đã chọn.",
-  "@unitIncompatibleSnack": {
-    "description": "Sửa dòng: đơn vị không hợp."
+  "nutrientRequiredError": "Chọn chất dinh dưỡng.",
+  "@nutrientRequiredError": {
+    "description": "Sửa dòng thành phần: chưa chọn chất."
+  },
+  "freeNameRequiredError": "Nhập tên chất.",
+  "@freeNameRequiredError": {
+    "description": "Sửa dòng thành phần: chất khác chưa có tên."
+  },
+  "unitIncompatibleError": "Đơn vị này không phù hợp với chất đã chọn.",
+  "@unitIncompatibleError": {
+    "description": "Sửa dòng thành phần: lỗi đơn vị không hợp chất."
   },
   "doseLogTitle": "Ghi bổ sung",
   "@doseLogTitle": {
     "description": "Ghi bổ sung: tiêu đề bước chọn sản phẩm."
+  },
+  "doseNewTitle": "Ghi lần uống",
+  "@doseNewTitle": {
+    "description": "Ghi lần uống: tiêu đề khi ghi mới."
   },
   "doseChooseProduct": "Chọn sản phẩm",
   "@doseChooseProduct": {
@@ -2442,25 +2397,13 @@
   "@doseOneOffOption": {
     "description": "Ghi bổ sung: chọn ghi một lần."
   },
+  "doseServingsLabel": "Số khẩu phần",
+  "@doseServingsLabel": {
+    "description": "Ghi lần uống: ô số khẩu phần."
+  },
   "doseEditTitle": "Sửa lần uống",
   "@doseEditTitle": {
     "description": "Sửa lần uống: tiêu đề."
-  },
-  "doseOneOffTitle": "Ghi một lần",
-  "@doseOneOffTitle": {
-    "description": "Ghi một lần: tiêu đề."
-  },
-  "doseServingsField": "Số khẩu phần (1 khẩu phần = {units} {unit})",
-  "@doseServingsField": {
-    "description": "Ghi bổ sung: ô số khẩu phần.",
-    "placeholders": {
-      "units": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
   },
   "doseNameField": "Tên sản phẩm (tùy chọn)",
   "@doseNameField": {
@@ -2510,9 +2453,9 @@
   "@waterEditTitle": {
     "description": "Sửa lần uống nước: tiêu đề."
   },
-  "waterLoggingFor": "Đang ghi cho {day}/{month}",
-  "@waterLoggingFor": {
-    "description": "Ghi nước: ngày đang xem không phải hôm nay.",
+  "loggingForDay": "Đang ghi cho {day}/{month}",
+  "@loggingForDay": {
+    "description": "Biểu mẫu ghi vào ngày đang xem không phải hôm nay.",
     "placeholders": {
       "day": {
         "type": "int"
@@ -2547,15 +2490,6 @@
   "@waterInvalid": {
     "description": "Ghi nước: lỗi lượng."
   },
-  "waterDeleteConfirm": "Xóa lần uống {ml} ml khỏi nhật ký?",
-  "@waterDeleteConfirm": {
-    "description": "Sửa lần uống nước: hỏi xóa.",
-    "placeholders": {
-      "ml": {
-        "type": "String"
-      }
-    }
-  },
   "removeFromDiary": "Xóa khỏi nhật ký",
   "@removeFromDiary": {
     "description": "Nút xóa một mục khỏi nhật ký."
@@ -2568,21 +2502,25 @@
   "@workoutEditTitle": {
     "description": "Sửa buổi tập: tiêu đề."
   },
-  "workoutDeleteTitle": "Xóa buổi tập?",
-  "@workoutDeleteTitle": {
-    "description": "Sửa buổi tập: hỏi xóa."
-  },
-  "workoutDeleteBody": "Buổi tập này sẽ bị xóa khỏi nhật ký.",
-  "@workoutDeleteBody": {
-    "description": "Sửa buổi tập: hỏi xóa."
-  },
   "workoutSearch": "Tìm hoạt động",
   "@workoutSearch": {
     "description": "Thêm buổi tập: ô tìm."
   },
-  "workoutMinutes": "Phút",
-  "@workoutMinutes": {
-    "description": "Thêm buổi tập: ô phút."
+  "workoutPickRequired": "Chọn một hoạt động.",
+  "@workoutPickRequired": {
+    "description": "Thêm buổi tập: bấm Lưu khi chưa chọn hoạt động."
+  },
+  "workoutNoMatch": "Không có hoạt động khớp.",
+  "@workoutNoMatch": {
+    "description": "Thêm buổi tập: tìm không có kết quả."
+  },
+  "workoutDuration": "Thời lượng",
+  "@workoutDuration": {
+    "description": "Thêm buổi tập: ô thời lượng."
+  },
+  "workoutMinutesSuffix": "phút",
+  "@workoutMinutesSuffix": {
+    "description": "Thêm buổi tập: đuôi ô thời lượng."
   },
   "workoutSummary": "{name}: MET {met}, khoảng {kcal} kcal",
   "@workoutSummary": {
@@ -2699,7 +2637,7 @@
   "@dayTimesAllMealsOff": {
     "description": "Giờ trong ngày: đã tắt cả 3 bữa chính."
   },
-  "dayTimesConfirmContinue": "Xác nhận và tiếp tục",
+  "dayTimesConfirmContinue": "Tiếp tục",
   "@dayTimesConfirmContinue": {
     "description": "Giờ trong ngày: nút lưu ở bước xác nhận lần đầu."
   },
@@ -2804,7 +2742,7 @@
   "@privacyExportBody": {
     "description": "Hộp thoại xuất dữ liệu: cảnh báo."
   },
-  "privacyExportContinue": "Tiếp tục xuất",
+  "privacyExportContinue": "Xuất",
   "@privacyExportContinue": {
     "description": "Hộp thoại xuất dữ liệu: nút tiếp tục."
   },
@@ -3062,6 +3000,15 @@
   "@nutrientContribHeader": {
     "description": "Chi tiết chất: nhóm đóng góp trong ngày."
   },
+  "nutrientContribHeaderDay": "Đóng góp {day}",
+  "@nutrientContribHeaderDay": {
+    "description": "Chi tiết chất: nhóm đóng góp khi ngày đang xem khác hôm nay (ngày ngắn: \"hôm qua, 3/12\", \"21/11\").",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "nutrientContribEmpty": "Chưa có mục nào đóng góp {name} trong ngày này.",
   "@nutrientContribEmpty": {
     "description": "Chi tiết chất: chưa có mục đóng góp.",
@@ -3185,6 +3132,15 @@
   "nutrient7DaysHeader": "7 ngày qua",
   "@nutrient7DaysHeader": {
     "description": "Chi tiết chất: nhóm biểu đồ 7 ngày."
+  },
+  "nutrient7DaysHeaderDay": "7 ngày đến {day}",
+  "@nutrient7DaysHeaderDay": {
+    "description": "Chi tiết chất: nhóm biểu đồ 7 ngày khi ngày đang xem khác hôm nay.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   },
   "nutrient7DaysEmpty": "Chưa có dữ liệu trong 7 ngày qua.",
   "@nutrient7DaysEmpty": {
@@ -3374,11 +3330,11 @@
   },
   "homeDayYesterdayShort": "Hôm qua",
   "@homeDayYesterdayShort": {
-    "description": "Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ."
+    "description": "Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ; nút chọn ngày ở Chi tiết chất."
   },
   "homeDayOtherShort": "{day}/{month}",
   "@homeDayOtherShort": {
-    "description": "Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ.",
+    "description": "Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ; nút chọn ngày ở Chi tiết chất.",
     "placeholders": {
       "day": {
         "type": "int"
@@ -3665,18 +3621,6 @@
   "@todayMacroRangeHeader": {
     "description": "Hôm nay: tiêu đề cột khoảng khuyến nghị đạm, béo, carb."
   },
-  "todayMacroValue": "{name} {pct}",
-  "@todayMacroValue": {
-    "description": "Hôm nay: tên và phần trăm đa lượng.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "String"
-      }
-    }
-  },
   "todayMacroSemantics": "{name} {pct}, khoảng khuyến nghị {min} đến {max}%, {note}",
   "@todayMacroSemantics": {
     "description": "Hôm nay: nhãn trợ năng của thanh đa lượng.",
@@ -3794,36 +3738,6 @@
   "todayUlScopeSynthetic": "chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)",
   "@todayUlScopeSynthetic": {
     "description": "Hôm nay: phạm vi giới hạn dạng tổng hợp."
-  },
-  "todayUlLine": "{name}: {amount} / {ul} {unit}{average}, {scope} · Vượt {excess} ({pct}%).",
-  "@todayUlLine": {
-    "description": "Hôm nay: một chất vượt giới hạn.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      },
-      "ul": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      },
-      "average": {
-        "type": "String"
-      },
-      "scope": {
-        "type": "String"
-      },
-      "excess": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      }
-    }
   },
   "todayUlAverage": " (trung bình {days} ngày)",
   "@todayUlAverage": {
@@ -4361,18 +4275,6 @@
       }
     }
   },
-  "todayMacroLine": "{name} {pct}%",
-  "@todayMacroLine": {
-    "description": "Hôm nay: tên nhóm và phần trăm năng lượng.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
   "todayMacroBarSemantics": "Năng lượng đến từ: đạm {protein}%, béo {fat}%, carb {carb}%",
   "@todayMacroBarSemantics": {
     "description": "Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng.",
@@ -4411,10 +4313,6 @@
         "type": "String"
       }
     }
-  },
-  "todayBackToToday": "Về ngày hôm nay",
-  "@todayBackToToday": {
-    "description": "Màn chính: tiêu đề Hôm nay khi đang xem ngày khác (trình đọc màn hình)."
   },
   "addedSugarName": "Đường bổ sung",
   "@addedSugarName": {
@@ -4648,7 +4546,7 @@
   "@reviewAmbiguousNumber": {
     "description": "Dòng cần kiểm: số kiểu 1.000 có hai cách đọc."
   },
-  "editLineAmbiguousNumber": "Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận dòng này.",
+  "editLineAmbiguousNumber": "Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận.",
   "@editLineAmbiguousNumber": {
     "description": "Sửa dòng: số kiểu 1.000 có hai cách đọc."
   },
@@ -4664,7 +4562,7 @@
   "@reviewGroupsDiffer": {
     "description": "Dòng cần kiểm: DSLD có nhiều nhóm đối tượng, lượng khác nhau."
   },
-  "editLineGroupsDiffer": "Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Nhập lượng cho người lớn theo nhãn rồi bấm Xác nhận dòng này.",
+  "editLineGroupsDiffer": "Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Nhập lượng cho người lớn theo nhãn rồi bấm Xác nhận.",
   "@editLineGroupsDiffer": {
     "description": "Sửa dòng: DSLD có nhiều nhóm đối tượng, lượng khác nhau."
   },
@@ -4687,6 +4585,15 @@
         "type": "String"
       },
       "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackStillOverMany": "Vẫn vượt giới hạn {names}",
+  "@feedbackStillOverMany": {
+    "description": "Sau khi ghi: nhiều chất vẫn vượt giới hạn, gộp một câu.",
+    "placeholders": {
+      "names": {
         "type": "String"
       }
     }
@@ -4720,5 +4627,33 @@
         "type": "String"
       }
     }
+  },
+  "saveFailedDialogTitle": "Chưa lưu được",
+  "@saveFailedDialogTitle": {
+    "description": "Hộp thoại khi lưu hỏng ở biểu mẫu toàn màn hình: tiêu đề."
+  },
+  "datePickerTitle": "Chọn ngày",
+  "@datePickerTitle": {
+    "description": "Màn chọn ngày toàn màn hình: tiêu đề."
+  },
+  "datePickerInputMode": "Gõ ngày",
+  "@datePickerInputMode": {
+    "description": "Màn chọn ngày: nút đổi sang gõ ngày."
+  },
+  "datePickerCalendarMode": "Xem lịch",
+  "@datePickerCalendarMode": {
+    "description": "Màn chọn ngày: nút đổi về lịch."
+  },
+  "onbDeclineStay": "Xem lại",
+  "@onbDeclineStay": {
+    "description": "Hộp thoại không đồng ý: nút ở lại xem lại."
+  },
+  "restoreDataAction": "Khôi phục dữ liệu",
+  "@restoreDataAction": {
+    "description": "Chào mừng, Trạng thái dữ liệu: nút khôi phục từ bản sao lưu."
+  },
+  "undoFailedSnack": "Chưa hoàn tác được.",
+  "@undoFailedSnack": {
+    "description": "Hoàn tác xóa hỏng."
   }
 }

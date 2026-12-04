@@ -32,16 +32,20 @@ void main() {
 
   group('B. icon buổi tập', () {
     test('theo mã và nhóm mã; mã lạ dùng icon chung', () {
-      expect(activityIcon('17190'), LucideIcons.footprints);
-      expect(activityIcon('17080'), LucideIcons.mountain);
-      expect(activityIcon('01020'), LucideIcons.bike);
-      expect(activityIcon('12050'), LucideIcons.wind);
-      expect(activityIcon('18265'), LucideIcons.waves);
-      expect(activityIcon('02050'), LucideIcons.dumbbell);
-      expect(activityIcon('15720'), LucideIcons.volleyball);
-      expect(activityIcon('99999'), LucideIcons.activity);
+      expect(activityIcon('17190'), Symbols.steps);
+      expect(activityIcon('17080'), Symbols.hiking);
+      expect(activityIcon('01020'), Symbols.directions_bike);
+      expect(activityIcon('12050'), Symbols.sprint);
+      expect(activityIcon('18265'), Symbols.pool);
+      expect(activityIcon('02050'), Symbols.fitness_center);
+      expect(activityIcon('15720'), Symbols.sports_volleyball);
+      expect(activityIcon('99999'), Symbols.directions_run);
       for (final code in pack.activities.keys) {
-        expect(activityIcon(code), isNot(LucideIcons.activity), reason: 'mọi hoạt động trong gói có icon riêng: $code');
+        expect(
+          activityIcon(code),
+          isNot(Symbols.directions_run),
+          reason: 'mọi hoạt động trong gói có icon riêng: $code',
+        );
       }
     });
 
@@ -53,9 +57,9 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
       await _openTab(tester, 'Nhật ký');
-      await tester.scrollUntilVisible(find.byIcon(LucideIcons.waves), 300, scrollable: find.byType(Scrollable).first);
-      expect(find.byIcon(LucideIcons.bike), findsOneWidget);
-      expect(find.byIcon(LucideIcons.waves), findsOneWidget);
+      await tester.scrollUntilVisible(find.byIcon(Symbols.pool), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.byIcon(Symbols.directions_bike), findsOneWidget);
+      expect(find.byIcon(Symbols.pool), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

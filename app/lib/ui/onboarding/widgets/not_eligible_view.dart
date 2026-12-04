@@ -21,16 +21,17 @@ class NotEligibleView extends StatelessWidget {
       busy: busy,
       onPrimary: onBack,
       secondaryLabel: isUpgrade ? l10n.onbWipeAll : null,
+      secondaryDestructive: true,
       onSecondary: isUpgrade ? onWipeAll : null,
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 24),
-          Text(l10n.onbNotEligible),
-          if (isUpgrade) ...[
-            const SizedBox(height: 16),
-            Text(l10n.onbOldDataRemains, style: TextStyle(color: cs.onSurfaceVariant)),
-          ],
+          Gutter(top: AppSpacing.xl, child: Text(l10n.onbNotEligible)),
+          if (isUpgrade)
+            Gutter(
+              top: AppSpacing.lg,
+              child: Text(l10n.onbOldDataRemains, style: TextStyle(color: cs.onSurfaceVariant)),
+            ),
         ],
       ),
     );

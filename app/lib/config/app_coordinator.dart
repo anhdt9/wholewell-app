@@ -2,7 +2,8 @@
 /// - vòng đời: quay lại tiền cảnh thì đọc lại khóa, đưa ngày đang xem về hôm nay, tự tăng tuổi, thử lại xóa Drive;
 /// - thao tác từ thông báo (cả khởi động nguội) mở màn qua `go_router`;
 /// - đồng bộ nhắc giờ: nghe Schedule (hôm nay thật), Supplement, Settings rồi gọi [ReminderSyncUseCase];
-/// - hẹn giờ tới mốc 0 giờ kế tiếp để đổi "hôm nay" của phần nhắc giờ (không đổi ngày đang xem).
+/// - hẹn giờ tới mốc 0 giờ kế tiếp để đổi "hôm nay" của phần nhắc giờ (không đổi ngày đang xem);
+/// - dữ liệu được thay (khôi phục, mở lại, xóa toàn bộ) thì đóng mọi thông báo (Hoàn tác đang chờ không còn).
 library;
 
 import 'dart:async';
@@ -12,7 +13,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart' show JournalChange, JournalRepository;
 import 'package:journal_db/models.dart';
+import 'package:material_ui/material_ui.dart' show ScaffoldMessenger;
 
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/schedule_repository.dart';
@@ -23,6 +26,7 @@ import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/table_cache.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/drive_service.dart';
+import '../data/services/journal_db_service.dart';
 import '../data/services/session_lifecycle.dart';
 import '../domain/use_cases/reminder_sync_use_case.dart';
 import '../data/services/notification_service.dart';
@@ -46,8 +50,10 @@ class AppCoordinator {
     required SettingsRepository settings,
     required JournalDayRepository journalDay,
     required SupplementDoseRepository doses,
+    required JournalDbService journalDb,
     @visibleForTesting bool Function()? atRootScreen,
   }) : _sessionLifecycle = lifecycle,
+       _journalDb = journalDb,
        _viewedDay = viewedDay,
        _drive = drive,
        _pack = pack,
@@ -80,6 +86,7 @@ class AppCoordinator {
     settings: app.settingsRepository,
     journalDay: app.journalDayRepository,
     doses: app.supplementDoseRepository,
+    journalDb: app.journalDb,
     atRootScreen: atRootScreen,
   );
 
@@ -96,6 +103,7 @@ class AppCoordinator {
   final SettingsRepository _settings;
   final JournalDayRepository _journalDay;
   final SupplementDoseRepository _doses;
+  final JournalDbService _journalDb;
   final ReminderSyncUseCase _reminders;
   final bool Function()? _atRootOverride;
 
@@ -125,6 +133,8 @@ class AppCoordinator {
       onResume: () => unawaited(resume()),
     );
     _actionSub = _notifications.onNotificationAction.listen((a) => unawaited(_handleAction(a)));
+    _journal = _journalDb.journal;
+    _dbSub = _journalDb.changes.listen((_) => _onJournalChange());
     _sessionLifecycle.journalLoads.addListener(_onJournalLoaded);
     _session.addListener(_maybeTakePending);
     _router.routerDelegate.addListener(_maybeTakePending);
@@ -136,10 +146,19 @@ class AppCoordinator {
   // ---------------------------------------------------------------------------------------------------------------
   // Vòng đời app
 
-  void _onBackground() {
-    _backgroundedAt ??= clock.now();
-    // Mục đang chờ xóa (có Hoàn tác) được xóa thật khi app vào nền (đặc tả audit-decisions-2026-12, T2).
-    unawaited(_journalDay.commitPendingDeletes());
+  void _onBackground() => _backgroundedAt ??= clock.now();
+
+  /// Kết nối nhật ký đang gắn; đổi sang kết nối khác là dữ liệu được thay.
+  JournalRepository? _journal;
+  StreamSubscription<JournalChange>? _dbSub;
+
+  void _onJournalChange() {
+    final now = _journalDb.journal;
+    if (identical(now, _journal)) return;
+    final replaced = _journal != null;
+    _journal = now;
+    final context = _router.routerDelegate.navigatorKey.currentContext;
+    if (replaced && context != null && context.mounted) ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
   }
 
   /// Như khi app vào nền (test không giả lập vòng đời).
@@ -402,6 +421,7 @@ class AppCoordinator {
     _disposed = true;
     _lifecycle?.dispose();
     unawaited(_actionSub?.cancel());
+    unawaited(_dbSub?.cancel());
     _midnight?.cancel();
     if (_started) {
       _sessionLifecycle.journalLoads.removeListener(_onJournalLoaded);

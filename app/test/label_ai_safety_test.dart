@@ -11,6 +11,8 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
 import 'package:wholewell/domain/models/editable_ingredient.dart';
 
+import 'package:design_system/design_system.dart';
+
 import 'helpers/pump_app.dart';
 
 import 'package:wholewell/domain/label_food_builder.dart';
@@ -412,7 +414,7 @@ void main() {
       );
     });
 
-    testWidgets('màn Chọn khẩu phần hiện lỗi thay vì màn đỏ, nút Lưu khóa', (tester) async {
+    testWidgets('màn Chọn khẩu phần hiện lỗi thay vì màn đỏ, không có nút Lưu', (tester) async {
       _phoneViewport(tester);
       final state = await _readyState();
       await pumpApp(
@@ -422,7 +424,7 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.textContaining('Không đọc được số liệu của món đã lưu này'), findsOneWidget);
-      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Lưu')).onPressed, isNull);
+      expect(find.text('Lưu'), findsNothing);
     });
   });
 
@@ -459,8 +461,8 @@ void main() {
 
       final boxes = tester.widgetList<Checkbox>(find.byType(Checkbox)).toList();
       expect(boxes.map((b) => b.onChanged == null), [true, true, true, false]);
-      final next = find.widgetWithText(FilledButton, 'Tiếp tục (0/4 đã xác nhận)');
-      expect(tester.widget<FilledButton>(next).onPressed, isNull);
+      expect(find.text('Đã xác nhận 0/4 dòng'), findsOneWidget);
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Tiếp tục')).onPressed, isNull);
     });
 
     testWidgets('bảng sửa dòng: chọn "Đường bổ sung" thì đơn vị g, xác nhận được (ui-fixes-batch-1, mục 4)', (
@@ -476,14 +478,11 @@ void main() {
       ]);
       await tester.tap(find.text('Sửa').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Đường bổ sung').last);
-      await tester.pumpAndSettle();
+      await pickFromDropdown(tester, find.byType(DsDropdown<String>).first, 'Đường bổ sung');
       expect(find.text('g'), findsWidgets);
-      await tester.tap(find.text('Xác nhận dòng này'));
+      await tester.tap(find.text('Xác nhận'));
       await tester.pumpAndSettle();
-      expect(find.text('Sửa dòng thành phần'), findsNothing);
+      expect(find.text('Sửa dòng'), findsNothing);
       expect(find.text('Đường bổ sung'), findsOneWidget);
       expect(tester.widgetList<Checkbox>(find.byType(Checkbox)).first.value, isTrue);
     });
@@ -493,19 +492,16 @@ void main() {
 
       await tester.tap(find.text('Sửa').first);
       await tester.pumpAndSettle();
-      expect(find.text('Chọn'), findsWidgets);
-      await tester.tap(find.text('Xác nhận dòng này'));
+      expect(tester.widget<DsDropdown<LabelUnit>>(find.byType(DsDropdown<LabelUnit>)).value, isNull);
+      await tester.tap(find.text('Xác nhận'));
       await tester.pumpAndSettle();
       expect(find.text('Chọn đơn vị theo nhãn.'), findsOneWidget);
-      expect(find.text('Sửa dòng thành phần'), findsOneWidget);
+      expect(find.text('Sửa dòng'), findsOneWidget);
 
-      await tester.tap(find.byType(DropdownButton<LabelUnit>));
+      await pickFromDropdown(tester, find.byType(DsDropdown<LabelUnit>), 'µg DFE');
+      await tester.tap(find.text('Xác nhận'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('µg DFE').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Xác nhận dòng này'));
-      await tester.pumpAndSettle();
-      expect(find.text('Sửa dòng thành phần'), findsNothing);
+      expect(find.text('Sửa dòng'), findsNothing);
       expect(find.textContaining('Còn 2 dòng cần kiểm'), findsOneWidget);
       expect(tester.widgetList<Checkbox>(find.byType(Checkbox)).first.value, isTrue);
     });
@@ -515,8 +511,8 @@ void main() {
 
       await tester.tap(find.text('Sửa').at(2));
       await tester.pumpAndSettle();
-      expect(find.textContaining('So số và đơn vị với nhãn rồi bấm Xác nhận dòng này.'), findsOneWidget);
-      await tester.tap(find.text('Xác nhận dòng này'));
+      expect(find.textContaining('So số và đơn vị với nhãn rồi bấm Xác nhận.'), findsOneWidget);
+      await tester.tap(find.text('Xác nhận'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Chưa thấy số này trong chữ đọc từ ảnh'), findsNothing);
       expect(find.textContaining('Còn 2 dòng cần kiểm'), findsOneWidget);
@@ -527,17 +523,18 @@ void main() {
 
       await tester.tap(find.text('Sửa').at(1));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Xác nhận dòng này'));
+      await tester.tap(find.text('Xác nhận'));
       await tester.pumpAndSettle();
       expect(find.text('Nhập lượng lớn hơn 0.'), findsOneWidget);
-      expect(find.text('Sửa dòng thành phần'), findsOneWidget);
+      expect(find.text('Sửa dòng'), findsOneWidget);
     });
 
     testWidgets('dòng mới có đơn vị trống', (tester) async {
       await pumpConfirm(tester, const []);
       await tester.tap(find.text('Thêm dòng thành phần'));
       await tester.pumpAndSettle();
-      expect(find.text('Chọn'), findsWidgets);
+      expect(find.text('Thêm dòng'), findsOneWidget);
+      expect(tester.widget<DsDropdown<LabelUnit>>(find.byType(DsDropdown<LabelUnit>)).value, isNull);
     });
   });
 

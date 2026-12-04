@@ -1,16 +1,16 @@
-/// Một mục nhật ký ngày (món, lần uống, nước, buổi tập) theo loại và mã, dùng cho xóa có Hoàn tác (đặc tả
-/// audit-decisions-2026-12, mục T2).
+/// Một mục nhật ký ngày (món, lần uống, nước, buổi tập) theo loại và mã, dùng cho xóa có Hoàn tác (đặc tả ui-dong-bo:
+/// xóa ngay, Hoàn tác làm lại đúng mục đã xóa).
 library;
 
 import 'package:app_core/app_core.dart';
-
-enum JournalEntryKind { food, dose, water, workout }
+import 'package:journal_db/models.dart' show JournalEntryKind;
 
 typedef JournalEntryRef = ({JournalEntryKind kind, int id});
 
-/// Mục đang chờ xóa: [undo] hiện lại, [commit] xóa thật (gọi lần hai không làm gì).
+/// Một mục vừa xóa, còn Hoàn tác được.
 abstract interface class UndoableDelete {
   JournalEntryRef get ref;
-  void undo();
-  Future<Result<void>> commit();
+
+  /// Làm lại mục như trước khi xóa. Lỗi khi không ghi được hoặc dữ liệu đã được thay (khôi phục, xóa toàn bộ).
+  Future<Result<void>> undo();
 }

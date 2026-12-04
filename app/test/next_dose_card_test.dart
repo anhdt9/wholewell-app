@@ -51,21 +51,23 @@ Finder _avatarOf(IconData icon) => find.ancestor(of: find.byIcon(icon), matching
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
-  testWidgets('icon 40 dp như thẻ Nước; tiêu đề, tên sản phẩm, nút thẳng lề; không còn "Xem tất cả"; chạm hàng đầu mở '
-      'Lần uống hôm nay', (tester) async {
+  testWidgets('icon 40 dp như thẻ Nước; tiêu đề, tên sản phẩm thẳng lề; nút rộng cả thẻ; không còn "Xem tất cả"; chạm '
+      'hàng đầu mở Lần uống hôm nay', (tester) async {
     final state = await _state(pack);
     addTearDown(state.dispose);
     await _scheduleNow(state);
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    expect(tester.getSize(_avatarOf(LucideIcons.pill)), tester.getSize(_avatarOf(LucideIcons.droplet)));
-    expect(tester.getSize(_avatarOf(LucideIcons.pill)).width, 40);
+    expect(tester.getSize(_avatarOf(Symbols.pill)), tester.getSize(_avatarOf(Symbols.water_drop)));
+    expect(tester.getSize(_avatarOf(Symbols.pill)).width, 40);
     final title = find.textContaining('Lần uống ');
     final name = find.text('Vitamin C 500');
     final button = find.widgetWithText(FilledButton, 'Đã uống');
     expect(tester.getTopLeft(name).dx, tester.getTopLeft(title).dx);
-    expect(tester.getTopLeft(button).dx, tester.getTopLeft(title).dx);
+    final card = find.ancestor(of: button, matching: find.byType(Card)).first;
+    expect(tester.getTopLeft(button).dx, tester.getTopLeft(card).dx + 16, reason: 'nút rộng cả thẻ, lề 16');
+    expect(tester.getTopRight(button).dx, tester.getTopRight(card).dx - 16);
     expect(tester.getTopLeft(title).dx, tester.getTopLeft(find.text('Nước uống')).dx, reason: 'cùng lề với thẻ Nước');
     expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
     expect(find.textContaining('Xem tất cả'), findsNothing);
@@ -86,11 +88,9 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Đã uống'));
     await tester.pumpAndSettle();
     expect((await state.dayData()).doses, hasLength(1));
-    await tester.tapAt(const Offset(20, 20));
-    await tester.pumpAndSettle();
 
     expect(find.text('Đã hoàn tất các lần uống theo lịch hôm nay.'), findsOneWidget);
-    expect(tester.getSize(_avatarOf(LucideIcons.circleCheck)).width, 40);
+    expect(tester.getSize(_avatarOf(Symbols.check_circle)).width, 40);
     expect(tester.getTopLeft(find.text('Lần uống hôm nay')).dx, tester.getTopLeft(find.text('Nước uống')).dx);
     expect(tester.takeException(), isNull);
   });

@@ -133,58 +133,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(retried, isTrue);
     });
-
-    testWidgets('showAppModalSheet mở sheet bo góc 24 px và trả về kết quả', (tester) async {
-      String? picked;
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: buildWholeWellTheme(Brightness.light),
-          home: Scaffold(
-            body: Builder(
-              builder: (ctx) => Center(
-                child: FilledButton(
-                  onPressed: () async {
-                    picked = await showAppModalSheet<String>(
-                      context: ctx,
-                      builder: (sheetCtx) => Padding(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text('Nội dung sheet'),
-                            const SizedBox(height: AppSpacing.md),
-                            FilledButton(onPressed: () => Navigator.of(sheetCtx).pop('ok'), child: const Text('Chọn')),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                  child: const Text('Mở sheet'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Mở sheet'));
-      await tester.pumpAndSettle();
-      expect(find.text('Nội dung sheet'), findsOneWidget);
-
-      await tester.tap(find.text('Chọn'));
-      await tester.pumpAndSettle();
-      expect(picked, 'ok');
-    });
-
-    testWidgets('LoadingSkeletonBox render kích thước chuẩn và chạy animation an toàn', (tester) async {
-      await tester.pumpWidget(
-        _wrap(const Padding(padding: EdgeInsets.all(16), child: LoadingSkeletonBox(width: 200, height: 24))),
-      );
-      await tester.pump(const Duration(milliseconds: 280));
-      final box = tester.renderObject<RenderBox>(find.byType(LoadingSkeletonBox));
-      expect(box.size.width, 200);
-      expect(box.size.height, 24);
-    });
   });
 
   testWidgets('EnergyArcGauge vượt mục tiêu: có dòng "Hơn mục tiêu", tới mục tiêu thì không', (tester) async {

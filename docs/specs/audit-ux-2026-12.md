@@ -99,7 +99,7 @@ Không có số hay quy tắc dinh dưỡng mới.
 - **Màu nền màn chờ của Android:** `LaunchTheme`, `NormalTheme` và `launch_background` dùng màu nền của app. Chế độ sáng là #F7F9F8 (`values/`), chế độ tối là #111413 (`values-night/`).
   - Android 12 trở lên tự hiện màn chờ của hệ thống, gồm icon app trên nền `windowSplashScreenBackground`. Thêm `values-v31/`, `values-night-v31/` để đặt cùng màu.
 - **Màn `/status/loading`:** 300 ms đầu chỉ có màu nền, sau đó mới hiện vòng xoay. Mở nhanh thì không thấy vòng xoay.
-- **Bỏ hiệu ứng chuyển trang** khi chuyển giữa màn trạng thái và màn chính (`NoTransitionPage` cho route gốc). Mở màn con từ màn chính vẫn có hiệu ứng như cũ.
+- **Bỏ hiệu ứng chuyển trang** khi chuyển giữa màn trạng thái và màn chính (`RootPage` cho route gốc, từ 04/12/2026 thay `NoTransitionPage`: trang kiểu đó làm màn chính đứng yên dưới màn con đang mở, ripple trên thẻ vừa chạm chạy tới hết). Mở màn con từ màn chính vẫn có hiệu ứng như cũ, màn chính lùi và mờ đi.
 - **iOS:** chưa có thư mục `ios/`, nên làm khi thêm iOS.
 
 ### D. Thư viện món hỏng (T3)
@@ -123,7 +123,7 @@ Không có số hay quy tắc dinh dưỡng mới.
 - Máy không có đèn thì không có nút.
 - Đèn tự tắt khi khung camera đóng.
 
-**Khung ngắm:** viền chữ nhật ở giữa khung camera 180 dp. `scanWindow` giới hạn vùng nhận mã trong khung, nên mã nằm ngoài khung không được nhận.
+**Khung ngắm:** viền chữ nhật ở giữa khung camera (từ 04/12/2026 khung camera cao 208 dp trong thẻ, thay 180 dp). `scanWindow` giới hạn vùng nhận mã trong khung, nên mã nằm ngoài khung không được nhận.
 
 **Bản giả:** `FakeBarcodeService` có đèn pin giả để test.
 

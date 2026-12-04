@@ -109,16 +109,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get retryAction => 'Thử lại';
 
   @override
-  String get meGroupProfile => 'Hồ sơ & Lịch sinh hoạt';
+  String get meGroupProfile => 'Hồ sơ và lịch sinh hoạt';
 
   @override
-  String get meGroupReminders => 'Nhắc giờ & Hiển thị';
+  String get meGroupReminders => 'Nhắc giờ và hiển thị';
 
   @override
   String get meGroupBackup => 'Sao lưu';
 
   @override
-  String get meGroupPrivacy => 'Quyền riêng tư & Nguồn';
+  String get meGroupPrivacy => 'Thông tin';
 
   @override
   String get meProfile => 'Hồ sơ';
@@ -258,16 +258,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupDriveHeader => 'Google Drive (tùy chọn)';
 
   @override
-  String get backupConnectDrive => 'Kết nối Google Drive';
+  String get backupConnectDrive => 'Kết nối Drive';
 
   @override
   String get backupToDrive => 'Sao lưu lên Drive';
 
   @override
   String get backupRestoreDrive => 'Khôi phục từ Drive';
-
-  @override
-  String get backupDisconnectDrive => 'Ngắt kết nối Google Drive';
 
   @override
   String get backupSecretNotice => 'Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp.';
@@ -297,16 +294,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupKeySavedConfirm => 'Tôi đã lưu mã này ở nơi an toàn.';
 
   @override
+  String get backupKeyConfirmRequired => 'Hãy lưu mã rồi đánh dấu ô này.';
+
+  @override
   String get backupPasswordLabel => 'Mật khẩu (tối thiểu 8 ký tự)';
 
   @override
   String get backupPasswordConfirmLabel => 'Nhập lại mật khẩu';
 
   @override
-  String get backupCreateFileTitle => 'Tạo tệp sao lưu mã hóa';
-
-  @override
-  String get backupChooseLocation => 'Chọn nơi lưu tệp';
+  String get backupCreateConfirm => 'Tạo tệp';
 
   @override
   String get backupEncrypting => 'Đang mã hóa bản sao lưu...';
@@ -334,6 +331,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get restoreFailed => 'Chưa khôi phục được dữ liệu. Thử lại.';
 
   @override
+  String get restoreFailedTitle => 'Chưa khôi phục được';
+
+  @override
   String get restoreFileReadFailed => 'Chưa đọc được tệp sao lưu.';
 
   @override
@@ -357,10 +357,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get restorePickFileRequired => 'Chưa chọn tệp sao lưu.';
+
+  @override
   String get restorePickFile => 'Chọn tệp sao lưu';
 
   @override
   String get restoreSecretLabel => 'Mã khôi phục / mật khẩu';
+
+  @override
+  String get restoreSecretRequired => 'Nhập mã khôi phục hoặc mật khẩu.';
 
   @override
   String get restoreReplaceNotice => 'Khôi phục sẽ thay dữ liệu hiện tại trên máy này.';
@@ -428,10 +434,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Giữ tối đa 3 bản gần nhất trên Drive. Khóa bản sao lưu chỉ bạn giữ; quên mã sẽ không mở lại được.';
 
   @override
-  String get driveBackupTitle => 'Sao lưu lên Google Drive';
-
-  @override
-  String get driveUpload => 'Tải bản sao lưu lên';
+  String get driveUpload => 'Tải lên';
 
   @override
   String get driveUploading => 'Đang mã hóa và tải lên Drive...';
@@ -443,13 +446,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get driveUploaded => 'Đã sao lưu lên Google Drive.';
 
   @override
-  String get driveRestoreTitle => 'Khôi phục từ Google Drive';
-
-  @override
   String get driveRestoreSignInHint => 'Đăng nhập tài khoản Google đã dùng để sao lưu dữ liệu.';
 
   @override
   String get driveSignIn => 'Đăng nhập Google';
+
+  @override
+  String get driveSignInRequired => 'Đăng nhập Google để chọn bản sao lưu.';
 
   @override
   String get driveSwitchAccount => 'Đổi tài khoản';
@@ -489,10 +492,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onbDeclineBody => 'App cần đồng ý này để tính toán. Bạn có thể quay lại bất cứ lúc nào.';
 
   @override
-  String get onbGoWelcome => 'Về màn Chào mừng';
+  String get onbGoWelcome => 'Về đầu';
 
   @override
-  String get onbWithdrawAndWipe => 'Rút đồng ý và xóa dữ liệu';
+  String get onbWithdrawAndWipe => 'Xóa dữ liệu';
 
   @override
   String get onbEligibilityTitle => 'Xác nhận điều kiện';
@@ -588,23 +591,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onbPrivacyPolicy => 'Chính sách quyền riêng tư';
 
   @override
+  String get policyAppBarTitle => 'Chính sách riêng tư';
+
+  @override
   String get deleteAction => 'Xóa';
-
-  @override
-  String diaryDeleteTitle(String item) {
-    return 'Xóa $item?';
-  }
-
-  @override
-  String diaryDeleteBody(String item) {
-    return 'Mục $item này sẽ bị xóa khỏi nhật ký.';
-  }
-
-  @override
-  String get diaryItemDose => 'lần uống bổ sung';
-
-  @override
-  String get diaryItemWorkout => 'buổi tập';
 
   @override
   String get mealBreakfast => 'Bữa sáng';
@@ -702,10 +692,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addFoodByLabel => 'Nhập theo nhãn';
 
   @override
-  String get addFoodSearchHint => 'Tìm món...';
+  String get addFoodSearchHint => 'Tìm món';
 
   @override
-  String get addFoodClearSearch => 'Xóa tìm kiếm';
+  String get searchClearTooltip => 'Xóa tìm kiếm';
 
   @override
   String get addFoodEmptyHint => 'Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.';
@@ -773,7 +763,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String portionGrams(String grams) {
-    return '(= $grams g)';
+    return '= $grams g';
   }
 
   @override
@@ -812,17 +802,15 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String editDeleteTitle(String name) {
-    return 'Xóa “$name” khỏi nhật ký?';
-  }
-
-  @override
   String editDeleted(String name) {
     return 'Đã xóa $name';
   }
 
   @override
   String get editMissingFromLibrary => 'Món không còn trong thư viện hiện tại; chỉnh số lượng sẽ nhân theo tỷ lệ cũ.';
+
+  @override
+  String get editFoodTitle => 'Sửa món';
 
   @override
   String get editMeal => 'Bữa';
@@ -840,21 +828,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get labelTitle => 'Nhập theo nhãn';
 
   @override
-  String labelTitleDay(int day, int month) {
-    return 'Nhập theo nhãn · $day/$month';
-  }
-
-  @override
   String get labelInvalidNonNeg => 'Nhập số ≥ 0';
 
   @override
   String get labelInvalidPos => 'Nhập số > 0';
 
   @override
-  String get labelPickNutrient => 'Chọn chất trên nhãn';
+  String get labelSearchNutrient => 'Tìm vitamin, khoáng chất...';
 
   @override
-  String get labelSearchNutrient => 'Tìm vitamin, khoáng chất...';
+  String get labelNoNutrientMatch => 'Không có chất khớp.';
 
   @override
   String get labelMineralHint => 'Nhập theo lượng nguyên tố ghi trên nhãn';
@@ -884,6 +867,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get labelBasis => 'Số trên nhãn tính cho';
+
+  @override
+  String get labelBasisAmount => 'Lượng';
 
   @override
   String get labelUsed => 'Bạn đã dùng';
@@ -919,7 +905,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get labelOtherMicros => 'Vi chất khác trên nhãn';
 
   @override
-  String get labelAddMicro => 'Thêm vi chất trên nhãn';
+  String get labelAddMicro => 'Thêm vi chất';
 
   @override
   String get labelSaveForReuse => 'Lưu để dùng lại';
@@ -990,12 +976,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get labelSaysFolicAcid => 'Nhãn ghi là axit folic';
 
   @override
-  String scheduleTitle(String name) {
-    return 'Đặt lịch: $name';
-  }
+  String get scheduleUlTitle => 'Lịch này vượt giới hạn an toàn';
 
   @override
-  String get scheduleUlTitle => '⚠ Lịch này vượt giới hạn an toàn';
+  String get scheduleAddTitle => 'Đặt lịch';
+
+  @override
+  String get scheduleEditTitle => 'Sửa lịch';
 
   @override
   String scheduleUlAmount(String name, String amount, String unit) {
@@ -1034,7 +1021,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleTime => 'Giờ uống';
 
   @override
-  String get scheduleServingsLabel => 'Số khẩu phần mỗi lần *';
+  String get scheduleServingsLabel => 'Số khẩu phần mỗi lần';
 
   @override
   String scheduleServingHelper(String units, String countUnit) {
@@ -1045,9 +1032,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String scheduleSuggestion(String message) {
     return 'Gợi ý: $message';
   }
-
-  @override
-  String get scheduleSave => 'Lưu lịch';
 
   @override
   String get scheduleDelete => 'Xóa lịch này';
@@ -1095,6 +1079,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseEarly => 'Uống sớm?';
 
   @override
+  String get doseEarlyTitle => 'Uống sớm';
+
+  @override
   String doseEarlyQuestion(String time) {
     return 'Ghi cho lần $time theo lịch hay lần uống thêm?';
   }
@@ -1129,7 +1116,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reminderUnitFallback => 'đơn vị';
 
   @override
-  String get reminderTimeLabel => 'Giờ uống: ';
+  String get reminderTimeLabel => 'Giờ uống';
 
   @override
   String reminderLogSelected(int count) {
@@ -1140,13 +1127,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reminderLater => 'Để sau';
 
   @override
-  String get productInfoTitle => 'Thông tin sản phẩm';
+  String get productInfoTitle => 'Sản phẩm mới';
 
   @override
-  String get productInfoEditTitle => 'Sửa thông tin sản phẩm';
+  String get productInfoEditTitle => 'Sửa sản phẩm';
 
   @override
-  String get productNameLabel => 'Tên sản phẩm *';
+  String get productNameLabel => 'Tên sản phẩm';
 
   @override
   String get productBarcodeLabel => 'Mã vạch (tùy chọn)';
@@ -1155,7 +1142,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productCountUnitLabel => 'Đơn vị đếm';
 
   @override
-  String get productUnitsPerServingLabel => 'Số đơn vị mỗi khẩu phần *';
+  String get productUnitsPerServingLabel => 'Số đơn vị mỗi khẩu phần';
 
   @override
   String get productOpenBoxTitle => 'Hộp đang mở (tùy chọn)';
@@ -1170,9 +1157,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get expiryHint => 'MM/YYYY';
 
   @override
-  String get productSave => 'Lưu sản phẩm';
-
-  @override
   String get productNameRequired => 'Nhập tên sản phẩm.';
 
   @override
@@ -1185,13 +1169,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get expiryInvalid => 'Nhập hạn dùng theo tháng/năm (MM/YYYY), tháng từ 01 đến 12.';
 
   @override
-  String get productSaveFailed => 'Không lưu được sản phẩm.';
-
-  @override
-  String get productDetailTitle => 'Chi tiết sản phẩm';
+  String get productDetailTitle => 'Sản phẩm';
 
   @override
   String get productArchive => 'Lưu trữ sản phẩm';
+
+  @override
+  String get productArchiveTitle => 'Lưu trữ sản phẩm?';
+
+  @override
+  String get productManage => 'Quản lý';
+
+  @override
+  String get productEditInfo => 'Sửa thông tin sản phẩm';
 
   @override
   String get productArchiveBody => 'Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ.';
@@ -1251,14 +1241,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productEditIngredients => 'Sửa thành phần';
 
   @override
-  String get productSchedules => 'Lịch uống';
+  String get productSchedules => 'Lịch';
 
   @override
   String get productNoSchedule => 'Chưa có lịch uống';
 
   @override
   String productScheduleLine(String amount, String unit, String time) {
-    return 'Lịch: mỗi ngày $amount $unit lúc $time';
+    return 'Mỗi ngày $amount $unit lúc $time';
   }
 
   @override
@@ -1271,9 +1261,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productLogDose => 'Ghi lần uống';
 
   @override
-  String boxesTitle(String name) {
-    return 'Hộp: $name';
-  }
+  String get boxesTitle => 'Hộp';
 
   @override
   String get boxAdd => 'Thêm hộp';
@@ -1293,9 +1281,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get boxDeleteFailed => 'Không xóa được hộp. Thử lại.';
 
   @override
-  String get boxSaveFailed => 'Không lưu được hộp. Thử lại.';
-
-  @override
   String get boxesValid => 'Còn hạn';
 
   @override
@@ -1311,6 +1296,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get boxesEmpty => 'Chưa có hộp nào.';
+
+  @override
+  String get boxesLoadFailed => 'Không tải được danh sách hộp.';
 
   @override
   String get supplementsLoadFailed => 'Không tải được danh sách sản phẩm.';
@@ -1334,10 +1322,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleOverLimitPill => 'Lịch vượt giới hạn';
 
   @override
-  String get dsldSearchTitle => 'Tìm trong thư viện';
-
-  @override
-  String get dsldSearchHint => 'Tìm tên sản phẩm hoặc tên hãng...';
+  String get dsldSearchHint => 'Tên sản phẩm, mã vạch';
 
   @override
   String get dsldUnavailable => 'Thư viện nhãn tạm thời không khả dụng, vẫn dùng được chụp nhãn.';
@@ -1349,7 +1334,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dsldNoResults => 'Không thấy kết quả phù hợp.';
 
   @override
-  String get dsldScanLabel => 'Chụp ảnh bảng thành phần';
+  String get dsldScanLabel => 'Chụp ảnh nhãn';
 
   @override
   String get dsldNotFoundScan => 'Không thấy sản phẩm? Chụp ảnh bảng thành phần';
@@ -1370,7 +1355,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scanTorchOff => 'Tắt đèn pin';
 
   @override
-  String get scanHint => 'Đưa mã vạch sản phẩm vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.';
+  String get scanHint => 'Đưa mã vạch vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.';
 
   @override
   String get scanFoundSaved => 'Đã tìm thấy sản phẩm đã lưu.';
@@ -1429,11 +1414,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String scanAnalyze(int count) {
-    return 'Đọc thông tin từ $count ảnh';
+    return 'Đọc $count ảnh';
   }
-
-  @override
-  String get scanSearchByName => 'Tìm theo tên sản phẩm';
 
   @override
   String get scanCapture => 'Chụp ảnh nhãn (tên, thành phần)';
@@ -1495,13 +1477,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String confirmSaveIngredients(int done, int total) {
-    return 'Lưu thành phần ($done/$total)';
-  }
+  String get confirmContinue => 'Tiếp tục';
 
   @override
-  String confirmContinue(int done, int total) {
-    return 'Tiếp tục ($done/$total đã xác nhận)';
+  String confirmCount(Object done, Object total) {
+    return 'Đã xác nhận $done/$total dòng';
   }
 
   @override
@@ -1551,11 +1531,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get removeLineTooltip => 'Xóa dòng';
 
   @override
-  String get editLineTitle => 'Sửa dòng thành phần';
+  String get editLineTitle => 'Sửa dòng';
 
   @override
-  String get editLineNotOnImage =>
-      'Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận dòng này.';
+  String get editLineNewTitle => 'Thêm dòng';
+
+  @override
+  String get editLineNotOnImage => 'Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận.';
 
   @override
   String get nutrientLabel => 'Chất dinh dưỡng';
@@ -1571,9 +1553,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get unitFieldLabel => 'Đơn vị';
-
-  @override
-  String get unitHint => 'Chọn';
 
   @override
   String get formOnLabel => 'Dạng trên nhãn';
@@ -1603,7 +1582,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get vitABetaCarotene => 'Beta-caroten (không tính giới hạn)';
 
   @override
-  String get confirmLineAction => 'Xác nhận dòng này';
+  String get confirmLineAction => 'Xác nhận';
 
   @override
   String get amountPositiveError => 'Nhập lượng lớn hơn 0.';
@@ -1612,10 +1591,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get unitRequiredError => 'Chọn đơn vị theo nhãn.';
 
   @override
-  String get unitIncompatibleSnack => 'Đơn vị này không phù hợp với chất đã chọn.';
+  String get nutrientRequiredError => 'Chọn chất dinh dưỡng.';
+
+  @override
+  String get freeNameRequiredError => 'Nhập tên chất.';
+
+  @override
+  String get unitIncompatibleError => 'Đơn vị này không phù hợp với chất đã chọn.';
 
   @override
   String get doseLogTitle => 'Ghi bổ sung';
+
+  @override
+  String get doseNewTitle => 'Ghi lần uống';
 
   @override
   String get doseChooseProduct => 'Chọn sản phẩm';
@@ -1635,15 +1623,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseOneOffOption => 'Ghi một lần (không lưu tủ)';
 
   @override
+  String get doseServingsLabel => 'Số khẩu phần';
+
+  @override
   String get doseEditTitle => 'Sửa lần uống';
-
-  @override
-  String get doseOneOffTitle => 'Ghi một lần';
-
-  @override
-  String doseServingsField(String units, String unit) {
-    return 'Số khẩu phần (1 khẩu phần = $units $unit)';
-  }
 
   @override
   String get doseNameField => 'Tên sản phẩm (tùy chọn)';
@@ -1682,7 +1665,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get waterEditTitle => 'Sửa lần uống nước';
 
   @override
-  String waterLoggingFor(int day, int month) {
+  String loggingForDay(int day, int month) {
     return 'Đang ghi cho $day/$month';
   }
 
@@ -1704,11 +1687,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get waterInvalid => 'Nhập lượng nước từ 1 đến 5.000 ml.';
 
   @override
-  String waterDeleteConfirm(String ml) {
-    return 'Xóa lần uống $ml ml khỏi nhật ký?';
-  }
-
-  @override
   String get removeFromDiary => 'Xóa khỏi nhật ký';
 
   @override
@@ -1718,16 +1696,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get workoutEditTitle => 'Sửa buổi tập';
 
   @override
-  String get workoutDeleteTitle => 'Xóa buổi tập?';
-
-  @override
-  String get workoutDeleteBody => 'Buổi tập này sẽ bị xóa khỏi nhật ký.';
-
-  @override
   String get workoutSearch => 'Tìm hoạt động';
 
   @override
-  String get workoutMinutes => 'Phút';
+  String get workoutPickRequired => 'Chọn một hoạt động.';
+
+  @override
+  String get workoutNoMatch => 'Không có hoạt động khớp.';
+
+  @override
+  String get workoutDuration => 'Thời lượng';
+
+  @override
+  String get workoutMinutesSuffix => 'phút';
 
   @override
   String workoutSummary(String name, String met, int kcal) {
@@ -1804,7 +1785,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dayTimesAllMealsOff => 'Đã tắt hết bữa chính — món mới mặc định vào Phụ.';
 
   @override
-  String get dayTimesConfirmContinue => 'Xác nhận và tiếp tục';
+  String get dayTimesConfirmContinue => 'Tiếp tục';
 
   @override
   String get remindersIntro => 'Nhận thông báo khi tới giờ uống bổ sung.';
@@ -1884,7 +1865,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get privacyExportBody => 'Tệp này không được mã hóa. Ai có tệp đều đọc được.';
 
   @override
-  String get privacyExportContinue => 'Tiếp tục xuất';
+  String get privacyExportContinue => 'Xuất';
 
   @override
   String get privacyExportFailed => 'Chưa xuất được dữ liệu.';
@@ -2019,6 +2000,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nutrientContribHeader => 'Đóng góp hôm nay';
 
   @override
+  String nutrientContribHeaderDay(String day) {
+    return 'Đóng góp $day';
+  }
+
+  @override
   String nutrientContribEmpty(String name) {
     return 'Chưa có mục nào đóng góp $name trong ngày này.';
   }
@@ -2087,6 +2073,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get nutrient7DaysHeader => '7 ngày qua';
+
+  @override
+  String nutrient7DaysHeaderDay(String day) {
+    return '7 ngày đến $day';
+  }
 
   @override
   String get nutrient7DaysEmpty => 'Chưa có dữ liệu trong 7 ngày qua.';
@@ -2366,11 +2357,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayMacroRangeHeader => 'Khuyến nghị';
 
   @override
-  String todayMacroValue(String name, String pct) {
-    return '$name $pct';
-  }
-
-  @override
   String todayMacroSemantics(String name, String pct, int min, int max, String note) {
     return '$name $pct, khoảng khuyến nghị $min đến $max%, $note';
   }
@@ -2425,20 +2411,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayUlScopeSynthetic => 'chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)';
-
-  @override
-  String todayUlLine(
-    String name,
-    String amount,
-    String ul,
-    String unit,
-    String average,
-    String scope,
-    String excess,
-    int pct,
-  ) {
-    return '$name: $amount / $ul $unit$average, $scope · Vượt $excess ($pct%).';
-  }
 
   @override
   String todayUlAverage(int days) {
@@ -2778,11 +2750,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String todayMacroLine(String name, int pct) {
-    return '$name $pct%';
-  }
-
-  @override
   String todayMacroBarSemantics(int protein, int fat, int carb) {
     return 'Năng lượng đến từ: đạm $protein%, béo $fat%, carb $carb%';
   }
@@ -2796,9 +2763,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String todaySugarMealItem(String meal, String grams) {
     return 'bữa $meal $grams g';
   }
-
-  @override
-  String get todayBackToToday => 'Về ngày hôm nay';
 
   @override
   String get addedSugarName => 'Đường bổ sung';
@@ -2930,7 +2894,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editLineAmbiguousNumber =>
-      'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận dòng này.';
+      'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận.';
 
   @override
   String get reviewDuplicateNutrient =>
@@ -2946,7 +2910,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editLineGroupsDiffer =>
-      'Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Nhập lượng cho người lớn theo nhãn rồi bấm Xác nhận dòng này.';
+      'Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Nhập lượng cho người lớn theo nhãn rồi bấm Xác nhận.';
 
   @override
   String get doseVitEUnknown => 'Nhãn không ghi';
@@ -2958,6 +2922,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String feedbackStillOverAmount(String name, String amount, String unit) {
     return '$name vẫn vượt giới hạn: $amount $unit';
+  }
+
+  @override
+  String feedbackStillOverMany(String names) {
+    return 'Vẫn vượt giới hạn $names';
   }
 
   @override
@@ -2978,4 +2947,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String pendingDeleteConfirmBody(String email) {
     return 'Tài khoản: $email. Chỉ xóa các bản sao lưu của WholeWell trong tài khoản này.';
   }
+
+  @override
+  String get saveFailedDialogTitle => 'Chưa lưu được';
+
+  @override
+  String get datePickerTitle => 'Chọn ngày';
+
+  @override
+  String get datePickerInputMode => 'Gõ ngày';
+
+  @override
+  String get datePickerCalendarMode => 'Xem lịch';
+
+  @override
+  String get onbDeclineStay => 'Xem lại';
+
+  @override
+  String get restoreDataAction => 'Khôi phục dữ liệu';
+
+  @override
+  String get undoFailedSnack => 'Chưa hoàn tác được.';
 }

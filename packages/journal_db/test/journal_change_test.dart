@@ -169,10 +169,17 @@ Future<void> _scenario(_Recorder r) async {
   final water = await r.step('addWater', () => repo.addWater(now, 250));
   await r.step('updateWater', () => repo.updateWater(water, at: now, ml: 300));
   await r.step('deleteWater', () => repo.deleteWater(water));
+  final cup = await r.step('addWater', () => repo.addWater(now, 100));
+  final goneCup = await r.step('deleteEntry(water)', () => repo.deleteEntry(JournalEntryKind.water, cup));
+  await r.step('deleteEntry(water):không còn', () => repo.deleteEntry(JournalEntryKind.water, cup));
+  await r.step('restoreEntry(water)', () => repo.restoreEntry(goneCup!));
   const run = WorkoutEntry(activityCode: '12030', minutes: 30);
   final workout = await r.step('addWorkout', () => repo.addWorkout(now, run));
   await r.step('updateWorkout', () => repo.updateWorkout(workout, now, run));
   await r.step('deleteWorkout', () => repo.deleteWorkout(workout));
+  final walk = await r.step('addWorkout', () => repo.addWorkout(now, run));
+  final goneWalk = await r.step('deleteEntry(workout)', () => repo.deleteEntry(JournalEntryKind.workout, walk));
+  await r.step('restoreEntry(workout)', () => repo.restoreEntry(goneWalk!));
 
   // Món ăn (xóa món xóa dòng chất theo khóa ngoại).
   final rice = await r.step('addFood', () => repo.addFood(food('Cơm', now, [line('iron', 1)])));
@@ -185,6 +192,8 @@ Future<void> _scenario(_Recorder r) async {
   await r.step('deleteFood', () => repo.deleteFood(rice));
   final label = await r.step('addFood', () => repo.addFood(food('Sữa', now, [line('calcium', 100)], basis: 1)));
   await r.step('scaleLabelFoodPortion', () => repo.scaleLabelFoodPortion(label, 2));
+  final goneLabel = await r.step('deleteEntry(food)', () => repo.deleteEntry(JournalEntryKind.food, label));
+  await r.step('restoreEntry(food)', () => repo.restoreEntry(goneLabel!));
   final custom = await r.step(
     'saveCustomFood',
     () => repo.saveCustomFood(
@@ -237,7 +246,12 @@ Future<void> _scenario(_Recorder r) async {
     'recordDose',
     () => repo.recordDose(_dose(product, now, occurrence: OccurrenceRef(morning, today))),
   );
-  await r.step('deleteDose', () => repo.deleteDose((extra as DoseRecorded).id));
+  final goneExtra = await r.step(
+    'deleteEntry(dose)',
+    () => repo.deleteEntry(JournalEntryKind.dose, (extra as DoseRecorded).id),
+  );
+  final restored = await r.step('restoreEntry(dose)', () => repo.restoreEntry(goneExtra!));
+  await r.step('deleteDose', () => repo.deleteDose(restored));
   final kept = await r.step('recordDose', () => repo.recordDose(_dose(product, now)));
   await r.step('deleteBox', () => repo.deleteBox(box));
   await r.step('deleteDose', () => repo.deleteDose((kept as DoseRecorded).id));
@@ -275,7 +289,12 @@ void main() {
         reason: '$method: khai bảng mà không ca nào đổi (khai $declared, thực đổi ${r.actualByMethod[method]})',
       );
     }
-    expect(r.reportedByMethod.keys.toSet(), hasLength(46), reason: 'đủ 46 hàm ghi của JournalRepository');
+    // `deleteEntry(food)`, `deleteEntry(water)`… là một hàm ghi, báo bảng theo loại mục.
+    expect(
+      {for (final k in r.reportedByMethod.keys) k.split('(').first},
+      hasLength(48),
+      reason: 'đủ 48 hàm ghi của JournalRepository',
+    );
   });
 
   test('bản bộ nhớ báo giống hệt bản CSDL', () async {

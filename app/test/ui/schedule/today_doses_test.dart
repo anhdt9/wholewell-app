@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -19,6 +20,7 @@ import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
 import '../../../testing/fakes/fake_journal_day_repository.dart';
 import '../../../testing/fakes/fake_schedule_repositories.dart';
 import '../../../testing/fakes/fake_settings_repository.dart';
+import '../../helpers/golden.dart';
 import '../../helpers/pump_app.dart';
 
 final _now = DateTime(2026, 11, 29, 8, 30);
@@ -182,6 +184,19 @@ void main() {
     await tester.tap(find.text('Uống sớm?'));
     await tester.pumpAndSettle();
     expect(find.text('Ghi cho lần 21:00 theo lịch hay lần uống thêm?'), findsOneWidget);
+    expect(find.text('Uống sớm'), findsOneWidget);
+    // Chạm dòng là ghi ngay: không có mũi tên › như dòng mở màn khác.
+    final sheet = find.byType(BottomSheet);
+    expect(find.descendant(of: sheet, matching: find.byType(ListTile)), findsNWidgets(2));
+    expect(find.descendant(of: sheet, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+    // Đóng bảng thì không ghi.
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Lần uống thêm'), findsNothing);
+    expect(f.doses.calls, isEmpty);
+
+    await tester.tap(find.text('Uống sớm?'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Lần uống thêm'));
     await tester.pumpAndSettle();
     expect(f.doses.calls, ['take:3:$_today:08:30:extra:ask']);
@@ -253,6 +268,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Đến giờ uống · 08:00'), findsOneWidget);
     expect(find.text('Ghi đã chọn (2)'), findsOneWidget);
+    // Màn thử thấp: danh sách cuộn trong bảng, nút ghim đáy.
+    await tester.ensureVisible(find.text('Vitamin C'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Vitamin C'));
     await tester.pumpAndSettle();
     expect(find.text('Ghi đã chọn (1)'), findsOneWidget);
@@ -302,6 +320,10 @@ void main() {
   });
 
   group('kiểm giao diện 03/12/2026', () {
+    // Đo bằng phông của app: phông thử (mỗi chữ là ô vuông) rộng gấp rưỡi chữ thật, làm thông báo nhỏ "Hoàn tác ✕"
+    // tràn giả ở 200%. Nạp trước khi dựng cây để thông báo đổi phông không rơi vào giữa một test.
+    setUpAll(loadAppFonts);
+
     final many = [for (var i = 0; i < 6; i++) Product(10 + i, 'Sản phẩm bổ sung số ${i + 1}', CountUnit.tablet, 1)];
 
     Future<void> openSheet(WidgetTester tester, Size size, double textScale) async {
@@ -365,14 +387,15 @@ void main() {
       expect(tester.takeException(), isNull);
       final name = find.textContaining('Viên tổng hợp');
       expect(name, findsOneWidget);
-      // Tên dài không đủ 2 dòng cạnh nút: nút xuống dưới tên, tên dùng hết bề rộng thẻ.
-      final card = find.ancestor(of: name, matching: find.byType(Card));
-      final buttons = find.descendant(of: card, matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      // Nút luôn nằm dưới tên; tên dùng hết bề rộng dòng.
+      final tile = find.ancestor(of: name, matching: find.byType(ListTile));
+      final buttons = find.descendant(of: tile, matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
       expect(buttons, findsNWidgets(2));
       for (final b in buttons.evaluate()) {
         expect(tester.getTopLeft(find.byWidget(b.widget)).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
       }
-      expect(tester.getSize(name).width, greaterThan(tester.getSize(card).width - 2 * 16 - 40));
+      final box = tester.renderObject<RenderParagraph>(name);
+      expect(box.constraints.maxWidth, greaterThanOrEqualTo(tester.getSize(tile).width - 16 - 24 - 40));
     });
   });
 }

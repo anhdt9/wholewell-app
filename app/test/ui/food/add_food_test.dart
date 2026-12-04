@@ -165,10 +165,14 @@ void main() {
       expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
 
       food.customs = const [];
-      await tester.enterText(find.byType(TextField), 'xyz');
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.pumpAndSettle();
+      await searchFor(tester, 'xyz');
       expect(find.text('Không thấy “xyz”. Thử tên khác hoặc nhập theo nhãn.'), findsOneWidget);
+
+      // Đóng màn tìm: về món gần đây.
+      await pageBack(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Không thấy “xyz”. Thử tên khác hoặc nhập theo nhãn.'), findsNothing);
+      expect(find.text('Gần đây'), findsOneWidget);
     });
 
     testWidgets('thư viện hỏng: món gần đây và Nhập theo nhãn vẫn dùng được; tìm thì có dải báo lỗi', (tester) async {
@@ -178,15 +182,40 @@ void main() {
         ..libraryBroken = true
         ..recents = [_recent(1, 'Phở bò')];
       await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
-      expect(find.text(broken), findsNothing);
+      expect(find.text(broken), findsOneWidget, reason: 'cảnh báo trên ô tìm');
       expect(find.textContaining('Phở bò'), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, 'Nhập theo nhãn'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Nhập theo nhãn'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), 'phở');
-      await tester.pump(const Duration(milliseconds: 200));
+      // Màn tìm phủ lên màn Ghi món: dải báo và Nhập theo nhãn có ở cả hai.
+      await searchFor(tester, 'phở');
+      expect(find.text(broken), findsNWidgets(2));
+      expect(find.widgetWithText(ListTile, 'Nhập theo nhãn'), findsNWidgets(2));
+    });
+
+    testWidgets('chọn món gần đây trong màn tìm: đóng màn tìm, ghi ngay', (tester) async {
+      final food = FakeFoodRepository()..recents = [_recent(1, 'Phở')];
+      await pumpScreen(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () =>
+                  Navigator.of(context)
+                      .push<void>(MaterialPageRoute(builder: (_) => AddFoodScreen(viewModel: _vm(food)))),
+              child: const Text('Mở'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Mở'));
       await tester.pumpAndSettle();
-      expect(find.text(broken), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, 'Nhập theo nhãn'), findsOneWidget);
+      await tester.tap(find.byType(SearchBar));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Phở · 1 bát').last);
+      await tester.pumpAndSettle();
+      expect(food.calls.where((c) => c.startsWith('log:1:')), hasLength(1));
+      expect(find.byType(AddFoodScreen), findsNothing);
+      expect(find.text('Đã ghi.'), findsOneWidget);
     });
   });
 }

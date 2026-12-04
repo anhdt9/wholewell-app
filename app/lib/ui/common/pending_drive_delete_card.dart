@@ -52,20 +52,16 @@ class _PendingDriveDeleteCardState extends State<PendingDriveDeleteCard> {
     if (out.status == PendingDeleteStatus.needsConfirm) {
       // Không quay vòng xoay trong lúc chờ người dùng trả lời.
       setState(() => _busy = false);
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(l10n.pendingDeleteConfirmTitle),
-          content: Text(l10n.pendingDeleteConfirmBody(out.email ?? '')),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancelAction)),
-            TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l10n.deleteAction)),
-          ],
-        ),
+      final ok = await showConfirmDialog(
+        context,
+        title: l10n.pendingDeleteConfirmTitle,
+        message: l10n.pendingDeleteConfirmBody(out.email ?? ''),
+        confirmLabel: l10n.deleteAction,
+        destructive: true,
       );
       if (!mounted) return;
       setState(() => _busy = true);
-      out = await widget.onConfirm(ok ?? false);
+      out = await widget.onConfirm(ok);
       if (!mounted) return;
     }
     setState(() {
@@ -94,42 +90,21 @@ class _PendingDriveDeleteCardState extends State<PendingDriveDeleteCard> {
     final wrongAccount = _wrongAccount || (_error == null && widget.wrongAccount);
     final error = _error ?? (widget.wrongAccount ? l10n.pendingDeleteWrongAccount : null);
 
-    return SurfaceCard(
-      color: cs.surfaceContainerHighest,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(LucideIcons.info, size: 18),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  widget.needsReauth ? l10n.pendingDeleteReauth : l10n.backupDrivePendingDelete,
-                  style: t.bodyMedium,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(l10n.pendingDeleteHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-          if (error != null) ...[const SizedBox(height: 6), Text(error, style: TextStyle(color: cs.error))],
-          const SizedBox(height: 10),
-          FilledButton.tonal(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: _busy ? null : _retry,
-            child: _busy
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(wrongAccount ? l10n.pendingDeleteSignInAgain : l10n.pendingDeleteSignIn),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: _busy ? null : _dismiss,
-            child: Text(l10n.pendingDeleteDismiss),
-          ),
-        ],
-      ),
+    return NoticeCard(
+      message: widget.needsReauth ? l10n.pendingDeleteReauth : l10n.backupDrivePendingDelete,
+      actions: [
+        TextButton(onPressed: _busy ? null : _dismiss, child: Text(l10n.pendingDeleteDismiss)),
+        TextButton(
+          onPressed: _busy ? null : _retry,
+          child: _busy
+              ? const ButtonSpinner()
+              : Text(wrongAccount ? l10n.pendingDeleteSignInAgain : l10n.pendingDeleteSignIn),
+        ),
+      ],
+      children: [
+        Text(l10n.pendingDeleteHint, style: t.bodySmall),
+        if (error != null) ...[const SizedBox(height: AppSpacing.xs), Text(error, style: TextStyle(color: cs.error))],
+      ],
     );
   }
 }

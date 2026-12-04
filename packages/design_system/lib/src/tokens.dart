@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Lưới 4 dp. Lề màn [lg]; giữa các nhóm [xl]; giữa các thẻ [md]; trong thẻ [lg].
 abstract final class AppSpacing {
   static const double xs = 4;
   static const double sm = 8;
@@ -7,21 +8,19 @@ abstract final class AppSpacing {
   static const double lg = 16;
   static const double xl = 24;
   static const double xxl = 32;
+
+  /// Đáy chừa cho danh sách dưới nút nổi mở rộng (nút 56 dp, lề 16 dp).
+  static const double fabClearance = 88;
 }
 
+/// Góc của thang hình dạng Material 3, cho phần tự vẽ (thành phần Flutter dùng mặc định của nó).
 abstract final class AppRadius {
-  static const double control = 12;
-  static const double card = 16;
-  static const double sheet = 24;
-  static const double pill = 999;
+  static const double small = 8;
+  static const double medium = 12;
 
-  // Alias giữ tương thích ngắn hạn với code cũ dùng AppRadius.md.
-  static const double md = control;
-
-  static const BorderRadius controlRadius = BorderRadius.all(Radius.circular(control));
-  static const BorderRadius cardRadius = BorderRadius.all(Radius.circular(card));
-  static const BorderRadius pillRadius = BorderRadius.all(Radius.circular(pill));
-  static const BorderRadius sheetTopRadius = BorderRadius.vertical(top: Radius.circular(sheet));
+  static const BorderRadius smallRadius = BorderRadius.all(Radius.circular(small));
+  static const BorderRadius mediumRadius = BorderRadius.all(Radius.circular(medium));
+  static const BorderRadius pillRadius = BorderRadius.all(Radius.circular(999));
 }
 
 /// Kiểu chữ số thẳng hàng cho số đo (kcal, mg, %, giờ…).

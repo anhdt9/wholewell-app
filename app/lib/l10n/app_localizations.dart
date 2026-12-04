@@ -253,28 +253,28 @@ abstract class AppLocalizations {
   /// **'Thử lại'**
   String get retryAction;
 
-  /// Tab Tôi: tiêu đề nhóm thẻ.
+  /// Tab Tôi: tiêu đề nhóm dòng.
   ///
   /// In vi, this message translates to:
-  /// **'Hồ sơ & Lịch sinh hoạt'**
+  /// **'Hồ sơ và lịch sinh hoạt'**
   String get meGroupProfile;
 
-  /// Tab Tôi: tiêu đề nhóm thẻ.
+  /// Tab Tôi: tiêu đề nhóm dòng.
   ///
   /// In vi, this message translates to:
-  /// **'Nhắc giờ & Hiển thị'**
+  /// **'Nhắc giờ và hiển thị'**
   String get meGroupReminders;
 
-  /// Tab Tôi: tiêu đề nhóm thẻ.
+  /// Tab Tôi: tiêu đề nhóm dòng.
   ///
   /// In vi, this message translates to:
   /// **'Sao lưu'**
   String get meGroupBackup;
 
-  /// Tab Tôi: tiêu đề nhóm thẻ.
+  /// Tab Tôi: tiêu đề nhóm dòng.
   ///
   /// In vi, this message translates to:
-  /// **'Quyền riêng tư & Nguồn'**
+  /// **'Thông tin'**
   String get meGroupPrivacy;
 
   /// Tab Tôi: mục mở màn Hồ sơ.
@@ -526,7 +526,7 @@ abstract class AppLocalizations {
   /// Màn Sao lưu: nút.
   ///
   /// In vi, this message translates to:
-  /// **'Kết nối Google Drive'**
+  /// **'Kết nối Drive'**
   String get backupConnectDrive;
 
   /// Màn Sao lưu: nút.
@@ -540,12 +540,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Khôi phục từ Drive'**
   String get backupRestoreDrive;
-
-  /// Màn Sao lưu: nút.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ngắt kết nối Google Drive'**
-  String get backupDisconnectDrive;
 
   /// Phần chọn khóa: lưu ý.
   ///
@@ -601,6 +595,12 @@ abstract class AppLocalizations {
   /// **'Tôi đã lưu mã này ở nơi an toàn.'**
   String get backupKeySavedConfirm;
 
+  /// Tạo bản sao lưu: bấm nút trên thanh khi chưa xác nhận đã lưu mã.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy lưu mã rồi đánh dấu ô này.'**
+  String get backupKeyConfirmRequired;
+
   /// Phần chọn khóa: ô nhập.
   ///
   /// In vi, this message translates to:
@@ -613,17 +613,11 @@ abstract class AppLocalizations {
   /// **'Nhập lại mật khẩu'**
   String get backupPasswordConfirmLabel;
 
-  /// Màn Tạo tệp sao lưu: tiêu đề.
+  /// Tạo tệp sao lưu: nút trên thanh.
   ///
   /// In vi, this message translates to:
-  /// **'Tạo tệp sao lưu mã hóa'**
-  String get backupCreateFileTitle;
-
-  /// Màn Tạo tệp sao lưu: nút.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chọn nơi lưu tệp'**
-  String get backupChooseLocation;
+  /// **'Tạo tệp'**
+  String get backupCreateConfirm;
 
   /// Màn Tạo tệp sao lưu: đang chạy.
   ///
@@ -673,6 +667,12 @@ abstract class AppLocalizations {
   /// **'Chưa khôi phục được dữ liệu. Thử lại.'**
   String get restoreFailed;
 
+  /// Khôi phục hỏng: tiêu đề hộp thoại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa khôi phục được'**
+  String get restoreFailedTitle;
+
   /// Khôi phục: không đọc được tệp.
   ///
   /// In vi, this message translates to:
@@ -715,6 +715,12 @@ abstract class AppLocalizations {
   /// **'Tệp: {name}'**
   String restoreFileName(String name);
 
+  /// Khôi phục từ tệp: bấm Khôi phục khi chưa chọn tệp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chọn tệp sao lưu.'**
+  String get restorePickFileRequired;
+
   /// Màn khôi phục từ tệp: nút.
   ///
   /// In vi, this message translates to:
@@ -726,6 +732,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mã khôi phục / mật khẩu'**
   String get restoreSecretLabel;
+
+  /// Khôi phục: ô mã còn trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã khôi phục hoặc mật khẩu.'**
+  String get restoreSecretRequired;
 
   /// Lưu ý khi đã có dữ liệu.
   ///
@@ -853,16 +865,10 @@ abstract class AppLocalizations {
   /// **'Giữ tối đa 3 bản gần nhất trên Drive. Khóa bản sao lưu chỉ bạn giữ; quên mã sẽ không mở lại được.'**
   String get driveBackupNotice;
 
-  /// Màn sao lưu Drive: tiêu đề.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sao lưu lên Google Drive'**
-  String get driveBackupTitle;
-
   /// Màn sao lưu Drive: nút.
   ///
   /// In vi, this message translates to:
-  /// **'Tải bản sao lưu lên'**
+  /// **'Tải lên'**
   String get driveUpload;
 
   /// Màn sao lưu Drive: đang chạy.
@@ -883,12 +889,6 @@ abstract class AppLocalizations {
   /// **'Đã sao lưu lên Google Drive.'**
   String get driveUploaded;
 
-  /// Màn khôi phục Drive: tiêu đề.
-  ///
-  /// In vi, this message translates to:
-  /// **'Khôi phục từ Google Drive'**
-  String get driveRestoreTitle;
-
   /// Màn khôi phục Drive: chưa đăng nhập.
   ///
   /// In vi, this message translates to:
@@ -900,6 +900,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đăng nhập Google'**
   String get driveSignIn;
+
+  /// Khôi phục từ Drive: bấm Khôi phục khi chưa đăng nhập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập Google để chọn bản sao lưu.'**
+  String get driveSignInRequired;
 
   /// Màn khôi phục Drive: nút.
   ///
@@ -970,13 +976,13 @@ abstract class AppLocalizations {
   /// Hộp thoại không đồng ý: nút.
   ///
   /// In vi, this message translates to:
-  /// **'Về màn Chào mừng'**
+  /// **'Về đầu'**
   String get onbGoWelcome;
 
   /// Hộp thoại không đồng ý (nâng cấp): nút.
   ///
   /// In vi, this message translates to:
-  /// **'Rút đồng ý và xóa dữ liệu'**
+  /// **'Xóa dữ liệu'**
   String get onbWithdrawAndWipe;
 
   /// Nâng cấp: tiêu đề bước điều kiện.
@@ -1159,35 +1165,17 @@ abstract class AppLocalizations {
   /// **'Chính sách quyền riêng tư'**
   String get onbPrivacyPolicy;
 
+  /// Tiêu đề thanh của màn đọc chính sách (tên đầy đủ không vừa 360 dp).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính sách riêng tư'**
+  String get policyAppBarTitle;
+
   /// Nút xóa chung.
   ///
   /// In vi, this message translates to:
   /// **'Xóa'**
   String get deleteAction;
-
-  /// Nhật ký: hộp thoại xóa khi vuốt.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xóa {item}?'**
-  String diaryDeleteTitle(String item);
-
-  /// Nhật ký: hộp thoại xóa khi vuốt.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mục {item} này sẽ bị xóa khỏi nhật ký.'**
-  String diaryDeleteBody(String item);
-
-  /// Nhật ký: tên mục khi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'lần uống bổ sung'**
-  String get diaryItemDose;
-
-  /// Nhật ký: tên mục khi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'buổi tập'**
-  String get diaryItemWorkout;
 
   /// Tên bữa.
   ///
@@ -1354,14 +1342,14 @@ abstract class AppLocalizations {
   /// Ghi món: ô tìm.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm món...'**
+  /// **'Tìm món'**
   String get addFoodSearchHint;
 
-  /// Ghi món: nút xóa ô tìm.
+  /// Màn tìm: nút xóa chữ đã gõ.
   ///
   /// In vi, this message translates to:
   /// **'Xóa tìm kiếm'**
-  String get addFoodClearSearch;
+  String get searchClearTooltip;
 
   /// Ghi món: chưa có món gần đây.
   ///
@@ -1474,7 +1462,7 @@ abstract class AppLocalizations {
   /// Khẩu phần: quy ra gram.
   ///
   /// In vi, this message translates to:
-  /// **'(= {grams} g)'**
+  /// **'= {grams} g'**
   String portionGrams(String grams);
 
   /// Khẩu phần: lưu ý.
@@ -1531,12 +1519,6 @@ abstract class AppLocalizations {
   /// **'Đường tổng: {grams} g'**
   String previewTotalSugar(String grams);
 
-  /// Sửa món: hỏi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xóa “{name}” khỏi nhật ký?'**
-  String editDeleteTitle(String name);
-
   /// Sửa món: đã xóa.
   ///
   /// In vi, this message translates to:
@@ -1548,6 +1530,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Món không còn trong thư viện hiện tại; chỉnh số lượng sẽ nhân theo tỷ lệ cũ.'**
   String get editMissingFromLibrary;
+
+  /// Tiêu đề màn sửa món đã ghi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa món'**
+  String get editFoodTitle;
 
   /// Sửa món: tiêu đề chọn bữa.
   ///
@@ -1579,12 +1567,6 @@ abstract class AppLocalizations {
   /// **'Nhập theo nhãn'**
   String get labelTitle;
 
-  /// Nhập theo nhãn: tiêu đề (ngày khác).
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập theo nhãn · {day}/{month}'**
-  String labelTitleDay(int day, int month);
-
   /// Nhập theo nhãn: lỗi ô số.
   ///
   /// In vi, this message translates to:
@@ -1597,17 +1579,17 @@ abstract class AppLocalizations {
   /// **'Nhập số > 0'**
   String get labelInvalidPos;
 
-  /// Nhập theo nhãn: sheet chọn chất.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chọn chất trên nhãn'**
-  String get labelPickNutrient;
-
   /// Nhập theo nhãn: ô tìm chất.
   ///
   /// In vi, this message translates to:
   /// **'Tìm vitamin, khoáng chất...'**
   String get labelSearchNutrient;
+
+  /// Nhập theo nhãn: tìm chất không có kết quả.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có chất khớp.'**
+  String get labelNoNutrientMatch;
 
   /// Nhập theo nhãn: khoáng chất.
   ///
@@ -1662,6 +1644,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Số trên nhãn tính cho'**
   String get labelBasis;
+
+  /// Nhập theo nhãn: ô lượng mà số trên nhãn tính cho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng'**
+  String get labelBasisAmount;
 
   /// Nhập theo nhãn: ô lượng đã dùng.
   ///
@@ -1732,7 +1720,7 @@ abstract class AppLocalizations {
   /// Nhập theo nhãn: nút.
   ///
   /// In vi, this message translates to:
-  /// **'Thêm vi chất trên nhãn'**
+  /// **'Thêm vi chất'**
   String get labelAddMicro;
 
   /// Nhập theo nhãn: ô chọn.
@@ -1867,17 +1855,23 @@ abstract class AppLocalizations {
   /// **'Nhãn ghi là axit folic'**
   String get labelSaysFolicAcid;
 
-  /// Đặt lịch: tiêu đề.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đặt lịch: {name}'**
-  String scheduleTitle(String name);
-
   /// Bảng cảnh báo lịch: tiêu đề.
   ///
   /// In vi, this message translates to:
-  /// **'⚠ Lịch này vượt giới hạn an toàn'**
+  /// **'Lịch này vượt giới hạn an toàn'**
   String get scheduleUlTitle;
+
+  /// Đặt lịch: tiêu đề khi thêm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lịch'**
+  String get scheduleAddTitle;
+
+  /// Đặt lịch: tiêu đề khi sửa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa lịch'**
+  String get scheduleEditTitle;
 
   /// Bảng cảnh báo lịch: lượng theo lịch.
   ///
@@ -1942,7 +1936,7 @@ abstract class AppLocalizations {
   /// Đặt lịch: ô khẩu phần.
   ///
   /// In vi, this message translates to:
-  /// **'Số khẩu phần mỗi lần *'**
+  /// **'Số khẩu phần mỗi lần'**
   String get scheduleServingsLabel;
 
   /// Đặt lịch: một khẩu phần.
@@ -1956,12 +1950,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Gợi ý: {message}'**
   String scheduleSuggestion(String message);
-
-  /// Đặt lịch: nút lưu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lưu lịch'**
-  String get scheduleSave;
 
   /// Đặt lịch: nút xóa.
   ///
@@ -2041,6 +2029,12 @@ abstract class AppLocalizations {
   /// **'Uống sớm?'**
   String get doseEarly;
 
+  /// Tiêu đề bảng đáy hỏi uống sớm là lần theo lịch hay lần uống thêm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống sớm'**
+  String get doseEarlyTitle;
+
   /// Lần uống sớm: hỏi.
   ///
   /// In vi, this message translates to:
@@ -2098,7 +2092,7 @@ abstract class AppLocalizations {
   /// Sheet Đến giờ uống: nhãn giờ.
   ///
   /// In vi, this message translates to:
-  /// **'Giờ uống: '**
+  /// **'Giờ uống'**
   String get reminderTimeLabel;
 
   /// Sheet Đến giờ uống: nút ghi.
@@ -2113,22 +2107,22 @@ abstract class AppLocalizations {
   /// **'Để sau'**
   String get reminderLater;
 
-  /// Thông tin sản phẩm: tiêu đề khi thêm.
+  /// Sản phẩm: tiêu đề hộp thoại khi thêm sản phẩm mới.
   ///
   /// In vi, this message translates to:
-  /// **'Thông tin sản phẩm'**
+  /// **'Sản phẩm mới'**
   String get productInfoTitle;
 
-  /// Thông tin sản phẩm: tiêu đề khi sửa; mục trình đơn Chi tiết sản phẩm.
+  /// Sản phẩm: tiêu đề hộp thoại sửa thông tin.
   ///
   /// In vi, this message translates to:
-  /// **'Sửa thông tin sản phẩm'**
+  /// **'Sửa sản phẩm'**
   String get productInfoEditTitle;
 
   /// Thông tin sản phẩm: ô tên.
   ///
   /// In vi, this message translates to:
-  /// **'Tên sản phẩm *'**
+  /// **'Tên sản phẩm'**
   String get productNameLabel;
 
   /// Thông tin sản phẩm: ô mã vạch.
@@ -2146,7 +2140,7 @@ abstract class AppLocalizations {
   /// Thông tin sản phẩm: ô số đơn vị mỗi khẩu phần.
   ///
   /// In vi, this message translates to:
-  /// **'Số đơn vị mỗi khẩu phần *'**
+  /// **'Số đơn vị mỗi khẩu phần'**
   String get productUnitsPerServingLabel;
 
   /// Thông tin sản phẩm: nhóm hộp đang mở.
@@ -2173,12 +2167,6 @@ abstract class AppLocalizations {
   /// **'MM/YYYY'**
   String get expiryHint;
 
-  /// Thông tin sản phẩm: nút lưu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lưu sản phẩm'**
-  String get productSave;
-
   /// Thông tin sản phẩm: lỗi thiếu tên.
   ///
   /// In vi, this message translates to:
@@ -2203,23 +2191,35 @@ abstract class AppLocalizations {
   /// **'Nhập hạn dùng theo tháng/năm (MM/YYYY), tháng từ 01 đến 12.'**
   String get expiryInvalid;
 
-  /// Thông tin sản phẩm: lưu lỗi.
+  /// Sản phẩm: tiêu đề thanh trên.
   ///
   /// In vi, this message translates to:
-  /// **'Không lưu được sản phẩm.'**
-  String get productSaveFailed;
-
-  /// Chi tiết sản phẩm: tiêu đề khi đang tải.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chi tiết sản phẩm'**
+  /// **'Sản phẩm'**
   String get productDetailTitle;
 
-  /// Chi tiết sản phẩm: mục trình đơn, tiêu đề hộp thoại.
+  /// Sản phẩm: dòng lưu trữ trong nhóm Quản lý.
   ///
   /// In vi, this message translates to:
   /// **'Lưu trữ sản phẩm'**
   String get productArchive;
+
+  /// Sản phẩm: tiêu đề hộp thoại lưu trữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu trữ sản phẩm?'**
+  String get productArchiveTitle;
+
+  /// Sản phẩm: tiêu đề nhóm cuối trang.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quản lý'**
+  String get productManage;
+
+  /// Sản phẩm: dòng mở hộp thoại sửa thông tin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thông tin sản phẩm'**
+  String get productEditInfo;
 
   /// Chi tiết sản phẩm: hỏi lưu trữ.
   ///
@@ -2311,10 +2311,10 @@ abstract class AppLocalizations {
   /// **'Sửa thành phần'**
   String get productEditIngredients;
 
-  /// Chi tiết sản phẩm: nhóm lịch.
+  /// Sản phẩm: tiêu đề nhóm lịch.
   ///
   /// In vi, this message translates to:
-  /// **'Lịch uống'**
+  /// **'Lịch'**
   String get productSchedules;
 
   /// Chi tiết sản phẩm: chưa có lịch.
@@ -2323,10 +2323,10 @@ abstract class AppLocalizations {
   /// **'Chưa có lịch uống'**
   String get productNoSchedule;
 
-  /// Chi tiết sản phẩm: một lịch.
+  /// Sản phẩm: một dòng lịch.
   ///
   /// In vi, this message translates to:
-  /// **'Lịch: mỗi ngày {amount} {unit} lúc {time}'**
+  /// **'Mỗi ngày {amount} {unit} lúc {time}'**
   String productScheduleLine(String amount, String unit, String time);
 
   /// Chi tiết sản phẩm: nút đặt lịch đầu tiên.
@@ -2347,11 +2347,11 @@ abstract class AppLocalizations {
   /// **'Ghi lần uống'**
   String get productLogDose;
 
-  /// Quản lý hộp: tiêu đề.
+  /// Hộp: tiêu đề thanh trên.
   ///
   /// In vi, this message translates to:
-  /// **'Hộp: {name}'**
-  String boxesTitle(String name);
+  /// **'Hộp'**
+  String get boxesTitle;
 
   /// Quản lý hộp: nút và tiêu đề thêm hộp.
   ///
@@ -2383,12 +2383,6 @@ abstract class AppLocalizations {
   /// **'Không xóa được hộp. Thử lại.'**
   String get boxDeleteFailed;
 
-  /// Quản lý hộp: lưu lỗi.
-  ///
-  /// In vi, this message translates to:
-  /// **'Không lưu được hộp. Thử lại.'**
-  String get boxSaveFailed;
-
   /// Quản lý hộp: nhóm còn hạn.
   ///
   /// In vi, this message translates to:
@@ -2418,6 +2412,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có hộp nào.'**
   String get boxesEmpty;
+
+  /// Hộp: lỗi tải.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được danh sách hộp.'**
+  String get boxesLoadFailed;
 
   /// Tab Bổ sung: đọc danh sách lỗi.
   ///
@@ -2461,16 +2461,10 @@ abstract class AppLocalizations {
   /// **'Lịch vượt giới hạn'**
   String get scheduleOverLimitPill;
 
-  /// Tìm DSLD: tiêu đề.
+  /// Thêm sản phẩm: ô tìm trong thư viện nhãn.
   ///
   /// In vi, this message translates to:
-  /// **'Tìm trong thư viện'**
-  String get dsldSearchTitle;
-
-  /// Tìm DSLD: gợi ý ô tìm.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tìm tên sản phẩm hoặc tên hãng...'**
+  /// **'Tên sản phẩm, mã vạch'**
   String get dsldSearchHint;
 
   /// Tìm DSLD: thư viện chưa dùng được.
@@ -2494,7 +2488,7 @@ abstract class AppLocalizations {
   /// Tìm DSLD: nút quay lại chụp nhãn.
   ///
   /// In vi, this message translates to:
-  /// **'Chụp ảnh bảng thành phần'**
+  /// **'Chụp ảnh nhãn'**
   String get dsldScanLabel;
 
   /// Tìm DSLD: dòng cuối danh sách.
@@ -2536,7 +2530,7 @@ abstract class AppLocalizations {
   /// Thêm sản phẩm: hướng dẫn dưới khung camera.
   ///
   /// In vi, this message translates to:
-  /// **'Đưa mã vạch sản phẩm vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.'**
+  /// **'Đưa mã vạch vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.'**
   String get scanHint;
 
   /// Thêm sản phẩm: mã vạch trùng sản phẩm đã lưu.
@@ -2632,14 +2626,8 @@ abstract class AppLocalizations {
   /// Thêm sản phẩm: nút đọc chữ.
   ///
   /// In vi, this message translates to:
-  /// **'Đọc thông tin từ {count} ảnh'**
+  /// **'Đọc {count} ảnh'**
   String scanAnalyze(int count);
-
-  /// Thêm sản phẩm: nút tìm trong DSLD.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tìm theo tên sản phẩm'**
-  String get scanSearchByName;
 
   /// Thêm sản phẩm: nút chụp ảnh đầu tiên.
   ///
@@ -2743,17 +2731,17 @@ abstract class AppLocalizations {
   /// **'Chữ đã đọc từ ảnh ({count} dòng)'**
   String confirmOcrText(int count);
 
-  /// Sửa thành phần: nút lưu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lưu thành phần ({done}/{total})'**
-  String confirmSaveIngredients(int done, int total);
-
   /// Xác nhận thành phần: nút tiếp tục.
   ///
   /// In vi, this message translates to:
-  /// **'Tiếp tục ({done}/{total} đã xác nhận)'**
-  String confirmContinue(int done, int total);
+  /// **'Tiếp tục'**
+  String get confirmContinue;
+
+  /// Xác nhận thành phần: dòng đếm trên nút.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận {done}/{total} dòng'**
+  String confirmCount(Object done, Object total);
 
   /// Thành phần: dòng chưa chọn chất.
   ///
@@ -2830,13 +2818,19 @@ abstract class AppLocalizations {
   /// Sửa dòng: tiêu đề.
   ///
   /// In vi, this message translates to:
-  /// **'Sửa dòng thành phần'**
+  /// **'Sửa dòng'**
   String get editLineTitle;
+
+  /// Sửa dòng thành phần: tiêu đề khi thêm dòng mới.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm dòng'**
+  String get editLineNewTitle;
 
   /// Sửa dòng: số không có trong chữ OCR.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận dòng này.'**
+  /// **'Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận.'**
   String get editLineNotOnImage;
 
   /// Sửa dòng: ô chất.
@@ -2868,12 +2862,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đơn vị'**
   String get unitFieldLabel;
-
-  /// Sửa dòng: gợi ý ô đơn vị.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chọn'**
-  String get unitHint;
 
   /// Sửa dòng: ô dạng hợp chất.
   ///
@@ -2929,10 +2917,10 @@ abstract class AppLocalizations {
   /// **'Beta-caroten (không tính giới hạn)'**
   String get vitABetaCarotene;
 
-  /// Sửa dòng: nút xác nhận.
+  /// Sửa dòng thành phần: nút xác nhận trên thanh.
   ///
   /// In vi, this message translates to:
-  /// **'Xác nhận dòng này'**
+  /// **'Xác nhận'**
   String get confirmLineAction;
 
   /// Sửa dòng: lỗi lượng.
@@ -2947,17 +2935,35 @@ abstract class AppLocalizations {
   /// **'Chọn đơn vị theo nhãn.'**
   String get unitRequiredError;
 
-  /// Sửa dòng: đơn vị không hợp.
+  /// Sửa dòng thành phần: chưa chọn chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn chất dinh dưỡng.'**
+  String get nutrientRequiredError;
+
+  /// Sửa dòng thành phần: chất khác chưa có tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên chất.'**
+  String get freeNameRequiredError;
+
+  /// Sửa dòng thành phần: lỗi đơn vị không hợp chất.
   ///
   /// In vi, this message translates to:
   /// **'Đơn vị này không phù hợp với chất đã chọn.'**
-  String get unitIncompatibleSnack;
+  String get unitIncompatibleError;
 
   /// Ghi bổ sung: tiêu đề bước chọn sản phẩm.
   ///
   /// In vi, this message translates to:
   /// **'Ghi bổ sung'**
   String get doseLogTitle;
+
+  /// Ghi lần uống: tiêu đề khi ghi mới.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi lần uống'**
+  String get doseNewTitle;
 
   /// Ghi bổ sung: nhóm sản phẩm trong tủ.
   ///
@@ -2989,23 +2995,17 @@ abstract class AppLocalizations {
   /// **'Ghi một lần (không lưu tủ)'**
   String get doseOneOffOption;
 
+  /// Ghi lần uống: ô số khẩu phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số khẩu phần'**
+  String get doseServingsLabel;
+
   /// Sửa lần uống: tiêu đề.
   ///
   /// In vi, this message translates to:
   /// **'Sửa lần uống'**
   String get doseEditTitle;
-
-  /// Ghi một lần: tiêu đề.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ghi một lần'**
-  String get doseOneOffTitle;
-
-  /// Ghi bổ sung: ô số khẩu phần.
-  ///
-  /// In vi, this message translates to:
-  /// **'Số khẩu phần (1 khẩu phần = {units} {unit})'**
-  String doseServingsField(String units, String unit);
 
   /// Ghi một lần: ô tên.
   ///
@@ -3079,11 +3079,11 @@ abstract class AppLocalizations {
   /// **'Sửa lần uống nước'**
   String get waterEditTitle;
 
-  /// Ghi nước: ngày đang xem không phải hôm nay.
+  /// Biểu mẫu ghi vào ngày đang xem không phải hôm nay.
   ///
   /// In vi, this message translates to:
   /// **'Đang ghi cho {day}/{month}'**
-  String waterLoggingFor(int day, int month);
+  String loggingForDay(int day, int month);
 
   /// Ghi nước: nhóm chọn nhanh.
   ///
@@ -3115,12 +3115,6 @@ abstract class AppLocalizations {
   /// **'Nhập lượng nước từ 1 đến 5.000 ml.'**
   String get waterInvalid;
 
-  /// Sửa lần uống nước: hỏi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xóa lần uống {ml} ml khỏi nhật ký?'**
-  String waterDeleteConfirm(String ml);
-
   /// Nút xóa một mục khỏi nhật ký.
   ///
   /// In vi, this message translates to:
@@ -3139,29 +3133,35 @@ abstract class AppLocalizations {
   /// **'Sửa buổi tập'**
   String get workoutEditTitle;
 
-  /// Sửa buổi tập: hỏi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'Xóa buổi tập?'**
-  String get workoutDeleteTitle;
-
-  /// Sửa buổi tập: hỏi xóa.
-  ///
-  /// In vi, this message translates to:
-  /// **'Buổi tập này sẽ bị xóa khỏi nhật ký.'**
-  String get workoutDeleteBody;
-
   /// Thêm buổi tập: ô tìm.
   ///
   /// In vi, this message translates to:
   /// **'Tìm hoạt động'**
   String get workoutSearch;
 
-  /// Thêm buổi tập: ô phút.
+  /// Thêm buổi tập: bấm Lưu khi chưa chọn hoạt động.
   ///
   /// In vi, this message translates to:
-  /// **'Phút'**
-  String get workoutMinutes;
+  /// **'Chọn một hoạt động.'**
+  String get workoutPickRequired;
+
+  /// Thêm buổi tập: tìm không có kết quả.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có hoạt động khớp.'**
+  String get workoutNoMatch;
+
+  /// Thêm buổi tập: ô thời lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời lượng'**
+  String get workoutDuration;
+
+  /// Thêm buổi tập: đuôi ô thời lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'phút'**
+  String get workoutMinutesSuffix;
 
   /// Thêm buổi tập: hoạt động đã chọn.
   ///
@@ -3292,7 +3292,7 @@ abstract class AppLocalizations {
   /// Giờ trong ngày: nút lưu ở bước xác nhận lần đầu.
   ///
   /// In vi, this message translates to:
-  /// **'Xác nhận và tiếp tục'**
+  /// **'Tiếp tục'**
   String get dayTimesConfirmContinue;
 
   /// Nhắc giờ: giới thiệu.
@@ -3442,7 +3442,7 @@ abstract class AppLocalizations {
   /// Hộp thoại xuất dữ liệu: nút tiếp tục.
   ///
   /// In vi, this message translates to:
-  /// **'Tiếp tục xuất'**
+  /// **'Xuất'**
   String get privacyExportContinue;
 
   /// Quyền riêng tư: xuất dữ liệu lỗi hoặc hủy.
@@ -3649,6 +3649,12 @@ abstract class AppLocalizations {
   /// **'Đóng góp hôm nay'**
   String get nutrientContribHeader;
 
+  /// Chi tiết chất: nhóm đóng góp khi ngày đang xem khác hôm nay (ngày ngắn: "hôm qua, 3/12", "21/11").
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng góp {day}'**
+  String nutrientContribHeaderDay(String day);
+
   /// Chi tiết chất: chưa có mục đóng góp.
   ///
   /// In vi, this message translates to:
@@ -3756,6 +3762,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'7 ngày qua'**
   String get nutrient7DaysHeader;
+
+  /// Chi tiết chất: nhóm biểu đồ 7 ngày khi ngày đang xem khác hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'7 ngày đến {day}'**
+  String nutrient7DaysHeaderDay(String day);
 
   /// Chi tiết chất: biểu đồ 7 ngày trống.
   ///
@@ -3901,13 +3913,13 @@ abstract class AppLocalizations {
   /// **'Hôm nay'**
   String get homeDayTodayShort;
 
-  /// Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ.
+  /// Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ; nút chọn ngày ở Chi tiết chất.
   ///
   /// In vi, this message translates to:
   /// **'Hôm qua'**
   String get homeDayYesterdayShort;
 
-  /// Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ.
+  /// Thanh chọn ngày khi chữ lớn không đủ chỗ cho ngày đầy đủ; nút chọn ngày ở Chi tiết chất.
   ///
   /// In vi, this message translates to:
   /// **'{day}/{month}'**
@@ -4201,12 +4213,6 @@ abstract class AppLocalizations {
   /// **'Khuyến nghị'**
   String get todayMacroRangeHeader;
 
-  /// Hôm nay: tên và phần trăm đa lượng.
-  ///
-  /// In vi, this message translates to:
-  /// **'{name} {pct}'**
-  String todayMacroValue(String name, String pct);
-
   /// Hôm nay: nhãn trợ năng của thanh đa lượng.
   ///
   /// In vi, this message translates to:
@@ -4290,21 +4296,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)'**
   String get todayUlScopeSynthetic;
-
-  /// Hôm nay: một chất vượt giới hạn.
-  ///
-  /// In vi, this message translates to:
-  /// **'{name}: {amount} / {ul} {unit}{average}, {scope} · Vượt {excess} ({pct}%).'**
-  String todayUlLine(
-    String name,
-    String amount,
-    String ul,
-    String unit,
-    String average,
-    String scope,
-    String excess,
-    int pct,
-  );
 
   /// Hôm nay: cờ tính theo trung bình nhiều ngày (có dấu cách đầu).
   ///
@@ -4888,12 +4879,6 @@ abstract class AppLocalizations {
   /// **'Năng lượng {consumed} trên {target} kilocalo, hơn mục tiêu {over} kilocalo'**
   String energyGaugeLabelOver(int consumed, int target, int over);
 
-  /// Hôm nay: tên nhóm và phần trăm năng lượng.
-  ///
-  /// In vi, this message translates to:
-  /// **'{name} {pct}%'**
-  String todayMacroLine(String name, int pct);
-
   /// Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng.
   ///
   /// In vi, this message translates to:
@@ -4911,12 +4896,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'bữa {meal} {grams} g'**
   String todaySugarMealItem(String meal, String grams);
-
-  /// Màn chính: tiêu đề Hôm nay khi đang xem ngày khác (trình đọc màn hình).
-  ///
-  /// In vi, this message translates to:
-  /// **'Về ngày hôm nay'**
-  String get todayBackToToday;
 
   /// Tên chất đường bổ sung trong thành phần sản phẩm bổ sung (không thuộc gói dữ liệu).
   ///
@@ -5125,7 +5104,7 @@ abstract class AppLocalizations {
   /// Sửa dòng: số kiểu 1.000 có hai cách đọc.
   ///
   /// In vi, this message translates to:
-  /// **'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận dòng này.'**
+  /// **'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận.'**
   String get editLineAmbiguousNumber;
 
   /// Xác nhận thành phần: dòng cùng chất, cùng dạng với dòng khác (đặc tả audit-logic-2026-12, mục 3).
@@ -5149,7 +5128,7 @@ abstract class AppLocalizations {
   /// Sửa dòng: DSLD có nhiều nhóm đối tượng, lượng khác nhau.
   ///
   /// In vi, this message translates to:
-  /// **'Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Nhập lượng cho người lớn theo nhãn rồi bấm Xác nhận dòng này.'**
+  /// **'Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Nhập lượng cho người lớn theo nhãn rồi bấm Xác nhận.'**
   String get editLineGroupsDiffer;
 
   /// Ghi một lần: dạng vitamin E khi nhãn không ghi (tính giới hạn theo cách thận trọng).
@@ -5169,6 +5148,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{name} vẫn vượt giới hạn: {amount} {unit}'**
   String feedbackStillOverAmount(String name, String amount, String unit);
+
+  /// Sau khi ghi: nhiều chất vẫn vượt giới hạn, gộp một câu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn vượt giới hạn {names}'**
+  String feedbackStillOverMany(String names);
 
   /// Sau khi ghi lần uống: chất đã vượt giới hạn trong ngày.
   ///
@@ -5199,6 +5184,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tài khoản: {email}. Chỉ xóa các bản sao lưu của WholeWell trong tài khoản này.'**
   String pendingDeleteConfirmBody(String email);
+
+  /// Hộp thoại khi lưu hỏng ở biểu mẫu toàn màn hình: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được'**
+  String get saveFailedDialogTitle;
+
+  /// Màn chọn ngày toàn màn hình: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngày'**
+  String get datePickerTitle;
+
+  /// Màn chọn ngày: nút đổi sang gõ ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ ngày'**
+  String get datePickerInputMode;
+
+  /// Màn chọn ngày: nút đổi về lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lịch'**
+  String get datePickerCalendarMode;
+
+  /// Hộp thoại không đồng ý: nút ở lại xem lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lại'**
+  String get onbDeclineStay;
+
+  /// Chào mừng, Trạng thái dữ liệu: nút khôi phục từ bản sao lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục dữ liệu'**
+  String get restoreDataAction;
+
+  /// Hoàn tác xóa hỏng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa hoàn tác được.'**
+  String get undoFailedSnack;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

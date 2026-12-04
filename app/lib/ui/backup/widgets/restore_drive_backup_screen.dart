@@ -5,14 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../common/form_dialog.dart';
 import '../../core/date_time_format.dart';
 import '../view_models/backup_view_model.dart';
-import 'backup_radio_row.dart';
 import 'backup_texts.dart';
 import 'restore_backup_screen.dart';
 
-/// Màn Khôi phục từ Google Drive (không hỏi màn đồng ý bật Drive): route con `restore-drive` của Chào mừng, màn lỗi
-/// khóa và `/backup`.
+/// Khôi phục từ Google Drive (không hỏi màn đồng ý bật Drive), hộp thoại toàn màn hình: route con `restore-drive` của
+/// Chào mừng, màn lỗi khóa và `/backup`.
 class RestoreDriveBackupScreen extends StatefulWidget {
   const RestoreDriveBackupScreen({super.key, required this.viewModel, required this.hasExistingData});
 
@@ -27,10 +27,12 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
   List<CloudBackupInfo>? _backups;
   String? _selectedId;
   final _secretCtl = TextEditingController();
-  bool _obscure = true;
   bool _loadingList = false;
   bool _busy = false;
-  String? _errorText;
+
+  /// Chưa đăng nhập hay tải danh sách hỏng.
+  String? _accountError;
+  String? _secretError;
 
   BackupViewModel get _vm => widget.viewModel;
 
@@ -48,14 +50,14 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
 
   void _failLoading() => setState(() {
     _loadingList = false;
-    _errorText = AppLocalizations.of(context).driveConnectFailed;
+    _accountError = AppLocalizations.of(context).driveConnectFailed;
   });
 
   Future<void> _signInAndLoad({bool switchAccount = false}) async {
     if (_loadingList || _busy) return;
     setState(() {
       _loadingList = true;
-      _errorText = null;
+      _accountError = null;
     });
     await _vm.signInDrive.execute(switchAccount);
     if (!mounted) return;
@@ -72,7 +74,7 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
   Future<void> _loadBackups() async {
     setState(() {
       _loadingList = true;
-      _errorText = null;
+      _accountError = null;
     });
     await _vm.listDriveBackups.execute();
     if (!mounted) return;
@@ -89,142 +91,128 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
   }
 
   Future<void> _restore() async {
-    if (_busy) return;
+    if (_busy || _loadingList) return;
+    final l10n = AppLocalizations.of(context);
+    if (_vm.driveAccount == null) {
+      setState(() => _accountError = l10n.driveSignInRequired);
+      return;
+    }
     final id = _selectedId;
-    if (id == null || _secretCtl.text.trim().isEmpty) return;
+    if (id == null) return;
+    final secret = _secretCtl.text.trim();
+    setState(() => _secretError = secret.isEmpty ? l10n.restoreSecretRequired : null);
+    if (secret.isEmpty) return;
     if (widget.hasExistingData && !await confirmReplaceData(context)) return;
     if (!mounted) return;
 
-    final l10n = AppLocalizations.of(context);
-    setState(() {
-      _busy = true;
-      _errorText = null;
-    });
-    await _vm.restoreFromDrive.execute((backupId: id, secret: _secretCtl.text.trim()));
+    setState(() => _busy = true);
+    await _vm.restoreFromDrive.execute((backupId: id, secret: secret));
     if (!mounted) return;
     switch (_vm.restoreFromDrive.result) {
       case Ok<RestoreResult>(value: RestoreResult.succeeded):
         finishRestore(context);
+      case Ok<RestoreResult>(value: RestoreResult.wrongSecretOrCorrupted):
+        setState(() {
+          _busy = false;
+          _secretError = l10n.restoreWrongSecret;
+        });
       case Ok<RestoreResult>(:final value):
-        setState(() {
-          _busy = false;
-          _errorText = restoreResultMessage(l10n, value);
-        });
+        setState(() => _busy = false);
+        await showRestoreFailedDialog(context, restoreResultMessage(l10n, value));
       case Err<RestoreResult>() || null:
-        setState(() {
-          _busy = false;
-          _errorText = l10n.driveConnectFailed;
-        });
+        setState(() => _busy = false);
+        await showRestoreFailedDialog(context, l10n.driveConnectFailed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.driveRestoreTitle)),
-      body: ListenableBuilder(
-        listenable: _vm,
-        builder: (context, _) {
-          final acc = _vm.driveAccount;
-          final backups = _backups;
-          final canRestore =
-              !_busy && !_loadingList && acc != null && _selectedId != null && _secretCtl.text.trim().isNotEmpty;
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (acc == null) ...[
-                Text(l10n.driveRestoreSignInHint),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                  onPressed: _loadingList ? null : _signInAndLoad,
-                  icon: const Icon(LucideIcons.logIn),
-                  label: Text(l10n.driveSignIn),
-                ),
-              ] else ...[
-                Row(
-                  children: [
-                    Expanded(child: Text(l10n.backupDriveAccount(acc.email), style: t.bodyMedium)),
-                    TextButton(
-                      onPressed: _busy || _loadingList ? null : () => _signInAndLoad(switchAccount: true),
-                      child: Text(l10n.driveSwitchAccount),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (_loadingList)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                    child: Column(
-                      children: [
-                        LoadingSkeletonBox(height: 52),
-                        SizedBox(height: AppSpacing.sm),
-                        LoadingSkeletonBox(height: 52),
-                      ],
-                    ),
-                  )
-                else if (backups == null || backups.isEmpty)
-                  Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(l10n.driveNoBackups))
-                else ...[
-                  Text(l10n.driveChooseBackup, style: t.titleSmall),
-                  const SizedBox(height: 6),
-                  for (final b in backups)
-                    BackupRadioRow(
-                      label: l10n.driveBackupItem(fmtBackupDateTime(b.modifiedAt), (b.sizeBytes / 1024).ceil()),
-                      selected: _selectedId == b.id,
-                      enabled: !_busy,
-                      onTap: () => setState(() {
-                        _selectedId = b.id;
-                        _errorText = null;
-                      }),
-                    ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _secretCtl,
-                    enabled: !_busy,
-                    obscureText: _obscure,
-                    decoration: InputDecoration(
-                      labelText: l10n.restoreSecretLabel,
-                      suffixIcon: IconButton(
-                        tooltip: _obscure ? l10n.showAction : l10n.hideAction,
-                        onPressed: () => setState(() => _obscure = !_obscure),
-                        icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff),
-                      ),
-                    ),
-                    onChanged: (_) => setState(() => _errorText = null),
-                  ),
-                  if (widget.hasExistingData) ...[const SizedBox(height: 16), const ReplaceDataNotice()],
-                ],
-              ],
-              if (_errorText != null) ...[
-                const SizedBox(height: 12),
-                Text(_errorText!, style: TextStyle(color: cs.error)),
-              ],
-              if (acc != null && backups != null && backups.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                  onPressed: canRestore ? _restore : null,
-                  child: _busy
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                            const SizedBox(width: 12),
-                            Text(l10n.driveDownloading),
-                          ],
-                        )
-                      : Text(l10n.restoreAction),
-                ),
-              ],
-            ],
-          );
-        },
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) => FormDialog(
+        title: l10n.restoreAction,
+        confirmLabel: l10n.restoreAction,
+        onConfirm: _restore,
+        busy: _busy,
+        busyMessage: l10n.driveDownloading,
+        hasChanges: () => _secretCtl.text.isNotEmpty,
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _body(l10n)),
+        ),
       ),
     );
+  }
+
+  List<Widget> _body(AppLocalizations l10n) {
+    final account = _vm.driveAccount;
+    final backups = _backups;
+    final error = _accountError;
+    final errorLine = error == null ? null : Gutter(top: AppSpacing.sm, child: FieldErrorText(error));
+    if (account == null) {
+      return [
+        Gutter(child: Text(l10n.driveRestoreSignInHint)),
+        Gutter(
+          top: AppSpacing.lg,
+          child: FilledButton.icon(
+            onPressed: _loadingList ? null : _signInAndLoad,
+            icon: const Icon(Symbols.login),
+            label: Text(l10n.driveSignIn),
+          ),
+        ),
+        ?errorLine,
+        if (_loadingList) const DelayedProgress(),
+      ];
+    }
+    return [
+      Gutter(child: Text(l10n.backupDriveAccount(account.email))),
+      StandaloneTextButton(
+        label: l10n.driveSwitchAccount,
+        onPressed: _loadingList ? null : () => _signInAndLoad(switchAccount: true),
+      ),
+      ?errorLine,
+      if (_loadingList)
+        const DelayedProgress()
+      else if (backups == null)
+        StandaloneTextButton(label: l10n.retryAction, onPressed: _loadBackups)
+      else if (backups.isEmpty)
+        Gutter(top: AppSpacing.sm, child: Text(l10n.driveNoBackups))
+      else ...[
+        SectionHeader(l10n.driveChooseBackup),
+        RadioGroup<String>(
+          groupValue: _selectedId,
+          onChanged: (id) => setState(() {
+            _selectedId = id;
+            _secretError = null;
+          }),
+          child: Column(
+            children: [
+              for (final b in backups)
+                RadioListTile(
+                  value: b.id,
+                  title: Text(
+                    l10n.driveBackupItem(fmtBackupDateTime(b.modifiedAt), (b.sizeBytes / 1024).ceil()),
+                    style: tabularNumberStyle(null),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Gutter(
+          top: AppSpacing.sm,
+          child: RestoreSecretField(
+            controller: _secretCtl,
+            errorText: _secretError,
+            onChanged: () => setState(() => _secretError = null),
+          ),
+        ),
+        if (widget.hasExistingData)
+          Gutter(
+            top: AppSpacing.lg,
+            child: SafetyNote(message: l10n.restoreReplaceNotice),
+          ),
+      ],
+    ];
   }
 }

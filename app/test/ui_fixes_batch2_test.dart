@@ -35,22 +35,25 @@ void main() {
 
     // Hôm nay: "Ghi" + dấu cộng; thẻ Nước có mũi tên, chạm mở Ghi nước.
     expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsOneWidget);
-    expect(find.descendant(of: _fab, matching: find.byIcon(LucideIcons.plus)), findsOneWidget);
-    final waterCard = find.ancestor(of: find.text('Chưa ghi nước hôm nay'), matching: find.byType(SurfaceCard));
-    expect(find.descendant(of: waterCard, matching: find.byIcon(LucideIcons.chevronRight)), findsOneWidget);
+    expect(find.descendant(of: _fab, matching: find.byIcon(Symbols.add)), findsOneWidget);
+    final waterCard = find.ancestor(of: find.text('Chưa ghi nước hôm nay'), matching: find.byType(Card));
+    expect(find.descendant(of: waterCard, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
 
     // Ngày cũ.
     await state.setDay(clock.now().subtract(const Duration(days: 2)));
     await tester.pumpAndSettle();
-    final oldCard = find.ancestor(of: find.text('Chưa ghi nước'), matching: find.byType(SurfaceCard));
-    expect(find.descendant(of: oldCard, matching: find.byIcon(LucideIcons.chevronRight)), findsNothing);
-    expect(find.descendant(of: oldCard, matching: find.byType(InkWell)), findsNothing);
+    final oldCard = find.ancestor(of: find.text('Chưa ghi nước'), matching: find.byType(Card));
+    expect(find.descendant(of: oldCard, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+    expect(
+      tester.widgetList<InkWell>(find.descendant(of: oldCard, matching: find.byType(InkWell))).map((w) => w.onTap),
+      everyElement(isNull),
+    );
     await tester.tap(find.text('Chưa ghi nước'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.byType(WaterLogScreen), findsNothing);
 
     expect(find.descendant(of: _fab, matching: find.text('Sửa')), findsOneWidget);
-    expect(find.descendant(of: _fab, matching: find.byIcon(LucideIcons.pencil)), findsOneWidget);
+    expect(find.descendant(of: _fab, matching: find.byIcon(Symbols.edit)), findsOneWidget);
     expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsNothing);
 
     // Nhật ký: cũng "Sửa"; bấm mở bảng Ghi của ngày đang xem.
@@ -115,12 +118,12 @@ void main() {
       expect(find.text('Cao hơn'), findsOneWidget);
       expect(find.text('Thấp hơn'), findsNWidgets(2));
       expect(find.textContaining('khoảng 10'), findsNothing, reason: 'bỏ chữ cũ');
-      expect(find.byIcon(LucideIcons.info), findsNothing, reason: 'bỏ icon ⓘ');
+      expect(find.byIcon(Symbols.info), findsNothing, reason: 'bỏ icon ⓘ');
       expect(find.byType(ShareSwatch), findsNWidgets(3), reason: 'mỗi dòng một ô màu; không còn hàng chú giải');
 
       final ww = tester.element(find.byType(MacroShareBar)).wwColors;
-      expect(tester.widget<Icon>(find.byIcon(LucideIcons.arrowUp)).color, ww.warningBorder);
-      expect(tester.widget<Icon>(find.byIcon(LucideIcons.arrowDown).first).color, ww.warningBorder);
+      expect(tester.widget<Icon>(find.byIcon(Symbols.arrow_upward)).color, ww.warning);
+      expect(tester.widget<Icon>(find.byIcon(Symbols.arrow_downward).first).color, ww.warning);
       expect(tester.takeException(), isNull);
     });
 
@@ -153,11 +156,12 @@ void main() {
       );
       await pumpWholeWellApp(tester, state, textScale: scale);
       await tester.pumpAndSettle();
-      final text = find.textContaining('Vượt 10 g mỗi bữa');
+      // Biểu tượng cảnh báo của thẻ nằm giữa dòng tiêu đề.
+      final text = find.text('Đường bổ sung');
       await tester.scrollUntilVisible(text, 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
 
-      final icon = find.byIcon(LucideIcons.triangleAlert);
+      final icon = find.byIcon(Symbols.warning);
       final iconCenter = tester.getRect(icon).center.dy;
       final style = tester.widget<Text>(text).style!;
       final scaler = MediaQuery.textScalerOf(tester.element(text));

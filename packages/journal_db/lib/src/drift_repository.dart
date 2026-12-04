@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
@@ -187,6 +188,100 @@ class DriftJournalRepository implements JournalRepository {
   static DateTime _at(Object? ms) => DateTime.fromMillisecondsSinceEpoch(ms! as int, isUtc: true).toLocal();
 
   int get _nowMs => _now().toUtc().millisecondsSinceEpoch;
+
+  Future<int> _insertRow(String table, Map<String, Object?> row) => _insert(
+    'INSERT INTO $table (${row.keys.join(', ')}) VALUES (${List.filled(row.length, '?').join(', ')})',
+    row.values.toList(),
+  );
+
+  // ---------------------------------------------------------------- xóa ngay, Hoàn tác
+
+  /// Bảng của mục và cột trỏ tới nó trong `intake_lines`.
+  static (String, String?) _entryTable(JournalEntryKind kind) => switch (kind) {
+    JournalEntryKind.food => (JournalTables.foodEntries, 'food_entry_id'),
+    JournalEntryKind.dose => (JournalTables.doseEntries, 'dose_entry_id'),
+    JournalEntryKind.water => (JournalTables.waterEntries, null),
+    JournalEntryKind.workout => (JournalTables.workoutEntries, null),
+  };
+
+  @override
+  Future<DeletedEntry?> deleteEntry(JournalEntryKind kind, int id) => _guard(
+    writes: JournalWrites.entry(kind),
+    () => db.transaction(() async {
+      final (table, lineColumn) = _entryTable(kind);
+      final rows = await _select('SELECT * FROM $table WHERE id = ?', [id]);
+      if (rows.isEmpty) return null;
+      final isDose = kind == JournalEntryKind.dose;
+      final deleted = _DriftDeletedEntry(
+        owner: this,
+        kind: kind,
+        id: id,
+        row: rows.single,
+        lines: lineColumn == null
+            ? const []
+            : await _select('SELECT * FROM intake_lines WHERE $lineColumn = ? ORDER BY id', [id]),
+        deductions: isDose
+            ? await _select('SELECT * FROM dose_box_deductions WHERE dose_entry_id = ?', [id])
+            : const [],
+        occurrences: isDose ? await _select('SELECT * FROM dose_occurrences WHERE dose_entry_id = ?', [id]) : const [],
+      );
+      if (isDose) {
+        await _deleteDoseTx(id);
+      } else {
+        await _update('DELETE FROM $table WHERE id = ?', [id]);
+      }
+      return deleted;
+    }),
+  );
+
+  @override
+  Future<int> restoreEntry(DeletedEntry deleted) async {
+    if (deleted is! _DriftDeletedEntry || !identical(deleted.owner, this)) {
+      throw ArgumentError.value(deleted, 'deleted', 'Không phải bản xóa của kho này');
+    }
+    if (deleted.restored) throw StateError('Mục này đã khôi phục');
+    deleted.restored = true;
+    try {
+      return await _guard(
+        writes: JournalWrites.entry(deleted.kind),
+        () => db.transaction(() => _restoreEntryTx(deleted)),
+      );
+    } on Object {
+      // Chưa ghi gì: cho phép thử lại.
+      deleted.restored = false;
+      rethrow;
+    }
+  }
+
+  /// Chèn lại đúng các hàng đã xóa; mã cũ đã có mục khác dùng thì lấy mã mới và trỏ các hàng con sang mã đó.
+  Future<int> _restoreEntryTx(_DriftDeletedEntry deleted) async {
+    final (table, lineColumn) = _entryTable(deleted.kind);
+    final free = (await _select('SELECT 1 FROM $table WHERE id = ?', [deleted.id])).isEmpty;
+    final id = await _insertRow(table, free ? deleted.row : ({...deleted.row}..remove('id')));
+    for (final line in deleted.lines) {
+      await _insertRow(JournalTables.intakeLines, {...line, lineColumn!: id}..remove('id'));
+    }
+    for (final x in deleted.deductions) {
+      final box = await _select('SELECT remaining FROM boxes WHERE id = ?', [x['box_id']]);
+      if (box.isEmpty) continue;
+      final amount = math.min(_d(x['amount']), _d(box.single['remaining']));
+      if (amount <= 0) continue;
+      await _update('UPDATE boxes SET remaining = remaining - ? WHERE id = ?', [amount, x['box_id']]);
+      await _insertRow(JournalTables.doseBoxDeductions, {...x, 'dose_entry_id': id, 'amount': amount});
+    }
+    for (final o in deleted.occurrences) {
+      final slot = [o['schedule_id'], o['day']];
+      final schedule = await _select('SELECT 1 FROM schedules WHERE id = ?', [o['schedule_id']]);
+      final taken = await _select(
+        "SELECT 1 FROM dose_occurrences WHERE schedule_id = ? AND day = ? AND status = 'taken'",
+        slot,
+      );
+      if (schedule.isEmpty || taken.isNotEmpty) continue;
+      await _update('DELETE FROM dose_occurrences WHERE schedule_id = ? AND day = ?', slot);
+      await _insertRow(JournalTables.doseOccurrences, {...o, 'dose_entry_id': id});
+    }
+    return id;
+  }
 
   // ---------------------------------------------------------------- hồ sơ, cài đặt
 
@@ -1684,4 +1779,31 @@ class DriftJournalRepository implements JournalRepository {
     await _changes.close();
     await db.close();
   }
+}
+
+/// Mục đã xóa của bản CSDL: các hàng chép nguyên để chèn lại.
+final class _DriftDeletedEntry implements DeletedEntry {
+  _DriftDeletedEntry({
+    required this.owner,
+    required this.kind,
+    required this.id,
+    required this.row,
+    required this.lines,
+    required this.deductions,
+    required this.occurrences,
+  });
+
+  final DriftJournalRepository owner;
+
+  @override
+  final JournalEntryKind kind;
+
+  @override
+  final int id;
+
+  final Map<String, Object?> row;
+  final List<Map<String, Object?>> lines;
+  final List<Map<String, Object?>> deductions;
+  final List<Map<String, Object?>> occurrences;
+  bool restored = false;
 }

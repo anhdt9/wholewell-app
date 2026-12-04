@@ -153,7 +153,7 @@ void main() {
       final vm = _confirm(DsldIngredientMapper.mapProduct(_like2955(), testPack).ingredients);
       await pumpScreen(tester, ConfirmIngredientsScreen(viewModel: vm, onConfirmed: (_, _) async {}));
       expect(
-        find.text('⚠ Nhãn có hai dòng cùng chất này. So với nhãn: xóa dòng thừa, hoặc bấm Sửa để xác nhận từng dòng.'),
+        find.text('Nhãn có hai dòng cùng chất này. So với nhãn: xóa dòng thừa, hoặc bấm Sửa để xác nhận từng dòng.'),
         findsWidgets,
       );
     });
@@ -224,7 +224,7 @@ void main() {
       expect(files.savedFiles, hasLength(1));
     });
 
-    testWidgets('màn Tạo tệp sao lưu: quá lớn thì hiện thông báo không tự đóng, có nút Đóng', (tester) async {
+    testWidgets('màn Tạo tệp sao lưu: quá lớn thì hiện hộp thoại "Chưa lưu được" có nút Đóng', (tester) async {
       final backup = FakeBackupRepository()..createFileResult = const Result.error(BackupSizeLimitExceeded());
       final vm = BackupViewModel(backup: backup, settings: FakeSettingsRepository(SettingsData.empty));
       addTearDown(vm.dispose);
@@ -232,13 +232,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tôi đã lưu mã này ở nơi an toàn.'));
       await tester.pump();
-      await tester.tap(find.text('Chọn nơi lưu tệp'));
+      await tester.tap(find.widgetWithText(TextButton, 'Tạo tệp'));
       await tester.pumpAndSettle();
       const msg = 'Nhật ký quá lớn để sao lưu vào một tệp. Dữ liệu trên máy vẫn nguyên.';
       expect(find.text(msg), findsOneWidget);
       await tester.pump(const Duration(seconds: 30));
-      expect(find.text(msg), findsOneWidget);
-      await tester.tap(find.widgetWithText(SnackBarAction, 'Đóng'));
+      expect(find.descendant(of: find.byType(AlertDialog), matching: find.text(msg)), findsOneWidget);
+      expect(find.text('Chưa lưu được'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Đóng'));
       await tester.pumpAndSettle();
       expect(find.text(msg), findsNothing);
     });

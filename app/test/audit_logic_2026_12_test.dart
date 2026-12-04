@@ -394,12 +394,14 @@ void main() {
       doses.outcomes.add(const Result.ok(DoseLogged(FoodLogFeedback(summary: SaveFailedSummary(), failed: true))));
       await tester.pumpWidget(_app(_Host(SupplementDoseScreen(viewModel: vm))));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+      await tester.tap(find.widgetWithText(TextButton, 'Lưu'));
       await tester.pumpAndSettle();
-      expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+      expect(find.text('Chưa lưu được'), findsOneWidget);
+      await tester.tap(find.text('Đóng'));
+      await tester.pumpAndSettle();
       expect(find.byType(SupplementDoseScreen), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+      await tester.tap(find.widgetWithText(TextButton, 'Lưu'));
       await tester.pumpAndSettle();
       expect(find.byType(SupplementDoseScreen), findsNothing);
     });

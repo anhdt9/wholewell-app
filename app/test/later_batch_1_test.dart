@@ -112,14 +112,18 @@ NutrientDetailViewModel _vm(
   FoodDataCoverage coverage = FoodDataCoverage.none,
 }) {
   final journal = FakeJournalDayRepository()..setDay(_day, data);
-  final vm = NutrientDetailViewModel(
-    nutrientId: id,
-    settings: FakeSettingsRepository(const SettingsData(profile: _profile)),
-    journalDay: journal,
-    viewedDay: InMemoryViewedDayRepository(initialDay: _day),
-    pack: testPack,
-    supplements: supplements,
-    foodDataCoverage: coverage,
+  // Mở màn trong chính ngày đang xem: phần đóng góp là "Đóng góp hôm nay".
+  final vm = withClock(
+    Clock.fixed(_day.add(const Duration(hours: 22))),
+    () => NutrientDetailViewModel(
+      nutrientId: id,
+      settings: FakeSettingsRepository(const SettingsData(profile: _profile)),
+      journalDay: journal,
+      viewedDay: InMemoryViewedDayRepository(initialDay: _day),
+      pack: testPack,
+      supplements: supplements,
+      foodDataCoverage: coverage,
+    ),
   );
   addTearDown(vm.dispose);
   return vm;
@@ -136,37 +140,32 @@ ProductSummary _summary(Product p) => ProductSummary(
 
 void main() {
   group('mục 1: màn Ghi nước', () {
-    Finder option(String label) =>
-        find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is Semantics)).first;
     bool isSelected(WidgetTester tester, String label) =>
-        find.descendant(of: option(label), matching: find.byIcon(LucideIcons.check)).evaluate().isNotEmpty;
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, label)).selected;
 
     for (final scale in [1.0, 2.0]) {
-      testWidgets('chữ ${scale == 1 ? '100' : '200'}%, 360 dp: Lưu ở đáy, ba ô bằng nhau thẳng lề, không tràn', (
-        tester,
-      ) async {
-        usePhoneViewport(tester, size: const Size(360, 740));
-        final state = await _makeState();
-        addTearDown(state.dispose);
-        await pumpApp(tester, state, testWaterLogScreen(state), textScale: scale);
-        expect(tester.takeException(), isNull);
+      testWidgets(
+        'chữ ${scale == 1 ? '100' : '200'}%, 360 dp: Lưu trên thanh, thẻ chọn nhanh một dòng, thẳng lề ô số',
+        (tester) async {
+          usePhoneViewport(tester, size: const Size(360, 740));
+          final state = await _makeState();
+          addTearDown(state.dispose);
+          await pumpApp(tester, state, testWaterLogScreen(state), textScale: scale);
+          expect(tester.takeException(), isNull);
 
-        final save = find.widgetWithText(FilledButton, 'Lưu');
-        expect(tester.getBottomLeft(save).dy, closeTo(740 - 16, 1));
-
-        final field = find.byType(TextField);
-        final rects = [
-          for (final l in ['150 ml', '250 ml', '500 ml']) tester.getRect(option(l)),
-        ];
-        expect(rects[0].width, closeTo(rects[1].width, 0.5));
-        expect(rects[1].width, closeTo(rects[2].width, 0.5));
-        expect(rects[0].height, greaterThanOrEqualTo(48));
-        expect(rects[0].left, closeTo(tester.getTopLeft(field).dx, 0.5));
-        expect(rects[2].right, closeTo(tester.getTopRight(field).dx, 0.5));
-      });
+          expect(tester.getCenter(find.widgetWithText(TextButton, 'Lưu')).dy, lessThan(100), reason: 'Lưu trên thanh');
+          expect(
+            tester.getTopLeft(find.widgetWithText(FilterChip, '150 ml')).dx,
+            closeTo(tester.getTopLeft(find.byType(TextField)).dx, 0.5),
+          );
+          for (final l in ['150 ml', '250 ml', '500 ml']) {
+            expect(tester.getSize(find.text(l)).height, lessThan(30 * scale), reason: 'nhãn "$l" một dòng');
+          }
+        },
+      );
     }
 
-    testWidgets('chọn ô rồi gõ số khác thì bỏ chọn ô; chọn lại ô thì xóa số khác', (tester) async {
+    testWidgets('chọn thẻ rồi gõ số khác thì bỏ chọn thẻ; chọn lại thẻ thì xóa số khác', (tester) async {
       usePhoneViewport(tester, size: const Size(360, 740));
       final state = await _makeState();
       addTearDown(state.dispose);
@@ -199,7 +198,7 @@ void main() {
       expect(line, findsOneWidget);
       expect(tester.widget<Text>(line).style?.fontWeight, isNot(FontWeight.bold));
       final row = find.ancestor(of: line, matching: find.byType(Row)).first;
-      expect(find.descendant(of: row, matching: find.byIcon(LucideIcons.calendar)), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.byIcon(Symbols.calendar_today)), findsOneWidget);
     });
   });
 
@@ -327,8 +326,12 @@ void main() {
       expect(find.text('90 mg'), findsOneWidget);
       expect(find.text('Thịt bò · 1 bát'), findsOneWidget);
       expect(find.text('thực phẩm'), findsOneWidget);
-      final card = find.ancestor(of: find.text('Kẽm 15'), matching: find.byType(SurfaceCard));
-      expect(find.descendant(of: card, matching: find.byType(Divider)), findsNothing);
+      // Danh sách đóng góp không kẻ đường giữa các nhóm.
+      final header = tester.getTopLeft(find.text('Đóng góp hôm nay')).dy;
+      expect(
+        find.byType(Divider).evaluate().where((e) => tester.getTopLeft(find.byWidget(e.widget)).dy > header),
+        isEmpty,
+      );
       expect(find.text('07:00 · 1 lần'), findsNothing);
 
       await tester.tap(find.text('Kẽm 15'));

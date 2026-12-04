@@ -62,15 +62,16 @@ void main() {
 
     // Lần đầu: qua Giờ trong ngày trước.
     expect(find.text('Giờ trong ngày'), findsOneWidget);
-    await tester.tap(find.text('Xác nhận và tiếp tục'));
+    await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
 
-    // Sang Đặt lịch -> Lưu lịch -> vượt UL 350 mg -> Bảng cảnh báo lịch.
-    expect(find.text('Đặt lịch: Magie Cao'), findsOneWidget);
-    await tester.tap(find.text('Lưu lịch'));
+    // Sang Đặt lịch -> Lưu -> vượt UL 350 mg -> Bảng cảnh báo lịch.
+    expect(find.text('Đặt lịch'), findsOneWidget);
+    expect(find.text('Magie Cao'), findsOneWidget);
+    await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
 
-    expect(find.text('⚠ Lịch này vượt giới hạn an toàn'), findsOneWidget);
+    expect(find.text('Lịch này vượt giới hạn an toàn'), findsOneWidget);
     await tester.tap(find.text('Vẫn lưu'));
     await tester.pumpAndSettle();
 
@@ -85,7 +86,7 @@ void main() {
     expect(await state.todaySchedules(), hasLength(1));
 
     // Sửa lịch vừa tạo -> Xóa lịch này.
-    final schedTile = find.textContaining('Lịch: mỗi ngày');
+    final schedTile = find.textContaining('Mỗi ngày');
     expect(schedTile, findsOneWidget);
     await tester.tap(schedTile);
     await tester.pumpAndSettle();
@@ -294,8 +295,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kẽm 15'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Lưu trữ sản phẩm'), 200, scrollable: find.byType(Scrollable).last);
     await tester.tap(find.text('Lưu trữ sản phẩm'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lưu trữ'));

@@ -1,115 +1,307 @@
-/// Widget dùng chung không phụ thuộc trạng thái app (chuyển nguyên văn từ app, PR 3b).
+/// Widget dùng chung không phụ thuộc trạng thái app, theo Material 3 (đặc tả ui-dong-bo).
 library;
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
 import 'tokens.dart';
 
-/// Khung thẻ viền chuẩn (dùng chung thay vì copy-paste `BoxDecoration` bo góc 12).
-class SurfaceCard extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final EdgeInsetsGeometry? margin;
-  final Color? color;
-  final Color? borderColor;
+/// Mức của thẻ lưu ý và nhãn trạng thái.
+enum NoticeTone {
+  /// Thông tin trung tính.
+  info,
 
-  const SurfaceCard({
+  /// Cảnh báo (hổ phách).
+  warning,
+
+  /// Lỗi hoặc việc phá hủy.
+  error,
+}
+
+/// Nền và chữ của [tone] trên theme hiện tại.
+({Color container, Color onContainer}) noticeColors(BuildContext context, NoticeTone tone) {
+  final cs = Theme.of(context).colorScheme;
+  return switch (tone) {
+    NoticeTone.info => (container: cs.surfaceContainerHighest, onContainer: cs.onSurfaceVariant),
+    NoticeTone.warning => (
+      container: context.dsColors.warning.container,
+      onContainer: context.dsColors.warning.onContainer,
+    ),
+    NoticeTone.error => (container: cs.errorContainer, onContainer: cs.onErrorContainer),
+  };
+}
+
+const double _noticeIconSize = 20;
+
+/// Thẻ lưu ý, cảnh báo, lỗi: thẻ tô (filled card) có biểu tượng đầu, tiêu đề, nội dung và nút chữ.
+class NoticeCard extends StatelessWidget {
+  const NoticeCard({
     super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(AppSpacing.md),
-    this.margin,
-    this.color,
-    this.borderColor,
+    this.tone = NoticeTone.info,
+    this.icon,
+    this.title,
+    this.message,
+    this.children = const [],
+    this.actions = const [],
+    this.onTap,
+    this.margin = EdgeInsets.zero,
+    this.accentColor,
   });
+
+  final NoticeTone tone;
+
+  /// Màu biểu tượng và tiêu đề khi cần nhấn (vd. màu lỗi cho vượt giới hạn trên nền cảnh báo); mặc định theo nền.
+  final Color? accentColor;
+
+  /// Biểu tượng đầu thẻ; mặc định theo [tone].
+  final IconData? icon;
+  final String? title;
+  final String? message;
+
+  /// Nội dung thêm dưới [message].
+  final List<Widget> children;
+
+  /// Nút chữ ở cuối thẻ (xuống dòng khi không đủ chỗ).
+  final List<Widget> actions;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.dsColors;
-    return Container(
-      width: double.infinity,
-      margin: margin,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? ww.cardSurface,
-        borderRadius: AppRadius.cardRadius,
-        border: Border.all(color: borderColor ?? cs.outlineVariant),
+    final t = Theme.of(context).textTheme;
+    final colors = noticeColors(context, tone);
+    final fg = colors.onContainer;
+    final accent = accentColor ?? fg;
+    // Biểu tượng nằm giữa dòng chữ đầu, kể cả chữ lớn.
+    final firstLine = title != null ? t.titleSmall : t.bodyMedium;
+    final lineHeight = MediaQuery.textScalerOf(context).scale(firstLine?.fontSize ?? 14) * (firstLine?.height ?? 1.43);
+    final iconTop = math.max<double>(0, (lineHeight - _noticeIconSize) / 2);
+    final content = Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        actions.isEmpty ? AppSpacing.lg : AppSpacing.xs,
       ),
-      child: child,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(top: iconTop),
+                child: ExcludeSemantics(
+                  child: Icon(
+                    icon ??
+                        switch (tone) {
+                          NoticeTone.info => Symbols.info,
+                          NoticeTone.warning => Symbols.warning,
+                          NoticeTone.error => Symbols.error,
+                        },
+                    size: _noticeIconSize,
+                    color: accent,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: DefaultTextStyle.merge(
+                  style: t.bodyMedium?.copyWith(color: fg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (title != null) Text(title!, style: t.titleSmall?.copyWith(color: accent)),
+                      if (title != null && (message != null || children.isNotEmpty))
+                        const SizedBox(height: AppSpacing.xs),
+                      if (message != null) Text(message!),
+                      ...children,
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (actions.isNotEmpty)
+            TextButtonTheme(
+              data: TextButtonThemeData(
+                // Trên nền cảnh báo, lỗi: chữ nút theo chữ của nền để đạt tương phản.
+                style: tone == NoticeTone.info ? null : TextButton.styleFrom(foregroundColor: fg),
+              ),
+              child: OverflowBar(
+                alignment: MainAxisAlignment.end,
+                overflowAlignment: OverflowBarAlignment.end,
+                children: actions,
+              ),
+            ),
+        ],
+      ),
+    );
+    return Card.filled(
+      margin: margin,
+      color: colors.container,
+      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );
   }
 }
 
+/// Nhãn trạng thái nhỏ (vd. "ước tính", "Sắp hết", hạn dùng): luôn có chữ.
+class StatusTag extends StatelessWidget {
+  const StatusTag(this.label, {super.key, this.tone = NoticeTone.info});
+
+  final String label;
+  final NoticeTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = noticeColors(context, tone);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+      decoration: BoxDecoration(color: colors.container, borderRadius: AppRadius.smallRadius),
+      child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onContainer)),
+    );
+  }
+}
+
+/// Tiêu đề nhóm trong danh sách (list subheader).
+class SectionHeader extends StatelessWidget {
+  const SectionHeader(
+    this.title, {
+    super.key,
+    this.trailing,
+    this.padding = const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+  });
+
+  final String title;
+  final Widget? trailing;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final text = Semantics(
+      header: true,
+      child: Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: cs.primary)),
+    );
+    return Padding(
+      padding: padding,
+      child: trailing == null
+          ? Align(alignment: AlignmentDirectional.centerStart, child: text)
+          : Row(
+              children: [
+                Expanded(child: text),
+                trailing!,
+              ],
+            ),
+    );
+  }
+}
+
+/// Trạng thái trống: biểu tượng, một câu, một nút.
 class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    this.icon = Symbols.inbox,
+    this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    this.tonal = false,
+    this.secondaryLabel,
+    this.onSecondary,
+  });
+
   final IconData icon;
   final String? title;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  const EmptyState({
+  /// Nút hành động kiểu phụ (tonal): màn đã có nút nổi làm việc chính.
+  final bool tonal;
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
+
+  @override
+  Widget build(BuildContext context) => _CenteredState(
+    icon: icon,
+    iconColor: Theme.of(context).colorScheme.onSurfaceVariant,
+    title: title,
+    message: message,
+    actions: [
+      if (actionLabel != null && onAction != null)
+        tonal
+            ? FilledButton.tonal(onPressed: onAction, child: Text(actionLabel!))
+            : FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+      if (secondaryLabel != null && onSecondary != null)
+        TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
+    ],
+  );
+}
+
+/// Lỗi tải: một câu và nút thử lại.
+class ErrorState extends StatelessWidget {
+  const ErrorState({
     super.key,
-    this.icon = LucideIcons.inbox,
     this.title,
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.actions = const [],
   });
 
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 44, color: cs.onSurfaceVariant.withValues(alpha: 0.72)),
-            const SizedBox(height: AppSpacing.md),
-            if (title != null) ...[
-              Text(title!, style: t.titleMedium, textAlign: TextAlign.center),
-              const SizedBox(height: AppSpacing.xs),
-            ],
-            Text(
-              message,
-              style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class ErrorState extends StatelessWidget {
   final String? title;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  const ErrorState({super.key, this.title, required this.message, this.actionLabel, this.onAction});
+  /// Nút thêm bên dưới nút chính (vd. màn lỗi có cả khôi phục và bắt đầu lại; nút đang khóa vẫn hiện).
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => _CenteredState(
+    icon: Symbols.warning,
+    iconColor: Theme.of(context).colorScheme.error,
+    title: title,
+    message: message,
+    actions: [
+      if (onAction != null) FilledButton(onPressed: onAction, child: Text(actionLabel ?? 'Thử lại')),
+      ...actions,
+    ],
+  );
+}
+
+class _CenteredState extends StatelessWidget {
+  const _CenteredState({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.message,
+    required this.actions,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String? title;
+  final String message;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(LucideIcons.triangleAlert, size: 44, color: cs.error),
-            const SizedBox(height: AppSpacing.md),
+            ExcludeSemantics(child: Icon(icon, size: 48, color: iconColor)),
+            const SizedBox(height: AppSpacing.lg),
             if (title != null) ...[
               Text(title!, style: t.titleMedium, textAlign: TextAlign.center),
               const SizedBox(height: AppSpacing.xs),
@@ -119,10 +311,8 @@ class ErrorState extends StatelessWidget {
               style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
-            if (onAction != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(onPressed: onAction, child: Text(actionLabel ?? 'Thử lại')),
-            ],
+            if (actions.isNotEmpty) const SizedBox(height: AppSpacing.xl),
+            for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(height: AppSpacing.sm), a],
           ],
         ),
       ),
@@ -130,63 +320,75 @@ class ErrorState extends StatelessWidget {
   }
 }
 
-/// Khung xám nhấp nháy nhẹ dùng khi chờ tải danh sách chậm (DSLD / Google Drive).
-class LoadingSkeletonBox extends StatefulWidget {
-  final double? width;
-  final double height;
-  final BorderRadiusGeometry borderRadius;
+/// Vòng quay khi tải: chỉ hiện sau [delay], tải nhanh thì không nháy (Material 3).
+class DelayedProgress extends StatefulWidget {
+  const DelayedProgress({super.key, this.semanticsLabel});
 
-  const LoadingSkeletonBox({super.key, this.width, required this.height, this.borderRadius = AppRadius.controlRadius});
+  static const delay = Duration(milliseconds: 200);
+
+  final String? semanticsLabel;
 
   @override
-  State<LoadingSkeletonBox> createState() => _LoadingSkeletonBoxState();
+  State<DelayedProgress> createState() => _DelayedProgressState();
 }
 
-class _LoadingSkeletonBoxState extends State<LoadingSkeletonBox> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  bool _animating = false;
+class _DelayedProgressState extends State<DelayedProgress> {
+  late final Timer _timer;
+  bool _visible = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 280));
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    if (disableAnimations && _animating) {
-      _controller.stop();
-      _animating = false;
-    } else if (!disableAnimations && !_animating) {
-      _animating = true;
-      _controller.repeat(reverse: true);
-    }
+    _timer = Timer(DelayedProgress.delay, () => setState(() => _visible = true));
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _timer.cancel();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final ww = context.dsColors;
-    // Lớp vẽ riêng: mỗi nhịp đổi màu chỉ vẽ lại ô này, không vẽ lại màn xung quanh.
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          final color = Color.lerp(ww.subtleSurface, ww.outlineSubtle, _controller.value)!;
-          return Container(
-            width: widget.width ?? double.infinity,
-            height: widget.height,
-            decoration: BoxDecoration(color: color, borderRadius: widget.borderRadius),
-          );
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _visible
+      ? Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: CircularProgressIndicator(semanticsLabel: widget.semanticsLabel),
+          ),
+        )
+      : const SizedBox.shrink();
+}
+
+/// Nhãn nút đang xử lý: giữ nguyên bề rộng, thay chữ bằng [ButtonSpinner].
+class BusyLabel extends StatelessWidget {
+  const BusyLabel(this.label, {super.key, required this.busy});
+
+  final String label;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.center,
+    children: [
+      Visibility(visible: !busy, maintainSize: true, maintainAnimation: true, maintainState: true, child: Text(label)),
+      if (busy) ButtonSpinner(semanticsLabel: label),
+    ],
+  );
+}
+
+/// Vòng quay nhỏ trong nút (hoặc đuôi dòng) đang xử lý, cùng màu chữ nút.
+class ButtonSpinner extends StatelessWidget {
+  const ButtonSpinner({super.key, this.semanticsLabel});
+
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 18,
+    child: CircularProgressIndicator(
+      strokeWidth: 2,
+      color: IconTheme.of(context).color,
+      semanticsLabel: semanticsLabel,
+    ),
+  );
 }

@@ -8,8 +8,9 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
-import 'package:wholewell/ui/backup/widgets/backup_secret_section.dart';
+import 'package:wholewell/ui/backup/widgets/backup_secret_dialog.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/common/wipe_confirm_dialog.dart';
 import 'package:wholewell/ui/onboarding/widgets/consent_view.dart';
 import 'package:wholewell/ui/status/view_models/data_status_view_model.dart';
 import 'package:wholewell/ui/status/widgets/data_status_screen.dart';
@@ -21,6 +22,7 @@ import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
 import '../testing/fakes/fake_backup_repository.dart';
 import '../testing/fakes/fake_onboarding_repository.dart';
 import '../testing/fakes/fake_schedule_repositories.dart';
+import 'helpers/contrast.dart';
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _makeState(ReferencePack pack) async {
@@ -58,11 +60,14 @@ void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
   group('tương phản chữ nhỏ ≥ 4,5:1 (sáng và tối)', () {
-    for (final (name, ww) in [('sáng', WholeWellColors.light), ('tối', WholeWellColors.dark)]) {
-      test('chế độ $name', () {
-        expect(contrastRatio(ww.dangerOnWarning, ww.warningContainer), greaterThanOrEqualTo(4.5));
-        expect(contrastRatio(ww.onDanger, ww.danger), greaterThanOrEqualTo(4.5));
-        expect(contrastRatio(ww.onWarningBorder, ww.warningBorder), greaterThanOrEqualTo(4.5));
+    for (final brightness in Brightness.values) {
+      test('chế độ ${brightness.name}', () {
+        final theme = buildWholeWellTheme(brightness);
+        final cs = theme.colorScheme;
+        final ww = WholeWellColors(cs, theme.extension<DsColors>()!);
+        expect(contrastRatio(cs.error, ww.warningContainer), greaterThanOrEqualTo(4.5));
+        expect(contrastRatio(cs.onError, cs.error), greaterThanOrEqualTo(4.5));
+        expect(contrastRatio(ww.onWarning, ww.warning), greaterThanOrEqualTo(4.5));
       });
     }
   });
@@ -96,7 +101,7 @@ void main() {
     addTearDown(vm.dispose);
     await pumpScreen(tester, DataStatusScreen(viewModel: vm), settle: false);
     await tester.pumpAndSettle();
-    final open = find.widgetWithText(OutlinedButton, 'Bắt đầu lại');
+    final open = find.widgetWithText(TextButton, 'Bắt đầu lại');
     await tester.ensureVisible(open);
     await tester.pumpAndSettle();
     await tester.tap(open);
@@ -107,7 +112,10 @@ void main() {
     await tester.ensureVisible(find.byType(TextField));
     await tester.enterText(find.byType(TextField), 'XÓA');
     await tester.pumpAndSettle();
-    final confirm = find.widgetWithText(TextButton, 'Bắt đầu lại');
+    final confirm = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.widgetWithText(TextButton, 'Bắt đầu lại'),
+    );
     await tester.tap(confirm);
     await tester.pumpAndSettle();
     expect(onboarding.calls, ['wipe']);
@@ -177,11 +185,11 @@ void main() {
     await tester.ensureVisible(expiry);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(expiry).dy, greaterThan(tester.getBottomLeft(remaining).dy));
-    final units = tester.widget<Text>(find.text('Số đơn vị mỗi khẩu phần *'));
+    final units = tester.widget<Text>(find.text('Số đơn vị mỗi khẩu phần'));
     expect(units.maxLines, greaterThanOrEqualTo(2));
   });
 
-  testWidgets('hộp thoại Thêm hộp xoay ngang, chữ 200%: cuộn được, không tràn, lưu được', (tester) async {
+  testWidgets('hộp thoại toàn màn hình Thêm hộp xoay ngang, chữ 200%: cuộn được, không tràn, lưu được', (tester) async {
     usePhoneViewport(tester, size: const Size(740, 360));
     _useTextScale(tester, 2);
     final repo = FakeSupplementRepository()
@@ -195,7 +203,7 @@ void main() {
     await tester.tap(add);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(tester.widget<AlertDialog>(find.byType(AlertDialog)).scrollable, isTrue);
+    expect(find.byType(AlertDialog), findsNothing);
     await tester.enterText(find.byType(TextField).first, '30');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
@@ -205,15 +213,12 @@ void main() {
   testWidgets('mã khôi phục: vùng chọn cao ít nhất 48 dp', (tester) async {
     await pumpScreen(
       tester,
-      Scaffold(
-        body: SingleChildScrollView(
-          child: BackupSecretSection(
-            recoveryKey: 'S72U-6QAG-ME59-UVK8-ZTEA-8A5K',
-            primaryLabel: 'Tạo',
-            busyLabel: 'Đang tạo',
-            onSubmit: (_) async => null,
-          ),
-        ),
+      BackupSecretDialog(
+        title: 'Tạo tệp sao lưu',
+        confirmLabel: 'Tạo tệp',
+        busyMessage: 'Đang tạo',
+        recoveryKey: 'S72U-6QAG-ME59-UVK8-ZTEA-8A5K',
+        onSubmit: (_) async => null,
       ),
     );
     final area = find.ancestor(of: find.byType(SelectableText), matching: find.byType(ConstrainedBox)).first;
@@ -226,14 +231,14 @@ void main() {
     addTearDown(state.dispose);
     await pumpApp(tester, state, testProfileScreen(state), textScale: 2, settle: false);
     await tester.pumpAndSettle();
-    final dropdown = find.byType(DropdownButtonFormField<ActivityLevel>);
+    final dropdown = find.byType(DsDropdown<ActivityLevel>);
     await tester.ensureVisible(dropdown);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(tester.widget<DropdownButton<ActivityLevel>>(find.byType(DropdownButton<ActivityLevel>)).isExpanded, isTrue);
     await tester.tap(dropdown);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    expect(find.widgetWithText(MenuItemButton, 'Vận động nhiều'), findsWidgets);
   });
 
   testWidgets('Chi tiết chất 7 ngày chữ 200% ở 360 dp: nhãn ngày đọc đủ (ngày/tháng hai dòng), không có "…"', (

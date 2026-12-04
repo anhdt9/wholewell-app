@@ -50,18 +50,10 @@ class EnergyArcGauge extends StatelessWidget {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '${safeConsumed.round()}',
-              style: tabularNumberStyle(
-                t.headlineMedium?.copyWith(fontSize: 28, fontWeight: FontWeight.w600, height: 1.1, color: cs.onSurface),
-              ),
-            ),
-            const SizedBox(height: 2),
+            Text('${safeConsumed.round()}', style: tabularNumberStyle(t.headlineSmall)),
             Text(
               safeTarget > 0 ? '/ ${safeTarget.round()} kcal' : 'kcal',
-              style: tabularNumberStyle(
-                t.bodySmall?.copyWith(fontSize: 13, fontWeight: FontWeight.w500, color: cs.onSurfaceVariant),
-              ),
+              style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             ),
           ],
         );
@@ -84,9 +76,9 @@ class EnergyArcGauge extends StatelessWidget {
               painter: _EnergyArcPainter(
                 progress: animatedRatio,
                 strokeWidth: strokeWidth,
-                trackColor: ww.subtleSurface,
+                trackColor: ww.scheme.surfaceContainerHighest,
                 activeColor: cs.primary,
-                overColor: ww.warningBorder,
+                overColor: ww.warning,
               ),
               child: child,
             );
@@ -109,8 +101,8 @@ class EnergyArcGauge extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.triangleAlert, size: 14, color: ww.onWarningContainer),
-              const SizedBox(width: 4),
+              Icon(Symbols.warning, size: 14, color: ww.onWarningContainer),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 l10n.energyOverTarget(overKcal),
                 style: tabularNumberStyle(t.bodySmall?.copyWith(color: ww.onWarningContainer)),
@@ -231,7 +223,7 @@ class MacroShareBar extends StatelessWidget {
             height: height,
             width: double.infinity,
             child: CustomPaint(
-              painter: _ShareBarPainter(segments: segments, trackColor: ww.subtleSurface),
+              painter: _ShareBarPainter(segments: segments, trackColor: ww.scheme.surfaceContainerHighest),
             ),
           ),
         ),

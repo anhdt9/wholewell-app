@@ -1,5 +1,5 @@
-/// Xóa mục nhật ký có Hoàn tác (đặc tả audit-decisions-2026-12, T2): thông báo "Đã xóa …" kèm Hoàn tác 3 giây;
-/// đóng mà không bấm Hoàn tác thì xóa thật.
+/// Báo kết quả một lần xóa mục nhật ký (đặc tả ui-dong-bo: xóa ngay, có Hoàn tác): "Đã xóa …" kèm Hoàn tác, tự đóng
+/// như mọi thông báo có nút ([AppFeedback]).
 library;
 
 import 'dart:async';
@@ -7,33 +7,34 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../../domain/models/journal_entry_ref.dart';
+import '../../l10n/app_localizations.dart';
 import 'common_widgets.dart';
 
-/// Thời gian thông báo xóa hiện (chủ dự án quyết 03/12/2026). Trình đọc màn hình đang bật thì thông báo không tự đóng
-/// (`persist`), để người dùng kịp bấm Hoàn tác.
-const deleteUndoDuration = actionSnackDuration;
+/// Hiện kết quả [result] của lần xóa mục [name] trên [messenger] (lấy trước khi đóng màn, để hiện ở màn trước). Mục
+/// không còn thì không báo gì.
+void showDeleteResult(
+  ScaffoldMessengerState messenger,
+  AppLocalizations l10n,
+  String name,
+  Result<UndoableDelete?> result,
+) {
+  if (!messenger.mounted) return;
+  switch (result) {
+    case Ok(value: final deleted?):
+      AppFeedback.show(
+        messenger,
+        l10n.editDeleted(name),
+        action: SnackBarAction(label: l10n.undoAction, onPressed: () => unawaited(_undo(messenger, l10n, deleted))),
+      );
+    case Ok():
+      break;
+    case Err():
+      AppFeedback.show(messenger, l10n.deleteFailedSnack);
+  }
+}
 
-/// Hiện thông báo "Đã xóa [name]" với Hoàn tác trên [messenger] (lấy trước khi đóng màn, để hiện ở màn trước).
-void showDeleteUndo(ScaffoldMessengerState messenger, AppLocalizations l10n, String name, UndoableDelete pending) {
-  messenger.hideCurrentSnackBar();
-  final controller = messenger.showSnackBar(
-    SnackBar(
-      duration: deleteUndoDuration,
-      // Thông báo có nút mặc định không tự đóng; ở đây tự đóng sau 3 giây, trừ khi trình đọc màn hình đang bật.
-      persist: actionSnackPersist(messenger.context),
-      content: Text(l10n.editDeleted(name)),
-      action: SnackBarAction(label: l10n.undoAction, onPressed: pending.undo),
-    ),
-  );
-  unawaited(
-    controller.closed.then((reason) async {
-      if (reason == SnackBarClosedReason.action) return;
-      final r = await pending.commit();
-      if (r is Err && messenger.mounted) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.deleteFailedSnack)));
-      }
-    }),
-  );
+Future<void> _undo(ScaffoldMessengerState messenger, AppLocalizations l10n, UndoableDelete deleted) async {
+  final r = await deleted.undo();
+  if (r is Err && messenger.mounted) AppFeedback.show(messenger, l10n.undoFailedSnack);
 }

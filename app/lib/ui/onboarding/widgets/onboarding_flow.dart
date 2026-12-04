@@ -6,7 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/pending_drive_delete_card.dart';
 import '../../common/restore_source_picker.dart';
-import '../../common/common_widgets.dart';
+import '../../common/wipe_confirm_dialog.dart';
 import '../view_models/onboarding_view_model.dart';
 import 'consent_view.dart';
 import 'eligibility_view.dart';
@@ -117,23 +117,18 @@ class _ConsentFlowState extends State<_ConsentFlow> {
     final l10n = AppLocalizations.of(context);
     final chosen = await showDialog<bool>(
       context: context,
-      builder: (ctx) {
-        final cs = Theme.of(ctx).colorScheme;
-        return AlertDialog(
-          content: Text(l10n.onbDeclineBody),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.backAction)),
-            if (_vm.upgrade)
-              TextButton(
-                style: TextButton.styleFrom(foregroundColor: cs.error),
-                onPressed: () => Navigator.of(ctx).pop(true),
-                child: Text(l10n.onbWithdrawAndWipe),
-              )
-            else
-              TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l10n.onbGoWelcome)),
-          ],
-        );
-      },
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        content: Text(l10n.onbDeclineBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.onbDeclineStay)),
+          TextButton(
+            style: _vm.upgrade ? TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error) : null,
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(_vm.upgrade ? l10n.onbWithdrawAndWipe : l10n.onbGoWelcome),
+          ),
+        ],
+      ),
     );
     if (chosen != true || !mounted) return;
     if (_vm.upgrade) {

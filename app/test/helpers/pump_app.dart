@@ -202,9 +202,12 @@ Future<void> pumpScreen(WidgetTester tester, Widget home, {bool settle = true}) 
 Future<void> pumpWholeWellApp(WidgetTester tester, AppBootstrap state, {double? textScale}) => tester.pumpWidget(
   textScale == null
       ? WholeWellApp(app: state)
-      : MediaQuery(
-          data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
-          child: WholeWellApp(app: state),
+      // Giữ kích thước màn thật; chỉ đổi cỡ chữ (bảng đáy cao theo nửa màn).
+      : Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: WholeWellApp(app: state),
+          ),
         ),
 );
 
@@ -549,3 +552,27 @@ Future<void> expectA11yGuidelines(WidgetTester tester) async {
 /// Bấm nút quay lại trên thanh tiêu đề (thay `tester.pageBack()`: hàm đó tìm chữ "Back" tiếng Anh, còn app dùng
 /// `locale: vi` từ PR 5c nên chữ gợi ý là "Quay lại").
 Future<void> pageBack(WidgetTester tester) => tester.tap(find.byTooltip('Quay lại').last);
+
+/// Mở danh sách thả [dropdown] (DropdownMenu) rồi chọn mục có chữ [label].
+Future<void> pickFromDropdown(WidgetTester tester, Finder dropdown, String label) async {
+  await tester.ensureVisible(dropdown);
+  await tester.pumpAndSettle();
+  await tester.tap(dropdown);
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(MenuItemButton, label).last);
+  await tester.pumpAndSettle();
+}
+
+/// Đóng hộp thoại toàn màn hình đang mở bằng ✕.
+Future<void> closeDialog(WidgetTester tester) => tester.tap(find.byTooltip('Đóng').last);
+
+/// Chạm ô tìm để mở màn tìm toàn màn hình rồi gõ [query]; đợi kết quả.
+Future<void> searchFor(WidgetTester tester, String query) async {
+  if (find.byType(SearchBar).hitTestable().evaluate().isNotEmpty) {
+    await tester.tap(find.byType(SearchBar).hitTestable().first);
+    await tester.pumpAndSettle();
+  }
+  await tester.enterText(find.byType(TextField).last, query);
+  await tester.pump(const Duration(milliseconds: 250));
+  await tester.pumpAndSettle();
+}

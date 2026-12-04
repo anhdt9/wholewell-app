@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/body_metrics_fields.dart';
@@ -113,12 +114,14 @@ void main() {
       await tester.tap(find.byType(RadioListTile<String>).first);
       await tester.pumpAndSettle();
 
-      final minutesField = find.widgetWithText(TextField, 'Phút');
-      for (final bad in ['NaN', 'Infinity', '0', '-15']) {
+      final minutesField = find.widgetWithText(TextField, 'Thời lượng');
+      for (final bad in ['', 'NaN', 'Infinity', '0', '-15']) {
         await tester.enterText(minutesField, bad);
         await tester.pump();
-        final saveBtn = tester.widget<TextButton>(find.widgetWithText(TextButton, 'Lưu'));
-        expect(saveBtn.onPressed, isNull, reason: 'minutes="$bad" phải khóa nút Lưu');
+        await tester.tap(find.text('Lưu'));
+        await tester.pumpAndSettle();
+        expect(find.text('Nhập số > 0'), findsOneWidget, reason: 'minutes="$bad" phải báo lỗi');
+        expect(await state.todayWorkouts(), isEmpty);
       }
 
       // Nhập hợp lệ rồi tap Lưu liên tiếp 2 lần khi DB đang ghi chậm.
@@ -126,14 +129,14 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Lưu'));
       await tester.pump();
-      await tester.tap(find.text('Lưu'), warnIfMissed: false);
+      expect(find.text('Lưu'), findsNothing, reason: 'đang ghi: nút Lưu thành vòng quay, không bấm lần nữa được');
       await tester.pumpAndSettle();
 
       expect((await state.todayWorkouts()).length, 1);
       expect((await state.todayWorkouts()).single.minutes, 45);
     });
 
-    testWidgets('FoodPortionScreen xóa trống hoặc nhập 0/NaN sẽ khóa nút Lưu thay vì lưu số cũ', (tester) async {
+    testWidgets('FoodPortionScreen xóa trống hoặc nhập 0/NaN thì Lưu báo lỗi dưới ô, không lưu số cũ', (tester) async {
       final state = await _makeReadyState(pack);
       addTearDown(state.dispose);
 
@@ -160,8 +163,10 @@ void main() {
       for (final bad in ['', '0', '-5', 'NaN', 'Infinity']) {
         await tester.enterText(qtyField, bad);
         await tester.pump();
-        final btn = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Lưu'));
-        expect(btn.onPressed, isNull, reason: 'qty="$bad" phải vô hiệu hóa Lưu');
+        await tester.tap(find.widgetWithText(TextButton, 'Lưu'));
+        await tester.pumpAndSettle();
+        expect(find.text('Nhập số > 0'), findsOneWidget, reason: 'qty="$bad" phải báo lỗi');
+        expect(find.byType(FoodPortionScreen), findsOneWidget);
       }
       expect(await state.todayFoods(), isEmpty);
     });

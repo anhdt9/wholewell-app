@@ -72,6 +72,7 @@ import '../ui/supplements/widgets/product_detail_screen.dart';
 import '../ui/supplements/widgets/scan_product_screen.dart';
 import '../ui/supplements/widgets/supplement_dose_screen.dart';
 import '../ui/schedule/widgets/today_doses_screen.dart';
+import 'root_page.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
@@ -216,8 +217,8 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
       GoRoute(
         path: AppRoutes.home,
         // ViewModel tạo bằng ChangeNotifierProvider(create:): không tạo lại khi builder chạy lại, tự hủy khi rời cây.
-        // Không hiệu ứng khi từ màn trạng thái (đang tải) vào màn chính (đặc tả audit-ux-2026-12, mục C).
-        pageBuilder: (_, state) => NoTransitionPage<void>(
+        // Không hiệu ứng khi từ màn trạng thái (đang tải) vào màn chính (đặc tả audit-ux-2026-12, mục C); xem [RootPage].
+        pageBuilder: (_, state) => RootPage(
           key: state.pageKey,
           child: MultiProvider(
             providers: [
@@ -508,7 +509,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
       ),
       GoRoute(
         path: '/status/:status',
-        pageBuilder: (_, state) => NoTransitionPage<void>(
+        pageBuilder: (_, state) => RootPage(
           key: state.pageKey,
           child: ChangeNotifierProvider(
             create: (context) => DataStatusViewModel(

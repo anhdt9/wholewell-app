@@ -3,21 +3,22 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-/// Khung ngắm trong khung camera: rộng 80%, cao 45%, ở giữa. Chỉ mã nằm trong khung được nhận (đặc tả
-/// audit-ux-2026-12, mục E); màn vẽ viền theo cùng tỷ lệ.
-const liveScanFrameWidthFactor = 0.8;
-const liveScanFrameHeightFactor = 0.45;
+/// Lề khung ngắm so với khung camera: hai bên 16 dp để khung ngắm rộng theo khung camera (chủ dự án đổi 04/12/2026);
+/// trên và dưới 56 dp, đủ chỗ nút đèn pin 48 dp (cách mép 4 dp) ở góc trên phải mà không chạm khung ngắm.
+const liveScanFrameInsets = EdgeInsets.symmetric(horizontal: 16, vertical: 56);
 
-/// Khung ngắm trong ô [size].
+/// Khung ngắm trong ô [size], ở giữa. Chỉ mã nằm trong khung được nhận (đặc tả audit-ux-2026-12, mục E); màn vẽ viền
+/// theo cùng khung.
 Rect liveScanFrame(Size size) => Rect.fromCenter(
   center: size.center(Offset.zero),
-  width: size.width * liveScanFrameWidthFactor,
-  height: size.height * liveScanFrameHeightFactor,
+  width: math.max(0, size.width - liveScanFrameInsets.horizontal),
+  height: math.max(0, size.height - liveScanFrameInsets.vertical),
 );
 
 /// Đèn pin của khung camera: báo khi đổi; [available] false khi máy không có đèn hoặc camera chưa chạy.

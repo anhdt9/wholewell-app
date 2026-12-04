@@ -68,21 +68,24 @@ void main() {
     });
   });
 
-  testWidgets('màn: khẩu phần ≤ 0 báo lỗi; lưu lỗi báo snack và ở lại', (tester) async {
+  testWidgets('màn: khẩu phần ≤ 0 báo lỗi dưới ô; lưu lỗi mở hộp thoại và ở lại', (tester) async {
     final (:vm, :schedules) = _make();
     await pumpScreen(tester, EditScheduleScreen(viewModel: vm));
-    expect(find.text('Đặt lịch: Kẽm 15'), findsOneWidget);
+    expect(find.text('Đặt lịch'), findsOneWidget);
+    expect(find.text('Kẽm 15'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '0');
-    await tester.tap(find.text('Lưu lịch'));
+    await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
     expect(find.text('Số khẩu phần phải lớn hơn 0.'), findsOneWidget);
 
     schedules.nextWriteError = const StorageException('lỗi');
     await tester.enterText(find.byType(TextField), '1');
-    await tester.tap(find.text('Lưu lịch'));
+    await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
-    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
-    expect(find.text('Đặt lịch: Kẽm 15'), findsOneWidget);
+    expect(find.text('Chưa lưu được'), findsOneWidget);
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đặt lịch'), findsOneWidget);
   });
 }

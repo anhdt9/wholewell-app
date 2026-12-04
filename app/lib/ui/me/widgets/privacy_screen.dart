@@ -18,18 +18,13 @@ class PrivacyScreen extends StatelessWidget {
 
   Future<void> _exportData(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final go = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.privacyExport),
-        content: Text(l10n.privacyExportBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancelAction)),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(l10n.privacyExportContinue)),
-        ],
-      ),
+    final go = await showConfirmDialog(
+      context,
+      title: l10n.privacyExport,
+      message: l10n.privacyExportBody,
+      confirmLabel: l10n.privacyExportContinue,
     );
-    if (go != true || !context.mounted) return;
+    if (!go || !context.mounted) return;
     await viewModel.exportData.execute();
     if (!context.mounted) return;
     final saved = switch (viewModel.exportData.result) {
@@ -65,8 +60,7 @@ class PrivacyScreen extends StatelessWidget {
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = viewModel;
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final error = Theme.of(context).colorScheme.error;
     final busy = vm.busy;
     final consentAt = vm.healthConsentAt;
     final driveText = vm.driveEnabled
@@ -76,64 +70,59 @@ class PrivacyScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.mePrivacy)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
         children: [
-          Text(l10n.privacyConsentsHeader, style: t.titleMedium),
-          const SizedBox(height: 8),
-          Text(l10n.privacyHealthConsent, style: t.bodyLarge),
-          const SizedBox(height: 2),
-          Text(
-            consentAt == null ? l10n.privacyNoInfo : fmtBackupDateTime(consentAt),
-            style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          SectionHeader(l10n.privacyConsentsHeader),
+          ListTile(
+            title: Text(l10n.privacyHealthConsent),
+            subtitle: Text(
+              consentAt == null ? l10n.privacyNoInfo : fmtBackupDateTime(consentAt),
+              style: tabularNumberStyle(null),
+            ),
           ),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: cs.error),
+          DestructiveButton(
+            label: l10n.privacyWithdraw,
             onPressed: busy
                 ? null
                 : () => confirmAndWithdrawConsent(context, driveEnabled: vm.driveEnabled, wipe: vm.wipeAll),
-            child: Text(l10n.privacyWithdraw),
           ),
-          const Divider(height: 32),
-          Text(l10n.privacyCloudHeader, style: t.titleMedium),
-          const SizedBox(height: 6),
-          Text(driveText, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-          if (vm.pendingDriveDelete) ...[
-            const SizedBox(height: 12),
-            PendingDriveDeleteCard(
-              needsReauth: vm.pendingDriveDeleteNeedsReauth,
-              wrongAccount: vm.pendingDriveDeleteWrongAccount,
-              onRetry: _retryPendingDelete,
-              onConfirm: _confirmPendingDelete,
-              onDismiss: () => vm.resolvePendingDriveDelete.execute(false),
+          SectionHeader(l10n.privacyCloudHeader),
+          Gutter(child: Text(driveText)),
+          if (vm.pendingDriveDelete)
+            Gutter(
+              top: AppSpacing.md,
+              child: PendingDriveDeleteCard(
+                needsReauth: vm.pendingDriveDeleteNeedsReauth,
+                wrongAccount: vm.pendingDriveDeleteWrongAccount,
+                onRetry: _retryPendingDelete,
+                onConfirm: _confirmPendingDelete,
+                onDismiss: () => vm.resolvePendingDriveDelete.execute(false),
+              ),
             ),
-          ],
-          const Divider(height: 32),
-          Text(l10n.privacyDocsHeader, style: t.titleMedium),
-          const SizedBox(height: 4),
+          SectionHeader(l10n.privacyDocsHeader),
           ListTile(
-            contentPadding: EdgeInsets.zero,
-            minTileHeight: 56,
+            leading: const Icon(Symbols.description),
             title: Text(l10n.onbPrivacyPolicy),
-            trailing: const Icon(LucideIcons.chevronRight),
+            trailing: const Icon(Symbols.chevron_right),
             onTap: () =>
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
           ),
-          const Divider(height: 24),
-          Text(l10n.privacyDataHeader, style: t.titleMedium),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: busy ? null : () => _exportData(context),
-            child: Text(l10n.privacyExport),
+          SectionHeader(l10n.privacyDataHeader),
+          ListTile(
+            leading: const Icon(Symbols.download),
+            title: Text(l10n.privacyExport),
+            trailing: const Icon(Symbols.chevron_right),
+            enabled: !busy,
+            onTap: () => _exportData(context),
           ),
-          const SizedBox(height: 10),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: cs.error),
-            onPressed: busy
-                ? null
-                : () => confirmAndWipeAllData(context, driveEnabled: vm.driveEnabled, wipe: vm.wipeAll),
-            child: Text(l10n.wipeAllAction),
+          ListTile(
+            leading: const Icon(Symbols.delete),
+            title: Text(l10n.wipeAllAction),
+            trailing: const Icon(Symbols.chevron_right),
+            textColor: error,
+            iconColor: error,
+            enabled: !busy,
+            onTap: () => confirmAndWipeAllData(context, driveEnabled: vm.driveEnabled, wipe: vm.wipeAll),
           ),
         ],
       ),

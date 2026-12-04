@@ -43,60 +43,36 @@ class EligibilityView extends StatelessWidget {
       primaryLabel: l10n.onbContinue,
       onPrimary: onContinue,
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.onbEligibilityIntro, style: t.titleMedium),
-          const SizedBox(height: 16),
-          TextField(
-            controller: ageCtl,
-            keyboardType: TextInputType.number,
-            style: tabularNumberStyle(null),
-            decoration: InputDecoration(labelText: l10n.onbAge, errorText: ageError),
-            onChanged: onAgeChanged,
+          Gutter(
+            top: AppSpacing.sm,
+            child: Text(l10n.onbEligibilityIntro, style: t.titleMedium),
           ),
-          const SizedBox(height: 20),
-          _YesNoQuestion(question: l10n.onbPregnantQuestion, value: pregnantOrLactating, onChanged: onPregnantChanged),
-          const SizedBox(height: 20),
-          _YesNoQuestion(question: l10n.onbCautionQuestion, value: caution, onChanged: onCautionChanged),
+          Gutter(
+            top: AppSpacing.lg,
+            child: TextField(
+              controller: ageCtl,
+              keyboardType: TextInputType.number,
+              style: tabularNumberStyle(null),
+              decoration: InputDecoration(labelText: l10n.onbAge, errorText: ageError),
+              onChanged: onAgeChanged,
+            ),
+          ),
+          Gutter(
+            top: AppSpacing.xl,
+            child: YesNoField(
+              question: l10n.onbPregnantQuestion,
+              value: pregnantOrLactating,
+              onChanged: onPregnantChanged,
+            ),
+          ),
+          Gutter(
+            top: AppSpacing.xl,
+            child: YesNoField(question: l10n.onbCautionQuestion, value: caution, onChanged: onCautionChanged),
+          ),
         ],
       ),
-    );
-  }
-}
-
-class _YesNoQuestion extends StatelessWidget {
-  final String question;
-  final bool? value;
-  final ValueChanged<bool> onChanged;
-  const _YesNoQuestion({required this.question, required this.value, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(question, style: Theme.of(context).textTheme.bodyLarge),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 12,
-          runSpacing: 8,
-          children: [
-            ChoiceChip(
-              label: Text(l10n.yesAction),
-              selected: value == true,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onSelected: (_) => onChanged(true),
-            ),
-            ChoiceChip(
-              label: Text(l10n.noAction),
-              selected: value == false,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onSelected: (_) => onChanged(false),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

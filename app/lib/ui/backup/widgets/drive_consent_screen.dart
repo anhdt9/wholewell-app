@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
+import '../../common/common_widgets.dart';
 import '../view_models/backup_view_model.dart';
 
 /// Màn đồng ý riêng trước khi bật sao lưu Google Drive (`consents.kind = 'drive'`), route `/backup/drive-consent`.
@@ -57,42 +58,35 @@ class _DriveConsentScreenState extends State<DriveConsentScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
+    final error = _errorText;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.driveConsentTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
         children: [
-          Text(l10n.driveConsentIntro),
-          const SizedBox(height: 12),
-          Text(l10n.driveConsentPoint1),
-          const SizedBox(height: 6),
-          Text(l10n.driveConsentPoint2),
-          const SizedBox(height: 6),
-          Text(l10n.driveConsentPoint3),
-          const SizedBox(height: 16),
+          Gutter(child: Text(l10n.driveConsentIntro)),
+          Gutter(top: AppSpacing.md, child: Text(l10n.driveConsentPoint1)),
+          Gutter(top: AppSpacing.sm, child: Text(l10n.driveConsentPoint2)),
+          Gutter(top: AppSpacing.sm, bottom: AppSpacing.lg, child: Text(l10n.driveConsentPoint3)),
           CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             value: _agreed,
             onChanged: _busy ? null : (v) => setState(() => _agreed = v ?? false),
             title: Text(l10n.driveConsentAgree),
           ),
-          if (_errorText != null) ...[const SizedBox(height: 8), Text(_errorText!, style: TextStyle(color: cs.error))],
-          const SizedBox(height: 20),
+        ],
+      ),
+      // Nút ghim đáy, khóa tới khi tích đồng ý; lỗi đăng nhập hiện ngay trên nút để luôn thấy.
+      bottomNavigationBar: BottomActions(
+        children: [
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: FieldErrorText(error),
+            ),
           FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             onPressed: _agreed && !_busy ? _continue : null,
-            child: _busy
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                      const SizedBox(width: 12),
-                      Text(l10n.driveConnecting),
-                    ],
-                  )
-                : Text(l10n.driveContinue),
+            child: _busy ? ButtonSpinner(semanticsLabel: l10n.driveConnecting) : Text(l10n.driveContinue),
           ),
         ],
       ),

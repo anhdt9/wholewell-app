@@ -58,7 +58,7 @@ Future<void> _seed(AppBootstrap s) async {
   await s.journal.addWorkout(_at(s, 17, 0), const WorkoutEntry(activityCode: '17190', minutes: 30));
 }
 
-Finder get _sortButton => find.byIcon(LucideIcons.arrowDownUp);
+Finder get _sortButton => find.byIcon(Symbols.swap_vert);
 
 Future<void> _openDiary(WidgetTester tester) async {
   await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Nhật ký')));
@@ -113,7 +113,7 @@ void main() {
       await _openDiary(tester);
 
       // Mọi chip cùng một hàng.
-      final chipYs = {for (final e in find.byType(ChoiceChip).evaluate()) tester.getCenter(find.byWidget(e.widget)).dy};
+      final chipYs = {for (final e in find.byType(FilterChip).evaluate()) tester.getCenter(find.byWidget(e.widget)).dy};
       expect(chipYs, hasLength(1));
       final btn = tester.getSize(find.ancestor(of: _sortButton, matching: find.byType(IconButton)));
       expect(btn.width, greaterThanOrEqualTo(48));
@@ -134,11 +134,10 @@ void main() {
       ]);
       final toggle = tester.widget<IconButton>(find.ancestor(of: _sortButton, matching: find.byType(IconButton)));
       expect(toggle.isSelected, isTrue);
-      expect(toggle.style?.backgroundColor?.resolve({}), isNotNull, reason: 'nút tô màu nhấn khi theo giờ');
       expect(await state.journal.getUiState('diary_sort'), 'time');
 
       // Lọc Món ăn + Theo giờ: chỉ món, không chia bữa.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Món ăn'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Món ăn'));
       await tester.pumpAndSettle();
       expect(find.text('Rau luộc'), findsOneWidget);
       expect(find.text('Phở bò'), findsOneWidget);
@@ -169,7 +168,7 @@ void main() {
       await tester.drag(find.text('Viên kẽm'), const Offset(-500, 0));
       await tester.pumpAndSettle();
       expect(find.text('Viên kẽm'), findsNothing);
-      await tester.pump(const Duration(seconds: 4)); // hết Hoàn tác thì xóa thật
+      await tester.pump(const Duration(seconds: 4)); // thông báo Hoàn tác tự đóng; mục đã xóa từ lúc vuốt
       await tester.pumpAndSettle();
       expect((await state.dayData()).doses, isEmpty);
 
@@ -217,20 +216,20 @@ void main() {
     await _seed(state);
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
-    final all = find.widgetWithText(ChoiceChip, 'Tất cả');
+    final all = find.widgetWithText(FilterChip, 'Tất cả');
     await tester.scrollUntilVisible(all, 300, scrollable: find.byType(Scrollable).first);
     final chips = find.ancestor(of: all, matching: find.byType(Row)).first;
     final ys = {
-      for (final e in find.descendant(of: chips, matching: find.byType(ChoiceChip)).evaluate())
+      for (final e in find.descendant(of: chips, matching: find.byType(FilterChip)).evaluate())
         tester.getCenter(find.byWidget(e.widget)).dy,
     };
     expect(ys, hasLength(1));
-    final last = find.widgetWithText(ChoiceChip, 'Vượt giới hạn an toàn');
+    final last = find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn');
     await tester.ensureVisible(last);
     await tester.pumpAndSettle();
     await tester.tap(last);
     await tester.pumpAndSettle();
-    expect(tester.widget<ChoiceChip>(last).selected, isTrue);
+    expect(tester.widget<FilterChip>(last).selected, isTrue);
     expect(tester.takeException(), isNull);
   });
 

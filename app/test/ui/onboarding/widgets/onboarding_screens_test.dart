@@ -78,7 +78,7 @@ void main() {
     // Không đồng ý -> về Chào mừng.
     await tester.tap(find.text('Không đồng ý'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Về màn Chào mừng'));
+    await tester.tap(find.text('Về đầu'));
     await tester.pumpAndSettle();
     expect(find.text('Bắt đầu'), findsOneWidget);
   });

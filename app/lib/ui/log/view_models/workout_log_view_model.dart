@@ -26,7 +26,7 @@ class WorkoutLogViewModel extends ChangeNotifier {
        _viewedDay = viewedDay {
     _settings = settings.watch(notifyListeners);
     save = Command1(_save);
-    delete = Command0(() => _journalDay.deleteWorkout(editing!.id));
+    delete = Command0(() => _journalDay.deleteEntry((kind: JournalEntryKind.workout, id: editing!.id)));
   }
 
   final JournalDayRepository _journalDay;
@@ -36,9 +36,6 @@ class WorkoutLogViewModel extends ChangeNotifier {
   /// Buổi tập đang sửa; null khi thêm mới.
   final WorkoutRecord? editing;
 
-  /// Xóa có Hoàn tác (đặc tả audit-decisions-2026-12, T2): ẩn ngay, màn trước hiện thông báo rồi xóa thật.
-  UndoableDelete deleteSoon() => _journalDay.deleteSoon((kind: JournalEntryKind.workout, id: editing!.id));
-
   /// Tên hoạt động của buổi tập đang sửa (chưa có trong gói thì mã).
   String get editingName => activity(editing?.workout.activityCode)?.nameVi ?? editing?.workout.activityCode ?? '';
 
@@ -47,11 +44,13 @@ class WorkoutLogViewModel extends ChangeNotifier {
   /// Thêm hoặc sửa buổi tập.
   late final Command1<void, WorkoutEntry> save;
 
-  /// Xóa buổi tập đang sửa.
-  late final Command0<void> delete;
+  /// Xóa buổi tập đang sửa (xóa ngay, kết quả là mục để Hoàn tác).
+  late final Command0<UndoableDelete?> delete;
 
   bool get isEditing => editing != null;
   bool get hideCalories => _settings.value.hideCalories ?? false;
+  DateTime get viewedDay => _viewedDay.day;
+  bool get viewingToday => dayKey(_viewedDay.day) == dayKey(clock.now());
 
   /// Hoạt động có tên chứa [query] (không phân biệt hoa thường).
   List<Activity> activities(String query) {

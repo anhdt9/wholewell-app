@@ -52,23 +52,21 @@ Future<void> _dose(AppBootstrap state, String nutrient, double amount) => state.
   IntakeLine(nutrientId: nutrient, source: IntakeSource.supplement, amounts: {nutrient: amount}),
 ]);
 
-Finder get _bell => find.byIcon(LucideIcons.bell);
+Finder get _bell => find.byIcon(Symbols.notifications);
 Finder get _badge => find.descendant(of: find.byType(AppBar), matching: find.byType(Badge));
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
-  testWidgets('không có chất vượt và lưu ý: không có chuông; thanh chọn ngày vẫn ở giữa', (tester) async {
+  testWidgets('không có chất vượt và lưu ý: không có chuông; ngày vẫn ở giữa', (tester) async {
     final state = await _state(pack);
     addTearDown(state.dispose);
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
     expect(_bell, findsNothing);
     final center = tester.getSize(find.byType(Scaffold).first).width / 2;
-    final pill =
-        (tester.getCenter(find.byTooltip('Ngày trước')).dx + tester.getCenter(find.bySemanticsLabel('Ngày sau')).dx) /
-        2;
-    expect(pill, closeTo(center, 1));
+    final date = find.descendant(of: find.byType(AppBar), matching: find.byType(TextButton));
+    expect(tester.getCenter(date).dx, closeTo(center, 1));
     expect(tester.takeException(), isNull);
   });
 
@@ -87,7 +85,7 @@ void main() {
     final ww = tester.element(_bell).wwColors;
     final badge = tester.widget<Badge>(_badge);
     expect((badge.label! as Text).data, '3');
-    expect(badge.backgroundColor, ww.danger);
+    expect(badge.backgroundColor, ww.scheme.error);
 
     await tester.tap(_bell);
     await tester.pumpAndSettle();
@@ -127,7 +125,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final ww = tester.element(_bell).wwColors;
-    expect(tester.widget<Badge>(_badge).backgroundColor, ww.warningBorder);
+    expect(tester.widget<Badge>(_badge).backgroundColor, ww.warning);
 
     await tester.tap(find.text('Đã hiểu'));
     await tester.pumpAndSettle();

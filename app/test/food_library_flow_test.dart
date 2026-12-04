@@ -230,9 +230,7 @@ void main() {
 
       await pumpApp(tester, state, AddFoodScreen(viewModel: testAddFoodViewModel(state)));
 
-      await tester.enterText(find.byType(TextField), 'pho bo');
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.pumpAndSettle();
+      await searchFor(tester, 'pho bo');
 
       expect(find.text('Phở bò'), findsOneWidget);
       expect(find.text('ước tính'), findsOneWidget);
@@ -244,7 +242,10 @@ void main() {
       expect(find.byType(FoodPortionScreen), findsOneWidget);
       expect(find.textContaining('kcal'), findsNothing);
 
-      // Quay lại và thử trạng thái thư viện hỏng
+      // Đóng Khẩu phần: màn tìm còn kết quả; quay lại nữa về Ghi món, thử trạng thái thư viện hỏng.
+      await closeDialog(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Phở bò'), findsOneWidget);
       await pageBack(tester);
       await tester.pumpAndSettle();
       state.setFoodLibrary(repository: null, broken: true);
@@ -342,26 +343,27 @@ void main() {
 
     await pumpApp(tester, state, testLabelFoodScreen(state, initialMeal: Meal.breakfast));
 
-    final mainScroll = find.byType(Scrollable).first;
-
     Future<void> scrollToAndTap(Finder target) async {
-      await tester.scrollUntilVisible(target, 150, scrollable: mainScroll);
-      await tester.pumpAndSettle();
-      await tester.drag(mainScroll, const Offset(0, -100));
+      await tester.ensureVisible(target);
       await tester.pumpAndSettle();
       await tester.tap(target);
       await tester.pumpAndSettle();
     }
 
-    // Tên món
+    Future<void> addMicro(String query, String name) async {
+      await scrollToAndTap(find.text('Thêm vi chất'));
+      await tester.enterText(find.widgetWithText(TextField, 'Tìm vitamin, khoáng chất...'), query);
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(name).last);
+      await tester.pumpAndSettle();
+    }
+
+    // Tên món (đợi ô tự cuộn theo con trỏ xong rồi mới cuộn tới nút khác).
     await tester.enterText(find.widgetWithText(TextFormField, 'Tên món'), 'Thử nhãn');
+    await tester.pumpAndSettle();
 
     // Thêm Vitamin E
-    await scrollToAndTap(find.text('Thêm vi chất trên nhãn'));
-    await tester.enterText(find.widgetWithText(TextField, 'Tìm vitamin, khoáng chất...'), 'vitamin e');
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Vitamin E').last);
-    await tester.pumpAndSettle();
+    await addMicro('vitamin e', 'Vitamin E');
 
     // Chọn Tổng hợp (dl-alpha, theo khối lượng) rồi đổi đơn vị sang IU -> không crash AssertionError
     await scrollToAndTap(find.text('Nhãn không ghi rõ').last);
@@ -374,29 +376,19 @@ void main() {
     expect(find.text('Tổng hợp (dl-alpha)'), findsOneWidget);
 
     // Thêm Folate và đổi mode
-    await scrollToAndTap(find.text('Thêm vi chất trên nhãn'));
-    await tester.enterText(find.widgetWithText(TextField, 'Tìm vitamin, khoáng chất...'), 'folate');
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Folate').last);
-    await tester.pumpAndSettle();
+    await addMicro('folate', 'Folate');
 
     await scrollToAndTap(find.text('Folate').last);
     await tester.tap(find.text('Axit folic').last);
     await tester.pumpAndSettle();
 
     // Thêm Vitamin A và nhập 5000 ug -> tô đỏ inline khi kiểm tra lại đơn vị
-    await scrollToAndTap(find.text('Thêm vi chất trên nhãn'));
-    await tester.enterText(find.widgetWithText(TextField, 'Tìm vitamin, khoáng chất...'), 'vitamin a');
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Vitamin A').last);
-    await tester.pumpAndSettle();
+    await addMicro('vitamin a', 'Vitamin A');
 
-    await tester.scrollUntilVisible(find.textContaining('Vitamin A').last, 150, scrollable: mainScroll);
-    await tester.drag(mainScroll, const Offset(0, -100));
-    await tester.pumpAndSettle();
     final vitAAmountField = find.widgetWithText(TextFormField, 'Lượng trên nhãn').last;
+    await tester.ensureVisible(vitAAmountField);
     await tester.enterText(vitAAmountField, '5000');
-    await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+    await tester.tap(find.widgetWithText(TextButton, 'Lưu'));
     await tester.pumpAndSettle();
 
     expect(find.text('Kiểm tra lại đơn vị'), findsOneWidget);

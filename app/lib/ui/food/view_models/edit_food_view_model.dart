@@ -32,7 +32,7 @@ class EditFoodViewModel extends ChangeNotifier {
        _at = entry.at {
     _settings = settings.watch(notifyListeners);
     save = Command0(_save);
-    delete = Command0(() => _food.deleteFood(entry.id));
+    delete = Command0(() => _journalDay.deleteEntry((kind: JournalEntryKind.food, id: entry.id)));
     final ref = entry.foodRef;
     if (!isLabelFood && ref != null && !ref.startsWith('custom:')) unawaited(_loadLibrary(ref));
   }
@@ -46,13 +46,10 @@ class EditFoodViewModel extends ChangeNotifier {
   /// Lưu thay đổi; kết quả là phản hồi như khi ghi món.
   late final Command0<FoodLogFeedback> save;
 
-  /// Xóa món khỏi nhật ký.
-  late final Command0<void> delete;
+  /// Xóa món khỏi nhật ký (xóa ngay, kết quả là mục để Hoàn tác).
+  late final Command0<UndoableDelete?> delete;
 
   final JournalDayRepository _journalDay;
-
-  /// Xóa có Hoàn tác (đặc tả audit-decisions-2026-12, T2): ẩn món ngay, màn trước hiện thông báo rồi xóa thật.
-  UndoableDelete deleteSoon() => _journalDay.deleteSoon((kind: JournalEntryKind.food, id: entry.id));
 
   FoodDetail? _libraryDetail;
   bool _missingFromLibrary = false;

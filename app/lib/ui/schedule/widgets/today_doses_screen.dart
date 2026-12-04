@@ -1,8 +1,7 @@
-/// Màn Lần uống hôm nay: timeline theo khung giờ uống và nút Đã uống / Bỏ qua / Đánh dấu.
+/// Màn Lần uống hôm nay: danh sách theo giờ uống, mỗi lần uống một dòng với nút theo trạng thái (đặc tả ui-dong-bo).
 library;
 
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -17,7 +16,6 @@ import '../../labels.dart';
 import '../view_models/today_doses_view_model.dart';
 import 'scheduled_dose_flow.dart';
 import '../../core/push_once.dart';
-import '../../core/text_measure.dart';
 
 class TodayDosesScreen extends StatefulWidget {
   const TodayDosesScreen({super.key, required this.viewModel});
@@ -55,21 +53,17 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
         listenable: viewModel,
         builder: (context, _) {
           final vm = viewModel;
-          if (!vm.loaded) return const SizedBox.shrink();
-          if (vm.schedules.isEmpty) return EmptyState(icon: LucideIcons.clock, message: l10n.todayDosesEmpty);
-          final times = vm.times;
+          if (!vm.loaded) return const DelayedProgress();
+          if (vm.schedules.isEmpty) return EmptyState(icon: Symbols.schedule, message: l10n.todayDosesEmpty);
           final now = vm.now;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
             children: [
-              for (var ti = 0; ti < times.length; ti++)
-                _TimelineSlotGroup(
-                  viewModel: vm,
-                  timeOfDay: times[ti],
-                  schedules: vm.schedulesAt(times[ti]),
-                  now: now,
-                  isLastSlot: ti == times.length - 1,
-                ),
+              for (final time in vm.times) ...[
+                SectionHeader(formatMinutesHhMm(time)),
+                for (final s in vm.schedulesAt(time))
+                  _DoseTile(key: ValueKey(s.id), viewModel: vm, schedule: s, phase: vm.phaseOf(s, now)),
+              ],
             ],
           );
         },
@@ -78,144 +72,19 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
   }
 }
 
-class _TimelineSlotGroup extends StatelessWidget {
-  final TodayDosesViewModel viewModel;
-  final int timeOfDay;
-  final List<Schedule> schedules;
-  final DateTime now;
-  final bool isLastSlot;
+/// Một lần uống: đã uống thì chạm để sửa; còn lại các nút nằm dưới tên, không dùng nút tô đặc vì lặp trên nhiều dòng.
+class _DoseTile extends StatefulWidget {
+  const _DoseTile({super.key, required this.viewModel, required this.schedule, required this.phase});
 
-  const _TimelineSlotGroup({
-    required this.viewModel,
-    required this.timeOfDay,
-    required this.schedules,
-    required this.now,
-    required this.isLastSlot,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
-
-    final phases = [for (final s in schedules) viewModel.phaseOf(s, now)];
-
-    final allTaken = phases.every((p) => p == ScheduleWindowPhase.taken);
-    final allHandled = phases.every((p) => p == ScheduleWindowPhase.taken || p == ScheduleWindowPhase.skipped);
-    final anyActive = phases.any((p) => p == ScheduleWindowPhase.inWindow || p == ScheduleWindowPhase.overdue);
-
-    final Color badgeBg;
-    final Color badgeFg;
-    final IconData statusIcon;
-    if (allTaken) {
-      badgeBg = ww.inRange;
-      badgeFg = cs.onPrimary;
-      statusIcon = LucideIcons.check;
-    } else if (allHandled) {
-      badgeBg = ww.subtleSurface;
-      badgeFg = cs.onSurfaceVariant;
-      statusIcon = LucideIcons.minus;
-    } else if (anyActive) {
-      badgeBg = cs.primaryContainer;
-      badgeFg = cs.onPrimaryContainer;
-      statusIcon = LucideIcons.clock;
-    } else {
-      badgeBg = ww.subtleSurface;
-      badgeFg = cs.onSurfaceVariant;
-      statusIcon = LucideIcons.circle;
-    }
-
-    Widget slot(double cardWidth) => IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 56,
-            child: Column(
-              children: [
-                Text(
-                  formatMinutesHhMm(timeOfDay),
-                  style: tabularNumberStyle(t.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    shape: BoxShape.circle,
-                    border: allTaken || anyActive ? null : Border.all(color: ww.outlineSubtle),
-                  ),
-                  child: Icon(statusIcon, size: 16, color: badgeFg),
-                ),
-                if (!isLastSlot)
-                  Expanded(
-                    child: Container(
-                      width: 2,
-                      margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                      color: ww.outlineSubtle,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: isLastSlot ? 0 : AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Card(
-                    margin: EdgeInsets.zero,
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < schedules.length; i++) ...[
-                          if (i > 0) Divider(height: 1, color: ww.outlineSubtle.withValues(alpha: 0.5)),
-                          _ScheduleOccurrenceTile(
-                            viewModel: viewModel,
-                            schedule: schedules[i],
-                            phase: phases[i],
-                            cardWidth: cardWidth,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    // Đo bề rộng ở ngoài IntrinsicHeight (LayoutBuilder không chạy được bên trong): bề rộng thẻ cho từng dòng.
-    return LayoutBuilder(builder: (context, constraints) => slot(constraints.maxWidth - 56 - AppSpacing.md));
-  }
-}
-
-class _ScheduleOccurrenceTile extends StatefulWidget {
   final TodayDosesViewModel viewModel;
   final Schedule schedule;
   final ScheduleWindowPhase phase;
 
-  /// Bề rộng thẻ (đo ở nhóm giờ, ngoài IntrinsicHeight) để chọn nút cạnh tên hay dưới tên.
-  final double cardWidth;
-
-  const _ScheduleOccurrenceTile({
-    required this.viewModel,
-    required this.schedule,
-    required this.phase,
-    required this.cardWidth,
-  });
-
   @override
-  State<_ScheduleOccurrenceTile> createState() => _ScheduleOccurrenceTileState();
+  State<_DoseTile> createState() => _DoseTileState();
 }
 
-class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
+class _DoseTileState extends State<_DoseTile> {
   bool _busy = false;
 
   TodayDosesViewModel get _vm => widget.viewModel;
@@ -251,190 +120,154 @@ class _ScheduleOccurrenceTileState extends State<_ScheduleOccurrenceTile> {
     }
   }
 
+  /// "Đánh dấu" lần đã quá giờ: hỏi giờ đã uống; mốc mặc định là giờ lúc chạm (rà soát 03/12, L1).
+  Future<void> _markOverdue() async {
+    final at = _vm.now;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: at.hour, minute: at.minute),
+    );
+    if (picked == null || !mounted) return;
+    await _take(DateTime(at.year, at.month, at.day, picked.hour, picked.minute));
+  }
+
+  Future<void> _takeEarly() async {
+    final asExtra = await _showEarlyDoseSheet(context, formatMinutesHhMm(widget.schedule.timeOfDay));
+    if (asExtra == null || !mounted) return;
+    await _take(_vm.now, asExtra: asExtra);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final schedule = widget.schedule;
     final product = _vm.productOf(schedule.productId);
-
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
     final name = product?.name ?? l10n.doseProductFallback('${schedule.productId}');
     final doseLabel = product == null
         ? l10n.doseServings(fmt(schedule.servings))
         : '${fmt(schedule.servings * product.unitsPerServing)} ${l10n.countUnit(product.countUnit)}';
-    final skipAction = TextButton(
-      onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.skip)),
-      child: Text(l10n.doseSkip),
-    );
+    final title = Text('$name · $doseLabel', style: tabularNumberStyle(t.bodyLarge));
 
-    switch (widget.phase) {
-      case ScheduleWindowPhase.taken:
-        final dose = _vm.doseOf(schedule);
-        return ListTile(
-          leading: Icon(LucideIcons.circleCheck, color: ww.inRange),
-          title: Text('$name · $doseLabel', style: tabularNumberStyle(t.bodyLarge)),
-          subtitle: Text(
-            dose == null ? l10n.doseTaken : l10n.doseTakenAt(formatMinutesHhMm(dose.at.hour * 60 + dose.at.minute)),
-            style: tabularNumberStyle(t.bodySmall),
-          ),
-          trailing: dose == null ? null : const Icon(LucideIcons.chevronRight),
-          onTap: dose == null ? null : () => context.pushOnce<void>(AppRoutes.logSupplement, extra: dose),
-        );
-
-      case ScheduleWindowPhase.skipped:
-        return ListTile(
-          leading: Icon(LucideIcons.circleMinus, color: cs.onSurfaceVariant),
-          title: Text('$name · $doseLabel', style: tabularNumberStyle(t.bodyLarge)),
-          subtitle: Text(l10n.doseSkipped),
-          trailing: TextButton(
-            onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.clearSkip)),
-            child: Text(l10n.doseUnskip),
-          ),
-        );
-
-      case ScheduleWindowPhase.overdue:
-        return _buildActionTile(
-          context: context,
-          title: '$name · $doseLabel',
-          subtitle: l10n.doseNotMarked,
-          textTheme: t,
-          cs: cs,
-          actionLabels: [l10n.doseMark, l10n.doseSkip],
-          primaryAction: OutlinedButton(
-            onPressed: _busy
-                ? null
-                : () => _runGuarded(() async {
-                    // Giờ lúc chạm, không phải lúc dựng màn (rà soát 03/12, L1).
-                    final at = _vm.now;
-                    final picked = await showTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay(hour: at.hour, minute: at.minute),
-                    );
-                    if (picked == null || !mounted) return;
-                    await _take(DateTime(at.year, at.month, at.day, picked.hour, picked.minute));
-                  }),
-            child: Text(l10n.doseMark),
-          ),
-          skipAction: skipAction,
-        );
-
-      case ScheduleWindowPhase.inWindow:
-        return _buildActionTile(
-          context: context,
-          title: '$name · $doseLabel',
-          textTheme: t,
-          cs: cs,
-          actionLabels: [l10n.doseTaken, l10n.doseSkip],
-          primaryAction: FilledButton.tonal(
-            onPressed: _busy
-                ? null
-                : () {
-                    unawaited(HapticFeedback.selectionClick());
-                    unawaited(_runGuarded(() => _take(_vm.now)));
-                  },
-            child: Text(l10n.doseTaken),
-          ),
-          skipAction: skipAction,
-        );
-
-      case ScheduleWindowPhase.early:
-        final hhmm = formatMinutesHhMm(schedule.timeOfDay);
-        return _buildActionTile(
-          context: context,
-          title: '$name · $doseLabel',
-          textTheme: t,
-          cs: cs,
-          actionLabels: [l10n.doseEarly, l10n.doseSkip],
-          primaryAction: OutlinedButton(
-            onPressed: _busy
-                ? null
-                : () => _runGuarded(() async {
-                    final asExtra = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: Text(l10n.doseEarlyQuestion(hhmm)),
-                        actions: [
-                          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.doseEarlyExtra)),
-                          FilledButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            child: Text(l10n.doseEarlyScheduled(hhmm)),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (asExtra == null || !mounted) return;
-                    await _take(_vm.now, asExtra: asExtra);
-                  }),
-            child: Text(l10n.doseEarly),
-          ),
-          skipAction: skipAction,
-        );
+    if (widget.phase == ScheduleWindowPhase.taken) {
+      final dose = _vm.doseOf(schedule);
+      return ListTile(
+        leading: Icon(Symbols.check_circle, fill: 1, color: context.wwColors.inRange),
+        title: title,
+        subtitle: Text(
+          dose == null ? l10n.doseTaken : l10n.doseTakenAt(formatMinutesHhMm(dose.at.hour * 60 + dose.at.minute)),
+        ),
+        trailing: dose == null ? null : const Icon(Symbols.chevron_right),
+        onTap: dose == null ? null : () => context.pushOnce<void>(AppRoutes.logSupplement, extra: dose),
+      );
     }
-  }
 
-  Widget _buildActionTile({
-    required BuildContext context,
-    required String title,
-    String? subtitle,
-    required TextTheme textTheme,
-    required ColorScheme cs,
-    required List<String> actionLabels,
-    required Widget primaryAction,
-    required Widget skipAction,
-  }) {
-    final titleStyle = tabularNumberStyle(textTheme.bodyLarge);
-    final titleBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: titleStyle),
-        if (subtitle != null) Text(subtitle, style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-      ],
-    );
-    final stacked = Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          titleBlock,
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [primaryAction, skipAction]),
-        ],
-      ),
-    );
-    final scaler = MediaQuery.textScalerOf(context);
-    if (scaler.scale(1) >= 1.3) return stacked;
-
-    // Nút cạnh tên chỉ khi tên còn đủ chỗ (tối đa 2 dòng, không tách giữa từ), theo bề rộng thật của thẻ; không thì
-    // xuống dưới tên (kiểm giao diện 03/12/2026: ở 390 dp tên dài bị ép thành 5 dòng).
-    final direction = Directionality.of(context);
-    double textWidth(String text, TextStyle? style) =>
-        measureTextWidth(text, style, scaler: scaler, direction: direction);
-    final labelStyle = Theme.of(context).textTheme.labelLarge;
-    // Nút Material 3: lề trong 24 dp mỗi bên (nút chữ 12 dp), rộng tối thiểu 64 dp.
-    final buttons = [
-      for (final (i, label) in actionLabels.indexed)
-        math.max(64, textWidth(label, labelStyle) + (i == actionLabels.length - 1 ? 24 : 48)),
-    ].fold<double>(0, (a, b) => a + b);
-    final titleRoom =
-        widget.cardWidth - 2 * AppSpacing.md - AppSpacing.sm - AppSpacing.xs * (actionLabels.length - 1) - buttons;
-    final longestWord = title.split(RegExp(r'\s+')).fold<double>(0, (m, w) => math.max(m, textWidth(w, titleStyle)));
-    final fits =
-        titleRoom > longestWord &&
-        measureTextLines(title, titleStyle, maxWidth: titleRoom, scaler: scaler, direction: direction) <= 2;
-    if (!fits) return stacked;
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        children: [
-          Expanded(child: titleBlock),
-          const SizedBox(width: AppSpacing.sm),
-          primaryAction,
-          const SizedBox(width: AppSpacing.xs),
-          skipAction,
-        ],
-      ),
+    // Vòng quay chỉ khi đang ghi, không phải khi đang hỏi người dùng.
+    return ListenableBuilder(
+      listenable: Listenable.merge([_vm.actions.take, _vm.skip, _vm.clearSkip]),
+      builder: (context, _) {
+        final takeRunning = _busy && _vm.actions.take.running;
+        final markRunning = _busy && (_vm.skip.running || _vm.clearSkip.running);
+        final skip = TextButton(
+          onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.skip)),
+          child: BusyLabel(l10n.doseSkip, busy: markRunning),
+        );
+        final (String? status, List<Widget> actions) = switch (widget.phase) {
+          ScheduleWindowPhase.skipped => (
+            l10n.doseSkipped,
+            [
+              TextButton(
+                onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.clearSkip)),
+                child: BusyLabel(l10n.doseUnskip, busy: markRunning),
+              ),
+            ],
+          ),
+          ScheduleWindowPhase.overdue => (
+            l10n.doseNotMarked,
+            [
+              FilledButton.tonal(
+                onPressed: _busy ? null : () => _runGuarded(_markOverdue),
+                child: BusyLabel(l10n.doseMark, busy: takeRunning),
+              ),
+              skip,
+            ],
+          ),
+          ScheduleWindowPhase.inWindow => (
+            null,
+            [
+              FilledButton.tonal(
+                onPressed: _busy
+                    ? null
+                    : () {
+                        unawaited(HapticFeedback.selectionClick());
+                        unawaited(_runGuarded(() => _take(_vm.now)));
+                      },
+                child: BusyLabel(l10n.doseTaken, busy: takeRunning),
+              ),
+              skip,
+            ],
+          ),
+          ScheduleWindowPhase.early || ScheduleWindowPhase.taken => (
+            null,
+            [
+              TextButton(
+                onPressed: _busy ? null : () => _runGuarded(_takeEarly),
+                child: BusyLabel(l10n.doseEarly, busy: takeRunning),
+              ),
+              skip,
+            ],
+          ),
+        };
+        return ListTile(
+          titleAlignment: ListTileTitleAlignment.top,
+          leading: Icon(
+            widget.phase == ScheduleWindowPhase.skipped ? Symbols.do_not_disturb_on : Symbols.radio_button_unchecked,
+            color: widget.phase == ScheduleWindowPhase.inWindow ? cs.primary : cs.onSurfaceVariant,
+          ),
+          title: title,
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (status != null) Text(status),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.xs, children: actions),
+            ],
+          ),
+        );
+      },
     );
   }
 }
+
+/// Bảng đáy "Uống sớm": ghi cho lần theo lịch (false) hay lần uống thêm (true); đóng bảng thì không ghi.
+Future<bool?> _showEarlyDoseSheet(BuildContext context, String time) => showDsBottomSheet<bool>(
+  context: context,
+  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+  builder: (ctx) {
+    final l10n = AppLocalizations.of(ctx);
+    final t = Theme.of(ctx).textTheme;
+    // Chạm cả dòng là ghi ngay, không mở màn nào: không đặt mũi tên › ở đuôi.
+    Widget option(IconData icon, String label, {required bool asExtra}) =>
+        ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(ctx, asExtra));
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(header: true, child: Text(l10n.doseEarlyTitle, style: t.titleLarge)),
+              const SizedBox(height: AppSpacing.sm),
+              Text(l10n.doseEarlyQuestion(time), style: t.bodyMedium),
+            ],
+          ),
+        ),
+        option(Symbols.schedule, l10n.doseEarlyScheduled(time), asExtra: false),
+        option(Symbols.add, l10n.doseEarlyExtra, asExtra: true),
+      ],
+    );
+  },
+);

@@ -176,6 +176,10 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       summary: (outOfStock) => ScheduledGroupSummary(recorded.length, outOfStock: outOfStock),
       before: before,
       after: after,
+      addedLines: [
+        for (final it in items)
+          ...doseLinesFromIngredients(pack, details[it.schedule.productId]!.ingredients, it.schedule.servings),
+      ],
     );
     final fb = FoodLogFeedback(
       savedDoseIds: [for (final (_, r) in recorded) r.id],
@@ -294,6 +298,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       summary: summary,
       before: before,
       after: await _reportAfterWrite(j, at),
+      addedLines: lines,
     );
     // Bảng phản hồi báo chất mới vượt: tính là đã đọc (alerts-improve-1, mục D).
     await _markSeenAfterWrite(j, at, fb.newUlFlags);
@@ -352,6 +357,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       summary: (outOfStock) => LoggedSummary(summaryLabel, outOfStock: outOfStock),
       before: before,
       after: await _reportAfterWrite(j, at),
+      addedLines: lines,
     );
     await _markSeenAfterWrite(j, at, fb.newUlFlags);
     return Result.ok(DoseLogged(fb));
@@ -435,16 +441,16 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     required FeedbackSummary Function(bool outOfStock) summary,
     required DailyReport? before,
     required DailyReport? after,
+    required List<IntakeLine> addedLines,
   }) {
     final beforeKeys = {for (final f in before?.ulFlags ?? const <UlFlag>[]) (f.nutrientId, f.kind)};
     final newFlags = [
       for (final f in after?.ulFlags ?? const <UlFlag>[])
         if (!beforeKeys.contains((f.nutrientId, f.kind))) f,
     ];
-    final stillOver = <StillOverUl>[
-      if (newFlags.isEmpty && after != null)
-        for (final f in after.ulFlags) StillOverUl(f.nutrientId),
-    ];
+    final stillOver = newFlags.isEmpty && after != null
+        ? stillOverUlOf(pack, after, addedLines)
+        : const <StillOverUl>[];
     return FoodLogFeedback(
       savedDoseId: doseId,
       stockShortfall: shortfall,

@@ -8,7 +8,7 @@ library;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
-import '../../domain/models/journal_entry_ref.dart';
+import '../../domain/models/food_log_feedback.dart';
 
 class DayJournalData {
   final List<FoodEntry> foods;
@@ -30,13 +30,8 @@ class DayJournalData {
   static const empty = DayJournalData(foods: [], doses: [], workouts: [], last7: [], window7Days: [], workouts7: []);
 }
 
-/// Món, lần uống, buổi tập của 7 ngày tới [day] (3 truy vấn). [hidden]: mục đang chờ xóa (có Hoàn tác) bị bỏ ra, kể
-/// cả khỏi cửa sổ 7 ngày.
-Future<DayJournalData> loadDayJournalData(
-  JournalRepository repo,
-  DateTime day, {
-  bool Function(JournalEntryRef ref)? hidden,
-}) async {
+/// Món, lần uống, buổi tập của 7 ngày tới [day] (3 truy vấn).
+Future<DayJournalData> loadDayJournalData(JournalRepository repo, DateTime day) async {
   final toDay = dayKey(day);
   final fromDay = dayKey(day.subtract(const Duration(days: 6)));
 
@@ -46,19 +41,9 @@ Future<DayJournalData> loadDayJournalData(
     repo.workoutsBetween(fromDay, toDay),
   ]);
 
-  bool shown(JournalEntryKind kind, int id) => hidden == null || !hidden((kind: kind, id: id));
-  final allFoods = [
-    for (final f in results[0] as List<FoodEntry>)
-      if (shown(JournalEntryKind.food, f.id)) f,
-  ];
-  final allDoses = [
-    for (final d in results[1] as List<DoseEntry>)
-      if (shown(JournalEntryKind.dose, d.id)) d,
-  ];
-  final allWorkouts = [
-    for (final w in results[2] as List<WorkoutRecord>)
-      if (shown(JournalEntryKind.workout, w.id)) w,
-  ];
+  final allFoods = results[0] as List<FoodEntry>;
+  final allDoses = results[1] as List<DoseEntry>;
+  final allWorkouts = results[2] as List<WorkoutRecord>;
 
   final foodsByDay = <String, List<FoodEntry>>{};
   for (final f in allFoods) {
@@ -108,4 +93,15 @@ Future<DailyReport?> readDayReport(JournalRepository journal, ReferencePack pack
     last7Days: data.last7,
     workouts7: data.workouts7,
   );
+}
+
+/// Chất đang vượt giới hạn trong ngày ([report]) mà [added] (phần vừa ghi) có góp theo đúng phạm vi giới hạn của chất
+/// (`linesTouchUl` của engine), mỗi chất một lần; dùng chung cho ghi món và ghi lần uống.
+List<StillOverUl> stillOverUlOf(ReferencePack pack, DailyReport report, List<IntakeLine> added) {
+  final seen = <String>{};
+  return [
+    for (final f in report.ulFlags)
+      if (f.kind == UlFlagKind.daily && seen.add(f.nutrientId) && linesTouchUl(pack, f.nutrientId, added))
+        StillOverUl(f.nutrientId, f.amount),
+  ];
 }

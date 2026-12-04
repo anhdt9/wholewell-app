@@ -21,68 +21,62 @@ class WelcomeView extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
+    final pending = pendingDeleteCard;
 
     final commitments = [
-      (icon: LucideIcons.shieldCheck, text: l10n.onbCommitReference),
-      (icon: LucideIcons.smartphone, text: l10n.onbCommitOnDevice),
-      (icon: LucideIcons.wifiOff, text: l10n.onbCommitOffline),
+      (icon: Symbols.verified_user, text: l10n.onbCommitReference),
+      (icon: Symbols.smartphone, text: l10n.onbCommitOnDevice),
+      (icon: Symbols.wifi_off, text: l10n.onbCommitOffline),
     ];
 
     return StepScaffold(
       primaryLabel: l10n.onbStart,
       onPrimary: onStart,
-      secondaryLabel: onRestore == null ? null : l10n.restoreTitle,
+      secondaryLabel: onRestore == null ? null : l10n.restoreDataAction,
       onSecondary: onRestore,
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            width: 64,
-            height: 64,
-            child: CustomPaint(
-              painter: _WelcomeEmblemPainter(
-                dropColor: cs.primaryContainer,
-                leafColor: ww.foodSource,
-                accentColor: cs.primary,
+          Gutter(
+            top: AppSpacing.md,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SizedBox.square(
+                dimension: 64,
+                child: CustomPaint(
+                  painter: _WelcomeEmblemPainter(
+                    dropColor: cs.primaryContainer,
+                    leafColor: ww.foodSource,
+                    accentColor: cs.primary,
+                  ),
+                ),
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(l10n.onbAppName, style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: AppSpacing.sm),
-          Text(l10n.onbTagline, style: t.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
-          const SizedBox(height: AppSpacing.lg),
-          SurfaceCard(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < commitments.length; i++) ...[
-                  if (i > 0) const SizedBox(height: AppSpacing.md),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(color: ww.subtleSurface, shape: BoxShape.circle),
-                        child: Icon(commitments[i].icon, size: 16, color: cs.primary),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 5),
-                          child: Text(commitments[i].text, style: t.bodyMedium),
-                        ),
-                      ),
-                    ],
-                  ),
+          Gutter(
+            top: AppSpacing.lg,
+            child: Text(l10n.onbAppName, style: t.headlineMedium),
+          ),
+          Gutter(
+            top: AppSpacing.sm,
+            child: Text(l10n.onbTagline, style: t.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
+          ),
+          Gutter(
+            top: AppSpacing.lg,
+            child: Card.outlined(
+              margin: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (final c in commitments)
+                    ListTile(
+                      leading: Icon(c.icon, color: cs.primary),
+                      title: Text(c.text),
+                    ),
                 ],
-              ],
+              ),
             ),
           ),
-          if (pendingDeleteCard != null) ...[const SizedBox(height: AppSpacing.lg), pendingDeleteCard!],
+          if (pending != null) Gutter(top: AppSpacing.lg, child: pending),
         ],
       ),
     );

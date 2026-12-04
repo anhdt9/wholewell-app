@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../common/form_dialog.dart';
 import '../../common/log_sheet.dart';
 import '../../design_system/tokens.dart';
 import '../../diary/view_models/diary_view_model.dart';
@@ -52,6 +53,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
 
+  /// Nút nổi thu thành nút tròn khi cuộn xuống (đặc tả ui-dong-bo).
+  final _fab = FabExtension();
+
+  /// Thanh cuộn của từng tab: chạm lại tab đang mở thì cuộn lên đầu.
+  final _scrolls = List.generate(4, (_) => ScrollController());
+
   @override
   void initState() {
     super.initState();
@@ -76,12 +83,36 @@ class _HomeScreenState extends State<HomeScreen> {
   void _selectTab(int i) {
     if (i == _tab) return;
     if (i < 2 && _tab >= 2) widget.todayViewModel.resetToToday();
+    _fab.value = true;
     setState(() => _tab = i);
+  }
+
+  /// Chạm mục trên thanh điều hướng. Chạm lại tab đang mở: cuộn lên đầu; ở Hôm nay đang xem ngày khác thì về hôm nay.
+  void _onDestination(int i) {
+    final today = widget.todayViewModel;
+    if (i == _tab) {
+      if (i == 0 && !today.viewingToday) {
+        unawaited(HapticFeedback.selectionClick());
+        today.resetToToday();
+      }
+      final scroll = _scrolls[i];
+      if (scroll.hasClients) {
+        scroll.animateTo(0, duration: Durations.medium2, curve: Curves.easeInOutCubicEmphasized);
+      }
+      _fab.value = true;
+      return;
+    }
+    unawaited(HapticFeedback.selectionClick());
+    _selectTab(i);
   }
 
   @override
   void dispose() {
     widget.showTodayTabRequests?.removeListener(_onShowTodayTab);
+    _fab.dispose();
+    for (final c in _scrolls) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -116,224 +147,178 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: ListenableBuilder(
-          listenable: today,
-          builder: (context, _) {
-            final d = today.day;
-            return AppBar(
-              // Hôm nay, Nhật ký: thanh chọn ngày ở giữa, chuông ở lề phải (đặc tả today-alerts-bell). Chỗ chuông luôn chừa
-              // để thanh chọn ngày không xê dịch; bỏ chữ tiêu đề vì thanh chọn ngày và thanh tab dưới đã cho biết.
-              centerTitle: _tab < 2,
-              title: _tab < 2
-                  ? _DaySwitcherPill(
-                      day: d,
-                      isToday: today.viewingToday,
-                      onSelectDay: today.setDay,
-                      onPickDate: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: d,
-                          firstDate: DateTime(2020),
-                          lastDate: clock.now(),
-                        );
-                        if (picked != null) today.setDay(picked);
-                      },
-                    )
-                  : Text([l10n.homeTabToday, l10n.homeTabDiary, l10n.homeTabSupplements, l10n.homeTabMe][_tab]),
-              actions: [
-                if (_tab < 2)
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.sm),
-                    child: SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: today.showAlertsBell ? TodayAlertsBell(viewModel: today) : null,
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
+        child: _tab < 2
+            ? ListenableBuilder(listenable: today, builder: (context, _) => _dateBar(context, today))
+            : AppBar(key: ValueKey(_tab), title: Text(_tab == 2 ? l10n.homeTabSupplements : l10n.homeTabMe)),
       ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          for (var i = 0; i < 4; i++)
-            if (_visited.contains(i))
-              Offstage(
-                key: ValueKey(i),
-                offstage: i != _tab,
-                child: TickerMode(enabled: i == _tab, child: _page(i)),
-              ),
-        ],
+      body: NotificationListener<ScrollNotification>(
+        onNotification: _fab.handle,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            for (var i = 0; i < 4; i++)
+              if (_visited.contains(i))
+                Offstage(
+                  key: ValueKey(i),
+                  offstage: i != _tab,
+                  child: TickerMode(
+                    enabled: i == _tab,
+                    child: PrimaryScrollController(controller: _scrolls[i], child: _page(i)),
+                  ),
+                ),
+          ],
+        ),
       ),
       floatingActionButton: _tab < 2
           ? ListenableBuilder(
               listenable: today,
               builder: (context, _) {
                 final d = today.day;
-                return FloatingActionButton.extended(
+                return ExtendedFab(
+                  extension: _fab,
                   heroTag: 'log_sheet',
                   // Ngày khác hôm nay: "Sửa" với icon bút (ui-fixes-batch-2, mục 3).
-                  icon: Icon(today.viewingToday ? LucideIcons.plus : LucideIcons.pencil),
-                  label: Text(today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction),
+                  icon: today.viewingToday ? Symbols.add : Symbols.edit,
+                  label: today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction,
                   onPressed: () => showLogSheet(context, day: d, isToday: today.viewingToday),
                 );
               },
             )
           : _tab == 2
-          ? SupplementsAddProductFab(viewModel: widget.supplementsViewModel)
+          ? SupplementsAddProductFab(viewModel: widget.supplementsViewModel, extension: _fab)
           : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) {
-          if (i == 0 && _tab == 0 && !today.viewingToday) {
-            unawaited(HapticFeedback.selectionClick());
-            today.resetToToday();
-          }
-          if (i != _tab) {
-            unawaited(HapticFeedback.selectionClick());
-            _selectTab(i);
-          }
-        },
+        onDestinationSelected: _onDestination,
         destinations: [
-          NavigationDestination(icon: const Icon(LucideIcons.activity), label: l10n.homeTabToday),
-          NavigationDestination(icon: const Icon(LucideIcons.utensils), label: l10n.homeTabDiary),
-          NavigationDestination(icon: const Icon(LucideIcons.pill), label: l10n.homeTabSupplements),
-          NavigationDestination(icon: const Icon(LucideIcons.user), label: l10n.homeTabMe),
+          _destination(Symbols.today, l10n.homeTabToday),
+          _destination(Symbols.restaurant, l10n.homeTabDiary),
+          _destination(Symbols.pill, l10n.homeTabSupplements),
+          _destination(Symbols.person, l10n.homeTabMe),
         ],
       ),
     );
   }
+
+  /// Mục đang chọn dùng biểu tượng tô đặc.
+  static NavigationDestination _destination(IconData icon, String label) =>
+      NavigationDestination(icon: Icon(icon), selectedIcon: Icon(icon, fill: 1), label: label);
+
+  /// Bề rộng mỗi bên của thanh ngày: nút và chỗ chuông ở phải, chừa bằng thế ở trái để ngày nằm giữa màn.
+  static const double _dateBarSide = AppSpacing.xs + 48 + 48;
+
+  /// Hôm nay, Nhật ký: ‹ ngày › và chuông (đặc tả today-alerts-bell). Chỗ chuông luôn chừa để thanh ngày không xê dịch.
+  PreferredSizeWidget _dateBar(BuildContext context, TodayViewModel today) {
+    final l10n = AppLocalizations.of(context);
+    final day = today.day;
+    final isToday = today.viewingToday;
+    final canPrev = day.isAfter(DateTime(2020, 1, 2));
+    return AppBar(
+      key: ValueKey(_tab),
+      automaticallyImplyLeading: false,
+      leadingWidth: _dateBarSide,
+      leading: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
+          child: IconButton(
+            tooltip: l10n.homePrevDay,
+            icon: const Icon(Symbols.chevron_left),
+            onPressed: canPrev ? () => today.setDay(day.subtract(const Duration(days: 1))) : null,
+          ),
+        ),
+      ),
+      centerTitle: true,
+      titleSpacing: 0,
+      title: _DateTitle(day: day, isToday: isToday, onTap: () => unawaited(_pickDay(context, today))),
+      actions: [
+        // Nhấn giữ: về hôm nay (ui-fixes-batch-2, mục 4). Không dùng tooltip vì tooltip chiếm thao tác nhấn giữ.
+        MergeSemantics(
+          child: Semantics(
+            label: l10n.homeNextDay,
+            onLongPressHint: isToday ? null : l10n.homeNextDayLongPressHint,
+            child: GestureDetector(
+              onLongPress: isToday ? null : () => _jumpToToday(today),
+              child: IconButton(
+                icon: const Icon(Symbols.chevron_right),
+                onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
+              ),
+            ),
+          ),
+        ),
+        SizedBox.square(
+          dimension: kMinInteractiveDimension,
+          child: today.showAlertsBell ? TodayAlertsBell(viewModel: today) : null,
+        ),
+        const SizedBox(width: AppSpacing.xs),
+      ],
+    );
+  }
+
+  void _jumpToToday(TodayViewModel today) {
+    unawaited(HapticFeedback.mediumImpact());
+    today.setDay(DateUtils.dateOnly(clock.now()));
+  }
+
+  Future<void> _pickDay(BuildContext context, TodayViewModel today) async {
+    final picked = await pickDate(context, initial: today.day, first: DateTime(2020), last: clock.now());
+    if (picked != null) today.setDay(picked);
+  }
 }
 
-class _DaySwitcherPill extends StatelessWidget {
+/// Ngày đang xem giữa thanh ngày; chạm mở chọn ngày. Hôm nay đậm, màu thường; ngày khác chữ thường, mờ
+/// (ui-fixes-batch-1, mục 7).
+class _DateTitle extends StatelessWidget {
+  const _DateTitle({required this.day, required this.isToday, required this.onTap});
+
   final DateTime day;
   final bool isToday;
-  final ValueChanged<DateTime> onSelectDay;
-  final VoidCallback onPickDate;
+  final VoidCallback onTap;
 
-  const _DaySwitcherPill({
-    required this.day,
-    required this.isToday,
-    required this.onSelectDay,
-    required this.onPickDate,
-  });
+  /// Số ngày từ [day] tới hôm nay.
+  int get _daysAgo => DateUtils.dateOnly(clock.now()).difference(DateUtils.dateOnly(day)).inDays;
 
-  void _jumpToToday() {
-    unawaited(HapticFeedback.mediumImpact());
-    final now = clock.now();
-    onSelectDay(DateTime(now.year, now.month, now.day));
-  }
-
-  String _pillLabel(AppLocalizations l10n) {
-    final now = clock.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final target = DateTime(day.year, day.month, day.day);
-    final diff = today.difference(target).inDays;
-    if (diff == 0) return l10n.homeDayToday(day.day, day.month);
-    if (diff == 1) return l10n.homeDayYesterday(day.day, day.month);
-    return l10n.homeDayOther(day.day, day.month, '${day.year}');
-  }
+  String _label(AppLocalizations l10n) => switch (_daysAgo) {
+    0 => l10n.homeDayToday(day.day, day.month),
+    1 => l10n.homeDayYesterday(day.day, day.month),
+    _ => l10n.homeDayOther(day.day, day.month, '${day.year}'),
+  };
 
   /// Nhãn ngắn khi chữ lớn không đủ chỗ cho nhãn đầy đủ: "Hôm nay", "Hôm qua", "3/12".
-  String _shortPillLabel(AppLocalizations l10n) {
-    final now = clock.now();
-    final diff = DateTime(now.year, now.month, now.day).difference(DateTime(day.year, day.month, day.day)).inDays;
-    if (diff == 0) return l10n.homeDayTodayShort;
-    if (diff == 1) return l10n.homeDayYesterdayShort;
-    return l10n.homeDayOtherShort(day.day, day.month);
-  }
+  String _shortLabel(AppLocalizations l10n) => switch (_daysAgo) {
+    0 => l10n.homeDayTodayShort,
+    1 => l10n.homeDayYesterdayShort,
+    _ => l10n.homeDayOtherShort(day.day, day.month),
+  };
 
   @override
   Widget build(BuildContext context) {
-    final ww = context.wwColors;
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    final canPrev = day.isAfter(DateTime(2020, 1, 2));
     final l10n = AppLocalizations.of(context);
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 230),
-      child: Material(
-        color: ww.subtleSurface,
-        shape: StadiumBorder(side: BorderSide(color: ww.outlineSubtle)),
-        clipBehavior: Clip.antiAlias,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              tooltip: l10n.homePrevDay,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48), // vùng chạm 48 dp (rà soát P2-8)
-              padding: EdgeInsets.zero,
-              icon: Icon(
-                LucideIcons.chevronLeft,
-                size: 16,
-                color: canPrev ? cs.onSurface : cs.onSurfaceVariant.withValues(alpha: 0.4),
-              ),
-              onPressed: canPrev ? () => onSelectDay(day.subtract(const Duration(days: 1))) : null,
-            ),
-            Flexible(
-              child: InkWell(
-                onTap: onPickDate,
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // Hôm nay: chữ đậm, màu thường; ngày khác: chữ thường, mờ (ui-fixes-batch-1, mục 7).
-                      final style = tabularNumberStyle(
-                        t.labelLarge?.copyWith(
-                          color: isToday ? cs.onSurface : cs.onSurfaceVariant,
-                          fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
-                        ),
-                      );
-                      final full = _pillLabel(l10n);
-                      final scaler = MediaQuery.textScalerOf(context);
-                      final fits =
-                          scaler.scale(1) < 1.3 ||
-                          measureTextWidth(full, style, scaler: scaler, direction: Directionality.of(context)) <=
-                              constraints.maxWidth;
-                      // Chữ lớn (từ 130%) không đủ chỗ: nhãn ngắn đọc trọn ("Hôm nay") thay cho "Hôm nay, 3…"; trình đọc màn hình
-                      // vẫn đọc ngày đầy đủ (kiểm giao diện 03/12/2026).
-                      return Semantics(
-                        label: full,
-                        excludeSemantics: true,
-                        child: Text(
-                          fits ? full : _shortPillLabel(l10n),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: style,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-            // Nhấn giữ: về hôm nay (ui-fixes-batch-2, mục 4). Không dùng tooltip vì tooltip chiếm thao tác nhấn giữ.
-            MergeSemantics(
-              child: Semantics(
-                label: l10n.homeNextDay,
-                onLongPressHint: isToday ? null : l10n.homeNextDayLongPressHint,
-                child: GestureDetector(
-                  onLongPress: isToday ? null : _jumpToToday,
-                  child: IconButton(
-                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48), // vùng chạm 48 dp (rà soát P2-8)
-                    padding: EdgeInsets.zero,
-                    icon: Icon(
-                      LucideIcons.chevronRight,
-                      size: 16,
-                      color: isToday ? cs.onSurfaceVariant.withValues(alpha: 0.4) : cs.onSurface,
-                    ),
-                    onPressed: isToday ? null : () => onSelectDay(day.add(const Duration(days: 1))),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+    final cs = Theme.of(context).colorScheme;
+    final style = tabularNumberStyle(
+      Theme.of(context).textTheme.titleMedium?.copyWith(
+        color: isToday ? cs.onSurface : cs.onSurfaceVariant,
+        fontWeight: isToday ? FontWeight.w500 : FontWeight.w400,
+      ),
+    );
+    final full = _label(l10n);
+    return TextButton(
+      onPressed: onTap,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final scaler = MediaQuery.textScalerOf(context);
+          final fits =
+              scaler.scale(1) < 1.3 ||
+              measureTextWidth(full, style, scaler: scaler, direction: Directionality.of(context)) <=
+                  constraints.maxWidth;
+          // Chữ lớn (từ 130%) không đủ chỗ: nhãn ngắn đọc trọn ("Hôm nay") thay cho "Hôm nay, 3…"; trình đọc màn hình
+          // vẫn đọc ngày đầy đủ (kiểm giao diện 03/12/2026).
+          return Semantics(
+            label: full,
+            excludeSemantics: true,
+            child: Text(fits ? full : _shortLabel(l10n), maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+          );
+        },
       ),
     );
   }

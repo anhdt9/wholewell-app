@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:clock/clock.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -54,9 +55,9 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      // Chào mừng: có nút Bắt đầu và Khôi phục từ bản sao lưu.
+      // Chào mừng: có nút Bắt đầu và Khôi phục dữ liệu.
       expect(find.text('WholeWell'), findsOneWidget);
-      expect(find.text('Khôi phục từ bản sao lưu'), findsOneWidget);
+      expect(find.text('Khôi phục dữ liệu'), findsOneWidget);
       await tester.tap(find.text('Bắt đầu'));
       await tester.pumpAndSettle();
 
@@ -88,7 +89,7 @@ void main() {
       await tester.tap(find.text('Không đồng ý'));
       await tester.pumpAndSettle();
       expect(find.textContaining('App cần đồng ý này để tính toán'), findsOneWidget);
-      await tester.tap(find.text('Quay lại'));
+      await tester.tap(find.text('Xem lại'));
       await tester.pumpAndSettle();
       expect(dir.listSync(), isEmpty);
       expect(keys.key, isNull);
@@ -130,10 +131,7 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'Chiều cao'), '110');
       await tester.pumpAndSettle();
       expect(find.text('Kiểm tra lại chiều cao.'), findsOneWidget);
-      await tester.tap(find.byType(DropdownButtonFormField<ActivityLevel>));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Vận động nhẹ').last);
-      await tester.pumpAndSettle();
+      await pickFromDropdown(tester, find.byType(DsDropdown<ActivityLevel>), 'Vận động nhẹ');
       await tester.runAsync(() async {
         await tester.tap(find.text('Xong'));
         await _until(() async => await state2.journalDb.journal!.loadOnboardingStep() == OnboardingStep.done);
@@ -156,7 +154,7 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(await tester.runAsync(state2.hideCalories), isTrue);
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hôm nay'));
       await tester.pumpAndSettle();
@@ -172,7 +170,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hôm nay'));
       await tester.pumpAndSettle();
@@ -341,7 +339,7 @@ void main() {
       await tester.tap(find.text('Sửa'));
       await tester.pumpAndSettle();
       expect(find.byType(ProfileScreen), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await closeDialog(tester);
       await tester.pumpAndSettle();
       expect(find.text('Tuổi trong hồ sơ đã được cập nhật thành 36.'), findsNothing);
     });

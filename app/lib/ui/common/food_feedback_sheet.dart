@@ -1,15 +1,16 @@
 /// Phản hồi hợp nhất sau khi ghi hoặc sửa món: Bảng cảnh báo hoặc UndoSnack (chỉ một phản hồi).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:health_engine/health_engine.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
-import 'common_widgets.dart';
 import '../../domain/models/food_log_feedback.dart';
-import '../labels.dart';
+import '../../l10n/app_localizations.dart';
 import '../core/date_time_format.dart';
 import '../core/nutrient_units.dart';
+import '../labels.dart';
+import 'common_widgets.dart';
+import 'form_dialog.dart';
 
 String _ulScopeText(AppLocalizations l10n, UlScope s) => switch (s) {
   UlScope.total => l10n.ulScopeTotal,
@@ -21,6 +22,16 @@ String _sugarOverMeal(AppLocalizations l10n, ReferencePack pack, MealSugarAlert 
     l10n.feedbackSugarOverMeal(l10n.mealInSentence(s.meal), fmt(s.grams), fmt(pack.addedSugarMaxGramsPerMeal));
 
 /// Chữ của câu tóm tắt phản hồi (rà soát 03/12, L6: lớp dữ liệu trả kiểu, chữ lấy từ `app_vi.arb`).
+/// Lưu món hỏng ở hộp thoại toàn màn hình: giữ biểu mẫu, hộp thoại "Chưa lưu được" kèm lý do riêng nếu có.
+Future<void> showFoodSaveFailed(BuildContext context, FoodLogFeedback? feedback) {
+  final l10n = AppLocalizations.of(context);
+  final summary = feedback?.summary;
+  return showSaveFailedDialog(
+    context,
+    message: summary == null || summary is SaveFailedSummary ? null : feedbackSummaryText(l10n, summary),
+  );
+}
+
 String feedbackSummaryText(AppLocalizations l10n, FeedbackSummary s) => switch (s) {
   LoggedSummary(:final name, :final portion, :final outOfStock) => _withStock(
     l10n,
@@ -47,6 +58,8 @@ String feedbackSummaryText(AppLocalizations l10n, FeedbackSummary s) => switch (
 String _withStock(AppLocalizations l10n, String text, bool outOfStock) =>
     outOfStock ? l10n.feedbackOutOfStock(text) : text;
 
+/// Phản hồi sau khi ghi: có chất vượt giới hạn mới thì bảng cảnh báo (K4), không thì thông báo nhỏ (K6) tối đa hai
+/// câu, một nút: "Hoàn tác" khi gỡ được, không thì "Sửa" (đặc tả ui-dong-bo, C1).
 Future<void> presentFoodFeedback(
   BuildContext context, {
   required FoodLogFeedback feedback,
@@ -54,174 +67,153 @@ Future<void> presentFoodFeedback(
   VoidCallback? onEdit,
   VoidCallback? onUndo,
   VoidCallback? onAddBox,
-  bool editBesideUndo = false,
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l10n = AppLocalizations.of(context);
   if (feedback.failed) {
-    messenger?.hideCurrentSnackBar();
-    messenger?.showSnackBar(SnackBar(content: Text(feedbackSummaryText(l10n, feedback.summary))));
+    if (messenger != null) AppFeedback.show(messenger, feedbackSummaryText(l10n, feedback.summary));
     return;
   }
 
-  // Theo mvp-overview.md: có cờ vượt mới thì mở Bảng cảnh báo (không hiện thông báo nhỏ).
+  // Theo mvp-overview.md: có cờ vượt mới thì mở bảng cảnh báo (không hiện thông báo nhỏ).
   if (feedback.newUlFlags.isNotEmpty) {
-    messenger?.hideCurrentSnackBar();
-    await showModalBottomSheet<void>(
+    messenger?.clearSnackBars();
+    await showDsBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) {
-        final cs = Theme.of(ctx).colorScheme;
-        final t = Theme.of(ctx).textTheme;
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(feedbackSummaryText(l10n, feedback.summary), style: t.bodyMedium)),
-                    if (onEdit != null)
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          onEdit();
-                        },
-                        child: Text(l10n.editAction),
-                      ),
-                  ],
-                ),
-                for (final s in feedback.mealsOverSugar)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(_sugarOverMeal(l10n, pack, s), style: t.bodySmall),
-                  ),
-                const SizedBox(height: 8),
-                for (final f in feedback.newUlFlags) ...[
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: cs.errorContainer, borderRadius: BorderRadius.circular(12)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.feedbackUlTitle(
-                            pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
-                            f.isSevenDayAverage ? l10n.todayUlAverage(f.dayCount ?? 0) : '',
-                          ),
-                          style: t.titleSmall?.copyWith(color: cs.onErrorContainer, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          l10n.feedbackUlAmounts(
-                            NutrientUnits.of(ctx).text(f.nutrientId, f.amount),
-                            NutrientUnits.of(ctx).unitOf(pack, f.nutrientId),
-                            NutrientUnits.of(ctx).text(f.nutrientId, f.ul),
-                            NutrientUnits.of(ctx).text(f.nutrientId, f.excess),
-                            f.percentOver.round(),
-                          ),
-                          style: t.bodyMedium?.copyWith(color: cs.onErrorContainer),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(_ulScopeText(l10n, f.scope), style: t.bodySmall?.copyWith(color: cs.onErrorContainer)),
-                        const SizedBox(height: 4),
-                        Text(l10n.scheduleAskDoctor, style: t.bodySmall?.copyWith(color: cs.onErrorContainer)),
-                      ],
-                    ),
-                  ),
-                ],
-                if (feedback.stockShortfall > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Row(
-                      children: [
-                        const Icon(LucideIcons.package, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(l10n.feedbackStockOut)),
-                        if (onAddBox != null)
-                          TextButton(
-                            onPressed: () {
-                              Navigator.pop(ctx);
-                              onAddBox();
-                            },
-                            child: Text(l10n.boxAdd),
-                          ),
-                      ],
-                    ),
-                  ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.gotItAction)),
-                    ),
-                  ],
-                ),
-                if (onUndo != null)
-                  Center(
-                    child: TextButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        onUndo();
-                      },
-                      child: Text(l10n.feedbackUndoLog),
-                    ),
-                  ),
-              ],
+      builder: (ctx) => _WarningContent(feedback: feedback, pack: pack, onEdit: onEdit, onAddBox: onAddBox),
+      actions: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.gotItAction)),
+          if (onUndo != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Center(
+              child: TextButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  onUndo();
+                },
+                child: Text(l10n.feedbackUndoLog),
+              ),
             ),
-          ),
-        );
-      },
+          ],
+        ],
+      ),
     );
     return;
   }
 
-  // Không có cờ mới: tối đa 3 dòng gộp trong UndoSnack (3 giây).
+  if (messenger == null) return;
+  // Câu cảnh báo trước (các chất vẫn vượt gộp một câu, không thì đường bổ sung), rồi câu đã ghi.
   final units = NutrientUnits.of(context);
-  final lines = <String>[
-    for (final s in feedback.stillOverUl) _stillOverLine(l10n, pack, units, s),
+  final warnings = <String>[
+    if (feedback.stillOverUl case [final only])
+      _stillOverLine(l10n, pack, units, only)
+    else if (feedback.stillOverUl.isNotEmpty)
+      l10n.feedbackStillOverMany(
+        [for (final s in feedback.stillOverUl) pack.nutrients[s.nutrientId]?.nameVi ?? s.nutrientId].join(', '),
+      ),
     for (final s in feedback.mealsOverSugar) _sugarOverMeal(l10n, pack, s),
-    feedbackSummaryText(l10n, feedback.summary),
   ];
-  final shown = lines.take(3).join('\n');
+  final text = [?warnings.firstOrNull, feedbackSummaryText(l10n, feedback.summary)].join('\n');
+  AppFeedback.show(
+    messenger,
+    text,
+    action: onUndo != null
+        ? SnackBarAction(label: l10n.undoAction, onPressed: onUndo)
+        : (onEdit != null ? SnackBarAction(label: l10n.editAction, onPressed: onEdit) : null),
+  );
+}
 
-  // [editBesideUndo] (ghi nhanh lần uống, đặc tả supplement-quick-log): thông báo nhỏ chỉ có một nút, nên "Sửa" nằm
-  // trong nội dung, cạnh "Hoàn tác".
-  final edit = editBesideUndo && onUndo != null ? onEdit : null;
-  messenger?.hideCurrentSnackBar();
-  messenger?.showSnackBar(
-    SnackBar(
-      // Tự đóng sau 3 giây, trừ khi trình đọc màn hình đang bật (chủ dự án quyết 03/12/2026).
-      duration: actionSnackDuration,
-      persist: onUndo == null && onEdit == null ? null : actionSnackPersist(context),
-      content: edit == null
-          ? Text(shown)
-          : Row(
-              children: [
-                Expanded(child: Text(shown)),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    foregroundColor:
-                        Theme.of(context).snackBarTheme.actionTextColor ?? Theme.of(context).colorScheme.inversePrimary,
-                  ),
-                  onPressed: () {
-                    messenger.hideCurrentSnackBar();
-                    edit();
-                  },
-                  child: Text(l10n.editAction),
+/// Nội dung bảng cảnh báo sau khi ghi: thẻ cảnh báo từng chất lên đầu, rồi câu đã ghi, đường bổ sung, kho.
+class _WarningContent extends StatelessWidget {
+  const _WarningContent({required this.feedback, required this.pack, required this.onEdit, required this.onAddBox});
+
+  final FoodLogFeedback feedback;
+  final ReferencePack pack;
+  final VoidCallback? onEdit;
+  final VoidCallback? onAddBox;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final fg = context.wwColors.onWarningContainer;
+    final units = NutrientUnits.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final f in feedback.newUlFlags) ...[
+          NoticeCard(
+            tone: NoticeTone.warning,
+            accentColor: cs.error,
+            title: l10n.feedbackUlTitle(
+              pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
+              f.isSevenDayAverage ? l10n.todayUlAverage(f.dayCount ?? 0) : '',
+            ),
+            children: [
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.feedbackUlAmounts(
+                  units.text(f.nutrientId, f.amount),
+                  units.unitOf(pack, f.nutrientId),
+                  units.text(f.nutrientId, f.ul),
+                  units.text(f.nutrientId, f.excess),
+                  f.percentOver.round(),
                 ),
+                style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(_ulScopeText(l10n, f.scope), style: t.bodySmall?.copyWith(color: fg)),
+              const SizedBox(height: AppSpacing.xs),
+              Text(l10n.scheduleAskDoctor, style: t.bodySmall?.copyWith(color: fg)),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        Row(
+          children: [
+            Expanded(child: Text(feedbackSummaryText(l10n, feedback.summary), style: t.bodyMedium)),
+            if (onEdit != null)
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  onEdit!();
+                },
+                child: Text(l10n.editAction),
+              ),
+          ],
+        ),
+        for (final s in feedback.mealsOverSugar)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Text(_sugarOverMeal(l10n, pack, s), style: t.bodyMedium),
+          ),
+        if (feedback.stockShortfall > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Row(
+              children: [
+                const Icon(Symbols.package_2, size: 20),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: Text(l10n.feedbackStockOut, style: t.bodyMedium)),
+                if (onAddBox != null)
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      onAddBox!();
+                    },
+                    child: Text(l10n.boxAdd),
+                  ),
               ],
             ),
-      action: onUndo != null
-          ? SnackBarAction(label: l10n.undoAction, onPressed: onUndo)
-          : (onEdit != null ? SnackBarAction(label: l10n.editAction, onPressed: onEdit) : null),
-    ),
-  );
+          ),
+      ],
+    );
+  }
 }
 
 /// Câu "vẫn vượt giới hạn": lượng theo đơn vị người dùng chọn (vitamin D theo µg hoặc IU).

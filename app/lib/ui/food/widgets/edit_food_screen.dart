@@ -1,16 +1,18 @@
-/// Màn Sửa mục cho món ăn đã ghi (khẩu phần, bữa, ngày, giờ, xóa).
+/// Màn Sửa món đã ghi (khẩu phần, bữa, ngày, giờ, xóa): hộp thoại toàn màn hình (đặc tả ui-dong-bo, K3).
 library;
 
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
-import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
+import '../../common/food_feedback_sheet.dart';
+import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/edit_food_view_model.dart';
+import 'quantity_stepper.dart';
 
 class EditFoodScreen extends StatefulWidget {
   const EditFoodScreen({super.key, required this.viewModel});
@@ -24,6 +26,9 @@ class EditFoodScreen extends StatefulWidget {
 class _EditFoodScreenState extends State<EditFoodScreen> {
   late final TextEditingController _qtyCtrl = TextEditingController(text: fmt(_vm.qty));
   int _qtyRevision = 0;
+
+  /// Đã bấm Lưu khi số lượng chưa hợp lệ: hiện lỗi dưới ô.
+  bool _showQtyError = false;
 
   EditFoodViewModel get _vm => widget.viewModel;
 
@@ -47,15 +52,15 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
     super.dispose();
   }
 
+  bool _hasChanges() {
+    final e = _vm.entry;
+    return _vm.qty != e.portionQty || _vm.unitLabel != e.portionUnit || _vm.meal != e.meal || _vm.at != e.at;
+  }
+
   Future<void> _pickDate() async {
     final now = clock.now();
     final at = _vm.at;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: at.isAfter(now) ? now : at,
-      firstDate: DateTime(2020),
-      lastDate: now,
-    );
+    final picked = await pickDate(context, initial: at.isAfter(now) ? now : at, first: DateTime(2020), last: now);
     if (picked != null && mounted) {
       _vm.setAt(DateTime(picked.year, picked.month, picked.day, at.hour, at.minute));
     }
@@ -73,24 +78,35 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
   }
 
   Future<void> _save() async {
-    if (_vm.save.running || _vm.qty <= 0) return;
-    final failedText = AppLocalizations.of(context).saveFailedSnack;
+    if (_vm.save.running || _vm.delete.running) return;
+    if (_vm.qty <= 0) {
+      setState(() => _showQtyError = true);
+      return;
+    }
     await _vm.save.execute();
     if (!mounted) return;
     final fb = switch (_vm.save.result) {
       Ok<FoodLogFeedback>(:final value) => value,
-      _ => FoodLogFeedback(summary: TextSummary(failedText), failed: true),
+      _ => null,
     };
+    if (fb == null || fb.failed) {
+      await showFoodSaveFailed(context, fb);
+      return;
+    }
     Navigator.of(context).pop(fb);
   }
 
-  /// Xóa ngay, không hỏi; màn trước hiện "Đã xóa …" với Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
-  void _confirmDelete() {
+  /// Xóa ngay, không hỏi; xóa được thì đóng màn, màn trước hiện "Đã xóa …" kèm Hoàn tác (đặc tả ui-dong-bo).
+  Future<void> _delete() async {
+    if (_vm.delete.running || _vm.save.running) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final pending = _vm.deleteSoon();
-    Navigator.of(context).pop();
-    showDeleteUndo(messenger, l10n, _vm.entry.name, pending);
+    final name = _vm.entry.name;
+    await _vm.delete.execute();
+    final result = _vm.delete.result;
+    if (result == null) return;
+    if (result is Ok && mounted) Navigator.of(context).pop();
+    showDeleteResult(messenger, l10n, name, result);
   }
 
   @override
@@ -101,154 +117,78 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final detail = vm.libraryDetail;
     final entry = vm.entry;
-    final saving = vm.save.running;
+    final isGram = vm.unitLabel.toLowerCase() == 'gram';
 
-    return Scaffold(
-      appBar: AppBar(title: Text(entry.name)),
-      body: Column(
+    return FormDialog(
+      title: l10n.editFoodTitle,
+      onConfirm: _save,
+      busy: vm.save.running,
+      hasChanges: _hasChanges,
+      body: ListView(
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
         children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
+          Gutter(
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Wrap(
-                  spacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(entry.name, style: t.titleLarge),
-                    if (detail?.isEstimate ?? (entry.foodRef?.startsWith('recipe:') ?? false)) const EstimateChip(),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(l10n.portionHeader, style: t.titleSmall),
-                const SizedBox(height: 8),
-                if (detail != null)
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final p in detail.portions)
-                        ChoiceChip(
-                          label: Text(p.labelVi),
-                          selected: vm.unitLabel == p.labelVi,
-                          onSelected: (_) => vm.selectUnit(p.labelVi, gram: false),
-                        ),
-                      ChoiceChip(
-                        label: Text(l10n.portionGram),
-                        selected: vm.unitLabel.toLowerCase() == 'gram',
-                        onSelected: (_) => vm.selectUnit(EditFoodViewModel.gramLabel, gram: true),
-                      ),
-                    ],
-                  )
-                else
-                  Wrap(
-                    spacing: 8,
-                    children: [ChoiceChip(label: Text(vm.unitLabel), selected: true, onSelected: (_) {})],
-                  ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: OutlinedButton(
-                        onPressed: () => vm.step(-1),
-                        style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                        child: Icon(LucideIcons.minus, semanticLabel: AppLocalizations.of(context).foodPortionDecrease),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextField(
-                        controller: _qtyCtrl,
-                        textAlign: TextAlign.center,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: InputDecoration(suffixText: vm.unitLabel),
-                        onChanged: vm.setQtyText,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: OutlinedButton(
-                        onPressed: () => vm.step(1),
-                        style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                        child: Icon(LucideIcons.plus, semanticLabel: AppLocalizations.of(context).foodPortionIncrease),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                CalorieText(
-                  vm.currentKcal,
-                  hide: vm.hideCalories,
-                  prefix: l10n.kcalApproxPrefix,
-                  suffix: l10n.kcalSuffix,
-                  style: t.titleMedium,
-                ),
-                if (vm.missingFromLibrary) ...[
-                  const SizedBox(height: 12),
-                  SafetyNote(message: l10n.editMissingFromLibrary),
-                ],
-                const SizedBox(height: 20),
-                Text(l10n.editMeal, style: t.titleSmall),
-                const SizedBox(height: 8),
-                SegmentedButton<Meal>(
-                  segments: enabledMealSegments(AppLocalizations.of(context), vm.dayTimes, alwaysInclude: vm.meal),
-                  selected: {vm.meal},
-                  onSelectionChanged: (s) => vm.setMeal(s.first),
-                ),
-                const SizedBox(height: 16),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.editDate),
-                  trailing: Text(fmtShortDay(AppLocalizations.of(context), vm.at), style: t.bodyLarge),
-                  onTap: _pickDate,
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.editTime),
-                  trailing: Text(fmtTime24(vm.at), style: t.bodyLarge),
-                  onTap: _pickTime,
-                ),
+                Semantics(header: true, child: Text(entry.name, style: t.headlineSmall)),
+                if (detail?.isEstimate ?? (entry.foodRef?.startsWith('recipe:') ?? false)) const EstimateChip(),
               ],
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: FilledButton(
-                      onPressed: saving || vm.qty <= 0 ? null : _save,
-                      child: saving
-                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                          : Text(l10n.saveAction),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: TextButton(
-                      onPressed: _confirmDelete,
-                      style: TextButton.styleFrom(foregroundColor: cs.error),
-                      child: Text(l10n.editDeleteFromDiary),
-                    ),
-                  ),
-                ],
+          if (detail != null)
+            PortionChoices(
+              options: [
+                for (final p in detail.portions) (id: p.labelVi, label: p.labelVi),
+                (id: EditFoodViewModel.gramLabel, label: l10n.portionGram),
+              ],
+              selected: isGram ? EditFoodViewModel.gramLabel : vm.unitLabel,
+              onSelected: (id) => vm.selectUnit(id, gram: id == EditFoodViewModel.gramLabel),
+            ),
+          QuantityStepper(
+            controller: _qtyCtrl,
+            onChanged: vm.setQtyText,
+            onStep: vm.step,
+            suffix: vm.unitLabel,
+            error: _showQtyError && vm.qty <= 0 ? l10n.labelInvalidPos : null,
+          ),
+          if (!vm.hideCalories)
+            Gutter(
+              top: AppSpacing.sm,
+              child: CalorieText(
+                vm.currentKcal,
+                hide: vm.hideCalories,
+                prefix: l10n.kcalApproxPrefix,
+                suffix: l10n.kcalSuffix,
+                style: t.titleMedium,
               ),
             ),
+          if (vm.missingFromLibrary)
+            Gutter(
+              top: AppSpacing.md,
+              child: SafetyNote(message: l10n.editMissingFromLibrary),
+            ),
+          Gutter(
+            top: AppSpacing.lg,
+            bottom: AppSpacing.sm,
+            child: Text(l10n.editMeal, style: t.titleSmall),
           ),
+          Gutter(
+            child: MealChips(selected: vm.meal, settings: vm.dayTimes, alwaysInclude: vm.meal, onSelected: vm.setMeal),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ValueTile(
+            icon: Symbols.calendar_today,
+            label: l10n.editDate,
+            value: fmtShortDay(l10n, vm.at),
+            onTap: _pickDate,
+          ),
+          ValueTile(icon: Symbols.schedule, label: l10n.editTime, value: fmtTime24(vm.at), onTap: _pickTime),
+          const SizedBox(height: AppSpacing.sm),
+          DestructiveButton(label: l10n.editDeleteFromDiary, onPressed: _delete),
         ],
       ),
     );

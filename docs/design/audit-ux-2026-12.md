@@ -152,7 +152,7 @@ Khi đang tìm "phở":
 └────────────────────────────────┘
 ```
 
-- **Khung ngắm:** rộng 80% khung camera, cao 45%, nằm giữa. Chỉ mã nằm trong khung được nhận.
+- **Khung ngắm:** nằm giữa, rộng theo khung camera: chừa 16 dp hai bên, 56 dp trên và dưới (từ 04/12/2026, thay 80% × 45%; bố cục thẻ quét ở [ui-dong-bo](ui-dong-bo.md)). Chỉ mã nằm trong khung được nhận.
 - **Nút đèn pin:**
   - Đèn tắt: icon đèn pin viền, trình đọc màn hình đọc "Bật đèn pin".
   - Đèn bật: icon đèn pin đặc, nền sáng, đọc "Tắt đèn pin".

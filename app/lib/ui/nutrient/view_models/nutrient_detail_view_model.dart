@@ -144,12 +144,22 @@ class NutrientDetailViewModel extends ChangeNotifier {
        _coverage = foodDataCoverage,
        _reports = DailyReportUseCase(pack),
        _settingsRepo = settings,
-       _isToday = dayKey(viewedDay.day) == dayKey(clock.now()) {
+       day = viewedDay.day,
+       openedAt = clock.now() {
     _settings = settings.watch(_changed);
-    _day = journalDay.watchDay(viewedDay.day, _changed);
+    _dayData = journalDay.watchDay(day, _changed);
     _catalog = supplements?.watchCatalog(_changed, includeArchived: true);
     _markSeenOnce();
   }
+
+  /// Ngày đang xem lúc mở màn.
+  final DateTime day;
+
+  /// Lúc mở màn: mốc để gọi [day] là hôm nay, hôm qua hay ngày khác.
+  final DateTime openedAt;
+
+  bool get isToday => dayKey(day) == dayKey(openedAt);
+  bool get isYesterday => dayKey(day) == dayKey(DateTime(openedAt.year, openedAt.month, openedAt.day - 1));
 
   final FoodDataCoverage _coverage;
 
@@ -160,7 +170,6 @@ class NutrientDetailViewModel extends ChangeNotifier {
   bool get lacksFoodData => _coverage.lacksFoodData(nutrientId);
 
   final SettingsRepository _settingsRepo;
-  final bool _isToday;
   bool _seenMarked = false;
 
   /// Một lần, khi đã đọc xong: chất đang vượt trong ngày (theo id của chính nó hoặc chất giới hạn của nó, vd. retinol
@@ -168,7 +177,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
   void _markSeenOnce() {
     if (_seenMarked || !loaded) return;
     _seenMarked = true;
-    if (!_isToday) return;
+    if (!isToday) return;
     _ensureReports();
     final ids = {nutrientId, ?def?.ulKey};
     final hit = [
@@ -182,7 +191,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
   final ReferencePack _pack;
   final DailyReportUseCase _reports;
   late final CacheHandle<SettingsData> _settings;
-  late final CacheHandle<DayJournalData> _day;
+  late final CacheHandle<DayJournalData> _dayData;
 
   DailyReport? _daily;
   PeriodReport? _period;
@@ -198,17 +207,17 @@ class NutrientDetailViewModel extends ChangeNotifier {
     if (_reportsFresh) return;
     _reportsFresh = true;
     final p = _settings.value.profile;
-    if (p == null || !_day.loaded) {
+    if (p == null || !_dayData.loaded) {
       _daily = null;
       _period = null;
       return;
     }
-    _daily = _reports.daily(p, _day.value);
-    _period = _reports.period7(p, _day.value);
+    _daily = _reports.daily(p, _dayData.value);
+    _period = _reports.period7(p, _dayData.value);
   }
 
   /// Cache cài đặt và nhật ký đã đọc xong.
-  bool get loaded => _settings.loaded && _day.loaded;
+  bool get loaded => _settings.loaded && _dayData.loaded;
 
   /// null khi gói dữ liệu không có chất này.
   NutrientDef? get def => _pack.nutrients[nutrientId];
@@ -256,7 +265,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
 
   /// Lượng của chất theo từng ngày trong 7 ngày tới ngày đang xem (ngày cuối là ngày đang xem).
   List<({DateTime day, double amount})> get sevenDays {
-    final data = _day.value;
+    final data = _dayData.value;
     if (!identical(data, _sevenDaysFor)) {
       _sevenDaysFor = data;
       _sevenDays = List.unmodifiable([
@@ -269,7 +278,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
 
   /// Các mục trong ngày góp vào chất, nhiều nhất trước.
   List<NutrientContribution> get contributions {
-    final data = _day.value;
+    final data = _dayData.value;
     if (!identical(data, _contributionsFor)) {
       _contributionsFor = data;
       _contributions = List.unmodifiable(_computeContributions(data));
@@ -401,7 +410,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _settings.cancel();
-    _day.cancel();
+    _dayData.cancel();
     _catalog?.cancel();
     super.dispose();
   }

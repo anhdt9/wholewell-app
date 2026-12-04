@@ -254,4 +254,131 @@ void main() {
     expect(_featureOf('lib/ui/labels.dart'), isNull);
     expect(_importOrExport.firstMatch("export '../../food/y.dart';")?.group(1), '../../food/y.dart');
   });
+
+  group('giao diện theo Material 3 (đặc tả ui-dong-bo)', () {
+    final uiDirs = ['lib', '../packages/design_system/lib'];
+
+    test('không dùng thành phần ngoài Material 3 hoặc đã thay', () {
+      // Thay bằng: Card, DropdownMenu (DsDropdown), FilterChip hay SegmentedButton, chọn ngày toàn màn hình (pickDate),
+      // vòng quay sau 200 ms (DelayedProgress), biểu tượng Material Symbols.
+      final banned = RegExp(
+        r'\b(SurfaceCard|DropdownButtonFormField|ChoiceChip|showDatePicker|LoadingSkeletonBox|LucideIcons)\b',
+      );
+      final offenders = {
+        for (final dir in uiDirs)
+          for (final f in _dartFiles(dir))
+            if (banned.hasMatch(_code(f.readAsStringSync()))) _rel(f),
+      };
+      expect(offenders, isEmpty);
+      for (final pubspec in ['pubspec.yaml', '../packages/design_system/pubspec.yaml']) {
+        expect(File(pubspec).readAsStringSync(), isNot(contains('lucide_icons')), reason: pubspec);
+      }
+    });
+
+    test('hộp thoại chỉ dùng nút chữ: không FilledButton trong AlertDialog', () {
+      final offenders = <String>[];
+      for (final dir in uiDirs) {
+        for (final f in _dartFiles(dir)) {
+          final code = _code(f.readAsStringSync());
+          for (final m in RegExp(r'\bAlertDialog\(').allMatches(code)) {
+            final call = code.substring(m.start, _closingParen(code, m.end - 1) + 1);
+            if (call.contains('FilledButton')) offenders.add(_rel(f));
+          }
+        }
+      }
+      expect(offenders, isEmpty);
+    });
+
+    test('màn không đặt cỡ chữ: kiểu chữ lấy từ thang chữ Material 3', () {
+      final offenders = _violations('lib/ui', (s) => RegExp(r'\bfontSize\s*:').hasMatch(_code(s)));
+      expect(offenders, isEmpty);
+    });
+
+    test('khoảng cách dùng AppSpacing: số viết tay trong EdgeInsets, SizedBox chỉ được giảm', () {
+      final found = <String, int>{};
+      for (final f in _dartFiles('lib/ui')) {
+        final n = _numericSpacing(_code(f.readAsStringSync()));
+        if (n > 0) found[_rel(f)] = n;
+      }
+      // Còn lại là kích thước (biểu đồ, hình logo, chỗ giữ vòng quay), không phải khoảng cách.
+      expect(found, const {
+        'lib/ui/nutrient/widgets/nutrient_detail_screen.dart': 1,
+        'lib/ui/onboarding/widgets/welcome_view.dart': 1,
+        'lib/ui/status/widgets/data_status_screen.dart': 1,
+      });
+    });
+
+    test('đếm khoảng cách viết tay nhận đúng lời gọi', () {
+      expect(_numericSpacing('SizedBox(height: 8)'), 1);
+      expect(_numericSpacing('EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 12)'), 1);
+      expect(_numericSpacing('EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 0)'), 0);
+      expect(_numericSpacing('SizedBox(width: double.infinity, child: Text("(2)"))'), 0);
+      expect(_numericSpacing('SizedBox.square(dimension: 18, child: x)'), 1);
+    });
+  });
+}
+
+/// Mã nguồn bỏ các dòng chú thích.
+String _code(String s) => s.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
+
+/// Vị trí dấu ")" đóng của dấu "(" tại [open]; bỏ qua ngoặc nằm trong chuỗi.
+int _closingParen(String s, int open) {
+  var depth = 0;
+  for (var i = open; i < s.length; i++) {
+    final c = s[i];
+    if (c == "'" || c == '"') {
+      i++;
+      while (i < s.length && s[i] != c) {
+        if (s[i] == r'\') i++;
+        i++;
+      }
+    } else if (c == '(') {
+      depth++;
+    } else if (c == ')') {
+      if (--depth == 0) return i;
+    }
+  }
+  return s.length - 1;
+}
+
+/// Số lời gọi `EdgeInsets…(…)`, `SizedBox…(…)` có khoảng cách là số khác 0 viết tay.
+int _numericSpacing(String code) {
+  var n = 0;
+  final number = RegExp(r'^-?\d+(\.\d+)?$');
+  bool literal(String value) => number.hasMatch(value) && double.parse(value) != 0;
+  for (final m in RegExp(r'\b(EdgeInsets(?:Directional)?\.\w+|SizedBox(?:\.\w+)?)\(').allMatches(code)) {
+    final close = _closingParen(code, m.end - 1);
+    final args = _topLevelArgs(code.substring(m.end, close));
+    final spacing = m.group(1)!.startsWith('SizedBox')
+        ? [
+            for (final a in args)
+              if (RegExp(r'^(height|width|dimension)\s*:').hasMatch(a)) a.split(':').last.trim(),
+          ]
+        : [for (final a in args) a.split(':').last.trim()];
+    if (spacing.any(literal)) n++;
+  }
+  return n;
+}
+
+/// Tách đối số ở cấp ngoài cùng.
+List<String> _topLevelArgs(String s) {
+  final args = <String>[];
+  var depth = 0;
+  var start = 0;
+  for (var i = 0; i < s.length; i++) {
+    final c = s[i];
+    if ('([{'.contains(c)) {
+      depth++;
+    } else if (')]}'.contains(c)) {
+      depth--;
+    } else if (c == ',' && depth == 0) {
+      args.add(s.substring(start, i).trim());
+      start = i + 1;
+    }
+  }
+  args.add(s.substring(start).trim());
+  return [
+    for (final a in args)
+      if (a.isNotEmpty) a,
+  ];
 }

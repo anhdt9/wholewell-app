@@ -60,13 +60,6 @@ class TableCache<K, V> {
     return j == null ? Future.value(empty) : load(j, key);
   }
 
-  /// Tải lại mọi mục đang nghe (vd. đổi mục bị ẩn khi xóa có Hoàn tác).
-  void invalidateAll() {
-    for (final entry in _entries.values.toList()) {
-      entry.invalidate();
-    }
-  }
-
   void _onChange(JournalChange e) {
     if (!e.tables.any(reads.contains)) return;
     if (e.seq > _pendingSeq) _pendingSeq = e.seq;

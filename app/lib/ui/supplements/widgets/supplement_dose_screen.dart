@@ -1,4 +1,4 @@
-/// Màn Ghi bổ sung (từ sản phẩm có sẵn hoặc Ghi một lần) và Sửa lần uống. Khung hổ phách trên nút Lưu báo trước
+/// Ghi bổ sung (chọn sản phẩm, K2), Ghi lần uống và Sửa lần uống (hộp thoại toàn màn hình, K3). Thẻ cảnh báo báo trước
 /// chất sẽ vượt giới hạn an toàn nếu lưu (đặc tả alerts-improve-1, mục B); vẫn lưu được.
 library;
 
@@ -14,12 +14,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
-import '../../core/nutrient_units.dart';
+import '../../common/delete_undo.dart';
 import '../../common/food_feedback_sheet.dart';
+import '../../common/form_dialog.dart';
 import '../../core/date_time_format.dart';
+import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 import '../view_models/supplement_dose_view_model.dart';
-import '../../common/delete_undo.dart';
 
 class SupplementDoseScreen extends StatefulWidget {
   const SupplementDoseScreen({super.key, required this.viewModel});
@@ -36,13 +37,47 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
   );
   late final TextEditingController _nameCtrl = TextEditingController(text: _vm.existing?.name ?? '');
 
+  /// Mở ở bước chọn sản phẩm: đóng biểu mẫu thì quay lại bước đó.
+  late final bool _fromChooser;
+
+  /// Giá trị lúc mở biểu mẫu, để hỏi "Bỏ thay đổi?" khi đã sửa.
+  late final String _initial;
+
+  /// Lỗi chỉ hiện sau khi bấm Lưu; sửa ô thì hết.
+  bool _servingsError = false;
+  bool _linesError = false;
+
   SupplementDoseViewModel get _vm => widget.viewModel;
+
+  String _snapshot() => [
+    _vm.minutes,
+    _servingsCtrl.text,
+    _nameCtrl.text,
+    for (final l in _vm.lines) '${l.nutrientId}:${l.amountText}:${l.iu}:${l.eForm.name}:${l.vitAPreformed}',
+  ].join('|');
+
+  @override
+  void initState() {
+    super.initState();
+    _fromChooser = _vm.choosing;
+    _initial = _snapshot();
+  }
 
   @override
   void dispose() {
     _servingsCtrl.dispose();
     _nameCtrl.dispose();
     super.dispose();
+  }
+
+  void _backToChooser() {
+    _servingsCtrl.text = '1';
+    _nameCtrl.clear();
+    setState(() {
+      _servingsError = false;
+      _linesError = false;
+    });
+    _vm.backToChoosing();
   }
 
   Future<void> _pickTime() async {
@@ -54,31 +89,15 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     if (picked != null) _vm.setMinutes(picked.hour * 60 + picked.minute);
   }
 
-  Future<void> _addOneOffLine() async {
-    final picked = await showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => ListView(
-        children: [
-          for (final d in _vm.oneOffOptions)
-            ListTile(title: Text(d.nameVi), trailing: Text(unitLabel(d.unit)), onTap: () => Navigator.pop(ctx, d.id)),
-        ],
-      ),
-    );
-    if (picked != null) _vm.addLine(picked);
-  }
-
   Future<void> _save({ExpiredBoxChoice expired = ExpiredBoxChoice.ask}) async {
     final vm = _vm;
-    final l10n = AppLocalizations.of(context);
-    switch (vm.validate(_servingsCtrl.text)) {
-      case DoseInputError.servingsInvalid:
-        AppFeedback.showSnack(context, l10n.doseServingsInvalid);
-        return;
-      case DoseInputError.noLines:
-        AppFeedback.showSnack(context, l10n.doseNoLines);
-        return;
-      case null:
-    }
+    if (!vm.loaded || vm.save.running || vm.delete.running) return;
+    final error = vm.validate(_servingsCtrl.text);
+    setState(() {
+      _servingsError = error == DoseInputError.servingsInvalid;
+      _linesError = error == DoseInputError.noLines;
+    });
+    if (error != null) return;
     await vm.save.execute((servingsText: _servingsCtrl.text, name: _nameCtrl.text, expired: expired));
     if (!mounted) return;
     final result = vm.save.result;
@@ -89,7 +108,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
       case Ok(:final value):
         outcome = value;
       case Err():
-        AppFeedback.showSnack(context, l10n.saveFailedSnack);
+        unawaited(showSaveFailedDialog(context));
         return;
     }
     if (outcome is DoseNeedsExpiredChoice) {
@@ -101,7 +120,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     final feedback = (outcome as DoseLogged).feedback;
     if (feedback.failed) {
       // Chưa lưu (nhật ký, kho giữ nguyên): ở lại màn, giữ nội dung để thử lại (rà soát logic 03/12/2026, mục 5).
-      AppFeedback.showSnack(context, feedbackSummaryText(l10n, feedback.summary));
+      await showFoodSaveFailed(context, feedback);
       return;
     }
     unawaited(HapticFeedback.lightImpact());
@@ -132,21 +151,19 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     return showDialog<ExpiredBoxChoice>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(l10n.doseExpiredTitle),
         content: Text(l10n.doseExpiredBody),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.skip), child: Text(l10n.doseExpiredSkip)),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.deduct),
-            child: Text(l10n.doseExpiredDeduct),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.deduct), child: Text(l10n.doseExpiredDeduct)),
         ],
       ),
     );
   }
 
-  /// Ghi nhanh 1 khẩu phần [productId] từ bước chọn sản phẩm (đặc tả supplement-quick-log); cùng phản hồi với nút Lưu,
-  /// thêm "Sửa" cạnh "Hoàn tác" trên thông báo nhỏ.
+  /// Ghi nhanh 1 khẩu phần [productId] từ bước chọn sản phẩm (đặc tả supplement-quick-log). Thông báo nhỏ có một nút
+  /// Hoàn tác; bảng cảnh báo (khi vượt) có thêm "Sửa".
   Future<void> _quickLog(int productId, {ExpiredBoxChoice expired = ExpiredBoxChoice.ask}) async {
     final vm = _vm;
     if (vm.quickLog.running) return;
@@ -198,253 +215,342 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
               if (dose != null) unawaited(router.push<void>(AppRoutes.logSupplement, extra: dose));
             },
       onAddBox: router == null ? null : () => unawaited(router.push<void>(AppRoutes.productBoxes(productId))),
-      editBesideUndo: true,
     );
   }
 
-  /// Xóa ngay; màn trước hiện "Đã xóa …" với Hoàn tác 3 giây (đặc tả audit-decisions-2026-12, T2).
-  void _deleteExisting() {
+  /// Xóa ngay; xóa được thì đóng màn, màn trước hiện "Đã xóa …" kèm Hoàn tác (đặc tả ui-dong-bo).
+  Future<void> _deleteExisting() async {
+    if (_vm.delete.running || _vm.save.running) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final name = _vm.existing?.name ?? l10n.diarySupplement;
-    final pending = _vm.deleteSoon();
-    Navigator.pop(context);
-    showDeleteUndo(messenger, l10n, name, pending);
+    await _vm.delete.execute();
+    final result = _vm.delete.result;
+    if (result == null) return;
+    if (result is Ok && mounted) Navigator.pop(context);
+    showDeleteResult(messenger, l10n, name, result);
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: Listenable.merge([_vm, _vm.quickLog]), builder: (context, _) => _build(context));
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_vm, _vm.save, _vm.delete, _vm.quickLog]),
+    builder: (context, _) => _vm.choosing ? _buildChooser(context) : _buildForm(context),
+  );
 
-  Widget _build(BuildContext context) {
+  /// Bước chọn sản phẩm (mở từ Bảng Ghi → Bổ sung): ghi nhanh trên từng dòng, chạm dòng mở biểu mẫu.
+  Widget _buildChooser(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
-    if (!vm.loaded) {
-      return Scaffold(
-        appBar: AppBar(title: Text(l10n.doseLogTitle)),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    // Bước chọn sản phẩm (khi mở từ Bảng Ghi -> Bổ sung mà chưa chọn sản phẩm).
-    if (vm.choosing) {
-      final products = vm.products;
-      return Scaffold(
-        appBar: AppBar(title: Text(l10n.doseLogTitle)),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (products.isNotEmpty) ...[
-              Text(l10n.doseChooseProduct, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              for (final s in products)
-                _ProductChoiceRow(
-                  name: s.product.name,
-                  stock: s.validRemaining > 0
-                      ? l10n.stockRemaining(fmt(s.validRemaining), l10n.countUnit(s.product.countUnit))
-                      : l10n.stockEmpty,
-                  quickLogLabel: l10n.doseQuickLog,
-                  quickLogSemantics: l10n.doseQuickLogSemantics(s.product.name),
-                  canQuickLog: vm.canQuickLog(s.product.id),
-                  busy: vm.quickLog.running,
-                  loading: vm.quickLoggingProductId == s.product.id,
-                  onOpen: () => vm.pickProduct(s.product.id),
-                  onQuickLog: () => _quickLog(s.product.id),
-                ),
-              const Divider(),
-            ] else
-              Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(l10n.doseNoProducts)),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(LucideIcons.filePenLine),
-              title: Text(l10n.doseOneOffOption),
-              trailing: const Icon(LucideIcons.chevronRight),
-              onTap: vm.startOneOff,
-            ),
-          ],
-        ),
-      );
-    }
-
-    final product = vm.product?.product;
-    final saving = vm.save.running;
+    final products = vm.products;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(vm.isEditing ? l10n.doseEditTitle : (product?.name ?? l10n.doseOneOffTitle)),
-        actions: [
-          if (vm.isEditing)
-            IconButton(
-              tooltip: l10n.deleteAction,
-              icon: Icon(LucideIcons.trash2, color: Theme.of(context).colorScheme.error),
-              onPressed: _deleteExisting,
+      appBar: AppBar(title: Text(l10n.doseLogTitle)),
+      body: !vm.loaded
+          ? const DelayedProgress()
+          : ListView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+              children: [
+                if (products.isEmpty)
+                  Gutter(top: AppSpacing.lg, bottom: AppSpacing.md, child: Text(l10n.doseNoProducts))
+                else ...[
+                  SectionHeader(l10n.doseChooseProduct),
+                  for (final s in products)
+                    _ProductChoiceRow(
+                      name: s.product.name,
+                      stock: s.validRemaining > 0
+                          ? l10n.stockRemaining(fmt(s.validRemaining), l10n.countUnit(s.product.countUnit))
+                          : l10n.stockEmpty,
+                      quickLogLabel: l10n.doseQuickLog,
+                      quickLogSemantics: l10n.doseQuickLogSemantics(s.product.name),
+                      canQuickLog: vm.canQuickLog(s.product.id),
+                      busy: vm.quickLog.running,
+                      loading: vm.quickLoggingProductId == s.product.id,
+                      onOpen: () => vm.pickProduct(s.product.id),
+                      onQuickLog: () => _quickLog(s.product.id),
+                    ),
+                  const Divider(),
+                ],
+                ListTile(
+                  leading: const Icon(Symbols.edit_document),
+                  title: Text(l10n.doseOneOffOption),
+                  trailing: const Icon(Symbols.chevron_right),
+                  onTap: vm.startOneOff,
+                ),
+              ],
             ),
-          TextButton(onPressed: saving ? null : _save, child: Text(l10n.saveAction)),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(LucideIcons.clock),
-            title: Text(l10n.scheduleTime),
-            trailing: Text(formatMinutesHhMm(vm.minutes), style: Theme.of(context).textTheme.titleMedium),
-            onTap: _pickTime,
-          ),
-          const Divider(),
-          if (product != null) ...[
-            TextField(
-              controller: _servingsCtrl,
-              onChanged: vm.setServingsText,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: l10n.doseServingsField(fmt(product.unitsPerServing), l10n.countUnit(product.countUnit)),
-              ),
-            ),
-          ] else ...[
-            TextField(
-              controller: _nameCtrl,
-              decoration: InputDecoration(labelText: l10n.doseNameField),
-            ),
-            const SizedBox(height: 8),
-            Text(l10n.doseOneOffHint),
-            for (final l in vm.lines) ..._lineFields(l10n, l),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _addOneOffLine,
-              icon: const Icon(LucideIcons.plus),
-              label: Text(l10n.doseAddNutrient),
-            ),
-          ],
-          const SizedBox(height: 20),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            alignment: Alignment.topCenter,
-            child: vm.ulPreview.isEmpty
-                ? const SizedBox(width: double.infinity)
-                : Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: _UlPreviewBox(flags: vm.ulPreview, pack: vm.pack),
-                  ),
-          ),
-          FilledButton(onPressed: saving ? null : _save, child: Text(l10n.saveAction)),
-        ],
-      ),
     );
   }
 
-  List<Widget> _lineFields(AppLocalizations l10n, OneOffLine l) {
+  Widget _buildForm(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final vm = _vm;
-    final def = vm.pack.nutrients[l.nutrientId]!;
-    return [
-      const Divider(),
-      Text(def.nameVi, style: Theme.of(context).textTheme.titleSmall),
-      Row(
-        children: [
-          Expanded(
-            child: TextFormField(
-              key: ObjectKey(l),
-              initialValue: l.amountText,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: l10n.doseAmountField),
-              onChanged: (v) => vm.updateLine(l, (x) => x.amountText = v),
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final product = vm.product?.product;
+    return FormDialog(
+      title: vm.isEditing ? l10n.doseEditTitle : l10n.doseNewTitle,
+      onConfirm: _save,
+      busy: vm.save.running || vm.delete.running,
+      hasChanges: () => _snapshot() != _initial,
+      onClose: _fromChooser ? _backToChooser : null,
+      body: !vm.loaded
+          ? const DelayedProgress()
+          : SingleChildScrollView(
+              padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (product != null) Gutter(child: Text(product.name, style: t.headlineSmall)),
+                  ValueTile(
+                    icon: Symbols.schedule,
+                    label: l10n.scheduleTime,
+                    value: formatMinutesHhMm(vm.minutes),
+                    onTap: _pickTime,
+                  ),
+                  if (product != null)
+                    Gutter(
+                      top: AppSpacing.sm,
+                      child: TextField(
+                        controller: _servingsCtrl,
+                        onChanged: (v) {
+                          if (_servingsError) setState(() => _servingsError = false);
+                          vm.setServingsText(v);
+                        },
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: InputDecoration(
+                          labelText: l10n.doseServingsLabel,
+                          helperText: l10n.scheduleServingHelper(
+                            fmt(product.unitsPerServing),
+                            l10n.countUnit(product.countUnit),
+                          ),
+                          errorText: _servingsError ? l10n.doseServingsInvalid : null,
+                        ),
+                      ),
+                    )
+                  else ...[
+                    Gutter(
+                      top: AppSpacing.sm,
+                      child: TextField(
+                        controller: _nameCtrl,
+                        decoration: InputDecoration(labelText: l10n.doseNameField),
+                      ),
+                    ),
+                    Gutter(
+                      top: AppSpacing.md,
+                      child: Text(l10n.doseOneOffHint, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                    ),
+                    for (final line in vm.lines) _OneOffLineFields(key: ObjectKey(line), viewModel: vm, line: line),
+                    if (_linesError) _ErrorLine(l10n.doseNoLines),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: SearchViewButton(
+                          hint: l10n.labelSearchNutrient,
+                          clearTooltip: l10n.searchClearTooltip,
+                          anchor: (context, open) => TextButton.icon(
+                            onPressed: open,
+                            icon: const Icon(Symbols.add),
+                            label: Text(l10n.doseAddNutrient),
+                          ),
+                          results: _nutrientResults,
+                        ),
+                      ),
+                    ),
+                  ],
+                  AnimatedSize(
+                    duration: Durations.short4,
+                    alignment: Alignment.topCenter,
+                    child: vm.ulPreview.isEmpty
+                        ? const SizedBox(width: double.infinity)
+                        : Gutter(
+                            top: AppSpacing.md,
+                            child: _UlPreviewCard(flags: vm.ulPreview, pack: vm.pack),
+                          ),
+                  ),
+                  if (vm.isEditing)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.md),
+                      child: DestructiveButton(label: l10n.removeFromDiary, onPressed: _deleteExisting),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          if (vm.iuCapable(l.nutrientId))
-            DropdownButton<bool>(
-              value: l.iu,
-              items: [
-                DropdownMenuItem(value: false, child: Text(unitLabel(def.unit))),
-                const DropdownMenuItem(value: true, child: Text('IU')),
-              ],
-              onChanged: (iu) => vm.updateLine(l, (x) => x.iu = iu ?? false),
-            )
-          else
-            Text(unitLabel(def.unit)),
-        ],
-      ),
-      if (l.nutrientId == 'vitE')
-        DropdownButton<OneOffVitEForm>(
-          value: l.eForm,
-          items: [
-            DropdownMenuItem(value: OneOffVitEForm.unknown, child: Text(l10n.doseVitEUnknown)),
-            DropdownMenuItem(value: OneOffVitEForm.natural, child: Text(l10n.doseVitENatural)),
-            DropdownMenuItem(value: OneOffVitEForm.synthetic, child: Text(l10n.doseVitESynthetic)),
-          ],
-          onChanged: (f) => vm.updateLine(l, (x) => x.eForm = f ?? OneOffVitEForm.unknown),
+    );
+  }
+
+  /// Dòng của màn tìm chất khi ghi một lần; chọn thì thêm dòng nhập chất đó.
+  List<Widget> _nutrientResults(BuildContext context, String query, VoidCallback close) {
+    final l10n = AppLocalizations.of(context);
+    final q = normalizeSearchAscii(query);
+    final shown = [
+      for (final d in _vm.oneOffOptions)
+        if (q.isEmpty || normalizeSearchAscii(d.nameVi).contains(q)) d,
+    ];
+    if (shown.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Text(l10n.labelNoNutrientMatch, textAlign: TextAlign.center),
         ),
-      if (l.nutrientId == 'vitA')
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.doseVitAPreformed),
-          subtitle: Text(l10n.doseVitABetaHint),
-          value: l.vitAPreformed,
-          onChanged: (v) => vm.updateLine(l, (x) => x.vitAPreformed = v),
+      ];
+    }
+    return [
+      for (final d in shown)
+        ListTile(
+          title: Text(d.nameVi),
+          trailing: Text(unitLabel(d.unit)),
+          onTap: () {
+            close();
+            setState(() => _linesError = false);
+            _vm.addLine(d.id);
+          },
         ),
     ];
   }
 }
 
-/// Khung báo trước: "Sau lần này sẽ vượt giới hạn an toàn:" và mỗi chất một dòng "Kẽm 80 / 40 mg (vượt 100%)", số và
-/// cụm vượt màu đỏ; nền, viền hổ phách như thẻ vượt giới hạn.
-class _UlPreviewBox extends StatelessWidget {
-  final List<UlFlag> flags;
-  final ReferencePack pack;
-  const _UlPreviewBox({required this.flags, required this.pack});
+/// Ô nhập của một chất khi ghi một lần: lượng, đơn vị (µg/mg hay IU), dạng vitamin E, dạng vitamin A.
+class _OneOffLineFields extends StatelessWidget {
+  const _OneOffLineFields({super.key, required this.viewModel, required this.line});
+
+  final SupplementDoseViewModel viewModel;
+  final OneOffLine line;
 
   @override
   Widget build(BuildContext context) {
-    final ww = context.wwColors;
-    final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final red = TextStyle(color: ww.danger, fontWeight: FontWeight.w600);
-    return SurfaceCard(
-      color: ww.warningContainer,
-      borderColor: ww.warningBorder,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(LucideIcons.triangleAlert, size: 18, color: ww.danger),
+    final vm = viewModel;
+    final l = line;
+    final def = vm.pack.nutrients[l.nutrientId]!;
+    final iuCapable = vm.iuCapable(l.nutrientId);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(def.nameVi),
+        Gutter(
+          child: TextFormField(
+            initialValue: l.amountText,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: l10n.doseAmountField, suffixText: l.iu ? 'IU' : unitLabel(def.unit)),
+            onChanged: (v) => vm.updateLine(l, (x) => x.amountText = v),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.dosePreviewTitle, style: t.bodyMedium?.copyWith(color: ww.onWarningContainer)),
-                for (final f in flags) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: '${pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId} '),
-                        TextSpan(
-                          text: l10n.dosePreviewAmount(
-                            NutrientUnits.of(context).text(f.nutrientId, f.amount),
-                            NutrientUnits.of(context).text(f.nutrientId, f.ul),
-                            NutrientUnits.of(context).unitOf(pack, f.nutrientId),
-                          ),
-                          style: red,
-                        ),
-                        TextSpan(text: l10n.dosePreviewOver(f.percentOver.round()), style: red),
-                      ],
-                    ),
-                    style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ww.onWarningContainer)),
-                  ),
+        ),
+        if (iuCapable)
+          Gutter(
+            top: AppSpacing.sm,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment(value: false, label: Text(unitLabel(def.unit))),
+                  const ButtonSegment(value: true, label: Text('IU')),
                 ],
-              ],
+                selected: {l.iu},
+                onSelectionChanged: (s) => vm.updateLine(l, (x) => x.iu = s.single),
+              ),
             ),
           ),
-        ],
+        if (l.nutrientId == 'vitE')
+          Gutter(
+            top: AppSpacing.md,
+            child: DsDropdown<OneOffVitEForm>(
+              label: l10n.vitEFormLabel,
+              value: l.eForm,
+              entries: [
+                (value: OneOffVitEForm.unknown, label: l10n.doseVitEUnknown),
+                (value: OneOffVitEForm.natural, label: l10n.doseVitENatural),
+                (value: OneOffVitEForm.synthetic, label: l10n.doseVitESynthetic),
+              ],
+              onSelected: (f) => vm.updateLine(l, (x) => x.eForm = f),
+            ),
+          ),
+        if (l.nutrientId == 'vitA')
+          CheckboxListTile(
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(l10n.doseVitAPreformed),
+            subtitle: Text(l10n.doseVitABetaHint),
+            value: l.vitAPreformed,
+            onChanged: (v) => vm.updateLine(l, (x) => x.vitAPreformed = v ?? false),
+          ),
+      ],
+    );
+  }
+}
+
+/// Lỗi của cả nhóm (chưa có chất nào): biểu tượng và câu màu lỗi, trình đọc màn hình đọc ngay.
+class _ErrorLine extends StatelessWidget {
+  const _ErrorLine(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.error;
+    return Gutter(
+      top: AppSpacing.md,
+      child: Semantics(
+        liveRegion: true,
+        child: Row(
+          children: [
+            Icon(Symbols.error, size: 18, color: color),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color)),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Một sản phẩm ở bước chọn: chạm dòng mở màn nhập; nút "Ghi" ghi nhanh 1 khẩu phần (đặc tả supplement-quick-log).
+/// Thẻ báo trước: "Sau lần này sẽ vượt giới hạn an toàn:" và mỗi chất một dòng "Kẽm 80 / 40 mg (vượt 100%)", số và
+/// cụm vượt màu lỗi.
+class _UlPreviewCard extends StatelessWidget {
+  const _UlPreviewCard({required this.flags, required this.pack});
+
+  final List<UlFlag> flags;
+  final ReferencePack pack;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    final fg = context.wwColors.onWarningContainer;
+    final over = TextStyle(color: cs.error, fontWeight: FontWeight.w600);
+    final units = NutrientUnits.of(context);
+    return NoticeCard(
+      tone: NoticeTone.warning,
+      accentColor: cs.error,
+      title: l10n.dosePreviewTitle,
+      children: [
+        for (final f in flags) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: '${pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId} '),
+                TextSpan(
+                  text: l10n.dosePreviewAmount(
+                    units.text(f.nutrientId, f.amount),
+                    units.text(f.nutrientId, f.ul),
+                    units.unitOf(pack, f.nutrientId),
+                  ),
+                  style: over,
+                ),
+                TextSpan(text: l10n.dosePreviewOver(f.percentOver.round()), style: over),
+              ],
+            ),
+            style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Một sản phẩm ở bước chọn: chạm dòng mở biểu mẫu; nút "Ghi" ghi nhanh 1 khẩu phần (đặc tả supplement-quick-log).
 /// Chữ lớn (từ 130%) thì nút xuống dưới tên để tên không bị ép.
 class _ProductChoiceRow extends StatelessWidget {
   const _ProductChoiceRow({
@@ -468,28 +574,18 @@ class _ProductChoiceRow extends StatelessWidget {
   /// Đang ghi nhanh (bất kỳ sản phẩm nào): mọi nút tắt.
   final bool busy;
 
-  /// Sản phẩm này đang ghi: vòng xoay thay cho icon.
+  /// Sản phẩm này đang ghi: vòng quay thay cho biểu tượng.
   final bool loading;
   final VoidCallback onOpen;
   final VoidCallback onQuickLog;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final text = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(name, style: t.bodyLarge),
-        Text(stock, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-      ],
-    );
     if (!canQuickLog) {
       return ListTile(
-        contentPadding: EdgeInsets.zero,
         title: Text(name),
         subtitle: Text(stock),
-        trailing: const Icon(LucideIcons.chevronRight),
+        trailing: const Icon(Symbols.chevron_right),
         onTap: onOpen,
       );
     }
@@ -500,47 +596,26 @@ class _ProductChoiceRow extends StatelessWidget {
       excludeSemantics: true,
       onTap: busy ? null : onQuickLog,
       child: FilledButton.tonalIcon(
-        style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
         onPressed: busy ? null : onQuickLog,
-        icon: loading
-            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(LucideIcons.plus),
+        icon: loading ? const ButtonSpinner() : const Icon(Symbols.add),
         label: Text(quickLogLabel),
       ),
     );
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: large
+    return ListTile(
+      title: Text(name),
+      subtitle: large
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                InkWell(
-                  onTap: onOpen,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Align(alignment: Alignment.centerLeft, child: text),
-                  ),
-                ),
-                const SizedBox(height: 4),
+                Text(stock),
+                const SizedBox(height: AppSpacing.xs),
                 button,
               ],
             )
-          : Row(
-              children: [
-                Expanded(
-                  child: InkWell(
-                    onTap: onOpen,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 56),
-                      child: Align(alignment: Alignment.centerLeft, child: text),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                button,
-              ],
-            ),
+          : Text(stock),
+      trailing: large ? null : button,
+      onTap: onOpen,
     );
   }
 }

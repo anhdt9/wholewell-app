@@ -72,7 +72,8 @@ void main() {
     await vm.save.execute((ml: 200, at: DateTime(2026, 11, 28, 15, 10)));
     expect((vm.save.result! as Ok<int?>).value, isNull);
     await vm.delete.execute();
-    expect(repo.writes, ['water:update:7:200.0@15:10', 'water:delete:7']);
+    expect(repo.writes, ['water:update:7:200.0@15:10']);
+    expect(repo.deleted, ['water:7']);
   });
 
   test('Buổi tập: tìm hoạt động, calo theo hồ sơ, ghi vào ngày đang xem; sửa giữ giờ bắt đầu cũ', () async {
@@ -108,7 +109,7 @@ void main() {
     });
   });
 
-  testWidgets('màn Ghi nước: lượng sai báo lỗi; lưu lỗi báo snack và ở lại', (tester) async {
+  testWidgets('màn Ghi nước: lượng sai báo lỗi; lưu lỗi hiện hộp thoại và giữ biểu mẫu', (tester) async {
     final repo = FakeJournalDayRepository();
     await pumpScreen(tester, WaterLogScreen(viewModel: _water(repo)));
     expect(find.text('Ghi nước'), findsOneWidget);
@@ -122,11 +123,75 @@ void main() {
     await tester.enterText(find.byType(TextField), '300');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
-    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+    expect(find.text('Chưa lưu được'), findsOneWidget);
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
     expect(find.text('Ghi nước'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '300');
   });
 
-  testWidgets('màn Sửa buổi tập: xóa không hỏi, đóng màn, Hoàn tác 3 giây (audit-decisions T2)', (tester) async {
+  testWidgets('màn Thêm buổi tập: chưa chọn thì báo; chọn trong màn tìm rồi Lưu (ui-dong-bo)', (tester) async {
+    final repo = FakeJournalDayRepository();
+    final target = testPack.activities.values.last;
+    await pumpScreen(tester, WorkoutLogScreen(viewModel: _workout(repo)));
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chọn một hoạt động.'), findsOneWidget);
+    expect(repo.writes, isEmpty);
+
+    await tester.tap(find.byType(SearchBar));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'không có hoạt động này');
+    await tester.pumpAndSettle();
+    expect(find.text('Không có hoạt động khớp.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, target.nameVi);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, target.nameVi).last);
+    await tester.pumpAndSettle();
+    expect(find.text('Chọn một hoạt động.'), findsNothing);
+
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(repo.writes.single, startsWith('workout:add:${target.code}:30.0@'));
+  });
+
+  testWidgets('màn Thêm buổi tập: cuộn danh sách thì ô Thời lượng và Tìm hoạt động vẫn ở trên (ui-dong-bo)', (
+    tester,
+  ) async {
+    usePhoneViewport(tester);
+    await pumpScreen(tester, WorkoutLogScreen(viewModel: _workout(FakeJournalDayRepository())));
+    final field = find.widgetWithText(TextField, 'Thời lượng');
+    final search = find.byType(SearchBar);
+    final firstCode = tester.widget<RadioListTile<String>>(find.byType(RadioListTile<String>).first).value;
+    final first = find.byWidgetPredicate((w) => w is RadioListTile<String> && w.value == firstCode);
+    final before = (tester.getRect(field), tester.getRect(search));
+    expect(first.hitTestable(), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(first.hitTestable(), findsNothing, reason: 'danh sách đã cuộn');
+    expect((tester.getRect(field), tester.getRect(search)), before);
+    expect(field.hitTestable(), findsOneWidget);
+    expect(search.hitTestable(), findsOneWidget);
+    // Thanh tiêu đề và phần ghim đổi nền cùng nhau.
+    final cs = Theme.of(tester.element(field)).colorScheme;
+    final pinned = tester.widget<Material>(find.ancestor(of: field, matching: find.byType(Material)).first);
+    expect(pinned.color, cs.surfaceContainer);
+  });
+
+  testWidgets('màn Thêm buổi tập: chỗ thấp (bàn phím mở, chữ 200%) thì phần ghim tự cuộn, không tràn', (tester) async {
+    usePhoneViewport(tester, size: const Size(360, 640));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.view.viewInsets = FakeViewPadding(bottom: 380 * tester.view.devicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+    await pumpScreen(tester, WorkoutLogScreen(viewModel: _workout(FakeJournalDayRepository())), settle: false);
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('màn Sửa buổi tập: xóa ngay không hỏi, đóng màn, Hoàn tác (ui-dong-bo)', (tester) async {
     final repo = FakeJournalDayRepository();
     final code = testPack.activities.keys.first;
     final vm = _workout(
@@ -138,16 +203,27 @@ void main() {
         WorkoutEntry(activityCode: code, minutes: 30),
       ),
     );
-    await pumpScreen(tester, WorkoutLogScreen(viewModel: vm));
+    // Mở từ một màn gốc để thông báo "Đã xóa" hiện trên màn trước sau khi đóng.
+    await pumpScreen(tester, const Scaffold(), settle: false);
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(MaterialPageRoute<void>(builder: (_) => WorkoutLogScreen(viewModel: vm)));
+    await tester.pumpAndSettle();
+    await expectA11yGuidelines(tester);
     expect(find.text('Sửa buổi tập'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Xóa khỏi nhật ký'));
+    await tester.scrollUntilVisible(
+      find.text('Xóa khỏi nhật ký'),
+      300,
+      scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xóa khỏi nhật ký'));
     await tester.pumpAndSettle();
     expect(find.text('Xóa buổi tập?'), findsNothing);
-    expect(repo.deletedSoon, ['workout:3']);
-    expect(repo.deleted, isEmpty);
-    await tester.pump(const Duration(seconds: 4));
-    await tester.pumpAndSettle();
     expect(repo.deleted, ['workout:3']);
+    await tester.tap(find.text('Hoàn tác'));
+    await tester.pumpAndSettle();
+    expect(repo.restored, ['workout:3']);
   });
 }

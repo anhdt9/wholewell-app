@@ -25,11 +25,24 @@ class DayTimesViewModel extends ChangeNotifier {
 
   DayTimesSettings? _draft;
 
+  /// Bản đọc lúc mở màn, để biết bản nháp đã bị sửa.
+  DayTimesSettings? _initial;
+
   /// Đã đọc cài đặt; trước đó màn hiện vòng chờ.
   bool get loaded => _draft != null;
 
   /// Bản nháp đang sửa.
   DayTimesSettings get draft => _draft ?? const DayTimesSettings();
+
+  /// Bản nháp đã khác bản đọc lúc mở.
+  bool get hasChanges {
+    final initial = _initial;
+    return initial != null && _editable(draft) != _editable(initial);
+  }
+
+  /// Phần màn này sửa được, so theo giá trị.
+  static Object _editable(DayTimesSettings s) =>
+      (s.wake, s.breakfast, s.lunch, s.dinner, s.sleep, s.hasBreakfast, s.hasLunch, s.hasDinner);
 
   /// Đã tắt cả 3 bữa chính (món mới mặc định vào bữa phụ).
   bool get allMealsOff => !draft.hasBreakfast && !draft.hasLunch && !draft.hasDinner;
@@ -45,6 +58,7 @@ class DayTimesViewModel extends ChangeNotifier {
     final s = await _settings.read();
     if (_disposed) return;
     _draft = s.dayTimes;
+    _initial = s.dayTimes;
     notifyListeners();
   }
 

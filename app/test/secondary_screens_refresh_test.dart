@@ -62,7 +62,7 @@ void main() {
       testPortionScreen(state, food: food, initialMeal: Meal.lunch, initialAt: DateTime(2026, 11, 27, 12, 0)),
     );
 
-    expect(find.descendant(of: find.byType(SurfaceCard), matching: find.byType(AnimatedSwitcher)), findsOneWidget);
+    expect(find.descendant(of: find.byType(Card), matching: find.byType(AnimatedSwitcher)), findsOneWidget);
     expect(find.textContaining('kcal'), findsOneWidget);
 
     await state.setHideCalories(true);
@@ -72,7 +72,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('LogSheet 4 ô và DiaryScreen nhóm món ăn theo bữa trong Card', (tester) async {
+  testWidgets('LogSheet 4 ô và DiaryScreen nhóm món ăn theo bữa', (tester) async {
+    // Màn đủ cao để cả nhật ký nằm trên nút nổi: kiểm tương phản không lấy nhầm màu nút nổi đè lên chữ.
+    tester.view.physicalSize = const Size(400, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
     final state = await _makeReadyState(pack);
     addTearDown(state.dispose);
 
@@ -102,7 +107,7 @@ void main() {
           builder: (ctx) => FloatingActionButton(
             tooltip: 'Ghi',
             onPressed: () => unawaited(showLogSheet(ctx, day: state.viewedDay.day, isToday: true)),
-            child: const Icon(LucideIcons.plus),
+            child: const Icon(Symbols.add),
           ),
         ),
       ),
@@ -155,12 +160,12 @@ void main() {
       brightness: Brightness.dark,
       settle: false,
     );
-    // Dùng pump(Duration) thay vì pumpAndSettle khi LoadingSkeletonBox đang chạy animation lặp.
-    expect(find.byType(LoadingSkeletonBox), findsWidgets);
+    // Đang tải: vòng quay chỉ hiện sau 200 ms (đặc tả ui-dong-bo).
+    expect(find.byType(DelayedProgress), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 120));
     await tester.pumpAndSettle();
 
-    expect(find.byType(LoadingSkeletonBox), findsNothing);
+    expect(find.byType(DelayedProgress), findsNothing);
     expect(find.text('Kẽm 15 mg'), findsOneWidget);
     expect(find.text('Sắp hết'), findsOneWidget);
     expect(find.text('HSD 06/2027'), findsOneWidget);
@@ -168,7 +173,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('TodayDosesScreen timeline dọc và MeScreen 4 nhóm thẻ', (tester) async {
+  testWidgets('TodayDosesScreen timeline dọc và MeScreen 4 nhóm dòng', (tester) async {
     final state = await _makeReadyState(pack);
     addTearDown(state.dispose);
 
@@ -187,13 +192,15 @@ void main() {
     expect(find.text('08:00'), findsOneWidget);
     expect(find.text('Đã uống'), findsOneWidget);
 
+    usePhoneViewport(tester, size: const Size(800, 1200));
     await pumpApp(tester, state, Scaffold(body: MeScreen(viewModel: testMeViewModel(state))));
 
-    expect(find.text('Hồ sơ & Lịch sinh hoạt'), findsOneWidget);
-    expect(find.text('Nhắc giờ & Hiển thị'), findsOneWidget);
+    expect(find.text('Hồ sơ và lịch sinh hoạt'), findsOneWidget);
+    expect(find.text('Nhắc giờ và hiển thị'), findsOneWidget);
     expect(find.text('Sao lưu'), findsOneWidget);
-    expect(find.text('Quyền riêng tư & Nguồn'), findsOneWidget);
-    expect(find.byType(Card), findsNWidgets(4));
+    expect(find.text('Thông tin'), findsOneWidget);
+    expect(find.byType(SectionHeader), findsNWidgets(4));
+    expect(find.byType(Card), findsNothing);
   });
 
   testWidgets('OnboardingFlow Chào mừng có huy hiệu và bước 1/3 có thanh tiến độ 3 đoạn', (tester) async {
@@ -205,7 +212,8 @@ void main() {
     await pumpApp(tester, state, OnboardingFlow(viewModel: testOnboardingViewModel(state)));
 
     expect(find.byType(CustomPaint), findsWidgets);
-    expect(find.byType(SurfaceCard), findsOneWidget);
+    // Ba cam kết trong một thẻ viền, mỗi cam kết một dòng danh sách.
+    expect(find.descendant(of: find.byType(Card), matching: find.byType(ListTile)), findsNWidgets(3));
 
     await tester.tap(find.text('Bắt đầu'));
     await tester.pumpAndSettle();

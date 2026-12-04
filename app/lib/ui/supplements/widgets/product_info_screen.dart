@@ -1,4 +1,5 @@
-/// Màn Thông tin sản phẩm: tên, mã vạch, đơn vị đếm, số đơn vị mỗi khẩu phần, hộp đang mở (khi thêm mới).
+/// Sản phẩm mới, Sửa sản phẩm (hộp thoại toàn màn hình, K3): tên, mã vạch, đơn vị đếm, số đơn vị mỗi khẩu phần, hộp
+/// đang mở (khi thêm mới).
 library;
 
 import 'package:app_core/app_core.dart';
@@ -9,9 +10,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
+import '../../common/common_widgets.dart';
+import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/product_info_view_model.dart';
-import '../../core/unsaved_changes.dart';
 
 class ProductInfoScreen extends StatefulWidget {
   const ProductInfoScreen({super.key, required this.viewModel});
@@ -29,8 +31,13 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
   final _boxRemaining = TextEditingController();
   final _boxExpiry = TextEditingController();
   late CountUnit _countUnit;
-  String? _error;
   bool _saving = false;
+
+  /// Lỗi chỉ hiện sau khi bấm Lưu; sửa ô thì hết.
+  ProductInfoError? _invalid;
+
+  /// Ô của từng lỗi, để cuộn tới ô lỗi.
+  final _fieldKeys = {for (final e in ProductInfoError.values) e: GlobalKey()};
 
   ProductInfoViewModel get _vm => widget.viewModel;
 
@@ -66,7 +73,8 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     _countUnit,
   ];
 
-  bool get _hasUnsavedChanges => !listEquals(_formSnapshot(), _initialForm);
+  /// Sản phẩm mới: đóng là bỏ cả thành phần vừa xác nhận, nên luôn hỏi (đặc tả ui-dong-bo).
+  bool get _hasUnsavedChanges => !_vm.isEdit || !listEquals(_formSnapshot(), _initialForm);
 
   @override
   void dispose() {
@@ -78,15 +86,27 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     super.dispose();
   }
 
-  String _errorText(AppLocalizations l10n, ProductInfoError e) => switch (e) {
-    ProductInfoError.nameRequired => l10n.productNameRequired,
-    ProductInfoError.servingsInvalid => l10n.productServingsInvalid,
-    ProductInfoError.boxRemainingNegative => l10n.boxRemainingNegative,
-    ProductInfoError.expiryInvalid => l10n.expiryInvalid,
-  };
+  void _clearError(ProductInfoError e) {
+    if (_invalid == e) setState(() => _invalid = null);
+  }
+
+  String? _errorFor(AppLocalizations l10n, ProductInfoError e) {
+    if (_invalid != e) return null;
+    return switch (e) {
+      ProductInfoError.nameRequired => l10n.productNameRequired,
+      ProductInfoError.servingsInvalid => l10n.productServingsInvalid,
+      ProductInfoError.boxRemainingNegative => l10n.boxRemainingNegative,
+      ProductInfoError.expiryInvalid => l10n.expiryInvalid,
+    };
+  }
+
+  void _reveal(ProductInfoError e) => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final field = _fieldKeys[e]!.currentContext;
+    if (field != null) Scrollable.ensureVisible(field, alignment: 0.1, duration: Durations.medium2);
+  });
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context);
+    if (_saving) return;
     final input = (
       name: _name.text,
       barcode: _barcode.text,
@@ -96,24 +116,20 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
       boxExpiry: _boxExpiry.text,
     );
     final invalid = _vm.validate(input);
+    setState(() => _invalid = invalid);
     if (invalid != null) {
-      setState(() => _error = _errorText(l10n, invalid));
+      _reveal(invalid);
       return;
     }
-    setState(() {
-      _error = null;
-      _saving = true;
-    });
+    setState(() => _saving = true);
     // Sản phẩm mới mở Chi tiết qua go_router; khi sửa chỉ đóng màn.
     final router = _vm.isEdit ? null : GoRouter.of(context);
     await _vm.save.execute(input);
     if (!mounted) return;
     final result = _vm.save.result;
     if (result is! Ok<int?>) {
-      setState(() {
-        _saving = false;
-        _error = l10n.productSaveFailed;
-      });
+      setState(() => _saving = false);
+      await showSaveFailedDialog(context);
       return;
     }
     final newId = result.value;
@@ -127,86 +143,110 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      UnsavedChangesScope(hasChanges: () => _hasUnsavedChanges, busy: () => _saving, child: _buildForm(context));
-
-  Widget _buildForm(BuildContext context) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(_vm.isEdit ? l10n.productInfoEditTitle : l10n.productInfoTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: _name,
-            decoration: InputDecoration(labelText: l10n.productNameLabel),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _barcode,
-            decoration: InputDecoration(labelText: l10n.productBarcodeLabel),
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<CountUnit>(
-            // Chữ lớn: tên đơn vị cắt trong ô thay vì tràn ngang (kiểm giao diện 03/12/2026).
-            isExpanded: true,
-            initialValue: _countUnit,
-            decoration: InputDecoration(labelText: l10n.productCountUnitLabel),
-            items: [for (final u in CountUnit.values) DropdownMenuItem(value: u, child: Text(l10n.countUnit(u)))],
-            onChanged: (v) {
-              if (v != null) setState(() => _countUnit = v);
-            },
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _unitsPerServing,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              // Nhãn dài xuống dòng thay vì bị cắt ở chữ lớn (kiểm giao diện 03/12/2026).
-              label: Text(l10n.productUnitsPerServingLabel, maxLines: 3),
-              helperText: _vm.servingNeedsInput ? l10n.productServingSpoonHint : null,
-              helperMaxLines: 10,
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    return FormDialog(
+      title: _vm.isEdit ? l10n.productInfoEditTitle : l10n.productInfoTitle,
+      onConfirm: _save,
+      busy: _saving,
+      hasChanges: () => _hasUnsavedChanges,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Gutter(
+              key: _fieldKeys[ProductInfoError.nameRequired],
+              child: TextField(
+                controller: _name,
+                onChanged: (_) => _clearError(ProductInfoError.nameRequired),
+                decoration: InputDecoration(
+                  labelText: l10n.productNameLabel,
+                  errorText: _errorFor(l10n, ProductInfoError.nameRequired),
+                ),
+              ),
             ),
-          ),
-          if (!_vm.isEdit) ...[
-            const SizedBox(height: 20),
-            Text(l10n.productOpenBoxTitle, style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
-            // Hai ô cạnh nhau khi đủ chỗ; chữ lớn thì xếp dọc để nhãn không bị cắt (kiểm giao diện 03/12/2026).
-            Builder(
-              builder: (context) {
-                final remaining = TextField(
-                  controller: _boxRemaining,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(label: Text(l10n.boxRemainingLabel, maxLines: 2)),
-                );
-                final expiry = TextField(
-                  controller: _boxExpiry,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: const [ExpiryMonthInputFormatter()],
-                  decoration: InputDecoration(label: Text(l10n.boxExpiryLabel, maxLines: 2), hintText: l10n.expiryHint),
-                );
-                if (MediaQuery.textScalerOf(context).scale(1) >= 1.3) {
-                  return Column(children: [remaining, const SizedBox(height: 12), expiry]);
-                }
-                return Row(
-                  children: [
-                    Expanded(child: remaining),
-                    const SizedBox(width: 12),
-                    Expanded(child: expiry),
-                  ],
-                );
-              },
+            Gutter(
+              top: AppSpacing.md,
+              child: TextField(
+                controller: _barcode,
+                decoration: InputDecoration(labelText: l10n.productBarcodeLabel),
+              ),
             ),
+            Gutter(
+              top: AppSpacing.md,
+              child: DsDropdown<CountUnit>(
+                label: l10n.productCountUnitLabel,
+                value: _countUnit,
+                entries: [for (final u in CountUnit.values) (value: u, label: l10n.countUnit(u))],
+                onSelected: (v) => setState(() => _countUnit = v),
+              ),
+            ),
+            Gutter(
+              key: _fieldKeys[ProductInfoError.servingsInvalid],
+              top: AppSpacing.md,
+              child: TextField(
+                controller: _unitsPerServing,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                onChanged: (_) => _clearError(ProductInfoError.servingsInvalid),
+                decoration: InputDecoration(
+                  // Nhãn dài xuống dòng thay vì bị cắt ở chữ lớn (kiểm giao diện 03/12/2026).
+                  label: Text(l10n.productUnitsPerServingLabel, maxLines: 3),
+                  helperText: _vm.servingNeedsInput ? l10n.productServingSpoonHint : null,
+                  errorText: _errorFor(l10n, ProductInfoError.servingsInvalid),
+                ),
+              ),
+            ),
+            if (!_vm.isEdit) ...[SectionHeader(l10n.productOpenBoxTitle), Gutter(child: _boxFields(l10n, large))],
           ],
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ],
-          const SizedBox(height: 20),
-          FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.productSave)),
-        ],
+        ),
       ),
+    );
+  }
+
+  /// Hai ô của hộp đang mở: cạnh nhau khi đủ chỗ; chữ lớn thì xếp dọc để nhãn không bị cắt (kiểm giao diện
+  /// 03/12/2026).
+  Widget _boxFields(AppLocalizations l10n, bool large) {
+    final remaining = TextField(
+      key: _fieldKeys[ProductInfoError.boxRemainingNegative],
+      controller: _boxRemaining,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      onChanged: (_) => _clearError(ProductInfoError.boxRemainingNegative),
+      decoration: InputDecoration(
+        label: Text(l10n.boxRemainingLabel, maxLines: 2),
+        errorText: _errorFor(l10n, ProductInfoError.boxRemainingNegative),
+      ),
+    );
+    final expiry = TextField(
+      key: _fieldKeys[ProductInfoError.expiryInvalid],
+      controller: _boxExpiry,
+      keyboardType: TextInputType.number,
+      inputFormatters: const [ExpiryMonthInputFormatter()],
+      onChanged: (_) => _clearError(ProductInfoError.expiryInvalid),
+      decoration: InputDecoration(
+        label: Text(l10n.boxExpiryLabel, maxLines: 2),
+        helperText: l10n.expiryHint,
+        errorText: _errorFor(l10n, ProductInfoError.expiryInvalid),
+      ),
+    );
+    if (large) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          remaining,
+          const SizedBox(height: AppSpacing.md),
+          expiry,
+        ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: remaining),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(child: expiry),
+      ],
     );
   }
 }

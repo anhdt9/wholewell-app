@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/ui/supplements/view_models/dsld_search_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/supplements_view_model.dart';
-import 'package:wholewell/ui/supplements/widgets/dsld_search_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/dsld_search_results.dart';
 import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
 
 import '../../../testing/fakes/fake_dsld_repository.dart';
@@ -207,47 +207,50 @@ void main() {
     });
   });
 
-  testWidgets('màn Tìm DSLD: gõ tìm, chọn sản phẩm thì trả chi tiết; không có kết quả thì gợi ý chụp nhãn', (
-    tester,
-  ) async {
-    final dsld = FakeDsldRepository()
-      ..searchResults = const [_summaryC]
-      ..details[7] = _detailC;
+  test('Tìm DSLD: gõ mã vạch (có khoảng trắng) thì tra theo mã, không tìm theo tên', () async {
+    final dsld = FakeDsldRepository({'023249010111': _detailC});
     final vm = DsldSearchViewModel(dsld: dsld);
     addTearDown(vm.dispose);
-    DsldProductDetail? picked;
+
+    await vm.search('0 23249 01011 1');
+    expect(dsld.queries, isEmpty);
+    expect(vm.results.single.dsldId, 7);
+
+    await vm.search('vitamin d3 5000');
+    expect(dsld.queries, ['vitamin d3 5000']);
+  });
+
+  testWidgets('màn tìm thư viện: chưa gõ thì gợi ý, chọn sản phẩm; không có kết quả thì gợi ý chụp nhãn', (
+    tester,
+  ) async {
+    final dsld = FakeDsldRepository()..searchResults = const [_summaryC];
+    final vm = DsldSearchViewModel(dsld: dsld);
+    addTearDown(vm.dispose);
+    DsldProductSummary? picked;
+    var scans = 0;
     await pumpScreen(
       tester,
-      Builder(
-        builder: (context) => Scaffold(
-          body: FilledButton(
-            onPressed: () async {
-              picked = await Navigator.of(context)
-                  .push<DsldProductDetail>(MaterialPageRoute(builder: (_) => DsldSearchScreen(viewModel: vm)));
-            },
-            child: const Text('Mở'),
-          ),
-        ),
+      Scaffold(
+        body: DsldSearchResults(viewModel: vm, onPick: (p) => picked = p, onScanLabel: () => scans++),
       ),
     );
-    await tester.tap(find.text('Mở'));
-    await tester.pumpAndSettle();
     expect(find.text('Nhập tên sản phẩm hoặc tên hãng (tiếng Anh trên nhãn).'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'vitamin');
+    vm.searchAsTyped('vitamin');
     await tester.pump(DsldSearchViewModel.typingDelay);
     await tester.pumpAndSettle();
     expect(find.text('Hãng A · 1 Tablet(s)'), findsOneWidget);
     await tester.tap(find.text('Vitamin C 500'));
-    await tester.pumpAndSettle();
     expect(picked?.dsldId, 7);
+    await tester.tap(find.text('Không thấy sản phẩm? Chụp ảnh bảng thành phần'));
+    expect(scans, 1);
 
     dsld.searchResults = const [];
-    await tester.tap(find.text('Mở'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'không có');
+    vm.searchAsTyped('không có');
     await tester.pump(DsldSearchViewModel.typingDelay);
     await tester.pumpAndSettle();
     expect(find.text('Không thấy kết quả phù hợp.'), findsOneWidget);
+    await tester.tap(find.text('Chụp ảnh nhãn'));
+    expect(scans, 2);
   });
 }
