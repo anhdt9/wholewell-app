@@ -15,7 +15,9 @@ import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../../core/nutrient_units.dart';
+import '../../core/text_measure.dart';
 import '../view_models/today_view_model.dart';
+import 'tile_avatar.dart';
 import 'ul_source_text.dart';
 import '../../core/push_once.dart';
 
@@ -90,7 +92,8 @@ String scheduleNoticeDetailText(AppLocalizations l10n, TodayViewModel vm, Groupe
   ].join('; ');
 }
 
-/// Tiêu đề bảng và nút "Đánh dấu đã đọc" (chỉ khi còn mục chưa đọc). Cỡ chữ lớn thì nút xuống dòng, căn phải.
+/// Tiêu đề bảng và nút "Đánh dấu đã đọc" (chỉ khi còn mục chưa đọc). Không đủ chỗ trên một hàng (chữ lớn, màn hẹp) thì
+/// nút xuống dưới tiêu đề, căn phải.
 class _AlertsHeader extends StatefulWidget {
   final TodayViewModel viewModel;
   const _AlertsHeader({required this.viewModel});
@@ -138,8 +141,6 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
       maintainState: true,
       child: visibleButton,
     );
-    // Chữ phóng to từ 1,5 lần: hàng không đủ chỗ cho cả tiêu đề và nút, nên nút xuống dòng dưới tiêu đề.
-    final stacked = MediaQuery.textScalerOf(context).scale(16) >= 24;
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.sm, AppSpacing.sm),
       child: !_buttonShown
@@ -148,21 +149,37 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
               constraints: const BoxConstraints(minHeight: 48),
               child: Align(alignment: AlignmentDirectional.centerStart, child: title),
             )
-          : stacked
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                title,
-                Align(alignment: AlignmentDirectional.centerEnd, child: button),
-              ],
-            )
-          : Row(
-              children: [
-                Expanded(child: title),
-                button,
-              ],
+          : LayoutBuilder(
+              builder: (context, box) => _fitsOneRow(context, box.maxWidth)
+                  ? Row(
+                      children: [
+                        Expanded(child: title),
+                        button,
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        title,
+                        Align(alignment: AlignmentDirectional.centerEnd, child: button),
+                      ],
+                    ),
             ),
     );
+  }
+
+  /// Tiêu đề và nút chữ (lề trong 12 mỗi bên) cùng nằm trọn một hàng rộng [width].
+  static bool _fitsOneRow(BuildContext context, double width) {
+    final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    double measure(String text, TextStyle? style) =>
+        measureTextWidth(text, style, scaler: scaler, direction: direction);
+    return measure(l10n.todayAlertsTitle, t.titleLarge) +
+            measure(l10n.todayAlertsMarkAllRead, t.labelLarge) +
+            2 * AppSpacing.md <=
+        width;
   }
 }
 
@@ -246,7 +263,9 @@ class _SectionTitle extends StatelessWidget {
   );
 }
 
-/// Một chất vượt: tên · lượng (đỏ) / "Giới hạn … · vượt …" / phạm vi nếu khác mọi nguồn; chạm mở Chi tiết chất.
+/// Một chất vượt: dòng danh sách trên thẻ cảnh báo, biểu tượng tròn và mũi tên › canh giữa dòng. Tên và lượng đã nạp ở
+/// dòng đầu; dưới là phần vượt (đỏ), giới hạn, phạm vi nếu khác mọi nguồn, nguồn của lượng. Câu về món ăn là phần chân,
+/// thẳng lề chữ và rộng hết thẻ. Chạm mở Chi tiết chất.
 class _UlCard extends StatelessWidget {
   final UlFlag flag;
   final UlSourceSplit? split;
@@ -258,7 +277,7 @@ class _UlCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final fg = context.wwColors.onWarningContainer;
+    final colors = noticeColors(context, NoticeTone.warning);
     final l10n = AppLocalizations.of(context);
     final f = flag;
     final def = pack.nutrients[f.nutrientId]!;
@@ -271,50 +290,57 @@ class _UlCard extends StatelessWidget {
       UlScope.synthetic => l10n.todayUlScopeSynthetic,
     };
     final source = ulSourceLine(l10n, split, unit, format: n);
-    final note = t.bodySmall?.copyWith(color: fg);
-    return NoticeCard(
-      tone: NoticeTone.warning,
-      accentColor: cs.error,
-      onTap: onTap,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Expanded(
-              child: Text(def.nameVi, style: t.titleSmall?.copyWith(color: fg)),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              l10n.todayUlAmount(n(f.amount), unit),
-              style: tabularNumberStyle(t.titleSmall?.copyWith(color: cs.error)),
-            ),
-            Icon(Symbols.chevron_right, size: 20, color: fg),
-          ],
+    final detail = tabularNumberStyle(t.bodySmall?.copyWith(color: colors.onContainer));
+    final row = ListTile(
+      titleAlignment: ListTileTitleAlignment.center,
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      minVerticalPadding: AppSpacing.md,
+      textColor: colors.onContainer,
+      iconColor: colors.onContainer,
+      leading: TileAvatar(icon: Symbols.warning, color: cs.error, background: cs.surface),
+      title: ResponsiveStatRow(
+        leading: Text(def.nameVi, style: t.titleMedium?.copyWith(color: colors.onContainer)),
+        trailing: Text(
+          l10n.todayUlAmount(n(f.amount), unit),
+          style: tabularNumberStyle(t.titleMedium?.copyWith(color: cs.error)),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text.rich(
-          TextSpan(
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.todayUlSheetExcess(n(f.excess), unit, f.percentOver.round()),
+            style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.error, fontWeight: FontWeight.w600)),
+          ),
+          Text(l10n.todayUlSheetLimit(n(f.ul), unit), style: detail),
+          if (scope != null && scope.isNotEmpty) Text(scope[0].toUpperCase() + scope.substring(1), style: detail),
+          if (source != null) Text(source, style: detail),
+        ],
+      ),
+      trailing: const Icon(Symbols.chevron_right),
+    );
+    return Card.filled(
+      margin: EdgeInsets.zero,
+      color: colors.container,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Semantics(
+          button: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextSpan(text: l10n.todayUlLimitPart(n(f.ul), unit)),
-              TextSpan(
-                text: l10n.todayUlExcessPart(n(f.excess), unit, f.percentOver.round()),
-                style: TextStyle(color: cs.error, fontWeight: FontWeight.w600),
-              ),
+              row,
+              if (ulFromFoodOnly(split))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(tileAvatarTextInset, 0, AppSpacing.lg, AppSpacing.md),
+                  child: Text(l10n.todayUlFoodAdvice, style: detail),
+                ),
             ],
           ),
-          style: tabularNumberStyle(note),
         ),
-        if (scope != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(scope.isEmpty ? scope : scope[0].toUpperCase() + scope.substring(1), style: note),
-        ],
-        if (source != null) ...[const SizedBox(height: AppSpacing.xs), Text(source, style: tabularNumberStyle(note))],
-        if (ulFromFoodOnly(split)) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.todayUlFoodAdvice, style: note),
-        ],
-      ],
+      ),
     );
   }
 }
