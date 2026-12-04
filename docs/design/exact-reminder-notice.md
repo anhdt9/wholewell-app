@@ -1,6 +1,6 @@
 # Thiết kế UX: Báo khi nhắc giờ có thể trễ
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/exact-reminder-notice.md](../specs/exact-reminder-notice.md)
 
 Thêm một thẻ ở Hôm nay và đổi một dòng phụ ở tab Tôi. Màn Nhắc giờ giữ nguyên như [thiết kế lịch uống](schedule-reminders.md).
