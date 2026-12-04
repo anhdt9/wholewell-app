@@ -344,7 +344,7 @@
   "@backupDriveHeader": {
     "description": "Màn Sao lưu: tiêu đề phần Drive."
   },
-  "backupConnectDrive": "Kết nối Google Drive",
+  "backupConnectDrive": "Kết nối Drive",
   "@backupConnectDrive": {
     "description": "Màn Sao lưu: nút."
   },

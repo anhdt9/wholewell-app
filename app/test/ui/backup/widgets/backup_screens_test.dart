@@ -26,6 +26,31 @@ BackupViewModel _vm(FakeBackupRepository backup, [SettingsData settings = Settin
 }
 
 void main() {
+  testWidgets('Sao lưu và khôi phục: tệp trên máy và Google Drive là hai thẻ riêng, mỗi thẻ đủ việc của nó', (
+    tester,
+  ) async {
+    await pumpScreen(tester, BackupRestoreScreen(viewModel: _vm(FakeBackupRepository())));
+    Finder cardOf(String text) => find.ancestor(of: find.text(text), matching: find.byType(Card));
+    final local = cardOf('Tệp mã hóa trên máy');
+    final cloud = cardOf('Google Drive (tùy chọn)');
+    expect(local, findsOneWidget);
+    expect(cloud, findsOneWidget);
+    expect(tester.widget(local), isNot(same(tester.widget(cloud))));
+    for (final (title, actions) in [
+      (local, ['Tạo tệp sao lưu', 'Khôi phục từ tệp']),
+      (cloud, ['Kết nối Drive', 'Khôi phục từ Drive']),
+    ]) {
+      for (final action in actions) {
+        expect(
+          find.descendant(of: title, matching: find.text(action)),
+          findsOneWidget,
+          reason: action,
+        );
+      }
+    }
+    expect(tester.getRect(local).bottom, lessThan(tester.getRect(cloud).top));
+  });
+
   testWidgets('Sao lưu và khôi phục: trạng thái tệp và Drive, thẻ chờ xóa, ngắt Drive chưa xóa được', (tester) async {
     final backup = FakeBackupRepository()
       ..driveAccount = const GoogleAuthAccount(id: 'u1', email: 'a@example.com')
@@ -46,6 +71,7 @@ void main() {
 
     final disconnect = find.widgetWithText(TextButton, 'Ngắt kết nối');
     await tester.scrollUntilVisible(disconnect, 200);
+    await tester.pumpAndSettle();
     await tester.tap(disconnect);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xóa cả bản sao lưu trên Google Drive'));

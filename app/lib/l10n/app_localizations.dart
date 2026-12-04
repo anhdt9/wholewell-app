@@ -526,7 +526,7 @@ abstract class AppLocalizations {
   /// Màn Sao lưu: nút.
   ///
   /// In vi, this message translates to:
-  /// **'Kết nối Google Drive'**
+  /// **'Kết nối Drive'**
   String get backupConnectDrive;
 
   /// Màn Sao lưu: nút.

@@ -258,7 +258,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupDriveHeader => 'Google Drive (tùy chọn)';
 
   @override
-  String get backupConnectDrive => 'Kết nối Google Drive';
+  String get backupConnectDrive => 'Kết nối Drive';
 
   @override
   String get backupToDrive => 'Sao lưu lên Drive';

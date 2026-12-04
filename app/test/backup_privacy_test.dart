@@ -448,8 +448,8 @@ void main() {
       await tester.tap(find.text('Sao lưu và khôi phục'));
       await tester.pumpAndSettle();
 
-      // Chưa bật Drive -> thấy Kết nối Google Drive.
-      await tester.tap(find.text('Kết nối Google Drive'));
+      // Chưa bật Drive -> thấy Kết nối Drive.
+      await tester.tap(find.text('Kết nối Drive'));
       await tester.pumpAndSettle();
 
       // Màn đồng ý riêng: ô không đánh sẵn.
