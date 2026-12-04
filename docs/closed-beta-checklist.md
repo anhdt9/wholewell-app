@@ -16,6 +16,7 @@ Cập nhật: 26/11/2026 · Tổng hợp từ `docs/plan.md` mục 6–7 và `do
 ### Nhắc giờ & Thông báo Android (ít nhất 7 ngày trên vài hãng: Samsung, Xiaomi, Pixel)
 - [ ] **App đã đóng hẳn (cold start):** Bấm `"Đã uống"` trên thông báo → app mở lên (yêu cầu mở khóa nếu màn hình đang khóa) → hiện sheet xác nhận nhanh và trừ kho / kiểm lại UL đúng giờ thực tế.
 - [ ] **Reboot & Đổi múi giờ:** Khởi động lại máy (`BOOT_COMPLETED`), đổi múi giờ/giờ hệ thống (`TIME_SET` / `TIMEZONE_CHANGED`) → kiểm tra `ReminderReceiver` lập lại đầy đủ lịch nhắc.
+- [ ] **Đúng giờ khi app đã đóng (Android 14+):** Chưa cấp "Báo thức và lời nhắc" → màn Nhắc giờ hiện thẻ cảnh báo và nút `"Cho phép nhắc đúng giờ"`; cấp rồi, vuốt app khỏi danh sách gần đây, để màn hình tắt ≥1 giờ → thông báo tới đúng giờ.
 - [ ] **Tiết kiệm pin hãng (Samsung/Xiaomi):** Kiểm tra hành vi khi bị hạn chế nền (báo gần đúng thay exact alarm nếu chưa cấp quyền) và thông báo màn hình khóa **không** hiện tên chất hay tên sản phẩm.
 
 ### Sao lưu tệp & Google Drive thật

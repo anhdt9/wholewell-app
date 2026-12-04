@@ -49,8 +49,11 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   /// Máy cho quyền gửi thông báo (trước khi đọc xong thì coi là có, để không nháy cảnh báo).
   bool get hasPermission => _hasPermission;
 
-  /// Máy cho đặt báo thức chính xác (tắt thì thông báo có thể lệch vài phút).
+  /// Máy cho đặt báo thức chính xác (tắt thì Android được hoãn thông báo, nhất là khi app đã đóng).
   bool get exactAlarmsOk => _exactAlarmsOk;
+
+  /// Đã bật nhắc giờ và có quyền thông báo nhưng chưa được đặt báo thức chính xác: cần xin thêm.
+  bool get needsExactAlarms => enabled && _hasPermission && !_exactAlarmsOk;
 
   bool get busy => enable.running || disable.running || setShowDetails.running;
 
@@ -67,6 +70,13 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   /// Mở cài đặt thông báo của hệ điều hành, quay lại thì đọc lại quyền.
   Future<void> openSystemSettings() async {
     await _notifications.openNotificationSettings();
+    await refreshPermissions();
+  }
+
+  /// Mở màn cho phép báo thức chính xác. Cấp xong hệ thống báo cho phần native đặt lại chuông; màn đọc lại quyền khi
+  /// người dùng quay lại app.
+  Future<void> openExactAlarmSettings() async {
+    await _notifications.openExactAlarmSettings();
     await refreshPermissions();
   }
 

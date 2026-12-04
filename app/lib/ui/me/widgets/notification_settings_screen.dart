@@ -15,7 +15,8 @@ class NotificationSettingsScreen extends StatefulWidget {
 
   final NotificationSettingsViewModel viewModel;
 
-  /// Màn xin đồng ý lần đầu: có nút "Để sau" (trả `false`); bật được thì trả `true`.
+  /// Màn xin đồng ý lần đầu: có nút "Để sau" (trả `false`); bật được thì trả `true`. Máy chưa cho nhắc đúng giờ thì ở
+  /// lại xin thêm rồi mới đóng.
   final bool firstSetupFlow;
 
   @override
@@ -33,7 +34,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_vm.refreshPermissions()));
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_onResume()));
   }
 
   @override
@@ -42,13 +43,20 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     super.dispose();
   }
 
+  Future<void> _onResume() async {
+    final waitingForExact = widget.firstSetupFlow && _vm.needsExactAlarms;
+    await _vm.refreshPermissions();
+    // Lần đầu bật: vừa cho phép nhắc đúng giờ xong thì đóng màn như khi bật xong.
+    if (waitingForExact && mounted && _vm.exactAlarmsOk) Navigator.of(context).pop(true);
+  }
+
   Future<void> _enableFirstTime() async {
     await _vm.enable.execute();
     if (!mounted) return;
     final res = _vm.enable.result;
     _vm.enable.clearResult();
     if (res case Ok(value: true) when widget.firstSetupFlow) {
-      Navigator.of(context).pop(true);
+      if (_vm.exactAlarmsOk) Navigator.of(context).pop(true);
     } else if (res is Err) {
       AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
     }
@@ -124,26 +132,47 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 actions: [TextButton(onPressed: vm.openSystemSettings, child: Text(l10n.openSettingsAction))],
               ),
             ),
-          if (vm.enabled && vm.hasPermission && !vm.exactAlarmsOk)
+          if (vm.needsExactAlarms)
             Gutter(
               top: AppSpacing.md,
-              child: SafetyNote(message: l10n.remindersInexact),
+              child: NoticeCard(
+                tone: NoticeTone.warning,
+                message: l10n.remindersInexact,
+                // Lần đầu bật thì nút nằm ở đáy.
+                actions: [
+                  if (!widget.firstSetupFlow)
+                    TextButton(onPressed: vm.openExactAlarmSettings, child: Text(l10n.remindersAllowExact)),
+                ],
+              ),
             ),
         ],
       ),
-      // Chưa bật: nút chính ghim đáy, khóa tới khi tích đồng ý.
-      bottomNavigationBar: vm.enabled
-          ? null
-          : BottomActions(
-              children: [
-                FilledButton(onPressed: _checked && !busy ? _enableFirstTime : null, child: Text(l10n.remindersEnable)),
-                if (widget.firstSetupFlow)
-                  TextButton(
-                    onPressed: busy ? null : () => Navigator.of(context).pop(false),
-                    child: Text(l10n.reminderLater),
-                  ),
-              ],
+      bottomNavigationBar: _bottomActions(l10n),
+    );
+  }
+
+  /// Nút ghim đáy. Chưa bật: nút bật, khóa tới khi tích đồng ý. Lần đầu bật mà máy chưa cho nhắc đúng giờ: xin thêm.
+  Widget? _bottomActions(AppLocalizations l10n) {
+    final vm = _vm;
+    final busy = vm.busy;
+    if (!vm.enabled) {
+      return BottomActions(
+        children: [
+          FilledButton(onPressed: _checked && !busy ? _enableFirstTime : null, child: Text(l10n.remindersEnable)),
+          if (widget.firstSetupFlow)
+            TextButton(
+              onPressed: busy ? null : () => Navigator.of(context).pop(false),
+              child: Text(l10n.reminderLater),
             ),
+        ],
+      );
+    }
+    if (!widget.firstSetupFlow || !vm.needsExactAlarms) return null;
+    return BottomActions(
+      children: [
+        FilledButton(onPressed: busy ? null : vm.openExactAlarmSettings, child: Text(l10n.remindersAllowExact)),
+        TextButton(onPressed: busy ? null : () => Navigator.of(context).pop(true), child: Text(l10n.reminderLater)),
+      ],
     );
   }
 }
