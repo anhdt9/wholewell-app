@@ -1,6 +1,6 @@
 # Quyết định kiến trúc (ADR)
 
-Mỗi tệp là một quyết định đã duyệt ngày 28/11/2026 trong [refactor-plan.md](../refactor-plan.md), mục 2. Tổng quan kiến trúc: [architecture.md](../architecture.md).
+Mỗi tệp là một quyết định đã duyệt; 0001 tới 0015 duyệt ngày 28/11/2026 trong [refactor-plan.md](../refactor-plan.md), mục 2, ADR sau ghi nguồn trong tệp. Tổng quan kiến trúc: [architecture.md](../architecture.md).
 
 Đổi một quyết định: viết ADR mới thay thế (ghi số ADR cũ), chủ dự án duyệt; không sửa nội dung ADR đã duyệt, chỉ cập nhật mục "Thực hiện".
 
@@ -21,3 +21,4 @@ Mỗi tệp là một quyết định đã duyệt ngày 28/11/2026 trong [refac
 | [0013](0013-lint.md) | Lint | `very_good_analysis` + strict, một tệp lint ở gốc |
 | [0014](0014-phat-hanh.md) | Phát hành | Ký bằng keystore từ CI secrets, obfuscate + symbol |
 | [0015](0015-lam-moi-du-lieu.md) | Làm mới dữ liệu | Stream thay đổi theo bảng, cache theo người nghe |
+| [0016](0016-ghi-nen-tu-thong-bao.md) | Chạy nền | Flutter engine không giao diện, chỉ cho nút "Đã uống" trên thông báo |

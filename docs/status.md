@@ -705,7 +705,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Test: app 630 đạt, 7 bỏ qua trên máy dev; test Kotlin của app đạt; `flutter analyze` sạch.
     - S24: chưa cài bản này.
 
-104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): [đặc tả](specs/notification-log-dose.md) đã duyệt 04/12/2026 (cả 4 đề xuất); [thiết kế UX](design/notification-log-dose.md) đã duyệt 04/12/2026 (gồm bỏ chữ "WholeWell" lặp trên thông báo); đang code, xây trên nhánh của PR #143 vì cùng sửa phần nhắc giờ. Khi thiết kế phát hiện lỗi có sẵn, sẽ sửa cùng việc này: bấm "Đã uống" sau nửa đêm thì bảng "Đến giờ uống" ghi vào lần của tối nay thay vì tối qua (test tạm xác nhận).
+104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): [đặc tả](specs/notification-log-dose.md) đã duyệt 04/12/2026 (cả 4 đề xuất); [thiết kế UX](design/notification-log-dose.md) đã duyệt 04/12/2026 (gồm bỏ chữ "WholeWell" lặp trên thông báo). Xây trên nhánh của PR #143 vì cùng sửa phần nhắc giờ; gộp #143 trước.
+    - Android 12 trở lên: nút phát tới `ReminderReceiver` và đòi mở khóa máy; app đang chạy thì app ghi, app đã đóng thì engine Flutter không giao diện chạy `reminderLogMain` ([ADR 0016](adr/0016-ghi-nen-tu-thong-bao.md)). Quá 8 giây, lỗi hoặc có sản phẩm chỉ còn hộp hết hạn: không ghi, thay bằng thông báo mời mở app. Android 9 tới 11 giữ cách mở app.
+    - Thông báo mang ngày của lần nhắc. Sửa lỗi có sẵn: bấm "Đã uống" sau nửa đêm thì bảng "Đến giờ uống" ghi vào lần của tối nay thay vì tối qua (test tạm xác nhận trước khi sửa).
+    - Test: app 650 đạt, 7 bỏ qua trên máy dev; test Kotlin của app 18 đạt; `flutter analyze` sạch.
 
 ## Để sau MVP (giai đoạn 2)
 
