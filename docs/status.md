@@ -709,6 +709,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Android 12 trở lên: nút phát tới `ReminderReceiver` và đòi mở khóa máy; app đang chạy thì app ghi, app đã đóng thì engine Flutter không giao diện chạy `reminderLogMain` ([ADR 0016](adr/0016-ghi-nen-tu-thong-bao.md)). Quá 8 giây, lỗi hoặc có sản phẩm chỉ còn hộp hết hạn: không ghi, thay bằng thông báo mời mở app. Android 9 tới 11 giữ cách mở app.
     - Thông báo mang ngày của lần nhắc. Sửa lỗi có sẵn: bấm "Đã uống" sau nửa đêm thì bảng "Đến giờ uống" ghi vào lần của tối nay thay vì tối qua (test tạm xác nhận trước khi sửa).
     - Test: app 650 đạt, 7 bỏ qua trên máy dev; test Kotlin của app 18 đạt; `flutter analyze` sạch.
+    - Thử trên máy ảo Android 15 tạm (dữ liệu giả; không cấp quyền thông báo nên phát lệnh của nút bằng `run-as` trên bản profile): app đã đóng hẳn thì ghi cả 2 loại cùng giờ đúng lúc phát lệnh, app không mở; phát lại không ghi đôi; sản phẩm chỉ còn hộp hết hạn không ghi, mở theo đường chạm thông báo "Chưa ghi" thì đúng bảng "Đến giờ uống" và hỏi trừ hộp; app ở nền thì app ghi, màn tự cập nhật. Chưa thử bấm nút trên thông báo thật và bước đòi mở khóa.
+    - S24: 04/12/2026 cài bản prod build từ commit b2bb573 (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build; chờ chủ dự án thử trên thông báo thật.
 
 ## Để sau MVP (giai đoạn 2)
 
