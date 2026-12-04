@@ -698,6 +698,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Thẻ lần uống kế tiếp:** ngoài khung giờ còn một dòng, nút "Uống sớm?" hay "Đánh dấu" ở đuôi (cao 72 dp thay cho 136 dp); chữ không vừa cạnh nút thì nút xuống dưới. Nút vẫn mở "Lần uống hôm nay" như trước.
     - Test: app 633 đạt, 7 bỏ qua trên máy dev; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
 
+104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): nháp [đặc tả](specs/notification-log-dose.md), chờ duyệt, chưa code. Code sau khi PR #143 gộp vì cùng sửa phần nhắc giờ.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.
