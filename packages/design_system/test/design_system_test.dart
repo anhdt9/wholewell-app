@@ -125,6 +125,21 @@ void main() {
       expect(size('Dòng phụ'), 14);
     });
 
+    testWidgets('tiêu đề nhóm dùng màu chữ phụ: màu chính chỉ dành cho thứ bấm được', (tester) async {
+      for (final b in Brightness.values) {
+        final theme = _theme(b);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: const Scaffold(body: SectionHeader('Nhóm')),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final color = tester.renderObject<RenderParagraph>(find.text('Nhóm')).text.style!.color;
+        expect(color, theme.colorScheme.onSurfaceVariant, reason: '$b');
+      }
+    });
+
     test('tương phản: màu riêng đạt 4,5:1 trên nền và chữ trên nền tô, ở sáng và tối', () {
       for (final b in Brightness.values) {
         final t = _theme(b);

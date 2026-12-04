@@ -168,12 +168,12 @@ class ProductDetailScreen extends StatelessWidget {
               details: _ingredientSub(l10n, ing, vm.pack),
               amount: _ingredientAmount(ing),
             ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              child: TextButton(onPressed: () => _editIngredients(context), child: Text(l10n.productEditIngredients)),
-            ),
+          // Dòng bấm được như các hành động khác trên màn: nút chữ đứng trơ ở đây trông như tiêu đề nhóm.
+          ListTile(
+            leading: const Icon(Symbols.edit),
+            title: Text(l10n.productEditIngredients),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => _editIngredients(context),
           ),
           if (label != null && label.suggestedUse.isNotEmpty)
             _LabelSection(title: l10n.productSuggestedUse, text: label.suggestedUse),

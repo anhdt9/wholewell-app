@@ -716,10 +716,16 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thử bản đã sửa trên S24 ngày 05/12 (build từ commit 60b34d6, lịch thử 00:26 gồm 2 gói để magie vượt giới hạn): tiến trình app đã tắt hẳn, bấm "Đã uống" thì thông báo đóng sau chưa tới 1 giây; mở app bằng biểu tượng thấy chuông có số 1 và thẻ magie vượt giới hạn ở Hôm nay.
     - Máy đang khóa (cùng bản, thông báo 00:28): bấm "Đã uống" thì máy đòi vẽ hình mở khóa; hủy thì không ghi, app không chạy, thông báo còn nguyên. Còn chờ chủ dự án thử: mở khóa xong thì lần uống được ghi.
 
-105. **Báo khi nhắc giờ có thể trễ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/bao-nhac-co-the-tre`): [đặc tả](specs/exact-reminder-notice.md) và [thiết kế UX](design/exact-reminder-notice.md) đã duyệt 05/12/2026. Đã code, PR chờ duyệt.
+105. **Báo khi nhắc giờ có thể trễ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/bao-nhac-co-the-tre`): [đặc tả](specs/exact-reminder-notice.md) và [thiết kế UX](design/exact-reminder-notice.md) đã duyệt 05/12/2026. Đã code; PR #145 chủ dự án đã gộp 05/12/2026.
     - Thẻ "Nhắc giờ có thể trễ" ở Hôm nay, ngay trên thẻ lần uống kế tiếp, và dòng phụ "Đang bật · có thể trễ" ở tab Tôi. Điều kiện nằm trong `LateReminderUseCase`; đọc lại quyền khi mở màn và khi quay lại app.
     - "Để sau" ghi khóa mới `late_reminder_notice_hidden` trong `ui_state`; thấy quyền đã được cấp thì xóa. Không thêm mã Android, không đổi lược đồ.
-    - Ngày 05/12/2026: app 662 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa thử trên máy thật.
+    - Ngày 05/12/2026: app 662 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch.
+    - S24: 05/12/2026 cài bản prod build từ commit ba99d15 (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. Còn chờ chủ dự án thử thẻ và nút "Cho phép nhắc đúng giờ" trên máy.
+
+106. **Tiêu đề nhóm và "Sửa thành phần" không còn giống nhau** (chủ dự án góp ý và duyệt đề xuất 05/12/2026; nhánh `fix/tieu-de-nhom-mau-chu-phu`; đổi giao diện nhỏ, ghi vào [đặc tả](specs/ui-dong-bo.md) và [thiết kế](design/ui-dong-bo.md)):
+    - Tiêu đề nhóm (`SectionHeader`, mọi màn) đổi từ màu chính sang màu chữ phụ, cùng cỡ; màu chính dành cho thứ bấm được.
+    - "Sửa thành phần" ở Chi tiết sản phẩm thành dòng danh sách có biểu tượng bút và mũi tên.
+    - Ngày 05/12/2026: app 662 test đạt, 7 bỏ qua; design_system 18 đạt, 4 golden bỏ qua trên Windows; `flutter analyze` và định dạng sạch. Ảnh golden của design_system sinh lại bằng CI.
 
 ## Để sau MVP (giai đoạn 2)
 
