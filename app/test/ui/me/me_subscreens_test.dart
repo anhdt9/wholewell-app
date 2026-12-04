@@ -138,15 +138,17 @@ void main() {
     expect(settings.data.dayTimes.hasBreakfast, isTrue);
   });
 
-  test('Giờ trong ngày: đọc một lần, sửa bản nháp, lưu thì đánh dấu đã xác nhận', () async {
+  test('Giờ trong ngày: có ngay từ cache, theo cài đặt tới khi sửa, lưu thì đánh dấu đã xác nhận', () async {
     final settings = FakeSettingsRepository();
     final vm = DayTimesViewModel(settings: settings);
     addTearDown(vm.dispose);
-    expect(vm.loaded, isFalse);
-    await pumpEventQueue();
-    expect(vm.loaded, isTrue);
+    expect(vm.loaded, isTrue, reason: 'có ngay khung đầu, không đọc lại CSDL (chủ dự án báo mở chậm 04/12/2026)');
+    settings.data = const SettingsData(dayTimes: DayTimesSettings(wake: 300));
+    expect((vm.draft.wake, vm.hasChanges), (300, false));
 
     vm.update((s) => s.copyWith(hasBreakfast: false, hasLunch: false, hasDinner: false));
+    settings.data = const SettingsData(dayTimes: DayTimesSettings(wake: 330));
+    expect((vm.draft.wake, vm.hasChanges), (300, true), reason: 'đã sửa thì giữ bản nháp');
     expect(vm.allMealsOff, isTrue);
     expect(settings.writes, isEmpty, reason: 'chưa lưu');
 
