@@ -1,5 +1,5 @@
-// Thông báo nhỏ theo Material 3 (đặc tả ui-dong-bo, C1): có nút (Hoàn tác) thì ở lại tới khi bấm, đóng (✕) hoặc có
-// thông báo khác; không nút thì tự đóng sau 4 giây; một lần một thông báo.
+// Thông báo nhỏ (đặc tả ui-dong-bo, C1): có "Hoàn tác"/"Sửa" thì tự đóng sau 3 giây (chủ dự án chọn 04/12/2026), ở lại
+// khi trình đọc màn hình đang bật; "Thử lại" khi đọc lỗi ở lại; không nút thì tự đóng sau 4 giây; một lần một thông báo.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/domain/models/food_log_feedback.dart';
@@ -36,14 +36,53 @@ void main() {
     onUndo: () {},
   );
 
-  testWidgets('sau khi ghi món: có Hoàn tác và ✕, ở lại tới khi đóng', (tester) async {
+  testWidgets('sau khi ghi món: có Hoàn tác và ✕, còn ở 2 giây, tự đóng sau 3 giây', (tester) async {
+    await _show(tester, logged);
+    expect(find.widgetWithText(SnackBarAction, 'Hoàn tác'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Đã ghi Phở bò'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('✕ đóng ngay, không chờ hết 3 giây', (tester) async {
+    await _show(tester, logged);
+    await tester.tap(_close);
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('trình đọc màn hình đang bật: thông báo có Hoàn tác ở lại tới khi đóng', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      accessibleNavigation: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await _show(tester, logged);
     await tester.pump(const Duration(seconds: 30));
     await tester.pumpAndSettle();
     expect(find.text('Đã ghi Phở bò'), findsOneWidget);
-    expect(find.widgetWithText(SnackBarAction, 'Hoàn tác'), findsOneWidget);
     await tester.tap(_close);
     await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('keepOpen ("Thử lại" khi đọc lỗi): ở lại tới khi bấm', (tester) async {
+    var retried = 0;
+    await _show(
+      tester,
+      (context) => AppFeedback.showSnack(
+        context,
+        'Chưa đọc được dữ liệu.',
+        action: SnackBarAction(label: 'Thử lại', onPressed: () => retried++),
+        keepOpen: true,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thử lại'));
+    await tester.pumpAndSettle();
+    expect(retried, 1);
     expect(find.byType(SnackBar), findsNothing);
   });
 
@@ -59,14 +98,22 @@ void main() {
     expect(tester.getCenter(find.text('Hoàn tác')).dy, greaterThan(tester.getRect(find.text('Đã ghi Phở bò')).bottom));
   });
 
-  testWidgets('ghi nước: Hoàn tác bấm được sau lâu, bấm xong thì đóng', (tester) async {
+  testWidgets('ghi nước: Hoàn tác bấm được trong 3 giây, bấm xong thì đóng; không bấm thì tự đóng', (tester) async {
     var undone = 0;
-    await _show(tester, (context) => showUndoWaterSnack(context, ml: 250, onUndo: () async => undone++));
-    await tester.pump(const Duration(seconds: 30));
+    void water(BuildContext context) => showUndoWaterSnack(context, ml: 250, onUndo: () async => undone++);
+    await _show(tester, water);
+    await tester.pump(const Duration(seconds: 2));
     await tester.tap(find.text('Hoàn tác'));
     await tester.pumpAndSettle();
     expect(undone, 1);
     expect(find.byType(SnackBar), findsNothing);
+
+    await tester.tap(find.text('Hiện'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 3500));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+    expect(undone, 1);
   });
 
   testWidgets('không nút: tự đóng sau 4 giây; thông báo mới thay thông báo cũ', (tester) async {

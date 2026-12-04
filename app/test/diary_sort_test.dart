@@ -168,7 +168,7 @@ void main() {
       await tester.drag(find.text('Viên kẽm'), const Offset(-500, 0));
       await tester.pumpAndSettle();
       expect(find.text('Viên kẽm'), findsNothing);
-      await tester.pump(const Duration(seconds: 4)); // hết Hoàn tác thì xóa thật
+      await tester.pump(const Duration(seconds: 4)); // thông báo Hoàn tác tự đóng; mục đã xóa từ lúc vuốt
       await tester.pumpAndSettle();
       expect((await state.dayData()).doses, isEmpty);
 

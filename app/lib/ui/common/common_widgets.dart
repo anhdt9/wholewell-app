@@ -43,21 +43,29 @@ class ResponsiveStatRow extends StatelessWidget {
   }
 }
 
-/// Thông báo nhỏ của Material 3 (đặc tả ui-dong-bo, K6): một lần một thông báo; có nút thì kèm ✕ và ở lại tới khi
-/// bấm, đóng hoặc có thông báo khác (mặc định của Flutter khi có nút); không nút thì tự đóng sau 4 giây.
+/// Thông báo có "Hoàn tác" (hay "Sửa") sau khi ghi, sau khi xóa tự đóng sau chừng này (chủ dự án chọn 04/12/2026).
+const actionSnackDuration = Duration(seconds: 3);
+
+/// Thông báo nhỏ của Material 3 (đặc tả ui-dong-bo, K6): một lần một thông báo; không nút thì tự đóng sau 4 giây. Có
+/// nút thì kèm ✕ và tự đóng sau [actionSnackDuration]; ở lại tới khi bấm, đóng hoặc có thông báo khác nếu trình đọc
+/// màn hình đang bật (để kịp bấm) hoặc người gọi đặt `keepOpen` (vd. "Thử lại" khi đọc lỗi).
 abstract final class AppFeedback {
-  static void showSnack(BuildContext context, String message, {SnackBarAction? action}) {
+  static void showSnack(BuildContext context, String message, {SnackBarAction? action, bool keepOpen = false}) {
     final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger != null) show(messenger, message, action: action);
+    if (messenger != null) show(messenger, message, action: action, keepOpen: keepOpen);
   }
 
   /// Như [showSnack] khi đã giữ sẵn [messenger] (màn đóng trước khi hiện).
-  static void show(ScaffoldMessengerState messenger, String message, {SnackBarAction? action}) {
+  static void show(ScaffoldMessengerState messenger, String message, {SnackBarAction? action, bool keepOpen = false}) {
+    // Flutter mặc định để thông báo có nút ở lại (`persist`), nên phải đặt rõ.
+    final persist = action != null && (keepOpen || MediaQuery.accessibleNavigationOf(messenger.context));
     messenger
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
           content: Text(message),
+          duration: action == null ? const Duration(seconds: 4) : actionSnackDuration,
+          persist: persist,
           action: action,
           showCloseIcon: action != null,
           // Mức mặc định 0,25 đẩy "Hoàn tác" xuống hàng ở 360 dp dù câu ngắn; 0,4 giữ một hàng tới khi chữ rất lớn.

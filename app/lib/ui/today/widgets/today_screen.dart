@@ -74,6 +74,8 @@ class _TodayScreenState extends State<TodayScreen> {
       context,
       l10n.readFailedSnack,
       action: SnackBarAction(label: l10n.retryAction, onPressed: () => unawaited(_vm.retryRead())),
+      // Lỗi cần người dùng bấm "Thử lại": không tự đóng.
+      keepOpen: true,
     );
   }
 

@@ -1,5 +1,5 @@
-/// Báo kết quả một lần xóa mục nhật ký (đặc tả ui-dong-bo: xóa ngay, có Hoàn tác): "Đã xóa …" kèm Hoàn tác; thông báo
-/// ở lại tới khi bấm, đóng hoặc có thông báo khác.
+/// Báo kết quả một lần xóa mục nhật ký (đặc tả ui-dong-bo: xóa ngay, có Hoàn tác): "Đã xóa …" kèm Hoàn tác, tự đóng
+/// như mọi thông báo có nút ([AppFeedback]).
 library;
 
 import 'dart:async';

@@ -226,7 +226,7 @@ void main() {
       return state;
     }
 
-    testWidgets('vuốt món ở Nhật ký: xóa ngay, không hỏi; Hoàn tác trả lại; thông báo ở lại tới khi đóng', (
+    testWidgets('vuốt món ở Nhật ký: xóa ngay, không hỏi; Hoàn tác trả lại; thông báo tự đóng sau 3 giây', (
       tester,
     ) async {
       final state = await diaryState(tester);
@@ -242,12 +242,11 @@ void main() {
 
       await tester.drag(find.text('Phở bò'), const Offset(-600, 0));
       await tester.pumpAndSettle();
-      await tester.pump(const Duration(seconds: 30));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('Đã xóa Phở bò'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
-      expect(find.text('Đã xóa Phở bò'), findsOneWidget, reason: 'có nút thì không tự đóng');
-      await tester.tap(find.descendant(of: find.byType(SnackBar), matching: find.byType(IconButton)));
-      await tester.pumpAndSettle();
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(SnackBar), findsNothing, reason: 'có nút vẫn tự đóng sau 3 giây');
       expect(await state.todayFoods(), isEmpty);
       expect(find.text('Phở bò'), findsNothing);
     });
