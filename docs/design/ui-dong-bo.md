@@ -251,7 +251,7 @@ Ký hiệu: `[Nút]` Filled; `(Nút)` tonal; `‹Nút›` chữ; `┌┐` thẻ 
 │ ╔ Lần uống 21:30               ▸ ╗ │ secondaryContainer
 │ ║ Magie 250 mg (giả lập)         ║ │
 │ ║ [        ✓✓ Đã uống          ] ║ │ trong khung giờ
-│ ╚════════════════════════════════╝ │ sớm/trễ: ‹Uống sớm?› / ‹Đánh dấu›
+│ ╚════════════════════════════════╝ │ ngoài khung giờ: xem dưới wireframe
 │ ┌ 💧 Nước uống                 ▸ ┐ │
 │ │ Đã uống 830 ml                 │ │
 │ │ Tham chiếu tổng nước: 3,7 L…   │ │
@@ -286,6 +286,16 @@ Ký hiệu: `[Nút]` Filled; `(Nút)` tonal; `‹Nút›` chữ; `┌┐` thẻ 
 │  ◉Hôm nay  Nhật ký  Bổ sung  Tôi   │
 └────────────────────────────────────┘
 ```
+
+Thẻ lần uống kế tiếp ngoài khung giờ (chủ dự án yêu cầu 04/12/2026) chỉ còn một dòng, nút chữ thay mũi tên ở đuôi:
+
+```
+│ ╔ 💊 Lần uống 21:30     ‹Uống sớm?› ╗ │ quá giờ: ‹Đánh dấu›
+│ ║    Magie 250 mg (giả lập)         ║ │ chạm cả hàng hay nút: Lần uống hôm nay
+│ ╚═══════════════════════════════════╝ │
+```
+
+Giờ uống không nằm trọn một dòng, hoặc tên sản phẩm quá hai dòng cạnh nút (chữ lớn, màn hẹp, tên dài): đuôi dòng là ▸, nút xuống dưới, thẳng lề chữ.
 
 Ngày chưa có gì: thay các thẻ giữa bằng một `┌ Chưa có mục nào hôm nay ┐` với `(Ghi món ăn)` và `‹Thêm bổ sung›`.
 
@@ -513,13 +523,24 @@ Ngày đang xem khác hôm nay (chủ dự án yêu cầu 04/12/2026): ô thứ 
 
 ```
 ┌──────────── ▁▁ ───────────────────┐
-│ Cảnh báo hôm nay   ‹Đánh dấu đã đọc›
-│ ⚠ Vượt giới hạn an toàn (1)       │
-│ ┌ Magie                 600 mg  ▸┐│ NoticeCard cảnh báo
-│ │ Giới hạn 350 mg · vượt 71%     ││
-│ └────────────────────────────────┘│
+│ Cảnh báo hôm nay  ‹Đánh dấu đã đọc›│ không vừa một hàng: nút xuống dưới, căn phải
+│ ⚠ Vượt giới hạn an toàn (2)       │
+│ ╔(⚠) Magie              600 mg   ╗│ thẻ tô cảnh báo, dòng danh sách
+│ ║    Vượt 250 mg (71%)         ▸ ║│ biểu tượng tròn và ▸ canh giữa dòng
+│ ║    Giới hạn 350 mg             ║│
+│ ║    Chỉ tính từ thuốc, TPBS     ║│
+│ ╚════════════════════════════════╝│
+│ ╔(⚠) Canxi             2900 mg   ╗│
+│ ║    Vượt 400 mg (16%)         ▸ ║│
+│ ║    Giới hạn 2500 mg            ║│
+│ ║    Tất cả từ món ăn            ║│
+│ ║    Lượng này đến từ món ăn …   ║│ phần chân, thẳng lề chữ, rộng hết thẻ
+│ ╚════════════════════════════════╝│
+│ Xem lại liều bổ sung; hỏi bác sĩ… │ khi có phần từ bổ sung
 └───────────────────────────────────┘
 ```
+
+Dòng đầu mỗi chất là tên và lượng đã nạp (chữ lớn thì xuống hai dòng); phần vượt có dòng riêng màu đỏ (chủ dự án yêu cầu cân lại bố cục, 04/12/2026). Chạm cả thẻ mở Chi tiết chất.
 
 Mục "Lưu ý lịch hôm nay" chỉ hiện khi có lưu ý (rà soát UX 04/12/2026).
 
@@ -602,7 +623,7 @@ Một nút "Lưu" duy nhất (hết trùng). Ghi một lần: thêm ô tên và 
 
 **Dòng thời gian** (chủ dự án yêu cầu giữ, 04/12/2026; M3 không có thành phần này nên tự dựng bằng màu và chữ M3):
 
-- Cột trái: giờ (`titleSmall`, chữ số rộng bằng nhau, cột rộng theo cỡ chữ hệ thống), dấu trạng thái 28 dp, đường nối liền xuống giờ sau. Giờ ngang với tên đầu tiên của giờ đó.
+- Cột trái: giờ (`titleSmall`, chữ số rộng bằng nhau, cột rộng theo cỡ chữ hệ thống), dấu trạng thái 20 dp, đường nối liền xuống giờ sau. Giờ ngang với tên đầu tiên của giờ đó, dấu ngang dòng phụ: cụm hai thứ cao bằng hai dòng chữ nên nằm giữa dòng danh sách (chủ dự án yêu cầu 04/12/2026).
 - Dấu mỗi giờ: ✓ nền màu "trong khoảng" khi đã uống hết; đồng hồ nền `primaryContainer` khi có lần đến giờ hoặc quá giờ chưa đánh dấu; vòng viền khi còn lần chưa tới giờ; − nền xám khi đã đánh dấu hết nhưng có lần bỏ qua.
 - Dấu chỉ để nhìn, không chạm được; trình đọc màn hình bỏ qua vì trạng thái từng lần đã có chữ hoặc nút.
 - Bên phải: dòng danh sách M3, không biểu tượng đầu dòng, không khung thẻ.

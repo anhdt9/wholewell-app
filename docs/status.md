@@ -691,6 +691,13 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Test: app 627 đạt, 7 bỏ qua trên máy dev (6 golden chỉ chạy trên Linux, 1 test sinh dữ liệu giả lập), `journal_db` 147, engine 316; `flutter analyze` và `verify_pack.py` sạch. CI của PR #141 đạt.
     - S24: 04/12/2026 đã cài bản prod build từ commit c255e3a, có dòng thời gian (`adb install -r --user 0`, giữ dữ liệu); APK 101.599.692 byte, tệp trên máy trùng sha256 với bản build. Máy ảo Android 11 còn ở commit 0127358 (bản dev, x64): app mở được vào màn Hôm nay.
 
+102. **Chỉnh giao diện theo góp ý trên máy, sửa màn Ghi nước mở chậm** (04/12/2026; nhánh `fix/can-doi-giao-dien-0412`, PR chờ chủ dự án duyệt; sửa nhỏ sau khi xem trên máy, không cần đặc tả; mục 101 ở nhánh `feat/audit-ux-3-16-17`, chưa gộp):
+    - **Ghi nước mở chậm:** cùng nguyên nhân với Giờ trong ngày: lượng lần trước đọc muộn nên khung đầu trống, mà hiệu ứng chuyển màn Material 3 chụp khung đó. Nay Hôm nay đọc sẵn (`JournalDayRepository.watchLastWaterMl`), màn có ô nhập ngay khung đầu. Rà các màn khác bằng test tạm: Chi tiết sản phẩm và Quản lý hộp còn vòng tải ở khung đầu, **chưa sửa**.
+    - **Lần uống hôm nay:** dấu trạng thái 20 dp (trước 28); cụm giờ và dấu cao bằng hai dòng chữ nên nằm giữa dòng.
+    - **Bảng Cảnh báo hôm nay:** mỗi chất vượt là một dòng danh sách trên thẻ cảnh báo, biểu tượng tròn và mũi tên canh giữa, phần vượt có dòng riêng màu đỏ, câu về món ăn thẳng lề chữ (lệch do mũi tên nằm trong hàng canh theo chân chữ). Tiêu đề bảng không còn bị nút "Đánh dấu đã đọc" ép thành hai dòng: không đủ chỗ thì nút xuống dưới.
+    - **Thẻ lần uống kế tiếp:** ngoài khung giờ còn một dòng, nút "Uống sớm?" hay "Đánh dấu" ở đuôi (cao 72 dp thay cho 136 dp); chữ không vừa cạnh nút thì nút xuống dưới. Nút vẫn mở "Lần uống hôm nay" như trước.
+    - Test: app 633 đạt, 7 bỏ qua trên máy dev; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.
