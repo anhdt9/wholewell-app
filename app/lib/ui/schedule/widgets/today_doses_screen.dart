@@ -1,21 +1,33 @@
-/// Màn Lần uống hôm nay: danh sách theo giờ uống, mỗi lần uống một dòng với nút theo trạng thái (đặc tả ui-dong-bo).
+/// Màn Lần uống hôm nay: dòng thời gian theo giờ uống (giờ, dấu trạng thái, đường nối), mỗi lần uống một dòng với nút
+/// theo trạng thái (đặc tả ui-dong-bo).
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/entry_time.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
+import '../../core/text_measure.dart';
 import '../../labels.dart';
 import '../view_models/today_doses_view_model.dart';
 import 'scheduled_dose_flow.dart';
 import '../../core/push_once.dart';
+
+/// Lề trên dưới của dòng lần uống (dòng hai chữ cao 72 dp như Material 3). Cột giờ bắt đầu cùng mức, nên dòng đặt cao
+/// tối thiểu 0 để [ListTile] không tự canh giữa chữ.
+const _rowTop = 14.0;
+const _rowPadding = EdgeInsetsDirectional.only(start: AppSpacing.md, end: AppSpacing.xl);
+
+/// Cỡ dấu trạng thái, cũng là bề rộng tối thiểu của cột giờ.
+const _dotSize = 28.0;
 
 class TodayDosesScreen extends StatefulWidget {
   const TodayDosesScreen({super.key, required this.viewModel});
@@ -54,20 +66,155 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
         builder: (context, _) {
           final vm = viewModel;
           if (!vm.loaded) return const DelayedProgress();
-          if (vm.schedules.isEmpty) return EmptyState(icon: Symbols.schedule, message: l10n.todayDosesEmpty);
+          if (vm.schedules.isEmpty) {
+            return EmptyState(
+              icon: Symbols.schedule,
+              message: l10n.todayDosesEmpty,
+              actionLabel: vm.hasNoProducts ? l10n.supplementsAddProduct : null,
+              onAction: () => unawaited(context.pushOnce<void>(AppRoutes.addProduct)),
+            );
+          }
           final now = vm.now;
-          return ListView(
-            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-            children: [
-              for (final time in vm.times) ...[
-                SectionHeader(formatMinutesHhMm(time)),
-                for (final s in vm.schedulesAt(time))
-                  _DoseTile(key: ValueKey(s.id), viewModel: vm, schedule: s, phase: vm.phaseOf(s, now)),
+          final times = vm.times;
+          // Cột giờ nằm ngoài ListTile nên tự chừa vùng khuyết của màn khi xoay ngang.
+          return SafeArea(
+            top: false,
+            bottom: false,
+            child: ListView(
+              padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.lg),
+              children: [
+                for (final (i, time) in times.indexed)
+                  _TimeSlot(
+                    key: ValueKey(time),
+                    time: time,
+                    status: vm.slotStatusAt(time, now),
+                    isFirst: i == 0,
+                    isLast: i == times.length - 1,
+                    doses: [
+                      for (final s in vm.schedulesAt(time))
+                        _DoseTile(key: ValueKey(s.id), viewModel: vm, schedule: s, phase: vm.phaseOf(s, now)),
+                    ],
+                  ),
               ],
-            ],
+            ),
           );
         },
       ),
+    );
+  }
+}
+
+/// Một giờ uống trên dòng thời gian: cột trái là giờ, dấu trạng thái và đường nối xuống giờ sau; bên phải là các lần
+/// uống của giờ đó. Cột trái cao theo các dòng bên phải nhờ [Stack]. Không dùng [IntrinsicHeight]: [ListTile] tính
+/// thiếu chiều cao nội tại khi tên xuống dòng, làm hai giờ đè lên nhau.
+class _TimeSlot extends StatelessWidget {
+  const _TimeSlot({
+    super.key,
+    required this.time,
+    required this.status,
+    required this.isFirst,
+    required this.isLast,
+    required this.doses,
+  });
+
+  final int time;
+  final DoseSlotStatus status;
+  final bool isFirst;
+  final bool isLast;
+  final List<Widget> doses;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final scaler = MediaQuery.textScalerOf(context);
+    final timeStyle = tabularNumberStyle(t.titleSmall);
+    // Cột rộng theo chữ giờ ở cỡ chữ hệ thống; chữ số rộng bằng nhau nên các giờ thẳng cột.
+    final columnWidth = math.max(
+      _dotSize,
+      measureTextWidth('00:00', timeStyle, scaler: scaler, direction: Directionality.of(context)).ceilToDouble(),
+    );
+    final nameStyle = t.bodyLarge!;
+    return Stack(
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.only(start: AppSpacing.lg + columnWidth, bottom: isLast ? 0 : AppSpacing.sm),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: doses),
+        ),
+        PositionedDirectional(
+          start: AppSpacing.lg,
+          top: 0,
+          bottom: 0,
+          width: columnWidth,
+          child: Column(
+            children: [
+              // Phần cuối của đường nối từ giờ trước, dừng ngay trên giờ này.
+              SizedBox(
+                height: _rowTop,
+                child: isFirst
+                    ? null
+                    : const Padding(
+                        padding: EdgeInsets.only(bottom: AppSpacing.xs),
+                        child: _Connector(),
+                      ),
+              ),
+              // Giờ canh giữa dòng tên đầu tiên.
+              ConstrainedBox(
+                constraints: BoxConstraints(minHeight: scaler.scale(nameStyle.fontSize!) * nameStyle.height!),
+                child: Center(
+                  child: Semantics(header: true, child: Text(formatMinutesHhMm(time), style: timeStyle)),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              // Chỉ để nhìn: trạng thái từng lần đã có chữ hoặc nút ở dòng.
+              ExcludeSemantics(child: _SlotDot(status)),
+              if (!isLast)
+                const Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: AppSpacing.xs),
+                    child: _Connector(),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Đường nối các giờ trên dòng thời gian.
+class _Connector extends StatelessWidget {
+  const _Connector();
+
+  @override
+  Widget build(BuildContext context) => const VerticalDivider(width: 2, thickness: 2);
+}
+
+/// Dấu trạng thái của một giờ uống: ✓ đã uống hết, đồng hồ cần uống, — đã xong có lần bỏ qua, vòng viền chưa tới giờ.
+class _SlotDot extends StatelessWidget {
+  const _SlotDot(this.status);
+
+  final DoseSlotStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final ww = context.wwColors;
+    final (Color? fill, IconData? icon, Color? ink) = switch (status) {
+      DoseSlotStatus.taken => (ww.inRange, Symbols.check, ww.onInRange),
+      DoseSlotStatus.due => (cs.primaryContainer, Symbols.schedule, cs.onPrimaryContainer),
+      DoseSlotStatus.settled => (cs.surfaceContainerHighest, Symbols.remove, cs.onSurfaceVariant),
+      DoseSlotStatus.upcoming => (null, null, null),
+    };
+    return Container(
+      width: _dotSize,
+      height: _dotSize,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: fill,
+        border: fill == null ? Border.all(color: cs.outline, width: 2) : null,
+      ),
+      child: icon == null ? null : Icon(icon, size: 18, color: ink),
     );
   }
 }
@@ -120,7 +267,8 @@ class _DoseTileState extends State<_DoseTile> {
     }
   }
 
-  /// "Đánh dấu" lần đã quá giờ: hỏi giờ đã uống; mốc mặc định là giờ lúc chạm (rà soát 03/12, L1).
+  /// "Đánh dấu" lần đã quá giờ: hỏi giờ đã uống; mốc mặc định là giờ lúc chạm (rà soát 03/12, L1). Giờ chưa tới thì
+  /// không ghi (rà soát UX 04/12/2026, mục 5).
   Future<void> _markOverdue() async {
     final at = _vm.now;
     final picked = await showTimePicker(
@@ -128,7 +276,12 @@ class _DoseTileState extends State<_DoseTile> {
       initialTime: TimeOfDay(hour: at.hour, minute: at.minute),
     );
     if (picked == null || !mounted) return;
-    await _take(DateTime(at.year, at.month, at.day, picked.hour, picked.minute));
+    final taken = DateTime(at.year, at.month, at.day, picked.hour, picked.minute);
+    if (isFutureEntryTime(taken, now: _vm.now)) {
+      AppFeedback.showSnack(context, AppLocalizations.of(context).entryTimeNotYet);
+      return;
+    }
+    await _take(taken);
   }
 
   Future<void> _takeEarly() async {
@@ -143,7 +296,6 @@ class _DoseTileState extends State<_DoseTile> {
     final schedule = widget.schedule;
     final product = _vm.productOf(schedule.productId);
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final name = product?.name ?? l10n.doseProductFallback('${schedule.productId}');
     final doseLabel = product == null
         ? l10n.doseServings(fmt(schedule.servings))
@@ -153,7 +305,9 @@ class _DoseTileState extends State<_DoseTile> {
     if (widget.phase == ScheduleWindowPhase.taken) {
       final dose = _vm.doseOf(schedule);
       return ListTile(
-        leading: Icon(Symbols.check_circle, fill: 1, color: context.wwColors.inRange),
+        contentPadding: _rowPadding,
+        minTileHeight: 0,
+        minVerticalPadding: _rowTop,
         title: title,
         subtitle: Text(
           dose == null ? l10n.doseTaken : l10n.doseTakenAt(formatMinutesHhMm(dose.at.hour * 60 + dose.at.minute)),
@@ -220,11 +374,9 @@ class _DoseTileState extends State<_DoseTile> {
           ),
         };
         return ListTile(
-          titleAlignment: ListTileTitleAlignment.top,
-          leading: Icon(
-            widget.phase == ScheduleWindowPhase.skipped ? Symbols.do_not_disturb_on : Symbols.radio_button_unchecked,
-            color: widget.phase == ScheduleWindowPhase.inWindow ? cs.primary : cs.onSurfaceVariant,
-          ),
+          contentPadding: _rowPadding,
+          minTileHeight: 0,
+          minVerticalPadding: _rowTop,
           title: title,
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

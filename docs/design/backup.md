@@ -110,7 +110,7 @@ flowchart LR
 ```
 
 - **Xuất dữ liệu (`[ Xuất dữ liệu ]`):** luôn mở hộp thoại cảnh báo trước khi tạo/lưu JSON qua SAF: `"Tệp này không được mã hóa. Ai có tệp đều đọc được."` (`[ Hủy ]` / `[ Tiếp tục xuất ]`).
-- **Rút đồng ý (`[ Rút đồng ý ]`):** mở hộp thoại xác nhận: `"Rút đồng ý sẽ xóa mọi dữ liệu trên máy này. Nếu có bản sao lưu, bạn có thể khôi phục sau."` (`[ Hủy ]` / `[ Rút đồng ý ]` màu `error`).
+- **Rút đồng ý (`[ Rút đồng ý ]`):** mở hộp thoại xác nhận: `"Rút đồng ý sẽ xóa mọi dữ liệu trên máy này. Nếu có bản sao lưu, bạn có thể khôi phục sau."` Phải gõ `XÓA` như Xóa toàn bộ thì nút xác nhận mới bật (rà soát UX 04/12/2026). (`[ Hủy ]` / `[ Rút đồng ý ]` màu `error`).
 - **Xóa toàn bộ (`[ Xóa toàn bộ dữ liệu ]`):** hộp thoại gõ `XÓA` với lời văn: `"Mọi dữ liệu trên máy này sẽ bị xóa và không lấy lại được, trừ khi bạn có bản sao lưu. Gõ XÓA để xác nhận."`.
 
 ## Trạng thái
@@ -119,7 +119,7 @@ flowchart LR
 |---|---|---|---|---|
 | **Sao lưu và khôi phục** | Chưa từng sao lưu: `"Chưa sao lưu qua tệp"` | Vòng xoay `"Đang mã hóa bản sao lưu..."` | Không ghi được tệp / hủy chọn SAF: `"Chưa lưu được tệp sao lưu."` | Lưu ý quên mã khôi phục không mở lại được tệp |
 | **Khôi phục từ tệp** | Chưa chọn tệp: nút `[ Khôi phục ]` tắt | `"Đang giải mã và kiểm tra..."` | Sai mã/hỏng: `"Mã khôi phục không đúng hoặc tệp đã bị hỏng."` · Bản app cũ: `"Tệp sao lưu được tạo bởi phiên bản WholeWell mới hơn. Hãy cập nhật app trước khi khôi phục."` | Hỏi xác nhận thay dữ liệu cũ nếu máy đang có CSDL mở |
-| **Quyền riêng tư** | Chưa bật Drive: `"Google Drive: chưa bật"` | Đang tạo JSON / đang xóa | Không xuất được tệp: `"Chưa xuất được dữ liệu."` | Cảnh báo JSON không mã hóa; gõ `XÓA` khi xóa toàn bộ |
+| **Quyền riêng tư** | Chưa bật Drive: `"Google Drive: chưa bật"` | Đang tạo JSON / đang xóa | Không xuất được tệp: `"Chưa xuất được dữ liệu."` | Cảnh báo JSON không mã hóa; gõ `XÓA` khi rút đồng ý hoặc xóa toàn bộ |
 
 ## Nội dung chữ
 

@@ -7,6 +7,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../../domain/models/journal_entry_ref.dart';
 import '../services/journal_db_service.dart';
 import 'journal_write.dart';
 import 'table_cache.dart';
@@ -88,7 +89,8 @@ abstract interface class SupplementRepository {
 
   Future<Result<void>> updateBox(int boxId, {required double remaining, String? expiryMonth});
 
-  Future<Result<void>> deleteBox(int boxId);
+  /// Xóa ngay một hộp và các dòng trừ kho của nó; kết quả là mục để Hoàn tác, null khi hộp không còn.
+  Future<Result<Undoable?>> deleteBox(int boxId);
 
   Future<void> dispose();
 }
@@ -178,11 +180,29 @@ class CachedSupplementRepository implements SupplementRepository {
       writeJournal(_db, (j) => j.updateBox(boxId, remaining: remaining, expiryMonth: expiryMonth));
 
   @override
-  Future<Result<void>> deleteBox(int boxId) => writeJournal(_db, (j) => j.deleteBox(boxId));
+  Future<Result<Undoable?>> deleteBox(int boxId) => writeJournal(_db, (j) async {
+    final deleted = await j.deleteBox(boxId);
+    return deleted == null ? null : _UndoDeleteBox(_db, j, deleted);
+  });
 
   @override
   Future<void> dispose() async {
     await _cache.dispose();
     await _details.dispose();
+  }
+}
+
+/// Hoàn tác xóa hộp, chỉ trên đúng kết nối đã xóa: khôi phục hay xóa toàn bộ dữ liệu thay kết nối thì thôi.
+class _UndoDeleteBox implements Undoable {
+  _UndoDeleteBox(this._db, this._journal, this._deleted);
+
+  final JournalDbService _db;
+  final JournalRepository _journal;
+  final DeletedBox _deleted;
+
+  @override
+  Future<Result<void>> undo() async {
+    if (!identical(_db.journal, _journal)) return const Result.error(StorageException('Dữ liệu đã được thay.'));
+    return writeJournal(_db, (j) => j.restoreBox(_deleted));
   }
 }

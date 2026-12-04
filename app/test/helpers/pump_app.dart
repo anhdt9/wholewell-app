@@ -361,12 +361,12 @@ TodayViewModel testTodayViewModel(AppBootstrap state) {
 Widget testTodayScreen(AppBootstrap state) => Scaffold(body: TodayScreen(viewModel: testTodayViewModel(state)));
 
 /// Màn chính với ViewModel của các tab đã chuyển sang MVVM.
-HomeScreen testHomeScreen(AppBootstrap state, {Listenable? showTodayTabRequests}) => HomeScreen(
+HomeScreen testHomeScreen(AppBootstrap state, {Listenable? ulAlertRequests}) => HomeScreen(
   todayViewModel: testTodayViewModel(state),
   meViewModel: testMeViewModel(state),
   diaryViewModel: testDiaryViewModel(state),
   supplementsViewModel: testSupplementsViewModel(state),
-  showTodayTabRequests: showTodayTabRequests,
+  ulAlertRequests: ulAlertRequests,
 );
 
 /// Lấy giá trị của `Result` trong test (hỏng ngay nếu là lỗi).
@@ -565,6 +565,17 @@ Future<void> pickFromDropdown(WidgetTester tester, Finder dropdown, String label
 
 /// Đóng hộp thoại toàn màn hình đang mở bằng ✕.
 Future<void> closeDialog(WidgetTester tester) => tester.tap(find.byTooltip('Đóng').last);
+
+/// Chọn [hour]:[minute] trong hộp chọn giờ đang mở: chuyển sang chế độ gõ số rồi bấm OK.
+Future<void> typePickedTime(WidgetTester tester, int hour, int minute) async {
+  await tester.tap(find.byTooltip('Chuyển sang chế độ nhập văn bản'));
+  await tester.pumpAndSettle();
+  final fields = find.descendant(of: find.byType(TimePickerDialog), matching: find.byType(TextField));
+  await tester.enterText(fields.at(0), '$hour');
+  await tester.enterText(fields.at(1), '$minute'.padLeft(2, '0'));
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+}
 
 /// Chạm ô tìm để mở màn tìm toàn màn hình rồi gõ [query]; đợi kết quả.
 Future<void> searchFor(WidgetTester tester, String query) async {

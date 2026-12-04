@@ -203,13 +203,11 @@ class _AlertsContent extends StatelessWidget {
           ],
           if (anySupplement) ...[const SizedBox(height: AppSpacing.sm), Text(l10n.todayUlFooter, style: grey)],
         ],
-        const SizedBox(height: AppSpacing.xl),
-        // 2. Lưu ý lịch hôm nay (cả lưu ý đã "Đã hiểu").
-        _SectionTitle(icon: Symbols.info, text: l10n.todayAlertsNoticeSection(notices.length), color: cs.onSurface),
-        const SizedBox(height: AppSpacing.sm),
-        if (notices.isEmpty)
-          Text(l10n.todayAlertsNoticeEmpty, style: grey)
-        else
+        // 2. Lưu ý lịch hôm nay (cả lưu ý đã "Đã hiểu"); không có thì ẩn cả mục (rà soát UX 04/12/2026, mục 25).
+        if (notices.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xl),
+          _SectionTitle(icon: Symbols.info, text: l10n.todayAlertsNoticeSection(notices.length), color: cs.onSurface),
+          const SizedBox(height: AppSpacing.sm),
           for (final (i, n) in notices.indexed) ...[
             if (i > 0) const SizedBox(height: AppSpacing.sm),
             NoticeCard(
@@ -220,6 +218,7 @@ class _AlertsContent extends StatelessWidget {
               ],
             ),
           ],
+        ],
       ],
     );
   }

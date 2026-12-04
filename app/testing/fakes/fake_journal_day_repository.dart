@@ -35,6 +35,18 @@ class FakeJournalDayRepository implements JournalDayRepository {
 
   bool _isLoading(DateTime day) => loadingDays.contains(_dateOnly(day));
 
+  /// Ngày mà riêng nước chưa đọc xong (nước có thể đọc xong sau cùng), tới khi [finishWaterLoading].
+  final loadingWaterDays = <DateTime>{};
+
+  /// Nước của [day] đọc xong: chỉ báo người nghe nước của ngày đó.
+  void finishWaterLoading(DateTime day) {
+    final d = _dateOnly(day);
+    loadingWaterDays.remove(d);
+    for (final h in _waterHandles.toList()) {
+      if (h.day == d) h.onChange();
+    }
+  }
+
   /// Ngày đang có người nghe.
   List<DateTime> get watchedDays => [for (final h in _handles) h.day];
 
@@ -145,7 +157,7 @@ class FakeJournalDayRepository implements JournalDayRepository {
       _dateOnly(day),
       onChange,
       (d) => _waterByDay[_dateOnly(d)] ?? const <WaterRecord>[],
-      _isLoading,
+      (d) => _isLoading(d) || loadingWaterDays.contains(_dateOnly(d)),
       const [],
     );
     _waterHandles.add(h);

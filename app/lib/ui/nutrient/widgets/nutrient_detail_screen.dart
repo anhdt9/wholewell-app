@@ -4,6 +4,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -175,6 +176,13 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                           if (ulExceeded) StatusTag(l10n.nutrientUlExceeded, tone: NoticeTone.warning),
                         ],
                       ),
+                      if (ulExceeded) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          vm.ulFromFoodOnly(average: _sevenDayMode) ? l10n.todayUlFoodAdvice : l10n.todayUlFooter,
+                          style: t.bodyMedium,
+                        ),
+                      ],
                       const SizedBox(height: AppSpacing.xs),
                       Text(_ulScopeDescription(l10n, def), style: t.bodySmall),
                       const SizedBox(height: AppSpacing.xs),
@@ -239,6 +247,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                 targetValue: target?.value,
                 caution: caution,
                 ulValue: activeStatus.ul,
+                scopedUl: vm.hasScopedUl,
                 unit: u,
                 format: _amt,
               ),
@@ -434,12 +443,15 @@ class _SourceDotLabel extends StatelessWidget {
 }
 
 class _SevenDayChartCard extends StatelessWidget {
-  final List<({DateTime day, double amount})> days;
+  final List<({DateTime day, double amount, double ulAmount})> days;
   final double? targetValue;
 
   /// Chế độ thận trọng: đường mức khuyến nghị gọi là mức tham chiếu.
   final bool caution;
   final double? ulValue;
+
+  /// Giới hạn chỉ tính một phần nguồn: vạch giới hạn so với phần đó, vẽ riêng trong mỗi cột.
+  final bool scopedUl;
   final String unit;
 
   /// Định dạng lượng theo đơn vị hiển thị.
@@ -450,6 +462,7 @@ class _SevenDayChartCard extends StatelessWidget {
     required this.targetValue,
     required this.caution,
     required this.ulValue,
+    required this.scopedUl,
     required this.unit,
     required this.format,
   });
@@ -469,10 +482,14 @@ class _SevenDayChartCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
 
     final values = days;
-    final maxData = values.fold<double>(0, (m, v) => v.amount > m ? v.amount : m);
-    final showUlLine = ulValue != null && ulValue! > 0 && maxData >= 0.7 * ulValue!;
+    final maxData = values.fold<double>(0, (m, v) => math.max(m, v.amount));
+    final maxUl = values.fold<double>(0, (m, v) => math.max(m, v.ulAmount));
+    // Vạch giới hạn so với phần xét giới hạn, không so với tổng mọi nguồn (rà soát UX 04/12/2026, mục 2).
+    final showUlLine = ulValue != null && ulValue! > 0 && (scopedUl ? maxUl : maxData) >= 0.7 * ulValue!;
+    final showUlPart = showUlLine && scopedUl;
     final rawPeak = [
       maxData,
+      if (showUlPart) maxUl,
       if (targetValue != null && targetValue! > 0) targetValue!,
       if (showUlLine) ulValue!,
     ].fold<double>(0, math.max);
@@ -490,6 +507,8 @@ class _SevenDayChartCard extends StatelessWidget {
               child: CustomPaint(
                 painter: _SevenDayColumnsPainter(
                   amounts: [for (final v in values) v.amount],
+                  ulParts: showUlPart ? [for (final v in values) v.ulAmount] : null,
+                  ulPartColor: ww.warning,
                   scaleMax: scaleMax,
                   targetValue: targetValue,
                   ulValue: showUlLine ? ulValue : null,
@@ -507,12 +526,20 @@ class _SevenDayChartCard extends StatelessWidget {
                 for (var i = 0; i < values.length; i++)
                   Expanded(
                     child: Semantics(
-                      label: l10n.nutrientDaySemantics(
-                        values[i].day.day,
-                        values[i].day.month,
-                        format(values[i].amount),
-                        unit,
-                      ),
+                      label: showUlPart
+                          ? l10n.nutrientDayUlSemantics(
+                              values[i].day.day,
+                              values[i].day.month,
+                              format(values[i].amount),
+                              unit,
+                              format(values[i].ulAmount),
+                            )
+                          : l10n.nutrientDaySemantics(
+                              values[i].day.day,
+                              values[i].day.month,
+                              format(values[i].amount),
+                              unit,
+                            ),
                       child: LayoutBuilder(
                         builder: (context, constraints) {
                           final style = tabularNumberStyle(
@@ -555,6 +582,7 @@ class _SevenDayChartCard extends StatelessWidget {
                     ),
                   if (showUlLine)
                     _DashedLegendItem(color: ww.warning, text: l10n.nutrientUlLegend(format(ulValue!), unit)),
+                  if (showUlPart) _SwatchLegendItem(color: ww.warning, text: l10n.nutrientUlPartLegend),
                 ],
               ),
             ],
@@ -584,8 +612,33 @@ class _DashedLegendItem extends StatelessWidget {
   }
 }
 
+/// Chú thích cho phần tô trong cột.
+class _SwatchLegendItem extends StatelessWidget {
+  const _SwatchLegendItem({required this.color, required this.text});
+
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 8, height: 12, color: color),
+        const SizedBox(width: AppSpacing.sm),
+        Flexible(child: Text(text, style: t.bodySmall)),
+      ],
+    );
+  }
+}
+
 class _SevenDayColumnsPainter extends CustomPainter {
   final List<double> amounts;
+
+  /// Phần xét giới hạn của từng ngày, vẽ hẹp hơn trong cột tổng; null khi giới hạn tính mọi nguồn.
+  final List<double>? ulParts;
+  final Color ulPartColor;
   final double scaleMax;
   final double? targetValue;
   final double? ulValue;
@@ -597,6 +650,8 @@ class _SevenDayColumnsPainter extends CustomPainter {
 
   const _SevenDayColumnsPainter({
     required this.amounts,
+    required this.ulParts,
+    required this.ulPartColor,
     required this.scaleMax,
     required this.targetValue,
     required this.ulValue,
@@ -630,6 +685,19 @@ class _SevenDayColumnsPainter extends CustomPainter {
       final isLatest = i == amounts.length - 1;
       final color = ratio == 0 ? trackColor : (isLatest ? latestBarColor : pastBarColor);
       canvas.drawRRect(rrect, Paint()..color = color);
+      final part = ulParts?[i] ?? 0;
+      if (part > 0 && scaleMax > 0) {
+        final partH = math.max(3.0, size.height * (part / scaleMax).clamp(0.0, 1.0));
+        final partW = barW * 0.5;
+        canvas.drawRRect(
+          RRect.fromRectAndCorners(
+            Rect.fromLTWH(centerX - partW / 2, baselineY - partH, partW, partH),
+            topLeft: const Radius.circular(3),
+            topRight: const Radius.circular(3),
+          ),
+          Paint()..color = ulPartColor,
+        );
+      }
     }
 
     if (targetValue != null && targetValue! > 0 && scaleMax > 0) {
@@ -663,6 +731,7 @@ class _SevenDayColumnsPainter extends CustomPainter {
     for (var i = 0; i < amounts.length; i++) {
       if (amounts[i] != oldDelegate.amounts[i]) return true;
     }
+    if (!listEquals(ulParts, oldDelegate.ulParts) || ulPartColor != oldDelegate.ulPartColor) return true;
     return scaleMax != oldDelegate.scaleMax ||
         targetValue != oldDelegate.targetValue ||
         ulValue != oldDelegate.ulValue ||

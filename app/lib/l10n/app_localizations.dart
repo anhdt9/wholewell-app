@@ -181,6 +181,12 @@ abstract class AppLocalizations {
   /// **'Xóa'**
   String get swipeDeleteLabel;
 
+  /// Tên đưa vào thông báo "Đã xóa {name}" khi xóa một hộp trong kho.
+  ///
+  /// In vi, this message translates to:
+  /// **'hộp'**
+  String get deletedBoxName;
+
   /// Tên lần uống nước trong thông báo Đã xóa.
   ///
   /// In vi, this message translates to:
@@ -631,6 +637,12 @@ abstract class AppLocalizations {
   /// **'Nhật ký quá lớn để sao lưu vào một tệp. Dữ liệu trên máy vẫn nguyên.'**
   String get backupTooLarge;
 
+  /// Màn Tạo tệp sao lưu: lỗi khi mã hóa hoặc ghi tệp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tạo được tệp sao lưu. Thử lại, hoặc chọn chỗ lưu khác.'**
+  String get backupFileFailed;
+
   /// Màn Tạo tệp sao lưu: chưa lưu.
   ///
   /// In vi, this message translates to:
@@ -832,13 +844,13 @@ abstract class AppLocalizations {
   /// Màn đồng ý Drive: ý 2.
   ///
   /// In vi, this message translates to:
-  /// **'• Google và WholeWell không đọc được nội dung nếu không có mã khôi phục.'**
+  /// **'• Google và WholeWell không đọc được nội dung nếu không có mã khôi phục hoặc mật khẩu của bạn.'**
   String get driveConsentPoint2;
 
   /// Màn đồng ý Drive: ý 3.
   ///
   /// In vi, this message translates to:
-  /// **'• Bạn có thể tắt và xóa bản sao lưu bất cứ lúc nào trong Quyền riêng tư.'**
+  /// **'• Bạn có thể tắt và xóa bản sao lưu bất cứ lúc nào trong Sao lưu và khôi phục.'**
   String get driveConsentPoint3;
 
   /// Màn đồng ý Drive: ô đồng ý.
@@ -1294,7 +1306,7 @@ abstract class AppLocalizations {
   /// Nhật ký: hướng dẫn.
   ///
   /// In vi, this message translates to:
-  /// **'Chạm vào mục để sửa; vuốt sang bên để xóa.'**
+  /// **'Chạm vào mục để sửa; vuốt sang trái để xóa.'**
   String get diaryHint;
 
   /// Ghi món: tiêu đề (hôm nay).
@@ -1518,6 +1530,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đường tổng: {grams} g'**
   String previewTotalSugar(String grams);
+
+  /// Ghi hoặc sửa nhật ký: giờ chọn nằm sau lúc hiện tại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ này chưa tới.'**
+  String get entryTimeNotYet;
 
   /// Sửa món: đã xóa.
   ///
@@ -2089,6 +2107,12 @@ abstract class AppLocalizations {
   /// **'đơn vị'**
   String get reminderUnitFallback;
 
+  /// Chạm "Đã uống" trên thông báo khi các lần giờ đó đã được đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn lần uống nào cần ghi.'**
+  String get reminderNothingToLog;
+
   /// Sheet Đến giờ uống: nhãn giờ.
   ///
   /// In vi, this message translates to:
@@ -2179,6 +2203,12 @@ abstract class AppLocalizations {
   /// **'Số đơn vị mỗi khẩu phần phải lớn hơn 0.'**
   String get productServingsInvalid;
 
+  /// Thêm sản phẩm: đã nhập hạn dùng mà để trống số còn lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số còn lại để lưu hạn dùng.'**
+  String get boxRemainingMissing;
+
   /// Hộp: lỗi số còn lại.
   ///
   /// In vi, this message translates to:
@@ -2224,7 +2254,7 @@ abstract class AppLocalizations {
   /// Chi tiết sản phẩm: hỏi lưu trữ.
   ///
   /// In vi, this message translates to:
-  /// **'Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ.'**
+  /// **'Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Hiện chưa lấy lại được sản phẩm đã lưu trữ.'**
   String get productArchiveBody;
 
   /// Chi tiết sản phẩm: nút xác nhận lưu trữ.
@@ -2965,16 +2995,16 @@ abstract class AppLocalizations {
   /// **'Ghi lần uống'**
   String get doseNewTitle;
 
-  /// Ghi bổ sung: nhóm sản phẩm trong tủ.
+  /// Ghi bổ sung: nhóm sản phẩm trong Kho.
   ///
   /// In vi, this message translates to:
   /// **'Chọn sản phẩm'**
   String get doseChooseProduct;
 
-  /// Ghi bổ sung: tủ trống.
+  /// Ghi bổ sung: Kho trống.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có sản phẩm nào trong tủ.'**
+  /// **'Chưa có sản phẩm nào trong Kho.'**
   String get doseNoProducts;
 
   /// Nút ghi nhanh 1 khẩu phần trên dòng sản phẩm ở màn Ghi bổ sung (supplement-quick-log).
@@ -2992,7 +3022,7 @@ abstract class AppLocalizations {
   /// Ghi bổ sung: chọn ghi một lần.
   ///
   /// In vi, this message translates to:
-  /// **'Ghi một lần (không lưu tủ)'**
+  /// **'Ghi một lần (không lưu vào Kho)'**
   String get doseOneOffOption;
 
   /// Ghi lần uống: ô số khẩu phần.
@@ -3196,7 +3226,7 @@ abstract class AppLocalizations {
   /// Hồ sơ: thẻ mang thai, cho con bú.
   ///
   /// In vi, this message translates to:
-  /// **'Nếu bạn mang thai hoặc cho con bú, bản này của WholeWell chưa hỗ trợ. Xuất dữ liệu sẽ có ở bản cập nhật sau.'**
+  /// **'Nếu bạn mang thai hoặc cho con bú, bản này của WholeWell chưa hỗ trợ. Bạn có thể xuất dữ liệu ở Tôi → Quyền riêng tư.'**
   String get profilePregnancyNote;
 
   /// Nút xóa toàn bộ dữ liệu (Hồ sơ, Quyền riêng tư).
@@ -3294,6 +3324,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tiếp tục'**
   String get dayTimesConfirmContinue;
+
+  /// Giờ trong ngày: thông báo sau khi lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu giờ trong ngày.'**
+  String get dayTimesSaved;
 
   /// Nhắc giờ: giới thiệu.
   ///
@@ -3445,10 +3481,10 @@ abstract class AppLocalizations {
   /// **'Xuất'**
   String get privacyExportContinue;
 
-  /// Quyền riêng tư: xuất dữ liệu lỗi hoặc hủy.
+  /// Quyền riêng tư: xuất dữ liệu lỗi (hủy chọn chỗ lưu thì không báo).
   ///
   /// In vi, this message translates to:
-  /// **'Chưa xuất được dữ liệu.'**
+  /// **'Chưa xuất được dữ liệu. Thử lại, hoặc chọn chỗ lưu khác.'**
   String get privacyExportFailed;
 
   /// Quyền riêng tư: xuất dữ liệu xong.
@@ -3628,7 +3664,7 @@ abstract class AppLocalizations {
   /// Chi tiết chất: dưới phạm vi giới hạn.
   ///
   /// In vi, this message translates to:
-  /// **'App không tính thuốc, trừ khi bạn ghi.'**
+  /// **'Thuốc chỉ được tính nếu bạn ghi thành phần của nó như một sản phẩm bổ sung.'**
   String get nutrientNoMedicines;
 
   /// Chi tiết chất: chất không có giới hạn.
@@ -3798,6 +3834,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{day}/{month}'**
   String nutrientDayLabel(int day, int month);
+
+  /// Chi tiết chất: nhãn trợ năng của một cột khi giới hạn chỉ tính một phần nguồn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}/{month}: {amount} {unit}, tính vào giới hạn {limitAmount} {unit}'**
+  String nutrientDayUlSemantics(int day, int month, String amount, String unit, String limitAmount);
+
+  /// Chi tiết chất: chú thích phần cột 7 ngày được so với giới hạn an toàn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần tính vào giới hạn'**
+  String get nutrientUlPartLegend;
 
   /// Chi tiết chất: nhãn trợ năng của một cột.
   ///
@@ -4080,12 +4128,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lưu ý lịch hôm nay ({count})'**
   String todayAlertsNoticeSection(int count);
-
-  /// Bảng chuông: phần lưu ý trống.
-  ///
-  /// In vi, this message translates to:
-  /// **'Không có lưu ý lịch hôm nay.'**
-  String get todayAlertsNoticeEmpty;
 
   /// Nhãn trợ năng của chuông.
   ///
@@ -4668,6 +4710,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Các mức trong app dành cho người khỏe mạnh. Với tình trạng của bạn, mức phù hợp có thể khác; hãy hỏi bác sĩ.'**
   String get cautionBanner;
+
+  /// Vòng năng lượng ở Hôm nay: dưới số đã nạp, mục tiêu ghi cạnh vòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'kcal đã nạp'**
+  String get energyConsumedUnit;
 
   /// Tên mục tiêu calo.
   ///

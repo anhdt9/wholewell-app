@@ -99,7 +99,7 @@ class TodayViewModel extends ChangeNotifier {
   CacheHandle<List<WaterRecord>>? _water;
   CacheHandle<ScheduleDay>? _schedules;
   final _waterChanges = _Notifier();
-  bool _hadWater = false;
+  (bool, bool, bool) _waterStatus = (false, false, false);
 
   /// Báo khi nước của ngày đang xem đổi (thẻ Nước nghe riêng).
   Listenable get waterChanges => _waterChanges;
@@ -116,7 +116,7 @@ class TodayViewModel extends ChangeNotifier {
     _water = _journalDay.watchWater(day, _onWater);
     _schedules = _scheduleRepo.watchDay(dayKey(day), notifyListeners);
     _reportFresh = false;
-    _hadWater = hasWater;
+    _waterStatus = _waterStatusNow();
   }
 
   void _onDayChanged() {
@@ -124,15 +124,19 @@ class TodayViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Nước đổi: chỉ báo thẻ Nước; báo cả màn khi ngày vừa có hoặc hết nước (thẻ gợi ý khi chưa ghi gì).
+  /// Nước đổi: chỉ báo thẻ Nước; báo cả màn khi trạng thái màn phụ thuộc đổi (đọc xong, đọc lỗi, có hay hết nước).
   void _onWater() {
     _waterChanges.notify();
-    final has = hasWater;
-    if (has != _hadWater) {
-      _hadWater = has;
+    final status = _waterStatusNow();
+    if (status != _waterStatus) {
+      _waterStatus = status;
       notifyListeners();
     }
   }
+
+  /// (đã đọc xong, đọc lỗi, ngày có nước): [loaded], [readFailed] và thẻ gợi ý khi chưa ghi gì dựa vào ba giá trị này.
+  /// Nước có thể đọc xong sau cùng khi đổi ngày, nên "đọc xong" cũng phải báo cả màn (rà soát UX 04/12/2026).
+  (bool, bool, bool) _waterStatusNow() => (_water?.loaded ?? false, _water?.error != null, hasWater);
 
   void _changed() {
     _reportFresh = false;
@@ -279,6 +283,9 @@ class TodayViewModel extends ChangeNotifier {
         if (!marked.contains(s.id)) s,
     ];
   }
+
+  /// Kho đã có sản phẩm: "Thêm bổ sung" ở thẻ trống mở Ghi bổ sung thay vì Thêm sản phẩm.
+  bool get hasProducts => _catalog.value.products.isNotEmpty;
 
   List<ProductSummary>? _productsFor;
   Map<int, Product> _productById = const {};

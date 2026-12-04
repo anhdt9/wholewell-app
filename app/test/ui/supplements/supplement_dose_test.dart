@@ -162,7 +162,7 @@ void main() {
     expect(find.text('Chọn sản phẩm'), findsOneWidget);
     expect(find.text('Còn 30 viên'), findsOneWidget);
 
-    await tester.tap(find.text('Ghi một lần (không lưu tủ)'));
+    await tester.tap(find.text('Ghi một lần (không lưu vào Kho)'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lưu').last);
     await tester.pumpAndSettle();
@@ -179,6 +179,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked.doses.manual.map((c) => c.expiredBoxes), [ExpiredBoxChoice.ask, ExpiredBoxChoice.skip]);
     expect(doses.manual, isEmpty);
+  });
+
+  testWidgets('màn: đổi sang giờ chưa tới thì báo dưới ô Giờ uống và không ghi (rà soát UX 04/12, mục 5)', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(DateTime(2026, 11, 28, 9)), () async {
+      final (:vm, :doses, journal: _) = _make(productId: 4);
+      await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
+
+      await tester.tap(find.text('Giờ uống'));
+      await tester.pumpAndSettle();
+      await typePickedTime(tester, 23, 0);
+      expect(find.text('Giờ này chưa tới.'), findsOneWidget);
+      await tester.tap(find.text('Lưu').last);
+      await tester.pumpAndSettle();
+      expect(doses.manual, isEmpty);
+    });
+  });
+
+  testWidgets('màn: Kho trống thì bước chọn có Thêm sản phẩm (rà soát UX 04/12, mục 14)', (tester) async {
+    final vm = SupplementDoseViewModel(
+      supplements: FakeSupplementRepository((products: const [], ingredients: const {})),
+      doses: FakeSupplementDoseRepository(),
+      journalDay: FakeJournalDayRepository(),
+      viewedDay: InMemoryViewedDayRepository(initialDay: _now),
+      pack: testPack,
+    );
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
+    expect(find.text('Chưa có sản phẩm nào trong Kho.'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Thêm sản phẩm'), findsOneWidget);
+    expect(find.text('Ghi một lần (không lưu vào Kho)'), findsOneWidget);
   });
 
   test('ô chọn chất ghi một lần có Chất xơ (đặc tả fiber), không có đạm, béo, carb', () {

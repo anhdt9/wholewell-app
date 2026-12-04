@@ -130,6 +130,30 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '300');
   });
 
+  testWidgets('màn Ghi nước: giờ chưa tới thì báo dưới ô Giờ và không lưu (rà soát UX 04/12, mục 5)', (tester) async {
+    await withClock(Clock.fixed(_now), () async {
+      final repo = FakeJournalDayRepository();
+      await pumpScreen(tester, WaterLogScreen(viewModel: _water(repo)));
+
+      await tester.tap(find.text('Giờ'));
+      await tester.pumpAndSettle();
+      await typePickedTime(tester, 23, 0);
+      expect(find.text('Giờ này chưa tới.'), findsOneWidget);
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(repo.writes, isEmpty);
+      expect(find.text('Ghi nước'), findsOneWidget);
+
+      await tester.tap(find.text('Giờ'));
+      await tester.pumpAndSettle();
+      await typePickedTime(tester, 8, 0);
+      expect(find.text('Giờ này chưa tới.'), findsNothing);
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(repo.writes, ['water:add:250.0@08:00']);
+    });
+  });
+
   testWidgets('màn Thêm buổi tập: chưa chọn thì báo; chọn trong màn tìm rồi Lưu (ui-dong-bo)', (tester) async {
     final repo = FakeJournalDayRepository();
     final target = testPack.activities.values.last;

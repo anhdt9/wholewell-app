@@ -169,7 +169,7 @@
   {
    "id": "nasem_dri_summary",
    "label": "A",
-   "title": "NASEM – bảng tóm tắt DRI (RDA, AI, UL), cập nhật 2019",
+   "title": "NASEM – bảng tóm tắt mức khuyến nghị (RDA, AI) và giới hạn an toàn (UL), cập nhật 2019",
    "url": "https://www.nationalacademies.org/read/25353/chapter/28",
    "via": "https://ods.od.nih.gov/healthinformation/nutrientrecommendations/",
    "retrieved": "2026-12-02",
@@ -179,7 +179,7 @@
   {
    "id": "nasem_energy_2023",
    "label": "A",
-   "title": "NASEM – Dietary Reference Intakes for Energy (2023), phương trình EER",
+   "title": "NASEM – Dietary Reference Intakes for Energy (2023), công thức mức năng lượng giữ cân (EER)",
    "url": "https://www.nationalacademies.org/read/26818/chapter/7",
    "retrieved": "2026-12-02",
    "quote": "Inactive TEE = 753.07 – (10.83 × age) + (6.50 × height) + (14.10 × weight)",
@@ -188,7 +188,7 @@
   {
    "id": "nasem_amdr",
    "label": "A",
-   "title": "NASEM – AMDR (khoảng phân bố năng lượng từ đạm, béo, carb)",
+   "title": "NASEM – khoảng tỷ lệ năng lượng từ đạm, béo, carb (AMDR)",
    "url": "https://nap.nationalacademies.org/read/10490/chapter/13",
    "retrieved": "2026-12-02",
    "quote": "estimated to be 20 to 35 and 45 to 65 percent of energy for adults",
@@ -240,7 +240,7 @@
   {
    "id": "compendium_2024",
    "label": "A",
-   "title": "2024 Adult Compendium of Physical Activities (miễn phí cả cho mục đích thương mại)",
+   "title": "2024 Adult Compendium of Physical Activities",
    "url": "https://pacompendium.com/adult-compendium/",
    "retrieved": "2026-12-02",
    "quote": "17152 2.8 Walking, 2.0 to 2.4 mph, level, slow pace, firm surface",

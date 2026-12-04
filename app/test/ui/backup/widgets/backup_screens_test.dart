@@ -97,7 +97,14 @@ void main() {
     backup.createFileResult = const Result.error(UnknownException('x', cause: 'Bad state: chưa mở'));
     await tester.tap(create);
     await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Bad state: chưa mở')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Chưa tạo được tệp sao lưu. Thử lại, hoặc chọn chỗ lưu khác.'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Bad state'), findsNothing, reason: 'không hiện lỗi kỹ thuật');
   });
 
   testWidgets('Khôi phục từ tệp: sai mã báo lỗi; lỗi đọc tệp báo lỗi; đã có dữ liệu thì hiện lưu ý', (tester) async {

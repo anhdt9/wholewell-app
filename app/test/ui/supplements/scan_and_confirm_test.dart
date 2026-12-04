@@ -355,6 +355,16 @@ void main() {
     expect(find.text('vitamin'), findsNothing);
   });
 
+  testWidgets('ô tìm thư viện nhãn không thấy: "Chụp ảnh nhãn" đóng màn tìm và mở chụp luôn', (tester) async {
+    final s = _scan();
+    await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
+    await searchFor(tester, 'không có');
+    await tester.tap(find.text('Chụp ảnh nhãn'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cách khác'), findsOneWidget, reason: 'màn tìm đã đóng');
+    expect(s.vm.imagePaths, ['/fake/camera.jpg']);
+  });
+
   testWidgets('các cách khác: biểu tượng thẳng một lề trái (chụp ảnh, chọn ảnh, nhập tay)', (tester) async {
     final s = _scan();
     await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));

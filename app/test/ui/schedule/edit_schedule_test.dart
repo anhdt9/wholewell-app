@@ -21,8 +21,9 @@ const _product = Product(4, 'Kẽm 15', CountUnit.tablet, 1);
 ({EditScheduleViewModel vm, FakeScheduleRepository schedules}) _make({
   Schedule? existing,
   SettingsData settings = SettingsData.empty,
+  List<Schedule> today = const [],
 }) {
-  final schedules = FakeScheduleRepository();
+  final schedules = FakeScheduleRepository()..setDay(_today, (schedules: today, occurrences: const []));
   final vm = EditScheduleViewModel(
     schedules: schedules,
     supplements: FakeSupplementRepository(),
@@ -45,6 +46,25 @@ void main() {
       expect(_make(settings: none).vm.timeOfDay, 10 * 60);
       const ex = Schedule(9, 4, 21 * 60, 2, '2026-11-01', null);
       expect(_make(existing: ex).vm.timeOfDay, 21 * 60);
+    });
+  });
+
+  test('giờ mặc định bỏ qua bữa đã có lịch của sản phẩm; bữa nào cũng có thì bữa đầu (rà soát UX 04/12, mục 26)', () {
+    withClock(Clock.fixed(_now), () {
+      const meals = DayTimesSettings();
+      Schedule at(int id, int productId, int minutes) => Schedule(id, productId, minutes, 1, '2026-11-01', null);
+
+      expect(_make(today: [at(1, 4, meals.breakfast)]).vm.timeOfDay, meals.lunch);
+      expect(_make(today: [at(1, 5, meals.breakfast)]).vm.timeOfDay, meals.breakfast, reason: 'sản phẩm khác');
+      expect(
+        _make(today: [at(1, 4, meals.breakfast), at(2, 4, meals.lunch), at(3, 4, meals.dinner)]).vm.timeOfDay,
+        meals.breakfast,
+      );
+
+      // Lịch xuất hiện sau khi mở màn (vd. vừa lưu) không đổi giờ đang đề xuất.
+      final opened = _make();
+      opened.schedules.setDay(_today, (schedules: [at(1, 4, meals.breakfast)], occurrences: const []));
+      expect(opened.vm.timeOfDay, meals.breakfast);
     });
   });
 

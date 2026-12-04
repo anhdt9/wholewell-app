@@ -326,7 +326,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       ),
       trailing: _loggingRecentId == r.id
           ? const ButtonSpinner()
-          : (kcal > 0 ? CalorieText(kcal, hide: _vm.hideCalories, suffix: '') : null),
+          : (kcal > 0 ? CalorieText(kcal, hide: _vm.hideCalories) : null),
       onTap: _loggingRecentId != null ? null : () => _tapRecent(r),
     );
   }
@@ -378,7 +378,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       subtitle: Text(
         s.nameEn != null && s.nameEn != s.nameVi ? l10n.addFoodLibrarySubtitle(s.nameEn!, portionText) : portionText,
       ),
-      trailing: displayKcal > 0 ? CalorieText(displayKcal, hide: _vm.hideCalories, suffix: '') : null,
+      trailing: displayKcal > 0 ? CalorieText(displayKcal, hide: _vm.hideCalories) : null,
       onTap: () => _openLibraryDetail(s),
     );
   }

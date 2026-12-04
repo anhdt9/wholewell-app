@@ -1141,13 +1141,45 @@ class DriftJournalRepository implements JournalRepository {
   }
 
   @override
-  Future<void> deleteBox(int boxId) => _guard(
+  Future<DeletedBox?> deleteBox(int boxId) => _guard(
     writes: JournalWrites.deleteBox,
     () => db.transaction(() async {
+      final rows = await _select('SELECT * FROM boxes WHERE id = ?', [boxId]);
+      if (rows.isEmpty) return null;
+      final deductions = await _select('SELECT * FROM dose_box_deductions WHERE box_id = ?', [boxId]);
       await _update('DELETE FROM dose_box_deductions WHERE box_id = ?', [boxId]);
       await _update('DELETE FROM boxes WHERE id = ?', [boxId]);
+      return _DriftDeletedBox(owner: this, id: boxId, row: rows.single, deductions: deductions);
     }),
   );
+
+  @override
+  Future<int> restoreBox(DeletedBox deleted) async {
+    if (deleted is! _DriftDeletedBox || !identical(deleted.owner, this)) {
+      throw ArgumentError.value(deleted, 'deleted', 'Không phải bản xóa của kho này');
+    }
+    if (deleted.restored) throw StateError('Hộp này đã khôi phục');
+    deleted.restored = true;
+    try {
+      return await _guard(writes: JournalWrites.deleteBox, () => db.transaction(() => _restoreBoxTx(deleted)));
+    } on Object {
+      // Chưa ghi gì: cho phép thử lại.
+      deleted.restored = false;
+      rethrow;
+    }
+  }
+
+  /// Chèn lại hộp (mã cũ đã có hộp khác dùng thì lấy mã mới) và dòng trừ kho của các lần uống còn lại.
+  Future<int> _restoreBoxTx(_DriftDeletedBox deleted) async {
+    final free = (await _select('SELECT 1 FROM boxes WHERE id = ?', [deleted.id])).isEmpty;
+    final id = await _insertRow(JournalTables.boxes, free ? deleted.row : ({...deleted.row}..remove('id')));
+    for (final x in deleted.deductions) {
+      final dose = await _select('SELECT 1 FROM dose_entries WHERE id = ?', [x['dose_entry_id']]);
+      if (dose.isEmpty) continue;
+      await _insertRow(JournalTables.doseBoxDeductions, {...x, 'box_id': id});
+    }
+    return id;
+  }
 
   @override
   Future<int> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) => _guard(
@@ -1779,6 +1811,20 @@ class DriftJournalRepository implements JournalRepository {
     await _changes.close();
     await db.close();
   }
+}
+
+/// Hộp đã xóa của bản CSDL: hàng hộp và dòng trừ kho chép nguyên để chèn lại.
+final class _DriftDeletedBox implements DeletedBox {
+  _DriftDeletedBox({required this.owner, required this.id, required this.row, required this.deductions});
+
+  final DriftJournalRepository owner;
+
+  @override
+  final int id;
+
+  final Map<String, Object?> row;
+  final List<Map<String, Object?>> deductions;
+  bool restored = false;
 }
 
 /// Mục đã xóa của bản CSDL: các hàng chép nguyên để chèn lại.

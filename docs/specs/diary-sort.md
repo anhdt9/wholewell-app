@@ -56,7 +56,7 @@ Thứ tự MVP: mục 81 trong docs/status.md
 - [x] Chọn "Theo giờ": món 07:00, nước 08:05, bổ sung 07:30, buổi tập 17:00 hiện đúng thứ tự 07:00, 07:30, 08:05, 17:00; không tiêu đề nhóm; chạm dòng mở đúng màn sửa; vuốt xóa lần uống vẫn được.
 - [x] Lọc "Món ăn" + "Theo giờ": chỉ món, theo giờ, không chia bữa.
 - [x] Đóng mở lại app (dựng lại màn): vẫn "Theo giờ"; ⇅ tô màu nhấn.
-- [x] Món USDA "1 (cup)", 1 phần: "1 × 1 (cup) · bữa sáng"; món "Tô": "1 Tô · bữa sáng"; câu "Đã ghi …" cùng cách ghi.
+- [x] Món USDA "1 (cup)", 1 phần: "1 × 1 (cup) · bữa sáng"; món "Tô": "1 Tô · bữa sáng"; câu "Đã ghi …" cùng cách ghi. Ở Theo bữa bỏ "· bữa sáng" vì đã có tiêu đề bữa (rà soát UX 04/12/2026, mục 24).
 - [x] Cỡ chữ 200%, rộng 360 dp: không tràn.
 - [x] C: Hôm nay rộng 360 dp: chip lọc vi chất một hàng, chọn được chip cuối; bảng đạm, béo, carb không tràn.
 - [x] D: 3 lịch 07:00, 07:15, 07:30: thẻ có 2 dòng (07:00, 07:15), mỗi dòng 1 dòng chữ cắt "…", không có 07:30.

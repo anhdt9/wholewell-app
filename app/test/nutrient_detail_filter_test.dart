@@ -108,7 +108,7 @@ void main() {
     expect(find.text('Tính vào giới hạn an toàn'), findsOneWidget);
     expect(find.text('150 / 350 mg'), findsOneWidget);
     expect(find.text('Chỉ tính bổ sung bạn ghi, không tính thức ăn.'), findsOneWidget);
-    expect(find.text('App không tính thuốc, trừ khi bạn ghi.'), findsOneWidget);
+    expect(find.text('Thuốc chỉ được tính nếu bạn ghi thành phần của nó như một sản phẩm bổ sung.'), findsOneWidget);
 
     // Đóng góp hôm nay phân biệt rõ tính / không tính vào giới hạn.
     await tester.dragUntilVisible(find.textContaining('Cơm trắng'), find.byType(ListView).first, const Offset(0, -200));

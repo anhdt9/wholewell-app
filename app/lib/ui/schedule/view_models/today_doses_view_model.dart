@@ -25,6 +25,10 @@ import 'scheduled_dose_actions.dart';
 export '../../../domain/schedule_phase.dart';
 export 'scheduled_dose_actions.dart';
 
+/// Trạng thái chung của một giờ uống, cho dấu trên dòng thời gian: [due] có lần đang đến giờ hoặc quá giờ chưa đánh
+/// dấu; [upcoming] còn lần chưa tới giờ; [settled] đã đánh dấu hết nhưng có lần bỏ qua; [taken] đã uống hết.
+enum DoseSlotStatus { due, upcoming, settled, taken }
+
 class TodayDosesViewModel extends ChangeNotifier {
   TodayDosesViewModel({
     required ScheduleRepository schedules,
@@ -109,6 +113,9 @@ class TodayDosesViewModel extends ChangeNotifier {
   bool get loaded => _schedules.loaded;
   List<Schedule> get schedules => _schedules.value.schedules;
 
+  /// Đã đọc Kho và chưa có sản phẩm nào: màn trống mời thêm sản phẩm.
+  bool get hasNoProducts => _catalog.loaded && _catalog.value.products.isEmpty;
+
   /// Các giờ có lịch, tăng dần.
   List<int> get times => {for (final s in schedules) s.timeOfDay}.toList()..sort();
 
@@ -143,6 +150,15 @@ class TodayDosesViewModel extends ChangeNotifier {
 
   ScheduleWindowPhase phaseOf(Schedule s, DateTime now) =>
       classifySchedulePhase(schedule: s, scheduleDay: day, now: now, occurrence: occurrenceOf(s));
+
+  DoseSlotStatus slotStatusAt(int timeOfDay, DateTime now) {
+    final phases = {for (final s in schedulesAt(timeOfDay)) phaseOf(s, now)};
+    if (phases.contains(ScheduleWindowPhase.inWindow) || phases.contains(ScheduleWindowPhase.overdue)) {
+      return DoseSlotStatus.due;
+    }
+    if (phases.contains(ScheduleWindowPhase.early)) return DoseSlotStatus.upcoming;
+    return phases.contains(ScheduleWindowPhase.skipped) ? DoseSlotStatus.settled : DoseSlotStatus.taken;
+  }
 
   @override
   void dispose() {

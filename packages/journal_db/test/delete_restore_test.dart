@@ -182,6 +182,43 @@ void main() {
         expect((occ.status, occ.doseEntryId), (OccurrenceStatus.taken, back));
       });
 
+      test('hộp: xóa rồi Hoàn tác trả đúng mã, số còn, hạn và dòng trừ kho; xóa lần uống sau đó trả lại kho', () async {
+        final s = await dosed();
+        final before = (await s.j.boxesOf(s.product)).firstWhere((b) => b.id == s.fresh);
+
+        final deleted = (await s.j.deleteBox(s.fresh))!;
+        expect(deleted.id, s.fresh);
+        expect(await stock(s.j, s.product), {s.old: 0.0});
+        Future<Map<int, double>> links() async => {
+          for (final d in (await s.j.dosesOn(day)).single.deductions) d.boxId: d.amount,
+        };
+        expect(await links(), {s.old: 2.0});
+
+        expect(await s.j.restoreBox(deleted), s.fresh);
+        final back = (await s.j.boxesOf(s.product)).firstWhere((b) => b.id == s.fresh);
+        expect((back.remaining, back.expiryMonth), (before.remaining, before.expiryMonth));
+        expect(await links(), {s.old: 2.0, s.fresh: 1.0});
+
+        await s.j.deleteDose(s.dose);
+        expect(await stock(s.j, s.product), {s.old: 2.0, s.fresh: 10.0});
+      });
+
+      test(
+        'hộp không còn: null; khôi phục hai lần hoặc bản của kho khác: lỗi; lần uống đã xóa thì bỏ dòng trừ',
+        () async {
+          final s = await dosed();
+          expect(await s.j.deleteBox(999999), isNull);
+          final deleted = (await s.j.deleteBox(s.fresh))!;
+          expect(await s.j.deleteBox(s.fresh), isNull);
+          await s.j.deleteDose(s.dose);
+
+          await expectLater((await repo()).restoreBox(deleted), throwsArgumentError);
+          await s.j.restoreBox(deleted);
+          await expectLater(s.j.restoreBox(deleted), throwsStateError);
+          expect(await stock(s.j, s.product), {s.old: 2.0, s.fresh: 9.0});
+        },
+      );
+
       test('mục không còn: null; khôi phục hai lần hoặc bản của kho khác: lỗi, không thêm mục', () async {
         final j = await repo();
         expect(await j.deleteEntry(JournalEntryKind.food, 999), isNull);

@@ -79,6 +79,39 @@ DayJournalData _data() {
   );
 }
 
+/// Canxi vượt giới hạn an toàn chỉ từ một món.
+DayJournalData _calciumFromFood() {
+  final food = FoodEntry(
+    id: 3,
+    at: DateTime(2026, 11, 30, 12),
+    day: '2026-11-30',
+    meal: Meal.lunch,
+    name: 'Sữa bột',
+    foodRef: null,
+    portionUnit: 'ly',
+    portionQty: 1,
+    labelBasisQty: null,
+    labelBasisUnit: null,
+    addedSugarKnown: true,
+    packVersion: testPack.version,
+    lines: const [
+      IntakeLine(nutrientId: 'calcium', source: IntakeSource.food, amounts: {'calcium': 3000}),
+    ],
+  );
+  final items = intakeItemsFor([food], const []);
+  return DayJournalData(
+    foods: [food],
+    doses: const [],
+    workouts: const [],
+    last7: [items],
+    window7Days: [
+      for (var i = 6; i >= 0; i--)
+        (day: _day.subtract(Duration(days: i)), items: i == 0 ? items : const <IntakeItem>[]),
+    ],
+    workouts7: const [],
+  );
+}
+
 NutrientDetailViewModel _vm(
   FakeJournalDayRepository journal,
   FakeSettingsRepository settings, {
@@ -141,6 +174,7 @@ void main() {
     expect(find.text('Tổng mọi nguồn: 430 mg'), findsOneWidget);
     expect(find.text('400 / 350 mg'), findsOneWidget);
     expect(find.text('Vượt giới hạn an toàn'), findsOneWidget);
+    expect(find.text('Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.'), findsOneWidget);
     expect(find.text('Chỉ tính bổ sung bạn ghi, không tính thức ăn.'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.textContaining('Cơm trắng'), 200, scrollable: find.byType(Scrollable).first);
@@ -155,6 +189,7 @@ void main() {
     expect(find.textContaining(RegExp(r'^Mức tham chiếu cho nữ \d+–\d+ tuổi\.$')), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('7 ngày'), -200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('7 ngày'));
     await tester.pumpAndSettle();
     expect(find.text('Trung bình 1 ngày có ghi: 430 mg/ngày'), findsOneWidget);
@@ -164,6 +199,33 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Giới hạn an toàn (350 mg)'), findsOneWidget);
+    // Cột là tổng mọi nguồn; phần tính vào giới hạn vẽ riêng và được đọc lên (rà soát UX 04/12, mục 2).
+    expect(find.text('Phần tính vào giới hạn'), findsOneWidget);
+    final semantics = tester.ensureSemantics();
+    await tester.pump();
+    expect(find.bySemanticsLabel(RegExp('30/11: 430 mg, tính vào giới hạn 400 mg')), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('màn: vượt giới hạn chỉ từ thức ăn thì lời khuyên nói về món ăn (rà soát UX 04/12, mục 13)', (
+    tester,
+  ) async {
+    final journal = FakeJournalDayRepository()..setDay(_day, _calciumFromFood());
+    usePhoneViewport(tester, size: const Size(400, 2000));
+    await pumpScreen(
+      tester,
+      NutrientDetailScreen(
+        viewModel: _vm(journal, FakeSettingsRepository(const SettingsData(profile: _profile)), id: 'calcium'),
+      ),
+    );
+    expect(find.text('Vượt giới hạn an toàn'), findsOneWidget);
+    expect(find.textContaining('Lượng này đến từ món ăn trong ngày.'), findsOneWidget);
+    expect(find.textContaining('Xem lại liều bổ sung'), findsNothing);
+
+    await tester.tap(find.text('7 ngày'));
+    await tester.pumpAndSettle();
+    // Giới hạn canxi tính mọi nguồn: không có phần vẽ riêng.
+    expect(find.text('Phần tính vào giới hạn'), findsNothing);
   });
 
   // Mở từ một ngày cũ thì gọi đúng ngày, không ghi "hôm nay" (đặc tả ui-dong-bo).

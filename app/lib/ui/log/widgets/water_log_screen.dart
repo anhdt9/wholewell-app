@@ -101,7 +101,9 @@ class _WaterFormState extends State<_WaterForm> {
       setState(() => _errorText = AppLocalizations.of(context).waterInvalid);
       return;
     }
+    // Lỗi giờ đã hiện dưới ô Giờ: không lưu.
     setState(() => _errorText = null);
+    if (_vm.timeNotYet(_at)) return;
     await _vm.save.execute((ml: ml!, at: _at));
     if (!mounted) return;
     switch (_vm.save.result) {
@@ -177,7 +179,13 @@ class _WaterFormState extends State<_WaterForm> {
               }),
             ),
           ),
-          ValueTile(icon: Symbols.schedule, label: l10n.waterTime, value: fmtTime24(_at), onTap: _pickTime),
+          ValueTile(
+            icon: Symbols.schedule,
+            label: l10n.waterTime,
+            value: fmtTime24(_at),
+            onTap: _pickTime,
+            errorText: _vm.timeNotYet(_at) ? l10n.entryTimeNotYet : null,
+          ),
           if (_vm.isEditing) DestructiveButton(label: l10n.removeFromDiary, onPressed: _delete),
         ],
       ),

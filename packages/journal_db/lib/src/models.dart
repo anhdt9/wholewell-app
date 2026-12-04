@@ -240,6 +240,13 @@ abstract interface class DeletedEntry {
   int get id;
 }
 
+/// Một hộp vừa xóa bằng `JournalRepository.deleteBox`, đủ để `restoreBox` làm lại hộp và các dòng trừ kho của nó
+/// (rà soát UX 04/12/2026, mục 4). Chỉ kho đã tạo ra bản này mới khôi phục được, và chỉ một lần.
+abstract interface class DeletedBox {
+  /// Mã của hộp lúc xóa.
+  int get id;
+}
+
 sealed class DoseResult {
   const DoseResult();
 }

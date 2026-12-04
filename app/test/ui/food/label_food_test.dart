@@ -72,6 +72,19 @@ void main() {
     });
   });
 
+  testWidgets('màn: ô còn trống vẫn thấy đơn vị ở đuôi ô (rà soát UX 04/12, mục 21)', (tester) async {
+    usePhoneViewport(tester, size: const Size(400, 2400));
+    await pumpScreen(tester, LabelFoodScreen(viewModel: _vm(FakeFoodRepository())));
+    final sodiumUnit = find.text('mg'); // ô Natri
+    expect(sodiumUnit, findsOneWidget);
+    expect(
+      tester
+          .widget<AnimatedOpacity>(find.ancestor(of: sodiumUnit, matching: find.byType(AnimatedOpacity)).first)
+          .opacity,
+      1,
+    );
+  });
+
   testWidgets('màn: tên gợi ý từ ô tìm; thiếu tên thì báo; đủ thì lưu', (tester) async {
     final food = FakeFoodRepository();
     await pumpScreen(tester, LabelFoodScreen(viewModel: _vm(food, name: 'Bánh quy')));

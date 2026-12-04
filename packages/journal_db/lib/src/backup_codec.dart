@@ -85,12 +85,25 @@ class BackupCodec {
 
   static const _alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+  static const _recoveryKeyLength = 24;
+
   /// Sinh mã khôi phục 24 ký tự (120 bit entropy), nhóm 4 ký tự bằng dấu `-`.
   static String generateRecoveryKey() {
     final rng = Random.secure();
-    final chars = List<String>.generate(24, (_) => _alphabet[rng.nextInt(_alphabet.length)]);
-    final groups = <String>[for (var i = 0; i < 24; i += 4) chars.sublist(i, i + 4).join()];
-    return groups.join('-');
+    final chars = List<String>.generate(_recoveryKeyLength, (_) => _alphabet[rng.nextInt(_alphabet.length)]);
+    return _groupRecoveryKey(chars.join());
+  }
+
+  static String _groupRecoveryKey(String chars) =>
+      [for (var i = 0; i < _recoveryKeyLength; i += 4) chars.substring(i, i + 4)].join('-');
+
+  /// Mã khôi phục gõ khác cách hiển thị (chữ thường, thiếu dấu gạch, thay bằng dấu cách hay gạch dài của bàn phím):
+  /// đưa về đúng dạng đã sinh; null khi [input] không gồm đúng 24 ký tự của mã (rà soát UX 04/12/2026, mục 1).
+  static String? canonicalRecoveryKey(String input) {
+    // Dấu gạch thường và các gạch dài, dấu trừ (U+2010–U+2015, U+2212).
+    final chars = input.replaceAll(RegExp(r'[\s\-‐-―−]'), '').toUpperCase();
+    if (chars.length != _recoveryKeyLength || chars.split('').any((c) => !_alphabet.contains(c))) return null;
+    return _groupRecoveryKey(chars);
   }
 
   static Future<Uint8List> encryptSnapshot({
@@ -130,23 +143,30 @@ class BackupCodec {
     return out;
   }
 
+  /// Thử [secret] đúng như người dùng gõ (mật khẩu phân biệt hoa thường); sai mà đó là mã khôi phục gõ khác cách thì
+  /// thử lại dạng đã sinh ([canonicalRecoveryKey]).
   static Future<DecryptedBackupSnapshot> decryptSnapshot({
     required Uint8List backupBytes,
     required String secret,
     int maxPlainBytes = defaultMaxPlainBytes,
     int maxFileBytes = maxBackupFileBytes,
-  }) {
-    if (secret.isEmpty) {
-      return Future.error(const BackupWrongSecretException());
+  }) async {
+    if (secret.isEmpty) throw const BackupWrongSecretException();
+    if (backupBytes.length > maxFileBytes) throw const BackupCorruptedException('too_large');
+    Future<DecryptedBackupSnapshot> attempt(String value) {
+      final secretBytes = Uint8List.fromList(utf8.encode(value));
+      return Isolate.run(
+        () => _decryptInIsolate(backupBytes: backupBytes, secretBytes: secretBytes, maxPlainBytes: maxPlainBytes),
+      );
     }
-    if (backupBytes.length > maxFileBytes) return Future.error(const BackupCorruptedException('too_large'));
-    return Isolate.run(
-      () => _decryptInIsolate(
-        backupBytes: backupBytes,
-        secretBytes: Uint8List.fromList(utf8.encode(secret)),
-        maxPlainBytes: maxPlainBytes,
-      ),
-    );
+
+    try {
+      return await attempt(secret);
+    } on BackupWrongSecretException {
+      final key = canonicalRecoveryKey(secret);
+      if (key == null || key == secret) rethrow;
+      return attempt(key);
+    }
   }
 
   static Future<Uint8List> _encryptInIsolate({

@@ -160,7 +160,11 @@ void main() {
     await tester.pumpAndSettle();
     final sheet = find.byType(BottomSheet);
     expect(find.descendant(of: sheet, matching: find.text('Vượt giới hạn an toàn (1)')), findsOneWidget);
-    expect(find.descendant(of: sheet, matching: find.text('Không có lưu ý lịch hôm nay.')), findsOneWidget);
+    expect(
+      find.descendant(of: sheet, matching: find.textContaining('Lưu ý lịch hôm nay')),
+      findsNothing,
+      reason: 'không có lưu ý thì ẩn cả mục (rà soát UX 04/12, mục 25)',
+    );
 
     await _dose(state, 'iron', 60);
     await tester.pumpAndSettle();

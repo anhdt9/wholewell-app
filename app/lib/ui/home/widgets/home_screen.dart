@@ -28,7 +28,7 @@ class HomeScreen extends StatefulWidget {
     required this.diaryViewModel,
     required this.supplementsViewModel,
     required this.todayViewModel,
-    this.showTodayTabRequests,
+    this.ulAlertRequests,
   });
 
   /// ViewModel của tab Tôi, do builder của route `/` tạo (PR 6.1).
@@ -43,8 +43,8 @@ class HomeScreen extends StatefulWidget {
   /// Tab Hôm nay và nút đổi ngày (PR 6.8d).
   final TodayViewModel todayViewModel;
 
-  /// Bắn khi cần chuyển về tab Hôm nay (`AppCoordinator`, khi chạm thông báo vượt giới hạn); null khi không có.
-  final Listenable? showTodayTabRequests;
+  /// Bắn khi cần mở bảng cảnh báo hôm nay (`AppCoordinator`, khi chạm thông báo vượt giới hạn); null khi không có.
+  final Listenable? ulAlertRequests;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -62,20 +62,44 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    widget.showTodayTabRequests?.addListener(_onShowTodayTab);
+    widget.ulAlertRequests?.addListener(_onUlAlertRequest);
   }
 
   @override
   void didUpdateWidget(HomeScreen old) {
     super.didUpdateWidget(old);
-    if (!identical(old.showTodayTabRequests, widget.showTodayTabRequests)) {
-      old.showTodayTabRequests?.removeListener(_onShowTodayTab);
-      widget.showTodayTabRequests?.addListener(_onShowTodayTab);
+    if (!identical(old.ulAlertRequests, widget.ulAlertRequests)) {
+      old.ulAlertRequests?.removeListener(_onUlAlertRequest);
+      widget.ulAlertRequests?.addListener(_onUlAlertRequest);
     }
   }
 
-  void _onShowTodayTab() {
-    if (mounted) _selectTab(0);
+  /// Đang chờ dữ liệu hôm nay để mở bảng cảnh báo.
+  bool _alertsPending = false;
+
+  /// Về tab Hôm nay, xem hôm nay, rồi mở bảng cảnh báo khi đã đọc xong.
+  void _onUlAlertRequest() {
+    if (!mounted) return;
+    final today = widget.todayViewModel;
+    _selectTab(0);
+    today.resetToToday();
+    if (_alertsPending) return;
+    _alertsPending = true;
+    today.addListener(_openPendingAlerts);
+    _openPendingAlerts();
+  }
+
+  void _openPendingAlerts() {
+    final today = widget.todayViewModel;
+    if (!_alertsPending || !mounted || !today.alertsLoaded) return;
+    _alertsPending = false;
+    today.removeListener(_openPendingAlerts);
+    // Có thể đang giữa một lần dựng khung hình: mở bảng sau khung hình đó.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted) unawaited(showTodayAlertsSheet(context, today));
+      })
+      ..ensureVisualUpdate();
   }
 
   /// Mọi lần đổi tab đi qua đây. Từ Bổ sung hoặc Tôi (2, 3) về Hôm nay hoặc Nhật ký (0, 1) thì ngày đang xem
@@ -108,7 +132,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    widget.showTodayTabRequests?.removeListener(_onShowTodayTab);
+    widget.ulAlertRequests?.removeListener(_onUlAlertRequest);
+    widget.todayViewModel.removeListener(_openPendingAlerts);
     _fab.dispose();
     for (final c in _scrolls) {
       c.dispose();

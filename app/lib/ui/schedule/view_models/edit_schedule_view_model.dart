@@ -26,10 +26,10 @@ class EditScheduleViewModel extends ChangeNotifier {
     this.existing,
   }) : _schedules = schedules,
        _safety = ScheduleSafetyUseCase(pack) {
-    _today = schedules.watchDay(dayKey(clock.now()), notifyListeners);
+    _today = schedules.watchDay(dayKey(clock.now()), _onData);
     _catalog = supplements.watchCatalog(notifyListeners);
-    _settings = settings.watch(_onSettings);
-    _timeOfDay = existing?.timeOfDay ?? defaultTimeOfDay(dayTimes);
+    _settings = settings.watch(_onData);
+    _timeOfDay = existing?.timeOfDay ?? _defaultTime();
     save = Command1(_save);
     end = Command0(() => _schedules.endSchedule(existing!.id, today: dayKey(clock.now())));
   }
@@ -64,18 +64,31 @@ class EditScheduleViewModel extends ChangeNotifier {
   bool get caution => _settings.value.caution;
   bool get notificationsEnabled => _settings.value.notificationConsent != null;
 
-  /// Giờ mặc định: bữa chính đầu tiên đang bật; tắt cả ba thì giờ hiện tại.
-  static int defaultTimeOfDay(DayTimesSettings s) {
-    if (s.hasBreakfast) return s.breakfast;
-    if (s.hasLunch) return s.lunch;
-    if (s.hasDinner) return s.dinner;
+  /// Giờ mặc định: bữa chính đang bật đầu tiên chưa có lịch ([taken]) của sản phẩm, bữa nào cũng có thì bữa đầu; tắt
+  /// cả ba thì giờ hiện tại (rà soát UX 04/12/2026, mục 26).
+  static int defaultTimeOfDay(DayTimesSettings s, {Set<int> taken = const {}}) {
+    final meals = [if (s.hasBreakfast) s.breakfast, if (s.hasLunch) s.lunch, if (s.hasDinner) s.dinner];
+    if (meals.isNotEmpty) return meals.firstWhere((m) => !taken.contains(m), orElse: () => meals.first);
     final now = clock.now();
     return now.hour * 60 + now.minute;
   }
 
-  /// Lịch mới chưa chọn giờ: giờ mặc định theo giờ trong ngày khi cài đặt đọc xong.
-  void _onSettings() {
-    if (existing == null && !_timeChosen && _settings.loaded) _timeOfDay = defaultTimeOfDay(dayTimes);
+  /// Giờ các lịch của sản phẩm lúc mở màn; đọc một lần để lịch vừa lưu không đổi giờ mặc định.
+  Set<int>? _takenAtOpen;
+
+  int _defaultTime() {
+    if (_takenAtOpen == null && _today.loaded) {
+      _takenAtOpen = {
+        for (final s in _today.value.schedules)
+          if (s.productId == product.id) s.timeOfDay,
+      };
+    }
+    return defaultTimeOfDay(dayTimes, taken: _takenAtOpen ?? const {});
+  }
+
+  /// Lịch mới chưa chọn giờ: giờ mặc định khi cài đặt và lịch đọc xong.
+  void _onData() {
+    if (existing == null && !_timeChosen && _settings.loaded) _timeOfDay = _defaultTime();
     notifyListeners();
   }
 

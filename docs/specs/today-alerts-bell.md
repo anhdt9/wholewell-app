@@ -63,7 +63,7 @@ Không có số hay quy tắc mới. Giới hạn an toàn và quy tắc lịch 
      - dòng phạm vi nếu khác "mọi nguồn";
      - mũi tên › mở Chi tiết chất, đồng thời đóng bảng.
      Cuối phần là một dòng lời khuyên chung: "Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn." Phần trống thì ghi "Không có chất nào vượt giới hạn an toàn."
-  2. **Phần "Lưu ý lịch hôm nay"**: mọi mục trong `groupedScheduleNotices`, đủ chữ, không thu gọn, kèm "Lịch lúc 07:15 · 19:00". Hiện cả lưu ý đã bấm "Đã hiểu" ở tab Hôm nay; các lưu ý này không tính vào việc hiện chuông và số trên huy hiệu. Bảng vẫn mở được qua chuông khi có chất vượt. Phần trống thì ghi "Không có lưu ý lịch hôm nay."
+  2. **Phần "Lưu ý lịch hôm nay"**: mọi mục trong `groupedScheduleNotices`, đủ chữ, không thu gọn, kèm "Lịch lúc 07:15 · 19:00". Hiện cả lưu ý đã bấm "Đã hiểu" ở tab Hôm nay; các lưu ý này không tính vào việc hiện chuông và số trên huy hiệu. Bảng vẫn mở được qua chuông khi có chất vượt. Không có lưu ý nào thì ẩn cả mục (đổi theo [rà soát UX 04/12/2026](../audit-ux-2026-12-04.md), mục 25).
 - **Tab Hôm nay giữ nguyên** thẻ vượt giới hạn (một chất) và thẻ Lưu ý lịch.
 - **Lỗi và biên:**
   - chưa có hồ sơ: không có báo cáo, nên không có chất vượt; chuông chỉ hiện nếu có lưu ý lịch chưa "Đã hiểu";

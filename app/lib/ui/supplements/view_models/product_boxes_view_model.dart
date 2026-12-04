@@ -8,6 +8,7 @@ import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
+import '../../../domain/models/journal_entry_ref.dart';
 
 /// Hộp cần lưu: `box` null khi thêm hộp mới; `expiryMonth` là `YYYY-MM` hoặc null khi không ghi hạn.
 typedef BoxInput = ({StockBox? box, double remaining, String? expiryMonth});
@@ -27,7 +28,9 @@ class ProductBoxesViewModel extends ChangeNotifier {
   late final CacheHandle<ProductDetail?> _detail;
 
   late final Command1<void, BoxInput> saveBox;
-  late final Command1<void, int> deleteBox;
+
+  /// Xóa ngay một hộp; kết quả là mục để Hoàn tác.
+  late final Command1<Undoable?, int> deleteBox;
 
   bool get loaded => _detail.loaded;
 

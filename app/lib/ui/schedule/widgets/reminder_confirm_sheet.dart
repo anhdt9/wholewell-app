@@ -10,11 +10,18 @@ import '../../labels.dart';
 import '../view_models/reminder_confirm_view_model.dart';
 import 'scheduled_dose_flow.dart';
 
-/// Đọc các lần chưa đánh dấu; có thì mở bảng đáy, xác nhận thì ghi từng lần đã chọn. Bên gọi hủy [viewModel].
+/// Đọc các lần chưa đánh dấu; có thì mở bảng đáy, xác nhận thì ghi từng lần đã chọn; không còn lần nào thì báo. Bên
+/// gọi hủy [viewModel].
 Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewModel viewModel) async {
   final vm = viewModel;
   await vm.load.execute();
-  if (vm.items.isEmpty || !context.mounted) return;
+  if (!context.mounted) return;
+  if (vm.items.isEmpty) {
+    // Đã ghi ở chỗ khác, lịch đã đổi hay đọc lỗi: vẫn phải có phản hồi (rà soát UX 04/12/2026, mục 7).
+    final l10n = AppLocalizations.of(context);
+    AppFeedback.showSnack(context, vm.load.error ? l10n.readFailedSnack : l10n.reminderNothingToLog);
+    return;
+  }
 
   Widget listening(Widget Function(BuildContext context, AppLocalizations l10n) build) =>
       ListenableBuilder(listenable: vm, builder: (context, _) => build(context, AppLocalizations.of(context)));

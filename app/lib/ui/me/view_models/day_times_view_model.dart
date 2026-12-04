@@ -1,40 +1,40 @@
 /// ViewModel của màn Giờ trong ngày (`Tôi -> Giờ trong ngày`, bước xác nhận lần đầu khi Đặt lịch), PR 6.8b.
 ///
-/// Giữ bản nháp đọc một lần từ cài đặt; lưu thì đánh dấu đã xác nhận giờ trong ngày.
+/// Bản nháp lấy từ cache cài đặt; lưu thì đánh dấu đã xác nhận giờ trong ngày.
 library;
-
-import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/table_cache.dart';
 
 class DayTimesViewModel extends ChangeNotifier {
   DayTimesViewModel({required SettingsRepository settings}) : _settings = settings {
     save = Command0(_save);
-    unawaited(_load());
+    _handle = settings.watch(_follow);
+    _follow();
   }
 
   final SettingsRepository _settings;
-  bool _disposed = false;
+  CacheHandle<SettingsData>? _handle;
 
   /// Lưu bản nháp (đánh dấu đã xác nhận).
   late final Command0<void> save;
 
   DayTimesSettings? _draft;
 
-  /// Bản đọc lúc mở màn, để biết bản nháp đã bị sửa.
+  /// Giờ đang lưu trong cài đặt, để biết bản nháp đã bị sửa.
   DayTimesSettings? _initial;
 
-  /// Đã đọc cài đặt; trước đó màn hiện vòng chờ.
+  /// Đã có cài đặt; trước đó màn hiện vòng chờ.
   bool get loaded => _draft != null;
 
   /// Bản nháp đang sửa.
   DayTimesSettings get draft => _draft ?? const DayTimesSettings();
 
-  /// Bản nháp đã khác bản đọc lúc mở.
+  /// Bản nháp đã khác giờ đang lưu.
   bool get hasChanges {
     final initial = _initial;
     return initial != null && _editable(draft) != _editable(initial);
@@ -54,11 +54,12 @@ class DayTimesViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _load() async {
-    final s = await _settings.read();
-    if (_disposed) return;
-    _draft = s.dayTimes;
-    _initial = s.dayTimes;
+  /// Theo cài đặt cho tới khi người dùng sửa. Cache đã có thì lấy ngay trong hàm dựng: hiệu ứng chuyển màn chụp khung
+  /// đầu và giữ tới hết hiệu ứng, nên khung đầu trống làm màn như mở chậm (chủ dự án báo 04/12/2026).
+  void _follow() {
+    final handle = _handle;
+    if (handle == null || !handle.loaded || hasChanges) return;
+    _initial = _draft = handle.value.dayTimes;
     notifyListeners();
   }
 
@@ -66,7 +67,7 @@ class DayTimesViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
+    _handle?.cancel();
     save.dispose();
     super.dispose();
   }

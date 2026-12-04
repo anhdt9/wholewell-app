@@ -197,7 +197,8 @@ class _TodayScreenState extends State<TodayScreen> {
           gutter(
             _EmptyTodayHintCard(
               onLogFood: () => context.pushOnce<void>(AppRoutes.addFood),
-              onAddSupplement: () => context.pushOnce<void>(AppRoutes.addProduct),
+              onAddSupplement: () =>
+                  context.pushOnce<void>(vm.hasProducts ? AppRoutes.logSupplement : AppRoutes.addProduct),
             ),
           ),
         gutter(
@@ -669,6 +670,7 @@ class _EnergyAndMacroCard extends StatelessWidget {
               targetKcal: (eer ?? 0).toDouble(),
               size: 128,
               hideCaloriesOverride: false,
+              showTarget: false,
             );
             final details = Column(
               crossAxisAlignment: CrossAxisAlignment.start,

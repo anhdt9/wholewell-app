@@ -16,6 +16,3 @@ T? okValue<T>(Command<T> c) => switch (c.result) {
   Ok<T>(:final value) => value,
   _ => null,
 };
-
-/// Lỗi chưa phân loại hiện đúng lời của lỗi gốc (như màn cũ hiện `e.toString()`).
-String rawErrorText(Exception e) => e is UnknownException && e.cause != null ? '${e.cause}' : '$e';

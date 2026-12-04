@@ -10,7 +10,7 @@ Cho phép người dùng tự sao lưu toàn bộ dữ liệu nhật ký ra **t�
 ## Người dùng và tình huống
 - **Tạo bản sao lưu định kỳ / trước khi đổi máy:** Người dùng vào `Tôi → Sao lưu và khôi phục → [ Tạo tệp sao lưu ]`, nhận hoặc nhập **mã khôi phục / mật khẩu**, rồi lưu tệp `.wwbackup` ra bộ nhớ ngoài/USB/máy khác qua trình chọn tệp hệ thống.
 - **Khôi phục khi cài lại app / đổi máy / mất khóa:** Từ màn **Chào mừng** (`Khôi phục từ bản sao lưu`), màn lỗi khóa (`KeyLost`/`KeyUnavailable` 3 lần), hoặc `Tôi → Sao lưu và khôi phục → [ Khôi phục từ tệp ]`, người dùng chọn tệp `.wwbackup`, nhập mã khôi phục → CSDL hiện tại (nếu có) được thay an toàn qua tệp tạm, mở lại với khóa Keystore mới của máy và vào app.
-- **Xuất dữ liệu / Rút đồng ý / Xóa toàn bộ:** Người dùng vào `Tôi → Quyền riêng tư` để xem ngày giờ đã đồng ý, xuất bản JSON đọc được (sau cảnh báo không mã hóa), rút đồng ý, hoặc gõ `XÓA` để xóa toàn bộ dữ liệu.
+- **Xuất dữ liệu / Rút đồng ý / Xóa toàn bộ:** Người dùng vào `Tôi → Quyền riêng tư` để xem ngày giờ đã đồng ý, xuất bản JSON đọc được (sau cảnh báo không mã hóa), rút đồng ý hoặc xóa toàn bộ dữ liệu; cả hai phải gõ `XÓA` (rút đồng ý: thêm từ rà soát UX 04/12/2026).
 
 ## Ràng buộc
 - **Dữ liệu ở máy & mã hóa độc lập với Keystore (`AGENTS.md`, `docs/plan.md`):**

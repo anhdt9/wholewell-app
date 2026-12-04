@@ -116,10 +116,10 @@ class AppCoordinator {
   DateTime? _backgroundedAt;
   String _lastActiveDayKey = dayKey(clock.now());
 
-  final _showTodayTab = ValueNotifier<int>(0);
+  final _ulAlerts = ValueNotifier<int>(0);
 
-  /// Bắn khi thông báo cảnh báo giới hạn an toàn được chạm: màn chính chuyển về tab Hôm nay.
-  Listenable get showTodayTabRequests => _showTodayTab;
+  /// Bắn khi thông báo cảnh báo giới hạn an toàn được chạm và app đã về màn gốc: màn chính mở bảng cảnh báo hôm nay.
+  Listenable get ulAlertRequests => _ulAlerts;
 
   void start() {
     if (_started) return;
@@ -247,8 +247,33 @@ class AppCoordinator {
       case NotificationActionKind.openTodayDoses:
         unawaited(_router.push<void>(AppRoutes.todayDoses));
       case NotificationActionKind.openUlAlerts:
-        _showTodayTab.value++;
+        // Đặc tả schedule-reminders: chạm thì mở Chi tiết cảnh báo (rà soát UX 04/12/2026, mục 9).
+        if (await _popToRoot() && !_disposed) _ulAlerts.value++;
     }
+  }
+
+  /// Đóng các màn, bảng, hộp thoại đang mở để về màn gốc. Màn chặn đóng (biểu mẫu đã sửa hỏi "Bỏ thay đổi?") thì dừng
+  /// để người dùng quyết, không bỏ nội dung đang nhập; false khi chưa về được màn gốc.
+  Future<bool> _popToRoot() async {
+    final navigator = _router.routerDelegate.navigatorKey.currentState;
+    if (navigator == null) return false;
+    Route<Object?>? topRoute() {
+      Route<Object?>? top;
+      navigator.popUntil((r) {
+        top = r;
+        return true;
+      });
+      return top;
+    }
+
+    // Biểu mẫu mở trong cùng màn với bước trước cần hai lần đóng; giới hạn để không lặp khi màn không chịu đóng.
+    for (var i = 0; i < 20; i++) {
+      final top = topRoute();
+      if (top == null || top.isFirst) return true;
+      await navigator.maybePop();
+      if (top.isActive && !identical(topRoute(), top)) return false;
+    }
+    return false;
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -432,6 +457,6 @@ class AppCoordinator {
     _upcoming?.cancel();
     _catalog?.cancel();
     _settingsData?.cancel();
-    _showTodayTab.dispose();
+    _ulAlerts.dispose();
   }
 }

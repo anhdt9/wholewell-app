@@ -66,6 +66,10 @@
   "@swipeDeleteLabel": {
     "description": "Nền khi vuốt một dòng ở Nhật ký để xóa, và thao tác trợ năng Xóa của dòng."
   },
+  "deletedBoxName": "hộp",
+  "@deletedBoxName": {
+    "description": "Tên đưa vào thông báo \"Đã xóa {name}\" khi xóa một hộp trong kho."
+  },
   "deletedWaterName": "{ml} ml nước",
   "@deletedWaterName": {
     "description": "Tên lần uống nước trong thông báo Đã xóa.",
@@ -416,6 +420,10 @@
   "@backupTooLarge": {
     "description": "Sao lưu: bản sao lưu vượt giới hạn khôi phục được, không tạo tệp, không tải lên (đặc tả audit-logic-2026-12, mục 4)."
   },
+  "backupFileFailed": "Chưa tạo được tệp sao lưu. Thử lại, hoặc chọn chỗ lưu khác.",
+  "@backupFileFailed": {
+    "description": "Màn Tạo tệp sao lưu: lỗi khi mã hóa hoặc ghi tệp."
+  },
   "backupFileNotSaved": "Chưa lưu được tệp sao lưu.",
   "@backupFileNotSaved": {
     "description": "Màn Tạo tệp sao lưu: chưa lưu."
@@ -553,11 +561,11 @@
   "@driveConsentPoint1": {
     "description": "Màn đồng ý Drive: ý 1."
   },
-  "driveConsentPoint2": "• Google và WholeWell không đọc được nội dung nếu không có mã khôi phục.",
+  "driveConsentPoint2": "• Google và WholeWell không đọc được nội dung nếu không có mã khôi phục hoặc mật khẩu của bạn.",
   "@driveConsentPoint2": {
     "description": "Màn đồng ý Drive: ý 2."
   },
-  "driveConsentPoint3": "• Bạn có thể tắt và xóa bản sao lưu bất cứ lúc nào trong Quyền riêng tư.",
+  "driveConsentPoint3": "• Bạn có thể tắt và xóa bản sao lưu bất cứ lúc nào trong Sao lưu và khôi phục.",
   "@driveConsentPoint3": {
     "description": "Màn đồng ý Drive: ý 3."
   },
@@ -914,7 +922,7 @@
       }
     }
   },
-  "diaryHint": "Chạm vào mục để sửa; vuốt sang bên để xóa.",
+  "diaryHint": "Chạm vào mục để sửa; vuốt sang trái để xóa.",
   "@diaryHint": {
     "description": "Nhật ký: hướng dẫn."
   },
@@ -1152,6 +1160,10 @@
         "type": "String"
       }
     }
+  },
+  "entryTimeNotYet": "Giờ này chưa tới.",
+  "@entryTimeNotYet": {
+    "description": "Ghi hoặc sửa nhật ký: giờ chọn nằm sau lúc hiện tại."
   },
   "editDeleted": "Đã xóa {name}",
   "@editDeleted": {
@@ -1624,6 +1636,10 @@
   "@reminderUnitFallback": {
     "description": "Sheet Đến giờ uống: đơn vị khi sản phẩm không còn."
   },
+  "reminderNothingToLog": "Không còn lần uống nào cần ghi.",
+  "@reminderNothingToLog": {
+    "description": "Chạm \"Đã uống\" trên thông báo khi các lần giờ đó đã được đánh dấu."
+  },
   "reminderTimeLabel": "Giờ uống",
   "@reminderTimeLabel": {
     "description": "Sheet Đến giờ uống: nhãn giờ."
@@ -1689,6 +1705,10 @@
   "@productServingsInvalid": {
     "description": "Thông tin sản phẩm: lỗi số đơn vị."
   },
+  "boxRemainingMissing": "Nhập số còn lại để lưu hạn dùng.",
+  "@boxRemainingMissing": {
+    "description": "Thêm sản phẩm: đã nhập hạn dùng mà để trống số còn lại."
+  },
   "boxRemainingNegative": "Số còn lại không được âm.",
   "@boxRemainingNegative": {
     "description": "Hộp: lỗi số còn lại."
@@ -1717,7 +1737,7 @@
   "@productEditInfo": {
     "description": "Sản phẩm: dòng mở hộp thoại sửa thông tin."
   },
-  "productArchiveBody": "Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ.",
+  "productArchiveBody": "Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Hiện chưa lấy lại được sản phẩm đã lưu trữ.",
   "@productArchiveBody": {
     "description": "Chi tiết sản phẩm: hỏi lưu trữ."
   },
@@ -2374,11 +2394,11 @@
   },
   "doseChooseProduct": "Chọn sản phẩm",
   "@doseChooseProduct": {
-    "description": "Ghi bổ sung: nhóm sản phẩm trong tủ."
+    "description": "Ghi bổ sung: nhóm sản phẩm trong Kho."
   },
-  "doseNoProducts": "Chưa có sản phẩm nào trong tủ.",
+  "doseNoProducts": "Chưa có sản phẩm nào trong Kho.",
   "@doseNoProducts": {
-    "description": "Ghi bổ sung: tủ trống."
+    "description": "Ghi bổ sung: Kho trống."
   },
   "doseQuickLog": "Ghi",
   "@doseQuickLog": {
@@ -2393,7 +2413,7 @@
       }
     }
   },
-  "doseOneOffOption": "Ghi một lần (không lưu tủ)",
+  "doseOneOffOption": "Ghi một lần (không lưu vào Kho)",
   "@doseOneOffOption": {
     "description": "Ghi bổ sung: chọn ghi một lần."
   },
@@ -2568,7 +2588,7 @@
   "@profileSaved": {
     "description": "Hồ sơ: snack sau khi lưu."
   },
-  "profilePregnancyNote": "Nếu bạn mang thai hoặc cho con bú, bản này của WholeWell chưa hỗ trợ. Xuất dữ liệu sẽ có ở bản cập nhật sau.",
+  "profilePregnancyNote": "Nếu bạn mang thai hoặc cho con bú, bản này của WholeWell chưa hỗ trợ. Bạn có thể xuất dữ liệu ở Tôi → Quyền riêng tư.",
   "@profilePregnancyNote": {
     "description": "Hồ sơ: thẻ mang thai, cho con bú."
   },
@@ -2640,6 +2660,10 @@
   "dayTimesConfirmContinue": "Tiếp tục",
   "@dayTimesConfirmContinue": {
     "description": "Giờ trong ngày: nút lưu ở bước xác nhận lần đầu."
+  },
+  "dayTimesSaved": "Đã lưu giờ trong ngày.",
+  "@dayTimesSaved": {
+    "description": "Giờ trong ngày: thông báo sau khi lưu."
   },
   "remindersIntro": "Nhận thông báo khi tới giờ uống bổ sung.",
   "@remindersIntro": {
@@ -2746,9 +2770,9 @@
   "@privacyExportContinue": {
     "description": "Hộp thoại xuất dữ liệu: nút tiếp tục."
   },
-  "privacyExportFailed": "Chưa xuất được dữ liệu.",
+  "privacyExportFailed": "Chưa xuất được dữ liệu. Thử lại, hoặc chọn chỗ lưu khác.",
   "@privacyExportFailed": {
-    "description": "Quyền riêng tư: xuất dữ liệu lỗi hoặc hủy."
+    "description": "Quyền riêng tư: xuất dữ liệu lỗi (hủy chọn chỗ lưu thì không báo)."
   },
   "privacyExported": "Đã xuất dữ liệu JSON.",
   "@privacyExported": {
@@ -2984,7 +3008,7 @@
   "@nutrientUlScopeSynthetic": {
     "description": "Chi tiết chất: giới hạn tính bổ sung và tăng cường."
   },
-  "nutrientNoMedicines": "App không tính thuốc, trừ khi bạn ghi.",
+  "nutrientNoMedicines": "Thuốc chỉ được tính nếu bạn ghi thành phần của nó như một sản phẩm bổ sung.",
   "@nutrientNoMedicines": {
     "description": "Chi tiết chất: dưới phạm vi giới hạn."
   },
@@ -3193,6 +3217,21 @@
         "type": "int"
       }
     }
+  },
+  "nutrientDayUlSemantics": "{day}/{month}: {amount} {unit}, tính vào giới hạn {limitAmount} {unit}",
+  "@nutrientDayUlSemantics": {
+    "description": "Chi tiết chất: nhãn trợ năng của một cột khi giới hạn chỉ tính một phần nguồn.",
+    "placeholders": {
+      "day": {"type": "int"},
+      "month": {"type": "int"},
+      "amount": {"type": "String"},
+      "unit": {"type": "String"},
+      "limitAmount": {"type": "String"}
+    }
+  },
+  "nutrientUlPartLegend": "Phần tính vào giới hạn",
+  "@nutrientUlPartLegend": {
+    "description": "Chi tiết chất: chú thích phần cột 7 ngày được so với giới hạn an toàn."
   },
   "nutrientDaySemantics": "{day}/{month}: {amount} {unit}",
   "@nutrientDaySemantics": {
@@ -3493,10 +3532,6 @@
         "type": "int"
       }
     }
-  },
-  "todayAlertsNoticeEmpty": "Không có lưu ý lịch hôm nay.",
-  "@todayAlertsNoticeEmpty": {
-    "description": "Bảng chuông: phần lưu ý trống."
   },
   "todayAlertsBellSemantics": "Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch",
   "@todayAlertsBellSemantics": {
@@ -4098,6 +4133,10 @@
   "cautionBanner": "Các mức trong app dành cho người khỏe mạnh. Với tình trạng của bạn, mức phù hợp có thể khác; hãy hỏi bác sĩ.",
   "@cautionBanner": {
     "description": "Dòng nhắc chung của chế độ thận trọng."
+  },
+  "energyConsumedUnit": "kcal đã nạp",
+  "@energyConsumedUnit": {
+    "description": "Vòng năng lượng ở Hôm nay: dưới số đã nạp, mục tiêu ghi cạnh vòng."
   },
   "calorieGoalLabel": "Mục tiêu calo",
   "@calorieGoalLabel": {

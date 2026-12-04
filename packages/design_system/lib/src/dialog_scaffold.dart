@@ -5,13 +5,15 @@ import 'tokens.dart';
 import 'widgets.dart';
 
 /// Khung hộp thoại toàn màn hình của Material 3 cho biểu mẫu: ✕ bên trái, tiêu đề, nút chữ xác nhận bên phải. Nút xác
-/// nhận luôn bấm được (thiếu hay sai thì biểu mẫu báo lỗi dưới ô); đang xử lý thì thành vòng quay và ✕ tắt. ✕ đi qua
-/// `Navigator.maybePop`, nên `PopScope` của biểu mẫu hỏi trước khi bỏ thay đổi.
+/// nhận luôn bấm được (thiếu hay sai thì biểu mẫu báo lỗi dưới ô), ẩn khi [showConfirm] false (vd. chưa có gì để
+/// lưu); đang xử lý thì thành vòng quay và ✕ tắt. ✕ đi qua `Navigator.maybePop`, nên `PopScope` của biểu mẫu hỏi trước
+/// khi bỏ thay đổi.
 class FullScreenDialogScaffold extends StatelessWidget {
   const FullScreenDialogScaffold({
     super.key,
     required this.title,
     required this.confirmLabel,
+    this.showConfirm = true,
     required this.onConfirm,
     required this.body,
     this.busy = false,
@@ -20,6 +22,7 @@ class FullScreenDialogScaffold extends StatelessWidget {
 
   final String title;
   final String confirmLabel;
+  final bool showConfirm;
   final VoidCallback onConfirm;
   final Widget body;
   final bool busy;
@@ -38,15 +41,16 @@ class FullScreenDialogScaffold extends StatelessWidget {
       ),
       title: Text(title),
       actions: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-          child: busy
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                  child: Center(child: ButtonSpinner(semanticsLabel: busyLabel)),
-                )
-              : TextButton(onPressed: onConfirm, child: Text(confirmLabel)),
-        ),
+        if (busy || showConfirm)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+            child: busy
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    child: Center(child: ButtonSpinner(semanticsLabel: busyLabel)),
+                  )
+                : TextButton(onPressed: onConfirm, child: Text(confirmLabel)),
+          ),
       ],
     ),
     body: SafeArea(top: false, child: body),

@@ -1,11 +1,13 @@
 /// Màn Hộp của một sản phẩm (K2): số còn lại, hạn dùng; thêm, sửa, xóa hộp trong hộp thoại toàn màn hình (K3).
 library;
 
+import 'package:app_core/app_core.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../common/delete_undo.dart';
 import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/product_boxes_view_model.dart';
@@ -170,17 +172,21 @@ class _BoxFormState extends State<_BoxForm> {
     }
   }
 
-  /// Xóa hộp ngay; xóa hỏng thì ở lại và báo.
+  /// Xóa hộp ngay, không hỏi; xóa được thì đóng bảng, màn Quản lý hộp hiện "Đã xóa hộp" kèm Hoàn tác (rà soát UX
+  /// 04/12/2026, mục 4). Xóa hỏng thì ở lại và báo.
   Future<void> _delete(StockBox box) async {
     if (_busy) return;
-    final failed = AppLocalizations.of(context).boxDeleteFailed;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     await _vm.deleteBox.execute(box.id);
-    if (!mounted || _vm.deleteBox.result == null) return;
-    if (_vm.deleteBox.completed) {
+    final result = _vm.deleteBox.result;
+    if (!mounted || result == null) return;
+    _vm.deleteBox.clearResult();
+    if (result is Ok) {
       Navigator.of(context).pop();
+      showDeleteResult(messenger, l10n, l10n.deletedBoxName, result);
     } else {
-      _vm.deleteBox.clearResult();
-      AppFeedback.showSnack(context, failed);
+      AppFeedback.showSnack(context, l10n.boxDeleteFailed);
     }
   }
 

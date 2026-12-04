@@ -7,7 +7,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../view_models/backup_view_model.dart';
 import 'backup_secret_dialog.dart';
-import 'backup_texts.dart';
 
 /// Tạo tệp sao lưu mã hóa (`.wwbackup`), hộp thoại toàn màn hình, route `/backup/create`.
 class CreateBackupScreen extends StatefulWidget {
@@ -36,8 +35,8 @@ class _CreateBackupScreenState extends State<CreateBackupScreen> {
         AppFeedback.showSnack(context, l10n.backupFileNotSaved);
       case Err<String?>(error: BackupSizeLimitExceeded()):
         return l10n.backupTooLarge;
-      case Err<String?>(:final error):
-        return rawErrorText(error);
+      case Err<String?>():
+        return l10n.backupFileFailed;
       case null:
         break;
     }
