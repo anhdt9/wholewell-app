@@ -1355,7 +1355,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scanTorchOff => 'Tắt đèn pin';
 
   @override
-  String get scanHint => 'Đưa mã vạch sản phẩm vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.';
+  String get scanHint => 'Đưa mã vạch vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.';
 
   @override
   String get scanFoundSaved => 'Đã tìm thấy sản phẩm đã lưu.';

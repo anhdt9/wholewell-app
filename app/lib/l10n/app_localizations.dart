@@ -2530,7 +2530,7 @@ abstract class AppLocalizations {
   /// Thêm sản phẩm: hướng dẫn dưới khung camera.
   ///
   /// In vi, this message translates to:
-  /// **'Đưa mã vạch sản phẩm vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.'**
+  /// **'Đưa mã vạch vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.'**
   String get scanHint;
 
   /// Thêm sản phẩm: mã vạch trùng sản phẩm đã lưu.

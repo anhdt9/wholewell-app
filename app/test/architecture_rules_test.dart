@@ -300,12 +300,11 @@ void main() {
         final n = _numericSpacing(_code(f.readAsStringSync()));
         if (n > 0) found[_rel(f)] = n;
       }
-      // Còn lại là kích thước (biểu đồ, hình logo, chỗ giữ vòng quay, khung camera), không phải khoảng cách.
+      // Còn lại là kích thước (biểu đồ, hình logo, chỗ giữ vòng quay), không phải khoảng cách.
       expect(found, const {
         'lib/ui/nutrient/widgets/nutrient_detail_screen.dart': 1,
         'lib/ui/onboarding/widgets/welcome_view.dart': 1,
         'lib/ui/status/widgets/data_status_screen.dart': 1,
-        'lib/ui/supplements/widgets/scan_product_screen.dart': 1,
       });
     });
 

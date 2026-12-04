@@ -244,6 +244,37 @@ void main() {
     expect(find.text('Mở cài đặt'), findsNothing);
   });
 
+  testWidgets('khung quét nằm trong một thẻ: camera tràn bề rộng thẻ, khung ngắm rộng theo khung camera', (
+    tester,
+  ) async {
+    usePhoneViewport(tester);
+    final torch = FakeTorch();
+    final barcode = FakeBarcodeService(torch: torch);
+    await pumpScreen(
+      tester,
+      ScanProductScreen(
+        viewModel: _scan(barcode: barcode).vm,
+        livePreview: barcode.buildLivePreview,
+      ),
+    );
+    final hint = find.text('Đưa mã vạch vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.');
+    final card = find.ancestor(of: hint, matching: find.byType(Card));
+    expect(card, findsOneWidget);
+    // Camera giả: nền đen phủ cả khung camera.
+    final camera = find.descendant(
+      of: card,
+      matching: find.byWidgetPredicate((w) => w is ColoredBox && w.color == const Color(0xFF000000)),
+    );
+    final preview = tester.getRect(camera);
+    expect(preview.width, tester.getRect(card).width);
+    expect(preview.bottom, lessThanOrEqualTo(tester.getRect(hint).top));
+
+    final frame = liveScanFrame(preview.size);
+    expect(frame, Rect.fromLTRB(16, 56, preview.width - 16, preview.height - 56));
+    final torchButton = tester.getRect(find.byType(IconButton).first).shift(-preview.topLeft);
+    expect(torchButton.bottom, lessThanOrEqualTo(frame.top), reason: 'nút đèn không đè khung ngắm');
+  });
+
   testWidgets('đặc tả audit-ux-2026-12 E: nút đèn pin 48 dp đọc theo trạng thái; máy không có đèn thì không có nút', (
     tester,
   ) async {

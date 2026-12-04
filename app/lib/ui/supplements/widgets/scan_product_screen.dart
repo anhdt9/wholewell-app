@@ -26,6 +26,9 @@ typedef LivePreviewBuilder = Widget Function({
   Widget Function(BuildContext context, LiveScannerTorch torch)? overlay,
 });
 
+/// Chiều cao khung camera trong thẻ quét (và của chỗ giữ khi camera tạm dừng).
+const _livePreviewHeight = 208.0;
+
 class ScanProductScreen extends StatefulWidget {
   const ScanProductScreen({super.key, required this.viewModel, this.livePreview});
 
@@ -341,15 +344,17 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     // Màn khác (kết quả tra mã, Nhập tay, hộp thoại, màn tìm) che màn này thì bỏ khung quét để tắt camera (rà soát
     // 03/12, T5); quay lại thì camera chạy lại. Camera tạm dừng (đang chọn ảnh, đang tra mã) cũng giữ đúng chiều cao
     // khung quét, không nhảy bố cục (rà soát P2-4).
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: 180,
-          child: !vm.scannerPaused && onTop
-              ? ClipRRect(
-                  borderRadius: AppRadius.mediumRadius,
-                  child: livePreview(
+    // Một thẻ: khung camera tràn hết bề rộng thẻ, câu gợi ý ở dưới (đặc tả ui-dong-bo, chủ dự án đổi 04/12/2026).
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: _livePreviewHeight,
+            child: !vm.scannerPaused && onTop
+                ? livePreview(
                     onCode: (raw) {
                       final code = vm.takeLiveCode(raw, routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true);
                       if (code != null) unawaited(vm.lookupBarcode(code).then(_handleLookup));
@@ -357,18 +362,20 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                     onError: (context, error) =>
                         _LivePreviewErrorView(error: error, onOpenSettings: vm.openAppSettings),
                     overlay: (context, torch) => _ScanOverlay(torch: torch),
+                  )
+                : ColoredBox(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    child: Center(
+                      child: Icon(Symbols.barcode_scanner, size: 32, color: theme.colorScheme.onSurfaceVariant),
+                    ),
                   ),
-                )
-              : Card.outlined(
-                  margin: EdgeInsets.zero,
-                  child: Center(
-                    child: Icon(Symbols.barcode_scanner, size: 32, color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
-      ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
+          ),
+        ],
+      ),
     );
   }
 
@@ -451,8 +458,8 @@ class _LivePreviewErrorView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final denied = error == LivePreviewError.permissionDenied;
     final theme = Theme.of(context);
-    return Card.outlined(
-      margin: EdgeInsets.zero,
+    return ColoredBox(
+      color: theme.colorScheme.surfaceContainerHighest,
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.md),

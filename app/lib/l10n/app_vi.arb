@@ -1984,7 +1984,7 @@
   "@scanTorchOff": {
     "description": "Thêm sản phẩm: nhãn đọc của nút đèn pin khi đèn đang bật."
   },
-  "scanHint": "Đưa mã vạch sản phẩm vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.",
+  "scanHint": "Đưa mã vạch vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.",
   "@scanHint": {
     "description": "Thêm sản phẩm: hướng dẫn dưới khung camera."
   },
