@@ -129,7 +129,7 @@ Giá trị mặc định (cỡ chữ, góc, chiều cao) lấy từ mã token c�
 | Nhãn "ước tính", hạn dùng, "Sắp hết" | *Tự dựng:* `StatusTag` | `labelSmall` | |
 | Chuông cảnh báo | Badge | Đã đúng | |
 | Vòng năng lượng, thanh vi chất, thanh tỷ lệ, thanh kho | *Tự dựng* (biểu đồ) | Màu và chữ theo M3; luôn kèm chữ | E2, D14 |
-| Dòng thời gian Lần uống hôm nay | List nhóm theo giờ | Thay dòng thời gian tự dựng | E5 |
+| Dòng thời gian Lần uống hôm nay | *Tự dựng:* cột giờ, dấu trạng thái, đường nối (`VerticalDivider`) cạnh list item | M3 không có thành phần này; chủ dự án yêu cầu giữ (04/12/2026, đợt M3 từng thay bằng list nhóm theo giờ). Không dùng `IntrinsicHeight` (gây E5) | E5 |
 
 ### Cách làm
 

@@ -34,6 +34,7 @@ class WholeWellColors {
   Color get macroFat => ds.series3.color;
   Color get macroCarb => ds.series2.color;
   Color get inRange => ds.positive.color;
+  Color get onInRange => ds.positive.onColor;
   Color get belowTarget => scheme.onSurfaceVariant;
 
   /// Cảnh báo (hổ phách): biểu tượng, mũi tên, vạch giới hạn, thanh "sắp hết"; chữ trên màu đó.

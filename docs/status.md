@@ -687,7 +687,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Lỗi có từ trước, phát hiện khi viết test:** đổi ngày mà nước đọc xong sau cùng thì Hôm nay kẹt nội dung ngày cũ dưới tiêu đề ngày mới và bảng cảnh báo không mở (`TodayViewModel`).
     - **Mục 3, 16, 17** (chất chưa biết hiện thành 0, màn buổi tập, mức vận động): nháp [đặc tả](specs/audit-ux-2026-12-04.md), chờ duyệt, chưa code.
     - **Chủ dự án yêu cầu thêm sau khi xem trên máy** (04/12/2026): Giờ trong ngày mở từ Tôi chỉ hiện "Lưu" khi đã đổi, lưu xong báo "Đã lưu giờ trong ngày."; sửa màn này mở chậm: nó đọc lại CSDL nên khung đầu trống, mà hiệu ứng chuyển màn Material 3 chụp khung đầu rồi giữ tới hết 450 ms (đã kiểm bằng test tạm). Nay lấy từ cache cài đặt, có nội dung ngay khung đầu.
-    - Test: app 624 đạt, 7 bỏ qua trên máy dev (6 golden chỉ chạy trên Linux, 1 test sinh dữ liệu giả lập), `journal_db` 147, engine 316; `flutter analyze` và `verify_pack.py` sạch. CI của PR #141 đạt.
+    - **Lần uống hôm nay lấy lại dòng thời gian** (chủ dự án thấy bản trước M3 đẹp hơn, 04/12/2026): cột giờ, dấu trạng thái và đường nối, bên phải là dòng danh sách M3 như hiện nay (không khung thẻ, không biểu tượng đầu dòng). M3 không có thành phần này nên tự dựng, không thêm thư viện. Không dùng `IntrinsicHeight` như bản cũ: `ListTile` tính thiếu chiều cao khi tên xuống dòng, là lý do hai khung từng chạm nhau.
+    - Test: app 627 đạt, 7 bỏ qua trên máy dev (6 golden chỉ chạy trên Linux, 1 test sinh dữ liệu giả lập), `journal_db` 147, engine 316; `flutter analyze` và `verify_pack.py` sạch. CI của PR #141 đạt.
     - S24: 04/12/2026 đã cài bản prod build từ commit 46b95b4 (`adb install -r --user 0`, giữ dữ liệu); APK 101.600.348 byte, tệp trên máy trùng sha256 với bản build. Máy ảo Android 11 còn ở commit 0127358 (bản dev, x64): app mở được vào màn Hôm nay.
 
 ## Để sau MVP (giai đoạn 2)

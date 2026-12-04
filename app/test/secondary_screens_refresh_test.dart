@@ -252,12 +252,15 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Đánh dấu'), findsOneWidget);
-    expect(find.text('Đã uống'), findsOneWidget);
 
     final firstTitleY = tester.getTopLeft(find.textContaining('Phức hợp Vitamin B').first).dy;
     final markBtnY = tester.getTopLeft(find.text('Đánh dấu')).dy;
     expect(markBtnY, greaterThan(firstTitleY));
 
+    // Chữ 200% bên cạnh cột giờ: các giờ sau nằm dưới màn, cuộn tới.
+    await tester.scrollUntilVisible(find.text('Đã uống'), 200);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.scrollUntilVisible(find.text('Uống sớm?'), 200);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

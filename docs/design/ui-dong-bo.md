@@ -585,19 +585,29 @@ Một nút "Lưu" duy nhất (hết trùng). Ghi một lần: thêm ô tên và 
 ┌────────────────────────────────────┐
 │ ←  Lần uống hôm nay                │
 ├────────────────────────────────────┤
-│ 08:00                              │ titleSmall theo giờ (thay dòng
-│ ✓ Vitamin D3 · 1 viên nang mềm   ▸ │ thời gian tự dựng, hết E5)
-│     Đã uống 07:46                  │
-│ 12:30                              │
-│ ✓ Đa vitamin · 1 viên            ▸ │
-│ 21:30                              │
-│ ○ Magie 250 mg · 1 viên            │
-│     ( Đã uống )  ‹Bỏ qua›          │
-│ …                                  │
+│ 07:00  Vitamin D3 · 1 viên nang  ▸ │ dòng thời gian
+│  (✓)   Đã uống 07:12               │
+│   │    Đa vitamin · 1 viên       ▸ │ cùng giờ: chung một dấu
+│   │    Đã uống 07:13               │
+│ 08:00  Magie 250 mg · 1 viên       │
+│  (⏰)   ( Đã uống )  ‹Bỏ qua›       │
+│   │                                │
+│ 12:30  Canxi 500 · 1 viên          │
+│  (−)   Đã bỏ qua                   │
+│   │    ‹Hủy bỏ qua›                │
+│ 21:30  Canxi 500 · 1 viên          │
+│  (○)   ‹Uống sớm?›  ‹Bỏ qua›       │
 └────────────────────────────────────┘
 ```
 
-Nút theo trạng thái (lặp trên nhiều dòng nên không dùng Filled): trong khung giờ `(Đã uống)` · `‹Bỏ qua›`; quá giờ `(Đánh dấu)` · `‹Bỏ qua›`; chưa tới giờ `‹Uống sớm?›` · `‹Bỏ qua›`; đã bỏ qua: "Đã bỏ qua" · `‹Hủy bỏ qua›`; đã uống: ✓ "Đã uống {giờ}", chạm để sửa.
+**Dòng thời gian** (chủ dự án yêu cầu giữ, 04/12/2026; M3 không có thành phần này nên tự dựng bằng màu và chữ M3):
+
+- Cột trái: giờ (`titleSmall`, chữ số rộng bằng nhau, cột rộng theo cỡ chữ hệ thống), dấu trạng thái 28 dp, đường nối liền xuống giờ sau. Giờ ngang với tên đầu tiên của giờ đó.
+- Dấu mỗi giờ: ✓ nền màu "trong khoảng" khi đã uống hết; đồng hồ nền `primaryContainer` khi có lần đến giờ hoặc quá giờ chưa đánh dấu; vòng viền khi còn lần chưa tới giờ; − nền xám khi đã đánh dấu hết nhưng có lần bỏ qua.
+- Dấu chỉ để nhìn, không chạm được; trình đọc màn hình bỏ qua vì trạng thái từng lần đã có chữ hoặc nút.
+- Bên phải: dòng danh sách M3, không biểu tượng đầu dòng, không khung thẻ.
+
+Nút theo trạng thái (lặp trên nhiều dòng nên không dùng Filled): trong khung giờ `(Đã uống)` · `‹Bỏ qua›`; quá giờ `(Đánh dấu)` · `‹Bỏ qua›`; chưa tới giờ `‹Uống sớm?›` · `‹Bỏ qua›`; đã bỏ qua: "Đã bỏ qua" · `‹Hủy bỏ qua›`; đã uống: "Đã uống {giờ}", chạm để sửa.
 
 ### Uống sớm (K4)
 
