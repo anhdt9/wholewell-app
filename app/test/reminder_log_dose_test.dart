@@ -10,7 +10,9 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/config/reminder_log_worker.dart';
+import 'package:wholewell/data/repositories/ui_state_keys.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
+import 'package:wholewell/domain/ul_seen.dart';
 import 'package:wholewell/domain/use_cases/log_reminder_doses_use_case.dart';
 import 'package:wholewell/ui/schedule/view_models/reminder_confirm_view_model.dart';
 
@@ -131,13 +133,19 @@ void main() {
       expect(n.handled, isNull);
     });
 
-    test('lần ghi làm vượt giới hạn an toàn: gửi thông báo chung', () async {
+    test('lần ghi làm vượt giới hạn an toàn: gửi thông báo chung, chất đó vẫn là chưa đọc', () async {
       final n = FakeNotificationService();
       final s = await _ready(n);
       final mg = await _scheduled(s, 'Magie Cao', ingredients: const [_magnesium]);
 
-      expect(await _useCase(s, n).log(_request([mg.schedule])), ReminderLogResult.logged);
+      // Đồng hồ trùng ngày ghi: chỉ lần ghi của hôm nay mới có thể bị ghi "đã đọc".
+      final result = await withClock(Clock.fixed(_now), () => _useCase(s, n).log(_request([mg.schedule])));
+
+      expect(result, ReminderLogResult.logged);
       expect(n.ulAlertCount, 1);
+      // Không có bảng phản hồi nên người dùng chưa thấy chất nào: thẻ và huy hiệu chuông ở Hôm nay phải còn.
+      final seen = await s.journal.getUiState(UiStateKeys.seenUlNutrients);
+      expect(seenUlIdsFor(seen, '2026-12-04'), isEmpty);
     });
 
     test('quá hạn xử lý: không ghi', () async {

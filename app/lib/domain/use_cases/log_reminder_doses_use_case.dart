@@ -63,6 +63,8 @@ class LogReminderDosesUseCase {
     final result = await _doses.recordScheduledDoses(
       items: [for (final s in pending) (schedule: s, day: r.day)],
       at: r.tappedAt,
+      // Người dùng không thấy bảng phản hồi: thẻ và huy hiệu chuông của chất mới vượt ở Hôm nay phải còn.
+      feedbackShown: false,
     );
     switch (result) {
       case Ok(value: DoseLogged(:final feedback)) when !feedback.failed:

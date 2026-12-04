@@ -30,7 +30,7 @@ Không có số liệu hay quy tắc mới.
   - App đang có giao diện (đang mở hoặc ở nền): gửi lệnh sang app qua Pigeon, ghi bằng repository đang chạy nên màn đang mở tự cập nhật.
   - App đã tắt: Android mở một Flutter engine không giao diện, chạy điểm vào Dart riêng: mở CSDL, ghi, trả kết quả, đóng engine. Đây là phần "chạy nền" mà AGENTS.md đang để giai đoạn sau; ghi quyết định thành một ADR.
 - **Use case mới** `LogReminderDosesUseCase`: lấy các lần chưa đánh dấu của các lịch trên thông báo, đúng ngày của lần nhắc (bảng "Đến giờ uống" và use case dùng chung phần này), ghi cả nhóm trong một giao dịch với giờ là lúc bấm (`recordScheduledDoses`, chưa chọn cách trừ hộp hết hạn). Kết quả: đã ghi (kèm có chất mới vượt giới hạn hay không), không còn gì để ghi, cần chọn cách trừ kho, hoặc lỗi.
-- **Sau khi ghi:** đóng thông báo nhắc, báo phần Android các lịch đã đánh dấu hôm nay. Có chất mới vượt giới hạn an toàn thì gửi thông báo chung "Có thông tin mới cần xem" như hiện nay (chữ theo thiết kế UX).
+- **Sau khi ghi:** đóng thông báo nhắc, báo phần Android các lịch đã đánh dấu hôm nay. Có chất mới vượt giới hạn an toàn thì gửi thông báo chung "Có thông tin mới cần xem" như hiện nay (chữ theo thiết kế UX). Không có bảng phản hồi nên chất đó vẫn là chưa đọc: thẻ và huy hiệu chuông ở Hôm nay còn, theo [alerts-improve-1](alerts-improve-1.md) mục D (làm rõ 05/12/2026 khi thử trên S24).
 - **Lỗi và biên:**
   - Có sản phẩm chỉ còn hộp hết hạn: không ghi gì (cả nhóm); thay thông báo nhắc bằng thông báo mời mở app, chạm thì mở bảng "Đến giờ uống" và hỏi trừ hộp như hiện nay.
   - Không mở được CSDL, bộ nhớ đầy, ghi lỗi, hoặc quá 8 giây (Android giới hạn thời gian xử lý nền): thay bằng thông báo "Chưa ghi được lần uống. Chạm để ghi trong app." Không bao giờ đóng thông báo mà vừa không ghi vừa không báo.
@@ -45,7 +45,7 @@ Không có số liệu hay quy tắc mới.
 - [ ] Lịch đã đánh dấu từ trước: không ghi thêm.
 - [ ] Thông báo 23:00, bấm lúc 00:30: ghi vào lần của hôm qua (cả qua bảng "Đến giờ uống"); lần tối nay vẫn được nhắc.
 - [ ] Chỉ còn hộp hết hạn: CSDL không đổi, có thông báo mời mở app, mở thì hỏi trừ hộp.
-- [ ] Lần ghi làm vượt giới hạn an toàn: có thông báo chung "Có thông tin mới cần xem".
+- [ ] Lần ghi làm vượt giới hạn an toàn: có thông báo chung "Có thông tin mới cần xem", chất đó chưa bị tính là đã đọc.
 - [ ] Ghi lỗi hoặc quá hạn: CSDL không đổi, có thông báo "Chưa ghi được".
 - [ ] App đang ở nền: ghi trong app, mở lại thấy ngay lần đã uống.
 - [ ] Máy đang khóa (Android 12 trở lên): phải mở khóa rồi mới ghi.
