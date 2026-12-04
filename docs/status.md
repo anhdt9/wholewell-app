@@ -703,7 +703,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Sửa: màn Nhắc giờ có thẻ cảnh báo và nút "Cho phép nhắc đúng giờ" mở màn cài đặt của app; lần đầu bật (từ Đặt lịch) thì ở lại xin luôn, có "Để sau"; được cấp thì phần Android nhận `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` và đặt lại chuông đúng giờ ngay. Không dùng `USE_EXACT_ALARM` (chỉ dành cho app báo thức, app lịch).
     - Kiểm trên máy ảo Android 15 sau sửa: cấp quyền (bằng `appops`) thì chuông được đặt lại đúng giờ (`window=0`); app đã tắt, chuông 21:14 đánh thức app lúc 21:14:00. Chưa nhìn thông báo hiện lên vì không cấp quyền thông báo trên máy ảo.
     - Test: app 630 đạt, 7 bỏ qua trên máy dev; test Kotlin của app đạt; `flutter analyze` sạch.
-    - S24: chưa cài bản này.
+    - S24: đã có trong bản cài của mục 104.
 
 104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): [đặc tả](specs/notification-log-dose.md) đã duyệt 04/12/2026 (cả 4 đề xuất); [thiết kế UX](design/notification-log-dose.md) đã duyệt 04/12/2026 (gồm bỏ chữ "WholeWell" lặp trên thông báo). Xây trên nhánh của PR #143 vì cùng sửa phần nhắc giờ; gộp #143 trước.
     - Android 12 trở lên: nút phát tới `ReminderReceiver` và đòi mở khóa máy; app đang chạy thì app ghi, app đã đóng thì engine Flutter không giao diện chạy `reminderLogMain` ([ADR 0016](adr/0016-ghi-nen-tu-thong-bao.md)). Quá 8 giây, lỗi hoặc có sản phẩm chỉ còn hộp hết hạn: không ghi, thay bằng thông báo mời mở app. Android 9 tới 11 giữ cách mở app.
@@ -716,7 +716,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thử bản đã sửa trên S24 ngày 05/12 (build từ commit 60b34d6, lịch thử 00:26 gồm 2 gói để magie vượt giới hạn): tiến trình app đã tắt hẳn, bấm "Đã uống" thì thông báo đóng sau chưa tới 1 giây; mở app bằng biểu tượng thấy chuông có số 1 và thẻ magie vượt giới hạn ở Hôm nay.
     - Máy đang khóa (cùng bản, thông báo 00:28): bấm "Đã uống" thì máy đòi vẽ hình mở khóa; hủy thì không ghi, app không chạy, thông báo còn nguyên. Còn chờ chủ dự án thử: mở khóa xong thì lần uống được ghi.
 
-105. **Báo khi nhắc giờ có thể trễ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/bao-nhac-co-the-tre`): [đặc tả](specs/exact-reminder-notice.md) chờ duyệt. Cần #143 vì dùng phần xin quyền nhắc đúng giờ của PR đó.
+105. **Báo khi nhắc giờ có thể trễ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/bao-nhac-co-the-tre`): [đặc tả](specs/exact-reminder-notice.md) đã duyệt 05/12/2026 (cả 2 đề xuất); [thiết kế UX](design/exact-reminder-notice.md) chờ duyệt.
 
 ## Để sau MVP (giai đoạn 2)
 

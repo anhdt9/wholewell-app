@@ -1,7 +1,7 @@
 # Đặc tả: Báo khi nhắc giờ có thể trễ
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/exact-reminder-notice.md](../design/exact-reminder-notice.md) (viết sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/exact-reminder-notice.md](../design/exact-reminder-notice.md)
 Thứ tự MVP: mục 105 trong [docs/status.md](../status.md)
 
 ## Mục tiêu
@@ -39,6 +39,6 @@ Không có số liệu hay quy tắc mới. Quyền báo thức chính xác trê
 - Báo thiếu quyền gửi thông báo ở Hôm nay.
 - Hướng dẫn cài đặt tiết kiệm pin riêng của từng hãng; iOS.
 
-## Câu hỏi còn mở
-1. Thẻ chỉ hiện khi có lịch uống hôm nay: bật nhắc giờ mà không có lịch thì không có gì để trễ. Đề xuất: **đúng như vậy**.
-2. Đã cấp rồi bị thu hồi thì thẻ hiện lại dù từng bấm "Để sau". Đề xuất: **có**.
+## Câu hỏi đã chốt (chủ dự án duyệt cả 2 đề xuất, 05/12/2026)
+1. Thẻ chỉ hiện khi hôm nay có lịch uống.
+2. Đã cấp rồi bị thu hồi thì thẻ hiện lại dù trước đó đã bấm "Để sau".
