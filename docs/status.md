@@ -716,6 +716,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thử bản đã sửa trên S24 ngày 05/12 (build từ commit 60b34d6, lịch thử 00:26 gồm 2 gói để magie vượt giới hạn): tiến trình app đã tắt hẳn, bấm "Đã uống" thì thông báo đóng sau chưa tới 1 giây; mở app bằng biểu tượng thấy chuông có số 1 và thẻ magie vượt giới hạn ở Hôm nay.
     - Máy đang khóa (cùng bản, thông báo 00:28): bấm "Đã uống" thì máy đòi vẽ hình mở khóa; hủy thì không ghi, app không chạy, thông báo còn nguyên. Còn chờ chủ dự án thử: mở khóa xong thì lần uống được ghi.
 
+105. **Báo khi nhắc giờ có thể trễ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/bao-nhac-co-the-tre`): [đặc tả](specs/exact-reminder-notice.md) chờ duyệt. Cần #143 vì dùng phần xin quyền nhắc đúng giờ của PR đó.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.
