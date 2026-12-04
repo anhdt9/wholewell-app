@@ -10,6 +10,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
 
+import 'helpers/golden.dart';
 import 'helpers/pump_app.dart';
 
 const _caNotice = 'Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg.';
@@ -57,6 +58,8 @@ Finder get _badge => find.descendant(of: find.byType(AppBar), matching: find.byT
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
+  // Bố cục bảng chọn theo bề rộng chữ: đo bằng phông thật của app.
+  setUpAll(loadAppFonts);
 
   testWidgets('không có chất vượt và lưu ý: không có chuông; ngày vẫn ở giữa', (tester) async {
     final state = await _state(pack);
@@ -178,6 +181,54 @@ void main() {
     expect(find.descendant(of: sheet, matching: find.text('Không có chất nào vượt giới hạn an toàn.')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  for (final textScale in const [1.0, 2.0]) {
+    testWidgets('bảng cảnh báo 360 dp, chữ ${(textScale * 100).round()}%: mỗi chất một dòng danh sách cân, câu món ăn '
+        'thẳng lề chữ', (tester) async {
+      usePhoneViewport(tester);
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _dose(state, 'iron', 108);
+      await state.addItem(
+        const IntakeItem(label: 'Sữa và phô mai', source: IntakeSource.food, nutrients: {'calcium': 2900}),
+      );
+      await pumpWholeWellApp(tester, state, textScale: textScale);
+      await tester.pumpAndSettle();
+      await tester.tap(_bell);
+      await tester.pumpAndSettle();
+      final sheet = find.byType(BottomSheet);
+      Finder inSheet(String text) => find.descendant(of: sheet, matching: find.text(text));
+
+      // Chất từ món ăn: biểu tượng và mũi tên canh giữa dòng; câu về món ăn dưới dòng, thẳng lề tên chất.
+      await tester.ensureVisible(inSheet('Canxi'));
+      await tester.pumpAndSettle();
+      final row = find.ancestor(of: inSheet('Canxi'), matching: find.byType(ListTile));
+      final center = tester.getCenter(row).dy;
+      for (final part in [find.byIcon(Symbols.chevron_right), find.byType(CircleAvatar)]) {
+        expect(tester.getCenter(find.descendant(of: row, matching: part)).dy, moreOrLessEquals(center, epsilon: 1));
+      }
+      final advice = find.descendant(of: sheet, matching: find.textContaining('Lượng này đến từ món ăn'));
+      expect(tester.getTopLeft(advice).dx, tester.getTopLeft(inSheet('Canxi')).dx);
+      expect(inSheet('Vượt 400 mg (16%)'), findsOneWidget);
+      expect(inSheet('Giới hạn 2500 mg'), findsOneWidget);
+
+      // Chữ 100%: tên và lượng cùng hàng. Tiêu đề bảng không bị nút "Đánh dấu đã đọc" ép thành hai dòng.
+      if (textScale <= 1) {
+        expect(
+          tester.getCenter(inSheet('2900 mg')).dy,
+          moreOrLessEquals(tester.getCenter(inSheet('Canxi')).dy, epsilon: 1),
+        );
+        expect(tester.getSize(inSheet('Cảnh báo hôm nay')).height, lessThan(36));
+      }
+      expect(tester.takeException(), isNull);
+
+      await tester.ensureVisible(advice);
+      await tester.pumpAndSettle();
+      await tester.tap(advice);
+      await tester.pumpAndSettle();
+      expect(find.byType(NutrientDetailScreen), findsOneWidget, reason: 'cả thẻ chạm được, kể cả phần chân');
+    });
+  }
 
   testWidgets('cỡ chữ 200%: thanh trên cùng không tràn, chuông ≥ 48 dp', (tester) async {
     final state = await _state(pack);

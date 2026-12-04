@@ -2810,6 +2810,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String todayUlSheetExcess(String excess, String unit, int pct) {
+    return 'Vượt $excess $unit ($pct%)';
+  }
+
+  @override
+  String todayUlSheetLimit(String ul, String unit) {
+    return 'Giới hạn $ul $unit';
+  }
+
+  @override
   String todayUlExcessPart(String excess, String unit, int pct) {
     return 'vượt $excess $unit ($pct%)';
   }

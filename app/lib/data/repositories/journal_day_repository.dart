@@ -69,8 +69,9 @@ abstract interface class JournalDayRepository {
   /// Số ngày khác nhau có mục nhật ký, tối đa [atMost] (nhắc sao lưu, đặc tả audit-decisions-2026-12, T1).
   Future<int> entryDayCount({int atMost = 3});
 
-  /// Lượng nước của lần ghi gần nhất (đọc một lần); null khi chưa ghi lần nào.
-  Future<Result<double?>> lastWaterMl();
+  /// Nghe lượng nước của lần ghi gần nhất; null khi chưa ghi lần nào. Hôm nay nghe sẵn để màn Ghi nước có ô nhập ngay
+  /// khung hình đầu: chuyển màn Material 3 trượt bằng ảnh chụp khung đó, đọc muộn thì màn trống tới hết hiệu ứng.
+  CacheHandle<double?> watchLastWaterMl(VoidCallback onChange);
 
   /// Ghi một buổi tập bắt đầu lúc [startAt].
   Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout);
@@ -94,11 +95,18 @@ class CachedJournalDayRepository implements JournalDayRepository {
       load: (j, day) => j.waterOn(dayKey(day)),
       empty: const [],
     );
+    _lastWater = TableCache(
+      db: db,
+      reads: JournalDayRepository.waterReads,
+      load: (j, _) => j.lastWaterMl(),
+      empty: null,
+    );
   }
 
   final JournalDbService _db;
   late final TableCache<DateTime, DayJournalData> _cache;
   late final TableCache<DateTime, List<WaterRecord>> _water;
+  late final TableCache<void, double?> _lastWater;
 
   @override
   Future<Result<UndoableDelete?>> deleteEntry(JournalEntryRef ref) => writeJournal(_db, (j) async {
@@ -166,15 +174,7 @@ class CachedJournalDayRepository implements JournalDayRepository {
   }
 
   @override
-  Future<Result<double?>> lastWaterMl() async {
-    final j = _db.journal;
-    if (j == null) return const Result.ok(null);
-    try {
-      return Result.ok(await j.lastWaterMl());
-    } on Exception catch (e) {
-      return Result.error(e);
-    }
-  }
+  CacheHandle<double?> watchLastWaterMl(VoidCallback onChange) => _lastWater.listen(null, onChange);
 
   @override
   Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout) =>
@@ -188,6 +188,7 @@ class CachedJournalDayRepository implements JournalDayRepository {
   Future<void> dispose() async {
     await _cache.dispose();
     await _water.dispose();
+    await _lastWater.dispose();
   }
 }
 

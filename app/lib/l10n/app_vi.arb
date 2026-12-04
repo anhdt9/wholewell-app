@@ -4385,6 +4385,33 @@
       }
     }
   },
+  "todayUlSheetExcess": "Vượt {excess} {unit} ({pct}%)",
+  "@todayUlSheetExcess": {
+    "description": "Bảng cảnh báo: phần vượt giới hạn của một chất, dòng riêng (đỏ).",
+    "placeholders": {
+      "excess": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "todayUlSheetLimit": "Giới hạn {ul} {unit}",
+  "@todayUlSheetLimit": {
+    "description": "Bảng cảnh báo: giới hạn an toàn của chất, dòng riêng.",
+    "placeholders": {
+      "ul": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "todayUlExcessPart": "vượt {excess} {unit} ({pct}%)",
   "@todayUlExcessPart": {
     "description": "Thẻ vượt giới hạn: phần vượt của dòng phụ (đỏ).",

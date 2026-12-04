@@ -59,6 +59,19 @@ So với thẻ Nước uống ngay trên:
 
 - Nền, viền nhấn của thẻ còn lần uống giữ như hiện nay; thẻ đã xong dùng nền thường.
 
+### Ngoài khung giờ (chủ dự án yêu cầu 04/12/2026)
+
+Hàng riêng cho nút chữ bỏ phí nửa thẻ, nên chưa tới giờ và quá giờ chỉ còn một dòng, nút thay mũi tên ở đuôi:
+
+```
+┌────────────────────────────────────────┐
+│ ( 💊 )  Lần uống 21:00      ‹Uống sớm?›│  ← quá giờ: ‹Đánh dấu›
+│         Sản phẩm thử 4                 │
+└────────────────────────────────────────┘
+```
+
+Giờ uống không nằm trọn một dòng, hoặc tên sản phẩm quá hai dòng cạnh nút (chữ lớn, màn hẹp, tên dài): giữ mũi tên ›, nút xuống dưới, thẳng lề chữ. Chạm cả hàng hay nút đều mở "Lần uống hôm nay". Trong khung giờ giữ như trên.
+
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |

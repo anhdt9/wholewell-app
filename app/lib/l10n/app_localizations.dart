@@ -4969,6 +4969,18 @@ abstract class AppLocalizations {
   /// **'Giới hạn {ul} {unit} · '**
   String todayUlLimitPart(String ul, String unit);
 
+  /// Bảng cảnh báo: phần vượt giới hạn của một chất, dòng riêng (đỏ).
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt {excess} {unit} ({pct}%)'**
+  String todayUlSheetExcess(String excess, String unit, int pct);
+
+  /// Bảng cảnh báo: giới hạn an toàn của chất, dòng riêng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới hạn {ul} {unit}'**
+  String todayUlSheetLimit(String ul, String unit);
+
   /// Thẻ vượt giới hạn: phần vượt của dòng phụ (đỏ).
   ///
   /// In vi, this message translates to:
