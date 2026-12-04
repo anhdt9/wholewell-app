@@ -3325,6 +3325,12 @@ abstract class AppLocalizations {
   /// **'Tiếp tục'**
   String get dayTimesConfirmContinue;
 
+  /// Giờ trong ngày: thông báo sau khi lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu giờ trong ngày.'**
+  String get dayTimesSaved;
+
   /// Nhắc giờ: giới thiệu.
   ///
   /// In vi, this message translates to:

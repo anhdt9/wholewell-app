@@ -20,7 +20,7 @@ Trạng thái: Đã duyệt (03/12/2026: chủ dự án yêu cầu "làm full lu
 | C1 | Thông báo nhỏ chỉ một nút. Có nút (Hoàn tác, Sửa) thì kèm ✕ và **tự đóng sau 3 giây** (chủ dự án chọn 04/12/2026, khác M3); đang bật trình đọc màn hình, hoặc nút "Thử lại" khi đọc lỗi, thì ở lại tới khi bấm, đóng (✕, vuốt) hay có thông báo khác. Không nút thì tự đóng sau 4 giây | Tự đóng sau 3 giây; ghi nhanh có thêm nút "Sửa" |
 | C2 | Xóa mục nhật ký **xóa ngay**; "Hoàn tác" chép lại đúng như cũ (kể cả trừ kho, lần theo lịch) | Ẩn trước, xóa thật khi thông báo đóng |
 | C3 | Giờ trong ngày: công tắc bữa thành **ô chọn** (công tắc theo M3 phải có hiệu lực ngay) | Công tắc |
-| C4 | Biểu mẫu thành **hộp thoại toàn màn hình**: ✕ và "Lưu" trên thanh. "Lưu" luôn bấm được; thiếu hay sai thì báo lỗi dưới ô. Đóng khi đã sửa thì hỏi "Bỏ thay đổi?"; lưu hỏng thì hộp thoại "Chưa lưu được" | Nút "Lưu" ở đáy, trong thân hoặc trên thanh; có màn khóa nút |
+| C4 | Biểu mẫu thành **hộp thoại toàn màn hình**: ✕ và "Lưu" trên thanh. "Lưu" luôn bấm được; thiếu hay sai thì báo lỗi dưới ô. Đóng khi đã sửa thì hỏi "Bỏ thay đổi?"; lưu hỏng thì hộp thoại "Chưa lưu được". Riêng Giờ trong ngày mở từ Tôi: "Lưu" chỉ hiện khi đã đổi (chủ dự án yêu cầu 04/12/2026) | Nút "Lưu" ở đáy, trong thân hoặc trên thanh; có màn khóa nút |
 | C5 | Bỏ menu ⋮ ở Chi tiết sản phẩm; hai mục trong đó thành nhóm "Quản lý" cuối trang | Menu ⋮ |
 | C6 | Chọn bữa thành **thẻ lọc chọn một** (thanh chia ô không giữ được một dòng ở chữ lớn) | Thanh chia bốn ô |
 | C7 | Chạm ô tìm mở **màn tìm toàn màn hình** (Ghi món, Buổi tập, Vi chất trên nhãn, Ghi một lần, Thư viện bổ sung) | Kết quả ngay trên màn |
@@ -815,6 +815,8 @@ Sửa dòng là K3, việc chính "Xác nhận" trên thanh; thiếu chất hay 
 
 Bữa bỏ chọn: giờ mờ, không bấm được (C3).
 
+Giờ trong ngày mở từ Tôi: "Lưu" chỉ hiện khi đã đổi so với giờ đang lưu; lưu xong đóng màn, thông báo nhỏ "Đã lưu giờ trong ngày." Bước xác nhận lần đầu khi Đặt lịch luôn có "Tiếp tục" và không thông báo (chủ dự án yêu cầu 04/12/2026).
+
 ### Nhắc giờ, Hiển thị (K2)
 
 ```
@@ -1029,6 +1031,7 @@ Chỉ chữ thêm hoặc đổi; còn lại giữ nguyên `app_vi.arb`.
 | Chạm "Đã uống" trên thông báo mà không còn lần nào (rà soát UX 04/12/2026) | thông báo nhỏ "Không còn lần uống nào cần ghi." | (không phản hồi) |
 | Thêm sản phẩm: có hạn dùng mà trống số còn lại (rà soát UX 04/12/2026) | Nhập số còn lại để lưu hạn dùng. | (bỏ hạn, không báo) |
 | Xóa hộp (rà soát UX 04/12/2026) | thông báo nhỏ "Đã xóa hộp" · "Hoàn tác", tự đóng sau 3 giây | (xóa hẳn) |
+| Giờ trong ngày: lưu xong (chủ dự án yêu cầu 04/12/2026) | thông báo nhỏ "Đã lưu giờ trong ngày." | (đóng màn, không báo) |
 | Hộp thoại lưu trữ: nội dung (rà soát UX 04/12/2026) | Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Hiện chưa lấy lại được sản phẩm đã lưu trữ. | Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ. |
 | Chi tiết chất khi xem ngày khác: ô thứ nhất | Hôm qua · 21/11 | Hôm nay |
 | Chi tiết chất khi xem ngày khác: tiêu đề nhóm | Đóng góp hôm qua, 3/12 · 7 ngày đến 21/11 | Đóng góp hôm nay · 7 ngày qua |

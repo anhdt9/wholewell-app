@@ -1,5 +1,6 @@
 /// Màn Giờ trong ngày (`Tôi -> Giờ trong ngày` hoặc bước xác nhận lần đầu khi Đặt lịch), hộp thoại toàn màn hình
-/// (K3), route `/me/day-times`.
+/// (K3), route `/me/day-times`. Mở từ Tôi thì "Lưu" chỉ hiện khi đã đổi, lưu xong báo đã lưu (chủ dự án yêu cầu
+/// 04/12/2026).
 library;
 
 import 'package:journal_db/models.dart';
@@ -40,11 +41,13 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
     if (!mounted || _vm.save.result == null) return;
     final ok = _vm.save.completed;
     _vm.save.clearResult();
-    if (ok) {
-      Navigator.of(context).pop(true);
-    } else {
+    if (!ok) {
       await showSaveFailedDialog(context);
+      return;
     }
+    // Bước xác nhận lần đầu đi tiếp sang Đặt lịch, không cần báo.
+    if (!widget.onboardingFlow) AppFeedback.showSnack(context, AppLocalizations.of(context).dayTimesSaved);
+    Navigator.of(context).pop(true);
   }
 
   @override
@@ -75,6 +78,8 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
     return FormDialog(
       title: l10n.meDayTimes,
       confirmLabel: widget.onboardingFlow ? l10n.dayTimesConfirmContinue : null,
+      // Bước xác nhận lần đầu luôn cần "Tiếp tục", kể cả khi giữ giờ mặc định.
+      showConfirm: widget.onboardingFlow || _vm.hasChanges,
       onConfirm: _save,
       busy: _vm.save.running,
       hasChanges: () => _vm.hasChanges,

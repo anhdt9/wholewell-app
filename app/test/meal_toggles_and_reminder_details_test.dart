@@ -59,6 +59,8 @@ void main() {
       await tester.tap(find.text('Giờ trong ngày'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Lưu'), findsNothing);
+
       // Bỏ chọn bữa sáng: giờ mờ, không bấm được; chọn lại thì giờ cũ 07:00 vẫn được giữ.
       ListTile breakfast() => tester.widget<ListTile>(find.widgetWithText(ListTile, 'Bữa sáng'));
       expect(find.text('07:00'), findsOneWidget);
@@ -73,6 +75,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(breakfast().onTap, isNotNull);
       expect(find.text('07:00'), findsOneWidget);
+      expect(find.text('Lưu'), findsNothing, reason: 'trở về như cũ thì không còn gì để lưu');
 
       // Bỏ chọn cả 3 bữa -> hiện note và lưu.
       await tester.tap(boxes.at(0));
@@ -90,6 +93,7 @@ void main() {
       expect((await state.dayTimesSettings()).breakfast, 420);
       expect(find.byType(MeScreen), findsOneWidget);
       expect(find.text('Chỉ bữa phụ'), findsOneWidget);
+      expect(find.text('Đã lưu giờ trong ngày.'), findsOneWidget);
     });
 
     testWidgets('AddFoodScreen, LabelFoodScreen, EditScheduleScreen ẩn bữa tắt; EditFoodScreen giữ được món cũ', (

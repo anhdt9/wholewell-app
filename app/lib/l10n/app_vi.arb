@@ -2661,6 +2661,10 @@
   "@dayTimesConfirmContinue": {
     "description": "Giờ trong ngày: nút lưu ở bước xác nhận lần đầu."
   },
+  "dayTimesSaved": "Đã lưu giờ trong ngày.",
+  "@dayTimesSaved": {
+    "description": "Giờ trong ngày: thông báo sau khi lưu."
+  },
   "remindersIntro": "Nhận thông báo khi tới giờ uống bổ sung.",
   "@remindersIntro": {
     "description": "Nhắc giờ: giới thiệu."

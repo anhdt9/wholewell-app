@@ -122,6 +122,7 @@ void main() {
     addTearDown(vm.dispose);
     await pumpScreen(tester, DayTimesScreen(key: UniqueKey(), viewModel: vm));
     expect(vm.hasChanges, isFalse);
+    expect(find.text('Lưu'), findsNothing, reason: 'chưa đổi gì thì không có nút (chủ dự án yêu cầu 04/12/2026)');
     await tester.tap(find.byType(Checkbox).first);
     await tester.pumpAndSettle();
     expect(vm.hasChanges, isTrue);

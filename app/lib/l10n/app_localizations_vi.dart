@@ -1805,6 +1805,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dayTimesConfirmContinue => 'Tiếp tục';
 
   @override
+  String get dayTimesSaved => 'Đã lưu giờ trong ngày.';
+
+  @override
   String get remindersIntro => 'Nhận thông báo khi tới giờ uống bổ sung.';
 
   @override
