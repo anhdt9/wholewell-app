@@ -97,11 +97,14 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
       ProductInfoError.servingsInvalid => l10n.productServingsInvalid,
       ProductInfoError.boxRemainingNegative => l10n.boxRemainingNegative,
       ProductInfoError.expiryInvalid => l10n.expiryInvalid,
+      ProductInfoError.boxRemainingMissing => l10n.boxRemainingMissing,
     };
   }
 
   void _reveal(ProductInfoError e) => WidgetsBinding.instance.addPostFrameCallback((_) {
-    final field = _fieldKeys[e]!.currentContext;
+    // Thiếu số còn lại báo ở ô số còn lại.
+    final field = _fieldKeys[e == ProductInfoError.boxRemainingMissing ? ProductInfoError.boxRemainingNegative : e]!
+        .currentContext;
     if (field != null) Scrollable.ensureVisible(field, alignment: 0.1, duration: Durations.medium2);
   });
 
@@ -171,6 +174,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
               top: AppSpacing.md,
               child: TextField(
                 controller: _barcode,
+                keyboardType: TextInputType.number,
                 decoration: InputDecoration(labelText: l10n.productBarcodeLabel),
               ),
             ),
@@ -212,10 +216,16 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
       key: _fieldKeys[ProductInfoError.boxRemainingNegative],
       controller: _boxRemaining,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      onChanged: (_) => _clearError(ProductInfoError.boxRemainingNegative),
+      onChanged: (_) {
+        _clearError(ProductInfoError.boxRemainingNegative);
+        _clearError(ProductInfoError.boxRemainingMissing);
+      },
       decoration: InputDecoration(
         label: Text(l10n.boxRemainingLabel, maxLines: 2),
-        errorText: _errorFor(l10n, ProductInfoError.boxRemainingNegative),
+        errorText:
+            _errorFor(l10n, ProductInfoError.boxRemainingNegative) ??
+            _errorFor(l10n, ProductInfoError.boxRemainingMissing),
+        errorMaxLines: 3,
       ),
     );
     final expiry = TextField(
@@ -223,11 +233,15 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
       controller: _boxExpiry,
       keyboardType: TextInputType.number,
       inputFormatters: const [ExpiryMonthInputFormatter()],
-      onChanged: (_) => _clearError(ProductInfoError.expiryInvalid),
+      onChanged: (_) {
+        _clearError(ProductInfoError.expiryInvalid);
+        _clearError(ProductInfoError.boxRemainingMissing);
+      },
       decoration: InputDecoration(
         label: Text(l10n.boxExpiryLabel, maxLines: 2),
         helperText: l10n.expiryHint,
         errorText: _errorFor(l10n, ProductInfoError.expiryInvalid),
+        errorMaxLines: 3,
       ),
     );
     if (large) {

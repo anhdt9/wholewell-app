@@ -137,9 +137,9 @@ void main() {
       );
       final prod = (await state.allProducts()).singleWhere((p) => p.product.id == prodId).product;
       await pumpApp(tester, state, testEditScheduleScreen(state, prod));
-      expect(find.widgetWithText(ActionChip, 'Sáng 07:00'), findsNothing);
-      expect(find.widgetWithText(ActionChip, 'Trưa 12:00'), findsOneWidget);
-      expect(find.widgetWithText(ActionChip, 'Tối 19:00'), findsNothing);
+      expect(find.widgetWithText(FilterChip, 'Sáng 07:00'), findsNothing);
+      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Trưa 12:00')).selected, isTrue);
+      expect(find.widgetWithText(FilterChip, 'Tối 19:00'), findsNothing);
 
       // Món cũ từng ghi ở Bữa sáng trước khi tắt vẫn mở & sửa được ở EditFoodScreen.
       final entryId = await repo.addFood(

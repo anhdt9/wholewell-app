@@ -67,6 +67,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get swipeDeleteLabel => 'Xóa';
 
   @override
+  String get deletedBoxName => 'hộp';
+
+  @override
   String deletedWaterName(String ml) {
     return '$ml ml nước';
   }
@@ -312,6 +315,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupTooLarge => 'Nhật ký quá lớn để sao lưu vào một tệp. Dữ liệu trên máy vẫn nguyên.';
 
   @override
+  String get backupFileFailed => 'Chưa tạo được tệp sao lưu. Thử lại, hoặc chọn chỗ lưu khác.';
+
+  @override
   String get backupFileNotSaved => 'Chưa lưu được tệp sao lưu.';
 
   @override
@@ -415,10 +421,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get driveConsentPoint1 => '• App chỉ truy cập thư mục ẩn riêng, không đọc tệp khác trên Drive của bạn.';
 
   @override
-  String get driveConsentPoint2 => '• Google và WholeWell không đọc được nội dung nếu không có mã khôi phục.';
+  String get driveConsentPoint2 =>
+      '• Google và WholeWell không đọc được nội dung nếu không có mã khôi phục hoặc mật khẩu của bạn.';
 
   @override
-  String get driveConsentPoint3 => '• Bạn có thể tắt và xóa bản sao lưu bất cứ lúc nào trong Quyền riêng tư.';
+  String get driveConsentPoint3 => '• Bạn có thể tắt và xóa bản sao lưu bất cứ lúc nào trong Sao lưu và khôi phục.';
 
   @override
   String get driveConsentAgree => 'Tôi hiểu và đồng ý bật sao lưu qua Google Drive.';
@@ -664,7 +671,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get diaryHint => 'Chạm vào mục để sửa; vuốt sang bên để xóa.';
+  String get diaryHint => 'Chạm vào mục để sửa; vuốt sang trái để xóa.';
 
   @override
   String get addFoodTitle => 'Ghi món';
@@ -800,6 +807,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String previewTotalSugar(String grams) {
     return 'Đường tổng: $grams g';
   }
+
+  @override
+  String get entryTimeNotYet => 'Giờ này chưa tới.';
 
   @override
   String editDeleted(String name) {
@@ -1116,6 +1126,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reminderUnitFallback => 'đơn vị';
 
   @override
+  String get reminderNothingToLog => 'Không còn lần uống nào cần ghi.';
+
+  @override
   String get reminderTimeLabel => 'Giờ uống';
 
   @override
@@ -1163,6 +1176,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productServingsInvalid => 'Số đơn vị mỗi khẩu phần phải lớn hơn 0.';
 
   @override
+  String get boxRemainingMissing => 'Nhập số còn lại để lưu hạn dùng.';
+
+  @override
   String get boxRemainingNegative => 'Số còn lại không được âm.';
 
   @override
@@ -1184,7 +1200,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productEditInfo => 'Sửa thông tin sản phẩm';
 
   @override
-  String get productArchiveBody => 'Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ.';
+  String get productArchiveBody =>
+      'Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Hiện chưa lấy lại được sản phẩm đã lưu trữ.';
 
   @override
   String get productArchiveAction => 'Lưu trữ';
@@ -1609,7 +1626,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseChooseProduct => 'Chọn sản phẩm';
 
   @override
-  String get doseNoProducts => 'Chưa có sản phẩm nào trong tủ.';
+  String get doseNoProducts => 'Chưa có sản phẩm nào trong Kho.';
 
   @override
   String get doseQuickLog => 'Ghi';
@@ -1620,7 +1637,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get doseOneOffOption => 'Ghi một lần (không lưu tủ)';
+  String get doseOneOffOption => 'Ghi một lần (không lưu vào Kho)';
 
   @override
   String get doseServingsLabel => 'Số khẩu phần';
@@ -1735,7 +1752,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get profilePregnancyNote =>
-      'Nếu bạn mang thai hoặc cho con bú, bản này của WholeWell chưa hỗ trợ. Xuất dữ liệu sẽ có ở bản cập nhật sau.';
+      'Nếu bạn mang thai hoặc cho con bú, bản này của WholeWell chưa hỗ trợ. Bạn có thể xuất dữ liệu ở Tôi → Quyền riêng tư.';
 
   @override
   String get wipeAllAction => 'Xóa toàn bộ dữ liệu';
@@ -1868,7 +1885,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get privacyExportContinue => 'Xuất';
 
   @override
-  String get privacyExportFailed => 'Chưa xuất được dữ liệu.';
+  String get privacyExportFailed => 'Chưa xuất được dữ liệu. Thử lại, hoặc chọn chỗ lưu khác.';
 
   @override
   String get privacyExported => 'Đã xuất dữ liệu JSON.';
@@ -1988,7 +2005,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nutrientUlScopeSynthetic => 'Chỉ tính từ bổ sung và thực phẩm tăng cường.';
 
   @override
-  String get nutrientNoMedicines => 'App không tính thuốc, trừ khi bạn ghi.';
+  String get nutrientNoMedicines => 'Thuốc chỉ được tính nếu bạn ghi thành phần của nó như một sản phẩm bổ sung.';
 
   @override
   String get nutrientNoUl => 'Chưa có giới hạn an toàn được đặt cho chất này.';
@@ -2101,6 +2118,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String nutrientDayLabel(int day, int month) {
     return '$day/$month';
   }
+
+  @override
+  String nutrientDayUlSemantics(int day, int month, String amount, String unit, String limitAmount) {
+    return '$day/$month: $amount $unit, tính vào giới hạn $limitAmount $unit';
+  }
+
+  @override
+  String get nutrientUlPartLegend => 'Phần tính vào giới hạn';
 
   @override
   String nutrientDaySemantics(int day, int month, String amount, String unit) {
@@ -2277,9 +2302,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String todayAlertsNoticeSection(int count) {
     return 'Lưu ý lịch hôm nay ($count)';
   }
-
-  @override
-  String get todayAlertsNoticeEmpty => 'Không có lưu ý lịch hôm nay.';
 
   @override
   String todayAlertsBellSemantics(int ul, int notices) {
@@ -2628,6 +2650,9 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get cautionBanner =>
       'Các mức trong app dành cho người khỏe mạnh. Với tình trạng của bạn, mức phù hợp có thể khác; hãy hỏi bác sĩ.';
+
+  @override
+  String get energyConsumedUnit => 'kcal đã nạp';
 
   @override
   String get calorieGoalLabel => 'Mục tiêu calo';

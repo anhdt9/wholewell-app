@@ -191,7 +191,13 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
                 spacing: AppSpacing.sm,
                 children: [
                   for (final (minutes, label) in mealTimes)
-                    ActionChip(label: Text(label), onPressed: () => vm.setTimeOfDay(minutes)),
+                    FilterChip(
+                      label: Text(label),
+                      selected: vm.timeOfDay == minutes,
+                      onSelected: (selected) {
+                        if (selected) vm.setTimeOfDay(minutes);
+                      },
+                    ),
                 ],
               ),
             ),

@@ -208,7 +208,7 @@ void main() {
       addTearDown(state.dispose);
       final requests = ValueNotifier(0);
       addTearDown(requests.dispose);
-      await pumpApp(tester, state, testHomeScreen(state, showTodayTabRequests: requests));
+      await pumpApp(tester, state, testHomeScreen(state, ulAlertRequests: requests));
       await state.setDay(clock.now().subtract(const Duration(days: 2)));
       await tester.pumpAndSettle();
       await tester.tap(tab('Tôi'));

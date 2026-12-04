@@ -208,10 +208,10 @@ class ProductDetailScreen extends StatelessWidget {
             trailing: const Icon(Symbols.chevron_right),
             onTap: () => _editInfo(context),
           ),
+          // Mở hộp thoại, không mở màn mới: không mũi tên (rà soát UX 04/12/2026, mục 28).
           ListTile(
             leading: const Icon(Symbols.archive),
             title: Text(l10n.productArchive),
-            trailing: const Icon(Symbols.chevron_right),
             onTap: () => _archive(context),
           ),
         ],

@@ -356,13 +356,20 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
         );
 
   /// Đơn vị ở đuôi ô (luôn thấy, kể cả chữ 200%), nhãn ngắn; lời dẫn xuống dòng đủ (kiểm giao diện 03/12/2026: nhãn
-  /// một dòng mất "(g)", lời dẫn dừng ở "(nhập …").
+  /// một dòng mất "(g)", lời dẫn dừng ở "(nhập …"). Nhãn luôn nổi để đơn vị thấy cả khi ô trống (rà soát UX
+  /// 04/12/2026, mục 21).
   Widget _numField(TextEditingController ctrl, String label, {required String unit, String? helper}) => Gutter(
     top: AppSpacing.md,
     child: TextFormField(
       controller: ctrl,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(labelText: label, suffixText: unit, helperText: helper, helperMaxLines: 10),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixText: unit,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        helperText: helper,
+        helperMaxLines: 10,
+      ),
       validator: _validateNonNeg,
     ),
   );

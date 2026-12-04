@@ -19,6 +19,7 @@ import '../../common/food_feedback_sheet.dart';
 import '../../common/form_dialog.dart';
 import '../../core/date_time_format.dart';
 import '../../core/nutrient_units.dart';
+import '../../core/push_once.dart';
 import '../../labels.dart';
 import '../view_models/supplement_dose_view_model.dart';
 
@@ -97,7 +98,8 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
       _servingsError = error == DoseInputError.servingsInvalid;
       _linesError = error == DoseInputError.noLines;
     });
-    if (error != null) return;
+    // Lỗi giờ đã hiện dưới ô Giờ: không lưu.
+    if (error != null || vm.timeNotYet) return;
     await vm.save.execute((servingsText: _servingsCtrl.text, name: _nameCtrl.text, expired: expired));
     if (!mounted) return;
     final result = vm.save.result;
@@ -249,9 +251,15 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
           : ListView(
               padding: const EdgeInsets.only(bottom: AppSpacing.lg),
               children: [
-                if (products.isEmpty)
-                  Gutter(top: AppSpacing.lg, bottom: AppSpacing.md, child: Text(l10n.doseNoProducts))
-                else ...[
+                if (products.isEmpty) ...[
+                  Gutter(top: AppSpacing.lg, bottom: AppSpacing.sm, child: Text(l10n.doseNoProducts)),
+                  ListTile(
+                    leading: const Icon(Symbols.add),
+                    title: Text(l10n.supplementsAddProduct),
+                    trailing: const Icon(Symbols.chevron_right),
+                    onTap: () => context.pushOnce<void>(AppRoutes.addProduct),
+                  ),
+                ] else ...[
                   SectionHeader(l10n.doseChooseProduct),
                   for (final s in products)
                     _ProductChoiceRow(
@@ -305,6 +313,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                     label: l10n.scheduleTime,
                     value: formatMinutesHhMm(vm.minutes),
                     onTap: _pickTime,
+                    errorText: vm.timeNotYet ? l10n.entryTimeNotYet : null,
                   ),
                   if (product != null)
                     Gutter(

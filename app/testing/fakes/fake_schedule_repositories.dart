@@ -9,6 +9,7 @@ import 'package:wholewell/data/repositories/schedule_repository.dart';
 import 'package:wholewell/data/repositories/supplement_dose_repository.dart';
 import 'package:wholewell/data/repositories/supplement_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
+import 'package:wholewell/domain/models/journal_entry_ref.dart';
 
 /// Người nghe giả của một giá trị trong bộ nhớ (đã đọc xong ngay).
 class FakeHandle<V> implements CacheHandle<V> {
@@ -214,7 +215,7 @@ class FakeSupplementRepository implements SupplementRepository {
       _write('updateBox:$boxId:$remaining:$expiryMonth', null);
 
   @override
-  Future<Result<void>> deleteBox(int boxId) async => _write('deleteBox:$boxId', null);
+  Future<Result<Undoable?>> deleteBox(int boxId) async => _write('deleteBox:$boxId', _FakeUndoBox(this, boxId));
 
   @override
   Future<void> dispose() async {}
@@ -355,4 +356,14 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
     previews.add((at: at, lines: lines, replacingDoseId: replacingDoseId));
     return previewResult?.call(lines) ?? const Result.ok([]);
   }
+}
+
+class _FakeUndoBox implements Undoable {
+  _FakeUndoBox(this._repo, this._boxId);
+
+  final FakeSupplementRepository _repo;
+  final int _boxId;
+
+  @override
+  Future<Result<void>> undo() async => _repo._write('restoreBox:$_boxId', null);
 }

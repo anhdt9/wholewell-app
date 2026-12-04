@@ -276,7 +276,9 @@ class TipCard extends StatelessWidget {
 class EntryTile extends StatelessWidget {
   final IconData leadingIcon;
   final String title;
-  final String subtitle;
+
+  /// null: không có dòng phụ (vd. nước dưới tiêu đề "Nước").
+  final String? subtitle;
   final String timeText;
   final double? kcal;
 
@@ -289,7 +291,7 @@ class EntryTile extends StatelessWidget {
     super.key,
     required this.leadingIcon,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.timeText,
     this.kcal,
     required this.hideCalories,
@@ -302,6 +304,7 @@ class EntryTile extends StatelessWidget {
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     final hasKcal = kcal != null && kcal! > 0;
     final meta = [Text(timeText, style: tabularNumberStyle(null)), if (hasKcal) CalorieText(kcal, hide: hideCalories)];
+    final note = subtitle;
     return ListTile(
       leading: Icon(leadingIcon),
       title: Wrap(
@@ -313,12 +316,13 @@ class EntryTile extends StatelessWidget {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(subtitle),
-                const SizedBox(height: AppSpacing.xs),
+                if (note != null) ...[Text(note), const SizedBox(height: AppSpacing.xs)],
                 Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.xs, children: meta),
               ],
             )
-          : Text(subtitle),
+          : note == null
+          ? null
+          : Text(note),
       trailing: large
           ? null
           : Column(
@@ -335,21 +339,43 @@ class EntryTile extends StatelessWidget {
 /// Dòng chọn giờ, ngày hay một giá trị: biểu tượng, nhãn, giá trị ở đuôi (chữ lớn thì giá trị xuống dòng dưới); chạm
 /// mở bộ chọn.
 class ValueTile extends StatelessWidget {
-  const ValueTile({super.key, required this.icon, required this.label, required this.value, required this.onTap});
+  const ValueTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.errorText,
+  });
 
   final IconData icon;
   final String label;
   final String value;
   final VoidCallback? onTap;
 
+  /// Lỗi của giá trị đang chọn, hiện dưới nhãn.
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
-    final valueText = Text(value, style: tabularNumberStyle(Theme.of(context).textTheme.bodyMedium));
+    final valueText = Text(value, style: tabularNumberStyle(theme.textTheme.bodyMedium));
+    final error = errorText;
+    final below = [
+      if (large) valueText,
+      if (error != null)
+        Semantics(
+          liveRegion: true,
+          child: Text(error, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+        ),
+    ];
     return ListTile(
       leading: Icon(icon),
       title: Text(label),
-      subtitle: large ? valueText : null,
+      subtitle: below.isEmpty
+          ? null
+          : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: below),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

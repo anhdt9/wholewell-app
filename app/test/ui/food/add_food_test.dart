@@ -3,6 +3,7 @@ import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
@@ -17,7 +18,7 @@ import '../../helpers/pump_app.dart';
 
 final _noon = DateTime(2026, 11, 29, 12, 10);
 
-FoodEntry _recent(int id, String name) => FoodEntry(
+FoodEntry _recent(int id, String name, {List<IntakeLine> lines = const []}) => FoodEntry(
   id: id,
   at: _noon,
   day: dayKey(_noon),
@@ -30,7 +31,7 @@ FoodEntry _recent(int id, String name) => FoodEntry(
   labelBasisUnit: null,
   addedSugarKnown: true,
   packVersion: 'test',
-  lines: const [],
+  lines: lines,
 );
 
 CustomFood _custom(int id, String name) => CustomFood(
@@ -146,6 +147,21 @@ void main() {
   });
 
   group('AddFoodScreen', () {
+    testWidgets('món gần đây có năng lượng ghi kèm đơn vị kcal (rà soát UX 04/12, mục 22)', (tester) async {
+      final food = FakeFoodRepository()
+        ..recents = [
+          _recent(
+            1,
+            'Phở',
+            lines: const [
+              IntakeLine(nutrientId: 'energyKcal', source: IntakeSource.food, amounts: {'energyKcal': 400}),
+            ],
+          ),
+        ];
+      await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
+      expect(find.text('400 kcal'), findsOneWidget);
+    });
+
     testWidgets('món gần đây, món đã lưu; tìm không thấy; bỏ lưu lỗi báo snack', (tester) async {
       final food = FakeFoodRepository()
         ..recents = [_recent(1, 'Phở')]

@@ -83,6 +83,11 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
       setState(() => _showQtyError = true);
       return;
     }
+    // Lỗi giờ đã hiện dưới ô Giờ: không lưu.
+    if (_vm.timeNotYet) {
+      setState(() {});
+      return;
+    }
     await _vm.save.execute();
     if (!mounted) return;
     final fb = switch (_vm.save.result) {
@@ -186,7 +191,13 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
             value: fmtShortDay(l10n, vm.at),
             onTap: _pickDate,
           ),
-          ValueTile(icon: Symbols.schedule, label: l10n.editTime, value: fmtTime24(vm.at), onTap: _pickTime),
+          ValueTile(
+            icon: Symbols.schedule,
+            label: l10n.editTime,
+            value: fmtTime24(vm.at),
+            onTap: _pickTime,
+            errorText: vm.timeNotYet ? l10n.entryTimeNotYet : null,
+          ),
           const SizedBox(height: AppSpacing.sm),
           DestructiveButton(label: l10n.editDeleteFromDiary, onPressed: _delete),
         ],

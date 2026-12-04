@@ -13,6 +13,7 @@ import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dar
 import 'package:wholewell/ui/me/view_models/privacy_view_model.dart';
 import 'package:wholewell/ui/me/view_models/profile_view_model.dart';
 import 'package:wholewell/ui/me/widgets/day_times_screen.dart';
+import 'package:wholewell/ui/me/widgets/notification_settings_screen.dart';
 import 'package:wholewell/ui/me/widgets/privacy_screen.dart';
 import 'package:wholewell/ui/me/widgets/profile_screen.dart';
 import 'package:wholewell/ui/me/widgets/sources_screen.dart';
@@ -47,6 +48,12 @@ PrivacyViewModel _privacyVm(FakeSettingsRepository settings, FakeBackupRepositor
 /// Nút trong hộp thoại đang mở (màn phía sau có thể có nút cùng chữ).
 Finder _dialogButton(String label) =>
     find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(TextButton, label));
+
+/// Gõ chữ xác nhận của hộp thoại xóa dữ liệu.
+Future<void> _typeWipeWord(WidgetTester tester) async {
+  await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'XÓA');
+  await tester.pump();
+}
 
 void main() {
   test('Hồ sơ: điền sẵn từ cài đặt, kiểm tuổi theo gói dữ liệu, lưu kèm câu trả lời thận trọng', () async {
@@ -175,6 +182,23 @@ void main() {
     expect(scheduler.openedSettingsCount, 1);
   });
 
+  testWidgets('màn Nhắc giờ: cấp quyền trong cài đặt máy rồi quay lại thì cảnh báo hết (rà soát UX 04/12, mục 8)', (
+    tester,
+  ) async {
+    final scheduler = FakeNotificationService(granted: false);
+    final vm = NotificationSettingsViewModel(settings: FakeSettingsRepository(), notifications: scheduler);
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, NotificationSettingsScreen(viewModel: vm));
+    expect(find.text('Chưa có quyền gửi thông báo trên máy này.'), findsOneWidget);
+
+    // Người dùng bật quyền trong cài đặt máy rồi quay lại app.
+    scheduler.granted = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa có quyền gửi thông báo trên máy này.'), findsNothing);
+  });
+
   testWidgets('màn Quyền riêng tư: Drive, xuất dữ liệu, rút đồng ý đánh sẵn ô xóa bản trên Drive', (tester) async {
     final settings = FakeSettingsRepository(
       SettingsData(healthConsent: HealthConsentStatus('mvp-1', DateTime(2026, 11, 20, 8, 5)), driveConsent: _drive),
@@ -185,20 +209,32 @@ void main() {
     expect(find.text('20/11/2026 08:05'), findsOneWidget);
     expect(find.text('Google Drive: Đang bật (a@example.com)'), findsOneWidget);
 
+    Future<void> export() async {
+      await tester.tap(find.text('Xuất dữ liệu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xuất'));
+      await tester.pumpAndSettle();
+    }
+
     backup.exportResult = const Result.ok(null);
-    await tester.tap(find.text('Xuất dữ liệu'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Xuất'));
-    await tester.pumpAndSettle();
-    expect(find.text('Chưa xuất được dữ liệu.'), findsOneWidget);
+    await export();
+    expect(find.byType(SnackBar), findsNothing, reason: 'hủy chọn chỗ lưu: không báo lỗi');
+
+    backup.exportResult = const Result.error(UnknownException('x'));
+    await export();
+    expect(find.text('Chưa xuất được dữ liệu. Thử lại, hoặc chọn chỗ lưu khác.'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
     await tester.tap(_dialogButton('Rút đồng ý'));
     await tester.pumpAndSettle();
+    expect(onboarding.calls, isEmpty, reason: 'chưa gõ XÓA thì nút chưa bật');
+    await _typeWipeWord(tester);
+    await tester.tap(_dialogButton('Rút đồng ý'));
+    await tester.pumpAndSettle();
     expect(onboarding.calls, ['wipe:drive']);
-    expect(backup.calls, ['exportReadableJson']);
+    expect(backup.calls, ['exportReadableJson', 'exportReadableJson']);
   });
 
   testWidgets('màn Quyền riêng tư: thẻ chờ xóa Drive; Drive tắt thì rút đồng ý không hỏi Drive', (tester) async {
@@ -212,6 +248,7 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(find.byType(CheckboxListTile), findsNothing);
+    await _typeWipeWord(tester);
     await tester.tap(_dialogButton('Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(onboarding.calls, ['wipe']);

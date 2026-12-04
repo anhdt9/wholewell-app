@@ -210,6 +210,49 @@ void main() {
     expect(find.text('Sửa hộp'), findsNothing);
   });
 
+  testWidgets('màn Hộp: xóa hộp ngay, không hỏi; hiện "Đã xóa hộp" kèm Hoàn tác (rà soát UX 04/12, mục 4)', (
+    tester,
+  ) async {
+    final repo = FakeSupplementRepository()..setDetail(_detail(boxes: const [StockBox(1, 4, 12, null)]));
+    final vm = ProductBoxesViewModel(supplements: repo, productId: 4);
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, ProductBoxesScreen(viewModel: vm));
+
+    await tester.tap(find.text('Còn 12 viên'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xóa'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sửa hộp'), findsNothing);
+    expect(find.text('Đã xóa hộp'), findsOneWidget);
+    expect(repo.calls, ['deleteBox:1']);
+
+    await tester.tap(find.text('Hoàn tác'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['deleteBox:1', 'restoreBox:1']);
+  });
+
+  testWidgets('màn Thông tin sản phẩm: có hạn dùng mà thiếu số còn lại thì báo, không lưu; mã vạch gõ bằng số '
+      '(rà soát UX 04/12, mục 6 và 27)', (tester) async {
+    final repo = FakeSupplementRepository();
+    final vm = ProductInfoViewModel(supplements: repo);
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, ProductInfoScreen(viewModel: vm));
+    expect(
+      tester.widget<TextField>(find.widgetWithText(TextField, 'Mã vạch (tùy chọn)')).keyboardType,
+      TextInputType.number,
+    );
+
+    await tester.enterText(find.widgetWithText(TextField, 'Tên sản phẩm'), 'Kẽm mới');
+    final expiry = find.widgetWithText(TextField, 'Hạn dùng');
+    await tester.ensureVisible(expiry);
+    await tester.pumpAndSettle();
+    await tester.enterText(expiry, '122027');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nhập số còn lại để lưu hạn dùng.'), findsOneWidget);
+    expect(repo.calls, isEmpty);
+  });
+
   testWidgets('màn Thông tin sản phẩm: thiếu tên báo lỗi; sửa lỗi ghi thì ở lại và báo', (tester) async {
     final repo = FakeSupplementRepository();
     final vm = ProductInfoViewModel(supplements: repo, editing: _zinc);

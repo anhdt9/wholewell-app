@@ -288,7 +288,11 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
         results: (_) => DsldSearchResults(
           viewModel: _dsldSearch,
           onPick: _pickFromSearch,
-          onScanLabel: () => _search.closeView(null),
+          // Không thấy sản phẩm: đóng màn tìm và mở chụp luôn (rà soát UX 04/12/2026, mục 14).
+          onScanLabel: () {
+            _search.closeView(null);
+            unawaited(_addImage(fromCamera: true));
+          },
         ),
       );
     }

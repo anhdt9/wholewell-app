@@ -389,6 +389,8 @@ void main() {
         find.text('Rút đồng ý sẽ xóa mọi dữ liệu trên máy này. Nếu có bản sao lưu, bạn có thể khôi phục sau.'),
         findsOneWidget,
       );
+      await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'XÓA');
+      await tester.pump();
       await tester.tap(
         find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(TextButton, 'Rút đồng ý')),
       );
@@ -645,6 +647,8 @@ void main() {
         expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
         expect(find.text('Tệp sao lưu bạn đã xuất ra ngoài thì app không xóa được.'), findsOneWidget);
 
+        await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'XÓA');
+        await tester.pump();
         await tester.tap(
           find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(TextButton, 'Rút đồng ý')),
         );

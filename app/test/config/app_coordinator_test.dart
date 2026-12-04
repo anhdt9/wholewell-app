@@ -5,10 +5,13 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/routing/app_router.dart';
+import 'package:wholewell/ui/home/widgets/home_screen.dart';
 import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
 
 import '../helpers/pump_app.dart';
@@ -218,7 +221,9 @@ void main() {
   });
 
   group('thao tác từ thông báo và màn gốc', () {
-    testWidgets('Mở Lần uống hôm nay qua go_router; thông báo cảnh báo đưa về tab Hôm nay', (tester) async {
+    testWidgets('Mở Lần uống hôm nay qua go_router; thông báo cảnh báo đưa về tab Hôm nay, mở bảng cảnh báo', (
+      tester,
+    ) async {
       final scheduler = FakeNotificationService();
       final state = await _readyState(scheduler);
       await pumpWholeWellApp(tester, state);
@@ -238,7 +243,48 @@ void main() {
       await tester.pumpAndSettle();
       // Tab Hôm nay: thanh trên cùng là thanh chọn ngày, không còn chữ tiêu đề (đặc tả today-alerts-bell).
       expect(find.descendant(of: find.byType(AppBar), matching: find.textContaining('Hôm nay,')), findsOneWidget);
+      expect(find.text('Cảnh báo hôm nay'), findsOneWidget);
     });
+
+    testWidgets('thông báo cảnh báo khi đang xem ngày cũ ở màn con: đóng màn, về hôm nay, mở bảng '
+        '(rà soát UX 04/12, mục 9)', (tester) async {
+      final scheduler = FakeNotificationService();
+      final state = await _readyState(scheduler);
+      await state.setDay(clock.now().subtract(const Duration(days: 2)));
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openTodayDoses));
+      await tester.pumpAndSettle();
+
+      scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openUlAlerts));
+      await tester.pumpAndSettle();
+      expect(find.byType(TodayDosesScreen), findsNothing);
+      expect(find.text('Cảnh báo hôm nay'), findsOneWidget);
+      expect(dayKey(state.day), dayKey(clock.now()));
+    });
+
+    testWidgets(
+      'thông báo cảnh báo khi biểu mẫu đang nhập dở: hỏi bỏ thay đổi, không tự bỏ (rà soát UX 04/12, mục 9)',
+      (tester) async {
+        final scheduler = FakeNotificationService();
+        final state = await _readyState(scheduler);
+        await pumpWholeWellApp(tester, state);
+        await tester.pumpAndSettle();
+        unawaited(GoRouter.of(tester.element(find.byType(HomeScreen))).push<void>(AppRoutes.logWater));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), '333');
+        await tester.pump();
+
+        scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openUlAlerts));
+        await tester.pumpAndSettle();
+        expect(find.text('Bỏ thay đổi?'), findsOneWidget);
+        expect(find.text('Cảnh báo hôm nay'), findsNothing);
+        await tester.tap(find.text('Ở lại'));
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '333');
+        expect(find.text('Cảnh báo hôm nay'), findsNothing);
+      },
+    );
 
     testWidgets('quay lại sau nền > 5 phút: chỉ đưa ngày về hôm nay khi đang ở màn gốc của router', (tester) async {
       final noon = DateTime(2026, 11, 29, 12);

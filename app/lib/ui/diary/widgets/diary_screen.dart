@@ -9,7 +9,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../../domain/models/food_log_feedback.dart';
 import '../../common/common_widgets.dart';
-import '../../common/log_sheet.dart';
 import '../../core/activity_icon.dart';
 import '../../common/food_feedback_sheet.dart';
 import '../../food/widgets/edit_food_screen.dart';
@@ -88,14 +87,16 @@ class _DiaryScreenState extends State<DiaryScreen> {
     Meal.snack => l10n.mealSnack,
   };
 
-  static String _foodSubtitle(AppLocalizations l10n, FoodEntry f) {
+  /// Lượng và bữa; dưới tiêu đề bữa ([withMeal] false) chỉ ghi lượng (rà soát UX 04/12/2026, mục 24).
+  static String _foodSubtitle(AppLocalizations l10n, FoodEntry f, {required bool withMeal}) {
+    final qty = fmt(f.portionQty);
+    if (!withMeal) return portionLabel(qty, f.portionUnit);
     final slot = switch (f.meal) {
       Meal.breakfast => MealSlot.breakfast,
       Meal.lunch => MealSlot.lunch,
       Meal.dinner => MealSlot.dinner,
       Meal.snack => MealSlot.snack,
     };
-    final qty = fmt(f.portionQty);
     return l10n.diaryFoodSubtitle(portionQtyText(qty, f.portionUnit), f.portionUnit, l10n.mealInSentence(slot));
   }
 
@@ -119,6 +120,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final ws = vm.workouts;
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final byTime = vm.sortByTime;
 
     Future<void> editFood(FoodEntry f) async {
       final editVm = vm.createEditFood(f);
@@ -143,7 +145,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
         hideCalories: vm.hideCalories,
         leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified) ? Symbols.local_drink : Symbols.restaurant,
         title: f.name,
-        subtitle: _foodSubtitle(l10n, f),
+        subtitle: _foodSubtitle(l10n, f, withMeal: byTime),
         timeText: fmtTime24(f.at),
         kcal: f.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
         isEstimate: f.foodRef?.startsWith('recipe:') ?? false,
@@ -171,7 +173,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
         hideCalories: vm.hideCalories,
         leadingIcon: Symbols.water_drop,
         title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
-        subtitle: l10n.diaryWaterSubtitle,
+        // Theo bữa, nước có tiêu đề riêng; theo giờ thì dòng phụ nói đây là nước.
+        subtitle: byTime ? l10n.diaryWaterSubtitle : null,
         timeText: fmtTime24(w.at),
         onTap: () => context.pushOnce<void>(AppRoutes.logWater, extra: w),
       ),
@@ -195,7 +198,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final showSupplement = _filter == _DiaryFilter.all || _filter == _DiaryFilter.supplement;
     final showWater = _filter == _DiaryFilter.all || _filter == _DiaryFilter.water;
     final showWorkout = _filter == _DiaryFilter.all || _filter == _DiaryFilter.workout;
-    final byTime = vm.sortByTime;
 
     final foodsByMeal = <Meal, List<FoodEntry>>{
       for (final m in Meal.values)
@@ -244,7 +246,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       ],
     );
 
-    // Cả ngày chưa có gì (không lọc): một câu và nút Ghi (nút nổi vẫn còn).
+    // Cả ngày chưa có gì (không lọc): một câu; ghi bằng nút nổi của màn chính (rà soát UX 04/12/2026, mục 24).
     if (_filter == _DiaryFilter.all && foods.isEmpty && doses.isEmpty && waters.isEmpty && ws.isEmpty) {
       return Column(
         children: [
@@ -253,13 +255,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
             child: filterRow,
           ),
           Expanded(
-            child: EmptyState(
-              icon: Symbols.restaurant,
-              message: l10n.diaryTimelineEmpty,
-              actionLabel: l10n.homeLogAction,
-              tonal: true,
-              onAction: () => unawaited(showLogSheet(context, day: vm.day, isToday: vm.viewingToday)),
-            ),
+            child: EmptyState(icon: Symbols.restaurant, message: l10n.diaryTimelineEmpty),
           ),
         ],
       );

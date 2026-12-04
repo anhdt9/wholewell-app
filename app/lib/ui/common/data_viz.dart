@@ -20,6 +20,9 @@ class EnergyArcGauge extends StatelessWidget {
   final bool? hideCaloriesOverride;
   final Widget? centerChild;
 
+  /// Ghi mục tiêu "/ x kcal" trong vòng; false khi mục tiêu đã ghi cạnh vòng (rà soát UX 04/12/2026, mục 23).
+  final bool showTarget;
+
   const EnergyArcGauge({
     super.key,
     required this.consumedKcal,
@@ -28,6 +31,7 @@ class EnergyArcGauge extends StatelessWidget {
     this.strokeWidth = 10,
     this.hideCaloriesOverride,
     this.centerChild,
+    this.showTarget = true,
   });
 
   @override
@@ -52,7 +56,11 @@ class EnergyArcGauge extends StatelessWidget {
           children: [
             Text('${safeConsumed.round()}', style: tabularNumberStyle(t.headlineSmall)),
             Text(
-              safeTarget > 0 ? '/ ${safeTarget.round()} kcal' : 'kcal',
+              !showTarget
+                  ? l10n.energyConsumedUnit
+                  : safeTarget > 0
+                  ? '/ ${safeTarget.round()} kcal'
+                  : 'kcal',
               style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             ),
           ],

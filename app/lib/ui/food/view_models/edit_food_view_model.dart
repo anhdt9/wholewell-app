@@ -12,6 +12,7 @@ import '../../../data/repositories/food_repository.dart';
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
+import '../../../domain/entry_time.dart';
 import '../../../domain/label_food_builder.dart';
 import '../../../domain/portion_steps.dart';
 
@@ -71,6 +72,9 @@ class EditFoodViewModel extends ChangeNotifier {
   Meal get meal => _meal;
   DateTime get at => _at;
   DayTimesSettings get dayTimes => _settings.value.dayTimes;
+
+  /// Ngày giờ chọn chưa tới (giữ nguyên giờ đã lưu thì không tính).
+  bool get timeNotYet => isFutureEntryTime(_at, kept: entry.at);
 
   /// Tăng mỗi khi số lượng đổi do nút − / + hoặc đổi khẩu phần.
   int get qtyRevision => _qtyRevision;

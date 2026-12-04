@@ -28,7 +28,8 @@ Future<void> confirmAndWipeAllData(
   await runWipe(context, wipe: wipe, deleteDriveBackup: driveEnabled && deleteDrive);
 }
 
-/// Hỏi rút đồng ý (đang bật Drive thì đánh sẵn ô xóa bản trên Drive, theo mvp-overview.md), rồi chạy [wipe].
+/// Hỏi rút đồng ý: cũng xóa sạch dữ liệu nên xác nhận như Xóa toàn bộ, phải gõ chữ xác nhận (rà soát UX 04/12/2026,
+/// mục 18); đang bật Drive thì đánh sẵn ô xóa bản trên Drive (theo mvp-overview.md), rồi chạy [wipe].
 Future<void> confirmAndWithdrawConsent(
   BuildContext context, {
   required bool driveEnabled,
@@ -36,35 +37,16 @@ Future<void> confirmAndWithdrawConsent(
 }) async {
   final l10n = AppLocalizations.of(context);
   var deleteDrive = driveEnabled;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setDialogState) => AlertDialog(
-        scrollable: true,
-        title: Text(l10n.privacyWithdrawTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.privacyWithdrawBody),
-            if (driveEnabled) ...[
-              const SizedBox(height: AppSpacing.sm),
-              _DriveCheckbox(value: deleteDrive, onChanged: (v) => setDialogState(() => deleteDrive = v)),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancelAction)),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.privacyWithdraw),
-          ),
-        ],
-      ),
-    ),
+  final ok = await showWipeConfirmDialog(
+    context,
+    title: l10n.privacyWithdrawTitle,
+    body: l10n.privacyWithdrawBody,
+    confirmLabel: l10n.privacyWithdraw,
+    options: driveEnabled
+        ? (_, setState) => _DriveCheckbox(value: deleteDrive, onChanged: (v) => setState(() => deleteDrive = v))
+        : null,
   );
-  if (ok != true || !context.mounted) return;
+  if (!ok || !context.mounted) return;
   await runWipe(context, wipe: wipe, deleteDriveBackup: driveEnabled && deleteDrive);
 }
 

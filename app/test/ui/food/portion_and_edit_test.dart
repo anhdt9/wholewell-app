@@ -1,6 +1,7 @@
 // Khẩu phần và Sửa món (PR 6.5b): FoodPortionViewModel (món đã lưu), EditFoodViewModel, bước − / +, ghi qua
 // Command. Món thư viện đi qua test cũ dựng màn với dữ liệu thật (testPortionScreen).
 import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -132,6 +133,32 @@ void main() {
     await tester.tap(find.byIcon(Symbols.add));
     await tester.pump();
     expect(find.widgetWithText(TextField, '1,5'), findsOneWidget);
+  });
+
+  testWidgets('màn Sửa món: đổi sang giờ chưa tới thì báo dưới ô Giờ và không lưu (rà soát UX 04/12, mục 5)', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(DateTime(2026, 11, 29, 13)), () async {
+      final food = FakeFoodRepository();
+      final vm = EditFoodViewModel(
+        food: food,
+        settings: FakeSettingsRepository(),
+        journalDay: FakeJournalDayRepository(),
+        entry: _entry(),
+      );
+      addTearDown(vm.dispose);
+      await pumpScreen(tester, EditFoodScreen(viewModel: vm));
+      expect(find.text('Giờ này chưa tới.'), findsNothing);
+
+      await tester.tap(find.text('Giờ'));
+      await tester.pumpAndSettle();
+      await typePickedTime(tester, 23, 0);
+      expect(find.text('Giờ này chưa tới.'), findsOneWidget);
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(food.calls.where((c) => c.startsWith('update:')), isEmpty);
+      expect(find.byType(EditFoodScreen), findsOneWidget);
+    });
   });
 
   testWidgets('màn Sửa món là hộp thoại: sai số thì lỗi dưới ô; lưu hỏng giữ màn; ✕ sau khi sửa thì hỏi', (

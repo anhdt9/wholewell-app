@@ -257,6 +257,12 @@ void main() {
 
     expect(find.text('60 mg'), findsOneWidget, reason: 'thẻ vượt giới hạn: lượng sắt');
     expect(find.textContaining('Giới hạn 45 mg'), findsOneWidget);
+    expect(
+      find.text('kcal đã nạp'),
+      findsOneWidget,
+      reason: 'mục tiêu calo chỉ ghi một chỗ (rà soát UX 04/12, mục 23)',
+    );
+    expect(find.textContaining(RegExp(r'^/ \d+ kcal')), findsNothing);
     expect(find.textContaining('Kẽm:'), findsNothing);
     expect(find.textContaining('trung bình'), findsNothing);
     expect(find.text('Vượt 10 g mỗi bữa: bữa trưa 12 g, bữa tối 15 g'), findsOneWidget);
@@ -278,6 +284,30 @@ void main() {
       reason: 'danh sách vi chất trải hết bề ngang, không bọc thẻ',
     );
   });
+
+  for (final (hasProduct, opened) in [(false, 'ScanProductScreen'), (true, 'SupplementDoseScreen')]) {
+    testWidgets(
+      'thẻ chưa ghi gì: Thêm bổ sung ${hasProduct ? 'có sản phẩm thì mở Ghi bổ sung' : 'Kho trống thì mở '
+                'Thêm sản phẩm'} (rà soát UX 04/12, mục 14)',
+      (tester) async {
+        usePhoneViewport(tester, size: const Size(400, 1600));
+        final repo = InMemoryJournalRepository();
+        await repo.saveProfile(_profile);
+        await repo.saveOnboardingStep(OnboardingStep.done);
+        if (hasProduct) await repo.addProduct('Kẽm 15', CountUnit.tablet, 1);
+        final app = testApp(repo: repo);
+        addTearDown(app.dispose);
+        await app.start();
+        await app.completeFirstConsent(ageYears: 30, caution: false);
+        await pumpWholeWellApp(tester, app);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Thêm bổ sung'));
+        await tester.pumpAndSettle();
+        expect(currentScreenName(tester), opened);
+      },
+    );
+  }
 
   testWidgets('thẻ vượt giới hạn: một chất vừa vượt gần nhất, đỏ; tính mọi nguồn không ghi phạm vi, magie có ghi', (
     tester,

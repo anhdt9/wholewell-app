@@ -1,4 +1,4 @@
-/// ViewModel của màn Ghi bổ sung và Sửa lần uống (PR 6.7d): chọn sản phẩm trong tủ hoặc ghi một lần (nhập từng chất),
+/// ViewModel của màn Ghi bổ sung và Sửa lần uống (PR 6.7d): chọn sản phẩm trong Kho hoặc ghi một lần (nhập từng chất),
 /// giờ uống, số khẩu phần; ghi, sửa, xóa lần uống.
 ///
 /// Sản phẩm đọc từ `SupplementRepository`, ngày ghi (lần mới) từ `ViewedDayRepository`, ghi qua
@@ -21,6 +21,7 @@ import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
+import '../../../domain/entry_time.dart';
 import '../../../domain/number_format.dart';
 import '../../../domain/supplement_ingredient_helper.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
@@ -279,6 +280,9 @@ class SupplementDoseViewModel extends ChangeNotifier {
     return DateTime(day.year, day.month, day.day, _minutes ~/ 60, _minutes % 60);
   }
 
+  /// Giờ chọn chưa tới (sửa mà giữ nguyên giờ đã lưu thì không tính).
+  bool get timeNotYet => !(isEditing && _minutes == _initialMinutes) && isFutureEntryTime(_at);
+
   /// Dòng chất của lần uống theo ô nhập hiện tại; null khi chưa đủ thông tin (chưa chọn sản phẩm, số khẩu phần sai).
   List<IntakeLine>? _currentLines(String servingsText) {
     final p = product;
@@ -414,6 +418,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
   Future<Result<DoseLogOutcome>> _save(({String servingsText, String name, ExpiredBoxChoice expired}) input) async {
     final error = validate(input.servingsText);
     if (error != null) return Result.error(FormatException(error.name));
+    if (timeNotYet) return const Result.error(FormatException('timeNotYet'));
     final at = _at;
     final p = product;
     final dose = p == null ? null : _productDose(p, input.servingsText)!;

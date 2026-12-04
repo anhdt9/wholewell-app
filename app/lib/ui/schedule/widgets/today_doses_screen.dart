@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/entry_time.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
@@ -54,7 +55,14 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
         builder: (context, _) {
           final vm = viewModel;
           if (!vm.loaded) return const DelayedProgress();
-          if (vm.schedules.isEmpty) return EmptyState(icon: Symbols.schedule, message: l10n.todayDosesEmpty);
+          if (vm.schedules.isEmpty) {
+            return EmptyState(
+              icon: Symbols.schedule,
+              message: l10n.todayDosesEmpty,
+              actionLabel: vm.hasNoProducts ? l10n.supplementsAddProduct : null,
+              onAction: () => unawaited(context.pushOnce<void>(AppRoutes.addProduct)),
+            );
+          }
           final now = vm.now;
           return ListView(
             padding: const EdgeInsets.only(bottom: AppSpacing.lg),
@@ -120,7 +128,8 @@ class _DoseTileState extends State<_DoseTile> {
     }
   }
 
-  /// "Đánh dấu" lần đã quá giờ: hỏi giờ đã uống; mốc mặc định là giờ lúc chạm (rà soát 03/12, L1).
+  /// "Đánh dấu" lần đã quá giờ: hỏi giờ đã uống; mốc mặc định là giờ lúc chạm (rà soát 03/12, L1). Giờ chưa tới thì
+  /// không ghi (rà soát UX 04/12/2026, mục 5).
   Future<void> _markOverdue() async {
     final at = _vm.now;
     final picked = await showTimePicker(
@@ -128,7 +137,12 @@ class _DoseTileState extends State<_DoseTile> {
       initialTime: TimeOfDay(hour: at.hour, minute: at.minute),
     );
     if (picked == null || !mounted) return;
-    await _take(DateTime(at.year, at.month, at.day, picked.hour, picked.minute));
+    final taken = DateTime(at.year, at.month, at.day, picked.hour, picked.minute);
+    if (isFutureEntryTime(taken, now: _vm.now)) {
+      AppFeedback.showSnack(context, AppLocalizations.of(context).entryTimeNotYet);
+      return;
+    }
+    await _take(taken);
   }
 
   Future<void> _takeEarly() async {

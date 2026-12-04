@@ -1,6 +1,8 @@
 /// Màn Nhắc giờ (`Tôi -> Nhắc giờ` hoặc màn xin đồng ý lần đầu sau khi đặt lịch), route `/me/reminders`.
 library;
 
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +25,22 @@ class NotificationSettingsScreen extends StatefulWidget {
 class _NotificationSettingsScreenState extends State<NotificationSettingsScreen> {
   bool _checked = false;
 
+  // Quay lại từ cài đặt của máy thì đọc lại quyền (rà soát UX 04/12/2026, mục 8).
+  late final AppLifecycleListener _lifecycle;
+
   NotificationSettingsViewModel get _vm => widget.viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_vm.refreshPermissions()));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   Future<void> _enableFirstTime() async {
     await _vm.enable.execute();

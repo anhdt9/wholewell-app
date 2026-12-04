@@ -27,12 +27,17 @@ class PrivacyScreen extends StatelessWidget {
     if (!go || !context.mounted) return;
     await viewModel.exportData.execute();
     if (!context.mounted) return;
-    final saved = switch (viewModel.exportData.result) {
-      Ok(:final value) => value,
-      _ => null,
-    };
+    final result = viewModel.exportData.result;
     viewModel.exportData.clearResult();
-    AppFeedback.showSnack(context, saved == null ? l10n.privacyExportFailed : l10n.privacyExported);
+    switch (result) {
+      case Ok(value: _?):
+        AppFeedback.showSnack(context, l10n.privacyExported);
+      // Hủy chọn chỗ lưu: không báo gì (rà soát UX 04/12/2026, mục 15).
+      case Ok() || null:
+        break;
+      case Err():
+        AppFeedback.showSnack(context, l10n.privacyExportFailed);
+    }
   }
 
   Future<PendingDeleteOutcome> _retryPendingDelete() async {
@@ -108,17 +113,16 @@ class PrivacyScreen extends StatelessWidget {
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
           ),
           SectionHeader(l10n.privacyDataHeader),
+          // Hai dòng mở hộp thoại, không mở màn mới: không mũi tên (rà soát UX 04/12/2026, mục 28).
           ListTile(
             leading: const Icon(Symbols.download),
             title: Text(l10n.privacyExport),
-            trailing: const Icon(Symbols.chevron_right),
             enabled: !busy,
             onTap: () => _exportData(context),
           ),
           ListTile(
             leading: const Icon(Symbols.delete),
             title: Text(l10n.wipeAllAction),
-            trailing: const Icon(Symbols.chevron_right),
             textColor: error,
             iconColor: error,
             enabled: !busy,

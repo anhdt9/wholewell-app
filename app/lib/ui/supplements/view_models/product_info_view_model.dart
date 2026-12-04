@@ -9,7 +9,7 @@ import 'package:journal_db/models.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../domain/expiry_month.dart';
 
-enum ProductInfoError { nameRequired, servingsInvalid, boxRemainingNegative, expiryInvalid }
+enum ProductInfoError { nameRequired, servingsInvalid, boxRemainingNegative, expiryInvalid, boxRemainingMissing }
 
 /// Chữ trong các ô của màn.
 typedef ProductInfoInput = ({
@@ -67,10 +67,16 @@ class ProductInfoViewModel extends ChangeNotifier {
     if (input.name.trim().isEmpty) return ProductInfoError.nameRequired;
     final ups = _parse(input.unitsPerServing);
     if (ups == null || ups <= 0) return ProductInfoError.servingsInvalid;
-    if (!isEdit && input.boxRemaining.trim().isNotEmpty) {
-      final rem = _parse(input.boxRemaining);
-      if (rem == null || rem < 0) return ProductInfoError.boxRemainingNegative;
-      if (!parseExpiryMmYyyy(input.boxExpiry).ok) return ProductInfoError.expiryInvalid;
+    if (!isEdit) {
+      final hasRemaining = input.boxRemaining.trim().isNotEmpty;
+      if (hasRemaining) {
+        final rem = _parse(input.boxRemaining);
+        if (rem == null || rem < 0) return ProductInfoError.boxRemainingNegative;
+      }
+      final expiry = parseExpiryMmYyyy(input.boxExpiry);
+      if (!expiry.ok) return ProductInfoError.expiryInvalid;
+      // Hạn dùng gắn với hộp: không có số còn lại thì không lưu được hạn (rà soát UX 04/12/2026, mục 6).
+      if (!hasRemaining && expiry.yyyyMm != null) return ProductInfoError.boxRemainingMissing;
     }
     return null;
   }

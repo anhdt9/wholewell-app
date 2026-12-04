@@ -88,15 +88,20 @@ void main() {
       expect(portionLabel('1', ' 5 tomatoes'), '1 ×  5 tomatoes');
     });
 
-    testWidgets('Nhật ký: "1 × 1 (cup) · bữa sáng" và "1 Tô · bữa trưa"', (tester) async {
+    testWidgets('Nhật ký: theo bữa ghi "1 × 1 (cup)"; theo giờ thêm bữa (rà soát UX 04/12, mục 24)', (tester) async {
       final state = await _state(pack);
       addTearDown(state.dispose);
       await _seed(state);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
       await _openDiary(tester);
+      expect(find.text('1 × 1 (cup)'), findsOneWidget);
+      expect(find.text('1 Tô'), findsOneWidget);
+      expect(find.textContaining('· bữa'), findsNothing, reason: 'đã có tiêu đề bữa');
+      await _toggleSort(tester);
       expect(find.text('1 × 1 (cup) · bữa sáng'), findsOneWidget);
       expect(find.text('1 Tô · bữa trưa'), findsOneWidget);
+      expect(find.text('Nước uống'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

@@ -52,13 +52,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kẽm 1'), findsNothing);
     expect(find.text('250 ml'), findsOneWidget);
+    expect(find.text('Nước uống'), findsNothing, reason: 'theo bữa: đã có tiêu đề Nước');
 
     journal.setWater(_day, const []);
     await tester.pump();
     expect(find.text('Chưa ghi nước trong ngày này.'), findsOneWidget);
   });
 
-  testWidgets('cả ngày chưa ghi: một câu và nút Ghi mở bảng Ghi (ui-dong-bo)', (tester) async {
+  testWidgets('cả ngày chưa ghi: một câu, không thêm nút Ghi thứ hai (rà soát UX 04/12, mục 24)', (tester) async {
     final vm = DiaryViewModel(
       viewedDay: InMemoryViewedDayRepository(initialDay: _day),
       journalDay: FakeJournalDayRepository(),
@@ -73,8 +74,6 @@ void main() {
 
     expect(find.text('Chưa ghi gì trong ngày này.'), findsOneWidget);
     expect(find.text('Chưa có.'), findsNothing, reason: 'không liệt kê từng nhóm trống');
-    await tester.tap(find.widgetWithText(FilledButton, 'Ghi'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Ghi cho '), findsOneWidget, reason: 'mở bảng Ghi');
+    expect(find.byType(FilledButton), findsNothing, reason: 'ghi bằng nút nổi của màn chính');
   });
 }

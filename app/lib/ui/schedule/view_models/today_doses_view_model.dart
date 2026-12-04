@@ -109,6 +109,9 @@ class TodayDosesViewModel extends ChangeNotifier {
   bool get loaded => _schedules.loaded;
   List<Schedule> get schedules => _schedules.value.schedules;
 
+  /// Đã đọc Kho và chưa có sản phẩm nào: màn trống mời thêm sản phẩm.
+  bool get hasNoProducts => _catalog.loaded && _catalog.value.products.isEmpty;
+
   /// Các giờ có lịch, tăng dần.
   List<int> get times => {for (final s in schedules) s.timeOfDay}.toList()..sort();
 

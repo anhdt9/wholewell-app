@@ -13,6 +13,7 @@ import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
+import '../../../domain/entry_time.dart';
 
 class WaterLogViewModel extends ChangeNotifier {
   WaterLogViewModel({required JournalDayRepository journalDay, required ViewedDayRepository viewedDay, this.editing})
@@ -70,6 +71,9 @@ class WaterLogViewModel extends ChangeNotifier {
         : DateTime(d.year, d.month, d.day, 12);
   }
 
+  /// Giờ chọn chưa tới (giữ nguyên giờ của lần đang sửa thì không tính).
+  bool timeNotYet(DateTime at) => isFutureEntryTime(at, kept: editing?.at);
+
   /// Lượng hợp lệ: từ trên 0 tới 5.000 ml.
   static bool validMl(double? ml) => ml != null && ml.isFinite && ml > 0 && ml <= 5000;
 
@@ -82,6 +86,7 @@ class WaterLogViewModel extends ChangeNotifier {
   }
 
   Future<Result<int?>> _save(({double ml, DateTime at}) input) async {
+    if (timeNotYet(input.at)) return const Result.error(FormatException('timeNotYet'));
     final e = editing;
     if (e != null) {
       final r = await _journalDay.updateWater(e.id, at: input.at, ml: input.ml);

@@ -284,6 +284,9 @@ class TodayViewModel extends ChangeNotifier {
     ];
   }
 
+  /// Kho đã có sản phẩm: "Thêm bổ sung" ở thẻ trống mở Ghi bổ sung thay vì Thêm sản phẩm.
+  bool get hasProducts => _catalog.value.products.isNotEmpty;
+
   List<ProductSummary>? _productsFor;
   Map<int, Product> _productById = const {};
 

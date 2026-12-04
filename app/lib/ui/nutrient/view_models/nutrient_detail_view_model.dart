@@ -254,23 +254,47 @@ class NutrientDetailViewModel extends ChangeNotifier {
     return d != null && (d.ulScope != UlScope.total || d.ulKey != null);
   }
 
+  /// Định nghĩa mang giới hạn an toàn của chất (vitamin A: retinol, theo `ulKey`).
+  NutrientDef? get _ulDef {
+    final d = def;
+    final key = d?.ulKey;
+    return key == null ? d : _pack.nutrients[key];
+  }
+
+  /// Phần xét giới hạn của ngày đang xem (hoặc của cả 7 ngày khi [average]) không có gì từ bổ sung: câu khuyên về món
+  /// ăn thay câu về liều bổ sung, như bảng cảnh báo (rà soát UX 04/12/2026, mục 13).
+  bool ulFromFoodOnly({required bool average}) {
+    final ul = _ulDef;
+    final window = _dayData.value.window7Days;
+    if (ul == null || window.isEmpty) return false;
+    return (average ? window : [window.last]).every(
+      (d) => amountForUl(ul, d.items.where((it) => it.source == IntakeSource.supplement)) == 0,
+    );
+  }
+
   // Hai danh sách dưới tính một lần cho mỗi bản dữ liệu ngày (getter đọc trong build; rà soát P2-1).
   DayJournalData? _sevenDaysFor;
-  List<({DateTime day, double amount})> _sevenDays = const [];
+  List<({DateTime day, double amount, double ulAmount})> _sevenDays = const [];
   DayJournalData? _contributionsFor;
   List<NutrientContribution> _contributions = const [];
   List<NutrientContribution>? _groupsFor;
   SupplementCatalog? _groupsCatalog;
   List<ContributionGroup> _groups = const [];
 
-  /// Lượng của chất theo từng ngày trong 7 ngày tới ngày đang xem (ngày cuối là ngày đang xem).
-  List<({DateTime day, double amount})> get sevenDays {
+  /// Lượng của chất theo từng ngày trong 7 ngày tới ngày đang xem (ngày cuối là ngày đang xem): tổng mọi nguồn, và
+  /// phần xét giới hạn an toàn đúng phạm vi của chất (rà soát UX 04/12/2026, mục 2).
+  List<({DateTime day, double amount, double ulAmount})> get sevenDays {
     final data = _dayData.value;
     if (!identical(data, _sevenDaysFor)) {
       _sevenDaysFor = data;
+      final ul = _ulDef;
       _sevenDays = List.unmodifiable([
         for (final d in data.window7Days)
-          (day: d.day, amount: d.items.fold<double>(0, (s, it) => s + it.amount(nutrientId))),
+          (
+            day: d.day,
+            amount: d.items.fold<double>(0, (s, it) => s + it.amount(nutrientId)),
+            ulAmount: ul == null ? 0.0 : amountForUl(ul, d.items),
+          ),
       ]);
     }
     return _sevenDays;

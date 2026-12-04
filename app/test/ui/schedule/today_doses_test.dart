@@ -210,6 +210,29 @@ void main() {
   testWidgets('màn: chưa có lịch thì nhắc mở sản phẩm để đặt lịch', (tester) async {
     await pumpScreen(tester, TodayDosesScreen(viewModel: _Fakes().todayDoses()));
     expect(find.text('Chưa có lịch uống. Mở một sản phẩm để đặt lịch.'), findsOneWidget);
+    expect(find.text('Thêm sản phẩm'), findsNothing);
+  });
+
+  testWidgets('màn: Kho trống thì màn trống có nút Thêm sản phẩm (rà soát UX 04/12, mục 14)', (tester) async {
+    await pumpScreen(tester, TodayDosesScreen(viewModel: _Fakes(products: const []).todayDoses()));
+    expect(find.text('Thêm sản phẩm'), findsOneWidget);
+  });
+
+  testWidgets('màn: Đánh dấu lần quá giờ không nhận giờ chưa tới (rà soát UX 04/12, mục 5)', (tester) async {
+    final f = _Fakes();
+    f.schedules.setDay(_today, (schedules: [_at(6, 4, 5 * 60)], occurrences: const []));
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+
+    await tester.tap(find.text('Đánh dấu'));
+    await tester.pumpAndSettle();
+    await typePickedTime(tester, 9, 0);
+    expect(find.text('Giờ này chưa tới.'), findsOneWidget);
+    expect(f.doses.calls, isEmpty);
+
+    await tester.tap(find.text('Đánh dấu'));
+    await tester.pumpAndSettle();
+    await typePickedTime(tester, 5, 10);
+    expect(f.doses.calls, ['take:6:$_today:05:10:ask']);
   });
 
   test('sheet Đến giờ uống: lần chưa đánh dấu của hôm nay theo giờ và lịch; không có thì của hôm qua', () async {
@@ -232,6 +255,34 @@ void main() {
     final lateNight = f.reminder(23 * 60 + 30);
     await lateNight.load.execute();
     expect(lateNight.items.map((it) => (it.schedule.id, it.day)), [(9, _yesterday)]);
+  });
+
+  testWidgets('sheet Đến giờ uống: không còn lần nào cần ghi thì báo, không mở bảng (rà soát UX 04/12, mục 7)', (
+    tester,
+  ) async {
+    final f = _Fakes();
+    f.schedules.setDay(_today, (
+      schedules: [_at(1, 4, 8 * 60)],
+      occurrences: [Occurrence(1, _today, OccurrenceStatus.taken, 7)],
+    ));
+    final vm = f.reminder(8 * 60);
+    late BuildContext ctx;
+    await pumpScreen(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    unawaited(showReminderConfirmSheet(ctx, vm));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.text('Không còn lần uống nào cần ghi.'), findsOneWidget);
   });
 
   testWidgets('sheet Đến giờ uống: ghi các lần đã chọn theo giờ chọn; vượt giới hạn thì báo trên thông báo', (
