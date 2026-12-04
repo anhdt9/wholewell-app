@@ -419,6 +419,8 @@ interface ReminderHostApi {
   /** Xin quyền thông báo (Android 13+); chờ người dùng trả lời. */
   suspend fun requestPermission(): Boolean
   fun canScheduleExactAlarms(): Boolean
+  /** Mở màn cho phép "Báo thức và lời nhắc" của app trong cài đặt máy (Android 12+; máy cũ hơn không cần quyền này). */
+  fun openExactAlarmSettings()
   fun openNotificationSettings()
   /** Thay toàn bộ khung giờ nhắc; khung không còn thì hủy chuông và thông báo. */
   fun syncSchedules(slots: List<PbReminderSlot>)
@@ -480,6 +482,22 @@ interface ReminderHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.canScheduleExactAlarms())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderHostApi.openExactAlarmSettings$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openExactAlarmSettings()
+              listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
             }

@@ -269,21 +269,30 @@ class ReminderScheduler(
         return canScheduleExact(am)
     }
 
+    override fun openExactAlarmSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        openSettings(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, packageUri()))
+    }
+
     override fun openNotificationSettings() {
-        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
+        openSettings(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            },
+        )
+    }
+
+    /** Mở một màn cài đặt của máy; máy không có màn đó thì mở trang thông tin app. */
+    private fun openSettings(intent: Intent) {
         try {
-            context.startActivity(intent)
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: Exception) {
-            val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.fromParts("package", context.packageName, null)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(fallback)
+            val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri())
+            context.startActivity(fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
+
+    private fun packageUri(): Uri = Uri.fromParts("package", context.packageName, null)
 
     override fun syncSchedules(slots: List<PbReminderSlot>) {
         val day = today()

@@ -362,6 +362,20 @@ class ReminderHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  /// Mở màn cho phép "Báo thức và lời nhắc" của app trong cài đặt máy (Android 12+; máy cũ hơn không cần quyền này).
+  Future<void> openExactAlarmSettings() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderHostApi.openExactAlarmSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
   Future<void> openNotificationSettings() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.wholewell.ReminderHostApi.openNotificationSettings$pigeonVar_messageChannelSuffix';

@@ -1837,7 +1837,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get remindersNoPermission => 'Chưa có quyền gửi thông báo trên máy này.';
 
   @override
-  String get remindersInexact => 'Thông báo có thể đến lệch vài phút theo chế độ tiết kiệm pin.';
+  String get remindersInexact =>
+      'Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ, có khi tới lúc mở app mới hiện.';
+
+  @override
+  String get remindersAllowExact => 'Cho phép nhắc đúng giờ';
 
   @override
   String get privacyConsentsHeader => 'Đồng ý đã cho';

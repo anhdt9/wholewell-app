@@ -50,6 +50,9 @@ abstract class ReminderHostApi {
 
   bool canScheduleExactAlarms();
 
+  /// Mở màn cho phép "Báo thức và lời nhắc" của app trong cài đặt máy (Android 12+; máy cũ hơn không cần quyền này).
+  void openExactAlarmSettings();
+
   void openNotificationSettings();
 
   /// Thay toàn bộ khung giờ nhắc; khung không còn thì hủy chuông và thông báo.

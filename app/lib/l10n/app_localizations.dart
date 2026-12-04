@@ -3385,11 +3385,17 @@ abstract class AppLocalizations {
   /// **'Chưa có quyền gửi thông báo trên máy này.'**
   String get remindersNoPermission;
 
-  /// Nhắc giờ: không có báo thức chính xác.
+  /// Nhắc giờ: chưa được đặt báo thức chính xác.
   ///
   /// In vi, this message translates to:
-  /// **'Thông báo có thể đến lệch vài phút theo chế độ tiết kiệm pin.'**
+  /// **'Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ, có khi tới lúc mở app mới hiện.'**
   String get remindersInexact;
+
+  /// Nhắc giờ: nút mở cài đặt cho phép báo thức chính xác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép nhắc đúng giờ'**
+  String get remindersAllowExact;
 
   /// Quyền riêng tư: nhóm đồng ý.
   ///
