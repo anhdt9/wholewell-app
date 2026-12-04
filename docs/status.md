@@ -670,8 +670,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Kiểm trên máy ảo Android 11 (360 × 640 dp, bản dev, nhật ký giả lập 2 năm) và sửa 6 chỗ: bảng đạm, béo, carb dính cột và "Trong khoảng" xuống dòng; bảng Ghi bị cắt đáy hai thẻ; thông báo đẩy "Hoàn tác" xuống hàng dù câu ngắn; giờ bữa ở tab Tôi rơi một mình; "km/h" bị ngắt; ✕ xóa chữ ở màn tìm làm mất bàn phím khi chạm bằng bút S Pen (ngón tay không bị). Test bố cục thêm khung cao 592 dp. Ảnh sau khi làm: [1](design/ui-dong-bo/sau-1.png), [2](design/ui-dong-bo/sau-2.png), [3](design/ui-dong-bo/sau-3.png).
     - Chủ dự án yêu cầu thêm: Chi tiết chất mở từ ngày cũ gọi đúng ngày ("Hôm qua", "Đóng góp 21/11", "7 ngày đến …") thay vì "hôm nay" (lỗi có từ trước).
     - Ảnh golden đã sinh lại trên CI và commit.
-    - S24: 04/12/2026 đã cài bản prod build từ commit d27a05f (`adb install -r --user 0`, giữ dữ liệu); APK vẫn 101.599.240 byte.
-    - **Chủ dự án yêu cầu thêm sau khi xem trên máy** (04/12/2026, chưa có trong bản trên S24; wireframe trong thiết kế đã cập nhật):
+    - S24: 04/12/2026 đã cài bản prod build từ commit bdd7159, gồm các sửa dưới đây (`adb install -r --user 0`, giữ dữ liệu); APK 101.600.344 byte. Máy ảo cùng commit (bản dev).
+    - **Chủ dự án yêu cầu thêm sau khi xem trên máy** (04/12/2026; wireframe trong thiết kế đã cập nhật):
       - Chuyển màn: màn chính đứng yên dưới màn mới đang hiện dần, nên ripple trên thẻ vừa chạm chạy tới hết. Route gốc đổi từ `NoTransitionPage` sang `RootPage` (từ màn đang tải vào vẫn không hiệu ứng, bị phủ thì lùi và mờ); bỏ `fullscreenDialog` ở 4 màn nhóm Bổ sung. Test `app/test/page_transition_test.dart`.
       - Thông báo có nút ("Hoàn tác", "Sửa") tự đóng sau 3 giây; bật trình đọc màn hình, hoặc "Thử lại" khi đọc lỗi, thì ở lại.
       - Khung quét mã thành một thẻ, khung ngắm rộng theo thẻ, câu gợi ý ngắn lại.
