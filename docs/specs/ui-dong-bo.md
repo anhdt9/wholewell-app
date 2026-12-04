@@ -107,8 +107,8 @@ Giá trị mặc định (cỡ chữ, góc, chiều cao) lấy từ mã token c�
 | Chọn ngày ở Hôm nay, Nhật ký | *Tự dựng* từ `IconButton`, `TextButton` đặt trên thanh tiêu đề; chạm mở Full-screen date picker | Giữ nhấn giữ để về hôm nay | |
 | Nút nổi | Extended FAB | Hôm nay, Nhật ký, Bổ sung, Hộp; mỗi màn một nút; nhãn 1–2 từ; thu thành nút tròn khi cuộn xuống; thân chừa đáy | D10 |
 | Nút chính (49 `FilledButton`, gồm 11 tông nhạt) | Filled button | Tối đa một nút mỗi màn; nhãn 1–3 từ, không xuống dòng. Việc chính trên thẻ nhấn mạnh dùng Filled | D3, D7 |
-| Nút phụ (30 viền) | Filled tonal, Outlined | Cạnh thẻ chọn thì dùng tông nhạt, vì nút viền trông giống thẻ chọn | |
-| Nút bậc ba, xóa (58 chữ) | Text button | Xóa dùng màu lỗi, cuối trang | |
+| Nút phụ (30 viền) | Filled tonal, Outlined | Cạnh thẻ chọn thì dùng tông nhạt, vì nút viền trông giống thẻ chọn. Nút trong thẻ cảnh báo, lỗi và nút thay mũi tên trên thẻ lần uống kế tiếp là nút viền (05/12/2026) | |
+| Nút bậc ba, xóa (58 chữ) | Text button, list item | Nút chữ đứng riêng hay cạnh nội dung có biểu tượng đầu nút; xóa, rút đồng ý ở cuối trang là dòng danh sách màu lỗi có biểu tượng (05/12/2026: chỉ có chữ thì không ai biết bấm được) | |
 | Khối tóm tắt (8 `Card`, 37 `SurfaceCard`) | Card | Mỗi thẻ một chủ đề (nước, lần uống, năng lượng); bỏ `SurfaceCard`; không dùng thẻ để gói danh sách | D1 |
 | Danh sách (35 dòng) | List trải hết bề ngang | Biểu tượng đầu dòng, tên, dòng phụ tối đa ba dòng, giá trị hoặc mũi tên; không vạch giữa dòng | D1 |
 | Tiêu đề nhóm | List subheader | Một kiểu | D2 |
@@ -145,6 +145,7 @@ Làm cả bốn nhóm màn trong **một lần, một PR** (chủ dự án 03/12
 - [ ] Không còn `LucideIcons` và phụ thuộc `lucide_icons_flutter` trong `app/` và `packages/design_system`; APK prod arm64 trong ngân sách của `release.yml`.
 - [ ] Ở 360 × 800 dp, chữ 100%, 130% và 200%, sáng và tối: không màn nào tràn, không bẻ từ giữa chừng (gồm "Carb", "Sáng"), vùng chạm đạt 48 dp. Chữ 100%: không tiêu đề màn nào bị cắt. Chữ 200%: mọi nhãn nút, thẻ chọn, ô thanh chia ô, mục thanh điều hướng nằm một dòng.
 - [ ] Mỗi màn tối đa một nút Filled; không màn nào có hai nút "Lưu".
+- [ ] Chỗ bấm được trong thân màn, bảng đáy, thẻ không trông như chữ thường (chủ dự án duyệt 05/12/2026, quy tắc ở thiết kế "Nhận ra chỗ bấm được"): nút viền, nút chữ có biểu tượng, dòng xóa màu lỗi có biểu tượng, mũi tên ở dòng mở màn, ⊕ ở dòng ghi ngay, ▾ ở ngày trên thanh ngày; đường dẫn chỉ đọc không dùng màu chính. Mỗi chỗ có test.
 - [ ] Thông báo sau khi ghi bổ sung: mỗi chất vượt tối đa một dòng, chỉ chất lần uống góp vào (E6).
 - [ ] Biểu mẫu toàn màn hình: đóng khi đã sửa thì hỏi "Bỏ thay đổi?"; lưu thiếu dữ liệu thì báo lỗi dưới ô, không mất dữ liệu đã nhập; lưu hỏng thì hộp thoại.
 - [ ] Xóa mục nhật ký: mất ngay khỏi mọi màn, kho và lần theo lịch trả lại ngay; "Hoàn tác" chép lại đúng như cũ (test `journal_db` cho từng loại). Khôi phục dữ liệu thì không còn thông báo Hoàn tác cũ.

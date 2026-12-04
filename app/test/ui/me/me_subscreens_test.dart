@@ -8,6 +8,7 @@ import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
 import 'package:wholewell/ui/me/view_models/day_times_view_model.dart';
 import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dart';
 import 'package:wholewell/ui/me/view_models/privacy_view_model.dart';
@@ -229,6 +230,8 @@ void main() {
     addTearDown(vm.dispose);
     await pumpScreen(tester, NotificationSettingsScreen(viewModel: vm));
     expect(find.text('Chưa có quyền gửi thông báo trên máy này.'), findsOneWidget);
+    // Trên thẻ cảnh báo là nút viền: nút chữ trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
+    expect(find.widgetWithText(OutlinedButton, 'Mở cài đặt'), findsOneWidget);
 
     // Người dùng bật quyền trong cài đặt máy rồi quay lại app.
     scheduler.granted = true;
@@ -250,7 +253,7 @@ void main() {
     await pumpScreen(tester, NotificationSettingsScreen(viewModel: vm));
     expect(find.textContaining('chưa cho WholeWell nhắc đúng giờ'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Cho phép nhắc đúng giờ'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Cho phép nhắc đúng giờ'));
     await tester.pumpAndSettle();
     expect(scheduler.openedExactAlarmSettingsCount, 1);
 
@@ -313,7 +316,9 @@ void main() {
     await export();
     expect(find.text('Chưa xuất được dữ liệu. Thử lại, hoặc chọn chỗ lưu khác.'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
+    final withdraw = find.widgetWithText(ListTile, 'Rút đồng ý');
+    expect(find.descendant(of: withdraw, matching: find.byIcon(Symbols.remove_moderator)), findsOneWidget);
+    await tester.tap(withdraw);
     await tester.pumpAndSettle();
     expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
     await tester.tap(_dialogButton('Rút đồng ý'));
@@ -334,7 +339,7 @@ void main() {
     expect(find.text('Chưa có thông tin'), findsOneWidget);
     expect(find.text('Chưa xóa được bản trên Google Drive do hết phiên đăng nhập.'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
+    await tester.tap(find.widgetWithText(ListTile, 'Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(find.byType(CheckboxListTile), findsNothing);
     await _typeWipeWord(tester);

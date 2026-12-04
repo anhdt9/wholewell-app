@@ -186,7 +186,7 @@ class _WaterFormState extends State<_WaterForm> {
             onTap: _pickTime,
             errorText: _vm.timeNotYet(_at) ? l10n.entryTimeNotYet : null,
           ),
-          if (_vm.isEditing) DestructiveButton(label: l10n.removeFromDiary, onPressed: _delete),
+          if (_vm.isEditing) DestructiveTile(label: l10n.removeFromDiary, onPressed: _delete),
         ],
       ),
     );

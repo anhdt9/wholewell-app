@@ -5,6 +5,8 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
+import 'package:wholewell/ui/me/widgets/sources_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -126,13 +128,16 @@ void main() {
     await tester.dragUntilVisible(find.text('7 ngày qua'), find.byType(ListView).first, const Offset(0, -300));
     expect(find.text('7 ngày qua'), findsOneWidget);
 
-    // Mở Nguồn số liệu.
-    await tester.dragUntilVisible(find.text('Nguồn số liệu ›'), find.byType(ListView).first, const Offset(0, -300));
-    await tester.ensureVisible(find.text('Nguồn số liệu ›'));
+    // Mở Nguồn số liệu: dòng danh sách có biểu tượng và mũi tên, không phải nút chữ.
+    final sources = find.widgetWithText(ListTile, 'Nguồn số liệu');
+    await tester.dragUntilVisible(sources, find.byType(ListView).first, const Offset(0, -300));
+    await tester.ensureVisible(sources);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Nguồn số liệu ›'));
+    expect(find.descendant(of: sources, matching: find.byIcon(Symbols.menu_book)), findsOneWidget);
+    expect(find.descendant(of: sources, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+    await tester.tap(sources);
     await tester.pumpAndSettle();
-    expect(find.text('Nguồn số liệu'), findsOneWidget);
+    expect(find.byType(SourcesScreen), findsOneWidget);
   });
 
   testWidgets('Sắt hiển thị lưu ý vitamin C và chịu được cỡ chữ 200%', (tester) async {

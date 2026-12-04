@@ -3919,10 +3919,10 @@ abstract class AppLocalizations {
   /// **'{min}–{max} tuổi'**
   String nutrientAgeRange(int min, int max);
 
-  /// Chi tiết chất: nút mở Nguồn số liệu.
+  /// Chi tiết chất: dòng mở Nguồn số liệu.
   ///
   /// In vi, this message translates to:
-  /// **'Nguồn số liệu ›'**
+  /// **'Nguồn số liệu'**
   String get nutrientSourcesLink;
 
   /// Màn chính: tab và tiêu đề Hôm nay.

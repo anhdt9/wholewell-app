@@ -323,17 +323,20 @@ class _DoseTileState extends State<_DoseTile> {
       builder: (context, _) {
         final takeRunning = _busy && _vm.actions.take.running;
         final markRunning = _busy && (_vm.skip.running || _vm.clearSkip.running);
-        final skip = TextButton(
+        // Nút chữ cạnh nội dung có biểu tượng đầu nút (ui-dong-bo, "Nhận ra chỗ bấm được").
+        final skip = TextButton.icon(
           onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.skip)),
-          child: BusyLabel(l10n.doseSkip, busy: markRunning),
+          icon: const Icon(Symbols.skip_next),
+          label: BusyLabel(l10n.doseSkip, busy: markRunning),
         );
         final (String? status, List<Widget> actions) = switch (widget.phase) {
           ScheduleWindowPhase.skipped => (
             l10n.doseSkipped,
             [
-              TextButton(
+              TextButton.icon(
                 onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.clearSkip)),
-                child: BusyLabel(l10n.doseUnskip, busy: markRunning),
+                icon: const Icon(Symbols.undo),
+                label: BusyLabel(l10n.doseUnskip, busy: markRunning),
               ),
             ],
           ),
@@ -365,9 +368,10 @@ class _DoseTileState extends State<_DoseTile> {
           ScheduleWindowPhase.early || ScheduleWindowPhase.taken => (
             null,
             [
-              TextButton(
+              TextButton.icon(
                 onPressed: _busy ? null : () => _runGuarded(_takeEarly),
-                child: BusyLabel(l10n.doseEarly, busy: takeRunning),
+                icon: const Icon(Symbols.schedule),
+                label: BusyLabel(l10n.doseEarly, busy: takeRunning),
               ),
               skip,
             ],

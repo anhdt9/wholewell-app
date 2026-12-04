@@ -722,10 +722,17 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Ngày 05/12/2026: app 662 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch.
     - S24: 05/12/2026 cài bản prod build từ commit ba99d15 (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. Còn chờ chủ dự án thử thẻ và nút "Cho phép nhắc đúng giờ" trên máy.
 
-106. **Tiêu đề nhóm và "Sửa thành phần" không còn giống nhau** (chủ dự án góp ý và duyệt đề xuất 05/12/2026; nhánh `fix/tieu-de-nhom-mau-chu-phu`; đổi giao diện nhỏ, ghi vào [đặc tả](specs/ui-dong-bo.md) và [thiết kế](design/ui-dong-bo.md)):
+106. **Tiêu đề nhóm và "Sửa thành phần" không còn giống nhau** (chủ dự án góp ý và duyệt đề xuất 05/12/2026; nhánh `fix/tieu-de-nhom-mau-chu-phu`, PR #146 đã gộp; đổi giao diện nhỏ, ghi vào [đặc tả](specs/ui-dong-bo.md) và [thiết kế](design/ui-dong-bo.md)):
     - Tiêu đề nhóm (`SectionHeader`, mọi màn) đổi từ màu chính sang màu chữ phụ, cùng cỡ; màu chính dành cho thứ bấm được.
     - "Sửa thành phần" ở Chi tiết sản phẩm thành dòng danh sách có biểu tượng bút và mũi tên.
     - Ngày 05/12/2026: app 662 test đạt, 7 bỏ qua; design_system 18 đạt, 4 golden bỏ qua trên Windows; `flutter analyze` và định dạng sạch. Ảnh golden của design_system sinh lại bằng CI.
+
+107. **Chỗ bấm được nhìn ra là bấm được** (rà mọi màn theo góp ý của chủ dự án, duyệt 05/12/2026; nhánh `fix/cho-bam-duoc`, PR #147; quy tắc ở [thiết kế](design/ui-dong-bo.md), mục "Nhận ra chỗ bấm được", và [đặc tả](specs/ui-dong-bo.md)):
+    - Nút viền trên thẻ lần uống kế tiếp, thẻ cảnh báo ở Nhắc giờ và thẻ lỗi ở Thêm sản phẩm; ▾ cạnh ngày trên thanh ngày (thu hẹp lề ngang để ngày dài nhất vẫn đọc trọn ở 360 dp).
+    - Biểu tượng cho nút chữ (Lần uống hôm nay, Khôi phục từ Drive, bảng cảnh báo sau khi ghi, bảng chuông, Xác nhận thành phần); xóa, rút đồng ý thành dòng màu lỗi có biểu tượng.
+    - Mũi tên ở dòng vi chất, dòng Kho, món đã lưu, kết quả tìm; ⊕ ở món gần đây; "Nguồn số liệu" ở Chi tiết chất thành dòng; đường dẫn ở Nguồn số liệu không còn màu chính.
+    - Nút chữ trong hộp thoại, thanh trên, nút phụ dưới nút chính, thẻ thông tin và "Hoàn tác" giữ như M3.
+    - Ngày 05/12/2026: app 672 test đạt, 7 bỏ qua; design_system 19 đạt, 4 golden bỏ qua trên Windows; `flutter analyze` và định dạng sạch.
 
 ## Để sau MVP (giai đoạn 2)
 

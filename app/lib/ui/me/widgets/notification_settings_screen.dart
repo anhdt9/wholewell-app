@@ -129,7 +129,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               child: NoticeCard(
                 tone: NoticeTone.warning,
                 message: l10n.remindersNoPermission,
-                actions: [TextButton(onPressed: vm.openSystemSettings, child: Text(l10n.openSettingsAction))],
+                actions: [OutlinedButton(onPressed: vm.openSystemSettings, child: Text(l10n.openSettingsAction))],
               ),
             ),
           if (vm.needsExactAlarms)
@@ -141,7 +141,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 // Lần đầu bật thì nút nằm ở đáy.
                 actions: [
                   if (!widget.firstSetupFlow)
-                    TextButton(onPressed: vm.openExactAlarmSettings, child: Text(l10n.remindersAllowExact)),
+                    OutlinedButton(onPressed: vm.openExactAlarmSettings, child: Text(l10n.remindersAllowExact)),
                 ],
               ),
             ),

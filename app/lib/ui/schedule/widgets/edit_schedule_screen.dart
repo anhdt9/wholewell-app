@@ -225,7 +225,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
           if (vm.isEdit)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: DestructiveButton(label: l10n.scheduleDelete, onPressed: _delete),
+              child: DestructiveTile(label: l10n.scheduleDelete, onPressed: _delete),
             ),
         ],
       ),

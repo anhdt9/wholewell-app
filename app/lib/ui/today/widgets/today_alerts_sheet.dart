@@ -129,9 +129,10 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
       button: true,
       label: l10n.todayAlertsMarkAllReadSemantics,
       excludeSemantics: true,
-      child: TextButton(
+      child: TextButton.icon(
         onPressed: _busy ? null : _markAll,
-        child: Text(l10n.todayAlertsMarkAllRead, textAlign: TextAlign.end),
+        icon: const Icon(Symbols.done_all),
+        label: Text(l10n.todayAlertsMarkAllRead, textAlign: TextAlign.end),
       ),
     );
     final button = Visibility(
@@ -168,7 +169,7 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
     );
   }
 
-  /// Tiêu đề và nút chữ (lề trong 12 mỗi bên) cùng nằm trọn một hàng rộng [width].
+  /// Tiêu đề và nút chữ có biểu tượng (lề trong 12 và 16, biểu tượng 18, cách 8) cùng nằm trọn một hàng rộng [width].
   static bool _fitsOneRow(BuildContext context, double width) {
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
@@ -176,9 +177,10 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
     final direction = Directionality.of(context);
     double measure(String text, TextStyle? style) =>
         measureTextWidth(text, style, scaler: scaler, direction: direction);
+    const buttonChrome = AppSpacing.md + 18 + AppSpacing.sm + AppSpacing.lg;
     return measure(l10n.todayAlertsTitle, t.titleLarge) +
             measure(l10n.todayAlertsMarkAllRead, t.labelLarge) +
-            2 * AppSpacing.md <=
+            buttonChrome <=
         width;
   }
 }

@@ -2181,7 +2181,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get nutrientSourcesLink => 'Nguồn số liệu ›';
+  String get nutrientSourcesLink => 'Nguồn số liệu';
 
   @override
   String get homeTabToday => 'Hôm nay';

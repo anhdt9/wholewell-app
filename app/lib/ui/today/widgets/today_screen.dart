@@ -405,7 +405,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     void openAll() => unawaited(context.pushOnce<void>(AppRoutes.todayDoses));
 
     // Hàng đầu như thẻ Nước uống: biểu tượng tròn 40 dp, hai dòng chữ; chạm mở Lần uống hôm nay (đặc tả
-    // next-dose-card). Đuôi dòng là mũi tên ›, hoặc nút chữ [action] khi lần uống ngoài khung giờ.
+    // next-dose-card). Đuôi dòng là mũi tên ›, hoặc nút [action] khi lần uống ngoài khung giờ.
     Widget header({
       required IconData icon,
       required Color iconColor,
@@ -414,10 +414,8 @@ class _NextDoseCardState extends State<_NextDoseCard> {
       Widget? action,
       Color? textColor,
     }) => ListTile(
-      // Nút chữ có lề trong 12: lề phải 12 thì chữ nút thẳng với mũi tên của thẻ Nước.
-      contentPadding: action == null
-          ? null
-          : const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.md),
+      // Viền nút cách mép thẻ 16 như nút "Đã uống" bên dưới.
+      contentPadding: action == null ? null : const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       leading: TileAvatar(icon: icon, color: iconColor),
       title: title,
       subtitle: body,
@@ -454,9 +452,10 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     final title = l10n.todayNextDoseAt(time);
     final inWindow = phase == ScheduleWindowPhase.inWindow;
     final outsideLabel = phase == ScheduleWindowPhase.early ? l10n.todayTakeEarly : l10n.todayMark;
-    final outsideButton = TextButton(
-      // Lề trong cố định để chữ thẳng cột với mũi tên (nút ở đuôi) và với tên (nút bên dưới) ở mọi cỡ chữ.
-      style: TextButton.styleFrom(
+    // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
+    final outsideButton = OutlinedButton(
+      // Lề trong 12 cố định để ở 360 dp giờ uống còn nằm một dòng cạnh nút.
+      style: OutlinedButton.styleFrom(
         foregroundColor: cs.onSecondaryContainer,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       ),
@@ -474,8 +473,8 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     );
 
     // Thẻ cần thao tác: nền secondaryContainer. Trong khung giờ có nút chính bên dưới; ngoài khung chỉ một dòng danh
-    // sách, nút chữ ở đuôi. Chữ không đủ chỗ cạnh nút (chữ lớn, màn hẹp, tên dài) thì nút xuống dưới, thẳng lề chữ
-    // (ui-dong-bo, Hôm nay).
+    // sách, nút viền ở đuôi. Chữ không đủ chỗ cạnh nút (chữ lớn, màn hẹp, tên dài) thì nút xuống dưới, viền thẳng lề
+    // chữ (ui-dong-bo, Hôm nay).
     return Card.filled(
       margin: EdgeInsets.zero,
       color: cs.secondaryContainer,
@@ -501,9 +500,9 @@ class _NextDoseCardState extends State<_NextDoseCard> {
               else
                 Padding(
                   padding: const EdgeInsetsDirectional.only(
-                    start: tileAvatarTextInset - AppSpacing.md,
+                    start: tileAvatarTextInset,
                     end: AppSpacing.lg,
-                    bottom: AppSpacing.xs,
+                    bottom: AppSpacing.sm,
                   ),
                   child: Align(alignment: AlignmentDirectional.centerStart, child: outsideButton),
                 ),
@@ -526,8 +525,8 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final actionWidth = measureTextWidth(action, t.labelLarge, scaler: scaler, direction: direction);
-    // Trừ lề trái và biểu tượng, khoảng cách 16 của `ListTile`, nút chữ (lề trong 12 mỗi bên), lề phải 12.
-    final room = width - tileAvatarTextInset - AppSpacing.lg - actionWidth - 3 * AppSpacing.md;
+    // Trừ lề trái và biểu tượng, khoảng cách 16 của `ListTile`, nút viền (lề trong 12 mỗi bên), lề phải 16.
+    final room = width - tileAvatarTextInset - 2 * AppSpacing.lg - actionWidth - 2 * AppSpacing.md;
     return measureTextWidth(title, tabularNumberStyle(t.bodyLarge), scaler: scaler, direction: direction) <= room &&
         measureTextLines(names, t.bodyMedium, maxWidth: room, scaler: scaler, direction: direction) <= 2;
   }
@@ -1145,33 +1144,42 @@ class _NutrientRow extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
 
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ResponsiveStatRow(
+          leading: Text(name, style: t.bodyLarge),
+          trailing: Text(
+            valueText,
+            style: tabularNumberStyle(
+              t.bodyMedium?.copyWith(
+                color: overLimit ? ww.scheme.error : cs.onSurfaceVariant,
+                fontWeight: overLimit ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        TwoSegmentProgressBar(
+          foodAmount: foodAndFort,
+          supplementAmount: status.supplementAmount,
+          targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
+          overLimit: overLimit,
+          semanticsLabel: l10n.todayNutrientSemantics(name, valueText),
+        ),
+      ],
+    );
+
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        // Mũi tên ở đuôi, cách mép như `ListTile`: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được").
+        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.md, AppSpacing.xl, AppSpacing.md),
+        child: Row(
           children: [
-            ResponsiveStatRow(
-              leading: Text(name, style: t.bodyLarge),
-              trailing: Text(
-                valueText,
-                style: tabularNumberStyle(
-                  t.bodyMedium?.copyWith(
-                    color: overLimit ? ww.scheme.error : cs.onSurfaceVariant,
-                    fontWeight: overLimit ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            TwoSegmentProgressBar(
-              foodAmount: foodAndFort,
-              supplementAmount: status.supplementAmount,
-              targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
-              overLimit: overLimit,
-              semanticsLabel: l10n.todayNutrientSemantics(name, valueText),
-            ),
+            Expanded(child: content),
+            const SizedBox(width: AppSpacing.sm),
+            Icon(Symbols.chevron_right, color: cs.onSurfaceVariant),
           ],
         ),
       ),

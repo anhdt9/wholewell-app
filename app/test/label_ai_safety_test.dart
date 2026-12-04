@@ -476,7 +476,7 @@ void main() {
           origin: IngredientOrigin.ocr,
         ),
       ]);
-      await tester.tap(find.text('Sửa').first);
+      await tester.tap(find.byTooltip('Sửa').first);
       await tester.pumpAndSettle();
       await pickFromDropdown(tester, find.byType(DsDropdown<String>).first, 'Đường bổ sung');
       expect(find.text('g'), findsWidgets);
@@ -490,7 +490,7 @@ void main() {
     testWidgets('bảng sửa dòng không đóng khi chưa chọn đơn vị; chọn xong thì dòng được xác nhận', (tester) async {
       await pumpConfirm(tester, lines());
 
-      await tester.tap(find.text('Sửa').first);
+      await tester.tap(find.byTooltip('Sửa').first);
       await tester.pumpAndSettle();
       expect(tester.widget<DsDropdown<LabelUnit>>(find.byType(DsDropdown<LabelUnit>)).value, isNull);
       await tester.tap(find.text('Xác nhận'));
@@ -509,7 +509,7 @@ void main() {
     testWidgets('dòng AI chưa khớp: bảng sửa hiện lời nhắc, xác nhận qua bảng thì hết cần kiểm', (tester) async {
       await pumpConfirm(tester, lines());
 
-      await tester.tap(find.text('Sửa').at(2));
+      await tester.tap(find.byTooltip('Sửa').at(2));
       await tester.pumpAndSettle();
       expect(find.textContaining('So số và đơn vị với nhãn rồi bấm Xác nhận.'), findsOneWidget);
       await tester.tap(find.text('Xác nhận'));
@@ -521,7 +521,7 @@ void main() {
     testWidgets('lượng trống thì bảng sửa báo lỗi dưới ô lượng', (tester) async {
       await pumpConfirm(tester, lines());
 
-      await tester.tap(find.text('Sửa').at(1));
+      await tester.tap(find.byTooltip('Sửa').at(1));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Xác nhận'));
       await tester.pumpAndSettle();

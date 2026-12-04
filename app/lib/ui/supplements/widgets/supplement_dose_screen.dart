@@ -379,7 +379,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                   if (vm.isEditing)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.md),
-                      child: DestructiveButton(label: l10n.removeFromDiary, onPressed: _deleteExisting),
+                      child: DestructiveTile(label: l10n.removeFromDiary, onPressed: _deleteExisting),
                     ),
                 ],
               ),

@@ -37,6 +37,7 @@ void main() {
     final appBar = find.byType(AppBar);
     expect(find.descendant(of: appBar, matching: find.text('Hôm nay')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Hôm nay, ')), findsOneWidget);
+    expect(find.descendant(of: appBar, matching: find.byIcon(Symbols.arrow_drop_down)), findsOneWidget);
     await tester.tap(find.byTooltip('Ngày trước'));
     await tester.pumpAndSettle();
     expect(find.descendant(of: appBar, matching: find.text('Hôm qua')), findsOneWidget);

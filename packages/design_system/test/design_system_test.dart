@@ -140,6 +140,37 @@ void main() {
       }
     });
 
+    testWidgets('thẻ cảnh báo, lỗi: nút viền theo chữ của thẻ (chữ và viền)', (tester) async {
+      for (final b in Brightness.values) {
+        for (final tone in [NoticeTone.warning, NoticeTone.error]) {
+          late Color fg;
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: _theme(b),
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) {
+                    fg = noticeColors(context, tone).onContainer;
+                    return NoticeCard(
+                      tone: tone,
+                      message: 'Một câu.',
+                      actions: [OutlinedButton(onPressed: () {}, child: const Text('Mở'))],
+                    );
+                  },
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.renderObject<RenderParagraph>(find.text('Mở')).text.style!.color, fg, reason: '$b $tone');
+          final material = tester.widget<Material>(
+            find.descendant(of: find.byType(OutlinedButton), matching: find.byType(Material)),
+          );
+          expect((material.shape! as OutlinedBorder).side.color, fg, reason: '$b $tone viền');
+        }
+      }
+    });
+
     test('tương phản: màu riêng đạt 4,5:1 trên nền và chữ trên nền tô, ở sáng và tối', () {
       for (final b in Brightness.values) {
         final t = _theme(b);
