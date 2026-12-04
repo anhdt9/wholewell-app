@@ -45,10 +45,15 @@ class _TodayScreenState extends State<TodayScreen> {
   TodayViewModel get _vm => widget.viewModel;
   bool _readFailedShown = false;
 
+  // Vừa cho phép nhắc đúng giờ trong cài đặt của máy rồi quay lại thì thẻ báo mất ngay (đặc tả exact-reminder-notice).
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     _vm.addListener(_onReadState);
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_vm.refreshReminderAccess()));
+    unawaited(_vm.refreshReminderAccess());
   }
 
   @override
@@ -57,12 +62,22 @@ class _TodayScreenState extends State<TodayScreen> {
     if (identical(oldWidget.viewModel, widget.viewModel)) return;
     oldWidget.viewModel.removeListener(_onReadState);
     widget.viewModel.addListener(_onReadState);
+    unawaited(widget.viewModel.refreshReminderAccess());
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _vm.removeListener(_onReadState);
     super.dispose();
+  }
+
+  /// "Để sau" ở thẻ "Nhắc giờ có thể trễ": ẩn thẻ rồi chỉ chỗ xem lại.
+  Future<void> _hideLateReminderNotice() async {
+    final saved = await _vm.hideLateReminderNotice();
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    AppFeedback.showSnack(context, saved ? l10n.todayLateReminderHidden : l10n.saveFailedSnack);
   }
 
   /// Đọc lỗi thì báo một lần (kèm "Thử lại") tới khi đọc được lại.
@@ -179,6 +194,13 @@ class _TodayScreenState extends State<TodayScreen> {
                 if (context.mounted) await router.push<void>(AppRoutes.profile);
               },
               onDismiss: vm.dismissAgeBumpedNotice,
+            ),
+          ),
+        if (vm.showLateReminderNotice)
+          gutter(
+            _LateReminderCard(
+              onAllow: () => unawaited(vm.openExactAlarmSettings()),
+              onLater: () => unawaited(_hideLateReminderNotice()),
             ),
           ),
         if (isToday && vm.todaySchedules.isNotEmpty) gutter(_NextDoseCard(viewModel: vm)),
@@ -1239,6 +1261,29 @@ class _UlBanner extends StatelessWidget {
   }
 }
 
+/// Nhắc giờ có thể trễ vì máy chưa cho đặt báo thức chính xác (đặc tả exact-reminder-notice). Không dùng màu cảnh báo
+/// để không tranh chỗ với thẻ vượt giới hạn an toàn.
+class _LateReminderCard extends StatelessWidget {
+  const _LateReminderCard({required this.onAllow, required this.onLater});
+
+  final VoidCallback onAllow;
+  final VoidCallback onLater;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _ReminderCard(
+      icon: Symbols.schedule,
+      title: l10n.todayLateReminderTitle,
+      body: l10n.todayLateReminderBody,
+      actions: [
+        TextButton(onPressed: onLater, child: Text(l10n.todayLateReminderLater)),
+        TextButton(onPressed: onAllow, child: Text(l10n.remindersAllowExact)),
+      ],
+    );
+  }
+}
+
 /// Thẻ nhắc sao lưu: chưa sao lưu hoặc lâu chưa sao lưu; "Để sau" ẩn 14 ngày.
 class _BackupReminderCard extends StatelessWidget {
   const _BackupReminderCard({required this.daysSince, required this.onBackup, required this.onLater});
@@ -1250,33 +1295,51 @@ class _BackupReminderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
     final days = daysSince;
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            leading: ExcludeSemantics(
-              child: TileAvatar(icon: Symbols.cloud_upload, color: cs.primary),
-            ),
-            title: Text(days == null ? l10n.backupRemindNeverTitle : l10n.backupRemindDaysTitle(days)),
-            subtitle: Text(l10n.backupRemindBody),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.sm, 0, AppSpacing.sm, AppSpacing.xs),
-            child: OverflowBar(
-              alignment: MainAxisAlignment.end,
-              overflowAlignment: OverflowBarAlignment.end,
-              children: [
-                TextButton(onPressed: onLater, child: Text(l10n.backupRemindLater)),
-                TextButton(onPressed: onBackup, child: Text(l10n.backupRemindAction)),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return _ReminderCard(
+      icon: Symbols.cloud_upload,
+      title: days == null ? l10n.backupRemindNeverTitle : l10n.backupRemindDaysTitle(days),
+      body: l10n.backupRemindBody,
+      actions: [
+        TextButton(onPressed: onLater, child: Text(l10n.backupRemindLater)),
+        TextButton(onPressed: onBackup, child: Text(l10n.backupRemindAction)),
+      ],
     );
   }
+}
+
+/// Thẻ viền nhắc một việc nên làm: biểu tượng tròn, tiêu đề, nội dung, các nút chữ canh phải (không đủ chỗ trên một
+/// hàng thì xếp dọc).
+class _ReminderCard extends StatelessWidget {
+  const _ReminderCard({required this.icon, required this.title, required this.body, required this.actions});
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Card.outlined(
+    margin: EdgeInsets.zero,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          leading: ExcludeSemantics(
+            child: TileAvatar(icon: icon, color: Theme.of(context).colorScheme.primary),
+          ),
+          title: Text(title),
+          subtitle: Text(body),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.sm, 0, AppSpacing.sm, AppSpacing.xs),
+          child: OverflowBar(
+            alignment: MainAxisAlignment.end,
+            overflowAlignment: OverflowBarAlignment.end,
+            children: actions,
+          ),
+        ),
+      ],
+    ),
+  );
 }

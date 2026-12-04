@@ -9,11 +9,12 @@ import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/me/widgets/display_settings_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 
+import '../../../../testing/fakes/fake_schedule_repositories.dart';
 import '../../../../testing/fakes/fake_settings_repository.dart';
 import '../../../helpers/pump_app.dart';
 
 MeViewModel _vm(FakeSettingsRepository repo) {
-  final vm = MeViewModel(settings: repo);
+  final vm = MeViewModel(settings: repo, schedules: FakeScheduleRepository(), notifications: FakeNotificationService());
   addTearDown(vm.dispose);
   return vm;
 }

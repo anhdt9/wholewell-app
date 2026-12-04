@@ -25,8 +25,10 @@ import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
+import '../../../data/services/notification_service.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
 import '../../../domain/ul_seen.dart';
+import '../../../domain/use_cases/late_reminder_use_case.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../schedule/view_models/scheduled_dose_actions.dart';
 
@@ -46,6 +48,7 @@ class TodayViewModel extends ChangeNotifier {
     required SupplementRepository supplements,
     required SupplementDoseRepository doses,
     required BackupRepository backup,
+    required NotificationService notifications,
     required this.pack,
     FoodDataCoverage foodDataCoverage = FoodDataCoverage.none,
   }) : _viewedDay = viewedDay,
@@ -56,6 +59,7 @@ class TodayViewModel extends ChangeNotifier {
        _backup = backup,
        _reports = DailyReportUseCase(pack),
        _safety = ScheduleSafetyUseCase(pack),
+       _lateReminder = LateReminderUseCase(notifications: notifications, settings: settings),
        actions = ScheduledDoseActions(doses: doses, journalDay: journalDay) {
     _settings = settings.watch(_onSettings);
     _catalog = supplements.watchCatalog(notifyListeners);
@@ -85,6 +89,7 @@ class TodayViewModel extends ChangeNotifier {
   final BackupRepository _backup;
   final DailyReportUseCase _reports;
   final ScheduleSafetyUseCase _safety;
+  final LateReminderUseCase _lateReminder;
 
   /// Ghi lần uống theo lịch từ thẻ lần uống kế tiếp, và hoàn tác.
   final ScheduledDoseActions actions;
@@ -170,6 +175,38 @@ class TodayViewModel extends ChangeNotifier {
 
   /// "Để sau": ẩn thẻ 14 ngày.
   Future<void> snoozeBackupReminder() => _settingsRepo.snoozeBackupReminder(clock.now().add(backupRemindAfter));
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Nhắc giờ có thể trễ (đặc tả exact-reminder-notice)
+
+  /// Chưa đọc xong quyền thì coi là không trễ, để không nháy thẻ.
+  bool _deviceMayDelay = false;
+
+  /// Thẻ "Nhắc giờ có thể trễ": đủ điều kiện (chỉ khi xem hôm nay, vì [todaySchedules] rỗng ở ngày khác) và chưa bấm
+  /// "Để sau".
+  bool get showLateReminderNotice =>
+      _settings.loaded &&
+      !_s.uiState.containsKey(UiStateKeys.lateReminderNoticeHidden) &&
+      LateReminderUseCase.mayBeLate(
+        enabled: _s.notificationConsent != null,
+        hasScheduleToday: todaySchedules.isNotEmpty,
+        deviceMayDelay: _deviceMayDelay,
+      );
+
+  /// Đọc lại quyền của máy (mở màn, quay lại app).
+  Future<void> refreshReminderAccess() async {
+    final mayDelay = await _lateReminder.readDeviceMayDelay();
+    if (_disposed || mayDelay == _deviceMayDelay) return;
+    _deviceMayDelay = mayDelay;
+    notifyListeners();
+  }
+
+  /// "Cho phép nhắc đúng giờ": mở cài đặt của máy; quay lại app thì màn đọc lại quyền.
+  Future<void> openExactAlarmSettings() => _lateReminder.openExactAlarmSettings();
+
+  /// "Để sau": ẩn hẳn thẻ. false khi không ghi được.
+  Future<bool> hideLateReminderNotice() async =>
+      await _settingsRepo.setLateReminderNoticeHidden(hidden: true) is Ok<void>;
 
   /// Cài đặt đổi: báo cáo chỉ tính lại khi hồ sơ đổi; trạng thái giao diện, lịch hay danh mục bổ sung đổi thì không
   /// (vd. mở Chi tiết chất ghi "đã xem cờ vượt") (rà soát 03/12, H4).

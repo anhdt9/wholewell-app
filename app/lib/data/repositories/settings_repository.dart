@@ -59,6 +59,7 @@ Future<SettingsData> loadSettings(JournalRepository journal, void _) async {
     UiStateKeys.lastFileBackupAt,
     UiStateKeys.lastDriveBackupAt,
     UiStateKeys.backupReminderSnoozedUntil,
+    UiStateKeys.lateReminderNoticeHidden,
   ];
   final (profile, hide, consentProfile, dayTimes, health, notifications, drive, ageBumped, ui) = await (
     journal.loadProfile(),
@@ -118,6 +119,10 @@ abstract interface class SettingsRepository {
 
   /// "Để sau" ở thẻ nhắc sao lưu: ẩn nhắc tới [until].
   Future<Result<void>> snoozeBackupReminder(DateTime until);
+
+  /// Ẩn thẻ "Nhắc giờ có thể trễ" ([hidden] true, nút "Để sau") hay bỏ ghi nhớ đó. Đang đúng như yêu cầu thì không
+  /// ghi.
+  Future<Result<void>> setLateReminderNoticeHidden({required bool hidden});
 
   /// Ghi đã đọc các chất vượt giới hạn [nutrientIds] (id theo cờ) trong ngày của [at]; bỏ qua khi không phải hôm
   /// nay (đặc tả alerts-improve-1, mục D).
@@ -192,6 +197,16 @@ class CachedSettingsRepository implements SettingsRepository {
     _db,
     (j) => j.setUiState(UiStateKeys.backupReminderSnoozedUntil, '${until.toUtc().millisecondsSinceEpoch}'),
   );
+
+  @override
+  Future<Result<void>> setLateReminderNoticeHidden({required bool hidden}) => writeJournal(_db, (j) async {
+    // Được gọi mỗi lần đọc quyền: chỉ ghi khi đổi, để không làm mới cache vô ích.
+    final current = await j.getUiState(UiStateKeys.lateReminderNoticeHidden);
+    if (hidden == (current != null)) return;
+    await (hidden
+        ? j.setUiState(UiStateKeys.lateReminderNoticeHidden, '1')
+        : j.deleteUiState(UiStateKeys.lateReminderNoticeHidden));
+  });
 
   @override
   Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds) =>

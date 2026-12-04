@@ -96,6 +96,22 @@
   "@backupRemindAction": {
     "description": "Thẻ nhắc sao lưu: nút mở màn Sao lưu và khôi phục."
   },
+  "todayLateReminderTitle": "Nhắc giờ có thể trễ",
+  "@todayLateReminderTitle": {
+    "description": "Thẻ ở Hôm nay khi máy chưa cho đặt báo thức chính xác: tiêu đề."
+  },
+  "todayLateReminderBody": "Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ.",
+  "@todayLateReminderBody": {
+    "description": "Thẻ Nhắc giờ có thể trễ: nội dung."
+  },
+  "todayLateReminderLater": "Để sau",
+  "@todayLateReminderLater": {
+    "description": "Thẻ Nhắc giờ có thể trễ: nút ẩn hẳn thẻ."
+  },
+  "todayLateReminderHidden": "Đã ẩn. Cần thì vào Tôi, mục Nhắc giờ.",
+  "@todayLateReminderHidden": {
+    "description": "Thông báo ngắn sau khi bấm Để sau ở thẻ Nhắc giờ có thể trễ."
+  },
   "meBackupNone": "Chưa sao lưu",
   "@meBackupNone": {
     "description": "Tab Tôi: chưa sao lưu lần nào (cả tệp và Google Drive)."
@@ -221,6 +237,10 @@
   "meRemindersOff": "Chưa bật",
   "@meRemindersOff": {
     "description": "Tab Tôi: nhắc giờ chưa bật."
+  },
+  "meRemindersMayBeLate": "Đang bật · có thể trễ",
+  "@meRemindersMayBeLate": {
+    "description": "Tab Tôi: nhắc giờ đã bật nhưng máy chưa cho nhắc đúng giờ, hôm nay có lịch uống."
   },
   "meDisplay": "Hiển thị",
   "@meDisplay": {
@@ -2707,7 +2727,7 @@
   },
   "remindersAllowExact": "Cho phép nhắc đúng giờ",
   "@remindersAllowExact": {
-    "description": "Nhắc giờ: nút mở cài đặt cho phép báo thức chính xác."
+    "description": "Màn Nhắc giờ và thẻ Nhắc giờ có thể trễ: nút mở cài đặt cho phép báo thức chính xác."
   },
   "privacyConsentsHeader": "Đồng ý đã cho",
   "@privacyConsentsHeader": {

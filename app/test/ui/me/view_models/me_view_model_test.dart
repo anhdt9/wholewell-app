@@ -1,12 +1,25 @@
 // MeViewModel (PR 6.1): mẫu ViewModel + Command đầu tiên, test bằng bản giả repository.
 import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/data/services/notification_service.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 
+import '../../../../testing/fakes/fake_schedule_repositories.dart';
 import '../../../../testing/fakes/fake_settings_repository.dart';
+
+MeViewModel _vm(
+  FakeSettingsRepository repo, {
+  FakeScheduleRepository? schedules,
+  FakeNotificationService? notifications,
+}) => MeViewModel(
+  settings: repo,
+  schedules: schedules ?? FakeScheduleRepository(),
+  notifications: notifications ?? FakeNotificationService(),
+);
 
 void main() {
   const profile = Profile(
@@ -28,7 +41,7 @@ void main() {
         uiState: {UiStateKeys.lastFileBackupAt: '${at.millisecondsSinceEpoch}'},
       ),
     );
-    final vm = MeViewModel(settings: repo);
+    final vm = _vm(repo);
     addTearDown(vm.dispose);
     expect(repo.watchers, 0);
     expect(vm.profile, isNull);
@@ -45,7 +58,7 @@ void main() {
   });
 
   test('chưa có dữ liệu: hiện số calo, thẻ Bạn có biết bật, chưa bật nhắc giờ, chưa sao lưu', () {
-    final vm = MeViewModel(settings: FakeSettingsRepository())..activate();
+    final vm = _vm(FakeSettingsRepository())..activate();
     addTearDown(vm.dispose);
     expect(vm.hideCalories, isFalse);
     expect(vm.showTipCard, isTrue);
@@ -55,7 +68,7 @@ void main() {
 
   test('Command ghi: thành công thì dữ liệu mới báo về; lỗi thì trả StorageException, dữ liệu giữ nguyên', () async {
     final repo = FakeSettingsRepository();
-    final vm = MeViewModel(settings: repo)..activate();
+    final vm = _vm(repo)..activate();
     addTearDown(vm.dispose);
     var notified = 0;
     vm.addListener(() => notified++);
@@ -74,9 +87,29 @@ void main() {
 
   test('dispose thôi nghe repository', () {
     final repo = FakeSettingsRepository();
-    MeViewModel(settings: repo)
+    _vm(repo)
       ..activate()
       ..dispose();
     expect(repo.watchers, 0);
+  });
+
+  test('nhắc giờ có thể trễ theo lịch của hôm nay; sang ngày mới thì đọc lịch của ngày mới', () async {
+    final repo = FakeSettingsRepository(
+      SettingsData(notificationConsent: HealthConsentStatus('notif-1', DateTime.utc(2026, 12))),
+    );
+    final schedules = FakeScheduleRepository()
+      ..setDay('2026-12-06', (schedules: const [Schedule(1, 4, 420, 1, '2026-12-06', null)], occurrences: const []));
+    final vm = _vm(repo, schedules: schedules, notifications: FakeNotificationService(exactAlarmsGranted: false));
+    addTearDown(vm.dispose);
+
+    // Hôm nay chưa có lịch.
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 23, 59)), () async {
+      vm.activate();
+      await vm.refreshReminderAccess();
+    });
+    expect(vm.remindersMayBeLate, isFalse);
+
+    await withClock(Clock.fixed(DateTime(2026, 12, 6, 0, 1)), vm.refreshReminderAccess);
+    expect(vm.remindersMayBeLate, isTrue);
   });
 }

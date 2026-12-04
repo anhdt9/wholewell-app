@@ -703,7 +703,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Sửa: màn Nhắc giờ có thẻ cảnh báo và nút "Cho phép nhắc đúng giờ" mở màn cài đặt của app; lần đầu bật (từ Đặt lịch) thì ở lại xin luôn, có "Để sau"; được cấp thì phần Android nhận `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` và đặt lại chuông đúng giờ ngay. Không dùng `USE_EXACT_ALARM` (chỉ dành cho app báo thức, app lịch).
     - Kiểm trên máy ảo Android 15 sau sửa: cấp quyền (bằng `appops`) thì chuông được đặt lại đúng giờ (`window=0`); app đã tắt, chuông 21:14 đánh thức app lúc 21:14:00. Chưa nhìn thông báo hiện lên vì không cấp quyền thông báo trên máy ảo.
     - Test: app 630 đạt, 7 bỏ qua trên máy dev; test Kotlin của app đạt; `flutter analyze` sạch.
-    - S24: chưa cài bản này.
+    - S24: đã có trong bản cài của mục 104.
 
 104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): [đặc tả](specs/notification-log-dose.md) đã duyệt 04/12/2026 (cả 4 đề xuất); [thiết kế UX](design/notification-log-dose.md) đã duyệt 04/12/2026 (gồm bỏ chữ "WholeWell" lặp trên thông báo). Xây trên nhánh của PR #143 vì cùng sửa phần nhắc giờ; gộp #143 trước.
     - Android 12 trở lên: nút phát tới `ReminderReceiver` và đòi mở khóa máy; app đang chạy thì app ghi, app đã đóng thì engine Flutter không giao diện chạy `reminderLogMain` ([ADR 0016](adr/0016-ghi-nen-tu-thong-bao.md)). Quá 8 giây, lỗi hoặc có sản phẩm chỉ còn hộp hết hạn: không ghi, thay bằng thông báo mời mở app. Android 9 tới 11 giữ cách mở app.
@@ -715,6 +715,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Lỗi tìm được khi thử, đã sửa: ghi từ thông báo đánh dấu luôn chất mới vượt giới hạn là đã đọc dù chưa hiện bảng phản hồi nào, nên chuông không có số và thẻ vượt giới hạn mất ở Hôm nay. Đường ghi từ thông báo nay gọi `recordScheduledDoses(feedbackShown: false)`; test bắt được lỗi trước khi sửa. Sửa thêm một test cũ trượt khi chạy trước 08:00 do nay thông báo không mang ngày được tính theo giờ nhắc. Chạy lại lúc 00:09 ngày 05/12: app 650 đạt, 7 bỏ qua.
     - Thử bản đã sửa trên S24 ngày 05/12 (build từ commit 60b34d6, lịch thử 00:26 gồm 2 gói để magie vượt giới hạn): tiến trình app đã tắt hẳn, bấm "Đã uống" thì thông báo đóng sau chưa tới 1 giây; mở app bằng biểu tượng thấy chuông có số 1 và thẻ magie vượt giới hạn ở Hôm nay.
     - Máy đang khóa (cùng bản, thông báo 00:28): bấm "Đã uống" thì máy đòi vẽ hình mở khóa; hủy thì không ghi, app không chạy, thông báo còn nguyên. Còn chờ chủ dự án thử: mở khóa xong thì lần uống được ghi.
+
+105. **Báo khi nhắc giờ có thể trễ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/bao-nhac-co-the-tre`): [đặc tả](specs/exact-reminder-notice.md) và [thiết kế UX](design/exact-reminder-notice.md) đã duyệt 05/12/2026. Đã code, PR chờ duyệt.
+    - Thẻ "Nhắc giờ có thể trễ" ở Hôm nay, ngay trên thẻ lần uống kế tiếp, và dòng phụ "Đang bật · có thể trễ" ở tab Tôi. Điều kiện nằm trong `LateReminderUseCase`; đọc lại quyền khi mở màn và khi quay lại app.
+    - "Để sau" ghi khóa mới `late_reminder_notice_hidden` trong `ui_state`; thấy quyền đã được cấp thì xóa. Không thêm mã Android, không đổi lược đồ.
+    - Ngày 05/12/2026: app 662 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa thử trên máy thật.
 
 ## Để sau MVP (giai đoạn 2)
 

@@ -97,6 +97,21 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
+  Future<Result<void>> setLateReminderNoticeHidden({required bool hidden}) async {
+    if (hidden == _data.uiState.containsKey(UiStateKeys.lateReminderNoticeHidden)) return const Result.ok(null);
+    return _write(() {
+      writes.add('lateReminderNotice:${hidden ? 'hide' : 'show'}');
+      final ui = {..._data.uiState};
+      if (hidden) {
+        ui[UiStateKeys.lateReminderNoticeHidden] = '1';
+      } else {
+        ui.remove(UiStateKeys.lateReminderNoticeHidden);
+      }
+      data = _copy(uiState: ui);
+    });
+  }
+
+  @override
   Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds) async => _write(() {
     final day = dayKey(at);
     if (day != dayKey(clock.now())) return;

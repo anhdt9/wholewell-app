@@ -223,6 +223,30 @@ abstract class AppLocalizations {
   /// **'Sao lưu'**
   String get backupRemindAction;
 
+  /// Thẻ ở Hôm nay khi máy chưa cho đặt báo thức chính xác: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc giờ có thể trễ'**
+  String get todayLateReminderTitle;
+
+  /// Thẻ Nhắc giờ có thể trễ: nội dung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ.'**
+  String get todayLateReminderBody;
+
+  /// Thẻ Nhắc giờ có thể trễ: nút ẩn hẳn thẻ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get todayLateReminderLater;
+
+  /// Thông báo ngắn sau khi bấm Để sau ở thẻ Nhắc giờ có thể trễ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ẩn. Cần thì vào Tôi, mục Nhắc giờ.'**
+  String get todayLateReminderHidden;
+
   /// Tab Tôi: chưa sao lưu lần nào (cả tệp và Google Drive).
   ///
   /// In vi, this message translates to:
@@ -354,6 +378,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa bật'**
   String get meRemindersOff;
+
+  /// Tab Tôi: nhắc giờ đã bật nhưng máy chưa cho nhắc đúng giờ, hôm nay có lịch uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật · có thể trễ'**
+  String get meRemindersMayBeLate;
 
   /// Tab Tôi: mục và tiêu đề màn Hiển thị.
   ///
@@ -3391,7 +3421,7 @@ abstract class AppLocalizations {
   /// **'Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ, có khi tới lúc mở app mới hiện.'**
   String get remindersInexact;
 
-  /// Nhắc giờ: nút mở cài đặt cho phép báo thức chính xác.
+  /// Màn Nhắc giờ và thẻ Nhắc giờ có thể trễ: nút mở cài đặt cho phép báo thức chính xác.
   ///
   /// In vi, this message translates to:
   /// **'Cho phép nhắc đúng giờ'**

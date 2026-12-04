@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,10 +23,20 @@ class MeScreen extends StatefulWidget {
 }
 
 class _MeScreenState extends State<MeScreen> {
+  // Quay lại từ cài đặt của máy thì đọc lại quyền cho dòng "Nhắc giờ" (đặc tả exact-reminder-notice).
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     widget.viewModel.activate();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(widget.viewModel.refreshReminderAccess()));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   static String _mealSummary(AppLocalizations l10n, DayTimesSettings s) {
@@ -80,7 +92,11 @@ class _MeScreenState extends State<MeScreen> {
             _MeRow(
               icon: Symbols.notifications,
               title: l10n.meReminders,
-              subtitle: vm.notificationsEnabled ? l10n.meRemindersOn : l10n.meRemindersOff,
+              subtitle: !vm.notificationsEnabled
+                  ? l10n.meRemindersOff
+                  : vm.remindersMayBeLate
+                  ? l10n.meRemindersMayBeLate
+                  : l10n.meRemindersOn,
               onTap: () => push(AppRoutes.reminders),
             ),
             _MeRow(
