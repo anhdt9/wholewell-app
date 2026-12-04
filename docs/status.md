@@ -705,7 +705,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Test: app 630 đạt, 7 bỏ qua trên máy dev; test Kotlin của app đạt; `flutter analyze` sạch.
     - S24: chưa cài bản này.
 
-104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): [đặc tả](specs/notification-log-dose.md) đã duyệt 04/12/2026 (cả 4 đề xuất); [thiết kế UX](design/notification-log-dose.md) nháp, chờ duyệt (gồm bỏ chữ "WholeWell" lặp trên thông báo, góp ý 04/12/2026); chưa code. Code sau khi PR #143 gộp vì cùng sửa phần nhắc giờ. Khi thiết kế phát hiện lỗi có sẵn, sẽ sửa cùng việc này: bấm "Đã uống" sau nửa đêm thì bảng "Đến giờ uống" ghi vào lần của tối nay thay vì tối qua (test tạm xác nhận).
+104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): [đặc tả](specs/notification-log-dose.md) đã duyệt 04/12/2026 (cả 4 đề xuất); [thiết kế UX](design/notification-log-dose.md) đã duyệt 04/12/2026 (gồm bỏ chữ "WholeWell" lặp trên thông báo); đang code, xây trên nhánh của PR #143 vì cùng sửa phần nhắc giờ. Khi thiết kế phát hiện lỗi có sẵn, sẽ sửa cùng việc này: bấm "Đã uống" sau nửa đêm thì bảng "Đến giờ uống" ghi vào lần của tối nay thay vì tối qua (test tạm xác nhận).
 
 ## Để sau MVP (giai đoạn 2)
 

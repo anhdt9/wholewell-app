@@ -1,6 +1,6 @@
 # Thiết kế UX: "Đã uống" trên thông báo ghi ngay, không mở app
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/notification-log-dose.md](../specs/notification-log-dose.md)
 
 Thay đường "Đã uống" → bảng "Đến giờ uống" trong [thiết kế lịch uống](schedule-reminders.md), và bỏ chữ "WholeWell" bị lặp trên thông báo (chủ dự án góp ý 04/12/2026). Không thêm màn trong app; chữ trong app chỉ đổi dòng ví dụ ở màn Nhắc giờ.
