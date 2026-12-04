@@ -38,6 +38,39 @@ void main() {
       expect(decoded.plainSqliteBytes, plain);
     });
 
+    test(
+      'mã khôi phục gõ chữ thường, thiếu hoặc đổi dấu gạch vẫn mở được; mật khẩu tự đặt vẫn phân biệt hoa thường',
+      () async {
+        final key = BackupCodec.generateRecoveryKey();
+        final plain = Uint8List.fromList([1, 2, 3, 4, 5, 6, 7, 8]);
+        Future<Uint8List> backupWith(String secret) => BackupCodec.encryptSnapshot(
+          plainSqliteBytes: Uint8List.fromList(plain),
+          schemaVersion: currentSchemaVersion,
+          secret: secret,
+          memoryKiB: 256,
+          iterations: 1,
+        );
+
+        final encrypted = await backupWith(key);
+        for (final typed in [
+          key.toLowerCase(),
+          key.replaceAll('-', ''),
+          key.replaceAll('-', ' '),
+          key.replaceAll('-', '–'),
+        ]) {
+          final decoded = await BackupCodec.decryptSnapshot(backupBytes: encrypted, secret: typed);
+          expect(decoded.plainSqliteBytes, plain);
+        }
+
+        final byPassword = await backupWith('MatKhau-Rieng-2026');
+        await expectLater(
+          BackupCodec.decryptSnapshot(backupBytes: byPassword, secret: 'matkhau-rieng-2026'),
+          throwsA(isA<BackupWrongSecretException>()),
+        );
+        expect(BackupCodec.canonicalRecoveryKey('MatKhau-Rieng-2026'), isNull);
+      },
+    );
+
     test('sai mật khẩu ném BackupWrongSecretException', () async {
       final plain = Uint8List.fromList([1, 2, 3, 4, 5, 6, 7, 8]);
       final encrypted = await BackupCodec.encryptSnapshot(

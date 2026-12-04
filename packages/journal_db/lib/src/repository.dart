@@ -127,7 +127,14 @@ abstract interface class JournalRepository {
   Future<int> addBox(int productId, double remaining, {String? expiryMonth});
   Future<List<StockBox>> boxesOf(int productId);
   Future<void> updateBox(int boxId, {required double remaining, String? expiryMonth});
-  Future<void> deleteBox(int boxId);
+
+  /// Xóa ngay một hộp cùng các dòng trừ kho trỏ tới nó và trả bản để [restoreBox] làm lại; null khi hộp không còn.
+  Future<DeletedBox?> deleteBox(int boxId);
+
+  /// Hoàn tác [deleteBox] trong một giao dịch, trả mã hộp (mã cũ khi còn trống). Số còn lại và hạn dùng như lúc xóa;
+  /// dòng trừ kho gắn lại cho lần uống còn trong nhật ký. `StateError` khi bản này đã khôi phục rồi; `ArgumentError`
+  /// khi không phải bản của kho này.
+  Future<int> restoreBox(DeletedBox deleted);
 
   Future<int> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom});
   Future<ScheduleChange> updateSchedule(int id, {int? timeOfDay, double? servings, required String today});
@@ -960,10 +967,57 @@ class InMemoryJournalRepository implements JournalRepository {
   }
 
   @override
-  Future<void> deleteBox(int boxId) async {
-    _boxes.removeWhere((b) => b.id == boxId);
+  Future<DeletedBox?> deleteBox(int boxId) async {
+    final box = _take<StockBox>(_boxes, (b) => b.id == boxId);
+    if (box == null) return null;
+    final links = <(int, BoxDeduction)>[];
+    for (var i = 0; i < _doses.length; i++) {
+      final d = _doses[i];
+      final hits = [
+        for (final x in d.deductions)
+          if (x.boxId == boxId) x,
+      ];
+      if (hits.isEmpty) continue;
+      links.addAll([for (final x in hits) (d.id, x)]);
+      _doses[i] = _withDeductions(d, [
+        for (final x in d.deductions)
+          if (x.boxId != boxId) x,
+      ]);
+    }
     _changed(JournalWrites.deleteBox);
+    return _MemoryDeletedBox(this, box, links);
   }
+
+  @override
+  Future<int> restoreBox(DeletedBox deleted) async {
+    if (deleted is! _MemoryDeletedBox || !identical(deleted.owner, this)) {
+      throw ArgumentError.value(deleted, 'deleted', 'Không phải bản xóa của kho này');
+    }
+    if (deleted.restored) throw StateError('Hộp này đã khôi phục');
+    deleted.restored = true;
+    // Bộ đếm mã chỉ tăng nên mã cũ còn trống; chèn đúng thứ tự mã như bản CSDL.
+    final at = _boxes.indexWhere((b) => b.id > deleted.id);
+    _boxes.insert(at < 0 ? _boxes.length : at, deleted.box);
+    for (final (doseId, x) in deleted.links) {
+      final i = _doses.indexWhere((d) => d.id == doseId);
+      if (i >= 0) _doses[i] = _withDeductions(_doses[i], [..._doses[i].deductions, x]);
+    }
+    _changed(JournalWrites.deleteBox);
+    return deleted.id;
+  }
+
+  static DoseEntry _withDeductions(DoseEntry d, List<BoxDeduction> deductions) => DoseEntry(
+    id: d.id,
+    at: d.at,
+    day: d.day,
+    productId: d.productId,
+    name: d.name,
+    kind: d.kind,
+    servings: d.servings,
+    packVersion: d.packVersion,
+    lines: d.lines,
+    deductions: List.unmodifiable(deductions),
+  );
 
   /// Trừ kho theo [planStockDeduction] (quy tắc dùng chung); null khi cần hỏi về hộp hết hạn (không trừ gì).
   ({List<BoxDeduction> deductions, double shortfall})? _planDeduction(
@@ -1402,6 +1456,19 @@ class InMemoryJournalRepository implements JournalRepository {
 }
 
 /// Mục đã xóa của bản bộ nhớ: giữ nguyên bản ghi và lần theo lịch đã gắn.
+/// Hộp đã xóa của bản bộ nhớ: hộp và dòng trừ kho của từng lần uống.
+final class _MemoryDeletedBox implements DeletedBox {
+  _MemoryDeletedBox(this.owner, this.box, this.links);
+
+  final InMemoryJournalRepository owner;
+  final StockBox box;
+  final List<(int, BoxDeduction)> links;
+  bool restored = false;
+
+  @override
+  int get id => box.id;
+}
+
 final class _MemoryDeletedEntry implements DeletedEntry {
   _MemoryDeletedEntry(this.owner, this.kind, this.id, this.entry, this.occurrence);
 
