@@ -28,8 +28,21 @@ Trạng thái: Đã duyệt (03/12/2026: chủ dự án yêu cầu "làm full lu
 | C9 | "Uống sớm?" thành **bảng đáy hai lựa chọn** | Hộp thoại hai nút |
 | C10 | Nhãn nút ngắn, **không xuống dòng kể cả chữ 200%** | Có nút xuống dòng |
 | C11 | Biểu tượng Material Symbols (gói `material_symbols_icons`, Apache-2.0) | Lucide |
+| C12 | Chỗ bấm được trong thân màn **nhìn ra là bấm được**: có biểu tượng, viền hoặc mũi tên (chủ dự án duyệt 05/12/2026, mục "Nhận ra chỗ bấm được") | Nhiều chỗ chỉ có chữ |
 
 ## Chuẩn chung
+
+### Nhận ra chỗ bấm được (05/12/2026)
+
+Trong thân màn, bảng đáy và thẻ, thứ bấm được không được trông như chữ thường:
+
+- Nút chữ đứng riêng hay cạnh nội dung luôn có biểu tượng đầu nút.
+- Nút trong thẻ lưu ý **cảnh báo, lỗi** (chữ nút theo chữ của thẻ) và nút trên thẻ tô đứng thay mũi tên (thẻ lần uống kế tiếp) là nút viền.
+- Xóa, rút đồng ý ở cuối trang là dòng danh sách màu lỗi có biểu tượng, không mũi tên (mở hộp thoại hoặc làm ngay).
+- Dòng danh sách mở màn khác có ▸; dòng ghi ngay khi chạm có ⊕ đầu dòng.
+- Màu chính chỉ dùng cho thứ bấm được: đường dẫn chỉ đọc dùng màu chữ thường.
+
+Giữ nút chữ như M3: hộp thoại, "Lưu" trên thanh, nút phụ dưới nút chính (ghim đáy, bảng đáy, trạng thái lỗi), thẻ thông tin ("Để sau", "Đã hiểu"…), "Ngắt kết nối" trong thẻ Google Drive, "Hoàn tác" trên thông báo nhỏ.
 
 ### Khung màn
 
@@ -91,7 +104,7 @@ Một hạt màu cho cả sáng và tối (`ColorScheme.fromSeed`). Màu riêng 
 
 | Thành phần | Quy tắc |
 |---|---|
-| Nút | Mỗi màn tối đa một `FilledButton` (việc chính). Phụ: `FilledButton.tonal`. Bậc ba: `TextButton`. `OutlinedButton` chỉ khi không cạnh thẻ chọn. Xóa: `TextButton` màu lỗi, cuối trang. Nhãn 1–3 từ, **một dòng** kể cả chữ 200% ở 360 dp; không vừa thì viết ngắn hơn hoặc đổi thành dòng chạm được |
+| Nút | Mỗi màn tối đa một `FilledButton` (việc chính). Phụ: `FilledButton.tonal`. Bậc ba: `TextButton` kèm biểu tượng đầu nút (trừ chỗ giữ nút chữ ở "Nhận ra chỗ bấm được"). `OutlinedButton` chỉ khi không cạnh thẻ chọn, gồm nút trong thẻ cảnh báo, lỗi. Xóa: dòng danh sách màu lỗi có biểu tượng, cuối trang. Nhãn 1–3 từ, **một dòng** kể cả chữ 200% ở 360 dp; không vừa thì viết ngắn hơn hoặc đổi thành dòng chạm được |
 | Ô nhập | `OutlinedTextField`, nhãn ngắn một dòng, đơn vị ở đuôi (`suffixText`), giải thích ở `helperText`, lỗi ở `errorText` kèm biểu tượng. Bỏ dấu "*"; ô tùy chọn ghi "(tùy chọn)" trong nhãn |
 | Ô tìm | `SearchBar` dưới app bar; chạm mở màn tìm (K7) |
 | Danh sách thả | `DropdownMenu` (thay `DropdownButtonFormField`) |
@@ -232,13 +245,13 @@ flowchart LR
 
 ## Wireframe
 
-Ký hiệu: `[Nút]` Filled; `(Nút)` tonal; `‹Nút›` chữ; `┌┐` thẻ viền; `╔╗` thẻ tô; `▸` dòng chạm được.
+Ký hiệu: `[Nút]` Filled; `(Nút)` tonal; `{Nút}` viền; `‹Nút›` chữ (biểu tượng ghi trước chữ là biểu tượng đầu nút); `┌┐` thẻ viền; `╔╗` thẻ tô; `▸` dòng chạm được; `⊕` chạm là ghi ngay.
 
 ### Hôm nay
 
 ```
 ┌────────────────────────────────────┐
-│ ‹       Hôm nay, 3/12       ›  🔔¹ │ thanh ngày
+│ ‹      Hôm nay, 3/12 ▾      ›  🔔¹ │ thanh ngày; ▾: chạm mở chọn ngày
 ├────────────────────────────────────┤
 │ ┌ ⚠ Vượt giới hạn an toàn ───────┐ │ NoticeCard cảnh báo
 │ │ Magie                   600 mg │ │
@@ -269,11 +282,11 @@ Ký hiệu: `[Nút]` Filled; `(Nút)` tonal; `‹Nút›` chữ; `┌┐` thẻ 
 │ Vitamin và khoáng chất             │ titleSmall
 │ [✓Tất cả] [Có bổ sung] [Dưới mức…] │ FilterChip, cuộn ngang
 │ ● Thực phẩm  ● Bổ sung             │
-│ Vitamin A        1331/900 µg · 148%│ ▸ danh sách trải ngang
-│ ▮▮▮▮▮▮▮▯▯▯▯▯▯▯▯▯│▯▯▯              │
-│ Vitamin C          252/90 mg · 280%│
+│ Vitamin A     1331/900 µg · 148% ▸ │ danh sách trải ngang
+│ ▮▮▮▮▮▮▮▯▯▯▯▯▯▯▯▯│▯▯▯              │ ▸ giữa dòng, mở Chi tiết chất
+│ Vitamin C       252/90 mg · 280% ▸ │
 │ …                                  │
-│ Chất xơ (ước tính)  25,1/38 g · 66%│
+│ Chất xơ (ước tính) 25,1/38 g · 66% ▸│
 │ ┌ Bạn có biết ───────────────────┐ │
 │ │ …            ‹Xem nguồn› ‹Ẩn›  │ │
 │ └────────────────────────────────┘ │
@@ -287,15 +300,15 @@ Ký hiệu: `[Nút]` Filled; `(Nút)` tonal; `‹Nút›` chữ; `┌┐` thẻ 
 └────────────────────────────────────┘
 ```
 
-Thẻ lần uống kế tiếp ngoài khung giờ (chủ dự án yêu cầu 04/12/2026) chỉ còn một dòng, nút chữ thay mũi tên ở đuôi:
+Thẻ lần uống kế tiếp ngoài khung giờ (chủ dự án yêu cầu 04/12/2026) chỉ còn một dòng, nút thay mũi tên ở đuôi; từ 05/12/2026 là nút viền, để không trông như chữ trên thẻ:
 
 ```
-│ ╔ 💊 Lần uống 21:30     ‹Uống sớm?› ╗ │ quá giờ: ‹Đánh dấu›
-│ ║    Magie 250 mg (giả lập)         ║ │ chạm cả hàng hay nút: Lần uống hôm nay
-│ ╚═══════════════════════════════════╝ │
+│ ╔ 💊 Lần uống 21:30    {Uống sớm?} ╗ │ quá giờ: {Đánh dấu}
+│ ║    Magie 250 mg (giả lập)        ║ │ chạm cả hàng hay nút: Lần uống hôm nay
+│ ╚══════════════════════════════════╝ │
 ```
 
-Giờ uống không nằm trọn một dòng, hoặc tên sản phẩm quá hai dòng cạnh nút (chữ lớn, màn hẹp, tên dài): đuôi dòng là ▸, nút xuống dưới, thẳng lề chữ.
+Viền phải của nút cách mép thẻ 16, như nút "Đã uống". Giờ uống không nằm trọn một dòng, hoặc tên sản phẩm quá hai dòng cạnh nút (chữ lớn, màn hẹp, tên dài): đuôi dòng là ▸, nút xuống dưới, viền trái thẳng lề chữ.
 
 Ngày chưa có gì: thay các thẻ giữa bằng một `┌ Chưa có mục nào hôm nay ┐` với `(Ghi món ăn)` và `‹Thêm bổ sung›`.
 
@@ -308,10 +321,10 @@ Ngày chưa có gì: thay các thẻ giữa bằng một `┌ Chưa có mục n�
 │ [✓Sáng] [Trưa] [Tối] [Phụ]         │ FilterChip chọn một (E3)
 │ ╭ 🔍 Tìm món                      ╮│ SearchBar, chạm mở màn tìm
 │ Gần đây                            │ titleSmall
-│ Phở bò · 1 Bát [ước tính] 354 kcal │ chạm: ghi ngay (một chạm)
-│ Cơm gà · 1 Đĩa [ước tính] 514 kcal │
+│ ⊕ Phở bò · 1 Bát [ước tính] 354 kcal│ chạm: ghi ngay (một chạm)
+│ ⊕ Cơm gà · 1 Đĩa [ước tính] 514 kcal│
 │ Món bạn đã lưu                     │
-│ Cháo yến mạch · 100 g [tự nhập]  ⋮ │ ⋮: menu "Bỏ lưu món này"
+│ Cháo yến mạch · 100 g [tự nhập] ⋮ ▸│ ⋮: menu "Bỏ lưu món này"; chạm: Khẩu phần
 │ ────────────────────────────────── │
 │ Không thấy món?                    │
 │ ✎ Nhập theo nhãn                 ▸ │
@@ -327,9 +340,9 @@ Màn tìm món (K7):
 │ ←  Tìm món█                       ✕ │ chạm ô tìm; bàn phím tự bật
 ├────────────────────────────────────┤
 │ Gần đây                            │ chưa gõ: như màn Ghi món
-│ Phở bò · 1 Bát [ước tính] 354 kcal │
+│ ⊕ Phở bò · 1 Bát [ước tính] 354 kcal│
 │ ─ sau khi gõ "pho" ─               │
-│ Phở bò [ước tính]         354 kcal │ chạm: Khẩu phần
+│ Phở bò [ước tính]       354 kcal ▸ │ chạm: Khẩu phần
 │    Vietnamese beef noodle soup…    │
 │ Không thấy “…”                     │ khi rỗng
 └────────────────────────────────────┘
@@ -431,7 +444,7 @@ Màn tìm món (K7):
 │ [✓Sáng] [Trưa] [Tối] [Phụ]         │
 │ 📅 Ngày                 Hôm nay  ▸ │ mở Chọn ngày (K8)
 │ ⏰ Giờ                    07:16  ▸ │
-│ ‹Xóa khỏi nhật ký›                 │ xóa ngay, có Hoàn tác
+│ 🗑 Xóa khỏi nhật ký                 │ dòng màu lỗi; xóa ngay, có Hoàn tác
 └────────────────────────────────────┘
 ```
 
@@ -467,7 +480,7 @@ Số cao bất thường: hộp thoại "Kiểm tra lại đơn vị" (bảng H�
 │ [150 ml] [✓250 ml] [500 ml]        │ FilterChip chọn một
 │ ┌ Số khác                    ml ┐  │ gõ số thì bỏ chọn thẻ
 │ ⏰ Giờ                    20:01  ▸ │
-│ ‹Xóa khỏi nhật ký›                 │ chỉ khi sửa
+│ 🗑 Xóa khỏi nhật ký                 │ chỉ khi sửa; dòng màu lỗi
 └────────────────────────────────────┘
 ```
 
@@ -484,7 +497,7 @@ Số cao bất thường: hộp thoại "Kiểm tra lại đơn vị" (bảng H�
 │      MET 4,8                       │
 │ ○ Đi bộ rất nhanh …             👣 │
 │ …                                  │
-│ ‹Xóa khỏi nhật ký›                 │ chỉ khi sửa (thay nút thùng rác)
+│ 🗑 Xóa khỏi nhật ký                 │ chỉ khi sửa; dòng màu lỗi
 └────────────────────────────────────┘
 ```
 
@@ -512,6 +525,7 @@ Phần ghim (chủ dự án yêu cầu 04/12/2026): ngày đang ghi (khi không 
 │ Cam vàng tươi · 1 cup      97,5 mg │ danh sách trải ngang
 │    thực phẩm                       │
 │ …  Nguồn, mức tham khảo như nay    │
+│ 📖 Nguồn số liệu                  ▸ │ dòng, thay nút chữ "Nguồn số liệu ›"
 └────────────────────────────────────┘
 ```
 
@@ -523,7 +537,7 @@ Ngày đang xem khác hôm nay (chủ dự án yêu cầu 04/12/2026): ô thứ 
 
 ```
 ┌──────────── ▁▁ ───────────────────┐
-│ Cảnh báo hôm nay  ‹Đánh dấu đã đọc›│ không vừa một hàng: nút xuống dưới, căn phải
+│ Cảnh báo hôm nay ‹✓✓ Đánh dấu đã đọc›│ không vừa một hàng: nút xuống dưới, căn phải
 │ ⚠ Vượt giới hạn an toàn (2)       │
 │ ╔(⚠) Magie              600 mg   ╗│ thẻ tô cảnh báo, dòng danh sách
 │ ║    Vượt 250 mg (71%)         ▸ ║│ biểu tượng tròn và ▸ canh giữa dòng
@@ -555,8 +569,8 @@ Chỉ khi lần ghi làm **vượt giới hạn mới** (như nay). Cảnh báo 
 │ │ Chỉ tính từ thuốc, TPBS        ││
 │ │ Hỏi bác sĩ hoặc dược sĩ …      ││
 │ └────────────────────────────────┘│
-│ Đã ghi Magie 250 mg        ‹Sửa›  │
-│ 📦 Kho đã hết        ‹Thêm hộp›   │ khi hết kho
+│ Đã ghi Magie 250 mg      ‹✎ Sửa›  │
+│ 📦 Kho đã hết      ‹＋ Thêm hộp›   │ khi hết kho
 │ [           Đã hiểu             ] │ ghim đáy bảng
 │         ‹Hoàn tác lần ghi›        │
 └───────────────────────────────────┘
@@ -594,7 +608,7 @@ Nút tonal lặp trên từng dòng được phép (không phải Filled).
 │ ┌ ⚠ Sau lần này sẽ vượt giới hạn ┐ │ NoticeCard cảnh báo, khi cần
 │ │ Magie 850 / 350 mg (vượt 143%) │ │
 │ └────────────────────────────────┘ │
-│ ‹Xóa khỏi nhật ký›                 │ chỉ khi sửa
+│ 🗑 Xóa khỏi nhật ký                 │ chỉ khi sửa; dòng màu lỗi
 └────────────────────────────────────┘
 ```
 
@@ -611,13 +625,13 @@ Một nút "Lưu" duy nhất (hết trùng). Ghi một lần: thêm ô tên và 
 │   │    Đa vitamin · 1 viên       ▸ │ cùng giờ: chung một dấu
 │   │    Đã uống 07:13               │
 │ 08:00  Magie 250 mg · 1 viên       │
-│  (⏰)   ( Đã uống )  ‹Bỏ qua›       │
+│  (⏰)   ( Đã uống )  ‹⏭ Bỏ qua›     │
 │   │                                │
 │ 12:30  Canxi 500 · 1 viên          │
 │  (−)   Đã bỏ qua                   │
-│   │    ‹Hủy bỏ qua›                │
+│   │    ‹↩ Hủy bỏ qua›              │
 │ 21:30  Canxi 500 · 1 viên          │
-│  (○)   ‹Uống sớm?›  ‹Bỏ qua›       │
+│  (○)   ‹⏰ Uống sớm?›  ‹⏭ Bỏ qua›   │
 └────────────────────────────────────┘
 ```
 
@@ -628,7 +642,7 @@ Một nút "Lưu" duy nhất (hết trùng). Ghi một lần: thêm ô tên và 
 - Dấu chỉ để nhìn, không chạm được; trình đọc màn hình bỏ qua vì trạng thái từng lần đã có chữ hoặc nút.
 - Bên phải: dòng danh sách M3, không biểu tượng đầu dòng, không khung thẻ.
 
-Nút theo trạng thái (lặp trên nhiều dòng nên không dùng Filled): trong khung giờ `(Đã uống)` · `‹Bỏ qua›`; quá giờ `(Đánh dấu)` · `‹Bỏ qua›`; chưa tới giờ `‹Uống sớm?›` · `‹Bỏ qua›`; đã bỏ qua: "Đã bỏ qua" · `‹Hủy bỏ qua›`; đã uống: "Đã uống {giờ}", chạm để sửa.
+Nút theo trạng thái (lặp trên nhiều dòng nên không dùng Filled): trong khung giờ `(Đã uống)` · `‹⏭ Bỏ qua›`; quá giờ `(Đánh dấu)` · `‹⏭ Bỏ qua›`; chưa tới giờ `‹⏰ Uống sớm?›` · `‹⏭ Bỏ qua›`; đã bỏ qua: "Đã bỏ qua" · `‹↩ Hủy bỏ qua›`; đã uống: "Đã uống {giờ}", chạm để sửa.
 
 ### Uống sớm (K4)
 
@@ -684,8 +698,8 @@ Gõ ngày: ô `dd/mm/yyyy`, lỗi dưới ô khi sai hoặc ngoài khoảng. Ng�
 │ │ ✓ 12:30 Đa vitamin             ││
 │ └────────────────────────────────┘│
 │ Kho                                │
-│ Vitamin C 1000 mg       Kho đã hết │ chữ màu lỗi
-│ Magie 250 mg            Còn 3 viên │
+│ Vitamin C 1000 mg     Kho đã hết ▸ │ chữ màu lỗi
+│ Magie 250 mg          Còn 3 viên ▸ │ chạm: Sản phẩm
 │ ▮▯▯▯▯▯▯▯  [Sắp hết] [HSD 06/2027]  │ thanh + StatusTag
 │ …                                  │
 │                 ╭ ＋ Thêm sản phẩm╮│
@@ -706,7 +720,7 @@ Trống: `EmptyState` "Chưa có sản phẩm bổ sung nào." với `[Thêm s�
 │ Còn hạn                      │   │ ┌ Số còn lại (viên) ───────┐ │
 │ Còn 3 viên                 ▸ │   │ ┌ Hạn dùng (tùy chọn) ─────┐ │
 │    HSD 06/2027               │   │   MM/YYYY                    │ helperText
-│ Đã hết hạn                   │   │ ‹Xóa›                        │ khi sửa
+│ Đã hết hạn                   │   │ 🗑 Xóa                        │ khi sửa; dòng màu lỗi
 │ …                            │   │                              │
 │              ╭ ＋ Thêm hộp ╮  │   │                              │
 └──────────────────────────────┘   └──────────────────────────────┘
@@ -727,7 +741,7 @@ Trống: "Chưa có hộp nào." với `[Thêm hộp]`.
 │   1 khẩu phần = 1 viên             │
 │ ┌ ⓘ lưu ý lịch, "Gợi ý: …" ──────┐ │ NoticeCard thông tin
 │ └────────────────────────────────┘ │
-│ ‹Xóa lịch này›                     │ khi sửa
+│ 🗑 Xóa lịch này                     │ khi sửa; dòng màu lỗi
 └────────────────────────────────────┘
 ```
 
@@ -766,7 +780,7 @@ Khung máy quét là một thẻ viền (chủ dự án yêu cầu 04/12/2026):
 └────────────────────────────────┘
 ```
 
-Khung tạm dừng: nền `surfaceContainerHighest` với biểu tượng mã vạch ở giữa. Lỗi quyền camera: giữ nội dung hiện có trên cùng nền đó (không lồng thêm thẻ).
+Khung tạm dừng: nền `surfaceContainerHighest` với biểu tượng mã vạch ở giữa. Lỗi quyền camera: giữ nội dung hiện có trên cùng nền đó (không lồng thêm thẻ). Thẻ kết quả màu lỗi (chụp ảnh bị từ chối quyền, tra mã lỗi): "Mở cài đặt", "Quét mã khác" là nút viền.
 
 ### Sản phẩm mới, Sửa sản phẩm (K3)
 
@@ -793,9 +807,9 @@ Sản phẩm mới: màn này đến sau Xác nhận thành phần; ✕ hỏi "B
 ├──────────────────────────────┤   ├──────────────────────────────┤
 │ Điền sẵn từ thư viện…        │   │ ┌ ⚠ Danh sách có dòng khác ┐ │
 │ ┌ ⚠ Còn 2 dòng cần kiểm… ──┐ │   │ ┌ Chất dinh dưỡng   Canxi ▾┐ │
-│ ☐ Canxi · 400 mg   ‹Sửa› 🗑  │   │ ┌ Lượng mỗi khẩu phần ┐┌mg ▾┐│
+│ ☐ Canxi · 400 mg       ✎  🗑  │   │ ┌ Lượng mỗi khẩu phần ┐┌mg ▾┐│
 │     ⚠ Nhãn có hai dòng…      │   │ ┌ Dạng trên nhãn  … ▾ ─────┐ │
-│ ☐ Magie · 100 mg   ‹Sửa› 🗑  │   │                              │
+│ ☐ Magie · 100 mg       ✎  🗑  │   │                              │
 │ ‹＋ Thêm dòng thành phần›     │   │                              │
 ├──────────────────────────────┤   │                              │
 │ Đã xác nhận 0/3 dòng         │   │                              │
@@ -862,7 +876,7 @@ Giờ trong ngày mở từ Tôi: "Lưu" chỉ hiện khi đã đổi so với g
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
 
-Nút "Bật nhắc giờ" khóa tới khi tích đồng ý (màn thường, không phải hộp thoại). Đã bật: hai công tắc "Thông báo nhắc giờ", "Hiện tên sản phẩm trên thông báo", cảnh báo quyền và giờ không chính xác như nay (NoticeCard).
+Nút "Bật nhắc giờ" khóa tới khi tích đồng ý (màn thường, không phải hộp thoại). Đã bật: hai công tắc "Thông báo nhắc giờ", "Hiện tên sản phẩm trên thông báo", cảnh báo quyền và giờ không chính xác như nay (NoticeCard cảnh báo; "Mở cài đặt", "Cho phép nhắc đúng giờ" là nút viền).
 
 ### Quyền riêng tư, Nguồn số liệu, Chính sách (K2)
 
@@ -873,7 +887,7 @@ Nút "Bật nhắc giờ" khóa tới khi tích đồng ý (màn thường, khô
 │ Đồng ý đã cho                │   │ Phiên bản gói dữ liệu: …     │
 │ Xử lý dữ liệu sức khỏe       │   │ Quy tắc lịch uống (NIH ODS)  │ titleSmall
 │    03/12/2026 12:53          │   │ Canxi hấp thu tốt nhất khi…  │ danh sách,
-│ ‹Rút đồng ý›  (màu lỗi)      │   │    Nguồn: … · Tra ngày …     │ mỗi mục một
+│ ⊘ Rút đồng ý   (màu lỗi)     │   │    Nguồn: … · Tra ngày …     │ mỗi mục một
 │ Sao lưu đám mây              │   │    https://…                 │ vạch ngăn
 │ Google Drive: chưa bật       │   │    Trích: "…"                │
 │ Tài liệu                     │   │ ──────────                   │
@@ -884,7 +898,7 @@ Nút "Bật nhắc giờ" khóa tới khi tích đồng ý (màn thường, khô
 └──────────────────────────────┘
 ```
 
-Xuất dữ liệu và Xóa toàn bộ dữ liệu mở hộp thoại, không mở màn mới nên không có mũi tên ▸.
+Rút đồng ý, Xuất dữ liệu và Xóa toàn bộ dữ liệu mở hộp thoại, không mở màn mới nên không có mũi tên ▸. Đường dẫn ở Nguồn số liệu chỉ để đọc, chép: màu chữ thường.
 
 Chính sách quyền riêng tư: tiêu đề app bar "Chính sách riêng tư" (tên đầy đủ không vừa 360 dp, vẫn giữ ở đầu thân, headlineSmall); mục dùng titleMedium; nội dung không đổi.
 
