@@ -2701,9 +2701,13 @@
   "@remindersNoPermission": {
     "description": "Nhắc giờ: máy chưa cho quyền."
   },
-  "remindersInexact": "Thông báo có thể đến lệch vài phút theo chế độ tiết kiệm pin.",
+  "remindersInexact": "Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ, có khi tới lúc mở app mới hiện.",
   "@remindersInexact": {
-    "description": "Nhắc giờ: không có báo thức chính xác."
+    "description": "Nhắc giờ: chưa được đặt báo thức chính xác."
+  },
+  "remindersAllowExact": "Cho phép nhắc đúng giờ",
+  "@remindersAllowExact": {
+    "description": "Nhắc giờ: nút mở cài đặt cho phép báo thức chính xác."
   },
   "privacyConsentsHeader": "Đồng ý đã cho",
   "@privacyConsentsHeader": {

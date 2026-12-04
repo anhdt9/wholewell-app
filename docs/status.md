@@ -698,6 +698,13 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Thẻ lần uống kế tiếp:** ngoài khung giờ còn một dòng, nút "Uống sớm?" hay "Đánh dấu" ở đuôi (cao 72 dp thay cho 136 dp); chữ không vừa cạnh nút thì nút xuống dưới. Nút vẫn mở "Lần uống hôm nay" như trước.
     - Test: app 633 đạt, 7 bỏ qua trên máy dev; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
 
+103. **Thông báo nhắc giờ không hiện khi đã đóng app** (chủ dự án báo 04/12/2026; nhánh `fix/nhac-gio-dung-gio`; sửa lỗi, thêm một nút):
+    - Nguyên nhân: Android 14 trở lên mặc định không cấp "Báo thức và lời nhắc" cho app mới, app không hề xin nên đặt báo thức gần đúng và hệ thống được hoãn. Đo trên máy ảo Android 15 (dữ liệu giả, chưa tính tiết kiệm pin): lịch cách 13 phút được hoãn tới 10 phút, lịch ngày hôm sau tới 1 giờ; báo thức 21:00 khi app đã tắt tới 21:10:13 mới đánh thức app. Android 11 không có quyền này nên đúng giờ.
+    - Sửa: màn Nhắc giờ có thẻ cảnh báo và nút "Cho phép nhắc đúng giờ" mở màn cài đặt của app; lần đầu bật (từ Đặt lịch) thì ở lại xin luôn, có "Để sau"; được cấp thì phần Android nhận `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` và đặt lại chuông đúng giờ ngay. Không dùng `USE_EXACT_ALARM` (chỉ dành cho app báo thức, app lịch).
+    - Kiểm trên máy ảo Android 15 sau sửa: cấp quyền (bằng `appops`) thì chuông được đặt lại đúng giờ (`window=0`); app đã tắt, chuông 21:14 đánh thức app lúc 21:14:00. Chưa nhìn thông báo hiện lên vì không cấp quyền thông báo trên máy ảo.
+    - Test: app 630 đạt, 7 bỏ qua trên máy dev; test Kotlin của app đạt; `flutter analyze` sạch.
+    - S24: chưa cài bản này.
+
 104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): [đặc tả](specs/notification-log-dose.md) đã duyệt 04/12/2026 (cả 4 đề xuất); [thiết kế UX](design/notification-log-dose.md) nháp, chờ duyệt (gồm bỏ chữ "WholeWell" lặp trên thông báo, góp ý 04/12/2026); chưa code. Code sau khi PR #143 gộp vì cùng sửa phần nhắc giờ. Khi thiết kế phát hiện lỗi có sẵn, sẽ sửa cùng việc này: bấm "Đã uống" sau nửa đêm thì bảng "Đến giờ uống" ghi vào lần của tối nay thay vì tối qua (test tạm xác nhận).
 
 ## Để sau MVP (giai đoạn 2)

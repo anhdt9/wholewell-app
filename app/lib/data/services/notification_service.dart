@@ -81,6 +81,9 @@ abstract interface class NotificationService {
   Future<bool> hasPermission();
   Future<bool> requestPermission();
   Future<bool> canScheduleExactAlarms();
+
+  /// Mở màn cho phép đặt báo thức đúng giờ trong cài đặt máy (Android 12+).
+  Future<void> openExactAlarmSettings();
   Future<void> openNotificationSettings();
   Future<void> syncSchedules(List<ScheduledReminderSlot> slots);
   Future<void> cancelWindow(int timeOfDayMinutes);
@@ -131,6 +134,9 @@ class PigeonNotificationService implements NotificationService {
 
   @override
   Future<bool> canScheduleExactAlarms() => _api.canScheduleExactAlarms();
+
+  @override
+  Future<void> openExactAlarmSettings() => _api.openExactAlarmSettings();
 
   @override
   Future<void> openNotificationSettings() => _api.openNotificationSettings();
@@ -195,6 +201,7 @@ class FakeNotificationService implements NotificationService {
   ({String day, List<int> scheduleIds})? handled;
   int ulAlertCount = 0;
   int openedSettingsCount = 0;
+  int openedExactAlarmSettingsCount = 0;
   final _ctrl = StreamController<NotificationAction>.broadcast();
 
   FakeNotificationService({this.granted = true, this.exactAlarmsGranted = true, this.pendingAction});
@@ -215,6 +222,11 @@ class FakeNotificationService implements NotificationService {
 
   @override
   Future<bool> canScheduleExactAlarms() async => exactAlarmsGranted;
+
+  @override
+  Future<void> openExactAlarmSettings() async {
+    openedExactAlarmSettingsCount++;
+  }
 
   @override
   Future<void> openNotificationSettings() async {

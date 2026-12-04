@@ -1,5 +1,6 @@
 package vn.wholewell.app
 
+import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -34,6 +35,8 @@ class ReminderReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
+            // Vừa được cho đặt báo thức chính xác (Android 12+): đặt lại ngay để chuông đang chờ thành đúng giờ.
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
             -> {
                 for (slot in slots) {
                     if (ReminderLogic.hasEntriesFrom(slot, today)) {

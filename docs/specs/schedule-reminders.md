@@ -74,6 +74,7 @@ Tất cả 5 quy tắc lịch lấy từ fact sheet Health Professional của **
 - **Xử lý Android cụ thể:**
   - Dùng `NotificationCompat.Builder.setTimeoutAfter(120 * 60 * 1000L)` (tương thích `minSdk = 28`) để tự gỡ thông báo đúng sau 2 giờ mà không cần alarm hủy riêng.
   - Trên Android 14+ (API 34+), kiểm `AlarmManager.canScheduleExactAlarms()`: nếu chưa cấp thì fallback sang `setAndAllowWhileIdle(...)` (inexact alarm) thay vì ném `SecurityException`.
+  - Bổ sung 04/12/2026 (sửa lỗi thông báo không hiện khi đã đóng app): Android 14+ mặc định chưa cấp quyền này cho app mới, nên app phải xin (mở `ACTION_REQUEST_SCHEDULE_EXACT_ALARM`) và đặt lại chuông khi nhận `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`. Không dùng `USE_EXACT_ALARM`: quyền đó chỉ dành cho app báo thức, app lịch ([Android](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms)).
 - **Luồng nút `"Đã uống"` / hộp hết hạn:**
   - Nếu khung giờ có nhiều hơn 1 sản phẩm đang chờ: mở sheet xác nhận nhanh danh sách các loại trong khung (mặc định chọn tất cả, cho bỏ tick từng loại) và bấm 1 chạm `[Ghi đã chọn]`.
   - Mọi lần ghi từ thẻ lịch hoặc thông báo đều qua `DiaryController.recordDose`: vẫn tính vào giới hạn dù kho = 0, và nếu `recordDose` trả `DoseNeedsExpiredChoice` (chỉ còn hộp hết hạn) thì mở hộp thoại `"Trừ vào hộp đã hết hạn?"` giống `AddSupplementScreen`.

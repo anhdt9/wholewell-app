@@ -77,7 +77,23 @@ flowchart LR
 
 - **Màn Nhắc giờ:** lần đầu đặt lịch hoặc khi chưa từng đồng ý (`consents.kind = 'notifications'`), checkbox đồng ý **không đánh sẵn**, nút `[ Bật nhắc giờ ]` chỉ bật sau khi người dùng đánh dấu. Khi đã có đồng ý và mở từ `Tôi → Nhắc giờ`, hiển thị công tắc bật/tắt nhắc giờ.
 - Khi chưa cấp quyền `POST_NOTIFICATIONS` (Android 13+): hiện thẻ trung tính `"Chưa có quyền gửi thông báo trên máy này."` + nút `[ Mở cài đặt ]`.
-- Khi thiếu quyền `SCHEDULE_EXACT_ALARM` (Android 14+): nhắc nhẹ `"Thông báo có thể đến lệch vài phút theo chế độ tiết kiệm pin."` (vẫn cho bật nhắc giờ với fallback).
+- Khi thiếu quyền `SCHEDULE_EXACT_ALARM` (Android 14+ mặc định chưa cấp; thiếu thì Android được hoãn báo thức, app đã đóng có khi tới lúc mở mới hiện): thẻ cảnh báo `"Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ, có khi tới lúc mở app mới hiện."` + nút `[ Cho phép nhắc đúng giờ ]` mở màn "Báo thức và lời nhắc" của app (vẫn dùng được nhắc giờ gần đúng khi chưa cấp). Cấp xong hệ thống báo cho app, app đặt lại chuông đúng giờ ngay.
+- Lần đầu bật (từ Đặt lịch) mà chưa có quyền này thì ở lại màn để xin luôn; cấp xong quay lại thì màn tự đóng (sửa lỗi chủ dự án báo 04/12/2026):
+
+```
+┌──────────────────────────────┐
+│ ←  Nhắc giờ                  │
+├──────────────────────────────┤
+│ Thông báo nhắc giờ    [ ─● ] │
+│ Hiện tên sản phẩm     [ ○─ ] │
+│ ┌──────────────────────────┐ │
+│ │⚠ Máy chưa cho WholeWell  │ │
+│ │  nhắc đúng giờ. Khi app… │ │
+│ └──────────────────────────┘ │
+│ [  Cho phép nhắc đúng giờ  ] │
+│            Để sau            │
+└──────────────────────────────┘
+```
 
 ### 2. Chi tiết sản phẩm (cập nhật phần lịch), Đặt lịch uống & Bảng cảnh báo lịch
 
@@ -168,7 +184,7 @@ flowchart LR
 | Màn | Trống | Đang xử lý | Lỗi / Thiếu quyền | Cảnh báo |
 |---|---|---|---|---|
 | **Đặt lịch uống** | Tạo lịch mới: mặc định `08:00` (hoặc giờ bữa sáng) và `1` khẩu phần | Vòng xoay trên `[Lưu lịch]` | Số lượng ≤ 0: nhắc dưới ô nhập | Bảng cảnh báo lịch (`Vẫn lưu` / `Sửa lịch`) và `SafetyNote` |
-| **Nhắc giờ** | Chưa đồng ý: checkbox không đánh sẵn + giải thích quyền riêng tư | Đang đồng bộ lịch với Android | Thiếu `POST_NOTIFICATIONS`: `"Chưa có quyền gửi thông báo."` + `[Mở cài đặt]` | Thiếu exact alarm (API 34+): nhắc có thể lệch vài phút |
+| **Nhắc giờ** | Chưa đồng ý: checkbox không đánh sẵn + giải thích quyền riêng tư | Đang đồng bộ lịch với Android | Thiếu `POST_NOTIFICATIONS`: `"Chưa có quyền gửi thông báo."` + `[Mở cài đặt]` | Thiếu exact alarm (Android 14+): thẻ cảnh báo + `[Cho phép nhắc đúng giờ]` |
 | **Lần uống hôm nay** | `"Chưa có lịch uống. Mở một sản phẩm để đặt lịch."` | Khung tải ngắn | Chưa lưu được: `UndoSnack` `"Chưa lưu được. Thử lại"` | Hỏi trừ hộp hết hạn; Bảng cảnh báo nếu vượt UL |
 | **Hôm nay (`TipCard`)** | Không có sản phẩm khớp chất trong kho → ẩn | – | – | Có bất kỳ cảnh báo vượt UL nào → ẩn |
 
