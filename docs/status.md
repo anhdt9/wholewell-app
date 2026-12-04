@@ -691,6 +691,13 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Test: app 627 đạt, 7 bỏ qua trên máy dev (6 golden chỉ chạy trên Linux, 1 test sinh dữ liệu giả lập), `journal_db` 147, engine 316; `flutter analyze` và `verify_pack.py` sạch. CI của PR #141 đạt.
     - S24: 04/12/2026 đã cài bản prod build từ commit c255e3a, có dòng thời gian (`adb install -r --user 0`, giữ dữ liệu); APK 101.599.692 byte, tệp trên máy trùng sha256 với bản build. Máy ảo Android 11 còn ở commit 0127358 (bản dev, x64): app mở được vào màn Hôm nay.
 
+103. **Thông báo nhắc giờ không hiện khi đã đóng app** (chủ dự án báo 04/12/2026; nhánh `fix/nhac-gio-dung-gio`; sửa lỗi, thêm một nút):
+    - Nguyên nhân: Android 14 trở lên mặc định không cấp "Báo thức và lời nhắc" cho app mới, app không hề xin nên đặt báo thức gần đúng và hệ thống được hoãn. Đo trên máy ảo Android 15 (dữ liệu giả, chưa tính tiết kiệm pin): lịch cách 13 phút được hoãn tới 10 phút, lịch ngày hôm sau tới 1 giờ; báo thức 21:00 khi app đã tắt tới 21:10:13 mới đánh thức app. Android 11 không có quyền này nên đúng giờ.
+    - Sửa: màn Nhắc giờ có thẻ cảnh báo và nút "Cho phép nhắc đúng giờ" mở màn cài đặt của app; lần đầu bật (từ Đặt lịch) thì ở lại xin luôn, có "Để sau"; được cấp thì phần Android nhận `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` và đặt lại chuông đúng giờ ngay. Không dùng `USE_EXACT_ALARM` (chỉ dành cho app báo thức, app lịch).
+    - Kiểm trên máy ảo Android 15 sau sửa: cấp quyền (bằng `appops`) thì chuông được đặt lại đúng giờ (`window=0`); app đã tắt, chuông 21:14 đánh thức app lúc 21:14:00. Chưa nhìn thông báo hiện lên vì không cấp quyền thông báo trên máy ảo.
+    - Test: app 630 đạt, 7 bỏ qua trên máy dev; test Kotlin của app đạt; `flutter analyze` sạch.
+    - S24: chưa cài bản này.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.
