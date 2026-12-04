@@ -698,7 +698,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Thẻ lần uống kế tiếp:** ngoài khung giờ còn một dòng, nút "Uống sớm?" hay "Đánh dấu" ở đuôi (cao 72 dp thay cho 136 dp); chữ không vừa cạnh nút thì nút xuống dưới. Nút vẫn mở "Lần uống hôm nay" như trước.
     - Test: app 633 đạt, 7 bỏ qua trên máy dev; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
 
-104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): [đặc tả](specs/notification-log-dose.md) đã duyệt 04/12/2026 (cả 4 đề xuất); [thiết kế UX](design/notification-log-dose.md) nháp, chờ duyệt; chưa code. Code sau khi PR #143 gộp vì cùng sửa phần nhắc giờ. Khi thiết kế phát hiện lỗi có sẵn, sẽ sửa cùng việc này: bấm "Đã uống" sau nửa đêm thì bảng "Đến giờ uống" ghi vào lần của tối nay thay vì tối qua (test tạm xác nhận).
+104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): [đặc tả](specs/notification-log-dose.md) đã duyệt 04/12/2026 (cả 4 đề xuất); [thiết kế UX](design/notification-log-dose.md) nháp, chờ duyệt (gồm bỏ chữ "WholeWell" lặp trên thông báo, góp ý 04/12/2026); chưa code. Code sau khi PR #143 gộp vì cùng sửa phần nhắc giờ. Khi thiết kế phát hiện lỗi có sẵn, sẽ sửa cùng việc này: bấm "Đã uống" sau nửa đêm thì bảng "Đến giờ uống" ghi vào lần của tối nay thay vì tối qua (test tạm xác nhận).
 
 ## Để sau MVP (giai đoạn 2)
 

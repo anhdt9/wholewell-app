@@ -3,7 +3,7 @@
 Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/notification-log-dose.md](../specs/notification-log-dose.md)
 
-Thay đường "Đã uống" → bảng "Đến giờ uống" trong [thiết kế lịch uống](schedule-reminders.md). Không thêm màn trong app, không đổi chữ trong app.
+Thay đường "Đã uống" → bảng "Đến giờ uống" trong [thiết kế lịch uống](schedule-reminders.md), và bỏ chữ "WholeWell" bị lặp trên thông báo (chủ dự án góp ý 04/12/2026). Không thêm màn trong app; chữ trong app chỉ đổi dòng ví dụ ở màn Nhắc giờ.
 
 ## Luồng người dùng
 
@@ -26,27 +26,37 @@ flowchart LR
 
 | Màn / thông báo | Mục đích | Vào từ | Ra tới |
 |---|---|---|---|
-| Thông báo nhắc giờ (đổi nút) | Ghi bằng một chạm | Chuông nhắc | Thông báo "Đang ghi"; "Lần uống hôm nay" |
+| Thông báo nhắc giờ (đổi chữ và nút) | Ghi bằng một chạm | Chuông nhắc | Thông báo "Đang ghi"; "Lần uống hôm nay" |
 | Thông báo "Đang ghi" (mới) | Báo đã nhận lệnh, không bấm được hai lần | Nút "Đã uống" | Đóng, hoặc thông báo "Chưa ghi" |
 | Thông báo "Chưa ghi" (mới, hai nội dung) | Không để lần uống mất âm thầm | Thông báo "Đang ghi" | Bảng "Đến giờ uống" |
-| Thông báo "Có thông tin mới cần xem" (giữ nguyên) | Có chất mới vượt giới hạn an toàn | Sau khi ghi | Cảnh báo hôm nay |
+| Thông báo "Có thông tin mới cần xem" (đổi chữ) | Có chất mới vượt giới hạn an toàn | Sau khi ghi | Cảnh báo hôm nay |
 | Bảng "Đến giờ uống" (giữ nguyên) | Chọn loại và giờ rồi ghi | Thông báo "Chưa ghi"; nút "Đã uống" trên Android 9 tới 11 | Hỏi trừ hộp hết hạn, Bảng cảnh báo |
 
 ## Wireframe
 
+Dòng trên cùng của mỗi thông báo (tên app, giờ thông báo tới) do Android tự thêm, nên tiêu đề của app không lặp "WholeWell".
+
 ### 1. Thông báo nhắc giờ
 
 ```
- Một loại ở giờ đó                Từ hai loại cùng giờ
+ Một loại, đang ẩn tên            Hai loại cùng giờ, đang ẩn tên
 ┌──────────────────────────┐    ┌──────────────────────────┐
-│ WholeWell · 21:15        │    │ WholeWell · 07:00        │
-│ Đến giờ uống             │    │ Đến giờ uống, 2 loại     │
-│                          │    │                          │
+│ WholeWell  21:15         │    │ WholeWell  07:00         │
+│ Đến giờ uống · 21:15     │    │ Đến giờ uống · 07:00     │
+│                          │    │ 2 loại                   │
 │ Đã uống         Mở app   │    │ Đã uống cả 2     Mở app  │
 └──────────────────────────┘    └──────────────────────────┘
+
+ Đang hiện tên sản phẩm
+┌──────────────────────────┐
+│ WholeWell  07:00         │
+│ Đến giờ uống · 07:00     │
+│ Sản phẩm A, Sản phẩm B   │
+│ Đã uống cả 2     Mở app  │
+└──────────────────────────┘
 ```
 
-- Bật "Hiện tên sản phẩm trên thông báo" thì dòng giữa là "Đến giờ uống: {tên}", như hiện nay.
+- Dưới tiêu đề: đang ẩn tên thì một loại không có dòng nào, từ hai loại ghi "{n} loại"; đang hiện tên thì là tên sản phẩm, cách nhau dấu phẩy.
 - **"Đã uống" / "Đã uống cả {n}"** (Android 12 trở lên): ghi các lần chưa đánh dấu của thông báo đó, giờ uống là lúc bấm; app không mở. Máy đang khóa thì Android đòi mở khóa trước. {n} là số loại lúc thông báo hiện; đã đánh dấu bớt trong app thì chỉ ghi phần còn lại.
 - **Chạm thân thông báo hoặc "Mở app":** mở "Lần uống hôm nay" như hiện nay. Chỉ uống một trong hai loại thì bấm "Đã uống" ở dòng của loại đó.
 - **Android 9 tới 11:** nút luôn là "Đã uống", mở app và bảng "Đến giờ uống" như hiện nay.
@@ -55,8 +65,9 @@ flowchart LR
 
 ```
 ┌──────────────────────────┐
-│ WholeWell · 21:15        │    ghi xong
-│ Đang ghi lần uống…       │ ─────────────▶  thông báo đóng
+│ WholeWell  21:15         │    ghi xong
+│ Đến giờ uống · 21:15     │ ─────────────▶  thông báo đóng
+│ Đang ghi lần uống…       │
 └──────────────────────────┘
 ```
 
@@ -69,7 +80,8 @@ flowchart LR
 ```
  Lỗi, hoặc quá 8 giây             Cần chọn cách trừ kho
 ┌──────────────────────────┐    ┌──────────────────────────┐
-│ WholeWell · 21:15        │    │ WholeWell · 21:15        │
+│ WholeWell  21:15         │    │ WholeWell  21:15         │
+│ Đến giờ uống · 21:15     │    │ Đến giờ uống · 21:15     │
 │ Chưa ghi được lần uống.  │    │ Chưa ghi vì có hộp đã    │
 │ Chạm để ghi trong app.   │    │ hết hạn. Chạm để chọn    │
 │                          │    │ cách ghi.                │
@@ -80,27 +92,40 @@ flowchart LR
 - Chạm: mở app và bảng "Đến giờ uống" của đúng giờ, đúng ngày đó. Với hộp hết hạn, "Ghi đã chọn" hỏi "Trừ vào hộp đã hết hạn?" như hiện nay.
 - Không tự mất sau 2 giờ như thông báo nhắc, vì lần uống chưa được ghi. Mất khi chạm hoặc vuốt bỏ, khi các lần đó đã được đánh dấu trong app, hoặc khi lần nhắc kế tiếp cùng giờ thay vào.
 
+### 4. Có chất mới vượt giới hạn
+
+```
+┌──────────────────────────┐
+│ WholeWell  21:15         │
+│ Có thông tin mới cần xem │
+└──────────────────────────┘
+```
+
+- Hiện nay thông báo này lặp "WholeWell" ba lần. Chạm vào vẫn mở cảnh báo hôm nay như cũ.
+
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Thông báo sau khi bấm "Đã uống" | Đã đánh dấu từ trước: đóng, không ghi thêm | "Đang ghi lần uống…" | "Chưa ghi được…" hoặc "Chưa ghi vì có hộp đã hết hạn…" | Đã ghi và có chất mới vượt giới hạn: "Có thông tin mới cần xem trong WholeWell" |
+| Thông báo sau khi bấm "Đã uống" | Đã đánh dấu từ trước: đóng, không ghi thêm | "Đang ghi lần uống…" | "Chưa ghi được…" hoặc "Chưa ghi vì có hộp đã hết hạn…" | Đã ghi và có chất mới vượt giới hạn: "Có thông tin mới cần xem" |
 
 Hết kho vẫn ghi và đóng thông báo, như ghi trong app.
 
 ## Nội dung chữ
 
-Tiêu đề mọi thông báo của giờ nhắc giữ `WholeWell · {giờ}`.
-
 | Vị trí | Chữ hiển thị |
 |---|---|
+| Tiêu đề mọi thông báo của giờ nhắc | `Đến giờ uống · {giờ}` |
+| Dòng dưới tiêu đề, đang ẩn tên | Một loại: không có · Từ hai loại: `{n} loại` |
+| Dòng dưới tiêu đề, đang hiện tên | `{tên}, {tên}` |
 | Nút trên thông báo, một loại | `Đã uống` · `Mở app` |
 | Nút trên thông báo, từ hai loại cùng giờ (Android 12 trở lên) | `Đã uống cả {n}` · `Mở app` |
 | Đang ghi | `Đang ghi lần uống…` |
 | Ghi lỗi | `Chưa ghi được lần uống. Chạm để ghi trong app.` |
 | Hộp hết hạn | `Chưa ghi vì có hộp đã hết hạn. Chạm để chọn cách ghi.` |
-| Vượt giới hạn (giữ nguyên) | `Có thông tin mới cần xem trong WholeWell` |
-| Màn Nhắc giờ (giữ nguyên) | `Bấm "Đã uống" cần mở khóa máy trước khi ghi.` |
+| Vượt giới hạn (tiêu đề, không có dòng dưới) | `Có thông tin mới cần xem` |
+| Màn Nhắc giờ, ví dụ dưới công tắc hiện tên (đổi) | `Ví dụ: "Vitamin C 500 mg" dưới tiêu đề "Đến giờ uống".` |
+| Màn Nhắc giờ, mô tả (giữ nguyên) | `Bấm "Đã uống" cần mở khóa máy trước khi ghi.` |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
@@ -109,4 +134,4 @@ Tiêu đề mọi thông báo của giờ nhắc giữ `WholeWell · {giờ}`.
 - [x] Tối đa 3 lần chạm cho thao tác chính (1 chạm; máy khóa thì thêm bước mở khóa)
 - [x] Cỡ chữ 200%, vùng chạm 48 dp, tương phản AA (thông báo hệ thống; câu dài dùng kiểu mở rộng để không bị cắt)
 - [x] Không quảng cáo ở màn cảnh báo (MVP không có quảng cáo)
-- [x] Màn hình khóa chỉ có nội dung chung: ba thông báo mới không nêu tên sản phẩm hay chất
+- [x] Màn hình khóa chỉ có nội dung chung khi đang ẩn tên; thông báo "Đang ghi", "Chưa ghi", "Có thông tin mới" không bao giờ nêu tên sản phẩm hay chất
