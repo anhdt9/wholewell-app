@@ -225,6 +225,8 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               ChangeNotifierProvider(
                 create: (context) => MeViewModel(
                   settings: context.read<SettingsRepository>(),
+                  schedules: context.read<ScheduleRepository>(),
+                  notifications: context.read<NotificationService>(),
                   journalDay: context.read<JournalDayRepository>(),
                 ),
               ),
@@ -254,6 +256,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   supplements: context.read<SupplementRepository>(),
                   doses: context.read<SupplementDoseRepository>(),
                   backup: context.read<BackupRepository>(),
+                  notifications: context.read<NotificationService>(),
                   pack: context.read<ReferencePack>(),
                   foodDataCoverage: context.read<FoodDataCoverage>(),
                 ),

@@ -213,7 +213,12 @@ Future<void> pumpWholeWellApp(WidgetTester tester, AppBootstrap state, {double? 
 
 /// ViewModel của tab Tôi đọc repository của [state] (như builder của route `/`); tự hủy sau test.
 MeViewModel testMeViewModel(AppBootstrap state) {
-  final vm = MeViewModel(settings: state.settingsRepository, journalDay: state.journalDayRepository);
+  final vm = MeViewModel(
+    settings: state.settingsRepository,
+    schedules: state.scheduleRepository,
+    notifications: state.notifications,
+    journalDay: state.journalDayRepository,
+  );
   addTearDown(vm.dispose);
   return vm;
 }
@@ -350,6 +355,7 @@ TodayViewModel testTodayViewModel(AppBootstrap state) {
     supplements: state.supplementRepository,
     doses: state.supplementDoseRepository,
     backup: state.backupRepository,
+    notifications: state.notifications,
     pack: state.pack,
     foodDataCoverage: state.foodDataCoverage,
   );

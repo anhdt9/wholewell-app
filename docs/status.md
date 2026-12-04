@@ -716,7 +716,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thử bản đã sửa trên S24 ngày 05/12 (build từ commit 60b34d6, lịch thử 00:26 gồm 2 gói để magie vượt giới hạn): tiến trình app đã tắt hẳn, bấm "Đã uống" thì thông báo đóng sau chưa tới 1 giây; mở app bằng biểu tượng thấy chuông có số 1 và thẻ magie vượt giới hạn ở Hôm nay.
     - Máy đang khóa (cùng bản, thông báo 00:28): bấm "Đã uống" thì máy đòi vẽ hình mở khóa; hủy thì không ghi, app không chạy, thông báo còn nguyên. Còn chờ chủ dự án thử: mở khóa xong thì lần uống được ghi.
 
-105. **Báo khi nhắc giờ có thể trễ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/bao-nhac-co-the-tre`): [đặc tả](specs/exact-reminder-notice.md) đã duyệt 05/12/2026 (cả 2 đề xuất); [thiết kế UX](design/exact-reminder-notice.md) đã duyệt 05/12/2026; đang viết test và code.
+105. **Báo khi nhắc giờ có thể trễ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/bao-nhac-co-the-tre`): [đặc tả](specs/exact-reminder-notice.md) và [thiết kế UX](design/exact-reminder-notice.md) đã duyệt 05/12/2026. Đã code, PR chờ duyệt.
+    - Thẻ "Nhắc giờ có thể trễ" ở Hôm nay, ngay trên thẻ lần uống kế tiếp, và dòng phụ "Đang bật · có thể trễ" ở tab Tôi. Điều kiện nằm trong `LateReminderUseCase`; đọc lại quyền khi mở màn và khi quay lại app.
+    - "Để sau" ghi khóa mới `late_reminder_notice_hidden` trong `ui_state`; thấy quyền đã được cấp thì xóa. Không thêm mã Android, không đổi lược đồ.
+    - Ngày 05/12/2026: app 662 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa thử trên máy thật.
 
 ## Để sau MVP (giai đoạn 2)
 

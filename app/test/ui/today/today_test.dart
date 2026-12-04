@@ -42,6 +42,7 @@ class _Fakes {
     ingredients: const <int, List<ProductIngredient>>{},
   ));
   final backup = FakeBackupRepository();
+  final notifications = FakeNotificationService();
   final viewedDay = InMemoryViewedDayRepository(initialDay: _now);
 
   TodayViewModel vm() {
@@ -53,6 +54,7 @@ class _Fakes {
       supplements: supplements,
       doses: FakeSupplementDoseRepository(),
       backup: backup,
+      notifications: notifications,
       pack: testPack,
     );
     addTearDown(vm.dispose);

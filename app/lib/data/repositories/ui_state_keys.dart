@@ -16,4 +16,8 @@ abstract final class UiStateKeys {
 
   /// Nhắc sao lưu ẩn tới lúc này (mili giây UTC), sau khi chọn "Để sau" (đặc tả audit-decisions-2026-12, T1).
   static const backupReminderSnoozedUntil = 'backup_reminder_snoozed_until';
+
+  /// Đã bấm "Để sau" ở thẻ "Nhắc giờ có thể trễ"; xóa khi thấy máy cho đặt báo thức chính xác (đặc tả
+  /// exact-reminder-notice).
+  static const lateReminderNoticeHidden = 'late_reminder_notice_hidden';
 }

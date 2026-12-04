@@ -92,6 +92,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupRemindAction => 'Sao lưu';
 
   @override
+  String get todayLateReminderTitle => 'Nhắc giờ có thể trễ';
+
+  @override
+  String get todayLateReminderBody =>
+      'Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ.';
+
+  @override
+  String get todayLateReminderLater => 'Để sau';
+
+  @override
+  String get todayLateReminderHidden => 'Đã ẩn. Cần thì vào Tôi, mục Nhắc giờ.';
+
+  @override
   String get meBackupNone => 'Chưa sao lưu';
 
   @override
@@ -168,6 +181,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get meRemindersOff => 'Chưa bật';
+
+  @override
+  String get meRemindersMayBeLate => 'Đang bật · có thể trễ';
 
   @override
   String get meDisplay => 'Hiển thị';

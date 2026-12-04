@@ -242,6 +242,7 @@ void main() {
         supplements: FakeSupplementRepository(),
         doses: FakeSupplementDoseRepository(),
         backup: FakeBackupRepository(),
+        notifications: FakeNotificationService(),
         pack: testPack,
       );
       addTearDown(vm.dispose);
