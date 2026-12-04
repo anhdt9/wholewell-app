@@ -713,7 +713,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - S24: 04/12/2026 cài bản prod build từ commit b2bb573 (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build.
     - Thử trên S24 đêm 04/12/2026 (hai lịch thử 23:50; chưa cấp "Báo thức và lời nhắc" nên thông báo hiện 23:53): tiến trình app đã tắt hẳn, máy đang mở khóa, bấm "Đã uống cả 2" thì ghi xong và đóng thông báo trong khoảng nửa giây từ lúc tiến trình khởi động, không màn nào của app mở; mở app thấy cả hai "Đã uống 23:54", kho trừ đúng; chạm "Có thông tin mới cần xem" mở bảng Cảnh báo hôm nay.
     - Lỗi tìm được khi thử, đã sửa: ghi từ thông báo đánh dấu luôn chất mới vượt giới hạn là đã đọc dù chưa hiện bảng phản hồi nào, nên chuông không có số và thẻ vượt giới hạn mất ở Hôm nay. Đường ghi từ thông báo nay gọi `recordScheduledDoses(feedbackShown: false)`; test bắt được lỗi trước khi sửa. Sửa thêm một test cũ trượt khi chạy trước 08:00 do nay thông báo không mang ngày được tính theo giờ nhắc. Chạy lại lúc 00:09 ngày 05/12: app 650 đạt, 7 bỏ qua.
-    - Còn chờ chủ dự án thử: bấm "Đã uống" khi máy đang khóa (phải mở khóa rồi mới ghi).
+    - Thử bản đã sửa trên S24 ngày 05/12 (build từ commit 60b34d6, lịch thử 00:26 gồm 2 gói để magie vượt giới hạn): tiến trình app đã tắt hẳn, bấm "Đã uống" thì thông báo đóng sau chưa tới 1 giây; mở app bằng biểu tượng thấy chuông có số 1 và thẻ magie vượt giới hạn ở Hôm nay.
+    - Máy đang khóa (cùng bản, thông báo 00:28): bấm "Đã uống" thì máy đòi vẽ hình mở khóa; hủy thì không ghi, app không chạy, thông báo còn nguyên. Còn chờ chủ dự án thử: mở khóa xong thì lần uống được ghi.
 
 ## Để sau MVP (giai đoạn 2)
 
