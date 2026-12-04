@@ -72,11 +72,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       _minutesError = minutes == null;
       _pickError = selected == null;
     });
-    if (selected == null || minutes == null) {
-      // Ô lỗi nằm ở đầu màn.
-      if (_scroll.hasClients) _scroll.animateTo(0, duration: Durations.medium2, curve: Curves.easeInOut);
-      return;
-    }
+    if (selected == null || minutes == null) return; // lỗi hiện ở phần ghim trên đầu, luôn thấy
     await _vm.save.execute(WorkoutEntry(activityCode: selected.code, minutes: minutes));
     if (!mounted || _vm.save.result == null) return;
     if (_vm.save.completed) {
@@ -124,71 +120,90 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         onChanged: (v) {
           if (v != null) _select(v);
         },
-        child: ListView(
-          controller: _scroll,
-          padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
-          children: [
-            if (!vm.isEditing && !vm.viewingToday) LoggingDayNote(vm.viewedDay),
-            Gutter(
-              child: TextField(
-                controller: _minutes,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: l10n.workoutDuration,
-                  suffixText: l10n.workoutMinutesSuffix,
-                  errorText: _minutesError ? l10n.labelInvalidPos : null,
-                ),
-                onChanged: (_) => setState(() => _minutesError = false),
-              ),
-            ),
-            Gutter(
-              top: AppSpacing.md,
-              bottom: AppSpacing.sm,
-              child: SearchViewBar(
-                controller: _search,
-                hint: l10n.workoutSearch,
-                clearTooltip: l10n.searchClearTooltip,
-                onQueryChanged: (_) {},
-                onClose: _search.clear,
-                results: _searchResults,
-              ),
-            ),
-            if (selected != null && kcal != null && !vm.hideCalories)
-              Gutter(
-                bottom: AppSpacing.sm,
-                child: Text(
-                  l10n.workoutSummary(activityLabel(selected.nameVi), fmt(selected.met), kcal.round()),
-                  style: tabularNumberStyle(theme.textTheme.bodyMedium),
-                ),
-              ),
-            if (_pickError)
-              Gutter(
-                bottom: AppSpacing.sm,
-                child: Semantics(
-                  liveRegion: true,
-                  child: Row(
-                    children: [
-                      Icon(Symbols.error, size: 18, color: theme.colorScheme.error),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
+        // Thời lượng, ô tìm và dòng tóm tắt ghim trên đầu; chỉ danh sách hoạt động cuộn (chủ dự án yêu cầu 04/12/2026).
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Chỗ còn quá thấp (bàn phím mở, chữ rất lớn) thì phần ghim tự cuộn thay vì tràn.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+                child: _PinnedHeader(
+                  list: _scroll,
+                  children: [
+                    if (!vm.isEditing && !vm.viewingToday) LoggingDayNote(vm.viewedDay),
+                    Gutter(
+                      child: TextField(
+                        controller: _minutes,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: InputDecoration(
+                          labelText: l10n.workoutDuration,
+                          suffixText: l10n.workoutMinutesSuffix,
+                          errorText: _minutesError ? l10n.labelInvalidPos : null,
+                        ),
+                        onChanged: (_) => setState(() => _minutesError = false),
+                      ),
+                    ),
+                    Gutter(
+                      top: AppSpacing.md,
+                      bottom: AppSpacing.sm,
+                      child: SearchViewBar(
+                        controller: _search,
+                        hint: l10n.workoutSearch,
+                        clearTooltip: l10n.searchClearTooltip,
+                        onQueryChanged: (_) {},
+                        onClose: _search.clear,
+                        results: _searchResults,
+                      ),
+                    ),
+                    if (selected != null && kcal != null && !vm.hideCalories)
+                      Gutter(
+                        bottom: AppSpacing.sm,
                         child: Text(
-                          l10n.workoutPickRequired,
-                          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+                          l10n.workoutSummary(activityLabel(selected.nameVi), fmt(selected.met), kcal.round()),
+                          style: tabularNumberStyle(theme.textTheme.bodyMedium),
                         ),
                       ),
-                    ],
-                  ),
+                    if (_pickError)
+                      Gutter(
+                        bottom: AppSpacing.sm,
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Row(
+                            children: [
+                              Icon(Symbols.error, size: 18, color: theme.colorScheme.error),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  l10n.workoutPickRequired,
+                                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-            for (final a in vm.activities(''))
-              RadioListTile<String>(
-                value: a.code,
-                secondary: Icon(activityIcon(a.code)),
-                title: Text(activityLabel(a.nameVi)),
-                subtitle: Text(l10n.workoutMet(fmt(a.met))),
+              Expanded(
+                child: ListView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                  children: [
+                    for (final a in vm.activities(''))
+                      RadioListTile<String>(
+                        value: a.code,
+                        secondary: Icon(activityIcon(a.code)),
+                        title: Text(activityLabel(a.nameVi)),
+                        subtitle: Text(l10n.workoutMet(fmt(a.met))),
+                      ),
+                    if (vm.isEditing) DestructiveButton(label: l10n.removeFromDiary, onPressed: _delete),
+                  ],
+                ),
               ),
-            if (vm.isEditing) DestructiveButton(label: l10n.removeFromDiary, onPressed: _delete),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -225,4 +240,28 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       );
     },
   );
+}
+
+/// Phần ghim dưới thanh tiêu đề: khi danh sách [list] cuộn bên dưới thì đổi nền cùng thanh tiêu đề (M3, "scrolled under").
+class _PinnedHeader extends StatelessWidget {
+  const _PinnedHeader({required this.list, required this.children});
+
+  final ScrollController list;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ListenableBuilder(
+      listenable: list,
+      builder: (context, child) {
+        final under = list.hasClients && list.position.extentBefore > 0;
+        return Material(color: under ? cs.surfaceContainer : cs.surface, child: child);
+      },
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: AppSpacing.lg),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      ),
+    );
+  }
 }

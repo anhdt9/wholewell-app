@@ -155,6 +155,42 @@ void main() {
     expect(repo.writes.single, startsWith('workout:add:${target.code}:30.0@'));
   });
 
+  testWidgets('màn Thêm buổi tập: cuộn danh sách thì ô Thời lượng và Tìm hoạt động vẫn ở trên (ui-dong-bo)', (
+    tester,
+  ) async {
+    usePhoneViewport(tester);
+    await pumpScreen(tester, WorkoutLogScreen(viewModel: _workout(FakeJournalDayRepository())));
+    final field = find.widgetWithText(TextField, 'Thời lượng');
+    final search = find.byType(SearchBar);
+    final firstCode = tester.widget<RadioListTile<String>>(find.byType(RadioListTile<String>).first).value;
+    final first = find.byWidgetPredicate((w) => w is RadioListTile<String> && w.value == firstCode);
+    final before = (tester.getRect(field), tester.getRect(search));
+    expect(first.hitTestable(), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(first.hitTestable(), findsNothing, reason: 'danh sách đã cuộn');
+    expect((tester.getRect(field), tester.getRect(search)), before);
+    expect(field.hitTestable(), findsOneWidget);
+    expect(search.hitTestable(), findsOneWidget);
+    // Thanh tiêu đề và phần ghim đổi nền cùng nhau.
+    final cs = Theme.of(tester.element(field)).colorScheme;
+    final pinned = tester.widget<Material>(find.ancestor(of: field, matching: find.byType(Material)).first);
+    expect(pinned.color, cs.surfaceContainer);
+  });
+
+  testWidgets('màn Thêm buổi tập: chỗ thấp (bàn phím mở, chữ 200%) thì phần ghim tự cuộn, không tràn', (tester) async {
+    usePhoneViewport(tester, size: const Size(360, 640));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.view.viewInsets = FakeViewPadding(bottom: 380 * tester.view.devicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+    await pumpScreen(tester, WorkoutLogScreen(viewModel: _workout(FakeJournalDayRepository())), settle: false);
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('màn Sửa buổi tập: xóa ngay không hỏi, đóng màn, Hoàn tác (ui-dong-bo)', (tester) async {
     final repo = FakeJournalDayRepository();
     final code = testPack.activities.keys.first;
@@ -176,7 +212,11 @@ void main() {
     await expectA11yGuidelines(tester);
     expect(find.text('Sửa buổi tập'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('Xóa khỏi nhật ký'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('Xóa khỏi nhật ký'),
+      300,
+      scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xóa khỏi nhật ký'));
     await tester.pumpAndSettle();
