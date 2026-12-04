@@ -26,8 +26,8 @@ import '../../core/push_once.dart';
 const _rowTop = 14.0;
 const _rowPadding = EdgeInsetsDirectional.only(start: AppSpacing.md, end: AppSpacing.xl);
 
-/// Cỡ dấu trạng thái, cũng là bề rộng tối thiểu của cột giờ.
-const _dotSize = 28.0;
+/// Cỡ dấu trạng thái (bằng cao một dòng phụ), cũng là bề rộng tối thiểu của cột giờ.
+const _dotSize = 20.0;
 
 class TodayDosesScreen extends StatefulWidget {
   const TodayDosesScreen({super.key, required this.viewModel});
@@ -157,14 +157,14 @@ class _TimeSlot extends StatelessWidget {
                         child: _Connector(),
                       ),
               ),
-              // Giờ canh giữa dòng tên đầu tiên.
+              // Giờ canh giữa dòng tên đầu tiên; dấu ngay dưới, ngang dòng phụ. Cụm hai thứ vừa đúng hai dòng chữ nên
+              // nằm giữa dòng danh sách (chủ dự án yêu cầu 04/12/2026).
               ConstrainedBox(
                 constraints: BoxConstraints(minHeight: scaler.scale(nameStyle.fontSize!) * nameStyle.height!),
                 child: Center(
                   child: Semantics(header: true, child: Text(formatMinutesHhMm(time), style: timeStyle)),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xs),
               // Chỉ để nhìn: trạng thái từng lần đã có chữ hoặc nút ở dòng.
               ExcludeSemantics(child: _SlotDot(status)),
               if (!isLast)
@@ -214,7 +214,7 @@ class _SlotDot extends StatelessWidget {
         color: fill,
         border: fill == null ? Border.all(color: cs.outline, width: 2) : null,
       ),
-      child: icon == null ? null : Icon(icon, size: 18, color: ink),
+      child: icon == null ? null : Icon(icon, size: 14, color: ink),
     );
   }
 }
