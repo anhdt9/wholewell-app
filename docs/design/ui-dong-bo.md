@@ -13,11 +13,11 @@ Trạng thái: Đã duyệt (03/12/2026: chủ dự án yêu cầu "làm full lu
 
 - **Material 3 bản gốc (baseline)**, đúng như Flutter (`material_ui`) hỗ trợ. Bản M3 Expressive Flutter chưa hỗ trợ nên không thuộc phạm vi.
 - Điện thoại (compact). Máy tính bảng ngoài phạm vi.
-- **Không có ngoại lệ.** Chỗ nào bản nháp trước làm khác M3 đã đổi theo hướng dẫn đọc lại ngày 03/12/2026.
+- **Không có ngoại lệ**, trừ một chỗ chủ dự án chọn ngày 04/12/2026: thông báo nhỏ có nút tự đóng sau 3 giây (C1). Chỗ nào bản nháp trước làm khác M3 đã đổi theo hướng dẫn đọc lại ngày 03/12/2026.
 
 | # | Thay đổi người dùng thấy | Trước |
 |---|---|---|
-| C1 | Thông báo nhỏ có nút (Hoàn tác) **ở lại tới khi bấm, đóng (✕, vuốt) hoặc có thông báo khác**; chỉ một nút. Thông báo không nút tự đóng sau 4 giây | Tự đóng sau 3 giây; ghi nhanh có thêm nút "Sửa" |
+| C1 | Thông báo nhỏ chỉ một nút. Có nút (Hoàn tác, Sửa) thì kèm ✕ và **tự đóng sau 3 giây** (chủ dự án chọn 04/12/2026, khác M3); đang bật trình đọc màn hình, hoặc nút "Thử lại" khi đọc lỗi, thì ở lại tới khi bấm, đóng (✕, vuốt) hay có thông báo khác. Không nút thì tự đóng sau 4 giây | Tự đóng sau 3 giây; ghi nhanh có thêm nút "Sửa" |
 | C2 | Xóa mục nhật ký **xóa ngay**; "Hoàn tác" chép lại đúng như cũ (kể cả trừ kho, lần theo lịch) | Ẩn trước, xóa thật khi thông báo đóng |
 | C3 | Giờ trong ngày: công tắc bữa thành **ô chọn** (công tắc theo M3 phải có hiệu lực ngay) | Công tắc |
 | C4 | Biểu mẫu thành **hộp thoại toàn màn hình**: ✕ và "Lưu" trên thanh. "Lưu" luôn bấm được; thiếu hay sai thì báo lỗi dưới ô. Đóng khi đã sửa thì hỏi "Bỏ thay đổi?"; lưu hỏng thì hộp thoại "Chưa lưu được" | Nút "Lưu" ở đáy, trong thân hoặc trên thanh; có màn khóa nút |
@@ -40,11 +40,13 @@ Trạng thái: Đã duyệt (03/12/2026: chủ dự án yêu cầu "làm full lu
 | K3 Hộp thoại toàn màn hình | Biểu mẫu có nhập liệu hoặc bộ chọn lồng | App bar: ✕, tiêu đề, nút chữ "Lưu" (hoặc động từ) luôn bấm được; không có nút ở đáy |
 | K4 Bảng đáy | Chọn nhanh, cảnh báo, xác nhận lần uống | Tay kéo (chạm để mở hết hoặc thu); cao theo nội dung, tối đa nửa màn lúc mở; kéo lên mở hết màn, khi đó có ✕; nội dung cuộn trong bảng; nút chính ghim đáy bảng; cảnh báo lên đầu |
 | K5 Hộp thoại cơ bản | Xác nhận, câu hỏi ngắn | Tiêu đề nói rõ việc; tối đa hai nút chữ, xác nhận ở cuối; việc phá hủy dùng màu lỗi; nút xác nhận được khóa tới khi chọn hoặc gõ đủ |
-| K6 Thông báo nhỏ | Kết quả vừa làm | Nổi trên thanh điều hướng và nút nổi; một lần một thông báo; tối đa hai câu; tối đa một nút hành động kèm ✕, ở lại tới khi bấm, đóng hoặc có thông báo khác; không nút thì tự đóng sau 4 giây; không biểu tượng |
+| K6 Thông báo nhỏ | Kết quả vừa làm | Nổi trên thanh điều hướng và nút nổi; một lần một thông báo; tối đa hai câu; tối đa một nút hành động kèm ✕, tự đóng sau 3 giây (ở lại khi bật trình đọc màn hình hoặc nút "Thử lại"); không nút thì tự đóng sau 4 giây; không biểu tượng |
 | K7 Màn tìm | Mọi ô tìm | Toàn màn hình: ←, ô gõ tự bật bàn phím, ✕ xóa chữ; chưa gõ thì gợi ý (gần đây, đã lưu) |
 | K8 Chọn ngày | Đổi ngày ghi, đổi ngày đang xem | Toàn màn hình: ✕, "Lưu"; ngày đang chọn ở đầu, nút đổi giữa lịch và gõ ngày; lỗi dưới ô |
 
 Đang lưu ở K3: "Lưu" đổi thành vòng quay nhỏ, ✕ tắt. Lưu hỏng: hộp thoại "Chưa lưu được" (một nút "Đóng"), giữ nguyên biểu mẫu.
+
+Chuyển màn (04/12/2026): mọi trang dùng chuyển màn Material của Flutter; trang bị phủ, kể cả màn chính, lùi và mờ đi, không đứng yên dưới trang đang hiện (đứng yên thì ripple trên thẻ vừa chạm chạy tới hết, thấy rõ dưới trang mới). K3 cũng mở như trang thường, không đặt `fullscreenDialog`. Riêng từ màn đang tải vào màn chính không hiệu ứng ([audit-ux-2026-12](../specs/audit-ux-2026-12.md), mục C).
 
 ### Chữ (Be Vietnam Pro, thang M3)
 
@@ -465,9 +467,9 @@ Số cao bất thường: hộp thoại "Kiểm tra lại đơn vị" (bảng H�
 ┌────────────────────────────────────┐
 │ ✕  Thêm buổi tập              Lưu  │
 ├────────────────────────────────────┤
-│ ┌ Thời lượng              phút ┐   │
-│ ╭ 🔍 Tìm hoạt động                ╮│ chạm mở màn tìm (K7)
-│ Đi bộ nhanh: MET 4,8, ~158 kcal    │ khi đã chọn; ẩn calo thì bỏ
+│ ┌ Thời lượng              phút ┐   │ ghim: không cuộn theo danh sách
+│ ╭ 🔍 Tìm hoạt động                ╮│ ghim, chạm mở màn tìm (K7)
+│ Đi bộ nhanh: MET 4,8, ~158 kcal    │ ghim; khi đã chọn; ẩn calo thì bỏ
 │ ◉ Đi bộ nhanh (5,6–6,3 km/h)    👣 │ RadioListTile (chạm thẳng, 1 chạm)
 │      MET 4,8                       │
 │ ○ Đi bộ rất nhanh …             👣 │
@@ -476,7 +478,9 @@ Số cao bất thường: hộp thoại "Kiểm tra lại đơn vị" (bảng H�
 └────────────────────────────────────┘
 ```
 
-Bấm Lưu khi chưa chọn: dòng lỗi "Chọn một hoạt động." trên danh sách. Phút trống hay 0: lỗi dưới ô.
+Bấm Lưu khi chưa chọn: dòng lỗi "Chọn một hoạt động." trên danh sách (trong phần ghim). Phút trống hay 0: lỗi dưới ô.
+
+Phần ghim (chủ dự án yêu cầu 04/12/2026): ngày đang ghi (khi không phải hôm nay), ô Thời lượng, ô tìm, dòng calo và dòng lỗi đứng dưới thanh tiêu đề; chỉ danh sách cuộn. Danh sách đã cuộn thì phần ghim đổi nền cùng thanh tiêu đề (trạng thái "scrolled under" của M3). Chỗ thấp (bàn phím mở, chữ 200%) thì phần ghim tự cuộn trong nó, không tràn.
 
 ### Chi tiết chất
 
@@ -602,12 +606,12 @@ Nút theo trạng thái (lặp trên nhiều dòng nên không dùng Filled): tr
 │ Uống sớm                          │ titleLarge của bảng
 │ Ghi cho lần 21:30 theo lịch hay   │
 │ lần uống thêm?                    │
-│ ⏰ Lần 21:30 theo lịch          ▸ │ một chạm là ghi
-│ ＋ Lần uống thêm                 ▸ │
+│ ⏰ Lần 21:30 theo lịch            │ một chạm là ghi
+│ ＋ Lần uống thêm                   │
 └───────────────────────────────────┘
 ```
 
-Đóng bảng (vuốt, chạm ngoài, Quay lại) thì không ghi gì.
+Hai dòng không có ▸: chạm là ghi ngay, không mở màn nào (chủ dự án 04/12/2026). Đóng bảng (vuốt, chạm ngoài, Quay lại) thì không ghi gì.
 
 ### Chọn ngày (K8)
 
@@ -713,7 +717,23 @@ Bấm Lưu mà lịch vượt giới hạn: bảng cảnh báo (K4) với thẻ 
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
 
-Ô tìm trên đầu thay dòng "Tìm theo tên sản phẩm"; gõ 8–14 chữ số thì tra theo mã vạch. Đã chọn ảnh thì "Đọc N ảnh" là nút chính, "Quét mã vạch" thành nút tonal. Chọn phiên bản nhãn là bảng đáy. Khung máy quét, xin quyền camera: giữ bố cục hiện có, đổi thành phần theo chuẩn.
+Ô tìm trên đầu thay dòng "Tìm theo tên sản phẩm"; gõ 8–14 chữ số thì tra theo mã vạch. Đã chọn ảnh thì "Đọc N ảnh" là nút chính, "Quét mã vạch" thành nút tonal. Chọn phiên bản nhãn là bảng đáy. Xin quyền camera: giữ bố cục hiện có, đổi thành phần theo chuẩn.
+
+Khung máy quét là một thẻ viền (chủ dự án yêu cầu 04/12/2026):
+
+```
+┌────────────────────────────────┐ Card.outlined
+│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓🔦│ nút đèn ở góc trên phải, ngoài khung ngắm
+│▓┌────────────────────────────┐▓│ khung camera cao 208 dp
+│▓│                            │▓│ khung ngắm rộng theo thẻ: chừa 16 dp
+│▓└────────────────────────────┘▓│ hai bên, 56 dp trên và dưới
+│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+│  Đưa mã vạch vào khung để tìm  │ gợi ý trong cùng thẻ, canh giữa
+│  sản phẩm đã lưu hoặc trong …  │
+└────────────────────────────────┘
+```
+
+Khung tạm dừng: nền `surfaceContainerHighest` với biểu tượng mã vạch ở giữa. Lỗi quyền camera: giữ nội dung hiện có trên cùng nền đó (không lồng thêm thẻ).
 
 ### Sản phẩm mới, Sửa sản phẩm (K3)
 
@@ -837,19 +857,23 @@ Chính sách quyền riêng tư: tiêu đề app bar "Chính sách riêng tư" (
 ┌────────────────────────────────────┐
 │ ←  Sao lưu và khôi phục            │
 ├────────────────────────────────────┤
-│ Tệp mã hóa trên máy                │
-│ Xuất ra tệp .wwbackup để tự giữ…   │
-│ Lần gần nhất: 03/12/2026 13:54     │
-│ [        Tạo tệp sao lưu         ] │
-│ ‹Khôi phục từ tệp›                 │
-│ Google Drive (tùy chọn)            │
-│ Dữ liệu gửi lên thư mục ẩn…        │
-│ (       Kết nối Google Drive     ) │
-│ ‹Khôi phục từ Drive›               │
+│ ┌────────────────────────────────┐ │ Card.outlined
+│ │ (📱) Tệp mã hóa trên máy       │ │ biểu tượng trong vòng tròn
+│ │ Xuất ra tệp .wwbackup để tự…   │ │
+│ │ Lần gần nhất: 03/12/2026 13:54 │ │
+│ │ [      Tạo tệp sao lưu       ] │ │
+│ │ ( viền  Khôi phục từ tệp     ) │ │ OutlinedButton
+│ └────────────────────────────────┘ │
+│ ┌────────────────────────────────┐ │
+│ │ (☁) Google Drive (tùy chọn)    │ │
+│ │ Dữ liệu gửi lên thư mục ẩn…    │ │
+│ │ (        Kết nối Drive       ) │ │ tonal
+│ │ ( viền  Khôi phục từ Drive   ) │ │
+│ └────────────────────────────────┘ │
 └────────────────────────────────────┘
 ```
 
-Đã kết nối Drive: dòng "Tài khoản: …", `(Sao lưu lên Drive)`, `‹Khôi phục từ Drive›`, `‹Ngắt kết nối›` (màu lỗi).
+Hai nơi giữ bản sao, mỗi nơi một thẻ (chủ dự án yêu cầu 04/12/2026: thấy rõ phần trên máy và phần đám mây). Nút trong thẻ xếp dọc, trải hết bề ngang thẻ. Đã kết nối Drive: dòng "Tài khoản: … · Lần gần nhất: …", `(Sao lưu lên Drive)`, nút viền "Khôi phục từ Drive", `‹Ngắt kết nối›` (màu lỗi), đều trong thẻ Drive. Có bản trên Drive chờ xóa thì thẻ báo đó nằm trên hai thẻ.
 
 ### Tạo tệp, Sao lưu lên Drive, Khôi phục (K3)
 
@@ -998,6 +1022,8 @@ Chỉ chữ thêm hoặc đổi; còn lại giữ nguyên `app_vi.arb`.
 | Hủy chọn nơi lưu tệp sao lưu | thông báo nhỏ "Chưa lưu được tệp sao lưu." | (dòng chữ dưới nút) |
 | Chi tiết chất khi xem ngày khác: ô thứ nhất | Hôm qua · 21/11 | Hôm nay |
 | Chi tiết chất khi xem ngày khác: tiêu đề nhóm | Đóng góp hôm qua, 3/12 · 7 ngày đến 21/11 | Đóng góp hôm nay · 7 ngày qua |
+| Gợi ý dưới khung quét | Đưa mã vạch vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn. | Đưa mã vạch sản phẩm vào khung … (dòng cuối còn một chữ) |
+| Nút kết nối ở thẻ Google Drive | Kết nối Drive | Kết nối Google Drive (xuống dòng ở chữ 200% trong thẻ; tên "Google Drive" đã ở đầu thẻ) |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

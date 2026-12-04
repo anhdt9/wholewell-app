@@ -6,7 +6,7 @@ Thứ tự MVP: mục 99 trong docs/status.md
 
 ## Mục tiêu
 
-Mọi màn của app theo một bộ chuẩn chung: **Material Design 3** (M3, của Google). Thành phần dùng đúng hình dạng, kích thước, cỡ chữ, trạng thái và cách dùng của M3. Nhận diện WholeWell giữ ở hai chỗ: màu teal (làm hạt sinh bảng màu M3) và phông Be Vietnam Pro. Chỉ tự dựng thành phần khi M3 không có, và phần tự dựng dùng màu, chữ, khoảng cách của M3. **Không có ngoại lệ** so với M3 bản gốc.
+Mọi màn của app theo một bộ chuẩn chung: **Material Design 3** (M3, của Google). Thành phần dùng đúng hình dạng, kích thước, cỡ chữ, trạng thái và cách dùng của M3. Nhận diện WholeWell giữ ở hai chỗ: màu teal (làm hạt sinh bảng màu M3) và phông Be Vietnam Pro. Chỉ tự dựng thành phần khi M3 không có, và phần tự dựng dùng màu, chữ, khoảng cách của M3. **Không có ngoại lệ** so với M3 bản gốc, trừ một chỗ chủ dự án chọn ngày 04/12/2026: thông báo nhỏ có nút tự đóng sau 3 giây (dòng "Thông báo nhanh").
 
 ## Vì sao Material 3
 
@@ -82,7 +82,7 @@ Giá trị mặc định (cỡ chữ, góc, chiều cao) lấy từ mã token c�
 ## Thiết kế kỹ thuật
 
 - **Dữ liệu:** lược đồ không đổi.
-- **Xóa có Hoàn tác:** thông báo M3 có nút ở lại không hạn, nên cách "ẩn trước, xóa thật sau" của [audit-decisions-2026-12](audit-decisions-2026-12.md) (T2) làm kho và lần theo lịch trễ, bản sao lưu còn mục đã xóa, khôi phục xong rồi xóa thật có thể xóa nhầm. Đổi thành **xóa ngay kèm bản chụp mọi hàng** (`journal_db`), "Hoàn tác" chép lại đúng như cũ; hộp đã bị dùng hết thì chỉ trừ lại phần còn trừ được, lần theo lịch đã bị đánh dấu lại thì giữ lần mới. Khôi phục hay xóa toàn bộ dữ liệu thì đóng mọi thông báo và bỏ Hoàn tác đang chờ.
+- **Xóa có Hoàn tác:** thông báo M3 có nút ở lại không hạn, nên cách "ẩn trước, xóa thật sau" của [audit-decisions-2026-12](audit-decisions-2026-12.md) (T2) làm kho và lần theo lịch trễ, bản sao lưu còn mục đã xóa, khôi phục xong rồi xóa thật có thể xóa nhầm. Đổi thành **xóa ngay kèm bản chụp mọi hàng** (`journal_db`), "Hoàn tác" chép lại đúng như cũ; hộp đã bị dùng hết thì chỉ trừ lại phần còn trừ được, lần theo lịch đã bị đánh dấu lại thì giữ lần mới. Khôi phục hay xóa toàn bộ dữ liệu thì đóng mọi thông báo và bỏ Hoàn tác đang chờ. (Từ 04/12/2026 thông báo tự đóng sau 3 giây theo ý chủ dự án; vẫn giữ cách xóa ngay, vì khi bật trình đọc màn hình thông báo vẫn ở lại không hạn.)
 - **Nơi đặt mã:** theme và thành phần không có chữ, màu riêng của app ở `packages/design_system`; màu miền (nguồn, bổ sung, đạm, béo, carb, cảnh báo) ở `app/lib/ui/design_system/tokens.dart`; thành phần có chữ app ở `app/lib/ui/common/`.
 - **E6:** `supplement_dose_repository.dart` chỉ liệt kê chất vượt trong ngày, mỗi chất một lần, chỉ chất lần uống này góp vào, như `food_repository.dart`.
 
@@ -122,7 +122,7 @@ Giá trị mặc định (cỡ chữ, góc, chiều cao) lấy từ mã token c�
 | Chọn giờ, ngày (9) | Time picker, full-screen date picker mở từ list item "nhãn … giá trị" | Một kiểu dòng; ngày có chế độ gõ | D4 |
 | Hộp thoại (19 chỗ dựng) | Basic dialog | Tối đa hai nút chữ; xác nhận ở cuối, khóa tới khi chọn hoặc gõ đủ; tiêu đề nói rõ việc; gộp bản trùng; câu hỏi chọn một trong hai cách thì dùng bảng đáy | D13, D15 |
 | Bảng đáy | Modal bottom sheet | Có tay kéo; cao theo nội dung, lúc mở tối đa nửa màn, kéo lên mở hết và có ✕; nút chính ghim đáy; cảnh báo lên đầu | |
-| Thông báo nhanh | Snackbar | Một lần một thông báo, tối đa hai câu, một nút; có nút thì kèm ✕ và ở lại tới khi bấm, đóng hoặc bị thay, không nút thì tự đóng; không che nút nổi, thanh tab | |
+| Thông báo nhanh | Snackbar | Một lần một thông báo, tối đa hai câu, một nút; có nút thì kèm ✕ và tự đóng sau 3 giây (chủ dự án chọn 04/12/2026; M3 khuyên ở lại), riêng khi bật trình đọc màn hình hoặc nút "Thử lại" lúc đọc lỗi thì ở lại tới khi bấm, đóng hoặc bị thay; không nút thì tự đóng sau 4 giây; không che nút nổi, thanh tab | |
 | Đang tải (25) | Progress indicator | Chỉ hiện sau 200 ms; một kiểu vòng quay; bỏ khung xương | |
 | Trống, lỗi | *Tự dựng:* `EmptyState`, `ErrorState` | Trống có nút hành động; lỗi có "Thử lại" | |
 | Lưu ý, cảnh báo | *Tự dựng:* `NoticeCard` ba mức (thông tin, cảnh báo hổ phách, lỗi) | Một thành phần | D8 |
@@ -148,7 +148,8 @@ Làm cả bốn nhóm màn trong **một lần, một PR** (chủ dự án 03/12
 - [ ] Thông báo sau khi ghi bổ sung: mỗi chất vượt tối đa một dòng, chỉ chất lần uống góp vào (E6).
 - [ ] Biểu mẫu toàn màn hình: đóng khi đã sửa thì hỏi "Bỏ thay đổi?"; lưu thiếu dữ liệu thì báo lỗi dưới ô, không mất dữ liệu đã nhập; lưu hỏng thì hộp thoại.
 - [ ] Xóa mục nhật ký: mất ngay khỏi mọi màn, kho và lần theo lịch trả lại ngay; "Hoàn tác" chép lại đúng như cũ (test `journal_db` cho từng loại). Khôi phục dữ liệu thì không còn thông báo Hoàn tác cũ.
-- [ ] Thông báo nhỏ có nút ở lại tới khi bấm, đóng hoặc bị thay; mỗi thông báo một nút, tối đa hai câu.
+- [ ] Thông báo nhỏ có nút tự đóng sau 3 giây, đóng sớm được bằng ✕; khi bật trình đọc màn hình, và nút "Thử lại" lúc đọc lỗi, thì ở lại tới khi bấm, đóng hoặc bị thay; mỗi thông báo một nút, tối đa hai câu.
+- [ ] Chuyển màn: trang bị phủ, kể cả màn chính, lùi và mờ đi theo chuyển màn Material; không trang nào mở kiểu `fullscreenDialog`; từ màn đang tải vào màn chính không hiệu ứng.
 - [ ] Ảnh mẫu (golden) của bảng thành phần chung, sáng và tối, chạy trên CI.
 - [ ] Số lần chạm của các luồng ghi không tăng; test hiện có vẫn qua (sửa test chỉ ở chỗ đổi theo thiết kế).
 

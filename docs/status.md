@@ -662,15 +662,22 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
 99. **Đồng bộ giao diện theo Material Design 3** ([đặc tả](specs/ui-dong-bo.md), [thiết kế](design/ui-dong-bo.md) duyệt 03/12/2026; chủ dự án: "làm full luôn, đúng chuẩn m3 cho tôi không có ngoại lệ"; nhánh `feat/ui-dong-bo-m3`, PR chờ duyệt):
     - Soát giao diện 03/12/2026: 6 lỗi hiển thị (E1: tiêu đề mọi màn chỉ cỡ 14; E6: thông báo sau khi ghi bổ sung lặp dòng chất vượt) và 15 chỗ thiếu đồng bộ (D1–D15).
-    - Chốt: M3 bản gốc, không ngoại lệ; màu sinh từ teal, màu riêng theo "custom color" của M3; Material Symbols; biểu mẫu thành hộp thoại toàn màn hình; danh sách trải hết bề ngang; một PR cho cả bốn nhóm màn.
+    - Chốt: M3 bản gốc, không ngoại lệ (04/12/2026 chủ dự án thêm một: thông báo có nút tự đóng sau 3 giây); màu sinh từ teal, màu riêng theo "custom color" của M3; Material Symbols; biểu mẫu thành hộp thoại toàn màn hình; danh sách trải hết bề ngang; một PR cho cả bốn nhóm màn.
     - **Làm xong 04/12/2026:** nền (theme một hạt teal không ghi đè thành phần, Material Symbols thay Lucide, thành phần chung trong `design_system`) và mọi màn: khung 4 tab, Hôm nay, Lần uống hôm nay, Ghi món, Khẩu phần, Sửa món, Nhập theo nhãn, Nước, Buổi tập, Nhật ký, Chi tiết chất, nhóm Bổ sung, nhóm Tôi, Sao lưu và khôi phục, thiết lập ban đầu, Trạng thái dữ liệu.
-    - **Đổi hành vi** (đủ trong thiết kế, bảng C1–C11 và "Nội dung chữ"): xóa món, lần uống, nước, buổi tập thì xóa ngay, thông báo "Hoàn tác" ở lại tới khi bấm, đóng hoặc bị thay (thay mốc 3 giây của audit-decisions T2; `journal_db` thêm `deleteEntry`/`restoreEntry`, không đổi lược đồ); thông báo ghi nhanh bỏ nút "Sửa"; biểu mẫu thành hộp thoại toàn màn hình, "Lưu" luôn bấm được, lỗi dưới ô, hỏi "Bỏ thay đổi?".
+    - **Đổi hành vi** (đủ trong thiết kế, bảng C1–C11 và "Nội dung chữ"): xóa món, lần uống, nước, buổi tập thì xóa ngay kèm bản chụp, "Hoàn tác" chép lại (thay cách "ẩn trước, xóa sau" của audit-decisions T2; `journal_db` thêm `deleteEntry`/`restoreEntry`, không đổi lược đồ); thông báo ghi nhanh bỏ nút "Sửa"; biểu mẫu thành hộp thoại toàn màn hình, "Lưu" luôn bấm được, lỗi dưới ô, hỏi "Bỏ thay đổi?".
     - Test mới: `app/test/ui_m3_layout_test.dart` (mọi màn ở 360 dp, chữ 100/130/200%, sáng và tối: không tràn, không đứt chữ giữa từ, tiêu đề không bị cắt, nút một dòng ở 200%, tối đa một nút Filled, vùng chạm 48 dp); nhóm "giao diện theo Material 3" trong `architecture_rules_test.dart`; tương phản trong `wholewell_palette_test.dart`; `journal_db/test/delete_restore_test.dart`.
     - APK prod arm64 101.599.240 byte (ngân sách 105.000.000): biểu tượng được cắt bớt phông khi build nên gần như không tăng.
     - Kiểm trên máy ảo Android 11 (360 × 640 dp, bản dev, nhật ký giả lập 2 năm) và sửa 6 chỗ: bảng đạm, béo, carb dính cột và "Trong khoảng" xuống dòng; bảng Ghi bị cắt đáy hai thẻ; thông báo đẩy "Hoàn tác" xuống hàng dù câu ngắn; giờ bữa ở tab Tôi rơi một mình; "km/h" bị ngắt; ✕ xóa chữ ở màn tìm làm mất bàn phím khi chạm bằng bút S Pen (ngón tay không bị). Test bố cục thêm khung cao 592 dp. Ảnh sau khi làm: [1](design/ui-dong-bo/sau-1.png), [2](design/ui-dong-bo/sau-2.png), [3](design/ui-dong-bo/sau-3.png).
     - Chủ dự án yêu cầu thêm: Chi tiết chất mở từ ngày cũ gọi đúng ngày ("Hôm qua", "Đóng góp 21/11", "7 ngày đến …") thay vì "hôm nay" (lỗi có từ trước).
     - Ảnh golden đã sinh lại trên CI và commit.
     - S24: 04/12/2026 đã cài bản prod build từ commit d27a05f (`adb install -r --user 0`, giữ dữ liệu); APK vẫn 101.599.240 byte.
+    - **Chủ dự án yêu cầu thêm sau khi xem trên máy** (04/12/2026, chưa có trong bản trên S24; wireframe trong thiết kế đã cập nhật):
+      - Chuyển màn: màn chính đứng yên dưới màn mới đang hiện dần, nên ripple trên thẻ vừa chạm chạy tới hết. Route gốc đổi từ `NoTransitionPage` sang `RootPage` (từ màn đang tải vào vẫn không hiệu ứng, bị phủ thì lùi và mờ); bỏ `fullscreenDialog` ở 4 màn nhóm Bổ sung. Test `app/test/page_transition_test.dart`.
+      - Thông báo có nút ("Hoàn tác", "Sửa") tự đóng sau 3 giây; bật trình đọc màn hình, hoặc "Thử lại" khi đọc lỗi, thì ở lại.
+      - Khung quét mã thành một thẻ, khung ngắm rộng theo thẻ, câu gợi ý ngắn lại.
+      - Sao lưu và khôi phục: hai thẻ "Tệp mã hóa trên máy" và "Google Drive"; nút "Kết nối Drive".
+      - Bảng "Uống sớm": bỏ mũi tên ở hai lựa chọn (chạm là ghi).
+      - Thêm, Sửa buổi tập: ô Thời lượng và Tìm hoạt động ghim trên đầu, chỉ danh sách cuộn.
 
 ## Để sau MVP (giai đoạn 2)
 
