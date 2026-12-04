@@ -198,6 +198,15 @@ void main() {
       expect(label.right, lessThan(name.left), reason: time);
     }
 
+    // Cụm giờ và dấu vừa đúng hai dòng chữ của dòng danh sách, nên cách đều mép trên và mép dưới.
+    final dot = find.ancestor(of: find.byIcon(Symbols.check), matching: find.byType(Container)).first;
+    expect(tester.getSize(dot), const Size.square(20));
+    final row = tester.getRect(find.byType(ListTile).first);
+    expect(
+      tester.getTopLeft(names.first).dy - row.top,
+      moreOrLessEquals(row.bottom - tester.getRect(dot).bottom, epsilon: 1.5),
+    );
+
     final handle = tester.ensureSemantics();
     await tester.pump();
     final spoken = [for (final n in tester.semantics.simulatedAccessibilityTraversal()) n.label];

@@ -10,6 +10,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
 
+import 'helpers/golden.dart';
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _state(ReferencePack pack) async {
@@ -23,9 +24,15 @@ Future<AppBootstrap> _state(ReferencePack pack) async {
 }
 
 /// Lịch vitamin C lúc giờ hiện tại (đang trong khung uống).
-Future<void> _scheduleNow(AppBootstrap state) async {
+Future<void> _scheduleNow(AppBootstrap state) {
+  final now = clock.now();
+  return _scheduleAt(state, now.hour * 60 + now.minute);
+}
+
+/// Lịch của sản phẩm [name] (vitamin C) lúc [timeOfDay] (phút trong ngày).
+Future<void> _scheduleAt(AppBootstrap state, int timeOfDay, {String name = 'Vitamin C 500'}) async {
   final id = await state.createProductWithIngredientsAndBox(
-    name: 'Vitamin C 500',
+    name: name,
     countUnit: CountUnit.tablet,
     unitsPerServing: 1,
     ingredients: const [
@@ -42,14 +49,15 @@ Future<void> _scheduleNow(AppBootstrap state) async {
     ],
     initialBoxRemaining: 30,
   );
-  final now = clock.now();
-  await state.addSchedule(id, now.hour * 60 + now.minute, 1, validFrom: dayKey(state.day));
+  await state.addSchedule(id, timeOfDay, 1, validFrom: dayKey(state.day));
 }
 
 Finder _avatarOf(IconData icon) => find.ancestor(of: find.byIcon(icon), matching: find.byType(CircleAvatar));
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
+  // Bố cục chọn theo bề rộng chữ: đo bằng phông thật của app.
+  setUpAll(loadAppFonts);
 
   testWidgets('icon 40 dp như thẻ Nước; tiêu đề, tên sản phẩm thẳng lề; nút rộng cả thẻ; không còn "Xem tất cả"; chạm '
       'hàng đầu mở Lần uống hôm nay', (tester) async {
@@ -106,5 +114,83 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Đã uống'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('chưa tới giờ, 360 dp: thẻ một dòng, nút "Uống sớm?" ở đuôi; cả hàng và nút mở Lần uống hôm nay', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(DateTime(2026, 11, 29, 8)), () async {
+      usePhoneViewport(tester);
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _scheduleAt(state, 19 * 60 + 15);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+
+      final title = find.text('Lần uống 19:15');
+      final button = find.widgetWithText(TextButton, 'Uống sớm?');
+      final card = find.ancestor(of: title, matching: find.byType(Card)).first;
+      expect(tester.getSize(card).height, 72, reason: 'một dòng danh sách, không chừa hàng riêng cho nút');
+      expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+      expect(tester.getCenter(button).dy, moreOrLessEquals(tester.getCenter(card).dy, epsilon: 1));
+      expect(
+        tester.getRect(find.text('Uống sớm?')).right,
+        moreOrLessEquals(tester.getRect(card).right - 24, epsilon: 1),
+        reason: 'chữ nút thẳng với mũi tên của thẻ Nước',
+      );
+      expect(tester.getRect(title).right, lessThanOrEqualTo(tester.getRect(button).left));
+
+      final handle = tester.ensureSemantics();
+      await tester.pump();
+      final spoken = [for (final n in tester.semantics.simulatedAccessibilityTraversal()) n.label];
+      expect(spoken.where((l) => l.contains('Xem tất cả lần uống hôm nay')), [
+        startsWith('Lần uống 19:15, Vitamin C 500.'),
+      ], reason: '$spoken');
+      expect(spoken.where((l) => l == 'Uống sớm?'), hasLength(1), reason: '$spoken');
+      handle.dispose();
+
+      for (final target in [title, button]) {
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+        expect(find.byType(TodayDosesScreen), findsOneWidget);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+      }
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('chưa tới giờ, tên dài không vừa hai dòng cạnh nút: nút xuống dưới, tên rộng cả thẻ', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 11, 29, 8)), () async {
+      usePhoneViewport(tester);
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      const name = 'Kẽm gluconate 15 mg viên nén bao phim hương cam';
+      await _scheduleAt(state, 19 * 60 + 15, name: name);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(find.text('Uống sớm?')).dy, greaterThan(tester.getBottomLeft(find.text(name)).dy));
+      final card = find.ancestor(of: find.text(name), matching: find.byType(Card)).first;
+      expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('chưa tới giờ, chữ 200%: nút xuống dưới, thẳng lề chữ', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 11, 29, 8)), () async {
+      usePhoneViewport(tester);
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _scheduleAt(state, 19 * 60 + 15);
+      await pumpWholeWellApp(tester, state, textScale: 2);
+      await tester.pumpAndSettle();
+
+      final title = find.text('Lần uống 19:15');
+      final label = find.text('Uống sớm?');
+      expect(tester.getTopLeft(label).dy, greaterThan(tester.getBottomLeft(find.text('Vitamin C 500')).dy));
+      expect(tester.getTopLeft(label).dx, moreOrLessEquals(tester.getTopLeft(title).dx, epsilon: 1));
+      expect(tester.takeException(), isNull);
+    });
   });
 }
