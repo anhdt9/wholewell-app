@@ -216,11 +216,29 @@ enum class PbNotificationActionKind(val raw: Int) {
   }
 }
 
+/** Kết quả ghi từ nút "Đã uống" trên thông báo (đặc tả notification-log-dose). */
+enum class PbReminderLogResult(val raw: Int) {
+  LOGGED(0),
+  NOTHING_TO_LOG(1),
+  NEEDS_EXPIRED_CHOICE(2),
+  FAILED(3);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): PbReminderLogResult? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class PbNotificationAction (
   val kind: PbNotificationActionKind,
   val timeOfDayMinutes: Long? = null,
-  val scheduleIds: List<Long>
+  val scheduleIds: List<Long>,
+  /** Ngày của lần nhắc (`YYYY-MM-DD`); null với thông báo hiện trước bản có trường này. */
+  val day: String? = null
 )
  {
   companion object {
@@ -228,7 +246,8 @@ data class PbNotificationAction (
       val kind = pigeonVar_list[0] as PbNotificationActionKind
       val timeOfDayMinutes = pigeonVar_list[1] as Long?
       val scheduleIds = pigeonVar_list[2] as List<Long>
-      return PbNotificationAction(kind, timeOfDayMinutes, scheduleIds)
+      val day = pigeonVar_list[3] as String?
+      return PbNotificationAction(kind, timeOfDayMinutes, scheduleIds, day)
     }
   }
   fun toList(): List<Any?> {
@@ -236,6 +255,7 @@ data class PbNotificationAction (
       kind,
       timeOfDayMinutes,
       scheduleIds,
+      day,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -246,7 +266,7 @@ data class PbNotificationAction (
       return true
     }
     val other = other as PbNotificationAction
-    return MessagesPigeonUtils.deepEquals(this.kind, other.kind) && MessagesPigeonUtils.deepEquals(this.timeOfDayMinutes, other.timeOfDayMinutes) && MessagesPigeonUtils.deepEquals(this.scheduleIds, other.scheduleIds)
+    return MessagesPigeonUtils.deepEquals(this.kind, other.kind) && MessagesPigeonUtils.deepEquals(this.timeOfDayMinutes, other.timeOfDayMinutes) && MessagesPigeonUtils.deepEquals(this.scheduleIds, other.scheduleIds) && MessagesPigeonUtils.deepEquals(this.day, other.day)
   }
 
   override fun hashCode(): Int {
@@ -254,10 +274,73 @@ data class PbNotificationAction (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.kind)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.timeOfDayMinutes)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.scheduleIds)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.day)
     return result
   }
   override fun toString(): String {
-    return "PbNotificationAction(kind=$kind, timeOfDayMinutes=$timeOfDayMinutes, scheduleIds=$scheduleIds)"
+    return "PbNotificationAction(kind=$kind, timeOfDayMinutes=$timeOfDayMinutes, scheduleIds=$scheduleIds, day=$day)"
+  }
+}
+
+/**
+ * Yêu cầu ghi từ nút "Đã uống": ngày của lần nhắc, giờ nhắc, lịch trên thông báo, lúc bấm và hạn ghi (mili giây từ
+ * epoch; quá hạn thì không ghi nữa).
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PbReminderLogRequest (
+  val id: Long,
+  val day: String,
+  val timeOfDayMinutes: Long,
+  val scheduleIds: List<Long>,
+  val tappedAtMillis: Long,
+  val deadlineMillis: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PbReminderLogRequest {
+      val id = pigeonVar_list[0] as Long
+      val day = pigeonVar_list[1] as String
+      val timeOfDayMinutes = pigeonVar_list[2] as Long
+      val scheduleIds = pigeonVar_list[3] as List<Long>
+      val tappedAtMillis = pigeonVar_list[4] as Long
+      val deadlineMillis = pigeonVar_list[5] as Long
+      return PbReminderLogRequest(id, day, timeOfDayMinutes, scheduleIds, tappedAtMillis, deadlineMillis)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      day,
+      timeOfDayMinutes,
+      scheduleIds,
+      tappedAtMillis,
+      deadlineMillis,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PbReminderLogRequest
+    return MessagesPigeonUtils.deepEquals(this.id, other.id) && MessagesPigeonUtils.deepEquals(this.day, other.day) && MessagesPigeonUtils.deepEquals(this.timeOfDayMinutes, other.timeOfDayMinutes) && MessagesPigeonUtils.deepEquals(this.scheduleIds, other.scheduleIds) && MessagesPigeonUtils.deepEquals(this.tappedAtMillis, other.tappedAtMillis) && MessagesPigeonUtils.deepEquals(this.deadlineMillis, other.deadlineMillis)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.id)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.day)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.timeOfDayMinutes)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.scheduleIds)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.tappedAtMillis)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.deadlineMillis)
+    return result
+  }
+  override fun toString(): String {
+    return "PbReminderLogRequest(id=$id, day=$day, timeOfDayMinutes=$timeOfDayMinutes, scheduleIds=$scheduleIds, tappedAtMillis=$tappedAtMillis, deadlineMillis=$deadlineMillis)"
   }
 }
 
@@ -368,16 +451,26 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         }
       }
       130.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          PbNotificationAction.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          PbReminderLogResult.ofRaw(it.toInt())
         }
       }
       131.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PbReminderEntry.fromList(it)
+          PbNotificationAction.fromList(it)
         }
       }
       132.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PbReminderLogRequest.fromList(it)
+        }
+      }
+      133.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PbReminderEntry.fromList(it)
+        }
+      }
+      134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           PbReminderSlot.fromList(it)
         }
@@ -391,16 +484,24 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(129)
         writeValue(stream, value.raw.toLong())
       }
-      is PbNotificationAction -> {
+      is PbReminderLogResult -> {
         stream.write(130)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is PbReminderEntry -> {
+      is PbNotificationAction -> {
         stream.write(131)
         writeValue(stream, value.toList())
       }
-      is PbReminderSlot -> {
+      is PbReminderLogRequest -> {
         stream.write(132)
+        writeValue(stream, value.toList())
+      }
+      is PbReminderEntry -> {
+        stream.write(133)
+        writeValue(stream, value.toList())
+      }
+      is PbReminderSlot -> {
+        stream.write(134)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -434,6 +535,14 @@ interface ReminderHostApi {
   fun showUlAlertNotice()
   /** Thao tác từ thông báo lúc khởi động nguội (null nếu không có). */
   fun takePendingAction(): PbNotificationAction?
+  /** Lấy yêu cầu ghi kế tiếp từ nút "Đã uống"; null khi hết. */
+  fun takeLogRequest(): PbReminderLogRequest?
+  /** Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo. */
+  fun completeLogRequest(requestId: Long, result: PbReminderLogResult)
+  /** Chờ phần ghi nền (chạy khi app đã đóng) xong; trả ngay khi không có. */
+  suspend fun waitForBackgroundLog()
+  /** Phần ghi nền gọi khi hết việc, sau khi đã đóng CSDL. true: vừa có thêm yêu cầu, làm tiếp. */
+  fun finishBackgroundLog(): Boolean
 
   companion object {
     /** The codec used by ReminderHostApi. */
@@ -609,6 +718,73 @@ interface ReminderHostApi {
           channel.setMessageHandler(null)
         }
       }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderHostApi.takeLogRequest$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.takeLogRequest())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderHostApi.completeLogRequest$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val requestIdArg = args[0] as Long
+            val resultArg = args[1] as PbReminderLogResult
+            val wrapped: List<Any?> = try {
+              api.completeLogRequest(requestIdArg, resultArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderHostApi.waitForBackgroundLog$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.waitForBackgroundLog()
+                listOf(null)
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderHostApi.finishBackgroundLog$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.finishBackgroundLog())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
     }
   }
 }
@@ -631,6 +807,26 @@ class ReminderFlutterApi(private val binaryMessenger: BinaryMessenger, private v
       val channelName = "dev.flutter.pigeon.wholewell.ReminderFlutterApi.onNotificationAction$separatedMessageChannelSuffix"
       val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
       channel.send(listOf(actionArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /** Có yêu cầu ghi mới từ nút "Đã uống" đang chờ app lấy. */
+  suspend fun onLogRequestsPending()
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.wholewell.ReminderFlutterApi.onLogRequestsPending$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(null) {
         if (it is List<*>) {
           if (it.size > 1) {
             continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))

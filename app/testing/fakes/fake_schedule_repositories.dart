@@ -236,6 +236,7 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
     required List<({Schedule schedule, String day})> items,
     required DateTime at,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+    bool feedbackShown = true,
   }) async {
     final hhmm = '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
     calls.add('takeAll:${[for (final it in items) it.schedule.id].join(',')}:$hhmm:${expiredBoxes.name}');

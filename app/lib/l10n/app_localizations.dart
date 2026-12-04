@@ -3370,7 +3370,7 @@ abstract class AppLocalizations {
   /// Nhắc giờ: ví dụ dưới công tắc hiện tên sản phẩm.
   ///
   /// In vi, this message translates to:
-  /// **'Ví dụ: \"Đến giờ uống: Vitamin C 500 mg\"'**
+  /// **'Ví dụ: \"Vitamin C 500 mg\" dưới tiêu đề \"Đến giờ uống\".'**
   String get remindersShowDetailsExample;
 
   /// Nhắc giờ: cảnh báo khi bật hiện tên sản phẩm.

@@ -705,6 +705,17 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Test: app 630 đạt, 7 bỏ qua trên máy dev; test Kotlin của app đạt; `flutter analyze` sạch.
     - S24: chưa cài bản này.
 
+104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): [đặc tả](specs/notification-log-dose.md) đã duyệt 04/12/2026 (cả 4 đề xuất); [thiết kế UX](design/notification-log-dose.md) đã duyệt 04/12/2026 (gồm bỏ chữ "WholeWell" lặp trên thông báo). Xây trên nhánh của PR #143 vì cùng sửa phần nhắc giờ; gộp #143 trước.
+    - Android 12 trở lên: nút phát tới `ReminderReceiver` và đòi mở khóa máy; app đang chạy thì app ghi, app đã đóng thì engine Flutter không giao diện chạy `reminderLogMain` ([ADR 0016](adr/0016-ghi-nen-tu-thong-bao.md)). Quá 8 giây, lỗi hoặc có sản phẩm chỉ còn hộp hết hạn: không ghi, thay bằng thông báo mời mở app. Android 9 tới 11 giữ cách mở app.
+    - Thông báo mang ngày của lần nhắc. Sửa lỗi có sẵn: bấm "Đã uống" sau nửa đêm thì bảng "Đến giờ uống" ghi vào lần của tối nay thay vì tối qua (test tạm xác nhận trước khi sửa).
+    - Test: app 650 đạt, 7 bỏ qua trên máy dev; test Kotlin của app 18 đạt; `flutter analyze` sạch.
+    - Thử trên máy ảo Android 15 tạm (dữ liệu giả; không cấp quyền thông báo nên phát lệnh của nút bằng `run-as` trên bản profile): app đã đóng hẳn thì ghi cả 2 loại cùng giờ đúng lúc phát lệnh, app không mở; phát lại không ghi đôi; sản phẩm chỉ còn hộp hết hạn không ghi, mở theo đường chạm thông báo "Chưa ghi" thì đúng bảng "Đến giờ uống" và hỏi trừ hộp; app ở nền thì app ghi, màn tự cập nhật. Máy ảo không thử được việc bấm nút trên thông báo thật và bước đòi mở khóa.
+    - S24: 04/12/2026 cài bản prod build từ commit b2bb573 (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build.
+    - Thử trên S24 đêm 04/12/2026 (hai lịch thử 23:50; chưa cấp "Báo thức và lời nhắc" nên thông báo hiện 23:53): tiến trình app đã tắt hẳn, máy đang mở khóa, bấm "Đã uống cả 2" thì ghi xong và đóng thông báo trong khoảng nửa giây từ lúc tiến trình khởi động, không màn nào của app mở; mở app thấy cả hai "Đã uống 23:54", kho trừ đúng; chạm "Có thông tin mới cần xem" mở bảng Cảnh báo hôm nay.
+    - Lỗi tìm được khi thử, đã sửa: ghi từ thông báo đánh dấu luôn chất mới vượt giới hạn là đã đọc dù chưa hiện bảng phản hồi nào, nên chuông không có số và thẻ vượt giới hạn mất ở Hôm nay. Đường ghi từ thông báo nay gọi `recordScheduledDoses(feedbackShown: false)`; test bắt được lỗi trước khi sửa. Sửa thêm một test cũ trượt khi chạy trước 08:00 do nay thông báo không mang ngày được tính theo giờ nhắc. Chạy lại lúc 00:09 ngày 05/12: app 650 đạt, 7 bỏ qua.
+    - Thử bản đã sửa trên S24 ngày 05/12 (build từ commit 60b34d6, lịch thử 00:26 gồm 2 gói để magie vượt giới hạn): tiến trình app đã tắt hẳn, bấm "Đã uống" thì thông báo đóng sau chưa tới 1 giây; mở app bằng biểu tượng thấy chuông có số 1 và thẻ magie vượt giới hạn ở Hôm nay.
+    - Máy đang khóa (cùng bản, thông báo 00:28): bấm "Đã uống" thì máy đòi vẽ hình mở khóa; hủy thì không ghi, app không chạy, thông báo còn nguyên. Còn chờ chủ dự án thử: mở khóa xong thì lần uống được ghi.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

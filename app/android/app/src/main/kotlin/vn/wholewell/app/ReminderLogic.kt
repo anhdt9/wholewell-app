@@ -33,6 +33,16 @@ data class HandledDay(val day: String, val scheduleIds: Set<Int>)
 object ReminderLogic {
     const val TIMEOUT_MILLIS: Long = 120L * 60L * 1000L
 
+    /** Hạn ghi từ nút "Đã uống": quá hạn thì báo chưa ghi được (Android giới hạn thời gian xử lý nền). */
+    const val LOG_TIMEOUT_MILLIS: Long = 8L * 1000L
+
+    // Chữ trên thông báo (thiết kế notification-log-dose).
+    const val TEXT_OPEN_APP = "Mở app"
+    const val TEXT_LOGGING = "Đang ghi lần uống…"
+    const val TEXT_LOG_FAILED = "Chưa ghi được lần uống. Chạm để ghi trong app."
+    const val TEXT_EXPIRED_BOX = "Chưa ghi vì có hộp đã hết hạn. Chạm để chọn cách ghi."
+    const val TEXT_UL_NOTICE = "Có thông tin mới cần xem"
+
     /** Ngày dữ liệu cũ không có: coi như lịch đã có hiệu lực từ trước. */
     private const val LEGACY_VALID_FROM = "0000-01-01"
 
@@ -43,15 +53,47 @@ object ReminderLogic {
         return "%02d:%02d".format(h, min)
     }
 
-    fun formatNotificationTitle(minutesOfDay: Int): String =
-        "WholeWell · ${formatHhMm(minutesOfDay)}"
+    /** Tên app đã có ở dòng đầu do Android thêm nên tiêu đề không lặp lại. */
+    fun formatNotificationTitle(minutesOfDay: Int): String = "Đến giờ uống · ${formatHhMm(minutesOfDay)}"
 
-    /** Mặc định không kèm tên chất hay liều lượng; chỉ kèm chuỗi tên hiển thị khi bật tùy chọn. */
-    fun formatNotificationBody(itemCount: Int, detailText: String? = null): String {
+    /**
+     * Dòng dưới tiêu đề: tên sản phẩm khi bật hiện tên; không thì "{n} loại" khi từ hai loại, một loại không có dòng
+     * nào. Mặc định không kèm tên chất hay liều lượng.
+     */
+    fun formatNotificationBody(itemCount: Int, detailText: String? = null): String? {
         val clean = detailText?.trim().orEmpty()
-        if (clean.isNotEmpty()) return "Đến giờ uống: $clean"
-        return if (itemCount > 1) "Đến giờ uống, $itemCount loại" else "Đến giờ uống"
+        if (clean.isNotEmpty()) return clean
+        return if (itemCount > 1) "$itemCount loại" else null
     }
+
+    /** Nhãn nút ghi: "Đã uống cả {n}" khi ghi ngay từ thông báo ([logsDirectly]) và có từ hai loại. */
+    fun takeActionLabel(itemCount: Int, logsDirectly: Boolean): String =
+        if (logsDirectly && itemCount > 1) "Đã uống cả $itemCount" else "Đã uống"
+
+    /** Ngày của lần nhắc ở [minutesOfDay] đã tới trước [nowMillis]: giờ nhắc chưa tới trong ngày thì là hôm qua. */
+    fun reminderDay(minutesOfDay: Int, nowMillis: Long, timeZone: TimeZone = TimeZone.getDefault()): String {
+        val cal = Calendar.getInstance(timeZone).apply { timeInMillis = nowMillis }
+        if (cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE) < minutesOfDay) {
+            cal.add(Calendar.DAY_OF_YEAR, -1)
+        }
+        return dayKey(cal.timeInMillis, timeZone)
+    }
+
+    /**
+     * Ngày của chuông vừa kêu: ngày của giờ đã đặt [triggerAtMillis] (tới trễ qua nửa đêm vẫn là hôm trước); chuông đặt
+     * từ bản trước chưa mang giờ này thì suy theo [reminderDay].
+     */
+    fun alarmDay(
+        triggerAtMillis: Long?,
+        minutesOfDay: Int,
+        nowMillis: Long,
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): String =
+        if (triggerAtMillis != null && triggerAtMillis > 0) {
+            dayKey(triggerAtMillis, timeZone)
+        } else {
+            reminderDay(minutesOfDay, nowMillis, timeZone)
+        }
 
     /** Ngày `YYYY-MM-DD` theo giờ máy. */
     fun dayKey(millis: Long, timeZone: TimeZone = TimeZone.getDefault()): String {

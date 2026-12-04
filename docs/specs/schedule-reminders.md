@@ -4,6 +4,8 @@ Trạng thái: Đã duyệt (26/11/2026)  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/schedule-reminders.md](../design/schedule-reminders.md)
 Thứ tự MVP: Việc 6 trong [docs/status.md](../status.md)
 
+> **Cập nhật 04/12/2026** ([đặc tả "Đã uống" trên thông báo](notification-log-dose.md), thay các ý liên quan bên dưới): trên Android 12 trở lên, nút "Đã uống" ghi ngay sau khi mở khóa máy, không mở app, kể cả khi app đã đóng ([ADR 0016](../adr/0016-ghi-nen-tu-thong-bao.md)); chữ trên các thông báo theo [thiết kế mới](../design/notification-log-dose.md).
+
 ## Mục tiêu
 Cho phép người dùng đặt lịch uống cố định theo giờ cho các sản phẩm bổ sung, nhận lưu ý/gợi ý khoa học trước khi lưu lịch (cảnh báo vượt giới hạn theo lịch và 5 quy tắc lịch từ NIH ODS), nhận thông báo nhắc giờ trên Android bảo mật thông tin sức khỏe, và đánh dấu "Đã uống" / "Bỏ qua" gắn đúng khung giờ ±2 giờ (kể cả qua nửa đêm).
 

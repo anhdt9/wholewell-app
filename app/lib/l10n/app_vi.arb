@@ -2689,7 +2689,7 @@
   "@remindersShowDetails": {
     "description": "Nhắc giờ: công tắc hiện tên sản phẩm."
   },
-  "remindersShowDetailsExample": "Ví dụ: \"Đến giờ uống: Vitamin C 500 mg\"",
+  "remindersShowDetailsExample": "Ví dụ: \"Vitamin C 500 mg\" dưới tiêu đề \"Đến giờ uống\".",
   "@remindersShowDetailsExample": {
     "description": "Nhắc giờ: ví dụ dưới công tắc hiện tên sản phẩm."
   },

@@ -4,6 +4,8 @@ Trạng thái: Đã duyệt (26/11/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/schedule-reminders.md](../specs/schedule-reminders.md)
 Thiết kế khung: [docs/design/mvp-overview.md](mvp-overview.md)
 
+> **Cập nhật 04/12/2026:** đường "Đã uống" trên thông báo và chữ trên thông báo theo [thiết kế "Đã uống" ghi ngay](notification-log-dose.md). "Sheet Xác nhận lần nhắc" dưới đây còn dùng khi chạm thông báo "Chưa ghi" và trên Android 9 tới 11.
+
 ## Luồng người dùng
 
 ```mermaid
@@ -192,8 +194,7 @@ flowchart LR
 
 | Vị trí | Chữ hiển thị |
 |---|---|
-| Thông báo nhắc giờ | `Đến giờ uống` · `Đến giờ uống, {n} loại` · Nút `Đã uống`, `Mở app` |
-| Thông báo vượt UL (khi ghi từ nhắc giờ) | `Có thông tin mới cần xem trong WholeWell` |
+| Thông báo nhắc giờ, vượt giới hạn | Theo [thiết kế "Đã uống" ghi ngay](notification-log-dose.md#nội-dung-chữ) |
 | Trạng thái lần uống | `Đã uống {giờ}` · `Đánh dấu` · `Uống sớm?` · `Chưa đánh dấu` · `Đã bỏ qua` · `Hủy bỏ qua` |
 | Hỏi uống sớm | `Ghi cho lần {giờ} theo lịch hay lần uống thêm?` · `Lần {giờ} theo lịch` · `Lần uống thêm` |
 | Lưu ý lịch (5 quy tắc chuẩn) | `Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg.` · `Canxi carbonat hấp thu tốt hơn khi uống cùng bữa ăn.` · `Canxi có thể làm giảm hấp thu sắt (chưa chắc chắn); có thể xếp hai loại vào giờ khác nhau.` · `Sắt từ 25 mg trở lên uống cùng lúc với kẽm làm giảm hấp thu kẽm.` · `Chất béo trong bữa giúp hấp thu vitamin D; không có vẫn hấp thu một phần.` |
