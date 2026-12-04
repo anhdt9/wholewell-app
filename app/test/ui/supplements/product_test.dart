@@ -6,9 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/supplements/view_models/product_boxes_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/product_detail_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/product_info_view_model.dart';
+import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_boxes_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
@@ -170,6 +172,16 @@ void main() {
     expect(find.text('Mỗi ngày 1 viên lúc 08:00'), findsOneWidget);
     expect(find.text('Thêm lịch'), findsOneWidget);
     expect(find.text('Cách dùng trên nhãn'), findsOneWidget);
+
+    // "Sửa thành phần" là dòng bấm được có biểu tượng và mũi tên, không là nút chữ trông giống tiêu đề nhóm.
+    final edit = find.widgetWithText(ListTile, 'Sửa thành phần');
+    expect(find.descendant(of: edit, matching: find.byIcon(Symbols.edit)), findsOneWidget);
+    expect(find.descendant(of: edit, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+    await tester.tap(edit);
+    await tester.pumpAndSettle();
+    expect(find.byType(ConfirmIngredientsScreen), findsOneWidget);
+    Navigator.of(tester.element(find.byType(ConfirmIngredientsScreen))).pop();
+    await tester.pumpAndSettle();
 
     supplements.nextWriteError = const StorageException('lỗi');
     await tester.tap(find.text('Lưu trữ sản phẩm'));

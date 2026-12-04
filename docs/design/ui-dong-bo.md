@@ -55,7 +55,7 @@ Chuyển màn (04/12/2026): mọi trang dùng chuyển màn Material của Flutt
 | headlineSmall | 24 | Tên món, tên sản phẩm trong thân màn; số lớn trong vòng năng lượng |
 | titleLarge | 22 | Tiêu đề app bar |
 | titleMedium | 16, đậm vừa | Tiêu đề thẻ, ngày trên thanh ngày |
-| titleSmall | 14, đậm vừa, màu chính | Tiêu đề nhóm trong danh sách |
+| titleSmall | 14, đậm vừa, màu chữ phụ | Tiêu đề nhóm trong danh sách. Không dùng màu chính để khỏi trông giống nút chữ (chủ dự án duyệt 05/12/2026) |
 | bodyLarge | 16 | Tên dòng, chữ ô nhập |
 | bodyMedium | 14 | Dòng phụ, đoạn giải thích |
 | bodySmall | 12 | Chữ giúp, chú thích, nguồn |
@@ -350,7 +350,7 @@ Màn tìm món (K7):
 │    1 hộp · Chạm để xem / thêm hộp  │
 │ Thành phần mỗi khẩu phần (1)       │
 │ Magie · nhãn 250 mg         250 mg │
-│ ‹Sửa thành phần›                   │
+│ ✎ Sửa thành phần                 ▸ │ dòng danh sách, không là nút chữ
 │ Lịch                               │
 │ ⏰ Mỗi ngày 1 viên lúc 21:30     ▸ │
 │ ＋ Thêm lịch                     ▸ │

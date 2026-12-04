@@ -167,7 +167,8 @@ class StatusTag extends StatelessWidget {
   }
 }
 
-/// Tiêu đề nhóm trong danh sách (list subheader).
+/// Tiêu đề nhóm trong danh sách (list subheader). Màu chữ phụ, không dùng màu chính: màu chính dành cho thứ bấm được,
+/// để tiêu đề không trông giống nút chữ.
 class SectionHeader extends StatelessWidget {
   const SectionHeader(
     this.title, {
@@ -185,7 +186,7 @@ class SectionHeader extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final text = Semantics(
       header: true,
-      child: Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: cs.primary)),
+      child: Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: cs.onSurfaceVariant)),
     );
     return Padding(
       padding: padding,
