@@ -37,7 +37,6 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
     final initial = index == null ? EditableIngredient() : _vm.lines[index];
     final edited = await Navigator.of(context).push<EditableIngredient>(
       MaterialPageRoute<EditableIngredient>(
-        fullscreenDialog: true,
         builder: (_) => EditIngredientScreen(viewModel: _vm, initial: initial, isNew: index == null),
       ),
     );

@@ -140,9 +140,8 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                 servingNeedsInput: servingNeedsInput,
               );
               try {
-                await Navigator.of(ctx).pushReplacement(
-                  MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => ProductInfoScreen(viewModel: infoVm)),
-                );
+                await Navigator.of(ctx)
+                    .pushReplacement(MaterialPageRoute<void>(builder: (_) => ProductInfoScreen(viewModel: infoVm)));
               } finally {
                 infoVm.dispose();
               }

@@ -32,7 +32,6 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
 
   Future<void> _openBox(Product product, [StockBox? box]) => Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
-      fullscreenDialog: true,
       builder: (_) => _BoxForm(viewModel: _vm, product: product, box: box),
     ),
   );

@@ -25,9 +25,7 @@ class ProductDetailScreen extends StatelessWidget {
   Future<void> _editInfo(BuildContext context) async {
     final vm = viewModel.createEditInfo();
     try {
-      await Navigator.of(
-        context,
-      ).push<bool>(MaterialPageRoute<bool>(fullscreenDialog: true, builder: (_) => ProductInfoScreen(viewModel: vm)));
+      await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(builder: (_) => ProductInfoScreen(viewModel: vm)));
     } finally {
       vm.dispose();
     }
@@ -84,9 +82,7 @@ class ProductDetailScreen extends StatelessWidget {
     }
     final vm = viewModel.createEditSchedule(existing);
     try {
-      await nav.push(
-        MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => EditScheduleScreen(viewModel: vm)),
-      );
+      await nav.push(MaterialPageRoute<void>(builder: (_) => EditScheduleScreen(viewModel: vm)));
     } finally {
       vm.dispose();
     }
