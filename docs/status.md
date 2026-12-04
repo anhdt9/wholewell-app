@@ -688,7 +688,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Mục 3, 16, 17** (chất chưa biết hiện thành 0, màn buổi tập, mức vận động): nháp [đặc tả](specs/audit-ux-2026-12-04.md), chờ duyệt, chưa code.
     - **Chủ dự án yêu cầu thêm sau khi xem trên máy** (04/12/2026): Giờ trong ngày mở từ Tôi chỉ hiện "Lưu" khi đã đổi, lưu xong báo "Đã lưu giờ trong ngày."; sửa màn này mở chậm: nó đọc lại CSDL nên khung đầu trống, mà hiệu ứng chuyển màn Material 3 chụp khung đầu rồi giữ tới hết 450 ms (đã kiểm bằng test tạm). Nay lấy từ cache cài đặt, có nội dung ngay khung đầu.
     - Test: app 624 đạt, 7 bỏ qua trên máy dev (6 golden chỉ chạy trên Linux, 1 test sinh dữ liệu giả lập), `journal_db` 147, engine 316; `flutter analyze` và `verify_pack.py` sạch. CI của PR #141 đạt.
-    - S24: 04/12/2026 đã cài bản prod build từ commit 0127358 (`adb install -r --user 0`, giữ dữ liệu); APK 101.600.348 byte. Máy ảo Android 11 cùng commit (bản dev, x64): app mở được vào màn Hôm nay.
+    - S24: 04/12/2026 đã cài bản prod build từ commit 46b95b4 (`adb install -r --user 0`, giữ dữ liệu); APK 101.600.348 byte, tệp trên máy trùng sha256 với bản build. Máy ảo Android 11 còn ở commit 0127358 (bản dev, x64): app mở được vào màn Hôm nay.
 
 ## Để sau MVP (giai đoạn 2)
 
