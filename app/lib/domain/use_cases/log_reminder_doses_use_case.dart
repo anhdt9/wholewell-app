@@ -1,0 +1,96 @@
+/// Ghi lần uống từ nút "Đã uống" trên thông báo nhắc giờ (đặc tả notification-log-dose). Dùng chung cho app đang chạy
+/// (`AppCoordinator`) và phần ghi nền khi app đã đóng (`runReminderLogWorker`); sheet Đến giờ uống dùng chung cách
+/// chọn lần cần ghi.
+library;
+
+import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
+import 'package:journal_db/models.dart';
+
+import '../../data/repositories/schedule_repository.dart';
+import '../../data/repositories/supplement_dose_repository.dart';
+import '../../data/services/notification_service.dart';
+import 'reminder_sync_use_case.dart';
+
+/// Ngày của lần nhắc ở [timeOfDay] khi thông báo không mang ngày (hiện trước bản có trường này): lúc [now] giờ nhắc
+/// chưa tới trong ngày thì là hôm qua.
+String reminderDayFor(DateTime now, int timeOfDay) {
+  final due = now.hour * 60 + now.minute >= timeOfDay;
+  return dayKey(due ? now : DateTime(now.year, now.month, now.day - 1));
+}
+
+/// Lịch của thông báo (giờ [timeOfDay], trong [scheduleIds] nếu có) chưa đánh dấu trong ngày của [data].
+List<Schedule> pendingReminderSchedules(ScheduleDay data, {required int timeOfDay, List<int> scheduleIds = const []}) {
+  final marked = {for (final o in data.occurrences) o.scheduleId};
+  return [
+    for (final s in data.schedules)
+      if (s.timeOfDay == timeOfDay && (scheduleIds.isEmpty || scheduleIds.contains(s.id)) && !marked.contains(s.id)) s,
+  ];
+}
+
+class LogReminderDosesUseCase {
+  LogReminderDosesUseCase({
+    required ScheduleRepository schedules,
+    required SupplementDoseRepository doses,
+    required NotificationService notifications,
+    DateTime Function()? now,
+  }) : _schedules = schedules,
+       _doses = doses,
+       _notifications = notifications,
+       _now = now ?? (() => clock.now());
+
+  final ScheduleRepository _schedules;
+  final SupplementDoseRepository _doses;
+  final NotificationService _notifications;
+  final DateTime Function() _now;
+
+  /// Ghi mọi lần chưa đánh dấu của thông báo trong một giao dịch, giờ uống là lúc bấm. Không ném lỗi: lỗi nào cũng
+  /// thành [ReminderLogResult.failed] để phần Android báo người dùng.
+  Future<ReminderLogResult> log(ReminderLogRequest request) async {
+    try {
+      return await _log(request);
+    } on Object {
+      return ReminderLogResult.failed;
+    }
+  }
+
+  Future<ReminderLogResult> _log(ReminderLogRequest r) async {
+    final data = await _schedules.readDay(r.day);
+    final pending = pendingReminderSchedules(data, timeOfDay: r.timeOfDayMinutes, scheduleIds: r.scheduleIds);
+    if (pending.isEmpty) return ReminderLogResult.nothingToLog;
+    // Quá hạn thì phần Android đã báo "Chưa ghi được": không ghi nữa.
+    if (_now().isAfter(r.deadline)) return ReminderLogResult.failed;
+    final result = await _doses.recordScheduledDoses(
+      items: [for (final s in pending) (schedule: s, day: r.day)],
+      at: r.tappedAt,
+    );
+    switch (result) {
+      case Ok(value: DoseLogged(:final feedback)) when !feedback.failed:
+        await _afterLogged(newUlFlags: feedback.newUlFlags.isNotEmpty);
+        return ReminderLogResult.logged;
+      case Ok(value: DoseNeedsExpiredChoice()):
+        return ReminderLogResult.needsExpiredChoice;
+      case Ok() || Err():
+        return ReminderLogResult.failed;
+    }
+  }
+
+  /// Báo cảnh báo mới (nếu có) và các lịch đã đánh dấu hôm nay để chuông bỏ qua. Lần uống đã ghi: lỗi ở đây không đổi
+  /// kết quả.
+  Future<void> _afterLogged({required bool newUlFlags}) async {
+    if (newUlFlags) {
+      try {
+        await _notifications.showUlAlertNotice();
+      } on Object {
+        // Cảnh báo vẫn hiện ở màn Hôm nay khi mở app.
+      }
+    }
+    try {
+      final today = dayKey(_now());
+      final data = await _schedules.readDay(today);
+      await _notifications.markHandled(today, ReminderSyncUseCase.handledIds(data.occurrences));
+    } on Object {
+      // Chuông còn lại của hôm nay có thể nhắc lại lần đã ghi; bấm vào thì không ghi thêm.
+    }
+  }
+}

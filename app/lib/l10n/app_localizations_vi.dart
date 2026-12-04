@@ -1827,7 +1827,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get remindersShowDetails => 'Hiện tên sản phẩm trên thông báo';
 
   @override
-  String get remindersShowDetailsExample => 'Ví dụ: \"Đến giờ uống: Vitamin C 500 mg\"';
+  String get remindersShowDetailsExample => 'Ví dụ: \"Vitamin C 500 mg\" dưới tiêu đề \"Đến giờ uống\".';
 
   @override
   String get remindersShowDetailsWarning =>

@@ -11,20 +11,51 @@ import java.util.TimeZone
 class ReminderLogicTest {
     @Test
     fun thongBaoKhongLoTenChatVaDungSoLoai() {
-        assertEquals("WholeWell · 08:00", ReminderLogic.formatNotificationTitle(480))
-        assertEquals("WholeWell · 20:05", ReminderLogic.formatNotificationTitle(20 * 60 + 5))
-        assertEquals("Đến giờ uống", ReminderLogic.formatNotificationBody(1))
-        assertEquals("Đến giờ uống, 2 loại", ReminderLogic.formatNotificationBody(2))
+        // Tiêu đề không lặp "WholeWell" (Android đã thêm tên app ở dòng đầu).
+        assertEquals("Đến giờ uống · 08:00", ReminderLogic.formatNotificationTitle(480))
+        assertEquals("Đến giờ uống · 20:05", ReminderLogic.formatNotificationTitle(20 * 60 + 5))
+        assertNull(ReminderLogic.formatNotificationBody(1))
+        assertEquals("2 loại", ReminderLogic.formatNotificationBody(2))
+        assertEquals("Vitamin C 500 mg", ReminderLogic.formatNotificationBody(1, "Vitamin C 500 mg"))
         assertEquals(
-            "Đến giờ uống: Vitamin C 500 mg",
-            ReminderLogic.formatNotificationBody(1, "Vitamin C 500 mg"),
-        )
-        assertEquals(
-            "Đến giờ uống: Canxi D3, Vitamin C 500 mg",
+            "Canxi D3, Vitamin C 500 mg",
             ReminderLogic.formatNotificationBody(2, "Canxi D3, Vitamin C 500 mg"),
         )
-        assertEquals("Đến giờ uống, 2 loại", ReminderLogic.formatNotificationBody(2, "   "))
+        assertEquals("2 loại", ReminderLogic.formatNotificationBody(2, "   "))
         assertEquals(2L * 60L * 60L * 1000L, ReminderLogic.TIMEOUT_MILLIS)
+        assertEquals(8_000L, ReminderLogic.LOG_TIMEOUT_MILLIS)
+    }
+
+    @Test
+    fun nhanNutGhiVaChuThongBaoTheoThietKe() {
+        assertEquals("Đã uống", ReminderLogic.takeActionLabel(1, logsDirectly = true))
+        assertEquals("Đã uống cả 3", ReminderLogic.takeActionLabel(3, logsDirectly = true))
+        // Android 9 tới 11: nút mở app, luôn là "Đã uống".
+        assertEquals("Đã uống", ReminderLogic.takeActionLabel(3, logsDirectly = false))
+        assertEquals("Mở app", ReminderLogic.TEXT_OPEN_APP)
+        assertEquals("Đang ghi lần uống…", ReminderLogic.TEXT_LOGGING)
+        assertEquals("Chưa ghi được lần uống. Chạm để ghi trong app.", ReminderLogic.TEXT_LOG_FAILED)
+        assertEquals("Chưa ghi vì có hộp đã hết hạn. Chạm để chọn cách ghi.", ReminderLogic.TEXT_EXPIRED_BOX)
+        assertEquals("Có thông tin mới cần xem", ReminderLogic.TEXT_UL_NOTICE)
+    }
+
+    @Test
+    fun ngayCuaLanNhac_toiTreQuaNuaDemVanLaHomTruoc() {
+        val tz = TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+        fun at(day: Int, hour: Int, minute: Int) = Calendar.getInstance(tz).apply {
+            set(2026, Calendar.DECEMBER, day, hour, minute, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+
+        // Chuông 23:00 ngày 03 tới lúc 00:10 ngày 04: vẫn là lần nhắc ngày 03.
+        assertEquals("2026-12-03", ReminderLogic.alarmDay(at(3, 23, 0), 23 * 60, at(4, 0, 10), tz))
+        assertEquals("2026-12-03", ReminderLogic.alarmDay(at(3, 23, 0), 23 * 60, at(3, 23, 0), tz))
+        // Chuông đặt từ bản trước (không mang giờ đặt): giờ nhắc chưa tới trong hôm nay thì là hôm qua.
+        assertEquals("2026-12-03", ReminderLogic.alarmDay(null, 23 * 60, at(4, 0, 10), tz))
+        assertEquals("2026-12-04", ReminderLogic.alarmDay(0L, 23 * 60, at(4, 23, 0), tz))
+        assertEquals("2026-12-03", ReminderLogic.reminderDay(23 * 60, at(4, 22, 59), tz))
+        assertEquals("2026-12-04", ReminderLogic.reminderDay(0, at(4, 0, 0), tz))
+        assertEquals("2026-11-30", ReminderLogic.reminderDay(8 * 60, at(1, 7, 59), tz))
     }
 
     @Test
@@ -121,7 +152,7 @@ class ReminderLogicTest {
         val due = ReminderLogic.dueEntries(s, "2026-12-03", null)
         assertEquals(listOf(2), due.map { it.scheduleId })
         assertEquals("Vitamin C", ReminderLogic.detailText(s, due))
-        assertEquals("Đến giờ uống", ReminderLogic.formatNotificationBody(due.size))
+        assertNull(ReminderLogic.formatNotificationBody(due.size))
     }
 
     @Test

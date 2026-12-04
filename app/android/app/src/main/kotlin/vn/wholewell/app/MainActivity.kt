@@ -6,17 +6,28 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
     private var reminderScheduler: ReminderScheduler? = null
+    private var reminderApi: ReminderFlutterApi? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         // Kênh riêng của app qua Pigeon (pigeons/messages.dart, PR 4b).
         LabelAiHostApi.setUp(messenger, LabelGenAiExtractor())
-        val scheduler = ReminderScheduler(applicationContext, this, ReminderFlutterApi(messenger))
+        val api = ReminderFlutterApi(messenger)
+        val scheduler = ReminderScheduler(applicationContext, this, api)
         reminderScheduler = scheduler
+        reminderApi = api
         ReminderHostApi.setUp(messenger, scheduler)
+        // Từ giờ yêu cầu ghi từ nút "Đã uống" do app đang chạy lấy.
+        ReminderLogRunner.attachApp(api)
         scheduler.handleLaunchIntent(intent, deliverOverChannel = false)
         // Khóa CSDL, lưu/chọn tệp, mở cài đặt: plugin platform_bridge (tự đăng ký).
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        reminderApi?.let { ReminderLogRunner.detachApp(applicationContext, it) }
+        reminderApi = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onNewIntent(intent: Intent) {

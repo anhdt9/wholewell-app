@@ -16,10 +16,35 @@ import 'package:pigeon/pigeon.dart';
 enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts }
 
 class PbNotificationAction {
-  PbNotificationAction({required this.kind, this.timeOfDayMinutes, required this.scheduleIds});
+  PbNotificationAction({required this.kind, this.timeOfDayMinutes, required this.scheduleIds, this.day});
   PbNotificationActionKind kind;
   int? timeOfDayMinutes;
   List<int> scheduleIds;
+
+  /// Ngày của lần nhắc (`YYYY-MM-DD`); null với thông báo hiện trước bản có trường này.
+  String? day;
+}
+
+/// Kết quả ghi từ nút "Đã uống" trên thông báo (đặc tả notification-log-dose).
+enum PbReminderLogResult { logged, nothingToLog, needsExpiredChoice, failed }
+
+/// Yêu cầu ghi từ nút "Đã uống": ngày của lần nhắc, giờ nhắc, lịch trên thông báo, lúc bấm và hạn ghi (mili giây từ
+/// epoch; quá hạn thì không ghi nữa).
+class PbReminderLogRequest {
+  PbReminderLogRequest({
+    required this.id,
+    required this.day,
+    required this.timeOfDayMinutes,
+    required this.scheduleIds,
+    required this.tappedAtMillis,
+    required this.deadlineMillis,
+  });
+  int id;
+  String day;
+  int timeOfDayMinutes;
+  List<int> scheduleIds;
+  int tappedAtMillis;
+  int deadlineMillis;
 }
 
 /// Một lịch trong khung giờ nhắc: mã lịch, ngày hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`), tên sản phẩm (chỉ khi
@@ -69,12 +94,28 @@ abstract class ReminderHostApi {
 
   /// Thao tác từ thông báo lúc khởi động nguội (null nếu không có).
   PbNotificationAction? takePendingAction();
+
+  /// Lấy yêu cầu ghi kế tiếp từ nút "Đã uống"; null khi hết.
+  PbReminderLogRequest? takeLogRequest();
+
+  /// Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo.
+  void completeLogRequest(int requestId, PbReminderLogResult result);
+
+  /// Chờ phần ghi nền (chạy khi app đã đóng) xong; trả ngay khi không có.
+  @async
+  void waitForBackgroundLog();
+
+  /// Phần ghi nền gọi khi hết việc, sau khi đã đóng CSDL. true: vừa có thêm yêu cầu, làm tiếp.
+  bool finishBackgroundLog();
 }
 
 /// Thao tác từ thông báo khi app đang chạy.
 @FlutterApi()
 abstract class ReminderFlutterApi {
   void onNotificationAction(PbNotificationAction action);
+
+  /// Có yêu cầu ghi mới từ nút "Đã uống" đang chờ app lấy.
+  void onLogRequestsPending();
 }
 
 /// Gemini Nano trên máy (Android AICore): gợi ý tách thành phần từ chữ OCR. Null khi máy chưa có sẵn mô hình,

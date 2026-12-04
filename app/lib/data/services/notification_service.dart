@@ -14,7 +14,10 @@ class NotificationAction {
   final int? timeOfDayMinutes;
   final List<int> scheduleIds;
 
-  const NotificationAction({required this.kind, this.timeOfDayMinutes, this.scheduleIds = const []});
+  /// Ngày của lần nhắc (`YYYY-MM-DD`); null với thông báo hiện trước bản có trường này.
+  final String? day;
+
+  const NotificationAction({required this.kind, this.timeOfDayMinutes, this.scheduleIds = const [], this.day});
 
   factory NotificationAction.fromMap(Map<Object?, Object?> map) {
     final kindStr = map['kind'] as String? ?? 'openTodayDoses';
@@ -28,8 +31,33 @@ class NotificationAction {
       kind: kind,
       timeOfDayMinutes: (map['timeOfDayMinutes'] as num?)?.toInt(),
       scheduleIds: [for (final id in rawIds) (id as num).toInt()],
+      day: map['day'] as String?,
     );
   }
+}
+
+/// Kết quả ghi từ nút "Đã uống" trên thông báo (đặc tả notification-log-dose).
+enum ReminderLogResult { logged, nothingToLog, needsExpiredChoice, failed }
+
+/// Yêu cầu ghi từ nút "Đã uống" (phần Android giữ hàng đợi): ngày của lần nhắc, giờ nhắc, lịch trên thông báo, lúc bấm
+/// và hạn ghi (quá hạn thì phần Android đã báo chưa ghi được).
+@immutable
+class ReminderLogRequest {
+  final int id;
+  final String day;
+  final int timeOfDayMinutes;
+  final List<int> scheduleIds;
+  final DateTime tappedAt;
+  final DateTime deadline;
+
+  const ReminderLogRequest({
+    required this.id,
+    required this.day,
+    required this.timeOfDayMinutes,
+    required this.scheduleIds,
+    required this.tappedAt,
+    required this.deadline,
+  });
 }
 
 /// Một lịch trong khung giờ nhắc: hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`); [name] chỉ có khi người dùng bật hiện
@@ -93,6 +121,22 @@ abstract interface class NotificationService {
   Future<void> showUlAlertNotice();
   Stream<NotificationAction> get onNotificationAction;
   Future<NotificationAction?> takePendingNotificationAction();
+
+  /// Có yêu cầu ghi mới từ nút "Đã uống" đang chờ app lấy.
+  Stream<void> get onReminderLogRequests;
+
+  /// Lấy yêu cầu ghi kế tiếp; null khi hết.
+  Future<ReminderLogRequest?> takeReminderLogRequest();
+
+  /// Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo.
+  Future<void> completeReminderLogRequest(int id, ReminderLogResult result);
+
+  /// Chờ phần ghi nền (chạy khi app đã đóng) xong; trả ngay khi không có.
+  Future<void> waitForBackgroundLog();
+
+  /// Phần ghi nền gọi khi hết việc, sau khi đã đóng CSDL; true nếu vừa có thêm yêu cầu.
+  Future<bool> finishBackgroundLog();
+
   Future<void> dispose();
 }
 
@@ -100,10 +144,11 @@ abstract interface class NotificationService {
 class PigeonNotificationService implements NotificationService {
   final _api = ReminderHostApi();
   final _ctrl = StreamController<NotificationAction>.broadcast();
+  final _logCtrl = StreamController<void>.broadcast();
   NotificationAction? _queued;
 
   PigeonNotificationService() {
-    ReminderFlutterApi.setUp(_ReminderCallbacks(_receive));
+    ReminderFlutterApi.setUp(_ReminderCallbacks(_receive, () => _logCtrl.add(null)));
   }
 
   /// Thao tác từ thông báo khi app đang chạy (native gọi qua [ReminderFlutterApi]).
@@ -124,6 +169,7 @@ class PigeonNotificationService implements NotificationService {
     },
     timeOfDayMinutes: a.timeOfDayMinutes,
     scheduleIds: a.scheduleIds,
+    day: a.day,
   );
 
   @override
@@ -175,18 +221,55 @@ class PigeonNotificationService implements NotificationService {
   }
 
   @override
+  Stream<void> get onReminderLogRequests => _logCtrl.stream;
+
+  @override
+  Future<ReminderLogRequest?> takeReminderLogRequest() async {
+    final r = await _api.takeLogRequest();
+    if (r == null) return null;
+    return ReminderLogRequest(
+      id: r.id,
+      day: r.day,
+      timeOfDayMinutes: r.timeOfDayMinutes,
+      scheduleIds: r.scheduleIds,
+      tappedAt: DateTime.fromMillisecondsSinceEpoch(r.tappedAtMillis),
+      deadline: DateTime.fromMillisecondsSinceEpoch(r.deadlineMillis),
+    );
+  }
+
+  @override
+  Future<void> completeReminderLogRequest(int id, ReminderLogResult result) =>
+      _api.completeLogRequest(id, switch (result) {
+        ReminderLogResult.logged => PbReminderLogResult.logged,
+        ReminderLogResult.nothingToLog => PbReminderLogResult.nothingToLog,
+        ReminderLogResult.needsExpiredChoice => PbReminderLogResult.needsExpiredChoice,
+        ReminderLogResult.failed => PbReminderLogResult.failed,
+      });
+
+  @override
+  Future<void> waitForBackgroundLog() => _api.waitForBackgroundLog();
+
+  @override
+  Future<bool> finishBackgroundLog() => _api.finishBackgroundLog();
+
+  @override
   Future<void> dispose() async {
     ReminderFlutterApi.setUp(null);
     await _ctrl.close();
+    await _logCtrl.close();
   }
 }
 
 class _ReminderCallbacks implements ReminderFlutterApi {
-  _ReminderCallbacks(this._onAction);
+  _ReminderCallbacks(this._onAction, this._onLogRequests);
   final void Function(PbNotificationAction) _onAction;
+  final void Function() _onLogRequests;
 
   @override
   void onNotificationAction(PbNotificationAction action) => _onAction(action);
+
+  @override
+  void onLogRequestsPending() => _onLogRequests();
 }
 
 /// Bản giả lập cho widget test (hỗ trợ cả warm start stream lẫn cold start `pendingAction`).
@@ -203,6 +286,21 @@ class FakeNotificationService implements NotificationService {
   int openedSettingsCount = 0;
   int openedExactAlarmSettingsCount = 0;
   final _ctrl = StreamController<NotificationAction>.broadcast();
+  final _logCtrl = StreamController<void>.broadcast();
+
+  /// Yêu cầu ghi đang chờ lấy và kết quả đã báo.
+  final List<ReminderLogRequest> logRequests = [];
+  final List<({int id, ReminderLogResult result})> completedLogs = [];
+
+  /// Phần ghi nền đang chạy: [waitForBackgroundLog] chờ nó; null thì trả ngay.
+  Completer<void>? backgroundLog;
+  int finishedBackgroundLogs = 0;
+
+  /// Thêm yêu cầu ghi và báo cho app như phần Android.
+  void emitLogRequest(ReminderLogRequest request) {
+    logRequests.add(request);
+    _logCtrl.add(null);
+  }
 
   FakeNotificationService({this.granted = true, this.exactAlarmsGranted = true, this.pendingAction});
 
@@ -264,5 +362,28 @@ class FakeNotificationService implements NotificationService {
   }
 
   @override
-  Future<void> dispose() => _ctrl.close();
+  Stream<void> get onReminderLogRequests => _logCtrl.stream;
+
+  @override
+  Future<ReminderLogRequest?> takeReminderLogRequest() async => logRequests.isEmpty ? null : logRequests.removeAt(0);
+
+  @override
+  Future<void> completeReminderLogRequest(int id, ReminderLogResult result) async {
+    completedLogs.add((id: id, result: result));
+  }
+
+  @override
+  Future<void> waitForBackgroundLog() => backgroundLog?.future ?? Future<void>.value();
+
+  @override
+  Future<bool> finishBackgroundLog() async {
+    finishedBackgroundLogs++;
+    return logRequests.isNotEmpty;
+  }
+
+  @override
+  Future<void> dispose() async {
+    await _ctrl.close();
+    await _logCtrl.close();
+  }
 }

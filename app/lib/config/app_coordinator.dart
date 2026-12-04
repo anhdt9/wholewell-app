@@ -1,6 +1,7 @@
 /// Việc ở mức app, không gắn với màn nào, sống suốt vòng đời app (refactor-plan 3.2, PR 5d):
 /// - vòng đời: quay lại tiền cảnh thì đọc lại khóa, đưa ngày đang xem về hôm nay, tự tăng tuổi, thử lại xóa Drive;
-/// - thao tác từ thông báo (cả khởi động nguội) mở màn qua `go_router`;
+/// - thao tác từ thông báo (cả khởi động nguội) mở màn qua `go_router`; yêu cầu ghi từ nút "Đã uống" thì ghi ngay
+///   bằng [LogReminderDosesUseCase], không mở màn;
 /// - đồng bộ nhắc giờ: nghe Schedule (hôm nay thật), Supplement, Settings rồi gọi [ReminderSyncUseCase];
 /// - hẹn giờ tới mốc 0 giờ kế tiếp để đổi "hôm nay" của phần nhắc giờ (không đổi ngày đang xem);
 /// - dữ liệu được thay (khôi phục, mở lại, xóa toàn bộ) thì đóng mọi thông báo (Hoàn tác đang chờ không còn).
@@ -28,6 +29,7 @@ import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/drive_service.dart';
 import '../data/services/journal_db_service.dart';
 import '../data/services/session_lifecycle.dart';
+import '../domain/use_cases/log_reminder_doses_use_case.dart';
 import '../domain/use_cases/reminder_sync_use_case.dart';
 import '../data/services/notification_service.dart';
 import '../platform/perf_probe.dart';
@@ -66,6 +68,7 @@ class AppCoordinator {
        _journalDay = journalDay,
        _doses = doses,
        _reminders = ReminderSyncUseCase(notifications),
+       _logReminder = LogReminderDosesUseCase(schedules: schedules, doses: doses, notifications: notifications),
        _atRootOverride = atRootScreen;
 
   /// Lấy mọi phụ thuộc từ gốc lắp ghép [app].
@@ -105,10 +108,12 @@ class AppCoordinator {
   final SupplementDoseRepository _doses;
   final JournalDbService _journalDb;
   final ReminderSyncUseCase _reminders;
+  final LogReminderDosesUseCase _logReminder;
   final bool Function()? _atRootOverride;
 
   AppLifecycleListener? _lifecycle;
   StreamSubscription<NotificationAction>? _actionSub;
+  StreamSubscription<void>? _logSub;
   Timer? _midnight;
   bool _started = false;
   bool _disposed = false;
@@ -133,6 +138,7 @@ class AppCoordinator {
       onResume: () => unawaited(resume()),
     );
     _actionSub = _notifications.onNotificationAction.listen((a) => unawaited(_handleAction(a)));
+    _logSub = _notifications.onReminderLogRequests.listen((_) => unawaited(_logFromNotifications()));
     _journal = _journalDb.journal;
     _dbSub = _journalDb.changes.listen((_) => _onJournalChange());
     _sessionLifecycle.journalLoads.addListener(_onJournalLoaded);
@@ -235,6 +241,7 @@ class AppCoordinator {
             pack: _pack,
             timeOfDay: tod,
             scheduleIds: action.scheduleIds,
+            day: action.day,
           );
           try {
             await showReminderConfirmSheet(ctx, vm);
@@ -276,6 +283,33 @@ class AppCoordinator {
     return false;
   }
 
+  bool _logging = false;
+  bool _logAgain = false;
+
+  /// Ghi các yêu cầu từ nút "Đã uống" khi app đang chạy; màn đang mở tự cập nhật. Nhật ký chưa nạp thì để đó, nạp xong
+  /// gọi lại; quá hạn thì phần Android tự báo chưa ghi được.
+  Future<void> _logFromNotifications() async {
+    if (_logging) {
+      _logAgain = true;
+      return;
+    }
+    _logging = true;
+    try {
+      do {
+        _logAgain = false;
+        while (!_disposed && _session.status == DataStatus.ready && _journalDb.journal != null) {
+          final request = await _notifications.takeReminderLogRequest();
+          if (request == null) break;
+          await _notifications.completeReminderLogRequest(request.id, await _logReminder.log(request));
+        }
+      } while (_logAgain && !_disposed);
+    } on Object {
+      // Kênh lỗi: phần Android tự báo chưa ghi được khi quá hạn.
+    } finally {
+      _logging = false;
+    }
+  }
+
   // ---------------------------------------------------------------------------------------------------------------
   // Đồng bộ nhắc giờ
 
@@ -315,6 +349,7 @@ class AppCoordinator {
     } else {
       unawaited(_refreshReminderData());
     }
+    unawaited(_logFromNotifications());
     _maybeTakePending();
   }
 
@@ -446,6 +481,7 @@ class AppCoordinator {
     _disposed = true;
     _lifecycle?.dispose();
     unawaited(_actionSub?.cancel());
+    unawaited(_logSub?.cancel());
     unawaited(_dbSub?.cancel());
     _midnight?.cancel();
     if (_started) {

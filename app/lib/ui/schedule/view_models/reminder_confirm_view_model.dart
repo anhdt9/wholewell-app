@@ -1,7 +1,8 @@
-/// ViewModel của sheet Đến giờ uống, mở khi chạm "Đã uống" trên thông báo nhắc giờ (PR 6.6b).
+/// ViewModel của sheet Đến giờ uống (PR 6.6b): mở từ thông báo "chưa ghi được", và từ nút "Đã uống" trên Android 9 tới
+/// 11 (đặc tả notification-log-dose).
 ///
-/// Lấy các lần theo lịch chưa đánh dấu ở giờ của thông báo hôm nay; không có thì của hôm qua (lịch qua nửa đêm).
-/// `AppCoordinator` tạo khi mở sheet và hủy khi sheet đóng.
+/// Lấy các lần theo lịch chưa đánh dấu của thông báo, đúng ngày của lần nhắc. `AppCoordinator` tạo khi mở sheet và hủy
+/// khi sheet đóng.
 library;
 
 import 'package:app_core/app_core.dart';
@@ -15,6 +16,7 @@ import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/services/notification_service.dart';
+import '../../../domain/use_cases/log_reminder_doses_use_case.dart';
 import 'scheduled_dose_actions.dart';
 
 export 'scheduled_dose_actions.dart';
@@ -32,8 +34,10 @@ class ReminderConfirmViewModel extends ChangeNotifier {
     required this.pack,
     required this.timeOfDay,
     this.scheduleIds = const [],
+    String? day,
     DateTime Function()? now,
-  }) : _schedules = schedules,
+  }) : _day = day,
+       _schedules = schedules,
        _supplements = supplements,
        _notifications = notifications,
        actions = ScheduledDoseActions(doses: doses, journalDay: journalDay) {
@@ -53,6 +57,9 @@ class ReminderConfirmViewModel extends ChangeNotifier {
 
   /// Lịch của thông báo; rỗng thì mọi lịch ở [timeOfDay].
   final List<int> scheduleIds;
+
+  /// Ngày của lần nhắc theo thông báo; null thì suy theo [reminderDayFor].
+  final String? _day;
 
   /// Ghi lần uống và hoàn tác.
   final ScheduledDoseActions actions;
@@ -99,30 +106,21 @@ class ReminderConfirmViewModel extends ChangeNotifier {
 
   Future<Result<void>> _load() async {
     try {
-      final todayKey = dayKey(_openedAt);
-      final prevKey = dayKey(_openedAt.subtract(const Duration(days: 1)));
-      final (today, catalog) = await (_schedules.readDay(todayKey), _supplements.readCatalog()).wait;
+      final day = _day ?? reminderDayFor(_openedAt, timeOfDay);
+      final (data, catalog) = await (_schedules.readDay(day), _supplements.readCatalog()).wait;
       final products = {for (final p in catalog.products) p.product.id: p.product};
-      var items = _pending(today, todayKey, products);
-      if (items.isEmpty) items = _pending(await _schedules.readDay(prevKey), prevKey, products);
-      _items = items;
+      _items = [
+        for (final s in pendingReminderSchedules(data, timeOfDay: timeOfDay, scheduleIds: scheduleIds))
+          (schedule: s, day: day, product: products[s.productId]),
+      ];
       _selected
         ..clear()
-        ..addAll(items.map((it) => it.schedule.id));
+        ..addAll(_items.map((it) => it.schedule.id));
       notifyListeners();
       return const Result.ok(null);
     } on Exception catch (e) {
       return Result.error(e);
     }
-  }
-
-  List<ReminderItem> _pending(ScheduleDay data, String day, Map<int, Product> products) {
-    final marked = {for (final o in data.occurrences) o.scheduleId};
-    return [
-      for (final s in data.schedules)
-        if (s.timeOfDay == timeOfDay && (scheduleIds.isEmpty || scheduleIds.contains(s.id)) && !marked.contains(s.id))
-          (schedule: s, day: day, product: products[s.productId]),
-    ];
   }
 
   @override
