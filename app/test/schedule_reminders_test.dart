@@ -223,10 +223,12 @@ void main() {
     ]);
     await repo.addBox(createdPid, 10, expiryMonth: '2020-01');
     final sid = await repo.addSchedule(createdPid, 480, 1, validFrom: '2026-11-01');
+    // Thông báo mang ngày của lần nhắc; không mang thì chạy test trước 08:00 sẽ tính cho hôm qua.
     scheduler.pendingAction = NotificationAction(
       kind: NotificationActionKind.markTaken,
       timeOfDayMinutes: 480,
       scheduleIds: [sid],
+      day: dayKey(clock.now()),
     );
 
     await pumpWholeWellApp(tester, state);
