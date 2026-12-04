@@ -679,6 +679,15 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Bảng "Uống sớm": bỏ mũi tên ở hai lựa chọn (chạm là ghi).
       - Thêm, Sửa buổi tập: ô Thời lượng và Tìm hoạt động ghim trên đầu, chỉ danh sách cuộn.
 
+100. **Sửa theo rà soát logic và trải nghiệm 04/12/2026** (nhánh `fix/ra-soat-ux-0412`, nối trên `feat/ui-dong-bo-m3` của PR #140; [báo cáo](audit-ux-2026-12-04.md) 28 mục, chủ dự án đồng ý làm theo đề xuất; sửa lỗi và câu chữ, không cần đặc tả; PR chờ duyệt):
+    - **Ghi nhật ký, kho, nhắc giờ:** xóa hộp có "Hoàn tác" 3 giây (`journal_db` thêm `deleteBox`/`restoreBox`, không đổi lược đồ); không ghi được giờ chưa tới (nước, sửa món, lần uống, "Đánh dấu"); có hạn dùng mà trống số còn lại thì báo lỗi; "Đã uống" trên thông báo mà không còn lần nào thì báo; đọc lại quyền thông báo khi quay về app; chạm thông báo vượt giới hạn thì về màn gốc, về hôm nay, mở bảng cảnh báo (biểu mẫu đã sửa vẫn hỏi "Bỏ thay đổi?"); lịch mới mặc định bữa chưa có lịch, chip bữa cho thấy đang chọn.
+    - **Chi tiết chất:** cột 7 ngày tô riêng phần tính vào giới hạn và chỉ so vạch với phần đó; vượt giới hạn có lời khuyên xem lại liều, hỏi bác sĩ hoặc dược sĩ; viết lại câu về thuốc.
+    - **Sao lưu, quyền riêng tư:** mã khôi phục gõ chữ thường, thiếu gạch hay thừa cách vẫn mở được (thử nguyên văn trước; định dạng bản sao lưu giữ nguyên); lỗi tạo tệp bằng tiếng Việt; hủy chọn chỗ lưu khi xuất dữ liệu thì không báo lỗi; sửa hai câu đồng ý Drive (nghĩa không đổi nên giữ phiên bản đồng ý), câu xuất dữ liệu ở Hồ sơ, hộp thoại lưu trữ (nói rõ lịch dừng, chưa khôi phục được); "Rút đồng ý" phải gõ "XÓA".
+    - **Màn và chữ:** nút dẫn đúng chỗ (Hôm nay trống mở Ghi bổ sung khi đã có sản phẩm; Ghi bổ sung và Lần uống hôm nay trống có "Thêm sản phẩm"; "Chụp ảnh nhãn" ở tìm thư viện mở chụp luôn); một từ "Kho"; ô nhập nhãn luôn thấy đơn vị; Ghi món ghi "kcal"; mục tiêu calo ở Hôm nay còn một chỗ; Nhật ký "vuốt sang trái", bỏ chữ lặp, ngày trống chỉ còn nút nổi; ẩn mục lưu ý trống; ô mã vạch mở bàn phím số; bỏ mũi tên ở dòng mở hộp thoại; tên nguồn trong gói viết lời thường (đổi 4 tên, số liệu không đổi).
+    - **Lỗi có từ trước, phát hiện khi viết test:** đổi ngày mà nước đọc xong sau cùng thì Hôm nay kẹt nội dung ngày cũ dưới tiêu đề ngày mới và bảng cảnh báo không mở (`TodayViewModel`).
+    - **Mục 3, 16, 17** (chất chưa biết hiện thành 0, màn buổi tập, mức vận động): nháp [đặc tả](specs/audit-ux-2026-12-04.md), chờ duyệt, chưa code.
+    - Test: app 624 đạt, 7 bỏ qua trên máy dev (6 golden chỉ chạy trên Linux, 1 test sinh dữ liệu giả lập), `journal_db` 147, engine 316; `flutter analyze` và `verify_pack.py` sạch. Chưa cài lên máy ảo hay S24.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

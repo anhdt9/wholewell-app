@@ -83,7 +83,7 @@ Ngày cũ:
 |---|---|---|---|---|
 | Chuông | Không có cảnh báo và lưu ý: không hiện chuông | — | — | Huy hiệu đỏ (có chất vượt) / hổ phách (chỉ lưu ý) |
 | Phần Vượt giới hạn | "Không có chất nào vượt giới hạn an toàn." (xám, không khung) | — | — | Danh sách chất vượt |
-| Phần Lưu ý lịch | "Không có lưu ý lịch hôm nay." (xám, không khung) | — | — | Danh sách lưu ý |
+| Phần Lưu ý lịch | Ẩn cả mục (rà soát UX 04/12/2026) | — | — | Danh sách lưu ý |
 
 ## Nội dung chữ
 
@@ -94,7 +94,6 @@ Ngày cũ:
 | Phần 1 | Vượt giới hạn an toàn ({n}) |
 | Phần 1 trống | Không có chất nào vượt giới hạn an toàn. |
 | Phần 2 | Lưu ý lịch hôm nay ({n}) |
-| Phần 2 trống | Không có lưu ý lịch hôm nay. |
 | Dòng chất, dòng lưu ý, lời khuyên | Dùng lại chuỗi đang có ở thẻ vượt giới hạn và thẻ Lưu ý lịch |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)

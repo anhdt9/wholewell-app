@@ -116,7 +116,7 @@ Giá trị mặc định (cỡ chữ, góc, chiều cao) lấy từ mã token c�
 | Ô tìm (ghi món, buổi tập, DSLD, chất) | Search bar + search view toàn màn hình | Ô tìm dưới tiêu đề, chạm mở màn tìm; gợi ý khi chưa gõ | |
 | Danh sách thả (10) | Dropdown menu | Thay `DropdownButtonFormField` | |
 | Chọn 2–3 mục ngắn | Segmented button | Có dấu chọn; mọi ô một dòng ở 200%; nhiều hơn dùng Filter chip | D6, E3 |
-| Lọc, khẩu phần, bữa (15 `ChoiceChip`) | Filter chip | Nhãn khoảng 20 ký tự trở xuống; gợi ý giờ dùng Action chip; không hiện một thẻ lẻ | |
+| Lọc, khẩu phần, bữa (15 `ChoiceChip`) | Filter chip | Nhãn khoảng 20 ký tự trở xuống; gợi ý giờ dùng Action chip (riêng Đặt lịch dùng Filter chip để thấy giờ đang chọn, rà soát UX 04/12/2026); không hiện một thẻ lẻ | |
 | Chọn một trong danh sách dài | Radio trong list item | Buổi tập, cách bảo vệ, bản Drive | |
 | Bật tắt, đồng ý | Switch, Checkbox | Switch chỉ khi có hiệu lực ngay; biểu mẫu có Lưu dùng Checkbox | |
 | Chọn giờ, ngày (9) | Time picker, full-screen date picker mở từ list item "nhãn … giá trị" | Một kiểu dòng; ngày có chế độ gõ | D4 |

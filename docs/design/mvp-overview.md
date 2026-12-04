@@ -593,8 +593,8 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 │ 150 / 350 mg                 │
 │ chỉ tính bổ sung bạn ghi,    │
 │ không tính thức ăn           │
-│ App không tính thuốc, trừ khi│
-│ bạn ghi.                     │
+│ Thuốc chỉ được tính nếu bạn  │
+│ ghi thành phần của nó …      │
 │ Đóng góp hôm nay             │
 │  Vitamin tổng hợp     150 mg │
 │   bổ sung · tính vào giới hạn│
@@ -606,7 +606,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 │ Nguồn số liệu ›              │
 └──────────────────────────────┘
 ```
-- Mọi chất có giới hạn: dòng "App không tính thuốc, trừ khi bạn ghi." Không mời ghi thuốc, không nhắc tên loại thuốc. Chế độ thận trọng: dòng nhắc ở đầu màn.
+- Mọi chất có giới hạn: dòng "Thuốc chỉ được tính nếu bạn ghi thành phần của nó như một sản phẩm bổ sung." (đổi theo rà soát UX 04/12/2026). Vượt giới hạn thì thêm một câu: nếu phần vượt chỉ từ món ăn thì giải thích giới hạn là mức trung bình mỗi ngày, còn lại thì "Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn." Ở 7 ngày, chất có giới hạn chỉ tính một phần nguồn thì cột có thêm phần tính vào giới hạn; vạch giới hạn chỉ so với phần đó. Không mời ghi thuốc, không nhắc tên loại thuốc. Chế độ thận trọng: dòng nhắc ở đầu màn.
 - Biểu đồ có bảng số cho trình đọc màn hình. Sắt: thêm dòng thông tin vitamin C tăng hấp thu sắt không heme (không phải gợi ý).
 
 ### Chi tiết cảnh báo, Bảng cảnh báo lịch
@@ -713,7 +713,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 
 - **Hiển thị:** công tắc Ẩn số calo; công tắc thẻ "Bạn có biết" (mặc định bật); giao diện Theo máy / Sáng / Tối; cỡ chữ theo máy.
 - **Giờ trong ngày:** giờ thức, ba bữa chính, giờ ngủ; mặc định 06:00, 07:00, 12:00, 19:00, 22:30. Dùng để chọn bữa theo giờ, xếp lịch theo quy tắc lịch 2 và 5, gợi ý giờ khi đặt lịch. Lần đầu đặt lịch uống thì hỏi xác nhận các giờ này.
-- **Quyền riêng tư:** rút đồng ý = xóa toàn bộ và về Chào mừng (hỏi lại trước); xuất ra tệp đọc được, cảnh báo không mã hóa; xóa toàn bộ phải gõ "XÓA", nút màu `error`. Đã bật Google Drive thì màn xác nhận có ô "Xóa cả bản sao lưu trên Google Drive" (rút đồng ý: đánh sẵn; xóa toàn bộ: không đánh sẵn) và ghi rõ tệp sao lưu đã xuất ra ngoài thì app không xóa được. Dữ liệu trên máy luôn xóa ngay. Mất mạng hoặc hết phiên đăng nhập Google: app chỉ giữ một dấu "cần xóa bản trên Drive" (không có dữ liệu sức khỏe), báo "Chưa xóa được bản trên Google Drive. App sẽ thử lại khi có mạng." và thử lại mỗi lần mở app; hết phiên thì hiện [Đăng nhập để xóa] và cách tự xóa trong Google Drive (Cài đặt → Quản lý ứng dụng). Xóa xong bản trên Drive thì thu hồi quyền đăng nhập Google và xóa dấu "cần xóa".
+- **Quyền riêng tư:** rút đồng ý = xóa toàn bộ và về Chào mừng, phải gõ "XÓA" như xóa toàn bộ; xuất ra tệp đọc được, cảnh báo không mã hóa; xóa toàn bộ phải gõ "XÓA", nút màu `error`. Đã bật Google Drive thì màn xác nhận có ô "Xóa cả bản sao lưu trên Google Drive" (rút đồng ý: đánh sẵn; xóa toàn bộ: không đánh sẵn) và ghi rõ tệp sao lưu đã xuất ra ngoài thì app không xóa được. Dữ liệu trên máy luôn xóa ngay. Mất mạng hoặc hết phiên đăng nhập Google: app chỉ giữ một dấu "cần xóa bản trên Drive" (không có dữ liệu sức khỏe), báo "Chưa xóa được bản trên Google Drive. App sẽ thử lại khi có mạng." và thử lại mỗi lần mở app; hết phiên thì hiện [Đăng nhập để xóa] và cách tự xóa trong Google Drive (Cài đặt → Quản lý ứng dụng). Xóa xong bản trên Drive thì thu hồi quyền đăng nhập Google và xóa dấu "cần xóa".
 - **Nguồn số liệu:** màn duy nhất ghi tên chuẩn (RDA, AI, UL, EER, AMDR, MET, Physical Activity Guidelines, FDA) và tổ chức, mỗi chuẩn một câu giải thích, ngày tra, link mở trình duyệt; danh sách quy tắc lịch kèm nguồn; phiên bản gói dữ liệu. Lấy từ gói dữ liệu, không viết tay.
 - **Giới thiệu:** phiên bản, vai tham chiếu (không chẩn đoán, không kê đơn, không gợi ý liều), giấy phép dữ liệu (USDA CC0…), giấy phép mã nguồn mở.
 
@@ -795,7 +795,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 | Nước, vận động | Đã uống {ml} · Chưa ghi nước hôm nay · Vận động 7 ngày qua · tương đương {n} phút vừa · mức tham chiếu 150–300 phút vừa mỗi tuần · Tập tăng cơ: {n} ngày · mức tham chiếu từ 2 ngày · theo các buổi bạn đã ghi |
 | Gợi ý mức vận động | Theo các buổi tập 7 ngày qua, mức vận động của bạn gần với "{mức}". [Dùng mức này] [Giữ mức hiện tại] |
 | Cảnh báo | Vượt giới hạn an toàn hôm nay · Trung bình 7 ngày vượt giới hạn an toàn · Lịch uống vượt giới hạn an toàn · Vượt: {lượng} ({x}%) · {Chất} vẫn vượt giới hạn: {lượng} · Xem · Hỏi bác sĩ hoặc dược sĩ nếu cần. · Đã hiểu · Xem chi tiết · Hoàn tác lần ghi · Sửa lịch · Vẫn lưu |
-| Phạm vi giới hạn | Tính mọi nguồn · Chỉ tính bổ sung bạn ghi, không tính thức ăn · App không tính thuốc, trừ khi bạn ghi. · Tính từ thực phẩm bổ sung và thực phẩm tăng cường · Chỉ tính retinol (vitamin A dạng có sẵn) · Chỉ tính axit folic · Chưa xác định giới hạn an toàn |
+| Phạm vi giới hạn | Tính mọi nguồn · Chỉ tính bổ sung bạn ghi, không tính thức ăn · Thuốc chỉ được tính nếu bạn ghi thành phần của nó như một sản phẩm bổ sung. · Tính từ thực phẩm bổ sung và thực phẩm tăng cường · Chỉ tính retinol (vitamin A dạng có sẵn) · Chỉ tính axit folic · Chưa xác định giới hạn an toàn |
 | Giải thích thêm | Chưa tính thức ăn; thức ăn sẽ cộng thêm khi bạn ghi nhật ký. · Chưa kiểm được giới hạn an toàn cho {chất} trong {sản phẩm}. · chưa rõ dạng · chưa chắc · = {x} µg DFE |
 | Lưu ý lịch | Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg. · Canxi carbonat hấp thu tốt hơn khi uống cùng bữa ăn. · Canxi có thể làm giảm hấp thu sắt (chưa chắc chắn); có thể xếp hai loại vào giờ khác nhau. · Sắt từ 25 mg trở lên uống cùng lúc với kẽm làm giảm hấp thu kẽm. · Vitamin D hấp thu tốt hơn khi uống cùng bữa có chút chất béo. |
 | Bạn có biết | Bạn có biết · {câu ở dòng Lưu ý lịch} · Xem nguồn · Ẩn · Thẻ "Bạn có biết" |

@@ -119,9 +119,9 @@ flowchart LR
 │ ☑ Xóa cả bản sao lưu trên    │     │ xóa hoặc vào Google Drive →  │
 │   Google Drive               │     │ Cài đặt → Quản lý ứng dụng.  │
 │   (Xóa toàn bộ: bỏ đánh sẵn) │     │                              │
-│                              │     │ [ Đăng nhập để xóa ]         │
-│ Tệp sao lưu bạn đã xuất ra   │     │   Đã tự xóa / Bỏ qua         │
-│ ngoài thì app không xóa được.│     └──────────────────────────────┘
+│ Tệp sao lưu bạn đã xuất ra   │     │ [ Đăng nhập để xóa ]         │
+│ ngoài thì app không xóa được.│     │   Đã tự xóa / Bỏ qua         │
+│ Gõ XÓA để xác nhận [       ] │     └──────────────────────────────┘
 │ [ Hủy ]        [ Rút đồng ý ]│
 └──────────────────────────────┘
 ```

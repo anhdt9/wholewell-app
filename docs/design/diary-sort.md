@@ -36,12 +36,14 @@ flowchart LR
 │ Bữa sáng                                   │
 │ ┌────────────────────────────────────────┐ │
 │ │ 🍴 Rau chân vịt luộc          07:00    │ │
-│ │    1 × 1 (cup) · bữa sáng    41 kcal   │ │  ← sửa B: "1 × 1 (cup)" thay "1 1 (cup)"
+│ │    1 × 1 (cup)               41 kcal   │ │  ← sửa B: "1 × 1 (cup)" thay "1 1 (cup)"
 │ │ 🍴 Bún chả  ước tính          07:12    │ │
-│ │    1 Suất · bữa sáng        734 kcal   │ │
+│ │    1 Suất                   734 kcal   │ │
 │ └────────────────────────────────────────┘ │
 │ Bổ sung …  Nước …  Buổi tập …              │
 ```
+
+Dưới tiêu đề bữa, dòng phụ món chỉ ghi lượng; nước dưới tiêu đề Nước không có dòng phụ ([rà soát UX 04/12/2026](../audit-ux-2026-12-04.md), mục 24).
 
 ### Chế độ "Theo giờ"
 

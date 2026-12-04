@@ -179,10 +179,10 @@ flowchart LR
 └──────────────────────────────┘  └──────────────────────────────┘
 ```
 
-- Menu `[⋮]` của Chi tiết sản phẩm: `Sửa thông tin sản phẩm`, `Lưu trữ sản phẩm` (hỏi xác nhận `"Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ."`).
+- Menu `[⋮]` của Chi tiết sản phẩm: `Sửa thông tin sản phẩm`, `Lưu trữ sản phẩm` (hỏi xác nhận `"Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Hiện chưa lấy lại được sản phẩm đã lưu trữ."`, rà soát UX 04/12/2026).
 - Không có nút `Ảnh nhãn ›` (ngoài phạm vi Việc 5).
 - Sửa thành phần có ghi chú nhỏ: `"Thay đổi thành phần chỉ áp dụng cho lần uống mới."`
-- Bấm `Sửa ›` trên hộp cho phép sửa số còn lại (≥ 0), sửa hạn dùng `MM/YYYY`, hoặc xóa hộp.
+- Bấm `Sửa ›` trên hộp cho phép sửa số còn lại (≥ 0), sửa hạn dùng `MM/YYYY`, hoặc xóa hộp. Xóa hộp ngay, không hỏi, rồi hiện `"Đã xóa hộp"` + `[Hoàn tác]` 3 giây (rà soát UX 04/12/2026).
 
 ### 6. Ghi bổ sung / Ghi một lần & Sửa lần uống
 
@@ -195,7 +195,7 @@ flowchart LR
 │  Vitamin tổng hợp (Còn 5)  › │
 │  Magie (Kho đã hết)        › │
 │ ──────────────────────────── │
-│  Ghi một lần (không lưu tủ)› │
+│  Ghi một lần (không lưu Kho)›│
 └──────────────────────────────┘
 ```
 
@@ -218,7 +218,7 @@ flowchart LR
 | Quét mã vạch / Ảnh nhãn | Chưa quét: khung hướng dẫn | `"Đang đọc chữ trên nhãn..."` | Không có quyền camera → nút `[Chọn ảnh từ thư viện]` / `Nhập tay`; OCR không đọc được chữ → `"Không đọc được chữ rõ trên ảnh. Hãy chụp lại hoặc nhập tay."` | Trùng mã vạch đã lưu → mở ngay Chi tiết sản phẩm |
 | Xác nhận thành phần | `"Chưa có dòng thành phần nào."` + `[+ Thêm dòng thành phần]` | — | Chưa xác nhận hết dòng → nút Tiếp tục vô hiệu + nhắc `"Hãy đánh dấu xác nhận từng dòng."` | Nghi nhầm `mg`/`µg` hoặc vượt UL 1 khẩu phần → màu vàng hổ phách trên dòng |
 | Quản lý hộp | `"Chưa có hộp nào."` + `[+ Thêm hộp]` | — | Hạn dùng sai định dạng → `"Nhập hạn dùng theo tháng/năm (MM/YYYY), tháng từ 01 đến 12."`; số lượng âm → `"Số còn lại không được âm."` | Tách nhóm `Đã hết hạn` |
-| Ghi bổ sung | `"Chưa có sản phẩm nào trong tủ."` + nút `Ghi một lần` | `"Đang lưu..."` | Số khẩu phần ≤ 0 → `"Nhập số khẩu phần lớn hơn 0."` | Hộp thoại `Trừ vào hộp đã hết hạn?`; Bảng cảnh báo vượt giới hạn (kèm `"Kho đã hết · Thêm hộp"` nếu `shortfall > 0`) |
+| Ghi bổ sung | `"Chưa có sản phẩm nào trong Kho."`, dòng `Thêm sản phẩm` + nút `Ghi một lần` | `"Đang lưu..."` | Số khẩu phần ≤ 0 → `"Nhập số khẩu phần lớn hơn 0."` | Hộp thoại `Trừ vào hộp đã hết hạn?`; Bảng cảnh báo vượt giới hạn (kèm `"Kho đã hết · Thêm hộp"` nếu `shortfall > 0`) |
 
 ## Nội dung chữ
 

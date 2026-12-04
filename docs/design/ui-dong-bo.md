@@ -257,7 +257,7 @@ Ký hiệu: `[Nút]` Filled; `(Nút)` tonal; `‹Nút›` chữ; `┌┐` thẻ 
 │ │ Tham chiếu tổng nước: 3,7 L…   │ │
 │ └────────────────────────────────┘ │
 │ ┌ Năng lượng ────────────────────┐ │
-│ │        (vòng) 2906 / 2971 kcal │ │ ẩn số calo: bỏ vòng và hai số, còn đạm, béo, carb
+│ │      (vòng) 2906 kcal đã nạp   │ │ mục tiêu chỉ ghi ở dòng dưới; ẩn số calo: bỏ vòng và hai số, còn đạm, béo, carb
 │ │ Mục tiêu calo      2971 kcal   │ │
 │ │ Tiêu hao khi tập     0 kcal    │ │
 │ │ ■ Đạm   21%  10–35%  ✓         │ │ mỗi chất một dòng,
@@ -298,8 +298,8 @@ Ngày chưa có gì: thay các thẻ giữa bằng một `┌ Chưa có mục n�
 │ [✓Sáng] [Trưa] [Tối] [Phụ]         │ FilterChip chọn một (E3)
 │ ╭ 🔍 Tìm món                      ╮│ SearchBar, chạm mở màn tìm
 │ Gần đây                            │ titleSmall
-│ Phở bò · 1 Bát vừa [ước tính]  354 │ chạm: ghi ngay (một chạm)
-│ Cơm gà xé · 1 Đĩa  [ước tính]  514 │
+│ Phở bò · 1 Bát [ước tính] 354 kcal │ chạm: ghi ngay (một chạm)
+│ Cơm gà · 1 Đĩa [ước tính] 514 kcal │
 │ Món bạn đã lưu                     │
 │ Cháo yến mạch · 100 g [tự nhập]  ⋮ │ ⋮: menu "Bỏ lưu món này"
 │ ────────────────────────────────── │
@@ -317,9 +317,9 @@ Màn tìm món (K7):
 │ ←  Tìm món█                       ✕ │ chạm ô tìm; bàn phím tự bật
 ├────────────────────────────────────┤
 │ Gần đây                            │ chưa gõ: như màn Ghi món
-│ Phở bò · 1 Bát vừa [ước tính]  354 │
+│ Phở bò · 1 Bát [ước tính] 354 kcal │
 │ ─ sau khi gõ "pho" ─               │
-│ Phở bò [ước tính]              354 │ chạm: Khẩu phần
+│ Phở bò [ước tính]         354 kcal │ chạm: Khẩu phần
 │    Vietnamese beef noodle soup…    │
 │ Không thấy “…”                     │ khi rỗng
 └────────────────────────────────────┘
@@ -346,7 +346,7 @@ Màn tìm món (K7):
 │ ＋ Thêm lịch                     ▸ │
 │ Quản lý                            │ thay menu ⋮ (C4)
 │ ✎ Sửa thông tin sản phẩm         ▸ │
-│ 🗄 Lưu trữ sản phẩm              ▸ │
+│ 🗄 Lưu trữ sản phẩm                │ mở hộp thoại: không ▸
 ├────────────────────────────────────┤
 │ [          Ghi lần uống          ] │ nút chính ghim đáy
 └────────────────────────────────────┘
@@ -371,10 +371,10 @@ Màn tìm món (K7):
 │ ‹       Hôm nay, 3/12           ›  │ thanh ngày
 ├────────────────────────────────────┤
 │ [✓Tất cả][Món ăn][Bổ sung][Nước]… ⇅│ FilterChip cuộn ngang; ⇅ xếp theo giờ
-│ Chạm vào mục để sửa; vuốt sang…    │ bodySmall
+│ Chạm vào mục để sửa; vuốt sang trái… │ bodySmall
 │ Bữa sáng                           │ titleSmall (bỏ tiêu đề "Món ăn" lớn)
 │ 🍴 Đậu phụ sốt cà chua [ước tính]  │
-│    2 Phần · bữa sáng     07:16 363 │ vuốt: xóa, có Hoàn tác
+│    2 Phần                07:16 363 │ dưới tiêu đề bữa không lặp bữa; vuốt trái: xóa, có Hoàn tác
 │ 🍴 Thịt heo xay (sống)   07:23 513 │
 │ Bữa trưa                           │
 │ …                                  │
@@ -518,10 +518,10 @@ Ngày đang xem khác hôm nay (chủ dự án yêu cầu 04/12/2026): ô thứ 
 │ ┌ Magie                 600 mg  ▸┐│ NoticeCard cảnh báo
 │ │ Giới hạn 350 mg · vượt 71%     ││
 │ └────────────────────────────────┘│
-│ ⓘ Lưu ý lịch hôm nay (0)          │
-│ Không có lưu ý lịch hôm nay.      │
 └───────────────────────────────────┘
 ```
+
+Mục "Lưu ý lịch hôm nay" chỉ hiện khi có lưu ý (rà soát UX 04/12/2026).
 
 ### Cảnh báo sau khi ghi (K4)
 
@@ -691,7 +691,7 @@ Trống: "Chưa có hộp nào." với `[Thêm hộp]`.
 ├────────────────────────────────────┤
 │ Magie 250 mg (giả lập)             │
 │ ⏰ Giờ uống               07:00  ▸ │
-│ (Sáng 07:00)(Trưa 12:00)(Tối 19:00)│ ActionChip gợi ý giờ
+│ (✓Sáng 07:00)(Trưa 12:00)(Tối 19:00)│ FilterChip: đúng giờ đang chọn thì đánh dấu
 │ ┌ Số khẩu phần mỗi lần       1 ┐   │
 │   1 khẩu phần = 1 viên             │
 │ ┌ ⓘ lưu ý lịch, "Gợi ý: …" ──────┐ │ NoticeCard thông tin
@@ -699,6 +699,8 @@ Trống: "Chưa có hộp nào." với `[Thêm hộp]`.
 │ ‹Xóa lịch này›                     │ khi sửa
 └────────────────────────────────────┘
 ```
+
+Lịch mới: giờ mặc định là bữa chính đầu tiên chưa có lịch của sản phẩm; bữa nào cũng có thì bữa đầu (rà soát UX 04/12/2026, mục 26).
 
 Bấm Lưu mà lịch vượt giới hạn: bảng cảnh báo (K4) với thẻ cảnh báo từng chất, `[Sửa lịch]` ghim đáy, `‹Vẫn lưu›`.
 
@@ -844,10 +846,12 @@ Nút "Bật nhắc giờ" khóa tới khi tích đồng ý (màn thường, khô
 │ Tài liệu                     │   │ ──────────                   │
 │ 📄 Chính sách quyền riêng tư ▸│   │ …                            │
 │ Dữ liệu của bạn              │   └──────────────────────────────┘
-│ ⤓ Xuất dữ liệu             ▸ │
-│ 🗑 Xóa toàn bộ dữ liệu     ▸ │ chữ màu lỗi
+│ ⤓ Xuất dữ liệu               │
+│ 🗑 Xóa toàn bộ dữ liệu       │ chữ màu lỗi
 └──────────────────────────────┘
 ```
+
+Xuất dữ liệu và Xóa toàn bộ dữ liệu mở hộp thoại, không mở màn mới nên không có mũi tên ▸.
 
 Chính sách quyền riêng tư: tiêu đề app bar "Chính sách riêng tư" (tên đầy đủ không vừa 360 dp, vẫn giữ ở đầu thân, headlineSmall); mục dùng titleMedium; nội dung không đổi.
 
@@ -945,7 +949,7 @@ Mọi nút trong hộp thoại là nút chữ; "(lỗi)" là chữ màu lỗi.
 | Khôi phục | Thay dữ liệu hiện tại? | Hủy · Khôi phục (lỗi) |
 | Ngắt Drive | Ngắt kết nối Google Drive? (ô chọn xóa cả bản trên Drive) | Hủy · Ngắt kết nối (lỗi) |
 | Xóa bản trên Drive | Xóa bản sao lưu trên Google Drive? | Hủy · Xóa (lỗi) |
-| Rút đồng ý | Rút đồng ý? | Hủy · Rút đồng ý (lỗi) |
+| Rút đồng ý | Rút đồng ý? (gõ XÓA) | Hủy · Rút đồng ý (lỗi, bật khi gõ đúng) |
 | Xóa toàn bộ | Xóa toàn bộ dữ liệu? (gõ XÓA) | Hủy · Xóa toàn bộ (lỗi, bật khi gõ đúng) |
 | Bắt đầu lại | Bắt đầu lại? (gõ XÓA) | Hủy · Bắt đầu lại (lỗi, bật khi gõ đúng) |
 | Không đồng ý | (không tiêu đề) | Xem lại · Về đầu, hoặc Xóa dữ liệu (lỗi) khi nâng cấp |
@@ -958,12 +962,12 @@ Mọi nút trong hộp thoại là nút chữ; "(lỗi)" là chữ màu lỗi.
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
 | Hôm nay | Thẻ "Chưa có mục nào hôm nay" | Vòng quay sau 200 ms | ErrorState, Thử lại | NoticeCard cảnh báo trên đầu; chuông có số; thông báo tuổi cập nhật, chế độ thận trọng là NoticeCard thông tin |
-| Nhật ký | "Chưa ghi gì trong ngày này." + `(Ghi)` | Vòng quay | ErrorState | |
+| Nhật ký | "Chưa ghi gì trong ngày này." (ghi bằng nút nổi) | Vòng quay | ErrorState | |
 | Ghi món | "Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn." | Tìm: vòng quay ở ô tìm | "Không thấy “…”" ; lỗi đọc: thông báo nhỏ | Thư viện hỏng: NoticeCard |
 | Khẩu phần, Nhãn, Sửa món | | "Lưu" thành vòng quay | Lỗi dưới ô; hộp thoại khi lưu hỏng | NoticeCard khi số bất thường |
 | Nước, Buổi tập | Không thấy hoạt động: "Không có hoạt động khớp." | Như trên | Lỗi dưới ô hoặc trên danh sách | |
-| Ghi bổ sung, Ghi lần uống | "Chưa có sản phẩm nào trong tủ." và dòng Ghi một lần | Như trên | Lỗi dưới ô | NoticeCard "Sau lần này sẽ vượt…" |
-| Lần uống hôm nay | "Chưa có lịch uống. Mở một sản phẩm để đặt lịch." | Nút đang xử lý: vòng quay trong nút | Thông báo nhỏ | |
+| Ghi bổ sung, Ghi lần uống | "Chưa có sản phẩm nào trong Kho.", dòng Thêm sản phẩm và dòng Ghi một lần | Như trên | Lỗi dưới ô | NoticeCard "Sau lần này sẽ vượt…" |
+| Lần uống hôm nay | "Chưa có lịch uống. Mở một sản phẩm để đặt lịch."; Kho trống thêm `[Thêm sản phẩm]` | Nút đang xử lý: vòng quay trong nút | Thông báo nhỏ | |
 | Bổ sung | EmptyState `[Thêm sản phẩm]` | Vòng quay (bỏ khung xương) | ErrorState | "Kho đã hết", "Sắp hết", "Đã hết hạn" bằng chữ |
 | Hộp | "Chưa có hộp nào." `[Thêm hộp]` | Vòng quay | ErrorState | |
 | Quét, Tìm DSLD | "Không thấy sản phẩm? …" | Thanh tiến trình khi quét; vòng quay khi tìm | ErrorState, quyền camera như nay | |
@@ -1020,6 +1024,12 @@ Chỉ chữ thêm hoặc đổi; còn lại giữ nguyên `app_vi.arb`.
 | Khôi phục, bấm Khôi phục khi thiếu | Chưa chọn tệp sao lưu. · Nhập mã khôi phục hoặc mật khẩu. · Đăng nhập Google để chọn bản sao lưu. | (nút bị khóa) |
 | Hộp thoại khôi phục hỏng | Chưa khôi phục được · "Đóng" | (dòng chữ trên màn) |
 | Hủy chọn nơi lưu tệp sao lưu | thông báo nhỏ "Chưa lưu được tệp sao lưu." | (dòng chữ dưới nút) |
+| Tạo tệp sao lưu bị lỗi (rà soát UX 04/12/2026) | Chưa tạo được tệp sao lưu. Thử lại, hoặc chọn chỗ lưu khác. | chuỗi lỗi kỹ thuật |
+| Ghi nước, Sửa món, Ghi bổ sung, "Đánh dấu": chọn giờ sau hiện tại (rà soát UX 04/12/2026) | Giờ này chưa tới. (dưới ô giờ; "Đánh dấu" thì thông báo nhỏ) | (ghi luôn) |
+| Chạm "Đã uống" trên thông báo mà không còn lần nào (rà soát UX 04/12/2026) | thông báo nhỏ "Không còn lần uống nào cần ghi." | (không phản hồi) |
+| Thêm sản phẩm: có hạn dùng mà trống số còn lại (rà soát UX 04/12/2026) | Nhập số còn lại để lưu hạn dùng. | (bỏ hạn, không báo) |
+| Xóa hộp (rà soát UX 04/12/2026) | thông báo nhỏ "Đã xóa hộp" · "Hoàn tác", tự đóng sau 3 giây | (xóa hẳn) |
+| Hộp thoại lưu trữ: nội dung (rà soát UX 04/12/2026) | Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Hiện chưa lấy lại được sản phẩm đã lưu trữ. | Ẩn sản phẩm khỏi danh sách? Dữ liệu lịch sử đã uống vẫn được giữ. |
 | Chi tiết chất khi xem ngày khác: ô thứ nhất | Hôm qua · 21/11 | Hôm nay |
 | Chi tiết chất khi xem ngày khác: tiêu đề nhóm | Đóng góp hôm qua, 3/12 · 7 ngày đến 21/11 | Đóng góp hôm nay · 7 ngày qua |
 | Gợi ý dưới khung quét | Đưa mã vạch vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn. | Đưa mã vạch sản phẩm vào khung … (dòng cuối còn một chữ) |
