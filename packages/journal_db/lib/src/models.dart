@@ -368,6 +368,9 @@ class ProductSummary {
   final int? estimatedDaysLeft;
   final bool isLowStock;
 
+  /// Dự kiến theo lịch; null khi sản phẩm không có lịch (hoặc không còn gì để dự kiến).
+  final StockForecast? forecast;
+
   const ProductSummary({
     required this.product,
     required this.validRemaining,
@@ -375,6 +378,7 @@ class ProductSummary {
     required this.nearestExpiryMonth,
     required this.estimatedDaysLeft,
     required this.isLowStock,
+    this.forecast,
   });
 }
 
@@ -398,22 +402,68 @@ class UpdateDoseInput {
   });
 }
 
-/// Tổng hợp tồn kho và ngày dự kiến còn dùng được cho một sản phẩm.
+/// Làm tròn số đơn vị trong kho (6 chữ số thập phân): nhập theo viên, lưu theo khẩu phần không làm lệch kho.
+double roundUnits(double units) => (units * 1e6).roundToDouble() / 1e6;
+
+/// Số đơn vị (viên, gói, g…) của [servings] khẩu phần.
+double doseUnits(double servings, double unitsPerServing) => roundUnits(servings * unitsPerServing);
+
+/// "Sắp hết" khi ngày cuối còn đủ trọn lịch cách hôm nay không quá chừng này ngày (quy tắc của app).
+const lowStockDays = 7;
+
+/// Số còn đi được bao xa theo lịch sắp tới (đặc tả planner, đợt 0).
+enum StockForecastKind {
+  /// Không đủ cho các lần chưa đánh dấu của hôm nay.
+  shortToday,
+
+  /// Đủ trọn lịch tới hết ngày [StockForecast.lastDay].
+  until,
+
+  /// Đủ tới khi mọi lịch kết thúc.
+  wholeSchedule,
+
+  /// Vẫn đủ sau khoảng xét xa nhất (hơn 2 năm).
+  beyondHorizon,
+}
+
+class StockForecast {
+  const StockForecast(this.kind, {this.lastDay, this.daysAhead = 0, this.leftoverUnits = 0, this.expiringUnits = 0});
+
+  final StockForecastKind kind;
+
+  /// Ngày cuối còn đủ trọn lịch (`YYYY-MM-DD`); chỉ với [StockForecastKind.until].
+  final String? lastDay;
+
+  /// Số ngày từ hôm nay tới [lastDay] (0: chỉ đủ hôm nay).
+  final int daysAhead;
+
+  /// Số đơn vị còn dùng được cho ngày đầu tiên không đủ trọn lịch.
+  final double leftoverUnits;
+
+  /// Số đơn vị sẽ quá hạn trước khi dùng tới.
+  final double expiringUnits;
+
+  bool get isLow =>
+      kind == StockForecastKind.shortToday || (kind == StockForecastKind.until && daysAhead <= lowStockDays);
+}
+
+/// Tổng hợp tồn kho và số ngày còn dùng được cho một sản phẩm. Sản phẩm có lịch ([scheduled]) theo [forecast] tính từ
+/// lịch; không có lịch thì theo mức dùng trung bình 14 ngày.
 ProductSummary summarizeProduct({
   required Product product,
   required List<StockBox> boxes,
-  required List<Schedule> activeSchedules,
   required List<DoseEntry> recentDoses14Days,
   required DateTime now,
+  bool scheduled = false,
+  StockForecast? forecast,
 }) {
-  final m = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
+  final month = monthKey(now);
   var validRem = 0.0;
   var expiredRem = 0.0;
   String? nearest;
   for (final b in boxes) {
     final exp = b.expiryMonth;
-    final isExpired = exp != null && exp.compareTo(m) < 0;
-    if (isExpired) {
+    if (exp != null && exp.compareTo(month) < 0) {
       expiredRem += b.remaining;
     } else {
       validRem += b.remaining;
@@ -424,26 +474,32 @@ ProductSummary summarizeProduct({
       }
     }
   }
-  var dailyUnits = 0.0;
-  if (activeSchedules.isNotEmpty) {
-    for (final s in activeSchedules) {
-      dailyUnits += s.servings * product.unitsPerServing;
-    }
-  } else if (recentDoses14Days.isNotEmpty) {
+  final int? daysLeft;
+  final bool low;
+  if (scheduled) {
+    daysLeft = switch (forecast?.kind) {
+      StockForecastKind.until => forecast!.daysAhead,
+      StockForecastKind.shortToday => 0,
+      StockForecastKind.wholeSchedule || StockForecastKind.beyondHorizon || null => null,
+    };
+    low = forecast?.isLow ?? false;
+  } else {
     var sum = 0.0;
     for (final d in recentDoses14Days) {
       sum += d.servings * product.unitsPerServing;
     }
-    dailyUnits = sum / 14.0;
+    final dailyUnits = sum / 14.0;
+    daysLeft = validRem > 0 && dailyUnits > 0 ? (validRem / dailyUnits).floor() : null;
+    low = daysLeft != null && daysLeft <= lowStockDays;
   }
-  final int? daysLeft = validRem > 0 && dailyUnits > 0 ? (validRem / dailyUnits).floor() : null;
   return ProductSummary(
     product: product,
-    validRemaining: validRem,
-    expiredRemaining: expiredRem,
+    validRemaining: roundUnits(validRem),
+    expiredRemaining: roundUnits(expiredRem),
     nearestExpiryMonth: nearest,
     estimatedDaysLeft: daysLeft,
-    isLowStock: daysLeft != null && daysLeft <= 7,
+    isLowStock: low,
+    forecast: forecast,
   );
 }
 
@@ -453,6 +509,12 @@ class StockBox {
   final double remaining;
   final String? expiryMonth;
   const StockBox(this.id, this.productId, this.remaining, this.expiryMonth);
+}
+
+/// Lịch [s] còn hiệu lực vào hoặc sau [day] (khoảng [valid_from, valid_to); lịch xóa trước khi bắt đầu thì không).
+bool scheduleNotEnded(Schedule s, String day) {
+  final to = s.validTo;
+  return to == null || (to.compareTo(day) > 0 && to.compareTo(s.validFrom) > 0);
 }
 
 class Schedule {
