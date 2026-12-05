@@ -20,6 +20,7 @@ import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/schedule_phase.dart';
+import '../../../domain/timetable.dart';
 import 'scheduled_dose_actions.dart';
 
 export '../../../domain/schedule_phase.dart';
@@ -57,6 +58,7 @@ class TodayDosesViewModel extends ChangeNotifier {
   void _bindDay(DateTime today) {
     day = dayKey(today);
     _schedules = _scheduleRepo.watchDay(day, _onData);
+    _upcoming = _scheduleRepo.watchFrom(day, notifyListeners);
     _journal = _journalDayRepo.watchDay(today, notifyListeners);
     _armTick();
   }
@@ -81,6 +83,7 @@ class TodayDosesViewModel extends ChangeNotifier {
     final today = _now();
     if (dayKey(today) != day) {
       _schedules.cancel();
+      _upcoming.cancel();
       _journal.cancel();
       _bindDay(today);
     } else {
@@ -105,6 +108,9 @@ class TodayDosesViewModel extends ChangeNotifier {
   late String day;
 
   late CacheHandle<ScheduleDay> _schedules;
+
+  /// Mọi lịch chưa kết thúc: để biết lịch đang tạm dừng khi hôm nay không có lần uống nào.
+  late CacheHandle<List<Schedule>> _upcoming;
   late final CacheHandle<SupplementCatalog> _catalog;
   late final CacheHandle<SettingsData> _settings;
   late CacheHandle<DayJournalData> _journal;
@@ -115,6 +121,12 @@ class TodayDosesViewModel extends ChangeNotifier {
 
   /// Đã đọc Kho và chưa có sản phẩm nào: màn trống mời thêm sản phẩm.
   bool get hasNoProducts => _catalog.loaded && _catalog.value.products.isEmpty;
+
+  /// Ngày uống lại sớm nhất khi mọi lịch đều đang tạm dừng; null khi còn giờ đang chạy hay không có lịch tạm dừng.
+  String? get allPausedUntil {
+    final timetable = buildTimetable(_upcoming.value, day);
+    return timetable.slots.isEmpty && timetable.paused.isNotEmpty ? timetable.paused.first.resumeDay : null;
+  }
 
   /// Các giờ có lịch, tăng dần.
   List<int> get times => {for (final s in schedules) s.timeOfDay}.toList()..sort();
@@ -165,6 +177,7 @@ class TodayDosesViewModel extends ChangeNotifier {
     _disposed = true;
     _tick?.cancel();
     _schedules.cancel();
+    _upcoming.cancel();
     _catalog.cancel();
     _settings.cancel();
     _journal.cancel();

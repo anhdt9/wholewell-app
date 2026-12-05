@@ -5676,6 +5676,282 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{name} · {amount} {unit}'**
   String unmarkedRow(String name, String amount, String unit);
+
+  /// Tiêu đề màn, thẻ ở tab Bổ sung, nút ở Lần uống hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian biểu uống'**
+  String get timetableTitle;
+
+  /// Thẻ Thời gian biểu: số sản phẩm đang tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} sản phẩm đang tạm dừng'**
+  String timetableCardPaused(int count);
+
+  /// Thẻ Thời gian biểu khi chưa có lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lịch. Lập giờ uống cho cả ngày.'**
+  String get timetableCardEmpty;
+
+  /// Màn trống: chưa có lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lịch uống.'**
+  String get timetableEmpty;
+
+  /// Lần uống hôm nay trống: nút mở thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lập thời gian biểu'**
+  String get timetableSetUp;
+
+  /// Lần uống hôm nay khi mọi lịch tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch uống đang tạm dừng. Uống lại từ {date}.'**
+  String timetableAllPaused(String date);
+
+  /// Nút mở thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở thời gian biểu'**
+  String get timetableOpen;
+
+  /// Thẻ cảnh báo trên thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch hôm nay vượt giới hạn an toàn: {names}'**
+  String timetableUlCard(String names);
+
+  /// Nhóm lịch hằng ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi ngày'**
+  String get timetableDaily;
+
+  /// Nhóm lịch đang tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạm dừng'**
+  String get timetablePausedSection;
+
+  /// Dòng sản phẩm ở một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {amount} {unit}'**
+  String timetableRow(String name, String amount, String unit);
+
+  /// Dòng giờ của sản phẩm đang tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time} · {amount} {unit}'**
+  String timetablePausedRow(String time, String amount, String unit);
+
+  /// Ngày sản phẩm uống lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống lại từ {date}'**
+  String timetableResumeFrom(String date);
+
+  /// Nút thêm một giờ uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm giờ'**
+  String get timetableAddTime;
+
+  /// Dòng mở bảng tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm dừng…'**
+  String get timetablePauseEntry;
+
+  /// Thời gian biểu khi kho trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có sản phẩm nào trong kho.'**
+  String get timetableNoProducts;
+
+  /// Thời gian biểu đọc lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được lịch.'**
+  String get timetableLoadFailed;
+
+  /// Tiêu đề màn thêm một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm giờ uống'**
+  String get slotAddTitle;
+
+  /// Tiêu đề màn sửa một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa giờ {time}'**
+  String slotEditTitle(String time);
+
+  /// Danh sách sản phẩm của một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống vào giờ này'**
+  String get slotProducts;
+
+  /// Nút bỏ mọi lịch của một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ cả giờ này'**
+  String get slotRemove;
+
+  /// Hỏi trước khi bỏ một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ cả giờ {time}?'**
+  String slotRemoveTitle(String time);
+
+  /// Hỏi trước khi bỏ một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lịch uống kết thúc. Lần uống đã ghi vẫn giữ.'**
+  String slotRemoveBody(int count);
+
+  /// Nút xác nhận bỏ một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ cả giờ'**
+  String get slotRemoveAction;
+
+  /// Đổi sang giờ đã có lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ {time} đã có lịch; lưu thì gộp chung.'**
+  String slotMerge(String time);
+
+  /// Sản phẩm đã có lịch ở giờ đang chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có lịch {amount} {unit} lúc {time}; lưu thì uống hai lần.'**
+  String slotDuplicate(String amount, String unit, String time);
+
+  /// Tích sản phẩm đang tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạm dừng, uống lại từ {date}. Lịch thêm ở đây uống từ hôm nay.'**
+  String slotPausedProduct(String date);
+
+  /// Thông báo sau khi lưu một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu giờ {time}'**
+  String slotSaved(String time);
+
+  /// Thông báo khi có thay đổi chỉ áp dụng từ ngày mai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu. {count} thay đổi áp dụng từ ngày mai vì hôm nay đã đánh dấu.'**
+  String slotSavedLater(int count);
+
+  /// Thông báo sau khi bỏ một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ giờ {time}'**
+  String slotRemoved(String time);
+
+  /// Tiêu đề bảng tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm dừng lịch uống'**
+  String get pauseTitle;
+
+  /// Giải thích tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong thời gian này không có lần uống, không nhắc, không tính vào ngày đủ uống.'**
+  String get pauseBody;
+
+  /// Chọn mọi sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả lịch uống'**
+  String get pauseAll;
+
+  /// Chọn ngày uống lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống lại từ'**
+  String get pauseResumeDate;
+
+  /// Ghi chú ở bảng tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần hôm nay đã đánh dấu giữ nguyên.'**
+  String get pauseTodayNote;
+
+  /// Nút tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm dừng'**
+  String get pauseAction;
+
+  /// Thông báo sau khi tạm dừng hay đổi ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạm dừng, uống lại từ {date}'**
+  String pauseDone(String date);
+
+  /// Trạng thái tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm dừng, uống lại từ {date}'**
+  String pausedUntil(String date);
+
+  /// Cho uống lại ngay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống lại từ hôm nay'**
+  String get resumeToday;
+
+  /// Thông báo sau khi cho uống lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cho uống lại từ hôm nay'**
+  String get resumeDone;
+
+  /// Cho uống lại khi lần hôm nay đã đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cho uống lại từ ngày mai vì lần hôm nay đã đánh dấu'**
+  String get resumeDoneTomorrow;
+
+  /// Xác nhận uống lại dù vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vẫn uống lại'**
+  String get resumeAnyway;
+
+  /// Đổi ngày uống lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi ngày uống lại'**
+  String get resumeChangeDate;
+
+  /// Hỏi trước khi xóa lịch đang tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa lịch của {name}?'**
+  String pausedDeleteTitle(String name);
+
+  /// Hỏi trước khi xóa lịch đang tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho và lần uống đã ghi giữ nguyên.'**
+  String get pausedDeleteBody;
+
+  /// Chi tiết sản phẩm: mở bảng tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm dừng sản phẩm này'**
+  String get productPause;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

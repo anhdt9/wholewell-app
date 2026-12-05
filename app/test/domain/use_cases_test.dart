@@ -110,7 +110,7 @@ void main() {
       });
     });
 
-    test('forProductId: chỉ cờ của chất mà sản phẩm đó góp vào, đúng phạm vi giới hạn', () {
+    test('forProductIds: chỉ cờ của chất mà các sản phẩm đó góp vào, đúng phạm vi giới hạn', () {
       return withClock(Clock.fixed(_now), () async {
         final journal = InMemoryJournalRepository();
         Future<int> product(String name, List<IngredientDraft> ingredients) async {
@@ -142,7 +142,7 @@ void main() {
             schedules: schedules,
             products: products,
             ingredients: ingredients,
-            forProductId: productId,
+            forProductIds: productId == null ? null : {productId},
           ))
             f.nutrientId,
         };

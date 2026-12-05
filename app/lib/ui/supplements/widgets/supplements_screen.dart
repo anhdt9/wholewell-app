@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../common/schedule_pause_sheets.dart' show resumeDayText;
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/supplements_view_model.dart';
@@ -79,6 +80,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
       padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance),
       children: [
         Gutter(child: _TodayDosesCard(vm)),
+        Gutter(top: AppSpacing.sm, child: _TimetableCard(vm.timetable)),
         if (vm.unmarkedCount > 0)
           Gutter(
             top: AppSpacing.sm,
@@ -170,6 +172,49 @@ class _TodayDosesCard extends StatelessWidget {
               ),
         trailing: const Icon(Symbols.chevron_right),
         onTap: () => context.pushOnce<void>(AppRoutes.todayDoses),
+      ),
+    );
+  }
+}
+
+/// Thẻ "Thời gian biểu uống": các giờ đang có lịch và số sản phẩm đang tạm dừng (đặc tả planner, đợt 1).
+class _TimetableCard extends StatelessWidget {
+  const _TimetableCard(this.timetable);
+
+  final Timetable timetable;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final slots = timetable.slots;
+    final paused = timetable.paused;
+    final pausedProducts = {for (final g in paused) g.productId}.length;
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: const Icon(Symbols.calendar_view_day),
+        title: Text(l10n.timetableTitle),
+        subtitle: slots.isEmpty
+            ? Text(
+                paused.isEmpty
+                    ? l10n.timetableCardEmpty
+                    : l10n.pausedUntil(resumeDayText(l10n, paused.first.resumeDay)),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    slots.map((s) => formatMinutesHhMm(s.timeOfDay)).join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tabularNumberStyle(null),
+                  ),
+                  if (pausedProducts > 0) Text(l10n.timetableCardPaused(pausedProducts)),
+                ],
+              ),
+        trailing: const Icon(Symbols.chevron_right),
+        onTap: () => context.pushOnce<void>(AppRoutes.timetable),
       ),
     );
   }

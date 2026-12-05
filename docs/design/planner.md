@@ -227,7 +227,7 @@ Ngày khác năm hiện đủ "13/12/2027".
 
 ## Đợt 1. Thời gian biểu uống hằng ngày
 
-Trạng thái đợt 1: Nháp (chờ chủ dự án duyệt)
+Trạng thái đợt 1: Đã duyệt (chủ dự án 05/12/2026)
 
 Ví dụ trong tài liệu: hôm nay thứ bảy 05/12; "Sản phẩm A", "Sản phẩm B", "Sản phẩm D" tính theo viên, "Sản phẩm C" theo gói.
 
@@ -429,6 +429,13 @@ flowchart LR
 - Cảnh báo giới hạn xét cả ngày sản phẩm tạm dừng uống lại.
 
 Không đổi lược đồ: "tạm dừng" là lịch cũ kết thúc và lịch mới bắt đầu sau một quãng nghỉ.
+
+### Thêm khi code (chưa có trong bản đã duyệt, chủ dự án xem ở PR)
+
+- Uống lại mà lần hôm nay ở giờ đó đã đánh dấu: lịch chạy lại từ ngày mai, thông báo nhỏ "Đã cho uống lại từ ngày mai vì lần hôm nay đã đánh dấu".
+- Hỏi trước khi xóa lịch đang tạm dừng: "Xóa lịch của {tên}?" / "Kho và lần uống đã ghi giữ nguyên."
+- Thêm sản phẩm vào đúng giờ mà nó còn lịch "đến hết hôm nay": lịch mới bắt đầu từ ngày mai.
+- Bỏ cả giờ có lần hôm nay đã đánh dấu: thông báo nhỏ "Đã lưu. {n} thay đổi áp dụng từ ngày mai vì hôm nay đã đánh dấu."
 
 ### Trạng thái
 

@@ -7,16 +7,16 @@ import '../../l10n/app_localizations.dart';
 import '../core/unsaved_changes.dart';
 import '../design_system/tokens.dart';
 
-/// Biểu mẫu toàn màn hình: ✕ và nút chữ xác nhận (mặc định "Lưu", luôn bấm được; [showConfirm] false thì ẩn) trên
-/// thanh. ✕ hay Quay lại khi đã
-/// sửa ([hasChanges]) thì hỏi "Bỏ thay đổi?". Đang xử lý ([busy]) thì ✕ tắt, nút xác nhận thành vòng quay; có
-/// [busyMessage] thì che thân bằng vòng quay và câu đang làm.
+/// Biểu mẫu toàn màn hình: ✕ và nút chữ xác nhận (mặc định "Lưu"; [showConfirm] false thì ẩn, [confirmEnabled] false
+/// thì tắt) trên thanh. ✕ hay Quay lại khi đã sửa ([hasChanges]) thì hỏi "Bỏ thay đổi?". Đang xử lý ([busy]) thì ✕ tắt,
+/// nút xác nhận thành vòng quay; có [busyMessage] thì che thân bằng vòng quay và câu đang làm.
 class FormDialog extends StatelessWidget {
   const FormDialog({
     super.key,
     required this.title,
     this.confirmLabel,
     this.showConfirm = true,
+    this.confirmEnabled = true,
     required this.onConfirm,
     required this.hasChanges,
     this.busy = false,
@@ -28,6 +28,7 @@ class FormDialog extends StatelessWidget {
   final String title;
   final String? confirmLabel;
   final bool showConfirm;
+  final bool confirmEnabled;
   final VoidCallback onConfirm;
   final bool Function() hasChanges;
   final bool busy;
@@ -49,6 +50,7 @@ class FormDialog extends StatelessWidget {
         title: title,
         confirmLabel: confirmLabel ?? l10n.saveAction,
         showConfirm: showConfirm,
+        confirmEnabled: confirmEnabled,
         onConfirm: onConfirm,
         busy: busy,
         busyLabel: message ?? title,

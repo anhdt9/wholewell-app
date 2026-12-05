@@ -288,10 +288,22 @@ void main() {
     expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
   });
 
-  testWidgets('màn: chưa có lịch thì nhắc mở sản phẩm để đặt lịch', (tester) async {
+  testWidgets('màn: có sản phẩm mà chưa có lịch thì mời lập thời gian biểu (đặc tả planner, đợt 1)', (tester) async {
     await pumpScreen(tester, TodayDosesScreen(viewModel: _Fakes().todayDoses()));
-    expect(find.text('Chưa có lịch uống. Mở một sản phẩm để đặt lịch.'), findsOneWidget);
+    expect(find.text('Chưa có lịch uống.'), findsOneWidget);
+    expect(find.text('Lập thời gian biểu'), findsOneWidget);
+    expect(find.byTooltip('Thời gian biểu uống'), findsOneWidget);
     expect(find.text('Thêm sản phẩm'), findsNothing);
+  });
+
+  testWidgets('màn: mọi lịch đang tạm dừng thì nói ngày uống lại', (tester) async {
+    final f = _Fakes();
+    final today = DateTime.parse(_today);
+    final resume = dayKey(DateTime(today.year, today.month, today.day + 7));
+    f.schedules.setFrom(_today, [Schedule(6, 4, 8 * 60, 1, resume, null)]);
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+    expect(find.textContaining('Lịch uống đang tạm dừng. Uống lại từ'), findsOneWidget);
+    expect(find.text('Mở thời gian biểu'), findsOneWidget);
   });
 
   testWidgets('màn: Kho trống thì màn trống có nút Thêm sản phẩm (rà soát UX 04/12, mục 14)', (tester) async {

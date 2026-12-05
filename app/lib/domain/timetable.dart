@@ -1,0 +1,246 @@
+/// Thời gian biểu uống hằng ngày (đặc tả planner, đợt 1): nhóm lịch theo giờ, nhận ra lịch đang tạm dừng, tính thay đổi
+/// khi lưu một giờ, tạm dừng, cho uống lại. Thuần Dart, không đọc ghi gì.
+///
+/// Tạm dừng không có trường riêng: lịch cũ kết thúc, lịch mới bắt đầu sau quãng nghỉ. Lịch bắt đầu sau hôm nay mà
+/// không nối tiếp lịch nào (không lịch nào của sản phẩm kết thúc đúng ngày nó bắt đầu) là đang tạm dừng.
+library;
+
+import 'package:journal_db/models.dart';
+
+import 'models/schedule_edit.dart';
+
+export 'models/schedule_edit.dart';
+
+/// Đang áp dụng, đã kết thúc nhưng còn đến hết hôm nay, nối tiếp từ ngày mai, hoặc đang tạm dừng.
+enum ScheduleRowState { current, untilToday, fromTomorrow, paused }
+
+typedef TimetableRow = ({Schedule schedule, ScheduleRowState state});
+
+/// Một giờ uống trong ngày.
+typedef TimeSlot = ({int timeOfDay, List<TimetableRow> rows});
+
+/// Các lịch đang tạm dừng của một sản phẩm cùng ngày uống lại `resumeDay`.
+typedef PausedGroup = ({int productId, String resumeDay, List<Schedule> schedules});
+
+/// Dòng còn đổi được ở màn một giờ: lịch chưa có ngày kết thúc và không tạm dừng.
+bool isEditableRow(TimetableRow r) => r.schedule.validTo == null && r.state != ScheduleRowState.paused;
+
+class Timetable {
+  Timetable._(this.rows);
+
+  /// Mọi lịch còn hiệu lực hôm nay hoặc sau đó, theo giờ, sản phẩm, mã.
+  final List<TimetableRow> rows;
+
+  /// Các giờ có lịch không tạm dừng, tăng dần.
+  late final List<TimeSlot> slots = [
+    for (final time in {
+      for (final r in rows)
+        if (r.state != ScheduleRowState.paused) r.schedule.timeOfDay,
+    })
+      (
+        timeOfDay: time,
+        rows: [
+          for (final r in rows)
+            if (r.state != ScheduleRowState.paused && r.schedule.timeOfDay == time) r,
+        ],
+      ),
+  ];
+
+  /// Lịch đang tạm dừng theo sản phẩm và ngày uống lại; uống lại sớm đứng trước.
+  late final List<PausedGroup> paused = _paused();
+
+  /// Sản phẩm có lịch đang chạy: tạm dừng được.
+  late final Set<int> runningProducts = {
+    for (final r in rows)
+      if (isEditableRow(r)) r.schedule.productId,
+  };
+
+  List<PausedGroup> _paused() {
+    final groups = <(int, String), List<Schedule>>{};
+    for (final r in rows) {
+      if (r.state != ScheduleRowState.paused) continue;
+      (groups[(r.schedule.productId, r.schedule.validFrom)] ??= []).add(r.schedule);
+    }
+    final out = [for (final e in groups.entries) (productId: e.key.$1, resumeDay: e.key.$2, schedules: e.value)];
+    out.sort((a, b) {
+      final day = a.resumeDay.compareTo(b.resumeDay);
+      if (day != 0) return day;
+      final time = a.schedules.first.timeOfDay.compareTo(b.schedules.first.timeOfDay);
+      return time != 0 ? time : a.productId.compareTo(b.productId);
+    });
+    return out;
+  }
+
+  ScheduleRowState? stateOf(int scheduleId) {
+    for (final r in rows) {
+      if (r.schedule.id == scheduleId) return r.state;
+    }
+    return null;
+  }
+
+  /// Lịch còn đổi được ở giờ [timeOfDay].
+  List<Schedule> editableAt(int timeOfDay) => [
+    for (final r in rows)
+      if (r.schedule.timeOfDay == timeOfDay && isEditableRow(r)) r.schedule,
+  ];
+
+  /// Lịch chưa có ngày kết thúc của [productIds], gồm cả lịch đang tạm dừng.
+  List<Schedule> openSchedules(Set<int> productIds) => [
+    for (final r in rows)
+      if (r.schedule.validTo == null && productIds.contains(r.schedule.productId)) r.schedule,
+  ];
+}
+
+/// Thời gian biểu tính tới [today] từ các lịch chưa kết thúc.
+Timetable buildTimetable(Iterable<Schedule> schedules, String today) {
+  final live = [
+    for (final s in schedules)
+      if (scheduleNotEnded(s, today)) s,
+  ]..sort(_byTimeProductId);
+  bool startsLater(Schedule s) => s.validFrom.compareTo(today) > 0;
+  // Ghép mỗi lịch bắt đầu sau hôm nay với một lịch kết thúc đúng ngày đó: cùng giờ trước, rồi giờ khác (đổi giờ).
+  final ending = [
+    for (final s in live)
+      if (s.validTo != null) s,
+  ];
+  final following = <int>{};
+  for (final sameTime in const [true, false]) {
+    for (final next in live) {
+      if (!startsLater(next) || next.validTo != null || following.contains(next.id)) continue;
+      final i = ending.indexWhere(
+        (e) =>
+            e.productId == next.productId &&
+            e.validTo == next.validFrom &&
+            (!sameTime || e.timeOfDay == next.timeOfDay),
+      );
+      if (i < 0) continue;
+      ending.removeAt(i);
+      following.add(next.id);
+    }
+  }
+  return Timetable._([
+    for (final s in live)
+      (
+        schedule: s,
+        state: !startsLater(s)
+            ? (s.validTo == null ? ScheduleRowState.current : ScheduleRowState.untilToday)
+            : (s.validTo != null || following.contains(s.id) ? ScheduleRowState.fromTomorrow : ScheduleRowState.paused),
+      ),
+  ]);
+}
+
+int _byTimeProductId(Schedule a, Schedule b) {
+  var c = a.timeOfDay.compareTo(b.timeOfDay);
+  if (c != 0) return c;
+  c = a.productId.compareTo(b.productId);
+  return c != 0 ? c : a.id.compareTo(b.id);
+}
+
+/// Lịch có hiệu lực trong [day] (khoảng `[validFrom, validTo)`).
+List<Schedule> activeOn(Iterable<Schedule> schedules, String day) => [
+  for (final s in schedules)
+    if (s.validFrom.compareTo(day) <= 0 && (s.validTo == null || s.validTo!.compareTo(day) > 0)) s,
+];
+
+/// Ngày bắt đầu của lịch mới ở giờ [timeOfDay]: hôm nay; sản phẩm còn lịch đã kết thúc nhưng đến hết hôm nay ở đúng giờ
+/// đó (lần hôm nay đã đánh dấu) thì ngày mai, để hôm nay không có hai lần.
+String newScheduleStart(Iterable<Schedule> all, int productId, int timeOfDay, String today) {
+  final taken = activeOn(
+    all,
+    today,
+  ).any((s) => s.productId == productId && s.timeOfDay == timeOfDay && s.validTo != null);
+  return taken ? nextDay(today) : today;
+}
+
+/// Một dòng sản phẩm của màn một giờ: lịch đang sửa (null khi thêm mới) và số khẩu phần (null khi không tích).
+typedef SlotEntry = ({Schedule? existing, int productId, double? servings});
+
+/// Thay đổi khi lưu một giờ với [entries]; lịch không đổi thì không có thay đổi nào.
+List<ScheduleEdit> slotEdits(
+  List<SlotEntry> entries, {
+  required int timeOfDay,
+  required Iterable<Schedule> all,
+  required String today,
+}) => [
+  for (final (:existing, :productId, :servings) in entries)
+    if (existing == null) ...[
+      if (servings != null)
+        StartSchedule(
+          productId: productId,
+          timeOfDay: timeOfDay,
+          servings: servings,
+          validFrom: newScheduleStart(all, productId, timeOfDay, today),
+        ),
+    ] else if (servings == null)
+      StopSchedule(existing)
+    else if (existing.timeOfDay != timeOfDay || existing.servings != servings)
+      ReviseSchedule(existing, timeOfDay: timeOfDay, servings: servings),
+];
+
+/// Thay đổi để [schedules] nghỉ tới [resumeDay] (sau [today]). Lịch đã có ngày kết thúc giữ nguyên; lịch đang tạm dừng
+/// đổi sang ngày uống lại mới.
+List<ScheduleEdit> pauseEdits(Iterable<Schedule> schedules, {required String resumeDay, required String today}) => [
+  for (final s in schedules)
+    if (s.validTo == null && !(s.validFrom == resumeDay && s.validFrom.compareTo(today) > 0)) ...[
+      StopSchedule(s),
+      StartSchedule(productId: s.productId, timeOfDay: s.timeOfDay, servings: s.servings, validFrom: resumeDay),
+    ],
+];
+
+/// Thay đổi để các lịch đang tạm dừng [paused] uống lại ngay ([all]: mọi lịch chưa kết thúc).
+List<ScheduleEdit> resumeEdits(List<Schedule> paused, Iterable<Schedule> all, String today) => [
+  for (final s in paused) ...[
+    StopSchedule(s),
+    StartSchedule(
+      productId: s.productId,
+      timeOfDay: s.timeOfDay,
+      servings: s.servings,
+      validFrom: newScheduleStart(all, s.productId, s.timeOfDay, today),
+    ),
+  ],
+];
+
+/// Lịch của từng ngày cần xét giới hạn an toàn sau khi ghi [edits], theo quy tắc của CSDL ([markedToday]: lịch đã đánh
+/// dấu hôm nay). Gồm ngày bắt đầu của từng lịch mới hay lịch đổi, ngày mai, và mỗi ngày có lịch bắt đầu sau hôm nay
+/// (đổi từ ngày mai, tạm dừng uống lại).
+Map<String, List<Schedule>> previewEdits(
+  Iterable<Schedule> schedules,
+  List<ScheduleEdit> edits, {
+  required Set<int> markedToday,
+  required String today,
+}) {
+  final result = [...schedules];
+  final days = {nextDay(today)};
+  var draftId = -1;
+  String effective(Schedule s) {
+    final from = markedToday.contains(s.id) ? nextDay(today) : today;
+    return from.compareTo(s.validFrom) < 0 ? s.validFrom : from;
+  }
+
+  void close(Schedule s, String to) {
+    final i = result.indexWhere((x) => x.id == s.id);
+    if (i >= 0) result[i] = Schedule(s.id, s.productId, s.timeOfDay, s.servings, s.validFrom, to);
+  }
+
+  void open(int productId, int timeOfDay, double servings, String from) {
+    result.add(Schedule(draftId--, productId, timeOfDay, servings, from, null));
+    days.add(from);
+  }
+
+  for (final edit in edits) {
+    switch (edit) {
+      case StopSchedule(:final schedule):
+        close(schedule, effective(schedule));
+      case ReviseSchedule(:final schedule, :final timeOfDay, :final servings):
+        final from = effective(schedule);
+        close(schedule, from);
+        open(schedule.productId, timeOfDay, servings, from);
+      case StartSchedule(:final productId, :final timeOfDay, :final servings, :final validFrom):
+        open(productId, timeOfDay, servings, validFrom);
+    }
+  }
+  for (final s in result) {
+    if (s.validFrom.compareTo(today) > 0 && scheduleNotEnded(s, today)) days.add(s.validFrom);
+  }
+  return {for (final day in days.toList()..sort()) day: activeOn(result, day)};
+}

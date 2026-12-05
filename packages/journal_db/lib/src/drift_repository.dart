@@ -1080,11 +1080,11 @@ class DriftJournalRepository implements JournalRepository {
     () => db.transaction(() async {
       final today = dayKey(_now());
       await _update('UPDATE products SET archived = 1 WHERE id = ?', [id]);
-      await _update('UPDATE schedules SET valid_to = ? WHERE product_id = ? AND (valid_to IS NULL OR valid_to > ?)', [
-        today,
-        id,
-        today,
-      ]);
+      // Lịch chưa bắt đầu (đổi từ ngày mai, tạm dừng) đóng ở ngày bắt đầu: `valid_to` không được trước `valid_from`.
+      await _update(
+        'UPDATE schedules SET valid_to = MAX(valid_from, ?) WHERE product_id = ? AND (valid_to IS NULL OR valid_to > ?)',
+        [today, id, today],
+      );
     }),
   );
 

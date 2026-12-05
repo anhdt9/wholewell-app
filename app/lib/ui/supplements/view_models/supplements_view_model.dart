@@ -1,5 +1,5 @@
-/// ViewModel của tab Bổ sung (PR 6.7b): kho từng sản phẩm, lần uống theo lịch hôm nay, sản phẩm có lịch vượt giới hạn
-/// hoặc có lưu ý theo lịch.
+/// ViewModel của tab Bổ sung (PR 6.7b): kho từng sản phẩm, lần uống theo lịch hôm nay, tóm tắt thời gian biểu, sản phẩm
+/// có lịch vượt giới hạn hoặc có lưu ý theo lịch.
 ///
 /// Sản phẩm (không gồm đã lưu trữ) và thành phần đọc từ `SupplementRepository`, lịch hôm nay thật từ
 /// `ScheduleRepository`, hồ sơ và giờ trong ngày từ cache cài đặt. Chỉ bắt đầu nghe khi tab mở (`activate`).
@@ -14,7 +14,10 @@ import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
+import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+
+export '../../../domain/timetable.dart' show PausedGroup, Timetable;
 
 class SupplementsViewModel extends ChangeNotifier {
   SupplementsViewModel({
@@ -34,6 +37,8 @@ class SupplementsViewModel extends ChangeNotifier {
 
   CacheHandle<SupplementCatalog>? _catalog;
   CacheHandle<ScheduleDay>? _today;
+  CacheHandle<List<Schedule>>? _upcoming;
+  String _day = '';
   CacheHandle<List<UnmarkedDose>>? _unmarked;
   CacheHandle<SettingsData>? _settings;
 
@@ -41,8 +46,9 @@ class SupplementsViewModel extends ChangeNotifier {
   void activate() {
     if (_catalog != null) return;
     _catalog = _supplementsRepo.watchCatalog(notifyListeners);
-    final today = dayKey(clock.now());
+    final today = _day = dayKey(clock.now());
     _today = _schedulesRepo.watchDay(today, notifyListeners);
+    _upcoming = _schedulesRepo.watchFrom(today, notifyListeners);
     _unmarked = _schedulesRepo.watchUnmarked(today, notifyListeners);
     _settings = _settingsRepo.watch(notifyListeners);
   }
@@ -56,6 +62,9 @@ class SupplementsViewModel extends ChangeNotifier {
 
   /// Lịch hôm nay của mọi sản phẩm.
   List<Schedule> get schedules => _today?.value.schedules ?? const [];
+
+  /// Thời gian biểu hằng ngày (giờ đang có lịch, lịch đang tạm dừng).
+  Timetable get timetable => buildTimetable(_upcoming?.value ?? const [], _day);
 
   /// Số lần theo lịch của các ngày trước chưa đánh dấu.
   int get unmarkedCount => _unmarked?.value.length ?? 0;
@@ -106,6 +115,7 @@ class SupplementsViewModel extends ChangeNotifier {
   void dispose() {
     _catalog?.cancel();
     _today?.cancel();
+    _upcoming?.cancel();
     _unmarked?.cancel();
     _settings?.cancel();
     super.dispose();

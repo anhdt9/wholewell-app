@@ -14,6 +14,7 @@ import '../../../domain/entry_time.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../common/schedule_pause_sheets.dart' show resumeDayText;
 import '../../core/date_time_format.dart';
 import '../../core/text_measure.dart';
 import '../../labels.dart';
@@ -60,18 +61,38 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.todayDosesTitle)),
+      appBar: AppBar(
+        title: Text(l10n.todayDosesTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.timetableTitle,
+            icon: const Icon(Symbols.calendar_view_day),
+            onPressed: () => unawaited(context.pushOnce<void>(AppRoutes.timetable)),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: viewModel,
         builder: (context, _) {
           final vm = viewModel;
           if (!vm.loaded) return const DelayedProgress();
           if (vm.schedules.isEmpty) {
+            if (vm.hasNoProducts) {
+              return EmptyState(
+                icon: Symbols.schedule,
+                message: l10n.todayDosesEmpty,
+                actionLabel: l10n.supplementsAddProduct,
+                onAction: () => unawaited(context.pushOnce<void>(AppRoutes.addProduct)),
+              );
+            }
+            final resumeDay = vm.allPausedUntil;
             return EmptyState(
               icon: Symbols.schedule,
-              message: l10n.todayDosesEmpty,
-              actionLabel: vm.hasNoProducts ? l10n.supplementsAddProduct : null,
-              onAction: () => unawaited(context.pushOnce<void>(AppRoutes.addProduct)),
+              message: resumeDay == null
+                  ? l10n.timetableEmpty
+                  : l10n.timetableAllPaused(resumeDayText(l10n, resumeDay)),
+              actionLabel: resumeDay == null ? l10n.timetableSetUp : l10n.timetableOpen,
+              onAction: () => unawaited(context.pushOnce<void>(AppRoutes.timetable)),
             );
           }
           final now = vm.now;

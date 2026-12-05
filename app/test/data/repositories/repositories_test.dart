@@ -1,4 +1,6 @@
 // Các repository có cache (PR 5a-3b): đọc đúng dữ liệu, làm mới khi bảng mà chúng đọc bị đổi.
+import 'dart:io';
+
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +83,63 @@ void main() {
       await pumpEventQueue();
       expect(h.value.schedules.single.id, sid);
       expect(h.value.occurrences.single.status, OccurrenceStatus.skipped);
+    });
+  });
+
+  test('Schedule: lưu một nhóm thay đổi trong một giao dịch; đếm thay đổi chỉ có hiệu lực từ ngày mai', () {
+    return withClock(Clock.fixed(_now), () async {
+      final (journal, db) = _db();
+      final repo = CachedScheduleRepository(db);
+      addTearDown(repo.dispose);
+      final today = dayKey(_now);
+      final pid = await journal.addProduct('Vitamin D', CountUnit.tablet, 1);
+      final taken = await journal.addSchedule(pid, 480, 1, validFrom: '2026-11-01');
+      final fresh = await journal.addSchedule(pid, 1200, 1, validFrom: '2026-11-01');
+      await journal.skipOccurrence(OccurrenceRef(taken, today));
+      final all = await journal.schedulesFrom(today);
+      Schedule of(int id) => all.singleWhere((s) => s.id == id);
+
+      final result = await repo.applyEdits([
+        ReviseSchedule(of(taken), timeOfDay: 540, servings: 1),
+        StopSchedule(of(fresh)),
+        StartSchedule(productId: pid, timeOfDay: 720, servings: 2, validFrom: today),
+      ], today: today);
+
+      expect((result as Ok<int>).value, 1, reason: 'chỉ lịch đã đánh dấu hôm nay áp dụng từ ngày mai');
+      expect([for (final s in await journal.schedulesOn(today)) s.timeOfDay], [480, 720]);
+      expect([for (final s in await journal.schedulesOn(nextDay(today))) s.timeOfDay], [540, 720]);
+    });
+  });
+
+  test('Schedule: CSDL thật, lỗi giữa chừng thì không thay đổi nào được ghi', () {
+    return withClock(Clock.fixed(_now), () async {
+      final dir = Directory.systemTemp.createTempSync('ww_timetable_');
+      addTearDown(() {
+        if (dir.existsSync()) dir.deleteSync(recursive: true);
+      });
+      final db = DriftJournalDbService(
+        DbOpener(files: DbFiles(dir), keys: FakeSecureKeyStore(), executorFactory: sameIsolateExecutor),
+      );
+      await db.createNew(const ConsentInput(contentVersion: 'test-1', ageYears: 30, caution: false));
+      addTearDown(() => db.journal?.close());
+      final repo = CachedScheduleRepository(db);
+      addTearDown(repo.dispose);
+      final journal = db.journal!;
+      final today = dayKey(_now);
+      final pid = await journal.addProduct('Vitamin D', CountUnit.tablet, 1);
+      await journal.addSchedule(pid, 480, 1, validFrom: '2026-11-01');
+      final old = (await journal.schedulesFrom(today)).single;
+
+      final result = await repo.applyEdits([
+        StopSchedule(old),
+        StartSchedule(productId: pid, timeOfDay: 720, servings: 1, validFrom: today),
+        // Lượng 0 bị CSDL từ chối: cả nhóm không được ghi.
+        StartSchedule(productId: pid, timeOfDay: 900, servings: 0, validFrom: today),
+      ], today: today);
+
+      expect(result, isA<Err<int>>());
+      final left = (await journal.schedulesFrom(today)).single;
+      expect((left.id, left.validTo), (old.id, null));
     });
   });
 

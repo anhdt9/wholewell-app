@@ -5,8 +5,8 @@ import 'tokens.dart';
 import 'widgets.dart';
 
 /// Khung hộp thoại toàn màn hình của Material 3 cho biểu mẫu: ✕ bên trái, tiêu đề, nút chữ xác nhận bên phải. Nút xác
-/// nhận luôn bấm được (thiếu hay sai thì biểu mẫu báo lỗi dưới ô), ẩn khi [showConfirm] false (vd. chưa có gì để
-/// lưu); đang xử lý thì thành vòng quay và ✕ tắt. ✕ đi qua `Navigator.maybePop`, nên `PopScope` của biểu mẫu hỏi trước
+/// nhận bấm được cả khi thiếu hay sai (biểu mẫu báo lỗi dưới ô), ẩn khi [showConfirm] false (vd. chưa có gì để lưu),
+/// tắt khi [confirmEnabled] false (vd. chưa chọn gì); đang xử lý thì thành vòng quay và ✕ tắt. ✕ đi qua `Navigator.maybePop`, nên `PopScope` của biểu mẫu hỏi trước
 /// khi bỏ thay đổi.
 class FullScreenDialogScaffold extends StatelessWidget {
   const FullScreenDialogScaffold({
@@ -14,6 +14,7 @@ class FullScreenDialogScaffold extends StatelessWidget {
     required this.title,
     required this.confirmLabel,
     this.showConfirm = true,
+    this.confirmEnabled = true,
     required this.onConfirm,
     required this.body,
     this.busy = false,
@@ -23,6 +24,7 @@ class FullScreenDialogScaffold extends StatelessWidget {
   final String title;
   final String confirmLabel;
   final bool showConfirm;
+  final bool confirmEnabled;
   final VoidCallback onConfirm;
   final Widget body;
   final bool busy;
@@ -49,7 +51,7 @@ class FullScreenDialogScaffold extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                     child: Center(child: ButtonSpinner(semanticsLabel: busyLabel)),
                   )
-                : TextButton(onPressed: onConfirm, child: Text(confirmLabel)),
+                : TextButton(onPressed: confirmEnabled ? onConfirm : null, child: Text(confirmLabel)),
           ),
       ],
     ),
