@@ -187,12 +187,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onChanged: (v) => setState(() => _caution = v),
                     ),
                   ),
-                  Gutter(
-                    top: AppSpacing.xl,
-                    child: NoticeCard(message: l10n.profilePregnancyNote),
-                  ),
+                  // Chỉ khi giới tính đang chọn là nữ: với nam, dòng này vô nghĩa.
+                  if (_sex == Sex.female)
+                    Gutter(
+                      top: AppSpacing.xl,
+                      child: NoticeCard(message: l10n.profilePregnancyNote),
+                    ),
                   Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    padding: EdgeInsets.only(top: _sex == Sex.female ? AppSpacing.sm : AppSpacing.xl),
                     child: DestructiveTile(
                       label: l10n.wipeAllAction,
                       onPressed: busy

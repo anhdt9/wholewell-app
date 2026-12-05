@@ -286,6 +286,7 @@ Khung ~360 dp, tuân thủ `StepScaffold` cho các bước `1/4`–`4/4` (nút c
                                   └──────────────────────────────┘
 ```
 
+- **Khung nhắc thai kỳ chỉ hiện khi giới tính đang chọn là nữ** (đổi 05/12/2026, chủ dự án yêu cầu: với nam thì vô lý): chọn "Nam" là ẩn ngay, nút `Xóa toàn bộ dữ liệu` vẫn còn. Câu hỏi ở `Điều kiện (1/4)` giữ cho mọi người vì lúc đó chưa hỏi giới tính.
 - **Hồ sơ (từ `Tôi`):** Tuổi tối thiểu `18` (`pack.minProfileAge`), tối đa `120`. Bỏ hoàn toàn hai câu mang thai/cho con bú của khung tạm; thay bằng câu Có/Không chế độ thận trọng ở cuối biểu mẫu và khung nhắc thai kỳ với `[Xóa toàn bộ dữ liệu]` + ghi chú chỗ xuất dữ liệu (Tôi → Quyền riêng tư). Bấm `[Lưu]` kiểm lại báo cáo/cờ, xóa cờ `age_bumped_notice` (`clearAgeBumpedNotice()`), hiện snackbar `"Đã lưu hồ sơ."` và quay về màn trước.
 - **Xóa toàn bộ dữ liệu:** Nút màu `error`; hộp thoại chỉ bật nút xác nhận màu `error` khi người dùng nhập chính xác chữ `XÓA` (không phân biệt khoảng trắng đầu/cuối). Thực hiện `withdrawConsentAndReset()` và đưa về `Chào mừng`.
 
