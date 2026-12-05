@@ -3661,6 +3661,12 @@ abstract class AppLocalizations {
   /// **'Chưa đủ dữ liệu để đặt mức khuyến nghị chính thức; đây là mức ước tính.'**
   String get nutrientEstimateNote;
 
+  /// Chi tiết chất (bo, vanadi): trong ngày có dòng chỉ ghi tên hợp chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có thành phần chỉ ghi tên hợp chất: app tính cả con số trên nhãn, lượng nguyên tố thật có thể thấp hơn.'**
+  String get nutrientCompoundNameNote;
+
   /// Chi tiết chất: lượng từ thực phẩm.
   ///
   /// In vi, this message translates to:

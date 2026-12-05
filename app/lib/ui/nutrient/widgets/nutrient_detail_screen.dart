@@ -122,6 +122,10 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                           : l10n.nutrientTotal(_amt(activeStatus.totalAmount), u),
                       style: tabularNumberStyle(t.titleMedium),
                     ),
+                    if (!_sevenDayMode && vm.hasCompoundNameAmount) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(l10n.nutrientCompoundNameNote, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                    ],
                     if (target != null) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Text(

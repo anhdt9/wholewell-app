@@ -206,6 +206,9 @@ class UnitConverter {
     if (input.compoundKind == CompoundKind.unknown) {
       final byNutrient = _pack.compounds[nid];
       if (byNutrient == null || byNutrient.isEmpty) {
+        // Chất không có mức khuyến nghị (bo, vanadi, niken): con số chỉ để so giới hạn, nên ghi cả lượng trên nhãn
+        // (coi là nguyên tố, mức cao nhất có thể) và đánh dấu chưa chắc.
+        if (def.kind == TargetKind.none) return ConvertedIntakeLine(amounts: {nid: stdVal}, uncertain: true);
         return ConvertedIntakeLine(
           amounts: const {},
           ulAmounts: {nid: stdVal},
