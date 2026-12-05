@@ -1,0 +1,517 @@
+// Thời gian biểu uống (docs/design/planner.md, đợt 1): màn Thời gian biểu, màn một giờ, bảng tạm dừng, thẻ ở tab Bổ
+// sung và mục Lịch của Chi tiết sản phẩm, dùng bản giả repository. Tiêu chí đạt với dữ liệu thật ở
+// test/planner_timetable_test.dart.
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart' show ActivityLevel, Profile, Sex;
+import 'package:journal_db/models.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/schedule/view_models/timetable_view_model.dart';
+import 'package:wholewell/ui/schedule/widgets/timetable_screen.dart';
+import 'package:wholewell/ui/supplements/view_models/product_detail_view_model.dart';
+import 'package:wholewell/ui/supplements/view_models/supplements_view_model.dart';
+import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
+
+import '../../../testing/fakes/fake_dsld_repository.dart';
+import '../../../testing/fakes/fake_schedule_repositories.dart';
+import '../../../testing/fakes/fake_settings_repository.dart';
+import '../../helpers/pump_app.dart';
+
+const _a = Product(4, 'Sản phẩm A', CountUnit.tablet, 1);
+const _b = Product(5, 'Sản phẩm B', CountUnit.tablet, 1);
+const _c = Product(6, 'Sản phẩm C', CountUnit.sachet, 1);
+
+const _profile = Profile(
+  ageYears: 35,
+  sex: Sex.female,
+  heightCm: 160,
+  weightKg: 55,
+  activityLevel: ActivityLevel.lowActive,
+);
+
+const _settings = SettingsData(profile: _profile, dayTimes: DayTimesSettings(dayTimesConfirmed: true));
+
+ProductSummary _summary(Product p) => ProductSummary(
+  product: p,
+  validRemaining: 30,
+  expiredRemaining: 0,
+  nearestExpiryMonth: null,
+  estimatedDaysLeft: null,
+  isLowStock: false,
+);
+
+ProductIngredient _vitD(Product p, double ug) => ProductIngredient(
+  id: p.id,
+  productId: p.id,
+  nutrientId: 'vitD',
+  freeName: null,
+  form: 'unknown',
+  amountPerServing: ug,
+  unit: 'ug',
+  labelAmount: ug,
+  labelUnit: 'ug',
+  isCompound: false,
+  origin: IngredientOrigin.manual,
+  confirmed: true,
+);
+
+String get _today => dayKey(clock.now());
+
+String _daysAhead(int days) {
+  final t = clock.now();
+  return dayKey(DateTime(t.year, t.month, t.day + days));
+}
+
+Schedule _s(int id, Product p, int time, {double servings = 1, String from = '2026-11-01', String? to}) =>
+    Schedule(id, p.id, time, servings, from, to);
+
+class _Fakes {
+  _Fakes({
+    List<Schedule> schedules = const [],
+    List<Product> products = const [_a, _b, _c],
+    Map<int, List<ProductIngredient>> ingredients = const {},
+    SettingsData settings = _settings,
+  }) : supplements = FakeSupplementRepository((
+         products: [for (final p in products) _summary(p)],
+         ingredients: ingredients,
+       )),
+       settingsRepo = FakeSettingsRepository(settings) {
+    this.schedules
+      ..setDay(_today, (
+        schedules: [
+          for (final s in schedules)
+            if (s.validFrom.compareTo(_today) <= 0) s,
+        ],
+        occurrences: const [],
+      ))
+      ..setFrom(_today, schedules);
+  }
+
+  final schedules = FakeScheduleRepository();
+  final FakeSupplementRepository supplements;
+  final FakeSettingsRepository settingsRepo;
+
+  TimetableViewModel timetable() {
+    final vm = TimetableViewModel(
+      schedules: schedules,
+      supplements: supplements,
+      settings: settingsRepo,
+      pack: testPack,
+    );
+    addTearDown(vm.dispose);
+    return vm;
+  }
+
+  TimeSlotViewModel slot([int? time]) {
+    final vm = timetable().createSlot(time);
+    addTearDown(vm.dispose);
+    return vm;
+  }
+
+  ProductDetailViewModel detail(Product p) {
+    supplements.setDetail(ProductDetail(product: p, ingredients: const [], boxes: const []));
+    final vm = ProductDetailViewModel(
+      productId: p.id,
+      supplements: supplements,
+      schedules: schedules,
+      settings: settingsRepo,
+      dsld: FakeDsldRepository(const {}),
+      pack: testPack,
+    );
+    addTearDown(vm.dispose);
+    return vm;
+  }
+
+  SupplementsViewModel tab() {
+    final vm = SupplementsViewModel(
+      supplements: supplements,
+      schedules: schedules,
+      settings: settingsRepo,
+      pack: testPack,
+    );
+    addTearDown(vm.dispose);
+    return vm;
+  }
+}
+
+int _row(TimeSlotViewModel vm, Product p) => vm.rows.indexWhere((r) => r.product.id == p.id);
+
+Future<void> _openTimetable(WidgetTester tester, _Fakes f) async {
+  usePhoneViewport(tester, size: const Size(400, 1400));
+  await pumpScreen(tester, TimetableScreen(viewModel: f.timetable()));
+}
+
+Finder _tile(String title) => find.widgetWithText(CheckboxListTile, title);
+
+bool _saveEnabled(WidgetTester tester) =>
+    tester.widget<TextButton>(find.widgetWithText(TextButton, 'Lưu')).onPressed != null;
+
+void main() {
+  group('màn một giờ (ViewModel)', () {
+    test('giờ mới: bữa đầu tiên chưa có lịch; chưa tích thì chưa lưu được; tích nhiều sản phẩm lưu một lần', () async {
+      final f = _Fakes(schedules: [_s(1, _a, 420)]);
+      final vm = f.slot();
+      expect(vm.timeOfDay, const DayTimesSettings().lunch);
+      expect(vm.canSave, isFalse);
+      expect(vm.hasChanges, isFalse);
+
+      vm.setTimeOfDay(480);
+      vm.setTicked(_row(vm, _a), true);
+      vm.setTicked(_row(vm, _b), true);
+      vm.setServings(_row(vm, _b), 2);
+      expect(vm.canSave, isTrue);
+      await vm.save.execute();
+      expect(f.schedules.calls, ['apply:start:4:480:1.0:$_today|start:5:480:2.0:$_today']);
+    });
+
+    test('sửa giờ: sản phẩm đang uống đứng trước và đã tích; bỏ, sửa lượng, đổi giờ cả nhóm', () {
+      final vm = _Fakes(schedules: [_s(1, _b, 420), _s(2, _c, 420)]).slot(420);
+      expect([for (final r in vm.rows) r.product.id], [5, 6, 4]);
+      expect([vm.isTicked(0), vm.isTicked(1), vm.isTicked(2)], [true, true, false]);
+      expect(vm.hasChanges, isFalse);
+      expect(vm.edits(), isEmpty);
+
+      vm.setTicked(1, false);
+      vm.setServings(0, 3);
+      expect([for (final e in vm.edits()) '$e'], ['revise:1:420:3.0', 'stop:2']);
+
+      vm.setTicked(1, true);
+      vm.setServings(0, 1);
+      vm.setTimeOfDay(540);
+      expect([for (final e in vm.edits()) '$e'], ['revise:1:540:1.0', 'revise:2:540:1.0']);
+
+      vm.setTicked(0, false);
+      vm.setTicked(1, false);
+      expect(vm.removesAll, isTrue);
+      expect(vm.canSave, isTrue);
+      expect(vm.existingCount, 2);
+    });
+
+    test('báo gộp giờ, uống hai lần và sản phẩm đang tạm dừng', () {
+      final vm = _Fakes(
+        schedules: [
+          _s(1, _a, 420),
+          _s(2, _a, 480),
+          _s(3, _b, 480, from: _daysAhead(7)),
+        ],
+      ).slot(420);
+      expect(vm.mergesIntoSlot, isFalse);
+      expect(vm.duplicateAt(0), isNull);
+
+      vm.setTimeOfDay(480);
+      expect(vm.mergesIntoSlot, isTrue);
+      expect(vm.duplicateAt(0)!.id, 2);
+
+      final b = _row(vm, _b);
+      expect(vm.pausedResumeDay(b), isNull, reason: 'chưa tích');
+      vm.setTicked(b, true);
+      expect(vm.pausedResumeDay(b), _daysAhead(7));
+      expect(vm.duplicateAt(b), isNull, reason: 'lịch tạm dừng không tính là uống hai lần');
+    });
+
+    test('giới hạn an toàn: chỉ chất của sản phẩm đang tích; xét cả ngày sản phẩm tạm dừng uống lại', () {
+      final f = _Fakes(
+        schedules: [_s(1, _b, 480, from: _daysAhead(7))],
+        ingredients: {
+          _a.id: [_vitD(_a, 60)],
+          _b.id: [_vitD(_b, 60)],
+        },
+      );
+      final vm = f.slot();
+      vm.setTicked(_row(vm, _c), true);
+      expect(vm.ulFlags(), isEmpty, reason: 'sản phẩm không chứa chất nào vượt');
+      vm.setTicked(_row(vm, _a), true);
+      expect(vm.ulFlags().single.nutrientId, 'vitD', reason: '60 µg hôm nay, 120 µg khi sản phẩm B uống lại');
+    });
+  });
+
+  group('màn Thời gian biểu', () {
+    testWidgets('nhóm theo giờ, ghi chú trạng thái, mục tạm dừng; giờ chỉ còn đến hết hôm nay không mở được', (
+      tester,
+    ) async {
+      final tomorrow = _daysAhead(1);
+      await _openTimetable(
+        tester,
+        _Fakes(
+          schedules: [
+            _s(1, _a, 420),
+            _s(2, _c, 1320, to: tomorrow),
+            _s(3, _c, 1380, from: tomorrow),
+            _s(4, _b, 1380, from: _daysAhead(7)),
+          ],
+        ),
+      );
+      expect(find.text('Mỗi ngày'), findsOneWidget);
+      expect(find.text('Sản phẩm A · 1 viên'), findsOneWidget);
+      expect(find.text('Sản phẩm C · 1 gói'), findsNWidgets(2));
+      expect(find.text('Còn đến hết hôm nay'), findsOneWidget);
+      expect(find.text('Từ ngày mai'), findsOneWidget);
+      expect(find.text('Đang tạm dừng'), findsOneWidget);
+      expect(find.text('23:00 · 1 viên'), findsOneWidget);
+      expect(find.textContaining('Uống lại từ '), findsOneWidget);
+      expect(find.text('Tạm dừng…'), findsOneWidget);
+      expect(find.text('Thêm giờ'), findsOneWidget);
+
+      final ending = find.widgetWithText(ListTile, '22:00');
+      expect(find.descendant(of: ending, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+      await tester.tap(find.text('22:00'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Sửa giờ'), findsNothing);
+    });
+
+    testWidgets('kho trống mời thêm sản phẩm', (tester) async {
+      await _openTimetable(tester, _Fakes(products: const []));
+      expect(find.text('Chưa có sản phẩm nào trong kho.'), findsOneWidget);
+      expect(find.text('Thêm sản phẩm'), findsOneWidget);
+      expect(find.text('Thêm giờ'), findsNothing);
+    });
+
+    testWidgets('chưa có lịch: Thêm giờ, tích hai sản phẩm, Lưu một lần', (tester) async {
+      final f = _Fakes();
+      await _openTimetable(tester, f);
+      expect(find.text('Chưa có lịch uống.'), findsOneWidget);
+      await tester.tap(find.text('Thêm giờ'));
+      await tester.pumpAndSettle();
+      expect(find.text('Thêm giờ uống'), findsOneWidget);
+      expect(find.text('Uống vào giờ này'), findsOneWidget);
+      expect(_saveEnabled(tester), isFalse);
+
+      await tester.tap(_tile('Sản phẩm A'));
+      await tester.tap(_tile('Sản phẩm C'));
+      await tester.pumpAndSettle();
+      expect(_saveEnabled(tester), isTrue);
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['apply:start:4:420:1.0:$_today|start:6:420:1.0:$_today']);
+      expect(find.text('Đã lưu giờ 07:00'), findsOneWidget);
+    });
+
+    testWidgets('sửa giờ: lượng sai báo dưới ô; Bỏ cả giờ này hỏi lại rồi kết thúc mọi lịch của giờ', (tester) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420), _s(2, _b, 420)]);
+      await _openTimetable(tester, f);
+      await tester.tap(find.text('07:00'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sửa giờ 07:00'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).first, '0');
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lượng phải lớn hơn 0.'), findsOneWidget);
+      expect(f.schedules.calls, isEmpty);
+
+      await tester.tap(find.text('Bỏ cả giờ này'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bỏ cả giờ 07:00?'), findsOneWidget);
+      expect(find.text('2 lịch uống kết thúc. Lần uống đã ghi vẫn giữ.'), findsOneWidget);
+      await tester.tap(find.text('Bỏ cả giờ'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['apply:stop:1|stop:2']);
+      expect(find.text('Đã bỏ giờ 07:00'), findsOneWidget);
+    });
+
+    testWidgets('vượt giới hạn: thẻ trên cùng mở bảng chỉ để xem; lưu thì cảnh báo trước và vẫn lưu được', (
+      tester,
+    ) async {
+      final f = _Fakes(
+        schedules: [_s(1, _a, 420, servings: 2)],
+        ingredients: {
+          _a.id: [_vitD(_a, 75)],
+        },
+      );
+      await _openTimetable(tester, f);
+      await tester.tap(find.textContaining('Lịch hôm nay vượt giới hạn an toàn: Vitamin D'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lịch này vượt giới hạn an toàn'), findsOneWidget);
+      expect(find.text('Vẫn lưu'), findsNothing);
+      await tester.tap(find.text('Đóng'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('07:00'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '3');
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, isEmpty);
+      await tester.tap(find.text('Vẫn lưu'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['apply:revise:1:420:3.0']);
+    });
+
+    testWidgets('Tạm dừng…: chưa tích thì nút tắt; Cả lịch uống, mặc định uống lại sau 7 ngày', (tester) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420), _s(2, _b, 480)]);
+      await _openTimetable(tester, f);
+      await tester.tap(find.text('Tạm dừng…'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tạm dừng lịch uống'), findsOneWidget);
+      expect(find.text('Lần hôm nay đã đánh dấu giữ nguyên.'), findsOneWidget);
+      final button = find.widgetWithText(FilledButton, 'Tạm dừng');
+      expect(tester.widget<FilledButton>(button).onPressed, isNull);
+
+      await tester.tap(_tile('Cả lịch uống'));
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      final resume = _daysAhead(7);
+      expect(f.schedules.calls, ['apply:stop:1|start:4:420:1.0:$resume|stop:2|start:5:480:1.0:$resume']);
+      expect(find.textContaining('Đã tạm dừng, uống lại từ '), findsOneWidget);
+    });
+
+    testWidgets('Tạm dừng…: danh sách dài vẫn thấy dòng Uống lại từ, nằm trên nút Tạm dừng', (tester) async {
+      usePhoneViewport(tester);
+      final products = [for (var i = 0; i < 9; i++) Product(10 + i, 'Sản phẩm ${i + 1}', CountUnit.tablet, 1)];
+      final f = _Fakes(products: products, schedules: [for (final p in products) _s(p.id, p, 420)]);
+      await pumpScreen(tester, TimetableScreen(viewModel: f.timetable()));
+      await tester.tap(find.text('Tạm dừng…'));
+      await tester.pumpAndSettle();
+      final date = tester.getRect(find.text('Uống lại từ'));
+      final button = tester.getRect(find.widgetWithText(FilledButton, 'Tạm dừng'));
+      expect(date.bottom, lessThanOrEqualTo(button.top));
+      expect(date.top, greaterThan(tester.view.physicalSize.height / tester.view.devicePixelRatio / 2));
+      // Dòng nằm trong vùng nhìn thấy của bảng: chạm được mà không cuộn.
+      await tester.tap(find.text('Uống lại từ'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chọn ngày'), findsOneWidget);
+    });
+
+    testWidgets('sản phẩm đang tạm dừng: uống lại từ hôm nay; xóa lịch hỏi lại', (tester) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]);
+      await _openTimetable(tester, f);
+      await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm A'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Tạm dừng, uống lại từ '), findsOneWidget);
+      await tester.tap(find.text('Uống lại từ hôm nay'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['apply:stop:1|start:4:420:1.0:$_today']);
+      expect(find.text('Đã cho uống lại từ hôm nay'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm A'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xóa lịch'));
+      await tester.pumpAndSettle();
+      expect(find.text('Xóa lịch của Sản phẩm A?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Xóa lịch'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls.last, 'apply:stop:1');
+    });
+
+    testWidgets('uống lại mà vượt giới hạn thì cảnh báo trước, nút Vẫn uống lại', (tester) async {
+      final f = _Fakes(
+        schedules: [_s(1, _a, 420, servings: 2, from: _daysAhead(7))],
+        ingredients: {
+          _a.id: [_vitD(_a, 75)],
+        },
+      );
+      await _openTimetable(tester, f);
+      await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm A'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Uống lại từ hôm nay'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, isEmpty);
+      await tester.tap(find.text('Vẫn uống lại'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['apply:stop:1|start:4:420:2.0:$_today']);
+    });
+  });
+
+  testWidgets('chữ 200% ở 360 dp không tràn: thời gian biểu, màn một giờ, hai bảng tạm dừng', (tester) async {
+    usePhoneViewport(tester);
+    final f = _Fakes(
+      schedules: [
+        _s(1, _a, 420, servings: 2),
+        _s(2, _b, 420),
+        _s(3, _c, 1380, from: _daysAhead(7)),
+      ],
+      ingredients: {
+        _a.id: [_vitD(_a, 75)],
+      },
+    );
+    final state = testApp();
+    addTearDown(state.dispose);
+    await pumpApp(tester, state, TimetableScreen(viewModel: f.timetable()), brightness: Brightness.dark, textScale: 2);
+    expect(tester.takeException(), isNull);
+    final list = find.byType(Scrollable).first;
+
+    Future<void> openAndCheck(Finder target) async {
+      await tester.scrollUntilVisible(target, 100, scrollable: list);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await expectA11yGuidelines(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    await openAndCheck(find.text('07:00'));
+    await openAndCheck(find.text('Tạm dừng…'));
+    await openAndCheck(find.widgetWithText(ListTile, 'Sản phẩm C'));
+  });
+
+  group('Chi tiết sản phẩm và tab Bổ sung', () {
+    testWidgets('mục Lịch: lịch tạm dừng mở bảng của nó; lịch đang chạy thì có Tạm dừng sản phẩm này', (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 1600));
+      final f = _Fakes(
+        schedules: [
+          _s(1, _a, 420),
+          _s(2, _a, 1380, from: _daysAhead(7)),
+          _s(3, _b, 480),
+        ],
+      );
+      await pumpScreen(tester, ProductDetailScreen(viewModel: f.detail(_a)));
+      final paused = find.widgetWithText(ListTile, 'Mỗi ngày 1 viên lúc 23:00');
+      expect(find.descendant(of: paused, matching: find.textContaining('Tạm dừng, uống lại từ ')), findsOneWidget);
+
+      await tester.tap(find.text('Tạm dừng sản phẩm này'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(_tile('Sản phẩm A')).value, isTrue);
+      expect(tester.widget<CheckboxListTile>(_tile('Sản phẩm B')).value, isFalse);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      await tester.tap(paused);
+      await tester.pumpAndSettle();
+      expect(find.text('Đổi ngày uống lại'), findsOneWidget);
+    });
+
+    testWidgets('chỉ còn lịch tạm dừng thì không có Tạm dừng sản phẩm này', (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 1600));
+      final f = _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]);
+      await pumpScreen(tester, ProductDetailScreen(viewModel: f.detail(_a)));
+      expect(find.text('Tạm dừng sản phẩm này'), findsNothing);
+    });
+
+    Future<void> openTab(WidgetTester tester, _Fakes f) async {
+      usePhoneViewport(tester, size: const Size(400, 1200));
+      await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: f.tab())));
+    }
+
+    testWidgets('thẻ Thời gian biểu: các giờ đang có lịch và số sản phẩm tạm dừng', (tester) async {
+      await openTab(
+        tester,
+        _Fakes(
+          schedules: [
+            _s(1, _a, 420),
+            _s(2, _b, 1380),
+            _s(3, _c, 480, from: _daysAhead(7)),
+          ],
+        ),
+      );
+      expect(find.text('Thời gian biểu uống'), findsOneWidget);
+      expect(find.text('07:00 · 23:00'), findsOneWidget);
+      expect(find.text('1 sản phẩm đang tạm dừng'), findsOneWidget);
+    });
+
+    testWidgets('thẻ Thời gian biểu: cả lịch tạm dừng, chưa có lịch', (tester) async {
+      await openTab(tester, _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]));
+      final card = find.widgetWithText(ListTile, 'Thời gian biểu uống');
+      expect(find.descendant(of: card, matching: find.textContaining('Tạm dừng, uống lại từ ')), findsOneWidget);
+
+      await openTab(tester, _Fakes());
+      expect(find.text('Chưa có lịch. Lập giờ uống cho cả ngày.'), findsOneWidget);
+    });
+  });
+}

@@ -8,11 +8,13 @@ import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
 import '../../domain/models/dose_link.dart';
+import '../../domain/models/schedule_edit.dart';
 import '../services/journal_db_service.dart';
 import 'journal_write.dart';
 import 'table_cache.dart';
 
 export '../../domain/models/dose_link.dart' show UnmarkedDose;
+export '../../domain/models/schedule_edit.dart';
 
 /// Số ngày trước hôm nay còn đánh dấu bù được (quy tắc của app, đặc tả planner đợt 0).
 const unmarkedDays = 7;
@@ -74,6 +76,10 @@ abstract interface class ScheduleRepository {
   /// hiệu lực.
   Future<Result<String>> endSchedule(int id, {required String today});
 
+  /// Ghi cả danh sách [edits] trong một giao dịch (được hết hoặc không lưu gì). Trả số thay đổi chỉ có hiệu lực từ
+  /// ngày sau [today]; bỏ một lịch chưa bắt đầu thì không tính.
+  Future<Result<int>> applyEdits(List<ScheduleEdit> edits, {required String today});
+
   /// Bỏ qua một lần theo lịch (lần đã uống thì không bỏ qua được).
   Future<Result<void>> skipOccurrence(OccurrenceRef occurrence);
 
@@ -129,6 +135,29 @@ class CachedScheduleRepository implements ScheduleRepository {
   @override
   Future<Result<String>> endSchedule(int id, {required String today}) =>
       writeJournal(_db, (j) => j.endSchedule(id, today: today));
+
+  @override
+  Future<Result<int>> applyEdits(List<ScheduleEdit> edits, {required String today}) => writeJournal(
+    _db,
+    (j) => j.transaction(() async {
+      bool after(String day) => day.compareTo(today) > 0;
+      var later = 0;
+      for (final edit in edits) {
+        switch (edit) {
+          case StopSchedule(:final schedule):
+            final to = await j.endSchedule(schedule.id, today: today);
+            if (!after(schedule.validFrom) && after(to)) later++;
+          case ReviseSchedule(:final schedule, :final timeOfDay, :final servings):
+            final change = await j.updateSchedule(schedule.id, timeOfDay: timeOfDay, servings: servings, today: today);
+            if (after(change.effectiveFrom)) later++;
+          case StartSchedule(:final productId, :final timeOfDay, :final servings, :final validFrom):
+            await j.addSchedule(productId, timeOfDay, servings, validFrom: validFrom);
+            if (after(validFrom)) later++;
+        }
+      }
+      return later;
+    }),
+  );
 
   @override
   Future<Result<void>> skipOccurrence(OccurrenceRef occurrence) =>

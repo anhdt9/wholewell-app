@@ -15,27 +15,53 @@ class ScheduleSafetyUseCase {
   final ReferencePack pack;
 
   /// Cờ vượt giới hạn an toàn theo tổng lịch hằng ngày ([schedules] có thể là bản xem trước của màn Đặt lịch). Có
-  /// [forProductId] thì chỉ giữ cờ của chất mà lịch của sản phẩm đó góp vào theo đúng phạm vi giới hạn.
+  /// [forProductIds] thì chỉ giữ cờ của chất mà lịch của các sản phẩm đó góp vào theo đúng phạm vi giới hạn.
   List<UlFlag> ulFlags({
     required Profile? profile,
     required List<Schedule> schedules,
     required List<ProductSummary> products,
     required Map<int, List<ProductIngredient>> ingredients,
-    int? forProductId,
+    Set<int>? forProductIds,
   }) {
     final p = profile;
     if (p == null || schedules.isEmpty) return const [];
     final items = _scheduleItems(schedules, products, ingredients);
     final flags = checkUlSchedule(pack, p, [for (final (_, item) in items) item]);
-    if (forProductId == null) return flags;
+    if (forProductIds == null) return flags;
     final own = [
       for (final (productId, item) in items)
-        if (productId == forProductId) item,
+        if (forProductIds.contains(productId)) item,
     ];
     return [
       for (final f in flags)
         if (_contributes(f, own)) f,
     ];
+  }
+
+  /// [ulFlags] qua nhiều ngày ([days]: bộ lịch của từng ngày): mỗi chất lấy ngày có lượng nhiều nhất.
+  List<UlFlag> worstUlFlags({
+    required Profile? profile,
+    required Iterable<List<Schedule>> days,
+    required List<ProductSummary> products,
+    required Map<int, List<ProductIngredient>> ingredients,
+    Set<int>? forProductIds,
+  }) {
+    final worst = <String, UlFlag>{};
+    for (final schedules in days) {
+      for (final f in ulFlags(
+        profile: profile,
+        schedules: schedules,
+        products: products,
+        ingredients: ingredients,
+        forProductIds: forProductIds,
+      )) {
+        final seen = worst[f.nutrientId];
+        if (seen == null || f.amount > seen.amount) worst[f.nutrientId] = f;
+      }
+    }
+    final flags = worst.values.toList();
+    sortUlFlags(flags);
+    return flags;
   }
 
   /// [items] có góp lượng vào chất của cờ [flag] theo đúng phạm vi giới hạn.

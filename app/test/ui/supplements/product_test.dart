@@ -172,11 +172,7 @@ void main() {
         final vm = _detailVm(FakeSupplementRepository()..setDetail(_detail()), schedules);
         expect(
           [for (final r in vm.schedules) (r.schedule.id, r.state)],
-          [
-            (1, ProductScheduleState.untilToday),
-            (3, ProductScheduleState.fromTomorrow),
-            (5, ProductScheduleState.current),
-          ],
+          [(1, ScheduleRowState.untilToday), (3, ScheduleRowState.fromTomorrow), (5, ScheduleRowState.current)],
         );
       });
     },

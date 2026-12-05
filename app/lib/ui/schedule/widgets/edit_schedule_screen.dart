@@ -2,7 +2,6 @@
 library;
 
 import 'package:go_router/go_router.dart';
-import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart' show doseUnits;
 import 'package:material_ui/material_ui.dart';
 
@@ -11,8 +10,8 @@ import '../../../routing/app_router.dart';
 import '../../common/amount_field.dart';
 import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart';
+import '../../common/ul_warning_sheet.dart';
 import '../../core/date_time_format.dart';
-import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 import '../view_models/edit_schedule_view_model.dart';
 
@@ -70,30 +69,6 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     if (picked != null && mounted) _vm.setTimeOfDay(picked.hour * 60 + picked.minute);
   }
 
-  /// Bảng cảnh báo lịch vượt giới hạn: true khi người dùng chọn "Vẫn lưu".
-  Future<bool?> _showUlWarning(List<UlFlag> flags) => showDsBottomSheet<bool>(
-    context: context,
-    header: (ctx) => Gutter(
-      bottom: AppSpacing.md,
-      child: Text(AppLocalizations.of(ctx).scheduleUlTitle, style: Theme.of(ctx).textTheme.titleLarge),
-    ),
-    builder: (ctx) => _UlWarningList(flags: flags, pack: _vm.pack, caution: _vm.caution),
-    actions: (ctx) {
-      final l10n = AppLocalizations.of(ctx);
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FilledButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.scheduleEdit)),
-          const SizedBox(height: AppSpacing.xs),
-          Center(
-            child: TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.labelSaveAnyway)),
-          ),
-        ],
-      );
-    },
-  );
-
   Future<void> _save() async {
     if (_submitting) return;
     final servings = _parsedServings;
@@ -105,8 +80,16 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     try {
       final ulFlags = _vm.ulFlags(servings);
       if (ulFlags.isNotEmpty) {
-        final keep = await _showUlWarning(ulFlags);
-        if (!mounted || keep != true) return;
+        final l10n = AppLocalizations.of(context);
+        final keep = await showUlWarningSheet(
+          context,
+          flags: ulFlags,
+          pack: _vm.pack,
+          caution: _vm.caution,
+          backLabel: l10n.scheduleEdit,
+          confirmLabel: l10n.labelSaveAnyway,
+        );
+        if (!mounted || !keep) return;
       }
 
       setState(() => _saving = true);
@@ -238,59 +221,6 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// Thẻ cảnh báo từng chất vượt giới hạn theo lịch; chế độ thận trọng thì thêm dòng nhắc chung ở đầu.
-class _UlWarningList extends StatelessWidget {
-  const _UlWarningList({required this.flags, required this.pack, required this.caution});
-
-  final List<UlFlag> flags;
-  final ReferencePack pack;
-  final bool caution;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    final fg = context.wwColors.onWarningContainer;
-    final units = NutrientUnits.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (caution) ...[SafetyNote(message: l10n.cautionBanner), const SizedBox(height: AppSpacing.md)],
-        for (final (i, f) in flags.indexed) ...[
-          if (i > 0) const SizedBox(height: AppSpacing.md),
-          NoticeCard(
-            tone: NoticeTone.warning,
-            accentColor: cs.error,
-            title: l10n.scheduleUlAmount(
-              pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
-              units.text(f.nutrientId, f.amount),
-              units.unitOf(pack, f.nutrientId),
-            ),
-            children: [
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                l10n.scheduleUlLimit(
-                  units.text(f.nutrientId, f.ul),
-                  units.text(f.nutrientId, f.excess),
-                  f.percentOver.round(),
-                ),
-                style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
-              ),
-              if (f.scope == UlScope.total) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(l10n.scheduleUlFoodNote, style: t.bodySmall?.copyWith(color: fg)),
-              ],
-              const SizedBox(height: AppSpacing.xs),
-              Text(l10n.scheduleAskDoctor, style: t.bodySmall?.copyWith(color: fg)),
-            ],
-          ),
-        ],
-      ],
     );
   }
 }

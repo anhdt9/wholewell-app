@@ -1,6 +1,6 @@
-/// ViewModel của màn Chi tiết sản phẩm (PR 6.7a): thành phần, kho, lịch đang và sắp áp dụng, lưu ý theo lịch hôm
-/// nay, cách dùng trên nhãn (thư viện DSLD theo mã vạch); sửa thành phần, lưu trữ sản phẩm; tạo ViewModel cho màn
-/// Sửa thông tin và Đặt lịch.
+/// ViewModel của màn Chi tiết sản phẩm (PR 6.7a): thành phần, kho, lịch đang áp dụng, sắp áp dụng và tạm dừng, lưu ý
+/// theo lịch hôm nay, cách dùng trên nhãn (thư viện DSLD theo mã vạch); sửa thành phần, lưu trữ sản phẩm; tạo ViewModel
+/// cho màn Sửa thông tin, Đặt lịch và các bảng tạm dừng.
 library;
 
 import 'dart:async';
@@ -16,18 +16,17 @@ import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
+import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import '../../common/view_models/schedule_pause_view_model.dart';
 import '../../schedule/view_models/edit_schedule_view_model.dart';
 import 'confirm_ingredients_view_model.dart';
 import 'product_info_view_model.dart';
 
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
+export '../../../domain/timetable.dart' show PausedGroup, ScheduleRowState, TimetableRow;
 export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
-
-/// Một dòng ở mục Lịch: đang áp dụng, đã kết thúc nhưng còn đến hết hôm nay, hoặc bắt đầu từ ngày mai.
-enum ProductScheduleState { current, untilToday, fromTomorrow }
-
-typedef ProductScheduleRow = ({Schedule schedule, ProductScheduleState state});
+export '../../common/view_models/schedule_pause_view_model.dart';
 
 class ProductDetailViewModel extends ChangeNotifier {
   ProductDetailViewModel({
@@ -100,20 +99,28 @@ class ProductDetailViewModel extends ChangeNotifier {
   /// Số lần theo lịch của sản phẩm trong các ngày trước chưa đánh dấu.
   int get unmarkedCount => _unmarked.value.where((d) => d.schedule.productId == productId).length;
 
+  Timetable get _timetable => buildTimetable(_upcoming.value, dayKey(clock.now()));
+
   /// Lịch của sản phẩm còn áp dụng hôm nay hoặc sau đó, theo giờ. Lịch xóa trước khi bắt đầu thì không hiện.
-  List<ProductScheduleRow> get schedules {
-    final today = dayKey(clock.now());
-    return [
-      for (final s in _upcoming.value)
-        if (s.productId == productId && (s.validTo == null || s.validTo!.compareTo(s.validFrom) > 0))
-          (
-            schedule: s,
-            state: s.validFrom.compareTo(today) > 0
-                ? ProductScheduleState.fromTomorrow
-                : (s.validTo == null ? ProductScheduleState.current : ProductScheduleState.untilToday),
-          ),
-    ];
+  List<TimetableRow> get schedules => [
+    for (final r in _timetable.rows)
+      if (r.schedule.productId == productId) r,
+  ];
+
+  /// Sản phẩm có lịch đang chạy: tạm dừng được.
+  bool get canPause => _timetable.runningProducts.contains(productId);
+
+  /// Nhóm lịch đang tạm dừng của sản phẩm chứa lịch [scheduleId].
+  PausedGroup? pausedGroupOf(int scheduleId) {
+    for (final g in _timetable.paused) {
+      if (g.schedules.any((s) => s.id == scheduleId)) return g;
+    }
+    return null;
   }
+
+  /// Bảng tạm dừng. Bên gọi hủy ViewModel khi bảng đóng.
+  SchedulePauseViewModel createPause() =>
+      SchedulePauseViewModel(schedules: _schedulesRepo, supplements: _supplements, settings: _settingsRepo, pack: pack);
 
   /// Lưu ý theo lịch hôm nay liên quan sản phẩm (không gồm gợi ý), mỗi quy tắc một mục.
   List<GroupedScheduleNotice> get notices => ScheduleSafetyUseCase.group([

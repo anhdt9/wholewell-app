@@ -1,0 +1,226 @@
+/// Màn Thời gian biểu uống: lịch cả ngày nhóm theo giờ, lịch đang tạm dừng, cảnh báo giới hạn và lưu ý theo lịch hôm
+/// nay (đặc tả planner, đợt 1).
+library;
+
+import 'package:journal_db/models.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../../routing/app_router.dart';
+import '../../common/common_widgets.dart';
+import '../../common/schedule_pause_sheets.dart';
+import '../../common/ul_warning_sheet.dart';
+import '../../core/date_time_format.dart';
+import '../../core/push_once.dart';
+import '../../labels.dart';
+import '../view_models/timetable_view_model.dart';
+import 'time_slot_screen.dart';
+
+class TimetableScreen extends StatefulWidget {
+  const TimetableScreen({super.key, required this.viewModel});
+
+  final TimetableViewModel viewModel;
+
+  @override
+  State<TimetableScreen> createState() => _TimetableScreenState();
+}
+
+class _TimetableScreenState extends State<TimetableScreen> {
+  late final AppLifecycleListener _lifecycle;
+  final _fab = FabExtension();
+
+  /// Đang mở một màn hay bảng con: bấm thêm không mở chồng.
+  bool _opening = false;
+
+  TimetableViewModel get _vm => widget.viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _vm.refresh);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _fab.dispose();
+    super.dispose();
+  }
+
+  Future<void> _once(Future<void> Function() open) async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      await open();
+    } finally {
+      _opening = false;
+    }
+  }
+
+  /// Màn Thêm giờ, hoặc Sửa giờ [timeOfDay]; chưa xác nhận Giờ trong ngày thì xác nhận trước.
+  Future<void> _openSlot([int? timeOfDay]) => _once(() async {
+    if (!_vm.dayTimesConfirmed) {
+      final confirmed = await context.pushOnce<bool>(AppRoutes.dayTimesConfirm);
+      if (confirmed != true || !mounted) return;
+    }
+    final slot = _vm.createSlot(timeOfDay);
+    try {
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TimeSlotScreen(viewModel: slot)));
+    } finally {
+      slot.dispose();
+    }
+  });
+
+  Future<void> _openPause([PausedGroup? group]) => _once(() async {
+    final pause = _vm.createPause();
+    try {
+      if (group == null) {
+        await showPauseSheet(context, pause);
+      } else {
+        await showPausedSheet(context, pause, group);
+      }
+    } finally {
+      pause.dispose();
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final vm = _vm;
+    final ready = !vm.failed && vm.loaded && vm.hasProducts;
+    final timetable = ready ? vm.timetable : null;
+    final hasRows = timetable != null && timetable.rows.isNotEmpty;
+
+    final Widget body;
+    if (vm.failed) {
+      body = ErrorState(message: l10n.timetableLoadFailed, actionLabel: l10n.retryAction, onAction: vm.retry);
+    } else if (!vm.loaded) {
+      body = const DelayedProgress();
+    } else if (!vm.hasProducts) {
+      body = EmptyState(
+        icon: Symbols.schedule,
+        message: l10n.timetableNoProducts,
+        actionLabel: l10n.supplementsAddProduct,
+        onAction: () => context.pushOnce<void>(AppRoutes.addProduct),
+      );
+    } else if (!hasRows) {
+      body = EmptyState(
+        icon: Symbols.schedule,
+        message: l10n.timetableEmpty,
+        actionLabel: l10n.timetableAddTime,
+        onAction: _openSlot,
+      );
+    } else {
+      body = _list(context, l10n, timetable);
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.timetableTitle)),
+      body: body,
+      floatingActionButton: hasRows
+          ? ExtendedFab(extension: _fab, icon: Symbols.add, label: l10n.timetableAddTime, onPressed: _openSlot)
+          : null,
+    );
+  }
+
+  Widget _list(BuildContext context, AppLocalizations l10n, Timetable timetable) {
+    final vm = _vm;
+    final flags = vm.ulFlags;
+    return NotificationListener<ScrollNotification>(
+      onNotification: _fab.handle,
+      child: ListView(
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance),
+        children: [
+          if (flags.isNotEmpty)
+            Gutter(
+              child: NoticeCard(
+                tone: NoticeTone.warning,
+                accentColor: Theme.of(context).colorScheme.error,
+                icon: Symbols.warning,
+                title: l10n.timetableUlCard(
+                  [for (final f in flags) vm.pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId].join(', '),
+                ),
+                onTap: () => showUlWarningSheet(context, flags: flags, pack: vm.pack, caution: vm.caution),
+              ),
+            ),
+          if (timetable.slots.isNotEmpty) SectionHeader(l10n.timetableDaily),
+          for (final slot in timetable.slots) Gutter(bottom: AppSpacing.sm, child: _slotCard(context, l10n, slot)),
+          if (timetable.paused.isNotEmpty) SectionHeader(l10n.timetablePausedSection),
+          for (final group in timetable.paused) _pausedTile(l10n, group),
+          if (timetable.runningProducts.isNotEmpty)
+            ListTile(
+              leading: const Icon(Symbols.pause),
+              title: Text(l10n.timetablePauseEntry),
+              trailing: const Icon(Symbols.chevron_right),
+              onTap: _openPause,
+            ),
+          for (final n in vm.notices)
+            Gutter(
+              top: AppSpacing.sm,
+              child: ScheduleRuleNote(
+                message: n.messageVi,
+                detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(n), n.timesOfDay),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Lượng mỗi lần của [s] theo đơn vị của sản phẩm: (số, đơn vị).
+  (String, String) _amountOf(AppLocalizations l10n, Schedule s) {
+    final product = _vm.productOf(s.productId);
+    if (product == null) return (fmt(s.servings), '');
+    return (fmt(doseUnits(s.servings, product.unitsPerServing)), l10n.countUnit(product.countUnit));
+  }
+
+  Widget _slotCard(BuildContext context, AppLocalizations l10n, TimeSlot slot) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    // Giờ chỉ còn lịch đến hết hôm nay thì không sửa được nữa.
+    final editable = slot.rows.any(isEditableRow);
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        title: Text(formatMinutesHhMm(slot.timeOfDay), style: tabularNumberStyle(theme.textTheme.titleMedium)),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (:schedule, :state) in slot.rows) ...[
+              Text(() {
+                final (amount, unit) = _amountOf(l10n, schedule);
+                return l10n.timetableRow(_vm.productOf(schedule.productId)?.name ?? '', amount, unit);
+              }()),
+              if (state == ScheduleRowState.untilToday) Text(l10n.productScheduleUntilToday, style: muted),
+              if (state == ScheduleRowState.fromTomorrow) Text(l10n.productScheduleFromTomorrow, style: muted),
+            ],
+          ],
+        ),
+        trailing: editable ? const Icon(Symbols.chevron_right) : null,
+        onTap: editable ? () => _openSlot(slot.timeOfDay) : null,
+      ),
+    );
+  }
+
+  Widget _pausedTile(AppLocalizations l10n, PausedGroup group) => ListTile(
+    leading: const Icon(Symbols.pause_circle),
+    title: Text(_vm.productOf(group.productId)?.name ?? ''),
+    subtitle: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final s in group.schedules)
+          Text(() {
+            final (amount, unit) = _amountOf(l10n, s);
+            return l10n.timetablePausedRow(formatMinutesHhMm(s.timeOfDay), amount, unit);
+          }()),
+        Text(l10n.timetableResumeFrom(resumeDayText(l10n, group.resumeDay))),
+      ],
+    ),
+    trailing: const Icon(Symbols.chevron_right),
+    onTap: () => _openPause(group),
+  );
+}

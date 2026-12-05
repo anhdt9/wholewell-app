@@ -141,24 +141,13 @@ class EditScheduleViewModel extends ChangeNotifier {
 
   /// Chất của sản phẩm đang lưu sẽ vượt giới hạn an toàn theo tổng lịch nếu lưu, xét mọi ngày của [previews]; mỗi chất
   /// lấy ngày có lượng nhiều nhất. Chất vượt mà sản phẩm này không góp vào thì không cảnh báo ở đây.
-  List<UlFlag> ulFlags(double servings) {
-    final worst = <String, UlFlag>{};
-    for (final schedules in previews(servings).values) {
-      for (final f in _safety.ulFlags(
-        profile: _settings.value.profile,
-        schedules: schedules,
-        products: _catalog.value.products,
-        ingredients: _catalog.value.ingredients,
-        forProductId: product.id,
-      )) {
-        final seen = worst[f.nutrientId];
-        if (seen == null || f.amount > seen.amount) worst[f.nutrientId] = f;
-      }
-    }
-    final flags = worst.values.toList();
-    sortUlFlags(flags);
-    return flags;
-  }
+  List<UlFlag> ulFlags(double servings) => _safety.worstUlFlags(
+    profile: _settings.value.profile,
+    days: previews(servings).values,
+    products: _catalog.value.products,
+    ingredients: _catalog.value.ingredients,
+    forProductIds: {product.id},
+  );
 
   /// Lưu ý rồi gợi ý theo quy tắc lịch liên quan sản phẩm này (mọi ngày của [previews]), mỗi quy tắc một mục.
   List<({GroupedScheduleNotice notice, bool suggestion})> notices(double servings) {

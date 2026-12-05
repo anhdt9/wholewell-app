@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../common/schedule_pause_sheets.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../../schedule/widgets/edit_schedule_screen.dart';
@@ -87,6 +88,20 @@ class ProductDetailScreen extends StatelessWidget {
       await nav.push(MaterialPageRoute<void>(builder: (_) => EditScheduleScreen(viewModel: vm)));
     } finally {
       vm.dispose();
+    }
+  }
+
+  /// Bảng tạm dừng (tích sẵn sản phẩm này), hoặc bảng của lịch đang tạm dừng [group].
+  Future<void> _openPause(BuildContext context, [PausedGroup? group]) async {
+    final pause = viewModel.createPause();
+    try {
+      if (group == null) {
+        await showPauseSheet(context, pause, preselected: {viewModel.productId});
+      } else {
+        await showPausedSheet(context, pause, group);
+      }
+    } finally {
+      pause.dispose();
     }
   }
 
@@ -192,7 +207,7 @@ class ProductDetailScreen extends StatelessWidget {
           SectionHeader(l10n.productSchedules),
           for (final (schedule: s, :state) in schedules)
             ListTile(
-              leading: const Icon(Symbols.schedule),
+              leading: Icon(state == ScheduleRowState.paused ? Symbols.pause_circle : Symbols.schedule),
               title: Text(
                 l10n.productScheduleLine(
                   fmt(doseUnits(s.servings, p.unitsPerServing)),
@@ -201,13 +216,18 @@ class ProductDetailScreen extends StatelessWidget {
                 ),
               ),
               subtitle: switch (state) {
-                ProductScheduleState.current => null,
-                ProductScheduleState.untilToday => Text(l10n.productScheduleUntilToday),
-                ProductScheduleState.fromTomorrow => Text(l10n.productScheduleFromTomorrow),
+                ScheduleRowState.current => null,
+                ScheduleRowState.untilToday => Text(l10n.productScheduleUntilToday),
+                ScheduleRowState.fromTomorrow => Text(l10n.productScheduleFromTomorrow),
+                ScheduleRowState.paused => Text(l10n.pausedUntil(resumeDayText(l10n, s.validFrom))),
               },
               // Lịch đã kết thúc (chỉ còn hôm nay) không sửa được nữa.
               trailing: s.validTo == null ? const Icon(Symbols.chevron_right) : null,
-              onTap: s.validTo == null ? () => _openSchedule(context, s) : null,
+              onTap: s.validTo != null
+                  ? null
+                  : state == ScheduleRowState.paused
+                  ? () => _openPause(context, vm.pausedGroupOf(s.id))
+                  : () => _openSchedule(context, s),
             ),
           if (vm.unmarkedCount > 0)
             ListTile(
@@ -224,6 +244,13 @@ class ProductDetailScreen extends StatelessWidget {
             trailing: const Icon(Symbols.chevron_right),
             onTap: () => _openSchedule(context),
           ),
+          if (vm.canPause)
+            ListTile(
+              leading: const Icon(Symbols.pause),
+              title: Text(l10n.productPause),
+              trailing: const Icon(Symbols.chevron_right),
+              onTap: () => _openPause(context),
+            ),
           for (final n in vm.notices)
             Gutter(
               top: AppSpacing.sm,

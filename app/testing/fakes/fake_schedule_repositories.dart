@@ -117,6 +117,26 @@ class FakeScheduleRepository implements ScheduleRepository {
   Future<Result<String>> endSchedule(int id, {required String today}) async =>
       _write('end:$id:$today', _effectiveDay(id, today));
 
+  /// Danh sách thay đổi của từng lần [applyEdits] ghi được.
+  final applied = <List<ScheduleEdit>>[];
+
+  @override
+  Future<Result<int>> applyEdits(List<ScheduleEdit> edits, {required String today}) async {
+    bool after(String day) => day.compareTo(today) > 0;
+    var later = 0;
+    for (final edit in edits) {
+      final late = switch (edit) {
+        StopSchedule(:final schedule) => !after(schedule.validFrom) && after(_effectiveDay(schedule.id, today)),
+        ReviseSchedule(:final schedule) => after(_effectiveDay(schedule.id, today)),
+        StartSchedule(:final validFrom) => after(validFrom),
+      };
+      if (late) later++;
+    }
+    final result = _write('apply:${edits.join('|')}', later);
+    if (result is Ok<int>) applied.add(edits);
+    return result;
+  }
+
   @override
   Future<Result<void>> skipOccurrence(OccurrenceRef o) async => _write('skip:${o.scheduleId}:${o.day}', null);
 

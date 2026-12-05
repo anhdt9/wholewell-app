@@ -5054,5 +5054,207 @@
   "@unmarkedRow": {
     "description": "Màn Chưa đánh dấu: tên sản phẩm và lượng của lịch.",
     "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}
+  },
+  "timetableTitle": "Thời gian biểu uống",
+  "@timetableTitle": {
+    "description": "Tiêu đề màn, thẻ ở tab Bổ sung, nút ở Lần uống hôm nay."
+  },
+  "timetableCardPaused": "{count} sản phẩm đang tạm dừng",
+  "@timetableCardPaused": {
+    "description": "Thẻ Thời gian biểu: số sản phẩm đang tạm dừng.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "timetableCardEmpty": "Chưa có lịch. Lập giờ uống cho cả ngày.",
+  "@timetableCardEmpty": {
+    "description": "Thẻ Thời gian biểu khi chưa có lịch."
+  },
+  "timetableEmpty": "Chưa có lịch uống.",
+  "@timetableEmpty": {
+    "description": "Màn trống: chưa có lịch."
+  },
+  "timetableSetUp": "Lập thời gian biểu",
+  "@timetableSetUp": {
+    "description": "Lần uống hôm nay trống: nút mở thời gian biểu."
+  },
+  "timetableAllPaused": "Lịch uống đang tạm dừng. Uống lại từ {date}.",
+  "@timetableAllPaused": {
+    "description": "Lần uống hôm nay khi mọi lịch tạm dừng.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "timetableOpen": "Mở thời gian biểu",
+  "@timetableOpen": {
+    "description": "Nút mở thời gian biểu."
+  },
+  "timetableUlCard": "Lịch hôm nay vượt giới hạn an toàn: {names}",
+  "@timetableUlCard": {
+    "description": "Thẻ cảnh báo trên thời gian biểu.",
+    "placeholders": {"names": {"type": "String"}}
+  },
+  "timetableDaily": "Mỗi ngày",
+  "@timetableDaily": {
+    "description": "Nhóm lịch hằng ngày."
+  },
+  "timetablePausedSection": "Đang tạm dừng",
+  "@timetablePausedSection": {
+    "description": "Nhóm lịch đang tạm dừng."
+  },
+  "timetableRow": "{name} · {amount} {unit}",
+  "@timetableRow": {
+    "description": "Dòng sản phẩm ở một giờ.",
+    "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}
+  },
+  "timetablePausedRow": "{time} · {amount} {unit}",
+  "@timetablePausedRow": {
+    "description": "Dòng giờ của sản phẩm đang tạm dừng.",
+    "placeholders": {"time": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}
+  },
+  "timetableResumeFrom": "Uống lại từ {date}",
+  "@timetableResumeFrom": {
+    "description": "Ngày sản phẩm uống lại.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "timetableAddTime": "Thêm giờ",
+  "@timetableAddTime": {
+    "description": "Nút thêm một giờ uống."
+  },
+  "timetablePauseEntry": "Tạm dừng…",
+  "@timetablePauseEntry": {
+    "description": "Dòng mở bảng tạm dừng."
+  },
+  "timetableNoProducts": "Chưa có sản phẩm nào trong kho.",
+  "@timetableNoProducts": {
+    "description": "Thời gian biểu khi kho trống."
+  },
+  "timetableLoadFailed": "Không tải được lịch.",
+  "@timetableLoadFailed": {
+    "description": "Thời gian biểu đọc lỗi."
+  },
+  "slotAddTitle": "Thêm giờ uống",
+  "@slotAddTitle": {
+    "description": "Tiêu đề màn thêm một giờ."
+  },
+  "slotEditTitle": "Sửa giờ {time}",
+  "@slotEditTitle": {
+    "description": "Tiêu đề màn sửa một giờ.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "slotProducts": "Uống vào giờ này",
+  "@slotProducts": {
+    "description": "Danh sách sản phẩm của một giờ."
+  },
+  "slotRemove": "Bỏ cả giờ này",
+  "@slotRemove": {
+    "description": "Nút bỏ mọi lịch của một giờ."
+  },
+  "slotRemoveTitle": "Bỏ cả giờ {time}?",
+  "@slotRemoveTitle": {
+    "description": "Hỏi trước khi bỏ một giờ.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "slotRemoveBody": "{count} lịch uống kết thúc. Lần uống đã ghi vẫn giữ.",
+  "@slotRemoveBody": {
+    "description": "Hỏi trước khi bỏ một giờ.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "slotRemoveAction": "Bỏ cả giờ",
+  "@slotRemoveAction": {
+    "description": "Nút xác nhận bỏ một giờ."
+  },
+  "slotMerge": "Giờ {time} đã có lịch; lưu thì gộp chung.",
+  "@slotMerge": {
+    "description": "Đổi sang giờ đã có lịch.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "slotDuplicate": "Đã có lịch {amount} {unit} lúc {time}; lưu thì uống hai lần.",
+  "@slotDuplicate": {
+    "description": "Sản phẩm đã có lịch ở giờ đang chọn.",
+    "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}, "time": {"type": "String"}}
+  },
+  "slotPausedProduct": "Đang tạm dừng, uống lại từ {date}. Lịch thêm ở đây uống từ hôm nay.",
+  "@slotPausedProduct": {
+    "description": "Tích sản phẩm đang tạm dừng.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "slotSaved": "Đã lưu giờ {time}",
+  "@slotSaved": {
+    "description": "Thông báo sau khi lưu một giờ.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "slotSavedLater": "Đã lưu. {count} thay đổi áp dụng từ ngày mai vì hôm nay đã đánh dấu.",
+  "@slotSavedLater": {
+    "description": "Thông báo khi có thay đổi chỉ áp dụng từ ngày mai.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "slotRemoved": "Đã bỏ giờ {time}",
+  "@slotRemoved": {
+    "description": "Thông báo sau khi bỏ một giờ.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "pauseTitle": "Tạm dừng lịch uống",
+  "@pauseTitle": {
+    "description": "Tiêu đề bảng tạm dừng."
+  },
+  "pauseBody": "Trong thời gian này không có lần uống, không nhắc, không tính vào ngày đủ uống.",
+  "@pauseBody": {
+    "description": "Giải thích tạm dừng."
+  },
+  "pauseAll": "Cả lịch uống",
+  "@pauseAll": {
+    "description": "Chọn mọi sản phẩm."
+  },
+  "pauseResumeDate": "Uống lại từ",
+  "@pauseResumeDate": {
+    "description": "Chọn ngày uống lại."
+  },
+  "pauseTodayNote": "Lần hôm nay đã đánh dấu giữ nguyên.",
+  "@pauseTodayNote": {
+    "description": "Ghi chú ở bảng tạm dừng."
+  },
+  "pauseAction": "Tạm dừng",
+  "@pauseAction": {
+    "description": "Nút tạm dừng."
+  },
+  "pauseDone": "Đã tạm dừng, uống lại từ {date}",
+  "@pauseDone": {
+    "description": "Thông báo sau khi tạm dừng hay đổi ngày.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "pausedUntil": "Tạm dừng, uống lại từ {date}",
+  "@pausedUntil": {
+    "description": "Trạng thái tạm dừng.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "resumeToday": "Uống lại từ hôm nay",
+  "@resumeToday": {
+    "description": "Cho uống lại ngay."
+  },
+  "resumeDone": "Đã cho uống lại từ hôm nay",
+  "@resumeDone": {
+    "description": "Thông báo sau khi cho uống lại."
+  },
+  "resumeDoneTomorrow": "Đã cho uống lại từ ngày mai vì lần hôm nay đã đánh dấu",
+  "@resumeDoneTomorrow": {
+    "description": "Cho uống lại khi lần hôm nay đã đánh dấu."
+  },
+  "resumeAnyway": "Vẫn uống lại",
+  "@resumeAnyway": {
+    "description": "Xác nhận uống lại dù vượt giới hạn."
+  },
+  "resumeChangeDate": "Đổi ngày uống lại",
+  "@resumeChangeDate": {
+    "description": "Đổi ngày uống lại."
+  },
+  "pausedDeleteTitle": "Xóa lịch của {name}?",
+  "@pausedDeleteTitle": {
+    "description": "Hỏi trước khi xóa lịch đang tạm dừng.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "pausedDeleteBody": "Kho và lần uống đã ghi giữ nguyên.",
+  "@pausedDeleteBody": {
+    "description": "Hỏi trước khi xóa lịch đang tạm dừng."
+  },
+  "productPause": "Tạm dừng sản phẩm này",
+  "@productPause": {
+    "description": "Chi tiết sản phẩm: mở bảng tạm dừng."
   }
 }

@@ -3278,4 +3278,178 @@ class AppLocalizationsVi extends AppLocalizations {
   String unmarkedRow(String name, String amount, String unit) {
     return '$name · $amount $unit';
   }
+
+  @override
+  String get timetableTitle => 'Thời gian biểu uống';
+
+  @override
+  String timetableCardPaused(int count) {
+    return '$count sản phẩm đang tạm dừng';
+  }
+
+  @override
+  String get timetableCardEmpty => 'Chưa có lịch. Lập giờ uống cho cả ngày.';
+
+  @override
+  String get timetableEmpty => 'Chưa có lịch uống.';
+
+  @override
+  String get timetableSetUp => 'Lập thời gian biểu';
+
+  @override
+  String timetableAllPaused(String date) {
+    return 'Lịch uống đang tạm dừng. Uống lại từ $date.';
+  }
+
+  @override
+  String get timetableOpen => 'Mở thời gian biểu';
+
+  @override
+  String timetableUlCard(String names) {
+    return 'Lịch hôm nay vượt giới hạn an toàn: $names';
+  }
+
+  @override
+  String get timetableDaily => 'Mỗi ngày';
+
+  @override
+  String get timetablePausedSection => 'Đang tạm dừng';
+
+  @override
+  String timetableRow(String name, String amount, String unit) {
+    return '$name · $amount $unit';
+  }
+
+  @override
+  String timetablePausedRow(String time, String amount, String unit) {
+    return '$time · $amount $unit';
+  }
+
+  @override
+  String timetableResumeFrom(String date) {
+    return 'Uống lại từ $date';
+  }
+
+  @override
+  String get timetableAddTime => 'Thêm giờ';
+
+  @override
+  String get timetablePauseEntry => 'Tạm dừng…';
+
+  @override
+  String get timetableNoProducts => 'Chưa có sản phẩm nào trong kho.';
+
+  @override
+  String get timetableLoadFailed => 'Không tải được lịch.';
+
+  @override
+  String get slotAddTitle => 'Thêm giờ uống';
+
+  @override
+  String slotEditTitle(String time) {
+    return 'Sửa giờ $time';
+  }
+
+  @override
+  String get slotProducts => 'Uống vào giờ này';
+
+  @override
+  String get slotRemove => 'Bỏ cả giờ này';
+
+  @override
+  String slotRemoveTitle(String time) {
+    return 'Bỏ cả giờ $time?';
+  }
+
+  @override
+  String slotRemoveBody(int count) {
+    return '$count lịch uống kết thúc. Lần uống đã ghi vẫn giữ.';
+  }
+
+  @override
+  String get slotRemoveAction => 'Bỏ cả giờ';
+
+  @override
+  String slotMerge(String time) {
+    return 'Giờ $time đã có lịch; lưu thì gộp chung.';
+  }
+
+  @override
+  String slotDuplicate(String amount, String unit, String time) {
+    return 'Đã có lịch $amount $unit lúc $time; lưu thì uống hai lần.';
+  }
+
+  @override
+  String slotPausedProduct(String date) {
+    return 'Đang tạm dừng, uống lại từ $date. Lịch thêm ở đây uống từ hôm nay.';
+  }
+
+  @override
+  String slotSaved(String time) {
+    return 'Đã lưu giờ $time';
+  }
+
+  @override
+  String slotSavedLater(int count) {
+    return 'Đã lưu. $count thay đổi áp dụng từ ngày mai vì hôm nay đã đánh dấu.';
+  }
+
+  @override
+  String slotRemoved(String time) {
+    return 'Đã bỏ giờ $time';
+  }
+
+  @override
+  String get pauseTitle => 'Tạm dừng lịch uống';
+
+  @override
+  String get pauseBody => 'Trong thời gian này không có lần uống, không nhắc, không tính vào ngày đủ uống.';
+
+  @override
+  String get pauseAll => 'Cả lịch uống';
+
+  @override
+  String get pauseResumeDate => 'Uống lại từ';
+
+  @override
+  String get pauseTodayNote => 'Lần hôm nay đã đánh dấu giữ nguyên.';
+
+  @override
+  String get pauseAction => 'Tạm dừng';
+
+  @override
+  String pauseDone(String date) {
+    return 'Đã tạm dừng, uống lại từ $date';
+  }
+
+  @override
+  String pausedUntil(String date) {
+    return 'Tạm dừng, uống lại từ $date';
+  }
+
+  @override
+  String get resumeToday => 'Uống lại từ hôm nay';
+
+  @override
+  String get resumeDone => 'Đã cho uống lại từ hôm nay';
+
+  @override
+  String get resumeDoneTomorrow => 'Đã cho uống lại từ ngày mai vì lần hôm nay đã đánh dấu';
+
+  @override
+  String get resumeAnyway => 'Vẫn uống lại';
+
+  @override
+  String get resumeChangeDate => 'Đổi ngày uống lại';
+
+  @override
+  String pausedDeleteTitle(String name) {
+    return 'Xóa lịch của $name?';
+  }
+
+  @override
+  String get pausedDeleteBody => 'Kho và lần uống đã ghi giữ nguyên.';
+
+  @override
+  String get productPause => 'Tạm dừng sản phẩm này';
 }

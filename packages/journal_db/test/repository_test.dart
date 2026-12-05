@@ -1,6 +1,7 @@
 // Tiêu chí đạt "Dữ liệu" (docs/specs/encrypted-db.md).
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:test/test.dart';
@@ -880,6 +881,27 @@ void main() {
       await repo.archiveProduct(pid);
       expect(await repo.schedulesOn('2026-11-25'), isEmpty);
       await repo.close();
+    });
+
+    test('lưu trữ sản phẩm có lịch bắt đầu sau hôm nay (đổi từ ngày mai, tạm dừng): đóng lịch, không lỗi', () async {
+      final now = DateTime(2026, 11, 25, 10, 0);
+      final repos = <JournalRepository>[
+        InMemoryJournalRepository(),
+        await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now)),
+      ];
+      await withClock(Clock.fixed(now), () async {
+        for (final repo in repos) {
+          final pid = await repo.addProduct('Magie', CountUnit.tablet, 1);
+          await repo.addSchedule(pid, 480, 1, validFrom: '2026-11-20');
+          await repo.addSchedule(pid, 1200, 1, validFrom: '2026-12-02');
+          await repo.archiveProduct(pid);
+          expect(await repo.schedulesOn('2026-11-25'), isEmpty);
+          // Lịch chưa bắt đầu đóng ngay ở ngày bắt đầu: không ngày nào còn hiệu lực.
+          expect(await repo.schedulesOn('2026-12-02'), isEmpty);
+          expect([for (final s in await repo.schedulesFrom('2026-11-25')) scheduleNotEnded(s, '2026-11-25')], [false]);
+          await repo.close();
+        }
+      });
     });
 
     test('endSchedule, relinkDoseOccurrence, settings, notificationConsent trên cả Drift và InMemory', () async {

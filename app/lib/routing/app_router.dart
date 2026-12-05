@@ -60,6 +60,7 @@ import '../ui/nutrient/widgets/nutrient_detail_screen.dart';
 import '../ui/onboarding/view_models/onboarding_view_model.dart';
 import '../ui/onboarding/widgets/body_profile_screen.dart';
 import '../ui/onboarding/widgets/onboarding_flow.dart';
+import '../ui/schedule/view_models/timetable_view_model.dart';
 import '../ui/schedule/view_models/today_doses_view_model.dart';
 import '../ui/schedule/view_models/unmarked_doses_view_model.dart';
 import '../ui/supplements/view_models/product_boxes_view_model.dart';
@@ -72,6 +73,7 @@ import '../ui/today/view_models/today_view_model.dart';
 import '../ui/supplements/widgets/product_detail_screen.dart';
 import '../ui/supplements/widgets/scan_product_screen.dart';
 import '../ui/supplements/widgets/supplement_dose_screen.dart';
+import '../ui/schedule/widgets/timetable_screen.dart';
 import '../ui/schedule/widgets/today_doses_screen.dart';
 import '../ui/schedule/widgets/unmarked_doses_screen.dart';
 import 'root_page.dart';
@@ -84,6 +86,9 @@ abstract final class AppRoutes {
 
   /// Lần uống hôm nay (route con của [home], mở từ thông báo).
   static const todayDoses = '/today-doses';
+
+  /// Thời gian biểu uống hằng ngày (route con của [home]).
+  static const timetable = '/timetable';
 
   /// Lần theo lịch các ngày trước chưa đánh dấu (route con của [home]).
   static const unmarkedDoses = '/unmarked-doses';
@@ -165,6 +170,7 @@ String rootLocationFor(DataStatus status, SessionStage stage) => switch (status)
 bool isHomeLocation(String path) =>
     path == AppRoutes.home ||
     path == AppRoutes.todayDoses ||
+    path == AppRoutes.timetable ||
     path == AppRoutes.unmarkedDoses ||
     path == AppRoutes.addFood ||
     path == AppRoutes.backup ||
@@ -295,6 +301,18 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 pack: context.read<ReferencePack>(),
               ),
               builder: (context, _) => TodayDosesScreen(viewModel: context.read<TodayDosesViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.timetable.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => TimetableViewModel(
+                schedules: context.read<ScheduleRepository>(),
+                supplements: context.read<SupplementRepository>(),
+                settings: context.read<SettingsRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+              builder: (context, _) => TimetableScreen(viewModel: context.read<TimetableViewModel>()),
             ),
           ),
           GoRoute(
