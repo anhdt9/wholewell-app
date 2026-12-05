@@ -127,6 +127,12 @@ class IntakeItem {
   final MealSlot? meal;
   final DateTime? at;
   final bool addedSugarKnown;
+
+  /// false khi món nhập theo nhãn chưa nhập năng lượng: [nutrients] không có phần này, không phải bằng 0.
+  final bool energyKnown;
+
+  /// false khi món nhập theo nhãn chưa nhập đủ cả đạm, béo, bột đường.
+  final bool macrosKnown;
   final String? entryId;
   final Map<String, double> nutrients;
 
@@ -141,6 +147,8 @@ class IntakeItem {
     this.meal,
     this.at,
     this.addedSugarKnown = true,
+    this.energyKnown = true,
+    this.macrosKnown = true,
     this.entryId,
   });
 
@@ -171,6 +179,7 @@ enum NotComputedReason {
   missingEsterRatio,
   missingCompoundRatio,
   missingNutrientInPack,
+  incompleteMacroData,
 }
 
 class NotComputed implements Exception {

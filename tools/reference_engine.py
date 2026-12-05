@@ -258,25 +258,50 @@ def nutrient_statuses(p, days, average=False, pack=PACK):
     return out
 
 
+def count_entries_missing(day, flag):
+    """Số lần ghi (theo entryId; mục không có entryId tính riêng) có mục đặt [flag] = False."""
+    ids = set()
+    anonymous = 0
+    for it in day:
+        if it.get(flag, True):
+            continue
+        eid = it.get("entryId")
+        if eid is None:
+            anonymous += 1
+        else:
+            ids.add(eid)
+    return len(ids) + anonymous
+
+
+def macro_ratio_days(days):
+    """Ngày dùng để tính tỷ lệ: không có món thiếu đạm, béo, carb. None khi có ngày nhưng không ngày nào đủ."""
+    clean = [d for d in days if count_entries_missing(d, "macrosKnown") == 0]
+    if days and not clean:
+        return None
+    return clean
+
+
 def macros(p, days, average=False, pack=PACK):
     g = group_def(p, pack)
     amdr = pack["amdr"][g["amdrKey"]]
     if average:
         days = [d for d in days if len(d) > 0]
     n_days = len(days)
-    totals = {m: sum(it["n"].get(m, 0.0) for day in days for it in day) for m in ("protein", "fat", "carbohydrate")}
-    kcal = {m: totals[m] * pack["energyPerGram"][m] for m in totals}
-    tot_kcal = sum(kcal.values())
+    keys = ("protein", "fat", "carbohydrate")
+    totals = {m: sum(it["n"].get(m, 0.0) for day in days for it in day) for m in keys}
+    clean = macro_ratio_days(days)
+    ratio = None
+    if clean is not None:
+        kcal = {m: sum(it["n"].get(m, 0.0) for day in clean for it in day) * pack["energyPerGram"][m] for m in keys}
+        tot_kcal = sum(kcal.values())
+        ratio = {m: 0.0 if tot_kcal == 0 else kcal[m] / tot_kcal * 100.0 for m in keys}
     res = {}
-    for m in ("protein", "fat", "carbohydrate"):
-        pct = 0.0 if tot_kcal == 0 else kcal[m] / tot_kcal * 100.0
+    for m in keys:
         lo, hi = amdr[m]
         grams = totals[m] / n_days if (average and n_days > 0) else (0.0 if average else totals[m])
-        res[m] = {
-            "grams": grams,
-            "pct": pct,
-            "status": "below" if pct < lo else ("above" if pct > hi else "within"),
-        }
+        pct = None if ratio is None else ratio[m]
+        status = None if pct is None else ("below" if pct < lo else ("above" if pct > hi else "within"))
+        res[m] = {"grams": grams, "pct": pct, "status": status}
     return res
 
 
@@ -384,6 +409,20 @@ def activity_summary(ws, pack=PACK, days=7):
     }
 
 
+def activity_suggestion(ws, logged_days, pack=PACK, days=7):
+    """Gợi ý mức vận động (quy tắc của app): None khi ít ngày có ghi hoặc không có buổi tập."""
+    acts = _act_map(pack)
+    known = [w for w in ws if w["code"] in acts]
+    if logged_days < pack["palSuggestion"]["minLoggedDays"] or not known:
+        return None
+    s = activity_summary(known, pack, days)
+    return {
+        "level": s["suggestedLevel"],
+        "workoutCount": len(known),
+        "moderateEquivalentMinPerDay": int(s["moderateEquivalentMinutes"] // days),
+    }
+
+
 def daily_report(p, today, workouts=(), last7=(), workouts7=(), pack=PACK):
     k, why = eer(p, pack)
     non_empty = [d for d in last7 if len(d) > 0]
@@ -396,6 +435,9 @@ def daily_report(p, today, workouts=(), last7=(), workouts7=(), pack=PACK):
         "eerNotComputed": why,
         "energyOutWorkoutKcal": sum(workout_kcal(p, w["code"], w["minutes"], pack) for w in workouts),
         "macros": macros(p, [today], False, pack),
+        "macroRatioNotComputed": "incompleteMacroData" if macro_ratio_days([today]) is None else None,
+        "foodsMissingMacros": count_entries_missing(today, "macrosKnown"),
+        "foodsMissingEnergy": count_entries_missing(today, "energyKnown"),
         "sugar": sugar(today, pack),
         "nutrients": nutrient_statuses(p, [today], False, pack),
         "ulFlags": flags,
@@ -420,6 +462,7 @@ def average_report(p, logged_days, workouts7=(), pack=PACK):
         "eerKcal": k,
         "eerNotComputed": why,
         "macros": macros(p, non_empty, True, pack),
+        "macroRatioNotComputed": "incompleteMacroData" if macro_ratio_days(non_empty) is None else None,
         "averageAddedSugarG": tot_sugar / n if n > 0 else 0.0,
         "addedSugarPercentEnergy": 0.0 if tot_e <= 0 else tot_sugar * 4 / tot_e * 100.0,
         "nutrients": nutrient_statuses(p, non_empty, True, pack),
@@ -613,8 +656,13 @@ def self_check():
 
 
 # ------------------------------------------------------------ fixtures
-def it(source, n, meal=None, at=None, added_sugar_known=True, entry_id=None, ul_n=None, label="x"):
+def it(source, n, meal=None, at=None, added_sugar_known=True, entry_id=None, ul_n=None, label="x",
+       macros_known=True, energy_known=True):
     d = {"label": label, "source": source, "n": n, "addedSugarKnown": added_sugar_known}
+    if not macros_known:
+        d["macrosKnown"] = False
+    if not energy_known:
+        d["energyKnown"] = False
     if meal is not None:
         d["meal"] = meal
     if at is not None:
@@ -696,6 +744,22 @@ DAYS = {
            added_sugar_known=False, entry_id="unk1", label="Bánh mì nhãn cũ"),
         it("food", {"energyKcal": 100, "addedSugar": 7}, "snack", None, entry_id="un1", label="Snack không giờ 1"),
         it("food", {"energyKcal": 100, "addedSugar": 7}, "snack", None, entry_id="un2", label="Snack không giờ 2"),
+    ],
+    # Món nhập theo nhãn thiếu số (rà soát UX 04/12/2026, mục 3). "p2" có hai nguồn nhưng chỉ là một món.
+    "label_partial": [
+        it("food", {"energyKcal": 550, "protein": 25, "fat": 15, "carbohydrate": 78}, "breakfast",
+           "2026-11-24T07:30:00", entry_id="p1", label="Phở"),
+        it("food", {"energyKcal": 120, "protein": 6}, "lunch", "2026-11-24T12:00:00", entry_id="p2",
+           label="Sữa chua nhà làm", macros_known=False),
+        it("fortified", {"vitD": 2}, "lunch", "2026-11-24T12:00:00", entry_id="p2", label="Sữa chua nhà làm",
+           macros_known=False),
+        it("food", {"calcium": 300}, "snack", "2026-11-24T15:00:00", entry_id="p3", label="Viên sữa",
+           macros_known=False, energy_known=False),
+        it("supplement", {"vitC": 500}, label="Vitamin C"),
+    ],
+    "label_unnamed": [
+        it("food", {"calcium": 300}, "snack", None, label="Món 1", macros_known=False, energy_known=False),
+        it("food", {"calcium": 100}, "snack", None, label="Món 2", macros_known=False, energy_known=False),
     ],
 }
 
@@ -1105,6 +1169,24 @@ SANITY_CASES = [
 ]
 
 
+def _walks(minutes, n=7):
+    return [{"code": "17200", "minutes": minutes, "day": f"2026-11-{18 + i}"} for i in range(n)]
+
+
+# (tên, buổi tập 7 ngày, số ngày có mục nhật ký)
+SUGGESTION_CASES = [
+    ("khong_buoi_tap", [], 7),
+    ("ghi_3_ngay", _walks(45), 3),
+    ("ghi_4_ngay_mot_buoi", _walks(45, 1), 4),
+    ("dung_30_phut", _walks(30), 7),
+    ("duoi_30_phut", _walks(30, 6) + _walks(29, 1), 7),
+    ("dung_60_phut", _walks(60), 5),
+    ("van_dong_vien", WORKOUT_SETS["athlete"], 7),
+    ("tap_nhe", WORKOUT_SETS["light"], 4),
+    ("ma_la", [{"code": "99999", "minutes": 60, "day": "2026-11-18"}], 7),
+]
+
+
 def main():
     self_check()
     cases = {
@@ -1120,10 +1202,12 @@ def main():
             "sugar": {}, "ulAvg": {}, "activity": {}, "workoutKcal": {},
             "dailyReport": {}, "averageReport": {}, "convertLine": {}, "sanityCheck": {},
             "scheduleRules": {}, "windowMatch": {}, "itemFromLines": {}, "linesTouchUl": {},
+            "activitySuggestion": {},
         },
         "sanityCases": [{"name": n, "profile": p, "input": inp} for n, p, inp in SANITY_CASES],
         "scheduleRuleCases": [{"name": n, "mealTimes": m, "doses": d} for n, m, d in SCHEDULE_RULE_CASES],
         "windowMatchCases": [{"name": n, "doseAt": dt, "productId": pid, "candidates": c} for n, dt, pid, c in WINDOW_MATCH_CASES],
+        "suggestionCases": [{"name": n, "workouts": ws, "loggedDays": d} for n, ws, d in SUGGESTION_CASES],
     }
     ex = cases["expect"]
     for name, p in PROFILES.items():
@@ -1167,6 +1251,16 @@ def main():
         PROFILES["man30"], both_week, workouts7=WORKOUT_SETS["athlete"],
     )
     ex["averageReport"]["man30|empty"] = average_report(PROFILES["man30"], [])
+    ex["dailyReport"]["man30|label_partial"] = daily_report(
+        PROFILES["man30"], DAYS["label_partial"], last7=[DAYS["label_partial"]])
+    ex["dailyReport"]["man30|label_unnamed"] = daily_report(
+        PROFILES["man30"], DAYS["label_unnamed"], last7=[DAYS["label_unnamed"]])
+    ex["averageReport"]["man30|partial_mix"] = average_report(
+        PROFILES["man30"], [DAYS["balanced"], DAYS["label_partial"], DAYS["sweet_fatty"]])
+    ex["averageReport"]["man30|partial_only"] = average_report(
+        PROFILES["man30"], [DAYS["label_partial"], DAYS["label_unnamed"]])
+    for sname, ws, logged in SUGGESTION_CASES:
+        ex["activitySuggestion"][sname] = activity_suggestion(ws, logged)
     for cname, ext, inp in LINE_CASES:
         ex["convertLine"][cname] = convert_intake_line(inp, EXTENDED_PACK if ext else PACK)
     for sname, pname, inp in SANITY_CASES:

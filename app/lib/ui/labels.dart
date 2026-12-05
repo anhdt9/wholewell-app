@@ -49,6 +49,7 @@ extension SharedLabels on AppLocalizations {
     NotComputedReason.missingEsterRatio => reasonMissingEsterRatio,
     NotComputedReason.missingCompoundRatio => reasonMissingCompoundRatio,
     NotComputedReason.missingNutrientInPack => reasonMissingNutrientInPack,
+    NotComputedReason.incompleteMacroData => reasonIncompleteMacroData,
   };
 
   String countUnit(CountUnit u) => switch (u) {

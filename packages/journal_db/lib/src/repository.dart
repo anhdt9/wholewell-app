@@ -73,8 +73,8 @@ abstract interface class JournalRepository {
   Future<double?> lastWaterMl();
 
   /// Số ngày khác nhau có ít nhất một mục (món, lần uống, nước, buổi tập), đếm tối đa tới [atMost] (nhắc sao lưu chỉ
-  /// cần biết đã đủ vài ngày chưa).
-  Future<int> entryDayCount({int atMost = 1000});
+  /// cần biết đã đủ vài ngày chưa). [fromDay], [toDay] (YYYY-MM-DD, tính cả hai đầu): chỉ đếm trong khoảng này.
+  Future<int> entryDayCount({int atMost = 1000, String? fromDay, String? toDay});
 
   /// Xóa ngay một mục nhật ký và trả bản để [restoreEntry] làm lại; null khi mục không còn. Lần uống: trả kho và bỏ
   /// đánh dấu lần theo lịch như [deleteDose].
@@ -170,6 +170,9 @@ abstract interface class JournalRepository {
   Future<void> deleteWorkout(int id);
   Future<List<WorkoutRecord>> workoutsOn(String day);
   Future<List<WorkoutRecord>> workoutsBetween(String fromDay, String toDay);
+
+  /// Mã các hoạt động ghi gần nhất (theo giờ bắt đầu), mỗi mã một lần, mới nhất trước, tối đa [limit].
+  Future<List<String>> recentActivityCodes({int limit = 5});
 
   Future<void> close();
 
@@ -434,14 +437,17 @@ class InMemoryJournalRepository implements JournalRepository {
   }
 
   @override
-  Future<int> entryDayCount({int atMost = 1000}) async {
+  Future<int> entryDayCount({int atMost = 1000, String? fromDay, String? toDay}) async {
     final days = {
       for (final f in _foods) f.day,
       for (final d in _doses) d.day,
       for (final w in _workouts) w.day,
       for (final w in _waters) dayKey(w.at),
     };
-    return days.length < atMost ? days.length : atMost;
+    final n = days
+        .where((d) => (fromDay == null || d.compareTo(fromDay) >= 0) && (toDay == null || d.compareTo(toDay) <= 0))
+        .length;
+    return n < atMost ? n : atMost;
   }
 
   @override
@@ -1409,6 +1415,16 @@ class InMemoryJournalRepository implements JournalRepository {
         final c = a.day.compareTo(b.day);
         return c != 0 ? c : a.startAt.compareTo(b.startAt);
       });
+
+  @override
+  Future<List<String>> recentActivityCodes({int limit = 5}) async {
+    final newest = [..._workouts]
+      ..sort((a, b) {
+        final c = b.startAt.compareTo(a.startAt);
+        return c != 0 ? c : b.id.compareTo(a.id);
+      });
+    return {for (final w in newest) w.workout.activityCode}.take(limit).toList();
+  }
 
   @override
   Future<void> close() async => _changes.close();

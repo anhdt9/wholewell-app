@@ -814,8 +814,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get kcalSuffix => ' kcal';
 
   @override
+  String previewGrams(String grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get valueUnknown => 'chưa rõ';
+
+  @override
+  String get previewEnergyUnknown => 'Năng lượng: chưa rõ';
+
+  @override
   String previewMacros(String protein, String fat, String carb) {
-    return 'Đạm $protein g · Béo $fat g · Carb $carb g';
+    return 'Đạm $protein · Béo $fat · Carb $carb';
   }
 
   @override
@@ -1765,14 +1776,36 @@ class AppLocalizationsVi extends AppLocalizations {
   String get workoutMinutesSuffix => 'phút';
 
   @override
-  String workoutSummary(String name, String met, int kcal) {
-    return '$name: MET $met, khoảng $kcal kcal';
+  String workoutSummary(String name, int kcal, String met) {
+    return '$name: khoảng $kcal kcal, MET $met';
+  }
+
+  @override
+  String workoutSummaryMet(String name, String met) {
+    return '$name: MET $met';
+  }
+
+  @override
+  String workoutEnergy(int kcal, String met) {
+    return 'Khoảng $kcal kcal, MET $met';
   }
 
   @override
   String workoutMet(String met) {
     return 'MET $met';
   }
+
+  @override
+  String get workoutActivity => 'Hoạt động';
+
+  @override
+  String get workoutRecent => 'Gần đây';
+
+  @override
+  String get workoutOthers => 'Hoạt động khác';
+
+  @override
+  String get workoutTime => 'Giờ';
 
   @override
   String profileAgeInvalid(int minAge) {
@@ -2408,6 +2441,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayWorkoutBurn => 'Tiêu hao khi tập';
 
   @override
+  String todayMissingEnergy(int count) {
+    return 'Chưa gồm năng lượng của $count món chưa nhập.';
+  }
+
+  @override
+  String todayMacroNotRated(int count) {
+    return 'Chưa đánh giá tỷ lệ: $count món chưa nhập đủ đạm, béo, carb.';
+  }
+
+  @override
   String get todayMacroHeader => 'Năng lượng đến từ';
 
   @override
@@ -2669,7 +2712,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bodyActivityLevel => 'Mức vận động';
 
   @override
-  String get bodyActivityHint => 'Chọn mức vận động';
+  String bodyActivityBelow(int minutes) {
+    return 'Dưới $minutes phút vận động vừa mỗi ngày';
+  }
+
+  @override
+  String bodyActivityRange(int from, int to) {
+    return '$from–$to phút vận động vừa mỗi ngày';
+  }
+
+  @override
+  String bodyActivityFrom(int minutes) {
+    return 'Từ $minutes phút vận động vừa mỗi ngày';
+  }
+
+  @override
+  String get bodyActivityNote => 'Phút vận động mạnh tính gấp đôi. Đây là cách ước lượng của WholeWell.';
 
   @override
   String get bodyHeightInvalid => 'Nhập chiều cao hợp lệ (1–300 cm).';
@@ -2684,8 +2742,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bodyWeightCheck => 'Kiểm tra lại cân nặng.';
 
   @override
-  String bodySuggestedLevel(String level) {
-    return 'Gợi ý từ nhật ký 7 ngày qua: $level';
+  String bodySuggestedLevel(int count, int minutes, String level) {
+    return 'Gợi ý từ 7 ngày qua ($count buổi, trung bình $minutes phút vận động vừa mỗi ngày): $level.';
   }
 
   @override
@@ -2791,6 +2849,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reasonMissingNutrientInPack => 'Chất này chưa có trong gói dữ liệu tham chiếu.';
+
+  @override
+  String get reasonIncompleteMacroData => 'Có món chưa nhập đủ đạm, béo, carb.';
 
   @override
   String get countUnitTablet => 'viên';

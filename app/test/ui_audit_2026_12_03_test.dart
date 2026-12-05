@@ -225,20 +225,22 @@ void main() {
     expect(tester.getSize(area).height, greaterThanOrEqualTo(48));
   });
 
-  testWidgets('Hồ sơ chữ 200% ở 360 dp: ô mức vận động không tràn, mở được danh sách', (tester) async {
+  testWidgets('Hồ sơ chữ 200% ở 360 dp: bốn mức vận động không tràn, chọn được', (tester) async {
     usePhoneViewport(tester);
     final state = await _makeState(pack);
     addTearDown(state.dispose);
     await pumpApp(tester, state, testProfileScreen(state), textScale: 2, settle: false);
     await tester.pumpAndSettle();
-    final dropdown = find.byType(DsDropdown<ActivityLevel>);
-    await tester.ensureVisible(dropdown);
+    expect(find.byType(RadioListTile<ActivityLevel>), findsNWidgets(4));
+    final veryActive = find.widgetWithText(RadioListTile<ActivityLevel>, 'Vận động nhiều');
+    await tester.ensureVisible(veryActive);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.tap(dropdown);
+    await tester.tap(veryActive);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.widgetWithText(MenuItemButton, 'Vận động nhiều'), findsWidgets);
+    final group = tester.widget<RadioGroup<ActivityLevel>>(find.byType(RadioGroup<ActivityLevel>));
+    expect(group.groupValue, ActivityLevel.veryActive);
   });
 
   testWidgets('Chi tiết chất 7 ngày chữ 200% ở 360 dp: nhãn ngày đọc đủ (ngày/tháng hai dòng), không có "…"', (

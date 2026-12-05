@@ -27,61 +27,69 @@ MealSlot mealSlotOf(FoodEntry f) => switch (f.meal) {
   Meal.snack => MealSlot.snack,
 };
 
+/// Gom [lines] theo nguồn; cờ "đã biết" thuộc cả lần ghi nên mọi nhóm nguồn mang cùng giá trị.
 List<IntakeItem> _group(
-  String label,
+  List<IntakeLine> lines, {
+  required String label,
+  required DateTime at,
+  required String entryId,
   MealSlot? meal,
-  DateTime at,
-  bool addedSugarKnown,
-  String entryId,
-  List<IntakeLine> lines,
-) {
+  bool addedSugarKnown = true,
+  bool energyKnown = true,
+  bool macrosKnown = true,
+}) {
   checkLinesWritable(lines);
   final bySource = <IntakeSource, List<IntakeLine>>{};
   for (final l in lines) {
     (bySource[l.source] ??= []).add(l);
   }
   return [
-    for (final entry in bySource.entries) _buildItem(label, entry.key, meal, at, addedSugarKnown, entryId, entry.value),
+    for (final entry in bySource.entries)
+      itemFromLines(
+        label: label,
+        source: entry.key,
+        lines: entry.value,
+        meal: meal,
+        at: at,
+        addedSugarKnown: addedSugarKnown,
+        energyKnown: energyKnown,
+        macrosKnown: macrosKnown,
+        entryId: entryId,
+      ),
   ];
 }
 
-IntakeItem _buildItem(
-  String label,
-  IntakeSource source,
-  MealSlot? meal,
-  DateTime at,
-  bool addedSugarKnown,
-  String entryId,
-  List<IntakeLine> groupLines,
-) => itemFromLines(
-  label: label,
-  source: source,
-  lines: groupLines,
-  meal: meal,
-  at: at,
-  addedSugarKnown: addedSugarKnown,
-  entryId: entryId,
-);
-
 List<IntakeItem> intakeItemsOfFood(FoodEntry f) {
-  if (f.lines.isEmpty && !f.addedSugarKnown) {
+  // Món không có dòng chất nào vẫn phải được đếm là thiếu.
+  if (f.lines.isEmpty && (!f.addedSugarKnown || !f.macrosKnown)) {
     return [
       IntakeItem(
         label: f.name,
         source: IntakeSource.food,
         meal: mealSlotOf(f),
         at: f.at,
-        addedSugarKnown: false,
+        addedSugarKnown: f.addedSugarKnown,
+        energyKnown: f.energyKnown,
+        macrosKnown: f.macrosKnown,
         entryId: 'food:${f.id}',
         nutrients: const {},
       ),
     ];
   }
-  return _group(f.name, mealSlotOf(f), f.at, f.addedSugarKnown, 'food:${f.id}', f.lines);
+  return _group(
+    f.lines,
+    label: f.name,
+    meal: mealSlotOf(f),
+    at: f.at,
+    addedSugarKnown: f.addedSugarKnown,
+    energyKnown: f.energyKnown,
+    macrosKnown: f.macrosKnown,
+    entryId: 'food:${f.id}',
+  );
 }
 
 List<IntakeItem> intakeItemsOfDose(DoseEntry d) =>
-    _group(d.name ?? 'Bổ sung', null, d.at, true, 'dose:${d.id}', d.lines);
+    _group(d.lines, label: d.name ?? 'Bổ sung', at: d.at, entryId: 'dose:${d.id}');
 
 /// Mọi `IntakeItem` của một ngày.
 List<IntakeItem> intakeItemsFor(Iterable<FoodEntry> foods, Iterable<DoseEntry> doses) => [

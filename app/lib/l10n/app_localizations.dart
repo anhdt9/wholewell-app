@@ -1555,10 +1555,28 @@ abstract class AppLocalizations {
   /// **' kcal'**
   String get kcalSuffix;
 
+  /// Khẩu phần: số gam của đạm, béo hoặc carb.
+  ///
+  /// In vi, this message translates to:
+  /// **'{grams} g'**
+  String previewGrams(String grams);
+
+  /// Khẩu phần: món nhập theo nhãn chưa nhập số này.
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa rõ'**
+  String get valueUnknown;
+
+  /// Khẩu phần, Sửa món: món chưa nhập năng lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Năng lượng: chưa rõ'**
+  String get previewEnergyUnknown;
+
   /// Khẩu phần: đạm, béo, carb.
   ///
   /// In vi, this message translates to:
-  /// **'Đạm {protein} g · Béo {fat} g · Carb {carb} g'**
+  /// **'Đạm {protein} · Béo {fat} · Carb {carb}'**
   String previewMacros(String protein, String fat, String carb);
 
   /// Xem trước khẩu phần: lượng chất xơ (đặc tả fiber).
@@ -3265,17 +3283,53 @@ abstract class AppLocalizations {
   /// **'phút'**
   String get workoutMinutesSuffix;
 
-  /// Thêm buổi tập: hoạt động đã chọn.
+  /// Thêm buổi tập: hoạt động đang chọn, calo rồi MET.
   ///
   /// In vi, this message translates to:
-  /// **'{name}: MET {met}, khoảng {kcal} kcal'**
-  String workoutSummary(String name, String met, int kcal);
+  /// **'{name}: khoảng {kcal} kcal, MET {met}'**
+  String workoutSummary(String name, int kcal, String met);
 
-  /// Thêm buổi tập: MET của hoạt động.
+  /// Thêm buổi tập: hoạt động đang chọn khi chưa tính được calo.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: MET {met}'**
+  String workoutSummaryMet(String name, String met);
+
+  /// Sửa buổi tập: calo rồi MET của hoạt động đang chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoảng {kcal} kcal, MET {met}'**
+  String workoutEnergy(int kcal, String met);
+
+  /// Sửa buổi tập: MET khi chưa tính được calo.
   ///
   /// In vi, this message translates to:
   /// **'MET {met}'**
   String workoutMet(String met);
+
+  /// Sửa buổi tập: dòng phụ của hoạt động đang chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động'**
+  String get workoutActivity;
+
+  /// Danh sách hoạt động: nhóm ghi gần đây.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gần đây'**
+  String get workoutRecent;
+
+  /// Danh sách hoạt động: nhóm còn lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động khác'**
+  String get workoutOthers;
+
+  /// Buổi tập: giờ bắt đầu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ'**
+  String get workoutTime;
 
   /// Hồ sơ: tuổi trống hoặc sai.
   ///
@@ -4297,6 +4351,18 @@ abstract class AppLocalizations {
   /// **'Tiêu hao khi tập'**
   String get todayWorkoutBurn;
 
+  /// Hôm nay, dưới vòng năng lượng: có món nhập theo nhãn chưa nhập năng lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gồm năng lượng của {count} món chưa nhập.'**
+  String todayMissingEnergy(int count);
+
+  /// Hôm nay, phần Năng lượng đến từ: không đánh giá tỷ lệ vì thiếu số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đánh giá tỷ lệ: {count} món chưa nhập đủ đạm, béo, carb.'**
+  String todayMacroNotRated(int count);
+
   /// Hôm nay: tiêu đề thanh chồng tỷ lệ năng lượng từ đạm, béo, carb.
   ///
   /// In vi, this message translates to:
@@ -4723,11 +4789,29 @@ abstract class AppLocalizations {
   /// **'Mức vận động'**
   String get bodyActivityLevel;
 
-  /// Hồ sơ cơ thể: gợi ý ô mức vận động.
+  /// Hồ sơ cơ thể: mô tả mức vận động thấp nhất.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn mức vận động'**
-  String get bodyActivityHint;
+  /// **'Dưới {minutes} phút vận động vừa mỗi ngày'**
+  String bodyActivityBelow(int minutes);
+
+  /// Hồ sơ cơ thể: mô tả mức vận động giữa.
+  ///
+  /// In vi, this message translates to:
+  /// **'{from}–{to} phút vận động vừa mỗi ngày'**
+  String bodyActivityRange(int from, int to);
+
+  /// Hồ sơ cơ thể: mô tả mức vận động cao nhất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {minutes} phút vận động vừa mỗi ngày'**
+  String bodyActivityFrom(int minutes);
+
+  /// Hồ sơ cơ thể: câu chung dưới bốn mức vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phút vận động mạnh tính gấp đôi. Đây là cách ước lượng của WholeWell.'**
+  String get bodyActivityNote;
 
   /// Hồ sơ cơ thể: chiều cao không hợp lệ.
   ///
@@ -4753,11 +4837,11 @@ abstract class AppLocalizations {
   /// **'Kiểm tra lại cân nặng.'**
   String get bodyWeightCheck;
 
-  /// Hồ sơ: mức vận động gợi ý từ buổi tập.
+  /// Hồ sơ: mức vận động gợi ý từ buổi tập 7 ngày tới hôm nay.
   ///
   /// In vi, this message translates to:
-  /// **'Gợi ý từ nhật ký 7 ngày qua: {level}'**
-  String bodySuggestedLevel(String level);
+  /// **'Gợi ý từ 7 ngày qua ({count} buổi, trung bình {minutes} phút vận động vừa mỗi ngày): {level}.'**
+  String bodySuggestedLevel(int count, int minutes, String level);
 
   /// Mức vận động.
   ///
@@ -4944,6 +5028,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chất này chưa có trong gói dữ liệu tham chiếu.'**
   String get reasonMissingNutrientInPack;
+
+  /// Lý do chưa đánh giá tỷ lệ: món nhập theo nhãn thiếu số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có món chưa nhập đủ đạm, béo, carb.'**
+  String get reasonIncompleteMacroData;
 
   /// Đơn vị đếm: viên nén.
   ///

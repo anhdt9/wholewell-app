@@ -242,8 +242,6 @@ extension TestJournal on AppBootstrap {
     return p == null ? null : DailyReportUseCase(pack).period7(p, await dayData());
   }
 
-  Future<ActivityLevel> suggestedLevel() async => suggestActivityLevel(pack, (await dayData()).workouts7);
-
   // ---- Đọc cài đặt ----
 
   Future<Profile?> profile() => journal.loadProfile();

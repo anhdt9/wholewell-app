@@ -97,7 +97,7 @@ void main() {
         label: 'Phở bò',
         source: IntakeSource.food,
         meal: MealSlot.lunch,
-        nutrients: {'energyKcal': 450, 'protein_g': 25, 'fat_g': 12, 'carb_g': 55},
+        nutrients: {'energyKcal': 450, 'protein': 25, 'fat': 12, 'carbohydrate': 55},
       ),
     );
 

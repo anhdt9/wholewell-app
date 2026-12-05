@@ -9,10 +9,11 @@ import 'package:journal_db/journal_db.dart';
 
 /// Tóm tắt dinh dưỡng xem trước cho màn chọn/sửa khẩu phần.
 class FoodPortionPreview {
-  final double kcal;
-  final double protein;
-  final double fat;
-  final double carb;
+  /// null (cũng như [protein], [fat], [carb]): món nhập theo nhãn chưa nhập số này, khác 0.
+  final double? kcal;
+  final double? protein;
+  final double? fat;
+  final double? carb;
 
   /// Chất xơ (g); 0 khi món không có số liệu.
   final double fiber;
@@ -149,6 +150,9 @@ class LabelFoodBuilder {
   static double? _getFiber(LabelFoodDraft d) => d.fiberG;
   static double? _getSodium(LabelFoodDraft d) => d.sodiumMg;
 
+  /// Số 0 người dùng gõ vào các ô này được giữ: 0 khác bỏ trống ("chưa rõ"), đặc tả audit-ux-2026-12-04, mục 3.
+  static const _keepZero = {'energyKcal', 'protein', 'fat', 'carbohydrate'};
+
   static IntakeSource sourceForLabelMicro(LabelMicroEntry m) {
     if (m.nutrientId == 'niacin' || m.nutrientId == 'vitE' || m.nutrientId == 'folicAcid') {
       return IntakeSource.fortified;
@@ -205,7 +209,7 @@ class LabelFoodBuilder {
 
     for (final (id, getter, unit) in _macroLabels) {
       final raw = getter(draft);
-      if (raw == null || raw <= 0) continue;
+      if (raw == null || raw < 0 || (raw == 0 && !_keepZero.contains(id))) continue;
       intakeLines.add(
         IntakeLine(
           nutrientId: id,
@@ -513,28 +517,22 @@ class LabelFoodBuilder {
     return out;
   }
 
-  static FoodPortionPreview previewFromLines(List<IntakeLine> lines, {required bool sugarKnown, double? totalSugar}) {
-    var kcal = 0.0;
-    var protein = 0.0;
-    var fat = 0.0;
-    var carb = 0.0;
-    var fiber = 0.0;
-    var addedSugar = 0.0;
-    for (final l in lines) {
-      kcal += l.amounts['energyKcal'] ?? 0;
-      protein += l.amounts['protein'] ?? 0;
-      fat += l.amounts['fat'] ?? 0;
-      carb += l.amounts['carbohydrate'] ?? 0;
-      fiber += l.amounts['fiber'] ?? 0;
-      addedSugar += l.amounts['addedSugar'] ?? 0;
-    }
+  /// [fromLabel]: món nhập theo nhãn, số không có dòng nào là "chưa rõ"; món thư viện coi là 0.
+  static FoodPortionPreview previewFromLines(
+    List<IntakeLine> lines, {
+    required bool sugarKnown,
+    double? totalSugar,
+    bool fromLabel = false,
+  }) {
+    double sum(String key) => lines.fold(0, (s, l) => s + (l.amounts[key] ?? 0));
+    double? known(String key) => fromLabel && !lines.any((l) => l.amounts.containsKey(key)) ? null : sum(key);
     return FoodPortionPreview(
-      kcal: kcal,
-      protein: protein,
-      fat: fat,
-      carb: carb,
-      fiber: fiber,
-      addedSugar: addedSugar,
+      kcal: known('energyKcal'),
+      protein: known('protein'),
+      fat: known('fat'),
+      carb: known('carbohydrate'),
+      fiber: sum('fiber'),
+      addedSugar: sum('addedSugar'),
       totalSugar: totalSugar,
       sugarKnown: sugarKnown,
     );
@@ -554,7 +552,7 @@ class LabelFoodBuilder {
         totalSugar = (totalSugar ?? 0) + cl.labelAmount * (qty / cus.labelBasisQty);
       }
     }
-    return previewFromLines(input.lines, sugarKnown: cus.addedSugarKnown, totalSugar: totalSugar);
+    return previewFromLines(input.lines, sugarKnown: cus.addedSugarKnown, totalSugar: totalSugar, fromLabel: true);
   }
 
   static FoodPortionPreview previewLibraryFood(
@@ -569,7 +567,8 @@ class LabelFoodBuilder {
     return previewFromLines(lines, sugarKnown: f.addedSugarKnown, totalSugar: totalSugar);
   }
 
-  static double previewEditEntryKcal(
+  /// Calo của món đã ghi với khẩu phần mới; null khi món nhập theo nhãn chưa nhập năng lượng.
+  static double? previewEditEntryKcal(
     FoodEntry entry, {
     required double qty,
     required String unitLabel,
@@ -582,6 +581,7 @@ class LabelFoodBuilder {
         return per100 * (grams / 100.0);
       }
     }
+    if (!entry.energyKnown) return null;
     final baseKcal = entry.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0));
     return baseKcal * (qty / entry.portionQty);
   }

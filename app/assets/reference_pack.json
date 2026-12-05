@@ -2364,6 +2364,7 @@
  },
  "palSuggestion": {
   "kind": "app_heuristic",
+  "minLoggedDays": 4,
   "moderateEquivalentMinPerDay": {
    "lowActive": 30,
    "active": 60,

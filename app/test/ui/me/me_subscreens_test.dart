@@ -7,7 +7,6 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
-import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
 import 'package:wholewell/ui/me/view_models/day_times_view_model.dart';
 import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dart';
@@ -29,11 +28,14 @@ const _profile = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 6
 final _drive = HealthConsentStatus('drive-1', DateTime(2026, 11, 1));
 final _notifications = HealthConsentStatus('notif-1', DateTime(2026, 11, 1));
 
-ProfileViewModel _profileVm(FakeSettingsRepository settings, FakeOnboardingRepository onboarding) {
+ProfileViewModel _profileVm(
+  FakeSettingsRepository settings,
+  FakeOnboardingRepository onboarding, {
+  FakeJournalDayRepository? journalDay,
+}) {
   final vm = ProfileViewModel(
     settings: settings,
-    journalDay: FakeJournalDayRepository(),
-    viewedDay: InMemoryViewedDayRepository(initialDay: DateTime(2026, 11, 30)),
+    journalDay: journalDay ?? FakeJournalDayRepository(),
     onboarding: onboarding,
     pack: testPack,
   );
@@ -97,7 +99,7 @@ void main() {
     final settings = FakeSettingsRepository(const SettingsData(profile: _profile, ageBumpedNotice: 31));
     final vm = _profileVm(settings, FakeOnboardingRepository());
     expect((vm.loaded, vm.profile, vm.caution, vm.driveEnabled), (true, _profile, false, false));
-    expect(vm.suggestedLevel, isNull, reason: 'ngày đang xem chưa có buổi tập');
+    expect(vm.suggestion, isNull, reason: 'chưa có nhật ký');
 
     final min = testPack.minProfileAge;
     expect(vm.ageIssue(''), ProfileAgeIssue.invalid);

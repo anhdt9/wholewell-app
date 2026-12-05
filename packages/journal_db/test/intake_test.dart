@@ -9,13 +9,13 @@ final _pack = ReferencePack.fromJsonString(File('../health_engine/assets/referen
 
 const _adult = Profile(ageYears: 35, sex: Sex.female, heightCm: 160, weightKg: 55);
 
-FoodEntry _food(int id, Meal meal, List<IntakeLine> lines, {bool addedSugarKnown = true}) => FoodEntry(
+FoodEntry _food(int id, Meal meal, List<IntakeLine> lines, {bool addedSugarKnown = true, String? foodRef}) => FoodEntry(
   id: id,
   at: DateTime(2026, 11, 24, 12),
   day: '2026-11-24',
   meal: meal,
   name: 'Món $id',
-  foodRef: null,
+  foodRef: foodRef,
   portionUnit: 'bát',
   portionQty: 1,
   labelBasisQty: null,
@@ -46,6 +46,68 @@ void main() {
     final items = intakeItemsOfFood(f);
     expect(items.length, 1);
     expect(sugarCheck(_pack, items).unknownSugarFoods, ['Món 9']);
+  });
+
+  group('món nhập theo nhãn thiếu số (đặc tả audit-ux-2026-12-04, mục 3)', () {
+    IntakeLine l(String key, double v, {IntakeSource source = IntakeSource.food}) =>
+        IntakeLine(nutrientId: key, source: source, amounts: {key: v});
+
+    test('đủ năng lượng, đạm, béo, carb (kể cả số 0) thì coi là đủ', () {
+      for (final ref in [null, 'custom:3']) {
+        final f = _food(1, Meal.lunch, [
+          l('energyKcal', 100),
+          l('protein', 5),
+          l('fat', 2),
+          l('carbohydrate', 0),
+        ], foodRef: ref);
+        expect((f.energyKnown, f.macrosKnown), (true, true), reason: '$ref');
+        expect(intakeItemsOfFood(f).every((i) => i.energyKnown && i.macrosKnown), isTrue);
+      }
+    });
+
+    test('thiếu béo, carb: có năng lượng nhưng chưa đủ đạm, béo, carb; mọi nguồn của món cùng cờ', () {
+      final f = _food(2, Meal.lunch, [
+        l('energyKcal', 120),
+        l('protein', 6),
+        l('vitD', 2, source: IntakeSource.fortified),
+      ]);
+      final items = intakeItemsOfFood(f);
+      expect(items, hasLength(2));
+      expect(items.map((i) => (i.energyKnown, i.macrosKnown)).toSet(), {(true, false)});
+    });
+
+    test('món chỉ có canxi: thiếu cả năng lượng và đạm, béo, carb', () {
+      final f = _food(3, Meal.snack, [l('calcium', 300)], foodRef: 'custom:7');
+      expect(intakeItemsOfFood(f).map((i) => (i.energyKnown, i.macrosKnown)), [(false, false)]);
+    });
+
+    test('món thư viện và công thức coi là đủ số liệu', () {
+      for (final ref in ['usda:1', 'recipe:pho-bo']) {
+        final f = _food(4, Meal.lunch, [l('protein', 20)], foodRef: ref);
+        expect(intakeItemsOfFood(f).map((i) => (i.energyKnown, i.macrosKnown)), [(true, true)], reason: ref);
+      }
+    });
+
+    test('món nhãn không có dòng nào vẫn được đếm là thiếu', () {
+      final items = intakeItemsOfFood(_food(5, Meal.lunch, const [], addedSugarKnown: false));
+      expect(items.map((i) => (i.energyKnown, i.macrosKnown, i.addedSugarKnown)), [(false, false, false)]);
+    });
+
+    test('lần uống bổ sung luôn đủ', () {
+      final d = DoseEntry(
+        id: 1,
+        at: DateTime(2026, 11, 24, 8),
+        day: '2026-11-24',
+        productId: null,
+        name: 'Kẽm',
+        kind: DoseKind.oneOff,
+        servings: 1,
+        packVersion: 'p',
+        lines: [l('zinc', 15, source: IntakeSource.supplement)],
+        deductions: const [],
+      );
+      expect(intakeItemsOfDose(d).map((i) => (i.energyKnown, i.macrosKnown)), [(true, true)]);
+    });
   });
 
   test('mealSlotOf chuyển đúng bữa ăn', () {

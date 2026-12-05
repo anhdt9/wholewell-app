@@ -824,6 +824,13 @@ class _EnergyAndMacroCard extends StatelessWidget {
             );
           },
         ),
+        if (r.foodsMissingEnergy > 0) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.todayMissingEnergy(r.foodsMissingEnergy),
+            style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ],
         const Divider(height: AppSpacing.xl),
       ],
       Text(l10n.todayMacroHeader, style: t.titleMedium),
@@ -833,6 +840,9 @@ class _EnergyAndMacroCard extends StatelessWidget {
           isToday ? l10n.todayNoFood : l10n.todayNoFoodDay,
           style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
         )
+      // Có món chưa nhập đủ số: không đánh giá tỷ lệ, chỉ nói lý do (đặc tả audit-ux-2026-12-04, mục 3).
+      else if (r.macroRatioNotComputed != null)
+        Text(l10n.todayMacroNotRated(r.foodsMissingMacros), style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
       else
         _MacroShareSection(macros: r.macros),
     ],
@@ -862,6 +872,7 @@ class _StatLine extends StatelessWidget {
 }
 
 /// Thanh chồng "Năng lượng đến từ" và mỗi nhóm một dòng so với khoảng (đặc tả today-warnings-and-energy, mục 4).
+/// Chỉ dựng khi tỷ lệ được đánh giá (`DailyReport.macroRatioNotComputed` là null), nên phần trăm luôn có.
 class _MacroShareSection extends StatelessWidget {
   final List<MacroShare> macros;
   const _MacroShareSection({required this.macros});
@@ -883,7 +894,7 @@ class _MacroShareSection extends StatelessWidget {
       'carbohydrate' => (ww.macroCarb, BarPattern.dots),
       _ => (cs.primary, BarPattern.solid),
     };
-    int pctOf(String id) => macros.where((m) => m.macro == id).firstOrNull?.percentEnergy.round() ?? 0;
+    int pctOf(String id) => macros.where((m) => m.macro == id).firstOrNull?.percentEnergy?.round() ?? 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -891,7 +902,7 @@ class _MacroShareSection extends StatelessWidget {
         MacroShareBar(
           segments: [
             for (final m in sorted)
-              ShareSegment(fraction: m.percentEnergy / 100, color: style(m.macro).$1, pattern: style(m.macro).$2),
+              ShareSegment(fraction: m.percentEnergy! / 100, color: style(m.macro).$1, pattern: style(m.macro).$2),
           ],
           semanticsLabel: l10n.todayMacroBarSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate')),
         ),
@@ -918,10 +929,10 @@ class _MacroTable extends StatelessWidget {
 
     String semantics(MacroShare s) => l10n.todayMacroSemantics(
       l10n.macroName(s.macro),
-      l10n.todayPercent(s.percentEnergy.round()),
+      l10n.todayPercent(s.percentEnergy!.round()),
       s.amdr.min.round(),
       s.amdr.max.round(),
-      _statusText(l10n, s.status),
+      _statusText(l10n, s.status!),
     );
     Widget nameCell(MacroShare s) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -932,7 +943,7 @@ class _MacroTable extends StatelessWidget {
       ],
     );
     Widget pctCell(MacroShare s) => Text(
-      l10n.todayPercent(s.percentEnergy.round()),
+      l10n.todayPercent(s.percentEnergy!.round()),
       textAlign: TextAlign.right,
       style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
     );
@@ -962,7 +973,7 @@ class _MacroTable extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text('${l10n.todayMacroRangeLong(s.amdr.min.round(), s.amdr.max.round())} · ', style: grey),
-                          _MacroStatus(status: s.status),
+                          _MacroStatus(status: s.status!),
                         ],
                       ),
                     ],
@@ -1020,7 +1031,7 @@ class _MacroTable extends StatelessWidget {
                   ),
                   Padding(
                     padding: gap,
-                    child: _MacroStatus(status: s.status),
+                    child: _MacroStatus(status: s.status!),
                   ),
                 ],
               ),

@@ -400,7 +400,9 @@ PAG = {"source": "pag_2", "moderateMinMet": 3.0, "vigorousMinMet": 6.0,
 
 # Gợi ý mức vận động cho EER từ nhật ký (heuristic của app, KHÔNG phải chuẩn):
 # phút tương đương vừa mỗi ngày (phút mạnh tính gấp đôi, như PAG) trung bình 7 ngày.
+# Chỉ gợi ý khi ít nhất minLoggedDays trong 7 ngày có mục nhật ký và có buổi tập (chốt 04/12/2026).
 PAL_SUGGESTION = {"kind": "app_heuristic",
+                  "minLoggedDays": 4,
                   "moderateEquivalentMinPerDay": {"lowActive": 30, "active": 60, "veryActive": 120},
                   "note": "Chỉ là gợi ý; người dùng tự xác nhận mức vận động"}
 

@@ -82,7 +82,8 @@ class EditFoodViewModel extends ChangeNotifier {
   /// Đang bật "Ẩn số calo".
   bool get hideCalories => _settings.value.hideCalories ?? false;
 
-  double get currentKcal =>
+  /// null: món chưa nhập năng lượng.
+  double? get currentKcal =>
       LabelFoodBuilder.previewEditEntryKcal(entry, qty: _qty, unitLabel: _unitLabel, libraryDetail: _libraryDetail);
 
   Future<void> _loadLibrary(String ref) async {

@@ -185,6 +185,7 @@ Widget _onboarding(Widget Function(OnboardingViewModel vm) screen, {bool upgrade
     onboarding: context.read<OnboardingRepository>(),
     backup: context.read<BackupRepository>(),
     settings: context.read<SettingsRepository>(),
+    pack: context.read<ReferencePack>(),
     upgrade: upgrade,
   ),
   builder: (context, _) => screen(context.read<OnboardingViewModel>()),
@@ -430,7 +431,6 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               create: (context) => ProfileViewModel(
                 settings: context.read<SettingsRepository>(),
                 journalDay: context.read<JournalDayRepository>(),
-                viewedDay: context.read<ViewedDayRepository>(),
                 onboarding: context.read<OnboardingRepository>(),
                 pack: context.read<ReferencePack>(),
               ),

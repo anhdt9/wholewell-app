@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:clock/clock.dart';
-import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -131,7 +130,11 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'Chiều cao'), '110');
       await tester.pumpAndSettle();
       expect(find.text('Kiểm tra lại chiều cao.'), findsOneWidget);
-      await pickFromDropdown(tester, find.byType(DsDropdown<ActivityLevel>), 'Vận động nhẹ');
+      final lowActive = find.widgetWithText(RadioListTile<ActivityLevel>, 'Vận động nhẹ');
+      await tester.ensureVisible(lowActive);
+      await tester.pumpAndSettle();
+      await tester.tap(lowActive);
+      await tester.pumpAndSettle();
       await tester.runAsync(() async {
         await tester.tap(find.text('Xong'));
         await _until(() async => await state2.journalDb.journal!.loadOnboardingStep() == OnboardingStep.done);
