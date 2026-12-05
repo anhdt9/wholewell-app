@@ -752,7 +752,13 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Trình đọc màn hình: chuông đọc tổng số chất vượt, số lưu ý lịch và số mục chưa đọc ("đã đọc hết").
     - Lưu ý lịch ở màn Sản phẩm và Đặt/Sửa lịch: mỗi quy tắc một thẻ, ghi sản phẩm và giờ liên quan (trước đây lặp câu).
     - Sửa hoặc xóa lịch đã đánh dấu hôm nay (trước đây trông như không có tác dụng): báo "Lịch mới áp dụng từ ngày mai." hoặc "Lịch kết thúc từ ngày mai."; mục Lịch ghi lịch cũ "Còn đến hết hôm nay" (không mở sửa), lịch mới "Từ ngày mai". Cảnh báo và lưu ý trước khi lưu xét từ ngày áp dụng (bắt đầu hôm nay thì cả ngày mai), nên sửa lịch chờ áp dụng không bị cộng trùng.
-    - Ngày 05/12/2026: app 684 test đạt, 7 bỏ qua; `journal_db` 148 đạt; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
+    - Ngày 05/12/2026: app 684 test đạt, 7 bỏ qua; `journal_db` 148 đạt; `flutter analyze` và định dạng sạch.
+    - Đã cài lên S24 sáng 05/12 (bản prod từ `main` aeda6b7, `adb install -r --user 0`, giữ dữ liệu, tệp trên máy trùng sha256).
+
+110. **Ghi nước: ba mức chọn nhanh 100/150/200 ml** (chủ dự án yêu cầu 05/12/2026; nhánh `fix/ghi-nuoc-ba-muc`; đổi nhỏ, ghi vào [thiết kế](design/ui-dong-bo.md)):
+    - Trước là 150/250/500 ml; 500 ml nhiều hơn một lần uống thường gặp. Bốn mức 100/150/200/250 ml chỉ vừa một hàng khi máy rộng khoảng 411 dp (S24); ở 320–384 dp ô thứ tư xuống dòng, nên dùng ba mức.
+    - Chưa ghi lần nào thì chọn sẵn 200 ml (trước 250 ml). Thêm test đo ba ô một hàng ở 320 dp bằng font của app.
+    - Ngày 05/12/2026: app 685 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
 
 ## Để sau MVP (giai đoạn 2)
 

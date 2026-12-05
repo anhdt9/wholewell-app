@@ -45,7 +45,7 @@ flowchart TD
 
 - **Đếm chạm cho thao tác chính:**
   - Ghi nhanh lượng nước quen dùng trên `Hôm nay`: `1` chạm `[+{lastWaterMl} ml]` → xong (**1 lần chạm**).
-  - Ghi lượng nước tùy chọn từ `Hôm nay`: `1` (chạm thẻ `Nước`) → `2` (chọn `150/250/500 ml` hoặc nhập) → `3` (`Lưu`) → xong (**3 lần chạm**).
+  - Ghi lượng nước tùy chọn từ `Hôm nay`: `1` (chạm thẻ `Nước`) → `2` (chọn `100/150/200 ml` hoặc nhập) → `3` (`Lưu`) → xong (**3 lần chạm**).
   - Sửa hoặc xóa một lần uống nước trong `Nhật ký`: chạm dòng lần uống ở nhóm `Nước` → sửa ml/giờ hoặc chạm `Xóa khỏi nhật ký` (xác nhận).
 
 ---
@@ -62,7 +62,7 @@ flowchart TD
 | **Hiển thị calo (`4/4`)** | Chọn hiện hoặc ẩn số calo (không chọn sẵn) | `Hồ sơ cơ thể`; mở app khi `onboarding_step = calorie_display` | `Hôm nay` |
 | **Hôm nay** | Bổ sung `SafetyNote` thận trọng, nhắc tuổi tự cập nhật, thẻ `Nước` 1 chạm, nút `[+ Ghi]` mở `Bảng Ghi` | Mở app khi `ready`; thanh dưới | `Bảng Ghi`, `Ghi nước`, `Hồ sơ` (từ dòng `Sửa`) |
 | **Bảng Ghi (`LogSheet`)** | Chọn nhanh `Món ăn`, `Bổ sung`, `Nước`, `Buổi tập` cho ngày đang xem | Nút `[+ Ghi]` trên `Hôm nay` và `Nhật ký` | `Ghi món`, `Ghi bổ sung`, `Ghi nước`, `Ghi buổi tập` |
-| **Ghi nước / Sửa lần uống nước** | Ghi mới một lần uống (`150/250/500 ml` hoặc số khác, đổi giờ) hoặc sửa/xóa lần đã ghi | Thẻ `Nước` (`Hôm nay`); `Bảng Ghi`; chạm lần uống trong `Nhật ký` | Màn trước kèm `UndoSnack` (khi thêm mới) hoặc `Nhật ký` |
+| **Ghi nước / Sửa lần uống nước** | Ghi mới một lần uống (`100/150/200 ml` hoặc số khác, đổi giờ) hoặc sửa/xóa lần đã ghi | Thẻ `Nước` (`Hôm nay`); `Bảng Ghi`; chạm lần uống trong `Nhật ký` | Màn trước kèm `UndoSnack` (khi thêm mới) hoặc `Nhật ký` |
 | **Nhật ký** | Bổ sung lọc `Nước`, hiển thị dòng tổng + từng lần uống để chạm sửa/xóa | Thanh dưới | `Sửa lần uống nước`, `Bảng Ghi` |
 | **Tôi** | Điều hướng `Hồ sơ`, `Hiển thị`, `Xóa toàn bộ dữ liệu` | Thanh dưới | `Hồ sơ`, `Hiển thị`, hộp thoại `Xóa toàn bộ dữ liệu` |
 | **Hồ sơ (từ `Tôi`)** | Sửa tuổi (`≥ 18`), thông số cơ thể, câu Có/Không chế độ thận trọng, thẻ nhắc thai kỳ | `Tôi → Hồ sơ`; dòng `Sửa` ở thông báo tuổi trên `Hôm nay` | `Tôi` / `Hôm nay` (cập nhật ngay cờ thận trọng và chỉ số); `Xóa toàn bộ dữ liệu` |
@@ -215,7 +215,7 @@ Khung ~360 dp, tuân thủ `StepScaffold` cho các bước `1/4`–`4/4` (nút c
 │ (Ngày cũ: Đang ghi cho 24/11)│  │ [Buổi tập]                   │
 │                              │  ├──────────────────────────────┤
 │ Chọn nhanh                   │  │ ...                          │
-│ [150 ml] [250 ml✓] [500 ml]  │  │ Nước         1.250 ml (5 lần)│
+│ [100 ml] [150 ml] [200 ml✓]  │  │ Nước         1.250 ml (5 lần)│
 │                              │  │  💧 250 ml            14:05  │
 │ Số khác   [        ] ml      │  │  💧 500 ml            12:15  │
 │ Giờ       [ 14:05  ]         │  │  ...                         │
@@ -227,7 +227,7 @@ Khung ~360 dp, tuân thủ `StepScaffold` cho các bước `1/4`–`4/4` (nút c
 │ ←  Sửa lần uống nước         │
 ├──────────────────────────────┤
 │ Chọn nhanh                   │
-│ [150 ml] [250 ml✓] [500 ml]  │
+│ [100 ml] [150 ml] [200 ml✓]  │
 │ Số khác   [        ] ml      │
 │ Giờ       [ 14:05  ]         │
 │                              │
@@ -238,7 +238,7 @@ Khung ~360 dp, tuân thủ `StepScaffold` cho các bước `1/4`–`4/4` (nút c
 
 - **Ghi nước & Sửa lần uống nước:**
   - Hàng `Giờ  [ 14:05 ]` nằm trong thân màn (dạng `ListTile` / hàng chạm cao `≥ 48 dp` giống `Sửa mục` của món ăn, có nhãn đọc rõ cho trình đọc màn hình) để chạm đổi giờ trong ngày đang xem.
-  - Ba nút chọn nhanh (`Wrap` tự xuống dòng ở cỡ chữ lớn): mặc định chọn nút khớp `lastWaterMl` (nếu nằm trong `{150, 250, 500}`) hoặc điền vào `Số khác` nếu `lastWaterMl` là số khác; chưa ghi lần nào thì mặc định chọn `250 ml`. Gõ vào `Số khác` sẽ bỏ chọn 3 nút nhanh; chạm nút nhanh sẽ xóa ô `Số khác`.
+  - Ba nút chọn nhanh `100/150/200 ml` (đổi 05/12/2026; `Wrap` tự xuống dòng ở cỡ chữ lớn): mặc định chọn nút khớp `lastWaterMl` (nếu nằm trong `{100, 150, 200}`) hoặc điền vào `Số khác` nếu `lastWaterMl` là số khác; chưa ghi lần nào thì mặc định chọn `200 ml`. Gõ vào `Số khác` sẽ bỏ chọn 3 nút nhanh; chạm nút nhanh sẽ xóa ô `Số khác`.
   - Lưu thành công khi thêm mới: đóng màn, cập nhật `lastWaterMl`, hiện `UndoSnack` `"Đã ghi {ml} ml nước · Hoàn tác"`.
 - **Nhật ký:** Thanh lọc cuộn ngang / `Wrap` gồm `Tất cả`, `Món ăn`, `Bổ sung`, `Nước`, `Buổi tập`. Mục `Nước` hiển thị tiêu đề `"Nước  {tổng ml} ({n} lần)"` và liệt kê các lần uống trong ngày (`EntryTile` không có kcal), chạm từng lần mở `Sửa lần uống nước`.
 - **Sửa lần uống nước:** Tái sử dụng cùng widget nhập của `Ghi nước`, thêm nút `Xóa khỏi nhật ký` (màu `error`) mở hộp thoại `"Xóa lần uống {ml} ml khỏi nhật ký?"` `[Hủy]` `[Xóa]`.
@@ -301,7 +301,7 @@ Khung ~360 dp, tuân thủ `StepScaffold` cho các bước `1/4`–`4/4` (nút c
 | **Hồ sơ cơ thể (`3/4`) / Hồ sơ (`Tôi`)** | `3/4`: chưa chọn giới tính/mức vận động, nút tắt | Vòng xoay khi đang lưu | Trống, không phải số, `<= 0` hoặc `> 300`: chặn lưu (`"Nhập chiều cao hợp lệ (1–300 cm)."` / `"Nhập cân nặng hợp lệ (1–300 kg)."`). Ngoài khoảng hợp lý (cao `< 120` hoặc `> 220`; nặng `< 30` hoặc `> 250`, trong `1–300`): nhắc trung tính `"Kiểm tra lại chiều cao."` / `"Kiểm tra lại cân nặng."` (vẫn cho lưu). Tuổi `< 18` hoặc `> 120` ở `Hồ sơ`: chặn lưu (`"WholeWell hiện chỉ hỗ trợ từ 18 tuổi."` / `"Nhập tuổi từ 18 đến 120."`) | – |
 | **Hiển thị calo (`4/4`)** | Chưa chọn sẵn phương án; nút `[Xong]` tắt | Vòng xoay khi lưu | `"Chưa lưu được. Thử lại"` | – |
 | **Hôm nay (Nước / Thận trọng / Tuổi)** | Thẻ Nước: `"Chưa ghi nước hôm nay"` + `[+250 ml]` | Khung tải cùng `TodayScreen` | `"Chưa lưu được. Thử lại"` khi chạm `+ml` thất bại | `SafetyNote` thận trọng đầu màn (khi `caution == true`); tuyệt đối **không** có cảnh báo thiếu nước |
-| **Ghi nước / Sửa nước** | Mặc định chọn mức gần nhất (`250 ml` nếu chưa có) | Khóa nút `[Lưu]` khi đang ghi | `ml <= 0` hoặc `ml > 5000`: `"Nhập lượng nước từ 1 đến 5.000 ml."`; lỗi ghi: `"Chưa lưu được. Thử lại"` | – |
+| **Ghi nước / Sửa nước** | Mặc định chọn mức gần nhất (`200 ml` nếu chưa có) | Khóa nút `[Lưu]` khi đang ghi | `ml <= 0` hoặc `ml > 5000`: `"Nhập lượng nước từ 1 đến 5.000 ml."`; lỗi ghi: `"Chưa lưu được. Thử lại"` | – |
 | **Nhật ký (Nước)** | Lọc riêng `Nước` khi trống: `"Chưa ghi nước trong ngày này."` | – | `"Chưa lưu được. Thử lại"` khi xóa/sửa lỗi | – |
 | **Xóa toàn bộ dữ liệu** | Ô xác nhận trống, nút xóa tắt | Vòng xoay khi xóa khóa và tệp | Khác `"XÓA"`: nút xóa vẫn tắt | Hộp thoại nhấn mạnh xóa vĩnh viễn trên máy |
 
@@ -320,7 +320,7 @@ Khung ~360 dp, tuân thủ `StepScaffold` cho các bước `1/4`–`4/4` (nút c
 | **Hiển thị calo / Hiển thị** | `Bạn muốn thấy số calo không?` · `Hiện số calo` · `Ẩn số calo` · `App vẫn tính, chỉ không hiện con số.` · `Đổi ở Tôi → Hiển thị.` · `Xong` |
 | **Chế độ thận trọng (`CautionLabels`)** | Dòng nhắc: `Các mức trong app dành cho người khỏe mạnh. Với tình trạng của bạn, mức phù hợp có thể khác; hãy hỏi bác sĩ.` · Đổi từ thường → thận trọng: `Mục tiêu calo` → `Mức calo tham chiếu`; `Mục tiêu là mức giữ cân, đã tính mức vận động trong hồ sơ.` → `Mức calo tham chiếu là mức giữ cân, đã tính mức vận động trong hồ sơ.`; `{x}% mức khuyến nghị` → `{x}% mức tham chiếu`; `mức khuyến nghị {g}` → `mức tham chiếu {g}`; `So với khoảng khuyến nghị (% năng lượng)` → `So với khoảng tham chiếu (% năng lượng)`; `% so với mức khuyến nghị hằng ngày. "ước tính" là chất chưa có mức khuyến nghị chính thức.` → `% so với mức tham chiếu hằng ngày. "ước tính" là chất chưa có mức tham chiếu chính thức.`; `Chưa có mục tiêu calo cho người 18 tuổi.` → `Chưa có mức calo tham chiếu cho người 18 tuổi.` · Giữ nguyên: `ước tính`, `mức ước tính`, `Chưa đủ dữ liệu để đặt mức khuyến nghị chính thức; đây là mức ước tính.` |
 | **Hồ sơ tự cập nhật** | `Tuổi trong hồ sơ đã được cập nhật thành {n}.` · `Sửa` |
-| **Nước uống** | `Nước` · `Chưa ghi nước hôm nay` · `Đã uống {ml} ml` · `+{ml} ml` · `Ghi nước` · `Sửa lần uống nước` · `Giờ` · `Chọn nhanh` · `150 ml` · `250 ml` · `500 ml` · `Số khác` · `Đã ghi {ml} ml nước` · `Hoàn tác` · `Nước  {tổng} ml ({n} lần)` · `Chưa ghi nước trong ngày này.` · `Xóa lần uống {ml} ml khỏi nhật ký?` |
+| **Nước uống** | `Nước` · `Chưa ghi nước hôm nay` · `Đã uống {ml} ml` · `+{ml} ml` · `Ghi nước` · `Sửa lần uống nước` · `Giờ` · `Chọn nhanh` · `100 ml` · `150 ml` · `200 ml` · `Số khác` · `Đã ghi {ml} ml nước` · `Hoàn tác` · `Nước  {tổng} ml ({n} lần)` · `Chưa ghi nước trong ngày này.` · `Xóa lần uống {ml} ml khỏi nhật ký?` |
 | **Xóa toàn bộ** | `Xóa toàn bộ dữ liệu?` · `Mọi dữ liệu trên máy này sẽ bị xóa và không lấy lại được.` · `Gõ XÓA để xác nhận.` · `Xóa toàn bộ` |
 
 *(Không dùng ở đâu: "bạn bị thiếu", "nên uống", "nên ăn thêm", "nên giảm", "tốt", "xấu", "tuyệt vời", "chuỗi ngày", "đốt", "được ăn thêm", "điều trị", "ngừng uống".)*

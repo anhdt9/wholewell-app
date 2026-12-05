@@ -37,8 +37,8 @@ class WaterLogViewModel extends ChangeNotifier {
   /// Lần uống đang sửa; null khi ghi mới.
   final WaterRecord? editing;
 
-  /// Lượng chọn nhanh (ml).
-  static const presets = [150.0, 250.0, 500.0];
+  /// Lượng chọn nhanh (ml), theo một lần uống. Ba ô để vừa một hàng cả trên máy hẹp 320 dp.
+  static const presets = [100.0, 150.0, 200.0];
 
   /// Ghi (kết quả là mã lần mới, để hoàn tác) hoặc sửa (kết quả null) với lượng ml và giờ.
   late final Command1<int?, ({double ml, DateTime at})> save;
@@ -47,7 +47,7 @@ class WaterLogViewModel extends ChangeNotifier {
   late final Command0<UndoableDelete?> delete;
 
   CacheHandle<double?>? _last;
-  double _initialMl = 250;
+  double _initialMl = 200;
   bool _loaded = false;
 
   bool get isEditing => editing != null;
@@ -55,7 +55,7 @@ class WaterLogViewModel extends ChangeNotifier {
   /// Đã đọc lượng của lần ghi gần nhất.
   bool get loaded => _loaded;
 
-  /// Lượng điền sẵn: lần đang sửa, hoặc lần ghi gần nhất (chưa có thì 250 ml).
+  /// Lượng điền sẵn: lần đang sửa, hoặc lần ghi gần nhất (chưa có thì 200 ml).
   double get initialMl => _initialMl;
 
   DateTime get viewedDay => _viewedDay.day;
@@ -84,7 +84,7 @@ class WaterLogViewModel extends ChangeNotifier {
     if (_loaded) notifyListeners();
   }
 
-  /// Lấy lượng lần gần nhất khi đã đọc xong; chưa ghi lần nào hay đọc lỗi thì giữ 250 ml. Chỉ lấy một lần: ô nhập
+  /// Lấy lượng lần gần nhất khi đã đọc xong; chưa ghi lần nào hay đọc lỗi thì giữ 200 ml. Chỉ lấy một lần: ô nhập
   /// không tự đổi khi người dùng đang gõ.
   void _takeLast() {
     final last = _last!;
