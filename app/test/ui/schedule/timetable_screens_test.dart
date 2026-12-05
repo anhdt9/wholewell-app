@@ -3,12 +3,14 @@
 // test/planner_timetable_test.dart.
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:health_engine/health_engine.dart' show ActivityLevel, Profile, Sex;
+import 'package:health_engine/health_engine.dart' show ActivityLevel, Profile, Sex, UlFlag, UlFlagKind, UlScope;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/common/ul_warning_sheet.dart';
 import 'package:wholewell/ui/schedule/view_models/timetable_view_model.dart';
+import 'package:wholewell/ui/schedule/widgets/edit_schedule_screen.dart';
 import 'package:wholewell/ui/schedule/widgets/timetable_screen.dart';
 import 'package:wholewell/ui/supplements/view_models/product_detail_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/supplements_view_model.dart';
@@ -548,6 +550,98 @@ void main() {
 
       await openTab(tester, _Fakes());
       expect(find.text('Chưa có lịch. Lập giờ uống cho cả ngày.'), findsOneWidget);
+    });
+  });
+
+  group('lịch theo thứ và không giờ (đặc tả planner, đợt 3)', () {
+    Schedule weekly(int id, Product p, int time, int mask, {String? to}) =>
+        Schedule(id, p.id, time, 1, '2026-11-01', to, weekdays: mask);
+    Schedule anytime(int id, Product p, {int mask = 127, bool remind = false, int time = 1200}) =>
+        Schedule(id, p.id, time, 1, '2026-11-01', null, weekdays: mask, anytime: true, remind: remind);
+
+    testWidgets('Thời gian biểu: nhóm Theo thứ và Không giờ cố định, chạm một dòng mở Sửa lịch của lịch đó', (
+      tester,
+    ) async {
+      await _openTimetable(
+        tester,
+        _Fakes(
+          schedules: [
+            _s(1, _a, 480),
+            weekly(2, _b, 420, 1 | 4 | 16, to: '2027-01-01'),
+            anytime(3, _c, remind: true),
+          ],
+        ),
+      );
+      expect(find.text('Mỗi ngày'), findsOneWidget);
+      expect(find.text('Theo thứ'), findsOneWidget);
+      expect(find.text('Không giờ cố định'), findsOneWidget);
+      expect(find.text('07:00 · Thứ 2, 4, 6'), findsOneWidget);
+      expect(find.text('Trong ngày · Mỗi ngày'), findsOneWidget);
+      expect(find.textContaining('Đến hết '), findsOneWidget);
+      expect(find.text('Nhắc lúc 20:00 nếu chưa uống'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm B · 1 viên'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EditScheduleScreen), findsOneWidget);
+      expect(find.text('Sửa lịch'), findsWidgets);
+      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'T2')).selected, isTrue);
+      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'T3')).selected, isFalse);
+    });
+
+    testWidgets('Chi tiết sản phẩm: dòng lịch ghi kiểu lặp; Sửa thành phần nằm trong Quản lý (mục 118A)', (
+      tester,
+    ) async {
+      usePhoneViewport(tester, size: const Size(400, 2400));
+      final f = _Fakes(
+        schedules: [
+          _s(1, _a, 420),
+          weekly(2, _a, 480, 1 | 4 | 16, to: '2027-01-01'),
+          anytime(3, _a, mask: 2 | 8, remind: true),
+        ],
+      );
+      await pumpScreen(tester, ProductDetailScreen(viewModel: f.detail(_a)));
+      expect(find.text('Mỗi ngày 1 viên lúc 07:00'), findsOneWidget);
+      expect(find.text('Thứ 2, 4, 6: 1 viên lúc 08:00'), findsOneWidget);
+      expect(find.text('Thứ 3, 5: 1 viên, không giờ cố định'), findsOneWidget);
+      expect(find.textContaining('Đến hết '), findsOneWidget);
+      expect(find.text('Nhắc lúc 20:00 nếu chưa uống'), findsOneWidget);
+
+      double top(String text) => tester.getTopLeft(find.text(text).first).dy;
+      expect(top('Sửa thành phần'), greaterThan(top('Quản lý')), reason: 'nằm trong mục Quản lý');
+      expect(top('Sửa thành phần'), greaterThan(top('Thêm lịch')));
+      expect(top('Sửa thành phần'), lessThan(top('Lưu trữ sản phẩm')));
+      expect(top('Sửa thành phần'), greaterThan(top('Sửa thông tin sản phẩm')));
+    });
+
+    testWidgets('thẻ ở tab Bổ sung kể giờ hằng ngày, giờ theo thứ và Trong ngày', (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 1200));
+      final f = _Fakes(schedules: [_s(1, _a, 480), weekly(2, _b, 420, 2), anytime(3, _c)]);
+      await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: f.tab())));
+      expect(find.text('07:00 · 08:00 · Trong ngày'), findsOneWidget);
+    });
+
+    testWidgets('bảng vượt giới hạn ghi các thứ bị vượt, không ghi khi vượt cả tuần', (tester) async {
+      const flag = UlFlag('zinc', UlFlagKind.daily, 45, 40, UlScope.supplement);
+      await pumpScreen(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showUlWarningSheet(
+                context,
+                flags: const [flag],
+                flagDays: const {'zinc': 1 | 4},
+                pack: testPack,
+                caution: false,
+              ),
+              child: const Text('Mở'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Mở'));
+      await tester.pumpAndSettle();
+      expect(find.text('Vào: thứ 2, 4'), findsOneWidget);
     });
   });
 }
