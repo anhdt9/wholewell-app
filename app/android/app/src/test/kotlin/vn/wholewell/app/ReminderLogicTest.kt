@@ -197,4 +197,67 @@ class ReminderLogicTest {
         val late = Calendar.getInstance(tz).apply { set(2026, Calendar.DECEMBER, 2, 23, 59, 0) }.timeInMillis
         assertEquals("2026-12-02", ReminderLogic.dayKey(late, tz))
     }
+
+    // Nhắc sau 30 phút (đặc tả planner, đợt 2).
+    private val vn = TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+
+    private fun at(day: Int, hour: Int, minute: Int, second: Int = 0) =
+        Calendar.getInstance(vn).apply {
+            clear()
+            set(2026, Calendar.DECEMBER, day, hour, minute, second)
+        }.timeInMillis
+
+    @Test
+    fun nhacSau30Phut_hoanDungBaMuoiPhutTrongKhung2Gio() {
+        assertEquals("Nhắc sau 30 phút", ReminderLogic.TEXT_SNOOZE)
+        // Lần nhắc 21:30, bấm lúc 21:31: nhắc lại 22:01. Các lần sau cứ 30 phút một, tới hết khung (23:30).
+        assertEquals(at(5, 22, 1), ReminderLogic.snoozeAtMillis(21 * 60 + 30, "2026-12-05", at(5, 21, 31), vn))
+        assertEquals(at(5, 23, 30), ReminderLogic.snoozeAtMillis(21 * 60 + 30, "2026-12-05", at(5, 23, 0), vn))
+        // Lần nhắc lại kế tiếp quá 2 giờ sau giờ lịch: không có nút.
+        assertNull(ReminderLogic.snoozeAtMillis(21 * 60 + 30, "2026-12-05", at(5, 23, 1), vn))
+        assertEquals(at(5, 23, 30), ReminderLogic.snoozeWindowEndMillis(21 * 60 + 30, "2026-12-05", vn))
+        assertEquals(2L * 60L * 60L * 1000L, ReminderLogic.SNOOZE_WINDOW_MILLIS)
+        assertEquals(30L * 60L * 1000L, ReminderLogic.SNOOZE_MILLIS)
+    }
+
+    @Test
+    fun nhacSau30Phut_khongSangNgayKhac() {
+        // Lịch 23:30: khung tới 01:30 hôm sau nhưng danh sách đã đánh dấu chỉ giữ một ngày, nên chỉ hoãn trong ngày.
+        assertEquals(at(5, 23, 59, 59), ReminderLogic.snoozeAtMillis(23 * 60 + 30, "2026-12-05", at(5, 23, 29, 59), vn))
+        assertNull(ReminderLogic.snoozeAtMillis(23 * 60 + 30, "2026-12-05", at(5, 23, 31), vn))
+    }
+
+    @Test
+    fun thongBaoHoanVaNhacLaiTheoThietKe() {
+        assertEquals("Sẽ nhắc lại lúc 22:01", ReminderLogic.formatSnoozedTitle(at(5, 22, 1), vn))
+        assertEquals("Sẽ nhắc lại lúc 07:30", ReminderLogic.formatSnoozedTitle(at(5, 7, 30), vn))
+        // Thông báo nhắc lại hiện tới hết khung, tối thiểu 1 phút, tối đa như thông báo thường.
+        assertEquals(30L * 60L * 1000L, ReminderLogic.repeatTimeoutMillis(21 * 60 + 30, "2026-12-05", at(5, 23, 0), vn))
+        assertEquals(60_000L, ReminderLogic.repeatTimeoutMillis(21 * 60 + 30, "2026-12-05", at(5, 23, 30, 30), vn))
+        assertEquals(ReminderLogic.TIMEOUT_MILLIS, ReminderLogic.repeatTimeoutMillis(21 * 60 + 30, "2026-12-05", at(5, 21, 30), vn))
+    }
+
+    @Test
+    fun nhacLaiSauKhiKhoiDongLai_conTrongKhungThiDatLaiConQuaKhungThiBo() {
+        val pending = listOf(
+            PendingSnooze(21 * 60 + 30, "2026-12-05", at(5, 22, 1)),
+            PendingSnooze(19 * 60, "2026-12-05", at(5, 19, 30)),
+        )
+        // Máy bật lại lúc 22:00: lần 22:01 giữ nguyên; lần 19:30 đã quá khung (hết 21:00) nên bỏ.
+        assertEquals(listOf(pending[0]), ReminderLogic.rearmSnoozes(pending, at(5, 22, 0), vn))
+        // Máy bật lại lúc 22:10 (đã qua 22:01, còn trong khung): nhắc ngay sau vài giây.
+        val late = ReminderLogic.rearmSnoozes(listOf(pending[0]), at(5, 22, 10), vn)
+        assertEquals(at(5, 22, 10, 5), late.single().atMillis)
+        // Quá khung (23:30): bỏ.
+        assertTrue(ReminderLogic.rearmSnoozes(listOf(pending[0]), at(5, 23, 40), vn).isEmpty())
+    }
+
+    @Test
+    fun encodeDecodeNhacLai() {
+        val list = listOf(PendingSnooze(1290, "2026-12-05", 1_000L), PendingSnooze(480, "2026-12-06", 2_000L))
+        assertEquals(list, ReminderLogic.decodeSnoozes(ReminderLogic.encodeSnoozes(list)))
+        assertTrue(ReminderLogic.decodeSnoozes(null).isEmpty())
+        assertTrue(ReminderLogic.decodeSnoozes("").isEmpty())
+        assertTrue(ReminderLogic.decodeSnoozes("hỏng").isEmpty())
+    }
 }

@@ -29,6 +29,9 @@ data class ReminderSlot(
 /** Các lịch đã đánh dấu (uống hoặc bỏ qua) trong một ngày. */
 data class HandledDay(val day: String, val scheduleIds: Set<Int>)
 
+/** Một lần "Nhắc sau 30 phút" đang chờ: nhắc lại giờ [timeOfDayMinutes] của ngày [day] lúc [atMillis]. */
+data class PendingSnooze(val timeOfDayMinutes: Int, val day: String, val atMillis: Long)
+
 /** Quy tắc thuần Kotlin cho nhắc giờ (tách khỏi Android SDK để test JVM). */
 object ReminderLogic {
     const val TIMEOUT_MILLIS: Long = 120L * 60L * 1000L
@@ -39,7 +42,17 @@ object ReminderLogic {
     /** Thông báo "Đã ghi" tự mất sau chừng này. */
     const val LOGGED_TIMEOUT_MILLIS: Long = 5L * 1000L
 
+    /** "Nhắc sau 30 phút": hoãn chừng này (đặc tả planner, đợt 2). */
+    const val SNOOZE_MILLIS: Long = 30L * 60L * 1000L
+
+    /** Còn nhắc lại tới chừng này sau giờ lịch (cùng khung 2 giờ của "Lần uống hôm nay"). */
+    const val SNOOZE_WINDOW_MILLIS: Long = 120L * 60L * 1000L
+
+    /** Nhắc lại không nhận sớm hơn chừng này sau khi máy khởi động lại. */
+    const val SNOOZE_REARM_MILLIS: Long = 5L * 1000L
+
     // Chữ trên thông báo (thiết kế notification-log-dose).
+    const val TEXT_SNOOZE = "Nhắc sau 30 phút"
     const val TEXT_OPEN_APP = "Mở app"
     const val TEXT_LOGGING = "Đang ghi lần uống…"
     const val TEXT_LOG_FAILED = "Chưa ghi được lần uống. Chạm để ghi trong app."
@@ -82,6 +95,70 @@ object ReminderLogic {
     /** Nhãn nút ghi: "Đã uống cả {n}" khi ghi ngay từ thông báo ([logsDirectly]) và có từ hai loại. */
     fun takeActionLabel(itemCount: Int, logsDirectly: Boolean): String =
         if (logsDirectly && itemCount > 1) "Đã uống cả $itemCount" else "Đã uống"
+
+    /** Tiêu đề thông báo xác nhận sau khi bấm "Nhắc sau 30 phút". Không nêu tên sản phẩm. */
+    fun formatSnoozedTitle(atMillis: Long, timeZone: TimeZone = TimeZone.getDefault()): String {
+        val cal = Calendar.getInstance(timeZone).apply { timeInMillis = atMillis }
+        return "Sẽ nhắc lại lúc ${formatHhMm(cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))}"
+    }
+
+    /** Hết khung nhắc lại của lần nhắc [minutesOfDay] ngày [day]: 2 giờ sau giờ lịch. */
+    fun snoozeWindowEndMillis(minutesOfDay: Int, day: String, timeZone: TimeZone = TimeZone.getDefault()): Long {
+        val (y, m, d) = day.split('-').map { it.toInt() }
+        val cal = Calendar.getInstance(timeZone).apply {
+            clear()
+            set(y, m - 1, d, minutesOfDay / 60, minutesOfDay % 60, 0)
+        }
+        return cal.timeInMillis + SNOOZE_WINDOW_MILLIS
+    }
+
+    /**
+     * Lúc nhắc lại nếu bấm "Nhắc sau 30 phút" vào [nowMillis]; null khi lần nhắc lại sẽ quá khung 2 giờ sau giờ lịch
+     * hoặc sang ngày khác (danh sách đã đánh dấu chỉ giữ một ngày).
+     */
+    fun snoozeAtMillis(
+        minutesOfDay: Int,
+        day: String,
+        nowMillis: Long,
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): Long? {
+        val at = nowMillis + SNOOZE_MILLIS
+        return if (at <= snoozeWindowEndMillis(minutesOfDay, day, timeZone) && dayKey(at, timeZone) == day) at else null
+    }
+
+    /** Thời gian thông báo nhắc lại còn hiện: không quá hết khung 2 giờ, tối thiểu 1 phút. */
+    fun repeatTimeoutMillis(
+        minutesOfDay: Int,
+        day: String,
+        nowMillis: Long,
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): Long = (snoozeWindowEndMillis(minutesOfDay, day, timeZone) - nowMillis).coerceIn(60_000L, TIMEOUT_MILLIS)
+
+    /**
+     * Các lần nhắc lại còn đặt được sau khi máy khởi động lại hay đổi giờ: bỏ lần đã quá khung; lần đã qua giờ thì nhắc
+     * ngay sau vài giây.
+     */
+    fun rearmSnoozes(
+        pending: List<PendingSnooze>,
+        nowMillis: Long,
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): List<PendingSnooze> = pending.mapNotNull {
+        val end = snoozeWindowEndMillis(it.timeOfDayMinutes, it.day, timeZone)
+        val at = maxOf(it.atMillis, nowMillis + SNOOZE_REARM_MILLIS)
+        if (at <= end) it.copy(atMillis = at) else null
+    }
+
+    fun encodeSnoozes(pending: List<PendingSnooze>): String =
+        pending.joinToString("\n") { "${it.timeOfDayMinutes}|${it.day}|${it.atMillis}" }
+
+    fun decodeSnoozes(raw: String?): List<PendingSnooze> =
+        raw.orEmpty().lines().mapNotNull { line ->
+            val parts = line.split('|')
+            if (parts.size != 3) return@mapNotNull null
+            val tod = parts[0].toIntOrNull() ?: return@mapNotNull null
+            val at = parts[2].toLongOrNull() ?: return@mapNotNull null
+            PendingSnooze(tod, parts[1], at)
+        }
 
     /** Ngày của lần nhắc ở [minutesOfDay] đã tới trước [nowMillis]: giờ nhắc chưa tới trong ngày thì là hôm qua. */
     fun reminderDay(minutesOfDay: Int, nowMillis: Long, timeZone: TimeZone = TimeZone.getDefault()): String {
