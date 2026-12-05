@@ -12,6 +12,8 @@ class ReminderReceiver : BroadcastReceiver() {
         const val ACTION_LOG_DOSE = "vn.wholewell.app.ACTION_REMINDER_LOG_DOSE"
         /** Nút "Nhắc sau 30 phút" trên thông báo: hoãn, không mở app. */
         const val ACTION_SNOOZE = "vn.wholewell.app.ACTION_REMINDER_SNOOZE"
+        /** Chuông "Có sản phẩm sắp hết" lúc 9 giờ sáng. */
+        const val ACTION_LOW_STOCK = "vn.wholewell.app.ACTION_LOW_STOCK"
         /** Chuông nhắc lại sau khi hoãn. */
         const val ACTION_SNOOZE_TRIGGER = "vn.wholewell.app.ACTION_REMINDER_SNOOZE_TRIGGER"
     }
@@ -22,6 +24,7 @@ class ReminderReceiver : BroadcastReceiver() {
             ACTION_LOG_DOSE -> logDose(context, intent)
             ACTION_SNOOZE -> snooze(context, intent)
             ACTION_SNOOZE_TRIGGER -> remindAgain(context, intent)
+            ACTION_LOW_STOCK -> ReminderScheduler.fireLowStock(context)
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
@@ -36,6 +39,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 }
                 // Báo thức bị xóa khi tắt máy: đặt lại các lần "Nhắc sau 30 phút" còn trong khung 2 giờ.
                 ReminderScheduler.rearmSnoozes(context)
+                ReminderScheduler.armLowStock(context)
             }
         }
     }

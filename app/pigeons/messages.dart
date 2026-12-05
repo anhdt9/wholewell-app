@@ -13,7 +13,7 @@ import 'package:pigeon/pigeon.dart';
   ),
 )
 /// Thao tác từ thông báo nhắc giờ.
-enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts }
+enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements }
 
 class PbNotificationAction {
   PbNotificationAction({required this.kind, this.timeOfDayMinutes, required this.scheduleIds, this.day});
@@ -64,6 +64,13 @@ class PbReminderSlot {
   List<PbReminderEntry> entries;
 }
 
+/// Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay).
+class PbLowStockEntry {
+  PbLowStockEntry({required this.productId, required this.day});
+  int productId;
+  String day;
+}
+
 /// Nhắc giờ uống bổ sung (AlarmManager, Notification).
 @HostApi()
 abstract class ReminderHostApi {
@@ -82,6 +89,11 @@ abstract class ReminderHostApi {
 
   /// Thay toàn bộ khung giờ nhắc; khung không còn thì hủy chuông và thông báo.
   void syncSchedules(List<PbReminderSlot> slots);
+
+  /// Thông báo chung "Có sản phẩm sắp hết" (đặc tả planner, đợt 2): [entries] là các sản phẩm sắp hết hoặc sắp sắp hết
+  /// kèm ngày bắt đầu; [lowProductIds] là các sản phẩm đang sắp hết (để quên sản phẩm đã nhập thêm hàng, báo được lại).
+  /// Chuông 9 giờ sáng; mỗi sản phẩm một lần mỗi đợt sắp hết. [enabled] false: hủy chuông và xóa danh sách.
+  void syncLowStock(bool enabled, List<PbLowStockEntry> entries, List<int> lowProductIds);
 
   /// Hủy thông báo đang hiện của khung giờ (đã xử lý).
   void cancelWindow(int timeOfDayMinutes);

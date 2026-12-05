@@ -97,7 +97,7 @@ int _deepHash(Object? value) {
 }
 
 /// Thao tác từ thông báo nhắc giờ.
-enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts }
+enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements }
 
 /// Kết quả ghi từ nút "Đã uống" trên thông báo (đặc tả notification-log-dose).
 enum PbReminderLogResult { logged, nothingToLog, needsExpiredChoice, failed }
@@ -330,6 +330,49 @@ class PbReminderSlot {
   }
 }
 
+/// Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay).
+class PbLowStockEntry {
+  PbLowStockEntry({required this.productId, required this.day});
+
+  int productId;
+
+  String day;
+
+  List<Object?> _toList() {
+    return <Object?>[productId, day];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PbLowStockEntry decode(Object result) {
+    result as List<Object?>;
+    return PbLowStockEntry(productId: result[0]! as int, day: result[1]! as String);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PbLowStockEntry || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(productId, other.productId) && _deepEquals(day, other.day);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PbLowStockEntry(productId: $productId, day: $day)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -355,6 +398,9 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PbReminderSlot) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
+    } else if (value is PbLowStockEntry) {
+      buffer.putUint8(135);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -377,6 +423,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return PbReminderEntry.decode(readValue(buffer)!);
       case 134:
         return PbReminderSlot.decode(readValue(buffer)!);
+      case 135:
+        return PbLowStockEntry.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -489,6 +537,22 @@ class ReminderHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[slots]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Thông báo chung "Có sản phẩm sắp hết" (đặc tả planner, đợt 2): [entries] là các sản phẩm sắp hết hoặc sắp sắp hết
+  /// kèm ngày bắt đầu; [lowProductIds] là các sản phẩm đang sắp hết (để quên sản phẩm đã nhập thêm hàng, báo được lại).
+  /// Chuông 9 giờ sáng; mỗi sản phẩm một lần mỗi đợt sắp hết. [enabled] false: hủy chuông và xóa danh sách.
+  Future<void> syncLowStock(bool enabled, List<PbLowStockEntry> entries, List<int> lowProductIds) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderHostApi.syncLowStock$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled, entries, lowProductIds]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }

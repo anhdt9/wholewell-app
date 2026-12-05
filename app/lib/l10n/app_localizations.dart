@@ -5988,6 +5988,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chỉ hôm nay: {amount} {unit} lúc {time}'**
   String productScheduleOnlyToday(String amount, String unit, String time);
+
+  /// Nhắc giờ: công tắc thông báo sắp hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo khi sản phẩm sắp hết'**
+  String get remindersLowStock;
+
+  /// Nhắc giờ: giải thích công tắc thông báo sắp hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm.'**
+  String get remindersLowStockHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -28,12 +28,17 @@ class ReminderScheduler(
     companion object {
         const val NOTIF_CHANNEL_ID = "wholewell_dose_reminders"
         const val NOTIF_ALERT_CHANNEL_ID = "wholewell_ul_alerts"
+        const val NOTIF_LOW_STOCK_CHANNEL_ID = "wholewell_low_stock"
         const val PREFS_NAME = "wholewell_reminders_meta"
         /** Dạng cũ (chưa có ngày hiệu lực); chỉ đọc khi chưa có [KEY_SLOTS_V2]. */
         const val KEY_SLOTS = "slots_json"
         const val KEY_SLOTS_V2 = "slots_v2"
         const val KEY_HANDLED = "handled_day"
         const val KEY_SNOOZES = "snoozes"
+        const val KEY_LOW_ON = "low_stock_on"
+        const val KEY_LOW_ENTRIES = "low_stock_entries"
+        const val KEY_LOW_FIRED = "low_stock_fired"
+        const val LOW_STOCK_NOTIF_ID = 9002
         const val REQUEST_CODE_PERMISSION = 4201
         const val UL_ALERT_NOTIF_ID = 9001
         /** Nhóm không có bản tóm tắt, chỉ để thông báo không kêu. */
@@ -50,6 +55,7 @@ class ReminderScheduler(
         /** Mã yêu cầu của nút "Nhắc sau 30 phút" và của chuông nhắc lại (cộng với giờ nhắc, tách khỏi chuông chính). */
         private const val SNOOZE_ACTION_BASE = 200_000
         private const val SNOOZE_TRIGGER_BASE = 300_000
+        private const val LOW_STOCK_REQUEST = 400_000
 
         fun notificationIdForTime(minutesOfDay: Int): Int = 1000 + (minutesOfDay and 0x7FFF)
 
@@ -63,6 +69,17 @@ class ReminderScheduler(
                         NotificationManager.IMPORTANCE_HIGH,
                     ).apply {
                         description = "Thông báo chung khi tới giờ uống theo lịch"
+                    },
+                )
+            }
+            if (nm.getNotificationChannel(NOTIF_LOW_STOCK_CHANNEL_ID) == null) {
+                nm.createNotificationChannel(
+                    NotificationChannel(
+                        NOTIF_LOW_STOCK_CHANNEL_ID,
+                        "Kho sắp hết",
+                        NotificationManager.IMPORTANCE_DEFAULT,
+                    ).apply {
+                        description = "Thông báo chung khi có sản phẩm sắp hết"
                     },
                 )
             }
@@ -179,6 +196,65 @@ class ReminderScheduler(
         /** Lần nhắc lại của giờ [tod] vừa tới (hoặc không còn cần): bỏ khỏi danh sách chờ. */
         fun finishSnooze(ctx: Context, tod: Int) =
             saveSnoozes(ctx, loadSnoozes(ctx).filterNot { it.timeOfDayMinutes == tod })
+
+        private fun lowStockPendingIntent(ctx: Context, flags: Int): PendingIntent? {
+            val intent = Intent(ctx, ReminderReceiver::class.java).apply { action = ReminderReceiver.ACTION_LOW_STOCK }
+            return PendingIntent.getBroadcast(ctx, LOW_STOCK_REQUEST, intent, flags or PendingIntent.FLAG_IMMUTABLE)
+        }
+
+        /** Đặt (hoặc hủy) chuông "sắp hết" kế tiếp theo danh sách đã lưu. */
+        fun armLowStock(ctx: Context) {
+            val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val at = if (prefs.getBoolean(KEY_LOW_ON, false)) {
+                ReminderLogic.nextLowStockAlarmMillis(
+                    ReminderLogic.decodeLowStock(prefs.getString(KEY_LOW_ENTRIES, null)),
+                    ReminderLogic.decodeIds(prefs.getString(KEY_LOW_FIRED, null)),
+                    System.currentTimeMillis(),
+                )
+            } else {
+                null
+            }
+            if (at == null) {
+                lowStockPendingIntent(ctx, PendingIntent.FLAG_NO_CREATE)?.let {
+                    am.cancel(it)
+                    it.cancel()
+                }
+                return
+            }
+            lowStockPendingIntent(ctx, PendingIntent.FLAG_UPDATE_CURRENT)?.let { arm(am, at, it) }
+        }
+
+        /**
+         * Chuông "sắp hết" tới: báo một thông báo chung nếu có sản phẩm đã tới ngày sắp hết mà chưa báo, ghi nhớ đã báo,
+         * rồi đặt chuông kế tiếp.
+         */
+        fun fireLowStock(ctx: Context) {
+            val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            if (prefs.getBoolean(KEY_LOW_ON, false)) {
+                val entries = ReminderLogic.decodeLowStock(prefs.getString(KEY_LOW_ENTRIES, null))
+                val fired = ReminderLogic.decodeIds(prefs.getString(KEY_LOW_FIRED, null))
+                val due = ReminderLogic.lowStockDue(entries, fired, today())
+                if (due.isNotEmpty()) {
+                    showLowStockNotice(ctx)
+                    prefs.edit().putString(KEY_LOW_FIRED, ReminderLogic.encodeIds(fired + due.map { it.productId })).apply()
+                }
+            }
+            armLowStock(ctx)
+        }
+
+        private fun showLowStockNotice(ctx: Context) {
+            ensureChannels(ctx)
+            val notif = Notification.Builder(ctx, NOTIF_LOW_STOCK_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_wholewell)
+                .setContentTitle(ReminderLogic.TEXT_LOW_STOCK_TITLE)
+                .setContentText(ReminderLogic.TEXT_LOW_STOCK_BODY)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setContentIntent(activityIntent(ctx, "openSupplements", LOW_STOCK_REQUEST + 1, 0, emptyList(), ""))
+                .build()
+            notificationManager(ctx).notify(LOW_STOCK_NOTIF_ID, notif)
+        }
 
         /** Máy khởi động lại hay đổi giờ: đặt lại các lần nhắc lại còn trong khung 2 giờ. */
         fun rearmSnoozes(ctx: Context) {
@@ -432,6 +508,7 @@ class ReminderScheduler(
             kind = when (kind) {
                 "markTaken" -> PbNotificationActionKind.MARK_TAKEN
                 "openUlAlerts" -> PbNotificationActionKind.OPEN_UL_ALERTS
+                "openSupplements" -> PbNotificationActionKind.OPEN_SUPPLEMENTS
                 else -> PbNotificationActionKind.OPEN_TODAY_DOSES
             },
             timeOfDayMinutes = timeOfDay?.toLong(),
@@ -538,6 +615,25 @@ class ReminderScheduler(
         for (slot in newSlots) {
             scheduleSingleAlarm(context, slot)
         }
+    }
+
+    override fun syncLowStock(enabled: Boolean, entries: List<PbLowStockEntry>, lowProductIds: List<Long>) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val fired = if (enabled) {
+            ReminderLogic.pruneFired(
+                ReminderLogic.decodeIds(prefs.getString(KEY_LOW_FIRED, null)),
+                lowProductIds.map { it.toInt() }.toSet(),
+            )
+        } else {
+            emptySet()
+        }
+        prefs.edit()
+            .putBoolean(KEY_LOW_ON, enabled)
+            .putString(KEY_LOW_ENTRIES, ReminderLogic.encodeLowStock(if (enabled) entries.map { LowStockEntry(it.productId.toInt(), it.day) } else emptyList()))
+            .putString(KEY_LOW_FIRED, ReminderLogic.encodeIds(fired))
+            .apply()
+        if (!enabled) notificationManager(context).cancel(LOW_STOCK_NOTIF_ID)
+        armLowStock(context)
     }
 
     override fun markHandled(day: String, scheduleIds: List<Long>) {

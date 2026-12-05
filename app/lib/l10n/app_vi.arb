@@ -5284,5 +5284,13 @@
   "@productScheduleOnlyToday": {
     "description": "Chi tiết sản phẩm: dòng lịch chỉ có hôm nay.",
     "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}, "time": {"type": "String"}}
+  },
+  "remindersLowStock": "Báo khi sản phẩm sắp hết",
+  "@remindersLowStock": {
+    "description": "Nhắc giờ: công tắc thông báo sắp hết."
+  },
+  "remindersLowStockHint": "Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm.",
+  "@remindersLowStockHint": {
+    "description": "Nhắc giờ: giải thích công tắc thông báo sắp hết."
   }
 }

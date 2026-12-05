@@ -113,7 +113,13 @@ void main() {
       ingredients: const [],
     );
     final today = dayKey(clock.now());
-    final sid = await state.addSchedule(pid, 8 * 60, 1, validFrom: today);
+    // Lịch có từ hôm qua: lịch bắt đầu hôm nay rồi bỏ cùng ngày thì ghi "Chỉ hôm nay" (đặc tả planner, đợt 2).
+    final sid = await state.addSchedule(
+      pid,
+      8 * 60,
+      1,
+      validFrom: dayKey(clock.now().subtract(const Duration(days: 1))),
+    );
     await state.journal.skipOccurrence(OccurrenceRef(sid, today));
 
     await pumpWholeWellApp(tester, state);

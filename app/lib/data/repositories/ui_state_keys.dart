@@ -25,6 +25,9 @@ abstract final class UiStateKeys {
   /// next-dose-card).
   static const upcomingDoseCard = 'upcoming_dose_card';
 
+  /// `0`: đã tắt "Báo khi sản phẩm sắp hết" ở Tôi → Nhắc giờ; không có khóa là bật (đặc tả planner, đợt 2).
+  static const lowStockNotice = 'low_stock_notice';
+
   /// Lần uống đã ẩn thẻ bằng ✕ khi chưa tới giờ: "{ngày}|{phút trong ngày}" (đặc tả next-dose-card).
   static const hiddenDoseSlot = 'hidden_dose_slot';
 }

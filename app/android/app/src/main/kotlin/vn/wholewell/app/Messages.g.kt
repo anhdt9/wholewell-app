@@ -205,7 +205,8 @@ class FlutterError (
 enum class PbNotificationActionKind(val raw: Int) {
   MARK_TAKEN(0),
   OPEN_TODAY_DOSES(1),
-  OPEN_UL_ALERTS(2);
+  OPEN_UL_ALERTS(2),
+  OPEN_SUPPLEMENTS(3);
 
   companion object {
     private val pigeonValues = values()
@@ -442,6 +443,51 @@ data class PbReminderSlot (
     return "PbReminderSlot(timeOfDayMinutes=$timeOfDayMinutes, entries=$entries)"
   }
 }
+
+/**
+ * Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay).
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PbLowStockEntry (
+  val productId: Long,
+  val day: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PbLowStockEntry {
+      val productId = pigeonVar_list[0] as Long
+      val day = pigeonVar_list[1] as String
+      return PbLowStockEntry(productId, day)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      productId,
+      day,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PbLowStockEntry
+    return MessagesPigeonUtils.deepEquals(this.productId, other.productId) && MessagesPigeonUtils.deepEquals(this.day, other.day)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.productId)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.day)
+    return result
+  }
+  override fun toString(): String {
+    return "PbLowStockEntry(productId=$productId, day=$day)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -475,6 +521,11 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
           PbReminderSlot.fromList(it)
         }
       }
+      135.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PbLowStockEntry.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -504,6 +555,10 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(134)
         writeValue(stream, value.toList())
       }
+      is PbLowStockEntry -> {
+        stream.write(135)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -525,6 +580,12 @@ interface ReminderHostApi {
   fun openNotificationSettings()
   /** Thay toàn bộ khung giờ nhắc; khung không còn thì hủy chuông và thông báo. */
   fun syncSchedules(slots: List<PbReminderSlot>)
+  /**
+   * Thông báo chung "Có sản phẩm sắp hết" (đặc tả planner, đợt 2): [entries] là các sản phẩm sắp hết hoặc sắp sắp hết
+   * kèm ngày bắt đầu; [lowProductIds] là các sản phẩm đang sắp hết (để quên sản phẩm đã nhập thêm hàng, báo được lại).
+   * Chuông 9 giờ sáng; mỗi sản phẩm một lần mỗi đợt sắp hết. [enabled] false: hủy chuông và xóa danh sách.
+   */
+  fun syncLowStock(enabled: Boolean, entries: List<PbLowStockEntry>, lowProductIds: List<Long>)
   /** Hủy thông báo đang hiện của khung giờ (đã xử lý). */
   fun cancelWindow(timeOfDayMinutes: Long)
   /**
@@ -644,6 +705,26 @@ interface ReminderHostApi {
             val slotsArg = args[0] as List<PbReminderSlot>
             val wrapped: List<Any?> = try {
               api.syncSchedules(slotsArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderHostApi.syncLowStock$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val entriesArg = args[1] as List<PbLowStockEntry>
+            val lowProductIdsArg = args[2] as List<Long>
+            val wrapped: List<Any?> = try {
+              api.syncLowStock(enabledArg, entriesArg, lowProductIdsArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)

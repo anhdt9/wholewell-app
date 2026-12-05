@@ -260,4 +260,45 @@ class ReminderLogicTest {
         assertTrue(ReminderLogic.decodeSnoozes("").isEmpty())
         assertTrue(ReminderLogic.decodeSnoozes("hỏng").isEmpty())
     }
+
+    // Thông báo "Có sản phẩm sắp hết" (đặc tả planner, đợt 2).
+    @Test
+    fun sapHet_chuongChin_gioSangNgayBatDauHoacSangMaiNeuDaQuaChinGio() {
+        val entries = listOf(LowStockEntry(7, "2026-12-05"), LowStockEntry(8, "2026-12-09"))
+        // 08:00 ngày 05: 9 giờ sáng hôm nay. Sau 9 giờ: 9 giờ sáng mai.
+        assertEquals(at(5, 9, 0), ReminderLogic.nextLowStockAlarmMillis(entries, emptySet(), at(5, 8, 0), vn))
+        assertEquals(at(6, 9, 0), ReminderLogic.nextLowStockAlarmMillis(entries, emptySet(), at(5, 9, 0), vn))
+        assertEquals(at(6, 9, 0), ReminderLogic.nextLowStockAlarmMillis(entries, emptySet(), at(5, 14, 0), vn))
+        // Sản phẩm đầu đã báo: chờ ngày của sản phẩm sau.
+        assertEquals(at(9, 9, 0), ReminderLogic.nextLowStockAlarmMillis(entries, setOf(7), at(5, 14, 0), vn))
+        // Không còn gì chờ.
+        assertNull(ReminderLogic.nextLowStockAlarmMillis(entries, setOf(7, 8), at(5, 14, 0), vn))
+        assertNull(ReminderLogic.nextLowStockAlarmMillis(emptyList(), emptySet(), at(5, 14, 0), vn))
+        assertEquals(9, ReminderLogic.LOW_STOCK_HOUR)
+        assertEquals("Có sản phẩm sắp hết", ReminderLogic.TEXT_LOW_STOCK_TITLE)
+        assertEquals("Mở app để xem kho.", ReminderLogic.TEXT_LOW_STOCK_BODY)
+    }
+
+    @Test
+    fun sapHet_chiBaoSanPhamDenNgayVaChuaBao_nhoLaiDuocKhiNhapThemHang() {
+        val entries = listOf(LowStockEntry(7, "2026-12-05"), LowStockEntry(8, "2026-12-09"), LowStockEntry(9, "2026-12-04"))
+        assertEquals(listOf(7, 9), ReminderLogic.lowStockDue(entries, emptySet(), "2026-12-05").map { it.productId })
+        assertEquals(listOf(9), ReminderLogic.lowStockDue(entries, setOf(7), "2026-12-05").map { it.productId })
+        assertEquals(listOf(7, 8, 9), ReminderLogic.lowStockDue(entries, emptySet(), "2026-12-09").map { it.productId })
+        // Sản phẩm 7 đã báo; app nói giờ chỉ sản phẩm 9 đang sắp hết (7 đã nhập thêm hàng): 7 được quên.
+        assertEquals(setOf(9), ReminderLogic.pruneFired(setOf(7, 9), setOf(9)))
+        assertEquals(setOf(7), ReminderLogic.pruneFired(setOf(7), setOf(7, 9)))
+        assertTrue(ReminderLogic.pruneFired(setOf(7), emptySet()).isEmpty())
+    }
+
+    @Test
+    fun encodeDecodeSapHet() {
+        val entries = listOf(LowStockEntry(7, "2026-12-05"), LowStockEntry(8, "2026-12-09"))
+        assertEquals(entries, ReminderLogic.decodeLowStock(ReminderLogic.encodeLowStock(entries)))
+        assertTrue(ReminderLogic.decodeLowStock(null).isEmpty())
+        assertTrue(ReminderLogic.decodeLowStock("hỏng").isEmpty())
+        assertEquals(setOf(3, 1), ReminderLogic.decodeIds(ReminderLogic.encodeIds(setOf(3, 1))))
+        assertTrue(ReminderLogic.decodeIds("").isEmpty())
+        assertTrue(ReminderLogic.decodeIds(null).isEmpty())
+    }
 }

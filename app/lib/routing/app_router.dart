@@ -281,6 +281,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             ],
             builder: (context, _) => HomeScreen(
               ulAlertRequests: context.read<AppCoordinator?>()?.ulAlertRequests,
+              supplementsRequests: context.read<AppCoordinator?>()?.supplementsRequests,
               todayViewModel: context.read<TodayViewModel>(),
               meViewModel: context.read<MeViewModel>(),
               diaryViewModel: context.read<DiaryViewModel>(),

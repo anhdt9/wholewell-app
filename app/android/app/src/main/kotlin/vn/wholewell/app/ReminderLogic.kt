@@ -29,6 +29,9 @@ data class ReminderSlot(
 /** Các lịch đã đánh dấu (uống hoặc bỏ qua) trong một ngày. */
 data class HandledDay(val day: String, val scheduleIds: Set<Int>)
 
+/** Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay). */
+data class LowStockEntry(val productId: Int, val day: String)
+
 /** Một lần "Nhắc sau 30 phút" đang chờ: nhắc lại giờ [timeOfDayMinutes] của ngày [day] lúc [atMillis]. */
 data class PendingSnooze(val timeOfDayMinutes: Int, val day: String, val atMillis: Long)
 
@@ -50,6 +53,11 @@ object ReminderLogic {
 
     /** Nhắc lại không nhận sớm hơn chừng này sau khi máy khởi động lại. */
     const val SNOOZE_REARM_MILLIS: Long = 5L * 1000L
+
+    /** Thông báo "Có sản phẩm sắp hết" lên chuông lúc giờ này (đặc tả planner, đợt 2). */
+    const val LOW_STOCK_HOUR = 9
+    const val TEXT_LOW_STOCK_TITLE = "Có sản phẩm sắp hết"
+    const val TEXT_LOW_STOCK_BODY = "Mở app để xem kho."
 
     // Chữ trên thông báo (thiết kế notification-log-dose).
     const val TEXT_SNOOZE = "Nhắc sau 30 phút"
@@ -147,6 +155,51 @@ object ReminderLogic {
         val at = maxOf(it.atMillis, nowMillis + SNOOZE_REARM_MILLIS)
         if (at <= end) it.copy(atMillis = at) else null
     }
+
+    /** Sản phẩm đã đến ngày sắp hết và chưa được báo. */
+    fun lowStockDue(entries: List<LowStockEntry>, fired: Set<Int>, today: String): List<LowStockEntry> =
+        entries.filter { it.day <= today && it.productId !in fired }
+
+    /**
+     * Lần lên chuông "sắp hết" kế tiếp: 9 giờ sáng của ngày sớm nhất trong các sản phẩm chưa báo (đã sắp hết rồi thì 9
+     * giờ sáng gần nhất tới); null khi không còn sản phẩm nào chờ.
+     */
+    fun nextLowStockAlarmMillis(
+        entries: List<LowStockEntry>,
+        fired: Set<Int>,
+        nowMillis: Long,
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): Long? {
+        val earliest = entries.filter { it.productId !in fired }.minOfOrNull { it.day } ?: return null
+        val day = maxOf(earliest, dayKey(nowMillis, timeZone))
+        val at = lowStockMillis(day, timeZone)
+        return if (at > nowMillis) at else lowStockMillis(nextDay(day), timeZone)
+    }
+
+    private fun lowStockMillis(day: String, timeZone: TimeZone): Long {
+        val (y, m, d) = day.split('-').map { it.toInt() }
+        return Calendar.getInstance(timeZone).apply {
+            clear()
+            set(y, m - 1, d, LOW_STOCK_HOUR, 0, 0)
+        }.timeInMillis
+    }
+
+    /** Sản phẩm đã báo mà không còn sắp hết (đã nhập thêm hàng) thì quên, để lần sắp hết sau báo lại được. */
+    fun pruneFired(fired: Set<Int>, lowProductIds: Set<Int>): Set<Int> = fired intersect lowProductIds
+
+    fun encodeLowStock(entries: List<LowStockEntry>): String =
+        entries.joinToString("\n") { "${it.productId}|${it.day}" }
+
+    fun decodeLowStock(raw: String?): List<LowStockEntry> =
+        raw.orEmpty().lines().mapNotNull { line ->
+            val parts = line.split('|')
+            if (parts.size != 2) return@mapNotNull null
+            LowStockEntry(parts[0].toIntOrNull() ?: return@mapNotNull null, parts[1])
+        }
+
+    fun encodeIds(ids: Set<Int>): String = ids.sorted().joinToString(",")
+
+    fun decodeIds(raw: String?): Set<Int> = raw.orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() }.toSet()
 
     fun encodeSnoozes(pending: List<PendingSnooze>): String =
         pending.joinToString("\n") { "${it.timeOfDayMinutes}|${it.day}|${it.atMillis}" }

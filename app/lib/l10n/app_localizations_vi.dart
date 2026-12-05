@@ -3478,4 +3478,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String productScheduleOnlyToday(String amount, String unit, String time) {
     return 'Chỉ hôm nay: $amount $unit lúc $time';
   }
+
+  @override
+  String get remindersLowStock => 'Báo khi sản phẩm sắp hết';
+
+  @override
+  String get remindersLowStockHint => 'Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm.';
 }
