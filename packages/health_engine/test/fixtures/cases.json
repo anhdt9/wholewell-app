@@ -437,6 +437,92 @@
     "meal": "snack",
     "entryId": "un2"
    }
+  ],
+  "label_partial": [
+   {
+    "label": "Phở",
+    "source": "food",
+    "n": {
+     "energyKcal": 550,
+     "protein": 25,
+     "fat": 15,
+     "carbohydrate": 78
+    },
+    "addedSugarKnown": true,
+    "meal": "breakfast",
+    "at": "2026-11-24T07:30:00",
+    "entryId": "p1"
+   },
+   {
+    "label": "Sữa chua nhà làm",
+    "source": "food",
+    "n": {
+     "energyKcal": 120,
+     "protein": 6
+    },
+    "addedSugarKnown": true,
+    "macrosKnown": false,
+    "meal": "lunch",
+    "at": "2026-11-24T12:00:00",
+    "entryId": "p2"
+   },
+   {
+    "label": "Sữa chua nhà làm",
+    "source": "fortified",
+    "n": {
+     "vitD": 2
+    },
+    "addedSugarKnown": true,
+    "macrosKnown": false,
+    "meal": "lunch",
+    "at": "2026-11-24T12:00:00",
+    "entryId": "p2"
+   },
+   {
+    "label": "Viên sữa",
+    "source": "food",
+    "n": {
+     "calcium": 300
+    },
+    "addedSugarKnown": true,
+    "macrosKnown": false,
+    "energyKnown": false,
+    "meal": "snack",
+    "at": "2026-11-24T15:00:00",
+    "entryId": "p3"
+   },
+   {
+    "label": "Vitamin C",
+    "source": "supplement",
+    "n": {
+     "vitC": 500
+    },
+    "addedSugarKnown": true
+   }
+  ],
+  "label_unnamed": [
+   {
+    "label": "Món 1",
+    "source": "food",
+    "n": {
+     "calcium": 300
+    },
+    "addedSugarKnown": true,
+    "macrosKnown": false,
+    "energyKnown": false,
+    "meal": "snack"
+   },
+   {
+    "label": "Món 2",
+    "source": "food",
+    "n": {
+     "calcium": 100
+    },
+    "addedSugarKnown": true,
+    "macrosKnown": false,
+    "energyKnown": false,
+    "meal": "snack"
+   }
   ]
  },
  "workoutSets": {
@@ -1786,6 +1872,8 @@
    ],
    "man30|vitE_boundary": [],
    "man30|snack_chain": [],
+   "man30|label_partial": [],
+   "man30|label_unnamed": [],
    "man45_active|balanced": [],
    "man45_active|sweet_fatty": [],
    "man45_active|supplements_heavy": [
@@ -1882,6 +1970,8 @@
    ],
    "man45_active|vitE_boundary": [],
    "man45_active|snack_chain": [],
+   "man45_active|label_partial": [],
+   "man45_active|label_unnamed": [],
    "man50|balanced": [],
    "man50|sweet_fatty": [],
    "man50|supplements_heavy": [
@@ -1990,6 +2080,8 @@
     }
    ],
    "man50|snack_chain": [],
+   "man50|label_partial": [],
+   "man50|label_unnamed": [],
    "man70|balanced": [],
    "man70|sweet_fatty": [],
    "man70|supplements_heavy": [
@@ -2098,6 +2190,8 @@
     }
    ],
    "man70|snack_chain": [],
+   "man70|label_partial": [],
+   "man70|label_unnamed": [],
    "man72_very|balanced": [],
    "man72_very|sweet_fatty": [],
    "man72_very|supplements_heavy": [
@@ -2206,6 +2300,8 @@
     }
    ],
    "man72_very|snack_chain": [],
+   "man72_very|label_partial": [],
+   "man72_very|label_unnamed": [],
    "boy18|balanced": [],
    "boy18|sweet_fatty": [],
    "boy18|supplements_heavy": [
@@ -2325,6 +2421,8 @@
     }
    ],
    "boy18|snack_chain": [],
+   "boy18|label_partial": [],
+   "boy18|label_unnamed": [],
    "woman25_low|balanced": [],
    "woman25_low|sweet_fatty": [],
    "woman25_low|supplements_heavy": [
@@ -2421,6 +2519,8 @@
    ],
    "woman25_low|vitE_boundary": [],
    "woman25_low|snack_chain": [],
+   "woman25_low|label_partial": [],
+   "woman25_low|label_unnamed": [],
    "woman55|balanced": [],
    "woman55|sweet_fatty": [],
    "woman55|supplements_heavy": [
@@ -2529,6 +2629,8 @@
     }
    ],
    "woman55|snack_chain": [],
+   "woman55|label_partial": [],
+   "woman55|label_unnamed": [],
    "woman18|balanced": [],
    "woman18|sweet_fatty": [],
    "woman18|supplements_heavy": [
@@ -2648,6 +2750,8 @@
     }
    ],
    "woman18|snack_chain": [],
+   "woman18|label_partial": [],
+   "woman18|label_unnamed": [],
    "preg_t1|balanced": [],
    "preg_t1|sweet_fatty": [],
    "preg_t1|supplements_heavy": [
@@ -2733,6 +2837,8 @@
    ],
    "preg_t1|vitE_boundary": [],
    "preg_t1|snack_chain": [],
+   "preg_t1|label_partial": [],
+   "preg_t1|label_unnamed": [],
    "preg_t2|balanced": [],
    "preg_t2|sweet_fatty": [],
    "preg_t2|supplements_heavy": [
@@ -2818,6 +2924,8 @@
    ],
    "preg_t2|vitE_boundary": [],
    "preg_t2|snack_chain": [],
+   "preg_t2|label_partial": [],
+   "preg_t2|label_unnamed": [],
    "preg_t3_obese|balanced": [],
    "preg_t3_obese|sweet_fatty": [],
    "preg_t3_obese|supplements_heavy": [
@@ -2903,6 +3011,8 @@
    ],
    "preg_t3_obese|vitE_boundary": [],
    "preg_t3_obese|snack_chain": [],
+   "preg_t3_obese|label_partial": [],
+   "preg_t3_obese|label_unnamed": [],
    "preg_nobmi|balanced": [],
    "preg_nobmi|sweet_fatty": [],
    "preg_nobmi|supplements_heavy": [
@@ -2988,6 +3098,8 @@
    ],
    "preg_nobmi|vitE_boundary": [],
    "preg_nobmi|snack_chain": [],
+   "preg_nobmi|label_partial": [],
+   "preg_nobmi|label_unnamed": [],
    "lact_4m|balanced": [],
    "lact_4m|sweet_fatty": [],
    "lact_4m|supplements_heavy": [
@@ -3073,6 +3185,8 @@
    ],
    "lact_4m|vitE_boundary": [],
    "lact_4m|snack_chain": [],
+   "lact_4m|label_partial": [],
+   "lact_4m|label_unnamed": [],
    "lact_9m|balanced": [],
    "lact_9m|sweet_fatty": [],
    "lact_9m|supplements_heavy": [
@@ -3157,7 +3271,9 @@
     }
    ],
    "lact_9m|vitE_boundary": [],
-   "lact_9m|snack_chain": []
+   "lact_9m|snack_chain": [],
+   "lact_9m|label_partial": [],
+   "lact_9m|label_unnamed": []
   },
   "macros": {
    "man30|balanced": {
@@ -3262,6 +3378,40 @@
      "status": "below"
     }
    },
+   "man30|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "man30|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    }
+   },
    "man45_active|balanced": {
     "protein": {
      "grams": 90,
@@ -3362,6 +3512,40 @@
      "grams": 0.0,
      "pct": 0.0,
      "status": "below"
+    }
+   },
+   "man45_active|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "man45_active|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
     }
    },
    "man50|balanced": {
@@ -3466,6 +3650,40 @@
      "status": "below"
     }
    },
+   "man50|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "man50|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    }
+   },
    "man70|balanced": {
     "protein": {
      "grams": 90,
@@ -3566,6 +3784,40 @@
      "grams": 0.0,
      "pct": 0.0,
      "status": "below"
+    }
+   },
+   "man70|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "man70|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
     }
    },
    "man72_very|balanced": {
@@ -3670,6 +3922,40 @@
      "status": "below"
     }
    },
+   "man72_very|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "man72_very|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    }
+   },
    "boy18|balanced": {
     "protein": {
      "grams": 90,
@@ -3770,6 +4056,40 @@
      "grams": 0.0,
      "pct": 0.0,
      "status": "below"
+    }
+   },
+   "boy18|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "boy18|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
     }
    },
    "woman25_low|balanced": {
@@ -3874,6 +4194,40 @@
      "status": "below"
     }
    },
+   "woman25_low|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "woman25_low|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    }
+   },
    "woman55|balanced": {
     "protein": {
      "grams": 90,
@@ -3974,6 +4328,40 @@
      "grams": 0.0,
      "pct": 0.0,
      "status": "below"
+    }
+   },
+   "woman55|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "woman55|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
     }
    },
    "woman18|balanced": {
@@ -4078,6 +4466,40 @@
      "status": "below"
     }
    },
+   "woman18|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "woman18|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    }
+   },
    "preg_t1|balanced": {
     "protein": {
      "grams": 90,
@@ -4178,6 +4600,40 @@
      "grams": 0.0,
      "pct": 0.0,
      "status": "below"
+    }
+   },
+   "preg_t1|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "preg_t1|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
     }
    },
    "preg_t2|balanced": {
@@ -4282,6 +4738,40 @@
      "status": "below"
     }
    },
+   "preg_t2|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "preg_t2|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    }
+   },
    "preg_t3_obese|balanced": {
     "protein": {
      "grams": 90,
@@ -4382,6 +4872,40 @@
      "grams": 0.0,
      "pct": 0.0,
      "status": "below"
+    }
+   },
+   "preg_t3_obese|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "preg_t3_obese|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
     }
    },
    "preg_nobmi|balanced": {
@@ -4486,6 +5010,40 @@
      "status": "below"
     }
    },
+   "preg_nobmi|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "preg_nobmi|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    }
+   },
    "lact_4m|balanced": {
     "protein": {
      "grams": 90,
@@ -4586,6 +5144,40 @@
      "grams": 0.0,
      "pct": 0.0,
      "status": "below"
+    }
+   },
+   "lact_4m|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "lact_4m|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
     }
    },
    "lact_9m|balanced": {
@@ -4689,6 +5281,40 @@
      "pct": 0.0,
      "status": "below"
     }
+   },
+   "lact_9m|label_partial": {
+    "protein": {
+     "grams": 31.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 15.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 78.0,
+     "pct": null,
+     "status": null
+    }
+   },
+   "lact_9m|label_unnamed": {
+    "protein": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": null,
+     "status": null
+    }
    }
   },
   "sugar": {
@@ -4751,6 +5377,18 @@
     "unknownSugarFoods": [
      "Bánh mì nhãn cũ"
     ]
+   },
+   "label_partial": {
+    "addedSugarG": 0.0,
+    "pct": 0.0,
+    "mealsOverLimit": [],
+    "unknownSugarFoods": []
+   },
+   "label_unnamed": {
+    "addedSugarG": 0.0,
+    "pct": 0.0,
+    "mealsOverLimit": [],
+    "unknownSugarFoods": []
    }
   },
   "ulAvg": {
@@ -4847,6 +5485,9 @@
       "status": "within"
      }
     },
+    "macroRatioNotComputed": null,
+    "foodsMissingMacros": 0,
+    "foodsMissingEnergy": 0,
     "sugar": {
      "addedSugarG": 0.0,
      "pct": 0.0,
@@ -5421,6 +6062,9 @@
       "status": "within"
      }
     },
+    "macroRatioNotComputed": null,
+    "foodsMissingMacros": 0,
+    "foodsMissingEnergy": 0,
     "sugar": {
      "addedSugarG": 0.0,
      "pct": 0.0,
@@ -5983,6 +6627,1004 @@
      "strengthDays": 2,
      "suggestedLevel": "veryActive"
     }
+   },
+   "man30|label_partial": {
+    "energyInKcal": 670.0,
+    "eerKcal": 2450,
+    "eerNotComputed": null,
+    "energyOutWorkoutKcal": 0,
+    "macros": {
+     "protein": {
+      "grams": 31.0,
+      "pct": null,
+      "status": null
+     },
+     "fat": {
+      "grams": 15.0,
+      "pct": null,
+      "status": null
+     },
+     "carbohydrate": {
+      "grams": 78.0,
+      "pct": null,
+      "status": null
+     }
+    },
+    "macroRatioNotComputed": "incompleteMacroData",
+    "foodsMissingMacros": 2,
+    "foodsMissingEnergy": 1,
+    "sugar": {
+     "addedSugarG": 0.0,
+     "pct": 0.0,
+     "mealsOverLimit": [],
+     "unknownSugarFoods": []
+    },
+    "nutrients": [
+     {
+      "id": "vitA",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 900,
+      "ul": 3000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "retinol"
+     },
+     {
+      "id": "vitC",
+      "total": 500.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 500.0,
+      "target": 90,
+      "ul": 2000,
+      "ulAmount": 500.0,
+      "ulScope": "total",
+      "ulNutrientId": "vitC"
+     },
+     {
+      "id": "vitD",
+      "total": 2.0,
+      "food": 0.0,
+      "fortified": 2.0,
+      "supplement": 0.0,
+      "target": 15,
+      "ul": 100,
+      "ulAmount": 2.0,
+      "ulScope": "total",
+      "ulNutrientId": "vitD"
+     },
+     {
+      "id": "vitE",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 15,
+      "ul": 1000,
+      "ulAmount": 0.0,
+      "ulScope": "synthetic",
+      "ulNutrientId": "vitE"
+     },
+     {
+      "id": "vitK",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 120,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "thiamin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.2,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "riboflavin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.3,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "niacin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 16,
+      "ul": 35,
+      "ulAmount": 0.0,
+      "ulScope": "synthetic",
+      "ulNutrientId": "niacin"
+     },
+     {
+      "id": "vitB6",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.3,
+      "ul": 100,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "vitB6"
+     },
+     {
+      "id": "folate",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 400,
+      "ul": 1000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "folicAcid"
+     },
+     {
+      "id": "vitB12",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2.4,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "pantothenic",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 5,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "biotin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 30,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "choline",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 550,
+      "ul": 3500,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "choline"
+     },
+     {
+      "id": "calcium",
+      "total": 300.0,
+      "food": 300.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1000,
+      "ul": 2500,
+      "ulAmount": 300.0,
+      "ulScope": "total",
+      "ulNutrientId": "calcium"
+     },
+     {
+      "id": "chromium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 35,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "copper",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 900,
+      "ul": 10000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "copper"
+     },
+     {
+      "id": "fluoride",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 4,
+      "ul": 10,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "fluoride"
+     },
+     {
+      "id": "iodine",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 150,
+      "ul": 1100,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "iodine"
+     },
+     {
+      "id": "iron",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 8,
+      "ul": 45,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "iron"
+     },
+     {
+      "id": "magnesium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 400,
+      "ul": 350,
+      "ulAmount": 0.0,
+      "ulScope": "supplement",
+      "ulNutrientId": "magnesium"
+     },
+     {
+      "id": "manganese",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2.3,
+      "ul": 11,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "manganese"
+     },
+     {
+      "id": "molybdenum",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 45,
+      "ul": 2000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "molybdenum"
+     },
+     {
+      "id": "phosphorus",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 700,
+      "ul": 4000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "phosphorus"
+     },
+     {
+      "id": "selenium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 55,
+      "ul": 400,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "selenium"
+     },
+     {
+      "id": "zinc",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 11,
+      "ul": 40,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "zinc"
+     },
+     {
+      "id": "potassium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 3400,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "sodium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1500,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "chloride",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2300,
+      "ul": 3600,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "chloride"
+     },
+     {
+      "id": "boron",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 20,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "boron"
+     },
+     {
+      "id": "nickel",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 1.0,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "nickel"
+     },
+     {
+      "id": "vanadium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 1.8,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "vanadium"
+     },
+     {
+      "id": "water",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 3.7,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "carbohydrate",
+      "total": 78.0,
+      "food": 78.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 130,
+      "ul": null,
+      "ulAmount": 78.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "fiber",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 38,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "protein",
+      "total": 31.0,
+      "food": 31.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 52.0,
+      "ul": null,
+      "ulAmount": 31.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "linoleic",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 17,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "ala",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.6,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     }
+    ],
+    "ulFlags": [],
+    "loggedDaysCount": 1,
+    "activity7Days": {
+     "moderateMinutes": 0.0,
+     "vigorousMinutes": 0.0,
+     "moderateEquivalentMinutes": 0.0,
+     "strengthDays": 0,
+     "suggestedLevel": "inactive"
+    }
+   },
+   "man30|label_unnamed": {
+    "energyInKcal": 0.0,
+    "eerKcal": 2450,
+    "eerNotComputed": null,
+    "energyOutWorkoutKcal": 0,
+    "macros": {
+     "protein": {
+      "grams": 0.0,
+      "pct": null,
+      "status": null
+     },
+     "fat": {
+      "grams": 0.0,
+      "pct": null,
+      "status": null
+     },
+     "carbohydrate": {
+      "grams": 0.0,
+      "pct": null,
+      "status": null
+     }
+    },
+    "macroRatioNotComputed": "incompleteMacroData",
+    "foodsMissingMacros": 2,
+    "foodsMissingEnergy": 2,
+    "sugar": {
+     "addedSugarG": 0.0,
+     "pct": 0.0,
+     "mealsOverLimit": [],
+     "unknownSugarFoods": []
+    },
+    "nutrients": [
+     {
+      "id": "vitA",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 900,
+      "ul": 3000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "retinol"
+     },
+     {
+      "id": "vitC",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 90,
+      "ul": 2000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "vitC"
+     },
+     {
+      "id": "vitD",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 15,
+      "ul": 100,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "vitD"
+     },
+     {
+      "id": "vitE",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 15,
+      "ul": 1000,
+      "ulAmount": 0.0,
+      "ulScope": "synthetic",
+      "ulNutrientId": "vitE"
+     },
+     {
+      "id": "vitK",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 120,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "thiamin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.2,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "riboflavin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.3,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "niacin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 16,
+      "ul": 35,
+      "ulAmount": 0.0,
+      "ulScope": "synthetic",
+      "ulNutrientId": "niacin"
+     },
+     {
+      "id": "vitB6",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.3,
+      "ul": 100,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "vitB6"
+     },
+     {
+      "id": "folate",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 400,
+      "ul": 1000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "folicAcid"
+     },
+     {
+      "id": "vitB12",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2.4,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "pantothenic",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 5,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "biotin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 30,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "choline",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 550,
+      "ul": 3500,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "choline"
+     },
+     {
+      "id": "calcium",
+      "total": 400.0,
+      "food": 400.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1000,
+      "ul": 2500,
+      "ulAmount": 400.0,
+      "ulScope": "total",
+      "ulNutrientId": "calcium"
+     },
+     {
+      "id": "chromium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 35,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "copper",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 900,
+      "ul": 10000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "copper"
+     },
+     {
+      "id": "fluoride",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 4,
+      "ul": 10,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "fluoride"
+     },
+     {
+      "id": "iodine",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 150,
+      "ul": 1100,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "iodine"
+     },
+     {
+      "id": "iron",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 8,
+      "ul": 45,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "iron"
+     },
+     {
+      "id": "magnesium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 400,
+      "ul": 350,
+      "ulAmount": 0.0,
+      "ulScope": "supplement",
+      "ulNutrientId": "magnesium"
+     },
+     {
+      "id": "manganese",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2.3,
+      "ul": 11,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "manganese"
+     },
+     {
+      "id": "molybdenum",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 45,
+      "ul": 2000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "molybdenum"
+     },
+     {
+      "id": "phosphorus",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 700,
+      "ul": 4000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "phosphorus"
+     },
+     {
+      "id": "selenium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 55,
+      "ul": 400,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "selenium"
+     },
+     {
+      "id": "zinc",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 11,
+      "ul": 40,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "zinc"
+     },
+     {
+      "id": "potassium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 3400,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "sodium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1500,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "chloride",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2300,
+      "ul": 3600,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "chloride"
+     },
+     {
+      "id": "boron",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 20,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "boron"
+     },
+     {
+      "id": "nickel",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 1.0,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "nickel"
+     },
+     {
+      "id": "vanadium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 1.8,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "vanadium"
+     },
+     {
+      "id": "water",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 3.7,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "carbohydrate",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 130,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "fiber",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 38,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "protein",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 52.0,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "linoleic",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 17,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "ala",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.6,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     }
+    ],
+    "ulFlags": [],
+    "loggedDaysCount": 1,
+    "activity7Days": {
+     "moderateMinutes": 0.0,
+     "vigorousMinutes": 0.0,
+     "moderateEquivalentMinutes": 0.0,
+     "strengthDays": 0,
+     "suggestedLevel": "inactive"
+    }
    }
   },
   "averageReport": {
@@ -6008,6 +7650,7 @@
       "status": "within"
      }
     },
+    "macroRatioNotComputed": null,
     "averageAddedSugarG": 6.5,
     "addedSugarPercentEnergy": 1.3866666666666667,
     "nutrients": [
@@ -6499,6 +8142,7 @@
       "status": "within"
      }
     },
+    "macroRatioNotComputed": null,
     "averageAddedSugarG": 0.0,
     "addedSugarPercentEnergy": 0.0,
     "nutrients": [
@@ -7002,6 +8646,7 @@
       "status": "below"
      }
     },
+    "macroRatioNotComputed": null,
     "averageAddedSugarG": 0.0,
     "addedSugarPercentEnergy": 0.0,
     "nutrients": [
@@ -7434,6 +9079,990 @@
       "target": 52.0,
       "ul": null,
       "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "linoleic",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 17,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "ala",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.6,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     }
+    ],
+    "ulFlags": [],
+    "activity7Days": {
+     "moderateMinutes": 0.0,
+     "vigorousMinutes": 0.0,
+     "moderateEquivalentMinutes": 0.0,
+     "strengthDays": 0,
+     "suggestedLevel": "inactive"
+    }
+   },
+   "man30|partial_mix": {
+    "loggedDaysCount": 3,
+    "averageEnergyInKcal": 1440.0,
+    "eerKcal": 2450,
+    "eerNotComputed": null,
+    "macros": {
+     "protein": {
+      "grams": 55.333333333333336,
+      "pct": 14.888337468982629,
+      "status": "within"
+     },
+     "fat": {
+      "grams": 54.0,
+      "pct": 36.47642679900744,
+      "status": "above"
+     },
+     "carbohydrate": {
+      "grams": 173.0,
+      "pct": 48.635235732009924,
+      "status": "within"
+     }
+    },
+    "macroRatioNotComputed": null,
+    "averageAddedSugarG": 20.333333333333332,
+    "addedSugarPercentEnergy": 5.648148148148148,
+    "nutrients": [
+     {
+      "id": "vitA",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 900,
+      "ul": 3000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "retinol"
+     },
+     {
+      "id": "vitC",
+      "total": 198.33333333333331,
+      "food": 31.666666666666668,
+      "fortified": 0.0,
+      "supplement": 166.66666666666666,
+      "target": 90,
+      "ul": 2000,
+      "ulAmount": 198.33333333333334,
+      "ulScope": "total",
+      "ulNutrientId": "vitC"
+     },
+     {
+      "id": "vitD",
+      "total": 0.6666666666666666,
+      "food": 0.0,
+      "fortified": 0.6666666666666666,
+      "supplement": 0.0,
+      "target": 15,
+      "ul": 100,
+      "ulAmount": 0.6666666666666666,
+      "ulScope": "total",
+      "ulNutrientId": "vitD"
+     },
+     {
+      "id": "vitE",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 15,
+      "ul": 1000,
+      "ulAmount": 0.0,
+      "ulScope": "synthetic",
+      "ulNutrientId": "vitE"
+     },
+     {
+      "id": "vitK",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 120,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "thiamin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.2,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "riboflavin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.3,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "niacin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 16,
+      "ul": 35,
+      "ulAmount": 0.0,
+      "ulScope": "synthetic",
+      "ulNutrientId": "niacin"
+     },
+     {
+      "id": "vitB6",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.3,
+      "ul": 100,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "vitB6"
+     },
+     {
+      "id": "folate",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 400,
+      "ul": 1000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "folicAcid"
+     },
+     {
+      "id": "vitB12",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2.4,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "pantothenic",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 5,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "biotin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 30,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "choline",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 550,
+      "ul": 3500,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "choline"
+     },
+     {
+      "id": "calcium",
+      "total": 350.0,
+      "food": 350.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1000,
+      "ul": 2500,
+      "ulAmount": 350.0,
+      "ulScope": "total",
+      "ulNutrientId": "calcium"
+     },
+     {
+      "id": "chromium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 35,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "copper",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 900,
+      "ul": 10000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "copper"
+     },
+     {
+      "id": "fluoride",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 4,
+      "ul": 10,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "fluoride"
+     },
+     {
+      "id": "iodine",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 150,
+      "ul": 1100,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "iodine"
+     },
+     {
+      "id": "iron",
+      "total": 4.0,
+      "food": 4.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 8,
+      "ul": 45,
+      "ulAmount": 4.0,
+      "ulScope": "total",
+      "ulNutrientId": "iron"
+     },
+     {
+      "id": "magnesium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 400,
+      "ul": 350,
+      "ulAmount": 0.0,
+      "ulScope": "supplement",
+      "ulNutrientId": "magnesium"
+     },
+     {
+      "id": "manganese",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2.3,
+      "ul": 11,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "manganese"
+     },
+     {
+      "id": "molybdenum",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 45,
+      "ul": 2000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "molybdenum"
+     },
+     {
+      "id": "phosphorus",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 700,
+      "ul": 4000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "phosphorus"
+     },
+     {
+      "id": "selenium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 55,
+      "ul": 400,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "selenium"
+     },
+     {
+      "id": "zinc",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 11,
+      "ul": 40,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "zinc"
+     },
+     {
+      "id": "potassium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 3400,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "sodium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1500,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "chloride",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2300,
+      "ul": 3600,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "chloride"
+     },
+     {
+      "id": "boron",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 20,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "boron"
+     },
+     {
+      "id": "nickel",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 1.0,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "nickel"
+     },
+     {
+      "id": "vanadium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 1.8,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "vanadium"
+     },
+     {
+      "id": "water",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 3.7,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "carbohydrate",
+      "total": 173.0,
+      "food": 173.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 130,
+      "ul": null,
+      "ulAmount": 173.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "fiber",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 38,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "protein",
+      "total": 55.333333333333336,
+      "food": 55.333333333333336,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 52.0,
+      "ul": null,
+      "ulAmount": 55.333333333333336,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "linoleic",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 17,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "ala",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.6,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     }
+    ],
+    "ulFlags": [],
+    "activity7Days": {
+     "moderateMinutes": 0.0,
+     "vigorousMinutes": 0.0,
+     "moderateEquivalentMinutes": 0.0,
+     "strengthDays": 0,
+     "suggestedLevel": "inactive"
+    }
+   },
+   "man30|partial_only": {
+    "loggedDaysCount": 2,
+    "averageEnergyInKcal": 335.0,
+    "eerKcal": 2450,
+    "eerNotComputed": null,
+    "macros": {
+     "protein": {
+      "grams": 15.5,
+      "pct": null,
+      "status": null
+     },
+     "fat": {
+      "grams": 7.5,
+      "pct": null,
+      "status": null
+     },
+     "carbohydrate": {
+      "grams": 39.0,
+      "pct": null,
+      "status": null
+     }
+    },
+    "macroRatioNotComputed": "incompleteMacroData",
+    "averageAddedSugarG": 0.0,
+    "addedSugarPercentEnergy": 0.0,
+    "nutrients": [
+     {
+      "id": "vitA",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 900,
+      "ul": 3000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "retinol"
+     },
+     {
+      "id": "vitC",
+      "total": 250.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 250.0,
+      "target": 90,
+      "ul": 2000,
+      "ulAmount": 250.0,
+      "ulScope": "total",
+      "ulNutrientId": "vitC"
+     },
+     {
+      "id": "vitD",
+      "total": 1.0,
+      "food": 0.0,
+      "fortified": 1.0,
+      "supplement": 0.0,
+      "target": 15,
+      "ul": 100,
+      "ulAmount": 1.0,
+      "ulScope": "total",
+      "ulNutrientId": "vitD"
+     },
+     {
+      "id": "vitE",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 15,
+      "ul": 1000,
+      "ulAmount": 0.0,
+      "ulScope": "synthetic",
+      "ulNutrientId": "vitE"
+     },
+     {
+      "id": "vitK",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 120,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "thiamin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.2,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "riboflavin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.3,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "niacin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 16,
+      "ul": 35,
+      "ulAmount": 0.0,
+      "ulScope": "synthetic",
+      "ulNutrientId": "niacin"
+     },
+     {
+      "id": "vitB6",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1.3,
+      "ul": 100,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "vitB6"
+     },
+     {
+      "id": "folate",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 400,
+      "ul": 1000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "folicAcid"
+     },
+     {
+      "id": "vitB12",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2.4,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "pantothenic",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 5,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "biotin",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 30,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "choline",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 550,
+      "ul": 3500,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "choline"
+     },
+     {
+      "id": "calcium",
+      "total": 350.0,
+      "food": 350.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1000,
+      "ul": 2500,
+      "ulAmount": 350.0,
+      "ulScope": "total",
+      "ulNutrientId": "calcium"
+     },
+     {
+      "id": "chromium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 35,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "copper",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 900,
+      "ul": 10000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "copper"
+     },
+     {
+      "id": "fluoride",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 4,
+      "ul": 10,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "fluoride"
+     },
+     {
+      "id": "iodine",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 150,
+      "ul": 1100,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "iodine"
+     },
+     {
+      "id": "iron",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 8,
+      "ul": 45,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "iron"
+     },
+     {
+      "id": "magnesium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 400,
+      "ul": 350,
+      "ulAmount": 0.0,
+      "ulScope": "supplement",
+      "ulNutrientId": "magnesium"
+     },
+     {
+      "id": "manganese",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2.3,
+      "ul": 11,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "manganese"
+     },
+     {
+      "id": "molybdenum",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 45,
+      "ul": 2000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "molybdenum"
+     },
+     {
+      "id": "phosphorus",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 700,
+      "ul": 4000,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "phosphorus"
+     },
+     {
+      "id": "selenium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 55,
+      "ul": 400,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "selenium"
+     },
+     {
+      "id": "zinc",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 11,
+      "ul": 40,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "zinc"
+     },
+     {
+      "id": "potassium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 3400,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "sodium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 1500,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "chloride",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 2300,
+      "ul": 3600,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "chloride"
+     },
+     {
+      "id": "boron",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 20,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "boron"
+     },
+     {
+      "id": "nickel",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 1.0,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "nickel"
+     },
+     {
+      "id": "vanadium",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": null,
+      "ul": 1.8,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": "vanadium"
+     },
+     {
+      "id": "water",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 3.7,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "carbohydrate",
+      "total": 39.0,
+      "food": 39.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 130,
+      "ul": null,
+      "ulAmount": 39.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "fiber",
+      "total": 0.0,
+      "food": 0.0,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 38,
+      "ul": null,
+      "ulAmount": 0.0,
+      "ulScope": "total",
+      "ulNutrientId": null
+     },
+     {
+      "id": "protein",
+      "total": 15.5,
+      "food": 15.5,
+      "fortified": 0.0,
+      "supplement": 0.0,
+      "target": 52.0,
+      "ul": null,
+      "ulAmount": 15.5,
       "ulScope": "total",
       "ulNutrientId": null
      },
@@ -8002,6 +10631,41 @@
    "vitE_supplement_ul_only": true,
    "calcium_food": true,
    "unknown_nutrient": false
+  },
+  "activitySuggestion": {
+   "khong_buoi_tap": null,
+   "ghi_3_ngay": null,
+   "ghi_4_ngay_mot_buoi": {
+    "level": "inactive",
+    "workoutCount": 1,
+    "moderateEquivalentMinPerDay": 6
+   },
+   "dung_30_phut": {
+    "level": "lowActive",
+    "workoutCount": 7,
+    "moderateEquivalentMinPerDay": 30
+   },
+   "duoi_30_phut": {
+    "level": "inactive",
+    "workoutCount": 7,
+    "moderateEquivalentMinPerDay": 29
+   },
+   "dung_60_phut": {
+    "level": "active",
+    "workoutCount": 7,
+    "moderateEquivalentMinPerDay": 60
+   },
+   "van_dong_vien": {
+    "level": "veryActive",
+    "workoutCount": 11,
+    "moderateEquivalentMinPerDay": 147
+   },
+   "tap_nhe": {
+    "level": "inactive",
+    "workoutCount": 3,
+    "moderateEquivalentMinPerDay": 8
+   },
+   "ma_la": null
   }
  },
  "sanityCases": [
@@ -8271,6 +10935,281 @@
      "timeOfDay": 1200
     }
    ]
+  }
+ ],
+ "suggestionCases": [
+  {
+   "name": "khong_buoi_tap",
+   "workouts": [],
+   "loggedDays": 7
+  },
+  {
+   "name": "ghi_3_ngay",
+   "workouts": [
+    {
+     "code": "17200",
+     "minutes": 45,
+     "day": "2026-11-18"
+    },
+    {
+     "code": "17200",
+     "minutes": 45,
+     "day": "2026-11-19"
+    },
+    {
+     "code": "17200",
+     "minutes": 45,
+     "day": "2026-11-20"
+    },
+    {
+     "code": "17200",
+     "minutes": 45,
+     "day": "2026-11-21"
+    },
+    {
+     "code": "17200",
+     "minutes": 45,
+     "day": "2026-11-22"
+    },
+    {
+     "code": "17200",
+     "minutes": 45,
+     "day": "2026-11-23"
+    },
+    {
+     "code": "17200",
+     "minutes": 45,
+     "day": "2026-11-24"
+    }
+   ],
+   "loggedDays": 3
+  },
+  {
+   "name": "ghi_4_ngay_mot_buoi",
+   "workouts": [
+    {
+     "code": "17200",
+     "minutes": 45,
+     "day": "2026-11-18"
+    }
+   ],
+   "loggedDays": 4
+  },
+  {
+   "name": "dung_30_phut",
+   "workouts": [
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-18"
+    },
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-19"
+    },
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-20"
+    },
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-21"
+    },
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-22"
+    },
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-23"
+    },
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-24"
+    }
+   ],
+   "loggedDays": 7
+  },
+  {
+   "name": "duoi_30_phut",
+   "workouts": [
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-18"
+    },
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-19"
+    },
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-20"
+    },
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-21"
+    },
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-22"
+    },
+    {
+     "code": "17200",
+     "minutes": 30,
+     "day": "2026-11-23"
+    },
+    {
+     "code": "17200",
+     "minutes": 29,
+     "day": "2026-11-18"
+    }
+   ],
+   "loggedDays": 7
+  },
+  {
+   "name": "dung_60_phut",
+   "workouts": [
+    {
+     "code": "17200",
+     "minutes": 60,
+     "day": "2026-11-18"
+    },
+    {
+     "code": "17200",
+     "minutes": 60,
+     "day": "2026-11-19"
+    },
+    {
+     "code": "17200",
+     "minutes": 60,
+     "day": "2026-11-20"
+    },
+    {
+     "code": "17200",
+     "minutes": 60,
+     "day": "2026-11-21"
+    },
+    {
+     "code": "17200",
+     "minutes": 60,
+     "day": "2026-11-22"
+    },
+    {
+     "code": "17200",
+     "minutes": 60,
+     "day": "2026-11-23"
+    },
+    {
+     "code": "17200",
+     "minutes": 60,
+     "day": "2026-11-24"
+    }
+   ],
+   "loggedDays": 5
+  },
+  {
+   "name": "van_dong_vien",
+   "workouts": [
+    {
+     "code": "12090",
+     "minutes": 60,
+     "day": "2026-11-18"
+    },
+    {
+     "code": "12090",
+     "minutes": 60,
+     "day": "2026-11-19"
+    },
+    {
+     "code": "12090",
+     "minutes": 60,
+     "day": "2026-11-20"
+    },
+    {
+     "code": "12090",
+     "minutes": 60,
+     "day": "2026-11-21"
+    },
+    {
+     "code": "12090",
+     "minutes": 60,
+     "day": "2026-11-22"
+    },
+    {
+     "code": "12090",
+     "minutes": 60,
+     "day": "2026-11-23"
+    },
+    {
+     "code": "12090",
+     "minutes": 60,
+     "day": "2026-11-24"
+    },
+    {
+     "code": "02050",
+     "minutes": 60,
+     "day": "2026-11-18"
+    },
+    {
+     "code": "02054",
+     "minutes": 30,
+     "day": "2026-11-18"
+    },
+    {
+     "code": "02024",
+     "minutes": 15,
+     "day": "2026-11-20"
+    },
+    {
+     "code": "02160",
+     "minutes": 45,
+     "day": "2026-11-21"
+    }
+   ],
+   "loggedDays": 7
+  },
+  {
+   "name": "tap_nhe",
+   "workouts": [
+    {
+     "code": "17190",
+     "minutes": 20,
+     "day": "2026-11-18"
+    },
+    {
+     "code": "17190",
+     "minutes": 20,
+     "day": "2026-11-20"
+    },
+    {
+     "code": "17190",
+     "minutes": 20,
+     "day": "2026-11-22"
+    }
+   ],
+   "loggedDays": 4
+  },
+  {
+   "name": "ma_la",
+   "workouts": [
+    {
+     "code": "99999",
+     "minutes": 60,
+     "day": "2026-11-18"
+    }
+   ],
+   "loggedDays": 7
   }
  ]
 }

@@ -544,6 +544,35 @@ void main() {
     await mem.close();
   });
 
+  group('hoạt động ghi gần nhất (đặc tả audit-ux-2026-12-04, mục 16)', () {
+    final backends = <String, Future<JournalRepository> Function()>{
+      'CSDL': () async => createdRepo(testOpener(tempDir(), FakeSecureKeyStore())),
+      'bộ nhớ': () async => InMemoryJournalRepository(),
+    };
+    for (final MapEntry(key: name, value: open) in backends.entries) {
+      test('$name: mỗi mã một lần, mới nhất theo giờ bắt đầu trước, tối đa 5', () async {
+        final repo = await open();
+        expect(await repo.recentActivityCodes(), isEmpty);
+        Future<int> add(String code, int day, [int hour = 7]) =>
+            repo.addWorkout(DateTime(2026, 11, day, hour), WorkoutEntry(activityCode: code, minutes: 30));
+        await add('a', 1);
+        await add('b', 2);
+        await add('c', 3);
+        await add('d', 4);
+        await add('e', 5);
+        await add('f', 6);
+        // Ghi sau cho một ngày cũ: không nhảy lên đầu.
+        await add('g', 1, 6);
+        // Tập lại 'b': chỉ một lần, lên đầu.
+        final again = await add('b', 7);
+        expect(await repo.recentActivityCodes(), ['b', 'f', 'e', 'd', 'c']);
+        expect(await repo.recentActivityCodes(limit: 2), ['b', 'f']);
+        await repo.deleteWorkout(again);
+        expect(await repo.recentActivityCodes(), ['f', 'e', 'd', 'c', 'b']);
+      });
+    }
+  });
+
   test('bảng profile chỉ có các cột đã định, không có tên bệnh, tên thuốc', () async {
     final repo = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));
     final cols = [for (final r in await repo.db.customSelect('PRAGMA table_info(profile)').get()) r.data['name']];

@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 03/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 05/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -685,13 +685,20 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Sao lưu, quyền riêng tư:** mã khôi phục gõ chữ thường, thiếu gạch hay thừa cách vẫn mở được (thử nguyên văn trước; định dạng bản sao lưu giữ nguyên); lỗi tạo tệp bằng tiếng Việt; hủy chọn chỗ lưu khi xuất dữ liệu thì không báo lỗi; sửa hai câu đồng ý Drive (nghĩa không đổi nên giữ phiên bản đồng ý), câu xuất dữ liệu ở Hồ sơ, hộp thoại lưu trữ (nói rõ lịch dừng, chưa khôi phục được); "Rút đồng ý" phải gõ "XÓA".
     - **Màn và chữ:** nút dẫn đúng chỗ (Hôm nay trống mở Ghi bổ sung khi đã có sản phẩm; Ghi bổ sung và Lần uống hôm nay trống có "Thêm sản phẩm"; "Chụp ảnh nhãn" ở tìm thư viện mở chụp luôn); một từ "Kho"; ô nhập nhãn luôn thấy đơn vị; Ghi món ghi "kcal"; mục tiêu calo ở Hôm nay còn một chỗ; Nhật ký "vuốt sang trái", bỏ chữ lặp, ngày trống chỉ còn nút nổi; ẩn mục lưu ý trống; ô mã vạch mở bàn phím số; bỏ mũi tên ở dòng mở hộp thoại; tên nguồn trong gói viết lời thường (đổi 4 tên, số liệu không đổi).
     - **Lỗi có từ trước, phát hiện khi viết test:** đổi ngày mà nước đọc xong sau cùng thì Hôm nay kẹt nội dung ngày cũ dưới tiêu đề ngày mới và bảng cảnh báo không mở (`TodayViewModel`).
-    - **Mục 3, 16, 17** (chất chưa biết hiện thành 0, màn buổi tập, mức vận động): nháp [đặc tả](specs/audit-ux-2026-12-04.md), chờ duyệt, chưa code.
+    - **Mục 3, 16, 17** (chất chưa biết hiện thành 0, màn buổi tập, mức vận động): làm ở mục 101.
     - **Chủ dự án yêu cầu thêm sau khi xem trên máy** (04/12/2026): Giờ trong ngày mở từ Tôi chỉ hiện "Lưu" khi đã đổi, lưu xong báo "Đã lưu giờ trong ngày."; sửa màn này mở chậm: nó đọc lại CSDL nên khung đầu trống, mà hiệu ứng chuyển màn Material 3 chụp khung đầu rồi giữ tới hết 450 ms (đã kiểm bằng test tạm). Nay lấy từ cache cài đặt, có nội dung ngay khung đầu.
     - **Lần uống hôm nay lấy lại dòng thời gian** (chủ dự án thấy bản trước M3 đẹp hơn, 04/12/2026): cột giờ, dấu trạng thái và đường nối, bên phải là dòng danh sách M3 như hiện nay (không khung thẻ, không biểu tượng đầu dòng). M3 không có thành phần này nên tự dựng, không thêm thư viện. Không dùng `IntrinsicHeight` như bản cũ: `ListTile` tính thiếu chiều cao khi tên xuống dòng, là lý do hai khung từng chạm nhau.
     - Test: app 627 đạt, 7 bỏ qua trên máy dev (6 golden chỉ chạy trên Linux, 1 test sinh dữ liệu giả lập), `journal_db` 147, engine 316; `flutter analyze` và `verify_pack.py` sạch. CI của PR #141 đạt.
     - S24: 04/12/2026 đã cài bản prod build từ commit c255e3a, có dòng thời gian (`adb install -r --user 0`, giữ dữ liệu); APK 101.599.692 byte, tệp trên máy trùng sha256 với bản build. Máy ảo Android 11 còn ở commit 0127358 (bản dev, x64): app mở được vào màn Hôm nay.
+101. **Chất chưa biết, màn buổi tập, mức vận động** (nhánh `feat/audit-ux-3-16-17`; mục 3, 16, 17 của [báo cáo rà soát](audit-ux-2026-12-04.md)):
+    - [Đặc tả](specs/audit-ux-2026-12-04.md) chủ dự án duyệt 04/12/2026 (theo cả ba đề xuất); [thiết kế UX](design/audit-ux-2026-12-04.md) duyệt 05/12/2026. Đã code. Cùng ngày chủ dự án đổi cách hiện hoạt động: danh sách chỉ ghi calo, hoạt động đang chọn ghi calo rồi MET, bỏ chữ Nhẹ/Vừa/Mạnh.
+    - **Số chưa nhập (mục 3):** món nhập từ nhãn giữ số 0 đã gõ; số chưa nhập ghi "chưa rõ", không hiện 0. Ngày có món nhãn chưa đủ đạm, béo, carb thì không đánh giá tỷ lệ (engine trả `NotComputed(incompleteMacroData)`) và ghi số món; món thiếu năng lượng thì Hôm nay ghi tổng chưa gồm mấy món. Món từ thư viện coi là đủ số.
+    - **Buổi tập (mục 16):** Thêm có nhóm "Gần đây" tối đa 5 và chọn giờ; Sửa là biểu mẫu ngắn, đổi hoạt động qua màn tìm, "Xóa khỏi nhật ký" thấy ngay; không ghi được giờ chưa tới.
+    - **Mức vận động (mục 17):** bốn dòng chọn kèm mô tả theo ngưỡng trong gói; gợi ý tính 7 ngày tới hôm nay, chỉ khi ít nhất 4 ngày có ghi và có buổi tập (`minLoggedDays: 4` trong `build_pack.py`; không đổi con số của chuẩn nên giữ phiên bản gói 2026.11.25-2). Không đổi lược đồ CSDL.
+    - Ngày 05/12/2026: app 722 test đạt, 7 bỏ qua trên máy dev; engine 396, `journal_db` 157; `flutter analyze`, `verify_pack.py` và định dạng sạch.
+    - S24: 05/12/2026 cài bản prod build từ commit 70b5da0 của nhánh này, trước khi gộp (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. Chưa thử trên máy.
 
-102. **Chỉnh giao diện theo góp ý trên máy, sửa màn Ghi nước mở chậm** (04/12/2026; nhánh `fix/can-doi-giao-dien-0412`, [PR #142](https://github.com/anhdt9/wholewell-app/pull/142) **đã gộp**; sửa nhỏ sau khi xem trên máy, không cần đặc tả; mục 101 ở nhánh `feat/audit-ux-3-16-17`, chưa gộp):
+102. **Chỉnh giao diện theo góp ý trên máy, sửa màn Ghi nước mở chậm** (04/12/2026; nhánh `fix/can-doi-giao-dien-0412`, [PR #142](https://github.com/anhdt9/wholewell-app/pull/142) **đã gộp**; sửa nhỏ sau khi xem trên máy, không cần đặc tả; mục 101 làm sau, ở nhánh `feat/audit-ux-3-16-17`):
     - **Ghi nước mở chậm:** cùng nguyên nhân với Giờ trong ngày: lượng lần trước đọc muộn nên khung đầu trống, mà hiệu ứng chuyển màn Material 3 chụp khung đó. Nay Hôm nay đọc sẵn (`JournalDayRepository.watchLastWaterMl`), màn có ô nhập ngay khung đầu. Rà các màn khác bằng test tạm: Chi tiết sản phẩm và Quản lý hộp còn vòng tải ở khung đầu, **chưa sửa**.
     - **Lần uống hôm nay:** dấu trạng thái 20 dp (trước 28); cụm giờ và dấu cao bằng hai dòng chữ nên nằm giữa dòng.
     - **Bảng Cảnh báo hôm nay:** mỗi chất vượt là một dòng danh sách trên thẻ cảnh báo, biểu tượng tròn và mũi tên canh giữa, phần vượt có dòng riêng màu đỏ, câu về món ăn thẳng lề chữ (lệch do mũi tên nằm trong hàng canh theo chân chữ). Tiêu đề bảng không còn bị nút "Đánh dấu đã đọc" ép thành hai dòng: không đủ chỗ thì nút xuống dưới.
@@ -773,13 +780,13 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 113. **"Uống sớm?" chỉ trong 1 giờ trước giờ uống** (chủ dự án yêu cầu 05/12/2026; nhánh `fix/uong-som-mot-gio`; đổi nhỏ, ghi vào [đặc tả](specs/next-dose-card.md) và [thiết kế](design/next-dose-card.md)):
     - Cùng PR, chủ dự án chọn trong 3 phương án: nút » ở thanh ngày có nền tonal của M3, để không lạc xa nút ›.
     - Thẻ lần uống ở Hôm nay: sớm hơn 1 giờ không có nút (chạm cả hàng vẫn mở Lần uống hôm nay); trong 1 giờ trước giờ uống là "Uống sớm?"; từ giờ uống như mục 111. Màn Lần uống hôm nay không đổi.
-    - Ngày 05/12/2026: app 694 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
+    - Ngày 05/12/2026: app 694 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chủ dự án đã gộp (PR #153); cài bản prod từ `main` (0dc8603, gồm cả mục 114) lên S24 lúc 13:08 bằng `adb install -r --user 0`, dữ liệu giữ nguyên.
 114. **Ẩn thẻ lần uống khi chưa tới giờ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/an-the-lan-uong`, nối tiếp mục 113; ghi vào [đặc tả](specs/next-dose-card.md) và [thiết kế](design/next-dose-card.md)):
     - Chưa tới giờ uống, thẻ ở Hôm nay có nút ✕: ẩn thẻ của lần đó, kèm "Hoàn tác"; đúng giờ tự hiện lại với "Đã uống".
     - Tôi → Hiển thị có mục "Thẻ ở màn Hôm nay": công tắc "Bạn có biết" (đổi nhãn) và "Lần uống sắp tới" (mới; tắt thì thẻ chỉ hiện từ đúng giờ).
     - Thẻ vượt giới hạn và dòng thận trọng không tắt được. Không đổi engine, gói dữ liệu, lược đồ CSDL, nhắc giờ.
     - Màn 360 dp, trong 1 giờ trước giờ uống: ✕ ở góc nên "Uống sớm?" xuống dòng dưới.
-    - Ngày 05/12/2026: app 698 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
+    - Ngày 05/12/2026: app 698 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chủ dự án đã gộp (PR #154); đã cài lên S24 cùng bản ở mục 113, chủ dự án thử và báo ổn cả.
 
 ## Để sau MVP (giai đoạn 2)
 

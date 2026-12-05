@@ -229,6 +229,7 @@ OnboardingViewModel testOnboardingViewModel(AppBootstrap state, {bool upgrade = 
     onboarding: state.onboardingRepository,
     backup: state.backupRepository,
     settings: state.settingsRepository,
+    pack: state.pack,
     upgrade: upgrade,
   );
   addTearDown(vm.dispose);
@@ -403,7 +404,6 @@ ProfileScreen testProfileScreen(AppBootstrap state) {
   final vm = ProfileViewModel(
     settings: state.settingsRepository,
     journalDay: state.journalDayRepository,
-    viewedDay: state.viewedDay,
     onboarding: state.onboardingRepository,
     pack: state.pack,
   );
@@ -425,13 +425,14 @@ WaterLogScreen testWaterLogScreen(AppBootstrap state) {
   return WaterLogScreen(viewModel: vm);
 }
 
-/// Màn Thêm buổi tập, ViewModel đọc repository của [state]; tự hủy sau test.
-WorkoutLogScreen testWorkoutLogScreen(AppBootstrap state) {
+/// Màn Thêm buổi tập (có [editing] thì là màn Sửa), ViewModel đọc repository của [state]; tự hủy sau test.
+WorkoutLogScreen testWorkoutLogScreen(AppBootstrap state, {WorkoutRecord? editing}) {
   final vm = WorkoutLogViewModel(
     journalDay: state.journalDayRepository,
     viewedDay: state.viewedDay,
     settings: state.settingsRepository,
     pack: state.pack,
+    editing: editing,
   );
   addTearDown(vm.dispose);
   return WorkoutLogScreen(viewModel: vm);

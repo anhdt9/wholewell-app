@@ -19,10 +19,12 @@ class OnboardingViewModel extends ChangeNotifier {
     required OnboardingRepository onboarding,
     required BackupRepository backup,
     required SettingsRepository settings,
+    required ReferencePack pack,
     this.upgrade = false,
   }) : _onboarding = onboarding,
        _backup = backup,
-       _settingsRepo = settings {
+       _settingsRepo = settings,
+       _pack = pack {
     _settings = settings.watch(notifyListeners);
     _backup.addListener(notifyListeners);
     submitConsent = Command1(_submitConsent);
@@ -37,6 +39,7 @@ class OnboardingViewModel extends ChangeNotifier {
   final OnboardingRepository _onboarding;
   final BackupRepository _backup;
   final SettingsRepository _settingsRepo;
+  final ReferencePack _pack;
   late final CacheHandle<SettingsData> _settings;
 
   /// Luồng nâng cấp CSDL `khung-tam-0` (không có Chào mừng; không đồng ý thì xóa dữ liệu cũ).
@@ -58,6 +61,9 @@ class OnboardingViewModel extends ChangeNotifier {
   late final Command1<PendingDeleteOutcome, bool> confirmPendingDriveDelete;
 
   int get minProfileAge => _onboarding.minProfileAge;
+
+  /// Ngưỡng phút vận động vừa mỗi ngày của từng mức, cho mô tả mức vận động ở bước 3/3.
+  Map<String, double> get levelThresholds => _pack.palSuggestionThresholds;
   bool get canRestore => _backup.canRestoreFromFile;
   bool get pendingDriveDelete => _backup.pendingDriveDelete;
   bool get pendingDriveDeleteNeedsReauth => _backup.pendingDriveDeleteNeedsReauth;

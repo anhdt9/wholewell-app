@@ -106,8 +106,8 @@ class _OnboardingBodyProfileScreenState extends State<OnboardingBodyProfileScree
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Gutter(
-            top: AppSpacing.sm,
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: BodyMetricsFields(
               sex: _sex,
               onSexChanged: (s) => setState(() => _sex = s),
@@ -119,6 +119,7 @@ class _OnboardingBodyProfileScreenState extends State<OnboardingBodyProfileScree
               onLevelChanged: (l) => setState(() => _level = l),
               onChanged: _revalidate,
               enabled: !_saving,
+              levelThresholds: _vm.levelThresholds,
             ),
           ),
           Gutter(

@@ -140,6 +140,12 @@ if pag.get("weeklyModerateMin") != [150, 300] or pag.get("weeklyVigorousMin") !=
     err(f"PAG weekly min sai: {pag}")
 if pag.get("strengthDaysPerWeek") != 2:
     err(f"PAG strengthDaysPerWeek sai: {pag.get('strengthDaysPerWeek')}")
+# Quy tắc của app (không phải chuẩn): ngưỡng gợi ý mức vận động (đặc tả audit-ux-2026-12-04, mục 17).
+pal = p["palSuggestion"]
+if pal.get("kind") != "app_heuristic" or pal.get("minLoggedDays") != 4:
+    err(f"palSuggestion sai loại hoặc số ngày tối thiểu: {pal}")
+if pal.get("moderateEquivalentMinPerDay") != {"lowActive": 30, "active": 60, "veryActive": 120}:
+    err(f"palSuggestion sai ngưỡng phút: {pal}")
 
 codes = [a["code"] for a in p["activities"]]
 if len(codes) != len(set(codes)):

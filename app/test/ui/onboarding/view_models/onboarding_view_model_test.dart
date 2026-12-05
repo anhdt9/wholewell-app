@@ -8,6 +8,7 @@ import 'package:wholewell/ui/onboarding/view_models/onboarding_view_model.dart';
 import '../../../../testing/fakes/fake_backup_repository.dart';
 import '../../../../testing/fakes/fake_onboarding_repository.dart';
 import '../../../../testing/fakes/fake_settings_repository.dart';
+import '../../../helpers/pump_app.dart';
 
 const _consent30 = (ageYears: 30, ageEnteredOn: '2026-11-29', caution: true, cautionAnsweredOn: '2026-11-29');
 
@@ -20,6 +21,7 @@ const _consent30 = (ageYears: 30, ageEnteredOn: '2026-11-29', caution: true, cau
     onboarding: repo,
     backup: FakeBackupRepository(),
     settings: FakeSettingsRepository(settings),
+    pack: testPack,
     upgrade: upgrade,
   );
   addTearDown(vm.dispose);

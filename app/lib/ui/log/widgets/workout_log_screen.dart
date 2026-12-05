@@ -1,4 +1,5 @@
-/// Thêm buổi tập mới hoặc sửa/xóa một buổi tập đã ghi: hộp thoại toàn màn hình (đặc tả ui-dong-bo, K3).
+/// Thêm buổi tập mới hoặc sửa/xóa một buổi tập đã ghi: hộp thoại toàn màn hình (đặc tả ui-dong-bo, K3; thiết kế
+/// audit-ux-2026-12-04, mục 16). Thêm: chọn trong danh sách (nhóm "Gần đây" ở đầu). Sửa: biểu mẫu ngắn.
 library;
 
 import 'package:app_core/app_core.dart';
@@ -33,11 +34,11 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   bool _pickError = false;
 
   /// Giá trị lúc mở, để biết người dùng đã sửa chưa (hỏi "Bỏ thay đổi?").
-  late final (String?, String) _initial;
+  late final (String?, String, DateTime) _initial;
 
   WorkoutLogViewModel get _vm => widget.viewModel;
 
-  (String?, String) get _current => (_code, _minutes.text);
+  (String?, String, DateTime) get _current => (_code, _minutes.text, _vm.at);
 
   @override
   void initState() {
@@ -59,10 +60,22 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     return v != null && v.isFinite && v > 0 ? v : null;
   }
 
+  /// Calo của [a] theo số phút đang nhập; null khi chưa tính được hoặc đang ẩn calo.
+  int? _kcal(Activity a) {
+    final minutes = _parsedMinutes;
+    if (minutes == null || _vm.hideCalories) return null;
+    return _vm.kcal(a, minutes)?.round();
+  }
+
   void _select(String code) => setState(() {
     _code = code;
     _pickError = false;
   });
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_vm.at));
+    if (picked != null && mounted) _vm.setTime(picked.hour, picked.minute);
+  }
 
   Future<void> _save() async {
     if (_vm.save.running || _vm.delete.running) return;
@@ -72,7 +85,14 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       _minutesError = minutes == null;
       _pickError = selected == null;
     });
-    if (selected == null || minutes == null) return; // lỗi hiện ở phần ghim trên đầu, luôn thấy
+    // Lỗi giờ nằm dưới dòng Giờ: cuộn danh sách về đầu cho thấy, không lưu.
+    if (_vm.timeNotYet) {
+      if (!_vm.isEditing && _scroll.hasClients) {
+        _scroll.animateTo(0, duration: Durations.medium2, curve: Easing.standard);
+      }
+      return;
+    }
+    if (selected == null || minutes == null) return;
     await _vm.save.execute(WorkoutEntry(activityCode: selected.code, minutes: minutes));
     if (!mounted || _vm.save.result == null) return;
     if (_vm.save.completed) {
@@ -99,146 +119,233 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([_vm, _vm.save, _vm.delete]),
-    builder: (context, _) => _build(context),
+    builder: (context, _) => FormDialog(
+      title: _vm.isEditing
+          ? AppLocalizations.of(context).workoutEditTitle
+          : AppLocalizations.of(context).workoutAddTitle,
+      onConfirm: _save,
+      busy: _vm.save.running || _vm.delete.running,
+      hasChanges: () => _current != _initial,
+      body: _vm.isEditing ? _editForm(context) : _addList(context),
+    ),
   );
 
-  Widget _build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final vm = _vm;
-    final theme = Theme.of(context);
-    final selected = vm.activity(_code);
-    final minutes = _parsedMinutes;
-    final kcal = selected == null || minutes == null ? null : vm.kcal(selected, minutes);
+  Widget _minutesField(AppLocalizations l10n) => Gutter(
+    child: TextField(
+      controller: _minutes,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      decoration: InputDecoration(
+        labelText: l10n.workoutDuration,
+        suffixText: l10n.workoutMinutesSuffix,
+        errorText: _minutesError ? l10n.labelInvalidPos : null,
+      ),
+      onChanged: (_) => setState(() => _minutesError = false),
+    ),
+  );
 
-    return FormDialog(
-      title: vm.isEditing ? l10n.workoutEditTitle : l10n.workoutAddTitle,
-      onConfirm: _save,
-      busy: vm.save.running || vm.delete.running,
-      hasChanges: () => _current != _initial,
-      body: RadioGroup<String>(
-        groupValue: _code,
-        onChanged: (v) {
-          if (v != null) _select(v);
-        },
-        // Thời lượng, ô tìm và dòng tóm tắt ghim trên đầu; chỉ danh sách hoạt động cuộn (chủ dự án yêu cầu 04/12/2026).
-        child: LayoutBuilder(
-          builder: (context, constraints) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Chỗ còn quá thấp (bàn phím mở, chữ rất lớn) thì phần ghim tự cuộn thay vì tràn.
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: constraints.maxHeight),
-                child: _PinnedHeader(
-                  list: _scroll,
-                  children: [
-                    if (!vm.isEditing && !vm.viewingToday) LoggingDayNote(vm.viewedDay),
-                    Gutter(
-                      child: TextField(
-                        controller: _minutes,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: InputDecoration(
-                          labelText: l10n.workoutDuration,
-                          suffixText: l10n.workoutMinutesSuffix,
-                          errorText: _minutesError ? l10n.labelInvalidPos : null,
-                        ),
-                        onChanged: (_) => setState(() => _minutesError = false),
-                      ),
-                    ),
-                    Gutter(
-                      top: AppSpacing.md,
-                      bottom: AppSpacing.sm,
-                      child: SearchViewBar(
-                        controller: _search,
-                        hint: l10n.workoutSearch,
-                        clearTooltip: l10n.searchClearTooltip,
-                        onQueryChanged: (_) {},
-                        onClose: _search.clear,
-                        results: _searchResults,
-                      ),
-                    ),
-                    if (selected != null && kcal != null && !vm.hideCalories)
-                      Gutter(
-                        bottom: AppSpacing.sm,
-                        child: Text(
-                          l10n.workoutSummary(activityLabel(selected.nameVi), fmt(selected.met), kcal.round()),
-                          style: tabularNumberStyle(theme.textTheme.bodyMedium),
-                        ),
-                      ),
-                    if (_pickError)
-                      Gutter(
-                        bottom: AppSpacing.sm,
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Row(
-                            children: [
-                              Icon(Symbols.error, size: 18, color: theme.colorScheme.error),
-                              const SizedBox(width: AppSpacing.sm),
-                              Expanded(
-                                child: Text(
-                                  l10n.workoutPickRequired,
-                                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: ListView(
-                  controller: _scroll,
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-                  children: [
-                    for (final a in vm.activities(''))
-                      RadioListTile<String>(
-                        value: a.code,
-                        secondary: Icon(activityIcon(a.code)),
-                        title: Text(activityLabel(a.nameVi)),
-                        subtitle: Text(l10n.workoutMet(fmt(a.met))),
-                      ),
-                    if (vm.isEditing) DestructiveTile(label: l10n.removeFromDiary, onPressed: _delete),
-                  ],
-                ),
-              ),
-            ],
+  Widget _timeTile(AppLocalizations l10n) => ValueTile(
+    icon: Symbols.schedule,
+    label: l10n.workoutTime,
+    value: fmtTime24(_vm.at),
+    onTap: _pickTime,
+    errorText: _vm.timeNotYet ? l10n.entryTimeNotYet : null,
+  );
+
+  Widget _pickErrorLine(AppLocalizations l10n, ColorScheme cs) => Gutter(
+    bottom: AppSpacing.sm,
+    child: Semantics(
+      liveRegion: true,
+      child: Row(
+        children: [
+          Icon(Symbols.error, size: 18, color: cs.error),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              l10n.workoutPickRequired,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cs.error),
+            ),
           ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _addList(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final vm = _vm;
+    final selected = vm.activity(_code);
+    final kcal = selected == null ? null : _kcal(selected);
+
+    return RadioGroup<String>(
+      groupValue: _code,
+      onChanged: (v) {
+        if (v != null) _select(v);
+      },
+      // Thời lượng, ô tìm và dòng tóm tắt ghim trên đầu; chỉ danh sách cuộn (chủ dự án yêu cầu 04/12/2026).
+      child: LayoutBuilder(
+        builder: (context, constraints) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Chỗ còn quá thấp (bàn phím mở, chữ rất lớn) thì phần ghim tự cuộn thay vì tràn.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+              child: _PinnedHeader(
+                list: _scroll,
+                children: [
+                  if (!vm.viewingToday) LoggingDayNote(vm.viewedDay),
+                  _minutesField(l10n),
+                  Gutter(
+                    top: AppSpacing.md,
+                    bottom: AppSpacing.sm,
+                    child: SearchViewBar(
+                      controller: _search,
+                      hint: l10n.workoutSearch,
+                      clearTooltip: l10n.searchClearTooltip,
+                      onQueryChanged: (_) {},
+                      onClose: _search.clear,
+                      results: _searchResults,
+                    ),
+                  ),
+                  // Hoạt động đang chọn: calo rồi MET (danh sách bên dưới chỉ có calo).
+                  if (selected != null)
+                    Gutter(
+                      bottom: AppSpacing.sm,
+                      child: Text(
+                        kcal == null
+                            ? l10n.workoutSummaryMet(activityLabel(selected.nameVi), fmt(selected.met))
+                            : l10n.workoutSummary(activityLabel(selected.nameVi), kcal, fmt(selected.met)),
+                        style: tabularNumberStyle(theme.textTheme.bodyMedium),
+                      ),
+                    ),
+                  if (_pickError) _pickErrorLine(l10n, theme.colorScheme),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                controller: _scroll,
+                padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                children: [
+                  _timeTile(l10n),
+                  // Chờ nhóm "Gần đây" rồi mới dựng danh sách, để không chèn dòng vào giữa lúc đang xem.
+                  if (!vm.recentLoaded)
+                    const DelayedProgress()
+                  else if (vm.recent.isEmpty)
+                    for (final a in vm.others) _radioTile(l10n, a)
+                  else ...[
+                    SectionHeader(l10n.workoutRecent),
+                    for (final a in vm.recent) _radioTile(l10n, a),
+                    SectionHeader(l10n.workoutOthers),
+                    for (final a in vm.others) _radioTile(l10n, a),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  /// Kết quả trong màn tìm: chạm là chọn và đóng màn tìm.
-  Widget _searchResults(BuildContext context) => ValueListenableBuilder<TextEditingValue>(
-    valueListenable: _search,
-    builder: (context, query, _) {
-      final l10n = AppLocalizations.of(context);
-      final acts = _vm.activities(query.text);
-      if (acts.isEmpty) {
-        return Padding(
+  Widget? _kcalLine(AppLocalizations l10n, Activity a) {
+    final kcal = _kcal(a);
+    return kcal == null ? null : Text(l10n.todayKcal(kcal), style: tabularNumberStyle(null));
+  }
+
+  Widget _radioTile(AppLocalizations l10n, Activity a) => RadioListTile<String>(
+    value: a.code,
+    secondary: Icon(activityIcon(a.code)),
+    title: Text(activityLabel(a.nameVi)),
+    subtitle: _kcalLine(l10n, a),
+  );
+
+  /// Biểu mẫu ngắn: hoạt động, thời lượng, giờ, calo, xóa.
+  Widget _editForm(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final selected = _vm.activity(_code);
+    final kcal = selected == null ? null : _kcal(selected);
+
+    return ListView(
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+      children: [
+        SearchViewButton(
+          hint: l10n.workoutSearch,
+          clearTooltip: l10n.searchClearTooltip,
+          anchor: (context, open) => ListTile(
+            leading: Icon(activityIcon(_code ?? '')),
+            title: Text(activityLabel(selected?.nameVi ?? _vm.editingName)),
+            subtitle: Text(l10n.workoutActivity),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: open,
+          ),
+          results: (context, query, close) => _resultTiles(context, query, (code) {
+            close();
+            _select(code);
+          }),
+        ),
+        if (_pickError) _pickErrorLine(l10n, theme.colorScheme),
+        const SizedBox(height: AppSpacing.sm),
+        _minutesField(l10n),
+        const SizedBox(height: AppSpacing.sm),
+        _timeTile(l10n),
+        if (selected != null)
+          Gutter(
+            top: AppSpacing.sm,
+            child: Text(
+              kcal == null ? l10n.workoutMet(fmt(selected.met)) : l10n.workoutEnergy(kcal, fmt(selected.met)),
+              style: tabularNumberStyle(theme.textTheme.titleMedium),
+            ),
+          ),
+        const SizedBox(height: AppSpacing.sm),
+        DestructiveTile(label: l10n.removeFromDiary, onPressed: _delete),
+      ],
+    );
+  }
+
+  /// Kết quả trong màn tìm: chưa gõ thì chia "Gần đây" và "Hoạt động khác"; đang gõ thì một danh sách. Chạm một dòng
+  /// là chọn ([onPick]).
+  List<Widget> _resultTiles(BuildContext context, String query, ValueChanged<String> onPick) {
+    final l10n = AppLocalizations.of(context);
+    Widget tile(Activity a) => ListTile(
+      leading: Icon(activityIcon(a.code)),
+      title: Text(activityLabel(a.nameVi)),
+      subtitle: _kcalLine(l10n, a),
+      selected: a.code == _code,
+      trailing: a.code == _code ? const Icon(Symbols.check) : null,
+      onTap: () => onPick(a.code),
+    );
+    if (query.isEmpty && _vm.recent.isNotEmpty) {
+      return [
+        SectionHeader(l10n.workoutRecent),
+        for (final a in _vm.recent) tile(a),
+        SectionHeader(l10n.workoutOthers),
+        for (final a in _vm.others) tile(a),
+      ];
+    }
+    final acts = _vm.activities(query);
+    if (acts.isEmpty) {
+      return [
+        Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Align(alignment: Alignment.topCenter, child: Text(l10n.workoutNoMatch)),
-        );
-      }
-      return ListView(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        children: [
-          for (final a in acts)
-            ListTile(
-              leading: Icon(activityIcon(a.code)),
-              title: Text(activityLabel(a.nameVi)),
-              subtitle: Text(l10n.workoutMet(fmt(a.met))),
-              selected: a.code == _code,
-              trailing: a.code == _code ? const Icon(Symbols.check) : null,
-              onTap: () {
-                _search.closeView(null);
-                _select(a.code);
-              },
-            ),
-        ],
-      );
-    },
+        ),
+      ];
+    }
+    return [for (final a in acts) tile(a)];
+  }
+
+  /// Thân màn tìm của ô tìm trên màn Thêm.
+  Widget _searchResults(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_search, _vm]),
+    builder: (context, _) => ListView(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      children: _resultTiles(context, _search.text, (code) {
+        _search.closeView(null);
+        _select(code);
+      }),
+    ),
   );
 }
 

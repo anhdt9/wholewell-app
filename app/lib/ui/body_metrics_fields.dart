@@ -52,7 +52,8 @@ class BodyMeasureValidation {
   }
 }
 
-/// Khối nhập Giới tính sinh học, Chiều cao, Cân nặng, Mức vận động dùng chung giữa 3/3 và Hồ sơ.
+/// Khối nhập Giới tính sinh học, Chiều cao, Cân nặng, Mức vận động dùng chung giữa 3/3 và Hồ sơ. Tự canh lề (đặt thẳng
+/// vào cột toàn chiều ngang): các dòng mức vận động chạy sát hai mép như mọi dòng danh sách.
 class BodyMetricsFields extends StatelessWidget {
   final Sex? sex;
   final ValueChanged<Sex> onSexChanged;
@@ -64,7 +65,12 @@ class BodyMetricsFields extends StatelessWidget {
   final ValueChanged<ActivityLevel> onLevelChanged;
   final VoidCallback onChanged;
   final bool enabled;
-  final ActivityLevel? suggestedLevel;
+
+  /// Ngưỡng phút vận động vừa mỗi ngày của từng mức (`ReferencePack.palSuggestionThresholds`).
+  final Map<String, double> levelThresholds;
+
+  /// Gợi ý từ nhật ký; chỉ là chữ, không tự chọn.
+  final ActivitySuggestion? suggestion;
 
   const BodyMetricsFields({
     super.key,
@@ -77,15 +83,73 @@ class BodyMetricsFields extends StatelessWidget {
     required this.level,
     required this.onLevelChanged,
     required this.onChanged,
+    required this.levelThresholds,
     this.enabled = true,
-    this.suggestedLevel,
+    this.suggestion,
   });
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final suggested = suggestedLevel;
+    final suggested = suggestion;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Gutter(child: _measures(context, l10n, t)),
+        Gutter(
+          top: AppSpacing.lg,
+          child: Semantics(header: true, child: Text(l10n.bodyActivityLevel, style: t.bodyLarge)),
+        ),
+        RadioGroup<ActivityLevel>(
+          groupValue: level,
+          onChanged: (l) {
+            if (l != null) onLevelChanged(l);
+          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final l in ActivityLevel.values)
+                RadioListTile<ActivityLevel>(
+                  value: l,
+                  enabled: enabled,
+                  title: Text(l10n.activityLevel(l)),
+                  subtitle: Text(_description(l10n, l)),
+                ),
+            ],
+          ),
+        ),
+        Gutter(child: Text(l10n.bodyActivityNote, style: t.bodySmall)),
+        if (suggested != null)
+          Gutter(
+            top: AppSpacing.md,
+            child: Text(
+              l10n.bodySuggestedLevel(
+                suggested.workoutCount,
+                suggested.moderateEquivalentMinPerDay,
+                l10n.activityLevel(suggested.level),
+              ),
+              style: t.bodyMedium,
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Mô tả mức theo quy tắc gợi ý của app.
+  String _description(AppLocalizations l10n, ActivityLevel l) {
+    final low = levelThresholds['lowActive']!.round();
+    final active = levelThresholds['active']!.round();
+    final very = levelThresholds['veryActive']!.round();
+    return switch (l) {
+      ActivityLevel.inactive => l10n.bodyActivityBelow(low),
+      ActivityLevel.lowActive => l10n.bodyActivityRange(low, active - 1),
+      ActivityLevel.active => l10n.bodyActivityRange(active, very - 1),
+      ActivityLevel.veryActive => l10n.bodyActivityFrom(very),
+    };
+  }
+
+  Widget _measures(BuildContext context, AppLocalizations l10n, TextTheme t) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -132,19 +196,6 @@ class BodyMetricsFields extends StatelessWidget {
           ),
           onChanged: (_) => onChanged(),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        DsDropdown<ActivityLevel>(
-          label: l10n.bodyActivityLevel,
-          value: level,
-          entries: [for (final l in ActivityLevel.values) (value: l, label: l10n.activityLevel(l))],
-          onSelected: onLevelChanged,
-          helperText: level == null ? l10n.bodyActivityHint : null,
-          enabled: enabled,
-        ),
-        if (suggested != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Text(l10n.bodySuggestedLevel(l10n.activityLevel(suggested)), style: t.bodySmall),
-        ],
       ],
     );
   }

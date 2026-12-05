@@ -24,6 +24,7 @@ OnboardingViewModel _vm(
     onboarding: repo,
     backup: backup ?? FakeBackupRepository(),
     settings: FakeSettingsRepository(settings),
+    pack: testPack,
     upgrade: upgrade,
   );
   addTearDown(vm.dispose);

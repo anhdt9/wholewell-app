@@ -1643,12 +1643,11 @@ class DriftJournalRepository implements JournalRepository {
   );
 
   @override
-  Future<int> entryDayCount({int atMost = 1000}) => _guard(() async {
-    final rows = await _select(
-      'SELECT COUNT(*) AS n FROM (SELECT day FROM food_entries UNION SELECT day FROM dose_entries '
-      'UNION SELECT day FROM water_entries UNION SELECT day FROM workout_entries LIMIT ?)',
-      [atMost],
-    );
+  Future<int> entryDayCount({int atMost = 1000, String? fromDay, String? toDay}) => _guard(() async {
+    final range = [fromDay ?? '0000-00-00', toDay ?? '9999-99-99'];
+    const tables = ['food_entries', 'dose_entries', 'water_entries', 'workout_entries'];
+    final days = [for (final t in tables) 'SELECT day FROM $t WHERE day >= ? AND day <= ?'].join(' UNION ');
+    final rows = await _select('SELECT COUNT(*) AS n FROM ($days LIMIT ?)', [for (final _ in tables) ...range, atMost]);
     return rows.first['n']! as int;
   });
 
@@ -1706,6 +1705,18 @@ class DriftJournalRepository implements JournalRepository {
             day: r['day']! as String,
           ),
         ),
+    ],
+  );
+
+  @override
+  Future<List<String>> recentActivityCodes({int limit = 5}) => _guard(
+    () async => [
+      for (final r in await _select(
+        'SELECT activity_code FROM workout_entries GROUP BY activity_code '
+        'ORDER BY MAX(start_at) DESC, MAX(id) DESC LIMIT ?',
+        [limit],
+      ))
+        r['activity_code']! as String,
     ],
   );
 

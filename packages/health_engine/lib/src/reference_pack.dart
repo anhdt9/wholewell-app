@@ -218,6 +218,9 @@ class ReferencePack {
   final int strengthDaysPerWeek;
   final Map<String, double> palSuggestionThresholds;
 
+  /// Số ngày tối thiểu (trong 7 ngày) có mục nhật ký thì mới gợi ý mức vận động; quy tắc của app.
+  final int palSuggestionMinLoggedDays;
+
   final Map<String, double> unitConversions;
 
   /// Hệ số đổi axit folic (µg) sang µg DFE (FDA, 21 CFR 101.9). Gói thiếu thì [ReferencePack.fromJson] báo lỗi,
@@ -251,6 +254,7 @@ class ReferencePack {
     required this.weeklyVigorousMin,
     required this.strengthDaysPerWeek,
     required this.palSuggestionThresholds,
+    required this.palSuggestionMinLoggedDays,
     required this.unitConversions,
     required this.foodBetaCaroteneIuToUgRae,
     required this.vitaminEEsters,
@@ -389,6 +393,7 @@ class ReferencePack {
       weeklyVigorousMin: rangeOf(pag['weeklyVigorousMin'] as List),
       strengthDaysPerWeek: (pag['strengthDaysPerWeek'] as num).toInt(),
       palSuggestionThresholds: _numMap(pal['moderateEquivalentMinPerDay']),
+      palSuggestionMinLoggedDays: (pal['minLoggedDays'] as num).toInt(),
       unitConversions: {
         for (final e in uc.entries)
           if (e.value is num) e.key: _d(e.value),

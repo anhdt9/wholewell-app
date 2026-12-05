@@ -1,10 +1,12 @@
 /// ViewModel của màn Hồ sơ (`Tôi -> Hồ sơ`, nút `Sửa` ở dòng nhắc tuổi trên Hôm nay), PR 6.8b.
 ///
-/// Điền sẵn hồ sơ và câu trả lời thận trọng từ cache cài đặt; gợi ý mức vận động từ buổi tập 7 ngày tới ngày đang xem
-/// (chỉ khi ngày đang xem có buổi tập). Xóa toàn bộ dữ liệu dùng chung với Quyền riêng tư qua `wipeAll`.
+/// Điền sẵn hồ sơ và câu trả lời thận trọng từ cache cài đặt; gợi ý mức vận động từ buổi tập 7 ngày tới hôm nay (không
+/// theo ngày đang xem, đặc tả audit-ux-2026-12-04, mục 17). Xóa toàn bộ dữ liệu dùng chung với Quyền riêng tư qua
+/// `wipeAll`.
 library;
 
 import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 
@@ -12,7 +14,6 @@ import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/onboarding_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
-import '../../../data/repositories/viewed_day_repository.dart';
 
 /// Lỗi của ô tuổi.
 enum ProfileAgeIssue {
@@ -27,13 +28,12 @@ class ProfileViewModel extends ChangeNotifier {
   ProfileViewModel({
     required SettingsRepository settings,
     required JournalDayRepository journalDay,
-    required ViewedDayRepository viewedDay,
     required OnboardingRepository onboarding,
     required ReferencePack pack,
   }) : _settingsRepo = settings,
        _pack = pack {
     _settings = settings.watch(notifyListeners);
-    _day = journalDay.watchDay(viewedDay.day, notifyListeners);
+    _week = journalDay.watchActivityWeek(clock.now(), notifyListeners);
     save = Command1(_save);
     wipeAll = Command1((deleteDrive) => onboarding.withdrawConsentAndReset(deleteDriveBackup: deleteDrive));
   }
@@ -41,7 +41,7 @@ class ProfileViewModel extends ChangeNotifier {
   final SettingsRepository _settingsRepo;
   final ReferencePack _pack;
   late final CacheHandle<SettingsData> _settings;
-  late final CacheHandle<DayJournalData> _day;
+  late final CacheHandle<ActivityWeek> _week;
 
   /// Lưu hồ sơ và câu trả lời thận trọng.
   late final Command1<void, ({Profile profile, bool caution})> save;
@@ -60,11 +60,14 @@ class ProfileViewModel extends ChangeNotifier {
   /// Đang bật sao lưu Google Drive (hộp thoại xóa dữ liệu hỏi thêm có xóa bản trên Drive không).
   bool get driveEnabled => _settings.value.driveConsent != null;
 
-  /// Mức vận động gợi ý từ buổi tập; null khi ngày đang xem chưa có buổi tập.
-  ActivityLevel? get suggestedLevel {
-    final d = _day.value;
-    return d.workouts.isEmpty ? null : suggestActivityLevel(_pack, d.workouts7);
+  /// Gợi ý mức vận động từ 7 ngày tới hôm nay; null khi chưa đủ dữ liệu.
+  ActivitySuggestion? get suggestion {
+    final week = _week.value;
+    return suggestActivityLevel(_pack, week.workouts, loggedDays: week.loggedDays);
   }
+
+  /// Ngưỡng phút vận động vừa mỗi ngày của từng mức (quy tắc của app, từ gói dữ liệu).
+  Map<String, double> get levelThresholds => _pack.palSuggestionThresholds;
 
   bool get busy => save.running || wipeAll.running;
 
@@ -82,7 +85,7 @@ class ProfileViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _settings.cancel();
-    _day.cancel();
+    _week.cancel();
     save.dispose();
     wipeAll.dispose();
     super.dispose();

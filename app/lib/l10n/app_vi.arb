@@ -1151,7 +1151,24 @@
   "@kcalSuffix": {
     "description": "Đứng sau số kcal."
   },
-  "previewMacros": "Đạm {protein} g · Béo {fat} g · Carb {carb} g",
+  "previewGrams": "{grams} g",
+  "@previewGrams": {
+    "description": "Khẩu phần: số gam của đạm, béo hoặc carb.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUnknown": "chưa rõ",
+  "@valueUnknown": {
+    "description": "Khẩu phần: món nhập theo nhãn chưa nhập số này."
+  },
+  "previewEnergyUnknown": "Năng lượng: chưa rõ",
+  "@previewEnergyUnknown": {
+    "description": "Khẩu phần, Sửa món: món chưa nhập năng lượng."
+  },
+  "previewMacros": "Đạm {protein} · Béo {fat} · Carb {carb}",
   "@previewMacros": {
     "description": "Khẩu phần: đạm, béo, carb.",
     "placeholders": {
@@ -2590,29 +2607,69 @@
   "@workoutMinutesSuffix": {
     "description": "Thêm buổi tập: đuôi ô thời lượng."
   },
-  "workoutSummary": "{name}: MET {met}, khoảng {kcal} kcal",
+  "workoutSummary": "{name}: khoảng {kcal} kcal, MET {met}",
   "@workoutSummary": {
-    "description": "Thêm buổi tập: hoạt động đã chọn.",
+    "description": "Thêm buổi tập: hoạt động đang chọn, calo rồi MET.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "int"
+      },
+      "met": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutSummaryMet": "{name}: MET {met}",
+  "@workoutSummaryMet": {
+    "description": "Thêm buổi tập: hoạt động đang chọn khi chưa tính được calo.",
     "placeholders": {
       "name": {
         "type": "String"
       },
       "met": {
         "type": "String"
-      },
+      }
+    }
+  },
+  "workoutEnergy": "Khoảng {kcal} kcal, MET {met}",
+  "@workoutEnergy": {
+    "description": "Sửa buổi tập: calo rồi MET của hoạt động đang chọn.",
+    "placeholders": {
       "kcal": {
         "type": "int"
+      },
+      "met": {
+        "type": "String"
       }
     }
   },
   "workoutMet": "MET {met}",
   "@workoutMet": {
-    "description": "Thêm buổi tập: MET của hoạt động.",
+    "description": "Sửa buổi tập: MET khi chưa tính được calo.",
     "placeholders": {
       "met": {
         "type": "String"
       }
     }
+  },
+  "workoutActivity": "Hoạt động",
+  "@workoutActivity": {
+    "description": "Sửa buổi tập: dòng phụ của hoạt động đang chọn."
+  },
+  "workoutRecent": "Gần đây",
+  "@workoutRecent": {
+    "description": "Danh sách hoạt động: nhóm ghi gần đây."
+  },
+  "workoutOthers": "Hoạt động khác",
+  "@workoutOthers": {
+    "description": "Danh sách hoạt động: nhóm còn lại."
+  },
+  "workoutTime": "Giờ",
+  "@workoutTime": {
+    "description": "Buổi tập: giờ bắt đầu."
   },
   "profileAgeInvalid": "Nhập tuổi từ {minAge} đến 120.",
   "@profileAgeInvalid": {
@@ -3671,6 +3728,24 @@
   "@todayWorkoutBurn": {
     "description": "Hôm nay: năng lượng tiêu hao khi tập."
   },
+  "todayMissingEnergy": "Chưa gồm năng lượng của {count} món chưa nhập.",
+  "@todayMissingEnergy": {
+    "description": "Hôm nay, dưới vòng năng lượng: có món nhập theo nhãn chưa nhập năng lượng.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayMacroNotRated": "Chưa đánh giá tỷ lệ: {count} món chưa nhập đủ đạm, béo, carb.",
+  "@todayMacroNotRated": {
+    "description": "Hôm nay, phần Năng lượng đến từ: không đánh giá tỷ lệ vì thiếu số.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "todayMacroHeader": "Năng lượng đến từ",
   "@todayMacroHeader": {
     "description": "Hôm nay: tiêu đề thanh chồng tỷ lệ năng lượng từ đạm, béo, carb."
@@ -4145,9 +4220,39 @@
   "@bodyActivityLevel": {
     "description": "Hồ sơ cơ thể: ô mức vận động."
   },
-  "bodyActivityHint": "Chọn mức vận động",
-  "@bodyActivityHint": {
-    "description": "Hồ sơ cơ thể: gợi ý ô mức vận động."
+  "bodyActivityBelow": "Dưới {minutes} phút vận động vừa mỗi ngày",
+  "@bodyActivityBelow": {
+    "description": "Hồ sơ cơ thể: mô tả mức vận động thấp nhất.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "bodyActivityRange": "{from}–{to} phút vận động vừa mỗi ngày",
+  "@bodyActivityRange": {
+    "description": "Hồ sơ cơ thể: mô tả mức vận động giữa.",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "bodyActivityFrom": "Từ {minutes} phút vận động vừa mỗi ngày",
+  "@bodyActivityFrom": {
+    "description": "Hồ sơ cơ thể: mô tả mức vận động cao nhất.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "bodyActivityNote": "Phút vận động mạnh tính gấp đôi. Đây là cách ước lượng của WholeWell.",
+  "@bodyActivityNote": {
+    "description": "Hồ sơ cơ thể: câu chung dưới bốn mức vận động."
   },
   "bodyHeightInvalid": "Nhập chiều cao hợp lệ (1–300 cm).",
   "@bodyHeightInvalid": {
@@ -4165,10 +4270,16 @@
   "@bodyWeightCheck": {
     "description": "Hồ sơ cơ thể: cân nặng ngoài khoảng thường gặp."
   },
-  "bodySuggestedLevel": "Gợi ý từ nhật ký 7 ngày qua: {level}",
+  "bodySuggestedLevel": "Gợi ý từ 7 ngày qua ({count} buổi, trung bình {minutes} phút vận động vừa mỗi ngày): {level}.",
   "@bodySuggestedLevel": {
-    "description": "Hồ sơ: mức vận động gợi ý từ buổi tập.",
+    "description": "Hồ sơ: mức vận động gợi ý từ buổi tập 7 ngày tới hôm nay.",
     "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      },
       "level": {
         "type": "String"
       }
@@ -4317,6 +4428,10 @@
   "reasonMissingNutrientInPack": "Chất này chưa có trong gói dữ liệu tham chiếu.",
   "@reasonMissingNutrientInPack": {
     "description": "Lý do chưa tính: chất chưa có trong gói."
+  },
+  "reasonIncompleteMacroData": "Có món chưa nhập đủ đạm, béo, carb.",
+  "@reasonIncompleteMacroData": {
+    "description": "Lý do chưa đánh giá tỷ lệ: món nhập theo nhãn thiếu số."
   },
   "countUnitTablet": "viên",
   "@countUnitTablet": {

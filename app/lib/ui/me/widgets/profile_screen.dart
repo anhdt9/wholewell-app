@@ -162,9 +162,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onChanged: (_) => setState(() => _ageIssue = _vm.ageIssue(_ageCtl.text)),
                     ),
                   ),
-                  Gutter(
+                  Padding(
                     key: _bodyKey,
-                    top: AppSpacing.lg,
+                    padding: const EdgeInsets.only(top: AppSpacing.lg),
                     child: BodyMetricsFields(
                       sex: _sex,
                       onSexChanged: (s) => setState(() => _sex = s),
@@ -175,7 +175,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       level: _level,
                       onLevelChanged: (l) => setState(() => _level = l),
                       onChanged: _revalidateMeasures,
-                      suggestedLevel: _vm.suggestedLevel,
+                      levelThresholds: _vm.levelThresholds,
+                      suggestion: _vm.suggestion,
                     ),
                   ),
                   Gutter(

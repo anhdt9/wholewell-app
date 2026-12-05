@@ -18,6 +18,19 @@ import 'day_journal_data.dart';
 import 'journal_write.dart';
 import 'table_cache.dart';
 
+/// Buổi tập và số ngày có mục nhật ký bất kỳ của 7 ngày tới một ngày (gợi ý mức vận động).
+typedef ActivityWeek = ({List<WorkoutEntry> workouts, int loggedDays});
+
+const ActivityWeek _noActivityWeek = (workouts: [], loggedDays: 0);
+
+Future<ActivityWeek> _loadActivityWeek(JournalRepository journal, DateTime day) async {
+  final toDay = dayKey(day);
+  final fromDay = dayKey(DateTime(day.year, day.month, day.day - 6));
+  final workouts = await journal.workoutsBetween(fromDay, toDay);
+  final loggedDays = await journal.entryDayCount(fromDay: fromDay, toDay: toDay);
+  return (workouts: [for (final w in workouts) w.workout], loggedDays: loggedDays);
+}
+
 abstract interface class JournalDayRepository {
   /// Bảng mà [watchDay] đọc.
   static const reads = {
@@ -30,6 +43,17 @@ abstract interface class JournalDayRepository {
 
   /// Bảng mà [watchWater] đọc.
   static const waterReads = {JournalTables.waterEntries};
+
+  /// Bảng mà [watchActivityWeek] đọc.
+  static const activityWeekReads = {
+    JournalTables.foodEntries,
+    JournalTables.doseEntries,
+    JournalTables.waterEntries,
+    JournalTables.workoutEntries,
+  };
+
+  /// Bảng mà [watchRecentActivities] đọc.
+  static const recentActivityReads = {JournalTables.workoutEntries};
 
   /// Nghe món, lần uống, buổi tập của [day] (chỉ ngày) và 7 ngày tới [day].
   CacheHandle<DayJournalData> watchDay(DateTime day, VoidCallback onChange);
@@ -73,6 +97,14 @@ abstract interface class JournalDayRepository {
   /// khung hình đầu: chuyển màn Material 3 trượt bằng ảnh chụp khung đó, đọc muộn thì màn trống tới hết hiệu ứng.
   CacheHandle<double?> watchLastWaterMl(VoidCallback onChange);
 
+  /// Nghe mã các hoạt động ghi gần nhất (mới nhất trước, mỗi mã một lần, tối đa 5). Hôm nay nghe sẵn để màn buổi tập
+  /// có nhóm "Gần đây" ngay khung hình đầu (đặc tả audit-ux-2026-12-04, mục 16).
+  CacheHandle<List<String>> watchRecentActivities(VoidCallback onChange);
+
+  /// Nghe buổi tập và số ngày có ghi của 7 ngày tới [today] (chỉ ngày): gợi ý mức vận động ở Hồ sơ (đặc tả
+  /// audit-ux-2026-12-04, mục 17).
+  CacheHandle<ActivityWeek> watchActivityWeek(DateTime today, VoidCallback onChange);
+
   /// Ghi một buổi tập bắt đầu lúc [startAt].
   Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout);
 
@@ -101,12 +133,26 @@ class CachedJournalDayRepository implements JournalDayRepository {
       load: (j, _) => j.lastWaterMl(),
       empty: null,
     );
+    _activityWeek = TableCache(
+      db: db,
+      reads: JournalDayRepository.activityWeekReads,
+      load: _loadActivityWeek,
+      empty: _noActivityWeek,
+    );
+    _recentActivities = TableCache(
+      db: db,
+      reads: JournalDayRepository.recentActivityReads,
+      load: (j, _) => j.recentActivityCodes(),
+      empty: const [],
+    );
   }
 
   final JournalDbService _db;
   late final TableCache<DateTime, DayJournalData> _cache;
   late final TableCache<DateTime, List<WaterRecord>> _water;
   late final TableCache<void, double?> _lastWater;
+  late final TableCache<void, List<String>> _recentActivities;
+  late final TableCache<DateTime, ActivityWeek> _activityWeek;
 
   @override
   Future<Result<UndoableDelete?>> deleteEntry(JournalEntryRef ref) => writeJournal(_db, (j) async {
@@ -177,6 +223,13 @@ class CachedJournalDayRepository implements JournalDayRepository {
   CacheHandle<double?> watchLastWaterMl(VoidCallback onChange) => _lastWater.listen(null, onChange);
 
   @override
+  CacheHandle<List<String>> watchRecentActivities(VoidCallback onChange) => _recentActivities.listen(null, onChange);
+
+  @override
+  CacheHandle<ActivityWeek> watchActivityWeek(DateTime today, VoidCallback onChange) =>
+      _activityWeek.listen(_dateOnly(today), onChange);
+
+  @override
   Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout) =>
       writeJournal(_db, (j) => j.addWorkout(startAt, workout));
 
@@ -189,6 +242,8 @@ class CachedJournalDayRepository implements JournalDayRepository {
     await _cache.dispose();
     await _water.dispose();
     await _lastWater.dispose();
+    await _recentActivities.dispose();
+    await _activityWeek.dispose();
   }
 }
 

@@ -36,7 +36,7 @@ import 'helpers/a11y_exceptions.dart';
 import 'helpers/golden.dart';
 import 'helpers/pump_app.dart';
 
-typedef _Seeded = ({AppBootstrap state, Product product, FoodEntry entry, CustomFood custom});
+typedef _Seeded = ({AppBootstrap state, Product product, FoodEntry entry, CustomFood custom, WorkoutRecord workout});
 
 /// Hồ sơ xong onboarding, có món, vi chất vượt giới hạn, nước, buổi tập, sản phẩm còn ít kèm lịch.
 Future<_Seeded> _seeded({bool drive = false}) async {
@@ -102,6 +102,7 @@ Future<_Seeded> _seeded({bool drive = false}) async {
     state: state,
     product: await state.journal.productById(productId),
     entry: (await state.dayData()).foods.first,
+    workout: (await state.dayData()).workouts.first,
     custom: (await state.journal.searchCustomFoods('')).first,
   );
 }
@@ -145,6 +146,7 @@ Map<String, Widget Function(_Seeded s)> _pushed() => {
   'PrivacyPolicyScreen': (_) => const PrivacyPolicyScreen(),
   'LabelFoodScreen': (s) => testLabelFoodScreen(s.state, initialMeal: Meal.dinner),
   'EditFoodScreen': (s) => testEditFoodScreen(s.state, s.entry),
+  'WorkoutLogScreen (sửa)': (s) => testWorkoutLogScreen(s.state, editing: s.workout),
   'FoodPortionScreen': (s) =>
       testPortionScreen(s.state, custom: s.custom, initialMeal: Meal.snack, initialAt: s.state.atNow()),
   'ProductInfoScreen': (s) => testProductInfoScreen(s.state, name: 'Magie B6'),

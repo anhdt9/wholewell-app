@@ -49,6 +49,8 @@ List<IntakeItem> dayOf(List<dynamic> j) => [
       meal: it['meal'] == null ? null : MealSlot.values.byName(it['meal'] as String),
       at: it['at'] == null ? null : DateTime.parse(it['at'] as String),
       addedSugarKnown: it['addedSugarKnown'] as bool? ?? true,
+      energyKnown: it['energyKnown'] as bool? ?? true,
+      macrosKnown: it['macrosKnown'] as bool? ?? true,
       entryId: it['entryId'] as String?,
       nutrients: {for (final e in (it['n'] as Map<String, dynamic>).entries) e.key: (e.value as num).toDouble()},
       ulNutrients: it['ulN'] == null
@@ -76,6 +78,25 @@ IntakeLineInput lineInputOf(Map<String, dynamic> j) => IntakeLineInput(
   compoundKind: CompoundKind.values.byName(j['compoundKind'] as String? ?? 'elemental'),
   secondaryFolicAcidUg: (j['secondaryFolicAcidUg'] as num?)?.toDouble(),
 );
+
+/// Tỷ lệ phần trăm: null ở bản Python nghĩa là không đánh giá.
+void expectPct(double? got, Object? want, double delta, String reason) {
+  if (want == null) {
+    expect(got, isNull, reason: reason);
+  } else {
+    expect(got, closeTo((want as num).toDouble(), delta), reason: reason);
+  }
+}
+
+void expectMacrosMatch(List<MacroShare> got, Map<String, dynamic> want) {
+  expect(got.map((s) => s.macro).toSet(), want.keys.toSet());
+  for (final s in got) {
+    final w = want[s.macro] as Map<String, dynamic>;
+    expect(s.grams, closeTo((w['grams'] as num).toDouble(), 1e-7), reason: s.macro);
+    expectPct(s.percentEnergy, w['pct'], 1e-7, s.macro);
+    expect(s.status?.name, w['status'], reason: s.macro);
+  }
+}
 
 void expectFlagsMatch(List<UlFlag> got, List<dynamic> rawWant) {
   final want = rawWant.cast<Map<String, dynamic>>();
@@ -302,8 +323,8 @@ void main() {
         for (final s in got) {
           final w = (want as Map<String, dynamic>)[s.macro] as Map<String, dynamic>;
           expect(s.grams, closeTo((w['grams'] as num).toDouble(), 1e-9), reason: s.macro);
-          expect(s.percentEnergy, closeTo((w['pct'] as num).toDouble(), 1e-9), reason: s.macro);
-          expect(s.status.name, w['status'], reason: s.macro);
+          expectPct(s.percentEnergy, w['pct'], 1e-9, s.macro);
+          expect(s.status?.name, w['status'], reason: s.macro);
         }
       });
     });
@@ -554,16 +575,96 @@ void main() {
       for (final s in r.macros) {
         final mw = (w['macros'] as Map<String, dynamic>)[s.macro] as Map<String, dynamic>;
         expect(s.grams, closeTo((mw['grams'] as num).toDouble(), 1e-7));
-        expect(s.percentEnergy, closeTo((mw['pct'] as num).toDouble(), 1e-7));
+        expectPct(s.percentEnergy, mw['pct'], 1e-7, s.macro);
       }
       expectStatusesMatch(r.nutrients, w['nutrients'] as List);
       expectFlagsMatch(r.ulFlags, w['ulFlags'] as List);
 
       final empty = averageReport(pack, man30, const [[], []]);
+      expect(empty.macroRatioNotComputed, isNull);
       expect(empty.loggedDaysCount, 0);
       expect(empty.averageEnergyInKcal, 0);
       expect(empty.ulFlags, isEmpty);
       expect(empty.nutrients.every((n) => n.totalAmount == 0 && n.ulAmount == 0), isTrue);
+    });
+  });
+
+  group('món nhập theo nhãn thiếu số (rà soát UX 04/12/2026, mục 3)', () {
+    final man30 = profileOf(profiles['man30']!);
+
+    for (final name in ['label_partial', 'label_unnamed']) {
+      test('báo cáo ngày: $name', () {
+        final day = dayOf(days[name]!);
+        final r = dailyReport(pack, man30, day, last7Days: [day]);
+        final w = (expect_['dailyReport'] as Map<String, dynamic>)['man30|$name'] as Map<String, dynamic>;
+        expect(r.macroRatioNotComputed?.name, w['macroRatioNotComputed']);
+        expect(r.macroRatioNotComputed, NotComputedReason.incompleteMacroData);
+        expect(r.foodsMissingMacros, w['foodsMissingMacros']);
+        expect(r.foodsMissingEnergy, w['foodsMissingEnergy']);
+        expect(r.energyInKcal, closeTo((w['energyInKcal'] as num).toDouble(), 1e-9));
+        expectMacrosMatch(r.macros, w['macros'] as Map<String, dynamic>);
+      });
+    }
+
+    test('ngày đủ số: tỷ lệ như thường, không đếm món thiếu', () {
+      final r = dailyReport(pack, man30, dayOf(days['balanced']!));
+      expect(r.macroRatioNotComputed, isNull);
+      expect(r.foodsMissingMacros, 0);
+      expect(r.foodsMissingEnergy, 0);
+      expect(r.macros.every((s) => s.percentEnergy != null && s.status != null), isTrue);
+    });
+
+    test('một món hai nguồn chỉ đếm một lần', () {
+      final day = dayOf(days['label_partial']!);
+      expect(day.where((it) => !it.macrosKnown), hasLength(3));
+      expect(dailyReport(pack, man30, day).foodsMissingMacros, 2);
+    });
+
+    for (final c in {
+      'partial_mix': ['balanced', 'label_partial', 'sweet_fatty'],
+      'partial_only': ['label_partial', 'label_unnamed'],
+    }.entries) {
+      test('trung bình 7 ngày: ${c.key}', () {
+        final r = averageReport(pack, man30, [for (final d in c.value) dayOf(days[d]!)]);
+        final w = (expect_['averageReport'] as Map<String, dynamic>)['man30|${c.key}'] as Map<String, dynamic>;
+        expect(r.macroRatioNotComputed?.name, w['macroRatioNotComputed']);
+        expectMacrosMatch(r.macros, w['macros'] as Map<String, dynamic>);
+      });
+    }
+
+    test('itemFromLines giữ cờ thiếu số', () {
+      final item = itemFromLines(
+        label: 'x',
+        source: IntakeSource.food,
+        lines: const [],
+        energyKnown: false,
+        macrosKnown: false,
+      );
+      expect(item.energyKnown, isFalse);
+      expect(item.macrosKnown, isFalse);
+    });
+  });
+
+  group('gợi ý mức vận động (rà soát UX 04/12/2026, mục 17)', () {
+    for (final c in (cases['suggestionCases'] as List).cast<Map<String, dynamic>>()) {
+      final name = c['name'] as String;
+      test(name, () {
+        final got = suggestActivityLevel(pack, workoutsOf(c['workouts'] as List), loggedDays: c['loggedDays'] as int);
+        final want = (expect_['activitySuggestion'] as Map<String, dynamic>)[name] as Map<String, dynamic>?;
+        if (want == null) {
+          expect(got, isNull);
+        } else {
+          expect(got, isNotNull);
+          expect(got!.level.name, want['level']);
+          expect(got.workoutCount, want['workoutCount']);
+          expect(got.moderateEquivalentMinPerDay, want['moderateEquivalentMinPerDay']);
+        }
+      });
+    }
+
+    test('ngưỡng đọc từ gói', () {
+      expect(pack.palSuggestionMinLoggedDays, 4);
+      expect(pack.palSuggestionThresholds, {'lowActive': 30, 'active': 60, 'veryActive': 120});
     });
   });
 

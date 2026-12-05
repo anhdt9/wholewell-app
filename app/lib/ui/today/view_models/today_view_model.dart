@@ -65,8 +65,9 @@ class TodayViewModel extends ChangeNotifier {
     _catalog = supplements.watchCatalog(notifyListeners);
     _backup.addListener(notifyListeners);
     _viewedDay.addListener(_onDayChanged);
-    // Đọc sẵn lượng nước lần trước cho màn Ghi nước (xem `watchLastWaterMl`); Hôm nay không hiện số này.
+    // Đọc sẵn lượng nước lần trước cho màn Ghi nước và hoạt động ghi gần đây cho màn buổi tập; Hôm nay không hiện.
     _lastWater = journalDay.watchLastWaterMl(() {});
+    _recentActivities = journalDay.watchRecentActivities(() {});
     _watchDay();
     unawaited(_loadJournalDays());
     resolvePendingDriveDelete = Command1(
@@ -103,6 +104,7 @@ class TodayViewModel extends ChangeNotifier {
   late final CacheHandle<SettingsData> _settings;
   late final CacheHandle<SupplementCatalog> _catalog;
   late final CacheHandle<double?> _lastWater;
+  late final CacheHandle<List<String>> _recentActivities;
   CacheHandle<DayJournalData>? _journal;
   CacheHandle<List<WaterRecord>>? _water;
   CacheHandle<ScheduleDay>? _schedules;
@@ -529,6 +531,7 @@ class TodayViewModel extends ChangeNotifier {
     _settings.cancel();
     _catalog.cancel();
     _lastWater.cancel();
+    _recentActivities.cancel();
     _journal?.cancel();
     _water?.cancel();
     _schedules?.cancel();

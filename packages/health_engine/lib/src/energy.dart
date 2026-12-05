@@ -146,8 +146,40 @@ ActivityMinutes activityMinutes(ReferencePack pack, Iterable<WorkoutEntry> ws) {
   return ActivityMinutes(s.moderateMinutes, s.vigorousMinutes);
 }
 
-/// Gợi ý mức vận động cho EER từ buổi tập trong [days] ngày gần nhất.
+/// Gợi ý mức vận động kèm cơ sở của gợi ý, để giao diện nói rõ cho người dùng.
+class ActivitySuggestion {
+  const ActivitySuggestion({
+    required this.level,
+    required this.workoutCount,
+    required this.moderateEquivalentMinPerDay,
+  });
+
+  final ActivityLevel level;
+  final int workoutCount;
+
+  /// Phút vận động vừa mỗi ngày (phút mạnh tính gấp đôi), làm tròn xuống để không hiện số của mức trên.
+  final int moderateEquivalentMinPerDay;
+}
+
+/// Gợi ý mức vận động cho EER từ buổi tập trong [days] ngày gần nhất, trong đó [loggedDays] ngày có mục nhật ký.
 ///
-/// Đây là quy tắc của app (không phải chuẩn NASEM); người dùng tự xác nhận.
-ActivityLevel suggestActivityLevel(ReferencePack pack, Iterable<WorkoutEntry> lastDays, {int days = 7}) =>
-    activitySummary(pack, lastDays, days: days).suggestedLevel;
+/// null khi chưa đủ dữ liệu: ít ngày có ghi hơn mức tối thiểu của gói, hoặc không có buổi tập nào. Đây là quy tắc của
+/// app (không phải chuẩn NASEM); người dùng tự xác nhận.
+ActivitySuggestion? suggestActivityLevel(
+  ReferencePack pack,
+  Iterable<WorkoutEntry> lastDays, {
+  required int loggedDays,
+  int days = 7,
+}) {
+  final known = [
+    for (final w in lastDays)
+      if (pack.activities.containsKey(w.activityCode)) w,
+  ];
+  if (loggedDays < pack.palSuggestionMinLoggedDays || known.isEmpty) return null;
+  final s = activitySummary(pack, known, days: days);
+  return ActivitySuggestion(
+    level: s.suggestedLevel,
+    workoutCount: known.length,
+    moderateEquivalentMinPerDay: (s.moderateEquivalentMinutes / days).floor(),
+  );
+}

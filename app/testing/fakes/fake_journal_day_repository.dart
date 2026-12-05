@@ -293,6 +293,60 @@ class FakeJournalDayRepository implements JournalDayRepository {
     return h;
   }
 
+  /// Buổi tập và số ngày có ghi trả cho [watchActivityWeek].
+  ActivityWeek activityWeek = (workouts: const [], loggedDays: 0);
+
+  /// Ngày được hỏi ở [watchActivityWeek], theo thứ tự.
+  final activityWeekDays = <DateTime>[];
+
+  @override
+  CacheHandle<ActivityWeek> watchActivityWeek(DateTime today, VoidCallback onChange) {
+    activityWeekDays.add(_dateOnly(today));
+    final h = _FakeHandle<ActivityWeek>([], _dateOnly(today), onChange, (_) => activityWeek, (_) => false, (
+      workouts: const [],
+      loggedDays: 0,
+    ));
+    return h;
+  }
+
+  /// Mã hoạt động ghi gần nhất trả cho [watchRecentActivities].
+  List<String> recentActivities = const [];
+
+  /// Danh sách gần đây chưa đọc xong, tới khi [finishRecentActivitiesLoading].
+  bool recentActivitiesLoading = false;
+  final _recentHandles = <_FakeHandle<List<String>>>[];
+
+  void finishRecentActivitiesLoading() {
+    recentActivitiesLoading = false;
+    _notifyRecent();
+  }
+
+  /// Đổi danh sách như khi bảng buổi tập bị ghi.
+  void setRecentActivities(List<String> codes) {
+    recentActivities = codes;
+    _notifyRecent();
+  }
+
+  void _notifyRecent() {
+    for (final h in _recentHandles.toList()) {
+      h.onChange();
+    }
+  }
+
+  @override
+  CacheHandle<List<String>> watchRecentActivities(VoidCallback onChange) {
+    final h = _FakeHandle<List<String>>(
+      _recentHandles,
+      DateTime(0),
+      onChange,
+      (_) => recentActivities,
+      (_) => recentActivitiesLoading,
+      const [],
+    );
+    _recentHandles.add(h);
+    return h;
+  }
+
   @override
   Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout) async =>
       _write('workout:add:${workout.activityCode}:${workout.minutes}@${_hhmm(startAt)}', null);
@@ -319,6 +373,7 @@ class FakeJournalDayRepository implements JournalDayRepository {
     _handles.clear();
     _waterHandles.clear();
     _lastWaterHandles.clear();
+    _recentHandles.clear();
   }
 }
 

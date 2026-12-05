@@ -61,6 +61,8 @@ IntakeItem itemFromLines({
   MealSlot? meal,
   DateTime? at,
   bool addedSugarKnown = true,
+  bool energyKnown = true,
+  bool macrosKnown = true,
   String? entryId,
 }) {
   final list = lines.toList();
@@ -83,6 +85,8 @@ IntakeItem itemFromLines({
     meal: meal,
     at: at,
     addedSugarKnown: addedSugarKnown,
+    energyKnown: energyKnown,
+    macrosKnown: macrosKnown,
     entryId: entryId,
     nutrients: amounts,
     ulNutrients: ulNutrients,

@@ -110,7 +110,7 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
     final summaryCard = _NutritionPreviewCard(
       preview: preview,
       hideCalories: vm.hideCalories,
-      summaryKey: '${vm.qty.toStringAsFixed(2)}-${vm.unitId}-${preview.kcal.round()}',
+      summaryKey: '${vm.qty.toStringAsFixed(2)}-${vm.unitId}-${preview.kcal?.round()}',
     );
 
     final form = <Widget>[
@@ -196,6 +196,7 @@ class _NutritionPreviewCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final p = preview;
     final totalSugar = p.totalSugar;
+    String grams(double? v) => v == null ? l10n.valueUnknown : l10n.previewGrams(fmt(v));
 
     return Card.filled(
       margin: EdgeInsets.zero,
@@ -210,17 +211,20 @@ class _NutritionPreviewCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (!hideCalories) ...[
-                CalorieText(
-                  p.kcal,
-                  hide: hideCalories,
-                  prefix: l10n.kcalApproxPrefix,
-                  suffix: l10n.kcalSuffix,
-                  style: tabularNumberStyle(t.titleMedium),
-                ),
+                if (p.kcal == null)
+                  Text(l10n.previewEnergyUnknown, style: t.titleMedium)
+                else
+                  CalorieText(
+                    p.kcal,
+                    hide: hideCalories,
+                    prefix: l10n.kcalApproxPrefix,
+                    suffix: l10n.kcalSuffix,
+                    style: tabularNumberStyle(t.titleMedium),
+                  ),
                 const SizedBox(height: AppSpacing.xs),
               ],
               Text(
-                l10n.previewMacros(fmt(p.protein), fmt(p.fat), fmt(p.carb)),
+                l10n.previewMacros(grams(p.protein), grams(p.fat), grams(p.carb)),
                 style: tabularNumberStyle(t.bodyMedium),
               ),
               if (p.fiber > 0) ...[
