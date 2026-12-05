@@ -3557,14 +3557,17 @@
       }
     }
   },
-  "todayAlertsBellSemantics": "Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch",
+  "todayAlertsBellSemantics": "Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch, {unread, plural, =0{đã đọc hết} other{{unread} mục chưa đọc}}",
   "@todayAlertsBellSemantics": {
-    "description": "Nhãn trợ năng của chuông.",
+    "description": "Nhãn trợ năng của chuông: mọi chất vượt và lưu ý đang có, cả đã đọc; unread là số trên huy hiệu.",
     "placeholders": {
       "ul": {
         "type": "int"
       },
       "notices": {
+        "type": "int"
+      },
+      "unread": {
         "type": "int"
       }
     }

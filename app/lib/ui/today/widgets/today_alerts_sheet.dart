@@ -22,7 +22,7 @@ import 'ul_source_text.dart';
 import '../../core/push_once.dart';
 
 /// Nút chuông 48 dp có huy hiệu: đỏ khi còn chất vượt chưa đọc, hổ phách khi chỉ còn lưu ý chưa hiểu; đọc hết thì
-/// không huy hiệu.
+/// không huy hiệu. Nhãn trợ năng nói mọi chất vượt, lưu ý đang có và số mục chưa đọc.
 class TodayAlertsBell extends StatelessWidget {
   final TodayViewModel viewModel;
   const TodayAlertsBell({super.key, required this.viewModel});
@@ -32,13 +32,11 @@ class TodayAlertsBell extends StatelessWidget {
     final vm = viewModel;
     final ww = context.wwColors;
     final l10n = AppLocalizations.of(context);
-    final ul = vm.unseenUlFlags.length;
-    final notices = vm.unacknowledgedNotices.length;
-    final hasUl = ul > 0;
+    final hasUl = vm.unseenUlFlags.isNotEmpty;
     final count = vm.alertsBadgeCount;
     return Semantics(
       button: true,
-      label: l10n.todayAlertsBellSemantics(ul, notices),
+      label: l10n.todayAlertsBellSemantics(vm.ulFlags.length, vm.groupedScheduleNotices.length, count),
       excludeSemantics: true,
       child: IconButton(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

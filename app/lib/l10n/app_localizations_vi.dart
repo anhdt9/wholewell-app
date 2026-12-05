@@ -2327,8 +2327,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String todayAlertsBellSemantics(int ul, int notices) {
-    return 'Cảnh báo hôm nay: $ul chất vượt giới hạn, $notices lưu ý lịch';
+  String todayAlertsBellSemantics(int ul, int notices, int unread) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unread,
+      locale: localeName,
+      other: '$unread mục chưa đọc',
+      zero: 'đã đọc hết',
+    );
+    return 'Cảnh báo hôm nay: $ul chất vượt giới hạn, $notices lưu ý lịch, $_temp0';
   }
 
   @override

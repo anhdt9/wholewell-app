@@ -4165,11 +4165,11 @@ abstract class AppLocalizations {
   /// **'Lưu ý lịch hôm nay ({count})'**
   String todayAlertsNoticeSection(int count);
 
-  /// Nhãn trợ năng của chuông.
+  /// Nhãn trợ năng của chuông: mọi chất vượt và lưu ý đang có, cả đã đọc; unread là số trên huy hiệu.
   ///
   /// In vi, this message translates to:
-  /// **'Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch'**
-  String todayAlertsBellSemantics(int ul, int notices);
+  /// **'Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch, {unread, plural, =0{đã đọc hết} other{{unread} mục chưa đọc}}'**
+  String todayAlertsBellSemantics(int ul, int notices, int unread);
 
   /// Hôm nay: thẻ nước.
   ///

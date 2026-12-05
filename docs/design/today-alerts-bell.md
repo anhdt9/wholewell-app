@@ -89,7 +89,7 @@ Ngày cũ:
 
 | Vị trí | Chữ hiển thị |
 |---|---|
-| Nhãn trợ năng chuông | Cảnh báo hôm nay: {a} chất vượt giới hạn, {b} lưu ý lịch |
+| Nhãn trợ năng chuông | Cảnh báo hôm nay: {a} chất vượt giới hạn, {b} lưu ý lịch, {c} mục chưa đọc (hoặc "đã đọc hết"). {a}, {b} tính mọi mục đang có, cả đã đọc (sửa 05/12/2026) |
 | Tiêu đề bảng | Cảnh báo hôm nay |
 | Phần 1 | Vượt giới hạn an toàn ({n}) |
 | Phần 1 trống | Không có chất nào vượt giới hạn an toàn. |

@@ -94,6 +94,10 @@ void main() {
     expect((tester.widget<Badge>(_badge).label! as Text).data, '4');
     expect(find.text('Xem chi tiết'), findsOneWidget);
     expect(find.text('Lưu ý lịch'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Cảnh báo hôm nay: 2 chất vượt giới hạn, 2 lưu ý lịch, 4 mục chưa đọc'),
+      findsOneWidget,
+    );
 
     await _openBell(tester);
     expect(_markAll, findsOneWidget);
@@ -117,6 +121,11 @@ void main() {
     await _closeSheet(tester);
     expect(_bell, findsOneWidget, reason: 'còn chất vượt và lưu ý thì chuông còn');
     expect(tester.widget<Badge>(_badge).isLabelVisible, isFalse);
+    expect(
+      find.bySemanticsLabel('Cảnh báo hôm nay: 2 chất vượt giới hạn, 2 lưu ý lịch, đã đọc hết'),
+      findsOneWidget,
+      reason: 'đọc hết vẫn nói đúng số chất đang vượt',
+    );
     expect(find.text('Xem chi tiết'), findsNothing, reason: 'không còn thẻ vượt giới hạn');
     expect(find.text('Lưu ý lịch'), findsNothing, reason: 'không còn thẻ Lưu ý lịch');
 
