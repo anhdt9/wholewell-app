@@ -33,14 +33,21 @@ ScheduleWindowPhase classifyNextDosePhase({
   return classifySchedulePhase(schedule: schedule, scheduleDay: scheduleDay, now: now);
 }
 
+/// Thẻ lần uống kế tiếp ở Hôm nay chỉ mời "Uống sớm?" trong 1 giờ trước giờ uống (chủ dự án yêu cầu 05/12/2026);
+/// sớm hơn thì thẻ không có nút.
+bool offersTakeEarly({required Schedule schedule, required String scheduleDay, required DateTime now}) {
+  final at = _scheduledAt(scheduleDay, schedule.timeOfDay);
+  return now.isBefore(at) && !now.isBefore(at.subtract(const Duration(hours: 1)));
+}
+
 DateTime _scheduledAt(String day, int timeOfDay) {
   final p = day.split('-');
   return DateTime(int.parse(p[0]), int.parse(p[1]), int.parse(p[2]), timeOfDay ~/ 60, timeOfDay % 60);
 }
 
 /// Thời điểm gần nhất sau [now] mà pha của một trong các giờ [timesOfDay] (phút trong ngày, lịch của ngày [now]) đổi,
-/// kể cả đúng giờ uống (thẻ ở Hôm nay hiện "Đã uống" từ lúc đó), hoặc nửa đêm kế tiếp (đổi ngày). Màn hẹn giờ làm mới
-/// tới mốc này để nút và trạng thái tự đổi (rà soát 03/12, L1).
+/// kể cả 1 giờ trước giờ uống và đúng giờ uống (nút ở thẻ Hôm nay đổi lúc đó), hoặc nửa đêm kế tiếp (đổi ngày). Màn
+/// hẹn giờ làm mới tới mốc này để nút và trạng thái tự đổi (rà soát 03/12, L1).
 DateTime nextSchedulePhaseChange(Iterable<int> timesOfDay, DateTime now) {
   var next = DateTime(now.year, now.month, now.day + 1);
   for (final t in timesOfDay) {
@@ -49,6 +56,7 @@ DateTime nextSchedulePhaseChange(Iterable<int> timesOfDay, DateTime now) {
     // at + 121 phút.
     for (final b in [
       at.subtract(const Duration(minutes: 121, seconds: -1)),
+      at.subtract(const Duration(hours: 1)),
       at,
       at.add(const Duration(minutes: 121)),
     ]) {
