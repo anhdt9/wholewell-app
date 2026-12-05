@@ -1198,13 +1198,10 @@ class DriftJournalRepository implements JournalRepository {
     String? validTo,
   }) => _guard(
     writes: JournalWrites.schedule,
-    () => _insert('INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to) VALUES (?, ?, ?, ?, ?)', [
-      productId,
-      timeOfDay,
-      servings,
-      validFrom,
-      validTo,
-    ]),
+    () => _insert(
+      'INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to) VALUES (?, ?, ?, ?, ?)',
+      [productId, timeOfDay, servings, validFrom, validTo],
+    ),
   );
 
   /// Sửa lịch: đóng dòng cũ, mở dòng mới. Có hiệu lực từ [today] nếu hôm nay chưa

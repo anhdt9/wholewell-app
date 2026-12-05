@@ -147,7 +147,13 @@ void main() {
       expect(scheduleRecurs(once, _today), isFalse);
       expect(_forecast([_box(40)], schedules: [once]), isNull);
       // Lịch hằng ngày đã kết thúc hôm nay (hôm nay đã đánh dấu) cũng chỉ còn hôm nay.
-      expect(_forecast([_box(40)], schedules: [_schedule(from: '2026-11-01', to: _day(1))]), isNull);
+      expect(
+        _forecast(
+          [_box(40)],
+          schedules: [_schedule(from: '2026-11-01', to: _day(1))],
+        ),
+        isNull,
+      );
       expect(scheduleRecurs(_schedule(), _today), isTrue);
       expect(scheduleRecurs(_schedule(to: _day(2)), _today), isTrue);
     });
