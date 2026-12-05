@@ -653,7 +653,7 @@ Lúc 22:00, nếu chưa đánh dấu: hiện lại đúng thông báo trên (kê
 
 ## Đợt 3. Lịch uống theo thứ, ngày kết thúc, không giờ cố định
 
-Trạng thái đợt 3: Nháp (chờ chủ dự án duyệt)
+Trạng thái đợt 3: Đã duyệt (chủ dự án 06/12/2026)
 
 Ví dụ trong tài liệu: hôm nay thứ hai 07/12, "Sản phẩm A" 1 viên, "Sản phẩm B" 2 viên, "Sản phẩm C" 1 gói.
 
