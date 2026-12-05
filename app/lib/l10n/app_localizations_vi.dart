@@ -2597,7 +2597,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String feedbackUlTitle(String name, String average) {
-    return '⚠ $name vượt giới hạn an toàn$average';
+    return '$name vượt giới hạn an toàn$average';
   }
 
   @override
@@ -2606,7 +2606,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get feedbackStockOut => 'Kho đã hết · Thêm hộp';
+  String get feedbackStockOut => 'Kho đã hết';
 
   @override
   String get feedbackUndoLog => 'Hoàn tác lần ghi';

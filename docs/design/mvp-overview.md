@@ -544,7 +544,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 ```
 
 - Chưa có lịch: "Chưa có lịch uống. Mở một sản phẩm để đặt lịch." Dòng cảnh báo lịch và lưu ý lịch hiện ở mọi sản phẩm góp vào. "Sắp hết", "Đã hết hạn" ghi bằng chữ. Không link cửa hàng.
-- **Kho theo hộp:** một sản phẩm có thể có nhiều hộp, mỗi hộp một số còn lại và hạn dùng. "Còn", "hết khoảng" chỉ tính hộp còn hạn; HSD hiện hộp còn hạn sớm nhất; **Lần uống luôn được ghi và luôn tính vào giới hạn;** kho chỉ ảnh hưởng việc trừ. Có hộp còn hạn: trừ hộp hết hạn sớm nhất. Chỉ còn hộp đã hết hạn: hỏi "Trừ vào hộp đã hết hạn?" [Trừ] [Không trừ]. Kho còn 0: vẫn ghi, báo "Kho đã hết · Thêm hộp". Số còn không bao giờ âm. Hộp đã hết hạn hiện riêng "Đã hết hạn: {n} viên". "Sắp hết" khi dự kiến còn dùng được ≤7 ngày; "Đã hết hạn" khi qua tháng ghi trên hộp (quy tắc của app).
+- **Kho theo hộp:** một sản phẩm có thể có nhiều hộp, mỗi hộp một số còn lại và hạn dùng. "Còn", "hết khoảng" chỉ tính hộp còn hạn; HSD hiện hộp còn hạn sớm nhất; **Lần uống luôn được ghi và luôn tính vào giới hạn;** kho chỉ ảnh hưởng việc trừ. Có hộp còn hạn: trừ hộp hết hạn sớm nhất. Chỉ còn hộp đã hết hạn: hỏi "Trừ vào hộp đã hết hạn?" [Trừ] [Không trừ]. Kho còn 0: vẫn ghi, báo "Kho đã hết" kèm lối "Thêm hộp". Số còn không bao giờ âm. Hộp đã hết hạn hiện riêng "Đã hết hạn: {n} viên". "Sắp hết" khi dự kiến còn dùng được ≤7 ngày; "Đã hết hạn" khi qua tháng ghi trên hộp (quy tắc của app).
 - Lần uống: chạm giờ để sửa giờ thực tế; bỏ qua không trừ kho. Nhắc lại, dời lịch ở thiết kế Lịch uống.
 
 ### Chi tiết chất

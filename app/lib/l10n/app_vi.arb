@@ -4032,7 +4032,7 @@
       }
     }
   },
-  "feedbackUlTitle": "⚠ {name} vượt giới hạn an toàn{average}",
+  "feedbackUlTitle": "{name} vượt giới hạn an toàn{average}",
   "@feedbackUlTitle": {
     "description": "Bảng cảnh báo sau khi ghi: tiêu đề (average là todayUlAverage hoặc rỗng).",
     "placeholders": {
@@ -4065,7 +4065,7 @@
       }
     }
   },
-  "feedbackStockOut": "Kho đã hết · Thêm hộp",
+  "feedbackStockOut": "Kho đã hết",
   "@feedbackStockOut": {
     "description": "Bảng cảnh báo sau khi ghi: kho đã hết."
   },

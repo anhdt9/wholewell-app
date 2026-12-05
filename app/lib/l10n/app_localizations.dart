@@ -4606,7 +4606,7 @@ abstract class AppLocalizations {
   /// Bảng cảnh báo sau khi ghi: tiêu đề (average là todayUlAverage hoặc rỗng).
   ///
   /// In vi, this message translates to:
-  /// **'⚠ {name} vượt giới hạn an toàn{average}'**
+  /// **'{name} vượt giới hạn an toàn{average}'**
   String feedbackUlTitle(String name, String average);
 
   /// Bảng cảnh báo sau khi ghi: số liệu.
@@ -4618,7 +4618,7 @@ abstract class AppLocalizations {
   /// Bảng cảnh báo sau khi ghi: kho đã hết.
   ///
   /// In vi, this message translates to:
-  /// **'Kho đã hết · Thêm hộp'**
+  /// **'Kho đã hết'**
   String get feedbackStockOut;
 
   /// Bảng cảnh báo sau khi ghi: hoàn tác.

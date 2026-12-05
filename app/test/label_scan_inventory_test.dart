@@ -367,9 +367,11 @@ void main() {
       await tester.tap(find.text('Trừ'));
       await tester.pumpAndSettle();
 
-      // Chỉ 1 phản hồi chính: Bảng cảnh báo vượt UL kèm dòng "Kho đã hết · Thêm hộp" bên trong.
+      // Chỉ 1 phản hồi chính: Bảng cảnh báo vượt UL kèm dòng "Kho đã hết" và nút "Thêm hộp" bên trong.
       expect(find.textContaining('Magie vượt giới hạn an toàn'), findsAtLeastNWidgets(1));
-      expect(find.text('Kho đã hết · Thêm hộp'), findsOneWidget);
+      expect(find.textContaining('⚠'), findsNothing, reason: 'thẻ cảnh báo đã có biểu tượng');
+      expect(find.text('Kho đã hết'), findsOneWidget);
+      expect(find.text('Thêm hộp'), findsOneWidget, reason: 'chỉ nút, chữ không lặp lại hành động');
       expect(find.byType(SnackBar), findsNothing);
 
       // Đóng bảng cảnh báo -> sang Nhật ký phải hiện đúng tên sản phẩm "Magie Cao" (không bị "Bổ sung").
