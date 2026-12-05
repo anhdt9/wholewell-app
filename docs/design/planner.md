@@ -472,3 +472,181 @@ Không đổi lược đồ: "tạm dừng" là lịch cũ kết thúc và lịc
 - [x] Thao tác chính (đánh dấu đã uống) không đổi; lập lịch không phải ghi nhật ký.
 - [x] Cỡ chữ 200%, vùng chạm 48 dp: sản phẩm là ô tích cả dòng, ô lượng nằm dưới tên; trạng thái tạm dừng có chữ và biểu tượng, không chỉ màu.
 - [x] Không quảng cáo.
+
+## Đợt 2. Uống một lần trong hôm nay và nhắc
+
+Trạng thái đợt 2: Nháp (chờ chủ dự án duyệt)
+
+Ví dụ trong tài liệu: hôm nay thứ bảy 05/12, bây giờ 19:40; "Sản phẩm A" 1 khẩu phần = 1 viên, lịch hằng ngày 08:00. Không đổi cấu trúc dữ liệu: lịch một lần là lịch hiệu lực đúng một ngày.
+
+### Luồng người dùng
+
+```mermaid
+flowchart LR
+  G[Ghi lần uống] -->|giờ đã qua| LOG[Ghi vào nhật ký, như hiện nay]
+  G -->|giờ chưa tới, hôm nay| R[Đặt nhắc]
+  R --> T[Lần uống hôm nay]
+  T -.->|đúng giờ| N[Thông báo Đến giờ uống]
+  N -->|Đã uống| LOG
+  N -->|Nhắc sau 30 phút| N2[Thông báo hiện lại sau 30 phút]
+  N -->|Mở app| T
+  K[Kho sắp hết] -.->|9 giờ sáng| NS[Thông báo Có sản phẩm sắp hết]
+  NS --> B[Tab Bổ sung]
+  ME[Tôi → Nhắc giờ] --> SW[Công tắc Báo sắp hết]
+```
+
+### Danh sách màn hình
+
+| Màn | Đổi gì | Vào từ | Ra tới |
+|---|---|---|---|
+| Ghi lần uống | Chọn giờ chưa tới trong hôm nay: thay lỗi bằng lời báo, nút "Lưu" thành "Đặt nhắc" | Như hiện nay | Màn vừa mở nó |
+| Lần uống hôm nay | Dòng của lịch một lần ghi "Chỉ hôm nay" | Như hiện nay | Như hiện nay |
+| Thời gian biểu uống | Nhóm mới "Chỉ hôm nay", đứng dưới "Mỗi ngày" | Như hiện nay | Như hiện nay |
+| Chi tiết sản phẩm, mục Lịch | Dòng "Chỉ hôm nay: …" | Như hiện nay | Như hiện nay |
+| Thông báo Đến giờ uống | Thêm nút "Nhắc sau 30 phút" | Chuông nhắc | Thông báo "Sẽ nhắc lại", hoặc như hiện nay |
+| Thông báo "Sẽ nhắc lại lúc …" (mới) | Cho biết đã hoãn, không bấm được | Nút "Nhắc sau 30 phút" | Tự mất sau 5 giây |
+| Thông báo "Có sản phẩm sắp hết" (mới) | Báo chung, không nêu tên | 9 giờ sáng | Tab Bổ sung |
+| Tôi → Nhắc giờ | Công tắc "Báo khi sản phẩm sắp hết" | Tôi | Tôi |
+
+### Wireframe
+
+#### Ghi lần uống, chọn giờ chưa tới
+
+```
+┌──────────────────────────────────┐
+│ ✕ Ghi lần uống          Đặt nhắc │
+├──────────────────────────────────┤
+│ Sản phẩm A                       │
+│ ⏱ Giờ                  21:30   › │
+│ Chưa tới giờ này. Lưu thì app    │
+│ nhắc bạn lúc 21:30 hôm nay;      │
+│ chưa ghi vào nhật ký, kho hay    │
+│ lượng chất đã nạp.               │
+│ ┌ Lượng uống ──────────────────┐ │
+│ │ 1                       viên │ │
+│ └──────────────────────────────┘ │
+│ 1 khẩu phần · mỗi khẩu phần 1 viên│
+└──────────────────────────────────┘
+```
+
+- Chỉ áp dụng khi **ghi mới cho hôm nay một sản phẩm trong kho**. Ghi cho ngày khác, ghi một lần (nhập tay), sửa lần đã ghi, ghi bù: giữ lỗi "Giờ này chưa tới." như hiện nay (lần đã ghi là thực tế, không đặt trước được).
+- Giờ đã qua: không đổi gì. Giờ chưa tới: lời báo hiện dưới ô giờ (màu thường, không phải màu lỗi), nút "Lưu" đổi thành "Đặt nhắc"; lựa chọn "theo lịch / uống thêm" ẩn.
+- Thẻ báo trước vượt giới hạn giữ như hiện nay: tính phần đã ghi hôm nay cộng lần này.
+- "Đặt nhắc": tạo lịch hiệu lực đúng hôm nay. **Không ghi nhật ký, không trừ kho, không vào lượng chất đã nạp.** Đúng giờ có thông báo như mọi lịch; đánh dấu "Đã uống" thì mới ghi và trừ kho. Hôm sau lịch tự hết.
+- Xong: đóng màn, thông báo nhỏ "Đã đặt nhắc lúc 21:30" kèm "Hoàn tác" (3 giây, bỏ lịch vừa đặt).
+- Chưa bật nhắc giờ: sau khi lưu mời bật (màn xin đồng ý như khi đặt lịch từ Chi tiết sản phẩm). Không bật vẫn lưu, thông báo nhỏ đổi thành "Đã đặt lúc 21:30. Nhắc giờ đang tắt nên sẽ không có thông báo."
+- Muốn bỏ nhắc sau đó: "Bỏ qua" ở Lần uống hôm nay (đã có sẵn).
+
+#### Nơi hiện lịch một lần
+
+```
+Lần uống hôm nay                 Thời gian biểu uống
+┌──────────────────────────┐     ┌──────────────────────────┐
+│ ✓ 08:00 Sản phẩm A       │     │ Mỗi ngày                 │
+│ ○ 21:30 Sản phẩm A · 1   │     │ ┌ 08:00               › ┐│
+│     viên                 │     │ │ Sản phẩm A · 1 viên    ││
+│     Chỉ hôm nay          │     │ └────────────────────────┘│
+└──────────────────────────┘     │ Chỉ hôm nay              │
+                                 │ ┌ 21:30                  ┐│
+Chi tiết sản phẩm, mục Lịch      │ │ Sản phẩm A · 1 viên    ││
+┌──────────────────────────┐     │ └────────────────────────┘│
+│ Lịch                     │     └──────────────────────────┘
+│ ⏱ Mỗi ngày 1 viên lúc  › │
+│   08:00                  │
+│ 🔔 Chỉ hôm nay: 1 viên   │
+│   lúc 21:30              │
+│ ＋ Thêm lịch            › │
+└──────────────────────────┘
+```
+
+- Lịch một lần = lịch bắt đầu hôm nay và hết hiệu lực hết hôm nay. Ở Thời gian biểu và Chi tiết sản phẩm nó **không nằm trong "Mỗi ngày"**, không bấm sửa được (đổi giờ: bỏ rồi đặt lại).
+- Lịch hằng ngày vừa thêm hôm nay rồi bỏ cùng ngày cũng chỉ còn hôm nay, nên cũng ghi "Chỉ hôm nay": đúng thực tế.
+- Thẻ "Thời gian biểu uống" ở tab Bổ sung chỉ kể các giờ hằng ngày.
+
+#### Thông báo nhắc giờ có "Nhắc sau 30 phút"
+
+```
+Đến giờ                                  Bấm "Nhắc sau 30 phút"
+┌────────────────────────────────┐      ┌────────────────────────────────┐
+│ Đến giờ uống · 21:30           │      │ Sẽ nhắc lại lúc 22:00          │
+│ Sản phẩm A  (nếu bật hiện tên) │      └────────────────────────────────┘
+│ [Đã uống] [Nhắc sau 30 phút]   │       tự mất sau 5 giây, không kêu
+│ [Mở app]                       │
+└────────────────────────────────┘
+Lúc 22:00, nếu chưa đánh dấu: hiện lại đúng thông báo trên (kêu như lần đầu).
+```
+
+- Nút ở mọi thông báo nhắc giờ, kể cả lịch một lần. Bấm: thông báo đổi thành "Sẽ nhắc lại lúc {giờ}", 5 giây sau mất (giống "Đã ghi lần uống"). Không cần mở khóa máy: nút không ghi gì.
+- Đến lúc nhắc lại: lịch đã uống hoặc bỏ qua (từ app hay từ thông báo khác) thì không hiện; lịch đã bị sửa, bỏ thì theo lịch mới.
+- Nhắc lại tối đa tới **2 giờ sau giờ lịch** (cùng khung 2 giờ của Lần uống hôm nay). Lần nhắc lại nào mà lần kế tiếp sẽ quá khung đó thì không có nút "Nhắc sau 30 phút". Qua khung, thông báo không hiện lại; ở app vẫn đánh dấu bù được.
+- Đổi giờ máy hay khởi động lại máy giữa chừng: vẫn nhắc lại nếu chưa quá khung. Máy chưa cho nhắc đúng giờ: có thể trễ vài phút như các nhắc giờ khác.
+
+#### Thông báo sắp hết
+
+```
+┌────────────────────────────────┐
+│ Có sản phẩm sắp hết            │
+│ Mở app để xem kho.             │
+└────────────────────────────────┘
+```
+
+- "Sắp hết" là định nghĩa đã có ở tab Bổ sung: theo lịch, còn đủ trọn lịch từ 7 ngày trở xuống, hoặc không đủ cho hôm nay. Chỉ sản phẩm có lịch lặp.
+- Hiện lúc **9 giờ sáng** ngày sản phẩm bắt đầu sắp hết; đã sắp hết khi app tính thì 9 giờ sáng gần nhất tới. Mỗi sản phẩm một lần mỗi đợt sắp hết (thêm hộp làm hết "Sắp hết" thì lần sau lại báo được). Nhiều sản phẩm cùng lúc: một thông báo. Không nêu tên sản phẩm. Chạm: mở tab Bổ sung.
+- Ngày tính theo lịch và số còn ở lần dùng app gần nhất; mỗi lần ghi, sửa, mở app thì tính lại và đặt lại. Nếu bạn bỏ nhiều lần uống mà không mở app, thông báo có thể tới sớm hơn thực tế; mở app xem số thật.
+- Tắt khi: nhắc giờ đang tắt, chưa có quyền thông báo, hoặc tắt công tắc riêng.
+
+#### Tôi → Nhắc giờ
+
+```
+┌──────────────────────────────────┐
+│ ← Nhắc giờ                       │
+│ Thông báo nhắc giờ        [ ●  ] │
+│ Hiện tên sản phẩm trên           │
+│ thông báo                 [  ○ ] │
+│ Báo khi sản phẩm sắp hết  [ ●  ] │
+│ Một thông báo chung lúc 9 giờ    │
+│ sáng, không nêu tên sản phẩm.    │
+└──────────────────────────────────┘
+```
+
+- Công tắc chỉ hiện khi đã bật nhắc giờ; mặc định bật. Văn bản đồng ý nhắc giờ không đổi (thông báo chung, không có dữ liệu mới).
+
+### Thêm so với đặc tả (duyệt thiết kế là duyệt cả)
+
+- "Hoàn tác" sau "Đặt nhắc"; thông báo "Sẽ nhắc lại lúc …" 5 giây sau "Nhắc sau 30 phút".
+- Nhắc lại giới hạn trong 2 giờ sau giờ lịch; có nút ở thông báo của mọi lịch (không riêng lịch một lần).
+- Nhóm "Chỉ hôm nay" ở Thời gian biểu và dòng cùng tên ở Chi tiết sản phẩm, Lần uống hôm nay.
+- Ngày hết: lịch một lần chỉ tính vào hôm nay như mọi lần chưa đánh dấu (đã uống hay bỏ qua thì không trừ nữa), không tính từ ngày mai. Sản phẩm chỉ có lịch một lần vẫn theo mức dùng trung bình 14 ngày như khi chưa có lịch, không hiện "Đủ tới khi hết lịch".
+- Thông báo sắp hết: 9 giờ sáng, một lần mỗi đợt, tính từ lần dùng app gần nhất, công tắc riêng ở Nhắc giờ.
+
+### Trạng thái
+
+| Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
+|---|---|---|---|---|
+| Ghi lần uống, giờ chưa tới | — | "Đặt nhắc" quay như "Lưu" | "Chưa lưu được" như hiện nay; lượng sai: "Nhập lượng lớn hơn 0." | Thẻ báo trước vượt giới hạn |
+| Thời gian biểu, Chi tiết sản phẩm | Không có lịch một lần: không có nhóm, không có dòng | Như hiện nay | Như hiện nay | Như hiện nay |
+| Thông báo nhắc giờ | — | — | Hoãn không đặt được (máy chặn báo thức): thông báo giữ nguyên, không đổi | — |
+| Nhắc giờ, công tắc sắp hết | Nhắc giờ tắt: không có công tắc | Công tắc khóa trong lúc ghi | "Chưa lưu được" như hiện nay | — |
+
+### Nội dung chữ
+
+| Vị trí | Chữ hiển thị |
+|---|---|
+| Nút lưu khi giờ chưa tới | Đặt nhắc |
+| Lời báo dưới ô giờ | Chưa tới giờ này. Lưu thì app nhắc bạn lúc {giờ} hôm nay; chưa ghi vào nhật ký, kho hay lượng chất đã nạp. |
+| Thông báo nhỏ | Đã đặt nhắc lúc {giờ} · Đã đặt lúc {giờ}. Nhắc giờ đang tắt nên sẽ không có thông báo. · Hoàn tác |
+| Nhóm, nhãn dòng | Chỉ hôm nay |
+| Dòng ở Chi tiết sản phẩm | Chỉ hôm nay: {lượng} {đơn vị} lúc {giờ} |
+| Nút trên thông báo | Đã uống · Nhắc sau 30 phút · Mở app |
+| Thông báo hoãn | Sẽ nhắc lại lúc {giờ} |
+| Thông báo sắp hết | Có sản phẩm sắp hết / Mở app để xem kho. |
+| Kênh thông báo (cài đặt máy) | Kho sắp hết · Thông báo chung khi có sản phẩm sắp hết |
+| Công tắc | Báo khi sản phẩm sắp hết / Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm. |
+
+### Kiểm theo nguyên tắc (`docs/design/README.md`)
+
+- [x] Lời lẽ đúng vai tham chiếu: chỉ nhắc việc người dùng tự đặt và nói kho sắp hết, không khuyên uống hay mua; thông báo không nêu tên chất, tên sản phẩm chỉ hiện khi người dùng đã bật.
+- [x] Ẩn số calo: không màn nào ở đợt 2 hiện calo.
+- [x] Tối đa 3 lần chạm: "Đặt nhắc" nằm trong màn Ghi lần uống đã có, không thêm chạm nào so với ghi một lần uống có chọn giờ; hoãn: 1 chạm trên thông báo.
+- [x] Cỡ chữ 200%, vùng chạm 48 dp: lời báo xuống dòng được, nút thông báo do hệ điều hành vẽ; trạng thái "Chỉ hôm nay" có chữ, không chỉ màu hay biểu tượng.
+- [x] Không quảng cáo, kể cả trong thông báo.
