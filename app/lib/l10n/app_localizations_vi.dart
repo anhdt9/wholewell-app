@@ -583,6 +583,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'WholeWell hiện dành cho người từ 18 tuổi, không mang thai, không cho con bú. Hãy hỏi bác sĩ hoặc dược sĩ về dinh dưỡng và thực phẩm bổ sung.';
 
   @override
+  String get onbNotEligibleMale =>
+      'WholeWell hiện dành cho người từ 18 tuổi. Hãy hỏi bác sĩ hoặc dược sĩ về dinh dưỡng và thực phẩm bổ sung.';
+
+  @override
   String get onbOldDataRemains => 'Trên máy vẫn còn dữ liệu cũ.';
 
   @override

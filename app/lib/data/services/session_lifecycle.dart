@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart' show Sex;
 import 'package:journal_db/journal_db.dart' show ConsentInput, RestoreOutcome;
 
 abstract interface class SessionLifecycle {
@@ -19,7 +20,7 @@ abstract interface class SessionLifecycle {
   Future<bool> createForConsent(ConsentInput input);
 
   /// Nâng cấp CSDL `khung-tam-0` với đồng ý mới; `false` khi chưa lưu được.
-  Future<bool> upgradeConsent({required int ageYears, required bool caution});
+  Future<bool> upgradeConsent({required int ageYears, required Sex sex, required bool caution});
 
   /// Xong bước Hồ sơ cơ thể: phiên sang màn chính.
   Future<void> completeOnboarding();

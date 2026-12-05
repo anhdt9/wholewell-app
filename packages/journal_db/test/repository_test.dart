@@ -618,6 +618,43 @@ void main() {
       await repo.close();
     });
 
+    test('giới tính chọn ở bước Điều kiện được ghi cùng đồng ý lúc tạo CSDL', () async {
+      final repo = switch (await testOpener(
+        tempDir(),
+        FakeSecureKeyStore(),
+      ).createNew(const ConsentInput(contentVersion: mvpConsentVersion, ageYears: 35, sex: Sex.male, caution: false))) {
+        Opened(:final repository) => repository,
+        _ => fail('tạo CSDL thất bại'),
+      };
+      expect((await repo.loadConsentProfile())?.sex, Sex.male);
+      // Mới có giới tính, chưa có chiều cao, cân nặng: chưa phải hồ sơ cơ thể.
+      expect(await repo.loadProfile(), isNull);
+      await repo.close();
+    });
+
+    test('giới tính theo đồng ý và hồ sơ; nâng cấp không truyền thì giữ nguyên (Drift, InMemory)', () async {
+      final driftRepo = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));
+      final memRepo = InMemoryJournalRepository();
+      for (final repo in <JournalRepository>[driftRepo, memRepo]) {
+        Future<Sex?> sex() async => (await repo.loadConsentProfile())?.sex;
+        Future<void> upgrade(Sex? s) =>
+            repo.upgradeHealthConsent(contentVersion: mvpConsentVersion, ageYears: 35, sex: s, caution: false);
+
+        expect(await sex(), isNull);
+        await upgrade(Sex.male);
+        expect(await sex(), Sex.male);
+        await upgrade(null);
+        expect(await sex(), Sex.male);
+        await repo.saveProfile(_profile);
+        expect(await sex(), _profile.sex);
+        final other = _profile.sex == Sex.male ? Sex.female : Sex.male;
+        await upgrade(other);
+        expect(await sex(), other);
+        expect((await repo.loadProfile())?.sex, other);
+      }
+      await driftRepo.close();
+    });
+
     test('saveProfileWithCaution cập nhật caution và giữ đúng cột bảo mật', () async {
       final repo = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));
       await repo.saveProfileWithCaution(_profile, caution: true);

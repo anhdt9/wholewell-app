@@ -37,8 +37,9 @@ extension TestJournal on AppBootstrap {
 
   // ---- Phiên và onboarding ----
 
-  Future<bool> completeFirstConsent({required int ageYears, required bool caution}) =>
-      createForConsent(ConsentInput(contentVersion: mvpConsentVersion, ageYears: ageYears, caution: caution));
+  /// [sex] null dựng dữ liệu tạo khi bước Điều kiện chưa hỏi giới tính.
+  Future<bool> completeFirstConsent({required int ageYears, Sex? sex, required bool caution}) =>
+      createForConsent(ConsentInput(contentVersion: mvpConsentVersion, ageYears: ageYears, sex: sex, caution: caution));
 
   Future<bool> saveOnboardingBodyProfile(Profile p) async =>
       (await onboardingRepository.saveBodyProfile(p)) is Ok<void>;

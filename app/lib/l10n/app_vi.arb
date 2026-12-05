@@ -779,7 +779,11 @@
   },
   "onbNotEligible": "WholeWell hiện dành cho người từ 18 tuổi, không mang thai, không cho con bú. Hãy hỏi bác sĩ hoặc dược sĩ về dinh dưỡng và thực phẩm bổ sung.",
   "@onbNotEligible": {
-    "description": "Chưa dùng được: nội dung."
+    "description": "Chưa dùng được: nội dung (khi đã chọn Nữ)."
+  },
+  "onbNotEligibleMale": "WholeWell hiện dành cho người từ 18 tuổi. Hãy hỏi bác sĩ hoặc dược sĩ về dinh dưỡng và thực phẩm bổ sung.",
+  "@onbNotEligibleMale": {
+    "description": "Chưa dùng được: nội dung khi đã chọn Nam (chỉ do tuổi)."
   },
   "onbOldDataRemains": "Trên máy vẫn còn dữ liệu cũ.",
   "@onbOldDataRemains": {

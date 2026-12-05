@@ -18,14 +18,14 @@ class FakeOnboardingRepository implements OnboardingRepository {
   Profile? savedProfile;
 
   @override
-  Future<Result<void>> completeFirstConsent({required int ageYears, required bool caution}) async {
-    calls.add('first:$ageYears:$caution');
+  Future<Result<void>> completeFirstConsent({required int ageYears, required Sex sex, required bool caution}) async {
+    calls.add('first:$ageYears:${sex.name}:$caution');
     return saveResult;
   }
 
   @override
-  Future<Result<void>> completeUpgradeConsent({required int ageYears, required bool caution}) async {
-    calls.add('upgrade:$ageYears:$caution');
+  Future<Result<void>> completeUpgradeConsent({required int ageYears, required Sex sex, required bool caution}) async {
+    calls.add('upgrade:$ageYears:${sex.name}:$caution');
     return saveResult;
   }
 

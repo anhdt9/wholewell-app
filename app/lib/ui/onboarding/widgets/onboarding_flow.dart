@@ -1,4 +1,5 @@
 import 'package:app_core/app_core.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/pending_delete_outcome.dart';
@@ -47,6 +48,9 @@ class _ConsentFlow extends StatefulWidget {
 class _ConsentFlowState extends State<_ConsentFlow> {
   late _Step _step = _vm.upgrade ? _Step.eligibility : _Step.welcome;
   final _ageCtl = TextEditingController();
+  Sex? _sex;
+
+  /// Giữ khi đổi giới tính qua lại; chỉ được xét khi đang chọn Nữ.
   bool? _pregnantOrLactating;
   bool? _caution;
   bool _agreed = false;
@@ -60,21 +64,24 @@ class _ConsentFlowState extends State<_ConsentFlow> {
   @override
   void initState() {
     super.initState();
-    _vm.addListener(_prefillAge);
-    _prefillAge();
+    _vm.addListener(_prefill);
+    _prefill();
   }
 
-  /// Nâng cấp: điền sẵn tuổi đã khai một lần, khi cache cài đặt đọc xong.
-  void _prefillAge() {
+  /// Nâng cấp: điền sẵn tuổi và giới tính đã khai một lần, khi cache cài đặt đọc xong.
+  void _prefill() {
     if (!_vm.upgrade || _prefilled || !_vm.settingsLoaded) return;
     _prefilled = true;
     final age = _vm.consentAgeYears;
-    if (age != null && _ageCtl.text.isEmpty) setState(() => _ageCtl.text = '$age');
+    setState(() {
+      if (age != null && _ageCtl.text.isEmpty) _ageCtl.text = '$age';
+      _sex ??= _vm.knownSex;
+    });
   }
 
   @override
   void dispose() {
-    _vm.removeListener(_prefillAge);
+    _vm.removeListener(_prefill);
     _ageCtl.dispose();
     super.dispose();
   }
@@ -87,13 +94,14 @@ class _ConsentFlowState extends State<_ConsentFlow> {
 
   Future<void> _confirm() async {
     final age = OnboardingViewModel.parseAge(_ageCtl.text);
+    final sex = _sex;
     final caution = _caution;
-    if (age == null || caution == null || !_agreed) return;
+    if (age == null || sex == null || caution == null || !_agreed) return;
     setState(() {
       _busy = true;
       _submitFailed = false;
     });
-    await _vm.submitConsent.execute((ageYears: age, caution: caution));
+    await _vm.submitConsent.execute((ageYears: age, sex: sex, caution: caution));
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -198,8 +206,10 @@ class _ConsentFlowState extends State<_ConsentFlow> {
         );
       case _Step.eligibility:
         final age = OnboardingViewModel.parseAge(_ageCtl.text);
-        final pregnant = _pregnantOrLactating;
-        final canContinue = age != null && pregnant != null && _caution != null;
+        final sex = _sex;
+        final asksPregnancy = OnboardingViewModel.asksPregnancy(sex);
+        final canContinue =
+            age != null && sex != null && (!asksPregnancy || _pregnantOrLactating != null) && _caution != null;
         return EligibilityView(
           stepLabel: upgrade ? null : l10n.onbStep(1, 3),
           title: upgrade ? l10n.onbEligibilityTitle : null,
@@ -207,13 +217,16 @@ class _ConsentFlowState extends State<_ConsentFlow> {
           ageCtl: _ageCtl,
           ageError: _ageInvalid ? l10n.onbAgeInvalid : null,
           onAgeChanged: (v) => setState(() => _ageInvalid = OnboardingViewModel.ageTextInvalid(v)),
+          sex: sex,
+          onSexChanged: (v) => setState(() => _sex = v),
+          askPregnancy: asksPregnancy,
           pregnantOrLactating: _pregnantOrLactating,
           onPregnantChanged: (v) => setState(() => _pregnantOrLactating = v),
           caution: _caution,
           onCautionChanged: (v) => setState(() => _caution = v),
           onContinue: !canContinue
               ? null
-              : () => _vm.isEligible(ageYears: age, pregnantOrLactating: pregnant)
+              : () => _vm.isEligible(ageYears: age, sex: sex, pregnantOrLactating: _pregnantOrLactating)
                     ? _toConsent()
                     : setState(() => _step = _Step.notEligible),
         );
@@ -221,6 +234,7 @@ class _ConsentFlowState extends State<_ConsentFlow> {
         return NotEligibleView(
           isUpgrade: upgrade,
           busy: upgrade && _busy,
+          mentionPregnancy: OnboardingViewModel.asksPregnancy(_sex),
           onBack: () => setState(() => _step = _Step.eligibility),
           onWipeAll: upgrade ? _wipeOldData : null,
         );

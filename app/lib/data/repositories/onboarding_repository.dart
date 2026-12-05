@@ -18,10 +18,10 @@ abstract interface class OnboardingRepository {
   int get minProfileAge;
 
   /// Lưu đồng ý lần đầu: tạo khóa và CSDL (chỉ sau khi người dùng đồng ý).
-  Future<Result<void>> completeFirstConsent({required int ageYears, required bool caution});
+  Future<Result<void>> completeFirstConsent({required int ageYears, required Sex sex, required bool caution});
 
-  /// Nâng cấp CSDL `khung-tam-0`: ghi đồng ý mới cùng tuổi và câu trả lời thận trọng.
-  Future<Result<void>> completeUpgradeConsent({required int ageYears, required bool caution});
+  /// Nâng cấp CSDL `khung-tam-0`: ghi đồng ý mới cùng tuổi, giới tính và câu trả lời thận trọng.
+  Future<Result<void>> completeUpgradeConsent({required int ageYears, required Sex sex, required bool caution});
 
   /// Lưu hồ sơ cơ thể ở bước 3/3; xong thì phiên sang màn chính.
   Future<Result<void>> saveBodyProfile(Profile profile);
@@ -54,16 +54,18 @@ class JournalOnboardingRepository implements OnboardingRepository {
   static const _notSaved = Result<void>.error(StorageException('Chưa lưu được dữ liệu onboarding.'));
 
   @override
-  Future<Result<void>> completeFirstConsent({required int ageYears, required bool caution}) async =>
+  Future<Result<void>> completeFirstConsent({required int ageYears, required Sex sex, required bool caution}) async =>
       await _lifecycle.createForConsent(
-        ConsentInput(contentVersion: mvpConsentVersion, ageYears: ageYears, caution: caution),
+        ConsentInput(contentVersion: mvpConsentVersion, ageYears: ageYears, sex: sex, caution: caution),
       )
       ? const Result.ok(null)
       : _notSaved;
 
   @override
-  Future<Result<void>> completeUpgradeConsent({required int ageYears, required bool caution}) async =>
-      await _lifecycle.upgradeConsent(ageYears: ageYears, caution: caution) ? const Result.ok(null) : _notSaved;
+  Future<Result<void>> completeUpgradeConsent({required int ageYears, required Sex sex, required bool caution}) async =>
+      await _lifecycle.upgradeConsent(ageYears: ageYears, sex: sex, caution: caution)
+      ? const Result.ok(null)
+      : _notSaved;
 
   @override
   Future<Result<void>> saveBodyProfile(Profile profile) async {

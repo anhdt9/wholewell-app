@@ -1141,11 +1141,17 @@ abstract class AppLocalizations {
   /// **'Xóa toàn bộ dữ liệu'**
   String get onbWipeAll;
 
-  /// Chưa dùng được: nội dung.
+  /// Chưa dùng được: nội dung (khi đã chọn Nữ).
   ///
   /// In vi, this message translates to:
   /// **'WholeWell hiện dành cho người từ 18 tuổi, không mang thai, không cho con bú. Hãy hỏi bác sĩ hoặc dược sĩ về dinh dưỡng và thực phẩm bổ sung.'**
   String get onbNotEligible;
+
+  /// Chưa dùng được: nội dung khi đã chọn Nam (chỉ do tuổi).
+  ///
+  /// In vi, this message translates to:
+  /// **'WholeWell hiện dành cho người từ 18 tuổi. Hãy hỏi bác sĩ hoặc dược sĩ về dinh dưỡng và thực phẩm bổ sung.'**
+  String get onbNotEligibleMale;
 
   /// Chưa dùng được (nâng cấp): ghi chú.
   ///

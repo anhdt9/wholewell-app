@@ -18,8 +18,9 @@ class HealthConsentStatus {
   const HealthConsentStatus(this.contentVersion, this.grantedAt);
 }
 
-/// Tuổi, ngày nhập tuổi và câu trả lời chế độ thận trọng trong bảng `profile`.
-typedef ConsentProfileState = ({int ageYears, String ageEnteredOn, bool caution, String cautionAnsweredOn});
+/// Tuổi, ngày nhập tuổi, giới tính và câu trả lời chế độ thận trọng trong bảng `profile`. `sex` null ở dữ liệu tạo
+/// khi bước Điều kiện chưa hỏi giới tính.
+typedef ConsentProfileState = ({int ageYears, String ageEnteredOn, Sex? sex, bool caution, String cautionAnsweredOn});
 
 /// Kết quả tính tự tăng tuổi theo chu kỳ 12 tháng dương lịch kể từ `age_entered_on`.
 ({int newAgeYears, String newEnteredOn})? computeAgeBump(int currentAge, String enteredOn, DateTime now) {
