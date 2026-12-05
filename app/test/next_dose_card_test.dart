@@ -116,6 +116,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('trong 2 giờ trước giờ uống vẫn "Uống sớm?"; đúng giờ thì thẻ tự hiện "Đã uống"', (tester) async {
+    var now = DateTime(2026, 11, 29, 10, 21);
+    await withClock(Clock(() => now), () async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _scheduleAt(state, 12 * 60);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FilledButton, 'Đã uống'), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Uống sớm?'), findsOneWidget);
+
+      now = DateTime(2026, 11, 29, 12);
+      await tester.pump(const Duration(minutes: 99));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FilledButton, 'Đã uống'), findsOneWidget);
+      expect(find.text('Uống sớm?'), findsNothing);
+      expect((await state.dayData()).doses, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('chưa tới giờ, 360 dp: thẻ một dòng, nút "Uống sớm?" ở đuôi; cả hàng và nút mở Lần uống hôm nay', (
     tester,
   ) async {

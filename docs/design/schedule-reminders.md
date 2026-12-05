@@ -165,7 +165,7 @@ flowchart LR
 - Đã đánh dấu `taken`: hiện `✓ {Tên} · Đã uống {hh:mm}`, chạm vào mở `Nhật ký → Sửa mục`.
 - Đã đánh dấu `skipped`: hiện `— {Tên} · Đã bỏ qua` + nút chữ `Hủy bỏ qua`.
 - Quá khung `T + 2 giờ`: hiện `Chưa đánh dấu` + nút `[ Đánh dấu ]` (mở chọn giờ thực tế trong ngày).
-- Trong khung `[T - 2 giờ, T + 2 giờ]`: hiện `[ Đã uống ]` (1 chạm ghi ngay).
+- Trong khung `[T - 2 giờ, T + 2 giờ]`: hiện `[ Đã uống ]` (1 chạm ghi ngay). Thẻ ở Hôm nay hiện nút này chỉ từ `T` (05/12/2026, [next-dose-card](next-dose-card.md)).
 - Trước khung `T - 2 giờ`: hiện `[ Uống sớm? ]` (hỏi `"Ghi cho lần {T} theo lịch"` hay `"Ghi lần uống thêm"`).
 - Mọi hành động ghi đều qua `recordDose`: nếu chỉ còn hộp hết hạn hỏi `"Trừ vào hộp đã hết hạn?"`; nếu kho = 0 vẫn ghi và tính vào giới hạn.
 

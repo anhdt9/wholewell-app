@@ -339,8 +339,8 @@ class _NextDoseCard extends StatefulWidget {
 class _NextDoseCardState extends State<_NextDoseCard> {
   bool _busy = false;
 
-  // Nút và trạng thái tự đổi khi qua mốc ±2 giờ, qua nửa đêm hay khi app trở lại (rà soát 03/12, L1); không dựa vào
-  // việc màn được dựng lại vì lý do khác.
+  // Nút và trạng thái tự đổi khi tới giờ uống, qua mốc +2 giờ, qua nửa đêm hay khi app trở lại (rà soát 03/12, L1);
+  // không dựa vào việc màn được dựng lại vì lý do khác.
   Timer? _tick;
   late final AppLifecycleListener _lifecycle;
 
@@ -372,7 +372,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     // Giờ lúc chạm, không phải lúc dựng thẻ (rà soát 03/12, L1). Đã ra khỏi khung hay qua ngày thì chỉ làm mới thẻ.
     final now = clock.now();
     if (dayKey(now) != todayStr ||
-        classifySchedulePhase(schedule: slotItems.first, scheduleDay: todayStr, now: now) !=
+        classifyNextDosePhase(schedule: slotItems.first, scheduleDay: todayStr, now: now) !=
             ScheduleWindowPhase.inWindow) {
       _refresh();
       return;
@@ -446,7 +446,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
         if (s.timeOfDay == firstTime) s,
     ];
     final first = slotItems.first;
-    final phase = classifySchedulePhase(schedule: first, scheduleDay: todayStr, now: now);
+    final phase = classifyNextDosePhase(schedule: first, scheduleDay: todayStr, now: now);
     final names = [for (final s in slotItems) vm.productOf(s.productId)?.name ?? l10n.todayProductFallback(s.productId)]
         .join(', ');
 
