@@ -112,6 +112,9 @@ void main() {
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN has_dinner');
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN reminder_show_details');
     await repo.db.customStatement('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');
     await repo.db.customStatement('UPDATE meta SET schema_version = 1');
     await repo.close();
 
@@ -139,6 +142,9 @@ void main() {
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN has_dinner');
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN reminder_show_details');
     await repo.db.customStatement('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');
     await repo.db.customStatement('UPDATE meta SET schema_version = 2');
     await repo.close();
 
@@ -150,6 +156,28 @@ void main() {
     expect(s.hasLunch, isTrue);
     expect(s.hasDinner, isTrue);
     expect(s.reminderShowDetails, isFalse);
+  });
+
+  test('di chuyển v5 -> v6 thêm kiểu lặp cho lịch: lịch cũ là mỗi ngày, có giờ, có nhắc', () async {
+    final dir = tempDir();
+    final o = testOpener(dir, FakeSecureKeyStore());
+    final repo = await createdRepo(o);
+    final pid = await repo.addProduct('Canxi', CountUnit.tablet, 1);
+    await repo.addSchedule(pid, 480, 1, validFrom: '2026-11-01');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');
+    await repo.db.customStatement('UPDATE meta SET schema_version = 5');
+    await repo.close();
+
+    final migrated = await reopened(o);
+    final v = await migrated.db.customSelect('SELECT schema_version FROM meta').getSingle();
+    expect(v.data['schema_version'], currentSchemaVersion);
+    // 01/12/2026 là thứ ba, 06/12/2026 là chủ nhật: lịch cũ chạy cả tuần.
+    for (final day in ['2026-12-01', '2026-12-06']) {
+      final s = (await migrated.schedulesOn(day)).single;
+      expect((s.weekdays, s.anytime, s.remind, s.daily), (allWeekdays, false, true, true), reason: day);
+    }
   });
 
   test('lược đồ mới hơn bản app (cài bản cũ hơn): Cần cập nhật, tệp không đổi', () async {

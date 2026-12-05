@@ -13,8 +13,8 @@ String _day(int offset) => dayKey(DateTime(2026, 11, 24 + offset, 12));
 
 const _product = Product(1, 'Sản phẩm B', CountUnit.tablet, 1);
 
-Schedule _schedule({int id = 1, double servings = 4, String? from, String? to}) =>
-    Schedule(id, 1, 20 * 60, servings, from ?? _today, to);
+Schedule _schedule({int id = 1, double servings = 4, String? from, String? to, int weekdays = allWeekdays}) =>
+    Schedule(id, 1, 20 * 60, servings, from ?? _today, to, weekdays: weekdays);
 
 StockBox _box(double remaining, {int id = 1, String? expiry}) => StockBox(id, 1, remaining, expiry);
 
@@ -140,6 +140,18 @@ void main() {
         ),
         isNull,
       );
+    });
+
+    test('lịch theo thứ (đợt 3): chỉ trừ vào các thứ có lịch', () {
+      // 24/11/2026 là thứ ba. Thứ ba, năm, bảy (bit 1, 3, 5): 40 viên, 4 viên mỗi lần, đủ 10 lần.
+      final f = _forecast([_box(40)], schedules: [_schedule(weekdays: 2 | 8 | 32)])!;
+      expect(f.kind, StockForecastKind.until);
+      expect(f.lastDay, _day(22), reason: 'lần thứ 11 rơi vào ngày D+23 (thứ năm)');
+      // Mỗi ngày thì đủ 10 ngày: theo thứ đi được xa hơn.
+      expect(_forecast([_box(40)])!.lastDay, _day(9));
+      // Lịch chỉ chạy các thứ khác hôm nay: hôm nay không trừ.
+      final tomorrowOnly = _forecast([_box(8)], schedules: [_schedule(weekdays: 4)])!;
+      expect(tomorrowOnly.lastDay, _day(14), reason: 'thứ tư D+1 và D+8 dùng 8 viên, lần kế D+15 không đủ');
     });
 
     test('lịch một lần (hôm nay → mai): một mình thì không dự kiến, không phải lịch lặp', () {

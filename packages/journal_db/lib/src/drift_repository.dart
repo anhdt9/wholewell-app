@@ -1196,24 +1196,36 @@ class DriftJournalRepository implements JournalRepository {
     double servings, {
     required String validFrom,
     String? validTo,
+    int weekdays = allWeekdays,
+    bool anytime = false,
+    bool remind = true,
   }) => _guard(
     writes: JournalWrites.schedule,
     () => _insert(
-      'INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to) VALUES (?, ?, ?, ?, ?)',
-      [productId, timeOfDay, servings, validFrom, validTo],
+      'INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to, weekdays, anytime, remind) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [productId, timeOfDay, servings, validFrom, validTo, weekdays, anytime ? 1 : 0, remind ? 1 : 0],
     ),
   );
 
   /// Sửa lịch: đóng dòng cũ, mở dòng mới. Có hiệu lực từ [today] nếu hôm nay chưa
   /// đánh dấu lần nào của lịch cũ; nếu đã đánh dấu thì từ ngày mai.
   @override
-  Future<ScheduleChange> updateSchedule(int id, {int? timeOfDay, double? servings, required String today}) => _guard(
+  Future<ScheduleChange> updateSchedule(
+    int id, {
+    int? timeOfDay,
+    double? servings,
+    int? weekdays,
+    bool? anytime,
+    bool? remind,
+    ScheduleEnd? end,
+    required String today,
+  }) => _guard(
     writes: JournalWrites.schedule,
     () => db.transaction(() async {
       final rows = await _select('SELECT * FROM schedules WHERE id = ?', [id]);
       if (rows.isEmpty) throw StateError('Không có lịch $id');
       final old = rows.first;
-      if (old['valid_to'] != null) throw StateError('Lịch $id đã đóng');
       final marked = (await _select('SELECT 1 FROM dose_occurrences WHERE schedule_id = ? AND day = ?', [
         id,
         today,
@@ -1221,10 +1233,22 @@ class DriftJournalRepository implements JournalRepository {
       var from = marked ? nextDay(today) : today;
       final oldFrom = old['valid_from']! as String;
       if (from.compareTo(oldFrom) < 0) from = oldFrom;
+      final oldTo = old['valid_to'] as String?;
+      if (oldTo != null && oldTo.compareTo(from) <= 0) throw StateError('Lịch $id đã đóng');
       await _update('UPDATE schedules SET valid_to = ? WHERE id = ?', [from, id]);
       final newId = await _insert(
-        'INSERT INTO schedules (product_id, time_of_day, servings, valid_from) VALUES (?, ?, ?, ?)',
-        [old['product_id'], timeOfDay ?? old['time_of_day'], servings ?? _d(old['servings']), from],
+        'INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to, weekdays, anytime, remind) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          old['product_id'],
+          timeOfDay ?? old['time_of_day'],
+          servings ?? _d(old['servings']),
+          from,
+          end == null ? oldTo : end.validTo,
+          weekdays ?? old['weekdays'],
+          (anytime ?? (old['anytime'] == 1)) ? 1 : 0,
+          (remind ?? (old['remind'] == 1)) ? 1 : 0,
+        ],
       );
       return ScheduleChange(newId, from);
     }),
@@ -1256,8 +1280,12 @@ class DriftJournalRepository implements JournalRepository {
 
   /// Các dòng lịch có hiệu lực trong [day] (khoảng [valid_from, valid_to)).
   @override
-  Future<List<Schedule>> schedulesOn(String day) =>
-      _guard(() async => _schedulesWhere('valid_from <= ? AND (valid_to IS NULL OR valid_to > ?)', [day, day]));
+  Future<List<Schedule>> schedulesOn(String day) => _guard(
+    () async => [
+      for (final s in await _schedulesWhere('valid_from <= ? AND (valid_to IS NULL OR valid_to > ?)', [day, day]))
+        if (weekdayMaskHas(s.weekdays, day)) s,
+    ],
+  );
 
   @override
   Future<List<Schedule>> schedulesFrom(String day) =>
@@ -1272,6 +1300,9 @@ class DriftJournalRepository implements JournalRepository {
         _d(r['servings']),
         r['valid_from']! as String,
         r['valid_to'] as String?,
+        weekdays: r['weekdays']! as int,
+        anytime: r['anytime'] == 1,
+        remind: r['remind'] == 1,
       ),
   ];
 

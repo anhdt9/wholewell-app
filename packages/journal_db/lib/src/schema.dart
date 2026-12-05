@@ -8,7 +8,7 @@ library;
 import 'package:sqlite3/sqlite3.dart' show Database;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 5;
+const currentSchemaVersion = 6;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -32,6 +32,11 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
     }
   },
   4: (db) => db.execute(ingredientsFolicAcidColumn),
+  5: (db) {
+    for (final sql in schedulesKindColumns) {
+      db.execute(sql);
+    }
+  },
 };
 
 /// Lượng axit folic (µg mỗi khẩu phần) nhãn ghi kèm dòng folate µg DFE, vd. "Folate 1700 mcg DFE (1020 mcg folic acid)"
@@ -39,6 +44,15 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
 /// thể làm số suy ra thấp hơn). Null khi nhãn không ghi.
 const ingredientsFolicAcidColumn =
     'ALTER TABLE ingredients ADD COLUMN folic_acid_ug REAL CHECK (folic_acid_ug IS NULL OR folic_acid_ug >= 0)';
+
+/// Kiểu lặp của lịch uống (v6; đặc tả planner, đợt 3): `weekdays` là mặt nạ 7 thứ (bit 0 là thứ hai, bit 6 là chủ nhật;
+/// lịch cũ là cả 7), `anytime` là lịch không giờ cố định (khi có thì `time_of_day` là giờ nhắc nếu `remind`), `remind`
+/// là có nhắc giờ hay không (lịch cũ là có).
+const schedulesKindColumns = <String>[
+  'ALTER TABLE schedules ADD COLUMN weekdays INTEGER NOT NULL DEFAULT 127 CHECK (weekdays BETWEEN 1 AND 127)',
+  'ALTER TABLE schedules ADD COLUMN anytime INTEGER NOT NULL DEFAULT 0 CHECK (anytime IN (0, 1))',
+  'ALTER TABLE schedules ADD COLUMN remind INTEGER NOT NULL DEFAULT 1 CHECK (remind IN (0, 1))',
+];
 
 /// Index cho các truy vấn nóng (v4; rà soát chất lượng 02/12/2026, P2-6): món gần đây, lần uống nước gần nhất, lần
 /// uống theo ngày, lịch còn hiệu lực.
@@ -49,7 +63,7 @@ const hotQueryIndexes = <String>[
   'CREATE INDEX IF NOT EXISTS schedules_valid ON schedules (valid_to, valid_from)',
 ];
 
-/// Các câu tạo lược đồ mới nhất (v5), chạy trong một giao dịch khi tạo CSDL mới.
+/// Các câu tạo lược đồ mới nhất (v6), chạy trong một giao dịch khi tạo CSDL mới.
 List<String> get schemaCurrent => [
   ...schemaV1.map((s) {
     if (s.contains('CREATE TABLE products (')) {
@@ -88,6 +102,7 @@ CREATE TABLE settings (
   'CREATE INDEX IF NOT EXISTS idx_products_barcode ON products (barcode) WHERE barcode IS NOT NULL',
   ...hotQueryIndexes,
   ingredientsFolicAcidColumn,
+  ...schedulesKindColumns,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.
