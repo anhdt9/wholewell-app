@@ -138,6 +138,7 @@ Mỗi lần đến hạn đánh dấu riêng: đã làm thì ghi vào nhật ký
 
 ### Dữ liệu (đợt 3–5)
 
+- Đợt 3 (chốt khi duyệt thiết kế, 06/12/2026): `schedules` thêm `weekdays` (mặt nạ 7 thứ, bit 0 là thứ hai; dữ liệu cũ là cả 7), `anytime` (không giờ cố định; khi có thì `time_of_day` là giờ nhắc), `remind` (có nhắc giờ; dữ liệu cũ là có); `dose_occurrences` thêm `moved_to_schedule_id` (lần đã dời tới lịch một lần nào). "Dời" = lần gốc ghi bỏ qua kèm nơi dời tới, cộng một lịch một lần mới ở ngày giờ đích; "Hủy dời" xóa lịch đó và trả lần gốc về chưa đánh dấu. Thêm cột bằng `ALTER TABLE ... ADD COLUMN` với giá trị mặc định nên lịch và bản sao lưu cũ giữ nguyên nghĩa. Truy vấn lịch theo ngày, ngày hết, nhắc giờ ở phần native đều xét thêm thứ.
 - Đợt 4, 5 thêm bảng cho lịch tập, lịch món ăn và trạng thái từng ngày (đã làm, bỏ qua, dời, dòng nhật ký liên quan).
 - Sửa hay xóa lịch không đổi quá khứ. Sao lưu, khôi phục, "Bắt đầu lại" gồm bảng mới; bản sao lưu cũ vẫn khôi phục được. Bảng, truy vấn, di chuyển lược đồ có test qua SQLite3MultipleCiphers.
 
