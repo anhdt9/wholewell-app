@@ -803,7 +803,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - (a) xem ngày cũ rồi sang tab Bổ sung, "Ghi lần uống" ghi vào ngày cũ mà màn không hiện ngày: nay sang tab Bổ sung hay Tôi thì về hôm nay ngay, và màn ghi hiện "Ghi cho {thứ ngày}" khi ghi cho ngày khác ([đặc tả](specs/tab-return-today.md));
       - (b) Nhật ký và Chi tiết chất ghi số khẩu phần là "lần" ("0,5 lần"): nay ghi lượng theo đơn vị của sản phẩm ("1 viên");
       - (c) lưu lịch một sản phẩm hiện "Lịch này vượt giới hạn an toàn" vì lịch của sản phẩm khác: nay chỉ gồm chất mà sản phẩm đang lưu góp vào.
-    - Sau ba sửa lỗi: app 743 test đạt, 1 bỏ qua; `flutter analyze` sạch. Chưa thử ba sửa này trên máy.
+    - Sau ba sửa lỗi: app 743 test đạt, 1 bỏ qua; `flutter analyze` sạch. S24: 05/12/2026 20:43 cài bản prod build từ commit 38a69e1 (`adb install -r --user 0`, giữ dữ liệu, trùng sha256 với bản build). Chưa thử ba sửa này trên máy.
     - Cho đợt 3 (lịch có ngày kết thúc): Chi tiết sản phẩm đang ghi "Còn đến hết hôm nay" cho mọi lịch có ngày kết thúc.
 
 ## Để sau MVP (giai đoạn 2)
