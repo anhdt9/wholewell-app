@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+import 'package:wholewell/domain/dose_lines.dart';
 import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
 
@@ -84,5 +86,58 @@ void main() {
     );
     expect([for (final l in mapped.ingredients) l.nutrientId], ['manganese', 'boron', 'vanadium']);
     expect(mapped.ingredients.map((l) => l.freeName), everyElement(isNull));
+    expect(mapped.ingredients.map((l) => l.isCompound), everyElement(isFalse));
+  });
+
+  CompoundKind kindOf(String line) => SupplementLabelParser.parseLines([line]).single.compoundKind;
+
+  test('bo, vanadi ghi tên hợp chất thì chưa rõ dạng; ghi "as/from" hay nguyên tố thì là nguyên tố', () {
+    for (final line in const [
+      'Boron Citrate 200 mg',
+      'Boron Amino Acid Chelate 60 mg',
+      'Phyto-Boron 216 mg',
+      'OsteoBoron(R) Calcium Fructo-Borate 222 mg',
+      'Vanadyl Sulfate 10 mg',
+      'Bis (picolinato) Oxovanadium 15 mg',
+      'Boron (Calcium Fructoborate) 3 mg',
+    ]) {
+      expect(kindOf(line), CompoundKind.unknown, reason: line);
+    }
+    for (final line in const [
+      'Boron 3 mg',
+      'Bo 3 mg',
+      'Vanadium 50 mcg',
+      'Boron (as boron citrate) 3 mg',
+      'Boron from Calcium Fructoborate 3 mg',
+      'Vanadium (as vanadyl sulfate) 1 mg',
+      'Boron Citrate (elemental boron) 3 mg',
+      // Chất khác giữ như trước.
+      'Magnesium Citrate 200 mg',
+      'Chromium Picolinate 200 mcg',
+    ]) {
+      expect(kindOf(line), CompoundKind.elemental, reason: line);
+    }
+  });
+
+  test('chưa rõ dạng vẫn tính cả con số trên nhãn vào giới hạn và đánh dấu chưa chắc', () {
+    final lines = doseLinesFromIngredients(pack, const [
+      ProductIngredient(
+        id: 1,
+        productId: 1,
+        nutrientId: 'boron',
+        freeName: null,
+        form: NutrientForm.unknown,
+        amountPerServing: 200,
+        unit: 'mg',
+        labelAmount: 200,
+        labelUnit: 'mg',
+        isCompound: true,
+        origin: IngredientOrigin.barcode,
+        confirmed: true,
+      ),
+    ], 1);
+    expect(lines.single.amounts, {'boron': 200});
+    expect(lines.single.uncertain, isTrue);
+    expect(linesTouchUl(pack, 'boron', lines), isTrue);
   });
 }

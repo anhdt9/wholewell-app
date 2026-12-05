@@ -2002,6 +2002,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nutrientEstimateNote => 'Chưa đủ dữ liệu để đặt mức khuyến nghị chính thức; đây là mức ước tính.';
 
   @override
+  String get nutrientCompoundNameNote =>
+      'Có thành phần chỉ ghi tên hợp chất: app tính cả con số trên nhãn, lượng nguyên tố thật có thể thấp hơn.';
+
+  @override
   String nutrientFromFood(String amount, String unit) {
     return 'Thực phẩm $amount $unit';
   }

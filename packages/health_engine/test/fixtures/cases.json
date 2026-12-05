@@ -1037,6 +1037,18 @@
    }
   },
   {
+   "name": "row16_compound_unknown_no_target",
+   "extended": false,
+   "input": {
+    "nutrientId": "boron",
+    "source": "supplement",
+    "form": "unknown",
+    "amount": 200,
+    "unit": "mg",
+    "compoundKind": "unknown"
+   }
+  },
+  {
    "name": "row17_elemental_with_form",
    "extended": false,
    "input": {
@@ -7773,6 +7785,14 @@
     "ulAmounts": {
      "calcium": 500
     },
+    "uncertain": true,
+    "amountsNotComputed": null
+   },
+   "row16_compound_unknown_no_target": {
+    "amounts": {
+     "boron": 200
+    },
+    "ulAmounts": null,
     "uncertain": true,
     "amountsNotComputed": null
    },

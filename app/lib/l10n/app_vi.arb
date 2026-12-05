@@ -2981,6 +2981,10 @@
   "@nutrientEstimateNote": {
     "description": "Chi tiết chất: chất chỉ có mức ước tính."
   },
+  "nutrientCompoundNameNote": "Có thành phần chỉ ghi tên hợp chất: app tính cả con số trên nhãn, lượng nguyên tố thật có thể thấp hơn.",
+  "@nutrientCompoundNameNote": {
+    "description": "Chi tiết chất (bo, vanadi): trong ngày có dòng chỉ ghi tên hợp chất."
+  },
   "nutrientFromFood": "Thực phẩm {amount} {unit}",
   "@nutrientFromFood": {
     "description": "Chi tiết chất: lượng từ thực phẩm.",

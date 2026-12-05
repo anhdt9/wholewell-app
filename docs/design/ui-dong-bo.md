@@ -821,6 +821,8 @@ Sản phẩm mới: màn này đến sau Xác nhận thành phần; ✕ hỏi "B
 
 Sửa dòng là K3, việc chính "Xác nhận" trên thanh; thiếu chất hay lượng thì lỗi dưới ô. "Tiếp tục" ghim đáy, bật khi đã xác nhận hết; dòng đếm phía trên nói rõ còn bao nhiêu.
 
+Bo, vanadi (chủ dự án duyệt 05/12/2026) cũng có ô "Dạng trên nhãn": "Nguyên tố (elemental)" hoặc "Chưa rõ dạng (tính thận trọng)"; dòng chỉ ghi tên hợp chất chọn sẵn mục sau. Khi trong ngày có dòng như vậy, Chi tiết chất ghi dưới dòng tổng: "Có thành phần chỉ ghi tên hợp chất: app tính cả con số trên nhãn, lượng nguyên tố thật có thể thấp hơn."
+
 ### Tôi
 
 ```

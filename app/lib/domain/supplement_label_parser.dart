@@ -429,24 +429,49 @@ class SupplementLabelParser {
     return null;
   }
 
+  /// Chất không có tỷ lệ hợp chất trong gói và không có mức khuyến nghị: dòng ghi tên hợp chất (vd. "Boron Citrate
+  /// 200 mg") thì không rõ con số là hợp chất hay nguyên tố (chủ dự án duyệt 05/12/2026).
+  static const compoundNameNutrients = {'boron', 'vanadium'};
+
+  static final _compoundNameRe = RegExp(
+    'citrat|sulfat|sulphat|vanadyl|vanadate|oxovanad|chelat|glycinat|picolinat|nicotinat|borate|boric|aspartat|'
+    'gluconat|malate|orotat|ascorbat|proteinate|amino|oxide|phyto',
+  );
+
+  /// Dòng của chất [nutrientId] có thể là khối lượng hợp chất: cần xếp loại theo [classifyMineral].
+  static bool _hasCompoundKinds(String? nutrientId) =>
+      _mineralCompounds.containsKey(nutrientId) || compoundNameNutrients.contains(nutrientId);
+
   /// Xếp loại dòng canxi / sắt theo cách ghi trên nhãn (đặc tả Bổ sung 1, mục B1.8):
   /// - `Chất (as/from hợp chất) N`: lượng nguyên tố, giữ dạng (quy tắc lịch như
   ///   "uống canxi carbonat cùng bữa ăn" lọc theo dạng);
   /// - bắt đầu bằng tên hợp chất (`Calcium carbonate 1250 mg`): khối lượng hợp chất;
   /// - có tên hợp chất nhưng không rõ cách ghi: chưa rõ dạng (giới hạn tính thận trọng nhất).
+  ///
+  /// Bo, vanadi ([compoundNameNutrients]): có chữ tên hợp chất mà không ghi "as/from" hay "nguyên tố" thì chưa rõ dạng.
   static (String form, CompoundKind kind) classifyMineral(
     String? nutrientId,
     String text, {
     bool explicitElemental = false,
   }) {
-    final compounds = _mineralCompounds[nutrientId];
-    if (compounds == null) return (NutrientForm.unknown, CompoundKind.elemental);
+    if (!_hasCompoundKinds(nutrientId)) return (NutrientForm.unknown, CompoundKind.elemental);
     final lower = text.toLowerCase();
     if (explicitElemental ||
         lower.contains('elemental') ||
         lower.contains('nguyên tố') ||
         _fuzzyContains(lower, 'elemental', maxDist: 2)) {
       return (NutrientForm.unknown, CompoundKind.elemental);
+    }
+
+    final compounds = _mineralCompounds[nutrientId];
+    if (compounds == null) {
+      final match = _compoundNameRe.firstMatch(lower);
+      if (match == null) return (NutrientForm.unknown, CompoundKind.elemental);
+      final before = [for (final m in _wordRe.allMatches(lower.substring(0, match.start))) m.group(0)!];
+      return (
+        NutrientForm.unknown,
+        before.any(elementalSourceMarkers.contains) ? CompoundKind.elemental : CompoundKind.unknown,
+      );
     }
 
     String? formId;
@@ -700,7 +725,7 @@ class SupplementLabelParser {
       var form = NutrientForm.unknown;
       var compoundKind = CompoundKind.elemental;
 
-      if (matchedNid == 'calcium' || matchedNid == 'iron') {
+      if (_hasCompoundKinds(matchedNid)) {
         (form, compoundKind) = classifyMineral(matchedNid, combinedLine);
       } else if (matchedNid == 'vitE') {
         if (lower.contains('dl-alpha') || lower.contains('dl alpha')) {
@@ -773,7 +798,7 @@ class SupplementLabelParser {
 
         var form = NutrientForm.unknown;
         var compoundKind = CompoundKind.elemental;
-        if (nid == 'calcium' || nid == 'iron') {
+        if (_hasCompoundKinds(nid)) {
           // AI đã chuẩn hóa tên nên không biết nhãn ghi "(as …)" hay tên hợp chất trần.
           // Có hợp chất mà không ghi nguyên tố thì coi là chưa rõ dạng (thận trọng nhất);
           // dòng khớp chữ trên ảnh được xếp lại theo đoạn chữ đó ở [crossCheckAi].
@@ -907,7 +932,7 @@ class SupplementLabelParser {
         merged.add(
           a.copyWith(form: forms.length == 1 ? forms.single : NutrientForm.unknown, ambiguousAmount: ambiguous),
         );
-      } else if (a.nutrientId == 'calcium' || a.nutrientId == 'iron') {
+      } else if (_hasCompoundKinds(a.nutrientId)) {
         final sameParser = sameToken.where((p) => p.nutrientId == a.nutrientId).firstOrNull;
         final (form, kind) = sameParser != null
             ? (sameParser.form, sameParser.compoundKind)

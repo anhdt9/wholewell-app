@@ -21,6 +21,7 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
 import '../../../domain/models/food_data_coverage.dart';
+import '../../../domain/supplement_label_parser.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
 
 /// Một mục trong ngày góp vào chất đang xem.
@@ -271,6 +272,12 @@ class NutrientDetailViewModel extends ChangeNotifier {
       (d) => amountForUl(ul, d.items.where((it) => it.source == IntakeSource.supplement)) == 0,
     );
   }
+
+  /// Trong ngày có thành phần bổ sung chỉ ghi tên hợp chất của chất này (bo, vanadi): con số tính vào tổng và giới hạn
+  /// là cả khối lượng trên nhãn.
+  bool get hasCompoundNameAmount =>
+      SupplementLabelParser.compoundNameNutrients.contains(nutrientId) &&
+      contributions.any((c) => c is DoseContribution && c.formUncertain);
 
   // Hai danh sách dưới tính một lần cho mỗi bản dữ liệu ngày (getter đọc trong build; rà soát P2-1).
   DayJournalData? _sevenDaysFor;
