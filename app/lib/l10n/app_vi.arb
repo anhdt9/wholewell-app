@@ -287,13 +287,25 @@
   "@displayHideCaloriesHint": {
     "description": "Màn Hiển thị: giải thích công tắc ẩn calo."
   },
-  "displayShowTipCard": "Hiện thẻ \"Bạn có biết\"",
+  "displayTodayCardsHeader": "Thẻ ở màn Hôm nay",
+  "@displayTodayCardsHeader": {
+    "description": "Màn Hiển thị: tiêu đề nhóm công tắc các thẻ gợi ý ở Hôm nay."
+  },
+  "displayShowTipCard": "Bạn có biết",
   "@displayShowTipCard": {
     "description": "Màn Hiển thị: công tắc thẻ Bạn có biết."
   },
   "displayShowTipCardHint": "Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.",
   "@displayShowTipCardHint": {
     "description": "Màn Hiển thị: giải thích công tắc thẻ Bạn có biết."
+  },
+  "displayShowUpcomingDose": "Lần uống sắp tới",
+  "@displayShowUpcomingDose": {
+    "description": "Màn Hiển thị: công tắc thẻ lần uống khi chưa tới giờ."
+  },
+  "displayShowUpcomingDoseHint": "Hiện thẻ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.",
+  "@displayShowUpcomingDoseHint": {
+    "description": "Màn Hiển thị: giải thích công tắc thẻ lần uống sắp tới."
   },
   "cancelAction": "Hủy",
   "@cancelAction": {
@@ -3508,6 +3520,19 @@
   "todayMark": "Đánh dấu",
   "@todayMark": {
     "description": "Hôm nay: đã qua khung giờ."
+  },
+  "todayHideDoseTooltip": "Ẩn tới giờ uống",
+  "@todayHideDoseTooltip": {
+    "description": "Hôm nay, thẻ lần uống khi chưa tới giờ: nút ✕."
+  },
+  "todayDoseHidden": "Đã ẩn thẻ tới {time}",
+  "@todayDoseHidden": {
+    "description": "Hôm nay: thông báo ngắn sau khi bấm ✕ trên thẻ lần uống.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "todayAgeBumped": "Tuổi trong hồ sơ đã được cập nhật thành {age}.",
   "@todayAgeBumped": {

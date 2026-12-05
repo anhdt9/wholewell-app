@@ -218,10 +218,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get displayHideCaloriesHint => 'App vẫn tính, chỉ không hiện con số.';
 
   @override
-  String get displayShowTipCard => 'Hiện thẻ \"Bạn có biết\"';
+  String get displayTodayCardsHeader => 'Thẻ ở màn Hôm nay';
+
+  @override
+  String get displayShowTipCard => 'Bạn có biết';
 
   @override
   String get displayShowTipCardHint => 'Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.';
+
+  @override
+  String get displayShowUpcomingDose => 'Lần uống sắp tới';
+
+  @override
+  String get displayShowUpcomingDoseHint => 'Hiện thẻ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.';
 
   @override
   String get cancelAction => 'Hủy';
@@ -2297,6 +2306,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayMark => 'Đánh dấu';
+
+  @override
+  String get todayHideDoseTooltip => 'Ẩn tới giờ uống';
+
+  @override
+  String todayDoseHidden(String time) {
+    return 'Đã ẩn thẻ tới $time';
+  }
 
   @override
   String todayAgeBumped(int age) {

@@ -205,7 +205,8 @@ class _TodayScreenState extends State<TodayScreen> {
               onLater: () => unawaited(_hideLateReminderNotice()),
             ),
           ),
-        if (isToday && vm.todaySchedules.isNotEmpty) gutter(_NextDoseCard(viewModel: vm)),
+        // Thẻ tự thêm lề: khi ẩn (chưa tới giờ) thì không chừa chỗ.
+        if (isToday && vm.todaySchedules.isNotEmpty) _NextDoseCard(viewModel: vm),
         gutter(
           ListenableBuilder(
             listenable: vm.waterChanges,
@@ -393,6 +394,22 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     }
   }
 
+  /// ✕ trên thẻ khi chưa tới giờ: ẩn thẻ của lần này tới giờ uống, kèm "Hoàn tác".
+  Future<void> _hide(String day, int timeOfDay) async {
+    final vm = widget.viewModel;
+    // Giữ sẵn: thẻ ẩn ngay khi ghi xong nên `context` của thẻ không còn dùng được.
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final saved = await vm.hideUpcomingDose(day, timeOfDay);
+    AppFeedback.show(
+      messenger,
+      saved ? l10n.todayDoseHidden(formatMinutesHhMm(timeOfDay)) : l10n.saveFailedSnack,
+      action: saved
+          ? SnackBarAction(label: l10n.undoAction, onPressed: () => unawaited(vm.undoHideUpcomingDose()))
+          : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -407,35 +424,47 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     void openAll() => unawaited(context.pushOnce<void>(AppRoutes.todayDoses));
 
     // Hàng đầu như thẻ Nước uống: biểu tượng tròn 40 dp, hai dòng chữ; chạm mở Lần uống hôm nay (đặc tả
-    // next-dose-card). Đuôi dòng là mũi tên ›, hoặc nút [action] khi lần uống ngoài khung giờ.
+    // next-dose-card). Đuôi dòng là mũi tên ›, hoặc nút [action] khi lần uống ngoài khung giờ; chưa tới giờ thì có nút
+    // ✕ [close] thay mũi tên.
     Widget header({
       required IconData icon,
       required Color iconColor,
       required Widget title,
       required Widget body,
       Widget? action,
+      Widget? close,
       Color? textColor,
     }) => ListTile(
-      // Viền nút cách mép thẻ 16 như nút "Đã uống" bên dưới.
-      contentPadding: action == null ? null : const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      // Viền nút cách mép thẻ 16 như nút "Đã uống" bên dưới; biểu tượng ✕ (nằm trong vùng chạm 48) cũng cách 16.
+      contentPadding: close != null
+          ? const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.xs)
+          : action == null
+          ? null
+          : const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       leading: TileAvatar(icon: icon, color: iconColor),
       title: title,
       subtitle: body,
-      trailing: action ?? const Icon(Symbols.chevron_right),
+      trailing: close == null
+          ? action ?? const Icon(Symbols.chevron_right)
+          : action == null
+          ? close
+          : Row(mainAxisSize: MainAxisSize.min, children: [action, close]),
       textColor: textColor,
       iconColor: textColor,
       onTap: openAll,
     );
 
     if (pending.isEmpty) {
-      return Card.outlined(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: header(
-          icon: Symbols.check_circle,
-          iconColor: ww.inRange,
-          title: Text(l10n.todayDosesDoneTitle),
-          body: Text(l10n.todayDosesDoneBody, maxLines: 2, overflow: TextOverflow.ellipsis),
+      return _spaced(
+        Card.outlined(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: header(
+            icon: Symbols.check_circle,
+            iconColor: ww.inRange,
+            title: Text(l10n.todayDosesDoneTitle),
+            body: Text(l10n.todayDosesDoneBody, maxLines: 2, overflow: TextOverflow.ellipsis),
+          ),
         ),
       );
     }
@@ -447,6 +476,9 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     ];
     final first = slotItems.first;
     final phase = classifyNextDosePhase(schedule: first, scheduleDay: todayStr, now: now);
+    // Chưa tới giờ thì thẻ chỉ là gợi ý: ẩn được bằng ✕ hoặc tắt ở Tôi → Hiển thị; tới giờ lại hiện (`_armTick`).
+    final upcoming = phase == ScheduleWindowPhase.early;
+    if (upcoming && vm.hidesUpcomingDose(todayStr, firstTime)) return const SizedBox.shrink();
     final names = [for (final s in slotItems) vm.productOf(s.productId)?.name ?? l10n.todayProductFallback(s.productId)]
         .join(', ');
 
@@ -469,6 +501,14 @@ class _NextDoseCardState extends State<_NextDoseCard> {
       onPressed: openAll,
       child: Text(label),
     );
+    final close = upcoming
+        ? IconButton(
+            tooltip: l10n.todayHideDoseTooltip,
+            icon: const Icon(Symbols.close),
+            color: cs.onSecondaryContainer,
+            onPressed: () => unawaited(_hide(todayStr, firstTime)),
+          )
+        : null;
     Widget nextDose({Widget? action}) => header(
       icon: Symbols.pill,
       iconColor: cs.primary,
@@ -476,67 +516,83 @@ class _NextDoseCardState extends State<_NextDoseCard> {
       title: Text(title, style: tabularNumberStyle(null), semanticsLabel: l10n.todayNextDoseSemantics(time, names)),
       body: ExcludeSemantics(child: Text(names, maxLines: 2, overflow: TextOverflow.ellipsis)),
       action: action,
+      close: close,
       textColor: cs.onSecondaryContainer,
     );
 
     // Thẻ cần thao tác: nền secondaryContainer. Trong khung giờ có nút chính bên dưới; ngoài khung chỉ một dòng danh
     // sách, nút viền ở đuôi. Chữ không đủ chỗ cạnh nút (chữ lớn, màn hẹp, tên dài) thì nút xuống dưới, viền thẳng lề
     // chữ (ui-dong-bo, Hôm nay).
-    return Card.filled(
-      margin: EdgeInsets.zero,
-      color: cs.secondaryContainer,
-      clipBehavior: Clip.antiAlias,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          if (!inWindow) {
-            if (outsideLabel == null) return nextDose();
-            if (_fitsBeside(context, box.maxWidth, title: title, names: names, action: outsideLabel)) {
-              return nextDose(action: outsideButton(outsideLabel));
+    return _spaced(
+      Card.filled(
+        margin: EdgeInsets.zero,
+        color: cs.secondaryContainer,
+        clipBehavior: Clip.antiAlias,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            if (!inWindow) {
+              if (outsideLabel == null) return nextDose();
+              if (_fitsBeside(
+                context,
+                box.maxWidth,
+                title: title,
+                names: names,
+                action: outsideLabel,
+                closable: upcoming,
+              )) {
+                return nextDose(action: outsideButton(outsideLabel));
+              }
             }
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              nextDose(),
-              if (inWindow)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.md),
-                  child: FilledButton.icon(
-                    onPressed: _busy ? null : () => _markSlotTaken(slotItems, todayStr),
-                    icon: const Icon(Symbols.done_all),
-                    label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                nextDose(),
+                if (inWindow)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.md),
+                    child: FilledButton.icon(
+                      onPressed: _busy ? null : () => _markSlotTaken(slotItems, todayStr),
+                      icon: const Icon(Symbols.done_all),
+                      label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: tileAvatarTextInset,
+                      end: AppSpacing.lg,
+                      bottom: AppSpacing.sm,
+                    ),
+                    child: Align(alignment: AlignmentDirectional.centerStart, child: outsideButton(outsideLabel!)),
                   ),
-                )
-              else
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: tileAvatarTextInset,
-                    end: AppSpacing.lg,
-                    bottom: AppSpacing.sm,
-                  ),
-                  child: Align(alignment: AlignmentDirectional.centerStart, child: outsideButton(outsideLabel!)),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 
-  /// Cạnh nút [action] trong thẻ rộng [width], giờ uống còn nằm một dòng và tên sản phẩm không quá hai dòng.
+  static Widget _spaced(Widget card) => Gutter(bottom: AppSpacing.md, child: card);
+
+  /// Cạnh nút [action] (và nút ✕ khi [closable]) trong thẻ rộng [width], giờ uống còn nằm một dòng và tên sản phẩm
+  /// không quá hai dòng.
   static bool _fitsBeside(
     BuildContext context,
     double width, {
     required String title,
     required String names,
     required String action,
+    required bool closable,
   }) {
     final t = Theme.of(context).textTheme;
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final actionWidth = measureTextWidth(action, t.labelLarge, scaler: scaler, direction: direction);
-    // Trừ lề trái và biểu tượng, khoảng cách 16 của `ListTile`, nút viền (lề trong 12 mỗi bên), lề phải 16.
-    final room = width - tileAvatarTextInset - 2 * AppSpacing.lg - actionWidth - 2 * AppSpacing.md;
+    // Trừ lề trái và biểu tượng, khoảng cách 16 của `ListTile`, nút viền (lề trong 12 mỗi bên), rồi lề phải 16 hoặc
+    // nút ✕ 48 với lề phải 4.
+    final end = closable ? kMinInteractiveDimension + AppSpacing.xs : AppSpacing.lg;
+    final room = width - tileAvatarTextInset - AppSpacing.lg - end - actionWidth - 2 * AppSpacing.md;
     return measureTextWidth(title, tabularNumberStyle(t.bodyLarge), scaler: scaler, direction: direction) <= room &&
         measureTextLines(names, t.bodyMedium, maxWidth: room, scaler: scaler, direction: direction) <= 2;
   }

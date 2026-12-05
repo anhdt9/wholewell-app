@@ -58,17 +58,24 @@ void main() {
 
     SwitchListTile tile(String title) => tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title));
     expect(tile('Ẩn số calo').value, isFalse);
-    expect(tile('Hiện thẻ "Bạn có biết"').value, isTrue);
+    expect(find.text('Thẻ ở màn Hôm nay'), findsOneWidget);
+    expect(tile('Bạn có biết').value, isTrue);
+    expect(tile('Lần uống sắp tới').value, isTrue);
 
     await tester.tap(find.text('Ẩn số calo'));
     await tester.pumpAndSettle();
     expect(repo.data.hideCalories, isTrue);
     expect(tile('Ẩn số calo').value, isTrue);
 
+    await tester.tap(find.text('Lần uống sắp tới'));
+    await tester.pumpAndSettle();
+    expect(repo.writes, contains('upcomingDose:hide'));
+    expect(tile('Lần uống sắp tới').value, isFalse);
+
     repo.nextWriteError = const StorageException('lỗi ghi');
-    await tester.tap(find.text('Hiện thẻ "Bạn có biết"'));
+    await tester.tap(find.text('Bạn có biết'));
     await tester.pump();
     expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
-    expect(tile('Hiện thẻ "Bạn có biết"').value, isTrue);
+    expect(tile('Bạn có biết').value, isTrue);
   });
 }

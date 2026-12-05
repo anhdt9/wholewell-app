@@ -213,7 +213,7 @@ void main() {
     expect(find.text('Nhắc giờ'), findsOneWidget);
     await tester.tap(find.text('Hiển thị'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Hiện thẻ "Bạn có biết"'));
+    await tester.tap(find.text('Bạn có biết'));
     await tester.pumpAndSettle();
     await pageBack(tester);
     await tester.pumpAndSettle();

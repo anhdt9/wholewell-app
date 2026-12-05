@@ -874,9 +874,11 @@ Giờ trong ngày mở từ Tôi: "Lưu" chỉ hiện khi đã đổi so với g
 ├──────────────────────────────┤   ├──────────────────────────────┤
 │ Nhận thông báo khi tới giờ…  │   │ Ẩn số calo            [ ◯ ]  │
 │ • Mặc định màn hình khóa…    │   │   App vẫn tính, chỉ không…   │
-│ ☐ Tôi đồng ý bật thông báo…  │   │ Hiện thẻ "Bạn có biết" [● ]  │
-│ [       Bật nhắc giờ       ] │   │ Đơn vị vitamin D             │
-│                              │   │ (      µg     |     IU     ) │
+│ ☐ Tôi đồng ý bật thông báo…  │   │ Đơn vị vitamin D             │
+│ [       Bật nhắc giờ       ] │   │ (      µg     |     IU     ) │
+│                              │   │ Thẻ ở màn Hôm nay            │
+│                              │   │ Bạn có biết            [● ]  │
+│                              │   │ Lần uống sắp tới       [● ]  │
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
 

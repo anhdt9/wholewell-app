@@ -28,6 +28,11 @@ Thẻ lần uống kế tiếp ở tab Hôm nay gọn và cân đối, cùng b�
   - Giữ màu nền và viền nhấn của thẻ.
   - Từ 05/12/2026 (chủ dự án duyệt): thẻ này chỉ vào khung "Đã uống" từ đúng giờ uống tới hết +2 giờ (`classifyNextDosePhase`); trước giờ uống là "Uống sớm?" dù đã trong khung ±2 giờ. Màn Lần uống hôm nay giữ khung ±2 giờ.
   - Cũng từ 05/12/2026 (chủ dự án yêu cầu): "Uống sớm?" chỉ hiện trong 1 giờ trước giờ uống (`offersTakeEarly`); sớm hơn thẻ không có nút, chạm cả hàng vẫn mở Lần uống hôm nay.
+- Ẩn khi chưa tới giờ (chủ dự án duyệt 05/12/2026):
+  - Pha `early` (trước giờ uống) có nút ✕. Chạm ghi `ui_state` `hidden_dose_slot` = "{ngày}|{phút trong ngày}"; "Hoàn tác" xóa khóa.
+  - Tôi → Hiển thị, mục "Thẻ ở màn Hôm nay": "Bạn có biết" (đang có, `settings.show_tip_card`) và "Lần uống sắp tới" (`ui_state` `upcoming_dose_card` = "0" khi tắt).
+  - Thẻ không dựng khi pha `early` và (đã tắt, hoặc khóa trùng lần uống đầu tiên chưa đánh dấu); bộ hẹn giờ của thẻ vẫn chạy để hiện lại đúng giờ.
+  - Không đổi lược đồ CSDL, engine, nhắc giờ.
 - Khi đã đánh dấu hết ("Lần uống hôm nay" / "Đã hoàn tất…"): cùng hàng đầu như trên (icon 40 dp, hai dòng, mũi tên ›), nền thẻ thường như hiện nay.
 - Chuỗi "Xem tất cả ›" không còn dùng ở thẻ thì bỏ khỏi ARB nếu không chỗ nào khác dùng. Nhãn trợ năng của hàng đầu: "Lần uống {giờ}, {sản phẩm}. Xem tất cả lần uống hôm nay".
 
@@ -42,10 +47,13 @@ Thẻ lần uống kế tiếp ở tab Hôm nay gọn và cân đối, cùng b�
 - [x] Bấm "Đã uống" ghi như hiện nay.
 - [x] Cỡ chữ 200%, rộng 360 dp: không tràn (test màn).
 - [x] Sớm hơn 1 giờ thẻ chưa có nút; trong 1 giờ trước giờ uống là "Uống sớm?"; đúng giờ thẻ tự hiện "Đã uống" (test màn, 05/12/2026).
+- [x] Chưa tới giờ có ✕: ẩn thẻ không chừa chỗ, "Hoàn tác" đưa lại, đúng giờ tự hiện; từ giờ uống không có ✕ (test màn).
+- [x] Tắt "Lần uống sắp tới": thẻ chỉ hiện từ đúng giờ; ghi lỗi thì báo và giữ nguyên (test màn, repository).
 
 ## Ngoài phạm vi
 
 - Đổi màu thẻ, đổi luồng đánh dấu, màn Lần uống hôm nay.
+- Ẩn thẻ lần uống đã tới giờ, thẻ "đã hoàn tất", các thẻ cảnh báo.
 
 ## Câu hỏi còn mở
 

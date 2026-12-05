@@ -145,6 +145,24 @@ void main() {
     });
   });
 
+  test('Settings: tắt thẻ lần uống sắp tới và ẩn thẻ của một lần; bật lại hay bỏ ẩn thì xóa khóa', () async {
+    final (_, db) = _db();
+    final repo = CachedSettingsRepository(db);
+    addTearDown(repo.dispose);
+    final h = repo.watch(() {});
+    expect(await repo.setShowUpcomingDose(false), isA<Ok<void>>());
+    expect(await repo.setHiddenDoseSlot('2026-11-29|1155'), isA<Ok<void>>());
+    await pumpEventQueue();
+    expect(h.value.uiState[UiStateKeys.upcomingDoseCard], '0');
+    expect(h.value.uiState[UiStateKeys.hiddenDoseSlot], '2026-11-29|1155');
+
+    await repo.setShowUpcomingDose(true);
+    await repo.setHiddenDoseSlot(null);
+    await pumpEventQueue();
+    expect(h.value.uiState.keys, isNot(contains(UiStateKeys.upcomingDoseCard)));
+    expect(h.value.uiState.keys, isNot(contains(UiStateKeys.hiddenDoseSlot)));
+  });
+
   test('Settings: ghi ẩn calo, thẻ Bạn có biết trả Result; cache tự làm mới; chưa mở dữ liệu thì lỗi', () async {
     final (_, db) = _db();
     final repo = CachedSettingsRepository(db);

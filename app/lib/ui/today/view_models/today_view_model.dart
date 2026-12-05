@@ -324,6 +324,21 @@ class TodayViewModel extends ChangeNotifier {
     ];
   }
 
+  /// Khi chưa tới giờ, thẻ của lần uống lúc [timeOfDay] ngày [day] đang ẩn: đã tắt "Lần uống sắp tới" ở Tôi → Hiển
+  /// thị, hoặc đã bấm ✕ cho lần đó. Tới giờ uống thẻ luôn hiện (đặc tả next-dose-card).
+  bool hidesUpcomingDose(String day, int timeOfDay) =>
+      _s.uiState[UiStateKeys.upcomingDoseCard] == '0' ||
+      _s.uiState[UiStateKeys.hiddenDoseSlot] == _doseSlot(day, timeOfDay);
+
+  /// ✕ trên thẻ lần uống. false khi không ghi được.
+  Future<bool> hideUpcomingDose(String day, int timeOfDay) async =>
+      await _settingsRepo.setHiddenDoseSlot(_doseSlot(day, timeOfDay)) is Ok<void>;
+
+  /// "Hoàn tác" sau khi ẩn. Ghi lỗi thì bỏ qua (thẻ vẫn tự hiện khi tới giờ).
+  Future<void> undoHideUpcomingDose() => _settingsRepo.setHiddenDoseSlot(null);
+
+  static String _doseSlot(String day, int timeOfDay) => '$day|$timeOfDay';
+
   /// Kho đã có sản phẩm: "Thêm bổ sung" ở thẻ trống mở Ghi bổ sung thay vì Thêm sản phẩm.
   bool get hasProducts => _catalog.value.products.isNotEmpty;
 

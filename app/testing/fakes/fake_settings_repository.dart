@@ -49,6 +49,24 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<Result<void>> setShowTipCard(bool show) async => _write(() => data = _copy(showTipCard: show));
 
+  @override
+  Future<Result<void>> setShowUpcomingDose(bool show) async => _write(() {
+    writes.add('upcomingDose:${show ? 'show' : 'hide'}');
+    _setUi(UiStateKeys.upcomingDoseCard, show ? null : '0');
+  });
+
+  @override
+  Future<Result<void>> setHiddenDoseSlot(String? slot) async => _write(() {
+    writes.add('hiddenDose:${slot ?? ''}');
+    _setUi(UiStateKeys.hiddenDoseSlot, slot);
+  });
+
+  /// Ghi một khóa trạng thái giao diện; [value] null thì xóa khóa.
+  void _setUi(String key, String? value) {
+    final ui = {..._data.uiState}..remove(key);
+    data = _copy(uiState: {...ui, key: ?value});
+  }
+
   /// Lần ghi đã nhận, theo thứ tự (vd. `profile:30:caution=false`, `dayTimes`, `notifications:grant:notif-1`).
   final writes = <String>[];
 
