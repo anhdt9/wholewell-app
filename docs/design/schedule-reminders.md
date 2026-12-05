@@ -42,7 +42,7 @@ flowchart LR
 | Màn / Thành phần | Mục đích | Vào từ | Ra tới |
 |---|---|---|---|
 | **Chi tiết sản phẩm** (cập nhật) | Hiện tóm tắt lịch hiện tại (`Lịch: mỗi ngày ...` hoặc `Chưa có lịch uống`) và nút `[ Đặt lịch ]` / `[ Sửa lịch ]` | Tab Bổ sung | Đặt lịch uống |
-| **Tab Tôi & Hiển thị** (cập nhật) | Thêm `Giờ trong ngày ›`, `Nhắc giờ ›` ở Tab Tôi; thêm công tắc `Hiện thẻ "Bạn có biết"` ở `Tôi → Hiển thị` (mặc định bật, gắn `settings.show_tip_card`) | Thanh dưới (`Tôi`) | Giờ trong ngày, Nhắc giờ, Hiển thị |
+| **Tab Tôi & Hiển thị** (cập nhật) | Thêm `Giờ trong ngày ›`, `Nhắc giờ ›` ở Tab Tôi; thêm công tắc `Bạn có biết` ở `Tôi → Hiển thị` (mặc định bật, gắn `settings.show_tip_card`; từ 05/12/2026 nằm trong mục "Thẻ ở màn Hôm nay", [next-dose-card](next-dose-card.md)) | Thanh dưới (`Tôi`) | Giờ trong ngày, Nhắc giờ, Hiển thị |
 | **Giờ trong ngày** | Xem/chỉnh giờ thức dậy, 3 bữa chính, đi ngủ; nút `[ Xác nhận và tiếp tục ]` (lần đầu đặt lịch) hoặc `[ Lưu ]` (từ `Tôi`) | Lần đầu Đặt lịch; Tab Tôi | Đặt lịch uống, Tab Tôi |
 | **Đặt lịch uống** | Thêm, sửa, hoặc xóa lịch (`Xóa lịch này` chỉ hiện khi sửa lịch cũ, hỏi xác nhận trước khi gọi `endSchedule`); hiện lưu ý & gợi ý 5 quy tắc theo giờ chọn | Chi tiết sản phẩm; Bảng cảnh báo lịch | Bảng cảnh báo lịch, Chi tiết sản phẩm |
 | **Bảng cảnh báo lịch** | Cảnh báo chất vượt UL theo tổng lịch hằng ngày (kèm câu `"Chưa tính thức ăn..."` với chất mọi nguồn và dòng thận trọng nếu đang bật) | Đặt lịch uống, Sửa thành phần | Đặt lịch uống (`Sửa lịch`), Chi tiết sản phẩm (`Vẫn lưu`) |
@@ -182,7 +182,7 @@ flowchart LR
 
 - `SafetyNote` lưu ý lịch trên **Hôm nay** có nút `Đã hiểu` để thu gọn thành 1 dòng (lưu chữ ký lịch đã hiểu vào `ui_state`; khi lịch thay đổi và sinh chữ ký mới thì tự mở rộng lại).
 - Bấm `Xem nguồn ›` trên `TipCard` mở màn/hộp thoại **Nguồn số liệu** tại đúng mục quy tắc lịch: hiện tên tổ chức (`NIH Office of Dietary Supplements`), ngày tra (`23/11/2026`), câu trích tóm tắt và link trang fact sheet.
-- Trong **Tôi → Hiển thị**: bổ sung công tắc `Hiện thẻ "Bạn có biết"` (mặc định bật, gắn với `settings.show_tip_card`).
+- Trong **Tôi → Hiển thị**: bổ sung công tắc `Bạn có biết` (mặc định bật, gắn với `settings.show_tip_card`).
 
 ## Trạng thái
 
@@ -202,7 +202,7 @@ flowchart LR
 | Hỏi uống sớm | `Ghi cho lần {giờ} theo lịch hay lần uống thêm?` · `Lần {giờ} theo lịch` · `Lần uống thêm` |
 | Lưu ý lịch (5 quy tắc chuẩn) | `Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg.` · `Canxi carbonat hấp thu tốt hơn khi uống cùng bữa ăn.` · `Canxi có thể làm giảm hấp thu sắt (chưa chắc chắn); có thể xếp hai loại vào giờ khác nhau.` · `Sắt từ 25 mg trở lên uống cùng lúc với kẽm làm giảm hấp thu kẽm.` · `Chất béo trong bữa giúp hấp thu vitamin D; không có vẫn hấp thu một phần.` |
 | Bảng cảnh báo lịch (chất mọi nguồn) | `Chưa tính thức ăn; thức ăn sẽ cộng thêm khi bạn ghi nhật ký.` |
-| Thẻ Bạn có biết & Hiển thị | `Bạn có biết` · `Xem nguồn ›` · `Ẩn` · `Hiện thẻ "Bạn có biết"` |
+| Thẻ Bạn có biết & Hiển thị | `Bạn có biết` · `Xem nguồn ›` · `Ẩn` · `Thẻ ở màn Hôm nay` |
 | Hộp hết hạn & xóa lịch | `Trừ vào hộp đã hết hạn?` · `Trừ` · `Không trừ` · `Xóa lịch này` |
 | Lịch áp dụng từ ngày mai | `Lịch mới áp dụng từ ngày mai.` · `Lịch kết thúc từ ngày mai.` · `Còn đến hết hôm nay` · `Từ ngày mai` |
 

@@ -5,7 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../view_models/me_view_model.dart';
 
-/// Cài đặt Hiển thị (`Tôi -> Hiển thị`): công tắc Ẩn số calo và thẻ Bạn có biết, đơn vị vitamin D.
+/// Cài đặt Hiển thị (`Tôi -> Hiển thị`): công tắc Ẩn số calo, đơn vị vitamin D, các thẻ gợi ý ở màn Hôm nay.
 class DisplaySettingsScreen extends StatefulWidget {
   const DisplaySettingsScreen({super.key, required this.viewModel});
 
@@ -22,11 +22,13 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.activate();
     widget.viewModel.setHideCalories.addListener(_onHideCaloriesResult);
     widget.viewModel.setShowTipCard.addListener(_onShowTipCardResult);
+    widget.viewModel.setShowUpcomingDose.addListener(_onUpcomingDoseResult);
     widget.viewModel.setVitaminDIu.addListener(_onVitaminDResult);
   }
 
   void _onHideCaloriesResult() => _showErrorOnce(widget.viewModel.setHideCalories);
   void _onShowTipCardResult() => _showErrorOnce(widget.viewModel.setShowTipCard);
+  void _onUpcomingDoseResult() => _showErrorOnce(widget.viewModel.setShowUpcomingDose);
   void _onVitaminDResult() => _showErrorOnce(widget.viewModel.setVitaminDIu);
 
   /// Ghi lỗi: báo bằng snack như mọi lần ghi khác, rồi xóa kết quả để không báo lại.
@@ -40,6 +42,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
   void dispose() {
     widget.viewModel.setHideCalories.removeListener(_onHideCaloriesResult);
     widget.viewModel.setShowTipCard.removeListener(_onShowTipCardResult);
+    widget.viewModel.setShowUpcomingDose.removeListener(_onUpcomingDoseResult);
     widget.viewModel.setVitaminDIu.removeListener(_onVitaminDResult);
     super.dispose();
   }
@@ -61,12 +64,6 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
               value: vm.hideCalories,
               onChanged: vm.setHideCalories.execute,
             ),
-            SwitchListTile(
-              title: Text(l10n.displayShowTipCard),
-              subtitle: Text(l10n.displayShowTipCardHint),
-              value: vm.showTipCard,
-              onChanged: vm.setShowTipCard.execute,
-            ),
             // Đơn vị hiện vitamin D (đặc tả ui-batch-3, mục C); engine vẫn tính theo mcg.
             Gutter(
               top: AppSpacing.md,
@@ -83,6 +80,20 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
                 selected: {vm.vitaminDIu},
                 onSelectionChanged: (s) => vm.setVitaminDIu.execute(s.first),
               ),
+            ),
+            // Thẻ gợi ý tắt được; cảnh báo vượt giới hạn và dòng thận trọng thì không (đặc tả next-dose-card).
+            SectionHeader(l10n.displayTodayCardsHeader),
+            SwitchListTile(
+              title: Text(l10n.displayShowTipCard),
+              subtitle: Text(l10n.displayShowTipCardHint),
+              value: vm.showTipCard,
+              onChanged: vm.setShowTipCard.execute,
+            ),
+            SwitchListTile(
+              title: Text(l10n.displayShowUpcomingDose),
+              subtitle: Text(l10n.displayShowUpcomingDoseHint),
+              value: vm.showUpcomingDose,
+              onChanged: vm.setShowUpcomingDose.execute,
             ),
           ],
         ),

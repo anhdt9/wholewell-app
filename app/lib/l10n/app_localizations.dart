@@ -445,10 +445,16 @@ abstract class AppLocalizations {
   /// **'App vẫn tính, chỉ không hiện con số.'**
   String get displayHideCaloriesHint;
 
+  /// Màn Hiển thị: tiêu đề nhóm công tắc các thẻ gợi ý ở Hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ ở màn Hôm nay'**
+  String get displayTodayCardsHeader;
+
   /// Màn Hiển thị: công tắc thẻ Bạn có biết.
   ///
   /// In vi, this message translates to:
-  /// **'Hiện thẻ \"Bạn có biết\"'**
+  /// **'Bạn có biết'**
   String get displayShowTipCard;
 
   /// Màn Hiển thị: giải thích công tắc thẻ Bạn có biết.
@@ -456,6 +462,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.'**
   String get displayShowTipCardHint;
+
+  /// Màn Hiển thị: công tắc thẻ lần uống khi chưa tới giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần uống sắp tới'**
+  String get displayShowUpcomingDose;
+
+  /// Màn Hiển thị: giải thích công tắc thẻ lần uống sắp tới.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện thẻ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.'**
+  String get displayShowUpcomingDoseHint;
 
   /// Nút hủy chung.
   ///
@@ -4122,6 +4140,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đánh dấu'**
   String get todayMark;
+
+  /// Hôm nay, thẻ lần uống khi chưa tới giờ: nút ✕.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn tới giờ uống'**
+  String get todayHideDoseTooltip;
+
+  /// Hôm nay: thông báo ngắn sau khi bấm ✕ trên thẻ lần uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ẩn thẻ tới {time}'**
+  String todayDoseHidden(String time);
 
   /// Hôm nay: dòng nhắc tự tăng tuổi.
   ///

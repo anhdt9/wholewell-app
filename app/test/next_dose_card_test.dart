@@ -54,6 +54,9 @@ Future<void> _scheduleAt(AppBootstrap state, int timeOfDay, {String name = 'Vita
 
 Finder _avatarOf(IconData icon) => find.ancestor(of: find.byIcon(icon), matching: find.byType(CircleAvatar));
 
+/// Nút ✕ "Ẩn tới giờ uống" của thẻ khi chưa tới giờ.
+Finder get _hide => find.widgetWithIcon(IconButton, Symbols.close);
+
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
   // Bố cục chọn theo bề rộng chữ: đo bằng phông thật của app.
@@ -129,7 +132,8 @@ void main() {
       expect(find.widgetWithText(FilledButton, 'Đã uống'), findsNothing);
       expect(find.text('Uống sớm?'), findsNothing);
       final card = find.ancestor(of: find.text('Lần uống 12:00'), matching: find.byType(Card)).first;
-      expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+      expect(find.descendant(of: card, matching: _hide), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
 
       now = DateTime(2026, 11, 29, 11);
       await tester.pump(const Duration(minutes: 39));
@@ -142,12 +146,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.widgetWithText(FilledButton, 'Đã uống'), findsOneWidget);
       expect(find.text('Uống sớm?'), findsNothing);
+      expect(_hide, findsNothing, reason: 'tới giờ thì không ẩn được nữa');
       expect((await state.dayData()).doses, isEmpty);
       expect(tester.takeException(), isNull);
     });
   });
 
-  testWidgets('chưa tới giờ, 360 dp: thẻ một dòng, nút "Uống sớm?" ở đuôi; cả hàng và nút mở Lần uống hôm nay', (
+  testWidgets('chưa tới giờ, đủ rộng: thẻ một dòng, "Uống sớm?" rồi ✕ ở đuôi', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 11, 29, 18, 30)), () async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _scheduleAt(state, 19 * 60 + 15);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+
+      final button = find.widgetWithText(OutlinedButton, 'Uống sớm?');
+      final card = find.ancestor(of: button, matching: find.byType(Card)).first;
+      expect(tester.getSize(card).height, 72, reason: 'một dòng danh sách, không chừa hàng riêng cho nút');
+      expect(tester.getCenter(button).dy, moreOrLessEquals(tester.getCenter(card).dy, epsilon: 1));
+      expect(tester.getRect(button).right, lessThanOrEqualTo(tester.getRect(_hide).left));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('chưa tới giờ, 360 dp: ✕ ở góc, "Uống sớm?" ở dưới thẳng lề chữ; cả hàng và nút mở Lần uống hôm nay', (
     tester,
   ) async {
     await withClock(Clock.fixed(DateTime(2026, 11, 29, 18, 30)), () async {
@@ -162,15 +184,16 @@ void main() {
       // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
       final button = find.widgetWithText(OutlinedButton, 'Uống sớm?');
       final card = find.ancestor(of: title, matching: find.byType(Card)).first;
-      expect(tester.getSize(card).height, 72, reason: 'một dòng danh sách, không chừa hàng riêng cho nút');
       expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
-      expect(tester.getCenter(button).dy, moreOrLessEquals(tester.getCenter(card).dy, epsilon: 1));
+      expect(tester.getTopLeft(button).dx, moreOrLessEquals(tester.getTopLeft(title).dx, epsilon: 1));
+      expect(tester.getTopLeft(button).dy, greaterThanOrEqualTo(tester.getBottomLeft(find.text('Vitamin C 500')).dy));
+      expect(tester.getSize(_hide).shortestSide, greaterThanOrEqualTo(48));
       expect(
-        tester.getRect(button).right,
+        tester.getRect(find.byIcon(Symbols.close)).right,
         moreOrLessEquals(tester.getRect(card).right - 16, epsilon: 1),
-        reason: 'viền nút cách mép thẻ 16 như nút "Đã uống"',
+        reason: 'biểu tượng ✕ cách mép thẻ 16',
       );
-      expect(tester.getRect(title).right, lessThanOrEqualTo(tester.getRect(button).left));
+      expect(tester.getRect(title).right, lessThanOrEqualTo(tester.getRect(_hide).left));
 
       final handle = tester.ensureSemantics();
       await tester.pump();
@@ -204,7 +227,83 @@ void main() {
 
       expect(tester.getTopLeft(find.text('Uống sớm?')).dy, greaterThan(tester.getBottomLeft(find.text(name)).dy));
       final card = find.ancestor(of: find.text(name), matching: find.byType(Card)).first;
-      expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+      expect(find.descendant(of: card, matching: _hide), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('✕ ẩn thẻ của lần đó, không chừa chỗ; "Hoàn tác" đưa lại; tới giờ thẻ tự hiện với "Đã uống"', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 11, 29, 18, 30);
+    await withClock(Clock(() => now), () async {
+      usePhoneViewport(tester);
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _scheduleAt(state, 19 * 60 + 15);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      final title = find.text('Lần uống 19:15');
+      final water = find.ancestor(of: find.text('Nước uống'), matching: find.byType(Card)).first;
+      final waterTop = tester.getTopLeft(water).dy;
+      final cardTop = tester.getTopLeft(find.ancestor(of: title, matching: find.byType(Card)).first).dy;
+
+      expect(find.byTooltip('Ẩn tới giờ uống'), findsOneWidget);
+      await tester.tap(_hide);
+      await tester.pumpAndSettle();
+      expect(title, findsNothing);
+      expect(tester.getTopLeft(water).dy, cardTop, reason: 'thẻ Nước lên đúng chỗ, không chừa lề');
+      expect(find.text('Đã ẩn thẻ tới 19:15'), findsOneWidget);
+
+      await tester.tap(find.text('Hoàn tác'));
+      await tester.pumpAndSettle();
+      expect(title, findsOneWidget);
+      expect(tester.getTopLeft(water).dy, waterTop);
+
+      await tester.tap(_hide);
+      await tester.pumpAndSettle();
+      expect(title, findsNothing);
+      now = DateTime(2026, 11, 29, 19, 15);
+      await tester.pump(const Duration(minutes: 45));
+      await tester.pumpAndSettle();
+      expect(title, findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Đã uống'), findsOneWidget);
+      expect(_hide, findsNothing);
+      expect((await state.dayData()).doses, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('tắt "Lần uống sắp tới" ở Tôi → Hiển thị: thẻ chỉ hiện từ đúng giờ uống', (tester) async {
+    var now = DateTime(2026, 11, 29, 18, 30);
+    await withClock(Clock(() => now), () async {
+      usePhoneViewport(tester);
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _scheduleAt(state, 19 * 60 + 15);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      final title = find.text('Lần uống 19:15');
+      expect(title, findsOneWidget);
+
+      await tester.tap(find.text('Tôi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hiển thị'));
+      await tester.pumpAndSettle();
+      expect(find.text('Thẻ ở màn Hôm nay'), findsOneWidget);
+      await tester.tap(find.text('Lần uống sắp tới'));
+      await tester.pumpAndSettle();
+      await pageBack(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hôm nay'));
+      await tester.pumpAndSettle();
+      expect(title, findsNothing);
+
+      now = DateTime(2026, 11, 29, 19, 15);
+      await tester.pump(const Duration(minutes: 45));
+      await tester.pumpAndSettle();
+      expect(title, findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Đã uống'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

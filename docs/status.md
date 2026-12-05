@@ -774,6 +774,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Cùng PR, chủ dự án chọn trong 3 phương án: nút » ở thanh ngày có nền tonal của M3, để không lạc xa nút ›.
     - Thẻ lần uống ở Hôm nay: sớm hơn 1 giờ không có nút (chạm cả hàng vẫn mở Lần uống hôm nay); trong 1 giờ trước giờ uống là "Uống sớm?"; từ giờ uống như mục 111. Màn Lần uống hôm nay không đổi.
     - Ngày 05/12/2026: app 694 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
+114. **Ẩn thẻ lần uống khi chưa tới giờ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/an-the-lan-uong`, nối tiếp mục 113; ghi vào [đặc tả](specs/next-dose-card.md) và [thiết kế](design/next-dose-card.md)):
+    - Chưa tới giờ uống, thẻ ở Hôm nay có nút ✕: ẩn thẻ của lần đó, kèm "Hoàn tác"; đúng giờ tự hiện lại với "Đã uống".
+    - Tôi → Hiển thị có mục "Thẻ ở màn Hôm nay": công tắc "Bạn có biết" (đổi nhãn) và "Lần uống sắp tới" (mới; tắt thì thẻ chỉ hiện từ đúng giờ).
+    - Thẻ vượt giới hạn và dòng thận trọng không tắt được. Không đổi engine, gói dữ liệu, lược đồ CSDL, nhắc giờ.
+    - Màn 360 dp, trong 1 giờ trước giờ uống: ✕ ở góc nên "Uống sớm?" xuống dòng dưới.
+    - Ngày 05/12/2026: app 698 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
 
 ## Để sau MVP (giai đoạn 2)
 

@@ -60,6 +60,8 @@ Future<SettingsData> loadSettings(JournalRepository journal, void _) async {
     UiStateKeys.lastDriveBackupAt,
     UiStateKeys.backupReminderSnoozedUntil,
     UiStateKeys.lateReminderNoticeHidden,
+    UiStateKeys.upcomingDoseCard,
+    UiStateKeys.hiddenDoseSlot,
   ];
   final (profile, hide, consentProfile, dayTimes, health, notifications, drive, ageBumped, ui) = await (
     journal.loadProfile(),
@@ -98,6 +100,12 @@ abstract interface class SettingsRepository {
 
   /// Hiện hay ẩn thẻ "Bạn có biết" trên Hôm nay.
   Future<Result<void>> setShowTipCard(bool show);
+
+  /// Hiện hay ẩn thẻ lần uống trên Hôm nay khi chưa tới giờ uống.
+  Future<Result<void>> setShowUpcomingDose(bool show);
+
+  /// Ẩn thẻ của lần uống [slot] ("{ngày}|{phút trong ngày}") tới giờ uống; null thì bỏ ẩn.
+  Future<Result<void>> setHiddenDoseSlot(String? slot);
 
   /// Lưu hồ sơ và câu trả lời chế độ thận trọng từ màn Hồ sơ; bỏ dòng nhắc "tuổi đã được cập nhật".
   Future<Result<void>> saveProfile(Profile profile, {required bool caution});
@@ -163,6 +171,18 @@ class CachedSettingsRepository implements SettingsRepository {
 
   @override
   Future<Result<void>> setShowTipCard(bool show) => writeJournal(_db, (j) => j.saveShowTipCard(show));
+
+  @override
+  Future<Result<void>> setShowUpcomingDose(bool show) => writeJournal(
+    _db,
+    (j) => show ? j.deleteUiState(UiStateKeys.upcomingDoseCard) : j.setUiState(UiStateKeys.upcomingDoseCard, '0'),
+  );
+
+  @override
+  Future<Result<void>> setHiddenDoseSlot(String? slot) => writeJournal(
+    _db,
+    (j) => slot == null ? j.deleteUiState(UiStateKeys.hiddenDoseSlot) : j.setUiState(UiStateKeys.hiddenDoseSlot, slot),
+  );
 
   @override
   Future<Result<void>> saveProfile(Profile profile, {required bool caution}) => writeJournal(

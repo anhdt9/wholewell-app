@@ -35,6 +35,7 @@ class MeViewModel extends ChangeNotifier {
        _journalDay = journalDay {
     setHideCalories = Command1<void, bool>(_settings.setHideCalories);
     setShowTipCard = Command1<void, bool>(_settings.setShowTipCard);
+    setShowUpcomingDose = Command1<void, bool>(_settings.setShowUpcomingDose);
     setVitaminDIu = Command1<void, bool>((iu) => _settings.setVitaminDUnit(iu: iu));
   }
 
@@ -48,6 +49,9 @@ class MeViewModel extends ChangeNotifier {
 
   /// Hiện hay ẩn thẻ "Bạn có biết".
   late final Command1<void, bool> setShowTipCard;
+
+  /// Hiện hay ẩn thẻ lần uống khi chưa tới giờ (đặc tả next-dose-card).
+  late final Command1<void, bool> setShowUpcomingDose;
 
   /// Hiện vitamin D theo IU (true) hay mcg (false) (đặc tả ui-batch-3, mục C).
   late final Command1<void, bool> setVitaminDIu;
@@ -111,6 +115,7 @@ class MeViewModel extends ChangeNotifier {
   bool get notificationsEnabled => _data.notificationConsent != null;
   bool get hideCalories => _data.hideCalories ?? false;
   bool get showTipCard => _data.dayTimes.showTipCard;
+  bool get showUpcomingDose => _data.uiState[UiStateKeys.upcomingDoseCard] != '0';
 
   /// Mặc định IU; chỉ µg khi người dùng chọn.
   bool get vitaminDIu => _data.uiState[UiStateKeys.vitaminDUnit] != 'ug';
@@ -128,6 +133,7 @@ class MeViewModel extends ChangeNotifier {
     _today?.cancel();
     setHideCalories.dispose();
     setShowTipCard.dispose();
+    setShowUpcomingDose.dispose();
     setVitaminDIu.dispose();
     super.dispose();
   }
