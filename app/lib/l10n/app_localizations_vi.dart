@@ -667,8 +667,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get diaryNone => 'Chưa có.';
 
   @override
-  String diaryDoseSubtitle(String servings, int count) {
-    return '$servings lần · $count chất';
+  String diaryDoseSubtitle(int count) {
+    return '$count chất';
   }
 
   @override
@@ -2100,11 +2100,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get nutrientNotCountsUl => 'không tính vào giới hạn';
-
-  @override
-  String nutrientDoseTitle(String name, String servings) {
-    return '$name · $servings lần';
-  }
 
   @override
   String get nutrientDoseDefaultName => 'Bổ sung';

@@ -10,6 +10,7 @@ import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
 
 import '../../../../testing/fakes/fake_food_repository.dart';
 import '../../../../testing/fakes/fake_journal_day_repository.dart';
+import '../../../../testing/fakes/fake_schedule_repositories.dart';
 import '../../../../testing/fakes/fake_settings_repository.dart';
 import '../../../helpers/pump_app.dart';
 
@@ -64,6 +65,7 @@ void seed(
     journalDay: journal,
     settings: FakeSettingsRepository(settings),
     food: FakeFoodRepository(),
+    supplements: FakeSupplementRepository(),
     pack: testPack,
   );
   addTearDown(vm.dispose);

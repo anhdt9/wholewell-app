@@ -160,7 +160,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
         hideCalories: vm.hideCalories,
         leadingIcon: Symbols.pill,
         title: d.name ?? l10n.diarySupplement,
-        subtitle: l10n.diaryDoseSubtitle(fmt(d.servings), d.lines.length),
+        subtitle: [
+          ?l10n.doseAmount(d.servings, productId: d.productId, product: vm.product(d.productId)),
+          l10n.diaryDoseSubtitle(d.lines.length),
+        ].join(' · '),
         timeText: fmtTime24(d.at),
         onTap: () => context.pushOnce<void>(AppRoutes.logSupplement, extra: d),
       ),

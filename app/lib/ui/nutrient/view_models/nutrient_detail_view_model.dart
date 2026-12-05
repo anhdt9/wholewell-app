@@ -13,7 +13,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
-import 'package:journal_db/models.dart' show dayKey;
+import 'package:journal_db/models.dart' show Product, dayKey;
 
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -164,8 +164,11 @@ class NutrientDetailViewModel extends ChangeNotifier {
 
   final FoodDataCoverage _coverage;
 
-  /// Tên sản phẩm cho lần uống không lưu tên; null khi không có repository (test cũ).
+  /// Sản phẩm: tên cho lần uống không lưu tên, đơn vị của lượng uống; null khi không có repository (test cũ).
   CacheHandle<SupplementCatalog>? _catalog;
+
+  /// Sản phẩm [id] trong kho, kể cả đã cất; null khi không có.
+  Product? product(int? id) => _catalog?.value.products.where((s) => s.product.id == id).firstOrNull?.product;
 
   /// Thư viện món hầu như không có số liệu chất này: Chi tiết chất có dòng ghi chú (đặc tả later-batch-1, mục 4).
   bool get lacksFoodData => _coverage.lacksFoodData(nutrientId);

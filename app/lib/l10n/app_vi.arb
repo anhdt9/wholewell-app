@@ -900,13 +900,10 @@
   "@diaryNone": {
     "description": "Nhật ký: chưa có mục."
   },
-  "diaryDoseSubtitle": "{servings} lần · {count} chất",
+  "diaryDoseSubtitle": "{count} chất",
   "@diaryDoseSubtitle": {
-    "description": "Nhật ký: lần uống bổ sung.",
+    "description": "Nhật ký: số chất của lần uống bổ sung, đứng sau lượng uống.",
     "placeholders": {
-      "servings": {
-        "type": "String"
-      },
       "count": {
         "type": "int"
       }
@@ -3147,18 +3144,6 @@
   "@nutrientNotCountsUl": {
     "description": "Chi tiết chất: mục không tính vào giới hạn."
   },
-  "nutrientDoseTitle": "{name} · {servings} lần",
-  "@nutrientDoseTitle": {
-    "description": "Chi tiết chất: tên lần uống và số lần.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "servings": {
-        "type": "String"
-      }
-    }
-  },
   "nutrientDoseDefaultName": "Bổ sung",
   "@nutrientDoseDefaultName": {
     "description": "Chi tiết chất: lần uống không có tên."
@@ -4955,7 +4940,7 @@
   },
   "doseLoggingDay": "Ghi cho {day}",
   "@doseLoggingDay": {
-    "description": "Ghi bù một lần theo lịch của ngày trước: dòng ngày đang ghi.",
+    "description": "Ghi lần uống mới cho ngày khác hôm nay (ghi bù hoặc đang xem ngày khác): dòng ngày đang ghi.",
     "placeholders": {"day": {"type": "String"}}
   },
   "weekdayName": "{weekday, select, d1{thứ hai} d2{thứ ba} d3{thứ tư} d4{thứ năm} d5{thứ sáu} d6{thứ bảy} other{chủ nhật}}",

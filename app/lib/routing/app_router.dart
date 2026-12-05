@@ -253,6 +253,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   viewedDay: context.read<ViewedDayRepository>(),
                   journalDay: context.read<JournalDayRepository>(),
                   settings: context.read<SettingsRepository>(),
+                  supplements: context.read<SupplementRepository>(),
                   food: context.read<FoodRepository>(),
                   pack: context.read<ReferencePack>(),
                 ),

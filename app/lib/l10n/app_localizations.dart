@@ -1309,11 +1309,11 @@ abstract class AppLocalizations {
   /// **'Chưa có.'**
   String get diaryNone;
 
-  /// Nhật ký: lần uống bổ sung.
+  /// Nhật ký: số chất của lần uống bổ sung, đứng sau lượng uống.
   ///
   /// In vi, this message translates to:
-  /// **'{servings} lần · {count} chất'**
-  String diaryDoseSubtitle(String servings, int count);
+  /// **'{count} chất'**
+  String diaryDoseSubtitle(int count);
 
   /// Nhật ký: tổng nước trong ngày.
   ///
@@ -3823,12 +3823,6 @@ abstract class AppLocalizations {
   /// **'không tính vào giới hạn'**
   String get nutrientNotCountsUl;
 
-  /// Chi tiết chất: tên lần uống và số lần.
-  ///
-  /// In vi, this message translates to:
-  /// **'{name} · {servings} lần'**
-  String nutrientDoseTitle(String name, String servings);
-
   /// Chi tiết chất: lần uống không có tên.
   ///
   /// In vi, this message translates to:
@@ -5527,7 +5521,7 @@ abstract class AppLocalizations {
   /// **'Lịch {time} vẫn chưa đánh dấu'**
   String doseLinkExtraUnmarked(String time);
 
-  /// Ghi bù một lần theo lịch của ngày trước: dòng ngày đang ghi.
+  /// Ghi lần uống mới cho ngày khác hôm nay (ghi bù hoặc đang xem ngày khác): dòng ngày đang ghi.
   ///
   /// In vi, this message translates to:
   /// **'Ghi cho {day}'**

@@ -243,6 +243,7 @@ DiaryViewModel testDiaryViewModel(AppBootstrap state) {
     journalDay: state.journalDayRepository,
     settings: state.settingsRepository,
     food: state.foodRepository,
+    supplements: state.supplementRepository,
     pack: state.pack,
   );
   addTearDown(vm.dispose);

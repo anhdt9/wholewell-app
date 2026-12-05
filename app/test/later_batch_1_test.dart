@@ -318,6 +318,11 @@ void main() {
           ],
           foods: [_food(10, 12, 'Thịt bò', beef)],
         ),
+        // Mỗi khẩu phần 2 viên: từng lần hiện lượng theo viên.
+        supplements: FakeSupplementRepository((
+          products: [_summary(const Product(1, 'Kẽm 15', CountUnit.tablet, 2))],
+          ingredients: const <int, List<ProductIngredient>>{},
+        )),
       );
       usePhoneViewport(tester, size: const Size(400, 2000));
       await pumpScreen(tester, NutrientDetailScreen(viewModel: vm));
@@ -333,12 +338,12 @@ void main() {
         find.byType(Divider).evaluate().where((e) => tester.getTopLeft(find.byWidget(e.widget)).dy > header),
         isEmpty,
       );
-      expect(find.text('07:00 · 1 lần'), findsNothing);
+      expect(find.text('07:00 · 2 viên'), findsNothing);
 
       await tester.tap(find.text('Kẽm 15'));
       await tester.pumpAndSettle();
       final times = [
-        for (final h in ['07', '09', '12', '15', '18', '21']) find.text('$h:00 · 1 lần'),
+        for (final h in ['07', '09', '12', '15', '18', '21']) find.text('$h:00 · 2 viên'),
       ];
       for (final f in times) {
         expect(f, findsOneWidget);
@@ -348,7 +353,7 @@ void main() {
 
       await tester.tap(find.text('Kẽm 15'));
       await tester.pumpAndSettle();
-      expect(find.text('07:00 · 1 lần'), findsNothing);
+      expect(find.text('07:00 · 2 viên'), findsNothing);
     });
 
     testWidgets('màn: khác lượng trên nhãn thì bỏ phần nhãn', (tester) async {

@@ -3,6 +3,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../domain/added_sugar.dart';
+import '../domain/number_format.dart';
 import '../l10n/app_localizations.dart';
 
 export '../domain/expiry_month.dart';
@@ -61,6 +62,14 @@ extension SharedLabels on AppLocalizations {
     CountUnit.ml => 'ml',
     CountUnit.g => 'g',
   };
+
+  /// Lượng của một lần uống bổ sung theo đơn vị của sản phẩm ("1 viên"); sản phẩm không còn thì theo khẩu phần;
+  /// lần ghi một lần (không theo sản phẩm) không có lượng.
+  String? doseAmount(double servings, {required int? productId, required Product? product}) {
+    if (productId == null) return null;
+    if (product == null) return doseServings(fmt(servings));
+    return '${fmt(doseUnits(servings, product.unitsPerServing))} ${countUnit(product.countUnit)}';
+  }
 }
 
 /// Bộ nhãn đổi đồng bộ giữa chế độ thường và chế độ thận trọng (`docs/design/eligibility-caution-water.md`).
