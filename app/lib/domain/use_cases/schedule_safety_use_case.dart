@@ -158,6 +158,8 @@ class ScheduleSafetyUseCase {
     );
     final inputs = <ScheduledDoseInput>[];
     for (final s in schedules) {
+      // Lịch không giờ cố định không có giờ để so với các quy tắc về khoảng cách giờ uống.
+      if (s.anytime) continue;
       final ings = ingredients[s.productId] ?? const [];
       final lines = doseLinesFromIngredients(pack, ings, s.servings);
       final nuts = <ScheduledNutrient>[];
