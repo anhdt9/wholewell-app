@@ -47,6 +47,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     final today = dayKey(clock.now());
     _today = schedules.watchDay(today, notifyListeners);
     _upcoming = schedules.watchFrom(today, notifyListeners);
+    _unmarked = schedules.watchUnmarked(today, notifyListeners);
     _settings = settings.watch(notifyListeners);
     archive = Command0(() => supplements.archiveProduct(productId));
     saveIngredients = Command1((items) => supplements.saveIngredients(productId, items));
@@ -65,6 +66,7 @@ class ProductDetailViewModel extends ChangeNotifier {
   late final CacheHandle<SupplementCatalog> _catalog;
   late final CacheHandle<ScheduleDay> _today;
   late final CacheHandle<List<Schedule>> _upcoming;
+  late final CacheHandle<List<UnmarkedDose>> _unmarked;
   late final CacheHandle<SettingsData> _settings;
 
   /// Ẩn sản phẩm khỏi danh sách.
@@ -92,14 +94,11 @@ class ProductDetailViewModel extends ChangeNotifier {
     for (final s in _catalog.value.products) {
       if (s.product.id == productId) return s;
     }
-    return summarizeProduct(
-      product: d.product,
-      boxes: d.boxes,
-      activeSchedules: const [],
-      recentDoses14Days: const [],
-      now: clock.now(),
-    );
+    return summarizeProduct(product: d.product, boxes: d.boxes, recentDoses14Days: const [], now: clock.now());
   }
+
+  /// Số lần theo lịch của sản phẩm trong các ngày trước chưa đánh dấu.
+  int get unmarkedCount => _unmarked.value.where((d) => d.schedule.productId == productId).length;
 
   /// Lịch của sản phẩm còn áp dụng hôm nay hoặc sau đó, theo giờ. Lịch xóa trước khi bắt đầu thì không hiện.
   List<ProductScheduleRow> get schedules {
@@ -191,6 +190,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     _catalog.cancel();
     _today.cancel();
     _upcoming.cancel();
+    _unmarked.cancel();
     _settings.cancel();
     archive.dispose();
     saveIngredients.dispose();

@@ -61,6 +61,7 @@ import '../ui/onboarding/view_models/onboarding_view_model.dart';
 import '../ui/onboarding/widgets/body_profile_screen.dart';
 import '../ui/onboarding/widgets/onboarding_flow.dart';
 import '../ui/schedule/view_models/today_doses_view_model.dart';
+import '../ui/schedule/view_models/unmarked_doses_view_model.dart';
 import '../ui/supplements/view_models/product_boxes_view_model.dart';
 import '../ui/supplements/view_models/product_detail_view_model.dart';
 import '../ui/supplements/view_models/scan_product_view_model.dart';
@@ -72,6 +73,7 @@ import '../ui/supplements/widgets/product_detail_screen.dart';
 import '../ui/supplements/widgets/scan_product_screen.dart';
 import '../ui/supplements/widgets/supplement_dose_screen.dart';
 import '../ui/schedule/widgets/today_doses_screen.dart';
+import '../ui/schedule/widgets/unmarked_doses_screen.dart';
 import 'root_page.dart';
 
 abstract final class AppRoutes {
@@ -82,6 +84,12 @@ abstract final class AppRoutes {
 
   /// Lần uống hôm nay (route con của [home], mở từ thông báo).
   static const todayDoses = '/today-doses';
+
+  /// Lần theo lịch các ngày trước chưa đánh dấu (route con của [home]).
+  static const unmarkedDoses = '/unmarked-doses';
+
+  /// Chỉ các lần của sản phẩm [productId].
+  static String unmarkedDosesFor(int productId) => '$unmarkedDoses?product=$productId';
 
   /// Thêm sản phẩm bổ sung: quét mã vạch, chụp nhãn, tìm DSLD, nhập tay (route con của [home]).
   static const addProduct = '/add-product';
@@ -157,6 +165,7 @@ String rootLocationFor(DataStatus status, SessionStage stage) => switch (status)
 bool isHomeLocation(String path) =>
     path == AppRoutes.home ||
     path == AppRoutes.todayDoses ||
+    path == AppRoutes.unmarkedDoses ||
     path == AppRoutes.addFood ||
     path == AppRoutes.backup ||
     path.startsWith('${AppRoutes.backup}/') ||
@@ -244,6 +253,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   viewedDay: context.read<ViewedDayRepository>(),
                   journalDay: context.read<JournalDayRepository>(),
                   settings: context.read<SettingsRepository>(),
+                  supplements: context.read<SupplementRepository>(),
                   food: context.read<FoodRepository>(),
                   pack: context.read<ReferencePack>(),
                 ),
@@ -286,6 +296,24 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               ),
               builder: (context, _) => TodayDosesScreen(viewModel: context.read<TodayDosesViewModel>()),
             ),
+          ),
+          GoRoute(
+            path: AppRoutes.unmarkedDoses.substring(1),
+            builder: (_, state) {
+              final productId = int.tryParse(state.uri.queryParameters['product'] ?? '');
+              return ChangeNotifierProvider(
+                key: ValueKey(productId),
+                create: (context) => UnmarkedDosesViewModel(
+                  schedules: context.read<ScheduleRepository>(),
+                  supplements: context.read<SupplementRepository>(),
+                  journalDay: context.read<JournalDayRepository>(),
+                  doses: context.read<SupplementDoseRepository>(),
+                  pack: context.read<ReferencePack>(),
+                  productId: productId,
+                ),
+                builder: (context, _) => UnmarkedDosesScreen(viewModel: context.read<UnmarkedDosesViewModel>()),
+              );
+            },
           ),
           GoRoute(
             path: AppRoutes.addProduct.substring(1),
@@ -344,9 +372,10 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             path: AppRoutes.logSupplement.substring(1),
             builder: (_, state) {
               final dose = state.extra is DoseEntry ? state.extra! as DoseEntry : null;
+              final prefill = state.extra is DosePrefill ? state.extra! as DosePrefill : null;
               final productId = int.tryParse(state.uri.queryParameters['product'] ?? '');
               return ChangeNotifierProvider(
-                key: ValueKey((dose?.id, productId)),
+                key: ValueKey((dose?.id, productId, prefill)),
                 create: (context) => SupplementDoseViewModel(
                   supplements: context.read<SupplementRepository>(),
                   doses: context.read<SupplementDoseRepository>(),
@@ -355,6 +384,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   pack: context.read<ReferencePack>(),
                   initialProductId: productId,
                   existing: dose,
+                  prefill: prefill,
                 ),
                 builder: (context, _) => SupplementDoseScreen(viewModel: context.read<SupplementDoseViewModel>()),
               );

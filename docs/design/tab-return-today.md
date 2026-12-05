@@ -8,7 +8,7 @@ Trạng thái: Đã duyệt
 ```mermaid
 flowchart LR
   A["Hôm nay (xem 28/11)"] -- "tab Nhật ký" --> B["Nhật ký (vẫn 28/11)"]
-  A -- "tab Bổ sung / Tôi" --> C[Bổ sung / Tôi]
+  A -- "tab Bổ sung / Tôi" --> C["Bổ sung / Tôi (ngày đã về hôm nay)"]
   B -- "tab Bổ sung / Tôi" --> C
   C -- "tab Hôm nay" --> D["Hôm nay (hôm nay)"]
   C -- "tab Nhật ký" --> E["Nhật ký (hôm nay)"]
@@ -18,7 +18,8 @@ flowchart LR
 
 | Màn | Thay đổi |
 |---|---|
-| Thanh tab dưới | Từ Bổ sung hoặc Tôi về Hôm nay hoặc Nhật ký thì ngày đang xem thành hôm nay |
+| Thanh tab dưới | Sang hoặc rời Bổ sung, Tôi thì ngày đang xem thành hôm nay (đổi 05/12/2026; trước chỉ đổi lúc quay lại) |
+| Ghi lần uống | Ghi mới cho ngày khác hôm nay: thêm dòng "Ghi cho {thứ ngày}" ở đầu bước chọn sản phẩm và dưới tên sản phẩm |
 
 Không có màn mới, không đổi bố cục.
 
@@ -36,6 +37,16 @@ Hôm nay  ( ‹  Hôm nay, 1/12  › )    ← chữ đậm, nút nổi "+ Ghi"
 - Ngày đổi ngay khi chuyển tab, không có thông báo hay hiệu ứng riêng. Chữ ngày đậm và nút "Ghi" đã cho biết đang ở hôm nay.
 - Chuyển qua lại giữa Hôm nay và Nhật ký thì giữ ngày đang xem.
 
+```
+┌──────────────────────────────────┐
+│ ← Ghi bổ sung                    │
+├──────────────────────────────────┤
+│ Ghi cho hôm qua, thứ sáu 04/12   │  ← chỉ khi ghi cho ngày khác hôm nay
+│ Chọn sản phẩm                    │
+│ Sản phẩm B                 [Ghi] │
+└──────────────────────────────────┘
+```
+
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
@@ -44,7 +55,9 @@ Hôm nay  ( ‹  Hôm nay, 1/12  › )    ← chữ đậm, nút nổi "+ Ghi"
 
 ## Nội dung chữ
 
-Không có chữ mới.
+| Vị trí | Chữ hiển thị |
+|---|---|
+| Ghi lần uống, ghi cho ngày khác hôm nay | Ghi cho {thứ ngày} |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

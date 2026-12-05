@@ -1309,11 +1309,11 @@ abstract class AppLocalizations {
   /// **'Chưa có.'**
   String get diaryNone;
 
-  /// Nhật ký: lần uống bổ sung.
+  /// Nhật ký: số chất của lần uống bổ sung, đứng sau lượng uống.
   ///
   /// In vi, this message translates to:
-  /// **'{servings} lần · {count} chất'**
-  String diaryDoseSubtitle(String servings, int count);
+  /// **'{count} chất'**
+  String diaryDoseSubtitle(int count);
 
   /// Nhật ký: tổng nước trong ngày.
   ///
@@ -1987,12 +1987,6 @@ abstract class AppLocalizations {
   /// **'Sửa lịch'**
   String get scheduleEdit;
 
-  /// Đặt lịch: lỗi.
-  ///
-  /// In vi, this message translates to:
-  /// **'Số khẩu phần phải lớn hơn 0.'**
-  String get scheduleServingsError;
-
   /// Đặt lịch: hỏi kết thúc lịch.
   ///
   /// In vi, this message translates to:
@@ -2016,12 +2010,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Giờ uống'**
   String get scheduleTime;
-
-  /// Đặt lịch: ô khẩu phần.
-  ///
-  /// In vi, this message translates to:
-  /// **'Số khẩu phần mỗi lần'**
-  String get scheduleServingsLabel;
 
   /// Đặt lịch: một khẩu phần.
   ///
@@ -3115,12 +3103,6 @@ abstract class AppLocalizations {
   /// **'Ghi một lần (không lưu vào Kho)'**
   String get doseOneOffOption;
 
-  /// Ghi lần uống: ô số khẩu phần.
-  ///
-  /// In vi, this message translates to:
-  /// **'Số khẩu phần'**
-  String get doseServingsLabel;
-
   /// Sửa lần uống: tiêu đề.
   ///
   /// In vi, this message translates to:
@@ -3174,12 +3156,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thêm chất'**
   String get doseAddNutrient;
-
-  /// Ghi bổ sung: lỗi số khẩu phần.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập số khẩu phần lớn hơn 0.'**
-  String get doseServingsInvalid;
 
   /// Ghi một lần: chưa có chất.
   ///
@@ -3846,12 +3822,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'không tính vào giới hạn'**
   String get nutrientNotCountsUl;
-
-  /// Chi tiết chất: tên lần uống và số lần.
-  ///
-  /// In vi, this message translates to:
-  /// **'{name} · {servings} lần'**
-  String nutrientDoseTitle(String name, String servings);
 
   /// Chi tiết chất: lần uống không có tên.
   ///
@@ -5472,6 +5442,234 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa hoàn tác được.'**
   String get undoFailedSnack;
+
+  /// Ghi nhanh gần giờ lịch, bằng lượng lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {name}, tính cho lần {time}'**
+  String feedbackLoggedLinked(String name, String time);
+
+  /// Ghi nhanh gần giờ lịch, khác lượng lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {name}, uống thêm'**
+  String feedbackLoggedNearExtra(String name);
+
+  /// Ghi lần uống: nhãn ô lượng theo đơn vị của sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng uống'**
+  String get doseAmountLabel;
+
+  /// Ghi lần uống: lỗi ô lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lượng lớn hơn 0.'**
+  String get doseAmountInvalid;
+
+  /// Dưới ô lượng: quy ra khẩu phần theo số đang gõ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{servings} khẩu phần · mỗi khẩu phần {units} {countUnit}'**
+  String amountServingHelper(String servings, String units, String countUnit);
+
+  /// Dưới ô lượng khi ô trống hoặc sai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi khẩu phần {units} {countUnit}'**
+  String perServingHelper(String units, String countUnit);
+
+  /// Đặt lịch: nhãn ô lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng mỗi lần'**
+  String get scheduleAmountLabel;
+
+  /// Đặt lịch: lỗi ô lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng phải lớn hơn 0.'**
+  String get scheduleAmountError;
+
+  /// Ghi lần uống gần giờ lịch: tên nhóm lựa chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính lần này là'**
+  String get doseLinkTitle;
+
+  /// Lựa chọn theo lịch khi lịch thuộc hôm trước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần {time} hôm qua theo lịch'**
+  String doseLinkYesterday(String time);
+
+  /// Dòng phụ của lựa chọn theo lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch {amount} {unit}'**
+  String doseLinkScheduledSub(String amount, String unit);
+
+  /// Dòng phụ của lựa chọn uống thêm khi lần theo lịch chưa tới giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch {time} vẫn chờ và vẫn nhắc'**
+  String doseLinkExtraWaiting(String time);
+
+  /// Dòng phụ của lựa chọn uống thêm khi lần theo lịch đã qua giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch {time} vẫn chưa đánh dấu'**
+  String doseLinkExtraUnmarked(String time);
+
+  /// Ghi lần uống mới cho ngày khác hôm nay (ghi bù hoặc đang xem ngày khác): dòng ngày đang ghi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi cho {day}'**
+  String doseLoggingDay(String day);
+
+  /// Tên thứ trong tuần; weekday là d1 (thứ hai) tới d7.
+  ///
+  /// In vi, this message translates to:
+  /// **'{weekday, select, d1{thứ hai} d2{thứ ba} d3{thứ tư} d4{thứ năm} d5{thứ sáu} d6{thứ bảy} other{chủ nhật}}'**
+  String weekdayName(String weekday);
+
+  /// Đầu nhóm ngày ở màn Chưa đánh dấu: hôm qua.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua, {weekday} {date}'**
+  String dayYesterdayWithWeekday(String weekday, String date);
+
+  /// Đầu nhóm ngày ở màn Chưa đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'{weekday} {date}'**
+  String dayWithWeekday(String weekday, String date);
+
+  /// Thẻ, dòng mở màn Chưa đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lần chưa đánh dấu'**
+  String unmarkedCount(int count);
+
+  /// Dòng phụ của thẻ chưa đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong 7 ngày trước hôm nay'**
+  String get unmarkedWindow;
+
+  /// Tiêu đề màn lần theo lịch chưa đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đánh dấu'**
+  String get unmarkedTitle;
+
+  /// Đầu màn Chưa đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần theo lịch trong 7 ngày trước hôm nay. Chưa đánh dấu thì không trừ kho.'**
+  String get unmarkedIntro;
+
+  /// Màn Chưa đánh dấu khi trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn lần nào chưa đánh dấu.'**
+  String get unmarkedEmpty;
+
+  /// Thông báo nhỏ sau khi bỏ qua một lần của ngày trước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ qua lần {time}'**
+  String unmarkedSkipped(String time);
+
+  /// Kho: đủ lịch tới hết ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ đến hết {date}'**
+  String forecastUntil(String date);
+
+  /// Chi tiết sản phẩm: đủ lịch tới hết ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ uống đến hết {date}'**
+  String forecastUntilDetail(String date);
+
+  /// Kho: chỉ đủ hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ đến hết hôm nay'**
+  String get forecastToday;
+
+  /// Chi tiết sản phẩm: chỉ đủ hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ uống đến hết hôm nay'**
+  String get forecastTodayDetail;
+
+  /// Chi tiết: ngày đầu tiên không đủ trọn lịch còn lẻ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày {date} còn {amount} {unit}'**
+  String forecastLeftOn(String date, String amount, String unit);
+
+  /// Chi tiết: ngày mai không đủ trọn lịch còn lẻ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày mai còn {amount} {unit}'**
+  String forecastLeftTomorrow(String amount, String unit);
+
+  /// Kho: không đủ cho lần còn lại hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đủ cho hôm nay'**
+  String get forecastShortToday;
+
+  /// Chi tiết: không đủ cho lần còn lại hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đủ cho lịch hôm nay'**
+  String get forecastShortTodayDetail;
+
+  /// Kho: lịch kết thúc trước khi hết hàng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ tới khi hết lịch'**
+  String get forecastWholeSchedule;
+
+  /// Chi tiết: lịch kết thúc trước khi hết hàng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ uống tới khi lịch kết thúc'**
+  String get forecastWholeScheduleDetail;
+
+  /// Kho: đủ hơn 2 năm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ hơn 2 năm'**
+  String get forecastBeyond;
+
+  /// Chi tiết: đủ hơn 2 năm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ uống hơn 2 năm theo lịch'**
+  String get forecastBeyondDetail;
+
+  /// Chi tiết: phần quá hạn trước khi dùng tới.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} {unit} sẽ quá hạn trước khi dùng tới'**
+  String forecastExpiring(String amount, String unit);
+
+  /// Lựa chọn theo lịch khi lịch thuộc ngày trước của một ngày đã qua.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần {time} hôm trước theo lịch'**
+  String doseLinkDayBefore(String time);
+
+  /// Màn Chưa đánh dấu: tên sản phẩm và lượng của lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {amount} {unit}'**
+  String unmarkedRow(String name, String amount, String unit);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

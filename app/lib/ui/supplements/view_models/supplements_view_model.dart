@@ -34,13 +34,16 @@ class SupplementsViewModel extends ChangeNotifier {
 
   CacheHandle<SupplementCatalog>? _catalog;
   CacheHandle<ScheduleDay>? _today;
+  CacheHandle<List<UnmarkedDose>>? _unmarked;
   CacheHandle<SettingsData>? _settings;
 
   /// Bắt đầu nghe (gọi lại không sao).
   void activate() {
     if (_catalog != null) return;
     _catalog = _supplementsRepo.watchCatalog(notifyListeners);
-    _today = _schedulesRepo.watchDay(dayKey(clock.now()), notifyListeners);
+    final today = dayKey(clock.now());
+    _today = _schedulesRepo.watchDay(today, notifyListeners);
+    _unmarked = _schedulesRepo.watchUnmarked(today, notifyListeners);
     _settings = _settingsRepo.watch(notifyListeners);
   }
 
@@ -53,6 +56,9 @@ class SupplementsViewModel extends ChangeNotifier {
 
   /// Lịch hôm nay của mọi sản phẩm.
   List<Schedule> get schedules => _today?.value.schedules ?? const [];
+
+  /// Số lần theo lịch của các ngày trước chưa đánh dấu.
+  int get unmarkedCount => _unmarked?.value.length ?? 0;
 
   OccurrenceStatus? statusOf(Schedule s) {
     for (final o in _today?.value.occurrences ?? const <Occurrence>[]) {
@@ -100,6 +106,7 @@ class SupplementsViewModel extends ChangeNotifier {
   void dispose() {
     _catalog?.cancel();
     _today?.cancel();
+    _unmarked?.cancel();
     _settings?.cancel();
     super.dispose();
   }

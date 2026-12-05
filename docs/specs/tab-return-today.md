@@ -8,6 +8,8 @@ Thứ tự MVP: mục 75 trong docs/status.md
 
 Người dùng xem một ngày cũ ở tab Hôm nay hoặc Nhật ký, chuyển sang tab Bổ sung hay Tôi, rồi quay lại. Lúc đó app hiện dữ liệu của hôm nay, không giữ ngày cũ nữa. Chủ dự án yêu cầu ngày 01/12/2026.
 
+**Đổi ngày 05/12/2026** (chủ dự án: "sửa cả 3 trong PR này luôn đi"): ngày về hôm nay **ngay khi sang** tab Bổ sung hoặc Tôi, không đợi lúc quay lại. Trước đó màn mở từ hai tab này (vd. "Ghi lần uống" ở Chi tiết sản phẩm) vẫn ghi vào ngày cũ mà không hiện ngày.
+
 ## Người dùng và tình huống
 
 - Người dùng lùi về hôm qua để xem lại, rồi sang tab Bổ sung để uống viên. Khi quay về tab Hôm nay, họ mong thấy hôm nay. Nếu app vẫn giữ hôm qua, họ dễ ghi nhầm ngày hoặc đọc nhầm số.
@@ -30,11 +32,12 @@ Không có số liệu hay quy tắc chuẩn; đây chỉ là thay đổi giao d
 - **Dữ liệu:** không đổi.
 - **Interface:** không có interface mới, không thêm chuỗi.
 - **Luồng xử lý:** trong `home_screen.dart`, mọi lần đổi tab đi qua một hàm `_selectTab(i)`, gồm thanh tab dưới và yêu cầu mở tab Hôm nay từ thông báo (`showTodayTabRequests`).
-  - Hàm gọi `todayViewModel.resetToToday()` khi tab đích là Hôm nay hoặc Nhật ký (0, 1) và tab hiện tại là Bổ sung hoặc Tôi (2, 3).
+  - Hàm gọi `todayViewModel.resetToToday()` khi tab đích hoặc tab hiện tại là Bổ sung hay Tôi (2, 3).
   - `resetToToday()` chỉ đổi ngày khi đang xem ngày khác hôm nay, nên gọi thừa cũng không sao.
 - **Lỗi và biên:**
   - Màn con mở từ tab Bổ sung hay Tôi (vd. Sửa sản phẩm) nằm trên `HomeScreen`, không đổi tab, nên không bị ảnh hưởng.
   - Bảng Ghi mở từ nút nổi chỉ có ở tab 0 và 1, nên ngày ghi vẫn là ngày đang xem.
+  - Màn "Ghi lần uống" mở khi đang xem ngày khác (từ nút nổi hoặc màn con của hai tab này) ghi rõ "Ghi cho {thứ ngày}" ở bước chọn sản phẩm và trong biểu mẫu; ghi cho hôm nay và khi sửa lần uống thì không hiện.
 
 ## Tiêu chí đạt
 
@@ -42,6 +45,8 @@ Không có số liệu hay quy tắc chuẩn; đây chỉ là thay đổi giao d
 - [ ] Như trên nhưng về tab Nhật ký: cũng là hôm nay (test màn).
 - [ ] Đang xem hôm kia ở tab Hôm nay, sang tab Nhật ký: vẫn là hôm kia (test màn).
 - [ ] Đang xem hôm kia, sang tab Tôi rồi có yêu cầu mở tab Hôm nay (từ thông báo): hiện hôm nay (test màn).
+- [ ] Đang xem hôm kia, sang tab Bổ sung hoặc Tôi: ngày đã về hôm nay ngay (test màn).
+- [ ] Ghi lần uống mới cho ngày khác hôm nay: bước chọn sản phẩm và biểu mẫu hiện "Ghi cho {thứ ngày}"; ghi cho hôm nay và sửa lần uống thì không (test màn).
 
 ## Ngoài phạm vi
 

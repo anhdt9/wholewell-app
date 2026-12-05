@@ -787,11 +787,24 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thẻ vượt giới hạn và dòng thận trọng không tắt được. Không đổi engine, gói dữ liệu, lược đồ CSDL, nhắc giờ.
     - Màn 360 dp, trong 1 giờ trước giờ uống: ✕ ở góc nên "Uống sớm?" xuống dòng dưới.
     - Ngày 05/12/2026: app 698 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chủ dự án đã gộp (PR #154); đã cài lên S24 cùng bản ở mục 113, chủ dự án thử và báo ổn cả.
-115. **Báo đã ghi sau khi bấm "Đã uống" trên thông báo** (chủ dự án bấm trên S24 không thấy phản hồi, duyệt đề xuất 05/12/2026; nhánh `feat/xac-nhan-da-ghi-thong-bao`; ghi vào [đặc tả](specs/notification-log-dose.md) và [thiết kế](design/notification-log-dose.md)):
+115. **Báo đã ghi sau khi bấm "Đã uống" trên thông báo** (chủ dự án bấm trên S24 không thấy phản hồi, duyệt đề xuất 05/12/2026; nhánh `feat/xac-nhan-da-ghi-thong-bao`, [PR #156](https://github.com/anhdt9/wholewell-app/pull/156) **đã gộp** 05/12/2026; ghi vào [đặc tả](specs/notification-log-dose.md) và [thiết kế](design/notification-log-dose.md)):
     - Lần bấm đó (15:00:45, app đã đóng): nhật ký hệ thống cho thấy đi đúng đường ghi xong, "Đang ghi lần uống…" chỉ tồn tại khoảng 0,1 giây rồi thông báo đóng.
     - Nay ghi xong thông báo thành "Đã ghi lần uống lúc {giờ}" (từ hai loại: "Đã ghi {n} loại lúc {giờ}"), không kêu, tự mất sau 5 giây, chạm mở "Lần uống hôm nay"; đã đánh dấu từ trước thì chỉ đóng. Có chất mới vượt giới hạn: thông báo "Có thông tin mới cần xem" thêm dòng "Đã ghi lần uống.", không có xác nhận thứ hai. Không đổi lược đồ CSDL; không thêm "Hoàn tác".
     - Ngày 05/12/2026: app 724 test đạt, 7 bỏ qua; test Kotlin của app 19 đạt; `flutter analyze` và định dạng sạch.
     - S24: 05/12/2026 15:28 cài bản prod build từ commit 2934630, trước khi gộp (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. Chưa thử bấm nút trên thông báo thật với bản này.
+116. **Lịch kế hoạch** (việc thêm, chủ dự án yêu cầu 05/12/2026; [đặc tả](specs/planner.md) **đã duyệt** 05/12/2026, [thiết kế](design/planner.md) đợt 0 **đã duyệt** 05/12/2026; nhánh `feat/lich-dot-0`):
+    - Đợt 0: kho đúng theo thực tế (ngày hết, uống thêm, nhập theo viên, đánh dấu bù). Đợt 1: thời gian biểu uống hằng ngày, tạm dừng. Đợt 2: uống một lần, "Nhắc sau 30 phút", báo sắp hết. Đợt 3: lịch theo thứ, không giờ cố định, dời (đổi lược đồ). Đợt 4: lịch tập. Đợt 5: lịch món ăn. Mỗi đợt một thiết kế được duyệt và một PR.
+    - Đã cập nhật mục "Sản phẩm" của AGENTS.md.
+    - **Đợt 0 đã code** (chờ chủ dự án duyệt PR). Sản phẩm có lịch: ngày hết tính theo lịch từng ngày, theo kho và các lần đã đánh dấu hôm nay (tab Bổ sung, Chi tiết sản phẩm); không có lịch thì vẫn theo trung bình 14 ngày. Ghi tay gần giờ lịch: chọn "theo lịch" hay "uống thêm" (chọn sẵn theo lượng), thay cho việc tự tính vào lịch. Ô lượng khi ghi và khi đặt lịch nhập theo viên (đơn vị của sản phẩm). Màn mới "Chưa đánh dấu": lần theo lịch của 7 ngày trước hôm nay, "Bỏ qua", "Sửa", "Đã uống". Số còn trong hộp làm tròn 6 chữ số thập phân. Không đổi engine, gói dữ liệu, lược đồ CSDL, nhắc giờ.
+    - Ngày 05/12/2026: app 739 test đạt, 1 bỏ qua (không chạy golden trên Windows); CSDL 175 test đạt; `flutter analyze` và định dạng sạch.
+    - S24: 05/12/2026 18:27 cài bản prod build từ commit 7c11a26, trước khi gộp (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. 19:57 cài lại bản build từ commit 0129932 (mã app không đổi nên tệp giống hệt). Chủ dự án chưa thử.
+    - Thử trên máy ảo tạm (Android 11, 360 × 640 dp, bản dev build từ commit 056243e, dữ liệu giả khôi phục từ tệp sao lưu) ngày 05/12/2026: 9 tiêu chí đạt của đợt 0 đều đạt; thông báo nhắc hiện đúng giờ sau khi đã ghi uống thêm gần giờ đó; cỡ chữ 130% (mức lớn nhất máy ảo nhận) và nền tối không vỡ bố cục. Chưa thử trên máy: dòng "Lần {giờ} hôm trước theo lịch". Cỡ chữ 200% kiểm bằng `ui_m3_layout_test`, nay gồm cả thẻ, màn "Chưa đánh dấu" và màn ghi bù.
+    - Ba lỗi có từ trước đợt 0, thấy khi thử, chủ dự án yêu cầu sửa trong PR này (05/12/2026), đã sửa:
+      - (a) xem ngày cũ rồi sang tab Bổ sung, "Ghi lần uống" ghi vào ngày cũ mà màn không hiện ngày: nay sang tab Bổ sung hay Tôi thì về hôm nay ngay, và màn ghi hiện "Ghi cho {thứ ngày}" khi ghi cho ngày khác ([đặc tả](specs/tab-return-today.md));
+      - (b) Nhật ký và Chi tiết chất ghi số khẩu phần là "lần" ("0,5 lần"): nay ghi lượng theo đơn vị của sản phẩm ("1 viên");
+      - (c) lưu lịch một sản phẩm hiện "Lịch này vượt giới hạn an toàn" vì lịch của sản phẩm khác: nay chỉ gồm chất mà sản phẩm đang lưu góp vào.
+    - Sau ba sửa lỗi: app 743 test đạt, 1 bỏ qua; `flutter analyze` sạch. S24: 05/12/2026 20:43 cài bản prod build từ commit 38a69e1 (`adb install -r --user 0`, giữ dữ liệu, trùng sha256 với bản build). Chưa thử ba sửa này trên máy.
+    - Cho đợt 3 (lịch có ngày kết thúc): Chi tiết sản phẩm đang ghi "Còn đến hết hôm nay" cho mọi lịch có ngày kết thúc.
 
 ## Để sau MVP (giai đoạn 2)
 

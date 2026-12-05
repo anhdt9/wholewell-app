@@ -80,7 +80,7 @@ StockPlan planStockDeduction({
     if (left <= 0) break;
     final take = b.remaining < left ? b.remaining : left;
     out.add(BoxDeduction(b.id, take));
-    left -= take;
+    left = roundUnits(left - take);
   }
   return StockPlanReady(out, left > 1e-9 ? left : 0);
 }
@@ -93,6 +93,6 @@ List<StockBox> applyStockDeductions(List<StockBox> boxes, List<BoxDeduction> ded
   }
   return [
     for (final b in boxes)
-      byBox.containsKey(b.id) ? StockBox(b.id, b.productId, b.remaining - byBox[b.id]!, b.expiryMonth) : b,
+      byBox.containsKey(b.id) ? StockBox(b.id, b.productId, roundUnits(b.remaining - byBox[b.id]!), b.expiryMonth) : b,
   ];
 }

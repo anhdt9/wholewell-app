@@ -667,8 +667,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get diaryNone => 'Chưa có.';
 
   @override
-  String diaryDoseSubtitle(String servings, int count) {
-    return '$servings lần · $count chất';
+  String diaryDoseSubtitle(int count) {
+    return '$count chất';
   }
 
   @override
@@ -1050,9 +1050,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleEdit => 'Sửa lịch';
 
   @override
-  String get scheduleServingsError => 'Số khẩu phần phải lớn hơn 0.';
-
-  @override
   String scheduleEndTitle(String time) {
     return 'Kết thúc lịch uống lúc $time?';
   }
@@ -1065,9 +1062,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scheduleTime => 'Giờ uống';
-
-  @override
-  String get scheduleServingsLabel => 'Số khẩu phần mỗi lần';
 
   @override
   String scheduleServingHelper(String units, String countUnit) {
@@ -1688,9 +1682,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseOneOffOption => 'Ghi một lần (không lưu vào Kho)';
 
   @override
-  String get doseServingsLabel => 'Số khẩu phần';
-
-  @override
   String get doseEditTitle => 'Sửa lần uống';
 
   @override
@@ -1716,9 +1707,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get doseAddNutrient => 'Thêm chất';
-
-  @override
-  String get doseServingsInvalid => 'Nhập số khẩu phần lớn hơn 0.';
 
   @override
   String get doseNoLines => 'Nhập ít nhất một chất.';
@@ -2112,11 +2100,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get nutrientNotCountsUl => 'không tính vào giới hạn';
-
-  @override
-  String nutrientDoseTitle(String name, String servings) {
-    return '$name · $servings lần';
-  }
 
   @override
   String get nutrientDoseDefaultName => 'Bổ sung';
@@ -3126,4 +3109,169 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get undoFailedSnack => 'Chưa hoàn tác được.';
+
+  @override
+  String feedbackLoggedLinked(String name, String time) {
+    return 'Đã ghi $name, tính cho lần $time';
+  }
+
+  @override
+  String feedbackLoggedNearExtra(String name) {
+    return 'Đã ghi $name, uống thêm';
+  }
+
+  @override
+  String get doseAmountLabel => 'Lượng uống';
+
+  @override
+  String get doseAmountInvalid => 'Nhập lượng lớn hơn 0.';
+
+  @override
+  String amountServingHelper(String servings, String units, String countUnit) {
+    return '$servings khẩu phần · mỗi khẩu phần $units $countUnit';
+  }
+
+  @override
+  String perServingHelper(String units, String countUnit) {
+    return 'Mỗi khẩu phần $units $countUnit';
+  }
+
+  @override
+  String get scheduleAmountLabel => 'Lượng mỗi lần';
+
+  @override
+  String get scheduleAmountError => 'Lượng phải lớn hơn 0.';
+
+  @override
+  String get doseLinkTitle => 'Tính lần này là';
+
+  @override
+  String doseLinkYesterday(String time) {
+    return 'Lần $time hôm qua theo lịch';
+  }
+
+  @override
+  String doseLinkScheduledSub(String amount, String unit) {
+    return 'Lịch $amount $unit';
+  }
+
+  @override
+  String doseLinkExtraWaiting(String time) {
+    return 'Lịch $time vẫn chờ và vẫn nhắc';
+  }
+
+  @override
+  String doseLinkExtraUnmarked(String time) {
+    return 'Lịch $time vẫn chưa đánh dấu';
+  }
+
+  @override
+  String doseLoggingDay(String day) {
+    return 'Ghi cho $day';
+  }
+
+  @override
+  String weekdayName(String weekday) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      'd1': 'thứ hai',
+      'd2': 'thứ ba',
+      'd3': 'thứ tư',
+      'd4': 'thứ năm',
+      'd5': 'thứ sáu',
+      'd6': 'thứ bảy',
+      'other': 'chủ nhật',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String dayYesterdayWithWeekday(String weekday, String date) {
+    return 'Hôm qua, $weekday $date';
+  }
+
+  @override
+  String dayWithWeekday(String weekday, String date) {
+    return '$weekday $date';
+  }
+
+  @override
+  String unmarkedCount(int count) {
+    return '$count lần chưa đánh dấu';
+  }
+
+  @override
+  String get unmarkedWindow => 'Trong 7 ngày trước hôm nay';
+
+  @override
+  String get unmarkedTitle => 'Chưa đánh dấu';
+
+  @override
+  String get unmarkedIntro => 'Lần theo lịch trong 7 ngày trước hôm nay. Chưa đánh dấu thì không trừ kho.';
+
+  @override
+  String get unmarkedEmpty => 'Không còn lần nào chưa đánh dấu.';
+
+  @override
+  String unmarkedSkipped(String time) {
+    return 'Đã bỏ qua lần $time';
+  }
+
+  @override
+  String forecastUntil(String date) {
+    return 'Đủ đến hết $date';
+  }
+
+  @override
+  String forecastUntilDetail(String date) {
+    return 'Đủ uống đến hết $date';
+  }
+
+  @override
+  String get forecastToday => 'Đủ đến hết hôm nay';
+
+  @override
+  String get forecastTodayDetail => 'Đủ uống đến hết hôm nay';
+
+  @override
+  String forecastLeftOn(String date, String amount, String unit) {
+    return 'Ngày $date còn $amount $unit';
+  }
+
+  @override
+  String forecastLeftTomorrow(String amount, String unit) {
+    return 'Ngày mai còn $amount $unit';
+  }
+
+  @override
+  String get forecastShortToday => 'Không đủ cho hôm nay';
+
+  @override
+  String get forecastShortTodayDetail => 'Không đủ cho lịch hôm nay';
+
+  @override
+  String get forecastWholeSchedule => 'Đủ tới khi hết lịch';
+
+  @override
+  String get forecastWholeScheduleDetail => 'Đủ uống tới khi lịch kết thúc';
+
+  @override
+  String get forecastBeyond => 'Đủ hơn 2 năm';
+
+  @override
+  String get forecastBeyondDetail => 'Đủ uống hơn 2 năm theo lịch';
+
+  @override
+  String forecastExpiring(String amount, String unit) {
+    return '$amount $unit sẽ quá hạn trước khi dùng tới';
+  }
+
+  @override
+  String doseLinkDayBefore(String time) {
+    return 'Lần $time hôm trước theo lịch';
+  }
+
+  @override
+  String unmarkedRow(String name, String amount, String unit) {
+    return '$name · $amount $unit';
+  }
 }

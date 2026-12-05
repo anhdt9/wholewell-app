@@ -272,6 +272,12 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     );
   }
 
+  /// [lead] (tên hoặc giờ) kèm lượng uống theo đơn vị của sản phẩm; lần ghi một lần chỉ có [lead].
+  String _doseTitle(AppLocalizations l10n, String lead, DoseContribution d) => [
+    lead,
+    ?l10n.doseAmount(d.servings, productId: d.productId, product: widget.viewModel.product(d.productId)),
+  ].join(' · ');
+
   Widget _contributionTile(
     AppLocalizations l10n,
     NutrientContribution c,
@@ -281,7 +287,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
   }) {
     final (title, detail) = switch (c) {
       DoseContribution() => (
-        l10n.nutrientDoseTitle(c.name ?? l10n.nutrientDoseDefaultName, fmt(c.servings)),
+        _doseTitle(l10n, c.name ?? l10n.nutrientDoseDefaultName, c),
         [
           l10n.nutrientSourceSupplement,
           if (c.formName != null) l10n.nutrientForm(c.formName!),
@@ -373,7 +379,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                 children: [
                   Expanded(
                     child: Text(switch (o.first) {
-                      final DoseContribution d => l10n.nutrientDoseTitle(fmtTime24(d.at), fmt(d.servings)),
+                      final DoseContribution d => _doseTitle(l10n, fmtTime24(d.at), d),
                       final FoodContribution f => l10n.nutrientFoodTitle(
                         fmtTime24(f.at),
                         portionQtyText(fmt(f.portionQty), f.portionUnit),

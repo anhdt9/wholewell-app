@@ -40,6 +40,7 @@ final _now = DateTime(2026, 11, 29, 9, 30);
   int? productId,
   DoseEntry? existing,
   bool withIngredients = false,
+  DateTime? viewedDay,
 }) {
   final supplements = FakeSupplementRepository((
     products: const [
@@ -64,7 +65,7 @@ final _now = DateTime(2026, 11, 29, 9, 30);
     supplements: supplements,
     doses: doses,
     journalDay: journal,
-    viewedDay: InMemoryViewedDayRepository(initialDay: DateTime(2026, 11, 28)),
+    viewedDay: InMemoryViewedDayRepository(initialDay: viewedDay ?? DateTime(2026, 11, 28)),
     pack: testPack,
     initialProductId: productId,
     existing: existing,
@@ -103,10 +104,10 @@ void main() {
         expect(vm.choosing, isFalse);
         expect(vm.product?.product.name, 'Kẽm 15');
         expect(vm.minutes, 9 * 60 + 30);
-        expect(vm.validate('0'), DoseInputError.servingsInvalid);
+        expect(vm.validate('0'), DoseInputError.amountInvalid);
 
         vm.setMinutes(8 * 60);
-        await vm.save.execute((servingsText: '2', name: '', expired: ExpiredBoxChoice.ask));
+        await vm.save.execute((amountText: '2', name: '', expired: ExpiredBoxChoice.ask));
         final call = doses.manual.single;
         expect((call.doseId, call.productId, call.name, call.servings), (null, 4, 'Kẽm 15', 2.0));
         expect(call.at, DateTime(2026, 11, 28, 8));
@@ -129,7 +130,7 @@ void main() {
         ..updateLine(vm.lines.single, (l) => l.amountText = '500');
       expect(vm.validate(''), isNull);
 
-      await vm.save.execute((servingsText: '', name: ' ', expired: ExpiredBoxChoice.ask));
+      await vm.save.execute((amountText: '', name: ' ', expired: ExpiredBoxChoice.ask));
       final call = doses.manual.single;
       expect((call.productId, call.name, call.lines.single.nutrientId), (null, 'Bổ sung', 'vitC'));
     });
@@ -143,7 +144,7 @@ void main() {
     final line = vm.lines.single;
     expect((line.nutrientId, line.amountText, line.iu), ('vitD', '1000', true));
 
-    await vm.save.execute((servingsText: '', name: 'Vitamin D giọt', expired: ExpiredBoxChoice.ask));
+    await vm.save.execute((amountText: '', name: 'Vitamin D giọt', expired: ExpiredBoxChoice.ask));
     expect(doses.manual.single.doseId, 9);
     expect(doses.manual.single.at, DateTime(2026, 11, 27, 21, 15));
 
@@ -179,6 +180,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked.doses.manual.map((c) => c.expiredBoxes), [ExpiredBoxChoice.ask, ExpiredBoxChoice.skip]);
     expect(doses.manual, isEmpty);
+  });
+
+  testWidgets('màn: ghi cho ngày khác hôm nay thì cả bước chọn và biểu mẫu ghi rõ ngày; hôm nay và sửa thì không', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(_now), () async {
+      const line = 'Ghi cho hôm qua, thứ bảy 28/11';
+
+      await pumpScreen(tester, SupplementDoseScreen(viewModel: _make().vm));
+      expect(find.text(line), findsOneWidget, reason: 'bước chọn sản phẩm: ghi nhanh cũng vào ngày đó');
+
+      await pumpScreen(tester, SupplementDoseScreen(viewModel: _make(productId: 4).vm));
+      expect(find.text(line), findsOneWidget);
+
+      await pumpScreen(tester, SupplementDoseScreen(viewModel: _make(productId: 4, viewedDay: _now).vm));
+      expect(find.textContaining('Ghi cho'), findsNothing);
+
+      expect(_make(existing: _oneOffDose()).vm.loggingDay, isNull, reason: 'sửa lần uống: giữ ngày của lần đó');
+    });
   });
 
   testWidgets('màn: đổi sang giờ chưa tới thì báo dưới ô Giờ uống và không ghi (rà soát UX 04/12, mục 5)', (

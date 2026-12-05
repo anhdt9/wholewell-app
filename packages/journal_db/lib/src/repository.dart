@@ -12,6 +12,7 @@ import 'intake.dart';
 import 'journal_change.dart';
 import 'models.dart';
 import 'schema.dart';
+import 'stock_forecast.dart';
 import 'stock_plan.dart';
 
 /// Phần lưu trữ mà trạng thái app dùng. Kho, lịch uống chỉ có ở bản CSDL
@@ -541,7 +542,7 @@ class InMemoryJournalRepository implements JournalRepository {
       final b = _boxes[i];
       final amount = math.min(x.amount, b.remaining);
       if (amount <= 0) continue;
-      _boxes[i] = StockBox(b.id, b.productId, b.remaining - amount, b.expiryMonth);
+      _boxes[i] = StockBox(b.id, b.productId, roundUnits(b.remaining - amount), b.expiryMonth);
       deductions.add(BoxDeduction(b.id, amount));
     }
     _doses.add(
@@ -838,7 +839,8 @@ class InMemoryJournalRepository implements JournalRepository {
     final today = dayKey(now);
     final from = dayKey(now.subtract(const Duration(days: 13)));
     final out = <ProductSummary>[];
-    final active = await schedulesOn(today);
+    final scheds = await schedulesFrom(today);
+    final markedToday = {for (final o in await occurrencesOn(today)) o.scheduleId};
     for (final p in _products) {
       if (!includeArchived && p.archived) continue;
       final boxes = [
@@ -850,13 +852,14 @@ class InMemoryJournalRepository implements JournalRepository {
           if (d.productId == p.id && d.day.compareTo(from) >= 0 && d.day.compareTo(today) <= 0) d,
       ];
       out.add(
-        summarizeProduct(
+        productStockSummary(
           product: p,
           boxes: boxes,
-          activeSchedules: [
-            for (final s in active)
+          schedules: [
+            for (final s in scheds)
               if (s.productId == p.id) s,
           ],
+          markedToday: markedToday,
           recentDoses14Days: recent,
           now: now,
         ),
@@ -1043,7 +1046,7 @@ class InMemoryJournalRepository implements JournalRepository {
         for (final b in _boxes)
           if (b.productId == productId) b,
       ],
-      need: servings * prod.unitsPerServing,
+      need: doseUnits(servings, prod.unitsPerServing),
       at: at,
       choice: expiredChoice,
     );
@@ -1064,7 +1067,7 @@ class InMemoryJournalRepository implements JournalRepository {
       final idx = _boxes.indexWhere((b) => b.id == d.boxId);
       if (idx >= 0) {
         final b = _boxes[idx];
-        _boxes[idx] = StockBox(b.id, b.productId, b.remaining + d.amount, b.expiryMonth);
+        _boxes[idx] = StockBox(b.id, b.productId, roundUnits(b.remaining + d.amount), b.expiryMonth);
       }
     }
   }
@@ -1254,7 +1257,7 @@ class InMemoryJournalRepository implements JournalRepository {
           final bi = _boxes.indexWhere((b) => b.id == d.boxId);
           if (bi >= 0) {
             final b = _boxes[bi];
-            _boxes[bi] = StockBox(b.id, b.productId, b.remaining - d.amount, b.expiryMonth);
+            _boxes[bi] = StockBox(b.id, b.productId, roundUnits(b.remaining - d.amount), b.expiryMonth);
           }
         }
         _changed(JournalWrites.updateDose);

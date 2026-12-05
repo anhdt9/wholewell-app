@@ -17,6 +17,7 @@ import 'journal_database.dart';
 import 'models.dart';
 import 'repository.dart';
 import 'schema.dart';
+import 'stock_forecast.dart';
 import 'stock_plan.dart';
 
 /// SQLITE_FULL.
@@ -266,7 +267,7 @@ class DriftJournalRepository implements JournalRepository {
       if (box.isEmpty) continue;
       final amount = math.min(_d(x['amount']), _d(box.single['remaining']));
       if (amount <= 0) continue;
-      await _update('UPDATE boxes SET remaining = remaining - ? WHERE id = ?', [amount, x['box_id']]);
+      await _update('UPDATE boxes SET remaining = ROUND(remaining - ?, 6) WHERE id = ?', [amount, x['box_id']]);
       await _insertRow(JournalTables.doseBoxDeductions, {...x, 'dose_entry_id': id, 'amount': amount});
     }
     for (final o in deleted.occurrences) {
@@ -975,7 +976,8 @@ class DriftJournalRepository implements JournalRepository {
           ? 'SELECT * FROM products ORDER BY id DESC'
           : 'SELECT * FROM products WHERE archived = 0 ORDER BY id DESC',
     );
-    final activeScheds = await schedulesOn(today);
+    final scheds = await schedulesFrom(today);
+    final markedToday = {for (final o in await occurrencesOn(today)) o.scheduleId};
     final recentDoses = await dosesBetween(from, today);
     // Hộp của mọi sản phẩm trong một truy vấn, không truy vấn theo từng sản phẩm (rà soát P2-6).
     final boxesByProduct = <int, List<StockBox>>{};
@@ -994,13 +996,14 @@ class DriftJournalRepository implements JournalRepository {
       final p = _productFromRow(r);
       final boxes = boxesByProduct[p.id] ?? const <StockBox>[];
       out.add(
-        summarizeProduct(
+        productStockSummary(
           product: p,
           boxes: boxes,
-          activeSchedules: [
-            for (final s in activeScheds)
+          schedules: [
+            for (final s in scheds)
               if (s.productId == p.id) s,
           ],
+          markedToday: markedToday,
           recentDoses14Days: [
             for (final d in recentDoses)
               if (d.productId == p.id) d,
@@ -1368,7 +1371,7 @@ class DriftJournalRepository implements JournalRepository {
           final product = await _product(d.productId!);
           final plan = planStockDeduction(
             boxes: await _boxesOf(d.productId!),
-            need: d.servings * product.unitsPerServing,
+            need: doseUnits(d.servings, product.unitsPerServing),
             at: d.at,
             choice: d.expiredBoxes,
           );
@@ -1377,7 +1380,7 @@ class DriftJournalRepository implements JournalRepository {
               return const NeedsExpiredChoice();
             case StockPlanReady(deductions: final planned, shortfall: final short):
               for (final x in planned) {
-                await _update('UPDATE boxes SET remaining = remaining - ? WHERE id = ?', [x.amount, x.boxId]);
+                await _update('UPDATE boxes SET remaining = ROUND(remaining - ?, 6) WHERE id = ?', [x.amount, x.boxId]);
                 deductions.add(x);
               }
               shortfall = short;
@@ -1420,7 +1423,10 @@ class DriftJournalRepository implements JournalRepository {
 
   Future<void> _deleteDoseTx(int id) async {
     for (final r in await _select('SELECT box_id, amount FROM dose_box_deductions WHERE dose_entry_id = ?', [id])) {
-      await _update('UPDATE boxes SET remaining = remaining + ? WHERE id = ?', [_d(r['amount']), r['box_id']]);
+      await _update('UPDATE boxes SET remaining = ROUND(remaining + ?, 6) WHERE id = ?', [
+        _d(r['amount']),
+        r['box_id'],
+      ]);
     }
     // Dòng chất, dòng trừ kho, trạng thái lần theo lịch xóa theo khóa ngoại.
     await _update('DELETE FROM dose_entries WHERE id = ?', [id]);
@@ -1466,7 +1472,7 @@ class DriftJournalRepository implements JournalRepository {
           final restored = [for (final r in oldDeductions) BoxDeduction(r['box_id']! as int, -_d(r['amount']))];
           final plan = planStockDeduction(
             boxes: applyStockDeductions(await _boxesOf(productId, includeEmpty: true), restored),
-            need: input.servings * product.unitsPerServing,
+            need: doseUnits(input.servings, product.unitsPerServing),
             at: input.at,
             choice: input.expiredBoxes,
           );
@@ -1480,11 +1486,14 @@ class DriftJournalRepository implements JournalRepository {
         }
 
         for (final r in oldDeductions) {
-          await _update('UPDATE boxes SET remaining = remaining + ? WHERE id = ?', [_d(r['amount']), r['box_id']]);
+          await _update('UPDATE boxes SET remaining = ROUND(remaining + ?, 6) WHERE id = ?', [
+            _d(r['amount']),
+            r['box_id'],
+          ]);
         }
         await _update('DELETE FROM dose_box_deductions WHERE dose_entry_id = ?', [input.doseId]);
         for (final x in newDeductions) {
-          await _update('UPDATE boxes SET remaining = remaining - ? WHERE id = ?', [x.amount, x.boxId]);
+          await _update('UPDATE boxes SET remaining = ROUND(remaining - ?, 6) WHERE id = ?', [x.amount, x.boxId]);
           await _insert('INSERT INTO dose_box_deductions (dose_entry_id, box_id, amount) VALUES (?, ?, ?)', [
             input.doseId,
             x.boxId,
@@ -1530,11 +1539,14 @@ class DriftJournalRepository implements JournalRepository {
         for (final r in await _select('SELECT box_id, amount FROM dose_box_deductions WHERE dose_entry_id = ?', [
           e.id,
         ])) {
-          await _update('UPDATE boxes SET remaining = remaining + ? WHERE id = ?', [_d(r['amount']), r['box_id']]);
+          await _update('UPDATE boxes SET remaining = ROUND(remaining + ?, 6) WHERE id = ?', [
+            _d(r['amount']),
+            r['box_id'],
+          ]);
         }
         await _update('DELETE FROM dose_box_deductions WHERE dose_entry_id = ?', [e.id]);
         for (final x in e.deductions) {
-          await _update('UPDATE boxes SET remaining = remaining - ? WHERE id = ?', [x.amount, x.boxId]);
+          await _update('UPDATE boxes SET remaining = ROUND(remaining - ?, 6) WHERE id = ?', [x.amount, x.boxId]);
           await _insert('INSERT INTO dose_box_deductions (dose_entry_id, box_id, amount) VALUES (?, ?, ?)', [
             e.id,
             x.boxId,

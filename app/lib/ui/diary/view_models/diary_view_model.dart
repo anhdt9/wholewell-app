@@ -1,8 +1,8 @@
 /// ViewModel của tab Nhật ký (PR 6.4): món, lần uống bổ sung, nước, buổi tập của ngày đang xem.
 ///
 /// Ngày đọc từ `ViewedDayRepository`, dữ liệu từ cache của `JournalDayRepository` (đổi ngày thì nghe ngày mới), hồ sơ
-/// (tính calo buổi tập) từ cache cài đặt. Chỉ bắt đầu nghe khi tab được mở (`activate`), để không thêm truy vấn lúc
-/// khởi động.
+/// (tính calo buổi tập) từ cache cài đặt, sản phẩm (đơn vị của lượng uống) từ cache kho bổ sung. Chỉ bắt đầu nghe khi
+/// tab được mở (`activate`), để không thêm truy vấn lúc khởi động.
 ///
 /// Xếp theo bữa (mặc định) hoặc theo giờ (đặc tả diary-sort): lựa chọn nhớ trong trạng thái giao diện; danh sách theo
 /// giờ dựng ở [DiaryViewModel.timeline].
@@ -18,6 +18,7 @@ import 'package:journal_db/models.dart';
 import '../../../data/repositories/food_repository.dart';
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
 import '../../food/view_models/edit_food_view_model.dart';
@@ -74,10 +75,12 @@ class DiaryViewModel extends ChangeNotifier {
     required ViewedDayRepository viewedDay,
     required JournalDayRepository journalDay,
     required SettingsRepository settings,
+    required SupplementRepository supplements,
     required FoodRepository food,
     required this.pack,
   }) : _viewedDay = viewedDay,
        _journalDay = journalDay,
+       _supplements = supplements,
        _food = food,
        _settingsRepo = settings;
 
@@ -85,6 +88,7 @@ class DiaryViewModel extends ChangeNotifier {
   final JournalDayRepository _journalDay;
   final FoodRepository _food;
   final SettingsRepository _settingsRepo;
+  final SupplementRepository _supplements;
 
   /// Gói dữ liệu: tên hoạt động, MET để tính calo buổi tập.
   final ReferencePack pack;
@@ -92,6 +96,7 @@ class DiaryViewModel extends ChangeNotifier {
   CacheHandle<DayJournalData>? _day;
   CacheHandle<List<WaterRecord>>? _water;
   CacheHandle<SettingsData>? _settings;
+  CacheHandle<SupplementCatalog>? _catalog;
 
   /// Mục vừa vuốt xóa: ẩn ngay (dòng đã vuốt phải rời cây ở khung hình kế tiếp), tới khi cache đã bỏ mục hoặc xóa
   /// hỏng.
@@ -107,6 +112,7 @@ class DiaryViewModel extends ChangeNotifier {
   void activate() {
     if (_settings != null) return;
     _settings = _settingsRepo.watch(notifyListeners);
+    _catalog = _supplements.watchCatalog(notifyListeners, includeArchived: true);
     _viewedDay.addListener(_onDayChanged);
     _watchDay();
   }
@@ -131,8 +137,15 @@ class DiaryViewModel extends ChangeNotifier {
 
   DayJournalData get _data => _day?.value ?? DayJournalData.empty;
 
-  /// Đã đọc xong nhật ký, nước và cài đặt của ngày đang xem (rà soát 03/12, L4).
-  bool get loaded => (_day?.loaded ?? false) && (_water?.loaded ?? false) && (_settings?.loaded ?? false);
+  /// Đã đọc xong nhật ký, nước, cài đặt và kho bổ sung (rà soát 03/12, L4).
+  bool get loaded =>
+      (_day?.loaded ?? false) &&
+      (_water?.loaded ?? false) &&
+      (_settings?.loaded ?? false) &&
+      (_catalog?.loaded ?? false);
+
+  /// Sản phẩm [id] trong kho, kể cả đã cất; null khi không có.
+  Product? product(int? id) => _catalog?.value.products.where((s) => s.product.id == id).firstOrNull?.product;
 
   /// Đang bật "Ẩn số calo".
   bool get hideCalories => _settings?.value.hideCalories ?? false;
@@ -233,6 +246,7 @@ class DiaryViewModel extends ChangeNotifier {
     _day?.cancel();
     _water?.cancel();
     _settings?.cancel();
+    _catalog?.cancel();
     if (_settings != null) _viewedDay.removeListener(_onDayChanged);
     _disposed = true;
     super.dispose();

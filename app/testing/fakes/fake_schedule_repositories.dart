@@ -40,6 +40,8 @@ class FakeScheduleRepository implements ScheduleRepository {
   final _handles = <String, List<FakeHandle<ScheduleDay>>>{};
   final _fromByDay = <String, List<Schedule>>{};
   final _fromHandles = <String, List<FakeHandle<List<Schedule>>>>{};
+  final _unmarked = <UnmarkedDose>[];
+  final _unmarkedHandles = <FakeHandle<List<UnmarkedDose>>>[];
 
   /// Lỗi trả cho lần ghi kế tiếp.
   Exception? nextWriteError;
@@ -59,6 +61,23 @@ class FakeScheduleRepository implements ScheduleRepository {
     for (final h in [...?_fromHandles[day]]) {
       h.onChange();
     }
+  }
+
+  /// Đặt các lần theo lịch chưa đánh dấu trong các ngày trước; báo mọi người nghe.
+  void setUnmarked(List<UnmarkedDose> doses) {
+    _unmarked
+      ..clear()
+      ..addAll(doses);
+    for (final h in [..._unmarkedHandles]) {
+      h.onChange();
+    }
+  }
+
+  @override
+  CacheHandle<List<UnmarkedDose>> watchUnmarked(String today, VoidCallback onChange) {
+    final h = FakeHandle<List<UnmarkedDose>>(() => List.of(_unmarked), onChange, _unmarkedHandles.remove);
+    _unmarkedHandles.add(h);
+    return h;
   }
 
   @override
@@ -283,6 +302,20 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
     return const Result.ok(DoseLogged(FoodLogFeedback(summary: TextSummary('Đã ghi'), savedDoseId: 1)));
   }
 
+  /// Lần theo lịch mà [linkCandidate] trả theo lời gọi; null thì không có lần nào trong khung.
+  DoseLinkCandidate? Function(int productId, DateTime at, int? editingDoseId, DoseSlot? target)? candidate;
+
+  @override
+  Future<Result<DoseLinkCandidate?>> linkCandidate({
+    required int productId,
+    required DateTime at,
+    int? editingDoseId,
+    DoseSlot? target,
+  }) async => Result.ok(candidate?.call(productId, at, editingDoseId, target));
+
+  /// Cách tính của từng lần ghi tay, sửa, theo thứ tự của [manual].
+  final links = <DoseLink>[];
+
   /// Lần ghi tay, sửa đã nhận (đủ thông tin để test so).
   final manual =
       <
@@ -328,15 +361,19 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
     required List<IntakeLine> lines,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
     required String summaryLabel,
-  }) => _manual((
-    doseId: null,
-    productId: productId,
-    name: name,
-    servings: servings,
-    at: at,
-    lines: lines,
-    expiredBoxes: expiredBoxes,
-  ));
+    DoseLink link = const DoseLinkAuto(),
+  }) {
+    links.add(link);
+    return _manual((
+      doseId: null,
+      productId: productId,
+      name: name,
+      servings: servings,
+      at: at,
+      lines: lines,
+      expiredBoxes: expiredBoxes,
+    ));
+  }
 
   @override
   Future<Result<DoseLogOutcome>> updateDose({
@@ -348,15 +385,19 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
     required List<IntakeLine> lines,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
     required String summaryLabel,
-  }) => _manual((
-    doseId: doseId,
-    productId: productId,
-    name: name,
-    servings: servings,
-    at: at,
-    lines: lines,
-    expiredBoxes: expiredBoxes,
-  ));
+    DoseLink link = const DoseLinkAuto(),
+  }) {
+    links.add(link);
+    return _manual((
+      doseId: doseId,
+      productId: productId,
+      name: name,
+      servings: servings,
+      at: at,
+      lines: lines,
+      expiredBoxes: expiredBoxes,
+    ));
+  }
 
   /// Lần xem trước đã nhận.
   final previews = <({DateTime at, List<IntakeLine> lines, int? replacingDoseId})>[];

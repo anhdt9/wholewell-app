@@ -1,3 +1,31 @@
+import '../../l10n/app_localizations.dart';
+
+/// `dd/MM` của [day] (`YYYY-MM-DD`); khác năm của [now] thì `dd/MM/yyyy`.
+String fmtDayMonth(String day, DateTime now) {
+  final p = day.split('-');
+  final short = '${p[2]}/${p[1]}';
+  return p[0] == '${now.year}'.padLeft(4, '0') ? short : '$short/${p[0]}';
+}
+
+/// "Hôm qua, thứ sáu 04/12" hoặc "Thứ năm 03/12": đầu nhóm ngày của [day] (`YYYY-MM-DD`).
+String dayWithWeekdayTitle(AppLocalizations l10n, String day, DateTime now) {
+  final d = DateTime.parse(day);
+  final weekday = l10n.weekdayName('d${d.weekday}');
+  final date = fmtDayMonth(day, now);
+  final yesterday = DateTime(now.year, now.month, now.day - 1);
+  if (d.year == yesterday.year && d.month == yesterday.month && d.day == yesterday.day) {
+    return l10n.dayYesterdayWithWeekday(weekday, date);
+  }
+  final text = l10n.dayWithWeekday(weekday, date);
+  return '${text.substring(0, 1).toUpperCase()}${text.substring(1)}';
+}
+
+/// Như [dayWithWeekdayTitle] nhưng chữ đầu viết thường, để đặt giữa câu.
+String dayWithWeekdayInline(AppLocalizations l10n, String day, DateTime now) {
+  final text = dayWithWeekdayTitle(l10n, day, now);
+  return '${text.substring(0, 1).toLowerCase()}${text.substring(1)}';
+}
+
 /// Ngày giờ dạng `dd/MM/yyyy HH:mm` theo giờ máy (lần sao lưu, ngày đồng ý).
 String fmtBackupDateTime(DateTime t) {
   final l = t.toLocal();

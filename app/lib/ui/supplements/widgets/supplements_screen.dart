@@ -1,6 +1,7 @@
 /// Tab Bổ sung: thẻ Lần uống hôm nay và kho từng sản phẩm (số còn lại, hạn dùng, lịch vượt giới hạn, lưu ý lịch).
 library;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,7 @@ import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/supplements_view_model.dart';
+import 'forecast_text.dart';
 import '../../core/push_once.dart';
 
 class SupplementsScreen extends StatefulWidget {
@@ -41,6 +43,9 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
 
   static double _stockBarRatio(ProductSummary s) {
     if (s.validRemaining <= 0) return 0;
+    // Lịch kết thúc trước khi hết hàng, hoặc đủ hơn 2 năm: thanh đầy.
+    final kind = s.forecast?.kind;
+    if (kind == StockForecastKind.wholeSchedule || kind == StockForecastKind.beyondHorizon) return 1;
     if (s.estimatedDaysLeft != null) {
       return (s.estimatedDaysLeft! / 30.0).clamp(0.06, 1.0);
     }
@@ -74,6 +79,21 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
       padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance),
       children: [
         Gutter(child: _TodayDosesCard(vm)),
+        if (vm.unmarkedCount > 0)
+          Gutter(
+            top: AppSpacing.sm,
+            child: Card.outlined(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: const Icon(Symbols.pending),
+                title: Text(l10n.unmarkedCount(vm.unmarkedCount)),
+                subtitle: Text(l10n.unmarkedWindow),
+                trailing: const Icon(Symbols.chevron_right),
+                onTap: () => context.pushOnce<void>(AppRoutes.unmarkedDoses),
+              ),
+            ),
+          ),
         SectionHeader(l10n.supplementsStock),
         for (final s in items)
           _ProductRow(
@@ -205,6 +225,13 @@ class _ProductRow extends StatelessWidget {
               borderRadius: AppRadius.pillRadius,
             ),
           ),
+          if (s.forecast case final forecast?) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              forecastShort(l10n, forecast, clock.now()),
+              style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+            ),
+          ],
           if (tags.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: tags),
