@@ -11,7 +11,7 @@ data class ReminderLogJob(
 )
 
 /** Việc cần làm với thông báo của giờ nhắc khi có kết quả ghi. */
-enum class LogNotice { CLOSE, NOT_LOGGED, EXPIRED_BOX, KEEP }
+enum class LogNotice { CLOSE, CONFIRM, NOT_LOGGED, EXPIRED_BOX, KEEP }
 
 /**
  * Hàng chờ các lần bấm "Đã uống" (thuần Kotlin, test JVM). Mỗi yêu cầu được lấy một lần; quá hạn trước khi lấy thì bỏ
@@ -51,13 +51,18 @@ class ReminderLogQueue {
         return job
     }
 
-    /** Kết quả của yêu cầu: yêu cầu và việc cần làm với thông báo; null nếu không còn yêu cầu đó. */
-    fun complete(id: Long, result: PbReminderLogResult): Pair<ReminderLogJob, LogNotice>? {
+    /**
+     * Kết quả của yêu cầu: yêu cầu và việc cần làm với thông báo; null nếu không còn yêu cầu đó. [confirmCount]: số
+     * lần vừa ghi cần báo "Đã ghi".
+     */
+    fun complete(id: Long, result: PbReminderLogResult, confirmCount: Int): Pair<ReminderLogJob, LogNotice>? {
         val job = jobs.remove(id) ?: return null
         waiting.remove(id)
         val late = expired.remove(id)
         val notice = when (result) {
-            PbReminderLogResult.LOGGED, PbReminderLogResult.NOTHING_TO_LOG -> LogNotice.CLOSE
+            // Đã ghi thì báo (kể cả muộn, thay cho "Chưa ghi được"); không có gì cần báo thì chỉ đóng.
+            PbReminderLogResult.LOGGED -> if (confirmCount > 0) LogNotice.CONFIRM else LogNotice.CLOSE
+            PbReminderLogResult.NOTHING_TO_LOG -> LogNotice.CLOSE
             PbReminderLogResult.NEEDS_EXPIRED_CHOICE -> LogNotice.EXPIRED_BOX
             // Quá hạn thì đã báo chưa ghi được rồi, không báo lần nữa.
             PbReminderLogResult.FAILED -> if (late) LogNotice.KEEP else LogNotice.NOT_LOGGED

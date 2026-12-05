@@ -522,7 +522,8 @@ class ReminderHostApi {
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
-  Future<void> showUlAlertNotice() async {
+  /// Thông báo chung "Có thông tin mới cần xem"; [doseLogged]: vừa ghi từ nút "Đã uống", thêm dòng báo đã ghi.
+  Future<void> showUlAlertNotice(bool doseLogged) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.wholewell.ReminderHostApi.showUlAlertNotice$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -530,7 +531,7 @@ class ReminderHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[doseLogged]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
@@ -573,8 +574,9 @@ class ReminderHostApi {
     return pigeonVar_replyValue as PbReminderLogRequest?;
   }
 
-  /// Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo.
-  Future<void> completeLogRequest(int requestId, PbReminderLogResult result) async {
+  /// Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo. [confirmCount]: số lần vừa ghi để báo
+  /// "Đã ghi" trên thông báo của giờ nhắc; 0: không báo.
+  Future<void> completeLogRequest(int requestId, PbReminderLogResult result, int confirmCount) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.wholewell.ReminderHostApi.completeLogRequest$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -582,7 +584,7 @@ class ReminderHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[requestId, result]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[requestId, result, confirmCount]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }

@@ -690,13 +690,13 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Lần uống hôm nay lấy lại dòng thời gian** (chủ dự án thấy bản trước M3 đẹp hơn, 04/12/2026): cột giờ, dấu trạng thái và đường nối, bên phải là dòng danh sách M3 như hiện nay (không khung thẻ, không biểu tượng đầu dòng). M3 không có thành phần này nên tự dựng, không thêm thư viện. Không dùng `IntrinsicHeight` như bản cũ: `ListTile` tính thiếu chiều cao khi tên xuống dòng, là lý do hai khung từng chạm nhau.
     - Test: app 627 đạt, 7 bỏ qua trên máy dev (6 golden chỉ chạy trên Linux, 1 test sinh dữ liệu giả lập), `journal_db` 147, engine 316; `flutter analyze` và `verify_pack.py` sạch. CI của PR #141 đạt.
     - S24: 04/12/2026 đã cài bản prod build từ commit c255e3a, có dòng thời gian (`adb install -r --user 0`, giữ dữ liệu); APK 101.599.692 byte, tệp trên máy trùng sha256 với bản build. Máy ảo Android 11 còn ở commit 0127358 (bản dev, x64): app mở được vào màn Hôm nay.
-101. **Chất chưa biết, màn buổi tập, mức vận động** (nhánh `feat/audit-ux-3-16-17`; mục 3, 16, 17 của [báo cáo rà soát](audit-ux-2026-12-04.md)):
+101. **Chất chưa biết, màn buổi tập, mức vận động** (nhánh `feat/audit-ux-3-16-17`, [PR #155](https://github.com/anhdt9/wholewell-app/pull/155) **đã gộp** 05/12/2026; mục 3, 16, 17 của [báo cáo rà soát](audit-ux-2026-12-04.md)):
     - [Đặc tả](specs/audit-ux-2026-12-04.md) chủ dự án duyệt 04/12/2026 (theo cả ba đề xuất); [thiết kế UX](design/audit-ux-2026-12-04.md) duyệt 05/12/2026. Đã code. Cùng ngày chủ dự án đổi cách hiện hoạt động: danh sách chỉ ghi calo, hoạt động đang chọn ghi calo rồi MET, bỏ chữ Nhẹ/Vừa/Mạnh.
     - **Số chưa nhập (mục 3):** món nhập từ nhãn giữ số 0 đã gõ; số chưa nhập ghi "chưa rõ", không hiện 0. Ngày có món nhãn chưa đủ đạm, béo, carb thì không đánh giá tỷ lệ (engine trả `NotComputed(incompleteMacroData)`) và ghi số món; món thiếu năng lượng thì Hôm nay ghi tổng chưa gồm mấy món. Món từ thư viện coi là đủ số.
     - **Buổi tập (mục 16):** Thêm có nhóm "Gần đây" tối đa 5 và chọn giờ; Sửa là biểu mẫu ngắn, đổi hoạt động qua màn tìm, "Xóa khỏi nhật ký" thấy ngay; không ghi được giờ chưa tới.
     - **Mức vận động (mục 17):** bốn dòng chọn kèm mô tả theo ngưỡng trong gói; gợi ý tính 7 ngày tới hôm nay, chỉ khi ít nhất 4 ngày có ghi và có buổi tập (`minLoggedDays: 4` trong `build_pack.py`; không đổi con số của chuẩn nên giữ phiên bản gói 2026.11.25-2). Không đổi lược đồ CSDL.
     - Ngày 05/12/2026: app 722 test đạt, 7 bỏ qua trên máy dev; engine 396, `journal_db` 157; `flutter analyze`, `verify_pack.py` và định dạng sạch.
-    - S24: 05/12/2026 cài bản prod build từ commit 70b5da0 của nhánh này, trước khi gộp (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. Chưa thử trên máy.
+    - S24: 05/12/2026 cài bản prod build từ commit 70b5da0 của nhánh này, trước khi gộp (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. Sau khi gộp cài lại từ `main` (7eaa19b) lúc 14:58, tệp giống từng byte. Chưa thử tay các màn của mục này trên máy.
 
 102. **Chỉnh giao diện theo góp ý trên máy, sửa màn Ghi nước mở chậm** (04/12/2026; nhánh `fix/can-doi-giao-dien-0412`, [PR #142](https://github.com/anhdt9/wholewell-app/pull/142) **đã gộp**; sửa nhỏ sau khi xem trên máy, không cần đặc tả; mục 101 làm sau, ở nhánh `feat/audit-ux-3-16-17`):
     - **Ghi nước mở chậm:** cùng nguyên nhân với Giờ trong ngày: lượng lần trước đọc muộn nên khung đầu trống, mà hiệu ứng chuyển màn Material 3 chụp khung đó. Nay Hôm nay đọc sẵn (`JournalDayRepository.watchLastWaterMl`), màn có ô nhập ngay khung đầu. Rà các màn khác bằng test tạm: Chi tiết sản phẩm và Quản lý hộp còn vòng tải ở khung đầu, **chưa sửa**.
@@ -787,6 +787,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thẻ vượt giới hạn và dòng thận trọng không tắt được. Không đổi engine, gói dữ liệu, lược đồ CSDL, nhắc giờ.
     - Màn 360 dp, trong 1 giờ trước giờ uống: ✕ ở góc nên "Uống sớm?" xuống dòng dưới.
     - Ngày 05/12/2026: app 698 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chủ dự án đã gộp (PR #154); đã cài lên S24 cùng bản ở mục 113, chủ dự án thử và báo ổn cả.
+115. **Báo đã ghi sau khi bấm "Đã uống" trên thông báo** (chủ dự án bấm trên S24 không thấy phản hồi, duyệt đề xuất 05/12/2026; nhánh `feat/xac-nhan-da-ghi-thong-bao`; ghi vào [đặc tả](specs/notification-log-dose.md) và [thiết kế](design/notification-log-dose.md)):
+    - Lần bấm đó (15:00:45, app đã đóng): nhật ký hệ thống cho thấy đi đúng đường ghi xong, "Đang ghi lần uống…" chỉ tồn tại khoảng 0,1 giây rồi thông báo đóng.
+    - Nay ghi xong thông báo thành "Đã ghi lần uống lúc {giờ}" (từ hai loại: "Đã ghi {n} loại lúc {giờ}"), không kêu, tự mất sau 5 giây, chạm mở "Lần uống hôm nay"; đã đánh dấu từ trước thì chỉ đóng. Có chất mới vượt giới hạn: thông báo "Có thông tin mới cần xem" thêm dòng "Đã ghi lần uống.", không có xác nhận thứ hai. Không đổi lược đồ CSDL; không thêm "Hoàn tác".
+    - Ngày 05/12/2026: app 724 test đạt, 7 bỏ qua; test Kotlin của app 19 đạt; `flutter analyze` và định dạng sạch.
+    - S24: 05/12/2026 15:28 cài bản prod build từ commit 2934630, trước khi gộp (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. Chưa thử bấm nút trên thông báo thật với bản này.
 
 ## Để sau MVP (giai đoạn 2)
 

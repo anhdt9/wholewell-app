@@ -35,6 +35,8 @@ class ReminderScheduler(
         const val KEY_HANDLED = "handled_day"
         const val REQUEST_CODE_PERMISSION = 4201
         const val UL_ALERT_NOTIF_ID = 9001
+        /** Nhóm không có bản tóm tắt, chỉ để thông báo không kêu. */
+        private const val SILENT_GROUP = "wholewell_silent"
 
         const val EXTRA_ACTION_KIND = "wholewell_action_kind"
         const val EXTRA_TIME_OF_DAY = "wholewell_time_of_day"
@@ -188,6 +190,25 @@ class ReminderScheduler(
                 .setContentText(ReminderLogic.TEXT_LOGGING)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(openAppIntent(ctx, tod, ids, day))
+                .build()
+            notificationManager(ctx).notify(notificationIdForTime(tod), notif)
+        }
+
+        /**
+         * Đã ghi [count] lần uống: thay thông báo của giờ nhắc bằng xác nhận không kêu, tự mất; chạm thì mở "Lần uống
+         * hôm nay".
+         */
+        fun showLoggedNotice(ctx: Context, job: ReminderLogJob, count: Int) {
+            ensureChannels(ctx)
+            val tod = job.timeOfDayMinutes
+            val notif = slotNotification(ctx, tod)
+                .setContentTitle(ReminderLogic.formatLoggedTitle(count, job.tappedAtMillis))
+                .setOnlyAlertOnce(true)
+                // Chỉ cho bản tóm tắt của nhóm được kêu: vẫn im lặng khi thông báo "Đang ghi" đã bị gạt đi.
+                .setGroup(SILENT_GROUP)
+                .setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+                .setTimeoutAfter(ReminderLogic.LOGGED_TIMEOUT_MILLIS)
+                .setContentIntent(openAppIntent(ctx, tod, job.scheduleIds, job.day))
                 .build()
             notificationManager(ctx).notify(notificationIdForTime(tod), notif)
         }
@@ -412,7 +433,7 @@ class ReminderScheduler(
 
     override fun cancelWindow(timeOfDayMinutes: Long) = cancelNotice(context, timeOfDayMinutes.toInt())
 
-    override fun showUlAlertNotice() {
+    override fun showUlAlertNotice(doseLogged: Boolean) {
         ensureChannels(context)
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -427,6 +448,7 @@ class ReminderScheduler(
         val notif = Notification.Builder(context, NOTIF_ALERT_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_wholewell)
             .setContentTitle(ReminderLogic.TEXT_UL_NOTICE)
+            .apply { if (doseLogged) setContentText(ReminderLogic.TEXT_DOSE_LOGGED) }
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setContentIntent(pi)
@@ -451,8 +473,8 @@ class ReminderScheduler(
         )
     }
 
-    override fun completeLogRequest(requestId: Long, result: PbReminderLogResult) =
-        ReminderLogRunner.complete(context, requestId, result)
+    override fun completeLogRequest(requestId: Long, result: PbReminderLogResult, confirmCount: Long) =
+        ReminderLogRunner.complete(context, requestId, result, confirmCount.toInt())
 
     override suspend fun waitForBackgroundLog() = ReminderLogRunner.waitForBackground()
 

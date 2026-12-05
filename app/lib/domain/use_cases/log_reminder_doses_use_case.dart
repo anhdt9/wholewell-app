@@ -28,6 +28,13 @@ List<Schedule> pendingReminderSchedules(ScheduleDay data, {required int timeOfDa
   ];
 }
 
+/// Kết quả một yêu cầu ghi. `confirmCount`: số lần vừa ghi cần báo "Đã ghi" trên thông báo của giờ nhắc; 0 khi không
+/// ghi gì, hoặc thông báo cảnh báo đã báo việc ghi.
+typedef ReminderLogOutcome = ({ReminderLogResult result, int confirmCount});
+
+/// Chưa ghi được lần uống nào.
+const ReminderLogOutcome reminderLogFailed = (result: ReminderLogResult.failed, confirmCount: 0);
+
 class LogReminderDosesUseCase {
   LogReminderDosesUseCase({
     required ScheduleRepository schedules,
@@ -45,21 +52,21 @@ class LogReminderDosesUseCase {
   final DateTime Function() _now;
 
   /// Ghi mọi lần chưa đánh dấu của thông báo trong một giao dịch, giờ uống là lúc bấm. Không ném lỗi: lỗi nào cũng
-  /// thành [ReminderLogResult.failed] để phần Android báo người dùng.
-  Future<ReminderLogResult> log(ReminderLogRequest request) async {
+  /// thành [reminderLogFailed] để phần Android báo người dùng.
+  Future<ReminderLogOutcome> log(ReminderLogRequest request) async {
     try {
       return await _log(request);
     } on Object {
-      return ReminderLogResult.failed;
+      return reminderLogFailed;
     }
   }
 
-  Future<ReminderLogResult> _log(ReminderLogRequest r) async {
+  Future<ReminderLogOutcome> _log(ReminderLogRequest r) async {
     final data = await _schedules.readDay(r.day);
     final pending = pendingReminderSchedules(data, timeOfDay: r.timeOfDayMinutes, scheduleIds: r.scheduleIds);
-    if (pending.isEmpty) return ReminderLogResult.nothingToLog;
+    if (pending.isEmpty) return (result: ReminderLogResult.nothingToLog, confirmCount: 0);
     // Quá hạn thì phần Android đã báo "Chưa ghi được": không ghi nữa.
-    if (_now().isAfter(r.deadline)) return ReminderLogResult.failed;
+    if (_now().isAfter(r.deadline)) return reminderLogFailed;
     final result = await _doses.recordScheduledDoses(
       items: [for (final s in pending) (schedule: s, day: r.day)],
       at: r.tappedAt,
@@ -68,23 +75,25 @@ class LogReminderDosesUseCase {
     );
     switch (result) {
       case Ok(value: DoseLogged(:final feedback)) when !feedback.failed:
-        await _afterLogged(newUlFlags: feedback.newUlFlags.isNotEmpty);
-        return ReminderLogResult.logged;
+        final alerted = await _afterLogged(newUlFlags: feedback.newUlFlags.isNotEmpty);
+        return (result: ReminderLogResult.logged, confirmCount: alerted ? 0 : pending.length);
       case Ok(value: DoseNeedsExpiredChoice()):
-        return ReminderLogResult.needsExpiredChoice;
+        return (result: ReminderLogResult.needsExpiredChoice, confirmCount: 0);
       case Ok() || Err():
-        return ReminderLogResult.failed;
+        return reminderLogFailed;
     }
   }
 
   /// Báo cảnh báo mới (nếu có) và các lịch đã đánh dấu hôm nay để chuông bỏ qua. Lần uống đã ghi: lỗi ở đây không đổi
-  /// kết quả.
-  Future<void> _afterLogged({required bool newUlFlags}) async {
+  /// kết quả. true: đã gửi thông báo cảnh báo (kèm dòng báo đã ghi).
+  Future<bool> _afterLogged({required bool newUlFlags}) async {
+    var alerted = false;
     if (newUlFlags) {
       try {
-        await _notifications.showUlAlertNotice();
+        await _notifications.showUlAlertNotice(doseLogged: true);
+        alerted = true;
       } on Object {
-        // Cảnh báo vẫn hiện ở màn Hôm nay khi mở app.
+        // Cảnh báo vẫn hiện ở màn Hôm nay khi mở app; việc ghi vẫn được xác nhận trên thông báo nhắc.
       }
     }
     try {
@@ -94,5 +103,6 @@ class LogReminderDosesUseCase {
     } on Object {
       // Chuông còn lại của hôm nay có thể nhắc lại lần đã ghi; bấm vào thì không ghi thêm.
     }
+    return alerted;
   }
 }

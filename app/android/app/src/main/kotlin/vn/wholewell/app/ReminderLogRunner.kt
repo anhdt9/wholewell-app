@@ -52,11 +52,12 @@ object ReminderLogRunner {
 
     fun take(): ReminderLogJob? = queue.take()
 
-    fun complete(context: Context, id: Long, result: PbReminderLogResult) {
-        val (job, notice) = queue.complete(id, result) ?: return
+    fun complete(context: Context, id: Long, result: PbReminderLogResult, confirmCount: Int) {
+        val (job, notice) = queue.complete(id, result, confirmCount) ?: return
         val ctx = context.applicationContext
         when (notice) {
             LogNotice.CLOSE -> ReminderScheduler.cancelNotice(ctx, job.timeOfDayMinutes)
+            LogNotice.CONFIRM -> ReminderScheduler.showLoggedNotice(ctx, job, confirmCount)
             LogNotice.NOT_LOGGED -> ReminderScheduler.showNotLoggedNotice(ctx, job, expiredBox = false)
             LogNotice.EXPIRED_BOX -> ReminderScheduler.showNotLoggedNotice(ctx, job, expiredBox = true)
             LogNotice.KEEP -> Unit

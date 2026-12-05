@@ -5,7 +5,7 @@ Thiết kế UX: [docs/design/notification-log-dose.md](../design/notification-l
 Thứ tự MVP: mục 104 trong [docs/status.md](../status.md)
 
 ## Mục tiêu
-Chạm "Đã uống" trên thông báo nhắc giờ thì lần uống được ghi ngay như "Ghi đã chọn", thông báo tự đóng, app không mở lên (chủ dự án yêu cầu 04/12/2026).
+Chạm "Đã uống" trên thông báo nhắc giờ thì lần uống được ghi ngay như "Ghi đã chọn", thông báo báo đã ghi rồi tự mất, app không mở lên (chủ dự án yêu cầu 04/12/2026; thêm xác nhận 05/12/2026).
 
 ## Người dùng và tình huống
 - Đang làm việc khác, thấy thông báo ở thanh thông báo hay màn hình khóa, chạm "Đã uống" một lần là xong.
@@ -30,7 +30,7 @@ Không có số liệu hay quy tắc mới.
   - App đang có giao diện (đang mở hoặc ở nền): gửi lệnh sang app qua Pigeon, ghi bằng repository đang chạy nên màn đang mở tự cập nhật.
   - App đã tắt: Android mở một Flutter engine không giao diện, chạy điểm vào Dart riêng: mở CSDL, ghi, trả kết quả, đóng engine. Đây là phần "chạy nền" mà AGENTS.md đang để giai đoạn sau; ghi quyết định thành một ADR.
 - **Use case mới** `LogReminderDosesUseCase`: lấy các lần chưa đánh dấu của các lịch trên thông báo, đúng ngày của lần nhắc (bảng "Đến giờ uống" và use case dùng chung phần này), ghi cả nhóm trong một giao dịch với giờ là lúc bấm (`recordScheduledDoses`, chưa chọn cách trừ hộp hết hạn). Kết quả: đã ghi (kèm có chất mới vượt giới hạn hay không), không còn gì để ghi, cần chọn cách trừ kho, hoặc lỗi.
-- **Sau khi ghi:** đóng thông báo nhắc, báo phần Android các lịch đã đánh dấu hôm nay. Có chất mới vượt giới hạn an toàn thì gửi thông báo chung "Có thông tin mới cần xem" như hiện nay (chữ theo thiết kế UX). Không có bảng phản hồi nên chất đó vẫn là chưa đọc: thẻ và huy hiệu chuông ở Hôm nay còn, theo [alerts-improve-1](alerts-improve-1.md) mục D (làm rõ 05/12/2026 khi thử trên S24).
+- **Sau khi ghi:** thông báo nhắc đổi thành xác nhận "Đã ghi lần uống lúc {giờ uống}" (từ hai loại: "Đã ghi {n} loại lúc {giờ uống}", {n} là số lần vừa ghi), không kêu, không nêu tên, tự mất sau 5 giây, chạm thì mở "Lần uống hôm nay". Báo phần Android các lịch đã đánh dấu hôm nay. Có chất mới vượt giới hạn an toàn thì gửi thông báo chung "Có thông tin mới cần xem" như hiện nay, thêm dòng "Đã ghi lần uống." khi ghi từ nút này, và đóng thông báo nhắc thay vì xác nhận riêng; không gửi được thông báo đó thì vẫn hiện xác nhận. Không có bảng phản hồi nên chất đó vẫn là chưa đọc: thẻ và huy hiệu chuông ở Hôm nay còn, theo [alerts-improve-1](alerts-improve-1.md) mục D (làm rõ 05/12/2026 khi thử trên S24).
 - **Lỗi và biên:**
   - Có sản phẩm chỉ còn hộp hết hạn: không ghi gì (cả nhóm); thay thông báo nhắc bằng thông báo mời mở app, chạm thì mở bảng "Đến giờ uống" và hỏi trừ hộp như hiện nay.
   - Không mở được CSDL, bộ nhớ đầy, ghi lỗi, hoặc quá 8 giây (Android giới hạn thời gian xử lý nền): thay bằng thông báo "Chưa ghi được lần uống. Chạm để ghi trong app." Không bao giờ đóng thông báo mà vừa không ghi vừa không báo.
@@ -46,6 +46,8 @@ Không có số liệu hay quy tắc mới.
 - [ ] Thông báo 23:00, bấm lúc 00:30: ghi vào lần của hôm qua (cả qua bảng "Đến giờ uống"); lần tối nay vẫn được nhắc.
 - [ ] Chỉ còn hộp hết hạn: CSDL không đổi, có thông báo mời mở app, mở thì hỏi trừ hộp.
 - [ ] Lần ghi làm vượt giới hạn an toàn: có thông báo chung "Có thông tin mới cần xem", chất đó chưa bị tính là đã đọc.
+- [ ] Ghi xong: thông báo nhắc thành "Đã ghi lần uống lúc {giờ}" hoặc "Đã ghi {n} loại lúc {giờ}", không kêu, tự mất sau 5 giây; đã đánh dấu từ trước thì chỉ đóng.
+- [ ] Ghi từ nút này mà có chất mới vượt giới hạn: thông báo chung có dòng "Đã ghi lần uống.", không có xác nhận thứ hai.
 - [ ] Ghi lỗi hoặc quá hạn: CSDL không đổi, có thông báo "Chưa ghi được".
 - [ ] App đang ở nền: ghi trong app, mở lại thấy ngay lần đã uống.
 - [ ] Máy đang khóa (Android 12 trở lên): phải mở khóa rồi mới ghi.
@@ -56,6 +58,6 @@ Không có số liệu hay quy tắc mới.
 
 ## Câu hỏi đã chốt (chủ dự án duyệt cả 4 đề xuất, 04/12/2026)
 1. Giờ nhắc có từ hai loại: "Đã uống cả {n}" ghi hết; muốn bớt loại thì chạm "Mở app".
-2. Ghi xong không hiện thông báo xác nhận hay "Hoàn tác"; bấm nhầm thì vuốt xóa trong Nhật ký (kho được trả lại).
+2. Ghi xong không hiện thông báo xác nhận hay "Hoàn tác"; bấm nhầm thì vuốt xóa trong Nhật ký (kho được trả lại). **Đổi 05/12/2026:** chủ dự án bấm "Đã uống" trên S24 mà không thấy phản hồi nào, duyệt đề xuất thêm xác nhận tự mất sau 5 giây; vẫn không có "Hoàn tác" trên thông báo.
 3. Android 9 tới 11 giữ cách mở app.
 4. Đưa chạy nền vào MVP, riêng cho việc này.

@@ -532,13 +532,17 @@ interface ReminderHostApi {
    * các lịch này.
    */
   fun markHandled(day: String, scheduleIds: List<Long>)
-  fun showUlAlertNotice()
+  /** Thông báo chung "Có thông tin mới cần xem"; [doseLogged]: vừa ghi từ nút "Đã uống", thêm dòng báo đã ghi. */
+  fun showUlAlertNotice(doseLogged: Boolean)
   /** Thao tác từ thông báo lúc khởi động nguội (null nếu không có). */
   fun takePendingAction(): PbNotificationAction?
   /** Lấy yêu cầu ghi kế tiếp từ nút "Đã uống"; null khi hết. */
   fun takeLogRequest(): PbReminderLogRequest?
-  /** Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo. */
-  fun completeLogRequest(requestId: Long, result: PbReminderLogResult)
+  /**
+   * Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo. [confirmCount]: số lần vừa ghi để báo
+   * "Đã ghi" trên thông báo của giờ nhắc; 0: không báo.
+   */
+  fun completeLogRequest(requestId: Long, result: PbReminderLogResult, confirmCount: Long)
   /** Chờ phần ghi nền (chạy khi app đã đóng) xong; trả ngay khi không có. */
   suspend fun waitForBackgroundLog()
   /** Phần ghi nền gọi khi hết việc, sau khi đã đóng CSDL. true: vừa có thêm yêu cầu, làm tiếp. */
@@ -690,9 +694,11 @@ interface ReminderHostApi {
       run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderHostApi.showUlAlertNotice$separatedMessageChannelSuffix", codec)
         if (api != null) {
-          channel.setMessageHandler { _, reply ->
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val doseLoggedArg = args[0] as Boolean
             val wrapped: List<Any?> = try {
-              api.showUlAlertNotice()
+              api.showUlAlertNotice(doseLoggedArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
@@ -740,8 +746,9 @@ interface ReminderHostApi {
             val args = message as List<Any?>
             val requestIdArg = args[0] as Long
             val resultArg = args[1] as PbReminderLogResult
+            val confirmCountArg = args[2] as Long
             val wrapped: List<Any?> = try {
-              api.completeLogRequest(requestIdArg, resultArg)
+              api.completeLogRequest(requestIdArg, resultArg, confirmCountArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)

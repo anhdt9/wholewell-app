@@ -25,19 +25,22 @@ class ReminderLogQueueTest {
 
     @Test
     fun ketQuaTrongHan() {
-        val cases = mapOf(
-            PbReminderLogResult.LOGGED to LogNotice.CLOSE,
-            PbReminderLogResult.NOTHING_TO_LOG to LogNotice.CLOSE,
-            PbReminderLogResult.NEEDS_EXPIRED_CHOICE to LogNotice.EXPIRED_BOX,
-            PbReminderLogResult.FAILED to LogNotice.NOT_LOGGED,
+        // Kết quả, số lần vừa ghi cần báo, việc làm với thông báo.
+        val cases = listOf(
+            Triple(PbReminderLogResult.LOGGED, 2, LogNotice.CONFIRM),
+            // Thông báo cảnh báo đã báo việc ghi: chỉ đóng thông báo nhắc.
+            Triple(PbReminderLogResult.LOGGED, 0, LogNotice.CLOSE),
+            Triple(PbReminderLogResult.NOTHING_TO_LOG, 0, LogNotice.CLOSE),
+            Triple(PbReminderLogResult.NEEDS_EXPIRED_CHOICE, 0, LogNotice.EXPIRED_BOX),
+            Triple(PbReminderLogResult.FAILED, 0, LogNotice.NOT_LOGGED),
         )
-        for ((result, notice) in cases) {
+        for ((result, count, notice) in cases) {
             val job = add()
             queue.take()
-            assertEquals(job to notice, queue.complete(job.id, result))
+            assertEquals(job to notice, queue.complete(job.id, result, count))
             // Đã có kết quả: hết hạn không báo gì thêm, kết quả lặp bị bỏ.
             assertNull(queue.expire(job.id))
-            assertNull(queue.complete(job.id, result))
+            assertNull(queue.complete(job.id, result, count))
         }
     }
 
@@ -48,23 +51,24 @@ class ReminderLogQueueTest {
         assertNull(queue.take())
         assertTrue(queue.waitingIds().isEmpty())
         assertNull(queue.expire(job.id))
-        assertNull(queue.complete(job.id, PbReminderLogResult.LOGGED))
+        assertNull(queue.complete(job.id, PbReminderLogResult.LOGGED, 1))
     }
 
     @Test
     fun quaHanSauKhiLay_ketQuaMuonSuaLaiThongBao() {
-        val cases = mapOf(
-            // Thật ra đã ghi: đóng thông báo "Chưa ghi được".
-            PbReminderLogResult.LOGGED to LogNotice.CLOSE,
-            PbReminderLogResult.NEEDS_EXPIRED_CHOICE to LogNotice.EXPIRED_BOX,
-            PbReminderLogResult.FAILED to LogNotice.KEEP,
+        val cases = listOf(
+            // Thật ra đã ghi: thay thông báo "Chưa ghi được" bằng "Đã ghi", hoặc đóng nếu không có gì cần báo.
+            Triple(PbReminderLogResult.LOGGED, 1, LogNotice.CONFIRM),
+            Triple(PbReminderLogResult.LOGGED, 0, LogNotice.CLOSE),
+            Triple(PbReminderLogResult.NEEDS_EXPIRED_CHOICE, 0, LogNotice.EXPIRED_BOX),
+            Triple(PbReminderLogResult.FAILED, 0, LogNotice.KEEP),
         )
-        for ((result, notice) in cases) {
+        for ((result, count, notice) in cases) {
             val job = add()
             queue.take()
             assertNotNull(queue.expire(job.id))
             assertNull(queue.expire(job.id))
-            assertEquals(job to notice, queue.complete(job.id, result))
+            assertEquals(job to notice, queue.complete(job.id, result, count))
         }
     }
 }
