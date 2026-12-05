@@ -105,6 +105,7 @@ flowchart LR
 ```
 
 - Khi chưa đăng nhập ở màn `Khôi phục từ Google Drive`: hiện nút `[ Đăng nhập Google ]`; đăng nhập xong tự tải `listBackups()`.
+- Đăng nhập lại hay đổi tài khoản thì bỏ danh sách đang có rồi tải lại; tải hỏng thì hiện lỗi và `[ Thử lại ]`, không để bản sao lưu của tài khoản trước (05/12/2026).
 
 ### 4. Hộp thoại Xóa ở Quyền riêng tư & Thẻ nhắc chờ xóa Drive
 

@@ -92,9 +92,15 @@ class FakeBackupRepository extends ChangeNotifier implements BackupRepository {
     return restoreResult;
   }
 
+  /// Tài khoản có sau lần đăng nhập thành công kế tiếp (null: giữ tài khoản đang có).
+  GoogleAuthAccount? accountAfterSignIn;
+
   @override
   Future<Result<DriveSignInResult>> signInDrive({bool switchAccount = false}) async {
     calls.add('signInDrive:$switchAccount');
+    if (signInResult case Ok(value: DriveSignInResult.signedIn) when accountAfterSignIn != null) {
+      driveAccount = accountAfterSignIn;
+    }
     return signInResult;
   }
 

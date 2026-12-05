@@ -193,4 +193,34 @@ void main() {
     await pumpScreen(tester, RestoreDriveBackupScreen(viewModel: _vm(backup), hasExistingData: false));
     _expectTextButtonIcon('Thử lại', Symbols.refresh);
   });
+
+  testWidgets('Khôi phục từ Drive: đổi tài khoản mà tải hỏng thì bỏ danh sách của tài khoản cũ, "Thử lại" tải lại', (
+    tester,
+  ) async {
+    final backup = FakeBackupRepository()
+      ..driveAccount = const GoogleAuthAccount(id: 'u1', email: 'a@example.com')
+      ..listResult = Result.ok([CloudBackupInfo(id: 'b1', modifiedAt: DateTime(2026, 11, 29, 8, 5), sizeBytes: 2049)]);
+    await pumpScreen(tester, RestoreDriveBackupScreen(viewModel: _vm(backup), hasExistingData: false));
+    expect(find.text('29/11/2026 08:05 (3 KB)'), findsOneWidget);
+
+    backup
+      ..accountAfterSignIn = const GoogleAuthAccount(id: 'u2', email: 'b@example.com')
+      ..listResult = const Result.error(UnknownException('x'));
+    await tester.tap(find.text('Đổi tài khoản'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tài khoản: b@example.com'), findsOneWidget);
+    expect(find.text('29/11/2026 08:05 (3 KB)'), findsNothing);
+    expect(find.byType(TextField), findsNothing, reason: 'ô mã khôi phục đi cùng danh sách');
+    expect(find.text('Chưa kết nối được Google Drive. Kiểm tra mạng và thử lại.'), findsOneWidget);
+
+    // Bấm "Khôi phục" lúc này không khôi phục bản của tài khoản cũ.
+    await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
+    await tester.pumpAndSettle();
+    expect(backup.calls.last, 'listDriveBackups');
+
+    backup.listResult = Result.ok([CloudBackupInfo(id: 'b2', modifiedAt: DateTime(2026, 12, 1, 9), sizeBytes: 1024)]);
+    await tester.tap(find.text('Thử lại'));
+    await tester.pumpAndSettle();
+    expect(find.text('01/12/2026 09:00 (1 KB)'), findsOneWidget);
+  });
 }
