@@ -805,7 +805,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - (c) lưu lịch một sản phẩm hiện "Lịch này vượt giới hạn an toàn" vì lịch của sản phẩm khác: nay chỉ gồm chất mà sản phẩm đang lưu góp vào.
     - Sau ba sửa lỗi: app 743 test đạt, 1 bỏ qua; `flutter analyze` sạch. S24: 05/12/2026 20:43 cài bản prod build từ commit 38a69e1 (`adb install -r --user 0`, giữ dữ liệu, trùng sha256 với bản build). Chưa thử ba sửa này trên máy.
     - Cho đợt 3 (lịch có ngày kết thúc): Chi tiết sản phẩm đang ghi "Còn đến hết hôm nay" cho mọi lịch có ngày kết thúc.
-117. **Hồ sơ nam không hiện khung nhắc mang thai** (sửa nhỏ, chủ dự án yêu cầu 05/12/2026; làm cùng nhánh `feat/lich-dot-0`): khung "Nếu bạn mang thai hoặc cho con bú…" ở Tôi → Hồ sơ chỉ hiện khi giới tính đang chọn là nữ. Câu hỏi mang thai ở bước Điều kiện giữ cho mọi người vì lúc đó chưa hỏi giới tính.
+117. **Hồ sơ nam không hiện khung nhắc mang thai** (sửa nhỏ, chủ dự án yêu cầu 05/12/2026; làm cùng nhánh `feat/lich-dot-0`): khung "Nếu bạn mang thai hoặc cho con bú…" ở Tôi → Hồ sơ chỉ hiện khi giới tính đang chọn là nữ. Câu hỏi mang thai ở bước Điều kiện giữ cho mọi người vì lúc đó chưa hỏi giới tính. App 744 test đạt, 1 bỏ qua; `flutter analyze` sạch. S24: 05/12/2026 21:04 cài bản prod build từ commit d17616b (`adb install -r --user 0`, giữ dữ liệu, trùng sha256 với bản build).
 
 ## Để sau MVP (giai đoạn 2)
 
