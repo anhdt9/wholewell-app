@@ -799,7 +799,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Ngày 05/12/2026: app 739 test đạt, 1 bỏ qua (không chạy golden trên Windows); CSDL 175 test đạt; `flutter analyze` và định dạng sạch.
     - S24: 05/12/2026 18:27 cài bản prod build từ commit 7c11a26, trước khi gộp (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. 19:57 cài lại bản build từ commit 0129932 (mã app không đổi nên tệp giống hệt). Chủ dự án chưa thử.
     - Thử trên máy ảo tạm (Android 11, 360 × 640 dp, bản dev build từ commit 056243e, dữ liệu giả khôi phục từ tệp sao lưu) ngày 05/12/2026: 9 tiêu chí đạt của đợt 0 đều đạt; thông báo nhắc hiện đúng giờ sau khi đã ghi uống thêm gần giờ đó; cỡ chữ 130% (mức lớn nhất máy ảo nhận) và nền tối không vỡ bố cục. Chưa thử trên máy: dòng "Lần {giờ} hôm trước theo lịch". Cỡ chữ 200% kiểm bằng `ui_m3_layout_test`, nay gồm cả thẻ, màn "Chưa đánh dấu" và màn ghi bù.
-    - Thấy khi thử, đã có từ trước đợt 0, chờ chủ dự án quyết: (a) xem ngày cũ ở Hôm nay hay Nhật ký rồi sang tab Bổ sung, "Ghi lần uống" ở Chi tiết sản phẩm ghi vào ngày cũ đó mà màn không hiện ngày; (b) Nhật ký ghi số khẩu phần là "lần" (uống 1 viên của sản phẩm 2 viên mỗi khẩu phần hiện "0,5 lần"); (c) lưu lịch một sản phẩm cũng hiện "Lịch này vượt giới hạn an toàn" khi chỉ lịch của sản phẩm khác vượt.
+    - Ba lỗi có từ trước đợt 0, thấy khi thử, chủ dự án yêu cầu sửa trong PR này (05/12/2026), đã sửa:
+      - (a) xem ngày cũ rồi sang tab Bổ sung, "Ghi lần uống" ghi vào ngày cũ mà màn không hiện ngày: nay sang tab Bổ sung hay Tôi thì về hôm nay ngay, và màn ghi hiện "Ghi cho {thứ ngày}" khi ghi cho ngày khác ([đặc tả](specs/tab-return-today.md));
+      - (b) Nhật ký và Chi tiết chất ghi số khẩu phần là "lần" ("0,5 lần"): nay ghi lượng theo đơn vị của sản phẩm ("1 viên");
+      - (c) lưu lịch một sản phẩm hiện "Lịch này vượt giới hạn an toàn" vì lịch của sản phẩm khác: nay chỉ gồm chất mà sản phẩm đang lưu góp vào.
+    - Sau ba sửa lỗi: app 743 test đạt, 1 bỏ qua; `flutter analyze` sạch. Chưa thử ba sửa này trên máy.
     - Cho đợt 3 (lịch có ngày kết thúc): Chi tiết sản phẩm đang ghi "Còn đến hết hôm nay" cho mọi lịch có ngày kết thúc.
 
 ## Để sau MVP (giai đoạn 2)

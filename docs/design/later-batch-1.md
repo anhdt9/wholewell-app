@@ -209,7 +209,7 @@ Nhóm đã mở:
 | Đóng góp, số lần (bổ sung) | {n} lần uống |
 | Đóng góp, số lần (món) | {n} lần ghi |
 | Đóng góp, nhiều dạng | nhiều dạng |
-| Đóng góp, dòng từng lần (bổ sung) | {giờ} · {khẩu phần} lần · {lượng} {đơn vị} |
+| Đóng góp, dòng từng lần (bổ sung) | {giờ} · {lượng uống} {đơn vị sản phẩm} · {lượng} {đơn vị} (đổi 05/12/2026; trước ghi số khẩu phần là "lần") |
 | Đóng góp, dòng từng lần (món) | {giờ} · {lượng món} {đơn vị món} · {lượng} {đơn vị} |
 | Đóng góp, trình đọc màn hình | Chạm để xem từng lần · đã thu gọn · đã mở rộng |
 | Hôm nay, dòng vi chất | Chưa có số liệu từ món ăn |

@@ -122,6 +122,10 @@ flowchart LR
   - Dòng phụ của "Lần uống thêm" là "Lịch {giờ} vẫn chờ và vẫn nhắc" chỉ khi lần đó của hôm nay và chưa tới giờ; còn lại là "Lịch {giờ} vẫn chưa đánh dấu".
   - Khi sửa hoặc ghi bù một ngày cũ, lịch thuộc ngày liền trước ngày đang ghi hiện "Lần {giờ} hôm trước theo lịch" (nếu ngày đó không phải hôm qua).
   - Ô lượng đang trống hoặc sai: dòng dưới ô chỉ còn "Mỗi khẩu phần {n} {đơn vị}".
+- Sửa kèm đợt 0 (05/12/2026, chủ dự án: "sửa cả 3 trong PR này luôn đi"), ba chỗ đã có từ trước, thấy khi thử:
+  - Ghi lần uống mới cho ngày khác hôm nay thì bước chọn sản phẩm và biểu mẫu hiện "Ghi cho {thứ ngày}"; sang tab Bổ sung hay Tôi thì ngày đang xem về hôm nay ([rời tab rồi về hôm nay](tab-return-today.md)).
+  - Nhật ký và Chi tiết chất ghi lượng uống theo đơn vị của sản phẩm thay cho "{khẩu phần} lần": "1 viên · 1 chất", "Sản phẩm B · 1 viên", "07:00 · 1 viên". Sản phẩm không còn trong kho thì "{x} khẩu phần"; ghi một lần (không chọn sản phẩm) thì không có lượng.
+  - Bảng "Lịch này vượt giới hạn an toàn" khi lưu lịch chỉ gồm chất mà sản phẩm đang lưu góp vào ([nhắc giờ](schedule-reminders.md)).
 
 #### Đặt lịch, Sửa lịch
 
@@ -204,7 +208,9 @@ Ngày khác năm hiện đủ "13/12/2027".
 | Nhóm chọn | Tính lần này là |
 | Lựa chọn 1 | Lần {giờ} theo lịch (hoặc "… hôm qua theo lịch", "… hôm trước theo lịch") / Lịch {lượng} {đơn vị} |
 | Lựa chọn 2 | Lần uống thêm / Lịch {giờ} vẫn chờ và vẫn nhắc, hoặc Lịch {giờ} vẫn chưa đánh dấu khi đã qua giờ |
-| Dưới tên sản phẩm khi ghi bù | Ghi cho {thứ ngày} |
+| Bước chọn sản phẩm và dưới tên sản phẩm, khi ghi cho ngày khác hôm nay | Ghi cho {thứ ngày} |
+| Nhật ký, dòng lần uống | {lượng} {đơn vị} · {n} chất (sản phẩm không còn: {x} khẩu phần · {n} chất; ghi một lần: {n} chất) |
+| Chi tiết chất, đóng góp | {tên hoặc giờ} · {lượng} {đơn vị} |
 | Màn mới | Chưa đánh dấu |
 | Đầu màn mới | Lần theo lịch trong 7 ngày trước hôm nay. Chưa đánh dấu thì không trừ kho. |
 | Nút | Bỏ qua · Sửa · Đã uống |

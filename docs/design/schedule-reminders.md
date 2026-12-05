@@ -133,6 +133,7 @@ flowchart LR
 - **Hôm nay đã đánh dấu lịch đang sửa hoặc xóa** (sửa 05/12/2026; trước đây màn không đổi gì nên như chưa có tác dụng): thay đổi áp dụng từ ngày mai. Lưu xong báo `"Lịch mới áp dụng từ ngày mai."`, xóa xong báo `"Lịch kết thúc từ ngày mai."`. Mục Lịch ở Chi tiết sản phẩm ghi lịch cũ `Còn đến hết hôm nay` (không mở sửa được), lịch mới `Từ ngày mai` (sửa, xóa được; xóa là mất ngay, không báo).
 - Cảnh báo vượt giới hạn và lưu ý trước khi lưu xét lịch từ ngày thay đổi bắt đầu; bắt đầu hôm nay thì xét cả ngày mai (các thay đổi đang chờ).
 - **Lưu ý, gợi ý theo lịch** (Đặt/Sửa lịch, Chi tiết sản phẩm, giống bảng chuông): mỗi quy tắc một thẻ, dưới câu là sản phẩm và giờ liên quan, vd. `Canxi Carbonat 600 + Sắt 18 lúc 07:15; Canxi Carbonat 600 + Sắt 18 lúc 19:00` (sửa 05/12/2026: trước đây mỗi giờ một thẻ nên lặp câu).
+- **Bảng cảnh báo lịch chỉ gồm chất của sản phẩm đang lưu** (sửa 05/12/2026): tính trên tổng mọi lịch, nhưng chất vượt mà sản phẩm này không góp vào (đúng phạm vi giới hạn) thì không hiện ở đây; các cảnh báo khác của chất đó giữ nguyên.
 - **Bảng cảnh báo lịch:** nếu chất vượt UL thuộc nhóm tính mọi nguồn (vd. canxi, sắt, kẽm...), hiện thêm câu `"Chưa tính thức ăn; thức ăn sẽ cộng thêm khi bạn ghi nhật ký."` (chất chỉ tính bổ sung như magie thì không hiện câu này). Nếu đang bật chế độ thận trọng, hiện dòng nhắc chế độ thận trọng ngay dưới tiêu đề.
 
 ### 3. Lần uống hôm nay (4 trạng thái tách riêng) & Sheet Xác nhận từ thông báo

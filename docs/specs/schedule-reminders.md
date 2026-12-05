@@ -56,7 +56,7 @@ Tất cả 5 quy tắc lịch lấy từ fact sheet Health Professional của **
   - Nếu nhiều khung chồng nhau, chọn lần có khoảng cách thời gian `|doseAt - scheduledAt|` nhỏ nhất.
   - Khi người dùng sửa giờ hoặc đổi ngày của một lần uống, tính lại liên kết khớp (xóa `Occurrence` cũ nếu rời khung và gắn `Occurrence` mới nếu vào khung chưa đánh dấu).
   - **Từ đợt 0 của [lịch kế hoạch](planner.md) (05/12/2026):** lần uống **tay** trong khung không còn tự gắn với lịch. Người dùng chọn "theo lịch" hay "uống thêm" (chọn sẵn theo lượng: bằng lượng lịch thì theo lịch, khác thì uống thêm); ghi nhanh áp dụng cùng quy tắc chọn sẵn. Sửa lần uống giữ cách đang lưu khi giờ còn trong khung. Hàm khớp khung của engine giữ nguyên, dùng để tìm lần ứng viên.
-- Dùng lại `checkUlSchedule(pack, profile, scheduledDailyItems)` để kiểm tra vượt giới hạn theo lịch trước khi lưu lịch.
+- Dùng lại `checkUlSchedule(pack, profile, scheduledDailyItems)` để kiểm tra vượt giới hạn theo lịch trước khi lưu lịch. Bảng cảnh báo chỉ gồm chất mà lịch của sản phẩm đang lưu góp vào theo đúng phạm vi giới hạn (đổi 05/12/2026: trước đây hiện cả chất vượt chỉ do lịch của sản phẩm khác).
 
 ### 3. CSDL (`packages/journal_db`)
 - Giữ nguyên lược đồ `v2` (`schedules`, `dose_occurrences`, `settings`, `consents` đã có đủ bảng và cột).
