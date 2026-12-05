@@ -50,19 +50,19 @@ void main() {
       expect((today.loaded, today.initialMl, today.viewingToday), (true, 330.0, true));
       expect(today.initialAt, DateTime(2026, 11, 29, 9, 30));
 
-      // Chưa đọc xong: chờ; đọc xong mà chưa ghi lần nào thì 250 ml, và chỉ lấy một lần.
+      // Chưa đọc xong: chờ; đọc xong mà chưa ghi lần nào thì 200 ml, và chỉ lấy một lần.
       final cold = FakeJournalDayRepository()..lastWaterLoading = true;
       final past = _water(cold, day: DateTime(2026, 11, 27));
       expect(past.loaded, isFalse);
       var changes = 0;
       past.addListener(() => changes++);
       cold.finishLastWaterLoading();
-      expect((past.loaded, past.initialMl, past.viewingToday), (true, 250.0, false));
+      expect((past.loaded, past.initialMl, past.viewingToday), (true, 200.0, false));
       expect(past.initialAt, DateTime(2026, 11, 27, 12));
       cold
         ..lastWater = 900
         ..finishLastWaterLoading();
-      expect((past.initialMl, changes), (250.0, 1));
+      expect((past.initialMl, changes), (200.0, 1));
 
       await today.save.execute((ml: 500, at: DateTime(2026, 11, 29, 8)));
       expect((today.save.result! as Ok<int?>).value, 50);
@@ -159,7 +159,7 @@ void main() {
       expect(find.text('Giờ này chưa tới.'), findsNothing);
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
-      expect(repo.writes, ['water:add:250.0@08:00']);
+      expect(repo.writes, ['water:add:200.0@08:00']);
     });
   });
 

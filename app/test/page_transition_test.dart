@@ -67,9 +67,9 @@ void main() {
   // trống tới hết hiệu ứng, tưởng màn mở chậm (chủ dự án báo 04/12/2026).
   testWidgets('chạm thẻ Nước: Ghi nước có ô nhập ngay khung hình đầu, điền lượng lần trước', (tester) async {
     final state = await _pumpHome(tester);
-    await state.journalDayRepository.addWater(clock.now(), 500);
+    await state.journalDayRepository.addWater(clock.now(), 150);
     await tester.pumpAndSettle();
-    final card = find.text('Đã uống 500 ml');
+    final card = find.text('Đã uống 150 ml');
     await tester.ensureVisible(card);
     await tester.pumpAndSettle();
 
@@ -81,7 +81,7 @@ void main() {
     }
     expect(screen, findsOneWidget);
     expect(find.byType(DelayedProgress, skipOffstage: false), findsNothing);
-    final chip = find.widgetWithText(FilterChip, '500 ml', skipOffstage: false);
+    final chip = find.widgetWithText(FilterChip, '150 ml', skipOffstage: false);
     expect(tester.widget<FilterChip>(chip).selected, isTrue);
     await tester.pumpAndSettle();
   });

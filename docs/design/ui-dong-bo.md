@@ -477,12 +477,14 @@ Số cao bất thường: hộp thoại "Kiểm tra lại đơn vị" (bảng H�
 │ ✕  Ghi nước                   Lưu  │
 ├────────────────────────────────────┤
 │ Chọn nhanh                         │
-│ [150 ml] [✓250 ml] [500 ml]        │ FilterChip chọn một
+│ [100 ml] [150 ml] [✓200 ml]        │ FilterChip chọn một
 │ ┌ Số khác                    ml ┐  │ gõ số thì bỏ chọn thẻ
 │ ⏰ Giờ                    20:01  ▸ │
 │ 🗑 Xóa khỏi nhật ký                 │ chỉ khi sửa; dòng màu lỗi
 └────────────────────────────────────┘
 ```
+
+Ba mức theo một lần uống, vừa một hàng cả trên máy hẹp 320 dp; chưa ghi lần nào thì chọn sẵn 200 ml (chủ dự án yêu cầu 05/12/2026; trước là 150/250/500 ml, chọn sẵn 250 ml).
 
 ### Thêm, Sửa buổi tập (K3)
 
