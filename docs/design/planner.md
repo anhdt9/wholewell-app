@@ -475,7 +475,7 @@ Không đổi lược đồ: "tạm dừng" là lịch cũ kết thúc và lịc
 
 ## Đợt 2. Uống một lần trong hôm nay và nhắc
 
-Trạng thái đợt 2: Nháp (chờ chủ dự án duyệt)
+Trạng thái đợt 2: Đã duyệt (chủ dự án 06/12/2026)
 
 Ví dụ trong tài liệu: hôm nay thứ bảy 05/12, bây giờ 19:40; "Sản phẩm A" 1 khẩu phần = 1 viên, lịch hằng ngày 08:00. Không đổi cấu trúc dữ liệu: lịch một lần là lịch hiệu lực đúng một ngày.
 
