@@ -3,10 +3,12 @@ library;
 
 import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart' show doseUnits;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
+import '../../common/amount_field.dart';
 import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart';
 import '../../core/date_time_format.dart';
@@ -24,8 +26,12 @@ class EditScheduleScreen extends StatefulWidget {
 }
 
 class _EditScheduleScreenState extends State<EditScheduleScreen> {
-  late final TextEditingController _servingsCtrl = TextEditingController(text: fmt(_vm.existing?.servings ?? 1.0));
-  bool _servingsInvalid = false;
+  /// Số khẩu phần điền sẵn: của lịch đang sửa, hoặc một khẩu phần.
+  late final double _openServings = _vm.existing?.servings ?? 1.0;
+  late final TextEditingController _amountCtrl = TextEditingController(
+    text: fmt(doseUnits(_openServings, _vm.product.unitsPerServing)),
+  );
+  bool _amountInvalid = false;
   bool _saving = false;
 
   /// Đang xử lý một lần bấm (kể cả lúc bảng cảnh báo mở): bấm thêm không làm gì.
@@ -33,25 +39,27 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
 
   EditScheduleViewModel get _vm => widget.viewModel;
 
-  /// Số khẩu phần lúc mở; đổi số hay tự chọn giờ thì hỏi "Bỏ thay đổi?" khi đóng (đặc tả audit-ux-2026-12, mục B).
-  late final String _initialServings;
+  /// Lượng lúc mở; đổi lượng hay tự chọn giờ thì hỏi "Bỏ thay đổi?" khi đóng (đặc tả audit-ux-2026-12, mục B).
+  late final String _initialAmount;
 
   @override
   void initState() {
     super.initState();
-    _initialServings = _servingsCtrl.text;
+    _initialAmount = _amountCtrl.text;
   }
 
   @override
   void dispose() {
-    _servingsCtrl.dispose();
+    _amountCtrl.dispose();
     super.dispose();
   }
 
+  /// Số khẩu phần ứng với lượng trong ô (theo đơn vị của sản phẩm); ô chưa đổi thì giữ đúng số đang lưu.
   double? get _parsedServings {
-    final v = double.tryParse(_servingsCtrl.text.trim().replaceAll(',', '.'));
+    if (_amountCtrl.text == _initialAmount) return _openServings;
+    final v = double.tryParse(_amountCtrl.text.trim().replaceAll(',', '.'));
     if (v == null || !v.isFinite || v <= 0) return null;
-    return v;
+    return v / _vm.product.unitsPerServing;
   }
 
   Future<void> _pickTime() async {
@@ -90,7 +98,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     if (_submitting) return;
     final servings = _parsedServings;
     if (servings == null) {
-      setState(() => _servingsInvalid = true);
+      setState(() => _amountInvalid = true);
       return;
     }
     _submitting = true;
@@ -173,7 +181,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
       title: vm.isEdit ? l10n.scheduleEditTitle : l10n.scheduleAddTitle,
       onConfirm: _save,
       busy: _saving,
-      hasChanges: () => vm.timeChosen || _servingsCtrl.text != _initialServings,
+      hasChanges: () => vm.timeChosen || _amountCtrl.text != _initialAmount,
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         children: [
@@ -203,16 +211,15 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
           Gutter(
             top: AppSpacing.lg,
             child: TextField(
-              controller: _servingsCtrl,
+              controller: _amountCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              onChanged: (_) => setState(() => _servingsInvalid = false),
-              decoration: InputDecoration(
-                labelText: l10n.scheduleServingsLabel,
-                helperText: l10n.scheduleServingHelper(
-                  fmt(vm.product.unitsPerServing),
-                  l10n.countUnit(vm.product.countUnit),
-                ),
-                errorText: _servingsInvalid ? l10n.scheduleServingsError : null,
+              onChanged: (_) => setState(() => _amountInvalid = false),
+              decoration: amountDecoration(
+                l10n,
+                label: l10n.scheduleAmountLabel,
+                product: vm.product,
+                servings: _parsedServings,
+                errorText: _amountInvalid ? l10n.scheduleAmountError : null,
               ),
             ),
           ),

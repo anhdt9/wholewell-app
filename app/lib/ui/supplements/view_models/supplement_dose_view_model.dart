@@ -1,10 +1,11 @@
 /// ViewModel của màn Ghi bổ sung và Sửa lần uống (PR 6.7d): chọn sản phẩm trong Kho hoặc ghi một lần (nhập từng chất),
-/// giờ uống, số khẩu phần; ghi, sửa, xóa lần uống.
+/// giờ uống, lượng uống theo đơn vị của sản phẩm; ghi, sửa, xóa lần uống. Gần giờ lịch thì chọn tính theo lịch hay
+/// uống thêm (đặc tả planner, đợt 0).
 ///
 /// Sản phẩm đọc từ `SupplementRepository`, ngày ghi (lần mới) từ `ViewedDayRepository`, ghi qua
 /// `SupplementDoseRepository`, xóa và hoàn tác qua `JournalDayRepository`. Builder của route tạo.
 ///
-/// Xem trước giới hạn an toàn (đặc tả alerts-improve-1, mục B): sau mỗi thay đổi (sản phẩm, số khẩu phần, giờ, chất
+/// Xem trước giới hạn an toàn (đặc tả alerts-improve-1, mục B): sau mỗi thay đổi (sản phẩm, lượng uống, giờ, chất
 /// ghi một lần), chờ 300 ms rồi hỏi repository lần uống này có làm vượt giới hạn không; kết quả trong `ulPreview`.
 library;
 
@@ -27,7 +28,7 @@ import '../../../domain/supplement_ingredient_helper.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 
 export '../../../data/repositories/supplement_dose_repository.dart'
-    show DoseLogOutcome, DoseLogged, DoseNeedsExpiredChoice;
+    show DoseLinkCandidate, DoseLogOutcome, DoseLogged, DoseNeedsExpiredChoice, DosePrefill;
 
 /// Dạng vitamin E khi ghi một lần; [unknown] (nhãn không ghi) là mặc định, engine tính giới hạn theo cách thận trọng.
 enum OneOffVitEForm { unknown, natural, synthetic }
@@ -59,7 +60,10 @@ class OneOffLine {
       vitAPreformed == _originalVitAPreformed;
 }
 
-enum DoseInputError { servingsInvalid, noLines }
+enum DoseInputError { amountInvalid, noLines }
+
+/// Ngày của lần theo lịch ứng viên so với ngày của lần uống: cùng ngày, hôm qua (tính theo hôm nay), hay hôm trước đó.
+enum CandidateDay { same, yesterday, dayBefore }
 
 class SupplementDoseViewModel extends ChangeNotifier {
   SupplementDoseViewModel({
@@ -70,26 +74,28 @@ class SupplementDoseViewModel extends ChangeNotifier {
     required this.pack,
     int? initialProductId,
     this.existing,
+    this.prefill,
   }) : _supplements = supplements,
        _doses = doses,
        _journalDay = journalDay,
        _viewedDay = viewedDay {
     final d = existing;
     final at = d?.at ?? clock.now();
-    _initialMinutes = at.hour * 60 + at.minute;
+    _initialMinutes = prefill?.timeOfDay ?? (at.hour * 60 + at.minute);
     _minutes = _initialMinutes;
-    _servingsText = d == null ? '1' : fmt(d.servings);
-    _initialServingsText = _servingsText;
     _oneOff = d != null && d.productId == null;
     if (d != null && d.productId == null) _lines.addAll(_linesFromDose(d));
     _catalog = supplements.watchCatalog(notifyListeners);
-    final pid = d?.productId ?? initialProductId;
-    if (pid != null) _watchProduct(pid);
+    final pid = d != null ? d.productId : (prefill?.productId ?? initialProductId);
     save = Command1(_save);
     quickLog = Command1(_quickLog);
     delete = Command0(() => _journalDay.deleteEntry((kind: JournalEntryKind.dose, id: existing!.id)));
-    if (d == null) _viewedDay.addListener(_schedulePreview);
-    _schedulePreview();
+    if (d == null) _viewedDay.addListener(_onViewedDay);
+    if (pid != null) {
+      _watchProduct(pid);
+    } else {
+      _schedulePreview();
+    }
   }
 
   /// Thời gian chờ sau thay đổi cuối trước khi xem trước giới hạn an toàn.
@@ -104,14 +110,27 @@ class SupplementDoseViewModel extends ChangeNotifier {
   /// Lần uống đang sửa; null khi ghi mới.
   final DoseEntry? existing;
 
+  /// Ghi bù một lần theo lịch chưa đánh dấu: ngày, giờ, lượng điền sẵn.
+  final DosePrefill? prefill;
+
   static const _iuCapable = {'vitD', 'vitA', 'vitE'};
 
   late final CacheHandle<SupplementCatalog> _catalog;
   CacheHandle<ProductDetail?>? _product;
   late final int _initialMinutes;
   late int _minutes;
-  late String _servingsText;
-  late final String _initialServingsText;
+
+  /// Chữ trong ô lượng (theo đơn vị của sản phẩm) và giá trị điền sẵn; rỗng khi chưa đọc xong sản phẩm.
+  String _amountText = '';
+  String _initialAmountText = '';
+  double _initialServings = 1;
+  int? _amountProductId;
+
+  DoseLinkCandidate? _candidate;
+  int _candidateSeq = 0;
+
+  /// Người dùng tự chọn theo lịch (true) hay uống thêm; null khi chưa chọn cho lần ứng viên hiện tại.
+  bool? _linkChoice;
 
   /// Dòng chất của lần đang sửa mà màn không hiện (chất không còn trong gói, dòng không gắn chất): ghi lại nguyên.
   final _keptLines = <IntakeLine>[];
@@ -129,8 +148,8 @@ class SupplementDoseViewModel extends ChangeNotifier {
   /// Đang tính thì giữ kết quả cũ.
   List<UlFlag> get ulPreview => _ulPreview;
 
-  /// Ghi hoặc sửa với số khẩu phần (chữ trong ô) và cách trừ kho khi chỉ còn hộp hết hạn.
-  late final Command1<DoseLogOutcome, ({String servingsText, String name, ExpiredBoxChoice expired})> save;
+  /// Ghi hoặc sửa với lượng uống (chữ trong ô) và cách trừ kho khi chỉ còn hộp hết hạn.
+  late final Command1<DoseLogOutcome, ({String amountText, String name, ExpiredBoxChoice expired})> save;
 
   /// Xóa lần uống đang sửa (xóa ngay, kết quả là mục để Hoàn tác).
   late final Command0<UndoableDelete?> delete;
@@ -211,11 +230,130 @@ class SupplementDoseViewModel extends ChangeNotifier {
     final old = _product;
     _product = _supplements.watchProduct(id, _onProduct);
     old?.cancel();
+    _syncProduct();
   }
 
   void _onProduct() {
+    _syncProduct();
     notifyListeners();
+  }
+
+  /// Đọc được sản phẩm thì điền sẵn lượng (một lần cho mỗi sản phẩm), tìm lại lần theo lịch và xem trước.
+  void _syncProduct() {
+    final p = product;
+    if (p != null && _amountProductId != p.product.id) {
+      _amountProductId = p.product.id;
+      final ex = existing;
+      final pre = prefill;
+      _initialServings = ex != null && ex.productId == p.product.id
+          ? ex.servings
+          : (pre != null && pre.productId == p.product.id ? pre.servings : 1);
+      _initialAmountText = fmt(doseUnits(_initialServings, p.product.unitsPerServing));
+      _amountText = _initialAmountText;
+    }
+    _refreshCandidate();
     _schedulePreview();
+  }
+
+  void _onViewedDay() {
+    _refreshCandidate();
+    _schedulePreview();
+  }
+
+  /// Chữ trong ô lượng uống.
+  String get amountText => _amountText;
+
+  /// Chữ điền sẵn trong ô lượng (để biết người dùng đã sửa chưa).
+  String get initialAmountText => _initialAmountText;
+
+  /// Số khẩu phần ứng với chữ trong ô lượng; null khi ô trống hoặc sai.
+  double? get typedServings {
+    final p = product;
+    return p == null ? null : _productDose(p, _amountText)?.servings;
+  }
+
+  /// Ghi bù: ngày của lần theo lịch khi khác hôm nay (`YYYY-MM-DD`).
+  String? get backfillDay {
+    final day = prefill?.day;
+    return day == null || day == dayKey(clock.now()) ? null : day;
+  }
+
+  /// Lần theo lịch mà lần uống đang nhập có thể tính cho; null thì không hiện nhóm chọn.
+  DoseLinkCandidate? get linkCandidate => product == null ? null : _candidate;
+
+  /// Đang chọn tính theo lịch (chỉ có nghĩa khi [linkCandidate] khác null).
+  bool get countsAsScheduled {
+    final c = linkCandidate;
+    return c != null && _scheduledFor(c);
+  }
+
+  CandidateDay get candidateDay {
+    final c = _candidate;
+    if (c == null || c.day == dayKey(_at)) return CandidateDay.same;
+    final now = clock.now();
+    return c.day == dayKey(DateTime(now.year, now.month, now.day - 1, 12))
+        ? CandidateDay.yesterday
+        : CandidateDay.dayBefore;
+  }
+
+  /// Lần theo lịch ứng viên là của hôm nay và chưa tới giờ (còn được nhắc).
+  bool get candidateWaiting {
+    final c = _candidate;
+    if (c == null) return false;
+    final now = clock.now();
+    return c.day == dayKey(now) && c.timeOfDay > now.hour * 60 + now.minute;
+  }
+
+  void chooseLink({required bool scheduled}) {
+    _linkChoice = scheduled;
+    notifyListeners();
+  }
+
+  /// Đã chọn thì theo lựa chọn; chưa chọn: lần đang tính sẵn cho lịch hoặc lần đang ghi bù thì theo lịch, đang sửa mà
+  /// chưa đổi giờ thì giữ "uống thêm", còn lại theo lượng.
+  bool _scheduledFor(DoseLinkCandidate c) {
+    final chosen = _linkChoice;
+    if (chosen != null) return chosen;
+    if (c.linked) return true;
+    if (isEditing && _minutes == _initialMinutes) return false;
+    final pre = prefill;
+    if (pre != null && pre.scheduleId == c.scheduleId && pre.day == c.day) return true;
+    final servings = typedServings;
+    return servings != null && defaultsToScheduled(servings, c.servings);
+  }
+
+  void _refreshCandidate() => unawaited(_loadCandidate());
+
+  Future<void> _loadCandidate() async {
+    final seq = ++_candidateSeq;
+    final p = product;
+    DoseLinkCandidate? next;
+    if (p != null) {
+      next = switch (await _fetchCandidate(p.product.id, _at)) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
+    }
+    if (_disposed || seq != _candidateSeq) return;
+    if (next == _candidate) return;
+    _adopt(next);
+    notifyListeners();
+  }
+
+  /// Nhận lần ứng viên mới; sang lần theo lịch khác thì bỏ lựa chọn cũ để chọn sẵn lại.
+  void _adopt(DoseLinkCandidate? next) {
+    if (next?.scheduleId != _candidate?.scheduleId || next?.day != _candidate?.day) _linkChoice = null;
+    _candidate = next;
+  }
+
+  Future<Result<DoseLinkCandidate?>> _fetchCandidate(int productId, DateTime at) {
+    final pre = prefill;
+    return _doses.linkCandidate(
+      productId: productId,
+      at: at,
+      editingDoseId: existing?.id,
+      target: pre != null && pre.productId == productId ? (scheduleId: pre.scheduleId, day: pre.day) : null,
+    );
   }
 
   void pickProduct(int productId) {
@@ -237,7 +375,11 @@ class SupplementDoseViewModel extends ChangeNotifier {
     _product = null;
     _oneOff = false;
     _lines.clear();
-    _servingsText = _initialServingsText;
+    _amountText = '';
+    _initialAmountText = '';
+    _amountProductId = null;
+    _candidateSeq++;
+    _adopt(null);
     _minutes = _initialMinutes;
     _ulPreview = const [];
     notifyListeners();
@@ -247,13 +389,15 @@ class SupplementDoseViewModel extends ChangeNotifier {
   void setMinutes(int minutes) {
     _minutes = minutes;
     notifyListeners();
+    _refreshCandidate();
     _schedulePreview();
   }
 
-  /// Chữ trong ô số khẩu phần đổi (để xem trước giới hạn an toàn).
-  void setServingsText(String text) {
-    if (text == _servingsText) return;
-    _servingsText = text;
+  /// Chữ trong ô lượng đổi: dòng quy ra khẩu phần, lựa chọn chọn sẵn và xem trước giới hạn an toàn đổi theo.
+  void setAmountText(String text) {
+    if (text == _amountText) return;
+    _amountText = text;
+    notifyListeners();
     _schedulePreview();
   }
 
@@ -274,19 +418,20 @@ class SupplementDoseViewModel extends ChangeNotifier {
     _previewTimer = Timer(previewDelay, () => unawaited(_runPreview()));
   }
 
-  /// Giờ của lần uống: ngày của lần đang sửa, hoặc ngày đang xem khi ghi mới.
+  /// Giờ của lần uống: ngày của lần đang sửa, của lần theo lịch đang ghi bù, hoặc ngày đang xem khi ghi mới.
   DateTime get _at {
-    final day = existing?.at ?? _viewedDay.day;
+    final pre = prefill;
+    final day = existing?.at ?? (pre == null ? _viewedDay.day : DateTime.parse(pre.day));
     return DateTime(day.year, day.month, day.day, _minutes ~/ 60, _minutes % 60);
   }
 
   /// Giờ chọn chưa tới (sửa mà giữ nguyên giờ đã lưu thì không tính).
   bool get timeNotYet => !(isEditing && _minutes == _initialMinutes) && isFutureEntryTime(_at);
 
-  /// Dòng chất của lần uống theo ô nhập hiện tại; null khi chưa đủ thông tin (chưa chọn sản phẩm, số khẩu phần sai).
-  List<IntakeLine>? _currentLines(String servingsText) {
+  /// Dòng chất của lần uống theo ô nhập hiện tại; null khi chưa đủ thông tin (chưa chọn sản phẩm, lượng sai).
+  List<IntakeLine>? _currentLines(String amountText) {
     final p = product;
-    if (p != null) return _productDose(p, servingsText)?.lines;
+    if (p != null) return _productDose(p, amountText)?.lines;
     if (!_oneOff) return null;
     final lines = _oneOffIntakeLines();
     return lines.isEmpty ? null : lines;
@@ -294,7 +439,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
 
   Future<void> _runPreview() async {
     final seq = ++_previewSeq;
-    final lines = _currentLines(_servingsText);
+    final lines = _currentLines(_amountText);
     List<UlFlag> next;
     if (lines == null) {
       next = const [];
@@ -324,17 +469,21 @@ class SupplementDoseViewModel extends ChangeNotifier {
     return v == null || !v.isFinite || v <= 0 ? null : v;
   }
 
-  /// Khẩu phần và dòng chất của lần uống theo sản phẩm [p]. Sửa mà không đổi sản phẩm và số khẩu phần thì giữ đúng
-  /// khẩu phần và dòng chất đã lưu (ô hiện số làm tròn; thành phần có thể đã sửa sau lần uống), rà soát logic mục 1.
-  ({double servings, List<IntakeLine> lines})? _productDose(ProductDetail p, String servingsText) {
-    final ex = existing;
-    if (ex != null && ex.productId == p.product.id && servingsText.trim() == _initialServingsText) {
-      return (servings: ex.servings, lines: ex.lines);
+  /// Khẩu phần và dòng chất của lần uống theo sản phẩm [p] từ lượng gõ theo đơn vị của sản phẩm. Ô chưa đổi thì giữ
+  /// đúng số khẩu phần điền sẵn (ô hiện số làm tròn); sửa lần uống thì giữ cả dòng chất đã lưu (thành phần có thể đã
+  /// sửa sau lần uống), rà soát logic mục 1.
+  ({double servings, List<IntakeLine> lines})? _productDose(ProductDetail p, String amountText) {
+    final double servings;
+    if (amountText.trim() == _initialAmountText && _amountProductId == p.product.id) {
+      final ex = existing;
+      if (ex != null && ex.productId == p.product.id) return (servings: ex.servings, lines: ex.lines);
+      servings = _initialServings;
+    } else {
+      final amount = _parse(amountText);
+      if (amount == null) return null;
+      servings = amount / p.product.unitsPerServing;
     }
-    final servings = _parse(servingsText);
-    return servings == null
-        ? null
-        : (servings: servings, lines: doseLinesFromIngredients(pack, p.ingredients, servings));
+    return (servings: servings, lines: doseLinesFromIngredients(pack, p.ingredients, servings));
   }
 
   List<OneOffLine> _linesFromDose(DoseEntry d) {
@@ -410,21 +559,34 @@ class SupplementDoseViewModel extends ChangeNotifier {
   }
 
   /// Lỗi ô nhập; null khi lưu được.
-  DoseInputError? validate(String servingsText) {
-    if (product != null) return _parse(servingsText) == null ? DoseInputError.servingsInvalid : null;
+  DoseInputError? validate(String amountText) {
+    if (product != null) return _parse(amountText) == null ? DoseInputError.amountInvalid : null;
     return _oneOffIntakeLines().isEmpty ? DoseInputError.noLines : null;
   }
 
-  Future<Result<DoseLogOutcome>> _save(({String servingsText, String name, ExpiredBoxChoice expired}) input) async {
-    final error = validate(input.servingsText);
+  Future<Result<DoseLogOutcome>> _save(({String amountText, String name, ExpiredBoxChoice expired}) input) async {
+    final error = validate(input.amountText);
     if (error != null) return Result.error(FormatException(error.name));
     if (timeNotYet) return const Result.error(FormatException('timeNotYet'));
+    _amountText = input.amountText;
     final at = _at;
     final p = product;
-    final dose = p == null ? null : _productDose(p, input.servingsText)!;
+    final dose = p == null ? null : _productDose(p, input.amountText)!;
     final servings = dose?.servings ?? 1.0;
     final name = p?.product.name ?? (input.name.trim().isEmpty ? 'Bổ sung' : input.name.trim());
     final lines = dose?.lines ?? _oneOffIntakeLines();
+    // Tìm lại lần theo lịch đúng lúc lưu, để thứ được ghi là thứ đang chọn.
+    var link = const DoseLinkAuto() as DoseLink;
+    if (p != null) {
+      final found = await _fetchCandidate(p.product.id, at);
+      if (found case Ok(:final value)) {
+        _candidateSeq++;
+        _adopt(value);
+        link = value != null && _scheduledFor(value)
+            ? DoseLinkScheduled((scheduleId: value.scheduleId, day: value.day))
+            : const DoseLinkExtra();
+      }
+    }
     final ex = existing;
     if (ex != null) _editSnapshot = await _journalDay.doseSnapshot(ex.id);
     return ex == null
@@ -436,6 +598,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
             lines: lines,
             expiredBoxes: input.expired,
             summaryLabel: name,
+            link: link,
           )
         : _doses.updateDose(
             doseId: ex.id,
@@ -446,6 +609,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
             lines: lines,
             expiredBoxes: input.expired,
             summaryLabel: name,
+            link: link,
           );
   }
 
@@ -468,7 +632,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _previewTimer?.cancel();
-    if (existing == null) _viewedDay.removeListener(_schedulePreview);
+    if (existing == null) _viewedDay.removeListener(_onViewedDay);
     _catalog.cancel();
     _product?.cancel();
     save.dispose();

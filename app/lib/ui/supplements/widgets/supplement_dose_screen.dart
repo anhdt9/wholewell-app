@@ -5,6 +5,7 @@ library;
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
@@ -13,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
+import '../../common/amount_field.dart';
 import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
 import '../../common/food_feedback_sheet.dart';
@@ -33,9 +35,10 @@ class SupplementDoseScreen extends StatefulWidget {
 }
 
 class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
-  late final TextEditingController _servingsCtrl = TextEditingController(
-    text: _vm.existing == null ? '1' : fmt(_vm.existing!.servings),
-  );
+  late final TextEditingController _amountCtrl = TextEditingController(text: _vm.amountText);
+
+  /// Giá trị điền sẵn đã đưa vào ô lượng.
+  late String _filled;
   late final TextEditingController _nameCtrl = TextEditingController(text: _vm.existing?.name ?? '');
 
   /// Mở ở bước chọn sản phẩm: đóng biểu mẫu thì quay lại bước đó.
@@ -45,14 +48,15 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
   late final String _initial;
 
   /// Lỗi chỉ hiện sau khi bấm Lưu; sửa ô thì hết.
-  bool _servingsError = false;
+  bool _amountError = false;
   bool _linesError = false;
 
   SupplementDoseViewModel get _vm => widget.viewModel;
 
   String _snapshot() => [
     _vm.minutes,
-    _servingsCtrl.text,
+    // Lượng điền sẵn khi đọc xong sản phẩm không tính là đã sửa.
+    if (_amountCtrl.text.trim() == _vm.initialAmountText) '' else _amountCtrl.text,
     _nameCtrl.text,
     for (final l in _vm.lines) '${l.nutrientId}:${l.amountText}:${l.iu}:${l.eForm.name}:${l.vitAPreformed}',
   ].join('|');
@@ -61,21 +65,39 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
   void initState() {
     super.initState();
     _fromChooser = _vm.choosing;
+    _filled = _vm.initialAmountText;
     _initial = _snapshot();
+    _vm.addListener(_syncAmount);
+  }
+
+  @override
+  void didUpdateWidget(SupplementDoseScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.viewModel, widget.viewModel)) return;
+    oldWidget.viewModel.removeListener(_syncAmount);
+    _filled = _vm.initialAmountText;
+    _amountCtrl.text = _vm.amountText;
+    _vm.addListener(_syncAmount);
+  }
+
+  void _syncAmount() {
+    if (_vm.initialAmountText == _filled) return;
+    _filled = _vm.initialAmountText;
+    _amountCtrl.text = _vm.amountText;
   }
 
   @override
   void dispose() {
-    _servingsCtrl.dispose();
+    _vm.removeListener(_syncAmount);
+    _amountCtrl.dispose();
     _nameCtrl.dispose();
     super.dispose();
   }
 
   void _backToChooser() {
-    _servingsCtrl.text = '1';
     _nameCtrl.clear();
     setState(() {
-      _servingsError = false;
+      _amountError = false;
       _linesError = false;
     });
     _vm.backToChoosing();
@@ -93,14 +115,14 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
   Future<void> _save({ExpiredBoxChoice expired = ExpiredBoxChoice.ask}) async {
     final vm = _vm;
     if (!vm.loaded || vm.save.running || vm.delete.running) return;
-    final error = vm.validate(_servingsCtrl.text);
+    final error = vm.validate(_amountCtrl.text);
     setState(() {
-      _servingsError = error == DoseInputError.servingsInvalid;
+      _amountError = error == DoseInputError.amountInvalid;
       _linesError = error == DoseInputError.noLines;
     });
     // Lỗi giờ đã hiện dưới ô Giờ: không lưu.
     if (error != null || vm.timeNotYet) return;
-    await vm.save.execute((servingsText: _servingsCtrl.text, name: _nameCtrl.text, expired: expired));
+    await vm.save.execute((amountText: _amountCtrl.text, name: _nameCtrl.text, expired: expired));
     if (!mounted) return;
     final result = vm.save.result;
     if (result == null) return; // đang lưu (bấm hai lần)
@@ -308,6 +330,13 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (product != null) Gutter(child: Text(product.name, style: t.headlineSmall)),
+                  if (vm.backfillDay case final day?)
+                    Gutter(
+                      child: Text(
+                        l10n.doseLoggingDay(dayWithWeekdayInline(l10n, day, clock.now())),
+                        style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                      ),
+                    ),
                   ValueTile(
                     icon: Symbols.schedule,
                     label: l10n.scheduleTime,
@@ -315,27 +344,27 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                     onTap: _pickTime,
                     errorText: vm.timeNotYet ? l10n.entryTimeNotYet : null,
                   ),
-                  if (product != null)
+                  if (product != null) ...[
                     Gutter(
                       top: AppSpacing.sm,
                       child: TextField(
-                        controller: _servingsCtrl,
+                        controller: _amountCtrl,
                         onChanged: (v) {
-                          if (_servingsError) setState(() => _servingsError = false);
-                          vm.setServingsText(v);
+                          if (_amountError) setState(() => _amountError = false);
+                          vm.setAmountText(v);
                         },
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: InputDecoration(
-                          labelText: l10n.doseServingsLabel,
-                          helperText: l10n.scheduleServingHelper(
-                            fmt(product.unitsPerServing),
-                            l10n.countUnit(product.countUnit),
-                          ),
-                          errorText: _servingsError ? l10n.doseServingsInvalid : null,
+                        decoration: amountDecoration(
+                          l10n,
+                          label: l10n.doseAmountLabel,
+                          product: product,
+                          servings: vm.typedServings,
+                          errorText: _amountError ? l10n.doseAmountInvalid : null,
                         ),
                       ),
-                    )
-                  else ...[
+                    ),
+                    if (vm.linkCandidate case final candidate?) _LinkChoice(vm, candidate, product),
+                  ] else ...[
                     Gutter(
                       top: AppSpacing.sm,
                       child: TextField(
@@ -415,6 +444,54 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
           },
         ),
     ];
+  }
+}
+
+/// Gần giờ một lần theo lịch: tính lần này cho lần đó hay là lần uống thêm (đặc tả planner, đợt 0).
+class _LinkChoice extends StatelessWidget {
+  const _LinkChoice(this.vm, this.candidate, this.product);
+
+  final SupplementDoseViewModel vm;
+  final DoseLinkCandidate candidate;
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final time = formatMinutesHhMm(candidate.timeOfDay);
+    final amount = fmt(doseUnits(candidate.servings, product.unitsPerServing));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(l10n.doseLinkTitle),
+        RadioGroup<bool>(
+          groupValue: vm.countsAsScheduled,
+          onChanged: (v) {
+            if (v != null) vm.chooseLink(scheduled: v);
+          },
+          child: Column(
+            children: [
+              RadioListTile<bool>(
+                value: true,
+                title: Text(switch (vm.candidateDay) {
+                  CandidateDay.same => l10n.doseEarlyScheduled(time),
+                  CandidateDay.yesterday => l10n.doseLinkYesterday(time),
+                  CandidateDay.dayBefore => l10n.doseLinkDayBefore(time),
+                }),
+                subtitle: Text(l10n.doseLinkScheduledSub(amount, l10n.countUnit(product.countUnit))),
+              ),
+              RadioListTile<bool>(
+                value: false,
+                title: Text(l10n.doseEarlyExtra),
+                subtitle: Text(
+                  vm.candidateWaiting ? l10n.doseLinkExtraWaiting(time) : l10n.doseLinkExtraUnmarked(time),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 

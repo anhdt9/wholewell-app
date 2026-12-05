@@ -88,13 +88,11 @@ Future<void> _untilLoaded(SupplementDoseViewModel vm) async {
 }
 
 Future<DoseLogOutcome> _save(SupplementDoseViewModel vm, DoseEntry existing, {String? name}) async {
-  await vm.save.execute((
-    servingsText: fmt(existing.servings),
-    name: name ?? existing.name ?? '',
-    expired: ExpiredBoxChoice.ask,
-  ));
+  await vm.save.execute((amountText: vm.amountText, name: name ?? existing.name ?? '', expired: ExpiredBoxChoice.ask));
   final r = vm.save.result!;
   vm.save.clearResult();
+  // Cache đọc lại sau lần ghi xong hẳn trước khi test đóng CSDL.
+  await pumpEventQueue(times: 100);
   return (r as Ok<DoseLogOutcome>).value;
 }
 

@@ -103,10 +103,10 @@ void main() {
         expect(vm.choosing, isFalse);
         expect(vm.product?.product.name, 'Kẽm 15');
         expect(vm.minutes, 9 * 60 + 30);
-        expect(vm.validate('0'), DoseInputError.servingsInvalid);
+        expect(vm.validate('0'), DoseInputError.amountInvalid);
 
         vm.setMinutes(8 * 60);
-        await vm.save.execute((servingsText: '2', name: '', expired: ExpiredBoxChoice.ask));
+        await vm.save.execute((amountText: '2', name: '', expired: ExpiredBoxChoice.ask));
         final call = doses.manual.single;
         expect((call.doseId, call.productId, call.name, call.servings), (null, 4, 'Kẽm 15', 2.0));
         expect(call.at, DateTime(2026, 11, 28, 8));
@@ -129,7 +129,7 @@ void main() {
         ..updateLine(vm.lines.single, (l) => l.amountText = '500');
       expect(vm.validate(''), isNull);
 
-      await vm.save.execute((servingsText: '', name: ' ', expired: ExpiredBoxChoice.ask));
+      await vm.save.execute((amountText: '', name: ' ', expired: ExpiredBoxChoice.ask));
       final call = doses.manual.single;
       expect((call.productId, call.name, call.lines.single.nutrientId), (null, 'Bổ sung', 'vitC'));
     });
@@ -143,7 +143,7 @@ void main() {
     final line = vm.lines.single;
     expect((line.nutrientId, line.amountText, line.iu), ('vitD', '1000', true));
 
-    await vm.save.execute((servingsText: '', name: 'Vitamin D giọt', expired: ExpiredBoxChoice.ask));
+    await vm.save.execute((amountText: '', name: 'Vitamin D giọt', expired: ExpiredBoxChoice.ask));
     expect(doses.manual.single.doseId, 9);
     expect(doses.manual.single.at, DateTime(2026, 11, 27, 21, 15));
 

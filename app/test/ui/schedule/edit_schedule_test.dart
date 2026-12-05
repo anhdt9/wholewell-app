@@ -203,15 +203,7 @@ void main() {
           ),
         ),
         catalog: (
-          products: [
-            summarizeProduct(
-              product: _product,
-              boxes: const [],
-              activeSchedules: const [],
-              recentDoses14Days: const [],
-              now: _now,
-            ),
-          ],
+          products: [summarizeProduct(product: _product, boxes: const [], recentDoses14Days: const [], now: _now)],
           ingredients: const {
             4: [
               ProductIngredient(
@@ -254,7 +246,7 @@ void main() {
     expect(find.text('Lịch kết thúc từ ngày mai.'), findsOneWidget);
   });
 
-  testWidgets('màn: khẩu phần ≤ 0 báo lỗi dưới ô; lưu lỗi mở hộp thoại và ở lại', (tester) async {
+  testWidgets('màn: lượng ≤ 0 báo lỗi dưới ô; lưu lỗi mở hộp thoại và ở lại', (tester) async {
     final (:vm, :schedules) = _make();
     await pumpScreen(tester, EditScheduleScreen(viewModel: vm));
     expect(find.text('Đặt lịch'), findsOneWidget);
@@ -263,7 +255,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '0');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
-    expect(find.text('Số khẩu phần phải lớn hơn 0.'), findsOneWidget);
+    expect(find.text('Lượng phải lớn hơn 0.'), findsOneWidget);
 
     schedules.nextWriteError = const StorageException('lỗi');
     await tester.enterText(find.byType(TextField), '1');

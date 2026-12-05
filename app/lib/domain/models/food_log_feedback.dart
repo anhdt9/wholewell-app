@@ -25,6 +25,15 @@ class ScheduledLoggedSummary extends FeedbackSummary {
   const ScheduledLoggedSummary(this.timeOfDay, {this.outOfStock = false});
 }
 
+/// Ghi nhanh gần giờ lịch: "Đã ghi {name}, tính cho lần {HH:mm}"; [timeOfDay] null: "Đã ghi {name}, uống thêm".
+/// [outOfStock]: thêm "· Kho đã hết".
+class LinkedLoggedSummary extends FeedbackSummary {
+  final String name;
+  final int? timeOfDay;
+  final bool outOfStock;
+  const LinkedLoggedSummary(this.name, this.timeOfDay, {this.outOfStock = false});
+}
+
 /// Ghi cả khung giờ: "Đã ghi {count} lần uống"; [outOfStock]: thêm "· Kho đã hết" (đặc tả audit-ux-2026-12, mục A).
 class ScheduledGroupSummary extends FeedbackSummary {
   final int count;

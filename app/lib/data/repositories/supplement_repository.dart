@@ -45,6 +45,7 @@ abstract interface class SupplementRepository {
     JournalTables.boxes,
     JournalTables.schedules,
     JournalTables.doseEntries,
+    JournalTables.doseOccurrences,
     JournalTables.intakeLines,
     JournalTables.doseBoxDeductions,
   };

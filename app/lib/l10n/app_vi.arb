@@ -1513,10 +1513,6 @@
   "@scheduleEdit": {
     "description": "Bảng cảnh báo lịch: nút."
   },
-  "scheduleServingsError": "Số khẩu phần phải lớn hơn 0.",
-  "@scheduleServingsError": {
-    "description": "Đặt lịch: lỗi."
-  },
   "scheduleEndTitle": "Kết thúc lịch uống lúc {time}?",
   "@scheduleEndTitle": {
     "description": "Đặt lịch: hỏi kết thúc lịch.",
@@ -1537,10 +1533,6 @@
   "scheduleTime": "Giờ uống",
   "@scheduleTime": {
     "description": "Đặt lịch: dòng giờ."
-  },
-  "scheduleServingsLabel": "Số khẩu phần mỗi lần",
-  "@scheduleServingsLabel": {
-    "description": "Đặt lịch: ô khẩu phần."
   },
   "scheduleServingHelper": "1 khẩu phần = {units} {countUnit}",
   "@scheduleServingHelper": {
@@ -2482,10 +2474,6 @@
   "@doseOneOffOption": {
     "description": "Ghi bổ sung: chọn ghi một lần."
   },
-  "doseServingsLabel": "Số khẩu phần",
-  "@doseServingsLabel": {
-    "description": "Ghi lần uống: ô số khẩu phần."
-  },
   "doseEditTitle": "Sửa lần uống",
   "@doseEditTitle": {
     "description": "Sửa lần uống: tiêu đề."
@@ -2521,10 +2509,6 @@
   "doseAddNutrient": "Thêm chất",
   "@doseAddNutrient": {
     "description": "Ghi một lần: nút thêm chất."
-  },
-  "doseServingsInvalid": "Nhập số khẩu phần lớn hơn 0.",
-  "@doseServingsInvalid": {
-    "description": "Ghi bổ sung: lỗi số khẩu phần."
   },
   "doseNoLines": "Nhập ít nhất một chất.",
   "@doseNoLines": {
@@ -4908,5 +4892,178 @@
   "undoFailedSnack": "Chưa hoàn tác được.",
   "@undoFailedSnack": {
     "description": "Hoàn tác xóa hỏng."
+  },
+  "feedbackLoggedLinked": "Đã ghi {name}, tính cho lần {time}",
+  "@feedbackLoggedLinked": {
+    "description": "Ghi nhanh gần giờ lịch, bằng lượng lịch.",
+    "placeholders": {"name": {"type": "String"}, "time": {"type": "String"}}
+  },
+  "feedbackLoggedNearExtra": "Đã ghi {name}, uống thêm",
+  "@feedbackLoggedNearExtra": {
+    "description": "Ghi nhanh gần giờ lịch, khác lượng lịch.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "doseAmountLabel": "Lượng uống",
+  "@doseAmountLabel": {
+    "description": "Ghi lần uống: nhãn ô lượng theo đơn vị của sản phẩm."
+  },
+  "doseAmountInvalid": "Nhập lượng lớn hơn 0.",
+  "@doseAmountInvalid": {
+    "description": "Ghi lần uống: lỗi ô lượng."
+  },
+  "amountServingHelper": "{servings} khẩu phần · mỗi khẩu phần {units} {countUnit}",
+  "@amountServingHelper": {
+    "description": "Dưới ô lượng: quy ra khẩu phần theo số đang gõ.",
+    "placeholders": {"servings": {"type": "String"}, "units": {"type": "String"}, "countUnit": {"type": "String"}}
+  },
+  "perServingHelper": "Mỗi khẩu phần {units} {countUnit}",
+  "@perServingHelper": {
+    "description": "Dưới ô lượng khi ô trống hoặc sai.",
+    "placeholders": {"units": {"type": "String"}, "countUnit": {"type": "String"}}
+  },
+  "scheduleAmountLabel": "Lượng mỗi lần",
+  "@scheduleAmountLabel": {
+    "description": "Đặt lịch: nhãn ô lượng."
+  },
+  "scheduleAmountError": "Lượng phải lớn hơn 0.",
+  "@scheduleAmountError": {
+    "description": "Đặt lịch: lỗi ô lượng."
+  },
+  "doseLinkTitle": "Tính lần này là",
+  "@doseLinkTitle": {
+    "description": "Ghi lần uống gần giờ lịch: tên nhóm lựa chọn."
+  },
+  "doseLinkYesterday": "Lần {time} hôm qua theo lịch",
+  "@doseLinkYesterday": {
+    "description": "Lựa chọn theo lịch khi lịch thuộc hôm trước.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "doseLinkScheduledSub": "Lịch {amount} {unit}",
+  "@doseLinkScheduledSub": {
+    "description": "Dòng phụ của lựa chọn theo lịch.",
+    "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}}
+  },
+  "doseLinkExtraWaiting": "Lịch {time} vẫn chờ và vẫn nhắc",
+  "@doseLinkExtraWaiting": {
+    "description": "Dòng phụ của lựa chọn uống thêm khi lần theo lịch chưa tới giờ.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "doseLinkExtraUnmarked": "Lịch {time} vẫn chưa đánh dấu",
+  "@doseLinkExtraUnmarked": {
+    "description": "Dòng phụ của lựa chọn uống thêm khi lần theo lịch đã qua giờ.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "doseLoggingDay": "Ghi cho {day}",
+  "@doseLoggingDay": {
+    "description": "Ghi bù một lần theo lịch của ngày trước: dòng ngày đang ghi.",
+    "placeholders": {"day": {"type": "String"}}
+  },
+  "weekdayName": "{weekday, select, d1{thứ hai} d2{thứ ba} d3{thứ tư} d4{thứ năm} d5{thứ sáu} d6{thứ bảy} other{chủ nhật}}",
+  "@weekdayName": {
+    "description": "Tên thứ trong tuần; weekday là d1 (thứ hai) tới d7.",
+    "placeholders": {"weekday": {"type": "String"}}
+  },
+  "dayYesterdayWithWeekday": "Hôm qua, {weekday} {date}",
+  "@dayYesterdayWithWeekday": {
+    "description": "Đầu nhóm ngày ở màn Chưa đánh dấu: hôm qua.",
+    "placeholders": {"weekday": {"type": "String"}, "date": {"type": "String"}}
+  },
+  "dayWithWeekday": "{weekday} {date}",
+  "@dayWithWeekday": {
+    "description": "Đầu nhóm ngày ở màn Chưa đánh dấu.",
+    "placeholders": {"weekday": {"type": "String"}, "date": {"type": "String"}}
+  },
+  "unmarkedCount": "{count} lần chưa đánh dấu",
+  "@unmarkedCount": {
+    "description": "Thẻ, dòng mở màn Chưa đánh dấu.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "unmarkedWindow": "Trong 7 ngày trước hôm nay",
+  "@unmarkedWindow": {
+    "description": "Dòng phụ của thẻ chưa đánh dấu."
+  },
+  "unmarkedTitle": "Chưa đánh dấu",
+  "@unmarkedTitle": {
+    "description": "Tiêu đề màn lần theo lịch chưa đánh dấu."
+  },
+  "unmarkedIntro": "Lần theo lịch trong 7 ngày trước hôm nay. Chưa đánh dấu thì không trừ kho.",
+  "@unmarkedIntro": {
+    "description": "Đầu màn Chưa đánh dấu."
+  },
+  "unmarkedEmpty": "Không còn lần nào chưa đánh dấu.",
+  "@unmarkedEmpty": {
+    "description": "Màn Chưa đánh dấu khi trống."
+  },
+  "unmarkedSkipped": "Đã bỏ qua lần {time}",
+  "@unmarkedSkipped": {
+    "description": "Thông báo nhỏ sau khi bỏ qua một lần của ngày trước.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "forecastUntil": "Đủ đến hết {date}",
+  "@forecastUntil": {
+    "description": "Kho: đủ lịch tới hết ngày.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "forecastUntilDetail": "Đủ uống đến hết {date}",
+  "@forecastUntilDetail": {
+    "description": "Chi tiết sản phẩm: đủ lịch tới hết ngày.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "forecastToday": "Đủ đến hết hôm nay",
+  "@forecastToday": {
+    "description": "Kho: chỉ đủ hôm nay."
+  },
+  "forecastTodayDetail": "Đủ uống đến hết hôm nay",
+  "@forecastTodayDetail": {
+    "description": "Chi tiết sản phẩm: chỉ đủ hôm nay."
+  },
+  "forecastLeftOn": "Ngày {date} còn {amount} {unit}",
+  "@forecastLeftOn": {
+    "description": "Chi tiết: ngày đầu tiên không đủ trọn lịch còn lẻ.",
+    "placeholders": {"date": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}
+  },
+  "forecastLeftTomorrow": "Ngày mai còn {amount} {unit}",
+  "@forecastLeftTomorrow": {
+    "description": "Chi tiết: ngày mai không đủ trọn lịch còn lẻ.",
+    "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}}
+  },
+  "forecastShortToday": "Không đủ cho hôm nay",
+  "@forecastShortToday": {
+    "description": "Kho: không đủ cho lần còn lại hôm nay."
+  },
+  "forecastShortTodayDetail": "Không đủ cho lịch hôm nay",
+  "@forecastShortTodayDetail": {
+    "description": "Chi tiết: không đủ cho lần còn lại hôm nay."
+  },
+  "forecastWholeSchedule": "Đủ tới khi hết lịch",
+  "@forecastWholeSchedule": {
+    "description": "Kho: lịch kết thúc trước khi hết hàng."
+  },
+  "forecastWholeScheduleDetail": "Đủ uống tới khi lịch kết thúc",
+  "@forecastWholeScheduleDetail": {
+    "description": "Chi tiết: lịch kết thúc trước khi hết hàng."
+  },
+  "forecastBeyond": "Đủ hơn 2 năm",
+  "@forecastBeyond": {
+    "description": "Kho: đủ hơn 2 năm."
+  },
+  "forecastBeyondDetail": "Đủ uống hơn 2 năm theo lịch",
+  "@forecastBeyondDetail": {
+    "description": "Chi tiết: đủ hơn 2 năm."
+  },
+  "forecastExpiring": "{amount} {unit} sẽ quá hạn trước khi dùng tới",
+  "@forecastExpiring": {
+    "description": "Chi tiết: phần quá hạn trước khi dùng tới.",
+    "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}}
+  },
+  "doseLinkDayBefore": "Lần {time} hôm trước theo lịch",
+  "@doseLinkDayBefore": {
+    "description": "Lựa chọn theo lịch khi lịch thuộc ngày trước của một ngày đã qua.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "unmarkedRow": "{name} · {amount} {unit}",
+  "@unmarkedRow": {
+    "description": "Màn Chưa đánh dấu: tên sản phẩm và lượng của lịch.",
+    "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}
   }
 }

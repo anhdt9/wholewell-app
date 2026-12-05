@@ -43,6 +43,13 @@ String feedbackSummaryText(AppLocalizations l10n, FeedbackSummary s) => switch (
     timeOfDay == null ? l10n.feedbackLoggedExtra : l10n.feedbackLoggedScheduled(formatMinutesHhMm(timeOfDay)),
     outOfStock,
   ),
+  LinkedLoggedSummary(:final name, :final timeOfDay, :final outOfStock) => _withStock(
+    l10n,
+    timeOfDay == null
+        ? l10n.feedbackLoggedNearExtra(name)
+        : l10n.feedbackLoggedLinked(name, formatMinutesHhMm(timeOfDay)),
+    outOfStock,
+  ),
   ScheduledGroupSummary(:final count, :final outOfStock) => _withStock(
     l10n,
     l10n.feedbackLoggedGroup(count),

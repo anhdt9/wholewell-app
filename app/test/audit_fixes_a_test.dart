@@ -401,7 +401,7 @@ void main() {
           ..amountText = '1200'
           ..iu = true;
       });
-      await vm.save.execute((servingsText: '', name: '', expired: ExpiredBoxChoice.ask));
+      await vm.save.execute((amountText: '', name: '', expired: ExpiredBoxChoice.ask));
       final line = doses.manual.single.lines.single;
       expect(line.form, NutrientForm.unknown);
       expect(line.ulAmounts!['vitE'], closeTo(1090.909, 1e-3));

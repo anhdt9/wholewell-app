@@ -7,9 +7,37 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../../domain/models/dose_link.dart';
 import '../services/journal_db_service.dart';
 import 'journal_write.dart';
 import 'table_cache.dart';
+
+export '../../domain/models/dose_link.dart' show UnmarkedDose;
+
+/// Số ngày trước hôm nay còn đánh dấu bù được (quy tắc của app, đặc tả planner đợt 0).
+const unmarkedDays = 7;
+
+/// Lần theo lịch của [unmarkedDays] ngày trước [today] chưa đánh dấu, của sản phẩm chưa ẩn; mới nhất trước.
+Future<List<UnmarkedDose>> loadUnmarkedDoses(JournalRepository journal, String today) async {
+  final t = DateTime.parse(today);
+  final days = [for (var i = 1; i <= unmarkedDays; i++) dayKey(DateTime(t.year, t.month, t.day - i, 12))];
+  final (schedules, products) = await (journal.schedulesFrom(days.last), journal.listProducts()).wait;
+  final active = {for (final p in products) p.product.id};
+  final out = <UnmarkedDose>[];
+  for (final day in days) {
+    final due = [
+      for (final s in schedules)
+        if (active.contains(s.productId) && s.validFrom.compareTo(day) <= 0 && scheduleNotEnded(s, day)) s,
+    ];
+    if (due.isEmpty) continue;
+    final marked = {for (final o in await journal.occurrencesOn(day)) o.scheduleId};
+    out.addAll([
+      for (final s in due.reversed)
+        if (!marked.contains(s.id)) (schedule: s, day: day),
+    ]);
+  }
+  return out;
+}
 
 /// Lịch có hiệu lực trong ngày và trạng thái các lần theo lịch của ngày đó.
 typedef ScheduleDay = ({List<Schedule> schedules, List<Occurrence> occurrences});
@@ -31,6 +59,9 @@ abstract interface class ScheduleRepository {
 
   /// Nghe mọi lịch chưa kết thúc tính tới [day], gồm lịch bắt đầu sau [day] (nhắc giờ ở phần native).
   CacheHandle<List<Schedule>> watchFrom(String day, VoidCallback onChange);
+
+  /// Nghe các lần theo lịch trong [unmarkedDays] ngày trước [today] chưa đánh dấu ([loadUnmarkedDoses]).
+  CacheHandle<List<UnmarkedDose>> watchUnmarked(String today, VoidCallback onChange);
 
   /// Thêm lịch uống có hiệu lực từ [validFrom].
   Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom});
@@ -61,11 +92,18 @@ class CachedScheduleRepository implements ScheduleRepository {
         reads: const {JournalTables.schedules},
         load: (j, day) => j.schedulesFrom(day),
         empty: const [],
+      ),
+      _unmarkedCache = TableCache(
+        db: db,
+        reads: const {JournalTables.schedules, JournalTables.doseOccurrences, JournalTables.products},
+        load: loadUnmarkedDoses,
+        empty: const [],
       );
 
   final JournalDbService _db;
   final TableCache<String, ScheduleDay> _cache;
   final TableCache<String, List<Schedule>> _fromCache;
+  final TableCache<String, List<UnmarkedDose>> _unmarkedCache;
 
   @override
   CacheHandle<ScheduleDay> watchDay(String day, VoidCallback onChange) => _cache.listen(day, onChange);
@@ -75,6 +113,10 @@ class CachedScheduleRepository implements ScheduleRepository {
 
   @override
   CacheHandle<List<Schedule>> watchFrom(String day, VoidCallback onChange) => _fromCache.listen(day, onChange);
+
+  @override
+  CacheHandle<List<UnmarkedDose>> watchUnmarked(String today, VoidCallback onChange) =>
+      _unmarkedCache.listen(today, onChange);
 
   @override
   Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) =>
@@ -100,5 +142,6 @@ class CachedScheduleRepository implements ScheduleRepository {
   Future<void> dispose() async {
     await _cache.dispose();
     await _fromCache.dispose();
+    await _unmarkedCache.dispose();
   }
 }

@@ -2,6 +2,7 @@
 /// uống" ghim đáy.
 library;
 
+import 'package:clock/clock.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import '../../labels.dart';
 import '../../schedule/widgets/edit_schedule_screen.dart';
 import '../view_models/product_detail_view_model.dart';
 import 'confirm_ingredients_screen.dart';
+import 'forecast_text.dart';
 import 'product_info_screen.dart';
 import '../../core/push_once.dart';
 
@@ -155,9 +157,17 @@ class ProductDetailScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Symbols.package_2),
             title: Text(expiry == null ? stock : l10n.stockWithExpiry(stock, fmtExpiryMonth(expiry))),
-            subtitle: summary.expiredRemaining > 0
-                ? Text(l10n.stockExpired(fmt(summary.expiredRemaining), unit))
-                : Text(l10n.stockBoxesHint(detail.boxes.length)),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Số còn đi được bao xa theo lịch (đặc tả planner, đợt 0).
+                if (summary.forecast case final forecast?)
+                  for (final line in forecastLines(l10n, forecast, p.countUnit, clock.now())) Text(line),
+                summary.expiredRemaining > 0
+                    ? Text(l10n.stockExpired(fmt(summary.expiredRemaining), unit))
+                    : Text(l10n.stockBoxesHint(detail.boxes.length)),
+              ],
+            ),
             trailing: const Icon(Symbols.chevron_right),
             onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
           ),
@@ -184,7 +194,11 @@ class ProductDetailScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Symbols.schedule),
               title: Text(
-                l10n.productScheduleLine(fmt(s.servings * p.unitsPerServing), unit, formatMinutesHhMm(s.timeOfDay)),
+                l10n.productScheduleLine(
+                  fmt(doseUnits(s.servings, p.unitsPerServing)),
+                  unit,
+                  formatMinutesHhMm(s.timeOfDay),
+                ),
               ),
               subtitle: switch (state) {
                 ProductScheduleState.current => null,
@@ -194,6 +208,14 @@ class ProductDetailScreen extends StatelessWidget {
               // Lịch đã kết thúc (chỉ còn hôm nay) không sửa được nữa.
               trailing: s.validTo == null ? const Icon(Symbols.chevron_right) : null,
               onTap: s.validTo == null ? () => _openSchedule(context, s) : null,
+            ),
+          if (vm.unmarkedCount > 0)
+            ListTile(
+              leading: const Icon(Symbols.pending),
+              title: Text(l10n.unmarkedCount(vm.unmarkedCount)),
+              subtitle: Text(l10n.unmarkedWindow),
+              trailing: const Icon(Symbols.chevron_right),
+              onTap: () => context.pushOnce<void>(AppRoutes.unmarkedDosesFor(p.id)),
             ),
           ListTile(
             leading: const Icon(Symbols.add),

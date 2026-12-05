@@ -8,12 +8,14 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
 import '../../domain/dose_lines.dart';
+import '../../domain/models/dose_link.dart';
 import '../../domain/models/dose_log_outcome.dart';
 import '../../domain/models/food_log_feedback.dart';
 import '../services/journal_db_service.dart';
 import 'day_journal_data.dart';
 import 'ul_seen_store.dart';
 
+export '../../domain/models/dose_link.dart';
 export '../../domain/models/dose_log_outcome.dart';
 export '../../domain/models/food_log_feedback.dart';
 
@@ -40,8 +42,18 @@ abstract interface class SupplementDoseRepository {
     bool feedbackShown = true,
   });
 
-  /// Ghi lần uống tay: của sản phẩm [productId] (tự gắn với lần theo lịch chưa đánh dấu gần giờ đó) hoặc ghi một lần
-  /// ([productId] null). [summaryLabel]: tên hiện trong phản hồi.
+  /// Lần theo lịch mà một lần uống tay của [productId] lúc [at] có thể tính cho: lần chưa đánh dấu gần nhất cách không
+  /// quá 2 giờ (xét cả ngày trước); null khi không có. [editingDoseId]: lần uống đang sửa, lần nó đang được tính cho
+  /// được ưu tiên khi giờ không đổi hoặc còn trong khung. [target]: lần theo lịch muốn ghi bù, ưu tiên khi trong khung.
+  Future<Result<DoseLinkCandidate?>> linkCandidate({
+    required int productId,
+    required DateTime at,
+    int? editingDoseId,
+    DoseSlot? target,
+  });
+
+  /// Ghi lần uống tay: của sản phẩm [productId] (tính theo [link]) hoặc ghi một lần ([productId] null).
+  /// [summaryLabel]: tên hiện trong phản hồi.
   Future<Result<DoseLogOutcome>> recordDose({
     int? productId,
     String? name,
@@ -50,9 +62,10 @@ abstract interface class SupplementDoseRepository {
     required List<IntakeLine> lines,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
     required String summaryLabel,
+    DoseLink link = const DoseLinkAuto(),
   });
 
-  /// Sửa lần uống [doseId] (giờ, số khẩu phần, dòng chất); gắn lại với lần theo lịch theo giờ mới.
+  /// Sửa lần uống [doseId] (giờ, số khẩu phần, dòng chất); tính lại với lần theo lịch theo [link].
   Future<Result<DoseLogOutcome>> updateDose({
     required int doseId,
     int? productId,
@@ -62,6 +75,7 @@ abstract interface class SupplementDoseRepository {
     required List<IntakeLine> lines,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
     required String summaryLabel,
+    DoseLink link = const DoseLinkAuto(),
   });
 
   /// Xem trước (không ghi gì): cờ vượt giới hạn an toàn trong ngày của [at] nếu thêm lần uống [lines], bỏ lần uống
@@ -70,8 +84,8 @@ abstract interface class SupplementDoseRepository {
   Future<Result<List<UlFlag>>> previewUl({required DateTime at, required List<IntakeLine> lines, int? replacingDoseId});
 }
 
-/// Bản thật (PR 6.9a): ghi qua [JournalDbService]; tự gắn lần uống tay với lần theo lịch chưa đánh dấu trong khung
-/// ±2 giờ (xét cả ngày trước); phản hồi so báo cáo của ngày được ghi trước và sau lần ghi.
+/// Bản thật (PR 6.9a): ghi qua [JournalDbService]; lần uống tay gần giờ lịch (±2 giờ, xét cả ngày trước) tính theo
+/// lịch hay uống thêm theo lựa chọn; phản hồi so báo cáo của ngày được ghi trước và sau lần ghi.
 class JournalSupplementDoseRepository implements SupplementDoseRepository {
   JournalSupplementDoseRepository({required JournalDbService db, required this.pack}) : _db = db;
 
@@ -105,9 +119,9 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
         at: at,
         lines: doseLinesFromIngredients(pack, detail.ingredients, schedule.servings),
         expiredBoxes: expiredBoxes,
-        occurrence: asExtra ? null : OccurrenceRef(schedule.id, scheduleDay),
-        autoMatch: !asExtra,
-        summary: (outOfStock) => ScheduledLoggedSummary(asExtra ? null : schedule.timeOfDay, outOfStock: outOfStock),
+        link: asExtra ? const DoseLinkExtra() : DoseLinkScheduled((scheduleId: schedule.id, day: scheduleDay)),
+        summary: (outOfStock, near, occurrence) =>
+            ScheduledLoggedSummary(asExtra ? null : schedule.timeOfDay, outOfStock: outOfStock),
       ),
     );
   }
@@ -216,7 +230,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       final current = boxes[d.product.id] ??= d.boxes;
       final plan = planStockDeduction(
         boxes: current,
-        need: it.schedule.servings * d.product.unitsPerServing,
+        need: doseUnits(it.schedule.servings, d.product.unitsPerServing),
         at: at,
         choice: ExpiredBoxChoice.ask,
       );
@@ -239,6 +253,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     required List<IntakeLine> lines,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
     required String summaryLabel,
+    DoseLink link = const DoseLinkAuto(),
   }) async => Result.ok(
     await _record(
       productId: productId,
@@ -247,9 +262,10 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       at: at,
       lines: lines,
       expiredBoxes: expiredBoxes,
-      occurrence: null,
-      autoMatch: true,
-      summary: (outOfStock) => LoggedSummary(summaryLabel, outOfStock: outOfStock),
+      link: link,
+      summary: (outOfStock, near, occurrence) => near == null
+          ? LoggedSummary(summaryLabel, outOfStock: outOfStock)
+          : LinkedLoggedSummary(summaryLabel, occurrence == null ? null : near.timeOfDay, outOfStock: outOfStock),
     ),
   );
 
@@ -263,19 +279,29 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     required DateTime at,
     required List<IntakeLine> lines,
     required ExpiredBoxChoice expiredBoxes,
-    required OccurrenceRef? occurrence,
-    required bool autoMatch,
-    required FeedbackSummary Function(bool outOfStock) summary,
+    required DoseLink link,
+    required FeedbackSummary Function(bool outOfStock, DoseLinkCandidate? near, OccurrenceRef? occurrence) summary,
   }) async {
     final j = _db.journal;
     if (j == null) return _failed;
     late final DailyReport? before;
     late final DoseResult res;
+    // [near]: lần theo lịch trong khung khi chưa ai chọn cách tính (ghi nhanh), để phản hồi nói rõ.
+    DoseLinkCandidate? near;
+    OccurrenceRef? occ;
     try {
-      var occ = occurrence;
-      if (occ == null && autoMatch && productId != null) {
-        final match = await _unmarkedWindowMatch(j, productId: productId, at: at);
-        if (match != null) occ = OccurrenceRef(match.scheduleId, match.day);
+      switch (link) {
+        case DoseLinkScheduled(:final slot):
+          occ = OccurrenceRef(slot.scheduleId, slot.day);
+        case DoseLinkExtra():
+          break;
+        case DoseLinkAuto():
+          if (productId != null) {
+            near = await _candidate(j, productId: productId, at: at);
+            if (near != null && defaultsToScheduled(servings, near.servings)) {
+              occ = OccurrenceRef(near.scheduleId, near.day);
+            }
+          }
       }
       before = await readDayReport(j, pack, at);
       res = await j.recordDose(
@@ -304,7 +330,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       doseId: recorded.id,
       shortfall: recorded.shortfall,
       productId: productId,
-      summary: summary,
+      summary: (outOfStock) => summary(outOfStock, near, occ),
       before: before,
       after: await _reportAfterWrite(j, at),
       addedLines: lines,
@@ -324,6 +350,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     required List<IntakeLine> lines,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
     required String summaryLabel,
+    DoseLink link = const DoseLinkAuto(),
   }) async {
     final j = _db.journal;
     if (j == null) return const Result.ok(_failed);
@@ -333,6 +360,10 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       before = await readDayReport(j, pack, at);
       // Sửa và gắn lại lần theo lịch trong một giao dịch: gắn lỗi thì lần sửa cũng quay lui.
       res = await j.transaction(() async {
+        // Tính trước khi sửa: cần giờ và cách tính đang lưu.
+        final linked = productId == null
+            ? null
+            : await _linkForUpdate(j, link, doseId: doseId, productId: productId, at: at, servings: servings);
         final r = await j.updateDose(
           UpdateDoseInput(
             doseId: doseId,
@@ -344,10 +375,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
             expiredBoxes: expiredBoxes,
           ),
         );
-        if (r is DoseRecorded && productId != null) {
-          final match = await _unmarkedWindowMatch(j, productId: productId, at: at, ignoringDoseId: doseId);
-          await j.relinkDoseOccurrence(doseId, match == null ? null : OccurrenceRef(match.scheduleId, match.day));
-        }
+        if (r is DoseRecorded && productId != null) await j.relinkDoseOccurrence(doseId, linked);
         return r;
       });
     } on StorageFullException {
@@ -412,15 +440,79 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     }
   }
 
-  /// Lần theo lịch chưa đánh dấu (của [productId]) gần [at] nhất trong khung giờ, xét cả ngày trước.
-  static Future<ScheduleMatch?> _unmarkedWindowMatch(
+  @override
+  Future<Result<DoseLinkCandidate?>> linkCandidate({
+    required int productId,
+    required DateTime at,
+    int? editingDoseId,
+    DoseSlot? target,
+  }) async {
+    final j = _db.journal;
+    if (j == null) return const Result.ok(null);
+    try {
+      final editing = editingDoseId == null ? null : await j.doseSnapshot(editingDoseId);
+      return Result.ok(await _candidate(j, productId: productId, at: at, editing: editing, target: target));
+    } on Exception catch (e) {
+      return Result.error(e);
+    } on StateError catch (e) {
+      // Kết nối đóng khi truy vấn còn đang chạy (vd. màn vừa đóng cùng lúc xóa dữ liệu).
+      return Result.error(Exception(e.message));
+    }
+  }
+
+  /// Lần theo lịch mà lần uống đang sửa được tính cho sau khi sửa.
+  static Future<OccurrenceRef?> _linkForUpdate(
+    JournalRepository j,
+    DoseLink link, {
+    required int doseId,
+    required int productId,
+    required DateTime at,
+    required double servings,
+  }) async {
+    switch (link) {
+      case DoseLinkScheduled(:final slot):
+        return OccurrenceRef(slot.scheduleId, slot.day);
+      case DoseLinkExtra():
+        return null;
+      case DoseLinkAuto():
+        final editing = await j.doseSnapshot(doseId);
+        final c = await _candidate(j, productId: productId, at: at, editing: editing);
+        if (c == null) return null;
+        // Giữ cách đang lưu: đang theo lịch thì theo lịch; đang uống thêm mà không đổi giờ thì vẫn uống thêm.
+        final keep = c.linked || (editing != null && _sameMinute(editing.entry.at, at));
+        final scheduled = keep ? c.linked : defaultsToScheduled(servings, c.servings);
+        return scheduled ? OccurrenceRef(c.scheduleId, c.day) : null;
+    }
+  }
+
+  static bool _sameMinute(DateTime a, DateTime b) =>
+      dayKey(a) == dayKey(b) && a.toLocal().hour == b.toLocal().hour && a.toLocal().minute == b.toLocal().minute;
+
+  static Future<DoseLinkCandidate?> _candidate(
     JournalRepository j, {
     required int productId,
     required DateTime at,
-    int? ignoringDoseId,
+    DoseSnapshot? editing,
+    DoseSlot? target,
   }) async {
+    DoseLinkCandidate of(Schedule s, String day, {bool linked = false}) =>
+        (scheduleId: s.id, day: day, timeOfDay: s.timeOfDay, servings: s.servings, linked: linked);
+    ScheduleMatch? match(List<(Schedule, String)> items) => matchDoseToScheduleWindow(at, productId, [
+      for (final (s, day) in items)
+        ScheduleCandidate(scheduleId: s.id, productId: s.productId, day: day, timeOfDay: s.timeOfDay),
+    ]);
+
+    final saved = editing?.occurrence;
+    if (saved != null) {
+      final s = (await j.schedulesOn(saved.day))
+          .where((s) => s.id == saved.scheduleId && s.productId == productId)
+          .firstOrNull;
+      if (s != null && (_sameMinute(editing!.entry.at, at) || match([(s, saved.day)]) != null)) {
+        return of(s, saved.day, linked: true);
+      }
+    }
     final day = dayKey(at);
-    final prev = dayKey(at.subtract(const Duration(days: 1)));
+    final prev = dayKey(DateTime(at.year, at.month, at.day - 1, 12));
     final (sToday, sPrev, oToday, oPrev) = await (
       j.schedulesOn(day),
       j.schedulesOn(prev),
@@ -429,18 +521,27 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     ).wait;
     Set<int> marked(List<Occurrence> os) => {
       for (final o in os)
-        if (ignoringDoseId == null || o.doseEntryId != ignoringDoseId) o.scheduleId,
+        if (editing == null || o.doseEntryId != editing.entry.id) o.scheduleId,
     };
     final markedToday = marked(oToday);
     final markedPrev = marked(oPrev);
-    return matchDoseToScheduleWindow(at, productId, [
+    final unmarked = [
       for (final s in sPrev)
-        if (!markedPrev.contains(s.id))
-          ScheduleCandidate(scheduleId: s.id, productId: s.productId, day: prev, timeOfDay: s.timeOfDay),
+        if (s.productId == productId && !markedPrev.contains(s.id)) (s, prev),
       for (final s in sToday)
-        if (!markedToday.contains(s.id))
-          ScheduleCandidate(scheduleId: s.id, productId: s.productId, day: day, timeOfDay: s.timeOfDay),
-    ]);
+        if (s.productId == productId && !markedToday.contains(s.id)) (s, day),
+    ];
+    if (target != null) {
+      final wanted = [
+        for (final (s, d) in unmarked)
+          if (s.id == target.scheduleId && d == target.day) (s, d),
+      ];
+      if (match(wanted) != null) return of(wanted.single.$1, wanted.single.$2);
+    }
+    final best = match(unmarked);
+    if (best == null) return null;
+    final (s, d) = unmarked.firstWhere((u) => u.$1.id == best.scheduleId && u.$2 == best.day);
+    return of(s, d);
   }
 
   FoodLogFeedback _feedback({
