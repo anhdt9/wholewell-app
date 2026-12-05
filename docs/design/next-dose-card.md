@@ -72,6 +72,18 @@ Hàng riêng cho nút chữ bỏ phí nửa thẻ, nên chưa tới giờ và qu
 
 Giờ uống không nằm trọn một dòng, hoặc tên sản phẩm quá hai dòng cạnh nút (chữ lớn, màn hẹp, tên dài): giữ mũi tên ›, nút xuống dưới, thẳng lề chữ. Chạm cả hàng hay nút đều mở "Lần uống hôm nay". Trong khung giờ giữ như trên.
 
+### "Đã uống" chỉ từ đúng giờ uống (chủ dự án duyệt 05/12/2026)
+
+Nút "Đã uống" ở Hôm nay mang nghĩa "đã uống rồi mà quên đánh dấu", nên không mời bấm trước giờ. Với lần uống lúc T:
+
+| Lúc | Thẻ | Nút |
+|---|---|---|
+| Trước T (kể cả trong 2 giờ trước đó) | Một dòng | Uống sớm? |
+| T đến T + 2 giờ | Thẻ nhấn, nút lớn | Đã uống / Đã uống cả {n} |
+| Sau T + 2 giờ | Một dòng | Đánh dấu |
+
+Thẻ tự đổi khi tới giờ. Màn "Lần uống hôm nay" giữ khung ±2 giờ. "Đã uống" vẫn ghi theo giờ bấm.
+
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |

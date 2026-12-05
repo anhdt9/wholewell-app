@@ -139,6 +139,14 @@ class SupplementLabelParser {
     ('iodine', ['iodine', 'iốt', 'iod']),
     ('phosphorus', ['phosphorus', 'phốt pho']),
     ('potassium', ['potassium', 'kali']),
+    // Vi khoáng thêm ngày 05/12/2026 (trước đó thành dòng tự do nên không kiểm giới hạn); đứng sau để tên đã nhận
+    // không đổi.
+    ('manganese', ['manganese', 'mangan']),
+    ('molybdenum', ['molybdenum', 'molybdate', 'molypden', 'molipden']),
+    ('chromium', ['chromium']),
+    ('vanadium', ['vanadium', 'vanadyl', 'vanadi']),
+    ('nickel', ['nickel', 'niken']),
+    ('fluoride', ['fluoride', 'florua']),
     // Chất xơ (đặc tả fiber): dòng tổng và dòng con; [_firstFiberOnly] chỉ giữ dòng đầu.
     ('fiber', ['dietary fiber', 'total fiber', 'soluble fiber', 'fiber', 'fibre', 'chất xơ']),
   ];
@@ -183,6 +191,19 @@ class SupplementLabelParser {
     ('iodine', 'iodine'),
     ('folate', 'folate'),
     ('retinol', 'vitA'),
+  ];
+
+  /// Chỉ cho phép sai một ký tự: hai ký tự thì "Mannanase" (enzym) thành mangan, "Cyrtomium" thành crom.
+  static const _oneEditKeywords = ['manganese', 'molybdenum', 'chromium', 'vanadium'];
+
+  /// Khớp theo biểu thức. "boron" không nằm trong tên hợp chất khác ("Boronohexanoic acid"). Chữ Việt ngắn ("bo",
+  /// "crom") và clorua (thường chỉ đi kèm: "hydrochloride", "sodium chloride") chỉ nhận khi là tên đứng đầu dòng; "bo"
+  /// còn phải đứng trước số hay dấu, nên thảo dược "Huang Bo", "Bo He" không thành bo.
+  static final _regexPatterns = <(String, RegExp)>[
+    ('boron', RegExp(r'boron(?![a-zA-ZÀ-ỹ])')),
+    ('boron', RegExp(r'^[^a-zA-ZÀ-ỹ0-9]*bo(?=\s*(?:$|[^a-zA-ZÀ-ỹ\s]))')),
+    ('chromium', RegExp(r'^[^a-zA-ZÀ-ỹ0-9]*cr[oô]m(?![a-zA-ZÀ-ỹ])')),
+    ('chloride', RegExp(r'^[^a-zA-ZÀ-ỹ0-9]*(?:chloride|clorua)(?![a-zA-ZÀ-ỹ])')),
   ];
 
   /// Hợp chất khoáng có tỷ lệ nguyên tố trong gói: (form, chữ khớp đúng, chữ khớp gần, khoảng cách).
@@ -379,12 +400,29 @@ class SupplementLabelParser {
 
   static String? _matchNutrientId(String lower) {
     if (lower.contains('dfe') || lower.contains('methylfolate')) return 'folate';
+    // "Chất (as nguồn)": chất đứng trước ngoặc là chất của dòng (21 CFR 101.36(d)), vd. "Manganese (as manganese
+    // ascorbate)" là mangan, không phải vitamin C của chữ "ascorbate".
+    final paren = lower.indexOf('(');
+    if (paren > 0) {
+      final head = _matchName(lower.substring(0, paren));
+      if (head != null) return head;
+    }
+    return _matchName(lower);
+  }
+
+  static String? _matchName(String lower) {
     for (final (nid, keys) in _nutrientPatterns) {
       if (keys.any(lower.contains)) return nid;
+    }
+    for (final (nid, re) in _regexPatterns) {
+      if (re.hasMatch(lower)) return nid;
     }
     // Fuzzy matching cho các lỗi OCR mất/sai 1–2 ký tự.
     for (final (kw, nid) in _fuzzyKeywords) {
       if (_fuzzyContains(lower, kw)) return nid;
+    }
+    for (final kw in _oneEditKeywords) {
+      if (_fuzzyContains(lower, kw, maxDist: 1)) return kw;
     }
     // Tên ngắn 4 ký tự: zinc / iron (chỉ khớp fuzzy khoảng cách 1).
     if (_fuzzyContains(lower, 'zinc', maxDist: 1)) return 'zinc';

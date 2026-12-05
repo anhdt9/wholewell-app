@@ -229,10 +229,11 @@ class _HomeScreenState extends State<HomeScreen> {
   static NavigationDestination _destination(IconData icon, String label) =>
       NavigationDestination(icon: Icon(icon), selectedIcon: Icon(icon, fill: 1), label: label);
 
-  /// Bề rộng mỗi bên của thanh ngày: nút và chỗ chuông ở phải, chừa bằng thế ở trái để ngày nằm giữa màn.
+  /// Bề rộng mỗi bên của thanh ngày: nút › và ô ngoài cùng ở phải, chừa bằng thế ở trái để ngày nằm giữa màn.
   static const double _dateBarSide = AppSpacing.xs + 48 + 48;
 
-  /// Hôm nay, Nhật ký: ‹ ngày › và chuông (đặc tả today-alerts-bell). Chỗ chuông luôn chừa để thanh ngày không xê dịch.
+  /// Hôm nay, Nhật ký: ‹ ngày › và một ô ngoài cùng (đặc tả today-alerts-bell): xem hôm nay là chuông cảnh báo (khi
+  /// có), xem ngày khác là nút » về hôm nay (chủ dự án duyệt 05/12/2026). Ô luôn chừa để thanh ngày không xê dịch.
   PreferredSizeWidget _dateBar(BuildContext context, TodayViewModel today) {
     final l10n = AppLocalizations.of(context);
     final day = today.day;
@@ -257,32 +258,27 @@ class _HomeScreenState extends State<HomeScreen> {
       titleSpacing: 0,
       title: _DateTitle(day: day, isToday: isToday, onTap: () => unawaited(_pickDay(context, today))),
       actions: [
-        // Nhấn giữ: về hôm nay (ui-fixes-batch-2, mục 4). Không dùng tooltip vì tooltip chiếm thao tác nhấn giữ.
-        MergeSemantics(
-          child: Semantics(
-            label: l10n.homeNextDay,
-            onLongPressHint: isToday ? null : l10n.homeNextDayLongPressHint,
-            child: GestureDetector(
-              onLongPress: isToday ? null : () => _jumpToToday(today),
-              child: IconButton(
-                icon: const Icon(Symbols.chevron_right),
-                onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
-              ),
-            ),
-          ),
+        IconButton(
+          tooltip: l10n.homeNextDay,
+          icon: const Icon(Symbols.chevron_right),
+          onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
         ),
+        // Chuông chỉ hiện khi xem hôm nay, nên hai nút dùng chung một ô.
         SizedBox.square(
           dimension: kMinInteractiveDimension,
-          child: today.showAlertsBell ? TodayAlertsBell(viewModel: today) : null,
+          child: !isToday
+              ? IconButton(
+                  tooltip: l10n.homeBackToToday,
+                  icon: const Icon(Symbols.keyboard_double_arrow_right),
+                  onPressed: today.resetToToday,
+                )
+              : today.showAlertsBell
+              ? TodayAlertsBell(viewModel: today)
+              : null,
         ),
         const SizedBox(width: AppSpacing.xs),
       ],
     );
-  }
-
-  void _jumpToToday(TodayViewModel today) {
-    unawaited(HapticFeedback.mediumImpact());
-    today.setDay(DateUtils.dateOnly(clock.now()));
   }
 
   Future<void> _pickDay(BuildContext context, TodayViewModel today) async {

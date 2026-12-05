@@ -167,7 +167,7 @@ Tên kiểm lại với gói khi thêm. Nút quay lại, đóng, mũi tên thả
 - Vùng chạm tối thiểu 48 dp; nút biểu tượng có `tooltip`.
 - Chữ tới 200%: danh sách xếp giá trị xuống dòng dưới; nút và thẻ chọn giữ một dòng (nhãn đủ ngắn, kiểm bằng test).
 - Không dùng riêng màu: vượt giới hạn có chữ "Vượt", thanh có số, tab đang chọn có biểu tượng tô đặc và nền.
-- Giữ các thao tác trợ năng đã có (vuốt xóa có "Xóa", nhấn giữ ngày về hôm nay).
+- Giữ các thao tác trợ năng đã có (vuốt xóa có "Xóa"; về hôm nay nay bằng nút », đổi 05/12/2026).
 
 ## Luồng người dùng
 
@@ -300,7 +300,7 @@ Ký hiệu: `[Nút]` Filled; `(Nút)` tonal; `{Nút}` viền; `‹Nút›` chữ
 └────────────────────────────────────┘
 ```
 
-Thẻ lần uống kế tiếp ngoài khung giờ (chủ dự án yêu cầu 04/12/2026) chỉ còn một dòng, nút thay mũi tên ở đuôi; từ 05/12/2026 là nút viền, để không trông như chữ trên thẻ:
+Thẻ lần uống kế tiếp ngoài khung giờ (chủ dự án yêu cầu 04/12/2026) chỉ còn một dòng, nút thay mũi tên ở đuôi; từ 05/12/2026 là nút viền, để không trông như chữ trên thẻ. Cũng từ 05/12/2026, "Đã uống" chỉ hiện từ đúng giờ uống ([next-dose-card](next-dose-card.md)):
 
 ```
 │ ╔ 💊 Lần uống 21:30    {Uống sớm?} ╗ │ quá giờ: {Đánh dấu}

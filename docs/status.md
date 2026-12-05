@@ -758,7 +758,13 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 110. **Ghi nước: ba mức chọn nhanh 100/150/200 ml** (chủ dự án yêu cầu 05/12/2026; nhánh `fix/ghi-nuoc-ba-muc`; đổi nhỏ, ghi vào [thiết kế](design/ui-dong-bo.md)):
     - Trước là 150/250/500 ml; 500 ml nhiều hơn một lần uống thường gặp. Bốn mức 100/150/200/250 ml chỉ vừa một hàng khi máy rộng khoảng 411 dp (S24); ở 320–384 dp ô thứ tư xuống dòng, nên dùng ba mức.
     - Chưa ghi lần nào thì chọn sẵn 200 ml (trước 250 ml). Thêm test đo ba ô một hàng ở 320 dp bằng font của app.
-    - Ngày 05/12/2026: app 685 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
+    - Ngày 05/12/2026: app 685 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chủ dự án đã gộp; cài bản prod từ `main` (816275a) lên S24 lúc 11:28 bằng `adb install -r --user 0`, dữ liệu giữ nguyên.
+111. **Nút » về hôm nay, "Đã uống" từ đúng giờ, nhận thêm vi khoáng trên nhãn** (chủ dự án duyệt cả ba 05/12/2026; nhánh `feat/ve-hom-nay-the-lan-uong-vi-chat`; đổi nhỏ và sửa lỗi, ghi vào các tệp đặc tả, thiết kế liên quan):
+    - **Thanh chọn ngày:** xem ngày khác hôm nay thì ô ngoài cùng bên phải (chỗ chuông) là nút » "Về hôm nay"; thanh vẫn ở giữa. Bỏ thao tác nhấn giữ ›, nút › có lại bong bóng "Ngày sau".
+    - **Thẻ lần uống ở Hôm nay:** trước giờ uống là "Uống sớm?" (kể cả trong 2 giờ trước đó); từ giờ uống đến +2 giờ là "Đã uống"; sau đó "Đánh dấu". Màn Lần uống hôm nay giữ khung ±2 giờ; "Đã uống" vẫn ghi theo giờ bấm.
+    - **Quét nhãn, thêm từ thư viện NIH DSLD:** nhận mangan, molypden, crom, bo, vanadi, niken, florua, clorua; trước đó thành tên tự do nên không kiểm giới hạn an toàn. Chất đứng trước ngoặc là chất của dòng (trước đó "Manganese (as manganese ascorbate)" thành vitamin C, "Zinc (as zinc ascorbate)" cũng vậy). So trên 49.681 tên thành phần trong thư viện: 107 tên (22.421 dòng) được nhận thêm đúng chất, 1 tên đổi từ canxi sang bo ("OsteoBoron Calcium Fructo-Borate", 2 dòng), không tên nào mất nhận dạng. Dòng tên tự do đã lưu trong tủ không tự đổi.
+    - **Giới hạn còn lại:** dòng chỉ ghi tên hợp chất của bo, vanadi (vd. "Boron Citrate 200 mg", "Vanadyl Sulfate 10 mg") được tính cả khối lượng như nguyên tố, nên cảnh báo có thể cao hơn thực tế (không bỏ sót vượt giới hạn); magie, kẽm ghi tên hợp chất cũng đang tính như vậy. Gói dữ liệu không có tỷ lệ quy đổi cho các chất này.
+    - Ngày 05/12/2026: app 690 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
 
 ## Để sau MVP (giai đoạn 2)
 

@@ -18,7 +18,7 @@ Người dùng xem một ngày cũ ở tab Hôm nay hoặc Nhật ký, chuyển 
 - Các hành vi hiện có giữ nguyên:
   - chuyển qua lại giữa Hôm nay và Nhật ký vẫn giữ ngày đang xem, vì hai tab dùng chung ngày;
   - chạm lại tab Hôm nay khi đang ở tab đó thì về hôm nay;
-  - chạm tiêu đề "Hôm nay", hoặc nhấn giữ "Ngày sau", thì về hôm nay;
+  - chạm tiêu đề "Hôm nay", hoặc nhấn giữ "Ngày sau", thì về hôm nay (nay là nút » "Về hôm nay", đổi 05/12/2026);
   - quay lại app sau hơn 5 phút ở nền thì về hôm nay.
 
 ## Nguồn

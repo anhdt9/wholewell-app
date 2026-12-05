@@ -3371,9 +3371,9 @@
   "@homeNextDay": {
     "description": "Nút đổi ngày: tới một ngày."
   },
-  "homeNextDayLongPressHint": "Về ngày hôm nay",
-  "@homeNextDayLongPressHint": {
-    "description": "Nút đổi ngày: gợi ý trợ năng khi nhấn giữ mũi tên Ngày sau."
+  "homeBackToToday": "Về hôm nay",
+  "@homeBackToToday": {
+    "description": "Nút đổi ngày: nút » ở ngoài cùng bên phải khi đang xem ngày khác hôm nay."
   },
   "homeEditAction": "Sửa",
   "@homeEditAction": {

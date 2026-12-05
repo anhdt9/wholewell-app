@@ -104,7 +104,7 @@ Giá trị mặc định (cỡ chữ, góc, chiều cao) lấy từ mã token c�
 | Thanh tiêu đề (38) | Top app bar nhỏ | Tiêu đề ngắn, không cắt, không xuống dòng; tên dài chuyển vào thân. Tối đa hai hành động; hạn chế menu ⋮ | E1, D12 |
 | Biểu mẫu có nhập liệu | Full-screen dialog | ✕ và "Lưu" trên thanh; hỏi bỏ thay đổi khi đóng; lỗi dưới ô, không khóa nút; lưu hỏng thì hộp thoại | D3 |
 | Bốn tab | Navigation bar | Giữ bốn tab; tab đang chọn dùng biểu tượng tô đặc; chạm lại tab đang chọn thì cuộn lên đầu | |
-| Chọn ngày ở Hôm nay, Nhật ký | *Tự dựng* từ `IconButton`, `TextButton` đặt trên thanh tiêu đề; chạm mở Full-screen date picker | Giữ nhấn giữ để về hôm nay | |
+| Chọn ngày ở Hôm nay, Nhật ký | *Tự dựng* từ `IconButton`, `TextButton` đặt trên thanh tiêu đề; chạm mở Full-screen date picker | Về hôm nay bằng nút » (đổi 05/12/2026, trước là nhấn giữ ›) | |
 | Nút nổi | Extended FAB | Hôm nay, Nhật ký, Bổ sung, Hộp; mỗi màn một nút; nhãn 1–2 từ; thu thành nút tròn khi cuộn xuống; thân chừa đáy | D10 |
 | Nút chính (49 `FilledButton`, gồm 11 tông nhạt) | Filled button | Tối đa một nút mỗi màn; nhãn 1–3 từ, không xuống dòng. Việc chính trên thẻ nhấn mạnh dùng Filled | D3, D7 |
 | Nút phụ (30 viền) | Filled tonal, Outlined | Cạnh thẻ chọn thì dùng tông nhạt, vì nút viền trông giống thẻ chọn. Nút trong thẻ cảnh báo, lỗi và nút thay mũi tên trên thẻ lần uống kế tiếp là nút viền (05/12/2026) | |
