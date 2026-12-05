@@ -82,7 +82,7 @@ flowchart LR
 
 ### Sau khi ghi: vượt giới hạn mới
 
-Mở bảng cảnh báo đã có, không đổi: tên chất, lượng so với giới hạn, nhắc hỏi bác sĩ hoặc dược sĩ, nút "Hoàn tác lần ghi" và "Đã hiểu". Khi kho thiếu, bảng có thêm dòng "Kho đã hết · Thêm hộp" như hiện nay. Không có thông báo nhỏ.
+Mở bảng cảnh báo đã có, không đổi: tên chất, lượng so với giới hạn, nhắc hỏi bác sĩ hoặc dược sĩ, nút "Hoàn tác lần ghi" và "Đã hiểu". Khi kho thiếu, bảng có thêm dòng "Kho đã hết" kèm nút "Thêm hộp". Không có thông báo nhỏ.
 
 ### Chỉ còn hộp hết hạn
 

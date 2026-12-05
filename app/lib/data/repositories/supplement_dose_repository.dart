@@ -193,7 +193,12 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       newUlFlags: base.newUlFlags,
       stillOverUl: base.stillOverUl,
     );
-    if (feedbackShown) await _markSeenAfterWrite(j, at, fb.newUlFlags);
+    if (feedbackShown) {
+      await _markSeenAfterWrite(j, at, fb.newUlFlags);
+    } else {
+      // Không có bảng phản hồi: chất mới vượt phải là chưa đọc (thẻ và huy hiệu chuông còn).
+      await unmarkNewUlFlagsSeen(j, at, fb.newUlFlags);
+    }
     return Result.ok(DoseLogged(fb));
   }
 

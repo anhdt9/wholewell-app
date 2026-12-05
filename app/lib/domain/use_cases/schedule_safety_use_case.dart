@@ -175,6 +175,9 @@ class ScheduleSafetyUseCase {
 /// Một lần liên quan của lưu ý lịch: các sản phẩm (id tăng dần) và giờ (phút trong ngày).
 typedef ScheduleNoticeOccurrence = ({List<int> productIds, int timeOfDay});
 
+/// Như [ScheduleNoticeOccurrence] nhưng đã đổi mã sản phẩm thành tên (null khi sản phẩm không còn).
+typedef ScheduleNoticePart = ({List<String?> names, int timeOfDay});
+
 /// Một lưu ý lịch đã gộp: câu của quy tắc, giờ (phút trong ngày) và các lần liên quan.
 class GroupedScheduleNotice {
   const GroupedScheduleNotice({
@@ -192,4 +195,9 @@ class GroupedScheduleNotice {
 
   /// Các lần liên quan (sản phẩm và giờ), không lặp, theo giờ tăng dần (đặc tả alerts-improve-1, mục C).
   final List<ScheduleNoticeOccurrence> occurrences;
+
+  /// [occurrences] kèm tên sản phẩm lấy bằng [productName].
+  List<ScheduleNoticePart> parts(String? Function(int productId) productName) => [
+    for (final o in occurrences) (names: [for (final id in o.productIds) productName(id)], timeOfDay: o.timeOfDay),
+  ];
 }

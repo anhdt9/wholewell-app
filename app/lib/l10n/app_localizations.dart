@@ -2005,6 +2005,18 @@ abstract class AppLocalizations {
   /// **'Xóa lịch này'**
   String get scheduleDelete;
 
+  /// Sửa lịch đã đánh dấu hôm nay: báo sau khi lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch mới áp dụng từ ngày mai.'**
+  String get scheduleSavedFromTomorrow;
+
+  /// Xóa lịch đã đánh dấu hôm nay: báo sau khi xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch kết thúc từ ngày mai.'**
+  String get scheduleEndsFromTomorrow;
+
   /// Lần uống hôm nay: tiêu đề.
   ///
   /// In vi, this message translates to:
@@ -2400,6 +2412,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thêm lịch'**
   String get productAddSchedule;
+
+  /// Chi tiết sản phẩm: lịch đã kết thúc nhưng còn hiệu lực hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn đến hết hôm nay'**
+  String get productScheduleUntilToday;
+
+  /// Chi tiết sản phẩm: lịch bắt đầu từ ngày mai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ngày mai'**
+  String get productScheduleFromTomorrow;
 
   /// Chi tiết sản phẩm: nút ghi lần uống.
   ///
@@ -4165,11 +4189,11 @@ abstract class AppLocalizations {
   /// **'Lưu ý lịch hôm nay ({count})'**
   String todayAlertsNoticeSection(int count);
 
-  /// Nhãn trợ năng của chuông.
+  /// Nhãn trợ năng của chuông: mọi chất vượt và lưu ý đang có, cả đã đọc; unread là số trên huy hiệu.
   ///
   /// In vi, this message translates to:
-  /// **'Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch'**
-  String todayAlertsBellSemantics(int ul, int notices);
+  /// **'Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch, {unread, plural, =0{đã đọc hết} other{{unread} mục chưa đọc}}'**
+  String todayAlertsBellSemantics(int ul, int notices, int unread);
 
   /// Hôm nay: thẻ nước.
   ///
@@ -4606,7 +4630,7 @@ abstract class AppLocalizations {
   /// Bảng cảnh báo sau khi ghi: tiêu đề (average là todayUlAverage hoặc rỗng).
   ///
   /// In vi, this message translates to:
-  /// **'⚠ {name} vượt giới hạn an toàn{average}'**
+  /// **'{name} vượt giới hạn an toàn{average}'**
   String feedbackUlTitle(String name, String average);
 
   /// Bảng cảnh báo sau khi ghi: số liệu.
@@ -4618,7 +4642,7 @@ abstract class AppLocalizations {
   /// Bảng cảnh báo sau khi ghi: kho đã hết.
   ///
   /// In vi, this message translates to:
-  /// **'Kho đã hết · Thêm hộp'**
+  /// **'Kho đã hết'**
   String get feedbackStockOut;
 
   /// Bảng cảnh báo sau khi ghi: hoàn tác.

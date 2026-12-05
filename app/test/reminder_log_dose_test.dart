@@ -148,6 +148,40 @@ void main() {
       expect(seenUlIdsFor(seen, '2026-12-04'), isEmpty);
     });
 
+    test('đã đọc, xóa lần ghi rồi vượt lại qua nút trên thông báo: chất đó thành chưa đọc', () async {
+      final n = FakeNotificationService();
+      final s = await _ready(n);
+      final mg = await _scheduled(s, 'Magie Cao', ingredients: const [_magnesium]);
+      // Hôm nay đã đọc magie (vd. bảng sau khi ghi) rồi xóa lần ghi đó: dấu còn lại, magie chưa vượt.
+      await s.journal.setUiState(UiStateKeys.seenUlNutrients, encodeSeenUl('2026-12-04', const ['magnesium', 'zinc']));
+
+      final result = await withClock(Clock.fixed(_now), () => _useCase(s, n).log(_request([mg.schedule])));
+
+      expect(result, ReminderLogResult.logged);
+      final seen = await s.journal.getUiState(UiStateKeys.seenUlNutrients);
+      expect(seenUlIdsFor(seen, '2026-12-04'), {'zinc'}, reason: 'chỉ bỏ dấu của chất vượt lại');
+    });
+
+    test('chất đã đọc đang vượt, ghi thêm qua nút trên thông báo: vẫn là đã đọc', () async {
+      final n = FakeNotificationService();
+      final s = await _ready(n);
+      final first = await _scheduled(s, 'Magie Cao', minutes: 8 * 60, ingredients: const [_magnesium]);
+      final second = await _scheduled(s, 'Magie Tối', ingredients: const [_magnesium]);
+
+      await withClock(Clock.fixed(_now), () async {
+        // Ghi trong app, có bảng phản hồi: magie mới vượt tính là đã đọc.
+        final schedules = (await s.scheduleRepository.readDay('2026-12-04')).schedules;
+        await s.supplementDoseRepository.recordScheduledDoses(
+          items: [(schedule: schedules.singleWhere((x) => x.id == first.schedule), day: '2026-12-04')],
+          at: DateTime(2026, 12, 4, 8),
+        );
+        await _useCase(s, n).log(_request([second.schedule]));
+      });
+
+      final seen = await s.journal.getUiState(UiStateKeys.seenUlNutrients);
+      expect(seenUlIdsFor(seen, '2026-12-04'), {'magnesium'}, reason: 'tăng thêm không báo lại (alerts-improve-1, D)');
+    });
+
     test('quá hạn xử lý: không ghi', () async {
       final n = FakeNotificationService();
       final s = await _ready(n);

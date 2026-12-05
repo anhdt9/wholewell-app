@@ -1,5 +1,5 @@
-/// Màn Sản phẩm (K2): tên, kho, thành phần mỗi khẩu phần, cách dùng trên nhãn, lịch uống hôm nay, quản lý; nút "Ghi
-/// lần uống" ghim đáy.
+/// Màn Sản phẩm (K2): tên, kho, thành phần mỗi khẩu phần, cách dùng trên nhãn, lịch uống, quản lý; nút "Ghi lần
+/// uống" ghim đáy.
 library;
 
 import 'package:health_engine/health_engine.dart';
@@ -180,14 +180,20 @@ class ProductDetailScreen extends StatelessWidget {
           if (label != null && label.otherIngredients.isNotEmpty)
             _LabelSection(title: l10n.productOtherIngredients, text: label.otherIngredients),
           SectionHeader(l10n.productSchedules),
-          for (final s in schedules)
+          for (final (schedule: s, :state) in schedules)
             ListTile(
               leading: const Icon(Symbols.schedule),
               title: Text(
                 l10n.productScheduleLine(fmt(s.servings * p.unitsPerServing), unit, formatMinutesHhMm(s.timeOfDay)),
               ),
-              trailing: const Icon(Symbols.chevron_right),
-              onTap: () => _openSchedule(context, s),
+              subtitle: switch (state) {
+                ProductScheduleState.current => null,
+                ProductScheduleState.untilToday => Text(l10n.productScheduleUntilToday),
+                ProductScheduleState.fromTomorrow => Text(l10n.productScheduleFromTomorrow),
+              },
+              // Lịch đã kết thúc (chỉ còn hôm nay) không sửa được nữa.
+              trailing: s.validTo == null ? const Icon(Symbols.chevron_right) : null,
+              onTap: s.validTo == null ? () => _openSchedule(context, s) : null,
             ),
           ListTile(
             leading: const Icon(Symbols.add),
@@ -199,7 +205,10 @@ class ProductDetailScreen extends StatelessWidget {
           for (final n in vm.notices)
             Gutter(
               top: AppSpacing.sm,
-              child: SafetyNote(message: n),
+              child: ScheduleRuleNote(
+                message: n.messageVi,
+                detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(n), n.timesOfDay),
+              ),
             ),
           SectionHeader(l10n.productManage),
           ListTile(

@@ -272,6 +272,26 @@ void main() {
       }
       await mem.close();
     });
+
+    test('endSchedule trả ngày lịch hết hiệu lực (Drift và bộ nhớ như nhau)', () async {
+      final mem = InMemoryJournalRepository();
+      final memPid = await mem.addProduct('Magie', CountUnit.tablet, 1);
+      for (final (JournalRepository r, int p) in [(repo, pid), (mem, memPid)]) {
+        final unmarked = await r.addSchedule(p, 7 * 60, 1, validFrom: '2026-11-01');
+        expect(await r.endSchedule(unmarked, today: '2026-11-24'), '2026-11-24');
+        // Đã kết thúc rồi: trả ngày đã ghi.
+        expect(await r.endSchedule(unmarked, today: '2026-11-30'), '2026-11-24');
+
+        final marked = await r.addSchedule(p, 8 * 60, 1, validFrom: '2026-11-01');
+        await r.skipOccurrence(OccurrenceRef(marked, '2026-11-24'));
+        expect(await r.endSchedule(marked, today: '2026-11-24'), '2026-11-25');
+
+        // Lịch chưa bắt đầu: hết ngay từ ngày nó định bắt đầu.
+        final pending = await r.addSchedule(p, 9 * 60, 1, validFrom: '2026-11-25');
+        expect(await r.endSchedule(pending, today: '2026-11-24'), '2026-11-25');
+      }
+      await mem.close();
+    });
   });
 
   group('món ăn, dòng chất', () {

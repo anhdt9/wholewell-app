@@ -1538,6 +1538,14 @@
   "@scheduleDelete": {
     "description": "Đặt lịch: nút xóa."
   },
+  "scheduleSavedFromTomorrow": "Lịch mới áp dụng từ ngày mai.",
+  "@scheduleSavedFromTomorrow": {
+    "description": "Sửa lịch đã đánh dấu hôm nay: báo sau khi lưu."
+  },
+  "scheduleEndsFromTomorrow": "Lịch kết thúc từ ngày mai.",
+  "@scheduleEndsFromTomorrow": {
+    "description": "Xóa lịch đã đánh dấu hôm nay: báo sau khi xóa."
+  },
   "todayDosesTitle": "Lần uống hôm nay",
   "@todayDosesTitle": {
     "description": "Lần uống hôm nay: tiêu đề."
@@ -1889,6 +1897,14 @@
   "productAddSchedule": "Thêm lịch",
   "@productAddSchedule": {
     "description": "Chi tiết sản phẩm: nút thêm lịch."
+  },
+  "productScheduleUntilToday": "Còn đến hết hôm nay",
+  "@productScheduleUntilToday": {
+    "description": "Chi tiết sản phẩm: lịch đã kết thúc nhưng còn hiệu lực hôm nay."
+  },
+  "productScheduleFromTomorrow": "Từ ngày mai",
+  "@productScheduleFromTomorrow": {
+    "description": "Chi tiết sản phẩm: lịch bắt đầu từ ngày mai."
   },
   "productLogDose": "Ghi lần uống",
   "@productLogDose": {
@@ -3557,14 +3573,17 @@
       }
     }
   },
-  "todayAlertsBellSemantics": "Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch",
+  "todayAlertsBellSemantics": "Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch, {unread, plural, =0{đã đọc hết} other{{unread} mục chưa đọc}}",
   "@todayAlertsBellSemantics": {
-    "description": "Nhãn trợ năng của chuông.",
+    "description": "Nhãn trợ năng của chuông: mọi chất vượt và lưu ý đang có, cả đã đọc; unread là số trên huy hiệu.",
     "placeholders": {
       "ul": {
         "type": "int"
       },
       "notices": {
+        "type": "int"
+      },
+      "unread": {
         "type": "int"
       }
     }
@@ -4032,7 +4051,7 @@
       }
     }
   },
-  "feedbackUlTitle": "⚠ {name} vượt giới hạn an toàn{average}",
+  "feedbackUlTitle": "{name} vượt giới hạn an toàn{average}",
   "@feedbackUlTitle": {
     "description": "Bảng cảnh báo sau khi ghi: tiêu đề (average là todayUlAverage hoặc rỗng).",
     "placeholders": {
@@ -4065,7 +4084,7 @@
       }
     }
   },
-  "feedbackStockOut": "Kho đã hết · Thêm hộp",
+  "feedbackStockOut": "Kho đã hết",
   "@feedbackStockOut": {
     "description": "Bảng cảnh báo sau khi ghi: kho đã hết."
   },

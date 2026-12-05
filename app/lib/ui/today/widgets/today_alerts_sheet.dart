@@ -13,7 +13,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
-import '../../core/date_time_format.dart';
 import '../../core/nutrient_units.dart';
 import '../../core/text_measure.dart';
 import '../view_models/today_view_model.dart';
@@ -22,7 +21,7 @@ import 'ul_source_text.dart';
 import '../../core/push_once.dart';
 
 /// Nút chuông 48 dp có huy hiệu: đỏ khi còn chất vượt chưa đọc, hổ phách khi chỉ còn lưu ý chưa hiểu; đọc hết thì
-/// không huy hiệu.
+/// không huy hiệu. Nhãn trợ năng nói mọi chất vượt, lưu ý đang có và số mục chưa đọc.
 class TodayAlertsBell extends StatelessWidget {
   final TodayViewModel viewModel;
   const TodayAlertsBell({super.key, required this.viewModel});
@@ -32,13 +31,11 @@ class TodayAlertsBell extends StatelessWidget {
     final vm = viewModel;
     final ww = context.wwColors;
     final l10n = AppLocalizations.of(context);
-    final ul = vm.unseenUlFlags.length;
-    final notices = vm.unacknowledgedNotices.length;
-    final hasUl = ul > 0;
+    final hasUl = vm.unseenUlFlags.isNotEmpty;
     final count = vm.alertsBadgeCount;
     return Semantics(
       button: true,
-      label: l10n.todayAlertsBellSemantics(ul, notices),
+      label: l10n.todayAlertsBellSemantics(vm.ulFlags.length, vm.groupedScheduleNotices.length, count),
       excludeSemantics: true,
       child: IconButton(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -78,19 +75,6 @@ Future<void> showTodayAlertsSheet(BuildContext context, TodayViewModel vm) => sh
     ),
   ),
 );
-
-/// Chi tiết một lưu ý lịch: "{sp1} + {sp2} lúc {giờ}; …" (đặc tả alerts-improve-1, mục C).
-String scheduleNoticeDetailText(AppLocalizations l10n, TodayViewModel vm, GroupedScheduleNotice notice) {
-  final parts = vm.noticeDetail(notice);
-  if (parts.isEmpty) return notice.timesOfDay.map(formatMinutesHhMm).join(' · ');
-  return [
-    for (final o in parts)
-      l10n.scheduleNoticeOccurrence(
-        [for (final n in o.names) n ?? l10n.scheduleNoticeDeletedProduct].join(' + '),
-        formatMinutesHhMm(o.timeOfDay),
-      ),
-  ].join('; ');
-}
 
 /// Tiêu đề bảng và nút "Đánh dấu đã đọc" (chỉ khi còn mục chưa đọc). Không đủ chỗ trên một hàng (chữ lớn, màn hẹp) thì
 /// nút xuống dưới tiêu đề, căn phải.
@@ -229,12 +213,9 @@ class _AlertsContent extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           for (final (i, n) in notices.indexed) ...[
             if (i > 0) const SizedBox(height: AppSpacing.sm),
-            NoticeCard(
+            ScheduleRuleNote(
               message: n.messageVi,
-              children: [
-                const SizedBox(height: AppSpacing.xs),
-                Text(scheduleNoticeDetailText(l10n, vm, n), style: tabularNumberStyle(t.bodySmall)),
-              ],
+              detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(n), n.timesOfDay),
             ),
           ],
         ],

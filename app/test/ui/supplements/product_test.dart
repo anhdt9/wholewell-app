@@ -142,7 +142,7 @@ void main() {
         final vm = _detailVm(supplements, schedules);
         await pumpEventQueue();
         expect(vm.summary!.validRemaining, 12);
-        expect(vm.schedules.map((s) => s.id), [1]);
+        expect(vm.schedules.map((r) => r.schedule.id), [1]);
         expect(vm.label?.suggestedUse, 'Uống 1 viên mỗi ngày.');
         expect(vm.dayTimesConfirmed, isFalse);
         expect(vm.createEditInfo()..dispose(), isA<ProductInfoViewModel>());
@@ -153,6 +153,59 @@ void main() {
       });
     },
   );
+
+  test(
+    'Chi tiết sản phẩm: mục Lịch có lịch còn đến hết hôm nay và lịch từ ngày mai, bỏ lịch xóa trước khi bắt đầu',
+    () {
+      withClock(Clock.fixed(_now), () {
+        final tomorrow = nextDay(_today);
+        final ending = Schedule(1, 4, 480, 1, '2026-11-01', tomorrow);
+        final schedules = FakeScheduleRepository()
+          ..setDay(_today, (schedules: [ending], occurrences: const []))
+          ..setFrom(_today, [
+            ending,
+            const Schedule(2, 5, 480, 1, '2026-11-01', null), // sản phẩm khác
+            Schedule(3, 4, 540, 1, tomorrow, null),
+            Schedule(4, 4, 600, 1, tomorrow, tomorrow), // xóa trước khi bắt đầu
+            const Schedule(5, 4, 720, 1, '2026-11-01', null),
+          ]);
+        final vm = _detailVm(FakeSupplementRepository()..setDetail(_detail()), schedules);
+        expect(
+          [for (final r in vm.schedules) (r.schedule.id, r.state)],
+          [
+            (1, ProductScheduleState.untilToday),
+            (3, ProductScheduleState.fromTomorrow),
+            (5, ProductScheduleState.current),
+          ],
+        );
+      });
+    },
+  );
+
+  testWidgets('màn Chi tiết sản phẩm: lịch còn đến hết hôm nay không mở sửa; lịch từ ngày mai sửa được', (
+    tester,
+  ) async {
+    final today = dayKey(clock.now());
+    final tomorrow = nextDay(today);
+    final ending = Schedule(1, 4, 480, 1, '2026-11-01', tomorrow);
+    final schedules = FakeScheduleRepository()
+      ..setDay(today, (schedules: [ending], occurrences: const []))
+      ..setFrom(today, [ending, Schedule(3, 4, 540, 1, tomorrow, null)]);
+    final vm = _detailVm(FakeSupplementRepository()..setDetail(_detail()), schedules);
+    usePhoneViewport(tester, size: const Size(400, 1600));
+    await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
+
+    final old = find.widgetWithText(ListTile, 'Mỗi ngày 1 viên lúc 08:00');
+    expect(find.descendant(of: old, matching: find.text('Còn đến hết hôm nay')), findsOneWidget);
+    expect(find.descendant(of: old, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+    expect(tester.widget<ListTile>(old).onTap, isNull);
+
+    final next = find.widgetWithText(ListTile, 'Mỗi ngày 1 viên lúc 09:00');
+    expect(find.descendant(of: next, matching: find.text('Từ ngày mai')), findsOneWidget);
+    expect(find.descendant(of: next, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+    expect(tester.widget<ListTile>(next).onTap, isNotNull);
+    expect(find.text('Thêm lịch'), findsOneWidget);
+  });
 
   testWidgets('màn Chi tiết sản phẩm: kho, thành phần, lịch, cách dùng trên nhãn; lưu trữ lỗi báo snack', (
     tester,

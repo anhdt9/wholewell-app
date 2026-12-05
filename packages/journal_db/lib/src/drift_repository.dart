@@ -1219,15 +1219,16 @@ class DriftJournalRepository implements JournalRepository {
   );
 
   /// Kết thúc lịch (không xóa dòng cũ để giữ lịch sử). Có hiệu lực từ [today]
-  /// nếu hôm nay chưa đánh dấu; ngược lại từ ngày mai.
+  /// nếu hôm nay chưa đánh dấu; ngược lại từ ngày mai. Trả ngày lịch hết hiệu lực (đã kết thúc thì ngày đã ghi).
   @override
-  Future<void> endSchedule(int id, {required String today}) => _guard(
+  Future<String> endSchedule(int id, {required String today}) => _guard(
     writes: JournalWrites.schedule,
     () => db.transaction(() async {
       final rows = await _select('SELECT * FROM schedules WHERE id = ?', [id]);
       if (rows.isEmpty) throw StateError('Không có lịch $id');
       final old = rows.first;
-      if (old['valid_to'] != null) return;
+      final closed = old['valid_to'] as String?;
+      if (closed != null) return closed;
       final marked = (await _select('SELECT 1 FROM dose_occurrences WHERE schedule_id = ? AND day = ?', [
         id,
         today,
@@ -1236,6 +1237,7 @@ class DriftJournalRepository implements JournalRepository {
       final oldFrom = old['valid_from']! as String;
       if (to.compareTo(oldFrom) < 0) to = oldFrom;
       await _update('UPDATE schedules SET valid_to = ? WHERE id = ?', [to, id]);
+      return to;
     }),
   );
 

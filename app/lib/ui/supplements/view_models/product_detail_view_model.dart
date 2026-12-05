@@ -1,6 +1,6 @@
-/// ViewModel của màn Chi tiết sản phẩm (PR 6.7a): thành phần, kho, lịch hôm nay và lưu ý theo lịch, cách dùng trên
-/// nhãn (thư viện DSLD theo mã vạch); sửa thành phần, lưu trữ sản phẩm; tạo ViewModel cho màn Sửa thông tin và Đặt
-/// lịch.
+/// ViewModel của màn Chi tiết sản phẩm (PR 6.7a): thành phần, kho, lịch đang và sắp áp dụng, lưu ý theo lịch hôm
+/// nay, cách dùng trên nhãn (thư viện DSLD theo mã vạch); sửa thành phần, lưu trữ sản phẩm; tạo ViewModel cho màn
+/// Sửa thông tin và Đặt lịch.
 library;
 
 import 'dart:async';
@@ -22,6 +22,12 @@ import 'confirm_ingredients_view_model.dart';
 import 'product_info_view_model.dart';
 
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
+export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
+
+/// Một dòng ở mục Lịch: đang áp dụng, đã kết thúc nhưng còn đến hết hôm nay, hoặc bắt đầu từ ngày mai.
+enum ProductScheduleState { current, untilToday, fromTomorrow }
+
+typedef ProductScheduleRow = ({Schedule schedule, ProductScheduleState state});
 
 class ProductDetailViewModel extends ChangeNotifier {
   ProductDetailViewModel({
@@ -38,7 +44,9 @@ class ProductDetailViewModel extends ChangeNotifier {
        _safety = ScheduleSafetyUseCase(pack) {
     _detail = supplements.watchProduct(productId, _onDetail);
     _catalog = supplements.watchCatalog(notifyListeners, includeArchived: true);
-    _today = schedules.watchDay(dayKey(clock.now()), notifyListeners);
+    final today = dayKey(clock.now());
+    _today = schedules.watchDay(today, notifyListeners);
+    _upcoming = schedules.watchFrom(today, notifyListeners);
     _settings = settings.watch(notifyListeners);
     archive = Command0(() => supplements.archiveProduct(productId));
     saveIngredients = Command1((items) => supplements.saveIngredients(productId, items));
@@ -56,6 +64,7 @@ class ProductDetailViewModel extends ChangeNotifier {
   late final CacheHandle<ProductDetail?> _detail;
   late final CacheHandle<SupplementCatalog> _catalog;
   late final CacheHandle<ScheduleDay> _today;
+  late final CacheHandle<List<Schedule>> _upcoming;
   late final CacheHandle<SettingsData> _settings;
 
   /// Ẩn sản phẩm khỏi danh sách.
@@ -92,21 +101,40 @@ class ProductDetailViewModel extends ChangeNotifier {
     );
   }
 
-  /// Lịch hôm nay của sản phẩm.
-  List<Schedule> get schedules => [
-    for (final s in _today.value.schedules)
-      if (s.productId == productId) s,
-  ];
+  /// Lịch của sản phẩm còn áp dụng hôm nay hoặc sau đó, theo giờ. Lịch xóa trước khi bắt đầu thì không hiện.
+  List<ProductScheduleRow> get schedules {
+    final today = dayKey(clock.now());
+    return [
+      for (final s in _upcoming.value)
+        if (s.productId == productId && (s.validTo == null || s.validTo!.compareTo(s.validFrom) > 0))
+          (
+            schedule: s,
+            state: s.validFrom.compareTo(today) > 0
+                ? ProductScheduleState.fromTomorrow
+                : (s.validTo == null ? ProductScheduleState.current : ProductScheduleState.untilToday),
+          ),
+    ];
+  }
 
-  /// Lưu ý theo lịch hôm nay liên quan sản phẩm (không gồm gợi ý).
-  List<String> get notices => [
+  /// Lưu ý theo lịch hôm nay liên quan sản phẩm (không gồm gợi ý), mỗi quy tắc một mục.
+  List<GroupedScheduleNotice> get notices => ScheduleSafetyUseCase.group([
     for (final n in _safety.notices(
       schedules: _today.value.schedules,
       ingredients: _catalog.value.ingredients,
       dayTimes: _settings.value.dayTimes,
     ))
-      if (n.severity == 'notice' && n.productIds.contains(productId)) n.messageVi,
-  ];
+      if (n.severity == 'notice' && n.productIds.contains(productId)) n,
+  ]);
+
+  /// Các lần liên quan của [notice] kèm tên sản phẩm.
+  List<ScheduleNoticePart> noticeDetail(GroupedScheduleNotice notice) => notice.parts(_productName);
+
+  String? _productName(int id) {
+    for (final s in _catalog.value.products) {
+      if (s.product.id == id) return s.product.name;
+    }
+    return null;
+  }
 
   /// Đã xác nhận giờ trong ngày (trước lần đặt lịch đầu tiên phải xác nhận).
   bool get dayTimesConfirmed => _settings.value.dayTimes.dayTimesConfirmed;
@@ -162,6 +190,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     _detail.cancel();
     _catalog.cancel();
     _today.cancel();
+    _upcoming.cancel();
     _settings.cancel();
     archive.dispose();
     saveIngredients.dispose();
