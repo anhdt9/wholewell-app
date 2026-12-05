@@ -17,6 +17,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/domain/models/dose_link.dart';
 import 'package:wholewell/domain/models/editable_ingredient.dart';
 import 'package:wholewell/domain/models/pending_delete_outcome.dart';
 import 'package:wholewell/routing/app_router.dart';
@@ -36,7 +37,14 @@ import 'helpers/a11y_exceptions.dart';
 import 'helpers/golden.dart';
 import 'helpers/pump_app.dart';
 
-typedef _Seeded = ({AppBootstrap state, Product product, FoodEntry entry, CustomFood custom, WorkoutRecord workout});
+typedef _Seeded = ({
+  AppBootstrap state,
+  Product product,
+  DosePrefill backfill,
+  FoodEntry entry,
+  CustomFood custom,
+  WorkoutRecord workout,
+});
 
 /// Hồ sơ xong onboarding, có món, vi chất vượt giới hạn, nước, buổi tập, sản phẩm còn ít kèm lịch.
 Future<_Seeded> _seeded({bool drive = false}) async {
@@ -87,7 +95,9 @@ Future<_Seeded> _seeded({bool drive = false}) async {
     initialBoxRemaining: 5,
     initialBoxExpiryMonth: '2027-06',
   );
-  await state.addSchedule(productId, 480, 1, validFrom: dayKey(state.day));
+  // Lịch bắt đầu từ hôm qua: có một lần chưa đánh dấu (thẻ ở Bổ sung, dòng ở Chi tiết, màn Chưa đánh dấu, ghi bù).
+  final yesterday = dayKey(state.day.subtract(const Duration(days: 1)));
+  final scheduleId = await state.addSchedule(productId, 480, 1, validFrom: yesterday);
   if (drive) await state.journal.grantDriveConsent(mvpConsentVersion);
   await state.journal.saveCustomFood(
     const CustomFoodInput(
@@ -101,6 +111,7 @@ Future<_Seeded> _seeded({bool drive = false}) async {
   return (
     state: state,
     product: await state.journal.productById(productId),
+    backfill: (productId: productId, scheduleId: scheduleId, day: yesterday, timeOfDay: 480, servings: 1.0),
     entry: (await state.dayData()).foods.first,
     workout: (await state.dayData()).workouts.first,
     custom: (await state.journal.searchCustomFoods('')).first,
@@ -121,6 +132,7 @@ DataStatusViewModel _statusViewModel(_Seeded s, DataStatus status) {
 List<String> _routes(int productId) => [
   AppRoutes.addFood,
   AppRoutes.todayDoses,
+  AppRoutes.unmarkedDoses,
   AppRoutes.addProduct,
   AppRoutes.logWater,
   AppRoutes.logWorkout,
@@ -390,9 +402,19 @@ void main() {
               await tester.pumpAndSettle();
               unawaited(router.push(route));
               await tester.pumpAndSettle();
+              if (route == AppRoutes.unmarkedDoses) {
+                // Kiểm màn có dòng chứ không phải trạng thái trống.
+                expect(find.text('Đã uống', skipOffstage: false), findsWidgets);
+              }
               await check(drive ? '$route (Drive)' : route);
             }
             if (!drive) {
+              router.go(AppRoutes.home);
+              await tester.pumpAndSettle();
+              unawaited(router.push(AppRoutes.logSupplement, extra: seeded.backfill));
+              await tester.pumpAndSettle();
+              expect(find.text('Tính lần này là', skipOffstage: false), findsOneWidget);
+              await check('${AppRoutes.logSupplement} (ghi bù theo lịch)');
               for (final MapEntry(:key, :value) in _pushed().entries) {
                 await tester.pumpWidget(
                   wrapApp(seeded.state, value(seeded), brightness: brightness, textScale: textScale),
