@@ -112,9 +112,18 @@ void main() {
     await pageBack(tester);
     await tester.pumpAndSettle();
 
+    final bellCenter = tester.getCenter(find.ancestor(of: _bell, matching: find.byType(IconButton)));
     await state.setDay(clock.now().subtract(const Duration(days: 1)));
     await tester.pumpAndSettle();
     expect(_bell, findsNothing, reason: 'ngày cũ');
+    final back = find.byTooltip('Về hôm nay');
+    expect(
+      tester.getCenter(back),
+      offsetMoreOrLessEquals(bellCenter, epsilon: 0.5),
+      reason: 'nút » dùng đúng ô chuông',
+    );
+    final date = find.descendant(of: find.byType(AppBar), matching: find.byType(TextButton));
+    expect(tester.getCenter(date).dx, closeTo(tester.getSize(find.byType(Scaffold).first).width / 2, 1));
     expect(tester.takeException(), isNull);
   });
 

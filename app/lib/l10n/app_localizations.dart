@@ -3991,11 +3991,11 @@ abstract class AppLocalizations {
   /// **'Ngày sau'**
   String get homeNextDay;
 
-  /// Nút đổi ngày: gợi ý trợ năng khi nhấn giữ mũi tên Ngày sau.
+  /// Nút đổi ngày: nút » ở ngoài cùng bên phải khi đang xem ngày khác hôm nay.
   ///
   /// In vi, this message translates to:
-  /// **'Về ngày hôm nay'**
-  String get homeNextDayLongPressHint;
+  /// **'Về hôm nay'**
+  String get homeBackToToday;
 
   /// Màn chính: nút nổi khi đang xem ngày khác hôm nay, mở bảng Ghi cho ngày đó.
   ///

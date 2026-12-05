@@ -2217,7 +2217,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeNextDay => 'Ngày sau';
 
   @override
-  String get homeNextDayLongPressHint => 'Về ngày hôm nay';
+  String get homeBackToToday => 'Về hôm nay';
 
   @override
   String get homeEditAction => 'Sửa';

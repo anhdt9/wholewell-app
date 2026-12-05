@@ -66,24 +66,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('mục 4: nhấn giữ "Ngày sau" về hôm nay; đang ở hôm nay thì không đổi', (tester) async {
+  testWidgets('mục 4: nút » chỉ hiện khi xem ngày khác, bên phải ›, chạm về hôm nay (thay nhấn giữ ›, 05/12/2026)', (
+    tester,
+  ) async {
     final state = await _makeState(pack);
     addTearDown(state.dispose);
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
-
-    await tester.longPress(find.bySemanticsLabel('Ngày sau'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Hôm nay,'), findsOneWidget);
+    final back = find.byTooltip('Về hôm nay');
+    expect(back, findsNothing);
 
     await state.setDay(clock.now().subtract(const Duration(days: 5)));
     await tester.pumpAndSettle();
     expect(find.textContaining('Hôm nay,'), findsNothing);
-    expect(find.bySemanticsLabel('Ngày sau'), findsOneWidget);
+    expect(tester.getCenter(back).dx, greaterThan(tester.getCenter(find.byTooltip('Ngày sau')).dx));
 
-    await tester.longPress(find.bySemanticsLabel('Ngày sau'));
+    await tester.tap(back);
     await tester.pumpAndSettle();
     expect(find.textContaining('Hôm nay,'), findsOneWidget);
+    expect(back, findsNothing);
     expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

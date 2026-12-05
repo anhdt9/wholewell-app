@@ -10,7 +10,8 @@ flowchart LR
   A[Tab Hôm nay / Nhật ký, hôm nay] -- chạm chuông --> B[Bảng: Vượt giới hạn + Lưu ý lịch]
   B -- chạm › ở một chất --> C[Chi tiết chất]
   B -- vuốt xuống / chạm ngoài / Quay lại --> A
-  A -- lùi ngày --> D[Ngày cũ: không chuông]
+  A -- lùi ngày --> D[Ngày cũ: » thay chỗ chuông]
+  D -- chạm » --> A
   A -- không có cảnh báo, lưu ý --> E[Không chuông]
 ```
 
@@ -18,7 +19,7 @@ flowchart LR
 
 | Màn | Thay đổi |
 |---|---|
-| Thanh trên cùng (Hôm nay, Nhật ký) | Bỏ chữ tiêu đề; thanh chọn ngày ở giữa; chuông ở lề phải (chỉ hôm nay) |
+| Thanh trên cùng (Hôm nay, Nhật ký) | Bỏ chữ tiêu đề; thanh chọn ngày ở giữa; ô ngoài cùng bên phải: chuông (hôm nay) hoặc » (ngày khác) |
 | Bảng cảnh báo hôm nay (mới) | Hai phần: Vượt giới hạn an toàn, Lưu ý lịch hôm nay |
 
 ## Wireframe
@@ -37,9 +38,11 @@ Hôm nay, không có gì (hoặc chỉ có lưu ý đã "Đã hiểu"):
 
 Ngày cũ:
 ┌────────────────────────────────────────┐
-│       ( ‹    28/11/2026     › )        │  ← chuông ẩn, chỗ vẫn chừa; thanh không xê dịch
+│       ( ‹    28/11/2026     › )     »  │  ← » "Về hôm nay" dùng chỗ chuông; thanh không xê dịch
 └────────────────────────────────────────┘
 ```
+
+- Nút » (chủ dự án duyệt 05/12/2026) chỉ hiện khi ngày đang xem không phải hôm nay; chạm thì về hôm nay. Nó thay thao tác nhấn giữ ›, nên › có lại bong bóng "Ngày sau".
 
 ### Bảng cảnh báo hôm nay (kéo từ dưới lên)
 
@@ -82,6 +85,7 @@ Ngày cũ:
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
 | Chuông | Không có cảnh báo và lưu ý: không hiện chuông | — | — | Huy hiệu đỏ (có chất vượt) / hổ phách (chỉ lưu ý) |
+| Nút » | Xem hôm nay: không hiện (ô dành cho chuông) | — | — | — |
 | Phần Vượt giới hạn | "Không có chất nào vượt giới hạn an toàn." (xám, không khung) | — | — | Danh sách chất vượt |
 | Phần Lưu ý lịch | Ẩn cả mục (rà soát UX 04/12/2026) | — | — | Danh sách lưu ý |
 
@@ -90,6 +94,7 @@ Ngày cũ:
 | Vị trí | Chữ hiển thị |
 |---|---|
 | Nhãn trợ năng chuông | Cảnh báo hôm nay: {a} chất vượt giới hạn, {b} lưu ý lịch, {c} mục chưa đọc (hoặc "đã đọc hết"). {a}, {b} tính mọi mục đang có, cả đã đọc (sửa 05/12/2026) |
+| Nút » (bong bóng và nhãn trợ năng) | Về hôm nay |
 | Tiêu đề bảng | Cảnh báo hôm nay |
 | Phần 1 | Vượt giới hạn an toàn ({n}) |
 | Phần 1 trống | Không có chất nào vượt giới hạn an toàn. |
