@@ -90,7 +90,8 @@ abstract class ReminderHostApi {
   /// các lịch này.
   void markHandled(String day, List<int> scheduleIds);
 
-  void showUlAlertNotice();
+  /// Thông báo chung "Có thông tin mới cần xem"; [doseLogged]: vừa ghi từ nút "Đã uống", thêm dòng báo đã ghi.
+  void showUlAlertNotice(bool doseLogged);
 
   /// Thao tác từ thông báo lúc khởi động nguội (null nếu không có).
   PbNotificationAction? takePendingAction();
@@ -98,8 +99,9 @@ abstract class ReminderHostApi {
   /// Lấy yêu cầu ghi kế tiếp từ nút "Đã uống"; null khi hết.
   PbReminderLogRequest? takeLogRequest();
 
-  /// Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo.
-  void completeLogRequest(int requestId, PbReminderLogResult result);
+  /// Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo. [confirmCount]: số lần vừa ghi để báo
+  /// "Đã ghi" trên thông báo của giờ nhắc; 0: không báo.
+  void completeLogRequest(int requestId, PbReminderLogResult result, int confirmCount);
 
   /// Chờ phần ghi nền (chạy khi app đã đóng) xong; trả ngay khi không có.
   @async

@@ -86,6 +86,12 @@ LogReminderDosesUseCase _useCase(AppBootstrap s, FakeNotificationService n, {Dat
 Future<double> _remaining(AppBootstrap s, int product) async =>
     (await s.journal.productDetail(product)).boxes.single.remaining;
 
+/// Đã ghi, thông báo của giờ nhắc báo [count] lần vừa ghi (0: không báo).
+ReminderLogOutcome _logged(int count) => (result: ReminderLogResult.logged, confirmCount: count);
+
+const ReminderLogOutcome _nothing = (result: ReminderLogResult.nothingToLog, confirmCount: 0);
+const ReminderLogOutcome _needsChoice = (result: ReminderLogResult.needsExpiredChoice, confirmCount: 0);
+
 void main() {
   group('ghi từ nút "Đã uống"', () {
     test('hai loại cùng giờ: ghi cả hai với giờ là lúc bấm, trừ kho, báo chuông các lịch đã đánh dấu', () async {
@@ -94,7 +100,7 @@ void main() {
       final zinc = await _scheduled(s, 'Kẽm 15');
       final vitC = await _scheduled(s, 'Vitamin C');
 
-      expect(await _useCase(s, n).log(_request([zinc.schedule, vitC.schedule])), ReminderLogResult.logged);
+      expect(await _useCase(s, n).log(_request([zinc.schedule, vitC.schedule])), _logged(2));
 
       final doses = await s.journal.dosesOn('2026-12-04');
       expect(doses.map((d) => d.productId), unorderedEquals([zinc.product, vitC.product]));
@@ -113,11 +119,23 @@ void main() {
       final other = await _scheduled(s, 'Vitamin C');
       final useCase = _useCase(s, n);
 
-      expect(await useCase.log(_request([zinc.schedule])), ReminderLogResult.logged);
-      expect(await useCase.log(_request([zinc.schedule])), ReminderLogResult.nothingToLog);
+      expect(await useCase.log(_request([zinc.schedule])), _logged(1));
+      expect(await useCase.log(_request([zinc.schedule])), _nothing);
 
       expect((await s.journal.dosesOn('2026-12-04')).single.productId, zinc.product);
       expect(await _remaining(s, other.product), 30);
+    });
+
+    test('đã đánh dấu bớt trong app: số trên thông báo xác nhận là số vừa ghi', () async {
+      final n = FakeNotificationService();
+      final s = await _ready(n);
+      final zinc = await _scheduled(s, 'Kẽm 15');
+      final vitC = await _scheduled(s, 'Vitamin C');
+      final useCase = _useCase(s, n);
+      await useCase.log(_request([zinc.schedule]));
+
+      // Nút trên thông báo vẫn là "Đã uống cả 2".
+      expect(await useCase.log(_request([zinc.schedule, vitC.schedule])), _logged(1));
     });
 
     test('một sản phẩm chỉ còn hộp hết hạn: không ghi loại nào', () async {
@@ -126,14 +144,14 @@ void main() {
       final zinc = await _scheduled(s, 'Kẽm 15');
       final old = await _scheduled(s, 'Sắt', expiry: '2026-11');
 
-      expect(await _useCase(s, n).log(_request([zinc.schedule, old.schedule])), ReminderLogResult.needsExpiredChoice);
+      expect(await _useCase(s, n).log(_request([zinc.schedule, old.schedule])), _needsChoice);
 
       expect(await s.journal.dosesOn('2026-12-04'), isEmpty);
       expect(await _remaining(s, zinc.product), 30);
       expect(n.handled, isNull);
     });
 
-    test('lần ghi làm vượt giới hạn an toàn: gửi thông báo chung, chất đó vẫn là chưa đọc', () async {
+    test('lần ghi làm vượt giới hạn an toàn: thông báo chung kèm dòng đã ghi, chất đó vẫn là chưa đọc', () async {
       final n = FakeNotificationService();
       final s = await _ready(n);
       final mg = await _scheduled(s, 'Magie Cao', ingredients: const [_magnesium]);
@@ -141,11 +159,22 @@ void main() {
       // Đồng hồ trùng ngày ghi: chỉ lần ghi của hôm nay mới có thể bị ghi "đã đọc".
       final result = await withClock(Clock.fixed(_now), () => _useCase(s, n).log(_request([mg.schedule])));
 
-      expect(result, ReminderLogResult.logged);
+      // Thông báo chung đã báo việc ghi: không thêm thông báo xác nhận.
+      expect(result, _logged(0));
       expect(n.ulAlertCount, 1);
+      expect(n.ulAlertSaysLogged, isTrue);
       // Không có bảng phản hồi nên người dùng chưa thấy chất nào: thẻ và huy hiệu chuông ở Hôm nay phải còn.
       final seen = await s.journal.getUiState(UiStateKeys.seenUlNutrients);
       expect(seenUlIdsFor(seen, '2026-12-04'), isEmpty);
+    });
+
+    test('không gửi được thông báo chung: vẫn xác nhận đã ghi trên thông báo nhắc', () async {
+      final n = FakeNotificationService()..ulAlertFails = true;
+      final s = await _ready(n);
+      final mg = await _scheduled(s, 'Magie Cao', ingredients: const [_magnesium]);
+
+      expect(await withClock(Clock.fixed(_now), () => _useCase(s, n).log(_request([mg.schedule]))), _logged(1));
+      expect(await s.journal.dosesOn('2026-12-04'), hasLength(1));
     });
 
     test('đã đọc, xóa lần ghi rồi vượt lại qua nút trên thông báo: chất đó thành chưa đọc', () async {
@@ -157,7 +186,7 @@ void main() {
 
       final result = await withClock(Clock.fixed(_now), () => _useCase(s, n).log(_request([mg.schedule])));
 
-      expect(result, ReminderLogResult.logged);
+      expect(result.result, ReminderLogResult.logged);
       final seen = await s.journal.getUiState(UiStateKeys.seenUlNutrients);
       expect(seenUlIdsFor(seen, '2026-12-04'), {'zinc'}, reason: 'chỉ bỏ dấu của chất vượt lại');
     });
@@ -188,7 +217,7 @@ void main() {
       final zinc = await _scheduled(s, 'Kẽm 15');
       final late = _useCase(s, n, now: _now.add(const Duration(seconds: 9)));
 
-      expect(await late.log(_request([zinc.schedule])), ReminderLogResult.failed);
+      expect(await late.log(_request([zinc.schedule])), reminderLogFailed);
       expect(await s.journal.dosesOn('2026-12-04'), isEmpty);
     });
 
@@ -206,7 +235,7 @@ void main() {
         now: () => _now,
       );
 
-      expect(await useCase.log(_request([1])), ReminderLogResult.failed);
+      expect(await useCase.log(_request([1])), reminderLogFailed);
     });
 
     test('bấm sau nửa đêm: ghi vào lần của hôm qua, lần tối nay vẫn được nhắc', () async {
@@ -217,7 +246,7 @@ void main() {
 
       expect(
         await _useCase(s, n, now: tap).log(_request([zinc.schedule], day: '2026-12-04', minutes: 23 * 60, at: tap)),
-        ReminderLogResult.logged,
+        _logged(1),
       );
 
       expect((await s.journal.occurrencesOn('2026-12-04')).single.status, OccurrenceStatus.taken);
@@ -276,7 +305,7 @@ void main() {
 
     await pumpWholeWellApp(tester, s);
     await tester.pumpAndSettle();
-    expect(n.completedLogs, [(id: 1, result: ReminderLogResult.logged)]);
+    expect(n.completedLogs, [(id: 1, result: ReminderLogResult.logged, confirmCount: 1)]);
 
     n.emitLogRequest(_request([vitC.schedule], minutes: _evening + 15, at: clock.now()));
     await tester.pumpAndSettle();
@@ -315,7 +344,7 @@ void main() {
         createDb: () async => DriftJournalDbService(opener()),
       );
 
-      expect(n.completedLogs, [(id: 1, result: ReminderLogResult.logged)]);
+      expect(n.completedLogs, [(id: 1, result: ReminderLogResult.logged, confirmCount: 1)]);
       expect(n.finishedBackgroundLogs, 1);
       final reopened = await opener().open() as Opened;
       expect((await reopened.repository.occurrencesOn(today)).single.status, OccurrenceStatus.taken);
@@ -331,7 +360,7 @@ void main() {
         createDb: () async => MemoryJournalDbService(),
       );
 
-      expect(n.completedLogs, [(id: 1, result: ReminderLogResult.failed)]);
+      expect(n.completedLogs, [(id: 1, result: ReminderLogResult.failed, confirmCount: 0)]);
       expect(n.finishedBackgroundLogs, 1);
     });
 

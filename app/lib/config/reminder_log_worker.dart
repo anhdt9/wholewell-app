@@ -49,8 +49,8 @@ Future<void> _drain(
       request != null;
       request = await notifications.takeReminderLogRequest()
     ) {
-      final result = useCase == null ? ReminderLogResult.failed : await useCase.log(request);
-      await notifications.completeReminderLogRequest(request.id, result);
+      final outcome = useCase == null ? reminderLogFailed : await useCase.log(request);
+      await notifications.completeReminderLogRequest(request.id, outcome.result, confirmCount: outcome.confirmCount);
     }
   } finally {
     await _close(schedules, db);

@@ -37,6 +37,19 @@ class ReminderLogicTest {
         assertEquals("Chưa ghi được lần uống. Chạm để ghi trong app.", ReminderLogic.TEXT_LOG_FAILED)
         assertEquals("Chưa ghi vì có hộp đã hết hạn. Chạm để chọn cách ghi.", ReminderLogic.TEXT_EXPIRED_BOX)
         assertEquals("Có thông tin mới cần xem", ReminderLogic.TEXT_UL_NOTICE)
+        assertEquals("Đã ghi lần uống.", ReminderLogic.TEXT_DOSE_LOGGED)
+    }
+
+    @Test
+    fun thongBaoDaGhiTheoGioBamVaSoLanVuaGhi() {
+        val zone = TimeZone.getTimeZone("UTC")
+        fun at(hour: Int, minute: Int) = Calendar.getInstance(zone).apply {
+            clear()
+            set(2026, Calendar.DECEMBER, 5, hour, minute, 45)
+        }.timeInMillis
+        assertEquals("Đã ghi lần uống lúc 15:00", ReminderLogic.formatLoggedTitle(1, at(15, 0), zone))
+        assertEquals("Đã ghi 2 loại lúc 00:05", ReminderLogic.formatLoggedTitle(2, at(0, 5), zone))
+        assertEquals(5_000L, ReminderLogic.LOGGED_TIMEOUT_MILLIS)
     }
 
     @Test

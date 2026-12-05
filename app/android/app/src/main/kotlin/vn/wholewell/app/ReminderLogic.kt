@@ -36,12 +36,18 @@ object ReminderLogic {
     /** Hạn ghi từ nút "Đã uống": quá hạn thì báo chưa ghi được (Android giới hạn thời gian xử lý nền). */
     const val LOG_TIMEOUT_MILLIS: Long = 8L * 1000L
 
+    /** Thông báo "Đã ghi" tự mất sau chừng này. */
+    const val LOGGED_TIMEOUT_MILLIS: Long = 5L * 1000L
+
     // Chữ trên thông báo (thiết kế notification-log-dose).
     const val TEXT_OPEN_APP = "Mở app"
     const val TEXT_LOGGING = "Đang ghi lần uống…"
     const val TEXT_LOG_FAILED = "Chưa ghi được lần uống. Chạm để ghi trong app."
     const val TEXT_EXPIRED_BOX = "Chưa ghi vì có hộp đã hết hạn. Chạm để chọn cách ghi."
     const val TEXT_UL_NOTICE = "Có thông tin mới cần xem"
+
+    /** Dòng dưới của thông báo cảnh báo khi vừa ghi từ nút "Đã uống". */
+    const val TEXT_DOSE_LOGGED = "Đã ghi lần uống."
 
     /** Ngày dữ liệu cũ không có: coi như lịch đã có hiệu lực từ trước. */
     private const val LEGACY_VALID_FROM = "0000-01-01"
@@ -51,6 +57,13 @@ object ReminderLogic {
         val h = m / 60
         val min = m % 60
         return "%02d:%02d".format(h, min)
+    }
+
+    /** Tiêu đề thông báo "Đã ghi": [count] lần vừa ghi, giờ uống là lúc bấm [atMillis]. Không nêu tên sản phẩm. */
+    fun formatLoggedTitle(count: Int, atMillis: Long, timeZone: TimeZone = TimeZone.getDefault()): String {
+        val cal = Calendar.getInstance(timeZone).apply { timeInMillis = atMillis }
+        val time = formatHhMm(cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))
+        return if (count > 1) "Đã ghi $count loại lúc $time" else "Đã ghi lần uống lúc $time"
     }
 
     /** Tên app đã có ở dòng đầu do Android thêm nên tiêu đề không lặp lại. */

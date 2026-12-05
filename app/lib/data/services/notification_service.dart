@@ -118,7 +118,9 @@ abstract interface class NotificationService {
 
   /// Mã lịch đã đánh dấu (uống hoặc bỏ qua) trong [day]; thay hẳn danh sách trước. Chuông ngày đó bỏ qua các lịch này.
   Future<void> markHandled(String day, List<int> scheduleIds);
-  Future<void> showUlAlertNotice();
+
+  /// Thông báo chung "Có thông tin mới cần xem"; [doseLogged]: vừa ghi từ nút "Đã uống", thêm dòng báo đã ghi.
+  Future<void> showUlAlertNotice({bool doseLogged = false});
   Stream<NotificationAction> get onNotificationAction;
   Future<NotificationAction?> takePendingNotificationAction();
 
@@ -128,8 +130,9 @@ abstract interface class NotificationService {
   /// Lấy yêu cầu ghi kế tiếp; null khi hết.
   Future<ReminderLogRequest?> takeReminderLogRequest();
 
-  /// Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo.
-  Future<void> completeReminderLogRequest(int id, ReminderLogResult result);
+  /// Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo. [confirmCount]: số lần vừa ghi để báo
+  /// "Đã ghi" trên thông báo của giờ nhắc; 0: không báo.
+  Future<void> completeReminderLogRequest(int id, ReminderLogResult result, {int confirmCount = 0});
 
   /// Chờ phần ghi nền (chạy khi app đã đóng) xong; trả ngay khi không có.
   Future<void> waitForBackgroundLog();
@@ -206,7 +209,7 @@ class PigeonNotificationService implements NotificationService {
   Future<void> cancelWindow(int timeOfDayMinutes) => _api.cancelWindow(timeOfDayMinutes);
 
   @override
-  Future<void> showUlAlertNotice() => _api.showUlAlertNotice();
+  Future<void> showUlAlertNotice({bool doseLogged = false}) => _api.showUlAlertNotice(doseLogged);
 
   @override
   Stream<NotificationAction> get onNotificationAction => _ctrl.stream;
@@ -238,13 +241,13 @@ class PigeonNotificationService implements NotificationService {
   }
 
   @override
-  Future<void> completeReminderLogRequest(int id, ReminderLogResult result) =>
+  Future<void> completeReminderLogRequest(int id, ReminderLogResult result, {int confirmCount = 0}) =>
       _api.completeLogRequest(id, switch (result) {
         ReminderLogResult.logged => PbReminderLogResult.logged,
         ReminderLogResult.nothingToLog => PbReminderLogResult.nothingToLog,
         ReminderLogResult.needsExpiredChoice => PbReminderLogResult.needsExpiredChoice,
         ReminderLogResult.failed => PbReminderLogResult.failed,
-      });
+      }, confirmCount);
 
   @override
   Future<void> waitForBackgroundLog() => _api.waitForBackgroundLog();
@@ -283,6 +286,12 @@ class FakeNotificationService implements NotificationService {
   /// Lần gọi [markHandled] gần nhất (null: chưa gọi).
   ({String day, List<int> scheduleIds})? handled;
   int ulAlertCount = 0;
+
+  /// Thông báo cảnh báo gần nhất có dòng "Đã ghi lần uống." hay không.
+  bool ulAlertSaysLogged = false;
+
+  /// true: gửi thông báo cảnh báo bị lỗi.
+  bool ulAlertFails = false;
   int openedSettingsCount = 0;
   int openedExactAlarmSettingsCount = 0;
   final _ctrl = StreamController<NotificationAction>.broadcast();
@@ -290,7 +299,7 @@ class FakeNotificationService implements NotificationService {
 
   /// Yêu cầu ghi đang chờ lấy và kết quả đã báo.
   final List<ReminderLogRequest> logRequests = [];
-  final List<({int id, ReminderLogResult result})> completedLogs = [];
+  final List<({int id, ReminderLogResult result, int confirmCount})> completedLogs = [];
 
   /// Phần ghi nền đang chạy: [waitForBackgroundLog] chờ nó; null thì trả ngay.
   Completer<void>? backgroundLog;
@@ -347,8 +356,10 @@ class FakeNotificationService implements NotificationService {
   }
 
   @override
-  Future<void> showUlAlertNotice() async {
+  Future<void> showUlAlertNotice({bool doseLogged = false}) async {
+    if (ulAlertFails) throw StateError('không gửi được thông báo');
     ulAlertCount++;
+    ulAlertSaysLogged = doseLogged;
   }
 
   @override
@@ -368,8 +379,8 @@ class FakeNotificationService implements NotificationService {
   Future<ReminderLogRequest?> takeReminderLogRequest() async => logRequests.isEmpty ? null : logRequests.removeAt(0);
 
   @override
-  Future<void> completeReminderLogRequest(int id, ReminderLogResult result) async {
-    completedLogs.add((id: id, result: result));
+  Future<void> completeReminderLogRequest(int id, ReminderLogResult result, {int confirmCount = 0}) async {
+    completedLogs.add((id: id, result: result, confirmCount: confirmCount));
   }
 
   @override

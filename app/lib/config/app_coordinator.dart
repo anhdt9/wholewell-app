@@ -300,7 +300,12 @@ class AppCoordinator {
         while (!_disposed && _session.status == DataStatus.ready && _journalDb.journal != null) {
           final request = await _notifications.takeReminderLogRequest();
           if (request == null) break;
-          await _notifications.completeReminderLogRequest(request.id, await _logReminder.log(request));
+          final outcome = await _logReminder.log(request);
+          await _notifications.completeReminderLogRequest(
+            request.id,
+            outcome.result,
+            confirmCount: outcome.confirmCount,
+          );
         }
       } while (_logAgain && !_disposed);
     } on Object {
