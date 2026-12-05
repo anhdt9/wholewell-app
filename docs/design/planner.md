@@ -197,7 +197,7 @@ Ngày khác năm hiện đủ "13/12/2027".
 | Đặt lịch | — | Như hiện nay | "Lượng phải lớn hơn 0." | Như hiện nay |
 | Chưa đánh dấu | "Không còn lần nào chưa đánh dấu." | Dòng đang ghi có vòng quay, nút của dòng tắt | "Chưa lưu được" như hiện nay, dòng ở lại | Bảng cảnh báo vượt giới hạn như khi ghi |
 
-## Nội dung chữ
+### Nội dung chữ
 
 | Vị trí | Chữ hiển thị |
 |---|---|
@@ -217,10 +217,251 @@ Ngày khác năm hiện đủ "13/12/2027".
 | Thông báo nhỏ | Đã ghi lần uống {giờ} theo lịch · Đã bỏ qua lần {giờ} · Hoàn tác |
 | Ghi nhanh | Đã ghi {tên}, tính cho lần {giờ} · Đã ghi {tên}, uống thêm |
 
-## Kiểm theo nguyên tắc (`docs/design/README.md`)
+### Kiểm theo nguyên tắc (`docs/design/README.md`)
 
 - [x] Lời lẽ đúng vai tham chiếu: chỉ nói số còn và ngày theo lịch, không khuyên mua hay uống.
 - [x] Ẩn số calo: không màn nào ở đợt 0 hiện calo.
 - [x] Tối đa 3 lần chạm: uống thêm (Ghi → Bổ sung → Ghi); đánh dấu bù (tab Bổ sung → thẻ → Đã uống).
 - [x] Cỡ chữ 200%, vùng chạm 48 dp: lựa chọn là hai dòng radio, nút xuống dòng được; không dùng màu làm dấu hiệu duy nhất.
+- [x] Không quảng cáo.
+
+## Đợt 1. Thời gian biểu uống hằng ngày
+
+Trạng thái đợt 1: Nháp (chờ chủ dự án duyệt)
+
+Ví dụ trong tài liệu: hôm nay thứ bảy 05/12; "Sản phẩm A", "Sản phẩm B", "Sản phẩm D" tính theo viên, "Sản phẩm C" theo gói.
+
+### Luồng người dùng
+
+```mermaid
+flowchart LR
+  A[Tab Bổ sung] -->|thẻ Thời gian biểu uống| T[Thời gian biểu uống]
+  L[Lần uống hôm nay] -->|biểu tượng ở thanh trên| T
+  T -->|＋ Thêm giờ| E[Thêm giờ uống]
+  T -->|chạm một giờ| E2[Sửa giờ]
+  T -->|Tạm dừng…| P[Bảng Tạm dừng]
+  P2[Chi tiết sản phẩm] -->|Tạm dừng sản phẩm này| P
+  T -->|chạm dòng đang tạm dừng| R[Bảng sản phẩm đang tạm dừng]
+  P2 -->|chạm lịch đang tạm dừng| R
+  E -->|Lưu, vượt giới hạn| W[Bảng Lịch này vượt giới hạn an toàn]
+  W -->|Vẫn lưu| T
+  E -->|Lưu| T
+```
+
+### Danh sách màn hình
+
+| Màn | Đổi gì | Vào từ | Ra tới |
+|---|---|---|---|
+| Thời gian biểu uống (mới) | Lịch cả ngày, nhóm theo giờ; mục đang tạm dừng | Tab Bổ sung, Lần uống hôm nay | Thêm giờ, Sửa giờ, bảng Tạm dừng |
+| Thêm giờ uống, Sửa giờ (mới) | Một giờ, tích nhiều sản phẩm, mỗi sản phẩm một lượng, lưu một lần | Thời gian biểu | Thời gian biểu |
+| Bảng Tạm dừng (mới) | Cả lịch hoặc vài sản phẩm, đến ngày chọn | Thời gian biểu, Chi tiết sản phẩm | Màn vừa mở nó |
+| Bảng sản phẩm đang tạm dừng (mới) | Uống lại ngay, đổi ngày, xóa lịch | Thời gian biểu, Chi tiết sản phẩm | Màn vừa mở nó |
+| Tab Bổ sung | Thêm thẻ "Thời gian biểu uống" | Thanh dưới | Thời gian biểu |
+| Lần uống hôm nay | Nút mở Thời gian biểu; màn trống đổi chữ | Như hiện nay | Thời gian biểu |
+| Chi tiết sản phẩm | Mục "Lịch" hiện lịch tạm dừng; dòng "Tạm dừng sản phẩm này" | Tab Bổ sung | Hai bảng trên |
+
+### Wireframe
+
+#### Tab Bổ sung
+
+```
+┌──────────────────────────────────┐
+│ Bổ sung                          │
+├──────────────────────────────────┤
+│ ┌ ⏱ Lần uống hôm nay         › ┐ │
+│ │   ✓ 07:00 Sản phẩm A         │ │
+│ │   ○ 23:00 Sản phẩm C         │ │
+│ └──────────────────────────────┘ │
+│ ┌ ▦ Thời gian biểu uống      › ┐ │
+│ │   07:00 · 23:00              │ │
+│ │   1 sản phẩm đang tạm dừng   │ │
+│ └──────────────────────────────┘ │
+│ Kho                              │
+│ …                                │
+└──────────────────────────────────┘
+```
+
+- Dòng phụ của thẻ: các giờ đang có lịch (nhiều thì cắt "…"); thêm dòng "{n} sản phẩm đang tạm dừng" khi có. Cả lịch tạm dừng: "Tạm dừng, uống lại từ thứ bảy 12/12". Chưa có lịch: "Chưa có lịch. Lập giờ uống cho cả ngày."
+
+#### Lần uống hôm nay
+
+- Thanh trên thêm nút biểu tượng "Thời gian biểu uống".
+- Màn trống khi đã có sản phẩm: "Chưa có lịch uống." và nút "Lập thời gian biểu". Mọi lịch đang tạm dừng: "Lịch uống đang tạm dừng. Uống lại từ thứ bảy 12/12." và nút "Mở thời gian biểu". Chưa có sản phẩm: như hiện nay.
+
+#### Thời gian biểu uống
+
+```
+┌──────────────────────────────────┐
+│ ← Thời gian biểu uống            │
+├──────────────────────────────────┤
+│ ┌ ⚠ Lịch hôm nay vượt giới     › ┐│
+│ │   hạn an toàn: Magie           ││
+│ └────────────────────────────────┘│
+│ Mỗi ngày                         │
+│ ┌ 07:00                       ›  ┐│
+│ │ Sản phẩm A · 1 viên            ││
+│ │ Sản phẩm B · 2 viên            ││
+│ └────────────────────────────────┘│
+│ ┌ 22:00                          ┐│
+│ │ Sản phẩm C · 1 gói             ││
+│ │   Còn đến hết hôm nay          ││
+│ └────────────────────────────────┘│
+│ ┌ 23:00                       ›  ┐│
+│ │ Sản phẩm C · 1 gói             ││
+│ │   Từ ngày mai                  ││
+│ └────────────────────────────────┘│
+│ Đang tạm dừng                    │
+│ ⏸ Sản phẩm D                   › │
+│   23:00 · 1 viên                 │
+│   Uống lại từ thứ bảy 12/12      │
+│ ⏸ Tạm dừng…                    › │
+│ ⓘ Lưu ý lịch …                   │
+│                    [＋ Thêm giờ]  │
+└──────────────────────────────────┘
+```
+
+- Mỗi giờ một thẻ; chạm thẻ mở "Sửa giờ". Giờ chỉ còn lịch "đến hết hôm nay" thì thẻ không bấm được, không có mũi tên.
+- Thẻ cảnh báo trên cùng chỉ hiện khi tổng lịch hôm nay vượt giới hạn; chạm mở bảng chi tiết như bảng cảnh báo khi lưu, chỉ có nút "Đóng".
+- Lưu ý theo 5 quy tắc lịch của lịch hôm nay nằm cuối danh sách, như ở Chi tiết sản phẩm.
+- "Tạm dừng…" chỉ hiện khi có lịch đang chạy.
+
+#### Thêm giờ uống, Sửa giờ
+
+```
+┌──────────────────────────────────┐
+│ ✕ Sửa giờ 07:00              Lưu │
+├──────────────────────────────────┤
+│ ⏱ Giờ uống                       │
+│   07:00                          │
+│ [Sáng 07:00] [Trưa 12:00] [Tối …]│
+│ Uống vào giờ này                 │
+│ ☑ Sản phẩm A                     │
+│   ┌ Lượng mỗi lần ─────────────┐ │
+│   │ 1                     viên │ │
+│   └────────────────────────────┘ │
+│   1 khẩu phần · mỗi khẩu phần    │
+│   1 viên                         │
+│ ☑ Sản phẩm B                     │
+│   ┌ Lượng mỗi lần ─────────────┐ │
+│   │ 2                     viên │ │
+│   └────────────────────────────┘ │
+│   2 khẩu phần · …                │
+│ ☐ Sản phẩm C                     │
+│ ☐ Sản phẩm D                     │
+│ ⓘ Lưu ý lịch …                   │
+│ 🗑 Bỏ cả giờ này                  │
+└──────────────────────────────────┘
+```
+
+- Danh sách là mọi sản phẩm trong kho; sản phẩm đang uống ở giờ này đứng trước và đã tích. Thứ tự cố định lúc mở, tích hay bỏ không làm dòng nhảy chỗ.
+- Tích thì hiện ô lượng, điền sẵn một khẩu phần. Bỏ tích thì ô ẩn; tích lại giữ số đã gõ.
+- Thêm giờ: giờ điền sẵn là bữa đầu tiên chưa có giờ nào trong thời gian biểu; chưa tích sản phẩm nào, "Lưu" tắt.
+- Đổi giờ là đổi giờ cả nhóm. Giờ mới đã có sản phẩm: dòng dưới ô giờ "Giờ 08:00 đã có lịch; lưu thì gộp chung." Một sản phẩm sẽ có hai lần cùng giờ thì dưới ô lượng của nó ghi "Đã có lịch 2 viên lúc 08:00; lưu thì uống hai lần."
+- Sản phẩm đang có hai lịch cùng giờ thì hiện hai dòng, mỗi dòng một lượng.
+- Tích một sản phẩm đang tạm dừng thì dưới ô lượng ghi "Đang tạm dừng, uống lại từ thứ bảy 12/12. Lịch thêm ở đây uống từ hôm nay."
+- "Bỏ cả giờ này" chỉ có khi sửa; hỏi lại trước khi bỏ. Sửa giờ mà bỏ tích hết rồi "Lưu" cũng hỏi như vậy.
+- Lưu: lịch không đổi thì giữ nguyên; thêm, đổi, bỏ được lưu cùng một lần, lỗi thì không lịch nào đổi. Lịch hôm nay đã đánh dấu thì thay đổi của nó áp dụng từ ngày mai (như hiện nay), thông báo nhỏ nói rõ.
+- Lần đầu đặt lịch: xác nhận "Giờ trong ngày" trước, và mời bật nhắc giờ sau khi lưu, như khi đặt từ Chi tiết sản phẩm.
+- Đóng khi đã đổi: hỏi "Bỏ thay đổi?".
+
+#### Bảng "Lịch này vượt giới hạn an toàn"
+
+- Dùng bảng hiện có ("Sửa lịch", "Vẫn lưu"), chỉ gồm chất mà sản phẩm đang tích ở giờ này góp vào.
+- Xét tổng lịch của ngày áp dụng, ngày mai và từng ngày có sản phẩm tạm dừng uống lại, để lịch mới cộng với lịch sắp chạy lại không vượt mà không báo.
+
+#### Bảng Tạm dừng
+
+```
+┌──────────────────────────────────┐
+│ Tạm dừng lịch uống               │
+│ Trong thời gian này không có lần │
+│ uống, không nhắc, không tính vào │
+│ ngày đủ uống.                    │
+│ ☐ Cả lịch uống                   │
+│ ☑ Sản phẩm D                     │
+│ ☐ Sản phẩm A                     │
+│ 📅 Uống lại từ                    │
+│    thứ bảy 12/12               › │
+│ Lần hôm nay đã đánh dấu giữ      │
+│ nguyên.                          │
+│ [          Tạm dừng            ] │
+└──────────────────────────────────┘
+```
+
+- Mở từ Thời gian biểu thì chưa tích gì; từ Chi tiết sản phẩm thì tích sẵn sản phẩm đó. Tích "Cả lịch uống" là chọn hết.
+- Tạm dừng một sản phẩm là dừng mọi giờ của nó.
+- "Uống lại từ" mặc định sau 7 ngày; chọn được từ ngày mai. Nút "Tạm dừng" tắt khi chưa tích gì.
+- Đến ngày đó lịch tự chạy lại, kể cả khi không mở app.
+
+#### Bảng sản phẩm đang tạm dừng
+
+```
+┌──────────────────────────────────┐
+│ Sản phẩm D                       │
+│ Tạm dừng, uống lại từ thứ bảy    │
+│ 12/12                            │
+│ ▶ Uống lại từ hôm nay            │
+│ 📅 Đổi ngày uống lại              │
+│ 🗑 Xóa lịch                       │
+└──────────────────────────────────┘
+```
+
+- "Uống lại từ hôm nay" vượt giới hạn thì hiện bảng cảnh báo trước, nút "Vẫn uống lại".
+- "Xóa lịch" hỏi lại; kho và lần uống đã ghi giữ nguyên.
+
+#### Chi tiết sản phẩm, mục "Lịch"
+
+```
+│ Lịch                             │
+│ ⏸ Mỗi ngày 1 viên lúc 23:00    › │
+│   Tạm dừng, uống lại từ thứ bảy  │
+│   12/12                          │
+│ ＋ Thêm lịch                    › │
+│ ⏸ Tạm dừng sản phẩm này        › │
+```
+
+- "Tạm dừng sản phẩm này" chỉ hiện khi sản phẩm có lịch đang chạy.
+- Lịch đổi áp dụng từ ngày mai vẫn ghi "Từ ngày mai" như hiện nay; chỉ lịch có quãng nghỉ mới ghi "Tạm dừng".
+
+### Thêm so với đặc tả (duyệt thiết kế là duyệt cả)
+
+- "Uống lại từ hôm nay" và "Đổi ngày uống lại" cho sản phẩm đang tạm dừng.
+- Cảnh báo giới hạn xét cả ngày sản phẩm tạm dừng uống lại.
+
+Không đổi lược đồ: "tạm dừng" là lịch cũ kết thúc và lịch mới bắt đầu sau một quãng nghỉ.
+
+### Trạng thái
+
+| Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
+|---|---|---|---|---|
+| Thời gian biểu | Có sản phẩm: "Chưa có lịch uống." + "Thêm giờ". Kho trống: "Chưa có sản phẩm nào trong kho." + "Thêm sản phẩm" | Vòng quay khi đang đọc | "Không tải được lịch." + "Thử lại" | Thẻ vượt giới hạn |
+| Thêm giờ, Sửa giờ | Chưa tích: "Lưu" tắt | "Lưu" quay, ô khóa | "Lượng phải lớn hơn 0." dưới ô; lưu lỗi: hộp "Chưa lưu được" như hiện nay | Bảng vượt giới hạn; lưu ý lịch |
+| Bảng Tạm dừng, bảng đang tạm dừng | — | Nút quay, các dòng khóa | Hộp "Chưa lưu được" như hiện nay | "Uống lại từ hôm nay": bảng vượt giới hạn |
+
+### Nội dung chữ
+
+| Vị trí | Chữ hiển thị |
+|---|---|
+| Thẻ ở tab Bổ sung, tiêu đề màn, nút ở Lần uống hôm nay | Thời gian biểu uống |
+| Dòng phụ của thẻ | {các giờ} · {n} sản phẩm đang tạm dừng · Tạm dừng, uống lại từ {ngày} · Chưa có lịch. Lập giờ uống cho cả ngày. |
+| Màn trống ở Lần uống hôm nay | Chưa có lịch uống. / Lập thời gian biểu · Lịch uống đang tạm dừng. Uống lại từ {ngày}. / Mở thời gian biểu |
+| Thẻ cảnh báo | Lịch hôm nay vượt giới hạn an toàn: {tên chất} |
+| Nhóm | Mỗi ngày · Đang tạm dừng |
+| Dòng sản phẩm | {tên} · {lượng} {đơn vị} · Còn đến hết hôm nay · Từ ngày mai · Uống lại từ {ngày} |
+| Nút | Thêm giờ · Tạm dừng… |
+| Màn một giờ | Thêm giờ uống · Sửa giờ {giờ} · Giờ uống · Uống vào giờ này · Lượng mỗi lần · Bỏ cả giờ này |
+| Báo gộp giờ | Giờ {giờ} đã có lịch; lưu thì gộp chung. · Đã có lịch {lượng} {đơn vị} lúc {giờ}; lưu thì uống hai lần. |
+| Báo sản phẩm đang tạm dừng | Đang tạm dừng, uống lại từ {ngày}. Lịch thêm ở đây uống từ hôm nay. |
+| Hỏi bỏ giờ | Bỏ cả giờ {giờ}? / {n} lịch uống kết thúc. Lần uống đã ghi vẫn giữ. / Bỏ cả giờ |
+| Thông báo nhỏ | Đã lưu giờ {giờ} · Đã lưu. {n} thay đổi áp dụng từ ngày mai vì hôm nay đã đánh dấu. · Đã bỏ giờ {giờ} · Đã tạm dừng, uống lại từ {ngày} · Đã cho uống lại từ hôm nay |
+| Bảng Tạm dừng | Tạm dừng lịch uống / Trong thời gian này không có lần uống, không nhắc, không tính vào ngày đủ uống. / Cả lịch uống / Uống lại từ / Lần hôm nay đã đánh dấu giữ nguyên. / Tạm dừng |
+| Bảng đang tạm dừng | Tạm dừng, uống lại từ {ngày} / Uống lại từ hôm nay / Đổi ngày uống lại / Xóa lịch / Vẫn uống lại |
+| Chi tiết sản phẩm | Tạm dừng sản phẩm này |
+
+### Kiểm theo nguyên tắc (`docs/design/README.md`)
+
+- [x] Lời lẽ đúng vai tham chiếu: chỉ xếp giờ theo lựa chọn của người dùng, không gợi ý liều hay giờ nên uống ngoài 5 quy tắc có nguồn.
+- [x] Ẩn số calo: không màn nào ở đợt 1 hiện calo.
+- [x] Thao tác chính (đánh dấu đã uống) không đổi; lập lịch không phải ghi nhật ký.
+- [x] Cỡ chữ 200%, vùng chạm 48 dp: sản phẩm là ô tích cả dòng, ô lượng nằm dưới tên; trạng thái tạm dừng có chữ và biểu tượng, không chỉ màu.
 - [x] Không quảng cáo.
