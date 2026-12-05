@@ -696,6 +696,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Buổi tập (mục 16):** Thêm có nhóm "Gần đây" tối đa 5 và chọn giờ; Sửa là biểu mẫu ngắn, đổi hoạt động qua màn tìm, "Xóa khỏi nhật ký" thấy ngay; không ghi được giờ chưa tới.
     - **Mức vận động (mục 17):** bốn dòng chọn kèm mô tả theo ngưỡng trong gói; gợi ý tính 7 ngày tới hôm nay, chỉ khi ít nhất 4 ngày có ghi và có buổi tập (`minLoggedDays: 4` trong `build_pack.py`; không đổi con số của chuẩn nên giữ phiên bản gói 2026.11.25-2). Không đổi lược đồ CSDL.
     - Ngày 05/12/2026: app 722 test đạt, 7 bỏ qua trên máy dev; engine 396, `journal_db` 157; `flutter analyze`, `verify_pack.py` và định dạng sạch.
+    - S24: 05/12/2026 cài bản prod build từ commit 70b5da0 của nhánh này, trước khi gộp (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. Chưa thử trên máy.
 
 102. **Chỉnh giao diện theo góp ý trên máy, sửa màn Ghi nước mở chậm** (04/12/2026; nhánh `fix/can-doi-giao-dien-0412`, [PR #142](https://github.com/anhdt9/wholewell-app/pull/142) **đã gộp**; sửa nhỏ sau khi xem trên máy, không cần đặc tả; mục 101 làm sau, ở nhánh `feat/audit-ux-3-16-17`):
     - **Ghi nước mở chậm:** cùng nguyên nhân với Giờ trong ngày: lượng lần trước đọc muộn nên khung đầu trống, mà hiệu ứng chuyển màn Material 3 chụp khung đó. Nay Hôm nay đọc sẵn (`JournalDayRepository.watchLastWaterMl`), màn có ô nhập ngay khung đầu. Rà các màn khác bằng test tạm: Chi tiết sản phẩm và Quản lý hộp còn vòng tải ở khung đầu, **chưa sửa**.
