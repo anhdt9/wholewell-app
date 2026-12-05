@@ -27,6 +27,7 @@ Thẻ lần uống kế tiếp ở tab Hôm nay gọn và cân đối, cùng b�
   - **Nút** ("Đã uống", "Đã uống cả {n}", "Uống sớm?", "Đánh dấu") ở dưới, thẳng lề trái với chữ "Lần uống" (lùi 40 dp + khoảng cách), rộng tới lề phải của thẻ, cao 44 dp.
   - Giữ màu nền và viền nhấn của thẻ.
   - Từ 05/12/2026 (chủ dự án duyệt): thẻ này chỉ vào khung "Đã uống" từ đúng giờ uống tới hết +2 giờ (`classifyNextDosePhase`); trước giờ uống là "Uống sớm?" dù đã trong khung ±2 giờ. Màn Lần uống hôm nay giữ khung ±2 giờ.
+  - Cũng từ 05/12/2026 (chủ dự án yêu cầu): "Uống sớm?" chỉ hiện trong 1 giờ trước giờ uống (`offersTakeEarly`); sớm hơn thẻ không có nút, chạm cả hàng vẫn mở Lần uống hôm nay.
 - Khi đã đánh dấu hết ("Lần uống hôm nay" / "Đã hoàn tất…"): cùng hàng đầu như trên (icon 40 dp, hai dòng, mũi tên ›), nền thẻ thường như hiện nay.
 - Chuỗi "Xem tất cả ›" không còn dùng ở thẻ thì bỏ khỏi ARB nếu không chỗ nào khác dùng. Nhãn trợ năng của hàng đầu: "Lần uống {giờ}, {sản phẩm}. Xem tất cả lần uống hôm nay".
 
@@ -40,7 +41,7 @@ Thẻ lần uống kế tiếp ở tab Hôm nay gọn và cân đối, cùng b�
 - [x] Không còn nút chữ "Xem tất cả ›"; chạm hàng đầu mở màn Lần uống hôm nay.
 - [x] Bấm "Đã uống" ghi như hiện nay.
 - [x] Cỡ chữ 200%, rộng 360 dp: không tràn (test màn).
-- [x] Trong 2 giờ trước giờ uống thẻ vẫn là "Uống sớm?"; đúng giờ thẻ tự hiện "Đã uống" (test màn, 05/12/2026).
+- [x] Sớm hơn 1 giờ thẻ chưa có nút; trong 1 giờ trước giờ uống là "Uống sớm?"; đúng giờ thẻ tự hiện "Đã uống" (test màn, 05/12/2026).
 
 ## Ngoài phạm vi
 

@@ -769,7 +769,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Dòng có chữ tên hợp chất (vd. "Boron Citrate 200 mg", "Vanadyl Sulfate 10 mg") mà không ghi "as/from" hay nguyên tố thì "chưa rõ dạng": vẫn tính cả con số trên nhãn vào tổng và giới hạn, đánh dấu chưa chắc. "Boron (as boron citrate) 3 mg" vẫn là nguyên tố.
     - Engine: chất không có mức khuyến nghị (bo, vanadi, niken) dạng chưa rõ và không có tỷ lệ hợp chất thì ghi cả lượng, `uncertain` (trước chỉ tính vào giới hạn, tổng để trống). Thêm một ca fixtures; gói dữ liệu không đổi.
     - Màn sửa thành phần của bo, vanadi có ô "Dạng trên nhãn" (Nguyên tố / Chưa rõ dạng); Chi tiết chất có câu ghi chú khi trong ngày có dòng như vậy. Thành phần đã lưu trước đó không tự đổi.
-    - Ngày 05/12/2026: app 694 test đạt, 7 bỏ qua; engine 317 test đạt; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
+    - Ngày 05/12/2026: app 694 test đạt, 7 bỏ qua; engine 317 test đạt; `flutter analyze` và định dạng sạch. Chủ dự án đã gộp (PR #152); cài bản prod từ `main` (ac4dabf) lên S24 lúc 12:35 bằng `adb install -r --user 0`, dữ liệu giữ nguyên.
+113. **"Uống sớm?" chỉ trong 1 giờ trước giờ uống** (chủ dự án yêu cầu 05/12/2026; nhánh `fix/uong-som-mot-gio`; đổi nhỏ, ghi vào [đặc tả](specs/next-dose-card.md) và [thiết kế](design/next-dose-card.md)):
+    - Cùng PR, chủ dự án chọn trong 3 phương án: nút » ở thanh ngày có nền tonal của M3, để không lạc xa nút ›.
+    - Thẻ lần uống ở Hôm nay: sớm hơn 1 giờ không có nút (chạm cả hàng vẫn mở Lần uống hôm nay); trong 1 giờ trước giờ uống là "Uống sớm?"; từ giờ uống như mục 111. Màn Lần uống hôm nay không đổi.
+    - Ngày 05/12/2026: app 694 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
 
 ## Để sau MVP (giai đoạn 2)
 

@@ -122,6 +122,8 @@ void main() {
       offsetMoreOrLessEquals(bellCenter, epsilon: 0.5),
       reason: 'nút » dùng đúng ô chuông',
     );
+    final jump = tester.getSize(find.widgetWithIcon(IconButton, Symbols.keyboard_double_arrow_right));
+    expect(jump.shortestSide, greaterThanOrEqualTo(48), reason: 'nền tonal 40 dp nhưng vùng chạm vẫn 48 dp');
     final date = find.descendant(of: find.byType(AppBar), matching: find.byType(TextButton));
     expect(tester.getCenter(date).dx, closeTo(tester.getSize(find.byType(Scaffold).first).width / 2, 1));
     expect(tester.takeException(), isNull);

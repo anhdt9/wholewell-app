@@ -453,16 +453,21 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     final time = formatMinutesHhMm(firstTime);
     final title = l10n.todayNextDoseAt(time);
     final inWindow = phase == ScheduleWindowPhase.inWindow;
-    final outsideLabel = phase == ScheduleWindowPhase.early ? l10n.todayTakeEarly : l10n.todayMark;
+    // Ngoài khung: quá giờ là "Đánh dấu"; trước giờ uống chỉ mời "Uống sớm?" trong 1 giờ, sớm hơn thì không có nút.
+    final outsideLabel = phase != ScheduleWindowPhase.early
+        ? l10n.todayMark
+        : offersTakeEarly(schedule: first, scheduleDay: todayStr, now: now)
+        ? l10n.todayTakeEarly
+        : null;
     // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
-    final outsideButton = OutlinedButton(
+    Widget outsideButton(String label) => OutlinedButton(
       // Lề trong 12 cố định để ở 360 dp giờ uống còn nằm một dòng cạnh nút.
       style: OutlinedButton.styleFrom(
         foregroundColor: cs.onSecondaryContainer,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       ),
       onPressed: openAll,
-      child: Text(outsideLabel),
+      child: Text(label),
     );
     Widget nextDose({Widget? action}) => header(
       icon: Symbols.pill,
@@ -483,8 +488,11 @@ class _NextDoseCardState extends State<_NextDoseCard> {
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
         builder: (context, box) {
-          if (!inWindow && _fitsBeside(context, box.maxWidth, title: title, names: names, action: outsideLabel)) {
-            return nextDose(action: outsideButton);
+          if (!inWindow) {
+            if (outsideLabel == null) return nextDose();
+            if (_fitsBeside(context, box.maxWidth, title: title, names: names, action: outsideLabel)) {
+              return nextDose(action: outsideButton(outsideLabel));
+            }
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -506,7 +514,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
                     end: AppSpacing.lg,
                     bottom: AppSpacing.sm,
                   ),
-                  child: Align(alignment: AlignmentDirectional.centerStart, child: outsideButton),
+                  child: Align(alignment: AlignmentDirectional.centerStart, child: outsideButton(outsideLabel!)),
                 ),
             ],
           );

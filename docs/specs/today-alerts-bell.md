@@ -36,7 +36,7 @@ Không có số hay quy tắc mới. Giới hạn an toàn và quy tắc lịch 
 - **Thanh trên cùng** (`home_screen.dart`), ở tab Hôm nay và Nhật ký:
   - **Bỏ chữ tiêu đề** "Hôm nay" / "Nhật ký": thanh chọn ngày đã ghi "Hôm nay, 1/12" và thanh tab dưới đã cho biết tab nào. Nếu giữ chữ tiêu đề, thanh chọn ngày không nằm giữa được trên màn hẹp mà không đè lên chữ.
   - Thanh chọn ngày là `title`, `centerTitle: true`.
-  - Lề phải là một ô 48 dp ở ngoài cùng: xem hôm nay là chuông, xem ngày khác là nút » "Về hôm nay" (chủ dự án duyệt 05/12/2026). Ô này luôn được chừa, kể cả khi trống, để thanh chọn ngày không xê dịch khi đổi ngày. Lề trái chừa cùng độ rộng cho cân.
+  - Lề phải là một ô 48 dp ở ngoài cùng: xem hôm nay là chuông, xem ngày khác là nút » "Về hôm nay" (chủ dự án duyệt 05/12/2026), nền tonal của M3 để không lạc xa nút ›. Ô này luôn được chừa, kể cả khi trống, để thanh chọn ngày không xê dịch khi đổi ngày. Lề trái chừa cùng độ rộng cho cân.
   - Tab Bổ sung và Tôi giữ tiêu đề chữ như cũ.
 - **Mất tính năng chạm tiêu đề "Hôm nay" để về hôm nay** (today-warnings-and-energy, mục 8), vì không còn tiêu đề. Vẫn về hôm nay được bằng:
   - nút » ở ngoài cùng bên phải khi đang xem ngày khác (từ 05/12/2026, thay thao tác nhấn giữ ›; nút › có lại bong bóng "Ngày sau");

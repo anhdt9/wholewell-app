@@ -300,7 +300,7 @@ Ký hiệu: `[Nút]` Filled; `(Nút)` tonal; `{Nút}` viền; `‹Nút›` chữ
 └────────────────────────────────────┘
 ```
 
-Thẻ lần uống kế tiếp ngoài khung giờ (chủ dự án yêu cầu 04/12/2026) chỉ còn một dòng, nút thay mũi tên ở đuôi; từ 05/12/2026 là nút viền, để không trông như chữ trên thẻ. Cũng từ 05/12/2026, "Đã uống" chỉ hiện từ đúng giờ uống ([next-dose-card](next-dose-card.md)):
+Thẻ lần uống kế tiếp ngoài khung giờ (chủ dự án yêu cầu 04/12/2026) chỉ còn một dòng, nút thay mũi tên ở đuôi; từ 05/12/2026 là nút viền, để không trông như chữ trên thẻ. Cũng từ 05/12/2026, "Đã uống" chỉ hiện từ đúng giờ uống và "Uống sớm?" chỉ trong 1 giờ trước đó ([next-dose-card](next-dose-card.md)):
 
 ```
 │ ╔ 💊 Lần uống 21:30    {Uống sớm?} ╗ │ quá giờ: {Đánh dấu}

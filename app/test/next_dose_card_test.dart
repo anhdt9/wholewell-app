@@ -116,7 +116,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('trong 2 giờ trước giờ uống vẫn "Uống sớm?"; đúng giờ thì thẻ tự hiện "Đã uống"', (tester) async {
+  testWidgets('sớm hơn 1 giờ thì thẻ chưa có nút; trong 1 giờ trước là "Uống sớm?"; đúng giờ tự hiện "Đã uống"', (
+    tester,
+  ) async {
     var now = DateTime(2026, 11, 29, 10, 21);
     await withClock(Clock(() => now), () async {
       final state = await _state(pack);
@@ -125,10 +127,18 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
       expect(find.widgetWithText(FilledButton, 'Đã uống'), findsNothing);
+      expect(find.text('Uống sớm?'), findsNothing);
+      final card = find.ancestor(of: find.text('Lần uống 12:00'), matching: find.byType(Card)).first;
+      expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+
+      now = DateTime(2026, 11, 29, 11);
+      await tester.pump(const Duration(minutes: 39));
+      await tester.pumpAndSettle();
       expect(find.widgetWithText(OutlinedButton, 'Uống sớm?'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Đã uống'), findsNothing);
 
       now = DateTime(2026, 11, 29, 12);
-      await tester.pump(const Duration(minutes: 99));
+      await tester.pump(const Duration(minutes: 60));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(FilledButton, 'Đã uống'), findsOneWidget);
       expect(find.text('Uống sớm?'), findsNothing);
@@ -140,7 +150,7 @@ void main() {
   testWidgets('chưa tới giờ, 360 dp: thẻ một dòng, nút "Uống sớm?" ở đuôi; cả hàng và nút mở Lần uống hôm nay', (
     tester,
   ) async {
-    await withClock(Clock.fixed(DateTime(2026, 11, 29, 8)), () async {
+    await withClock(Clock.fixed(DateTime(2026, 11, 29, 18, 30)), () async {
       usePhoneViewport(tester);
       final state = await _state(pack);
       addTearDown(state.dispose);
@@ -183,7 +193,7 @@ void main() {
   });
 
   testWidgets('chưa tới giờ, tên dài không vừa hai dòng cạnh nút: nút xuống dưới, tên rộng cả thẻ', (tester) async {
-    await withClock(Clock.fixed(DateTime(2026, 11, 29, 8)), () async {
+    await withClock(Clock.fixed(DateTime(2026, 11, 29, 18, 30)), () async {
       usePhoneViewport(tester);
       final state = await _state(pack);
       addTearDown(state.dispose);
@@ -200,7 +210,7 @@ void main() {
   });
 
   testWidgets('chưa tới giờ, chữ 200%: nút xuống dưới, thẳng lề chữ', (tester) async {
-    await withClock(Clock.fixed(DateTime(2026, 11, 29, 8)), () async {
+    await withClock(Clock.fixed(DateTime(2026, 11, 29, 18, 30)), () async {
       usePhoneViewport(tester);
       final state = await _state(pack);
       addTearDown(state.dispose);

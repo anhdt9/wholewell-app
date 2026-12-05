@@ -86,9 +86,10 @@ void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
   group('L1: giờ ghi lấy lúc chạm, màn tự đổi pha', () {
-    test('mốc đổi pha kế tiếp: vào khung (−2 giờ), đúng giờ uống, quá giờ (+2 giờ), nửa đêm', () {
+    test('mốc đổi pha kế tiếp: vào khung (−2 giờ), 1 giờ trước, đúng giờ uống, quá giờ (+2 giờ), nửa đêm', () {
       final times = [8 * 60];
       expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 5)), DateTime(2026, 11, 29, 5, 59, 1));
+      expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 6, 30)), DateTime(2026, 11, 29, 7));
       expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 7)), DateTime(2026, 11, 29, 8));
       expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 8)), DateTime(2026, 11, 29, 10, 1));
       expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 11)), DateTime(2026, 11, 30));

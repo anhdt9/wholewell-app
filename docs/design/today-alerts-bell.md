@@ -42,7 +42,7 @@ Ngày cũ:
 └────────────────────────────────────────┘
 ```
 
-- Nút » (chủ dự án duyệt 05/12/2026) chỉ hiện khi ngày đang xem không phải hôm nay; chạm thì về hôm nay. Nó thay thao tác nhấn giữ ›, nên › có lại bong bóng "Ngày sau".
+- Nút » (chủ dự án duyệt 05/12/2026) chỉ hiện khi ngày đang xem không phải hôm nay, là nút biểu tượng nền tonal của M3 (để không lạc xa nút ›); chạm thì về hôm nay. Nó thay thao tác nhấn giữ ›, nên › có lại bong bóng "Ngày sau".
 
 ### Bảng cảnh báo hôm nay (kéo từ dưới lên)
 

@@ -267,10 +267,13 @@ class _HomeScreenState extends State<HomeScreen> {
         SizedBox.square(
           dimension: kMinInteractiveDimension,
           child: !isToday
-              ? IconButton(
-                  tooltip: l10n.homeBackToToday,
-                  icon: const Icon(Symbols.keyboard_double_arrow_right),
-                  onPressed: today.resetToToday,
+              // Nền tonal để » không lạc xa nút › (chủ dự án chọn 05/12/2026); Center giữ nền đúng cỡ 40 dp của M3.
+              ? Center(
+                  child: IconButton.filledTonal(
+                    tooltip: l10n.homeBackToToday,
+                    icon: const Icon(Symbols.keyboard_double_arrow_right),
+                    onPressed: today.resetToToday,
+                  ),
                 )
               : today.showAlertsBell
               ? TodayAlertsBell(viewModel: today)
