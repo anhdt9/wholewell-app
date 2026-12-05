@@ -1,11 +1,11 @@
 # Thiết kế UX: Lịch kế hoạch
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt; mỗi đợt duyệt riêng -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt; mỗi đợt duyệt riêng, đợt chưa duyệt ghi rõ ở mục của nó -->
 Đặc tả: [docs/specs/planner.md](../specs/planner.md)
 
 ## Đợt 0. Kho đúng theo thực tế
 
-Trạng thái đợt 0: Nháp
+Trạng thái đợt 0: Đã duyệt (chủ dự án 05/12/2026)
 
 Ví dụ trong tài liệu: hôm nay thứ bảy 05/12, "Sản phẩm B" (1 khẩu phần = 1 viên), lịch 4 viên lúc 20:00.
 
