@@ -737,6 +737,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 108. **Khôi phục từ Drive: đổi tài khoản mà tải hỏng không còn hiện bản sao lưu của tài khoản cũ** (sửa lỗi, chủ dự án duyệt 05/12/2026; nhánh `fix/drive-doi-tai-khoan`; ghi vào [thiết kế](design/backup-drive.md)):
     - Đăng nhập lại hay đổi tài khoản thì bỏ danh sách đang có; tải hỏng thì còn câu lỗi và "Thử lại", nút "Khôi phục" không làm gì.
     - Ngày 05/12/2026: app 673 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch.
+    - S24 (05/12/2026, bản prod build từ commit 63a5705, `adb install -r --user 0`, giữ dữ liệu, tệp trên máy trùng sha256):
+      - Lịch 07:00 (build từ `main`) và 07:15 báo đúng giờ; trước 07:15 tiến trình app đã tắt hẳn, thông báo hiện lúc 07:15:00.
+      - Thấy đúng các sửa ở mục 106, 107: ▾ cạnh ngày, nút viền "Uống sớm?", mũi tên ở dòng vi chất, dòng Kho, món đã lưu, kết quả tìm, ⊕ ở món gần đây, biểu tượng ở Lần uống hôm nay và Sửa thành phần, dòng "Nguồn số liệu", các dòng xóa và rút đồng ý màu lỗi.
+      - Chưa xem trên máy: thẻ cảnh báo ở Nhắc giờ và thẻ "Nhắc giờ có thể trễ" (máy đủ quyền), thẻ lỗi ở Thêm sản phẩm (cần camera), "Đổi tài khoản" ở Khôi phục từ Drive (cần đăng nhập Google, nên phần sửa của mục này cũng chưa thử trên máy), bảng cảnh báo sau khi ghi, "Đánh dấu đã đọc" (đã đọc hết).
+      - Phát hiện, chờ chủ dự án duyệt cách sửa: nhãn trợ năng của chuông ghép số mục **chưa đọc** vào câu "{n} chất vượt giới hạn", nên đọc hết rồi thì trình đọc màn hình nghe "0 chất vượt giới hạn" dù đang có chất vượt.
 
 ## Để sau MVP (giai đoạn 2)
 
