@@ -30,7 +30,14 @@ abstract interface class JournalRepository {
 
   Future<HealthConsentStatus?> latestHealthConsent();
   Future<ConsentProfileState?> loadConsentProfile();
-  Future<void> upgradeHealthConsent({required String contentVersion, required int ageYears, required bool caution});
+
+  /// Đồng ý mới cùng câu trả lời ở bước Điều kiện; [sex] null thì giữ giới tính đã lưu.
+  Future<void> upgradeHealthConsent({
+    required String contentVersion,
+    required int ageYears,
+    Sex? sex,
+    required bool caution,
+  });
 
   /// null khi chưa xong Hồ sơ cơ thể (giới tính, chiều cao, cân nặng còn trống).
   Future<Profile?> loadProfile();
@@ -198,6 +205,7 @@ class InMemoryJournalRepository implements JournalRepository {
   String _ageEnteredOn;
   bool _caution;
   String _cautionAnsweredOn;
+  Sex? _sex;
   Profile? _profile;
   bool? _hide;
   DayTimesSettings _dayTimesSettings = const DayTimesSettings();
@@ -245,17 +253,24 @@ class InMemoryJournalRepository implements JournalRepository {
   Future<HealthConsentStatus?> latestHealthConsent() async => _consent;
 
   @override
-  Future<ConsentProfileState?> loadConsentProfile() async =>
-      (ageYears: _ageYears, ageEnteredOn: _ageEnteredOn, caution: _caution, cautionAnsweredOn: _cautionAnsweredOn);
+  Future<ConsentProfileState?> loadConsentProfile() async => (
+    ageYears: _ageYears,
+    ageEnteredOn: _ageEnteredOn,
+    sex: _profile?.sex ?? _sex,
+    caution: _caution,
+    cautionAnsweredOn: _cautionAnsweredOn,
+  );
 
   @override
   Future<void> upgradeHealthConsent({
     required String contentVersion,
     required int ageYears,
+    Sex? sex,
     required bool caution,
   }) async {
     final today = dayKey(clock.now());
     _consent = HealthConsentStatus(contentVersion, clock.now());
+    _sex = sex ?? _sex;
     if (_ageYears != ageYears) {
       _ageYears = ageYears;
       _ageEnteredOn = today;
@@ -266,7 +281,7 @@ class InMemoryJournalRepository implements JournalRepository {
       final p = _profile!;
       _profile = Profile(
         ageYears: ageYears,
-        sex: p.sex,
+        sex: sex ?? p.sex,
         heightCm: p.heightCm,
         weightKg: p.weightKg,
         stage: p.stage,

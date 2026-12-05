@@ -17,7 +17,8 @@ class OnboardingBodyProfileScreen extends StatefulWidget {
 }
 
 class _OnboardingBodyProfileScreenState extends State<OnboardingBodyProfileScreen> {
-  Sex? _sex;
+  /// Chỉ khác null khi người dùng chọn ngay ở màn này (dữ liệu tạo khi bước Điều kiện chưa hỏi giới tính).
+  Sex? _pickedSex;
   ActivityLevel? _level;
   final _heightCtl = TextEditingController();
   final _weightCtl = TextEditingController();
@@ -28,6 +29,11 @@ class _OnboardingBodyProfileScreenState extends State<OnboardingBodyProfileScree
   bool _saveFailed = false;
 
   OnboardingViewModel get _vm => widget.viewModel;
+
+  Sex? get _sex => _pickedSex ?? _vm.knownSex;
+
+  /// Đã chọn ở bước Điều kiện thì không hỏi lại. Đã chọn ở màn này thì giữ ô, kể cả khi hồ sơ vừa lưu xong.
+  bool get _askSex => _vm.settingsLoaded && (_pickedSex != null || _vm.knownSex == null);
 
   @override
   void initState() {
@@ -43,7 +49,6 @@ class _OnboardingBodyProfileScreenState extends State<OnboardingBodyProfileScree
     final p = _vm.profile;
     if (p == null) return;
     setState(() {
-      _sex = p.sex;
       _level = p.activityLevel;
       _heightCtl.text = '${p.heightCm.round()}';
       _weightCtl.text = '${p.weightKg.round()}';
@@ -92,7 +97,9 @@ class _OnboardingBodyProfileScreenState extends State<OnboardingBodyProfileScree
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final hc = _heightCheck;
     final wc = _weightCheck;
@@ -110,7 +117,8 @@ class _OnboardingBodyProfileScreenState extends State<OnboardingBodyProfileScree
             padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: BodyMetricsFields(
               sex: _sex,
-              onSexChanged: (s) => setState(() => _sex = s),
+              showSex: _askSex,
+              onSexChanged: (s) => setState(() => _pickedSex = s),
               heightCtl: _heightCtl,
               weightCtl: _weightCtl,
               heightCheck: _heightCheck,

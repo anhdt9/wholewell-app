@@ -1,9 +1,11 @@
+import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../body_metrics_fields.dart';
 import '../../common/common_widgets.dart';
 
-/// Bước Điều kiện: tuổi, mang thai hoặc cho con bú, chế độ thận trọng.
+/// Bước Điều kiện: tuổi, giới tính, mang thai hoặc cho con bú (chỉ khi [askPregnancy]), chế độ thận trọng.
 class EligibilityView extends StatelessWidget {
   final String? stepLabel;
   final String? title;
@@ -11,6 +13,9 @@ class EligibilityView extends StatelessWidget {
   final TextEditingController ageCtl;
   final String? ageError;
   final ValueChanged<String> onAgeChanged;
+  final Sex? sex;
+  final ValueChanged<Sex> onSexChanged;
+  final bool askPregnancy;
   final bool? pregnantOrLactating;
   final ValueChanged<bool> onPregnantChanged;
   final bool? caution;
@@ -25,6 +30,9 @@ class EligibilityView extends StatelessWidget {
     required this.ageCtl,
     required this.ageError,
     required this.onAgeChanged,
+    required this.sex,
+    required this.onSexChanged,
+    required this.askPregnancy,
     required this.pregnantOrLactating,
     required this.onPregnantChanged,
     required this.caution,
@@ -61,13 +69,21 @@ class EligibilityView extends StatelessWidget {
           ),
           Gutter(
             top: AppSpacing.xl,
-            child: YesNoField(
-              question: l10n.onbPregnantQuestion,
-              value: pregnantOrLactating,
-              onChanged: onPregnantChanged,
-            ),
+            child: SexField(value: sex, onChanged: onSexChanged),
           ),
+          // Có khóa riêng: câu mang thai hiện, ẩn mà ô của câu dưới không bị dựng lại từ trạng thái của nó.
+          if (askPregnancy)
+            Gutter(
+              key: const ValueKey('pregnancy'),
+              top: AppSpacing.xl,
+              child: YesNoField(
+                question: l10n.onbPregnantQuestion,
+                value: pregnantOrLactating,
+                onChanged: onPregnantChanged,
+              ),
+            ),
           Gutter(
+            key: const ValueKey('caution'),
             top: AppSpacing.xl,
             child: YesNoField(question: l10n.onbCautionQuestion, value: caution, onChanged: onCautionChanged),
           ),

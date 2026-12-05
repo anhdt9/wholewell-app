@@ -29,13 +29,13 @@ class _FakeLifecycle implements SessionLifecycle {
 
   @override
   Future<bool> createForConsent(ConsentInput input) async {
-    calls.add('create:${input.ageYears}:${input.caution}');
+    calls.add('create:${input.ageYears}:${input.sex?.name}:${input.caution}');
     return created;
   }
 
   @override
-  Future<bool> upgradeConsent({required int ageYears, required bool caution}) async {
-    calls.add('upgrade:$ageYears');
+  Future<bool> upgradeConsent({required int ageYears, required Sex sex, required bool caution}) async {
+    calls.add('upgrade:$ageYears:${sex.name}');
     return true;
   }
 
@@ -131,9 +131,9 @@ void main() {
       minProfileAge: 18,
     );
 
-    expect(await repo.completeFirstConsent(ageYears: 30, caution: true), isA<Ok<void>>());
+    expect(await repo.completeFirstConsent(ageYears: 30, sex: Sex.male, caution: true), isA<Ok<void>>());
     lifecycle.created = false;
-    expect(await repo.completeFirstConsent(ageYears: 30, caution: false), isA<Err<void>>());
+    expect(await repo.completeFirstConsent(ageYears: 30, sex: Sex.female, caution: false), isA<Err<void>>());
 
     const profile = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65);
     expect(await repo.saveBodyProfile(profile), isA<Ok<void>>());
@@ -142,6 +142,6 @@ void main() {
 
     final wiped = await repo.withdrawConsentAndReset(deleteDriveBackup: true);
     expect((wiped as Ok<bool>).value, isTrue);
-    expect(lifecycle.calls, ['create:30:true', 'create:30:false', 'completeOnboarding', 'clear']);
+    expect(lifecycle.calls, ['create:30:male:true', 'create:30:female:false', 'completeOnboarding', 'clear']);
   });
 }

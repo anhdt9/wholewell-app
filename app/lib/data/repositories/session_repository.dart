@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart' show Sex;
 import 'package:journal_db/journal_db.dart';
 
 import '../services/journal_db_service.dart';
@@ -57,7 +58,7 @@ abstract interface class SessionRepository implements Listenable {
   /// Tạo CSDL ở bước Đồng ý (chỉ khi đang ở Chào mừng). false khi đã có dữ liệu ([onAlreadyExists]) hoặc không mở được.
   Future<bool> ensureCreatedForConsent(ConsentInput input, {required Future<void> Function() onAlreadyExists});
 
-  Future<bool> upgradeHealthConsent({required int ageYears, required bool caution});
+  Future<bool> upgradeHealthConsent({required int ageYears, required Sex sex, required bool caution});
 
   void setStage(SessionStage next);
 
@@ -159,10 +160,10 @@ class JournalSessionRepository extends ChangeNotifier implements SessionReposito
   }
 
   @override
-  Future<bool> upgradeHealthConsent({required int ageYears, required bool caution}) async {
+  Future<bool> upgradeHealthConsent({required int ageYears, required Sex sex, required bool caution}) async {
     final r = _db.journal;
     if (r == null) return false;
-    await r.upgradeHealthConsent(contentVersion: mvpConsentVersion, ageYears: ageYears, caution: caution);
+    await r.upgradeHealthConsent(contentVersion: mvpConsentVersion, ageYears: ageYears, sex: sex, caution: caution);
     await _syncStageFromRepo();
     // Nếu người dùng khung tạm đã có đủ hồ sơ và tùy chọn calo thì cho vào thẳng app.
     if (_stage != SessionStage.ready) {

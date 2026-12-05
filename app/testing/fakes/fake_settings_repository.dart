@@ -204,6 +204,7 @@ class FakeSettingsRepository implements SettingsRepository {
           : (
               ageYears: profile?.ageYears ?? cp?.ageYears ?? 0,
               ageEnteredOn: cp?.ageEnteredOn ?? '',
+              sex: profile?.sex ?? cp?.sex,
               caution: caution,
               cautionAnsweredOn: cp?.cautionAnsweredOn ?? '',
             ),

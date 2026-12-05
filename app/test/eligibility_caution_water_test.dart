@@ -60,16 +60,17 @@ void main() {
       await tester.tap(find.text('Bắt đầu'));
       await tester.pumpAndSettle();
 
-      // Điều kiện 1/3: tuổi 17 -> Chưa dùng được, không tạo tệp/khóa.
+      // Điều kiện 1/3: Nam, tuổi 17 -> Chưa dùng được, không tạo tệp/khóa.
       expect(find.text('1/3'), findsOneWidget);
       await tester.enterText(find.byType(TextField), '17');
-      await tester.tap(find.text('Không').first);
-      await tester.tap(find.text('Không').last);
+      await tester.tap(find.text('Nam'));
+      await tester.tap(find.text('Không'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tiếp tục'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('từ 18 tuổi'), findsOneWidget);
+      expect(find.textContaining('mang thai'), findsNothing);
       expect(dir.listSync(), isEmpty);
       expect(keys.key, isNull);
 
@@ -104,6 +105,9 @@ void main() {
 
       expect(find.text('3/3'), findsOneWidget);
       expect(find.text('Xong'), findsOneWidget);
+      // Giới tính đã chọn ở 1/3: lưu cùng đồng ý, 3/3 không hỏi lại.
+      expect(find.byType(SegmentedButton<Sex>), findsNothing);
+      expect((await tester.runAsync(state.journalDb.journal!.loadConsentProfile))?.sex, Sex.male);
       expect(keys.key, isNotNull);
       expect(dir.listSync(), isNotEmpty);
       expect((await state.journalDb.journal!.latestHealthConsent())?.contentVersion, mvpConsentVersion);
@@ -119,9 +123,9 @@ void main() {
       await pumpWholeWellApp(tester, state2);
       await tester.pumpAndSettle();
       expect(find.text('3/3'), findsOneWidget);
+      expect(find.byType(SegmentedButton<Sex>), findsNothing);
 
       // Nhập sai chiều cao (= 0) -> chặn; nhập 110 -> nhắc nhẹ nhưng bấm Xong vào thẳng Hôm nay (mặc định hiện số calo).
-      await tester.tap(find.text('Nữ'));
       await tester.enterText(find.widgetWithText(TextField, 'Chiều cao'), '0');
       await tester.enterText(find.widgetWithText(TextField, 'Cân nặng'), '55');
       await tester.pumpAndSettle();
@@ -142,6 +146,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TodayScreen), findsOneWidget);
+      expect((await tester.runAsync(state2.profile))?.sex, Sex.male);
       expect(await tester.runAsync(state2.hideCalories), isFalse);
       expect(find.text('Năng lượng'), findsOneWidget);
 
@@ -225,6 +230,8 @@ void main() {
 
       expect(find.text('Xác nhận điều kiện'), findsOneWidget);
       expect(find.text('35'), findsOneWidget);
+      // Giới tính trong hồ sơ cũ được điền sẵn.
+      expect(tester.widget<SegmentedButton<Sex>>(find.byType(SegmentedButton<Sex>)).selected, {Sex.female});
       // Chọn Không mang thai, Có bệnh mạn tính -> Đồng ý.
       await tester.tap(find.text('Không').first);
       await tester.tap(find.text('Có').last);

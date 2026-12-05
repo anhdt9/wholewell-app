@@ -144,6 +144,24 @@ void main() {
     expect(find.text('Chưa xóa được bản trên Google Drive. App sẽ thử lại khi có mạng.'), findsOneWidget);
   });
 
+  testWidgets('màn Hồ sơ: khung nhắc mang thai chỉ hiện khi giới tính đang chọn là nữ', (tester) async {
+    final settings = FakeSettingsRepository(const SettingsData(profile: _profile));
+    await pumpScreen(tester, ProfileScreen(viewModel: _profileVm(settings, FakeOnboardingRepository())));
+    final note = find.textContaining('Nếu bạn mang thai hoặc cho con bú', skipOffstage: false);
+    expect(note, findsNothing, reason: 'hồ sơ nam');
+    expect(find.text('Xóa toàn bộ dữ liệu', skipOffstage: false), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Nữ'));
+    await tester.tap(find.text('Nữ'));
+    await tester.pumpAndSettle();
+    expect(note, findsOneWidget);
+
+    await tester.tap(find.text('Nam'));
+    await tester.pumpAndSettle();
+    expect(note, findsNothing);
+    expect(settings.writes, isEmpty, reason: 'đổi trên biểu mẫu, chưa lưu');
+  });
+
   testWidgets('Hồ sơ, Giờ trong ngày: sửa rồi đóng thì hỏi bỏ thay đổi; lưu giờ lỗi hiện hộp thoại', (tester) async {
     final profile = FakeSettingsRepository(const SettingsData(profile: _profile));
     await pumpScreen(tester, ProfileScreen(viewModel: _profileVm(profile, FakeOnboardingRepository())));

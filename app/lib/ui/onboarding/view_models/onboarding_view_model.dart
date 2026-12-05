@@ -1,7 +1,8 @@
 /// ViewModel của onboarding (PR 6.3): Chào mừng → Điều kiện → Đồng ý (lần đầu hoặc nâng cấp từ khung tạm) và Hồ sơ
 /// cơ thể 3/3. Mỗi route (`/welcome`, `/upgrade-consent`, `/body-profile`) tạo một bản riêng.
 ///
-/// Luật điều kiện (tuổi tối thiểu, không mang thai, không cho con bú) nằm ở đây; màn chỉ giữ ô nhập và bước đang hiện.
+/// Luật điều kiện (tuổi tối thiểu; nữ thì không mang thai, không cho con bú) nằm ở đây; màn chỉ giữ ô nhập và bước
+/// đang hiện.
 library;
 
 import 'package:app_core/app_core.dart';
@@ -46,7 +47,7 @@ class OnboardingViewModel extends ChangeNotifier {
   final bool upgrade;
 
   /// Lưu đồng ý (lần đầu hoặc nâng cấp theo [upgrade]).
-  late final Command1<void, ({int ageYears, bool caution})> submitConsent;
+  late final Command1<void, ({int ageYears, Sex sex, bool caution})> submitConsent;
 
   /// Rút đồng ý và xóa toàn bộ dữ liệu (luồng nâng cấp).
   late final Command0<bool> wipeAll;
@@ -75,6 +76,9 @@ class OnboardingViewModel extends ChangeNotifier {
   /// Tuổi đã khai ở bước Điều kiện (điền sẵn khi nâng cấp).
   int? get consentAgeYears => _settings.value.consentProfile?.ageYears;
 
+  /// Giới tính đã khai (ở bước Điều kiện, hoặc trong hồ sơ đã có); null ở dữ liệu tạo khi chưa hỏi.
+  Sex? get knownSex => _settings.value.consentProfile?.sex ?? _settings.value.profile?.sex;
+
   /// Hồ sơ đã có (tiếp tục bước 3/3 đang dở).
   Profile? get profile => _settings.value.profile;
 
@@ -87,13 +91,17 @@ class OnboardingViewModel extends ChangeNotifier {
   /// Ô tuổi đã nhập nhưng sai (trống thì chưa báo).
   static bool ageTextInvalid(String raw) => raw.trim().isNotEmpty && parseAge(raw) == null;
 
-  /// Dùng được app ở MVP: đủ tuổi tối thiểu, không mang thai, không cho con bú.
-  bool isEligible({required int ageYears, required bool pregnantOrLactating}) =>
-      ageYears >= minProfileAge && !pregnantOrLactating;
+  /// Câu mang thai, cho con bú chỉ hỏi khi đã chọn Nữ.
+  static bool asksPregnancy(Sex? sex) => sex == Sex.female;
 
-  Future<Result<void>> _submitConsent(({int ageYears, bool caution}) a) => upgrade
-      ? _onboarding.completeUpgradeConsent(ageYears: a.ageYears, caution: a.caution)
-      : _onboarding.completeFirstConsent(ageYears: a.ageYears, caution: a.caution);
+  /// Dùng được app ở MVP: đủ tuổi tối thiểu; nữ phải trả lời không mang thai, không cho con bú. Với nam,
+  /// [pregnantOrLactating] không được xét.
+  bool isEligible({required int ageYears, required Sex sex, required bool? pregnantOrLactating}) =>
+      ageYears >= minProfileAge && (!asksPregnancy(sex) || pregnantOrLactating == false);
+
+  Future<Result<void>> _submitConsent(({int ageYears, Sex sex, bool caution}) a) => upgrade
+      ? _onboarding.completeUpgradeConsent(ageYears: a.ageYears, sex: a.sex, caution: a.caution)
+      : _onboarding.completeFirstConsent(ageYears: a.ageYears, sex: a.sex, caution: a.caution);
 
   Future<Result<void>> _saveBodyProfile(({Sex sex, double heightCm, double weightKg, ActivityLevel level}) a) async {
     // Đọc mới (không lấy cache) như trước: tuổi vừa ghi ở bước Đồng ý.

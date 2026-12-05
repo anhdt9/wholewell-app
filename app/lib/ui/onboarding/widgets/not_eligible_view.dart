@@ -4,13 +4,22 @@ import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 
 /// Chưa dùng được (dưới tuổi tối thiểu, mang thai hoặc cho con bú). Luồng nâng cấp có thêm nút xóa dữ liệu cũ.
+/// [mentionPregnancy] false (đã chọn Nam) thì câu chữ chỉ nói về tuổi.
 class NotEligibleView extends StatelessWidget {
   final bool isUpgrade;
   final bool busy;
+  final bool mentionPregnancy;
   final VoidCallback onBack;
   final VoidCallback? onWipeAll;
 
-  const NotEligibleView({super.key, required this.isUpgrade, required this.busy, required this.onBack, this.onWipeAll});
+  const NotEligibleView({
+    super.key,
+    required this.isUpgrade,
+    required this.busy,
+    required this.mentionPregnancy,
+    required this.onBack,
+    this.onWipeAll,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +35,7 @@ class NotEligibleView extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Gutter(top: AppSpacing.xl, child: Text(l10n.onbNotEligible)),
+          Gutter(top: AppSpacing.xl, child: Text(mentionPregnancy ? l10n.onbNotEligible : l10n.onbNotEligibleMale)),
           if (isUpgrade)
             Gutter(
               top: AppSpacing.lg,

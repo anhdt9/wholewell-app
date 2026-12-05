@@ -320,11 +320,11 @@ class DriftJournalRepository implements JournalRepository {
     return HealthConsentStatus(r['content_version']! as String, _at(r['granted_at']));
   });
 
-  /// Tuổi, ngày nhập và câu thuốc, bệnh đã lưu ở bước Đồng ý.
+  /// Tuổi, ngày nhập, giới tính và câu thuốc, bệnh đã lưu ở bước Đồng ý.
   @override
   Future<ConsentProfileState?> loadConsentProfile() => _guard(() async {
     final rows = await _select(
-      'SELECT age_years, age_entered_on, caution, caution_answered_on FROM profile WHERE id = 1',
+      'SELECT age_years, age_entered_on, sex, caution, caution_answered_on FROM profile WHERE id = 1',
     );
     if (rows.isEmpty) {
       return null;
@@ -333,35 +333,40 @@ class DriftJournalRepository implements JournalRepository {
     return (
       ageYears: r['age_years']! as int,
       ageEnteredOn: r['age_entered_on']! as String,
+      sex: r['sex'] == null ? null : Sex.values.byName(r['sex']! as String),
       caution: r['caution'] == 1,
       cautionAnsweredOn: r['caution_answered_on']! as String,
     );
   });
 
   @override
-  Future<void> upgradeHealthConsent({required String contentVersion, required int ageYears, required bool caution}) =>
-      _guard(
-        writes: JournalWrites.upgradeHealthConsent,
-        () => db.transaction(() async {
-          final nowMs = _nowMs;
-          final today = dayKey(_now());
-          await _update("UPDATE consents SET withdrawn_at = ? WHERE kind = 'health_data' AND withdrawn_at IS NULL", [
-            nowMs,
-          ]);
-          await _insert("INSERT INTO consents (kind, content_version, granted_at) VALUES ('health_data', ?, ?)", [
-            contentVersion,
-            nowMs,
-          ]);
-          final n = await _update(
-            'UPDATE profile SET '
-            'age_entered_on = CASE WHEN age_years = ? THEN age_entered_on ELSE ? END, '
-            'age_years = ?, caution = ?, caution_answered_on = ?, updated_at = ? '
-            'WHERE id = 1',
-            [ageYears, today, ageYears, caution, today, nowMs],
-          );
-          if (n != 1) throw StateError('Chưa có hồ sơ để nâng cấp đồng ý');
-        }),
+  Future<void> upgradeHealthConsent({
+    required String contentVersion,
+    required int ageYears,
+    Sex? sex,
+    required bool caution,
+  }) => _guard(
+    writes: JournalWrites.upgradeHealthConsent,
+    () => db.transaction(() async {
+      final nowMs = _nowMs;
+      final today = dayKey(_now());
+      await _update("UPDATE consents SET withdrawn_at = ? WHERE kind = 'health_data' AND withdrawn_at IS NULL", [
+        nowMs,
+      ]);
+      await _insert("INSERT INTO consents (kind, content_version, granted_at) VALUES ('health_data', ?, ?)", [
+        contentVersion,
+        nowMs,
+      ]);
+      final n = await _update(
+        'UPDATE profile SET '
+        'age_entered_on = CASE WHEN age_years = ? THEN age_entered_on ELSE ? END, '
+        'age_years = ?, sex = COALESCE(?, sex), caution = ?, caution_answered_on = ?, updated_at = ? '
+        'WHERE id = 1',
+        [ageYears, today, ageYears, sex?.name, caution, today, nowMs],
       );
+      if (n != 1) throw StateError('Chưa có hồ sơ để nâng cấp đồng ý');
+    }),
+  );
 
   /// Lưu giới tính, chiều cao, cân nặng, mức vận động, tuổi. Giai đoạn mang thai,
   /// cho con bú không lưu (MVP; giai đoạn 2 thêm bằng di chuyển lược đồ).

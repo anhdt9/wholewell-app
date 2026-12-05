@@ -156,8 +156,8 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.enterText(find.byType(TextField), '25');
-        await tester.tap(find.text('Không').first);
-        await tester.tap(find.text('Không').last);
+        await tester.tap(find.text('Nam'));
+        await tester.tap(find.text('Không'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Tiếp tục'));
         await tester.pumpAndSettle();

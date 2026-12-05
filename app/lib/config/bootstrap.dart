@@ -305,9 +305,9 @@ class AppBootstrap implements SessionLifecycle {
   }
 
   @override
-  Future<bool> upgradeConsent({required int ageYears, required bool caution}) async {
+  Future<bool> upgradeConsent({required int ageYears, required Sex sex, required bool caution}) async {
     try {
-      if (!await sessionRepository.upgradeHealthConsent(ageYears: ageYears, caution: caution)) return false;
+      if (!await sessionRepository.upgradeHealthConsent(ageYears: ageYears, sex: sex, caution: caution)) return false;
       await _onJournalReady();
       return true;
     } on StorageFullException {

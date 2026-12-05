@@ -10,6 +10,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'backup_codec.dart';
@@ -112,9 +113,12 @@ class ConsentInput {
   final String contentVersion;
   final int ageYears;
 
-  /// Câu thứ hai (thuốc theo chỉ định, bệnh mạn tính): chỉ Có/Không.
+  /// Giới tính sinh học chọn ở bước Điều kiện; app luôn truyền, null chỉ để dựng dữ liệu kiểu cũ (chưa hỏi).
+  final Sex? sex;
+
+  /// Câu thuốc theo chỉ định, bệnh mạn tính: chỉ Có/Không.
   final bool caution;
-  const ConsentInput({required this.contentVersion, required this.ageYears, required this.caution});
+  const ConsentInput({required this.contentVersion, required this.ageYears, this.sex, required this.caution});
 }
 
 bool _isDiskFull(Object e) {
@@ -755,9 +759,9 @@ class DbOpener {
         ms,
       ]);
       db.execute(
-        'INSERT INTO profile (id, age_years, age_entered_on, caution, caution_answered_on, updated_at) '
-        'VALUES (1, ?, ?, ?, ?, ?)',
-        [consent.ageYears, today, consent.caution ? 1 : 0, today, ms],
+        'INSERT INTO profile (id, age_years, age_entered_on, sex, caution, caution_answered_on, updated_at) '
+        'VALUES (1, ?, ?, ?, ?, ?, ?)',
+        [consent.ageYears, today, consent.sex?.name, consent.caution ? 1 : 0, today, ms],
       );
       db.execute('COMMIT');
       db.execute('PRAGMA wal_checkpoint(TRUNCATE)');

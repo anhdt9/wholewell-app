@@ -52,6 +52,43 @@ class BodyMeasureValidation {
   }
 }
 
+/// Giới tính sinh học: thanh chia hai ô, dùng ở bước Điều kiện, 3/3 và Hồ sơ; chưa chọn thì không ô nào được đánh dấu.
+class SexField extends StatelessWidget {
+  const SexField({super.key, required this.value, required this.onChanged});
+
+  final Sex? value;
+
+  /// null khi đang khóa.
+  final ValueChanged<Sex>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final changed = onChanged;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.bodySexTitle, style: Theme.of(context).textTheme.bodyLarge),
+        const SizedBox(height: AppSpacing.sm),
+        SegmentedButton<Sex>(
+          expandedInsets: EdgeInsets.zero,
+          emptySelectionAllowed: true,
+          segments: [
+            ButtonSegment(value: Sex.male, label: Text(l10n.sexMale)),
+            ButtonSegment(value: Sex.female, label: Text(l10n.sexFemale)),
+          ],
+          selected: {?value},
+          onSelectionChanged: changed == null
+              ? null
+              : (s) {
+                  if (s.isNotEmpty) changed(s.first);
+                },
+        ),
+      ],
+    );
+  }
+}
+
 /// Khối nhập Giới tính sinh học, Chiều cao, Cân nặng, Mức vận động dùng chung giữa 3/3 và Hồ sơ. Tự canh lề (đặt thẳng
 /// vào cột toàn chiều ngang): các dòng mức vận động chạy sát hai mép như mọi dòng danh sách.
 class BodyMetricsFields extends StatelessWidget {
@@ -65,6 +102,9 @@ class BodyMetricsFields extends StatelessWidget {
   final ValueChanged<ActivityLevel> onLevelChanged;
   final VoidCallback onChanged;
   final bool enabled;
+
+  /// false ở 3/3 khi giới tính đã chọn ở bước Điều kiện.
+  final bool showSex;
 
   /// Ngưỡng phút vận động vừa mỗi ngày của từng mức (`ReferencePack.palSuggestionThresholds`).
   final Map<String, double> levelThresholds;
@@ -85,6 +125,7 @@ class BodyMetricsFields extends StatelessWidget {
     required this.onChanged,
     required this.levelThresholds,
     this.enabled = true,
+    this.showSex = true,
     this.suggestion,
   });
 
@@ -96,7 +137,7 @@ class BodyMetricsFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Gutter(child: _measures(context, l10n, t)),
+        Gutter(child: _measures(l10n)),
         Gutter(
           top: AppSpacing.lg,
           child: Semantics(header: true, child: Text(l10n.bodyActivityLevel, style: t.bodyLarge)),
@@ -149,28 +190,14 @@ class BodyMetricsFields extends StatelessWidget {
     };
   }
 
-  Widget _measures(BuildContext context, AppLocalizations l10n, TextTheme t) {
+  Widget _measures(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.bodySexTitle, style: t.bodyLarge),
-        const SizedBox(height: AppSpacing.sm),
-        SegmentedButton<Sex>(
-          expandedInsets: EdgeInsets.zero,
-          // Bước hồ sơ cơ thể chưa chọn gì thì không ô nào được đánh dấu.
-          emptySelectionAllowed: true,
-          segments: [
-            ButtonSegment(value: Sex.male, label: Text(l10n.sexMale)),
-            ButtonSegment(value: Sex.female, label: Text(l10n.sexFemale)),
-          ],
-          selected: {?sex},
-          onSelectionChanged: !enabled
-              ? null
-              : (s) {
-                  if (s.isNotEmpty) onSexChanged(s.first);
-                },
-        ),
-        const SizedBox(height: AppSpacing.lg),
+        if (showSex) ...[
+          SexField(value: sex, onChanged: enabled ? onSexChanged : null),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         TextField(
           controller: heightCtl,
           enabled: enabled,
