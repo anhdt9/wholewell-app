@@ -791,6 +791,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Lần bấm đó (15:00:45, app đã đóng): nhật ký hệ thống cho thấy đi đúng đường ghi xong, "Đang ghi lần uống…" chỉ tồn tại khoảng 0,1 giây rồi thông báo đóng.
     - Nay ghi xong thông báo thành "Đã ghi lần uống lúc {giờ}" (từ hai loại: "Đã ghi {n} loại lúc {giờ}"), không kêu, tự mất sau 5 giây, chạm mở "Lần uống hôm nay"; đã đánh dấu từ trước thì chỉ đóng. Có chất mới vượt giới hạn: thông báo "Có thông tin mới cần xem" thêm dòng "Đã ghi lần uống.", không có xác nhận thứ hai. Không đổi lược đồ CSDL; không thêm "Hoàn tác".
     - Ngày 05/12/2026: app 724 test đạt, 7 bỏ qua; test Kotlin của app 19 đạt; `flutter analyze` và định dạng sạch.
+    - S24: 05/12/2026 15:28 cài bản prod build từ commit 2934630, trước khi gộp (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. Chưa thử bấm nút trên thông báo thật với bản này.
 
 ## Để sau MVP (giai đoạn 2)
 
