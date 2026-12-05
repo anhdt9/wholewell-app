@@ -100,6 +100,41 @@ void main() {
     expect(await state.todaySchedules(), isEmpty);
   });
 
+  testWidgets('Xóa lịch đã đánh dấu hôm nay: báo từ ngày mai, dòng lịch còn đến hết hôm nay (lỗi 05/12/2026)', (
+    tester,
+  ) async {
+    final state = await _makeReadyState(pack: pack);
+    await state.saveDayTimesSettings(const DayTimesSettings(dayTimesConfirmed: true));
+    await state.grantNotificationConsent('notif-1');
+    final pid = await state.createProductWithIngredientsAndBox(
+      name: 'Kẽm 15',
+      countUnit: CountUnit.tablet,
+      unitsPerServing: 1,
+      ingredients: const [],
+    );
+    final today = dayKey(clock.now());
+    final sid = await state.addSchedule(pid, 8 * 60, 1, validFrom: today);
+    await state.journal.skipOccurrence(OccurrenceRef(sid, today));
+
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bổ sung'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kẽm 15'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mỗi ngày 1 viên lúc 08:00'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xóa lịch này'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xóa lịch'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lịch kết thúc từ ngày mai.'), findsOneWidget);
+    expect(find.text('Còn đến hết hôm nay'), findsOneWidget);
+    expect(await state.todaySchedules(), hasLength(1));
+    expect(await state.journal.schedulesOn(nextDay(today)), isEmpty);
+  });
+
   testWidgets('Hôm nay hiện SafetyNote lưu ý lịch thu gọn được, TipCard Bạn có biết & công tắc Tôi -> Hiển thị', (
     tester,
   ) async {

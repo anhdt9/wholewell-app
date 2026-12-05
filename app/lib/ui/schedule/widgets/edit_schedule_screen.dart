@@ -113,7 +113,11 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
       if (!_vm.notificationsEnabled) {
         await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
       }
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted) return;
+      if (_vm.appliesFromTomorrow) {
+        AppFeedback.showSnack(context, AppLocalizations.of(context).scheduleSavedFromTomorrow);
+      }
+      Navigator.of(context).pop(true);
     } finally {
       _submitting = false;
       if (mounted && _saving) setState(() => _saving = false);
@@ -143,6 +147,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
         await showSaveFailedDialog(context);
         return;
       }
+      if (_vm.appliesFromTomorrow) AppFeedback.showSnack(context, l10n.scheduleEndsFromTomorrow);
       Navigator.of(context).pop(true);
     } finally {
       _submitting = false;

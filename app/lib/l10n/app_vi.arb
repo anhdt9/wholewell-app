@@ -1538,6 +1538,14 @@
   "@scheduleDelete": {
     "description": "Đặt lịch: nút xóa."
   },
+  "scheduleSavedFromTomorrow": "Lịch mới áp dụng từ ngày mai.",
+  "@scheduleSavedFromTomorrow": {
+    "description": "Sửa lịch đã đánh dấu hôm nay: báo sau khi lưu."
+  },
+  "scheduleEndsFromTomorrow": "Lịch kết thúc từ ngày mai.",
+  "@scheduleEndsFromTomorrow": {
+    "description": "Xóa lịch đã đánh dấu hôm nay: báo sau khi xóa."
+  },
   "todayDosesTitle": "Lần uống hôm nay",
   "@todayDosesTitle": {
     "description": "Lần uống hôm nay: tiêu đề."
@@ -1889,6 +1897,14 @@
   "productAddSchedule": "Thêm lịch",
   "@productAddSchedule": {
     "description": "Chi tiết sản phẩm: nút thêm lịch."
+  },
+  "productScheduleUntilToday": "Còn đến hết hôm nay",
+  "@productScheduleUntilToday": {
+    "description": "Chi tiết sản phẩm: lịch đã kết thúc nhưng còn hiệu lực hôm nay."
+  },
+  "productScheduleFromTomorrow": "Từ ngày mai",
+  "@productScheduleFromTomorrow": {
+    "description": "Chi tiết sản phẩm: lịch bắt đầu từ ngày mai."
   },
   "productLogDose": "Ghi lần uống",
   "@productLogDose": {

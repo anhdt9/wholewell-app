@@ -1063,6 +1063,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleDelete => 'Xóa lịch này';
 
   @override
+  String get scheduleSavedFromTomorrow => 'Lịch mới áp dụng từ ngày mai.';
+
+  @override
+  String get scheduleEndsFromTomorrow => 'Lịch kết thúc từ ngày mai.';
+
+  @override
   String get todayDosesTitle => 'Lần uống hôm nay';
 
   @override
@@ -1289,6 +1295,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get productAddSchedule => 'Thêm lịch';
+
+  @override
+  String get productScheduleUntilToday => 'Còn đến hết hôm nay';
+
+  @override
+  String get productScheduleFromTomorrow => 'Từ ngày mai';
 
   @override
   String get productLogDose => 'Ghi lần uống';

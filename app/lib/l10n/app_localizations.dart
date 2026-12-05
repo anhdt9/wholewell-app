@@ -2005,6 +2005,18 @@ abstract class AppLocalizations {
   /// **'Xóa lịch này'**
   String get scheduleDelete;
 
+  /// Sửa lịch đã đánh dấu hôm nay: báo sau khi lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch mới áp dụng từ ngày mai.'**
+  String get scheduleSavedFromTomorrow;
+
+  /// Xóa lịch đã đánh dấu hôm nay: báo sau khi xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch kết thúc từ ngày mai.'**
+  String get scheduleEndsFromTomorrow;
+
   /// Lần uống hôm nay: tiêu đề.
   ///
   /// In vi, this message translates to:
@@ -2400,6 +2412,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thêm lịch'**
   String get productAddSchedule;
+
+  /// Chi tiết sản phẩm: lịch đã kết thúc nhưng còn hiệu lực hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn đến hết hôm nay'**
+  String get productScheduleUntilToday;
+
+  /// Chi tiết sản phẩm: lịch bắt đầu từ ngày mai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ngày mai'**
+  String get productScheduleFromTomorrow;
 
   /// Chi tiết sản phẩm: nút ghi lần uống.
   ///
