@@ -68,6 +68,9 @@ abstract interface class ScheduleRepository {
   /// Thêm lịch uống có hiệu lực từ [validFrom].
   Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom});
 
+  /// Lịch một lần: chỉ hiệu lực đúng ngày [day] (đặc tả planner, đợt 2). Trả mã lịch để Hoàn tác bằng [endSchedule].
+  Future<Result<int>> addOneTime(int productId, int timeOfDay, double servings, {required String day});
+
   /// Sửa lịch từ hôm nay (lịch cũ giữ cho các ngày trước; hôm nay đã đánh dấu thì từ ngày mai). Trả dòng mới và ngày
   /// bắt đầu áp dụng.
   Future<Result<ScheduleChange>> updateSchedule(int id, {int? timeOfDay, double? servings, required String today});
@@ -127,6 +130,10 @@ class CachedScheduleRepository implements ScheduleRepository {
   @override
   Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) =>
       writeJournal(_db, (j) => j.addSchedule(productId, timeOfDay, servings, validFrom: validFrom));
+
+  @override
+  Future<Result<int>> addOneTime(int productId, int timeOfDay, double servings, {required String day}) =>
+      writeJournal(_db, (j) => j.addSchedule(productId, timeOfDay, servings, validFrom: day, validTo: nextDay(day)));
 
   @override
   Future<Result<ScheduleChange>> updateSchedule(int id, {int? timeOfDay, double? servings, required String today}) =>

@@ -21,6 +21,7 @@ class NotificationSettingsViewModel extends ChangeNotifier {
     enable = Command0(_enable);
     disable = Command0(_disable);
     setShowDetails = Command1(_setShowDetails);
+    setLowStock = Command1(_settingsRepo.setLowStockNotice);
     unawaited(refreshPermissions());
   }
 
@@ -43,7 +44,13 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   /// Hiện hay ẩn tên sản phẩm trên thông báo.
   late final Command1<void, bool> setShowDetails;
 
+  /// Bật hay tắt thông báo "Có sản phẩm sắp hết" (đặc tả planner, đợt 2).
+  late final Command1<void, bool> setLowStock;
+
   bool get enabled => _settings.value.notificationConsent != null;
+
+  /// Thông báo "Có sản phẩm sắp hết" đang bật (mặc định bật; chỉ có tác dụng khi nhắc giờ bật).
+  bool get lowStockNotice => _settings.value.uiState[UiStateKeys.lowStockNotice] != '0';
   bool get showDetails => _settings.value.dayTimes.reminderShowDetails;
 
   /// Máy cho quyền gửi thông báo (trước khi đọc xong thì coi là có, để không nháy cảnh báo).
@@ -55,7 +62,7 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   /// Đã bật nhắc giờ và có quyền thông báo nhưng chưa được đặt báo thức chính xác: cần xin thêm.
   bool get needsExactAlarms => enabled && _hasPermission && !_exactAlarmsOk;
 
-  bool get busy => enable.running || disable.running || setShowDetails.running;
+  bool get busy => enable.running || disable.running || setShowDetails.running || setLowStock.running;
 
   /// Đọc lại quyền gửi thông báo và báo thức chính xác.
   Future<void> refreshPermissions() async {
@@ -107,6 +114,7 @@ class NotificationSettingsViewModel extends ChangeNotifier {
     enable.dispose();
     disable.dispose();
     setShowDetails.dispose();
+    setLowStock.dispose();
     super.dispose();
   }
 }

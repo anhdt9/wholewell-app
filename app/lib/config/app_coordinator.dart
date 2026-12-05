@@ -29,6 +29,7 @@ import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/drive_service.dart';
 import '../data/services/journal_db_service.dart';
 import '../data/services/session_lifecycle.dart';
+import '../domain/low_stock.dart';
 import '../domain/use_cases/log_reminder_doses_use_case.dart';
 import '../domain/use_cases/reminder_sync_use_case.dart';
 import '../data/services/notification_service.dart';
@@ -122,9 +123,13 @@ class AppCoordinator {
   String _lastActiveDayKey = dayKey(clock.now());
 
   final _ulAlerts = ValueNotifier<int>(0);
+  final _openSupplements = ValueNotifier<int>(0);
 
   /// Bắn khi thông báo cảnh báo giới hạn an toàn được chạm và app đã về màn gốc: màn chính mở bảng cảnh báo hôm nay.
   Listenable get ulAlertRequests => _ulAlerts;
+
+  /// Bắn khi cần mở tab Bổ sung (chạm thông báo "Có sản phẩm sắp hết").
+  Listenable get supplementsRequests => _openSupplements;
 
   void start() {
     if (_started) return;
@@ -256,6 +261,9 @@ class AppCoordinator {
       case NotificationActionKind.openUlAlerts:
         // Đặc tả schedule-reminders: chạm thì mở Chi tiết cảnh báo (rà soát UX 04/12/2026, mục 9).
         if (await _popToRoot() && !_disposed) _ulAlerts.value++;
+      case NotificationActionKind.openSupplements:
+        // Đặc tả planner, đợt 2: "Có sản phẩm sắp hết" mở tab Bổ sung.
+        if (await _popToRoot() && !_disposed) _openSupplements.value++;
     }
   }
 
@@ -330,6 +338,9 @@ class AppCoordinator {
   bool _forceSync = false;
   bool? _syncedEnabled;
   List<ScheduledReminderSlot>? _syncedSlots;
+
+  /// Khóa của lần đồng bộ "sắp hết" gần nhất ([planLowStock]); null: chưa đồng bộ.
+  String? _syncedLowKey;
 
   /// Khung giờ đã xử lý hết của [_reminderDay] ở lần tính trước; null: chưa có mốc so.
   Set<int>? _handledWindows;
@@ -437,6 +448,7 @@ class AppCoordinator {
       products: catalog.value.products,
       showDetails: settings.value.dayTimes.reminderShowDetails,
     );
+    if (_forceSync) _syncedLowKey = null;
     if (_forceSync || enabled != _syncedEnabled || !_sameSlots(slots, _syncedSlots)) {
       _forceSync = false;
       final applied = await _reminders.sync(enabled: enabled, slots: slots);
@@ -444,6 +456,17 @@ class AppCoordinator {
       _syncedEnabled = applied ? enabled : null;
       _syncedSlots = applied ? slots : null;
       if (!applied) _sentHandled = null;
+    }
+    // Thông báo "Có sản phẩm sắp hết": chỉ khi nhắc giờ đang bật, đã đặt được và công tắc riêng còn bật.
+    final lowOn = (_syncedEnabled ?? false) && settings.value.uiState[UiStateKeys.lowStockNotice] != '0';
+    final low = lowOn
+        ? planLowStock(catalog.value.products, clock.now())
+        : (entries: const <LowStockEntry>[], lowProductIds: const <int>[]);
+    final lowKey =
+        '$lowOn|${[for (final e in low.entries) '${e.productId}@${e.day}'].join(',')}|${low.lowProductIds.join(',')}';
+    if (lowKey != _syncedLowKey) {
+      _syncedLowKey = lowKey;
+      await _notifications.syncLowStock(enabled: lowOn, entries: low.entries, lowProductIds: low.lowProductIds);
     }
     // Báo phần native các lịch đã đánh dấu hôm nay để chuông bỏ qua (chỉ khi nhắc giờ đang bật và đã đặt được).
     if (_syncedEnabled ?? false) {
@@ -499,5 +522,6 @@ class AppCoordinator {
     _catalog?.cancel();
     _settingsData?.cancel();
     _ulAlerts.dispose();
+    _openSupplements.dispose();
   }
 }

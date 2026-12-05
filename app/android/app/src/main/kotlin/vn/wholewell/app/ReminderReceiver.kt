@@ -10,12 +10,21 @@ class ReminderReceiver : BroadcastReceiver() {
         const val ACTION_TRIGGER = "vn.wholewell.app.ACTION_REMINDER_TRIGGER"
         /** Nút "Đã uống" trên thông báo (Android 12+): ghi ngay, không mở app. */
         const val ACTION_LOG_DOSE = "vn.wholewell.app.ACTION_REMINDER_LOG_DOSE"
+        /** Nút "Nhắc sau 30 phút" trên thông báo: hoãn, không mở app. */
+        const val ACTION_SNOOZE = "vn.wholewell.app.ACTION_REMINDER_SNOOZE"
+        /** Chuông "Có sản phẩm sắp hết" lúc 9 giờ sáng. */
+        const val ACTION_LOW_STOCK = "vn.wholewell.app.ACTION_LOW_STOCK"
+        /** Chuông nhắc lại sau khi hoãn. */
+        const val ACTION_SNOOZE_TRIGGER = "vn.wholewell.app.ACTION_REMINDER_SNOOZE_TRIGGER"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             ACTION_TRIGGER -> remind(context, intent)
             ACTION_LOG_DOSE -> logDose(context, intent)
+            ACTION_SNOOZE -> snooze(context, intent)
+            ACTION_SNOOZE_TRIGGER -> remindAgain(context, intent)
+            ACTION_LOW_STOCK -> ReminderScheduler.fireLowStock(context)
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
@@ -28,6 +37,9 @@ class ReminderReceiver : BroadcastReceiver() {
                         ReminderScheduler.scheduleSingleAlarm(context, slot)
                     }
                 }
+                // Báo thức bị xóa khi tắt máy: đặt lại các lần "Nhắc sau 30 phút" còn trong khung 2 giờ.
+                ReminderScheduler.rearmSnoozes(context)
+                ReminderScheduler.armLowStock(context)
             }
         }
     }
@@ -56,6 +68,30 @@ class ReminderReceiver : BroadcastReceiver() {
             // Khung không còn lịch nào từ mai: gỡ khỏi danh sách, không đặt chuông nữa.
             ReminderScheduler.saveSlots(context, slots.filter { it.timeOfDayMinutes != tod })
         }
+    }
+
+    /** "Nhắc sau 30 phút": hẹn nhắc lại, thông báo đổi thành "Sẽ nhắc lại lúc {giờ}". */
+    private fun snooze(context: Context, intent: Intent) {
+        val tod = intent.getIntExtra(ReminderScheduler.EXTRA_TIME_OF_DAY, -1)
+        if (tod < 0) return
+        val ids = intent.getIntArrayExtra(ReminderScheduler.EXTRA_SCHEDULE_IDS)?.toList() ?: emptyList()
+        val day = intent.getStringExtra(ReminderScheduler.EXTRA_DAY)
+            ?: ReminderLogic.reminderDay(tod, System.currentTimeMillis())
+        // Quá khung 2 giờ sau giờ lịch thì không hoãn nữa: giữ nguyên thông báo.
+        val at = ReminderLogic.snoozeAtMillis(tod, day, System.currentTimeMillis()) ?: return
+        ReminderScheduler.scheduleSnooze(context, tod, day, at)
+        ReminderScheduler.showSnoozedNotice(context, tod, ids, day, at)
+    }
+
+    /** Tới giờ nhắc lại: hiện lại thông báo nếu còn lịch chưa đánh dấu của giờ đó trong ngày đó. */
+    private fun remindAgain(context: Context, intent: Intent) {
+        val tod = intent.getIntExtra(ReminderScheduler.EXTRA_TIME_OF_DAY, -1)
+        val day = intent.getStringExtra(ReminderScheduler.EXTRA_DAY)
+        if (tod < 0 || day == null) return
+        ReminderScheduler.finishSnooze(context, tod)
+        val slot = ReminderScheduler.loadSlots(context).firstOrNull { it.timeOfDayMinutes == tod } ?: return
+        val due = ReminderLogic.dueEntries(slot, day, ReminderScheduler.loadHandled(context))
+        if (due.isNotEmpty()) ReminderScheduler.showDoseNotification(context, slot, due, day, repeat = true)
     }
 
     /** "Đã uống": đổi thông báo thành "Đang ghi", giữ tiến trình tới khi có kết quả hoặc quá hạn. */

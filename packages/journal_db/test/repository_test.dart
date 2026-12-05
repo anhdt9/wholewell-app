@@ -904,6 +904,28 @@ void main() {
       });
     });
 
+    test('lịch một lần (đặc tả planner, đợt 2): hiệu lực đúng một ngày, hôm sau không còn trong lịch', () async {
+      final now = DateTime(2026, 11, 25, 10, 0);
+      final repos = <JournalRepository>[
+        InMemoryJournalRepository(),
+        await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now)),
+      ];
+      await withClock(Clock.fixed(now), () async {
+        for (final repo in repos) {
+          final pid = await repo.addProduct('Magie', CountUnit.tablet, 1);
+          final id = await repo.addSchedule(pid, 21 * 60 + 30, 1, validFrom: '2026-11-25', validTo: '2026-11-26');
+          expect([for (final s in await repo.schedulesOn('2026-11-25')) s.id], [id]);
+          expect(await repo.schedulesOn('2026-11-26'), isEmpty);
+          expect(await repo.schedulesFrom('2026-11-26'), isEmpty);
+          expect([for (final s in await repo.schedulesFrom('2026-11-25')) s.validTo], ['2026-11-26']);
+          // Bỏ ngay (Hoàn tác "Đặt nhắc"): chưa đánh dấu thì không còn ngày nào hiệu lực.
+          await repo.endSchedule(id, today: '2026-11-25');
+          expect(await repo.schedulesOn('2026-11-25'), isEmpty);
+          await repo.close();
+        }
+      });
+    });
+
     test('endSchedule, relinkDoseOccurrence, settings, notificationConsent trên cả Drift và InMemory', () async {
       final repos = <JournalRepository>[
         InMemoryJournalRepository(),

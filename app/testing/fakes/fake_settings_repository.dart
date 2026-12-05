@@ -56,6 +56,12 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
+  Future<Result<void>> setLowStockNotice(bool on) async => _write(() {
+    writes.add('lowStock:${on ? 'on' : 'off'}');
+    _setUi(UiStateKeys.lowStockNotice, on ? null : '0');
+  });
+
+  @override
   Future<Result<void>> setHiddenDoseSlot(String? slot) async => _write(() {
     writes.add('hiddenDose:${slot ?? ''}');
     _setUi(UiStateKeys.hiddenDoseSlot, slot);

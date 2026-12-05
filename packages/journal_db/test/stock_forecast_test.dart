@@ -142,6 +142,33 @@ void main() {
       );
     });
 
+    test('lịch một lần (hôm nay → mai): một mình thì không dự kiến, không phải lịch lặp', () {
+      final once = _schedule(servings: 3, to: _day(1));
+      expect(scheduleRecurs(once, _today), isFalse);
+      expect(_forecast([_box(40)], schedules: [once]), isNull);
+      // Lịch hằng ngày đã kết thúc hôm nay (hôm nay đã đánh dấu) cũng chỉ còn hôm nay.
+      expect(
+        _forecast(
+          [_box(40)],
+          schedules: [_schedule(from: '2026-11-01', to: _day(1))],
+        ),
+        isNull,
+      );
+      expect(scheduleRecurs(_schedule(), _today), isTrue);
+      expect(scheduleRecurs(_schedule(to: _day(2)), _today), isTrue);
+    });
+
+    test('lịch hằng ngày kèm lịch một lần hôm nay: lần một lần chỉ trừ vào hôm nay', () {
+      final daily = _schedule();
+      final once = _schedule(id: 2, servings: 3, to: _day(1));
+      // 4 viên mỗi ngày từ D: 40 viên đủ đến hết D+9. Thêm 3 viên một lần hôm nay: còn 33 sau hôm nay, D+1..D+8 đủ.
+      final f = _forecast([_box(40)], schedules: [daily, once])!;
+      expect(f.lastDay, _day(8));
+      expect(f.leftoverUnits, 1);
+      // Đã đánh dấu hoặc bỏ qua lần một lần thì không còn tính.
+      expect(_forecast([_box(40)], schedules: [daily, once], marked: {2})!.lastDay, _day(9));
+    });
+
     test('3 viên mỗi khẩu phần: nhập 1 viên rồi tính lại đúng số viên', () {
       expect(doseUnits(1 / 3, 3), 1);
       const three = Product(1, 'Sản phẩm C', CountUnit.tablet, 3);

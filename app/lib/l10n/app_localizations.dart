@@ -5952,6 +5952,54 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tạm dừng sản phẩm này'**
   String get productPause;
+
+  /// Ghi lần uống, giờ chưa tới: nút lưu đặt nhắc một lần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt nhắc'**
+  String get reminderSetAction;
+
+  /// Ghi lần uống, giờ chưa tới: lời báo dưới ô giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tới giờ này. Lưu thì app nhắc bạn lúc {time} hôm nay; chưa ghi vào nhật ký, kho hay lượng chất đã nạp.'**
+  String reminderNote(String time);
+
+  /// Thông báo nhỏ sau khi đặt nhắc một lần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đặt nhắc lúc {time}'**
+  String reminderSetSnack(String time);
+
+  /// Thông báo nhỏ sau khi đặt nhắc một lần khi nhắc giờ đang tắt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đặt lúc {time}. Nhắc giờ đang tắt nên sẽ không có thông báo.'**
+  String reminderSetSnackOff(String time);
+
+  /// Nhóm và nhãn của lịch chỉ có hôm nay (lịch một lần).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ hôm nay'**
+  String get scheduleOnlyToday;
+
+  /// Chi tiết sản phẩm: dòng lịch chỉ có hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ hôm nay: {amount} {unit} lúc {time}'**
+  String productScheduleOnlyToday(String amount, String unit, String time);
+
+  /// Nhắc giờ: công tắc thông báo sắp hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo khi sản phẩm sắp hết'**
+  String get remindersLowStock;
+
+  /// Nhắc giờ: giải thích công tắc thông báo sắp hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm.'**
+  String get remindersLowStockHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

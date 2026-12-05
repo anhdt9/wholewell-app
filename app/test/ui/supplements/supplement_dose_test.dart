@@ -14,6 +14,7 @@ import 'package:wholewell/ui/supplements/view_models/supplement_dose_view_model.
 import 'package:wholewell/ui/supplements/widgets/supplement_dose_screen.dart';
 
 import '../../../testing/fakes/fake_journal_day_repository.dart';
+import '../../../testing/fakes/fake_settings_repository.dart';
 import '../../../testing/fakes/fake_schedule_repositories.dart';
 import '../../helpers/pump_app.dart';
 
@@ -66,6 +67,8 @@ final _now = DateTime(2026, 11, 29, 9, 30);
     doses: doses,
     journalDay: journal,
     viewedDay: InMemoryViewedDayRepository(initialDay: viewedDay ?? DateTime(2026, 11, 28)),
+    schedules: FakeScheduleRepository(),
+    settings: FakeSettingsRepository(),
     pack: testPack,
     initialProductId: productId,
     existing: existing,
@@ -201,22 +204,24 @@ void main() {
     });
   });
 
-  testWidgets('màn: đổi sang giờ chưa tới thì báo dưới ô Giờ uống và không ghi (rà soát UX 04/12, mục 5)', (
-    tester,
-  ) async {
-    await withClock(Clock.fixed(DateTime(2026, 11, 28, 9)), () async {
-      final (:vm, :doses, journal: _) = _make(productId: 4);
-      await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
+  testWidgets(
+    'màn: ghi cho ngày chưa tới, đổi sang giờ chưa tới thì báo dưới ô Giờ uống và không ghi (rà soát UX 04/12, mục 5)',
+    (tester) async {
+      // Hôm nay thì giờ chưa tới là đặt nhắc một lần (đặc tả planner, đợt 2); ngày khác thì vẫn là lỗi.
+      await withClock(Clock.fixed(DateTime(2026, 11, 28, 9)), () async {
+        final (:vm, :doses, journal: _) = _make(productId: 4, viewedDay: DateTime(2026, 11, 29));
+        await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
 
-      await tester.tap(find.text('Giờ uống'));
-      await tester.pumpAndSettle();
-      await typePickedTime(tester, 23, 0);
-      expect(find.text('Giờ này chưa tới.'), findsOneWidget);
-      await tester.tap(find.text('Lưu').last);
-      await tester.pumpAndSettle();
-      expect(doses.manual, isEmpty);
-    });
-  });
+        await tester.tap(find.text('Giờ uống'));
+        await tester.pumpAndSettle();
+        await typePickedTime(tester, 23, 0);
+        expect(find.text('Giờ này chưa tới.'), findsOneWidget);
+        await tester.tap(find.text('Lưu').last);
+        await tester.pumpAndSettle();
+        expect(doses.manual, isEmpty);
+      });
+    },
+  );
 
   testWidgets('màn: Kho trống thì bước chọn có Thêm sản phẩm (rà soát UX 04/12, mục 14)', (tester) async {
     final vm = SupplementDoseViewModel(
@@ -224,6 +229,8 @@ void main() {
       doses: FakeSupplementDoseRepository(),
       journalDay: FakeJournalDayRepository(),
       viewedDay: InMemoryViewedDayRepository(initialDay: _now),
+      schedules: FakeScheduleRepository(),
+      settings: FakeSettingsRepository(),
       pack: testPack,
     );
     addTearDown(vm.dispose);
