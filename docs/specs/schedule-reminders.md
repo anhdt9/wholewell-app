@@ -55,6 +55,7 @@ Tất cả 5 quy tắc lịch lấy từ fact sheet Health Professional của **
   - Chỉ xét các lần theo lịch **chưa đánh dấu** (`unmarked`: chưa có `Occurrence` trạng thái `taken` hay `skipped`) trong khung **±2 giờ** quanh giờ lịch của ngày ghi `D` **và** các lịch của ngày `D - 1` có khung ±2 giờ vắt qua nửa đêm (ví dụ lịch 23:00 ngày `D - 1` khớp lần uống 00:30 ngày `D`).
   - Nếu nhiều khung chồng nhau, chọn lần có khoảng cách thời gian `|doseAt - scheduledAt|` nhỏ nhất.
   - Khi người dùng sửa giờ hoặc đổi ngày của một lần uống, tính lại liên kết khớp (xóa `Occurrence` cũ nếu rời khung và gắn `Occurrence` mới nếu vào khung chưa đánh dấu).
+  - **Từ đợt 0 của [lịch kế hoạch](planner.md) (05/12/2026):** lần uống **tay** trong khung không còn tự gắn với lịch. Người dùng chọn "theo lịch" hay "uống thêm" (chọn sẵn theo lượng: bằng lượng lịch thì theo lịch, khác thì uống thêm); ghi nhanh áp dụng cùng quy tắc chọn sẵn. Sửa lần uống giữ cách đang lưu khi giờ còn trong khung. Hàm khớp khung của engine giữ nguyên, dùng để tìm lần ứng viên.
 - Dùng lại `checkUlSchedule(pack, profile, scheduledDailyItems)` để kiểm tra vượt giới hạn theo lịch trước khi lưu lịch.
 
 ### 3. CSDL (`packages/journal_db`)

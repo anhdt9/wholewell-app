@@ -792,9 +792,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Nay ghi xong thông báo thành "Đã ghi lần uống lúc {giờ}" (từ hai loại: "Đã ghi {n} loại lúc {giờ}"), không kêu, tự mất sau 5 giây, chạm mở "Lần uống hôm nay"; đã đánh dấu từ trước thì chỉ đóng. Có chất mới vượt giới hạn: thông báo "Có thông tin mới cần xem" thêm dòng "Đã ghi lần uống.", không có xác nhận thứ hai. Không đổi lược đồ CSDL; không thêm "Hoàn tác".
     - Ngày 05/12/2026: app 724 test đạt, 7 bỏ qua; test Kotlin của app 19 đạt; `flutter analyze` và định dạng sạch.
     - S24: 05/12/2026 15:28 cài bản prod build từ commit 2934630, trước khi gộp (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. Chưa thử bấm nút trên thông báo thật với bản này.
-116. **Lịch kế hoạch** (việc thêm, chủ dự án yêu cầu 05/12/2026; [đặc tả](specs/planner.md) **đã duyệt** 05/12/2026, [thiết kế](design/planner.md) đợt 0 chờ duyệt; nhánh `feat/lich-dot-0`):
+116. **Lịch kế hoạch** (việc thêm, chủ dự án yêu cầu 05/12/2026; [đặc tả](specs/planner.md) **đã duyệt** 05/12/2026, [thiết kế](design/planner.md) đợt 0 **đã duyệt** 05/12/2026; nhánh `feat/lich-dot-0`):
     - Đợt 0: kho đúng theo thực tế (ngày hết, uống thêm, nhập theo viên, đánh dấu bù). Đợt 1: thời gian biểu uống hằng ngày, tạm dừng. Đợt 2: uống một lần, "Nhắc sau 30 phút", báo sắp hết. Đợt 3: lịch theo thứ, không giờ cố định, dời (đổi lược đồ). Đợt 4: lịch tập. Đợt 5: lịch món ăn. Mỗi đợt một thiết kế được duyệt và một PR.
-    - Đã cập nhật mục "Sản phẩm" của AGENTS.md. Chưa code.
+    - Đã cập nhật mục "Sản phẩm" của AGENTS.md.
+    - **Đợt 0 đã code** (chờ chủ dự án duyệt PR). Sản phẩm có lịch: ngày hết tính theo lịch từng ngày, theo kho và các lần đã đánh dấu hôm nay (tab Bổ sung, Chi tiết sản phẩm); không có lịch thì vẫn theo trung bình 14 ngày. Ghi tay gần giờ lịch: chọn "theo lịch" hay "uống thêm" (chọn sẵn theo lượng), thay cho việc tự tính vào lịch. Ô lượng khi ghi và khi đặt lịch nhập theo viên (đơn vị của sản phẩm). Màn mới "Chưa đánh dấu": lần theo lịch của 7 ngày trước hôm nay, "Bỏ qua", "Sửa", "Đã uống". Số còn trong hộp làm tròn 6 chữ số thập phân. Không đổi engine, gói dữ liệu, lược đồ CSDL, nhắc giờ.
+    - Ngày 05/12/2026: app 739 test đạt, 1 bỏ qua (không chạy golden trên Windows); CSDL 175 test đạt; `flutter analyze` và định dạng sạch.
 
 ## Để sau MVP (giai đoạn 2)
 

@@ -118,6 +118,10 @@ flowchart LR
 - Sửa lần uống: chọn sẵn đúng cách đang lưu. Đổi giờ ra ngoài khung thì nhóm này ẩn, lưu là "uống thêm" và lịch trở lại chưa đánh dấu.
 - Giữ nguyên thẻ báo trước vượt giới hạn, lỗi "Giờ này chưa tới.", hỏi hộp hết hạn.
 - Ghi một lần không chọn sản phẩm (nhập chất): không đổi.
+- Chữ bổ sung khi code (05/12/2026, chủ dự án xem ở PR), để dòng chữ đúng cả khi giờ lịch đã qua:
+  - Dòng phụ của "Lần uống thêm" là "Lịch {giờ} vẫn chờ và vẫn nhắc" chỉ khi lần đó của hôm nay và chưa tới giờ; còn lại là "Lịch {giờ} vẫn chưa đánh dấu".
+  - Khi sửa hoặc ghi bù một ngày cũ, lịch thuộc ngày liền trước ngày đang ghi hiện "Lần {giờ} hôm trước theo lịch" (nếu ngày đó không phải hôm qua).
+  - Ô lượng đang trống hoặc sai: dòng dưới ô chỉ còn "Mỗi khẩu phần {n} {đơn vị}".
 
 #### Đặt lịch, Sửa lịch
 
@@ -158,7 +162,7 @@ flowchart LR
 - Mới nhất ở trên, nhóm theo ngày. Nút nằm dưới tên, xuống dòng khi chữ lớn; nút chữ có biểu tượng, không tô đặc vì lặp nhiều dòng.
 - "Đã uống": ghi đúng ngày giờ và lượng của lịch, dòng rời danh sách, thông báo nhỏ "Đã ghi lần uống 20:00 theo lịch" kèm "Hoàn tác". Chỉ còn hộp hết hạn, kho thiếu, vượt giới hạn: xử lý như khi ghi hiện nay.
 - "Bỏ qua": dòng rời danh sách, thông báo "Đã bỏ qua lần 20:00" kèm "Hoàn tác". Không trừ kho.
-- "Sửa": mở "Ghi lần uống" điền sẵn đúng ngày, giờ, lượng, chọn "theo lịch"; lưu xong dòng rời danh sách. Tiêu đề dưới tên sản phẩm ghi thêm ngày đang ghi.
+- "Sửa": mở "Ghi lần uống" điền sẵn đúng ngày, giờ, lượng, chọn "theo lịch"; lưu xong dòng rời danh sách. Tiêu đề dưới tên sản phẩm ghi thêm ngày đang ghi ("Ghi cho hôm qua, thứ sáu 04/12").
 
 #### Ghi nhanh (bước chọn sản phẩm)
 
@@ -196,10 +200,11 @@ Ngày khác năm hiện đủ "13/12/2027".
 | Thẻ, dòng chưa đánh dấu | {n} lần chưa đánh dấu / Trong 7 ngày trước hôm nay |
 | Ô lượng khi ghi | Lượng uống |
 | Ô lượng khi đặt lịch | Lượng mỗi lần |
-| Dưới ô lượng | {x} khẩu phần · mỗi khẩu phần {n} {đơn vị} |
+| Dưới ô lượng | {x} khẩu phần · mỗi khẩu phần {n} {đơn vị}; ô trống hoặc sai: Mỗi khẩu phần {n} {đơn vị} |
 | Nhóm chọn | Tính lần này là |
-| Lựa chọn 1 | Lần {giờ} theo lịch / Lịch {lượng} {đơn vị} |
-| Lựa chọn 2 | Lần uống thêm / Lịch {giờ} vẫn chờ và vẫn nhắc |
+| Lựa chọn 1 | Lần {giờ} theo lịch (hoặc "… hôm qua theo lịch", "… hôm trước theo lịch") / Lịch {lượng} {đơn vị} |
+| Lựa chọn 2 | Lần uống thêm / Lịch {giờ} vẫn chờ và vẫn nhắc, hoặc Lịch {giờ} vẫn chưa đánh dấu khi đã qua giờ |
+| Dưới tên sản phẩm khi ghi bù | Ghi cho {thứ ngày} |
 | Màn mới | Chưa đánh dấu |
 | Đầu màn mới | Lần theo lịch trong 7 ngày trước hôm nay. Chưa đánh dấu thì không trừ kho. |
 | Nút | Bỏ qua · Sửa · Đã uống |
