@@ -41,15 +41,15 @@ Không có số liệu hay quy tắc chuẩn mới; chỉ đổi luồng hỏi.
 
 ## Tiêu chí đạt
 
-- [ ] Điều kiện chưa chọn giới tính: không có câu mang thai, "Tiếp tục" tắt (test màn).
-- [ ] Chọn Nam: không có câu mang thai; có tuổi từ 18 và câu thận trọng là sang được Đồng ý (test màn).
-- [ ] Chọn Nữ: có câu mang thai, phải trả lời mới tiếp tục được; trả lời "Có" thì sang Chưa dùng được (test màn).
-- [ ] Chọn Nữ, trả lời "Có", rồi đổi sang Nam: dùng được (test màn và ViewModel).
-- [ ] Nam dưới 18 tuổi: màn Chưa dùng được không có chữ "mang thai" (test màn).
-- [ ] Đồng ý xong: CSDL lưu giới tính đã chọn; 3/3 không có ô giới tính; hồ sơ lưu đúng giới tính (test CSDL và màn).
-- [ ] CSDL chưa có giới tính, dừng ở 3/3: vẫn hỏi giới tính (test màn).
-- [ ] Trước khi đồng ý không tạo tệp hay khóa (giữ test hiện có).
-- [ ] Nâng cấp `khung-tam-0` có giới tính cũ: điền sẵn ở Điều kiện (test màn).
+- [x] Điều kiện chưa chọn giới tính: không có câu mang thai, "Tiếp tục" tắt (test màn).
+- [x] Chọn Nam: không có câu mang thai; có tuổi từ 18 và câu thận trọng là sang được Đồng ý (test màn).
+- [x] Chọn Nữ: có câu mang thai, phải trả lời mới tiếp tục được; trả lời "Có" thì sang Chưa dùng được (test màn).
+- [x] Chọn Nữ, trả lời "Có", rồi đổi sang Nam: dùng được (test màn và ViewModel).
+- [x] Nam dưới 18 tuổi: màn Chưa dùng được không có chữ "mang thai" (test màn).
+- [x] Đồng ý xong: CSDL lưu giới tính đã chọn; 3/3 không có ô giới tính; hồ sơ lưu đúng giới tính (test CSDL và màn).
+- [x] CSDL chưa có giới tính, dừng ở 3/3: vẫn hỏi giới tính (test màn).
+- [x] Trước khi đồng ý không tạo tệp hay khóa (giữ test hiện có).
+- [x] Nâng cấp `khung-tam-0` có giới tính cũ: điền sẵn ở Điều kiện (test màn).
 
 ## Ngoài phạm vi
 

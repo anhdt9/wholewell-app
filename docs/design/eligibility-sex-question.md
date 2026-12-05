@@ -1,6 +1,6 @@
 # Thiết kế UX: Hỏi giới tính ở bước Điều kiện, nam không bị hỏi mang thai
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt; chủ dự án duyệt 05/12/2026 -->
 Đặc tả: [docs/specs/eligibility-sex-question.md](../specs/eligibility-sex-question.md)
 Bổ sung cho: [thiết kế điều kiện dùng app](eligibility-caution-water.md). Chỗ nào khác nhau thì theo tệp này.
 
@@ -162,5 +162,5 @@ Không đổi thêm. Khung "Nếu bạn mang thai hoặc cho con bú…" chỉ h
 - [x] Lời lẽ đúng vai tham chiếu, không viết tắt chuẩn
 - [x] Ẩn số calo được tôn trọng (các màn này không hiện số calo)
 - [x] Số lần chạm: Nam bớt một câu; Nữ không thêm, vì giới tính chỉ chuyển từ 3/3 lên 1/3
-- [ ] Cỡ chữ 200%, vùng chạm 48 dp, tương phản AA (kiểm bằng test màn khi code)
+- [x] Cỡ chữ 200%, vùng chạm 48 dp, tương phản AA (`ui_m3_layout_test.dart` dựng các màn này ở chữ 200%, `pumpApp` kiểm trợ năng)
 - [x] Không quảng cáo
