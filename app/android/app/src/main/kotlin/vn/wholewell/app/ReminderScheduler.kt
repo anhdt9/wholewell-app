@@ -615,6 +615,8 @@ class ReminderScheduler(
         for (slot in newSlots) {
             scheduleSingleAlarm(context, slot)
         }
+        // Cập nhật app xóa báo thức của app: đặt lại các lần "Nhắc sau 30 phút" còn trong khung 2 giờ.
+        rearmSnoozes(context)
     }
 
     override fun syncLowStock(enabled: Boolean, entries: List<PbLowStockEntry>, lowProductIds: List<Long>) {
@@ -642,7 +644,11 @@ class ReminderScheduler(
             .apply()
     }
 
-    override fun cancelWindow(timeOfDayMinutes: Long) = cancelNotice(context, timeOfDayMinutes.toInt())
+    override fun cancelWindow(timeOfDayMinutes: Long) {
+        cancelNotice(context, timeOfDayMinutes.toInt())
+        // Giờ đã xử lý hết (uống hoặc bỏ qua): không nhắc lại nữa.
+        cancelSnooze(context, timeOfDayMinutes.toInt())
+    }
 
     override fun showUlAlertNotice(doseLogged: Boolean) {
         ensureChannels(context)
