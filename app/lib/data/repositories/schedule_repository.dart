@@ -29,7 +29,8 @@ Future<List<UnmarkedDose>> loadUnmarkedDoses(JournalRepository journal, String t
   for (final day in days) {
     final due = [
       for (final s in schedules)
-        if (active.contains(s.productId) && s.validFrom.compareTo(day) <= 0 && scheduleNotEnded(s, day)) s,
+        // Lịch không giờ cố định không có giờ để so nên không vào danh sách chưa đánh dấu.
+        if (active.contains(s.productId) && s.runsOn(day) && !s.anytime) s,
     ];
     if (due.isEmpty) continue;
     final marked = {for (final o in await journal.occurrencesOn(day)) o.scheduleId};

@@ -20,8 +20,16 @@ typedef TimetableRow = ({Schedule schedule, ScheduleRowState state});
 /// Một giờ uống trong ngày.
 typedef TimeSlot = ({int timeOfDay, List<TimetableRow> rows});
 
+/// Các lịch cùng giờ (`timeOfDay`, null với lịch không giờ cố định) và cùng các thứ (`weekdays`).
+typedef KindSlot = ({int? timeOfDay, int weekdays, List<TimetableRow> rows});
+
 /// Các lịch đang tạm dừng của một sản phẩm cùng ngày uống lại `resumeDay`.
 typedef PausedGroup = ({int productId, String resumeDay, List<Schedule> schedules});
+
+/// Dòng sửa được ở màn đặt lịch của sản phẩm: không tạm dừng, chưa kết thúc hoặc kết thúc xa ([today]: hôm nay).
+bool canEditSchedule(TimetableRow r, String today) =>
+    r.state != ScheduleRowState.paused &&
+    (r.schedule.validTo == null || r.schedule.validTo!.compareTo(nextDay(today)) > 0);
 
 /// Lịch chỉ có hôm nay: bắt đầu hôm nay và hết hiệu lực hết hôm nay (lịch một lần; lịch hằng ngày thêm hôm nay rồi bỏ
 /// cùng ngày cũng vậy).
@@ -44,14 +52,37 @@ class Timetable {
   /// Các giờ hằng ngày có lịch (mỗi ngày, có giờ; không tạm dừng, không phải lịch chỉ hôm nay), tăng dần.
   late final List<TimeSlot> slots = _groupByTime((r) => _shown(r) && r.schedule.daily && !r.schedule.anytime);
 
-  /// Các giờ có lịch theo thứ (có giờ), tăng dần.
-  late final List<TimeSlot> weekly = _groupByTime((r) => _shown(r) && !r.schedule.daily && !r.schedule.anytime);
+  /// Các giờ có lịch theo thứ (có giờ), tăng dần, mỗi giờ tách theo các thứ.
+  late final List<KindSlot> weekly = _groupKind(
+    (r) => _shown(r) && !r.schedule.daily && !r.schedule.anytime,
+    byTime: true,
+  );
 
-  /// Lịch không giờ cố định (mọi thứ), theo sản phẩm rồi mã.
-  late final List<TimetableRow> anytime = [
-    for (final r in rows)
-      if (_shown(r) && r.schedule.anytime) r,
-  ];
+  /// Lịch không giờ cố định, tách theo các thứ.
+  late final List<KindSlot> anytime = _groupKind((r) => _shown(r) && r.schedule.anytime, byTime: false);
+
+  List<KindSlot> _groupKind(bool Function(TimetableRow) test, {required bool byTime}) {
+    final keys = <(int?, int)>{};
+    for (final r in rows) {
+      if (test(r)) keys.add((byTime ? r.schedule.timeOfDay : null, r.schedule.weekdays));
+    }
+    final sorted = keys.toList()
+      ..sort((a, b) {
+        final t = (a.$1 ?? -1).compareTo(b.$1 ?? -1);
+        return t != 0 ? t : a.$2.compareTo(b.$2);
+      });
+    return [
+      for (final (time, mask) in sorted)
+        (
+          timeOfDay: time,
+          weekdays: mask,
+          rows: [
+            for (final r in rows)
+              if (test(r) && r.schedule.weekdays == mask && (!byTime || r.schedule.timeOfDay == time)) r,
+          ],
+        ),
+    ];
+  }
 
   List<TimeSlot> _groupByTime(bool Function(TimetableRow) test) => [
     for (final time in {
@@ -79,10 +110,10 @@ class Timetable {
   /// Lịch đang tạm dừng theo sản phẩm và ngày uống lại; uống lại sớm đứng trước.
   late final List<PausedGroup> paused = _paused();
 
-  /// Sản phẩm có lịch đang chạy: tạm dừng được (lịch có ngày kết thúc còn xa cũng tính).
+  /// Sản phẩm có lịch đang chạy hay sắp đổi từ ngày mai: tạm dừng được (lịch có ngày kết thúc còn xa cũng tính).
   late final Set<int> runningProducts = {
     for (final r in rows)
-      if (r.state == ScheduleRowState.current) r.schedule.productId,
+      if (r.state == ScheduleRowState.current || r.state == ScheduleRowState.fromTomorrow) r.schedule.productId,
   };
 
   List<PausedGroup> _paused() {

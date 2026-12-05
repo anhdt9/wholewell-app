@@ -597,6 +597,7 @@ class ReminderScheduler(
                         e.validFrom,
                         e.validTo?.takeIf { it.isNotEmpty() },
                         e.name?.trim()?.takeIf { it.isNotEmpty() },
+                        e.weekdays.toInt(),
                     )
                 },
             )

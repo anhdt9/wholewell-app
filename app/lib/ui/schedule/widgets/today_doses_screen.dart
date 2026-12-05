@@ -86,6 +86,14 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
                 onAction: () => unawaited(context.pushOnce<void>(AppRoutes.addProduct)),
               );
             }
+            if (vm.noneToday) {
+              return EmptyState(
+                icon: Symbols.schedule,
+                message: l10n.todayDosesNoneToday,
+                actionLabel: l10n.timetableOpen,
+                onAction: () => unawaited(context.pushOnce<void>(AppRoutes.timetable)),
+              );
+            }
             final resumeDay = vm.allPausedUntil;
             return EmptyState(
               icon: Symbols.schedule,
@@ -105,6 +113,17 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
             child: ListView(
               padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.lg),
               children: [
+                if (vm.anytimeSchedules.isNotEmpty) ...[
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.lg),
+                    child: SectionHeader(l10n.timetableAnytimeCard),
+                  ),
+                  for (final s in vm.anytimeSchedules)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg),
+                      child: _DoseTile(key: ValueKey(s.id), viewModel: vm, schedule: s, phase: vm.phaseOf(s, now)),
+                    ),
+                ],
                 for (final (i, time) in times.indexed)
                   _TimeSlot(
                     key: ValueKey(time),
@@ -323,13 +342,13 @@ class _DoseTileState extends State<_DoseTile> {
         ? l10n.doseServings(fmt(schedule.servings))
         : '${fmt(schedule.servings * product.unitsPerServing)} ${l10n.countUnit(product.countUnit)}';
     final title = Text('$name · $doseLabel', style: tabularNumberStyle(t.bodyLarge));
-    // Lịch một lần (đặt nhắc ở Ghi lần uống): ghi rõ để biết hôm sau không còn.
+    // Lịch một lần (đặt nhắc ở Ghi lần uống): ghi rõ để biết hôm sau không còn. Lịch không giờ có nhắc: nói giờ nhắc.
+    final muted = t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     final onlyToday = isOnlyToday(schedule, dayKey(_vm.now))
-        ? Text(
-            l10n.scheduleOnlyToday,
-            style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-          )
-        : null;
+        ? Text(l10n.scheduleOnlyToday, style: muted)
+        : (schedule.anytime && schedule.remind
+              ? Text(l10n.timetableRemindAt(formatMinutesHhMm(schedule.timeOfDay)), style: muted)
+              : null);
 
     if (widget.phase == ScheduleWindowPhase.taken) {
       final dose = _vm.doseOf(schedule);

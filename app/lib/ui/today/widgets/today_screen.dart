@@ -454,6 +454,24 @@ class _NextDoseCardState extends State<_NextDoseCard> {
       onTap: openAll,
     );
 
+    if (pending.isEmpty && vm.pendingAnytime.isNotEmpty) {
+      // Chỉ còn lịch không giờ chưa uống: thẻ riêng, chạm mở Lần uống hôm nay, không có nút "Uống sớm?".
+      return _spaced(
+        Card.filled(
+          margin: EdgeInsets.zero,
+          color: cs.secondaryContainer,
+          clipBehavior: Clip.antiAlias,
+          child: header(
+            icon: Symbols.pill,
+            iconColor: cs.primary,
+            title: Text(l10n.todayAnytimeTitle),
+            body: Text(l10n.todayAnytimeBody(vm.pendingAnytime.length)),
+            textColor: cs.onSecondaryContainer,
+          ),
+        ),
+      );
+    }
+
     if (pending.isEmpty) {
       return _spaced(
         Card.outlined(

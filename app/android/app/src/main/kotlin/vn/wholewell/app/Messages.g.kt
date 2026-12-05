@@ -355,7 +355,9 @@ data class PbReminderEntry (
   val scheduleId: Long,
   val validFrom: String,
   val validTo: String? = null,
-  val name: String? = null
+  val name: String? = null,
+  /** Các thứ lịch chạy (mặt nạ 7 bit, bit 0 là thứ hai; 127 là mỗi ngày): chuông ngày khác không nhắc lịch này. */
+  val weekdays: Long
 )
  {
   companion object {
@@ -364,7 +366,8 @@ data class PbReminderEntry (
       val validFrom = pigeonVar_list[1] as String
       val validTo = pigeonVar_list[2] as String?
       val name = pigeonVar_list[3] as String?
-      return PbReminderEntry(scheduleId, validFrom, validTo, name)
+      val weekdays = pigeonVar_list[4] as Long
+      return PbReminderEntry(scheduleId, validFrom, validTo, name, weekdays)
     }
   }
   fun toList(): List<Any?> {
@@ -373,6 +376,7 @@ data class PbReminderEntry (
       validFrom,
       validTo,
       name,
+      weekdays,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -383,7 +387,7 @@ data class PbReminderEntry (
       return true
     }
     val other = other as PbReminderEntry
-    return MessagesPigeonUtils.deepEquals(this.scheduleId, other.scheduleId) && MessagesPigeonUtils.deepEquals(this.validFrom, other.validFrom) && MessagesPigeonUtils.deepEquals(this.validTo, other.validTo) && MessagesPigeonUtils.deepEquals(this.name, other.name)
+    return MessagesPigeonUtils.deepEquals(this.scheduleId, other.scheduleId) && MessagesPigeonUtils.deepEquals(this.validFrom, other.validFrom) && MessagesPigeonUtils.deepEquals(this.validTo, other.validTo) && MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.weekdays, other.weekdays)
   }
 
   override fun hashCode(): Int {
@@ -392,10 +396,11 @@ data class PbReminderEntry (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.validFrom)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.validTo)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.name)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.weekdays)
     return result
   }
   override fun toString(): String {
-    return "PbReminderEntry(scheduleId=$scheduleId, validFrom=$validFrom, validTo=$validTo, name=$name)"
+    return "PbReminderEntry(scheduleId=$scheduleId, validFrom=$validFrom, validTo=$validTo, name=$name, weekdays=$weekdays)"
   }
 }
 

@@ -186,7 +186,15 @@ class _TimetableCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final slots = timetable.slots;
+    // Các giờ có lịch (mỗi ngày và theo thứ), thêm "Trong ngày" khi có lịch không giờ.
+    final times = ({
+      for (final s in timetable.slots) s.timeOfDay,
+      for (final s in timetable.weekly) s.timeOfDay!,
+    }.toList()..sort());
+    final labels = [
+      for (final t in times) formatMinutesHhMm(t),
+      if (timetable.anytime.isNotEmpty) l10n.timetableAnytimeCard,
+    ];
     final paused = timetable.paused;
     final pausedProducts = {for (final g in paused) g.productId}.length;
     return Card.outlined(
@@ -195,7 +203,7 @@ class _TimetableCard extends StatelessWidget {
       child: ListTile(
         leading: const Icon(Symbols.calendar_view_day),
         title: Text(l10n.timetableTitle),
-        subtitle: slots.isEmpty
+        subtitle: labels.isEmpty
             ? Text(
                 paused.isEmpty
                     ? l10n.timetableCardEmpty
@@ -205,7 +213,7 @@ class _TimetableCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    slots.map((s) => formatMinutesHhMm(s.timeOfDay)).join(' · '),
+                    labels.join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tabularNumberStyle(null),

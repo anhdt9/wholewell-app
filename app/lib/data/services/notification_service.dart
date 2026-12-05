@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show immutable;
+import 'package:journal_db/models.dart' show allWeekdays;
 
 import '../../platform/messages.g.dart';
 
@@ -70,7 +71,16 @@ class ReminderEntry {
   final String? validTo;
   final String? name;
 
-  const ReminderEntry({required this.scheduleId, required this.validFrom, this.validTo, this.name});
+  /// Các thứ lịch chạy (mặt nạ 7 bit; 127: mỗi ngày).
+  final int weekdays;
+
+  const ReminderEntry({
+    required this.scheduleId,
+    required this.validFrom,
+    this.validTo,
+    this.name,
+    this.weekdays = allWeekdays,
+  });
 
   @override
   bool operator ==(Object other) =>
@@ -78,16 +88,18 @@ class ReminderEntry {
       other.scheduleId == scheduleId &&
       other.validFrom == validFrom &&
       other.validTo == validTo &&
-      other.name == name;
+      other.name == name &&
+      other.weekdays == weekdays;
 
   @override
-  int get hashCode => Object.hash(scheduleId, validFrom, validTo, name);
+  int get hashCode => Object.hash(scheduleId, validFrom, validTo, name, weekdays);
 
   Map<String, Object?> toMap() => {
     'scheduleId': scheduleId,
     'validFrom': validFrom,
     if (validTo != null) 'validTo': validTo,
     if (name != null && name!.isNotEmpty) 'name': name,
+    'weekdays': weekdays,
   };
 }
 
@@ -212,7 +224,13 @@ class PigeonNotificationService implements NotificationService {
         timeOfDayMinutes: s.timeOfDayMinutes,
         entries: [
           for (final e in s.entries)
-            PbReminderEntry(scheduleId: e.scheduleId, validFrom: e.validFrom, validTo: e.validTo, name: e.name),
+            PbReminderEntry(
+              scheduleId: e.scheduleId,
+              validFrom: e.validFrom,
+              validTo: e.validTo,
+              name: e.name,
+              weekdays: e.weekdays,
+            ),
         ],
       ),
   ]);

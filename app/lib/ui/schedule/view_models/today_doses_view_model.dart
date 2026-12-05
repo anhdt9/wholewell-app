@@ -125,15 +125,36 @@ class TodayDosesViewModel extends ChangeNotifier {
   /// Ngày uống lại sớm nhất khi mọi lịch đều đang tạm dừng; null khi còn giờ đang chạy hay không có lịch tạm dừng.
   String? get allPausedUntil {
     final timetable = buildTimetable(_upcoming.value, day);
-    return timetable.slots.isEmpty && timetable.paused.isNotEmpty ? timetable.paused.first.resumeDay : null;
+    return timetable.slots.isEmpty &&
+            timetable.weekly.isEmpty &&
+            timetable.anytime.isEmpty &&
+            timetable.paused.isNotEmpty
+        ? timetable.paused.first.resumeDay
+        : null;
   }
 
-  /// Các giờ có lịch, tăng dần.
-  List<int> get times => {for (final s in schedules) s.timeOfDay}.toList()..sort();
+  /// Hôm nay không có lần uống nào nhưng còn lịch đang chạy (không trúng thứ hôm nay).
+  bool get noneToday {
+    if (schedules.isNotEmpty) return false;
+    final timetable = buildTimetable(_upcoming.value, day);
+    return timetable.rows.any((r) => r.state != ScheduleRowState.paused);
+  }
+
+  /// Các giờ có lịch (không kể lịch không giờ cố định), tăng dần.
+  List<int> get times => {
+    for (final s in schedules)
+      if (!s.anytime) s.timeOfDay,
+  }.toList()..sort();
 
   List<Schedule> schedulesAt(int timeOfDay) => [
     for (final s in schedules)
-      if (s.timeOfDay == timeOfDay) s,
+      if (!s.anytime && s.timeOfDay == timeOfDay) s,
+  ];
+
+  /// Lịch không giờ cố định của hôm nay: nhóm "Trong ngày", đánh dấu lúc nào cũng được.
+  List<Schedule> get anytimeSchedules => [
+    for (final s in schedules)
+      if (s.anytime) s,
   ];
 
   Occurrence? occurrenceOf(Schedule s) {

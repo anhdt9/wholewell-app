@@ -14,6 +14,7 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../common/view_models/schedule_pause_view_model.dart';
+import 'edit_schedule_view_model.dart';
 import 'time_slot_view_model.dart';
 
 export '../../../domain/timetable.dart';
@@ -117,6 +118,20 @@ class TimetableViewModel extends ChangeNotifier {
   ]);
 
   List<ScheduleNoticePart> noticeDetail(GroupedScheduleNotice notice) => notice.parts((id) => productOf(id)?.name);
+
+  /// Màn Đặt lịch của sản phẩm để sửa lịch [schedule]; null khi sản phẩm không còn. Bên gọi hủy ViewModel khi màn đóng.
+  EditScheduleViewModel? createEditSchedule(Schedule schedule) {
+    final product = productOf(schedule.productId);
+    if (product == null) return null;
+    return EditScheduleViewModel(
+      schedules: _schedulesRepo,
+      supplements: _supplementsRepo,
+      settings: _settingsRepo,
+      pack: pack,
+      product: product,
+      existing: schedule,
+    );
+  }
 
   /// Màn Thêm giờ (hoặc Sửa giờ [timeOfDay]). Bên gọi hủy ViewModel khi màn đóng.
   TimeSlotViewModel createSlot([int? timeOfDay]) => TimeSlotViewModel(

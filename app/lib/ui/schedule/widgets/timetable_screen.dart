@@ -2,6 +2,7 @@
 /// nay (đặc tả planner, đợt 1).
 library;
 
+import 'package:clock/clock.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +15,7 @@ import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../labels.dart';
 import '../view_models/timetable_view_model.dart';
+import 'edit_schedule_screen.dart';
 import 'time_slot_screen.dart';
 
 class TimetableScreen extends StatefulWidget {
@@ -68,6 +70,17 @@ class _TimetableScreenState extends State<TimetableScreen> {
       await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TimeSlotScreen(viewModel: slot)));
     } finally {
       slot.dispose();
+    }
+  });
+
+  /// Màn Sửa lịch của một sản phẩm (lịch theo thứ, không giờ, hay có ngày kết thúc).
+  Future<void> _editSchedule(Schedule schedule) => _once(() async {
+    final edit = _vm.createEditSchedule(schedule);
+    if (edit == null) return;
+    try {
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EditScheduleScreen(viewModel: edit)));
+    } finally {
+      edit.dispose();
     }
   });
 
@@ -148,6 +161,10 @@ class _TimetableScreenState extends State<TimetableScreen> {
             ),
           if (timetable.slots.isNotEmpty) SectionHeader(l10n.timetableDaily),
           for (final slot in timetable.slots) Gutter(bottom: AppSpacing.sm, child: _slotCard(context, l10n, slot)),
+          if (timetable.weekly.isNotEmpty) SectionHeader(l10n.timetableWeekly),
+          for (final slot in timetable.weekly) Gutter(bottom: AppSpacing.sm, child: _kindCard(context, l10n, slot)),
+          if (timetable.anytime.isNotEmpty) SectionHeader(l10n.timetableAnytime),
+          for (final slot in timetable.anytime) Gutter(bottom: AppSpacing.sm, child: _kindCard(context, l10n, slot)),
           if (timetable.onlyToday.isNotEmpty) SectionHeader(l10n.scheduleOnlyToday),
           for (final time in {for (final r in timetable.onlyToday) r.schedule.timeOfDay})
             Gutter(
@@ -189,6 +206,59 @@ class _TimetableScreenState extends State<TimetableScreen> {
     return (fmt(doseUnits(s.servings, product.unitsPerServing)), l10n.countUnit(product.countUnit));
   }
 
+  /// Dòng ghi chú của một lịch: ngày kết thúc, nhắc giờ của lịch không giờ, đổi từ ngày mai.
+  List<Widget> _notes(AppLocalizations l10n, TimetableRow row, TextStyle? muted, {bool remind = true}) {
+    final s = row.schedule;
+    return [
+      if (s.validTo != null && row.state == ScheduleRowState.current)
+        Text(l10n.scheduleUntil(fmtDayMonth(_previousDay(s.validTo!), clock.now())), style: muted),
+      if (remind && s.anytime && s.remind) Text(l10n.timetableRemindAt(formatMinutesHhMm(s.timeOfDay)), style: muted),
+      if (row.state == ScheduleRowState.untilToday) Text(l10n.productScheduleUntilToday, style: muted),
+      if (row.state == ScheduleRowState.fromTomorrow) Text(l10n.productScheduleFromTomorrow, style: muted),
+    ];
+  }
+
+  static String _previousDay(String day) {
+    final p = day.split('-').map(int.parse).toList();
+    return dayKey(DateTime(p[0], p[1], p[2] - 1));
+  }
+
+  /// Thẻ lịch theo thứ hay không giờ: mỗi dòng sản phẩm chạm được để sửa lịch đó.
+  Widget _kindCard(BuildContext context, AppLocalizations l10n, KindSlot slot) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final days = weekdaysSummary(l10n, slot.weekdays);
+    final time = slot.timeOfDay;
+    final title = time == null
+        ? l10n.timetableAnytimeDays(days)
+        : l10n.timetableWeeklyCard(formatMinutesHhMm(time), days);
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
+            child: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
+          ),
+          for (final row in slot.rows)
+            ListTile(
+              title: Text(() {
+                final (amount, unit) = _amountOf(l10n, row.schedule);
+                return l10n.timetableRow(_vm.productOf(row.schedule.productId)?.name ?? '', amount, unit);
+              }()),
+              subtitle: _notes(l10n, row, muted).isEmpty
+                  ? null
+                  : Column(crossAxisAlignment: CrossAxisAlignment.start, children: _notes(l10n, row, muted)),
+              trailing: canEditSchedule(row, _vm.today) ? const Icon(Symbols.chevron_right) : null,
+              onTap: canEditSchedule(row, _vm.today) ? () => _editSchedule(row.schedule) : null,
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _slotCard(BuildContext context, AppLocalizations l10n, TimeSlot slot) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
@@ -207,8 +277,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
                 final (amount, unit) = _amountOf(l10n, schedule);
                 return l10n.timetableRow(_vm.productOf(schedule.productId)?.name ?? '', amount, unit);
               }()),
-              if (state == ScheduleRowState.untilToday) Text(l10n.productScheduleUntilToday, style: muted),
-              if (state == ScheduleRowState.fromTomorrow) Text(l10n.productScheduleFromTomorrow, style: muted),
+              ..._notes(l10n, (schedule: schedule, state: state), muted, remind: false),
             ],
           ],
         ),
