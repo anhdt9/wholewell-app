@@ -139,7 +139,8 @@ class EditScheduleViewModel extends ChangeNotifier {
   static bool _activeOn(Schedule s, String day) =>
       s.validFrom.compareTo(day) <= 0 && (s.validTo == null || s.validTo!.compareTo(day) > 0);
 
-  /// Chất vượt giới hạn an toàn theo lịch nếu lưu, xét mọi ngày của [previews]; mỗi chất lấy ngày có lượng nhiều nhất.
+  /// Chất của sản phẩm đang lưu sẽ vượt giới hạn an toàn theo tổng lịch nếu lưu, xét mọi ngày của [previews]; mỗi chất
+  /// lấy ngày có lượng nhiều nhất. Chất vượt mà sản phẩm này không góp vào thì không cảnh báo ở đây.
   List<UlFlag> ulFlags(double servings) {
     final worst = <String, UlFlag>{};
     for (final schedules in previews(servings).values) {
@@ -148,6 +149,7 @@ class EditScheduleViewModel extends ChangeNotifier {
         schedules: schedules,
         products: _catalog.value.products,
         ingredients: _catalog.value.ingredients,
+        forProductId: product.id,
       )) {
         final seen = worst[f.nutrientId];
         if (seen == null || f.amount > seen.amount) worst[f.nutrientId] = f;

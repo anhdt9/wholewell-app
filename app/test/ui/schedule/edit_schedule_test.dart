@@ -228,6 +228,52 @@ void main() {
     });
   });
 
+  test('cảnh báo khi lưu lịch chỉ gồm chất của sản phẩm đang lưu', () {
+    withClock(Clock.fixed(_now), () {
+      ProductIngredient ing(int product, String nutrient, double amount, String unit) => ProductIngredient(
+        id: product,
+        productId: product,
+        nutrientId: nutrient,
+        freeName: null,
+        form: 'unknown',
+        amountPerServing: amount,
+        unit: unit,
+        labelAmount: amount,
+        labelUnit: unit,
+        isCompound: false,
+        origin: IngredientOrigin.manual,
+        confirmed: true,
+      );
+      const other = Product(5, 'Vitamin D cao', CountUnit.tablet, 1);
+      // Sản phẩm khác đã có lịch 150 µg vitamin D mỗi ngày (giới hạn 100 µg).
+      const otherSchedule = Schedule(1, 5, 480, 1, '2026-11-01', null);
+      final vm = _make(
+        today: [otherSchedule],
+        settings: const SettingsData(
+          profile: Profile(
+            ageYears: 30,
+            sex: Sex.male,
+            heightCm: 170,
+            weightKg: 65,
+            activityLevel: ActivityLevel.active,
+          ),
+        ),
+        catalog: (
+          products: [
+            summarizeProduct(product: _product, boxes: const [], recentDoses14Days: const [], now: _now),
+            summarizeProduct(product: other, boxes: const [], recentDoses14Days: const [], now: _now),
+          ],
+          ingredients: {
+            4: [ing(4, 'zinc', 15, 'mg')],
+            5: [ing(5, 'vitD', 150, 'ug')],
+          },
+        ),
+      ).vm;
+      expect(vm.ulFlags(1), isEmpty, reason: 'kẽm 15 mg chưa vượt; vitamin D không thuộc sản phẩm đang lưu');
+      expect([for (final f in vm.ulFlags(3)) f.nutrientId], ['zinc']);
+    });
+  });
+
   testWidgets('màn: lịch đã đánh dấu hôm nay, lưu xong báo lịch mới áp dụng từ ngày mai', (tester) async {
     await _openScreen(tester, _takenToday());
     await tester.tap(find.text('Lưu'));

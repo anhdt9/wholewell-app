@@ -14,16 +14,34 @@ class ScheduleSafetyUseCase {
 
   final ReferencePack pack;
 
-  /// Cờ vượt giới hạn an toàn theo tổng lịch hằng ngày ([schedules] có thể là bản xem trước của màn Đặt lịch).
+  /// Cờ vượt giới hạn an toàn theo tổng lịch hằng ngày ([schedules] có thể là bản xem trước của màn Đặt lịch). Có
+  /// [forProductId] thì chỉ giữ cờ của chất mà lịch của sản phẩm đó góp vào theo đúng phạm vi giới hạn.
   List<UlFlag> ulFlags({
     required Profile? profile,
     required List<Schedule> schedules,
     required List<ProductSummary> products,
     required Map<int, List<ProductIngredient>> ingredients,
+    int? forProductId,
   }) {
     final p = profile;
     if (p == null || schedules.isEmpty) return const [];
-    return checkUlSchedule(pack, p, [for (final (_, item) in _scheduleItems(schedules, products, ingredients)) item]);
+    final items = _scheduleItems(schedules, products, ingredients);
+    final flags = checkUlSchedule(pack, p, [for (final (_, item) in items) item]);
+    if (forProductId == null) return flags;
+    final own = [
+      for (final (productId, item) in items)
+        if (productId == forProductId) item,
+    ];
+    return [
+      for (final f in flags)
+        if (_contributes(f, own)) f,
+    ];
+  }
+
+  /// [items] có góp lượng vào chất của cờ [flag] theo đúng phạm vi giới hạn.
+  bool _contributes(UlFlag flag, List<IntakeItem> items) {
+    final def = pack.nutrients[flag.nutrientId];
+    return def != null && amountForUl(def, items) > 0;
   }
 
   /// Sản phẩm có lịch (trong [schedules]) góp lượng vào ít nhất một chất đang vượt giới hạn an toàn theo lịch hằng
@@ -41,11 +59,7 @@ class ScheduleSafetyUseCase {
     if (flags.isEmpty) return const {};
     return {
       for (final (productId, item) in items)
-        if (flags.any((f) {
-          final def = pack.nutrients[f.nutrientId];
-          return def != null && amountForUl(def, [item]) > 0;
-        }))
-          productId,
+        if (flags.any((f) => _contributes(f, [item]))) productId,
     };
   }
 

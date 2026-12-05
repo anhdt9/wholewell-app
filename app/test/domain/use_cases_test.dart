@@ -109,6 +109,53 @@ void main() {
         expect(flags.map((f) => f.nutrientId), contains('vitD'), reason: '2 × 75 µg > 100 µg');
       });
     });
+
+    test('forProductId: chỉ cờ của chất mà sản phẩm đó góp vào, đúng phạm vi giới hạn', () {
+      return withClock(Clock.fixed(_now), () async {
+        final journal = InMemoryJournalRepository();
+        Future<int> product(String name, List<IngredientDraft> ingredients) async {
+          final id = await journal.addProduct(name, CountUnit.tablet, 1);
+          await journal.saveProductIngredients(id, ingredients);
+          await journal.addSchedule(id, 480, 1, validFrom: dayKey(_now));
+          return id;
+        }
+
+        final d = await product('Vitamin D', const [
+          IngredientDraft(nutrientId: 'vitD', form: 'unknown', labelAmount: 150, labelUnit: 'ug'),
+        ]);
+        final copper = await product('Đồng', const [
+          IngredientDraft(nutrientId: 'copper', form: 'unknown', labelAmount: 1, labelUnit: 'mg'),
+        ]);
+        final retinol = await product('Vitamin A', const [
+          IngredientDraft(nutrientId: 'vitA', form: 'retinol', labelAmount: 4000, labelUnit: 'ug'),
+        ]);
+        final carotene = await product('Beta-caroten', const [
+          IngredientDraft(nutrientId: 'vitA', form: 'beta_carotene', labelAmount: 500, labelUnit: 'ug'),
+        ]);
+
+        final schedules = await journal.schedulesOn(dayKey(_now));
+        final products = await journal.listProducts();
+        final ingredients = await journal.allProductIngredients();
+        Set<String> flagged(int? productId) => {
+          for (final f in uc(testPack).ulFlags(
+            profile: _profile,
+            schedules: schedules,
+            products: products,
+            ingredients: ingredients,
+            forProductId: productId,
+          ))
+            f.nutrientId,
+        };
+
+        final all = flagged(null);
+        expect(all, containsAll(['vitD']));
+        expect(all, hasLength(2), reason: 'vitamin D và vitamin A (retinol) vượt');
+        expect(flagged(d), {'vitD'});
+        expect(flagged(copper), isEmpty, reason: 'sản phẩm đang lưu không góp vào chất vượt');
+        expect(flagged(retinol), all.difference({'vitD'}));
+        expect(flagged(carotene), isEmpty, reason: 'giới hạn vitamin A chỉ tính retinol');
+      });
+    });
   });
 
   group('ReminderSync', () {
