@@ -797,6 +797,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Đã cập nhật mục "Sản phẩm" của AGENTS.md.
     - **Đợt 0 đã code** (chờ chủ dự án duyệt PR). Sản phẩm có lịch: ngày hết tính theo lịch từng ngày, theo kho và các lần đã đánh dấu hôm nay (tab Bổ sung, Chi tiết sản phẩm); không có lịch thì vẫn theo trung bình 14 ngày. Ghi tay gần giờ lịch: chọn "theo lịch" hay "uống thêm" (chọn sẵn theo lượng), thay cho việc tự tính vào lịch. Ô lượng khi ghi và khi đặt lịch nhập theo viên (đơn vị của sản phẩm). Màn mới "Chưa đánh dấu": lần theo lịch của 7 ngày trước hôm nay, "Bỏ qua", "Sửa", "Đã uống". Số còn trong hộp làm tròn 6 chữ số thập phân. Không đổi engine, gói dữ liệu, lược đồ CSDL, nhắc giờ.
     - Ngày 05/12/2026: app 739 test đạt, 1 bỏ qua (không chạy golden trên Windows); CSDL 175 test đạt; `flutter analyze` và định dạng sạch.
+    - S24: 05/12/2026 18:27 cài bản prod build từ commit 7c11a26, trước khi gộp (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build. Chủ dự án chưa thử.
 
 ## Để sau MVP (giai đoạn 2)
 
