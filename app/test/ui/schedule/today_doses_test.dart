@@ -296,6 +296,22 @@ void main() {
     expect(find.text('Thêm sản phẩm'), findsNothing);
   });
 
+  testWidgets('màn: lịch một lần (đặt nhắc) ghi "Chỉ hôm nay"; lịch hằng ngày thì không (đặc tả planner, đợt 2)', (
+    tester,
+  ) async {
+    final f = _Fakes();
+    final tomorrow = dayKey(DateTime(_now.year, _now.month, _now.day + 1));
+    final daily = _at(1, _zinc.id, 8 * 60);
+    final once = Schedule(2, _vitC.id, 21 * 60 + 30, 1, _today, tomorrow);
+    f.schedules.setDay(_today, (schedules: [daily, once], occurrences: const []));
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+    expect(find.text('Chỉ hôm nay'), findsOneWidget);
+    expect(
+      find.descendant(of: find.widgetWithText(ListTile, 'Vitamin C · 2 viên'), matching: find.text('Chỉ hôm nay')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('màn: mọi lịch đang tạm dừng thì nói ngày uống lại', (tester) async {
     final f = _Fakes();
     final today = DateTime.parse(_today);

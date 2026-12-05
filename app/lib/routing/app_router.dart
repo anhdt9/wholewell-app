@@ -281,6 +281,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             ],
             builder: (context, _) => HomeScreen(
               ulAlertRequests: context.read<AppCoordinator?>()?.ulAlertRequests,
+              supplementsRequests: context.read<AppCoordinator?>()?.supplementsRequests,
               todayViewModel: context.read<TodayViewModel>(),
               meViewModel: context.read<MeViewModel>(),
               diaryViewModel: context.read<DiaryViewModel>(),
@@ -399,6 +400,8 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   doses: context.read<SupplementDoseRepository>(),
                   journalDay: context.read<JournalDayRepository>(),
                   viewedDay: context.read<ViewedDayRepository>(),
+                  schedules: context.read<ScheduleRepository>(),
+                  settings: context.read<SettingsRepository>(),
                   pack: context.read<ReferencePack>(),
                   initialProductId: productId,
                   existing: dose,

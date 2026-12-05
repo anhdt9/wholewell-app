@@ -79,9 +79,17 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     if (failed) AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
   }
 
+  Future<void> _toggleLowStock(bool on) async {
+    await _vm.setLowStock.execute(on);
+    if (!mounted) return;
+    final failed = _vm.setLowStock.error;
+    _vm.setLowStock.clearResult();
+    if (failed) AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_vm, _vm.enable, _vm.disable, _vm.setShowDetails]),
+    listenable: Listenable.merge([_vm, _vm.enable, _vm.disable, _vm.setShowDetails, _vm.setLowStock]),
     builder: (context, _) => _build(context),
   );
 
@@ -122,6 +130,12 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 top: AppSpacing.sm,
                 child: NoticeCard(tone: NoticeTone.warning, message: l10n.remindersShowDetailsWarning),
               ),
+            SwitchListTile(
+              title: Text(l10n.remindersLowStock),
+              subtitle: Text(l10n.remindersLowStockHint),
+              value: vm.lowStockNotice,
+              onChanged: busy ? null : _toggleLowStock,
+            ),
           ],
           if (!vm.hasPermission)
             Gutter(

@@ -148,6 +148,18 @@ class _TimetableScreenState extends State<TimetableScreen> {
             ),
           if (timetable.slots.isNotEmpty) SectionHeader(l10n.timetableDaily),
           for (final slot in timetable.slots) Gutter(bottom: AppSpacing.sm, child: _slotCard(context, l10n, slot)),
+          if (timetable.onlyToday.isNotEmpty) SectionHeader(l10n.scheduleOnlyToday),
+          for (final time in {for (final r in timetable.onlyToday) r.schedule.timeOfDay})
+            Gutter(
+              bottom: AppSpacing.sm,
+              child: _slotCard(context, l10n, (
+                timeOfDay: time,
+                rows: [
+                  for (final r in timetable.onlyToday)
+                    if (r.schedule.timeOfDay == time) r,
+                ],
+              )),
+            ),
           if (timetable.paused.isNotEmpty) SectionHeader(l10n.timetablePausedSection),
           for (final group in timetable.paused) _pausedTile(l10n, group),
           if (timetable.runningProducts.isNotEmpty)

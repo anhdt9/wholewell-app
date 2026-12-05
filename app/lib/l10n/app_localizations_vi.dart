@@ -3452,4 +3452,36 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get productPause => 'Tạm dừng sản phẩm này';
+
+  @override
+  String get reminderSetAction => 'Đặt nhắc';
+
+  @override
+  String reminderNote(String time) {
+    return 'Chưa tới giờ này. Lưu thì app nhắc bạn lúc $time hôm nay; chưa ghi vào nhật ký, kho hay lượng chất đã nạp.';
+  }
+
+  @override
+  String reminderSetSnack(String time) {
+    return 'Đã đặt nhắc lúc $time';
+  }
+
+  @override
+  String reminderSetSnackOff(String time) {
+    return 'Đã đặt lúc $time. Nhắc giờ đang tắt nên sẽ không có thông báo.';
+  }
+
+  @override
+  String get scheduleOnlyToday => 'Chỉ hôm nay';
+
+  @override
+  String productScheduleOnlyToday(String amount, String unit, String time) {
+    return 'Chỉ hôm nay: $amount $unit lúc $time';
+  }
+
+  @override
+  String get remindersLowStock => 'Báo khi sản phẩm sắp hết';
+
+  @override
+  String get remindersLowStockHint => 'Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm.';
 }

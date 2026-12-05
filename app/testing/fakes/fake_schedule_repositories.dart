@@ -106,6 +106,10 @@ class FakeScheduleRepository implements ScheduleRepository {
       _write('add:$productId:$timeOfDay:$servings:$validFrom', null);
 
   @override
+  Future<Result<int>> addOneTime(int productId, int timeOfDay, double servings, {required String day}) async =>
+      _write('once:$productId:$timeOfDay:$servings:$day', 900 + calls.length);
+
+  @override
   Future<Result<ScheduleChange>> updateSchedule(
     int id, {
     int? timeOfDay,

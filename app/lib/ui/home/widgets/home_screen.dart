@@ -29,6 +29,7 @@ class HomeScreen extends StatefulWidget {
     required this.supplementsViewModel,
     required this.todayViewModel,
     this.ulAlertRequests,
+    this.supplementsRequests,
   });
 
   /// ViewModel của tab Tôi, do builder của route `/` tạo (PR 6.1).
@@ -45,6 +46,9 @@ class HomeScreen extends StatefulWidget {
 
   /// Bắn khi cần mở bảng cảnh báo hôm nay (`AppCoordinator`, khi chạm thông báo vượt giới hạn); null khi không có.
   final Listenable? ulAlertRequests;
+
+  /// Bắn khi cần mở tab Bổ sung (`AppCoordinator`, khi chạm thông báo "Có sản phẩm sắp hết"); null khi không có.
+  final Listenable? supplementsRequests;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -63,11 +67,20 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     widget.ulAlertRequests?.addListener(_onUlAlertRequest);
+    widget.supplementsRequests?.addListener(_onSupplementsRequest);
+  }
+
+  void _onSupplementsRequest() {
+    if (mounted) _selectTab(2);
   }
 
   @override
   void didUpdateWidget(HomeScreen old) {
     super.didUpdateWidget(old);
+    if (!identical(old.supplementsRequests, widget.supplementsRequests)) {
+      old.supplementsRequests?.removeListener(_onSupplementsRequest);
+      widget.supplementsRequests?.addListener(_onSupplementsRequest);
+    }
     if (!identical(old.ulAlertRequests, widget.ulAlertRequests)) {
       old.ulAlertRequests?.removeListener(_onUlAlertRequest);
       widget.ulAlertRequests?.addListener(_onUlAlertRequest);
@@ -133,6 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     widget.ulAlertRequests?.removeListener(_onUlAlertRequest);
+    widget.supplementsRequests?.removeListener(_onSupplementsRequest);
     widget.todayViewModel.removeListener(_openPendingAlerts);
     _fab.dispose();
     for (final c in _scrolls) {

@@ -21,6 +21,7 @@ import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_mo
 import 'package:wholewell/ui/supplements/view_models/supplement_dose_view_model.dart';
 
 import '../testing/fakes/fake_journal_day_repository.dart';
+import '../testing/fakes/fake_settings_repository.dart';
 import '../testing/fakes/fake_schedule_repositories.dart';
 import 'helpers/pump_app.dart';
 
@@ -389,6 +390,8 @@ void main() {
         doses: doses,
         journalDay: FakeJournalDayRepository(),
         viewedDay: InMemoryViewedDayRepository(initialDay: DateTime(2026, 12, 2)),
+        schedules: FakeScheduleRepository(),
+        settings: FakeSettingsRepository(),
         pack: testPack,
       );
       addTearDown(vm.dispose);

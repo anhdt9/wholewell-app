@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart' show immutable;
 
 import '../../platform/messages.g.dart';
 
-enum NotificationActionKind { markTaken, openTodayDoses, openUlAlerts }
+enum NotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements }
 
 class NotificationAction {
   final NotificationActionKind kind;
@@ -24,6 +24,7 @@ class NotificationAction {
     final kind = switch (kindStr) {
       'markTaken' => NotificationActionKind.markTaken,
       'openUlAlerts' => NotificationActionKind.openUlAlerts,
+      'openSupplements' => NotificationActionKind.openSupplements,
       _ => NotificationActionKind.openTodayDoses,
     };
     final rawIds = (map['scheduleIds'] as List?) ?? const [];
@@ -90,6 +91,9 @@ class ReminderEntry {
   };
 }
 
+/// Một sản phẩm sắp hết: `day` là ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay).
+typedef LowStockEntry = ({int productId, String day});
+
 /// Một khung giờ nhắc và các lịch chưa kết thúc ở giờ đó; phần native chọn lịch theo ngày chuông kêu.
 class ScheduledReminderSlot {
   final int timeOfDayMinutes;
@@ -114,6 +118,16 @@ abstract interface class NotificationService {
   Future<void> openExactAlarmSettings();
   Future<void> openNotificationSettings();
   Future<void> syncSchedules(List<ScheduledReminderSlot> slots);
+
+  /// Thông báo chung "Có sản phẩm sắp hết" lúc 9 giờ sáng (đặc tả planner, đợt 2): [entries] là sản phẩm sắp hết hoặc
+  /// sắp sắp hết kèm ngày bắt đầu, [lowProductIds] là sản phẩm đang sắp hết; mỗi sản phẩm một lần mỗi đợt sắp hết.
+  /// [enabled] false: hủy chuông và xóa danh sách.
+  Future<void> syncLowStock({
+    required bool enabled,
+    required List<LowStockEntry> entries,
+    required List<int> lowProductIds,
+  });
+
   Future<void> cancelWindow(int timeOfDayMinutes);
 
   /// Mã lịch đã đánh dấu (uống hoặc bỏ qua) trong [day]; thay hẳn danh sách trước. Chuông ngày đó bỏ qua các lịch này.
@@ -169,6 +183,7 @@ class PigeonNotificationService implements NotificationService {
       PbNotificationActionKind.markTaken => NotificationActionKind.markTaken,
       PbNotificationActionKind.openUlAlerts => NotificationActionKind.openUlAlerts,
       PbNotificationActionKind.openTodayDoses => NotificationActionKind.openTodayDoses,
+      PbNotificationActionKind.openSupplements => NotificationActionKind.openSupplements,
     },
     timeOfDayMinutes: a.timeOfDayMinutes,
     scheduleIds: a.scheduleIds,
@@ -201,6 +216,15 @@ class PigeonNotificationService implements NotificationService {
         ],
       ),
   ]);
+
+  @override
+  Future<void> syncLowStock({
+    required bool enabled,
+    required List<LowStockEntry> entries,
+    required List<int> lowProductIds,
+  }) => _api.syncLowStock(enabled, [
+    for (final e in entries) PbLowStockEntry(productId: e.productId, day: e.day),
+  ], lowProductIds);
 
   @override
   Future<void> markHandled(String day, List<int> scheduleIds) => _api.markHandled(day, scheduleIds);
@@ -281,6 +305,9 @@ class FakeNotificationService implements NotificationService {
   bool exactAlarmsGranted;
   NotificationAction? pendingAction;
   List<ScheduledReminderSlot> syncedSlots = const [];
+
+  /// Lần [syncLowStock] gần nhất (null: chưa gọi).
+  ({bool enabled, List<LowStockEntry> entries, List<int> lowProductIds})? lowStock;
   final List<int> canceledWindows = [];
 
   /// Lần gọi [markHandled] gần nhất (null: chưa gọi).
@@ -348,6 +375,15 @@ class FakeNotificationService implements NotificationService {
   @override
   Future<void> cancelWindow(int timeOfDayMinutes) async {
     canceledWindows.add(timeOfDayMinutes);
+  }
+
+  @override
+  Future<void> syncLowStock({
+    required bool enabled,
+    required List<LowStockEntry> entries,
+    required List<int> lowProductIds,
+  }) async {
+    lowStock = (enabled: enabled, entries: List.unmodifiable(entries), lowProductIds: List.unmodifiable(lowProductIds));
   }
 
   @override

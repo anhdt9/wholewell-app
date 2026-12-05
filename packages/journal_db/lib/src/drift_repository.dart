@@ -1190,14 +1190,18 @@ class DriftJournalRepository implements JournalRepository {
   }
 
   @override
-  Future<int> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) => _guard(
+  Future<int> addSchedule(
+    int productId,
+    int timeOfDay,
+    double servings, {
+    required String validFrom,
+    String? validTo,
+  }) => _guard(
     writes: JournalWrites.schedule,
-    () => _insert('INSERT INTO schedules (product_id, time_of_day, servings, valid_from) VALUES (?, ?, ?, ?)', [
-      productId,
-      timeOfDay,
-      servings,
-      validFrom,
-    ]),
+    () => _insert(
+      'INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to) VALUES (?, ?, ?, ?, ?)',
+      [productId, timeOfDay, servings, validFrom, validTo],
+    ),
   );
 
   /// Sửa lịch: đóng dòng cũ, mở dòng mới. Có hiệu lực từ [today] nếu hôm nay chưa
@@ -1236,7 +1240,6 @@ class DriftJournalRepository implements JournalRepository {
       if (rows.isEmpty) throw StateError('Không có lịch $id');
       final old = rows.first;
       final closed = old['valid_to'] as String?;
-      if (closed != null) return closed;
       final marked = (await _select('SELECT 1 FROM dose_occurrences WHERE schedule_id = ? AND day = ?', [
         id,
         today,
@@ -1244,6 +1247,8 @@ class DriftJournalRepository implements JournalRepository {
       var to = marked ? nextDay(today) : today;
       final oldFrom = old['valid_from']! as String;
       if (to.compareTo(oldFrom) < 0) to = oldFrom;
+      // Lịch đã đóng sớm hơn thì giữ; đóng muộn hơn (lịch một lần) thì rút lại.
+      if (closed != null && closed.compareTo(to) <= 0) return closed;
       await _update('UPDATE schedules SET valid_to = ? WHERE id = ?', [to, id]);
       return to;
     }),

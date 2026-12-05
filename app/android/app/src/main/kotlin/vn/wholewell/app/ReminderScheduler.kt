@@ -28,11 +28,17 @@ class ReminderScheduler(
     companion object {
         const val NOTIF_CHANNEL_ID = "wholewell_dose_reminders"
         const val NOTIF_ALERT_CHANNEL_ID = "wholewell_ul_alerts"
+        const val NOTIF_LOW_STOCK_CHANNEL_ID = "wholewell_low_stock"
         const val PREFS_NAME = "wholewell_reminders_meta"
         /** Dạng cũ (chưa có ngày hiệu lực); chỉ đọc khi chưa có [KEY_SLOTS_V2]. */
         const val KEY_SLOTS = "slots_json"
         const val KEY_SLOTS_V2 = "slots_v2"
         const val KEY_HANDLED = "handled_day"
+        const val KEY_SNOOZES = "snoozes"
+        const val KEY_LOW_ON = "low_stock_on"
+        const val KEY_LOW_ENTRIES = "low_stock_entries"
+        const val KEY_LOW_FIRED = "low_stock_fired"
+        const val LOW_STOCK_NOTIF_ID = 9002
         const val REQUEST_CODE_PERMISSION = 4201
         const val UL_ALERT_NOTIF_ID = 9001
         /** Nhóm không có bản tóm tắt, chỉ để thông báo không kêu. */
@@ -46,6 +52,11 @@ class ReminderScheduler(
         /** Giờ đã đặt của chuông (mili giây từ epoch). */
         const val EXTRA_TRIGGER_AT = "wholewell_trigger_at"
 
+        /** Mã yêu cầu của nút "Nhắc sau 30 phút" và của chuông nhắc lại (cộng với giờ nhắc, tách khỏi chuông chính). */
+        private const val SNOOZE_ACTION_BASE = 200_000
+        private const val SNOOZE_TRIGGER_BASE = 300_000
+        private const val LOW_STOCK_REQUEST = 400_000
+
         fun notificationIdForTime(minutesOfDay: Int): Int = 1000 + (minutesOfDay and 0x7FFF)
 
         fun ensureChannels(ctx: Context) {
@@ -58,6 +69,17 @@ class ReminderScheduler(
                         NotificationManager.IMPORTANCE_HIGH,
                     ).apply {
                         description = "Thông báo chung khi tới giờ uống theo lịch"
+                    },
+                )
+            }
+            if (nm.getNotificationChannel(NOTIF_LOW_STOCK_CHANNEL_ID) == null) {
+                nm.createNotificationChannel(
+                    NotificationChannel(
+                        NOTIF_LOW_STOCK_CHANNEL_ID,
+                        "Kho sắp hết",
+                        NotificationManager.IMPORTANCE_DEFAULT,
+                    ).apply {
+                        description = "Thông báo chung khi có sản phẩm sắp hết"
                     },
                 )
             }
@@ -116,6 +138,11 @@ class ReminderScheduler(
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
+            arm(am, triggerAt, pi)
+        }
+
+        /** Đặt báo thức đúng giờ khi được phép, không thì gần đúng giờ. */
+        private fun arm(am: AlarmManager, triggerAt: Long, pi: PendingIntent) {
             try {
                 if (canScheduleExact(am)) {
                     am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
@@ -124,6 +151,119 @@ class ReminderScheduler(
                 }
             } catch (_: SecurityException) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
+            }
+        }
+
+        fun loadSnoozes(ctx: Context): List<PendingSnooze> =
+            ReminderLogic.decodeSnoozes(
+                ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_SNOOZES, null),
+            )
+
+        private fun saveSnoozes(ctx: Context, snoozes: List<PendingSnooze>) {
+            ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                .putString(KEY_SNOOZES, ReminderLogic.encodeSnoozes(snoozes))
+                .apply()
+        }
+
+        private fun snoozePendingIntent(ctx: Context, tod: Int, flags: Int, day: String? = null, at: Long = 0L): PendingIntent? {
+            val intent = Intent(ctx, ReminderReceiver::class.java).apply {
+                action = ReminderReceiver.ACTION_SNOOZE_TRIGGER
+                putExtra(EXTRA_TIME_OF_DAY, tod)
+                if (day != null) putExtra(EXTRA_DAY, day)
+                putExtra(EXTRA_TRIGGER_AT, at)
+            }
+            return PendingIntent.getBroadcast(ctx, SNOOZE_TRIGGER_BASE + tod, intent, flags or PendingIntent.FLAG_IMMUTABLE)
+        }
+
+        /** Đặt lần nhắc lại của giờ [tod] ngày [day] lúc [atMillis]; thay lần nhắc lại trước của giờ đó. */
+        fun scheduleSnooze(ctx: Context, tod: Int, day: String, atMillis: Long) {
+            val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val pi = snoozePendingIntent(ctx, tod, PendingIntent.FLAG_UPDATE_CURRENT, day, atMillis) ?: return
+            arm(am, atMillis, pi)
+            saveSnoozes(ctx, loadSnoozes(ctx).filterNot { it.timeOfDayMinutes == tod } + PendingSnooze(tod, day, atMillis))
+        }
+
+        /** Hủy lần nhắc lại đang chờ của giờ [tod] (đã đánh dấu, giờ bị bỏ, hoặc tắt nhắc giờ). */
+        fun cancelSnooze(ctx: Context, tod: Int) {
+            val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            snoozePendingIntent(ctx, tod, PendingIntent.FLAG_NO_CREATE)?.let {
+                am.cancel(it)
+                it.cancel()
+            }
+            saveSnoozes(ctx, loadSnoozes(ctx).filterNot { it.timeOfDayMinutes == tod })
+        }
+
+        /** Lần nhắc lại của giờ [tod] vừa tới (hoặc không còn cần): bỏ khỏi danh sách chờ. */
+        fun finishSnooze(ctx: Context, tod: Int) =
+            saveSnoozes(ctx, loadSnoozes(ctx).filterNot { it.timeOfDayMinutes == tod })
+
+        private fun lowStockPendingIntent(ctx: Context, flags: Int): PendingIntent? {
+            val intent = Intent(ctx, ReminderReceiver::class.java).apply { action = ReminderReceiver.ACTION_LOW_STOCK }
+            return PendingIntent.getBroadcast(ctx, LOW_STOCK_REQUEST, intent, flags or PendingIntent.FLAG_IMMUTABLE)
+        }
+
+        /** Đặt (hoặc hủy) chuông "sắp hết" kế tiếp theo danh sách đã lưu. */
+        fun armLowStock(ctx: Context) {
+            val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val at = if (prefs.getBoolean(KEY_LOW_ON, false)) {
+                ReminderLogic.nextLowStockAlarmMillis(
+                    ReminderLogic.decodeLowStock(prefs.getString(KEY_LOW_ENTRIES, null)),
+                    ReminderLogic.decodeIds(prefs.getString(KEY_LOW_FIRED, null)),
+                    System.currentTimeMillis(),
+                )
+            } else {
+                null
+            }
+            if (at == null) {
+                lowStockPendingIntent(ctx, PendingIntent.FLAG_NO_CREATE)?.let {
+                    am.cancel(it)
+                    it.cancel()
+                }
+                return
+            }
+            lowStockPendingIntent(ctx, PendingIntent.FLAG_UPDATE_CURRENT)?.let { arm(am, at, it) }
+        }
+
+        /**
+         * Chuông "sắp hết" tới: báo một thông báo chung nếu có sản phẩm đã tới ngày sắp hết mà chưa báo, ghi nhớ đã báo,
+         * rồi đặt chuông kế tiếp.
+         */
+        fun fireLowStock(ctx: Context) {
+            val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            if (prefs.getBoolean(KEY_LOW_ON, false)) {
+                val entries = ReminderLogic.decodeLowStock(prefs.getString(KEY_LOW_ENTRIES, null))
+                val fired = ReminderLogic.decodeIds(prefs.getString(KEY_LOW_FIRED, null))
+                val due = ReminderLogic.lowStockDue(entries, fired, today())
+                if (due.isNotEmpty()) {
+                    showLowStockNotice(ctx)
+                    prefs.edit().putString(KEY_LOW_FIRED, ReminderLogic.encodeIds(fired + due.map { it.productId })).apply()
+                }
+            }
+            armLowStock(ctx)
+        }
+
+        private fun showLowStockNotice(ctx: Context) {
+            ensureChannels(ctx)
+            val notif = Notification.Builder(ctx, NOTIF_LOW_STOCK_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_wholewell)
+                .setContentTitle(ReminderLogic.TEXT_LOW_STOCK_TITLE)
+                .setContentText(ReminderLogic.TEXT_LOW_STOCK_BODY)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setContentIntent(activityIntent(ctx, "openSupplements", LOW_STOCK_REQUEST + 1, 0, emptyList(), ""))
+                .build()
+            notificationManager(ctx).notify(LOW_STOCK_NOTIF_ID, notif)
+        }
+
+        /** Máy khởi động lại hay đổi giờ: đặt lại các lần nhắc lại còn trong khung 2 giờ. */
+        fun rearmSnoozes(ctx: Context) {
+            val keep = ReminderLogic.rearmSnoozes(loadSnoozes(ctx), System.currentTimeMillis())
+            saveSnoozes(ctx, keep)
+            val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            for (s in keep) {
+                val pi = snoozePendingIntent(ctx, s.timeOfDayMinutes, PendingIntent.FLAG_UPDATE_CURRENT, s.day, s.atMillis)
+                if (pi != null) arm(am, s.atMillis, pi)
             }
         }
 
@@ -144,13 +284,20 @@ class ReminderScheduler(
             }
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.cancel(notificationIdForTime(timeOfDayMinutes))
+            cancelSnooze(ctx, timeOfDayMinutes)
         }
 
         /**
          * Thông báo cho các lịch cần nhắc [due] của khung trong ngày [day] (số loại, tên, mã lịch chỉ gồm các lịch
          * này). Android 12+: "Đã uống" ghi ngay, bắt mở khóa máy trước; máy cũ hơn không có cờ đó nên mở app.
          */
-        fun showDoseNotification(ctx: Context, slot: ReminderSlot, due: List<ReminderEntry>, day: String) {
+        fun showDoseNotification(
+            ctx: Context,
+            slot: ReminderSlot,
+            due: List<ReminderEntry>,
+            day: String,
+            repeat: Boolean = false,
+        ) {
             ensureChannels(ctx)
             val tod = slot.timeOfDayMinutes
             val ids = due.map { it.scheduleId }
@@ -170,17 +317,44 @@ class ReminderScheduler(
                     markTakenIntent(ctx, tod, ids, day),
                 )
             }
+            val now = System.currentTimeMillis()
+            // Nhắc lại không hiện quá khung 2 giờ sau giờ lịch.
+            val timeout = if (repeat) ReminderLogic.repeatTimeoutMillis(tod, day, now) else ReminderLogic.TIMEOUT_MILLIS
             val builder = slotNotification(ctx, tod)
-                .setTimeoutAfter(ReminderLogic.TIMEOUT_MILLIS)
+                .setTimeoutAfter(timeout)
                 .setContentIntent(openApp)
                 .addAction(take.build())
-                .addAction(Notification.Action.Builder(null, ReminderLogic.TEXT_OPEN_APP, openApp).build())
+            // Còn trong khung 2 giờ thì có nút "Nhắc sau 30 phút" (không cần mở khóa: nút không ghi gì).
+            if (ReminderLogic.snoozeAtMillis(tod, day, now) != null) {
+                builder.addAction(Notification.Action.Builder(null, ReminderLogic.TEXT_SNOOZE, snoozeIntent(ctx, tod, ids, day)).build())
+            }
+            builder.addAction(Notification.Action.Builder(null, ReminderLogic.TEXT_OPEN_APP, openApp).build())
             val body = ReminderLogic.formatNotificationBody(due.size, detailText)
             if (body != null) {
                 builder.setContentText(body)
                 if (!detailText.isNullOrBlank()) builder.setStyle(Notification.BigTextStyle().bigText(body))
             }
-            notificationManager(ctx).notify(notificationIdForTime(tod), builder.build())
+            val nm = notificationManager(ctx)
+            // Gỡ trước để lần nhắc lại kêu và hiện nổi như lần đầu.
+            if (repeat) nm.cancel(notificationIdForTime(tod))
+            nm.notify(notificationIdForTime(tod), builder.build())
+        }
+
+        /**
+         * Sau khi bấm "Nhắc sau 30 phút": thay thông báo của giờ nhắc bằng "Sẽ nhắc lại lúc {giờ}", không kêu, tự mất sau
+         * vài giây; chạm thì mở "Lần uống hôm nay".
+         */
+        fun showSnoozedNotice(ctx: Context, tod: Int, ids: List<Int>, day: String, atMillis: Long) {
+            ensureChannels(ctx)
+            val notif = slotNotification(ctx, tod)
+                .setContentTitle(ReminderLogic.formatSnoozedTitle(atMillis))
+                .setOnlyAlertOnce(true)
+                .setGroup(SILENT_GROUP)
+                .setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+                .setTimeoutAfter(ReminderLogic.LOGGED_TIMEOUT_MILLIS)
+                .setContentIntent(openAppIntent(ctx, tod, ids, day))
+                .build()
+            notificationManager(ctx).notify(notificationIdForTime(tod), notif)
         }
 
         /** Ngay sau khi bấm "Đã uống": bỏ hai nút, không kêu lại; ở lại tới khi có kết quả. */
@@ -282,6 +456,19 @@ class ReminderScheduler(
         private fun markTakenIntent(ctx: Context, tod: Int, ids: List<Int>, day: String): PendingIntent =
             activityIntent(ctx, "markTaken", tod * 2 + 2, tod, ids, day)
 
+        /** "Nhắc sau 30 phút": không mở app. */
+        private fun snoozeIntent(ctx: Context, tod: Int, ids: List<Int>, day: String): PendingIntent {
+            val intent = Intent(ctx, ReminderReceiver::class.java).apply {
+                action = ReminderReceiver.ACTION_SNOOZE
+            }.putSlotExtras(tod, ids, day)
+            return PendingIntent.getBroadcast(
+                ctx,
+                SNOOZE_ACTION_BASE + tod,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+
         /** Ghi ngay, không mở app. */
         private fun logDoseIntent(ctx: Context, tod: Int, ids: List<Int>, day: String): PendingIntent {
             val intent = Intent(ctx, ReminderReceiver::class.java).apply {
@@ -321,6 +508,7 @@ class ReminderScheduler(
             kind = when (kind) {
                 "markTaken" -> PbNotificationActionKind.MARK_TAKEN
                 "openUlAlerts" -> PbNotificationActionKind.OPEN_UL_ALERTS
+                "openSupplements" -> PbNotificationActionKind.OPEN_SUPPLEMENTS
                 else -> PbNotificationActionKind.OPEN_TODAY_DOSES
             },
             timeOfDayMinutes = timeOfDay?.toLong(),
@@ -419,10 +607,33 @@ class ReminderScheduler(
                 cancelAlarmAndNotification(context, old.timeOfDayMinutes)
             }
         }
+        // Tắt nhắc giờ hay bỏ giờ: không còn lần nhắc lại nào của giờ đó.
+        for (s in loadSnoozes(context)) {
+            if (s.timeOfDayMinutes !in newTimes) cancelSnooze(context, s.timeOfDayMinutes)
+        }
         saveSlots(context, newSlots)
         for (slot in newSlots) {
             scheduleSingleAlarm(context, slot)
         }
+    }
+
+    override fun syncLowStock(enabled: Boolean, entries: List<PbLowStockEntry>, lowProductIds: List<Long>) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val fired = if (enabled) {
+            ReminderLogic.pruneFired(
+                ReminderLogic.decodeIds(prefs.getString(KEY_LOW_FIRED, null)),
+                lowProductIds.map { it.toInt() }.toSet(),
+            )
+        } else {
+            emptySet()
+        }
+        prefs.edit()
+            .putBoolean(KEY_LOW_ON, enabled)
+            .putString(KEY_LOW_ENTRIES, ReminderLogic.encodeLowStock(if (enabled) entries.map { LowStockEntry(it.productId.toInt(), it.day) } else emptyList()))
+            .putString(KEY_LOW_FIRED, ReminderLogic.encodeIds(fired))
+            .apply()
+        if (!enabled) notificationManager(context).cancel(LOW_STOCK_NOTIF_ID)
+        armLowStock(context)
     }
 
     override fun markHandled(day: String, scheduleIds: List<Long>) {

@@ -120,8 +120,11 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
       _amountError = error == DoseInputError.amountInvalid;
       _linesError = error == DoseInputError.noLines;
     });
+    if (error != null) return;
+    // Giờ chưa tới, ghi mới cho hôm nay một sản phẩm trong kho: đặt nhắc một lần, không ghi nhật ký.
+    if (vm.remindsInstead) return _remind();
     // Lỗi giờ đã hiện dưới ô Giờ: không lưu.
-    if (error != null || vm.timeNotYet) return;
+    if (vm.timeNotYet) return;
     await vm.save.execute((amountText: _amountCtrl.text, name: _nameCtrl.text, expired: expired));
     if (!mounted) return;
     final result = vm.save.result;
@@ -166,6 +169,39 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
       onAddBox: product == null || router == null
           ? null
           : () => unawaited(router.push<void>(AppRoutes.productBoxes(product.id))),
+    );
+  }
+
+  /// "Đặt nhắc": lịch chỉ hôm nay cho giờ chưa tới (đặc tả planner, đợt 2). Chưa bật nhắc giờ thì mời bật sau khi lưu;
+  /// không bật vẫn lưu. Thông báo nhỏ kèm Hoàn tác.
+  Future<void> _remind() async {
+    final vm = _vm;
+    if (vm.remind.running) return;
+    final l10n = AppLocalizations.of(context);
+    final time = formatMinutesHhMm(vm.minutes);
+    await vm.remind.execute(_amountCtrl.text);
+    if (!mounted) return;
+    final result = vm.remind.result;
+    if (result == null) return;
+    vm.remind.clearResult();
+    if (result is! Ok<int>) {
+      unawaited(showSaveFailedDialog(context));
+      return;
+    }
+    unawaited(HapticFeedback.lightImpact());
+    final undo = vm.undoReminder(result.value);
+    var enabled = vm.notificationsEnabled;
+    if (!enabled) {
+      final invited = await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
+      enabled = invited ?? false;
+      if (!mounted) return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+    AppFeedback.show(
+      messenger,
+      enabled ? l10n.reminderSetSnack(time) : l10n.reminderSetSnackOff(time),
+      action: SnackBarAction(label: l10n.undoAction, onPressed: undo),
     );
   }
 
@@ -319,8 +355,9 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     final product = vm.product?.product;
     return FormDialog(
       title: vm.isEditing ? l10n.doseEditTitle : l10n.doseNewTitle,
+      confirmLabel: vm.remindsInstead ? l10n.reminderSetAction : null,
       onConfirm: _save,
-      busy: vm.save.running || vm.delete.running,
+      busy: vm.save.running || vm.delete.running || vm.remind.running,
       hasChanges: () => _snapshot() != _initial,
       onClose: _fromChooser ? _backToChooser : null,
       body: !vm.loaded
@@ -337,8 +374,16 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                     label: l10n.scheduleTime,
                     value: formatMinutesHhMm(vm.minutes),
                     onTap: _pickTime,
-                    errorText: vm.timeNotYet ? l10n.entryTimeNotYet : null,
+                    errorText: vm.timeNotYet && !vm.remindsInstead ? l10n.entryTimeNotYet : null,
                   ),
+                  if (vm.remindsInstead)
+                    Gutter(
+                      top: AppSpacing.xs,
+                      child: Text(
+                        l10n.reminderNote(formatMinutesHhMm(vm.minutes)),
+                        style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                      ),
+                    ),
                   if (product != null) ...[
                     Gutter(
                       top: AppSpacing.sm,
@@ -358,7 +403,8 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                         ),
                       ),
                     ),
-                    if (vm.linkCandidate case final candidate?) _LinkChoice(vm, candidate, product),
+                    if (!vm.remindsInstead)
+                      if (vm.linkCandidate case final candidate?) _LinkChoice(vm, candidate, product),
                   ] else ...[
                     Gutter(
                       top: AppSpacing.sm,
