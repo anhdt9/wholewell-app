@@ -256,6 +256,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
   }
 
   void _onViewedDay() {
+    notifyListeners();
     _refreshCandidate();
     _schedulePreview();
   }
@@ -272,10 +273,12 @@ class SupplementDoseViewModel extends ChangeNotifier {
     return p == null ? null : _productDose(p, _amountText)?.servings;
   }
 
-  /// Ghi bù: ngày của lần theo lịch khi khác hôm nay (`YYYY-MM-DD`).
-  String? get backfillDay {
-    final day = prefill?.day;
-    return day == null || day == dayKey(clock.now()) ? null : day;
+  /// Ngày sẽ ghi lần uống mới khi khác hôm nay (`YYYY-MM-DD`): ghi bù một lần theo lịch, hoặc đang xem ngày khác.
+  /// null khi ghi cho hôm nay và khi sửa lần uống.
+  String? get loggingDay {
+    if (existing != null) return null;
+    final day = prefill?.day ?? dayKey(_viewedDay.day);
+    return day == dayKey(clock.now()) ? null : day;
   }
 
   /// Lần theo lịch mà lần uống đang nhập có thể tính cho; null thì không hiện nhóm chọn.

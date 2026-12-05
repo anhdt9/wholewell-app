@@ -273,6 +273,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
           : ListView(
               padding: const EdgeInsets.only(bottom: AppSpacing.lg),
               children: [
+                if (vm.loggingDay case final day?) _LoggingDayLine(day, top: AppSpacing.sm),
                 if (products.isEmpty) ...[
                   Gutter(top: AppSpacing.lg, bottom: AppSpacing.sm, child: Text(l10n.doseNoProducts)),
                   ListTile(
@@ -330,13 +331,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (product != null) Gutter(child: Text(product.name, style: t.headlineSmall)),
-                  if (vm.backfillDay case final day?)
-                    Gutter(
-                      child: Text(
-                        l10n.doseLoggingDay(dayWithWeekdayInline(l10n, day, clock.now())),
-                        style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                      ),
-                    ),
+                  if (vm.loggingDay case final day?) _LoggingDayLine(day),
                   ValueTile(
                     icon: Symbols.schedule,
                     label: l10n.scheduleTime,
@@ -444,6 +439,27 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
           },
         ),
     ];
+  }
+}
+
+/// "Ghi cho {thứ ngày}": lần uống mới sẽ ghi vào ngày khác hôm nay.
+class _LoggingDayLine extends StatelessWidget {
+  const _LoggingDayLine(this.day, {this.top = 0});
+
+  final String day;
+  final double top;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Gutter(
+      top: top,
+      child: Text(
+        l10n.doseLoggingDay(dayWithWeekdayInline(l10n, day, clock.now())),
+        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      ),
+    );
   }
 }
 

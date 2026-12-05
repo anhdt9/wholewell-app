@@ -193,8 +193,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(state.isViewingToday, isFalse);
 
+        // Sang Bổ sung hoặc Tôi: về hôm nay ngay, để màn mở từ đó không ghi vào ngày cũ.
         await tester.tap(tab(other));
         await tester.pumpAndSettle();
+        expect(state.isViewingToday, isTrue);
         await tester.tap(tab(back));
         await tester.pumpAndSettle();
         expect(state.isViewingToday, isTrue);

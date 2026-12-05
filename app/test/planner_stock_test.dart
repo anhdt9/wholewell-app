@@ -294,7 +294,7 @@ void main() {
           prefill: (productId: 4, scheduleId: 1, day: '2026-12-04', timeOfDay: 1200, servings: 4),
         );
         await pumpEventQueue();
-        expect((vm.minutes, vm.amountText, vm.backfillDay), (_evening, '4', '2026-12-04'));
+        expect((vm.minutes, vm.amountText, vm.loggingDay), (_evening, '4', '2026-12-04'));
         vm.setAmountText('2');
         expect(vm.countsAsScheduled, isTrue);
         await _saveDose(vm);

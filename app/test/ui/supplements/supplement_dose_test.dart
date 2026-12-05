@@ -40,6 +40,7 @@ final _now = DateTime(2026, 11, 29, 9, 30);
   int? productId,
   DoseEntry? existing,
   bool withIngredients = false,
+  DateTime? viewedDay,
 }) {
   final supplements = FakeSupplementRepository((
     products: const [
@@ -64,7 +65,7 @@ final _now = DateTime(2026, 11, 29, 9, 30);
     supplements: supplements,
     doses: doses,
     journalDay: journal,
-    viewedDay: InMemoryViewedDayRepository(initialDay: DateTime(2026, 11, 28)),
+    viewedDay: InMemoryViewedDayRepository(initialDay: viewedDay ?? DateTime(2026, 11, 28)),
     pack: testPack,
     initialProductId: productId,
     existing: existing,
@@ -179,6 +180,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked.doses.manual.map((c) => c.expiredBoxes), [ExpiredBoxChoice.ask, ExpiredBoxChoice.skip]);
     expect(doses.manual, isEmpty);
+  });
+
+  testWidgets('màn: ghi cho ngày khác hôm nay thì cả bước chọn và biểu mẫu ghi rõ ngày; hôm nay và sửa thì không', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(_now), () async {
+      const line = 'Ghi cho hôm qua, thứ bảy 28/11';
+
+      await pumpScreen(tester, SupplementDoseScreen(viewModel: _make().vm));
+      expect(find.text(line), findsOneWidget, reason: 'bước chọn sản phẩm: ghi nhanh cũng vào ngày đó');
+
+      await pumpScreen(tester, SupplementDoseScreen(viewModel: _make(productId: 4).vm));
+      expect(find.text(line), findsOneWidget);
+
+      await pumpScreen(tester, SupplementDoseScreen(viewModel: _make(productId: 4, viewedDay: _now).vm));
+      expect(find.textContaining('Ghi cho'), findsNothing);
+
+      expect(_make(existing: _oneOffDose()).vm.loggingDay, isNull, reason: 'sửa lần uống: giữ ngày của lần đó');
+    });
   });
 
   testWidgets('màn: đổi sang giờ chưa tới thì báo dưới ô Giờ uống và không ghi (rà soát UX 04/12, mục 5)', (
