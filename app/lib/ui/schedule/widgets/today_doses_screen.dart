@@ -11,6 +11,7 @@ import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/entry_time.dart';
+import '../../../domain/timetable.dart' show isOnlyToday;
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
@@ -322,17 +323,27 @@ class _DoseTileState extends State<_DoseTile> {
         ? l10n.doseServings(fmt(schedule.servings))
         : '${fmt(schedule.servings * product.unitsPerServing)} ${l10n.countUnit(product.countUnit)}';
     final title = Text('$name · $doseLabel', style: tabularNumberStyle(t.bodyLarge));
+    // Lịch một lần (đặt nhắc ở Ghi lần uống): ghi rõ để biết hôm sau không còn.
+    final onlyToday = isOnlyToday(schedule, dayKey(_vm.now))
+        ? Text(
+            l10n.scheduleOnlyToday,
+            style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          )
+        : null;
 
     if (widget.phase == ScheduleWindowPhase.taken) {
       final dose = _vm.doseOf(schedule);
+      final takenText = Text(
+        dose == null ? l10n.doseTaken : l10n.doseTakenAt(formatMinutesHhMm(dose.at.hour * 60 + dose.at.minute)),
+      );
       return ListTile(
         contentPadding: _rowPadding,
         minTileHeight: 0,
         minVerticalPadding: _rowTop,
         title: title,
-        subtitle: Text(
-          dose == null ? l10n.doseTaken : l10n.doseTakenAt(formatMinutesHhMm(dose.at.hour * 60 + dose.at.minute)),
-        ),
+        subtitle: onlyToday == null
+            ? takenText
+            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [takenText, onlyToday]),
         trailing: dose == null ? null : const Icon(Symbols.chevron_right),
         onTap: dose == null ? null : () => context.pushOnce<void>(AppRoutes.logSupplement, extra: dose),
       );
@@ -407,6 +418,7 @@ class _DoseTileState extends State<_DoseTile> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (status != null) Text(status),
+              ?onlyToday,
               const SizedBox(height: AppSpacing.xs),
               Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.xs, children: actions),
             ],

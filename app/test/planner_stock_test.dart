@@ -103,6 +103,8 @@ SupplementDoseViewModel _doseVm(
     doses: doses,
     journalDay: FakeJournalDayRepository(),
     viewedDay: InMemoryViewedDayRepository(initialDay: DateTime(2026, 12, 5)),
+    schedules: FakeScheduleRepository(),
+    settings: FakeSettingsRepository(),
     pack: testPack,
     initialProductId: existing == null && prefill == null ? product.id : null,
     existing: existing,

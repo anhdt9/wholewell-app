@@ -207,16 +207,26 @@ class ProductDetailScreen extends StatelessWidget {
           SectionHeader(l10n.productSchedules),
           for (final (schedule: s, :state) in schedules)
             ListTile(
-              leading: Icon(state == ScheduleRowState.paused ? Symbols.pause_circle : Symbols.schedule),
+              leading: Icon(switch (state) {
+                ScheduleRowState.paused => Symbols.pause_circle,
+                ScheduleRowState.onlyToday => Symbols.notifications,
+                _ => Symbols.schedule,
+              }),
               title: Text(
-                l10n.productScheduleLine(
-                  fmt(doseUnits(s.servings, p.unitsPerServing)),
-                  unit,
-                  formatMinutesHhMm(s.timeOfDay),
-                ),
+                state == ScheduleRowState.onlyToday
+                    ? l10n.productScheduleOnlyToday(
+                        fmt(doseUnits(s.servings, p.unitsPerServing)),
+                        unit,
+                        formatMinutesHhMm(s.timeOfDay),
+                      )
+                    : l10n.productScheduleLine(
+                        fmt(doseUnits(s.servings, p.unitsPerServing)),
+                        unit,
+                        formatMinutesHhMm(s.timeOfDay),
+                      ),
               ),
               subtitle: switch (state) {
-                ScheduleRowState.current => null,
+                ScheduleRowState.current || ScheduleRowState.onlyToday => null,
                 ScheduleRowState.untilToday => Text(l10n.productScheduleUntilToday),
                 ScheduleRowState.fromTomorrow => Text(l10n.productScheduleFromTomorrow),
                 ScheduleRowState.paused => Text(l10n.pausedUntil(resumeDayText(l10n, s.validFrom))),

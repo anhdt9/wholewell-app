@@ -26,13 +26,19 @@ ProductSummary productStockSummary({
     boxes: boxes,
     recentDoses14Days: recentDoses14Days,
     now: now,
-    scheduled: schedules.any((s) => s.productId == product.id && scheduleNotEnded(s, today)),
+    scheduled: schedules.any((s) => s.productId == product.id && scheduleRecurs(s, today)),
     forecast: forecastStock(product: product, boxes: boxes, schedules: schedules, markedToday: markedToday, now: now),
   );
 }
 
+/// Lịch [s] còn chạy từ ngày mai trở đi. Lịch chỉ có hôm nay (lịch một lần, hay lịch hằng ngày kết thúc hôm nay)
+/// không phải lịch lặp: sản phẩm chỉ có lịch như vậy vẫn theo mức dùng trung bình (đặc tả planner, đợt 2).
+bool scheduleRecurs(Schedule s, String today) =>
+    scheduleNotEnded(s, today) && (s.validTo == null || s.validTo!.compareTo(nextDay(today)) > 0);
+
 /// Dự kiến cho [product]. Hôm nay chỉ tính lần chưa đánh dấu, từ mai tính trọn lịch; hộp đã quá hạn vào ngày dùng thì
-/// không tính. null khi không còn lần nào phải trừ kho, hoặc không còn hàng chưa hết hạn.
+/// không tính. null khi không còn lần nào phải trừ kho, hoặc không còn hàng chưa hết hạn, hoặc không có lịch lặp (lịch
+/// một lần hôm nay vẫn tính vào hôm nay khi còn lịch lặp).
 StockForecast? forecastStock({
   required Product product,
   required List<StockBox> boxes,
@@ -49,7 +55,7 @@ StockForecast? forecastStock({
     for (final b in boxes)
       if (b.remaining > 0 && !boxExpiredAt(b.expiryMonth, now)) b,
   ];
-  if (live.isEmpty || stock.isEmpty) return null;
+  if (live.isEmpty || stock.isEmpty || !live.any((s) => scheduleRecurs(s, today))) return null;
   // Ngày mà mọi lịch đã hết hiệu lực; null khi còn lịch không có ngày kết thúc.
   final end = live.any((s) => s.validTo == null) ? null : live.map((s) => s.validTo!).reduce(_laterDay);
   var expiring = 0.0;

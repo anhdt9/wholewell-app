@@ -5256,5 +5256,33 @@
   "productPause": "Tạm dừng sản phẩm này",
   "@productPause": {
     "description": "Chi tiết sản phẩm: mở bảng tạm dừng."
+  },
+  "reminderSetAction": "Đặt nhắc",
+  "@reminderSetAction": {
+    "description": "Ghi lần uống, giờ chưa tới: nút lưu đặt nhắc một lần."
+  },
+  "reminderNote": "Chưa tới giờ này. Lưu thì app nhắc bạn lúc {time} hôm nay; chưa ghi vào nhật ký, kho hay lượng chất đã nạp.",
+  "@reminderNote": {
+    "description": "Ghi lần uống, giờ chưa tới: lời báo dưới ô giờ.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "reminderSetSnack": "Đã đặt nhắc lúc {time}",
+  "@reminderSetSnack": {
+    "description": "Thông báo nhỏ sau khi đặt nhắc một lần.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "reminderSetSnackOff": "Đã đặt lúc {time}. Nhắc giờ đang tắt nên sẽ không có thông báo.",
+  "@reminderSetSnackOff": {
+    "description": "Thông báo nhỏ sau khi đặt nhắc một lần khi nhắc giờ đang tắt.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "scheduleOnlyToday": "Chỉ hôm nay",
+  "@scheduleOnlyToday": {
+    "description": "Nhóm và nhãn của lịch chỉ có hôm nay (lịch một lần)."
+  },
+  "productScheduleOnlyToday": "Chỉ hôm nay: {amount} {unit} lúc {time}",
+  "@productScheduleOnlyToday": {
+    "description": "Chi tiết sản phẩm: dòng lịch chỉ có hôm nay.",
+    "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}, "time": {"type": "String"}}
   }
 }

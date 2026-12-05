@@ -1,6 +1,7 @@
 /// ViewModel của màn Ghi bổ sung và Sửa lần uống (PR 6.7d): chọn sản phẩm trong Kho hoặc ghi một lần (nhập từng chất),
 /// giờ uống, lượng uống theo đơn vị của sản phẩm; ghi, sửa, xóa lần uống. Gần giờ lịch thì chọn tính theo lịch hay
-/// uống thêm (đặc tả planner, đợt 0).
+/// uống thêm (đặc tả planner, đợt 0). Ghi mới cho hôm nay một sản phẩm trong kho mà chọn giờ chưa tới thì đặt nhắc một
+/// lần thay vì ghi (đợt 2).
 ///
 /// Sản phẩm đọc từ `SupplementRepository`, ngày ghi (lần mới) từ `ViewedDayRepository`, ghi qua
 /// `SupplementDoseRepository`, xóa và hoàn tác qua `JournalDayRepository`. Builder của route tạo.
@@ -18,6 +19,8 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/journal_day_repository.dart';
+import '../../../data/repositories/schedule_repository.dart';
+import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
@@ -71,6 +74,8 @@ class SupplementDoseViewModel extends ChangeNotifier {
     required SupplementDoseRepository doses,
     required JournalDayRepository journalDay,
     required ViewedDayRepository viewedDay,
+    required ScheduleRepository schedules,
+    required SettingsRepository settings,
     required this.pack,
     int? initialProductId,
     this.existing,
@@ -78,7 +83,8 @@ class SupplementDoseViewModel extends ChangeNotifier {
   }) : _supplements = supplements,
        _doses = doses,
        _journalDay = journalDay,
-       _viewedDay = viewedDay {
+       _viewedDay = viewedDay,
+       _schedules = schedules {
     final d = existing;
     final at = d?.at ?? clock.now();
     _initialMinutes = prefill?.timeOfDay ?? (at.hour * 60 + at.minute);
@@ -86,8 +92,10 @@ class SupplementDoseViewModel extends ChangeNotifier {
     _oneOff = d != null && d.productId == null;
     if (d != null && d.productId == null) _lines.addAll(_linesFromDose(d));
     _catalog = supplements.watchCatalog(notifyListeners);
+    _settings = settings.watch(notifyListeners);
     final pid = d != null ? d.productId : (prefill?.productId ?? initialProductId);
     save = Command1(_save);
+    remind = Command1(_remind);
     quickLog = Command1(_quickLog);
     delete = Command0(() => _journalDay.deleteEntry((kind: JournalEntryKind.dose, id: existing!.id)));
     if (d == null) _viewedDay.addListener(_onViewedDay);
@@ -105,6 +113,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
   final SupplementDoseRepository _doses;
   final JournalDayRepository _journalDay;
   final ViewedDayRepository _viewedDay;
+  final ScheduleRepository _schedules;
   final ReferencePack pack;
 
   /// Lần uống đang sửa; null khi ghi mới.
@@ -116,6 +125,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
   static const _iuCapable = {'vitD', 'vitA', 'vitE'};
 
   late final CacheHandle<SupplementCatalog> _catalog;
+  late final CacheHandle<SettingsData> _settings;
   CacheHandle<ProductDetail?>? _product;
   late final int _initialMinutes;
   late int _minutes;
@@ -153,6 +163,9 @@ class SupplementDoseViewModel extends ChangeNotifier {
 
   /// Xóa lần uống đang sửa (xóa ngay, kết quả là mục để Hoàn tác).
   late final Command0<UndoableDelete?> delete;
+
+  /// Đặt nhắc một lần với lượng uống (chữ trong ô) khi [remindsInstead]; kết quả là mã lịch vừa tạo.
+  late final Command1<int, String> remind;
 
   /// Ghi nhanh từ bước chọn sản phẩm (đặc tả supplement-quick-log): 1 khẩu phần, giờ hiện tại của ngày đang xem, cùng
   /// đường ghi với nút Lưu; [ExpiredBoxChoice] khi chỉ còn hộp hết hạn.
@@ -431,6 +444,31 @@ class SupplementDoseViewModel extends ChangeNotifier {
   /// Giờ chọn chưa tới (sửa mà giữ nguyên giờ đã lưu thì không tính).
   bool get timeNotYet => !(isEditing && _minutes == _initialMinutes) && isFutureEntryTime(_at);
 
+  /// Giờ chưa tới nhưng đặt được nhắc một lần thay vì ghi: ghi mới (không sửa, không ghi bù) cho hôm nay một sản phẩm
+  /// trong kho (đặc tả planner, đợt 2). Các trường hợp khác giữ lỗi "Giờ này chưa tới.".
+  bool get remindsInstead =>
+      timeNotYet && existing == null && prefill == null && product != null && dayKey(_at) == dayKey(clock.now());
+
+  /// Đã đồng ý nhắc giờ (có thông báo cho lịch vừa đặt).
+  bool get notificationsEnabled => _settings.loaded && _settings.value.notificationConsent != null;
+
+  Future<Result<int>> _remind(String amountText) async {
+    final p = product;
+    if (!remindsInstead || p == null) return const Result.error(FormatException('Không đặt nhắc được'));
+    final dose = _productDose(p, amountText);
+    if (dose == null) return const Result.error(FormatException('amountInvalid'));
+    _amountText = amountText;
+    return _schedules.addOneTime(p.product.id, _minutes, dose.servings, day: dayKey(clock.now()));
+  }
+
+  /// Hoàn tác "Đặt nhắc": bỏ lịch [scheduleId] vừa tạo (chưa đánh dấu thì không còn ngày nào hiệu lực). Dùng được sau
+  /// khi màn đóng (không giữ ViewModel).
+  VoidCallback undoReminder(int scheduleId) {
+    final schedules = _schedules;
+    final today = dayKey(clock.now());
+    return () => unawaited(schedules.endSchedule(scheduleId, today: today));
+  }
+
   /// Dòng chất của lần uống theo ô nhập hiện tại; null khi chưa đủ thông tin (chưa chọn sản phẩm, lượng sai).
   List<IntakeLine>? _currentLines(String amountText) {
     final p = product;
@@ -637,8 +675,10 @@ class SupplementDoseViewModel extends ChangeNotifier {
     _previewTimer?.cancel();
     if (existing == null) _viewedDay.removeListener(_onViewedDay);
     _catalog.cancel();
+    _settings.cancel();
     _product?.cancel();
     save.dispose();
+    remind.dispose();
     quickLog.dispose();
     delete.dispose();
     super.dispose();

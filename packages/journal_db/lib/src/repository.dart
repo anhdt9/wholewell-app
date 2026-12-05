@@ -144,10 +144,13 @@ abstract interface class JournalRepository {
   /// khi không phải bản của kho này.
   Future<int> restoreBox(DeletedBox deleted);
 
-  Future<int> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom});
+  /// [validTo]: ngày đầu tiên lịch hết hiệu lực (khoảng `[validFrom, validTo)`); null: không ngày kết thúc. Lịch một
+  /// lần: `validFrom` hôm nay, `validTo` ngày mai.
+  Future<int> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom, String? validTo});
   Future<ScheduleChange> updateSchedule(int id, {int? timeOfDay, double? servings, required String today});
 
-  /// Kết thúc lịch từ [today] (hôm nay đã đánh dấu thì từ ngày mai); trả ngày lịch hết hiệu lực.
+  /// Kết thúc lịch từ [today] (hôm nay đã đánh dấu thì từ ngày mai); trả ngày lịch hết hiệu lực. Lịch đã có ngày kết
+  /// thúc sớm hơn thì giữ nguyên; muộn hơn (vd. lịch một lần) thì rút lại.
   Future<String> endSchedule(int id, {required String today});
   Future<List<Schedule>> schedulesOn(String day);
 
@@ -1088,9 +1091,15 @@ class InMemoryJournalRepository implements JournalRepository {
   }
 
   @override
-  Future<int> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) async {
+  Future<int> addSchedule(
+    int productId,
+    int timeOfDay,
+    double servings, {
+    required String validFrom,
+    String? validTo,
+  }) async {
     final id = _nextId++;
-    _schedules.add(Schedule(id, productId, timeOfDay, servings, validFrom, null));
+    _schedules.add(Schedule(id, productId, timeOfDay, servings, validFrom, validTo));
     _changed(JournalWrites.schedule);
     return id;
   }
@@ -1117,13 +1126,14 @@ class InMemoryJournalRepository implements JournalRepository {
     if (idx < 0) throw StateError('Không có lịch $id');
     final old = _schedules[idx];
     final closed = old.validTo;
-    if (closed != null) {
-      _changed(JournalWrites.schedule);
-      return closed;
-    }
     final marked = _occurrences.any((o) => o.scheduleId == id && o.day == today);
     var to = marked ? nextDay(today) : today;
     if (to.compareTo(old.validFrom) < 0) to = old.validFrom;
+    // Lịch đã đóng sớm hơn thì giữ; đóng muộn hơn (lịch một lần) thì rút lại.
+    if (closed != null && closed.compareTo(to) <= 0) {
+      _changed(JournalWrites.schedule);
+      return closed;
+    }
     _schedules[idx] = Schedule(old.id, old.productId, old.timeOfDay, old.servings, old.validFrom, to);
     _changed(JournalWrites.schedule);
     return to;

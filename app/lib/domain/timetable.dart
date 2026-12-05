@@ -11,8 +11,9 @@ import 'models/schedule_edit.dart';
 
 export 'models/schedule_edit.dart';
 
-/// Đang áp dụng, đã kết thúc nhưng còn đến hết hôm nay, nối tiếp từ ngày mai, hoặc đang tạm dừng.
-enum ScheduleRowState { current, untilToday, fromTomorrow, paused }
+/// Đang áp dụng, đã kết thúc nhưng còn đến hết hôm nay, chỉ có hôm nay (lịch một lần: bắt đầu hôm nay, hết hôm nay),
+/// nối tiếp từ ngày mai, hoặc đang tạm dừng.
+enum ScheduleRowState { current, untilToday, onlyToday, fromTomorrow, paused }
 
 typedef TimetableRow = ({Schedule schedule, ScheduleRowState state});
 
@@ -21,6 +22,10 @@ typedef TimeSlot = ({int timeOfDay, List<TimetableRow> rows});
 
 /// Các lịch đang tạm dừng của một sản phẩm cùng ngày uống lại `resumeDay`.
 typedef PausedGroup = ({int productId, String resumeDay, List<Schedule> schedules});
+
+/// Lịch chỉ có hôm nay: bắt đầu hôm nay và hết hiệu lực hết hôm nay (lịch một lần; lịch hằng ngày thêm hôm nay rồi bỏ
+/// cùng ngày cũng vậy).
+bool isOnlyToday(Schedule s, String today) => s.validFrom == today && s.validTo == nextDay(today);
 
 /// Dòng còn đổi được ở màn một giờ: lịch chưa có ngày kết thúc và không tạm dừng.
 bool isEditableRow(TimetableRow r) => r.schedule.validTo == null && r.state != ScheduleRowState.paused;
@@ -31,19 +36,27 @@ class Timetable {
   /// Mọi lịch còn hiệu lực hôm nay hoặc sau đó, theo giờ, sản phẩm, mã.
   final List<TimetableRow> rows;
 
-  /// Các giờ có lịch không tạm dừng, tăng dần.
+  /// Các giờ hằng ngày có lịch (không tạm dừng, không phải lịch chỉ hôm nay), tăng dần.
   late final List<TimeSlot> slots = [
     for (final time in {
       for (final r in rows)
-        if (r.state != ScheduleRowState.paused) r.schedule.timeOfDay,
+        if (_inSlot(r)) r.schedule.timeOfDay,
     })
       (
         timeOfDay: time,
         rows: [
           for (final r in rows)
-            if (r.state != ScheduleRowState.paused && r.schedule.timeOfDay == time) r,
+            if (_inSlot(r) && r.schedule.timeOfDay == time) r,
         ],
       ),
+  ];
+
+  static bool _inSlot(TimetableRow r) => r.state != ScheduleRowState.paused && r.state != ScheduleRowState.onlyToday;
+
+  /// Lịch chỉ có hôm nay (lịch một lần), theo giờ.
+  late final List<TimetableRow> onlyToday = [
+    for (final r in rows)
+      if (r.state == ScheduleRowState.onlyToday) r,
   ];
 
   /// Lịch đang tạm dừng theo sản phẩm và ngày uống lại; uống lại sớm đứng trước.
@@ -123,7 +136,9 @@ Timetable buildTimetable(Iterable<Schedule> schedules, String today) {
       (
         schedule: s,
         state: !startsLater(s)
-            ? (s.validTo == null ? ScheduleRowState.current : ScheduleRowState.untilToday)
+            ? (s.validTo == null
+                  ? ScheduleRowState.current
+                  : (isOnlyToday(s, today) ? ScheduleRowState.onlyToday : ScheduleRowState.untilToday))
             : (s.validTo != null || following.contains(s.id) ? ScheduleRowState.fromTomorrow : ScheduleRowState.paused),
       ),
   ]);

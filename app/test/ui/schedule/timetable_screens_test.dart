@@ -360,20 +360,23 @@ void main() {
     });
 
     testWidgets('Tạm dừng…: danh sách dài vẫn thấy dòng Uống lại từ, nằm trên nút Tạm dừng', (tester) async {
-      usePhoneViewport(tester);
-      final products = [for (var i = 0; i < 9; i++) Product(10 + i, 'Sản phẩm ${i + 1}', CountUnit.tablet, 1)];
-      final f = _Fakes(products: products, schedules: [for (final p in products) _s(p.id, p, 420)]);
-      await pumpScreen(tester, TimetableScreen(viewModel: f.timetable()));
-      await tester.tap(find.text('Tạm dừng…'));
-      await tester.pumpAndSettle();
-      final date = tester.getRect(find.text('Uống lại từ'));
-      final button = tester.getRect(find.widgetWithText(FilledButton, 'Tạm dừng'));
-      expect(date.bottom, lessThanOrEqualTo(button.top));
-      expect(date.top, greaterThan(tester.view.physicalSize.height / tester.view.devicePixelRatio / 2));
-      // Dòng nằm trong vùng nhìn thấy của bảng: chạm được mà không cuộn.
-      await tester.tap(find.text('Uống lại từ'));
-      await tester.pumpAndSettle();
-      expect(find.text('Chọn ngày'), findsOneWidget);
+      // Ngày cố định: chữ ngày uống lại dài ngắn theo thứ, phông thử của Flutter lại rộng hơn phông thật.
+      await withClock(Clock.fixed(DateTime(2026, 12, 5, 12)), () async {
+        usePhoneViewport(tester);
+        final products = [for (var i = 0; i < 9; i++) Product(10 + i, 'Sản phẩm ${i + 1}', CountUnit.tablet, 1)];
+        final f = _Fakes(products: products, schedules: [for (final p in products) _s(p.id, p, 420)]);
+        await pumpScreen(tester, TimetableScreen(viewModel: f.timetable()));
+        await tester.tap(find.text('Tạm dừng…'));
+        await tester.pumpAndSettle();
+        final date = tester.getRect(find.text('Uống lại từ'));
+        final button = tester.getRect(find.widgetWithText(FilledButton, 'Tạm dừng'));
+        expect(date.bottom, lessThanOrEqualTo(button.top));
+        expect(date.top, greaterThan(tester.view.physicalSize.height / tester.view.devicePixelRatio / 2));
+        // Dòng nằm trong vùng nhìn thấy của bảng: chạm được mà không cuộn.
+        await tester.tap(find.text('Uống lại từ'));
+        await tester.pumpAndSettle();
+        expect(find.text('Chọn ngày'), findsOneWidget);
+      });
     });
 
     testWidgets('sản phẩm đang tạm dừng: uống lại từ hôm nay; xóa lịch hỏi lại', (tester) async {
@@ -449,6 +452,39 @@ void main() {
     await openAndCheck(find.text('07:00'));
     await openAndCheck(find.text('Tạm dừng…'));
     await openAndCheck(find.widgetWithText(ListTile, 'Sản phẩm C'));
+  });
+
+  group('lịch một lần (đặc tả planner, đợt 2)', () {
+    final once = Schedule(9, _a.id, 21 * 60 + 30, 1, _today, _daysAhead(1));
+
+    testWidgets('Thời gian biểu: nhóm "Chỉ hôm nay", không nằm trong "Mỗi ngày", không bấm sửa được', (tester) async {
+      await _openTimetable(tester, _Fakes(schedules: [_s(1, _a, 420), once]));
+      expect(find.text('Mỗi ngày'), findsOneWidget);
+      expect(find.text('Chỉ hôm nay'), findsOneWidget);
+      final card = find.widgetWithText(ListTile, '21:30');
+      expect(card, findsOneWidget);
+      expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+      expect(find.descendant(of: card, matching: find.text('Còn đến hết hôm nay')), findsNothing);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Sửa giờ'), findsNothing);
+    });
+
+    testWidgets('Thời gian biểu chỉ có lịch một lần: không có nhóm "Mỗi ngày", vẫn có nút Thêm giờ', (tester) async {
+      await _openTimetable(tester, _Fakes(schedules: [once]));
+      expect(find.text('Mỗi ngày'), findsNothing);
+      expect(find.text('Chỉ hôm nay'), findsOneWidget);
+      expect(find.text('Thêm giờ'), findsOneWidget);
+      expect(find.text('Tạm dừng…'), findsNothing, reason: 'không có lịch lặp để tạm dừng');
+    });
+
+    testWidgets('Chi tiết sản phẩm: dòng "Chỉ hôm nay: 1 viên lúc 21:30", không bấm sửa được', (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 1600));
+      await pumpScreen(tester, ProductDetailScreen(viewModel: _Fakes(schedules: [_s(1, _a, 420), once]).detail(_a)));
+      final row = find.widgetWithText(ListTile, 'Chỉ hôm nay: 1 viên lúc 21:30');
+      expect(row, findsOneWidget);
+      expect(find.descendant(of: row, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+    });
   });
 
   group('Chi tiết sản phẩm và tab Bổ sung', () {

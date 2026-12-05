@@ -20,6 +20,7 @@ import 'package:wholewell/ui/supplements/view_models/supplement_dose_view_model.
 import 'package:wholewell/ui/supplements/widgets/supplement_dose_screen.dart';
 
 import '../testing/fakes/fake_journal_day_repository.dart';
+import '../testing/fakes/fake_settings_repository.dart';
 import '../testing/fakes/fake_schedule_repositories.dart';
 import 'helpers/pump_app.dart';
 
@@ -73,6 +74,8 @@ SupplementDoseViewModel _vm(AppBootstrap app, DoseEntry existing) {
     doses: app.supplementDoseRepository,
     journalDay: app.journalDayRepository,
     viewedDay: app.viewedDay,
+    schedules: app.scheduleRepository,
+    settings: app.settingsRepository,
     pack: app.pack,
     existing: existing,
   );
@@ -186,6 +189,8 @@ const _zincLine = ProductIngredient(
     doses: doses,
     journalDay: FakeJournalDayRepository(),
     viewedDay: InMemoryViewedDayRepository(initialDay: DateTime(2026, 11, 28)),
+    schedules: FakeScheduleRepository(),
+    settings: FakeSettingsRepository(),
     pack: testPack,
     initialProductId: 4,
   );
@@ -337,6 +342,8 @@ void main() {
         doses: app.supplementDoseRepository,
         journalDay: app.journalDayRepository,
         viewedDay: app.viewedDay,
+        schedules: app.scheduleRepository,
+        settings: app.settingsRepository,
         pack: app.pack,
       );
       addTearDown(vm.dispose);
