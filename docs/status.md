@@ -734,6 +734,15 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Nút chữ trong hộp thoại, thanh trên, nút phụ dưới nút chính, thẻ thông tin và "Hoàn tác" giữ như M3.
     - Ngày 05/12/2026: app 672 test đạt, 7 bỏ qua; design_system 19 đạt, 4 golden bỏ qua trên Windows; `flutter analyze` và định dạng sạch.
 
+108. **Khôi phục từ Drive: đổi tài khoản mà tải hỏng không còn hiện bản sao lưu của tài khoản cũ** (sửa lỗi, chủ dự án duyệt 05/12/2026; nhánh `fix/drive-doi-tai-khoan`; ghi vào [thiết kế](design/backup-drive.md)):
+    - Đăng nhập lại hay đổi tài khoản thì bỏ danh sách đang có; tải hỏng thì còn câu lỗi và "Thử lại", nút "Khôi phục" không làm gì.
+    - Ngày 05/12/2026: app 673 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch.
+    - S24 (05/12/2026, bản prod build từ commit 63a5705, `adb install -r --user 0`, giữ dữ liệu, tệp trên máy trùng sha256):
+      - Lịch 07:00 (build từ `main`) và 07:15 báo đúng giờ; trước 07:15 tiến trình app đã tắt hẳn, thông báo hiện lúc 07:15:00.
+      - Thấy đúng các sửa ở mục 106, 107: ▾ cạnh ngày, nút viền "Uống sớm?", mũi tên ở dòng vi chất, dòng Kho, món đã lưu, kết quả tìm, ⊕ ở món gần đây, biểu tượng ở Lần uống hôm nay và Sửa thành phần, dòng "Nguồn số liệu", các dòng xóa và rút đồng ý màu lỗi.
+      - Chưa xem trên máy: thẻ cảnh báo ở Nhắc giờ và thẻ "Nhắc giờ có thể trễ" (máy đủ quyền), thẻ lỗi ở Thêm sản phẩm (cần camera), "Đổi tài khoản" ở Khôi phục từ Drive (cần đăng nhập Google, nên phần sửa của mục này cũng chưa thử trên máy), bảng cảnh báo sau khi ghi, "Đánh dấu đã đọc" (đã đọc hết).
+      - Phát hiện, chờ chủ dự án duyệt cách sửa: nhãn trợ năng của chuông ghép số mục **chưa đọc** vào câu "{n} chất vượt giới hạn", nên đọc hết rồi thì trình đọc màn hình nghe "0 chất vượt giới hạn" dù đang có chất vượt.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

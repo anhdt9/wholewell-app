@@ -75,6 +75,9 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
     setState(() {
       _loadingList = true;
       _accountError = null;
+      // Danh sách đang có có thể của tài khoản trước (vừa đổi tài khoản): bỏ ngay, tải hỏng thì còn "Thử lại".
+      _backups = null;
+      _selectedId = null;
     });
     await _vm.listDriveBackups.execute();
     if (!mounted) return;
