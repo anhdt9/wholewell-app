@@ -88,6 +88,13 @@ class _PauseForm extends StatelessWidget {
           bottom: AppSpacing.sm,
           child: Text(l10n.pauseBody, style: muted),
         ),
+        // Ngày uống lại đứng trên danh sách: bảng mở nửa màn, danh sách dài đẩy dòng này ra ngoài tầm nhìn.
+        ValueTile(
+          icon: Symbols.event,
+          label: l10n.pauseResumeDate,
+          value: resumeDayText(l10n, vm.resumeDay),
+          onTap: () => _pickDate(context),
+        ),
         CheckboxListTile(
           controlAffinity: ListTileControlAffinity.leading,
           title: Text(l10n.pauseAll),
@@ -101,12 +108,6 @@ class _PauseForm extends StatelessWidget {
             value: vm.isSelected(p.id),
             onChanged: (v) => vm.setSelected(p.id, v ?? false),
           ),
-        ValueTile(
-          icon: Symbols.event,
-          label: l10n.pauseResumeDate,
-          value: resumeDayText(l10n, vm.resumeDay),
-          onTap: () => _pickDate(context),
-        ),
         Gutter(
           top: AppSpacing.sm,
           child: Text(l10n.pauseTodayNote, style: muted),

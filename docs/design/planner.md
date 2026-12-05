@@ -377,11 +377,11 @@ flowchart LR
 │ Trong thời gian này không có lần │
 │ uống, không nhắc, không tính vào │
 │ ngày đủ uống.                    │
+│ 📅 Uống lại từ                    │
+│    thứ bảy 12/12               › │
 │ ☐ Cả lịch uống                   │
 │ ☑ Sản phẩm D                     │
 │ ☐ Sản phẩm A                     │
-│ 📅 Uống lại từ                    │
-│    thứ bảy 12/12               › │
 │ Lần hôm nay đã đánh dấu giữ      │
 │ nguyên.                          │
 │ [          Tạm dừng            ] │
@@ -390,7 +390,7 @@ flowchart LR
 
 - Mở từ Thời gian biểu thì chưa tích gì; từ Chi tiết sản phẩm thì tích sẵn sản phẩm đó. Tích "Cả lịch uống" là chọn hết.
 - Tạm dừng một sản phẩm là dừng mọi giờ của nó.
-- "Uống lại từ" mặc định sau 7 ngày; chọn được từ ngày mai. Nút "Tạm dừng" tắt khi chưa tích gì.
+- "Uống lại từ" mặc định sau 7 ngày; chọn được từ ngày mai. Nút "Tạm dừng" tắt khi chưa tích gì. Dòng này đứng trên danh sách vì bảng mở nửa màn: danh sách dài đẩy nó ra ngoài tầm nhìn (thử trên S24 05/12/2026), mà nút "Tạm dừng" luôn hiện.
 - Đến ngày đó lịch tự chạy lại, kể cả khi không mở app.
 
 #### Bảng sản phẩm đang tạm dừng

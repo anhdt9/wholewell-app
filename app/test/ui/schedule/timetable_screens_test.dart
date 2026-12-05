@@ -359,6 +359,23 @@ void main() {
       expect(find.textContaining('Đã tạm dừng, uống lại từ '), findsOneWidget);
     });
 
+    testWidgets('Tạm dừng…: danh sách dài vẫn thấy dòng Uống lại từ, nằm trên nút Tạm dừng', (tester) async {
+      usePhoneViewport(tester);
+      final products = [for (var i = 0; i < 9; i++) Product(10 + i, 'Sản phẩm ${i + 1}', CountUnit.tablet, 1)];
+      final f = _Fakes(products: products, schedules: [for (final p in products) _s(p.id, p, 420)]);
+      await pumpScreen(tester, TimetableScreen(viewModel: f.timetable()));
+      await tester.tap(find.text('Tạm dừng…'));
+      await tester.pumpAndSettle();
+      final date = tester.getRect(find.text('Uống lại từ'));
+      final button = tester.getRect(find.widgetWithText(FilledButton, 'Tạm dừng'));
+      expect(date.bottom, lessThanOrEqualTo(button.top));
+      expect(date.top, greaterThan(tester.view.physicalSize.height / tester.view.devicePixelRatio / 2));
+      // Dòng nằm trong vùng nhìn thấy của bảng: chạm được mà không cuộn.
+      await tester.tap(find.text('Uống lại từ'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chọn ngày'), findsOneWidget);
+    });
+
     testWidgets('sản phẩm đang tạm dừng: uống lại từ hôm nay; xóa lịch hỏi lại', (tester) async {
       final f = _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]);
       await _openTimetable(tester, f);
