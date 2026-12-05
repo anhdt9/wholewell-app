@@ -5292,5 +5292,155 @@
   "remindersLowStockHint": "Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm.",
   "@remindersLowStockHint": {
     "description": "Nhắc giờ: giải thích công tắc thông báo sắp hết."
+  },
+  "scheduleRepeat": "Lặp lại",
+  "@scheduleRepeat": {
+    "description": "Đặt lịch: tiêu đề nhóm kiểu lặp."
+  },
+  "scheduleRepeatDaily": "Mỗi ngày",
+  "@scheduleRepeatDaily": {
+    "description": "Đặt lịch: kiểu lặp mỗi ngày."
+  },
+  "scheduleRepeatWeekly": "Theo thứ",
+  "@scheduleRepeatWeekly": {
+    "description": "Đặt lịch: kiểu lặp theo thứ."
+  },
+  "weekdayShort1": "T2",
+  "@weekdayShort1": {
+    "description": "Ô chọn thứ hai."
+  },
+  "weekdayShort2": "T3",
+  "@weekdayShort2": {
+    "description": "Ô chọn thứ ba."
+  },
+  "weekdayShort3": "T4",
+  "@weekdayShort3": {
+    "description": "Ô chọn thứ tư."
+  },
+  "weekdayShort4": "T5",
+  "@weekdayShort4": {
+    "description": "Ô chọn thứ năm."
+  },
+  "weekdayShort5": "T6",
+  "@weekdayShort5": {
+    "description": "Ô chọn thứ sáu."
+  },
+  "weekdayShort6": "T7",
+  "@weekdayShort6": {
+    "description": "Ô chọn thứ bảy."
+  },
+  "weekdayShort7": "CN",
+  "@weekdayShort7": {
+    "description": "Ô chọn chủ nhật."
+  },
+  "weekdaysNumbers": "Thứ {days}",
+  "@weekdaysNumbers": {
+    "description": "Tóm tắt các thứ, vd. Thứ 2, 4, 6.",
+    "placeholders": {"days": {"type": "String"}}
+  },
+  "weekdaysNumbersSunday": "Thứ {days}, Chủ nhật",
+  "@weekdaysNumbersSunday": {
+    "description": "Tóm tắt các thứ có chủ nhật, vd. Thứ 7, Chủ nhật.",
+    "placeholders": {"days": {"type": "String"}}
+  },
+  "weekdaysSundayOnly": "Chủ nhật",
+  "@weekdaysSundayOnly": {
+    "description": "Tóm tắt khi chỉ có chủ nhật."
+  },
+  "scheduleWeekdaysNone": "Chọn ít nhất một thứ.",
+  "@scheduleWeekdaysNone": {
+    "description": "Đặt lịch: lỗi chưa chọn thứ nào."
+  },
+  "scheduleStart": "Bắt đầu",
+  "@scheduleStart": {
+    "description": "Đặt lịch: ngày bắt đầu."
+  },
+  "scheduleEnd": "Kết thúc",
+  "@scheduleEnd": {
+    "description": "Đặt lịch: ngày kết thúc."
+  },
+  "scheduleEndNone": "Không có",
+  "@scheduleEndNone": {
+    "description": "Đặt lịch: không có ngày kết thúc."
+  },
+  "scheduleStartToday": "Hôm nay",
+  "@scheduleStartToday": {
+    "description": "Đặt lịch: ngày bắt đầu là hôm nay."
+  },
+  "scheduleUntil": "Đến hết {date}",
+  "@scheduleUntil": {
+    "description": "Lịch có ngày kết thúc: đến hết ngày.",
+    "placeholders": {"date": {"type": "String"}}
+  },
+  "scheduleEndBeforeStart": "Ngày kết thúc phải sau ngày bắt đầu.",
+  "@scheduleEndBeforeStart": {
+    "description": "Đặt lịch: lỗi ngày kết thúc."
+  },
+  "scheduleAnytime": "Không có giờ cố định",
+  "@scheduleAnytime": {
+    "description": "Đặt lịch: uống lúc nào trong ngày cũng được."
+  },
+  "scheduleRemind": "Nhắc nếu chưa uống",
+  "@scheduleRemind": {
+    "description": "Đặt lịch không giờ: công tắc nhắc."
+  },
+  "scheduleRemindTime": "Giờ nhắc",
+  "@scheduleRemindTime": {
+    "description": "Đặt lịch không giờ: giờ nhắc."
+  },
+  "scheduleUlOnDays": "Vào: {days}",
+  "@scheduleUlOnDays": {
+    "description": "Bảng vượt giới hạn: các thứ bị vượt.",
+    "placeholders": {"days": {"type": "String"}}
+  },
+  "timetableWeekly": "Theo thứ",
+  "@timetableWeekly": {
+    "description": "Thời gian biểu: nhóm lịch theo thứ."
+  },
+  "timetableAnytime": "Không giờ cố định",
+  "@timetableAnytime": {
+    "description": "Thời gian biểu: nhóm lịch không giờ."
+  },
+  "timetableAnytimeCard": "Trong ngày",
+  "@timetableAnytimeCard": {
+    "description": "Thời gian biểu, Lần uống hôm nay: nhóm lịch không giờ."
+  },
+  "timetableRemindAt": "Nhắc lúc {time} nếu chưa uống",
+  "@timetableRemindAt": {
+    "description": "Thời gian biểu: lịch không giờ có nhắc.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "timetableWeeklyCard": "{time} · {days}",
+  "@timetableWeeklyCard": {
+    "description": "Thời gian biểu: tiêu đề thẻ lịch theo thứ.",
+    "placeholders": {"time": {"type": "String"}, "days": {"type": "String"}}
+  },
+  "timetableAnytimeDays": "Trong ngày · {days}",
+  "@timetableAnytimeDays": {
+    "description": "Thời gian biểu: tiêu đề thẻ lịch không giờ.",
+    "placeholders": {"days": {"type": "String"}}
+  },
+  "todayDosesNoneToday": "Hôm nay không có lần uống theo lịch.",
+  "@todayDosesNoneToday": {
+    "description": "Lần uống hôm nay: có lịch nhưng không trúng thứ hôm nay."
+  },
+  "todayAnytimeTitle": "Lần uống trong ngày",
+  "@todayAnytimeTitle": {
+    "description": "Hôm nay: thẻ lịch không giờ chưa uống."
+  },
+  "todayAnytimeBody": "{count} sản phẩm chưa uống",
+  "@todayAnytimeBody": {
+    "description": "Hôm nay: thẻ lịch không giờ chưa uống.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "productScheduleKindLine": "{days}: {amount} {unit} lúc {time}",
+  "@productScheduleKindLine": {
+    "description": "Chi tiết sản phẩm: dòng lịch theo thứ.",
+    "placeholders": {"days": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}, "time": {"type": "String"}}
+  },
+  "productScheduleAnytimeLine": "{days}: {amount} {unit}, không giờ cố định",
+  "@productScheduleAnytimeLine": {
+    "description": "Chi tiết sản phẩm: dòng lịch không giờ.",
+    "placeholders": {"days": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}
   }
 }

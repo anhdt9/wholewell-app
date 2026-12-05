@@ -65,15 +65,36 @@ abstract interface class ScheduleRepository {
   /// Nghe các lần theo lịch trong [unmarkedDays] ngày trước [today] chưa đánh dấu ([loadUnmarkedDoses]).
   CacheHandle<List<UnmarkedDose>> watchUnmarked(String today, VoidCallback onChange);
 
-  /// Thêm lịch uống có hiệu lực từ [validFrom].
-  Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom});
+  /// Thêm lịch uống có hiệu lực từ [validFrom] (đến trước [validTo] nếu có). [weekdays]: mặt nạ 7 thứ; [anytime]:
+  /// không giờ cố định, [timeOfDay] là giờ nhắc khi [remind] (đặc tả planner, đợt 3).
+  Future<Result<void>> addSchedule(
+    int productId,
+    int timeOfDay,
+    double servings, {
+    required String validFrom,
+    String? validTo,
+    int weekdays = allWeekdays,
+    bool anytime = false,
+    bool remind = true,
+  });
 
   /// Lịch một lần: chỉ hiệu lực đúng ngày [day] (đặc tả planner, đợt 2). Trả mã lịch để Hoàn tác bằng [endSchedule].
   Future<Result<int>> addOneTime(int productId, int timeOfDay, double servings, {required String day});
 
   /// Sửa lịch từ hôm nay (lịch cũ giữ cho các ngày trước; hôm nay đã đánh dấu thì từ ngày mai). Trả dòng mới và ngày
   /// bắt đầu áp dụng.
-  Future<Result<ScheduleChange>> updateSchedule(int id, {int? timeOfDay, double? servings, required String today});
+  ///
+  /// Trường không truyền giữ như cũ; [end] không truyền thì giữ ngày kết thúc cũ, `ScheduleEnd(null)` bỏ ngày kết thúc.
+  Future<Result<ScheduleChange>> updateSchedule(
+    int id, {
+    int? timeOfDay,
+    double? servings,
+    int? weekdays,
+    bool? anytime,
+    bool? remind,
+    ScheduleEnd? end,
+    required String today,
+  });
 
   /// Kết thúc lịch từ hôm nay (lịch sử đã uống giữ nguyên; hôm nay đã đánh dấu thì từ ngày mai). Trả ngày lịch hết
   /// hiệu lực.
@@ -128,16 +149,56 @@ class CachedScheduleRepository implements ScheduleRepository {
       _unmarkedCache.listen(today, onChange);
 
   @override
-  Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) =>
-      writeJournal(_db, (j) => j.addSchedule(productId, timeOfDay, servings, validFrom: validFrom));
+  Future<Result<void>> addSchedule(
+    int productId,
+    int timeOfDay,
+    double servings, {
+    required String validFrom,
+    String? validTo,
+    int weekdays = allWeekdays,
+    bool anytime = false,
+    bool remind = true,
+  }) => writeJournal(
+    _db,
+    (j) => j.addSchedule(
+      productId,
+      timeOfDay,
+      servings,
+      validFrom: validFrom,
+      validTo: validTo,
+      weekdays: weekdays,
+      anytime: anytime,
+      remind: remind,
+    ),
+  );
 
   @override
   Future<Result<int>> addOneTime(int productId, int timeOfDay, double servings, {required String day}) =>
       writeJournal(_db, (j) => j.addSchedule(productId, timeOfDay, servings, validFrom: day, validTo: nextDay(day)));
 
   @override
-  Future<Result<ScheduleChange>> updateSchedule(int id, {int? timeOfDay, double? servings, required String today}) =>
-      writeJournal(_db, (j) => j.updateSchedule(id, timeOfDay: timeOfDay, servings: servings, today: today));
+  Future<Result<ScheduleChange>> updateSchedule(
+    int id, {
+    int? timeOfDay,
+    double? servings,
+    int? weekdays,
+    bool? anytime,
+    bool? remind,
+    ScheduleEnd? end,
+    required String today,
+  }) => writeJournal(
+    _db,
+    (j) => j.updateSchedule(
+      id,
+      timeOfDay: timeOfDay,
+      servings: servings,
+      weekdays: weekdays,
+      anytime: anytime,
+      remind: remind,
+      end: end,
+      today: today,
+    ),
+  );
 
   @override
   Future<Result<String>> endSchedule(int id, {required String today}) =>
@@ -157,8 +218,26 @@ class CachedScheduleRepository implements ScheduleRepository {
           case ReviseSchedule(:final schedule, :final timeOfDay, :final servings):
             final change = await j.updateSchedule(schedule.id, timeOfDay: timeOfDay, servings: servings, today: today);
             if (after(change.effectiveFrom)) later++;
-          case StartSchedule(:final productId, :final timeOfDay, :final servings, :final validFrom):
-            await j.addSchedule(productId, timeOfDay, servings, validFrom: validFrom);
+          case StartSchedule(
+            :final productId,
+            :final timeOfDay,
+            :final servings,
+            :final validFrom,
+            :final validTo,
+            :final weekdays,
+            :final anytime,
+            :final remind,
+          ):
+            await j.addSchedule(
+              productId,
+              timeOfDay,
+              servings,
+              validFrom: validFrom,
+              validTo: validTo,
+              weekdays: weekdays,
+              anytime: anytime,
+              remind: remind,
+            );
             if (after(validFrom)) later++;
         }
       }

@@ -64,6 +64,35 @@ class ScheduleSafetyUseCase {
     return flags;
   }
 
+  /// Như [worstUlFlags] nhưng kèm các thứ có cờ của từng chất (mặt nạ 7 bit, bit 0 là thứ hai): [days] là bộ lịch của
+  /// từng ngày (`YYYY-MM-DD`). Dùng để báo "Vào: thứ 2, thứ 4" khi lịch chỉ vượt vào vài thứ.
+  List<({UlFlag flag, int weekdays})> worstUlReport({
+    required Profile? profile,
+    required Map<String, List<Schedule>> days,
+    required List<ProductSummary> products,
+    required Map<int, List<ProductIngredient>> ingredients,
+    Set<int>? forProductIds,
+  }) {
+    final worst = <String, UlFlag>{};
+    final masks = <String, int>{};
+    for (final MapEntry(key: day, value: schedules) in days.entries) {
+      for (final f in ulFlags(
+        profile: profile,
+        schedules: schedules,
+        products: products,
+        ingredients: ingredients,
+        forProductIds: forProductIds,
+      )) {
+        final seen = worst[f.nutrientId];
+        if (seen == null || f.amount > seen.amount) worst[f.nutrientId] = f;
+        masks[f.nutrientId] = (masks[f.nutrientId] ?? 0) | (1 << weekdayIndexOf(day));
+      }
+    }
+    final flags = worst.values.toList();
+    sortUlFlags(flags);
+    return [for (final f in flags) (flag: f, weekdays: masks[f.nutrientId]!)];
+  }
+
   /// [items] có góp lượng vào chất của cờ [flag] theo đúng phạm vi giới hạn.
   bool _contributes(UlFlag flag, List<IntakeItem> items) {
     final def = pack.nutrients[flag.nutrientId];

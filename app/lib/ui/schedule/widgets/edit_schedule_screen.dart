@@ -1,8 +1,9 @@
 /// Đặt lịch, Sửa lịch: hộp thoại toàn màn hình (K3); lịch vượt giới hạn thì bảng cảnh báo (K4) trước khi lưu.
 library;
 
+import 'package:clock/clock.dart';
 import 'package:go_router/go_router.dart';
-import 'package:journal_db/models.dart' show doseUnits;
+import 'package:journal_db/models.dart' show dayKey, doseUnits;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -69,8 +70,31 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     if (picked != null && mounted) _vm.setTimeOfDay(picked.hour * 60 + picked.minute);
   }
 
+  Future<void> _pickStart() async {
+    final today = DateTime.parse(dayKey(clock.now()));
+    final picked = await pickDate(
+      context,
+      initial: DateTime.parse(_vm.startDay),
+      first: today,
+      last: DateTime(today.year + 1, today.month, today.day),
+    );
+    if (picked != null && mounted) _vm.setStartDay(dayKey(picked));
+  }
+
+  Future<void> _pickEnd() async {
+    final today = DateTime.parse(dayKey(clock.now()));
+    final from = DateTime.parse(_vm.isEdit ? dayKey(clock.now()) : _vm.startDay);
+    final picked = await pickDate(
+      context,
+      initial: _vm.endDay == null ? from : DateTime.parse(_vm.endDay!),
+      first: from.isBefore(today) ? today : from,
+      last: DateTime(today.year + 3, today.month, today.day),
+    );
+    if (picked != null && mounted) _vm.setEndDay(dayKey(picked));
+  }
+
   Future<void> _save() async {
-    if (_submitting) return;
+    if (_submitting || !_vm.canSave) return;
     final servings = _parsedServings;
     if (servings == null) {
       setState(() => _amountInvalid = true);
@@ -78,12 +102,13 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     }
     _submitting = true;
     try {
-      final ulFlags = _vm.ulFlags(servings);
-      if (ulFlags.isNotEmpty) {
+      final report = _vm.ulReport(servings);
+      if (report.isNotEmpty) {
         final l10n = AppLocalizations.of(context);
         final keep = await showUlWarningSheet(
           context,
-          flags: ulFlags,
+          flags: [for (final r in report) r.flag],
+          flagDays: {for (final r in report) r.flag.nutrientId: r.weekdays},
           pack: _vm.pack,
           caution: _vm.caution,
           backLabel: l10n.scheduleEdit,
@@ -163,34 +188,101 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     return FormDialog(
       title: vm.isEdit ? l10n.scheduleEditTitle : l10n.scheduleAddTitle,
       onConfirm: _save,
+      confirmEnabled: vm.canSave,
       busy: _saving,
-      hasChanges: () => vm.timeChosen || _amountCtrl.text != _initialAmount,
+      hasChanges: () => vm.timeChosen || vm.touched || _amountCtrl.text != _initialAmount,
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         children: [
           Gutter(child: Text(vm.product.name, style: Theme.of(context).textTheme.headlineSmall)),
-          ValueTile(
-            icon: Symbols.schedule,
-            label: l10n.scheduleTime,
-            value: formatMinutesHhMm(vm.timeOfDay),
-            onTap: _pickTime,
+          Gutter(
+            top: AppSpacing.md,
+            child: Text(l10n.scheduleRepeat, style: Theme.of(context).textTheme.titleSmall),
           ),
-          if (mealTimes.isNotEmpty)
+          Gutter(
+            top: AppSpacing.xs,
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: false, label: Text(l10n.scheduleRepeatDaily)),
+                ButtonSegment(value: true, label: Text(l10n.scheduleRepeatWeekly)),
+              ],
+              selected: {vm.weekly},
+              onSelectionChanged: (s) => vm.setWeekly(s.first),
+            ),
+          ),
+          if (vm.weekly) ...[
             Gutter(
+              top: AppSpacing.sm,
               child: Wrap(
                 spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
                 children: [
-                  for (final (minutes, label) in mealTimes)
+                  for (var i = 0; i < 7; i++)
                     FilterChip(
-                      label: Text(label),
-                      selected: vm.timeOfDay == minutes,
-                      onSelected: (selected) {
-                        if (selected) vm.setTimeOfDay(minutes);
-                      },
+                      label: Text(weekdayShortLabel(l10n, i)),
+                      selected: (vm.weekdays >> i) & 1 == 1,
+                      onSelected: (_) => vm.toggleWeekday(i),
                     ),
                 ],
               ),
             ),
+            if (vm.weekdaysMissing)
+              Gutter(
+                top: AppSpacing.xs,
+                child: Text(
+                  l10n.scheduleWeekdaysNone,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+          ],
+          if (!vm.isEdit)
+            ValueTile(
+              icon: Symbols.event,
+              label: l10n.scheduleStart,
+              value: vm.startDay == dayKey(clock.now())
+                  ? l10n.scheduleStartToday
+                  : dayWithWeekdayInline(l10n, vm.startDay, clock.now()),
+              onTap: _pickStart,
+            ),
+          ValueTile(
+            icon: Symbols.event_busy,
+            label: l10n.scheduleEnd,
+            value: vm.endDay == null ? l10n.scheduleEndNone : dayWithWeekdayInline(l10n, vm.endDay!, clock.now()),
+            onTap: _pickEnd,
+            errorText: vm.endBeforeStart ? l10n.scheduleEndBeforeStart : null,
+          ),
+          CheckboxListTile(
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(l10n.scheduleAnytime),
+            value: vm.anytime,
+            onChanged: (v) => vm.setAnytime(v ?? false),
+          ),
+          if (vm.anytime) SwitchListTile(title: Text(l10n.scheduleRemind), value: vm.remind, onChanged: vm.setRemind),
+          if (!vm.anytime || vm.remind) ...[
+            ValueTile(
+              icon: Symbols.schedule,
+              label: vm.anytime ? l10n.scheduleRemindTime : l10n.scheduleTime,
+              value: formatMinutesHhMm(vm.timeOfDay),
+              onTap: _pickTime,
+            ),
+            if (mealTimes.isNotEmpty && !vm.anytime)
+              Gutter(
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    for (final (minutes, label) in mealTimes)
+                      FilterChip(
+                        label: Text(label),
+                        selected: vm.timeOfDay == minutes,
+                        onSelected: (selected) {
+                          if (selected) vm.setTimeOfDay(minutes);
+                        },
+                      ),
+                  ],
+                ),
+              ),
+          ],
           Gutter(
             top: AppSpacing.lg,
             child: TextField(

@@ -29,20 +29,44 @@ final class ReviseSchedule extends ScheduleEdit {
   String toString() => 'revise:${schedule.id}:$timeOfDay:$servings';
 }
 
-/// Lịch mới của sản phẩm [productId] từ ngày [validFrom] (`YYYY-MM-DD`).
+/// Lịch mới của sản phẩm [productId] từ ngày [validFrom] (`YYYY-MM-DD`). Kiểu lặp mặc định là mỗi ngày, có giờ, có
+/// nhắc, không ngày kết thúc ([validTo]: ngày đầu tiên lịch không còn hiệu lực).
 final class StartSchedule extends ScheduleEdit {
   const StartSchedule({
     required this.productId,
     required this.timeOfDay,
     required this.servings,
     required this.validFrom,
+    this.validTo,
+    this.weekdays = allWeekdays,
+    this.anytime = false,
+    this.remind = true,
   });
+
+  /// Lịch mới giống [s] (cùng kiểu lặp và ngày kết thúc) nhưng bắt đầu từ [validFrom].
+  StartSchedule.like(Schedule s, {required this.validFrom})
+    : productId = s.productId,
+      timeOfDay = s.timeOfDay,
+      servings = s.servings,
+      validTo = s.validTo,
+      weekdays = s.weekdays,
+      anytime = s.anytime,
+      remind = s.remind;
 
   final int productId;
   final int timeOfDay;
   final double servings;
   final String validFrom;
+  final String? validTo;
+  final int weekdays;
+  final bool anytime;
+  final bool remind;
 
   @override
-  String toString() => 'start:$productId:$timeOfDay:$servings:$validFrom';
+  String toString() =>
+      'start:$productId:$timeOfDay:$servings:$validFrom'
+      '${validTo == null ? '' : ':to$validTo'}'
+      '${weekdays == allWeekdays ? '' : ':w$weekdays'}'
+      '${anytime ? ':any' : ''}'
+      '${remind ? '' : ':quiet'}';
 }

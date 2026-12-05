@@ -27,31 +27,48 @@ typedef PausedGroup = ({int productId, String resumeDay, List<Schedule> schedule
 /// cùng ngày cũng vậy).
 bool isOnlyToday(Schedule s, String today) => s.validFrom == today && s.validTo == nextDay(today);
 
-/// Dòng còn đổi được ở màn một giờ: lịch chưa có ngày kết thúc và không tạm dừng.
-bool isEditableRow(TimetableRow r) => r.schedule.validTo == null && r.state != ScheduleRowState.paused;
+/// Dòng còn đổi được ở màn một giờ: lịch hằng ngày có giờ, chưa có ngày kết thúc và không tạm dừng. Lịch theo thứ, không
+/// giờ hay có ngày kết thúc sửa ở màn đặt lịch của sản phẩm.
+bool isEditableRow(TimetableRow r) =>
+    r.schedule.validTo == null && r.state != ScheduleRowState.paused && r.schedule.daily && !r.schedule.anytime;
 
 class Timetable {
-  Timetable._(this.rows);
+  Timetable._(this.rows, this.today);
 
   /// Mọi lịch còn hiệu lực hôm nay hoặc sau đó, theo giờ, sản phẩm, mã.
   final List<TimetableRow> rows;
 
-  /// Các giờ hằng ngày có lịch (không tạm dừng, không phải lịch chỉ hôm nay), tăng dần.
-  late final List<TimeSlot> slots = [
+  /// Hôm nay (`YYYY-MM-DD`).
+  final String today;
+
+  /// Các giờ hằng ngày có lịch (mỗi ngày, có giờ; không tạm dừng, không phải lịch chỉ hôm nay), tăng dần.
+  late final List<TimeSlot> slots = _groupByTime((r) => _shown(r) && r.schedule.daily && !r.schedule.anytime);
+
+  /// Các giờ có lịch theo thứ (có giờ), tăng dần.
+  late final List<TimeSlot> weekly = _groupByTime((r) => _shown(r) && !r.schedule.daily && !r.schedule.anytime);
+
+  /// Lịch không giờ cố định (mọi thứ), theo sản phẩm rồi mã.
+  late final List<TimetableRow> anytime = [
+    for (final r in rows)
+      if (_shown(r) && r.schedule.anytime) r,
+  ];
+
+  List<TimeSlot> _groupByTime(bool Function(TimetableRow) test) => [
     for (final time in {
       for (final r in rows)
-        if (_inSlot(r)) r.schedule.timeOfDay,
+        if (test(r)) r.schedule.timeOfDay,
     })
       (
         timeOfDay: time,
         rows: [
           for (final r in rows)
-            if (_inSlot(r) && r.schedule.timeOfDay == time) r,
+            if (test(r) && r.schedule.timeOfDay == time) r,
         ],
       ),
   ];
 
-  static bool _inSlot(TimetableRow r) => r.state != ScheduleRowState.paused && r.state != ScheduleRowState.onlyToday;
+  /// Dòng nằm ở các nhóm theo giờ (không tạm dừng, không phải lịch chỉ hôm nay).
+  static bool _shown(TimetableRow r) => r.state != ScheduleRowState.paused && r.state != ScheduleRowState.onlyToday;
 
   /// Lịch chỉ có hôm nay (lịch một lần), theo giờ.
   late final List<TimetableRow> onlyToday = [
@@ -62,10 +79,10 @@ class Timetable {
   /// Lịch đang tạm dừng theo sản phẩm và ngày uống lại; uống lại sớm đứng trước.
   late final List<PausedGroup> paused = _paused();
 
-  /// Sản phẩm có lịch đang chạy: tạm dừng được.
+  /// Sản phẩm có lịch đang chạy: tạm dừng được (lịch có ngày kết thúc còn xa cũng tính).
   late final Set<int> runningProducts = {
     for (final r in rows)
-      if (isEditableRow(r)) r.schedule.productId,
+      if (r.state == ScheduleRowState.current) r.schedule.productId,
   };
 
   List<PausedGroup> _paused() {
@@ -97,10 +114,12 @@ class Timetable {
       if (r.schedule.timeOfDay == timeOfDay && isEditableRow(r)) r.schedule,
   ];
 
-  /// Lịch chưa có ngày kết thúc của [productIds], gồm cả lịch đang tạm dừng.
+  /// Lịch của [productIds] còn chạy tới ngày mai trở đi (chưa kết thúc hoặc kết thúc xa), gồm cả lịch đang tạm dừng.
   List<Schedule> openSchedules(Set<int> productIds) => [
     for (final r in rows)
-      if (r.schedule.validTo == null && productIds.contains(r.schedule.productId)) r.schedule,
+      if (productIds.contains(r.schedule.productId) &&
+          (r.schedule.validTo == null || r.schedule.validTo!.compareTo(nextDay(today)) > 0))
+        r.schedule,
   ];
 }
 
@@ -136,12 +155,12 @@ Timetable buildTimetable(Iterable<Schedule> schedules, String today) {
       (
         schedule: s,
         state: !startsLater(s)
-            ? (s.validTo == null
+            ? (s.validTo == null || s.validTo!.compareTo(nextDay(today)) > 0
                   ? ScheduleRowState.current
                   : (isOnlyToday(s, today) ? ScheduleRowState.onlyToday : ScheduleRowState.untilToday))
             : (s.validTo != null || following.contains(s.id) ? ScheduleRowState.fromTomorrow : ScheduleRowState.paused),
       ),
-  ]);
+  ], today);
 }
 
 int _byTimeProductId(Schedule a, Schedule b) {
@@ -151,10 +170,10 @@ int _byTimeProductId(Schedule a, Schedule b) {
   return c != 0 ? c : a.id.compareTo(b.id);
 }
 
-/// Lịch có hiệu lực trong [day] (khoảng `[validFrom, validTo)`).
+/// Lịch có hiệu lực trong [day] (khoảng `[validFrom, validTo)`) và trúng thứ của [day].
 List<Schedule> activeOn(Iterable<Schedule> schedules, String day) => [
   for (final s in schedules)
-    if (s.validFrom.compareTo(day) <= 0 && (s.validTo == null || s.validTo!.compareTo(day) > 0)) s,
+    if (s.runsOn(day)) s,
 ];
 
 /// Ngày bắt đầu của lịch mới ở giờ [timeOfDay]: hôm nay; sản phẩm còn lịch đã kết thúc nhưng đến hết hôm nay ở đúng giờ
@@ -163,7 +182,7 @@ String newScheduleStart(Iterable<Schedule> all, int productId, int timeOfDay, St
   final taken = activeOn(
     all,
     today,
-  ).any((s) => s.productId == productId && s.timeOfDay == timeOfDay && s.validTo != null);
+  ).any((s) => s.productId == productId && s.timeOfDay == timeOfDay && s.validTo == nextDay(today));
   return taken ? nextDay(today) : today;
 }
 
@@ -196,9 +215,10 @@ List<ScheduleEdit> slotEdits(
 /// đổi sang ngày uống lại mới.
 List<ScheduleEdit> pauseEdits(Iterable<Schedule> schedules, {required String resumeDay, required String today}) => [
   for (final s in schedules)
-    if (s.validTo == null && !(s.validFrom == resumeDay && s.validFrom.compareTo(today) > 0)) ...[
+    if ((s.validTo == null || s.validTo!.compareTo(resumeDay) > 0) &&
+        !(s.validFrom == resumeDay && s.validFrom.compareTo(today) > 0)) ...[
       StopSchedule(s),
-      StartSchedule(productId: s.productId, timeOfDay: s.timeOfDay, servings: s.servings, validFrom: resumeDay),
+      StartSchedule.like(s, validFrom: resumeDay),
     ],
 ];
 
@@ -206,12 +226,7 @@ List<ScheduleEdit> pauseEdits(Iterable<Schedule> schedules, {required String res
 List<ScheduleEdit> resumeEdits(List<Schedule> paused, Iterable<Schedule> all, String today) => [
   for (final s in paused) ...[
     StopSchedule(s),
-    StartSchedule(
-      productId: s.productId,
-      timeOfDay: s.timeOfDay,
-      servings: s.servings,
-      validFrom: newScheduleStart(all, s.productId, s.timeOfDay, today),
-    ),
+    StartSchedule.like(s, validFrom: newScheduleStart(all, s.productId, s.timeOfDay, today)),
   ],
 ];
 
@@ -234,11 +249,32 @@ Map<String, List<Schedule>> previewEdits(
 
   void close(Schedule s, String to) {
     final i = result.indexWhere((x) => x.id == s.id);
-    if (i >= 0) result[i] = Schedule(s.id, s.productId, s.timeOfDay, s.servings, s.validFrom, to);
+    if (i >= 0) result[i] = s.withValidTo(to);
   }
 
-  void open(int productId, int timeOfDay, double servings, String from) {
-    result.add(Schedule(draftId--, productId, timeOfDay, servings, from, null));
+  void open(
+    int productId,
+    int timeOfDay,
+    double servings,
+    String from, {
+    String? validTo,
+    int weekdays = allWeekdays,
+    bool anytime = false,
+    bool remind = true,
+  }) {
+    result.add(
+      Schedule(
+        draftId--,
+        productId,
+        timeOfDay,
+        servings,
+        from,
+        validTo,
+        weekdays: weekdays,
+        anytime: anytime,
+        remind: remind,
+      ),
+    );
     days.add(from);
   }
 
@@ -249,9 +285,36 @@ Map<String, List<Schedule>> previewEdits(
       case ReviseSchedule(:final schedule, :final timeOfDay, :final servings):
         final from = effective(schedule);
         close(schedule, from);
-        open(schedule.productId, timeOfDay, servings, from);
-      case StartSchedule(:final productId, :final timeOfDay, :final servings, :final validFrom):
-        open(productId, timeOfDay, servings, validFrom);
+        open(
+          schedule.productId,
+          timeOfDay,
+          servings,
+          from,
+          validTo: schedule.validTo,
+          weekdays: schedule.weekdays,
+          anytime: schedule.anytime,
+          remind: schedule.remind,
+        );
+      case StartSchedule(
+        :final productId,
+        :final timeOfDay,
+        :final servings,
+        :final validFrom,
+        :final validTo,
+        :final weekdays,
+        :final anytime,
+        :final remind,
+      ):
+        open(
+          productId,
+          timeOfDay,
+          servings,
+          validFrom,
+          validTo: validTo,
+          weekdays: weekdays,
+          anytime: anytime,
+          remind: remind,
+        );
     }
   }
   for (final s in result) {

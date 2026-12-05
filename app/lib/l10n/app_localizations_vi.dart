@@ -3484,4 +3484,129 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get remindersLowStockHint => 'Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm.';
+
+  @override
+  String get scheduleRepeat => 'Lặp lại';
+
+  @override
+  String get scheduleRepeatDaily => 'Mỗi ngày';
+
+  @override
+  String get scheduleRepeatWeekly => 'Theo thứ';
+
+  @override
+  String get weekdayShort1 => 'T2';
+
+  @override
+  String get weekdayShort2 => 'T3';
+
+  @override
+  String get weekdayShort3 => 'T4';
+
+  @override
+  String get weekdayShort4 => 'T5';
+
+  @override
+  String get weekdayShort5 => 'T6';
+
+  @override
+  String get weekdayShort6 => 'T7';
+
+  @override
+  String get weekdayShort7 => 'CN';
+
+  @override
+  String weekdaysNumbers(String days) {
+    return 'Thứ $days';
+  }
+
+  @override
+  String weekdaysNumbersSunday(String days) {
+    return 'Thứ $days, Chủ nhật';
+  }
+
+  @override
+  String get weekdaysSundayOnly => 'Chủ nhật';
+
+  @override
+  String get scheduleWeekdaysNone => 'Chọn ít nhất một thứ.';
+
+  @override
+  String get scheduleStart => 'Bắt đầu';
+
+  @override
+  String get scheduleEnd => 'Kết thúc';
+
+  @override
+  String get scheduleEndNone => 'Không có';
+
+  @override
+  String get scheduleStartToday => 'Hôm nay';
+
+  @override
+  String scheduleUntil(String date) {
+    return 'Đến hết $date';
+  }
+
+  @override
+  String get scheduleEndBeforeStart => 'Ngày kết thúc phải sau ngày bắt đầu.';
+
+  @override
+  String get scheduleAnytime => 'Không có giờ cố định';
+
+  @override
+  String get scheduleRemind => 'Nhắc nếu chưa uống';
+
+  @override
+  String get scheduleRemindTime => 'Giờ nhắc';
+
+  @override
+  String scheduleUlOnDays(String days) {
+    return 'Vào: $days';
+  }
+
+  @override
+  String get timetableWeekly => 'Theo thứ';
+
+  @override
+  String get timetableAnytime => 'Không giờ cố định';
+
+  @override
+  String get timetableAnytimeCard => 'Trong ngày';
+
+  @override
+  String timetableRemindAt(String time) {
+    return 'Nhắc lúc $time nếu chưa uống';
+  }
+
+  @override
+  String timetableWeeklyCard(String time, String days) {
+    return '$time · $days';
+  }
+
+  @override
+  String timetableAnytimeDays(String days) {
+    return 'Trong ngày · $days';
+  }
+
+  @override
+  String get todayDosesNoneToday => 'Hôm nay không có lần uống theo lịch.';
+
+  @override
+  String get todayAnytimeTitle => 'Lần uống trong ngày';
+
+  @override
+  String todayAnytimeBody(int count) {
+    return '$count sản phẩm chưa uống';
+  }
+
+  @override
+  String productScheduleKindLine(String days, String amount, String unit, String time) {
+    return '$days: $amount $unit lúc $time';
+  }
+
+  @override
+  String productScheduleAnytimeLine(String days, String amount, String unit) {
+    return '$days: $amount $unit, không giờ cố định';
+  }
 }
