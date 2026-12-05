@@ -130,6 +130,7 @@ flowchart LR
 ```
 
 - Nút `Xóa lịch này` **chỉ hiện khi đang sửa lịch cũ**, chạm vào mở hộp thoại xác nhận `"Kết thúc lịch uống lúc {giờ}?"` (`[ Hủy ]` / `[ Xóa lịch ]`) trước khi gọi `endSchedule`.
+- **Lưu ý, gợi ý theo lịch** (Đặt/Sửa lịch, Chi tiết sản phẩm, giống bảng chuông): mỗi quy tắc một thẻ, dưới câu là sản phẩm và giờ liên quan, vd. `Canxi Carbonat 600 + Sắt 18 lúc 07:15; Canxi Carbonat 600 + Sắt 18 lúc 19:00` (sửa 05/12/2026: trước đây mỗi giờ một thẻ nên lặp câu).
 - **Bảng cảnh báo lịch:** nếu chất vượt UL thuộc nhóm tính mọi nguồn (vd. canxi, sắt, kẽm...), hiện thêm câu `"Chưa tính thức ăn; thức ăn sẽ cộng thêm khi bạn ghi nhật ký."` (chất chỉ tính bổ sung như magie thì không hiện câu này). Nếu đang bật chế độ thận trọng, hiện dòng nhắc chế độ thận trọng ngay dưới tiêu đề.
 
 ### 3. Lần uống hôm nay (4 trạng thái tách riêng) & Sheet Xác nhận từ thông báo

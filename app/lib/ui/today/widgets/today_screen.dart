@@ -23,7 +23,6 @@ import '../../labels.dart';
 import '../../schedule/widgets/scheduled_dose_flow.dart';
 import '../view_models/today_view_model.dart';
 import 'tile_avatar.dart';
-import 'today_alerts_sheet.dart';
 import 'ul_source_text.dart';
 import '../../core/push_once.dart';
 
@@ -179,7 +178,10 @@ class _TodayScreenState extends State<TodayScreen> {
             CollapsibleScheduleNote(
               items: [
                 for (final g in vm.groupedScheduleNotices)
-                  ScheduleNoteItem(message: g.messageVi, detail: scheduleNoticeDetailText(l10n, vm, g)),
+                  ScheduleNoteItem(
+                    message: g.messageVi,
+                    detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(g), g.timesOfDay),
+                  ),
               ],
               onAcknowledge: () => vm.dismissScheduleNotices(activeNotices),
             ),

@@ -199,7 +199,10 @@ class ProductDetailScreen extends StatelessWidget {
           for (final n in vm.notices)
             Gutter(
               top: AppSpacing.sm,
-              child: SafetyNote(message: n),
+              child: ScheduleRuleNote(
+                message: n.messageVi,
+                detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(n), n.timesOfDay),
+              ),
             ),
           SectionHeader(l10n.productManage),
           ListTile(

@@ -293,6 +293,41 @@ void main() {
       expect([for (final o in g.occurrences) '${o.productIds.join('+')}@${o.timeOfDay}'], ['1+2@435', '2@1140']);
     });
 
+    testWidgets('màn Sản phẩm và Sửa lịch: mỗi quy tắc một thẻ, ghi sản phẩm và giờ liên quan', (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 2400));
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await state.saveDayTimesSettings(const DayTimesSettings(dayTimesConfirmed: true));
+      final ca = await _product(
+        state,
+        'Canxi Carbonat 600',
+        _ing('calcium', 'calcium_carbonate', 600, labelAmount: 1500),
+      );
+      final fe = await _product(state, 'Sắt 18', _ing('iron', 'unknown', 18));
+      for (final at in const [435, 1140]) {
+        await state.addSchedule(ca, at, 1, validFrom: dayKey(state.day));
+        await state.addSchedule(fe, at, 1, validFrom: dayKey(state.day));
+      }
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bổ sung').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Canxi Carbonat 600'));
+      await tester.pumpAndSettle();
+
+      const interaction = 'Canxi có thể làm giảm hấp thu sắt (chưa chắc chắn); có thể xếp hai loại vào giờ khác nhau.';
+      const detail = 'Canxi Carbonat 600 + Sắt 18 lúc 07:15; Canxi Carbonat 600 + Sắt 18 lúc 19:00';
+      expect(find.text(interaction), findsOneWidget);
+      expect(find.text(detail), findsOneWidget);
+
+      await tester.tap(find.text('Mỗi ngày 1 viên lúc 07:15'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sửa lịch'), findsOneWidget);
+      expect(find.text(interaction), findsOneWidget);
+      expect(find.text(detail), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets(
       'canxi và sắt 07:15: thẻ ghi tên sản phẩm; Đã hiểu thì ẩn thẻ, chuông còn không huy hiệu; đổi lịch thì hiện lại',
       (tester) async {

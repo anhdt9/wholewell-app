@@ -157,13 +157,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
     final settings = vm.dayTimes;
-    final relevant = vm.notices(_parsedServings ?? 1.0);
-    final notices = [
-      for (final n in relevant)
-        if (n.severity == 'notice') n.messageVi,
-      for (final n in relevant)
-        if (n.severity == 'suggestion') l10n.scheduleSuggestion(n.messageVi),
-    ];
+    final notices = vm.notices(_parsedServings ?? 1.0);
     final mealTimes = [
       if (settings.hasBreakfast) (settings.breakfast, l10n.meMealBreakfast(formatMinutesHhMm(settings.breakfast))),
       if (settings.hasLunch) (settings.lunch, l10n.meMealLunch(formatMinutesHhMm(settings.lunch))),
@@ -217,10 +211,13 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
               ),
             ),
           ),
-          for (final n in notices)
+          for (final (:notice, :suggestion) in notices)
             Gutter(
               top: AppSpacing.md,
-              child: SafetyNote(message: n),
+              child: ScheduleRuleNote(
+                message: suggestion ? l10n.scheduleSuggestion(notice.messageVi) : notice.messageVi,
+                detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(notice), notice.timesOfDay),
+              ),
             ),
           if (vm.isEdit)
             Padding(

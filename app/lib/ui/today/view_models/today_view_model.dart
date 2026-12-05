@@ -34,7 +34,7 @@ import '../../schedule/view_models/scheduled_dose_actions.dart';
 
 export '../../../domain/schedule_phase.dart';
 export '../../../domain/use_cases/daily_report_use_case.dart' show UlOtherKind, UlSourceSplit;
-export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice;
+export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
 export '../../schedule/view_models/scheduled_dose_actions.dart';
 
 /// Lượng nước mặc định của nút nhanh khi chưa ghi nước lần nào.
@@ -485,10 +485,7 @@ class TodayViewModel extends ChangeNotifier {
 
   /// Các lần liên quan của lưu ý [notice]: tên sản phẩm (null khi sản phẩm đã xóa) và giờ (đặc tả alerts-improve-1,
   /// mục C).
-  List<({List<String?> names, int timeOfDay})> noticeDetail(GroupedScheduleNotice notice) => [
-    for (final o in notice.occurrences)
-      (names: [for (final id in o.productIds) productOf(id)?.name], timeOfDay: o.timeOfDay),
-  ];
+  List<ScheduleNoticePart> noticeDetail(GroupedScheduleNotice notice) => notice.parts((id) => productOf(id)?.name);
 
   /// Câu "Bạn có biết" của ngày; null khi không hiện.
   ScheduleRule? tipRule({required bool hasUlWarnings}) => _safety.tipRule(

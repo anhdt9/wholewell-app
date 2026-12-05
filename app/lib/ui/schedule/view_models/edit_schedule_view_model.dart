@@ -16,6 +16,8 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 
+export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
+
 class EditScheduleViewModel extends ChangeNotifier {
   EditScheduleViewModel({
     required ScheduleRepository schedules,
@@ -113,15 +115,36 @@ class EditScheduleViewModel extends ChangeNotifier {
     ingredients: _catalog.value.ingredients,
   );
 
-  /// Lưu ý và gợi ý theo quy tắc lịch, chỉ những điều liên quan sản phẩm này.
-  List<ScheduleNotice> notices(double servings) => [
-    for (final n in _safety.notices(
-      schedules: preview(servings),
-      ingredients: _catalog.value.ingredients,
-      dayTimes: dayTimes,
-    ))
-      if (n.productIds.contains(product.id)) n,
-  ];
+  /// Lưu ý rồi gợi ý theo quy tắc lịch liên quan sản phẩm này, mỗi quy tắc một mục.
+  List<({GroupedScheduleNotice notice, bool suggestion})> notices(double servings) {
+    final relevant = [
+      for (final n in _safety.notices(
+        schedules: preview(servings),
+        ingredients: _catalog.value.ingredients,
+        dayTimes: dayTimes,
+      ))
+        if (n.productIds.contains(product.id)) n,
+    ];
+    return [
+      for (final (severity, suggestion) in const [('notice', false), ('suggestion', true)])
+        for (final g in ScheduleSafetyUseCase.group([
+          for (final n in relevant)
+            if (n.severity == severity) n,
+        ]))
+          (notice: g, suggestion: suggestion),
+    ];
+  }
+
+  /// Các lần liên quan của [notice] kèm tên sản phẩm.
+  List<ScheduleNoticePart> noticeDetail(GroupedScheduleNotice notice) => notice.parts(_productName);
+
+  String? _productName(int id) {
+    if (id == product.id) return product.name;
+    for (final s in _catalog.value.products) {
+      if (s.product.id == id) return s.product.name;
+    }
+    return null;
+  }
 
   Future<Result<void>> _save(double servings) {
     final today = dayKey(clock.now());

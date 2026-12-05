@@ -22,6 +22,7 @@ import 'confirm_ingredients_view_model.dart';
 import 'product_info_view_model.dart';
 
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
+export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
 
 class ProductDetailViewModel extends ChangeNotifier {
   ProductDetailViewModel({
@@ -98,15 +99,25 @@ class ProductDetailViewModel extends ChangeNotifier {
       if (s.productId == productId) s,
   ];
 
-  /// Lưu ý theo lịch hôm nay liên quan sản phẩm (không gồm gợi ý).
-  List<String> get notices => [
+  /// Lưu ý theo lịch hôm nay liên quan sản phẩm (không gồm gợi ý), mỗi quy tắc một mục.
+  List<GroupedScheduleNotice> get notices => ScheduleSafetyUseCase.group([
     for (final n in _safety.notices(
       schedules: _today.value.schedules,
       ingredients: _catalog.value.ingredients,
       dayTimes: _settings.value.dayTimes,
     ))
-      if (n.severity == 'notice' && n.productIds.contains(productId)) n.messageVi,
-  ];
+      if (n.severity == 'notice' && n.productIds.contains(productId)) n,
+  ]);
+
+  /// Các lần liên quan của [notice] kèm tên sản phẩm.
+  List<ScheduleNoticePart> noticeDetail(GroupedScheduleNotice notice) => notice.parts(_productName);
+
+  String? _productName(int id) {
+    for (final s in _catalog.value.products) {
+      if (s.product.id == id) return s.product.name;
+    }
+    return null;
+  }
 
   /// Đã xác nhận giờ trong ngày (trước lần đặt lịch đầu tiên phải xác nhận).
   bool get dayTimesConfirmed => _settings.value.dayTimes.dayTimesConfirmed;

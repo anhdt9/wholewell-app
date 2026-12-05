@@ -13,7 +13,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
-import '../../core/date_time_format.dart';
 import '../../core/nutrient_units.dart';
 import '../../core/text_measure.dart';
 import '../view_models/today_view_model.dart';
@@ -76,19 +75,6 @@ Future<void> showTodayAlertsSheet(BuildContext context, TodayViewModel vm) => sh
     ),
   ),
 );
-
-/// Chi tiết một lưu ý lịch: "{sp1} + {sp2} lúc {giờ}; …" (đặc tả alerts-improve-1, mục C).
-String scheduleNoticeDetailText(AppLocalizations l10n, TodayViewModel vm, GroupedScheduleNotice notice) {
-  final parts = vm.noticeDetail(notice);
-  if (parts.isEmpty) return notice.timesOfDay.map(formatMinutesHhMm).join(' · ');
-  return [
-    for (final o in parts)
-      l10n.scheduleNoticeOccurrence(
-        [for (final n in o.names) n ?? l10n.scheduleNoticeDeletedProduct].join(' + '),
-        formatMinutesHhMm(o.timeOfDay),
-      ),
-  ].join('; ');
-}
 
 /// Tiêu đề bảng và nút "Đánh dấu đã đọc" (chỉ khi còn mục chưa đọc). Không đủ chỗ trên một hàng (chữ lớn, màn hẹp) thì
 /// nút xuống dưới tiêu đề, căn phải.
@@ -227,12 +213,9 @@ class _AlertsContent extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           for (final (i, n) in notices.indexed) ...[
             if (i > 0) const SizedBox(height: AppSpacing.sm),
-            NoticeCard(
+            ScheduleRuleNote(
               message: n.messageVi,
-              children: [
-                const SizedBox(height: AppSpacing.xs),
-                Text(scheduleNoticeDetailText(l10n, vm, n), style: tabularNumberStyle(t.bodySmall)),
-              ],
+              detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(n), n.timesOfDay),
             ),
           ],
         ],
