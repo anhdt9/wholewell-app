@@ -52,6 +52,9 @@ Bấm vẫn mở bảng Ghi cho ngày đang xem; bảng không đổi.
 
 ### 4. Nhấn giữ mũi tên "Ngày sau" để về hôm nay
 
+> Thay ngày 05/12/2026 (chủ dự án duyệt): bỏ thao tác nhấn giữ; khi xem ngày khác hôm nay có nút » "Về hôm nay" ở ngoài cùng bên phải ([today-alerts-bell](today-alerts-bell.md)). Phần dưới và tiêu chí của mục 4 giữ làm lịch sử.
+
+
 Trong `_DaySwitcherPill`:
 - nhấn giữ khi đang xem ngày khác thì gọi `onSelectDay(hôm nay)` và rung (`HapticFeedback.mediumImpact`);
 - đang xem hôm nay thì nút đã tắt, nhấn giữ không làm gì;

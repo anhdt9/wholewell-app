@@ -35,11 +35,13 @@ abstract interface class ScheduleRepository {
   /// Thêm lịch uống có hiệu lực từ [validFrom].
   Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom});
 
-  /// Sửa lịch từ hôm nay (lịch cũ giữ cho các ngày trước).
-  Future<Result<void>> updateSchedule(int id, {int? timeOfDay, double? servings, required String today});
+  /// Sửa lịch từ hôm nay (lịch cũ giữ cho các ngày trước; hôm nay đã đánh dấu thì từ ngày mai). Trả dòng mới và ngày
+  /// bắt đầu áp dụng.
+  Future<Result<ScheduleChange>> updateSchedule(int id, {int? timeOfDay, double? servings, required String today});
 
-  /// Kết thúc lịch từ hôm nay (lịch sử đã uống giữ nguyên).
-  Future<Result<void>> endSchedule(int id, {required String today});
+  /// Kết thúc lịch từ hôm nay (lịch sử đã uống giữ nguyên; hôm nay đã đánh dấu thì từ ngày mai). Trả ngày lịch hết
+  /// hiệu lực.
+  Future<Result<String>> endSchedule(int id, {required String today});
 
   /// Bỏ qua một lần theo lịch (lần đã uống thì không bỏ qua được).
   Future<Result<void>> skipOccurrence(OccurrenceRef occurrence);
@@ -79,11 +81,11 @@ class CachedScheduleRepository implements ScheduleRepository {
       writeJournal(_db, (j) => j.addSchedule(productId, timeOfDay, servings, validFrom: validFrom));
 
   @override
-  Future<Result<void>> updateSchedule(int id, {int? timeOfDay, double? servings, required String today}) =>
+  Future<Result<ScheduleChange>> updateSchedule(int id, {int? timeOfDay, double? servings, required String today}) =>
       writeJournal(_db, (j) => j.updateSchedule(id, timeOfDay: timeOfDay, servings: servings, today: today));
 
   @override
-  Future<Result<void>> endSchedule(int id, {required String today}) =>
+  Future<Result<String>> endSchedule(int id, {required String today}) =>
       writeJournal(_db, (j) => j.endSchedule(id, today: today));
 
   @override

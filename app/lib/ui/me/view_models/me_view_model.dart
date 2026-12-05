@@ -1,7 +1,7 @@
 /// ViewModel của tab Tôi và màn Hiển thị (refactor-plan GĐ6, PR 6.1: mẫu ViewModel và `Command` đầu tiên).
 ///
-/// Đọc từ cache của `SettingsRepository`. Chỉ bắt đầu nghe khi màn gọi `activate` (tab Tôi được mở), để không
-/// thêm truy vấn lúc khởi động.
+/// Đọc từ cache của `SettingsRepository` và lịch hôm nay của `ScheduleRepository`. Chỉ bắt đầu nghe khi màn gọi
+/// `activate` (tab Tôi được mở), để không thêm truy vấn lúc khởi động.
 library;
 
 import 'dart:async';
@@ -13,23 +13,35 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/journal_day_repository.dart';
+import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
+import '../../../data/services/notification_service.dart';
 import '../../../domain/backup_status.dart';
+import '../../../domain/use_cases/late_reminder_use_case.dart';
 
 export '../../../domain/backup_status.dart' show BackupPlace, BackupStatus;
 
 class MeViewModel extends ChangeNotifier {
   /// [journalDay]: đếm ngày có nhật ký để biết có cần nhắc sao lưu (không có thì không nhắc).
-  MeViewModel({required SettingsRepository settings, JournalDayRepository? journalDay})
-    : _settings = settings,
-      _journalDay = journalDay {
+  MeViewModel({
+    required SettingsRepository settings,
+    required ScheduleRepository schedules,
+    required NotificationService notifications,
+    JournalDayRepository? journalDay,
+  }) : _settings = settings,
+       _schedules = schedules,
+       _lateReminder = LateReminderUseCase(notifications: notifications, settings: settings),
+       _journalDay = journalDay {
     setHideCalories = Command1<void, bool>(_settings.setHideCalories);
     setShowTipCard = Command1<void, bool>(_settings.setShowTipCard);
+    setShowUpcomingDose = Command1<void, bool>(_settings.setShowUpcomingDose);
     setVitaminDIu = Command1<void, bool>((iu) => _settings.setVitaminDUnit(iu: iu));
   }
 
   final SettingsRepository _settings;
+  final ScheduleRepository _schedules;
+  final LateReminderUseCase _lateReminder;
   CacheHandle<SettingsData>? _handle;
 
   /// Ẩn hay hiện số calo.
@@ -37,6 +49,9 @@ class MeViewModel extends ChangeNotifier {
 
   /// Hiện hay ẩn thẻ "Bạn có biết".
   late final Command1<void, bool> setShowTipCard;
+
+  /// Hiện hay ẩn thẻ lần uống khi chưa tới giờ (đặc tả next-dose-card).
+  late final Command1<void, bool> setShowUpcomingDose;
 
   /// Hiện vitamin D theo IU (true) hay mcg (false) (đặc tả ui-batch-3, mục C).
   late final Command1<void, bool> setVitaminDIu;
@@ -46,7 +61,37 @@ class MeViewModel extends ChangeNotifier {
     if (_handle != null) return;
     _handle = _settings.watch(notifyListeners);
     unawaited(_loadJournalDays());
+    unawaited(refreshReminderAccess());
   }
+
+  CacheHandle<ScheduleDay>? _today;
+  String? _todayKey;
+
+  /// Chưa đọc xong quyền thì coi là không trễ.
+  bool _deviceMayDelay = false;
+
+  /// Đọc lại quyền của máy và nghe lịch của hôm nay (mở tab, quay lại app, có thể đã sang ngày mới).
+  Future<void> refreshReminderAccess() async {
+    if (_disposed) return;
+    final day = dayKey(clock.now());
+    if (day != _todayKey) {
+      _today?.cancel();
+      _todayKey = day;
+      _today = _schedules.watchDay(day, notifyListeners);
+    }
+    final mayDelay = await _lateReminder.readDeviceMayDelay();
+    if (_disposed) return;
+    _deviceMayDelay = mayDelay;
+    notifyListeners();
+  }
+
+  /// Nhắc giờ đang bật mà thông báo có thể trễ (đặc tả exact-reminder-notice); "Để sau" ở Hôm nay không đổi giá trị
+  /// này.
+  bool get remindersMayBeLate => LateReminderUseCase.mayBeLate(
+    enabled: notificationsEnabled,
+    hasScheduleToday: _today?.value.schedules.isNotEmpty ?? false,
+    deviceMayDelay: _deviceMayDelay,
+  );
 
   final JournalDayRepository? _journalDay;
   int _journalDays = 0;
@@ -70,6 +115,7 @@ class MeViewModel extends ChangeNotifier {
   bool get notificationsEnabled => _data.notificationConsent != null;
   bool get hideCalories => _data.hideCalories ?? false;
   bool get showTipCard => _data.dayTimes.showTipCard;
+  bool get showUpcomingDose => _data.uiState[UiStateKeys.upcomingDoseCard] != '0';
 
   /// Mặc định IU; chỉ µg khi người dùng chọn.
   bool get vitaminDIu => _data.uiState[UiStateKeys.vitaminDUnit] != 'ug';
@@ -84,8 +130,10 @@ class MeViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _handle?.cancel();
+    _today?.cancel();
     setHideCalories.dispose();
     setShowTipCard.dispose();
+    setShowUpcomingDose.dispose();
     setVitaminDIu.dispose();
     super.dispose();
   }

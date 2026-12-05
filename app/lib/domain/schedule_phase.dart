@@ -1,4 +1,5 @@
-/// Pha của một lần uống theo lịch so với giờ hiện tại: còn sớm, trong khung ±2 giờ, quá giờ, đã uống, đã bỏ qua.
+/// Pha của một lần uống theo lịch so với giờ hiện tại: còn sớm, trong khung ±2 giờ, quá giờ, đã uống, đã bỏ qua. Thẻ
+/// lần uống kế tiếp ở Hôm nay dùng [classifyNextDosePhase], chỉ vào khung từ đúng giờ uống.
 library;
 
 import 'package:journal_db/models.dart';
@@ -14,29 +15,51 @@ ScheduleWindowPhase classifySchedulePhase({
   if (occurrence != null) {
     return occurrence.status == OccurrenceStatus.taken ? ScheduleWindowPhase.taken : ScheduleWindowPhase.skipped;
   }
-  final p = scheduleDay.split('-');
-  final schedAt = DateTime(
-    int.parse(p[0]),
-    int.parse(p[1]),
-    int.parse(p[2]),
-    schedule.timeOfDay ~/ 60,
-    schedule.timeOfDay % 60,
-  );
-  final diffMin = now.difference(schedAt).inMinutes;
+  final diffMin = now.difference(_scheduledAt(scheduleDay, schedule.timeOfDay)).inMinutes;
   if (diffMin < -120) return ScheduleWindowPhase.early;
   if (diffMin <= 120) return ScheduleWindowPhase.inWindow;
   return ScheduleWindowPhase.overdue;
 }
 
+/// Pha của thẻ lần uống kế tiếp ở Hôm nay (lần chưa đánh dấu): nút "Đã uống" chỉ hiện từ đúng giờ uống tới hết khung
+/// (+2 giờ), để đánh dấu lần đã uống mà quên ghi; trước giờ uống là "còn sớm" dù đã trong khung ±2 giờ (chủ dự án duyệt
+/// 05/12/2026). Màn Lần uống hôm nay giữ khung ±2 giờ.
+ScheduleWindowPhase classifyNextDosePhase({
+  required Schedule schedule,
+  required String scheduleDay,
+  required DateTime now,
+}) {
+  if (now.isBefore(_scheduledAt(scheduleDay, schedule.timeOfDay))) return ScheduleWindowPhase.early;
+  return classifySchedulePhase(schedule: schedule, scheduleDay: scheduleDay, now: now);
+}
+
+/// Thẻ lần uống kế tiếp ở Hôm nay chỉ mời "Uống sớm?" trong 1 giờ trước giờ uống (chủ dự án yêu cầu 05/12/2026);
+/// sớm hơn thì thẻ không có nút.
+bool offersTakeEarly({required Schedule schedule, required String scheduleDay, required DateTime now}) {
+  final at = _scheduledAt(scheduleDay, schedule.timeOfDay);
+  return now.isBefore(at) && !now.isBefore(at.subtract(const Duration(hours: 1)));
+}
+
+DateTime _scheduledAt(String day, int timeOfDay) {
+  final p = day.split('-');
+  return DateTime(int.parse(p[0]), int.parse(p[1]), int.parse(p[2]), timeOfDay ~/ 60, timeOfDay % 60);
+}
+
 /// Thời điểm gần nhất sau [now] mà pha của một trong các giờ [timesOfDay] (phút trong ngày, lịch của ngày [now]) đổi,
-/// hoặc nửa đêm kế tiếp (đổi ngày). Màn hẹn giờ làm mới tới mốc này để nút và trạng thái tự đổi (rà soát 03/12, L1).
+/// kể cả 1 giờ trước giờ uống và đúng giờ uống (nút ở thẻ Hôm nay đổi lúc đó), hoặc nửa đêm kế tiếp (đổi ngày). Màn
+/// hẹn giờ làm mới tới mốc này để nút và trạng thái tự đổi (rà soát 03/12, L1).
 DateTime nextSchedulePhaseChange(Iterable<int> timesOfDay, DateTime now) {
   var next = DateTime(now.year, now.month, now.day + 1);
   for (final t in timesOfDay) {
     final at = DateTime(now.year, now.month, now.day, t ~/ 60, t % 60);
     // Trong khung khi số phút lệch (làm tròn về 0) trong [-120, 120]: vào khung ngay sau at − 121 phút, quá giờ từ
     // at + 121 phút.
-    for (final b in [at.subtract(const Duration(minutes: 121, seconds: -1)), at.add(const Duration(minutes: 121))]) {
+    for (final b in [
+      at.subtract(const Duration(minutes: 121, seconds: -1)),
+      at.subtract(const Duration(hours: 1)),
+      at,
+      at.add(const Duration(minutes: 121)),
+    ]) {
       if (b.isAfter(now) && b.isBefore(next)) next = b;
     }
   }

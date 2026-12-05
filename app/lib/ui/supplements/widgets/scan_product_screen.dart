@@ -243,21 +243,25 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     final status = notFound ? null : _statusText(l10n);
     if (code == null && status == null && !busy) return null;
     final lines = [if (code != null) l10n.scanNotInLibraryCode(code), if (notFound) l10n.scanNotInLibraryHint, ?status];
+    // Thẻ lỗi (đỏ): nút viền, vì nút chữ trên nền tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
+    Widget action(String label, VoidCallback? onPressed) => _statusIsError
+        ? OutlinedButton(onPressed: onPressed, child: Text(label))
+        : TextButton(onPressed: onPressed, child: Text(label));
     return NoticeCard(
       tone: _statusIsError ? NoticeTone.error : NoticeTone.info,
       message: lines.firstOrNull,
       actions: [
-        if (vm.cameraDenied) TextButton(onPressed: vm.openAppSettings, child: Text(l10n.openSettingsAction)),
+        if (vm.cameraDenied) action(l10n.openSettingsAction, vm.openAppSettings),
         // Mã không có trong dữ liệu: quét lại ngay mã khác (đặc tả ui-batch-3, mục A).
         if (code != null && vm.imagePaths.isEmpty)
-          TextButton(
-            onPressed: busy
+          action(
+            l10n.scanRescan,
+            busy
                 ? null
                 : () async {
                     vm.rescan();
                     if (vm.hasScanButton) await _handleLookup(await vm.scanOnce());
                   },
-            child: Text(l10n.scanRescan),
           ),
       ],
       children: [

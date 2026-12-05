@@ -63,6 +63,8 @@ Các bảng trong `schemaV1` (`products`, `ingredients`, `boxes`, `dose_entries`
 - `OcrEngine`: tách rõ 2 đường lấy ảnh + bước nhận dạng chữ để khi người dùng từ chối quyền Camera vẫn chọn ảnh từ thư viện hoặc nhập tay được:
   - `captureLabelImage()` (Document Scanner on-device làm phẳng nhãn, fallback Camera), `pickLabelImageFromGallery()`, `recognizeLabelFromImages(...)` (ML Kit Text Recognition v2 on-device), và `extractLabelJsonWithOnDeviceAi(...)` (Gemini Nano on-device qua Android AICore khi thiết bị hỗ trợ; fallback tự động về `SupplementLabelParser` → nhập tay; không gửi ảnh ra ngoài).
 - Bộ phân tích nhãn thuần Dart (`SupplementLabelParser`): tách chuỗi OCR thô thành các dòng tiềm năng `{rawLine, nutrientId?, form?, amount?, unit?, isCompound}` để người dùng rà soát, chỉnh sửa và xác nhận từng dòng.
+  - Từ 05/12/2026 (sửa lỗi, chủ dự án duyệt): nhận thêm mangan, molypden, crom, bo, vanadi, niken, florua, clorua (trước đó thành tên tự do nên không được kiểm giới hạn an toàn). Chất đứng trước ngoặc là chất của dòng, "Chất (dạng nguồn)" theo 21 CFR 101.36(d).
+  - Bo, vanadi: dòng có chữ tên hợp chất (citrat, sulfat, vanadyl, chelat, borat…) mà không ghi "as/from" hay "nguyên tố" là "chưa rõ dạng": vẫn tính cả con số trên nhãn, đánh dấu chưa chắc; người dùng đổi được thành "Nguyên tố" ở màn sửa (chủ dự án duyệt 05/12/2026).
 - `BarcodeScanner`: `Future<String?> scanBarcode()`.
 - Kiểm thử sớm: chạy thử nghiệm `google_mlkit_text_recognition` + `mobile_scanner` trên Galaxy S24 Ultra với 5–10 ảnh nhãn thật trước khi chốt parser.
 

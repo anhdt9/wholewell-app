@@ -85,7 +85,8 @@ class PrivacyScreen extends StatelessWidget {
               style: tabularNumberStyle(null),
             ),
           ),
-          DestructiveButton(
+          DestructiveTile(
+            icon: Symbols.remove_moderator,
             label: l10n.privacyWithdraw,
             onPressed: busy
                 ? null

@@ -51,7 +51,7 @@ Không làm trong đợt này:
 ### Mục 1. Bố cục màn Ghi nước (`app/lib/ui/log/widgets/water_log_screen.dart`)
 
 - **Nút Lưu ghim ở đáy màn** (`bottomNavigationBar` + `SafeArea`), cao 48 dp, như màn chọn khẩu phần. Khi bàn phím mở, nút nằm ngay trên bàn phím; thân màn cuộn được.
-- **Ba lượng chọn nhanh 150/250/500 ml** thành một hàng ba ô rộng bằng nhau, phủ hết chiều ngang, thẳng lề với ô "Số khác". Hàng này cho phép không chọn ô nào (khi gõ số khác). Ở cỡ chữ lớn, chữ trong ô không bị cắt.
+- **Ba lượng chọn nhanh 150/250/500 ml** thành một hàng ba ô rộng bằng nhau, phủ hết chiều ngang, thẳng lề với ô "Số khác". Hàng này cho phép không chọn ô nào (khi gõ số khác). Ở cỡ chữ lớn, chữ trong ô không bị cắt. (Từ 05/12/2026: ba mức 100/150/200 ml, chủ dự án yêu cầu.)
 - **Thứ bậc chữ:**
   - "Đang ghi cho {ngày}" (chỉ khi ghi cho ngày khác hôm nay) thành một dòng thông tin có icon lịch, chữ thường màu `onSurfaceVariant`, thay cho chữ đậm;
   - nhãn "Chọn nhanh" và "Số khác" cùng một kiểu chữ.

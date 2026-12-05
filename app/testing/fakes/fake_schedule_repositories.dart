@@ -84,29 +84,45 @@ class FakeScheduleRepository implements ScheduleRepository {
 
   @override
   Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) async =>
-      _write('add:$productId:$timeOfDay:$servings:$validFrom');
+      _write('add:$productId:$timeOfDay:$servings:$validFrom', null);
 
   @override
-  Future<Result<void>> updateSchedule(int id, {int? timeOfDay, double? servings, required String today}) async =>
-      _write('update:$id:$timeOfDay:$servings:$today');
+  Future<Result<ScheduleChange>> updateSchedule(
+    int id, {
+    int? timeOfDay,
+    double? servings,
+    required String today,
+  }) async => _write('update:$id:$timeOfDay:$servings:$today', ScheduleChange(1000 + id, _effectiveDay(id, today)));
 
   @override
-  Future<Result<void>> endSchedule(int id, {required String today}) async => _write('end:$id:$today');
+  Future<Result<String>> endSchedule(int id, {required String today}) async =>
+      _write('end:$id:$today', _effectiveDay(id, today));
 
   @override
-  Future<Result<void>> skipOccurrence(OccurrenceRef o) async => _write('skip:${o.scheduleId}:${o.day}');
+  Future<Result<void>> skipOccurrence(OccurrenceRef o) async => _write('skip:${o.scheduleId}:${o.day}', null);
 
   @override
-  Future<Result<void>> clearOccurrence(OccurrenceRef o) async => _write('clear:${o.scheduleId}:${o.day}');
+  Future<Result<void>> clearOccurrence(OccurrenceRef o) async => _write('clear:${o.scheduleId}:${o.day}', null);
 
-  Result<void> _write(String call) {
+  /// Ngày thay đổi lịch [id] có hiệu lực, như CSDL: hôm nay đã đánh dấu thì ngày mai; lịch chưa bắt đầu thì không sớm
+  /// hơn ngày bắt đầu.
+  String _effectiveDay(int id, String today) {
+    final marked = _byDay[today]?.occurrences.any((o) => o.scheduleId == id) ?? false;
+    var day = marked ? nextDay(today) : today;
+    for (final s in [...?_byDay[today]?.schedules, ...?_fromByDay[today]]) {
+      if (s.id == id && s.validFrom.compareTo(day) > 0) day = s.validFrom;
+    }
+    return day;
+  }
+
+  Result<T> _write<T>(String call, T value) {
     final e = nextWriteError;
     if (e != null) {
       nextWriteError = null;
       return Result.error(e);
     }
     calls.add(call);
-    return const Result.ok(null);
+    return Result.ok(value);
   }
 
   @override
@@ -236,6 +252,7 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
     required List<({Schedule schedule, String day})> items,
     required DateTime at,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+    bool feedbackShown = true,
   }) async {
     final hhmm = '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
     calls.add('takeAll:${[for (final it in items) it.schedule.id].join(',')}:$hhmm:${expiredBoxes.name}');

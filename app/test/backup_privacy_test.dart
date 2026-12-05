@@ -383,7 +383,7 @@ void main() {
       expect(files.lastStreamEventSizes.length, chunks.length);
 
       // Rút đồng ý -> xác nhận -> xóa CSDL, hủy thông báo, về màn Chào mừng.
-      await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
+      await tester.tap(find.widgetWithText(ListTile, 'Rút đồng ý'));
       await tester.pumpAndSettle();
       expect(
         find.text('Rút đồng ý sẽ xóa mọi dữ liệu trên máy này. Nếu có bản sao lưu, bạn có thể khôi phục sau.'),
@@ -642,7 +642,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Kiểm tra hộp thoại Rút đồng ý: ô Xóa cả bản Drive ĐÁNH SẴN.
-        await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
+        await tester.tap(find.widgetWithText(ListTile, 'Rút đồng ý'));
         await tester.pumpAndSettle();
         expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
         expect(find.text('Tệp sao lưu bạn đã xuất ra ngoài thì app không xóa được.'), findsOneWidget);

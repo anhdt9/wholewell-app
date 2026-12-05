@@ -149,6 +149,7 @@ void main() {
         supplements: FakeSupplementRepository(),
         doses: FakeSupplementDoseRepository(),
         backup: FakeBackupRepository(),
+        notifications: FakeNotificationService(),
         pack: testPack,
       );
       addTearDown(vm.dispose);
@@ -205,7 +206,12 @@ void main() {
     ) async {
       final at = DateTime(2026, 12, 1, 8, 30);
       final settings = FakeSettingsRepository(SettingsData(uiState: {UiStateKeys.lastDriveBackupAt: _ms(at)}));
-      final vm = MeViewModel(settings: settings, journalDay: FakeJournalDayRepository()..entryDays = 3);
+      final vm = MeViewModel(
+        settings: settings,
+        schedules: FakeScheduleRepository(),
+        notifications: FakeNotificationService(),
+        journalDay: FakeJournalDayRepository()..entryDays = 3,
+      );
       addTearDown(vm.dispose);
       await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: vm)));
       expect(find.textContaining('· Google Drive'), findsOneWidget);

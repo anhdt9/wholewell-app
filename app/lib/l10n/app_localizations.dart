@@ -223,6 +223,30 @@ abstract class AppLocalizations {
   /// **'Sao lưu'**
   String get backupRemindAction;
 
+  /// Thẻ ở Hôm nay khi máy chưa cho đặt báo thức chính xác: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc giờ có thể trễ'**
+  String get todayLateReminderTitle;
+
+  /// Thẻ Nhắc giờ có thể trễ: nội dung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ.'**
+  String get todayLateReminderBody;
+
+  /// Thẻ Nhắc giờ có thể trễ: nút ẩn hẳn thẻ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get todayLateReminderLater;
+
+  /// Thông báo ngắn sau khi bấm Để sau ở thẻ Nhắc giờ có thể trễ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ẩn. Cần thì vào Tôi, mục Nhắc giờ.'**
+  String get todayLateReminderHidden;
+
   /// Tab Tôi: chưa sao lưu lần nào (cả tệp và Google Drive).
   ///
   /// In vi, this message translates to:
@@ -355,6 +379,12 @@ abstract class AppLocalizations {
   /// **'Chưa bật'**
   String get meRemindersOff;
 
+  /// Tab Tôi: nhắc giờ đã bật nhưng máy chưa cho nhắc đúng giờ, hôm nay có lịch uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật · có thể trễ'**
+  String get meRemindersMayBeLate;
+
   /// Tab Tôi: mục và tiêu đề màn Hiển thị.
   ///
   /// In vi, this message translates to:
@@ -415,10 +445,16 @@ abstract class AppLocalizations {
   /// **'App vẫn tính, chỉ không hiện con số.'**
   String get displayHideCaloriesHint;
 
+  /// Màn Hiển thị: tiêu đề nhóm công tắc các thẻ gợi ý ở Hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẻ ở màn Hôm nay'**
+  String get displayTodayCardsHeader;
+
   /// Màn Hiển thị: công tắc thẻ Bạn có biết.
   ///
   /// In vi, this message translates to:
-  /// **'Hiện thẻ \"Bạn có biết\"'**
+  /// **'Bạn có biết'**
   String get displayShowTipCard;
 
   /// Màn Hiển thị: giải thích công tắc thẻ Bạn có biết.
@@ -426,6 +462,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.'**
   String get displayShowTipCardHint;
+
+  /// Màn Hiển thị: công tắc thẻ lần uống khi chưa tới giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần uống sắp tới'**
+  String get displayShowUpcomingDose;
+
+  /// Màn Hiển thị: giải thích công tắc thẻ lần uống sắp tới.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện thẻ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.'**
+  String get displayShowUpcomingDoseHint;
 
   /// Nút hủy chung.
   ///
@@ -1975,6 +2023,18 @@ abstract class AppLocalizations {
   /// **'Xóa lịch này'**
   String get scheduleDelete;
 
+  /// Sửa lịch đã đánh dấu hôm nay: báo sau khi lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch mới áp dụng từ ngày mai.'**
+  String get scheduleSavedFromTomorrow;
+
+  /// Xóa lịch đã đánh dấu hôm nay: báo sau khi xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch kết thúc từ ngày mai.'**
+  String get scheduleEndsFromTomorrow;
+
   /// Lần uống hôm nay: tiêu đề.
   ///
   /// In vi, this message translates to:
@@ -2370,6 +2430,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thêm lịch'**
   String get productAddSchedule;
+
+  /// Chi tiết sản phẩm: lịch đã kết thúc nhưng còn hiệu lực hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn đến hết hôm nay'**
+  String get productScheduleUntilToday;
+
+  /// Chi tiết sản phẩm: lịch bắt đầu từ ngày mai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ngày mai'**
+  String get productScheduleFromTomorrow;
 
   /// Chi tiết sản phẩm: nút ghi lần uống.
   ///
@@ -3370,7 +3442,7 @@ abstract class AppLocalizations {
   /// Nhắc giờ: ví dụ dưới công tắc hiện tên sản phẩm.
   ///
   /// In vi, this message translates to:
-  /// **'Ví dụ: \"Đến giờ uống: Vitamin C 500 mg\"'**
+  /// **'Ví dụ: \"Vitamin C 500 mg\" dưới tiêu đề \"Đến giờ uống\".'**
   String get remindersShowDetailsExample;
 
   /// Nhắc giờ: cảnh báo khi bật hiện tên sản phẩm.
@@ -3385,11 +3457,17 @@ abstract class AppLocalizations {
   /// **'Chưa có quyền gửi thông báo trên máy này.'**
   String get remindersNoPermission;
 
-  /// Nhắc giờ: không có báo thức chính xác.
+  /// Nhắc giờ: chưa được đặt báo thức chính xác.
   ///
   /// In vi, this message translates to:
-  /// **'Thông báo có thể đến lệch vài phút theo chế độ tiết kiệm pin.'**
+  /// **'Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ, có khi tới lúc mở app mới hiện.'**
   String get remindersInexact;
+
+  /// Màn Nhắc giờ và thẻ Nhắc giờ có thể trễ: nút mở cài đặt cho phép báo thức chính xác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép nhắc đúng giờ'**
+  String get remindersAllowExact;
 
   /// Quyền riêng tư: nhóm đồng ý.
   ///
@@ -3600,6 +3678,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa đủ dữ liệu để đặt mức khuyến nghị chính thức; đây là mức ước tính.'**
   String get nutrientEstimateNote;
+
+  /// Chi tiết chất (bo, vanadi): trong ngày có dòng chỉ ghi tên hợp chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có thành phần chỉ ghi tên hợp chất: app tính cả con số trên nhãn, lượng nguyên tố thật có thể thấp hơn.'**
+  String get nutrientCompoundNameNote;
 
   /// Chi tiết chất: lượng từ thực phẩm.
   ///
@@ -3883,10 +3967,10 @@ abstract class AppLocalizations {
   /// **'{min}–{max} tuổi'**
   String nutrientAgeRange(int min, int max);
 
-  /// Chi tiết chất: nút mở Nguồn số liệu.
+  /// Chi tiết chất: dòng mở Nguồn số liệu.
   ///
   /// In vi, this message translates to:
-  /// **'Nguồn số liệu ›'**
+  /// **'Nguồn số liệu'**
   String get nutrientSourcesLink;
 
   /// Màn chính: tab và tiêu đề Hôm nay.
@@ -3931,11 +4015,11 @@ abstract class AppLocalizations {
   /// **'Ngày sau'**
   String get homeNextDay;
 
-  /// Nút đổi ngày: gợi ý trợ năng khi nhấn giữ mũi tên Ngày sau.
+  /// Nút đổi ngày: nút » ở ngoài cùng bên phải khi đang xem ngày khác hôm nay.
   ///
   /// In vi, this message translates to:
-  /// **'Về ngày hôm nay'**
-  String get homeNextDayLongPressHint;
+  /// **'Về hôm nay'**
+  String get homeBackToToday;
 
   /// Màn chính: nút nổi khi đang xem ngày khác hôm nay, mở bảng Ghi cho ngày đó.
   ///
@@ -4057,6 +4141,18 @@ abstract class AppLocalizations {
   /// **'Đánh dấu'**
   String get todayMark;
 
+  /// Hôm nay, thẻ lần uống khi chưa tới giờ: nút ✕.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn tới giờ uống'**
+  String get todayHideDoseTooltip;
+
+  /// Hôm nay: thông báo ngắn sau khi bấm ✕ trên thẻ lần uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ẩn thẻ tới {time}'**
+  String todayDoseHidden(String time);
+
   /// Hôm nay: dòng nhắc tự tăng tuổi.
   ///
   /// In vi, this message translates to:
@@ -4129,11 +4225,11 @@ abstract class AppLocalizations {
   /// **'Lưu ý lịch hôm nay ({count})'**
   String todayAlertsNoticeSection(int count);
 
-  /// Nhãn trợ năng của chuông.
+  /// Nhãn trợ năng của chuông: mọi chất vượt và lưu ý đang có, cả đã đọc; unread là số trên huy hiệu.
   ///
   /// In vi, this message translates to:
-  /// **'Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch'**
-  String todayAlertsBellSemantics(int ul, int notices);
+  /// **'Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch, {unread, plural, =0{đã đọc hết} other{{unread} mục chưa đọc}}'**
+  String todayAlertsBellSemantics(int ul, int notices, int unread);
 
   /// Hôm nay: thẻ nước.
   ///
@@ -4570,7 +4666,7 @@ abstract class AppLocalizations {
   /// Bảng cảnh báo sau khi ghi: tiêu đề (average là todayUlAverage hoặc rỗng).
   ///
   /// In vi, this message translates to:
-  /// **'⚠ {name} vượt giới hạn an toàn{average}'**
+  /// **'{name} vượt giới hạn an toàn{average}'**
   String feedbackUlTitle(String name, String average);
 
   /// Bảng cảnh báo sau khi ghi: số liệu.
@@ -4582,7 +4678,7 @@ abstract class AppLocalizations {
   /// Bảng cảnh báo sau khi ghi: kho đã hết.
   ///
   /// In vi, this message translates to:
-  /// **'Kho đã hết · Thêm hộp'**
+  /// **'Kho đã hết'**
   String get feedbackStockOut;
 
   /// Bảng cảnh báo sau khi ghi: hoàn tác.
@@ -4962,6 +5058,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Giới hạn {ul} {unit} · '**
   String todayUlLimitPart(String ul, String unit);
+
+  /// Bảng cảnh báo: phần vượt giới hạn của một chất, dòng riêng (đỏ).
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt {excess} {unit} ({pct}%)'**
+  String todayUlSheetExcess(String excess, String unit, int pct);
+
+  /// Bảng cảnh báo: giới hạn an toàn của chất, dòng riêng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới hạn {ul} {unit}'**
+  String todayUlSheetLimit(String ul, String unit);
 
   /// Thẻ vượt giới hạn: phần vượt của dòng phụ (đỏ).
   ///

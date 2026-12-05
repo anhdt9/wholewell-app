@@ -26,8 +26,8 @@ import '../../core/push_once.dart';
 const _rowTop = 14.0;
 const _rowPadding = EdgeInsetsDirectional.only(start: AppSpacing.md, end: AppSpacing.xl);
 
-/// Cỡ dấu trạng thái, cũng là bề rộng tối thiểu của cột giờ.
-const _dotSize = 28.0;
+/// Cỡ dấu trạng thái (bằng cao một dòng phụ), cũng là bề rộng tối thiểu của cột giờ.
+const _dotSize = 20.0;
 
 class TodayDosesScreen extends StatefulWidget {
   const TodayDosesScreen({super.key, required this.viewModel});
@@ -157,14 +157,14 @@ class _TimeSlot extends StatelessWidget {
                         child: _Connector(),
                       ),
               ),
-              // Giờ canh giữa dòng tên đầu tiên.
+              // Giờ canh giữa dòng tên đầu tiên; dấu ngay dưới, ngang dòng phụ. Cụm hai thứ vừa đúng hai dòng chữ nên
+              // nằm giữa dòng danh sách (chủ dự án yêu cầu 04/12/2026).
               ConstrainedBox(
                 constraints: BoxConstraints(minHeight: scaler.scale(nameStyle.fontSize!) * nameStyle.height!),
                 child: Center(
                   child: Semantics(header: true, child: Text(formatMinutesHhMm(time), style: timeStyle)),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xs),
               // Chỉ để nhìn: trạng thái từng lần đã có chữ hoặc nút ở dòng.
               ExcludeSemantics(child: _SlotDot(status)),
               if (!isLast)
@@ -214,7 +214,7 @@ class _SlotDot extends StatelessWidget {
         color: fill,
         border: fill == null ? Border.all(color: cs.outline, width: 2) : null,
       ),
-      child: icon == null ? null : Icon(icon, size: 18, color: ink),
+      child: icon == null ? null : Icon(icon, size: 14, color: ink),
     );
   }
 }
@@ -323,17 +323,20 @@ class _DoseTileState extends State<_DoseTile> {
       builder: (context, _) {
         final takeRunning = _busy && _vm.actions.take.running;
         final markRunning = _busy && (_vm.skip.running || _vm.clearSkip.running);
-        final skip = TextButton(
+        // Nút chữ cạnh nội dung có biểu tượng đầu nút (ui-dong-bo, "Nhận ra chỗ bấm được").
+        final skip = TextButton.icon(
           onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.skip)),
-          child: BusyLabel(l10n.doseSkip, busy: markRunning),
+          icon: const Icon(Symbols.skip_next),
+          label: BusyLabel(l10n.doseSkip, busy: markRunning),
         );
         final (String? status, List<Widget> actions) = switch (widget.phase) {
           ScheduleWindowPhase.skipped => (
             l10n.doseSkipped,
             [
-              TextButton(
+              TextButton.icon(
                 onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.clearSkip)),
-                child: BusyLabel(l10n.doseUnskip, busy: markRunning),
+                icon: const Icon(Symbols.undo),
+                label: BusyLabel(l10n.doseUnskip, busy: markRunning),
               ),
             ],
           ),
@@ -365,9 +368,10 @@ class _DoseTileState extends State<_DoseTile> {
           ScheduleWindowPhase.early || ScheduleWindowPhase.taken => (
             null,
             [
-              TextButton(
+              TextButton.icon(
                 onPressed: _busy ? null : () => _runGuarded(_takeEarly),
-                child: BusyLabel(l10n.doseEarly, busy: takeRunning),
+                icon: const Icon(Symbols.schedule),
+                label: BusyLabel(l10n.doseEarly, busy: takeRunning),
               ),
               skip,
             ],

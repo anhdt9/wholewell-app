@@ -694,6 +694,96 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - [Đặc tả](specs/audit-ux-2026-12-04.md) chủ dự án duyệt 04/12/2026 (theo cả ba đề xuất).
     - [Thiết kế UX](design/audit-ux-2026-12-04.md): nháp, chờ duyệt. Chưa code.
 
+102. **Chỉnh giao diện theo góp ý trên máy, sửa màn Ghi nước mở chậm** (04/12/2026; nhánh `fix/can-doi-giao-dien-0412`, [PR #142](https://github.com/anhdt9/wholewell-app/pull/142) **đã gộp**; sửa nhỏ sau khi xem trên máy, không cần đặc tả; mục 101 ở nhánh `feat/audit-ux-3-16-17`, chưa gộp):
+    - **Ghi nước mở chậm:** cùng nguyên nhân với Giờ trong ngày: lượng lần trước đọc muộn nên khung đầu trống, mà hiệu ứng chuyển màn Material 3 chụp khung đó. Nay Hôm nay đọc sẵn (`JournalDayRepository.watchLastWaterMl`), màn có ô nhập ngay khung đầu. Rà các màn khác bằng test tạm: Chi tiết sản phẩm và Quản lý hộp còn vòng tải ở khung đầu, **chưa sửa**.
+    - **Lần uống hôm nay:** dấu trạng thái 20 dp (trước 28); cụm giờ và dấu cao bằng hai dòng chữ nên nằm giữa dòng.
+    - **Bảng Cảnh báo hôm nay:** mỗi chất vượt là một dòng danh sách trên thẻ cảnh báo, biểu tượng tròn và mũi tên canh giữa, phần vượt có dòng riêng màu đỏ, câu về món ăn thẳng lề chữ (lệch do mũi tên nằm trong hàng canh theo chân chữ). Tiêu đề bảng không còn bị nút "Đánh dấu đã đọc" ép thành hai dòng: không đủ chỗ thì nút xuống dưới.
+    - **Thẻ lần uống kế tiếp:** ngoài khung giờ còn một dòng, nút "Uống sớm?" hay "Đánh dấu" ở đuôi (cao 72 dp thay cho 136 dp); chữ không vừa cạnh nút thì nút xuống dưới. Nút vẫn mở "Lần uống hôm nay" như trước.
+    - Test: app 633 đạt, 7 bỏ qua trên máy dev; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
+
+103. **Thông báo nhắc giờ không hiện khi đã đóng app** (chủ dự án báo 04/12/2026; nhánh `fix/nhac-gio-dung-gio`; sửa lỗi, thêm một nút):
+    - Nguyên nhân: Android 14 trở lên mặc định không cấp "Báo thức và lời nhắc" cho app mới, app không hề xin nên đặt báo thức gần đúng và hệ thống được hoãn. Đo trên máy ảo Android 15 (dữ liệu giả, chưa tính tiết kiệm pin): lịch cách 13 phút được hoãn tới 10 phút, lịch ngày hôm sau tới 1 giờ; báo thức 21:00 khi app đã tắt tới 21:10:13 mới đánh thức app. Android 11 không có quyền này nên đúng giờ.
+    - Sửa: màn Nhắc giờ có thẻ cảnh báo và nút "Cho phép nhắc đúng giờ" mở màn cài đặt của app; lần đầu bật (từ Đặt lịch) thì ở lại xin luôn, có "Để sau"; được cấp thì phần Android nhận `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` và đặt lại chuông đúng giờ ngay. Không dùng `USE_EXACT_ALARM` (chỉ dành cho app báo thức, app lịch).
+    - Kiểm trên máy ảo Android 15 sau sửa: cấp quyền (bằng `appops`) thì chuông được đặt lại đúng giờ (`window=0`); app đã tắt, chuông 21:14 đánh thức app lúc 21:14:00. Chưa nhìn thông báo hiện lên vì không cấp quyền thông báo trên máy ảo.
+    - Test: app 630 đạt, 7 bỏ qua trên máy dev; test Kotlin của app đạt; `flutter analyze` sạch.
+    - S24: đã có trong bản cài của mục 104.
+
+104. **"Đã uống" trên thông báo ghi ngay, không mở app** (chủ dự án yêu cầu 04/12/2026; nhánh `feat/da-uong-tu-thong-bao`): [đặc tả](specs/notification-log-dose.md) đã duyệt 04/12/2026 (cả 4 đề xuất); [thiết kế UX](design/notification-log-dose.md) đã duyệt 04/12/2026 (gồm bỏ chữ "WholeWell" lặp trên thông báo). Xây trên nhánh của PR #143 vì cùng sửa phần nhắc giờ; gộp #143 trước.
+    - Android 12 trở lên: nút phát tới `ReminderReceiver` và đòi mở khóa máy; app đang chạy thì app ghi, app đã đóng thì engine Flutter không giao diện chạy `reminderLogMain` ([ADR 0016](adr/0016-ghi-nen-tu-thong-bao.md)). Quá 8 giây, lỗi hoặc có sản phẩm chỉ còn hộp hết hạn: không ghi, thay bằng thông báo mời mở app. Android 9 tới 11 giữ cách mở app.
+    - Thông báo mang ngày của lần nhắc. Sửa lỗi có sẵn: bấm "Đã uống" sau nửa đêm thì bảng "Đến giờ uống" ghi vào lần của tối nay thay vì tối qua (test tạm xác nhận trước khi sửa).
+    - Test: app 650 đạt, 7 bỏ qua trên máy dev; test Kotlin của app 18 đạt; `flutter analyze` sạch.
+    - Thử trên máy ảo Android 15 tạm (dữ liệu giả; không cấp quyền thông báo nên phát lệnh của nút bằng `run-as` trên bản profile): app đã đóng hẳn thì ghi cả 2 loại cùng giờ đúng lúc phát lệnh, app không mở; phát lại không ghi đôi; sản phẩm chỉ còn hộp hết hạn không ghi, mở theo đường chạm thông báo "Chưa ghi" thì đúng bảng "Đến giờ uống" và hỏi trừ hộp; app ở nền thì app ghi, màn tự cập nhật. Máy ảo không thử được việc bấm nút trên thông báo thật và bước đòi mở khóa.
+    - S24: 04/12/2026 cài bản prod build từ commit b2bb573 (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build.
+    - Thử trên S24 đêm 04/12/2026 (hai lịch thử 23:50; chưa cấp "Báo thức và lời nhắc" nên thông báo hiện 23:53): tiến trình app đã tắt hẳn, máy đang mở khóa, bấm "Đã uống cả 2" thì ghi xong và đóng thông báo trong khoảng nửa giây từ lúc tiến trình khởi động, không màn nào của app mở; mở app thấy cả hai "Đã uống 23:54", kho trừ đúng; chạm "Có thông tin mới cần xem" mở bảng Cảnh báo hôm nay.
+    - Lỗi tìm được khi thử, đã sửa: ghi từ thông báo đánh dấu luôn chất mới vượt giới hạn là đã đọc dù chưa hiện bảng phản hồi nào, nên chuông không có số và thẻ vượt giới hạn mất ở Hôm nay. Đường ghi từ thông báo nay gọi `recordScheduledDoses(feedbackShown: false)`; test bắt được lỗi trước khi sửa. Sửa thêm một test cũ trượt khi chạy trước 08:00 do nay thông báo không mang ngày được tính theo giờ nhắc. Chạy lại lúc 00:09 ngày 05/12: app 650 đạt, 7 bỏ qua.
+    - Thử bản đã sửa trên S24 ngày 05/12 (build từ commit 60b34d6, lịch thử 00:26 gồm 2 gói để magie vượt giới hạn): tiến trình app đã tắt hẳn, bấm "Đã uống" thì thông báo đóng sau chưa tới 1 giây; mở app bằng biểu tượng thấy chuông có số 1 và thẻ magie vượt giới hạn ở Hôm nay.
+    - Máy đang khóa (cùng bản, thông báo 00:28): bấm "Đã uống" thì máy đòi vẽ hình mở khóa; hủy thì không ghi, app không chạy, thông báo còn nguyên.
+    - Cùng chủ dự án thử trên S24 sáng 05/12 (bản prod từ `main` 9aa2c33, lịch thử 08:16, vuốt đóng hết app rồi khóa máy): thông báo hiện 08:16:02; bấm "Đã uống" máy đòi mở khóa, mở xong thì ghi mà không mở app; chạm "Có thông tin mới cần xem" mở bảng Cảnh báo hôm nay, "Đánh dấu đã đọc" hết số trên chuông.
+
+105. **Báo khi nhắc giờ có thể trễ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/bao-nhac-co-the-tre`): [đặc tả](specs/exact-reminder-notice.md) và [thiết kế UX](design/exact-reminder-notice.md) đã duyệt 05/12/2026. Đã code; PR #145 chủ dự án đã gộp 05/12/2026.
+    - Thẻ "Nhắc giờ có thể trễ" ở Hôm nay, ngay trên thẻ lần uống kế tiếp, và dòng phụ "Đang bật · có thể trễ" ở tab Tôi. Điều kiện nằm trong `LateReminderUseCase`; đọc lại quyền khi mở màn và khi quay lại app.
+    - "Để sau" ghi khóa mới `late_reminder_notice_hidden` trong `ui_state`; thấy quyền đã được cấp thì xóa. Không thêm mã Android, không đổi lược đồ.
+    - Ngày 05/12/2026: app 662 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch.
+    - S24: 05/12/2026 cài bản prod build từ commit ba99d15 (`adb install -r --user 0`, giữ dữ liệu), tệp trên máy trùng sha256 với bản build.
+    - Chủ dự án thử trên S24 05/12 (bản từ `main` 9aa2c33): tắt "Báo thức và lời nhắc" thì Hôm nay hiện thẻ "Nhắc giờ có thể trễ" ("Để sau", "Cho phép nhắc đúng giờ"), 15 chuông chuyển sang gần đúng (khung 1 giờ); bật lại thì thẻ mất, nhắc giờ đang bật, 15 chuông đúng giờ trở lại.
+
+106. **Tiêu đề nhóm và "Sửa thành phần" không còn giống nhau** (chủ dự án góp ý và duyệt đề xuất 05/12/2026; nhánh `fix/tieu-de-nhom-mau-chu-phu`, PR #146 đã gộp; đổi giao diện nhỏ, ghi vào [đặc tả](specs/ui-dong-bo.md) và [thiết kế](design/ui-dong-bo.md)):
+    - Tiêu đề nhóm (`SectionHeader`, mọi màn) đổi từ màu chính sang màu chữ phụ, cùng cỡ; màu chính dành cho thứ bấm được.
+    - "Sửa thành phần" ở Chi tiết sản phẩm thành dòng danh sách có biểu tượng bút và mũi tên.
+    - Ngày 05/12/2026: app 662 test đạt, 7 bỏ qua; design_system 18 đạt, 4 golden bỏ qua trên Windows; `flutter analyze` và định dạng sạch. Ảnh golden của design_system sinh lại bằng CI.
+
+107. **Chỗ bấm được nhìn ra là bấm được** (rà mọi màn theo góp ý của chủ dự án, duyệt 05/12/2026; nhánh `fix/cho-bam-duoc`, PR #147; quy tắc ở [thiết kế](design/ui-dong-bo.md), mục "Nhận ra chỗ bấm được", và [đặc tả](specs/ui-dong-bo.md)):
+    - Nút viền trên thẻ lần uống kế tiếp, thẻ cảnh báo ở Nhắc giờ và thẻ lỗi ở Thêm sản phẩm; ▾ cạnh ngày trên thanh ngày (thu hẹp lề ngang để ngày dài nhất vẫn đọc trọn ở 360 dp).
+    - Biểu tượng cho nút chữ (Lần uống hôm nay, Khôi phục từ Drive, bảng cảnh báo sau khi ghi, bảng chuông, Xác nhận thành phần); xóa, rút đồng ý thành dòng màu lỗi có biểu tượng.
+    - Mũi tên ở dòng vi chất, dòng Kho, món đã lưu, kết quả tìm; ⊕ ở món gần đây; "Nguồn số liệu" ở Chi tiết chất thành dòng; đường dẫn ở Nguồn số liệu không còn màu chính.
+    - Nút chữ trong hộp thoại, thanh trên, nút phụ dưới nút chính, thẻ thông tin và "Hoàn tác" giữ như M3.
+    - Ngày 05/12/2026: app 672 test đạt, 7 bỏ qua; design_system 19 đạt, 4 golden bỏ qua trên Windows; `flutter analyze` và định dạng sạch.
+
+108. **Khôi phục từ Drive: đổi tài khoản mà tải hỏng không còn hiện bản sao lưu của tài khoản cũ** (sửa lỗi, chủ dự án duyệt 05/12/2026; nhánh `fix/drive-doi-tai-khoan`; ghi vào [thiết kế](design/backup-drive.md)):
+    - Đăng nhập lại hay đổi tài khoản thì bỏ danh sách đang có; tải hỏng thì còn câu lỗi và "Thử lại", nút "Khôi phục" không làm gì.
+    - Ngày 05/12/2026: app 673 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch.
+    - S24 (05/12/2026, bản prod build từ commit 63a5705, `adb install -r --user 0`, giữ dữ liệu, tệp trên máy trùng sha256):
+      - Lịch 07:00 (build từ `main`) và 07:15 báo đúng giờ; trước 07:15 tiến trình app đã tắt hẳn, thông báo hiện lúc 07:15:00.
+      - Thấy đúng các sửa ở mục 106, 107: ▾ cạnh ngày, nút viền "Uống sớm?", mũi tên ở dòng vi chất, dòng Kho, món đã lưu, kết quả tìm, ⊕ ở món gần đây, biểu tượng ở Lần uống hôm nay và Sửa thành phần, dòng "Nguồn số liệu", các dòng xóa và rút đồng ý màu lỗi.
+      - Chưa xem trên máy: thẻ cảnh báo ở Nhắc giờ và thẻ "Nhắc giờ có thể trễ" (máy đủ quyền), thẻ lỗi ở Thêm sản phẩm (cần camera), "Đổi tài khoản" ở Khôi phục từ Drive (cần đăng nhập Google, nên phần sửa của mục này cũng chưa thử trên máy), bảng cảnh báo sau khi ghi, "Đánh dấu đã đọc" (đã đọc hết).
+      - Phát hiện (sửa ở mục 109): nhãn trợ năng của chuông ghép số mục **chưa đọc** vào câu "{n} chất vượt giới hạn", nên đọc hết rồi thì trình đọc màn hình nghe "0 chất vượt giới hạn" dù đang có chất vượt.
+    - S24 sau khi gộp #148 (bản prod từ `main` 9aa2c33, giống từng byte bản trên): ghi thử 193 khẩu phần (kho còn 192), khung báo trước và bốn chất vượt tính đúng, nút "Thêm hộp" có biểu tượng; "Hoàn tác lần ghi" trả kho và nhật ký như cũ. Lỗi tìm được sửa ở mục 109.
+
+109. **Sửa 6 lỗi tìm ra khi thử trên S24 sáng 05/12** (sửa lỗi, chủ dự án duyệt 05/12/2026; nhánh `fix/sau-test-s24-0512`; ghi vào các tệp thiết kế liên quan):
+    - Bảng cảnh báo sau khi ghi: thẻ vượt giới hạn không còn hai ⚠; câu "Kho đã hết" không lặp nút "Thêm hộp".
+    - Chất đã đọc cảnh báo, sau đó hoàn tác hay xóa rồi vượt lại do bấm "Đã uống" trên thông báo: bỏ dấu "đã đọc" cũ để chuông đếm lại. Chỉ bỏ ở đường ghi không hiện bảng phản hồi.
+    - Trình đọc màn hình: chuông đọc tổng số chất vượt, số lưu ý lịch và số mục chưa đọc ("đã đọc hết").
+    - Lưu ý lịch ở màn Sản phẩm và Đặt/Sửa lịch: mỗi quy tắc một thẻ, ghi sản phẩm và giờ liên quan (trước đây lặp câu).
+    - Sửa hoặc xóa lịch đã đánh dấu hôm nay (trước đây trông như không có tác dụng): báo "Lịch mới áp dụng từ ngày mai." hoặc "Lịch kết thúc từ ngày mai."; mục Lịch ghi lịch cũ "Còn đến hết hôm nay" (không mở sửa), lịch mới "Từ ngày mai". Cảnh báo và lưu ý trước khi lưu xét từ ngày áp dụng (bắt đầu hôm nay thì cả ngày mai), nên sửa lịch chờ áp dụng không bị cộng trùng.
+    - Ngày 05/12/2026: app 684 test đạt, 7 bỏ qua; `journal_db` 148 đạt; `flutter analyze` và định dạng sạch.
+    - Đã cài lên S24 sáng 05/12 (bản prod từ `main` aeda6b7, `adb install -r --user 0`, giữ dữ liệu, tệp trên máy trùng sha256).
+
+110. **Ghi nước: ba mức chọn nhanh 100/150/200 ml** (chủ dự án yêu cầu 05/12/2026; nhánh `fix/ghi-nuoc-ba-muc`; đổi nhỏ, ghi vào [thiết kế](design/ui-dong-bo.md)):
+    - Trước là 150/250/500 ml; 500 ml nhiều hơn một lần uống thường gặp. Bốn mức 100/150/200/250 ml chỉ vừa một hàng khi máy rộng khoảng 411 dp (S24); ở 320–384 dp ô thứ tư xuống dòng, nên dùng ba mức.
+    - Chưa ghi lần nào thì chọn sẵn 200 ml (trước 250 ml). Thêm test đo ba ô một hàng ở 320 dp bằng font của app.
+    - Ngày 05/12/2026: app 685 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chủ dự án đã gộp; cài bản prod từ `main` (816275a) lên S24 lúc 11:28 bằng `adb install -r --user 0`, dữ liệu giữ nguyên.
+111. **Nút » về hôm nay, "Đã uống" từ đúng giờ, nhận thêm vi khoáng trên nhãn** (chủ dự án duyệt cả ba 05/12/2026; nhánh `feat/ve-hom-nay-the-lan-uong-vi-chat`; đổi nhỏ và sửa lỗi, ghi vào các tệp đặc tả, thiết kế liên quan):
+    - **Thanh chọn ngày:** xem ngày khác hôm nay thì ô ngoài cùng bên phải (chỗ chuông) là nút » "Về hôm nay"; thanh vẫn ở giữa. Bỏ thao tác nhấn giữ ›, nút › có lại bong bóng "Ngày sau".
+    - **Thẻ lần uống ở Hôm nay:** trước giờ uống là "Uống sớm?" (kể cả trong 2 giờ trước đó); từ giờ uống đến +2 giờ là "Đã uống"; sau đó "Đánh dấu". Màn Lần uống hôm nay giữ khung ±2 giờ; "Đã uống" vẫn ghi theo giờ bấm.
+    - **Quét nhãn, thêm từ thư viện NIH DSLD:** nhận mangan, molypden, crom, bo, vanadi, niken, florua, clorua; trước đó thành tên tự do nên không kiểm giới hạn an toàn. Chất đứng trước ngoặc là chất của dòng (trước đó "Manganese (as manganese ascorbate)" thành vitamin C, "Zinc (as zinc ascorbate)" cũng vậy). So trên 49.681 tên thành phần trong thư viện: 107 tên (22.421 dòng) được nhận thêm đúng chất, 1 tên đổi từ canxi sang bo ("OsteoBoron Calcium Fructo-Borate", 2 dòng), không tên nào mất nhận dạng. Dòng tên tự do đã lưu trong tủ không tự đổi.
+    - **Giới hạn còn lại:** dòng chỉ ghi tên hợp chất của bo, vanadi (vd. "Boron Citrate 200 mg", "Vanadyl Sulfate 10 mg") được tính cả khối lượng như nguyên tố, nên cảnh báo có thể cao hơn thực tế (không bỏ sót vượt giới hạn); magie, kẽm ghi tên hợp chất cũng đang tính như vậy. Gói dữ liệu không có tỷ lệ quy đổi cho các chất này. Bo, vanadi xử lý tiếp ở mục 112.
+    - Ngày 05/12/2026: app 690 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chủ dự án đã gộp (PR #151); cài bản prod từ `main` (eed098d) lên S24 lúc 12:01 bằng `adb install -r --user 0`, dữ liệu giữ nguyên.
+112. **Bo, vanadi chỉ ghi tên hợp chất là "chưa rõ dạng"** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `fix/ten-hop-chat-bo-vanadi`; sửa tiếp mục 111, ghi vào đặc tả [engine-v2](specs/engine-v2.md), [CSDL mã hóa](specs/encrypted-db.md), [quét nhãn](specs/label-scan-inventory.md) và [thiết kế](design/ui-dong-bo.md)):
+    - Dòng có chữ tên hợp chất (vd. "Boron Citrate 200 mg", "Vanadyl Sulfate 10 mg") mà không ghi "as/from" hay nguyên tố thì "chưa rõ dạng": vẫn tính cả con số trên nhãn vào tổng và giới hạn, đánh dấu chưa chắc. "Boron (as boron citrate) 3 mg" vẫn là nguyên tố.
+    - Engine: chất không có mức khuyến nghị (bo, vanadi, niken) dạng chưa rõ và không có tỷ lệ hợp chất thì ghi cả lượng, `uncertain` (trước chỉ tính vào giới hạn, tổng để trống). Thêm một ca fixtures; gói dữ liệu không đổi.
+    - Màn sửa thành phần của bo, vanadi có ô "Dạng trên nhãn" (Nguyên tố / Chưa rõ dạng); Chi tiết chất có câu ghi chú khi trong ngày có dòng như vậy. Thành phần đã lưu trước đó không tự đổi.
+    - Ngày 05/12/2026: app 694 test đạt, 7 bỏ qua; engine 317 test đạt; `flutter analyze` và định dạng sạch. Chủ dự án đã gộp (PR #152); cài bản prod từ `main` (ac4dabf) lên S24 lúc 12:35 bằng `adb install -r --user 0`, dữ liệu giữ nguyên.
+113. **"Uống sớm?" chỉ trong 1 giờ trước giờ uống** (chủ dự án yêu cầu 05/12/2026; nhánh `fix/uong-som-mot-gio`; đổi nhỏ, ghi vào [đặc tả](specs/next-dose-card.md) và [thiết kế](design/next-dose-card.md)):
+    - Cùng PR, chủ dự án chọn trong 3 phương án: nút » ở thanh ngày có nền tonal của M3, để không lạc xa nút ›.
+    - Thẻ lần uống ở Hôm nay: sớm hơn 1 giờ không có nút (chạm cả hàng vẫn mở Lần uống hôm nay); trong 1 giờ trước giờ uống là "Uống sớm?"; từ giờ uống như mục 111. Màn Lần uống hôm nay không đổi.
+    - Ngày 05/12/2026: app 694 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
+114. **Ẩn thẻ lần uống khi chưa tới giờ** (chủ dự án duyệt đề xuất 05/12/2026; nhánh `feat/an-the-lan-uong`, nối tiếp mục 113; ghi vào [đặc tả](specs/next-dose-card.md) và [thiết kế](design/next-dose-card.md)):
+    - Chưa tới giờ uống, thẻ ở Hôm nay có nút ✕: ẩn thẻ của lần đó, kèm "Hoàn tác"; đúng giờ tự hiện lại với "Đã uống".
+    - Tôi → Hiển thị có mục "Thẻ ở màn Hôm nay": công tắc "Bạn có biết" (đổi nhãn) và "Lần uống sắp tới" (mới; tắt thì thẻ chỉ hiện từ đúng giờ).
+    - Thẻ vượt giới hạn và dòng thận trọng không tắt được. Không đổi engine, gói dữ liệu, lược đồ CSDL, nhắc giờ.
+    - Màn 360 dp, trong 1 giờ trước giờ uống: ✕ ở góc nên "Uống sớm?" xuống dòng dưới.
+    - Ngày 05/12/2026: app 698 test đạt, 7 bỏ qua; `flutter analyze` và định dạng sạch. Chưa cài lên S24.
+
 ## Để sau MVP (giai đoạn 2)
 
 - **Trẻ em từ 1 tuổi** (plan, mục 2): thêm nhóm 1–3, 4–8, nam và nữ 9–13 vào gói kèm ô đối chiếu; phương trình EER trẻ em (NASEM 2023); hồ sơ do phụ huynh quản lý (cùng nhiều hồ sơ trên một máy), đồng ý thay con; rà pháp lý dữ liệu trẻ em.

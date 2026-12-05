@@ -192,7 +192,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.sm),
-                    child: DestructiveButton(
+                    child: DestructiveTile(
                       label: l10n.wipeAllAction,
                       onPressed: busy
                           ? null

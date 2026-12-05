@@ -37,7 +37,7 @@ enum NoticeTone {
 
 const double _noticeIconSize = 20;
 
-/// Thẻ lưu ý, cảnh báo, lỗi: thẻ tô (filled card) có biểu tượng đầu, tiêu đề, nội dung và nút chữ.
+/// Thẻ lưu ý, cảnh báo, lỗi: thẻ tô (filled card) có biểu tượng đầu, tiêu đề, nội dung và nút.
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
     super.key,
@@ -65,7 +65,8 @@ class NoticeCard extends StatelessWidget {
   /// Nội dung thêm dưới [message].
   final List<Widget> children;
 
-  /// Nút chữ ở cuối thẻ (xuống dòng khi không đủ chỗ).
+  /// Nút ở cuối thẻ (xuống dòng khi không đủ chỗ): nút chữ ở thẻ thông tin, nút viền hoặc nút chữ có biểu tượng ở
+  /// thẻ cảnh báo, lỗi.
   final List<Widget> actions;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry margin;
@@ -127,17 +128,7 @@ class NoticeCard extends StatelessWidget {
             ],
           ),
           if (actions.isNotEmpty)
-            TextButtonTheme(
-              data: TextButtonThemeData(
-                // Trên nền cảnh báo, lỗi: chữ nút theo chữ của nền để đạt tương phản.
-                style: tone == NoticeTone.info ? null : TextButton.styleFrom(foregroundColor: fg),
-              ),
-              child: OverflowBar(
-                alignment: MainAxisAlignment.end,
-                overflowAlignment: OverflowBarAlignment.end,
-                children: actions,
-              ),
-            ),
+            if (tone == NoticeTone.info) _actionBar() else _onToneButtons(fg, _actionBar(spacing: AppSpacing.sm)),
         ],
       ),
     );
@@ -147,6 +138,29 @@ class NoticeCard extends StatelessWidget {
       child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );
   }
+
+  Widget _actionBar({double spacing = 0}) => OverflowBar(
+    alignment: MainAxisAlignment.end,
+    overflowAlignment: OverflowBarAlignment.end,
+    spacing: spacing,
+    children: actions,
+  );
+
+  /// Trên nền cảnh báo, lỗi: chữ nút và viền theo chữ của nền để đạt tương phản. Việc cần bấm trên các nền này dùng
+  /// nút viền, vì nút chữ cùng màu chữ nền trông như chữ thường.
+  static Widget _onToneButtons(Color fg, Widget child) => TextButtonTheme(
+    data: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: fg)),
+    child: OutlinedButtonTheme(
+      data: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(foregroundColor: fg).copyWith(
+          side: WidgetStateProperty.resolveWith(
+            (states) => BorderSide(color: states.contains(WidgetState.disabled) ? fg.withValues(alpha: 0.12) : fg),
+          ),
+        ),
+      ),
+      child: child,
+    ),
+  );
 }
 
 /// Nhãn trạng thái nhỏ (vd. "ước tính", "Sắp hết", hạn dùng): luôn có chữ.
@@ -167,7 +181,8 @@ class StatusTag extends StatelessWidget {
   }
 }
 
-/// Tiêu đề nhóm trong danh sách (list subheader).
+/// Tiêu đề nhóm trong danh sách (list subheader). Màu chữ phụ, không dùng màu chính: màu chính dành cho thứ bấm được,
+/// để tiêu đề không trông giống nút chữ.
 class SectionHeader extends StatelessWidget {
   const SectionHeader(
     this.title, {
@@ -185,7 +200,7 @@ class SectionHeader extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final text = Semantics(
       header: true,
-      child: Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: cs.primary)),
+      child: Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: cs.onSurfaceVariant)),
     );
     return Padding(
       padding: padding,

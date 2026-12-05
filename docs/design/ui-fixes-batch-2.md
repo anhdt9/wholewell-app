@@ -3,6 +3,8 @@
 Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/ui-fixes-batch-2.md](../specs/ui-fixes-batch-2.md)
 
+> Mục 4 (nhấn giữ ›) đã thay ngày 05/12/2026 bằng nút » "Về hôm nay" ([today-alerts-bell](today-alerts-bell.md)); các chỗ nhắc nhấn giữ trong tệp này giữ làm lịch sử.
+
 ## Luồng người dùng
 
 ```mermaid

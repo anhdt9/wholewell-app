@@ -328,6 +328,28 @@ void main() {
     expect(find.text('Quét mã khác'), findsNothing);
   });
 
+  testWidgets('thẻ kết quả màu lỗi: "Mở cài đặt", "Quét mã khác" là nút viền; thẻ thông tin giữ nút chữ', (
+    tester,
+  ) async {
+    usePhoneViewport(tester);
+    final s = _scan(barcode: FakeBarcodeService(nextBarcode: '222'));
+    await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
+    await tester.tap(find.text('Quét mã vạch'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextButton, 'Quét mã khác'), findsOneWidget, reason: 'thẻ thông tin');
+
+    // Mã không có rồi chụp ảnh nhưng chưa cho quyền máy ảnh: thẻ đỏ, nút chữ sẽ trông như chữ thường.
+    s.ocr.nextCaptureResult = const OcrImagePickResult(permissionDenied: true);
+    final capture = find.text('Chụp ảnh nhãn (tên, thành phần)');
+    await tester.ensureVisible(capture);
+    await tester.pumpAndSettle();
+    await tester.tap(capture);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(OutlinedButton, 'Mở cài đặt'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Quét mã khác'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('ô tìm thư viện nhãn: gõ, chọn sản phẩm thì mở Xác nhận thành phần', (tester) async {
     final s = _scan();
     s.dsld

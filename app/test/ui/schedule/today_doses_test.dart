@@ -176,9 +176,11 @@ void main() {
     await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
 
     // 05:00 đã uống, 06:00 bỏ qua, 08:00 đến giờ; 21:00 chưa tới giờ là vòng viền, không biểu tượng.
-    expect(find.byIcon(Symbols.check), findsOneWidget);
-    expect(find.byIcon(Symbols.remove), findsOneWidget);
-    expect(find.byIcon(Symbols.schedule), findsOneWidget);
+    // Dấu trên dòng thời gian cỡ 14, khác biểu tượng đầu nút ("Uống sớm?" cũng dùng đồng hồ).
+    Finder mark(IconData icon) => find.byWidgetPredicate((w) => w is Icon && w.icon == icon && w.size == 14);
+    expect(mark(Symbols.check), findsOneWidget);
+    expect(mark(Symbols.remove), findsOneWidget);
+    expect(mark(Symbols.schedule), findsOneWidget);
     // Đường nối liền giữa hai giờ: đoạn dưới dấu của giờ này tiếp đoạn ngay trên giờ sau.
     final lines = find.byType(VerticalDivider);
     expect(lines, findsNWidgets(6));
@@ -197,6 +199,15 @@ void main() {
       expect(label.center.dy, moreOrLessEquals(name.center.dy, epsilon: 2), reason: time);
       expect(label.right, lessThan(name.left), reason: time);
     }
+
+    // Cụm giờ và dấu vừa đúng hai dòng chữ của dòng danh sách, nên cách đều mép trên và mép dưới.
+    final dot = find.ancestor(of: find.byIcon(Symbols.check), matching: find.byType(Container)).first;
+    expect(tester.getSize(dot), const Size.square(20));
+    final row = tester.getRect(find.byType(ListTile).first);
+    expect(
+      tester.getTopLeft(names.first).dy - row.top,
+      moreOrLessEquals(row.bottom - tester.getRect(dot).bottom, epsilon: 1.5),
+    );
 
     final handle = tester.ensureSemantics();
     await tester.pump();

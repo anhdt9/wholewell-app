@@ -31,10 +31,13 @@ abstract interface class SupplementDoseRepository {
   /// Ghi cả nhóm lần uống theo lịch ([items], cùng giờ [at]) trong một giao dịch: một lần hỏng thì không lần nào được
   /// ghi. Có sản phẩm chỉ còn hộp hết hạn mà [expiredBoxes] là `ask` thì trả `DoseNeedsExpiredChoice`, không ghi gì.
   /// Phản hồi chung: so báo cáo trước và sau một lần (đặc tả audit-ux-2026-12, mục A). null khi sản phẩm không còn.
+  /// [feedbackShown] false khi không hiện bảng phản hồi (ghi từ thông báo): chất mới vượt vẫn là chưa đọc
+  /// (alerts-improve-1, mục D).
   Future<Result<DoseLogOutcome?>> recordScheduledDoses({
     required List<({Schedule schedule, String day})> items,
     required DateTime at,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+    bool feedbackShown = true,
   });
 
   /// Ghi lần uống tay: của sản phẩm [productId] (tự gắn với lần theo lịch chưa đánh dấu gần giờ đó) hoặc ghi một lần
@@ -114,6 +117,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     required List<({Schedule schedule, String day})> items,
     required DateTime at,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
+    bool feedbackShown = true,
   }) async {
     final j = _db.journal;
     if (j == null || items.isEmpty) return const Result.ok(null);
@@ -189,7 +193,12 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       newUlFlags: base.newUlFlags,
       stillOverUl: base.stillOverUl,
     );
-    await _markSeenAfterWrite(j, at, fb.newUlFlags);
+    if (feedbackShown) {
+      await _markSeenAfterWrite(j, at, fb.newUlFlags);
+    } else {
+      // Không có bảng phản hồi: chất mới vượt phải là chưa đọc (thẻ và huy hiệu chuông còn).
+      await unmarkNewUlFlagsSeen(j, at, fb.newUlFlags);
+    }
     return Result.ok(DoseLogged(fb));
   }
 

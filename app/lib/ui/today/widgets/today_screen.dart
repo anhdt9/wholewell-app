@@ -18,10 +18,11 @@ import '../../common/pending_drive_delete_card.dart';
 import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../../core/nutrient_units.dart';
+import '../../core/text_measure.dart';
 import '../../labels.dart';
 import '../../schedule/widgets/scheduled_dose_flow.dart';
 import '../view_models/today_view_model.dart';
-import 'today_alerts_sheet.dart';
+import 'tile_avatar.dart';
 import 'ul_source_text.dart';
 import '../../core/push_once.dart';
 
@@ -43,10 +44,15 @@ class _TodayScreenState extends State<TodayScreen> {
   TodayViewModel get _vm => widget.viewModel;
   bool _readFailedShown = false;
 
+  // Vừa cho phép nhắc đúng giờ trong cài đặt của máy rồi quay lại thì thẻ báo mất ngay (đặc tả exact-reminder-notice).
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     _vm.addListener(_onReadState);
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_vm.refreshReminderAccess()));
+    unawaited(_vm.refreshReminderAccess());
   }
 
   @override
@@ -55,12 +61,22 @@ class _TodayScreenState extends State<TodayScreen> {
     if (identical(oldWidget.viewModel, widget.viewModel)) return;
     oldWidget.viewModel.removeListener(_onReadState);
     widget.viewModel.addListener(_onReadState);
+    unawaited(widget.viewModel.refreshReminderAccess());
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _vm.removeListener(_onReadState);
     super.dispose();
+  }
+
+  /// "Để sau" ở thẻ "Nhắc giờ có thể trễ": ẩn thẻ rồi chỉ chỗ xem lại.
+  Future<void> _hideLateReminderNotice() async {
+    final saved = await _vm.hideLateReminderNotice();
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    AppFeedback.showSnack(context, saved ? l10n.todayLateReminderHidden : l10n.saveFailedSnack);
   }
 
   /// Đọc lỗi thì báo một lần (kèm "Thử lại") tới khi đọc được lại.
@@ -162,7 +178,10 @@ class _TodayScreenState extends State<TodayScreen> {
             CollapsibleScheduleNote(
               items: [
                 for (final g in vm.groupedScheduleNotices)
-                  ScheduleNoteItem(message: g.messageVi, detail: scheduleNoticeDetailText(l10n, vm, g)),
+                  ScheduleNoteItem(
+                    message: g.messageVi,
+                    detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(g), g.timesOfDay),
+                  ),
               ],
               onAcknowledge: () => vm.dismissScheduleNotices(activeNotices),
             ),
@@ -179,7 +198,15 @@ class _TodayScreenState extends State<TodayScreen> {
               onDismiss: vm.dismissAgeBumpedNotice,
             ),
           ),
-        if (isToday && vm.todaySchedules.isNotEmpty) gutter(_NextDoseCard(viewModel: vm)),
+        if (vm.showLateReminderNotice)
+          gutter(
+            _LateReminderCard(
+              onAllow: () => unawaited(vm.openExactAlarmSettings()),
+              onLater: () => unawaited(_hideLateReminderNotice()),
+            ),
+          ),
+        // Thẻ tự thêm lề: khi ẩn (chưa tới giờ) thì không chừa chỗ.
+        if (isToday && vm.todaySchedules.isNotEmpty) _NextDoseCard(viewModel: vm),
         gutter(
           ListenableBuilder(
             listenable: vm.waterChanges,
@@ -313,8 +340,8 @@ class _NextDoseCard extends StatefulWidget {
 class _NextDoseCardState extends State<_NextDoseCard> {
   bool _busy = false;
 
-  // Nút và trạng thái tự đổi khi qua mốc ±2 giờ, qua nửa đêm hay khi app trở lại (rà soát 03/12, L1); không dựa vào
-  // việc màn được dựng lại vì lý do khác.
+  // Nút và trạng thái tự đổi khi tới giờ uống, qua mốc +2 giờ, qua nửa đêm hay khi app trở lại (rà soát 03/12, L1);
+  // không dựa vào việc màn được dựng lại vì lý do khác.
   Timer? _tick;
   late final AppLifecycleListener _lifecycle;
 
@@ -346,7 +373,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     // Giờ lúc chạm, không phải lúc dựng thẻ (rà soát 03/12, L1). Đã ra khỏi khung hay qua ngày thì chỉ làm mới thẻ.
     final now = clock.now();
     if (dayKey(now) != todayStr ||
-        classifySchedulePhase(schedule: slotItems.first, scheduleDay: todayStr, now: now) !=
+        classifyNextDosePhase(schedule: slotItems.first, scheduleDay: todayStr, now: now) !=
             ScheduleWindowPhase.inWindow) {
       _refresh();
       return;
@@ -367,6 +394,22 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     }
   }
 
+  /// ✕ trên thẻ khi chưa tới giờ: ẩn thẻ của lần này tới giờ uống, kèm "Hoàn tác".
+  Future<void> _hide(String day, int timeOfDay) async {
+    final vm = widget.viewModel;
+    // Giữ sẵn: thẻ ẩn ngay khi ghi xong nên `context` của thẻ không còn dùng được.
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final saved = await vm.hideUpcomingDose(day, timeOfDay);
+    AppFeedback.show(
+      messenger,
+      saved ? l10n.todayDoseHidden(formatMinutesHhMm(timeOfDay)) : l10n.saveFailedSnack,
+      action: saved
+          ? SnackBarAction(label: l10n.undoAction, onPressed: () => unawaited(vm.undoHideUpcomingDose()))
+          : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -380,33 +423,48 @@ class _NextDoseCardState extends State<_NextDoseCard> {
 
     void openAll() => unawaited(context.pushOnce<void>(AppRoutes.todayDoses));
 
-    // Hàng đầu như thẻ Nước uống: biểu tượng tròn 40 dp, hai dòng chữ, mũi tên ›; chạm mở Lần uống hôm nay (đặc tả
-    // next-dose-card).
+    // Hàng đầu như thẻ Nước uống: biểu tượng tròn 40 dp, hai dòng chữ; chạm mở Lần uống hôm nay (đặc tả
+    // next-dose-card). Đuôi dòng là mũi tên ›, hoặc nút [action] khi lần uống ngoài khung giờ; chưa tới giờ thì có nút
+    // ✕ [close] thay mũi tên.
     Widget header({
       required IconData icon,
       required Color iconColor,
-      required String title,
-      required String body,
+      required Widget title,
+      required Widget body,
+      Widget? action,
+      Widget? close,
       Color? textColor,
     }) => ListTile(
-      leading: _TileAvatar(icon: icon, color: iconColor),
-      title: Text(title, style: tabularNumberStyle(null)),
-      subtitle: Text(body, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: const Icon(Symbols.chevron_right),
+      // Viền nút cách mép thẻ 16 như nút "Đã uống" bên dưới; biểu tượng ✕ (nằm trong vùng chạm 48) cũng cách 16.
+      contentPadding: close != null
+          ? const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.xs)
+          : action == null
+          ? null
+          : const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      leading: TileAvatar(icon: icon, color: iconColor),
+      title: title,
+      subtitle: body,
+      trailing: close == null
+          ? action ?? const Icon(Symbols.chevron_right)
+          : action == null
+          ? close
+          : Row(mainAxisSize: MainAxisSize.min, children: [action, close]),
       textColor: textColor,
       iconColor: textColor,
       onTap: openAll,
     );
 
     if (pending.isEmpty) {
-      return Card.outlined(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: header(
-          icon: Symbols.check_circle,
-          iconColor: ww.inRange,
-          title: l10n.todayDosesDoneTitle,
-          body: l10n.todayDosesDoneBody,
+      return _spaced(
+        Card.outlined(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: header(
+            icon: Symbols.check_circle,
+            iconColor: ww.inRange,
+            title: Text(l10n.todayDosesDoneTitle),
+            body: Text(l10n.todayDosesDoneBody, maxLines: 2, overflow: TextOverflow.ellipsis),
+          ),
         ),
       );
     }
@@ -417,52 +475,126 @@ class _NextDoseCardState extends State<_NextDoseCard> {
         if (s.timeOfDay == firstTime) s,
     ];
     final first = slotItems.first;
-    final phase = classifySchedulePhase(schedule: first, scheduleDay: todayStr, now: now);
+    final phase = classifyNextDosePhase(schedule: first, scheduleDay: todayStr, now: now);
+    // Chưa tới giờ thì thẻ chỉ là gợi ý: ẩn được bằng ✕ hoặc tắt ở Tôi → Hiển thị; tới giờ lại hiện (`_armTick`).
+    final upcoming = phase == ScheduleWindowPhase.early;
+    if (upcoming && vm.hidesUpcomingDose(todayStr, firstTime)) return const SizedBox.shrink();
     final names = [for (final s in slotItems) vm.productOf(s.productId)?.name ?? l10n.todayProductFallback(s.productId)]
         .join(', ');
 
-    // Thẻ cần thao tác: nền secondaryContainer; trong khung giờ có nút chính, ngoài khung là nút chữ (thiết kế
-    // ui-dong-bo, Hôm nay).
-    return Card.filled(
-      margin: EdgeInsets.zero,
-      color: cs.secondaryContainer,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            button: true,
-            label: l10n.todayNextDoseSemantics(formatMinutesHhMm(firstTime), names),
-            onTap: openAll,
-            excludeSemantics: true,
-            child: header(
-              icon: Symbols.pill,
-              iconColor: cs.primary,
-              title: l10n.todayNextDoseAt(formatMinutesHhMm(firstTime)),
-              body: names,
-              textColor: cs.onSecondaryContainer,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.md),
-            child: phase == ScheduleWindowPhase.inWindow
-                ? FilledButton.icon(
-                    onPressed: _busy ? null : () => _markSlotTaken(slotItems, todayStr),
-                    icon: const Icon(Symbols.done_all),
-                    label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
-                  )
-                : Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton(
-                      style: TextButton.styleFrom(foregroundColor: cs.onSecondaryContainer),
-                      onPressed: openAll,
-                      child: Text(phase == ScheduleWindowPhase.early ? l10n.todayTakeEarly : l10n.todayMark),
+    final time = formatMinutesHhMm(firstTime);
+    final title = l10n.todayNextDoseAt(time);
+    final inWindow = phase == ScheduleWindowPhase.inWindow;
+    // Ngoài khung: quá giờ là "Đánh dấu"; trước giờ uống chỉ mời "Uống sớm?" trong 1 giờ, sớm hơn thì không có nút.
+    final outsideLabel = phase != ScheduleWindowPhase.early
+        ? l10n.todayMark
+        : offersTakeEarly(schedule: first, scheduleDay: todayStr, now: now)
+        ? l10n.todayTakeEarly
+        : null;
+    // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
+    Widget outsideButton(String label) => OutlinedButton(
+      // Lề trong 12 cố định để ở 360 dp giờ uống còn nằm một dòng cạnh nút.
+      style: OutlinedButton.styleFrom(
+        foregroundColor: cs.onSecondaryContainer,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      ),
+      onPressed: openAll,
+      child: Text(label),
+    );
+    final close = upcoming
+        ? IconButton(
+            tooltip: l10n.todayHideDoseTooltip,
+            icon: const Icon(Symbols.close),
+            color: cs.onSecondaryContainer,
+            onPressed: () => unawaited(_hide(todayStr, firstTime)),
+          )
+        : null;
+    Widget nextDose({Widget? action}) => header(
+      icon: Symbols.pill,
+      iconColor: cs.primary,
+      // Cả hàng đọc một câu: giờ, tên sản phẩm, chạm thì mở đâu. Nút ở đuôi đọc riêng.
+      title: Text(title, style: tabularNumberStyle(null), semanticsLabel: l10n.todayNextDoseSemantics(time, names)),
+      body: ExcludeSemantics(child: Text(names, maxLines: 2, overflow: TextOverflow.ellipsis)),
+      action: action,
+      close: close,
+      textColor: cs.onSecondaryContainer,
+    );
+
+    // Thẻ cần thao tác: nền secondaryContainer. Trong khung giờ có nút chính bên dưới; ngoài khung chỉ một dòng danh
+    // sách, nút viền ở đuôi. Chữ không đủ chỗ cạnh nút (chữ lớn, màn hẹp, tên dài) thì nút xuống dưới, viền thẳng lề
+    // chữ (ui-dong-bo, Hôm nay).
+    return _spaced(
+      Card.filled(
+        margin: EdgeInsets.zero,
+        color: cs.secondaryContainer,
+        clipBehavior: Clip.antiAlias,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            if (!inWindow) {
+              if (outsideLabel == null) return nextDose();
+              if (_fitsBeside(
+                context,
+                box.maxWidth,
+                title: title,
+                names: names,
+                action: outsideLabel,
+                closable: upcoming,
+              )) {
+                return nextDose(action: outsideButton(outsideLabel));
+              }
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                nextDose(),
+                if (inWindow)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.md),
+                    child: FilledButton.icon(
+                      onPressed: _busy ? null : () => _markSlotTaken(slotItems, todayStr),
+                      icon: const Icon(Symbols.done_all),
+                      label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
                     ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: tileAvatarTextInset,
+                      end: AppSpacing.lg,
+                      bottom: AppSpacing.sm,
+                    ),
+                    child: Align(alignment: AlignmentDirectional.centerStart, child: outsideButton(outsideLabel!)),
                   ),
-          ),
-        ],
+              ],
+            );
+          },
+        ),
       ),
     );
+  }
+
+  static Widget _spaced(Widget card) => Gutter(bottom: AppSpacing.md, child: card);
+
+  /// Cạnh nút [action] (và nút ✕ khi [closable]) trong thẻ rộng [width], giờ uống còn nằm một dòng và tên sản phẩm
+  /// không quá hai dòng.
+  static bool _fitsBeside(
+    BuildContext context,
+    double width, {
+    required String title,
+    required String names,
+    required String action,
+    required bool closable,
+  }) {
+    final t = Theme.of(context).textTheme;
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final actionWidth = measureTextWidth(action, t.labelLarge, scaler: scaler, direction: direction);
+    // Trừ lề trái và biểu tượng, khoảng cách 16 của `ListTile`, nút viền (lề trong 12 mỗi bên), rồi lề phải 16 hoặc
+    // nút ✕ 48 với lề phải 4.
+    final end = closable ? kMinInteractiveDimension + AppSpacing.xs : AppSpacing.lg;
+    final room = width - tileAvatarTextInset - AppSpacing.lg - end - actionWidth - 2 * AppSpacing.md;
+    return measureTextWidth(title, tabularNumberStyle(t.bodyLarge), scaler: scaler, direction: direction) <= room &&
+        measureTextLines(names, t.bodyMedium, maxWidth: room, scaler: scaler, direction: direction) <= 2;
   }
 }
 
@@ -483,26 +615,6 @@ class _AgeBumpedBanner extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Bề rộng biểu tượng tròn đầu dòng của các thẻ trên Hôm nay.
-const double _avatarSize = 40;
-
-/// Khoảng cách chữ tới mép trái thẻ trong dòng có biểu tượng tròn (lề 16, biểu tượng 40, cách 16 của `ListTile`).
-const double _avatarTextInset = AppSpacing.lg + _avatarSize + AppSpacing.lg;
-
-class _TileAvatar extends StatelessWidget {
-  const _TileAvatar({required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => CircleAvatar(
-    radius: _avatarSize / 2,
-    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-    child: Icon(icon, size: 20, color: color),
-  );
 }
 
 class _WaterCard extends StatelessWidget {
@@ -534,7 +646,7 @@ class _WaterCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ListTile(
-          leading: _TileAvatar(icon: Symbols.water_drop, color: cs.primary),
+          leading: TileAvatar(icon: Symbols.water_drop, color: cs.primary),
           title: Text(l10n.todayWaterTitle),
           subtitle: AnimatedSwitcher(
             duration: Durations.short4,
@@ -553,7 +665,7 @@ class _WaterCard extends StatelessWidget {
         // Chỉ tham khảo: không thanh, không phần trăm, không so với lượng đã uống.
         if (referenceLiters case final l?)
           Padding(
-            padding: const EdgeInsets.fromLTRB(_avatarTextInset, 0, AppSpacing.lg, AppSpacing.md),
+            padding: const EdgeInsets.fromLTRB(tileAvatarTextInset, 0, AppSpacing.lg, AppSpacing.md),
             child: Text(
               l10n.todayWaterReference(fmt(l)),
               style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
@@ -1098,33 +1210,42 @@ class _NutrientRow extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
 
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ResponsiveStatRow(
+          leading: Text(name, style: t.bodyLarge),
+          trailing: Text(
+            valueText,
+            style: tabularNumberStyle(
+              t.bodyMedium?.copyWith(
+                color: overLimit ? ww.scheme.error : cs.onSurfaceVariant,
+                fontWeight: overLimit ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        TwoSegmentProgressBar(
+          foodAmount: foodAndFort,
+          supplementAmount: status.supplementAmount,
+          targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
+          overLimit: overLimit,
+          semanticsLabel: l10n.todayNutrientSemantics(name, valueText),
+        ),
+      ],
+    );
+
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        // Mũi tên ở đuôi, cách mép như `ListTile`: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được").
+        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.md, AppSpacing.xl, AppSpacing.md),
+        child: Row(
           children: [
-            ResponsiveStatRow(
-              leading: Text(name, style: t.bodyLarge),
-              trailing: Text(
-                valueText,
-                style: tabularNumberStyle(
-                  t.bodyMedium?.copyWith(
-                    color: overLimit ? ww.scheme.error : cs.onSurfaceVariant,
-                    fontWeight: overLimit ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            TwoSegmentProgressBar(
-              foodAmount: foodAndFort,
-              supplementAmount: status.supplementAmount,
-              targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
-              overLimit: overLimit,
-              semanticsLabel: l10n.todayNutrientSemantics(name, valueText),
-            ),
+            Expanded(child: content),
+            const SizedBox(width: AppSpacing.sm),
+            Icon(Symbols.chevron_right, color: cs.onSurfaceVariant),
           ],
         ),
       ),
@@ -1214,6 +1335,29 @@ class _UlBanner extends StatelessWidget {
   }
 }
 
+/// Nhắc giờ có thể trễ vì máy chưa cho đặt báo thức chính xác (đặc tả exact-reminder-notice). Không dùng màu cảnh báo
+/// để không tranh chỗ với thẻ vượt giới hạn an toàn.
+class _LateReminderCard extends StatelessWidget {
+  const _LateReminderCard({required this.onAllow, required this.onLater});
+
+  final VoidCallback onAllow;
+  final VoidCallback onLater;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _ReminderCard(
+      icon: Symbols.schedule,
+      title: l10n.todayLateReminderTitle,
+      body: l10n.todayLateReminderBody,
+      actions: [
+        TextButton(onPressed: onLater, child: Text(l10n.todayLateReminderLater)),
+        TextButton(onPressed: onAllow, child: Text(l10n.remindersAllowExact)),
+      ],
+    );
+  }
+}
+
 /// Thẻ nhắc sao lưu: chưa sao lưu hoặc lâu chưa sao lưu; "Để sau" ẩn 14 ngày.
 class _BackupReminderCard extends StatelessWidget {
   const _BackupReminderCard({required this.daysSince, required this.onBackup, required this.onLater});
@@ -1225,33 +1369,51 @@ class _BackupReminderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
     final days = daysSince;
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            leading: ExcludeSemantics(
-              child: _TileAvatar(icon: Symbols.cloud_upload, color: cs.primary),
-            ),
-            title: Text(days == null ? l10n.backupRemindNeverTitle : l10n.backupRemindDaysTitle(days)),
-            subtitle: Text(l10n.backupRemindBody),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.sm, 0, AppSpacing.sm, AppSpacing.xs),
-            child: OverflowBar(
-              alignment: MainAxisAlignment.end,
-              overflowAlignment: OverflowBarAlignment.end,
-              children: [
-                TextButton(onPressed: onLater, child: Text(l10n.backupRemindLater)),
-                TextButton(onPressed: onBackup, child: Text(l10n.backupRemindAction)),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return _ReminderCard(
+      icon: Symbols.cloud_upload,
+      title: days == null ? l10n.backupRemindNeverTitle : l10n.backupRemindDaysTitle(days),
+      body: l10n.backupRemindBody,
+      actions: [
+        TextButton(onPressed: onLater, child: Text(l10n.backupRemindLater)),
+        TextButton(onPressed: onBackup, child: Text(l10n.backupRemindAction)),
+      ],
     );
   }
+}
+
+/// Thẻ viền nhắc một việc nên làm: biểu tượng tròn, tiêu đề, nội dung, các nút chữ canh phải (không đủ chỗ trên một
+/// hàng thì xếp dọc).
+class _ReminderCard extends StatelessWidget {
+  const _ReminderCard({required this.icon, required this.title, required this.body, required this.actions});
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Card.outlined(
+    margin: EdgeInsets.zero,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          leading: ExcludeSemantics(
+            child: TileAvatar(icon: icon, color: Theme.of(context).colorScheme.primary),
+          ),
+          title: Text(title),
+          subtitle: Text(body),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.sm, 0, AppSpacing.sm, AppSpacing.xs),
+          child: OverflowBar(
+            alignment: MainAxisAlignment.end,
+            overflowAlignment: OverflowBarAlignment.end,
+            children: actions,
+          ),
+        ),
+      ],
+    ),
+  );
 }

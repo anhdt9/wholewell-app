@@ -5,7 +5,7 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show File;
+import 'dart:io' show Directory, File;
 
 import 'package:clock/clock.dart';
 import 'package:dsld_library/dsld_library.dart';
@@ -47,10 +47,11 @@ import '../domain/models/food_data_coverage.dart';
 import '../platform/android_db_key_store.dart';
 import '../platform/bundled_db_asset_store.dart';
 import '../platform/perf_probe.dart';
+import 'reminder_log_worker.dart';
 
 /// Đọc gói dữ liệu, chọn phần nền tảng (Android: kho khóa, thư viện ở isolate nền, Google Drive) rồi lắp app.
 Future<AppBootstrap> bootstrap() async {
-  final pack = ReferencePack.fromJsonString(await rootBundle.loadString('assets/reference_pack.json'));
+  final pack = await _loadPack();
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
     // iOS (Keychain, Application Support) làm khi có bản iOS.
     return AppBootstrap.unsupportedPlatform(pack: pack);
@@ -67,7 +68,7 @@ Future<AppBootstrap> bootstrap() async {
   return AppBootstrap(
     pack: pack,
     foodDataCoverage: FoodDataCoverage.fromManifest(foodManifest),
-    journalDb: DriftJournalDbService(DbOpener(files: DbFiles(dir), keys: const AndroidDbKeyStore())),
+    journalDb: _encryptedJournal(dir),
     openFoodLibrary: () => IsolateFoodLibraryRepository.open(
       store: BundledDbAssetStore.foodLibrary(supportDir: dir),
       libraryVersion: foodManifest['libraryVersion'] as String,
@@ -88,6 +89,21 @@ Future<AppBootstrap> bootstrap() async {
     drivePendingDeleteStore: FileDrivePendingDeleteStore(File('${dir.path}/drive_pending_delete.json')),
   );
 }
+
+/// Phần ghi nền khi bấm "Đã uống" lúc app đã đóng (ADR 0016): chỉ gói dữ liệu, CSDL mã hóa và nhắc giờ; không mở thư
+/// viện, Drive hay giao diện.
+Future<void> runBackgroundReminderLog() => runReminderLogWorker(
+  notifications: PigeonNotificationService(),
+  loadPack: _loadPack,
+  createDb: () async => _encryptedJournal(await getApplicationSupportDirectory()),
+);
+
+Future<ReferencePack> _loadPack() async =>
+    ReferencePack.fromJsonString(await rootBundle.loadString('assets/reference_pack.json'));
+
+/// CSDL nhật ký mã hóa trong [dir], khóa ở Android Keystore.
+JournalDbService _encryptedJournal(Directory dir) =>
+    DriftJournalDbService(DbOpener(files: DbFiles(dir), keys: const AndroidDbKeyStore()));
 
 Future<Map<String, dynamic>> _manifest(String asset) async =>
     jsonDecode(await rootBundle.loadString(asset)) as Map<String, dynamic>;
@@ -251,6 +267,7 @@ class AppBootstrap implements SessionLifecycle {
 
   @override
   Future<void> start() async {
+    await _waitForBackgroundLog();
     await PerfProbe.step('session_start', () async {
       await sessionRepository.start(
         onReady: () async {
@@ -261,6 +278,16 @@ class AppBootstrap implements SessionLifecycle {
       );
     });
     await drive.checkState();
+  }
+
+  /// Phần ghi nền từ thông báo đang chạy (app được mở đúng lúc đó) thì chờ xong rồi mới mở CSDL, để không có hai kết
+  /// nối cùng ghi (ADR 0016).
+  Future<void> _waitForBackgroundLog() async {
+    try {
+      await notifications.waitForBackgroundLog().timeout(const Duration(seconds: 10));
+    } on Object {
+      // Không hỏi được hoặc quá lâu: vẫn mở app.
+    }
   }
 
   @override

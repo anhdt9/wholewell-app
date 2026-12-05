@@ -79,7 +79,8 @@ class _RuleItem extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(l10n.sourcesRuleSource(sourceTitle, rule.accessedDate), style: small),
             const SizedBox(height: AppSpacing.xs),
-            SelectableText(rule.url, style: highlighted ? small : small?.copyWith(color: cs.primary)),
+            // Đường dẫn chỉ để đọc, chép: không dùng màu chính, kẻo tưởng bấm mở được.
+            SelectableText(rule.url, style: small),
             const SizedBox(height: AppSpacing.xs),
             Text(l10n.sourcesQuote(rule.quote), style: small),
           ],

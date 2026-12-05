@@ -5,6 +5,7 @@ library;
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/supplement_label_parser.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart';
@@ -116,6 +117,10 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
     final compounds = _nutrientId == null ? null : vm.pack.compounds[_nutrientId!];
     final compoundMeta = _nutrientId == null ? null : vm.pack.compoundMeta[_nutrientId!];
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    // Có tỷ lệ hợp chất, hoặc chất mà nhãn hay ghi tên hợp chất (bo, vanadi): chọn được nguyên tố hay chưa rõ dạng.
+    final hasFormChoice =
+        (compounds != null && compounds.isNotEmpty) ||
+        SupplementLabelParser.compoundNameNutrients.contains(_nutrientId);
     final warnings = [
       if (widget.initial.needsCheck) l10n.editLineNotOnImage,
       if (widget.initial.groupsDiffer) l10n.editLineGroupsDiffer,
@@ -198,15 +203,18 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
                       ],
                     ),
             ),
-            if (!_isFree && compounds != null && compounds.isNotEmpty)
+            if (!_isFree && hasFormChoice)
               Gutter(
                 top: AppSpacing.md,
                 child: DsDropdown<String>(
                   label: l10n.formOnLabel,
-                  value: !_isCompound ? _elementalValue : (compounds.containsKey(_form) ? _form : NutrientForm.unknown),
+                  value: !_isCompound
+                      ? _elementalValue
+                      : ((compounds?.containsKey(_form) ?? false) ? _form : NutrientForm.unknown),
                   entries: [
                     (value: _elementalValue, label: l10n.elementalOption),
-                    for (final fid in compounds.keys) (value: fid, label: compoundMeta?[fid]?.nameVi ?? fid),
+                    for (final fid in compounds?.keys ?? const <String>[])
+                      (value: fid, label: compoundMeta?[fid]?.nameVi ?? fid),
                     (value: NutrientForm.unknown, label: l10n.unknownFormCautious),
                   ],
                   onSelected: (v) => setState(() {

@@ -138,7 +138,9 @@ abstract interface class JournalRepository {
 
   Future<int> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom});
   Future<ScheduleChange> updateSchedule(int id, {int? timeOfDay, double? servings, required String today});
-  Future<void> endSchedule(int id, {required String today});
+
+  /// Kết thúc lịch từ [today] (hôm nay đã đánh dấu thì từ ngày mai); trả ngày lịch hết hiệu lực.
+  Future<String> endSchedule(int id, {required String today});
   Future<List<Schedule>> schedulesOn(String day);
 
   /// Mọi lịch chưa kết thúc tính tới [day] (`validTo == null || validTo > day`), gồm cả lịch bắt đầu sau [day]; xếp
@@ -1086,19 +1088,21 @@ class InMemoryJournalRepository implements JournalRepository {
   }
 
   @override
-  Future<void> endSchedule(int id, {required String today}) async {
+  Future<String> endSchedule(int id, {required String today}) async {
     final idx = _schedules.indexWhere((s) => s.id == id);
     if (idx < 0) throw StateError('Không có lịch $id');
     final old = _schedules[idx];
-    if (old.validTo != null) {
+    final closed = old.validTo;
+    if (closed != null) {
       _changed(JournalWrites.schedule);
-      return;
+      return closed;
     }
     final marked = _occurrences.any((o) => o.scheduleId == id && o.day == today);
     var to = marked ? nextDay(today) : today;
     if (to.compareTo(old.validFrom) < 0) to = old.validFrom;
     _schedules[idx] = Schedule(old.id, old.productId, old.timeOfDay, old.servings, old.validFrom, to);
     _changed(JournalWrites.schedule);
+    return to;
   }
 
   @override

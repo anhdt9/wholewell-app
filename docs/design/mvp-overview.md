@@ -128,7 +128,7 @@ flowchart LR
 
 - **Khung ±2 giờ** quanh giờ của mỗi lần theo lịch (quy tắc của app, plan mục Thực phẩm bổ sung), áp cho **mọi** cách ghi:
   - Ghi từ nút Ghi: trong khung của một lần chưa đánh dấu thì tự gắn vào lần đó ("Đã ghi lần uống 20:00 theo lịch"), ngoài khung là lần uống thêm ("Đã ghi lần uống thêm"); thông báo nhỏ có "Sửa" để đổi. Xét cả các lần của ngày trước có khung kéo qua nửa đêm: 00:30 ghi bằng nút Ghi vẫn gắn vào lần 23:00 hôm trước, giống nút trên thông báo.
-  - Nút của một lần theo lịch (thẻ Lần uống tới, Bổ sung, Lần uống hôm nay): trong khung là [Đã uống]; trước khung là [Uống sớm?], chạm thì hỏi "Lần 20:00 theo lịch" hay "Lần uống thêm".
+  - Nút của một lần theo lịch (thẻ Lần uống tới, Bổ sung, Lần uống hôm nay): trong khung là [Đã uống]; trước khung là [Uống sớm?], chạm thì hỏi "Lần 20:00 theo lịch" hay "Lần uống thêm". Riêng thẻ ở Hôm nay chỉ hiện [Đã uống] từ đúng giờ uống; trong 1 giờ trước đó là [Uống sớm?], sớm hơn không có nút (05/12/2026, [next-dose-card](next-dose-card.md)).
   - Hai khung chồng nhau (vd. 08:00 và 09:00) thì gắn vào lần gần giờ uống nhất.
 - **Ranh giới ngày:** lượng nạp tính vào ngày của giờ uống thực tế. Lần 23:00 bấm "Đã uống" lúc 00:30 (còn trong khung) vẫn đánh dấu lần 23:00, nhưng lượng nạp tính cho ngày mới. Hết khung (2 giờ sau giờ lịch) mà chưa đánh dấu thì lần đó hiện "Chưa đánh dấu" ở Lần uống hôm nay; người dùng vẫn đánh dấu muộn được, chọn giờ thực tế. Thông báo của lần đó: Android tự gỡ khi hết khung; iOS không gỡ được, nên chạm sau khi hết khung thì mở app và hỏi cách ghi.
 - **Đổi giờ hoặc ngày khi ghi** ("Chạm giờ để đổi", ghi cho ngày cũ): tính lại cách gắn theo lịch của ngày được chọn. Vd. sáng hôm sau ghi bù lần 20:00 hôm qua: chọn hôm qua, 20:10 → thành lần 20:00 theo lịch.
@@ -477,7 +477,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 ```
 ┌──────────────────────────────┐  ┌──────────────────────────────┐
 │ Ghi nước · 14:05             │  │ ←  Ghi buổi tập              │
-│ [150 ml] [250 ml✓] [500 ml]  │  │ Hoạt động                    │
+│ [100 ml] [150 ml] [200 ml✓]  │  │ Hoạt động                    │
 │ Số khác [      ] ml          │  │ [ 🔍 Đi bộ nhanh 5,6–6,3 km/h]│
 │ [         Lưu             ]  │  │ Bắt đầu [ 06:30 ]            │
 └──────────────────────────────┘  │ Thời lượng [ 30 ] phút       │
@@ -544,7 +544,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 ```
 
 - Chưa có lịch: "Chưa có lịch uống. Mở một sản phẩm để đặt lịch." Dòng cảnh báo lịch và lưu ý lịch hiện ở mọi sản phẩm góp vào. "Sắp hết", "Đã hết hạn" ghi bằng chữ. Không link cửa hàng.
-- **Kho theo hộp:** một sản phẩm có thể có nhiều hộp, mỗi hộp một số còn lại và hạn dùng. "Còn", "hết khoảng" chỉ tính hộp còn hạn; HSD hiện hộp còn hạn sớm nhất; **Lần uống luôn được ghi và luôn tính vào giới hạn;** kho chỉ ảnh hưởng việc trừ. Có hộp còn hạn: trừ hộp hết hạn sớm nhất. Chỉ còn hộp đã hết hạn: hỏi "Trừ vào hộp đã hết hạn?" [Trừ] [Không trừ]. Kho còn 0: vẫn ghi, báo "Kho đã hết · Thêm hộp". Số còn không bao giờ âm. Hộp đã hết hạn hiện riêng "Đã hết hạn: {n} viên". "Sắp hết" khi dự kiến còn dùng được ≤7 ngày; "Đã hết hạn" khi qua tháng ghi trên hộp (quy tắc của app).
+- **Kho theo hộp:** một sản phẩm có thể có nhiều hộp, mỗi hộp một số còn lại và hạn dùng. "Còn", "hết khoảng" chỉ tính hộp còn hạn; HSD hiện hộp còn hạn sớm nhất; **Lần uống luôn được ghi và luôn tính vào giới hạn;** kho chỉ ảnh hưởng việc trừ. Có hộp còn hạn: trừ hộp hết hạn sớm nhất. Chỉ còn hộp đã hết hạn: hỏi "Trừ vào hộp đã hết hạn?" [Trừ] [Không trừ]. Kho còn 0: vẫn ghi, báo "Kho đã hết" kèm lối "Thêm hộp". Số còn không bao giờ âm. Hộp đã hết hạn hiện riêng "Đã hết hạn: {n} viên". "Sắp hết" khi dự kiến còn dùng được ≤7 ngày; "Đã hết hạn" khi qua tháng ghi trên hộp (quy tắc của app).
 - Lần uống: chạm giờ để sửa giờ thực tế; bỏ qua không trừ kho. Nhắc lại, dời lịch ở thiết kế Lịch uống.
 
 ### Chi tiết chất
@@ -711,7 +711,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 └──────────────────────────────┘
 ```
 
-- **Hiển thị:** công tắc Ẩn số calo; công tắc thẻ "Bạn có biết" (mặc định bật); giao diện Theo máy / Sáng / Tối; cỡ chữ theo máy.
+- **Hiển thị:** công tắc Ẩn số calo; mục "Thẻ ở màn Hôm nay" gồm công tắc "Bạn có biết" và "Lần uống sắp tới" (mặc định bật, [next-dose-card](next-dose-card.md)); giao diện Theo máy / Sáng / Tối; cỡ chữ theo máy.
 - **Giờ trong ngày:** giờ thức, ba bữa chính, giờ ngủ; mặc định 06:00, 07:00, 12:00, 19:00, 22:30. Dùng để chọn bữa theo giờ, xếp lịch theo quy tắc lịch 2 và 5, gợi ý giờ khi đặt lịch. Lần đầu đặt lịch uống thì hỏi xác nhận các giờ này.
 - **Quyền riêng tư:** rút đồng ý = xóa toàn bộ và về Chào mừng, phải gõ "XÓA" như xóa toàn bộ; xuất ra tệp đọc được, cảnh báo không mã hóa; xóa toàn bộ phải gõ "XÓA", nút màu `error`. Đã bật Google Drive thì màn xác nhận có ô "Xóa cả bản sao lưu trên Google Drive" (rút đồng ý: đánh sẵn; xóa toàn bộ: không đánh sẵn) và ghi rõ tệp sao lưu đã xuất ra ngoài thì app không xóa được. Dữ liệu trên máy luôn xóa ngay. Mất mạng hoặc hết phiên đăng nhập Google: app chỉ giữ một dấu "cần xóa bản trên Drive" (không có dữ liệu sức khỏe), báo "Chưa xóa được bản trên Google Drive. App sẽ thử lại khi có mạng." và thử lại mỗi lần mở app; hết phiên thì hiện [Đăng nhập để xóa] và cách tự xóa trong Google Drive (Cài đặt → Quản lý ứng dụng). Xóa xong bản trên Drive thì thu hồi quyền đăng nhập Google và xóa dấu "cần xóa".
 - **Nguồn số liệu:** màn duy nhất ghi tên chuẩn (RDA, AI, UL, EER, AMDR, MET, Physical Activity Guidelines, FDA) và tổ chức, mỗi chuẩn một câu giải thích, ngày tra, link mở trình duyệt; danh sách quy tắc lịch kèm nguồn; phiên bản gói dữ liệu. Lấy từ gói dữ liệu, không viết tay.

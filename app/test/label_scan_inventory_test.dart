@@ -259,7 +259,7 @@ void main() {
       await tester.tap(find.text('Chụp ảnh nhãn (tên, thành phần)'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Chưa có quyền máy ảnh'), findsOneWidget);
-      expect(find.text('Mở cài đặt'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Mở cài đặt'), findsOneWidget, reason: 'nút viền trên thẻ lỗi');
 
       // Chọn ảnh từ thư viện -> bấm Đọc 1 ảnh -> mở Xác nhận thành phần.
       await tester.ensureVisible(find.text('Chọn ảnh từ thư viện'));
@@ -279,7 +279,7 @@ void main() {
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Tiếp tục')).onPressed, isNull);
 
       // Sửa Vitamin D3 thành 25 µg rồi xác nhận cả 2 dòng.
-      await tester.tap(find.text('Sửa').first);
+      await tester.tap(find.byTooltip('Sửa').first);
       await tester.pumpAndSettle();
       await pickFromDropdown(tester, find.byType(DsDropdown<LabelUnit>), 'µg');
       await tester.tap(find.text('Xác nhận'));
@@ -367,9 +367,11 @@ void main() {
       await tester.tap(find.text('Trừ'));
       await tester.pumpAndSettle();
 
-      // Chỉ 1 phản hồi chính: Bảng cảnh báo vượt UL kèm dòng "Kho đã hết · Thêm hộp" bên trong.
+      // Chỉ 1 phản hồi chính: Bảng cảnh báo vượt UL kèm dòng "Kho đã hết" và nút "Thêm hộp" bên trong.
       expect(find.textContaining('Magie vượt giới hạn an toàn'), findsAtLeastNWidgets(1));
-      expect(find.text('Kho đã hết · Thêm hộp'), findsOneWidget);
+      expect(find.textContaining('⚠'), findsNothing, reason: 'thẻ cảnh báo đã có biểu tượng');
+      expect(find.text('Kho đã hết'), findsOneWidget);
+      expect(find.text('Thêm hộp'), findsOneWidget, reason: 'chỉ nút, chữ không lặp lại hành động');
       expect(find.byType(SnackBar), findsNothing);
 
       // Đóng bảng cảnh báo -> sang Nhật ký phải hiện đúng tên sản phẩm "Magie Cao" (không bị "Bổ sung").
@@ -460,7 +462,7 @@ void main() {
       expect(find.textContaining('chưa phù hợp với chất này'), findsOneWidget);
 
       // Sửa Folate: `mg` không hợp nên ô đơn vị để trống (không tự chọn), chọn µg -> cảnh báo biến mất.
-      await tester.tap(find.text('Sửa').first);
+      await tester.tap(find.byTooltip('Sửa').first);
       await tester.pumpAndSettle();
       await pickFromDropdown(tester, find.byType(DsDropdown<LabelUnit>), 'µg');
       await tester.tap(find.text('Xác nhận'));

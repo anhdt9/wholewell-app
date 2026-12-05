@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show DartPluginRegistrant;
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,14 @@ Future<void> main() async {
   PerfProbe.mark('run_app');
   runApp(WholeWellApp(app: app));
   unawaited(app.start());
+}
+
+/// Điểm vào không giao diện: Android chạy khi bấm "Đã uống" trên thông báo lúc app đã đóng (ADR 0016).
+@pragma('vm:entry-point')
+Future<void> reminderLogMain() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  await runBackgroundReminderLog();
 }
 
 class WholeWellApp extends StatefulWidget {

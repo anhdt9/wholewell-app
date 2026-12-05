@@ -36,10 +36,10 @@ Không có số hay quy tắc mới. Giới hạn an toàn và quy tắc lịch 
 - **Thanh trên cùng** (`home_screen.dart`), ở tab Hôm nay và Nhật ký:
   - **Bỏ chữ tiêu đề** "Hôm nay" / "Nhật ký": thanh chọn ngày đã ghi "Hôm nay, 1/12" và thanh tab dưới đã cho biết tab nào. Nếu giữ chữ tiêu đề, thanh chọn ngày không nằm giữa được trên màn hẹp mà không đè lên chữ.
   - Thanh chọn ngày là `title`, `centerTitle: true`.
-  - Lề phải là chỗ 48 dp cho chuông. Chỗ này luôn được chừa, kể cả khi không hiện chuông, để thanh chọn ngày không xê dịch khi đổi ngày. Lề trái chừa cùng độ rộng cho cân.
+  - Lề phải là một ô 48 dp ở ngoài cùng: xem hôm nay là chuông, xem ngày khác là nút » "Về hôm nay" (chủ dự án duyệt 05/12/2026), nền tonal của M3 để không lạc xa nút ›. Ô này luôn được chừa, kể cả khi trống, để thanh chọn ngày không xê dịch khi đổi ngày. Lề trái chừa cùng độ rộng cho cân.
   - Tab Bổ sung và Tôi giữ tiêu đề chữ như cũ.
 - **Mất tính năng chạm tiêu đề "Hôm nay" để về hôm nay** (today-warnings-and-energy, mục 8), vì không còn tiêu đề. Vẫn về hôm nay được bằng:
-  - nhấn giữ ›;
+  - nút » ở ngoài cùng bên phải khi đang xem ngày khác (từ 05/12/2026, thay thao tác nhấn giữ ›; nút › có lại bong bóng "Ngày sau");
   - chạm lại tab Hôm nay;
   - rời tab Bổ sung hoặc Tôi rồi quay lại.
 - **Chuông** (`LucideIcons.bell`):
@@ -76,6 +76,7 @@ Không có số hay quy tắc mới. Giới hạn an toàn và quy tắc lịch 
 
 - [ ] Tab Hôm nay và Nhật ký: không có chữ tiêu đề; thanh chọn ngày nằm giữa (tâm lệch tâm màn không quá 1 dp); chỗ chuông ở lề phải (test màn).
 - [ ] Xem ngày cũ: không có chuông; thanh chọn ngày vẫn ở cùng vị trí (test màn).
+- [ ] Xem ngày cũ: nút » nằm đúng chỗ chuông, bên phải ›; chạm thì về hôm nay và » biến mất. Xem hôm nay không có » (test màn).
 - [ ] Hôm nay có kẽm, sắt vượt và 2 lưu ý: huy hiệu "4" màu đỏ. Bảng có:
   - phần vượt giới hạn với 2 mục, đủ lượng, giới hạn, % vượt, theo thứ tự % giảm dần;
   - phần lưu ý với 2 mục, đủ chữ và giờ (test màn).

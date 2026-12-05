@@ -83,6 +83,7 @@ Bản đầu (thẻ Lưu ý lịch thu thành một dòng mở bảng chuông, n
 **Thẻ vượt giới hạn (tab Hôm nay):** như hiện nay, nhưng chỉ xét các chất **chưa đọc** hôm nay: thẻ hiện chất vừa vượt gần nhất trong số đó (`latestUlCrossing` trên các cờ chưa đọc). Mọi chất vượt đã đọc thì không có thẻ.
 - Đã đọc kẽm, sau đó sắt mới vượt: thẻ hiện sắt.
 - Chất đã đọc tăng thêm: không hiện lại (bảng phản hồi sau khi ghi và khung báo trước ở mục B đã báo).
+- Chất đã đọc, hết vượt rồi vượt lại mà không có bảng phản hồi (ghi từ nút trên thông báo): bỏ dấu đã đọc, thành chưa đọc (sửa 05/12/2026).
 - Ngày mới: mọi chất thành chưa đọc.
 
 **Chuông:** hiện khi xem hôm nay, đã đọc xong dữ liệu, và có ít nhất một chất vượt hoặc một lưu ý lịch, **kể cả đã đọc**.

@@ -16,4 +16,15 @@ abstract final class UiStateKeys {
 
   /// Nhắc sao lưu ẩn tới lúc này (mili giây UTC), sau khi chọn "Để sau" (đặc tả audit-decisions-2026-12, T1).
   static const backupReminderSnoozedUntil = 'backup_reminder_snoozed_until';
+
+  /// Đã bấm "Để sau" ở thẻ "Nhắc giờ có thể trễ"; xóa khi thấy máy cho đặt báo thức chính xác (đặc tả
+  /// exact-reminder-notice).
+  static const lateReminderNoticeHidden = 'late_reminder_notice_hidden';
+
+  /// `0`: đã tắt "Lần uống sắp tới" ở Tôi → Hiển thị, thẻ chỉ hiện từ đúng giờ uống; không có khóa là bật (đặc tả
+  /// next-dose-card).
+  static const upcomingDoseCard = 'upcoming_dose_card';
+
+  /// Lần uống đã ẩn thẻ bằng ✕ khi chưa tới giờ: "{ngày}|{phút trong ngày}" (đặc tả next-dose-card).
+  static const hiddenDoseSlot = 'hidden_dose_slot';
 }

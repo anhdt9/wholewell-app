@@ -242,7 +242,7 @@ Trước                                  Sau
 | Tỷ lệ, dòng | {Nhóm} {x}% · khoảng {a}–{b}% · trong khoảng / thấp hơn khoảng / cao hơn khoảng |
 | Tỷ lệ, trình đọc | Năng lượng đến từ: đạm {a}%, béo {b}%, carb {c}% |
 | Tên nhóm | Đạm · Béo · Carb |
-| Tiêu đề, trình đọc | Về ngày hôm nay |
+| Tiêu đề, trình đọc | Về ngày hôm nay (đã bỏ 01/12/2026; nay là nút » "Về hôm nay", [today-alerts-bell](today-alerts-bell.md)) |
 | Đường bổ sung | {x} g hôm nay · ~{p}% · Vượt 10 g mỗi bữa: {bữa} {g} g, {bữa} {g} g |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)

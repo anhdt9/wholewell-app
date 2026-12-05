@@ -49,6 +49,24 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<Result<void>> setShowTipCard(bool show) async => _write(() => data = _copy(showTipCard: show));
 
+  @override
+  Future<Result<void>> setShowUpcomingDose(bool show) async => _write(() {
+    writes.add('upcomingDose:${show ? 'show' : 'hide'}');
+    _setUi(UiStateKeys.upcomingDoseCard, show ? null : '0');
+  });
+
+  @override
+  Future<Result<void>> setHiddenDoseSlot(String? slot) async => _write(() {
+    writes.add('hiddenDose:${slot ?? ''}');
+    _setUi(UiStateKeys.hiddenDoseSlot, slot);
+  });
+
+  /// Ghi một khóa trạng thái giao diện; [value] null thì xóa khóa.
+  void _setUi(String key, String? value) {
+    final ui = {..._data.uiState}..remove(key);
+    data = _copy(uiState: {...ui, key: ?value});
+  }
+
   /// Lần ghi đã nhận, theo thứ tự (vd. `profile:30:caution=false`, `dayTimes`, `notifications:grant:notif-1`).
   final writes = <String>[];
 
@@ -95,6 +113,21 @@ class FakeSettingsRepository implements SettingsRepository {
       uiState: {..._data.uiState, UiStateKeys.backupReminderSnoozedUntil: '${until.toUtc().millisecondsSinceEpoch}'},
     );
   });
+
+  @override
+  Future<Result<void>> setLateReminderNoticeHidden({required bool hidden}) async {
+    if (hidden == _data.uiState.containsKey(UiStateKeys.lateReminderNoticeHidden)) return const Result.ok(null);
+    return _write(() {
+      writes.add('lateReminderNotice:${hidden ? 'hide' : 'show'}');
+      final ui = {..._data.uiState};
+      if (hidden) {
+        ui[UiStateKeys.lateReminderNoticeHidden] = '1';
+      } else {
+        ui.remove(UiStateKeys.lateReminderNoticeHidden);
+      }
+      data = _copy(uiState: ui);
+    });
+  }
 
   @override
   Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds) async => _write(() {

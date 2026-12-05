@@ -211,6 +211,7 @@ class _ProductRow extends StatelessWidget {
           ],
         ],
       ),
+      trailing: const Icon(Symbols.chevron_right),
       onTap: () => context.pushOnce<void>(AppRoutes.product(p.id)),
     );
   }

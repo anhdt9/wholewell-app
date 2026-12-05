@@ -178,12 +178,13 @@ class _WarningContent extends StatelessWidget {
           children: [
             Expanded(child: Text(feedbackSummaryText(l10n, feedback.summary), style: t.bodyMedium)),
             if (onEdit != null)
-              TextButton(
+              TextButton.icon(
                 onPressed: () {
                   Navigator.pop(context);
                   onEdit!();
                 },
-                child: Text(l10n.editAction),
+                icon: const Icon(Symbols.edit),
+                label: Text(l10n.editAction),
               ),
           ],
         ),
@@ -201,12 +202,13 @@ class _WarningContent extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(child: Text(l10n.feedbackStockOut, style: t.bodyMedium)),
                 if (onAddBox != null)
-                  TextButton(
+                  TextButton.icon(
                     onPressed: () {
                       Navigator.pop(context);
                       onAddBox!();
                     },
-                    child: Text(l10n.boxAdd),
+                    icon: const Icon(Symbols.add),
+                    label: Text(l10n.boxAdd),
                   ),
               ],
             ),

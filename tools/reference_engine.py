@@ -579,6 +579,9 @@ def convert_intake_line(inp, pack=PACK):
     if ckind == "unknown":
         by_nut = compounds.get(nid, {})
         if not by_nut:
+            # Chất không có mức khuyến nghị: con số chỉ để so giới hạn, ghi cả lượng trên nhãn, đánh dấu chưa chắc.
+            if nuts[nid]["kind"] == "NONE":
+                return {"amounts": {nid: std_val}, "ulAmounts": None, "uncertain": True, "amountsNotComputed": None}
             return {"amounts": {}, "ulAmounts": {nid: std_val}, "uncertain": True, "amountsNotComputed": "missingCompoundRatio"}
         min_r = min(by_nut.values())
         return {"amounts": {nid: std_val * min_r}, "ulAmounts": {nid: std_val}, "uncertain": True, "amountsNotComputed": None}
@@ -772,6 +775,7 @@ LINE_CASES = [
     ("row16_compound_unknown_missing", False, {"nutrientId": "magnesium", "source": "supplement", "form": "unknown", "amount": 250, "unit": "mg", "compoundKind": "unknown"}),
     ("row16_compound_unknown_pack", False, {"nutrientId": "calcium", "source": "supplement", "form": "unknown", "amount": 500, "unit": "mg", "compoundKind": "unknown"}),
     ("row16_compound_unknown_ext", True, {"nutrientId": "calcium", "source": "supplement", "form": "unknown", "amount": 500, "unit": "mg", "compoundKind": "unknown"}),
+    ("row16_compound_unknown_no_target", False, {"nutrientId": "boron", "source": "supplement", "form": "unknown", "amount": 200, "unit": "mg", "compoundKind": "unknown"}),
     ("row17_elemental_with_form", False, {"nutrientId": "calcium", "source": "supplement", "form": "calcium_carbonate", "amount": 500, "unit": "mg", "compoundKind": "elemental"}),
     ("row17_vitD_iu", False, {"nutrientId": "vitD", "source": "supplement", "form": "unknown", "amount": 1000, "unit": "iu"}),
     ("row17_niacin_mg", False, {"nutrientId": "niacin", "source": "supplement", "form": "unknown", "amount": 20, "unit": "mg"}),

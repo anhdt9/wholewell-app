@@ -8,6 +8,7 @@ import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
 import 'package:wholewell/ui/me/view_models/day_times_view_model.dart';
 import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dart';
 import 'package:wholewell/ui/me/view_models/privacy_view_model.dart';
@@ -26,6 +27,7 @@ import '../../helpers/pump_app.dart';
 
 const _profile = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.active);
 final _drive = HealthConsentStatus('drive-1', DateTime(2026, 11, 1));
+final _notifications = HealthConsentStatus('notif-1', DateTime(2026, 11, 1));
 
 ProfileViewModel _profileVm(FakeSettingsRepository settings, FakeOnboardingRepository onboarding) {
   final vm = ProfileViewModel(
@@ -48,6 +50,41 @@ PrivacyViewModel _privacyVm(FakeSettingsRepository settings, FakeBackupRepositor
 /// Nút trong hộp thoại đang mở (màn phía sau có thể có nút cùng chữ).
 Finder _dialogButton(String label) =>
     find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(TextButton, label));
+
+/// Rời app (sang cài đặt của máy) rồi quay lại.
+Future<void> _leaveAndReturn(WidgetTester tester) async {
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  await tester.pumpAndSettle();
+}
+
+/// Mở màn Nhắc giờ kiểu xin đồng ý lần đầu, tích đồng ý rồi bấm bật; trả hàm đọc kết quả màn trả về.
+Future<bool? Function()> _enableForFirstTime(WidgetTester tester, FakeNotificationService scheduler) async {
+  final vm = NotificationSettingsViewModel(settings: FakeSettingsRepository(), notifications: scheduler);
+  addTearDown(vm.dispose);
+  bool? result;
+  await pumpScreen(
+    tester,
+    Scaffold(
+      body: Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => result = await Navigator.of(context).push<bool>(
+            MaterialPageRoute(builder: (_) => NotificationSettingsScreen(viewModel: vm, firstSetupFlow: true)),
+          ),
+          child: const Text('Mở'),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('Mở'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(CheckboxListTile));
+  await tester.pump();
+  await tester.tap(find.widgetWithText(FilledButton, 'Bật nhắc giờ'));
+  await tester.pumpAndSettle();
+  await expectA11yGuidelines(tester);
+  return () => result;
+}
 
 /// Gõ chữ xác nhận của hộp thoại xóa dữ liệu.
 Future<void> _typeWipeWord(WidgetTester tester) async {
@@ -193,13 +230,65 @@ void main() {
     addTearDown(vm.dispose);
     await pumpScreen(tester, NotificationSettingsScreen(viewModel: vm));
     expect(find.text('Chưa có quyền gửi thông báo trên máy này.'), findsOneWidget);
+    // Trên thẻ cảnh báo là nút viền: nút chữ trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
+    expect(find.widgetWithText(OutlinedButton, 'Mở cài đặt'), findsOneWidget);
 
     // Người dùng bật quyền trong cài đặt máy rồi quay lại app.
     scheduler.granted = true;
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pumpAndSettle();
+    await _leaveAndReturn(tester);
     expect(find.text('Chưa có quyền gửi thông báo trên máy này.'), findsNothing);
+  });
+
+  // Android 12 trở lên: chưa được đặt báo thức chính xác thì thông báo bị hoãn khi app đã đóng (chủ dự án báo
+  // 04/12/2026), nên màn phải xin được quyền chứ không chỉ ghi chú.
+  testWidgets('màn Nhắc giờ: máy chưa cho nhắc đúng giờ thì có nút cho phép; cấp rồi quay lại thì hết cảnh báo', (
+    tester,
+  ) async {
+    final scheduler = FakeNotificationService(exactAlarmsGranted: false);
+    final vm = NotificationSettingsViewModel(
+      settings: FakeSettingsRepository(SettingsData(notificationConsent: _notifications)),
+      notifications: scheduler,
+    );
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, NotificationSettingsScreen(viewModel: vm));
+    expect(find.textContaining('chưa cho WholeWell nhắc đúng giờ'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Cho phép nhắc đúng giờ'));
+    await tester.pumpAndSettle();
+    expect(scheduler.openedExactAlarmSettingsCount, 1);
+
+    scheduler.exactAlarmsGranted = true;
+    await _leaveAndReturn(tester);
+    expect(find.textContaining('chưa cho WholeWell nhắc đúng giờ'), findsNothing);
+    expect(find.byType(NotificationSettingsScreen), findsOneWidget, reason: 'mở từ tab Tôi thì không tự đóng');
+  });
+
+  testWidgets('bật nhắc giờ lần đầu mà máy chưa cho nhắc đúng giờ: ở lại xin thêm, cấp xong thì đóng', (tester) async {
+    final scheduler = FakeNotificationService(exactAlarmsGranted: false);
+    final result = await _enableForFirstTime(tester, scheduler);
+    expect(find.byType(NotificationSettingsScreen), findsOneWidget, reason: 'còn phải xin nhắc đúng giờ');
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Cho phép nhắc đúng giờ'));
+    await tester.pumpAndSettle();
+    expect(scheduler.openedExactAlarmSettingsCount, 1);
+    await _leaveAndReturn(tester);
+    expect(find.byType(NotificationSettingsScreen), findsOneWidget, reason: 'quay lại mà chưa cấp');
+
+    scheduler.exactAlarmsGranted = true;
+    await _leaveAndReturn(tester);
+    expect(find.byType(NotificationSettingsScreen), findsNothing);
+    expect(result(), isTrue);
+  });
+
+  testWidgets('bật nhắc giờ lần đầu: "Để sau" ở bước xin nhắc đúng giờ vẫn giữ nhắc giờ đã bật', (tester) async {
+    final scheduler = FakeNotificationService(exactAlarmsGranted: false);
+    final result = await _enableForFirstTime(tester, scheduler);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Để sau'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationSettingsScreen), findsNothing);
+    expect(result(), isTrue);
+    expect(scheduler.openedExactAlarmSettingsCount, 0);
   });
 
   testWidgets('màn Quyền riêng tư: Drive, xuất dữ liệu, rút đồng ý đánh sẵn ô xóa bản trên Drive', (tester) async {
@@ -227,7 +316,9 @@ void main() {
     await export();
     expect(find.text('Chưa xuất được dữ liệu. Thử lại, hoặc chọn chỗ lưu khác.'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
+    final withdraw = find.widgetWithText(ListTile, 'Rút đồng ý');
+    expect(find.descendant(of: withdraw, matching: find.byIcon(Symbols.remove_moderator)), findsOneWidget);
+    await tester.tap(withdraw);
     await tester.pumpAndSettle();
     expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
     await tester.tap(_dialogButton('Rút đồng ý'));
@@ -248,7 +339,7 @@ void main() {
     expect(find.text('Chưa có thông tin'), findsOneWidget);
     expect(find.text('Chưa xóa được bản trên Google Drive do hết phiên đăng nhập.'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Rút đồng ý'));
+    await tester.tap(find.widgetWithText(ListTile, 'Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(find.byType(CheckboxListTile), findsNothing);
     await _typeWipeWord(tester);

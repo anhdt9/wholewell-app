@@ -234,7 +234,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       ),
     );
     final actions = [
-      TextButton(onPressed: () => _editOrAddLine(index), child: Text(l10n.editAction)),
+      IconButton(tooltip: l10n.editAction, icon: const Icon(Symbols.edit), onPressed: () => _editOrAddLine(index)),
       IconButton(
         tooltip: l10n.removeLineTooltip,
         icon: const Icon(Symbols.delete),

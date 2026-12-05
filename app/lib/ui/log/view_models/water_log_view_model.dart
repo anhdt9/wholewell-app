@@ -4,14 +4,13 @@
 /// Ghi và đọc lần gần nhất qua `JournalDayRepository`, ngày đang xem từ `ViewedDayRepository`. Builder của route tạo.
 library;
 
-import 'dart:async';
-
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/journal_day_repository.dart';
+import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
 import '../../../domain/entry_time.dart';
 
@@ -26,7 +25,9 @@ class WaterLogViewModel extends ChangeNotifier {
       _initialMl = e.ml;
       _loaded = true;
     } else {
-      unawaited(_loadLast());
+      // Hôm nay đã đọc sẵn thì có số ngay, màn có ô nhập từ khung hình đầu.
+      _last = journalDay.watchLastWaterMl(_onLast);
+      _takeLast();
     }
   }
 
@@ -36,8 +37,8 @@ class WaterLogViewModel extends ChangeNotifier {
   /// Lần uống đang sửa; null khi ghi mới.
   final WaterRecord? editing;
 
-  /// Lượng chọn nhanh (ml).
-  static const presets = [150.0, 250.0, 500.0];
+  /// Lượng chọn nhanh (ml), theo một lần uống. Ba ô để vừa một hàng cả trên máy hẹp 320 dp.
+  static const presets = [100.0, 150.0, 200.0];
 
   /// Ghi (kết quả là mã lần mới, để hoàn tác) hoặc sửa (kết quả null) với lượng ml và giờ.
   late final Command1<int?, ({double ml, DateTime at})> save;
@@ -45,16 +46,16 @@ class WaterLogViewModel extends ChangeNotifier {
   /// Xóa lần uống đang sửa (xóa ngay, kết quả là mục để Hoàn tác).
   late final Command0<UndoableDelete?> delete;
 
-  double _initialMl = 250;
+  CacheHandle<double?>? _last;
+  double _initialMl = 200;
   bool _loaded = false;
-  bool _disposed = false;
 
   bool get isEditing => editing != null;
 
   /// Đã đọc lượng của lần ghi gần nhất.
   bool get loaded => _loaded;
 
-  /// Lượng điền sẵn: lần đang sửa, hoặc lần ghi gần nhất (chưa có thì 250 ml).
+  /// Lượng điền sẵn: lần đang sửa, hoặc lần ghi gần nhất (chưa có thì 200 ml).
   double get initialMl => _initialMl;
 
   DateTime get viewedDay => _viewedDay.day;
@@ -77,12 +78,19 @@ class WaterLogViewModel extends ChangeNotifier {
   /// Lượng hợp lệ: từ trên 0 tới 5.000 ml.
   static bool validMl(double? ml) => ml != null && ml.isFinite && ml > 0 && ml <= 5000;
 
-  Future<void> _loadLast() async {
-    final r = await _journalDay.lastWaterMl();
-    if (_disposed) return;
-    if (r case Ok(:final value?)) _initialMl = value;
+  void _onLast() {
+    if (_loaded) return;
+    _takeLast();
+    if (_loaded) notifyListeners();
+  }
+
+  /// Lấy lượng lần gần nhất khi đã đọc xong; chưa ghi lần nào hay đọc lỗi thì giữ 200 ml. Chỉ lấy một lần: ô nhập
+  /// không tự đổi khi người dùng đang gõ.
+  void _takeLast() {
+    final last = _last!;
+    if (!last.loaded && last.error == null) return;
+    _initialMl = last.value ?? _initialMl;
     _loaded = true;
-    notifyListeners();
   }
 
   Future<Result<int?>> _save(({double ml, DateTime at}) input) async {
@@ -112,7 +120,7 @@ class WaterLogViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
+    _last?.cancel();
     save.dispose();
     delete.dispose();
     super.dispose();

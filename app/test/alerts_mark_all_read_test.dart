@@ -94,10 +94,19 @@ void main() {
     expect((tester.widget<Badge>(_badge).label! as Text).data, '4');
     expect(find.text('Xem chi tiết'), findsOneWidget);
     expect(find.text('Lưu ý lịch'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Cảnh báo hôm nay: 2 chất vượt giới hạn, 2 lưu ý lịch, 4 mục chưa đọc'),
+      findsOneWidget,
+    );
 
     await _openBell(tester);
     expect(_markAll, findsOneWidget);
     expect(find.bySemanticsLabel('Đánh dấu đã đọc mọi cảnh báo và lưu ý hôm nay'), findsOneWidget);
+    expect(
+      find.descendant(of: _inSheet(find.bySubtype<TextButton>()), matching: find.byIcon(Symbols.done_all)),
+      findsOneWidget,
+      reason: 'nút chữ cạnh tiêu đề có biểu tượng',
+    );
     final sheetHeight = tester.getSize(find.byType(BottomSheet)).height;
     final titleTop = tester.getTopLeft(_inSheet(find.text('Cảnh báo hôm nay'))).dy;
     await tester.tap(_markAll);
@@ -112,6 +121,11 @@ void main() {
     await _closeSheet(tester);
     expect(_bell, findsOneWidget, reason: 'còn chất vượt và lưu ý thì chuông còn');
     expect(tester.widget<Badge>(_badge).isLabelVisible, isFalse);
+    expect(
+      find.bySemanticsLabel('Cảnh báo hôm nay: 2 chất vượt giới hạn, 2 lưu ý lịch, đã đọc hết'),
+      findsOneWidget,
+      reason: 'đọc hết vẫn nói đúng số chất đang vượt',
+    );
     expect(find.text('Xem chi tiết'), findsNothing, reason: 'không còn thẻ vượt giới hạn');
     expect(find.text('Lưu ý lịch'), findsNothing, reason: 'không còn thẻ Lưu ý lịch');
 

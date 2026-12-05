@@ -315,6 +315,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final isRecipe = r.foodRef?.startsWith('recipe:') ?? false;
     final isCustom = r.foodRef?.startsWith('custom:') ?? r.labelBasisQty != null;
     return ListTile(
+      // Chạm là ghi ngay, không mở màn nào: ⊕ đầu dòng (ui-dong-bo, "Nhận ra chỗ bấm được").
+      leading: const Icon(Symbols.add_circle),
       title: Wrap(
         spacing: AppSpacing.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -342,21 +344,27 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         ],
       ),
       trailing: showMenu
-          ? MenuAnchor(
-              menuChildren: [
-                MenuItemButton(
-                  leadingIcon: const Icon(Symbols.bookmark_remove),
-                  onPressed: () => _confirmArchiveCustom(c),
-                  child: Text(l10n.addFoodUnsave),
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MenuAnchor(
+                  menuChildren: [
+                    MenuItemButton(
+                      leadingIcon: const Icon(Symbols.bookmark_remove),
+                      onPressed: () => _confirmArchiveCustom(c),
+                      child: Text(l10n.addFoodUnsave),
+                    ),
+                  ],
+                  builder: (context, menu, _) => IconButton(
+                    tooltip: l10n.addFoodOptions,
+                    icon: const Icon(Symbols.more_vert),
+                    onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+                  ),
                 ),
+                const Icon(Symbols.chevron_right),
               ],
-              builder: (context, menu, _) => IconButton(
-                tooltip: l10n.addFoodOptions,
-                icon: const Icon(Symbols.more_vert),
-                onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-              ),
             )
-          : null,
+          : const Icon(Symbols.chevron_right),
       onTap: () => _openCustomPortion(c),
     );
   }
@@ -378,7 +386,16 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       subtitle: Text(
         s.nameEn != null && s.nameEn != s.nameVi ? l10n.addFoodLibrarySubtitle(s.nameEn!, portionText) : portionText,
       ),
-      trailing: displayKcal > 0 ? CalorieText(displayKcal, hide: _vm.hideCalories) : null,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (displayKcal > 0 && !_vm.hideCalories) ...[
+            CalorieText(displayKcal, hide: _vm.hideCalories),
+            const SizedBox(width: AppSpacing.sm),
+          ],
+          const Icon(Symbols.chevron_right),
+        ],
+      ),
       onTap: () => _openLibraryDetail(s),
     );
   }

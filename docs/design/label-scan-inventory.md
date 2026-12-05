@@ -207,7 +207,7 @@ flowchart LR
 - Phản hồi sau khi lưu (`DoseRecorded`):
   - Không vượt giới hạn & `shortfall == 0`: `UndoSnack` `"Đã ghi {tên}"` + `[Hoàn tác]`.
   - Không vượt giới hạn & `shortfall > 0`: `UndoSnack` `"Đã ghi {tên} · Kho đã hết"` + `[Thêm hộp]` + `[Hoàn tác]`.
-  - **Vượt giới hạn an toàn (kể cả khi `shortfall > 0`):** chỉ hiện **1 phản hồi chính** là bảng cảnh báo giới hạn an toàn (`FoodFeedbackSheet`); nếu `shortfall > 0`, chèn thêm một hàng nhắc trung tính `"Kho đã hết · Thêm hộp"` (kèm nút chữ `Thêm hộp`) gọn bên trong bảng cảnh báo.
+  - **Vượt giới hạn an toàn (kể cả khi `shortfall > 0`):** chỉ hiện **1 phản hồi chính** là bảng cảnh báo giới hạn an toàn (`FoodFeedbackSheet`); nếu `shortfall > 0`, chèn thêm một hàng nhắc trung tính `"Kho đã hết"` kèm nút chữ `Thêm hộp` gọn bên trong bảng cảnh báo (sửa 05/12/2026: chữ không lặp lại nút).
 - Sửa / Xóa lần uống từ **Nhật ký**: cho sửa số khẩu phần (`updateDose`), giờ uống (`Giờ [ HH:mm ]` trong thân màn), hoặc xóa (`deleteDose`, hoàn trả số viên đã trừ vào hộp).
 
 ## Trạng thái
@@ -218,7 +218,7 @@ flowchart LR
 | Quét mã vạch / Ảnh nhãn | Chưa quét: khung hướng dẫn | `"Đang đọc chữ trên nhãn..."` | Không có quyền camera → nút `[Chọn ảnh từ thư viện]` / `Nhập tay`; OCR không đọc được chữ → `"Không đọc được chữ rõ trên ảnh. Hãy chụp lại hoặc nhập tay."` | Trùng mã vạch đã lưu → mở ngay Chi tiết sản phẩm |
 | Xác nhận thành phần | `"Chưa có dòng thành phần nào."` + `[+ Thêm dòng thành phần]` | — | Chưa xác nhận hết dòng → nút Tiếp tục vô hiệu + nhắc `"Hãy đánh dấu xác nhận từng dòng."` | Nghi nhầm `mg`/`µg` hoặc vượt UL 1 khẩu phần → màu vàng hổ phách trên dòng |
 | Quản lý hộp | `"Chưa có hộp nào."` + `[+ Thêm hộp]` | — | Hạn dùng sai định dạng → `"Nhập hạn dùng theo tháng/năm (MM/YYYY), tháng từ 01 đến 12."`; số lượng âm → `"Số còn lại không được âm."` | Tách nhóm `Đã hết hạn` |
-| Ghi bổ sung | `"Chưa có sản phẩm nào trong Kho."`, dòng `Thêm sản phẩm` + nút `Ghi một lần` | `"Đang lưu..."` | Số khẩu phần ≤ 0 → `"Nhập số khẩu phần lớn hơn 0."` | Hộp thoại `Trừ vào hộp đã hết hạn?`; Bảng cảnh báo vượt giới hạn (kèm `"Kho đã hết · Thêm hộp"` nếu `shortfall > 0`) |
+| Ghi bổ sung | `"Chưa có sản phẩm nào trong Kho."`, dòng `Thêm sản phẩm` + nút `Ghi một lần` | `"Đang lưu..."` | Số khẩu phần ≤ 0 → `"Nhập số khẩu phần lớn hơn 0."` | Hộp thoại `Trừ vào hộp đã hết hạn?`; Bảng cảnh báo vượt giới hạn (kèm dòng `"Kho đã hết"` và nút `Thêm hộp` nếu `shortfall > 0`) |
 
 ## Nội dung chữ
 
@@ -229,7 +229,7 @@ flowchart LR
 | Cảnh báo đơn vị / UL ở dòng OCR | `Số này khá lớn so với mức thông thường, hãy kiểm lại đơn vị mg/µg trên nhãn.` |
 | Hỏi trừ hộp hết hạn | `Trừ vào hộp đã hết hạn?` / `Sản phẩm này không còn hộp còn hạn. Bạn muốn trừ vào hộp đã hết hạn hay chỉ ghi lần uống?` / `[Không trừ]` / `[Trừ]` |
 | Kho hết (không vượt giới hạn) | `Đã ghi {tên} · Kho đã hết` (`[Thêm hộp]`, `[Hoàn tác]`) |
-| Kho hết (trong bảng cảnh báo vượt giới hạn) | `Kho đã hết · Thêm hộp` |
+| Kho hết (trong bảng cảnh báo vượt giới hạn) | `Kho đã hết` (`[Thêm hộp]`) |
 | Lưu ý sửa thành phần | `Thay đổi thành phần chỉ áp dụng cho lần uống mới.` |
 | Dòng chưa rõ dạng | `Chưa rõ dạng: tính giới hạn theo cách thận trọng nhất; so mức khuyến nghị là chưa chắc.` |
 

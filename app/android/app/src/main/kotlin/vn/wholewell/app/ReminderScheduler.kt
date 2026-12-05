@@ -17,10 +17,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+/** Phía Android của kênh nhắc giờ; [background]: gắn với engine không giao diện ghi từ nút "Đã uống". */
 class ReminderScheduler(
     private val context: Context,
     private val activity: Activity?,
     private val flutterApi: ReminderFlutterApi,
+    private val background: Boolean = false,
 ) : ReminderHostApi {
 
     companion object {
@@ -37,6 +39,10 @@ class ReminderScheduler(
         const val EXTRA_ACTION_KIND = "wholewell_action_kind"
         const val EXTRA_TIME_OF_DAY = "wholewell_time_of_day"
         const val EXTRA_SCHEDULE_IDS = "wholewell_schedule_ids"
+        /** Ngày của lần nhắc trên thông báo (`YYYY-MM-DD`). */
+        const val EXTRA_DAY = "wholewell_day"
+        /** Giờ đã đặt của chuông (mili giây từ epoch). */
+        const val EXTRA_TRIGGER_AT = "wholewell_trigger_at"
 
         fun notificationIdForTime(minutesOfDay: Int): Int = 1000 + (minutesOfDay and 0x7FFF)
 
@@ -100,6 +106,7 @@ class ReminderScheduler(
             val intent = Intent(ctx, ReminderReceiver::class.java).apply {
                 action = ReminderReceiver.ACTION_TRIGGER
                 putExtra(EXTRA_TIME_OF_DAY, slot.timeOfDayMinutes)
+                putExtra(EXTRA_TRIGGER_AT, triggerAt)
             }
             val pi = PendingIntent.getBroadcast(
                 ctx,
@@ -137,60 +144,135 @@ class ReminderScheduler(
             nm.cancel(notificationIdForTime(timeOfDayMinutes))
         }
 
-        /** Thông báo cho các lịch cần nhắc [due] của khung (số loại, tên, mã lịch chỉ gồm các lịch này). */
-        fun showDoseNotification(ctx: Context, slot: ReminderSlot, due: List<ReminderEntry>) {
+        /**
+         * Thông báo cho các lịch cần nhắc [due] của khung trong ngày [day] (số loại, tên, mã lịch chỉ gồm các lịch
+         * này). Android 12+: "Đã uống" ghi ngay, bắt mở khóa máy trước; máy cũ hơn không có cờ đó nên mở app.
+         */
+        fun showDoseNotification(ctx: Context, slot: ReminderSlot, due: List<ReminderEntry>, day: String) {
             ensureChannels(ctx)
-            val idsArray = due.map { it.scheduleId }.toIntArray()
+            val tod = slot.timeOfDayMinutes
+            val ids = due.map { it.scheduleId }
             val detailText = ReminderLogic.detailText(slot, due)
+            val openApp = openAppIntent(ctx, tod, ids, day)
 
-            val openAppIntent = Intent(ctx, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra(EXTRA_ACTION_KIND, "openTodayDoses")
-                putExtra(EXTRA_TIME_OF_DAY, slot.timeOfDayMinutes)
-                putExtra(EXTRA_SCHEDULE_IDS, idsArray)
+            val take = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Notification.Action.Builder(
+                    null,
+                    ReminderLogic.takeActionLabel(due.size, logsDirectly = true),
+                    logDoseIntent(ctx, tod, ids, day),
+                ).setAuthenticationRequired(true)
+            } else {
+                Notification.Action.Builder(
+                    null,
+                    ReminderLogic.takeActionLabel(due.size, logsDirectly = false),
+                    markTakenIntent(ctx, tod, ids, day),
+                )
             }
-            val openAppPi = PendingIntent.getActivity(
-                ctx,
-                slot.timeOfDayMinutes * 2 + 1,
-                openAppIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-
-            val markTakenIntent = Intent(ctx, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra(EXTRA_ACTION_KIND, "markTaken")
-                putExtra(EXTRA_TIME_OF_DAY, slot.timeOfDayMinutes)
-                putExtra(EXTRA_SCHEDULE_IDS, idsArray)
-            }
-            val markTakenPi = PendingIntent.getActivity(
-                ctx,
-                slot.timeOfDayMinutes * 2 + 2,
-                markTakenIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-
+            val builder = slotNotification(ctx, tod)
+                .setTimeoutAfter(ReminderLogic.TIMEOUT_MILLIS)
+                .setContentIntent(openApp)
+                .addAction(take.build())
+                .addAction(Notification.Action.Builder(null, ReminderLogic.TEXT_OPEN_APP, openApp).build())
             val body = ReminderLogic.formatNotificationBody(due.size, detailText)
-            val builder = Notification.Builder(ctx, NOTIF_CHANNEL_ID)
+            if (body != null) {
+                builder.setContentText(body)
+                if (!detailText.isNullOrBlank()) builder.setStyle(Notification.BigTextStyle().bigText(body))
+            }
+            notificationManager(ctx).notify(notificationIdForTime(tod), builder.build())
+        }
+
+        /** Ngay sau khi bấm "Đã uống": bỏ hai nút, không kêu lại; ở lại tới khi có kết quả. */
+        fun showLoggingNotice(ctx: Context, tod: Int, ids: List<Int>, day: String) {
+            ensureChannels(ctx)
+            val notif = slotNotification(ctx, tod)
+                .setContentText(ReminderLogic.TEXT_LOGGING)
+                .setOnlyAlertOnce(true)
+                .setContentIntent(openAppIntent(ctx, tod, ids, day))
+                .build()
+            notificationManager(ctx).notify(notificationIdForTime(tod), notif)
+        }
+
+        /**
+         * Chưa ghi được lần uống ([expiredBox]: vì có hộp đã hết hạn): thay thông báo của giờ nhắc, có chuông, không tự
+         * mất; chạm thì mở app và bảng "Đến giờ uống" của đúng giờ, đúng ngày.
+         */
+        fun showNotLoggedNotice(ctx: Context, job: ReminderLogJob, expiredBox: Boolean) {
+            ensureChannels(ctx)
+            val tod = job.timeOfDayMinutes
+            val text = if (expiredBox) ReminderLogic.TEXT_EXPIRED_BOX else ReminderLogic.TEXT_LOG_FAILED
+            val notif = slotNotification(ctx, tod)
+                .setContentText(text)
+                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setContentIntent(markTakenIntent(ctx, tod, job.scheduleIds, job.day))
+                .build()
+            val nm = notificationManager(ctx)
+            // Gỡ trước để thông báo mới kêu và hiện nổi như thông báo nhắc.
+            nm.cancel(notificationIdForTime(tod))
+            nm.notify(notificationIdForTime(tod), notif)
+        }
+
+        /** Đóng thông báo đang hiện của giờ nhắc. */
+        fun cancelNotice(ctx: Context, tod: Int) {
+            notificationManager(ctx).cancel(notificationIdForTime(tod))
+        }
+
+        private fun notificationManager(ctx: Context) =
+            ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        /** Phần chung của mọi thông báo của một giờ nhắc. */
+        private fun slotNotification(ctx: Context, tod: Int): Notification.Builder =
+            Notification.Builder(ctx, NOTIF_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_wholewell)
-                .setContentTitle(ReminderLogic.formatNotificationTitle(slot.timeOfDayMinutes))
-                .setContentText(body)
+                .setContentTitle(ReminderLogic.formatNotificationTitle(tod))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
-                .setTimeoutAfter(ReminderLogic.TIMEOUT_MILLIS)
-                .setContentIntent(openAppPi)
-                .addAction(
-                    Notification.Action.Builder(null, "Đã uống", markTakenPi).build(),
-                )
-                .addAction(
-                    Notification.Action.Builder(null, "Mở app", openAppPi).build(),
-                )
-            if (!detailText.isNullOrBlank()) {
-                builder.setStyle(Notification.BigTextStyle().bigText(body))
-            }
-            val notif = builder.build()
 
-            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.notify(notificationIdForTime(slot.timeOfDayMinutes), notif)
+        private fun Intent.putSlotExtras(tod: Int, ids: List<Int>, day: String): Intent = apply {
+            putExtra(EXTRA_TIME_OF_DAY, tod)
+            putExtra(EXTRA_SCHEDULE_IDS, ids.toIntArray())
+            putExtra(EXTRA_DAY, day)
+        }
+
+        private fun activityIntent(
+            ctx: Context,
+            kind: String,
+            requestCode: Int,
+            tod: Int,
+            ids: List<Int>,
+            day: String,
+        ): PendingIntent {
+            val intent = Intent(ctx, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(EXTRA_ACTION_KIND, kind)
+            }.putSlotExtras(tod, ids, day)
+            return PendingIntent.getActivity(
+                ctx,
+                requestCode,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+
+        /** Mở app ở "Lần uống hôm nay". */
+        private fun openAppIntent(ctx: Context, tod: Int, ids: List<Int>, day: String): PendingIntent =
+            activityIntent(ctx, "openTodayDoses", tod * 2 + 1, tod, ids, day)
+
+        /** Mở app và bảng "Đến giờ uống". */
+        private fun markTakenIntent(ctx: Context, tod: Int, ids: List<Int>, day: String): PendingIntent =
+            activityIntent(ctx, "markTaken", tod * 2 + 2, tod, ids, day)
+
+        /** Ghi ngay, không mở app. */
+        private fun logDoseIntent(ctx: Context, tod: Int, ids: List<Int>, day: String): PendingIntent {
+            val intent = Intent(ctx, ReminderReceiver::class.java).apply {
+                action = ReminderReceiver.ACTION_LOG_DOSE
+                addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+            }.putSlotExtras(tod, ids, day)
+            return PendingIntent.getBroadcast(
+                ctx,
+                tod,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
         }
     }
 
@@ -207,11 +289,11 @@ class ReminderScheduler(
             null
         }
         val ids = intent.getIntArrayExtra(EXTRA_SCHEDULE_IDS)?.toList() ?: emptyList()
+        val day = intent.getStringExtra(EXTRA_DAY)
         intent.removeExtra(EXTRA_ACTION_KIND)
 
         if (timeOfDay != null && (kind == "markTaken" || kind == "openTodayDoses")) {
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.cancel(notificationIdForTime(timeOfDay))
+            cancelNotice(context, timeOfDay)
         }
 
         val payload = PbNotificationAction(
@@ -222,6 +304,7 @@ class ReminderScheduler(
             },
             timeOfDayMinutes = timeOfDay?.toLong(),
             scheduleIds = ids.map { it.toLong() },
+            day = day,
         )
         pendingAction = payload
         if (deliverOverChannel) {
@@ -269,21 +352,30 @@ class ReminderScheduler(
         return canScheduleExact(am)
     }
 
+    override fun openExactAlarmSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        openSettings(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, packageUri()))
+    }
+
     override fun openNotificationSettings() {
-        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
+        openSettings(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            },
+        )
+    }
+
+    /** Mở một màn cài đặt của máy; máy không có màn đó thì mở trang thông tin app. */
+    private fun openSettings(intent: Intent) {
         try {
-            context.startActivity(intent)
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: Exception) {
-            val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.fromParts("package", context.packageName, null)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(fallback)
+            val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri())
+            context.startActivity(fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
+
+    private fun packageUri(): Uri = Uri.fromParts("package", context.packageName, null)
 
     override fun syncSchedules(slots: List<PbReminderSlot>) {
         val day = today()
@@ -318,10 +410,7 @@ class ReminderScheduler(
             .apply()
     }
 
-    override fun cancelWindow(timeOfDayMinutes: Long) {
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.cancel(notificationIdForTime(timeOfDayMinutes.toInt()))
-    }
+    override fun cancelWindow(timeOfDayMinutes: Long) = cancelNotice(context, timeOfDayMinutes.toInt())
 
     override fun showUlAlertNotice() {
         ensureChannels(context)
@@ -337,14 +426,12 @@ class ReminderScheduler(
         )
         val notif = Notification.Builder(context, NOTIF_ALERT_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_wholewell)
-            .setContentTitle("WholeWell")
-            .setContentText("Có thông tin mới cần xem trong WholeWell")
+            .setContentTitle(ReminderLogic.TEXT_UL_NOTICE)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setContentIntent(pi)
             .build()
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(UL_ALERT_NOTIF_ID, notif)
+        notificationManager(context).notify(UL_ALERT_NOTIF_ID, notif)
     }
 
     override fun takePendingAction(): PbNotificationAction? {
@@ -352,4 +439,22 @@ class ReminderScheduler(
         pendingAction = null
         return action
     }
+
+    override fun takeLogRequest(): PbReminderLogRequest? = ReminderLogRunner.take()?.let { job ->
+        PbReminderLogRequest(
+            id = job.id,
+            day = job.day,
+            timeOfDayMinutes = job.timeOfDayMinutes.toLong(),
+            scheduleIds = job.scheduleIds.map { it.toLong() },
+            tappedAtMillis = job.tappedAtMillis,
+            deadlineMillis = job.deadlineMillis,
+        )
+    }
+
+    override fun completeLogRequest(requestId: Long, result: PbReminderLogResult) =
+        ReminderLogRunner.complete(context, requestId, result)
+
+    override suspend fun waitForBackgroundLog() = ReminderLogRunner.waitForBackground()
+
+    override fun finishBackgroundLog(): Boolean = background && ReminderLogRunner.finishBackground()
 }

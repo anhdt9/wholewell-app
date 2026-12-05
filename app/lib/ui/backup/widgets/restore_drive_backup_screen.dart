@@ -75,6 +75,9 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
     setState(() {
       _loadingList = true;
       _accountError = null;
+      // Danh sách đang có có thể của tài khoản trước (vừa đổi tài khoản): bỏ ngay, tải hỏng thì còn "Thử lại".
+      _backups = null;
+      _selectedId = null;
     });
     await _vm.listDriveBackups.execute();
     if (!mounted) return;
@@ -168,6 +171,7 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
     return [
       Gutter(child: Text(l10n.backupDriveAccount(account.email))),
       StandaloneTextButton(
+        icon: Symbols.switch_account,
         label: l10n.driveSwitchAccount,
         onPressed: _loadingList ? null : () => _signInAndLoad(switchAccount: true),
       ),
@@ -175,7 +179,7 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
       if (_loadingList)
         const DelayedProgress()
       else if (backups == null)
-        StandaloneTextButton(label: l10n.retryAction, onPressed: _loadBackups)
+        StandaloneTextButton(icon: Symbols.refresh, label: l10n.retryAction, onPressed: _loadBackups)
       else if (backups.isEmpty)
         Gutter(top: AppSpacing.sm, child: Text(l10n.driveNoBackups))
       else ...[

@@ -6,6 +6,7 @@ import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../core/date_time_format.dart';
 import '../design_system/tokens.dart';
 import '../labels.dart';
 
@@ -181,6 +182,41 @@ class SafetyNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => NoticeCard(message: message);
+}
+
+/// Dòng chi tiết của một lưu ý lịch đã gộp: "{sp1} + {sp2} lúc {giờ}; …" (đặc tả alerts-improve-1, mục C);
+/// [parts] rỗng thì chỉ ghi các giờ [timesOfDay].
+String scheduleNoticeDetailText(
+  AppLocalizations l10n,
+  List<({List<String?> names, int timeOfDay})> parts,
+  List<int> timesOfDay,
+) {
+  if (parts.isEmpty) return timesOfDay.map(formatMinutesHhMm).join(' · ');
+  return [
+    for (final o in parts)
+      l10n.scheduleNoticeOccurrence(
+        [for (final n in o.names) n ?? l10n.scheduleNoticeDeletedProduct].join(' + '),
+        formatMinutesHhMm(o.timeOfDay),
+      ),
+  ].join('; ');
+}
+
+/// Thẻ một lưu ý lịch đã gộp theo quy tắc (bảng chuông, màn Sản phẩm, Đặt lịch): câu của quy tắc và dòng sản phẩm,
+/// giờ liên quan.
+class ScheduleRuleNote extends StatelessWidget {
+  const ScheduleRuleNote({super.key, required this.message, required this.detail});
+
+  final String message;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) => NoticeCard(
+    message: message,
+    children: [
+      const SizedBox(height: AppSpacing.xs),
+      Text(detail, style: tabularNumberStyle(Theme.of(context).textTheme.bodySmall)),
+    ],
+  );
 }
 
 /// Một mục của thẻ Lưu ý lịch: câu lưu ý và dòng phụ (vd. sản phẩm và giờ các lịch liên quan).
@@ -484,38 +520,43 @@ class LoggingDayNote extends StatelessWidget {
   }
 }
 
-/// Nút chữ màu lỗi cho việc xóa ở cuối trang.
-class DestructiveButton extends StatelessWidget {
-  const DestructiveButton({super.key, required this.label, required this.onPressed});
+/// Dòng xóa, rút đồng ý ở cuối trang: màu lỗi, biểu tượng đầu dòng để thấy là bấm được (ui-dong-bo, "Nhận ra chỗ bấm
+/// được"). Mở hộp thoại hoặc làm ngay, không mở màn mới nên không có mũi tên.
+class DestructiveTile extends StatelessWidget {
+  const DestructiveTile({super.key, required this.label, required this.onPressed, this.icon = Symbols.delete});
 
   final String label;
   final VoidCallback? onPressed;
+  final IconData icon;
 
   @override
-  Widget build(BuildContext context) =>
-      StandaloneTextButton(label: label, onPressed: onPressed, color: Theme.of(context).colorScheme.error);
+  Widget build(BuildContext context) {
+    final error = Theme.of(context).colorScheme.error;
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(label),
+      textColor: error,
+      iconColor: error,
+      enabled: onPressed != null,
+      onTap: onPressed,
+    );
+  }
 }
 
-/// Nút chữ đứng riêng một dòng trong màn trải hết bề ngang, nhãn thẳng lề nội dung.
+/// Nút chữ đứng riêng một dòng trong màn trải hết bề ngang: biểu tượng đầu nút, thẳng lề nội dung.
 class StandaloneTextButton extends StatelessWidget {
-  const StandaloneTextButton({super.key, required this.label, required this.onPressed, this.color});
+  const StandaloneTextButton({super.key, required this.icon, required this.label, required this.onPressed});
 
+  final IconData icon;
   final String label;
   final VoidCallback? onPressed;
-
-  /// null: màu chữ của nút chữ.
-  final Color? color;
 
   @override
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-      child: TextButton(
-        style: color == null ? null : TextButton.styleFrom(foregroundColor: color),
-        onPressed: onPressed,
-        child: Text(label),
-      ),
+      child: TextButton.icon(onPressed: onPressed, icon: Icon(icon), label: Text(label)),
     ),
   );
 }

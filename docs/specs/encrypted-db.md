@@ -126,7 +126,7 @@ Lưu mọi dữ liệu người dùng trên máy trong một CSDL mã hóa, thay
 | Vitamin E ghi mg khối lượng este (vd. "dl-alpha tocopheryl acetate 30 mg", succinat) | đổi khối lượng este ra khối lượng tocopherol theo tỷ lệ của este trong gói (như hợp chất), rồi theo hàng trên đúng dạng d- hoặc dl- | `vitE` = khối lượng tocopherol đã đổi theo hàng trên |
 | Vitamin E ghi mg, không rõ dạng hay cách ghi (vd. chỉ "Vitamin E 15 mg") | số nhỏ nhất trong ba cách hiểu: mg 2R dạng tự nhiên, mg 2R dạng tổng hợp, mg khối lượng dạng tổng hợp (không xét este); `uncertain` | số lớn nhất trong ba cách hiểu đó |
 | Hợp chất, biết tên (vd. canxi carbonat) | khóa chất = khối lượng × tỷ lệ nguyên tố (ODS) | – |
-| Không rõ là hợp chất hay nguyên tố | khóa chất = số trên nhãn × tỷ lệ nguyên tố nhỏ nhất trong các hợp chất của chất đó có trong gói; `uncertain` | khóa chất = số trên nhãn (coi là nguyên tố) |
+| Không rõ là hợp chất hay nguyên tố | khóa chất = số trên nhãn × tỷ lệ nguyên tố nhỏ nhất trong các hợp chất của chất đó có trong gói; `uncertain`. Chất không có mức khuyến nghị (bo, vanadi, niken; từ 05/12/2026): khóa chất = số trên nhãn, `uncertain` | khóa chất = số trên nhãn (coi là nguyên tố) |
 | Chất khác | khóa chất = lượng đã đổi đơn vị | – |
 | Chất không có trong gói | không có khóa (lưu để xem, không tính) | – |
 

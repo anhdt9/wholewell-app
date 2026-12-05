@@ -25,14 +25,16 @@ import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
+import '../../../data/services/notification_service.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
 import '../../../domain/ul_seen.dart';
+import '../../../domain/use_cases/late_reminder_use_case.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../schedule/view_models/scheduled_dose_actions.dart';
 
 export '../../../domain/schedule_phase.dart';
 export '../../../domain/use_cases/daily_report_use_case.dart' show UlOtherKind, UlSourceSplit;
-export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice;
+export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
 export '../../schedule/view_models/scheduled_dose_actions.dart';
 
 /// Lượng nước mặc định của nút nhanh khi chưa ghi nước lần nào.
@@ -46,6 +48,7 @@ class TodayViewModel extends ChangeNotifier {
     required SupplementRepository supplements,
     required SupplementDoseRepository doses,
     required BackupRepository backup,
+    required NotificationService notifications,
     required this.pack,
     FoodDataCoverage foodDataCoverage = FoodDataCoverage.none,
   }) : _viewedDay = viewedDay,
@@ -56,11 +59,14 @@ class TodayViewModel extends ChangeNotifier {
        _backup = backup,
        _reports = DailyReportUseCase(pack),
        _safety = ScheduleSafetyUseCase(pack),
+       _lateReminder = LateReminderUseCase(notifications: notifications, settings: settings),
        actions = ScheduledDoseActions(doses: doses, journalDay: journalDay) {
     _settings = settings.watch(_onSettings);
     _catalog = supplements.watchCatalog(notifyListeners);
     _backup.addListener(notifyListeners);
     _viewedDay.addListener(_onDayChanged);
+    // Đọc sẵn lượng nước lần trước cho màn Ghi nước (xem `watchLastWaterMl`); Hôm nay không hiện số này.
+    _lastWater = journalDay.watchLastWaterMl(() {});
     _watchDay();
     unawaited(_loadJournalDays());
     resolvePendingDriveDelete = Command1(
@@ -83,6 +89,7 @@ class TodayViewModel extends ChangeNotifier {
   final BackupRepository _backup;
   final DailyReportUseCase _reports;
   final ScheduleSafetyUseCase _safety;
+  final LateReminderUseCase _lateReminder;
 
   /// Ghi lần uống theo lịch từ thẻ lần uống kế tiếp, và hoàn tác.
   final ScheduledDoseActions actions;
@@ -95,6 +102,7 @@ class TodayViewModel extends ChangeNotifier {
 
   late final CacheHandle<SettingsData> _settings;
   late final CacheHandle<SupplementCatalog> _catalog;
+  late final CacheHandle<double?> _lastWater;
   CacheHandle<DayJournalData>? _journal;
   CacheHandle<List<WaterRecord>>? _water;
   CacheHandle<ScheduleDay>? _schedules;
@@ -167,6 +175,38 @@ class TodayViewModel extends ChangeNotifier {
 
   /// "Để sau": ẩn thẻ 14 ngày.
   Future<void> snoozeBackupReminder() => _settingsRepo.snoozeBackupReminder(clock.now().add(backupRemindAfter));
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Nhắc giờ có thể trễ (đặc tả exact-reminder-notice)
+
+  /// Chưa đọc xong quyền thì coi là không trễ, để không nháy thẻ.
+  bool _deviceMayDelay = false;
+
+  /// Thẻ "Nhắc giờ có thể trễ": đủ điều kiện (chỉ khi xem hôm nay, vì [todaySchedules] rỗng ở ngày khác) và chưa bấm
+  /// "Để sau".
+  bool get showLateReminderNotice =>
+      _settings.loaded &&
+      !_s.uiState.containsKey(UiStateKeys.lateReminderNoticeHidden) &&
+      LateReminderUseCase.mayBeLate(
+        enabled: _s.notificationConsent != null,
+        hasScheduleToday: todaySchedules.isNotEmpty,
+        deviceMayDelay: _deviceMayDelay,
+      );
+
+  /// Đọc lại quyền của máy (mở màn, quay lại app).
+  Future<void> refreshReminderAccess() async {
+    final mayDelay = await _lateReminder.readDeviceMayDelay();
+    if (_disposed || mayDelay == _deviceMayDelay) return;
+    _deviceMayDelay = mayDelay;
+    notifyListeners();
+  }
+
+  /// "Cho phép nhắc đúng giờ": mở cài đặt của máy; quay lại app thì màn đọc lại quyền.
+  Future<void> openExactAlarmSettings() => _lateReminder.openExactAlarmSettings();
+
+  /// "Để sau": ẩn hẳn thẻ. false khi không ghi được.
+  Future<bool> hideLateReminderNotice() async =>
+      await _settingsRepo.setLateReminderNoticeHidden(hidden: true) is Ok<void>;
 
   /// Cài đặt đổi: báo cáo chỉ tính lại khi hồ sơ đổi; trạng thái giao diện, lịch hay danh mục bổ sung đổi thì không
   /// (vd. mở Chi tiết chất ghi "đã xem cờ vượt") (rà soát 03/12, H4).
@@ -283,6 +323,21 @@ class TodayViewModel extends ChangeNotifier {
         if (!marked.contains(s.id)) s,
     ];
   }
+
+  /// Khi chưa tới giờ, thẻ của lần uống lúc [timeOfDay] ngày [day] đang ẩn: đã tắt "Lần uống sắp tới" ở Tôi → Hiển
+  /// thị, hoặc đã bấm ✕ cho lần đó. Tới giờ uống thẻ luôn hiện (đặc tả next-dose-card).
+  bool hidesUpcomingDose(String day, int timeOfDay) =>
+      _s.uiState[UiStateKeys.upcomingDoseCard] == '0' ||
+      _s.uiState[UiStateKeys.hiddenDoseSlot] == _doseSlot(day, timeOfDay);
+
+  /// ✕ trên thẻ lần uống. false khi không ghi được.
+  Future<bool> hideUpcomingDose(String day, int timeOfDay) async =>
+      await _settingsRepo.setHiddenDoseSlot(_doseSlot(day, timeOfDay)) is Ok<void>;
+
+  /// "Hoàn tác" sau khi ẩn. Ghi lỗi thì bỏ qua (thẻ vẫn tự hiện khi tới giờ).
+  Future<void> undoHideUpcomingDose() => _settingsRepo.setHiddenDoseSlot(null);
+
+  static String _doseSlot(String day, int timeOfDay) => '$day|$timeOfDay';
 
   /// Kho đã có sản phẩm: "Thêm bổ sung" ở thẻ trống mở Ghi bổ sung thay vì Thêm sản phẩm.
   bool get hasProducts => _catalog.value.products.isNotEmpty;
@@ -445,10 +500,7 @@ class TodayViewModel extends ChangeNotifier {
 
   /// Các lần liên quan của lưu ý [notice]: tên sản phẩm (null khi sản phẩm đã xóa) và giờ (đặc tả alerts-improve-1,
   /// mục C).
-  List<({List<String?> names, int timeOfDay})> noticeDetail(GroupedScheduleNotice notice) => [
-    for (final o in notice.occurrences)
-      (names: [for (final id in o.productIds) productOf(id)?.name], timeOfDay: o.timeOfDay),
-  ];
+  List<ScheduleNoticePart> noticeDetail(GroupedScheduleNotice notice) => notice.parts((id) => productOf(id)?.name);
 
   /// Câu "Bạn có biết" của ngày; null khi không hiện.
   ScheduleRule? tipRule({required bool hasUlWarnings}) => _safety.tipRule(
@@ -476,6 +528,7 @@ class TodayViewModel extends ChangeNotifier {
     _disposed = true;
     _settings.cancel();
     _catalog.cancel();
+    _lastWater.cancel();
     _journal?.cancel();
     _water?.cancel();
     _schedules?.cancel();

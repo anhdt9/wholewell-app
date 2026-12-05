@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
@@ -59,6 +60,29 @@ void main() {
     await tester.pump(_midTransition);
     expect(find.byType(WaterLogScreen), findsOneWidget);
     expect(_opacityOf(tester, HomeScreen), lessThan(0.05));
+    await tester.pumpAndSettle();
+  });
+
+  // Chuyển màn Material trượt bằng ảnh chụp khung hình đầu: khung đó còn đang đọc dữ liệu thì người dùng thấy màn
+  // trống tới hết hiệu ứng, tưởng màn mở chậm (chủ dự án báo 04/12/2026).
+  testWidgets('chạm thẻ Nước: Ghi nước có ô nhập ngay khung hình đầu, điền lượng lần trước', (tester) async {
+    final state = await _pumpHome(tester);
+    await state.journalDayRepository.addWater(clock.now(), 150);
+    await tester.pumpAndSettle();
+    final card = find.text('Đã uống 150 ml');
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+
+    await tester.tap(card);
+    // Khung đầu tiên có màn mới (còn offstage để đo trước khi chạy hiệu ứng); router có thể cần vài lượt mới tới đó.
+    final screen = find.byType(WaterLogScreen, skipOffstage: false);
+    for (var i = 0; i < 5 && screen.evaluate().isEmpty; i++) {
+      await tester.pump();
+    }
+    expect(screen, findsOneWidget);
+    expect(find.byType(DelayedProgress, skipOffstage: false), findsNothing);
+    final chip = find.widgetWithText(FilterChip, '150 ml', skipOffstage: false);
+    expect(tester.widget<FilterChip>(chip).selected, isTrue);
     await tester.pumpAndSettle();
   });
 

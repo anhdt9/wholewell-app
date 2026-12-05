@@ -96,6 +96,22 @@
   "@backupRemindAction": {
     "description": "Thẻ nhắc sao lưu: nút mở màn Sao lưu và khôi phục."
   },
+  "todayLateReminderTitle": "Nhắc giờ có thể trễ",
+  "@todayLateReminderTitle": {
+    "description": "Thẻ ở Hôm nay khi máy chưa cho đặt báo thức chính xác: tiêu đề."
+  },
+  "todayLateReminderBody": "Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ.",
+  "@todayLateReminderBody": {
+    "description": "Thẻ Nhắc giờ có thể trễ: nội dung."
+  },
+  "todayLateReminderLater": "Để sau",
+  "@todayLateReminderLater": {
+    "description": "Thẻ Nhắc giờ có thể trễ: nút ẩn hẳn thẻ."
+  },
+  "todayLateReminderHidden": "Đã ẩn. Cần thì vào Tôi, mục Nhắc giờ.",
+  "@todayLateReminderHidden": {
+    "description": "Thông báo ngắn sau khi bấm Để sau ở thẻ Nhắc giờ có thể trễ."
+  },
   "meBackupNone": "Chưa sao lưu",
   "@meBackupNone": {
     "description": "Tab Tôi: chưa sao lưu lần nào (cả tệp và Google Drive)."
@@ -222,6 +238,10 @@
   "@meRemindersOff": {
     "description": "Tab Tôi: nhắc giờ chưa bật."
   },
+  "meRemindersMayBeLate": "Đang bật · có thể trễ",
+  "@meRemindersMayBeLate": {
+    "description": "Tab Tôi: nhắc giờ đã bật nhưng máy chưa cho nhắc đúng giờ, hôm nay có lịch uống."
+  },
   "meDisplay": "Hiển thị",
   "@meDisplay": {
     "description": "Tab Tôi: mục và tiêu đề màn Hiển thị."
@@ -267,13 +287,25 @@
   "@displayHideCaloriesHint": {
     "description": "Màn Hiển thị: giải thích công tắc ẩn calo."
   },
-  "displayShowTipCard": "Hiện thẻ \"Bạn có biết\"",
+  "displayTodayCardsHeader": "Thẻ ở màn Hôm nay",
+  "@displayTodayCardsHeader": {
+    "description": "Màn Hiển thị: tiêu đề nhóm công tắc các thẻ gợi ý ở Hôm nay."
+  },
+  "displayShowTipCard": "Bạn có biết",
   "@displayShowTipCard": {
     "description": "Màn Hiển thị: công tắc thẻ Bạn có biết."
   },
   "displayShowTipCardHint": "Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.",
   "@displayShowTipCardHint": {
     "description": "Màn Hiển thị: giải thích công tắc thẻ Bạn có biết."
+  },
+  "displayShowUpcomingDose": "Lần uống sắp tới",
+  "@displayShowUpcomingDose": {
+    "description": "Màn Hiển thị: công tắc thẻ lần uống khi chưa tới giờ."
+  },
+  "displayShowUpcomingDoseHint": "Hiện thẻ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.",
+  "@displayShowUpcomingDoseHint": {
+    "description": "Màn Hiển thị: giải thích công tắc thẻ lần uống sắp tới."
   },
   "cancelAction": "Hủy",
   "@cancelAction": {
@@ -1518,6 +1550,14 @@
   "@scheduleDelete": {
     "description": "Đặt lịch: nút xóa."
   },
+  "scheduleSavedFromTomorrow": "Lịch mới áp dụng từ ngày mai.",
+  "@scheduleSavedFromTomorrow": {
+    "description": "Sửa lịch đã đánh dấu hôm nay: báo sau khi lưu."
+  },
+  "scheduleEndsFromTomorrow": "Lịch kết thúc từ ngày mai.",
+  "@scheduleEndsFromTomorrow": {
+    "description": "Xóa lịch đã đánh dấu hôm nay: báo sau khi xóa."
+  },
   "todayDosesTitle": "Lần uống hôm nay",
   "@todayDosesTitle": {
     "description": "Lần uống hôm nay: tiêu đề."
@@ -1869,6 +1909,14 @@
   "productAddSchedule": "Thêm lịch",
   "@productAddSchedule": {
     "description": "Chi tiết sản phẩm: nút thêm lịch."
+  },
+  "productScheduleUntilToday": "Còn đến hết hôm nay",
+  "@productScheduleUntilToday": {
+    "description": "Chi tiết sản phẩm: lịch đã kết thúc nhưng còn hiệu lực hôm nay."
+  },
+  "productScheduleFromTomorrow": "Từ ngày mai",
+  "@productScheduleFromTomorrow": {
+    "description": "Chi tiết sản phẩm: lịch bắt đầu từ ngày mai."
   },
   "productLogDose": "Ghi lần uống",
   "@productLogDose": {
@@ -2689,7 +2737,7 @@
   "@remindersShowDetails": {
     "description": "Nhắc giờ: công tắc hiện tên sản phẩm."
   },
-  "remindersShowDetailsExample": "Ví dụ: \"Đến giờ uống: Vitamin C 500 mg\"",
+  "remindersShowDetailsExample": "Ví dụ: \"Vitamin C 500 mg\" dưới tiêu đề \"Đến giờ uống\".",
   "@remindersShowDetailsExample": {
     "description": "Nhắc giờ: ví dụ dưới công tắc hiện tên sản phẩm."
   },
@@ -2701,9 +2749,13 @@
   "@remindersNoPermission": {
     "description": "Nhắc giờ: máy chưa cho quyền."
   },
-  "remindersInexact": "Thông báo có thể đến lệch vài phút theo chế độ tiết kiệm pin.",
+  "remindersInexact": "Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ, có khi tới lúc mở app mới hiện.",
   "@remindersInexact": {
-    "description": "Nhắc giờ: không có báo thức chính xác."
+    "description": "Nhắc giờ: chưa được đặt báo thức chính xác."
+  },
+  "remindersAllowExact": "Cho phép nhắc đúng giờ",
+  "@remindersAllowExact": {
+    "description": "Màn Nhắc giờ và thẻ Nhắc giờ có thể trễ: nút mở cài đặt cho phép báo thức chính xác."
   },
   "privacyConsentsHeader": "Đồng ý đã cho",
   "@privacyConsentsHeader": {
@@ -2940,6 +2992,10 @@
   "nutrientEstimateNote": "Chưa đủ dữ liệu để đặt mức khuyến nghị chính thức; đây là mức ước tính.",
   "@nutrientEstimateNote": {
     "description": "Chi tiết chất: chất chỉ có mức ước tính."
+  },
+  "nutrientCompoundNameNote": "Có thành phần chỉ ghi tên hợp chất: app tính cả con số trên nhãn, lượng nguyên tố thật có thể thấp hơn.",
+  "@nutrientCompoundNameNote": {
+    "description": "Chi tiết chất (bo, vanadi): trong ngày có dòng chỉ ghi tên hợp chất."
   },
   "nutrientFromFood": "Thực phẩm {amount} {unit}",
   "@nutrientFromFood": {
@@ -3299,9 +3355,9 @@
       }
     }
   },
-  "nutrientSourcesLink": "Nguồn số liệu ›",
+  "nutrientSourcesLink": "Nguồn số liệu",
   "@nutrientSourcesLink": {
-    "description": "Chi tiết chất: nút mở Nguồn số liệu."
+    "description": "Chi tiết chất: dòng mở Nguồn số liệu."
   },
   "homeTabToday": "Hôm nay",
   "@homeTabToday": {
@@ -3331,9 +3387,9 @@
   "@homeNextDay": {
     "description": "Nút đổi ngày: tới một ngày."
   },
-  "homeNextDayLongPressHint": "Về ngày hôm nay",
-  "@homeNextDayLongPressHint": {
-    "description": "Nút đổi ngày: gợi ý trợ năng khi nhấn giữ mũi tên Ngày sau."
+  "homeBackToToday": "Về hôm nay",
+  "@homeBackToToday": {
+    "description": "Nút đổi ngày: nút » ở ngoài cùng bên phải khi đang xem ngày khác hôm nay."
   },
   "homeEditAction": "Sửa",
   "@homeEditAction": {
@@ -3465,6 +3521,19 @@
   "@todayMark": {
     "description": "Hôm nay: đã qua khung giờ."
   },
+  "todayHideDoseTooltip": "Ẩn tới giờ uống",
+  "@todayHideDoseTooltip": {
+    "description": "Hôm nay, thẻ lần uống khi chưa tới giờ: nút ✕."
+  },
+  "todayDoseHidden": "Đã ẩn thẻ tới {time}",
+  "@todayDoseHidden": {
+    "description": "Hôm nay: thông báo ngắn sau khi bấm ✕ trên thẻ lần uống.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "todayAgeBumped": "Tuổi trong hồ sơ đã được cập nhật thành {age}.",
   "@todayAgeBumped": {
     "description": "Hôm nay: dòng nhắc tự tăng tuổi.",
@@ -3533,14 +3602,17 @@
       }
     }
   },
-  "todayAlertsBellSemantics": "Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch",
+  "todayAlertsBellSemantics": "Cảnh báo hôm nay: {ul} chất vượt giới hạn, {notices} lưu ý lịch, {unread, plural, =0{đã đọc hết} other{{unread} mục chưa đọc}}",
   "@todayAlertsBellSemantics": {
-    "description": "Nhãn trợ năng của chuông.",
+    "description": "Nhãn trợ năng của chuông: mọi chất vượt và lưu ý đang có, cả đã đọc; unread là số trên huy hiệu.",
     "placeholders": {
       "ul": {
         "type": "int"
       },
       "notices": {
+        "type": "int"
+      },
+      "unread": {
         "type": "int"
       }
     }
@@ -4008,7 +4080,7 @@
       }
     }
   },
-  "feedbackUlTitle": "⚠ {name} vượt giới hạn an toàn{average}",
+  "feedbackUlTitle": "{name} vượt giới hạn an toàn{average}",
   "@feedbackUlTitle": {
     "description": "Bảng cảnh báo sau khi ghi: tiêu đề (average là todayUlAverage hoặc rỗng).",
     "placeholders": {
@@ -4041,7 +4113,7 @@
       }
     }
   },
-  "feedbackStockOut": "Kho đã hết · Thêm hộp",
+  "feedbackStockOut": "Kho đã hết",
   "@feedbackStockOut": {
     "description": "Bảng cảnh báo sau khi ghi: kho đã hết."
   },
@@ -4372,6 +4444,33 @@
   "todayUlLimitPart": "Giới hạn {ul} {unit} · ",
   "@todayUlLimitPart": {
     "description": "Thẻ vượt giới hạn: phần giới hạn của dòng phụ (xám).",
+    "placeholders": {
+      "ul": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "todayUlSheetExcess": "Vượt {excess} {unit} ({pct}%)",
+  "@todayUlSheetExcess": {
+    "description": "Bảng cảnh báo: phần vượt giới hạn của một chất, dòng riêng (đỏ).",
+    "placeholders": {
+      "excess": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "todayUlSheetLimit": "Giới hạn {ul} {unit}",
+  "@todayUlSheetLimit": {
+    "description": "Bảng cảnh báo: giới hạn an toàn của chất, dòng riêng.",
     "placeholders": {
       "ul": {
         "type": "String"

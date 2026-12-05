@@ -3,9 +3,11 @@
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart' show ActivityLevel, Profile, Sex;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/data/repositories/supplement_repository.dart';
 import 'package:wholewell/ui/schedule/view_models/edit_schedule_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/edit_schedule_screen.dart';
 
@@ -21,12 +23,17 @@ const _product = Product(4, 'Kẽm 15', CountUnit.tablet, 1);
 ({EditScheduleViewModel vm, FakeScheduleRepository schedules}) _make({
   Schedule? existing,
   SettingsData settings = SettingsData.empty,
+  String? day,
   List<Schedule> today = const [],
+  List<Occurrence> occurrences = const [],
+  List<Schedule>? upcoming,
+  SupplementCatalog catalog = emptySupplementCatalog,
 }) {
-  final schedules = FakeScheduleRepository()..setDay(_today, (schedules: today, occurrences: const []));
+  final schedules = FakeScheduleRepository()..setDay(day ?? _today, (schedules: today, occurrences: occurrences));
+  if (upcoming != null) schedules.setFrom(day ?? _today, upcoming);
   final vm = EditScheduleViewModel(
     schedules: schedules,
-    supplements: FakeSupplementRepository(),
+    supplements: FakeSupplementRepository(catalog),
     settings: FakeSettingsRepository(settings),
     pack: testPack,
     product: _product,
@@ -34,6 +41,31 @@ const _product = Product(4, 'Kẽm 15', CountUnit.tablet, 1);
   );
   addTearDown(vm.dispose);
   return (vm: vm, schedules: schedules);
+}
+
+/// Mở màn Đặt/Sửa lịch từ một màn nền, để màn đóng được sau khi lưu hay xóa.
+Future<void> _openScreen(WidgetTester tester, EditScheduleViewModel vm) async {
+  await pumpScreen(
+    tester,
+    Scaffold(
+      body: Builder(
+        builder: (context) => TextButton(
+          onPressed: () =>
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EditScheduleScreen(viewModel: vm))),
+          child: const Text('Mở'),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('Mở'));
+  await tester.pumpAndSettle();
+}
+
+/// Lịch 21:00 đang sửa đã uống hôm nay (ngày thật, cho test màn).
+EditScheduleViewModel _takenToday() {
+  final day = dayKey(clock.now());
+  const ex = Schedule(9, 4, 21 * 60, 2, '2026-11-01', null);
+  return _make(existing: ex, day: day, today: [ex], occurrences: [Occurrence(9, day, OccurrenceStatus.taken, null)]).vm;
 }
 
 void main() {
@@ -61,6 +93,11 @@ void main() {
         meals.breakfast,
       );
 
+      // Bữa sáng còn đến hết hôm nay, bữa trưa bắt đầu từ ngày mai: đề xuất bữa tối.
+      final ending = Schedule(1, 4, meals.breakfast, 1, '2026-11-01', nextDay(_today));
+      final pending = Schedule(2, 4, meals.lunch, 1, nextDay(_today), null);
+      expect(_make(today: [ending], upcoming: [ending, pending]).vm.timeOfDay, meals.dinner);
+
       // Lịch xuất hiện sau khi mở màn (vd. vừa lưu) không đổi giờ đang đề xuất.
       final opened = _make();
       opened.schedules.setDay(_today, (schedules: [at(1, 4, meals.breakfast)], occurrences: const []));
@@ -77,7 +114,6 @@ void main() {
 
       const ex = Schedule(9, 4, 21 * 60, 2, '2026-11-01', null);
       final edited = _make(existing: ex);
-      expect(edited.vm.preview(1).where((s) => s.id == 9).single.timeOfDay, 21 * 60);
       await edited.vm.save.execute(1);
       await edited.vm.end.execute();
       expect(edited.schedules.calls, ['update:9:1260:1.0:$_today', 'end:9:$_today']);
@@ -86,6 +122,136 @@ void main() {
       await edited.vm.save.execute(1);
       expect(edited.vm.save.error, isTrue);
     });
+  });
+
+  test('chỉ báo áp dụng từ ngày mai khi hôm nay đã đánh dấu lịch; lịch chưa bắt đầu xóa là mất ngay', () async {
+    await withClock(Clock.fixed(_now), () async {
+      const ex = Schedule(9, 4, 21 * 60, 2, '2026-11-01', null);
+      final fresh = _make(existing: ex, today: [ex]).vm;
+      await fresh.save.execute(1);
+      expect(fresh.appliesFromTomorrow, isFalse);
+      await fresh.end.execute();
+      expect(fresh.appliesFromTomorrow, isFalse);
+
+      final taken = _make(
+        existing: ex,
+        today: [ex],
+        occurrences: [Occurrence(9, _today, OccurrenceStatus.skipped, null)],
+      ).vm;
+      await taken.save.execute(1);
+      expect(taken.appliesFromTomorrow, isTrue);
+      await taken.end.execute();
+      expect(taken.appliesFromTomorrow, isTrue);
+
+      final next = Schedule(10, 4, 9 * 60, 1, nextDay(_today), null);
+      final pending = _make(existing: next, upcoming: [next]).vm;
+      await pending.save.execute(1);
+      expect(pending.appliesFromTomorrow, isTrue);
+      await pending.end.execute();
+      expect(pending.appliesFromTomorrow, isFalse);
+    });
+  });
+
+  test('xem trước theo ngày: lịch đã đánh dấu chỉ đổi từ ngày mai; sửa lịch chưa bắt đầu không tính trùng', () {
+    withClock(Clock.fixed(_now), () {
+      final tomorrow = nextDay(_today);
+      Map<String, List<(int, int)>> rows(EditScheduleViewModel vm) => {
+        for (final e in vm.previews(1).entries) e.key: [for (final s in e.value) (s.id, s.timeOfDay)],
+      };
+      const current = Schedule(9, 4, 480, 1, '2026-11-01', null);
+
+      final added = _make(today: [current]).vm..setTimeOfDay(1260);
+      expect(rows(added), {
+        _today: [(9, 480), (-1, 1260)],
+        tomorrow: [(9, 480), (-1, 1260)],
+      });
+
+      final taken = _make(
+        existing: current,
+        today: [current],
+        occurrences: [Occurrence(9, _today, OccurrenceStatus.taken, null)],
+      ).vm..setTimeOfDay(540);
+      expect(rows(taken), {
+        tomorrow: [(9, 540)],
+      });
+
+      // 08:00 đã đổi thành 09:00 từ ngày mai; sửa tiếp dòng 09:00 không cộng thêm dòng cũ hay chính nó.
+      final old = Schedule(9, 4, 480, 1, '2026-11-01', tomorrow);
+      final next = Schedule(10, 4, 540, 1, tomorrow, null);
+      expect(rows(_make(existing: next, today: [old], upcoming: [old, next]).vm), {
+        tomorrow: [(10, 540)],
+      });
+    });
+  });
+
+  test('giới hạn an toàn xét cả ngày mai: thay đổi chờ áp dụng làm vượt thì cảnh báo ngay khi thêm lịch', () {
+    withClock(Clock.fixed(_now), () {
+      final tomorrow = nextDay(_today);
+      // Kẽm 15 mg mỗi viên: hôm nay 1 viên, từ ngày mai 2 viên; thêm 1 viên thì ngày mai 45 mg (giới hạn 40 mg).
+      final old = Schedule(1, 4, 480, 1, '2026-11-01', tomorrow);
+      final next = Schedule(2, 4, 480, 2, tomorrow, null);
+      final vm = _make(
+        today: [old],
+        upcoming: [old, next],
+        settings: const SettingsData(
+          profile: Profile(
+            ageYears: 30,
+            sex: Sex.male,
+            heightCm: 170,
+            weightKg: 65,
+            activityLevel: ActivityLevel.active,
+          ),
+        ),
+        catalog: (
+          products: [
+            summarizeProduct(
+              product: _product,
+              boxes: const [],
+              activeSchedules: const [],
+              recentDoses14Days: const [],
+              now: _now,
+            ),
+          ],
+          ingredients: const {
+            4: [
+              ProductIngredient(
+                id: 1,
+                productId: 4,
+                nutrientId: 'zinc',
+                freeName: null,
+                form: 'unknown',
+                amountPerServing: 15,
+                unit: 'mg',
+                labelAmount: 15,
+                labelUnit: 'mg',
+                isCompound: false,
+                origin: IngredientOrigin.manual,
+                confirmed: true,
+              ),
+            ],
+          },
+        ),
+      ).vm;
+      expect([for (final f in vm.ulFlags(1)) (f.nutrientId, f.amount)], [('zinc', 45.0)]);
+    });
+  });
+
+  testWidgets('màn: lịch đã đánh dấu hôm nay, lưu xong báo lịch mới áp dụng từ ngày mai', (tester) async {
+    await _openScreen(tester, _takenToday());
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditScheduleScreen), findsNothing);
+    expect(find.text('Lịch mới áp dụng từ ngày mai.'), findsOneWidget);
+  });
+
+  testWidgets('màn: lịch đã đánh dấu hôm nay, xóa xong báo lịch kết thúc từ ngày mai', (tester) async {
+    await _openScreen(tester, _takenToday());
+    await tester.tap(find.text('Xóa lịch này'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xóa lịch'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditScheduleScreen), findsNothing);
+    expect(find.text('Lịch kết thúc từ ngày mai.'), findsOneWidget);
   });
 
   testWidgets('màn: khẩu phần ≤ 0 báo lỗi dưới ô; lưu lỗi mở hộp thoại và ở lại', (tester) async {

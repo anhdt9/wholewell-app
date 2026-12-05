@@ -29,6 +29,8 @@ flowchart LR
 
 ### 1. Ghi nước
 
+> Từ 05/12/2026 chọn nhanh là ba thẻ lọc 100/150/200 ml, chưa ghi lần nào thì chọn sẵn 200 ml (xem [ui-dong-bo](ui-dong-bo.md)). Wireframe dưới là bản cũ.
+
 Ghi cho hôm nay:
 
 ```

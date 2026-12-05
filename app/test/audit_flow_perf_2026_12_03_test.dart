@@ -86,10 +86,12 @@ void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
   group('L1: giờ ghi lấy lúc chạm, màn tự đổi pha', () {
-    test('mốc đổi pha kế tiếp: vào khung (−2 giờ), quá giờ (+2 giờ), nửa đêm', () {
+    test('mốc đổi pha kế tiếp: vào khung (−2 giờ), 1 giờ trước, đúng giờ uống, quá giờ (+2 giờ), nửa đêm', () {
       final times = [8 * 60];
       expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 5)), DateTime(2026, 11, 29, 5, 59, 1));
-      expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 7)), DateTime(2026, 11, 29, 10, 1));
+      expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 6, 30)), DateTime(2026, 11, 29, 7));
+      expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 7)), DateTime(2026, 11, 29, 8));
+      expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 8)), DateTime(2026, 11, 29, 10, 1));
       expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 11)), DateTime(2026, 11, 30));
       for (final (now, phase) in [
         (DateTime(2026, 11, 29, 5, 59), ScheduleWindowPhase.early),
@@ -143,7 +145,7 @@ void main() {
     });
 
     testWidgets('thẻ lần uống kế tiếp ở Hôm nay: ghi giờ lúc chạm; đã ra khỏi khung thì không ghi', (tester) async {
-      var now = DateTime(2026, 11, 29, 7, 50);
+      var now = DateTime(2026, 11, 29, 8, 5);
       await withClock(Clock(() => now), () async {
         final state = await _readyState(pack);
         addTearDown(state.dispose);
@@ -171,12 +173,12 @@ void main() {
 
         final take = find.widgetWithText(FilledButton, 'Đã uống');
         expect(take, findsOneWidget);
-        // Màn đã dựng lúc 07:50; chạm lúc 10:30 (đã quá giờ): không ghi, thẻ đổi sang "Đánh dấu".
+        // Màn đã dựng lúc 08:05; chạm lúc 10:30 (đã quá giờ): không ghi, thẻ đổi sang "Đánh dấu".
         now = DateTime(2026, 11, 29, 10, 30);
         await tester.tap(take);
         await tester.pumpAndSettle();
         expect((await state.dayData()).doses, isEmpty);
-        expect(find.widgetWithText(TextButton, 'Đánh dấu'), findsOneWidget);
+        expect(find.widgetWithText(OutlinedButton, 'Đánh dấu'), findsOneWidget);
 
         // Lùi về 08:40 (trong khung): thẻ tự đổi khi app trở lại, ghi đúng 08:40.
         now = DateTime(2026, 11, 29, 8, 40);
@@ -242,6 +244,7 @@ void main() {
         supplements: FakeSupplementRepository(),
         doses: FakeSupplementDoseRepository(),
         backup: FakeBackupRepository(),
+        notifications: FakeNotificationService(),
         pack: testPack,
       );
       addTearDown(vm.dispose);

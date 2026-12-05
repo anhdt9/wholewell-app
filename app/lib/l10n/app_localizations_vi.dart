@@ -92,6 +92,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupRemindAction => 'Sao lưu';
 
   @override
+  String get todayLateReminderTitle => 'Nhắc giờ có thể trễ';
+
+  @override
+  String get todayLateReminderBody =>
+      'Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ.';
+
+  @override
+  String get todayLateReminderLater => 'Để sau';
+
+  @override
+  String get todayLateReminderHidden => 'Đã ẩn. Cần thì vào Tôi, mục Nhắc giờ.';
+
+  @override
   String get meBackupNone => 'Chưa sao lưu';
 
   @override
@@ -170,6 +183,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get meRemindersOff => 'Chưa bật';
 
   @override
+  String get meRemindersMayBeLate => 'Đang bật · có thể trễ';
+
+  @override
   String get meDisplay => 'Hiển thị';
 
   @override
@@ -202,10 +218,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get displayHideCaloriesHint => 'App vẫn tính, chỉ không hiện con số.';
 
   @override
-  String get displayShowTipCard => 'Hiện thẻ \"Bạn có biết\"';
+  String get displayTodayCardsHeader => 'Thẻ ở màn Hôm nay';
+
+  @override
+  String get displayShowTipCard => 'Bạn có biết';
 
   @override
   String get displayShowTipCardHint => 'Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.';
+
+  @override
+  String get displayShowUpcomingDose => 'Lần uống sắp tới';
+
+  @override
+  String get displayShowUpcomingDoseHint => 'Hiện thẻ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.';
 
   @override
   String get cancelAction => 'Hủy';
@@ -1047,6 +1072,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleDelete => 'Xóa lịch này';
 
   @override
+  String get scheduleSavedFromTomorrow => 'Lịch mới áp dụng từ ngày mai.';
+
+  @override
+  String get scheduleEndsFromTomorrow => 'Lịch kết thúc từ ngày mai.';
+
+  @override
   String get todayDosesTitle => 'Lần uống hôm nay';
 
   @override
@@ -1273,6 +1304,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get productAddSchedule => 'Thêm lịch';
+
+  @override
+  String get productScheduleUntilToday => 'Còn đến hết hôm nay';
+
+  @override
+  String get productScheduleFromTomorrow => 'Từ ngày mai';
 
   @override
   String get productLogDose => 'Ghi lần uống';
@@ -1827,7 +1864,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get remindersShowDetails => 'Hiện tên sản phẩm trên thông báo';
 
   @override
-  String get remindersShowDetailsExample => 'Ví dụ: \"Đến giờ uống: Vitamin C 500 mg\"';
+  String get remindersShowDetailsExample => 'Ví dụ: \"Vitamin C 500 mg\" dưới tiêu đề \"Đến giờ uống\".';
 
   @override
   String get remindersShowDetailsWarning =>
@@ -1837,7 +1874,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get remindersNoPermission => 'Chưa có quyền gửi thông báo trên máy này.';
 
   @override
-  String get remindersInexact => 'Thông báo có thể đến lệch vài phút theo chế độ tiết kiệm pin.';
+  String get remindersInexact =>
+      'Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ, có khi tới lúc mở app mới hiện.';
+
+  @override
+  String get remindersAllowExact => 'Cho phép nhắc đúng giờ';
 
   @override
   String get privacyConsentsHeader => 'Đồng ý đã cho';
@@ -1968,6 +2009,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get nutrientEstimateNote => 'Chưa đủ dữ liệu để đặt mức khuyến nghị chính thức; đây là mức ước tính.';
+
+  @override
+  String get nutrientCompoundNameNote =>
+      'Có thành phần chỉ ghi tên hợp chất: app tính cả con số trên nhãn, lượng nguyên tố thật có thể thấp hơn.';
 
   @override
   String nutrientFromFood(String amount, String unit) {
@@ -2161,7 +2206,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get nutrientSourcesLink => 'Nguồn số liệu ›';
+  String get nutrientSourcesLink => 'Nguồn số liệu';
 
   @override
   String get homeTabToday => 'Hôm nay';
@@ -2185,7 +2230,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeNextDay => 'Ngày sau';
 
   @override
-  String get homeNextDayLongPressHint => 'Về ngày hôm nay';
+  String get homeBackToToday => 'Về hôm nay';
 
   @override
   String get homeEditAction => 'Sửa';
@@ -2263,6 +2308,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayMark => 'Đánh dấu';
 
   @override
+  String get todayHideDoseTooltip => 'Ẩn tới giờ uống';
+
+  @override
+  String todayDoseHidden(String time) {
+    return 'Đã ẩn thẻ tới $time';
+  }
+
+  @override
   String todayAgeBumped(int age) {
     return 'Tuổi trong hồ sơ đã được cập nhật thành $age.';
   }
@@ -2307,8 +2360,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String todayAlertsBellSemantics(int ul, int notices) {
-    return 'Cảnh báo hôm nay: $ul chất vượt giới hạn, $notices lưu ý lịch';
+  String todayAlertsBellSemantics(int ul, int notices, int unread) {
+    String _temp0 = intl.Intl.pluralLogic(
+      unread,
+      locale: localeName,
+      other: '$unread mục chưa đọc',
+      zero: 'đã đọc hết',
+    );
+    return 'Cảnh báo hôm nay: $ul chất vượt giới hạn, $notices lưu ý lịch, $_temp0';
   }
 
   @override
@@ -2577,7 +2636,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String feedbackUlTitle(String name, String average) {
-    return '⚠ $name vượt giới hạn an toàn$average';
+    return '$name vượt giới hạn an toàn$average';
   }
 
   @override
@@ -2586,7 +2645,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get feedbackStockOut => 'Kho đã hết · Thêm hộp';
+  String get feedbackStockOut => 'Kho đã hết';
 
   @override
   String get feedbackUndoLog => 'Hoàn tác lần ghi';
@@ -2803,6 +2862,16 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String todayUlLimitPart(String ul, String unit) {
     return 'Giới hạn $ul $unit · ';
+  }
+
+  @override
+  String todayUlSheetExcess(String excess, String unit, int pct) {
+    return 'Vượt $excess $unit ($pct%)';
+  }
+
+  @override
+  String todayUlSheetLimit(String ul, String unit) {
+    return 'Giới hạn $ul $unit';
   }
 
   @override

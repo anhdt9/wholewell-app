@@ -8,6 +8,7 @@ import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/domain/models/pending_delete_outcome.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
 import 'package:wholewell/ui/backup/view_models/backup_view_model.dart';
 import 'package:wholewell/ui/backup/widgets/backup_restore_screen.dart';
 import 'package:wholewell/ui/backup/widgets/create_backup_screen.dart';
@@ -24,6 +25,16 @@ BackupViewModel _vm(FakeBackupRepository backup, [SettingsData settings = Settin
   addTearDown(vm.dispose);
   return vm;
 }
+
+/// Nút chữ đứng riêng có biểu tượng đầu nút (ui-dong-bo, "Nhận ra chỗ bấm được").
+void _expectTextButtonIcon(String label, IconData icon) => expect(
+  find.descendant(
+    of: find.ancestor(of: find.text(label), matching: find.bySubtype<TextButton>()),
+    matching: find.byIcon(icon),
+  ),
+  findsOneWidget,
+  reason: label,
+);
 
 void main() {
   testWidgets('Sao lưu và khôi phục: tệp trên máy và Google Drive là hai thẻ riêng, mỗi thẻ đủ việc của nó', (
@@ -166,11 +177,50 @@ void main() {
     await pumpScreen(tester, RestoreDriveBackupScreen(viewModel: _vm(backup), hasExistingData: false));
     expect(backup.calls, ['listDriveBackups']);
     expect(find.text('29/11/2026 08:05 (3 KB)'), findsOneWidget);
+    _expectTextButtonIcon('Đổi tài khoản', Symbols.switch_account);
 
     backup.listResult = const Result.ok([]);
     await tester.tap(find.text('Đổi tài khoản'));
     await tester.pumpAndSettle();
     expect(backup.calls.sublist(1), ['signInDrive:true', 'listDriveBackups']);
     expect(find.text('Chưa có bản sao lưu nào trên tài khoản Google này.'), findsOneWidget);
+  });
+
+  testWidgets('Khôi phục từ Drive: tải danh sách lần đầu hỏng thì có "Thử lại"', (tester) async {
+    final backup = FakeBackupRepository()
+      ..driveAccount = const GoogleAuthAccount(id: 'u1', email: 'a@example.com')
+      ..listResult = const Result.error(UnknownException('x'));
+    await pumpScreen(tester, RestoreDriveBackupScreen(viewModel: _vm(backup), hasExistingData: false));
+    _expectTextButtonIcon('Thử lại', Symbols.refresh);
+  });
+
+  testWidgets('Khôi phục từ Drive: đổi tài khoản mà tải hỏng thì bỏ danh sách của tài khoản cũ, "Thử lại" tải lại', (
+    tester,
+  ) async {
+    final backup = FakeBackupRepository()
+      ..driveAccount = const GoogleAuthAccount(id: 'u1', email: 'a@example.com')
+      ..listResult = Result.ok([CloudBackupInfo(id: 'b1', modifiedAt: DateTime(2026, 11, 29, 8, 5), sizeBytes: 2049)]);
+    await pumpScreen(tester, RestoreDriveBackupScreen(viewModel: _vm(backup), hasExistingData: false));
+    expect(find.text('29/11/2026 08:05 (3 KB)'), findsOneWidget);
+
+    backup
+      ..accountAfterSignIn = const GoogleAuthAccount(id: 'u2', email: 'b@example.com')
+      ..listResult = const Result.error(UnknownException('x'));
+    await tester.tap(find.text('Đổi tài khoản'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tài khoản: b@example.com'), findsOneWidget);
+    expect(find.text('29/11/2026 08:05 (3 KB)'), findsNothing);
+    expect(find.byType(TextField), findsNothing, reason: 'ô mã khôi phục đi cùng danh sách');
+    expect(find.text('Chưa kết nối được Google Drive. Kiểm tra mạng và thử lại.'), findsOneWidget);
+
+    // Bấm "Khôi phục" lúc này không khôi phục bản của tài khoản cũ.
+    await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
+    await tester.pumpAndSettle();
+    expect(backup.calls.last, 'listDriveBackups');
+
+    backup.listResult = Result.ok([CloudBackupInfo(id: 'b2', modifiedAt: DateTime(2026, 12, 1, 9), sizeBytes: 1024)]);
+    await tester.tap(find.text('Thử lại'));
+    await tester.pumpAndSettle();
+    expect(find.text('01/12/2026 09:00 (1 KB)'), findsOneWidget);
   });
 }

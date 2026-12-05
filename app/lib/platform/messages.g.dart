@@ -99,8 +99,11 @@ int _deepHash(Object? value) {
 /// Thao tác từ thông báo nhắc giờ.
 enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts }
 
+/// Kết quả ghi từ nút "Đã uống" trên thông báo (đặc tả notification-log-dose).
+enum PbReminderLogResult { logged, nothingToLog, needsExpiredChoice, failed }
+
 class PbNotificationAction {
-  PbNotificationAction({required this.kind, this.timeOfDayMinutes, required this.scheduleIds});
+  PbNotificationAction({required this.kind, this.timeOfDayMinutes, required this.scheduleIds, this.day});
 
   PbNotificationActionKind kind;
 
@@ -108,8 +111,11 @@ class PbNotificationAction {
 
   List<int> scheduleIds;
 
+  /// Ngày của lần nhắc (`YYYY-MM-DD`); null với thông báo hiện trước bản có trường này.
+  String? day;
+
   List<Object?> _toList() {
-    return <Object?>[kind, timeOfDayMinutes, scheduleIds];
+    return <Object?>[kind, timeOfDayMinutes, scheduleIds, day];
   }
 
   Object encode() {
@@ -122,6 +128,7 @@ class PbNotificationAction {
       kind: result[0]! as PbNotificationActionKind,
       timeOfDayMinutes: result[1] as int?,
       scheduleIds: (result[2]! as List<Object?>).cast<int>(),
+      day: result[3] as String?,
     );
   }
 
@@ -136,7 +143,8 @@ class PbNotificationAction {
     }
     return _deepEquals(kind, other.kind) &&
         _deepEquals(timeOfDayMinutes, other.timeOfDayMinutes) &&
-        _deepEquals(scheduleIds, other.scheduleIds);
+        _deepEquals(scheduleIds, other.scheduleIds) &&
+        _deepEquals(day, other.day);
   }
 
   @override
@@ -145,7 +153,78 @@ class PbNotificationAction {
 
   @override
   String toString() {
-    return 'PbNotificationAction(kind: $kind, timeOfDayMinutes: $timeOfDayMinutes, scheduleIds: $scheduleIds)';
+    return 'PbNotificationAction(kind: $kind, timeOfDayMinutes: $timeOfDayMinutes, scheduleIds: $scheduleIds, day: $day)';
+  }
+}
+
+/// Yêu cầu ghi từ nút "Đã uống": ngày của lần nhắc, giờ nhắc, lịch trên thông báo, lúc bấm và hạn ghi (mili giây từ
+/// epoch; quá hạn thì không ghi nữa).
+class PbReminderLogRequest {
+  PbReminderLogRequest({
+    required this.id,
+    required this.day,
+    required this.timeOfDayMinutes,
+    required this.scheduleIds,
+    required this.tappedAtMillis,
+    required this.deadlineMillis,
+  });
+
+  int id;
+
+  String day;
+
+  int timeOfDayMinutes;
+
+  List<int> scheduleIds;
+
+  int tappedAtMillis;
+
+  int deadlineMillis;
+
+  List<Object?> _toList() {
+    return <Object?>[id, day, timeOfDayMinutes, scheduleIds, tappedAtMillis, deadlineMillis];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PbReminderLogRequest decode(Object result) {
+    result as List<Object?>;
+    return PbReminderLogRequest(
+      id: result[0]! as int,
+      day: result[1]! as String,
+      timeOfDayMinutes: result[2]! as int,
+      scheduleIds: (result[3]! as List<Object?>).cast<int>(),
+      tappedAtMillis: result[4]! as int,
+      deadlineMillis: result[5]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PbReminderLogRequest || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(day, other.day) &&
+        _deepEquals(timeOfDayMinutes, other.timeOfDayMinutes) &&
+        _deepEquals(scheduleIds, other.scheduleIds) &&
+        _deepEquals(tappedAtMillis, other.tappedAtMillis) &&
+        _deepEquals(deadlineMillis, other.deadlineMillis);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PbReminderLogRequest(id: $id, day: $day, timeOfDayMinutes: $timeOfDayMinutes, scheduleIds: $scheduleIds, tappedAtMillis: $tappedAtMillis, deadlineMillis: $deadlineMillis)';
   }
 }
 
@@ -261,14 +340,20 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PbNotificationActionKind) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    } else if (value is PbNotificationAction) {
+    } else if (value is PbReminderLogResult) {
       buffer.putUint8(130);
-      writeValue(buffer, value.encode());
-    } else if (value is PbReminderEntry) {
+      writeValue(buffer, value.index);
+    } else if (value is PbNotificationAction) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
-    } else if (value is PbReminderSlot) {
+    } else if (value is PbReminderLogRequest) {
       buffer.putUint8(132);
+      writeValue(buffer, value.encode());
+    } else if (value is PbReminderEntry) {
+      buffer.putUint8(133);
+      writeValue(buffer, value.encode());
+    } else if (value is PbReminderSlot) {
+      buffer.putUint8(134);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -282,10 +367,15 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : PbNotificationActionKind.values[value];
       case 130:
-        return PbNotificationAction.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : PbReminderLogResult.values[value];
       case 131:
-        return PbReminderEntry.decode(readValue(buffer)!);
+        return PbNotificationAction.decode(readValue(buffer)!);
       case 132:
+        return PbReminderLogRequest.decode(readValue(buffer)!);
+      case 133:
+        return PbReminderEntry.decode(readValue(buffer)!);
+      case 134:
         return PbReminderSlot.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -360,6 +450,20 @@ class ReminderHostApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as bool;
+  }
+
+  /// Mở màn cho phép "Báo thức và lời nhắc" của app trong cài đặt máy (Android 12+; máy cũ hơn không cần quyền này).
+  Future<void> openExactAlarmSettings() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderHostApi.openExactAlarmSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<void> openNotificationSettings() async {
@@ -449,6 +553,72 @@ class ReminderHostApi {
     );
     return pigeonVar_replyValue as PbNotificationAction?;
   }
+
+  /// Lấy yêu cầu ghi kế tiếp từ nút "Đã uống"; null khi hết.
+  Future<PbReminderLogRequest?> takeLogRequest() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderHostApi.takeLogRequest$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as PbReminderLogRequest?;
+  }
+
+  /// Báo kết quả của yêu cầu đã lấy; phần Android đóng hoặc đổi thông báo.
+  Future<void> completeLogRequest(int requestId, PbReminderLogResult result) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderHostApi.completeLogRequest$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[requestId, result]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Chờ phần ghi nền (chạy khi app đã đóng) xong; trả ngay khi không có.
+  Future<void> waitForBackgroundLog() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderHostApi.waitForBackgroundLog$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Phần ghi nền gọi khi hết việc, sau khi đã đóng CSDL. true: vừa có thêm yêu cầu, làm tiếp.
+  Future<bool> finishBackgroundLog() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderHostApi.finishBackgroundLog$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
 }
 
 /// Thao tác từ thông báo khi app đang chạy.
@@ -456,6 +626,9 @@ abstract class ReminderFlutterApi {
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   void onNotificationAction(PbNotificationAction action);
+
+  /// Có yêu cầu ghi mới từ nút "Đã uống" đang chờ app lấy.
+  void onLogRequestsPending();
 
   static void setUp(ReminderFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''}) {
     messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
@@ -473,6 +646,29 @@ abstract class ReminderFlutterApi {
           final PbNotificationAction arg_action = args[0]! as PbNotificationAction;
           try {
             api.onNotificationAction(arg_action);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.wholewell.ReminderFlutterApi.onLogRequestsPending$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          try {
+            api.onLogRequestsPending();
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
