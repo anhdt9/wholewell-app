@@ -43,9 +43,10 @@ class ScheduleUlCard extends StatelessWidget {
             style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg, fontWeight: FontWeight.w500)),
           ),
           Text(
+            // Có đơn vị ở giới hạn và mức vượt: "35 mg NE/ngày · Vượt: 21 mg NE", không để số trần.
             l10n.scheduleUlLimit(
-              units.text(f.nutrientId, f.ul),
-              units.text(f.nutrientId, f.excess),
+              '${units.text(f.nutrientId, f.ul)} ${units.unitOf(pack, f.nutrientId)}',
+              '${units.text(f.nutrientId, f.excess)} ${units.unitOf(pack, f.nutrientId)}',
               f.percentOver.round(),
             ),
             style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),

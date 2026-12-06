@@ -469,8 +469,7 @@ void main() {
       await pumpScreen(tester, TodayDosesScreen(viewModel: vmWith(60)));
       expect(find.text('Lịch hôm nay vượt giới hạn an toàn'), findsOneWidget);
       expect(find.textContaining('Kẽm theo lịch: 60'), findsOneWidget);
-      expect(find.textContaining('Giới hạn: 40'), findsOneWidget);
-      expect(find.textContaining('Vượt: 20'), findsOneWidget);
+      expect(find.text('Giới hạn: 40 mg/ngày · Vượt: 20 mg (50%)'), findsOneWidget, reason: 'có đơn vị, không số trần');
       expect(
         tester.getTopLeft(find.text('Lịch hôm nay vượt giới hạn an toàn')).dy,
         lessThan(tester.getTopLeft(find.text('08:00')).dy),
