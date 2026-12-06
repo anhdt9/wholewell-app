@@ -8,6 +8,9 @@ import 'config/app_coordinator.dart';
 import 'config/app_locale.dart';
 import 'config/bootstrap.dart';
 import 'config/dependencies.dart';
+import 'data/repositories/settings_repository.dart';
+import 'data/repositories/table_cache.dart';
+import 'domain/models/app_theme_mode.dart';
 import 'platform/perf_probe.dart';
 import 'routing/app_router.dart';
 import 'ui/design_system/tokens.dart';
@@ -41,6 +44,31 @@ class _WholeWellAppState extends State<WholeWellApp> {
   late GoRouter _router;
   late AppCoordinator _coordinator;
 
+  /// Giao diện người dùng chọn (Tôi → Hiển thị); đổi thì dựng lại app, các cài đặt khác không làm gì.
+  late CacheHandle<SettingsData> _settings;
+  late ThemeMode _themeMode;
+
+  ThemeMode _readThemeMode() => switch (AppThemeMode.fromStored(_settings.value.uiState[UiStateKeys.themeMode])) {
+    AppThemeMode.system => ThemeMode.system,
+    AppThemeMode.light => ThemeMode.light,
+    AppThemeMode.dark => ThemeMode.dark,
+  };
+
+  void _onSettings() {
+    final mode = _readThemeMode();
+    if (mounted && mode != _themeMode) setState(() => _themeMode = mode);
+  }
+
+  void _watchSettings() {
+    // Bộ nhớ đệm có thể báo ngay trong `watch`, lúc `_settings` chưa gán: bỏ qua, rồi đọc một lần sau đó.
+    var ready = false;
+    _settings = widget.app.settingsRepository.watch(() {
+      if (ready) _onSettings();
+    });
+    ready = true;
+    _themeMode = _readThemeMode();
+  }
+
   /// Router cần `SessionRepository` cho redirect; `AppCoordinator` cần router để mở màn (refactor-plan 3.2).
   void _buildRouterAndCoordinator() {
     _router = buildAppRouter(session: widget.app.sessionRepository, navigatorKey: GlobalKey<NavigatorState>());
@@ -56,6 +84,7 @@ class _WholeWellAppState extends State<WholeWellApp> {
   void initState() {
     super.initState();
     _buildRouterAndCoordinator();
+    _watchSettings();
   }
 
   @override
@@ -65,10 +94,13 @@ class _WholeWellAppState extends State<WholeWellApp> {
     // App thật không đổi `AppBootstrap`; test dựng lại app với phụ thuộc khác.
     _disposeRouterAndCoordinator();
     _buildRouterAndCoordinator();
+    _settings.cancel();
+    _watchSettings();
   }
 
   @override
   void dispose() {
+    _settings.cancel();
     _disposeRouterAndCoordinator();
     super.dispose();
   }
@@ -82,6 +114,7 @@ class _WholeWellAppState extends State<WholeWellApp> {
       debugShowCheckedModeBanner: false,
       theme: buildWholeWellTheme(Brightness.light),
       darkTheme: buildWholeWellTheme(Brightness.dark),
+      themeMode: _themeMode,
       locale: appLocale,
       supportedLocales: appSupportedLocales,
       localizationsDelegates: appLocalizationsDelegates,

@@ -341,6 +341,9 @@ void main() {
     await tester.tap(find.text('Kẽm 15'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Lưu trữ sản phẩm'), 200, scrollable: find.byType(Scrollable).last);
+    // Cuộn tới khi dòng nằm trọn trong thân màn, không bị nút ghim đáy che.
+    await tester.ensureVisible(find.text('Lưu trữ sản phẩm'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Lưu trữ sản phẩm'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lưu trữ'));

@@ -16,6 +16,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../common/schedule_pause_sheets.dart' show resumeDayText;
+import '../../common/schedule_ul_card.dart';
 import '../../core/date_time_format.dart';
 import '../../core/text_measure.dart';
 import '../../labels.dart';
@@ -113,6 +114,12 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
             child: ListView(
               padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.lg),
               children: [
+                // Lịch hôm nay cộng lại vượt giới hạn an toàn: chi tiết ngay đầu nội dung (chủ dự án yêu cầu 06/12/2026).
+                if (vm.ulFlags.isNotEmpty)
+                  Gutter(
+                    bottom: AppSpacing.sm,
+                    child: ScheduleUlCard(flags: vm.ulFlags, pack: vm.pack, caution: vm.caution),
+                  ),
                 if (vm.anytimeSchedules.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.lg),
@@ -135,6 +142,7 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
                       for (final s in vm.schedulesAt(time))
                         _DoseTile(key: ValueKey(s.id), viewModel: vm, schedule: s, phase: vm.phaseOf(s, now)),
                     ],
+                    bulk: _bulkOf(vm, time, now),
                   ),
               ],
             ),
@@ -143,6 +151,39 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
       ),
     );
   }
+}
+
+/// Nút ghi cả giờ [time] của màn: có khi còn từ hai lần chưa đánh dấu cùng pha (trong khung "Đã uống" hoặc đã quá
+/// giờ); null khi không đủ điều kiện (chưa tới giờ thì chỉ ghi từng lần, vì "Uống sớm?" phải hỏi từng lần).
+Widget? _bulkOf(TodayDosesViewModel vm, int time, DateTime now) {
+  final pending = _pendingAt(vm, time, now);
+  if (pending == null) return null;
+  return _SlotBulkButton(
+    key: ValueKey('bulk$time'),
+    viewModel: vm,
+    time: time,
+    phase: pending.phase,
+    count: pending.count,
+  );
+}
+
+/// Các lần chưa đánh dấu của giờ [time] khi chúng cùng pha "Đã uống" hoặc "Đánh dấu"; null khi dưới hai lần.
+({ScheduleWindowPhase phase, int count, List<Schedule> items})? _pendingAt(
+  TodayDosesViewModel vm,
+  int time,
+  DateTime now,
+) {
+  final items = <Schedule>[];
+  ScheduleWindowPhase? phase;
+  for (final s in vm.schedulesAt(time)) {
+    final p = vm.phaseOf(s, now);
+    if (p != ScheduleWindowPhase.inWindow && p != ScheduleWindowPhase.overdue) continue;
+    if (phase != null && phase != p) return null;
+    phase = p;
+    items.add(s);
+  }
+  if (phase == null || items.length < 2) return null;
+  return (phase: phase, count: items.length, items: items);
 }
 
 /// Một giờ uống trên dòng thời gian: cột trái là giờ, dấu trạng thái và đường nối xuống giờ sau; bên phải là các lần
@@ -156,6 +197,7 @@ class _TimeSlot extends StatelessWidget {
     required this.isFirst,
     required this.isLast,
     required this.doses,
+    this.bulk,
   });
 
   final int time;
@@ -163,6 +205,9 @@ class _TimeSlot extends StatelessWidget {
   final bool isFirst;
   final bool isLast;
   final List<Widget> doses;
+
+  /// Nút ghi cả giờ, đặt dưới dòng cuối của giờ này.
+  final Widget? bulk;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +224,7 @@ class _TimeSlot extends StatelessWidget {
       children: [
         Padding(
           padding: EdgeInsetsDirectional.only(start: AppSpacing.lg + columnWidth, bottom: isLast ? 0 : AppSpacing.sm),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: doses),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...doses, ?bulk]),
         ),
         PositionedDirectional(
           start: AppSpacing.lg,
@@ -256,6 +301,92 @@ class _SlotDot extends StatelessWidget {
         border: fill == null ? Border.all(color: cs.outline, width: 2) : null,
       ),
       child: icon == null ? null : Icon(icon, size: 14, color: ink),
+    );
+  }
+}
+
+/// Nút ghi cả giờ dưới dòng cuối của giờ: trong khung "Đã uống" thì "Đã uống cả N" ghi giờ lúc chạm (như thẻ ở Hôm
+/// nay); quá giờ thì "Đánh dấu cả N" hỏi giờ đã uống một lần rồi ghi cả nhóm trong một giao dịch, một phản hồi chung,
+/// "Hoàn tác" gỡ cả nhóm.
+class _SlotBulkButton extends StatefulWidget {
+  const _SlotBulkButton({
+    super.key,
+    required this.viewModel,
+    required this.time,
+    required this.phase,
+    required this.count,
+  });
+
+  final TodayDosesViewModel viewModel;
+  final int time;
+  final ScheduleWindowPhase phase;
+  final int count;
+
+  @override
+  State<_SlotBulkButton> createState() => _SlotBulkButtonState();
+}
+
+class _SlotBulkButtonState extends State<_SlotBulkButton> {
+  bool _busy = false;
+
+  TodayDosesViewModel get _vm => widget.viewModel;
+
+  Future<void> _run() async {
+    if (_busy) return;
+    // Pha lúc chạm, không phải lúc dựng nút: đã ra khỏi khung hay có lần vừa được ghi thì chỉ làm mới.
+    final pending = _pendingAt(_vm, widget.time, _vm.now);
+    if (pending == null || pending.phase != widget.phase) {
+      _vm.refresh();
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      var at = _vm.now;
+      if (widget.phase == ScheduleWindowPhase.overdue) {
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: TimeOfDay(hour: at.hour, minute: at.minute),
+        );
+        if (picked == null || !mounted) return;
+        at = DateTime(at.year, at.month, at.day, picked.hour, picked.minute);
+        if (isFutureEntryTime(at, now: _vm.now)) {
+          AppFeedback.showSnack(context, AppLocalizations.of(context).entryTimeNotYet);
+          return;
+        }
+      } else {
+        unawaited(HapticFeedback.selectionClick());
+      }
+      await logScheduledDoses(
+        context,
+        actions: _vm.actions,
+        pack: _vm.pack,
+        items: [for (final s in pending.items) (schedule: s, day: _vm.day, product: _vm.productOf(s.productId))],
+        at: at,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final label = widget.phase == ScheduleWindowPhase.overdue
+        ? l10n.doseMarkAll(widget.count)
+        : l10n.todayTakeAll(widget.count);
+    return ListenableBuilder(
+      listenable: _vm.actions.takeGroup,
+      builder: (context, _) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: AppSpacing.md, end: AppSpacing.lg, bottom: AppSpacing.xs),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          // Nút tô tonal như "Đã uống" của từng dòng, không biểu tượng: chữ 200% ở 360 dp vẫn một dòng.
+          child: FilledButton.tonal(
+            onPressed: _busy ? null : _run,
+            child: BusyLabel(label, busy: _busy && _vm.actions.takeGroup.running),
+          ),
+        ),
+      ),
     );
   }
 }

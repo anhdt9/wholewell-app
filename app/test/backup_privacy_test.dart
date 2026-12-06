@@ -303,6 +303,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tôi'));
       await tester.pumpAndSettle();
+      // Dòng Giao diện làm tab Tôi dài hơn: cuộn tới dòng Sao lưu.
+      await tester.scrollUntilVisible(find.text('Sao lưu và khôi phục'), 200);
       await tester.tap(find.text('Sao lưu và khôi phục'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Khôi phục từ tệp'));
@@ -447,6 +449,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tôi'));
       await tester.pumpAndSettle();
+      // Dòng Giao diện làm tab Tôi dài hơn: cuộn tới dòng Sao lưu.
+      await tester.scrollUntilVisible(find.text('Sao lưu và khôi phục'), 200);
       await tester.tap(find.text('Sao lưu và khôi phục'));
       await tester.pumpAndSettle();
 

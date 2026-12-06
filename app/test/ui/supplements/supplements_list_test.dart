@@ -1,6 +1,7 @@
 // Tab Bổ sung và Tìm trong thư viện DSLD (PR 6.7b): ViewModel và màn, dùng bản giả repository.
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -72,12 +73,11 @@ void main() {
       expect(vm.loaded, isTrue);
       expect(vm.products.map((p) => p.product.id), [4, 5]);
       expect(vm.schedules.map(vm.statusOf), [OccurrenceStatus.taken, null]);
-      expect(vm.productName(5), 'Vitamin C');
-      expect(vm.overLimitProducts, isEmpty, reason: 'chưa có hồ sơ thì không tính giới hạn');
+      expect(vm.overLimitNutrients, isEmpty, reason: 'chưa có hồ sơ thì không tính giới hạn');
     });
   });
 
-  test('rà soát P0-1: chỉ sản phẩm chứa chất vượt mới bị gắn nhãn vượt giới hạn', () {
+  test('rà soát P0-1: chỉ chất vượt mới được báo; vitamin C 100 mg không vượt nên không có trong danh sách', () {
     withClock(Clock.fixed(DateTime(2026, 11, 29, 10)), () {
       ProductIngredient ing(int id, int productId, String nutrient, double mg) => ProductIngredient(
         id: id,
@@ -122,7 +122,7 @@ void main() {
       );
       addTearDown(vm.dispose);
       vm.activate();
-      expect(vm.overLimitProducts, {4}, reason: 'kẽm 60 mg vượt 40 mg; vitamin C 100 mg không vượt, không gắn nhãn');
+      expect(vm.overLimitNutrients, ['Kẽm'], reason: 'kẽm 60 mg vượt 40 mg; vitamin C 100 mg không vượt');
     });
   });
 
@@ -159,6 +159,165 @@ void main() {
     addTearDown(empty.dispose);
     await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: empty)));
     expect(find.text('Chưa có sản phẩm bổ sung nào.'), findsOneWidget);
+  });
+
+  test('thẻ lịch uống: trạng thái từng giờ hôm nay (đã uống, bỏ qua, tới giờ, chưa tới) và số lần', () {
+    withClock(Clock.fixed(DateTime(2026, 11, 29, 10)), () {
+      Schedule at(int id, int minutes, {bool anytime = false}) =>
+          Schedule(id, 4, minutes, 1, '2026-11-01', null, anytime: anytime);
+      final schedules = FakeScheduleRepository()
+        ..setDay('2026-11-29', (
+          schedules: [
+            at(1, 5 * 60), // đã uống
+            at(2, 5 * 60),
+            at(3, 6 * 60), // bỏ qua
+            at(4, 7 * 60), // một lần đã uống, một lần bỏ qua
+            at(5, 7 * 60),
+            at(6, 9 * 60), // đã tới giờ, chưa đánh dấu
+            at(7, 21 * 60), // chưa tới giờ
+            at(8, 12 * 60, anytime: true), // không giờ cố định, chưa đánh dấu
+          ],
+          occurrences: [
+            const Occurrence(1, '2026-11-29', OccurrenceStatus.taken, 1),
+            const Occurrence(2, '2026-11-29', OccurrenceStatus.taken, 2),
+            const Occurrence(3, '2026-11-29', OccurrenceStatus.skipped, null),
+            const Occurrence(4, '2026-11-29', OccurrenceStatus.taken, 3),
+            const Occurrence(5, '2026-11-29', OccurrenceStatus.skipped, null),
+          ],
+        ));
+      final vm = SupplementsViewModel(
+        supplements: FakeSupplementRepository((products: [_summary(_zinc)], ingredients: const {})),
+        schedules: schedules,
+        settings: FakeSettingsRepository(SettingsData.empty),
+        pack: testPack,
+      );
+      addTearDown(vm.dispose);
+      vm.activate();
+      expect(vm.todaySlots, [
+        (timeOfDay: 300, state: TodaySlotState.taken),
+        (timeOfDay: 360, state: TodaySlotState.settled),
+        (timeOfDay: 420, state: TodaySlotState.settled),
+        (timeOfDay: 540, state: TodaySlotState.due),
+        (timeOfDay: 1260, state: TodaySlotState.upcoming),
+        (timeOfDay: null, state: TodaySlotState.due),
+      ]);
+      // 3 lần đã uống; lần bỏ qua (3 và 5) không tính vào số lần theo lịch.
+      expect((vm.takenToday, vm.plannedToday), (3, 6));
+    });
+  });
+
+  for (final scale in const [1.0, 2.0]) {
+    testWidgets(
+      'tab Bổ sung, chữ ${(scale * 100).round()}%: lịch vượt giới hạn là dòng đầu thẻ Lần uống hôm nay, một dòng; thẻ sản phẩm không có nhãn',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 1400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await withClock(Clock.fixed(DateTime(2026, 11, 29, 10)), () async {
+          const zinc = ProductIngredient(
+            id: 1,
+            productId: 4,
+            nutrientId: 'zinc',
+            freeName: null,
+            form: 'unknown',
+            amountPerServing: 60,
+            unit: 'mg',
+            labelAmount: 60,
+            labelUnit: 'mg',
+            isCompound: false,
+            origin: IngredientOrigin.manual,
+            confirmed: true,
+          );
+          final schedules = FakeScheduleRepository()
+            ..setDay('2026-11-29', (
+              schedules: const [Schedule(1, 4, 480, 1, '2026-11-01', null)],
+              occurrences: const [],
+            ));
+          final vm = SupplementsViewModel(
+            supplements: FakeSupplementRepository((
+              products: [_summary(_zinc)],
+              ingredients: {
+                4: [zinc],
+              },
+            )),
+            schedules: schedules,
+            settings: FakeSettingsRepository(
+              const SettingsData(
+                profile: Profile(
+                  ageYears: 30,
+                  sex: Sex.female,
+                  heightCm: 160,
+                  weightKg: 55,
+                  activityLevel: ActivityLevel.active,
+                ),
+              ),
+            ),
+            pack: testPack,
+          );
+          addTearDown(vm.dispose);
+          await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm)), settle: false);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          const line = 'Lịch vượt giới hạn: Kẽm';
+          expect(find.text(line), findsOneWidget);
+          expect(find.textContaining('Lịch vượt giới hạn'), findsOneWidget, reason: 'không còn nhãn ở thẻ sản phẩm');
+          final paragraph = tester.renderObject<RenderParagraph>(find.text(line));
+          final boxes = paragraph.getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: line.length));
+          expect({for (final b in boxes) b.top.round()}, hasLength(1), reason: 'một dòng, cắt ... khi dài');
+          // Số lần đã uống ở trên, rồi dòng cảnh báo, rồi các giờ uống hôm nay dạng thẻ nhỏ.
+          expect(find.text('Đã uống 0/1 lần'), findsOneWidget);
+          expect(tester.getTopLeft(find.text('Đã uống 0/1 lần')).dy, lessThan(tester.getTopLeft(find.text(line)).dy));
+          expect(tester.getTopLeft(find.text(line)).dy, lessThan(tester.getTopLeft(find.text('08:00')).dy));
+        });
+      },
+    );
+  }
+
+  testWidgets('thẻ sản phẩm: nhãn Sắp hết và HSD cùng dòng với dòng "Đủ đến hết" khi đủ chỗ, không đủ thì xuống dòng', (
+    tester,
+  ) async {
+    Future<(Rect, Rect)> rects(double width) async {
+      tester.view.physicalSize = Size(width, 1400);
+      tester.view.devicePixelRatio = 1;
+      final repo = FakeSupplementRepository((
+        products: [
+          const ProductSummary(
+            product: Product(4, 'Kẽm 15', CountUnit.tablet, 1),
+            validRemaining: 4,
+            expiredRemaining: 0,
+            nearestExpiryMonth: '2028-03',
+            estimatedDaysLeft: null,
+            isLowStock: true,
+            forecast: StockForecast(StockForecastKind.until, lastDay: '2026-12-10', daysAhead: 4),
+          ),
+        ],
+        ingredients: const {},
+      ));
+      final vm = SupplementsViewModel(
+        supplements: repo,
+        schedules: FakeScheduleRepository(),
+        settings: FakeSettingsRepository(SettingsData.empty),
+        pack: testPack,
+      );
+      addTearDown(vm.dispose);
+      await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm)));
+      return (tester.getRect(find.textContaining('Đủ')), tester.getRect(find.text('Sắp hết')));
+    }
+
+    addTearDown(tester.view.reset);
+    // Phông thử rộng gấp rưỡi chữ thật: dùng khung rộng để đủ chỗ cho dòng dự báo và hai nhãn.
+    final (forecast, tag) = await rects(900);
+    expect(tag.top, lessThan(forecast.bottom), reason: 'đủ chỗ: nhãn nằm cùng dòng với dòng dự báo');
+    expect(tag.left, greaterThan(forecast.right));
+    expect(find.text('HSD 03/2028'), findsOneWidget);
+
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final (forecast2, tag2) = await rects(360);
+    expect(tag2.top, greaterThanOrEqualTo(forecast2.bottom), reason: 'chữ 200%: không đủ chỗ thì nhãn xuống dòng dưới');
   });
 
   test(

@@ -362,6 +362,130 @@ void main() {
     expect(f.doses.calls, ['take:6:$_today:05:10:ask']);
   });
 
+  testWidgets('màn: nút ghi cả giờ, từ hai lần chưa đánh dấu: trong khung "Đã uống cả N", quá giờ "Đánh dấu cả N"', (
+    tester,
+  ) async {
+    usePhoneViewport(tester, size: const Size(400, 1600));
+    final f = _Fakes();
+    f.schedules.setDay(_today, (
+      schedules: [_at(1, 4, 8 * 60), _at(2, 5, 8 * 60), _at(6, 4, 5 * 60), _at(7, 5, 5 * 60)],
+      occurrences: const [],
+    ));
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+
+    // 08:00 đang trong khung: ghi cả hai cùng giờ lúc chạm, một giao dịch.
+    expect(find.text('Đã uống cả 2'), findsOneWidget);
+    expect(find.text('Đánh dấu cả 2'), findsOneWidget);
+    await tester.tap(find.text('Đã uống cả 2'));
+    await tester.pumpAndSettle();
+    expect(f.doses.calls, ['takeAll:1,2:08:30:ask']);
+
+    // 05:00 đã quá giờ: hỏi giờ đã uống một lần; giờ chưa tới thì không ghi.
+    await tester.tap(find.text('Đánh dấu cả 2'));
+    await tester.pumpAndSettle();
+    await typePickedTime(tester, 9, 0);
+    expect(find.text('Giờ này chưa tới.'), findsOneWidget);
+    expect(f.doses.calls, hasLength(1));
+    await tester.tap(find.text('Đánh dấu cả 2'));
+    await tester.pumpAndSettle();
+    await typePickedTime(tester, 5, 10);
+    expect(f.doses.calls, ['takeAll:1,2:08:30:ask', 'takeAll:6,7:05:10:ask']);
+  });
+
+  testWidgets('màn: không hiện nút ghi cả giờ khi chỉ còn một lần chưa đánh dấu, chưa tới giờ, hoặc đã bỏ qua', (
+    tester,
+  ) async {
+    usePhoneViewport(tester, size: const Size(400, 1600));
+    final f = _Fakes();
+    f.schedules.setDay(_today, (
+      schedules: [
+        _at(1, 4, 5 * 60), // đã uống
+        _at(2, 5, 5 * 60), // quá giờ: một lần còn lại
+        _at(3, 4, 8 * 60), // trong khung
+        _at(4, 5, 8 * 60), // bỏ qua
+        _at(5, 4, 21 * 60), // chưa tới giờ
+        _at(6, 5, 21 * 60), // chưa tới giờ
+      ],
+      occurrences: [
+        Occurrence(1, _today, OccurrenceStatus.taken, 7),
+        Occurrence(4, _today, OccurrenceStatus.skipped, null),
+      ],
+    ));
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+    expect(find.textContaining('Đã uống cả'), findsNothing);
+    expect(find.textContaining('Đánh dấu cả'), findsNothing);
+  });
+
+  testWidgets(
+    'màn: lịch hôm nay vượt giới hạn an toàn thì thẻ chi tiết nằm ngay đầu nội dung; không vượt thì không có',
+    (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 1600));
+      ProductIngredient zinc(double mg) => ProductIngredient(
+        id: 1,
+        productId: 4,
+        nutrientId: 'zinc',
+        freeName: null,
+        form: 'unknown',
+        amountPerServing: mg,
+        unit: 'mg',
+        labelAmount: mg,
+        labelUnit: 'mg',
+        isCompound: false,
+        origin: IngredientOrigin.manual,
+        confirmed: true,
+      );
+      TodayDosesViewModel vmWith(double mg) {
+        final f = _Fakes();
+        f.schedules.setDay(_today, (schedules: [_at(1, 4, 8 * 60)], occurrences: const []));
+        final vm = TodayDosesViewModel(
+          schedules: f.schedules,
+          supplements: FakeSupplementRepository((
+            products: [_summary(_zinc)],
+            ingredients: {
+              4: [zinc(mg)],
+            },
+          )),
+          settings: FakeSettingsRepository(
+            const SettingsData(
+              profile: Profile(
+                ageYears: 30,
+                sex: Sex.female,
+                heightCm: 160,
+                weightKg: 55,
+                activityLevel: ActivityLevel.active,
+              ),
+            ),
+          ),
+          journalDay: f.journalDay,
+          doses: f.doses,
+          pack: testPack,
+          now: () => _now,
+        );
+        addTearDown(vm.dispose);
+        return vm;
+      }
+
+      // Kẽm 60 mg một ngày, giới hạn 40 mg: thẻ có chất, lượng theo lịch, giới hạn và mức vượt, nằm trên giờ đầu tiên.
+      await pumpScreen(tester, TodayDosesScreen(viewModel: vmWith(60)));
+      expect(find.text('Lịch hôm nay vượt giới hạn an toàn'), findsOneWidget);
+      expect(find.textContaining('Kẽm theo lịch: 60'), findsOneWidget);
+      expect(find.text('Giới hạn: 40 mg/ngày · Vượt: 20 mg (50%)'), findsOneWidget, reason: 'có đơn vị, không số trần');
+      expect(
+        tester.getTopLeft(find.text('Lịch hôm nay vượt giới hạn an toàn')).dy,
+        lessThan(tester.getTopLeft(find.text('08:00')).dy),
+      );
+      // Chạm thẻ mở bảng đầy đủ, chỉ để xem.
+      await tester.tap(find.text('Lịch hôm nay vượt giới hạn an toàn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lịch này vượt giới hạn an toàn'), findsOneWidget);
+      await tester.tap(find.text('Đóng'));
+      await tester.pumpAndSettle();
+
+      await pumpScreen(tester, TodayDosesScreen(viewModel: vmWith(10)));
+      expect(find.text('Lịch hôm nay vượt giới hạn an toàn'), findsNothing);
+    },
+  );
+
   test('sheet Đến giờ uống: lần chưa đánh dấu của hôm nay theo giờ và lịch; không có thì của hôm qua', () async {
     final f = _Fakes();
     f.schedules.setDay(_today, (
@@ -597,6 +721,31 @@ void main() {
         expect(
           tester.getRect(find.text(time)).center.dy,
           moreOrLessEquals(tester.getRect(names.at(i)).top + 24, epsilon: 3),
+        );
+      }
+    });
+
+    testWidgets('nút ghi cả giờ 360 dp, chữ 200%: nhãn một dòng, bấm được', (tester) async {
+      tester.view.physicalSize = const Size(360, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final f = _Fakes();
+      f.schedules.setDay(_today, (
+        schedules: [_at(1, 4, 8 * 60), _at(2, 5, 8 * 60), _at(3, 4, 5 * 60), _at(4, 5, 5 * 60)],
+        occurrences: const [],
+      ));
+      await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()), settle: false);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      for (final label in ['Đã uống cả 2', 'Đánh dấu cả 2']) {
+        final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+        final boxes = paragraph.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: label.length));
+        expect({for (final b in boxes) b.top.round()}, hasLength(1), reason: '$label một dòng');
+        expect(
+          tester.getSize(find.ancestor(of: find.text(label), matching: find.byType(FilledButton))).height,
+          greaterThanOrEqualTo(48),
         );
       }
     });

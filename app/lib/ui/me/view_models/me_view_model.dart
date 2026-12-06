@@ -18,6 +18,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/services/notification_service.dart';
 import '../../../domain/backup_status.dart';
+import '../../../domain/models/app_theme_mode.dart';
 import '../../../domain/use_cases/late_reminder_use_case.dart';
 
 export '../../../domain/backup_status.dart' show BackupPlace, BackupStatus;
@@ -37,6 +38,7 @@ class MeViewModel extends ChangeNotifier {
     setShowTipCard = Command1<void, bool>(_settings.setShowTipCard);
     setShowUpcomingDose = Command1<void, bool>(_settings.setShowUpcomingDose);
     setVitaminDIu = Command1<void, bool>((iu) => _settings.setVitaminDUnit(iu: iu));
+    setThemeMode = Command1<void, AppThemeMode>(_settings.setThemeMode);
   }
 
   final SettingsRepository _settings;
@@ -55,6 +57,9 @@ class MeViewModel extends ChangeNotifier {
 
   /// Hiện vitamin D theo IU (true) hay mcg (false) (đặc tả ui-batch-3, mục C).
   late final Command1<void, bool> setVitaminDIu;
+
+  /// Đổi giao diện: theo máy, sáng hay tối.
+  late final Command1<void, AppThemeMode> setThemeMode;
 
   /// Bắt đầu nghe cài đặt (gọi lại không sao).
   void activate() {
@@ -117,6 +122,9 @@ class MeViewModel extends ChangeNotifier {
   bool get showTipCard => _data.dayTimes.showTipCard;
   bool get showUpcomingDose => _data.uiState[UiStateKeys.upcomingDoseCard] != '0';
 
+  /// Giao diện đang chọn; mặc định theo máy.
+  AppThemeMode get themeMode => AppThemeMode.fromStored(_data.uiState[UiStateKeys.themeMode]);
+
   /// Mặc định IU; chỉ µg khi người dùng chọn.
   bool get vitaminDIu => _data.uiState[UiStateKeys.vitaminDUnit] != 'ug';
 
@@ -135,6 +143,7 @@ class MeViewModel extends ChangeNotifier {
     setShowTipCard.dispose();
     setShowUpcomingDose.dispose();
     setVitaminDIu.dispose();
+    setThemeMode.dispose();
     super.dispose();
   }
 }

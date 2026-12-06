@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../../domain/models/app_theme_mode.dart';
 import '../services/journal_db_service.dart';
 import 'journal_write.dart';
 import 'ui_state_keys.dart';
@@ -63,6 +64,7 @@ Future<SettingsData> loadSettings(JournalRepository journal, void _) async {
     UiStateKeys.upcomingDoseCard,
     UiStateKeys.hiddenDoseSlot,
     UiStateKeys.lowStockNotice,
+    UiStateKeys.themeMode,
   ];
   final (profile, hide, consentProfile, dayTimes, health, notifications, drive, ageBumped, ui) = await (
     journal.loadProfile(),
@@ -107,6 +109,9 @@ abstract interface class SettingsRepository {
 
   /// Bật hay tắt thông báo chung "Có sản phẩm sắp hết" (đặc tả planner, đợt 2).
   Future<Result<void>> setLowStockNotice(bool on);
+
+  /// Giao diện sáng, tối hay theo máy.
+  Future<Result<void>> setThemeMode(AppThemeMode mode);
 
   /// Ẩn thẻ của lần uống [slot] ("{ngày}|{phút trong ngày}") tới giờ uống; null thì bỏ ẩn.
   Future<Result<void>> setHiddenDoseSlot(String? slot);
@@ -180,6 +185,14 @@ class CachedSettingsRepository implements SettingsRepository {
   Future<Result<void>> setShowUpcomingDose(bool show) => writeJournal(
     _db,
     (j) => show ? j.deleteUiState(UiStateKeys.upcomingDoseCard) : j.setUiState(UiStateKeys.upcomingDoseCard, '0'),
+  );
+
+  @override
+  Future<Result<void>> setThemeMode(AppThemeMode mode) => writeJournal(
+    _db,
+    (j) => mode == AppThemeMode.system
+        ? j.deleteUiState(UiStateKeys.themeMode)
+        : j.setUiState(UiStateKeys.themeMode, mode.stored!),
   );
 
   @override

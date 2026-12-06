@@ -368,7 +368,7 @@ Màn tìm món (K7):
 │ Kho                                │
 │ ▤ Còn 3 viên · HSD 06/2027       ▸ │ → Hộp
 │    1 hộp · Chạm để xem / thêm hộp  │
-│ Thành phần mỗi khẩu phần (1)     ⌃ │ thu gọn được như hai mục nhãn, mở sẵn
+│ Thành phần mỗi khẩu phần (1)     ⌄ │ thu gọn sẵn như hai mục nhãn, chạm để mở
 │ Magie · nhãn 250 mg         250 mg │
 │ Cách dùng trên nhãn              ⌄ │ chỉ có khi thư viện nhãn có
 │ Thành phần khác (theo nhãn)      ⌄ │
@@ -701,20 +701,35 @@ Gõ ngày: ô `dd/mm/yyyy`, lỗi dưới ô khi sai hoặc ngoài khoảng. Ng�
 ┌────────────────────────────────────┐
 │ Bổ sung                            │ titleLarge
 ├────────────────────────────────────┤
-│ ┌ ⏰ Lần uống hôm nay           ▸ ┐│ Card.outlined
-│ │ ✓ 08:00 Vitamin D3 1000 IU…    ││
-│ │ ✓ 12:30 Đa vitamin             ││
+│ ┌ ⏰ Lần uống hôm nay           ▸ ┐│ MỘT thẻ Card.outlined thay hai thẻ (06/12/2026)
+│ │ Đã uống 4/6 lần                ││ số lần đã uống / số lần theo lịch (không tính lần bỏ qua)
+│ │ ⚠ Lịch vượt giới hạn: Kẽm…     ││ chỉ khi có chất vượt, một dòng cắt "…"
+│ │ (✓08:00)(✓10:00)(⏰12:00)(21:00)││ mỗi giờ một thẻ nhỏ, có trạng thái
+│ │────────────────────────────────││
+│ │ ▤ Thời gian biểu uống         ▸ ││ hàng dưới mở Thời gian biểu
 │ └────────────────────────────────┘│
 │ Kho                                │
-│ Vitamin C 1000 mg     Kho đã hết ▸ │ chữ màu lỗi
-│ Magie 250 mg          Còn 3 viên ▸ │ chạm: Sản phẩm
-│ ▮▯▯▯▯▯▯▯  [Sắp hết] [HSD 06/2027]  │ thanh + StatusTag
+│ ┌ Vitamin C 1000 mg  Kho đã hết ▸ ┐│ mỗi sản phẩm một Card.outlined,
+│ │ ▮▯▯▯▯▯▯▯  [Sắp hết] [HSD 06/27] ││ cách nhau 8, cùng kiểu hai thẻ trên
+│ └────────────────────────────────┘│ (06/12/2026: dòng trải ngang sát nhau
+│ ┌ Magie 250 mg      Còn 3 viên  ▸ ┐│ không thấy ranh giữa các sản phẩm)
+│ └────────────────────────────────┘│
 │ …                                  │
 │                 ╭ ＋ Thêm sản phẩm╮│
 ├────────────────────────────────────┤
 │  Hôm nay  Nhật ký  ◉Bổ sung  Tôi   │
 └────────────────────────────────────┘
 ```
+
+Thẻ lịch uống (06/12/2026, chủ dự án chọn "kiểu 3", một thẻ thay hai thẻ "Lần uống hôm nay" và "Thời gian biểu uống"): hàng trên mở Lần uống hôm nay, hàng dưới mở Thời gian biểu uống, ngăn bằng đường kẻ mảnh. Hàng trên có: "Đã uống {n}/{m} lần" (không tính lần đã bỏ qua; ẩn khi chưa có lịch hôm nay; chưa có lịch thì ghi "Chưa có lịch uống…"), dòng cảnh báo vượt giới hạn (khi có), rồi các **giờ uống hôm nay dạng thẻ nhỏ**, mỗi giờ một thẻ, lịch không giờ cố định gom thành "Trong ngày" ở cuối.
+
+Trạng thái từng giờ (cùng ý với dấu ở Lần uống hôm nay): ✓ nền xanh = đã uống hết; ⏰ nền màu chính = đã tới giờ, còn lần chưa đánh dấu; vòng viền không nền = chưa tới giờ; — nền xám = đã đánh dấu hết nhưng có lần bỏ qua. Thẻ nhỏ không bấm được (chạm rơi xuống hàng); mỗi thẻ có tên đọc "{giờ}, {trạng thái}". Giờ nhiều thì thẻ nhỏ xuống dòng. Hàng dưới chỉ ghi thêm khi có sản phẩm đang tạm dừng hoặc chưa có thời gian biểu; các giờ theo thứ chưa tới và giờ của ngày khác xem ở màn Thời gian biểu uống.
+
+Nhãn "Lịch vượt giới hạn" bỏ khỏi từng thẻ sản phẩm (chủ dự án góp ý 06/12/2026: lặp lại, thừa). Thay bằng **một dòng đầu** trong thẻ "Lần uống hôm nay": "⚠ Lịch vượt giới hạn: {các chất}", một dòng, cắt "…" khi dài; chỉ hiện khi cộng lịch uống hôm nay của mọi sản phẩm (không tính thức ăn) làm ít nhất một chất vượt giới hạn an toàn; chất vượt nhiều nhất đứng trước. Khác chuông ở Hôm nay: chuông tính lượng đã ghi, dòng này tính theo lịch trước khi uống.
+
+Chi tiết vượt giới hạn (06/12/2026, chủ dự án yêu cầu): ngay đầu nội dung màn **Lần uống hôm nay** có thẻ cảnh báo "Lịch hôm nay vượt giới hạn an toàn"; mỗi chất vượt hai dòng: "{chất} theo lịch: {lượng}/ngày" (đậm vừa) và "Giới hạn: {ul} {đơn vị}/ngày · Vượt: {mức} {đơn vị} ({%}%)". Chạm thẻ mở bảng đầy đủ (phạm vi, lời nhắc hỏi bác sĩ). Không có chất vượt thì không có thẻ. **Màn Thời gian biểu uống không có thẻ này** (chủ dự án chọn cùng ngày; trước đó có thẻ chỉ ghi tên chất, đã bỏ); lúc lưu một lịch vẫn có bảng cảnh báo.
+
+Thẻ sản phẩm ở Kho: dòng "Đủ đến hết …" và các nhãn (Sắp hết, HSD…) **chung một dòng**; không đủ chỗ thì nhãn xuống dòng dưới (chủ dự án góp ý 06/12/2026).
 
 Trống: `EmptyState` "Chưa có sản phẩm bổ sung nào." với `[Thêm sản phẩm]` (khi đó không hiện nút nổi).
 
@@ -842,6 +857,9 @@ Bo, vanadi (chủ dự án duyệt 05/12/2026) cũng có ô "Dạng trên nhãn"
 │ Nhắc giờ và hiển thị               │
 │ 🔔 Nhắc giờ                      ▸ │
 │ 👁 Hiển thị                       ▸ │
+│ ◐ Giao diện                        │ Giao diện ra ngoài, chọn một chạm (06/12/2026)
+│     Theo hệ thống                  │
+│ ( ◐ auto | ☀ sáng | ☾ tối )        │ SegmentedButton ba nút chỉ có biểu tượng
 │ Sao lưu                            │
 │ ☁ Sao lưu và khôi phục           ▸ │
 │     Lần gần nhất: 03/12 · Tệp      │ cần nhắc: chữ cảnh báo + biểu tượng
@@ -858,17 +876,19 @@ Bo, vanadi (chủ dự án duyệt 05/12/2026) cũng có ô "Dạng trên nhãn"
 │ ✕  Hồ sơ                Lưu  │   │ ✕  Giờ trong ngày       Lưu  │
 ├──────────────────────────────┤   ├──────────────────────────────┤
 │ ┌ Tuổi                  35 ┐ │   │ Dùng để tự chọn bữa ăn và…   │
-│ Giới tính sinh học           │   │ ⏰ Thức dậy          06:00 ▸ │
-│ (   Nam    |     Nữ      )   │   │ ☑ Bữa sáng           07:00 ▸ │
-│ ┌ Chiều cao             cm ┐ │   │ ☑ Bữa trưa           12:00 ▸ │
-│ ┌ Cân nặng              kg ┐ │   │ ☑ Bữa tối            19:00 ▸ │
-│ ┌ Mức vận động          ▾ ┐  │   │ ⏰ Đi ngủ            22:30 ▸ │
+│ Giới tính sinh học           │   │ ⏰ Thức dậy          06:00 ✎ │
+│ (   Nam    |     Nữ      )   │   │ ☑ Bữa sáng           07:00 ✎ │
+│ ┌ Chiều cao             cm ┐ │   │ ☑ Bữa trưa           12:00 ✎ │
+│ ┌ Cân nặng              kg ┐ │   │ ☑ Bữa tối            19:00 ✎ │
+│ ┌ Mức vận động          ▾ ┐  │   │ ⏰ Đi ngủ            22:30 ✎ │
 │ Đang dùng thuốc theo chỉ…?   │   │                              │
 │ (   Có     |    Không    )   │   │                              │
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
 
 Bữa bỏ chọn: giờ mờ, không bấm được (C3).
+
+Dòng giờ: chạm mở bộ chọn giờ (hộp thoại, không phải màn khác) nên cuối dòng là bút chì ✎ thay mũi tên ▸ (chủ dự án góp ý 06/12/2026).
 
 Giờ trong ngày mở từ Tôi: "Lưu" chỉ hiện khi đã đổi so với giờ đang lưu; lưu xong đóng màn, thông báo nhỏ "Đã lưu giờ trong ngày." Bước xác nhận lần đầu khi Đặt lịch luôn có "Tiếp tục" và không thông báo (chủ dự án yêu cầu 04/12/2026).
 
@@ -880,13 +900,14 @@ Giờ trong ngày mở từ Tôi: "Lưu" chỉ hiện khi đã đổi so với g
 ├──────────────────────────────┤   ├──────────────────────────────┤
 │ Nhận thông báo khi tới giờ…  │   │ Ẩn số calo            [ ◯ ]  │
 │ • Mặc định màn hình khóa…    │   │   App vẫn tính, chỉ không…   │
-│ ☐ Tôi đồng ý bật thông báo…  │   │ Đơn vị vitamin D             │
-│ [       Bật nhắc giờ       ] │   │ (      µg     |     IU     ) │
-│                              │   │ Thẻ ở màn Hôm nay            │
+│ ☐ Tôi đồng ý bật thông báo…  │   │ Đơn vị vitamin D  ( µg | IU )│
+│ [       Bật nhắc giờ       ] │   │ Thẻ ở màn Hôm nay            │
 │                              │   │ Bạn có biết            [● ]  │
 │                              │   │ Lần uống sắp tới       [● ]  │
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
+
+Giao diện (06/12/2026, chủ dự án yêu cầu; đã chuyển từ Hiển thị ra tab Tôi cùng ngày): dòng "Giao diện" nằm ngay ở tab Tôi, dòng phụ là giá trị đang chọn, bên dưới là `SegmentedButton` ba nút chỉ có biểu tượng (theo hệ thống, sáng, tối; mỗi nút có tên cho trình đọc màn hình). Chọn một chạm đổi ngay cả app, lưu ở `ui_state` khóa `theme_mode` (`light`, `dark`; không có khóa là theo máy). Nút chỉ có biểu tượng để nhãn không xuống dòng ở chữ 200% (quy tắc `SegmentedButton`).
 
 Nút "Bật nhắc giờ" khóa tới khi tích đồng ý (màn thường, không phải hộp thoại). Đã bật: hai công tắc "Thông báo nhắc giờ", "Hiện tên sản phẩm trên thông báo", cảnh báo quyền và giờ không chính xác như nay (NoticeCard cảnh báo; "Mở cài đặt", "Cho phép nhắc đúng giờ" là nút viền).
 

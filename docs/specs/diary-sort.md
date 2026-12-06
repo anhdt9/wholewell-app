@@ -9,7 +9,7 @@ Thứ tự MVP: mục 81 trong docs/status.md
 - **A.** Tab Nhật ký xem được mọi mục của ngày theo thứ tự giờ (món, bổ sung, nước, buổi tập xen nhau), ngoài cách xem theo bữa như hiện nay. Chủ dự án yêu cầu 01/12/2026.
 - **B.** Sửa chữ khẩu phần bị thừa số, vd. "1 1 (cup)", "1 2 tablespoon".
 - **C.** Tab Hôm nay, thẻ Vitamin và khoáng chất: chip lọc (Tất cả, Có bổ sung, Dưới mức khuyến nghị, Vượt giới hạn an toàn) thành một hàng cuộn ngang như Nhật ký (chủ dự án yêu cầu 01/12/2026). Kèm sửa lỗi có sẵn: chữ trạng thái bảng đạm, béo, carb ("Trong khoảng") tràn 11 px ở màn rộng 360 dp, nay xuống dòng.
-- **D.** Tab Bổ sung, thẻ Lần uống hôm nay: phần xem trước ghi mỗi lần uống một dòng ("✓ 07:00 Sản phẩm thử 1"), xem trước 2 lần đầu theo giờ, dòng dài cắt "…" (chủ dự án yêu cầu 01/12/2026; trước đây nối các lần bằng " · " trên 2 dòng).
+- **D.** Tab Bổ sung, thẻ Lần uống hôm nay: phần xem trước ghi mỗi lần uống một dòng ("✓ 07:00 Sản phẩm thử 1"), xem trước 2 lần đầu theo giờ, dòng dài cắt "…" (chủ dự án yêu cầu 01/12/2026; trước đây nối các lần bằng " · " trên 2 dòng). **Đổi 06/12/2026 (chủ dự án chọn):** thẻ này gộp với thẻ "Thời gian biểu uống" thành một thẻ lịch uống; phần xem trước từng lần thay bằng số lần đã uống, dòng cảnh báo vượt giới hạn và mỗi giờ uống hôm nay một thẻ nhỏ có trạng thái (xem [thiết kế](../design/ui-dong-bo.md), mục Bổ sung).
 
 ## Người dùng và tình huống
 

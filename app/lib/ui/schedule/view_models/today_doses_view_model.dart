@@ -21,6 +21,7 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/schedule_phase.dart';
 import '../../../domain/timetable.dart';
+import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import 'scheduled_dose_actions.dart';
 
 export '../../../domain/schedule_phase.dart';
@@ -40,6 +41,7 @@ class TodayDosesViewModel extends ChangeNotifier {
     required this.pack,
     DateTime Function()? now,
   }) : _now = now ?? (() => clock.now()),
+       _safety = ScheduleSafetyUseCase(pack),
        actions = ScheduledDoseActions(doses: doses, journalDay: journalDay),
        skip = Command1(schedules.skipOccurrence),
        clearSkip = Command1(schedules.clearOccurrence),
@@ -52,6 +54,7 @@ class TodayDosesViewModel extends ChangeNotifier {
 
   final ScheduleRepository _scheduleRepo;
   final JournalDayRepository _journalDayRepo;
+  final ScheduleSafetyUseCase _safety;
   Timer? _tick;
   bool _disposed = false;
 
@@ -118,6 +121,18 @@ class TodayDosesViewModel extends ChangeNotifier {
   DateTime get now => _now();
   bool get loaded => _schedules.loaded;
   List<Schedule> get schedules => _schedules.value.schedules;
+
+  /// Chất vượt giới hạn an toàn theo tổng lịch hôm nay (không tính thức ăn), vượt nhiều nhất trước; rỗng khi chưa có hồ
+  /// sơ hay không chất nào vượt.
+  List<UlFlag> get ulFlags => _safety.ulFlags(
+    profile: _settings.value.profile,
+    schedules: schedules,
+    products: _catalog.value.products,
+    ingredients: _catalog.value.ingredients,
+  );
+
+  /// Chế độ thận trọng (thêm dòng nhắc chung ở bảng chi tiết).
+  bool get caution => _settings.value.caution;
 
   /// Đã đọc Kho và chưa có sản phẩm nào: màn trống mời thêm sản phẩm.
   bool get hasNoProducts => _catalog.loaded && _catalog.value.products.isEmpty;

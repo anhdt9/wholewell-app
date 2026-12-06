@@ -1382,7 +1382,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleNoticePill => 'Lưu ý lịch';
 
   @override
-  String get scheduleOverLimitPill => 'Lịch vượt giới hạn';
+  String supplementsOverLimitLine(String nutrients) {
+    return 'Lịch vượt giới hạn: $nutrients';
+  }
 
   @override
   String get dsldSearchHint => 'Tên sản phẩm, mã vạch';
@@ -3315,11 +3317,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timetableOpen => 'Mở thời gian biểu';
 
   @override
-  String timetableUlCard(String names) {
-    return 'Lịch hôm nay vượt giới hạn an toàn: $names';
-  }
-
-  @override
   String get timetableDaily => 'Mỗi ngày';
 
   @override
@@ -3619,4 +3616,46 @@ class AppLocalizationsVi extends AppLocalizations {
   String productScheduleAnytimeLine(String days, String amount, String unit) {
     return '$days: $amount $unit, không giờ cố định';
   }
+
+  @override
+  String doseMarkAll(int count) {
+    return 'Đánh dấu cả $count';
+  }
+
+  @override
+  String get displayThemeHeader => 'Giao diện';
+
+  @override
+  String get displayThemeSystem => 'Theo hệ thống';
+
+  @override
+  String get displayThemeLight => 'Sáng';
+
+  @override
+  String get displayThemeDark => 'Tối';
+
+  @override
+  String get scheduleUlTodayTitle => 'Lịch hôm nay vượt giới hạn an toàn';
+
+  @override
+  String supplementsTodayCount(int done, int total) {
+    return 'Đã uống $done/$total lần';
+  }
+
+  @override
+  String supplementsSlotLabel(String time, String state) {
+    return '$time, $state';
+  }
+
+  @override
+  String get supplementsSlotTaken => 'đã uống';
+
+  @override
+  String get supplementsSlotDue => 'cần ghi';
+
+  @override
+  String get supplementsSlotUpcoming => 'chưa tới giờ';
+
+  @override
+  String get supplementsSlotSettled => 'đã xong, có lần bỏ qua';
 }

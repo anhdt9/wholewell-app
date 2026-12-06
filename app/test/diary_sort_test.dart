@@ -238,53 +238,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('D. Bổ sung, thẻ Lần uống hôm nay: mỗi lần uống một dòng, xem trước 2 lần, dòng dài cắt …', (
-    tester,
-  ) async {
-    final state = await _state(pack);
-    addTearDown(state.dispose);
-    for (final (name, mins) in [
-      ('Vitamin C 500 viên sủi hương cam rất dài để thử cắt chữ', 420),
-      ('Kẽm 15', 435),
-      ('Magie 200', 450),
-    ]) {
-      final id = await state.createProductWithIngredientsAndBox(
-        name: name,
-        countUnit: CountUnit.tablet,
-        unitsPerServing: 1,
-        ingredients: const [
-          IngredientDraft(
-            nutrientId: 'vitC',
-            form: 'unknown',
-            amountPerServing: 100,
-            unit: 'mg',
-            labelAmount: 100,
-            labelUnit: 'mg',
-            origin: IngredientOrigin.manual,
-            confirmed: true,
-          ),
-        ],
-        initialBoxRemaining: 30,
-      );
-      await state.addSchedule(id, mins, 1, validFrom: dayKey(state.day));
-    }
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await pumpWholeWellApp(tester, state);
-    await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'D. Bổ sung, thẻ lịch uống: số lần đã uống và mỗi giờ uống một thẻ nhỏ (thay xem trước từng lần, 06/12/2026)',
+    (tester) async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      for (final (name, mins) in [
+        ('Vitamin C 500 viên sủi hương cam rất dài để thử cắt chữ', 420),
+        ('Kẽm 15', 435),
+        ('Magie 200', 450),
+      ]) {
+        final id = await state.createProductWithIngredientsAndBox(
+          name: name,
+          countUnit: CountUnit.tablet,
+          unitsPerServing: 1,
+          ingredients: const [
+            IngredientDraft(
+              nutrientId: 'vitC',
+              form: 'unknown',
+              amountPerServing: 100,
+              unit: 'mg',
+              labelAmount: 100,
+              labelUnit: 'mg',
+              origin: IngredientOrigin.manual,
+              confirmed: true,
+            ),
+          ],
+          initialBoxRemaining: 30,
+        );
+        await state.addSchedule(id, mins, 1, validFrom: dayKey(state.day));
+      }
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
+      await tester.pumpAndSettle();
 
-    final first = find.textContaining('07:00 Vitamin C 500');
-    final second = find.textContaining('07:15 Kẽm 15');
-    expect(first, findsOneWidget);
-    expect(second, findsOneWidget);
-    expect(find.textContaining('07:30 Magie 200'), findsNothing, reason: 'chỉ xem trước 2 lần');
-    expect(tester.getTopLeft(second).dy, greaterThan(tester.getTopLeft(first).dy), reason: 'mỗi lần một dòng');
-    final t = tester.widget<Text>(first);
-    expect(t.maxLines, 1);
-    expect(t.overflow, TextOverflow.ellipsis);
-    expect(tester.takeException(), isNull);
-  });
+      // Thẻ lịch uống: số lần đã uống, rồi mỗi giờ một thẻ nhỏ; không còn xem trước tên từng lần.
+      expect(find.text('Lần uống hôm nay'), findsOneWidget);
+      expect(find.text('Đã uống 0/3 lần'), findsOneWidget);
+      for (final time in ['07:00', '07:15', '07:30']) {
+        expect(find.text(time), findsOneWidget, reason: time);
+      }
+      expect(find.textContaining('07:00 Vitamin'), findsNothing, reason: 'không còn dòng xem trước từng lần');
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

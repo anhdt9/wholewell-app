@@ -314,7 +314,7 @@ void main() {
       expect(find.text('Đã bỏ giờ 07:00'), findsOneWidget);
     });
 
-    testWidgets('vượt giới hạn: thẻ trên cùng mở bảng chỉ để xem; lưu thì cảnh báo trước và vẫn lưu được', (
+    testWidgets('vượt giới hạn: Thời gian biểu không có thẻ cảnh báo; lưu thì cảnh báo trước và vẫn lưu được', (
       tester,
     ) async {
       final f = _Fakes(
@@ -324,12 +324,9 @@ void main() {
         },
       );
       await _openTimetable(tester, f);
-      await tester.tap(find.textContaining('Lịch hôm nay vượt giới hạn an toàn: Vitamin D'));
-      await tester.pumpAndSettle();
-      expect(find.text('Lịch này vượt giới hạn an toàn'), findsOneWidget);
-      expect(find.text('Vẫn lưu'), findsNothing);
-      await tester.tap(find.text('Đóng'));
-      await tester.pumpAndSettle();
+      // Chi tiết vượt giới hạn chỉ ở màn Lần uống hôm nay (chủ dự án 06/12/2026); Thời gian biểu không có thẻ.
+      expect(find.text('Lịch hôm nay vượt giới hạn an toàn'), findsNothing);
+      expect(find.textContaining('theo lịch:'), findsNothing);
 
       await tester.tap(find.text('07:00'));
       await tester.pumpAndSettle();
@@ -539,7 +536,10 @@ void main() {
         ),
       );
       expect(find.text('Thời gian biểu uống'), findsOneWidget);
-      expect(find.text('07:00 · 23:00'), findsOneWidget);
+      // Các giờ hôm nay là thẻ nhỏ ở hàng trên (cả giờ chưa bắt đầu không có); hàng dưới nói số sản phẩm tạm dừng.
+      expect(find.text('07:00'), findsOneWidget);
+      expect(find.text('23:00'), findsOneWidget);
+      expect(find.text('08:00'), findsNothing);
       expect(find.text('1 sản phẩm đang tạm dừng'), findsOneWidget);
     });
 
@@ -617,7 +617,9 @@ void main() {
       usePhoneViewport(tester, size: const Size(400, 1200));
       final f = _Fakes(schedules: [_s(1, _a, 480), weekly(2, _b, 420, 2), anytime(3, _c)]);
       await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: f.tab())));
-      expect(find.text('07:00 · 08:00 · Trong ngày'), findsOneWidget);
+      // Hôm nay: giờ 08:00 hằng ngày và mục Trong ngày là thẻ nhỏ; giờ theo thứ chỉ hiện khi đúng thứ.
+      expect(find.text('08:00'), findsOneWidget);
+      expect(find.text('Trong ngày'), findsOneWidget);
     });
 
     testWidgets('bảng vượt giới hạn ghi các thứ bị vượt, không ghi khi vượt cả tuần', (tester) async {

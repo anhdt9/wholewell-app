@@ -307,6 +307,10 @@ void main() {
 
       // Đã sang Chi tiết sản phẩm: Canxi carbonat 1.250 mg -> nguyên tố 500 mg.
       expect(find.text('Canxi D3 Test'), findsOneWidget);
+      // Mục thành phần thu gọn sẵn: mở ra mới thấy lượng.
+      expect(find.text('500 mg'), findsNothing);
+      await tester.tap(find.textContaining('Thành phần mỗi khẩu phần'));
+      await tester.pumpAndSettle();
       expect(find.text('500 mg'), findsOneWidget);
       expect(find.textContaining('Còn 30 viên'), findsOneWidget);
 

@@ -53,6 +53,8 @@ void main() {
   });
 
   testWidgets('Hiển thị: bật tắt ghi qua Command; ghi lỗi thì báo snack và công tắc giữ nguyên', (tester) async {
+    // Nhóm Giao diện (ba lựa chọn) ở đầu màn đẩy các công tắc xuống: dựng màn cao.
+    usePhoneViewport(tester, size: const Size(400, 1400));
     final repo = FakeSettingsRepository();
     await pumpScreen(tester, DisplaySettingsScreen(viewModel: _vm(repo)));
 

@@ -215,6 +215,15 @@ void main() {
     expect((settings.data.dayTimes.dayTimesConfirmed, settings.data.dayTimes.hasLunch), (true, false));
   });
 
+  testWidgets('Giờ trong ngày: dòng giờ có bút chì (chạm mở bộ chọn giờ), không mũi tên mở màn khác', (tester) async {
+    usePhoneViewport(tester, size: const Size(400, 1200));
+    final vm = DayTimesViewModel(settings: FakeSettingsRepository());
+    addTearDown(vm.dispose);
+    await pumpScreen(tester, DayTimesScreen(viewModel: vm));
+    expect(find.byIcon(Symbols.edit), findsNWidgets(5), reason: 'thức dậy, ba bữa, đi ngủ');
+    expect(find.byIcon(Symbols.chevron_right), findsNothing);
+  });
+
   test('Nhắc giờ: bật xin quyền rồi lưu đồng ý; tắt hủy lịch rồi rút đồng ý; hiện tên sản phẩm', () async {
     final settings = FakeSettingsRepository();
     final scheduler = FakeNotificationService(granted: false, exactAlarmsGranted: false)

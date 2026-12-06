@@ -276,13 +276,12 @@ class ProductDetailScreen extends StatelessWidget {
             trailing: const Icon(Symbols.chevron_right),
             onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
           ),
-          // Cùng kiểu hai mục nhãn bên dưới (thu gọn được), mở sẵn vì đây là thông tin chính của sản phẩm.
+          // Cùng kiểu hai mục nhãn bên dưới: thu gọn sẵn, chạm để mở (chủ dự án chọn 06/12/2026).
           if (detail.ingredients.isEmpty)
             ListTile(title: Text(l10n.productIngredientsTitle(0)))
           else
             ExpansionTile(
               title: Text(l10n.productIngredientsTitle(detail.ingredients.length)),
-              initiallyExpanded: true,
               shape: const Border(),
               collapsedShape: const Border(),
               children: [

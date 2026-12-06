@@ -19,6 +19,11 @@ import '../../../domain/use_cases/schedule_safety_use_case.dart';
 
 export '../../../domain/timetable.dart' show PausedGroup, Timetable;
 
+/// Trạng thái một giờ uống hôm nay trên thẻ lịch uống ở tab Bổ sung (cùng ý với dấu ở màn Lần uống hôm nay): [taken] đã
+/// uống hết; [due] đã tới giờ và còn lần chưa đánh dấu; [upcoming] chưa tới giờ; [settled] đã đánh dấu hết nhưng có
+/// lần bỏ qua.
+enum TodaySlotState { taken, due, upcoming, settled }
+
 class SupplementsViewModel extends ChangeNotifier {
   SupplementsViewModel({
     required SupplementRepository supplements,
@@ -28,11 +33,13 @@ class SupplementsViewModel extends ChangeNotifier {
   }) : _supplementsRepo = supplements,
        _schedulesRepo = schedules,
        _settingsRepo = settings,
+       _pack = pack,
        _safety = ScheduleSafetyUseCase(pack);
 
   final SupplementRepository _supplementsRepo;
   final ScheduleRepository _schedulesRepo;
   final SettingsRepository _settingsRepo;
+  final ReferencePack _pack;
   final ScheduleSafetyUseCase _safety;
 
   CacheHandle<SupplementCatalog>? _catalog;
@@ -76,20 +83,44 @@ class SupplementsViewModel extends ChangeNotifier {
     return null;
   }
 
-  String? productName(int productId) {
-    for (final p in products) {
-      if (p.product.id == productId) return p.product.name;
+  /// Số lần theo lịch hôm nay đã uống, và số lần theo lịch không tính lần đã bỏ qua.
+  int get takenToday => schedules.where((s) => statusOf(s) == OccurrenceStatus.taken).length;
+  int get plannedToday => schedules.where((s) => statusOf(s) != OccurrenceStatus.skipped).length;
+
+  /// Các giờ uống hôm nay theo thứ tự, kèm trạng thái; lịch không giờ cố định gom thành một mục cuối với giờ null.
+  List<({int? timeOfDay, TodaySlotState state})> get todaySlots {
+    final now = clock.now();
+    final nowMinutes = now.hour * 60 + now.minute;
+    final byTime = <int?, List<Schedule>>{};
+    for (final s in schedules) {
+      byTime.putIfAbsent(s.anytime ? null : s.timeOfDay, () => []).add(s);
     }
-    return null;
+    final times = byTime.keys.whereType<int>().toList()..sort();
+    TodaySlotState stateOf(int? time, List<Schedule> group) {
+      final statuses = [for (final s in group) statusOf(s)];
+      if (statuses.every((x) => x == OccurrenceStatus.taken)) return TodaySlotState.taken;
+      if (statuses.every((x) => x != null)) return TodaySlotState.settled;
+      // Lịch không giờ cố định luôn ghi được; có giờ thì chờ tới giờ.
+      return time == null || time <= nowMinutes ? TodaySlotState.due : TodaySlotState.upcoming;
+    }
+
+    return [
+      for (final t in times) (timeOfDay: t, state: stateOf(t, byTime[t]!)),
+      if (byTime.containsKey(null)) (timeOfDay: null, state: stateOf(null, byTime[null]!)),
+    ];
   }
 
-  /// Sản phẩm có lịch hôm nay góp vào chất vượt giới hạn an toàn theo lịch hôm nay (sản phẩm khác chất thì không).
-  Set<int> get overLimitProducts => _safety.ulFlagProducts(
-    profile: _settings?.value.profile,
-    schedules: schedules,
-    products: products,
-    ingredients: _catalog?.value.ingredients ?? const {},
-  );
+  /// Tên các chất vượt giới hạn an toàn theo lịch hôm nay (cộng lịch của mọi sản phẩm, không tính thức ăn), chất vượt
+  /// nhiều nhất trước; rỗng khi không có chất nào vượt hoặc chưa có hồ sơ.
+  List<String> get overLimitNutrients => [
+    for (final f in _safety.scheduleUlFlags(
+      profile: _settings?.value.profile,
+      schedules: schedules,
+      products: products,
+      ingredients: _catalog?.value.ingredients ?? const {},
+    ))
+      _pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
+  ];
 
   /// Sản phẩm có lưu ý theo lịch hôm nay (không gồm gợi ý).
   Set<int> get noticeProducts => {

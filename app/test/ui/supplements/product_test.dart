@@ -241,7 +241,7 @@ void main() {
     expect(find.text('Kẽm 15'), findsOneWidget);
   });
 
-  testWidgets('màn Chi tiết sản phẩm: Thành phần mỗi khẩu phần cùng kiểu mục nhãn, mở sẵn, thu gọn được', (
+  testWidgets('màn Chi tiết sản phẩm: Thành phần mỗi khẩu phần cùng kiểu mục nhãn, thu gọn sẵn, chạm để mở', (
     tester,
   ) async {
     final supplements = FakeSupplementRepository()..setDetail(_detail());
@@ -263,7 +263,10 @@ void main() {
     }
     // Lịch cần để ý nhất nên nằm trên Kho.
     expect(tester.getTopLeft(find.text('Lịch')).dy, lessThan(tester.getTopLeft(find.text('Kho')).dy));
-    // Mở sẵn: thấy thành phần; chạm tiêu đề thì thu gọn.
+    // Thu gọn sẵn như hai mục nhãn: chạm tiêu đề thì mở, chạm lại thì thu gọn.
+    expect(find.text('Kẽm'), findsNothing);
+    await tester.tap(find.text('Thành phần mỗi khẩu phần (1)'));
+    await tester.pumpAndSettle();
     expect(find.text('Kẽm'), findsOneWidget);
     await tester.tap(find.text('Thành phần mỗi khẩu phần (1)'));
     await tester.pumpAndSettle();
