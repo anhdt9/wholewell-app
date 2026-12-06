@@ -101,7 +101,7 @@ void main() {
       expect(t.inputDecorationTheme.filled, isFalse);
     });
 
-    testWidgets('tiêu đề màn theo titleLarge 22, tiêu đề nhóm titleSmall 14, tên dòng bodyLarge 16 (E1)', (
+    testWidgets('tiêu đề màn theo titleLarge 22, tiêu đề nhóm titleMedium 16, tên dòng bodyLarge 16 (E1)', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -142,6 +142,34 @@ void main() {
         expect(style.fontSize, 16, reason: '$b');
         expect(style.fontWeight, FontWeight.w500, reason: '$b');
       }
+    });
+
+    testWidgets('dòng danh sách đệm hai đầu bằng nhau (16): biểu tượng đầu và mũi tên, công tắc cuối dòng', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme(),
+          home: Scaffold(
+            body: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.home),
+                  title: const Text('Một'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {},
+                ),
+                SwitchListTile(title: const Text('Hai'), value: true, onChanged: (_) {}),
+              ],
+            ),
+          ),
+        ),
+      );
+      final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      expect(tester.getRect(find.byIcon(Icons.home)).left, 16);
+      expect(width - tester.getRect(find.byIcon(Icons.chevron_right)).right, 16);
+      final track = tester.getRect(find.byType(Switch));
+      expect(width - track.right, lessThanOrEqualTo(16 + 2), reason: 'công tắc cũng cách mép phải 16 (vùng chạm 48)');
     });
 
     testWidgets('thẻ cảnh báo, lỗi: nút viền theo chữ của thẻ (chữ và viền)', (tester) async {

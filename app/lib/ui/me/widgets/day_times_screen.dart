@@ -148,7 +148,7 @@ class _TimeRow extends StatelessWidget {
     // Giờ mờ được báo là đang tắt cho trình đọc màn hình.
     final value = onTap == null ? Semantics(container: true, enabled: false, child: time) : time;
     return ListTile(
-      contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.xs, end: AppSpacing.xl),
+      contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.xs, end: AppSpacing.lg),
       horizontalTitleGap: AppSpacing.xs,
       leading: SizedBox(
         width: kMinInteractiveDimension,
