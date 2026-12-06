@@ -107,8 +107,8 @@ void main() {
       }
     });
 
-    testWidgets('Lần uống hôm nay: mở lúc 07:50, chạm "Đã uống" lúc 08:40 thì ghi 08:40', (tester) async {
-      var now = DateTime(2026, 11, 29, 7, 50);
+    testWidgets('Lần uống hôm nay: mở lúc 08:05, chạm "Đã uống" lúc 08:40 thì ghi 08:40', (tester) async {
+      var now = DateTime(2026, 11, 29, 8, 5);
       final f = _todayDoses(() => now);
       await pumpScreen(tester, TodayDosesScreen(viewModel: f.vm));
       now = DateTime(2026, 11, 29, 8, 40);
@@ -117,13 +117,13 @@ void main() {
       expect(f.doses.calls, ['take:1:2026-11-29:08:40:ask']);
     });
 
-    testWidgets('Lần uống hôm nay: nút tự đổi từ "Uống sớm?" sang "Đã uống" khi tới khung giờ', (tester) async {
-      var now = DateTime(2026, 11, 29, 5);
+    testWidgets('Lần uống hôm nay: nút tự đổi từ "Uống sớm?" sang "Đã uống" khi tới đúng giờ uống', (tester) async {
+      var now = DateTime(2026, 11, 29, 7, 30);
       final f = _todayDoses(() => now);
       await pumpScreen(tester, TodayDosesScreen(viewModel: f.vm));
       expect(find.text('Uống sớm?'), findsOneWidget);
-      now = DateTime(2026, 11, 29, 6);
-      await tester.pump(const Duration(minutes: 60));
+      now = DateTime(2026, 11, 29, 8);
+      await tester.pump(const Duration(minutes: 30));
       await tester.pump();
       expect(find.text('Uống sớm?'), findsNothing);
       expect(find.widgetWithText(FilledButton, 'Đã uống'), findsOneWidget);
@@ -134,14 +134,14 @@ void main() {
       final f = _todayDoses(() => now);
       await pumpScreen(tester, TodayDosesScreen(viewModel: f.vm));
       expect(f.vm.day, '2026-11-29');
-      now = DateTime(2026, 11, 30, 7, 30);
+      now = DateTime(2026, 11, 30, 8, 10);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(f.vm.day, '2026-11-30');
       await tester.tap(find.widgetWithText(FilledButton, 'Đã uống'));
       await tester.pumpAndSettle();
-      expect(f.doses.calls, ['take:1:2026-11-30:07:30:ask']);
+      expect(f.doses.calls, ['take:1:2026-11-30:08:10:ask']);
     });
 
     testWidgets('thẻ lần uống kế tiếp ở Hôm nay: ghi giờ lúc chạm; đã ra khỏi khung thì không ghi', (tester) async {
