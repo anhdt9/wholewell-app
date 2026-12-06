@@ -274,7 +274,8 @@ void main() {
     testWidgets('chưa có lịch: Thêm giờ, tích hai sản phẩm, Lưu một lần', (tester) async {
       final f = _Fakes();
       await _openTimetable(tester, f);
-      expect(find.text('Chưa có lịch uống.'), findsOneWidget);
+      // Thời gian biểu mặc định còn trống: lời mời và nút Thêm giờ nằm trong thẻ của nó.
+      expect(find.textContaining('Chưa có giờ nào'), findsOneWidget);
       await tester.tap(find.text('Thêm giờ'));
       await tester.pumpAndSettle();
       expect(find.text('Thêm giờ uống'), findsOneWidget);

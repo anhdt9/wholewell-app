@@ -54,11 +54,11 @@ flowchart LR
 └────────────────────────────────────┘
 ```
 
-- Mỗi thời gian biểu là một thẻ viền. Đầu thẻ: tên, công tắc bật/tắt, menu ⋮ (Đổi tên, Sao chép, Xóa; "Xóa" màu lỗi, có biểu tượng).
-- Thẻ đang bật liệt kê các giờ như màn hiện nay; cuối thẻ là nút "Thêm giờ" (tonal, có biểu tượng). Chạm một giờ mở "Sửa giờ", cuối dòng là bút chì ✎ thay mũi tên (mở biểu mẫu, không mở màn khác).
-- Thẻ đang tắt thu gọn, chữ mờ, dòng phụ "Đang tắt · {n} giờ · {m} sản phẩm"; chạm công tắc để bật. Menu ⋮ vẫn có Đổi tên và Xóa.
-- Nút nổi "Thêm thời gian biểu" thay nút "Thêm giờ" cũ (nút này vào trong từng thẻ). Chỉ có một thời gian biểu thì màn gần như như hiện nay, thêm một dòng tên ở đầu thẻ.
-- Các phần "Chỉ hôm nay", "Theo thứ", "Trong ngày", "Tạm dừng" hiện nay nằm trong thẻ của thời gian biểu chứa chúng.
+- **Khi làm (06/12/2026):** mỗi thời gian biểu là một mục gồm **dòng đầu** (tên, dòng phụ "{n} giờ · {m} sản phẩm", công tắc bật tắt, menu ⋮ với Đổi tên, Sao chép, Xóa; "Xóa" màu lỗi), rồi **các nhóm giờ như màn hiện nay** (Mỗi ngày, Theo thứ, Trong ngày, Chỉ hôm nay) chỉ gồm lịch của nó, rồi nút **"Thêm giờ"** (tonal, có biểu tượng) của riêng nó. Các mục cách nhau bằng đường kẻ. Chạm một giờ mở "Sửa giờ" của đúng thời gian biểu đó.
+- Thời gian biểu đang tắt chỉ còn dòng đầu: dòng phụ "Đang tắt · {n} giờ · {m} sản phẩm" (đếm từ lịch bị tắt), không có các giờ và nút Thêm giờ; bật lại bằng công tắc.
+- Nút nổi **"Thêm thời gian biểu"** mở hộp thoại tên (tùy chọn "Sao chép từ"); menu ⋮ → Sao chép mở cùng hộp thoại, chọn sẵn thời gian biểu nguồn. Thời gian biểu trống ghi "Chưa có giờ nào…" cùng nút Thêm giờ. Chưa có thời gian biểu nào: màn trống mời "Thêm thời gian biểu".
+- Hai thời gian biểu đang bật có cùng sản phẩm và giờ: dòng nhẹ "Trùng sản phẩm và giờ với "{tên}": lượng cộng dồn." ở đầu mục.
+- "Đang tạm dừng", nút "Tạm dừng…" và các lưu ý theo lịch hôm nay vẫn ở cuối màn, chung cho mọi thời gian biểu (tạm dừng theo sản phẩm, lịch uống lại giữ nguyên thời gian biểu của nó).
 
 ### Hộp thoại "Thời gian biểu mới"
 

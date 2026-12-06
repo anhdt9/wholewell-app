@@ -34,6 +34,7 @@ class EditScheduleViewModel extends ChangeNotifier {
     _upcoming = schedules.watchFrom(today, _onData);
     _catalog = supplements.watchCatalog(notifyListeners);
     _settings = settings.watch(_onData);
+    _sets = schedules.watchSets(notifyListeners);
     _timeOfDay = existing?.timeOfDay ?? _defaultTime();
     final ex = existing;
     if (ex != null) {
@@ -62,6 +63,31 @@ class EditScheduleViewModel extends ChangeNotifier {
   late final CacheHandle<List<Schedule>> _upcoming;
   late final CacheHandle<SupplementCatalog> _catalog;
   late final CacheHandle<SettingsData> _settings;
+  late final CacheHandle<ScheduleSetsData> _sets;
+
+  /// Thời gian biểu người dùng chọn cho lịch mới (null: theo mặc định, cái đang bật đầu tiên).
+  int? _setId;
+
+  /// Các thời gian biểu đang bật mà lịch mới có thể vào.
+  List<ScheduleSet> get enabledSets => [
+    for (final s in _sets.value.sets)
+      if (s.enabled) s,
+  ];
+
+  /// Hiện ô chọn thời gian biểu khi đặt lịch mới và có từ hai thời gian biểu đang bật.
+  bool get canPickSet => existing == null && enabledSets.length >= 2;
+
+  /// Thời gian biểu đang chọn: lựa chọn của người dùng nếu còn bật, không thì cái đang bật đầu tiên.
+  int? get setId {
+    final enabled = enabledSets;
+    if (enabled.isEmpty) return null;
+    return enabled.any((s) => s.id == _setId) ? _setId : enabled.first.id;
+  }
+
+  void setSetId(int id) {
+    _setId = id;
+    notifyListeners();
+  }
 
   /// Thêm hoặc sửa lịch với số khẩu phần mỗi lần.
   late final Command1<void, double> save;
@@ -305,6 +331,7 @@ class EditScheduleViewModel extends ChangeNotifier {
         weekdays: effectiveWeekdays,
         anytime: _anytime,
         remind: _remind || !_anytime,
+        setId: setId,
       );
     }
     final result = await _schedules.updateSchedule(
@@ -338,6 +365,7 @@ class EditScheduleViewModel extends ChangeNotifier {
     _upcoming.cancel();
     _catalog.cancel();
     _settings.cancel();
+    _sets.cancel();
     save.dispose();
     end.dispose();
     super.dispose();

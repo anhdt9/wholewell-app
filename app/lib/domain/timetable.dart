@@ -194,6 +194,76 @@ Timetable buildTimetable(Iterable<Schedule> schedules, String today) {
   ], today);
 }
 
+/// Một thời gian biểu trên màn Thời gian biểu uống (đặc tả timetables): bản dựng giờ của nó (rỗng khi đang tắt), số giờ
+/// khác nhau và số sản phẩm.
+class ScheduleSetSection {
+  const ScheduleSetSection({
+    required this.set,
+    required this.timetable,
+    required this.hourCount,
+    required this.productCount,
+  });
+
+  final ScheduleSet set;
+  final Timetable timetable;
+  final int hourCount;
+  final int productCount;
+
+  bool get enabled => set.enabled;
+}
+
+/// Các thời gian biểu theo thứ tự, mỗi cái dựng từ lịch của nó trong [upcoming]; thời gian biểu đang tắt đếm giờ và sản
+/// phẩm từ lịch bị tắt trong [suspended]. Lịch không giờ cố định tính một "giờ" chung.
+List<ScheduleSetSection> buildScheduleSetSections({
+  required Iterable<ScheduleSet> sets,
+  required Iterable<Schedule> upcoming,
+  required Iterable<Schedule> suspended,
+  required String today,
+}) {
+  ({int hours, int products}) count(Iterable<Schedule> schedules) => (
+    hours:
+        {
+          for (final s in schedules)
+            if (!s.anytime) s.timeOfDay,
+        }.length +
+        (schedules.any((s) => s.anytime) ? 1 : 0),
+    products: {for (final s in schedules) s.productId}.length,
+  );
+  return [
+    for (final set in sets)
+      if (set.enabled)
+        () {
+          final timetable = buildTimetable([
+            for (final s in upcoming)
+              if (s.setId == set.id) s,
+          ], today);
+          final c = count([
+            for (final r in timetable.rows)
+              if (r.state != ScheduleRowState.paused) r.schedule,
+          ]);
+          return ScheduleSetSection(
+            set: set,
+            timetable: timetable,
+            hourCount: c.hours,
+            productCount: {for (final r in timetable.rows) r.schedule.productId}.length,
+          );
+        }()
+      else
+        () {
+          final c = count([
+            for (final s in suspended)
+              if (s.setId == set.id) s,
+          ]);
+          return ScheduleSetSection(
+            set: set,
+            timetable: buildTimetable(const [], today),
+            hourCount: c.hours,
+            productCount: c.products,
+          );
+        }(),
+  ];
+}
+
 int _byTimeProductId(Schedule a, Schedule b) {
   var c = a.timeOfDay.compareTo(b.timeOfDay);
   if (c != 0) return c;
@@ -226,6 +296,7 @@ List<ScheduleEdit> slotEdits(
   required int timeOfDay,
   required Iterable<Schedule> all,
   required String today,
+  int? setId,
 }) => [
   for (final (:existing, :productId, :servings) in entries)
     if (existing == null) ...[
@@ -235,6 +306,7 @@ List<ScheduleEdit> slotEdits(
           timeOfDay: timeOfDay,
           servings: servings,
           validFrom: newScheduleStart(all, productId, timeOfDay, today),
+          setId: setId,
         ),
     ] else if (servings == null)
       StopSchedule(existing)

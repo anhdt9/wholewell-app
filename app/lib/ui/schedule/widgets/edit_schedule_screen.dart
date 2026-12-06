@@ -195,6 +195,22 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         children: [
           Gutter(child: Text(vm.product.name, style: Theme.of(context).textTheme.headlineSmall)),
+          // Thời gian biểu cho lịch mới: chỉ khi có từ hai thời gian biểu đang bật (đặc tả timetables).
+          if (vm.canPickSet)
+            Gutter(
+              top: AppSpacing.md,
+              child: DropdownMenu<int>(
+                expandedInsets: EdgeInsets.zero,
+                label: Text(l10n.setPickLabel),
+                initialSelection: vm.setId,
+                onSelected: (id) {
+                  if (id != null) vm.setSetId(id);
+                },
+                dropdownMenuEntries: [
+                  for (final s in vm.enabledSets) DropdownMenuEntry<int>(value: s.id, label: s.name),
+                ],
+              ),
+            ),
           Gutter(
             top: AppSpacing.md,
             child: Text(l10n.scheduleRepeat, style: Theme.of(context).textTheme.titleSmall),
