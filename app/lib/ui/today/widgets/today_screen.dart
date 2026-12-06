@@ -1268,9 +1268,9 @@ class _NutrientRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        // Mũi tên ở đuôi: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được"). Lề phải 24 như phần tử cuối dòng
-        // trong danh sách M3 và như mọi `ListTile` của app (chủ dự án chọn theo M3 06/12/2026, thay lề 8 thử trước đó).
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.md, AppSpacing.xl, AppSpacing.md),
+        // Mũi tên ở đuôi: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được"). Lề phải 16 bằng lề trái và bằng
+        // mọi `ListTile` của app (theme đặt đệm dòng danh sách 16 hai đầu, chủ dự án góp ý 06/12/2026).
+        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.md),
         child: Row(
           children: [
             Expanded(child: content),

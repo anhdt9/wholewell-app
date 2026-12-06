@@ -44,6 +44,10 @@ Trong thân màn, bảng đáy và thẻ, thứ bấm được không được t
 
 Giữ nút chữ như M3: hộp thoại, "Lưu" trên thanh, nút phụ dưới nút chính (ghim đáy, bảng đáy, trạng thái lỗi), thẻ thông tin ("Để sau", "Đã hiểu"…), "Ngắt kết nối" trong thẻ Google Drive, "Hoàn tác" trên thông báo nhỏ.
 
+### Lề dòng danh sách (06/12/2026)
+
+Dòng danh sách đệm **16 hai đầu** (theme `ListTileThemeData`, dòng chất ở Hôm nay cùng lề). Mặc định M3 (baseline list) là đầu 16, cuối 24; chủ dự án thấy mũi tên, công tắc cuối dòng cách mép phải xa hơn lề trái nên chọn bằng nhau (lệch spec có chủ ý, đã thử 24 theo spec rồi đổi lại cùng ngày). Dòng có ô tích ở đầu và dòng lần uống đặt lề riêng đầu 4 và 12, cuối 16.
+
 ### Khung màn
 
 | Khung | Dùng cho | Thành phần |

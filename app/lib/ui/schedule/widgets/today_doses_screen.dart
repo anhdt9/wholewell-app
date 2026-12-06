@@ -27,7 +27,7 @@ import '../../core/push_once.dart';
 /// Lề trên dưới của dòng lần uống (dòng hai chữ cao 72 dp như Material 3). Cột giờ bắt đầu cùng mức, nên dòng đặt cao
 /// tối thiểu 0 để [ListTile] không tự canh giữa chữ.
 const _rowTop = 14.0;
-const _rowPadding = EdgeInsetsDirectional.only(start: AppSpacing.md, end: AppSpacing.xl);
+const _rowPadding = EdgeInsetsDirectional.only(start: AppSpacing.md, end: AppSpacing.lg);
 
 /// Cỡ dấu trạng thái (bằng cao một dòng phụ), cũng là bề rộng tối thiểu của cột giờ.
 const _dotSize = 20.0;
