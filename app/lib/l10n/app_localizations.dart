@@ -6258,6 +6258,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lịch hôm nay vượt giới hạn an toàn'**
   String get scheduleUlTodayTitle;
+
+  /// Tab Bổ sung, thẻ lịch uống: số lần đã uống trên số lần theo lịch hôm nay (không tính lần đã bỏ qua).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống {done}/{total} lần'**
+  String supplementsTodayCount(int done, int total);
+
+  /// Tab Bổ sung, thẻ lịch uống: tên đọc của một giờ uống kèm trạng thái.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time}, {state}'**
+  String supplementsSlotLabel(String time, String state);
+
+  /// Tab Bổ sung: trạng thái giờ đã uống hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'đã uống'**
+  String get supplementsSlotTaken;
+
+  /// Tab Bổ sung: trạng thái giờ đã tới hoặc quá giờ, còn lần chưa đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'cần ghi'**
+  String get supplementsSlotDue;
+
+  /// Tab Bổ sung: trạng thái giờ chưa tới.
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa tới giờ'**
+  String get supplementsSlotUpcoming;
+
+  /// Tab Bổ sung: trạng thái giờ đã đánh dấu hết nhưng có lần bỏ qua.
+  ///
+  /// In vi, this message translates to:
+  /// **'đã xong, có lần bỏ qua'**
+  String get supplementsSlotSettled;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -73,7 +73,6 @@ void main() {
       expect(vm.loaded, isTrue);
       expect(vm.products.map((p) => p.product.id), [4, 5]);
       expect(vm.schedules.map(vm.statusOf), [OccurrenceStatus.taken, null]);
-      expect(vm.productName(5), 'Vitamin C');
       expect(vm.overLimitNutrients, isEmpty, reason: 'chưa có hồ sơ thì không tính giới hạn');
     });
   });
@@ -162,6 +161,51 @@ void main() {
     expect(find.text('Chưa có sản phẩm bổ sung nào.'), findsOneWidget);
   });
 
+  test('thẻ lịch uống: trạng thái từng giờ hôm nay (đã uống, bỏ qua, tới giờ, chưa tới) và số lần', () {
+    withClock(Clock.fixed(DateTime(2026, 11, 29, 10)), () {
+      Schedule at(int id, int minutes, {bool anytime = false}) =>
+          Schedule(id, 4, minutes, 1, '2026-11-01', null, anytime: anytime);
+      final schedules = FakeScheduleRepository()
+        ..setDay('2026-11-29', (
+          schedules: [
+            at(1, 5 * 60), // đã uống
+            at(2, 5 * 60),
+            at(3, 6 * 60), // bỏ qua
+            at(4, 7 * 60), // một lần đã uống, một lần bỏ qua
+            at(5, 7 * 60),
+            at(6, 9 * 60), // đã tới giờ, chưa đánh dấu
+            at(7, 21 * 60), // chưa tới giờ
+            at(8, 12 * 60, anytime: true), // không giờ cố định, chưa đánh dấu
+          ],
+          occurrences: [
+            const Occurrence(1, '2026-11-29', OccurrenceStatus.taken, 1),
+            const Occurrence(2, '2026-11-29', OccurrenceStatus.taken, 2),
+            const Occurrence(3, '2026-11-29', OccurrenceStatus.skipped, null),
+            const Occurrence(4, '2026-11-29', OccurrenceStatus.taken, 3),
+            const Occurrence(5, '2026-11-29', OccurrenceStatus.skipped, null),
+          ],
+        ));
+      final vm = SupplementsViewModel(
+        supplements: FakeSupplementRepository((products: [_summary(_zinc)], ingredients: const {})),
+        schedules: schedules,
+        settings: FakeSettingsRepository(SettingsData.empty),
+        pack: testPack,
+      );
+      addTearDown(vm.dispose);
+      vm.activate();
+      expect(vm.todaySlots, [
+        (timeOfDay: 300, state: TodaySlotState.taken),
+        (timeOfDay: 360, state: TodaySlotState.settled),
+        (timeOfDay: 420, state: TodaySlotState.settled),
+        (timeOfDay: 540, state: TodaySlotState.due),
+        (timeOfDay: 1260, state: TodaySlotState.upcoming),
+        (timeOfDay: null, state: TodaySlotState.due),
+      ]);
+      // 3 lần đã uống; lần bỏ qua (3 và 5) không tính vào số lần theo lịch.
+      expect((vm.takenToday, vm.plannedToday), (3, 6));
+    });
+  });
+
   for (final scale in const [1.0, 2.0]) {
     testWidgets(
       'tab Bổ sung, chữ ${(scale * 100).round()}%: lịch vượt giới hạn là dòng đầu thẻ Lần uống hôm nay, một dòng; thẻ sản phẩm không có nhãn',
@@ -223,8 +267,10 @@ void main() {
           final paragraph = tester.renderObject<RenderParagraph>(find.text(line));
           final boxes = paragraph.getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: line.length));
           expect({for (final b in boxes) b.top.round()}, hasLength(1), reason: 'một dòng, cắt ... khi dài');
-          // Dòng cảnh báo nằm trên các dòng xem trước của thẻ.
-          expect(tester.getTopLeft(find.text(line)).dy, lessThan(tester.getTopLeft(find.text('○ 08:00 Kẽm 15')).dy));
+          // Số lần đã uống ở trên, rồi dòng cảnh báo, rồi các giờ uống hôm nay dạng thẻ nhỏ.
+          expect(find.text('Đã uống 0/1 lần'), findsOneWidget);
+          expect(tester.getTopLeft(find.text('Đã uống 0/1 lần')).dy, lessThan(tester.getTopLeft(find.text(line)).dy));
+          expect(tester.getTopLeft(find.text(line)).dy, lessThan(tester.getTopLeft(find.text('08:00')).dy));
         });
       },
     );

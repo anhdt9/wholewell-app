@@ -78,8 +78,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
     return ListView(
       padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance),
       children: [
-        Gutter(child: _TodayDosesCard(vm)),
-        Gutter(top: AppSpacing.sm, child: _TimetableCard(vm.timetable)),
+        Gutter(child: _TodayPlanCard(vm)),
         if (vm.unmarkedCount > 0)
           Gutter(
             top: AppSpacing.sm,
@@ -136,49 +135,108 @@ class SupplementsAddProductFab extends StatelessWidget {
   );
 }
 
-/// Thẻ "Lần uống hôm nay": xem trước 2 lần đầu, mỗi lần một dòng, dòng dài cắt "…" (đặc tả diary-sort, mục D).
-class _TodayDosesCard extends StatelessWidget {
-  const _TodayDosesCard(this.vm);
+/// Thẻ lịch uống ở đầu tab Bổ sung (06/12/2026, chủ dự án chọn kiểu một thẻ thay hai thẻ "Lần uống hôm nay" và "Thời
+/// gian biểu uống"): hàng trên mở Lần uống hôm nay, gồm số lần đã uống, cảnh báo vượt giới hạn và các giờ uống hôm nay
+/// kèm trạng thái; hàng dưới mở Thời gian biểu uống.
+class _TodayPlanCard extends StatelessWidget {
+  const _TodayPlanCard(this.vm);
 
   final SupplementsViewModel vm;
-
-  static String _statusMark(OccurrenceStatus? s) => switch (s) {
-    OccurrenceStatus.taken => '✓',
-    OccurrenceStatus.skipped => '—',
-    null => '○',
-  };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
     final schedules = vm.schedules;
+    final overLimit = vm.overLimitNutrients;
+    final planned = vm.plannedToday;
+    final timetable = vm.timetable;
+    final hasTimes = timetable.slots.isNotEmpty || timetable.weekly.isNotEmpty || timetable.anytime.isNotEmpty;
+    final paused = timetable.paused;
+    final pausedProducts = {for (final g in paused) g.productId}.length;
+    final timetableHint = !hasTimes
+        ? (paused.isEmpty ? l10n.timetableCardEmpty : l10n.pausedUntil(resumeDayText(l10n, paused.first.resumeDay)))
+        : (pausedProducts > 0 ? l10n.timetableCardPaused(pausedProducts) : null);
     return Card.outlined(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        leading: const Icon(Symbols.schedule),
-        title: Text(l10n.todayDosesTitle),
-        subtitle: schedules.isEmpty
-            ? Text(l10n.todayDosesEmpty)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Lịch hôm nay cộng lại vượt giới hạn an toàn: một dòng đầu, cắt "…" khi dài (chủ dự án đề xuất
-                  // 06/12/2026, thay nhãn lặp trên từng sản phẩm ở Kho).
-                  if (vm.overLimitNutrients.isNotEmpty)
-                    _OverLimitLine(l10n.supplementsOverLimitLine(vm.overLimitNutrients.join(', '))),
-                  for (final s in schedules.take(2))
-                    Text(
-                      '${_statusMark(vm.statusOf(s))} ${formatMinutesHhMm(s.timeOfDay)} '
-                      '${vm.productName(s.productId) ?? ''}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tabularNumberStyle(null),
-                    ),
-                ],
-              ),
-        trailing: const Icon(Symbols.chevron_right),
-        onTap: () => context.pushOnce<void>(AppRoutes.todayDoses),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            leading: const Icon(Symbols.schedule),
+            title: Text(l10n.todayDosesTitle),
+            subtitle: schedules.isEmpty
+                ? Text(l10n.todayDosesEmpty)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (planned > 0)
+                        Text(
+                          l10n.supplementsTodayCount(vm.takenToday, planned),
+                          style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                        ),
+                      if (overLimit.isNotEmpty) _OverLimitLine(l10n.supplementsOverLimitLine(overLimit.join(', '))),
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [for (final slot in vm.todaySlots) _SlotChip(slot.timeOfDay, slot.state)],
+                      ),
+                    ],
+                  ),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => context.pushOnce<void>(AppRoutes.todayDoses),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Symbols.calendar_view_day),
+            title: Text(l10n.timetableTitle),
+            subtitle: timetableHint == null ? null : Text(timetableHint),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => context.pushOnce<void>(AppRoutes.timetable),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Một giờ uống hôm nay dạng thẻ nhỏ không bấm được (chạm rơi xuống hàng chứa nó): dấu và màu theo trạng thái, giống
+/// dấu ở màn Lần uống hôm nay; [timeOfDay] null là lịch không giờ cố định ("Trong ngày").
+class _SlotChip extends StatelessWidget {
+  const _SlotChip(this.timeOfDay, this.state);
+
+  final int? timeOfDay;
+  final TodaySlotState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
+    final ww = context.wwColors;
+    final label = timeOfDay == null ? l10n.timetableAnytimeCard : formatMinutesHhMm(timeOfDay!);
+    final (Color? fill, Color ink, IconData? icon, String stateText) = switch (state) {
+      TodaySlotState.taken => (ww.inRange, ww.onInRange, Symbols.check, l10n.supplementsSlotTaken),
+      TodaySlotState.due => (cs.primaryContainer, cs.onPrimaryContainer, Symbols.schedule, l10n.supplementsSlotDue),
+      TodaySlotState.settled => (
+        cs.surfaceContainerHighest,
+        cs.onSurfaceVariant,
+        Symbols.remove,
+        l10n.supplementsSlotSettled,
+      ),
+      TodaySlotState.upcoming => (null, cs.onSurfaceVariant, null, l10n.supplementsSlotUpcoming),
+    };
+    return Semantics(
+      label: l10n.supplementsSlotLabel(label, stateText),
+      excludeSemantics: true,
+      child: Chip(
+        avatar: icon == null ? null : Icon(icon, size: 18, color: ink),
+        label: Text(label, style: tabularNumberStyle(Theme.of(context).textTheme.labelLarge?.copyWith(color: ink))),
+        backgroundColor: fill,
+        side: fill == null ? null : BorderSide.none,
+        visualDensity: VisualDensity.compact,
       ),
     );
   }
@@ -206,57 +264,6 @@ class _OverLimitLine extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Thẻ "Thời gian biểu uống": các giờ đang có lịch và số sản phẩm đang tạm dừng (đặc tả planner, đợt 1).
-class _TimetableCard extends StatelessWidget {
-  const _TimetableCard(this.timetable);
-
-  final Timetable timetable;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    // Các giờ có lịch (mỗi ngày và theo thứ), thêm "Trong ngày" khi có lịch không giờ.
-    final times = ({
-      for (final s in timetable.slots) s.timeOfDay,
-      for (final s in timetable.weekly) s.timeOfDay!,
-    }.toList()..sort());
-    final labels = [
-      for (final t in times) formatMinutesHhMm(t),
-      if (timetable.anytime.isNotEmpty) l10n.timetableAnytimeCard,
-    ];
-    final paused = timetable.paused;
-    final pausedProducts = {for (final g in paused) g.productId}.length;
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        leading: const Icon(Symbols.calendar_view_day),
-        title: Text(l10n.timetableTitle),
-        subtitle: labels.isEmpty
-            ? Text(
-                paused.isEmpty
-                    ? l10n.timetableCardEmpty
-                    : l10n.pausedUntil(resumeDayText(l10n, paused.first.resumeDay)),
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    labels.join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tabularNumberStyle(null),
-                  ),
-                  if (pausedProducts > 0) Text(l10n.timetableCardPaused(pausedProducts)),
-                ],
-              ),
-        trailing: const Icon(Symbols.chevron_right),
-        onTap: () => context.pushOnce<void>(AppRoutes.timetable),
-      ),
     );
   }
 }

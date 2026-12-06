@@ -697,10 +697,12 @@ Gõ ngày: ô `dd/mm/yyyy`, lỗi dưới ô khi sai hoặc ngoài khoảng. Ng�
 ┌────────────────────────────────────┐
 │ Bổ sung                            │ titleLarge
 ├────────────────────────────────────┤
-│ ┌ ⏰ Lần uống hôm nay           ▸ ┐│ Card.outlined
-│ │ ⚠ Lịch vượt giới hạn: Kẽm…      ││ dòng đầu, một dòng, cắt "…" (06/12/2026)
-│ │ ✓ 08:00 Vitamin D3 1000 IU…    ││
-│ │ ✓ 12:30 Đa vitamin             ││
+│ ┌ ⏰ Lần uống hôm nay           ▸ ┐│ MỘT thẻ Card.outlined thay hai thẻ (06/12/2026)
+│ │ Đã uống 4/6 lần                ││ số lần đã uống / số lần theo lịch (không tính lần bỏ qua)
+│ │ ⚠ Lịch vượt giới hạn: Kẽm…     ││ chỉ khi có chất vượt, một dòng cắt "…"
+│ │ (✓08:00)(✓10:00)(⏰12:00)(21:00)││ mỗi giờ một thẻ nhỏ, có trạng thái
+│ │────────────────────────────────││
+│ │ ▤ Thời gian biểu uống         ▸ ││ hàng dưới mở Thời gian biểu
 │ └────────────────────────────────┘│
 │ Kho                                │
 │ ┌ Vitamin C 1000 mg  Kho đã hết ▸ ┐│ mỗi sản phẩm một Card.outlined,
@@ -714,6 +716,10 @@ Gõ ngày: ô `dd/mm/yyyy`, lỗi dưới ô khi sai hoặc ngoài khoảng. Ng�
 │  Hôm nay  Nhật ký  ◉Bổ sung  Tôi   │
 └────────────────────────────────────┘
 ```
+
+Thẻ lịch uống (06/12/2026, chủ dự án chọn "kiểu 3", một thẻ thay hai thẻ "Lần uống hôm nay" và "Thời gian biểu uống"): hàng trên mở Lần uống hôm nay, hàng dưới mở Thời gian biểu uống, ngăn bằng đường kẻ mảnh. Hàng trên có: "Đã uống {n}/{m} lần" (không tính lần đã bỏ qua; ẩn khi chưa có lịch hôm nay; chưa có lịch thì ghi "Chưa có lịch uống…"), dòng cảnh báo vượt giới hạn (khi có), rồi các **giờ uống hôm nay dạng thẻ nhỏ**, mỗi giờ một thẻ, lịch không giờ cố định gom thành "Trong ngày" ở cuối.
+
+Trạng thái từng giờ (cùng ý với dấu ở Lần uống hôm nay): ✓ nền xanh = đã uống hết; ⏰ nền màu chính = đã tới giờ, còn lần chưa đánh dấu; vòng viền không nền = chưa tới giờ; — nền xám = đã đánh dấu hết nhưng có lần bỏ qua. Thẻ nhỏ không bấm được (chạm rơi xuống hàng); mỗi thẻ có tên đọc "{giờ}, {trạng thái}". Giờ nhiều thì thẻ nhỏ xuống dòng. Hàng dưới chỉ ghi thêm khi có sản phẩm đang tạm dừng hoặc chưa có thời gian biểu; các giờ theo thứ chưa tới và giờ của ngày khác xem ở màn Thời gian biểu uống.
 
 Nhãn "Lịch vượt giới hạn" bỏ khỏi từng thẻ sản phẩm (chủ dự án góp ý 06/12/2026: lặp lại, thừa). Thay bằng **một dòng đầu** trong thẻ "Lần uống hôm nay": "⚠ Lịch vượt giới hạn: {các chất}", một dòng, cắt "…" khi dài; chỉ hiện khi cộng lịch uống hôm nay của mọi sản phẩm (không tính thức ăn) làm ít nhất một chất vượt giới hạn an toàn; chất vượt nhiều nhất đứng trước. Khác chuông ở Hôm nay: chuông tính lượng đã ghi, dòng này tính theo lịch trước khi uống.
 

@@ -5475,5 +5475,31 @@
   "scheduleUlTodayTitle": "Lịch hôm nay vượt giới hạn an toàn",
   "@scheduleUlTodayTitle": {
     "description": "Thời gian biểu, Lần uống hôm nay: tiêu đề thẻ chi tiết lịch vượt giới hạn."
+  },
+  "supplementsTodayCount": "Đã uống {done}/{total} lần",
+  "@supplementsTodayCount": {
+    "description": "Tab Bổ sung, thẻ lịch uống: số lần đã uống trên số lần theo lịch hôm nay (không tính lần đã bỏ qua).",
+    "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
+  },
+  "supplementsSlotLabel": "{time}, {state}",
+  "@supplementsSlotLabel": {
+    "description": "Tab Bổ sung, thẻ lịch uống: tên đọc của một giờ uống kèm trạng thái.",
+    "placeholders": {"time": {"type": "String"}, "state": {"type": "String"}}
+  },
+  "supplementsSlotTaken": "đã uống",
+  "@supplementsSlotTaken": {
+    "description": "Tab Bổ sung: trạng thái giờ đã uống hết."
+  },
+  "supplementsSlotDue": "cần ghi",
+  "@supplementsSlotDue": {
+    "description": "Tab Bổ sung: trạng thái giờ đã tới hoặc quá giờ, còn lần chưa đánh dấu."
+  },
+  "supplementsSlotUpcoming": "chưa tới giờ",
+  "@supplementsSlotUpcoming": {
+    "description": "Tab Bổ sung: trạng thái giờ chưa tới."
+  },
+  "supplementsSlotSettled": "đã xong, có lần bỏ qua",
+  "@supplementsSlotSettled": {
+    "description": "Tab Bổ sung: trạng thái giờ đã đánh dấu hết nhưng có lần bỏ qua."
   }
 }

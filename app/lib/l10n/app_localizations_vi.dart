@@ -3636,4 +3636,26 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scheduleUlTodayTitle => 'Lịch hôm nay vượt giới hạn an toàn';
+
+  @override
+  String supplementsTodayCount(int done, int total) {
+    return 'Đã uống $done/$total lần';
+  }
+
+  @override
+  String supplementsSlotLabel(String time, String state) {
+    return '$time, $state';
+  }
+
+  @override
+  String get supplementsSlotTaken => 'đã uống';
+
+  @override
+  String get supplementsSlotDue => 'cần ghi';
+
+  @override
+  String get supplementsSlotUpcoming => 'chưa tới giờ';
+
+  @override
+  String get supplementsSlotSettled => 'đã xong, có lần bỏ qua';
 }
