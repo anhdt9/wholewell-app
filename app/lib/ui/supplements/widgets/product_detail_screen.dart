@@ -283,6 +283,8 @@ class ProductDetailScreen extends StatelessWidget {
             ExpansionTile(
               title: Text(l10n.productIngredientsTitle(detail.ingredients.length)),
               initiallyExpanded: true,
+              shape: const Border(),
+              collapsedShape: const Border(),
               children: [
                 for (final ing in detail.ingredients)
                   _IngredientTile(
@@ -361,6 +363,9 @@ class _LabelSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExpansionTile(
     title: Text(title),
+    // Không kẻ đường trên, dưới khi mở: M3 hạn chế đường kẻ trong danh sách.
+    shape: const Border(),
+    collapsedShape: const Border(),
     childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
     expandedCrossAxisAlignment: CrossAxisAlignment.start,
     expandedAlignment: Alignment.centerLeft,

@@ -256,6 +256,11 @@ void main() {
     // Không còn là tiêu đề nhóm trơn: có mũi tên thu gọn như mục nhãn.
     expect(find.descendant(of: section, matching: find.byIcon(Icons.expand_more)), findsOneWidget);
     expect(find.descendant(of: label, matching: find.byIcon(Icons.expand_more)), findsOneWidget);
+    // Không kẻ đường trên, dưới khi mở (như hai mục nhãn lúc thu gọn).
+    for (final tile in [section, label]) {
+      expect(tester.widget<ExpansionTile>(tile).shape, const Border());
+      expect(tester.widget<ExpansionTile>(tile).collapsedShape, const Border());
+    }
     // Lịch cần để ý nhất nên nằm trên Kho.
     expect(tester.getTopLeft(find.text('Lịch')).dy, lessThan(tester.getTopLeft(find.text('Kho')).dy));
     // Mở sẵn: thấy thành phần; chạm tiêu đề thì thu gọn.
