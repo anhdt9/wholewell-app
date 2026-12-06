@@ -209,51 +209,76 @@ void main() {
   );
 
   test(
-    'Bật: lập lại từ hôm nay với giờ, lượng, ngày kết thúc ban đầu; lịch đã hết hạn hay sản phẩm đã lưu trữ bị bỏ',
+    'Bật cùng ngày: trả đúng lịch cũ (cùng dòng, ngày kết thúc ban đầu); lịch hết hạn hay sản phẩm lưu trữ bị bỏ',
     () async {
       await _eachRepo((repo, name) async {
         final a = await _product(repo, 'A');
         final gone = await _product(repo, 'Đã lưu trữ');
-        await repo.addSchedule(a, 480, 2, validFrom: '2026-11-01', weekdays: 2, anytime: false);
-        await _add(repo, a, 720, to: '2026-12-31');
-        await _add(repo, a, 1000, to: '2026-12-08'); // hết hạn sau 2 ngày: Bật hôm nay vẫn lập lại tới 08/12
-        await _add(repo, gone, 1100);
+        final first = await repo.addSchedule(a, 480, 2, validFrom: '2026-11-01', weekdays: 2);
+        final second = await _add(repo, a, 720, to: '2026-12-31');
+        final third = await _add(repo, a, 1000, to: '2026-12-08');
+        final archivedRow = await _add(repo, gone, 1100);
         await repo.setScheduleSetEnabled(defaultScheduleSetId, false, today: _today);
         await repo.archiveProduct(gone);
         await repo.setScheduleSetEnabled(defaultScheduleSetId, true, today: _today);
 
         expect((await repo.scheduleSets()).single.enabled, isTrue, reason: name);
         expect(await repo.suspendedSchedules(), isEmpty, reason: 'cờ bị tắt được gỡ: $name');
-        final running = [
-          for (final s in await repo.schedulesFrom(_today))
-            if (s.validFrom == _today) s,
-        ];
+        final running = [for (final s in await repo.schedulesFrom(_today)) s];
         expect(
-          [for (final s in running) (s.productId, s.timeOfDay, s.servings, s.validTo, s.weekdays)],
-          [(a, 480, 2.0, null, 2), (a, 720, 1.0, '2026-12-31', allWeekdays), (a, 1000, 1.0, '2026-12-08', allWeekdays)],
-          reason: name,
+          [for (final s in running) (s.id, s.productId, s.timeOfDay, s.servings, s.validFrom, s.validTo, s.weekdays)],
+          [
+            (first, a, 480, 2.0, '2026-11-01', null, 2),
+            (second, a, 720, 1.0, '2026-11-01', '2026-12-31', allWeekdays),
+            (third, a, 1000, 1.0, '2026-11-01', '2026-12-08', allWeekdays),
+          ],
+          reason: 'đúng các dòng cũ, không tạo dòng mới: $name',
         );
         expect(running.every((s) => s.setId == defaultScheduleSetId && !s.suspended), isTrue, reason: name);
+        expect(running.any((s) => s.id == archivedRow), isFalse, reason: 'sản phẩm đã lưu trữ bị bỏ: $name');
       });
     },
   );
 
-  test(
-    'Tắt rồi Bật cùng ngày khi hôm nay đã đánh dấu: lịch mới bắt đầu từ ngày mai, không có hai lần trong một ngày',
-    () async {
-      await _eachRepo((repo, name) async {
-        final a = await _product(repo, 'A');
-        final sid = await _add(repo, a, 480);
-        await repo.skipOccurrence(OccurrenceRef(sid, _today)); // hôm nay đã đánh dấu
-        await repo.setScheduleSetEnabled(defaultScheduleSetId, false, today: _today);
-        expect((await repo.suspendedSchedules()).single.validTo, _today, reason: 'kết thúc từ hôm nay: $name');
-        await repo.setScheduleSetEnabled(defaultScheduleSetId, true, today: _today);
-        expect(await repo.schedulesOn(_today), isEmpty, reason: 'giờ đã đánh dấu không hiện lại hôm nay: $name');
-        final onTomorrow = await repo.schedulesOn(_tomorrow);
-        expect(onTomorrow.single.id == sid, isFalse, reason: 'ngày mai là lịch mới: $name');
-      });
-    },
-  );
+  test('Bật ở ngày sau: lập lịch mới từ ngày đó với ngày kết thúc ban đầu; lịch đã hết hạn bị bỏ', () async {
+    await _eachRepo((repo, name) async {
+      final a = await _product(repo, 'A');
+      final open = await _add(repo, a, 480);
+      final limited = await _add(repo, a, 720, to: '2026-12-31');
+      await _add(repo, a, 1000, to: '2026-12-08'); // hết hạn trước ngày bật
+      await repo.setScheduleSetEnabled(defaultScheduleSetId, false, today: _today);
+      await repo.setScheduleSetEnabled(defaultScheduleSetId, true, today: '2026-12-09');
+
+      expect(await repo.suspendedSchedules(), isEmpty, reason: name);
+      expect(await repo.schedulesOn('2026-12-07'), isEmpty, reason: 'những ngày tắt không có lịch: $name');
+      final running = await repo.schedulesOn('2026-12-09');
+      expect(
+        [for (final s in running) (s.timeOfDay, s.validFrom, s.validTo)],
+        [(480, '2026-12-09', null), (720, '2026-12-09', '2026-12-31')],
+        reason: name,
+      );
+      expect(running.any((s) => s.id == open || s.id == limited), isFalse, reason: 'là dòng mới: $name');
+    });
+  });
+
+  test('Tắt rồi Bật cùng ngày khi hôm nay đã đánh dấu: lịch trở lại đúng như cũ, giờ đã uống vẫn là đã uống', () async {
+    await _eachRepo((repo, name) async {
+      final a = await _product(repo, 'A');
+      final sid = await _add(repo, a, 480);
+      await repo.skipOccurrence(OccurrenceRef(sid, _today)); // hôm nay đã đánh dấu
+      await repo.setScheduleSetEnabled(defaultScheduleSetId, false, today: _today);
+      expect((await repo.suspendedSchedules()).single.validTo, _today, reason: 'tắt thì kết thúc từ hôm nay: $name');
+      expect(await repo.schedulesOn(_today), isEmpty, reason: name);
+      await repo.setScheduleSetEnabled(defaultScheduleSetId, true, today: _today);
+      expect([for (final s in await repo.schedulesOn(_today)) s.id], [sid], reason: 'lại là lịch cũ hôm nay: $name');
+      expect([for (final o in await repo.occurrencesOn(_today)) o.scheduleId], [sid], reason: 'vẫn đã đánh dấu: $name');
+      expect(await repo.schedulesFrom(_today), hasLength(1), reason: 'không có dòng lịch mới: $name');
+      // Tắt rồi bật nhiều lần trong ngày vẫn như cũ.
+      await repo.setScheduleSetEnabled(defaultScheduleSetId, false, today: _today);
+      await repo.setScheduleSetEnabled(defaultScheduleSetId, true, today: _today);
+      expect([for (final s in await repo.schedulesFrom(_today)) s.id], [sid], reason: name);
+    });
+  });
 
   test('lịch chưa bắt đầu: Tắt đóng ở ngày bắt đầu (rỗng), Bật vẫn bắt đầu đúng ngày đó', () async {
     await _eachRepo((repo, name) async {

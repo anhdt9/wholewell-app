@@ -176,9 +176,10 @@ abstract interface class JournalRepository {
   Future<void> renameScheduleSet(int id, String name);
 
   /// Bật hoặc tắt. Tắt: mọi lịch đang mở hoặc sắp bắt đầu của nó kết thúc **từ [today]** (kể cả giờ đã đánh dấu hôm nay;
-  /// lần uống đã ghi giữ nguyên ở Nhật ký) và được đánh dấu "bị tắt". Bật: tắt thời gian biểu đang chạy (nếu có), rồi lập
-  /// lại các lịch bị tắt của nó từ [today] (giờ đã đánh dấu hôm nay thì từ ngày mai) với ngày kết thúc ban đầu; bỏ qua
-  /// lịch của sản phẩm đã lưu trữ hay đã hết hạn. Đã đúng trạng thái thì không làm gì.
+  /// lần uống đã ghi giữ nguyên ở Nhật ký) và được đánh dấu "bị tắt". Bật: tắt thời gian biểu đang chạy (nếu có), rồi bật
+  /// lại các lịch bị tắt của nó: bị tắt cùng ngày thì **trả đúng lịch cũ** (mở lại chính dòng đó, giờ đã đánh dấu vẫn "đã
+  /// uống"), bị tắt từ ngày trước thì lập lịch mới từ [today]; cả hai theo ngày kết thúc ban đầu. Bỏ qua lịch của sản phẩm
+  /// đã lưu trữ hay đã hết hạn. Đã đúng trạng thái thì không làm gì.
   Future<void> setScheduleSetEnabled(int id, bool enabled, {required String today});
 
   /// Xóa thời gian biểu: lịch của nó kết thúc như khi Tắt nhưng không đánh dấu bị tắt; thời gian biểu biến khỏi danh
@@ -1268,9 +1269,19 @@ class InMemoryJournalRepository implements JournalRepository {
       for (final x in _schedules)
         if (x.setId == row.id && x.suspended) x,
     ]) {
-      final from = _laterDay(_laterDay(today, s.validTo ?? today), _restartDay(s, today));
-      _copySchedule(s, setId: row.id, from: from, to: _suspendedTo[s.id]);
-      _schedules[_schedules.indexWhere((x) => x.id == s.id)] = _scheduleWith(s, validTo: s.validTo, suspended: false);
+      final idx = _schedules.indexWhere((x) => x.id == s.id);
+      final end = _suspendedTo[s.id];
+      final closedOn = s.validTo;
+      if (closedOn != null && closedOn.compareTo(today) >= 0) {
+        // Bật lại cùng ngày (hoặc lịch chưa bắt đầu): trả đúng lịch cũ (xem bản Drift).
+        final alive = end == null || end.compareTo(_laterDay(today, s.validFrom)) > 0;
+        final product = _products.where((p) => p.id == s.productId);
+        final usable = product.isNotEmpty && !product.first.archived;
+        _schedules[idx] = _scheduleWith(s, validTo: alive && usable ? end : closedOn, suspended: false);
+      } else {
+        _copySchedule(s, setId: row.id, from: today, to: end);
+        _schedules[idx] = _scheduleWith(s, validTo: s.validTo, suspended: false);
+      }
       _suspendedTo.remove(s.id);
     }
     row.enabled = true;

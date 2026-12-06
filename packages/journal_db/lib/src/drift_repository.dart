@@ -1450,15 +1450,34 @@ class DriftJournalRepository implements JournalRepository {
     await _update('UPDATE schedule_sets SET enabled = 0 WHERE id = ?', [id]);
   }
 
-  /// Bật [id]: lập lại các lịch bị tắt từ [today] (giờ đã đánh dấu hôm nay thì từ ngày mai) với ngày kết thúc ban đầu.
+  /// Bật [id] từ [today]. Lịch bị tắt cùng ngày (hoặc chưa bắt đầu) thì **trả đúng lịch cũ**: mở lại chính dòng đó với ngày
+  /// kết thúc ban đầu, nên tắt rồi bật lại trong ngày không đổi gì (giờ đã đánh dấu vẫn "đã uống"). Lịch bị tắt từ ngày
+  /// trước thì lập lịch mới từ [today]. Lịch đã hết hạn hay của sản phẩm đã lưu trữ thì bỏ.
   Future<void> _enableScheduleSet(int id, String today) async {
     for (final r in await _select('SELECT * FROM schedules WHERE set_id = ? AND suspended = 1 ORDER BY id', [id])) {
-      final closedOn = (r['valid_to'] as String?) ?? today;
-      final from = _laterDay(_laterDay(today, closedOn), await _restartDay(r, today));
-      await _copyScheduleRow(r, setId: id, from: from, to: r['suspended_to'] as String?);
+      final closedOn = r['valid_to'] as String?;
+      final end = r['suspended_to'] as String?;
+      if (closedOn != null && closedOn.compareTo(today) >= 0) {
+        final alive = end == null || end.compareTo(_laterDay(today, r['valid_from']! as String)) > 0;
+        if (alive && await _productUsable(r['product_id'])) {
+          await _update('UPDATE schedules SET valid_to = ?, suspended = 0, suspended_to = NULL WHERE id = ?', [
+            end,
+            r['id'],
+          ]);
+          continue;
+        }
+      } else {
+        await _copyScheduleRow(r, setId: id, from: today, to: end);
+      }
       await _update('UPDATE schedules SET suspended = 0, suspended_to = NULL WHERE id = ?', [r['id']]);
     }
     await _update('UPDATE schedule_sets SET enabled = 1 WHERE id = ?', [id]);
+  }
+
+  /// Sản phẩm còn dùng được (có và chưa lưu trữ).
+  Future<bool> _productUsable(Object? productId) async {
+    final product = await _select('SELECT archived FROM products WHERE id = ?', [productId]);
+    return product.isNotEmpty && product.first['archived'] != 1;
   }
 
   /// Chép dòng lịch [row] vào thời gian biểu [setId] từ [from] tới [to]; bỏ qua nếu sản phẩm đã lưu trữ hay lịch đã hết
@@ -1470,8 +1489,7 @@ class DriftJournalRepository implements JournalRepository {
     String? to,
   }) async {
     if (to != null && to.compareTo(from) <= 0) return false;
-    final product = await _select('SELECT archived FROM products WHERE id = ?', [row['product_id']]);
-    if (product.isEmpty || product.first['archived'] == 1) return false;
+    if (!await _productUsable(row['product_id'])) return false;
     await _insert(
       'INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to, weekdays, anytime, remind, set_id) '
       'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
