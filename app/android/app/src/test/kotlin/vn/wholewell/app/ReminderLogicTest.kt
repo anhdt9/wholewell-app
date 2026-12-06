@@ -301,4 +301,49 @@ class ReminderLogicTest {
         assertTrue(ReminderLogic.decodeIds("").isEmpty())
         assertTrue(ReminderLogic.decodeIds(null).isEmpty())
     }
+
+    // Lịch theo thứ (đặc tả planner, đợt 3).
+    @Test
+    fun thuCuaNgay_haiLaKhong_chuNhatLaSau() {
+        // 07/12/2026 thứ hai, 08/12 thứ ba, 12/12 thứ bảy, 13/12 chủ nhật.
+        assertEquals(0, ReminderLogic.weekdayIndex("2026-12-07"))
+        assertEquals(1, ReminderLogic.weekdayIndex("2026-12-08"))
+        assertEquals(5, ReminderLogic.weekdayIndex("2026-12-12"))
+        assertEquals(6, ReminderLogic.weekdayIndex("2026-12-13"))
+        assertEquals(1, ReminderLogic.weekdayIndex("2027-01-05"))
+    }
+
+    @Test
+    fun lichTheoThu_chiNhacVaoCacThuDaChon() {
+        val mwf = 1 or 4 or 16 // thứ 2, 4, 6
+        val e = ReminderEntry(1, "2026-11-01", null, null, mwf)
+        assertTrue(e.activeOn("2026-12-07"))
+        assertFalse(e.activeOn("2026-12-08"))
+        assertTrue(e.activeOn("2026-12-09"))
+        assertFalse(e.activeOn("2026-12-12"))
+        assertFalse(e.activeOn("2026-12-13"))
+        // Kết thúc trước ngày trúng thứ thì không nhắc nữa.
+        val ended = e.copy(validTo = "2026-12-09")
+        assertTrue(ended.activeOn("2026-12-07"))
+        assertFalse(ended.activeOn("2026-12-09"))
+        // Hai lịch cùng giờ, thứ khác nhau: mỗi ngày chỉ nhắc lịch trúng thứ.
+        val s = slot(420, e, ReminderEntry(2, "2026-11-01", null, null, 2 or 8))
+        assertEquals(listOf(1), ReminderLogic.dueEntries(s, "2026-12-07", null).map { it.scheduleId })
+        assertEquals(listOf(2), ReminderLogic.dueEntries(s, "2026-12-08", null).map { it.scheduleId })
+        assertTrue(ReminderLogic.dueEntries(s, "2026-12-12", null).isEmpty())
+    }
+
+    @Test
+    fun encodeDecodeLichGomThuVaDocDuocDuLieuCu() {
+        val s = slot(420, ReminderEntry(1, "2026-11-01", null, "Sắt, B12", 21), ReminderEntry(2, "2026-11-01", "2026-12-31"))
+        val back = ReminderLogic.decodeSlots(ReminderLogic.encodeSlots(listOf(s)))
+        assertEquals(listOf(21, ReminderLogic.ALL_WEEKDAYS), back.single().entries.map { it.weekdays })
+        assertEquals("Sắt, B12", back.single().entries[0].name)
+        // Dòng cũ chưa có thứ: mỗi ngày.
+        val old = ReminderLogic.decodeSlots("480,7,2026-11-01,,")
+        assertEquals(ReminderLogic.ALL_WEEKDAYS, old.single().entries.single().weekdays)
+        // Thứ hỏng thì coi là mỗi ngày.
+        val bad = ReminderLogic.decodeSlots("480,7,2026-11-01,,,0")
+        assertEquals(ReminderLogic.ALL_WEEKDAYS, bad.single().entries.single().weekdays)
+    }
 }

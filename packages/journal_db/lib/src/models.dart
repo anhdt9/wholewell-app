@@ -518,14 +518,69 @@ bool scheduleNotEnded(Schedule s, String day) {
   return to == null || (to.compareTo(day) > 0 && to.compareTo(s.validFrom) > 0);
 }
 
+/// Mặt nạ cả 7 thứ (bit 0 là thứ hai, bit 6 là chủ nhật).
+const allWeekdays = 127;
+
+/// Bit của thứ trong [day] (`YYYY-MM-DD`): 0 là thứ hai, 6 là chủ nhật.
+int weekdayIndexOf(String day) {
+  final p = day.split('-').map(int.parse).toList();
+  return DateTime(p[0], p[1], p[2], 12).weekday - 1;
+}
+
+/// Lịch có chạy vào thứ của [day] không ([Schedule.weekdays]).
+bool weekdayMaskHas(int mask, String day) => (mask >> weekdayIndexOf(day)) & 1 == 1;
+
 class Schedule {
   final int id;
   final int productId;
+
+  /// Giờ uống (phút trong ngày); với lịch không giờ cố định ([anytime]) là giờ nhắc nếu [remind].
   final int timeOfDay;
   final double servings;
   final String validFrom;
+
+  /// Ngày đầu tiên lịch không còn hiệu lực (khoảng `[validFrom, validTo)`); null: không ngày kết thúc.
   final String? validTo;
-  const Schedule(this.id, this.productId, this.timeOfDay, this.servings, this.validFrom, this.validTo);
+
+  /// Các thứ lịch chạy (mặt nạ 7 bit; [allWeekdays]: mỗi ngày).
+  final int weekdays;
+
+  /// Không giờ cố định: uống lúc nào trong ngày cũng được.
+  final bool anytime;
+
+  /// Có nhắc giờ ở [timeOfDay] (lịch không giờ mặc định không nhắc).
+  final bool remind;
+
+  const Schedule(
+    this.id,
+    this.productId,
+    this.timeOfDay,
+    this.servings,
+    this.validFrom,
+    this.validTo, {
+    this.weekdays = allWeekdays,
+    this.anytime = false,
+    this.remind = true,
+  });
+
+  /// Chạy mỗi ngày (đủ 7 thứ).
+  bool get daily => weekdays == allWeekdays;
+
+  /// Bản sao với ngày kết thúc [to] (`YYYY-MM-DD`, ngày đầu tiên lịch không còn hiệu lực); các trường khác giữ nguyên.
+  Schedule withValidTo(String? to) =>
+      Schedule(id, productId, timeOfDay, servings, validFrom, to, weekdays: weekdays, anytime: anytime, remind: remind);
+
+  /// Còn hiệu lực vào [day] và trúng thứ của [day].
+  bool runsOn(String day) =>
+      validFrom.compareTo(day) <= 0 &&
+      (validTo == null || validTo!.compareTo(day) > 0) &&
+      weekdayMaskHas(weekdays, day);
+}
+
+/// Ngày kết thúc mới khi sửa lịch ([validTo] null: bỏ ngày kết thúc). Không truyền thì giữ ngày kết thúc cũ.
+class ScheduleEnd {
+  final String? validTo;
+  const ScheduleEnd(this.validTo);
 }
 
 class Occurrence {

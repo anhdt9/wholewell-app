@@ -89,6 +89,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('chỉ còn lịch không giờ chưa uống: thẻ "Lần uống trong ngày", chạm mở Lần uống hôm nay (đợt 3)', (
+    tester,
+  ) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    final id = await state.createProductWithIngredientsAndBox(
+      name: 'Creatine',
+      countUnit: CountUnit.tablet,
+      unitsPerServing: 1,
+      ingredients: const [],
+      initialBoxRemaining: 30,
+    );
+    await state.journal.addSchedule(id, 0, 1, validFrom: dayKey(state.day), anytime: true, remind: false);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lần uống trong ngày'), findsOneWidget);
+    expect(find.text('1 sản phẩm chưa uống'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Đã uống'), findsNothing);
+    expect(find.text('Uống sớm?'), findsNothing);
+
+    await tester.tap(find.text('Lần uống trong ngày'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TodayDosesScreen), findsOneWidget);
+    // Nhóm "Trong ngày" ở đầu danh sách, lúc nào cũng đánh dấu được.
+    expect(find.text('Trong ngày'), findsOneWidget);
+    expect(find.text('Creatine · 1 viên'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Đã uống'));
+    await tester.pumpAndSettle();
+    expect((await state.dayData()).doses, hasLength(1));
+  });
+
   testWidgets('Đã uống ghi lần uống; hết lần uống thì thẻ "Lần uống hôm nay" cùng bố cục', (tester) async {
     final state = await _state(pack);
     addTearDown(state.dispose);

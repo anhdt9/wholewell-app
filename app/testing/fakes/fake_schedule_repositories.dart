@@ -102,8 +102,23 @@ class FakeScheduleRepository implements ScheduleRepository {
   }
 
   @override
-  Future<Result<void>> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom}) async =>
-      _write('add:$productId:$timeOfDay:$servings:$validFrom', null);
+  Future<Result<void>> addSchedule(
+    int productId,
+    int timeOfDay,
+    double servings, {
+    required String validFrom,
+    String? validTo,
+    int weekdays = allWeekdays,
+    bool anytime = false,
+    bool remind = true,
+  }) async => _write(
+    'add:$productId:$timeOfDay:$servings:$validFrom'
+    '${validTo == null ? '' : ':to$validTo'}'
+    '${weekdays == allWeekdays ? '' : ':w$weekdays'}'
+    '${anytime ? ':any' : ''}'
+    '${remind ? '' : ':quiet'}',
+    null,
+  );
 
   @override
   Future<Result<int>> addOneTime(int productId, int timeOfDay, double servings, {required String day}) async =>
@@ -114,8 +129,19 @@ class FakeScheduleRepository implements ScheduleRepository {
     int id, {
     int? timeOfDay,
     double? servings,
+    int? weekdays,
+    bool? anytime,
+    bool? remind,
+    ScheduleEnd? end,
     required String today,
-  }) async => _write('update:$id:$timeOfDay:$servings:$today', ScheduleChange(1000 + id, _effectiveDay(id, today)));
+  }) async => _write(
+    'update:$id:$timeOfDay:$servings:$today'
+    '${weekdays == null ? '' : ':w$weekdays'}'
+    '${anytime == null ? '' : (anytime ? ':any' : ':timed')}'
+    '${remind == null ? '' : (remind ? ':remind' : ':quiet')}'
+    '${end == null ? '' : ':end${end.validTo ?? 'none'}'}',
+    ScheduleChange(1000 + id, _effectiveDay(id, today)),
+  );
 
   @override
   Future<Result<String>> endSchedule(int id, {required String today}) async =>

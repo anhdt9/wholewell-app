@@ -21,6 +21,8 @@ class ReminderSyncUseCase {
     final prodNames = {for (final p in products) p.product.id: p.product.name};
     final byTime = <int, List<ReminderEntry>>{};
     for (final s in [...schedules]..sort((a, b) => a.id.compareTo(b.id))) {
+      // Lịch không giờ cố định mà không nhắc thì không có chuông.
+      if (s.anytime && !s.remind) continue;
       final name = showDetails ? prodNames[s.productId]?.trim() : null;
       (byTime[s.timeOfDay] ??= []).add(
         ReminderEntry(
@@ -28,6 +30,7 @@ class ReminderSyncUseCase {
           validFrom: s.validFrom,
           validTo: s.validTo,
           name: name == null || name.isEmpty ? null : name,
+          weekdays: s.weekdays,
         ),
       );
     }

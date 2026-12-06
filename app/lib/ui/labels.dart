@@ -150,3 +150,27 @@ class ExpiryMonthInputFormatter extends TextInputFormatter {
     );
   }
 }
+
+/// Nhãn ngắn của thứ [index] (0 là thứ hai, 6 là chủ nhật): T2 … CN.
+String weekdayShortLabel(AppLocalizations l10n, int index) => switch (index) {
+  0 => l10n.weekdayShort1,
+  1 => l10n.weekdayShort2,
+  2 => l10n.weekdayShort3,
+  3 => l10n.weekdayShort4,
+  4 => l10n.weekdayShort5,
+  5 => l10n.weekdayShort6,
+  _ => l10n.weekdayShort7,
+};
+
+/// Tóm tắt các thứ của mặt nạ [mask]: "Mỗi ngày", "Thứ 2, 4, 6", "Thứ 7, Chủ nhật", "Chủ nhật".
+String weekdaysSummary(AppLocalizations l10n, int mask) {
+  if (mask == allWeekdays) return l10n.scheduleRepeatDaily;
+  final numbers = [
+    for (var i = 0; i < 6; i++)
+      if ((mask >> i) & 1 == 1) '${i + 2}',
+  ];
+  final sunday = (mask >> 6) & 1 == 1;
+  if (numbers.isEmpty) return l10n.weekdaysSundayOnly;
+  final list = numbers.join(', ');
+  return sunday ? l10n.weekdaysNumbersSunday(list) : l10n.weekdaysNumbers(list);
+}

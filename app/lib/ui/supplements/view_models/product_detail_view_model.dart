@@ -24,7 +24,7 @@ import 'confirm_ingredients_view_model.dart';
 import 'product_info_view_model.dart';
 
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
-export '../../../domain/timetable.dart' show PausedGroup, ScheduleRowState, TimetableRow;
+export '../../../domain/timetable.dart' show PausedGroup, ScheduleRowState, TimetableRow, canEditSchedule;
 export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
 export '../../common/view_models/schedule_pause_view_model.dart';
 

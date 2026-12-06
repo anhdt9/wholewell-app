@@ -1,4 +1,5 @@
-/// ViewModel của màn Đặt lịch uống (PR 6.6a): giờ uống, cờ vượt giới hạn và lưu ý theo lịch, thêm, sửa, kết thúc lịch.
+/// ViewModel của màn Đặt lịch uống (PR 6.6a): giờ uống, kiểu lặp (mỗi ngày hay theo thứ), ngày bắt đầu và kết thúc,
+/// không giờ cố định (đặc tả planner, đợt 3), cờ vượt giới hạn và lưu ý theo lịch, thêm, sửa, kết thúc lịch.
 ///
 /// Lịch hôm nay thật và lịch chờ áp dụng đọc từ `ScheduleRepository`, sản phẩm và thành phần từ `SupplementRepository`, hồ sơ, giờ trong
 /// ngày, đồng ý nhắc giờ từ cache cài đặt. Màn mở nó tạo khi mở và hủy khi màn đóng.
@@ -34,6 +35,15 @@ class EditScheduleViewModel extends ChangeNotifier {
     _catalog = supplements.watchCatalog(notifyListeners);
     _settings = settings.watch(_onData);
     _timeOfDay = existing?.timeOfDay ?? _defaultTime();
+    final ex = existing;
+    if (ex != null) {
+      _weekly = !ex.daily;
+      _weekdays = ex.weekdays;
+      _anytime = ex.anytime;
+      _remind = ex.anytime && ex.remind;
+      _endDay = ex.validTo == null ? null : _previousDay(ex.validTo!);
+    }
+    _start = today;
     save = Command1(_save);
     end = Command0(_end);
   }
@@ -66,8 +76,89 @@ class EditScheduleViewModel extends ChangeNotifier {
   late int _timeOfDay;
   bool _timeChosen = false;
 
+  // Kiểu lặp và ngày: mở sửa thì lấy của lịch đang sửa.
+  bool _weekly = false;
+  int _weekdays = 0;
+  bool _anytime = false;
+  bool _remind = false;
+  late String _start;
+
+  /// Ngày cuối cùng lịch còn hiệu lực (`YYYY-MM-DD`); null: không ngày kết thúc.
+  String? _endDay;
+  bool _touched = false;
+
   bool get isEdit => existing != null;
   int get timeOfDay => _timeOfDay;
+
+  /// Theo thứ (false: mỗi ngày).
+  bool get weekly => _weekly;
+
+  /// Các thứ đã chọn khi [weekly] (mặt nạ 7 bit, bit 0 là thứ hai).
+  int get weekdays => _weekdays;
+
+  /// Theo thứ mà chưa chọn thứ nào: chưa lưu được.
+  bool get weekdaysMissing => _weekly && _weekdays == 0;
+
+  /// Mặt nạ thứ sẽ lưu: chọn đủ 7 thứ thì là mỗi ngày.
+  int get effectiveWeekdays => _weekly && _weekdays != 0 ? _weekdays : allWeekdays;
+
+  /// Không giờ cố định; khi đó [timeOfDay] là giờ nhắc nếu [remind].
+  bool get anytime => _anytime;
+  bool get remind => _remind;
+
+  /// Ngày bắt đầu khi thêm lịch (khi sửa, thay đổi áp dụng từ hôm nay).
+  String get startDay => _start;
+  String? get endDay => _endDay;
+
+  /// Ngày kết thúc trước ngày áp dụng: chưa lưu được.
+  bool get endBeforeStart =>
+      _endDay != null && _endDay!.compareTo(isEdit ? _effectiveDay(dayKey(clock.now())) : _start) < 0;
+
+  /// Người dùng đã đổi kiểu lặp, ngày hay giờ (để hỏi "Bỏ thay đổi?" khi đóng).
+  bool get touched => _touched;
+
+  bool get canSave => !weekdaysMissing && !endBeforeStart;
+
+  void setWeekly(bool weekly) {
+    _weekly = weekly;
+    _touched = true;
+    notifyListeners();
+  }
+
+  void toggleWeekday(int index) {
+    _weekdays ^= 1 << index;
+    _touched = true;
+    notifyListeners();
+  }
+
+  void setAnytime(bool anytime) {
+    _anytime = anytime;
+    _touched = true;
+    notifyListeners();
+  }
+
+  void setRemind(bool remind) {
+    _remind = remind;
+    _touched = true;
+    notifyListeners();
+  }
+
+  void setStartDay(String day) {
+    _start = day;
+    _touched = true;
+    notifyListeners();
+  }
+
+  void setEndDay(String? day) {
+    _endDay = day;
+    _touched = true;
+    notifyListeners();
+  }
+
+  static String _previousDay(String day) {
+    final p = day.split('-').map(int.parse).toList();
+    return dayKey(DateTime(p[0], p[1], p[2] - 1));
+  }
 
   /// Người dùng đã tự chọn giờ (giờ mặc định theo giờ trong ngày thì không tính).
   bool get timeChosen => _timeChosen;
@@ -125,25 +216,44 @@ class EditScheduleViewModel extends ChangeNotifier {
   Map<String, List<Schedule>> previews(double servings) {
     final today = dayKey(clock.now());
     final from = _effectiveDay(today);
-    final draft = Schedule(existing?.id ?? -1, product.id, _timeOfDay, servings, from, null);
-    return {
-      for (final day in [from, if (from == today) nextDay(today)])
-        day: [
+    final draft = _draft(servings, from);
+    // 7 ngày liên tiếp từ ngày áp dụng gồm đủ mỗi thứ một lần; chỉ xét ngày mà lịch này chạy.
+    var day = from;
+    final days = <String, List<Schedule>>{};
+    for (var i = 0; i < 7; i++) {
+      if (draft.runsOn(day)) {
+        days[day] = [
           for (final s in _upcoming.value)
-            if (s.id != existing?.id && _activeOn(s, day)) s,
+            if (s.id != existing?.id && s.runsOn(day)) s,
           draft,
-        ],
-    };
+        ];
+      }
+      day = nextDay(day);
+    }
+    return days;
   }
 
-  static bool _activeOn(Schedule s, String day) =>
-      s.validFrom.compareTo(day) <= 0 && (s.validTo == null || s.validTo!.compareTo(day) > 0);
+  /// Lịch như đang nhập, bắt đầu từ [from].
+  Schedule _draft(double servings, String from) => Schedule(
+    existing?.id ?? -1,
+    product.id,
+    _timeOfDay,
+    servings,
+    from,
+    _endDay == null ? null : nextDay(_endDay!),
+    weekdays: effectiveWeekdays,
+    anytime: _anytime,
+    remind: _remind || !_anytime,
+  );
 
   /// Chất của sản phẩm đang lưu sẽ vượt giới hạn an toàn theo tổng lịch nếu lưu, xét mọi ngày của [previews]; mỗi chất
   /// lấy ngày có lượng nhiều nhất. Chất vượt mà sản phẩm này không góp vào thì không cảnh báo ở đây.
-  List<UlFlag> ulFlags(double servings) => _safety.worstUlFlags(
+  List<UlFlag> ulFlags(double servings) => ulReport(servings).map((r) => r.flag).toList();
+
+  /// Như [ulFlags] kèm các thứ có cờ của từng chất (mặt nạ 7 bit).
+  List<({UlFlag flag, int weekdays})> ulReport(double servings) => _safety.worstUlReport(
     profile: _settings.value.profile,
-    days: previews(servings).values,
+    days: previews(servings),
     products: _catalog.value.products,
     ingredients: _catalog.value.ingredients,
     forProductIds: {product.id},
@@ -184,8 +294,29 @@ class EditScheduleViewModel extends ChangeNotifier {
   Future<Result<void>> _save(double servings) async {
     final today = dayKey(clock.now());
     final ex = existing;
-    if (ex == null) return _schedules.addSchedule(product.id, _timeOfDay, servings, validFrom: today);
-    final result = await _schedules.updateSchedule(ex.id, timeOfDay: _timeOfDay, servings: servings, today: today);
+    final validTo = _endDay == null ? null : nextDay(_endDay!);
+    if (ex == null) {
+      return _schedules.addSchedule(
+        product.id,
+        _timeOfDay,
+        servings,
+        validFrom: _start,
+        validTo: validTo,
+        weekdays: effectiveWeekdays,
+        anytime: _anytime,
+        remind: _remind || !_anytime,
+      );
+    }
+    final result = await _schedules.updateSchedule(
+      ex.id,
+      timeOfDay: _timeOfDay,
+      servings: servings,
+      weekdays: effectiveWeekdays,
+      anytime: _anytime,
+      remind: _remind || !_anytime,
+      end: ScheduleEnd(validTo),
+      today: today,
+    );
     if (result case Ok(:final value)) _appliesFromTomorrow = value.effectiveFrom.compareTo(today) > 0;
     return result;
   }

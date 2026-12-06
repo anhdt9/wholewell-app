@@ -9,8 +9,11 @@ data class ReminderEntry(
     val validFrom: String,
     val validTo: String? = null,
     val name: String? = null,
+    /** Các thứ lịch chạy: mặt nạ 7 bit, bit 0 là thứ hai (127: mỗi ngày). */
+    val weekdays: Int = ReminderLogic.ALL_WEEKDAYS,
 ) {
-    fun activeOn(day: String): Boolean = validFrom <= day && (validTo == null || validTo > day)
+    fun activeOn(day: String): Boolean =
+        validFrom <= day && (validTo == null || validTo > day) && (weekdays shr ReminderLogic.weekdayIndex(day)) and 1 == 1
 
     /** Còn hiệu lực vào [day] hoặc một ngày sau đó. */
     fun activeOnOrAfter(day: String): Boolean = validTo == null || validTo > day
@@ -37,6 +40,20 @@ data class PendingSnooze(val timeOfDayMinutes: Int, val day: String, val atMilli
 
 /** Quy tắc thuần Kotlin cho nhắc giờ (tách khỏi Android SDK để test JVM). */
 object ReminderLogic {
+    /** Mặt nạ cả 7 thứ. */
+    const val ALL_WEEKDAYS = 127
+
+    /** Thứ của [day] (`YYYY-MM-DD`): 0 là thứ hai, 6 là chủ nhật. */
+    fun weekdayIndex(day: String): Int {
+        val (y, m, d) = day.split('-').map { it.toInt() }
+        val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(y, m - 1, d, 12, 0, 0)
+        }
+        // Calendar: chủ nhật = 1 … thứ bảy = 7.
+        return (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
+    }
+
     const val TIMEOUT_MILLIS: Long = 120L * 60L * 1000L
 
     /** Hạn ghi từ nút "Đã uống": quá hạn thì báo chưa ghi được (Android giới hạn thời gian xử lý nền). */
@@ -337,12 +354,15 @@ object ReminderLogic {
         return out
     }
 
-    /** Dạng lưu: mỗi dòng một lịch `giờ,mã,từ ngày,tới ngày,tên` (tới ngày, tên để trống khi không có). */
+    /**
+     * Dạng lưu: mỗi dòng một lịch `giờ,mã,từ ngày,tới ngày,tên,thứ` (tới ngày, tên để trống khi không có; thứ là mặt
+     * nạ 7 bit, dữ liệu cũ không có thì là mỗi ngày).
+     */
     fun encodeSlots(slots: List<ReminderSlot>): String =
         slots.flatMap { s ->
             s.entries.map { e ->
                 val name = e.name?.trim()?.takeIf { it.isNotEmpty() }?.let(::escapeField).orEmpty()
-                "${s.timeOfDayMinutes},${e.scheduleId},${e.validFrom},${e.validTo.orEmpty()},$name"
+                "${s.timeOfDayMinutes},${e.scheduleId},${e.validFrom},${e.validTo.orEmpty()},$name,${e.weekdays}"
             }
         }.joinToString("\n")
 
@@ -359,7 +379,8 @@ object ReminderLogic {
             val from = parts[2].takeIf { it.isNotEmpty() } ?: continue
             val to = parts.getOrNull(3)?.takeIf { it.isNotEmpty() }
             val name = parts.getOrNull(4)?.trim()?.takeIf { it.isNotEmpty() }
-            byTime.getOrPut(tod) { ArrayList() }.add(ReminderEntry(id, from, to, name))
+            val weekdays = parts.getOrNull(5)?.trim()?.toIntOrNull()?.takeIf { it in 1..ALL_WEEKDAYS } ?: ALL_WEEKDAYS
+            byTime.getOrPut(tod) { ArrayList() }.add(ReminderEntry(id, from, to, name, weekdays))
         }
         return byTime.map { (tod, entries) -> ReminderSlot(tod, entries) }
     }

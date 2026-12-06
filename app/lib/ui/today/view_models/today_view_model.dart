@@ -317,13 +317,21 @@ class TodayViewModel extends ChangeNotifier {
   /// Lịch của ngày đang xem (rỗng khi không phải hôm nay).
   List<Schedule> get todaySchedules => viewingToday ? _daySchedules : const [];
 
-  /// Lịch hôm nay chưa đánh dấu (đã uống hoặc bỏ qua), theo giờ.
-  List<Schedule> get pendingSchedules {
+  /// Lịch hôm nay có giờ cố định chưa đánh dấu (đã uống hoặc bỏ qua), theo giờ.
+  List<Schedule> get pendingSchedules => [
+    for (final s in _pendingToday)
+      if (!s.anytime) s,
+  ];
+
+  /// Lịch không giờ cố định hôm nay chưa đánh dấu (đặc tả planner, đợt 3).
+  List<Schedule> get pendingAnytime => [
+    for (final s in _pendingToday)
+      if (s.anytime) s,
+  ];
+
+  Iterable<Schedule> get _pendingToday {
     final marked = {for (final o in _schedules?.value.occurrences ?? const <Occurrence>[]) o.scheduleId};
-    return [
-      for (final s in todaySchedules)
-        if (!marked.contains(s.id)) s,
-    ];
+    return todaySchedules.where((s) => !marked.contains(s.id));
   }
 
   /// Khi chưa tới giờ, thẻ của lần uống lúc [timeOfDay] ngày [day] đang ẩn: đã tắt "Lần uống sắp tới" ở Tôi → Hiển

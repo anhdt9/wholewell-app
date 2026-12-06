@@ -28,7 +28,7 @@ void main() {
     await repo.close();
     final db = _raw(DbFiles(dir), keys);
     addTearDown(db.close);
-    expect(currentSchemaVersion, 5);
+    expect(currentSchemaVersion, 6);
     expect(_indexNames(db), containsAll(_indexes));
     final plan = db
         .select('EXPLAIN QUERY PLAN SELECT * FROM food_entries ORDER BY at DESC, id DESC LIMIT 20')
@@ -51,6 +51,9 @@ void main() {
       db.execute('DROP INDEX $name');
     }
     db.execute('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    db.execute('ALTER TABLE schedules DROP COLUMN weekdays');
+    db.execute('ALTER TABLE schedules DROP COLUMN anytime');
+    db.execute('ALTER TABLE schedules DROP COLUMN remind');
     db.execute('UPDATE meta SET schema_version = 3 WHERE id = 1');
     db.close();
 
@@ -82,6 +85,9 @@ void main() {
     final files = DbFiles(dir);
     final db = _raw(files, keys);
     db.execute('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    db.execute('ALTER TABLE schedules DROP COLUMN weekdays');
+    db.execute('ALTER TABLE schedules DROP COLUMN anytime');
+    db.execute('ALTER TABLE schedules DROP COLUMN remind');
     db.execute('UPDATE meta SET schema_version = 4 WHERE id = 1');
     db.close();
 
@@ -102,7 +108,7 @@ void main() {
     await again.close();
     final after = _raw(files, keys);
     addTearDown(after.close);
-    expect(after.select('SELECT schema_version FROM meta').single.values.single, 5);
+    expect(after.select('SELECT schema_version FROM meta').single.values.single, currentSchemaVersion);
   });
 
   test('danh sách sản phẩm: hộp đúng sản phẩm; sản phẩm đã lưu trữ chỉ khi xin', () async {

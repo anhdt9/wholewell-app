@@ -21,8 +21,9 @@ Thứ tự MVP: việc thêm, chủ dự án yêu cầu và duyệt 05/12/2026; 
 9. Một mục lịch tập hay lịch ăn gồm được nhiều hoạt động hay nhiều món.
 10. Quên đánh dấu: app không tự trừ kho, không có tùy chọn tự đánh dấu; chỉ báo số lần chưa đánh dấu.
 11. Nhắc giờ: uống như hiện nay, tập bật tắt từng lịch, món ăn không nhắc.
-12. Thêm theo tình huống thực tế: tạm dừng lịch, "Nhắc sau 30 phút", báo sắp hết, lịch không giờ cố định, dời riêng một lần, bữa dự kiến không bắt buộc kcal.
+12. Thêm theo tình huống thực tế: tạm dừng lịch, "Nhắc sau 30 phút", báo sắp hết, lịch không giờ cố định, bữa dự kiến không bắt buộc kcal.
 13. Thứ tự: đợt 0 trước.
+14. **Bỏ (chủ dự án, 06/12/2026):** "Dời" một lần và lịch "Một lần" ở ngày khác (chọn ngày sắp tới) không làm nữa, ở mọi đợt. Còn lại: "Một lần" chỉ là lịch hôm nay (đặt nhắc từ màn ghi), đợt 2 đã có.
 
 ## Hiện có
 
@@ -62,7 +63,7 @@ Không có số liệu hay quy tắc dinh dưỡng mới. Dùng thứ đã có t
 | 0 | Kho đúng theo thực tế: ngày hết, uống thêm, nhập theo viên, đánh dấu bù | Không |
 | 1 | Thời gian biểu uống hằng ngày (giờ → sản phẩm), tạm dừng | Không |
 | 2 | Uống một lần trong hôm nay, "Nhắc sau 30 phút", báo sắp hết | Không |
-| 3 | Lịch uống theo thứ, một lần ngày khác, không giờ cố định, dời | Có (nâng từ bản 5) |
+| 3 | Lịch uống theo thứ, ngày kết thúc, không giờ cố định | Có (nâng từ bản 5) |
 | 4 | Lịch tập | Có |
 | 5 | Lịch món ăn | Có |
 
@@ -72,7 +73,7 @@ Mỗi đợt có thiết kế UX được duyệt, một PR riêng.
 
 | Kiểu | Người dùng chọn |
 |---|---|
-| Một lần (không định kỳ) | ngày và giờ |
+| Một lần (không định kỳ) | giờ, chỉ hôm nay (đặt nhắc từ màn ghi) |
 | Hằng ngày (định kỳ) | giờ; ngày bắt đầu, ngày kết thúc (không bắt buộc) |
 | Theo thứ (định kỳ) | các thứ và giờ; ngày bắt đầu, ngày kết thúc (không bắt buộc) |
 
@@ -86,7 +87,6 @@ Mỗi lần đến hạn đánh dấu riêng: đã làm thì ghi vào nhật ký
 - Đã ghi rồi vẫn sửa, xóa như mục nhật ký thường; calo, giới hạn an toàn, gợi ý mức vận động, tổng tuần và kho tính lại ngay. Xóa hết các mục đã ghi của lần đó thì nó trở lại chưa đánh dấu. "Bỏ qua" đổi lại được.
 - Ghi tay (không qua lịch) khi ngày đó còn mục dự kiến cùng loại (cùng hoạt động, hoặc cùng bữa): cho chọn "Thay cho dự kiến" hoặc "Ghi thêm".
 - Sửa lịch lặp chỉ đổi các lần sau; thực tế đã ghi giữ nguyên.
-- **Dời** (đợt 3–5): đổi ngày giờ của riêng một lần, lịch lặp giữ nguyên.
 
 ### Đợt 0. Kho đúng theo thực tế
 
@@ -113,32 +113,32 @@ Mỗi lần đến hạn đánh dấu riêng: đã làm thì ghi vào nhật ký
 - Thông báo nhắc uống thêm nút **"Nhắc sau 30 phút"** cạnh "Đã uống".
 - Thông báo **sắp hết** khi một sản phẩm có lịch còn đủ từ 7 ngày trở xuống: nội dung chung, không nêu tên, bật tắt được.
 
-### Đợt 3. Lịch uống theo thứ, một lần ngày khác, không giờ cố định
+### Đợt 3. Lịch uống theo thứ, ngày kết thúc, không giờ cố định
 
-- Đặt lịch (từ cả hai chiều) có đủ ba kiểu; "Một lần" chọn được ngày sắp tới.
+- Đặt lịch từ Chi tiết sản phẩm có thêm "Lặp lại" (mỗi ngày hoặc theo thứ), ngày kết thúc (không bắt buộc). Màn "Thêm giờ" nhiều sản phẩm giữ lịch hằng ngày; lịch theo thứ hay không giờ hiện ở Thời gian biểu, chạm một dòng để sửa ở màn của sản phẩm.
 - **Không giờ cố định:** sản phẩm nằm trong danh sách của ngày, đánh dấu lúc nào cũng được, ghi giờ thực; tùy chọn nhắc một giờ nếu chưa đánh dấu.
-- **Dời** một lần uống.
 - Cảnh báo trước khi lưu xét đúng ngày có lịch. Ngày hết, nhắc giờ và "Lần uống hôm nay" theo đúng các ngày có lịch.
 - `schedules`: thêm các thứ trong tuần (dữ liệu cũ là mọi ngày) và lịch không giờ.
 
 ### Đợt 4. Lịch tập
 
-- Đặt: một hoặc nhiều hoạt động (màn tìm hiện có), số phút mỗi hoạt động, giờ, một trong ba kiểu, bật hay tắt nhắc. Ở màn ghi buổi tập, chọn giờ chưa tới thì đặt lịch một lần.
-- "Đã tập" ghi đúng dự kiến (chưa tới giờ thì lấy giờ hiện tại); sửa, "Bỏ qua", "Dời".
+- Đặt: một hoặc nhiều hoạt động (màn tìm hiện có), số phút mỗi hoạt động, giờ, hằng ngày hoặc theo thứ, bật hay tắt nhắc. Ở màn ghi buổi tập, chọn giờ chưa tới thì đặt lịch một lần (hôm nay).
+- "Đã tập" ghi đúng dự kiến (chưa tới giờ thì lấy giờ hiện tại); sửa, "Bỏ qua".
 - Nhắc: thông báo "Đến giờ tập · {giờ}", mặc định không hiện tên hoạt động; chạm mở app.
 - Tổng lịch tuần: phút vận động vừa quy đổi và số ngày tăng cơ đặt cạnh khuyến nghị (150–300 phút, ít nhất 2 ngày), dùng hàm `activitySummary` có sẵn. Chỉ để biết.
 
 ### Đợt 5. Lịch món ăn
 
-- Đặt: một hoặc nhiều món (thư viện hoặc món đã lưu), hoặc gõ tên và kcal người dùng tự ước (**không bắt buộc**; app không đoán số); lượng ăn, bữa, giờ (không bắt buộc), một trong ba kiểu. Ở màn ghi món, chọn giờ chưa tới thì đặt lịch một lần.
+- Đặt: một hoặc nhiều món (thư viện hoặc món đã lưu), hoặc gõ tên và kcal người dùng tự ước (**không bắt buộc**; app không đoán số); lượng ăn, bữa, giờ (không bắt buộc), hằng ngày hoặc theo thứ. Ở màn ghi món, chọn giờ chưa tới thì đặt lịch một lần (hôm nay).
 - Màn lịch ghi kcal dự kiến của ngày; đúng ngày đó Hôm nay có dòng "Dự kiến thêm {kcal} kcal", **không cộng vào phần đã nạp**.
-- "Đã ăn" ghi đúng dự kiến; mục chưa có kcal và không có món thì mở màn ghi để điền thực tế. "Bỏ qua", "Dời". Món chỉ có kcal thì ngày đó không đánh giá tỷ lệ đạm, béo, carb (quy tắc đang có).
+- "Đã ăn" ghi đúng dự kiến; mục chưa có kcal và không có món thì mở màn ghi để điền thực tế. "Bỏ qua". Món chỉ có kcal thì ngày đó không đánh giá tỷ lệ đạm, béo, carb (quy tắc đang có).
 - Ẩn số calo: không hiện kcal dự kiến.
 - Không khuyên ăn bớt hay ăn bù.
 
 ### Dữ liệu (đợt 3–5)
 
-- Đợt 4, 5 thêm bảng cho lịch tập, lịch món ăn và trạng thái từng ngày (đã làm, bỏ qua, dời, dòng nhật ký liên quan).
+- Đợt 3 (chốt khi duyệt thiết kế, 06/12/2026): `schedules` thêm `weekdays` (mặt nạ 7 thứ, bit 0 là thứ hai; dữ liệu cũ là cả 7), `anytime` (không giờ cố định; khi có thì `time_of_day` là giờ nhắc), `remind` (có nhắc giờ; dữ liệu cũ là có). Thêm cột bằng `ALTER TABLE ... ADD COLUMN` với giá trị mặc định nên lịch và bản sao lưu cũ giữ nguyên nghĩa. Truy vấn lịch theo ngày, ngày hết, nhắc giờ ở phần native đều xét thêm thứ.
+- Đợt 4, 5 thêm bảng cho lịch tập, lịch món ăn và trạng thái từng ngày (đã làm, bỏ qua, dòng nhật ký liên quan).
 - Sửa hay xóa lịch không đổi quá khứ. Sao lưu, khôi phục, "Bắt đầu lại" gồm bảng mới; bản sao lưu cũ vẫn khôi phục được. Bảng, truy vấn, di chuyển lược đồ có test qua SQLite3MultipleCiphers.
 
 ## Tiêu chí đạt
@@ -170,9 +170,8 @@ Mỗi lần đến hạn đánh dấu riêng: đã làm thì ghi vào nhật ký
 
 Đợt 3:
 
-- [ ] Lịch thứ 2, 4, 6: ngày khác không có lần uống, không nhắc, không tính kho. Một lần vào ngày sắp tới chỉ hiện đúng ngày đó. Qua ngày kết thúc thì hết nhắc.
+- [ ] Lịch thứ 2, 4, 6: ngày khác không có lần uống, không nhắc, không tính kho. Qua ngày kết thúc thì hết nhắc.
 - [ ] Lịch không giờ cố định: có trong danh sách ngày; đánh dấu ghi giờ thực.
-- [ ] Dời lần hôm nay: chỉ lần đó đổi, ngày sau như cũ.
 - [ ] Tổng theo lịch của một ngày vượt giới hạn: cảnh báo nêu đúng ngày. Nâng lược đồ giữ nguyên lịch cũ, hiểu là hằng ngày.
 
 Đợt 4:

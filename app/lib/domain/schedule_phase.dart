@@ -15,6 +15,8 @@ ScheduleWindowPhase classifySchedulePhase({
   if (occurrence != null) {
     return occurrence.status == OccurrenceStatus.taken ? ScheduleWindowPhase.taken : ScheduleWindowPhase.skipped;
   }
+  // Lịch không giờ cố định: lúc nào trong ngày cũng đánh dấu được.
+  if (schedule.anytime) return ScheduleWindowPhase.inWindow;
   final diffMin = now.difference(_scheduledAt(scheduleDay, schedule.timeOfDay)).inMinutes;
   if (diffMin < -120) return ScheduleWindowPhase.early;
   if (diffMin <= 120) return ScheduleWindowPhase.inWindow;

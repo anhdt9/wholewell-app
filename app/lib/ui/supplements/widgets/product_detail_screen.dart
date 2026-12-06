@@ -134,6 +134,64 @@ class ProductDetailScreen extends StatelessWidget {
     return '';
   }
 
+  /// Một dòng lịch: kiểu lặp, lượng, giờ; ghi chú ngày kết thúc, nhắc giờ, đổi từ ngày mai, tạm dừng.
+  Widget _scheduleTile(
+    BuildContext context,
+    AppLocalizations l10n,
+    ProductDetailViewModel vm,
+    TimetableRow row,
+    String unit,
+  ) {
+    final s = row.schedule;
+    final state = row.state;
+    final amount = fmt(doseUnits(s.servings, vm.detail!.product.unitsPerServing));
+    final time = formatMinutesHhMm(s.timeOfDay);
+    final days = weekdaysSummary(l10n, s.weekdays);
+    final title = state == ScheduleRowState.onlyToday
+        ? l10n.productScheduleOnlyToday(amount, unit, time)
+        : s.anytime
+        ? l10n.productScheduleAnytimeLine(days, amount, unit)
+        : s.daily
+        ? l10n.productScheduleLine(amount, unit, time)
+        : l10n.productScheduleKindLine(days, amount, unit, time);
+    final notes = [
+      if (s.validTo != null && state == ScheduleRowState.current)
+        l10n.scheduleUntil(fmtDayMonth(_lastDay(s.validTo!), clock.now())),
+      if (s.anytime && s.remind) l10n.timetableRemindAt(time),
+      switch (state) {
+        ScheduleRowState.untilToday => l10n.productScheduleUntilToday,
+        ScheduleRowState.fromTomorrow => l10n.productScheduleFromTomorrow,
+        ScheduleRowState.paused => l10n.pausedUntil(resumeDayText(l10n, s.validFrom)),
+        _ => null,
+      },
+    ].nonNulls.toList();
+    final editable = canEditSchedule(row, dayKey(clock.now()));
+    return ListTile(
+      leading: Icon(switch (state) {
+        ScheduleRowState.paused => Symbols.pause_circle,
+        ScheduleRowState.onlyToday => Symbols.notifications,
+        _ => Symbols.schedule,
+      }),
+      title: Text(title),
+      subtitle: notes.isEmpty
+          ? null
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final n in notes) Text(n)]),
+      // Lịch đã kết thúc (chỉ còn hôm nay) không sửa được nữa.
+      trailing: editable || state == ScheduleRowState.paused ? const Icon(Symbols.chevron_right) : null,
+      onTap: state == ScheduleRowState.paused
+          ? () => _openPause(context, vm.pausedGroupOf(s.id))
+          : editable
+          ? () => _openSchedule(context, s)
+          : null,
+    );
+  }
+
+  /// Ngày cuối cùng lịch còn hiệu lực khi [validTo] là ngày đầu tiên không còn.
+  static String _lastDay(String validTo) {
+    final p = validTo.split('-').map(int.parse).toList();
+    return dayKey(DateTime(p[0], p[1], p[2] - 1));
+  }
+
   @override
   Widget build(BuildContext context) =>
       ListenableBuilder(listenable: viewModel, builder: (context, _) => _build(context));
@@ -193,52 +251,12 @@ class ProductDetailScreen extends StatelessWidget {
               details: _ingredientSub(l10n, ing, vm.pack),
               amount: _ingredientAmount(ing),
             ),
-          // Dòng bấm được như các hành động khác trên màn: nút chữ đứng trơ ở đây trông như tiêu đề nhóm.
-          ListTile(
-            leading: const Icon(Symbols.edit),
-            title: Text(l10n.productEditIngredients),
-            trailing: const Icon(Symbols.chevron_right),
-            onTap: () => _editIngredients(context),
-          ),
           if (label != null && label.suggestedUse.isNotEmpty)
             _LabelSection(title: l10n.productSuggestedUse, text: label.suggestedUse),
           if (label != null && label.otherIngredients.isNotEmpty)
             _LabelSection(title: l10n.productOtherIngredients, text: label.otherIngredients),
           SectionHeader(l10n.productSchedules),
-          for (final (schedule: s, :state) in schedules)
-            ListTile(
-              leading: Icon(switch (state) {
-                ScheduleRowState.paused => Symbols.pause_circle,
-                ScheduleRowState.onlyToday => Symbols.notifications,
-                _ => Symbols.schedule,
-              }),
-              title: Text(
-                state == ScheduleRowState.onlyToday
-                    ? l10n.productScheduleOnlyToday(
-                        fmt(doseUnits(s.servings, p.unitsPerServing)),
-                        unit,
-                        formatMinutesHhMm(s.timeOfDay),
-                      )
-                    : l10n.productScheduleLine(
-                        fmt(doseUnits(s.servings, p.unitsPerServing)),
-                        unit,
-                        formatMinutesHhMm(s.timeOfDay),
-                      ),
-              ),
-              subtitle: switch (state) {
-                ScheduleRowState.current || ScheduleRowState.onlyToday => null,
-                ScheduleRowState.untilToday => Text(l10n.productScheduleUntilToday),
-                ScheduleRowState.fromTomorrow => Text(l10n.productScheduleFromTomorrow),
-                ScheduleRowState.paused => Text(l10n.pausedUntil(resumeDayText(l10n, s.validFrom))),
-              },
-              // Lịch đã kết thúc (chỉ còn hôm nay) không sửa được nữa.
-              trailing: s.validTo == null ? const Icon(Symbols.chevron_right) : null,
-              onTap: s.validTo != null
-                  ? null
-                  : state == ScheduleRowState.paused
-                  ? () => _openPause(context, vm.pausedGroupOf(s.id))
-                  : () => _openSchedule(context, s),
-            ),
+          for (final row in schedules) _scheduleTile(context, l10n, vm, row, unit),
           if (vm.unmarkedCount > 0)
             ListTile(
               leading: const Icon(Symbols.pending),
@@ -275,6 +293,13 @@ class ProductDetailScreen extends StatelessWidget {
             title: Text(l10n.productEditInfo),
             trailing: const Icon(Symbols.chevron_right),
             onTap: () => _editInfo(context),
+          ),
+          // Chuyển từ giữa màn xuống Quản lý (mục 118, phương án A); mở đúng màn sửa thành phần hiện có.
+          ListTile(
+            leading: const Icon(Symbols.edit),
+            title: Text(l10n.productEditIngredients),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => _editIngredients(context),
           ),
           // Mở hộp thoại, không mở màn mới: không mũi tên (rà soát UX 04/12/2026, mục 28).
           ListTile(

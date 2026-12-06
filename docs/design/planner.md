@@ -650,3 +650,182 @@ Lúc 22:00, nếu chưa đánh dấu: hiện lại đúng thông báo trên (kê
 - [x] Tối đa 3 lần chạm: "Đặt nhắc" nằm trong màn Ghi lần uống đã có, không thêm chạm nào so với ghi một lần uống có chọn giờ; hoãn: 1 chạm trên thông báo.
 - [x] Cỡ chữ 200%, vùng chạm 48 dp: lời báo xuống dòng được, nút thông báo do hệ điều hành vẽ; trạng thái "Chỉ hôm nay" có chữ, không chỉ màu hay biểu tượng.
 - [x] Không quảng cáo, kể cả trong thông báo.
+
+## Đợt 3. Lịch uống theo thứ, ngày kết thúc, không giờ cố định
+
+Trạng thái đợt 3: Đã duyệt (chủ dự án 06/12/2026)
+
+Ví dụ trong tài liệu: hôm nay thứ hai 07/12, "Sản phẩm A" 1 viên, "Sản phẩm B" 2 viên, "Sản phẩm C" 1 gói.
+
+Bản thu gọn (chủ dự án chọn 06/12/2026). **Đã bỏ, không làm ở đợt nào:** "Dời" một lần, lịch "Một lần" ở ngày khác, và mở rộng màn "Thêm giờ" (nhiều sản phẩm) cho kiểu lặp. Kèm mục 118 của [docs/status.md](../status.md), phương án A: chuyển "Sửa thành phần" xuống mục Quản lý.
+
+### Luồng người dùng
+
+```mermaid
+flowchart LR
+  P[Chi tiết sản phẩm: Đặt lịch, chạm một dòng lịch] --> E[Đặt lịch, Sửa lịch]
+  T[Thời gian biểu: chạm một dòng sản phẩm ở Theo thứ hay Không giờ cố định] --> E
+  E -->|Lưu, vượt giới hạn| W[Bảng Lịch này vượt giới hạn an toàn, có ghi thứ]
+  W -->|Vẫn lưu| P
+  L[Lần uống hôm nay] -->|Đã uống, lịch không giờ| L2[Ghi theo giờ hiện tại]
+```
+
+### Danh sách màn hình
+
+| Màn | Đổi gì | Vào từ | Ra tới |
+|---|---|---|---|
+| Đặt lịch, Sửa lịch | Thêm "Lặp lại" (Mỗi ngày, Theo thứ), ngày bắt đầu và kết thúc, "Không có giờ cố định" | Chi tiết sản phẩm, Thời gian biểu | Màn vừa mở nó |
+| Thời gian biểu uống | Thêm nhóm "Theo thứ", "Không giờ cố định"; dòng lịch có ngày kết thúc ghi "Đến hết …" | Như cũ | Như cũ |
+| Lần uống hôm nay | Chỉ hiện lịch có hiệu lực hôm nay, trúng thứ; nhóm "Trong ngày" cho lịch không giờ | Như cũ | Như cũ |
+| Bảng Lịch này vượt giới hạn an toàn | Ghi các thứ bị vượt | Màn đặt lịch | Như cũ |
+| Hôm nay, thẻ lần uống | Chỉ còn lịch không giờ chưa uống thì có thẻ riêng | Như cũ | Lần uống hôm nay |
+| Chi tiết sản phẩm | Dòng lịch ghi kiểu lặp; "Sửa thành phần" xuống Quản lý | Như cũ | Như cũ |
+| Thông báo nhắc giờ | Chỉ nhắc vào ngày trúng thứ; lịch không giờ nhắc ở giờ đã chọn nếu chưa uống | Chuông | Như cũ |
+
+### Wireframe
+
+#### Đặt lịch, Sửa lịch
+
+```
+┌──────────────────────────────────┐
+│ ✕ Đặt lịch                   Lưu │
+├──────────────────────────────────┤
+│ Sản phẩm A                       │
+│ Lặp lại                          │
+│ ( Mỗi ngày )( Theo thứ )         │
+│ [T2][T3][T4][T5][T6][T7][CN]     │  ← chỉ khi Theo thứ
+│ 📅 Bắt đầu     hôm nay         › │  ← chỉ khi thêm
+│ 📅 Kết thúc    Không có        › │
+│ ⏱ Giờ uống     07:00           › │
+│ [Sáng 07:00][Trưa 12:00][Tối …]  │
+│ ☐ Không có giờ cố định           │
+│ Lượng mỗi lần ┌────────── viên ┐ │
+│               │ 1              │ │
+│ ⓘ Lưu ý lịch …                   │
+│ 🗑 Xóa lịch này                   │  ← chỉ khi sửa
+└──────────────────────────────────┘
+```
+
+- **Theo thứ:** 7 ô chọn nhiều, phải chọn ít nhất một; chọn đủ 7 thì thành "Mỗi ngày". Tóm tắt ở mọi nơi: "Thứ 2, 4, 6" · "Thứ 7, Chủ nhật" · "Mỗi ngày".
+- **Bắt đầu** mặc định hôm nay, chọn được ngày sau. **Kết thúc** (không bắt buộc) là "đến hết ngày", không trước ngày bắt đầu; tới ngày đó lịch tự hết, không nhắc nữa. Khi sửa lịch đang chạy thì không có Bắt đầu: thay đổi áp dụng từ hôm nay (từ ngày mai nếu hôm nay đã đánh dấu), như hiện nay; lịch cũ giữ cho các ngày trước.
+- Tích **Không có giờ cố định**: ẩn ô giờ và các nút bữa; hiện thêm công tắc "Nhắc nếu chưa uống lúc {giờ}" (tắt mặc định; bật thì chọn giờ). Lịch này nằm trong danh sách của ngày, đánh dấu lúc nào cũng được.
+- Đóng khi đã đổi: hỏi "Bỏ thay đổi?". Lưu: cảnh báo giới hạn như đợt 1.
+- Màn "Thêm giờ", "Sửa giờ" (đợt 1) không đổi và chỉ làm việc với lịch hằng ngày không có ngày kết thúc.
+
+#### Thời gian biểu uống
+
+```
+│ Mỗi ngày                         │
+│ ┌ 08:00                       ›  ┐│
+│ │ Sản phẩm A · 1 viên            ││
+│ └────────────────────────────────┘│
+│ Theo thứ                         │
+│ ┌ 07:00 · Thứ 2, 4, 6            ┐│
+│ │ Sản phẩm B · 2 viên          › ││
+│ │ Đến hết 31/12                  ││
+│ └────────────────────────────────┘│
+│ Không giờ cố định                │
+│ ┌ Trong ngày · Mỗi ngày          ┐│
+│ │ Sản phẩm C · 1 gói           › ││
+│ │ Nhắc lúc 20:00 nếu chưa uống   ││
+│ └────────────────────────────────┘│
+│ Chỉ hôm nay                      │
+│ Đang tạm dừng                    │
+```
+
+- Thứ tự nhóm: Mỗi ngày, Theo thứ, Không giờ cố định, Chỉ hôm nay, Đang tạm dừng. Nhóm không có lịch thì không hiện.
+- Nhóm "Mỗi ngày" như đợt 1 (thẻ mỗi giờ chạm mở Sửa giờ). Ở hai nhóm mới, **chạm một dòng sản phẩm** mở Sửa lịch của lịch đó (mỗi dòng một lịch). Lịch hằng ngày có ngày kết thúc cũng nằm ở "Mỗi ngày" nhưng sửa từ dòng, ghi "Đến hết {ngày}".
+- Thẻ cảnh báo trên cùng và lưu ý theo lịch xét **hôm nay**, đúng thứ: lịch không có hôm nay thì không tính.
+- Lịch Theo thứ và Không giờ cố định tạm dừng được như lịch hằng ngày; uống lại giữ nguyên thứ, giờ và ngày kết thúc.
+
+#### Lần uống hôm nay
+
+```
+┌──────────────────────────────────┐
+│ ← Lần uống hôm nay           ▦   │
+│ Trong ngày                       │
+│ ○ Sản phẩm C · 1 gói             │
+│   Nhắc lúc 20:00 nếu chưa uống   │
+│   [Đã uống] [Bỏ qua]             │
+│ 07:00                            │
+│ ○ Sản phẩm B · 2 viên            │
+│   [Đã uống] [Bỏ qua]             │
+└──────────────────────────────────┘
+```
+
+- Chỉ hiện lần của lịch có hiệu lực hôm nay và trúng thứ hôm nay. Nhóm "Trong ngày" (lịch không giờ) đứng đầu danh sách, không dính khung giờ: lúc nào cũng "Đã uống" được, ghi theo giờ bấm; sửa giờ qua "Sửa" như các lần khác.
+
+#### Bảng "Lịch này vượt giới hạn an toàn" có ghi thứ
+
+```
+│ ⚠ Magie theo lịch: 426 mg/ngày   │
+│   Vào: thứ 2, thứ 4              │
+│   Giới hạn: 350/ngày · Vượt: 76  │
+```
+
+- Xét từng thứ có lịch trong hiệu lực mới, gom các thứ cùng kết quả vào một dòng "Vào: …". Lịch mọi ngày thì không có dòng "Vào".
+
+#### Hôm nay, thẻ lần uống
+
+- Còn lần có giờ chưa đánh dấu: thẻ như hiện nay. Chỉ còn lịch không giờ chưa đánh dấu: thẻ "Lần uống trong ngày / {n} sản phẩm chưa uống", chạm mở Lần uống hôm nay, không có nút "Uống sớm?".
+
+#### Chi tiết sản phẩm: mục Lịch và mục 118 (phương án A)
+
+```
+│ Thành phần mỗi khẩu phần (19)    │
+│ Vitamin B1 …            0,57 mg  │
+│ …                                │   ← chỉ xem, không còn dòng sửa
+│ Lịch                             │
+│ ⏱ Mỗi ngày 1 viên lúc 07:00    › │
+│ ⏱ Thứ 2, 4, 6: 2 viên lúc 07:00› │
+│   Đến hết 31/12                  │
+│ ⏱ Trong ngày: 1 gói            › │
+│ ＋ Thêm lịch                    › │
+│ Quản lý                          │
+│ ✎ Sửa thông tin sản phẩm       › │
+│ ✎ Sửa thành phần               › │   ← chuyển từ giữa màn xuống đây
+│ 🗄 Lưu trữ sản phẩm               │
+```
+
+- Dòng lịch ghi kiểu lặp: "Mỗi ngày", "Thứ 2, 4, 6", "Trong ngày" (không giờ), "Chỉ hôm nay"; lịch có ngày kết thúc thêm dòng "Đến hết {ngày}". Chạm sửa được mọi dòng chưa kết thúc.
+- "Sửa thành phần" mở đúng màn hiện có; không đổi gì khác. Mục 118 phương án B (gộp hai màn) không làm.
+
+### Thêm so với đặc tả (duyệt thiết kế là duyệt cả)
+
+- Đổi lược đồ (nâng từ bản 5): `schedules` thêm `weekdays` (mặt nạ 7 thứ, dữ liệu cũ là cả 7), `anytime` (không giờ cố định), `remind` (có nhắc giờ hay không; dữ liệu cũ là có). Cột thêm có giá trị mặc định nên lịch và bản sao lưu cũ giữ nguyên nghĩa.
+- "Không giờ cố định" mặc định không nhắc; bật thì nhắc đúng giờ chọn nếu chưa đánh dấu, thông báo giống các lần nhắc khác.
+- Màn Thêm giờ (nhiều sản phẩm) giữ lịch hằng ngày; kiểu lặp chỉ chọn ở màn đặt lịch từng sản phẩm.
+- Chọn đủ 7 thứ tự thành "Mỗi ngày".
+
+### Trạng thái
+
+| Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
+|---|---|---|---|---|
+| Đặt lịch, Sửa lịch | Theo thứ chưa chọn thứ: "Chọn ít nhất một thứ." và "Lưu" tắt | "Lưu" quay | "Lượng phải lớn hơn 0."; kết thúc trước bắt đầu: "Ngày kết thúc phải sau ngày bắt đầu."; lưu lỗi: "Chưa lưu được" như hiện nay | Bảng vượt giới hạn có thứ |
+| Thời gian biểu | Như đợt 1 | Như đợt 1 | Như đợt 1 | Thẻ vượt giới hạn hôm nay |
+| Lần uống hôm nay | Hôm nay có lịch nhưng không trúng thứ nào: "Hôm nay không có lần uống theo lịch." | Nút quay | "Chưa lưu được. Thử lại" như hiện nay | — |
+
+### Nội dung chữ
+
+| Vị trí | Chữ hiển thị |
+|---|---|
+| Khối lặp lại | Lặp lại · Mỗi ngày · Theo thứ |
+| Ô thứ | T2 · T3 · T4 · T5 · T6 · T7 · CN |
+| Tóm tắt thứ | Thứ 2, 4, 6 · Thứ 7, Chủ nhật · Mỗi ngày |
+| Ô ngày | Bắt đầu · Kết thúc · Không có · Đến hết {ngày} |
+| Không giờ cố định | Không có giờ cố định · Nhắc nếu chưa uống lúc {giờ} · Nhắc lúc {giờ} nếu chưa uống |
+| Nhóm ở Thời gian biểu | Mỗi ngày · Theo thứ · Không giờ cố định · Chỉ hôm nay · Đang tạm dừng |
+| Thẻ không giờ | Trong ngày |
+| Lần uống hôm nay | Trong ngày · Hôm nay không có lần uống theo lịch. |
+| Lỗi | Chọn ít nhất một thứ. · Ngày kết thúc phải sau ngày bắt đầu. |
+| Bảng vượt giới hạn | Vào: {các thứ} |
+| Thẻ ở Hôm nay | Lần uống trong ngày / {n} sản phẩm chưa uống |
+| Chi tiết sản phẩm | Dòng lịch: {kiểu lặp}: {lượng} {đơn vị} lúc {giờ} · Trong ngày: {lượng} {đơn vị} · Đến hết {ngày}; mục Quản lý: Sửa thông tin sản phẩm · Sửa thành phần · Lưu trữ sản phẩm |
+
+### Kiểm theo nguyên tắc (`docs/design/README.md`)
+
+- [x] Lời lẽ đúng vai tham chiếu: chỉ xếp lịch theo lựa chọn của người dùng, không gợi ý ngày hay giờ uống.
+- [x] Ẩn số calo: không màn nào ở đợt 3 hiện calo.
+- [x] Thao tác chính (đánh dấu đã uống) không đổi; lập lịch không phải ghi nhật ký; lịch không giờ vẫn một chạm.
+- [x] Cỡ chữ 200%, vùng chạm 48 dp: 7 ô thứ xếp hàng khi đủ chỗ, không thì xuống dòng; ô thứ có chữ, không chỉ màu.
+- [x] Không quảng cáo.

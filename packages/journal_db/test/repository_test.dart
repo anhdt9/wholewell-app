@@ -904,6 +904,97 @@ void main() {
       });
     });
 
+    test(
+      'lịch theo thứ (đợt 3): chỉ có vào các thứ đã chọn; kết thúc thì hết; không giờ cố định giữ giờ nhắc',
+      () async {
+        final now = DateTime(2026, 12, 7, 10, 0); // thứ hai
+        final repos = <JournalRepository>[
+          InMemoryJournalRepository(),
+          await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now)),
+        ];
+        await withClock(Clock.fixed(now), () async {
+          for (final repo in repos) {
+            final pid = await repo.addProduct('Sắt', CountUnit.tablet, 1);
+            // Thứ 2, 4, 6 (bit 0, 2, 4), đến hết thứ sáu 11/12 (validTo = ngày sau).
+            const mask = 1 | 4 | 16;
+            final id = await repo.addSchedule(
+              pid,
+              420,
+              1,
+              validFrom: '2026-12-07',
+              validTo: '2026-12-12',
+              weekdays: mask,
+            );
+            final any = await repo.addSchedule(pid, 1200, 2, validFrom: '2026-12-07', anytime: true, remind: false);
+            Future<List<int>> ids(String day) async => [for (final s in await repo.schedulesOn(day)) s.id];
+            expect(await ids('2026-12-07'), [id, any], reason: 'thứ hai');
+            expect(await ids('2026-12-08'), [any], reason: 'thứ ba không có lịch theo thứ');
+            expect(await ids('2026-12-09'), [id, any], reason: 'thứ tư');
+            expect(await ids('2026-12-11'), [id, any], reason: 'thứ sáu, ngày cuối');
+            expect(await ids('2026-12-14'), [any], reason: 'thứ hai sau ngày kết thúc');
+            final s = (await repo.schedulesOn('2026-12-07')).singleWhere((s) => s.id == any);
+            expect((s.anytime, s.remind, s.daily, s.timeOfDay, s.servings), (true, false, true, 1200, 2.0));
+            expect((await repo.schedulesOn('2026-12-07')).first.weekdays, mask);
+            await repo.close();
+          }
+        });
+      },
+    );
+
+    test(
+      'sửa lịch theo thứ: lịch mới giữ thứ, kiểu, ngày kết thúc; đổi được từng thứ; lịch chưa bắt đầu sửa thẳng',
+      () async {
+        final now = DateTime(2026, 12, 7, 10, 0);
+        final repos = <JournalRepository>[
+          InMemoryJournalRepository(),
+          await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now)),
+        ];
+        await withClock(Clock.fixed(now), () async {
+          for (final repo in repos) {
+            final pid = await repo.addProduct('Sắt', CountUnit.tablet, 1);
+            final id = await repo.addSchedule(pid, 420, 1, validFrom: '2026-12-01', validTo: '2027-01-01', weekdays: 5);
+            final change = await repo.updateSchedule(id, servings: 2, today: '2026-12-07');
+            final all = await repo.schedulesFrom('2026-12-07');
+            final next = all.singleWhere((s) => s.id == change.newScheduleId);
+            expect((next.weekdays, next.validTo, next.servings, next.validFrom), (5, '2027-01-01', 2.0, '2026-12-07'));
+
+            // Đổi thứ và bỏ ngày kết thúc.
+            final c2 = await repo.updateSchedule(
+              next.id,
+              weekdays: 2,
+              end: const ScheduleEnd(null),
+              today: '2026-12-07',
+            );
+            final n2 = (await repo.schedulesFrom('2026-12-07')).singleWhere((s) => s.id == c2.newScheduleId);
+            expect(n2.weekdays, 2);
+            expect(n2.validTo, isNull);
+            // Chuyển sang không giờ cố định có nhắc lúc 20:00.
+            final c3 = await repo.updateSchedule(
+              n2.id,
+              anytime: true,
+              remind: true,
+              timeOfDay: 1200,
+              today: '2026-12-07',
+            );
+            final n3 = (await repo.schedulesFrom('2026-12-07')).singleWhere((s) => s.id == c3.newScheduleId);
+            expect((n3.anytime, n3.remind, n3.timeOfDay, n3.weekdays), (true, true, 1200, 2));
+
+            // Lịch đã kết thúc từ trước thì không sửa được.
+            final done = await repo.addSchedule(pid, 600, 1, validFrom: '2026-11-01', validTo: '2026-12-01');
+            await expectLater(repo.updateSchedule(done, servings: 3, today: '2026-12-07'), throwsStateError);
+
+            // Lịch chưa tới ngày bắt đầu: bản cũ thành rỗng, bản mới bắt đầu đúng ngày đó.
+            final future = await repo.addSchedule(pid, 900, 1, validFrom: '2026-12-20', weekdays: 8);
+            final c4 = await repo.updateSchedule(future, servings: 4, today: '2026-12-07');
+            expect(c4.effectiveFrom, '2026-12-20');
+            final n4 = (await repo.schedulesFrom('2026-12-07')).singleWhere((s) => s.id == c4.newScheduleId);
+            expect((n4.weekdays, n4.servings, n4.validFrom), (8, 4.0, '2026-12-20'));
+            await repo.close();
+          }
+        });
+      },
+    );
+
     test('lịch một lần (đặc tả planner, đợt 2): hiệu lực đúng một ngày, hôm sau không còn trong lịch', () async {
       final now = DateTime(2026, 11, 25, 10, 0);
       final repos = <JournalRepository>[

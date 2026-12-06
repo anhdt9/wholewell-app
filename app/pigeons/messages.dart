@@ -50,11 +50,14 @@ class PbReminderLogRequest {
 /// Một lịch trong khung giờ nhắc: mã lịch, ngày hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`), tên sản phẩm (chỉ khi
 /// người dùng bật hiện tên trên thông báo).
 class PbReminderEntry {
-  PbReminderEntry({required this.scheduleId, required this.validFrom, this.validTo, this.name});
+  PbReminderEntry({required this.scheduleId, required this.validFrom, this.validTo, this.name, required this.weekdays});
   int scheduleId;
   String validFrom;
   String? validTo;
   String? name;
+
+  /// Các thứ lịch chạy (mặt nạ 7 bit, bit 0 là thứ hai; 127 là mỗi ngày): chuông ngày khác không nhắc lịch này.
+  int weekdays;
 }
 
 /// Một khung giờ nhắc: phút trong ngày và các lịch chưa kết thúc ở giờ đó (phần native tự chọn lịch theo ngày).

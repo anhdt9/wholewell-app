@@ -6000,6 +6000,216 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm.'**
   String get remindersLowStockHint;
+
+  /// Đặt lịch: tiêu đề nhóm kiểu lặp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lặp lại'**
+  String get scheduleRepeat;
+
+  /// Đặt lịch: kiểu lặp mỗi ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi ngày'**
+  String get scheduleRepeatDaily;
+
+  /// Đặt lịch: kiểu lặp theo thứ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo thứ'**
+  String get scheduleRepeatWeekly;
+
+  /// Ô chọn thứ hai.
+  ///
+  /// In vi, this message translates to:
+  /// **'T2'**
+  String get weekdayShort1;
+
+  /// Ô chọn thứ ba.
+  ///
+  /// In vi, this message translates to:
+  /// **'T3'**
+  String get weekdayShort2;
+
+  /// Ô chọn thứ tư.
+  ///
+  /// In vi, this message translates to:
+  /// **'T4'**
+  String get weekdayShort3;
+
+  /// Ô chọn thứ năm.
+  ///
+  /// In vi, this message translates to:
+  /// **'T5'**
+  String get weekdayShort4;
+
+  /// Ô chọn thứ sáu.
+  ///
+  /// In vi, this message translates to:
+  /// **'T6'**
+  String get weekdayShort5;
+
+  /// Ô chọn thứ bảy.
+  ///
+  /// In vi, this message translates to:
+  /// **'T7'**
+  String get weekdayShort6;
+
+  /// Ô chọn chủ nhật.
+  ///
+  /// In vi, this message translates to:
+  /// **'CN'**
+  String get weekdayShort7;
+
+  /// Tóm tắt các thứ, vd. Thứ 2, 4, 6.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thứ {days}'**
+  String weekdaysNumbers(String days);
+
+  /// Tóm tắt các thứ có chủ nhật, vd. Thứ 7, Chủ nhật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thứ {days}, Chủ nhật'**
+  String weekdaysNumbersSunday(String days);
+
+  /// Tóm tắt khi chỉ có chủ nhật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ nhật'**
+  String get weekdaysSundayOnly;
+
+  /// Đặt lịch: lỗi chưa chọn thứ nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ít nhất một thứ.'**
+  String get scheduleWeekdaysNone;
+
+  /// Đặt lịch: ngày bắt đầu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu'**
+  String get scheduleStart;
+
+  /// Đặt lịch: ngày kết thúc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc'**
+  String get scheduleEnd;
+
+  /// Đặt lịch: không có ngày kết thúc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có'**
+  String get scheduleEndNone;
+
+  /// Đặt lịch: ngày bắt đầu là hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get scheduleStartToday;
+
+  /// Lịch có ngày kết thúc: đến hết ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến hết {date}'**
+  String scheduleUntil(String date);
+
+  /// Đặt lịch: lỗi ngày kết thúc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày kết thúc phải sau ngày bắt đầu.'**
+  String get scheduleEndBeforeStart;
+
+  /// Đặt lịch: uống lúc nào trong ngày cũng được.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giờ cố định'**
+  String get scheduleAnytime;
+
+  /// Đặt lịch không giờ: công tắc nhắc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc nếu chưa uống'**
+  String get scheduleRemind;
+
+  /// Đặt lịch không giờ: giờ nhắc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ nhắc'**
+  String get scheduleRemindTime;
+
+  /// Bảng vượt giới hạn: các thứ bị vượt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào: {days}'**
+  String scheduleUlOnDays(String days);
+
+  /// Thời gian biểu: nhóm lịch theo thứ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo thứ'**
+  String get timetableWeekly;
+
+  /// Thời gian biểu: nhóm lịch không giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không giờ cố định'**
+  String get timetableAnytime;
+
+  /// Thời gian biểu, Lần uống hôm nay: nhóm lịch không giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong ngày'**
+  String get timetableAnytimeCard;
+
+  /// Thời gian biểu: lịch không giờ có nhắc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc lúc {time} nếu chưa uống'**
+  String timetableRemindAt(String time);
+
+  /// Thời gian biểu: tiêu đề thẻ lịch theo thứ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time} · {days}'**
+  String timetableWeeklyCard(String time, String days);
+
+  /// Thời gian biểu: tiêu đề thẻ lịch không giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong ngày · {days}'**
+  String timetableAnytimeDays(String days);
+
+  /// Lần uống hôm nay: có lịch nhưng không trúng thứ hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay không có lần uống theo lịch.'**
+  String get todayDosesNoneToday;
+
+  /// Hôm nay: thẻ lịch không giờ chưa uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần uống trong ngày'**
+  String get todayAnytimeTitle;
+
+  /// Hôm nay: thẻ lịch không giờ chưa uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} sản phẩm chưa uống'**
+  String todayAnytimeBody(int count);
+
+  /// Chi tiết sản phẩm: dòng lịch theo thứ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{days}: {amount} {unit} lúc {time}'**
+  String productScheduleKindLine(String days, String amount, String unit, String time);
+
+  /// Chi tiết sản phẩm: dòng lịch không giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{days}: {amount} {unit}, không giờ cố định'**
+  String productScheduleAnytimeLine(String days, String amount, String unit);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

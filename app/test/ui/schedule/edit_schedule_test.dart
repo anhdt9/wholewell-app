@@ -116,7 +116,7 @@ void main() {
       final edited = _make(existing: ex);
       await edited.vm.save.execute(1);
       await edited.vm.end.execute();
-      expect(edited.schedules.calls, ['update:9:1260:1.0:$_today', 'end:9:$_today']);
+      expect(edited.schedules.calls, ['update:9:1260:1.0:$_today:w127:timed:remind:endnone', 'end:9:$_today']);
 
       edited.schedules.nextWriteError = const StorageException('đầy');
       await edited.vm.save.execute(1);
@@ -160,27 +160,31 @@ void main() {
       };
       const current = Schedule(9, 4, 480, 1, '2026-11-01', null);
 
+      // Xét 7 ngày liên tiếp từ ngày áp dụng: đủ mỗi thứ một lần (lịch theo thứ cần).
+      Map<String, List<(int, int)>> week(String from, List<(int, int)> list) {
+        final out = <String, List<(int, int)>>{};
+        var day = from;
+        for (var i = 0; i < 7; i++) {
+          out[day] = list;
+          day = nextDay(day);
+        }
+        return out;
+      }
+
       final added = _make(today: [current]).vm..setTimeOfDay(1260);
-      expect(rows(added), {
-        _today: [(9, 480), (-1, 1260)],
-        tomorrow: [(9, 480), (-1, 1260)],
-      });
+      expect(rows(added), week(_today, [(9, 480), (-1, 1260)]));
 
       final taken = _make(
         existing: current,
         today: [current],
         occurrences: [Occurrence(9, _today, OccurrenceStatus.taken, null)],
       ).vm..setTimeOfDay(540);
-      expect(rows(taken), {
-        tomorrow: [(9, 540)],
-      });
+      expect(rows(taken), week(tomorrow, [(9, 540)]));
 
       // 08:00 đã đổi thành 09:00 từ ngày mai; sửa tiếp dòng 09:00 không cộng thêm dòng cũ hay chính nó.
       final old = Schedule(9, 4, 480, 1, '2026-11-01', tomorrow);
       final next = Schedule(10, 4, 540, 1, tomorrow, null);
-      expect(rows(_make(existing: next, today: [old], upcoming: [old, next]).vm), {
-        tomorrow: [(10, 540)],
-      });
+      expect(rows(_make(existing: next, today: [old], upcoming: [old, next]).vm), week(tomorrow, [(10, 540)]));
     });
   });
 

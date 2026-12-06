@@ -146,8 +146,31 @@ abstract interface class JournalRepository {
 
   /// [validTo]: ngày đầu tiên lịch hết hiệu lực (khoảng `[validFrom, validTo)`); null: không ngày kết thúc. Lịch một
   /// lần: `validFrom` hôm nay, `validTo` ngày mai.
-  Future<int> addSchedule(int productId, int timeOfDay, double servings, {required String validFrom, String? validTo});
-  Future<ScheduleChange> updateSchedule(int id, {int? timeOfDay, double? servings, required String today});
+  ///
+  /// [weekdays]: mặt nạ 7 thứ (mặc định cả tuần); [anytime]: không giờ cố định ([timeOfDay] là giờ nhắc nếu [remind]).
+  Future<int> addSchedule(
+    int productId,
+    int timeOfDay,
+    double servings, {
+    required String validFrom,
+    String? validTo,
+    int weekdays = allWeekdays,
+    bool anytime = false,
+    bool remind = true,
+  });
+
+  /// Sửa lịch: đóng dòng cũ ở ngày áp dụng và mở dòng mới (trường không truyền giữ như cũ; [end] không truyền thì giữ
+  /// ngày kết thúc cũ). Lỗi `StateError` khi lịch không còn chạy từ ngày áp dụng.
+  Future<ScheduleChange> updateSchedule(
+    int id, {
+    int? timeOfDay,
+    double? servings,
+    int? weekdays,
+    bool? anytime,
+    bool? remind,
+    ScheduleEnd? end,
+    required String today,
+  });
 
   /// Kết thúc lịch từ [today] (hôm nay đã đánh dấu thì từ ngày mai); trả ngày lịch hết hiệu lực. Lịch đã có ngày kết
   /// thúc sớm hơn thì giữ nguyên; muộn hơn (vd. lịch một lần) thì rút lại.
@@ -939,7 +962,7 @@ class InMemoryJournalRepository implements JournalRepository {
       final s = _schedules[i];
       if (s.productId == id && (s.validTo == null || s.validTo!.compareTo(today) > 0)) {
         final to = today.compareTo(s.validFrom) < 0 ? s.validFrom : today;
-        _schedules[i] = Schedule(s.id, s.productId, s.timeOfDay, s.servings, s.validFrom, to);
+        _schedules[i] = s.withValidTo(to);
       }
     }
     _changed(JournalWrites.archiveProduct);
@@ -1097,25 +1120,61 @@ class InMemoryJournalRepository implements JournalRepository {
     double servings, {
     required String validFrom,
     String? validTo,
+    int weekdays = allWeekdays,
+    bool anytime = false,
+    bool remind = true,
   }) async {
     final id = _nextId++;
-    _schedules.add(Schedule(id, productId, timeOfDay, servings, validFrom, validTo));
+    _schedules.add(
+      Schedule(
+        id,
+        productId,
+        timeOfDay,
+        servings,
+        validFrom,
+        validTo,
+        weekdays: weekdays,
+        anytime: anytime,
+        remind: remind,
+      ),
+    );
     _changed(JournalWrites.schedule);
     return id;
   }
 
   @override
-  Future<ScheduleChange> updateSchedule(int id, {int? timeOfDay, double? servings, required String today}) async {
+  Future<ScheduleChange> updateSchedule(
+    int id, {
+    int? timeOfDay,
+    double? servings,
+    int? weekdays,
+    bool? anytime,
+    bool? remind,
+    ScheduleEnd? end,
+    required String today,
+  }) async {
     final idx = _schedules.indexWhere((s) => s.id == id);
     if (idx < 0) throw StateError('Không có lịch $id');
     final old = _schedules[idx];
-    if (old.validTo != null) throw StateError('Lịch $id đã đóng');
     final marked = _occurrences.any((o) => o.scheduleId == id && o.day == today);
     var from = marked ? nextDay(today) : today;
     if (from.compareTo(old.validFrom) < 0) from = old.validFrom;
-    _schedules[idx] = Schedule(old.id, old.productId, old.timeOfDay, old.servings, old.validFrom, from);
+    if (old.validTo != null && old.validTo!.compareTo(from) <= 0) throw StateError('Lịch $id đã đóng');
+    _schedules[idx] = old.withValidTo(from);
     final newId = _nextId++;
-    _schedules.add(Schedule(newId, old.productId, timeOfDay ?? old.timeOfDay, servings ?? old.servings, from, null));
+    _schedules.add(
+      Schedule(
+        newId,
+        old.productId,
+        timeOfDay ?? old.timeOfDay,
+        servings ?? old.servings,
+        from,
+        end == null ? old.validTo : end.validTo,
+        weekdays: weekdays ?? old.weekdays,
+        anytime: anytime ?? old.anytime,
+        remind: remind ?? old.remind,
+      ),
+    );
     _changed(JournalWrites.schedule);
     return ScheduleChange(newId, from);
   }
@@ -1134,7 +1193,7 @@ class InMemoryJournalRepository implements JournalRepository {
       _changed(JournalWrites.schedule);
       return closed;
     }
-    _schedules[idx] = Schedule(old.id, old.productId, old.timeOfDay, old.servings, old.validFrom, to);
+    _schedules[idx] = old.withValidTo(to);
     _changed(JournalWrites.schedule);
     return to;
   }
@@ -1153,7 +1212,7 @@ class InMemoryJournalRepository implements JournalRepository {
   Future<List<Schedule>> schedulesOn(String day) async =>
       [
         for (final s in _schedules)
-          if (s.validFrom.compareTo(day) <= 0 && (s.validTo == null || s.validTo!.compareTo(day) > 0)) s,
+          if (s.runsOn(day)) s,
       ]..sort((a, b) {
         final c = a.timeOfDay.compareTo(b.timeOfDay);
         return c != 0 ? c : a.id.compareTo(b.id);

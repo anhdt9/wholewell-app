@@ -77,7 +77,7 @@ StockForecast? forecastStock({
     stock = usable;
     var need = 0.0;
     for (final s in live) {
-      if (s.validFrom.compareTo(day) > 0 || !scheduleNotEnded(s, day)) continue;
+      if (s.validFrom.compareTo(day) > 0 || !scheduleNotEnded(s, day) || !weekdayMaskHas(s.weekdays, day)) continue;
       if (offset == 0 && markedToday.contains(s.id)) continue;
       need += doseUnits(s.servings, product.unitsPerServing);
     }

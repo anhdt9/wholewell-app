@@ -231,7 +231,7 @@ class PbReminderLogRequest {
 /// Một lịch trong khung giờ nhắc: mã lịch, ngày hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`), tên sản phẩm (chỉ khi
 /// người dùng bật hiện tên trên thông báo).
 class PbReminderEntry {
-  PbReminderEntry({required this.scheduleId, required this.validFrom, this.validTo, this.name});
+  PbReminderEntry({required this.scheduleId, required this.validFrom, this.validTo, this.name, required this.weekdays});
 
   int scheduleId;
 
@@ -241,8 +241,11 @@ class PbReminderEntry {
 
   String? name;
 
+  /// Các thứ lịch chạy (mặt nạ 7 bit, bit 0 là thứ hai; 127 là mỗi ngày): chuông ngày khác không nhắc lịch này.
+  int weekdays;
+
   List<Object?> _toList() {
-    return <Object?>[scheduleId, validFrom, validTo, name];
+    return <Object?>[scheduleId, validFrom, validTo, name, weekdays];
   }
 
   Object encode() {
@@ -256,6 +259,7 @@ class PbReminderEntry {
       validFrom: result[1]! as String,
       validTo: result[2] as String?,
       name: result[3] as String?,
+      weekdays: result[4]! as int,
     );
   }
 
@@ -271,7 +275,8 @@ class PbReminderEntry {
     return _deepEquals(scheduleId, other.scheduleId) &&
         _deepEquals(validFrom, other.validFrom) &&
         _deepEquals(validTo, other.validTo) &&
-        _deepEquals(name, other.name);
+        _deepEquals(name, other.name) &&
+        _deepEquals(weekdays, other.weekdays);
   }
 
   @override
@@ -280,7 +285,7 @@ class PbReminderEntry {
 
   @override
   String toString() {
-    return 'PbReminderEntry(scheduleId: $scheduleId, validFrom: $validFrom, validTo: $validTo, name: $name)';
+    return 'PbReminderEntry(scheduleId: $scheduleId, validFrom: $validFrom, validTo: $validTo, name: $name, weekdays: $weekdays)';
   }
 }
 
