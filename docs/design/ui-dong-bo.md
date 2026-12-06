@@ -702,9 +702,11 @@ Gõ ngày: ô `dd/mm/yyyy`, lỗi dưới ô khi sai hoặc ngoài khoảng. Ng�
 │ │ ✓ 12:30 Đa vitamin             ││
 │ └────────────────────────────────┘│
 │ Kho                                │
-│ Vitamin C 1000 mg     Kho đã hết ▸ │ chữ màu lỗi
-│ Magie 250 mg          Còn 3 viên ▸ │ chạm: Sản phẩm
-│ ▮▯▯▯▯▯▯▯  [Sắp hết] [HSD 06/2027]  │ thanh + StatusTag
+│ ┌ Vitamin C 1000 mg  Kho đã hết ▸ ┐│ mỗi sản phẩm một Card.outlined,
+│ │ ▮▯▯▯▯▯▯▯  [Sắp hết] [HSD 06/27] ││ cách nhau 8, cùng kiểu hai thẻ trên
+│ └────────────────────────────────┘│ (06/12/2026: dòng trải ngang sát nhau
+│ ┌ Magie 250 mg      Còn 3 viên  ▸ ┐│ không thấy ranh giữa các sản phẩm)
+│ └────────────────────────────────┘│
 │ …                                  │
 │                 ╭ ＋ Thêm sản phẩm╮│
 ├────────────────────────────────────┤
@@ -874,15 +876,19 @@ Giờ trong ngày mở từ Tôi: "Lưu" chỉ hiện khi đã đổi so với g
 ┌──────────────────────────────┐   ┌──────────────────────────────┐
 │ ←  Nhắc giờ                  │   │ ←  Hiển thị                  │
 ├──────────────────────────────┤   ├──────────────────────────────┤
-│ Nhận thông báo khi tới giờ…  │   │ Ẩn số calo            [ ◯ ]  │
-│ • Mặc định màn hình khóa…    │   │   App vẫn tính, chỉ không…   │
-│ ☐ Tôi đồng ý bật thông báo…  │   │ Đơn vị vitamin D             │
-│ [       Bật nhắc giờ       ] │   │ (      µg     |     IU     ) │
+│ Nhận thông báo khi tới giờ…  │   │ Giao diện                    │
+│ • Mặc định màn hình khóa…    │   │ (●) Theo hệ thống            │
+│ ☐ Tôi đồng ý bật thông báo…  │   │ ( ) Sáng                     │
+│ [       Bật nhắc giờ       ] │   │ ( ) Tối                      │
+│                              │   │ Số liệu                      │
+│                              │   │ Ẩn số calo            [ ◯ ]  │
+│                              │   │ Đơn vị vitamin D  ( µg | IU )│
 │                              │   │ Thẻ ở màn Hôm nay            │
 │                              │   │ Bạn có biết            [● ]  │
-│                              │   │ Lần uống sắp tới       [● ]  │
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
+
+Tôi → Hiển thị, nhóm **Giao diện** ở đầu (chủ dự án yêu cầu 06/12/2026): ba nút tròn `RadioListTile` "Theo hệ thống" (mặc định, dòng phụ "Sáng hay tối theo cài đặt của máy."), "Sáng", "Tối". Chọn là đổi ngay cả app, lưu ở `ui_state` khóa `theme_mode` (`light`, `dark`; không có khóa là theo máy). Nhóm **Số liệu** gồm Ẩn số calo và Đơn vị vitamin D.
 
 Nút "Bật nhắc giờ" khóa tới khi tích đồng ý (màn thường, không phải hộp thoại). Đã bật: hai công tắc "Thông báo nhắc giờ", "Hiện tên sản phẩm trên thông báo", cảnh báo quyền và giờ không chính xác như nay (NoticeCard cảnh báo; "Mở cài đặt", "Cho phép nhắc đúng giờ" là nút viền).
 

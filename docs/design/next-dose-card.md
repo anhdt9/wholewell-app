@@ -13,6 +13,23 @@ flowchart LR
   E[Tôi → Hiển thị] -- tắt Lần uống sắp tới --> F[Thẻ chỉ hiện từ đúng giờ uống]
 ```
 
+## Màn Lần uống hôm nay: nút ghi cả giờ (06/12/2026)
+
+Chủ dự án yêu cầu: mỗi giờ uống có nút đánh dấu đã uống tất cả, như nút "Đã uống cả N" ở thẻ trên Hôm nay.
+
+```
+12:00  Kirkland D3 · 1 viên            [Đánh dấu] Bỏ qua
+       Sports Research B-Complex ...   [Đánh dấu] Bỏ qua
+       ...
+       [ Đánh dấu cả 5 ]   ← dưới dòng cuối của giờ, FilledButton.tonal, không biểu tượng
+```
+
+- Hiện khi giờ đó còn **từ hai lần chưa đánh dấu** cùng pha: trong khung "Đã uống" (từ đúng giờ tới +2 giờ) thì nhãn **"Đã uống cả N"**, ghi giờ lúc chạm như thẻ ở Hôm nay; quá +2 giờ thì **"Đánh dấu cả N"**, hỏi giờ đã uống một lần (mặc định giờ hiện tại, không nhận giờ chưa tới) rồi ghi cả nhóm.
+- N là số lần chưa đánh dấu của giờ đó; lần đã uống hay đã bỏ qua không tính và không bị ghi lại.
+- Chưa tới giờ (sớm hơn): không có nút, vì "Uống sớm?" phải hỏi từng lần theo lịch hay lần uống thêm.
+- Cả nhóm ghi trong một giao dịch, một phản hồi chung, "Hoàn tác" gỡ cả nhóm (cùng luồng `logScheduledDoses` của thẻ ở Hôm nay). Pha kiểm lại lúc chạm; đã đổi pha hay có lần vừa được ghi thì chỉ làm mới.
+- Chữ 200% ở 360 dp: nhãn một dòng (test).
+
 ## Danh sách màn hình
 
 | Màn | Mục đích | Vào từ | Ra tới |
