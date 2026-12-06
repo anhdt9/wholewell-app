@@ -388,7 +388,7 @@ void main() {
       usePhoneViewport(tester, size: const Size(400, 1400));
       await pumpScreen(tester, EditScheduleScreen(viewModel: editVm(f)));
       expect(find.text('Thời gian biểu'), findsOneWidget);
-      expect(find.textContaining('Chưa có thời gian biểu nào chạy'), findsOneWidget);
+      expect(find.textContaining('Chưa có thời gian biểu nào đang chạy'), findsOneWidget);
     });
 
     testWidgets('màn Đặt lịch không hiện ô chọn khi có thời gian biểu đang chạy', (tester) async {

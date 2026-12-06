@@ -5701,18 +5701,6 @@ abstract class AppLocalizations {
   /// **'Thời gian biểu uống'**
   String get timetableTitle;
 
-  /// Thẻ Thời gian biểu: số sản phẩm đang tạm dừng.
-  ///
-  /// In vi, this message translates to:
-  /// **'{count} sản phẩm đang tạm dừng'**
-  String timetableCardPaused(int count);
-
-  /// Thẻ Thời gian biểu khi chưa có lịch.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có lịch. Lập giờ uống cho cả ngày.'**
-  String get timetableCardEmpty;
-
   /// Màn trống: chưa có lịch.
   ///
   /// In vi, this message translates to:
@@ -6505,23 +6493,11 @@ abstract class AppLocalizations {
   /// **'Đã bật \"{name}\", tắt \"{other}\"'**
   String setEnabledOnReplacing(String name, String other);
 
-  /// Thẻ lịch uống ở tab Bổ sung: có thời gian biểu nhưng đang tắt hết.
+  /// Thẻ lịch uống ở tab Bổ sung (hàng trên, không dòng phụ) và Lần uống hôm nay trống: không thời gian biểu nào chạy.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có thời gian biểu nào chạy'**
+  /// **'Chưa có thời gian biểu nào đang chạy'**
   String get setNoneRunning;
-
-  /// Thẻ lịch uống ở tab Bổ sung: dòng phụ dưới tên thời gian biểu đang chạy.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thời gian biểu đang chạy'**
-  String get setRunningLabel;
-
-  /// Thẻ lịch uống ở tab Bổ sung: dòng phụ khi không thời gian biểu nào chạy.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bật một thời gian biểu để có lịch uống.'**
-  String get setNoneRunningHint;
 
   /// Thẻ lịch uống ở tab Bổ sung: phần Lần uống hôm nay khi không thời gian biểu nào chạy.
   ///
@@ -6538,7 +6514,7 @@ abstract class AppLocalizations {
   /// Đặt lịch khi không thời gian biểu nào chạy: lời giải thích dưới ô chọn.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.'**
+  /// **'Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.'**
   String get setPickNoneRunningHint;
 }
 

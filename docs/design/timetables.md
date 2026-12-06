@@ -100,18 +100,16 @@ flowchart LR
 ### Đặt lịch (Chi tiết sản phẩm)
 
 - Lịch mới luôn vào thời gian biểu đang chạy; không hiện ô chọn.
-- Không cái nào chạy mà có thời gian biểu: ô thả "Thời gian biểu" trên cùng biểu mẫu với lựa chọn "Thời gian biểu mới" (mặc định) và từng thời gian biểu có sẵn, kèm dòng "Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới." Chọn một cái có sẵn thì nó chạy lại rồi lịch mới vào đó.
+- Không cái nào chạy mà có thời gian biểu: ô thả "Thời gian biểu" trên cùng biểu mẫu với lựa chọn "Thời gian biểu mới" (mặc định) và từng thời gian biểu có sẵn, kèm dòng "Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới." Chọn một cái có sẵn thì nó chạy lại rồi lịch mới vào đó.
 - Chưa có thời gian biểu nào: không hỏi, tự tạo "Thời gian biểu của tôi".
 
 ### Thẻ lịch uống (tab Bổ sung)
 
 ```
-Đang chạy                              Tắt hết
+Đang chạy                              Tắt hết hay chưa có thời gian biểu nào
 ┌───────────────────────────────┐      ┌───────────────────────────────┐
 │ ▤ Bộ vi chất mới            > │      │ ▤ Chưa có thời gian biểu nào  │
-│   Thời gian biểu đang chạy    │      │   chạy                      > │
-│   2 sản phẩm đang tạm dừng    │      │   Bật một thời gian biểu để có│
-│ ───────────────────────────── │      │   lịch uống.                  │
+│ ───────────────────────────── │      │   đang chạy                 > │
 │ ⏲ Lần uống hôm nay          > │      │ ───────────────────────────── │
 │   Đã uống 11/13 lần           │      │ ⏲ Lần uống hôm nay          > │
 │   ⚠ Lịch vượt giới hạn: …     │      │   Không có lịch uống hôm nay. │
@@ -119,7 +117,7 @@ flowchart LR
 └───────────────────────────────┘
 ```
 
-- **Hàng trên** (chạm mở màn Thời gian biểu uống): tên thời gian biểu đang chạy, dòng phụ "Thời gian biểu đang chạy" (và dòng tạm dừng theo sản phẩm nếu có). Không cái nào chạy: "Chưa có thời gian biểu nào chạy". Chưa có thời gian biểu nào: tiêu đề "Thời gian biểu uống", dòng phụ "Chưa có lịch. Lập giờ uống cho cả ngày.".
+- **Hàng trên** (chạm mở màn Thời gian biểu uống): **chỉ một dòng, không dòng phụ** (chủ dự án 07/12/2026): tên thời gian biểu đang chạy; không cái nào chạy (tắt hết hay chưa có thời gian biểu nào): "Chưa có thời gian biểu nào đang chạy". Số sản phẩm đang tạm dừng và lịch chưa có xem ở màn Thời gian biểu uống.
 - **Hàng dưới** (chạm mở Lần uống hôm nay): như trước. Khi tắt hết thì toàn bộ lịch hôm nay biến (kể cả giờ đã đánh dấu; lần đã ghi vẫn ở Nhật ký): "Không có lịch uống hôm nay.".
 - Dòng "Lịch vượt giới hạn" cộng các lần bổ sung đã ghi hôm nay (mọi thời gian biểu) với phần chưa uống của lịch đang chạy.
 
@@ -146,8 +144,8 @@ flowchart LR
 | Lỗi tên | Nhập tên. · Tên này đã có. |
 | Tạo khi có cái đang chạy | Thời gian biểu "{tên}" đang chạy sẽ tắt. |
 | Bật làm cái khác tắt | Đã bật "{tên}", tắt "{tên cũ}" |
-| Thẻ lịch uống | Thời gian biểu đang chạy · Chưa có thời gian biểu nào chạy · Bật một thời gian biểu để có lịch uống. · Không có lịch uống hôm nay. |
-| Đặt lịch khi không cái nào chạy | Thời gian biểu mới · Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới. |
+| Thẻ lịch uống | {tên thời gian biểu đang chạy} · Chưa có thời gian biểu nào đang chạy · Không có lịch uống hôm nay. |
+| Đặt lịch khi không cái nào chạy | Thời gian biểu mới · Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới. |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
-import '../../common/schedule_pause_sheets.dart' show resumeDayText;
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/supplements_view_model.dart';
@@ -137,8 +136,8 @@ class SupplementsAddProductFab extends StatelessWidget {
 
 /// Thẻ lịch uống ở đầu tab Bổ sung (06/12/2026, chủ dự án chọn kiểu một thẻ thay hai thẻ "Lần uống hôm nay" và "Thời gian
 /// biểu uống"; cùng ngày đổi thứ tự: thời gian biểu đang chạy ở trên, Lần uống hôm nay ở dưới, vì lịch uống hôm nay do
-/// thời gian biểu đang chạy quyết định, mỗi lúc chỉ một cái chạy): hàng trên là tên thời gian biểu đang chạy (hoặc "Chưa có
-/// thời gian biểu nào chạy") và mở màn Thời gian biểu uống; hàng dưới mở Lần uống hôm nay, gồm số lần đã uống, cảnh báo
+/// thời gian biểu đang chạy quyết định, mỗi lúc chỉ một cái chạy): hàng trên chỉ ghi tên thời gian biểu đang chạy (hoặc
+/// "Chưa có thời gian biểu nào đang chạy", không dòng phụ) và mở màn Thời gian biểu uống; hàng dưới mở Lần uống hôm nay, gồm số lần đã uống, cảnh báo
 /// vượt giới hạn và các giờ uống hôm nay kèm trạng thái.
 class _TodayPlanCard extends StatelessWidget {
   const _TodayPlanCard(this.vm);
@@ -153,27 +152,11 @@ class _TodayPlanCard extends StatelessWidget {
     final schedules = vm.schedules;
     final overLimit = vm.overLimitNutrients;
     final planned = vm.plannedToday;
-    final timetable = vm.timetable;
     final running = vm.runningSet;
-    final hasTimes = timetable.slots.isNotEmpty || timetable.weekly.isNotEmpty || timetable.anytime.isNotEmpty;
-    final paused = timetable.paused;
-    final pausedProducts = {for (final g in paused) g.productId}.length;
-    final pausedHint = !hasTimes
-        ? (paused.isEmpty ? l10n.timetableCardEmpty : l10n.pausedUntil(resumeDayText(l10n, paused.first.resumeDay)))
-        : (pausedProducts > 0 ? l10n.timetableCardPaused(pausedProducts) : null);
+    // Hàng trên chỉ một dòng: tên thời gian biểu đang chạy, hoặc "Chưa có thời gian biểu nào đang chạy" (cả khi chưa có
+    // thời gian biểu nào); không dòng phụ (chủ dự án 07/12/2026).
+    final planTitle = running?.name ?? l10n.setNoneRunning;
     final muted = t.bodyMedium?.copyWith(color: cs.onSurfaceVariant);
-    final String planTitle;
-    final List<String> planLines;
-    if (running != null) {
-      planTitle = running.name;
-      planLines = [l10n.setRunningLabel, ?pausedHint];
-    } else if (vm.hasSets) {
-      planTitle = l10n.setNoneRunning;
-      planLines = [l10n.setNoneRunningHint];
-    } else {
-      planTitle = l10n.timetableTitle;
-      planLines = [l10n.timetableCardEmpty];
-    }
     return Card.outlined(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -183,10 +166,6 @@ class _TodayPlanCard extends StatelessWidget {
           ListTile(
             leading: const Icon(Symbols.calendar_view_day),
             title: Text(planTitle),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [for (final line in planLines) Text(line, style: muted)],
-            ),
             trailing: const Icon(Symbols.chevron_right),
             onTap: () => context.pushOnce<void>(AppRoutes.timetable),
           ),

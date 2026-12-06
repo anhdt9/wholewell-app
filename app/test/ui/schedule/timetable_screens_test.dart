@@ -653,7 +653,9 @@ void main() {
       await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: f.tab())));
     }
 
-    testWidgets('thẻ Thời gian biểu: các giờ đang có lịch và số sản phẩm tạm dừng', (tester) async {
+    testWidgets('thẻ Thời gian biểu: hàng trên chỉ ghi tên, không dòng phụ; các giờ hôm nay ở hàng Lần uống hôm nay', (
+      tester,
+    ) async {
       await openTab(
         tester,
         _Fakes(
@@ -666,22 +668,25 @@ void main() {
       );
       // Hàng trên là thời gian biểu đang chạy; hàng dưới Lần uống hôm nay.
       expect(find.text('Thời gian biểu của tôi'), findsOneWidget);
-      expect(find.text('Thời gian biểu đang chạy'), findsOneWidget);
-      // Các giờ hôm nay là thẻ nhỏ ở hàng Lần uống hôm nay (cả giờ chưa bắt đầu không có); hàng trên nói số sản phẩm tạm
-      // dừng.
+      expect(find.text('Thời gian biểu đang chạy'), findsNothing);
+      // Các giờ hôm nay là thẻ nhỏ ở hàng Lần uống hôm nay (cả giờ chưa bắt đầu không có); số sản phẩm tạm dừng xem ở
+      // màn Thời gian biểu uống, không ở thẻ.
       expect(find.text('07:00'), findsOneWidget);
       expect(find.text('23:00'), findsOneWidget);
       expect(find.text('08:00'), findsNothing);
-      expect(find.text('1 sản phẩm đang tạm dừng'), findsOneWidget);
+      expect(find.textContaining('đang tạm dừng'), findsNothing);
     });
 
-    testWidgets('thẻ Thời gian biểu: cả lịch tạm dừng, chưa có lịch', (tester) async {
+    testWidgets('thẻ Thời gian biểu: cả lịch tạm dừng hay chưa có lịch nào vẫn chỉ ghi tên', (tester) async {
       await openTab(tester, _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]));
       final card = find.widgetWithText(ListTile, 'Thời gian biểu của tôi');
-      expect(find.descendant(of: card, matching: find.textContaining('Tạm dừng, uống lại từ ')), findsOneWidget);
+      expect(card, findsOneWidget);
+      expect(find.descendant(of: card, matching: find.textContaining('Tạm dừng')), findsNothing);
+      expect(tester.widget<ListTile>(card).subtitle, isNull);
 
       await openTab(tester, _Fakes());
-      expect(find.text('Chưa có lịch. Lập giờ uống cho cả ngày.'), findsOneWidget);
+      expect(find.text('Thời gian biểu của tôi'), findsOneWidget);
+      expect(find.text('Chưa có lịch. Lập giờ uống cho cả ngày.'), findsNothing);
     });
 
     testWidgets('thẻ lịch uống: hàng trên ghi tên thời gian biểu đang chạy', (tester) async {
@@ -689,28 +694,34 @@ void main() {
       f.schedules.setSets(const [ScheduleSet(1, 'Bộ cũ', enabled: false), ScheduleSet(2, 'Bộ vi chất mới')]);
       await openTab(tester, f);
       expect(find.text('Bộ vi chất mới'), findsOneWidget);
-      expect(find.text('Thời gian biểu đang chạy'), findsOneWidget);
+      final card = find.widgetWithText(ListTile, 'Bộ vi chất mới');
+      expect(tester.widget<ListTile>(card).subtitle, isNull, reason: 'không dòng phụ');
       expect(find.text('Bộ cũ'), findsNothing, reason: 'chỉ ghi cái đang chạy');
     });
 
-    testWidgets('thẻ lịch uống: tắt hết thì ghi chưa có thời gian biểu nào chạy và không còn lịch hôm nay', (
+    testWidgets('thẻ lịch uống: tắt hết thì ghi chưa có thời gian biểu nào đang chạy và không còn lịch hôm nay', (
       tester,
     ) async {
       final f = _Fakes();
       f.schedules.setSets(const [ScheduleSet(1, 'Bộ cũ', enabled: false)]);
       await openTab(tester, f);
-      expect(find.text('Chưa có thời gian biểu nào chạy'), findsOneWidget);
-      expect(find.text('Bật một thời gian biểu để có lịch uống.'), findsOneWidget);
+      expect(find.text('Chưa có thời gian biểu nào đang chạy'), findsOneWidget);
+      expect(
+        tester.widget<ListTile>(find.widgetWithText(ListTile, 'Chưa có thời gian biểu nào đang chạy')).subtitle,
+        isNull,
+      );
       expect(find.text('Không có lịch uống hôm nay.'), findsOneWidget);
       expect(find.text('Chưa có lịch uống. Mở một sản phẩm để đặt lịch.'), findsNothing);
     });
 
-    testWidgets('thẻ lịch uống: chưa có thời gian biểu nào thì hàng trên mời lập giờ uống', (tester) async {
+    testWidgets('thẻ lịch uống: chưa có thời gian biểu nào thì hàng trên ghi chưa có thời gian biểu nào đang chạy', (
+      tester,
+    ) async {
       final f = _Fakes();
       f.schedules.setSets(const []);
       await openTab(tester, f);
-      expect(find.text('Thời gian biểu uống'), findsOneWidget);
-      expect(find.text('Chưa có lịch. Lập giờ uống cho cả ngày.'), findsOneWidget);
+      expect(find.text('Chưa có thời gian biểu nào đang chạy'), findsOneWidget);
+      expect(find.text('Chưa có lịch. Lập giờ uống cho cả ngày.'), findsNothing);
       expect(find.text('Chưa có lịch uống. Mở một sản phẩm để đặt lịch.'), findsOneWidget);
     });
   });

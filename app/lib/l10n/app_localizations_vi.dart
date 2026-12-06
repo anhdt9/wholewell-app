@@ -3295,14 +3295,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timetableTitle => 'Thời gian biểu uống';
 
   @override
-  String timetableCardPaused(int count) {
-    return '$count sản phẩm đang tạm dừng';
-  }
-
-  @override
-  String get timetableCardEmpty => 'Chưa có lịch. Lập giờ uống cho cả ngày.';
-
-  @override
   String get timetableEmpty => 'Chưa có lịch uống.';
 
   @override
@@ -3789,13 +3781,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get setNoneRunning => 'Chưa có thời gian biểu nào chạy';
-
-  @override
-  String get setRunningLabel => 'Thời gian biểu đang chạy';
-
-  @override
-  String get setNoneRunningHint => 'Bật một thời gian biểu để có lịch uống.';
+  String get setNoneRunning => 'Chưa có thời gian biểu nào đang chạy';
 
   @override
   String get todayDosesNoRunning => 'Không có lịch uống hôm nay.';
@@ -3805,5 +3791,5 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setPickNoneRunningHint =>
-      'Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.';
+      'Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.';
 }

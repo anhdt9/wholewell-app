@@ -5072,15 +5072,6 @@
   "@timetableTitle": {
     "description": "Tiêu đề màn, thẻ ở tab Bổ sung, nút ở Lần uống hôm nay."
   },
-  "timetableCardPaused": "{count} sản phẩm đang tạm dừng",
-  "@timetableCardPaused": {
-    "description": "Thẻ Thời gian biểu: số sản phẩm đang tạm dừng.",
-    "placeholders": {"count": {"type": "int"}}
-  },
-  "timetableCardEmpty": "Chưa có lịch. Lập giờ uống cho cả ngày.",
-  "@timetableCardEmpty": {
-    "description": "Thẻ Thời gian biểu khi chưa có lịch."
-  },
   "timetableEmpty": "Chưa có lịch uống.",
   "@timetableEmpty": {
     "description": "Màn trống: chưa có lịch."
@@ -5654,17 +5645,9 @@
     "description": "Thông báo nhỏ sau khi bật một thời gian biểu làm thời gian biểu đang chạy tắt đi.",
     "placeholders": {"name": {"type": "String"}, "other": {"type": "String"}}
   },
-  "setNoneRunning": "Chưa có thời gian biểu nào chạy",
+  "setNoneRunning": "Chưa có thời gian biểu nào đang chạy",
   "@setNoneRunning": {
-    "description": "Thẻ lịch uống ở tab Bổ sung: có thời gian biểu nhưng đang tắt hết."
-  },
-  "setRunningLabel": "Thời gian biểu đang chạy",
-  "@setRunningLabel": {
-    "description": "Thẻ lịch uống ở tab Bổ sung: dòng phụ dưới tên thời gian biểu đang chạy."
-  },
-  "setNoneRunningHint": "Bật một thời gian biểu để có lịch uống.",
-  "@setNoneRunningHint": {
-    "description": "Thẻ lịch uống ở tab Bổ sung: dòng phụ khi không thời gian biểu nào chạy."
+    "description": "Thẻ lịch uống ở tab Bổ sung (hàng trên, không dòng phụ) và Lần uống hôm nay trống: không thời gian biểu nào chạy."
   },
   "todayDosesNoRunning": "Không có lịch uống hôm nay.",
   "@todayDosesNoRunning": {
@@ -5674,7 +5657,7 @@
   "@setPickNew": {
     "description": "Đặt lịch khi không thời gian biểu nào chạy: lựa chọn tạo thời gian biểu mới."
   },
-  "setPickNoneRunningHint": "Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.",
+  "setPickNoneRunningHint": "Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.",
   "@setPickNoneRunningHint": {
     "description": "Đặt lịch khi không thời gian biểu nào chạy: lời giải thích dưới ô chọn."
   }

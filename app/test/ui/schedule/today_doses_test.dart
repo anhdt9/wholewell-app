@@ -334,7 +334,7 @@ void main() {
     final f = _Fakes();
     f.schedules.setSets(const [ScheduleSet(1, 'Bộ cũ', enabled: false)]);
     await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
-    expect(find.text('Chưa có thời gian biểu nào chạy'), findsOneWidget);
+    expect(find.text('Chưa có thời gian biểu nào đang chạy'), findsOneWidget);
     expect(find.text('Mở thời gian biểu'), findsOneWidget);
     expect(find.text('Chưa có lịch uống.'), findsNothing);
   });
