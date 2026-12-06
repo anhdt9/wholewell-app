@@ -5737,12 +5737,6 @@ abstract class AppLocalizations {
   /// **'Mở thời gian biểu'**
   String get timetableOpen;
 
-  /// Thẻ cảnh báo trên thời gian biểu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lịch hôm nay vượt giới hạn an toàn: {names}'**
-  String timetableUlCard(String names);
-
   /// Nhóm lịch hằng ngày.
   ///
   /// In vi, this message translates to:
@@ -6258,6 +6252,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tối'**
   String get displayThemeDark;
+
+  /// Thời gian biểu, Lần uống hôm nay: tiêu đề thẻ chi tiết lịch vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch hôm nay vượt giới hạn an toàn'**
+  String get scheduleUlTodayTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

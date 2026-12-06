@@ -16,6 +16,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../common/schedule_pause_sheets.dart' show resumeDayText;
+import '../../common/schedule_ul_card.dart';
 import '../../core/date_time_format.dart';
 import '../../core/text_measure.dart';
 import '../../labels.dart';
@@ -113,6 +114,12 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
             child: ListView(
               padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.lg),
               children: [
+                // Lịch hôm nay cộng lại vượt giới hạn an toàn: chi tiết ngay đầu nội dung (chủ dự án yêu cầu 06/12/2026).
+                if (vm.ulFlags.isNotEmpty)
+                  Gutter(
+                    bottom: AppSpacing.sm,
+                    child: ScheduleUlCard(flags: vm.ulFlags, pack: vm.pack, caution: vm.caution),
+                  ),
                 if (vm.anytimeSchedules.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.lg),

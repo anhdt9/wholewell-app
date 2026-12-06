@@ -309,16 +309,26 @@ class _ProductRow extends StatelessWidget {
               borderRadius: AppRadius.pillRadius,
             ),
           ),
-          if (s.forecast case final forecast?) ...[
+          // Dòng "Đủ đến hết …" và các nhãn chung một dòng; không đủ chỗ thì nhãn xuống dòng dưới (chủ dự án góp ý
+          // 06/12/2026).
+          if (s.forecast != null || tags.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              forecastShort(l10n, forecast, clock.now()),
-              style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (s.forecast case final forecast?)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
+                    child: Text(
+                      forecastShort(l10n, forecast, clock.now()),
+                      style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                    ),
+                  ),
+                ...tags,
+              ],
             ),
-          ],
-          if (tags.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: tags),
           ],
         ],
       ),

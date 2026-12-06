@@ -416,6 +416,77 @@ void main() {
     expect(find.textContaining('Đánh dấu cả'), findsNothing);
   });
 
+  testWidgets(
+    'màn: lịch hôm nay vượt giới hạn an toàn thì thẻ chi tiết nằm ngay đầu nội dung; không vượt thì không có',
+    (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 1600));
+      ProductIngredient zinc(double mg) => ProductIngredient(
+        id: 1,
+        productId: 4,
+        nutrientId: 'zinc',
+        freeName: null,
+        form: 'unknown',
+        amountPerServing: mg,
+        unit: 'mg',
+        labelAmount: mg,
+        labelUnit: 'mg',
+        isCompound: false,
+        origin: IngredientOrigin.manual,
+        confirmed: true,
+      );
+      TodayDosesViewModel vmWith(double mg) {
+        final f = _Fakes();
+        f.schedules.setDay(_today, (schedules: [_at(1, 4, 8 * 60)], occurrences: const []));
+        final vm = TodayDosesViewModel(
+          schedules: f.schedules,
+          supplements: FakeSupplementRepository((
+            products: [_summary(_zinc)],
+            ingredients: {
+              4: [zinc(mg)],
+            },
+          )),
+          settings: FakeSettingsRepository(
+            const SettingsData(
+              profile: Profile(
+                ageYears: 30,
+                sex: Sex.female,
+                heightCm: 160,
+                weightKg: 55,
+                activityLevel: ActivityLevel.active,
+              ),
+            ),
+          ),
+          journalDay: f.journalDay,
+          doses: f.doses,
+          pack: testPack,
+          now: () => _now,
+        );
+        addTearDown(vm.dispose);
+        return vm;
+      }
+
+      // Kẽm 60 mg một ngày, giới hạn 40 mg: thẻ có chất, lượng theo lịch, giới hạn và mức vượt, nằm trên giờ đầu tiên.
+      await pumpScreen(tester, TodayDosesScreen(viewModel: vmWith(60)));
+      expect(find.text('Lịch hôm nay vượt giới hạn an toàn'), findsOneWidget);
+      expect(find.textContaining('Kẽm theo lịch: 60'), findsOneWidget);
+      expect(find.textContaining('Giới hạn: 40'), findsOneWidget);
+      expect(find.textContaining('Vượt: 20'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Lịch hôm nay vượt giới hạn an toàn')).dy,
+        lessThan(tester.getTopLeft(find.text('08:00')).dy),
+      );
+      // Chạm thẻ mở bảng đầy đủ, chỉ để xem.
+      await tester.tap(find.text('Lịch hôm nay vượt giới hạn an toàn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lịch này vượt giới hạn an toàn'), findsOneWidget);
+      await tester.tap(find.text('Đóng'));
+      await tester.pumpAndSettle();
+
+      await pumpScreen(tester, TodayDosesScreen(viewModel: vmWith(10)));
+      expect(find.text('Lịch hôm nay vượt giới hạn an toàn'), findsNothing);
+    },
+  );
+
   test('sheet Đến giờ uống: lần chưa đánh dấu của hôm nay theo giờ và lịch; không có thì của hôm qua', () async {
     final f = _Fakes();
     f.schedules.setDay(_today, (

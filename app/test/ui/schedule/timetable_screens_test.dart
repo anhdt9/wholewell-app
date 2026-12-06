@@ -324,7 +324,12 @@ void main() {
         },
       );
       await _openTimetable(tester, f);
-      await tester.tap(find.textContaining('Lịch hôm nay vượt giới hạn an toàn: Vitamin D'));
+      // Chi tiết ngay trong thẻ: chất, lượng theo lịch, giới hạn và mức vượt (không phải mở bảng mới thấy).
+      expect(find.text('Lịch hôm nay vượt giới hạn an toàn'), findsOneWidget);
+      expect(find.textContaining('Vitamin D theo lịch:'), findsOneWidget);
+      expect(find.textContaining('Giới hạn:'), findsOneWidget);
+      expect(find.textContaining('Vượt:'), findsOneWidget);
+      await tester.tap(find.text('Lịch hôm nay vượt giới hạn an toàn'));
       await tester.pumpAndSettle();
       expect(find.text('Lịch này vượt giới hạn an toàn'), findsOneWidget);
       expect(find.text('Vẫn lưu'), findsNothing);

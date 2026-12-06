@@ -230,6 +230,50 @@ void main() {
     );
   }
 
+  testWidgets('thẻ sản phẩm: nhãn Sắp hết và HSD cùng dòng với dòng "Đủ đến hết" khi đủ chỗ, không đủ thì xuống dòng', (
+    tester,
+  ) async {
+    Future<(Rect, Rect)> rects(double width) async {
+      tester.view.physicalSize = Size(width, 1400);
+      tester.view.devicePixelRatio = 1;
+      final repo = FakeSupplementRepository((
+        products: [
+          const ProductSummary(
+            product: Product(4, 'Kẽm 15', CountUnit.tablet, 1),
+            validRemaining: 4,
+            expiredRemaining: 0,
+            nearestExpiryMonth: '2028-03',
+            estimatedDaysLeft: null,
+            isLowStock: true,
+            forecast: StockForecast(StockForecastKind.until, lastDay: '2026-12-10', daysAhead: 4),
+          ),
+        ],
+        ingredients: const {},
+      ));
+      final vm = SupplementsViewModel(
+        supplements: repo,
+        schedules: FakeScheduleRepository(),
+        settings: FakeSettingsRepository(SettingsData.empty),
+        pack: testPack,
+      );
+      addTearDown(vm.dispose);
+      await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm)));
+      return (tester.getRect(find.textContaining('Đủ')), tester.getRect(find.text('Sắp hết')));
+    }
+
+    addTearDown(tester.view.reset);
+    // Phông thử rộng gấp rưỡi chữ thật: dùng khung rộng để đủ chỗ cho dòng dự báo và hai nhãn.
+    final (forecast, tag) = await rects(900);
+    expect(tag.top, lessThan(forecast.bottom), reason: 'đủ chỗ: nhãn nằm cùng dòng với dòng dự báo');
+    expect(tag.left, greaterThan(forecast.right));
+    expect(find.text('HSD 03/2028'), findsOneWidget);
+
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final (forecast2, tag2) = await rects(360);
+    expect(tag2.top, greaterThanOrEqualTo(forecast2.bottom), reason: 'chữ 200%: không đủ chỗ thì nhãn xuống dòng dưới');
+  });
+
   test(
     'Tìm DSLD: dưới 2 ký tự thì xóa kết quả; chỉ giữ kết quả câu tìm mới nhất; thư viện chưa mở thì không tìm',
     () async {

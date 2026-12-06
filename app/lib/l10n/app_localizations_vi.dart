@@ -3317,11 +3317,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get timetableOpen => 'Mở thời gian biểu';
 
   @override
-  String timetableUlCard(String names) {
-    return 'Lịch hôm nay vượt giới hạn an toàn: $names';
-  }
-
-  @override
   String get timetableDaily => 'Mỗi ngày';
 
   @override
@@ -3638,4 +3633,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get displayThemeDark => 'Tối';
+
+  @override
+  String get scheduleUlTodayTitle => 'Lịch hôm nay vượt giới hạn an toàn';
 }

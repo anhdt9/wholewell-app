@@ -5098,11 +5098,6 @@
   "@timetableOpen": {
     "description": "Nút mở thời gian biểu."
   },
-  "timetableUlCard": "Lịch hôm nay vượt giới hạn an toàn: {names}",
-  "@timetableUlCard": {
-    "description": "Thẻ cảnh báo trên thời gian biểu.",
-    "placeholders": {"names": {"type": "String"}}
-  },
   "timetableDaily": "Mỗi ngày",
   "@timetableDaily": {
     "description": "Nhóm lịch hằng ngày."
@@ -5476,5 +5471,9 @@
   "displayThemeDark": "Tối",
   "@displayThemeDark": {
     "description": "Tôi → Hiển thị: giao diện tối."
+  },
+  "scheduleUlTodayTitle": "Lịch hôm nay vượt giới hạn an toàn",
+  "@scheduleUlTodayTitle": {
+    "description": "Thời gian biểu, Lần uống hôm nay: tiêu đề thẻ chi tiết lịch vượt giới hạn."
   }
 }
