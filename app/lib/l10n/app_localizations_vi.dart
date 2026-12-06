@@ -3658,4 +3658,142 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get supplementsSlotSettled => 'đã xong, có lần bỏ qua';
+
+  @override
+  String get setAdd => 'Thêm thời gian biểu';
+
+  @override
+  String get setNewTitle => 'Thời gian biểu mới';
+
+  @override
+  String get setNameLabel => 'Tên';
+
+  @override
+  String get setCopyLabel => 'Sao chép từ (tùy chọn)';
+
+  @override
+  String get setCopyNone => 'Không sao chép';
+
+  @override
+  String get setCopyHint => 'Giờ và lượng được chép từ hôm nay; sửa thoải mái sau đó.';
+
+  @override
+  String get setCreate => 'Tạo';
+
+  @override
+  String get setRenameTitle => 'Đổi tên thời gian biểu';
+
+  @override
+  String get setSave => 'Lưu';
+
+  @override
+  String get setNameEmpty => 'Nhập tên.';
+
+  @override
+  String get setNameTooLong => 'Tên tối đa 40 ký tự.';
+
+  @override
+  String get setNameTaken => 'Tên này đã có.';
+
+  @override
+  String setSummary(int hours, int products) {
+    return '$hours giờ · $products sản phẩm';
+  }
+
+  @override
+  String setSummaryOff(int hours, int products) {
+    return 'Đang tắt · $hours giờ · $products sản phẩm';
+  }
+
+  @override
+  String get setEmpty => 'Chưa có giờ nào. Thêm giờ uống cho thời gian biểu này.';
+
+  @override
+  String get setAddTime => 'Thêm giờ';
+
+  @override
+  String setToggleSemantics(String name) {
+    return 'Bật thời gian biểu $name';
+  }
+
+  @override
+  String get setMenuRename => 'Đổi tên';
+
+  @override
+  String get setMenuCopy => 'Sao chép';
+
+  @override
+  String get setMenuDelete => 'Xóa';
+
+  @override
+  String get setMenuTooltip => 'Tùy chọn thời gian biểu';
+
+  @override
+  String setDeleteTitle(String name) {
+    return 'Xóa thời gian biểu \"$name\"?';
+  }
+
+  @override
+  String get setDeleteBody => 'Các giờ của nó kết thúc từ hôm nay. Lần uống đã ghi vẫn giữ.';
+
+  @override
+  String get setDeleteAction => 'Xóa';
+
+  @override
+  String setDeleted(String name) {
+    return 'Đã xóa thời gian biểu \"$name\"';
+  }
+
+  @override
+  String get setUndo => 'Hoàn tác';
+
+  @override
+  String setEnabledOn(String name) {
+    return 'Đã bật thời gian biểu \"$name\"';
+  }
+
+  @override
+  String setEnabledOff(String name) {
+    return 'Đã tắt thời gian biểu \"$name\"';
+  }
+
+  @override
+  String setCreated(String name) {
+    return 'Đã tạo thời gian biểu \"$name\"';
+  }
+
+  @override
+  String get setPickLabel => 'Thời gian biểu';
+
+  @override
+  String get setNoneYet => 'Chưa có thời gian biểu. Lập giờ uống cho cả ngày.';
+
+  @override
+  String setNewReplaces(String name) {
+    return 'Thời gian biểu \"$name\" đang chạy sẽ tắt.';
+  }
+
+  @override
+  String setEnabledOnReplacing(String name, String other) {
+    return 'Đã bật \"$name\", tắt \"$other\"';
+  }
+
+  @override
+  String get setNoneRunning => 'Chưa có thời gian biểu nào chạy';
+
+  @override
+  String get setRunningLabel => 'Thời gian biểu đang chạy';
+
+  @override
+  String get setNoneRunningHint => 'Bật một thời gian biểu để có lịch uống.';
+
+  @override
+  String get todayDosesNoRunning => 'Không có lịch uống hôm nay.';
+
+  @override
+  String get setPickNew => 'Thời gian biểu mới';
+
+  @override
+  String get setPickNoneRunningHint =>
+      'Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.';
 }

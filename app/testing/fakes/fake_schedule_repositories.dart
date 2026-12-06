@@ -42,6 +42,100 @@ class FakeScheduleRepository implements ScheduleRepository {
   final _fromHandles = <String, List<FakeHandle<List<Schedule>>>>{};
   final _unmarked = <UnmarkedDose>[];
   final _unmarkedHandles = <FakeHandle<List<UnmarkedDose>>>[];
+  final _setsHandles = <FakeHandle<ScheduleSetsData>>[];
+
+  /// Các thời gian biểu và lịch bị tắt; mặc định có thời gian biểu đầu tiên đang bật như CSDL mới.
+  ScheduleSetsData _sets = (
+    sets: const [ScheduleSet(defaultScheduleSetId, defaultScheduleSetName)],
+    suspended: const [],
+  );
+  int _nextSetId = defaultScheduleSetId + 1;
+
+  /// Đặt các thời gian biểu và lịch bị tắt; báo mọi người nghe.
+  void setSets(List<ScheduleSet> sets, {List<Schedule> suspended = const []}) {
+    _sets = (sets: sets, suspended: suspended);
+    for (final h in [..._setsHandles]) {
+      h.onChange();
+    }
+  }
+
+  /// Dữ liệu trả cho [deleteSet] (Hoàn tác thử được).
+  ScheduleSetDeletion? lastDeletion;
+
+  @override
+  CacheHandle<ScheduleSetsData> watchSets(VoidCallback onChange) {
+    final h = FakeHandle<ScheduleSetsData>(() => _sets, onChange, _setsHandles.remove);
+    _setsHandles.add(h);
+    return h;
+  }
+
+  @override
+  Future<Result<int>> createSet(String name, {int? copyFrom, required String today}) async {
+    final id = _nextSetId;
+    final result = _write('createSet:$name${copyFrom == null ? '' : ':copy$copyFrom'}', id);
+    if (result is Ok<int>) {
+      _nextSetId++;
+      // Chỉ một thời gian biểu chạy: cái mới chạy, các cái khác tắt.
+      setSets([
+        for (final s in _sets.sets) ScheduleSet(s.id, s.name, enabled: false),
+        ScheduleSet(id, name.trim()),
+      ], suspended: _sets.suspended);
+    }
+    return result;
+  }
+
+  @override
+  Future<Result<void>> renameSet(int id, String name) async {
+    final result = _write<void>('renameSet:$id:$name', null);
+    if (result is Ok<void>) {
+      setSets([
+        for (final s in _sets.sets) s.id == id ? ScheduleSet(id, name.trim(), enabled: s.enabled) : s,
+      ], suspended: _sets.suspended);
+    }
+    return result;
+  }
+
+  @override
+  Future<Result<void>> setSetEnabled(int id, bool enabled, {required String today}) async {
+    final result = _write<void>('${enabled ? 'enableSet' : 'disableSet'}:$id', null);
+    if (result is Ok<void>) {
+      // Bật một cái thì các cái khác tắt (chỉ một thời gian biểu chạy).
+      setSets([
+        for (final s in _sets.sets)
+          s.id == id
+              ? ScheduleSet(id, s.name, enabled: enabled)
+              : (enabled ? ScheduleSet(s.id, s.name, enabled: false) : s),
+      ], suspended: _sets.suspended);
+    }
+    return result;
+  }
+
+  @override
+  Future<Result<ScheduleSetDeletion>> deleteSet(int id, {required String today}) async {
+    final wasEnabled = _sets.sets.firstWhere((s) => s.id == id).enabled;
+    final deletion = ScheduleSetDeletion(id, wasEnabled, const []);
+    final result = _write('deleteSet:$id', deletion);
+    if (result is Ok<ScheduleSetDeletion>) {
+      lastDeletion = deletion;
+      setSets([
+        for (final s in _sets.sets)
+          if (s.id != id) s,
+      ], suspended: _sets.suspended);
+    }
+    return result;
+  }
+
+  @override
+  Future<Result<void>> undoDeleteSet(ScheduleSetDeletion deletion) async {
+    final result = _write<void>('undoDeleteSet:${deletion.setId}', null);
+    if (result is Ok<void>) {
+      setSets([
+        ..._sets.sets,
+        ScheduleSet(deletion.setId, 'Đã khôi phục', enabled: deletion.wasEnabled),
+      ], suspended: _sets.suspended);
+    }
+    return result;
+  }
 
   /// Lỗi trả cho lần ghi kế tiếp.
   Exception? nextWriteError;
@@ -111,12 +205,14 @@ class FakeScheduleRepository implements ScheduleRepository {
     int weekdays = allWeekdays,
     bool anytime = false,
     bool remind = true,
+    int? setId,
   }) async => _write(
     'add:$productId:$timeOfDay:$servings:$validFrom'
     '${validTo == null ? '' : ':to$validTo'}'
     '${weekdays == allWeekdays ? '' : ':w$weekdays'}'
     '${anytime ? ':any' : ''}'
-    '${remind ? '' : ':quiet'}',
+    '${remind ? '' : ':quiet'}'
+    '${setId == null || setId == defaultScheduleSetId ? '' : ':set$setId'}',
     null,
   );
 

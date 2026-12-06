@@ -36,6 +36,7 @@ class TimeSlotViewModel extends ChangeNotifier {
     required SettingsRepository settings,
     required this.pack,
     this.originalTime,
+    this.setId,
   }) : _schedules = schedules,
        _safety = ScheduleSafetyUseCase(pack),
        today = dayKey(clock.now()) {
@@ -60,6 +61,9 @@ class TimeSlotViewModel extends ChangeNotifier {
 
   /// Giờ đang sửa (phút trong ngày); null khi thêm giờ mới.
   final int? originalTime;
+
+  /// Thời gian biểu của giờ này: chỉ lịch của nó nằm trong màn, lịch mới vào nó; null: không phân biệt (như trước).
+  final int? setId;
 
   final String today;
 
@@ -99,7 +103,7 @@ class TimeSlotViewModel extends ChangeNotifier {
   /// Dựng các dòng một lần khi dữ liệu đọc xong; giờ mặc định của giờ mới theo giờ trong ngày.
   void _read() {
     if (!_upcoming.loaded || !_catalog.loaded || !_settings.loaded) return;
-    final timetable = buildTimetable(_upcoming.value, today);
+    final timetable = _timetable;
     if (originalTime == null && !_timeChosen) {
       _timeOfDay = EditScheduleViewModel.defaultTimeOfDay(
         dayTimes,
@@ -183,11 +187,18 @@ class TimeSlotViewModel extends ChangeNotifier {
         ),
     ],
     timeOfDay: _timeOfDay,
-    all: _upcoming.value,
+    all: _scoped,
     today: today,
+    setId: setId,
   );
 
-  Timetable get _timetable => buildTimetable(_upcoming.value, today);
+  /// Lịch của thời gian biểu đang sửa (mọi lịch khi không chỉ định thời gian biểu).
+  List<Schedule> get _scoped => [
+    for (final s in _upcoming.value)
+      if (setId == null || s.setId == setId) s,
+  ];
+
+  Timetable get _timetable => buildTimetable(_scoped, today);
 
   /// Giờ đang chọn khác giờ lúc mở và đã có lịch: lưu thì gộp chung.
   bool get mergesIntoSlot => _timeOfDay != originalTime && _timetable.editableAt(_timeOfDay).isNotEmpty;

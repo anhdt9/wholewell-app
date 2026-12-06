@@ -42,6 +42,16 @@ Future<List<UnmarkedDose>> loadUnmarkedDoses(JournalRepository journal, String t
   return out;
 }
 
+/// Các thời gian biểu chưa xóa và các lịch bị tắt của chúng (đặc tả timetables).
+typedef ScheduleSetsData = ({List<ScheduleSet> sets, List<Schedule> suspended});
+
+const ScheduleSetsData emptyScheduleSets = (sets: [], suspended: []);
+
+Future<ScheduleSetsData> loadScheduleSets(JournalRepository journal, void _) async {
+  final (sets, suspended) = await (journal.scheduleSets(), journal.suspendedSchedules()).wait;
+  return (sets: sets, suspended: suspended);
+}
+
 /// Lịch có hiệu lực trong ngày và trạng thái các lần theo lịch của ngày đó.
 typedef ScheduleDay = ({List<Schedule> schedules, List<Occurrence> occurrences});
 
@@ -66,6 +76,23 @@ abstract interface class ScheduleRepository {
   /// Nghe các lần theo lịch trong [unmarkedDays] ngày trước [today] chưa đánh dấu ([loadUnmarkedDoses]).
   CacheHandle<List<UnmarkedDose>> watchUnmarked(String today, VoidCallback onChange);
 
+  /// Nghe các thời gian biểu và lịch bị tắt của chúng.
+  CacheHandle<ScheduleSetsData> watchSets(VoidCallback onChange);
+
+  /// Tạo thời gian biểu [name]; [copyFrom]: chép lịch từ một thời gian biểu. Trả mã mới. Tên trống, quá dài, hay trùng
+  /// thì trả lỗi (màn kiểm tên trước).
+  Future<Result<int>> createSet(String name, {int? copyFrom, required String today});
+
+  Future<Result<void>> renameSet(int id, String name);
+
+  /// Bật hoặc tắt thời gian biểu (tắt: lịch của nó kết thúc từ hôm nay, bật: lập lại).
+  Future<Result<void>> setSetEnabled(int id, bool enabled, {required String today});
+
+  /// Xóa thời gian biểu (lịch của nó kết thúc từ hôm nay); trả dữ liệu cho [undoDeleteSet].
+  Future<Result<ScheduleSetDeletion>> deleteSet(int id, {required String today});
+
+  Future<Result<void>> undoDeleteSet(ScheduleSetDeletion deletion);
+
   /// Thêm lịch uống có hiệu lực từ [validFrom] (đến trước [validTo] nếu có). [weekdays]: mặt nạ 7 thứ; [anytime]:
   /// không giờ cố định, [timeOfDay] là giờ nhắc khi [remind] (đặc tả planner, đợt 3).
   Future<Result<void>> addSchedule(
@@ -77,6 +104,7 @@ abstract interface class ScheduleRepository {
     int weekdays = allWeekdays,
     bool anytime = false,
     bool remind = true,
+    int? setId,
   });
 
   /// Lịch một lần: chỉ hiệu lực đúng ngày [day] (đặc tả planner, đợt 2). Trả mã lịch để Hoàn tác bằng [endSchedule].
@@ -129,12 +157,19 @@ class CachedScheduleRepository implements ScheduleRepository {
         reads: const {JournalTables.schedules, JournalTables.doseOccurrences, JournalTables.products},
         load: loadUnmarkedDoses,
         empty: const [],
+      ),
+      _setsCache = TableCache(
+        db: db,
+        reads: const {JournalTables.scheduleSets, JournalTables.schedules},
+        load: loadScheduleSets,
+        empty: emptyScheduleSets,
       );
 
   final JournalDbService _db;
   final TableCache<String, ScheduleDay> _cache;
   final TableCache<String, List<Schedule>> _fromCache;
   final TableCache<String, List<UnmarkedDose>> _unmarkedCache;
+  final TableCache<void, ScheduleSetsData> _setsCache;
 
   @override
   CacheHandle<ScheduleDay> watchDay(String day, VoidCallback onChange) => _cache.listen(day, onChange);
@@ -150,6 +185,28 @@ class CachedScheduleRepository implements ScheduleRepository {
       _unmarkedCache.listen(today, onChange);
 
   @override
+  CacheHandle<ScheduleSetsData> watchSets(VoidCallback onChange) => _setsCache.listen(null, onChange);
+
+  @override
+  Future<Result<int>> createSet(String name, {int? copyFrom, required String today}) =>
+      writeJournal(_db, (j) => j.createScheduleSet(name, copyFrom: copyFrom, today: today));
+
+  @override
+  Future<Result<void>> renameSet(int id, String name) => writeJournal(_db, (j) => j.renameScheduleSet(id, name));
+
+  @override
+  Future<Result<void>> setSetEnabled(int id, bool enabled, {required String today}) =>
+      writeJournal(_db, (j) => j.setScheduleSetEnabled(id, enabled, today: today));
+
+  @override
+  Future<Result<ScheduleSetDeletion>> deleteSet(int id, {required String today}) =>
+      writeJournal(_db, (j) => j.deleteScheduleSet(id, today: today));
+
+  @override
+  Future<Result<void>> undoDeleteSet(ScheduleSetDeletion deletion) =>
+      writeJournal(_db, (j) => j.undoDeleteScheduleSet(deletion));
+
+  @override
   Future<Result<void>> addSchedule(
     int productId,
     int timeOfDay,
@@ -159,6 +216,7 @@ class CachedScheduleRepository implements ScheduleRepository {
     int weekdays = allWeekdays,
     bool anytime = false,
     bool remind = true,
+    int? setId,
   }) => writeJournal(
     _db,
     (j) => j.addSchedule(
@@ -170,6 +228,7 @@ class CachedScheduleRepository implements ScheduleRepository {
       weekdays: weekdays,
       anytime: anytime,
       remind: remind,
+      setId: setId,
     ),
   );
 
@@ -228,6 +287,7 @@ class CachedScheduleRepository implements ScheduleRepository {
             :final weekdays,
             :final anytime,
             :final remind,
+            :final setId,
           ):
             await j.addSchedule(
               productId,
@@ -238,6 +298,7 @@ class CachedScheduleRepository implements ScheduleRepository {
               weekdays: weekdays,
               anytime: anytime,
               remind: remind,
+              setId: setId,
             );
             if (after(validFrom)) later++;
         }
@@ -259,5 +320,6 @@ class CachedScheduleRepository implements ScheduleRepository {
     await _cache.dispose();
     await _fromCache.dispose();
     await _unmarkedCache.dispose();
+    await _setsCache.dispose();
   }
 }

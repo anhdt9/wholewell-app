@@ -330,6 +330,15 @@ void main() {
     );
   });
 
+  testWidgets('màn: có thời gian biểu mà không cái nào chạy thì nói chưa có thời gian biểu nào chạy', (tester) async {
+    final f = _Fakes();
+    f.schedules.setSets(const [ScheduleSet(1, 'Bộ cũ', enabled: false)]);
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+    expect(find.text('Chưa có thời gian biểu nào chạy'), findsOneWidget);
+    expect(find.text('Mở thời gian biểu'), findsOneWidget);
+    expect(find.text('Chưa có lịch uống.'), findsNothing);
+  });
+
   testWidgets('màn: mọi lịch đang tạm dừng thì nói ngày uống lại', (tester) async {
     final f = _Fakes();
     final today = DateTime.parse(_today);

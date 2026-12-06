@@ -18,6 +18,7 @@ import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
 
 import '../../../testing/fakes/fake_dsld_repository.dart';
+import '../../../testing/fakes/fake_journal_day_repository.dart';
 import '../../../testing/fakes/fake_schedule_repositories.dart';
 import '../../../testing/fakes/fake_settings_repository.dart';
 import '../../helpers/pump_app.dart';
@@ -132,6 +133,7 @@ class _Fakes {
       supplements: supplements,
       schedules: schedules,
       settings: settingsRepo,
+      journalDay: FakeJournalDayRepository(),
       pack: testPack,
     );
     addTearDown(vm.dispose);
@@ -274,7 +276,8 @@ void main() {
     testWidgets('chưa có lịch: Thêm giờ, tích hai sản phẩm, Lưu một lần', (tester) async {
       final f = _Fakes();
       await _openTimetable(tester, f);
-      expect(find.text('Chưa có lịch uống.'), findsOneWidget);
+      // Thời gian biểu mặc định còn trống: lời mời và nút Thêm giờ nằm trong thẻ của nó.
+      expect(find.textContaining('Chưa có giờ nào'), findsOneWidget);
       await tester.tap(find.text('Thêm giờ'));
       await tester.pumpAndSettle();
       expect(find.text('Thêm giờ uống'), findsOneWidget);
@@ -535,8 +538,11 @@ void main() {
           ],
         ),
       );
-      expect(find.text('Thời gian biểu uống'), findsOneWidget);
-      // Các giờ hôm nay là thẻ nhỏ ở hàng trên (cả giờ chưa bắt đầu không có); hàng dưới nói số sản phẩm tạm dừng.
+      // Hàng trên là thời gian biểu đang chạy; hàng dưới Lần uống hôm nay.
+      expect(find.text('Thời gian biểu của tôi'), findsOneWidget);
+      expect(find.text('Thời gian biểu đang chạy'), findsOneWidget);
+      // Các giờ hôm nay là thẻ nhỏ ở hàng Lần uống hôm nay (cả giờ chưa bắt đầu không có); hàng trên nói số sản phẩm tạm
+      // dừng.
       expect(find.text('07:00'), findsOneWidget);
       expect(find.text('23:00'), findsOneWidget);
       expect(find.text('08:00'), findsNothing);
@@ -545,11 +551,41 @@ void main() {
 
     testWidgets('thẻ Thời gian biểu: cả lịch tạm dừng, chưa có lịch', (tester) async {
       await openTab(tester, _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]));
-      final card = find.widgetWithText(ListTile, 'Thời gian biểu uống');
+      final card = find.widgetWithText(ListTile, 'Thời gian biểu của tôi');
       expect(find.descendant(of: card, matching: find.textContaining('Tạm dừng, uống lại từ ')), findsOneWidget);
 
       await openTab(tester, _Fakes());
       expect(find.text('Chưa có lịch. Lập giờ uống cho cả ngày.'), findsOneWidget);
+    });
+
+    testWidgets('thẻ lịch uống: hàng trên ghi tên thời gian biểu đang chạy', (tester) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420)]);
+      f.schedules.setSets(const [ScheduleSet(1, 'Bộ cũ', enabled: false), ScheduleSet(2, 'Bộ vi chất mới')]);
+      await openTab(tester, f);
+      expect(find.text('Bộ vi chất mới'), findsOneWidget);
+      expect(find.text('Thời gian biểu đang chạy'), findsOneWidget);
+      expect(find.text('Bộ cũ'), findsNothing, reason: 'chỉ ghi cái đang chạy');
+    });
+
+    testWidgets('thẻ lịch uống: tắt hết thì ghi chưa có thời gian biểu nào chạy và không còn lịch hôm nay', (
+      tester,
+    ) async {
+      final f = _Fakes();
+      f.schedules.setSets(const [ScheduleSet(1, 'Bộ cũ', enabled: false)]);
+      await openTab(tester, f);
+      expect(find.text('Chưa có thời gian biểu nào chạy'), findsOneWidget);
+      expect(find.text('Bật một thời gian biểu để có lịch uống.'), findsOneWidget);
+      expect(find.text('Không có lịch uống hôm nay.'), findsOneWidget);
+      expect(find.text('Chưa có lịch uống. Mở một sản phẩm để đặt lịch.'), findsNothing);
+    });
+
+    testWidgets('thẻ lịch uống: chưa có thời gian biểu nào thì hàng trên mời lập giờ uống', (tester) async {
+      final f = _Fakes();
+      f.schedules.setSets(const []);
+      await openTab(tester, f);
+      expect(find.text('Thời gian biểu uống'), findsOneWidget);
+      expect(find.text('Chưa có lịch. Lập giờ uống cho cả ngày.'), findsOneWidget);
+      expect(find.text('Chưa có lịch uống. Mở một sản phẩm để đặt lịch.'), findsOneWidget);
     });
   });
 

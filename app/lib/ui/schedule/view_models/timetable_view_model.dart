@@ -2,6 +2,7 @@
 /// giới hạn và lưu ý theo lịch hôm nay; tạo ViewModel cho màn một giờ và các bảng tạm dừng.
 library;
 
+import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
@@ -21,6 +22,12 @@ export '../../../domain/timetable.dart';
 export '../../common/view_models/schedule_pause_view_model.dart';
 export 'time_slot_view_model.dart';
 
+/// Vấn đề của tên thời gian biểu ([TimetableViewModel.checkSetName]).
+enum SetNameProblem { empty, tooLong, taken }
+
+/// Số ký tự tối đa của tên thời gian biểu.
+const maxSetNameLength = 40;
+
 class TimetableViewModel extends ChangeNotifier {
   TimetableViewModel({
     required ScheduleRepository schedules,
@@ -33,7 +40,13 @@ class TimetableViewModel extends ChangeNotifier {
        _safety = ScheduleSafetyUseCase(pack) {
     _catalog = supplements.watchCatalog(notifyListeners);
     _settings = settings.watch(notifyListeners);
+    _sets = schedules.watchSets(notifyListeners);
     _bindDay(dayKey(clock.now()));
+    createSet = Command1((a) => _schedulesRepo.createSet(a.name, copyFrom: a.copyFrom, today: today));
+    renameSet = Command1((a) => _schedulesRepo.renameSet(a.id, a.name));
+    toggleSet = Command1((a) => _schedulesRepo.setSetEnabled(a.id, a.enabled, today: today));
+    deleteSet = Command1((id) => _schedulesRepo.deleteSet(id, today: today));
+    undoDeleteSet = Command1(_schedulesRepo.undoDeleteSet);
   }
 
   final ScheduleRepository _schedulesRepo;
@@ -49,7 +62,21 @@ class TimetableViewModel extends ChangeNotifier {
   late CacheHandle<ScheduleDay> _day;
   late final CacheHandle<SupplementCatalog> _catalog;
   late final CacheHandle<SettingsData> _settings;
+  late final CacheHandle<ScheduleSetsData> _sets;
   bool _disposed = false;
+
+  /// Tạo thời gian biểu `name`; `copyFrom`: chép lịch từ một thời gian biểu. Cái mới chạy, cái đang chạy tắt. Trả mã mới.
+  late final Command1<int, ({String name, int? copyFrom})> createSet;
+
+  late final Command1<void, ({int id, String name})> renameSet;
+
+  /// Bật hoặc tắt một thời gian biểu (bật một cái thì cái đang chạy tắt).
+  late final Command1<void, ({int id, bool enabled})> toggleSet;
+
+  /// Xóa một thời gian biểu; trả dữ liệu để Hoàn tác.
+  late final Command1<ScheduleSetDeletion, int> deleteSet;
+
+  late final Command1<void, ScheduleSetDeletion> undoDeleteSet;
 
   void _bindDay(String day) {
     today = day;
@@ -69,8 +96,8 @@ class TimetableViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get loaded => _upcoming.loaded && _catalog.loaded && _settings.loaded;
-  bool get failed => _upcoming.error != null || _catalog.error != null;
+  bool get loaded => _upcoming.loaded && _catalog.loaded && _settings.loaded && _sets.loaded;
+  bool get failed => _upcoming.error != null || _catalog.error != null || _sets.error != null;
 
   /// Đọc lại sau khi lỗi.
   Future<void> retry() async {
@@ -123,13 +150,49 @@ class TimetableViewModel extends ChangeNotifier {
     );
   }
 
-  /// Màn Thêm giờ (hoặc Sửa giờ [timeOfDay]). Bên gọi hủy ViewModel khi màn đóng.
-  TimeSlotViewModel createSlot([int? timeOfDay]) => TimeSlotViewModel(
+  /// Các thời gian biểu theo thứ tự, mỗi cái kèm bản dựng giờ của nó (đặc tả timetables).
+  List<ScheduleSetSection> get sections => buildScheduleSetSections(
+    sets: _sets.value.sets,
+    upcoming: _upcoming.value,
+    suspended: _sets.value.suspended,
+    today: today,
+  );
+
+  /// Thời gian biểu đang chạy: tại một thời điểm chỉ một cái chạy, hoặc không cái nào (null).
+  ScheduleSet? get runningSet {
+    for (final s in _sets.value.sets) {
+      if (s.enabled) return s;
+    }
+    return null;
+  }
+
+  /// Tên đã cắt khoảng trắng có dùng được không ([exceptId]: chính thời gian biểu đang đổi tên); null là dùng được.
+  SetNameProblem? checkSetName(String raw, {int? exceptId}) {
+    final name = raw.trim();
+    if (name.isEmpty) return SetNameProblem.empty;
+    if (name.runes.length > maxSetNameLength) return SetNameProblem.tooLong;
+    for (final s in _sets.value.sets) {
+      if (s.id != exceptId && s.name.toLowerCase() == name.toLowerCase()) return SetNameProblem.taken;
+    }
+    return null;
+  }
+
+  /// Tên của thời gian biểu [id] ('' khi không còn).
+  String setName(int id) {
+    for (final s in _sets.value.sets) {
+      if (s.id == id) return s.name;
+    }
+    return '';
+  }
+
+  /// Màn Thêm giờ (hoặc Sửa giờ [timeOfDay]) của thời gian biểu [setId]. Bên gọi hủy ViewModel khi màn đóng.
+  TimeSlotViewModel createSlot([int? timeOfDay, int? setId]) => TimeSlotViewModel(
     schedules: _schedulesRepo,
     supplements: _supplementsRepo,
     settings: _settingsRepo,
     pack: pack,
     originalTime: timeOfDay,
+    setId: setId,
   );
 
   /// Bảng tạm dừng. Bên gọi hủy ViewModel khi bảng đóng.
@@ -147,6 +210,12 @@ class TimetableViewModel extends ChangeNotifier {
     _day.cancel();
     _catalog.cancel();
     _settings.cancel();
+    _sets.cancel();
+    createSet.dispose();
+    renameSet.dispose();
+    toggleSet.dispose();
+    deleteSet.dispose();
+    undoDeleteSet.dispose();
     super.dispose();
   }
 }

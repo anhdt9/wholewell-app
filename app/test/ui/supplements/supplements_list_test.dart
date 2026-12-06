@@ -13,6 +13,7 @@ import 'package:wholewell/ui/supplements/widgets/dsld_search_results.dart';
 import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
 
 import '../../../testing/fakes/fake_dsld_repository.dart';
+import '../../../testing/fakes/fake_journal_day_repository.dart';
 import '../../../testing/fakes/fake_schedule_repositories.dart';
 import '../../../testing/fakes/fake_settings_repository.dart';
 import '../../helpers/pump_app.dart';
@@ -63,6 +64,7 @@ void main() {
         supplements: FakeSupplementRepository((products: [_summary(_zinc), _summary(_vitC)], ingredients: const {})),
         schedules: schedules,
         settings: FakeSettingsRepository(SettingsData.empty),
+        journalDay: FakeJournalDayRepository(),
         pack: testPack,
       );
       addTearDown(vm.dispose);
@@ -107,6 +109,7 @@ void main() {
           },
         )),
         schedules: schedules,
+        journalDay: FakeJournalDayRepository(),
         settings: FakeSettingsRepository(
           const SettingsData(
             profile: Profile(
@@ -138,6 +141,7 @@ void main() {
       supplements: repo,
       schedules: FakeScheduleRepository(),
       settings: FakeSettingsRepository(SettingsData.empty),
+      journalDay: FakeJournalDayRepository(),
       pack: testPack,
     );
     addTearDown(vm.dispose);
@@ -154,6 +158,7 @@ void main() {
       supplements: FakeSupplementRepository(),
       schedules: FakeScheduleRepository(),
       settings: FakeSettingsRepository(SettingsData.empty),
+      journalDay: FakeJournalDayRepository(),
       pack: testPack,
     );
     addTearDown(empty.dispose);
@@ -189,6 +194,7 @@ void main() {
         supplements: FakeSupplementRepository((products: [_summary(_zinc)], ingredients: const {})),
         schedules: schedules,
         settings: FakeSettingsRepository(SettingsData.empty),
+        journalDay: FakeJournalDayRepository(),
         pack: testPack,
       );
       addTearDown(vm.dispose);
@@ -243,6 +249,7 @@ void main() {
               },
             )),
             schedules: schedules,
+            journalDay: FakeJournalDayRepository(),
             settings: FakeSettingsRepository(
               const SettingsData(
                 profile: Profile(
@@ -300,6 +307,7 @@ void main() {
         supplements: repo,
         schedules: FakeScheduleRepository(),
         settings: FakeSettingsRepository(SettingsData.empty),
+        journalDay: FakeJournalDayRepository(),
         pack: testPack,
       );
       addTearDown(vm.dispose);

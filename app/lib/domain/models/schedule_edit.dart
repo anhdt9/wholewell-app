@@ -41,9 +41,10 @@ final class StartSchedule extends ScheduleEdit {
     this.weekdays = allWeekdays,
     this.anytime = false,
     this.remind = true,
+    this.setId,
   });
 
-  /// Lịch mới giống [s] (cùng kiểu lặp và ngày kết thúc) nhưng bắt đầu từ [validFrom].
+  /// Lịch mới giống [s] (cùng kiểu lặp, ngày kết thúc và thời gian biểu) nhưng bắt đầu từ [validFrom].
   StartSchedule.like(Schedule s, {required this.validFrom})
     : productId = s.productId,
       timeOfDay = s.timeOfDay,
@@ -51,7 +52,8 @@ final class StartSchedule extends ScheduleEdit {
       validTo = s.validTo,
       weekdays = s.weekdays,
       anytime = s.anytime,
-      remind = s.remind;
+      remind = s.remind,
+      setId = s.setId;
 
   final int productId;
   final int timeOfDay;
@@ -62,11 +64,15 @@ final class StartSchedule extends ScheduleEdit {
   final bool anytime;
   final bool remind;
 
+  /// Thời gian biểu chứa lịch mới; null thì theo mặc định của CSDL (thời gian biểu đang bật đầu tiên).
+  final int? setId;
+
   @override
   String toString() =>
       'start:$productId:$timeOfDay:$servings:$validFrom'
       '${validTo == null ? '' : ':to$validTo'}'
       '${weekdays == allWeekdays ? '' : ':w$weekdays'}'
       '${anytime ? ':any' : ''}'
-      '${remind ? '' : ':quiet'}';
+      '${remind ? '' : ':quiet'}'
+      '${setId == null || setId == defaultScheduleSetId ? '' : ':set$setId'}';
 }

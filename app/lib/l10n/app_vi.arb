@@ -5501,5 +5501,171 @@
   "supplementsSlotSettled": "đã xong, có lần bỏ qua",
   "@supplementsSlotSettled": {
     "description": "Tab Bổ sung: trạng thái giờ đã đánh dấu hết nhưng có lần bỏ qua."
+  },
+  "setAdd": "Thêm thời gian biểu",
+  "@setAdd": {
+    "description": "Thời gian biểu uống: nút nổi thêm thời gian biểu."
+  },
+  "setNewTitle": "Thời gian biểu mới",
+  "@setNewTitle": {
+    "description": "Hộp thoại tạo thời gian biểu: tiêu đề."
+  },
+  "setNameLabel": "Tên",
+  "@setNameLabel": {
+    "description": "Hộp thoại thời gian biểu: nhãn ô tên."
+  },
+  "setCopyLabel": "Sao chép từ (tùy chọn)",
+  "@setCopyLabel": {
+    "description": "Hộp thoại tạo thời gian biểu: nhãn ô chọn thời gian biểu để chép."
+  },
+  "setCopyNone": "Không sao chép",
+  "@setCopyNone": {
+    "description": "Hộp thoại tạo thời gian biểu: lựa chọn mặc định, không chép."
+  },
+  "setCopyHint": "Giờ và lượng được chép từ hôm nay; sửa thoải mái sau đó.",
+  "@setCopyHint": {
+    "description": "Hộp thoại tạo thời gian biểu: lời giải thích khi chọn chép."
+  },
+  "setCreate": "Tạo",
+  "@setCreate": {
+    "description": "Hộp thoại tạo thời gian biểu: nút tạo."
+  },
+  "setRenameTitle": "Đổi tên thời gian biểu",
+  "@setRenameTitle": {
+    "description": "Hộp thoại đổi tên thời gian biểu: tiêu đề."
+  },
+  "setSave": "Lưu",
+  "@setSave": {
+    "description": "Hộp thoại đổi tên thời gian biểu: nút lưu."
+  },
+  "setNameEmpty": "Nhập tên.",
+  "@setNameEmpty": {
+    "description": "Lỗi dưới ô tên thời gian biểu: để trống."
+  },
+  "setNameTooLong": "Tên tối đa 40 ký tự.",
+  "@setNameTooLong": {
+    "description": "Lỗi dưới ô tên thời gian biểu: quá dài."
+  },
+  "setNameTaken": "Tên này đã có.",
+  "@setNameTaken": {
+    "description": "Lỗi dưới ô tên thời gian biểu: trùng."
+  },
+  "setSummary": "{hours} giờ · {products} sản phẩm",
+  "@setSummary": {
+    "description": "Thời gian biểu đang bật: dòng phụ đếm giờ và sản phẩm.",
+    "placeholders": {"hours": {"type": "int"}, "products": {"type": "int"}}
+  },
+  "setSummaryOff": "Đang tắt · {hours} giờ · {products} sản phẩm",
+  "@setSummaryOff": {
+    "description": "Thời gian biểu đang tắt: dòng phụ.",
+    "placeholders": {"hours": {"type": "int"}, "products": {"type": "int"}}
+  },
+  "setEmpty": "Chưa có giờ nào. Thêm giờ uống cho thời gian biểu này.",
+  "@setEmpty": {
+    "description": "Thời gian biểu đang bật mà chưa có giờ."
+  },
+  "setAddTime": "Thêm giờ",
+  "@setAddTime": {
+    "description": "Nút thêm giờ trong thẻ thời gian biểu."
+  },
+  "setToggleSemantics": "Bật thời gian biểu {name}",
+  "@setToggleSemantics": {
+    "description": "Công tắc bật tắt thời gian biểu: tên đọc.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "setMenuRename": "Đổi tên",
+  "@setMenuRename": {
+    "description": "Menu thời gian biểu: đổi tên."
+  },
+  "setMenuCopy": "Sao chép",
+  "@setMenuCopy": {
+    "description": "Menu thời gian biểu: sao chép thành thời gian biểu mới."
+  },
+  "setMenuDelete": "Xóa",
+  "@setMenuDelete": {
+    "description": "Menu thời gian biểu: xóa."
+  },
+  "setMenuTooltip": "Tùy chọn thời gian biểu",
+  "@setMenuTooltip": {
+    "description": "Nút ba chấm của thời gian biểu: gợi ý."
+  },
+  "setDeleteTitle": "Xóa thời gian biểu \"{name}\"?",
+  "@setDeleteTitle": {
+    "description": "Hỏi xác nhận xóa thời gian biểu.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "setDeleteBody": "Các giờ của nó kết thúc từ hôm nay. Lần uống đã ghi vẫn giữ.",
+  "@setDeleteBody": {
+    "description": "Xác nhận xóa thời gian biểu: nội dung."
+  },
+  "setDeleteAction": "Xóa",
+  "@setDeleteAction": {
+    "description": "Xác nhận xóa thời gian biểu: nút xóa."
+  },
+  "setDeleted": "Đã xóa thời gian biểu \"{name}\"",
+  "@setDeleted": {
+    "description": "Thông báo nhỏ sau khi xóa thời gian biểu.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "setUndo": "Hoàn tác",
+  "@setUndo": {
+    "description": "Thông báo nhỏ sau khi xóa thời gian biểu: nút hoàn tác."
+  },
+  "setEnabledOn": "Đã bật thời gian biểu \"{name}\"",
+  "@setEnabledOn": {
+    "description": "Thông báo nhỏ sau khi bật thời gian biểu.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "setEnabledOff": "Đã tắt thời gian biểu \"{name}\"",
+  "@setEnabledOff": {
+    "description": "Thông báo nhỏ sau khi tắt thời gian biểu.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "setCreated": "Đã tạo thời gian biểu \"{name}\"",
+  "@setCreated": {
+    "description": "Thông báo nhỏ sau khi tạo thời gian biểu.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "setPickLabel": "Thời gian biểu",
+  "@setPickLabel": {
+    "description": "Màn Đặt lịch: nhãn ô chọn thời gian biểu."
+  },
+  "setNoneYet": "Chưa có thời gian biểu. Lập giờ uống cho cả ngày.",
+  "@setNoneYet": {
+    "description": "Màn Thời gian biểu uống khi chưa có thời gian biểu nào."
+  },
+  "setNewReplaces": "Thời gian biểu \"{name}\" đang chạy sẽ tắt.",
+  "@setNewReplaces": {
+    "description": "Hộp thoại tạo thời gian biểu: báo thời gian biểu đang chạy sẽ tắt vì chỉ một cái chạy một lúc.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "setEnabledOnReplacing": "Đã bật \"{name}\", tắt \"{other}\"",
+  "@setEnabledOnReplacing": {
+    "description": "Thông báo nhỏ sau khi bật một thời gian biểu làm thời gian biểu đang chạy tắt đi.",
+    "placeholders": {"name": {"type": "String"}, "other": {"type": "String"}}
+  },
+  "setNoneRunning": "Chưa có thời gian biểu nào chạy",
+  "@setNoneRunning": {
+    "description": "Thẻ lịch uống ở tab Bổ sung: có thời gian biểu nhưng đang tắt hết."
+  },
+  "setRunningLabel": "Thời gian biểu đang chạy",
+  "@setRunningLabel": {
+    "description": "Thẻ lịch uống ở tab Bổ sung: dòng phụ dưới tên thời gian biểu đang chạy."
+  },
+  "setNoneRunningHint": "Bật một thời gian biểu để có lịch uống.",
+  "@setNoneRunningHint": {
+    "description": "Thẻ lịch uống ở tab Bổ sung: dòng phụ khi không thời gian biểu nào chạy."
+  },
+  "todayDosesNoRunning": "Không có lịch uống hôm nay.",
+  "@todayDosesNoRunning": {
+    "description": "Thẻ lịch uống ở tab Bổ sung: phần Lần uống hôm nay khi không thời gian biểu nào chạy."
+  },
+  "setPickNew": "Thời gian biểu mới",
+  "@setPickNew": {
+    "description": "Đặt lịch khi không thời gian biểu nào chạy: lựa chọn tạo thời gian biểu mới."
+  },
+  "setPickNoneRunningHint": "Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.",
+  "@setPickNoneRunningHint": {
+    "description": "Đặt lịch khi không thời gian biểu nào chạy: lời giải thích dưới ô chọn."
   }
 }

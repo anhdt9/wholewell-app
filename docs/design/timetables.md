@@ -1,6 +1,6 @@
 # Thiết kế UX: Nhiều thời gian biểu uống
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/timetables.md](../specs/timetables.md)
 
 ## Luồng người dùng
@@ -12,7 +12,7 @@ flowchart LR
   C -- Tạo --> B
   B -- chạm một giờ --> D[Sửa giờ, như hiện nay]
   B -- ＋ Thêm giờ trong thẻ --> E[Thêm giờ uống, như hiện nay]
-  B -- công tắc --> F[Tắt hoặc Bật]
+  B -- công tắc --> F[Tắt, hoặc Bật và cái đang chạy tắt]
   B -- ⋮ Xóa --> G[Hỏi xác nhận] --> H[Thông báo nhỏ + Hoàn tác]
   I[Chi tiết sản phẩm: Đặt lịch] -- chọn thời gian biểu --> B
 ```
@@ -35,7 +35,7 @@ flowchart LR
 ┌────────────────────────────────────┐
 │ ←  Thời gian biểu uống             │
 ├────────────────────────────────────┤
-│ ┌ Bộ vi chất mới       [ ─● ]  ⋮ ┐ │ tên, công tắc bật, menu
+│ ┌ Bộ vi chất mới       [ ─● ]  ⋮ ┐ │ đang chạy (đứng đầu): tên, công tắc, menu
 │ │ 3 giờ · 5 sản phẩm              │ │ dòng phụ
 │ │ ───────────────────────────────│ │
 │ │ 08:00                         ✎ │ │ chạm một giờ: Sửa giờ
@@ -54,11 +54,11 @@ flowchart LR
 └────────────────────────────────────┘
 ```
 
-- Mỗi thời gian biểu là một thẻ viền. Đầu thẻ: tên, công tắc bật/tắt, menu ⋮ (Đổi tên, Sao chép, Xóa; "Xóa" màu lỗi, có biểu tượng).
-- Thẻ đang bật liệt kê các giờ như màn hiện nay; cuối thẻ là nút "Thêm giờ" (tonal, có biểu tượng). Chạm một giờ mở "Sửa giờ", cuối dòng là bút chì ✎ thay mũi tên (mở biểu mẫu, không mở màn khác).
-- Thẻ đang tắt thu gọn, chữ mờ, dòng phụ "Đang tắt · {n} giờ · {m} sản phẩm"; chạm công tắc để bật. Menu ⋮ vẫn có Đổi tên và Xóa.
-- Nút nổi "Thêm thời gian biểu" thay nút "Thêm giờ" cũ (nút này vào trong từng thẻ). Chỉ có một thời gian biểu thì màn gần như như hiện nay, thêm một dòng tên ở đầu thẻ.
-- Các phần "Chỉ hôm nay", "Theo thứ", "Trong ngày", "Tạm dừng" hiện nay nằm trong thẻ của thời gian biểu chứa chúng.
+- **Khi làm (06/12/2026):** mỗi thời gian biểu là một mục gồm **dòng đầu** (tên, dòng phụ "{n} giờ · {m} sản phẩm", công tắc bật tắt, menu ⋮ với Đổi tên, Sao chép, Xóa; "Xóa" màu lỗi), rồi **các nhóm giờ như màn hiện nay** (Mỗi ngày, Theo thứ, Trong ngày, Chỉ hôm nay) chỉ gồm lịch của nó, rồi nút **"Thêm giờ"** (tonal, có biểu tượng) của riêng nó. Các mục cách nhau bằng đường kẻ. Chạm một giờ mở "Sửa giờ" của đúng thời gian biểu đó.
+- **Chỉ một thời gian biểu chạy** (đổi 06/12/2026): thời gian biểu đang chạy đứng đầu; các cái còn lại đang tắt. Bật một cái thì cái đang chạy tắt, thông báo nhỏ "Đã bật "{tên}", tắt "{tên cũ}"".
+- Thời gian biểu đang tắt chỉ còn dòng đầu: dòng phụ "Đang tắt · {n} giờ · {m} sản phẩm" (đếm từ lịch bị tắt), không có các giờ và nút Thêm giờ; bật lại bằng công tắc.
+- Nút nổi **"Thêm thời gian biểu"** mở hộp thoại tên (tùy chọn "Sao chép từ"); menu ⋮ → Sao chép mở cùng hộp thoại, chọn sẵn thời gian biểu nguồn. Thời gian biểu trống ghi "Chưa có giờ nào…" cùng nút Thêm giờ. Chưa có thời gian biểu nào: màn trống mời "Thêm thời gian biểu".
+- "Đang tạm dừng", nút "Tạm dừng…" và các lưu ý theo lịch hôm nay vẫn ở cuối màn, chung cho mọi thời gian biểu (tạm dừng theo sản phẩm, lịch uống lại giữ nguyên thời gian biểu của nó).
 
 ### Hộp thoại "Thời gian biểu mới"
 
@@ -74,8 +74,12 @@ flowchart LR
 │ └───────────────────────────┘│
 │ Giờ và lượng được chép từ hôm│
 │ nay; sửa thoải mái sau đó.   │
+│ Thời gian biểu "Bộ cũ" đang  │
+│ chạy sẽ tắt.                 │
 └──────────────────────────────┘
 ```
+
+- Dòng cuối chỉ hiện khi đang có thời gian biểu chạy (tạo cái mới thì cái đang chạy tắt).
 
 - "Tạo" luôn bấm được; thiếu tên hoặc trùng tên thì lỗi dưới ô. Tạo xong ở lại màn Thời gian biểu, thẻ mới ở đầu danh sách.
 
@@ -95,13 +99,35 @@ flowchart LR
 
 ### Đặt lịch (Chi tiết sản phẩm)
 
-- Khi có từ hai thời gian biểu đang bật: thêm ô thả "Thời gian biểu" (mặc định cái dùng gần nhất) trên cùng biểu mẫu. Chỉ một thì không hiện ô.
+- Lịch mới luôn vào thời gian biểu đang chạy; không hiện ô chọn.
+- Không cái nào chạy mà có thời gian biểu: ô thả "Thời gian biểu" trên cùng biểu mẫu với lựa chọn "Thời gian biểu mới" (mặc định) và từng thời gian biểu có sẵn, kèm dòng "Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới." Chọn một cái có sẵn thì nó chạy lại rồi lịch mới vào đó.
+- Chưa có thời gian biểu nào: không hỏi, tự tạo "Thời gian biểu của tôi".
+
+### Thẻ lịch uống (tab Bổ sung)
+
+```
+Đang chạy                              Tắt hết
+┌───────────────────────────────┐      ┌───────────────────────────────┐
+│ ▤ Bộ vi chất mới            > │      │ ▤ Chưa có thời gian biểu nào  │
+│   Thời gian biểu đang chạy    │      │   chạy                      > │
+│   2 sản phẩm đang tạm dừng    │      │   Bật một thời gian biểu để có│
+│ ───────────────────────────── │      │   lịch uống.                  │
+│ ⏲ Lần uống hôm nay          > │      │ ───────────────────────────── │
+│   Đã uống 11/13 lần           │      │ ⏲ Lần uống hôm nay          > │
+│   ⚠ Lịch vượt giới hạn: …     │      │   Không có lịch uống hôm nay. │
+│   [05:25] [05:38] [08:00] …   │      └───────────────────────────────┘
+└───────────────────────────────┘
+```
+
+- **Hàng trên** (chạm mở màn Thời gian biểu uống): tên thời gian biểu đang chạy, dòng phụ "Thời gian biểu đang chạy" (và dòng tạm dừng theo sản phẩm nếu có). Không cái nào chạy: "Chưa có thời gian biểu nào chạy". Chưa có thời gian biểu nào: tiêu đề "Thời gian biểu uống", dòng phụ "Chưa có lịch. Lập giờ uống cho cả ngày.".
+- **Hàng dưới** (chạm mở Lần uống hôm nay): như trước. Khi tắt hết thì toàn bộ lịch hôm nay biến (kể cả giờ đã đánh dấu; lần đã ghi vẫn ở Nhật ký): "Không có lịch uống hôm nay.".
+- Dòng "Lịch vượt giới hạn" cộng các lần bổ sung đã ghi hôm nay (mọi thời gian biểu) với phần chưa uống của lịch đang chạy.
 
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Thời gian biểu uống | Chưa có thời gian biểu nào: "Chưa có thời gian biểu. Lập giờ uống cho cả ngày." + nút "Thêm thời gian biểu" | Công tắc và nút có vòng quay nhỏ khi đang ghi | "Chưa lưu được. Thử lại" thông báo nhỏ, công tắc giữ trạng thái cũ | Hai thời gian biểu bật cùng sản phẩm và giờ: một dòng nhẹ trong thẻ "Trùng với {tên}" |
+| Thời gian biểu uống | Chưa có thời gian biểu nào: "Chưa có thời gian biểu. Lập giờ uống cho cả ngày." + nút "Thêm thời gian biểu" | Công tắc và nút có vòng quay nhỏ khi đang ghi | "Chưa lưu được. Thử lại" thông báo nhỏ, công tắc giữ trạng thái cũ | Tạo mới khi có cái đang chạy: dòng "Thời gian biểu "{tên}" đang chạy sẽ tắt." |
 | Thời gian biểu mới | Tên trống | Nút Tạo có vòng quay | Lỗi dưới ô: "Nhập tên", "Tên này đã có" | — |
 
 ## Nội dung chữ
@@ -118,7 +144,10 @@ flowchart LR
 | Xác nhận xóa | Xóa thời gian biểu "{tên}"? Các giờ của nó kết thúc từ hôm nay. Lần uống đã ghi vẫn giữ. |
 | Thông báo nhỏ | Đã xóa thời gian biểu "{tên}" · Hoàn tác |
 | Lỗi tên | Nhập tên. · Tên này đã có. |
-| Cảnh báo trùng | Trùng sản phẩm và giờ với "{tên}": lượng cộng dồn. |
+| Tạo khi có cái đang chạy | Thời gian biểu "{tên}" đang chạy sẽ tắt. |
+| Bật làm cái khác tắt | Đã bật "{tên}", tắt "{tên cũ}" |
+| Thẻ lịch uống | Thời gian biểu đang chạy · Chưa có thời gian biểu nào chạy · Bật một thời gian biểu để có lịch uống. · Không có lịch uống hôm nay. |
+| Đặt lịch khi không cái nào chạy | Thời gian biểu mới · Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới. |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

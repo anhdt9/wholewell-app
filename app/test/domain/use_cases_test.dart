@@ -110,6 +110,75 @@ void main() {
       });
     });
 
+    test(
+      'todayUlFlags: cộng lần đã uống hôm nay (cả của thời gian biểu đã tắt) với phần chưa uống của lịch đang chạy',
+      () {
+        return withClock(Clock.fixed(_now), () async {
+          final journal = InMemoryJournalRepository();
+          // Vitamin D 60 µg mỗi lần; giới hạn 100 µg một ngày: mỗi lần riêng lẻ chưa vượt, hai lần thì vượt.
+          final pid = await journal.addProduct('Vitamin D', CountUnit.tablet, 1);
+          await journal.saveProductIngredients(pid, const [
+            IngredientDraft(nutrientId: 'vitD', form: 'unknown', labelAmount: 60, labelUnit: 'ug'),
+          ]);
+          final today = dayKey(_now);
+          final products = await journal.listProducts();
+          final ingredients = await journal.allProductIngredients();
+          // Lần đã uống hôm nay theo thời gian biểu cũ (đã tắt nên không còn trong lịch hôm nay).
+          final taken = DoseEntry(
+            id: 1,
+            at: _now,
+            day: today,
+            productId: pid,
+            name: 'Vitamin D',
+            kind: DoseKind.scheduled,
+            servings: 1,
+            packVersion: 'p',
+            lines: doseLinesFromIngredients(testPack, ingredients[pid]!, 1),
+            deductions: const [],
+          );
+          // Lịch đang chạy (thời gian biểu mới): còn một lần chưa uống.
+          await journal.addSchedule(pid, 1200, 1, validFrom: today);
+          final pending = await journal.schedulesOn(today);
+
+          List<String> flagged({required List<Schedule> pending, required List<DoseEntry> taken}) => [
+            for (final f in uc(testPack).todayUlFlags(
+              profile: _profile,
+              pending: pending,
+              taken: taken,
+              products: products,
+              ingredients: ingredients,
+            ))
+              f.nutrientId,
+          ];
+
+          expect(
+            flagged(pending: pending, taken: const []),
+            isEmpty,
+            reason: 'một lần 60 µg chưa vượt 100 µg',
+          );
+          expect(
+            flagged(pending: const [], taken: [taken]),
+            isEmpty,
+            reason: 'chỉ lần đã uống, chưa vượt',
+          );
+          expect(flagged(pending: pending, taken: [taken]), [
+            'vitD',
+          ], reason: '60 µg đã uống + 60 µg chưa uống = 120 µg');
+          expect(
+            uc(testPack).todayUlFlags(
+              profile: null,
+              pending: pending,
+              taken: [taken],
+              products: products,
+              ingredients: ingredients,
+            ),
+            isEmpty,
+            reason: 'chưa có hồ sơ',
+          );
+        });
+      },
+    );
+
     test('forProductIds: chỉ cờ của chất mà các sản phẩm đó góp vào, đúng phạm vi giới hạn', () {
       return withClock(Clock.fixed(_now), () async {
         final journal = InMemoryJournalRepository();

@@ -403,6 +403,7 @@ void main() {
           supplements: FakeSupplementRepository((products: [summary], ingredients: const {})),
           schedules: schedules,
           settings: FakeSettingsRepository(SettingsData.empty),
+          journalDay: FakeJournalDayRepository(),
           pack: testPack,
         );
         addTearDown(vm.dispose);

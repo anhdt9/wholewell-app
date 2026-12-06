@@ -263,6 +263,21 @@ Future<void> _scenario(_Recorder r) async {
   await r.step('updateSchedule', () => repo.updateSchedule(morning, timeOfDay: 540, today: today));
   await r.step('endSchedule', () => repo.endSchedule(evening, today: today));
   await r.step('endSchedule:đã kết thúc', () => repo.endSchedule(evening, today: today));
+
+  // Thời gian biểu (đặc tả timetables): tạo (chép từ cái mặc định), đổi tên, tắt, bật, xóa, hoàn tác; xóa hết rồi thêm
+  // lịch thì tự tạo thời gian biểu mặc định.
+  final extraSet = await r.step(
+    'createScheduleSet',
+    () => repo.createScheduleSet('Bộ mới', copyFrom: defaultScheduleSetId, today: today),
+  );
+  await r.step('renameScheduleSet', () => repo.renameScheduleSet(extraSet, 'Bộ mới 2'));
+  await r.step('setScheduleSetEnabled', () => repo.setScheduleSetEnabled(extraSet, false, today: today));
+  await r.step('setScheduleSetEnabled:bật', () => repo.setScheduleSetEnabled(extraSet, true, today: today));
+  final deletion = await r.step('deleteScheduleSet', () => repo.deleteScheduleSet(extraSet, today: today));
+  await r.step('undoDeleteScheduleSet', () => repo.undoDeleteScheduleSet(deletion));
+  await r.step('deleteScheduleSet:mặc định', () => repo.deleteScheduleSet(defaultScheduleSetId, today: today));
+  await r.step('deleteScheduleSet:bộ mới', () => repo.deleteScheduleSet(extraSet, today: today));
+  await r.step('addSchedule:tự tạo thời gian biểu', () => repo.addSchedule(product, 600, 1, validFrom: today));
   await r.step('archiveProduct', () => repo.archiveProduct(product));
 
   // Ghi lỗi: không phát, không tăng seq.
@@ -292,8 +307,8 @@ void main() {
     // `deleteEntry(food)`, `deleteEntry(water)`… là một hàm ghi, báo bảng theo loại mục.
     expect(
       {for (final k in r.reportedByMethod.keys) k.split('(').first},
-      hasLength(48),
-      reason: 'đủ 48 hàm ghi của JournalRepository',
+      hasLength(53),
+      reason: 'đủ 53 hàm ghi của JournalRepository',
     );
   });
 
@@ -320,6 +335,6 @@ void main() {
     expect(repo.lastChangeSeq, 1);
     await pumpEventQueue();
     expect(events.single.seq, 1);
-    expect(JournalTables.all, hasLength(18));
+    expect(JournalTables.all, hasLength(19));
   });
 }
