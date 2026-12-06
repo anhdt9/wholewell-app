@@ -1369,20 +1369,26 @@ class DriftJournalRepository implements JournalRepository {
     return name;
   }
 
-  /// Ngày một lịch kết thúc khi đóng từ [today] (hôm nay đã đánh dấu thì từ ngày mai; chưa bắt đầu thì đóng ở ngày bắt
-  /// đầu); null khi lịch không cần đóng (đã kết thúc sớm hơn hay cùng ngày đó).
-  Future<String?> _endDayFor(Map<String, Object?> row, String today) async {
-    final id = row['id']! as int;
+  /// Ngày một lịch kết thúc khi đóng cả thời gian biểu từ [today]: **luôn từ hôm nay**, kể cả giờ đã đánh dấu (lần uống
+  /// đã ghi nằm ở Nhật ký, không phụ thuộc lịch); chưa bắt đầu thì đóng ở ngày bắt đầu; null khi lịch không cần đóng
+  /// (đã kết thúc sớm hơn hay cùng ngày đó).
+  static String? _endDayFor(Map<String, Object?> row, String today) {
     final closed = row['valid_to'] as String?;
-    final marked = (await _select('SELECT 1 FROM dose_occurrences WHERE schedule_id = ? AND day = ?', [
-      id,
-      today,
-    ])).isNotEmpty;
-    var to = marked ? nextDay(today) : today;
+    var to = today;
     final from = row['valid_from']! as String;
     if (to.compareTo(from) < 0) to = from;
     if (closed != null && closed.compareTo(to) <= 0) return null;
     return to;
+  }
+
+  /// Ngày sớm nhất một lịch [row] được lập lại khi chép hay bật lại từ [today]: ngày mai nếu lịch đó đã có lần đánh dấu
+  /// hôm nay (tránh uống hai lần cùng giờ trong ngày), ngược lại hôm nay.
+  Future<String> _restartDay(Map<String, Object?> row, String today) async {
+    final marked = (await _select('SELECT 1 FROM dose_occurrences WHERE schedule_id = ? AND day = ?', [
+      row['id'],
+      today,
+    ])).isNotEmpty;
+    return marked ? nextDay(today) : today;
   }
 
   Future<List<Map<String, Object?>>> _openRowsOf(int setId, String today) => _select(
@@ -1411,12 +1417,49 @@ class DriftJournalRepository implements JournalRepository {
               ]);
         for (final r in rows) {
           final end = src.first['enabled'] == 1 ? r['valid_to'] as String? : r['suspended_to'] as String?;
-          await _copyScheduleRow(r, setId: id, from: _laterDay(today, r['valid_from']! as String), to: end);
+          final from = _laterDay(await _restartDay(r, today), r['valid_from']! as String);
+          await _copyScheduleRow(r, setId: id, from: from, to: end);
         }
       }
+      // Chỉ một thời gian biểu chạy: cái mới chạy, cái đang chạy trước đó tắt (sau khi đã chép xong từ nó).
+      await _disableOtherScheduleSets(id, today);
       return id;
     }),
   );
+
+  /// Tắt mọi thời gian biểu đang bật trừ [exceptId] (chỉ một thời gian biểu chạy tại một thời điểm).
+  Future<void> _disableOtherScheduleSets(int exceptId, String today) async {
+    for (final r in await _select('SELECT id FROM schedule_sets WHERE deleted_on IS NULL AND enabled = 1 AND id != ?', [
+      exceptId,
+    ])) {
+      await _disableScheduleSet(r['id']! as int, today);
+    }
+  }
+
+  /// Tắt [id]: mọi lịch đang mở hoặc sắp bắt đầu kết thúc từ [today] và được đánh dấu bị tắt.
+  Future<void> _disableScheduleSet(int id, String today) async {
+    for (final r in await _openRowsOf(id, today)) {
+      final to = _endDayFor(r, today);
+      if (to == null) continue;
+      await _update('UPDATE schedules SET valid_to = ?, suspended = 1, suspended_to = ? WHERE id = ?', [
+        to,
+        r['valid_to'],
+        r['id'],
+      ]);
+    }
+    await _update('UPDATE schedule_sets SET enabled = 0 WHERE id = ?', [id]);
+  }
+
+  /// Bật [id]: lập lại các lịch bị tắt từ [today] (giờ đã đánh dấu hôm nay thì từ ngày mai) với ngày kết thúc ban đầu.
+  Future<void> _enableScheduleSet(int id, String today) async {
+    for (final r in await _select('SELECT * FROM schedules WHERE set_id = ? AND suspended = 1 ORDER BY id', [id])) {
+      final closedOn = (r['valid_to'] as String?) ?? today;
+      final from = _laterDay(_laterDay(today, closedOn), await _restartDay(r, today));
+      await _copyScheduleRow(r, setId: id, from: from, to: r['suspended_to'] as String?);
+      await _update('UPDATE schedules SET suspended = 0, suspended_to = NULL WHERE id = ?', [r['id']]);
+    }
+    await _update('UPDATE schedule_sets SET enabled = 1 WHERE id = ?', [id]);
+  }
 
   /// Chép dòng lịch [row] vào thời gian biểu [setId] từ [from] tới [to]; bỏ qua nếu sản phẩm đã lưu trữ hay lịch đã hết
   /// hạn trước [from]. Trả true khi có chép.
@@ -1470,24 +1513,12 @@ class DriftJournalRepository implements JournalRepository {
       if (rows.isEmpty) throw StateError('Không có thời gian biểu $id');
       if ((rows.first['enabled'] == 1) == enabled) return;
       if (!enabled) {
-        for (final r in await _openRowsOf(id, today)) {
-          final to = await _endDayFor(r, today);
-          if (to == null) continue;
-          await _update('UPDATE schedules SET valid_to = ?, suspended = 1, suspended_to = ? WHERE id = ?', [
-            to,
-            r['valid_to'],
-            r['id'],
-          ]);
-        }
+        await _disableScheduleSet(id, today);
       } else {
-        for (final r in await _select('SELECT * FROM schedules WHERE set_id = ? AND suspended = 1 ORDER BY id', [id])) {
-          // Lập lại từ hôm nay, hoặc từ ngày lịch cũ kết thúc khi hôm nay đã đánh dấu (tránh hai lần cùng ngày).
-          final from = _laterDay(today, (r['valid_to'] as String?) ?? today);
-          await _copyScheduleRow(r, setId: id, from: from, to: r['suspended_to'] as String?);
-          await _update('UPDATE schedules SET suspended = 0, suspended_to = NULL WHERE id = ?', [r['id']]);
-        }
+        // Chỉ một thời gian biểu chạy: bật cái này thì cái đang chạy (nếu có) tự tắt.
+        await _disableOtherScheduleSets(id, today);
+        await _enableScheduleSet(id, today);
       }
-      await _update('UPDATE schedule_sets SET enabled = ? WHERE id = ?', [enabled ? 1 : 0, id]);
     }),
   );
 
@@ -1504,7 +1535,7 @@ class DriftJournalRepository implements JournalRepository {
       )) {
         final sid = r['id']! as int;
         final suspended = r['suspended'] == 1;
-        final to = suspended ? null : await _endDayFor(r, today);
+        final to = suspended ? null : _endDayFor(r, today);
         if (!suspended && to == null) continue;
         undo.add((
           scheduleId: sid,
@@ -1544,6 +1575,15 @@ class DriftJournalRepository implements JournalRepository {
           (await _select('SELECT name FROM schedule_sets WHERE id = ?', [deletion.setId])).first['name']! as String;
       final free = await _freeScheduleSetName(name);
       await _update('UPDATE schedule_sets SET deleted_on = NULL, name = ? WHERE id = ?', [free, deletion.setId]);
+      // Trong lúc chờ Hoàn tác có thể một thời gian biểu khác đã chạy: chỉ một chạy một lúc, nên cái được hoàn tác về
+      // trạng thái tắt (giữ lại để bật sau).
+      if (deletion.wasEnabled) {
+        final others = await _select(
+          'SELECT 1 FROM schedule_sets WHERE deleted_on IS NULL AND enabled = 1 AND id != ?',
+          [deletion.setId],
+        );
+        if (others.isNotEmpty) await _disableScheduleSet(deletion.setId, dayKey(_now()));
+      }
     }),
   );
 

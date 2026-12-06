@@ -1,6 +1,7 @@
 // Nhiều thời gian biểu uống (docs/specs/timetables.md, docs/design/timetables.md): bản dựng theo thời gian biểu,
-// ViewModel (tên, trùng giờ, phạm vi màn một giờ), màn Thời gian biểu uống (tạo, đổi tên, bật tắt, xóa và Hoàn tác) và ô
-// chọn thời gian biểu ở màn Đặt lịch, dùng bản giả repository. Dữ liệu thật ở packages/journal_db/test.
+// ViewModel (tên, thời gian biểu đang chạy, phạm vi màn một giờ), màn Thời gian biểu uống (tạo, đổi tên, bật tắt, xóa và
+// Hoàn tác) và ô chọn thời gian biểu ở màn Đặt lịch khi không cái nào chạy, dùng bản giả repository. Tại một thời điểm
+// chỉ một thời gian biểu chạy. Dữ liệu thật ở packages/journal_db/test.
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart' show ActivityLevel, Profile, Sex;
@@ -26,6 +27,8 @@ const _settings = SettingsData(
 
 const _old = ScheduleSet(1, 'Bộ cũ');
 const _new = ScheduleSet(2, 'Bộ mới');
+const _oldOff = ScheduleSet(1, 'Bộ cũ', enabled: false);
+const _newOff = ScheduleSet(2, 'Bộ mới', enabled: false);
 
 ProductSummary _summary(Product p) => ProductSummary(
   product: p,
@@ -44,7 +47,7 @@ Schedule _s(int id, Product p, int time, {int setId = 1, bool anytime = false}) 
 class _Fakes {
   _Fakes({
     List<Schedule> schedules = const [],
-    List<ScheduleSet> sets = const [_old, _new],
+    List<ScheduleSet> sets = const [_old, _newOff],
     List<Schedule> suspended = const [],
   }) {
     this.schedules
@@ -78,7 +81,7 @@ void main() {
   group('bản dựng theo thời gian biểu', () {
     test('mỗi thời gian biểu dựng từ lịch của nó; cái đang tắt đếm giờ và sản phẩm từ lịch bị tắt', () {
       final sections = buildScheduleSetSections(
-        sets: const [_old, ScheduleSet(2, 'Bộ mới', enabled: false)],
+        sets: const [_old, _newOff],
         upcoming: [
           _s(1, _a, 480),
           _s(2, _b, 480),
@@ -97,6 +100,16 @@ void main() {
       expect((sections[1].hourCount, sections[1].productCount), (2, 2));
       expect(sections[1].timetable.rows, isEmpty);
     });
+
+    test('thời gian biểu đang chạy đứng đầu, kể cả khi mã lớn hơn', () {
+      final sections = buildScheduleSetSections(
+        sets: const [_oldOff, _new],
+        upcoming: [_s(5, _b, 600, setId: 2)],
+        suspended: const [],
+        today: _today,
+      );
+      expect([for (final s in sections) (s.set.name, s.enabled)], [('Bộ mới', true), ('Bộ cũ', false)]);
+    });
   });
 
   group('ViewModel', () {
@@ -111,17 +124,16 @@ void main() {
       expect(vm.checkSetName('Bộ khác'), isNull);
     });
 
-    test('trùng sản phẩm và giờ với thời gian biểu đang bật khác thì báo tên; đang tắt thì không', () {
-      final f = _Fakes(schedules: [_s(1, _a, 480), _s(2, _a, 480, setId: 2), _s(3, _b, 900, setId: 2)]);
+    test('thời gian biểu đang chạy: cái đang bật, hoặc null khi tắt hết', () {
+      final f = _Fakes(sets: const [_oldOff, _new]);
       final vm = f.timetable();
-      expect(vm.overlapWith(1), 'Bộ mới');
-      expect(vm.overlapWith(2), 'Bộ cũ');
-      f.schedules.setSets(const [_old, ScheduleSet(2, 'Bộ mới', enabled: false)]);
-      expect(vm.overlapWith(1), isNull);
+      expect(vm.runningSet?.name, 'Bộ mới');
+      f.schedules.setSets(const [_oldOff, _newOff]);
+      expect(vm.runningSet, isNull);
     });
 
     test('màn một giờ của một thời gian biểu: chỉ lịch của nó; lưu thì lịch mới vào đúng thời gian biểu', () async {
-      final f = _Fakes(schedules: [_s(1, _a, 480), _s(2, _b, 480, setId: 2)]);
+      final f = _Fakes(schedules: [_s(1, _a, 480), _s(2, _b, 480, setId: 2)], sets: const [_oldOff, _new]);
       final vm = f.timetable().createSlot(480, 2);
       addTearDown(vm.dispose);
       expect([for (final r in vm.rows) (r.product.id, r.existing?.id)], [(5, 2), (4, null)]);
@@ -138,7 +150,7 @@ void main() {
     ) async {
       final f = _Fakes(
         schedules: [_s(1, _a, 480), _s(2, _b, 480), _s(3, _a, 720)],
-        sets: const [_old, ScheduleSet(2, 'Bộ mới', enabled: false)],
+        sets: const [_old, _newOff],
         suspended: [_s(4, _a, 600, setId: 2), _s(5, _b, 900, setId: 2)],
       );
       await _open(tester, f);
@@ -166,12 +178,29 @@ void main() {
       expect(find.text('Đã bật thời gian biểu "Bộ cũ"'), findsOneWidget);
     });
 
+    testWidgets('bật một thời gian biểu khi cái khác đang chạy: cái kia tắt, thông báo nói rõ, cái chạy lên đầu', (
+      tester,
+    ) async {
+      final f = _Fakes(schedules: [_s(1, _a, 480)]);
+      await _open(tester, f);
+      expect(tester.widgetList<Switch>(find.byType(Switch)).map((s) => s.value), [true, false]);
+      await tester.tap(find.byType(Switch).last);
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['enableSet:2']);
+      expect(find.text('Đã bật "Bộ mới", tắt "Bộ cũ"'), findsOneWidget);
+      // Chỉ một cái bật; cái đang chạy đứng đầu.
+      expect(tester.widgetList<Switch>(find.byType(Switch)).map((s) => s.value), [true, false]);
+      final titles = [for (final t in tester.widgetList<ListTile>(find.byType(ListTile))) t.title].whereType<Text>();
+      expect(titles.map((t) => t.data).where((d) => d == 'Bộ cũ' || d == 'Bộ mới'), ['Bộ mới', 'Bộ cũ']);
+    });
+
     testWidgets('Thêm thời gian biểu: tên trống và trùng báo lỗi dưới ô; tên hợp lệ thì tạo', (tester) async {
       final f = _Fakes(schedules: [_s(1, _a, 480)]);
       await _open(tester, f);
       await tester.tap(find.text('Thêm thời gian biểu'));
       await tester.pumpAndSettle();
       expect(find.text('Thời gian biểu mới'), findsOneWidget);
+      expect(find.text('Thời gian biểu "Bộ cũ" đang chạy sẽ tắt.'), findsOneWidget);
       await tester.tap(find.text('Tạo'));
       await tester.pumpAndSettle();
       expect(find.text('Nhập tên.'), findsOneWidget);
@@ -187,6 +216,17 @@ void main() {
       expect(f.schedules.calls, ['createSet:Bộ vi chất mới']);
       expect(find.text('Đã tạo thời gian biểu "Bộ vi chất mới"'), findsOneWidget);
       expect(find.text('Bộ vi chất mới'), findsOneWidget, reason: 'thẻ mới hiện ngay');
+      // Chỉ một chạy: cái mới bật, cái cũ tắt.
+      expect(tester.widgetList<Switch>(find.byType(Switch)).map((s) => s.value), [true, false, false]);
+    });
+
+    testWidgets('Thêm thời gian biểu khi không cái nào chạy: không có dòng báo cái đang chạy sẽ tắt', (tester) async {
+      final f = _Fakes(sets: const [_oldOff, _newOff]);
+      await _open(tester, f);
+      await tester.tap(find.text('Thêm thời gian biểu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Thời gian biểu mới'), findsOneWidget);
+      expect(find.textContaining('đang chạy sẽ tắt'), findsNothing);
     });
 
     testWidgets('menu Sao chép: mở hộp thoại chọn sẵn thời gian biểu nguồn; tạo thì ghi cùng mã nguồn', (tester) async {
@@ -248,12 +288,12 @@ void main() {
       expect(f.schedules.calls, ['deleteSet:2', 'undoDeleteSet:2']);
     });
 
-    testWidgets('Thêm giờ trong thẻ của một thời gian biểu: giờ mới vào đúng thời gian biểu đó', (tester) async {
-      final f = _Fakes(schedules: [_s(1, _a, 480)]);
+    testWidgets('Thêm giờ trong thẻ của thời gian biểu đang chạy: giờ mới vào đúng thời gian biểu đó', (tester) async {
+      final f = _Fakes(schedules: [_s(1, _a, 480, setId: 2)], sets: const [_oldOff, _new]);
       await _open(tester, f);
-      // Thẻ thứ hai (Bộ mới) còn trống: lời mời và nút Thêm giờ nằm trong thẻ của nó.
-      expect(find.textContaining('Chưa có giờ nào'), findsOneWidget);
-      await tester.tap(find.text('Thêm giờ').last);
+      // Chỉ thẻ đang chạy có nút Thêm giờ; thẻ đang tắt thì không.
+      expect(find.text('Thêm giờ'), findsOneWidget);
+      await tester.tap(find.text('Thêm giờ'));
       await tester.pumpAndSettle();
       expect(find.text('Thêm giờ uống'), findsOneWidget);
       await tester.tap(find.widgetWithText(CheckboxListTile, 'Sản phẩm B'));
@@ -288,29 +328,56 @@ void main() {
       return vm;
     }
 
-    test('từ hai thời gian biểu đang bật: có ô chọn, mặc định cái đầu tiên; lưu vào cái đã chọn', () async {
-      final f = _Fakes();
+    test('có một thời gian biểu đang chạy: không có ô chọn, lịch mới vào cái đang chạy', () async {
+      final f = _Fakes(sets: const [_oldOff, _new]);
       final vm = editVm(f);
-      expect(vm.canPickSet, isTrue);
-      expect(vm.setId, 1);
-      vm.setSetId(2);
+      expect(vm.needsSetChoice, isFalse);
       await vm.save.execute(1);
       expect(f.schedules.calls.single, endsWith(':set2'));
     });
 
-    test('chỉ một thời gian biểu đang bật, hay đang sửa lịch có sẵn: không có ô chọn', () {
-      final one = _Fakes(sets: const [_old, ScheduleSet(2, 'Bộ mới', enabled: false)]);
-      expect(editVm(one).canPickSet, isFalse);
-      expect(editVm(one).setId, 1);
-      final both = _Fakes(schedules: [_s(1, _a, 480)]);
-      expect(editVm(both, existing: _s(1, _a, 480)).canPickSet, isFalse);
+    test(
+      'không cái nào chạy mà có thời gian biểu: hỏi, mặc định tạo mới (kho dữ liệu tạo thời gian biểu mặc định)',
+      () async {
+        final f = _Fakes(sets: const [_oldOff, _newOff]);
+        final vm = editVm(f);
+        expect(vm.needsSetChoice, isTrue);
+        expect(vm.chosenSetId, isNull);
+        expect([for (final s in vm.choiceSets) s.id], [1, 2]);
+        await vm.save.execute(1);
+        expect(f.schedules.calls.single, isNot(contains(':set')), reason: 'không chỉ định thời gian biểu');
+      },
+    );
+
+    test('không cái nào chạy, chọn một cái có sẵn: bật nó rồi đặt lịch vào đó', () async {
+      final f = _Fakes(sets: const [_oldOff, _newOff]);
+      final vm = editVm(f);
+      vm.chooseSet(2);
+      expect(vm.chosenSetId, 2);
+      await vm.save.execute(1);
+      expect(f.schedules.calls, ['enableSet:2', startsWith('add:4:')]);
+      expect(f.schedules.calls.last, endsWith(':set2'));
     });
 
-    testWidgets('màn Đặt lịch hiện ô Thời gian biểu khi có hai thời gian biểu đang bật', (tester) async {
-      final f = _Fakes();
+    test('chưa có thời gian biểu nào, hay đang sửa lịch có sẵn: không hỏi', () {
+      expect(editVm(_Fakes(sets: const [])).needsSetChoice, isFalse);
+      final off = _Fakes(sets: const [_oldOff, _newOff]);
+      expect(editVm(off, existing: _s(1, _a, 480)).needsSetChoice, isFalse);
+    });
+
+    testWidgets('màn Đặt lịch hiện ô Thời gian biểu và lời giải thích khi không cái nào chạy', (tester) async {
+      final f = _Fakes(sets: const [_oldOff, _newOff]);
       usePhoneViewport(tester, size: const Size(400, 1400));
       await pumpScreen(tester, EditScheduleScreen(viewModel: editVm(f)));
       expect(find.text('Thời gian biểu'), findsOneWidget);
+      expect(find.textContaining('Chưa có thời gian biểu nào chạy'), findsOneWidget);
+    });
+
+    testWidgets('màn Đặt lịch không hiện ô chọn khi có thời gian biểu đang chạy', (tester) async {
+      final f = _Fakes();
+      usePhoneViewport(tester, size: const Size(400, 1400));
+      await pumpScreen(tester, EditScheduleScreen(viewModel: editVm(f)));
+      expect(find.text('Thời gian biểu'), findsNothing);
     });
   });
 }

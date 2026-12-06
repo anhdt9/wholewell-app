@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
@@ -29,16 +30,19 @@ class SupplementsViewModel extends ChangeNotifier {
     required SupplementRepository supplements,
     required ScheduleRepository schedules,
     required SettingsRepository settings,
+    required JournalDayRepository journalDay,
     required ReferencePack pack,
   }) : _supplementsRepo = supplements,
        _schedulesRepo = schedules,
        _settingsRepo = settings,
+       _journalDayRepo = journalDay,
        _pack = pack,
        _safety = ScheduleSafetyUseCase(pack);
 
   final SupplementRepository _supplementsRepo;
   final ScheduleRepository _schedulesRepo;
   final SettingsRepository _settingsRepo;
+  final JournalDayRepository _journalDayRepo;
   final ReferencePack _pack;
   final ScheduleSafetyUseCase _safety;
 
@@ -48,6 +52,8 @@ class SupplementsViewModel extends ChangeNotifier {
   String _day = '';
   CacheHandle<List<UnmarkedDose>>? _unmarked;
   CacheHandle<SettingsData>? _settings;
+  CacheHandle<ScheduleSetsData>? _sets;
+  CacheHandle<DayJournalData>? _journal;
 
   /// Bắt đầu nghe (gọi lại không sao).
   void activate() {
@@ -58,6 +64,8 @@ class SupplementsViewModel extends ChangeNotifier {
     _upcoming = _schedulesRepo.watchFrom(today, notifyListeners);
     _unmarked = _schedulesRepo.watchUnmarked(today, notifyListeners);
     _settings = _settingsRepo.watch(notifyListeners);
+    _sets = _schedulesRepo.watchSets(notifyListeners);
+    _journal = _journalDayRepo.watchDay(clock.now(), notifyListeners);
   }
 
   bool get loaded => _catalog?.loaded ?? false;
@@ -72,6 +80,17 @@ class SupplementsViewModel extends ChangeNotifier {
 
   /// Thời gian biểu hằng ngày (giờ đang có lịch, lịch đang tạm dừng).
   Timetable get timetable => buildTimetable(_upcoming?.value ?? const [], _day);
+
+  /// Thời gian biểu đang chạy: tại một thời điểm chỉ một cái chạy, hoặc không cái nào (null).
+  ScheduleSet? get runningSet {
+    for (final s in _sets?.value.sets ?? const <ScheduleSet>[]) {
+      if (s.enabled) return s;
+    }
+    return null;
+  }
+
+  /// Đã có ít nhất một thời gian biểu (đang chạy hoặc đang tắt).
+  bool get hasSets => _sets?.value.sets.isNotEmpty ?? false;
 
   /// Số lần theo lịch của các ngày trước chưa đánh dấu.
   int get unmarkedCount => _unmarked?.value.length ?? 0;
@@ -110,12 +129,17 @@ class SupplementsViewModel extends ChangeNotifier {
     ];
   }
 
-  /// Tên các chất vượt giới hạn an toàn theo lịch hôm nay (cộng lịch của mọi sản phẩm, không tính thức ăn), chất vượt
-  /// nhiều nhất trước; rỗng khi không có chất nào vượt hoặc chưa có hồ sơ.
+  /// Tên các chất vượt giới hạn an toàn trong ngày hôm nay (các lần bổ sung đã ghi hôm nay, của mọi thời gian biểu, cộng
+  /// phần chưa uống của lịch đang chạy; không tính thức ăn), chất vượt nhiều nhất trước; rỗng khi không có chất nào vượt
+  /// hoặc chưa có hồ sơ.
   List<String> get overLimitNutrients => [
-    for (final f in _safety.scheduleUlFlags(
+    for (final f in _safety.todayUlFlags(
       profile: _settings?.value.profile,
-      schedules: schedules,
+      pending: [
+        for (final s in schedules)
+          if (statusOf(s) == null) s,
+      ],
+      taken: _journal?.value.doses ?? const [],
       products: products,
       ingredients: _catalog?.value.ingredients ?? const {},
     ))
@@ -149,6 +173,8 @@ class SupplementsViewModel extends ChangeNotifier {
     _upcoming?.cancel();
     _unmarked?.cancel();
     _settings?.cancel();
+    _sets?.cancel();
+    _journal?.cancel();
     super.dispose();
   }
 }

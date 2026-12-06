@@ -75,7 +75,11 @@ class FakeScheduleRepository implements ScheduleRepository {
     final result = _write('createSet:$name${copyFrom == null ? '' : ':copy$copyFrom'}', id);
     if (result is Ok<int>) {
       _nextSetId++;
-      setSets([..._sets.sets, ScheduleSet(id, name.trim())], suspended: _sets.suspended);
+      // Chỉ một thời gian biểu chạy: cái mới chạy, các cái khác tắt.
+      setSets([
+        for (final s in _sets.sets) ScheduleSet(s.id, s.name, enabled: false),
+        ScheduleSet(id, name.trim()),
+      ], suspended: _sets.suspended);
     }
     return result;
   }
@@ -95,8 +99,12 @@ class FakeScheduleRepository implements ScheduleRepository {
   Future<Result<void>> setSetEnabled(int id, bool enabled, {required String today}) async {
     final result = _write<void>('${enabled ? 'enableSet' : 'disableSet'}:$id', null);
     if (result is Ok<void>) {
+      // Bật một cái thì các cái khác tắt (chỉ một thời gian biểu chạy).
       setSets([
-        for (final s in _sets.sets) s.id == id ? ScheduleSet(id, s.name, enabled: enabled) : s,
+        for (final s in _sets.sets)
+          s.id == id
+              ? ScheduleSet(id, s.name, enabled: enabled)
+              : (enabled ? ScheduleSet(s.id, s.name, enabled: false) : s),
       ], suspended: _sets.suspended);
     }
     return result;

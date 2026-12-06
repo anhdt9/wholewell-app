@@ -5626,11 +5626,6 @@
     "description": "Thông báo nhỏ sau khi tạo thời gian biểu.",
     "placeholders": {"name": {"type": "String"}}
   },
-  "setOverlap": "Trùng sản phẩm và giờ với \"{name}\": lượng cộng dồn.",
-  "@setOverlap": {
-    "description": "Thẻ thời gian biểu: lưu ý khi hai thời gian biểu đang bật có cùng sản phẩm và giờ.",
-    "placeholders": {"name": {"type": "String"}}
-  },
   "setPickLabel": "Thời gian biểu",
   "@setPickLabel": {
     "description": "Màn Đặt lịch: nhãn ô chọn thời gian biểu."
@@ -5638,5 +5633,39 @@
   "setNoneYet": "Chưa có thời gian biểu. Lập giờ uống cho cả ngày.",
   "@setNoneYet": {
     "description": "Màn Thời gian biểu uống khi chưa có thời gian biểu nào."
+  },
+  "setNewReplaces": "Thời gian biểu \"{name}\" đang chạy sẽ tắt.",
+  "@setNewReplaces": {
+    "description": "Hộp thoại tạo thời gian biểu: báo thời gian biểu đang chạy sẽ tắt vì chỉ một cái chạy một lúc.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "setEnabledOnReplacing": "Đã bật \"{name}\", tắt \"{other}\"",
+  "@setEnabledOnReplacing": {
+    "description": "Thông báo nhỏ sau khi bật một thời gian biểu làm thời gian biểu đang chạy tắt đi.",
+    "placeholders": {"name": {"type": "String"}, "other": {"type": "String"}}
+  },
+  "setNoneRunning": "Chưa có thời gian biểu nào chạy",
+  "@setNoneRunning": {
+    "description": "Thẻ lịch uống ở tab Bổ sung: có thời gian biểu nhưng đang tắt hết."
+  },
+  "setRunningLabel": "Thời gian biểu đang chạy",
+  "@setRunningLabel": {
+    "description": "Thẻ lịch uống ở tab Bổ sung: dòng phụ dưới tên thời gian biểu đang chạy."
+  },
+  "setNoneRunningHint": "Bật một thời gian biểu để có lịch uống.",
+  "@setNoneRunningHint": {
+    "description": "Thẻ lịch uống ở tab Bổ sung: dòng phụ khi không thời gian biểu nào chạy."
+  },
+  "todayDosesNoRunning": "Không có lịch uống hôm nay.",
+  "@todayDosesNoRunning": {
+    "description": "Thẻ lịch uống ở tab Bổ sung: phần Lần uống hôm nay khi không thời gian biểu nào chạy."
+  },
+  "setPickNew": "Thời gian biểu mới",
+  "@setPickNew": {
+    "description": "Đặt lịch khi không thời gian biểu nào chạy: lựa chọn tạo thời gian biểu mới."
+  },
+  "setPickNoneRunningHint": "Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.",
+  "@setPickNoneRunningHint": {
+    "description": "Đặt lịch khi không thời gian biểu nào chạy: lời giải thích dưới ô chọn."
   }
 }

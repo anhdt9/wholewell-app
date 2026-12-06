@@ -195,22 +195,27 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         children: [
           Gutter(child: Text(vm.product.name, style: Theme.of(context).textTheme.headlineSmall)),
-          // Thời gian biểu cho lịch mới: chỉ khi có từ hai thời gian biểu đang bật (đặc tả timetables).
-          if (vm.canPickSet)
+          // Chỉ một thời gian biểu chạy: lịch mới vào cái đang chạy. Có thời gian biểu mà không cái nào chạy thì hỏi đặt
+          // vào cái nào hoặc tạo mới (đặc tả timetables).
+          if (vm.needsSetChoice) ...[
             Gutter(
               top: AppSpacing.md,
-              child: DropdownMenu<int>(
+              child: DropdownMenu<int?>(
                 expandedInsets: EdgeInsets.zero,
                 label: Text(l10n.setPickLabel),
-                initialSelection: vm.setId,
-                onSelected: (id) {
-                  if (id != null) vm.setSetId(id);
-                },
+                initialSelection: vm.chosenSetId,
+                onSelected: vm.chooseSet,
                 dropdownMenuEntries: [
-                  for (final s in vm.enabledSets) DropdownMenuEntry<int>(value: s.id, label: s.name),
+                  DropdownMenuEntry<int?>(value: null, label: l10n.setPickNew),
+                  for (final s in vm.choiceSets) DropdownMenuEntry<int?>(value: s.id, label: s.name),
                 ],
               ),
             ),
+            Gutter(
+              top: AppSpacing.xs,
+              child: Text(l10n.setPickNoneRunningHint, style: Theme.of(context).textTheme.bodySmall),
+            ),
+          ],
           Gutter(
             top: AppSpacing.md,
             child: Text(l10n.scheduleRepeat, style: Theme.of(context).textTheme.titleSmall),

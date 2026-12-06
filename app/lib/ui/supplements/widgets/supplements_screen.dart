@@ -135,9 +135,11 @@ class SupplementsAddProductFab extends StatelessWidget {
   );
 }
 
-/// Thẻ lịch uống ở đầu tab Bổ sung (06/12/2026, chủ dự án chọn kiểu một thẻ thay hai thẻ "Lần uống hôm nay" và "Thời
-/// gian biểu uống"): hàng trên mở Lần uống hôm nay, gồm số lần đã uống, cảnh báo vượt giới hạn và các giờ uống hôm nay
-/// kèm trạng thái; hàng dưới mở Thời gian biểu uống.
+/// Thẻ lịch uống ở đầu tab Bổ sung (06/12/2026, chủ dự án chọn kiểu một thẻ thay hai thẻ "Lần uống hôm nay" và "Thời gian
+/// biểu uống"; cùng ngày đổi thứ tự: thời gian biểu đang chạy ở trên, Lần uống hôm nay ở dưới, vì lịch uống hôm nay do
+/// thời gian biểu đang chạy quyết định, mỗi lúc chỉ một cái chạy): hàng trên là tên thời gian biểu đang chạy (hoặc "Chưa có
+/// thời gian biểu nào chạy") và mở màn Thời gian biểu uống; hàng dưới mở Lần uống hôm nay, gồm số lần đã uống, cảnh báo
+/// vượt giới hạn và các giờ uống hôm nay kèm trạng thái.
 class _TodayPlanCard extends StatelessWidget {
   const _TodayPlanCard(this.vm);
 
@@ -152,12 +154,26 @@ class _TodayPlanCard extends StatelessWidget {
     final overLimit = vm.overLimitNutrients;
     final planned = vm.plannedToday;
     final timetable = vm.timetable;
+    final running = vm.runningSet;
     final hasTimes = timetable.slots.isNotEmpty || timetable.weekly.isNotEmpty || timetable.anytime.isNotEmpty;
     final paused = timetable.paused;
     final pausedProducts = {for (final g in paused) g.productId}.length;
-    final timetableHint = !hasTimes
+    final pausedHint = !hasTimes
         ? (paused.isEmpty ? l10n.timetableCardEmpty : l10n.pausedUntil(resumeDayText(l10n, paused.first.resumeDay)))
         : (pausedProducts > 0 ? l10n.timetableCardPaused(pausedProducts) : null);
+    final muted = t.bodyMedium?.copyWith(color: cs.onSurfaceVariant);
+    final String planTitle;
+    final List<String> planLines;
+    if (running != null) {
+      planTitle = running.name;
+      planLines = [l10n.setRunningLabel, ?pausedHint];
+    } else if (vm.hasSets) {
+      planTitle = l10n.setNoneRunning;
+      planLines = [l10n.setNoneRunningHint];
+    } else {
+      planTitle = l10n.timetableTitle;
+      planLines = [l10n.timetableCardEmpty];
+    }
     return Card.outlined(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -165,18 +181,26 @@ class _TodayPlanCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ListTile(
+            leading: const Icon(Symbols.calendar_view_day),
+            title: Text(planTitle),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final line in planLines) Text(line, style: muted)],
+            ),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => context.pushOnce<void>(AppRoutes.timetable),
+          ),
+          const Divider(height: 1),
+          ListTile(
             leading: const Icon(Symbols.schedule),
             title: Text(l10n.todayDosesTitle),
             subtitle: schedules.isEmpty
-                ? Text(l10n.todayDosesEmpty)
+                ? Text(running == null && vm.hasSets ? l10n.todayDosesNoRunning : l10n.todayDosesEmpty)
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (planned > 0)
-                        Text(
-                          l10n.supplementsTodayCount(vm.takenToday, planned),
-                          style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-                        ),
+                        Text(l10n.supplementsTodayCount(vm.takenToday, planned), style: tabularNumberStyle(muted)),
                       if (overLimit.isNotEmpty) _OverLimitLine(l10n.supplementsOverLimitLine(overLimit.join(', '))),
                       const SizedBox(height: AppSpacing.sm),
                       Wrap(
@@ -188,14 +212,6 @@ class _TodayPlanCard extends StatelessWidget {
                   ),
             trailing: const Icon(Symbols.chevron_right),
             onTap: () => context.pushOnce<void>(AppRoutes.todayDoses),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Symbols.calendar_view_day),
-            title: Text(l10n.timetableTitle),
-            subtitle: timetableHint == null ? null : Text(timetableHint),
-            trailing: const Icon(Symbols.chevron_right),
-            onTap: () => context.pushOnce<void>(AppRoutes.timetable),
           ),
         ],
       ),

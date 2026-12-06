@@ -99,17 +99,25 @@ class ScheduleSafetyUseCase {
     return def != null && amountForUl(def, items) > 0;
   }
 
-  /// Các chất đang vượt giới hạn an toàn theo lịch hằng ngày của [schedules] (không tính thức ăn), nhiều nhất trước.
-  List<UlFlag> scheduleUlFlags({
+  /// Các chất vượt giới hạn an toàn **trong ngày hôm nay** (không tính thức ăn), nhiều nhất trước: các lần bổ sung đã ghi
+  /// hôm nay ([taken], của mọi thời gian biểu và cả lần uống ngoài lịch) cộng phần chưa uống còn lại của lịch đang chạy
+  /// ([pending]: lịch hôm nay chưa đánh dấu; lần đã bỏ qua không tính). Nhờ vậy đổi thời gian biểu giữa ngày vẫn cộng đúng
+  /// tổng cả ngày. Rỗng khi chưa có hồ sơ hay không chất nào vượt.
+  List<UlFlag> todayUlFlags({
     required Profile? profile,
-    required List<Schedule> schedules,
+    required List<Schedule> pending,
+    required List<DoseEntry> taken,
     required List<ProductSummary> products,
     required Map<int, List<ProductIngredient>> ingredients,
   }) {
     final p = profile;
-    if (p == null || schedules.isEmpty) return const [];
-    final items = _scheduleItems(schedules, products, ingredients);
-    return checkUlSchedule(pack, p, [for (final (_, item) in items) item]);
+    if (p == null) return const [];
+    final items = [
+      for (final (_, item) in _scheduleItems(pending, products, ingredients)) item,
+      for (final d in taken) ...intakeItemsOfDose(d),
+    ];
+    if (items.isEmpty) return const [];
+    return checkUlSchedule(pack, p, items);
   }
 
   /// Mỗi lịch một mục (mã sản phẩm, lượng một ngày theo lịch).

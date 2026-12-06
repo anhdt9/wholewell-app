@@ -6469,12 +6469,6 @@ abstract class AppLocalizations {
   /// **'Đã tạo thời gian biểu \"{name}\"'**
   String setCreated(String name);
 
-  /// Thẻ thời gian biểu: lưu ý khi hai thời gian biểu đang bật có cùng sản phẩm và giờ.
-  ///
-  /// In vi, this message translates to:
-  /// **'Trùng sản phẩm và giờ với \"{name}\": lượng cộng dồn.'**
-  String setOverlap(String name);
-
   /// Màn Đặt lịch: nhãn ô chọn thời gian biểu.
   ///
   /// In vi, this message translates to:
@@ -6486,6 +6480,54 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có thời gian biểu. Lập giờ uống cho cả ngày.'**
   String get setNoneYet;
+
+  /// Hộp thoại tạo thời gian biểu: báo thời gian biểu đang chạy sẽ tắt vì chỉ một cái chạy một lúc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian biểu \"{name}\" đang chạy sẽ tắt.'**
+  String setNewReplaces(String name);
+
+  /// Thông báo nhỏ sau khi bật một thời gian biểu làm thời gian biểu đang chạy tắt đi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bật \"{name}\", tắt \"{other}\"'**
+  String setEnabledOnReplacing(String name, String other);
+
+  /// Thẻ lịch uống ở tab Bổ sung: có thời gian biểu nhưng đang tắt hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thời gian biểu nào chạy'**
+  String get setNoneRunning;
+
+  /// Thẻ lịch uống ở tab Bổ sung: dòng phụ dưới tên thời gian biểu đang chạy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian biểu đang chạy'**
+  String get setRunningLabel;
+
+  /// Thẻ lịch uống ở tab Bổ sung: dòng phụ khi không thời gian biểu nào chạy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật một thời gian biểu để có lịch uống.'**
+  String get setNoneRunningHint;
+
+  /// Thẻ lịch uống ở tab Bổ sung: phần Lần uống hôm nay khi không thời gian biểu nào chạy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có lịch uống hôm nay.'**
+  String get todayDosesNoRunning;
+
+  /// Đặt lịch khi không thời gian biểu nào chạy: lựa chọn tạo thời gian biểu mới.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian biểu mới'**
+  String get setPickNew;
+
+  /// Đặt lịch khi không thời gian biểu nào chạy: lời giải thích dưới ô chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.'**
+  String get setPickNoneRunningHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

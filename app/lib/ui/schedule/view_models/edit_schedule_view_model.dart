@@ -65,26 +65,28 @@ class EditScheduleViewModel extends ChangeNotifier {
   late final CacheHandle<SettingsData> _settings;
   late final CacheHandle<ScheduleSetsData> _sets;
 
-  /// Thời gian biểu người dùng chọn cho lịch mới (null: theo mặc định, cái đang bật đầu tiên).
+  /// Thời gian biểu người dùng chọn cho lịch mới khi không cái nào chạy (null: tạo mới).
   int? _setId;
 
-  /// Các thời gian biểu đang bật mà lịch mới có thể vào.
-  List<ScheduleSet> get enabledSets => [
-    for (final s in _sets.value.sets)
-      if (s.enabled) s,
-  ];
-
-  /// Hiện ô chọn thời gian biểu khi đặt lịch mới và có từ hai thời gian biểu đang bật.
-  bool get canPickSet => existing == null && enabledSets.length >= 2;
-
-  /// Thời gian biểu đang chọn: lựa chọn của người dùng nếu còn bật, không thì cái đang bật đầu tiên.
-  int? get setId {
-    final enabled = enabledSets;
-    if (enabled.isEmpty) return null;
-    return enabled.any((s) => s.id == _setId) ? _setId : enabled.first.id;
+  /// Thời gian biểu đang chạy: lịch mới luôn vào đó (tại một thời điểm chỉ một cái chạy).
+  ScheduleSet? get runningSet {
+    for (final s in _sets.value.sets) {
+      if (s.enabled) return s;
+    }
+    return null;
   }
 
-  void setSetId(int id) {
+  /// Đặt lịch mới khi có thời gian biểu nhưng không cái nào chạy: hỏi đặt vào cái nào (chọn một cái có sẵn thì nó chạy
+  /// lại, hoặc tạo mới). Chưa có thời gian biểu nào thì tự tạo, không hỏi.
+  bool get needsSetChoice => existing == null && _sets.loaded && runningSet == null && _sets.value.sets.isNotEmpty;
+
+  /// Các thời gian biểu (đang tắt) để chọn khi [needsSetChoice].
+  List<ScheduleSet> get choiceSets => _sets.value.sets;
+
+  /// Thời gian biểu đang chọn khi [needsSetChoice]; null là tạo mới.
+  int? get chosenSetId => _sets.value.sets.any((s) => s.id == _setId) ? _setId : null;
+
+  void chooseSet(int? id) {
     _setId = id;
     notifyListeners();
   }
@@ -322,6 +324,16 @@ class EditScheduleViewModel extends ChangeNotifier {
     final ex = existing;
     final validTo = _endDay == null ? null : nextDay(_endDay!);
     if (ex == null) {
+      // Không cái nào chạy mà người dùng chọn một cái có sẵn: bật nó trước, rồi đặt lịch vào đó. Tạo mới thì để kho
+      // dữ liệu tạo thời gian biểu mặc định.
+      var target = runningSet?.id;
+      if (target == null && needsSetChoice) {
+        target = chosenSetId;
+        if (target != null) {
+          final enabled = await _schedules.setSetEnabled(target, true, today: today);
+          if (enabled is Err<void>) return enabled;
+        }
+      }
       return _schedules.addSchedule(
         product.id,
         _timeOfDay,
@@ -331,7 +343,7 @@ class EditScheduleViewModel extends ChangeNotifier {
         weekdays: effectiveWeekdays,
         anytime: _anytime,
         remind: _remind || !_anytime,
-        setId: setId,
+        setId: target,
       );
     }
     final result = await _schedules.updateSchedule(

@@ -65,12 +65,12 @@ class TimetableViewModel extends ChangeNotifier {
   late final CacheHandle<ScheduleSetsData> _sets;
   bool _disposed = false;
 
-  /// Tạo thời gian biểu `name`; `copyFrom`: chép lịch từ một thời gian biểu. Trả mã mới.
+  /// Tạo thời gian biểu `name`; `copyFrom`: chép lịch từ một thời gian biểu. Cái mới chạy, cái đang chạy tắt. Trả mã mới.
   late final Command1<int, ({String name, int? copyFrom})> createSet;
 
   late final Command1<void, ({int id, String name})> renameSet;
 
-  /// Bật hoặc tắt một thời gian biểu.
+  /// Bật hoặc tắt một thời gian biểu (bật một cái thì cái đang chạy tắt).
   late final Command1<void, ({int id, bool enabled})> toggleSet;
 
   /// Xóa một thời gian biểu; trả dữ liệu để Hoàn tác.
@@ -158,11 +158,13 @@ class TimetableViewModel extends ChangeNotifier {
     today: today,
   );
 
-  /// Thời gian biểu đang bật.
-  List<ScheduleSet> get enabledSets => [
-    for (final s in _sets.value.sets)
-      if (s.enabled) s,
-  ];
+  /// Thời gian biểu đang chạy: tại một thời điểm chỉ một cái chạy, hoặc không cái nào (null).
+  ScheduleSet? get runningSet {
+    for (final s in _sets.value.sets) {
+      if (s.enabled) return s;
+    }
+    return null;
+  }
 
   /// Tên đã cắt khoảng trắng có dùng được không ([exceptId]: chính thời gian biểu đang đổi tên); null là dùng được.
   SetNameProblem? checkSetName(String raw, {int? exceptId}) {
@@ -181,27 +183,6 @@ class TimetableViewModel extends ChangeNotifier {
       if (s.id == id) return s.name;
     }
     return '';
-  }
-
-  /// Các thời gian biểu đang bật khác [setId] có cùng sản phẩm và giờ với một lịch của [setId] (lượng cộng dồn); trả tên
-  /// thời gian biểu trùng đầu tiên, null khi không trùng.
-  String? overlapWith(int setId) {
-    final all = _upcoming.value;
-    final enabled = {for (final s in enabledSets) s.id};
-    for (final mine in all) {
-      if (mine.setId != setId || !scheduleNotEnded(mine, today)) continue;
-      for (final other in all) {
-        if (other.setId != setId &&
-            enabled.contains(other.setId) &&
-            scheduleNotEnded(other, today) &&
-            other.productId == mine.productId &&
-            other.timeOfDay == mine.timeOfDay &&
-            other.anytime == mine.anytime) {
-          return setName(other.setId);
-        }
-      }
-    }
-    return null;
   }
 
   /// Màn Thêm giờ (hoặc Sửa giờ [timeOfDay]) của thời gian biểu [setId]. Bên gọi hủy ViewModel khi màn đóng.

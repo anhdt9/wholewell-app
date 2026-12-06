@@ -3763,13 +3763,37 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String setOverlap(String name) {
-    return 'Trùng sản phẩm và giờ với \"$name\": lượng cộng dồn.';
-  }
-
-  @override
   String get setPickLabel => 'Thời gian biểu';
 
   @override
   String get setNoneYet => 'Chưa có thời gian biểu. Lập giờ uống cho cả ngày.';
+
+  @override
+  String setNewReplaces(String name) {
+    return 'Thời gian biểu \"$name\" đang chạy sẽ tắt.';
+  }
+
+  @override
+  String setEnabledOnReplacing(String name, String other) {
+    return 'Đã bật \"$name\", tắt \"$other\"';
+  }
+
+  @override
+  String get setNoneRunning => 'Chưa có thời gian biểu nào chạy';
+
+  @override
+  String get setRunningLabel => 'Thời gian biểu đang chạy';
+
+  @override
+  String get setNoneRunningHint => 'Bật một thời gian biểu để có lịch uống.';
+
+  @override
+  String get todayDosesNoRunning => 'Không có lịch uống hôm nay.';
+
+  @override
+  String get setPickNew => 'Thời gian biểu mới';
+
+  @override
+  String get setPickNoneRunningHint =>
+      'Chưa có thời gian biểu nào chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.';
 }

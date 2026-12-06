@@ -176,8 +176,6 @@ class _TimetableScreenState extends State<TimetableScreen> {
   }) {
     final timetable = section.timetable;
     final id = section.set.id;
-    final overlap = section.enabled ? _vm.overlapWith(id) : null;
-    final theme = Theme.of(context);
     final shown =
         timetable.slots.isNotEmpty ||
         timetable.weekly.isNotEmpty ||
@@ -187,14 +185,6 @@ class _TimetableScreenState extends State<TimetableScreen> {
       if (!first) const Divider(height: AppSpacing.lg),
       _setHeader(context, l10n, section),
       if (section.enabled) ...[
-        if (overlap != null)
-          Gutter(
-            bottom: AppSpacing.sm,
-            child: Text(
-              l10n.setOverlap(overlap),
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ),
         if (!shown) Gutter(bottom: AppSpacing.sm, child: Text(l10n.setEmpty)),
         if (timetable.slots.isNotEmpty) SectionHeader(l10n.timetableDaily),
         for (final slot in timetable.slots) Gutter(bottom: AppSpacing.sm, child: _slotCard(context, l10n, slot, id)),
@@ -294,14 +284,21 @@ class _TimetableScreenState extends State<TimetableScreen> {
 
   Future<void> _toggleSet(ScheduleSet set, bool enabled) => _once(() async {
     final l10n = AppLocalizations.of(context);
+    // Chỉ một thời gian biểu chạy: bật cái này thì cái đang chạy tắt; thông báo nói rõ.
+    final replaced = enabled ? _vm.runningSet : null;
     await _vm.toggleSet.execute((id: set.id, enabled: enabled));
     if (!mounted) return;
     final failed = _vm.toggleSet.error;
     _vm.toggleSet.clearResult();
     if (failed) {
       AppFeedback.showSnack(context, l10n.saveFailedSnack);
+    } else if (!enabled) {
+      AppFeedback.showSnack(context, l10n.setEnabledOff(set.name));
     } else {
-      AppFeedback.showSnack(context, enabled ? l10n.setEnabledOn(set.name) : l10n.setEnabledOff(set.name));
+      AppFeedback.showSnack(
+        context,
+        replaced == null ? l10n.setEnabledOn(set.name) : l10n.setEnabledOnReplacing(set.name, replaced.name),
+      );
     }
   });
 

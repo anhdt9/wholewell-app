@@ -212,8 +212,8 @@ class ScheduleSetSection {
   bool get enabled => set.enabled;
 }
 
-/// Các thời gian biểu theo thứ tự, mỗi cái dựng từ lịch của nó trong [upcoming]; thời gian biểu đang tắt đếm giờ và sản
-/// phẩm từ lịch bị tắt trong [suspended]. Lịch không giờ cố định tính một "giờ" chung.
+/// Các thời gian biểu, cái đang chạy lên đầu rồi theo mã; mỗi cái dựng từ lịch của nó trong [upcoming]; thời gian biểu
+/// đang tắt đếm giờ và sản phẩm từ lịch bị tắt trong [suspended]. Lịch không giờ cố định tính một "giờ" chung.
 List<ScheduleSetSection> buildScheduleSetSections({
   required Iterable<ScheduleSet> sets,
   required Iterable<Schedule> upcoming,
@@ -229,8 +229,14 @@ List<ScheduleSetSection> buildScheduleSetSections({
         (schedules.any((s) => s.anytime) ? 1 : 0),
     products: {for (final s in schedules) s.productId}.length,
   );
-  return [
+  final ordered = [
     for (final set in sets)
+      if (set.enabled) set,
+    for (final set in sets)
+      if (!set.enabled) set,
+  ];
+  return [
+    for (final set in ordered)
       if (set.enabled)
         () {
           final timetable = buildTimetable([

@@ -149,8 +149,8 @@ abstract interface class JournalRepository {
   ///
   /// [weekdays]: mặt nạ 7 thứ (mặc định cả tuần); [anytime]: không giờ cố định ([timeOfDay] là giờ nhắc nếu [remind]).
   ///
-  /// [setId]: thời gian biểu chứa lịch; không truyền thì dùng thời gian biểu đang bật đầu tiên (chưa có thì tạo thời gian
-  /// biểu mặc định). `StateError` khi thời gian biểu đã tắt hay đã xóa.
+  /// [setId]: thời gian biểu chứa lịch; không truyền thì dùng thời gian biểu đang chạy (chưa có thì tạo thời gian biểu
+  /// mặc định). `StateError` khi thời gian biểu đã tắt hay đã xóa.
   Future<int> addSchedule(
     int productId,
     int timeOfDay,
@@ -168,22 +168,25 @@ abstract interface class JournalRepository {
 
   /// Tạo thời gian biểu [name] (bắt buộc, tối đa 40 ký tự, không trùng tên một thời gian biểu chưa xóa, không phân biệt
   /// hoa thường; `ArgumentError` khi trống hay quá dài, `StateError` khi trùng). [copyFrom]: chép các lịch đang mở của
-  /// thời gian biểu đó (hoặc lịch bị tắt của nó, nếu đang tắt) từ [today]. Trả mã mới.
+  /// thời gian biểu đó (hoặc lịch bị tắt của nó, nếu đang tắt) từ [today]; giờ đã đánh dấu hôm nay thì chép từ ngày mai.
+  /// **Chỉ một thời gian biểu chạy tại một thời điểm**: cái mới chạy, cái đang chạy trước đó tắt. Trả mã mới.
   Future<int> createScheduleSet(String name, {int? copyFrom, required String today});
 
   /// Đổi tên (cùng quy tắc tên như [createScheduleSet]).
   Future<void> renameScheduleSet(int id, String name);
 
-  /// Bật hoặc tắt. Tắt: lịch đang mở hoặc sắp bắt đầu của nó kết thúc từ [today] (hôm nay đã đánh dấu thì từ ngày mai) và
-  /// được đánh dấu "bị tắt". Bật: lập lại các lịch bị tắt từ [today] với ngày kết thúc ban đầu; bỏ qua lịch của sản phẩm
-  /// đã lưu trữ hay đã hết hạn. Đã đúng trạng thái thì không làm gì.
+  /// Bật hoặc tắt. Tắt: mọi lịch đang mở hoặc sắp bắt đầu của nó kết thúc **từ [today]** (kể cả giờ đã đánh dấu hôm nay;
+  /// lần uống đã ghi giữ nguyên ở Nhật ký) và được đánh dấu "bị tắt". Bật: tắt thời gian biểu đang chạy (nếu có), rồi lập
+  /// lại các lịch bị tắt của nó từ [today] (giờ đã đánh dấu hôm nay thì từ ngày mai) với ngày kết thúc ban đầu; bỏ qua
+  /// lịch của sản phẩm đã lưu trữ hay đã hết hạn. Đã đúng trạng thái thì không làm gì.
   Future<void> setScheduleSetEnabled(int id, bool enabled, {required String today});
 
   /// Xóa thời gian biểu: lịch của nó kết thúc như khi Tắt nhưng không đánh dấu bị tắt; thời gian biểu biến khỏi danh
   /// sách. Trả dữ liệu cho [undoDeleteScheduleSet].
   Future<ScheduleSetDeletion> deleteScheduleSet(int id, {required String today});
 
-  /// Hoàn tác [deleteScheduleSet]: trả ngày kết thúc và cờ bị tắt của từng lịch, hiện lại thời gian biểu.
+  /// Hoàn tác [deleteScheduleSet]: trả ngày kết thúc và cờ bị tắt của từng lịch, hiện lại thời gian biểu. Nếu trong lúc
+  /// chờ đã có thời gian biểu khác chạy thì cái được hoàn tác ở trạng thái tắt.
   Future<void> undoDeleteScheduleSet(ScheduleSetDeletion deletion);
 
   /// Mọi lịch bị tắt (theo thời gian biểu đang tắt), xếp theo giờ rồi mã.
@@ -1237,13 +1240,47 @@ class InMemoryJournalRepository implements JournalRepository {
     suspended: suspended ?? s.suspended,
   );
 
-  /// Ngày một lịch kết thúc khi đóng từ [today]; null khi không cần đóng (xem bản Drift).
+  /// Ngày một lịch kết thúc khi đóng cả thời gian biểu từ [today]: luôn từ hôm nay; null khi không cần đóng (xem bản
+  /// Drift).
   String? _endDayFor(Schedule s, String today) {
-    final marked = _occurrences.any((o) => o.scheduleId == s.id && o.day == today);
-    var to = marked ? nextDay(today) : today;
+    var to = today;
     if (to.compareTo(s.validFrom) < 0) to = s.validFrom;
     if (s.validTo != null && s.validTo!.compareTo(to) <= 0) return null;
     return to;
+  }
+
+  /// Ngày sớm nhất lịch [s] được lập lại khi chép hay bật lại từ [today] (xem bản Drift).
+  String _restartDay(Schedule s, String today) =>
+      _occurrences.any((o) => o.scheduleId == s.id && o.day == today) ? nextDay(today) : today;
+
+  void _disableScheduleSet(_SetRow row, String today) {
+    for (final s in _openSchedulesOf(row.id, today)) {
+      final to = _endDayFor(s, today);
+      if (to == null) continue;
+      _suspendedTo[s.id] = s.validTo;
+      _schedules[_schedules.indexWhere((x) => x.id == s.id)] = _scheduleWith(s, validTo: to, suspended: true);
+    }
+    row.enabled = false;
+  }
+
+  void _enableScheduleSet(_SetRow row, String today) {
+    for (final s in [
+      for (final x in _schedules)
+        if (x.setId == row.id && x.suspended) x,
+    ]) {
+      final from = _laterDay(_laterDay(today, s.validTo ?? today), _restartDay(s, today));
+      _copySchedule(s, setId: row.id, from: from, to: _suspendedTo[s.id]);
+      _schedules[_schedules.indexWhere((x) => x.id == s.id)] = _scheduleWith(s, validTo: s.validTo, suspended: false);
+      _suspendedTo.remove(s.id);
+    }
+    row.enabled = true;
+  }
+
+  /// Tắt mọi thời gian biểu đang bật trừ [exceptId] (chỉ một thời gian biểu chạy tại một thời điểm).
+  void _disableOtherScheduleSets(int exceptId, String today) {
+    for (final s in _scheduleSets) {
+      if (s.deletedOn == null && s.enabled && s.id != exceptId) _disableScheduleSet(s, today);
+    }
   }
 
   List<Schedule> _openSchedulesOf(int setId, String today) =>
@@ -1301,11 +1338,13 @@ class InMemoryJournalRepository implements JournalRepository {
         _copySchedule(
           s,
           setId: row.id,
-          from: _laterDay(today, s.validFrom),
+          from: _laterDay(_restartDay(s, today), s.validFrom),
           to: source.enabled ? s.validTo : _suspendedTo[s.id],
         );
       }
     }
+    // Chỉ một thời gian biểu chạy: cái mới chạy, cái đang chạy trước đó tắt (sau khi đã chép xong từ nó).
+    _disableOtherScheduleSets(row.id, today);
     _changed(JournalWrites.scheduleSet);
     return row.id;
   }
@@ -1325,24 +1364,12 @@ class InMemoryJournalRepository implements JournalRepository {
       return;
     }
     if (!enabled) {
-      for (final s in _openSchedulesOf(id, today)) {
-        final to = _endDayFor(s, today);
-        if (to == null) continue;
-        _suspendedTo[s.id] = s.validTo;
-        _schedules[_schedules.indexWhere((x) => x.id == s.id)] = _scheduleWith(s, validTo: to, suspended: true);
-      }
+      _disableScheduleSet(row, today);
     } else {
-      for (final s in [
-        for (final x in _schedules)
-          if (x.setId == id && x.suspended) x,
-      ]) {
-        final from = _laterDay(today, s.validTo ?? today);
-        _copySchedule(s, setId: id, from: from, to: _suspendedTo[s.id]);
-        _schedules[_schedules.indexWhere((x) => x.id == s.id)] = _scheduleWith(s, validTo: s.validTo, suspended: false);
-        _suspendedTo.remove(s.id);
-      }
+      // Chỉ một thời gian biểu chạy: bật cái này thì cái đang chạy (nếu có) tự tắt.
+      _disableOtherScheduleSets(id, today);
+      _enableScheduleSet(row, today);
     }
-    row.enabled = enabled;
     _changed(JournalWrites.scheduleSet);
   }
 
@@ -1388,8 +1415,12 @@ class InMemoryJournalRepository implements JournalRepository {
         _suspendedTo.remove(u.scheduleId);
       }
     }
+    row.name = _freeScheduleSetName(row.name); // trước khi bỏ cờ xóa, kẻo tự trùng với chính nó
     row.deletedOn = null;
-    row.name = _freeScheduleSetName(row.name);
+    // Chỉ một chạy một lúc: nếu đã có thời gian biểu khác chạy khi chờ Hoàn tác thì cái được hoàn tác về trạng thái tắt.
+    if (deletion.wasEnabled && _scheduleSets.any((s) => s.deletedOn == null && s.enabled && s.id != row.id)) {
+      _disableScheduleSet(row, dayKey(clock.now()));
+    }
     _changed(JournalWrites.scheduleSet);
   }
 

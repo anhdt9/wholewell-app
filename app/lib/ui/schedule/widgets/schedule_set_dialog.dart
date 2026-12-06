@@ -84,6 +84,7 @@ class _SetNameDialogState extends State<_SetNameDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final renaming = widget.renameId != null;
+    final running = widget.vm.runningSet;
     return AlertDialog(
       scrollable: true,
       title: Text(renaming ? l10n.setRenameTitle : l10n.setNewTitle),
@@ -116,6 +117,11 @@ class _SetNameDialogState extends State<_SetNameDialog> {
               const SizedBox(height: AppSpacing.sm),
               Text(l10n.setCopyHint, style: Theme.of(context).textTheme.bodySmall),
             ],
+          ],
+          // Chỉ một thời gian biểu chạy: tạo cái mới thì cái đang chạy tắt.
+          if (!renaming && running != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(l10n.setNewReplaces(running.name), style: Theme.of(context).textTheme.bodySmall),
           ],
         ],
       ),
