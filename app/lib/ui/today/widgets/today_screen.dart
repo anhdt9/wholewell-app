@@ -1268,8 +1268,10 @@ class _NutrientRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        // Mũi tên ở đuôi, cách mép như `ListTile`: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được").
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.md, AppSpacing.xl, AppSpacing.md),
+        // Mũi tên ở đuôi: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được"). Biểu tượng 24 dp có nét mũi tên
+        // hẹp, nằm giữa; lề phải 8 để nét mũi tên cách mép 16, bằng lề trái (chủ dự án góp ý 06/12/2026: lề 24 ở
+        // đây làm cột chữ lệch, thanh ngắn lại).
+        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.md),
         child: Row(
           children: [
             Expanded(child: content),

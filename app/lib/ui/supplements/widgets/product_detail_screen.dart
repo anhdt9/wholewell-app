@@ -226,35 +226,6 @@ class ProductDetailScreen extends StatelessWidget {
             top: AppSpacing.xs,
             child: Text(l10n.scheduleServingHelper(fmt(p.unitsPerServing), unit), style: muted),
           ),
-          SectionHeader(l10n.supplementsStock),
-          ListTile(
-            leading: const Icon(Symbols.package_2),
-            title: Text(expiry == null ? stock : l10n.stockWithExpiry(stock, fmtExpiryMonth(expiry))),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Số còn đi được bao xa theo lịch (đặc tả planner, đợt 0).
-                if (summary.forecast case final forecast?)
-                  for (final line in forecastLines(l10n, forecast, p.countUnit, clock.now())) Text(line),
-                summary.expiredRemaining > 0
-                    ? Text(l10n.stockExpired(fmt(summary.expiredRemaining), unit))
-                    : Text(l10n.stockBoxesHint(detail.boxes.length)),
-              ],
-            ),
-            trailing: const Icon(Symbols.chevron_right),
-            onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
-          ),
-          SectionHeader(l10n.productIngredientsTitle(detail.ingredients.length)),
-          for (final ing in detail.ingredients)
-            _IngredientTile(
-              name: _ingredientName(l10n, ing, vm.pack),
-              details: _ingredientSub(l10n, ing, vm.pack),
-              amount: _ingredientAmount(ing),
-            ),
-          if (label != null && label.suggestedUse.isNotEmpty)
-            _LabelSection(title: l10n.productSuggestedUse, text: label.suggestedUse),
-          if (label != null && label.otherIngredients.isNotEmpty)
-            _LabelSection(title: l10n.productOtherIngredients, text: label.otherIngredients),
           SectionHeader(l10n.productSchedules),
           for (final row in schedules) _scheduleTile(context, l10n, vm, row, unit),
           if (vm.unmarkedCount > 0)
@@ -287,6 +258,44 @@ class ProductDetailScreen extends StatelessWidget {
                 detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(n), n.timesOfDay),
               ),
             ),
+          SectionHeader(l10n.supplementsStock),
+          ListTile(
+            leading: const Icon(Symbols.package_2),
+            title: Text(expiry == null ? stock : l10n.stockWithExpiry(stock, fmtExpiryMonth(expiry))),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Số còn đi được bao xa theo lịch (đặc tả planner, đợt 0).
+                if (summary.forecast case final forecast?)
+                  for (final line in forecastLines(l10n, forecast, p.countUnit, clock.now())) Text(line),
+                summary.expiredRemaining > 0
+                    ? Text(l10n.stockExpired(fmt(summary.expiredRemaining), unit))
+                    : Text(l10n.stockBoxesHint(detail.boxes.length)),
+              ],
+            ),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
+          ),
+          // Cùng kiểu hai mục nhãn bên dưới (thu gọn được), mở sẵn vì đây là thông tin chính của sản phẩm.
+          if (detail.ingredients.isEmpty)
+            ListTile(title: Text(l10n.productIngredientsTitle(0)))
+          else
+            ExpansionTile(
+              title: Text(l10n.productIngredientsTitle(detail.ingredients.length)),
+              initiallyExpanded: true,
+              children: [
+                for (final ing in detail.ingredients)
+                  _IngredientTile(
+                    name: _ingredientName(l10n, ing, vm.pack),
+                    details: _ingredientSub(l10n, ing, vm.pack),
+                    amount: _ingredientAmount(ing),
+                  ),
+              ],
+            ),
+          if (label != null && label.suggestedUse.isNotEmpty)
+            _LabelSection(title: l10n.productSuggestedUse, text: label.suggestedUse),
+          if (label != null && label.otherIngredients.isNotEmpty)
+            _LabelSection(title: l10n.productOtherIngredients, text: label.otherIngredients),
           SectionHeader(l10n.productManage),
           ListTile(
             leading: const Icon(Symbols.edit),

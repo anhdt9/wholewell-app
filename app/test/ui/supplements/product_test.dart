@@ -241,6 +241,30 @@ void main() {
     expect(find.text('Kẽm 15'), findsOneWidget);
   });
 
+  testWidgets('màn Chi tiết sản phẩm: Thành phần mỗi khẩu phần cùng kiểu mục nhãn, mở sẵn, thu gọn được', (
+    tester,
+  ) async {
+    final supplements = FakeSupplementRepository()..setDetail(_detail());
+    final vm = _detailVm(supplements, FakeScheduleRepository());
+    usePhoneViewport(tester, size: const Size(400, 1600));
+    await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
+
+    final section = find.widgetWithText(ExpansionTile, 'Thành phần mỗi khẩu phần (1)');
+    final label = find.widgetWithText(ExpansionTile, 'Cách dùng trên nhãn');
+    expect(section, findsOneWidget);
+    expect(label, findsOneWidget);
+    // Không còn là tiêu đề nhóm trơn: có mũi tên thu gọn như mục nhãn.
+    expect(find.descendant(of: section, matching: find.byIcon(Icons.expand_more)), findsOneWidget);
+    expect(find.descendant(of: label, matching: find.byIcon(Icons.expand_more)), findsOneWidget);
+    // Lịch cần để ý nhất nên nằm trên Kho.
+    expect(tester.getTopLeft(find.text('Lịch')).dy, lessThan(tester.getTopLeft(find.text('Kho')).dy));
+    // Mở sẵn: thấy thành phần; chạm tiêu đề thì thu gọn.
+    expect(find.text('Kẽm'), findsOneWidget);
+    await tester.tap(find.text('Thành phần mỗi khẩu phần (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kẽm'), findsNothing);
+  });
+
   testWidgets('màn Hộp: số còn lại âm báo lỗi dưới ô; lưu lỗi mở hộp thoại; lưu hộp mới', (tester) async {
     final repo = FakeSupplementRepository()..setDetail(_detail());
     final vm = ProductBoxesViewModel(supplements: repo, productId: 4);

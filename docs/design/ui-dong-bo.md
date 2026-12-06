@@ -358,17 +358,19 @@ Màn tìm món (K7):
 ├────────────────────────────────────┤
 │ Magie 250 mg (giả lập)             │ headlineSmall, xuống dòng được (D12)
 │ 1 khẩu phần = 1 viên               │
+│ Lịch                               │ lên đầu: cần để ý nhất (06/12/2026)
+│ ⏰ Mỗi ngày 1 viên lúc 21:30     ▸ │
+│ ＋ Thêm lịch                     ▸ │
 │ Kho                                │
 │ ▤ Còn 3 viên · HSD 06/2027       ▸ │ → Hộp
 │    1 hộp · Chạm để xem / thêm hộp  │
-│ Thành phần mỗi khẩu phần (1)       │
+│ Thành phần mỗi khẩu phần (1)     ⌃ │ thu gọn được như hai mục nhãn, mở sẵn
 │ Magie · nhãn 250 mg         250 mg │
-│ ✎ Sửa thành phần                 ▸ │ dòng danh sách, không là nút chữ
-│ Lịch                               │
-│ ⏰ Mỗi ngày 1 viên lúc 21:30     ▸ │
-│ ＋ Thêm lịch                     ▸ │
+│ Cách dùng trên nhãn              ⌄ │ chỉ có khi thư viện nhãn có
+│ Thành phần khác (theo nhãn)      ⌄ │
 │ Quản lý                            │ thay menu ⋮ (C4)
 │ ✎ Sửa thông tin sản phẩm         ▸ │
+│ ✎ Sửa thành phần                 ▸ │ dòng danh sách, không là nút chữ
 │ 🗄 Lưu trữ sản phẩm                │ mở hộp thoại: không ▸
 ├────────────────────────────────────┤
 │ [          Ghi lần uống          ] │ nút chính ghim đáy
