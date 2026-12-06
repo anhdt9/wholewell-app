@@ -1,6 +1,6 @@
 # Thiết kế UX: Nhiều thời gian biểu uống
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/timetables.md](../specs/timetables.md)
 
 ## Luồng người dùng

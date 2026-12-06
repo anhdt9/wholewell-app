@@ -1,6 +1,6 @@
 # Đặc tả: Nhiều thời gian biểu uống
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/timetables.md](../design/timetables.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 06/12/2026; mục 131 trong [docs/status.md](../status.md). Nối tiếp [đặc tả lịch kế hoạch](planner.md).
 
@@ -14,6 +14,9 @@ Quản lý **nhiều thời gian biểu uống**: mỗi cái có tên, là một
 2. **Xóa** một thời gian biểu = kết thúc mọi giờ của nó **từ hôm nay**; lần uống đã ghi và nhật ký giữ nguyên; có Hoàn tác.
 3. **Tắt** (giữ lại để bật sau) là việc riêng, tách khỏi Xóa.
 4. Thời gian biểu hiện có chuyển thành một thời gian biểu đầu tiên, không mất gì.
+5. Hai thời gian biểu cùng bật có cùng sản phẩm và giờ: **cho cộng dồn lượng** và báo một dòng nhẹ (chủ dự án duyệt theo đề xuất, 06/12/2026).
+6. Tạo thời gian biểu mới có ô tùy chọn **"Sao chép từ"** một thời gian biểu có sẵn.
+7. Thời gian biểu hiện có sau khi nâng cấp tên **"Thời gian biểu của tôi"**.
 
 ## Người dùng và tình huống
 
@@ -37,7 +40,7 @@ Quản lý **nhiều thời gian biểu uống**: mỗi cái có tên, là một
 - **Dữ liệu (lược đồ v7):**
   - Bảng mới `schedule_sets(id INTEGER PK, name TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, deleted_on TEXT NULL)`. `deleted_on` là ngày xóa (xóa mềm): bản ghi giữ để các lịch cũ vẫn có chỗ tham chiếu và nhật ký, "Chưa đánh dấu" của ngày trước đọc được.
   - Cột `schedules.set_id INTEGER NOT NULL REFERENCES schedule_sets(id)`; chỉ số `schedules(set_id)`.
-  - Cột `schedules.suspended INTEGER NOT NULL DEFAULT 0 CHECK (suspended IN (0,1))`: lịch bị kết thúc do **Tắt** (để Bật lập lại đúng).
+  - Cột `schedules.suspended INTEGER NOT NULL DEFAULT 0 CHECK (suspended IN (0,1))` và `schedules.suspended_to TEXT NULL`: lịch bị kết thúc do **Tắt**; `suspended_to` giữ ngày kết thúc ban đầu (null: không ngày kết thúc) để Bật lập lại đúng. `set_id` là số nguyên thường, không `REFERENCES` (SQLite không cho thêm cột tham chiếu có giá trị mặc định khác null khi đang bật khóa ngoại).
   - Di chuyển v6 → v7: tạo một `schedule_sets` tên "Thời gian biểu của tôi" (bật), gán `set_id` cho **mọi** lịch hiện có (kể cả đã kết thúc). Bản sao lưu cũ khôi phục vào app mới được nâng như mọi lần; bản sao lưu mới vào app cũ báo "cần cập nhật" như hiện nay.
 - **Interface** (`ScheduleRepository`, Drift và bản trong bộ nhớ): `scheduleSets()`, `createScheduleSet(name, {copyFrom})`, `renameScheduleSet`, `setScheduleSetEnabled(id, enabled, today)`, `deleteScheduleSet(id, today)` trả dữ liệu hoàn tác, `undoDeleteScheduleSet`; `addSchedule` và `applyEdits` nhận `setId`.
 - **Luồng xử lý:**
@@ -74,6 +77,4 @@ Quản lý **nhiều thời gian biểu uống**: mỗi cái có tên, là một
 
 ## Câu hỏi còn mở
 
-1. Hai thời gian biểu cùng bật có cùng sản phẩm, cùng giờ: cộng dồn lượng và báo nhẹ (đề xuất), hay không cho tạo?
-2. Tạo mới có ô "Sao chép từ" (đề xuất: có, tùy chọn)?
-3. Tên mặc định của thời gian biểu hiện có sau khi nâng cấp: "Thời gian biểu của tôi" được không?
+Không còn. Ba câu hỏi ban đầu đã chốt ở mục "Đã chốt" (5, 6, 7).
