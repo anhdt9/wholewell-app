@@ -256,15 +256,33 @@ void main() {
     expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
   });
 
+  testWidgets(
+    'màn: nút theo giờ như thẻ ở Hôm nay: sớm hơn 1 giờ không có nút, trong 1 giờ trước "Uống sớm?", từ đúng giờ '
+    '"Đã uống", quá 2 giờ "Đánh dấu"',
+    (tester) async {
+      final f = _Fakes();
+      // Bây giờ 08:30: 10:00 còn 1 giờ 30 phút; 09:20 còn 50 phút; 08:00 đã quá 30 phút; 06:00 đã quá 2 giờ 30 phút.
+      f.schedules.setDay(_today, (
+        schedules: [_at(1, 4, 6 * 60), _at(2, 4, 8 * 60), _at(3, 5, 9 * 60 + 20), _at(4, 5, 10 * 60)],
+        occurrences: const [],
+      ));
+      await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+      expect(find.text('Uống sớm?'), findsOneWidget, reason: 'chỉ lần 09:20');
+      expect(find.widgetWithText(FilledButton, 'Đã uống'), findsOneWidget, reason: 'chỉ lần 08:00');
+      expect(find.text('Đánh dấu'), findsOneWidget, reason: 'chỉ lần 06:00');
+      expect(find.text('Bỏ qua'), findsNWidgets(4), reason: 'mọi lần đều bỏ qua được');
+    },
+  );
+
   testWidgets('màn: uống sớm hỏi theo lịch hay lần uống thêm; bỏ qua lỗi báo snack', (tester) async {
     final f = _Fakes();
-    f.schedules.setDay(_today, (schedules: [_at(3, 5, 21 * 60)], occurrences: const []));
+    f.schedules.setDay(_today, (schedules: [_at(3, 5, 9 * 60)], occurrences: const []));
     await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
     expect(find.text('Vitamin C · 2 viên'), findsOneWidget);
 
     await tester.tap(find.text('Uống sớm?'));
     await tester.pumpAndSettle();
-    expect(find.text('Ghi cho lần 21:00 theo lịch hay lần uống thêm?'), findsOneWidget);
+    expect(find.text('Ghi cho lần 09:00 theo lịch hay lần uống thêm?'), findsOneWidget);
     expect(find.text('Uống sớm'), findsOneWidget);
     // Chạm dòng là ghi ngay: không có mũi tên › như dòng mở màn khác.
     final sheet = find.byType(BottomSheet);

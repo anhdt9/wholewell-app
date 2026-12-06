@@ -1,5 +1,6 @@
-/// Pha của một lần uống theo lịch so với giờ hiện tại: còn sớm, trong khung ±2 giờ, quá giờ, đã uống, đã bỏ qua. Thẻ
-/// lần uống kế tiếp ở Hôm nay dùng [classifyNextDosePhase], chỉ vào khung từ đúng giờ uống.
+/// Pha của một lần uống theo lịch so với giờ hiện tại: còn sớm, trong khung ±2 giờ, quá giờ, đã uống, đã bỏ qua.
+/// Thẻ lần uống kế tiếp ở Hôm nay và màn Lần uống hôm nay dùng [classifyNextDosePhase], chỉ vào khung từ đúng giờ uống
+/// (chủ dự án sửa 06/12/2026: màn danh sách trước đây mở nút "Đã uống" sớm 2 giờ).
 library;
 
 import 'package:journal_db/models.dart';
@@ -31,6 +32,8 @@ ScheduleWindowPhase classifyNextDosePhase({
   required String scheduleDay,
   required DateTime now,
 }) {
+  // Lịch không giờ cố định: lúc nào trong ngày cũng đánh dấu được.
+  if (schedule.anytime) return ScheduleWindowPhase.inWindow;
   if (now.isBefore(_scheduledAt(scheduleDay, schedule.timeOfDay))) return ScheduleWindowPhase.early;
   return classifySchedulePhase(schedule: schedule, scheduleDay: scheduleDay, now: now);
 }

@@ -86,7 +86,7 @@ Nút "Đã uống" ở Hôm nay mang nghĩa "đã uống rồi mà quên đánh 
 | T đến T + 2 giờ | Thẻ nhấn, nút lớn | Đã uống / Đã uống cả {n} |
 | Sau T + 2 giờ | Một dòng | Đánh dấu |
 
-Thẻ tự đổi khi tới giờ. Màn "Lần uống hôm nay" giữ khung ±2 giờ. "Đã uống" vẫn ghi theo giờ bấm.
+Thẻ tự đổi khi tới giờ. Màn "Lần uống hôm nay" dùng cùng quy tắc (sửa 06/12/2026, trước đây mở "Đã uống" sớm 2 giờ). "Đã uống" vẫn ghi theo giờ bấm.
 
 "Uống sớm?" chỉ trong 1 giờ trước giờ uống: chủ dự án yêu cầu 05/12/2026.
 

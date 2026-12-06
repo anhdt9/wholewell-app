@@ -241,10 +241,10 @@ void main() {
       initialBoxRemaining: 30,
     );
     final today = dayKey(state.day);
-    // 06:00 overdue, 12:00 inWindow, 20:00 early khi now = 12:15
+    // 06:00 overdue, 12:00 inWindow, 13:00 early (còn 45 phút, trong 1 giờ trước giờ uống) khi now = 12:15
     await state.addSchedule(pid, 360, 1, validFrom: today);
     await state.addSchedule(pid, 720, 1, validFrom: today);
-    await state.addSchedule(pid, 1200, 1, validFrom: today);
+    await state.addSchedule(pid, 780, 1, validFrom: today);
     final now = DateTime(state.day.year, state.day.month, state.day.day, 12, 15);
 
     usePhoneViewport(tester);
