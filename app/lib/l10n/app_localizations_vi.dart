@@ -1886,10 +1886,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get remindersSwitch => 'Thông báo nhắc giờ';
 
   @override
+  String get remindersSwitchHint => 'Bấm \"Đã uống\" trên thông báo cần mở khóa máy trước khi ghi.';
+
+  @override
+  String get remindersGroupReminder => 'Nhắc uống';
+
+  @override
+  String get remindersGroupOther => 'Khác';
+
+  @override
   String get remindersShowDetails => 'Hiện tên sản phẩm trên thông báo';
 
   @override
-  String get remindersShowDetailsExample => 'Ví dụ: \"Vitamin C 500 mg\" dưới tiêu đề \"Đến giờ uống\".';
+  String get remindersShowDetailsExample =>
+      'Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\". Bật thì thêm tên, ví dụ \"Vitamin C 500 mg\".';
 
   @override
   String get remindersShowDetailsWarning =>

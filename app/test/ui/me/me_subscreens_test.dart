@@ -283,6 +283,46 @@ void main() {
     expect(find.byType(NotificationSettingsScreen), findsOneWidget, reason: 'mở từ tab Tôi thì không tự đóng');
   });
 
+  testWidgets(
+    'màn Nhắc giờ: chưa bật giữ lời giới thiệu và lưu ý; đã bật chia hai nhóm, cảnh báo nằm trong nhóm Nhắc uống',
+    (tester) async {
+      // Chưa bật: lời người dùng đọc trước khi đồng ý.
+      final off = NotificationSettingsViewModel(
+        settings: FakeSettingsRepository(),
+        notifications: FakeNotificationService(),
+      );
+      addTearDown(off.dispose);
+      await pumpScreen(tester, NotificationSettingsScreen(viewModel: off));
+      expect(find.text('Nhận thông báo khi tới giờ uống bổ sung.'), findsOneWidget);
+      expect(find.textContaining('Mặc định màn hình khóa chỉ hiện'), findsOneWidget);
+      expect(find.text('Nhắc uống'), findsNothing);
+
+      // Đã bật: không còn đoạn giới thiệu và gạch đầu dòng ở đầu màn; ý của chúng nằm ở dòng phụ từng công tắc.
+      final on = NotificationSettingsViewModel(
+        settings: FakeSettingsRepository(SettingsData(notificationConsent: _notifications)),
+        notifications: FakeNotificationService(),
+      );
+      addTearDown(on.dispose);
+      await pumpScreen(tester, NotificationSettingsScreen(viewModel: on));
+      expect(find.text('Nhận thông báo khi tới giờ uống bổ sung.'), findsNothing);
+      expect(find.textContaining('• '), findsNothing);
+      expect(find.text('Bấm "Đã uống" trên thông báo cần mở khóa máy trước khi ghi.'), findsOneWidget);
+      await on.setShowDetails.execute(true);
+      await tester.pumpAndSettle();
+
+      double top(String text) => tester.getTopLeft(find.textContaining(text)).dy;
+      final order = [
+        top('Nhắc uống'),
+        top('Thông báo nhắc giờ'),
+        top('Hiện tên sản phẩm trên thông báo'),
+        top('Tên sản phẩm bổ sung sẽ hiển thị'),
+        top('Khác'),
+        top('Báo khi sản phẩm sắp hết'),
+      ];
+      expect(order, [...order]..sort(), reason: 'thứ tự: nhóm, hai công tắc, cảnh báo, nhóm Khác, sắp hết');
+    },
+  );
+
   testWidgets('bật nhắc giờ lần đầu mà máy chưa cho nhắc đúng giờ: ở lại xin thêm, cấp xong thì đóng', (tester) async {
     final scheduler = FakeNotificationService(exactAlarmsGranted: false);
     final result = await _enableForFirstTime(tester, scheduler);

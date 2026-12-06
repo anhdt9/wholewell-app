@@ -130,6 +130,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Sang Chi tiết sản phẩm: có mục Cách dùng trên nhãn & Thành phần khác (theo nhãn).
+    // Lịch lên đầu nên các mục nhãn nằm thấp hơn: cuộn tới.
+    await tester.scrollUntilVisible(find.text('Thành phần khác (theo nhãn)'), 300);
     expect(find.text('Cách dùng trên nhãn'), findsOneWidget);
     expect(find.text('Thành phần khác (theo nhãn)'), findsOneWidget);
   });

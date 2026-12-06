@@ -2775,11 +2775,23 @@
   "@remindersSwitch": {
     "description": "Nhắc giờ: công tắc bật, tắt."
   },
+  "remindersSwitchHint": "Bấm \"Đã uống\" trên thông báo cần mở khóa máy trước khi ghi.",
+  "@remindersSwitchHint": {
+    "description": "Nhắc giờ: dòng phụ dưới công tắc nhắc giờ."
+  },
+  "remindersGroupReminder": "Nhắc uống",
+  "@remindersGroupReminder": {
+    "description": "Nhắc giờ: tiêu đề nhóm công tắc nhắc uống."
+  },
+  "remindersGroupOther": "Khác",
+  "@remindersGroupOther": {
+    "description": "Nhắc giờ: tiêu đề nhóm các thông báo khác."
+  },
   "remindersShowDetails": "Hiện tên sản phẩm trên thông báo",
   "@remindersShowDetails": {
     "description": "Nhắc giờ: công tắc hiện tên sản phẩm."
   },
-  "remindersShowDetailsExample": "Ví dụ: \"Vitamin C 500 mg\" dưới tiêu đề \"Đến giờ uống\".",
+  "remindersShowDetailsExample": "Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\". Bật thì thêm tên, ví dụ \"Vitamin C 500 mg\".",
   "@remindersShowDetailsExample": {
     "description": "Nhắc giờ: ví dụ dưới công tắc hiện tên sản phẩm."
   },

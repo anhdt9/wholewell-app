@@ -90,7 +90,7 @@ Giá trị mặc định (cỡ chữ, góc, chiều cao) lấy từ mã token c�
 
 | Phần | Chuẩn |
 |---|---|
-| Chữ | Thang chữ M3 với Be Vietnam Pro: tiêu đề màn `titleLarge` 22; tiêu đề nhóm `titleSmall` 14 đậm vừa, màu chữ phụ (đổi từ màu chính, chủ dự án duyệt 05/12/2026: trông giống nút chữ); tên dòng `bodyLarge` 16; dòng phụ `bodyMedium` 14; chú thích `bodySmall` 12. Màn không đặt cỡ chữ. |
+| Chữ | Thang chữ M3 với Be Vietnam Pro: tiêu đề màn `titleLarge` 22; tiêu đề nhóm `titleMedium` 16 đậm vừa, màu chính (06/12/2026: màu chữ phụ trông như dòng phụ, chữ trắng cỡ 14 ngang chữ thường); tên dòng `bodyLarge` 16; dòng phụ `bodyMedium` 14; chú thích `bodySmall` 12. Màn không đặt cỡ chữ. |
 | Màu | Vai trò màu M3 sinh từ teal #1B6B5C, một hạt cho cả sáng và tối. Màu riêng (bổ sung, béo, trong khoảng, cảnh báo) sinh theo cách "custom color" của M3 từ màu gốc, đặt trong `ThemeExtension`; bảng và tương phản ở thiết kế. |
 | Hình dạng | Mặc định M3: nút bo tròn hẳn, ô nhập góc 4, thẻ chọn góc 8, thẻ góc 12, nút nổi góc 16, hộp thoại và bảng đáy góc 28. |
 | Khoảng cách | Lưới 4 dp (`AppSpacing`); lề màn 16; giữa các nhóm 24. |

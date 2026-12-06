@@ -120,12 +120,12 @@ void main() {
       );
       double size(String s) => tester.renderObject<RenderParagraph>(find.text(s)).text.style!.fontSize!;
       expect(size('Tiêu đề'), 22);
-      expect(size('Nhóm'), 14);
+      expect(size('Nhóm'), 16);
       expect(size('Tên dòng'), 16);
       expect(size('Dòng phụ'), 14);
     });
 
-    testWidgets('tiêu đề nhóm dùng màu chữ phụ: màu chính chỉ dành cho thứ bấm được', (tester) async {
+    testWidgets('tiêu đề nhóm: cỡ 16, đậm vừa, màu chính; khác màu tên dòng và dòng phụ', (tester) async {
       for (final b in Brightness.values) {
         final theme = _theme(b);
         await tester.pumpWidget(
@@ -135,8 +135,12 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final color = tester.renderObject<RenderParagraph>(find.text('Nhóm')).text.style!.color;
-        expect(color, theme.colorScheme.onSurfaceVariant, reason: '$b');
+        final style = tester.renderObject<RenderParagraph>(find.text('Nhóm')).text.style!;
+        expect(style.color, theme.colorScheme.primary, reason: '$b');
+        expect(style.color, isNot(theme.colorScheme.onSurface), reason: '$b');
+        expect(style.color, isNot(theme.colorScheme.onSurfaceVariant), reason: '$b');
+        expect(style.fontSize, 16, reason: '$b');
+        expect(style.fontWeight, FontWeight.w500, reason: '$b');
       }
     });
 

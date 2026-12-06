@@ -771,6 +771,8 @@ flowchart LR
 
 #### Chi tiết sản phẩm: mục Lịch và mục 118 (phương án A)
 
+Cập nhật 06/12/2026 (chủ dự án): mục Lịch nằm trên Kho, và "Thành phần mỗi khẩu phần" thu gọn được như hai mục nhãn; thứ tự đầy đủ ở [ui-dong-bo](ui-dong-bo.md), mục Sản phẩm. Khung dưới đây chỉ minh họa mục Lịch và Quản lý.
+
 ```
 │ Thành phần mỗi khẩu phần (19)    │
 │ Vitamin B1 …            0,57 mg  │
