@@ -104,32 +104,42 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         children: [
-          Gutter(top: AppSpacing.sm, child: Text(l10n.remindersIntro)),
-          Gutter(
-            top: AppSpacing.md,
-            bottom: AppSpacing.md,
-            child: Text(l10n.remindersPrivacyNotes, style: t.bodySmall),
-          ),
-          if (!vm.enabled)
+          // Chưa bật: lời giới thiệu và ba lưu ý quyền riêng tư là lời người dùng đọc trước khi đồng ý. Đã bật: ba ý này
+          // nằm ở dòng phụ từng công tắc, không nói lặp ở đầu màn (chủ dự án thấy lộn xộn 06/12/2026).
+          if (!vm.enabled) ...[
+            Gutter(top: AppSpacing.sm, child: Text(l10n.remindersIntro)),
+            Gutter(
+              top: AppSpacing.md,
+              bottom: AppSpacing.md,
+              child: Text(l10n.remindersPrivacyNotes, style: t.bodySmall),
+            ),
             CheckboxListTile(
               controlAffinity: ListTileControlAffinity.leading,
               value: _checked,
               onChanged: busy ? null : (v) => setState(() => _checked = v ?? false),
               title: Text(l10n.remindersConsent),
-            )
-          else ...[
-            SwitchListTile(title: Text(l10n.remindersSwitch), value: true, onChanged: busy ? null : _toggle),
+            ),
+          ] else ...[
+            SectionHeader(l10n.remindersGroupReminder),
+            SwitchListTile(
+              title: Text(l10n.remindersSwitch),
+              subtitle: Text(l10n.remindersSwitchHint),
+              value: true,
+              onChanged: busy ? null : _toggle,
+            ),
             SwitchListTile(
               title: Text(l10n.remindersShowDetails),
               subtitle: Text(l10n.remindersShowDetailsExample),
               value: vm.showDetails,
               onChanged: busy ? null : _toggleShowDetails,
             ),
+            // Cảnh báo nằm trong nhóm Nhắc uống, sát công tắc của nó; tiêu đề nhóm kế ngăn nó khỏi công tắc sau.
             if (vm.showDetails)
               Gutter(
                 top: AppSpacing.sm,
                 child: NoticeCard(tone: NoticeTone.warning, message: l10n.remindersShowDetailsWarning),
               ),
+            SectionHeader(l10n.remindersGroupOther),
             SwitchListTile(
               title: Text(l10n.remindersLowStock),
               subtitle: Text(l10n.remindersLowStockHint),

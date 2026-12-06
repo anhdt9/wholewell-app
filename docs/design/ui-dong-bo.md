@@ -68,7 +68,7 @@ Chuyển màn (04/12/2026): mọi trang dùng chuyển màn Material của Flutt
 | headlineSmall | 24 | Tên món, tên sản phẩm trong thân màn; số lớn trong vòng năng lượng |
 | titleLarge | 22 | Tiêu đề app bar |
 | titleMedium | 16, đậm vừa | Tiêu đề thẻ, ngày trên thanh ngày |
-| titleSmall | 14, đậm vừa, màu chữ phụ | Tiêu đề nhóm trong danh sách. Không dùng màu chính để khỏi trông giống nút chữ (chủ dự án duyệt 05/12/2026) |
+| titleSmall | 14, đậm (600), màu chữ chính | Tiêu đề nhóm trong danh sách. Không dùng màu chính để khỏi trông giống nút chữ (chủ dự án duyệt 05/12/2026); không dùng màu chữ phụ vì trông như dòng phụ bên dưới (chủ dự án góp ý 06/12/2026) |
 | bodyLarge | 16 | Tên dòng, chữ ô nhập |
 | bodyMedium | 14 | Dòng phụ, đoạn giải thích |
 | bodySmall | 12 | Chữ giúp, chú thích, nguồn |
@@ -885,6 +885,30 @@ Giờ trong ngày mở từ Tôi: "Lưu" chỉ hiện khi đã đổi so với g
 ```
 
 Nút "Bật nhắc giờ" khóa tới khi tích đồng ý (màn thường, không phải hộp thoại). Đã bật: hai công tắc "Thông báo nhắc giờ", "Hiện tên sản phẩm trên thông báo", cảnh báo quyền và giờ không chính xác như nay (NoticeCard cảnh báo; "Mở cài đặt", "Cho phép nhắc đúng giờ" là nút viền).
+
+Đã bật (sắp xếp lại 06/12/2026, chủ dự án thấy lộn xộn): hai nhóm, ý nói lặp gom vào dòng phụ, cảnh báo nằm sát công tắc của nó.
+
+```
+┌──────────────────────────────┐
+│ ←  Nhắc giờ                  │
+├──────────────────────────────┤
+│ Nhắc uống                    │ tiêu đề nhóm
+│ Thông báo nhắc giờ    [ ─● ] │
+│  Bấm "Đã uống" trên thông báo│
+│  cần mở khóa máy trước khi ghi
+│ Hiện tên sản phẩm…    [ ○─ ] │
+│  Mặc định màn hình khóa chỉ  │
+│  hiện "Đến giờ uống". Bật thì│
+│  thêm tên, ví dụ "Vitamin C…"│
+│ ┌ ⚠ Tên sản phẩm bổ sung sẽ ┐│ chỉ khi bật
+│ └  hiển thị trên thông báo… ┘│
+│ Khác                         │ tiêu đề nhóm
+│ Báo khi sản phẩm sắp hết [●] │
+│  Một thông báo chung lúc 9 giờ…
+└──────────────────────────────┘
+```
+
+Chưa bật (màn xin đồng ý) giữ nguyên lời giới thiệu và ba gạch đầu dòng quyền riêng tư: đó là lời người dùng đọc trước khi đồng ý. Khi đã bật, ba ý này nằm ở dòng phụ: ý 1 và 2 dưới "Hiện tên sản phẩm" cùng cảnh báo, ý 3 dưới "Thông báo nhắc giờ".
 
 ### Quyền riêng tư, Nguồn số liệu, Chính sách (K2)
 

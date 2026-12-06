@@ -3469,6 +3469,24 @@ abstract class AppLocalizations {
   /// **'Thông báo nhắc giờ'**
   String get remindersSwitch;
 
+  /// Nhắc giờ: dòng phụ dưới công tắc nhắc giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm \"Đã uống\" trên thông báo cần mở khóa máy trước khi ghi.'**
+  String get remindersSwitchHint;
+
+  /// Nhắc giờ: tiêu đề nhóm công tắc nhắc uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc uống'**
+  String get remindersGroupReminder;
+
+  /// Nhắc giờ: tiêu đề nhóm các thông báo khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get remindersGroupOther;
+
   /// Nhắc giờ: công tắc hiện tên sản phẩm.
   ///
   /// In vi, this message translates to:
@@ -3478,7 +3496,7 @@ abstract class AppLocalizations {
   /// Nhắc giờ: ví dụ dưới công tắc hiện tên sản phẩm.
   ///
   /// In vi, this message translates to:
-  /// **'Ví dụ: \"Vitamin C 500 mg\" dưới tiêu đề \"Đến giờ uống\".'**
+  /// **'Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\". Bật thì thêm tên, ví dụ \"Vitamin C 500 mg\".'**
   String get remindersShowDetailsExample;
 
   /// Nhắc giờ: cảnh báo khi bật hiện tên sản phẩm.
