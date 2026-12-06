@@ -194,6 +194,24 @@ void main() {
       expect(titles.map((t) => t.data).where((d) => d == 'Bộ cũ' || d == 'Bộ mới'), ['Bộ mới', 'Bộ cũ']);
     });
 
+    testWidgets('mỗi thời gian biểu một phân đoạn: lịch tạm dừng và nút Tạm dừng nằm trên thời gian biểu đang tắt', (
+      tester,
+    ) async {
+      final resume = dayKey(DateTime.parse(_today).add(const Duration(days: 7)));
+      final f = _Fakes(
+        schedules: [_s(1, _a, 480), Schedule(2, _b.id, 720, 1, resume, null)],
+        sets: const [_old, _newOff],
+      );
+      await _open(tester, f);
+      final paused = tester.getTopLeft(find.text('Đang tạm dừng')).dy;
+      final pauseEntry = tester.getTopLeft(find.text('Tạm dừng…')).dy;
+      final off = tester.getTopLeft(find.text('Bộ mới')).dy;
+      final running = tester.getTopLeft(find.text('Bộ cũ')).dy;
+      expect(running, lessThan(paused), reason: 'phần tạm dừng thuộc thời gian biểu đang chạy, nằm dưới tên của nó');
+      expect(paused, lessThan(off), reason: 'và nằm trên thời gian biểu đang tắt');
+      expect(pauseEntry, lessThan(off));
+    });
+
     testWidgets('Thêm thời gian biểu: tên trống và trùng báo lỗi dưới ô; tên hợp lệ thì tạo', (tester) async {
       final f = _Fakes(schedules: [_s(1, _a, 480)]);
       await _open(tester, f);

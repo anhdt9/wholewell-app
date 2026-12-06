@@ -125,7 +125,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
     } else if (sections.isEmpty) {
       body = EmptyState(icon: Symbols.schedule, message: l10n.setNoneYet, actionLabel: l10n.setAdd, onAction: _newSet);
     } else {
-      body = _list(context, l10n, vm.timetable, sections);
+      body = _list(context, l10n, sections);
     }
 
     return Scaffold(
@@ -137,37 +137,20 @@ class _TimetableScreenState extends State<TimetableScreen> {
     );
   }
 
-  Widget _list(BuildContext context, AppLocalizations l10n, Timetable timetable, List<ScheduleSetSection> sections) {
-    final vm = _vm;
-    return NotificationListener<ScrollNotification>(
-      onNotification: _fab.handle,
-      child: ListView(
-        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance),
-        children: [
-          for (final (i, section) in sections.indexed) ..._setSection(context, l10n, section, first: i == 0),
-          if (timetable.paused.isNotEmpty) SectionHeader(l10n.timetablePausedSection),
-          for (final group in timetable.paused) _pausedTile(l10n, group),
-          if (timetable.runningProducts.isNotEmpty)
-            ListTile(
-              leading: const Icon(Symbols.pause),
-              title: Text(l10n.timetablePauseEntry),
-              trailing: const Icon(Symbols.chevron_right),
-              onTap: _openPause,
-            ),
-          for (final n in vm.notices)
-            Gutter(
-              top: AppSpacing.sm,
-              child: ScheduleRuleNote(
-                message: n.messageVi,
-                detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(n), n.timesOfDay),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget _list(BuildContext context, AppLocalizations l10n, List<ScheduleSetSection> sections) =>
+      NotificationListener<ScrollNotification>(
+        onNotification: _fab.handle,
+        child: ListView(
+          padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance),
+          children: [
+            for (final (i, section) in sections.indexed) ..._setSection(context, l10n, section, first: i == 0),
+          ],
+        ),
+      );
 
-  /// Một thời gian biểu: dòng đầu (tên, công tắc, menu), rồi các giờ của nó như trước và nút "Thêm giờ".
+  /// Một thời gian biểu, gom thành một phân đoạn riêng: dòng đầu (tên, công tắc, menu), rồi các giờ của nó, nút "Thêm
+  /// giờ", lịch đang tạm dừng theo sản phẩm, nút "Tạm dừng…" và các lưu ý theo lịch hôm nay. Chỉ thời gian biểu đang chạy
+  /// có nội dung; cái đang tắt chỉ còn dòng đầu.
   List<Widget> _setSection(
     BuildContext context,
     AppLocalizations l10n,
@@ -215,6 +198,23 @@ class _TimetableScreenState extends State<TimetableScreen> {
             ),
           ),
         ),
+        if (timetable.paused.isNotEmpty) SectionHeader(l10n.timetablePausedSection),
+        for (final group in timetable.paused) _pausedTile(l10n, group),
+        if (timetable.runningProducts.isNotEmpty)
+          ListTile(
+            leading: const Icon(Symbols.pause),
+            title: Text(l10n.timetablePauseEntry),
+            trailing: const Icon(Symbols.chevron_right),
+            onTap: _openPause,
+          ),
+        for (final n in _vm.notices)
+          Gutter(
+            top: AppSpacing.sm,
+            child: ScheduleRuleNote(
+              message: n.messageVi,
+              detail: scheduleNoticeDetailText(l10n, _vm.noticeDetail(n), n.timesOfDay),
+            ),
+          ),
       ],
     ];
   }
