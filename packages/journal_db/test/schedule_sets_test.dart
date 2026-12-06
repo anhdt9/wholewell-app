@@ -1,0 +1,308 @@
+// Nhiều thời gian biểu uống (đặc tả docs/specs/timetables.md): tạo, chép, đổi tên, tắt, bật, xóa, hoàn tác; chạy trên cả
+// bản CSDL và bản trong bộ nhớ.
+import 'package:clock/clock.dart';
+import 'package:journal_db/journal_db.dart';
+import 'package:test/test.dart';
+
+import 'helpers.dart';
+
+/// Hôm nay 06/12/2026 (chủ nhật).
+final _now = DateTime(2026, 12, 6, 10);
+const _today = '2026-12-06';
+const _tomorrow = '2026-12-07';
+
+/// Chạy [body] với bản trong bộ nhớ rồi bản CSDL thật, cùng một đồng hồ cố định.
+Future<void> _eachRepo(Future<void> Function(JournalRepository repo, String name) body) async {
+  await withClock(Clock.fixed(_now), () async {
+    final memory = InMemoryJournalRepository();
+    await body(memory, 'bộ nhớ');
+    final drift = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => _now));
+    await body(drift, 'CSDL');
+    await drift.close();
+  });
+}
+
+Future<int> _product(JournalRepository repo, String name) => repo.addProduct(name, CountUnit.tablet, 1);
+
+Future<int> _add(
+  JournalRepository repo,
+  int product,
+  int minutes, {
+  String from = '2026-11-01',
+  String? to,
+  int? setId,
+  double servings = 1,
+}) => repo.addSchedule(product, minutes, servings, validFrom: from, validTo: to, setId: setId);
+
+void main() {
+  test('mới tạo có một thời gian biểu mặc định đang bật; lịch không chỉ định vào đó', () async {
+    await _eachRepo((repo, name) async {
+      final sets = await repo.scheduleSets();
+      expect(
+        [for (final s in sets) (s.id, s.name, s.enabled)],
+        [(defaultScheduleSetId, defaultScheduleSetName, true)],
+        reason: name,
+      );
+      final id = await _add(repo, await _product(repo, 'A'), 480);
+      final s = (await repo.schedulesOn(_today)).single;
+      expect((s.id, s.setId, s.suspended), (id, defaultScheduleSetId, false), reason: name);
+    });
+  });
+
+  test('tên: cắt khoảng trắng, không trống, tối đa 40 ký tự, không trùng (không phân biệt hoa thường)', () async {
+    await _eachRepo((repo, name) async {
+      final id = await repo.createScheduleSet('  Bộ mới  ', today: _today);
+      expect((await repo.scheduleSets()).map((s) => s.name), [defaultScheduleSetName, 'Bộ mới'], reason: name);
+      await expectLater(repo.createScheduleSet('   ', today: _today), throwsArgumentError, reason: name);
+      await expectLater(repo.createScheduleSet('x' * 41, today: _today), throwsArgumentError, reason: name);
+      await expectLater(repo.createScheduleSet('BỘ MỚI', today: _today), throwsStateError, reason: name);
+      await expectLater(
+        repo.renameScheduleSet(id, defaultScheduleSetName.toUpperCase()),
+        throwsStateError,
+        reason: name,
+      );
+      await repo.renameScheduleSet(id, 'Bộ mới'); // đổi sang chính tên của nó thì được
+      await repo.renameScheduleSet(id, 'Bộ vi chất mới');
+      expect((await repo.scheduleSets()).map((s) => s.name), [defaultScheduleSetName, 'Bộ vi chất mới'], reason: name);
+      await expectLater(repo.renameScheduleSet(999, 'Khác'), throwsStateError, reason: name);
+    });
+  });
+
+  test('chép từ một thời gian biểu: lịch đang mở, từ hôm nay, giữ giờ, lượng, kiểu lặp và ngày kết thúc', () async {
+    await _eachRepo((repo, name) async {
+      final a = await _product(repo, 'A');
+      final b = await _product(repo, 'B');
+      await repo.addSchedule(a, 480, 2, validFrom: '2026-11-01', weekdays: 1 | 4, remind: false);
+      await _add(repo, b, 720, to: '2026-12-31');
+      final ended = await _add(repo, a, 900, to: _today); // đã kết thúc: không chép
+      await _add(repo, b, 1200, from: '2026-12-10'); // chưa bắt đầu: chép, giữ ngày bắt đầu
+      final id = await repo.createScheduleSet('Bộ cũ', copyFrom: defaultScheduleSetId, today: _today);
+      final copies = [
+        for (final s in await repo.schedulesFrom(_today))
+          if (s.setId == id) s,
+      ];
+      expect(
+        [for (final s in copies) (s.productId, s.timeOfDay, s.servings, s.validFrom, s.validTo, s.weekdays, s.remind)],
+        [
+          (a, 480, 2.0, _today, null, 5, false),
+          (b, 720, 1.0, _today, '2026-12-31', allWeekdays, true),
+          (b, 1200, 1.0, '2026-12-10', null, allWeekdays, true),
+        ],
+        reason: name,
+      );
+      expect(copies.any((s) => s.id == ended), isFalse, reason: name);
+      // Thời gian biểu gốc không đổi.
+      expect(
+        (await repo.schedulesFrom(_today)).where((s) => s.setId == defaultScheduleSetId),
+        hasLength(3),
+        reason: name,
+      );
+    });
+  });
+
+  test(
+    'Tắt: lịch kết thúc từ hôm nay và bị đánh dấu; không còn chạy; thêm lịch vào thời gian biểu tắt thì lỗi',
+    () async {
+      await _eachRepo((repo, name) async {
+        final a = await _product(repo, 'A');
+        await _add(repo, a, 480);
+        await _add(repo, a, 720, to: '2026-12-31');
+        final other = await repo.createScheduleSet('Bộ khác', today: _today);
+        final kept = await _add(repo, a, 900, setId: other);
+        await repo.setScheduleSetEnabled(defaultScheduleSetId, false, today: _today);
+
+        expect((await repo.scheduleSets()).map((s) => (s.name, s.enabled)), [
+          (defaultScheduleSetName, false),
+          ('Bộ khác', true),
+        ], reason: name);
+        expect([for (final s in await repo.schedulesOn(_today)) s.id], [kept], reason: 'chỉ còn bộ khác chạy: $name');
+        final suspended = await repo.suspendedSchedules();
+        expect(
+          [for (final s in suspended) (s.timeOfDay, s.setId, s.validTo)],
+          [(480, defaultScheduleSetId, _today), (720, defaultScheduleSetId, _today)],
+          reason: name,
+        );
+        expect(suspended.every((s) => s.suspended), isTrue, reason: name);
+        // Hôm qua vẫn tính: lịch giữ lịch sử.
+        expect(
+          (await repo.schedulesOn('2026-12-05')).where((s) => s.setId == defaultScheduleSetId),
+          hasLength(2),
+          reason: name,
+        );
+        await expectLater(_add(repo, a, 1000, setId: defaultScheduleSetId), throwsStateError, reason: name);
+        // Tắt lần nữa không làm gì.
+        await repo.setScheduleSetEnabled(defaultScheduleSetId, false, today: _today);
+        expect(await repo.suspendedSchedules(), hasLength(2), reason: name);
+      });
+    },
+  );
+
+  test(
+    'Bật: lập lại từ hôm nay với giờ, lượng, ngày kết thúc ban đầu; lịch đã hết hạn hay sản phẩm đã lưu trữ bị bỏ',
+    () async {
+      await _eachRepo((repo, name) async {
+        final a = await _product(repo, 'A');
+        final gone = await _product(repo, 'Đã lưu trữ');
+        await repo.addSchedule(a, 480, 2, validFrom: '2026-11-01', weekdays: 2, anytime: false);
+        await _add(repo, a, 720, to: '2026-12-31');
+        await _add(repo, a, 1000, to: '2026-12-08'); // hết hạn sau 2 ngày: Bật hôm nay vẫn lập lại tới 08/12
+        await _add(repo, gone, 1100);
+        await repo.setScheduleSetEnabled(defaultScheduleSetId, false, today: _today);
+        await repo.archiveProduct(gone);
+        await repo.setScheduleSetEnabled(defaultScheduleSetId, true, today: _today);
+
+        expect((await repo.scheduleSets()).single.enabled, isTrue, reason: name);
+        expect(await repo.suspendedSchedules(), isEmpty, reason: 'cờ bị tắt được gỡ: $name');
+        final running = [
+          for (final s in await repo.schedulesFrom(_today))
+            if (s.validFrom == _today) s,
+        ];
+        expect(
+          [for (final s in running) (s.productId, s.timeOfDay, s.servings, s.validTo, s.weekdays)],
+          [(a, 480, 2.0, null, 2), (a, 720, 1.0, '2026-12-31', allWeekdays), (a, 1000, 1.0, '2026-12-08', allWeekdays)],
+          reason: name,
+        );
+        expect(running.every((s) => s.setId == defaultScheduleSetId && !s.suspended), isTrue, reason: name);
+      });
+    },
+  );
+
+  test(
+    'Tắt rồi Bật cùng ngày khi hôm nay đã đánh dấu: lịch mới bắt đầu từ ngày mai, không có hai lần trong một ngày',
+    () async {
+      await _eachRepo((repo, name) async {
+        final a = await _product(repo, 'A');
+        final sid = await _add(repo, a, 480);
+        await repo.skipOccurrence(OccurrenceRef(sid, _today)); // hôm nay đã đánh dấu
+        await repo.setScheduleSetEnabled(defaultScheduleSetId, false, today: _today);
+        expect((await repo.suspendedSchedules()).single.validTo, _tomorrow, reason: 'từ ngày mai: $name');
+        await repo.setScheduleSetEnabled(defaultScheduleSetId, true, today: _today);
+        final onToday = await repo.schedulesOn(_today);
+        expect(onToday.map((s) => s.id), [sid], reason: 'hôm nay chỉ còn lịch cũ: $name');
+        final onTomorrow = await repo.schedulesOn(_tomorrow);
+        expect(onTomorrow.single.id == sid, isFalse, reason: 'ngày mai là lịch mới: $name');
+      });
+    },
+  );
+
+  test('lịch chưa bắt đầu: Tắt đóng ở ngày bắt đầu (rỗng), Bật vẫn bắt đầu đúng ngày đó', () async {
+    await _eachRepo((repo, name) async {
+      final a = await _product(repo, 'A');
+      await _add(repo, a, 480, from: '2026-12-10');
+      await repo.setScheduleSetEnabled(defaultScheduleSetId, false, today: _today);
+      expect(await repo.schedulesOn('2026-12-11'), isEmpty, reason: name);
+      await repo.setScheduleSetEnabled(defaultScheduleSetId, true, today: _today);
+      final s = (await repo.schedulesOn('2026-12-11')).single;
+      expect((s.validFrom, s.validTo, s.suspended), ('2026-12-10', null, false), reason: name);
+    });
+  });
+
+  test(
+    'Xóa: lịch kết thúc từ hôm nay, thời gian biểu biến khỏi danh sách; Hoàn tác trả ngày kết thúc, cờ và tên',
+    () async {
+      await _eachRepo((repo, name) async {
+        final a = await _product(repo, 'A');
+        final id = await repo.createScheduleSet('Bộ cũ', today: _today);
+        final open = await _add(repo, a, 480, setId: id);
+        final limited = await _add(repo, a, 720, to: '2026-12-31', setId: id);
+        final deletion = await repo.deleteScheduleSet(id, today: _today);
+
+        expect((await repo.scheduleSets()).map((s) => s.name), [defaultScheduleSetName], reason: name);
+        expect(await repo.schedulesOn(_today), isEmpty, reason: name);
+        expect(await repo.schedulesOn('2026-12-05'), hasLength(2), reason: 'lịch sử giữ: $name');
+        // Tên được dùng lại sau khi xóa.
+        final reused = await repo.createScheduleSet('Bộ cũ', today: _today);
+        await repo.undoDeleteScheduleSet(deletion);
+        final names = (await repo.scheduleSets()).map((s) => s.name).toList();
+        expect(
+          names,
+          [defaultScheduleSetName, 'Bộ cũ 2', 'Bộ cũ'].where((n) => names.contains(n)).toList(),
+          reason: name,
+        );
+        expect(names.toSet(), {defaultScheduleSetName, 'Bộ cũ', 'Bộ cũ 2'}, reason: 'tên trùng thì thêm số: $name');
+        expect(reused == id, isFalse);
+        final restored = [for (final s in await repo.schedulesOn(_today)) (s.id, s.validTo)];
+        expect(restored, [(open, null), (limited, '2026-12-31')], reason: name);
+        // Hoàn tác lần hai không làm gì.
+        await repo.undoDeleteScheduleSet(deletion);
+        expect(await repo.schedulesOn(_today), hasLength(2), reason: name);
+        await expectLater(repo.deleteScheduleSet(999, today: _today), throwsStateError, reason: name);
+      });
+    },
+  );
+
+  test(
+    'Xóa thời gian biểu đang tắt: lịch bị tắt thành lịch sử; Hoàn tác trả lại trạng thái tắt, Bật vẫn lập lại đúng',
+    () async {
+      await _eachRepo((repo, name) async {
+        final a = await _product(repo, 'A');
+        final id = await repo.createScheduleSet('Bộ cũ', today: _today);
+        await _add(repo, a, 480, to: '2026-12-31', setId: id);
+        await repo.setScheduleSetEnabled(id, false, today: _today);
+        final deletion = await repo.deleteScheduleSet(id, today: _today);
+        expect(deletion.wasEnabled, isFalse, reason: name);
+        expect(await repo.suspendedSchedules(), isEmpty, reason: 'cờ gỡ khi xóa: $name');
+        await repo.undoDeleteScheduleSet(deletion);
+        expect((await repo.scheduleSets()).firstWhere((s) => s.id == id).enabled, isFalse, reason: name);
+        expect(await repo.suspendedSchedules(), hasLength(1), reason: name);
+        await repo.setScheduleSetEnabled(id, true, today: _today);
+        final s = (await repo.schedulesOn(_today)).single;
+        expect((s.validTo, s.setId), ('2026-12-31', id), reason: name);
+      });
+    },
+  );
+
+  test('xóa hết thời gian biểu rồi thêm lịch: tự tạo thời gian biểu mặc định', () async {
+    await _eachRepo((repo, name) async {
+      await repo.deleteScheduleSet(defaultScheduleSetId, today: _today);
+      expect(await repo.scheduleSets(), isEmpty, reason: name);
+      final id = await _add(repo, await _product(repo, 'A'), 480);
+      final sets = await repo.scheduleSets();
+      expect([for (final s in sets) (s.name, s.enabled)], [(defaultScheduleSetName, true)], reason: name);
+      expect((await repo.schedulesOn(_today)).single.setId, sets.single.id, reason: '$name lịch $id');
+    });
+  });
+
+  test('sửa lịch (đổi giờ, lượng) giữ nguyên thời gian biểu của lịch', () async {
+    await _eachRepo((repo, name) async {
+      final a = await _product(repo, 'A');
+      final other = await repo.createScheduleSet('Bộ khác', today: _today);
+      final id = await _add(repo, a, 480, setId: other);
+      final change = await repo.updateSchedule(id, timeOfDay: 540, today: _today);
+      final s = (await repo.schedulesOn(change.effectiveFrom)).single;
+      expect((s.timeOfDay, s.setId), (540, other), reason: name);
+    });
+  });
+
+  test('nâng lược đồ v6 lên v7: lịch cũ thuộc thời gian biểu mặc định đang bật', () async {
+    final dir = tempDir();
+    final o = testOpener(dir, FakeSecureKeyStore());
+    final repo = await createdRepo(o);
+    final pid = await repo.addProduct('Canxi', CountUnit.tablet, 1);
+    await repo.addSchedule(pid, 480, 1, validFrom: '2026-11-01');
+    await repo.addSchedule(pid, 720, 1, validFrom: '2026-11-01', validTo: '2026-11-10');
+    for (final sql in [
+      'DROP INDEX IF EXISTS schedules_set',
+      'ALTER TABLE schedules DROP COLUMN set_id',
+      'ALTER TABLE schedules DROP COLUMN suspended',
+      'ALTER TABLE schedules DROP COLUMN suspended_to',
+      'DROP TABLE schedule_sets',
+      'UPDATE meta SET schema_version = 6',
+    ]) {
+      await repo.db.customStatement(sql);
+    }
+    await repo.close();
+
+    final migrated = await reopened(o);
+    final v = await migrated.db.customSelect('SELECT schema_version FROM meta').getSingle();
+    expect(v.data['schema_version'], currentSchemaVersion);
+    final sets = await migrated.scheduleSets();
+    expect([for (final s in sets) (s.id, s.name, s.enabled)], [(defaultScheduleSetId, defaultScheduleSetName, true)]);
+    final all = await migrated.schedulesFrom('2026-11-01');
+    expect(all.map((s) => (s.timeOfDay, s.setId, s.suspended)), [
+      (480, defaultScheduleSetId, false),
+      (720, defaultScheduleSetId, false),
+    ]);
+    await migrated.close();
+  });
+}

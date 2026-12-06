@@ -1199,14 +1199,48 @@ class DriftJournalRepository implements JournalRepository {
     int weekdays = allWeekdays,
     bool anytime = false,
     bool remind = true,
+    int? setId,
   }) => _guard(
-    writes: JournalWrites.schedule,
-    () => _insert(
-      'INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to, weekdays, anytime, remind) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      [productId, timeOfDay, servings, validFrom, validTo, weekdays, anytime ? 1 : 0, remind ? 1 : 0],
-    ),
+    writes: JournalWrites.scheduleSet,
+    () => db.transaction(() async {
+      final set = setId ?? await _defaultScheduleSetId();
+      if (setId != null) {
+        final rows = await _select('SELECT enabled FROM schedule_sets WHERE id = ? AND deleted_on IS NULL', [setId]);
+        if (rows.isEmpty) throw StateError('Không có thời gian biểu $setId');
+        if (rows.first['enabled'] != 1) throw StateError('Thời gian biểu $setId đang tắt');
+      }
+      return _insert(
+        'INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to, weekdays, anytime, remind, set_id) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [productId, timeOfDay, servings, validFrom, validTo, weekdays, anytime ? 1 : 0, remind ? 1 : 0, set],
+      );
+    }),
   );
+
+  /// Mã thời gian biểu cho lịch mới khi không chỉ định: cái đang bật đầu tiên; chưa có thì tạo thời gian biểu mặc định.
+  Future<int> _defaultScheduleSetId() async {
+    final rows = await _select(
+      'SELECT id FROM schedule_sets WHERE deleted_on IS NULL AND enabled = 1 ORDER BY id LIMIT 1',
+    );
+    if (rows.isNotEmpty) return rows.first['id']! as int;
+    return _insert('INSERT INTO schedule_sets (name, enabled, created_at) VALUES (?, 1, ?)', [
+      await _freeScheduleSetName(defaultScheduleSetName),
+      dayKey(_now()),
+    ]);
+  }
+
+  /// [base], hoặc "[base] 2", "[base] 3"… khi đã có thời gian biểu chưa xóa trùng tên.
+  Future<String> _freeScheduleSetName(String base) async {
+    final taken = {
+      for (final r in await _select('SELECT name FROM schedule_sets WHERE deleted_on IS NULL'))
+        (r['name']! as String).toLowerCase(),
+    };
+    var name = base;
+    for (var n = 2; taken.contains(name.toLowerCase()); n++) {
+      name = '$base $n';
+    }
+    return name;
+  }
 
   /// Sửa lịch: đóng dòng cũ, mở dòng mới. Có hiệu lực từ [today] nếu hôm nay chưa
   /// đánh dấu lần nào của lịch cũ; nếu đã đánh dấu thì từ ngày mai.
@@ -1237,8 +1271,8 @@ class DriftJournalRepository implements JournalRepository {
       if (oldTo != null && oldTo.compareTo(from) <= 0) throw StateError('Lịch $id đã đóng');
       await _update('UPDATE schedules SET valid_to = ? WHERE id = ?', [from, id]);
       final newId = await _insert(
-        'INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to, weekdays, anytime, remind) '
-        'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to, weekdays, anytime, remind, set_id) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [
           old['product_id'],
           timeOfDay ?? old['time_of_day'],
@@ -1248,6 +1282,7 @@ class DriftJournalRepository implements JournalRepository {
           weekdays ?? old['weekdays'],
           (anytime ?? (old['anytime'] == 1)) ? 1 : 0,
           (remind ?? (old['remind'] == 1)) ? 1 : 0,
+          old['set_id'],
         ],
       );
       return ScheduleChange(newId, from);
@@ -1291,6 +1326,9 @@ class DriftJournalRepository implements JournalRepository {
   Future<List<Schedule>> schedulesFrom(String day) =>
       _guard(() async => _schedulesWhere('valid_to IS NULL OR valid_to > ?', [day]));
 
+  @override
+  Future<List<Schedule>> suspendedSchedules() => _guard(() async => _schedulesWhere('suspended = 1', []));
+
   Future<List<Schedule>> _schedulesWhere(String where, List<Object?> args) async => [
     for (final r in await _select('SELECT * FROM schedules WHERE $where ORDER BY time_of_day, id', args))
       Schedule(
@@ -1303,8 +1341,211 @@ class DriftJournalRepository implements JournalRepository {
         weekdays: r['weekdays']! as int,
         anytime: r['anytime'] == 1,
         remind: r['remind'] == 1,
+        setId: r['set_id']! as int,
+        suspended: r['suspended'] == 1,
       ),
   ];
+
+  // ---- Thời gian biểu (đặc tả timetables) ----
+
+  @override
+  Future<List<ScheduleSet>> scheduleSets() => _guard(
+    () async => [
+      for (final r in await _select('SELECT * FROM schedule_sets WHERE deleted_on IS NULL ORDER BY id'))
+        ScheduleSet(r['id']! as int, r['name']! as String, enabled: r['enabled'] == 1),
+    ],
+  );
+
+  /// Tên đã cắt khoảng trắng; `ArgumentError` khi trống hay quá 40 ký tự, `StateError` khi trùng tên một thời gian biểu
+  /// chưa xóa khác ([exceptId] là chính nó khi đổi tên).
+  Future<String> _checkedScheduleSetName(String raw, {int? exceptId}) async {
+    final name = raw.trim();
+    if (name.isEmpty || name.runes.length > 40) throw ArgumentError.value(raw, 'name', 'Tên từ 1 đến 40 ký tự');
+    final dup = await _select('SELECT 1 FROM schedule_sets WHERE deleted_on IS NULL AND lower(name) = ? AND id != ?', [
+      name.toLowerCase(),
+      exceptId ?? -1,
+    ]);
+    if (dup.isNotEmpty) throw StateError('Tên "$name" đã có');
+    return name;
+  }
+
+  /// Ngày một lịch kết thúc khi đóng từ [today] (hôm nay đã đánh dấu thì từ ngày mai; chưa bắt đầu thì đóng ở ngày bắt
+  /// đầu); null khi lịch không cần đóng (đã kết thúc sớm hơn hay cùng ngày đó).
+  Future<String?> _endDayFor(Map<String, Object?> row, String today) async {
+    final id = row['id']! as int;
+    final closed = row['valid_to'] as String?;
+    final marked = (await _select('SELECT 1 FROM dose_occurrences WHERE schedule_id = ? AND day = ?', [
+      id,
+      today,
+    ])).isNotEmpty;
+    var to = marked ? nextDay(today) : today;
+    final from = row['valid_from']! as String;
+    if (to.compareTo(from) < 0) to = from;
+    if (closed != null && closed.compareTo(to) <= 0) return null;
+    return to;
+  }
+
+  Future<List<Map<String, Object?>>> _openRowsOf(int setId, String today) => _select(
+    'SELECT * FROM schedules WHERE set_id = ? AND suspended = 0 AND (valid_to IS NULL OR valid_to > ?) '
+    'ORDER BY time_of_day, id',
+    [setId, today],
+  );
+
+  @override
+  Future<int> createScheduleSet(String name, {int? copyFrom, required String today}) => _guard(
+    writes: JournalWrites.scheduleSet,
+    () => db.transaction(() async {
+      final checked = await _checkedScheduleSetName(name);
+      final id = await _insert('INSERT INTO schedule_sets (name, enabled, created_at) VALUES (?, 1, ?)', [
+        checked,
+        today,
+      ]);
+      if (copyFrom != null) {
+        final src = await _select('SELECT enabled FROM schedule_sets WHERE id = ? AND deleted_on IS NULL', [copyFrom]);
+        if (src.isEmpty) throw StateError('Không có thời gian biểu $copyFrom');
+        // Nguồn đang tắt thì chép các lịch bị tắt của nó (ngày kết thúc ban đầu); đang bật thì chép lịch đang mở.
+        final rows = src.first['enabled'] == 1
+            ? await _openRowsOf(copyFrom, today)
+            : await _select('SELECT * FROM schedules WHERE set_id = ? AND suspended = 1 ORDER BY time_of_day, id', [
+                copyFrom,
+              ]);
+        for (final r in rows) {
+          final end = src.first['enabled'] == 1 ? r['valid_to'] as String? : r['suspended_to'] as String?;
+          await _copyScheduleRow(r, setId: id, from: _laterDay(today, r['valid_from']! as String), to: end);
+        }
+      }
+      return id;
+    }),
+  );
+
+  /// Chép dòng lịch [row] vào thời gian biểu [setId] từ [from] tới [to]; bỏ qua nếu sản phẩm đã lưu trữ hay lịch đã hết
+  /// hạn trước [from]. Trả true khi có chép.
+  Future<bool> _copyScheduleRow(
+    Map<String, Object?> row, {
+    required int setId,
+    required String from,
+    String? to,
+  }) async {
+    if (to != null && to.compareTo(from) <= 0) return false;
+    final product = await _select('SELECT archived FROM products WHERE id = ?', [row['product_id']]);
+    if (product.isEmpty || product.first['archived'] == 1) return false;
+    await _insert(
+      'INSERT INTO schedules (product_id, time_of_day, servings, valid_from, valid_to, weekdays, anytime, remind, set_id) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [
+        row['product_id'],
+        row['time_of_day'],
+        _d(row['servings']),
+        from,
+        to,
+        row['weekdays'],
+        row['anytime'],
+        row['remind'],
+        setId,
+      ],
+    );
+    return true;
+  }
+
+  static String _laterDay(String a, String b) => a.compareTo(b) >= 0 ? a : b;
+
+  @override
+  Future<void> renameScheduleSet(int id, String name) => _guard(
+    writes: JournalWrites.scheduleSetName,
+    () => db.transaction(() async {
+      final exists = await _select('SELECT 1 FROM schedule_sets WHERE id = ? AND deleted_on IS NULL', [id]);
+      if (exists.isEmpty) throw StateError('Không có thời gian biểu $id');
+      await _update('UPDATE schedule_sets SET name = ? WHERE id = ?', [
+        await _checkedScheduleSetName(name, exceptId: id),
+        id,
+      ]);
+    }),
+  );
+
+  @override
+  Future<void> setScheduleSetEnabled(int id, bool enabled, {required String today}) => _guard(
+    writes: JournalWrites.scheduleSet,
+    () => db.transaction(() async {
+      final rows = await _select('SELECT enabled FROM schedule_sets WHERE id = ? AND deleted_on IS NULL', [id]);
+      if (rows.isEmpty) throw StateError('Không có thời gian biểu $id');
+      if ((rows.first['enabled'] == 1) == enabled) return;
+      if (!enabled) {
+        for (final r in await _openRowsOf(id, today)) {
+          final to = await _endDayFor(r, today);
+          if (to == null) continue;
+          await _update('UPDATE schedules SET valid_to = ?, suspended = 1, suspended_to = ? WHERE id = ?', [
+            to,
+            r['valid_to'],
+            r['id'],
+          ]);
+        }
+      } else {
+        for (final r in await _select('SELECT * FROM schedules WHERE set_id = ? AND suspended = 1 ORDER BY id', [id])) {
+          // Lập lại từ hôm nay, hoặc từ ngày lịch cũ kết thúc khi hôm nay đã đánh dấu (tránh hai lần cùng ngày).
+          final from = _laterDay(today, (r['valid_to'] as String?) ?? today);
+          await _copyScheduleRow(r, setId: id, from: from, to: r['suspended_to'] as String?);
+          await _update('UPDATE schedules SET suspended = 0, suspended_to = NULL WHERE id = ?', [r['id']]);
+        }
+      }
+      await _update('UPDATE schedule_sets SET enabled = ? WHERE id = ?', [enabled ? 1 : 0, id]);
+    }),
+  );
+
+  @override
+  Future<ScheduleSetDeletion> deleteScheduleSet(int id, {required String today}) => _guard(
+    writes: JournalWrites.scheduleSet,
+    () => db.transaction(() async {
+      final rows = await _select('SELECT enabled FROM schedule_sets WHERE id = ? AND deleted_on IS NULL', [id]);
+      if (rows.isEmpty) throw StateError('Không có thời gian biểu $id');
+      final undo = <({int scheduleId, String? previousValidTo, bool wasSuspended, String? suspendedTo})>[];
+      for (final r in await _select(
+        'SELECT * FROM schedules WHERE set_id = ? AND (suspended = 1 OR valid_to IS NULL OR valid_to > ?)',
+        [id, today],
+      )) {
+        final sid = r['id']! as int;
+        final suspended = r['suspended'] == 1;
+        final to = suspended ? null : await _endDayFor(r, today);
+        if (!suspended && to == null) continue;
+        undo.add((
+          scheduleId: sid,
+          previousValidTo: r['valid_to'] as String?,
+          wasSuspended: suspended,
+          suspendedTo: r['suspended_to'] as String?,
+        ));
+        if (suspended) {
+          await _update('UPDATE schedules SET suspended = 0, suspended_to = NULL WHERE id = ?', [sid]);
+        } else {
+          await _update('UPDATE schedules SET valid_to = ? WHERE id = ?', [to, sid]);
+        }
+      }
+      await _update('UPDATE schedule_sets SET deleted_on = ? WHERE id = ?', [today, id]);
+      return ScheduleSetDeletion(id, rows.first['enabled'] == 1, undo);
+    }),
+  );
+
+  @override
+  Future<void> undoDeleteScheduleSet(ScheduleSetDeletion deletion) => _guard(
+    writes: JournalWrites.scheduleSet,
+    () => db.transaction(() async {
+      final rows = await _select('SELECT 1 FROM schedule_sets WHERE id = ? AND deleted_on IS NOT NULL', [
+        deletion.setId,
+      ]);
+      if (rows.isEmpty) return;
+      for (final s in deletion.schedules) {
+        await _update('UPDATE schedules SET valid_to = ?, suspended = ?, suspended_to = ? WHERE id = ?', [
+          s.previousValidTo,
+          s.wasSuspended ? 1 : 0,
+          s.suspendedTo,
+          s.scheduleId,
+        ]);
+      }
+      // Tên có thể đã bị lấy khi chờ Hoàn tác: thêm số cho tới khi không trùng.
+      final name =
+          (await _select('SELECT name FROM schedule_sets WHERE id = ?', [deletion.setId])).first['name']! as String;
+      final free = await _freeScheduleSetName(name);
+      await _update('UPDATE schedule_sets SET deleted_on = NULL, name = ? WHERE id = ?', [free, deletion.setId]);
+    }),
+  );
 
   @override
   Future<List<Occurrence>> occurrencesOn(String day) => _guard(

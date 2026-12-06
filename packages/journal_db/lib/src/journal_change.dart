@@ -13,6 +13,7 @@ abstract final class JournalTables {
   static const ingredients = 'ingredients';
   static const boxes = 'boxes';
   static const schedules = 'schedules';
+  static const scheduleSets = 'schedule_sets';
   static const doseEntries = 'dose_entries';
   static const doseOccurrences = 'dose_occurrences';
   static const doseBoxDeductions = 'dose_box_deductions';
@@ -34,6 +35,7 @@ abstract final class JournalTables {
     ingredients,
     boxes,
     schedules,
+    scheduleSets,
     doseEntries,
     doseOccurrences,
     doseBoxDeductions,
@@ -91,6 +93,12 @@ abstract final class JournalWrites {
   static const box = {JournalTables.boxes};
   static const deleteBox = {JournalTables.boxes, JournalTables.doseBoxDeductions};
   static const schedule = {JournalTables.schedules};
+
+  /// Thêm, đổi tên, bật, tắt, xóa thời gian biểu (kèm lịch của nó).
+  static const scheduleSet = {JournalTables.scheduleSets, JournalTables.schedules};
+
+  /// Đổi tên thời gian biểu: chỉ bảng thời gian biểu.
+  static const scheduleSetName = {JournalTables.scheduleSets};
 
   /// Bỏ qua, gắn lại lần uống vào lịch.
   static const occurrence = {JournalTables.doseOccurrences};

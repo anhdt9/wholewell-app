@@ -148,6 +148,9 @@ abstract interface class JournalRepository {
   /// lần: `validFrom` hôm nay, `validTo` ngày mai.
   ///
   /// [weekdays]: mặt nạ 7 thứ (mặc định cả tuần); [anytime]: không giờ cố định ([timeOfDay] là giờ nhắc nếu [remind]).
+  ///
+  /// [setId]: thời gian biểu chứa lịch; không truyền thì dùng thời gian biểu đang bật đầu tiên (chưa có thì tạo thời gian
+  /// biểu mặc định). `StateError` khi thời gian biểu đã tắt hay đã xóa.
   Future<int> addSchedule(
     int productId,
     int timeOfDay,
@@ -157,7 +160,34 @@ abstract interface class JournalRepository {
     int weekdays = allWeekdays,
     bool anytime = false,
     bool remind = true,
+    int? setId,
   });
+
+  /// Các thời gian biểu chưa xóa, theo mã (đặc tả timetables).
+  Future<List<ScheduleSet>> scheduleSets();
+
+  /// Tạo thời gian biểu [name] (bắt buộc, tối đa 40 ký tự, không trùng tên một thời gian biểu chưa xóa, không phân biệt
+  /// hoa thường; `ArgumentError` khi trống hay quá dài, `StateError` khi trùng). [copyFrom]: chép các lịch đang mở của
+  /// thời gian biểu đó (hoặc lịch bị tắt của nó, nếu đang tắt) từ [today]. Trả mã mới.
+  Future<int> createScheduleSet(String name, {int? copyFrom, required String today});
+
+  /// Đổi tên (cùng quy tắc tên như [createScheduleSet]).
+  Future<void> renameScheduleSet(int id, String name);
+
+  /// Bật hoặc tắt. Tắt: lịch đang mở hoặc sắp bắt đầu của nó kết thúc từ [today] (hôm nay đã đánh dấu thì từ ngày mai) và
+  /// được đánh dấu "bị tắt". Bật: lập lại các lịch bị tắt từ [today] với ngày kết thúc ban đầu; bỏ qua lịch của sản phẩm
+  /// đã lưu trữ hay đã hết hạn. Đã đúng trạng thái thì không làm gì.
+  Future<void> setScheduleSetEnabled(int id, bool enabled, {required String today});
+
+  /// Xóa thời gian biểu: lịch của nó kết thúc như khi Tắt nhưng không đánh dấu bị tắt; thời gian biểu biến khỏi danh
+  /// sách. Trả dữ liệu cho [undoDeleteScheduleSet].
+  Future<ScheduleSetDeletion> deleteScheduleSet(int id, {required String today});
+
+  /// Hoàn tác [deleteScheduleSet]: trả ngày kết thúc và cờ bị tắt của từng lịch, hiện lại thời gian biểu.
+  Future<void> undoDeleteScheduleSet(ScheduleSetDeletion deletion);
+
+  /// Mọi lịch bị tắt (theo thời gian biểu đang tắt), xếp theo giờ rồi mã.
+  Future<List<Schedule>> suspendedSchedules();
 
   /// Sửa lịch: đóng dòng cũ ở ngày áp dụng và mở dòng mới (trường không truyền giữ như cũ; [end] không truyền thì giữ
   /// ngày kết thúc cũ). Lỗi `StateError` khi lịch không còn chạy từ ngày áp dụng.
@@ -245,6 +275,13 @@ class InMemoryJournalRepository implements JournalRepository {
   final _ingredients = <ProductIngredient>[];
   final _boxes = <StockBox>[];
   final _schedules = <Schedule>[];
+
+  /// Thời gian biểu (kể cả đã xóa mềm): mã 1 là thời gian biểu mặc định có sẵn (như lược đồ v7).
+  final _scheduleSets = <_SetRow>[_SetRow(defaultScheduleSetId, defaultScheduleSetName, '1970-01-01')];
+  int _nextSetId = defaultScheduleSetId + 1;
+
+  /// Ngày kết thúc ban đầu của lịch bị tắt (mã lịch → ngày; null: không ngày kết thúc).
+  final _suspendedTo = <int, String?>{};
   final _occurrences = <Occurrence>[];
   final _doses = <DoseEntry>[];
   final _workouts = <WorkoutRecord>[];
@@ -1123,7 +1160,10 @@ class InMemoryJournalRepository implements JournalRepository {
     int weekdays = allWeekdays,
     bool anytime = false,
     bool remind = true,
+    int? setId,
   }) async {
+    final set = setId == null ? _defaultScheduleSetId() : _liveScheduleSet(setId);
+    if (setId != null && !set.enabled) throw StateError('Thời gian biểu $setId đang tắt');
     final id = _nextId++;
     _schedules.add(
       Schedule(
@@ -1136,11 +1176,232 @@ class InMemoryJournalRepository implements JournalRepository {
         weekdays: weekdays,
         anytime: anytime,
         remind: remind,
+        setId: set.id,
       ),
     );
-    _changed(JournalWrites.schedule);
+    _changed(JournalWrites.scheduleSet);
     return id;
   }
+
+  _SetRow _liveScheduleSet(int id) {
+    for (final s in _scheduleSets) {
+      if (s.id == id && s.deletedOn == null) return s;
+    }
+    throw StateError('Không có thời gian biểu $id');
+  }
+
+  /// Thời gian biểu đang bật đầu tiên; chưa có thì tạo thời gian biểu mặc định.
+  _SetRow _defaultScheduleSetId() {
+    for (final s in _scheduleSets) {
+      if (s.deletedOn == null && s.enabled) return s;
+    }
+    final row = _SetRow(_nextSetId++, _freeScheduleSetName(defaultScheduleSetName), dayKey(clock.now()));
+    _scheduleSets.add(row);
+    return row;
+  }
+
+  String _freeScheduleSetName(String base) {
+    final taken = {
+      for (final s in _scheduleSets)
+        if (s.deletedOn == null) s.name.toLowerCase(),
+    };
+    var name = base;
+    for (var n = 2; taken.contains(name.toLowerCase()); n++) {
+      name = '$base $n';
+    }
+    return name;
+  }
+
+  String _checkedScheduleSetName(String raw, {int? exceptId}) {
+    final name = raw.trim();
+    if (name.isEmpty || name.runes.length > 40) throw ArgumentError.value(raw, 'name', 'Tên từ 1 đến 40 ký tự');
+    for (final s in _scheduleSets) {
+      if (s.deletedOn == null && s.id != exceptId && s.name.toLowerCase() == name.toLowerCase()) {
+        throw StateError('Tên "$name" đã có');
+      }
+    }
+    return name;
+  }
+
+  Schedule _scheduleWith(Schedule s, {required String? validTo, bool? suspended}) => Schedule(
+    s.id,
+    s.productId,
+    s.timeOfDay,
+    s.servings,
+    s.validFrom,
+    validTo,
+    weekdays: s.weekdays,
+    anytime: s.anytime,
+    remind: s.remind,
+    setId: s.setId,
+    suspended: suspended ?? s.suspended,
+  );
+
+  /// Ngày một lịch kết thúc khi đóng từ [today]; null khi không cần đóng (xem bản Drift).
+  String? _endDayFor(Schedule s, String today) {
+    final marked = _occurrences.any((o) => o.scheduleId == s.id && o.day == today);
+    var to = marked ? nextDay(today) : today;
+    if (to.compareTo(s.validFrom) < 0) to = s.validFrom;
+    if (s.validTo != null && s.validTo!.compareTo(to) <= 0) return null;
+    return to;
+  }
+
+  List<Schedule> _openSchedulesOf(int setId, String today) =>
+      [
+        for (final s in _schedules)
+          if (s.setId == setId && !s.suspended && (s.validTo == null || s.validTo!.compareTo(today) > 0)) s,
+      ]..sort((a, b) {
+        final c = a.timeOfDay.compareTo(b.timeOfDay);
+        return c != 0 ? c : a.id.compareTo(b.id);
+      });
+
+  bool _copySchedule(Schedule s, {required int setId, required String from, String? to}) {
+    if (to != null && to.compareTo(from) <= 0) return false;
+    final product = _products.where((p) => p.id == s.productId);
+    if (product.isEmpty || product.first.archived) return false;
+    _schedules.add(
+      Schedule(
+        _nextId++,
+        s.productId,
+        s.timeOfDay,
+        s.servings,
+        from,
+        to,
+        weekdays: s.weekdays,
+        anytime: s.anytime,
+        remind: s.remind,
+        setId: setId,
+      ),
+    );
+    return true;
+  }
+
+  static String _laterDay(String a, String b) => a.compareTo(b) >= 0 ? a : b;
+
+  @override
+  Future<List<ScheduleSet>> scheduleSets() async => [
+    for (final s in _scheduleSets)
+      if (s.deletedOn == null) ScheduleSet(s.id, s.name, enabled: s.enabled),
+  ];
+
+  @override
+  Future<int> createScheduleSet(String name, {int? copyFrom, required String today}) async {
+    final checked = _checkedScheduleSetName(name);
+    final source = copyFrom == null ? null : _liveScheduleSet(copyFrom);
+    final row = _SetRow(_nextSetId++, checked, today);
+    _scheduleSets.add(row);
+    if (source != null) {
+      final rows = source.enabled
+          ? _openSchedulesOf(source.id, today)
+          : [
+              for (final s in _schedules)
+                if (s.setId == source.id && s.suspended) s,
+            ];
+      for (final s in rows) {
+        _copySchedule(
+          s,
+          setId: row.id,
+          from: _laterDay(today, s.validFrom),
+          to: source.enabled ? s.validTo : _suspendedTo[s.id],
+        );
+      }
+    }
+    _changed(JournalWrites.scheduleSet);
+    return row.id;
+  }
+
+  @override
+  Future<void> renameScheduleSet(int id, String name) async {
+    final row = _liveScheduleSet(id);
+    row.name = _checkedScheduleSetName(name, exceptId: id);
+    _changed(JournalWrites.scheduleSetName);
+  }
+
+  @override
+  Future<void> setScheduleSetEnabled(int id, bool enabled, {required String today}) async {
+    final row = _liveScheduleSet(id);
+    if (row.enabled == enabled) {
+      _changed(JournalWrites.scheduleSet);
+      return;
+    }
+    if (!enabled) {
+      for (final s in _openSchedulesOf(id, today)) {
+        final to = _endDayFor(s, today);
+        if (to == null) continue;
+        _suspendedTo[s.id] = s.validTo;
+        _schedules[_schedules.indexWhere((x) => x.id == s.id)] = _scheduleWith(s, validTo: to, suspended: true);
+      }
+    } else {
+      for (final s in [
+        for (final x in _schedules)
+          if (x.setId == id && x.suspended) x,
+      ]) {
+        final from = _laterDay(today, s.validTo ?? today);
+        _copySchedule(s, setId: id, from: from, to: _suspendedTo[s.id]);
+        _schedules[_schedules.indexWhere((x) => x.id == s.id)] = _scheduleWith(s, validTo: s.validTo, suspended: false);
+        _suspendedTo.remove(s.id);
+      }
+    }
+    row.enabled = enabled;
+    _changed(JournalWrites.scheduleSet);
+  }
+
+  @override
+  Future<ScheduleSetDeletion> deleteScheduleSet(int id, {required String today}) async {
+    final row = _liveScheduleSet(id);
+    final undo = <({int scheduleId, String? previousValidTo, bool wasSuspended, String? suspendedTo})>[];
+    for (final s in [
+      for (final x in _schedules)
+        if (x.setId == id && (x.suspended || x.validTo == null || x.validTo!.compareTo(today) > 0)) x,
+    ]) {
+      final to = s.suspended ? null : _endDayFor(s, today);
+      if (!s.suspended && to == null) continue;
+      undo.add((
+        scheduleId: s.id,
+        previousValidTo: s.validTo,
+        wasSuspended: s.suspended,
+        suspendedTo: _suspendedTo[s.id],
+      ));
+      final idx = _schedules.indexWhere((x) => x.id == s.id);
+      _schedules[idx] = s.suspended
+          ? _scheduleWith(s, validTo: s.validTo, suspended: false)
+          : _scheduleWith(s, validTo: to);
+      _suspendedTo.remove(s.id);
+    }
+    row.deletedOn = today;
+    _changed(JournalWrites.scheduleSet);
+    return ScheduleSetDeletion(id, row.enabled, undo);
+  }
+
+  @override
+  Future<void> undoDeleteScheduleSet(ScheduleSetDeletion deletion) async {
+    final matches = _scheduleSets.where((s) => s.id == deletion.setId && s.deletedOn != null);
+    if (matches.isEmpty) return;
+    final row = matches.first;
+    for (final u in deletion.schedules) {
+      final idx = _schedules.indexWhere((x) => x.id == u.scheduleId);
+      if (idx < 0) continue;
+      _schedules[idx] = _scheduleWith(_schedules[idx], validTo: u.previousValidTo, suspended: u.wasSuspended);
+      if (u.wasSuspended) {
+        _suspendedTo[u.scheduleId] = u.suspendedTo;
+      } else {
+        _suspendedTo.remove(u.scheduleId);
+      }
+    }
+    row.deletedOn = null;
+    row.name = _freeScheduleSetName(row.name);
+    _changed(JournalWrites.scheduleSet);
+  }
+
+  @override
+  Future<List<Schedule>> suspendedSchedules() async =>
+      [
+        for (final s in _schedules)
+          if (s.suspended) s,
+      ]..sort((a, b) {
+        final c = a.timeOfDay.compareTo(b.timeOfDay);
+        return c != 0 ? c : a.id.compareTo(b.id);
+      });
 
   @override
   Future<ScheduleChange> updateSchedule(
@@ -1173,6 +1434,7 @@ class InMemoryJournalRepository implements JournalRepository {
         weekdays: weekdays ?? old.weekdays,
         anytime: anytime ?? old.anytime,
         remind: remind ?? old.remind,
+        setId: old.setId,
       ),
     );
     _changed(JournalWrites.schedule);
@@ -1591,4 +1853,15 @@ final class _MemoryDeletedEntry implements DeletedEntry {
   final Object entry;
   final Occurrence? occurrence;
   bool restored = false;
+}
+
+/// Một thời gian biểu trong bản bộ nhớ (đổi tên, bật tắt, xóa mềm tại chỗ).
+class _SetRow {
+  _SetRow(this.id, this.name, this.createdAt);
+
+  final int id;
+  String name;
+  final String createdAt;
+  bool enabled = true;
+  String? deletedOn;
 }
