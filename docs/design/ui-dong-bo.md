@@ -67,8 +67,8 @@ Chuyển màn (04/12/2026): mọi trang dùng chuyển màn Material của Flutt
 |---|---|---|
 | headlineSmall | 24 | Tên món, tên sản phẩm trong thân màn; số lớn trong vòng năng lượng |
 | titleLarge | 22 | Tiêu đề app bar |
-| titleMedium | 16, đậm vừa | Tiêu đề thẻ, ngày trên thanh ngày |
-| titleSmall | 14, đậm (600), màu chữ chính | Tiêu đề nhóm trong danh sách. Không dùng màu chính để khỏi trông giống nút chữ (chủ dự án duyệt 05/12/2026); không dùng màu chữ phụ vì trông như dòng phụ bên dưới (chủ dự án góp ý 06/12/2026) |
+| titleMedium | 16, đậm vừa | Tiêu đề thẻ, ngày trên thanh ngày. **Tiêu đề nhóm trong danh sách: màu chính** (chủ dự án góp ý 06/12/2026: màu chữ phụ trông như dòng phụ, chữ trắng cỡ 14 ngang chữ thường; không bấm được, không biểu tượng, khác nút chữ) |
+| titleSmall | 14, đậm vừa | Chữ nhỏ cần nhấn trong thân màn (nhãn nhóm chọn, giá trị cuối dòng) |
 | bodyLarge | 16 | Tên dòng, chữ ô nhập |
 | bodyMedium | 14 | Dòng phụ, đoạn giải thích |
 | bodySmall | 12 | Chữ giúp, chú thích, nguồn |
