@@ -72,7 +72,6 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
       return EmptyState(message: l10n.supplementsEmpty, actionLabel: l10n.supplementsAddProduct, onAction: _addProduct);
     }
 
-    final overLimit = vm.overLimitProducts;
     final withNotice = vm.noticeProducts;
 
     // Không lồng Scaffold trong thân của màn chính: nút Thêm sản phẩm là [SupplementsAddProductFab] (rà soát P2-3).
@@ -105,12 +104,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
             child: Card.outlined(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
-              child: _ProductRow(
-                summary: s,
-                overLimit: overLimit.contains(s.product.id),
-                hasNotice: withNotice.contains(s.product.id),
-                ratio: _stockBarRatio(s),
-              ),
+              child: _ProductRow(summary: s, hasNotice: withNotice.contains(s.product.id), ratio: _stockBarRatio(s)),
             ),
           ),
       ],
@@ -169,6 +163,10 @@ class _TodayDosesCard extends StatelessWidget {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Lịch hôm nay cộng lại vượt giới hạn an toàn: một dòng đầu, cắt "…" khi dài (chủ dự án đề xuất
+                  // 06/12/2026, thay nhãn lặp trên từng sản phẩm ở Kho).
+                  if (vm.overLimitNutrients.isNotEmpty)
+                    _OverLimitLine(l10n.supplementsOverLimitLine(vm.overLimitNutrients.join(', '))),
                   for (final s in schedules.take(2))
                     Text(
                       '${_statusMark(vm.statusOf(s))} ${formatMinutesHhMm(s.timeOfDay)} '
@@ -182,6 +180,32 @@ class _TodayDosesCard extends StatelessWidget {
         trailing: const Icon(Symbols.chevron_right),
         onTap: () => context.pushOnce<void>(AppRoutes.todayDoses),
       ),
+    );
+  }
+}
+
+/// Dòng cảnh báo lịch vượt giới hạn ở đầu thẻ "Lần uống hôm nay": biểu tượng và chữ màu cảnh báo, một dòng.
+class _OverLimitLine extends StatelessWidget {
+  const _OverLimitLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.wwColors.warning;
+    return Row(
+      children: [
+        ExcludeSemantics(child: Icon(Symbols.warning, size: 16, color: color)),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -239,10 +263,9 @@ class _TimetableCard extends StatelessWidget {
 
 /// Một sản phẩm trong kho: tên, số còn lại, thanh kho và nhãn trạng thái; chạm mở Chi tiết.
 class _ProductRow extends StatelessWidget {
-  const _ProductRow({required this.summary, required this.overLimit, required this.hasNotice, required this.ratio});
+  const _ProductRow({required this.summary, required this.hasNotice, required this.ratio});
 
   final ProductSummary summary;
-  final bool overLimit;
   final bool hasNotice;
   final double ratio;
 
@@ -262,7 +285,6 @@ class _ProductRow extends StatelessWidget {
       if (s.nearestExpiryMonth != null) StatusTag(l10n.boxExpiry(fmtExpiryMonth(s.nearestExpiryMonth!))),
       if (s.expiredRemaining > 0) StatusTag(l10n.stockExpired(fmt(s.expiredRemaining), u), tone: NoticeTone.error),
       if (hasNotice) StatusTag(l10n.scheduleNoticePill),
-      if (overLimit) StatusTag(l10n.scheduleOverLimitPill, tone: NoticeTone.warning),
     ];
 
     return ListTile(

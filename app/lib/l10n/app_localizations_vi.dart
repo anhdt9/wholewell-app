@@ -1382,7 +1382,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleNoticePill => 'Lưu ý lịch';
 
   @override
-  String get scheduleOverLimitPill => 'Lịch vượt giới hạn';
+  String supplementsOverLimitLine(String nutrients) {
+    return 'Lịch vượt giới hạn: $nutrients';
+  }
 
   @override
   String get dsldSearchHint => 'Tên sản phẩm, mã vạch';

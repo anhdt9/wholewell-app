@@ -28,11 +28,13 @@ class SupplementsViewModel extends ChangeNotifier {
   }) : _supplementsRepo = supplements,
        _schedulesRepo = schedules,
        _settingsRepo = settings,
+       _pack = pack,
        _safety = ScheduleSafetyUseCase(pack);
 
   final SupplementRepository _supplementsRepo;
   final ScheduleRepository _schedulesRepo;
   final SettingsRepository _settingsRepo;
+  final ReferencePack _pack;
   final ScheduleSafetyUseCase _safety;
 
   CacheHandle<SupplementCatalog>? _catalog;
@@ -83,13 +85,17 @@ class SupplementsViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// Sản phẩm có lịch hôm nay góp vào chất vượt giới hạn an toàn theo lịch hôm nay (sản phẩm khác chất thì không).
-  Set<int> get overLimitProducts => _safety.ulFlagProducts(
-    profile: _settings?.value.profile,
-    schedules: schedules,
-    products: products,
-    ingredients: _catalog?.value.ingredients ?? const {},
-  );
+  /// Tên các chất vượt giới hạn an toàn theo lịch hôm nay (cộng lịch của mọi sản phẩm, không tính thức ăn), chất vượt
+  /// nhiều nhất trước; rỗng khi không có chất nào vượt hoặc chưa có hồ sơ.
+  List<String> get overLimitNutrients => [
+    for (final f in _safety.scheduleUlFlags(
+      profile: _settings?.value.profile,
+      schedules: schedules,
+      products: products,
+      ingredients: _catalog?.value.ingredients ?? const {},
+    ))
+      _pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
+  ];
 
   /// Sản phẩm có lưu ý theo lịch hôm nay (không gồm gợi ý).
   Set<int> get noticeProducts => {

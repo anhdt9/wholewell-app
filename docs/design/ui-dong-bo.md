@@ -364,7 +364,7 @@ Màn tìm món (K7):
 │ Kho                                │
 │ ▤ Còn 3 viên · HSD 06/2027       ▸ │ → Hộp
 │    1 hộp · Chạm để xem / thêm hộp  │
-│ Thành phần mỗi khẩu phần (1)     ⌃ │ thu gọn được như hai mục nhãn, mở sẵn
+│ Thành phần mỗi khẩu phần (1)     ⌄ │ thu gọn sẵn như hai mục nhãn, chạm để mở
 │ Magie · nhãn 250 mg         250 mg │
 │ Cách dùng trên nhãn              ⌄ │ chỉ có khi thư viện nhãn có
 │ Thành phần khác (theo nhãn)      ⌄ │
@@ -698,6 +698,7 @@ Gõ ngày: ô `dd/mm/yyyy`, lỗi dưới ô khi sai hoặc ngoài khoảng. Ng�
 │ Bổ sung                            │ titleLarge
 ├────────────────────────────────────┤
 │ ┌ ⏰ Lần uống hôm nay           ▸ ┐│ Card.outlined
+│ │ ⚠ Lịch vượt giới hạn: Kẽm…      ││ dòng đầu, một dòng, cắt "…" (06/12/2026)
 │ │ ✓ 08:00 Vitamin D3 1000 IU…    ││
 │ │ ✓ 12:30 Đa vitamin             ││
 │ └────────────────────────────────┘│
@@ -713,6 +714,8 @@ Gõ ngày: ô `dd/mm/yyyy`, lỗi dưới ô khi sai hoặc ngoài khoảng. Ng�
 │  Hôm nay  Nhật ký  ◉Bổ sung  Tôi   │
 └────────────────────────────────────┘
 ```
+
+Nhãn "Lịch vượt giới hạn" bỏ khỏi từng thẻ sản phẩm (chủ dự án góp ý 06/12/2026: lặp lại, thừa). Thay bằng **một dòng đầu** trong thẻ "Lần uống hôm nay": "⚠ Lịch vượt giới hạn: {các chất}", một dòng, cắt "…" khi dài; chỉ hiện khi cộng lịch uống hôm nay của mọi sản phẩm (không tính thức ăn) làm ít nhất một chất vượt giới hạn an toàn; chất vượt nhiều nhất đứng trước. Khác chuông ở Hôm nay: chuông tính lượng đã ghi, dòng này tính theo lịch trước khi uống.
 
 Trống: `EmptyState` "Chưa có sản phẩm bổ sung nào." với `[Thêm sản phẩm]` (khi đó không hiện nút nổi).
 

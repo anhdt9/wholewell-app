@@ -2569,11 +2569,11 @@ abstract class AppLocalizations {
   /// **'Lưu ý lịch'**
   String get scheduleNoticePill;
 
-  /// Tab Bổ sung: nhãn lịch vượt giới hạn an toàn.
+  /// Tab Bổ sung: dòng đầu thẻ Lần uống hôm nay khi lịch cộng lại vượt giới hạn an toàn; {nutrients} là tên các chất, cách nhau bằng dấu phẩy.
   ///
   /// In vi, this message translates to:
-  /// **'Lịch vượt giới hạn'**
-  String get scheduleOverLimitPill;
+  /// **'Lịch vượt giới hạn: {nutrients}'**
+  String supplementsOverLimitLine(String nutrients);
 
   /// Thêm sản phẩm: ô tìm trong thư viện nhãn.
   ///

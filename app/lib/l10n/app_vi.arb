@@ -2014,9 +2014,10 @@
   "@scheduleNoticePill": {
     "description": "Tab Bổ sung: nhãn có lưu ý theo lịch."
   },
-  "scheduleOverLimitPill": "Lịch vượt giới hạn",
-  "@scheduleOverLimitPill": {
-    "description": "Tab Bổ sung: nhãn lịch vượt giới hạn an toàn."
+  "supplementsOverLimitLine": "Lịch vượt giới hạn: {nutrients}",
+  "@supplementsOverLimitLine": {
+    "description": "Tab Bổ sung: dòng đầu thẻ Lần uống hôm nay khi lịch cộng lại vượt giới hạn an toàn; {nutrients} là tên các chất, cách nhau bằng dấu phẩy.",
+    "placeholders": {"nutrients": {"type": "String"}}
   },
   "dsldSearchHint": "Tên sản phẩm, mã vạch",
   "@dsldSearchHint": {

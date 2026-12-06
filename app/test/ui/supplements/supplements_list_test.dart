@@ -1,6 +1,7 @@
 // Tab Bổ sung và Tìm trong thư viện DSLD (PR 6.7b): ViewModel và màn, dùng bản giả repository.
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -73,11 +74,11 @@ void main() {
       expect(vm.products.map((p) => p.product.id), [4, 5]);
       expect(vm.schedules.map(vm.statusOf), [OccurrenceStatus.taken, null]);
       expect(vm.productName(5), 'Vitamin C');
-      expect(vm.overLimitProducts, isEmpty, reason: 'chưa có hồ sơ thì không tính giới hạn');
+      expect(vm.overLimitNutrients, isEmpty, reason: 'chưa có hồ sơ thì không tính giới hạn');
     });
   });
 
-  test('rà soát P0-1: chỉ sản phẩm chứa chất vượt mới bị gắn nhãn vượt giới hạn', () {
+  test('rà soát P0-1: chỉ chất vượt mới được báo; vitamin C 100 mg không vượt nên không có trong danh sách', () {
     withClock(Clock.fixed(DateTime(2026, 11, 29, 10)), () {
       ProductIngredient ing(int id, int productId, String nutrient, double mg) => ProductIngredient(
         id: id,
@@ -122,7 +123,7 @@ void main() {
       );
       addTearDown(vm.dispose);
       vm.activate();
-      expect(vm.overLimitProducts, {4}, reason: 'kẽm 60 mg vượt 40 mg; vitamin C 100 mg không vượt, không gắn nhãn');
+      expect(vm.overLimitNutrients, ['Kẽm'], reason: 'kẽm 60 mg vượt 40 mg; vitamin C 100 mg không vượt');
     });
   });
 
@@ -160,6 +161,74 @@ void main() {
     await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: empty)));
     expect(find.text('Chưa có sản phẩm bổ sung nào.'), findsOneWidget);
   });
+
+  for (final scale in const [1.0, 2.0]) {
+    testWidgets(
+      'tab Bổ sung, chữ ${(scale * 100).round()}%: lịch vượt giới hạn là dòng đầu thẻ Lần uống hôm nay, một dòng; thẻ sản phẩm không có nhãn',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 1400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await withClock(Clock.fixed(DateTime(2026, 11, 29, 10)), () async {
+          const zinc = ProductIngredient(
+            id: 1,
+            productId: 4,
+            nutrientId: 'zinc',
+            freeName: null,
+            form: 'unknown',
+            amountPerServing: 60,
+            unit: 'mg',
+            labelAmount: 60,
+            labelUnit: 'mg',
+            isCompound: false,
+            origin: IngredientOrigin.manual,
+            confirmed: true,
+          );
+          final schedules = FakeScheduleRepository()
+            ..setDay('2026-11-29', (
+              schedules: const [Schedule(1, 4, 480, 1, '2026-11-01', null)],
+              occurrences: const [],
+            ));
+          final vm = SupplementsViewModel(
+            supplements: FakeSupplementRepository((
+              products: [_summary(_zinc)],
+              ingredients: {
+                4: [zinc],
+              },
+            )),
+            schedules: schedules,
+            settings: FakeSettingsRepository(
+              const SettingsData(
+                profile: Profile(
+                  ageYears: 30,
+                  sex: Sex.female,
+                  heightCm: 160,
+                  weightKg: 55,
+                  activityLevel: ActivityLevel.active,
+                ),
+              ),
+            ),
+            pack: testPack,
+          );
+          addTearDown(vm.dispose);
+          await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm)), settle: false);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          const line = 'Lịch vượt giới hạn: Kẽm';
+          expect(find.text(line), findsOneWidget);
+          expect(find.textContaining('Lịch vượt giới hạn'), findsOneWidget, reason: 'không còn nhãn ở thẻ sản phẩm');
+          final paragraph = tester.renderObject<RenderParagraph>(find.text(line));
+          final boxes = paragraph.getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: line.length));
+          expect({for (final b in boxes) b.top.round()}, hasLength(1), reason: 'một dòng, cắt ... khi dài');
+          // Dòng cảnh báo nằm trên các dòng xem trước của thẻ.
+          expect(tester.getTopLeft(find.text(line)).dy, lessThan(tester.getTopLeft(find.text('○ 08:00 Kẽm 15')).dy));
+        });
+      },
+    );
+  }
 
   test(
     'Tìm DSLD: dưới 2 ký tự thì xóa kết quả; chỉ giữ kết quả câu tìm mới nhất; thư viện chưa mở thì không tìm',
