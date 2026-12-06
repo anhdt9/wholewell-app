@@ -8,6 +8,7 @@ import 'package:wholewell/data/repositories/ui_state_keys.dart';
 import 'package:wholewell/domain/models/app_theme_mode.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/me/widgets/display_settings_screen.dart';
+import 'package:wholewell/ui/me/widgets/me_screen.dart';
 
 import '../testing/fakes/fake_schedule_repositories.dart';
 import '../testing/fakes/fake_settings_repository.dart';
@@ -47,23 +48,33 @@ void main() {
     expect(settings.writes, ['theme:dark', 'theme:light', 'theme:system']);
   });
 
-  testWidgets('màn Hiển thị: nhóm Giao diện ba lựa chọn, mặc định theo hệ thống; chọn Tối thì lưu', (tester) async {
-    usePhoneViewport(tester, size: const Size(400, 1200));
-    final settings = FakeSettingsRepository();
-    final vm = _vm(settings);
-    await pumpScreen(tester, DisplaySettingsScreen(viewModel: vm));
-    expect(find.text('Giao diện'), findsOneWidget);
-    expect(find.text('Theo hệ thống'), findsOneWidget);
-    expect(find.text('Sáng'), findsOneWidget);
-    expect(find.text('Tối'), findsOneWidget);
-    final radios = find.byType(RadioListTile<AppThemeMode>);
-    expect(radios, findsNWidgets(3));
+  testWidgets(
+    'tab Tôi: dòng Giao diện ngay ngoài, ba nút biểu tượng, chọn một chạm thì lưu; Hiển thị không còn nhóm này',
+    (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 1400));
+      final settings = FakeSettingsRepository();
+      final vm = _vm(settings)..activate();
+      await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: vm)));
+      expect(find.text('Giao diện'), findsOneWidget);
+      expect(find.text('Theo hệ thống'), findsOneWidget, reason: 'giá trị đang chọn nằm ở dòng phụ');
+      // Nút chỉ có biểu tượng: tên nằm ở chú thích (đọc cho trình đọc màn hình).
+      for (final name in ['Theo hệ thống', 'Sáng', 'Tối']) {
+        expect(find.byTooltip(name), findsOneWidget, reason: name);
+      }
 
-    await tester.tap(find.text('Tối'));
-    await tester.pumpAndSettle();
-    expect(settings.writes, ['theme:dark']);
-    expect(vm.themeMode, AppThemeMode.dark);
-  });
+      await tester.tap(find.byTooltip('Tối'));
+      await tester.pumpAndSettle();
+      expect(settings.writes, ['theme:dark']);
+      expect(vm.themeMode, AppThemeMode.dark);
+      expect(find.text('Tối'), findsOneWidget, reason: 'dòng phụ đổi theo');
+
+      // Màn Hiển thị chỉ còn các tùy chọn về số liệu và thẻ ở Hôm nay.
+      await pumpScreen(tester, DisplaySettingsScreen(viewModel: vm));
+      expect(find.text('Giao diện'), findsNothing);
+      expect(find.byType(RadioListTile<AppThemeMode>), findsNothing);
+      expect(find.text('Ẩn số calo'), findsOneWidget);
+    },
+  );
 
   testWidgets('cả app: chọn tối hay sáng thắng cài đặt của máy; theo máy thì đi theo máy', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;

@@ -3632,14 +3632,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get displayThemeSystem => 'Theo hệ thống';
 
   @override
-  String get displayThemeSystemHint => 'Sáng hay tối theo cài đặt của máy.';
-
-  @override
   String get displayThemeLight => 'Sáng';
 
   @override
   String get displayThemeDark => 'Tối';
-
-  @override
-  String get displayDataHeader => 'Số liệu';
 }

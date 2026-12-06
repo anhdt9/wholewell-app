@@ -840,6 +840,9 @@ Bo, vanadi (chủ dự án duyệt 05/12/2026) cũng có ô "Dạng trên nhãn"
 │ Nhắc giờ và hiển thị               │
 │ 🔔 Nhắc giờ                      ▸ │
 │ 👁 Hiển thị                       ▸ │
+│ ◐ Giao diện                        │ Giao diện ra ngoài, chọn một chạm (06/12/2026)
+│     Theo hệ thống                  │
+│ ( ◐ auto | ☀ sáng | ☾ tối )        │ SegmentedButton ba nút chỉ có biểu tượng
 │ Sao lưu                            │
 │ ☁ Sao lưu và khôi phục           ▸ │
 │     Lần gần nhất: 03/12 · Tệp      │ cần nhắc: chữ cảnh báo + biểu tượng
@@ -856,17 +859,19 @@ Bo, vanadi (chủ dự án duyệt 05/12/2026) cũng có ô "Dạng trên nhãn"
 │ ✕  Hồ sơ                Lưu  │   │ ✕  Giờ trong ngày       Lưu  │
 ├──────────────────────────────┤   ├──────────────────────────────┤
 │ ┌ Tuổi                  35 ┐ │   │ Dùng để tự chọn bữa ăn và…   │
-│ Giới tính sinh học           │   │ ⏰ Thức dậy          06:00 ▸ │
-│ (   Nam    |     Nữ      )   │   │ ☑ Bữa sáng           07:00 ▸ │
-│ ┌ Chiều cao             cm ┐ │   │ ☑ Bữa trưa           12:00 ▸ │
-│ ┌ Cân nặng              kg ┐ │   │ ☑ Bữa tối            19:00 ▸ │
-│ ┌ Mức vận động          ▾ ┐  │   │ ⏰ Đi ngủ            22:30 ▸ │
+│ Giới tính sinh học           │   │ ⏰ Thức dậy          06:00 ✎ │
+│ (   Nam    |     Nữ      )   │   │ ☑ Bữa sáng           07:00 ✎ │
+│ ┌ Chiều cao             cm ┐ │   │ ☑ Bữa trưa           12:00 ✎ │
+│ ┌ Cân nặng              kg ┐ │   │ ☑ Bữa tối            19:00 ✎ │
+│ ┌ Mức vận động          ▾ ┐  │   │ ⏰ Đi ngủ            22:30 ✎ │
 │ Đang dùng thuốc theo chỉ…?   │   │                              │
 │ (   Có     |    Không    )   │   │                              │
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
 
 Bữa bỏ chọn: giờ mờ, không bấm được (C3).
+
+Dòng giờ: chạm mở bộ chọn giờ (hộp thoại, không phải màn khác) nên cuối dòng là bút chì ✎ thay mũi tên ▸ (chủ dự án góp ý 06/12/2026).
 
 Giờ trong ngày mở từ Tôi: "Lưu" chỉ hiện khi đã đổi so với giờ đang lưu; lưu xong đóng màn, thông báo nhỏ "Đã lưu giờ trong ngày." Bước xác nhận lần đầu khi Đặt lịch luôn có "Tiếp tục" và không thông báo (chủ dự án yêu cầu 04/12/2026).
 
@@ -876,19 +881,16 @@ Giờ trong ngày mở từ Tôi: "Lưu" chỉ hiện khi đã đổi so với g
 ┌──────────────────────────────┐   ┌──────────────────────────────┐
 │ ←  Nhắc giờ                  │   │ ←  Hiển thị                  │
 ├──────────────────────────────┤   ├──────────────────────────────┤
-│ Nhận thông báo khi tới giờ…  │   │ Giao diện                    │
-│ • Mặc định màn hình khóa…    │   │ (●) Theo hệ thống            │
-│ ☐ Tôi đồng ý bật thông báo…  │   │ ( ) Sáng                     │
-│ [       Bật nhắc giờ       ] │   │ ( ) Tối                      │
-│                              │   │ Số liệu                      │
-│                              │   │ Ẩn số calo            [ ◯ ]  │
-│                              │   │ Đơn vị vitamin D  ( µg | IU )│
-│                              │   │ Thẻ ở màn Hôm nay            │
+│ Nhận thông báo khi tới giờ…  │   │ Ẩn số calo            [ ◯ ]  │
+│ • Mặc định màn hình khóa…    │   │   App vẫn tính, chỉ không…   │
+│ ☐ Tôi đồng ý bật thông báo…  │   │ Đơn vị vitamin D  ( µg | IU )│
+│ [       Bật nhắc giờ       ] │   │ Thẻ ở màn Hôm nay            │
 │                              │   │ Bạn có biết            [● ]  │
+│                              │   │ Lần uống sắp tới       [● ]  │
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
 
-Tôi → Hiển thị, nhóm **Giao diện** ở đầu (chủ dự án yêu cầu 06/12/2026): ba nút tròn `RadioListTile` "Theo hệ thống" (mặc định, dòng phụ "Sáng hay tối theo cài đặt của máy."), "Sáng", "Tối". Chọn là đổi ngay cả app, lưu ở `ui_state` khóa `theme_mode` (`light`, `dark`; không có khóa là theo máy). Nhóm **Số liệu** gồm Ẩn số calo và Đơn vị vitamin D.
+Giao diện (06/12/2026, chủ dự án yêu cầu; đã chuyển từ Hiển thị ra tab Tôi cùng ngày): dòng "Giao diện" nằm ngay ở tab Tôi, dòng phụ là giá trị đang chọn, bên dưới là `SegmentedButton` ba nút chỉ có biểu tượng (theo hệ thống, sáng, tối; mỗi nút có tên cho trình đọc màn hình). Chọn một chạm đổi ngay cả app, lưu ở `ui_state` khóa `theme_mode` (`light`, `dark`; không có khóa là theo máy). Nút chỉ có biểu tượng để nhãn không xuống dòng ở chữ 200% (quy tắc `SegmentedButton`).
 
 Nút "Bật nhắc giờ" khóa tới khi tích đồng ý (màn thường, không phải hộp thoại). Đã bật: hai công tắc "Thông báo nhắc giờ", "Hiện tên sản phẩm trên thông báo", cảnh báo quyền và giờ không chính xác như nay (NoticeCard cảnh báo; "Mở cài đặt", "Cho phép nhắc đúng giờ" là nút viền).
 

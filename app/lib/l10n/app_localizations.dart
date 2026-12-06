@@ -6247,12 +6247,6 @@ abstract class AppLocalizations {
   /// **'Theo hệ thống'**
   String get displayThemeSystem;
 
-  /// Tôi → Hiển thị: dòng phụ của lựa chọn theo hệ thống.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sáng hay tối theo cài đặt của máy.'**
-  String get displayThemeSystemHint;
-
   /// Tôi → Hiển thị: giao diện sáng.
   ///
   /// In vi, this message translates to:
@@ -6264,12 +6258,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tối'**
   String get displayThemeDark;
-
-  /// Tôi → Hiển thị: tiêu đề nhóm cách hiện số calo và đơn vị.
-  ///
-  /// In vi, this message translates to:
-  /// **'Số liệu'**
-  String get displayDataHeader;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

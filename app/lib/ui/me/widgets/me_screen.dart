@@ -4,6 +4,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/app_theme_mode.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
@@ -31,12 +32,22 @@ class _MeScreenState extends State<MeScreen> {
     super.initState();
     widget.viewModel.activate();
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(widget.viewModel.refreshReminderAccess()));
+    widget.viewModel.setThemeMode.addListener(_onThemeModeResult);
   }
 
   @override
   void dispose() {
+    widget.viewModel.setThemeMode.removeListener(_onThemeModeResult);
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// Đổi giao diện lỗi thì báo như mọi lần ghi khác, rồi xóa kết quả để không báo lại.
+  void _onThemeModeResult() {
+    final command = widget.viewModel.setThemeMode;
+    if (!command.error || !mounted) return;
+    command.clearResult();
+    AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
   }
 
   static String _mealSummary(AppLocalizations l10n, DayTimesSettings s) {
@@ -105,6 +116,8 @@ class _MeScreenState extends State<MeScreen> {
               subtitle: vm.hideCalories ? l10n.meCaloriesHidden : l10n.meCaloriesShown,
               onTap: () => pushScreen(DisplaySettingsScreen(viewModel: vm)),
             ),
+            // Giao diện ra ngoài, một chạm: theo máy, sáng hay tối (chủ dự án yêu cầu 06/12/2026).
+            _ThemeRow(mode: vm.themeMode, onChanged: vm.setThemeMode.execute),
             SectionHeader(l10n.meGroupBackup),
             _MeRow(
               icon: Symbols.backup,
@@ -124,6 +137,47 @@ class _MeScreenState extends State<MeScreen> {
           ],
         );
       },
+    );
+  }
+}
+
+/// Dòng Giao diện ngay ở tab Tôi: tên, giá trị đang chọn, và ba nút biểu tượng (theo máy, sáng, tối) chọn bằng một chạm.
+/// Nút chỉ có biểu tượng nên chữ 200% không làm xuống dòng; mỗi nút có tên đọc cho trình đọc màn hình.
+class _ThemeRow extends StatelessWidget {
+  const _ThemeRow({required this.mode, required this.onChanged});
+
+  final AppThemeMode mode;
+  final ValueChanged<AppThemeMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final current = switch (mode) {
+      AppThemeMode.system => l10n.displayThemeSystem,
+      AppThemeMode.light => l10n.displayThemeLight,
+      AppThemeMode.dark => l10n.displayThemeDark,
+    };
+    ButtonSegment<AppThemeMode> segment(AppThemeMode value, IconData icon, String name) =>
+        ButtonSegment(value: value, icon: Icon(icon), tooltip: name);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(leading: const Icon(Symbols.contrast), title: Text(l10n.displayThemeHeader), subtitle: Text(current)),
+        Gutter(
+          bottom: AppSpacing.sm,
+          child: SegmentedButton<AppThemeMode>(
+            showSelectedIcon: false,
+            expandedInsets: EdgeInsets.zero,
+            segments: [
+              segment(AppThemeMode.system, Symbols.brightness_auto, l10n.displayThemeSystem),
+              segment(AppThemeMode.light, Symbols.light_mode, l10n.displayThemeLight),
+              segment(AppThemeMode.dark, Symbols.dark_mode, l10n.displayThemeDark),
+            ],
+            selected: {mode},
+            onSelectionChanged: (s) => onChanged(s.first),
+          ),
+        ),
+      ],
     );
   }
 }

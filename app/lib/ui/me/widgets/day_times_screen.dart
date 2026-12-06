@@ -161,7 +161,8 @@ class _TimeRow extends StatelessWidget {
         children: [
           if (!large) value,
           const SizedBox(width: AppSpacing.sm),
-          Icon(Symbols.chevron_right, color: color),
+          // Chạm mở bộ chọn giờ, không mở màn khác: bút chì thay mũi tên (chủ dự án góp ý 06/12/2026).
+          Icon(Symbols.edit, size: 20, color: color),
         ],
       ),
       onTap: onTap,

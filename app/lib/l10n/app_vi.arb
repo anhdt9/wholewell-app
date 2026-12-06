@@ -5468,10 +5468,6 @@
   "@displayThemeSystem": {
     "description": "Tôi → Hiển thị: giao diện theo máy."
   },
-  "displayThemeSystemHint": "Sáng hay tối theo cài đặt của máy.",
-  "@displayThemeSystemHint": {
-    "description": "Tôi → Hiển thị: dòng phụ của lựa chọn theo hệ thống."
-  },
   "displayThemeLight": "Sáng",
   "@displayThemeLight": {
     "description": "Tôi → Hiển thị: giao diện sáng."
@@ -5479,9 +5475,5 @@
   "displayThemeDark": "Tối",
   "@displayThemeDark": {
     "description": "Tôi → Hiển thị: giao diện tối."
-  },
-  "displayDataHeader": "Số liệu",
-  "@displayDataHeader": {
-    "description": "Tôi → Hiển thị: tiêu đề nhóm cách hiện số calo và đơn vị."
   }
 }
