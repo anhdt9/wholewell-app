@@ -550,7 +550,7 @@ class _SevenDayChartCard extends StatelessWidget {
                         builder: (context, constraints) {
                           final style = tabularNumberStyle(
                             t.labelSmall?.copyWith(
-                              fontWeight: i == values.length - 1 ? FontWeight.w600 : FontWeight.w400,
+                              fontWeight: i == values.length - 1 ? FontWeight.w500 : FontWeight.w400,
                               color: i == values.length - 1 ? cs.onSurface : cs.onSurfaceVariant,
                             ),
                           );

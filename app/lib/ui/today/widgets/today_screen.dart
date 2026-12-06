@@ -963,7 +963,7 @@ class _MacroTable extends StatelessWidget {
     Widget pctCell(MacroShare s) => Text(
       l10n.todayPercent(s.percentEnergy!.round()),
       textAlign: TextAlign.right,
-      style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+      style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
     );
     final grey = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
 
@@ -1249,7 +1249,7 @@ class _NutrientRow extends StatelessWidget {
             style: tabularNumberStyle(
               t.bodyMedium?.copyWith(
                 color: overLimit ? ww.scheme.error : cs.onSurfaceVariant,
-                fontWeight: overLimit ? FontWeight.w600 : FontWeight.w400,
+                fontWeight: overLimit ? FontWeight.w500 : FontWeight.w400,
               ),
             ),
           ),
@@ -1268,10 +1268,9 @@ class _NutrientRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        // Mũi tên ở đuôi: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được"). Biểu tượng 24 dp có nét mũi tên
-        // hẹp, nằm giữa; lề phải 8 để nét mũi tên cách mép 16, bằng lề trái (chủ dự án góp ý 06/12/2026: lề 24 ở
-        // đây làm cột chữ lệch, thanh ngắn lại).
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.md),
+        // Mũi tên ở đuôi: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được"). Lề phải 24 như phần tử cuối dòng
+        // trong danh sách M3 và như mọi `ListTile` của app (chủ dự án chọn theo M3 06/12/2026, thay lề 8 thử trước đó).
+        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.md, AppSpacing.xl, AppSpacing.md),
         child: Row(
           children: [
             Expanded(child: content),
@@ -1347,7 +1346,7 @@ class _UlBanner extends StatelessWidget {
               TextSpan(text: l10n.todayUlLimitPart(n(f.ul), unit)),
               TextSpan(
                 text: l10n.todayUlExcessPart(n(f.excess), unit, f.percentOver.round()),
-                style: TextStyle(color: red, fontWeight: FontWeight.w600),
+                style: TextStyle(color: red, fontWeight: FontWeight.w500),
               ),
             ],
           ),

@@ -294,7 +294,7 @@ class _UlCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             l10n.todayUlSheetExcess(n(f.excess), unit, f.percentOver.round()),
-            style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.error, fontWeight: FontWeight.w600)),
+            style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.error, fontWeight: FontWeight.w500)),
           ),
           Text(l10n.todayUlSheetLimit(n(f.ul), unit), style: detail),
           if (scope != null && scope.isNotEmpty) Text(scope[0].toUpperCase() + scope.substring(1), style: detail),
