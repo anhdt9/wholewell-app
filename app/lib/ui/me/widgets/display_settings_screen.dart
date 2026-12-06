@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/app_theme_mode.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../view_models/me_view_model.dart';
@@ -24,12 +27,14 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.setShowTipCard.addListener(_onShowTipCardResult);
     widget.viewModel.setShowUpcomingDose.addListener(_onUpcomingDoseResult);
     widget.viewModel.setVitaminDIu.addListener(_onVitaminDResult);
+    widget.viewModel.setThemeMode.addListener(_onThemeModeResult);
   }
 
   void _onHideCaloriesResult() => _showErrorOnce(widget.viewModel.setHideCalories);
   void _onShowTipCardResult() => _showErrorOnce(widget.viewModel.setShowTipCard);
   void _onUpcomingDoseResult() => _showErrorOnce(widget.viewModel.setShowUpcomingDose);
   void _onVitaminDResult() => _showErrorOnce(widget.viewModel.setVitaminDIu);
+  void _onThemeModeResult() => _showErrorOnce(widget.viewModel.setThemeMode);
 
   /// Ghi lỗi: báo bằng snack như mọi lần ghi khác, rồi xóa kết quả để không báo lại.
   void _showErrorOnce(Command<void> command) {
@@ -44,6 +49,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.setShowTipCard.removeListener(_onShowTipCardResult);
     widget.viewModel.setShowUpcomingDose.removeListener(_onUpcomingDoseResult);
     widget.viewModel.setVitaminDIu.removeListener(_onVitaminDResult);
+    widget.viewModel.setThemeMode.removeListener(_onThemeModeResult);
     super.dispose();
   }
 
@@ -58,6 +64,26 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           children: [
+            // Giao diện: theo máy (mặc định), sáng hoặc tối (chủ dự án yêu cầu 06/12/2026).
+            SectionHeader(l10n.displayThemeHeader),
+            RadioGroup<AppThemeMode>(
+              groupValue: vm.themeMode,
+              onChanged: (v) {
+                if (v != null) unawaited(vm.setThemeMode.execute(v));
+              },
+              child: Column(
+                children: [
+                  RadioListTile<AppThemeMode>(
+                    value: AppThemeMode.system,
+                    title: Text(l10n.displayThemeSystem),
+                    subtitle: Text(l10n.displayThemeSystemHint),
+                  ),
+                  RadioListTile<AppThemeMode>(value: AppThemeMode.light, title: Text(l10n.displayThemeLight)),
+                  RadioListTile<AppThemeMode>(value: AppThemeMode.dark, title: Text(l10n.displayThemeDark)),
+                ],
+              ),
+            ),
+            SectionHeader(l10n.displayDataHeader),
             SwitchListTile(
               title: Text(l10n.displayHideCalories),
               subtitle: Text(l10n.displayHideCaloriesHint),

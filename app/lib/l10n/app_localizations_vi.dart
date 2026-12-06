@@ -3619,4 +3619,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String productScheduleAnytimeLine(String days, String amount, String unit) {
     return '$days: $amount $unit, không giờ cố định';
   }
+
+  @override
+  String doseMarkAll(int count) {
+    return 'Đánh dấu cả $count';
+  }
+
+  @override
+  String get displayThemeHeader => 'Giao diện';
+
+  @override
+  String get displayThemeSystem => 'Theo hệ thống';
+
+  @override
+  String get displayThemeSystemHint => 'Sáng hay tối theo cài đặt của máy.';
+
+  @override
+  String get displayThemeLight => 'Sáng';
+
+  @override
+  String get displayThemeDark => 'Tối';
+
+  @override
+  String get displayDataHeader => 'Số liệu';
 }

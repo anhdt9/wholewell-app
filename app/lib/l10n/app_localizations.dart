@@ -6228,6 +6228,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{days}: {amount} {unit}, không giờ cố định'**
   String productScheduleAnytimeLine(String days, String amount, String unit);
+
+  /// Lần uống hôm nay: nút ghi cả giờ khi đã quá giờ (hỏi giờ đã uống).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu cả {count}'**
+  String doseMarkAll(int count);
+
+  /// Tôi → Hiển thị: tiêu đề nhóm chọn giao diện.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao diện'**
+  String get displayThemeHeader;
+
+  /// Tôi → Hiển thị: giao diện theo máy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo hệ thống'**
+  String get displayThemeSystem;
+
+  /// Tôi → Hiển thị: dòng phụ của lựa chọn theo hệ thống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng hay tối theo cài đặt của máy.'**
+  String get displayThemeSystemHint;
+
+  /// Tôi → Hiển thị: giao diện sáng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get displayThemeLight;
+
+  /// Tôi → Hiển thị: giao diện tối.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get displayThemeDark;
+
+  /// Tôi → Hiển thị: tiêu đề nhóm cách hiện số calo và đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số liệu'**
+  String get displayDataHeader;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

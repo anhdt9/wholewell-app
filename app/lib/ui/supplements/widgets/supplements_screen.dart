@@ -97,12 +97,21 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
             ),
           ),
         SectionHeader(l10n.supplementsStock),
+        // Mỗi sản phẩm một thẻ viền, cách nhau 8: dòng trải ngang sát nhau thì không thấy ranh giữa các sản phẩm (chủ dự
+        // án góp ý 06/12/2026; M3: dùng khoảng hở để chia nhóm trong danh sách có khung). Cùng kiểu hai thẻ phía trên.
         for (final s in items)
-          _ProductRow(
-            summary: s,
-            overLimit: overLimit.contains(s.product.id),
-            hasNotice: withNotice.contains(s.product.id),
-            ratio: _stockBarRatio(s),
+          Gutter(
+            top: AppSpacing.sm,
+            child: Card.outlined(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: _ProductRow(
+                summary: s,
+                overLimit: overLimit.contains(s.product.id),
+                hasNotice: withNotice.contains(s.product.id),
+                ratio: _stockBarRatio(s),
+              ),
+            ),
           ),
       ],
     );

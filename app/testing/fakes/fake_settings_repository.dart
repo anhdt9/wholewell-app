@@ -8,6 +8,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
+import 'package:wholewell/domain/models/app_theme_mode.dart';
 import 'package:wholewell/domain/ul_seen.dart';
 
 class FakeSettingsRepository implements SettingsRepository {
@@ -53,6 +54,12 @@ class FakeSettingsRepository implements SettingsRepository {
   Future<Result<void>> setShowUpcomingDose(bool show) async => _write(() {
     writes.add('upcomingDose:${show ? 'show' : 'hide'}');
     _setUi(UiStateKeys.upcomingDoseCard, show ? null : '0');
+  });
+
+  @override
+  Future<Result<void>> setThemeMode(AppThemeMode mode) async => _write(() {
+    writes.add('theme:${mode.name}');
+    _setUi(UiStateKeys.themeMode, mode.stored);
   });
 
   @override
