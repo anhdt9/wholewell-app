@@ -181,8 +181,15 @@ class TodayDosesViewModel extends ChangeNotifier {
     return null;
   }
 
-  ScheduleWindowPhase phaseOf(Schedule s, DateTime now) =>
-      classifySchedulePhase(schedule: s, scheduleDay: day, now: now, occurrence: occurrenceOf(s));
+  /// Pha của lần theo lịch [s]: đã uống, bỏ qua, hoặc theo giờ như thẻ ở Hôm nay (còn sớm tới đúng giờ uống, rồi trong
+  /// khung 2 giờ, rồi quá giờ).
+  ScheduleWindowPhase phaseOf(Schedule s, DateTime now) {
+    final occurrence = occurrenceOf(s);
+    if (occurrence != null) {
+      return classifySchedulePhase(schedule: s, scheduleDay: day, now: now, occurrence: occurrence);
+    }
+    return classifyNextDosePhase(schedule: s, scheduleDay: day, now: now);
+  }
 
   DoseSlotStatus slotStatusAt(int timeOfDay, DateTime now) {
     final phases = {for (final s in schedulesAt(timeOfDay)) phaseOf(s, now)};

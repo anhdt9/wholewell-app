@@ -419,11 +419,13 @@ class _DoseTileState extends State<_DoseTile> {
           ScheduleWindowPhase.early || ScheduleWindowPhase.taken => (
             null,
             [
-              TextButton.icon(
-                onPressed: _busy ? null : () => _runGuarded(_takeEarly),
-                icon: const Icon(Symbols.schedule),
-                label: BusyLabel(l10n.doseEarly, busy: takeRunning),
-              ),
+              // "Uống sớm?" chỉ trong 1 giờ trước giờ uống; sớm hơn thì chỉ có "Bỏ qua".
+              if (offersTakeEarly(schedule: schedule, scheduleDay: _vm.day, now: _vm.now))
+                TextButton.icon(
+                  onPressed: _busy ? null : () => _runGuarded(_takeEarly),
+                  icon: const Icon(Symbols.schedule),
+                  label: BusyLabel(l10n.doseEarly, busy: takeRunning),
+                ),
               skip,
             ],
           ),

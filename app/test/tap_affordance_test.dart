@@ -159,7 +159,8 @@ void main() {
       final state = await _state();
       addTearDown(state.dispose);
       final id = await _product(state, 'Vitamin C 500');
-      await state.addSchedule(id, 19 * 60 + 15, 1, validFrom: dayKey(state.day));
+      // 08:30, còn 30 phút: trong 1 giờ trước giờ uống mới có "Uống sớm?".
+      await state.addSchedule(id, 8 * 60 + 30, 1, validFrom: dayKey(state.day));
       await pumpApp(tester, state, testTodayDosesScreen(state));
 
       _expectButtonIcon('Uống sớm?', Symbols.schedule);
