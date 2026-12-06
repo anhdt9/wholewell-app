@@ -63,13 +63,14 @@ class _TimetableScreenState extends State<TimetableScreen> {
     }
   }
 
-  /// Màn Thêm giờ, hoặc Sửa giờ [timeOfDay], của thời gian biểu [setId]; chưa xác nhận Giờ trong ngày thì xác nhận trước.
-  Future<void> _openSlot([int? timeOfDay, int? setId]) => _once(() async {
+  /// Màn Thêm giờ, hoặc Sửa giờ [timeOfDay] vào các thứ [weekdays], của thời gian biểu [setId]; chưa xác nhận Giờ trong
+  /// ngày thì xác nhận trước.
+  Future<void> _openSlot([int? timeOfDay, int? setId, int weekdays = allWeekdays]) => _once(() async {
     if (!_vm.dayTimesConfirmed) {
       final confirmed = await context.pushOnce<bool>(AppRoutes.dayTimesConfirm);
       if (confirmed != true || !mounted) return;
     }
-    final slot = _vm.createSlot(timeOfDay, setId);
+    final slot = _vm.createSlot(timeOfDay, setId, weekdays);
     try {
       await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TimeSlotScreen(viewModel: slot)));
     } finally {
@@ -172,9 +173,9 @@ class _TimetableScreenState extends State<TimetableScreen> {
         if (timetable.slots.isNotEmpty) SectionHeader(l10n.timetableDaily),
         for (final slot in timetable.slots) Gutter(bottom: AppSpacing.sm, child: _slotCard(context, l10n, slot, id)),
         if (timetable.weekly.isNotEmpty) SectionHeader(l10n.timetableWeekly),
-        for (final slot in timetable.weekly) Gutter(bottom: AppSpacing.sm, child: _kindCard(context, l10n, slot)),
+        for (final slot in timetable.weekly) Gutter(bottom: AppSpacing.sm, child: _kindCard(context, l10n, slot, id)),
         if (timetable.anytime.isNotEmpty) SectionHeader(l10n.timetableAnytime),
-        for (final slot in timetable.anytime) Gutter(bottom: AppSpacing.sm, child: _kindCard(context, l10n, slot)),
+        for (final slot in timetable.anytime) Gutter(bottom: AppSpacing.sm, child: _kindCard(context, l10n, slot, id)),
         if (timetable.onlyToday.isNotEmpty) SectionHeader(l10n.scheduleOnlyToday),
         for (final time in {for (final r in timetable.onlyToday) r.schedule.timeOfDay})
           Gutter(
@@ -352,8 +353,9 @@ class _TimetableScreenState extends State<TimetableScreen> {
     return dayKey(DateTime(p[0], p[1], p[2] - 1));
   }
 
-  /// Thẻ lịch theo thứ hay không giờ: mỗi dòng sản phẩm chạm được để sửa lịch đó.
-  Widget _kindCard(BuildContext context, AppLocalizations l10n, KindSlot slot) {
+  /// Thẻ lịch theo thứ hay không giờ: mỗi dòng sản phẩm chạm được để sửa lịch đó. Thẻ theo thứ còn dòng sửa được thì
+  /// chạm dòng tiêu đề (giờ · thứ) mở Sửa giờ của cả thẻ.
+  Widget _kindCard(BuildContext context, AppLocalizations l10n, KindSlot slot, int setId) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final days = weekdaysSummary(l10n, slot.weekdays);
@@ -361,16 +363,24 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final title = time == null
         ? l10n.timetableAnytimeDays(days)
         : l10n.timetableWeeklyCard(formatMinutesHhMm(time), days);
+    final editableSlot = time != null && slot.rows.any(isEditableRow);
     return Card.outlined(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
-            child: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
-          ),
+          if (editableSlot)
+            ListTile(
+              title: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
+              trailing: const Icon(Symbols.chevron_right),
+              onTap: () => _openSlot(time, setId, slot.weekdays),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
+              child: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
+            ),
           for (final row in slot.rows)
             ListTile(
               title: Text(() {

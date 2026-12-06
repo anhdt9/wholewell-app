@@ -5146,6 +5146,11 @@
     "description": "Tiêu đề màn sửa một giờ.",
     "placeholders": {"time": {"type": "String"}}
   },
+  "slotEditTitleWeekly": "Sửa giờ {time} · {days}",
+  "@slotEditTitleWeekly": {
+    "description": "Tiêu đề màn sửa một giờ lặp theo thứ; {days} như \"Thứ 2, 4, 6\".",
+    "placeholders": {"time": {"type": "String"}, "days": {"type": "String"}}
+  },
   "slotProducts": "Uống vào giờ này",
   "@slotProducts": {
     "description": "Danh sách sản phẩm của một giờ."
@@ -5172,6 +5177,11 @@
   "@slotMerge": {
     "description": "Đổi sang giờ đã có lịch.",
     "placeholders": {"time": {"type": "String"}}
+  },
+  "slotMergeWeekly": "Giờ {time} ({days}) đã có lịch; lưu thì gộp chung.",
+  "@slotMergeWeekly": {
+    "description": "Đổi sang giờ và các thứ đã có lịch (lặp theo thứ).",
+    "placeholders": {"time": {"type": "String"}, "days": {"type": "String"}}
   },
   "slotDuplicate": "Đã có lịch {amount} {unit} lúc {time}; lưu thì uống hai lần.",
   "@slotDuplicate": {

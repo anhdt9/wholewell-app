@@ -275,8 +275,14 @@ class CachedScheduleRepository implements ScheduleRepository {
           case StopSchedule(:final schedule):
             final to = await j.endSchedule(schedule.id, today: today);
             if (!after(schedule.validFrom) && after(to)) later++;
-          case ReviseSchedule(:final schedule, :final timeOfDay, :final servings):
-            final change = await j.updateSchedule(schedule.id, timeOfDay: timeOfDay, servings: servings, today: today);
+          case ReviseSchedule(:final schedule, :final timeOfDay, :final servings, :final weekdays):
+            final change = await j.updateSchedule(
+              schedule.id,
+              timeOfDay: timeOfDay,
+              servings: servings,
+              weekdays: weekdays,
+              today: today,
+            );
             if (after(change.effectiveFrom)) later++;
           case StartSchedule(
             :final productId,

@@ -124,6 +124,91 @@ void main() {
     });
   });
 
+  group('lưu một giờ theo thứ (đặc tả slot-weekly)', () {
+    /// Thứ 2, 4, 6 (bit 0, 2, 4).
+    const mwf = 1 | 4 | 16;
+    Schedule weekly(int id, int product, int time, {int mask = mwf, String? to}) =>
+        Schedule(id, product, time, 1, _past, to, weekdays: mask);
+
+    test('lịch mới mang các thứ; không đổi gì thì không ghi; đổi lượng giữ thứ; đổi thứ ghi thứ mới', () {
+      final a = weekly(1, 1, 480);
+      List<String> save({double servings = 1, int weekdays = mwf, int time = 480}) => _text(
+        slotEdits(
+          [(existing: a, productId: 1, servings: servings), (existing: null, productId: 2, servings: null)],
+          timeOfDay: time,
+          all: [a],
+          today: _today,
+          weekdays: weekdays,
+        ),
+      );
+      expect(
+        _text(
+          slotEdits(
+            [(existing: null, productId: 2, servings: 1.0)],
+            timeOfDay: 480,
+            all: [a],
+            today: _today,
+            weekdays: mwf,
+          ),
+        ),
+        ['start:2:480:1.0:$_today:w$mwf'],
+      );
+      expect(save(), isEmpty);
+      expect(save(servings: 2), ['revise:1:480:2.0'], reason: 'giữ thứ cũ');
+      expect(save(weekdays: 2 | 8), ['revise:1:480:1.0:w10']);
+      expect(save(weekdays: allWeekdays), ['revise:1:480:1.0:w127'], reason: 'chọn đủ 7 thứ thành mỗi ngày');
+    });
+
+    test(
+      'editableAt: đúng giờ và đúng các thứ; không giờ cố định và lịch có ngày kết thúc không sửa ở màn một giờ',
+      () {
+        final t = buildTimetable([
+          _s(1, 1, 480),
+          weekly(2, 2, 480),
+          weekly(3, 3, 480),
+          weekly(4, 1, 480, mask: 2 | 8),
+          weekly(5, 2, 540, to: '2027-01-01'),
+          const Schedule(6, 3, 480, 1, _past, null, weekdays: mwf, anytime: true),
+        ], _today);
+        expect([for (final s in t.editableAt(480)) s.id], [1], reason: 'mặc định: mỗi ngày');
+        expect([for (final s in t.editableAt(480, weekdays: mwf)) s.id], [2, 3]);
+        expect([for (final s in t.editableAt(480, weekdays: 2 | 8)) s.id], [4]);
+        expect(t.editableAt(540, weekdays: mwf), isEmpty);
+      },
+    );
+
+    test('xem trước giới hạn: có lịch theo thứ thì xét đủ 7 ngày liên tiếp từ ngày mai', () {
+      final other = weekly(1, 2, 480, mask: 2);
+      final byDay = previewEdits(
+        [other],
+        [const StartSchedule(productId: 1, timeOfDay: 540, servings: 1, validFrom: _today, weekdays: 2 | 4)],
+        markedToday: const {},
+        today: _today,
+      );
+      // Thứ bảy 05/12 (hôm nay) rồi 06/12 đến 12/12.
+      expect(byDay.keys, [_today, for (var d = 6; d <= 12; d++) '2026-12-${d.toString().padLeft(2, '0')}']);
+      // Thứ ba 08/12: lịch của sản phẩm 2 (thứ 3) và lịch mới của sản phẩm 1 (thứ 3, thứ 4).
+      expect([for (final s in byDay['2026-12-08']!) s.productId], unorderedEquals([1, 2]));
+      // Thứ tư 09/12 chỉ có lịch mới; thứ năm không có lịch nào.
+      expect([for (final s in byDay['2026-12-09']!) s.productId], [1]);
+      expect(byDay['2026-12-10'], isEmpty);
+    });
+
+    test('đổi thứ khi sửa: lịch xem trước theo thứ mới từ ngày áp dụng', () {
+      final a = weekly(1, 1, 480);
+      final byDay = previewEdits(
+        [a],
+        [ReviseSchedule(a, timeOfDay: 480, servings: 1, weekdays: 2)],
+        markedToday: const {},
+        today: _today,
+      );
+      // Chỉ thứ ba (08/12) còn lịch; thứ hai 07/12 không còn.
+      expect([for (final s in byDay['2026-12-08']!) s.id], isNot(contains(1)));
+      expect(byDay['2026-12-08'], hasLength(1));
+      expect(byDay['2026-12-07'], isEmpty);
+    });
+  });
+
   group('tạm dừng và uống lại', () {
     test('tạm dừng: lịch đang chạy kết thúc và hẹn lại; đổi ngày cho lịch đang tạm dừng; lịch đã đóng giữ nguyên', () {
       final edits = pauseEdits(

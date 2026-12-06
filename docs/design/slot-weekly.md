@@ -1,0 +1,99 @@
+# Thiết kế UX: Theo thứ trong màn Thêm giờ, Sửa giờ
+
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Đặc tả: [docs/specs/slot-weekly.md](../specs/slot-weekly.md)
+
+## Luồng người dùng
+
+```mermaid
+flowchart LR
+  B[Thời gian biểu uống] -- Thêm giờ --> E[Thêm giờ uống: giờ, lặp lại, sản phẩm]
+  B -- chạm tiêu đề thẻ Mỗi ngày / Theo thứ --> F[Sửa giờ: đúng giờ và thứ đó]
+  B -- chạm một dòng sản phẩm của thẻ Theo thứ --> P[Đặt lịch của sản phẩm, như hiện nay]
+  E -- Lưu, vượt giới hạn --> W[Bảng Lịch này vượt giới hạn an toàn, có ghi thứ]
+  W -- Vẫn lưu --> B
+  E -- Lưu --> B
+  F -- Lưu --> B
+```
+
+## Danh sách màn hình
+
+| Màn | Đổi gì | Vào từ | Ra tới |
+|---|---|---|---|
+| Thêm giờ uống, Sửa giờ | Thêm khối "Lặp lại" (Mỗi ngày, Theo thứ) dưới ô giờ; Theo thứ hiện 7 ô thứ | Thời gian biểu uống | Thời gian biểu uống |
+| Thời gian biểu uống | Thẻ nhóm "Theo thứ": tiêu đề thẻ có mũi tên và mở Sửa giờ | Tab Bổ sung | Sửa giờ, Đặt lịch của sản phẩm |
+| Bảng Lịch này vượt giới hạn an toàn | Ghi các thứ vượt (như khi lưu từ Đặt lịch) | Thêm giờ, Sửa giờ | Như cũ |
+
+## Wireframe
+
+### Thêm giờ uống, Sửa giờ
+
+```
+┌──────────────────────────────────┐
+│ ✕ Thêm giờ uống              Lưu │
+├──────────────────────────────────┤
+│ ⏱ Giờ uống           08:00     › │
+│ [Sáng 07:00][Trưa 12:00][Tối …]  │
+│ Lặp lại                          │
+│ ( Mỗi ngày )( Theo thứ )         │
+│ [T2][T3][T4][T5][T6][T7][CN]     │  ← chỉ khi Theo thứ
+│ Uống vào giờ này                 │
+│ ☑ Sản phẩm A                     │
+│   Lượng mỗi lần ┌──────── viên ┐ │
+│                 │ 1            │ │
+│ ☐ Sản phẩm B                     │
+│ ⓘ Lưu ý lịch …                   │
+│ 🗑 Bỏ cả giờ này                  │  ← chỉ khi sửa
+└──────────────────────────────────┘
+```
+
+- **Lặp lại** dùng đúng bộ điều khiển của màn Đặt lịch (nút chọn Mỗi ngày / Theo thứ, 7 ô chọn nhiều), nên người dùng không phải học thêm. Mặc định Mỗi ngày.
+- **Theo thứ:** chọn nhiều trong 7 ô; chọn đủ 7 thì là "Mỗi ngày". Chưa chọn ô nào: dòng lỗi "Chọn ít nhất một thứ." và "Lưu" tắt.
+- **Sửa giờ:** tiêu đề ghi giờ, và thứ nếu không phải mỗi ngày ("Sửa giờ 07:00 · Thứ 2, 4, 6"). Mở vào thì lặp lại và các ô thứ đã chọn sẵn đúng thẻ vừa chạm. Đổi thứ hay giờ rồi lưu: lịch cũ kết thúc, lịch mới theo giờ và thứ mới.
+- Cùng giờ cùng thứ với thẻ đã có: dòng ghi chú "Giờ 07:00 (Thứ 2, 4, 6) đã có lịch; lưu thì gộp chung." Cùng giờ khác thứ: là thẻ khác, không ghi chú gộp.
+- Đóng khi đã đổi: hỏi "Bỏ thay đổi?" như hiện nay (đổi lặp lại hay thứ tính là đã đổi).
+- Lưu vượt giới hạn: bảng cảnh báo ghi thứ như màn Đặt lịch.
+
+### Thời gian biểu uống (một thời gian biểu đang chạy)
+
+```
+│ Thời gian biểu của tôi      ⏻  ⋮ │
+│ Mỗi ngày                         │
+│ ┌ 08:00                       ›  ┐│
+│ │ Canxi · 1 viên                 ││
+│ └────────────────────────────────┘│
+│ Theo thứ                         │
+│ ┌ 08:00 · Thứ 2, 4, 6         ›  ┐│  ← chạm tiêu đề: Sửa giờ
+│ │ Sắt · 1 viên                 › ││  ← chạm dòng: Đặt lịch của sản phẩm
+│ │ Kẽm · 1 viên                 › ││
+│ └────────────────────────────────┘│
+│ [ ＋ Thêm giờ ]                   │
+```
+
+- Chỉ đổi: tiêu đề thẻ "Theo thứ" có mũi tên và chạm được (khi thẻ còn dòng sửa được ở màn này). Dòng sản phẩm, ngày kết thúc, nhóm "Không giờ cố định" như hiện nay.
+- Thẻ chỉ gồm lịch có ngày kết thúc: tiêu đề không chạm được (vì sửa ở Đặt lịch), như thẻ "Mỗi ngày" hiện nay.
+
+## Trạng thái
+
+| Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
+|---|---|---|---|---|
+| Thêm giờ uống, Sửa giờ | Chưa tích sản phẩm nào: "Lưu" tắt (như cũ) | "Lưu" có vòng quay | Chưa chọn thứ: "Chọn ít nhất một thứ."; lượng sai: như cũ; ghi lỗi: "Chưa lưu được" | Bảng vượt giới hạn có ghi thứ; ghi chú gộp giờ, uống hai lần, sản phẩm đang tạm dừng như cũ |
+
+## Nội dung chữ
+
+| Vị trí | Chữ hiển thị |
+|---|---|
+| Khối lặp lại | "Lặp lại" · "Mỗi ngày" · "Theo thứ" (dùng lại chuỗi của Đặt lịch) |
+| Chưa chọn thứ | "Chọn ít nhất một thứ." (dùng lại) |
+| Tiêu đề khi sửa giờ theo thứ | "Sửa giờ {giờ} · {các thứ}" (mới) |
+| Gộp giờ | "Giờ {giờ} ({các thứ}) đã có lịch; lưu thì gộp chung." (mới, chỉ khi không phải mỗi ngày) |
+
+Tên thứ viết như các màn khác: "Thứ 2, 4, 6" · "Thứ 7, Chủ nhật" · "Mỗi ngày".
+
+## Kiểm theo nguyên tắc (`docs/design/README.md`)
+
+- [ ] Lời lẽ đúng vai tham chiếu, không viết tắt chuẩn
+- [ ] Ẩn số calo được tôn trọng
+- [ ] Tối đa 3 lần chạm cho thao tác chính (Thêm giờ, chọn Theo thứ và thứ, tích sản phẩm, Lưu)
+- [ ] Cỡ chữ 200%, vùng chạm 48 dp, tương phản AA
+- [ ] Không quảng cáo ở màn cảnh báo

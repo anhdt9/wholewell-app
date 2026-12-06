@@ -15,6 +15,7 @@ import '../../common/ul_warning_sheet.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/edit_schedule_view_model.dart';
+import 'repeat_section.dart';
 
 class EditScheduleScreen extends StatefulWidget {
   const EditScheduleScreen({super.key, required this.viewModel});
@@ -216,47 +217,13 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
               child: Text(l10n.setPickNoneRunningHint, style: Theme.of(context).textTheme.bodySmall),
             ),
           ],
-          Gutter(
-            top: AppSpacing.md,
-            child: Text(l10n.scheduleRepeat, style: Theme.of(context).textTheme.titleSmall),
+          RepeatSection(
+            weekly: vm.weekly,
+            weekdays: vm.weekdays,
+            weekdaysMissing: vm.weekdaysMissing,
+            onWeekly: vm.setWeekly,
+            onToggleWeekday: vm.toggleWeekday,
           ),
-          Gutter(
-            top: AppSpacing.xs,
-            child: SegmentedButton<bool>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(value: false, label: Text(l10n.scheduleRepeatDaily)),
-                ButtonSegment(value: true, label: Text(l10n.scheduleRepeatWeekly)),
-              ],
-              selected: {vm.weekly},
-              onSelectionChanged: (s) => vm.setWeekly(s.first),
-            ),
-          ),
-          if (vm.weekly) ...[
-            Gutter(
-              top: AppSpacing.sm,
-              child: Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  for (var i = 0; i < 7; i++)
-                    FilterChip(
-                      label: Text(weekdayShortLabel(l10n, i)),
-                      selected: (vm.weekdays >> i) & 1 == 1,
-                      onSelected: (_) => vm.toggleWeekday(i),
-                    ),
-                ],
-              ),
-            ),
-            if (vm.weekdaysMissing)
-              Gutter(
-                top: AppSpacing.xs,
-                child: Text(
-                  l10n.scheduleWeekdaysNone,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
-          ],
           if (!vm.isEdit)
             ValueTile(
               icon: Symbols.event,

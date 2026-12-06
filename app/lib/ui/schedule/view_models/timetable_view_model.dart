@@ -185,13 +185,15 @@ class TimetableViewModel extends ChangeNotifier {
     return '';
   }
 
-  /// Màn Thêm giờ (hoặc Sửa giờ [timeOfDay]) của thời gian biểu [setId]. Bên gọi hủy ViewModel khi màn đóng.
-  TimeSlotViewModel createSlot([int? timeOfDay, int? setId]) => TimeSlotViewModel(
+  /// Màn Thêm giờ (hoặc Sửa giờ [timeOfDay] vào các thứ [weekdays]) của thời gian biểu [setId]. Bên gọi hủy ViewModel
+  /// khi màn đóng.
+  TimeSlotViewModel createSlot([int? timeOfDay, int? setId, int weekdays = allWeekdays]) => TimeSlotViewModel(
     schedules: _schedulesRepo,
     supplements: _supplementsRepo,
     settings: _settingsRepo,
     pack: pack,
     originalTime: timeOfDay,
+    originalWeekdays: weekdays,
     setId: setId,
   );
 

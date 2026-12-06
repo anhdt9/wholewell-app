@@ -9,9 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/supplement_repository.dart';
-import 'package:wholewell/domain/timetable.dart';
 import 'package:wholewell/domain/use_cases/reminder_sync_use_case.dart';
 import 'package:wholewell/ui/schedule/view_models/edit_schedule_view_model.dart';
+import 'package:wholewell/ui/schedule/view_models/timetable_view_model.dart';
 import 'package:wholewell/ui/schedule/view_models/today_doses_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/edit_schedule_screen.dart';
 
@@ -60,7 +60,10 @@ void main() {
       expect([for (final s in t.anytime) show(s)], ['null|21|[6]', 'null|127|[5]']);
       expect([for (final r in t.onlyToday) r.schedule.id], [7]);
       expect(t.editableAt(480).map((s) => s.id), [1]);
-      expect(t.editableAt(420), isEmpty, reason: 'lịch theo thứ sửa ở màn của sản phẩm');
+      expect(t.editableAt(420), isEmpty, reason: 'mặc định là giờ mỗi ngày; không có lịch mỗi ngày lúc 07:00');
+      expect(t.editableAt(420, weekdays: _mwf).map((s) => s.id), [2, 4], reason: 'giờ theo thứ sửa ở màn một giờ');
+      expect(t.editableAt(420, weekdays: 2 | 8).map((s) => s.id), [3]);
+      expect(t.editableAt(1200, weekdays: allWeekdays), isEmpty, reason: 'không giờ cố định sửa ở màn của sản phẩm');
     });
 
     test('lịch có ngày kết thúc xa là đang chạy; sửa được ở màn sản phẩm, không sửa ở màn một giờ', () {
@@ -448,6 +451,73 @@ void main() {
         expect(summary.forecast!.kind, StockForecastKind.wholeSchedule);
       });
     });
+
+    test(
+      'Thêm giờ theo thứ (đặc tả slot-weekly): ghi đúng thứ; đổi thứ khi sửa; bỏ cả giờ chỉ kết thúc đúng thứ đó',
+      () async {
+        await withClock(Clock.fixed(_now), () async {
+          final (:app, :product) = await journal();
+          final b = await app.journal.addProduct('Sản phẩm B', CountUnit.tablet, 1);
+          await app.journal.addBox(b, 40);
+          await app.journal.addSchedule(product, 480, 1, validFrom: _today); // mỗi ngày, cùng giờ: không bị đụng tới
+          final timetable = TimetableViewModel(
+            schedules: app.scheduleRepository,
+            supplements: app.supplementRepository,
+            settings: app.settingsRepository,
+            pack: app.pack,
+          );
+          addTearDown(timetable.dispose);
+          Future<TimeSlotViewModel> slot([int? time, int weekdays = allWeekdays]) async {
+            final vm = timetable.createSlot(time, null, weekdays);
+            addTearDown(vm.dispose);
+            await pumpEventQueue();
+            return vm;
+          }
+
+          Future<Set<int>> on(String day) async => {for (final s in await app.journal.schedulesOn(day)) s.productId};
+
+          // Thêm: thứ 2, 4, 6 lúc 08:00 cho sản phẩm B.
+          final add = await slot();
+          add
+            ..setTimeOfDay(480)
+            ..setWeekly(true)
+            ..toggleWeekday(0)
+            ..toggleWeekday(2)
+            ..toggleWeekday(4)
+            ..setTicked(add.rows.indexWhere((r) => r.product.id == b), true);
+          await add.save.execute();
+          expect(add.save.error, isFalse);
+          expect(await on('2026-12-07'), {product, b}, reason: 'thứ hai');
+          expect(await on('2026-12-08'), {product}, reason: 'thứ ba: chỉ lịch mỗi ngày');
+          expect(await on('2026-12-09'), {product, b}, reason: 'thứ tư');
+
+          // Sửa: mở đúng (08:00, thứ 2·4·6): chỉ có B; bỏ thứ hai, còn thứ tư và thứ sáu.
+          final edit = await slot(480, _mwf);
+          expect(
+            [
+              for (final r in edit.rows)
+                if (r.existing != null) r.product.id,
+            ],
+            [b],
+          );
+          edit.toggleWeekday(0);
+          expect(edit.effectiveWeekdays, 4 | 16);
+          await edit.save.execute();
+          expect(edit.save.error, isFalse);
+          expect(await on('2026-12-07'), {product}, reason: 'thứ hai không còn B từ hôm nay');
+          expect(await on('2026-12-09'), {product, b});
+          expect(await on('2026-12-14'), {product}, reason: 'thứ hai tuần sau');
+          expect(await on('2026-12-16'), {product, b});
+
+          // Bỏ cả giờ ở (08:00, thứ 4·6): B hết; lịch mỗi ngày của sản phẩm A còn.
+          final remove = await slot(480, 4 | 16);
+          await remove.removeAll.execute();
+          expect(remove.removeAll.error, isFalse);
+          expect(await on('2026-12-09'), {product});
+          expect(await on('2026-12-11'), {product});
+        });
+      },
+    );
 
     test('ngày hết với lịch theo thứ không kết thúc: chỉ trừ vào các thứ có lịch', () async {
       await withClock(Clock.fixed(_now), () async {

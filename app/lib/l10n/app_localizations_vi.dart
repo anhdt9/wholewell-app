@@ -3358,6 +3358,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String slotEditTitleWeekly(String time, String days) {
+    return 'Sửa giờ $time · $days';
+  }
+
+  @override
   String get slotProducts => 'Uống vào giờ này';
 
   @override
@@ -3379,6 +3384,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String slotMerge(String time) {
     return 'Giờ $time đã có lịch; lưu thì gộp chung.';
+  }
+
+  @override
+  String slotMergeWeekly(String time, String days) {
+    return 'Giờ $time ($days) đã có lịch; lưu thì gộp chung.';
   }
 
   @override

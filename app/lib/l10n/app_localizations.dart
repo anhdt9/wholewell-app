@@ -5803,6 +5803,12 @@ abstract class AppLocalizations {
   /// **'Sửa giờ {time}'**
   String slotEditTitle(String time);
 
+  /// Tiêu đề màn sửa một giờ lặp theo thứ; {days} như "Thứ 2, 4, 6".
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa giờ {time} · {days}'**
+  String slotEditTitleWeekly(String time, String days);
+
   /// Danh sách sản phẩm của một giờ.
   ///
   /// In vi, this message translates to:
@@ -5838,6 +5844,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Giờ {time} đã có lịch; lưu thì gộp chung.'**
   String slotMerge(String time);
+
+  /// Đổi sang giờ và các thứ đã có lịch (lặp theo thứ).
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ {time} ({days}) đã có lịch; lưu thì gộp chung.'**
+  String slotMergeWeekly(String time, String days);
 
   /// Sản phẩm đã có lịch ở giờ đang chọn.
   ///

@@ -657,7 +657,7 @@ Trạng thái đợt 3: Đã duyệt (chủ dự án 06/12/2026)
 
 Ví dụ trong tài liệu: hôm nay thứ hai 07/12, "Sản phẩm A" 1 viên, "Sản phẩm B" 2 viên, "Sản phẩm C" 1 gói.
 
-Bản thu gọn (chủ dự án chọn 06/12/2026). **Đã bỏ, không làm ở đợt nào:** "Dời" một lần, lịch "Một lần" ở ngày khác, và mở rộng màn "Thêm giờ" (nhiều sản phẩm) cho kiểu lặp. Kèm mục 118 của [docs/status.md](../status.md), phương án A: chuyển "Sửa thành phần" xuống mục Quản lý.
+Bản thu gọn (chủ dự án chọn 06/12/2026). **Đã bỏ, không làm ở đợt nào:** "Dời" một lần, lịch "Một lần" ở ngày khác. (Mở rộng màn "Thêm giờ" cho kiểu lặp Theo thứ: ban đầu bỏ, chủ dự án yêu cầu làm lại 07/12/2026, xem [thiết kế](slot-weekly.md).) Kèm mục 118 của [docs/status.md](../status.md), phương án A: chuyển "Sửa thành phần" xuống mục Quản lý.
 
 ### Luồng người dùng
 
@@ -710,7 +710,7 @@ flowchart LR
 - **Bắt đầu** mặc định hôm nay, chọn được ngày sau. **Kết thúc** (không bắt buộc) là "đến hết ngày", không trước ngày bắt đầu; tới ngày đó lịch tự hết, không nhắc nữa. Khi sửa lịch đang chạy thì không có Bắt đầu: thay đổi áp dụng từ hôm nay (từ ngày mai nếu hôm nay đã đánh dấu), như hiện nay; lịch cũ giữ cho các ngày trước.
 - Tích **Không có giờ cố định**: ẩn ô giờ và các nút bữa; hiện thêm công tắc "Nhắc nếu chưa uống lúc {giờ}" (tắt mặc định; bật thì chọn giờ). Lịch này nằm trong danh sách của ngày, đánh dấu lúc nào cũng được.
 - Đóng khi đã đổi: hỏi "Bỏ thay đổi?". Lưu: cảnh báo giới hạn như đợt 1.
-- Màn "Thêm giờ", "Sửa giờ" (đợt 1) không đổi và chỉ làm việc với lịch hằng ngày không có ngày kết thúc.
+- Màn "Thêm giờ", "Sửa giờ" (đợt 1) chỉ làm việc với lịch có giờ, không có ngày kết thúc. Từ 07/12/2026 có thêm khối "Lặp lại" (Mỗi ngày, Theo thứ) như màn này, xem [thiết kế](slot-weekly.md); "Không giờ cố định" và ngày kết thúc vẫn sửa ở màn Đặt lịch của sản phẩm.
 
 #### Thời gian biểu uống
 

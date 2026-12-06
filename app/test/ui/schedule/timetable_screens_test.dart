@@ -108,8 +108,8 @@ class _Fakes {
     return vm;
   }
 
-  TimeSlotViewModel slot([int? time]) {
-    final vm = timetable().createSlot(time);
+  TimeSlotViewModel slot([int? time, int weekdays = allWeekdays]) {
+    final vm = timetable().createSlot(time, null, weekdays);
     addTearDown(vm.dispose);
     return vm;
   }
@@ -229,6 +229,114 @@ void main() {
       expect(vm.ulFlags(), isEmpty, reason: 'sản phẩm không chứa chất nào vượt');
       vm.setTicked(_row(vm, _a), true);
       expect(vm.ulFlags().single.nutrientId, 'vitD', reason: '60 µg hôm nay, 120 µg khi sản phẩm B uống lại');
+    });
+  });
+
+  group('màn một giờ theo thứ (ViewModel, đặc tả slot-weekly)', () {
+    /// Thứ 2, 4, 6 (bit 0, 2, 4).
+    const mwf = 1 | 4 | 16;
+    Schedule weekly(int id, Product p, int time, int mask) =>
+        Schedule(id, p.id, time, 1, '2026-11-01', null, weekdays: mask);
+
+    test('Theo thứ: chưa chọn thứ thì chưa lưu được; lưu ghi đúng thứ; đủ 7 thứ là mỗi ngày', () async {
+      final f = _Fakes();
+      final vm = f.slot();
+      vm.setTicked(_row(vm, _a), true);
+      vm.setTicked(_row(vm, _b), true);
+      vm.setTimeOfDay(480);
+      expect((vm.weekly, vm.canSave, vm.effectiveWeekdays), (false, true, allWeekdays));
+
+      vm.setWeekly(true);
+      expect((vm.weekdaysMissing, vm.canSave, vm.hasChanges), (true, false, true));
+      for (final i in [0, 2, 4]) {
+        vm.toggleWeekday(i);
+      }
+      expect((vm.weekdaysMissing, vm.canSave, vm.effectiveWeekdays), (false, true, mwf));
+      await vm.save.execute();
+      expect(f.schedules.calls, ['apply:start:4:480:1.0:$_today:w$mwf|start:5:480:1.0:$_today:w$mwf']);
+
+      for (final i in [1, 3, 5, 6]) {
+        vm.toggleWeekday(i);
+      }
+      expect(vm.effectiveWeekdays, allWeekdays);
+    });
+
+    test('sửa giờ theo thứ: chỉ lịch đúng giờ và đúng thứ; đổi lượng giữ thứ; đổi thứ ghi thứ mới', () {
+      final vm = _Fakes(
+        schedules: [
+          _s(1, _a, 420), // cùng giờ nhưng mỗi ngày
+          weekly(2, _b, 420, mwf),
+          weekly(3, _c, 420, mwf),
+          weekly(4, _a, 420, 2 | 8), // cùng giờ, thứ khác
+        ],
+      ).slot(420, mwf);
+      expect([for (final r in vm.rows.where((r) => r.existing != null)) r.product.id], [5, 6]);
+      expect((vm.weekly, vm.weekdays, vm.effectiveWeekdays, vm.isEdit), (true, mwf, mwf, true));
+      expect(vm.hasChanges, isFalse);
+      expect(vm.edits(), isEmpty);
+
+      vm.setServings(0, 3);
+      expect([for (final e in vm.edits()) '$e'], ['revise:2:420:3.0']);
+      vm.setServings(0, 1);
+
+      vm.toggleWeekday(1); // thêm thứ 3
+      expect(vm.hasChanges, isTrue);
+      expect([for (final e in vm.edits()) '$e'], ['revise:2:420:1.0:w${mwf | 2}', 'revise:3:420:1.0:w${mwf | 2}']);
+
+      vm
+        ..setWeekly(false)
+        ..toggleWeekday(3);
+      expect(vm.effectiveWeekdays, allWeekdays);
+      expect([for (final e in vm.edits()) '$e'], ['revise:2:420:1.0:w127', 'revise:3:420:1.0:w127']);
+    });
+
+    test('báo gộp giờ theo đúng thứ; uống hai lần khi các thứ trùng nhau', () {
+      final vm = _Fakes(schedules: [weekly(1, _a, 480, mwf), _s(2, _b, 480)]).slot();
+      vm.setTimeOfDay(480);
+      final a = _row(vm, _a);
+      vm.setTicked(a, true);
+      expect(vm.mergesIntoSlot, isTrue, reason: 'mỗi ngày lúc 08:00 đã có lịch của sản phẩm B');
+      expect(vm.duplicateAt(a)!.id, 1, reason: 'thứ 2, 4, 6 trùng với mỗi ngày');
+
+      vm
+        ..setWeekly(true)
+        ..toggleWeekday(1); // chỉ thứ 3
+      expect(vm.mergesIntoSlot, isFalse, reason: 'chưa có giờ 08:00 vào thứ 3');
+      expect(vm.duplicateAt(a), isNull, reason: 'thứ 3 không trùng thứ 2, 4, 6');
+
+      vm.toggleWeekday(0); // thứ 2 và thứ 3
+      expect(vm.duplicateAt(a)!.id, 1);
+      vm
+        ..toggleWeekday(1)
+        ..toggleWeekday(2)
+        ..toggleWeekday(4); // đúng thứ 2, 4, 6
+      expect(vm.mergesIntoSlot, isTrue);
+    });
+
+    test('giới hạn an toàn theo thứ: ghi đúng thứ bị vượt', () {
+      withClock(Clock.fixed(DateTime(2026, 12, 7, 10)), () {
+        // Sản phẩm B (60 µg vitamin D) uống thứ 3, 5. Thêm A (60 µg) vào thứ 2, 3: thứ 3 cộng 120 µg, vượt 100 µg.
+        final f = _Fakes(
+          schedules: [weekly(1, _b, 480, 2 | 8)],
+          ingredients: {
+            _a.id: [_vitD(_a, 60)],
+            _b.id: [_vitD(_b, 60)],
+          },
+        );
+        final vm = f.slot()
+          ..setTimeOfDay(540)
+          ..setWeekly(true)
+          ..toggleWeekday(0)
+          ..toggleWeekday(1);
+        vm.setTicked(_row(vm, _a), true);
+        final report = vm.ulReport();
+        expect(report, hasLength(1));
+        expect((report.single.flag.nutrientId, report.single.weekdays), ('vitD', 2), reason: 'chỉ thứ 3 (bit 1)');
+        expect(vm.ulFlags().single.nutrientId, 'vitD');
+
+        vm.toggleWeekday(1); // chỉ thứ 2
+        expect(vm.ulReport(), isEmpty);
+      });
     });
   });
 
@@ -456,6 +564,24 @@ void main() {
     await openAndCheck(find.widgetWithText(ListTile, 'Sản phẩm C'));
   });
 
+  testWidgets('chữ 200% ở 360 dp không tràn: thẻ Theo thứ chạm được và màn Sửa giờ với 7 ô thứ', (tester) async {
+    usePhoneViewport(tester);
+    final f = _Fakes(schedules: [Schedule(2, _b.id, 420, 1, '2026-11-01', null, weekdays: 1 | 4 | 16)]);
+    final state = testApp();
+    addTearDown(state.dispose);
+    await pumpApp(tester, state, TimetableScreen(viewModel: f.timetable()), brightness: Brightness.dark, textScale: 2);
+    expect(tester.takeException(), isNull);
+    await expectA11yGuidelines(tester);
+
+    final header = find.text('07:00 · Thứ 2, 4, 6');
+    await tester.scrollUntilVisible(header, 100, scrollable: find.byType(Scrollable).first);
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    expect(find.text('Sửa giờ 07:00 · Thứ 2, 4, 6'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectA11yGuidelines(tester);
+  });
+
   group('lịch một lần (đặc tả planner, đợt 2)', () {
     final once = Schedule(9, _a.id, 21 * 60 + 30, 1, _today, _daysAhead(1));
 
@@ -656,6 +782,67 @@ void main() {
       // Hôm nay: giờ 08:00 hằng ngày và mục Trong ngày là thẻ nhỏ; giờ theo thứ chỉ hiện khi đúng thứ.
       expect(find.text('08:00'), findsOneWidget);
       expect(find.text('Trong ngày'), findsOneWidget);
+    });
+
+    testWidgets('Thêm giờ: Theo thứ hiện 7 ô, báo chưa chọn và tắt Lưu; chọn thứ rồi lưu ghi đúng thứ', (tester) async {
+      final f = _Fakes();
+      await _openTimetable(tester, f);
+      await tester.tap(find.text('Thêm giờ'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lặp lại'), findsOneWidget);
+      expect(find.text('T2'), findsNothing);
+
+      await tester.tap(_tile('Sản phẩm A'));
+      await tester.tap(find.text('Theo thứ'));
+      await tester.pumpAndSettle();
+      for (final label in ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.text('Chọn ít nhất một thứ.'), findsOneWidget);
+      expect(_saveEnabled(tester), isFalse);
+
+      for (final label in ['T2', 'T4', 'T6']) {
+        await tester.tap(find.text(label));
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Chọn ít nhất một thứ.'), findsNothing);
+      expect(_saveEnabled(tester), isTrue);
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['apply:start:4:420:1.0:$_today:w21']);
+    });
+
+    testWidgets('Thời gian biểu: chạm tiêu đề thẻ Theo thứ mở Sửa giờ đúng giờ và thứ; dòng sản phẩm mở Đặt lịch', (
+      tester,
+    ) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420), weekly(2, _b, 420, 1 | 4 | 16), weekly(3, _c, 420, 2 | 8)]);
+      await _openTimetable(tester, f);
+      expect(find.text('07:00 · Thứ 2, 4, 6'), findsOneWidget);
+      expect(find.text('07:00 · Thứ 3, 5'), findsOneWidget);
+
+      await tester.tap(find.text('07:00 · Thứ 2, 4, 6'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sửa giờ 07:00 · Thứ 2, 4, 6'), findsOneWidget);
+      expect(find.byType(EditScheduleScreen), findsNothing);
+      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'T2')).selected, isTrue);
+      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'T3')).selected, isFalse);
+      // Chỉ sản phẩm B của đúng giờ và thứ này đã tích; A (mỗi ngày) và C (thứ 3, 5) không.
+      expect(tester.widget<CheckboxListTile>(_tile('Sản phẩm B')).value, isTrue);
+      expect(tester.widget<CheckboxListTile>(_tile('Sản phẩm A')).value, isFalse);
+      expect(tester.widget<CheckboxListTile>(_tile('Sản phẩm C')).value, isFalse);
+
+      await tester.tap(find.text('T3'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['apply:revise:2:420:1.0:w${1 | 2 | 4 | 16}']);
+    });
+
+    testWidgets('Thời gian biểu: chạm dòng sản phẩm của thẻ Theo thứ vẫn mở Đặt lịch của sản phẩm', (tester) async {
+      await _openTimetable(tester, _Fakes(schedules: [weekly(2, _b, 420, 1 | 4 | 16)]));
+      await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm B · 1 viên'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EditScheduleScreen), findsOneWidget);
     });
 
     testWidgets('bảng vượt giới hạn ghi các thứ bị vượt, không ghi khi vượt cả tuần', (tester) async {

@@ -17,16 +17,17 @@ final class StopSchedule extends ScheduleEdit {
   String toString() => 'stop:${schedule.id}';
 }
 
-/// Đổi giờ, lượng của [schedule]; lịch cũ giữ cho các ngày trước.
+/// Đổi giờ, lượng, và các thứ ([weekdays], null: giữ thứ cũ) của [schedule]; lịch cũ giữ cho các ngày trước.
 final class ReviseSchedule extends ScheduleEdit {
-  const ReviseSchedule(this.schedule, {required this.timeOfDay, required this.servings});
+  const ReviseSchedule(this.schedule, {required this.timeOfDay, required this.servings, this.weekdays});
 
   final Schedule schedule;
   final int timeOfDay;
   final double servings;
+  final int? weekdays;
 
   @override
-  String toString() => 'revise:${schedule.id}:$timeOfDay:$servings';
+  String toString() => 'revise:${schedule.id}:$timeOfDay:$servings${weekdays == null ? '' : ':w$weekdays'}';
 }
 
 /// Lịch mới của sản phẩm [productId] từ ngày [validFrom] (`YYYY-MM-DD`). Kiểu lặp mặc định là mỗi ngày, có giờ, có
