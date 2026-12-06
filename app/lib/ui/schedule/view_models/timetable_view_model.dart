@@ -94,18 +94,8 @@ class TimetableViewModel extends ChangeNotifier {
     return null;
   }
 
-  bool get caution => _settings.value.caution;
-
   /// Đã xác nhận giờ trong ngày (trước lần đặt lịch đầu tiên phải xác nhận).
   bool get dayTimesConfirmed => _settings.value.dayTimes.dayTimesConfirmed;
-
-  /// Chất vượt giới hạn an toàn theo tổng lịch hôm nay.
-  List<UlFlag> get ulFlags => _safety.ulFlags(
-    profile: _settings.value.profile,
-    schedules: _day.value.schedules,
-    products: _catalog.value.products,
-    ingredients: _catalog.value.ingredients,
-  );
 
   /// Lưu ý theo lịch hôm nay (không gồm gợi ý), mỗi quy tắc một mục.
   List<GroupedScheduleNotice> get notices => ScheduleSafetyUseCase.group([

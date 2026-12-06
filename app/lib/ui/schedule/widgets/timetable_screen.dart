@@ -10,7 +10,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../common/schedule_pause_sheets.dart';
-import '../../common/schedule_ul_card.dart';
 import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../labels.dart';
@@ -141,16 +140,11 @@ class _TimetableScreenState extends State<TimetableScreen> {
 
   Widget _list(BuildContext context, AppLocalizations l10n, Timetable timetable) {
     final vm = _vm;
-    final flags = vm.ulFlags;
     return NotificationListener<ScrollNotification>(
       onNotification: _fab.handle,
       child: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance),
         children: [
-          if (flags.isNotEmpty)
-            Gutter(
-              child: ScheduleUlCard(flags: flags, pack: vm.pack, caution: vm.caution),
-            ),
           if (timetable.slots.isNotEmpty) SectionHeader(l10n.timetableDaily),
           for (final slot in timetable.slots) Gutter(bottom: AppSpacing.sm, child: _slotCard(context, l10n, slot)),
           if (timetable.weekly.isNotEmpty) SectionHeader(l10n.timetableWeekly),

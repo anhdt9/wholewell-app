@@ -717,7 +717,7 @@ Gõ ngày: ô `dd/mm/yyyy`, lỗi dưới ô khi sai hoặc ngoài khoảng. Ng�
 
 Nhãn "Lịch vượt giới hạn" bỏ khỏi từng thẻ sản phẩm (chủ dự án góp ý 06/12/2026: lặp lại, thừa). Thay bằng **một dòng đầu** trong thẻ "Lần uống hôm nay": "⚠ Lịch vượt giới hạn: {các chất}", một dòng, cắt "…" khi dài; chỉ hiện khi cộng lịch uống hôm nay của mọi sản phẩm (không tính thức ăn) làm ít nhất một chất vượt giới hạn an toàn; chất vượt nhiều nhất đứng trước. Khác chuông ở Hôm nay: chuông tính lượng đã ghi, dòng này tính theo lịch trước khi uống.
 
-Chi tiết vượt giới hạn (06/12/2026, chủ dự án yêu cầu): ngay đầu nội dung màn **Thời gian biểu uống** và **Lần uống hôm nay** có thẻ cảnh báo "Lịch hôm nay vượt giới hạn an toàn"; mỗi chất vượt hai dòng: "{chất} theo lịch: {lượng}/ngày" (đậm vừa) và "Giới hạn: {ul}/ngày · Vượt: {mức} ({%}%)". Chạm thẻ mở bảng đầy đủ (phạm vi, lời nhắc hỏi bác sĩ). Không có chất vượt thì không có thẻ.
+Chi tiết vượt giới hạn (06/12/2026, chủ dự án yêu cầu): ngay đầu nội dung màn **Lần uống hôm nay** có thẻ cảnh báo "Lịch hôm nay vượt giới hạn an toàn"; mỗi chất vượt hai dòng: "{chất} theo lịch: {lượng}/ngày" (đậm vừa) và "Giới hạn: {ul} {đơn vị}/ngày · Vượt: {mức} {đơn vị} ({%}%)". Chạm thẻ mở bảng đầy đủ (phạm vi, lời nhắc hỏi bác sĩ). Không có chất vượt thì không có thẻ. **Màn Thời gian biểu uống không có thẻ này** (chủ dự án chọn cùng ngày; trước đó có thẻ chỉ ghi tên chất, đã bỏ); lúc lưu một lịch vẫn có bảng cảnh báo.
 
 Thẻ sản phẩm ở Kho: dòng "Đủ đến hết …" và các nhãn (Sắp hết, HSD…) **chung một dòng**; không đủ chỗ thì nhãn xuống dòng dưới (chủ dự án góp ý 06/12/2026).
 

@@ -314,7 +314,7 @@ void main() {
       expect(find.text('Đã bỏ giờ 07:00'), findsOneWidget);
     });
 
-    testWidgets('vượt giới hạn: thẻ trên cùng mở bảng chỉ để xem; lưu thì cảnh báo trước và vẫn lưu được', (
+    testWidgets('vượt giới hạn: Thời gian biểu không có thẻ cảnh báo; lưu thì cảnh báo trước và vẫn lưu được', (
       tester,
     ) async {
       final f = _Fakes(
@@ -324,17 +324,9 @@ void main() {
         },
       );
       await _openTimetable(tester, f);
-      // Chi tiết ngay trong thẻ: chất, lượng theo lịch, giới hạn và mức vượt (không phải mở bảng mới thấy).
-      expect(find.text('Lịch hôm nay vượt giới hạn an toàn'), findsOneWidget);
-      expect(find.textContaining('Vitamin D theo lịch:'), findsOneWidget);
-      expect(find.textContaining('Giới hạn:'), findsOneWidget);
-      expect(find.textContaining('Vượt:'), findsOneWidget);
-      await tester.tap(find.text('Lịch hôm nay vượt giới hạn an toàn'));
-      await tester.pumpAndSettle();
-      expect(find.text('Lịch này vượt giới hạn an toàn'), findsOneWidget);
-      expect(find.text('Vẫn lưu'), findsNothing);
-      await tester.tap(find.text('Đóng'));
-      await tester.pumpAndSettle();
+      // Chi tiết vượt giới hạn chỉ ở màn Lần uống hôm nay (chủ dự án 06/12/2026); Thời gian biểu không có thẻ.
+      expect(find.text('Lịch hôm nay vượt giới hạn an toàn'), findsNothing);
+      expect(find.textContaining('theo lịch:'), findsNothing);
 
       await tester.tap(find.text('07:00'));
       await tester.pumpAndSettle();
