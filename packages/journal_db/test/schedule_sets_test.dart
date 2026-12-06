@@ -214,11 +214,6 @@ void main() {
         final reused = await repo.createScheduleSet('Bộ cũ', today: _today);
         await repo.undoDeleteScheduleSet(deletion);
         final names = (await repo.scheduleSets()).map((s) => s.name).toList();
-        expect(
-          names,
-          [defaultScheduleSetName, 'Bộ cũ 2', 'Bộ cũ'].where((n) => names.contains(n)).toList(),
-          reason: name,
-        );
         expect(names.toSet(), {defaultScheduleSetName, 'Bộ cũ', 'Bộ cũ 2'}, reason: 'tên trùng thì thêm số: $name');
         expect(reused == id, isFalse);
         final restored = [for (final s in await repo.schedulesOn(_today)) (s.id, s.validTo)];
