@@ -666,7 +666,7 @@ class _UlPreviewCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final fg = context.wwColors.onWarningContainer;
-    final over = TextStyle(color: cs.error, fontWeight: FontWeight.w600);
+    final over = TextStyle(color: cs.error, fontWeight: FontWeight.w500);
     final units = NutrientUnits.of(context);
     return NoticeCard(
       tone: NoticeTone.warning,

@@ -219,7 +219,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   // Ngày khác hôm nay: "Sửa" với icon bút (ui-fixes-batch-2, mục 3).
                   icon: today.viewingToday ? Symbols.add : Symbols.edit,
                   label: today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction,
-                  onPressed: () => showLogSheet(context, day: d, isToday: today.viewingToday),
+                  onPressed: () => showLogSheet(context, day: d),
                 );
               },
             )

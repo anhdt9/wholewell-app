@@ -9,7 +9,7 @@ import 'common_widgets.dart';
 import '../core/push_once.dart';
 
 /// Bảng Ghi bốn thẻ (`Món ăn`, `Bổ sung`, `Nước`, `Buổi tập`), mỗi thẻ ≥ 96 dp; ghi cho ngày đang xem [day].
-Future<void> showLogSheet(BuildContext context, {required DateTime day, required bool isToday}) {
+Future<void> showLogSheet(BuildContext context, {required DateTime day}) {
   final l10n = AppLocalizations.of(context);
   final dayLabel = fmtShortDay(l10n, day);
   final t = Theme.of(context).textTheme;
@@ -37,13 +37,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day, required
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              l10n.logSheetTitle(dayLabel),
-              style: t.titleMedium?.copyWith(fontWeight: isToday ? null : FontWeight.w700),
-            ),
-          ),
+          Semantics(header: true, child: Text(l10n.logSheetTitle(dayLabel), style: t.titleMedium)),
           const SizedBox(height: AppSpacing.md),
           IntrinsicHeight(
             child: Row(
