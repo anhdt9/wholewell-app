@@ -65,10 +65,11 @@ class EditScheduleViewModel extends ChangeNotifier {
   late final CacheHandle<SettingsData> _settings;
   late final CacheHandle<ScheduleSetsData> _sets;
 
-  /// Thời gian biểu người dùng chọn cho lịch mới khi không cái nào chạy (null: tạo mới).
+  /// Thời gian biểu người dùng chọn cho lịch mới ([_choseNew]: "Thời gian biểu mới"); chưa chọn thì cái đang chạy.
   int? _setId;
+  bool _choseNew = false;
 
-  /// Thời gian biểu đang chạy: lịch mới luôn vào đó (tại một thời điểm chỉ một cái chạy).
+  /// Thời gian biểu đang chạy: tại một thời điểm chỉ một cái chạy, hoặc không cái nào (null).
   ScheduleSet? get runningSet {
     for (final s in _sets.value.sets) {
       if (s.enabled) return s;
@@ -76,17 +77,32 @@ class EditScheduleViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// Đặt lịch mới khi có thời gian biểu nhưng không cái nào chạy: hỏi đặt vào cái nào (chọn một cái có sẵn thì nó chạy
-  /// lại, hoặc tạo mới). Chưa có thời gian biểu nào thì tự tạo, không hỏi.
-  bool get needsSetChoice => existing == null && _sets.loaded && runningSet == null && _sets.value.sets.isNotEmpty;
+  /// Đặt lịch mới luôn hiện ô "Thời gian biểu" để người dùng thấy lịch đính vào đâu (chủ dự án 07/12/2026); sửa lịch có
+  /// sẵn thì không (lịch đã nằm trong thời gian biểu của nó).
+  bool get showsSetChoice => existing == null && _sets.loaded;
 
-  /// Các thời gian biểu (đang tắt) để chọn khi [needsSetChoice].
+  /// Các thời gian biểu có sẵn để chọn; ngoài ra có "Thời gian biểu mới".
   List<ScheduleSet> get choiceSets => _sets.value.sets;
 
-  /// Thời gian biểu đang chọn khi [needsSetChoice]; null là tạo mới.
-  int? get chosenSetId => _sets.value.sets.any((s) => s.id == _setId) ? _setId : null;
+  /// Chưa có thời gian biểu nào: ô chỉ có "Thời gian biểu mới".
+  bool get noSets => _sets.loaded && _sets.value.sets.isEmpty;
+
+  /// Thời gian biểu đang chọn: cái người dùng chọn, không thì cái đang chạy; null là "Thời gian biểu mới" (cũng là mặc
+  /// định khi không cái nào chạy).
+  int? get selectedSetId {
+    if (_choseNew) return null;
+    if (_sets.value.sets.any((s) => s.id == _setId)) return _setId;
+    return runningSet?.id;
+  }
+
+  /// Thời gian biểu đang chạy sẽ tắt nếu lưu với lựa chọn hiện tại (null: không cái nào bị tắt).
+  ScheduleSet? get replacedSet {
+    final running = runningSet;
+    return running != null && running.id != selectedSetId ? running : null;
+  }
 
   void chooseSet(int? id) {
+    _choseNew = id == null;
     _setId = id;
     notifyListeners();
   }
@@ -324,14 +340,22 @@ class EditScheduleViewModel extends ChangeNotifier {
     final ex = existing;
     final validTo = _endDay == null ? null : nextDay(_endDay!);
     if (ex == null) {
-      // Không cái nào chạy mà người dùng chọn một cái có sẵn: bật nó trước, rồi đặt lịch vào đó. Tạo mới thì để kho
+      // Lịch mới luôn vào thời gian biểu đã chọn (mặc định cái đang chạy). Cái có sẵn không chạy thì bật nó trước (cái
+      // đang chạy tắt). "Thời gian biểu mới" khi đã có thời gian biểu: tạo cái mới, chạy ngay. Chưa có cái nào thì để kho
       // dữ liệu tạo thời gian biểu mặc định.
-      var target = runningSet?.id;
-      if (target == null && needsSetChoice) {
-        target = chosenSetId;
-        if (target != null) {
+      var target = selectedSetId;
+      if (target != null) {
+        if (target != runningSet?.id) {
           final enabled = await _schedules.setSetEnabled(target, true, today: today);
           if (enabled is Err<void>) return enabled;
+        }
+      } else if (!noSets && _sets.loaded) {
+        final created = await _schedules.createSet(_freeSetName(), today: today);
+        switch (created) {
+          case Ok<int>(:final value):
+            target = value;
+          case Err<int>(:final error):
+            return Result.error(error);
         }
       }
       return _schedules.addSchedule(
@@ -358,6 +382,16 @@ class EditScheduleViewModel extends ChangeNotifier {
     );
     if (result case Ok(:final value)) _appliesFromTomorrow = value.effectiveFrom.compareTo(today) > 0;
     return result;
+  }
+
+  /// Tên cho thời gian biểu mới: [defaultScheduleSetName], trùng tên cái đã có (không phân biệt hoa thường) thì thêm số.
+  String _freeSetName() {
+    final taken = {for (final s in _sets.value.sets) s.name.trim().toLowerCase()};
+    var name = defaultScheduleSetName;
+    for (var n = 2; taken.contains(name.toLowerCase()); n++) {
+      name = '$defaultScheduleSetName $n';
+    }
+    return name;
   }
 
   Future<Result<void>> _end() async {

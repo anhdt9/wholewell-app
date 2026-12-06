@@ -17,7 +17,7 @@ Quản lý **nhiều thời gian biểu uống**: mỗi cái có tên, là một
 5. ~~Hai thời gian biểu cùng bật cộng dồn lượng~~ — bỏ, vì không còn hai cái chạy cùng lúc.
 6. Tạo thời gian biểu mới có ô tùy chọn **"Sao chép từ"** một thời gian biểu có sẵn.
 7. Thời gian biểu hiện có sau khi nâng cấp tên **"Thời gian biểu của tôi"**.
-8. **Đặt lịch từ Chi tiết sản phẩm** luôn vào thời gian biểu đang chạy. Không cái nào chạy mà có thời gian biểu: hỏi "Đặt vào thời gian biểu nào?" (chọn một cái có sẵn thì nó chạy lại; hoặc "Thời gian biểu mới", mặc định). Chưa có thời gian biểu nào thì tự tạo "Thời gian biểu của tôi".
+8. **Đặt lịch từ Chi tiết sản phẩm** luôn đính vào một thời gian biểu và **hiện rõ ở ô "Thời gian biểu"** (chủ dự án 07/12/2026; trước đó chỉ hỏi khi không cái nào chạy). Mặc định là thời gian biểu đang chạy; chọn cái khác thì cái đó chạy lại (cái đang chạy tắt); "Thời gian biểu mới" tạo cái mới, chạy ngay (cái đang chạy tắt). Không cái nào chạy mà có thời gian biểu: mặc định "Thời gian biểu mới". Chưa có thời gian biểu nào: ô chỉ có "Thời gian biểu mới" (tên "Thời gian biểu của tôi").
 9. **Cảnh báo giới hạn theo tổng cả ngày**: nếu trong một ngày đổi thời gian biểu, tổng vi chất trong ngày vẫn phải cộng đúng. Dòng "Lịch vượt giới hạn" của hôm nay = các lần bổ sung **đã ghi hôm nay** (của mọi thời gian biểu, kể cả cái vừa tắt và lần uống ngoài lịch) + phần **chưa uống** còn lại của lịch đang chạy (lần đã bỏ qua không tính). Các ngày sau chỉ tính thời gian biểu đang chạy. Không tính thức ăn (như hiện nay).
 
 ## Người dùng và tình huống
@@ -52,7 +52,7 @@ Quản lý **nhiều thời gian biểu uống**: mỗi cái có tên, là một
   - **Bật:** trước hết tắt thời gian biểu đang chạy (nếu có), rồi với các lịch `suspended = 1` còn trong hạn (ngày kết thúc ban đầu `suspended_to` rỗng hoặc chưa qua): nếu bị tắt **cùng ngày** (hoặc chưa bắt đầu) thì **trả đúng lịch cũ**, tức mở lại chính dòng đó với ngày kết thúc ban đầu; nhờ vậy tắt rồi bật lại trong ngày không đổi gì, giờ đã đánh dấu hôm nay vẫn là "đã uống", không sang mục "Đang tạm dừng" (chủ dự án duyệt 06/12/2026). Bị tắt từ **ngày trước** thì tạo lịch mới `StartSchedule.like` từ hôm nay. Cả hai bỏ cờ `suspended`; `enabled = 1`. Sản phẩm đã lưu trữ thì bỏ qua.
   - **Thêm:** như trên, cái mới `enabled = 1` và cái đang chạy tắt (sau khi đã chép xong từ nó). Giờ đã đánh dấu hôm nay của nguồn chép từ ngày mai. Hộp thoại ghi rõ "Thời gian biểu "X" đang chạy sẽ tắt."
   - **Xóa:** như Tắt (kết thúc từ hôm nay), rồi `deleted_on = hôm nay`, cờ `suspended = 0`; thời gian biểu biến khỏi danh sách. Hoàn tác (thông báo nhỏ): bỏ `deleted_on`, mở lại các lịch vừa kết thúc; nếu trong lúc chờ đã có thời gian biểu khác chạy thì cái được hoàn tác ở trạng thái tắt.
-  - **Đặt lịch từ Chi tiết sản phẩm:** quyết định 8; ô chọn chỉ hiện khi không cái nào chạy mà có thời gian biểu.
+  - **Đặt lịch từ Chi tiết sản phẩm:** quyết định 8; ô chọn luôn hiện khi đặt lịch mới (không hiện khi sửa lịch có sẵn). Lưu: cái có sẵn không chạy thì bật nó trước; "Thời gian biểu mới" khi đã có thời gian biểu thì `createSet` (tên "Thời gian biểu của tôi", trùng thì thêm số) rồi đặt lịch vào đó; chưa có thời gian biểu nào thì để kho dữ liệu tạo mặc định.
   - **Cảnh báo giới hạn hôm nay:** `ScheduleSafetyUseCase.todayUlFlags` (lần bổ sung đã ghi hôm nay + lịch chưa đánh dấu của thời gian biểu đang chạy), dùng ở thẻ lịch uống (tab Bổ sung) và ở đầu Lần uống hôm nay.
 - **Lỗi và biên:**
   - Xóa hay tắt cái cuối cùng: màn Thời gian biểu về trạng thái trống như khi chưa có lịch.
@@ -70,7 +70,7 @@ Quản lý **nhiều thời gian biểu uống**: mỗi cái có tên, là một
 - [ ] Xóa: lịch kết thúc từ hôm nay, lần uống đã ghi và "Chưa đánh dấu" của ngày trước giữ nguyên; Hoàn tác khôi phục đủ (về trạng thái tắt nếu đã có cái khác chạy).
 - [ ] Lần uống hôm nay, Hôm nay, nhắc giờ, dự báo kho dùng lịch của thời gian biểu đang chạy.
 - [ ] Cảnh báo giới hạn hôm nay cộng đúng khi đổi thời gian biểu giữa ngày: lần A đã uống 60 µg vitamin D và lần B chưa uống 60 µg thì báo vượt giới hạn 100 µg.
-- [ ] Chi tiết sản phẩm: lịch mới vào thời gian biểu đang chạy; không cái nào chạy mà có thời gian biểu thì hỏi đặt vào cái nào hoặc tạo mới.
+- [ ] Chi tiết sản phẩm: ô "Thời gian biểu" luôn hiện khi đặt lịch mới, mặc định cái đang chạy; chọn cái khác thì cái đó chạy và cái đang chạy tắt; "Thời gian biểu mới" tạo cái mới chạy ngay; lịch luôn nằm trong thời gian biểu đã chọn.
 - [ ] Chữ 200% ở 360 dp: không tràn; vùng chạm đạt 48 dp; có nhãn trợ năng.
 
 ## Ngoài phạm vi

@@ -346,24 +346,63 @@ void main() {
       return vm;
     }
 
-    test('có một thời gian biểu đang chạy: không có ô chọn, lịch mới vào cái đang chạy', () async {
+    test('luôn có ô chọn khi đặt lịch mới; mặc định là cái đang chạy và lịch vào đó', () async {
       final f = _Fakes(sets: const [_oldOff, _new]);
       final vm = editVm(f);
-      expect(vm.needsSetChoice, isFalse);
+      expect(vm.showsSetChoice, isTrue);
+      expect(vm.selectedSetId, 2);
+      expect(vm.replacedSet, isNull, reason: 'cái đang chạy không phải tắt');
+      expect([for (final s in vm.choiceSets) s.id], [1, 2]);
       await vm.save.execute(1);
       expect(f.schedules.calls.single, endsWith(':set2'));
     });
 
+    test('chọn một cái có sẵn khác: cái đó chạy, cái đang chạy tắt, lịch vào đó', () async {
+      final f = _Fakes(sets: const [_oldOff, _new]);
+      final vm = editVm(f);
+      vm.chooseSet(1);
+      expect(vm.selectedSetId, 1);
+      expect(vm.replacedSet!.id, 2, reason: 'báo thời gian biểu đang chạy sẽ tắt');
+      await vm.save.execute(1);
+      // Mã 1 là thời gian biểu mặc định: bản giả không ghi hậu tố.
+      expect(f.schedules.calls, ['enableSet:1', startsWith('add:4:')]);
+      expect(f.schedules.calls.last, isNot(contains(':set')));
+    });
+
+    test('"Thời gian biểu mới" khi đã có cái đang chạy: tạo cái mới chạy ngay, lịch vào đó', () async {
+      final f = _Fakes(sets: const [_oldOff, _new]);
+      final vm = editVm(f);
+      vm.chooseSet(null);
+      expect(vm.selectedSetId, isNull);
+      expect(vm.replacedSet!.id, 2);
+      await vm.save.execute(1);
+      expect(f.schedules.calls, ['createSet:Thời gian biểu của tôi', startsWith('add:4:')]);
+      expect(f.schedules.calls.last, endsWith(':set3'));
+    });
+
+    test('tên thời gian biểu mới không trùng tên đã có', () async {
+      final f = _Fakes(
+        sets: const [
+          ScheduleSet(1, 'Thời gian biểu của tôi'),
+          ScheduleSet(2, 'Thời gian biểu của tôi 2', enabled: false),
+        ],
+      );
+      final vm = editVm(f)..chooseSet(null);
+      await vm.save.execute(1);
+      expect(f.schedules.calls.first, 'createSet:Thời gian biểu của tôi 3');
+    });
+
     test(
-      'không cái nào chạy mà có thời gian biểu: hỏi, mặc định tạo mới (kho dữ liệu tạo thời gian biểu mặc định)',
+      'không cái nào chạy mà có thời gian biểu: mặc định "Thời gian biểu mới" (kho dữ liệu tạo mặc định không cần)',
       () async {
         final f = _Fakes(sets: const [_oldOff, _newOff]);
         final vm = editVm(f);
-        expect(vm.needsSetChoice, isTrue);
-        expect(vm.chosenSetId, isNull);
-        expect([for (final s in vm.choiceSets) s.id], [1, 2]);
+        expect(vm.showsSetChoice, isTrue);
+        expect(vm.selectedSetId, isNull);
+        expect(vm.replacedSet, isNull, reason: 'không có cái nào đang chạy để tắt');
         await vm.save.execute(1);
-        expect(f.schedules.calls.single, isNot(contains(':set')), reason: 'không chỉ định thời gian biểu');
+        expect(f.schedules.calls, ['createSet:Thời gian biểu của tôi', startsWith('add:4:')]);
+        expect(f.schedules.calls.last, endsWith(':set3'));
       },
     );
 
@@ -371,31 +410,59 @@ void main() {
       final f = _Fakes(sets: const [_oldOff, _newOff]);
       final vm = editVm(f);
       vm.chooseSet(2);
-      expect(vm.chosenSetId, 2);
+      expect(vm.selectedSetId, 2);
       await vm.save.execute(1);
       expect(f.schedules.calls, ['enableSet:2', startsWith('add:4:')]);
       expect(f.schedules.calls.last, endsWith(':set2'));
     });
 
-    test('chưa có thời gian biểu nào, hay đang sửa lịch có sẵn: không hỏi', () {
-      expect(editVm(_Fakes(sets: const [])).needsSetChoice, isFalse);
+    test(
+      'chưa có thời gian biểu nào: ô chỉ có "Thời gian biểu mới"; kho dữ liệu tự tạo, không gọi createSet',
+      () async {
+        final f = _Fakes(sets: const []);
+        final vm = editVm(f);
+        expect((vm.showsSetChoice, vm.noSets, vm.selectedSetId), (true, true, null));
+        await vm.save.execute(1);
+        expect(f.schedules.calls.single, isNot(contains(':set')), reason: 'không chỉ định thời gian biểu');
+        expect(f.schedules.calls.single, startsWith('add:4:'));
+      },
+    );
+
+    test('đang sửa lịch có sẵn: không có ô chọn', () {
       final off = _Fakes(sets: const [_oldOff, _newOff]);
-      expect(editVm(off, existing: _s(1, _a, 480)).needsSetChoice, isFalse);
+      expect(editVm(off, existing: _s(1, _a, 480)).showsSetChoice, isFalse);
     });
 
-    testWidgets('màn Đặt lịch hiện ô Thời gian biểu và lời giải thích khi không cái nào chạy', (tester) async {
-      final f = _Fakes(sets: const [_oldOff, _newOff]);
+    testWidgets('màn Đặt lịch luôn hiện ô Thời gian biểu với tên cái đang chạy, không lời nhắc', (tester) async {
+      final f = _Fakes(sets: const [_oldOff, _new]);
       usePhoneViewport(tester, size: const Size(400, 1400));
       await pumpScreen(tester, EditScheduleScreen(viewModel: editVm(f)));
       expect(find.text('Thời gian biểu'), findsOneWidget);
-      expect(find.textContaining('Chưa có thời gian biểu nào đang chạy'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Bộ mới'), findsOneWidget);
+      expect(find.textContaining('đang chạy sẽ tắt'), findsNothing);
+      expect(find.textContaining('Chưa có thời gian biểu nào'), findsNothing);
     });
 
-    testWidgets('màn Đặt lịch không hiện ô chọn khi có thời gian biểu đang chạy', (tester) async {
-      final f = _Fakes();
+    testWidgets('màn Đặt lịch: chọn cái khác thì báo cái đang chạy sẽ tắt', (tester) async {
+      final f = _Fakes(sets: const [_oldOff, _new]);
       usePhoneViewport(tester, size: const Size(400, 1400));
-      await pumpScreen(tester, EditScheduleScreen(viewModel: editVm(f)));
-      expect(find.text('Thời gian biểu'), findsNothing);
+      final vm = editVm(f);
+      await pumpScreen(tester, EditScheduleScreen(viewModel: vm));
+      vm.chooseSet(1);
+      await tester.pumpAndSettle();
+      expect(find.text('Thời gian biểu "Bộ mới" đang chạy sẽ tắt.'), findsOneWidget);
+    });
+
+    testWidgets('màn Đặt lịch: không cái nào chạy thì có lời giải thích; chưa có cái nào thì ghi sẽ vào cái mới', (
+      tester,
+    ) async {
+      usePhoneViewport(tester, size: const Size(400, 1400));
+      await pumpScreen(tester, EditScheduleScreen(viewModel: editVm(_Fakes(sets: const [_oldOff, _newOff]))));
+      expect(find.text('Thời gian biểu'), findsOneWidget);
+      expect(find.textContaining('Chưa có thời gian biểu nào đang chạy'), findsOneWidget);
+
+      await pumpScreen(tester, EditScheduleScreen(viewModel: editVm(_Fakes(sets: const []))));
+      expect(find.text('Chưa có thời gian biểu nào. Lịch này vào thời gian biểu mới.'), findsOneWidget);
     });
   });
 }

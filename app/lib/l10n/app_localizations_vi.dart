@@ -3790,6 +3790,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get setPickNew => 'Thời gian biểu mới';
 
   @override
+  String get setPickNoSetsHint => 'Chưa có thời gian biểu nào. Lịch này vào thời gian biểu mới.';
+
+  @override
   String get setPickNoneRunningHint =>
       'Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.';
 }

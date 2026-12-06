@@ -25,7 +25,7 @@ flowchart LR
 | Hộp thoại "Thời gian biểu mới" (mới) | Đặt tên, tùy chọn sao chép | Nút "Thêm thời gian biểu" | Thời gian biểu uống |
 | Hộp thoại "Đổi tên" (mới) | Đổi tên | Menu ⋮ của thẻ | Thời gian biểu uống |
 | Hộp thoại "Xóa thời gian biểu?" (mới) | Xác nhận xóa | Menu ⋮ của thẻ | Thông báo nhỏ + Hoàn tác |
-| Đặt lịch (đổi) | Thêm ô chọn thời gian biểu khi có từ hai cái đang bật | Chi tiết sản phẩm | Chi tiết sản phẩm |
+| Đặt lịch (đổi) | Thêm ô "Thời gian biểu" (mặc định cái đang chạy) khi đặt lịch mới | Chi tiết sản phẩm | Chi tiết sản phẩm |
 
 ## Wireframe
 
@@ -99,9 +99,24 @@ flowchart LR
 
 ### Đặt lịch (Chi tiết sản phẩm)
 
-- Lịch mới luôn vào thời gian biểu đang chạy; không hiện ô chọn.
-- Không cái nào chạy mà có thời gian biểu: ô thả "Thời gian biểu" trên cùng biểu mẫu với lựa chọn "Thời gian biểu mới" (mặc định) và từng thời gian biểu có sẵn, kèm dòng "Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới." Chọn một cái có sẵn thì nó chạy lại rồi lịch mới vào đó.
-- Chưa có thời gian biểu nào: không hỏi, tự tạo "Thời gian biểu của tôi".
+```
+┌──────────────────────────────────┐
+│ ✕ Đặt lịch                   Lưu │
+├──────────────────────────────────┤
+│ Sản phẩm A                       │
+│ Thời gian biểu                   │
+│ ┌──────────────────────────────┐ │
+│ │ Bộ vi chất mới            ▾  │ │  ← mặc định: cái đang chạy
+│ └──────────────────────────────┘ │
+│ Lặp lại …                        │
+└──────────────────────────────────┘
+```
+
+- **Ô "Thời gian biểu" luôn hiện** khi đặt lịch mới (chủ dự án 07/12/2026: lịch phải đính vào một thời gian biểu và người dùng thấy nó đính vào đâu). Sửa lịch có sẵn thì không có ô (lịch đã nằm trong thời gian biểu của nó).
+- Lựa chọn: các thời gian biểu có sẵn và "Thời gian biểu mới". Mặc định là cái **đang chạy**; không cái nào chạy thì mặc định "Thời gian biểu mới".
+- Chọn một cái có sẵn mà không phải cái đang chạy: cái đó chạy, cái đang chạy tắt. "Thời gian biểu mới": tạo cái mới (tên "Thời gian biểu của tôi", trùng thì thêm số), chạy ngay, cái đang chạy tắt. Khi có cái đang chạy bị tắt, dưới ô ghi "Thời gian biểu "{tên}" đang chạy sẽ tắt."
+- Không cái nào chạy mà có thời gian biểu: dòng "Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới."
+- Chưa có thời gian biểu nào: ô chỉ có "Thời gian biểu mới", dòng "Chưa có thời gian biểu nào. Lịch này vào thời gian biểu mới."
 
 ### Thẻ lịch uống (tab Bổ sung)
 
@@ -145,7 +160,7 @@ flowchart LR
 | Tạo khi có cái đang chạy | Thời gian biểu "{tên}" đang chạy sẽ tắt. |
 | Bật làm cái khác tắt | Đã bật "{tên}", tắt "{tên cũ}" |
 | Thẻ lịch uống | {tên thời gian biểu đang chạy} · Chưa có thời gian biểu nào đang chạy · Không có lịch uống hôm nay. |
-| Đặt lịch khi không cái nào chạy | Thời gian biểu mới · Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới. |
+| Đặt lịch, ô Thời gian biểu | Thời gian biểu · Thời gian biểu mới · Thời gian biểu "{tên}" đang chạy sẽ tắt. · Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới. · Chưa có thời gian biểu nào. Lịch này vào thời gian biểu mới. |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

@@ -302,13 +302,13 @@ void main() {
     expect(find.text('Đặt lịch'), findsOneWidget);
     expect(find.text('Kẽm 15'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), '0');
+    await tester.enterText(find.byType(TextField).last, '0');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
     expect(find.text('Lượng phải lớn hơn 0.'), findsOneWidget);
 
     schedules.nextWriteError = const StorageException('lỗi');
-    await tester.enterText(find.byType(TextField), '1');
+    await tester.enterText(find.byType(TextField).last, '1');
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
     expect(find.text('Chưa lưu được'), findsOneWidget);

@@ -54,6 +54,10 @@ class FakeScheduleRepository implements ScheduleRepository {
   /// Đặt các thời gian biểu và lịch bị tắt; báo mọi người nghe.
   void setSets(List<ScheduleSet> sets, {List<Schedule> suspended = const []}) {
     _sets = (sets: sets, suspended: suspended);
+    // Thời gian biểu tạo sau không trùng mã với cái đã đặt.
+    for (final s in sets) {
+      if (s.id >= _nextSetId) _nextSetId = s.id + 1;
+    }
     for (final h in [..._setsHandles]) {
       h.onChange();
     }

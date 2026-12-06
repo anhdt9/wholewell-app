@@ -5657,6 +5657,10 @@
   "@setPickNew": {
     "description": "Đặt lịch khi không thời gian biểu nào chạy: lựa chọn tạo thời gian biểu mới."
   },
+  "setPickNoSetsHint": "Chưa có thời gian biểu nào. Lịch này vào thời gian biểu mới.",
+  "@setPickNoSetsHint": {
+    "description": "Đặt lịch khi chưa có thời gian biểu nào: lời giải thích dưới ô Thời gian biểu."
+  },
   "setPickNoneRunningHint": "Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.",
   "@setPickNoneRunningHint": {
     "description": "Đặt lịch khi không thời gian biểu nào chạy: lời giải thích dưới ô chọn."

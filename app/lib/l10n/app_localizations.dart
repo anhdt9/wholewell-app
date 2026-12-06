@@ -6511,6 +6511,12 @@ abstract class AppLocalizations {
   /// **'Thời gian biểu mới'**
   String get setPickNew;
 
+  /// Đặt lịch khi chưa có thời gian biểu nào: lời giải thích dưới ô Thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thời gian biểu nào. Lịch này vào thời gian biểu mới.'**
+  String get setPickNoSetsHint;
+
   /// Đặt lịch khi không thời gian biểu nào chạy: lời giải thích dưới ô chọn.
   ///
   /// In vi, this message translates to:
