@@ -5253,6 +5253,38 @@
   "@resumeChangeDate": {
     "description": "Đổi ngày uống lại."
   },
+  "resumeSetDate": "Đặt ngày uống lại",
+  "@resumeSetDate": {
+    "description": "Bảng sản phẩm đang tạm dừng chưa rõ ngày uống lại: chọn một ngày thật."
+  },
+  "pauseResumeUnknown": "Chưa biết ngày uống lại",
+  "@pauseResumeUnknown": {
+    "description": "Bảng Tạm dừng: ô tích tạm dừng không hẹn ngày uống lại."
+  },
+  "pauseResumeUnknownValue": "Chưa rõ",
+  "@pauseResumeUnknownValue": {
+    "description": "Giá trị dòng Uống lại từ khi chưa biết ngày uống lại."
+  },
+  "pauseDoneUnknown": "Đã tạm dừng, chưa rõ ngày uống lại",
+  "@pauseDoneUnknown": {
+    "description": "Thông báo sau khi tạm dừng không hẹn ngày."
+  },
+  "pausedUnknown": "Tạm dừng, chưa rõ ngày uống lại",
+  "@pausedUnknown": {
+    "description": "Trạng thái tạm dừng không hẹn ngày."
+  },
+  "timetableResumeUnknown": "Chưa rõ ngày uống lại",
+  "@timetableResumeUnknown": {
+    "description": "Mục Đang tạm dừng: sản phẩm chưa rõ ngày uống lại."
+  },
+  "slotPausedUnknown": "Đang tạm dừng, chưa rõ ngày uống lại. Lịch thêm ở đây uống từ hôm nay.",
+  "@slotPausedUnknown": {
+    "description": "Tích sản phẩm đang tạm dừng không hẹn ngày."
+  },
+  "timetableAllPausedUnknown": "Lịch uống đang tạm dừng, chưa rõ ngày uống lại.",
+  "@timetableAllPausedUnknown": {
+    "description": "Lần uống hôm nay khi mọi lịch tạm dừng và chưa rõ ngày uống lại."
+  },
   "pausedDeleteTitle": "Xóa lịch của {name}?",
   "@pausedDeleteTitle": {
     "description": "Hỏi trước khi xóa lịch đang tạm dừng.",

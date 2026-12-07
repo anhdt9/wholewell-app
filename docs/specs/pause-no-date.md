@@ -1,6 +1,6 @@
 # Đặc tả: Tạm dừng lịch uống khi chưa biết ngày uống lại
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/pause-no-date.md](../design/pause-no-date.md)
 Thứ tự MVP: việc thêm, chủ dự án hỏi 07/12/2026. Nối tiếp phần "Tạm dừng" của [lịch kế hoạch, đợt 1](planner.md) và [thời gian biểu](timetables.md).
 
@@ -58,5 +58,4 @@ Hiện bảng "Tạm dừng lịch uống" **bắt buộc có ngày uống lại
 
 ## Câu hỏi còn mở
 
-1. Ngày "chưa rõ" dùng ngày đặc biệt (năm 2999) để khỏi đổi lược đồ CSDL: đề xuất làm vậy. Cách khác là thêm cột mới (nhiều việc hơn, cần nâng lược đồ). Chủ dự án chọn?
-2. Có cần giới hạn thời gian tạm dừng không ngày (vd. tự hỏi sau 30 ngày)? Đề xuất: không, nằm ngoài phạm vi.
+Không còn. Đã chốt (chủ dự án duyệt 07/12/2026, theo đề xuất): dùng ngày đặc biệt năm 2999 để khỏi đổi lược đồ CSDL; không có nhắc hỏi lại sau một thời gian.

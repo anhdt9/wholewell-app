@@ -234,6 +234,32 @@ void main() {
         'start:1:720:1.0:$_today',
       ]);
     });
+
+    test('tạm dừng chưa biết ngày uống lại: lịch hẹn lại vào ngày chưa rõ, xếp cuối mục Đang tạm dừng', () {
+      expect(isIndefiniteResume(indefiniteResumeDay), isTrue);
+      expect(isIndefiniteResume(_nextWeek), isFalse);
+
+      final edits = pauseEdits([_s(1, 1, 480)], resumeDay: indefiniteResumeDay, today: _today);
+      expect(_text(edits), ['stop:1', 'start:1:480:1.0:$indefiniteResumeDay']);
+
+      final table = buildTimetable([
+        _s(2, 1, 480, from: indefiniteResumeDay),
+        _s(3, 2, 480, from: _nextWeek),
+        _s(4, 3, 480, from: _nextWeek),
+      ], _today);
+      expect([for (final g in table.paused) g.productId], [2, 3, 1]);
+      expect(isIndefiniteResume(table.paused.last.resumeDay), isTrue);
+    });
+
+    test('uống lại từ hôm nay cho lịch đang tạm dừng chưa rõ ngày', () {
+      final paused = [_s(2, 1, 480, from: indefiniteResumeDay)];
+      expect(_text(resumeEdits(paused, paused, _today)), ['stop:2', 'start:1:480:1.0:$_today']);
+    });
+
+    test('đổi từ chưa rõ ngày sang ngày thật', () {
+      final paused = [_s(2, 1, 480, from: indefiniteResumeDay)];
+      expect(_text(pauseEdits(paused, resumeDay: _nextWeek, today: _today)), ['stop:2', 'start:1:480:1.0:$_nextWeek']);
+    });
   });
 
   group('các ngày cần xét giới hạn trước khi lưu', () {
@@ -241,6 +267,23 @@ void main() {
       for (final e in previewEdits(all, edits, markedToday: marked, today: _today).entries)
         e.key: [for (final s in e.value) '${s.productId}@${s.timeOfDay}x${s.servings}'],
     };
+
+    test('ngày uống lại chưa rõ không thành ngày cần xét giới hạn', () {
+      final current = _s(1, 1, 480);
+      final edits = pauseEdits([current], resumeDay: indefiniteResumeDay, today: _today);
+      final result = previewEdits([current], edits, markedToday: const {}, today: _today);
+      expect(result.keys, [_tomorrow]);
+      expect(result[_tomorrow], isEmpty, reason: 'từ ngày mai không còn lần uống nào');
+      expect(
+        previewEdits(
+          [_s(2, 1, 480, from: indefiniteResumeDay)],
+          const [],
+          markedToday: const {},
+          today: _today,
+        ).keys,
+        [_tomorrow],
+      );
+    });
 
     test('ngày áp dụng, ngày mai và ngày sản phẩm tạm dừng uống lại', () {
       final current = _s(1, 1, 480);

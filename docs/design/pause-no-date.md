@@ -1,6 +1,6 @@
 # Thiết kế UX: Tạm dừng lịch uống khi chưa biết ngày uống lại
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/pause-no-date.md](../specs/pause-no-date.md)
 
 ## Luồng người dùng

@@ -274,6 +274,23 @@ void main() {
       await mem.close();
     });
 
+    test(
+      'lịch tạm dừng chưa rõ ngày uống lại (ngày năm 2999) không có lần uống nào, vẫn nằm trong lịch sắp tới',
+      () async {
+        final mem = InMemoryJournalRepository();
+        final memPid = await mem.addProduct('Magie', CountUnit.tablet, 1);
+        for (final (JournalRepository r, int p) in [(repo, pid), (mem, memPid)]) {
+          final id = await r.addSchedule(p, 8 * 60, 1, validFrom: indefiniteResumeDay);
+          expect(isIndefiniteResume(indefiniteResumeDay), isTrue);
+          expect(await r.schedulesOn('2026-11-24'), isEmpty);
+          expect(await r.schedulesOn('2027-11-24'), isEmpty);
+          final upcoming = await r.schedulesFrom('2026-11-24');
+          expect([for (final s in upcoming) (s.id, s.validFrom)], [(id, indefiniteResumeDay)]);
+        }
+        await mem.close();
+      },
+    );
+
     test('endSchedule trả ngày lịch hết hiệu lực (Drift và bộ nhớ như nhau)', () async {
       final mem = InMemoryJournalRepository();
       final memPid = await mem.addProduct('Magie', CountUnit.tablet, 1);

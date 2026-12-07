@@ -4,7 +4,7 @@ library;
 
 import 'package:app_core/app_core.dart';
 import 'package:go_router/go_router.dart';
-import 'package:journal_db/models.dart' show allWeekdays, doseUnits;
+import 'package:journal_db/models.dart' show allWeekdays, doseUnits, isIndefiniteResume;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -294,7 +294,14 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
             ),
           ),
         if (resumeDay != null)
-          Gutter(bottom: AppSpacing.sm, child: _Note(l10n.slotPausedProduct(resumeDayText(l10n, resumeDay)))),
+          Gutter(
+            bottom: AppSpacing.sm,
+            child: _Note(
+              isIndefiniteResume(resumeDay)
+                  ? l10n.slotPausedUnknown
+                  : l10n.slotPausedProduct(resumeDayText(l10n, resumeDay)),
+            ),
+          ),
       ],
     );
   }

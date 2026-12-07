@@ -392,7 +392,8 @@ Map<String, List<Schedule>> previewEdits(
         remind: remind,
       ),
     );
-    days.add(from);
+    // Ngày uống lại chưa rõ không phải ngày thật để xét giới hạn.
+    if (!isIndefiniteResume(from)) days.add(from);
   }
 
   for (final edit in edits) {
@@ -435,7 +436,9 @@ Map<String, List<Schedule>> previewEdits(
     }
   }
   for (final s in result) {
-    if (s.validFrom.compareTo(today) > 0 && scheduleNotEnded(s, today)) days.add(s.validFrom);
+    if (s.validFrom.compareTo(today) > 0 && scheduleNotEnded(s, today) && !isIndefiniteResume(s.validFrom)) {
+      days.add(s.validFrom);
+    }
   }
   // Có lịch theo thứ: tổng mỗi ngày khác nhau, xét 7 ngày liên tiếp từ ngày mai (đủ mỗi thứ một lần, mọi thay đổi đã áp
   // dụng).

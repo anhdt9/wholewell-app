@@ -103,7 +103,7 @@ Mỗi lần đến hạn đánh dấu riêng: đã làm thì ghi vào nhật ký
 - **Thêm giờ:** chọn giờ, chọn **nhiều sản phẩm trong kho**, mỗi sản phẩm một lượng, lưu một lần.
 - Ở một giờ: thêm hoặc bỏ sản phẩm, sửa lượng, đổi giờ cả nhóm, bỏ cả giờ. Một sản phẩm có thể nằm ở nhiều giờ.
 - Hai chiều dùng chung dữ liệu: đặt từ Chi tiết sản phẩm thì hiện trong thời gian biểu và ngược lại.
-- **Tạm dừng** một sản phẩm hoặc cả lịch uống tới ngày chọn, rồi tự chạy lại (kết thúc lịch cũ, tạo lịch bắt đầu từ ngày đó).
+- **Tạm dừng** một sản phẩm hoặc cả lịch uống tới ngày chọn, rồi tự chạy lại (kết thúc lịch cũ, tạo lịch bắt đầu từ ngày đó). Từ 07/12/2026 có thể tạm dừng **chưa biết ngày uống lại** (không tự chạy lại, bấm "Uống lại" hay đặt ngày sau), xem [pause-no-date](pause-no-date.md).
 - Trước khi lưu: cảnh báo giới hạn an toàn theo tổng lịch ngày và 5 quy tắc lịch, như hiện nay; vẫn cho lưu.
 - Repository lịch thêm thao tác lưu cả nhóm giờ trong một giao dịch (được hết hoặc không lưu gì). **Không đổi lược đồ.**
 

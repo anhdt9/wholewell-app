@@ -510,6 +510,71 @@ void main() {
       expect(f.schedules.calls.last, 'apply:stop:1');
     });
 
+    testWidgets('Tạm dừng…: tích Chưa biết ngày uống lại thì ô ngày thành Chưa rõ; lịch hẹn lại vào ngày chưa rõ', (
+      tester,
+    ) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420)]);
+      await _openTimetable(tester, f);
+      await tester.tap(find.text('Tạm dừng…'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa biết ngày uống lại'), findsOneWidget);
+      expect(find.text('Chưa rõ'), findsNothing);
+
+      await tester.tap(_tile('Sản phẩm A'));
+      await tester.tap(find.text('Chưa biết ngày uống lại'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa rõ'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Tạm dừng'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['apply:stop:1|start:4:420:1.0:$indefiniteResumeDay']);
+      expect(find.text('Đã tạm dừng, chưa rõ ngày uống lại'), findsOneWidget);
+      expect(find.textContaining('2999'), findsNothing);
+    });
+
+    testWidgets('Tạm dừng…: chạm dòng ngày khi đang tích Chưa biết thì bỏ tích và mở ô chọn ngày', (tester) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420)]);
+      await _openTimetable(tester, f);
+      await tester.tap(find.text('Tạm dừng…'));
+      await tester.pumpAndSettle();
+      final unknown = find.widgetWithText(CheckboxListTile, 'Chưa biết ngày uống lại');
+      await tester.tap(unknown);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(unknown).value, isTrue);
+
+      await tester.tap(find.text('Uống lại từ'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chọn ngày'), findsOneWidget);
+      expect(tester.widget<CheckboxListTile>(unknown).value, isFalse, reason: 'ngày thật thắng, bỏ tích');
+    });
+
+    testWidgets('sản phẩm đang tạm dừng chưa rõ ngày: ghi chưa rõ, Đặt ngày uống lại, uống lại từ hôm nay', (
+      tester,
+    ) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420, from: indefiniteResumeDay)]);
+      await _openTimetable(tester, f);
+      expect(find.text('Chưa rõ ngày uống lại'), findsOneWidget);
+      expect(find.textContaining('2999'), findsNothing);
+
+      await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm A'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tạm dừng, chưa rõ ngày uống lại'), findsOneWidget);
+      expect(find.text('Đặt ngày uống lại'), findsOneWidget);
+      expect(find.text('Đổi ngày uống lại'), findsNothing);
+      await tester.tap(find.text('Uống lại từ hôm nay'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['apply:stop:1|start:4:420:1.0:$_today']);
+    });
+
+    testWidgets('Thêm giờ: sản phẩm đang tạm dừng chưa rõ ngày có ghi chú riêng', (tester) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420, from: indefiniteResumeDay)]);
+      await _openTimetable(tester, f);
+      await tester.tap(find.text('Thêm giờ'));
+      await tester.pumpAndSettle();
+      await tester.tap(_tile('Sản phẩm A'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đang tạm dừng, chưa rõ ngày uống lại. Lịch thêm ở đây uống từ hôm nay.'), findsOneWidget);
+    });
+
     testWidgets('uống lại mà vượt giới hạn thì cảnh báo trước, nút Vẫn uống lại', (tester) async {
       final f = _Fakes(
         schedules: [_s(1, _a, 420, servings: 2, from: _daysAhead(7))],
@@ -639,6 +704,20 @@ void main() {
       await tester.tap(paused);
       await tester.pumpAndSettle();
       expect(find.text('Đổi ngày uống lại'), findsOneWidget);
+    });
+
+    testWidgets('Chi tiết sản phẩm: lịch tạm dừng chưa rõ ngày ghi chưa rõ ngày uống lại', (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 1600));
+      final f = _Fakes(
+        schedules: [
+          _s(1, _a, 420),
+          _s(2, _a, 1380, from: indefiniteResumeDay),
+        ],
+      );
+      await pumpScreen(tester, ProductDetailScreen(viewModel: f.detail(_a)));
+      final paused = find.widgetWithText(ListTile, 'Mỗi ngày 1 viên lúc 23:00');
+      expect(find.descendant(of: paused, matching: find.text('Tạm dừng, chưa rõ ngày uống lại')), findsOneWidget);
+      expect(find.textContaining('2999'), findsNothing);
     });
 
     testWidgets('chỉ còn lịch tạm dừng thì không có Tạm dừng sản phẩm này', (tester) async {

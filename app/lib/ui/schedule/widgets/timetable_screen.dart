@@ -467,7 +467,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
             final (amount, unit) = _amountOf(l10n, s);
             return l10n.timetablePausedRow(formatMinutesHhMm(s.timeOfDay), amount, unit);
           }()),
-        Text(l10n.timetableResumeFrom(resumeDayText(l10n, group.resumeDay))),
+        Text(resumeFromText(l10n, group.resumeDay)),
       ],
     ),
     trailing: const Icon(Symbols.chevron_right),

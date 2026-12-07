@@ -3452,6 +3452,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get resumeChangeDate => 'Đổi ngày uống lại';
 
   @override
+  String get resumeSetDate => 'Đặt ngày uống lại';
+
+  @override
+  String get pauseResumeUnknown => 'Chưa biết ngày uống lại';
+
+  @override
+  String get pauseResumeUnknownValue => 'Chưa rõ';
+
+  @override
+  String get pauseDoneUnknown => 'Đã tạm dừng, chưa rõ ngày uống lại';
+
+  @override
+  String get pausedUnknown => 'Tạm dừng, chưa rõ ngày uống lại';
+
+  @override
+  String get timetableResumeUnknown => 'Chưa rõ ngày uống lại';
+
+  @override
+  String get slotPausedUnknown => 'Đang tạm dừng, chưa rõ ngày uống lại. Lịch thêm ở đây uống từ hôm nay.';
+
+  @override
+  String get timetableAllPausedUnknown => 'Lịch uống đang tạm dừng, chưa rõ ngày uống lại.';
+
+  @override
   String pausedDeleteTitle(String name) {
     return 'Xóa lịch của $name?';
   }
