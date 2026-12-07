@@ -7,6 +7,7 @@ import 'package:health_engine/health_engine.dart' show WorkoutEntry;
 import 'package:journal_db/models.dart' show DoseSnapshot, JournalEntryKind, WaterRecord;
 import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
+import 'package:wholewell/domain/water_quick_add.dart';
 
 class FakeJournalDayRepository implements JournalDayRepository {
   final _byDay = <DateTime, DayJournalData>{};
@@ -241,20 +242,6 @@ class FakeJournalDayRepository implements JournalDayRepository {
   /// Lỗi trả cho lần ghi kế tiếp (nước, buổi tập).
   Exception? nextWriteError;
 
-  /// Lượng của lần ghi nước gần nhất.
-  double? lastWater;
-
-  /// Lượng lần gần nhất chưa đọc xong (như cache thật khi chưa ai nghe sẵn), tới khi [finishLastWaterLoading].
-  bool lastWaterLoading = false;
-  final _lastWaterHandles = <_FakeHandle<double?>>[];
-
-  void finishLastWaterLoading() {
-    lastWaterLoading = false;
-    for (final h in _lastWaterHandles.toList()) {
-      h.onChange();
-    }
-  }
-
   int _nextWaterId = 50;
 
   static String _hhmm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
@@ -279,18 +266,29 @@ class FakeJournalDayRepository implements JournalDayRepository {
   @override
   Future<Result<void>> deleteWater(int id) async => _write('water:delete:$id', null);
 
+  /// Như bản thật: gộp vào lần mới nhất của ngày trong 5 phút, không thì thêm lần mới; đổi luôn nước của ngày (để màn
+  /// thấy tổng mới) và ghi lại lời gọi (`water:quick:50.0@09:00`).
   @override
-  CacheHandle<double?> watchLastWaterMl(VoidCallback onChange) {
-    final h = _FakeHandle<double?>(
-      _lastWaterHandles,
-      DateTime(0),
-      onChange,
-      (_) => lastWater,
-      (_) => lastWaterLoading,
-      null,
-    );
-    _lastWaterHandles.add(h);
-    return h;
+  Future<Result<WaterQuickAdd>> quickAddWater(double ml, DateTime now) async {
+    final day = _dateOnly(now);
+    final records = _waterByDay[day] ?? const <WaterRecord>[];
+    final before = records.fold<double>(0, (sum, r) => sum + r.ml);
+    final target = waterMergeTarget(records, now, ml);
+    final WaterQuickAdd done;
+    if (target == null) {
+      done = WaterAdded(id: _nextWaterId++, ml: ml, dayTotalMl: before + ml);
+    } else {
+      done = WaterMerged(id: target.id, ml: ml, dayTotalMl: before + ml, previousMl: target.ml, previousAt: target.at);
+    }
+    final result = _write('water:quick:$ml@${_hhmm(now)}', done);
+    if (result is Ok<WaterQuickAdd>) {
+      setWater(day, [
+        for (final r in records)
+          if (r.id != target?.id) r,
+        WaterRecord(done.id, now, (target?.ml ?? 0) + ml),
+      ]);
+    }
+    return result;
   }
 
   /// Buổi tập và số ngày có ghi trả cho [watchActivityWeek].
@@ -372,7 +370,6 @@ class FakeJournalDayRepository implements JournalDayRepository {
   Future<void> dispose() async {
     _handles.clear();
     _waterHandles.clear();
-    _lastWaterHandles.clear();
     _recentHandles.clear();
   }
 }

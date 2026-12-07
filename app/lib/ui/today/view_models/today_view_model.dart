@@ -30,14 +30,14 @@ import '../../../domain/use_cases/daily_report_use_case.dart';
 import '../../../domain/ul_seen.dart';
 import '../../../domain/use_cases/late_reminder_use_case.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import '../../../domain/water_quick_add.dart';
 import '../../schedule/view_models/scheduled_dose_actions.dart';
 
 export '../../../domain/schedule_phase.dart';
 export '../../../domain/use_cases/daily_report_use_case.dart' show UlOtherKind, UlSourceSplit;
 export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
 export '../../schedule/view_models/scheduled_dose_actions.dart';
-
-/// Lượng nước mặc định của nút nhanh khi chưa ghi nước lần nào.
+export '../../../domain/water_quick_add.dart' show WaterQuickAdd, validWaterMl, waterQuickMl;
 
 class TodayViewModel extends ChangeNotifier {
   TodayViewModel({
@@ -65,8 +65,7 @@ class TodayViewModel extends ChangeNotifier {
     _catalog = supplements.watchCatalog(notifyListeners);
     _backup.addListener(notifyListeners);
     _viewedDay.addListener(_onDayChanged);
-    // Đọc sẵn lượng nước lần trước cho màn Ghi nước và hoạt động ghi gần đây cho màn buổi tập; Hôm nay không hiện.
-    _lastWater = journalDay.watchLastWaterMl(() {});
+    // Đọc sẵn hoạt động ghi gần đây cho màn buổi tập; Hôm nay không hiện.
     _recentActivities = journalDay.watchRecentActivities(() {});
     _watchDay();
     unawaited(_loadJournalDays());
@@ -103,7 +102,6 @@ class TodayViewModel extends ChangeNotifier {
 
   late final CacheHandle<SettingsData> _settings;
   late final CacheHandle<SupplementCatalog> _catalog;
-  late final CacheHandle<double?> _lastWater;
   late final CacheHandle<List<String>> _recentActivities;
   CacheHandle<DayJournalData>? _journal;
   CacheHandle<List<WaterRecord>>? _water;
@@ -310,6 +308,33 @@ class TodayViewModel extends ChangeNotifier {
   List<WaterRecord> get _waters => _water?.value ?? const [];
   bool get hasWater => _waters.isNotEmpty;
   double get waterTotalMl => _waters.fold<double>(0, (s, w) => s + w.ml);
+
+  /// Lần chạm ghi nước nhanh trước đó; lần sau chờ nó xong để đọc thấy lần trước (gộp đúng khi chạm liên tiếp nhanh).
+  Future<void> _waterQueue = Future<void>.value();
+
+  /// Ghi nhanh [ml] nước lúc bấm (đặc tả water-quick-add): gộp vào lần ghi mới nhất của hôm nay nếu cách không quá 5
+  /// phút. Chỉ ghi cho hôm nay (màn chỉ có nút khi đang xem hôm nay). Các lần chạm chạy lần lượt, không lần nào mất.
+  Future<Result<WaterQuickAdd>> quickAddWater([double ml = waterQuickMl]) {
+    final run = _waterQueue.then((_) => _journalDay.quickAddWater(ml, clock.now()));
+    _waterQueue = run.then((_) {});
+    return run;
+  }
+
+  /// Hoàn tác một lần ghi nhanh: xóa lần mới ghi, hoặc trả lần đã gộp về lượng và giờ cũ. Dùng được cả khi màn đã đổi.
+  Future<Result<void>> undoQuickWater(WaterQuickAdd done) {
+    final run = _waterQueue.then(
+      (_) => switch (done) {
+        WaterAdded(:final id) => _journalDay.deleteWater(id),
+        WaterMerged(:final id, :final previousMl, :final previousAt) => _journalDay.updateWater(
+          id,
+          at: previousAt,
+          ml: previousMl,
+        ),
+      },
+    );
+    _waterQueue = run.then((_) {});
+    return run;
+  }
 
   // ---------------------------------------------------------------------------------------------------------------
   // Lịch uống (chỉ khi đang xem hôm nay)
@@ -538,7 +563,6 @@ class TodayViewModel extends ChangeNotifier {
     _disposed = true;
     _settings.cancel();
     _catalog.cancel();
-    _lastWater.cancel();
     _recentActivities.cancel();
     _journal?.cancel();
     _water?.cancel();

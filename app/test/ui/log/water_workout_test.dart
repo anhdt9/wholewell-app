@@ -42,27 +42,18 @@ WorkoutLogViewModel _workout(FakeJournalDayRepository repo, {WorkoutRecord? edit
 }
 
 void main() {
-  test('Ghi nước: lượng của lần gần nhất, giờ hiện tại khi xem hôm nay, 12:00 khi xem ngày khác; ghi trả mã', () async {
+  test('Ghi nước: mặc định 50 ml (đặc tả water-quick-add), chọn nhanh 50, 100, 150, 200; giờ hiện tại khi xem hôm '
+      'nay, 12:00 khi xem ngày khác; ghi trả mã', () async {
     await withClock(Clock.fixed(_now), () async {
-      // Hôm nay đã đọc sẵn: có số ngay, màn không phải chờ.
-      final repo = FakeJournalDayRepository()..lastWater = 330;
+      final repo = FakeJournalDayRepository();
       final today = _water(repo);
-      expect((today.loaded, today.initialMl, today.viewingToday), (true, 330.0, true));
+      expect((today.initialMl, today.viewingToday), (50.0, true));
       expect(today.initialAt, DateTime(2026, 11, 29, 9, 30));
+      expect(WaterLogViewModel.presets, [50.0, 100.0, 150.0, 200.0]);
 
-      // Chưa đọc xong: chờ; đọc xong mà chưa ghi lần nào thì 200 ml, và chỉ lấy một lần.
-      final cold = FakeJournalDayRepository()..lastWaterLoading = true;
-      final past = _water(cold, day: DateTime(2026, 11, 27));
-      expect(past.loaded, isFalse);
-      var changes = 0;
-      past.addListener(() => changes++);
-      cold.finishLastWaterLoading();
-      expect((past.loaded, past.initialMl, past.viewingToday), (true, 200.0, false));
+      final past = _water(repo, day: DateTime(2026, 11, 27));
+      expect((past.initialMl, past.viewingToday), (50.0, false));
       expect(past.initialAt, DateTime(2026, 11, 27, 12));
-      cold
-        ..lastWater = 900
-        ..finishLastWaterLoading();
-      expect((past.initialMl, changes), (200.0, 1));
 
       await today.save.execute((ml: 500, at: DateTime(2026, 11, 29, 8)));
       expect((today.save.result! as Ok<int?>).value, 50);
@@ -77,7 +68,7 @@ void main() {
   test('Sửa lần uống nước: lượng và giờ cũ; sửa, xóa', () async {
     final repo = FakeJournalDayRepository();
     final vm = _water(repo, editing: WaterRecord(7, DateTime(2026, 11, 28, 15, 10), 150));
-    expect((vm.loaded, vm.initialMl, vm.initialAt), (true, 150.0, DateTime(2026, 11, 28, 15, 10)));
+    expect((vm.initialMl, vm.initialAt), (150.0, DateTime(2026, 11, 28, 15, 10)));
     await vm.save.execute((ml: 200, at: DateTime(2026, 11, 28, 15, 10)));
     expect((vm.save.result! as Ok<int?>).value, isNull);
     await vm.delete.execute();
@@ -159,7 +150,7 @@ void main() {
       expect(find.text('Giờ này chưa tới.'), findsNothing);
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
-      expect(repo.writes, ['water:add:200.0@08:00']);
+      expect(repo.writes, ['water:add:50.0@08:00'], reason: 'mặc định 50 ml');
     });
   });
 

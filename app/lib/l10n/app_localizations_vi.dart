@@ -1729,7 +1729,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get waterQuickPick => 'Chọn nhanh';
+  String get waterQuickPick => 'Chọn nhanh (ml)';
 
   @override
   String waterPresetMl(int ml) {
@@ -1744,6 +1744,25 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get waterInvalid => 'Nhập lượng nước từ 1 đến 5.000 ml.';
+
+  @override
+  String waterQuickAddSemantics(int ml) {
+    return 'Thêm $ml mililit nước';
+  }
+
+  @override
+  String get waterQuickOther => 'Khác…';
+
+  @override
+  String waterQuickAddedSnack(String ml, String total) {
+    return 'Đã thêm $ml ml · tổng $total ml';
+  }
+
+  @override
+  String get waterAddSheetTitle => 'Thêm nước';
+
+  @override
+  String get waterAddSheetAction => 'Thêm';
 
   @override
   String get removeFromDiary => 'Xóa khỏi nhật ký';
@@ -2360,7 +2379,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todayWaterReference(String liters) {
-    return 'Tham chiếu tổng nước: $liters L/ngày, gồm cả nước trong thức ăn';
+    return 'Tham chiếu $liters L/ngày, tính cả thức ăn';
   }
 
   @override
@@ -2407,11 +2426,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todayWaterTotal(String ml) {
-    return 'Đã uống $ml ml';
+    return '$ml ml';
   }
 
   @override
-  String get todayWaterNone => 'Chưa ghi nước hôm nay';
+  String get todayWaterNone => 'Chưa ghi';
 
   @override
   String get todayEmptyTitle => 'Chưa có mục nào hôm nay';
@@ -2941,9 +2960,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayUlSeeDetail => 'Xem chi tiết';
-
-  @override
-  String get todayWaterNoneDay => 'Chưa ghi nước';
 
   @override
   String get todayNoFoodDay => 'Chưa ghi bữa ăn nào.';

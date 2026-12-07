@@ -33,22 +33,33 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    // Hôm nay: "Ghi" + dấu cộng; thẻ Nước có mũi tên, chạm mở Ghi nước.
+    // Hôm nay: "Ghi" + dấu cộng; thẻ Nước không mũi tên (chủ dự án bỏ 07/12/2026) nhưng thân thẻ vẫn chạm được, có hai
+    // nút ghi nhanh.
     expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsOneWidget);
     expect(find.descendant(of: _fab, matching: find.byIcon(Symbols.add)), findsOneWidget);
-    final waterCard = find.ancestor(of: find.text('Chưa ghi nước hôm nay'), matching: find.byType(Card));
-    expect(find.descendant(of: waterCard, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+    final waterCard = find.ancestor(of: find.text('Chưa ghi'), matching: find.byType(Card));
+    expect(find.descendant(of: waterCard, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+    expect(
+      tester.widgetList<InkWell>(find.descendant(of: waterCard, matching: find.byType(InkWell))).map((w) => w.onTap),
+      contains(isNotNull),
+    );
+    expect(find.descendant(of: waterCard, matching: find.text('Khác…')), findsOneWidget);
 
     // Ngày cũ.
     await state.setDay(clock.now().subtract(const Duration(days: 2)));
     await tester.pumpAndSettle();
-    final oldCard = find.ancestor(of: find.text('Chưa ghi nước'), matching: find.byType(Card));
+    final oldCard = find.ancestor(of: find.text('Chưa ghi'), matching: find.byType(Card));
     expect(find.descendant(of: oldCard, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+    expect(
+      find.descendant(of: oldCard, matching: find.text('Khác…')),
+      findsNothing,
+      reason: 'ngày cũ không ghi nhanh',
+    );
     expect(
       tester.widgetList<InkWell>(find.descendant(of: oldCard, matching: find.byType(InkWell))).map((w) => w.onTap),
       everyElement(isNull),
     );
-    await tester.tap(find.text('Chưa ghi nước'), warnIfMissed: false);
+    await tester.tap(find.text('Chưa ghi'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.byType(WaterLogScreen), findsNothing);
 

@@ -23,7 +23,7 @@ Future<AppBootstrap> _state(ReferencePack pack, {required int age, required Sex 
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
-  const suffix = ' L/ngày, gồm cả nước trong thức ăn';
+  const suffix = ' L/ngày, tính cả thức ăn';
 
   for (final (age, sex, liters) in [(30, Sex.female, '2,7'), (30, Sex.male, '3,7'), (18, Sex.male, '3,3')]) {
     testWidgets('${sex.name} $age tuổi: tham chiếu $liters L', (tester) async {
@@ -31,7 +31,7 @@ void main() {
       addTearDown(state.dispose);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      expect(find.text('Tham chiếu tổng nước: $liters$suffix'), findsOneWidget);
+      expect(find.text('Tham chiếu $liters$suffix'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -45,20 +45,20 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    final card = find.ancestor(of: find.text('Đã uống 3.000 ml'), matching: find.byType(Card));
+    final card = find.ancestor(of: find.text('3.000 ml'), matching: find.byType(Card));
     expect(card, findsOneWidget);
     expect(find.descendant(of: card, matching: find.byType(LinearProgressIndicator)), findsNothing);
     expect(find.descendant(of: card, matching: find.byType(TwoSegmentProgressBar)), findsNothing);
     expect(find.descendant(of: card, matching: find.textContaining('%')), findsNothing);
     expect(tester.widget<Card>(card).color, isNull, reason: 'không đổi nền thẻ');
-    expect(find.descendant(of: card, matching: find.textContaining('Tham chiếu tổng nước: 2,7')), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.textContaining('Tham chiếu 2,7')), findsOneWidget);
 
     await state.setDay(clock.now().subtract(const Duration(days: 3)));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Tham chiếu tổng nước'), findsNothing, reason: 'chỉ hiện ở hôm nay');
+    expect(find.textContaining('Tham chiếu'), findsNothing, reason: 'chỉ hiện ở hôm nay');
     await state.setDay(clock.now());
     await tester.pumpAndSettle();
-    expect(find.textContaining('Tham chiếu tổng nước: 2,7'), findsOneWidget);
+    expect(find.textContaining('Tham chiếu 2,7'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -76,10 +76,10 @@ void main() {
     final todayCard = cardOf(title);
     final todayIconTop = tester.getRect(icon).top - todayCard.top;
     final todayTitleTop = tester.getRect(title).top - todayCard.top;
-    final refLeft = tester.getRect(find.textContaining('Tham chiếu tổng nước')).left;
+    final refLeft = tester.getRect(find.textContaining('Tham chiếu')).left;
     expect(refLeft, closeTo(tester.getRect(title).left, 0.5), reason: 'dòng tham chiếu thẳng lề chữ "Nước uống"');
     expect(
-      tester.getRect(find.textContaining('Tham chiếu tổng nước')).top,
+      tester.getRect(find.textContaining('Tham chiếu')).top,
       greaterThan(tester.getRect(icon).bottom),
       reason: 'dòng tham chiếu nằm dưới hàng chính',
     );

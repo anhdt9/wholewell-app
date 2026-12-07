@@ -12,6 +12,7 @@ import 'package:wholewell/data/repositories/schedule_repository.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/supplement_repository.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
+import 'package:wholewell/domain/water_quick_add.dart';
 
 final _now = DateTime(2026, 11, 24, 9);
 
@@ -69,6 +70,63 @@ void main() {
       expect((await repo.readDay(_now.subtract(const Duration(days: 2)))).foods, hasLength(1));
     });
   });
+
+  for (final drift in [false, true]) {
+    test('JournalDay: ghi nước nhanh gộp lần chạm trong 5 phút, quá thì lần mới, sang ngày mới thì lần mới '
+        '(${drift ? 'CSDL thật' : 'bộ nhớ'})', () {
+      return withClock(Clock.fixed(_now), () async {
+        final JournalDbService db;
+        if (drift) {
+          final dir = Directory.systemTemp.createTempSync('ww_water_quick_');
+          addTearDown(() {
+            if (dir.existsSync()) dir.deleteSync(recursive: true);
+          });
+          final opened = DriftJournalDbService(
+            DbOpener(files: DbFiles(dir), keys: FakeSecureKeyStore(), executorFactory: sameIsolateExecutor),
+          );
+          await opened.createNew(const ConsentInput(contentVersion: 'test-1', ageYears: 30, caution: false));
+          addTearDown(() => opened.journal?.close());
+          db = opened;
+        } else {
+          db = _db().$2;
+        }
+        final repo = CachedJournalDayRepository(db);
+        addTearDown(repo.dispose);
+        final journal = db.journal!;
+        Future<WaterQuickAdd> tap(DateTime at, [double ml = waterQuickMl]) async =>
+            ((await repo.quickAddWater(ml, at)) as Ok<WaterQuickAdd>).value;
+
+        await journal.addWater(DateTime(2026, 11, 24, 7), 200);
+        final first = await tap(DateTime(2026, 11, 24, 9));
+        expect(first, isA<WaterAdded>());
+        expect((first.ml, first.dayTotalMl), (50.0, 250.0));
+
+        final second = await tap(DateTime(2026, 11, 24, 9, 2));
+        final third = await tap(DateTime(2026, 11, 24, 9, 6, 30));
+        expect(second, isA<WaterMerged>());
+        expect(third, isA<WaterMerged>());
+        expect((third.id, third.dayTotalMl), (first.id, 350.0));
+        final merged = third as WaterMerged;
+        expect((merged.previousMl, merged.previousAt), (100.0, DateTime(2026, 11, 24, 9, 2)));
+        var day = await journal.waterOn('2026-11-24');
+        expect(
+          [for (final w in day) (w.ml, w.at)],
+          [(200.0, DateTime(2026, 11, 24, 7)), (150.0, DateTime(2026, 11, 24, 9, 6, 30))],
+          reason: 'ba lần chạm thành một lần ghi, giờ là lần chạm cuối',
+        );
+
+        final later = await tap(DateTime(2026, 11, 24, 9, 12), 250);
+        expect(later, isA<WaterAdded>(), reason: 'quá 5 phút thì ghi lần mới');
+        expect(later.dayTotalMl, 600);
+
+        final nextDay = await tap(DateTime(2026, 11, 25, 0, 1));
+        expect(nextDay, isA<WaterAdded>(), reason: 'ngày mới luôn là lần mới');
+        expect(nextDay.dayTotalMl, 50);
+        day = await journal.waterOn('2026-11-24');
+        expect(day.fold<double>(0, (s, w) => s + w.ml), 600);
+      });
+    });
+  }
 
   test('Schedule: lịch và lần đã đánh dấu của ngày', () {
     return withClock(Clock.fixed(_now), () async {

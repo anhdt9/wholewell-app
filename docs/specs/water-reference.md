@@ -40,7 +40,7 @@ Người dùng thấy mức nước NASEM khuyến nghị cho giới và tuổi 
 
 ## Tiêu chí đạt
 
-- [ ] Nữ 30 tuổi: thẻ Nước uống có "Tham chiếu tổng nước: 2,7 L/ngày, gồm cả nước trong thức ăn". Nam 30 tuổi: 3,7 L. Nam 18 tuổi: 3,3 L (test màn).
+- [ ] Nữ 30 tuổi: thẻ Nước uống có "Tham chiếu tổng nước: 2,7 L/ngày, gồm cả nước trong thức ăn" (**từ 07/12/2026 rút gọn thành "Tham chiếu 2,7 L/ngày, tính cả thức ăn"** khi chủ dự án yêu cầu thẻ Nước thật gọn, xem [water-quick-add](water-quick-add.md)). Nam 30 tuổi: 3,7 L. Nam 18 tuổi: 3,3 L (test màn).
 - [ ] Thẻ không có thanh tiến độ hay phần trăm; uống 3.000 ml vẫn không có cảnh báo hay màu khác (test màn).
 - [ ] Xem ngày cũ: không có dòng tham chiếu; về hôm nay thì hiện lại (test màn).
 - [ ] `plan.md` và đặc tả `eligibility-caution-water.md` ghi lại quyết định mới.

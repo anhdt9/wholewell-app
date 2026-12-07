@@ -3187,10 +3187,10 @@ abstract class AppLocalizations {
   /// **'Đang ghi cho {day}/{month}'**
   String loggingForDay(int day, int month);
 
-  /// Ghi nước: nhóm chọn nhanh.
+  /// Ghi nước: nhóm chọn nhanh; các ô chỉ ghi số nên đơn vị nằm ở tiêu đề.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn nhanh'**
+  /// **'Chọn nhanh (ml)'**
   String get waterQuickPick;
 
   /// Ghi nước: một lượng chọn nhanh.
@@ -3216,6 +3216,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhập lượng nước từ 1 đến 5.000 ml.'**
   String get waterInvalid;
+
+  /// Hôm nay, thẻ Nước: tên đọc của nút ghi nhanh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {ml} mililit nước'**
+  String waterQuickAddSemantics(int ml);
+
+  /// Hôm nay, thẻ Nước: nút ghi một lượng khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác…'**
+  String get waterQuickOther;
+
+  /// Hôm nay, thẻ Nước: thông báo nhỏ sau khi ghi nhanh (lượng vừa thêm, tổng của ngày).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm {ml} ml · tổng {total} ml'**
+  String waterQuickAddedSnack(String ml, String total);
+
+  /// Hôm nay, thẻ Nước: tiêu đề bảng nhập lượng khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm nước'**
+  String get waterAddSheetTitle;
+
+  /// Hôm nay, thẻ Nước: nút ghi của bảng nhập lượng khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm'**
+  String get waterAddSheetAction;
 
   /// Nút xóa một mục khỏi nhật ký.
   ///
@@ -4222,7 +4252,7 @@ abstract class AppLocalizations {
   /// Thẻ Nước uống: mức tham chiếu tổng nước theo giới và tuổi; chỉ tham khảo, không so (đặc tả water-reference).
   ///
   /// In vi, this message translates to:
-  /// **'Tham chiếu tổng nước: {liters} L/ngày, gồm cả nước trong thức ăn'**
+  /// **'Tham chiếu {liters} L/ngày, tính cả thức ăn'**
   String todayWaterReference(String liters);
 
   /// Bảng chuông: tiêu đề (đặc tả today-alerts-bell).
@@ -4285,16 +4315,16 @@ abstract class AppLocalizations {
   /// **'Nước uống'**
   String get todayWaterTitle;
 
-  /// Hôm nay: tổng nước.
+  /// Hôm nay, thẻ Nước uống (gọn, dưới chữ Nước uống): tổng nước đã uống trong ngày.
   ///
   /// In vi, this message translates to:
-  /// **'Đã uống {ml} ml'**
+  /// **'{ml} ml'**
   String todayWaterTotal(String ml);
 
-  /// Hôm nay: chưa ghi nước.
+  /// Hôm nay, thẻ Nước uống (gọn, dưới chữ Nước uống): chưa ghi nước trong ngày đang xem.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa ghi nước hôm nay'**
+  /// **'Chưa ghi'**
   String get todayWaterNone;
 
   /// Hôm nay: chưa ghi gì.
@@ -5166,12 +5196,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem chi tiết'**
   String get todayUlSeeDetail;
-
-  /// Hôm nay: thẻ nước khi xem ngày khác hôm nay, chưa ghi nước.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa ghi nước'**
-  String get todayWaterNoneDay;
 
   /// Hôm nay: tỷ lệ năng lượng khi xem ngày khác, chưa ghi món.
   ///

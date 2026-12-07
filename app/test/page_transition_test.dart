@@ -50,7 +50,7 @@ Future<AppBootstrap> _pumpHome(WidgetTester tester) async {
 void main() {
   testWidgets('chạm thẻ Nước ở Hôm nay: Hôm nay lùi và mờ đi ngay, không đứng yên dưới màn Ghi nước', (tester) async {
     await _pumpHome(tester);
-    final card = find.text('Chưa ghi nước hôm nay');
+    final card = find.text('Chưa ghi');
     await tester.ensureVisible(card);
     await tester.pumpAndSettle();
     expect(_opacityOf(tester, HomeScreen), 1);
@@ -65,11 +65,13 @@ void main() {
 
   // Chuyển màn Material trượt bằng ảnh chụp khung hình đầu: khung đó còn đang đọc dữ liệu thì người dùng thấy màn
   // trống tới hết hiệu ứng, tưởng màn mở chậm (chủ dự án báo 04/12/2026).
-  testWidgets('chạm thẻ Nước: Ghi nước có ô nhập ngay khung hình đầu, điền lượng lần trước', (tester) async {
+  testWidgets('chạm thẻ Nước: Ghi nước có ô nhập ngay khung hình đầu, điền sẵn 50 ml (đặc tả water-quick-add)', (
+    tester,
+  ) async {
     final state = await _pumpHome(tester);
     await state.journalDayRepository.addWater(clock.now(), 150);
     await tester.pumpAndSettle();
-    final card = find.text('Đã uống 150 ml');
+    final card = find.text('150 ml');
     await tester.ensureVisible(card);
     await tester.pumpAndSettle();
 
@@ -81,8 +83,9 @@ void main() {
     }
     expect(screen, findsOneWidget);
     expect(find.byType(DelayedProgress, skipOffstage: false), findsNothing);
-    final chip = find.widgetWithText(FilterChip, '150 ml', skipOffstage: false);
+    final chip = find.widgetWithText(FilterChip, '50', skipOffstage: false);
     expect(tester.widget<FilterChip>(chip).selected, isTrue);
+    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, '150', skipOffstage: false)).selected, isFalse);
     await tester.pumpAndSettle();
   });
 
