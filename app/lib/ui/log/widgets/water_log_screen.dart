@@ -17,24 +17,10 @@ class WaterLogScreen extends StatelessWidget {
   final WaterLogViewModel viewModel;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return ListenableBuilder(
-      listenable: viewModel,
-      builder: (context, _) => viewModel.loaded
-          ? _WaterForm(viewModel: viewModel)
-          : Scaffold(
-              appBar: AppBar(
-                leading: const CloseButton(),
-                title: Text(viewModel.isEditing ? l10n.waterEditTitle : l10n.waterLogTitle),
-              ),
-              body: const DelayedProgress(),
-            ),
-    );
-  }
+  Widget build(BuildContext context) => _WaterForm(viewModel: viewModel);
 }
 
-/// Ô nhập dựng sau khi có lượng mặc định (lần ghi gần nhất).
+/// Ô nhập: lượng điền sẵn 50 ml (hoặc lượng của lần đang sửa), giờ theo ngày đang xem.
 class _WaterForm extends StatefulWidget {
   const _WaterForm({required this.viewModel});
 
@@ -153,9 +139,11 @@ class _WaterFormState extends State<_WaterForm> {
             child: Wrap(
               spacing: AppSpacing.sm,
               children: [
+                // Bốn mức chỉ ghi số (đơn vị ở tiêu đề nhóm) để vừa một hàng cả trên máy hẹp 320 dp (chủ dự án yêu cầu
+                // 05/12/2026); trình đọc màn hình vẫn đọc "50 ml".
                 for (final preset in WaterLogViewModel.presets)
                   FilterChip(
-                    label: Text(l10n.waterPresetMl(preset.round())),
+                    label: Text('${preset.round()}', semanticsLabel: l10n.waterPresetMl(preset.round())),
                     selected: _presetMl == preset,
                     onSelected: (_) => setState(() {
                       _presetMl = preset;

@@ -3187,10 +3187,10 @@ abstract class AppLocalizations {
   /// **'Đang ghi cho {day}/{month}'**
   String loggingForDay(int day, int month);
 
-  /// Ghi nước: nhóm chọn nhanh.
+  /// Ghi nước: nhóm chọn nhanh; các ô chỉ ghi số nên đơn vị nằm ở tiêu đề.
   ///
   /// In vi, this message translates to:
-  /// **'Chọn nhanh'**
+  /// **'Chọn nhanh (ml)'**
   String get waterQuickPick;
 
   /// Ghi nước: một lượng chọn nhanh.
@@ -3216,6 +3216,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhập lượng nước từ 1 đến 5.000 ml.'**
   String get waterInvalid;
+
+  /// Hôm nay, thẻ Nước: tên đọc của nút ghi nhanh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {ml} mililit nước'**
+  String waterQuickAddSemantics(int ml);
+
+  /// Hôm nay, thẻ Nước: nút ghi một lượng khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác…'**
+  String get waterQuickOther;
+
+  /// Hôm nay, thẻ Nước: thông báo nhỏ sau khi ghi nhanh (lượng vừa thêm, tổng của ngày).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm {ml} ml · tổng {total} ml'**
+  String waterQuickAddedSnack(String ml, String total);
+
+  /// Hôm nay, thẻ Nước: tiêu đề bảng nhập lượng khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm nước'**
+  String get waterAddSheetTitle;
+
+  /// Hôm nay, thẻ Nước: nút ghi của bảng nhập lượng khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm'**
+  String get waterAddSheetAction;
 
   /// Nút xóa một mục khỏi nhật ký.
   ///

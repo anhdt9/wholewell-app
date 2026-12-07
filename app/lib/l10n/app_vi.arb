@@ -2536,9 +2536,9 @@
       }
     }
   },
-  "waterQuickPick": "Chọn nhanh",
+  "waterQuickPick": "Chọn nhanh (ml)",
   "@waterQuickPick": {
-    "description": "Ghi nước: nhóm chọn nhanh."
+    "description": "Ghi nước: nhóm chọn nhanh; các ô chỉ ghi số nên đơn vị nằm ở tiêu đề."
   },
   "waterPresetMl": "{ml} ml",
   "@waterPresetMl": {
@@ -2560,6 +2560,28 @@
   "waterInvalid": "Nhập lượng nước từ 1 đến 5.000 ml.",
   "@waterInvalid": {
     "description": "Ghi nước: lỗi lượng."
+  },
+  "waterQuickAddSemantics": "Thêm {ml} mililit nước",
+  "@waterQuickAddSemantics": {
+    "description": "Hôm nay, thẻ Nước: tên đọc của nút ghi nhanh.",
+    "placeholders": {"ml": {"type": "int"}}
+  },
+  "waterQuickOther": "Khác…",
+  "@waterQuickOther": {
+    "description": "Hôm nay, thẻ Nước: nút ghi một lượng khác."
+  },
+  "waterQuickAddedSnack": "Đã thêm {ml} ml · tổng {total} ml",
+  "@waterQuickAddedSnack": {
+    "description": "Hôm nay, thẻ Nước: thông báo nhỏ sau khi ghi nhanh (lượng vừa thêm, tổng của ngày).",
+    "placeholders": {"ml": {"type": "String"}, "total": {"type": "String"}}
+  },
+  "waterAddSheetTitle": "Thêm nước",
+  "@waterAddSheetTitle": {
+    "description": "Hôm nay, thẻ Nước: tiêu đề bảng nhập lượng khác."
+  },
+  "waterAddSheetAction": "Thêm",
+  "@waterAddSheetAction": {
+    "description": "Hôm nay, thẻ Nước: nút ghi của bảng nhập lượng khác."
   },
   "removeFromDiary": "Xóa khỏi nhật ký",
   "@removeFromDiary": {

@@ -1729,7 +1729,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get waterQuickPick => 'Chọn nhanh';
+  String get waterQuickPick => 'Chọn nhanh (ml)';
 
   @override
   String waterPresetMl(int ml) {
@@ -1744,6 +1744,25 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get waterInvalid => 'Nhập lượng nước từ 1 đến 5.000 ml.';
+
+  @override
+  String waterQuickAddSemantics(int ml) {
+    return 'Thêm $ml mililit nước';
+  }
+
+  @override
+  String get waterQuickOther => 'Khác…';
+
+  @override
+  String waterQuickAddedSnack(String ml, String total) {
+    return 'Đã thêm $ml ml · tổng $total ml';
+  }
+
+  @override
+  String get waterAddSheetTitle => 'Thêm nước';
+
+  @override
+  String get waterAddSheetAction => 'Thêm';
 
   @override
   String get removeFromDiary => 'Xóa khỏi nhật ký';

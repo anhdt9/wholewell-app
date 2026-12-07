@@ -19,7 +19,7 @@ flowchart LR
 |---|---|---|---|
 | Hôm nay, thẻ Nước | Thêm hai nút "+50 ml" và "Khác…" (chỉ hôm nay) | Tab Hôm nay | Thông báo nhỏ, bảng nhập số |
 | Bảng "Thêm nước" (mới) | Ô số ml, nút Thêm | Khác… | Hôm nay |
-| Ghi nước đầy đủ | Mặc định 50 ml, chọn nhanh 50, 100, 150, 200 | Chạm tiêu đề thẻ, nút Ghi, Nhật ký | Như cũ |
+| Ghi nước đầy đủ | Mặc định 50 ml, chọn nhanh 50, 100, 150, 200; ô chỉ ghi số, tiêu đề nhóm "Chọn nhanh (ml)" (để bốn ô vừa một hàng trên máy hẹp 320 dp như yêu cầu 05/12/2026; trình đọc màn hình đọc "50 ml") | Chạm tiêu đề thẻ, nút Ghi, Nhật ký | Như cũ |
 
 ## Wireframe
 
@@ -78,7 +78,7 @@ flowchart LR
 | Thông báo nhỏ | Đã thêm {n} ml · tổng {t} ml · Hoàn tác |
 | Tiêu đề bảng | Thêm nước |
 | Nút bảng | Thêm |
-| Lỗi số | Nhập từ 1 đến 5.000 ml. |
+| Lỗi số | Nhập lượng nước từ 1 đến 5.000 ml. (dùng lại chuỗi của màn Ghi nước) |
 | Nhãn trợ năng nút nhanh | Thêm 50 mililit nước |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)

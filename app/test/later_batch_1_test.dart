@@ -155,11 +155,12 @@ void main() {
 
           expect(tester.getCenter(find.widgetWithText(TextButton, 'Lưu')).dy, lessThan(100), reason: 'Lưu trên thanh');
           expect(
-            tester.getTopLeft(find.widgetWithText(FilterChip, '100 ml')).dx,
+            tester.getTopLeft(find.widgetWithText(FilterChip, '50')).dx,
             closeTo(tester.getTopLeft(find.byType(TextField)).dx, 0.5),
           );
-          expect(find.byType(FilterChip), findsNWidgets(3));
-          for (final l in ['100 ml', '150 ml', '200 ml']) {
+          // Bốn mức 50, 100, 150, 200 (đặc tả water-quick-add).
+          expect(find.byType(FilterChip), findsNWidgets(4));
+          for (final l in ['50', '100', '150', '200']) {
             expect(tester.getSize(find.text(l)).height, lessThan(30 * scale), reason: 'nhãn "$l" một dòng');
           }
         },
@@ -172,20 +173,20 @@ void main() {
       addTearDown(state.dispose);
       await pumpApp(tester, state, testWaterLogScreen(state));
 
-      await tester.tap(find.text('100 ml'));
+      await tester.tap(find.text('100'));
       await tester.pump();
-      expect(isSelected(tester, '100 ml'), isTrue);
-      expect(isSelected(tester, '200 ml'), isFalse);
+      expect(isSelected(tester, '100'), isTrue);
+      expect(isSelected(tester, '200'), isFalse);
 
       await tester.enterText(find.byType(TextField), '330');
       await tester.pump();
-      for (final l in ['100 ml', '150 ml', '200 ml']) {
+      for (final l in ['100', '150', '200']) {
         expect(isSelected(tester, l), isFalse);
       }
 
-      await tester.tap(find.text('150 ml'));
+      await tester.tap(find.text('150'));
       await tester.pump();
-      expect(isSelected(tester, '150 ml'), isTrue);
+      expect(isSelected(tester, '150'), isTrue);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
     });
 

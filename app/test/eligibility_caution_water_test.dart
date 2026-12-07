@@ -307,6 +307,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_cautionBanner), findsOneWidget);
+      // Thẻ Nước có thêm hàng ghi nhanh (đặc tả water-quick-add): cuộn tới thẻ năng lượng trước khi đọc.
+      await tester.ensureVisible(find.text('Chưa có mức calo tham chiếu cho người 18 tuổi.', skipOffstage: false));
+      await tester.pumpAndSettle();
       expect(find.text('Chưa có mức calo tham chiếu cho người 18 tuổi.'), findsOneWidget);
 
       // Mở Tôi -> Hồ sơ -> tắt câu thận trọng -> Lưu -> Hôm nay cập nhật ngay.
@@ -324,6 +327,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_cautionBanner), findsNothing);
+      await tester.ensureVisible(find.text('Chưa có mục tiêu calo cho người 18 tuổi.', skipOffstage: false));
+      await tester.pumpAndSettle();
       expect(find.text('Chưa có mục tiêu calo cho người 18 tuổi.'), findsOneWidget);
     });
 
@@ -376,7 +381,7 @@ void main() {
       await tester.tap(find.text('Chưa ghi nước hôm nay'));
       await tester.pumpAndSettle();
       expect(find.byType(WaterLogScreen), findsOneWidget);
-      await tester.tap(find.text('200 ml'));
+      await tester.tap(find.widgetWithText(FilterChip, '200'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
@@ -396,7 +401,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Nhập lượng nước từ 1 đến 5.000 ml.'), findsOneWidget);
 
-      await tester.tap(find.text('150 ml'));
+      await tester.tap(find.widgetWithText(FilterChip, '150'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
@@ -421,7 +426,7 @@ void main() {
       await tester.tap(find.text('Nước').last);
       await tester.pumpAndSettle();
       expect(find.byType(WaterLogScreen), findsOneWidget);
-      await tester.tap(find.text('150 ml'));
+      await tester.tap(find.widgetWithText(FilterChip, '150'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();

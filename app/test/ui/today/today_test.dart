@@ -1,5 +1,6 @@
 // Tab Hôm nay và nút đổi ngày (PR 6.8d): ViewModel và màn, dùng bản giả repository. Luồng thật (nút nước nhanh, mở
 // Chi tiết chất, nhắc tuổi, lần uống kế tiếp) nằm ở các test dùng `pumpWholeWellApp`.
+import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
@@ -138,7 +139,7 @@ void main() {
     });
   });
 
-  testWidgets('màn: chưa ghi gì thì có thẻ gợi ý; thẻ chờ xóa Drive; thẻ Nước không có nút nhanh', (tester) async {
+  testWidgets('màn: chưa ghi gì thì có thẻ gợi ý; thẻ chờ xóa Drive; thẻ Nước có nút +50 ml và Khác…', (tester) async {
     final f = _Fakes();
     // Xem đúng ngày hôm nay theo đồng hồ (thẻ gợi ý và chữ "hôm nay" chỉ có khi xem hôm nay).
     f.viewedDay.setDay(clock.now());
@@ -149,6 +150,106 @@ void main() {
     expect(find.text('Đăng nhập để xóa'), findsOneWidget);
     expect(find.text('Chưa ghi nước hôm nay'), findsOneWidget);
     expect(find.textContaining('+250'), findsNothing);
+    expect(find.widgetWithText(FilledButton, '50 ml'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Khác…'), findsOneWidget);
+  });
+
+  group('ghi nước nhanh (đặc tả water-quick-add)', () {
+    test('chạm liên tiếp chạy lần lượt và gộp thành một lần; Hoàn tác trả lần gộp về như cũ', () async {
+      await withClock(Clock.fixed(_now), () async {
+        final f = _Fakes();
+        final vm = f.vm();
+        final results = await Future.wait([vm.quickAddWater(), vm.quickAddWater(), vm.quickAddWater()]);
+        expect(f.journal.writes, ['water:quick:50.0@09:15', 'water:quick:50.0@09:15', 'water:quick:50.0@09:15']);
+        expect(results.first, isA<Ok<WaterQuickAdd>>());
+        final last = (results.last as Ok<WaterQuickAdd>).value;
+        expect((last.ml, last.dayTotalMl), (50.0, 150.0));
+        expect(vm.waterTotalMl, 150);
+
+        await vm.undoQuickWater(last);
+        expect(f.journal.writes.last, 'water:update:50:100.0@09:15', reason: 'trả lần gộp về 100 ml');
+
+        final other = (await vm.quickAddWater(250)) as Ok<WaterQuickAdd>;
+        expect(other.value.ml, 250);
+        expect(f.journal.writes.last, 'water:quick:250.0@09:15');
+      });
+    });
+
+    testWidgets('màn: +50 ml ghi ngay, báo tổng, Hoàn tác; chạm lại thì thông báo mới thay thông báo cũ', (
+      tester,
+    ) async {
+      await withClock(Clock.fixed(_now), () async {
+        final f = _Fakes();
+        await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
+        final quick = find.widgetWithText(FilledButton, '50 ml');
+        await tester.ensureVisible(quick);
+        await tester.tap(quick);
+        await tester.pumpAndSettle();
+        expect(find.text('Đã thêm 50 ml · tổng 50 ml'), findsOneWidget);
+        expect(find.text('Đã uống 50 ml'), findsOneWidget);
+
+        await tester.tap(quick);
+        await tester.pumpAndSettle();
+        expect(find.text('Đã thêm 50 ml · tổng 100 ml'), findsOneWidget);
+        expect(find.text('Đã thêm 50 ml · tổng 50 ml'), findsNothing, reason: 'không chồng thông báo');
+        expect(find.text('Đã uống 100 ml'), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(SnackBarAction, 'Hoàn tác'));
+        await tester.pumpAndSettle();
+        expect(f.journal.writes.last, 'water:update:50:50.0@09:15');
+      });
+    });
+
+    testWidgets('màn: Khác… mở bảng nhập; số sai báo lỗi, Thêm tắt; số đúng thì ghi', (tester) async {
+      await withClock(Clock.fixed(_now), () async {
+        final f = _Fakes();
+        await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
+        final other = find.widgetWithText(OutlinedButton, 'Khác…');
+        await tester.ensureVisible(other);
+        await tester.tap(other);
+        await tester.pumpAndSettle();
+        expect(find.text('Thêm nước'), findsOneWidget);
+        final add = find.widgetWithText(FilledButton, 'Thêm');
+        expect(tester.widget<FilledButton>(add).onPressed, isNull, reason: 'ô trống');
+
+        await tester.enterText(find.byType(TextField), '6000');
+        await tester.pumpAndSettle();
+        expect(find.text('Nhập lượng nước từ 1 đến 5.000 ml.'), findsOneWidget);
+        expect(tester.widget<FilledButton>(add).onPressed, isNull);
+
+        await tester.enterText(find.byType(TextField), '250');
+        await tester.pumpAndSettle();
+        expect(find.text('Nhập lượng nước từ 1 đến 5.000 ml.'), findsNothing);
+        await tester.tap(add);
+        await tester.pumpAndSettle();
+        expect(find.text('Thêm nước'), findsNothing);
+        expect(f.journal.writes, ['water:quick:250.0@09:15']);
+        expect(find.text('Đã thêm 250 ml · tổng 250 ml'), findsOneWidget);
+      });
+    });
+
+    testWidgets('màn: xem ngày khác hôm nay thì không có nút ghi nhanh', (tester) async {
+      await withClock(Clock.fixed(_now), () async {
+        final f = _Fakes();
+        f.viewedDay.setDay(_now.subtract(const Duration(days: 2)));
+        await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
+        expect(find.widgetWithText(FilledButton, '50 ml'), findsNothing);
+        expect(find.text('Khác…'), findsNothing);
+      });
+    });
+
+    testWidgets('màn: chữ 200% ở 360 dp, hàng nút ghi nhanh không tràn', (tester) async {
+      await withClock(Clock.fixed(_now), () async {
+        usePhoneViewport(tester);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final f = _Fakes();
+        await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
+        await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Khác…'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    });
   });
 
   testWidgets('màn: chưa có hồ sơ thì trống', (tester) async {

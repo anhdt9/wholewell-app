@@ -44,7 +44,7 @@ Thực tế người dùng uống nước **lẻ tẻ**, không theo mức 100, 
 - [ ] "Hoàn tác" khôi phục đúng: lần mới bị xóa, hoặc lần gộp trả lại lượng và giờ cũ.
 - [ ] "Khác…" ghi đúng số đã nhập; số 0, âm, trên 5.000, chữ: không ghi được.
 - [ ] Ngày khác hôm nay không có nút ghi nhanh.
-- [ ] Màn "Ghi nước" đầy đủ mặc định 50 ml, chọn nhanh 50, 100, 150, 200.
+- [ ] Màn "Ghi nước" đầy đủ mặc định 50 ml, chọn nhanh 50, 100, 150, 200 (ô chỉ ghi số, đơn vị ở tiêu đề nhóm, bốn ô một hàng ở 320 dp).
 - [ ] Chữ 200% ở 360 dp không tràn; vùng chạm 48 dp; nút có nhãn trợ năng "Thêm 50 mililit nước".
 - [ ] Test ViewModel (gộp, hoàn tác, biên 5 phút), repository (Drift và bộ nhớ như nhau), màn.
 

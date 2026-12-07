@@ -238,6 +238,7 @@ Khung ~360 dp, tuân thủ `StepScaffold` cho các bước `1/4`–`4/4` (nút c
 
 - **Ghi nước & Sửa lần uống nước:**
   - Hàng `Giờ  [ 14:05 ]` nằm trong thân màn (dạng `ListTile` / hàng chạm cao `≥ 48 dp` giống `Sửa mục` của món ăn, có nhãn đọc rõ cho trình đọc màn hình) để chạm đổi giờ trong ngày đang xem.
+  - **Đổi 07/12/2026 ([water-quick-add](water-quick-add.md)):** bốn nút chọn nhanh `50/100/150/200 ml`, mặc định luôn `50 ml` khi ghi mới (không còn lấy `lastWaterMl`); thẻ Nước ở Hôm nay có thêm `+ 50 ml` và `Khác…` ghi ngay lúc chạm. Phần dưới là cách cũ, giữ để tra lịch sử.
   - Ba nút chọn nhanh `100/150/200 ml` (đổi 05/12/2026; `Wrap` tự xuống dòng ở cỡ chữ lớn): mặc định chọn nút khớp `lastWaterMl` (nếu nằm trong `{100, 150, 200}`) hoặc điền vào `Số khác` nếu `lastWaterMl` là số khác; chưa ghi lần nào thì mặc định chọn `200 ml`. Gõ vào `Số khác` sẽ bỏ chọn 3 nút nhanh; chạm nút nhanh sẽ xóa ô `Số khác`.
   - Lưu thành công khi thêm mới: đóng màn, cập nhật `lastWaterMl`, hiện `UndoSnack` `"Đã ghi {ml} ml nước · Hoàn tác"`.
 - **Nhật ký:** Thanh lọc cuộn ngang / `Wrap` gồm `Tất cả`, `Món ăn`, `Bổ sung`, `Nước`, `Buổi tập`. Mục `Nước` hiển thị tiêu đề `"Nước  {tổng ml} ({n} lần)"` và liệt kê các lần uống trong ngày (`EntryTile` không có kcal), chạm từng lần mở `Sửa lần uống nước`.

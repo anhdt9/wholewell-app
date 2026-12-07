@@ -24,6 +24,7 @@ import '../../schedule/widgets/scheduled_dose_flow.dart';
 import '../view_models/today_view_model.dart';
 import 'tile_avatar.dart';
 import 'ul_source_text.dart';
+import 'water_amount_sheet.dart';
 import '../../core/push_once.dart';
 
 enum _NutrientFilter { all, withSupplement, underTarget, overLimit }
@@ -77,6 +78,36 @@ class _TodayScreenState extends State<TodayScreen> {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     AppFeedback.showSnack(context, saved ? l10n.todayLateReminderHidden : l10n.saveFailedSnack);
+  }
+
+  /// Ghi nhanh [ml] nước lúc bấm (đặc tả water-quick-add); báo lượng vừa thêm và tổng của ngày, kèm Hoàn tác lần chạm
+  /// này. Chạm liên tiếp thì thông báo mới thay thông báo cũ.
+  Future<void> _quickAddWater(double ml) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final result = await _vm.quickAddWater(ml);
+    if (messenger == null) return;
+    switch (result) {
+      case Ok(:final value):
+        AppFeedback.show(
+          messenger,
+          l10n.waterQuickAddedSnack(fmtWaterMl(value.ml), fmtWaterMl(value.dayTotalMl)),
+          action: SnackBarAction(label: l10n.undoAction, onPressed: () => unawaited(_undoQuickWater(messenger, value))),
+        );
+      case Err():
+        AppFeedback.show(messenger, l10n.saveFailedSnack);
+    }
+  }
+
+  Future<void> _undoQuickWater(ScaffoldMessengerState messenger, WaterQuickAdd done) async {
+    final l10n = AppLocalizations.of(messenger.context);
+    if (await _vm.undoQuickWater(done) is Err) AppFeedback.show(messenger, l10n.saveFailedSnack);
+  }
+
+  /// "Khác…": nhập một lượng rồi ghi như nút nhanh.
+  Future<void> _addOtherWater() async {
+    final ml = await showWaterAmountSheet(context);
+    if (ml != null && mounted) await _quickAddWater(ml);
   }
 
   /// Đọc lỗi thì báo một lần (kèm "Thử lại") tới khi đọc được lại.
@@ -217,6 +248,9 @@ class _TodayScreenState extends State<TodayScreen> {
               referenceLiters: isToday ? vm.waterReferenceLiters : null,
               isToday: isToday,
               onOpenLog: () => context.pushOnce<void>(AppRoutes.logWater),
+              // Ghi nhanh chỉ cho hôm nay (đặc tả water-quick-add); ngày khác ghi qua nút Sửa như hiện nay.
+              onQuickAdd: isToday ? () => unawaited(_quickAddWater(waterQuickMl)) : null,
+              onOtherAmount: isToday ? () => unawaited(_addOtherWater()) : null,
             ),
           ),
         ),
@@ -650,7 +684,13 @@ class _WaterCard extends StatelessWidget {
     required this.isToday,
     required this.onOpenLog,
     this.referenceLiters,
+    this.onQuickAdd,
+    this.onOtherAmount,
   });
+
+  /// "+50 ml" và "Khác…" (chỉ hôm nay); null thì không có hàng nút.
+  final VoidCallback? onQuickAdd;
+  final VoidCallback? onOtherAmount;
 
   @override
   Widget build(BuildContext context) {
@@ -687,6 +727,26 @@ class _WaterCard extends StatelessWidget {
             child: Text(
               l10n.todayWaterReference(fmt(l)),
               style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+            ),
+          ),
+        // Ghi nhanh: một chạm 50 ml (chạm nhiều lần thì cộng dồn), hoặc một lượng khác (đặc tả water-quick-add).
+        if (onQuickAdd case final quickAdd?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(tileAvatarTextInset, 0, AppSpacing.lg, AppSpacing.md),
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                FilledButton.tonalIcon(
+                  onPressed: quickAdd,
+                  icon: const Icon(Symbols.add),
+                  label: Text(
+                    l10n.waterPresetMl(waterQuickMl.round()),
+                    semanticsLabel: l10n.waterQuickAddSemantics(waterQuickMl.round()),
+                  ),
+                ),
+                OutlinedButton(onPressed: onOtherAmount, child: Text(l10n.waterQuickOther)),
+              ],
             ),
           ),
       ],

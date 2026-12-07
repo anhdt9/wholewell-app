@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
 import '../../domain/models/journal_entry_ref.dart';
+import '../../domain/water_quick_add.dart';
 import '../services/journal_db_service.dart';
 import 'day_journal_data.dart';
 import 'journal_write.dart';
@@ -90,12 +91,13 @@ abstract interface class JournalDayRepository {
 
   Future<Result<void>> deleteWater(int id);
 
+  /// Ghi nhanh [ml] nước lúc [now] (đặc tả water-quick-add): lần ghi mới nhất của ngày [now] cách không quá 5 phút thì
+  /// gộp vào (cộng lượng, giờ thành [now]), không thì ghi lần mới (quy tắc `waterMergeTarget`). Đọc thẳng CSDL, không qua
+  /// cache, để các lần chạm liên tiếp luôn thấy lần trước. Kết quả là việc đã làm, để Hoàn tác và báo tổng của ngày.
+  Future<Result<WaterQuickAdd>> quickAddWater(double ml, DateTime now);
+
   /// Số ngày khác nhau có mục nhật ký, tối đa [atMost] (nhắc sao lưu, đặc tả audit-decisions-2026-12, T1).
   Future<int> entryDayCount({int atMost = 3});
-
-  /// Nghe lượng nước của lần ghi gần nhất; null khi chưa ghi lần nào. Hôm nay nghe sẵn để màn Ghi nước có ô nhập ngay
-  /// khung hình đầu: chuyển màn Material 3 trượt bằng ảnh chụp khung đó, đọc muộn thì màn trống tới hết hiệu ứng.
-  CacheHandle<double?> watchLastWaterMl(VoidCallback onChange);
 
   /// Nghe mã các hoạt động ghi gần nhất (mới nhất trước, mỗi mã một lần, tối đa 5). Hôm nay nghe sẵn để màn buổi tập
   /// có nhóm "Gần đây" ngay khung hình đầu (đặc tả audit-ux-2026-12-04, mục 16).
@@ -127,12 +129,6 @@ class CachedJournalDayRepository implements JournalDayRepository {
       load: (j, day) => j.waterOn(dayKey(day)),
       empty: const [],
     );
-    _lastWater = TableCache(
-      db: db,
-      reads: JournalDayRepository.waterReads,
-      load: (j, _) => j.lastWaterMl(),
-      empty: null,
-    );
     _activityWeek = TableCache(
       db: db,
       reads: JournalDayRepository.activityWeekReads,
@@ -150,7 +146,6 @@ class CachedJournalDayRepository implements JournalDayRepository {
   final JournalDbService _db;
   late final TableCache<DateTime, DayJournalData> _cache;
   late final TableCache<DateTime, List<WaterRecord>> _water;
-  late final TableCache<void, double?> _lastWater;
   late final TableCache<void, List<String>> _recentActivities;
   late final TableCache<DateTime, ActivityWeek> _activityWeek;
 
@@ -209,6 +204,19 @@ class CachedJournalDayRepository implements JournalDayRepository {
   Future<Result<void>> deleteWater(int id) => writeJournal(_db, (j) => j.deleteWater(id));
 
   @override
+  Future<Result<WaterQuickAdd>> quickAddWater(double ml, DateTime now) => writeJournal(_db, (j) async {
+    final records = await j.waterOn(dayKey(now));
+    final before = records.fold<double>(0, (sum, r) => sum + r.ml);
+    final target = waterMergeTarget(records, now, ml);
+    if (target == null) {
+      final id = await j.addWater(now, ml);
+      return WaterAdded(id: id, ml: ml, dayTotalMl: before + ml);
+    }
+    await j.updateWater(target.id, at: now, ml: target.ml + ml);
+    return WaterMerged(id: target.id, ml: ml, dayTotalMl: before + ml, previousMl: target.ml, previousAt: target.at);
+  });
+
+  @override
   Future<int> entryDayCount({int atMost = 3}) async {
     final j = _db.journal;
     if (j == null) return 0;
@@ -218,9 +226,6 @@ class CachedJournalDayRepository implements JournalDayRepository {
       return 0;
     }
   }
-
-  @override
-  CacheHandle<double?> watchLastWaterMl(VoidCallback onChange) => _lastWater.listen(null, onChange);
 
   @override
   CacheHandle<List<String>> watchRecentActivities(VoidCallback onChange) => _recentActivities.listen(null, onChange);
@@ -241,7 +246,6 @@ class CachedJournalDayRepository implements JournalDayRepository {
   Future<void> dispose() async {
     await _cache.dispose();
     await _water.dispose();
-    await _lastWater.dispose();
     await _recentActivities.dispose();
     await _activityWeek.dispose();
   }
