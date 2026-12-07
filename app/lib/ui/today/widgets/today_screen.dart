@@ -1078,6 +1078,9 @@ class _MacroTable extends StatelessWidget {
   final _FiberLine? fiber;
   const _MacroTable({required this.shares, required this.swatch, this.fiber});
 
+  /// Cỡ ô màu ([ShareSwatch]); dòng chất xơ chừa chỗ trống cùng cỡ để bốn tên thẳng lề (chủ dự án chọn 07/12/2026).
+  static const _swatchSize = 12.0;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -1111,9 +1114,16 @@ class _MacroTable extends StatelessWidget {
     final fiberStatus = fiber == null ? '' : (fiber.met ? l10n.todayFiberMet : l10n.todayMacroBelow);
     String fiberSemantics(_FiberLine f) =>
         l10n.todayFiberSemantics(fmt(f.grams), fmt(f.target), f.met ? l10n.todayFiberMet : l10n.todayMacroBelow);
-    // Không có ô màu: chất xơ không nằm trong thanh "Năng lượng đến từ". Tên bắt đầu từ lề như ô màu của ba dòng trên,
-    // nên cột tên không rộng thêm (ở 360 dp bảng vẫn vừa một hàng mỗi dòng); không ngắt giữa hai chữ.
-    Widget fiberName() => Text(l10n.todayFiberName, style: t.bodyMedium, softWrap: false);
+    // Không có ô màu (chất xơ không nằm trong thanh "Năng lượng đến từ") nhưng chừa chỗ bằng ô màu để tên thẳng lề với
+    // ba tên trên. Không ngắt giữa hai chữ: cột tên không co hẹp hơn "Chất xơ".
+    Widget fiberName() => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox.square(dimension: _swatchSize),
+        const SizedBox(width: AppSpacing.sm),
+        IntrinsicWidth(child: Text(l10n.todayFiberName, style: t.bodyMedium)),
+      ],
+    );
     Widget fiberValue(_FiberLine f) => Text(
       l10n.todayFiberGrams(fmt(f.grams)),
       textAlign: TextAlign.right,
@@ -1196,9 +1206,10 @@ class _MacroTable extends StatelessWidget {
       );
     }
 
-    const gap = EdgeInsets.only(left: AppSpacing.lg);
+    // Khoảng cách cột 12 dp (cột lượng 4 dp): đủ chỗ cho tên "Chất xơ" mà mỗi dòng vẫn một hàng ở 360 dp.
+    const gap = EdgeInsets.only(left: AppSpacing.md);
     const rowPad = EdgeInsets.symmetric(vertical: AppSpacing.xs);
-    const pctPad = EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, 0, AppSpacing.xs);
+    const pctPad = EdgeInsets.fromLTRB(AppSpacing.xs, AppSpacing.xs, 0, AppSpacing.xs);
     // Trình đọc màn hình đọc mỗi dòng đạm, béo, carb một câu (nhãn của cả bảng); dòng chất xơ là nút riêng mở Chi tiết
     // chất. Chạm dòng chất xơ ở ô nào cũng được (`TableRowInkWell`), gợn phủ cả dòng.
     Widget quiet(Widget child) => ExcludeSemantics(child: child);

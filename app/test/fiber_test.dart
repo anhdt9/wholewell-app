@@ -121,6 +121,7 @@ void main() {
       expect(find.descendant(of: table, matching: find.text('≥ 25 g')), findsOneWidget);
       expect(find.descendant(of: table, matching: find.text('Carb')), findsOneWidget);
       expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(find.text('Carb')).dy), reason: 'dưới carb');
+      expect(tester.getTopLeft(row).dx, tester.getTopLeft(find.text('Carb')).dx, reason: 'bốn tên thẳng lề trái');
       expect(find.text('Chất xơ tính theo gam, so với mức ước tính.'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('^Chất xơ 15 g, mức ước tính từ 25 g, Thấp hơn')), findsOneWidget);
       expect(tester.getTopLeft(row).dy, lessThan(tester.getTopLeft(find.text('Vitamin và khoáng chất')).dy));
