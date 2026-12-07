@@ -472,7 +472,7 @@ abstract class AppLocalizations {
   /// Màn Hiển thị: giải thích công tắc thẻ lần uống sắp tới.
   ///
   /// In vi, this message translates to:
-  /// **'Hiện thẻ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.'**
+  /// **'Hiện thẻ từ 1 giờ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.'**
   String get displayShowUpcomingDoseHint;
 
   /// Nút hủy chung.

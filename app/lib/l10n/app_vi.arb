@@ -303,7 +303,7 @@
   "@displayShowUpcomingDose": {
     "description": "Màn Hiển thị: công tắc thẻ lần uống khi chưa tới giờ."
   },
-  "displayShowUpcomingDoseHint": "Hiện thẻ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.",
+  "displayShowUpcomingDoseHint": "Hiện thẻ từ 1 giờ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.",
   "@displayShowUpcomingDoseHint": {
     "description": "Màn Hiển thị: giải thích công tắc thẻ lần uống sắp tới."
   },

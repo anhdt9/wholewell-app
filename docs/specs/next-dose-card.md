@@ -28,6 +28,7 @@ Thẻ lần uống kế tiếp ở tab Hôm nay gọn và cân đối, cùng b�
   - Giữ màu nền và viền nhấn của thẻ.
   - Từ 05/12/2026 (chủ dự án duyệt): thẻ này chỉ vào khung "Đã uống" từ đúng giờ uống tới hết +2 giờ (`classifyNextDosePhase`); trước giờ uống là "Uống sớm?" dù đã trong khung ±2 giờ. Màn Lần uống hôm nay: từ 06/12/2026 (chủ dự án) dùng đúng quy tắc này như thẻ, không còn mở nút "Đã uống" sớm 2 giờ: sớm hơn 1 giờ trước giờ uống không có nút, trong 1 giờ trước là "Uống sớm?", từ đúng giờ tới +2 giờ là "Đã uống", quá đó là "Đánh dấu"; lịch không giờ cố định luôn "Đã uống".
   - Cũng từ 05/12/2026 (chủ dự án yêu cầu): "Uống sớm?" chỉ hiện trong 1 giờ trước giờ uống (`offersTakeEarly`); sớm hơn thẻ không có nút, chạm cả hàng vẫn mở Lần uống hôm nay.
+  - Từ 07/12/2026 (chủ dự án yêu cầu): **sớm hơn 1 giờ trước giờ uống thì không có thẻ** (không chừa chỗ); thẻ tự hiện lúc còn 1 giờ, với "Uống sớm?" và ✕. Bộ hẹn giờ của thẻ đã có mốc 1 giờ trước (`nextSchedulePhaseChange`). Thẻ "Lần uống trong ngày" (lịch không giờ) và thẻ "Lần uống hôm nay" khi đã đánh dấu hết không đổi.
 - Ẩn khi chưa tới giờ (chủ dự án duyệt 05/12/2026):
   - Pha `early` (trước giờ uống) có nút ✕. Chạm ghi `ui_state` `hidden_dose_slot` = "{ngày}|{phút trong ngày}"; "Hoàn tác" xóa khóa.
   - Tôi → Hiển thị, mục "Thẻ ở màn Hôm nay": "Bạn có biết" (đang có, `settings.show_tip_card`) và "Lần uống sắp tới" (`ui_state` `upcoming_dose_card` = "0" khi tắt).
@@ -46,7 +47,7 @@ Thẻ lần uống kế tiếp ở tab Hôm nay gọn và cân đối, cùng b�
 - [x] Không còn nút chữ "Xem tất cả ›"; chạm hàng đầu mở màn Lần uống hôm nay.
 - [x] Bấm "Đã uống" ghi như hiện nay.
 - [x] Cỡ chữ 200%, rộng 360 dp: không tràn (test màn).
-- [x] Sớm hơn 1 giờ thẻ chưa có nút; trong 1 giờ trước giờ uống là "Uống sớm?"; đúng giờ thẻ tự hiện "Đã uống" (test màn, 05/12/2026).
+- [x] Sớm hơn 1 giờ chưa có thẻ (07/12/2026; trước đó thẻ không nút); trong 1 giờ trước giờ uống thẻ tự hiện với "Uống sớm?"; đúng giờ thẻ tự hiện "Đã uống" (test màn).
 - [x] Chưa tới giờ có ✕: ẩn thẻ không chừa chỗ, "Hoàn tác" đưa lại, đúng giờ tự hiện; từ giờ uống không có ✕ (test màn).
 - [x] Tắt "Lần uống sắp tới": thẻ chỉ hiện từ đúng giờ; ghi lỗi thì báo và giữ nguyên (test màn, repository).
 

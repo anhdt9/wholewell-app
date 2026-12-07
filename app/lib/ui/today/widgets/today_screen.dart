@@ -542,21 +542,22 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     ];
     final first = slotItems.first;
     final phase = classifyNextDosePhase(schedule: first, scheduleDay: todayStr, now: now);
-    // Chưa tới giờ thì thẻ chỉ là gợi ý: ẩn được bằng ✕ hoặc tắt ở Tôi → Hiển thị; tới giờ lại hiện (`_armTick`).
+    // Chưa tới giờ thì thẻ chỉ là gợi ý, chỉ hiện từ 1 giờ trước giờ uống, lúc mời "Uống sớm?" (chủ dự án yêu cầu
+    // 07/12/2026); ẩn được bằng ✕ hoặc tắt ở Tôi → Hiển thị. Bộ hẹn giờ (`_armTick`) dựng lại thẻ đúng các mốc đó.
     final upcoming = phase == ScheduleWindowPhase.early;
-    if (upcoming && vm.hidesUpcomingDose(todayStr, firstTime)) return const SizedBox.shrink();
+    if (upcoming &&
+        (!offersTakeEarly(schedule: first, scheduleDay: todayStr, now: now) ||
+            vm.hidesUpcomingDose(todayStr, firstTime))) {
+      return const SizedBox.shrink();
+    }
     final names = [for (final s in slotItems) vm.productOf(s.productId)?.name ?? l10n.todayProductFallback(s.productId)]
         .join(', ');
 
     final time = formatMinutesHhMm(firstTime);
     final title = l10n.todayNextDoseAt(time);
     final inWindow = phase == ScheduleWindowPhase.inWindow;
-    // Ngoài khung: quá giờ là "Đánh dấu"; trước giờ uống chỉ mời "Uống sớm?" trong 1 giờ, sớm hơn thì không có nút.
-    final outsideLabel = phase != ScheduleWindowPhase.early
-        ? l10n.todayMark
-        : offersTakeEarly(schedule: first, scheduleDay: todayStr, now: now)
-        ? l10n.todayTakeEarly
-        : null;
+    // Ngoài khung: quá giờ là "Đánh dấu"; trước giờ uống (thẻ chỉ hiện trong 1 giờ trước) là "Uống sớm?".
+    final outsideLabel = upcoming ? l10n.todayTakeEarly : l10n.todayMark;
     // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
     Widget outsideButton(String label) => OutlinedButton(
       // Lề trong 12 cố định để ở 360 dp giờ uống còn nằm một dòng cạnh nút.
@@ -597,7 +598,6 @@ class _NextDoseCardState extends State<_NextDoseCard> {
         child: LayoutBuilder(
           builder: (context, box) {
             if (!inWindow) {
-              if (outsideLabel == null) return nextDose();
               if (_fitsBeside(
                 context,
                 box.maxWidth,
@@ -629,7 +629,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
                       end: AppSpacing.lg,
                       bottom: AppSpacing.sm,
                     ),
-                    child: Align(alignment: AlignmentDirectional.centerStart, child: outsideButton(outsideLabel!)),
+                    child: Align(alignment: AlignmentDirectional.centerStart, child: outsideButton(outsideLabel)),
                   ),
               ],
             );

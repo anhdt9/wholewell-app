@@ -230,7 +230,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get displayShowUpcomingDose => 'Lần uống sắp tới';
 
   @override
-  String get displayShowUpcomingDoseHint => 'Hiện thẻ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.';
+  String get displayShowUpcomingDoseHint => 'Hiện thẻ từ 1 giờ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.';
 
   @override
   String get cancelAction => 'Hủy';
