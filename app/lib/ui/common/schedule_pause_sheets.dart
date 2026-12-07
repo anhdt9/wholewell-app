@@ -31,6 +31,20 @@ String resumeFromText(AppLocalizations l10n, String day) =>
 String pauseDoneText(AppLocalizations l10n, String day) =>
     isIndefiniteResume(day) ? l10n.pauseDoneUnknown : l10n.pauseDone(resumeDayText(l10n, day));
 
+/// Ô tích của Material rộng 40 dp, hình vuông thấy được 18 dp nằm giữa; biểu tượng của dòng ngày rộng 24 dp.
+const double _checkboxSize = 40;
+const double _checkboxBox = 18;
+const double _iconSize = 24;
+
+/// Phần thừa mỗi bên của hình vuông trong ô tích: lùi lề phải chừng này thì hình vuông thẳng hàng với cây bút.
+const double _checkboxInset = (_checkboxSize - _checkboxBox) / 2;
+
+/// Lề trái của dòng ô tích trong danh sách: tâm hình vuông trùng tâm biểu tượng lịch ở dòng ngày (chủ dự án 07/12/2026).
+const double _listCheckStart = AppSpacing.lg + (_iconSize - _checkboxSize) / 2;
+
+/// Dòng ô tích của danh sách sản phẩm: hình vuông cùng cột với biểu tượng lịch, chữ cùng cột với chữ "Uống lại từ".
+const _listCheckPadding = EdgeInsetsDirectional.only(start: _listCheckStart, end: AppSpacing.lg);
+
 Widget _sheetTitle(BuildContext context, String text) => Gutter(
   bottom: AppSpacing.sm,
   child: Text(text, style: Theme.of(context).textTheme.titleLarge),
@@ -48,6 +62,8 @@ Future<void> showPauseSheet(
   final message = await showDsBottomSheet<String>(
     context: context,
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+    // Danh sách sản phẩm dài mà bảng mới mở chỉ lộ vài dòng: thanh cuộn luôn hiện để biết còn mục bên dưới.
+    showScrollbar: true,
     header: (ctx) => _sheetTitle(ctx, AppLocalizations.of(ctx).pauseTitle),
     builder: (ctx) => ListenableBuilder(
       listenable: changes,
@@ -115,14 +131,24 @@ class _PauseForm extends StatelessWidget {
             onTap: () => _pickDate(context),
           ),
         ),
+        // Ngay dưới ngày uống lại, tách khỏi danh sách sản phẩm (nó là tùy chọn của ngày, không phải một sản phẩm): chữ rồi ô
+        // tích, neo lề phải sao cho hình vuông ô tích thẳng hàng với cây bút ở dòng trên.
         CheckboxListTile(
-          controlAffinity: ListTileControlAffinity.leading,
-          title: Text(l10n.pauseResumeUnknown),
+          controlAffinity: ListTileControlAffinity.trailing,
+          visualDensity: VisualDensity.compact,
+          contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.lg - _checkboxInset),
+          title: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Text(l10n.pauseResumeUnknown, style: muted),
+          ),
           value: vm.resumeUnknown,
           onChanged: (v) => vm.setResumeUnknown(v ?? false),
         ),
+        const Divider(height: 1),
         CheckboxListTile(
           controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: _listCheckPadding,
+          horizontalTitleGap: AppSpacing.sm,
           title: Text(l10n.pauseAll),
           value: vm.allSelected,
           onChanged: (v) => vm.selectAll(v ?? false),
@@ -130,6 +156,8 @@ class _PauseForm extends StatelessWidget {
         for (final p in vm.pausable)
           CheckboxListTile(
             controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: _listCheckPadding,
+            horizontalTitleGap: AppSpacing.sm,
             title: Text(p.name),
             value: vm.isSelected(p.id),
             onChanged: (v) => vm.setSelected(p.id, v ?? false),

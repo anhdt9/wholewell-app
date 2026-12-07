@@ -7,27 +7,42 @@ import 'tokens.dart';
 /// Mở bảng đáy modal theo Material 3: cao theo nội dung, lúc mở tối đa nửa màn; cuộn nội dung dài, kéo hay chạm tay kéo
 /// thì mở hết màn (khi đó có ✕). Nội dung cuộn trong bảng; [header] ghim trên (màn thấp thì cuộn cùng nội dung),
 /// [actions] ghim ở đáy bảng. Màn thấp (xoay ngang) hoặc bàn phím mở thì bảng mở hết chỗ còn lại, trên bàn phím.
+/// [showScrollbar]: nội dung dài hơn bảng thì luôn hiện thanh cuộn (không chờ chạm), để thấy còn mục bên dưới.
 Future<T?> showDsBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   WidgetBuilder? header,
   WidgetBuilder? actions,
   EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+  bool showScrollbar = false,
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: false,
-  builder: (context) => _AdaptiveSheet(builder: builder, header: header, actions: actions, padding: padding),
+  builder: (context) => _AdaptiveSheet(
+    builder: builder,
+    header: header,
+    actions: actions,
+    padding: padding,
+    showScrollbar: showScrollbar,
+  ),
 );
 
 class _AdaptiveSheet extends StatefulWidget {
-  const _AdaptiveSheet({required this.builder, required this.header, required this.actions, required this.padding});
+  const _AdaptiveSheet({
+    required this.builder,
+    required this.header,
+    required this.actions,
+    required this.padding,
+    required this.showScrollbar,
+  });
 
   final WidgetBuilder builder;
   final WidgetBuilder? header;
   final WidgetBuilder? actions;
   final EdgeInsetsGeometry padding;
+  final bool showScrollbar;
 
   @override
   State<_AdaptiveSheet> createState() => _AdaptiveSheetState();
@@ -112,18 +127,22 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
                     if (n.direction == ScrollDirection.reverse) _expand();
                     return false;
                   },
-                  child: SingleChildScrollView(
+                  child: Scrollbar(
                     controller: _scroll,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (header != null && !pinHeader) Builder(builder: header),
-                        Padding(
-                          padding: widget.padding,
-                          child: Builder(builder: widget.builder),
-                        ),
-                      ],
+                    thumbVisibility: widget.showScrollbar,
+                    child: SingleChildScrollView(
+                      controller: _scroll,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (header != null && !pinHeader) Builder(builder: header),
+                          Padding(
+                            padding: widget.padding,
+                            child: Builder(builder: widget.builder),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

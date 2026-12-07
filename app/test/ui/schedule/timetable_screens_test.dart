@@ -478,6 +478,8 @@ void main() {
         await pumpScreen(tester, TimetableScreen(viewModel: f.timetable()));
         await tester.tap(find.text('Tạm dừng…'));
         await tester.pumpAndSettle();
+        // Danh sách dài hơn bảng mới mở: thanh cuộn luôn hiện để biết còn sản phẩm bên dưới.
+        expect(tester.widget<Scrollbar>(find.byType(Scrollbar)).thumbVisibility, isTrue);
         final date = tester.getRect(find.text('Uống lại từ'));
         final button = tester.getRect(find.widgetWithText(FilledButton, 'Tạm dừng'));
         expect(date.bottom, lessThanOrEqualTo(button.top));
@@ -545,6 +547,39 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Chọn ngày'), findsOneWidget);
       expect(tester.widget<CheckboxListTile>(unknown).value, isFalse, reason: 'ngày thật thắng, bỏ tích');
+    });
+
+    testWidgets('Tạm dừng…: bố cục căn lề: ô tích danh sách thẳng cột biểu tượng lịch, ô Chưa biết thẳng cột cây bút', (
+      tester,
+    ) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420), _s(2, _b, 480)]);
+      await _openTimetable(tester, f);
+      await tester.tap(find.text('Tạm dừng…'));
+      await tester.pumpAndSettle();
+
+      final calendar = tester.getRect(find.byIcon(Symbols.event));
+      final pencil = tester.getRect(find.byIcon(Symbols.edit));
+      final label = tester.getRect(find.text('Uống lại từ'));
+      final unknownTile = find.widgetWithText(CheckboxListTile, 'Chưa biết ngày uống lại');
+      final unknownBox = tester.getRect(find.descendant(of: unknownTile, matching: find.byType(Checkbox)));
+      final unknownText = tester.getRect(find.text('Chưa biết ngày uống lại'));
+      Rect box(String name) => tester.getRect(find.descendant(of: _tile(name), matching: find.byType(Checkbox)));
+
+      // Hình vuông 18 dp nằm giữa ô tích 40 dp: tâm ô tích trùng tâm biểu tượng, cạnh phải hình vuông trùng cạnh phải cây bút.
+      for (final name in ['Cả lịch uống', 'Sản phẩm A', 'Sản phẩm B']) {
+        expect(box(name).center.dx, closeTo(calendar.center.dx, 0.5), reason: '$name: ô tích cùng cột biểu tượng lịch');
+        expect(
+          tester.getRect(find.text(name)).left,
+          closeTo(label.left, 0.5),
+          reason: '$name: chữ cùng cột "Uống lại từ"',
+        );
+      }
+      expect(unknownBox.center.dx + 9, closeTo(pencil.right, 0.5), reason: 'cạnh phải ô tích thẳng cây bút');
+      expect(unknownText.right, lessThan(unknownBox.left + 1), reason: 'chữ đứng trước ô tích');
+
+      // Thứ tự dọc: dòng ngày, rồi Chưa biết ngày uống lại, rồi danh sách sản phẩm (tách khỏi danh sách).
+      expect(tester.getRect(find.text('Uống lại từ')).top, lessThan(unknownText.top));
+      expect(unknownText.top, lessThan(tester.getRect(find.text('Cả lịch uống')).top));
     });
 
     testWidgets('sản phẩm đang tạm dừng chưa rõ ngày: ghi chưa rõ, Đặt ngày uống lại, uống lại từ hôm nay', (

@@ -34,18 +34,21 @@ flowchart LR
 │ uống, không nhắc, không tính vào │
 │ ngày đủ uống.                    │
 │ 📅 Uống lại từ   thứ hai 14/12 ✎ │  ← mờ, ghi "Chưa rõ" khi tích ô dưới
-│ ☐ Chưa biết ngày uống lại        │  ← mới
-│ ☐ Cả lịch uống                   │
+│        Chưa biết ngày uống lại ☐ │  ← mới: chữ rồi ô tích, ô tích thẳng cột cây bút
+│ ──────────────────────────────── │
+│ ☐ Cả lịch uống                   │  ← ô tích thẳng cột biểu tượng lịch
 │ ☐ Canxi                          │
-│ ☑ Magie                          │
+│ ☑ Magie                          │  ← danh sách dài: thanh cuộn luôn hiện bên phải
 │ Lần hôm nay đã đánh dấu giữ      │
 │ nguyên.                          │
 │ [            Tạm dừng           ]│
 └──────────────────────────────────┘
 ```
 
-- Ô "Chưa biết ngày uống lại" nằm ngay dưới dòng ngày, trên danh sách sản phẩm (danh sách dài không đẩy nó ra ngoài). Mặc định bỏ tích.
-- Tích ô: dòng "Uống lại từ" đổi giá trị thành "Chưa rõ", mờ và không chạm được. Bỏ tích: về ngày đã chọn trước đó (mặc định sau 7 ngày).
+- **Chỉnh theo chủ dự án 07/12/2026 (sau khi thử trên S24):** "Chưa biết ngày uống lại" là tùy chọn của ngày, không phải một sản phẩm, nên **tách khỏi danh sách**: một dòng ngay dưới dòng ngày, chữ đứng trước, ô tích sau, neo lề phải sao cho cạnh phải hình vuông ô tích thẳng với cạnh phải cây bút ở dòng trên; dưới nó có đường kẻ ngăn với danh sách sản phẩm. Mặc định bỏ tích.
+- **Căn cột:** ô tích của "Cả lịch uống" và các sản phẩm có tâm thẳng với biểu tượng lịch ở dòng ngày; chữ của chúng thẳng với chữ "Uống lại từ".
+- **Thanh cuộn:** bảng mới mở nửa màn chỉ lộ vài dòng đầu, nên khi danh sách dài hơn bảng thì thanh cuộn luôn hiện (không chờ chạm) để biết còn sản phẩm bên dưới.
+- Tích ô: dòng "Uống lại từ" đổi giá trị thành "Chưa rõ" và mờ đi. Bỏ tích: về ngày đã chọn trước đó (mặc định sau 7 ngày).
 - Chạm dòng ngày khi đang tích: tự bỏ tích và mở ô chọn ngày (không để hai trạng thái mâu thuẫn).
 - Sau khi tạm dừng: thông báo nhỏ "Đã tạm dừng, chưa rõ ngày uống lại".
 

@@ -276,7 +276,7 @@ void main() {
   });
 
   group('bảng đáy', () {
-    Future<void> open(WidgetTester tester, {required int rows}) async {
+    Future<void> open(WidgetTester tester, {required int rows, bool showScrollbar = false}) async {
       await _pumpHome(
         tester,
         (context) => TextButton(
@@ -285,6 +285,7 @@ void main() {
             builder: (_) =>
                 Column(children: [for (var i = 0; i < rows; i++) SizedBox(height: 56, child: Text('Dòng $i'))]),
             actions: (_) => FilledButton(onPressed: () {}, child: const Text('Đã hiểu')),
+            showScrollbar: showScrollbar,
           ),
           child: const Text('Mở'),
         ),
@@ -301,6 +302,17 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Dismiss').last);
       await tester.pumpAndSettle();
       expect(find.text('Dòng 0'), findsNothing);
+    });
+
+    testWidgets('showScrollbar: nội dung dài luôn hiện thanh cuộn khi mới mở, mặc định thì không', (tester) async {
+      _phone(tester);
+      await open(tester, rows: 30, showScrollbar: true);
+      expect(tester.widget<Scrollbar>(find.byType(Scrollbar)).thumbVisibility, isTrue);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      await open(tester, rows: 30);
+      expect(tester.widget<Scrollbar>(find.byType(Scrollbar)).thumbVisibility, isFalse);
     });
 
     testWidgets('nội dung dài: mở nửa màn, nút chính ghim đáy; cuộn thì mở hết màn và có ✕', (tester) async {
