@@ -21,11 +21,17 @@ flowchart LR
 ## Wireframe
 
 ```
-Thành phần
-  EPA                     360 mg
-  DHA                     240 mg
-  Dầu cá                1.000 mg
-  Tổng chất béo         1.200 mg
+Thành phần mỗi khẩu phần (7)   ⌄
+EPA + DHA: 58% (870/1.500 mg)       ← một dòng, dài thì cắt "…"
+```
+
+- **Gọn một dòng (chủ dự án 07/12/2026, sau khi thử trên S24):** bỏ thẻ nhiều dòng và nút "Cách tính"; còn một dòng "{tên}: {phần trăm}% ({EPA+DHA}/{lượng dầu} mg)" ngay dưới mục Thành phần, dài thì cắt "…". {tên} là "EPA + DHA", hoặc "EPA", "DHA" khi nhãn chỉ ghi một chất. Trình đọc màn hình đọc câu đủ: "EPA + DHA chiếm 58% lượng dầu trên nhãn, 870 trên 1.500 mg".
+- Thiếu số: "EPA + DHA: chưa đủ số liệu trên nhãn"; số không khớp: "EPA + DHA: số trên nhãn chưa khớp".
+- Phần dưới (thẻ, Cách tính) là bản đầu, giữ để tra lịch sử.
+
+Bản đầu (đã thay):
+
+```
 ┌──────────────────────────────────┐
 │ EPA + DHA trong lượng dầu        │
 │ 50%                              │
@@ -49,13 +55,10 @@ Thành phần
 
 | Vị trí | Chữ hiển thị |
 |---|---|
-| Tiêu đề thẻ | EPA + DHA trong lượng dầu |
-| Giá trị | {n}% |
-| Dòng phụ | {a} mg trong {b} mg |
-| Chỉ có một | Chỉ có {EPA / DHA} trên nhãn |
-| Liên kết | Cách tính |
-| Thiếu số | Chưa đủ số liệu trên nhãn để tính |
-| Không khớp | Số trên nhãn chưa khớp, kiểm lại thành phần |
+| Dòng (từ 07/12/2026) | {tên}: {n}% ({a}/{b} mg) · tên: EPA + DHA, EPA, DHA |
+| Tên đọc | {tên} chiếm {n}% lượng dầu trên nhãn, {a} trên {b} mg |
+| Thiếu số | {tên}: chưa đủ số liệu trên nhãn |
+| Không khớp | {tên}: số trên nhãn chưa khớp |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

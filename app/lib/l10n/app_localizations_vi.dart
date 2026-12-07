@@ -1234,6 +1234,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productArchiveTitle => 'Lưu trữ sản phẩm?';
 
   @override
+  String omega3PurityLine(String name, int percent, String epaDha, String oil) {
+    return '$name: $percent% ($epaDha/$oil mg)';
+  }
+
+  @override
+  String omega3PurityLineSemantics(String name, int percent, String epaDha, String oil) {
+    return '$name chiếm $percent% lượng dầu trên nhãn, $epaDha trên $oil mg';
+  }
+
+  @override
+  String omega3PurityLineNoData(String name) {
+    return '$name: chưa đủ số liệu trên nhãn';
+  }
+
+  @override
+  String omega3PurityLineMismatch(String name) {
+    return '$name: số trên nhãn chưa khớp';
+  }
+
+  @override
   String get productManage => 'Quản lý';
 
   @override
@@ -1282,6 +1302,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ingredientUnknownForm => 'Chưa rõ dạng';
+
+  @override
+  String get ingredientVitEUnknownForm => 'dạng chưa rõ, tính như dạng tổng hợp';
 
   @override
   String ingredientLabelAmount(String amount, String unit) {

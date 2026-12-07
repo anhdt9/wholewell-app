@@ -2311,6 +2311,30 @@ abstract class AppLocalizations {
   /// **'Lưu trữ sản phẩm?'**
   String get productArchiveTitle;
 
+  /// Chi tiết sản phẩm dầu cá: một dòng phần trăm EPA + DHA trên lượng dầu của nhãn (chỉ tính, không đánh giá). name: EPA + DHA, EPA hoặc DHA.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: {percent}% ({epaDha}/{oil} mg)'**
+  String omega3PurityLine(String name, int percent, String epaDha, String oil);
+
+  /// Chi tiết sản phẩm dầu cá: tên đọc của dòng phần trăm.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} chiếm {percent}% lượng dầu trên nhãn, {epaDha} trên {oil} mg'**
+  String omega3PurityLineSemantics(String name, int percent, String epaDha, String oil);
+
+  /// Chi tiết sản phẩm dầu cá: thiếu dòng dầu hay đơn vị lạ, không tính được.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: chưa đủ số liệu trên nhãn'**
+  String omega3PurityLineNoData(String name);
+
+  /// Chi tiết sản phẩm dầu cá: EPA + DHA lớn hơn lượng dầu.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: số trên nhãn chưa khớp'**
+  String omega3PurityLineMismatch(String name);
+
   /// Sản phẩm: tiêu đề nhóm cuối trang.
   ///
   /// In vi, this message translates to:
@@ -2388,6 +2412,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa rõ dạng'**
   String get ingredientUnknownForm;
+
+  /// Chi tiết sản phẩm: vitamin E nhãn không ghi tự nhiên hay tổng hợp, nên số so với mức khuyến nghị tính như dạng tổng hợp (khác số trên nhãn).
+  ///
+  /// In vi, this message translates to:
+  /// **'dạng chưa rõ, tính như dạng tổng hợp'**
+  String get ingredientVitEUnknownForm;
 
   /// Thành phần: lượng ghi trên nhãn.
   ///

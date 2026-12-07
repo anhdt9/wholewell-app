@@ -110,7 +110,8 @@ class ProductDetailScreen extends StatelessWidget {
       : l10n.ingredientNutrientName(pack, ing.nutrientId!);
 
   String _ingredientSub(AppLocalizations l10n, ProductIngredient ing, ReferencePack pack) {
-    if (ing.nutrientId == null) return l10n.ingredientNoReference;
+    // Chất không có mức tham chiếu: không dòng phụ; cả nhóm có một tiêu đề chung ở cuối danh sách (chủ dự án 07/12/2026).
+    if (ing.nutrientId == null) return '';
     final parts = <String>[];
     if (ing.form != NutrientForm.unknown) {
       final meta = pack.compoundMeta[ing.nutrientId!]?[ing.form];
@@ -118,8 +119,16 @@ class ProductDetailScreen extends StatelessWidget {
     } else if (ing.isCompound) {
       parts.add(l10n.ingredientUnknownForm);
     }
+    // Số trên nhãn chỉ ghi khi khác số app dùng để so với chuẩn (đổi đơn vị, đổi dạng); trùng thì thừa và gây khó hiểu
+    // (chủ dự án 07/12/2026).
     if (ing.labelAmount != null && ing.labelUnit != null) {
-      parts.add(l10n.ingredientLabelAmount(fmt(ing.labelAmount!), unitLabel(ing.labelUnit!)));
+      final labelText = '${fmt(ing.labelAmount!)} ${unitLabel(ing.labelUnit!)}';
+      if (labelText != _ingredientAmount(ing)) {
+        parts.add(l10n.ingredientLabelAmount(fmt(ing.labelAmount!), unitLabel(ing.labelUnit!)));
+        // Vitamin E nhãn không ghi tự nhiên hay tổng hợp: so mức khuyến nghị tính như dạng tổng hợp (thận trọng), nên
+        // số khác số trên nhãn dù cùng đơn vị.
+        if (ing.nutrientId == 'vitE' && ing.form == NutrientForm.unknown) parts.add(l10n.ingredientVitEUnknownForm);
+      }
     }
     return parts.join(' · ');
   }
@@ -285,14 +294,37 @@ class ProductDetailScreen extends StatelessWidget {
               shape: const Border(),
               collapsedShape: const Border(),
               children: [
+                // Chất có mức tham chiếu trước; chất không có mức tham chiếu gom xuống cuối dưới một tiêu đề, thay vì
+                // ghi "Không có mức tham chiếu" ở từng dòng (chủ dự án 07/12/2026).
                 for (final ing in detail.ingredients)
-                  _IngredientTile(
-                    name: _ingredientName(l10n, ing, vm.pack),
-                    details: _ingredientSub(l10n, ing, vm.pack),
-                    amount: _ingredientAmount(ing),
+                  if (ing.nutrientId != null)
+                    _IngredientTile(
+                      name: _ingredientName(l10n, ing, vm.pack),
+                      details: _ingredientSub(l10n, ing, vm.pack),
+                      amount: _ingredientAmount(ing),
+                    ),
+                if (detail.ingredients.any((i) => i.nutrientId == null)) ...[
+                  Gutter(
+                    top: AppSpacing.sm,
+                    child: Text(
+                      l10n.ingredientNoReference,
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
                   ),
+                  for (final ing in detail.ingredients)
+                    if (ing.nutrientId == null)
+                      _IngredientTile(
+                        name: _ingredientName(l10n, ing, vm.pack),
+                        details: '',
+                        amount: _ingredientAmount(ing),
+                      ),
+                ],
               ],
             ),
+          // Sản phẩm có dòng EPA hoặc DHA: một dòng phần trăm EPA + DHA trên lượng dầu, nằm ngoài danh sách thành phần
+          // đang thu gọn để thấy ngay (đặc tả omega3-purity).
+          if (vm.fishOilPurity case final purity?) _FishOilPurityRow(purity),
           if (label != null && label.suggestedUse.isNotEmpty)
             _LabelSection(title: l10n.productSuggestedUse, text: label.suggestedUse),
           if (label != null && label.otherIngredients.isNotEmpty)
@@ -348,6 +380,51 @@ class _IngredientTile extends StatelessWidget {
       title: Text(name),
       subtitle: below.isEmpty ? null : Column(crossAxisAlignment: CrossAxisAlignment.start, children: below),
       trailing: large || amount.isEmpty ? null : amountText,
+    );
+  }
+}
+
+/// Một dòng EPA + DHA trên lượng dầu của sản phẩm dầu cá (đặc tả omega3-purity, chủ dự án chọn phương án A và gọn một
+/// dòng 07/12/2026): "EPA + DHA: 58% (870/1.500 mg)", dài thì cắt "…". Không nhãn đánh giá, không màu tốt xấu, không mốc.
+class _FishOilPurityRow extends StatelessWidget {
+  const _FishOilPurityRow(this.purity);
+
+  final Omega3PurityResult purity;
+
+  /// mg viết gọn: từ 10 mg làm tròn số nguyên, nhóm nghìn bằng dấu chấm ("1.500"); dưới 10 mg giữ phần thập phân.
+  static String _mg(double mg) {
+    if (mg < 10) return fmt(mg);
+    final s = mg.round().toString();
+    final out = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) out.write('.');
+      out.write(s[i]);
+    }
+    return out.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final p = purity;
+    // Nhãn chỉ ghi một trong hai thì đầu dòng ghi đúng chất đó.
+    final name = p.hasEpa && p.hasDha ? 'EPA + DHA' : (p.hasEpa ? 'EPA' : 'DHA');
+    final (text, semantics) = switch (p) {
+      Omega3Purity(:final percent, :final epaDhaMg, :final oilMg) => (
+        l10n.omega3PurityLine(name, percent, _mg(epaDhaMg), _mg(oilMg)),
+        l10n.omega3PurityLineSemantics(name, percent, _mg(epaDhaMg), _mg(oilMg)),
+      ),
+      Omega3PurityUnavailable(issue: Omega3PurityIssue.mismatch) => (l10n.omega3PurityLineMismatch(name), null),
+      Omega3PurityUnavailable() => (l10n.omega3PurityLineNoData(name), null),
+    };
+    return ListTile(
+      title: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        semanticsLabel: semantics,
+        style: tabularNumberStyle(null),
+      ),
     );
   }
 }
