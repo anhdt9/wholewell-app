@@ -697,66 +697,94 @@ class _WaterCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
+    // Chữ lớn thì hai nút xuống hàng riêng, không ép tên và lượng.
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
 
-    // Hàng chính giống hệt nhau dù có dòng tham chiếu hay không; dòng tham chiếu là phần chân, thẳng lề với chữ "Nước
-    // uống", nên thẻ luôn cân (đặc tả water-reference).
+    // Gọn (chủ dự án 07/12/2026: thẻ chiếm quá nhiều chỗ của tab): tên, lượng đã uống và hai nút ghi nhanh cùng một
+    // hàng; dòng tham chiếu nhỏ bên dưới, thẳng lề chữ "Nước uống" (đặc tả water-reference). Hàng chính cao ít nhất
+    // bằng nút (48 dp) cả khi không có nút, nên biểu tượng ở cùng chỗ khi đổi ngày.
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Tên nhỏ, lượng nổi hơn: vừa cả máy hẹp 360 dp cạnh hai nút.
+        Text(
+          l10n.todayWaterTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+        AnimatedSwitcher(
+          duration: Durations.short4,
+          layoutBuilder: (current, previous) =>
+              Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, ?current]),
+          child: Text(
+            hasEntries ? l10n.todayWaterTotal(fmtWaterMl(totalMl)) : l10n.todayWaterNone,
+            key: ValueKey('${hasEntries}_${totalMl.round()}'),
+            maxLines: large ? null : 1,
+            overflow: large ? null : TextOverflow.ellipsis,
+            style: tabularNumberStyle(t.bodyLarge?.copyWith(color: hasEntries ? cs.onSurface : cs.onSurfaceVariant)),
+          ),
+        ),
+      ],
+    );
+    // Ghi nhanh: một chạm 50 ml (chạm nhiều lần thì cộng dồn), hoặc một lượng khác (đặc tả water-quick-add).
+    final buttons = <Widget>[
+      if (onQuickAdd case final quickAdd?) ...[
+        // Nút gọn (lề trong 12 dp) để tên và lượng còn chỗ trên máy 360 dp; vùng chạm vẫn 48 dp.
+        FilledButton.tonalIcon(
+          style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md)),
+          onPressed: quickAdd,
+          icon: const Icon(Symbols.add),
+          label: Text(
+            l10n.waterPresetMl(waterQuickMl.round()),
+            semanticsLabel: l10n.waterQuickAddSemantics(waterQuickMl.round()),
+          ),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm)),
+          onPressed: onOtherAmount,
+          child: Text(l10n.waterQuickOther),
+        ),
+      ],
+    ];
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListTile(
-          leading: TileAvatar(icon: Symbols.water_drop, color: cs.primary),
-          title: Text(l10n.todayWaterTitle),
-          subtitle: AnimatedSwitcher(
-            duration: Durations.short4,
-            layoutBuilder: (current, previous) =>
-                Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, ?current]),
-            child: Text(
-              hasEntries
-                  ? l10n.todayWaterTotal(fmtWaterMl(totalMl))
-                  : (isToday ? l10n.todayWaterNone : l10n.todayWaterNoneDay),
-              key: ValueKey('${hasEntries}_${totalMl.round()}'),
-              style: tabularNumberStyle(t.bodyMedium?.copyWith(color: hasEntries ? cs.onSurface : cs.onSurfaceVariant)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xs),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+            child: Row(
+              children: [
+                TileAvatar(icon: Symbols.water_drop, color: cs.primary),
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(child: texts),
+                if (!large)
+                  for (final b in buttons) ...[const SizedBox(width: AppSpacing.xs), b],
+              ],
             ),
           ),
-          // Không mũi tên (chủ dự án 07/12/2026): ghi nước bằng hai nút bên dưới; chạm thân thẻ vẫn mở Ghi nước đầy đủ.
         ),
+        if (large && buttons.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(tileAvatarTextInset, 0, AppSpacing.lg, AppSpacing.sm),
+            child: Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: buttons),
+          ),
         // Chỉ tham khảo: không thanh, không phần trăm, không so với lượng đã uống.
         if (referenceLiters case final l?)
           Padding(
-            padding: const EdgeInsets.fromLTRB(tileAvatarTextInset, 0, AppSpacing.lg, AppSpacing.md),
+            padding: const EdgeInsets.fromLTRB(tileAvatarTextInset, 0, AppSpacing.lg, AppSpacing.sm),
             child: Text(
               l10n.todayWaterReference(fmt(l)),
               style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             ),
           ),
-        // Ghi nhanh: một chạm 50 ml (chạm nhiều lần thì cộng dồn), hoặc một lượng khác (đặc tả water-quick-add). Hai nút
-        // chia đều bề ngang thẻ, cùng lề hai bên, làm chân thẻ cho cân (chủ dự án 07/12/2026).
-        if (onQuickAdd case final quickAdd?)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    onPressed: quickAdd,
-                    icon: const Icon(Symbols.add),
-                    label: Text(
-                      l10n.waterPresetMl(waterQuickMl.round()),
-                      semanticsLabel: l10n.waterQuickAddSemantics(waterQuickMl.round()),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: OutlinedButton(onPressed: onOtherAmount, child: Text(l10n.waterQuickOther)),
-                ),
-              ],
-            ),
-          ),
       ],
     );
 
-    // Ngày khác hôm nay: không chạm được; ghi nước qua nút Sửa (ui-fixes-batch-2, mục 2).
+    // Không mũi tên; hôm nay chạm thân thẻ vẫn mở Ghi nước đầy đủ. Ngày khác hôm nay: không chạm được, ghi nước qua nút
+    // Sửa (ui-fixes-batch-2, mục 2).
     return Card.outlined(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,

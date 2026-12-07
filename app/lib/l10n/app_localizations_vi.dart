@@ -2379,7 +2379,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todayWaterReference(String liters) {
-    return 'Tham chiếu tổng nước: $liters L/ngày, gồm cả nước trong thức ăn';
+    return 'Tham chiếu $liters L/ngày, tính cả thức ăn';
   }
 
   @override
@@ -2426,11 +2426,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todayWaterTotal(String ml) {
-    return 'Đã uống $ml ml';
+    return '$ml ml';
   }
 
   @override
-  String get todayWaterNone => 'Chưa ghi nước hôm nay';
+  String get todayWaterNone => 'Chưa ghi';
 
   @override
   String get todayEmptyTitle => 'Chưa có mục nào hôm nay';
@@ -2960,9 +2960,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayUlSeeDetail => 'Xem chi tiết';
-
-  @override
-  String get todayWaterNoneDay => 'Chưa ghi nước';
 
   @override
   String get todayNoFoodDay => 'Chưa ghi bữa ăn nào.';
