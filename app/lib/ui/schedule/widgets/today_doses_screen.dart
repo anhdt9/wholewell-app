@@ -68,7 +68,7 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
         actions: [
           IconButton(
             tooltip: l10n.timetableTitle,
-            icon: const Icon(Symbols.calendar_view_day),
+            icon: const Icon(Symbols.calendar_clock),
             onPressed: () => unawaited(context.pushOnce<void>(AppRoutes.timetable)),
           ),
         ],

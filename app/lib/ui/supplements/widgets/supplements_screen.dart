@@ -163,7 +163,7 @@ class _TodayPlanCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ListTile(
-            leading: const Icon(Symbols.calendar_view_day),
+            leading: const Icon(Symbols.calendar_clock),
             title: Text(planTitle),
             trailing: const Icon(Symbols.chevron_right),
             onTap: () => context.pushOnce<void>(AppRoutes.timetable),
