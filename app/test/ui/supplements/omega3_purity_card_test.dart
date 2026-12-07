@@ -1,5 +1,5 @@
-// Thẻ EPA + DHA trong lượng dầu ở Chi tiết sản phẩm (docs/specs/omega3-purity.md, phương án A): chỉ phần trăm và cách
-// tính, không đánh giá.
+// Dòng EPA + DHA trên lượng dầu ở Chi tiết sản phẩm (docs/specs/omega3-purity.md, phương án A, gọn một dòng
+// 07/12/2026): "EPA + DHA: 58% (870/1.500 mg)", dài thì cắt; không đánh giá, không "Cách tính".
 import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,26 +54,30 @@ void _expectNoVerdict() {
 }
 
 void main() {
-  testWidgets('đủ số liệu: phần trăm, lượng EPA + DHA trong lượng dầu, Cách tính; không đánh giá', (tester) async {
+  /// Dòng duy nhất của phần độ tinh khiết: một dòng chữ, dài thì cắt "…".
+  void expectOneLine(WidgetTester tester, String text) {
+    final widget = tester.widget<Text>(find.text(text));
+    expect((widget.maxLines, widget.overflow), (1, TextOverflow.ellipsis), reason: text);
+  }
+
+  testWidgets('đủ số liệu: một dòng "EPA + DHA: 50% (600/1.200 mg)", không Cách tính, không đánh giá', (tester) async {
     await _open(tester, [
       _line('EPA', 360, 'mg'),
       _line('DHA', 240, 'mg'),
       _line('Fish Oil', 1000, 'mg'),
       _line('Total Fat', 1.2, 'g'),
     ]);
-    expect(find.text('EPA + DHA trong lượng dầu'), findsOneWidget);
-    expect(find.text('50%'), findsOneWidget);
-    expect(find.text('600 mg trong 1.200 mg'), findsOneWidget);
-    expect(find.textContaining('Chỉ có'), findsNothing);
+    expect(find.text('EPA + DHA: 50% (600/1.200 mg)'), findsOneWidget);
+    expectOneLine(tester, 'EPA + DHA: 50% (600/1.200 mg)');
+    expect(find.bySemanticsLabel('EPA + DHA chiếm 50% lượng dầu trên nhãn, 600 trên 1.200 mg'), findsOneWidget);
+    expect(find.text('Cách tính'), findsNothing);
+    expect(find.text('EPA + DHA trong lượng dầu'), findsNothing, reason: 'không còn thẻ nhiều dòng');
     _expectNoVerdict();
-
-    await tester.tap(find.text('Cách tính'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('chia cho số lớn hơn giữa Dầu cá và Tổng chất béo'), findsOneWidget);
-    expect(find.textContaining('không phải chuẩn của cơ quan nào'), findsOneWidget);
   });
 
-  testWidgets('nhãn thật: dòng chỉ có số trên nhãn, tên hóa học đầy đủ, vẫn tính được (58%)', (tester) async {
+  testWidgets('nhãn thật: dòng chỉ có số trên nhãn, tên hóa học đầy đủ: "EPA + DHA: 58% (870/1.500 mg)"', (
+    tester,
+  ) async {
     ProductIngredient fromLabel(String name, double amount, String unit) => ProductIngredient(
       id: ++_id,
       productId: 4,
@@ -97,38 +101,41 @@ void main() {
       fromLabel('Other Omega-3 Fatty Acids', 82, 'mg'),
       fromLabel('Total Omega-3 Fatty Acids', 952, 'mg'),
     ]);
-    expect(find.text('58%'), findsOneWidget);
-    expect(find.text('870 mg trong 1.500 mg'), findsOneWidget);
-    expect(find.text('Chưa đủ số liệu trên nhãn để tính'), findsNothing);
+    expect(find.text('EPA + DHA: 58% (870/1.500 mg)'), findsOneWidget);
   });
 
-  testWidgets('chỉ có EPA và thiếu dòng dầu: chưa đủ số liệu, nói thiếu gì', (tester) async {
+  testWidgets('chỉ có EPA và thiếu dòng dầu: "EPA: chưa đủ số liệu trên nhãn"', (tester) async {
     await _open(tester, [_line('EPA', 360, 'mg')]);
-    expect(find.text('Chưa đủ số liệu trên nhãn để tính'), findsOneWidget);
-    expect(find.text('Thiếu dòng Dầu cá hoặc Tổng chất béo'), findsOneWidget);
-    expect(find.text('Chỉ có EPA trên nhãn'), findsOneWidget);
+    expect(find.text('EPA: chưa đủ số liệu trên nhãn'), findsOneWidget);
+    expectOneLine(tester, 'EPA: chưa đủ số liệu trên nhãn');
     expect(find.textContaining('%'), findsNothing);
     _expectNoVerdict();
   });
 
-  testWidgets('EPA + DHA lớn hơn lượng dầu: số trên nhãn chưa khớp', (tester) async {
+  testWidgets('chỉ có DHA: đầu dòng ghi DHA', (tester) async {
+    await _open(tester, [_line('DHA', 500, 'mg'), _line('Fish Oil', 1000, 'mg')]);
+    expect(find.text('DHA: 50% (500/1.000 mg)'), findsOneWidget);
+  });
+
+  testWidgets('EPA + DHA lớn hơn lượng dầu: "EPA + DHA: số trên nhãn chưa khớp"', (tester) async {
     await _open(tester, [_line('EPA', 900, 'mg'), _line('DHA', 600, 'mg'), _line('Dầu cá', 1000, 'mg')]);
-    expect(find.text('Số trên nhãn chưa khớp, kiểm lại thành phần'), findsOneWidget);
+    expect(find.text('EPA + DHA: số trên nhãn chưa khớp'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
   });
 
-  testWidgets('sản phẩm không có dòng EPA hay DHA thì không có thẻ', (tester) async {
+  testWidgets('sản phẩm không có dòng EPA hay DHA thì không có dòng này', (tester) async {
     await _open(tester, [_line('Kẽm', 15, 'mg', nutrientId: 'zinc'), _line('Fish Oil', 1000, 'mg')]);
-    expect(find.text('EPA + DHA trong lượng dầu'), findsNothing);
+    expect(find.textContaining('EPA'), findsNothing);
+    expect(find.textContaining('DHA'), findsNothing);
   });
 
-  testWidgets('chữ 200% ở 360 dp không tràn', (tester) async {
+  testWidgets('chữ 200% ở 360 dp: vẫn một dòng, dài thì cắt, không tràn', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await _open(tester, [_line('EPA', 360, 'mg'), _line('DHA', 240, 'mg'), _line('Fish Oil', 1000, 'mg')]);
     usePhoneViewport(tester, size: const Size(360, 2400));
     await tester.pumpAndSettle();
-    expect(find.text('60%'), findsOneWidget);
+    expectOneLine(tester, 'EPA + DHA: 60% (600/1.000 mg)');
     expect(tester.takeException(), isNull);
   });
 }

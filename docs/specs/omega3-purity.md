@@ -32,7 +32,7 @@ Với sản phẩm dầu cá, cho xem **EPA + DHA chiếm bao nhiêu phần tră
 - **Mẫu số:** số **lớn hơn** giữa Dầu cá và Tổng chất béo (mg mỗi khẩu phần); chỉ có một trong hai thì dùng nó.
 - **Kết quả:** `ratio = tử số / mẫu số`, hiện làm tròn số nguyên (%).
 - **Không tính được** khi: thiếu EPA và DHA; thiếu cả Dầu cá lẫn Tổng chất béo; mẫu số bằng 0; đơn vị lạ. Khi tử số lớn hơn mẫu số (số nhãn không khớp): không hiện phần trăm, hiện "Số trên nhãn chưa khớp, kiểm lại thành phần".
-- **Hiện ở:** Chi tiết sản phẩm, mục Thành phần, chỉ với sản phẩm có dòng EPA hoặc DHA. Không đổi màn Xác nhận thành phần.
+- **Hiện ở:** Chi tiết sản phẩm, ngay dưới mục Thành phần, chỉ với sản phẩm có dòng EPA hoặc DHA: **một dòng** "EPA + DHA: 58% (870/1.500 mg)", dài thì cắt "…" (chủ dự án gọn lại 07/12/2026, bỏ thẻ nhiều dòng và nút "Cách tính"). Không đổi màn Xác nhận thành phần.
 - **Lỗi và biên:** nhãn ghi theo "mỗi 2 viên" mà khẩu phần app là 1 viên: các dòng đã quy về mỗi khẩu phần của app nên tỷ lệ không đổi; số có dấu "<" hoặc "~" trên nhãn: bỏ dấu, ghi "ước tính" như các dòng khác.
 
 ## Tiêu chí đạt

@@ -1234,41 +1234,24 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productArchiveTitle => 'Lưu trữ sản phẩm?';
 
   @override
-  String get omega3PurityTitle => 'EPA + DHA trong lượng dầu';
-
-  @override
-  String omega3PurityPercent(int percent) {
-    return '$percent%';
+  String omega3PurityLine(String name, int percent, String epaDha, String oil) {
+    return '$name: $percent% ($epaDha/$oil mg)';
   }
 
   @override
-  String omega3PurityDetail(String epaDha, String oil) {
-    return '$epaDha mg trong $oil mg';
+  String omega3PurityLineSemantics(String name, int percent, String epaDha, String oil) {
+    return '$name chiếm $percent% lượng dầu trên nhãn, $epaDha trên $oil mg';
   }
 
   @override
-  String omega3PurityOnly(String name) {
-    return 'Chỉ có $name trên nhãn';
+  String omega3PurityLineNoData(String name) {
+    return '$name: chưa đủ số liệu trên nhãn';
   }
 
   @override
-  String get omega3PurityHow => 'Cách tính';
-
-  @override
-  String get omega3PurityHowBody =>
-      'EPA + DHA chia cho số lớn hơn giữa Dầu cá và Tổng chất béo trên nhãn. Đây là cách tính của app để so các nhãn, không phải chuẩn của cơ quan nào.';
-
-  @override
-  String get omega3PurityNoData => 'Chưa đủ số liệu trên nhãn để tính';
-
-  @override
-  String get omega3PurityNoOil => 'Thiếu dòng Dầu cá hoặc Tổng chất béo';
-
-  @override
-  String get omega3PurityUnknownUnit => 'Lượng EPA hoặc DHA chưa đổi được ra mg';
-
-  @override
-  String get omega3PurityMismatch => 'Số trên nhãn chưa khớp, kiểm lại thành phần';
+  String omega3PurityLineMismatch(String name) {
+    return '$name: số trên nhãn chưa khớp';
+  }
 
   @override
   String get productManage => 'Quản lý';

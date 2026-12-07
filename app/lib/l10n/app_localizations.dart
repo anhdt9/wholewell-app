@@ -2311,65 +2311,29 @@ abstract class AppLocalizations {
   /// **'Lưu trữ sản phẩm?'**
   String get productArchiveTitle;
 
-  /// Chi tiết sản phẩm dầu cá: tiêu đề thẻ phần trăm EPA + DHA trên tổng lượng dầu (chỉ tính, không đánh giá).
+  /// Chi tiết sản phẩm dầu cá: một dòng phần trăm EPA + DHA trên lượng dầu của nhãn (chỉ tính, không đánh giá). name: EPA + DHA, EPA hoặc DHA.
   ///
   /// In vi, this message translates to:
-  /// **'EPA + DHA trong lượng dầu'**
-  String get omega3PurityTitle;
+  /// **'{name}: {percent}% ({epaDha}/{oil} mg)'**
+  String omega3PurityLine(String name, int percent, String epaDha, String oil);
 
-  /// Chi tiết sản phẩm dầu cá: phần trăm EPA + DHA trên lượng dầu.
+  /// Chi tiết sản phẩm dầu cá: tên đọc của dòng phần trăm.
   ///
   /// In vi, this message translates to:
-  /// **'{percent}%'**
-  String omega3PurityPercent(int percent);
+  /// **'{name} chiếm {percent}% lượng dầu trên nhãn, {epaDha} trên {oil} mg'**
+  String omega3PurityLineSemantics(String name, int percent, String epaDha, String oil);
 
-  /// Chi tiết sản phẩm dầu cá: lượng EPA + DHA và lượng dầu dùng làm mẫu số (mg mỗi khẩu phần).
+  /// Chi tiết sản phẩm dầu cá: thiếu dòng dầu hay đơn vị lạ, không tính được.
   ///
   /// In vi, this message translates to:
-  /// **'{epaDha} mg trong {oil} mg'**
-  String omega3PurityDetail(String epaDha, String oil);
-
-  /// Chi tiết sản phẩm dầu cá: nhãn chỉ ghi EPA hoặc chỉ ghi DHA.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chỉ có {name} trên nhãn'**
-  String omega3PurityOnly(String name);
-
-  /// Chi tiết sản phẩm dầu cá: nút mở giải thích cách tính.
-  ///
-  /// In vi, this message translates to:
-  /// **'Cách tính'**
-  String get omega3PurityHow;
-
-  /// Chi tiết sản phẩm dầu cá: giải thích cách tính.
-  ///
-  /// In vi, this message translates to:
-  /// **'EPA + DHA chia cho số lớn hơn giữa Dầu cá và Tổng chất béo trên nhãn. Đây là cách tính của app để so các nhãn, không phải chuẩn của cơ quan nào.'**
-  String get omega3PurityHowBody;
-
-  /// Chi tiết sản phẩm dầu cá: thiếu số để tính phần trăm.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa đủ số liệu trên nhãn để tính'**
-  String get omega3PurityNoData;
-
-  /// Chi tiết sản phẩm dầu cá: thiếu dòng làm mẫu số.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thiếu dòng Dầu cá hoặc Tổng chất béo'**
-  String get omega3PurityNoOil;
-
-  /// Chi tiết sản phẩm dầu cá: dòng EPA hoặc DHA không có lượng hay đơn vị lạ.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lượng EPA hoặc DHA chưa đổi được ra mg'**
-  String get omega3PurityUnknownUnit;
+  /// **'{name}: chưa đủ số liệu trên nhãn'**
+  String omega3PurityLineNoData(String name);
 
   /// Chi tiết sản phẩm dầu cá: EPA + DHA lớn hơn lượng dầu.
   ///
   /// In vi, this message translates to:
-  /// **'Số trên nhãn chưa khớp, kiểm lại thành phần'**
-  String get omega3PurityMismatch;
+  /// **'{name}: số trên nhãn chưa khớp'**
+  String omega3PurityLineMismatch(String name);
 
   /// Sản phẩm: tiêu đề nhóm cuối trang.
   ///
