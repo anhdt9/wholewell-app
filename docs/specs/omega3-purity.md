@@ -53,6 +53,4 @@ Với sản phẩm dầu cá, cho xem **EPA + DHA chiếm bao nhiêu phần tră
 
 ## Câu hỏi còn mở
 
-**Chủ dự án quyết, vì chạm quy tắc nguồn và "không gợi ý nhãn hàng":** hướng dẫn gửi kèm có thêm phần **đánh giá** (từ 0,5 trở lên là "dầu cá cô đặc, nên chọn"; dưới 0,5 là "dầu cá thô, nên cân nhắc"). Mình **chưa đưa phần này vào**, vì nguồn là ý kiến cá nhân (AGENTS.md loại ý kiến, video) và nhãn "nên chọn" là gợi ý chọn nhãn hàng.
-- **A (mặc định của bản nháp này):** chỉ hiện phần trăm, không đánh giá.
-- **B:** thêm nhãn đánh giá theo mốc 50%. Cần chủ dự án **chủ động quyết định đổi quy tắc nguồn** (ghi rõ nguồn là hướng dẫn cá nhân, không phải chuẩn) và ghi quyết định vào AGENTS.md; câu chữ nên là dữ kiện ("dưới 50%: lượng dầu phụ nhiều hơn EPA + DHA") chứ không "nên chọn".
+Không còn. Đã chốt (chủ dự án chọn phương án A, 07/12/2026): chỉ hiện phần trăm, không có nhãn đánh giá, không mốc 50%. Hướng dẫn kèm phần đánh giá (từ 0,5 là "nên chọn") **không đưa vào** vì nguồn là ý kiến cá nhân và nhãn "nên chọn" là gợi ý nhãn hàng, trái AGENTS.md. Muốn thêm sau này thì chủ dự án phải chủ động đổi quy tắc nguồn và ghi vào AGENTS.md.
