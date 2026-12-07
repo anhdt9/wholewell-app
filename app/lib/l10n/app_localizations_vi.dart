@@ -3890,12 +3890,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayGroupFormUnknown => 'Dạng chưa rõ';
 
   @override
-  String todayOthersShow(int count) {
-    return 'Hiện thêm $count chất';
+  String todayOthersTitle(int count) {
+    return 'Các chất khác ($count)';
   }
-
-  @override
-  String get todayOthersHide => 'Thu gọn';
 
   @override
   String get todayEpaDhaName => 'EPA + DHA';

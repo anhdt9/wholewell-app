@@ -6661,17 +6661,11 @@ abstract class AppLocalizations {
   /// **'Dạng chưa rõ'**
   String get todayGroupFormUnknown;
 
-  /// Hôm nay: nút mở các vi chất ngoài nhóm.
+  /// Hôm nay: dòng gập mở các vi chất ngoài nhóm, cùng kiểu "Thành phần mỗi khẩu phần" ở Chi tiết sản phẩm (chủ dự án yêu cầu 07/12/2026).
   ///
   /// In vi, this message translates to:
-  /// **'Hiện thêm {count} chất'**
-  String todayOthersShow(int count);
-
-  /// Hôm nay: nút gập các vi chất ngoài nhóm.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thu gọn'**
-  String get todayOthersHide;
+  /// **'Các chất khác ({count})'**
+  String todayOthersTitle(int count);
 
   /// Hôm nay: tên dòng EPA và DHA trong nhóm Omega-3.
   ///

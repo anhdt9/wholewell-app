@@ -1,5 +1,5 @@
 /// Danh sách vi chất theo nhóm ở Hôm nay (đặc tả nutrient-groups): các nhóm hay dùng gập mở, rồi các chất còn lại
-/// gập sau nút "Hiện thêm {n} chất".
+/// trong dòng gập mở "Các chất khác ({n})".
 library;
 
 import 'package:health_engine/health_engine.dart';
@@ -118,7 +118,7 @@ class NutrientRow extends StatelessWidget {
 }
 
 /// Các nhóm của [view] rồi các chất còn lại. Trạng thái mở của nhóm và phần chất còn lại do màn giữ (chỉ nhớ khi còn
-/// ở màn); khi lọc, các chất còn lại khớp lọc hiện luôn, không có nút gập.
+/// ở màn); khi lọc, các chất còn lại khớp lọc hiện luôn, không có dòng gập.
 class NutrientGroupList extends StatelessWidget {
   const NutrientGroupList({
     super.key,
@@ -128,7 +128,7 @@ class NutrientGroupList extends StatelessWidget {
     required this.openGroups,
     required this.othersOpen,
     required this.onToggleGroup,
-    required this.onToggleOthers,
+    required this.onOthersExpansionChanged,
     required this.onOpenNutrient,
   });
 
@@ -136,9 +136,11 @@ class NutrientGroupList extends StatelessWidget {
   final ReferencePack pack;
   final NutrientListFilter filter;
   final Set<String> openGroups;
+
+  /// Dòng "Các chất khác" đang mở (mở sẵn khi dựng lại, vd. sau khi đổi lọc rồi về Tất cả).
   final bool othersOpen;
   final ValueChanged<String> onToggleGroup;
-  final VoidCallback onToggleOthers;
+  final ValueChanged<bool> onOthersExpansionChanged;
   final ValueChanged<String> onOpenNutrient;
 
   @override
@@ -190,24 +192,21 @@ class NutrientGroupList extends StatelessWidget {
 
     final others = view.others;
     if (others.isNotEmpty) {
-      final collapsible = filter == NutrientListFilter.all;
-      if (!collapsible || othersOpen) {
-        if (view.groups.isNotEmpty) children.add(const Divider(indent: AppSpacing.lg, endIndent: AppSpacing.lg));
-        children.addAll([for (final e in others) row(e)]);
-      }
-      if (collapsible) {
+      if (filter == NutrientListFilter.all) {
+        // Gập, mở như "Thành phần mỗi khẩu phần" ở Chi tiết sản phẩm: chạm cả dòng, không viền (chủ dự án yêu cầu
+        // 07/12/2026).
         children.add(
-          Gutter(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: onToggleOthers,
-                icon: Icon(othersOpen ? Symbols.expand_less : Symbols.expand_more),
-                label: Text(othersOpen ? l10n.todayOthersHide : l10n.todayOthersShow(others.length)),
-              ),
-            ),
+          ExpansionTile(
+            title: Text(l10n.todayOthersTitle(others.length)),
+            initiallyExpanded: othersOpen,
+            onExpansionChanged: onOthersExpansionChanged,
+            shape: const Border(),
+            collapsedShape: const Border(),
+            children: [for (final e in others) row(e)],
           ),
         );
+      } else {
+        children.addAll([for (final e in others) row(e)]);
       }
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);

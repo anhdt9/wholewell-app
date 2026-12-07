@@ -335,7 +335,8 @@ class _TodayScreenState extends State<TodayScreen> {
               openGroups: _openGroups,
               othersOpen: _othersOpen,
               onToggleGroup: _toggleGroup,
-              onToggleOthers: () => setState(() => _othersOpen = !_othersOpen),
+              // Dòng gập tự giữ trạng thái khi đang hiện; chỉ nhớ để mở sẵn khi dựng lại.
+              onOthersExpansionChanged: (open) => _othersOpen = open,
               onOpenNutrient: (id) => context.pushOnce<void>(AppRoutes.nutrient(id)),
             );
           },

@@ -154,7 +154,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Sắt ở phần chất ngoài nhóm, gập mặc định (đặc tả nutrient-groups).
-    final more = find.textContaining('Hiện thêm');
+    final more = find.textContaining('Các chất khác');
     await tester.dragUntilVisible(more, find.byType(ListView).first, const Offset(0, -300));
     await tester.ensureVisible(more);
     await tester.pumpAndSettle();

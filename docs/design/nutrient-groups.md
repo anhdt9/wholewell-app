@@ -10,7 +10,7 @@ flowchart LR
   H[Hôm nay] --> DM[Thẻ Đường và muối]
   H --> N[Vitamin và khoáng chất: 7 nhóm]
   N -- chạm nhóm --> M[Mở nhóm: từng dạng hoặc từng chất]
-  N -- Hiện thêm N chất --> K[Các chất khác]
+  N -- Các chất khác (N) --> K[Các chất khác]
   M -- chạm một chất --> D[Chi tiết chất]
   K -- chạm một chất --> D
   DM -- chạm --> D
@@ -52,15 +52,15 @@ Vitamin và khoáng chất
 │ Omega-3                          ⌄│
 │ Đủ 0/1 · Thiếu 1 · EPA + DHA 600 mg│
 └──────────────────────────────────┘
-        [ Hiện thêm 9 chất ⌄ ]       ← mở phần chất khác
+│ Các chất khác (11)               ⌄│  ← dòng gập mở như "Thành phần mỗi khẩu phần"
 ```
 
 - **Dòng nhóm** là dòng chất hiện nay (tên, lượng/mức, thanh, cờ vượt giới hạn) cộng mũi tên mở/đóng ở cuối; chạm cả dòng để mở hoặc đóng. Chạm **tên chất** (nhóm một chất) mở Chi tiết chất qua một dòng "Xem chi tiết" ở cuối phần mở, để vùng chạm của dòng nhóm dành cho mở/đóng.
 - **Hàng nguồn** (tầng con) thụt vào, chữ nhỏ hơn: "Từ thực phẩm" rồi **mỗi sản phẩm một hàng** (khi làm 07/12/2026: app không lưu dạng của magie, nên hai dạng magie là hai hàng theo tên sản phẩm), lượng bên phải; dạng có tên trong gói (canxi, sắt) hoặc "Dạng chưa rõ" ở dòng phụ, một dòng, cắt "…". Chỉ một nguồn thì dòng nhóm không mở, chạm sang Chi tiết chất như trước (mũi tên sang phải).
 - **Vitamin tổng hợp** mở ra từng chất, nhóm B trước: B1, B2, B3, B5, B6, B7, B9, B12, choline, rồi A, retinol, E, K. Mỗi chất một dòng như dòng chất hiện nay, chạm mở Chi tiết chất.
 - **Omega-3** mở ra: ALA (có thanh) và dòng "EPA + DHA {lượng} · chưa có mức tham chiếu" (không thanh).
-- **Chất khác:** nút "Hiện thêm {n} chất" (đóng: mũi tên xuống), mở thì thành danh sách phẳng như hiện nay và nút "Thu gọn" ở cuối.
-- Mặc định tất cả nhóm đóng. Khi bật bộ lọc (Thiếu, Vượt…) thì nhóm nhiều chất có chất khớp tự mở, chỉ hiện các chất khớp; nhóm một chất giữ đóng; chất khác khớp lọc hiện luôn, không có nút "Hiện thêm".
+- **Chất khác:** dòng gập mở "Các chất khác ({n})" cùng kiểu "Thành phần mỗi khẩu phần ({n})" ở Chi tiết sản phẩm (không viền, mũi tên ở đuôi, chạm cả dòng để mở hay đóng; chủ dự án yêu cầu 07/12/2026, thay nút "Hiện thêm {n} chất" và "Thu gọn"). Mở thì là danh sách phẳng như hiện nay.
+- Mặc định tất cả nhóm đóng. Khi bật bộ lọc (Thiếu, Vượt…) thì nhóm nhiều chất có chất khớp tự mở, chỉ hiện các chất khớp; nhóm một chất giữ đóng; chất khác khớp lọc hiện luôn, không có dòng gập.
 
 ### Thẻ Đường và muối
 
@@ -95,7 +95,7 @@ Vitamin và khoáng chất
 | Hàng sản phẩm | {tên sản phẩm}; dòng phụ: tên dạng trong gói, hoặc "Dạng chưa rõ" |
 | Dạng chưa rõ | Dạng chưa rõ |
 | EPA, DHA | EPA + DHA · chưa có mức tham chiếu |
-| Nút mở chất khác | Hiện thêm {n} chất · Thu gọn |
+| Dòng gập chất khác | Các chất khác ({n}) |
 | Thẻ | Đường và muối · Đường bổ sung · Muối (natri) |
 | Natri vượt | Vượt giới hạn {x} mg |
 | Natri dưới mức khuyến nghị | Dưới mức khuyến nghị {y} mg (thận trọng: Dưới mức tham chiếu {y} mg) |

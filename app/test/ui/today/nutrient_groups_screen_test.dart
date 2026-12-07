@@ -140,9 +140,8 @@ void main() {
     await expectA11yGuidelines(tester);
   });
 
-  testWidgets('chất khác gập mặc định: Hiện thêm n chất, Thu gọn; khi lọc thì chất khớp hiện luôn, không có nút', (
-    tester,
-  ) async {
+  testWidgets('chất khác gập mặc định trong dòng "Các chất khác (n)" như Thành phần mỗi khẩu phần; khi lọc thì chất '
+      'khớp hiện luôn, không có dòng gập', (tester) async {
     usePhoneViewport(tester, size: const Size(360, 3000));
     final state = await _state();
     await state.recordDose('Sắt', [_supp('iron', 18)]);
@@ -150,15 +149,18 @@ void main() {
 
     final others = testTodayViewModel(state).nutrientGroupsView(NutrientListFilter.all).others.length;
     expect(find.text('Sắt'), findsNothing);
-    await _tapVisible(tester, find.text('Hiện thêm $others chất'));
+    final tile = find.widgetWithText(ExpansionTile, 'Các chất khác ($others)');
+    expect(tile, findsOneWidget);
+    expect(tester.widget<ExpansionTile>(tile).shape, const Border(), reason: 'không viền, như Thành phần');
+    await _tapVisible(tester, find.text('Các chất khác ($others)'));
     expect(find.text('Sắt'), findsOneWidget);
-    expect(find.text('Thu gọn'), findsOneWidget);
-    await _tapVisible(tester, find.text('Thu gọn'));
+    expect(find.text('Thu gọn'), findsNothing);
+    await _tapVisible(tester, find.text('Các chất khác ($others)'));
     expect(find.text('Sắt'), findsNothing);
 
     await _tapVisible(tester, find.widgetWithText(FilterChip, 'Có bổ sung'));
     expect(find.text('Sắt'), findsOneWidget);
-    expect(find.textContaining('Hiện thêm'), findsNothing);
+    expect(find.textContaining('Các chất khác'), findsNothing);
     expect(find.text('Magie'), findsNothing, reason: 'nhóm không có chất khớp thì ẩn');
   });
 
@@ -198,7 +200,7 @@ void main() {
     expect(find.descendant(of: banner, matching: find.text('Natri')), findsOneWidget);
     expect(find.descendant(of: banner, matching: find.textContaining('Giới hạn 2300 mg')), findsOneWidget);
     // Không lọc thì natri không lặp trong danh sách vi chất.
-    await _tapVisible(tester, find.textContaining('Hiện thêm'));
+    await _tapVisible(tester, find.textContaining('Các chất khác'));
     expect(_semantics(r'Natri \(ước tính\), '), findsNothing);
     await _tapVisible(tester, find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn'));
     expect(_semantics(r'Natri \(ước tính\), 2500/1500 mg · 167%'), findsOneWidget);
@@ -218,7 +220,7 @@ void main() {
     for (final name in ['Magie', 'Vitamin tổng hợp', 'Omega-3']) {
       await _tapVisible(tester, find.text(name));
     }
-    await _tapVisible(tester, find.textContaining('Hiện thêm'));
+    await _tapVisible(tester, find.textContaining('Các chất khác'));
     expect(tester.takeException(), isNull);
     expect(find.text('EPA + DHA'), findsOneWidget);
     await expectA11yGuidelines(tester);

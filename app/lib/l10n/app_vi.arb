@@ -5798,18 +5798,14 @@
   "@todayGroupFormUnknown": {
     "description": "Hôm nay: dòng phụ của hàng sản phẩm khi nhãn không rõ dạng (giới hạn tính thận trọng nhất)."
   },
-  "todayOthersShow": "Hiện thêm {count} chất",
-  "@todayOthersShow": {
-    "description": "Hôm nay: nút mở các vi chất ngoài nhóm.",
+  "todayOthersTitle": "Các chất khác ({count})",
+  "@todayOthersTitle": {
+    "description": "Hôm nay: dòng gập mở các vi chất ngoài nhóm, cùng kiểu \"Thành phần mỗi khẩu phần\" ở Chi tiết sản phẩm (chủ dự án yêu cầu 07/12/2026).",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
-  },
-  "todayOthersHide": "Thu gọn",
-  "@todayOthersHide": {
-    "description": "Hôm nay: nút gập các vi chất ngoài nhóm."
   },
   "todayEpaDhaName": "EPA + DHA",
   "@todayEpaDhaName": {
