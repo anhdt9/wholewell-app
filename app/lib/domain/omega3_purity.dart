@@ -79,10 +79,15 @@ final _dha = RegExp(r'(^|[^a-z])dha([^a-z]|$)|docosahexaenoic');
 final _fishOil = RegExp(r'fish oil|dau ca');
 final _totalFat = RegExp(r'total fat|tong chat beo|chat beo tong|^chat beo$|^fat$');
 
-/// Lượng mg mỗi khẩu phần của [line]; null khi không có lượng hay đơn vị lạ.
+/// Lượng mg của [line] theo số trên nhãn; null khi không có lượng hay đơn vị lạ.
+///
+/// Dòng tên tự do (EPA, DHA, dầu cá…) chỉ lưu số **đúng như trên nhãn** (`labelAmount`, `labelUnit`), còn
+/// `amountPerServing` để trống (chỉ chất có trong gói mới quy đổi). Mọi dòng cùng lấy theo khẩu phần trên nhãn nên tỷ lệ
+/// không đổi; dữ liệu thiếu số nhãn thì mới dùng `amountPerServing`.
 double? _mg(ProductIngredient line) {
-  final amount = line.amountPerServing;
-  final unit = _fold(line.unit ?? '');
+  final fromLabel = line.labelAmount != null && line.labelUnit != null;
+  final amount = fromLabel ? line.labelAmount : line.amountPerServing;
+  final unit = _fold((fromLabel ? line.labelUnit : line.unit) ?? '');
   if (amount == null || !amount.isFinite || amount < 0) return null;
   return switch (unit) {
     'mg' => amount,

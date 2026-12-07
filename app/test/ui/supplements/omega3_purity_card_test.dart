@@ -73,6 +73,35 @@ void main() {
     expect(find.textContaining('không phải chuẩn của cơ quan nào'), findsOneWidget);
   });
 
+  testWidgets('nhãn thật: dòng chỉ có số trên nhãn, tên hóa học đầy đủ, vẫn tính được (58%)', (tester) async {
+    ProductIngredient fromLabel(String name, double amount, String unit) => ProductIngredient(
+      id: ++_id,
+      productId: 4,
+      nutrientId: null,
+      freeName: name,
+      form: 'unknown',
+      amountPerServing: null,
+      unit: null,
+      labelAmount: amount,
+      labelUnit: unit,
+      isCompound: false,
+      origin: IngredientOrigin.barcode,
+      confirmed: true,
+    );
+    await _open(tester, [
+      fromLabel('Total Fat', 1.5, 'g'),
+      fromLabel('Polysaturated Fat', 1.5, 'g'),
+      fromLabel('Fish Oil', 1360, 'mg'),
+      fromLabel('Eicosapentaenoic Acid', 625, 'mg'),
+      fromLabel('Docosahexaenoic Acid', 245, 'mg'),
+      fromLabel('Other Omega-3 Fatty Acids', 82, 'mg'),
+      fromLabel('Total Omega-3 Fatty Acids', 952, 'mg'),
+    ]);
+    expect(find.text('58%'), findsOneWidget);
+    expect(find.text('870 mg trong 1.500 mg'), findsOneWidget);
+    expect(find.text('Chưa đủ số liệu trên nhãn để tính'), findsNothing);
+  });
+
   testWidgets('chỉ có EPA và thiếu dòng dầu: chưa đủ số liệu, nói thiếu gì', (tester) async {
     await _open(tester, [_line('EPA', 360, 'mg')]);
     expect(find.text('Chưa đủ số liệu trên nhãn để tính'), findsOneWidget);

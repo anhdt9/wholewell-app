@@ -27,7 +27,8 @@ Với sản phẩm dầu cá, cho xem **EPA + DHA chiếm bao nhiêu phần tră
 
 - **Hàm thuần** `omega3Purity(List<ProductIngredient> lines, ...)` trong `app/lib/domain/` trả `Omega3Purity { epaDhaMg, oilMg, ratio, oilSource }` hoặc lý do không tính được.
 - **Nhận dòng theo tên** (không phân biệt hoa thường, bỏ dấu): EPA ("epa", "eicosapentaenoic"), DHA ("dha", "docosahexaenoic"), dầu cá ("fish oil", "dầu cá"), tổng chất béo ("total fat", "tổng chất béo", "chất béo tổng"). Dòng tên tự do là dòng có `freeName`.
-- **Tử số:** tổng EPA và DHA mỗi khẩu phần, đổi về mg (g × 1.000; µg ÷ 1.000). Chỉ có EPA hay chỉ có DHA thì tính phần có và ghi chú "chỉ có {EPA/DHA} trên nhãn".
+- **Số dùng để tính:** số **đúng như trên nhãn** (`labelAmount`, `labelUnit`) của từng dòng, vì dòng tên tự do không có lượng quy đổi mỗi khẩu phần (`amountPerServing` trống); mọi dòng cùng một khẩu phần trên nhãn nên tỷ lệ không đổi. Thiếu số nhãn thì mới dùng `amountPerServing`. (Sửa 07/12/2026 sau khi chủ dự án thử nhãn thật trên S24: bản đầu chỉ đọc `amountPerServing` nên báo "chưa đổi được ra mg".)
+- **Tử số:** tổng EPA và DHA, đổi về mg (g × 1.000; µg ÷ 1.000). Tên hóa học đầy đủ (Eicosapentaenoic Acid, Docosahexaenoic Acid) nhận như EPA, DHA. Chỉ có EPA hay chỉ có DHA thì tính phần có và ghi chú "chỉ có {EPA/DHA} trên nhãn".
 - **Mẫu số:** số **lớn hơn** giữa Dầu cá và Tổng chất béo (mg mỗi khẩu phần); chỉ có một trong hai thì dùng nó.
 - **Kết quả:** `ratio = tử số / mẫu số`, hiện làm tròn số nguyên (%).
 - **Không tính được** khi: thiếu EPA và DHA; thiếu cả Dầu cá lẫn Tổng chất béo; mẫu số bằng 0; đơn vị lạ. Khi tử số lớn hơn mẫu số (số nhãn không khớp): không hiện phần trăm, hiện "Số trên nhãn chưa khớp, kiểm lại thành phần".
@@ -37,6 +38,7 @@ Với sản phẩm dầu cá, cho xem **EPA + DHA chiếm bao nhiêu phần tră
 ## Tiêu chí đạt
 
 - [ ] Sản phẩm có EPA 360 mg, DHA 240 mg, Fish Oil 1.000 mg, Total Fat 1.200 mg: hiện 50% (600 trong 1.200: mẫu số là số lớn hơn).
+- [ ] Nhãn thật (Total Fat 1,5 g, Fish Oil 1.360 mg, Eicosapentaenoic Acid 625 mg, Docosahexaenoic Acid 245 mg, các dòng omega-3 khác bỏ qua), dòng chỉ có số trên nhãn: hiện 58% (870 mg trong 1.500 mg).
 - [ ] Đơn vị g và mg lẫn lộn (EPA 0,36 g, Fish Oil 1.000 mg) vẫn ra đúng.
 - [ ] Chỉ có Fish Oil hoặc chỉ có Total Fat: dùng cái có; thiếu cả hai: không hiện phần trăm, ghi "chưa đủ số liệu trên nhãn".
 - [ ] Tử số lớn hơn mẫu số: ghi "Số trên nhãn chưa khớp".

@@ -23,7 +23,37 @@ ProductIngredient _line(String name, double? amount, String? unit, {String? nutr
 
 Omega3Purity _ok(List<ProductIngredient> lines) => omega3Purity(lines)! as Omega3Purity;
 
+/// Dòng tên tự do như khi nhập từ nhãn (DSLD, chụp nhãn): chỉ có số trên nhãn, không có lượng quy đổi mỗi khẩu phần.
+ProductIngredient _labelLine(String name, double amount, String labelUnit) => ProductIngredient(
+  id: ++_id,
+  productId: 1,
+  nutrientId: null,
+  freeName: name,
+  form: 'unknown',
+  amountPerServing: null,
+  unit: null,
+  labelAmount: amount,
+  labelUnit: labelUnit,
+  isCompound: false,
+  origin: IngredientOrigin.barcode,
+  confirmed: true,
+);
+
 void main() {
+  test('nhãn thật (chủ dự án gửi 07/12/2026): tên hóa học đầy đủ, chỉ có số trên nhãn; 870 trong 1.500 là 58%', () {
+    final p = _ok([
+      _labelLine('Total Fat', 1.5, 'g'),
+      _labelLine('Polysaturated Fat', 1.5, 'g'),
+      _labelLine('Fish Oil', 1360, 'mg'),
+      _labelLine('Eicosapentaenoic Acid', 625, 'mg'),
+      _labelLine('Docosahexaenoic Acid', 245, 'mg'),
+      _labelLine('Other Omega-3 Fatty Acids', 82, 'mg'),
+      _labelLine('Total Omega-3 Fatty Acids', 952, 'mg'),
+    ]);
+    expect((p.epaDhaMg, p.oilMg, p.oilSource, p.percent), (870.0, 1500.0, Omega3OilSource.totalFat, 58));
+    expect((p.hasEpa, p.hasDha), (true, true));
+  });
+
   test('mẫu số là số lớn hơn giữa Fish Oil và Total Fat: 600 trong 1.200 là 50%', () {
     final p = _ok([
       _line('EPA', 360, 'mg'),
