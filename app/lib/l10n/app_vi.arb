@@ -1779,6 +1779,49 @@
   "@productArchiveTitle": {
     "description": "Sản phẩm: tiêu đề hộp thoại lưu trữ."
   },
+  "omega3PurityTitle": "EPA + DHA trong lượng dầu",
+  "@omega3PurityTitle": {
+    "description": "Chi tiết sản phẩm dầu cá: tiêu đề thẻ phần trăm EPA + DHA trên tổng lượng dầu (chỉ tính, không đánh giá)."
+  },
+  "omega3PurityPercent": "{percent}%",
+  "@omega3PurityPercent": {
+    "description": "Chi tiết sản phẩm dầu cá: phần trăm EPA + DHA trên lượng dầu.",
+    "placeholders": {"percent": {"type": "int"}}
+  },
+  "omega3PurityDetail": "{epaDha} mg trong {oil} mg",
+  "@omega3PurityDetail": {
+    "description": "Chi tiết sản phẩm dầu cá: lượng EPA + DHA và lượng dầu dùng làm mẫu số (mg mỗi khẩu phần).",
+    "placeholders": {"epaDha": {"type": "String"}, "oil": {"type": "String"}}
+  },
+  "omega3PurityOnly": "Chỉ có {name} trên nhãn",
+  "@omega3PurityOnly": {
+    "description": "Chi tiết sản phẩm dầu cá: nhãn chỉ ghi EPA hoặc chỉ ghi DHA.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "omega3PurityHow": "Cách tính",
+  "@omega3PurityHow": {
+    "description": "Chi tiết sản phẩm dầu cá: nút mở giải thích cách tính."
+  },
+  "omega3PurityHowBody": "EPA + DHA chia cho số lớn hơn giữa Dầu cá và Tổng chất béo trên nhãn. Đây là cách tính của app để so các nhãn, không phải chuẩn của cơ quan nào.",
+  "@omega3PurityHowBody": {
+    "description": "Chi tiết sản phẩm dầu cá: giải thích cách tính."
+  },
+  "omega3PurityNoData": "Chưa đủ số liệu trên nhãn để tính",
+  "@omega3PurityNoData": {
+    "description": "Chi tiết sản phẩm dầu cá: thiếu số để tính phần trăm."
+  },
+  "omega3PurityNoOil": "Thiếu dòng Dầu cá hoặc Tổng chất béo",
+  "@omega3PurityNoOil": {
+    "description": "Chi tiết sản phẩm dầu cá: thiếu dòng làm mẫu số."
+  },
+  "omega3PurityUnknownUnit": "Lượng EPA hoặc DHA chưa đổi được ra mg",
+  "@omega3PurityUnknownUnit": {
+    "description": "Chi tiết sản phẩm dầu cá: dòng EPA hoặc DHA không có lượng hay đơn vị lạ."
+  },
+  "omega3PurityMismatch": "Số trên nhãn chưa khớp, kiểm lại thành phần",
+  "@omega3PurityMismatch": {
+    "description": "Chi tiết sản phẩm dầu cá: EPA + DHA lớn hơn lượng dầu."
+  },
   "productManage": "Quản lý",
   "@productManage": {
     "description": "Sản phẩm: tiêu đề nhóm cuối trang."

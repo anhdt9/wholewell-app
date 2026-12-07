@@ -293,6 +293,9 @@ class ProductDetailScreen extends StatelessWidget {
                   ),
               ],
             ),
+          // Sản phẩm có dòng EPA hoặc DHA: phần trăm EPA + DHA trên lượng dầu, nằm ngoài danh sách thành phần đang thu gọn
+          // để thấy ngay (đặc tả omega3-purity).
+          if (vm.fishOilPurity case final purity?) _FishOilPurityCard(purity),
           if (label != null && label.suggestedUse.isNotEmpty)
             _LabelSection(title: l10n.productSuggestedUse, text: label.suggestedUse),
           if (label != null && label.otherIngredients.isNotEmpty)
@@ -348,6 +351,84 @@ class _IngredientTile extends StatelessWidget {
       title: Text(name),
       subtitle: below.isEmpty ? null : Column(crossAxisAlignment: CrossAxisAlignment.start, children: below),
       trailing: large || amount.isEmpty ? null : amountText,
+    );
+  }
+}
+
+/// Thẻ EPA + DHA trên lượng dầu của sản phẩm dầu cá (đặc tả omega3-purity, chủ dự án chọn phương án A 07/12/2026):
+/// chỉ phần trăm và cách tính, **không** nhãn đánh giá, không màu tốt xấu, không mốc.
+class _FishOilPurityCard extends StatelessWidget {
+  const _FishOilPurityCard(this.purity);
+
+  final Omega3PurityResult purity;
+
+  /// mg viết gọn: từ 10 mg làm tròn số nguyên, nhóm nghìn bằng dấu chấm ("1.200"); dưới 10 mg giữ phần thập phân.
+  static String _mg(double mg) {
+    if (mg < 10) return fmt(mg);
+    final s = mg.round().toString();
+    final out = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) out.write('.');
+      out.write(s[i]);
+    }
+    return out.toString();
+  }
+
+  Future<void> _showHow(BuildContext context) => showDsBottomSheet<void>(
+    context: context,
+    header: (ctx) => Gutter(
+      bottom: AppSpacing.sm,
+      child: Text(AppLocalizations.of(ctx).omega3PurityHow, style: Theme.of(ctx).textTheme.titleLarge),
+    ),
+    builder: (ctx) => Text(AppLocalizations.of(ctx).omega3PurityHowBody),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final muted = t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final p = purity;
+    final only = p.hasEpa != p.hasDha ? l10n.omega3PurityOnly(p.hasEpa ? 'EPA' : 'DHA') : null;
+    return Gutter(
+      top: AppSpacing.sm,
+      bottom: AppSpacing.sm,
+      child: Card.outlined(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.omega3PurityTitle, style: t.titleSmall),
+              const SizedBox(height: AppSpacing.xs),
+              ...switch (p) {
+                Omega3Purity(:final percent, :final epaDhaMg, :final oilMg) => [
+                  Text(l10n.omega3PurityPercent(percent), style: tabularNumberStyle(t.headlineSmall)),
+                  Text(l10n.omega3PurityDetail(_mg(epaDhaMg), _mg(oilMg)), style: tabularNumberStyle(muted)),
+                ],
+                Omega3PurityUnavailable(:final issue) => [
+                  Text(
+                    issue == Omega3PurityIssue.mismatch ? l10n.omega3PurityMismatch : l10n.omega3PurityNoData,
+                    style: t.bodyLarge,
+                  ),
+                  if (issue != Omega3PurityIssue.mismatch)
+                    Text(
+                      issue == Omega3PurityIssue.noOil ? l10n.omega3PurityNoOil : l10n.omega3PurityUnknownUnit,
+                      style: muted,
+                    ),
+                ],
+              },
+              if (only != null) Text(only, style: muted),
+              TextButton.icon(
+                onPressed: () => _showHow(context),
+                icon: const Icon(Symbols.info),
+                label: Text(l10n.omega3PurityHow),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

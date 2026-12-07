@@ -16,6 +16,7 @@ import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
+import '../../../domain/omega3_purity.dart';
 import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../common/view_models/schedule_pause_view_model.dart';
@@ -24,6 +25,8 @@ import 'confirm_ingredients_view_model.dart';
 import 'product_info_view_model.dart';
 
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
+export '../../../domain/omega3_purity.dart'
+    show Omega3OilSource, Omega3Purity, Omega3PurityIssue, Omega3PurityResult, Omega3PurityUnavailable;
 export '../../../domain/timetable.dart' show PausedGroup, ScheduleRowState, TimetableRow, canEditSchedule;
 export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
 export '../../common/view_models/schedule_pause_view_model.dart';
@@ -82,6 +85,13 @@ class ProductDetailViewModel extends ChangeNotifier {
 
   /// null khi chưa đọc xong hoặc sản phẩm không còn.
   ProductDetail? get detail => _detail.value;
+
+  /// EPA + DHA trên lượng dầu của nhãn (đặc tả omega3-purity, chỉ tính, không đánh giá); null khi sản phẩm không có
+  /// dòng EPA hay DHA (không hiện thẻ).
+  Omega3PurityResult? get fishOilPurity {
+    final d = detail;
+    return d == null ? null : omega3Purity(d.ingredients);
+  }
 
   /// Sản phẩm cùng mã vạch trong thư viện nhãn DSLD.
   DsldProductDetail? get label => _label;
