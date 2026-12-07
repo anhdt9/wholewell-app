@@ -274,9 +274,13 @@ void main() {
           final paragraph = tester.renderObject<RenderParagraph>(find.text(line));
           final boxes = paragraph.getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: line.length));
           expect({for (final b in boxes) b.top.round()}, hasLength(1), reason: 'một dòng, cắt ... khi dài');
-          // Số lần đã uống ở trên, rồi dòng cảnh báo, rồi các giờ uống hôm nay dạng thẻ nhỏ.
-          expect(find.text('Đã uống 0/1 lần'), findsOneWidget);
-          expect(tester.getTopLeft(find.text('Đã uống 0/1 lần')).dy, lessThan(tester.getTopLeft(find.text(line)).dy));
+          // Tiêu đề một dòng "Hôm nay (đã uống 0/1)", rồi dòng cảnh báo, rồi các giờ uống hôm nay dạng thẻ nhỏ.
+          expect(find.text('Hôm nay (đã uống 0/1)'), findsOneWidget);
+          expect(find.text('Lần uống hôm nay'), findsNothing);
+          expect(
+            tester.getTopLeft(find.text('Hôm nay (đã uống 0/1)')).dy,
+            lessThan(tester.getTopLeft(find.text(line)).dy),
+          );
           expect(tester.getTopLeft(find.text(line)).dy, lessThan(tester.getTopLeft(find.text('08:00')).dy));
         });
       },

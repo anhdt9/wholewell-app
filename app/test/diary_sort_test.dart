@@ -276,9 +276,8 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
       await tester.pumpAndSettle();
 
-      // Thẻ lịch uống: số lần đã uống, rồi mỗi giờ một thẻ nhỏ; không còn xem trước tên từng lần.
-      expect(find.text('Lần uống hôm nay'), findsOneWidget);
-      expect(find.text('Đã uống 0/3 lần'), findsOneWidget);
+      // Thẻ lịch uống: một dòng "Hôm nay (đã uống 0/3)", rồi mỗi giờ một thẻ nhỏ; không còn xem trước tên từng lần.
+      expect(find.text('Hôm nay (đã uống 0/3)'), findsOneWidget);
       for (final time in ['07:00', '07:15', '07:30']) {
         expect(find.text(time), findsOneWidget, reason: time);
       }

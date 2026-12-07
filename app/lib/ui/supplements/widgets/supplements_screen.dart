@@ -147,8 +147,6 @@ class _TodayPlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final schedules = vm.schedules;
     final overLimit = vm.overLimitNutrients;
     final planned = vm.plannedToday;
@@ -156,7 +154,6 @@ class _TodayPlanCard extends StatelessWidget {
     // Hàng trên chỉ một dòng: tên thời gian biểu đang chạy, hoặc "Chưa có thời gian biểu nào đang chạy" (cả khi chưa có
     // thời gian biểu nào); không dòng phụ (chủ dự án 07/12/2026).
     final planTitle = running?.name ?? l10n.setNoneRunning;
-    final muted = t.bodyMedium?.copyWith(color: cs.onSurfaceVariant);
     return Card.outlined(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -172,16 +169,20 @@ class _TodayPlanCard extends StatelessWidget {
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Symbols.schedule),
-            title: Text(l10n.todayDosesTitle),
+            // Một dòng "Hôm nay (đã uống 1/5)", chật thì tự xuống dòng (chủ dự án 07/12/2026); chưa có số lần theo
+            // lịch thì giữ tên "Lần uống hôm nay" cho dòng phụ giải thích.
+            title: planned > 0
+                ? Text(l10n.supplementsTodayCount(vm.takenToday, planned), style: tabularNumberStyle(null))
+                : Text(l10n.todayDosesTitle),
             subtitle: schedules.isEmpty
                 ? Text(running == null && vm.hasSets ? l10n.todayDosesNoRunning : l10n.todayDosesEmpty)
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (planned > 0)
-                        Text(l10n.supplementsTodayCount(vm.takenToday, planned), style: tabularNumberStyle(muted)),
-                      if (overLimit.isNotEmpty) _OverLimitLine(l10n.supplementsOverLimitLine(overLimit.join(', '))),
-                      const SizedBox(height: AppSpacing.sm),
+                      if (overLimit.isNotEmpty) ...[
+                        _OverLimitLine(l10n.supplementsOverLimitLine(overLimit.join(', '))),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
                       Wrap(
                         spacing: AppSpacing.xs,
                         runSpacing: AppSpacing.xs,

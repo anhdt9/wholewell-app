@@ -3641,7 +3641,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String supplementsTodayCount(int done, int total) {
-    return 'Đã uống $done/$total lần';
+    return 'Hôm nay (đã uống $done/$total)';
   }
 
   @override

@@ -6259,10 +6259,10 @@ abstract class AppLocalizations {
   /// **'Lịch hôm nay vượt giới hạn an toàn'**
   String get scheduleUlTodayTitle;
 
-  /// Tab Bổ sung, thẻ lịch uống: số lần đã uống trên số lần theo lịch hôm nay (không tính lần đã bỏ qua).
+  /// Tab Bổ sung, thẻ lịch uống: tiêu đề hàng dưới, một dòng gồm số lần đã uống trên số lần theo lịch hôm nay (không tính lần đã bỏ qua); chật thì tự xuống dòng.
   ///
   /// In vi, this message translates to:
-  /// **'Đã uống {done}/{total} lần'**
+  /// **'Hôm nay (đã uống {done}/{total})'**
   String supplementsTodayCount(int done, int total);
 
   /// Tab Bổ sung, thẻ lịch uống: tên đọc của một giờ uống kèm trạng thái.

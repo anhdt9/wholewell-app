@@ -5477,9 +5477,9 @@
   "@scheduleUlTodayTitle": {
     "description": "Thời gian biểu, Lần uống hôm nay: tiêu đề thẻ chi tiết lịch vượt giới hạn."
   },
-  "supplementsTodayCount": "Đã uống {done}/{total} lần",
+  "supplementsTodayCount": "Hôm nay (đã uống {done}/{total})",
   "@supplementsTodayCount": {
-    "description": "Tab Bổ sung, thẻ lịch uống: số lần đã uống trên số lần theo lịch hôm nay (không tính lần đã bỏ qua).",
+    "description": "Tab Bổ sung, thẻ lịch uống: tiêu đề hàng dưới, một dòng gồm số lần đã uống trên số lần theo lịch hôm nay (không tính lần đã bỏ qua); chật thì tự xuống dòng.",
     "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
   },
   "supplementsSlotLabel": "{time}, {state}",

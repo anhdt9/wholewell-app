@@ -373,7 +373,7 @@ class EntryTile extends StatelessWidget {
 }
 
 /// Dòng chọn giờ, ngày hay một giá trị: biểu tượng, nhãn, giá trị ở đuôi (chữ lớn thì giá trị xuống dòng dưới); chạm
-/// mở bộ chọn.
+/// mở bộ chọn. Đuôi là bút chì (sửa giá trị, không sang màn khác) giống màn Giờ trong ngày (chủ dự án 07/12/2026).
 class ValueTile extends StatelessWidget {
   const ValueTile({
     super.key,
@@ -416,7 +416,7 @@ class ValueTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (!large) valueText,
-          if (onTap != null) ...[const SizedBox(width: AppSpacing.sm), const Icon(Symbols.chevron_right)],
+          if (onTap != null) ...[const SizedBox(width: AppSpacing.sm), const Icon(Symbols.edit, size: 20)],
         ],
       ),
       enabled: onTap != null,
