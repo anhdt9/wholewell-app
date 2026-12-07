@@ -7,8 +7,10 @@ library;
 
 import 'package:sqlite3/sqlite3.dart' show Database;
 
+import 'models.dart' show defaultScheduleSetName;
+
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 6;
+const currentSchemaVersion = 7;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -23,7 +25,7 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
     db.execute('ALTER TABLE settings ADD COLUMN has_lunch INTEGER NOT NULL DEFAULT 1 CHECK (has_lunch IN (0, 1))');
     db.execute('ALTER TABLE settings ADD COLUMN has_dinner INTEGER NOT NULL DEFAULT 1 CHECK (has_dinner IN (0, 1))');
     db.execute(
-      'ALTER TABLE settings ADD COLUMN reminder_show_details INTEGER NOT NULL DEFAULT 0 CHECK (reminder_show_details IN (0, 1))',
+      'ALTER TABLE settings ADD COLUMN reminder_show_details INTEGER NOT NULL DEFAULT 1 CHECK (reminder_show_details IN (0, 1))',
     );
   },
   3: (db) {
@@ -34,6 +36,11 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
   4: (db) => db.execute(ingredientsFolicAcidColumn),
   5: (db) {
     for (final sql in schedulesKindColumns) {
+      db.execute(sql);
+    }
+  },
+  6: (db) {
+    for (final sql in scheduleSetsSchema) {
       db.execute(sql);
     }
   },
@@ -54,6 +61,26 @@ const schedulesKindColumns = <String>[
   'ALTER TABLE schedules ADD COLUMN remind INTEGER NOT NULL DEFAULT 1 CHECK (remind IN (0, 1))',
 ];
 
+/// Thời gian biểu (bộ lịch, v7; đặc tả timetables): bảng `schedule_sets` và cột `schedules.set_id` (số nguyên thường,
+/// không `REFERENCES`: SQLite không cho thêm cột tham chiếu có giá trị mặc định khác null khi đang bật khóa ngoại),
+/// `suspended` (lịch bị kết thúc do Tắt) và `suspended_to` (ngày kết thúc ban đầu để Bật lập lại đúng). `deleted_on` là
+/// ngày xóa mềm. Lịch cũ thuộc thời gian biểu mã 1, tên "Thời gian biểu của tôi", đang bật.
+const scheduleSetsSchema = <String>[
+  '''
+CREATE TABLE schedule_sets (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 40),
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
+  created_at TEXT NOT NULL,
+  deleted_on TEXT
+)''',
+  "INSERT INTO schedule_sets (id, name, enabled, created_at) VALUES (1, '$defaultScheduleSetName', 1, date('now'))",
+  'ALTER TABLE schedules ADD COLUMN set_id INTEGER NOT NULL DEFAULT 1',
+  'ALTER TABLE schedules ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0 CHECK (suspended IN (0, 1))',
+  'ALTER TABLE schedules ADD COLUMN suspended_to TEXT',
+  'CREATE INDEX IF NOT EXISTS schedules_set ON schedules (set_id)',
+];
+
 /// Index cho các truy vấn nóng (v4; rà soát chất lượng 02/12/2026, P2-6): món gần đây, lần uống nước gần nhất, lần
 /// uống theo ngày, lịch còn hiệu lực.
 const hotQueryIndexes = <String>[
@@ -63,7 +90,7 @@ const hotQueryIndexes = <String>[
   'CREATE INDEX IF NOT EXISTS schedules_valid ON schedules (valid_to, valid_from)',
 ];
 
-/// Các câu tạo lược đồ mới nhất (v6), chạy trong một giao dịch khi tạo CSDL mới.
+/// Các câu tạo lược đồ mới nhất (v7), chạy trong một giao dịch khi tạo CSDL mới.
 List<String> get schemaCurrent => [
   ...schemaV1.map((s) {
     if (s.contains('CREATE TABLE products (')) {
@@ -94,7 +121,7 @@ CREATE TABLE settings (
   has_breakfast INTEGER NOT NULL DEFAULT 1 CHECK (has_breakfast IN (0, 1)),
   has_lunch INTEGER NOT NULL DEFAULT 1 CHECK (has_lunch IN (0, 1)),
   has_dinner INTEGER NOT NULL DEFAULT 1 CHECK (has_dinner IN (0, 1)),
-  reminder_show_details INTEGER NOT NULL DEFAULT 0 CHECK (reminder_show_details IN (0, 1))
+  reminder_show_details INTEGER NOT NULL DEFAULT 1 CHECK (reminder_show_details IN (0, 1))
 )''';
     }
     return s;
@@ -103,6 +130,7 @@ CREATE TABLE settings (
   ...hotQueryIndexes,
   ingredientsFolicAcidColumn,
   ...schedulesKindColumns,
+  ...scheduleSetsSchema,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

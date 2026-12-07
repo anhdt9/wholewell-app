@@ -15,6 +15,7 @@ import '../../common/ul_warning_sheet.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/edit_schedule_view_model.dart';
+import 'repeat_section.dart';
 
 class EditScheduleScreen extends StatefulWidget {
   const EditScheduleScreen({super.key, required this.viewModel});
@@ -171,6 +172,14 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     }
   }
 
+  /// Lời nhắc dưới ô Thời gian biểu: cái đang chạy sẽ tắt, chưa cái nào chạy, hay chưa có thời gian biểu nào.
+  String? _setHint(AppLocalizations l10n, EditScheduleViewModel vm) {
+    if (vm.noSets) return l10n.setPickNoSetsHint;
+    if (vm.replacedSet case final replaced?) return l10n.setNewReplaces(replaced.name);
+    if (vm.runningSet == null) return l10n.setPickNoneRunningHint;
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
 
@@ -195,47 +204,36 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         children: [
           Gutter(child: Text(vm.product.name, style: Theme.of(context).textTheme.headlineSmall)),
-          Gutter(
-            top: AppSpacing.md,
-            child: Text(l10n.scheduleRepeat, style: Theme.of(context).textTheme.titleSmall),
-          ),
-          Gutter(
-            top: AppSpacing.xs,
-            child: SegmentedButton<bool>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(value: false, label: Text(l10n.scheduleRepeatDaily)),
-                ButtonSegment(value: true, label: Text(l10n.scheduleRepeatWeekly)),
-              ],
-              selected: {vm.weekly},
-              onSelectionChanged: (s) => vm.setWeekly(s.first),
-            ),
-          ),
-          if (vm.weekly) ...[
+          // Lịch mới luôn đính vào một thời gian biểu và hiện rõ ở ô này (chủ dự án 07/12/2026): mặc định cái đang chạy; chọn
+          // cái khác hay "Thời gian biểu mới" thì cái đó chạy và cái đang chạy tắt (đặc tả timetables, quyết định 8).
+          if (vm.showsSetChoice) ...[
             Gutter(
-              top: AppSpacing.sm,
-              child: Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  for (var i = 0; i < 7; i++)
-                    FilterChip(
-                      label: Text(weekdayShortLabel(l10n, i)),
-                      selected: (vm.weekdays >> i) & 1 == 1,
-                      onSelected: (_) => vm.toggleWeekday(i),
-                    ),
+              top: AppSpacing.md,
+              child: DropdownMenu<int?>(
+                key: ValueKey('set-${vm.selectedSetId}'),
+                expandedInsets: EdgeInsets.zero,
+                label: Text(l10n.setPickLabel),
+                initialSelection: vm.selectedSetId,
+                onSelected: vm.chooseSet,
+                dropdownMenuEntries: [
+                  DropdownMenuEntry<int?>(value: null, label: l10n.setPickNew),
+                  for (final s in vm.choiceSets) DropdownMenuEntry<int?>(value: s.id, label: s.name),
                 ],
               ),
             ),
-            if (vm.weekdaysMissing)
+            if (_setHint(l10n, vm) case final hint?)
               Gutter(
                 top: AppSpacing.xs,
-                child: Text(
-                  l10n.scheduleWeekdaysNone,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
-                ),
+                child: Text(hint, style: Theme.of(context).textTheme.bodySmall),
               ),
           ],
+          RepeatSection(
+            weekly: vm.weekly,
+            weekdays: vm.weekdays,
+            weekdaysMissing: vm.weekdaysMissing,
+            onWeekly: vm.setWeekly,
+            onToggleWeekday: vm.toggleWeekday,
+          ),
           if (!vm.isEdit)
             ValueTile(
               icon: Symbols.event,

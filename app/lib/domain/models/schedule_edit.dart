@@ -17,16 +17,17 @@ final class StopSchedule extends ScheduleEdit {
   String toString() => 'stop:${schedule.id}';
 }
 
-/// Đổi giờ, lượng của [schedule]; lịch cũ giữ cho các ngày trước.
+/// Đổi giờ, lượng, và các thứ ([weekdays], null: giữ thứ cũ) của [schedule]; lịch cũ giữ cho các ngày trước.
 final class ReviseSchedule extends ScheduleEdit {
-  const ReviseSchedule(this.schedule, {required this.timeOfDay, required this.servings});
+  const ReviseSchedule(this.schedule, {required this.timeOfDay, required this.servings, this.weekdays});
 
   final Schedule schedule;
   final int timeOfDay;
   final double servings;
+  final int? weekdays;
 
   @override
-  String toString() => 'revise:${schedule.id}:$timeOfDay:$servings';
+  String toString() => 'revise:${schedule.id}:$timeOfDay:$servings${weekdays == null ? '' : ':w$weekdays'}';
 }
 
 /// Lịch mới của sản phẩm [productId] từ ngày [validFrom] (`YYYY-MM-DD`). Kiểu lặp mặc định là mỗi ngày, có giờ, có
@@ -41,9 +42,10 @@ final class StartSchedule extends ScheduleEdit {
     this.weekdays = allWeekdays,
     this.anytime = false,
     this.remind = true,
+    this.setId,
   });
 
-  /// Lịch mới giống [s] (cùng kiểu lặp và ngày kết thúc) nhưng bắt đầu từ [validFrom].
+  /// Lịch mới giống [s] (cùng kiểu lặp, ngày kết thúc và thời gian biểu) nhưng bắt đầu từ [validFrom].
   StartSchedule.like(Schedule s, {required this.validFrom})
     : productId = s.productId,
       timeOfDay = s.timeOfDay,
@@ -51,7 +53,8 @@ final class StartSchedule extends ScheduleEdit {
       validTo = s.validTo,
       weekdays = s.weekdays,
       anytime = s.anytime,
-      remind = s.remind;
+      remind = s.remind,
+      setId = s.setId;
 
   final int productId;
   final int timeOfDay;
@@ -62,11 +65,15 @@ final class StartSchedule extends ScheduleEdit {
   final bool anytime;
   final bool remind;
 
+  /// Thời gian biểu chứa lịch mới; null thì theo mặc định của CSDL (thời gian biểu đang bật đầu tiên).
+  final int? setId;
+
   @override
   String toString() =>
       'start:$productId:$timeOfDay:$servings:$validFrom'
       '${validTo == null ? '' : ':to$validTo'}'
       '${weekdays == allWeekdays ? '' : ':w$weekdays'}'
       '${anytime ? ':any' : ''}'
-      '${remind ? '' : ':quiet'}';
+      '${remind ? '' : ':quiet'}'
+      '${setId == null || setId == defaultScheduleSetId ? '' : ':set$setId'}';
 }

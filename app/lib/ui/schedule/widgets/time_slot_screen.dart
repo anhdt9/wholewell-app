@@ -4,7 +4,7 @@ library;
 
 import 'package:app_core/app_core.dart';
 import 'package:go_router/go_router.dart';
-import 'package:journal_db/models.dart' show doseUnits;
+import 'package:journal_db/models.dart' show allWeekdays, doseUnits;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -17,6 +17,7 @@ import '../../common/ul_warning_sheet.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/time_slot_view_model.dart';
+import 'repeat_section.dart';
 
 class TimeSlotScreen extends StatefulWidget {
   const TimeSlotScreen({super.key, required this.viewModel});
@@ -91,11 +92,12 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
     _submitting = true;
     try {
       final l10n = AppLocalizations.of(context);
-      final flags = _vm.ulFlags();
-      if (flags.isNotEmpty) {
+      final report = _vm.ulReport();
+      if (report.isNotEmpty) {
         final keep = await showUlWarningSheet(
           context,
-          flags: flags,
+          flags: [for (final r in report) r.flag],
+          flagDays: {for (final r in report) r.flag.nutrientId: r.weekdays},
           pack: _vm.pack,
           caution: _vm.caution,
           backLabel: l10n.scheduleEdit,
@@ -168,7 +170,11 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
     ];
 
     return FormDialog(
-      title: original == null ? l10n.slotAddTitle : l10n.slotEditTitle(formatMinutesHhMm(original)),
+      title: original == null
+          ? l10n.slotAddTitle
+          : vm.originalWeekdays == allWeekdays
+          ? l10n.slotEditTitle(formatMinutesHhMm(original))
+          : l10n.slotEditTitleWeekly(formatMinutesHhMm(original), weekdaysSummary(l10n, vm.originalWeekdays)),
       onConfirm: _save,
       confirmEnabled: vm.canSave,
       busy: _saving,
@@ -203,8 +209,25 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
                         ],
                       ),
                     ),
+                  RepeatSection(
+                    weekly: vm.weekly,
+                    weekdays: vm.weekdays,
+                    weekdaysMissing: vm.weekdaysMissing,
+                    onWeekly: vm.setWeekly,
+                    onToggleWeekday: vm.toggleWeekday,
+                  ),
                   if (vm.mergesIntoSlot)
-                    Gutter(top: AppSpacing.sm, child: _Note(l10n.slotMerge(formatMinutesHhMm(vm.timeOfDay)))),
+                    Gutter(
+                      top: AppSpacing.sm,
+                      child: _Note(
+                        vm.effectiveWeekdays == allWeekdays
+                            ? l10n.slotMerge(formatMinutesHhMm(vm.timeOfDay))
+                            : l10n.slotMergeWeekly(
+                                formatMinutesHhMm(vm.timeOfDay),
+                                weekdaysSummary(l10n, vm.effectiveWeekdays),
+                              ),
+                      ),
+                    ),
                   SectionHeader(l10n.slotProducts),
                   for (var i = 0; i < vm.rows.length; i++) _row(l10n, i),
                   for (final (:notice, :suggestion) in vm.notices())

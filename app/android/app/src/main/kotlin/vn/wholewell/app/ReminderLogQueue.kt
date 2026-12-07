@@ -10,7 +10,7 @@ data class ReminderLogJob(
     val deadlineMillis: Long,
 )
 
-/** Việc cần làm với thông báo của giờ nhắc khi có kết quả ghi. */
+/** Việc cần làm với thông báo của giờ nhắc khi có kết quả ghi (CONFIRM: đóng thông báo và hiện Toast đã ghi). */
 enum class LogNotice { CLOSE, CONFIRM, NOT_LOGGED, EXPIRED_BOX, KEEP }
 
 /**

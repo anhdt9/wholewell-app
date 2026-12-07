@@ -49,6 +49,7 @@ class TodayDosesViewModel extends ChangeNotifier {
        _journalDayRepo = journalDay {
     _catalog = supplements.watchCatalog(notifyListeners);
     _settings = settings.watch(notifyListeners);
+    _sets = schedules.watchSets(notifyListeners);
     _bindDay(_now());
   }
 
@@ -116,17 +117,23 @@ class TodayDosesViewModel extends ChangeNotifier {
   late CacheHandle<List<Schedule>> _upcoming;
   late final CacheHandle<SupplementCatalog> _catalog;
   late final CacheHandle<SettingsData> _settings;
+  late final CacheHandle<ScheduleSetsData> _sets;
   late CacheHandle<DayJournalData> _journal;
 
   DateTime get now => _now();
   bool get loaded => _schedules.loaded;
   List<Schedule> get schedules => _schedules.value.schedules;
 
-  /// Chất vượt giới hạn an toàn theo tổng lịch hôm nay (không tính thức ăn), vượt nhiều nhất trước; rỗng khi chưa có hồ
-  /// sơ hay không chất nào vượt.
-  List<UlFlag> get ulFlags => _safety.ulFlags(
+  /// Chất vượt giới hạn an toàn trong ngày hôm nay (không tính thức ăn), vượt nhiều nhất trước: các lần bổ sung đã ghi
+  /// hôm nay (của mọi thời gian biểu) cộng phần chưa uống của lịch đang chạy; rỗng khi chưa có hồ sơ hay không chất nào
+  /// vượt.
+  List<UlFlag> get ulFlags => _safety.todayUlFlags(
     profile: _settings.value.profile,
-    schedules: schedules,
+    pending: [
+      for (final s in schedules)
+        if (occurrenceOf(s) == null) s,
+    ],
+    taken: _journal.value.doses,
     products: _catalog.value.products,
     ingredients: _catalog.value.ingredients,
   );
@@ -147,6 +154,9 @@ class TodayDosesViewModel extends ChangeNotifier {
         ? timetable.paused.first.resumeDay
         : null;
   }
+
+  /// Có thời gian biểu nhưng không cái nào đang chạy (tại một thời điểm chỉ một cái chạy): hôm nay không có lịch uống.
+  bool get noneRunning => _sets.value.sets.isNotEmpty && !_sets.value.sets.any((s) => s.enabled);
 
   /// Hôm nay không có lần uống nào nhưng còn lịch đang chạy (không trúng thứ hôm nay).
   bool get noneToday {
@@ -223,6 +233,7 @@ class TodayDosesViewModel extends ChangeNotifier {
     _upcoming.cancel();
     _catalog.cancel();
     _settings.cancel();
+    _sets.cancel();
     _journal.cancel();
     actions.dispose();
     skip.dispose();

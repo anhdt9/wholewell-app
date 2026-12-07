@@ -97,12 +97,11 @@ object ReminderLogic {
         return "%02d:%02d".format(h, min)
     }
 
-    /** Tiêu đề thông báo "Đã ghi": [count] lần vừa ghi, giờ uống là lúc bấm [atMillis]. Không nêu tên sản phẩm. */
-    fun formatLoggedTitle(count: Int, atMillis: Long, timeZone: TimeZone = TimeZone.getDefault()): String {
-        val cal = Calendar.getInstance(timeZone).apply { timeInMillis = atMillis }
-        val time = formatHhMm(cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))
-        return if (count > 1) "Đã ghi $count loại lúc $time" else "Đã ghi lần uống lúc $time"
-    }
+    /**
+     * Chữ Toast khi ghi xong từ nút "Đã uống" (chủ dự án 07/12/2026, thay thông báo "Đã ghi" tự mất sau 5 giây): [count]
+     * lần vừa ghi. Không nêu tên sản phẩm.
+     */
+    fun formatLoggedToast(count: Int): String = if (count > 1) "Đã đánh dấu đã uống $count loại" else "Đã đánh dấu đã uống"
 
     /** Tên app đã có ở dòng đầu do Android thêm nên tiêu đề không lặp lại. */
     fun formatNotificationTitle(minutesOfDay: Int): String = "Đến giờ uống · ${formatHhMm(minutesOfDay)}"

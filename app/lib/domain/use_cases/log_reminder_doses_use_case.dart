@@ -28,8 +28,8 @@ List<Schedule> pendingReminderSchedules(ScheduleDay data, {required int timeOfDa
   ];
 }
 
-/// Kết quả một yêu cầu ghi. `confirmCount`: số lần vừa ghi cần báo "Đã ghi" trên thông báo của giờ nhắc; 0 khi không
-/// ghi gì, hoặc thông báo cảnh báo đã báo việc ghi.
+/// Kết quả một yêu cầu ghi. `confirmCount`: số lần vừa ghi, để phần Android hiện Toast "Đã đánh dấu đã uống" (kể cả khi
+/// có thông báo cảnh báo kèm); 0 khi không ghi gì.
 typedef ReminderLogOutcome = ({ReminderLogResult result, int confirmCount});
 
 /// Chưa ghi được lần uống nào.
@@ -75,8 +75,8 @@ class LogReminderDosesUseCase {
     );
     switch (result) {
       case Ok(value: DoseLogged(:final feedback)) when !feedback.failed:
-        final alerted = await _afterLogged(newUlFlags: feedback.newUlFlags.isNotEmpty);
-        return (result: ReminderLogResult.logged, confirmCount: alerted ? 0 : pending.length);
+        await _afterLogged(newUlFlags: feedback.newUlFlags.isNotEmpty);
+        return (result: ReminderLogResult.logged, confirmCount: pending.length);
       case Ok(value: DoseNeedsExpiredChoice()):
         return (result: ReminderLogResult.needsExpiredChoice, confirmCount: 0);
       case Ok() || Err():
@@ -85,15 +85,13 @@ class LogReminderDosesUseCase {
   }
 
   /// Báo cảnh báo mới (nếu có) và các lịch đã đánh dấu hôm nay để chuông bỏ qua. Lần uống đã ghi: lỗi ở đây không đổi
-  /// kết quả. true: đã gửi thông báo cảnh báo (kèm dòng báo đã ghi).
-  Future<bool> _afterLogged({required bool newUlFlags}) async {
-    var alerted = false;
+  /// kết quả.
+  Future<void> _afterLogged({required bool newUlFlags}) async {
     if (newUlFlags) {
       try {
         await _notifications.showUlAlertNotice(doseLogged: true);
-        alerted = true;
       } on Object {
-        // Cảnh báo vẫn hiện ở màn Hôm nay khi mở app; việc ghi vẫn được xác nhận trên thông báo nhắc.
+        // Cảnh báo vẫn hiện ở màn Hôm nay khi mở app; việc ghi vẫn được báo bằng Toast.
       }
     }
     try {
@@ -103,6 +101,5 @@ class LogReminderDosesUseCase {
     } on Object {
       // Chuông còn lại của hôm nay có thể nhắc lại lần đã ghi; bấm vào thì không ghi thêm.
     }
-    return alerted;
   }
 }

@@ -224,7 +224,7 @@ void main() {
       addTearDown(state.dispose);
 
       await state.grantNotificationConsent('notif-1');
-      await state.saveDayTimesSettings(const DayTimesSettings(dayTimesConfirmed: true));
+      await state.saveDayTimesSettings(const DayTimesSettings(dayTimesConfirmed: true, reminderShowDetails: false));
 
       final p1 = await state.createProductWithIngredientsAndBox(
         name: 'Vitamin C 500 mg',

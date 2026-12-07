@@ -115,7 +115,7 @@ Mỗi lần đến hạn đánh dấu riêng: đã làm thì ghi vào nhật ký
 
 ### Đợt 3. Lịch uống theo thứ, ngày kết thúc, không giờ cố định
 
-- Đặt lịch từ Chi tiết sản phẩm có thêm "Lặp lại" (mỗi ngày hoặc theo thứ), ngày kết thúc (không bắt buộc). Màn "Thêm giờ" nhiều sản phẩm giữ lịch hằng ngày; lịch theo thứ hay không giờ hiện ở Thời gian biểu, chạm một dòng để sửa ở màn của sản phẩm.
+- Đặt lịch từ Chi tiết sản phẩm có thêm "Lặp lại" (mỗi ngày hoặc theo thứ), ngày kết thúc (không bắt buộc). Màn "Thêm giờ" nhiều sản phẩm ban đầu chỉ tạo lịch hằng ngày; từ 07/12/2026 có thêm "Theo thứ" ([đặc tả](slot-weekly.md)). Lịch không giờ hay có ngày kết thúc hiện ở Thời gian biểu, chạm một dòng để sửa ở màn của sản phẩm.
 - **Không giờ cố định:** sản phẩm nằm trong danh sách của ngày, đánh dấu lúc nào cũng được, ghi giờ thực; tùy chọn nhắc một giờ nếu chưa đánh dấu.
 - Cảnh báo trước khi lưu xét đúng ngày có lịch. Ngày hết, nhắc giờ và "Lần uống hôm nay" theo đúng các ngày có lịch.
 - `schedules`: thêm các thứ trong tuần (dữ liệu cũ là mọi ngày) và lịch không giờ.

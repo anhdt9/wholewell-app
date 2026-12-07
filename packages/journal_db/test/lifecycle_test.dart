@@ -112,6 +112,11 @@ void main() {
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN has_dinner');
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN reminder_show_details');
     await repo.db.customStatement('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    await repo.db.customStatement('DROP INDEX IF EXISTS schedules_set');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN set_id');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN suspended');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN suspended_to');
+    await repo.db.customStatement('DROP TABLE schedule_sets');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');
@@ -129,7 +134,7 @@ void main() {
     expect(s.hasBreakfast, isTrue);
     expect(s.hasLunch, isTrue);
     expect(s.hasDinner, isTrue);
-    expect(s.reminderShowDetails, isFalse);
+    expect(s.reminderShowDetails, isTrue);
   });
 
   test('di chuyển v2 -> v3 thêm cột bật/tắt bữa và hiển thị tên thông báo cho settings', () async {
@@ -142,6 +147,11 @@ void main() {
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN has_dinner');
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN reminder_show_details');
     await repo.db.customStatement('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    await repo.db.customStatement('DROP INDEX IF EXISTS schedules_set');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN set_id');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN suspended');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN suspended_to');
+    await repo.db.customStatement('DROP TABLE schedule_sets');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');
@@ -155,7 +165,7 @@ void main() {
     expect(s.hasBreakfast, isTrue);
     expect(s.hasLunch, isTrue);
     expect(s.hasDinner, isTrue);
-    expect(s.reminderShowDetails, isFalse);
+    expect(s.reminderShowDetails, isTrue);
   });
 
   test('di chuyển v5 -> v6 thêm kiểu lặp cho lịch: lịch cũ là mỗi ngày, có giờ, có nhắc', () async {
@@ -164,6 +174,11 @@ void main() {
     final repo = await createdRepo(o);
     final pid = await repo.addProduct('Canxi', CountUnit.tablet, 1);
     await repo.addSchedule(pid, 480, 1, validFrom: '2026-11-01');
+    await repo.db.customStatement('DROP INDEX IF EXISTS schedules_set');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN set_id');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN suspended');
+    await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN suspended_to');
+    await repo.db.customStatement('DROP TABLE schedule_sets');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');

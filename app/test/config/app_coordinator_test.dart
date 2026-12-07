@@ -35,6 +35,8 @@ Future<AppBootstrap> _readyState(FakeNotificationService scheduler) async {
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(_profile);
   await state.grantNotificationConsent('notif-1');
+  // Các test ở đây kiểm ngày hiệu lực và giờ nhắc, không kiểm tên sản phẩm (mặc định bật hiện tên từ 07/12/2026).
+  await state.saveDayTimesSettings((await state.dayTimesSettings()).copyWith(reminderShowDetails: false));
   return state;
 }
 

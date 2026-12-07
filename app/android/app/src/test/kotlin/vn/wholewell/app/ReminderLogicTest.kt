@@ -41,14 +41,10 @@ class ReminderLogicTest {
     }
 
     @Test
-    fun thongBaoDaGhiTheoGioBamVaSoLanVuaGhi() {
-        val zone = TimeZone.getTimeZone("UTC")
-        fun at(hour: Int, minute: Int) = Calendar.getInstance(zone).apply {
-            clear()
-            set(2026, Calendar.DECEMBER, 5, hour, minute, 45)
-        }.timeInMillis
-        assertEquals("Đã ghi lần uống lúc 15:00", ReminderLogic.formatLoggedTitle(1, at(15, 0), zone))
-        assertEquals("Đã ghi 2 loại lúc 00:05", ReminderLogic.formatLoggedTitle(2, at(0, 5), zone))
+    fun toastDaGhiTheoSoLanVuaGhi() {
+        assertEquals("Đã đánh dấu đã uống", ReminderLogic.formatLoggedToast(1))
+        assertEquals("Đã đánh dấu đã uống 2 loại", ReminderLogic.formatLoggedToast(2))
+        // Thông báo xác nhận "Đã ghi" cũ không còn: chỉ thông báo "Sẽ nhắc lại" còn tự mất sau 5 giây.
         assertEquals(5_000L, ReminderLogic.LOGGED_TIMEOUT_MILLIS)
     }
 

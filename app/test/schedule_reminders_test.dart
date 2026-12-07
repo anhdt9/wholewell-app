@@ -331,7 +331,7 @@ void main() {
 
     await tester.tap(find.text('Bổ sung'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lần uống hôm nay'));
+    await tester.tap(find.text('Hôm nay (đã uống 0/1)'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Kẽm 15'), findsOneWidget);
 

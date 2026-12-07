@@ -5701,18 +5701,6 @@ abstract class AppLocalizations {
   /// **'Thời gian biểu uống'**
   String get timetableTitle;
 
-  /// Thẻ Thời gian biểu: số sản phẩm đang tạm dừng.
-  ///
-  /// In vi, this message translates to:
-  /// **'{count} sản phẩm đang tạm dừng'**
-  String timetableCardPaused(int count);
-
-  /// Thẻ Thời gian biểu khi chưa có lịch.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có lịch. Lập giờ uống cho cả ngày.'**
-  String get timetableCardEmpty;
-
   /// Màn trống: chưa có lịch.
   ///
   /// In vi, this message translates to:
@@ -5803,6 +5791,12 @@ abstract class AppLocalizations {
   /// **'Sửa giờ {time}'**
   String slotEditTitle(String time);
 
+  /// Tiêu đề màn sửa một giờ lặp theo thứ; {days} như "Thứ 2, 4, 6".
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa giờ {time} · {days}'**
+  String slotEditTitleWeekly(String time, String days);
+
   /// Danh sách sản phẩm của một giờ.
   ///
   /// In vi, this message translates to:
@@ -5838,6 +5832,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Giờ {time} đã có lịch; lưu thì gộp chung.'**
   String slotMerge(String time);
+
+  /// Đổi sang giờ và các thứ đã có lịch (lặp theo thứ).
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ {time} ({days}) đã có lịch; lưu thì gộp chung.'**
+  String slotMergeWeekly(String time, String days);
 
   /// Sản phẩm đã có lịch ở giờ đang chọn.
   ///
@@ -6259,41 +6259,251 @@ abstract class AppLocalizations {
   /// **'Lịch hôm nay vượt giới hạn an toàn'**
   String get scheduleUlTodayTitle;
 
-  /// Tab Bổ sung, thẻ lịch uống: số lần đã uống trên số lần theo lịch hôm nay (không tính lần đã bỏ qua).
+  /// Tab Bổ sung, thẻ lịch uống: tiêu đề hàng dưới, một dòng gồm số lần đã uống trên số lần theo lịch hôm nay (không tính lần đã bỏ qua); chật thì tự xuống dòng.
   ///
   /// In vi, this message translates to:
-  /// **'Đã uống {done}/{total} lần'**
+  /// **'Hôm nay (đã uống {done}/{total})'**
   String supplementsTodayCount(int done, int total);
 
-  /// Tab Bổ sung, thẻ lịch uống: tên đọc của một giờ uống kèm trạng thái.
+  /// Tab Bổ sung, thẻ lịch uống: tên đọc của dòng xem trước giờ đã uống gần nhất (giờ và tên sản phẩm).
   ///
   /// In vi, this message translates to:
-  /// **'{time}, {state}'**
-  String supplementsSlotLabel(String time, String state);
+  /// **'Đã uống: {line}'**
+  String supplementsPreviewTaken(String line);
 
-  /// Tab Bổ sung: trạng thái giờ đã uống hết.
+  /// Tab Bổ sung, thẻ lịch uống: tên đọc của dòng xem trước giờ chưa uống kế tiếp (giờ và tên sản phẩm).
   ///
   /// In vi, this message translates to:
-  /// **'đã uống'**
-  String get supplementsSlotTaken;
+  /// **'Chưa uống: {line}'**
+  String supplementsPreviewNext(String line);
 
-  /// Tab Bổ sung: trạng thái giờ đã tới hoặc quá giờ, còn lần chưa đánh dấu.
+  /// Thời gian biểu uống: nút nổi thêm thời gian biểu.
   ///
   /// In vi, this message translates to:
-  /// **'cần ghi'**
-  String get supplementsSlotDue;
+  /// **'Thêm thời gian biểu'**
+  String get setAdd;
 
-  /// Tab Bổ sung: trạng thái giờ chưa tới.
+  /// Hộp thoại tạo thời gian biểu: tiêu đề.
   ///
   /// In vi, this message translates to:
-  /// **'chưa tới giờ'**
-  String get supplementsSlotUpcoming;
+  /// **'Thời gian biểu mới'**
+  String get setNewTitle;
 
-  /// Tab Bổ sung: trạng thái giờ đã đánh dấu hết nhưng có lần bỏ qua.
+  /// Hộp thoại thời gian biểu: nhãn ô tên.
   ///
   /// In vi, this message translates to:
-  /// **'đã xong, có lần bỏ qua'**
-  String get supplementsSlotSettled;
+  /// **'Tên'**
+  String get setNameLabel;
+
+  /// Hộp thoại tạo thời gian biểu: nhãn ô chọn thời gian biểu để chép.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép từ (tùy chọn)'**
+  String get setCopyLabel;
+
+  /// Hộp thoại tạo thời gian biểu: lựa chọn mặc định, không chép.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không sao chép'**
+  String get setCopyNone;
+
+  /// Hộp thoại tạo thời gian biểu: lời giải thích khi chọn chép.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ và lượng được chép từ hôm nay; sửa thoải mái sau đó.'**
+  String get setCopyHint;
+
+  /// Hộp thoại tạo thời gian biểu: nút tạo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo'**
+  String get setCreate;
+
+  /// Hộp thoại đổi tên thời gian biểu: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên thời gian biểu'**
+  String get setRenameTitle;
+
+  /// Hộp thoại đổi tên thời gian biểu: nút lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu'**
+  String get setSave;
+
+  /// Lỗi dưới ô tên thời gian biểu: để trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên.'**
+  String get setNameEmpty;
+
+  /// Lỗi dưới ô tên thời gian biểu: quá dài.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên tối đa 40 ký tự.'**
+  String get setNameTooLong;
+
+  /// Lỗi dưới ô tên thời gian biểu: trùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên này đã có.'**
+  String get setNameTaken;
+
+  /// Thời gian biểu đang bật: dòng phụ đếm giờ và sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'{hours} giờ · {products} sản phẩm'**
+  String setSummary(int hours, int products);
+
+  /// Thời gian biểu đang tắt: dòng phụ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tắt · {hours} giờ · {products} sản phẩm'**
+  String setSummaryOff(int hours, int products);
+
+  /// Thời gian biểu đang bật mà chưa có giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giờ nào. Thêm giờ uống cho thời gian biểu này.'**
+  String get setEmpty;
+
+  /// Nút thêm giờ trong thẻ thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm giờ'**
+  String get setAddTime;
+
+  /// Công tắc bật tắt thời gian biểu: tên đọc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật thời gian biểu {name}'**
+  String setToggleSemantics(String name);
+
+  /// Menu thời gian biểu: đổi tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tên'**
+  String get setMenuRename;
+
+  /// Menu thời gian biểu: sao chép thành thời gian biểu mới.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép'**
+  String get setMenuCopy;
+
+  /// Menu thời gian biểu: xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa'**
+  String get setMenuDelete;
+
+  /// Nút ba chấm của thời gian biểu: gợi ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tùy chọn thời gian biểu'**
+  String get setMenuTooltip;
+
+  /// Hỏi xác nhận xóa thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa thời gian biểu \"{name}\"?'**
+  String setDeleteTitle(String name);
+
+  /// Xác nhận xóa thời gian biểu: nội dung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các giờ của nó kết thúc từ hôm nay. Lần uống đã ghi vẫn giữ.'**
+  String get setDeleteBody;
+
+  /// Xác nhận xóa thời gian biểu: nút xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa'**
+  String get setDeleteAction;
+
+  /// Thông báo nhỏ sau khi xóa thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xóa thời gian biểu \"{name}\"'**
+  String setDeleted(String name);
+
+  /// Thông báo nhỏ sau khi xóa thời gian biểu: nút hoàn tác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác'**
+  String get setUndo;
+
+  /// Thông báo nhỏ sau khi bật thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bật thời gian biểu \"{name}\"'**
+  String setEnabledOn(String name);
+
+  /// Thông báo nhỏ sau khi tắt thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tắt thời gian biểu \"{name}\"'**
+  String setEnabledOff(String name);
+
+  /// Thông báo nhỏ sau khi tạo thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo thời gian biểu \"{name}\"'**
+  String setCreated(String name);
+
+  /// Màn Đặt lịch: nhãn ô chọn thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian biểu'**
+  String get setPickLabel;
+
+  /// Màn Thời gian biểu uống khi chưa có thời gian biểu nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thời gian biểu. Lập giờ uống cho cả ngày.'**
+  String get setNoneYet;
+
+  /// Hộp thoại tạo thời gian biểu: báo thời gian biểu đang chạy sẽ tắt vì chỉ một cái chạy một lúc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian biểu \"{name}\" đang chạy sẽ tắt.'**
+  String setNewReplaces(String name);
+
+  /// Thông báo nhỏ sau khi bật một thời gian biểu làm thời gian biểu đang chạy tắt đi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bật \"{name}\", tắt \"{other}\"'**
+  String setEnabledOnReplacing(String name, String other);
+
+  /// Thẻ lịch uống ở tab Bổ sung (hàng trên, không dòng phụ) và Lần uống hôm nay trống: không thời gian biểu nào chạy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thời gian biểu nào đang chạy'**
+  String get setNoneRunning;
+
+  /// Thẻ lịch uống ở tab Bổ sung: phần Lần uống hôm nay khi không thời gian biểu nào chạy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có lịch uống hôm nay.'**
+  String get todayDosesNoRunning;
+
+  /// Đặt lịch khi không thời gian biểu nào chạy: lựa chọn tạo thời gian biểu mới.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian biểu mới'**
+  String get setPickNew;
+
+  /// Đặt lịch khi chưa có thời gian biểu nào: lời giải thích dưới ô Thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thời gian biểu nào. Lịch này vào thời gian biểu mới.'**
+  String get setPickNoSetsHint;
+
+  /// Đặt lịch khi không thời gian biểu nào chạy: lời giải thích dưới ô chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.'**
+  String get setPickNoneRunningHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

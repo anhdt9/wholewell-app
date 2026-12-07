@@ -13,9 +13,7 @@ flowchart LR
   KHOA -->|Có| MK[Mở khóa máy] --> DG
   KHOA -->|Không| DG[Thông báo: Đang ghi lần uống]
   DG --> KQ{Kết quả}
-  KQ -->|Đã ghi| XN[Thông báo: Đã ghi lần uống]
-  XN -->|Sau 5 giây| DONG[Thông báo đóng]
-  XN -->|Chạm| LU
+  KQ -->|Đã ghi| XN[Thông báo đóng ngay, Toast: Đã đánh dấu đã uống]
   KQ -->|Đã đánh dấu từ trước| DONG
   KQ -->|Đã ghi, có chất mới vượt giới hạn| UL[Thông báo: Có thông tin mới cần xem]
   KQ -->|Có hộp đã hết hạn| HH[Thông báo: Chưa ghi vì hộp hết hạn]
@@ -31,7 +29,7 @@ flowchart LR
 |---|---|---|---|
 | Thông báo nhắc giờ (đổi chữ và nút) | Ghi bằng một chạm | Chuông nhắc | Thông báo "Đang ghi"; "Lần uống hôm nay" |
 | Thông báo "Đang ghi" (mới) | Báo đã nhận lệnh, không bấm được hai lần | Nút "Đã uống" | "Đã ghi", đóng, hoặc thông báo "Chưa ghi" |
-| Thông báo "Đã ghi" (thêm 05/12/2026) | Cho biết lần uống đã được ghi | Thông báo "Đang ghi" | Tự mất sau 5 giây; chạm: "Lần uống hôm nay" |
+| Toast "Đã đánh dấu đã uống" (đổi 07/12/2026, thay thông báo "Đã ghi" tự mất sau 5 giây) | Cho biết lần uống đã được ghi | Thông báo "Đang ghi" | Tự mất sau vài giây; thông báo nhắc đã đóng |
 | Thông báo "Chưa ghi" (mới, hai nội dung) | Không để lần uống mất âm thầm | Thông báo "Đang ghi" | Bảng "Đến giờ uống" |
 | Thông báo "Có thông tin mới cần xem" (đổi chữ) | Có chất mới vượt giới hạn an toàn | Sau khi ghi | Cảnh báo hôm nay |
 | Bảng "Đến giờ uống" (giữ nguyên) | Chọn loại và giờ rồi ghi | Thông báo "Chưa ghi"; nút "Đã uống" trên Android 9 tới 11 | Hỏi trừ hộp hết hạn, Bảng cảnh báo |
@@ -121,7 +119,7 @@ Dòng trên cùng của mỗi thông báo (tên app, giờ thông báo tới) do
 |---|---|---|---|---|
 | Thông báo sau khi bấm "Đã uống" | Đã đánh dấu từ trước: đóng, không ghi thêm | "Đang ghi lần uống…" | "Chưa ghi được…" hoặc "Chưa ghi vì có hộp đã hết hạn…" | Đã ghi và có chất mới vượt giới hạn: "Có thông tin mới cần xem" |
 
-Ghi xong: "Đã ghi…", tự mất sau 5 giây. Hết kho vẫn ghi và báo đã ghi, như ghi trong app.
+Ghi xong: thông báo nhắc đóng ngay và hiện Toast "Đã đánh dấu đã uống" (chủ dự án 07/12/2026, thay thông báo "Đã ghi…" tự mất sau 5 giây). Hết kho vẫn ghi và báo đã ghi, như ghi trong app.
 
 ## Nội dung chữ
 
@@ -133,8 +131,8 @@ Ghi xong: "Đã ghi…", tự mất sau 5 giây. Hết kho vẫn ghi và báo đ
 | Nút trên thông báo, một loại | `Đã uống` · `Mở app` |
 | Nút trên thông báo, từ hai loại cùng giờ (Android 12 trở lên) | `Đã uống cả {n}` · `Mở app` |
 | Đang ghi | `Đang ghi lần uống…` |
-| Đã ghi, một loại (tiêu đề, không có dòng dưới) | `Đã ghi lần uống lúc {giờ}` |
-| Đã ghi, từ hai loại (tiêu đề, không có dòng dưới) | `Đã ghi {n} loại lúc {giờ}` |
+| Toast khi đã ghi, một loại | `Đã đánh dấu đã uống` |
+| Toast khi đã ghi, từ hai loại | `Đã đánh dấu đã uống {n} loại` |
 | Ghi lỗi | `Chưa ghi được lần uống. Chạm để ghi trong app.` |
 | Hộp hết hạn | `Chưa ghi vì có hộp đã hết hạn. Chạm để chọn cách ghi.` |
 | Vượt giới hạn (tiêu đề) | `Có thông tin mới cần xem` |

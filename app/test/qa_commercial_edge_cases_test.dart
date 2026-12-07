@@ -193,41 +193,54 @@ void main() {
       expect(await state.todayFoods(), isEmpty);
     });
 
-    test('Gói dữ liệu + schedule slot bảo mật: payload nhắc giờ không mang tên chất hay sản phẩm', () async {
-      final scheduler = FakeNotificationService();
-      final state = await _makeReadyState(pack, scheduler: scheduler);
-      addTearDown(state.dispose);
+    test(
+      'Gói dữ liệu + schedule slot bảo mật: payload nhắc giờ không mang tên chất; tên sản phẩm chỉ khi bật hiện tên',
+      () async {
+        final scheduler = FakeNotificationService();
+        final state = await _makeReadyState(pack, scheduler: scheduler);
+        addTearDown(state.dispose);
 
-      final pid = await state.createProductWithIngredientsAndBox(
-        name: 'Biochemical Secret Vitamin C 1000',
-        countUnit: CountUnit.tablet,
-        unitsPerServing: 1,
-        ingredients: const [
-          IngredientDraft(
-            nutrientId: 'vitC',
-            form: 'unknown',
-            amountPerServing: 1000,
-            unit: 'mg',
-            labelAmount: 1000,
-            labelUnit: 'mg',
-            origin: IngredientOrigin.manual,
-            confirmed: true,
-          ),
-        ],
-        initialBoxRemaining: 30,
-      );
-      expect(pid, isNotNull);
-      await state.addSchedule(pid, 7 * 60, 1.0, validFrom: dayKey(clock.now()));
-      startTestCoordinator(state);
-      await state.enableNotifications(consentVersion: 'notif-1');
-      await pumpEventQueue();
+        final pid = await state.createProductWithIngredientsAndBox(
+          name: 'Biochemical Secret Vitamin C 1000',
+          countUnit: CountUnit.tablet,
+          unitsPerServing: 1,
+          ingredients: const [
+            IngredientDraft(
+              nutrientId: 'vitC',
+              form: 'unknown',
+              amountPerServing: 1000,
+              unit: 'mg',
+              labelAmount: 1000,
+              labelUnit: 'mg',
+              origin: IngredientOrigin.manual,
+              confirmed: true,
+            ),
+          ],
+          initialBoxRemaining: 30,
+        );
+        expect(pid, isNotNull);
+        await state.addSchedule(pid, 7 * 60, 1.0, validFrom: dayKey(clock.now()));
+        // Tắt hiện tên: payload không mang tên sản phẩm lẫn chất.
+        await state.saveDayTimesSettings((await state.dayTimesSettings()).copyWith(reminderShowDetails: false));
+        startTestCoordinator(state);
+        await state.enableNotifications(consentVersion: 'notif-1');
+        await pumpEventQueue();
 
-      expect(scheduler.syncedSlots, hasLength(1));
-      final payload = scheduler.syncedSlots.single.toMap().toString();
-      expect(payload, isNot(contains('Secret')));
-      expect(payload, isNot(contains('Vitamin')));
-      expect(payload, isNot(contains('1000')));
-    });
+        expect(scheduler.syncedSlots, hasLength(1));
+        final hidden = scheduler.syncedSlots.single.toMap().toString();
+        expect(hidden, isNot(contains('Secret')));
+        expect(hidden, isNot(contains('Vitamin')));
+        expect(hidden, isNot(contains('1000')));
+
+        // Bật hiện tên (mặc định): chỉ thêm tên sản phẩm, không có tên chất hay liều lượng.
+        await state.saveDayTimesSettings((await state.dayTimesSettings()).copyWith(reminderShowDetails: true));
+        await pumpEventQueue();
+        final shown = scheduler.syncedSlots.single.toMap().toString();
+        expect(shown, contains('Biochemical Secret Vitamin C 1000'));
+        expect(shown, isNot(contains('vitC')));
+        expect(shown, isNot(contains('amount')));
+      },
+    );
 
     testWidgets('TodayDosesScreen chống double-tap Đã uống khi DB ghi chậm', (tester) async {
       final slowRepo = _SlowWorkoutRepo();

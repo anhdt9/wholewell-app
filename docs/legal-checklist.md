@@ -19,7 +19,7 @@ Cập nhật: 26/11/2026 · Áp dụng cho MVP Android (`wholewell-app`, `mvpCon
 - **Tác động & Biện pháp giảm thiểu rủi ro:**
   - *Rò rỉ từ thiết bị mất/bị truy cập trái phép:* Mã hóa toàn bộ CSDL bằng ChaCha20; khóa chỉ mở khi thiết bị đã mở khóa (`minSdk 28`, `setUnlockedDeviceRequired`).
   - *Rò rỉ qua sao lưu đám mây hệ điều hành:* Tắt `android:allowBackup="false"`, `fullBackupContent="false"`, `dataExtractionRules` chặn cả cloud backup lẫn chuyển máy.
-  - *Rò rỉ qua thông báo màn hình khóa:* Mặc định `ReminderLogic.kt` chỉ hiển thị số loại đến giờ (`"Đến giờ uống, X loại"`), không ghi tên chất hay tên sản phẩm. Tùy chọn `"Hiện tên sản phẩm trên thông báo"` (`reminder_show_details`) tắt mặc định và chỉ kèm tên sản phẩm (không bao giờ hiện tên chất hay liều lượng) khi người dùng tự bật.
+  - *Rò rỉ qua thông báo màn hình khóa:* Mặc định `ReminderLogic.kt` chỉ hiển thị số loại đến giờ (`"Đến giờ uống, X loại"`), không ghi tên chất hay tên sản phẩm. Tùy chọn `"Hiện tên sản phẩm trên thông báo"` (`reminder_show_details`) **bật mặc định từ 07/12/2026 theo quyết định của chủ dự án** (trước đó tắt mặc định); bật thì chỉ kèm tên sản phẩm (không bao giờ hiện tên chất hay liều lượng) và màn Nhắc giờ có cảnh báo về màn hình khóa; người dùng tắt được bất cứ lúc nào. Dữ liệu cũ đã có giá trị thì giữ nguyên, không tự đổi.
   - *Rò rỉ qua Google Drive:* Chỉ dùng phạm vi `drive.appdata` ẩn danh mục, dữ liệu mã hóa Argon2id trước khi rời máy bằng mã do người dùng tự giữ.
 
 ## 2. Nghị định 98/2021/NĐ-CP & Phân định công cụ tham chiếu

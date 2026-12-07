@@ -530,6 +530,28 @@ int weekdayIndexOf(String day) {
 /// Lịch có chạy vào thứ của [day] không ([Schedule.weekdays]).
 bool weekdayMaskHas(int mask, String day) => (mask >> weekdayIndexOf(day)) & 1 == 1;
 
+/// Mã thời gian biểu mặc định (thời gian biểu đầu tiên, tạo cùng lược đồ v7) và tên của nó.
+const defaultScheduleSetId = 1;
+const defaultScheduleSetName = 'Thời gian biểu của tôi';
+
+/// Một thời gian biểu uống (bộ lịch, đặc tả timetables): có tên, bật hoặc tắt; các lịch thuộc nó qua [Schedule.setId].
+class ScheduleSet {
+  final int id;
+  final String name;
+
+  /// Đang bật: lịch của nó chạy. Tắt thì lịch kết thúc (giữ ở dạng [Schedule.suspended]) cho tới khi bật lại.
+  final bool enabled;
+  const ScheduleSet(this.id, this.name, {this.enabled = true});
+}
+
+/// Dữ liệu để Hoàn tác việc xóa một thời gian biểu: các lịch đã bị kết thúc, kèm ngày kết thúc và cờ tắt trước đó.
+class ScheduleSetDeletion {
+  final int setId;
+  final bool wasEnabled;
+  final List<({int scheduleId, String? previousValidTo, bool wasSuspended, String? suspendedTo})> schedules;
+  const ScheduleSetDeletion(this.setId, this.wasEnabled, this.schedules);
+}
+
 class Schedule {
   final int id;
   final int productId;
@@ -551,6 +573,12 @@ class Schedule {
   /// Có nhắc giờ ở [timeOfDay] (lịch không giờ mặc định không nhắc).
   final bool remind;
 
+  /// Thời gian biểu chứa lịch này ([defaultScheduleSetId] khi lịch cũ).
+  final int setId;
+
+  /// Lịch bị kết thúc do Tắt thời gian biểu của nó; bật lại thì lập lại từ hôm nay.
+  final bool suspended;
+
   const Schedule(
     this.id,
     this.productId,
@@ -561,14 +589,27 @@ class Schedule {
     this.weekdays = allWeekdays,
     this.anytime = false,
     this.remind = true,
+    this.setId = defaultScheduleSetId,
+    this.suspended = false,
   });
 
   /// Chạy mỗi ngày (đủ 7 thứ).
   bool get daily => weekdays == allWeekdays;
 
   /// Bản sao với ngày kết thúc [to] (`YYYY-MM-DD`, ngày đầu tiên lịch không còn hiệu lực); các trường khác giữ nguyên.
-  Schedule withValidTo(String? to) =>
-      Schedule(id, productId, timeOfDay, servings, validFrom, to, weekdays: weekdays, anytime: anytime, remind: remind);
+  Schedule withValidTo(String? to) => Schedule(
+    id,
+    productId,
+    timeOfDay,
+    servings,
+    validFrom,
+    to,
+    weekdays: weekdays,
+    anytime: anytime,
+    remind: remind,
+    setId: setId,
+    suspended: suspended,
+  );
 
   /// Còn hiệu lực vào [day] và trúng thứ của [day].
   bool runsOn(String day) =>
@@ -623,7 +664,7 @@ class DayTimesSettings {
     this.hasBreakfast = true,
     this.hasLunch = true,
     this.hasDinner = true,
-    this.reminderShowDetails = false,
+    this.reminderShowDetails = true,
   });
 
   DayTimesSettings copyWith({

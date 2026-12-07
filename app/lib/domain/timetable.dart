@@ -35,10 +35,10 @@ bool canEditSchedule(TimetableRow r, String today) =>
 /// cùng ngày cũng vậy).
 bool isOnlyToday(Schedule s, String today) => s.validFrom == today && s.validTo == nextDay(today);
 
-/// Dòng còn đổi được ở màn một giờ: lịch hằng ngày có giờ, chưa có ngày kết thúc và không tạm dừng. Lịch theo thứ, không
-/// giờ hay có ngày kết thúc sửa ở màn đặt lịch của sản phẩm.
+/// Dòng còn đổi được ở màn một giờ: lịch có giờ (mỗi ngày hay theo thứ), chưa có ngày kết thúc và không tạm dừng. Lịch
+/// không giờ hay có ngày kết thúc sửa ở màn đặt lịch của sản phẩm.
 bool isEditableRow(TimetableRow r) =>
-    r.schedule.validTo == null && r.state != ScheduleRowState.paused && r.schedule.daily && !r.schedule.anytime;
+    r.schedule.validTo == null && r.state != ScheduleRowState.paused && !r.schedule.anytime;
 
 class Timetable {
   Timetable._(this.rows, this.today);
@@ -139,10 +139,10 @@ class Timetable {
     return null;
   }
 
-  /// Lịch còn đổi được ở giờ [timeOfDay].
-  List<Schedule> editableAt(int timeOfDay) => [
+  /// Lịch còn đổi được ở giờ [timeOfDay] vào đúng các thứ [weekdays] (mặc định mỗi ngày).
+  List<Schedule> editableAt(int timeOfDay, {int weekdays = allWeekdays}) => [
     for (final r in rows)
-      if (r.schedule.timeOfDay == timeOfDay && isEditableRow(r)) r.schedule,
+      if (r.schedule.timeOfDay == timeOfDay && r.schedule.weekdays == weekdays && isEditableRow(r)) r.schedule,
   ];
 
   /// Lịch của [productIds] còn chạy tới ngày mai trở đi (chưa kết thúc hoặc kết thúc xa), gồm cả lịch đang tạm dừng.
@@ -194,6 +194,82 @@ Timetable buildTimetable(Iterable<Schedule> schedules, String today) {
   ], today);
 }
 
+/// Một thời gian biểu trên màn Thời gian biểu uống (đặc tả timetables): bản dựng giờ của nó (rỗng khi đang tắt), số giờ
+/// khác nhau và số sản phẩm.
+class ScheduleSetSection {
+  const ScheduleSetSection({
+    required this.set,
+    required this.timetable,
+    required this.hourCount,
+    required this.productCount,
+  });
+
+  final ScheduleSet set;
+  final Timetable timetable;
+  final int hourCount;
+  final int productCount;
+
+  bool get enabled => set.enabled;
+}
+
+/// Các thời gian biểu, cái đang chạy lên đầu rồi theo mã; mỗi cái dựng từ lịch của nó trong [upcoming]; thời gian biểu
+/// đang tắt đếm giờ và sản phẩm từ lịch bị tắt trong [suspended]. Lịch không giờ cố định tính một "giờ" chung.
+List<ScheduleSetSection> buildScheduleSetSections({
+  required Iterable<ScheduleSet> sets,
+  required Iterable<Schedule> upcoming,
+  required Iterable<Schedule> suspended,
+  required String today,
+}) {
+  ({int hours, int products}) count(Iterable<Schedule> schedules) => (
+    hours:
+        {
+          for (final s in schedules)
+            if (!s.anytime) s.timeOfDay,
+        }.length +
+        (schedules.any((s) => s.anytime) ? 1 : 0),
+    products: {for (final s in schedules) s.productId}.length,
+  );
+  final ordered = [
+    for (final set in sets)
+      if (set.enabled) set,
+    for (final set in sets)
+      if (!set.enabled) set,
+  ];
+  return [
+    for (final set in ordered)
+      if (set.enabled)
+        () {
+          final timetable = buildTimetable([
+            for (final s in upcoming)
+              if (s.setId == set.id) s,
+          ], today);
+          final c = count([
+            for (final r in timetable.rows)
+              if (r.state != ScheduleRowState.paused) r.schedule,
+          ]);
+          return ScheduleSetSection(
+            set: set,
+            timetable: timetable,
+            hourCount: c.hours,
+            productCount: {for (final r in timetable.rows) r.schedule.productId}.length,
+          );
+        }()
+      else
+        () {
+          final c = count([
+            for (final s in suspended)
+              if (s.setId == set.id) s,
+          ]);
+          return ScheduleSetSection(
+            set: set,
+            timetable: buildTimetable(const [], today),
+            hourCount: c.hours,
+            productCount: c.products,
+          );
+        }(),
+  ];
+}
+
 int _byTimeProductId(Schedule a, Schedule b) {
   var c = a.timeOfDay.compareTo(b.timeOfDay);
   if (c != 0) return c;
@@ -220,12 +296,15 @@ String newScheduleStart(Iterable<Schedule> all, int productId, int timeOfDay, St
 /// Một dòng sản phẩm của màn một giờ: lịch đang sửa (null khi thêm mới) và số khẩu phần (null khi không tích).
 typedef SlotEntry = ({Schedule? existing, int productId, double? servings});
 
-/// Thay đổi khi lưu một giờ với [entries]; lịch không đổi thì không có thay đổi nào.
+/// Thay đổi khi lưu một giờ với [entries] vào các thứ [weekdays] (mặc định mỗi ngày); lịch không đổi thì không có thay đổi
+/// nào.
 List<ScheduleEdit> slotEdits(
   List<SlotEntry> entries, {
   required int timeOfDay,
   required Iterable<Schedule> all,
   required String today,
+  int weekdays = allWeekdays,
+  int? setId,
 }) => [
   for (final (:existing, :productId, :servings) in entries)
     if (existing == null) ...[
@@ -235,11 +314,18 @@ List<ScheduleEdit> slotEdits(
           timeOfDay: timeOfDay,
           servings: servings,
           validFrom: newScheduleStart(all, productId, timeOfDay, today),
+          weekdays: weekdays,
+          setId: setId,
         ),
     ] else if (servings == null)
       StopSchedule(existing)
-    else if (existing.timeOfDay != timeOfDay || existing.servings != servings)
-      ReviseSchedule(existing, timeOfDay: timeOfDay, servings: servings),
+    else if (existing.timeOfDay != timeOfDay || existing.servings != servings || existing.weekdays != weekdays)
+      ReviseSchedule(
+        existing,
+        timeOfDay: timeOfDay,
+        servings: servings,
+        weekdays: existing.weekdays == weekdays ? null : weekdays,
+      ),
 ];
 
 /// Thay đổi để [schedules] nghỉ tới [resumeDay] (sau [today]). Lịch đã có ngày kết thúc giữ nguyên; lịch đang tạm dừng
@@ -313,7 +399,7 @@ Map<String, List<Schedule>> previewEdits(
     switch (edit) {
       case StopSchedule(:final schedule):
         close(schedule, effective(schedule));
-      case ReviseSchedule(:final schedule, :final timeOfDay, :final servings):
+      case ReviseSchedule(:final schedule, :final timeOfDay, :final servings, :final weekdays):
         final from = effective(schedule);
         close(schedule, from);
         open(
@@ -322,7 +408,7 @@ Map<String, List<Schedule>> previewEdits(
           servings,
           from,
           validTo: schedule.validTo,
-          weekdays: schedule.weekdays,
+          weekdays: weekdays ?? schedule.weekdays,
           anytime: schedule.anytime,
           remind: schedule.remind,
         );
@@ -350,6 +436,15 @@ Map<String, List<Schedule>> previewEdits(
   }
   for (final s in result) {
     if (s.validFrom.compareTo(today) > 0 && scheduleNotEnded(s, today)) days.add(s.validFrom);
+  }
+  // Có lịch theo thứ: tổng mỗi ngày khác nhau, xét 7 ngày liên tiếp từ ngày mai (đủ mỗi thứ một lần, mọi thay đổi đã áp
+  // dụng).
+  if (result.any((s) => !s.daily && scheduleNotEnded(s, today))) {
+    var day = nextDay(today);
+    for (var i = 0; i < 7; i++) {
+      days.add(day);
+      day = nextDay(day);
+    }
   }
   return {for (final day in days.toList()..sort()) day: activeOn(result, day)};
 }

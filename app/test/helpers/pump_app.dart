@@ -488,6 +488,7 @@ SupplementsViewModel testSupplementsViewModel(AppBootstrap state) {
     supplements: state.supplementRepository,
     schedules: state.scheduleRepository,
     settings: state.settingsRepository,
+    journalDay: state.journalDayRepository,
     pack: state.pack,
   );
   addTearDown(vm.dispose);

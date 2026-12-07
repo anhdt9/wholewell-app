@@ -159,8 +159,8 @@ void main() {
       // Đồng hồ trùng ngày ghi: chỉ lần ghi của hôm nay mới có thể bị ghi "đã đọc".
       final result = await withClock(Clock.fixed(_now), () => _useCase(s, n).log(_request([mg.schedule])));
 
-      // Thông báo chung đã báo việc ghi: không thêm thông báo xác nhận.
-      expect(result, _logged(0));
+      // Vẫn báo số lần vừa ghi để phần Android hiện Toast "Đã đánh dấu đã uống", kể cả khi có thông báo chung.
+      expect(result, _logged(1));
       expect(n.ulAlertCount, 1);
       expect(n.ulAlertSaysLogged, isTrue);
       // Không có bảng phản hồi nên người dùng chưa thấy chất nào: thẻ và huy hiệu chuông ở Hôm nay phải còn.

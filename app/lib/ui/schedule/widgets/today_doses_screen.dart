@@ -87,6 +87,14 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
                 onAction: () => unawaited(context.pushOnce<void>(AppRoutes.addProduct)),
               );
             }
+            if (vm.noneRunning) {
+              return EmptyState(
+                icon: Symbols.schedule,
+                message: l10n.setNoneRunning,
+                actionLabel: l10n.timetableOpen,
+                onAction: () => unawaited(context.pushOnce<void>(AppRoutes.timetable)),
+              );
+            }
             if (vm.noneToday) {
               return EmptyState(
                 icon: Symbols.schedule,

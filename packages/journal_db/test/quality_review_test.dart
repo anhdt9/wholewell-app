@@ -28,7 +28,7 @@ void main() {
     await repo.close();
     final db = _raw(DbFiles(dir), keys);
     addTearDown(db.close);
-    expect(currentSchemaVersion, 6);
+    expect(currentSchemaVersion, 7);
     expect(_indexNames(db), containsAll(_indexes));
     final plan = db
         .select('EXPLAIN QUERY PLAN SELECT * FROM food_entries ORDER BY at DESC, id DESC LIMIT 20')
@@ -51,6 +51,11 @@ void main() {
       db.execute('DROP INDEX $name');
     }
     db.execute('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    db.execute('DROP INDEX IF EXISTS schedules_set');
+    db.execute('ALTER TABLE schedules DROP COLUMN set_id');
+    db.execute('ALTER TABLE schedules DROP COLUMN suspended');
+    db.execute('ALTER TABLE schedules DROP COLUMN suspended_to');
+    db.execute('DROP TABLE schedule_sets');
     db.execute('ALTER TABLE schedules DROP COLUMN weekdays');
     db.execute('ALTER TABLE schedules DROP COLUMN anytime');
     db.execute('ALTER TABLE schedules DROP COLUMN remind');
@@ -85,6 +90,11 @@ void main() {
     final files = DbFiles(dir);
     final db = _raw(files, keys);
     db.execute('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    db.execute('DROP INDEX IF EXISTS schedules_set');
+    db.execute('ALTER TABLE schedules DROP COLUMN set_id');
+    db.execute('ALTER TABLE schedules DROP COLUMN suspended');
+    db.execute('ALTER TABLE schedules DROP COLUMN suspended_to');
+    db.execute('DROP TABLE schedule_sets');
     db.execute('ALTER TABLE schedules DROP COLUMN weekdays');
     db.execute('ALTER TABLE schedules DROP COLUMN anytime');
     db.execute('ALTER TABLE schedules DROP COLUMN remind');

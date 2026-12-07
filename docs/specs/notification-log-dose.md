@@ -46,8 +46,8 @@ Không có số liệu hay quy tắc mới.
 - [ ] Thông báo 23:00, bấm lúc 00:30: ghi vào lần của hôm qua (cả qua bảng "Đến giờ uống"); lần tối nay vẫn được nhắc.
 - [ ] Chỉ còn hộp hết hạn: CSDL không đổi, có thông báo mời mở app, mở thì hỏi trừ hộp.
 - [ ] Lần ghi làm vượt giới hạn an toàn: có thông báo chung "Có thông tin mới cần xem", chất đó chưa bị tính là đã đọc.
-- [ ] Ghi xong: thông báo nhắc thành "Đã ghi lần uống lúc {giờ}" hoặc "Đã ghi {n} loại lúc {giờ}", không kêu, tự mất sau 5 giây; đã đánh dấu từ trước thì chỉ đóng.
-- [ ] Ghi từ nút này mà có chất mới vượt giới hạn: thông báo chung có dòng "Đã ghi lần uống.", không có xác nhận thứ hai.
+- [ ] Ghi xong: thông báo nhắc đóng ngay và hiện Toast "Đã đánh dấu đã uống" (từ hai loại: "Đã đánh dấu đã uống {n} loại"); đã đánh dấu từ trước thì chỉ đóng.
+- [ ] Ghi từ nút này mà có chất mới vượt giới hạn: thông báo chung có dòng "Đã ghi lần uống.", vẫn có Toast như trên.
 - [ ] Ghi lỗi hoặc quá hạn: CSDL không đổi, có thông báo "Chưa ghi được".
 - [ ] App đang ở nền: ghi trong app, mở lại thấy ngay lần đã uống.
 - [ ] Máy đang khóa (Android 12 trở lên): phải mở khóa rồi mới ghi.
@@ -58,6 +58,6 @@ Không có số liệu hay quy tắc mới.
 
 ## Câu hỏi đã chốt (chủ dự án duyệt cả 4 đề xuất, 04/12/2026)
 1. Giờ nhắc có từ hai loại: "Đã uống cả {n}" ghi hết; muốn bớt loại thì chạm "Mở app".
-2. Ghi xong không hiện thông báo xác nhận hay "Hoàn tác"; bấm nhầm thì vuốt xóa trong Nhật ký (kho được trả lại). **Đổi 05/12/2026:** chủ dự án bấm "Đã uống" trên S24 mà không thấy phản hồi nào, duyệt đề xuất thêm xác nhận tự mất sau 5 giây; vẫn không có "Hoàn tác" trên thông báo.
+2. Ghi xong không hiện thông báo xác nhận hay "Hoàn tác"; bấm nhầm thì vuốt xóa trong Nhật ký (kho được trả lại). **Đổi 05/12/2026:** chủ dự án bấm "Đã uống" trên S24 mà không thấy phản hồi nào, duyệt đề xuất thêm xác nhận tự mất sau 5 giây; vẫn không có "Hoàn tác" trên thông báo. **Đổi 07/12/2026:** chủ dự án thấy thông báo ẩn chậm và không có Toast; thay thông báo xác nhận bằng Toast "Đã đánh dấu đã uống" và đóng thông báo nhắc ngay khi ghi xong (cả khi có thông báo cảnh báo vượt giới hạn kèm theo).
 3. Android 9 tới 11 giữ cách mở app.
 4. Đưa chạy nền vào MVP, riêng cho việc này.

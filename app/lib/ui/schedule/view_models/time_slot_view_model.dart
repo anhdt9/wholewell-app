@@ -36,10 +36,14 @@ class TimeSlotViewModel extends ChangeNotifier {
     required SettingsRepository settings,
     required this.pack,
     this.originalTime,
+    this.originalWeekdays = allWeekdays,
+    this.setId,
   }) : _schedules = schedules,
        _safety = ScheduleSafetyUseCase(pack),
        today = dayKey(clock.now()) {
     _timeOfDay = originalTime ?? 0;
+    _weekly = originalWeekdays != allWeekdays;
+    _weekdays = _weekly ? originalWeekdays : 0;
     _upcoming = schedules.watchFrom(today, _onData);
     _day = schedules.watchDay(today, _onData);
     _catalog = supplements.watchCatalog(_onData);
@@ -61,6 +65,12 @@ class TimeSlotViewModel extends ChangeNotifier {
   /// Giờ đang sửa (phút trong ngày); null khi thêm giờ mới.
   final int? originalTime;
 
+  /// Các thứ của giờ đang sửa (mặt nạ 7 bit, bit 0 là thứ hai); mỗi ngày khi thêm giờ mới hay sửa giờ hằng ngày.
+  final int originalWeekdays;
+
+  /// Thời gian biểu của giờ này: chỉ lịch của nó nằm trong màn, lịch mới vào nó; null: không phân biệt (như trước).
+  final int? setId;
+
   final String today;
 
   late final CacheHandle<List<Schedule>> _upcoming;
@@ -79,6 +89,10 @@ class TimeSlotViewModel extends ChangeNotifier {
   final _servings = <int, double?>{};
   late int _timeOfDay;
   bool _timeChosen = false;
+
+  /// Đang chọn "Theo thứ" và các thứ đã chọn (mặt nạ 7 bit); bỏ chọn một ô rồi chọn lại vẫn giữ các ô khác.
+  late bool _weekly;
+  late int _weekdays;
 
   bool get isEdit => originalTime != null;
   bool get loaded => _rows != null;
@@ -99,7 +113,7 @@ class TimeSlotViewModel extends ChangeNotifier {
   /// Dựng các dòng một lần khi dữ liệu đọc xong; giờ mặc định của giờ mới theo giờ trong ngày.
   void _read() {
     if (!_upcoming.loaded || !_catalog.loaded || !_settings.loaded) return;
-    final timetable = buildTimetable(_upcoming.value, today);
+    final timetable = _timetable;
     if (originalTime == null && !_timeChosen) {
       _timeOfDay = EditScheduleViewModel.defaultTimeOfDay(
         dayTimes,
@@ -107,7 +121,9 @@ class TimeSlotViewModel extends ChangeNotifier {
       );
     }
     if (_rows != null) return;
-    final here = originalTime == null ? const <Schedule>[] : timetable.editableAt(originalTime!);
+    final here = originalTime == null
+        ? const <Schedule>[]
+        : timetable.editableAt(originalTime!, weekdays: originalWeekdays);
     final built = [
       for (final s in here)
         if (_productOf(s.productId) case final product?) SlotRow(product, s),
@@ -152,8 +168,29 @@ class TimeSlotViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Thêm giờ mới thì phải tích ít nhất một sản phẩm mới lưu được.
-  bool get canSave => isEdit || _ticked.isNotEmpty;
+  bool get weekly => _weekly;
+
+  /// Các thứ đã chọn khi [weekly] (mặt nạ 7 bit, bit 0 là thứ hai).
+  int get weekdays => _weekdays;
+
+  /// Theo thứ mà chưa chọn thứ nào: chưa lưu được.
+  bool get weekdaysMissing => _weekly && _weekdays == 0;
+
+  /// Các thứ sẽ lưu: đã chọn đủ 7 thứ hay chưa chọn thứ nào thì là mỗi ngày.
+  int get effectiveWeekdays => _weekly && _weekdays != 0 ? _weekdays : allWeekdays;
+
+  void setWeekly(bool weekly) {
+    _weekly = weekly;
+    notifyListeners();
+  }
+
+  void toggleWeekday(int index) {
+    _weekdays ^= 1 << index;
+    notifyListeners();
+  }
+
+  /// Thêm giờ mới thì phải tích ít nhất một sản phẩm mới lưu được; Theo thứ thì phải chọn ít nhất một thứ.
+  bool get canSave => !weekdaysMissing && (isEdit || _ticked.isNotEmpty);
 
   /// Dòng đã tích đầu tiên có lượng chưa hợp lệ.
   int? get firstInvalidRow {
@@ -170,7 +207,11 @@ class TimeSlotViewModel extends ChangeNotifier {
   int get existingCount => rows.where((r) => r.existing != null).length;
 
   bool get hasChanges =>
-      (isEdit ? _timeOfDay != originalTime : _timeChosen) || firstInvalidRow != null || edits().isNotEmpty;
+      (isEdit ? _timeOfDay != originalTime : _timeChosen) ||
+      effectiveWeekdays != originalWeekdays ||
+      weekdaysMissing ||
+      firstInvalidRow != null ||
+      edits().isNotEmpty;
 
   /// Thay đổi sẽ ghi nếu lưu; dòng có lượng chưa hợp lệ tính theo lượng lúc mở.
   List<ScheduleEdit> edits() => slotEdits(
@@ -183,21 +224,39 @@ class TimeSlotViewModel extends ChangeNotifier {
         ),
     ],
     timeOfDay: _timeOfDay,
-    all: _upcoming.value,
+    all: _scoped,
     today: today,
+    weekdays: effectiveWeekdays,
+    setId: setId,
   );
 
-  Timetable get _timetable => buildTimetable(_upcoming.value, today);
+  /// Lịch của thời gian biểu đang sửa (mọi lịch khi không chỉ định thời gian biểu).
+  List<Schedule> get _scoped => [
+    for (final s in _upcoming.value)
+      if (setId == null || s.setId == setId) s,
+  ];
 
-  /// Giờ đang chọn khác giờ lúc mở và đã có lịch: lưu thì gộp chung.
-  bool get mergesIntoSlot => _timeOfDay != originalTime && _timetable.editableAt(_timeOfDay).isNotEmpty;
+  Timetable get _timetable => buildTimetable(_scoped, today);
 
-  /// Lịch khác của sản phẩm ở dòng [row] (đã tích) vào giờ đang chọn: lưu thì uống hai lần.
+  /// Giờ hay các thứ đang chọn khác lúc mở và đã có lịch đúng giờ và đúng các thứ đó: lưu thì gộp chung.
+  bool get mergesIntoSlot =>
+      (_timeOfDay != originalTime || effectiveWeekdays != originalWeekdays) &&
+      _timetable.editableAt(_timeOfDay, weekdays: effectiveWeekdays).isNotEmpty;
+
+  /// Lịch khác của sản phẩm ở dòng [row] (đã tích) vào giờ đang chọn và có thứ trùng với các thứ đang chọn: lưu thì
+  /// uống hai lần.
   Schedule? duplicateAt(int row) {
     if (!_ticked.contains(row)) return null;
     final own = {for (final r in rows) r.existing?.id};
-    for (final s in _timetable.editableAt(_timeOfDay)) {
-      if (s.productId == rows[row].product.id && !own.contains(s.id)) return s;
+    for (final t in _timetable.rows) {
+      final s = t.schedule;
+      if (s.productId == rows[row].product.id &&
+          s.timeOfDay == _timeOfDay &&
+          isEditableRow(t) &&
+          s.weekdays & effectiveWeekdays != 0 &&
+          !own.contains(s.id)) {
+        return s;
+      }
     }
     return null;
   }
@@ -213,24 +272,29 @@ class TimeSlotViewModel extends ChangeNotifier {
 
   Set<int> get _tickedProducts => {for (final i in _ticked) rows[i].product.id};
 
+  /// Lịch của từng ngày cần xét nếu lưu (theo ngày, đủ 7 thứ khi có lịch theo thứ).
+  Map<String, List<Schedule>> _previewDays() => previewEdits(
+    _upcoming.value,
+    edits(),
+    markedToday: {for (final o in _day.value.occurrences) o.scheduleId},
+    today: today,
+  );
+
   /// Lịch của từng ngày cần xét nếu lưu; chưa đổi gì thì gồm cả hôm nay.
-  Iterable<List<Schedule>> _previews() {
-    final changes = edits();
-    final days = previewEdits(
-      _upcoming.value,
-      changes,
-      markedToday: {for (final o in _day.value.occurrences) o.scheduleId},
-      today: today,
-    );
-    return [if (changes.isEmpty) activeOn(_upcoming.value, today), ...days.values];
-  }
+  Iterable<List<Schedule>> _previews() => [
+    if (edits().isEmpty) activeOn(_upcoming.value, today),
+    ..._previewDays().values,
+  ];
 
   /// Chất sẽ vượt giới hạn an toàn nếu lưu, trong các chất mà sản phẩm đang tích góp vào.
-  List<UlFlag> ulFlags() {
+  List<UlFlag> ulFlags() => ulReport().map((r) => r.flag).toList();
+
+  /// Như [ulFlags] kèm các thứ có cờ của từng chất (mặt nạ 7 bit).
+  List<({UlFlag flag, int weekdays})> ulReport() {
     if (edits().isEmpty) return const [];
-    return _safety.worstUlFlags(
+    return _safety.worstUlReport(
       profile: _settings.value.profile,
-      days: _previews(),
+      days: _previewDays(),
       products: _catalog.value.products,
       ingredients: _catalog.value.ingredients,
       forProductIds: _tickedProducts,

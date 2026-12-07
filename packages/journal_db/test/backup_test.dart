@@ -487,7 +487,7 @@ void main() {
       expect(dayTimes.hasBreakfast, isTrue);
       expect(dayTimes.hasLunch, isTrue);
       expect(dayTimes.hasDinner, isTrue);
-      expect(dayTimes.reminderShowDetails, isFalse);
+      expect(dayTimes.reminderShowDetails, isTrue, reason: 'sao lưu cũ chưa có tùy chọn này: theo mặc định (bật)');
     });
 
     test('drive consent: latestDriveConsent, grantDriveConsent, withdrawDriveConsent trên cả Drift và InMemory và bảo toàn khi khôi phục', () async {
