@@ -110,7 +110,8 @@ class ProductDetailScreen extends StatelessWidget {
       : l10n.ingredientNutrientName(pack, ing.nutrientId!);
 
   String _ingredientSub(AppLocalizations l10n, ProductIngredient ing, ReferencePack pack) {
-    if (ing.nutrientId == null) return l10n.ingredientNoReference;
+    // Chất không có mức tham chiếu: không dòng phụ; cả nhóm có một tiêu đề chung ở cuối danh sách (chủ dự án 07/12/2026).
+    if (ing.nutrientId == null) return '';
     final parts = <String>[];
     if (ing.form != NutrientForm.unknown) {
       final meta = pack.compoundMeta[ing.nutrientId!]?[ing.form];
@@ -293,12 +294,32 @@ class ProductDetailScreen extends StatelessWidget {
               shape: const Border(),
               collapsedShape: const Border(),
               children: [
+                // Chất có mức tham chiếu trước; chất không có mức tham chiếu gom xuống cuối dưới một tiêu đề, thay vì
+                // ghi "Không có mức tham chiếu" ở từng dòng (chủ dự án 07/12/2026).
                 for (final ing in detail.ingredients)
-                  _IngredientTile(
-                    name: _ingredientName(l10n, ing, vm.pack),
-                    details: _ingredientSub(l10n, ing, vm.pack),
-                    amount: _ingredientAmount(ing),
+                  if (ing.nutrientId != null)
+                    _IngredientTile(
+                      name: _ingredientName(l10n, ing, vm.pack),
+                      details: _ingredientSub(l10n, ing, vm.pack),
+                      amount: _ingredientAmount(ing),
+                    ),
+                if (detail.ingredients.any((i) => i.nutrientId == null)) ...[
+                  Gutter(
+                    top: AppSpacing.sm,
+                    child: Text(
+                      l10n.ingredientNoReference,
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
                   ),
+                  for (final ing in detail.ingredients)
+                    if (ing.nutrientId == null)
+                      _IngredientTile(
+                        name: _ingredientName(l10n, ing, vm.pack),
+                        details: '',
+                        amount: _ingredientAmount(ing),
+                      ),
+                ],
               ],
             ),
           // Sản phẩm có dòng EPA hoặc DHA: một dòng phần trăm EPA + DHA trên lượng dầu, nằm ngoài danh sách thành phần
