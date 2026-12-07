@@ -83,46 +83,52 @@ void main() {
     expect(preview.fiber, 2);
   });
 
-  testWidgets('Hôm nay: thẻ chất xơ dưới vitamin và khoáng chất, cộng thực phẩm và bổ sung, không theo bộ lọc', (
-    tester,
-  ) async {
-    final state = testApp(pack: pack, repo: InMemoryJournalRepository());
-    await state.start();
-    await state.completeFirstConsent(ageYears: 30, caution: false);
-    await state.saveOnboardingBodyProfile(
-      const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.active),
-    );
-    addTearDown(state.dispose);
-    await state.addItem(
-      const IntakeItem(
-        label: 'Yến mạch',
-        source: IntakeSource.food,
-        meal: MealSlot.breakfast,
-        nutrients: {'energyKcal': 300, 'carbohydrate': 50, 'fiber': 10},
-      ),
-    );
-    await state.recordDose('Bột chất xơ', const [
-      IntakeLine(nutrientId: 'fiber', source: IntakeSource.supplement, amounts: {'fiber': 5}),
-    ]);
+  testWidgets(
+    'Hôm nay: chất xơ trong thẻ Năng lượng, dưới phần đạm, béo, carb; cộng thực phẩm và bổ sung; không theo bộ '
+    'lọc',
+    (tester) async {
+      final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+      await state.start();
+      await state.completeFirstConsent(ageYears: 30, caution: false);
+      await state.saveOnboardingBodyProfile(
+        const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.active),
+      );
+      addTearDown(state.dispose);
+      await state.addItem(
+        const IntakeItem(
+          label: 'Yến mạch',
+          source: IntakeSource.food,
+          meal: MealSlot.breakfast,
+          nutrients: {'energyKcal': 300, 'carbohydrate': 50, 'fiber': 10},
+        ),
+      );
+      await state.recordDose('Bột chất xơ', const [
+        IntakeLine(nutrientId: 'fiber', source: IntakeSource.supplement, amounts: {'fiber': 5}),
+      ]);
 
-    // Màn cao để cả tiêu đề danh sách và thẻ chất xơ cùng được dựng (danh sách lười).
-    await tester.binding.setSurfaceSize(const Size(480, 6000));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await pumpWholeWellApp(tester, state);
-    await tester.pumpAndSettle();
-    final row = find.text('Chất xơ (ước tính)');
-    expect(row, findsOneWidget);
-    expect(find.textContaining('15/25 g'), findsOneWidget, reason: 'nữ 31–50: mức khuyến nghị 25 g');
+      // Màn cao để cả tiêu đề danh sách và thẻ chất xơ cùng được dựng (danh sách lười).
+      await tester.binding.setSurfaceSize(const Size(480, 6000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      final row = find.text('Chất xơ (ước tính)');
+      expect(row, findsOneWidget);
+      expect(find.textContaining('15/25 g'), findsOneWidget, reason: 'nữ 31–50: mức khuyến nghị 25 g');
 
-    // Thẻ chất xơ nằm dưới thẻ danh sách vitamin và khoáng chất.
-    final header = find.text('Vitamin và khoáng chất');
-    expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(header).dy));
+      // Chất xơ ngay dưới phần "Năng lượng đến từ" (đạm, béo, carb) trong cùng thẻ, trên danh sách vitamin và khoáng
+      // chất (chủ dự án chọn 07/12/2026).
+      final macroHeader = find.text('Năng lượng đến từ');
+      expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(macroHeader).dy));
+      expect(tester.getTopLeft(row).dy, lessThan(tester.getTopLeft(find.text('Vitamin và khoáng chất')).dy));
+      final card = find.ancestor(of: macroHeader, matching: find.byType(Card)).first;
+      expect(find.descendant(of: card, matching: row), findsOneWidget);
 
-    // Bộ lọc "Vượt giới hạn an toàn" làm danh sách trống nhưng không ẩn thẻ chất xơ.
-    await tester.ensureVisible(find.text('Vượt giới hạn an toàn'));
-    await tester.tap(find.text('Vượt giới hạn an toàn'));
-    await tester.pumpAndSettle();
-    expect(find.text('Chất xơ (ước tính)', skipOffstage: false), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      // Bộ lọc "Vượt giới hạn an toàn" làm danh sách trống nhưng không ẩn thẻ chất xơ.
+      await tester.ensureVisible(find.text('Vượt giới hạn an toàn'));
+      await tester.tap(find.text('Vượt giới hạn an toàn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chất xơ (ước tính)', skipOffstage: false), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

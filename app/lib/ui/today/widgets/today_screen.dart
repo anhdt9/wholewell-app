@@ -292,7 +292,18 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
         ),
         gutter(
-          _EnergyAndMacroCard(report: r, labels: cl, hideCalories: vm.hideCalories, hasFood: hasFood, isToday: isToday),
+          _EnergyAndMacroCard(
+            report: r,
+            labels: cl,
+            hideCalories: vm.hideCalories,
+            hasFood: hasFood,
+            isToday: isToday,
+            // Chất xơ ngay dưới carb trong thẻ (chủ dự án chọn 07/12/2026; trước đây là dòng riêng dưới vitamin và
+            // khoáng chất, đặc tả fiber).
+            fiber: r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull,
+            fiberDef: pack.nutrients['fiber'],
+            onOpenFiber: () => context.pushOnce<void>(AppRoutes.nutrient('fiber')),
+          ),
         ),
         SectionHeader(l10n.todayNutrientsHeader),
         // Một hàng cuộn ngang như thẻ lọc ở Nhật ký (đặc tả diary-sort, mục C).
@@ -341,16 +352,6 @@ class _TodayScreenState extends State<TodayScreen> {
             );
           },
         ),
-        // Chất xơ: nhóm riêng dưới vitamin và khoáng chất, không theo bộ lọc (đặc tả fiber).
-        if (r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull case final fiber?) ...[
-          const Divider(indent: AppSpacing.lg, endIndent: AppSpacing.lg),
-          NutrientRow(
-            status: fiber,
-            def: pack.nutrients['fiber']!,
-            overLimit: false,
-            onTap: () => context.pushOnce<void>(AppRoutes.nutrient('fiber')),
-          ),
-        ],
         const SizedBox(height: AppSpacing.md),
         if (tipRule != null)
           gutter(
@@ -859,12 +860,20 @@ class _EnergyAndMacroCard extends StatelessWidget {
   final bool hasFood;
   final bool isToday;
 
+  /// Chất xơ của ngày (null khi nhóm của hồ sơ không có mức): dòng dưới bảng đạm, béo, carb.
+  final NutrientStatus? fiber;
+  final NutrientDef? fiberDef;
+  final VoidCallback onOpenFiber;
+
   const _EnergyAndMacroCard({
     required this.report,
     required this.labels,
     required this.hideCalories,
     required this.hasFood,
     required this.isToday,
+    required this.fiber,
+    required this.fiberDef,
+    required this.onOpenFiber,
   });
 
   @override
@@ -970,6 +979,17 @@ class _EnergyAndMacroCard extends StatelessWidget {
         Text(l10n.todayMacroNotRated(r.foodsMissingMacros), style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
       else
         _MacroShareSection(macros: r.macros),
+      // Chất xơ là một phần của carb, so với mức ước tính theo gam (không có tỷ lệ năng lượng).
+      if ((fiber, fiberDef) case (final f?, final def?)) ...[
+        const SizedBox(height: AppSpacing.sm),
+        NutrientRow(
+          status: f,
+          def: def,
+          overLimit: false,
+          onTap: onOpenFiber,
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        ),
+      ],
     ],
   );
 }

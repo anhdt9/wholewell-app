@@ -30,6 +30,8 @@ flowchart LR
 
 ### Tab Hôm nay
 
+**Từ 07/12/2026 (chủ dự án chọn):** dòng chất xơ chuyển vào thẻ Năng lượng và đa lượng, ngay dưới bảng đạm, béo, carb (cùng kiểu dòng vi chất: tên "(ước tính)", "{lượng}/{mức} g · {%}", thanh thực phẩm + bổ sung, mũi tên mở Chi tiết chất). Wireframe dưới là bản cũ.
+
 ```
 Vitamin và khoáng chất
 [Tất cả] [Có bổ sung] [Chưa đủ] [Vượt giới hạn an toàn]
