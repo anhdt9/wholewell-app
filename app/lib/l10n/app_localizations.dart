@@ -4276,7 +4276,7 @@ abstract class AppLocalizations {
   /// Thẻ Nước uống: mức tham chiếu tổng nước theo giới và tuổi; chỉ tham khảo, không so (đặc tả water-reference).
   ///
   /// In vi, this message translates to:
-  /// **'Tham chiếu tổng nước: {liters} L/ngày, gồm cả nước trong thức ăn'**
+  /// **'Tham chiếu {liters} L/ngày, tính cả thức ăn'**
   String todayWaterReference(String liters);
 
   /// Bảng chuông: tiêu đề (đặc tả today-alerts-bell).
@@ -4339,16 +4339,16 @@ abstract class AppLocalizations {
   /// **'Nước uống'**
   String get todayWaterTitle;
 
-  /// Hôm nay: tổng nước.
+  /// Hôm nay, thẻ Nước uống (gọn, dưới chữ Nước uống): tổng nước đã uống trong ngày.
   ///
   /// In vi, this message translates to:
-  /// **'Đã uống {ml} ml'**
+  /// **'{ml} ml'**
   String todayWaterTotal(String ml);
 
-  /// Hôm nay: chưa ghi nước.
+  /// Hôm nay, thẻ Nước uống (gọn, dưới chữ Nước uống): chưa ghi nước trong ngày đang xem.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa ghi nước hôm nay'**
+  /// **'Chưa ghi'**
   String get todayWaterNone;
 
   /// Hôm nay: chưa ghi gì.
@@ -5220,12 +5220,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem chi tiết'**
   String get todayUlSeeDetail;
-
-  /// Hôm nay: thẻ nước khi xem ngày khác hôm nay, chưa ghi nước.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa ghi nước'**
-  String get todayWaterNoneDay;
 
   /// Hôm nay: tỷ lệ năng lượng khi xem ngày khác, chưa ghi món.
   ///

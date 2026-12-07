@@ -3636,7 +3636,7 @@
   "@todayAgeBumpedClose": {
     "description": "Hôm nay: đóng dòng nhắc tuổi."
   },
-  "todayWaterReference": "Tham chiếu tổng nước: {liters} L/ngày, gồm cả nước trong thức ăn",
+  "todayWaterReference": "Tham chiếu {liters} L/ngày, tính cả thức ăn",
   "@todayWaterReference": {
     "description": "Thẻ Nước uống: mức tham chiếu tổng nước theo giới và tuổi; chỉ tham khảo, không so (đặc tả water-reference).",
     "placeholders": {
@@ -3706,18 +3706,18 @@
   "@todayWaterTitle": {
     "description": "Hôm nay: thẻ nước."
   },
-  "todayWaterTotal": "Đã uống {ml} ml",
+  "todayWaterTotal": "{ml} ml",
   "@todayWaterTotal": {
-    "description": "Hôm nay: tổng nước.",
+    "description": "Hôm nay, thẻ Nước uống (gọn, dưới chữ Nước uống): tổng nước đã uống trong ngày.",
     "placeholders": {
       "ml": {
         "type": "String"
       }
     }
   },
-  "todayWaterNone": "Chưa ghi nước hôm nay",
+  "todayWaterNone": "Chưa ghi",
   "@todayWaterNone": {
-    "description": "Hôm nay: chưa ghi nước."
+    "description": "Hôm nay, thẻ Nước uống (gọn, dưới chữ Nước uống): chưa ghi nước trong ngày đang xem."
   },
   "todayEmptyTitle": "Chưa có mục nào hôm nay",
   "@todayEmptyTitle": {
@@ -4641,10 +4641,6 @@
   "todayUlSeeDetail": "Xem chi tiết",
   "@todayUlSeeDetail": {
     "description": "Thẻ vượt giới hạn: nút mở Chi tiết chất."
-  },
-  "todayWaterNoneDay": "Chưa ghi nước",
-  "@todayWaterNoneDay": {
-    "description": "Hôm nay: thẻ nước khi xem ngày khác hôm nay, chưa ghi nước."
   },
   "todayNoFoodDay": "Chưa ghi bữa ăn nào.",
   "@todayNoFoodDay": {

@@ -50,7 +50,7 @@ Future<AppBootstrap> _pumpHome(WidgetTester tester) async {
 void main() {
   testWidgets('chạm thẻ Nước ở Hôm nay: Hôm nay lùi và mờ đi ngay, không đứng yên dưới màn Ghi nước', (tester) async {
     await _pumpHome(tester);
-    final card = find.text('Chưa ghi nước hôm nay');
+    final card = find.text('Chưa ghi');
     await tester.ensureVisible(card);
     await tester.pumpAndSettle();
     expect(_opacityOf(tester, HomeScreen), 1);
@@ -71,7 +71,7 @@ void main() {
     final state = await _pumpHome(tester);
     await state.journalDayRepository.addWater(clock.now(), 150);
     await tester.pumpAndSettle();
-    final card = find.text('Đã uống 150 ml');
+    final card = find.text('150 ml');
     await tester.ensureVisible(card);
     await tester.pumpAndSettle();
 

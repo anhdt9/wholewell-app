@@ -148,10 +148,10 @@ void main() {
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
     expect(find.text('Chưa có mục nào hôm nay'), findsOneWidget);
     expect(find.text('Đăng nhập để xóa'), findsOneWidget);
-    expect(find.text('Chưa ghi nước hôm nay'), findsOneWidget);
+    expect(find.text('Chưa ghi'), findsOneWidget);
     expect(find.textContaining('+250'), findsNothing);
     expect(find.widgetWithText(FilledButton, '50 ml'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Khác…'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Khác…'), findsOneWidget);
   });
 
   group('ghi nước nhanh (đặc tả water-quick-add)', () {
@@ -186,13 +186,13 @@ void main() {
         await tester.tap(quick);
         await tester.pumpAndSettle();
         expect(find.text('Đã thêm 50 ml · tổng 50 ml'), findsOneWidget);
-        expect(find.text('Đã uống 50 ml'), findsOneWidget);
+        expect(find.text('50 ml'), findsNWidgets(2), reason: 'tổng trên thẻ và nhãn nút');
 
         await tester.tap(quick);
         await tester.pumpAndSettle();
         expect(find.text('Đã thêm 50 ml · tổng 100 ml'), findsOneWidget);
         expect(find.text('Đã thêm 50 ml · tổng 50 ml'), findsNothing, reason: 'không chồng thông báo');
-        expect(find.text('Đã uống 100 ml'), findsOneWidget);
+        expect(find.text('100 ml'), findsOneWidget);
 
         await tester.tap(find.widgetWithText(SnackBarAction, 'Hoàn tác'));
         await tester.pumpAndSettle();
@@ -204,7 +204,7 @@ void main() {
       await withClock(Clock.fixed(_now), () async {
         final f = _Fakes();
         await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
-        final other = find.widgetWithText(OutlinedButton, 'Khác…');
+        final other = find.widgetWithText(TextButton, 'Khác…');
         await tester.ensureVisible(other);
         await tester.tap(other);
         await tester.pumpAndSettle();
@@ -228,22 +228,32 @@ void main() {
       });
     });
 
-    testWidgets('màn: thẻ Nước không có mũi tên; hai nút chia đều bề ngang thẻ, cùng lề hai bên', (tester) async {
+    testWidgets('màn: thẻ Nước gọn, không mũi tên; tên, lượng và hai nút cùng một hàng; dòng tham chiếu dưới', (
+      tester,
+    ) async {
       await withClock(Clock.fixed(_now), () async {
-        usePhoneViewport(tester);
+        usePhoneViewport(tester, size: const Size(392, 800));
         final f = _Fakes();
+        f.journal.setWater(_now, [WaterRecord(1, _now, 300)]);
         await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
         final card = find.ancestor(of: find.text('Nước uống'), matching: find.byType(Card));
         await tester.ensureVisible(card);
         await tester.pumpAndSettle();
         expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
 
-        final cardRect = tester.getRect(card);
+        final title = tester.getRect(find.text('Nước uống'));
+        final total = tester.getRect(find.text('300 ml'));
         final quick = tester.getRect(find.widgetWithText(FilledButton, '50 ml'));
-        final other = tester.getRect(find.widgetWithText(OutlinedButton, 'Khác…'));
-        expect(quick.width, closeTo(other.width, 0.5), reason: 'hai nút rộng bằng nhau');
-        expect(quick.top, closeTo(other.top, 0.5), reason: 'cùng một hàng');
-        expect(quick.left - cardRect.left, closeTo(cardRect.right - other.right, 0.5), reason: 'cùng lề hai bên');
+        final other = tester.getRect(find.widgetWithText(TextButton, 'Khác…'));
+        final reference = tester.getRect(find.textContaining('Tham chiếu'));
+        expect(total.top, greaterThan(title.top), reason: 'lượng dưới chữ Nước uống');
+        for (final button in [quick, other]) {
+          expect(button.center.dy, inInclusiveRange(title.top, total.bottom), reason: 'nút cùng hàng với tên, lượng');
+          expect(button.left, greaterThan(title.right), reason: 'nút bên phải tên');
+        }
+        expect(reference.top, greaterThanOrEqualTo(quick.bottom - 1), reason: 'tham chiếu dưới hàng chính');
+        expect(reference.left, closeTo(title.left, 0.5), reason: 'tham chiếu thẳng lề chữ Nước uống');
+        expect(tester.getSize(card).height, lessThanOrEqualTo(100), reason: 'gọn, trước đây gần 190 dp');
       });
     });
 
@@ -264,7 +274,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final f = _Fakes();
         await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
-        await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Khác…'));
+        await tester.ensureVisible(find.widgetWithText(TextButton, 'Khác…'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });
@@ -326,7 +336,7 @@ void main() {
     expect(screen, 0, reason: 'phần còn lại của màn không dựng lại');
     expect(water, greaterThan(0));
     expect(identical(vm.report, report), isTrue, reason: 'báo cáo ngày không tính lại');
-    expect(find.text('Đã uống 300 ml'), findsOneWidget);
+    expect(find.text('300 ml'), findsOneWidget);
   });
 
   testWidgets('gọn màn Hôm nay: cờ trong ngày, thanh chồng, đường bổ sung gom bữa, thẻ Nước ở trên, không chú thích', (
@@ -493,7 +503,7 @@ void main() {
     await app.setDay(d.subtract(const Duration(days: 1)));
     await tester.pumpAndSettle();
     expect(find.text('Xem chi tiết'), findsNothing, reason: 'không có thẻ vượt giới hạn');
-    expect(find.text('Chưa ghi nước'), findsOneWidget);
+    expect(find.text('Chưa ghi'), findsOneWidget);
     expect(find.textContaining('hôm nay'), findsNothing, reason: 'ngày khác không ghi "hôm nay"');
     await app.setDay(d);
     await tester.pumpAndSettle();
