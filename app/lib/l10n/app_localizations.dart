@@ -6732,6 +6732,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa tính natri của {count} món (nhãn không ghi).'**
   String todaySodiumUnknown(int count);
+
+  /// Thẻ Năng lượng: tên dòng chất xơ, dòng cuối bảng đạm, béo, carb (chủ dự án chọn 07/12/2026).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất xơ'**
+  String get todayFiberName;
+
+  /// Thẻ Năng lượng: số gam chất xơ trong ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'{grams} g'**
+  String todayFiberGrams(String grams);
+
+  /// Thẻ Năng lượng: mức ước tính của chất xơ ở cột Khuyến nghị.
+  ///
+  /// In vi, this message translates to:
+  /// **'≥ {target} g'**
+  String todayFiberTargetShort(String target);
+
+  /// Thẻ Năng lượng, chữ lớn: mức ước tính của chất xơ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức ước tính từ {target} g'**
+  String todayFiberTargetLong(String target);
+
+  /// Thẻ Năng lượng: chất xơ đã tới mức ước tính.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ'**
+  String get todayFiberMet;
+
+  /// Thẻ Năng lượng: nhãn trợ năng của dòng chất xơ (chạm mở Chi tiết chất).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất xơ {grams} g, mức ước tính từ {target} g, {note}. Xem chi tiết'**
+  String todayFiberSemantics(String grams, String target, String note);
+
+  /// Thẻ Năng lượng: ghi chú dưới bảng đạm, béo, carb khi có dòng chất xơ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất xơ tính theo gam, so với mức ước tính.'**
+  String get todayFiberNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

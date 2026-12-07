@@ -3940,4 +3940,33 @@ class AppLocalizationsVi extends AppLocalizations {
   String todaySodiumUnknown(int count) {
     return 'Chưa tính natri của $count món (nhãn không ghi).';
   }
+
+  @override
+  String get todayFiberName => 'Chất xơ';
+
+  @override
+  String todayFiberGrams(String grams) {
+    return '$grams g';
+  }
+
+  @override
+  String todayFiberTargetShort(String target) {
+    return '≥ $target g';
+  }
+
+  @override
+  String todayFiberTargetLong(String target) {
+    return 'Mức ước tính từ $target g';
+  }
+
+  @override
+  String get todayFiberMet => 'Đủ';
+
+  @override
+  String todayFiberSemantics(String grams, String target, String note) {
+    return 'Chất xơ $grams g, mức ước tính từ $target g, $note. Xem chi tiết';
+  }
+
+  @override
+  String get todayFiberNote => 'Chất xơ tính theo gam, so với mức ước tính.';
 }

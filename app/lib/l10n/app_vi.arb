@@ -5888,5 +5888,59 @@
         "type": "int"
       }
     }
+  },
+  "todayFiberName": "Chất xơ",
+  "@todayFiberName": {
+    "description": "Thẻ Năng lượng: tên dòng chất xơ, dòng cuối bảng đạm, béo, carb (chủ dự án chọn 07/12/2026)."
+  },
+  "todayFiberGrams": "{grams} g",
+  "@todayFiberGrams": {
+    "description": "Thẻ Năng lượng: số gam chất xơ trong ngày.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFiberTargetShort": "≥ {target} g",
+  "@todayFiberTargetShort": {
+    "description": "Thẻ Năng lượng: mức ước tính của chất xơ ở cột Khuyến nghị.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFiberTargetLong": "Mức ước tính từ {target} g",
+  "@todayFiberTargetLong": {
+    "description": "Thẻ Năng lượng, chữ lớn: mức ước tính của chất xơ.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFiberMet": "Đủ",
+  "@todayFiberMet": {
+    "description": "Thẻ Năng lượng: chất xơ đã tới mức ước tính."
+  },
+  "todayFiberSemantics": "Chất xơ {grams} g, mức ước tính từ {target} g, {note}. Xem chi tiết",
+  "@todayFiberSemantics": {
+    "description": "Thẻ Năng lượng: nhãn trợ năng của dòng chất xơ (chạm mở Chi tiết chất).",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFiberNote": "Chất xơ tính theo gam, so với mức ước tính.",
+  "@todayFiberNote": {
+    "description": "Thẻ Năng lượng: ghi chú dưới bảng đạm, béo, carb khi có dòng chất xơ."
   }
 }

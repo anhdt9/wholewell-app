@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
 import 'package:wholewell/domain/label_food_builder.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
+import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -84,8 +85,8 @@ void main() {
   });
 
   testWidgets(
-    'Hôm nay: chất xơ trong thẻ Năng lượng, dưới phần đạm, béo, carb; cộng thực phẩm và bổ sung; không theo bộ '
-    'lọc',
+    'Hôm nay: chất xơ là dòng cuối bảng đạm, béo, carb (gam, mức ước tính, trạng thái); cộng thực phẩm và bổ sung; '
+    'không theo bộ lọc; chạm mở Chi tiết chất',
     (tester) async {
       final state = testApp(pack: pack, repo: InMemoryJournalRepository());
       await state.start();
@@ -99,35 +100,46 @@ void main() {
           label: 'Yến mạch',
           source: IntakeSource.food,
           meal: MealSlot.breakfast,
-          nutrients: {'energyKcal': 300, 'carbohydrate': 50, 'fiber': 10},
+          nutrients: {'energyKcal': 300, 'protein': 10, 'fat': 5, 'carbohydrate': 50, 'fiber': 10},
         ),
       );
       await state.recordDose('Bột chất xơ', const [
         IntakeLine(nutrientId: 'fiber', source: IntakeSource.supplement, amounts: {'fiber': 5}),
       ]);
 
-      // Màn cao để cả tiêu đề danh sách và thẻ chất xơ cùng được dựng (danh sách lười).
+      // Màn cao để cả thẻ Năng lượng và danh sách vi chất cùng được dựng (danh sách lười).
       await tester.binding.setSurfaceSize(const Size(480, 6000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      final row = find.text('Chất xơ (ước tính)');
+      final row = find.text('Chất xơ');
       expect(row, findsOneWidget);
-      expect(find.textContaining('15/25 g'), findsOneWidget, reason: 'nữ 31–50: mức khuyến nghị 25 g');
-
-      // Chất xơ ngay dưới phần "Năng lượng đến từ" (đạm, béo, carb) trong cùng thẻ, trên danh sách vitamin và khoáng
-      // chất (chủ dự án chọn 07/12/2026).
-      final macroHeader = find.text('Năng lượng đến từ');
-      expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(macroHeader).dy));
+      // Cùng bảng với đạm, béo, carb (chủ dự án chọn 07/12/2026): lượng, mức ước tính (nữ 19–50: 25 g), trạng thái.
+      final table = find.ancestor(of: row, matching: find.byType(Table));
+      expect(table, findsOneWidget);
+      expect(find.descendant(of: table, matching: find.text('15 g')), findsOneWidget);
+      expect(find.descendant(of: table, matching: find.text('≥ 25 g')), findsOneWidget);
+      expect(find.descendant(of: table, matching: find.text('Carb')), findsOneWidget);
+      expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(find.text('Carb')).dy), reason: 'dưới carb');
+      expect(find.text('Chất xơ tính theo gam, so với mức ước tính.'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Chất xơ 15 g, mức ước tính từ 25 g, Thấp hơn')), findsOneWidget);
       expect(tester.getTopLeft(row).dy, lessThan(tester.getTopLeft(find.text('Vitamin và khoáng chất')).dy));
-      final card = find.ancestor(of: macroHeader, matching: find.byType(Card)).first;
-      expect(find.descendant(of: card, matching: row), findsOneWidget);
 
-      // Bộ lọc "Vượt giới hạn an toàn" làm danh sách trống nhưng không ẩn thẻ chất xơ.
+      // Bộ lọc "Vượt giới hạn an toàn" không ẩn chất xơ (nằm ở thẻ Năng lượng).
       await tester.ensureVisible(find.text('Vượt giới hạn an toàn'));
       await tester.tap(find.text('Vượt giới hạn an toàn'));
       await tester.pumpAndSettle();
-      expect(find.text('Chất xơ (ước tính)', skipOffstage: false), findsOneWidget);
+      expect(find.text('Chất xơ', skipOffstage: false), findsOneWidget);
+
+      // Chạm dòng chất xơ: Chi tiết chất. Màn về cỡ điện thoại trước khi chuyển màn (ảnh chụp hiệu ứng chuyển màn của
+      // màn 6000 dp quá lớn để vẽ trong test).
+      await tester.binding.setSurfaceSize(const Size(480, 1600));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byType(NutrientDetailScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

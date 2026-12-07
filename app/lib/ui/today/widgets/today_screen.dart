@@ -301,7 +301,6 @@ class _TodayScreenState extends State<TodayScreen> {
             // Chất xơ ngay dưới carb trong thẻ (chủ dự án chọn 07/12/2026; trước đây là dòng riêng dưới vitamin và
             // khoáng chất, đặc tả fiber).
             fiber: r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull,
-            fiberDef: pack.nutrients['fiber'],
             onOpenFiber: () => context.pushOnce<void>(AppRoutes.nutrient('fiber')),
           ),
         ),
@@ -860,9 +859,8 @@ class _EnergyAndMacroCard extends StatelessWidget {
   final bool hasFood;
   final bool isToday;
 
-  /// Chất xơ của ngày (null khi nhóm của hồ sơ không có mức): dòng dưới bảng đạm, béo, carb.
+  /// Chất xơ của ngày (null khi nhóm của hồ sơ không có mức): dòng cuối bảng đạm, béo, carb.
   final NutrientStatus? fiber;
-  final NutrientDef? fiberDef;
   final VoidCallback onOpenFiber;
 
   const _EnergyAndMacroCard({
@@ -872,7 +870,6 @@ class _EnergyAndMacroCard extends StatelessWidget {
     required this.hasFood,
     required this.isToday,
     required this.fiber,
-    required this.fiberDef,
     required this.onOpenFiber,
   });
 
@@ -978,20 +975,32 @@ class _EnergyAndMacroCard extends StatelessWidget {
       else if (r.macroRatioNotComputed != null)
         Text(l10n.todayMacroNotRated(r.foodsMissingMacros), style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
       else
-        _MacroShareSection(macros: r.macros),
-      // Chất xơ là một phần của carb, so với mức ước tính theo gam (không có tỷ lệ năng lượng).
-      if ((fiber, fiberDef) case (final f?, final def?)) ...[
-        const SizedBox(height: AppSpacing.sm),
-        NutrientRow(
-          status: f,
-          def: def,
-          overLimit: false,
-          onTap: onOpenFiber,
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        _MacroShareSection(
+          macros: r.macros,
+          // Chất xơ là một phần của carb: dòng thứ tư của bảng, theo gam so với mức ước tính (chủ dự án chọn 07/12/2026).
+          fiber: switch (fiber) {
+            NutrientStatus(:final totalAmount, target: final t?) => _FiberLine(
+              grams: totalAmount,
+              target: t.value,
+              onTap: onOpenFiber,
+            ),
+            _ => null,
+          },
         ),
-      ],
     ],
   );
+}
+
+/// Chất xơ trong bảng đạm, béo, carb: số gam trong ngày so với mức ước tính (không có tỷ lệ năng lượng, không vào thanh
+/// "Năng lượng đến từ"); chạm mở Chi tiết chất.
+class _FiberLine {
+  const _FiberLine({required this.grams, required this.target, required this.onTap});
+
+  final double grams;
+  final double target;
+  final VoidCallback onTap;
+
+  bool get met => grams >= target;
 }
 
 class _StatLine extends StatelessWidget {
@@ -1020,7 +1029,8 @@ class _StatLine extends StatelessWidget {
 /// Chỉ dựng khi tỷ lệ được đánh giá (`DailyReport.macroRatioNotComputed` là null), nên phần trăm luôn có.
 class _MacroShareSection extends StatelessWidget {
   final List<MacroShare> macros;
-  const _MacroShareSection({required this.macros});
+  final _FiberLine? fiber;
+  const _MacroShareSection({required this.macros, this.fiber});
 
   static const _order = ['protein', 'fat', 'carbohydrate'];
 
@@ -1052,7 +1062,7 @@ class _MacroShareSection extends StatelessWidget {
           semanticsLabel: l10n.todayMacroBarSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate')),
         ),
         const SizedBox(height: AppSpacing.md),
-        _MacroTable(shares: sorted, swatch: style),
+        _MacroTable(shares: sorted, swatch: style, fiber: fiber),
       ],
     );
   }
@@ -1063,7 +1073,10 @@ class _MacroShareSection extends StatelessWidget {
 class _MacroTable extends StatelessWidget {
   final List<MacroShare> shares;
   final (Color, BarPattern) Function(String macro) swatch;
-  const _MacroTable({required this.shares, required this.swatch});
+
+  /// Dòng chất xơ ở cuối (cùng cột tên, lượng, mức, trạng thái); null thì không có.
+  final _FiberLine? fiber;
+  const _MacroTable({required this.shares, required this.swatch, this.fiber});
 
   @override
   Widget build(BuildContext context) {
@@ -1093,6 +1106,25 @@ class _MacroTable extends StatelessWidget {
       style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
     );
     final grey = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    final ww = context.wwColors;
+    final fiber = this.fiber;
+    final fiberStatus = fiber == null ? '' : (fiber.met ? l10n.todayFiberMet : l10n.todayMacroBelow);
+    String fiberSemantics(_FiberLine f) =>
+        l10n.todayFiberSemantics(fmt(f.grams), fmt(f.target), f.met ? l10n.todayFiberMet : l10n.todayMacroBelow);
+    // Không có ô màu: chất xơ không nằm trong thanh "Năng lượng đến từ". Tên bắt đầu từ lề như ô màu của ba dòng trên,
+    // nên cột tên không rộng thêm (ở 360 dp bảng vẫn vừa một hàng mỗi dòng); không ngắt giữa hai chữ.
+    Widget fiberName() => Text(l10n.todayFiberName, style: t.bodyMedium, softWrap: false);
+    Widget fiberValue(_FiberLine f) => Text(
+      l10n.todayFiberGrams(fmt(f.grams)),
+      textAlign: TextAlign.right,
+      style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+    );
+    Widget fiberStatusLabel(_FiberLine f) => _StatusLabel(
+      icon: f.met ? Symbols.check_circle : Symbols.arrow_downward,
+      color: f.met ? ww.inRange : ww.warning,
+      text: fiberStatus,
+      emphasize: !f.met,
+    );
 
     if (large) {
       return Column(
@@ -1126,6 +1158,40 @@ class _MacroTable extends StatelessWidget {
                 ),
               ),
             ),
+          if (fiber != null)
+            InkWell(
+              onTap: fiber.onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+                child: Semantics(
+                  label: fiberSemantics(fiber),
+                  child: ExcludeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(child: fiberName()),
+                              const SizedBox(width: AppSpacing.sm),
+                              fiberValue(fiber),
+                            ],
+                          ),
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text('${l10n.todayFiberTargetLong(fmt(fiber.target))} · ', style: grey),
+                              fiberStatusLabel(fiber),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       );
     }
@@ -1133,56 +1199,97 @@ class _MacroTable extends StatelessWidget {
     const gap = EdgeInsets.only(left: AppSpacing.lg);
     const rowPad = EdgeInsets.symmetric(vertical: AppSpacing.xs);
     const pctPad = EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, 0, AppSpacing.xs);
-    return Semantics(
-      container: true,
-      label: shares.map(semantics).join('\n'),
-      child: ExcludeSemantics(
-        child: Table(
-          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-          columnWidths: const {
-            // Thừa chỗ: cột tên giãn. Thiếu chỗ: cột khoảng co trước (tiêu đề cột xuống dòng, ở 360 dp là đủ),
-            // sau đó cột trạng thái xuống dòng giữa các từ. Tên không bao giờ hẹp hơn chữ.
-            0: IntrinsicColumnWidth(flex: 1),
-            1: IntrinsicColumnWidth(),
-            2: IntrinsicColumnWidth(flex: 0.001),
-            3: IntrinsicColumnWidth(),
-          },
+    // Trình đọc màn hình đọc mỗi dòng đạm, béo, carb một câu (nhãn của cả bảng); dòng chất xơ là nút riêng mở Chi tiết
+    // chất. Chạm dòng chất xơ ở ô nào cũng được (`TableRowInkWell`), gợn phủ cả dòng.
+    Widget quiet(Widget child) => ExcludeSemantics(child: child);
+    Widget fiberCell(_FiberLine f, Widget child) => quiet(TableRowInkWell(onTap: f.onTap, child: child));
+    final table = Table(
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      columnWidths: const {
+        // Thừa chỗ: cột tên giãn. Thiếu chỗ: cột khoảng co trước (tiêu đề cột xuống dòng, ở 360 dp là đủ),
+        // sau đó cột trạng thái xuống dòng giữa các từ. Tên không bao giờ hẹp hơn chữ.
+        0: IntrinsicColumnWidth(flex: 1),
+        1: IntrinsicColumnWidth(),
+        2: IntrinsicColumnWidth(flex: 0.001),
+        3: IntrinsicColumnWidth(),
+      },
+      children: [
+        TableRow(
           children: [
-            TableRow(
-              children: [
-                const SizedBox.shrink(),
-                const SizedBox.shrink(),
-                Padding(
-                  padding: gap,
-                  child: Text(l10n.todayMacroRangeHeader, style: grey),
-                ),
-                const SizedBox.shrink(),
-              ],
-            ),
-            for (final s in shares)
-              TableRow(
-                children: [
-                  Padding(padding: rowPad, child: nameCell(s)),
-                  Padding(padding: pctPad, child: pctCell(s)),
-                  Padding(
-                    padding: gap,
-                    // Khoảng "45–65%" không bị ngắt ở gạch ngang khi cột co.
-                    child: IntrinsicWidth(
-                      child: Text(
-                        l10n.todayMacroRangeShort(s.amdr.min.round(), s.amdr.max.round()),
-                        style: tabularNumberStyle(grey),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: gap,
-                    child: _MacroStatus(status: s.status!),
-                  ),
-                ],
+            const SizedBox.shrink(),
+            const SizedBox.shrink(),
+            quiet(
+              Padding(
+                padding: gap,
+                child: Text(l10n.todayMacroRangeHeader, style: grey),
               ),
+            ),
+            const SizedBox.shrink(),
           ],
         ),
-      ),
+        for (final s in shares)
+          TableRow(
+            children: [
+              quiet(Padding(padding: rowPad, child: nameCell(s))),
+              quiet(Padding(padding: pctPad, child: pctCell(s))),
+              quiet(
+                Padding(
+                  padding: gap,
+                  // Khoảng "45–65%" không bị ngắt ở gạch ngang khi cột co.
+                  child: IntrinsicWidth(
+                    child: Text(
+                      l10n.todayMacroRangeShort(s.amdr.min.round(), s.amdr.max.round()),
+                      style: tabularNumberStyle(grey),
+                    ),
+                  ),
+                ),
+              ),
+              quiet(
+                Padding(
+                  padding: gap,
+                  child: _MacroStatus(status: s.status!),
+                ),
+              ),
+            ],
+          ),
+        if (fiber != null)
+          TableRow(
+            children: [
+              TableRowInkWell(
+                onTap: fiber.onTap,
+                child: Semantics(
+                  label: fiberSemantics(fiber),
+                  child: ExcludeSemantics(
+                    // Dòng cao đủ 48 dp để chạm.
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+                      child: Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: fiberName()),
+                    ),
+                  ),
+                ),
+              ),
+              fiberCell(fiber, Padding(padding: pctPad, child: fiberValue(fiber))),
+              fiberCell(
+                fiber,
+                Padding(
+                  padding: gap,
+                  child: IntrinsicWidth(
+                    child: Text(l10n.todayFiberTargetShort(fmt(fiber.target)), style: tabularNumberStyle(grey)),
+                  ),
+                ),
+              ),
+              fiberCell(fiber, Padding(padding: gap, child: fiberStatusLabel(fiber))),
+            ],
+          ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(container: true, label: shares.map(semantics).join('\n'), child: table),
+        // Chất xơ theo gam và là mức ước tính (AI), khác ba dòng trên (tỷ lệ năng lượng, khoảng khuyến nghị).
+        if (fiber != null) Text(l10n.todayFiberNote, style: grey),
+      ],
     );
   }
 }
@@ -1200,14 +1307,34 @@ class _MacroStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
     final ww = context.wwColors;
     final (icon, color) = switch (status) {
       RangeStatus.within => (Symbols.check_circle, ww.inRange),
       RangeStatus.above => (Symbols.arrow_upward, ww.warning),
       RangeStatus.below => (Symbols.arrow_downward, ww.warning),
     };
+    return _StatusLabel(
+      icon: icon,
+      color: color,
+      text: _statusText(AppLocalizations.of(context), status),
+      emphasize: status != RangeStatus.within,
+    );
+  }
+}
+
+/// Biểu tượng nhỏ và chữ trạng thái của một dòng trong bảng đạm, béo, carb; [emphasize] (ngoài khoảng) chữ đậm màu hơn.
+class _StatusLabel extends StatelessWidget {
+  const _StatusLabel({required this.icon, required this.color, required this.text, required this.emphasize});
+
+  final IconData icon;
+  final Color color;
+  final String text;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1215,10 +1342,7 @@ class _MacroStatus extends StatelessWidget {
         const SizedBox(width: AppSpacing.xs),
         // Màn hẹp (360 dp): chữ xuống dòng thay vì tràn.
         Flexible(
-          child: Text(
-            _statusText(AppLocalizations.of(context), status),
-            style: t.bodySmall?.copyWith(color: status == RangeStatus.within ? cs.onSurfaceVariant : cs.onSurface),
-          ),
+          child: Text(text, style: t.bodySmall?.copyWith(color: emphasize ? cs.onSurface : cs.onSurfaceVariant)),
         ),
       ],
     );

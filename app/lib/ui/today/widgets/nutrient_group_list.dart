@@ -21,7 +21,6 @@ class NutrientRow extends StatelessWidget {
     this.noFoodData = false,
     this.inset = false,
     this.expanded,
-    this.padding,
   });
 
   final NutrientStatus status;
@@ -37,9 +36,6 @@ class NutrientRow extends StatelessWidget {
 
   /// Dòng gập mở được (nhóm có từ hai nguồn): `true` đang mở, `false` đang đóng. null: chạm mở Chi tiết chất.
   final bool? expanded;
-
-  /// Lề trong của dòng; mặc định 16 hai bên (dòng trải hết bề ngang màn). Dòng nằm trong thẻ thì bỏ lề ngang.
-  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -99,14 +95,12 @@ class NutrientRow extends StatelessWidget {
       child: Padding(
         // Mũi tên ở đuôi: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được"); dòng gập mở dùng mũi tên lên,
         // xuống. Lề phải 16 bằng lề trái và bằng mọi `ListTile` của app (chủ dự án góp ý 06/12/2026).
-        padding:
-            padding ??
-            EdgeInsetsDirectional.fromSTEB(
-              inset ? AppSpacing.xxl : AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.md,
-            ),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          inset ? AppSpacing.xxl : AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.lg,
+          AppSpacing.md,
+        ),
         child: Row(
           children: [
             Expanded(child: content),
