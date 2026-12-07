@@ -653,29 +653,30 @@ void main() {
       await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: f.tab())));
     }
 
-    testWidgets('thẻ Thời gian biểu: hàng trên chỉ ghi tên, không dòng phụ; các giờ hôm nay ở hàng Lần uống hôm nay', (
-      tester,
-    ) async {
-      await openTab(
-        tester,
-        _Fakes(
-          schedules: [
-            _s(1, _a, 420),
-            _s(2, _b, 1380),
-            _s(3, _c, 480, from: _daysAhead(7)),
-          ],
-        ),
-      );
-      // Hàng trên là thời gian biểu đang chạy; hàng dưới Lần uống hôm nay.
-      expect(find.text('Thời gian biểu của tôi'), findsOneWidget);
-      expect(find.text('Thời gian biểu đang chạy'), findsNothing);
-      // Các giờ hôm nay là thẻ nhỏ ở hàng Lần uống hôm nay (cả giờ chưa bắt đầu không có); số sản phẩm tạm dừng xem ở
-      // màn Thời gian biểu uống, không ở thẻ.
-      expect(find.text('07:00'), findsOneWidget);
-      expect(find.text('23:00'), findsOneWidget);
-      expect(find.text('08:00'), findsNothing);
-      expect(find.textContaining('đang tạm dừng'), findsNothing);
-    });
+    testWidgets(
+      'thẻ Thời gian biểu: hàng trên chỉ ghi tên, không dòng phụ; hàng Lần uống hôm nay xem trước giờ kế tiếp',
+      (tester) async {
+        await openTab(
+          tester,
+          _Fakes(
+            schedules: [
+              _s(1, _a, 420),
+              _s(2, _b, 1380),
+              _s(3, _c, 480, from: _daysAhead(7)),
+            ],
+          ),
+        );
+        // Hàng trên là thời gian biểu đang chạy; hàng dưới Lần uống hôm nay.
+        expect(find.text('Thời gian biểu của tôi'), findsOneWidget);
+        expect(find.text('Thời gian biểu đang chạy'), findsNothing);
+        // Hàng Lần uống hôm nay chỉ xem trước giờ chưa uống kế tiếp kèm tên (giờ chưa bắt đầu không có); số sản phẩm tạm
+        // dừng xem ở màn Thời gian biểu uống, không ở thẻ.
+        expect(find.text('07:00 Sản phẩm A'), findsOneWidget);
+        expect(find.textContaining('23:00'), findsNothing, reason: 'chỉ giờ kế tiếp');
+        expect(find.textContaining('08:00'), findsNothing);
+        expect(find.textContaining('đang tạm dừng'), findsNothing);
+      },
+    );
 
     testWidgets('thẻ Thời gian biểu: cả lịch tạm dừng hay chưa có lịch nào vẫn chỉ ghi tên', (tester) async {
       await openTab(tester, _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]));
@@ -786,13 +787,16 @@ void main() {
       expect(top('Sửa thành phần'), greaterThan(top('Sửa thông tin sản phẩm')));
     });
 
-    testWidgets('thẻ ở tab Bổ sung kể giờ hằng ngày, giờ theo thứ và Trong ngày', (tester) async {
+    testWidgets('thẻ ở tab Bổ sung chỉ xem trước giờ kế tiếp trong lịch hôm nay (hằng ngày, theo thứ, Trong ngày)', (
+      tester,
+    ) async {
       usePhoneViewport(tester, size: const Size(400, 1200));
       final f = _Fakes(schedules: [_s(1, _a, 480), weekly(2, _b, 420, 2), anytime(3, _c)]);
       await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: f.tab())));
-      // Hôm nay: giờ 08:00 hằng ngày và mục Trong ngày là thẻ nhỏ; giờ theo thứ chỉ hiện khi đúng thứ.
-      expect(find.text('08:00'), findsOneWidget);
-      expect(find.text('Trong ngày'), findsOneWidget);
+      // Cả ba là lịch hôm nay: chỉ giờ sớm nhất chưa uống (07:00) được xem trước; 08:00 và Trong ngày không liệt kê.
+      expect(find.text('07:00 Sản phẩm B'), findsOneWidget);
+      expect(find.textContaining('08:00'), findsNothing);
+      expect(find.textContaining('Trong ngày'), findsNothing, reason: 'chỉ giờ kế tiếp');
     });
 
     testWidgets('Thêm giờ: Theo thứ hiện 7 ô, báo chưa chọn và tắt Lưu; chọn thứ rồi lưu ghi đúng thứ', (tester) async {

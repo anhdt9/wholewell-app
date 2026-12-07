@@ -127,12 +127,13 @@ flowchart LR
 │ ───────────────────────────── │      │   đang chạy                 > │
 │ ⏲ Hôm nay (đã uống 11/13)   > │      │ ───────────────────────────── │
 │   ⚠ Lịch vượt giới hạn: …     │      │ ⏲ Lần uống hôm nay          > │
-│   [05:25] [05:38] [08:00] …   │      │   Không có lịch uống hôm nay. │
+│   ☑ 07:00 Thorne Calcium      │      │   Không có lịch uống hôm nay. │
+│   ☐ 09:00 Bluebonnet Chela…   │      │                               │
 └───────────────────────────────┘      └───────────────────────────────┘
 ```
 
 - **Hàng trên** (chạm mở màn Thời gian biểu uống): **chỉ một dòng, không dòng phụ** (chủ dự án 07/12/2026): tên thời gian biểu đang chạy; không cái nào chạy (tắt hết hay chưa có thời gian biểu nào): "Chưa có thời gian biểu nào đang chạy". Số sản phẩm đang tạm dừng và lịch chưa có xem ở màn Thời gian biểu uống.
-- **Hàng dưới** (chạm mở Lần uống hôm nay): tiêu đề **một dòng** "Hôm nay (đã uống 11/13)", chật chỗ (chữ lớn) thì tự xuống dòng (chủ dự án 07/12/2026; không còn dòng phụ "Đã uống … lần"); dưới tiêu đề là dòng cảnh báo vượt giới hạn (nếu có) và các giờ uống. Chưa có lần nào theo lịch hôm nay thì giữ tiêu đề "Lần uống hôm nay" kèm dòng phụ giải thích. Khi tắt hết thì toàn bộ lịch hôm nay biến (kể cả giờ đã đánh dấu; lần đã ghi vẫn ở Nhật ký): "Không có lịch uống hôm nay.".
+- **Hàng dưới** (chạm mở Lần uống hôm nay): tiêu đề **một dòng** "Hôm nay (đã uống 11/13)", chật chỗ (chữ lớn) thì tự xuống dòng (chủ dự án 07/12/2026; không còn dòng phụ "Đã uống … lần"); dưới tiêu đề là dòng cảnh báo vượt giới hạn (nếu có) và **hai dòng xem trước** (chủ dự án 07/12/2026, thay các thẻ giờ nhỏ): dòng 1 là giờ đã uống gần nhất, ô đã tích, kèm tên các sản phẩm đã uống ở giờ đó ("07:00 Thorne Calcium"); dòng 2 là giờ chưa uống đầu tiên, ô trống, kèm tên các sản phẩm còn chưa uống (kể cả giờ đã qua mà chưa đánh dấu). Mỗi dòng một dòng chữ, dài thì cắt "…"; lần bỏ qua không tính; "Trong ngày" xếp cuối; chưa uống lần nào thì không có dòng 1, uống hết thì không có dòng 2. Chưa có lần nào theo lịch hôm nay thì giữ tiêu đề "Lần uống hôm nay" kèm dòng phụ giải thích. Khi tắt hết thì toàn bộ lịch hôm nay biến (kể cả giờ đã đánh dấu; lần đã ghi vẫn ở Nhật ký): "Không có lịch uống hôm nay.".
 - Dòng "Lịch vượt giới hạn" cộng các lần bổ sung đã ghi hôm nay (mọi thời gian biểu) với phần chưa uống của lịch đang chạy.
 
 ## Trạng thái
@@ -158,7 +159,7 @@ flowchart LR
 | Lỗi tên | Nhập tên. · Tên này đã có. |
 | Tạo khi có cái đang chạy | Thời gian biểu "{tên}" đang chạy sẽ tắt. |
 | Bật làm cái khác tắt | Đã bật "{tên}", tắt "{tên cũ}" |
-| Thẻ lịch uống | {tên thời gian biểu đang chạy} · Chưa có thời gian biểu nào đang chạy · Hôm nay (đã uống {n}/{m}) · Không có lịch uống hôm nay. |
+| Thẻ lịch uống | {tên thời gian biểu đang chạy} · Chưa có thời gian biểu nào đang chạy · Hôm nay (đã uống {n}/{m}) · {giờ} {tên sản phẩm} (hai dòng xem trước) · Không có lịch uống hôm nay. |
 | Đặt lịch, ô Thời gian biểu | Thời gian biểu · Thời gian biểu mới · Thời gian biểu "{tên}" đang chạy sẽ tắt. · Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới. · Chưa có thời gian biểu nào. Lịch này vào thời gian biểu mới. |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)

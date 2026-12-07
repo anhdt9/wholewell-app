@@ -239,7 +239,7 @@ void main() {
   });
 
   testWidgets(
-    'D. Bổ sung, thẻ lịch uống: số lần đã uống và mỗi giờ uống một thẻ nhỏ (thay xem trước từng lần, 06/12/2026)',
+    'D. Bổ sung, thẻ lịch uống: số lần đã uống và hai dòng xem trước giờ đã uống, giờ chưa uống kế tiếp (07/12/2026)',
     (tester) async {
       final state = await _state(pack);
       addTearDown(state.dispose);
@@ -276,12 +276,12 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
       await tester.pumpAndSettle();
 
-      // Thẻ lịch uống: một dòng "Hôm nay (đã uống 0/3)", rồi mỗi giờ một thẻ nhỏ; không còn xem trước tên từng lần.
+      // Thẻ lịch uống: một dòng "Hôm nay (đã uống 0/3)", rồi chỉ giờ chưa uống kế tiếp kèm tên (chưa uống gì nên không có
+      // dòng đã uống); các giờ sau không liệt kê.
       expect(find.text('Hôm nay (đã uống 0/3)'), findsOneWidget);
-      for (final time in ['07:00', '07:15', '07:30']) {
-        expect(find.text(time), findsOneWidget, reason: time);
-      }
-      expect(find.textContaining('07:00 Vitamin'), findsNothing, reason: 'không còn dòng xem trước từng lần');
+      expect(find.textContaining('07:00 Vitamin C 500'), findsOneWidget);
+      expect(find.textContaining('07:15'), findsNothing, reason: 'chỉ giờ kế tiếp');
+      expect(find.textContaining('07:30'), findsNothing, reason: 'chỉ giờ kế tiếp');
       expect(tester.takeException(), isNull);
     },
   );

@@ -6265,35 +6265,17 @@ abstract class AppLocalizations {
   /// **'Hôm nay (đã uống {done}/{total})'**
   String supplementsTodayCount(int done, int total);
 
-  /// Tab Bổ sung, thẻ lịch uống: tên đọc của một giờ uống kèm trạng thái.
+  /// Tab Bổ sung, thẻ lịch uống: tên đọc của dòng xem trước giờ đã uống gần nhất (giờ và tên sản phẩm).
   ///
   /// In vi, this message translates to:
-  /// **'{time}, {state}'**
-  String supplementsSlotLabel(String time, String state);
+  /// **'Đã uống: {line}'**
+  String supplementsPreviewTaken(String line);
 
-  /// Tab Bổ sung: trạng thái giờ đã uống hết.
+  /// Tab Bổ sung, thẻ lịch uống: tên đọc của dòng xem trước giờ chưa uống kế tiếp (giờ và tên sản phẩm).
   ///
   /// In vi, this message translates to:
-  /// **'đã uống'**
-  String get supplementsSlotTaken;
-
-  /// Tab Bổ sung: trạng thái giờ đã tới hoặc quá giờ, còn lần chưa đánh dấu.
-  ///
-  /// In vi, this message translates to:
-  /// **'cần ghi'**
-  String get supplementsSlotDue;
-
-  /// Tab Bổ sung: trạng thái giờ chưa tới.
-  ///
-  /// In vi, this message translates to:
-  /// **'chưa tới giờ'**
-  String get supplementsSlotUpcoming;
-
-  /// Tab Bổ sung: trạng thái giờ đã đánh dấu hết nhưng có lần bỏ qua.
-  ///
-  /// In vi, this message translates to:
-  /// **'đã xong, có lần bỏ qua'**
-  String get supplementsSlotSettled;
+  /// **'Chưa uống: {line}'**
+  String supplementsPreviewNext(String line);
 
   /// Thời gian biểu uống: nút nổi thêm thời gian biểu.
   ///

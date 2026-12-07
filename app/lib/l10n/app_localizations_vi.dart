@@ -3645,21 +3645,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String supplementsSlotLabel(String time, String state) {
-    return '$time, $state';
+  String supplementsPreviewTaken(String line) {
+    return 'Đã uống: $line';
   }
 
   @override
-  String get supplementsSlotTaken => 'đã uống';
-
-  @override
-  String get supplementsSlotDue => 'cần ghi';
-
-  @override
-  String get supplementsSlotUpcoming => 'chưa tới giờ';
-
-  @override
-  String get supplementsSlotSettled => 'đã xong, có lần bỏ qua';
+  String supplementsPreviewNext(String line) {
+    return 'Chưa uống: $line';
+  }
 
   @override
   String get setAdd => 'Thêm thời gian biểu';

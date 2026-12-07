@@ -20,10 +20,9 @@ import '../../../domain/use_cases/schedule_safety_use_case.dart';
 
 export '../../../domain/timetable.dart' show PausedGroup, Timetable;
 
-/// Trạng thái một giờ uống hôm nay trên thẻ lịch uống ở tab Bổ sung (cùng ý với dấu ở màn Lần uống hôm nay): [taken] đã
-/// uống hết; [due] đã tới giờ và còn lần chưa đánh dấu; [upcoming] chưa tới giờ; [settled] đã đánh dấu hết nhưng có
-/// lần bỏ qua.
-enum TodaySlotState { taken, due, upcoming, settled }
+/// Một dòng xem trước trên thẻ lịch uống ở tab Bổ sung: giờ (`timeOfDay` null là lịch không giờ cố định) và tên các
+/// sản phẩm của giờ đó, cách nhau bằng dấu phẩy.
+typedef TodayPreviewLine = ({int? timeOfDay, String names});
 
 class SupplementsViewModel extends ChangeNotifier {
   SupplementsViewModel({
@@ -106,27 +105,33 @@ class SupplementsViewModel extends ChangeNotifier {
   int get takenToday => schedules.where((s) => statusOf(s) == OccurrenceStatus.taken).length;
   int get plannedToday => schedules.where((s) => statusOf(s) != OccurrenceStatus.skipped).length;
 
-  /// Các giờ uống hôm nay theo thứ tự, kèm trạng thái; lịch không giờ cố định gom thành một mục cuối với giờ null.
-  List<({int? timeOfDay, TodaySlotState state})> get todaySlots {
-    final now = clock.now();
-    final nowMinutes = now.hour * 60 + now.minute;
+  /// Xem trước hai dòng trên thẻ lịch uống (chủ dự án 07/12/2026): `taken` là giờ đã uống gần nhất hôm nay (theo thứ tự
+  /// giờ) kèm tên các sản phẩm đã uống ở giờ đó; `next` là giờ chưa uống đầu tiên kèm tên các sản phẩm còn chưa uống
+  /// (kể cả giờ đã qua mà chưa đánh dấu). Lần bỏ qua không tính; lịch không giờ cố định ("Trong ngày", giờ null) xếp
+  /// cuối. Dòng nào không có thì null.
+  ({TodayPreviewLine? taken, TodayPreviewLine? next}) get todayPreview {
     final byTime = <int?, List<Schedule>>{};
     for (final s in schedules) {
       byTime.putIfAbsent(s.anytime ? null : s.timeOfDay, () => []).add(s);
     }
-    final times = byTime.keys.whereType<int>().toList()..sort();
-    TodaySlotState stateOf(int? time, List<Schedule> group) {
-      final statuses = [for (final s in group) statusOf(s)];
-      if (statuses.every((x) => x == OccurrenceStatus.taken)) return TodaySlotState.taken;
-      if (statuses.every((x) => x != null)) return TodaySlotState.settled;
-      // Lịch không giờ cố định luôn ghi được; có giờ thì chờ tới giờ.
-      return time == null || time <= nowMinutes ? TodaySlotState.due : TodaySlotState.upcoming;
+    final order = <int?>[...byTime.keys.whereType<int>().toList()..sort(), if (byTime.containsKey(null)) null];
+    final nameOf = {for (final p in products) p.product.id: p.product.name};
+    TodayPreviewLine? line(int? time, OccurrenceStatus? status) {
+      final ids = <int>{
+        for (final s in byTime[time]!)
+          if (statusOf(s) == status) s.productId,
+      };
+      if (ids.isEmpty) return null;
+      return (timeOfDay: time, names: [for (final id in ids) ?nameOf[id]].join(', '));
     }
 
-    return [
-      for (final t in times) (timeOfDay: t, state: stateOf(t, byTime[t]!)),
-      if (byTime.containsKey(null)) (timeOfDay: null, state: stateOf(null, byTime[null]!)),
-    ];
+    TodayPreviewLine? taken;
+    TodayPreviewLine? next;
+    for (final time in order) {
+      taken = line(time, OccurrenceStatus.taken) ?? taken;
+      next ??= line(time, null);
+    }
+    return (taken: taken, next: next);
   }
 
   /// Tên các chất vượt giới hạn an toàn trong ngày hôm nay (các lần bổ sung đã ghi hôm nay, của mọi thời gian biểu, cộng

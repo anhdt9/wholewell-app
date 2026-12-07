@@ -7,6 +7,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
 import 'package:wholewell/ui/supplements/view_models/dsld_search_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/supplements_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/dsld_search_results.dart';
@@ -166,49 +167,89 @@ void main() {
     expect(find.text('Chưa có sản phẩm bổ sung nào.'), findsOneWidget);
   });
 
-  test('thẻ lịch uống: trạng thái từng giờ hôm nay (đã uống, bỏ qua, tới giờ, chưa tới) và số lần', () {
+  test(
+    'thẻ lịch uống: số lần và hai dòng xem trước (giờ đã uống gần nhất, giờ chưa uống kế tiếp) kèm tên sản phẩm',
+    () {
+      withClock(Clock.fixed(DateTime(2026, 11, 29, 10)), () {
+        Schedule at(int id, int product, int minutes, {bool anytime = false}) =>
+            Schedule(id, product, minutes, 1, '2026-11-01', null, anytime: anytime);
+        final schedules = FakeScheduleRepository()
+          ..setDay('2026-11-29', (
+            schedules: [
+              at(1, 4, 5 * 60), // đã uống
+              at(2, 5, 5 * 60),
+              at(3, 4, 6 * 60), // bỏ qua
+              at(4, 4, 7 * 60), // đã uống
+              at(5, 5, 7 * 60), // cùng giờ, chưa uống
+              at(6, 4, 9 * 60), // chưa uống, đã quá giờ
+              at(7, 5, 21 * 60), // chưa uống
+              at(8, 4, 12 * 60, anytime: true), // không giờ cố định, chưa uống
+            ],
+            occurrences: [
+              const Occurrence(1, '2026-11-29', OccurrenceStatus.taken, 1),
+              const Occurrence(2, '2026-11-29', OccurrenceStatus.taken, 2),
+              const Occurrence(3, '2026-11-29', OccurrenceStatus.skipped, null),
+              const Occurrence(4, '2026-11-29', OccurrenceStatus.taken, 3),
+            ],
+          ));
+        final vm = SupplementsViewModel(
+          supplements: FakeSupplementRepository((products: [_summary(_zinc), _summary(_vitC)], ingredients: const {})),
+          schedules: schedules,
+          settings: FakeSettingsRepository(SettingsData.empty),
+          journalDay: FakeJournalDayRepository(),
+          pack: testPack,
+        );
+        addTearDown(vm.dispose);
+        vm.activate();
+        // Đã uống gần nhất là 07:00 (chỉ sản phẩm đã uống); chưa uống kế tiếp cũng ở 07:00 (chỉ sản phẩm còn lại).
+        expect(vm.todayPreview.taken, (timeOfDay: 420, names: 'Kẽm 15'));
+        expect(vm.todayPreview.next, (timeOfDay: 420, names: 'Vitamin C'));
+        // 3 lần đã uống; lần bỏ qua (3) không tính vào số lần theo lịch.
+        expect((vm.takenToday, vm.plannedToday), (3, 7));
+      });
+    },
+  );
+
+  test('thẻ lịch uống: xem trước nhiều sản phẩm cùng giờ, lịch không giờ xếp cuối, dòng nào không có thì null', () {
     withClock(Clock.fixed(DateTime(2026, 11, 29, 10)), () {
-      Schedule at(int id, int minutes, {bool anytime = false}) =>
-          Schedule(id, 4, minutes, 1, '2026-11-01', null, anytime: anytime);
-      final schedules = FakeScheduleRepository()
-        ..setDay('2026-11-29', (
-          schedules: [
-            at(1, 5 * 60), // đã uống
-            at(2, 5 * 60),
-            at(3, 6 * 60), // bỏ qua
-            at(4, 7 * 60), // một lần đã uống, một lần bỏ qua
-            at(5, 7 * 60),
-            at(6, 9 * 60), // đã tới giờ, chưa đánh dấu
-            at(7, 21 * 60), // chưa tới giờ
-            at(8, 12 * 60, anytime: true), // không giờ cố định, chưa đánh dấu
-          ],
-          occurrences: [
-            const Occurrence(1, '2026-11-29', OccurrenceStatus.taken, 1),
-            const Occurrence(2, '2026-11-29', OccurrenceStatus.taken, 2),
-            const Occurrence(3, '2026-11-29', OccurrenceStatus.skipped, null),
-            const Occurrence(4, '2026-11-29', OccurrenceStatus.taken, 3),
-            const Occurrence(5, '2026-11-29', OccurrenceStatus.skipped, null),
-          ],
-        ));
-      final vm = SupplementsViewModel(
-        supplements: FakeSupplementRepository((products: [_summary(_zinc)], ingredients: const {})),
-        schedules: schedules,
-        settings: FakeSettingsRepository(SettingsData.empty),
-        journalDay: FakeJournalDayRepository(),
-        pack: testPack,
-      );
-      addTearDown(vm.dispose);
-      vm.activate();
-      expect(vm.todaySlots, [
-        (timeOfDay: 300, state: TodaySlotState.taken),
-        (timeOfDay: 360, state: TodaySlotState.settled),
-        (timeOfDay: 420, state: TodaySlotState.settled),
-        (timeOfDay: 540, state: TodaySlotState.due),
-        (timeOfDay: 1260, state: TodaySlotState.upcoming),
-        (timeOfDay: null, state: TodaySlotState.due),
-      ]);
-      // 3 lần đã uống; lần bỏ qua (3 và 5) không tính vào số lần theo lịch.
-      expect((vm.takenToday, vm.plannedToday), (3, 6));
+      ({TodayPreviewLine? taken, TodayPreviewLine? next}) previewOf(
+        List<Schedule> schedules,
+        List<Occurrence> occurrences,
+      ) {
+        final vm = SupplementsViewModel(
+          supplements: FakeSupplementRepository((products: [_summary(_zinc), _summary(_vitC)], ingredients: const {})),
+          schedules: FakeScheduleRepository()..setDay('2026-11-29', (schedules: schedules, occurrences: occurrences)),
+          settings: FakeSettingsRepository(SettingsData.empty),
+          journalDay: FakeJournalDayRepository(),
+          pack: testPack,
+        );
+        addTearDown(vm.dispose);
+        vm.activate();
+        return vm.todayPreview;
+      }
+
+      Schedule at(int id, int product, int minutes, {bool anytime = false}) =>
+          Schedule(id, product, minutes, 1, '2026-11-01', null, anytime: anytime);
+      const taken = Occurrence(1, '2026-11-29', OccurrenceStatus.taken, 1);
+
+      // Hai sản phẩm cùng giờ chưa uống: một dòng, tên cách nhau dấu phẩy.
+      final both = previewOf([at(1, 4, 540), at(2, 5, 540)], const []);
+      expect(both.taken, isNull);
+      expect(both.next, (timeOfDay: 540, names: 'Kẽm 15, Vitamin C'));
+
+      // Giờ đã uống rồi, còn lịch không giờ: dòng sau là "Trong ngày" (giờ null).
+      final anytime = previewOf([at(1, 4, 540), at(2, 5, 720, anytime: true)], const [taken]);
+      expect(anytime.taken, (timeOfDay: 540, names: 'Kẽm 15'));
+      expect(anytime.next, (timeOfDay: null, names: 'Vitamin C'));
+
+      // Uống hết: không còn dòng chưa uống.
+      final done = previewOf([at(1, 4, 540)], const [taken]);
+      expect(done.taken, (timeOfDay: 540, names: 'Kẽm 15'));
+      expect(done.next, isNull);
+
+      // Chỉ có lần bỏ qua: không dòng nào.
+      final skipped = previewOf([at(1, 4, 540)], const [Occurrence(1, '2026-11-29', OccurrenceStatus.skipped, null)]);
+      expect((skipped.taken, skipped.next), (null, null));
     });
   });
 
@@ -274,18 +315,56 @@ void main() {
           final paragraph = tester.renderObject<RenderParagraph>(find.text(line));
           final boxes = paragraph.getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: line.length));
           expect({for (final b in boxes) b.top.round()}, hasLength(1), reason: 'một dòng, cắt ... khi dài');
-          // Tiêu đề một dòng "Hôm nay (đã uống 0/1)", rồi dòng cảnh báo, rồi các giờ uống hôm nay dạng thẻ nhỏ.
+          // Tiêu đề một dòng "Hôm nay (đã uống 0/1)", rồi dòng cảnh báo, rồi dòng xem trước giờ chưa uống kế tiếp.
           expect(find.text('Hôm nay (đã uống 0/1)'), findsOneWidget);
           expect(find.text('Lần uống hôm nay'), findsNothing);
           expect(
             tester.getTopLeft(find.text('Hôm nay (đã uống 0/1)')).dy,
             lessThan(tester.getTopLeft(find.text(line)).dy),
           );
-          expect(tester.getTopLeft(find.text(line)).dy, lessThan(tester.getTopLeft(find.text('08:00')).dy));
+          expect(tester.getTopLeft(find.text(line)).dy, lessThan(tester.getTopLeft(find.text('08:00 Kẽm 15')).dy));
         });
       },
     );
   }
+
+  testWidgets('thẻ lịch uống: hai dòng xem trước, ô tích cho giờ đã uống, ô trống cho giờ chưa uống, tên dài cắt "…"', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await withClock(Clock.fixed(DateTime(2026, 11, 29, 10)), () async {
+      const longName = 'Bluebonnet Chelated Mineral Complex Vitamin D3 K2 Magnesium Zinc';
+      final vm = SupplementsViewModel(
+        supplements: FakeSupplementRepository((
+          products: [_summary(_zinc), _summary(const Product(5, longName, CountUnit.tablet, 1))],
+          ingredients: const {},
+        )),
+        schedules: FakeScheduleRepository()
+          ..setDay('2026-11-29', (
+            schedules: const [Schedule(1, 4, 420, 1, '2026-11-01', null), Schedule(2, 5, 540, 1, '2026-11-01', null)],
+            occurrences: const [Occurrence(1, '2026-11-29', OccurrenceStatus.taken, 1)],
+          )),
+        settings: FakeSettingsRepository(SettingsData.empty),
+        journalDay: FakeJournalDayRepository(),
+        pack: testPack,
+      );
+      addTearDown(vm.dispose);
+      await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm)));
+
+      expect(find.text('Hôm nay (đã uống 1/2)'), findsOneWidget);
+      const next = '09:00 $longName';
+      expect(find.text('07:00 Kẽm 15'), findsOneWidget);
+      expect(find.text(next), findsOneWidget);
+      expect(find.byIcon(Symbols.check_box), findsOneWidget);
+      expect(find.byIcon(Symbols.check_box_outline_blank), findsOneWidget);
+      // Dòng đầu (đã uống) ở trên dòng sau (chưa uống); mỗi dòng một dòng chữ, dài thì cắt.
+      expect(tester.getTopLeft(find.text('07:00 Kẽm 15')).dy, lessThan(tester.getTopLeft(find.text(next)).dy));
+      expect(tester.renderObject<RenderParagraph>(find.text(next)).didExceedMaxLines, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+  });
 
   testWidgets('thẻ sản phẩm: nhãn Sắp hết và HSD cùng dòng với dòng "Đủ đến hết" khi đủ chỗ, không đủ thì xuống dòng', (
     tester,

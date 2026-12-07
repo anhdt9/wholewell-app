@@ -5482,26 +5482,15 @@
     "description": "Tab Bổ sung, thẻ lịch uống: tiêu đề hàng dưới, một dòng gồm số lần đã uống trên số lần theo lịch hôm nay (không tính lần đã bỏ qua); chật thì tự xuống dòng.",
     "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
   },
-  "supplementsSlotLabel": "{time}, {state}",
-  "@supplementsSlotLabel": {
-    "description": "Tab Bổ sung, thẻ lịch uống: tên đọc của một giờ uống kèm trạng thái.",
-    "placeholders": {"time": {"type": "String"}, "state": {"type": "String"}}
+  "supplementsPreviewTaken": "Đã uống: {line}",
+  "@supplementsPreviewTaken": {
+    "description": "Tab Bổ sung, thẻ lịch uống: tên đọc của dòng xem trước giờ đã uống gần nhất (giờ và tên sản phẩm).",
+    "placeholders": {"line": {"type": "String"}}
   },
-  "supplementsSlotTaken": "đã uống",
-  "@supplementsSlotTaken": {
-    "description": "Tab Bổ sung: trạng thái giờ đã uống hết."
-  },
-  "supplementsSlotDue": "cần ghi",
-  "@supplementsSlotDue": {
-    "description": "Tab Bổ sung: trạng thái giờ đã tới hoặc quá giờ, còn lần chưa đánh dấu."
-  },
-  "supplementsSlotUpcoming": "chưa tới giờ",
-  "@supplementsSlotUpcoming": {
-    "description": "Tab Bổ sung: trạng thái giờ chưa tới."
-  },
-  "supplementsSlotSettled": "đã xong, có lần bỏ qua",
-  "@supplementsSlotSettled": {
-    "description": "Tab Bổ sung: trạng thái giờ đã đánh dấu hết nhưng có lần bỏ qua."
+  "supplementsPreviewNext": "Chưa uống: {line}",
+  "@supplementsPreviewNext": {
+    "description": "Tab Bổ sung, thẻ lịch uống: tên đọc của dòng xem trước giờ chưa uống kế tiếp (giờ và tên sản phẩm).",
+    "placeholders": {"line": {"type": "String"}}
   },
   "setAdd": "Thêm thời gian biểu",
   "@setAdd": {

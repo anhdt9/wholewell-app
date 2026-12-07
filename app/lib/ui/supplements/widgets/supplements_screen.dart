@@ -137,8 +137,9 @@ class SupplementsAddProductFab extends StatelessWidget {
 /// Thẻ lịch uống ở đầu tab Bổ sung (06/12/2026, chủ dự án chọn kiểu một thẻ thay hai thẻ "Lần uống hôm nay" và "Thời gian
 /// biểu uống"; cùng ngày đổi thứ tự: thời gian biểu đang chạy ở trên, Lần uống hôm nay ở dưới, vì lịch uống hôm nay do
 /// thời gian biểu đang chạy quyết định, mỗi lúc chỉ một cái chạy): hàng trên chỉ ghi tên thời gian biểu đang chạy (hoặc
-/// "Chưa có thời gian biểu nào đang chạy", không dòng phụ) và mở màn Thời gian biểu uống; hàng dưới mở Lần uống hôm nay, gồm số lần đã uống, cảnh báo
-/// vượt giới hạn và các giờ uống hôm nay kèm trạng thái.
+/// "Chưa có thời gian biểu nào đang chạy", không dòng phụ) và mở màn Thời gian biểu uống; hàng dưới mở Lần uống hôm nay,
+/// gồm tiêu đề "Hôm nay (đã uống 1/5)", cảnh báo vượt giới hạn và hai dòng xem trước: giờ đã uống gần nhất (ô đã tích)
+/// và giờ chưa uống kế tiếp (ô trống), mỗi dòng kèm tên sản phẩm, dài thì cắt "…" (chủ dự án 07/12/2026).
 class _TodayPlanCard extends StatelessWidget {
   const _TodayPlanCard(this.vm);
 
@@ -151,6 +152,7 @@ class _TodayPlanCard extends StatelessWidget {
     final overLimit = vm.overLimitNutrients;
     final planned = vm.plannedToday;
     final running = vm.runningSet;
+    final preview = vm.todayPreview;
     // Hàng trên chỉ một dòng: tên thời gian biểu đang chạy, hoặc "Chưa có thời gian biểu nào đang chạy" (cả khi chưa có
     // thời gian biểu nào); không dòng phụ (chủ dự án 07/12/2026).
     final planTitle = running?.name ?? l10n.setNoneRunning;
@@ -181,13 +183,10 @@ class _TodayPlanCard extends StatelessWidget {
                     children: [
                       if (overLimit.isNotEmpty) ...[
                         _OverLimitLine(l10n.supplementsOverLimitLine(overLimit.join(', '))),
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.xs),
                       ],
-                      Wrap(
-                        spacing: AppSpacing.xs,
-                        runSpacing: AppSpacing.xs,
-                        children: [for (final slot in vm.todaySlots) _SlotChip(slot.timeOfDay, slot.state)],
-                      ),
+                      if (preview.taken case final line?) _PreviewLine(line, taken: true),
+                      if (preview.next case final line?) _PreviewLine(line, taken: false),
                     ],
                   ),
             trailing: const Icon(Symbols.chevron_right),
@@ -199,40 +198,35 @@ class _TodayPlanCard extends StatelessWidget {
   }
 }
 
-/// Một giờ uống hôm nay dạng thẻ nhỏ không bấm được (chạm rơi xuống hàng chứa nó): dấu và màu theo trạng thái, giống
-/// dấu ở màn Lần uống hôm nay; [timeOfDay] null là lịch không giờ cố định ("Trong ngày").
-class _SlotChip extends StatelessWidget {
-  const _SlotChip(this.timeOfDay, this.state);
+/// Một dòng xem trước trên thẻ lịch uống, không bấm được (chạm rơi xuống hàng chứa nó): ô tích (đã uống) hay ô trống
+/// (chưa uống), giờ và tên sản phẩm, một dòng, dài thì cắt "…". Giờ null là lịch không giờ cố định ("Trong ngày").
+class _PreviewLine extends StatelessWidget {
+  const _PreviewLine(this.line, {required this.taken});
 
-  final int? timeOfDay;
-  final TodaySlotState state;
+  final TodayPreviewLine line;
+  final bool taken;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
-    final label = timeOfDay == null ? l10n.timetableAnytimeCard : formatMinutesHhMm(timeOfDay!);
-    final (Color? fill, Color ink, IconData? icon, String stateText) = switch (state) {
-      TodaySlotState.taken => (ww.inRange, ww.onInRange, Symbols.check, l10n.supplementsSlotTaken),
-      TodaySlotState.due => (cs.primaryContainer, cs.onPrimaryContainer, Symbols.schedule, l10n.supplementsSlotDue),
-      TodaySlotState.settled => (
-        cs.surfaceContainerHighest,
-        cs.onSurfaceVariant,
-        Symbols.remove,
-        l10n.supplementsSlotSettled,
-      ),
-      TodaySlotState.upcoming => (null, cs.onSurfaceVariant, null, l10n.supplementsSlotUpcoming),
-    };
+    final time = line.timeOfDay == null ? l10n.timetableAnytimeCard : formatMinutesHhMm(line.timeOfDay!);
+    final text = line.names.isEmpty ? time : '$time ${line.names}';
     return Semantics(
-      label: l10n.supplementsSlotLabel(label, stateText),
+      label: taken ? l10n.supplementsPreviewTaken(text) : l10n.supplementsPreviewNext(text),
       excludeSemantics: true,
-      child: Chip(
-        avatar: icon == null ? null : Icon(icon, size: 18, color: ink),
-        label: Text(label, style: tabularNumberStyle(Theme.of(context).textTheme.labelLarge?.copyWith(color: ink))),
-        backgroundColor: fill,
-        side: fill == null ? null : BorderSide.none,
-        visualDensity: VisualDensity.compact,
+      child: Row(
+        children: [
+          Icon(
+            taken ? Symbols.check_box : Symbols.check_box_outline_blank,
+            size: 18,
+            color: taken ? cs.primary : cs.onSurfaceVariant,
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: tabularNumberStyle(null)),
+          ),
+        ],
       ),
     );
   }
