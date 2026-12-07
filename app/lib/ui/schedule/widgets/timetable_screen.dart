@@ -254,7 +254,10 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final summary = section.enabled
         ? l10n.setSummary(section.hourCount, section.productCount)
         : l10n.setSummaryOff(section.hourCount, section.productCount);
+    // Nút ba chấm rộng 48 dp, biểu tượng 24 dp nằm giữa: lùi lề phải bớt 12 dp thì tâm ba chấm thẳng cột với mũi tên gập
+    // nhóm và mũi tên của các dòng giờ bên dưới (chủ dự án 07/12/2026).
     return ListTile(
+      contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.xs),
       title: Text(set.name, style: theme.textTheme.titleMedium),
       subtitle: Text(summary),
       trailing: Row(
@@ -397,7 +400,6 @@ class _TimetableScreenState extends State<TimetableScreen> {
         for (final row in slot.rows)
           ListTile(
             visualDensity: VisualDensity.compact,
-            contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.md),
             title: Text(() {
               final (amount, unit) = _amountOf(l10n, row.schedule);
               return l10n.timetableRow(_vm.productOf(row.schedule.productId)?.name ?? '', amount, unit);
@@ -425,7 +427,6 @@ class _TimetableScreenState extends State<TimetableScreen> {
     return ListTile(
       visualDensity: VisualDensity.compact,
       minVerticalPadding: AppSpacing.sm,
-      contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.md),
       title: Text.rich(
         TextSpan(
           text: time,
@@ -467,7 +468,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
             final (amount, unit) = _amountOf(l10n, s);
             return l10n.timetablePausedRow(formatMinutesHhMm(s.timeOfDay), amount, unit);
           }()),
-        Text(l10n.timetableResumeFrom(resumeDayText(l10n, group.resumeDay))),
+        Text(resumeFromText(l10n, group.resumeDay)),
       ],
     ),
     trailing: const Icon(Symbols.chevron_right),

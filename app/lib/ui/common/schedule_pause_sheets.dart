@@ -14,8 +14,39 @@ import 'form_dialog.dart';
 import 'ul_warning_sheet.dart';
 import 'view_models/schedule_pause_view_model.dart';
 
-/// Ngày uống lại viết giữa câu: "thứ bảy 12/12".
-String resumeDayText(AppLocalizations l10n, String day) => dayWithWeekdayInline(l10n, day, clock.now());
+/// Ngày uống lại viết giữa câu: "thứ bảy 12/12". Ngày chưa rõ ([isIndefiniteResume]) không bao giờ hiện ra: ghi "Chưa rõ"
+/// (các câu có chữ "uống lại từ {ngày}" dùng bản riêng cho trường hợp này).
+String resumeDayText(AppLocalizations l10n, String day) =>
+    isIndefiniteResume(day) ? l10n.pauseResumeUnknownValue : dayWithWeekdayInline(l10n, day, clock.now());
+
+/// "Tạm dừng, uống lại từ {ngày}" hay "Tạm dừng, chưa rõ ngày uống lại".
+String pausedUntilText(AppLocalizations l10n, String day) =>
+    isIndefiniteResume(day) ? l10n.pausedUnknown : l10n.pausedUntil(resumeDayText(l10n, day));
+
+/// "Uống lại từ {ngày}" hay "Chưa rõ ngày uống lại".
+String resumeFromText(AppLocalizations l10n, String day) =>
+    isIndefiniteResume(day) ? l10n.timetableResumeUnknown : l10n.timetableResumeFrom(resumeDayText(l10n, day));
+
+/// Câu báo sau khi tạm dừng hay đổi ngày.
+String pauseDoneText(AppLocalizations l10n, String day) =>
+    isIndefiniteResume(day) ? l10n.pauseDoneUnknown : l10n.pauseDone(resumeDayText(l10n, day));
+
+/// Từ chừng này sản phẩm có thể tạm dừng trở lên thì bảng Tạm dừng mở sẵn dạng hết màn.
+const _expandFromProducts = 4;
+
+/// Ô tích của Material rộng 40 dp, hình vuông thấy được 18 dp nằm giữa; biểu tượng của dòng ngày rộng 24 dp.
+const double _checkboxSize = 40;
+const double _checkboxBox = 18;
+const double _iconSize = 24;
+
+/// Phần thừa mỗi bên của hình vuông trong ô tích: lùi lề phải chừng này thì hình vuông thẳng hàng với cây bút.
+const double _checkboxInset = (_checkboxSize - _checkboxBox) / 2;
+
+/// Lề trái của dòng ô tích trong danh sách: tâm hình vuông trùng tâm biểu tượng lịch ở dòng ngày (chủ dự án 07/12/2026).
+const double _listCheckStart = AppSpacing.lg + (_iconSize - _checkboxSize) / 2;
+
+/// Dòng ô tích của danh sách sản phẩm: hình vuông cùng cột với biểu tượng lịch, chữ cùng cột với chữ "Uống lại từ".
+const _listCheckPadding = EdgeInsetsDirectional.only(start: _listCheckStart, end: AppSpacing.lg);
 
 Widget _sheetTitle(BuildContext context, String text) => Gutter(
   bottom: AppSpacing.sm,
@@ -34,6 +65,9 @@ Future<void> showPauseSheet(
   final message = await showDsBottomSheet<String>(
     context: context,
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+    // Từ chừng này sản phẩm trở lên bảng nửa màn sẽ giấu bớt danh sách: mở sẵn dạng hết màn để thấy đủ ngay (chủ dự án
+    // 07/12/2026, thay thanh cuộn luôn hiện vì bảng có hai chế độ nên thanh cuộn không giúp được gì).
+    initiallyExpanded: viewModel.pausable.length >= _expandFromProducts,
     header: (ctx) => _sheetTitle(ctx, AppLocalizations.of(ctx).pauseTitle),
     builder: (ctx) => ListenableBuilder(
       listenable: changes,
@@ -63,7 +97,7 @@ Future<void> _pause(BuildContext context, SchedulePauseViewModel vm) async {
     await showSaveFailedDialog(context);
     return;
   }
-  Navigator.pop(context, l10n.pauseDone(resumeDayText(l10n, day)));
+  Navigator.pop(context, pauseDoneText(l10n, day));
 }
 
 class _PauseForm extends StatelessWidget {
@@ -72,6 +106,8 @@ class _PauseForm extends StatelessWidget {
   final SchedulePauseViewModel vm;
 
   Future<void> _pickDate(BuildContext context) async {
+    // Chạm dòng ngày thì không còn "chưa biết ngày uống lại": ngày thật thắng, huỷ ô chọn vẫn giữ ngày đã điền sẵn.
+    if (vm.resumeUnknown) vm.setResumeUnknown(false);
     final picked = await pickDate(context, initial: vm.resumeDate, first: vm.firstResumeDate, last: vm.lastResumeDate);
     if (picked != null) vm.setResumeDate(picked);
   }
@@ -89,14 +125,34 @@ class _PauseForm extends StatelessWidget {
           child: Text(l10n.pauseBody, style: muted),
         ),
         // Ngày uống lại đứng trên danh sách: bảng mở nửa màn, danh sách dài đẩy dòng này ra ngoài tầm nhìn.
-        ValueTile(
-          icon: Symbols.event,
-          label: l10n.pauseResumeDate,
-          value: resumeDayText(l10n, vm.resumeDay),
-          onTap: () => _pickDate(context),
+        // Tích "Chưa biết ngày uống lại": dòng ngày mờ đi và ghi "Chưa rõ", chạm vào vẫn chọn được ngày.
+        Opacity(
+          opacity: vm.resumeUnknown ? 0.6 : 1,
+          child: ValueTile(
+            icon: Symbols.event,
+            label: l10n.pauseResumeDate,
+            value: resumeDayText(l10n, vm.resumeDay),
+            onTap: () => _pickDate(context),
+          ),
         ),
+        // Ngay dưới ngày uống lại, tách khỏi danh sách sản phẩm (nó là tùy chọn của ngày, không phải một sản phẩm): chữ rồi ô
+        // tích, neo lề phải sao cho hình vuông ô tích thẳng hàng với cây bút ở dòng trên.
+        CheckboxListTile(
+          controlAffinity: ListTileControlAffinity.trailing,
+          visualDensity: VisualDensity.compact,
+          contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.lg - _checkboxInset),
+          title: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Text(l10n.pauseResumeUnknown, style: muted),
+          ),
+          value: vm.resumeUnknown,
+          onChanged: (v) => vm.setResumeUnknown(v ?? false),
+        ),
+        const Divider(height: 1),
         CheckboxListTile(
           controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: _listCheckPadding,
+          horizontalTitleGap: AppSpacing.sm,
           title: Text(l10n.pauseAll),
           value: vm.allSelected,
           onChanged: (v) => vm.selectAll(v ?? false),
@@ -104,6 +160,8 @@ class _PauseForm extends StatelessWidget {
         for (final p in vm.pausable)
           CheckboxListTile(
             controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: _listCheckPadding,
+            horizontalTitleGap: AppSpacing.sm,
             title: Text(p.name),
             value: vm.isSelected(p.id),
             onChanged: (v) => vm.setSelected(p.id, v ?? false),
@@ -175,7 +233,8 @@ class _PausedActions extends StatelessWidget {
 
   Future<void> _reschedule(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final current = DateTime.parse(group.resumeDay);
+    // Chưa rõ ngày: ô chọn mở ở ngày điền sẵn (ngày thật của nhóm không có).
+    final current = isIndefiniteResume(group.resumeDay) ? vm.resumeDate : DateTime.parse(group.resumeDay);
     final picked = await pickDate(
       context,
       initial: current.isBefore(vm.firstResumeDate) ? vm.firstResumeDate : current,
@@ -187,7 +246,7 @@ class _PausedActions extends StatelessWidget {
     if (day == group.resumeDay) return;
     await vm.reschedule.execute((group: group, resumeDay: day));
     if (!context.mounted) return;
-    await _finish(context, vm.reschedule, () => l10n.pauseDone(resumeDayText(l10n, day)));
+    await _finish(context, vm.reschedule, () => pauseDoneText(l10n, day));
   }
 
   Future<void> _delete(BuildContext context) async {
@@ -217,7 +276,7 @@ class _PausedActions extends StatelessWidget {
           Gutter(
             bottom: AppSpacing.sm,
             child: Text(
-              l10n.pausedUntil(resumeDayText(l10n, group.resumeDay)),
+              pausedUntilText(l10n, group.resumeDay),
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
@@ -229,7 +288,7 @@ class _PausedActions extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Symbols.event),
-            title: Text(l10n.resumeChangeDate),
+            title: Text(isIndefiniteResume(group.resumeDay) ? l10n.resumeSetDate : l10n.resumeChangeDate),
             onTap: () => _reschedule(context),
           ),
           DestructiveTile(label: l10n.scheduleEndAction, onPressed: () => _delete(context)),

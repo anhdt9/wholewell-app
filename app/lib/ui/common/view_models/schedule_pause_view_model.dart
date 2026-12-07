@@ -67,6 +67,7 @@ class SchedulePauseViewModel extends ChangeNotifier {
 
   final _selected = <int>{};
   late DateTime _resumeDate;
+  bool _resumeUnknown = false;
 
   Timetable get _timetable => buildTimetable(_upcoming.value, today);
 
@@ -104,6 +105,7 @@ class SchedulePauseViewModel extends ChangeNotifier {
       ..clear()
       ..addAll(preselected);
     _resumeDate = _daysAhead(defaultPauseDays);
+    _resumeUnknown = false;
     pause.clearResult();
   }
 
@@ -127,10 +129,22 @@ class SchedulePauseViewModel extends ChangeNotifier {
   DateTime get resumeDate => _resumeDate;
   DateTime get firstResumeDate => _daysAhead(1);
   DateTime get lastResumeDate => _daysAhead(365);
-  String get resumeDay => dayKey(_resumeDate);
 
+  /// Ngày uống lại sẽ ghi: [indefiniteResumeDay] khi tích "Chưa biết ngày uống lại" (đặc tả pause-no-date).
+  String get resumeDay => _resumeUnknown ? indefiniteResumeDay : dayKey(_resumeDate);
+
+  /// Đang tích "Chưa biết ngày uống lại": tạm dừng không hẹn ngày.
+  bool get resumeUnknown => _resumeUnknown;
+
+  void setResumeUnknown(bool unknown) {
+    _resumeUnknown = unknown;
+    notifyListeners();
+  }
+
+  /// Chọn một ngày thật thì bỏ tích "Chưa biết ngày uống lại" (ngày thật thắng).
   void setResumeDate(DateTime date) {
     _resumeDate = DateTime(date.year, date.month, date.day);
+    _resumeUnknown = false;
     notifyListeners();
   }
 

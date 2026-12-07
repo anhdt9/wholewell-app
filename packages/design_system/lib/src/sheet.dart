@@ -7,27 +7,42 @@ import 'tokens.dart';
 /// Mở bảng đáy modal theo Material 3: cao theo nội dung, lúc mở tối đa nửa màn; cuộn nội dung dài, kéo hay chạm tay kéo
 /// thì mở hết màn (khi đó có ✕). Nội dung cuộn trong bảng; [header] ghim trên (màn thấp thì cuộn cùng nội dung),
 /// [actions] ghim ở đáy bảng. Màn thấp (xoay ngang) hoặc bàn phím mở thì bảng mở hết chỗ còn lại, trên bàn phím.
+/// [initiallyExpanded]: mở sẵn ở dạng hết màn (có ✕) thay vì nửa màn, cho bảng có danh sách dài mà mọi mục cần thấy ngay.
 Future<T?> showDsBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   WidgetBuilder? header,
   WidgetBuilder? actions,
   EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+  bool initiallyExpanded = false,
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: false,
-  builder: (context) => _AdaptiveSheet(builder: builder, header: header, actions: actions, padding: padding),
+  builder: (context) => _AdaptiveSheet(
+    builder: builder,
+    header: header,
+    actions: actions,
+    padding: padding,
+    initiallyExpanded: initiallyExpanded,
+  ),
 );
 
 class _AdaptiveSheet extends StatefulWidget {
-  const _AdaptiveSheet({required this.builder, required this.header, required this.actions, required this.padding});
+  const _AdaptiveSheet({
+    required this.builder,
+    required this.header,
+    required this.actions,
+    required this.padding,
+    required this.initiallyExpanded,
+  });
 
   final WidgetBuilder builder;
   final WidgetBuilder? header;
   final WidgetBuilder? actions;
   final EdgeInsetsGeometry padding;
+  final bool initiallyExpanded;
 
   @override
   State<_AdaptiveSheet> createState() => _AdaptiveSheetState();
@@ -35,7 +50,7 @@ class _AdaptiveSheet extends StatefulWidget {
 
 class _AdaptiveSheetState extends State<_AdaptiveSheet> {
   final _scroll = ScrollController();
-  bool _full = false;
+  late bool _full = widget.initiallyExpanded;
 
   @override
   void dispose() {

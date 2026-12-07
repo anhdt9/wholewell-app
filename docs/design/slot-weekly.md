@@ -72,6 +72,7 @@ flowchart LR
 - **Dòng "Theo thứ" cùng bố cục dòng "Mỗi ngày"** (chủ dự án 07/12/2026): giờ ở tiêu đề (kèm các thứ bằng chữ nhạt: "08:00 · Thứ 2, 4, 6"), các dòng sản phẩm ở dòng phụ, **một mũi tên cho cả thẻ**, chạm cả thẻ (kể cả chạm dòng sản phẩm) mở Sửa giờ. Không còn mũi tên và lối vào Đặt lịch ở từng dòng sản phẩm (muốn đổi ngày kết thúc thì vào Chi tiết sản phẩm).
 - Thẻ chỉ gồm lịch có ngày kết thúc: thẻ không chạm được, không mũi tên (vì sửa ở Đặt lịch), như thẻ "Mỗi ngày" hiện nay. Nhóm "Không giờ cố định" không đổi (mỗi dòng sản phẩm mở Sửa lịch).
 - **Kiểu hiển thị (chủ dự án 07/12/2026: "gọn gàng đẹp hơn, không cần border"):** các giờ của một nhóm là **dòng phẳng, không viền thẻ**, nối liền nhau và ngăn bằng đường kẻ mảnh thụt hai bên; dòng thấp hơn thẻ cũ (mật độ gọn, đệm dọc 8 dp); các thứ nối sau giờ bằng chữ nhạt, tên và lượng sản phẩm ở dòng phụ. Dùng cho Mỗi ngày, Theo thứ, Chỉ hôm nay và Không giờ cố định (ở nhóm này mỗi sản phẩm vẫn là một dòng chạm được).
+- **Căn lề phải (chủ dự án 07/12/2026):** nút ba chấm của dòng thời gian biểu, mũi tên gập nhóm và mũi tên của các dòng giờ cùng một cột (tâm cách lề phải 28 dp), nên dòng đầu thời gian biểu lùi lề phải 4 dp (nút ba chấm rộng 48 dp, biểu tượng 24 dp nằm giữa) và các dòng giờ dùng lề phải 16 dp.
 - **Gập, mở nhóm:** tiêu đề nhóm "Mỗi ngày" và "Theo thứ" chạm được, có mũi tên lên (đang mở) hoặc xuống (đang gập); gập thì ẩn các thẻ của nhóm, tiêu đề vẫn hiện. Mặc định mở cả hai; trạng thái chỉ nhớ khi còn ở màn Thời gian biểu uống.
 
 ## Trạng thái

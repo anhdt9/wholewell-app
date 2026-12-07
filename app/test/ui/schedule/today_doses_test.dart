@@ -349,6 +349,15 @@ void main() {
     expect(find.text('Mở thời gian biểu'), findsOneWidget);
   });
 
+  testWidgets('màn: mọi lịch tạm dừng chưa rõ ngày thì nói chưa rõ ngày uống lại', (tester) async {
+    final f = _Fakes();
+    f.schedules.setFrom(_today, [const Schedule(6, 4, 8 * 60, 1, indefiniteResumeDay, null)]);
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+    expect(find.text('Lịch uống đang tạm dừng, chưa rõ ngày uống lại.'), findsOneWidget);
+    expect(find.textContaining('2999'), findsNothing);
+    expect(find.text('Mở thời gian biểu'), findsOneWidget);
+  });
+
   testWidgets('màn: Kho trống thì màn trống có nút Thêm sản phẩm (rà soát UX 04/12, mục 14)', (tester) async {
     await pumpScreen(tester, TodayDosesScreen(viewModel: _Fakes(products: const []).todayDoses()));
     expect(find.text('Thêm sản phẩm'), findsOneWidget);

@@ -108,6 +108,8 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
               icon: Symbols.schedule,
               message: resumeDay == null
                   ? l10n.timetableEmpty
+                  : isIndefiniteResume(resumeDay)
+                  ? l10n.timetableAllPausedUnknown
                   : l10n.timetableAllPaused(resumeDayText(l10n, resumeDay)),
               actionLabel: resumeDay == null ? l10n.timetableSetUp : l10n.timetableOpen,
               onAction: () => unawaited(context.pushOnce<void>(AppRoutes.timetable)),

@@ -161,7 +161,7 @@ class ProductDetailScreen extends StatelessWidget {
       switch (state) {
         ScheduleRowState.untilToday => l10n.productScheduleUntilToday,
         ScheduleRowState.fromTomorrow => l10n.productScheduleFromTomorrow,
-        ScheduleRowState.paused => l10n.pausedUntil(resumeDayText(l10n, s.validFrom)),
+        ScheduleRowState.paused => pausedUntilText(l10n, s.validFrom),
         _ => null,
       },
     ].nonNulls.toList();

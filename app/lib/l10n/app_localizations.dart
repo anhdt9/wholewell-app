@@ -5947,6 +5947,54 @@ abstract class AppLocalizations {
   /// **'Đổi ngày uống lại'**
   String get resumeChangeDate;
 
+  /// Bảng sản phẩm đang tạm dừng chưa rõ ngày uống lại: chọn một ngày thật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt ngày uống lại'**
+  String get resumeSetDate;
+
+  /// Bảng Tạm dừng: ô tích tạm dừng không hẹn ngày uống lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa biết ngày uống lại'**
+  String get pauseResumeUnknown;
+
+  /// Giá trị dòng Uống lại từ khi chưa biết ngày uống lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ'**
+  String get pauseResumeUnknownValue;
+
+  /// Thông báo sau khi tạm dừng không hẹn ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạm dừng, chưa rõ ngày uống lại'**
+  String get pauseDoneUnknown;
+
+  /// Trạng thái tạm dừng không hẹn ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm dừng, chưa rõ ngày uống lại'**
+  String get pausedUnknown;
+
+  /// Mục Đang tạm dừng: sản phẩm chưa rõ ngày uống lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ ngày uống lại'**
+  String get timetableResumeUnknown;
+
+  /// Tích sản phẩm đang tạm dừng không hẹn ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạm dừng, chưa rõ ngày uống lại. Lịch thêm ở đây uống từ hôm nay.'**
+  String get slotPausedUnknown;
+
+  /// Lần uống hôm nay khi mọi lịch tạm dừng và chưa rõ ngày uống lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch uống đang tạm dừng, chưa rõ ngày uống lại.'**
+  String get timetableAllPausedUnknown;
+
   /// Hỏi trước khi xóa lịch đang tạm dừng.
   ///
   /// In vi, this message translates to:

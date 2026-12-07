@@ -478,10 +478,15 @@ void main() {
         await pumpScreen(tester, TimetableScreen(viewModel: f.timetable()));
         await tester.tap(find.text('Tạm dừng…'));
         await tester.pumpAndSettle();
+        // Từ 4 sản phẩm trở lên bảng mở sẵn dạng hết màn (có ✕): vài sản phẩm đầu thấy ngay, không phải kéo lên.
+        expect(find.byIcon(Symbols.close), findsOneWidget);
+        for (final p in products.take(5)) {
+          expect(find.text(p.name).hitTestable(), findsOneWidget, reason: p.name);
+        }
         final date = tester.getRect(find.text('Uống lại từ'));
         final button = tester.getRect(find.widgetWithText(FilledButton, 'Tạm dừng'));
         expect(date.bottom, lessThanOrEqualTo(button.top));
-        expect(date.top, greaterThan(tester.view.physicalSize.height / tester.view.devicePixelRatio / 2));
+        expect(find.text('Uống lại từ').hitTestable(), findsOneWidget);
         // Dòng nằm trong vùng nhìn thấy của bảng: chạm được mà không cuộn.
         await tester.tap(find.text('Uống lại từ'));
         await tester.pumpAndSettle();
@@ -508,6 +513,104 @@ void main() {
       await tester.tap(find.widgetWithText(TextButton, 'Xóa lịch'));
       await tester.pumpAndSettle();
       expect(f.schedules.calls.last, 'apply:stop:1');
+    });
+
+    testWidgets('Tạm dừng…: tích Chưa biết ngày uống lại thì ô ngày thành Chưa rõ; lịch hẹn lại vào ngày chưa rõ', (
+      tester,
+    ) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420)]);
+      await _openTimetable(tester, f);
+      await tester.tap(find.text('Tạm dừng…'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa biết ngày uống lại'), findsOneWidget);
+      expect(find.text('Chưa rõ'), findsNothing);
+
+      await tester.tap(_tile('Sản phẩm A'));
+      await tester.tap(find.text('Chưa biết ngày uống lại'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa rõ'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Tạm dừng'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['apply:stop:1|start:4:420:1.0:$indefiniteResumeDay']);
+      expect(find.text('Đã tạm dừng, chưa rõ ngày uống lại'), findsOneWidget);
+      expect(find.textContaining('2999'), findsNothing);
+    });
+
+    testWidgets('Tạm dừng…: chạm dòng ngày khi đang tích Chưa biết thì bỏ tích và mở ô chọn ngày', (tester) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420)]);
+      await _openTimetable(tester, f);
+      await tester.tap(find.text('Tạm dừng…'));
+      await tester.pumpAndSettle();
+      final unknown = find.widgetWithText(CheckboxListTile, 'Chưa biết ngày uống lại');
+      await tester.tap(unknown);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(unknown).value, isTrue);
+
+      await tester.tap(find.text('Uống lại từ'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chọn ngày'), findsOneWidget);
+      expect(tester.widget<CheckboxListTile>(unknown).value, isFalse, reason: 'ngày thật thắng, bỏ tích');
+    });
+
+    testWidgets('Tạm dừng…: bố cục căn lề: ô tích danh sách thẳng cột biểu tượng lịch, ô Chưa biết thẳng cột cây bút', (
+      tester,
+    ) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420), _s(2, _b, 480)]);
+      await _openTimetable(tester, f);
+      await tester.tap(find.text('Tạm dừng…'));
+      await tester.pumpAndSettle();
+
+      final calendar = tester.getRect(find.byIcon(Symbols.event));
+      final pencil = tester.getRect(find.byIcon(Symbols.edit));
+      final label = tester.getRect(find.text('Uống lại từ'));
+      final unknownTile = find.widgetWithText(CheckboxListTile, 'Chưa biết ngày uống lại');
+      final unknownBox = tester.getRect(find.descendant(of: unknownTile, matching: find.byType(Checkbox)));
+      final unknownText = tester.getRect(find.text('Chưa biết ngày uống lại'));
+      Rect box(String name) => tester.getRect(find.descendant(of: _tile(name), matching: find.byType(Checkbox)));
+
+      // Hình vuông 18 dp nằm giữa ô tích 40 dp: tâm ô tích trùng tâm biểu tượng, cạnh phải hình vuông trùng cạnh phải cây bút.
+      for (final name in ['Cả lịch uống', 'Sản phẩm A', 'Sản phẩm B']) {
+        expect(box(name).center.dx, closeTo(calendar.center.dx, 0.5), reason: '$name: ô tích cùng cột biểu tượng lịch');
+        expect(
+          tester.getRect(find.text(name)).left,
+          closeTo(label.left, 0.5),
+          reason: '$name: chữ cùng cột "Uống lại từ"',
+        );
+      }
+      expect(unknownBox.center.dx + 9, closeTo(pencil.right, 0.5), reason: 'cạnh phải ô tích thẳng cây bút');
+      expect(unknownText.right, lessThan(unknownBox.left + 1), reason: 'chữ đứng trước ô tích');
+
+      // Thứ tự dọc: dòng ngày, rồi Chưa biết ngày uống lại, rồi danh sách sản phẩm (tách khỏi danh sách).
+      expect(tester.getRect(find.text('Uống lại từ')).top, lessThan(unknownText.top));
+      expect(unknownText.top, lessThan(tester.getRect(find.text('Cả lịch uống')).top));
+    });
+
+    testWidgets('sản phẩm đang tạm dừng chưa rõ ngày: ghi chưa rõ, Đặt ngày uống lại, uống lại từ hôm nay', (
+      tester,
+    ) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420, from: indefiniteResumeDay)]);
+      await _openTimetable(tester, f);
+      expect(find.text('Chưa rõ ngày uống lại'), findsOneWidget);
+      expect(find.textContaining('2999'), findsNothing);
+
+      await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm A'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tạm dừng, chưa rõ ngày uống lại'), findsOneWidget);
+      expect(find.text('Đặt ngày uống lại'), findsOneWidget);
+      expect(find.text('Đổi ngày uống lại'), findsNothing);
+      await tester.tap(find.text('Uống lại từ hôm nay'));
+      await tester.pumpAndSettle();
+      expect(f.schedules.calls, ['apply:stop:1|start:4:420:1.0:$_today']);
+    });
+
+    testWidgets('Thêm giờ: sản phẩm đang tạm dừng chưa rõ ngày có ghi chú riêng', (tester) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420, from: indefiniteResumeDay)]);
+      await _openTimetable(tester, f);
+      await tester.tap(find.text('Thêm giờ'));
+      await tester.pumpAndSettle();
+      await tester.tap(_tile('Sản phẩm A'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đang tạm dừng, chưa rõ ngày uống lại. Lịch thêm ở đây uống từ hôm nay.'), findsOneWidget);
     });
 
     testWidgets('uống lại mà vượt giới hạn thì cảnh báo trước, nút Vẫn uống lại', (tester) async {
@@ -639,6 +742,20 @@ void main() {
       await tester.tap(paused);
       await tester.pumpAndSettle();
       expect(find.text('Đổi ngày uống lại'), findsOneWidget);
+    });
+
+    testWidgets('Chi tiết sản phẩm: lịch tạm dừng chưa rõ ngày ghi chưa rõ ngày uống lại', (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 1600));
+      final f = _Fakes(
+        schedules: [
+          _s(1, _a, 420),
+          _s(2, _a, 1380, from: indefiniteResumeDay),
+        ],
+      );
+      await pumpScreen(tester, ProductDetailScreen(viewModel: f.detail(_a)));
+      final paused = find.widgetWithText(ListTile, 'Mỗi ngày 1 viên lúc 23:00');
+      expect(find.descendant(of: paused, matching: find.text('Tạm dừng, chưa rõ ngày uống lại')), findsOneWidget);
+      expect(find.textContaining('2999'), findsNothing);
     });
 
     testWidgets('chỉ còn lịch tạm dừng thì không có Tạm dừng sản phẩm này', (tester) async {
@@ -876,6 +993,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sửa giờ 07:00 · Thứ 2, 4, 6'), findsOneWidget);
       expect(find.byType(EditScheduleScreen), findsNothing);
+    });
+
+    testWidgets('Thời gian biểu: nút ba chấm của thời gian biểu thẳng cột mũi tên gập nhóm và mũi tên của dòng giờ', (
+      tester,
+    ) async {
+      await _openTimetable(tester, _Fakes(schedules: [_s(1, _a, 420)]));
+      final dots = tester.getRect(find.byIcon(Icons.more_vert).first);
+      final fold = tester.getRect(find.byIcon(Symbols.expand_less).first);
+      final row = tester.getRect(find.byIcon(Symbols.chevron_right).first);
+      expect(dots.center.dx, closeTo(fold.center.dx, 0.5), reason: 'ba chấm thẳng cột mũi tên gập nhóm');
+      expect(dots.center.dx, closeTo(row.center.dx, 0.5), reason: 'ba chấm thẳng cột mũi tên dòng giờ');
     });
 
     testWidgets('Thời gian biểu: gập và mở từng nhóm Mỗi ngày, Theo thứ bằng tiêu đề nhóm', (tester) async {

@@ -518,6 +518,15 @@ bool scheduleNotEnded(Schedule s, String day) {
   return to == null || (to.compareTo(day) > 0 && to.compareTo(s.validFrom) > 0);
 }
 
+/// Ngày uống lại "chưa rõ" của lịch tạm dừng không hẹn ngày (đặc tả pause-no-date): lịch bắt đầu từ ngày này nên không
+/// bao giờ tới hạn (không lần uống, không nhắc, không tính vào ngày đủ uống), không đổi lược đồ CSDL. Chọn năm 2999 để
+/// ngày kế và so sánh chuỗi vẫn đúng; ô chọn ngày chỉ tới một năm nên không trùng ngày thật. Giao diện không bao giờ hiện
+/// ngày này mà ghi "chưa rõ".
+const indefiniteResumeDay = '2999-12-31';
+
+/// [day] là ngày uống lại "chưa rõ" ([indefiniteResumeDay]).
+bool isIndefiniteResume(String day) => day == indefiniteResumeDay;
+
 /// Mặt nạ cả 7 thứ (bit 0 là thứ hai, bit 6 là chủ nhật).
 const allWeekdays = 127;
 
