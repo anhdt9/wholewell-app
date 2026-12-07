@@ -175,35 +175,28 @@ class _TimetableScreenState extends State<TimetableScreen> {
         if (!shown) Gutter(bottom: AppSpacing.sm, child: Text(l10n.setEmpty)),
         if (timetable.slots.isNotEmpty) _foldHeader(l10n.timetableDaily, '$id:daily'),
         if (!_folded.contains('$id:daily'))
-          for (final slot in timetable.slots) Gutter(bottom: AppSpacing.sm, child: _slotCard(context, l10n, slot, id)),
+          ..._divided([for (final slot in timetable.slots) _slotRow(context, l10n, slot, id)]),
         if (timetable.weekly.isNotEmpty) _foldHeader(l10n.timetableWeekly, '$id:weekly'),
         if (!_folded.contains('$id:weekly'))
-          for (final slot in timetable.weekly)
-            Gutter(
-              bottom: AppSpacing.sm,
-              child: _slotCard(
-                context,
-                l10n,
-                (timeOfDay: slot.timeOfDay!, rows: slot.rows),
-                id,
-                weekdays: slot.weekdays,
-              ),
-            ),
+          ..._divided([
+            for (final slot in timetable.weekly)
+              _slotRow(context, l10n, (timeOfDay: slot.timeOfDay!, rows: slot.rows), id, weekdays: slot.weekdays),
+          ]),
         if (timetable.anytime.isNotEmpty) SectionHeader(l10n.timetableAnytime),
-        for (final slot in timetable.anytime) Gutter(bottom: AppSpacing.sm, child: _anytimeCard(context, l10n, slot)),
+        ..._divided([for (final slot in timetable.anytime) _anytimeBlock(context, l10n, slot)]),
         if (timetable.onlyToday.isNotEmpty) SectionHeader(l10n.scheduleOnlyToday),
-        for (final time in {for (final r in timetable.onlyToday) r.schedule.timeOfDay})
-          Gutter(
-            bottom: AppSpacing.sm,
-            child: _slotCard(context, l10n, (
+        ..._divided([
+          for (final time in {for (final r in timetable.onlyToday) r.schedule.timeOfDay})
+            _slotRow(context, l10n, (
               timeOfDay: time,
               rows: [
                 for (final r in timetable.onlyToday)
                   if (r.schedule.timeOfDay == time) r,
               ],
             ), id),
-          ),
+        ]),
         Gutter(
+          top: AppSpacing.md,
           bottom: AppSpacing.sm,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
@@ -235,7 +228,15 @@ class _TimetableScreenState extends State<TimetableScreen> {
     ];
   }
 
-  /// Tiêu đề nhóm Mỗi ngày, Theo thứ: chạm gập hoặc mở các thẻ của nhóm ([key] là mã nhóm trong [_folded]).
+  /// Các dòng của một nhóm, ngăn nhau bằng đường kẻ mảnh (không viền thẻ; chủ dự án 07/12/2026).
+  List<Widget> _divided(List<Widget> rows) => [
+    for (final (i, row) in rows.indexed) ...[
+      if (i > 0) const Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg),
+      row,
+    ],
+  ];
+
+  /// Tiêu đề nhóm Mỗi ngày, Theo thứ: chạm gập hoặc mở các dòng của nhóm ([key] là mã nhóm trong [_folded]).
   Widget _foldHeader(String title, String key) {
     final folded = _folded.contains(key);
     return Semantics(
@@ -380,74 +381,78 @@ class _TimetableScreenState extends State<TimetableScreen> {
     return dayKey(DateTime(p[0], p[1], p[2] - 1));
   }
 
-  /// Thẻ lịch không giờ cố định (một thẻ cho mỗi nhóm thứ): mỗi dòng sản phẩm chạm được để sửa lịch đó ở màn Sửa lịch,
-  /// vì màn Sửa giờ chỉ dành cho lịch có giờ.
-  Widget _anytimeCard(BuildContext context, AppLocalizations l10n, KindSlot slot) {
+  /// Khối lịch không giờ cố định (một khối cho mỗi nhóm thứ): tiêu đề, rồi mỗi dòng sản phẩm chạm được để sửa lịch đó ở
+  /// màn Sửa lịch, vì màn Sửa giờ chỉ dành cho lịch có giờ.
+  Widget _anytimeBlock(BuildContext context, AppLocalizations l10n, KindSlot slot) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final title = l10n.timetableAnytimeDays(weekdaysSummary(l10n, slot.weekdays));
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
-            child: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+          child: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
+        ),
+        for (final row in slot.rows)
+          ListTile(
+            visualDensity: VisualDensity.compact,
+            contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.md),
+            title: Text(() {
+              final (amount, unit) = _amountOf(l10n, row.schedule);
+              return l10n.timetableRow(_vm.productOf(row.schedule.productId)?.name ?? '', amount, unit);
+            }()),
+            subtitle: _notes(l10n, row, muted).isEmpty
+                ? null
+                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: _notes(l10n, row, muted)),
+            trailing: canEditSchedule(row, _vm.today) ? const Icon(Symbols.chevron_right) : null,
+            onTap: canEditSchedule(row, _vm.today) ? () => _editSchedule(row.schedule) : null,
           ),
-          for (final row in slot.rows)
-            ListTile(
-              title: Text(() {
-                final (amount, unit) = _amountOf(l10n, row.schedule);
-                return l10n.timetableRow(_vm.productOf(row.schedule.productId)?.name ?? '', amount, unit);
-              }()),
-              subtitle: _notes(l10n, row, muted).isEmpty
-                  ? null
-                  : Column(crossAxisAlignment: CrossAxisAlignment.start, children: _notes(l10n, row, muted)),
-              trailing: canEditSchedule(row, _vm.today) ? const Icon(Symbols.chevron_right) : null,
-              onTap: canEditSchedule(row, _vm.today) ? () => _editSchedule(row.schedule) : null,
-            ),
-        ],
-      ),
+      ],
     );
   }
 
-  /// Thẻ một giờ: giờ (kèm các thứ nếu không phải mỗi ngày) và các dòng sản phẩm; chạm cả thẻ mở Sửa giờ của đúng giờ và
-  /// thứ đó. Thẻ Mỗi ngày và Theo thứ dùng chung bố cục (chủ dự án 07/12/2026).
-  Widget _slotCard(
-    BuildContext context,
-    AppLocalizations l10n,
-    TimeSlot slot,
-    int setId, {
-    int weekdays = allWeekdays,
-  }) {
+  /// Dòng một giờ, phẳng, không viền: giờ (các thứ nối thêm bằng chữ nhạt nếu không phải mỗi ngày) và các dòng sản phẩm
+  /// bên dưới; chạm cả dòng mở Sửa giờ của đúng giờ và thứ đó. Mỗi ngày và Theo thứ dùng chung bố cục (chủ dự án
+  /// 07/12/2026).
+  Widget _slotRow(BuildContext context, AppLocalizations l10n, TimeSlot slot, int setId, {int weekdays = allWeekdays}) {
     final theme = Theme.of(context);
     final time = formatMinutesHhMm(slot.timeOfDay);
     final title = weekdays == allWeekdays ? time : l10n.timetableWeeklyCard(time, weekdaysSummary(l10n, weekdays));
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     // Giờ chỉ còn lịch đến hết hôm nay thì không sửa được nữa.
     final editable = slot.rows.any(isEditableRow);
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        title: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return ListTile(
+      visualDensity: VisualDensity.compact,
+      minVerticalPadding: AppSpacing.sm,
+      contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.md),
+      title: Text.rich(
+        TextSpan(
+          text: time,
           children: [
-            for (final (:schedule, :state) in slot.rows) ...[
-              Text(() {
-                final (amount, unit) = _amountOf(l10n, schedule);
-                return l10n.timetableRow(_vm.productOf(schedule.productId)?.name ?? '', amount, unit);
-              }()),
-              ..._notes(l10n, (schedule: schedule, state: state), muted, remind: false),
-            ],
+            if (title.length > time.length)
+              TextSpan(
+                text: title.substring(time.length),
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
           ],
         ),
-        trailing: editable ? const Icon(Symbols.chevron_right) : null,
-        onTap: editable ? () => _openSlot(slot.timeOfDay, setId, weekdays) : null,
+        style: tabularNumberStyle(theme.textTheme.titleMedium),
       ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (:schedule, :state) in slot.rows) ...[
+            Text(() {
+              final (amount, unit) = _amountOf(l10n, schedule);
+              return l10n.timetableRow(_vm.productOf(schedule.productId)?.name ?? '', amount, unit);
+            }()),
+            ..._notes(l10n, (schedule: schedule, state: state), muted, remind: false),
+          ],
+        ],
+      ),
+      trailing: editable ? const Icon(Symbols.chevron_right) : null,
+      onTap: editable ? () => _openSlot(slot.timeOfDay, setId, weekdays) : null,
     );
   }
 
