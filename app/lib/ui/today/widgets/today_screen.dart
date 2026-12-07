@@ -718,7 +718,7 @@ class _WaterCard extends StatelessWidget {
               style: tabularNumberStyle(t.bodyMedium?.copyWith(color: hasEntries ? cs.onSurface : cs.onSurfaceVariant)),
             ),
           ),
-          trailing: isToday ? const Icon(Symbols.chevron_right) : null,
+          // Không mũi tên (chủ dự án 07/12/2026): ghi nước bằng hai nút bên dưới; chạm thân thẻ vẫn mở Ghi nước đầy đủ.
         ),
         // Chỉ tham khảo: không thanh, không phần trăm, không so với lượng đã uống.
         if (referenceLiters case final l?)
@@ -729,30 +729,34 @@ class _WaterCard extends StatelessWidget {
               style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             ),
           ),
-        // Ghi nhanh: một chạm 50 ml (chạm nhiều lần thì cộng dồn), hoặc một lượng khác (đặc tả water-quick-add).
+        // Ghi nhanh: một chạm 50 ml (chạm nhiều lần thì cộng dồn), hoặc một lượng khác (đặc tả water-quick-add). Hai nút
+        // chia đều bề ngang thẻ, cùng lề hai bên, làm chân thẻ cho cân (chủ dự án 07/12/2026).
         if (onQuickAdd case final quickAdd?)
           Padding(
-            padding: const EdgeInsets.fromLTRB(tileAvatarTextInset, 0, AppSpacing.lg, AppSpacing.md),
-            child: Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+            child: Row(
               children: [
-                FilledButton.tonalIcon(
-                  onPressed: quickAdd,
-                  icon: const Icon(Symbols.add),
-                  label: Text(
-                    l10n.waterPresetMl(waterQuickMl.round()),
-                    semanticsLabel: l10n.waterQuickAddSemantics(waterQuickMl.round()),
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    onPressed: quickAdd,
+                    icon: const Icon(Symbols.add),
+                    label: Text(
+                      l10n.waterPresetMl(waterQuickMl.round()),
+                      semanticsLabel: l10n.waterQuickAddSemantics(waterQuickMl.round()),
+                    ),
                   ),
                 ),
-                OutlinedButton(onPressed: onOtherAmount, child: Text(l10n.waterQuickOther)),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: OutlinedButton(onPressed: onOtherAmount, child: Text(l10n.waterQuickOther)),
+                ),
               ],
             ),
           ),
       ],
     );
 
-    // Ngày khác hôm nay: không mũi tên, không chạm được; ghi nước qua nút Sửa (ui-fixes-batch-2, mục 2).
+    // Ngày khác hôm nay: không chạm được; ghi nước qua nút Sửa (ui-fixes-batch-2, mục 2).
     return Card.outlined(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,

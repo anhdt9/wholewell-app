@@ -228,6 +228,25 @@ void main() {
       });
     });
 
+    testWidgets('màn: thẻ Nước không có mũi tên; hai nút chia đều bề ngang thẻ, cùng lề hai bên', (tester) async {
+      await withClock(Clock.fixed(_now), () async {
+        usePhoneViewport(tester);
+        final f = _Fakes();
+        await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
+        final card = find.ancestor(of: find.text('Nước uống'), matching: find.byType(Card));
+        await tester.ensureVisible(card);
+        await tester.pumpAndSettle();
+        expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+
+        final cardRect = tester.getRect(card);
+        final quick = tester.getRect(find.widgetWithText(FilledButton, '50 ml'));
+        final other = tester.getRect(find.widgetWithText(OutlinedButton, 'Khác…'));
+        expect(quick.width, closeTo(other.width, 0.5), reason: 'hai nút rộng bằng nhau');
+        expect(quick.top, closeTo(other.top, 0.5), reason: 'cùng một hàng');
+        expect(quick.left - cardRect.left, closeTo(cardRect.right - other.right, 0.5), reason: 'cùng lề hai bên');
+      });
+    });
+
     testWidgets('màn: xem ngày khác hôm nay thì không có nút ghi nhanh', (tester) async {
       await withClock(Clock.fixed(_now), () async {
         final f = _Fakes();
