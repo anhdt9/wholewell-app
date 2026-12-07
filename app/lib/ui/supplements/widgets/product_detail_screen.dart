@@ -118,8 +118,16 @@ class ProductDetailScreen extends StatelessWidget {
     } else if (ing.isCompound) {
       parts.add(l10n.ingredientUnknownForm);
     }
+    // Số trên nhãn chỉ ghi khi khác số app dùng để so với chuẩn (đổi đơn vị, đổi dạng); trùng thì thừa và gây khó hiểu
+    // (chủ dự án 07/12/2026).
     if (ing.labelAmount != null && ing.labelUnit != null) {
-      parts.add(l10n.ingredientLabelAmount(fmt(ing.labelAmount!), unitLabel(ing.labelUnit!)));
+      final labelText = '${fmt(ing.labelAmount!)} ${unitLabel(ing.labelUnit!)}';
+      if (labelText != _ingredientAmount(ing)) {
+        parts.add(l10n.ingredientLabelAmount(fmt(ing.labelAmount!), unitLabel(ing.labelUnit!)));
+        // Vitamin E nhãn không ghi tự nhiên hay tổng hợp: so mức khuyến nghị tính như dạng tổng hợp (thận trọng), nên
+        // số khác số trên nhãn dù cùng đơn vị.
+        if (ing.nutrientId == 'vitE' && ing.form == NutrientForm.unknown) parts.add(l10n.ingredientVitEUnknownForm);
+      }
     }
     return parts.join(' · ');
   }

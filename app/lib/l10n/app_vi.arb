@@ -1885,6 +1885,10 @@
   "@ingredientUnknownForm": {
     "description": "Thành phần: dạng hợp chất chưa rõ."
   },
+  "ingredientVitEUnknownForm": "dạng chưa rõ, tính như dạng tổng hợp",
+  "@ingredientVitEUnknownForm": {
+    "description": "Chi tiết sản phẩm: vitamin E nhãn không ghi tự nhiên hay tổng hợp, nên số so với mức khuyến nghị tính như dạng tổng hợp (khác số trên nhãn)."
+  },
   "ingredientLabelAmount": "nhãn {amount} {unit}",
   "@ingredientLabelAmount": {
     "description": "Thành phần: lượng ghi trên nhãn.",

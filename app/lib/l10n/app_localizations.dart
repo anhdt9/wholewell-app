@@ -2413,6 +2413,12 @@ abstract class AppLocalizations {
   /// **'Chưa rõ dạng'**
   String get ingredientUnknownForm;
 
+  /// Chi tiết sản phẩm: vitamin E nhãn không ghi tự nhiên hay tổng hợp, nên số so với mức khuyến nghị tính như dạng tổng hợp (khác số trên nhãn).
+  ///
+  /// In vi, this message translates to:
+  /// **'dạng chưa rõ, tính như dạng tổng hợp'**
+  String get ingredientVitEUnknownForm;
+
   /// Thành phần: lượng ghi trên nhãn.
   ///
   /// In vi, this message translates to:

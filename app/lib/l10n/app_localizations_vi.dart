@@ -1304,6 +1304,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ingredientUnknownForm => 'Chưa rõ dạng';
 
   @override
+  String get ingredientVitEUnknownForm => 'dạng chưa rõ, tính như dạng tổng hợp';
+
+  @override
   String ingredientLabelAmount(String amount, String unit) {
     return 'nhãn $amount $unit';
   }
