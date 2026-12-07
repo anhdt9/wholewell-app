@@ -1,6 +1,6 @@
 # Thiết kế UX: Ghi nước nhanh, cộng dồn 50 ml
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/water-quick-add.md](../specs/water-quick-add.md)
 
 ## Luồng người dùng

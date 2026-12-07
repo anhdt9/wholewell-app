@@ -1,6 +1,6 @@
 # Đặc tả: Ghi nước nhanh, cộng dồn 50 ml
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/water-quick-add.md](../design/water-quick-add.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 07/12/2026. Một trong ba phần của đợt gộp Hôm nay và Nhật ký (xem [today-diary-merge](today-diary-merge.md)); làm trước vì nhỏ và độc lập.
 
@@ -26,10 +26,10 @@ Thực tế người dùng uống nước **lẻ tẻ**, không theo mức 100, 
 
 ## Thiết kế kỹ thuật
 
-- **Mức nhanh:** hằng `waterQuickMl = 50` (ViewModel `WaterQuickAddViewModel`, một nơi duy nhất để đổi).
-- **Ghi:** mỗi lần chạm gọi `WaterRepository.quickAdd(ml, now)`:
+- **Mức nhanh:** hằng `waterQuickMl = 50` trong `app/lib/domain/water_quick_add.dart` (một nơi duy nhất để đổi), cùng quy tắc gộp `waterMergeTarget` (hàm thuần).
+- **Ghi:** mỗi lần chạm, `TodayViewModel.quickAddWater` gọi `JournalDayRepository.quickAddWater(ml, now)` (đọc và ghi trên CSDL, không dựa vào cache):
   1. Đọc lần ghi nước **mới nhất của hôm nay**. Nếu nó cách `now` **không quá 5 phút** (và không ở tương lai) thì **gộp**: cộng thêm `ml` và đặt giờ thành `now`.
-  2. Không thì ghi một lần mới `(ml, now)`.
+  2. Không thì ghi một lần mới `(ml, now)`. Gộp xong mà vượt 5.000 ml thì cũng ghi lần mới.
   Gộp xong trả về một việc "hoàn tác" khôi phục đúng trạng thái trước (xóa lần mới ghi, hoặc trả lượng và giờ cũ).
 - **Gộp theo giờ chạm:** giờ của dòng trong Nhật ký là lần chạm **gần nhất**; chạm cách nhau quá 5 phút thì thành dòng mới.
 - **Số khác:** "Khác…" mở bảng nhỏ có ô số (ml) và nút "Thêm"; cùng đường `quickAdd`, cùng quy tắc gộp. Số không hợp lệ: nút tắt, dòng lỗi dưới ô.

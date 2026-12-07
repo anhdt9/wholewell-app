@@ -66,5 +66,4 @@ Hôm nay (đạt gì) và Nhật ký (đã ghi gì) là hai mặt của cùng m�
 
 ## Câu hỏi còn mở
 
-1. Thanh dưới còn 3 tab (Hôm nay, Bổ sung, Tôi): chủ dự án muốn để vậy, hay dành ô thứ tư cho việc khác?
-2. "Đã ghi hôm nay" dưới cùng, tối đa 6 dòng rồi "Xem tất cả": thứ tự các phần ở mục Bố cục có cần đổi (vd. Đã ghi lên trên Năng lượng)?
+Không còn. Đã chốt (chủ dự án 07/12/2026): thanh dưới còn 3 tab (Hôm nay, Bổ sung, Tôi); thứ tự các phần như mục Bố cục, không đổi.

@@ -76,4 +76,4 @@ Chủ dự án mở app chủ yếu để **xem thiếu gì, vượt gì**, và 
 ## Câu hỏi còn mở
 
 Không còn. Đã chốt (chủ dự án 07/12/2026): thêm giới hạn natri 2.300 mg từ Dietary Guidelines; Omega-3 hiện tổng EPA+DHA ghi "chưa có mức tham chiếu"; cây hai tầng (nhóm, dạng kèm sản phẩm).
-Còn một điều mình đoán, nhờ chủ dự án xác nhận khi duyệt: nhóm Vitamin tổng hợp gồm mọi vitamin ngoài C và D, nhóm B trước (danh sách ở trên).
+Chủ dự án xác nhận 07/12/2026: nhóm Vitamin tổng hợp gồm mọi vitamin ngoài C và D, nhóm B trước (danh sách ở trên).

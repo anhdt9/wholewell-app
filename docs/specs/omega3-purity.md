@@ -1,6 +1,6 @@
 # Đặc tả: Độ tinh khiết dầu cá (Omega-3) của sản phẩm
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/omega3-purity.md](../design/omega3-purity.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 07/12/2026. Liên quan nhóm Omega-3 ở [nutrient-groups](nutrient-groups.md) nhưng độc lập, làm riêng.
 

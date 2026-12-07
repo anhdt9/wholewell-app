@@ -1,6 +1,6 @@
 # Thiết kế UX: Độ tinh khiết dầu cá (Omega-3) của sản phẩm
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/omega3-purity.md](../specs/omega3-purity.md)
 
 ## Luồng người dùng
