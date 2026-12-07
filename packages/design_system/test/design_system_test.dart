@@ -276,7 +276,7 @@ void main() {
   });
 
   group('bảng đáy', () {
-    Future<void> open(WidgetTester tester, {required int rows, bool showScrollbar = false}) async {
+    Future<void> open(WidgetTester tester, {required int rows, bool initiallyExpanded = false}) async {
       await _pumpHome(
         tester,
         (context) => TextButton(
@@ -285,7 +285,7 @@ void main() {
             builder: (_) =>
                 Column(children: [for (var i = 0; i < rows; i++) SizedBox(height: 56, child: Text('Dòng $i'))]),
             actions: (_) => FilledButton(onPressed: () {}, child: const Text('Đã hiểu')),
-            showScrollbar: showScrollbar,
+            initiallyExpanded: initiallyExpanded,
           ),
           child: const Text('Mở'),
         ),
@@ -304,15 +304,17 @@ void main() {
       expect(find.text('Dòng 0'), findsNothing);
     });
 
-    testWidgets('showScrollbar: nội dung dài luôn hiện thanh cuộn khi mới mở, mặc định thì không', (tester) async {
+    testWidgets('initiallyExpanded: mở sẵn hết màn có ✕; mặc định mở nửa màn', (tester) async {
       _phone(tester);
-      await open(tester, rows: 30, showScrollbar: true);
-      expect(tester.widget<Scrollbar>(find.byType(Scrollbar)).thumbVisibility, isTrue);
-      await tester.tapAt(const Offset(5, 5));
+      await open(tester, rows: 30, initiallyExpanded: true);
+      expect(tester.getTopLeft(find.byType(BottomSheet)).dy, lessThan(1));
+      expect(find.byTooltip('Close'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 
       await open(tester, rows: 30);
-      expect(tester.widget<Scrollbar>(find.byType(Scrollbar)).thumbVisibility, isFalse);
+      expect(tester.getTopLeft(find.byType(BottomSheet)).dy, closeTo(400, 1));
+      expect(find.byTooltip('Close'), findsNothing);
     });
 
     testWidgets('nội dung dài: mở nửa màn, nút chính ghim đáy; cuộn thì mở hết màn và có ✕', (tester) async {

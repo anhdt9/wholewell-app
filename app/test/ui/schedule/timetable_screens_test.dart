@@ -478,12 +478,15 @@ void main() {
         await pumpScreen(tester, TimetableScreen(viewModel: f.timetable()));
         await tester.tap(find.text('Tạm dừng…'));
         await tester.pumpAndSettle();
-        // Danh sách dài hơn bảng mới mở: thanh cuộn luôn hiện để biết còn sản phẩm bên dưới.
-        expect(tester.widget<Scrollbar>(find.byType(Scrollbar)).thumbVisibility, isTrue);
+        // Từ 4 sản phẩm trở lên bảng mở sẵn dạng hết màn (có ✕): vài sản phẩm đầu thấy ngay, không phải kéo lên.
+        expect(find.byIcon(Symbols.close), findsOneWidget);
+        for (final p in products.take(5)) {
+          expect(find.text(p.name).hitTestable(), findsOneWidget, reason: p.name);
+        }
         final date = tester.getRect(find.text('Uống lại từ'));
         final button = tester.getRect(find.widgetWithText(FilledButton, 'Tạm dừng'));
         expect(date.bottom, lessThanOrEqualTo(button.top));
-        expect(date.top, greaterThan(tester.view.physicalSize.height / tester.view.devicePixelRatio / 2));
+        expect(find.text('Uống lại từ').hitTestable(), findsOneWidget);
         // Dòng nằm trong vùng nhìn thấy của bảng: chạm được mà không cuộn.
         await tester.tap(find.text('Uống lại từ'));
         await tester.pumpAndSettle();

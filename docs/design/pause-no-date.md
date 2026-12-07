@@ -38,7 +38,7 @@ flowchart LR
 │ ──────────────────────────────── │
 │ ☐ Cả lịch uống                   │  ← ô tích thẳng cột biểu tượng lịch
 │ ☐ Canxi                          │
-│ ☑ Magie                          │  ← danh sách dài: thanh cuộn luôn hiện bên phải
+│ ☑ Magie                          │  ← từ 4 sản phẩm: bảng mở sẵn hết màn
 │ Lần hôm nay đã đánh dấu giữ      │
 │ nguyên.                          │
 │ [            Tạm dừng           ]│
@@ -47,7 +47,7 @@ flowchart LR
 
 - **Chỉnh theo chủ dự án 07/12/2026 (sau khi thử trên S24):** "Chưa biết ngày uống lại" là tùy chọn của ngày, không phải một sản phẩm, nên **tách khỏi danh sách**: một dòng ngay dưới dòng ngày, chữ đứng trước, ô tích sau, neo lề phải sao cho cạnh phải hình vuông ô tích thẳng với cạnh phải cây bút ở dòng trên; dưới nó có đường kẻ ngăn với danh sách sản phẩm. Mặc định bỏ tích.
 - **Căn cột:** ô tích của "Cả lịch uống" và các sản phẩm có tâm thẳng với biểu tượng lịch ở dòng ngày; chữ của chúng thẳng với chữ "Uống lại từ".
-- **Thanh cuộn:** bảng mới mở nửa màn chỉ lộ vài dòng đầu, nên khi danh sách dài hơn bảng thì thanh cuộn luôn hiện (không chờ chạm) để biết còn sản phẩm bên dưới.
+- **Danh sách dài:** bảng thường mở nửa màn và chỉ lộ vài dòng đầu, người dùng dễ tưởng chỉ có vài sản phẩm. Thanh cuộn luôn hiện đã thử và bỏ (bảng có hai chế độ, kéo lên mới xổ gần hết màn, nên thanh cuộn không giúp được gì). **Từ 4 sản phẩm tạm dừng được trở lên, bảng mở sẵn dạng hết màn (có ✕)** để thấy đủ danh sách ngay; ít hơn thì mở thấp theo nội dung như thường.
 - Tích ô: dòng "Uống lại từ" đổi giá trị thành "Chưa rõ" và mờ đi. Bỏ tích: về ngày đã chọn trước đó (mặc định sau 7 ngày).
 - Chạm dòng ngày khi đang tích: tự bỏ tích và mở ô chọn ngày (không để hai trạng thái mâu thuẫn).
 - Sau khi tạm dừng: thông báo nhỏ "Đã tạm dừng, chưa rõ ngày uống lại".

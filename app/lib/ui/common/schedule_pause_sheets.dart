@@ -31,6 +31,9 @@ String resumeFromText(AppLocalizations l10n, String day) =>
 String pauseDoneText(AppLocalizations l10n, String day) =>
     isIndefiniteResume(day) ? l10n.pauseDoneUnknown : l10n.pauseDone(resumeDayText(l10n, day));
 
+/// Từ chừng này sản phẩm có thể tạm dừng trở lên thì bảng Tạm dừng mở sẵn dạng hết màn.
+const _expandFromProducts = 4;
+
 /// Ô tích của Material rộng 40 dp, hình vuông thấy được 18 dp nằm giữa; biểu tượng của dòng ngày rộng 24 dp.
 const double _checkboxSize = 40;
 const double _checkboxBox = 18;
@@ -62,8 +65,9 @@ Future<void> showPauseSheet(
   final message = await showDsBottomSheet<String>(
     context: context,
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    // Danh sách sản phẩm dài mà bảng mới mở chỉ lộ vài dòng: thanh cuộn luôn hiện để biết còn mục bên dưới.
-    showScrollbar: true,
+    // Từ chừng này sản phẩm trở lên bảng nửa màn sẽ giấu bớt danh sách: mở sẵn dạng hết màn để thấy đủ ngay (chủ dự án
+    // 07/12/2026, thay thanh cuộn luôn hiện vì bảng có hai chế độ nên thanh cuộn không giúp được gì).
+    initiallyExpanded: viewModel.pausable.length >= _expandFromProducts,
     header: (ctx) => _sheetTitle(ctx, AppLocalizations.of(ctx).pauseTitle),
     builder: (ctx) => ListenableBuilder(
       listenable: changes,
