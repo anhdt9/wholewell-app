@@ -22,12 +22,11 @@ import '../../core/text_measure.dart';
 import '../../labels.dart';
 import '../../schedule/widgets/scheduled_dose_flow.dart';
 import '../view_models/today_view_model.dart';
+import 'nutrient_group_list.dart';
 import 'tile_avatar.dart';
 import 'ul_source_text.dart';
 import 'water_amount_sheet.dart';
 import '../../core/push_once.dart';
-
-enum _NutrientFilter { all, withSupplement, underTarget, overLimit }
 
 /// Tổng kết ngày đang xem.
 class TodayScreen extends StatefulWidget {
@@ -40,7 +39,26 @@ class TodayScreen extends StatefulWidget {
 }
 
 class _TodayScreenState extends State<TodayScreen> {
-  _NutrientFilter _nutrientFilter = _NutrientFilter.all;
+  NutrientListFilter _nutrientFilter = NutrientListFilter.all;
+
+  /// Nhóm vi chất đang mở và phần "chất khác" đang mở: chỉ nhớ khi còn ở màn (đặc tả nutrient-groups).
+  Set<String> _openGroups = const {};
+  bool _othersOpen = false;
+
+  /// Đổi bộ lọc: không lọc thì mọi nhóm đóng; lọc thì nhóm nhiều chất tự mở, chỉ hiện chất khớp.
+  void _setFilter(NutrientListFilter filter) => setState(() {
+    _nutrientFilter = filter;
+    _openGroups = filter == NutrientListFilter.all
+        ? const {}
+        : {
+            for (final g in _vm.nutrientGroupDefs)
+              if (g.isMulti) g.id,
+          };
+  });
+
+  void _toggleGroup(String id) => setState(() {
+    _openGroups = _openGroups.contains(id) ? ({..._openGroups}..remove(id)) : {..._openGroups, id};
+  });
 
   TodayViewModel get _vm => widget.viewModel;
   bool _readFailedShown = false;
@@ -262,10 +280,20 @@ class _TodayScreenState extends State<TodayScreen> {
                   context.pushOnce<void>(vm.hasProducts ? AppRoutes.logSupplement : AppRoutes.addProduct),
             ),
           ),
+        // Đường và muối ở đầu nhóm số liệu (đặc tả nutrient-groups).
+        gutter(
+          _SugarSaltCard(
+            sugar: r.sugar,
+            maxMeal: pack.addedSugarMaxGramsPerMeal,
+            sodium: vm.sodium,
+            isToday: isToday,
+            labels: cl,
+            onOpenSodium: () => context.pushOnce<void>(AppRoutes.nutrient('sodium')),
+          ),
+        ),
         gutter(
           _EnergyAndMacroCard(report: r, labels: cl, hideCalories: vm.hideCalories, hasFood: hasFood, isToday: isToday),
         ),
-        gutter(_SugarCard(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal, isToday: isToday)),
         SectionHeader(l10n.todayNutrientsHeader),
         // Một hàng cuộn ngang như thẻ lọc ở Nhật ký (đặc tả diary-sort, mục C).
         SingleChildScrollView(
@@ -275,61 +303,47 @@ class _TodayScreenState extends State<TodayScreen> {
             spacing: AppSpacing.sm,
             children: [
               for (final (filter, label) in [
-                (_NutrientFilter.all, l10n.todayFilterAll),
-                (_NutrientFilter.withSupplement, l10n.todayFilterWithSupplement),
-                (_NutrientFilter.underTarget, cl.underTargetFilter),
-                (_NutrientFilter.overLimit, l10n.todayFilterOverLimit),
+                (NutrientListFilter.all, l10n.todayFilterAll),
+                (NutrientListFilter.withSupplement, l10n.todayFilterWithSupplement),
+                (NutrientListFilter.underTarget, cl.underTargetFilter),
+                (NutrientListFilter.overLimit, l10n.todayFilterOverLimit),
               ])
                 FilterChip(
                   label: Text(label),
                   selected: _nutrientFilter == filter,
-                  onSelected: (_) => setState(() => _nutrientFilter = filter),
+                  onSelected: (_) => _setFilter(filter),
                 ),
             ],
           ),
         ),
         const Gutter(top: AppSpacing.sm, bottom: AppSpacing.xs, child: _TwoSegmentLegend()),
+        // Bảy nhóm hay dùng gập mở, rồi các chất còn lại (đặc tả nutrient-groups).
         Builder(
           builder: (context) {
-            final alertIds = {for (final f in combinedFlags) f.nutrientId};
-            final visible = [
-              for (final n in r.nutrients)
-                if (pack.nutrients[n.nutrientId]!.group != 'macro' &&
-                    (n.target != null || alertIds.contains(n.nutrientId)))
-                  if (switch (_nutrientFilter) {
-                    _NutrientFilter.all => true,
-                    _NutrientFilter.withSupplement => n.supplementAmount > 0,
-                    _NutrientFilter.underTarget =>
-                      n.target != null && n.totalAmount < n.target!.value && !vm.showsNoFoodData(n),
-                    _NutrientFilter.overLimit => alertIds.contains(n.nutrientId),
-                  })
-                    n,
-            ];
-            if (visible.isEmpty) {
+            final groups = vm.nutrientGroupsView(_nutrientFilter);
+            if (groups.isEmpty) {
               return Gutter(
                 top: AppSpacing.md,
                 bottom: AppSpacing.md,
                 child: Text(l10n.todayFilterEmpty, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
               );
             }
-            return Column(
-              children: [
-                for (final n in visible)
-                  _NutrientRow(
-                    status: n,
-                    def: pack.nutrients[n.nutrientId]!,
-                    overLimit: alertIds.contains(n.nutrientId),
-                    noFoodData: vm.showsNoFoodData(n),
-                    onTap: () => context.pushOnce<void>(AppRoutes.nutrient(n.nutrientId)),
-                  ),
-              ],
+            return NutrientGroupList(
+              view: groups,
+              pack: pack,
+              filter: _nutrientFilter,
+              openGroups: _openGroups,
+              othersOpen: _othersOpen,
+              onToggleGroup: _toggleGroup,
+              onToggleOthers: () => setState(() => _othersOpen = !_othersOpen),
+              onOpenNutrient: (id) => context.pushOnce<void>(AppRoutes.nutrient(id)),
             );
           },
         ),
         // Chất xơ: nhóm riêng dưới vitamin và khoáng chất, không theo bộ lọc (đặc tả fiber).
         if (r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull case final fiber?) ...[
           const Divider(indent: AppSpacing.lg, endIndent: AppSpacing.lg),
-          _NutrientRow(
+          NutrientRow(
             status: fiber,
             def: pack.nutrients['fiber']!,
             overLimit: false,
@@ -1190,62 +1204,144 @@ class _MacroStatus extends StatelessWidget {
   }
 }
 
-class _SugarCard extends StatelessWidget {
+/// Thẻ Đường và muối (đặc tả nutrient-groups): đường bổ sung trong ngày và các bữa vượt giới hạn mỗi bữa như thẻ đường
+/// cũ; natri so với giới hạn, dưới mức khuyến nghị, món chưa rõ natri. Có gì vượt thì thành thẻ cảnh báo.
+class _SugarSaltCard extends StatelessWidget {
+  const _SugarSaltCard({
+    required this.sugar,
+    required this.maxMeal,
+    required this.sodium,
+    required this.isToday,
+    required this.labels,
+    required this.onOpenSodium,
+  });
+
   final SugarCheck sugar;
   final double maxMeal;
+
+  /// null khi chưa có hồ sơ (không có báo cáo).
+  final SodiumSummary? sodium;
   final bool isToday;
-  const _SugarCard({required this.sugar, required this.maxMeal, required this.isToday});
+  final CautionLabels labels;
+
+  /// Chạm dòng natri: Chi tiết chất.
+  final VoidCallback onOpenSodium;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
-    final hasOverMeal = sugar.mealsOverLimit.isNotEmpty;
     final l10n = AppLocalizations.of(context);
-    final fg = hasOverMeal ? ww.onWarningContainer : cs.onSurface;
-    final header = ResponsiveStatRow(
-      leading: Text(l10n.todaySugarHeader, style: t.titleSmall?.copyWith(color: fg)),
-      trailing: Text(
-        isToday ? l10n.todaySugarTotal(fmt(sugar.addedSugarG)) : l10n.todaySugarTotalDay(fmt(sugar.addedSugarG)),
-        style: tabularNumberStyle(t.titleSmall?.copyWith(color: fg)),
+    final na = sodium;
+    final sugarOver = sugar.mealsOverLimit.isNotEmpty;
+    final sodiumOver = na?.overLimit ?? false;
+    final warn = sugarOver || sodiumOver;
+    final fg = warn ? ww.onWarningContainer : cs.onSurface;
+    final muted = warn ? ww.onWarningContainer : cs.onSurfaceVariant;
+    final small = t.bodySmall?.copyWith(color: muted);
+    TextStyle? value({required bool over}) => tabularNumberStyle(
+      t.bodyMedium?.copyWith(color: over ? fg : muted, fontWeight: over ? FontWeight.w500 : FontWeight.w400),
+    );
+
+    final sugarRow = Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ResponsiveStatRow(
+            leading: Text(l10n.todaySugarHeader, style: t.bodyLarge?.copyWith(color: fg)),
+            trailing: Text(
+              isToday ? l10n.todaySugarTotal(fmt(sugar.addedSugarG)) : l10n.todaySugarTotalDay(fmt(sugar.addedSugarG)),
+              style: value(over: sugarOver),
+            ),
+          ),
+          if (sugarOver)
+            Text(
+              l10n.todaySugarMealsOver(
+                fmt(maxMeal),
+                [
+                  for (final a in sugar.mealsOverLimit)
+                    l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams)),
+                ].join(', '),
+              ),
+              style: tabularNumberStyle(small),
+            ),
+          if (sugar.unknownSugarFoods.isNotEmpty)
+            Text(l10n.todaySugarUnknown(sugar.unknownSugarFoods.length), style: small),
+        ],
       ),
     );
-    final unknown = sugar.unknownSugarFoods.isEmpty
-        ? null
-        : Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: Text(
-              l10n.todaySugarUnknown(sugar.unknownSugarFoods.length),
-              style: t.bodySmall?.copyWith(color: hasOverMeal ? ww.onWarningContainer : cs.onSurfaceVariant),
-            ),
-          );
 
-    if (!hasOverMeal) {
+    Widget? sodiumRow;
+    if (na != null) {
+      final amount = na.amount;
+      final target = na.target;
+      final limit = na.limit;
+      final valueText = amount == null
+          ? l10n.todaySodiumNoData
+          : limit != null
+          ? l10n.todaySodiumValueLimit(fmtGrouped(amount), fmtGrouped(limit))
+          : l10n.todaySodiumValue(fmtGrouped(amount));
+      sodiumRow = InkWell(
+        onTap: onOpenSodium,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ResponsiveStatRow(
+                        leading: Text(l10n.todaySodiumName, style: t.bodyLarge?.copyWith(color: fg)),
+                        trailing: Text(valueText, style: value(over: sodiumOver)),
+                      ),
+                      if (sodiumOver)
+                        Text(
+                          l10n.todaySodiumOver(fmtGrouped(na.excess)),
+                          style: tabularNumberStyle(small?.copyWith(fontWeight: FontWeight.w500)),
+                        )
+                      else if (amount != null && target != null && amount < target)
+                        Text(
+                          labels.caution
+                              ? l10n.todaySodiumUnderCaution(fmtGrouped(target))
+                              : l10n.todaySodiumUnder(fmtGrouped(target)),
+                          style: tabularNumberStyle(small),
+                        ),
+                      if (na.unknownFoods > 0) Text(l10n.todaySodiumUnknown(na.unknownFoods), style: small),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Icon(Symbols.chevron_right, color: muted),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final rows = [sugarRow, ?sodiumRow];
+    if (!warn) {
       return Card.outlined(
         margin: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, ?unknown]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.todaySugarSaltHeader, style: t.titleSmall),
+              const SizedBox(height: AppSpacing.xs),
+              ...rows,
+            ],
+          ),
         ),
       );
     }
-    return NoticeCard(
-      tone: NoticeTone.warning,
-      children: [
-        header,
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          l10n.todaySugarMealsOver(
-            fmt(maxMeal),
-            [for (final a in sugar.mealsOverLimit) l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams))]
-                .join(', '),
-          ),
-          style: tabularNumberStyle(t.bodySmall?.copyWith(color: ww.onWarningContainer)),
-        ),
-        ?unknown,
-      ],
-    );
+    return NoticeCard(tone: NoticeTone.warning, title: l10n.todaySugarSaltHeader, children: rows);
   }
 }
 
@@ -1286,91 +1382,6 @@ class _TwoSegmentLegend extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _NutrientRow extends StatelessWidget {
-  final NutrientStatus status;
-  final NutrientDef def;
-  final bool overLimit;
-  final VoidCallback onTap;
-
-  /// Thư viện món hầu như không có số liệu chất này và tổng bằng 0: "Chưa có số liệu từ món ăn", thanh trống.
-  final bool noFoodData;
-
-  const _NutrientRow({
-    required this.status,
-    required this.def,
-    required this.overLimit,
-    required this.onTap,
-    this.noFoodData = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final target = status.target;
-    final pct = status.percentOfTarget ?? 0;
-    // Đơn vị hiển thị (vitamin D mcg hoặc IU; đặc tả ui-batch-3, mục C).
-    final nu = NutrientUnits.of(context);
-    final u = nu.unit(def);
-    final l10n = AppLocalizations.of(context);
-    final name = target?.isEstimate == true ? l10n.todayNutrientEstimate(def.nameVi) : def.nameVi;
-    final valueText = noFoodData
-        ? l10n.todayNutrientNoFoodData
-        : target != null
-        ? l10n.todayNutrientValueTarget(
-            nu.text(def.id, status.totalAmount),
-            nu.text(def.id, target.value),
-            u,
-            pct.round(),
-          )
-        : l10n.todayNutrientValue(nu.text(def.id, status.totalAmount), u);
-    final foodAndFort = status.foodAmount + status.fortifiedAmount;
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
-
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ResponsiveStatRow(
-          leading: Text(name, style: t.bodyLarge),
-          trailing: Text(
-            valueText,
-            style: tabularNumberStyle(
-              t.bodyMedium?.copyWith(
-                color: overLimit ? ww.scheme.error : cs.onSurfaceVariant,
-                fontWeight: overLimit ? FontWeight.w500 : FontWeight.w400,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        TwoSegmentProgressBar(
-          foodAmount: foodAndFort,
-          supplementAmount: status.supplementAmount,
-          targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
-          overLimit: overLimit,
-          semanticsLabel: l10n.todayNutrientSemantics(name, valueText),
-        ),
-      ],
-    );
-
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        // Mũi tên ở đuôi: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được"). Lề phải 16 bằng lề trái và bằng
-        // mọi `ListTile` của app (theme đặt đệm dòng danh sách 16 hai đầu, chủ dự án góp ý 06/12/2026).
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.md),
-        child: Row(
-          children: [
-            Expanded(child: content),
-            const SizedBox(width: AppSpacing.sm),
-            Icon(Symbols.chevron_right, color: cs.onSurfaceVariant),
-          ],
-        ),
-      ),
     );
   }
 }

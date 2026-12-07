@@ -7,6 +7,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository, JournalStorageException, OnboardingStep;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/repositories/day_journal_data.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
@@ -122,6 +123,74 @@ void main() {
       expect(vm.report, isNull);
     });
   });
+
+  test(
+    'nhóm vi chất: tên sản phẩm lấy từ kho, chỉ tính lại khi đổi lọc hay dữ liệu; natri cho thẻ Đường và muối',
+    () async {
+      await withClock(Clock.fixed(_now), () async {
+        final f = _Fakes();
+        f.journal.setDay(
+          _now,
+          DayJournalData(
+            foods: [
+              FoodEntry(
+                id: 1,
+                at: DateTime(2026, 11, 30, 7),
+                day: '2026-11-30',
+                meal: Meal.breakfast,
+                name: 'Phở bò',
+                foodRef: 'usda:1',
+                portionUnit: 'tô',
+                portionQty: 1,
+                labelBasisQty: null,
+                labelBasisUnit: null,
+                addedSugarKnown: true,
+                packVersion: 'test',
+                lines: const [
+                  IntakeLine(nutrientId: 'zinc', source: IntakeSource.food, amounts: {'zinc': 3}),
+                  IntakeLine(nutrientId: 'sodium', source: IntakeSource.food, amounts: {'sodium': 1200}),
+                ],
+              ),
+            ],
+            doses: [
+              DoseEntry(
+                id: 1,
+                at: DateTime(2026, 11, 30, 8),
+                day: '2026-11-30',
+                productId: 4,
+                name: null,
+                kind: DoseKind.scheduled,
+                servings: 1,
+                packVersion: 'test',
+                lines: const [
+                  IntakeLine(nutrientId: 'zinc', source: IntakeSource.supplement, amounts: {'zinc': 15}),
+                ],
+                deductions: const [],
+              ),
+            ],
+            workouts: const [],
+            last7: const [],
+            workouts7: const [],
+          ),
+        );
+        final vm = f.vm();
+        final all = vm.nutrientGroupsView(NutrientListFilter.all);
+        expect(identical(all, vm.nutrientGroupsView(NutrientListFilter.all)), isTrue, reason: 'không tính lại');
+        final zinc = all.groups.whereType<SingleNutrientGroupView>().singleWhere((g) => g.def.id == 'zinc');
+        expect(
+          [for (final s in zinc.sources) (s is SupplementNutrientSource ? s.name : 'món ăn', s.amount)],
+          [('món ăn', 3.0), ('Kẽm 15', 15.0)],
+        );
+
+        final supp = vm.nutrientGroupsView(NutrientListFilter.withSupplement);
+        expect([for (final g in supp.groups) g.def.id], ['zinc']);
+        expect(supp.others, isEmpty);
+
+        final na = vm.sodium!;
+        expect((na.amount, na.target, na.limit, na.overLimit, na.unknownFoods), (1200.0, 1500.0, 2300.0, false, 0));
+      });
+    },
+  );
 
   test('trạng thái giao diện: thu gọn câu nhắc, ẩn "Bạn có biết" theo ngày, bỏ nhắc tuổi', () async {
     await withClock(Clock.fixed(_now), () async {
@@ -410,8 +479,9 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Năng lượng')).dy),
       reason: 'thẻ Nước ở trên thẻ Năng lượng',
     );
+    expect(find.text('Magie'), findsOneWidget);
     expect(
-      find.ancestor(of: find.text('Vitamin A'), matching: find.byType(Card)),
+      find.ancestor(of: find.text('Magie'), matching: find.byType(Card)),
       findsNothing,
       reason: 'danh sách vi chất trải hết bề ngang, không bọc thẻ',
     );
@@ -494,10 +564,10 @@ void main() {
     expect(find.text('Sắt'), findsOneWidget);
     expect(inBanner(find.text('Kẽm')), findsOneWidget);
     expect(find.text('Kẽm'), findsNWidgets(2), reason: 'thẻ và dòng trong danh sách');
-    expect(find.text('Vitamin A'), findsNothing);
+    expect(find.text('Vitamin tổng hợp'), findsNothing);
     await tester.tap(find.widgetWithText(FilterChip, 'Tất cả'));
     await tester.pumpAndSettle();
-    expect(find.text('Vitamin A'), findsOneWidget);
+    expect(find.text('Vitamin tổng hợp'), findsOneWidget);
 
     // Xem ngày khác (mục 7): không có thẻ vượt giới hạn; danh sách vẫn có chất vượt.
     await app.setDay(d.subtract(const Duration(days: 1)));

@@ -6606,6 +6606,138 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.'**
   String get setPickNoneRunningHint;
+
+  /// Hôm nay: nhãn trợ năng của dòng nhóm vi chất gập mở được (đặc tả nutrient-groups); {state} là todayGroupOpen hoặc todayGroupClosed.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}, {value}, {state}'**
+  String todayGroupSemantics(String name, String value, String state);
+
+  /// Hôm nay: trạng thái nhóm vi chất đang mở (nhãn trợ năng).
+  ///
+  /// In vi, this message translates to:
+  /// **'đang mở'**
+  String get todayGroupOpen;
+
+  /// Hôm nay: trạng thái nhóm vi chất đang đóng (nhãn trợ năng).
+  ///
+  /// In vi, this message translates to:
+  /// **'đang đóng'**
+  String get todayGroupClosed;
+
+  /// Hôm nay: tóm tắt nhóm nhiều chất, số chất đủ mức khuyến nghị trên số chất của nhóm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ {count}/{total}'**
+  String todayGroupAdequate(int count, int total);
+
+  /// Hôm nay: tóm tắt nhóm nhiều chất, số chất dưới mức khuyến nghị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu {count}'**
+  String todayGroupUnder(int count);
+
+  /// Hôm nay: tóm tắt nhóm nhiều chất, số chất vượt giới hạn an toàn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt {count}'**
+  String todayGroupOver(int count);
+
+  /// Hôm nay: tóm tắt nhóm Omega-3, tổng EPA và DHA trong ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'EPA + DHA {amount} mg'**
+  String todayGroupEpaDha(String amount);
+
+  /// Hôm nay: hàng nguồn của nhóm một chất, lượng từ mọi món ăn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ thực phẩm'**
+  String get todayGroupFromFood;
+
+  /// Hôm nay: dòng phụ của hàng sản phẩm khi nhãn không rõ dạng (giới hạn tính thận trọng nhất).
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng chưa rõ'**
+  String get todayGroupFormUnknown;
+
+  /// Hôm nay: nút mở các vi chất ngoài nhóm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện thêm {count} chất'**
+  String todayOthersShow(int count);
+
+  /// Hôm nay: nút gập các vi chất ngoài nhóm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu gọn'**
+  String get todayOthersHide;
+
+  /// Hôm nay: tên dòng EPA và DHA trong nhóm Omega-3.
+  ///
+  /// In vi, this message translates to:
+  /// **'EPA + DHA'**
+  String get todayEpaDhaName;
+
+  /// Hôm nay: lượng EPA và DHA trong ngày; chuẩn Mỹ chưa có mức tham chiếu nên không thanh, không cờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} mg · chưa có mức tham chiếu'**
+  String todayEpaDhaValue(String amount);
+
+  /// Hôm nay: tiêu đề thẻ đường bổ sung và muối (natri).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường và muối'**
+  String get todaySugarSaltHeader;
+
+  /// Thẻ Đường và muối: tên dòng natri.
+  ///
+  /// In vi, this message translates to:
+  /// **'Muối (natri)'**
+  String get todaySodiumName;
+
+  /// Thẻ Đường và muối: natri trong ngày trên giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} / {limit} mg'**
+  String todaySodiumValueLimit(String amount, String limit);
+
+  /// Thẻ Đường và muối: natri trong ngày khi chưa có giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} mg'**
+  String todaySodiumValue(String amount);
+
+  /// Thẻ Đường và muối: chưa ghi món nào (không ghi 0).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có số liệu'**
+  String get todaySodiumNoData;
+
+  /// Thẻ Đường và muối: natri vượt giới hạn, dòng phụ màu cảnh báo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt giới hạn {excess} mg'**
+  String todaySodiumOver(String excess);
+
+  /// Thẻ Đường và muối: natri dưới mức khuyến nghị (ước tính).
+  ///
+  /// In vi, this message translates to:
+  /// **'Dưới mức khuyến nghị {target} mg'**
+  String todaySodiumUnder(String target);
+
+  /// Thẻ Đường và muối, chế độ thận trọng: natri dưới mức tham chiếu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dưới mức tham chiếu {target} mg'**
+  String todaySodiumUnderCaution(String target);
+
+  /// Thẻ Đường và muối: món nhập theo nhãn chưa có số natri.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tính natri của {count} món (nhãn không ghi).'**
+  String todaySodiumUnknown(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

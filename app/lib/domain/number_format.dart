@@ -7,3 +7,10 @@ String fmt(double v) {
   if (v >= 10) return v.toStringAsFixed(1).replaceAll('.0', '').replaceAll('.', ',');
   return v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
 }
+
+/// Như [fmt], thêm dấu chấm ngăn hàng nghìn cho số từ 1.000 trở lên (vd. `2.450`).
+String fmtGrouped(double v) {
+  final s = fmt(v);
+  if (v < 1000) return s;
+  return s.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => '.');
+}

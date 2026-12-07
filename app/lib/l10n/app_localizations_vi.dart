@@ -3851,4 +3851,96 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get setPickNoneRunningHint =>
       'Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.';
+
+  @override
+  String todayGroupSemantics(String name, String value, String state) {
+    return '$name, $value, $state';
+  }
+
+  @override
+  String get todayGroupOpen => 'đang mở';
+
+  @override
+  String get todayGroupClosed => 'đang đóng';
+
+  @override
+  String todayGroupAdequate(int count, int total) {
+    return 'Đủ $count/$total';
+  }
+
+  @override
+  String todayGroupUnder(int count) {
+    return 'Thiếu $count';
+  }
+
+  @override
+  String todayGroupOver(int count) {
+    return 'Vượt $count';
+  }
+
+  @override
+  String todayGroupEpaDha(String amount) {
+    return 'EPA + DHA $amount mg';
+  }
+
+  @override
+  String get todayGroupFromFood => 'Từ thực phẩm';
+
+  @override
+  String get todayGroupFormUnknown => 'Dạng chưa rõ';
+
+  @override
+  String todayOthersShow(int count) {
+    return 'Hiện thêm $count chất';
+  }
+
+  @override
+  String get todayOthersHide => 'Thu gọn';
+
+  @override
+  String get todayEpaDhaName => 'EPA + DHA';
+
+  @override
+  String todayEpaDhaValue(String amount) {
+    return '$amount mg · chưa có mức tham chiếu';
+  }
+
+  @override
+  String get todaySugarSaltHeader => 'Đường và muối';
+
+  @override
+  String get todaySodiumName => 'Muối (natri)';
+
+  @override
+  String todaySodiumValueLimit(String amount, String limit) {
+    return '$amount / $limit mg';
+  }
+
+  @override
+  String todaySodiumValue(String amount) {
+    return '$amount mg';
+  }
+
+  @override
+  String get todaySodiumNoData => 'Chưa có số liệu';
+
+  @override
+  String todaySodiumOver(String excess) {
+    return 'Vượt giới hạn $excess mg';
+  }
+
+  @override
+  String todaySodiumUnder(String target) {
+    return 'Dưới mức khuyến nghị $target mg';
+  }
+
+  @override
+  String todaySodiumUnderCaution(String target) {
+    return 'Dưới mức tham chiếu $target mg';
+  }
+
+  @override
+  String todaySodiumUnknown(int count) {
+    return 'Chưa tính natri của $count món (nhãn không ghi).';
+  }
 }

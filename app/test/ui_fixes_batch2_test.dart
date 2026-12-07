@@ -144,7 +144,7 @@ void main() {
       addTearDown(state.dispose);
       await pumpWholeWellApp(tester, state, textScale: 2.0);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byType(MacroShareBar));
+      await tester.scrollUntilVisible(find.byType(MacroShareBar), 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
 
       expect(find.text('Khuyến nghị'), findsNothing, reason: 'chữ lớn không có hàng tiêu đề cột');
@@ -168,8 +168,8 @@ void main() {
       );
       await pumpWholeWellApp(tester, state, textScale: scale);
       await tester.pumpAndSettle();
-      // Biểu tượng cảnh báo của thẻ nằm giữa dòng tiêu đề.
-      final text = find.text('Đường bổ sung');
+      // Biểu tượng cảnh báo của thẻ nằm giữa dòng tiêu đề (thẻ Đường và muối, đặc tả nutrient-groups).
+      final text = find.text('Đường và muối');
       await tester.scrollUntilVisible(text, 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
 

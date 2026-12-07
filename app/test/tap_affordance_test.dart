@@ -72,8 +72,12 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    final row = find.ancestor(of: find.text('Vitamin A'), matching: find.byType(InkWell)).first;
+    // Dòng chất một nguồn (hoặc chưa có) mở Chi tiết chất: mũi tên sang phải. Dòng nhóm gập mở: mũi tên xuống
+    // (đặc tả nutrient-groups).
+    final row = find.ancestor(of: find.text('Vitamin C'), matching: find.byType(InkWell)).first;
     expect(_iconIn(row, Symbols.chevron_right), findsOneWidget);
+    final group = find.ancestor(of: find.text('Vitamin tổng hợp'), matching: find.byType(InkWell)).first;
+    expect(_iconIn(group, Symbols.expand_more), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

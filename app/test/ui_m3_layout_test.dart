@@ -341,7 +341,7 @@ void main() {
     final seeded = await _seeded();
     await pumpWholeWellApp(tester, seeded.state);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byType(Table));
+    await tester.scrollUntilVisible(find.byType(Table), 300, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
 
     final cells = [

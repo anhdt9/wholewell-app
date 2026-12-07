@@ -164,6 +164,8 @@ void main() {
 
     await pumpApp(tester, state, testTodayScreen(state), brightness: Brightness.dark, textScale: 2.0);
 
+    // Thẻ Đường và muối ở trên (đặc tả nutrient-groups): chữ 200% thì thẻ Năng lượng nằm dưới màn đầu.
+    await tester.scrollUntilVisible(find.text('Năng lượng đến từ'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Năng lượng'), findsOneWidget);
     expect(find.text('Năng lượng đến từ'), findsOneWidget);
     expect(tester.takeException(), isNull);

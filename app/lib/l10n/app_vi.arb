@@ -5727,5 +5727,170 @@
   "setPickNoneRunningHint": "Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.",
   "@setPickNoneRunningHint": {
     "description": "Đặt lịch khi không thời gian biểu nào chạy: lời giải thích dưới ô chọn."
+  },
+  "todayGroupSemantics": "{name}, {value}, {state}",
+  "@todayGroupSemantics": {
+    "description": "Hôm nay: nhãn trợ năng của dòng nhóm vi chất gập mở được (đặc tả nutrient-groups); {state} là todayGroupOpen hoặc todayGroupClosed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "todayGroupOpen": "đang mở",
+  "@todayGroupOpen": {
+    "description": "Hôm nay: trạng thái nhóm vi chất đang mở (nhãn trợ năng)."
+  },
+  "todayGroupClosed": "đang đóng",
+  "@todayGroupClosed": {
+    "description": "Hôm nay: trạng thái nhóm vi chất đang đóng (nhãn trợ năng)."
+  },
+  "todayGroupAdequate": "Đủ {count}/{total}",
+  "@todayGroupAdequate": {
+    "description": "Hôm nay: tóm tắt nhóm nhiều chất, số chất đủ mức khuyến nghị trên số chất của nhóm.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "todayGroupUnder": "Thiếu {count}",
+  "@todayGroupUnder": {
+    "description": "Hôm nay: tóm tắt nhóm nhiều chất, số chất dưới mức khuyến nghị.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayGroupOver": "Vượt {count}",
+  "@todayGroupOver": {
+    "description": "Hôm nay: tóm tắt nhóm nhiều chất, số chất vượt giới hạn an toàn.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayGroupEpaDha": "EPA + DHA {amount} mg",
+  "@todayGroupEpaDha": {
+    "description": "Hôm nay: tóm tắt nhóm Omega-3, tổng EPA và DHA trong ngày.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "todayGroupFromFood": "Từ thực phẩm",
+  "@todayGroupFromFood": {
+    "description": "Hôm nay: hàng nguồn của nhóm một chất, lượng từ mọi món ăn."
+  },
+  "todayGroupFormUnknown": "Dạng chưa rõ",
+  "@todayGroupFormUnknown": {
+    "description": "Hôm nay: dòng phụ của hàng sản phẩm khi nhãn không rõ dạng (giới hạn tính thận trọng nhất)."
+  },
+  "todayOthersShow": "Hiện thêm {count} chất",
+  "@todayOthersShow": {
+    "description": "Hôm nay: nút mở các vi chất ngoài nhóm.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayOthersHide": "Thu gọn",
+  "@todayOthersHide": {
+    "description": "Hôm nay: nút gập các vi chất ngoài nhóm."
+  },
+  "todayEpaDhaName": "EPA + DHA",
+  "@todayEpaDhaName": {
+    "description": "Hôm nay: tên dòng EPA và DHA trong nhóm Omega-3."
+  },
+  "todayEpaDhaValue": "{amount} mg · chưa có mức tham chiếu",
+  "@todayEpaDhaValue": {
+    "description": "Hôm nay: lượng EPA và DHA trong ngày; chuẩn Mỹ chưa có mức tham chiếu nên không thanh, không cờ.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySugarSaltHeader": "Đường và muối",
+  "@todaySugarSaltHeader": {
+    "description": "Hôm nay: tiêu đề thẻ đường bổ sung và muối (natri)."
+  },
+  "todaySodiumName": "Muối (natri)",
+  "@todaySodiumName": {
+    "description": "Thẻ Đường và muối: tên dòng natri."
+  },
+  "todaySodiumValueLimit": "{amount} / {limit} mg",
+  "@todaySodiumValueLimit": {
+    "description": "Thẻ Đường và muối: natri trong ngày trên giới hạn.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySodiumValue": "{amount} mg",
+  "@todaySodiumValue": {
+    "description": "Thẻ Đường và muối: natri trong ngày khi chưa có giới hạn.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySodiumNoData": "Chưa có số liệu",
+  "@todaySodiumNoData": {
+    "description": "Thẻ Đường và muối: chưa ghi món nào (không ghi 0)."
+  },
+  "todaySodiumOver": "Vượt giới hạn {excess} mg",
+  "@todaySodiumOver": {
+    "description": "Thẻ Đường và muối: natri vượt giới hạn, dòng phụ màu cảnh báo.",
+    "placeholders": {
+      "excess": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySodiumUnder": "Dưới mức khuyến nghị {target} mg",
+  "@todaySodiumUnder": {
+    "description": "Thẻ Đường và muối: natri dưới mức khuyến nghị (ước tính).",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySodiumUnderCaution": "Dưới mức tham chiếu {target} mg",
+  "@todaySodiumUnderCaution": {
+    "description": "Thẻ Đường và muối, chế độ thận trọng: natri dưới mức tham chiếu.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "todaySodiumUnknown": "Chưa tính natri của {count} món (nhãn không ghi).",
+  "@todaySodiumUnknown": {
+    "description": "Thẻ Đường và muối: món nhập theo nhãn chưa có số natri.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

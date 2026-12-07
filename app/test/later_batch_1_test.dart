@@ -393,6 +393,9 @@ void main() {
       final state = await _makeState(coverage: _coverage);
       addTearDown(state.dispose);
       await pumpApp(tester, state, testTodayScreen(state));
+      // Florua ở phần chất ngoài nhóm, gập mặc định (đặc tả nutrient-groups).
+      await tester.tap(find.textContaining('Hiện thêm'));
+      await tester.pumpAndSettle();
 
       expect(fluorideRow('Chưa có số liệu từ món ăn'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('Kẽm, 0/8 mg · 0%')), findsOneWidget);
@@ -421,6 +424,8 @@ void main() {
       final state = await _makeState();
       addTearDown(state.dispose);
       await pumpApp(tester, state, testTodayScreen(state));
+      await tester.tap(find.textContaining('Hiện thêm'));
+      await tester.pumpAndSettle();
       expect(find.text('Chưa có số liệu từ món ăn'), findsNothing);
       expect(find.bySemanticsLabel(RegExp(RegExp.escape('Florua (ước tính), 0/3 mg · 0%'))), findsOneWidget);
     });
