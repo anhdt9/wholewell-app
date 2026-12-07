@@ -238,6 +238,15 @@
    "quoteAt": "trang in 4 (trang 5 của PDF)"
   },
   {
+   "id": "dga_2025_2030_sodium",
+   "label": "A",
+   "title": "USDA, HHS – Dietary Guidelines for Americans 2025–2030, mục Sodium (giới hạn natri)",
+   "url": "https://www.realfood.gov/documents/DGA.pdf",
+   "retrieved": "2026-12-07",
+   "quote": "The general population, ages 14 and above, should consume less than 2,300 mg per day of sodium.",
+   "quoteAt": "trang in 5 (trang 6 của PDF), mục Sodium"
+  },
+  {
    "id": "compendium_2024",
    "label": "A",
    "title": "2024 Adult Compendium of Physical Activities",
@@ -1477,10 +1486,28 @@
     "l19_30": 1500,
     "l31_50": 1500
    },
-   "ul": {},
+   "ul": {
+    "m14_18": 2300,
+    "m19_30": 2300,
+    "m31_50": 2300,
+    "m51_70": 2300,
+    "m71": 2300,
+    "f14_18": 2300,
+    "f19_30": 2300,
+    "f31_50": 2300,
+    "f51_70": 2300,
+    "f71": 2300,
+    "p14_18": 2300,
+    "p19_30": 2300,
+    "p31_50": 2300,
+    "l14_18": 2300,
+    "l19_30": 2300,
+    "l31_50": 2300
+   },
    "ulScope": "total",
    "ulKey": null,
-   "source": "nasem_dri_summary"
+   "source": "nasem_dri_summary",
+   "ulSource": "dga_2025_2030_sodium"
   },
   {
    "id": "chloride",

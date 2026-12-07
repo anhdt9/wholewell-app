@@ -191,6 +191,9 @@ GOLDEN_UL = {
     ("phosphorus", "p31_50"): 3500, ("phosphorus", "l19_30"): 4000, ("selenium", "f19_30"): 400, ("zinc", "m19_30"): 40,
     ("zinc", "m14_18"): 34, ("chloride", "f71"): 3600, ("boron", "m19_30"): 20, ("nickel", "f19_30"): 1.0,
     ("vanadium", "m19_30"): 1.8, ("retinol", "p19_30"): 3000, ("folicAcid", "m19_30"): 1000,
+    # natri: Dietary Guidelines 2025–2030, mục Sodium (tra 07/12/2026)
+    ("sodium", "m14_18"): 2300, ("sodium", "f19_30"): 2300, ("sodium", "m71"): 2300, ("sodium", "p14_18"): 2300,
+    ("sodium", "l31_50"): 2300,
 }
 for (nid, g), v in GOLDEN_TARGET.items():
     got = N[nid]["target"].get(g)
@@ -200,9 +203,18 @@ for (nid, g), v in GOLDEN_UL.items():
     got = N[nid]["ul"].get(g)
     if got != v:
         err(f"GOLDEN UL {nid}/{g}: {got} != {v}")
-for nid in ("vitK", "thiamin", "riboflavin", "vitB12", "pantothenic", "biotin", "potassium", "sodium", "chromium"):
+for nid in ("vitK", "thiamin", "riboflavin", "vitB12", "pantothenic", "biotin", "potassium", "chromium"):
     if N[nid]["ul"]:
         err(f"{nid} không có UL theo NASEM nhưng gói lại có")
+# Natri: NASEM không đặt UL; giới hạn 2.300 mg lấy từ Dietary Guidelines 2025–2030, mọi nhóm từ 14 tuổi, mọi nguồn.
+na = N["sodium"]
+if na.get("ulSource") != "dga_2025_2030_sodium" or na["ulScope"] != "total" or na.get("ulKey"):
+    err("giới hạn natri phải theo Dietary Guidelines 2025–2030 và tính mọi nguồn")
+if set(na["ul"]) != set(groups) or set(na["ul"].values()) != {2300}:
+    err(f"giới hạn natri phải là 2300 mg cho mọi nhóm: {na['ul']}")
+for n in p["nutrients"]:
+    if n.get("ulSource") is not None and not n["ul"]:
+        err(f"{n['id']}: có ulSource nhưng không có giới hạn")
 for nid in ("vanadium",):
     if "p19_30" in N[nid]["ul"] or "l19_30" in N[nid]["ul"] or "m14_18" in N[nid]["ul"]:
         err("vanadi không có UL ở 14-18, mang thai, cho con bú")
@@ -360,6 +372,9 @@ def self_test():
     q = copy.deepcopy(p)
     q["unitConversions"].pop("ulSource")
     cases.append(("bỏ ulSource", q, "pack.unitConversions.ulSource: thiếu tham chiếu nguồn"))
+    q = copy.deepcopy(p)
+    next(s for s in q["sources"] if s["id"] == "dga_2025_2030_sodium").pop("quote")
+    cases.append(("giới hạn natri thiếu câu gốc", q, "nguồn dga_2025_2030_sodium chưa có câu gốc"))
     for name, pack, want in cases:
         got = evidence_errors(pack)
         assert any(want in e for e in got), (name, got)

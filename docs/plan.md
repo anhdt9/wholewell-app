@@ -66,6 +66,7 @@ Không đặt mốc thời gian; chưa qua cổng thì chưa sang giai đoạn s
 | EER 2023 | NASEM | Mục tiêu calo = mức giữ cân; không có mục tiêu giảm cân |
 | AMDR | NASEM | Đạm 10–35%, béo 20–35%, bột đường 45–65% năng lượng |
 | Đường bổ sung | [Dietary Guidelines 2025–2030](https://www.realfood.gov/documents/DGA.pdf) (trang in 4, tra lại 02/12/2026) | ≤10 g/bữa; không khuyến nghị lượng nào và không có giới hạn theo % năng lượng/ngày (mức 10% là của bản 2020–2025) |
+| Giới hạn natri | [Dietary Guidelines 2025–2030](https://www.realfood.gov/documents/DGA.pdf) (trang in 5, mục Sodium, tra 07/12/2026) | Dưới 2.300 mg/ngày từ 14 tuổi, tính mọi nguồn; cảnh báo khi vượt như giới hạn an toàn (NASEM không đặt UL cho natri; chủ dự án duyệt 07/12/2026) |
 | MET | [2024 Adult Compendium](https://pacompendium.com/) | Calo buổi tập, phút vừa/mạnh |
 | Phút vận động | [Physical Activity Guidelines, bản 2](https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf) (HHS, trang 8, tra 23/11/2026) | 150–300 phút vừa hoặc 75–150 phút mạnh/tuần (1 phút mạnh ≈ 2 phút vừa); tập tăng cơ ≥2 ngày |
 | Đổi đơn vị nhãn | [FDA](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/guidance-industry-converting-units-measure-folate-niacin-and-vitamins-d-and-e-nutrition-and), [21 CFR 101](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101) | IU, DFE, NE, RAE |

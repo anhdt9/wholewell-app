@@ -66,6 +66,13 @@ SOURCES = [
      "retrieved": "2026-12-02",
      "quote": "one meal should contain no more than 10 grams of added sugars",
      "quoteAt": "trang in 4 (trang 5 của PDF)"},
+    # Giới hạn natri (đặc tả nutrient-groups, chủ dự án duyệt thêm 07/12/2026); tra bằng Claude in Chrome 07/12/2026.
+    {"id": "dga_2025_2030_sodium", "label": "A",
+     "title": "USDA, HHS – Dietary Guidelines for Americans 2025–2030, mục Sodium (giới hạn natri)",
+     "url": "https://www.realfood.gov/documents/DGA.pdf",
+     "retrieved": "2026-12-07",
+     "quote": "The general population, ages 14 and above, should consume less than 2,300 mg per day of sodium.",
+     "quoteAt": "trang in 5 (trang 6 của PDF), mục Sodium"},
     {"id": "compendium_2024", "label": "A",
      "title": "2024 Adult Compendium of Physical Activities",
      "url": "https://pacompendium.com/adult-compendium/",
@@ -169,12 +176,16 @@ def ul_adult(v14, v19_50, v51_70, v71, p14, p19, l14, l19):
 NUTRIENTS = []
 
 
-def nut(id_, name_vi, unit, kind, rda, ul=None, ul_scope="total", ul_key=None, group="vitamin"):
-    NUTRIENTS.append({
+def nut(id_, name_vi, unit, kind, rda, ul=None, ul_scope="total", ul_key=None, group="vitamin", ul_source=None):
+    n = {
         "id": id_, "nameVi": name_vi, "unit": unit, "group": group,
         "kind": kind, "target": rda, "ul": ul or {}, "ulScope": ul_scope,
         "ulKey": ul_key, "source": "nasem_dri_summary",
-    })
+    }
+    # Giới hạn lấy từ nguồn khác mức khuyến nghị (natri: Dietary Guidelines, NASEM không đặt UL cho natri).
+    if ul_source is not None:
+        n["ulSource"] = ul_source
+    NUTRIENTS.append(n)
 
 
 # ---------------------------------------------------------------- vitamin
@@ -258,8 +269,11 @@ nut("zinc", "Kẽm", "mg", "RDA",
     ul_adult(34, 40, 40, 40, 34, 40, 34, 40), group=G)
 nut("potassium", "Kali", "mg", "AI",
     row(3000, 3400, 3400, 3400, 3400, 2300, 2600, 2600, 2600, 2600, 2600, 2900, 2900, 2500, 2800, 2800), group=G)
+# Mức khuyến nghị (AI) 1.500 mg: NASEM. Giới hạn 2.300 mg/ngày cho mọi nhóm từ 14 tuổi (gồm mang thai, cho con bú):
+# Dietary Guidelines 2025–2030, mục Sodium ("ages 14 and above ... less than 2,300 mg per day"), tính mọi nguồn.
 nut("sodium", "Natri", "mg", "AI",
-    row(*([1500] * 16)), group=G)
+    row(*([1500] * 16)),
+    ul_adult(2300, 2300, 2300, 2300, 2300, 2300, 2300, 2300), "total", group=G, ul_source="dga_2025_2030_sodium")
 nut("chloride", "Clorua", "mg", "AI",
     row(2300, 2300, 2300, 2000, 1800, 2300, 2300, 2300, 2000, 1800, 2300, 2300, 2300, 2300, 2300, 2300),
     ul_adult(3600, 3600, 3600, 3600, 3600, 3600, 3600, 3600), group=G)

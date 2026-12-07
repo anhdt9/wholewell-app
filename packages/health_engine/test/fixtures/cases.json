@@ -209,6 +209,48 @@
     "entryId": "l1"
    }
   ],
+  "salty": [
+   {
+    "label": "Bún bò",
+    "source": "food",
+    "n": {
+     "energyKcal": 900,
+     "protein": 35,
+     "fat": 30,
+     "carbohydrate": 120,
+     "sodium": 1800
+    },
+    "addedSugarKnown": true,
+    "meal": "lunch",
+    "at": "2026-11-24T12:00:00",
+    "entryId": "na1"
+   },
+   {
+    "label": "x",
+    "source": "supplement",
+    "n": {
+     "sodium": 600
+    },
+    "addedSugarKnown": true
+   }
+  ],
+  "sodium_boundary": [
+   {
+    "label": "Mì gói",
+    "source": "food",
+    "n": {
+     "energyKcal": 700,
+     "protein": 25,
+     "fat": 20,
+     "carbohydrate": 100,
+     "sodium": 2300
+    },
+    "addedSugarKnown": true,
+    "meal": "dinner",
+    "at": "2026-11-24T19:00:00",
+    "entryId": "na2"
+   }
+  ],
   "supplements_heavy": [
    {
     "label": "x",
@@ -1660,7 +1702,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": 1.8
+    "vanadium": 1.8,
+    "sodium": 2300
    },
    "man45_active": {
     "calcium": 2500,
@@ -1668,7 +1711,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": 1.8
+    "vanadium": 1.8,
+    "sodium": 2300
    },
    "man50": {
     "calcium": 2000,
@@ -1676,7 +1720,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": 1.8
+    "vanadium": 1.8,
+    "sodium": 2300
    },
    "man70": {
     "calcium": 2000,
@@ -1684,7 +1729,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": 1.8
+    "vanadium": 1.8,
+    "sodium": 2300
    },
    "man72_very": {
     "calcium": 2000,
@@ -1692,7 +1738,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": 1.8
+    "vanadium": 1.8,
+    "sodium": 2300
    },
    "boy18": {
     "calcium": 2500,
@@ -1700,7 +1747,8 @@
     "vitA": 2800,
     "retinol": 2800,
     "vitE": 800,
-    "vanadium": 1.8
+    "vanadium": 1.8,
+    "sodium": 2300
    },
    "woman25_low": {
     "calcium": 2500,
@@ -1708,7 +1756,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": 1.8
+    "vanadium": 1.8,
+    "sodium": 2300
    },
    "woman55": {
     "calcium": 2000,
@@ -1716,7 +1765,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": 1.8
+    "vanadium": 1.8,
+    "sodium": 2300
    },
    "woman18": {
     "calcium": 2500,
@@ -1724,7 +1774,8 @@
     "vitA": 2800,
     "retinol": 2800,
     "vitE": 800,
-    "vanadium": 1.8
+    "vanadium": 1.8,
+    "sodium": 2300
    },
    "preg_t1": {
     "calcium": 2500,
@@ -1732,7 +1783,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": null
+    "vanadium": null,
+    "sodium": 2300
    },
    "preg_t2": {
     "calcium": 2500,
@@ -1740,7 +1792,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": null
+    "vanadium": null,
+    "sodium": 2300
    },
    "preg_t3_obese": {
     "calcium": 2500,
@@ -1748,7 +1801,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": null
+    "vanadium": null,
+    "sodium": 2300
    },
    "preg_nobmi": {
     "calcium": 2500,
@@ -1756,7 +1810,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": null
+    "vanadium": null,
+    "sodium": 2300
    },
    "lact_4m": {
     "calcium": 2500,
@@ -1764,7 +1819,8 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": null
+    "vanadium": null,
+    "sodium": 2300
    },
    "lact_9m": {
     "calcium": 2500,
@@ -1772,12 +1828,27 @@
     "vitA": 3000,
     "retinol": 3000,
     "vitE": 1000,
-    "vanadium": null
+    "vanadium": null,
+    "sodium": 2300
    }
   },
   "ulDay": {
    "man30|balanced": [],
    "man30|sweet_fatty": [],
+   "man30|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "man30|sodium_boundary": [],
    "man30|supplements_heavy": [
     {
      "id": "niacin",
@@ -1876,6 +1947,20 @@
    "man30|label_unnamed": [],
    "man45_active|balanced": [],
    "man45_active|sweet_fatty": [],
+   "man45_active|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "man45_active|sodium_boundary": [],
    "man45_active|supplements_heavy": [
     {
      "id": "niacin",
@@ -1974,6 +2059,20 @@
    "man45_active|label_unnamed": [],
    "man50|balanced": [],
    "man50|sweet_fatty": [],
+   "man50|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "man50|sodium_boundary": [],
    "man50|supplements_heavy": [
     {
      "id": "niacin",
@@ -2084,6 +2183,20 @@
    "man50|label_unnamed": [],
    "man70|balanced": [],
    "man70|sweet_fatty": [],
+   "man70|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "man70|sodium_boundary": [],
    "man70|supplements_heavy": [
     {
      "id": "niacin",
@@ -2194,6 +2307,20 @@
    "man70|label_unnamed": [],
    "man72_very|balanced": [],
    "man72_very|sweet_fatty": [],
+   "man72_very|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "man72_very|sodium_boundary": [],
    "man72_very|supplements_heavy": [
     {
      "id": "niacin",
@@ -2304,6 +2431,20 @@
    "man72_very|label_unnamed": [],
    "boy18|balanced": [],
    "boy18|sweet_fatty": [],
+   "boy18|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "boy18|sodium_boundary": [],
    "boy18|supplements_heavy": [
     {
      "id": "niacin",
@@ -2425,6 +2566,20 @@
    "boy18|label_unnamed": [],
    "woman25_low|balanced": [],
    "woman25_low|sweet_fatty": [],
+   "woman25_low|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "woman25_low|sodium_boundary": [],
    "woman25_low|supplements_heavy": [
     {
      "id": "niacin",
@@ -2523,6 +2678,20 @@
    "woman25_low|label_unnamed": [],
    "woman55|balanced": [],
    "woman55|sweet_fatty": [],
+   "woman55|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "woman55|sodium_boundary": [],
    "woman55|supplements_heavy": [
     {
      "id": "niacin",
@@ -2633,6 +2802,20 @@
    "woman55|label_unnamed": [],
    "woman18|balanced": [],
    "woman18|sweet_fatty": [],
+   "woman18|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "woman18|sodium_boundary": [],
    "woman18|supplements_heavy": [
     {
      "id": "niacin",
@@ -2754,6 +2937,20 @@
    "woman18|label_unnamed": [],
    "preg_t1|balanced": [],
    "preg_t1|sweet_fatty": [],
+   "preg_t1|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "preg_t1|sodium_boundary": [],
    "preg_t1|supplements_heavy": [
     {
      "id": "niacin",
@@ -2841,6 +3038,20 @@
    "preg_t1|label_unnamed": [],
    "preg_t2|balanced": [],
    "preg_t2|sweet_fatty": [],
+   "preg_t2|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "preg_t2|sodium_boundary": [],
    "preg_t2|supplements_heavy": [
     {
      "id": "niacin",
@@ -2928,6 +3139,20 @@
    "preg_t2|label_unnamed": [],
    "preg_t3_obese|balanced": [],
    "preg_t3_obese|sweet_fatty": [],
+   "preg_t3_obese|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "preg_t3_obese|sodium_boundary": [],
    "preg_t3_obese|supplements_heavy": [
     {
      "id": "niacin",
@@ -3015,6 +3240,20 @@
    "preg_t3_obese|label_unnamed": [],
    "preg_nobmi|balanced": [],
    "preg_nobmi|sweet_fatty": [],
+   "preg_nobmi|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "preg_nobmi|sodium_boundary": [],
    "preg_nobmi|supplements_heavy": [
     {
      "id": "niacin",
@@ -3102,6 +3341,20 @@
    "preg_nobmi|label_unnamed": [],
    "lact_4m|balanced": [],
    "lact_4m|sweet_fatty": [],
+   "lact_4m|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "lact_4m|sodium_boundary": [],
    "lact_4m|supplements_heavy": [
     {
      "id": "niacin",
@@ -3189,6 +3442,20 @@
    "lact_4m|label_unnamed": [],
    "lact_9m|balanced": [],
    "lact_9m|sweet_fatty": [],
+   "lact_9m|salty": [
+    {
+     "id": "sodium",
+     "kind": "daily",
+     "amount": 2400.0,
+     "ul": 2300,
+     "excess": 100.0,
+     "percentOver": 4.3478260869565215,
+     "percentOfUl": 104.34782608695652,
+     "scope": "total",
+     "dayCount": null
+    }
+   ],
+   "lact_9m|sodium_boundary": [],
    "lact_9m|supplements_heavy": [
     {
      "id": "niacin",
@@ -3308,6 +3575,40 @@
      "grams": 175,
      "pct": 41.42011834319527,
      "status": "below"
+    }
+   },
+   "man30|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "man30|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
     }
    },
    "man30|supplements_heavy": {
@@ -3446,6 +3747,40 @@
      "status": "below"
     }
    },
+   "man45_active|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "man45_active|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
+    }
+   },
    "man45_active|supplements_heavy": {
     "protein": {
      "grams": 70.0,
@@ -3580,6 +3915,40 @@
      "grams": 175,
      "pct": 41.42011834319527,
      "status": "below"
+    }
+   },
+   "man50|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "man50|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
     }
    },
    "man50|supplements_heavy": {
@@ -3718,6 +4087,40 @@
      "status": "below"
     }
    },
+   "man70|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "man70|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
+    }
+   },
    "man70|supplements_heavy": {
     "protein": {
      "grams": 70.0,
@@ -3852,6 +4255,40 @@
      "grams": 175,
      "pct": 41.42011834319527,
      "status": "below"
+    }
+   },
+   "man72_very|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "man72_very|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
     }
    },
    "man72_very|supplements_heavy": {
@@ -3990,6 +4427,40 @@
      "status": "below"
     }
    },
+   "boy18|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "boy18|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
+    }
+   },
    "boy18|supplements_heavy": {
     "protein": {
      "grams": 70.0,
@@ -4124,6 +4595,40 @@
      "grams": 175,
      "pct": 41.42011834319527,
      "status": "below"
+    }
+   },
+   "woman25_low|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "woman25_low|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
     }
    },
    "woman25_low|supplements_heavy": {
@@ -4262,6 +4767,40 @@
      "status": "below"
     }
    },
+   "woman55|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "woman55|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
+    }
+   },
    "woman55|supplements_heavy": {
     "protein": {
      "grams": 70.0,
@@ -4396,6 +4935,40 @@
      "grams": 175,
      "pct": 41.42011834319527,
      "status": "below"
+    }
+   },
+   "woman18|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "woman18|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
     }
    },
    "woman18|supplements_heavy": {
@@ -4534,6 +5107,40 @@
      "status": "below"
     }
    },
+   "preg_t1|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "preg_t1|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
+    }
+   },
    "preg_t1|supplements_heavy": {
     "protein": {
      "grams": 70.0,
@@ -4668,6 +5275,40 @@
      "grams": 175,
      "pct": 41.42011834319527,
      "status": "below"
+    }
+   },
+   "preg_t2|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "preg_t2|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
     }
    },
    "preg_t2|supplements_heavy": {
@@ -4806,6 +5447,40 @@
      "status": "below"
     }
    },
+   "preg_t3_obese|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "preg_t3_obese|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
+    }
+   },
    "preg_t3_obese|supplements_heavy": {
     "protein": {
      "grams": 70.0,
@@ -4940,6 +5615,40 @@
      "grams": 175,
      "pct": 41.42011834319527,
      "status": "below"
+    }
+   },
+   "preg_nobmi|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "preg_nobmi|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
     }
    },
    "preg_nobmi|supplements_heavy": {
@@ -5078,6 +5787,40 @@
      "status": "below"
     }
    },
+   "lact_4m|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "lact_4m|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
+    }
+   },
    "lact_4m|supplements_heavy": {
     "protein": {
      "grams": 70.0,
@@ -5214,6 +5957,40 @@
      "status": "below"
     }
    },
+   "lact_9m|salty": {
+    "protein": {
+     "grams": 35.0,
+     "pct": 15.730337078651685,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 30.0,
+     "pct": 30.337078651685395,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 120.0,
+     "pct": 53.93258426966292,
+     "status": "within"
+    }
+   },
+   "lact_9m|sodium_boundary": {
+    "protein": {
+     "grams": 25,
+     "pct": 14.705882352941178,
+     "status": "within"
+    },
+    "fat": {
+     "grams": 20,
+     "pct": 26.47058823529412,
+     "status": "within"
+    },
+    "carbohydrate": {
+     "grams": 100,
+     "pct": 58.82352941176471,
+     "status": "within"
+    }
+   },
    "lact_9m|supplements_heavy": {
     "protein": {
      "grams": 70.0,
@@ -5338,6 +6115,18 @@
       ]
      }
     ],
+    "unknownSugarFoods": []
+   },
+   "salty": {
+    "addedSugarG": 0.0,
+    "pct": 0.0,
+    "mealsOverLimit": [],
+    "unknownSugarFoods": []
+   },
+   "sodium_boundary": {
+    "addedSugarG": 0.0,
+    "pct": 0.0,
+    "mealsOverLimit": [],
     "unknownSugarFoods": []
    },
    "supplements_heavy": {
@@ -5826,10 +6615,10 @@
       "fortified": 0.0,
       "supplement": 0.0,
       "target": 1500,
-      "ul": null,
+      "ul": 2300,
       "ulAmount": 0.0,
       "ulScope": "total",
-      "ulNutrientId": null
+      "ulNutrientId": "sodium"
      },
      {
       "id": "chloride",
@@ -6403,10 +7192,10 @@
       "fortified": 0.0,
       "supplement": 0.0,
       "target": 1500,
-      "ul": null,
+      "ul": 2300,
       "ulAmount": 0.0,
       "ulScope": "total",
-      "ulNutrientId": null
+      "ulNutrientId": "sodium"
      },
      {
       "id": "chloride",
@@ -6991,10 +7780,10 @@
       "fortified": 0.0,
       "supplement": 0.0,
       "target": 1500,
-      "ul": null,
+      "ul": 2300,
       "ulAmount": 0.0,
       "ulScope": "total",
-      "ulNutrientId": null
+      "ulNutrientId": "sodium"
      },
      {
       "id": "chloride",
@@ -7490,10 +8279,10 @@
       "fortified": 0.0,
       "supplement": 0.0,
       "target": 1500,
-      "ul": null,
+      "ul": 2300,
       "ulAmount": 0.0,
       "ulScope": "total",
-      "ulNutrientId": null
+      "ulNutrientId": "sodium"
      },
      {
       "id": "chloride",
@@ -7985,10 +8774,10 @@
       "fortified": 0.0,
       "supplement": 0.0,
       "target": 1500,
-      "ul": null,
+      "ul": 2300,
       "ulAmount": 0.0,
       "ulScope": "total",
-      "ulNutrientId": null
+      "ulNutrientId": "sodium"
      },
      {
       "id": "chloride",
@@ -8477,10 +9266,10 @@
       "fortified": 0.0,
       "supplement": 0.0,
       "target": 1500,
-      "ul": null,
+      "ul": 2300,
       "ulAmount": 0.0,
       "ulScope": "total",
-      "ulNutrientId": null
+      "ulNutrientId": "sodium"
      },
      {
       "id": "chloride",
@@ -8981,10 +9770,10 @@
       "fortified": 0.0,
       "supplement": 0.0,
       "target": 1500,
-      "ul": null,
+      "ul": 2300,
       "ulAmount": 0.0,
       "ulScope": "total",
-      "ulNutrientId": null
+      "ulNutrientId": "sodium"
      },
      {
       "id": "chloride",
@@ -9473,10 +10262,10 @@
       "fortified": 0.0,
       "supplement": 0.0,
       "target": 1500,
-      "ul": null,
+      "ul": 2300,
       "ulAmount": 0.0,
       "ulScope": "total",
-      "ulNutrientId": null
+      "ulNutrientId": "sodium"
      },
      {
       "id": "chloride",
@@ -9965,10 +10754,10 @@
       "fortified": 0.0,
       "supplement": 0.0,
       "target": 1500,
-      "ul": null,
+      "ul": 2300,
       "ulAmount": 0.0,
       "ulScope": "total",
-      "ulNutrientId": null
+      "ulNutrientId": "sodium"
      },
      {
       "id": "chloride",

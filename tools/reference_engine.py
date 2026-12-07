@@ -713,6 +713,16 @@ DAYS = {
         it("food", {"energyKcal": 800, "protein": 30, "fat": 40, "carbohydrate": 80, "addedSugar": 8},
            "lunch", "2026-11-24T12:00:00", entry_id="l1", label="Cơm sườn"),
     ],
+    # natri: giới hạn 2.300 mg tính mọi nguồn (món ăn + bổ sung điện giải); đúng 2.300 thì chưa vượt
+    "salty": [
+        it("food", {"energyKcal": 900, "protein": 35, "fat": 30, "carbohydrate": 120, "sodium": 1800},
+           "lunch", "2026-11-24T12:00:00", entry_id="na1", label="Bún bò"),
+        it("supplement", {"sodium": 600}),
+    ],
+    "sodium_boundary": [
+        it("food", {"energyKcal": 700, "protein": 25, "fat": 20, "carbohydrate": 100, "sodium": 2300},
+           "dinner", "2026-11-24T19:00:00", entry_id="na2", label="Mì gói"),
+    ],
     "supplements_heavy": [
         it("food", {"energyKcal": 1800, "protein": 70, "fat": 60, "carbohydrate": 240,
                     "magnesium": 300, "niacin": 20, "retinol": 400, "vitA": 700, "zinc": 9, "vitD": 3,
@@ -1216,7 +1226,8 @@ def main():
         ex["group"][name] = group_def(p)["id"]
         ex["targets"][name] = {nid: target(p, nid) for nid in
                                ("protein", "iron", "calcium", "vitD", "folate", "fiber", "potassium", "vitK", "magnesium")}
-        ex["uls"][name] = {nid: ul_for(p, nid) for nid in ("calcium", "phosphorus", "vitA", "retinol", "vitE", "vanadium")}
+        ex["uls"][name] = {nid: ul_for(p, nid) for nid in
+                           ("calcium", "phosphorus", "vitA", "retinol", "vitE", "vanadium", "sodium")}
         for dname, day in DAYS.items():
             ex["ulDay"][f"{name}|{dname}"] = ul_flags(p, [day])
             ex["macros"][f"{name}|{dname}"] = macros(p, [day])
