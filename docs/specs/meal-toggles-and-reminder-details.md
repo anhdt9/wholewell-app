@@ -24,7 +24,7 @@ Thứ tự MVP: Bổ sung sau Cổng 2 (Issue [#26](https://github.com/anhdt9/wh
   - Đường bổ sung (`≤ 10 g/bữa`, Dietary Guidelines 2025–2030) vẫn áp dụng cho từng lần/bữa ghi trong nhật ký, không phụ thuộc số bữa chính đang bật.
   - 5 quy tắc lịch từ NIH ODS (`take_with_meal`) vẫn giữ nguyên nguồn; khi người dùng tắt hết bữa chính thì chỉ bỏ qua gợi ý gắn bữa chính, giữ nguyên 3 quy tắc còn lại (`>500 mg canxi`, `canxi & sắt`, `sắt ≥25 mg & kẽm`).
 - **Tương thích ngược dữ liệu:**
-  - Bản sao lưu `.wwbackup` (lược đồ v1/v2) khi khôi phục sang v3 tự gán `has_breakfast = 1`, `has_lunch = 1`, `has_dinner = 1`, `reminder_show_details = 0`.
+  - Bản sao lưu `.wwbackup` (lược đồ v1/v2) khi khôi phục sang v3 tự gán `has_breakfast = 1`, `has_lunch = 1`, `has_dinner = 1`, `reminder_show_details = 1` (mặc định bật từ 07/12/2026; lúc đầu là 0).
   - Món đã ghi trước đây thuộc bữa nay đã tắt (vd. `Meal.breakfast`) vẫn hiển thị bình thường ở `Nhật ký`, tính đúng vào `Hôm nay`, và sửa được ở `Sửa món`.
 
 ## Nguồn
@@ -39,10 +39,10 @@ Thứ tự MVP: Bổ sung sau Cổng 2 (Issue [#26](https://github.com/anhdt9/wh
     - `has_breakfast INTEGER NOT NULL DEFAULT 1 CHECK (has_breakfast IN (0, 1))`
     - `has_lunch INTEGER NOT NULL DEFAULT 1 CHECK (has_lunch IN (0, 1))`
     - `has_dinner INTEGER NOT NULL DEFAULT 1 CHECK (has_dinner IN (0, 1))`
-    - `reminder_show_details INTEGER NOT NULL DEFAULT 0 CHECK (reminder_show_details IN (0, 1))`
+    - `reminder_show_details INTEGER NOT NULL DEFAULT 1 CHECK (reminder_show_details IN (0, 1))` (lúc đầu `DEFAULT 0`; chủ dự án đổi mặc định thành bật 07/12/2026, xem mục ghi chú cuối)
   - Cập nhật `currentSchemaVersion = 3` và `schemaCurrent` + `defaultDbMigrations[2]`.
 - **`DayTimesSettings` (`models.dart`):**
-  - Thêm `bool hasBreakfast` (mặc định `true`), `bool hasLunch` (`true`), `bool hasDinner` (`true`), `bool reminderShowDetails` (`false`) vào `DayTimesSettings`, `copyWith`, `DriftJournalRepository`, `InMemoryJournalRepository` và `exportReadableJson()`.
+  - Thêm `bool hasBreakfast` (mặc định `true`), `bool hasLunch` (`true`), `bool hasDinner` (`true`), `bool reminderShowDetails` (`true` từ 07/12/2026, lúc đầu `false`) vào `DayTimesSettings`, `copyWith`, `DriftJournalRepository`, `InMemoryJournalRepository` và `exportReadableJson()`.
 
 ### 2. Engine (`packages/health_engine` & `tools/reference_engine.py`)
 - **`MealTimes` (`schedule.dart`):**

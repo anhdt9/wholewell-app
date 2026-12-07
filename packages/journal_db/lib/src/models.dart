@@ -664,7 +664,7 @@ class DayTimesSettings {
     this.hasBreakfast = true,
     this.hasLunch = true,
     this.hasDinner = true,
-    this.reminderShowDetails = false,
+    this.reminderShowDetails = true,
   });
 
   DayTimesSettings copyWith({

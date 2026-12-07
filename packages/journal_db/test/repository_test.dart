@@ -1030,7 +1030,7 @@ void main() {
         expect(s0.hasBreakfast, isTrue);
         expect(s0.hasLunch, isTrue);
         expect(s0.hasDinner, isTrue);
-        expect(s0.reminderShowDetails, isFalse);
+        expect(s0.reminderShowDetails, isTrue, reason: 'mặc định bật hiện tên sản phẩm (07/12/2026)');
 
         await repo.saveDayTimesSettings(
           s0.copyWith(
@@ -1040,7 +1040,7 @@ void main() {
             hasBreakfast: false,
             hasLunch: false,
             hasDinner: false,
-            reminderShowDetails: true,
+            reminderShowDetails: false,
           ),
         );
         final s1 = await repo.loadDayTimesSettings();
@@ -1050,7 +1050,7 @@ void main() {
         expect(s1.hasBreakfast, isFalse);
         expect(s1.hasLunch, isFalse);
         expect(s1.hasDinner, isFalse);
-        expect(s1.reminderShowDetails, isTrue);
+        expect(s1.reminderShowDetails, isFalse);
 
         await repo.saveShowTipCard(true);
         expect((await repo.loadDayTimesSettings()).showTipCard, isTrue);

@@ -282,6 +282,9 @@ void main() {
     await pumpScreen(tester, NotificationSettingsScreen(viewModel: vm));
     expect(find.textContaining('chưa cho WholeWell nhắc đúng giờ'), findsOneWidget);
 
+    // Cảnh báo màn hình khóa (hiện tên mặc định bật) đẩy nút xuống dưới: cuộn tới nút rồi chạm.
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Cho phép nhắc đúng giờ'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(OutlinedButton, 'Cho phép nhắc đúng giờ'));
     await tester.pumpAndSettle();
     expect(scheduler.openedExactAlarmSettingsCount, 1);

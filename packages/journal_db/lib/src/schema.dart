@@ -25,7 +25,7 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
     db.execute('ALTER TABLE settings ADD COLUMN has_lunch INTEGER NOT NULL DEFAULT 1 CHECK (has_lunch IN (0, 1))');
     db.execute('ALTER TABLE settings ADD COLUMN has_dinner INTEGER NOT NULL DEFAULT 1 CHECK (has_dinner IN (0, 1))');
     db.execute(
-      'ALTER TABLE settings ADD COLUMN reminder_show_details INTEGER NOT NULL DEFAULT 0 CHECK (reminder_show_details IN (0, 1))',
+      'ALTER TABLE settings ADD COLUMN reminder_show_details INTEGER NOT NULL DEFAULT 1 CHECK (reminder_show_details IN (0, 1))',
     );
   },
   3: (db) {
@@ -121,7 +121,7 @@ CREATE TABLE settings (
   has_breakfast INTEGER NOT NULL DEFAULT 1 CHECK (has_breakfast IN (0, 1)),
   has_lunch INTEGER NOT NULL DEFAULT 1 CHECK (has_lunch IN (0, 1)),
   has_dinner INTEGER NOT NULL DEFAULT 1 CHECK (has_dinner IN (0, 1)),
-  reminder_show_details INTEGER NOT NULL DEFAULT 0 CHECK (reminder_show_details IN (0, 1))
+  reminder_show_details INTEGER NOT NULL DEFAULT 1 CHECK (reminder_show_details IN (0, 1))
 )''';
     }
     return s;

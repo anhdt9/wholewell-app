@@ -134,7 +134,7 @@ void main() {
     expect(s.hasBreakfast, isTrue);
     expect(s.hasLunch, isTrue);
     expect(s.hasDinner, isTrue);
-    expect(s.reminderShowDetails, isFalse);
+    expect(s.reminderShowDetails, isTrue);
   });
 
   test('di chuyển v2 -> v3 thêm cột bật/tắt bữa và hiển thị tên thông báo cho settings', () async {
@@ -165,7 +165,7 @@ void main() {
     expect(s.hasBreakfast, isTrue);
     expect(s.hasLunch, isTrue);
     expect(s.hasDinner, isTrue);
-    expect(s.reminderShowDetails, isFalse);
+    expect(s.reminderShowDetails, isTrue);
   });
 
   test('di chuyển v5 -> v6 thêm kiểu lặp cho lịch: lịch cũ là mỗi ngày, có giờ, có nhắc', () async {

@@ -12,6 +12,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -369,22 +370,12 @@ class ReminderScheduler(
         }
 
         /**
-         * Đã ghi [count] lần uống: thay thông báo của giờ nhắc bằng xác nhận không kêu, tự mất; chạm thì mở "Lần uống
-         * hôm nay".
+         * Đã ghi [count] lần uống: đóng thông báo của giờ nhắc ngay và hiện Toast "Đã đánh dấu đã uống" (Toast chữ vẫn hiện
+         * được khi app đang ở nền). Gọi trên luồng chính.
          */
-        fun showLoggedNotice(ctx: Context, job: ReminderLogJob, count: Int) {
-            ensureChannels(ctx)
-            val tod = job.timeOfDayMinutes
-            val notif = slotNotification(ctx, tod)
-                .setContentTitle(ReminderLogic.formatLoggedTitle(count, job.tappedAtMillis))
-                .setOnlyAlertOnce(true)
-                // Chỉ cho bản tóm tắt của nhóm được kêu: vẫn im lặng khi thông báo "Đang ghi" đã bị gạt đi.
-                .setGroup(SILENT_GROUP)
-                .setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
-                .setTimeoutAfter(ReminderLogic.LOGGED_TIMEOUT_MILLIS)
-                .setContentIntent(openAppIntent(ctx, tod, job.scheduleIds, job.day))
-                .build()
-            notificationManager(ctx).notify(notificationIdForTime(tod), notif)
+        fun showLoggedToast(ctx: Context, tod: Int, count: Int) {
+            cancelNotice(ctx, tod)
+            Toast.makeText(ctx.applicationContext, ReminderLogic.formatLoggedToast(count), Toast.LENGTH_SHORT).show()
         }
 
         /**

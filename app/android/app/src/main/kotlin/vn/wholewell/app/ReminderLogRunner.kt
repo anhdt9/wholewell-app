@@ -57,7 +57,7 @@ object ReminderLogRunner {
         val ctx = context.applicationContext
         when (notice) {
             LogNotice.CLOSE -> ReminderScheduler.cancelNotice(ctx, job.timeOfDayMinutes)
-            LogNotice.CONFIRM -> ReminderScheduler.showLoggedNotice(ctx, job, confirmCount)
+            LogNotice.CONFIRM -> ReminderScheduler.showLoggedToast(ctx, job.timeOfDayMinutes, confirmCount)
             LogNotice.NOT_LOGGED -> ReminderScheduler.showNotLoggedNotice(ctx, job, expiredBox = false)
             LogNotice.EXPIRED_BOX -> ReminderScheduler.showNotLoggedNotice(ctx, job, expiredBox = true)
             LogNotice.KEEP -> Unit
