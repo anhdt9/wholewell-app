@@ -38,6 +38,9 @@ class _TimetableScreenState extends State<TimetableScreen> {
   /// Đang mở một màn hay bảng con: bấm thêm không mở chồng.
   bool _opening = false;
 
+  /// Các nhóm đang gập (`mã thời gian biểu:nhóm`); mặc định mở hết, chỉ nhớ khi còn ở màn này.
+  final _folded = <String>{};
+
   TimetableViewModel get _vm => widget.viewModel;
 
   @override
@@ -170,12 +173,24 @@ class _TimetableScreenState extends State<TimetableScreen> {
       _setHeader(context, l10n, section),
       if (section.enabled) ...[
         if (!shown) Gutter(bottom: AppSpacing.sm, child: Text(l10n.setEmpty)),
-        if (timetable.slots.isNotEmpty) SectionHeader(l10n.timetableDaily),
-        for (final slot in timetable.slots) Gutter(bottom: AppSpacing.sm, child: _slotCard(context, l10n, slot, id)),
-        if (timetable.weekly.isNotEmpty) SectionHeader(l10n.timetableWeekly),
-        for (final slot in timetable.weekly) Gutter(bottom: AppSpacing.sm, child: _kindCard(context, l10n, slot, id)),
+        if (timetable.slots.isNotEmpty) _foldHeader(l10n.timetableDaily, '$id:daily'),
+        if (!_folded.contains('$id:daily'))
+          for (final slot in timetable.slots) Gutter(bottom: AppSpacing.sm, child: _slotCard(context, l10n, slot, id)),
+        if (timetable.weekly.isNotEmpty) _foldHeader(l10n.timetableWeekly, '$id:weekly'),
+        if (!_folded.contains('$id:weekly'))
+          for (final slot in timetable.weekly)
+            Gutter(
+              bottom: AppSpacing.sm,
+              child: _slotCard(
+                context,
+                l10n,
+                (timeOfDay: slot.timeOfDay!, rows: slot.rows),
+                id,
+                weekdays: slot.weekdays,
+              ),
+            ),
         if (timetable.anytime.isNotEmpty) SectionHeader(l10n.timetableAnytime),
-        for (final slot in timetable.anytime) Gutter(bottom: AppSpacing.sm, child: _kindCard(context, l10n, slot, id)),
+        for (final slot in timetable.anytime) Gutter(bottom: AppSpacing.sm, child: _anytimeCard(context, l10n, slot)),
         if (timetable.onlyToday.isNotEmpty) SectionHeader(l10n.scheduleOnlyToday),
         for (final time in {for (final r in timetable.onlyToday) r.schedule.timeOfDay})
           Gutter(
@@ -218,6 +233,18 @@ class _TimetableScreenState extends State<TimetableScreen> {
           ),
       ],
     ];
+  }
+
+  /// Tiêu đề nhóm Mỗi ngày, Theo thứ: chạm gập hoặc mở các thẻ của nhóm ([key] là mã nhóm trong [_folded]).
+  Widget _foldHeader(String title, String key) {
+    final folded = _folded.contains(key);
+    return Semantics(
+      expanded: !folded,
+      child: InkWell(
+        onTap: () => setState(() => folded ? _folded.remove(key) : _folded.add(key)),
+        child: SectionHeader(title, trailing: Icon(folded ? Symbols.expand_more : Symbols.expand_less)),
+      ),
+    );
   }
 
   Widget _setHeader(BuildContext context, AppLocalizations l10n, ScheduleSetSection section) {
@@ -353,34 +380,22 @@ class _TimetableScreenState extends State<TimetableScreen> {
     return dayKey(DateTime(p[0], p[1], p[2] - 1));
   }
 
-  /// Thẻ lịch theo thứ hay không giờ: mỗi dòng sản phẩm chạm được để sửa lịch đó. Thẻ theo thứ còn dòng sửa được thì
-  /// chạm dòng tiêu đề (giờ · thứ) mở Sửa giờ của cả thẻ.
-  Widget _kindCard(BuildContext context, AppLocalizations l10n, KindSlot slot, int setId) {
+  /// Thẻ lịch không giờ cố định (một thẻ cho mỗi nhóm thứ): mỗi dòng sản phẩm chạm được để sửa lịch đó ở màn Sửa lịch,
+  /// vì màn Sửa giờ chỉ dành cho lịch có giờ.
+  Widget _anytimeCard(BuildContext context, AppLocalizations l10n, KindSlot slot) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final days = weekdaysSummary(l10n, slot.weekdays);
-    final time = slot.timeOfDay;
-    final title = time == null
-        ? l10n.timetableAnytimeDays(days)
-        : l10n.timetableWeeklyCard(formatMinutesHhMm(time), days);
-    final editableSlot = time != null && slot.rows.any(isEditableRow);
+    final title = l10n.timetableAnytimeDays(weekdaysSummary(l10n, slot.weekdays));
     return Card.outlined(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (editableSlot)
-            ListTile(
-              title: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
-              trailing: const Icon(Symbols.chevron_right),
-              onTap: () => _openSlot(time, setId, slot.weekdays),
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
-              child: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
+            child: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
+          ),
           for (final row in slot.rows)
             ListTile(
               title: Text(() {
@@ -398,8 +413,18 @@ class _TimetableScreenState extends State<TimetableScreen> {
     );
   }
 
-  Widget _slotCard(BuildContext context, AppLocalizations l10n, TimeSlot slot, int setId) {
+  /// Thẻ một giờ: giờ (kèm các thứ nếu không phải mỗi ngày) và các dòng sản phẩm; chạm cả thẻ mở Sửa giờ của đúng giờ và
+  /// thứ đó. Thẻ Mỗi ngày và Theo thứ dùng chung bố cục (chủ dự án 07/12/2026).
+  Widget _slotCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    TimeSlot slot,
+    int setId, {
+    int weekdays = allWeekdays,
+  }) {
     final theme = Theme.of(context);
+    final time = formatMinutesHhMm(slot.timeOfDay);
+    final title = weekdays == allWeekdays ? time : l10n.timetableWeeklyCard(time, weekdaysSummary(l10n, weekdays));
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     // Giờ chỉ còn lịch đến hết hôm nay thì không sửa được nữa.
     final editable = slot.rows.any(isEditableRow);
@@ -407,7 +432,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        title: Text(formatMinutesHhMm(slot.timeOfDay), style: tabularNumberStyle(theme.textTheme.titleMedium)),
+        title: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -421,7 +446,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
           ],
         ),
         trailing: editable ? const Icon(Symbols.chevron_right) : null,
-        onTap: editable ? () => _openSlot(slot.timeOfDay, setId) : null,
+        onTap: editable ? () => _openSlot(slot.timeOfDay, setId, weekdays) : null,
       ),
     );
   }

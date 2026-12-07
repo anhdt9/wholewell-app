@@ -733,7 +733,7 @@ void main() {
     Schedule anytime(int id, Product p, {int mask = 127, bool remind = false, int time = 1200}) =>
         Schedule(id, p.id, time, 1, '2026-11-01', null, weekdays: mask, anytime: true, remind: remind);
 
-    testWidgets('Thời gian biểu: nhóm Theo thứ và Không giờ cố định, chạm một dòng mở Sửa lịch của lịch đó', (
+    testWidgets('Thời gian biểu: nhóm Theo thứ và Không giờ cố định; lịch không giờ chạm một dòng mở Sửa lịch', (
       tester,
     ) async {
       await _openTimetable(
@@ -742,7 +742,7 @@ void main() {
           schedules: [
             _s(1, _a, 480),
             weekly(2, _b, 420, 1 | 4 | 16, to: '2027-01-01'),
-            anytime(3, _c, remind: true),
+            anytime(3, _c, mask: 1 | 4 | 16, remind: true),
           ],
         ),
       );
@@ -750,11 +750,15 @@ void main() {
       expect(find.text('Theo thứ'), findsOneWidget);
       expect(find.text('Không giờ cố định'), findsOneWidget);
       expect(find.text('07:00 · Thứ 2, 4, 6'), findsOneWidget);
-      expect(find.text('Trong ngày · Mỗi ngày'), findsOneWidget);
+      expect(find.text('Trong ngày · Thứ 2, 4, 6'), findsOneWidget);
       expect(find.textContaining('Đến hết '), findsOneWidget);
       expect(find.text('Nhắc lúc 20:00 nếu chưa uống'), findsOneWidget);
+      // Thẻ theo thứ chỉ gồm lịch có ngày kết thúc: không sửa được ở đây, như thẻ Mỗi ngày (không mũi tên).
+      final ending = find.widgetWithText(ListTile, '07:00 · Thứ 2, 4, 6');
+      expect(tester.widget<ListTile>(ending).onTap, isNull);
+      expect(find.descendant(of: ending, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
 
-      await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm B · 1 viên'));
+      await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm C · 1 gói'));
       await tester.pumpAndSettle();
       expect(find.byType(EditScheduleScreen), findsOneWidget);
       expect(find.text('Sửa lịch'), findsWidgets);
@@ -827,9 +831,7 @@ void main() {
       expect(f.schedules.calls, ['apply:start:4:420:1.0:$_today:w21']);
     });
 
-    testWidgets('Thời gian biểu: chạm tiêu đề thẻ Theo thứ mở Sửa giờ đúng giờ và thứ; dòng sản phẩm mở Đặt lịch', (
-      tester,
-    ) async {
+    testWidgets('Thời gian biểu: chạm thẻ Theo thứ mở Sửa giờ đúng giờ và thứ', (tester) async {
       final f = _Fakes(schedules: [_s(1, _a, 420), weekly(2, _b, 420, 1 | 4 | 16), weekly(3, _c, 420, 2 | 8)]);
       await _openTimetable(tester, f);
       expect(find.text('07:00 · Thứ 2, 4, 6'), findsOneWidget);
@@ -853,11 +855,52 @@ void main() {
       expect(f.schedules.calls, ['apply:revise:2:420:1.0:w${1 | 2 | 4 | 16}']);
     });
 
-    testWidgets('Thời gian biểu: chạm dòng sản phẩm của thẻ Theo thứ vẫn mở Đặt lịch của sản phẩm', (tester) async {
-      await _openTimetable(tester, _Fakes(schedules: [weekly(2, _b, 420, 1 | 4 | 16)]));
-      await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm B · 1 viên'));
+    testWidgets('Thời gian biểu: thẻ Theo thứ cùng bố cục thẻ Mỗi ngày, một mũi tên, chạm dòng sản phẩm mở Sửa giờ', (
+      tester,
+    ) async {
+      final f = _Fakes(schedules: [_s(1, _a, 480), weekly(2, _b, 420, 1 | 4 | 16), weekly(3, _c, 420, 1 | 4 | 16)]);
+      await _openTimetable(tester, f);
+      final daily = find.widgetWithText(ListTile, '08:00');
+      final weeklyCard = find.widgetWithText(ListTile, '07:00 · Thứ 2, 4, 6');
+      expect(daily, findsOneWidget);
+      expect(weeklyCard, findsOneWidget);
+      // Cùng bố cục: giờ ở tiêu đề, các dòng sản phẩm ở dòng phụ, đúng một mũi tên cho cả thẻ (không mũi tên từng dòng).
+      for (final card in [daily, weeklyCard]) {
+        expect(tester.widget<ListTile>(card).subtitle, isNotNull);
+        expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+      }
+      expect(find.descendant(of: weeklyCard, matching: find.text('Sản phẩm B · 1 viên')), findsOneWidget);
+      expect(find.descendant(of: weeklyCard, matching: find.text('Sản phẩm C · 1 gói')), findsOneWidget);
+
+      await tester.tap(find.text('Sản phẩm B · 1 viên'));
       await tester.pumpAndSettle();
-      expect(find.byType(EditScheduleScreen), findsOneWidget);
+      expect(find.text('Sửa giờ 07:00 · Thứ 2, 4, 6'), findsOneWidget);
+      expect(find.byType(EditScheduleScreen), findsNothing);
+    });
+
+    testWidgets('Thời gian biểu: gập và mở từng nhóm Mỗi ngày, Theo thứ bằng tiêu đề nhóm', (tester) async {
+      await _openTimetable(tester, _Fakes(schedules: [_s(1, _a, 480), weekly(2, _b, 420, 1 | 4 | 16)]));
+      expect(find.text('08:00'), findsOneWidget);
+      expect(find.text('07:00 · Thứ 2, 4, 6'), findsOneWidget);
+      expect(find.byIcon(Symbols.expand_less), findsNWidgets(2), reason: 'mặc định mở cả hai nhóm');
+
+      await tester.tap(find.text('Mỗi ngày'));
+      await tester.pumpAndSettle();
+      expect(find.text('08:00'), findsNothing);
+      expect(find.text('07:00 · Thứ 2, 4, 6'), findsOneWidget, reason: 'nhóm kia vẫn mở');
+      expect(find.byIcon(Symbols.expand_more), findsOneWidget);
+
+      await tester.tap(find.text('Theo thứ'));
+      await tester.pumpAndSettle();
+      expect(find.text('07:00 · Thứ 2, 4, 6'), findsNothing);
+      expect(find.text('Mỗi ngày'), findsOneWidget, reason: 'tiêu đề nhóm vẫn hiện khi gập');
+      expect(find.text('Thêm giờ'), findsOneWidget);
+
+      await tester.tap(find.text('Mỗi ngày'));
+      await tester.tap(find.text('Theo thứ'));
+      await tester.pumpAndSettle();
+      expect(find.text('08:00'), findsOneWidget);
+      expect(find.text('07:00 · Thứ 2, 4, 6'), findsOneWidget);
     });
 
     testWidgets('bảng vượt giới hạn ghi các thứ bị vượt, không ghi khi vượt cả tuần', (tester) async {

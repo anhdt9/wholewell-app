@@ -734,7 +734,7 @@ flowchart LR
 ```
 
 - Thứ tự nhóm: Mỗi ngày, Theo thứ, Không giờ cố định, Chỉ hôm nay, Đang tạm dừng. Nhóm không có lịch thì không hiện.
-- Nhóm "Mỗi ngày" như đợt 1 (thẻ mỗi giờ chạm mở Sửa giờ). Ở hai nhóm mới, **chạm một dòng sản phẩm** mở Sửa lịch của lịch đó (mỗi dòng một lịch). Lịch hằng ngày có ngày kết thúc cũng nằm ở "Mỗi ngày" nhưng sửa từ dòng, ghi "Đến hết {ngày}".
+- Nhóm "Mỗi ngày" như đợt 1 (thẻ mỗi giờ chạm mở Sửa giờ). Ở hai nhóm mới, **chạm một dòng sản phẩm** mở Sửa lịch của lịch đó (mỗi dòng một lịch). (Từ 07/12/2026 thẻ Theo thứ đổi: chạm cả thẻ mở Sửa giờ, cùng bố cục thẻ Mỗi ngày; chỉ nhóm Không giờ cố định còn chạm từng dòng, xem [thiết kế](slot-weekly.md).) Lịch hằng ngày có ngày kết thúc cũng nằm ở "Mỗi ngày" nhưng sửa từ dòng, ghi "Đến hết {ngày}".
 - Thẻ cảnh báo trên cùng và lưu ý theo lịch xét **hôm nay**, đúng thứ: lịch không có hôm nay thì không tính.
 - Lịch Theo thứ và Không giờ cố định tạm dừng được như lịch hằng ngày; uống lại giữ nguyên thứ, giờ và ngày kết thúc.
 

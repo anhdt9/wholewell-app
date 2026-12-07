@@ -37,7 +37,7 @@ Thứ tự MVP: việc thêm, chủ dự án yêu cầu 07/12/2026. Nối tiếp
   - `previewEdits`: có lịch theo thứ (trong lịch hiện có hoặc lịch mới) thì xét đủ 7 ngày liên tiếp từ ngày mai (mỗi thứ một lần), để bảng cảnh báo bắt đúng thứ vượt.
   - `newScheduleStart` giữ nguyên: lịch cùng sản phẩm, cùng giờ đã đánh dấu hôm nay thì bắt đầu từ ngày mai.
 - **ViewModel (`TimeSlotViewModel`):** nhận `originalWeekdays` (null khi thêm), giữ `weekdays` đang chọn (mặc định `allWeekdays`), `weekly` (đang chọn "Theo thứ"), `weekdaysMissing` (Theo thứ mà chưa chọn thứ nào: không lưu được). `mergesIntoSlot` xét đúng (giờ, thứ); `duplicateAt` ("uống hai lần") xét cùng sản phẩm, cùng giờ và **có thứ trùng nhau** (vd. mỗi ngày 08:00 và T2·T4·T6 08:00 trùng vào T2, T4, T6). `ulFlags` đổi thành báo cáo có thứ (dùng chung cách của `EditScheduleViewModel.ulReport`) để bảng cảnh báo ghi các thứ vượt.
-- **Màn Thời gian biểu:** thẻ ở nhóm "Theo thứ" mở được "Sửa giờ" đúng (giờ, thứ) đó; dòng sản phẩm trong thẻ vẫn mở Đặt lịch của sản phẩm như hiện nay. Nhóm "Không giờ cố định" không đổi.
+- **Màn Thời gian biểu:** thẻ ở nhóm "Theo thứ" cùng bố cục thẻ "Mỗi ngày" và mở được "Sửa giờ" đúng (giờ, thứ) đó khi chạm cả thẻ (chủ dự án đổi 07/12/2026: không còn lối vào Đặt lịch ở từng dòng sản phẩm). Hai nhóm "Mỗi ngày", "Theo thứ" gập, mở được. Nhóm "Không giờ cố định" không đổi.
 - **Nhắc giờ, Lần uống hôm nay, kho:** không đổi (đã đọc `weekdays` từ đợt 3).
 - **Lỗi và biên:**
   - Theo thứ mà chưa chọn thứ nào: dòng "Chọn ít nhất một thứ." dưới các ô, nút Lưu tắt.
@@ -70,4 +70,4 @@ Thứ tự MVP: việc thêm, chủ dự án yêu cầu 07/12/2026. Nối tiếp
 
 ## Câu hỏi còn mở
 
-Không còn. Đã chốt (chủ dự án duyệt 07/12/2026): chạm **tiêu đề thẻ** Theo thứ mở "Sửa giờ" cả thẻ (thẻ có mũi tên ở dòng tiêu đề), chạm **một dòng sản phẩm** vẫn mở Đặt lịch của sản phẩm như hiện nay.
+Không còn. Đã chốt (chủ dự án duyệt 07/12/2026): chạm thẻ Theo thứ mở "Sửa giờ" cả thẻ. (Lúc đầu: chạm tiêu đề mở Sửa giờ, chạm dòng sản phẩm mở Đặt lịch; cùng ngày chủ dự án đổi thành một bố cục chung với thẻ Mỗi ngày, bỏ mũi tên ở từng dòng sản phẩm.)

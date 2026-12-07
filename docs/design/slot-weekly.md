@@ -8,8 +8,7 @@ Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 ```mermaid
 flowchart LR
   B[Thời gian biểu uống] -- Thêm giờ --> E[Thêm giờ uống: giờ, lặp lại, sản phẩm]
-  B -- chạm tiêu đề thẻ Mỗi ngày / Theo thứ --> F[Sửa giờ: đúng giờ và thứ đó]
-  B -- chạm một dòng sản phẩm của thẻ Theo thứ --> P[Đặt lịch của sản phẩm, như hiện nay]
+  B -- chạm thẻ Mỗi ngày / Theo thứ --> F[Sửa giờ: đúng giờ và thứ đó]
   E -- Lưu, vượt giới hạn --> W[Bảng Lịch này vượt giới hạn an toàn, có ghi thứ]
   W -- Vẫn lưu --> B
   E -- Lưu --> B
@@ -21,7 +20,7 @@ flowchart LR
 | Màn | Đổi gì | Vào từ | Ra tới |
 |---|---|---|---|
 | Thêm giờ uống, Sửa giờ | Thêm khối "Lặp lại" (Mỗi ngày, Theo thứ) dưới ô giờ; Theo thứ hiện 7 ô thứ | Thời gian biểu uống | Thời gian biểu uống |
-| Thời gian biểu uống | Thẻ nhóm "Theo thứ": tiêu đề thẻ có mũi tên và mở Sửa giờ | Tab Bổ sung | Sửa giờ, Đặt lịch của sản phẩm |
+| Thời gian biểu uống | Thẻ nhóm "Theo thứ": cùng bố cục thẻ "Mỗi ngày", chạm cả thẻ mở Sửa giờ; hai nhóm gập, mở được | Tab Bổ sung | Sửa giờ |
 | Bảng Lịch này vượt giới hạn an toàn | Ghi các thứ vượt (như khi lưu từ Đặt lịch) | Thêm giờ, Sửa giờ | Như cũ |
 
 ## Wireframe
@@ -63,15 +62,16 @@ flowchart LR
 │ │ Canxi · 1 viên                 ││
 │ └────────────────────────────────┘│
 │ Theo thứ                         │
-│ ┌ 08:00 · Thứ 2, 4, 6         ›  ┐│  ← chạm tiêu đề: Sửa giờ
-│ │ Sắt · 1 viên                 › ││  ← chạm dòng: Đặt lịch của sản phẩm
-│ │ Kẽm · 1 viên                 › ││
+│ ┌ 08:00 · Thứ 2, 4, 6         ›  ┐│  ← chạm cả thẻ: Sửa giờ (cùng bố cục Mỗi ngày)
+│ │ Sắt · 1 viên                   ││
+│ │ Kẽm · 1 viên                   ││
 │ └────────────────────────────────┘│
 │ [ ＋ Thêm giờ ]                   │
 ```
 
-- Chỉ đổi: tiêu đề thẻ "Theo thứ" có mũi tên và chạm được (khi thẻ còn dòng sửa được ở màn này). Dòng sản phẩm, ngày kết thúc, nhóm "Không giờ cố định" như hiện nay.
-- Thẻ chỉ gồm lịch có ngày kết thúc: tiêu đề không chạm được (vì sửa ở Đặt lịch), như thẻ "Mỗi ngày" hiện nay.
+- **Thẻ "Theo thứ" cùng bố cục thẻ "Mỗi ngày"** (chủ dự án 07/12/2026): giờ ở tiêu đề (kèm các thứ: "08:00 · Thứ 2, 4, 6"), các dòng sản phẩm ở dòng phụ, **một mũi tên cho cả thẻ**, chạm cả thẻ (kể cả chạm dòng sản phẩm) mở Sửa giờ. Không còn mũi tên và lối vào Đặt lịch ở từng dòng sản phẩm (muốn đổi ngày kết thúc thì vào Chi tiết sản phẩm).
+- Thẻ chỉ gồm lịch có ngày kết thúc: thẻ không chạm được, không mũi tên (vì sửa ở Đặt lịch), như thẻ "Mỗi ngày" hiện nay. Nhóm "Không giờ cố định" không đổi (mỗi dòng sản phẩm mở Sửa lịch).
+- **Gập, mở nhóm:** tiêu đề nhóm "Mỗi ngày" và "Theo thứ" chạm được, có mũi tên lên (đang mở) hoặc xuống (đang gập); gập thì ẩn các thẻ của nhóm, tiêu đề vẫn hiện. Mặc định mở cả hai; trạng thái chỉ nhớ khi còn ở màn Thời gian biểu uống.
 
 ## Trạng thái
 
