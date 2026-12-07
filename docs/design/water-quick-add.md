@@ -27,13 +27,14 @@ flowchart LR
 
 ```
 ┌──────────────────────────────────┐
-│ 💧 Nước uống                   › │  ← chạm: Ghi nước đầy đủ
-│    Hôm nay 450 ml                │
-│    Tham khảo: khoảng 2,5 lít     │
-│  [ ＋ 50 ml ]   [ Khác… ]        │
+│ (💧) Nước uống                   │  ← không mũi tên; chạm thân thẻ: Ghi nước đầy đủ
+│      Đã uống 450 ml              │
+│      Tham chiếu tổng nước: …     │
+│ [   ＋ 50 ml   ] [    Khác…    ] │  ← hai nút chia đều bề ngang, cùng lề hai bên
 └──────────────────────────────────┘
 ```
 
+- **Chỉnh 07/12/2026 (chủ dự án thử trên S24):** bỏ mũi tên; hai nút thành chân thẻ, rộng bằng nhau, cùng lề 16 dp hai bên, cách đáy 16 dp, cho thẻ cân. Chạm thân thẻ (tên, lượng) vẫn mở Ghi nước đầy đủ.
 - "+50 ml" là nút chính (tonal), chạm một lần ghi một lần. Tổng trên thẻ tăng ngay (hiệu ứng chuyển số như hiện nay).
 - Ngày khác hôm nay: không có hàng nút (ghi qua nút Sửa/Ghi như hiện nay).
 
