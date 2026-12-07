@@ -995,6 +995,17 @@ void main() {
       expect(find.byType(EditScheduleScreen), findsNothing);
     });
 
+    testWidgets('Thời gian biểu: nút ba chấm của thời gian biểu thẳng cột mũi tên gập nhóm và mũi tên của dòng giờ', (
+      tester,
+    ) async {
+      await _openTimetable(tester, _Fakes(schedules: [_s(1, _a, 420)]));
+      final dots = tester.getRect(find.byIcon(Icons.more_vert).first);
+      final fold = tester.getRect(find.byIcon(Symbols.expand_less).first);
+      final row = tester.getRect(find.byIcon(Symbols.chevron_right).first);
+      expect(dots.center.dx, closeTo(fold.center.dx, 0.5), reason: 'ba chấm thẳng cột mũi tên gập nhóm');
+      expect(dots.center.dx, closeTo(row.center.dx, 0.5), reason: 'ba chấm thẳng cột mũi tên dòng giờ');
+    });
+
     testWidgets('Thời gian biểu: gập và mở từng nhóm Mỗi ngày, Theo thứ bằng tiêu đề nhóm', (tester) async {
       await _openTimetable(tester, _Fakes(schedules: [_s(1, _a, 480), weekly(2, _b, 420, 1 | 4 | 16)]));
       expect(find.text('08:00'), findsOneWidget);
