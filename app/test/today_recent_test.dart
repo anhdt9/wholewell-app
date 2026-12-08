@@ -169,14 +169,21 @@ void main() {
     await tester.tap(find.text('Mở Nhật ký ngày'));
     await tester.pumpAndSettle();
 
-    // ‹ ngày › liền nhau (góp ý 08/12/2026); hôm nay không có ».
-    final title = find.text('Nhật ký, ${_today.day}/${_today.month}');
-    expect(tester.getTopLeft(title).dx - tester.getTopRight(find.byTooltip('Ngày trước')).dx, lessThan(24));
-    expect(tester.getTopLeft(find.byTooltip('Ngày sau')).dx - tester.getTopRight(title).dx, lessThan(48));
+    // Thanh trên chỉ có quay lại và ngày (chủ dự án chọn 08/12/2026): không ‹ › hay ».
+    expect(find.byTooltip('Ngày trước'), findsNothing);
+    expect(find.byTooltip('Ngày sau'), findsNothing);
     expect(find.byTooltip('Về hôm nay'), findsNothing);
-    await tester.tap(find.byTooltip('Ngày trước'));
+    // Chạm ngày mở lịch, gõ ngày hôm qua.
+    await tester.tap(find.text('Nhật ký, ${_today.day}/${_today.month}'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Về hôm nay'), findsOneWidget);
+    expect(find.text('Chọn ngày'), findsOneWidget);
+    await tester.tap(find.byTooltip('Gõ ngày'));
+    await tester.pumpAndSettle();
+    final field = find.byType(TextField);
+    await tester.enterText(field, MaterialLocalizations.of(tester.element(field)).formatCompactDate(yesterday));
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Về hôm nay'), findsNothing);
     expect(find.text('Nhật ký, ${yesterday.day}/${yesterday.month}'), findsOneWidget);
     expect(find.text('Món hôm qua'), findsOneWidget);
     expect(find.descendant(of: find.byType(FloatingActionButton), matching: find.text('Sửa')), findsOneWidget);

@@ -79,14 +79,14 @@ flowchart LR
 
 ```
 ┌──────────────────────────────────┐
-│ ←   Nhật ký, 8/12 ▾   ›          │
+│ ←  Nhật ký, 8/12 ▾               │
 │ [Tất cả][Món][Bổ sung][Nước][Tập]│
 │ …như tab Nhật ký hiện nay…       │
 └──────────────────────────────────┘
                          [＋ Ghi]
 ```
 
-- Giống tab Nhật ký hiện nay (bộ lọc, xếp theo bữa hoặc giờ, vuốt xóa, nút nổi Ghi/Sửa), thêm nút quay lại; không thanh dưới. Đổi ngày ở đây thì quay lại Hôm nay cũng là ngày đó.
+- Giống tab Nhật ký hiện nay (bộ lọc, xếp theo bữa hoặc giờ, vuốt xóa, nút nổi Ghi/Sửa), thêm nút quay lại; không thanh dưới. Thanh trên chỉ có nút quay lại và ngày; chạm ngày mở lịch chọn ngày, không có ‹ › hay » (chủ dự án chọn 08/12/2026 cho bớt mũi tên; đổi từng ngày ở Hôm nay). Đổi ngày ở đây thì quay lại Hôm nay cũng là ngày đó.
 
 ## Trạng thái
 
