@@ -7,6 +7,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/listenable_memo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
@@ -35,9 +36,9 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
 
   FoodPortionViewModel get _vm => widget.viewModel;
 
-  /// Gộp một lần: màn mở bằng `Navigator.push`, bên gọi hủy ViewModel ngay khi màn bắt đầu đóng; màn còn dựng lại trong
-  /// lúc đóng (vd. bàn phím hạ) thì không đăng ký lại người nghe vào ViewModel đã hủy.
-  late final Listenable _changes = Listenable.merge([_vm, _vm.save]);
+  /// Gộp theo nguồn: màn mở bằng `Navigator.push`, bên gọi hủy ViewModel khi màn bắt đầu đóng; màn còn dựng lại trong
+  /// lúc đóng thì vẫn dùng bản gộp cũ, không đăng ký lại người nghe vào ViewModel đã hủy.
+  final _changes = ListenableMemo();
 
   @override
   void initState() {
@@ -86,7 +87,7 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
 
   @override
   Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: _changes, builder: (context, _) => _build(context));
+      ListenableBuilder(listenable: _changes([_vm, _vm.save]), builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

@@ -6,11 +6,13 @@ import 'package:app_core/app_core.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/listenable_memo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
 import '../../common/form_dialog.dart';
 import '../../core/activity_icon.dart';
+import '../../core/system_bar_padding.dart';
 import '../../labels.dart';
 import '../view_models/workout_log_view_model.dart';
 
@@ -37,6 +39,12 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   late final (String?, String, DateTime) _initial;
 
   WorkoutLogViewModel get _vm => widget.viewModel;
+
+  /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
+  final _changes = ListenableMemo();
+
+  /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
+  final _searchChanges = ListenableMemo();
 
   (String?, String, DateTime) get _current => (_code, _minutes.text, _vm.at);
 
@@ -118,7 +126,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_vm, _vm.save, _vm.delete]),
+    listenable: _changes([_vm, _vm.save, _vm.delete]),
     builder: (context, _) => FormDialog(
       title: _vm.isEditing
           ? AppLocalizations.of(context).workoutEditTitle
@@ -338,9 +346,10 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
 
   /// Thân màn tìm của ô tìm trên màn Thêm.
   Widget _searchResults(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_search, _vm]),
+    listenable: _searchChanges([_search, _vm]),
     builder: (context, _) => ListView(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      // Bàn phím ẩn thì chừa thanh điều hướng (Android 15+ vẽ app dưới thanh; rà soát 09/12/2026, mục 9.1).
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom).withSystemBottom(context),
       children: _resultTiles(context, _search.text, (code) {
         _search.closeView(null);
         _select(code);

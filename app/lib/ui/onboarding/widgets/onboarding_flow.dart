@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
+import '../../common/common_widgets.dart';
 import '../../common/pending_drive_delete_card.dart';
 import '../../common/restore_source_picker.dart';
 import '../../common/wipe_confirm_dialog.dart';
@@ -123,22 +124,14 @@ class _ConsentFlowState extends State<_ConsentFlow> {
   /// Không đồng ý: lần đầu thì về Chào mừng; nâng cấp thì hỏi rút đồng ý và xóa dữ liệu cũ.
   Future<void> _decline() async {
     final l10n = AppLocalizations.of(context);
-    final chosen = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        scrollable: true,
-        content: Text(l10n.onbDeclineBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.onbDeclineStay)),
-          TextButton(
-            style: _vm.upgrade ? TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error) : null,
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(_vm.upgrade ? l10n.onbWithdrawAndWipe : l10n.onbGoWelcome),
-          ),
-        ],
-      ),
+    final chosen = await showConfirmDialog(
+      context,
+      message: l10n.onbDeclineBody,
+      cancelLabel: l10n.onbDeclineStay,
+      confirmLabel: _vm.upgrade ? l10n.onbWithdrawAndWipe : l10n.onbGoWelcome,
+      destructive: _vm.upgrade,
     );
-    if (chosen != true || !mounted) return;
+    if (!chosen || !mounted) return;
     if (_vm.upgrade) {
       await _wipeOldData();
     } else {

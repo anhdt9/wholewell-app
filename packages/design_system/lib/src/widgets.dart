@@ -338,11 +338,14 @@ class _CenteredState extends StatelessWidget {
 
 /// Vòng quay khi tải: chỉ hiện sau [delay], tải nhanh thì không nháy (Material 3).
 class DelayedProgress extends StatefulWidget {
-  const DelayedProgress({super.key, this.semanticsLabel});
+  const DelayedProgress({super.key, this.semanticsLabel, this.delay = defaultDelay});
 
-  static const delay = Duration(milliseconds: 200);
+  static const defaultDelay = Duration(milliseconds: 200);
 
   final String? semanticsLabel;
+
+  /// Chờ bao lâu mới hiện vòng quay (mặc định [defaultDelay]).
+  final Duration delay;
 
   @override
   State<DelayedProgress> createState() => _DelayedProgressState();
@@ -355,7 +358,7 @@ class _DelayedProgressState extends State<DelayedProgress> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer(DelayedProgress.delay, () => setState(() => _visible = true));
+    _timer = Timer(widget.delay, () => setState(() => _visible = true));
   }
 
   @override

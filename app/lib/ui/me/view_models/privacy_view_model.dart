@@ -38,6 +38,9 @@ class PrivacyViewModel extends ChangeNotifier {
   /// chưa xóa được.
   late final Command1<bool, bool> wipeAll;
 
+  /// ViewModel và các lệnh của màn, gộp một lần cho `ListenableBuilder` (rà soát 09/12/2026, mục 9.1).
+  late final Listenable changes = Listenable.merge([this, exportData, wipeAll]);
+
   /// Thẻ chờ xóa Drive: `true` đăng nhập lại để xóa, `false` bỏ cờ. Kết quả `true` khi xong.
   late final Command1<PendingDeleteOutcome, bool> resolvePendingDriveDelete;
 

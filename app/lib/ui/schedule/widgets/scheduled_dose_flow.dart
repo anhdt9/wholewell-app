@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
+import '../../core/expired_box_dialog.dart';
 import '../../../routing/app_router.dart';
 import '../view_models/scheduled_dose_actions.dart';
 
@@ -48,7 +49,7 @@ Future<void> logScheduledDose(
       case null:
         return;
       case DoseNeedsExpiredChoice():
-        final choice = await _askExpired(context, l10n);
+        final choice = await askExpiredBox(context);
         if (choice == null || !context.mounted) return;
         expired = choice;
       case DoseLogged(:final feedback):
@@ -70,19 +71,6 @@ Future<void> logScheduledDose(
     }
   }
 }
-
-/// Chỉ còn hộp hết hạn: trừ vào hộp hết hạn hay chỉ ghi lần uống; null khi đóng hộp thoại (không ghi).
-Future<ExpiredBoxChoice?> _askExpired(BuildContext context, AppLocalizations l10n) => showDialog<ExpiredBoxChoice>(
-  context: context,
-  builder: (ctx) => AlertDialog(
-    title: Text(l10n.doseExpiredTitle),
-    content: Text(l10n.doseExpiredBody),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.skip), child: Text(l10n.doseExpiredSkip)),
-      TextButton(onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.deduct), child: Text(l10n.doseExpiredDeduct)),
-    ],
-  ),
-);
 
 /// Ghi cả khung giờ ("Đã uống cả N", "Ghi đã chọn (N)") cùng giờ [at] trong một giao dịch: hỏi hộp hết hạn một lần,
 /// một phản hồi chung, Hoàn tác gỡ cả nhóm (đặc tả audit-ux-2026-12, mục A). Một lịch thì như [logScheduledDose].
@@ -128,7 +116,7 @@ Future<void> logScheduledDoses(
       case null:
         return;
       case DoseNeedsExpiredChoice():
-        final choice = await _askExpired(context, l10n);
+        final choice = await askExpiredBox(context);
         if (choice == null || !context.mounted) return;
         expired = choice;
       case DoseLogged(:final feedback):

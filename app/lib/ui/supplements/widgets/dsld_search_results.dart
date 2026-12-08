@@ -19,10 +19,8 @@ class DsldSearchResults extends StatelessWidget {
   final VoidCallback onScanLabel;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([viewModel, viewModel.pick]),
-    builder: (context, _) => _build(context),
-  );
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: viewModel.changes, builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

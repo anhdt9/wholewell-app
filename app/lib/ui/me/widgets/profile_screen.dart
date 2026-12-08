@@ -1,6 +1,7 @@
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/listenable_memo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../body_metrics_fields.dart';
 import '../../common/common_widgets.dart';
@@ -40,6 +41,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _bodyKey = GlobalKey();
 
   ProfileViewModel get _vm => widget.viewModel;
+
+  /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
+  final _changes = ListenableMemo();
 
   @override
   void initState() {
@@ -132,10 +136,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   };
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_vm, _vm.save, _vm.wipeAll]),
-    builder: (context, _) => _build(context),
-  );
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: _changes([_vm, _vm.save, _vm.wipeAll]), builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

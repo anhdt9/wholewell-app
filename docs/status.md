@@ -15,10 +15,10 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 | | 4. Màn Hôm nay: số khung hình trên máy | PR 1, PR 2 xong (mục 153, 154); còn đo trên máy: `run_perf.py` cần kịch bản ghi nước, bấm "Đã uống" |
 | | 5. Test app dùng drift thật thay bản CSDL giả | Chưa làm: chuyển `testApp()` sang `DbOpener` đổi trạng thái phiên của khoảng 70 chỗ test, cần kế hoạch theo đợt |
 | | 6. Đặt tên test theo tính năng, `integration_test` trong `release.yml` | Chưa làm |
-| | 9. Chỉ build `arm64-v8a` | Chờ chủ dự án quyết; hiện trạng và hai hướng ghi ở [ADR 0014](adr/0014-phat-hanh.md) |
+| | 9. Chỉ build `arm64-v8a` | Chờ chủ dự án quyết có hỗ trợ máy 32 bit không; hiện trạng và hai hướng ghi ở [ADR 0014](adr/0014-phat-hanh.md). APK prod nay thật sự chỉ có `arm64-v8a` (mục 158) |
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
 | [Kiểm giao diện 03/12/2026](audit-ui-2026-12-03.md) | Giảm số lần chạm khi ghi món, ghi bổ sung | Đổi luồng, cần đặc tả và thiết kế |
-| [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6 hiệu năng (tìm món, tab Bổ sung, log lỗi), 7 giao diện (máy tính bảng, Predictive Back, phân tầng bề mặt), 8 trải nghiệm (ghi nhiều món một bữa, gợi ý theo bữa, tổng kết 7 ngày, onboarding) | Lỗi thật đã sửa (mục 156); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết |
+| [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6–8 (hiệu năng, giao diện, trải nghiệm); 9.1 sửa đơn vị đếm, khẩu phần của sản phẩm đã có hộp, lịch; 9.1 cân nặng lúc tập; 9.2 đo trên máy tầm trung; 9.3 và 10 (giao diện, trải nghiệm, máy tính bảng, Predictive Back, tổng quan 7 ngày, tiến độ OCR) | Lỗi thật đã sửa (mục 156, 158); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết (lý do từng mục ở mục 158) |
 
 [Rà soát logic 03/12/2026](audit-logic-quality-2026-12-03.md) mục 1–10: đã sửa hết (mục 94, 96, 97, 98). Kiểm toán 02/12/2026 A–E: đã sửa (mục 87), trừ dòng C2 ở trên.
 
@@ -887,6 +887,31 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Mục 3.1:** `AppBootstrap.dispose` đóng OCR và thư viện món như thư viện DSLD; thư viện mở xong sau khi đã hủy thì đóng luôn. App thật không gọi `dispose` (chỉ test), nên chỉ ảnh hưởng test.
     - **Không phải lỗi (giữ nguyên):** `messenger.mounted` (app chỉ có một `ScaffoldMessenger` ở gốc); `state.extra` mất khi khôi phục (app không bật khôi phục trạng thái); danh sách đường dẫn của màn chính (đủ, có test); `didUpdateWidget` (ViewModel của route không đổi); `delete.clearResult` (`execute` tự xóa kết quả cũ); khóa dòng ở Xác nhận thành phần (dòng không có ô nhập); màu "Hơn mục tiêu" (đúng thiết kế đã duyệt, đạt AA); Predictive Back, máy tính bảng, hiệu năng (mục 6), giao diện (mục 7) và trải nghiệm (mục 8) là việc mới, cần đặc tả trước.
 157. **Bỏ thẻ "Chưa có mục nào hôm nay"** (chủ dự án yêu cầu 09/12/2026: thẻ ít ý nghĩa; nhánh `fix/don-dep-0912`). Ngày chưa ghi gì không còn thẻ gợi ý, ghi bằng nút Ghi như mọi ngày. Xóa `EmptyTodayHintCard`, bốn chuỗi của thẻ, `TodayViewModel.hasWorkouts` và `hasProducts` (chỉ thẻ dùng). Lần ghi nước đầu tiên của ngày không còn dựng lại cả màn (trạng thái màn lấy từ nước chỉ còn "đọc xong", "đọc lỗi"). Thiết kế và đặc tả ghi đã bỏ: `design/ui-dong-bo.md` (wireframe, bảng trạng thái), `design/today-diary-merge.md`, `design/today-warnings-and-energy.md`, `specs/today-diary-merge.md`, `specs/today-screen-refactor.md`.
+158. **Sửa theo bản cập nhật rà soát Flutter best practices 09/12/2026** (mục 9 và 10 của [báo cáo](audit-flutter-best-practices-2026-12-08.md); nhánh `fix/don-dep-0912`; sửa lỗi và hạ tầng, không thêm màn hay chữ mới; test `app/test/audit_flutter_best_practices_2026_12_09_test.dart`, mỗi ca thất bại trên mã cũ).
+    - **Lưu lịch kèm đổi thời gian biểu (9.1):** bật thời gian biểu khác hoặc tạo "Thời gian biểu mới" cùng một giao dịch với việc thêm lịch (`ScheduleRepository.addSchedule` nhận `enableSet`, `newSetName`). Trước đây thêm lịch lỗi thì thời gian biểu đang chạy đã bị tắt.
+    - **Ô tìm buổi tập (9.1):** kết quả tìm chừa thanh điều hướng 3 nút khi bàn phím ẩn (`withSystemBottom`).
+    - **Vòng đời (9.1):** `DriveService` không báo người nghe sau khi đã hủy. Sửa món tắt ✕ và các nút trong lúc đang xóa (`busy` gồm cả `delete`). Màn Trạng thái dữ liệu dùng `DelayedProgress` của design_system (thêm tham số `delay`) thay bản tự viết.
+    - **`Listenable.merge` trong `build()` (9.1):** 11 chỗ dùng `ListenableMemo` (`ui/core/listenable_memo.dart`): chỉ gộp lại khi nguồn đổi, đúng cả khi State được dùng lại với ViewModel mới. `PrivacyViewModel`, `DsldSearchViewModel` có sẵn `changes`.
+    - **Hộp thoại viết tay (9.1):** hộp "chỉ còn hộp hết hạn" ở Lần uống hôm nay và Ghi bổ sung dùng chung `askExpiredBox` (cuộn được khi chữ lớn). Hỏi bỏ thay đổi và từ chối đồng ý dùng `showConfirmDialog`.
+    - **Tìm món (9.2):** calo của món thư viện chỉ tính cho các dòng còn lại sau `LIMIT`; trước đây tính cho mọi dòng khớp rồi mới cắt. Kết quả như câu cũ (test so trên thư viện thật).
+    - **Nhật ký lỗi (9.2):** ghi thêm không ép `flush` xuống đĩa trên luồng giao diện.
+    - **Thẻ Lần uống tới (9.2):** bộ hẹn giờ chỉ đặt lại khi mốc kế tiếp đổi. Khi app trở lại thì đặt lại theo giờ thật, vì lúc máy ngủ bộ hẹn giờ chạy trễ.
+    - **APK (9.2):** plugin Flutter tự đặt lại `abiFilters` đủ ba ABI, nên dòng chỉ giữ `arm64-v8a` không có tác dụng. APK prod mang thêm thư viện ML Kit của `armeabi-v7a`, `x86_64` mà thiếu `libflutter.so`, nên máy 32 bit cài được rồi lỗi ngay khi mở. `build.gradle.kts` lấy ABI theo `--target-platform`: APK prod giảm từ 102,4 MB còn 74,4 MB, chỉ còn `arm64-v8a`; bản dev trên máy ảo x86_64 vẫn đủ thư viện. Không bật `isShrinkResources`: tài nguyên Android chỉ 0,2 MB, phần lớn APK là thư viện gốc và hai CSDL.
+    - **Không sửa, lý do:**
+        - Giới hạn 8 giây khi ghi nền: `BroadcastReceiver.goAsync` chỉ cho khoảng 10 giây (ADR 0016).
+        - Đổi `Navigator.push` sang go_router và thống nhất cách kiểm biểu mẫu: đổi lớn, cần kế hoạch.
+        - `_pushPending`: đúng thiết kế.
+        - Memo getter ở tab Bổ sung, Hôm nay: tính rẻ.
+        - `watchRecentActivities`: cố ý tải trước.
+        - `MobileScannerController` tạo mỗi lần quét: đúng vòng đời camera.
+        - Tách `AddFoodScreen`: cần đo trên máy trước.
+        - FTS cho món tự tạo: bảng nhỏ.
+        - Lint baseline thay `checkReleaseBuilds = false`: lỗi nằm trong công cụ lint khi đọc plugin image_picker.
+    - **Cần chủ dự án quyết hoặc đặc tả:**
+        - Sửa đơn vị đếm, khẩu phần của sản phẩm đã có hộp, lịch. Gợi ý: khóa đơn vị đếm khi đã có hộp; đổi khẩu phần thì quy đổi lịch để giữ số viên, kèm cảnh báo.
+        - Lưu cân nặng lúc tập: đổi cách tính calo của các ngày đã qua.
+        - Mục 9.3 và 10.
+        - Đo trên máy tầm trung (`run_perf.py`).
 
 ## Để sau MVP (giai đoạn 2)
 

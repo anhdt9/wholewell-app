@@ -4,6 +4,7 @@ library;
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/listenable_memo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
@@ -40,6 +41,9 @@ class _WaterFormState extends State<_WaterForm> {
   late final (double?, String, DateTime) _initial;
 
   WaterLogViewModel get _vm => widget.viewModel;
+
+  /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
+  final _changes = ListenableMemo();
 
   (double?, String, DateTime) get _current => (_presetMl, _customCtl.text, _at);
 
@@ -120,7 +124,7 @@ class _WaterFormState extends State<_WaterForm> {
 
   @override
   Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: Listenable.merge([_vm.save, _vm.delete]), builder: (context, _) => _build(context));
+      ListenableBuilder(listenable: _changes([_vm.save, _vm.delete]), builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

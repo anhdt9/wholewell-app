@@ -5,6 +5,7 @@ import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/listenable_memo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
@@ -32,9 +33,9 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
 
   EditFoodViewModel get _vm => widget.viewModel;
 
-  /// Gộp một lần: màn mở bằng `Navigator.push`, bên gọi hủy ViewModel ngay khi màn bắt đầu đóng; màn còn dựng lại trong
-  /// lúc đóng (vd. bàn phím hạ) thì không đăng ký lại người nghe vào ViewModel đã hủy.
-  late final Listenable _changes = Listenable.merge([_vm, _vm.save]);
+  /// Gộp theo nguồn: màn mở bằng `Navigator.push`, bên gọi hủy ViewModel khi màn bắt đầu đóng; màn còn dựng lại trong
+  /// lúc đóng thì vẫn dùng bản gộp cũ, không đăng ký lại người nghe vào ViewModel đã hủy.
+  final _changes = ListenableMemo();
 
   @override
   void initState() {
@@ -120,7 +121,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
 
   @override
   Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: _changes, builder: (context, _) => _build(context));
+      ListenableBuilder(listenable: _changes([_vm, _vm.save, _vm.delete]), builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -133,7 +134,8 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
     return FormDialog(
       title: l10n.editFoodTitle,
       onConfirm: _save,
-      busy: vm.save.running,
+      // Đang xóa cũng là đang xử lý: ✕ tắt, không đóng màn giữa chừng (rà soát 09/12/2026, mục 9.1).
+      busy: vm.save.running || vm.delete.running,
       hasChanges: _hasChanges,
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),

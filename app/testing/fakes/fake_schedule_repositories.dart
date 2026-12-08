@@ -210,15 +210,32 @@ class FakeScheduleRepository implements ScheduleRepository {
     bool anytime = false,
     bool remind = true,
     int? setId,
-  }) async => _write(
-    'add:$productId:$timeOfDay:$servings:$validFrom'
-    '${validTo == null ? '' : ':to$validTo'}'
-    '${weekdays == allWeekdays ? '' : ':w$weekdays'}'
-    '${anytime ? ':any' : ''}'
-    '${remind ? '' : ':quiet'}'
-    '${setId == null || setId == defaultScheduleSetId ? '' : ':set$setId'}',
-    null,
-  );
+    bool enableSet = false,
+    String? newSetName,
+    String? today,
+  }) async {
+    // Như kho thật: bật hay tạo thời gian biểu cùng lần ghi với lịch; bước đầu lỗi thì không ghi gì.
+    var set = setId;
+    if (newSetName != null) {
+      switch (await createSet(newSetName, today: today!)) {
+        case Ok<int>(:final value):
+          set = value;
+        case Err<int>(:final error):
+          return Result.error(error);
+      }
+    } else if (enableSet && setId != null) {
+      if (await setSetEnabled(setId, true, today: today!) case Err<void>(:final error)) return Result.error(error);
+    }
+    return _write(
+      'add:$productId:$timeOfDay:$servings:$validFrom'
+      '${validTo == null ? '' : ':to$validTo'}'
+      '${weekdays == allWeekdays ? '' : ':w$weekdays'}'
+      '${anytime ? ':any' : ''}'
+      '${remind ? '' : ':quiet'}'
+      '${set == null || set == defaultScheduleSetId ? '' : ':set$set'}',
+      null,
+    );
+  }
 
   @override
   Future<Result<int>> addOneTime(int productId, int timeOfDay, double servings, {required String day}) async =>

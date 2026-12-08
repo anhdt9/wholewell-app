@@ -12,6 +12,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/listenable_memo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/amount_field.dart';
@@ -20,6 +21,7 @@ import '../../common/delete_undo.dart';
 import '../../common/food_feedback_sheet.dart';
 import '../../common/form_dialog.dart';
 import '../../core/date_time_format.dart';
+import '../../core/expired_box_dialog.dart';
 import '../../core/nutrient_units.dart';
 import '../../core/push_once.dart';
 import '../../labels.dart';
@@ -53,6 +55,9 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
   bool _linesError = false;
 
   SupplementDoseViewModel get _vm => widget.viewModel;
+
+  /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
+  final _changes = ListenableMemo();
 
   String _snapshot() => [
     _vm.minutes,
@@ -140,7 +145,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
         return;
     }
     if (outcome is DoseNeedsExpiredChoice) {
-      final choice = await _askExpired();
+      final choice = await askExpiredBox(context);
       if (choice != null && mounted) await _save(expired: choice);
       return;
     }
@@ -206,23 +211,6 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     );
   }
 
-  /// Chỉ còn hộp hết hạn: trừ vào hộp hết hạn hay chỉ ghi lần uống; null khi đóng hộp thoại (không ghi).
-  Future<ExpiredBoxChoice?> _askExpired() {
-    final l10n = AppLocalizations.of(context);
-    return showDialog<ExpiredBoxChoice>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        scrollable: true,
-        title: Text(l10n.doseExpiredTitle),
-        content: Text(l10n.doseExpiredBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.skip), child: Text(l10n.doseExpiredSkip)),
-          TextButton(onPressed: () => Navigator.pop(ctx, ExpiredBoxChoice.deduct), child: Text(l10n.doseExpiredDeduct)),
-        ],
-      ),
-    );
-  }
-
   /// Ghi nhanh 1 khẩu phần [productId] từ bước chọn sản phẩm (đặc tả supplement-quick-log). Thông báo nhỏ có một nút
   /// Hoàn tác; bảng cảnh báo (khi vượt) có thêm "Sửa".
   Future<void> _quickLog(int productId, {ExpiredBoxChoice expired = ExpiredBoxChoice.ask}) async {
@@ -243,7 +231,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
         return;
     }
     if (outcome is DoseNeedsExpiredChoice) {
-      final choice = await _askExpired();
+      final choice = await askExpiredBox(context);
       if (choice != null && mounted) await _quickLog(productId, expired: choice);
       return;
     }
@@ -294,7 +282,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_vm, _vm.save, _vm.delete, _vm.quickLog]),
+    listenable: _changes([_vm, _vm.save, _vm.delete, _vm.quickLog]),
     builder: (context, _) => _vm.choosing ? _buildChooser(context) : _buildForm(context),
   );
 

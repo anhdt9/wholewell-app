@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/listenable_memo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../view_models/notification_settings_view_model.dart';
@@ -31,6 +32,9 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   late final AppLifecycleListener _lifecycle;
 
   NotificationSettingsViewModel get _vm => widget.viewModel;
+
+  /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
+  final _changes = ListenableMemo();
 
   @override
   void initState() {
@@ -90,7 +94,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_vm, _vm.enable, _vm.disable, _vm.setShowDetails, _vm.setLowStock]),
+    listenable: _changes([_vm, _vm.enable, _vm.disable, _vm.setShowDetails, _vm.setLowStock]),
     builder: (context, _) => _build(context),
   );
 
