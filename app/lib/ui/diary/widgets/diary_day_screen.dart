@@ -47,43 +47,61 @@ class _DiaryDayScreenState extends State<DiaryDayScreen> {
         final day = vm.day;
         final isToday = vm.viewingToday;
         final cs = Theme.of(context).colorScheme;
-        final titleStyle = tabularNumberStyle(Theme.of(context).textTheme.titleLarge?.copyWith(color: cs.onSurface));
+        // Cùng cỡ chữ với thanh ngày ở Hôm nay.
+        final titleStyle = tabularNumberStyle(
+          Theme.of(context).textTheme.titleMedium?.copyWith(color: cs.onSurface, fontWeight: FontWeight.w500),
+        );
         return Scaffold(
           appBar: AppBar(
             titleSpacing: 0,
-            title: TextButton(
-              onPressed: () => unawaited(_pickDay()),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm, end: AppSpacing.xs),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      l10n.diaryDayTitle(day.day, day.month),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: titleStyle,
+            // ‹ ngày › liền nhau như thanh ngày ở Hôm nay (chủ dự án góp ý 08/12/2026: ‹ › nằm xa ngày ở lề phải).
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: l10n.homePrevDay,
+                  icon: const Icon(Symbols.chevron_left),
+                  onPressed: day.isAfter(DateTime(2020, 1, 2))
+                      ? () => vm.setDay(day.subtract(const Duration(days: 1)))
+                      : null,
+                ),
+                Flexible(
+                  child: TextButton(
+                    onPressed: () => unawaited(_pickDay()),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm, end: AppSpacing.xs),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            l10n.diaryDayTitle(day.day, day.month),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: titleStyle,
+                          ),
+                        ),
+                        Icon(Symbols.arrow_drop_down, color: titleStyle.color),
+                      ],
                     ),
                   ),
-                  Icon(Symbols.arrow_drop_down, color: titleStyle.color),
-                ],
-              ),
+                ),
+                IconButton(
+                  tooltip: l10n.homeNextDay,
+                  icon: const Icon(Symbols.chevron_right),
+                  onPressed: isToday ? null : () => vm.setDay(day.add(const Duration(days: 1))),
+                ),
+              ],
             ),
             actions: [
-              IconButton(
-                tooltip: l10n.homePrevDay,
-                icon: const Icon(Symbols.chevron_left),
-                onPressed: day.isAfter(DateTime(2020, 1, 2))
-                    ? () => vm.setDay(day.subtract(const Duration(days: 1)))
-                    : null,
-              ),
-              IconButton(
-                tooltip: l10n.homeNextDay,
-                icon: const Icon(Symbols.chevron_right),
-                onPressed: isToday ? null : () => vm.setDay(day.add(const Duration(days: 1))),
-              ),
+              // Xem ngày khác: » về hôm nay, như ở Hôm nay.
+              if (!isToday)
+                IconButton.filledTonal(
+                  tooltip: l10n.homeBackToToday,
+                  icon: const Icon(Symbols.keyboard_double_arrow_right),
+                  onPressed: vm.resetToToday,
+                ),
               const SizedBox(width: AppSpacing.xs),
             ],
           ),
