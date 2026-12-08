@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Directory, File;
 
+import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter/foundation.dart';
@@ -287,7 +288,8 @@ class AppBootstrap implements SessionLifecycle {
   Future<void> _waitForBackgroundLog() async {
     try {
       await notifications.waitForBackgroundLog().timeout(const Duration(seconds: 10));
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'bootstrap');
       // Không hỏi được hoặc quá lâu: vẫn mở app.
     }
   }
@@ -365,7 +367,8 @@ class AppBootstrap implements SessionLifecycle {
       final opening = _foodOpen = PerfProbe.step('food_library', () async {
         try {
           foodLibraryService.attach(await openFood());
-        } on Object {
+        } on Object catch (e, st) {
+          ErrorReporter.report(e, st, source: 'bootstrap');
           // Sai mã băm (`FoodLibraryIntegrityException`) hay lỗi mở khác: chỉ còn nhập theo nhãn.
           foodLibraryService.attach(null, broken: true);
         }

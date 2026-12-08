@@ -108,7 +108,8 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     final ProductDetail detail;
     try {
       detail = await j.productDetail(schedule.productId);
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'supplement_dose_repository');
       return const Result.ok(null);
     }
     return Result.ok(
@@ -140,7 +141,8 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       final pid = it.schedule.productId;
       try {
         details[pid] ??= await j.productDetail(pid);
-      } on Object {
+      } on Object catch (e, st) {
+        ErrorReporter.report(e, st, source: 'supplement_dose_repository');
         return const Result.ok(null);
       }
     }

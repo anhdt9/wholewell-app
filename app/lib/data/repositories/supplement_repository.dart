@@ -30,7 +30,8 @@ Future<SupplementCatalog> loadSupplementCatalog(JournalRepository journal, bool 
 Future<ProductDetail?> loadProductDetail(JournalRepository journal, int id) async {
   try {
     return await journal.productDetail(id);
-  } on Object {
+  } on Object catch (e, st) {
+    ErrorReporter.report(e, st, source: 'supplement_repository');
     return null;
   }
 }

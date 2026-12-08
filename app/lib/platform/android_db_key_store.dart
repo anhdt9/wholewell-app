@@ -1,3 +1,4 @@
+import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:platform_bridge/platform_bridge.dart';
@@ -25,7 +26,8 @@ class AndroidDbKeyStore implements SecureKeyStore {
         PbKeyStatus.lost => const KeyLost(),
         _ => const KeyUnavailable(),
       };
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'android_db_key_store');
       return const KeyUnavailable();
     }
   }
@@ -55,7 +57,8 @@ class AndroidDbKeyStore implements SecureKeyStore {
   Future<bool> isDeviceUnlocked() async {
     try {
       return await SecureKeyApi().isDeviceUnlocked();
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'android_db_key_store');
       return false;
     }
   }

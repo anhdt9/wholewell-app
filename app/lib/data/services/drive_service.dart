@@ -6,6 +6,7 @@ library;
 
 import 'dart:io' show SocketException;
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/models/pending_delete_outcome.dart';
@@ -93,7 +94,8 @@ class DriveService extends ChangeNotifier {
     } on SocketException {
       _needsReauth = false;
       return false;
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'drive_service');
       // Lỗi mạng/tạm thời khác: giữ cờ chờ để thử lại; không khẳng định hết phiên nếu chỉ lỗi I/O.
       _needsReauth = false;
       return false;
@@ -118,7 +120,8 @@ class DriveService extends ChangeNotifier {
       await _backups.deleteAll();
       try {
         await _auth.disconnect();
-      } on Object {
+      } on Object catch (e, st) {
+        ErrorReporter.report(e, st, source: 'drive_service');
         // Đã xóa dữ liệu Drive mà thu hồi token lỗi tạm: bỏ qua.
       }
       await _pending.clearPendingDelete();
@@ -128,7 +131,8 @@ class DriveService extends ChangeNotifier {
       _needsReauth = false;
       notifyListeners();
       return true;
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'drive_service');
       // Ghi kèm tài khoản đích để lần thử lại chỉ xóa trên đúng tài khoản này.
       await _pending.markPendingDelete(accountId: acc?.id);
       _pendingDelete = true;
@@ -151,7 +155,8 @@ class DriveService extends ChangeNotifier {
   Future<GoogleAuthOutcome> switchAccount() async {
     try {
       await _auth.signOut();
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'drive_service');
       // Vẫn thử đăng nhập lại.
     }
     _account = null;
@@ -172,7 +177,8 @@ class DriveService extends ChangeNotifier {
   Future<void> disconnect() async {
     try {
       await _auth.disconnect();
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'drive_service');
       // Bỏ qua khi đang offline.
     }
     _account = null;
@@ -248,7 +254,8 @@ class DriveService extends ChangeNotifier {
       _needsReauth = false;
       notifyListeners();
       return PendingDeleteOutcome.deleted;
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'drive_service');
       notifyListeners();
       return PendingDeleteOutcome.failed;
     }
@@ -257,7 +264,8 @@ class DriveService extends ChangeNotifier {
   Future<void> _signOutQuietly() async {
     try {
       await _auth.signOut();
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'drive_service');
       // Bỏ qua: không xóa gì trên tài khoản này.
     }
     _account = null;

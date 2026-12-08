@@ -56,7 +56,8 @@ class LogReminderDosesUseCase {
   Future<ReminderLogOutcome> log(ReminderLogRequest request) async {
     try {
       return await _log(request);
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'log_reminder_doses_use_case');
       return reminderLogFailed;
     }
   }
@@ -90,7 +91,8 @@ class LogReminderDosesUseCase {
     if (newUlFlags) {
       try {
         await _notifications.showUlAlertNotice(doseLogged: true);
-      } on Object {
+      } on Object catch (e, st) {
+        ErrorReporter.report(e, st, source: 'log_reminder_doses_use_case');
         // Cảnh báo vẫn hiện ở màn Hôm nay khi mở app; việc ghi vẫn được báo bằng Toast.
       }
     }
@@ -98,7 +100,8 @@ class LogReminderDosesUseCase {
       final today = dayKey(_now());
       final data = await _schedules.readDay(today);
       await _notifications.markHandled(today, ReminderSyncUseCase.handledIds(data.occurrences));
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'log_reminder_doses_use_case');
       // Chuông còn lại của hôm nay có thể nhắc lại lần đã ghi; bấm vào thì không ghi thêm.
     }
   }

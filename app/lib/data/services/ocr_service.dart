@@ -5,6 +5,8 @@ library;
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
@@ -74,13 +76,14 @@ class MlKitOcrService implements OcrService {
     final Directory dir;
     try {
       dir = await (await _labelDir()).create(recursive: true);
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'ocr_service');
       return paths;
     }
     final out = <String>[];
     for (final p in paths) {
       final src = File(p.startsWith('file://') ? Uri.parse(p).toFilePath() : p);
-      final dest = '${dir.path}/${DateTime.now().microsecondsSinceEpoch}_${_seq++}.jpg';
+      final dest = '${dir.path}/${clock.now().microsecondsSinceEpoch}_${_seq++}.jpg';
       try {
         await src.rename(dest);
         out.add(dest);
@@ -89,7 +92,8 @@ class MlKitOcrService implements OcrService {
           await src.copy(dest);
           await src.delete();
           out.add(dest);
-        } on Object {
+        } on Object catch (e, st) {
+          ErrorReporter.report(e, st, source: 'ocr_service');
           out.add(p);
         }
       }
@@ -122,7 +126,8 @@ class MlKitOcrService implements OcrService {
       if (_scannerClosedByUser(e)) return const OcrImagePickResult();
       // Fallback sang ImagePicker nếu máy không mở được DocumentScanner.
       return _pick(ImageSource.camera);
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'ocr_service');
       return _pick(ImageSource.camera);
     }
   }
@@ -195,7 +200,8 @@ class MlKitOcrService implements OcrService {
         merged.add(row.map((l) => l.text.trim()).join(' '));
       }
       return OcrLabelResult(lines: merged);
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'ocr_service');
       return const OcrLabelResult(errorMessage: 'Không đọc được chữ rõ trên ảnh. Hãy chụp lại hoặc nhập tay.');
     }
   }
@@ -222,7 +228,8 @@ class MlKitOcrService implements OcrService {
   Future<void> openAppSettings() async {
     try {
       await SystemSettingsApi().openAppSettings();
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'ocr_service');
       // Nền tảng khác Android không cần mở cài đặt hệ thống qua kênh này.
     }
   }
@@ -233,7 +240,8 @@ class MlKitOcrService implements OcrService {
       final lost = await _picker.retrieveLostData();
       final files = lost.files ?? const <XFile>[];
       return files.isEmpty ? const [] : await _adopt([for (final f in files) f.path]);
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'ocr_service');
       return const [];
     }
   }
@@ -243,7 +251,8 @@ class MlKitOcrService implements OcrService {
     final Directory dir;
     try {
       dir = await _labelDir();
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'ocr_service');
       return;
     }
     for (final p in paths) {
@@ -264,7 +273,8 @@ class MlKitOcrService implements OcrService {
     try {
       final dir = await _labelDir();
       if (dir.existsSync()) await dir.delete(recursive: true);
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'ocr_service');
       // Lần mở app sau dọn tiếp.
     }
   }

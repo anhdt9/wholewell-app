@@ -6,6 +6,7 @@ library;
 
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:food_library/food_library.dart';
 
@@ -46,7 +47,8 @@ class FoodLibraryService extends ChangeNotifier {
     if (f != null) {
       try {
         await f;
-      } on Object {
+      } on Object catch (e, st) {
+        ErrorReporter.report(e, st, source: 'food_library_service');
         // Lỗi mở thư viện đã được ghi vào [broken].
       }
     }

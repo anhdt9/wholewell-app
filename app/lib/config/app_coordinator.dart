@@ -9,6 +9,7 @@ library;
 
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -318,7 +319,8 @@ class AppCoordinator {
           );
         }
       } while (_logAgain && !_disposed);
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'app_coordinator');
       // Kênh lỗi: phần Android tự báo chưa ghi được khi quá hạn.
     } finally {
       _logging = false;
@@ -374,7 +376,8 @@ class AppCoordinator {
   Future<void> _refreshReminderData() async {
     try {
       await Future.wait([_today!.refresh(), _upcoming!.refresh(), _catalog!.refresh(), _settingsData!.refresh()]);
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'app_coordinator');
       // Đọc lỗi: giữ giá trị cũ, lần ghi sau sẽ đọc lại.
     }
     if (_disposed) return;

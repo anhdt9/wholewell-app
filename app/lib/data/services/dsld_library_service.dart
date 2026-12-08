@@ -4,6 +4,7 @@
 /// hỏng.
 library;
 
+import 'package:app_core/app_core.dart';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter/foundation.dart';
 
@@ -29,7 +30,8 @@ class DsldLibraryService extends ChangeNotifier {
     try {
       _library = await open();
       _broken = false;
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'dsld_library_service');
       // Sai mã băm (`DsldLibraryIntegrityException`) hay lỗi mở khác đều coi là hỏng.
       _library = null;
       _broken = true;

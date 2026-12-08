@@ -5,6 +5,8 @@ library;
 
 import '../../platform/messages.g.dart';
 
+import 'package:app_core/app_core.dart';
+
 abstract interface class LabelAiService {
   /// JSON gợi ý thành phần từ các dòng chữ OCR, hoặc null khi không có mô hình, không hỗ trợ hay lỗi.
   Future<String?> extractLabelJson(List<String> ocrLines);
@@ -20,7 +22,8 @@ class PigeonLabelAiService implements LabelAiService {
     if (ocrLines.isEmpty) return null;
     try {
       return await _api.extractLabelJson(ocrLines.join('\n'));
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'label_ai_service');
       return null;
     }
   }

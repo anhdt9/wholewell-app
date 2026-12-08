@@ -196,7 +196,8 @@ class ScanProductViewModel extends ChangeNotifier {
         _status = ScanStatus.notInLibrary;
       });
       return const BarcodeNotFound();
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'scan_product_view_model');
       return _lookupFailed();
     } finally {
       _set(() => _busy = false);
@@ -262,7 +263,8 @@ class ScanProductViewModel extends ChangeNotifier {
         _status = ScanStatus.imagesAdded;
       });
       return null;
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'scan_product_view_model');
       _set(() => _status = ScanStatus.pickFailed);
       return null;
     } finally {
@@ -307,7 +309,8 @@ class ScanProductViewModel extends ChangeNotifier {
       final aiJson = await _labelAi.extractLabelJson(ocr.lines);
       final ai = aiJson == null ? null : SupplementLabelParser.parseAiJson(aiJson, ocr.lines);
       return ai == null ? parsed : SupplementLabelParser.crossCheckAi(ai, parsed, ocr.lines);
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'scan_product_view_model');
       _set(() => _status = ScanStatus.readFailed);
       return null;
     } finally {

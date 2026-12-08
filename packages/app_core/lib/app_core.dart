@@ -5,4 +5,5 @@ library;
 
 export 'src/app_exception.dart';
 export 'src/command.dart';
+export 'src/error_reporter.dart';
 export 'src/result.dart';

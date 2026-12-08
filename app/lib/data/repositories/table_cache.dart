@@ -184,6 +184,8 @@ class _Entry<K, V> {
       for (final w in waiters) {
         w.completeError(e, st);
       }
+      // Lỗi lập trình: ném lại để bộ bắt lỗi toàn cục ghi log (`PlatformDispatcher.onError`, rà soát Flutter 08/12/2026,
+      // mục 1); app chạy tiếp, lời gọi đang chờ đã nhận lỗi ở trên.
       if (e is Error) rethrow;
       if (disposed) return;
       error = e;

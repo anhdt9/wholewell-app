@@ -178,7 +178,14 @@ class TodayViewModel extends ChangeNotifier {
   /// Đếm ngày có nhật ký tới khi đủ mốc nhắc (đủ rồi thì thôi đọc).
   Future<void> _loadJournalDays() async {
     if (_journalDays >= backupRemindMinDays) return;
-    final n = await _journalDay.entryDayCount(atMost: backupRemindMinDays);
+    final int n;
+    try {
+      n = await _journalDay.entryDayCount(atMost: backupRemindMinDays);
+    } on Object catch (e, st) {
+      // Chạy `unawaited`: không bắt thì thành lỗi không ai xử lý. Đọc hỏng thì giữ số cũ, lần đổi sau đọc lại.
+      ErrorReporter.report(e, st, source: 'today.journalDays');
+      return;
+    }
     if (_disposed || n == _journalDays) return;
     _journalDays = n;
     notifyListeners();

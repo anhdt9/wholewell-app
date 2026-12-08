@@ -10,6 +10,7 @@ import 'config/bootstrap.dart';
 import 'config/dependencies.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/repositories/table_cache.dart';
+import 'data/services/error_log.dart';
 import 'domain/models/app_theme_mode.dart';
 import 'platform/perf_probe.dart';
 import 'routing/app_router.dart';
@@ -18,6 +19,8 @@ import 'ui/design_system/tokens.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   PerfProbe.start();
+  // Lỗi Dart ghi vào tệp log trên máy, app chạy tiếp (rà soát Flutter 08/12/2026, mục 1).
+  await installAppErrorLog();
   final app = await bootstrap();
   PerfProbe.mark('run_app');
   runApp(WholeWellApp(app: app));
@@ -29,6 +32,7 @@ Future<void> main() async {
 Future<void> reminderLogMain() async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
+  await installAppErrorLog();
   await runBackgroundReminderLog();
 }
 
