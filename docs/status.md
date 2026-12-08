@@ -12,7 +12,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 |---|---|---|
 | [Rà soát Flutter 08/12/2026](audit-flutter-review-2026-12-08.md) | 1. Xuất nhật ký lỗi cho người dùng (Tôi → Quyền riêng tư) | Phần ghi log đã làm (mục 152); nút xuất là màn mới, cần đặc tả và thiết kế |
 | | 3. Lọc DSLD chỉ giữ phần app dùng | Đổi dữ liệu, chờ chủ dự án duyệt; phần RAM đã làm (mục 152); gz thư viện món không cần (APK đã nén còn 3,8 MB) |
-| | 4. Màn Hôm nay dựng lại toàn bộ, logic giờ uống trong widget | Cần đặc tả trước khi code |
+| | 4. Màn Hôm nay dựng lại toàn bộ, logic giờ uống trong widget | [Đặc tả nháp](specs/today-screen-refactor.md), chờ duyệt |
 | | 5. Test app dùng drift thật thay bản CSDL giả | Chưa làm: chuyển `testApp()` sang `DbOpener` đổi trạng thái phiên của khoảng 70 chỗ test, cần kế hoạch theo đợt |
 | | 6. Đặt tên test theo tính năng, `integration_test` trong `release.yml` | Chưa làm |
 | | 9. Chỉ build `arm64-v8a` | Chờ chủ dự án quyết; hiện trạng và hai hướng ghi ở [ADR 0014](adr/0014-phat-hanh.md) |
