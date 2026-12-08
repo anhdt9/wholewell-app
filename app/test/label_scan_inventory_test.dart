@@ -381,7 +381,7 @@ void main() {
       // Đóng bảng cảnh báo -> sang Nhật ký phải hiện đúng tên sản phẩm "Magie Cao" (không bị "Bổ sung").
       await tester.tap(find.text('Đã hiểu'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Nhật ký'));
+      await openDiaryDay(tester);
       await tester.pumpAndSettle();
       expect(find.text('Magie Cao'), findsOneWidget);
     });
@@ -419,7 +419,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Nhật ký'));
+      await openDiaryDay(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Viên cũ'));
       await tester.pumpAndSettle();

@@ -47,6 +47,27 @@ Finder _section(String header) => find.ancestor(of: find.text(header), matching:
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
+  testWidgets('PR 2: thanh dưới còn 3 tab Hôm nay, Bổ sung, Tôi; không còn tab Nhật ký', (tester) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    final bar = find.byType(NavigationBar);
+    expect(find.descendant(of: bar, matching: find.byType(NavigationDestination)), findsNWidgets(3));
+    for (final label in ['Hôm nay', 'Bổ sung', 'Tôi']) {
+      expect(find.descendant(of: bar, matching: find.text(label)), findsOneWidget);
+    }
+    expect(find.descendant(of: bar, matching: find.text('Nhật ký')), findsNothing);
+    // Bổ sung có nút nổi thêm sản phẩm, Tôi không có nút nổi.
+    await tester.tap(find.descendant(of: bar, matching: find.text('Bổ sung')));
+    await tester.pumpAndSettle();
+    expect(find.text('Thêm sản phẩm'), findsOneWidget);
+    await tester.tap(find.descendant(of: bar, matching: find.text('Tôi')));
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('ngày chưa ghi gì: không có mục Đã ghi', (tester) async {
     final state = await _state(pack);
     addTearDown(state.dispose);

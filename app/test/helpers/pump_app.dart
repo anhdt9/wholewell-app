@@ -5,11 +5,13 @@
 /// Khi đổi kiến trúc (provider, go_router, ViewModel) chỉ sửa tệp này.
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:food_library/food_library.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -605,5 +607,14 @@ Future<void> scrollToTodayEnergy(WidgetTester tester) async {
   await tester.scrollUntilVisible(header, 300, scrollable: find.byType(Scrollable).first);
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.ancestor(of: header, matching: find.byType(Card)).first);
+  await tester.pumpAndSettle();
+}
+
+/// Mở Nhật ký ngày (màn con `/diary`) từ màn chính, thay cho tab Nhật ký cũ (đặc tả today-diary-merge, PR 2). Người
+/// dùng mở bằng nút cuối mục "Đã ghi hôm nay"; hàm này đi thẳng để test không phụ thuộc vị trí cuộn.
+Future<void> openDiaryDay(WidgetTester tester) async {
+  final home = tester.element(find.byType(HomeScreen));
+  // Không chờ: route chỉ xong khi đóng màn.
+  unawaited(home.push<void>(AppRoutes.diary));
   await tester.pumpAndSettle();
 }

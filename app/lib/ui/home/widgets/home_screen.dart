@@ -11,7 +11,6 @@ import '../../common/log_sheet.dart';
 import '../../design_system/tokens.dart';
 import '../../diary/view_models/diary_view_model.dart';
 import '../../diary/widgets/diary_recent_section.dart';
-import '../../diary/widgets/diary_screen.dart';
 import '../../me/view_models/me_view_model.dart';
 import '../../me/widgets/me_screen.dart';
 import '../../supplements/view_models/supplements_view_model.dart';
@@ -23,7 +22,8 @@ import '../../core/push_once.dart';
 import '../../core/text_measure.dart';
 import '../../../routing/app_router.dart';
 
-/// Khung màn chính (route `/`): 4 tab, nút đổi ngày (Hôm nay, Nhật ký), nút Ghi.
+/// Khung màn chính (route `/`): 3 tab (Hôm nay, Bổ sung, Tôi; đặc tả today-diary-merge), thanh ngày và nút Ghi ở Hôm
+/// nay.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -38,7 +38,7 @@ class HomeScreen extends StatefulWidget {
   /// ViewModel của tab Tôi, do builder của route `/` tạo (PR 6.1).
   final MeViewModel meViewModel;
 
-  /// ViewModel của tab Nhật ký, do builder của route `/` tạo (PR 6.4).
+  /// ViewModel của mục "Đã ghi hôm nay" ở Hôm nay (Nhật ký không còn là tab; Nhật ký ngày là màn con).
   final DiaryViewModel diaryViewModel;
 
   /// Tab Bổ sung; chỉ nghe khi tab mở.
@@ -64,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _fab = FabExtension();
 
   /// Thanh cuộn của từng tab: chạm lại tab đang mở thì cuộn lên đầu.
-  final _scrolls = List.generate(4, (_) => ScrollController());
+  final _scrolls = List.generate(3, (_) => ScrollController());
 
   @override
   void initState() {
@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onSupplementsRequest() {
-    if (mounted) _selectTab(2);
+    if (mounted) _selectTab(1);
   }
 
   @override
@@ -118,11 +118,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ..ensureVisualUpdate();
   }
 
-  /// Mọi lần đổi tab đi qua đây. Sang hoặc rời Bổ sung, Tôi (2, 3) thì ngày đang xem về hôm nay, để màn mở từ hai tab
-  /// này không ghi vào ngày cũ; giữa Hôm nay và Nhật ký thì giữ ngày (đặc tả tab-return-today).
+  /// Mọi lần đổi tab đi qua đây. Rời Hôm nay sang Bổ sung, Tôi (1, 2) thì ngày đang xem về hôm nay, để màn mở từ hai tab
+  /// này không ghi vào ngày cũ (đặc tả tab-return-today).
   void _selectTab(int i) {
     if (i == _tab) return;
-    if (i >= 2 || _tab >= 2) widget.todayViewModel.resetToToday();
+    widget.todayViewModel.resetToToday();
     _fab.value = true;
     setState(() => _tab = i);
   }
@@ -170,8 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onOpenAll: () => context.pushOnce<void>(AppRoutes.diary),
       ),
     ),
-    1 => DiaryScreen(viewModel: widget.diaryViewModel),
-    2 => SupplementsScreen(viewModel: widget.supplementsViewModel),
+    1 => SupplementsScreen(viewModel: widget.supplementsViewModel),
     _ => MeScreen(viewModel: widget.meViewModel),
   };
 
@@ -195,16 +194,16 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: _tab < 2
+        child: _tab == 0
             ? ListenableBuilder(listenable: today, builder: (context, _) => _dateBar(context, today))
-            : AppBar(key: ValueKey(_tab), title: Text(_tab == 2 ? l10n.homeTabSupplements : l10n.homeTabMe)),
+            : AppBar(key: ValueKey(_tab), title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe)),
       ),
       body: NotificationListener<ScrollNotification>(
         onNotification: _fab.handle,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            for (var i = 0; i < 4; i++)
+            for (var i = 0; i < 3; i++)
               if (_visited.contains(i))
                 Offstage(
                   key: ValueKey(i),
@@ -217,7 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      floatingActionButton: _tab < 2
+      floatingActionButton: _tab == 0
           ? ListenableBuilder(
               listenable: today,
               builder: (context, _) {
@@ -232,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               },
             )
-          : _tab == 2
+          : _tab == 1
           ? SupplementsAddProductFab(viewModel: widget.supplementsViewModel, extension: _fab)
           : null,
       bottomNavigationBar: NavigationBar(
@@ -240,7 +239,6 @@ class _HomeScreenState extends State<HomeScreen> {
         onDestinationSelected: _onDestination,
         destinations: [
           _destination(Symbols.today, l10n.homeTabToday),
-          _destination(Symbols.restaurant, l10n.homeTabDiary),
           _destination(Symbols.pill, l10n.homeTabSupplements),
           _destination(Symbols.person, l10n.homeTabMe),
         ],
@@ -255,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Bề rộng mỗi bên của thanh ngày: nút › và ô ngoài cùng ở phải, chừa bằng thế ở trái để ngày nằm giữa màn.
   static const double _dateBarSide = AppSpacing.xs + 48 + 48;
 
-  /// Hôm nay, Nhật ký: ‹ ngày › và một ô ngoài cùng (đặc tả today-alerts-bell): xem hôm nay là chuông cảnh báo (khi
+  /// Hôm nay: ‹ ngày › và một ô ngoài cùng (đặc tả today-alerts-bell): xem hôm nay là chuông cảnh báo (khi
   /// có), xem ngày khác là nút » về hôm nay (chủ dự án duyệt 05/12/2026). Ô luôn chừa để thanh ngày không xê dịch.
   PreferredSizeWidget _dateBar(BuildContext context, TodayViewModel today) {
     final l10n = AppLocalizations.of(context);

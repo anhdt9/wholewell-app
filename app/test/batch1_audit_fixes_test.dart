@@ -104,7 +104,7 @@ void main() {
     // Cả app (go_router): chạm buổi tập mở route Sửa buổi tập.
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Nhật ký'));
+    await openDiaryDay(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('30 phút'), findsOneWidget);

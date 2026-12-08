@@ -61,7 +61,7 @@ Future<void> _seed(AppBootstrap s) async {
 Finder get _sortButton => find.byIcon(Symbols.swap_vert);
 
 Future<void> _openDiary(WidgetTester tester) async {
-  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Nhật ký')));
+  await openDiaryDay(tester);
   await tester.pumpAndSettle();
 }
 
@@ -149,7 +149,8 @@ void main() {
       expect(find.text('Viên kẽm'), findsNothing);
       expect(find.text('Bữa trưa'), findsNothing);
 
-      // Dựng lại app: vẫn theo giờ.
+      // Dựng lại app (đóng hẳn rồi mở, như mở lại app): vẫn theo giờ.
+      await tester.pumpWidget(const SizedBox.shrink());
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
       await _openDiary(tester);
