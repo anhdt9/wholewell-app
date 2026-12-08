@@ -16,6 +16,7 @@ class FoodLibraryService extends ChangeNotifier {
   FoodLibraryRepository? _library;
   bool _broken = false;
   Future<void>? _opening;
+  bool _disposed = false;
 
   /// Thư viện đã mở; null khi chưa mở hoặc hỏng.
   FoodLibraryRepository? get library => _broken ? null : _library;
@@ -23,8 +24,13 @@ class FoodLibraryService extends ChangeNotifier {
   /// Thư viện hỏng (tệp sai mã băm hoặc không mở được): chỉ còn nhập theo nhãn.
   bool get broken => _broken;
 
-  /// Gắn thư viện đã mở, hoặc đánh dấu hỏng ([library] null, [broken] `true`).
+  /// Gắn thư viện đã mở, hoặc đánh dấu hỏng ([library] null, [broken] `true`). Thư viện mở xong sau khi đã hủy thì đóng
+  /// luôn.
   void attach(FoodLibraryRepository? library, {bool broken = false}) {
+    if (_disposed) {
+      if (library != null) unawaited(library.close());
+      return;
+    }
     _library = library;
     _broken = broken;
     notifyListeners();
@@ -53,5 +59,16 @@ class FoodLibraryService extends ChangeNotifier {
       }
     }
     return library;
+  }
+
+  /// Đóng thư viện (isolate nền và tệp SQLite) như `DsldLibraryService` (rà soát Flutter best practices 08/12/2026, mục
+  /// 3.1).
+  @override
+  void dispose() {
+    _disposed = true;
+    final library = _library;
+    _library = null;
+    if (library != null) unawaited(library.close());
+    super.dispose();
   }
 }

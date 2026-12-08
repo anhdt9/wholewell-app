@@ -23,6 +23,7 @@ import '../../labels.dart';
 import '../view_models/today_doses_view_model.dart';
 import 'scheduled_dose_flow.dart';
 import '../../core/push_once.dart';
+import '../../core/system_bar_padding.dart';
 
 /// Lề trên dưới của dòng lần uống (dòng hai chữ cao 72 dp như Material 3). Cột giờ bắt đầu cùng mức, nên dòng đặt cao
 /// tối thiểu 0 để [ListTile] không tự canh giữa chữ.
@@ -122,7 +123,7 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
             top: false,
             bottom: false,
             child: ListView(
-              padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.lg),
+              padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.lg).withSystemBottom(context),
               children: [
                 // Lịch hôm nay cộng lại vượt giới hạn an toàn: chi tiết ngay đầu nội dung (chủ dự án yêu cầu 06/12/2026).
                 if (vm.ulFlags.isNotEmpty)

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../core/system_bar_padding.dart';
 
 class SourcesScreen extends StatelessWidget {
   const SourcesScreen({super.key, required this.pack, this.highlightRuleId});
@@ -25,7 +26,7 @@ class SourcesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.meSources)),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm).withSystemBottom(context),
         children: [
           Gutter(
             top: AppSpacing.sm,

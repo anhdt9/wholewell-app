@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../view_models/dsld_search_view_model.dart';
+import '../../core/system_bar_padding.dart';
 
 class DsldSearchResults extends StatelessWidget {
   const DsldSearchResults({super.key, required this.viewModel, required this.onPick, required this.onScanLabel});
@@ -42,7 +43,7 @@ class DsldSearchResults extends StatelessWidget {
       );
     }
     return ListView.builder(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
       itemCount: results.length + 1,
       itemBuilder: (context, i) {
         if (i == results.length) {

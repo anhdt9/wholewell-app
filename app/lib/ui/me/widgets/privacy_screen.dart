@@ -9,6 +9,7 @@ import '../../core/date_time_format.dart';
 import '../../privacy_policy_screen.dart';
 import '../view_models/privacy_view_model.dart';
 import 'wipe_data_dialog.dart';
+import '../../core/system_bar_padding.dart';
 
 /// Màn Quyền riêng tư (`Tôi -> Quyền riêng tư`), route `/me/privacy`.
 class PrivacyScreen extends StatelessWidget {
@@ -75,7 +76,7 @@ class PrivacyScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.mePrivacy)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+        padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
         children: [
           SectionHeader(l10n.privacyConsentsHeader),
           ListTile(

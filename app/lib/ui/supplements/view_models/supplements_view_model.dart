@@ -2,8 +2,11 @@
 /// có lịch vượt giới hạn hoặc có lưu ý theo lịch.
 ///
 /// Sản phẩm (không gồm đã lưu trữ) và thành phần đọc từ `SupplementRepository`, lịch hôm nay thật từ
-/// `ScheduleRepository`, hồ sơ và giờ trong ngày từ cache cài đặt. Chỉ bắt đầu nghe khi tab mở (`activate`).
+/// `ScheduleRepository`, hồ sơ và giờ trong ngày từ cache cài đặt. Chỉ bắt đầu nghe khi tab mở (`activate`). Tab được giữ
+/// trong cây cả ngày nên qua 0 giờ thì tự chuyển sang hôm nay mới (`refresh`).
 library;
+
+import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
@@ -53,18 +56,49 @@ class SupplementsViewModel extends ChangeNotifier {
   CacheHandle<SettingsData>? _settings;
   CacheHandle<ScheduleSetsData>? _sets;
   CacheHandle<DayJournalData>? _journal;
+  Timer? _midnight;
+  bool _disposed = false;
 
   /// Bắt đầu nghe (gọi lại không sao).
   void activate() {
-    if (_catalog != null) return;
+    if (_catalog != null || _disposed) return;
     _catalog = _supplementsRepo.watchCatalog(notifyListeners);
-    final today = _day = dayKey(clock.now());
+    _settings = _settingsRepo.watch(notifyListeners);
+    _sets = _schedulesRepo.watchSets(notifyListeners);
+    _bindDay(clock.now());
+  }
+
+  /// Nghe lịch, lần chưa đánh dấu và nhật ký của ngày chứa [now].
+  void _bindDay(DateTime now) {
+    final today = _day = dayKey(now);
     _today = _schedulesRepo.watchDay(today, notifyListeners);
     _upcoming = _schedulesRepo.watchFrom(today, notifyListeners);
     _unmarked = _schedulesRepo.watchUnmarked(today, notifyListeners);
-    _settings = _settingsRepo.watch(notifyListeners);
-    _sets = _schedulesRepo.watchSets(notifyListeners);
-    _journal = _journalDayRepo.watchDay(clock.now(), notifyListeners);
+    _journal = _journalDayRepo.watchDay(now, notifyListeners);
+    _armMidnight(now);
+  }
+
+  /// Hẹn [refresh] lúc 0 giờ tới; tính lại mốc mỗi lần (đúng cả ở nơi có đổi giờ mùa hè).
+  void _armMidnight(DateTime now) {
+    _midnight?.cancel();
+    _midnight = Timer(DateTime(now.year, now.month, now.day + 1).difference(now), refresh);
+  }
+
+  /// Qua 0 giờ (hẹn giờ, app trở lại): lịch, trạng thái từng lần, lần chưa đánh dấu, giới hạn an toàn và thời gian biểu
+  /// chuyển sang hôm nay mới (rà soát Flutter best practices 08/12/2026, mục 4.2). Chưa qua ngày thì chỉ hẹn lại.
+  void refresh() {
+    if (_disposed || _catalog == null) return;
+    final now = clock.now();
+    if (dayKey(now) == _day) {
+      _armMidnight(now);
+      return;
+    }
+    final old = [_today, _upcoming, _unmarked, _journal];
+    _bindDay(now);
+    for (final h in old) {
+      h?.cancel();
+    }
+    notifyListeners();
   }
 
   bool get loaded => _catalog?.loaded ?? false;
@@ -168,11 +202,13 @@ class SupplementsViewModel extends ChangeNotifier {
     } on Exception {
       // Lỗi giữ trong handle, màn vẫn hiện "Thử lại".
     }
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   @override
   void dispose() {
+    _disposed = true;
+    _midnight?.cancel();
     _catalog?.cancel();
     _today?.cancel();
     _upcoming?.cancel();

@@ -98,15 +98,7 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
   }
 
   Widget _buildList(BuildContext context, AppLocalizations l10n, NutrientGroupsView groups) {
-    if (groups.isEmpty) {
-      final t = Theme.of(context).textTheme;
-      final cs = Theme.of(context).colorScheme;
-      return Gutter(
-        top: AppSpacing.md,
-        bottom: AppSpacing.md,
-        child: Text(l10n.todayFilterEmpty, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-      );
-    }
+    if (groups.isEmpty) return _FilterEmpty(l10n.todayFilterEmpty);
     return NutrientGroupList(
       view: groups,
       pack: _vm.pack,
@@ -117,6 +109,24 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
       // Dòng gập tự giữ trạng thái khi đang hiện; chỉ nhớ để mở sẵn khi dựng lại.
       onOthersExpansionChanged: (open) => _othersOpen = open,
       onOpenNutrient: (id) => context.pushOnce<void>(AppRoutes.nutrient(id)),
+    );
+  }
+}
+
+/// Bộ lọc không còn chất nào. Màu chữ đọc trong `build` của chính nó: danh sách được giữ lại khi đầu vào không đổi, nên
+/// đổi Sáng/Tối thì chữ vẫn theo màu mới (rà soát Flutter best practices 08/12/2026, mục 4.1).
+class _FilterEmpty extends StatelessWidget {
+  const _FilterEmpty(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Gutter(
+      top: AppSpacing.md,
+      bottom: AppSpacing.md,
+      child: Text(message, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
     );
   }
 }

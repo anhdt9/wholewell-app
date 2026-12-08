@@ -9,6 +9,7 @@ import '../view_models/backup_view_model.dart';
 import 'backup_texts.dart';
 import '../../common/pending_drive_delete_card.dart';
 import '../../core/push_once.dart';
+import '../../core/system_bar_padding.dart';
 
 /// Màn Sao lưu và khôi phục (`Tôi -> Sao lưu và khôi phục`, route `/backup`).
 class BackupRestoreScreen extends StatefulWidget {
@@ -116,7 +117,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
           void open(String location) => context.pushOnce<void>(location);
 
           return ListView(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg).withSystemBottom(context),
             children: [
               if (vm.pendingDriveDelete)
                 Gutter(

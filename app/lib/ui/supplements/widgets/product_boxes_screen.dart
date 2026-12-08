@@ -11,6 +11,7 @@ import '../../common/delete_undo.dart';
 import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/product_boxes_view_model.dart';
+import '../../core/system_bar_padding.dart';
 
 class ProductBoxesScreen extends StatefulWidget {
   const ProductBoxesScreen({super.key, required this.viewModel});
@@ -70,7 +71,7 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
           : NotificationListener<ScrollNotification>(
               onNotification: _fab.handle,
               child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.fabClearance),
+                padding: const EdgeInsets.only(bottom: AppSpacing.fabClearance).withSystemBottom(context),
                 children: [
                   _ProductName(product.name),
                   if (vm.validBoxes.isNotEmpty) ...[

@@ -18,6 +18,7 @@ import '../view_models/food_portion_view_model.dart';
 import 'edit_food_screen.dart';
 import 'food_portion_screen.dart';
 import 'label_food_screen.dart';
+import '../../core/system_bar_padding.dart';
 
 class AddFoodScreen extends StatefulWidget {
   const AddFoodScreen({super.key, required this.viewModel});
@@ -409,7 +410,7 @@ class _LazyList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView.builder(
-    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+    padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
     itemCount: rows.length,
     itemBuilder: (context, i) => rows[i](),
   );

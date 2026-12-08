@@ -14,6 +14,7 @@ class DsldLibraryService extends ChangeNotifier {
   DsldLibraryRepository? _library;
   bool _preparing = false;
   bool _broken = false;
+  bool _disposed = false;
 
   /// Thư viện đã mở; null khi chưa mở hoặc hỏng.
   DsldLibraryRepository? get library => _library;
@@ -23,12 +24,18 @@ class DsldLibraryService extends ChangeNotifier {
   bool get broken => _broken;
 
   /// Mở thư viện bằng [open] nếu chưa mở, chưa hỏng và không đang mở.
+  /// Mở xong sau khi đã hủy thì đóng luôn thư viện vừa mở, không báo người nghe.
   Future<void> ensureOpen(Future<DsldLibraryRepository> Function() open) async {
-    if (_library != null || _broken || _preparing) return;
+    if (_library != null || _broken || _preparing || _disposed) return;
     _preparing = true;
     notifyListeners();
     try {
-      _library = await open();
+      final library = await open();
+      if (_disposed) {
+        library.close();
+        return;
+      }
+      _library = library;
       _broken = false;
     } on Object catch (e, st) {
       ErrorReporter.report(e, st, source: 'dsld_library_service');
@@ -37,13 +44,15 @@ class DsldLibraryService extends ChangeNotifier {
       _broken = true;
     } finally {
       _preparing = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _library?.close();
+    _library = null;
     super.dispose();
   }
 }

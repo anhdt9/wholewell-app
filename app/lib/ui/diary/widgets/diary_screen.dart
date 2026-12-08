@@ -8,6 +8,7 @@ import '../../common/common_widgets.dart';
 import '../../labels.dart';
 import '../view_models/diary_view_model.dart';
 import 'diary_entry_tile.dart';
+import '../../core/system_bar_padding.dart';
 
 enum _DiaryFilter { all, food, supplement, water, workout }
 
@@ -181,7 +182,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.fabClearance),
+      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.fabClearance).withSystemBottom(context),
       children: [
         filterRow,
         Gutter(
