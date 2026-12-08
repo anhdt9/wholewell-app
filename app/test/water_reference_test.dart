@@ -23,7 +23,7 @@ Future<AppBootstrap> _state(ReferencePack pack, {required int age, required Sex 
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
-  const suffix = ' L/ngày, tính cả thức ăn';
+  const suffix = '\u00a0L/ngày (cả thức ăn)';
 
   for (final (age, sex, liters) in [(30, Sex.female, '2,7'), (30, Sex.male, '3,7'), (18, Sex.male, '3,3')]) {
     testWidgets('${sex.name} $age tuổi: tham chiếu $liters L', (tester) async {

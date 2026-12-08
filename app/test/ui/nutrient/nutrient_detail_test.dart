@@ -180,8 +180,8 @@ void main() {
     await tester.scrollUntilVisible(find.textContaining('Cơm trắng'), 200, scrollable: find.byType(Scrollable).first);
     // Sản phẩm không còn trong kho: lượng theo khẩu phần.
     expect(find.text('Magie Citrat · 2 khẩu phần'), findsNWidgets(2));
-    expect(find.textContaining('bổ sung · dạng chưa rõ dạng · tính vào giới hạn'), findsOneWidget);
-    expect(find.text('thực phẩm · không tính vào giới hạn'), findsOneWidget);
+    expect(find.textContaining('bổ sung · dạng chưa rõ dạng · tính giới hạn'), findsOneWidget);
+    expect(find.text('thực phẩm · không tính giới hạn'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.textContaining('Mức tham chiếu cho nữ'),
       200,

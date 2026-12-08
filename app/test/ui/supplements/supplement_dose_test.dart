@@ -164,7 +164,7 @@ void main() {
     final (:vm, :doses, journal: _) = _make();
     await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
     expect(find.text('Chọn sản phẩm'), findsOneWidget);
-    expect(find.text('Còn 30 viên'), findsOneWidget);
+    expect(find.text('Còn 30\u00a0viên'), findsOneWidget);
 
     await tester.tap(find.text('Ghi một lần (không lưu vào Kho)'));
     await tester.pumpAndSettle();

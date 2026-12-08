@@ -236,7 +236,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Bổ sung'));
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thêm sản phẩm'));
       await tester.pumpAndSettle();

@@ -287,9 +287,11 @@ class ProductDetailScreen extends StatelessWidget {
           ),
           // Cùng kiểu hai mục nhãn bên dưới: thu gọn sẵn, chạm để mở (chủ dự án chọn 06/12/2026).
           if (detail.ingredients.isEmpty)
-            ListTile(title: Text(l10n.productIngredientsTitle(0)))
+            ListTile(leading: const Icon(Symbols.list_alt), title: Text(l10n.productIngredientsTitle(0)))
           else
             ExpansionTile(
+              // Biểu tượng như các dòng phía trên (Lịch, Kho): chữ thẳng lề sau biểu tượng (rà M3 08/12/2026).
+              leading: const Icon(Symbols.list_alt),
               title: Text(l10n.productIngredientsTitle(detail.ingredients.length)),
               shape: const Border(),
               collapsedShape: const Border(),
@@ -326,9 +328,9 @@ class ProductDetailScreen extends StatelessWidget {
           // đang thu gọn để thấy ngay (đặc tả omega3-purity).
           if (vm.fishOilPurity case final purity?) _FishOilPurityRow(purity),
           if (label != null && label.suggestedUse.isNotEmpty)
-            _LabelSection(title: l10n.productSuggestedUse, text: label.suggestedUse),
+            _LabelSection(icon: Symbols.description, title: l10n.productSuggestedUse, text: label.suggestedUse),
           if (label != null && label.otherIngredients.isNotEmpty)
-            _LabelSection(title: l10n.productOtherIngredients, text: label.otherIngredients),
+            _LabelSection(icon: Symbols.category, title: l10n.productOtherIngredients, text: label.otherIngredients),
           SectionHeader(l10n.productManage),
           ListTile(
             leading: const Icon(Symbols.edit),
@@ -430,19 +432,24 @@ class _FishOilPurityRow extends StatelessWidget {
 }
 
 /// Đoạn chữ trên nhãn (cách dùng, thành phần khác) thu gọn được.
-class _LabelSection extends StatelessWidget {
-  const _LabelSection({required this.title, required this.text});
+/// Lề chữ của dòng danh sách có biểu tượng đầu (lề 16, biểu tượng 24, khoảng 16): nội dung mở ra thẳng lề tiêu đề.
+const double _iconTileTextInset = AppSpacing.lg + 24 + AppSpacing.lg;
 
+class _LabelSection extends StatelessWidget {
+  const _LabelSection({required this.icon, required this.title, required this.text});
+
+  final IconData icon;
   final String title;
   final String text;
 
   @override
   Widget build(BuildContext context) => ExpansionTile(
+    leading: Icon(icon),
     title: Text(title),
     // Không kẻ đường trên, dưới khi mở: M3 hạn chế đường kẻ trong danh sách.
     shape: const Border(),
     collapsedShape: const Border(),
-    childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
+    childrenPadding: const EdgeInsetsDirectional.fromSTEB(_iconTileTextInset, 0, AppSpacing.lg, AppSpacing.md),
     expandedCrossAxisAlignment: CrossAxisAlignment.start,
     expandedAlignment: Alignment.centerLeft,
     children: [Text(text)],

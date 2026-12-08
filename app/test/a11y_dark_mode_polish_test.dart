@@ -108,7 +108,7 @@ void main() {
       await pumpApp(tester, state, testHomeScreen(state), brightness: Brightness.dark, textScale: 2.0);
 
       expect(tester.takeException(), isNull);
-      expect(find.text('Vượt giới hạn an toàn'), findsOneWidget);
+      expect(find.textContaining('Cảnh báo hôm nay ('), findsOneWidget);
 
       await state.setHideCalories(true);
       await tester.pumpAndSettle();
@@ -264,10 +264,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       // Chữ 200%: hai thẻ lịch ở đầu tab đẩy kho xuống dưới màn.
-      await tester.scrollUntilVisible(find.text('Còn 4 viên'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Còn 4\u00a0viên'), 200, scrollable: find.byType(Scrollable).first);
       expect(tester.takeException(), isNull);
       final nameY = tester.getTopLeft(find.text('Viên uống Phức hợp Sắt & Axit Folic')).dy;
-      final stockY = tester.getTopLeft(find.text('Còn 4 viên')).dy;
+      final stockY = tester.getTopLeft(find.text('Còn 4\u00a0viên')).dy;
       expect(stockY, greaterThan(nameY));
 
       // ConfirmIngredientsScreen + Edit sheet

@@ -51,7 +51,7 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Bổ sung'));
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Magie Cao'));
     await tester.pumpAndSettle();
@@ -124,7 +124,7 @@ void main() {
 
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Bổ sung'));
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kẽm 15'));
     await tester.pumpAndSettle();
@@ -329,7 +329,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(scheduler.syncedSlots, hasLength(1));
 
-    await tester.tap(find.text('Bổ sung'));
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hôm nay (đã uống 0/1)'));
     await tester.pumpAndSettle();

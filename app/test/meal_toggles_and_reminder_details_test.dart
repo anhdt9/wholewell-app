@@ -212,6 +212,7 @@ void main() {
 
       expect(find.byType(TodayScreen), findsOneWidget);
       expect(await tester.runAsync(state.hideCalories), isFalse);
+      await scrollToTodayEnergy(tester);
       expect(find.text('Năng lượng'), findsOneWidget);
       expect(await tester.runAsync(() => state.journalDb.journal!.loadOnboardingStep()), OnboardingStep.done);
     });

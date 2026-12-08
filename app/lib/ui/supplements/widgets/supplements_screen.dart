@@ -284,17 +284,26 @@ class _ProductRow extends StatelessWidget {
       if (hasNotice) StatusTag(l10n.scheduleNoticePill),
     ];
 
+    final note = tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant));
+    // Tên một dòng riêng; dưới là "Còn … · Đủ đến hết …", rồi thanh kho, rồi các nhãn (rà M3 08/12/2026). Hai cụm chữ là
+    // hai widget trong Wrap: thiếu chỗ thì cả cụm dự báo xuống dòng, không ngắt giữa cụm.
     return ListTile(
-      title: ResponsiveStatRow(
-        leading: Text(p.name),
-        trailing: Text(
-          stock,
-          style: tabularNumberStyle(t.bodyMedium?.copyWith(color: empty ? cs.error : cs.onSurfaceVariant)),
-        ),
-      ),
+      title: Text(p.name),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(stock, style: empty ? note.copyWith(color: cs.error) : note),
+              if (s.forecast case final forecast?) ...[
+                ExcludeSemantics(child: Text('·', style: note)),
+                Text(forecastShort(l10n, forecast, clock.now()), style: note),
+              ],
+            ],
+          ),
           const SizedBox(height: AppSpacing.sm),
           // Thanh kho chỉ để nhìn: số còn lại đã có chữ ở dòng trên. Đây là mức, không phải tiến trình đang chạy.
           ExcludeSemantics(
@@ -306,26 +315,9 @@ class _ProductRow extends StatelessWidget {
               borderRadius: AppRadius.pillRadius,
             ),
           ),
-          // Dòng "Đủ đến hết …" và các nhãn chung một dòng; không đủ chỗ thì nhãn xuống dòng dưới (chủ dự án góp ý
-          // 06/12/2026).
-          if (s.forecast != null || tags.isNotEmpty) ...[
+          if (tags.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (s.forecast case final forecast?)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-                    child: Text(
-                      forecastShort(l10n, forecast, clock.now()),
-                      style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-                    ),
-                  ),
-                ...tags,
-              ],
-            ),
+            Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: tags),
           ],
         ],
       ),

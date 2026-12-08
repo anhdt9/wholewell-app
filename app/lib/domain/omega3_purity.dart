@@ -79,6 +79,23 @@ final _dha = RegExp(r'(^|[^a-z])dha([^a-z]|$)|docosahexaenoic');
 final _fishOil = RegExp(r'fish oil|dau ca');
 final _totalFat = RegExp(r'total fat|tong chat beo|chat beo tong|^chat beo$|^fat$');
 
+/// Tên dòng là EPA hay DHA (kể cả dòng ghi chung "EPA + DHA"), viết tiếng Anh hay tiếng Việt.
+bool isEpaOrDhaName(String name) {
+  final folded = _fold(name);
+  return _epa.hasMatch(folded) || _dha.hasMatch(folded);
+}
+
+/// Lượng [amount] theo đơn vị khối lượng [unit] (g, mg, µg) đổi ra mg; null khi không có lượng hay đơn vị lạ.
+double? massInMg(double? amount, String? unit) {
+  if (amount == null || !amount.isFinite || amount < 0) return null;
+  return switch (_fold(unit ?? '')) {
+    'mg' => amount,
+    'g' => amount * 1000,
+    'ug' || 'µg' || 'mcg' => amount / 1000,
+    _ => null,
+  };
+}
+
 /// Lượng mg của [line] theo số trên nhãn; null khi không có lượng hay đơn vị lạ.
 ///
 /// Dòng tên tự do (EPA, DHA, dầu cá…) chỉ lưu số **đúng như trên nhãn** (`labelAmount`, `labelUnit`), còn
@@ -86,15 +103,7 @@ final _totalFat = RegExp(r'total fat|tong chat beo|chat beo tong|^chat beo$|^fat
 /// không đổi; dữ liệu thiếu số nhãn thì mới dùng `amountPerServing`.
 double? _mg(ProductIngredient line) {
   final fromLabel = line.labelAmount != null && line.labelUnit != null;
-  final amount = fromLabel ? line.labelAmount : line.amountPerServing;
-  final unit = _fold((fromLabel ? line.labelUnit : line.unit) ?? '');
-  if (amount == null || !amount.isFinite || amount < 0) return null;
-  return switch (unit) {
-    'mg' => amount,
-    'g' => amount * 1000,
-    'ug' || 'µg' || 'mcg' => amount / 1000,
-    _ => null,
-  };
+  return fromLabel ? massInMg(line.labelAmount, line.labelUnit) : massInMg(line.amountPerServing, line.unit);
 }
 
 /// Độ tinh khiết của sản phẩm có các dòng thành phần [lines]; null khi không có dòng EPA hay DHA nào (không hiện thẻ).

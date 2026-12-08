@@ -22,12 +22,11 @@ import '../../core/text_measure.dart';
 import '../../labels.dart';
 import '../../schedule/widgets/scheduled_dose_flow.dart';
 import '../view_models/today_view_model.dart';
+import 'nutrient_group_list.dart';
 import 'tile_avatar.dart';
 import 'ul_source_text.dart';
 import 'water_amount_sheet.dart';
 import '../../core/push_once.dart';
-
-enum _NutrientFilter { all, withSupplement, underTarget, overLimit }
 
 /// Tổng kết ngày đang xem.
 class TodayScreen extends StatefulWidget {
@@ -40,7 +39,26 @@ class TodayScreen extends StatefulWidget {
 }
 
 class _TodayScreenState extends State<TodayScreen> {
-  _NutrientFilter _nutrientFilter = _NutrientFilter.all;
+  NutrientListFilter _nutrientFilter = NutrientListFilter.all;
+
+  /// Nhóm vi chất đang mở và phần "chất khác" đang mở: chỉ nhớ khi còn ở màn (đặc tả nutrient-groups).
+  Set<String> _openGroups = const {};
+  bool _othersOpen = false;
+
+  /// Đổi bộ lọc: không lọc thì mọi nhóm đóng; lọc thì nhóm nhiều chất tự mở, chỉ hiện chất khớp.
+  void _setFilter(NutrientListFilter filter) => setState(() {
+    _nutrientFilter = filter;
+    _openGroups = filter == NutrientListFilter.all
+        ? const {}
+        : {
+            for (final g in _vm.nutrientGroupDefs)
+              if (g.isMulti) g.id,
+          };
+  });
+
+  void _toggleGroup(String id) => setState(() {
+    _openGroups = _openGroups.contains(id) ? ({..._openGroups}..remove(id)) : {..._openGroups, id};
+  });
 
   TodayViewModel get _vm => widget.viewModel;
   bool _readFailedShown = false;
@@ -102,6 +120,14 @@ class _TodayScreenState extends State<TodayScreen> {
   Future<void> _undoQuickWater(ScaffoldMessengerState messenger, WaterQuickAdd done) async {
     final l10n = AppLocalizations.of(messenger.context);
     if (await _vm.undoQuickWater(done) is Err) AppFeedback.show(messenger, l10n.saveFailedSnack);
+  }
+
+  /// ✕ của khung cảnh báo: ẩn mọi cảnh báo đang có hôm nay, báo chỗ xem lại.
+  Future<void> _hideWarnings() async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final l10n = AppLocalizations.of(context);
+    await _vm.hideTodayWarnings();
+    if (messenger != null) AppFeedback.show(messenger, l10n.todayAlertHidden);
   }
 
   /// "Khác…": nhập một lượng rồi ghi như nút nhanh.
@@ -178,18 +204,37 @@ class _TodayScreenState extends State<TodayScreen> {
       // Danh sách vi chất trải hết bề ngang; thẻ có lề 16. Đáy chừa cho nút nổi.
       padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.fabClearance),
       children: [
-        // Thẻ vượt giới hạn chỉ khi xem hôm nay (ui-fixes-batch-1, mục 7).
-        if (isToday && vm.latestUlFlag != null)
+        // Ba phần (chủ dự án chọn 08/12/2026). TOP: cảnh báo, nhắc, lần uống kế tiếp, gợi ý khi chưa ghi gì.
+        // Khung "Cảnh báo hôm nay" luôn trên cùng (chủ dự án chọn 08/12/2026): mọi cảnh báo chưa đọc (mỗi chất vượt giới
+        // hạn an toàn, chất vừa vượt gần nhất trước; đường bổ sung quá mức mỗi bữa). ✕ đóng cả khung, xem lại ở chuông;
+        // có cảnh báo mới thì khung hiện lại với mục đó. Chỉ khi xem hôm nay (ui-fixes-batch-1, mục 7).
+        if (isToday && vm.hasTodayWarnings)
           gutter(
-            _UlBanner(
-              flag: vm.latestUlFlag!,
-              split: vm.ulSourceSplit(vm.latestUlFlag!),
-              pack: pack,
-              // Xem chi tiết: ghi đã đọc, quay lại thì thẻ ẩn; xem lại qua chuông (alerts-improve-1, mục D).
-              onOpenNutrient: (id) {
-                unawaited(vm.markUlSeen(id));
-                unawaited(context.pushOnce<void>(AppRoutes.nutrient(id)));
-              },
+            _WarningsBox(
+              count: vm.warningUlFlags.length + (vm.sugarAlertUnseen ? 1 : 0),
+              onClose: () => unawaited(_hideWarnings()),
+              // Câu khuyên ghi một lần cho cả khung (rà M3 08/12/2026): có chất có phần từ bổ sung thì khuyên xem lại
+              // liều, chỉ từ món ăn thì câu về món ăn.
+              footer: vm.warningUlFlags.isEmpty
+                  ? null
+                  : vm.warningUlFlags.any((f) => !ulFromFoodOnly(vm.ulSourceSplit(f)))
+                  ? l10n.todayUlFooter
+                  : l10n.todayUlFoodAdvice,
+              children: [
+                for (final f in vm.warningUlFlags)
+                  _UlBanner(
+                    flag: f,
+                    split: vm.ulSourceSplit(f),
+                    pack: pack,
+                    // Xem chi tiết: ghi đã đọc, quay lại thì mục ẩn; xem lại qua chuông (alerts-improve-1, mục D).
+                    onOpenNutrient: (id) {
+                      unawaited(vm.markUlSeen(id));
+                      unawaited(context.pushOnce<void>(AppRoutes.nutrient(id)));
+                    },
+                  ),
+                if (vm.sugarAlertUnseen)
+                  _SugarOverCard(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal, isToday: isToday),
+              ],
             ),
           ),
         if (vm.caution) gutter(SafetyNote(message: l10n.cautionBanner)),
@@ -238,6 +283,15 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
         // Thẻ tự thêm lề: khi ẩn (chưa tới giờ) thì không chừa chỗ.
         if (isToday && vm.todaySchedules.isNotEmpty) _NextDoseCard(viewModel: vm),
+        if (isToday && !hasFood && !vm.hasWater && !vm.hasWorkouts)
+          gutter(
+            _EmptyTodayHintCard(
+              onLogFood: () => context.pushOnce<void>(AppRoutes.addFood),
+              onAddSupplement: () =>
+                  context.pushOnce<void>(vm.hasProducts ? AppRoutes.logSupplement : AppRoutes.addProduct),
+            ),
+          ),
+        // CONTENT: nước uống, vitamin và khoáng chất, năng lượng.
         gutter(
           ListenableBuilder(
             listenable: vm.waterChanges,
@@ -254,18 +308,6 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
           ),
         ),
-        if (isToday && !hasFood && !vm.hasWater && !vm.hasWorkouts)
-          gutter(
-            _EmptyTodayHintCard(
-              onLogFood: () => context.pushOnce<void>(AppRoutes.addFood),
-              onAddSupplement: () =>
-                  context.pushOnce<void>(vm.hasProducts ? AppRoutes.logSupplement : AppRoutes.addProduct),
-            ),
-          ),
-        gutter(
-          _EnergyAndMacroCard(report: r, labels: cl, hideCalories: vm.hideCalories, hasFood: hasFood, isToday: isToday),
-        ),
-        gutter(_SugarCard(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal, isToday: isToday)),
         SectionHeader(l10n.todayNutrientsHeader),
         // Một hàng cuộn ngang như thẻ lọc ở Nhật ký (đặc tả diary-sort, mục C).
         SingleChildScrollView(
@@ -275,68 +317,59 @@ class _TodayScreenState extends State<TodayScreen> {
             spacing: AppSpacing.sm,
             children: [
               for (final (filter, label) in [
-                (_NutrientFilter.all, l10n.todayFilterAll),
-                (_NutrientFilter.withSupplement, l10n.todayFilterWithSupplement),
-                (_NutrientFilter.underTarget, cl.underTargetFilter),
-                (_NutrientFilter.overLimit, l10n.todayFilterOverLimit),
+                (NutrientListFilter.all, l10n.todayFilterAll),
+                (NutrientListFilter.withSupplement, l10n.todayFilterWithSupplement),
+                (NutrientListFilter.underTarget, cl.underTargetFilter),
+                (NutrientListFilter.overLimit, l10n.todayFilterOverLimit),
               ])
                 FilterChip(
                   label: Text(label),
                   selected: _nutrientFilter == filter,
-                  onSelected: (_) => setState(() => _nutrientFilter = filter),
+                  onSelected: (_) => _setFilter(filter),
                 ),
             ],
           ),
         ),
         const Gutter(top: AppSpacing.sm, bottom: AppSpacing.xs, child: _TwoSegmentLegend()),
+        // Bảy nhóm hay dùng gập mở, rồi các chất còn lại (đặc tả nutrient-groups).
         Builder(
           builder: (context) {
-            final alertIds = {for (final f in combinedFlags) f.nutrientId};
-            final visible = [
-              for (final n in r.nutrients)
-                if (pack.nutrients[n.nutrientId]!.group != 'macro' &&
-                    (n.target != null || alertIds.contains(n.nutrientId)))
-                  if (switch (_nutrientFilter) {
-                    _NutrientFilter.all => true,
-                    _NutrientFilter.withSupplement => n.supplementAmount > 0,
-                    _NutrientFilter.underTarget =>
-                      n.target != null && n.totalAmount < n.target!.value && !vm.showsNoFoodData(n),
-                    _NutrientFilter.overLimit => alertIds.contains(n.nutrientId),
-                  })
-                    n,
-            ];
-            if (visible.isEmpty) {
+            final groups = vm.nutrientGroupsView(_nutrientFilter);
+            if (groups.isEmpty) {
               return Gutter(
                 top: AppSpacing.md,
                 bottom: AppSpacing.md,
                 child: Text(l10n.todayFilterEmpty, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
               );
             }
-            return Column(
-              children: [
-                for (final n in visible)
-                  _NutrientRow(
-                    status: n,
-                    def: pack.nutrients[n.nutrientId]!,
-                    overLimit: alertIds.contains(n.nutrientId),
-                    noFoodData: vm.showsNoFoodData(n),
-                    onTap: () => context.pushOnce<void>(AppRoutes.nutrient(n.nutrientId)),
-                  ),
-              ],
+            return NutrientGroupList(
+              view: groups,
+              pack: pack,
+              filter: _nutrientFilter,
+              openGroups: _openGroups,
+              othersOpen: _othersOpen,
+              onToggleGroup: _toggleGroup,
+              // Dòng gập tự giữ trạng thái khi đang hiện; chỉ nhớ để mở sẵn khi dựng lại.
+              onOthersExpansionChanged: (open) => _othersOpen = open,
+              onOpenNutrient: (id) => context.pushOnce<void>(AppRoutes.nutrient(id)),
             );
           },
         ),
-        // Chất xơ: nhóm riêng dưới vitamin và khoáng chất, không theo bộ lọc (đặc tả fiber).
-        if (r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull case final fiber?) ...[
-          const Divider(indent: AppSpacing.lg, endIndent: AppSpacing.lg),
-          _NutrientRow(
-            status: fiber,
-            def: pack.nutrients['fiber']!,
-            overLimit: false,
-            onTap: () => context.pushOnce<void>(AppRoutes.nutrient('fiber')),
-          ),
-        ],
         const SizedBox(height: AppSpacing.md),
+        gutter(
+          _EnergyAndMacroCard(
+            report: r,
+            labels: cl,
+            hideCalories: vm.hideCalories,
+            hasFood: hasFood,
+            isToday: isToday,
+            // Chất xơ ngay dưới carb trong thẻ (chủ dự án chọn 07/12/2026; trước đây là dòng riêng dưới vitamin và
+            // khoáng chất, đặc tả fiber).
+            fiber: r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull,
+            onOpenFiber: () => context.pushOnce<void>(AppRoutes.nutrient('fiber')),
+          ),
+        ),
+        // BOTTOM: "Bạn có biết", nhắc sao lưu, lưu ý cuối trang.
         if (tipRule != null)
           gutter(
             TipCard(
@@ -405,10 +438,14 @@ class _NextDoseCardState extends State<_NextDoseCard> {
   Future<void> _markSlotTaken(List<Schedule> slotItems, String todayStr) async {
     if (_busy) return;
     // Giờ lúc chạm, không phải lúc dựng thẻ (rà soát 03/12, L1). Đã ra khỏi khung hay qua ngày thì chỉ làm mới thẻ.
+    // "Uống sớm?" (1 giờ trước giờ uống) cũng ghi ngay cho lần theo lịch (chủ dự án chọn 08/12/2026).
     final now = clock.now();
-    if (dayKey(now) != todayStr ||
-        classifyNextDosePhase(schedule: slotItems.first, scheduleDay: todayStr, now: now) !=
-            ScheduleWindowPhase.inWindow) {
+    final first = slotItems.first;
+    final phase = classifyNextDosePhase(schedule: first, scheduleDay: todayStr, now: now);
+    final allowed =
+        phase == ScheduleWindowPhase.inWindow ||
+        (phase == ScheduleWindowPhase.early && offersTakeEarly(schedule: first, scheduleDay: todayStr, now: now));
+    if (dayKey(now) != todayStr || !allowed) {
       _refresh();
       return;
     }
@@ -528,29 +565,31 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     ];
     final first = slotItems.first;
     final phase = classifyNextDosePhase(schedule: first, scheduleDay: todayStr, now: now);
-    // Chưa tới giờ thì thẻ chỉ là gợi ý: ẩn được bằng ✕ hoặc tắt ở Tôi → Hiển thị; tới giờ lại hiện (`_armTick`).
+    // Chưa tới giờ thì thẻ chỉ là gợi ý, chỉ hiện từ 1 giờ trước giờ uống, lúc mời "Uống sớm?" (chủ dự án yêu cầu
+    // 07/12/2026); ẩn được bằng ✕ hoặc tắt ở Tôi → Hiển thị. Bộ hẹn giờ (`_armTick`) dựng lại thẻ đúng các mốc đó.
     final upcoming = phase == ScheduleWindowPhase.early;
-    if (upcoming && vm.hidesUpcomingDose(todayStr, firstTime)) return const SizedBox.shrink();
+    if (upcoming &&
+        (!offersTakeEarly(schedule: first, scheduleDay: todayStr, now: now) ||
+            vm.hidesUpcomingDose(todayStr, firstTime))) {
+      return const SizedBox.shrink();
+    }
     final names = [for (final s in slotItems) vm.productOf(s.productId)?.name ?? l10n.todayProductFallback(s.productId)]
         .join(', ');
 
     final time = formatMinutesHhMm(firstTime);
     final title = l10n.todayNextDoseAt(time);
     final inWindow = phase == ScheduleWindowPhase.inWindow;
-    // Ngoài khung: quá giờ là "Đánh dấu"; trước giờ uống chỉ mời "Uống sớm?" trong 1 giờ, sớm hơn thì không có nút.
-    final outsideLabel = phase != ScheduleWindowPhase.early
-        ? l10n.todayMark
-        : offersTakeEarly(schedule: first, scheduleDay: todayStr, now: now)
-        ? l10n.todayTakeEarly
-        : null;
-    // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
+    // Ngoài khung: quá giờ là "Đánh dấu"; trước giờ uống (thẻ chỉ hiện trong 1 giờ trước) là "Uống sớm?".
+    final outsideLabel = upcoming ? l10n.todayTakeEarly : l10n.todayMark;
+    // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được"). "Uống sớm?" ghi ngay lần
+    // theo lịch; "Đánh dấu" (quá giờ) mở Lần uống hôm nay để chọn giờ đã uống.
     Widget outsideButton(String label) => OutlinedButton(
       // Lề trong 12 cố định để ở 360 dp giờ uống còn nằm một dòng cạnh nút.
       style: OutlinedButton.styleFrom(
         foregroundColor: cs.onSecondaryContainer,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       ),
-      onPressed: openAll,
+      onPressed: upcoming ? (_busy ? null : () => _markSlotTaken(slotItems, todayStr)) : openAll,
       child: Text(label),
     );
     final close = upcoming
@@ -583,7 +622,6 @@ class _NextDoseCardState extends State<_NextDoseCard> {
         child: LayoutBuilder(
           builder: (context, box) {
             if (!inWindow) {
-              if (outsideLabel == null) return nextDose();
               if (_fitsBeside(
                 context,
                 box.maxWidth,
@@ -615,7 +653,7 @@ class _NextDoseCardState extends State<_NextDoseCard> {
                       end: AppSpacing.lg,
                       bottom: AppSpacing.sm,
                     ),
-                    child: Align(alignment: AlignmentDirectional.centerStart, child: outsideButton(outsideLabel!)),
+                    child: Align(alignment: AlignmentDirectional.centerStart, child: outsideButton(outsideLabel)),
                   ),
               ],
             );
@@ -844,12 +882,18 @@ class _EnergyAndMacroCard extends StatelessWidget {
   final bool hasFood;
   final bool isToday;
 
+  /// Chất xơ của ngày (null khi nhóm của hồ sơ không có mức): dòng cuối bảng đạm, béo, carb.
+  final NutrientStatus? fiber;
+  final VoidCallback onOpenFiber;
+
   const _EnergyAndMacroCard({
     required this.report,
     required this.labels,
     required this.hideCalories,
     required this.hasFood,
     required this.isToday,
+    required this.fiber,
+    required this.onOpenFiber,
   });
 
   @override
@@ -954,9 +998,32 @@ class _EnergyAndMacroCard extends StatelessWidget {
       else if (r.macroRatioNotComputed != null)
         Text(l10n.todayMacroNotRated(r.foodsMissingMacros), style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
       else
-        _MacroShareSection(macros: r.macros),
+        _MacroShareSection(
+          macros: r.macros,
+          // Chất xơ là một phần của carb: dòng thứ tư của bảng, theo gam so với mức ước tính (chủ dự án chọn 07/12/2026).
+          fiber: switch (fiber) {
+            NutrientStatus(:final totalAmount, target: final t?) => _FiberLine(
+              grams: totalAmount,
+              target: t.value,
+              onTap: onOpenFiber,
+            ),
+            _ => null,
+          },
+        ),
     ],
   );
+}
+
+/// Chất xơ trong bảng đạm, béo, carb: số gam trong ngày so với mức ước tính (không có tỷ lệ năng lượng, không vào thanh
+/// "Năng lượng đến từ"); chạm mở Chi tiết chất.
+class _FiberLine {
+  const _FiberLine({required this.grams, required this.target, required this.onTap});
+
+  final double grams;
+  final double target;
+  final VoidCallback onTap;
+
+  bool get met => grams >= target;
 }
 
 class _StatLine extends StatelessWidget {
@@ -985,7 +1052,8 @@ class _StatLine extends StatelessWidget {
 /// Chỉ dựng khi tỷ lệ được đánh giá (`DailyReport.macroRatioNotComputed` là null), nên phần trăm luôn có.
 class _MacroShareSection extends StatelessWidget {
   final List<MacroShare> macros;
-  const _MacroShareSection({required this.macros});
+  final _FiberLine? fiber;
+  const _MacroShareSection({required this.macros, this.fiber});
 
   static const _order = ['protein', 'fat', 'carbohydrate'];
 
@@ -1017,7 +1085,7 @@ class _MacroShareSection extends StatelessWidget {
           semanticsLabel: l10n.todayMacroBarSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate')),
         ),
         const SizedBox(height: AppSpacing.md),
-        _MacroTable(shares: sorted, swatch: style),
+        _MacroTable(shares: sorted, swatch: style, fiber: fiber),
       ],
     );
   }
@@ -1028,7 +1096,13 @@ class _MacroShareSection extends StatelessWidget {
 class _MacroTable extends StatelessWidget {
   final List<MacroShare> shares;
   final (Color, BarPattern) Function(String macro) swatch;
-  const _MacroTable({required this.shares, required this.swatch});
+
+  /// Dòng chất xơ ở cuối (cùng cột tên, lượng, mức, trạng thái); null thì không có.
+  final _FiberLine? fiber;
+  const _MacroTable({required this.shares, required this.swatch, this.fiber});
+
+  /// Cỡ ô màu ([ShareSwatch]); ô rỗng của dòng chất xơ cùng cỡ để bốn tên thẳng lề (chủ dự án chọn 07/12/2026).
+  static const _swatchSize = 12.0;
 
   @override
   Widget build(BuildContext context) {
@@ -1058,6 +1132,47 @@ class _MacroTable extends StatelessWidget {
       style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
     );
     final grey = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    final ww = context.wwColors;
+    final fiber = this.fiber;
+    final fiberStatus = fiber == null ? '' : (fiber.met ? l10n.todayFiberMet : l10n.todayMacroBelow);
+    String fiberSemantics(_FiberLine f) => l10n.todayFiberSemantics(
+      fmt(f.grams.roundToDouble()),
+      fmt(f.target),
+      f.met ? l10n.todayFiberMet : l10n.todayMacroBelow,
+    );
+    // Ô rỗng viền mảnh cùng cỡ ô màu (chủ dự án chọn 07/12/2026): đồng bộ với ba dòng trên mà vẫn cho thấy chất xơ không
+    // nằm trong thanh "Năng lượng đến từ". Không ngắt giữa hai chữ: cột tên không co hẹp hơn "Chất xơ".
+    Widget fiberName() => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: Container(
+            key: const ValueKey('fiber-swatch'),
+            width: _swatchSize,
+            height: _swatchSize,
+            decoration: BoxDecoration(
+              color: cs.surface,
+              border: Border.all(color: cs.outline, width: 0.5),
+              borderRadius: const BorderRadius.all(Radius.circular(3)),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        IntrinsicWidth(child: Text(l10n.todayFiberName, style: t.bodyMedium)),
+      ],
+    );
+    Widget fiberValue(_FiberLine f) => Text(
+      // Gam nguyên (vd. "3 g", không "2,54 g"): số lẻ làm cột lượng rộng ra, chữ trạng thái xuống dòng ở 360 dp.
+      l10n.todayFiberGrams(fmt(f.grams.roundToDouble())),
+      textAlign: TextAlign.right,
+      style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+    );
+    Widget fiberStatusLabel(_FiberLine f) => _StatusLabel(
+      icon: f.met ? Symbols.check_circle : Symbols.arrow_downward,
+      color: f.met ? ww.inRange : ww.warning,
+      text: fiberStatus,
+      emphasize: !f.met,
+    );
 
     if (large) {
       return Column(
@@ -1091,63 +1206,139 @@ class _MacroTable extends StatelessWidget {
                 ),
               ),
             ),
+          if (fiber != null)
+            InkWell(
+              onTap: fiber.onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+                child: Semantics(
+                  label: fiberSemantics(fiber),
+                  child: ExcludeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(child: fiberName()),
+                              const SizedBox(width: AppSpacing.sm),
+                              fiberValue(fiber),
+                            ],
+                          ),
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text('${l10n.todayFiberTargetLong(fmt(fiber.target))} · ', style: grey),
+                              fiberStatusLabel(fiber),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       );
     }
 
-    const gap = EdgeInsets.only(left: AppSpacing.lg);
+    // Khoảng cách cột 12 dp (cột lượng 4 dp): đủ chỗ cho tên "Chất xơ" mà mỗi dòng vẫn một hàng ở 360 dp.
+    const gap = EdgeInsets.only(left: AppSpacing.md);
     const rowPad = EdgeInsets.symmetric(vertical: AppSpacing.xs);
-    const pctPad = EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, 0, AppSpacing.xs);
-    return Semantics(
-      container: true,
-      label: shares.map(semantics).join('\n'),
-      child: ExcludeSemantics(
-        child: Table(
-          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-          columnWidths: const {
-            // Thừa chỗ: cột tên giãn. Thiếu chỗ: cột khoảng co trước (tiêu đề cột xuống dòng, ở 360 dp là đủ),
-            // sau đó cột trạng thái xuống dòng giữa các từ. Tên không bao giờ hẹp hơn chữ.
-            0: IntrinsicColumnWidth(flex: 1),
-            1: IntrinsicColumnWidth(),
-            2: IntrinsicColumnWidth(flex: 0.001),
-            3: IntrinsicColumnWidth(),
-          },
+    const pctPad = EdgeInsets.fromLTRB(AppSpacing.xs, AppSpacing.xs, 0, AppSpacing.xs);
+    // Trình đọc màn hình đọc mỗi dòng đạm, béo, carb một câu (nhãn của cả bảng); dòng chất xơ là nút riêng mở Chi tiết
+    // chất. Chạm dòng chất xơ ở ô nào cũng được (`TableRowInkWell`), gợn phủ cả dòng.
+    Widget quiet(Widget child) => ExcludeSemantics(child: child);
+    Widget fiberCell(_FiberLine f, Widget child) => quiet(TableRowInkWell(onTap: f.onTap, child: child));
+    final table = Table(
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      columnWidths: const {
+        // Thừa chỗ: cột tên giãn. Thiếu chỗ: cột khoảng co trước (tiêu đề cột xuống dòng, ở 360 dp là đủ),
+        // sau đó cột trạng thái xuống dòng giữa các từ. Tên không bao giờ hẹp hơn chữ.
+        0: IntrinsicColumnWidth(flex: 1),
+        1: IntrinsicColumnWidth(),
+        2: IntrinsicColumnWidth(flex: 0.001),
+        3: IntrinsicColumnWidth(),
+      },
+      children: [
+        TableRow(
           children: [
-            TableRow(
-              children: [
-                const SizedBox.shrink(),
-                const SizedBox.shrink(),
-                Padding(
-                  padding: gap,
-                  child: Text(l10n.todayMacroRangeHeader, style: grey),
-                ),
-                const SizedBox.shrink(),
-              ],
-            ),
-            for (final s in shares)
-              TableRow(
-                children: [
-                  Padding(padding: rowPad, child: nameCell(s)),
-                  Padding(padding: pctPad, child: pctCell(s)),
-                  Padding(
-                    padding: gap,
-                    // Khoảng "45–65%" không bị ngắt ở gạch ngang khi cột co.
-                    child: IntrinsicWidth(
-                      child: Text(
-                        l10n.todayMacroRangeShort(s.amdr.min.round(), s.amdr.max.round()),
-                        style: tabularNumberStyle(grey),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: gap,
-                    child: _MacroStatus(status: s.status!),
-                  ),
-                ],
+            const SizedBox.shrink(),
+            const SizedBox.shrink(),
+            quiet(
+              Padding(
+                padding: gap,
+                child: Text(l10n.todayMacroRangeHeader, style: grey),
               ),
+            ),
+            const SizedBox.shrink(),
           ],
         ),
-      ),
+        for (final s in shares)
+          TableRow(
+            children: [
+              quiet(Padding(padding: rowPad, child: nameCell(s))),
+              quiet(Padding(padding: pctPad, child: pctCell(s))),
+              quiet(
+                Padding(
+                  padding: gap,
+                  // Khoảng "45–65%" không bị ngắt ở gạch ngang khi cột co.
+                  child: IntrinsicWidth(
+                    child: Text(
+                      l10n.todayMacroRangeShort(s.amdr.min.round(), s.amdr.max.round()),
+                      style: tabularNumberStyle(grey),
+                    ),
+                  ),
+                ),
+              ),
+              quiet(
+                Padding(
+                  padding: gap,
+                  child: _MacroStatus(status: s.status!),
+                ),
+              ),
+            ],
+          ),
+        if (fiber != null)
+          TableRow(
+            children: [
+              TableRowInkWell(
+                onTap: fiber.onTap,
+                child: Semantics(
+                  label: fiberSemantics(fiber),
+                  child: ExcludeSemantics(
+                    // Dòng cao đủ 48 dp để chạm.
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+                      child: Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: fiberName()),
+                    ),
+                  ),
+                ),
+              ),
+              fiberCell(fiber, Padding(padding: pctPad, child: fiberValue(fiber))),
+              fiberCell(
+                fiber,
+                Padding(
+                  padding: gap,
+                  child: IntrinsicWidth(
+                    child: Text(l10n.todayFiberTargetShort(fmt(fiber.target)), style: tabularNumberStyle(grey)),
+                  ),
+                ),
+              ),
+              fiberCell(fiber, Padding(padding: gap, child: fiberStatusLabel(fiber))),
+            ],
+          ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(container: true, label: shares.map(semantics).join('\n'), child: table),
+        // Chất xơ theo gam và là mức ước tính (AI), khác ba dòng trên (tỷ lệ năng lượng, khoảng khuyến nghị).
+        if (fiber != null) Text(l10n.todayFiberNote, style: grey),
+      ],
     );
   }
 }
@@ -1165,14 +1356,34 @@ class _MacroStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
     final ww = context.wwColors;
     final (icon, color) = switch (status) {
       RangeStatus.within => (Symbols.check_circle, ww.inRange),
       RangeStatus.above => (Symbols.arrow_upward, ww.warning),
       RangeStatus.below => (Symbols.arrow_downward, ww.warning),
     };
+    return _StatusLabel(
+      icon: icon,
+      color: color,
+      text: _statusText(AppLocalizations.of(context), status),
+      emphasize: status != RangeStatus.within,
+    );
+  }
+}
+
+/// Biểu tượng nhỏ và chữ trạng thái của một dòng trong bảng đạm, béo, carb; [emphasize] (ngoài khoảng) chữ đậm màu hơn.
+class _StatusLabel extends StatelessWidget {
+  const _StatusLabel({required this.icon, required this.color, required this.text, required this.emphasize});
+
+  final IconData icon;
+  final Color color;
+  final String text;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1180,71 +1391,107 @@ class _MacroStatus extends StatelessWidget {
         const SizedBox(width: AppSpacing.xs),
         // Màn hẹp (360 dp): chữ xuống dòng thay vì tràn.
         Flexible(
-          child: Text(
-            _statusText(AppLocalizations.of(context), status),
-            style: t.bodySmall?.copyWith(color: status == RangeStatus.within ? cs.onSurfaceVariant : cs.onSurface),
-          ),
+          child: Text(text, style: t.bodySmall?.copyWith(color: emphasize ? cs.onSurface : cs.onSurfaceVariant)),
         ),
       ],
     );
   }
 }
 
-class _SugarCard extends StatelessWidget {
+/// Thẻ cảnh báo đường bổ sung (đặc tả nutrient-groups): chỉ dựng khi có bữa quá giới hạn mỗi bữa.
+class _SugarOverCard extends StatelessWidget {
+  const _SugarOverCard({required this.sugar, required this.maxMeal, required this.isToday});
+
   final SugarCheck sugar;
   final double maxMeal;
   final bool isToday;
-  const _SugarCard({required this.sugar, required this.maxMeal, required this.isToday});
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
-    final hasOverMeal = sugar.mealsOverLimit.isNotEmpty;
+    final fg = context.wwColors.onWarningContainer;
     final l10n = AppLocalizations.of(context);
-    final fg = hasOverMeal ? ww.onWarningContainer : cs.onSurface;
-    final header = ResponsiveStatRow(
-      leading: Text(l10n.todaySugarHeader, style: t.titleSmall?.copyWith(color: fg)),
-      trailing: Text(
-        isToday ? l10n.todaySugarTotal(fmt(sugar.addedSugarG)) : l10n.todaySugarTotalDay(fmt(sugar.addedSugarG)),
-        style: tabularNumberStyle(t.titleSmall?.copyWith(color: fg)),
-      ),
-    );
-    final unknown = sugar.unknownSugarFoods.isEmpty
-        ? null
-        : Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: Text(
-              l10n.todaySugarUnknown(sugar.unknownSugarFoods.length),
-              style: t.bodySmall?.copyWith(color: hasOverMeal ? ww.onWarningContainer : cs.onSurfaceVariant),
-            ),
-          );
-
-    if (!hasOverMeal) {
-      return Card.outlined(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, ?unknown]),
-        ),
-      );
-    }
+    final small = t.bodySmall?.copyWith(color: fg);
     return NoticeCard(
       tone: NoticeTone.warning,
+      title: l10n.todaySugarHeader,
       children: [
-        header,
-        const SizedBox(height: AppSpacing.xs),
+        Text(
+          isToday ? l10n.todaySugarTotal(fmt(sugar.addedSugarG)) : l10n.todaySugarTotalDay(fmt(sugar.addedSugarG)),
+          style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg, fontWeight: FontWeight.w500)),
+        ),
         Text(
           l10n.todaySugarMealsOver(
             fmt(maxMeal),
             [for (final a in sugar.mealsOverLimit) l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams))]
                 .join(', '),
           ),
-          style: tabularNumberStyle(t.bodySmall?.copyWith(color: ww.onWarningContainer)),
+          style: tabularNumberStyle(small),
         ),
-        ?unknown,
+        if (sugar.unknownSugarFoods.isNotEmpty)
+          Text(l10n.todaySugarUnknown(sugar.unknownSugarFoods.length), style: small),
       ],
+    );
+  }
+}
+
+/// Khung "Cảnh báo hôm nay": tiêu đề, số cảnh báo, ✕ đóng cả khung; bên trong là từng thẻ cảnh báo.
+class _WarningsBox extends StatelessWidget {
+  const _WarningsBox({required this.count, required this.onClose, required this.children, this.footer});
+
+  final int count;
+  final VoidCallback onClose;
+  final List<Widget> children;
+
+  /// Câu khuyên chung ở cuối khung; null: không có.
+  final String? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final ww = context.wwColors;
+    final fg = ww.onWarningContainer;
+    // Một thẻ cảnh báo duy nhất (M3 không lồng card, rà soát 08/12/2026): các mục bên trong cùng nền nên phẳng, ngăn
+    // nhau bằng đường kẻ mảnh.
+    return Card.filled(
+      margin: EdgeInsets.zero,
+      color: ww.warningContainer,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.xs, AppSpacing.xs, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(l10n.todayWarningsTitle(count), style: t.titleSmall?.copyWith(color: fg)),
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.todayAlertHideTooltip,
+                  icon: const Icon(Symbols.close),
+                  color: fg,
+                  onPressed: onClose,
+                ),
+              ],
+            ),
+          ),
+          for (final (i, c) in children.indexed) ...[
+            if (i > 0)
+              Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg, color: fg.withValues(alpha: 0.2)),
+            c,
+          ],
+          if (footer case final text?)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+              child: Text(text, style: t.bodySmall?.copyWith(color: fg)),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -1290,91 +1537,6 @@ class _TwoSegmentLegend extends StatelessWidget {
   }
 }
 
-class _NutrientRow extends StatelessWidget {
-  final NutrientStatus status;
-  final NutrientDef def;
-  final bool overLimit;
-  final VoidCallback onTap;
-
-  /// Thư viện món hầu như không có số liệu chất này và tổng bằng 0: "Chưa có số liệu từ món ăn", thanh trống.
-  final bool noFoodData;
-
-  const _NutrientRow({
-    required this.status,
-    required this.def,
-    required this.overLimit,
-    required this.onTap,
-    this.noFoodData = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final target = status.target;
-    final pct = status.percentOfTarget ?? 0;
-    // Đơn vị hiển thị (vitamin D mcg hoặc IU; đặc tả ui-batch-3, mục C).
-    final nu = NutrientUnits.of(context);
-    final u = nu.unit(def);
-    final l10n = AppLocalizations.of(context);
-    final name = target?.isEstimate == true ? l10n.todayNutrientEstimate(def.nameVi) : def.nameVi;
-    final valueText = noFoodData
-        ? l10n.todayNutrientNoFoodData
-        : target != null
-        ? l10n.todayNutrientValueTarget(
-            nu.text(def.id, status.totalAmount),
-            nu.text(def.id, target.value),
-            u,
-            pct.round(),
-          )
-        : l10n.todayNutrientValue(nu.text(def.id, status.totalAmount), u);
-    final foodAndFort = status.foodAmount + status.fortifiedAmount;
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
-
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ResponsiveStatRow(
-          leading: Text(name, style: t.bodyLarge),
-          trailing: Text(
-            valueText,
-            style: tabularNumberStyle(
-              t.bodyMedium?.copyWith(
-                color: overLimit ? ww.scheme.error : cs.onSurfaceVariant,
-                fontWeight: overLimit ? FontWeight.w500 : FontWeight.w400,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        TwoSegmentProgressBar(
-          foodAmount: foodAndFort,
-          supplementAmount: status.supplementAmount,
-          targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
-          overLimit: overLimit,
-          semanticsLabel: l10n.todayNutrientSemantics(name, valueText),
-        ),
-      ],
-    );
-
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        // Mũi tên ở đuôi: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được"). Lề phải 16 bằng lề trái và bằng
-        // mọi `ListTile` của app (theme đặt đệm dòng danh sách 16 hai đầu, chủ dự án góp ý 06/12/2026).
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.md),
-        child: Row(
-          children: [
-            Expanded(child: content),
-            const SizedBox(width: AppSpacing.sm),
-            Icon(Symbols.chevron_right, color: cs.onSurfaceVariant),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Thẻ vượt giới hạn an toàn: một chất, chất vừa vượt gần nhất; thẻ cảnh báo, đỏ ở tiêu đề, lượng, cụm vượt (đặc tả
 /// ui-fixes-batch-1, mục 6; ui-dong-bo).
 class _UlBanner extends StatelessWidget {
@@ -1409,7 +1571,6 @@ class _UlBanner extends StatelessWidget {
     return NoticeCard(
       tone: NoticeTone.warning,
       accentColor: red,
-      title: l10n.nutrientUlExceeded,
       actions: [
         TextButton.icon(
           onPressed: () => onOpenNutrient(f.nutrientId),
@@ -1419,7 +1580,6 @@ class _UlBanner extends StatelessWidget {
         ),
       ],
       children: [
-        const SizedBox(height: AppSpacing.xs),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
@@ -1450,8 +1610,6 @@ class _UlBanner extends StatelessWidget {
         ],
         // Nguồn của lượng vượt; câu khuyên theo nguồn (đặc tả alerts-improve-1, mục A).
         if (source != null) ...[const SizedBox(height: AppSpacing.xs), Text(source, style: tabularNumberStyle(note))],
-        const SizedBox(height: AppSpacing.md),
-        Text(ulFromFoodOnly(split) ? l10n.todayUlFoodAdvice : l10n.todayUlFooter, style: note),
       ],
     );
   }

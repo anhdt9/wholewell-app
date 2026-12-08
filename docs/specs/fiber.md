@@ -45,7 +45,7 @@ Người dùng thấy lượng chất xơ trong ngày so với mức khuyến ng
   - `labelFiber` "Chất xơ (g)";
   - `previewFiber` "Chất xơ: {grams} g".
 - **Luồng xử lý:**
-  1. **Tab Hôm nay** (`today_screen.dart`): dưới thẻ danh sách vitamin và khoáng chất là một thẻ riêng cho chất xơ.
+  1. **Tab Hôm nay** (`today_screen.dart`): dưới thẻ danh sách vitamin và khoáng chất là một thẻ riêng cho chất xơ. **Từ 07/12/2026 (chủ dự án chọn):** chất xơ là **dòng cuối của bảng đạm, béo, carb** trong thẻ Năng lượng và đa lượng (vì là một phần của carb), cùng cột: tên (không ô màu, vì không nằm trong thanh "Năng lượng đến từ", mà là ô rỗng viền mảnh cùng cỡ để bốn tên thẳng lề trái; khoảng cách cột 12 dp để ở 360 dp mỗi dòng vẫn một hàng), số gam trong ngày, "≥ {mức} g" ở cột Khuyến nghị, trạng thái ✓ "Đủ" hoặc ↓ "Thấp hơn"; dưới bảng một dòng "Chất xơ tính theo gam, so với mức ước tính." Chữ lớn: "Mức ước tính từ {mức} g · trạng thái". Chạm dòng mở Chi tiết chất. Chỉ hiện khi bảng hiện (có món và đủ số đạm, béo, carb); không theo bộ lọc vi chất.
      - Thẻ dùng lại `_NutrientRow`: thanh hai màu thực phẩm/bổ sung, "ước tính", chạm mở Chi tiết chất.
      - Bộ lọc của danh sách không áp lên thẻ này.
      - Thẻ ẩn khi không có mức khuyến nghị cho hồ sơ.
@@ -66,7 +66,7 @@ Người dùng thấy lượng chất xơ trong ngày so với mức khuyến ng
 
 ## Tiêu chí đạt
 
-- [ ] Tab Hôm nay: thẻ chất xơ nằm dưới thẻ vitamin và khoáng chất. Thẻ có tên "Chất xơ", lượng/mức "… g" và "ước tính", chạm mở Chi tiết chất xơ. Đổi bộ lọc danh sách không làm thẻ này ẩn (test màn).
+- [ ] Tab Hôm nay: thẻ chất xơ nằm dưới thẻ vitamin và khoáng chất (từ 07/12/2026: trong thẻ Năng lượng, dưới đạm, béo, carb). Thẻ có tên "Chất xơ", lượng/mức "… g" và "ước tính", chạm mở Chi tiết chất xơ. Đổi bộ lọc danh sách không làm thẻ này ẩn (test màn).
 - [ ] Ghi món có 10 g chất xơ và uống bổ sung 5 g chất xơ: thẻ hiện tổng 15 g, thanh có cả phần thực phẩm và phần bổ sung (test màn).
 - [ ] Bộ đọc nhãn: "Dietary Fiber 5 g" thành chất xơ 5 g. Nhãn có "Dietary Fiber 6 g" và "Soluble Fiber 4 g" chỉ cho một dòng chất xơ 6 g. "Chất xơ 3 g" thành chất xơ 3 g (test đơn vị).
 - [ ] DSLD: sản phẩm có fact "Dietary Fiber 5 g" thành thành phần chất xơ 5 g (test đơn vị).

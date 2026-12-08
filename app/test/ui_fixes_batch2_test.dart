@@ -120,15 +120,14 @@ void main() {
       addTearDown(state.dispose);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byType(MacroShareBar));
-      await tester.pumpAndSettle();
+      await scrollToTodayEnergy(tester);
 
       expect(find.text('Khuyến nghị'), findsOneWidget);
       expect(find.text('10–35%'), findsOneWidget);
       expect(find.text('20–35%'), findsOneWidget);
       expect(find.text('45–65%'), findsOneWidget);
       expect(find.text('Cao hơn'), findsOneWidget);
-      expect(find.text('Thấp hơn'), findsNWidgets(2));
+      expect(find.text('Thấp hơn'), findsNWidgets(3), reason: 'đạm, carb và chất xơ (dòng cuối bảng, chưa ăn xơ)');
       expect(find.textContaining('khoảng 10'), findsNothing, reason: 'bỏ chữ cũ');
       expect(find.byIcon(Symbols.info), findsNothing, reason: 'bỏ icon ⓘ');
       expect(find.byType(ShareSwatch), findsNWidgets(3), reason: 'mỗi dòng một ô màu; không còn hàng chú giải');
@@ -144,7 +143,7 @@ void main() {
       addTearDown(state.dispose);
       await pumpWholeWellApp(tester, state, textScale: 2.0);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byType(MacroShareBar));
+      await tester.scrollUntilVisible(find.byType(MacroShareBar), 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
 
       expect(find.text('Khuyến nghị'), findsNothing, reason: 'chữ lớn không có hàng tiêu đề cột');
@@ -168,7 +167,7 @@ void main() {
       );
       await pumpWholeWellApp(tester, state, textScale: scale);
       await tester.pumpAndSettle();
-      // Biểu tượng cảnh báo của thẻ nằm giữa dòng tiêu đề.
+      // Biểu tượng cảnh báo của thẻ nằm giữa dòng tiêu đề (thẻ cảnh báo đường bổ sung, đặc tả nutrient-groups).
       final text = find.text('Đường bổ sung');
       await tester.scrollUntilVisible(text, 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();

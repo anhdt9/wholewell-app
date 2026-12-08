@@ -92,8 +92,17 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
     expect((tester.widget<Badge>(_badge).label! as Text).data, '4');
-    expect(find.text('Xem chi tiết'), findsOneWidget);
+    expect(find.text('Xem chi tiết'), findsNWidgets(2), reason: 'khung cảnh báo có cả kẽm và sắt');
+    // Khung cảnh báo cao hơn trước (đủ mọi chất vượt): thẻ Lưu ý lịch nằm dưới, cuộn tới.
+    await tester.scrollUntilVisible(find.text('Lưu ý lịch'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     expect(find.text('Lưu ý lịch'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Cảnh báo hôm nay ('),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(
       find.bySemanticsLabel('Cảnh báo hôm nay: 2 chất vượt giới hạn, 2 lưu ý lịch, 4 mục chưa đọc'),
       findsOneWidget,

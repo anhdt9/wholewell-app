@@ -30,6 +30,19 @@ flowchart LR
 
 ### Tab Hôm nay
 
+**Từ 07/12/2026 (chủ dự án chọn):** chất xơ là dòng cuối bảng đạm, béo, carb trong thẻ Năng lượng và đa lượng, cùng cột với ba dòng trên. Wireframe dưới là bản cũ.
+
+```
+Năng lượng đến từ
+[▓▓▓▓▓▓▒▒▒▒▒▒▒▒░░░░░░]
+                  Khuyến nghị
+■ Đạm      22%    10–35%    ✓ Trong khoảng
+▨ Béo      45%    20–35%    ↑ Cao hơn
+⁘ Carb     33%    45–65%    ↓ Thấp hơn
+□ Chất xơ  15 g   ≥ 25 g    ↓ Thấp hơn      ← ô rỗng viền mảnh thay ô màu (không trong thanh), tên thẳng lề; chạm mở Chi tiết chất
+Chất xơ tính theo gam, so với mức ước tính.
+```
+
 ```
 Vitamin và khoáng chất
 [Tất cả] [Có bổ sung] [Chưa đủ] [Vượt giới hạn an toàn]

@@ -444,7 +444,7 @@ void main() {
         usePhoneViewport(tester, size: const Size(400, 1600));
         await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
         expect(find.text('Đủ uống đến hết 13/12'), findsOneWidget);
-        expect(find.text('Ngày 14/12 còn 3 viên'), findsOneWidget);
+        expect(find.text('Ngày 14/12 còn 3\u00a0viên'), findsOneWidget);
         expect(find.text('1 lần chưa đánh dấu'), findsOneWidget);
         expect(find.text('Mỗi ngày 4 viên lúc 20:00'), findsOneWidget);
       });

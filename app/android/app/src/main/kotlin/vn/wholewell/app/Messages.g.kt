@@ -450,26 +450,30 @@ data class PbReminderSlot (
 }
 
 /**
- * Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay).
+ * Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); [text] là dòng
+ * "{tên}: còn {số} {đơn vị}" trên thông báo (chỉ khi người dùng bật hiện tên trên thông báo).
  *
  * Generated class from Pigeon that represents data sent in messages.
  */
 data class PbLowStockEntry (
   val productId: Long,
-  val day: String
+  val day: String,
+  val text: String? = null
 )
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): PbLowStockEntry {
       val productId = pigeonVar_list[0] as Long
       val day = pigeonVar_list[1] as String
-      return PbLowStockEntry(productId, day)
+      val text = pigeonVar_list[2] as String?
+      return PbLowStockEntry(productId, day, text)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       productId,
       day,
+      text,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -480,17 +484,18 @@ data class PbLowStockEntry (
       return true
     }
     val other = other as PbLowStockEntry
-    return MessagesPigeonUtils.deepEquals(this.productId, other.productId) && MessagesPigeonUtils.deepEquals(this.day, other.day)
+    return MessagesPigeonUtils.deepEquals(this.productId, other.productId) && MessagesPigeonUtils.deepEquals(this.day, other.day) && MessagesPigeonUtils.deepEquals(this.text, other.text)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + MessagesPigeonUtils.deepHash(this.productId)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.day)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.text)
     return result
   }
   override fun toString(): String {
-    return "PbLowStockEntry(productId=$productId, day=$day)"
+    return "PbLowStockEntry(productId=$productId, day=$day, text=$text)"
   }
 }
 private open class MessagesPigeonCodec : StandardMessageCodec() {

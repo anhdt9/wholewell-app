@@ -32,8 +32,11 @@ data class ReminderSlot(
 /** Các lịch đã đánh dấu (uống hoặc bỏ qua) trong một ngày. */
 data class HandledDay(val day: String, val scheduleIds: Set<Int>)
 
-/** Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay). */
-data class LowStockEntry(val productId: Int, val day: String)
+/**
+ * Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); [text] là dòng
+ * "{tên}: còn {số} {đơn vị}" trên thông báo, null khi người dùng tắt hiện tên.
+ */
+data class LowStockEntry(val productId: Int, val day: String, val text: String? = null)
 
 /** Một lần "Nhắc sau 30 phút" đang chờ: nhắc lại giờ [timeOfDayMinutes] của ngày [day] lúc [atMillis]. */
 data class PendingSnooze(val timeOfDayMinutes: Int, val day: String, val atMillis: Long)
@@ -204,14 +207,24 @@ object ReminderLogic {
     fun pruneFired(fired: Set<Int>, lowProductIds: Set<Int>): Set<Int> = fired intersect lowProductIds
 
     fun encodeLowStock(entries: List<LowStockEntry>): String =
-        entries.joinToString("\n") { "${it.productId}|${it.day}" }
+        entries.joinToString("\n") { e ->
+            val text = e.text?.replace('\n', ' ')?.takeIf { it.isNotBlank() }
+            if (text == null) "${e.productId}|${e.day}" else "${e.productId}|${e.day}|$text"
+        }
 
     fun decodeLowStock(raw: String?): List<LowStockEntry> =
         raw.orEmpty().lines().mapNotNull { line ->
-            val parts = line.split('|')
-            if (parts.size != 2) return@mapNotNull null
-            LowStockEntry(parts[0].toIntOrNull() ?: return@mapNotNull null, parts[1])
+            // Dòng chữ (phần thứ ba) có thể chứa '|': chỉ tách hai lần.
+            val parts = line.split('|', limit = 3)
+            if (parts.size < 2) return@mapNotNull null
+            LowStockEntry(parts[0].toIntOrNull() ?: return@mapNotNull null, parts[1], parts.getOrNull(2))
         }
+
+    /** Nội dung thông báo "sắp hết": mỗi sản phẩm một dòng khi có chữ; không có thì câu chung. */
+    fun lowStockBody(due: List<LowStockEntry>): String {
+        val lines = due.mapNotNull { it.text }
+        return if (lines.isEmpty()) TEXT_LOW_STOCK_BODY else lines.joinToString("\n")
+    }
 
     fun encodeIds(ids: Set<Int>): String = ids.sorted().joinToString(",")
 

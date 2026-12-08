@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
 import 'package:wholewell/domain/label_food_builder.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
+import 'package:wholewell/ui/common/data_viz.dart';
+import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -83,46 +85,68 @@ void main() {
     expect(preview.fiber, 2);
   });
 
-  testWidgets('Hôm nay: thẻ chất xơ dưới vitamin và khoáng chất, cộng thực phẩm và bổ sung, không theo bộ lọc', (
-    tester,
-  ) async {
-    final state = testApp(pack: pack, repo: InMemoryJournalRepository());
-    await state.start();
-    await state.completeFirstConsent(ageYears: 30, caution: false);
-    await state.saveOnboardingBodyProfile(
-      const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.active),
-    );
-    addTearDown(state.dispose);
-    await state.addItem(
-      const IntakeItem(
-        label: 'Yến mạch',
-        source: IntakeSource.food,
-        meal: MealSlot.breakfast,
-        nutrients: {'energyKcal': 300, 'carbohydrate': 50, 'fiber': 10},
-      ),
-    );
-    await state.recordDose('Bột chất xơ', const [
-      IntakeLine(nutrientId: 'fiber', source: IntakeSource.supplement, amounts: {'fiber': 5}),
-    ]);
+  testWidgets(
+    'Hôm nay: chất xơ là dòng cuối bảng đạm, béo, carb (gam, mức ước tính, trạng thái); cộng thực phẩm và bổ sung; '
+    'không theo bộ lọc; chạm mở Chi tiết chất',
+    (tester) async {
+      final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+      await state.start();
+      await state.completeFirstConsent(ageYears: 30, caution: false);
+      await state.saveOnboardingBodyProfile(
+        const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.active),
+      );
+      addTearDown(state.dispose);
+      await state.addItem(
+        const IntakeItem(
+          label: 'Yến mạch',
+          source: IntakeSource.food,
+          meal: MealSlot.breakfast,
+          nutrients: {'energyKcal': 300, 'protein': 10, 'fat': 5, 'carbohydrate': 50, 'fiber': 10},
+        ),
+      );
+      await state.recordDose('Bột chất xơ', const [
+        IntakeLine(nutrientId: 'fiber', source: IntakeSource.supplement, amounts: {'fiber': 5}),
+      ]);
 
-    // Màn cao để cả tiêu đề danh sách và thẻ chất xơ cùng được dựng (danh sách lười).
-    await tester.binding.setSurfaceSize(const Size(480, 6000));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await pumpWholeWellApp(tester, state);
-    await tester.pumpAndSettle();
-    final row = find.text('Chất xơ (ước tính)');
-    expect(row, findsOneWidget);
-    expect(find.textContaining('15/25 g'), findsOneWidget, reason: 'nữ 31–50: mức khuyến nghị 25 g');
+      // Màn cao để cả thẻ Năng lượng và danh sách vi chất cùng được dựng (danh sách lười).
+      await tester.binding.setSurfaceSize(const Size(480, 6000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      final row = find.text('Chất xơ');
+      expect(row, findsOneWidget);
+      // Cùng bảng với đạm, béo, carb (chủ dự án chọn 07/12/2026): lượng, mức ước tính (nữ 19–50: 25 g), trạng thái.
+      final table = find.ancestor(of: row, matching: find.byType(Table));
+      expect(table, findsOneWidget);
+      expect(find.descendant(of: table, matching: find.text('15 g')), findsOneWidget);
+      expect(find.descendant(of: table, matching: find.text('≥ 25 g')), findsOneWidget);
+      expect(find.descendant(of: table, matching: find.text('Carb')), findsOneWidget);
+      expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(find.text('Carb')).dy), reason: 'dưới carb');
+      expect(tester.getTopLeft(row).dx, tester.getTopLeft(find.text('Carb')).dx, reason: 'bốn tên thẳng lề trái');
+      final box = find.byKey(const ValueKey('fiber-swatch'));
+      expect(tester.getSize(box), tester.getSize(find.byType(ShareSwatch).first), reason: 'ô rỗng cùng cỡ ô màu');
+      expect(tester.getTopLeft(box).dx, tester.getTopLeft(find.byType(ShareSwatch).first).dx);
+      expect(find.text('Chất xơ tính theo gam, so với mức ước tính.'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Chất xơ 15 g, mức ước tính từ 25 g, Thấp hơn')), findsOneWidget);
+      // Thẻ Năng lượng nằm dưới danh sách vitamin (bố cục ba phần, chủ dự án chọn 08/12/2026).
+      expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(find.text('Vitamin và khoáng chất')).dy));
 
-    // Thẻ chất xơ nằm dưới thẻ danh sách vitamin và khoáng chất.
-    final header = find.text('Vitamin và khoáng chất');
-    expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(header).dy));
+      // Bộ lọc "Vượt giới hạn an toàn" không ẩn chất xơ (nằm ở thẻ Năng lượng).
+      await tester.ensureVisible(find.text('Vượt giới hạn an toàn'));
+      await tester.tap(find.text('Vượt giới hạn an toàn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chất xơ', skipOffstage: false), findsOneWidget);
 
-    // Bộ lọc "Vượt giới hạn an toàn" làm danh sách trống nhưng không ẩn thẻ chất xơ.
-    await tester.ensureVisible(find.text('Vượt giới hạn an toàn'));
-    await tester.tap(find.text('Vượt giới hạn an toàn'));
-    await tester.pumpAndSettle();
-    expect(find.text('Chất xơ (ước tính)', skipOffstage: false), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      // Chạm dòng chất xơ: Chi tiết chất. Màn về cỡ điện thoại trước khi chuyển màn (ảnh chụp hiệu ứng chuyển màn của
+      // màn 6000 dp quá lớn để vẽ trong test).
+      await tester.binding.setSurfaceSize(const Size(480, 1600));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byType(NutrientDetailScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

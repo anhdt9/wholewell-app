@@ -117,6 +117,22 @@ void main() {
         expect(sync.enabled, isTrue);
         expect(sync.lowProductIds, [low]);
         expect({for (final e in sync.entries) e.productId: e.day}, {low: _today, plenty: '2026-12-22'});
+        // Tên và số còn lại dự kiến sáng ngày báo (chủ dự án yêu cầu 08/12/2026): Kẽm dùng 4 viên/ngày từ 05/12 tới
+        // 21/12 thì sáng 22/12 còn 32 viên.
+        expect(
+          {for (final e in sync.entries) e.productId: e.text},
+          {low: 'Magie: còn 8 viên', plenty: 'Kẽm: còn 32 viên'},
+        );
+
+        // Tắt "Hiện tên sản phẩm trên thông báo": chỉ câu chung, không tên.
+        unawaited(
+          (() async {
+            final dayTimes = (await state.settingsRepository.read()).dayTimes;
+            await state.settingsRepository.saveDayTimes(dayTimes.copyWith(reminderShowDetails: false));
+          })(),
+        );
+        async.flushMicrotasks();
+        expect([for (final e in scheduler.lowStock!.entries) e.text], [null, null]);
 
         // Tắt công tắc riêng: hủy.
         unawaited(state.settingsRepository.setLowStockNotice(false));

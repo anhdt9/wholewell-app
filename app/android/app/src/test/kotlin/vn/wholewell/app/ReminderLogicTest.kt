@@ -291,6 +291,18 @@ class ReminderLogicTest {
     fun encodeDecodeSapHet() {
         val entries = listOf(LowStockEntry(7, "2026-12-05"), LowStockEntry(8, "2026-12-09"))
         assertEquals(entries, ReminderLogic.decodeLowStock(ReminderLogic.encodeLowStock(entries)))
+        // Dòng chữ trên thông báo (có thể chứa '|') giữ nguyên qua mã hóa; nội dung mỗi sản phẩm một dòng.
+        val named = listOf(
+            LowStockEntry(7, "2026-12-05", "Bluebonnet Chelated Magnesium: còn 12 viên"),
+            LowStockEntry(8, "2026-12-09", "A | B: còn 3 viên"),
+            LowStockEntry(9, "2026-12-09"),
+        )
+        assertEquals(named, ReminderLogic.decodeLowStock(ReminderLogic.encodeLowStock(named)))
+        assertEquals(
+            "Bluebonnet Chelated Magnesium: còn 12 viên\nA | B: còn 3 viên",
+            ReminderLogic.lowStockBody(named),
+        )
+        assertEquals(ReminderLogic.TEXT_LOW_STOCK_BODY, ReminderLogic.lowStockBody(entries))
         assertTrue(ReminderLogic.decodeLowStock(null).isEmpty())
         assertTrue(ReminderLogic.decodeLowStock("hỏng").isEmpty())
         assertEquals(setOf(3, 1), ReminderLogic.decodeIds(ReminderLogic.encodeIds(setOf(3, 1))))

@@ -18,7 +18,12 @@ const _hiddenSnack = 'Đã ẩn. Cần thì vào Tôi, mục Nhắc giờ.';
 const _meOn = 'Đang bật';
 const _meOff = 'Chưa bật';
 const _meLate = 'Đang bật · có thể trễ';
-const _nextDose = 'Lần uống 07:00';
+
+/// Giờ lịch: đúng phút lúc chạy test, để thẻ lần uống kế tiếp luôn hiện (thẻ chỉ hiện từ 1 giờ trước giờ uống, đặc tả
+/// next-dose-card); lịch cố định 07:00 làm test hỏng khi chạy trước 06:00.
+final int _doseMinutes = clock.now().hour * 60 + clock.now().minute;
+String get _nextDose =>
+    'Lần uống ${(_doseMinutes ~/ 60).toString().padLeft(2, '0')}:${(_doseMinutes % 60).toString().padLeft(2, '0')}';
 
 /// Đọc quyền báo thức chính xác lỗi khi [fail].
 class _FailingPermissionService extends FakeNotificationService {
@@ -33,7 +38,7 @@ class _FailingPermissionService extends FakeNotificationService {
   }
 }
 
-/// Đã xong onboarding, có một sản phẩm với lịch 07:00; [enabled] là đã bật nhắc giờ, [scheduleFrom] là ngày lịch bắt
+/// Đã xong onboarding, có một sản phẩm với lịch lúc chạy test; [enabled] là đã bật nhắc giờ, [scheduleFrom] là ngày lịch bắt
 /// đầu.
 Future<AppBootstrap> _readyState(
   FakeNotificationService notifications, {
@@ -53,7 +58,7 @@ Future<AppBootstrap> _readyState(
     ingredients: const [],
     initialBoxRemaining: 30,
   );
-  await state.addSchedule(product, 420, 1, validFrom: dayKey(scheduleFrom ?? clock.now()));
+  await state.addSchedule(product, _doseMinutes, 1, validFrom: dayKey(scheduleFrom ?? clock.now()));
   if (enabled) await state.grantNotificationConsent('notif-1');
   return state;
 }

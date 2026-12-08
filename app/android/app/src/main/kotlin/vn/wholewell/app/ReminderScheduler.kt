@@ -237,19 +237,21 @@ class ReminderScheduler(
                 val fired = ReminderLogic.decodeIds(prefs.getString(KEY_LOW_FIRED, null))
                 val due = ReminderLogic.lowStockDue(entries, fired, today())
                 if (due.isNotEmpty()) {
-                    showLowStockNotice(ctx)
+                    showLowStockNotice(ctx, ReminderLogic.lowStockBody(due))
                     prefs.edit().putString(KEY_LOW_FIRED, ReminderLogic.encodeIds(fired + due.map { it.productId })).apply()
                 }
             }
             armLowStock(ctx)
         }
 
-        private fun showLowStockNotice(ctx: Context) {
+        private fun showLowStockNotice(ctx: Context, body: String) {
             ensureChannels(ctx)
             val notif = Notification.Builder(ctx, NOTIF_LOW_STOCK_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_wholewell)
                 .setContentTitle(ReminderLogic.TEXT_LOW_STOCK_TITLE)
-                .setContentText(ReminderLogic.TEXT_LOW_STOCK_BODY)
+                .setContentText(body)
+                // Nhiều sản phẩm: kéo xuống thấy đủ mỗi sản phẩm một dòng.
+                .setStyle(Notification.BigTextStyle().bigText(body))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .setContentIntent(activityIntent(ctx, "openSupplements", LOW_STOCK_REQUEST + 1, 0, emptyList(), ""))
@@ -623,7 +625,7 @@ class ReminderScheduler(
         }
         prefs.edit()
             .putBoolean(KEY_LOW_ON, enabled)
-            .putString(KEY_LOW_ENTRIES, ReminderLogic.encodeLowStock(if (enabled) entries.map { LowStockEntry(it.productId.toInt(), it.day) } else emptyList()))
+            .putString(KEY_LOW_ENTRIES, ReminderLogic.encodeLowStock(if (enabled) entries.map { LowStockEntry(it.productId.toInt(), it.day, it.text) } else emptyList()))
             .putString(KEY_LOW_FIRED, ReminderLogic.encodeIds(fired))
             .apply()
         if (!enabled) notificationManager(context).cancel(LOW_STOCK_NOTIF_ID)

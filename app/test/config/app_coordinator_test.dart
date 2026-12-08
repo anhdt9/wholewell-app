@@ -238,7 +238,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TodayDosesScreen), findsNothing);
 
-      await tester.tap(find.text('Bổ sung'));
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, 'Bổ sung'), findsOneWidget);
       scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openUlAlerts));

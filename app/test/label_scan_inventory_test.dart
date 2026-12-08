@@ -241,7 +241,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Mở tab Bổ sung (tab 3/4).
-      await tester.tap(find.text('Bổ sung'));
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
       await tester.pumpAndSettle();
       expect(find.text('Chưa có sản phẩm bổ sung nào.'), findsOneWidget);
 
@@ -312,7 +312,7 @@ void main() {
       await tester.tap(find.textContaining('Thành phần mỗi khẩu phần'));
       await tester.pumpAndSettle();
       expect(find.text('500 mg'), findsOneWidget);
-      expect(find.textContaining('Còn 30 viên'), findsOneWidget);
+      expect(find.textContaining('Còn 30\u00a0viên'), findsOneWidget);
 
       // Quay về Bổ sung -> bấm Thêm sản phẩm -> quét lại đúng mã vạch -> mở thẳng Chi tiết sản phẩm.
       await pageBack(tester);
@@ -448,7 +448,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Bổ sung'));
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thêm sản phẩm'));
       await tester.pumpAndSettle();
@@ -484,7 +484,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Bổ sung'));
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thêm sản phẩm'));
       await tester.pumpAndSettle();

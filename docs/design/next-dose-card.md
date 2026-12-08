@@ -98,12 +98,12 @@ Nút "Đã uống" ở Hôm nay mang nghĩa "đã uống rồi mà quên đánh 
 
 | Lúc | Thẻ | Nút |
 |---|---|---|
-| Sớm hơn T − 1 giờ | Một dòng, ✕ | Không có nút |
+| Sớm hơn T − 1 giờ | **Không có thẻ** (chủ dự án yêu cầu 07/12/2026; trước đó một dòng, ✕, không nút) | — |
 | T − 1 giờ đến T | Một dòng nếu đủ chỗ, không thì nút xuống dưới; ✕ | Uống sớm? |
 | T đến T + 2 giờ | Thẻ nhấn, nút lớn | Đã uống / Đã uống cả {n} |
 | Sau T + 2 giờ | Một dòng | Đánh dấu |
 
-Thẻ tự đổi khi tới giờ. Màn "Lần uống hôm nay" dùng cùng quy tắc (sửa 06/12/2026, trước đây mở "Đã uống" sớm 2 giờ). "Đã uống" vẫn ghi theo giờ bấm.
+Thẻ tự hiện lúc T − 1 giờ và tự đổi khi tới giờ. Màn "Lần uống hôm nay" dùng cùng quy tắc (sửa 06/12/2026, trước đây mở "Đã uống" sớm 2 giờ). "Đã uống" vẫn ghi theo giờ bấm.
 
 "Uống sớm?" chỉ trong 1 giờ trước giờ uống: chủ dự án yêu cầu 05/12/2026.
 
@@ -131,7 +131,7 @@ Trước giờ uống thẻ chỉ là gợi ý và chiếm chỗ ở Hôm nay, n
 │ Bạn có biết                         [ ●  ] │
 │   Mỗi ngày một câu từ quy tắc lịch…        │
 │ Lần uống sắp tới                    [ ●  ] │
-│   Hiện thẻ trước giờ uống. Tắt thì thẻ…    │
+│   Hiện thẻ từ 1 giờ trước giờ uống. Tắt…   │
 ```
 
 - "Lần uống sắp tới" mặc định bật. Tắt: thẻ chỉ hiện từ đúng giờ uống. Vẫn xem trước được ở tab Bổ sung → "Lần uống hôm nay".
@@ -154,7 +154,7 @@ Trước giờ uống thẻ chỉ là gợi ý và chiếm chỗ ở Hôm nay, n
 | Snack sau khi ẩn | Đã ẩn thẻ tới {giờ} · Hoàn tác |
 | Tôi → Hiển thị, tên mục | Thẻ ở màn Hôm nay |
 | Công tắc | Bạn có biết · Lần uống sắp tới |
-| Giải thích "Lần uống sắp tới" | Hiện thẻ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ. |
+| Giải thích "Lần uống sắp tới" | Hiện thẻ từ 1 giờ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ. |
 | Bỏ | Xem tất cả › (thay bằng mũi tên › và chạm cả hàng) |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)

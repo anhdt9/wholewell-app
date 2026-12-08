@@ -303,7 +303,7 @@
   "@displayShowUpcomingDose": {
     "description": "Màn Hiển thị: công tắc thẻ lần uống khi chưa tới giờ."
   },
-  "displayShowUpcomingDoseHint": "Hiện thẻ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.",
+  "displayShowUpcomingDoseHint": "Hiện thẻ từ 1 giờ trước giờ uống. Tắt thì thẻ chỉ hiện từ đúng giờ.",
   "@displayShowUpcomingDoseHint": {
     "description": "Màn Hiển thị: giải thích công tắc thẻ lần uống sắp tới."
   },
@@ -1472,7 +1472,7 @@
   "@scheduleEditTitle": {
     "description": "Đặt lịch: tiêu đề khi sửa."
   },
-  "scheduleUlAmount": "{name} theo lịch: {amount} {unit}/ngày",
+  "scheduleUlAmount": "{name} theo lịch: {amount}\u00a0{unit}/ngày",
   "@scheduleUlAmount": {
     "description": "Bảng cảnh báo lịch: lượng theo lịch.",
     "placeholders": {
@@ -1815,7 +1815,7 @@
   "@productArchiveAction": {
     "description": "Chi tiết sản phẩm: nút xác nhận lưu trữ."
   },
-  "stockRemaining": "Còn {amount} {unit}",
+  "stockRemaining": "Còn {amount}\u00a0{unit}",
   "@stockRemaining": {
     "description": "Kho, hộp: số còn lại.",
     "placeholders": {
@@ -1843,7 +1843,7 @@
       }
     }
   },
-  "stockExpired": "Đã hết hạn: {amount} {unit}",
+  "stockExpired": "Đã hết hạn: {amount}\u00a0{unit}",
   "@stockExpired": {
     "description": "Chi tiết sản phẩm: số đã hết hạn.",
     "placeholders": {
@@ -3199,11 +3199,11 @@
       }
     }
   },
-  "nutrientCountsUl": "tính vào giới hạn",
+  "nutrientCountsUl": "tính giới hạn",
   "@nutrientCountsUl": {
     "description": "Chi tiết chất: mục tính vào giới hạn."
   },
-  "nutrientNotCountsUl": "không tính vào giới hạn",
+  "nutrientNotCountsUl": "không tính giới hạn",
   "@nutrientNotCountsUl": {
     "description": "Chi tiết chất: mục không tính vào giới hạn."
   },
@@ -3640,7 +3640,7 @@
   "@todayAgeBumpedClose": {
     "description": "Hôm nay: đóng dòng nhắc tuổi."
   },
-  "todayWaterReference": "Tham chiếu {liters} L/ngày, tính cả thức ăn",
+  "todayWaterReference": "Tham chiếu {liters}\u00a0L/ngày (cả thức ăn)",
   "@todayWaterReference": {
     "description": "Thẻ Nước uống: mức tham chiếu tổng nước theo giới và tuổi; chỉ tham khảo, không so (đặc tả water-reference).",
     "placeholders": {
@@ -4199,7 +4199,7 @@
       }
     }
   },
-  "feedbackUlAmounts": "Đã ghi: {amount} {unit} · Giới hạn: {ul} · Vượt: {excess} ({percent}%)",
+  "feedbackUlAmounts": "Đã ghi: {amount}\u00a0{unit} · Giới hạn: {ul} · Vượt: {excess} ({percent}%)",
   "@feedbackUlAmounts": {
     "description": "Bảng cảnh báo sau khi ghi: số liệu.",
     "placeholders": {
@@ -4576,7 +4576,7 @@
   "@addedSugarName": {
     "description": "Tên chất đường bổ sung trong thành phần sản phẩm bổ sung (không thuộc gói dữ liệu)."
   },
-  "todayUlAmount": "{amount} {unit}",
+  "todayUlAmount": "{amount}\u00a0{unit}",
   "@todayUlAmount": {
     "description": "Thẻ vượt giới hạn: lượng đã nạp (đỏ, lớn).",
     "placeholders": {
@@ -4588,7 +4588,7 @@
       }
     }
   },
-  "todayUlLimitPart": "Giới hạn {ul} {unit} · ",
+  "todayUlLimitPart": "Giới hạn {ul}\u00a0{unit} · ",
   "@todayUlLimitPart": {
     "description": "Thẻ vượt giới hạn: phần giới hạn của dòng phụ (xám).",
     "placeholders": {
@@ -4600,7 +4600,7 @@
       }
     }
   },
-  "todayUlSheetExcess": "Vượt {excess} {unit} ({pct}%)",
+  "todayUlSheetExcess": "Vượt {excess}\u00a0{unit} ({pct}%)",
   "@todayUlSheetExcess": {
     "description": "Bảng cảnh báo: phần vượt giới hạn của một chất, dòng riêng (đỏ).",
     "placeholders": {
@@ -4615,7 +4615,7 @@
       }
     }
   },
-  "todayUlSheetLimit": "Giới hạn {ul} {unit}",
+  "todayUlSheetLimit": "Giới hạn {ul}\u00a0{unit}",
   "@todayUlSheetLimit": {
     "description": "Bảng cảnh báo: giới hạn an toàn của chất, dòng riêng.",
     "placeholders": {
@@ -4627,7 +4627,7 @@
       }
     }
   },
-  "todayUlExcessPart": "vượt {excess} {unit} ({pct}%)",
+  "todayUlExcessPart": "vượt {excess}\u00a0{unit} ({pct}%)",
   "@todayUlExcessPart": {
     "description": "Thẻ vượt giới hạn: phần vượt của dòng phụ (đỏ).",
     "placeholders": {
@@ -4663,7 +4663,7 @@
   "@todayFilterOverLimit": {
     "description": "Hôm nay: lọc vi chất vượt giới hạn an toàn trong ngày đang xem."
   },
-  "todayUlSplit": "Từ bổ sung {supplement} {unit} · từ món ăn {other} {unit}",
+  "todayUlSplit": "Từ bổ sung {supplement}\u00a0{unit} · từ món ăn {other}\u00a0{unit}",
   "@todayUlSplit": {
     "description": "Cảnh báo vượt giới hạn: lượng từ bổ sung và từ món ăn (đặc tả alerts-improve-1, mục A).",
     "placeholders": {
@@ -4678,7 +4678,7 @@
       }
     }
   },
-  "todayUlSplitFortified": "Từ bổ sung {supplement} {unit} · từ thực phẩm tăng cường {other} {unit}",
+  "todayUlSplitFortified": "Từ bổ sung {supplement}\u00a0{unit} · từ thực phẩm tăng cường {other}\u00a0{unit}",
   "@todayUlSplitFortified": {
     "description": "Cảnh báo vượt giới hạn: chất chỉ tính dạng tổng hợp, lượng từ bổ sung và từ thực phẩm tăng cường.",
     "placeholders": {
@@ -5061,12 +5061,12 @@
   "@forecastTodayDetail": {
     "description": "Chi tiết sản phẩm: chỉ đủ hôm nay."
   },
-  "forecastLeftOn": "Ngày {date} còn {amount} {unit}",
+  "forecastLeftOn": "Ngày {date} còn {amount}\u00a0{unit}",
   "@forecastLeftOn": {
     "description": "Chi tiết: ngày đầu tiên không đủ trọn lịch còn lẻ.",
     "placeholders": {"date": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}
   },
-  "forecastLeftTomorrow": "Ngày mai còn {amount} {unit}",
+  "forecastLeftTomorrow": "Ngày mai còn {amount}\u00a0{unit}",
   "@forecastLeftTomorrow": {
     "description": "Chi tiết: ngày mai không đủ trọn lịch còn lẻ.",
     "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}}
@@ -5095,7 +5095,7 @@
   "@forecastBeyondDetail": {
     "description": "Chi tiết: đủ hơn 2 năm."
   },
-  "forecastExpiring": "{amount} {unit} sẽ quá hạn trước khi dùng tới",
+  "forecastExpiring": "{amount}\u00a0{unit} sẽ quá hạn trước khi dùng tới",
   "@forecastExpiring": {
     "description": "Chi tiết: phần quá hạn trước khi dùng tới.",
     "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}}
@@ -5727,5 +5727,187 @@
   "setPickNoneRunningHint": "Chưa có thời gian biểu nào đang chạy. Chọn một cái có sẵn để chạy lại, hoặc tạo mới.",
   "@setPickNoneRunningHint": {
     "description": "Đặt lịch khi không thời gian biểu nào chạy: lời giải thích dưới ô chọn."
+  },
+  "todayGroupSemantics": "{name}, {value}, {state}",
+  "@todayGroupSemantics": {
+    "description": "Hôm nay: nhãn trợ năng của dòng nhóm vi chất gập mở được (đặc tả nutrient-groups); {state} là todayGroupOpen hoặc todayGroupClosed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "todayGroupOpen": "đang mở",
+  "@todayGroupOpen": {
+    "description": "Hôm nay: trạng thái nhóm vi chất đang mở (nhãn trợ năng)."
+  },
+  "todayGroupClosed": "đang đóng",
+  "@todayGroupClosed": {
+    "description": "Hôm nay: trạng thái nhóm vi chất đang đóng (nhãn trợ năng)."
+  },
+  "todayGroupAdequate": "Đủ {count}/{total}",
+  "@todayGroupAdequate": {
+    "description": "Hôm nay: tóm tắt nhóm nhiều chất, số chất đủ mức khuyến nghị trên số chất của nhóm.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "todayGroupUnder": "Thiếu {count}",
+  "@todayGroupUnder": {
+    "description": "Hôm nay: tóm tắt nhóm nhiều chất, số chất dưới mức khuyến nghị.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayGroupOver": "Vượt {count}",
+  "@todayGroupOver": {
+    "description": "Hôm nay: tóm tắt nhóm nhiều chất, số chất vượt giới hạn an toàn.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayGroupEpaDha": "EPA + DHA {amount} mg",
+  "@todayGroupEpaDha": {
+    "description": "Hôm nay: tóm tắt nhóm Omega-3, tổng EPA và DHA trong ngày.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "todayGroupFromFood": "Từ thực phẩm",
+  "@todayGroupFromFood": {
+    "description": "Hôm nay: hàng nguồn của nhóm một chất, lượng từ mọi món ăn."
+  },
+  "todayGroupFormUnknown": "Dạng chưa rõ",
+  "@todayGroupFormUnknown": {
+    "description": "Hôm nay: dòng phụ của hàng sản phẩm khi nhãn không rõ dạng (giới hạn tính thận trọng nhất)."
+  },
+  "todayOthersTitle": "Các chất khác ({count})",
+  "@todayOthersTitle": {
+    "description": "Hôm nay: dòng gập mở các vi chất ngoài nhóm, cùng kiểu \"Thành phần mỗi khẩu phần\" ở Chi tiết sản phẩm (chủ dự án yêu cầu 07/12/2026).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayEpaDhaName": "EPA + DHA",
+  "@todayEpaDhaName": {
+    "description": "Hôm nay: tên dòng EPA và DHA trong nhóm Omega-3."
+  },
+  "todayEpaDhaValue": "{amount} mg · chưa có mức tham chiếu",
+  "@todayEpaDhaValue": {
+    "description": "Hôm nay: lượng EPA và DHA trong ngày; chuẩn Mỹ chưa có mức tham chiếu nên không thanh, không cờ.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFiberName": "Chất xơ",
+  "@todayFiberName": {
+    "description": "Thẻ Năng lượng: tên dòng chất xơ, dòng cuối bảng đạm, béo, carb (chủ dự án chọn 07/12/2026)."
+  },
+  "todayFiberGrams": "{grams} g",
+  "@todayFiberGrams": {
+    "description": "Thẻ Năng lượng: số gam chất xơ trong ngày.",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFiberTargetShort": "≥ {target} g",
+  "@todayFiberTargetShort": {
+    "description": "Thẻ Năng lượng: mức ước tính của chất xơ ở cột Khuyến nghị.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFiberTargetLong": "Mức ước tính từ {target} g",
+  "@todayFiberTargetLong": {
+    "description": "Thẻ Năng lượng, chữ lớn: mức ước tính của chất xơ.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFiberMet": "Đủ",
+  "@todayFiberMet": {
+    "description": "Thẻ Năng lượng: chất xơ đã tới mức ước tính."
+  },
+  "todayFiberSemantics": "Chất xơ {grams} g, mức ước tính từ {target} g, {note}. Xem chi tiết",
+  "@todayFiberSemantics": {
+    "description": "Thẻ Năng lượng: nhãn trợ năng của dòng chất xơ (chạm mở Chi tiết chất).",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "todayFiberNote": "Chất xơ tính theo gam, so với mức ước tính.",
+  "@todayFiberNote": {
+    "description": "Thẻ Năng lượng: ghi chú dưới bảng đạm, béo, carb khi có dòng chất xơ."
+  },
+  "todayAlertHideTooltip": "Ẩn, xem lại ở chuông",
+  "@todayAlertHideTooltip": {
+    "description": "Hôm nay: nút ✕ ẩn thẻ cảnh báo đường hay natri (chủ dự án chọn 08/12/2026)."
+  },
+  "todayAlertHidden": "Đã ẩn. Xem lại ở chuông cảnh báo.",
+  "@todayAlertHidden": {
+    "description": "Hôm nay: thông báo sau khi ẩn thẻ cảnh báo đường hay natri."
+  },
+  "todayAlertsSugarSection": "Đường bổ sung quá mức mỗi bữa",
+  "@todayAlertsSugarSection": {
+    "description": "Bảng chuông: tiêu đề mục đường bổ sung quá giới hạn mỗi bữa."
+  },
+  "todayWarningsTitle": "Cảnh báo hôm nay ({count})",
+  "@todayWarningsTitle": {
+    "description": "Hôm nay: tiêu đề khung gom mọi cảnh báo chưa đọc, có ✕ đóng cả khung (chủ dự án chọn 08/12/2026).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowStockNotifLine": "{name}: còn {amount} {unit}",
+  "@lowStockNotifLine": {
+    "description": "Thông báo \"Có sản phẩm sắp hết\": một dòng mỗi sản phẩm, số còn lại dự kiến sáng ngày báo (chủ dự án yêu cầu 08/12/2026); chỉ khi bật hiện tên trên thông báo.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -102,7 +102,15 @@ void main() {
     await tester.dragUntilVisible(find.text('Magie'), find.byType(ListView).first, const Offset(0, -300));
     await tester.ensureVisible(find.text('Magie').last);
     await tester.pumpAndSettle();
+    // Nhóm Magie có hai nguồn (món ăn, một sản phẩm): chạm dòng thì mở nhóm, Chi tiết chất mở từ "Xem chi tiết"
+    // (đặc tả nutrient-groups).
     await tester.tap(find.text('Magie').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Từ thực phẩm'), findsOneWidget);
+    expect(find.text('Magie Citrat'), findsOneWidget);
+    await tester.ensureVisible(find.text('Xem chi tiết'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xem chi tiết'));
     await tester.pumpAndSettle();
 
     // Đã sang NutrientDetailScreen với đủ 2 tổng và phạm vi UL riêng của Magie.
@@ -116,8 +124,8 @@ void main() {
     await tester.dragUntilVisible(find.textContaining('Cơm trắng'), find.byType(ListView).first, const Offset(0, -200));
     expect(find.textContaining('Magie Citrat'), findsOneWidget);
     expect(find.textContaining('Cơm trắng'), findsOneWidget);
-    expect(find.textContaining('tính vào giới hạn'), findsWidgets);
-    expect(find.textContaining('không tính vào giới hạn'), findsWidgets);
+    expect(find.textContaining('tính giới hạn'), findsWidgets);
+    expect(find.textContaining('không tính giới hạn'), findsWidgets);
 
     // Chuyển sang 7 ngày.
     await tester.dragUntilVisible(find.text('7 ngày'), find.byType(ListView).first, const Offset(0, 200));
@@ -145,6 +153,13 @@ void main() {
     await pumpWholeWellApp(tester, state, textScale: 2.0);
     await tester.pumpAndSettle();
 
+    // Sắt ở phần chất ngoài nhóm, gập mặc định (đặc tả nutrient-groups).
+    final more = find.textContaining('Các chất khác');
+    await tester.dragUntilVisible(more, find.byType(ListView).first, const Offset(0, -300));
+    await tester.ensureVisible(more);
+    await tester.pumpAndSettle();
+    await tester.tap(more);
+    await tester.pumpAndSettle();
     await tester.dragUntilVisible(find.text('Sắt'), find.byType(ListView).first, const Offset(0, -300));
     await tester.ensureVisible(find.text('Sắt'));
     await tester.pumpAndSettle();
@@ -181,6 +196,12 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
+    // Vitamin A trong nhóm Vitamin tổng hợp, đóng mặc định (đặc tả nutrient-groups).
+    await tester.dragUntilVisible(find.text('Vitamin tổng hợp'), find.byType(ListView).first, const Offset(0, -300));
+    await tester.ensureVisible(find.text('Vitamin tổng hợp'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vitamin tổng hợp'));
+    await tester.pumpAndSettle();
     await tester.dragUntilVisible(find.text('Vitamin A'), find.byType(ListView).first, const Offset(0, -300));
     await tester.ensureVisible(find.text('Vitamin A'));
     await tester.pumpAndSettle();
@@ -188,7 +209,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Gan gà'), findsOneWidget);
-    expect(find.textContaining('tính vào giới hạn'), findsWidgets);
-    expect(find.textContaining('không tính vào giới hạn'), findsNothing);
+    expect(find.textContaining('tính giới hạn'), findsWidgets);
+    expect(find.textContaining('không tính giới hạn'), findsNothing);
   });
 }

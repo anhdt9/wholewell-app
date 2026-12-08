@@ -148,6 +148,7 @@ void main() {
       expect(find.byType(TodayScreen), findsOneWidget);
       expect((await tester.runAsync(state2.profile))?.sex, Sex.male);
       expect(await tester.runAsync(state2.hideCalories), isFalse);
+      await scrollToTodayEnergy(tester);
       expect(find.text('Năng lượng'), findsOneWidget);
 
       // Mở Tôi -> Hiển thị -> bật Ẩn số calo, rồi tắt lại.
@@ -251,6 +252,7 @@ void main() {
       expect(find.byType(TodayScreen), findsOneWidget);
       expect(await tester.runAsync(state.caution), isTrue);
       expect(find.text(_cautionBanner), findsOneWidget);
+      await scrollToTodayEnergy(tester);
       expect(find.text('Mức calo tham chiếu'), findsOneWidget);
       expect(find.textContaining('Mức calo tham chiếu là mức giữ cân'), findsOneWidget);
       expect((await tester.runAsync(state.todayFoods))!.map((f) => f.name), ['Phở bò cũ']);
@@ -307,7 +309,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_cautionBanner), findsOneWidget);
-      // Thẻ Nước có thêm hàng ghi nhanh (đặc tả water-quick-add): cuộn tới thẻ năng lượng trước khi đọc.
+      // Thẻ năng lượng nằm dưới danh sách vitamin: cuộn tới trước khi đọc.
+      await scrollToTodayEnergy(tester);
       await tester.ensureVisible(find.text('Chưa có mức calo tham chiếu cho người 18 tuổi.', skipOffstage: false));
       await tester.pumpAndSettle();
       expect(find.text('Chưa có mức calo tham chiếu cho người 18 tuổi.'), findsOneWidget);
@@ -372,7 +375,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(find.text('Chưa ghi'), 300);
+      await tester.scrollUntilVisible(find.text('Chưa ghi'), 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
       expect(find.text('Chưa ghi'), findsOneWidget);
       expect(find.textContaining('+200'), findsNothing, reason: 'không còn nút nước nhanh');
