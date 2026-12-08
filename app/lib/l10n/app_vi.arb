@@ -5840,42 +5840,11 @@
       }
     }
   },
-  "todaySodiumValue": "{amount} mg",
-  "@todaySodiumValue": {
-    "description": "Thẻ Đường và muối: natri trong ngày khi chưa có giới hạn.",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "todaySodiumNoData": "Chưa có số liệu",
-  "@todaySodiumNoData": {
-    "description": "Thẻ Đường và muối: chưa ghi món nào (không ghi 0)."
-  },
   "todaySodiumOver": "Vượt giới hạn {excess} mg",
   "@todaySodiumOver": {
     "description": "Thẻ Đường và muối: natri vượt giới hạn, dòng phụ màu cảnh báo.",
     "placeholders": {
       "excess": {
-        "type": "String"
-      }
-    }
-  },
-  "todaySodiumUnder": "Dưới mức khuyến nghị {target} mg",
-  "@todaySodiumUnder": {
-    "description": "Thẻ Đường và muối: natri dưới mức khuyến nghị (ước tính).",
-    "placeholders": {
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "todaySodiumUnderCaution": "Dưới mức tham chiếu {target} mg",
-  "@todaySodiumUnderCaution": {
-    "description": "Thẻ Đường và muối, chế độ thận trọng: natri dưới mức tham chiếu.",
-    "placeholders": {
-      "target": {
         "type": "String"
       }
     }

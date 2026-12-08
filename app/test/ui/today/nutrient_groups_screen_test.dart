@@ -164,44 +164,46 @@ void main() {
     expect(find.text('Magie'), findsNothing, reason: 'nhóm không có chất khớp thì ẩn');
   });
 
-  testWidgets('thẻ Đường và muối ở đầu số liệu: chưa có số; dưới mức khuyến nghị; vượt 2.300 mg thành cảnh báo', (
+  testWidgets('thẻ Đường và muối chỉ hiện khi vượt, chỉ dòng đang vượt; natri ở Các chất khác, không tính là thiếu', (
     tester,
   ) async {
     usePhoneViewport(tester, size: const Size(412, 3000));
     final state = await _state();
     await pumpApp(tester, state, testTodayScreen(state));
+    // Chủ dự án chọn 08/12/2026: không vượt thì không có thẻ.
+    expect(find.text('Đường và muối'), findsNothing);
 
-    expect(find.text('Đường và muối'), findsOneWidget);
-    expect(find.text('Muối (natri)'), findsOneWidget);
-    expect(find.text('Chưa có số liệu'), findsOneWidget);
+    await _food(state, 'Phở', {'energyKcal': 450, 'sodium': 1000});
+    await tester.pumpAndSettle();
+    expect(find.text('Đường và muối'), findsNothing);
+    expect(find.textContaining('Dưới mức khuyến nghị 1.500'), findsNothing);
+    await _tapVisible(tester, find.textContaining('Các chất khác'));
+    expect(_semantics(r'Natri \(ước tính\), 1000/1500 mg'), findsOneWidget, reason: 'xem số ở Các chất khác');
+    await _tapVisible(tester, find.widgetWithText(FilterChip, 'Dưới mức khuyến nghị'));
+    expect(_semantics(r'Natri \(ước tính\), '), findsNothing, reason: 'natri dưới mức không tính là thiếu');
+    await _tapVisible(tester, find.widgetWithText(FilterChip, 'Tất cả'));
+
+    await _food(state, 'Mì gói', {'energyKcal': 350, 'sodium': 1500});
+    await _food(state, 'Bánh theo nhãn', {'energyKcal': 200});
+    await tester.pumpAndSettle();
+    final card = find.ancestor(of: find.text('Đường và muối'), matching: find.byType(NoticeCard));
+    expect(tester.widget<NoticeCard>(card).tone, NoticeTone.warning);
     expect(
       tester.getTopLeft(find.text('Đường và muối')).dy,
       lessThan(tester.getTopLeft(find.text('Năng lượng')).dy),
       reason: 'thẻ ở đầu nhóm số liệu',
     );
-
-    await _food(state, 'Phở', {'energyKcal': 450, 'sodium': 1000});
-    await tester.pumpAndSettle();
-    expect(find.text('1.000 / 2.300 mg'), findsOneWidget);
-    expect(find.text('Dưới mức khuyến nghị 1.500 mg'), findsOneWidget);
-    expect(find.text('Chưa tính natri của 1 món (nhãn không ghi).'), findsNothing);
-    expect(find.ancestor(of: find.text('Đường và muối'), matching: find.byType(NoticeCard)), findsNothing);
-
-    await _food(state, 'Mì gói', {'energyKcal': 350, 'sodium': 1500});
-    await _food(state, 'Bánh theo nhãn', {'energyKcal': 200});
-    await tester.pumpAndSettle();
     expect(find.text('2.500 / 2.300 mg'), findsOneWidget);
     expect(find.text('Vượt giới hạn 200 mg'), findsOneWidget);
     expect(find.text('Chưa tính natri của 1 món (nhãn không ghi).'), findsOneWidget);
-    final card = find.ancestor(of: find.text('Đường và muối'), matching: find.byType(NoticeCard));
-    expect(tester.widget<NoticeCard>(card).tone, NoticeTone.warning);
+    expect(
+      find.descendant(of: card, matching: find.text('Đường bổ sung')),
+      findsNothing,
+      reason: 'đường chưa vượt',
+    );
     // Cùng đường cảnh báo vượt giới hạn của engine: thẻ vượt giới hạn ở Hôm nay ghi natri.
     final banner = find.ancestor(of: find.text('Vượt giới hạn an toàn'), matching: find.byType(NoticeCard)).first;
     expect(find.descendant(of: banner, matching: find.text('Natri')), findsOneWidget);
-    expect(find.descendant(of: banner, matching: find.textContaining('Giới hạn 2300 mg')), findsOneWidget);
-    // Không lọc thì natri không lặp trong danh sách vi chất.
-    await _tapVisible(tester, find.textContaining('Các chất khác'));
-    expect(_semantics(r'Natri \(ước tính\), '), findsNothing);
     await _tapVisible(tester, find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn'));
     expect(_semantics(r'Natri \(ước tính\), 2500/1500 mg · 167%'), findsOneWidget);
   });

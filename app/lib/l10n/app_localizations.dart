@@ -6697,35 +6697,11 @@ abstract class AppLocalizations {
   /// **'{amount} / {limit} mg'**
   String todaySodiumValueLimit(String amount, String limit);
 
-  /// Thẻ Đường và muối: natri trong ngày khi chưa có giới hạn.
-  ///
-  /// In vi, this message translates to:
-  /// **'{amount} mg'**
-  String todaySodiumValue(String amount);
-
-  /// Thẻ Đường và muối: chưa ghi món nào (không ghi 0).
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có số liệu'**
-  String get todaySodiumNoData;
-
   /// Thẻ Đường và muối: natri vượt giới hạn, dòng phụ màu cảnh báo.
   ///
   /// In vi, this message translates to:
   /// **'Vượt giới hạn {excess} mg'**
   String todaySodiumOver(String excess);
-
-  /// Thẻ Đường và muối: natri dưới mức khuyến nghị (ước tính).
-  ///
-  /// In vi, this message translates to:
-  /// **'Dưới mức khuyến nghị {target} mg'**
-  String todaySodiumUnder(String target);
-
-  /// Thẻ Đường và muối, chế độ thận trọng: natri dưới mức tham chiếu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Dưới mức tham chiếu {target} mg'**
-  String todaySodiumUnderCaution(String target);
 
   /// Thẻ Đường và muối: món nhập theo nhãn chưa có số natri.
   ///

@@ -64,6 +64,8 @@ Vitamin và khoáng chất
 
 ### Thẻ Đường và muối
 
+**Từ 08/12/2026 (chủ dự án chọn):** thẻ chỉ hiện khi có gì vượt, là thẻ cảnh báo, chỉ có dòng đang vượt; không còn dòng "Dưới mức khuyến nghị", "Chưa có số liệu". Natri xem ở "Các chất khác". Wireframe dưới là bản cũ.
+
 ```
 ┌──────────────────────────────────┐
 │ Đường và muối                    │

@@ -280,17 +280,18 @@ class _TodayScreenState extends State<TodayScreen> {
                   context.pushOnce<void>(vm.hasProducts ? AppRoutes.logSupplement : AppRoutes.addProduct),
             ),
           ),
-        // Đường và muối ở đầu nhóm số liệu (đặc tả nutrient-groups).
-        gutter(
-          _SugarSaltCard(
-            sugar: r.sugar,
-            maxMeal: pack.addedSugarMaxGramsPerMeal,
-            sodium: vm.sodium,
-            isToday: isToday,
-            labels: cl,
-            onOpenSodium: () => context.pushOnce<void>(AppRoutes.nutrient('sodium')),
+        // Đường và muối chỉ hiện khi có gì vượt (chủ dự án chọn 08/12/2026): số trong ngày thường thấp hơn thực tế (gia
+        // vị nêm, nước chấm ít khi ghi), nên chỉ lúc vượt là đáng tin.
+        if (r.sugar.mealsOverLimit.isNotEmpty || (vm.sodium?.overLimit ?? false))
+          gutter(
+            _SugarSaltCard(
+              sugar: r.sugar,
+              maxMeal: pack.addedSugarMaxGramsPerMeal,
+              sodium: vm.sodium,
+              isToday: isToday,
+              onOpenSodium: () => context.pushOnce<void>(AppRoutes.nutrient('sodium')),
+            ),
           ),
-        ),
         gutter(
           _EnergyAndMacroCard(
             report: r,
@@ -1371,15 +1372,14 @@ class _StatusLabel extends StatelessWidget {
   }
 }
 
-/// Thẻ Đường và muối (đặc tả nutrient-groups): đường bổ sung trong ngày và các bữa vượt giới hạn mỗi bữa như thẻ đường
-/// cũ; natri so với giới hạn, dưới mức khuyến nghị, món chưa rõ natri. Có gì vượt thì thành thẻ cảnh báo.
+/// Thẻ cảnh báo Đường và muối (đặc tả nutrient-groups): chỉ dựng khi có bữa quá giới hạn đường bổ sung hoặc natri vượt
+/// giới hạn trong ngày, và chỉ có dòng đang vượt (chủ dự án chọn 08/12/2026).
 class _SugarSaltCard extends StatelessWidget {
   const _SugarSaltCard({
     required this.sugar,
     required this.maxMeal,
     required this.sodium,
     required this.isToday,
-    required this.labels,
     required this.onOpenSodium,
   });
 
@@ -1389,7 +1389,6 @@ class _SugarSaltCard extends StatelessWidget {
   /// null khi chưa có hồ sơ (không có báo cáo).
   final SodiumSummary? sodium;
   final bool isToday;
-  final CautionLabels labels;
 
   /// Chạm dòng natri: Chi tiết chất.
   final VoidCallback onOpenSodium;
@@ -1397,117 +1396,78 @@ class _SugarSaltCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
+    final fg = context.wwColors.onWarningContainer;
     final l10n = AppLocalizations.of(context);
+    final small = t.bodySmall?.copyWith(color: fg);
+    final value = tabularNumberStyle(t.bodyMedium?.copyWith(color: fg, fontWeight: FontWeight.w500));
     final na = sodium;
-    final sugarOver = sugar.mealsOverLimit.isNotEmpty;
-    final sodiumOver = na?.overLimit ?? false;
-    final warn = sugarOver || sodiumOver;
-    final fg = warn ? ww.onWarningContainer : cs.onSurface;
-    final muted = warn ? ww.onWarningContainer : cs.onSurfaceVariant;
-    final small = t.bodySmall?.copyWith(color: muted);
-    TextStyle? value({required bool over}) => tabularNumberStyle(
-      t.bodyMedium?.copyWith(color: over ? fg : muted, fontWeight: over ? FontWeight.w500 : FontWeight.w400),
-    );
-
-    final sugarRow = Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ResponsiveStatRow(
-            leading: Text(l10n.todaySugarHeader, style: t.bodyLarge?.copyWith(color: fg)),
-            trailing: Text(
-              isToday ? l10n.todaySugarTotal(fmt(sugar.addedSugarG)) : l10n.todaySugarTotalDay(fmt(sugar.addedSugarG)),
-              style: value(over: sugarOver),
-            ),
-          ),
-          if (sugarOver)
-            Text(
-              l10n.todaySugarMealsOver(
-                fmt(maxMeal),
-                [
-                  for (final a in sugar.mealsOverLimit)
-                    l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams)),
-                ].join(', '),
-              ),
-              style: tabularNumberStyle(small),
-            ),
-          if (sugar.unknownSugarFoods.isNotEmpty)
-            Text(l10n.todaySugarUnknown(sugar.unknownSugarFoods.length), style: small),
-        ],
-      ),
-    );
-
-    Widget? sodiumRow;
-    if (na != null) {
-      final amount = na.amount;
-      final target = na.target;
-      final limit = na.limit;
-      final valueText = amount == null
-          ? l10n.todaySodiumNoData
-          : limit != null
-          ? l10n.todaySodiumValueLimit(fmtGrouped(amount), fmtGrouped(limit))
-          : l10n.todaySodiumValue(fmtGrouped(amount));
-      sodiumRow = InkWell(
-        onTap: onOpenSodium,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ResponsiveStatRow(
-                        leading: Text(l10n.todaySodiumName, style: t.bodyLarge?.copyWith(color: fg)),
-                        trailing: Text(valueText, style: value(over: sodiumOver)),
-                      ),
-                      if (sodiumOver)
-                        Text(
-                          l10n.todaySodiumOver(fmtGrouped(na.excess)),
-                          style: tabularNumberStyle(small?.copyWith(fontWeight: FontWeight.w500)),
-                        )
-                      else if (amount != null && target != null && amount < target)
-                        Text(
-                          labels.caution
-                              ? l10n.todaySodiumUnderCaution(fmtGrouped(target))
-                              : l10n.todaySodiumUnder(fmtGrouped(target)),
-                          style: tabularNumberStyle(small),
-                        ),
-                      if (na.unknownFoods > 0) Text(l10n.todaySodiumUnknown(na.unknownFoods), style: small),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Icon(Symbols.chevron_right, color: muted),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    final rows = [sugarRow, ?sodiumRow];
-    if (!warn) {
-      return Card.outlined(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+    final rows = <Widget>[
+      if (sugar.mealsOverLimit.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.todaySugarSaltHeader, style: t.titleSmall),
-              const SizedBox(height: AppSpacing.xs),
-              ...rows,
+              ResponsiveStatRow(
+                leading: Text(l10n.todaySugarHeader, style: t.bodyLarge?.copyWith(color: fg)),
+                trailing: Text(
+                  isToday
+                      ? l10n.todaySugarTotal(fmt(sugar.addedSugarG))
+                      : l10n.todaySugarTotalDay(fmt(sugar.addedSugarG)),
+                  style: value,
+                ),
+              ),
+              Text(
+                l10n.todaySugarMealsOver(
+                  fmt(maxMeal),
+                  [
+                    for (final a in sugar.mealsOverLimit)
+                      l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams)),
+                  ].join(', '),
+                ),
+                style: tabularNumberStyle(small),
+              ),
+              if (sugar.unknownSugarFoods.isNotEmpty)
+                Text(l10n.todaySugarUnknown(sugar.unknownSugarFoods.length), style: small),
             ],
           ),
         ),
-      );
-    }
+      if (na != null && na.overLimit && na.amount != null && na.limit != null)
+        InkWell(
+          onTap: onOpenSodium,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ResponsiveStatRow(
+                          leading: Text(l10n.todaySodiumName, style: t.bodyLarge?.copyWith(color: fg)),
+                          trailing: Text(
+                            l10n.todaySodiumValueLimit(fmtGrouped(na.amount!), fmtGrouped(na.limit!)),
+                            style: value,
+                          ),
+                        ),
+                        Text(
+                          l10n.todaySodiumOver(fmtGrouped(na.excess)),
+                          style: tabularNumberStyle(small?.copyWith(fontWeight: FontWeight.w500)),
+                        ),
+                        if (na.unknownFoods > 0) Text(l10n.todaySodiumUnknown(na.unknownFoods), style: small),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(Symbols.chevron_right, color: fg),
+                ],
+              ),
+            ),
+          ),
+        ),
+    ];
     return NoticeCard(tone: NoticeTone.warning, title: l10n.todaySugarSaltHeader, children: rows);
   }
 }

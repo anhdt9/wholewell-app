@@ -78,6 +78,8 @@ Chủ dự án mở app chủ yếu để **xem thiếu gì, vượt gì**, và 
 - **Không nâng phiên bản gói** (giữ `2026.11.25-2` như các lần sửa gói từ 25/11): thư viện món ghi phiên bản gói lúc dựng và test `food_library_flow_test` so khớp; nâng phiên bản phải dựng lại thư viện món từ dữ liệu USDA. Số natri mới nhận ra qua nguồn `dga_2025_2030_sodium` trong gói.
 - **Tóm tắt nhóm nhiều chất** nằm dưới tên nhóm (không chung hàng) để chữ lớn không tràn; EPA + DHA vào tóm tắt khi có lượng, dải ô dưới tóm tắt mỗi chất một ô (đủ xanh, vượt đỏ).
 
+- **Thẻ Đường và muối chỉ hiện khi vượt (chủ dự án chọn 08/12/2026):** số đường và natri trong ngày thường thấp hơn thực tế (gia vị nêm, nước chấm, nhãn không tách đường bổ sung) nên lúc "chưa vượt" không đáng tin. Thẻ chỉ dựng khi có bữa quá 10 g đường bổ sung hoặc natri quá 2.300 mg, là thẻ cảnh báo và chỉ có dòng đang vượt. Bỏ dòng "Dưới mức khuyến nghị 1.500 mg" (1.500 mg là mức ước tính đủ, ăn dưới mức này hầu như luôn do ghi thiếu). Natri về lại "Các chất khác" để xem số; không bao giờ tính là "dưới mức" (lọc Dưới mức khuyến nghị, tóm tắt Thiếu).
+
 ## Ngoài phạm vi
 
 - Màn cho người dùng tự thêm xóa nhóm (hàm đã chừa chỗ, chưa làm màn).

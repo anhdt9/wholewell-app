@@ -3914,26 +3914,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String todaySodiumValue(String amount) {
-    return '$amount mg';
-  }
-
-  @override
-  String get todaySodiumNoData => 'Chưa có số liệu';
-
-  @override
   String todaySodiumOver(String excess) {
     return 'Vượt giới hạn $excess mg';
-  }
-
-  @override
-  String todaySodiumUnder(String target) {
-    return 'Dưới mức khuyến nghị $target mg';
-  }
-
-  @override
-  String todaySodiumUnderCaution(String target) {
-    return 'Dưới mức tham chiếu $target mg';
   }
 
   @override

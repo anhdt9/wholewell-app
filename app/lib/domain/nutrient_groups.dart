@@ -75,8 +75,9 @@ List<NutrientGroupDef> nutrientGroups({Set<String> hidden = const {}, List<Nutri
   ...extra,
 ];
 
-/// Chất hiện ở thẻ Đường và muối thay vì trong danh sách (khi không lọc).
-const sugarSaltCardNutrients = {'sodium'};
+/// Chất không bao giờ tính là "dưới mức": natri dưới mức ước tính hầu như luôn do món chưa ghi đủ (gia vị nêm, nước chấm),
+/// không phải ăn thiếu (chủ dự án chọn 08/12/2026).
+const noUnderTargetNutrients = {'sodium'};
 
 /// Bộ lọc danh sách vi chất (như trước khi có nhóm).
 enum NutrientListFilter { all, withSupplement, underTarget, overLimit }
@@ -100,12 +101,18 @@ class NutrientEntry {
   bool get adequate => !overLimit && _target != null && status.totalAmount >= _target!;
 
   /// Dưới mức khuyến nghị (đã có số), không vượt giới hạn.
-  bool get under => !overLimit && _target != null && status.totalAmount < _target! && !noFoodData;
+  bool get under => !overLimit && _isUnder;
+
+  bool get _isUnder =>
+      _target != null &&
+      status.totalAmount < _target! &&
+      !noFoodData &&
+      !noUnderTargetNutrients.contains(status.nutrientId);
 
   bool matches(NutrientListFilter filter) => switch (filter) {
     NutrientListFilter.all => true,
     NutrientListFilter.withSupplement => status.supplementAmount > 0,
-    NutrientListFilter.underTarget => _target != null && status.totalAmount < _target! && !noFoodData,
+    NutrientListFilter.underTarget => _isUnder,
     NutrientListFilter.overLimit => overLimit,
   };
 }
@@ -280,8 +287,7 @@ class NutrientGroupsView {
 /// - Nhóm một chất hiện khi chất khớp bộ lọc. Nhóm nhiều dòng hiện khi có ít nhất một dòng khớp;
 ///   [MultiNutrientGroupView.shown] chỉ gồm chất khớp. Dòng EPA + DHA không có mức tham chiếu: chỉ khớp "Tất cả", và
 ///   "Có bổ sung" khi có lượng.
-/// - Chất còn lại: vitamin và khoáng chất (không gồm nhóm đa lượng, không lặp chất đã ở nhóm); khi không lọc thì bỏ
-///   chất đã ở thẻ Đường và muối ([sugarSaltCardNutrients]).
+/// - Chất còn lại: vitamin và khoáng chất (không gồm nhóm đa lượng, không lặp chất đã ở nhóm).
 NutrientGroupsView buildNutrientGroups({
   required ReferencePack pack,
   required List<NutrientStatus> statuses,
@@ -343,9 +349,7 @@ NutrientGroupsView buildNutrientGroups({
 
   final others = [
     for (final s in statuses)
-      if (!grouped.contains(s.nutrientId) &&
-          pack.nutrients[s.nutrientId]?.group != 'macro' &&
-          (filter != NutrientListFilter.all || !sugarSaltCardNutrients.contains(s.nutrientId)))
+      if (!grouped.contains(s.nutrientId) && pack.nutrients[s.nutrientId]?.group != 'macro')
         if (entries[s.nutrientId] case final e? when e.matches(filter)) e,
   ];
   return NutrientGroupsView(groups: List.unmodifiable(views), others: List.unmodifiable(others));

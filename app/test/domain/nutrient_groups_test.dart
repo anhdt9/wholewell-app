@@ -123,12 +123,12 @@ void main() {
       'vitE',
       'vitK',
     ]);
-    // Chất khác: không lặp chất đã ở nhóm, không có nhóm đa lượng, không có natri (đã ở thẻ Đường và muối).
+    // Chất khác: không lặp chất đã ở nhóm, không có nhóm đa lượng; có natri (thẻ Đường và muối chỉ hiện khi vượt).
     final others = _ids(v.others);
     final grouped = {for (final g in defs) ...g.nutrientIds};
     expect(others.where(grouped.contains), isEmpty);
     expect(others, containsAll(['iron', 'potassium', 'selenium', 'copper', 'iodine']));
-    expect(others, isNot(contains('sodium')));
+    expect(others, contains('sodium'));
     for (final macro in ['fiber', 'protein', 'water', 'carbohydrate', 'linoleic', 'ala']) {
       expect(others, isNot(contains(macro)));
     }
@@ -250,7 +250,7 @@ void main() {
     expect(groupIds, containsAll(['magnesium', 'calcium', 'vitD', 'multivitamin', 'omega3']));
     expect(_ids(under.others), contains('iron'));
     expect(_ids(under.others), isNot(contains('fluoride')), reason: 'chưa có số liệu từ món ăn');
-    expect(_ids(under.others), contains('sodium'), reason: 'khi lọc thì natri theo lọc như mọi chất');
+    expect(_ids(under.others), isNot(contains('sodium')), reason: 'natri dưới mức ước tính không tính là thiếu');
   });
 
   test('Omega-3: ALA là một chất của nhóm; EPA + DHA cộng từ dòng tên tự do (đổi g ra mg), không có mức', () {
@@ -278,14 +278,14 @@ void main() {
     expect(none.epaDhaMg, 0, reason: 'không lọc thì vẫn có dòng EPA + DHA');
   });
 
-  test('natri: không ở danh sách khi không lọc; vượt 2.300 mg thì có ở lọc Vượt và thẻ ghi lượng vượt', () {
+  test('natri: có ở chất khác; vượt 2.300 mg thì có ở lọc Vượt và thẻ ghi lượng vượt', () {
     final foods = [
       _food(1, 'Bún bò', {'sodium': 1800}),
     ];
     final doses = [
       _dose(1, [_supp('sodium', 600)], name: 'Điện giải'),
     ];
-    expect(_ids(_build(foods, doses).others), isNot(contains('sodium')));
+    expect(_ids(_build(foods, doses).others), contains('sodium'));
     final over = _build(foods, doses, filter: NutrientListFilter.overLimit);
     expect(_ids(over.others), ['sodium']);
 
