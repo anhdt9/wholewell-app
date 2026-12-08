@@ -1128,8 +1128,11 @@ class _MacroTable extends StatelessWidget {
     final ww = context.wwColors;
     final fiber = this.fiber;
     final fiberStatus = fiber == null ? '' : (fiber.met ? l10n.todayFiberMet : l10n.todayMacroBelow);
-    String fiberSemantics(_FiberLine f) =>
-        l10n.todayFiberSemantics(fmt(f.grams), fmt(f.target), f.met ? l10n.todayFiberMet : l10n.todayMacroBelow);
+    String fiberSemantics(_FiberLine f) => l10n.todayFiberSemantics(
+      fmt(f.grams.roundToDouble()),
+      fmt(f.target),
+      f.met ? l10n.todayFiberMet : l10n.todayMacroBelow,
+    );
     // Ô rỗng viền mảnh cùng cỡ ô màu (chủ dự án chọn 07/12/2026): đồng bộ với ba dòng trên mà vẫn cho thấy chất xơ không
     // nằm trong thanh "Năng lượng đến từ". Không ngắt giữa hai chữ: cột tên không co hẹp hơn "Chất xơ".
     Widget fiberName() => Row(
@@ -1152,7 +1155,8 @@ class _MacroTable extends StatelessWidget {
       ],
     );
     Widget fiberValue(_FiberLine f) => Text(
-      l10n.todayFiberGrams(fmt(f.grams)),
+      // Gam nguyên (vd. "3 g", không "2,54 g"): số lẻ làm cột lượng rộng ra, chữ trạng thái xuống dòng ở 360 dp.
+      l10n.todayFiberGrams(fmt(f.grams.roundToDouble())),
       textAlign: TextAlign.right,
       style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
     );
