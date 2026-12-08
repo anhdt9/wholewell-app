@@ -174,7 +174,8 @@ void main() {
     () {
       final text = File('lib/config/app_coordinator.dart').readAsStringSync();
       final imports = RegExp(r'''^import\s+'([^']+)';''', multiLine: true).allMatches(text).map((m) => m[1]!).toList();
-      expect(imports.where((i) => i.contains('material_ui') || i.contains('/ui/')), isEmpty);
+      // `ui/labels.dart` (chữ dùng chung, không widget) được; tính năng `ui/<tên>/` thì không.
+      expect(imports.where((i) => i.contains('material_ui') || RegExp(r'/ui/[a-z_]+/').hasMatch(i)), isEmpty);
     },
   );
 
