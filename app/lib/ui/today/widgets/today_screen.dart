@@ -1078,7 +1078,7 @@ class _MacroTable extends StatelessWidget {
   final _FiberLine? fiber;
   const _MacroTable({required this.shares, required this.swatch, this.fiber});
 
-  /// Cỡ ô màu ([ShareSwatch]); dòng chất xơ chừa chỗ trống cùng cỡ để bốn tên thẳng lề (chủ dự án chọn 07/12/2026).
+  /// Cỡ ô màu ([ShareSwatch]); ô rỗng của dòng chất xơ cùng cỡ để bốn tên thẳng lề (chủ dự án chọn 07/12/2026).
   static const _swatchSize = 12.0;
 
   @override
@@ -1114,12 +1114,23 @@ class _MacroTable extends StatelessWidget {
     final fiberStatus = fiber == null ? '' : (fiber.met ? l10n.todayFiberMet : l10n.todayMacroBelow);
     String fiberSemantics(_FiberLine f) =>
         l10n.todayFiberSemantics(fmt(f.grams), fmt(f.target), f.met ? l10n.todayFiberMet : l10n.todayMacroBelow);
-    // Không có ô màu (chất xơ không nằm trong thanh "Năng lượng đến từ") nhưng chừa chỗ bằng ô màu để tên thẳng lề với
-    // ba tên trên. Không ngắt giữa hai chữ: cột tên không co hẹp hơn "Chất xơ".
+    // Ô rỗng viền mảnh cùng cỡ ô màu (chủ dự án chọn 07/12/2026): đồng bộ với ba dòng trên mà vẫn cho thấy chất xơ không
+    // nằm trong thanh "Năng lượng đến từ". Không ngắt giữa hai chữ: cột tên không co hẹp hơn "Chất xơ".
     Widget fiberName() => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox.square(dimension: _swatchSize),
+        ExcludeSemantics(
+          child: Container(
+            key: const ValueKey('fiber-swatch'),
+            width: _swatchSize,
+            height: _swatchSize,
+            decoration: BoxDecoration(
+              color: cs.surface,
+              border: Border.all(color: cs.outline, width: 0.5),
+              borderRadius: const BorderRadius.all(Radius.circular(3)),
+            ),
+          ),
+        ),
         const SizedBox(width: AppSpacing.sm),
         IntrinsicWidth(child: Text(l10n.todayFiberName, style: t.bodyMedium)),
       ],

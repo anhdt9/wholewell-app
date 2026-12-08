@@ -39,7 +39,7 @@ Năng lượng đến từ
 ■ Đạm      22%    10–35%    ✓ Trong khoảng
 ▨ Béo      45%    20–35%    ↑ Cao hơn
 ⁘ Carb     33%    45–65%    ↓ Thấp hơn
-  Chất xơ  15 g   ≥ 25 g    ↓ Thấp hơn      ← không ô màu (không trong thanh), chừa chỗ để tên thẳng lề; chạm mở Chi tiết chất
+□ Chất xơ  15 g   ≥ 25 g    ↓ Thấp hơn      ← ô rỗng viền mảnh thay ô màu (không trong thanh), tên thẳng lề; chạm mở Chi tiết chất
 Chất xơ tính theo gam, so với mức ước tính.
 ```
 
