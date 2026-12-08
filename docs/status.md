@@ -12,7 +12,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 |---|---|---|
 | [Rà soát Flutter 08/12/2026](audit-flutter-review-2026-12-08.md) | 1. Xuất nhật ký lỗi cho người dùng (Tôi → Quyền riêng tư) | Phần ghi log đã làm (mục 152); nút xuất là màn mới, cần đặc tả và thiết kế |
 | | 3. Lọc DSLD chỉ giữ phần app dùng | Đổi dữ liệu, chờ chủ dự án duyệt; phần RAM đã làm (mục 152); gz thư viện món không cần (APK đã nén còn 3,8 MB) |
-| | 4. Màn Hôm nay dựng lại toàn bộ, logic giờ uống trong widget | [Đặc tả](specs/today-screen-refactor.md) đã duyệt; PR 1 (tách tệp, logic giờ uống) mục 153; còn PR 2 (sliver, kênh báo theo thẻ, đo hiệu năng) |
+| | 4. Màn Hôm nay: số khung hình trên máy | PR 1, PR 2 xong (mục 153, 154); còn đo trên máy: `run_perf.py` cần kịch bản ghi nước, bấm "Đã uống" |
 | | 5. Test app dùng drift thật thay bản CSDL giả | Chưa làm: chuyển `testApp()` sang `DbOpener` đổi trạng thái phiên của khoảng 70 chỗ test, cần kế hoạch theo đợt |
 | | 6. Đặt tên test theo tính năng, `integration_test` trong `release.yml` | Chưa làm |
 | | 9. Chỉ build `arm64-v8a` | Chờ chủ dự án quyết; hiện trạng và hai hướng ghi ở [ADR 0014](adr/0014-phat-hanh.md) |
@@ -869,6 +869,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Mục 10:** bảng "Đang mở" ở đầu tệp này.
     - Test: `test/data/services/error_log_test.dart`, `test/ui/supplements/label_image_cleanup_test.dart`, ca Xóa toàn bộ trong `config/bootstrap_test.dart`, luật kiến trúc, `ErrorReporter` trong `app_core`.
 153. **Tách màn Hôm nay, PR 1: tệp theo thẻ, quyết định "Đã uống" ở ViewModel** ([đặc tả](specs/today-screen-refactor.md), chủ dự án duyệt 08/12/2026, chia hai PR theo đề xuất; nhánh `feat/tach-man-hom-nay`; không đổi giao diện hay hành vi). `today_screen.dart` từ 1.708 dòng còn 400 (khung màn); mỗi thẻ một tệp trong `ui/today/widgets/`: `next_dose_card.dart`, `water_card.dart`, `energy_macro_card.dart`, `macro_table.dart`, `warnings_box.dart`, `reminder_cards.dart`, `empty_today_hint_card.dart`, `two_segment_legend.dart` (đều dưới 400 dòng). `TodayViewModel` có `nextDoseSlot`, `nextDoseHidden`, `canLogSlot` (pha khung giờ, "Uống sớm?", qua nửa đêm) thay phần tính trong widget; test đơn vị `test/ui/today/next_dose_slot_test.dart`. Cạnh phụ thuộc sang `scheduled_dose_flow.dart` chuyển từ `today_screen.dart` sang `next_dose_card.dart` (số cạnh không đổi). PR 2: sliver, kênh báo theo thẻ, số đo hiệu năng.
+154. **Tách màn Hôm nay, PR 2: chỉ dựng lại phần đổi** ([đặc tả](specs/today-screen-refactor.md), mục Quyết định; nhánh `feat/hom-nay-sliver`; không đổi giao diện). Đo bằng đếm số lần dựng lại: ghi thêm nước vốn chỉ dựng thẻ Nước; chỗ thừa là đổi bộ lọc vi chất (dựng cả màn) và đổi cài đặt (dựng lại thẻ Năng lượng, danh sách vi chất dù số không đổi). Sửa: phần vi chất thành `TodayNutrientSection` (`nutrient_section.dart`) giữ bộ lọc, nhóm mở, có key cố định; thẻ Năng lượng và danh sách vi chất trả lại widget cũ khi đầu vào không đổi. Không đổi sang `CustomScrollView` (ListView đã dựng phần tử theo lúc hiện). Test `test/ui/today/today_rebuild_test.dart`. Chưa có số khung hình trên máy: `run_perf.py` chưa có kịch bản ghi.
 
 ## Để sau MVP (giai đoạn 2)
 

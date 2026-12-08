@@ -67,3 +67,13 @@ Màn Hôm nay mượt hơn khi ghi nước hay bấm "Đã uống" trên máy y�
 ## Quyết định
 
 - Chủ dự án duyệt 08/12/2026, chia hai PR theo đề xuất. PR 1: tách tệp, logic giờ uống vào ViewModel (`nextDoseSlot`, `nextDoseHidden`, `canLogSlot`). Phần ghi (`logScheduledDoses`) đã chạy qua Command của ViewModel; widget chỉ hiện hỏi hộp hết hạn, phản hồi. PR 2: sliver, kênh báo theo thẻ, số đo hiệu năng.
+- PR 2 (08/12/2026), đo trước khi sửa bằng cách đếm số lần dựng lại từng thẻ (`debugOnRebuildDirtyWidget`):
+  - **Ghi thêm nước** (ngày đã có nước): chỉ thẻ Nước dựng lại. Phần này đã tối ưu từ PR 7 (`waterChanges`), không cần sửa.
+  - **Bấm "Đã uống", ghi món:** số liệu đổi thật, thẻ Năng lượng và vi chất phải dựng lại.
+  - **Chỗ dựng lại thừa:** đổi bộ lọc hay mở nhóm vi chất làm dựng lại cả màn. Đổi cài đặt, lịch hay danh mục mà báo cáo không tính lại cũng làm dựng lại thẻ Năng lượng và danh sách vi chất.
+- PR 2 làm khác bản duyệt ở hai chỗ:
+  - **Không đổi sang `CustomScrollView`.** `ListView(children:)` vốn đã dùng `SliverList`, chỉ dựng phần tử sắp hiện, nên đổi không được gì.
+  - **Không thêm kênh báo riêng cho từng thẻ.** Thay vào đó:
+    - phần vi chất thành widget riêng `TodayNutrientSection`, giữ trạng thái bộ lọc và nhóm mở, có key cố định để không mất trạng thái khi thẻ phía trên ẩn hay hiện;
+    - thẻ Năng lượng và danh sách vi chất trả lại đúng widget cũ khi đầu vào không đổi (báo cáo, bộ lọc, nhóm mở, chế độ thận trọng, ẩn calo).
+- Tiêu chí đo `run_perf.py`: công cụ này không ghi dữ liệu (chỉ đo khởi động, cuộn, gõ tìm), nên chưa đo được lúc ghi nước hay bấm "Đã uống". Số lần dựng lại được kiểm trong `test/ui/today/today_rebuild_test.dart`. Muốn có số khung hình trên máy thì cần thêm kịch bản ghi vào `run_perf.py` (bản dev, máy ảo).
