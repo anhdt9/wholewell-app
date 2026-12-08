@@ -18,6 +18,7 @@ import '../view_models/scan_product_view_model.dart';
 import 'confirm_ingredients_screen.dart';
 import 'dsld_search_results.dart';
 import 'product_info_screen.dart';
+import '../../core/system_bar_padding.dart';
 
 /// Khung camera quét trực tiếp; route lấy từ `BarcodeService` (widget không gọi service).
 typedef LivePreviewBuilder = Widget Function({
@@ -406,7 +407,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.supplementsAddProduct)),
       body: ListView(
-        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
         children: [
           // 1. Thư viện nhãn.
           if (library != null) Gutter(bottom: AppSpacing.lg, child: library),

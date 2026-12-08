@@ -16,6 +16,7 @@ import '../../labels.dart';
 import '../view_models/nutrient_detail_view_model.dart';
 import '../../core/push_once.dart';
 import '../../core/text_measure.dart';
+import '../../core/system_bar_padding.dart';
 
 class NutrientDetailScreen extends StatefulWidget {
   const NutrientDetailScreen({super.key, required this.viewModel});
@@ -80,7 +81,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     return Scaffold(
       appBar: appBar,
       body: ListView(
-        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xxl),
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xxl).withSystemBottom(context),
         children: [
           if (caution)
             Gutter(

@@ -19,6 +19,7 @@ import 'confirm_ingredients_screen.dart';
 import 'forecast_text.dart';
 import 'product_info_screen.dart';
 import '../../core/push_once.dart';
+import '../../core/system_bar_padding.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   const ProductDetailScreen({super.key, required this.viewModel});
@@ -228,7 +229,7 @@ class ProductDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.productDetailTitle)),
       body: ListView(
-        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
         children: [
           Gutter(child: Text(p.name, style: t.headlineSmall)),
           Gutter(

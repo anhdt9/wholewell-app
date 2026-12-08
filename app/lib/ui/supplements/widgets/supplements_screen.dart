@@ -27,16 +27,26 @@ class SupplementsScreen extends StatefulWidget {
 class _SupplementsScreenState extends State<SupplementsScreen> {
   SupplementsViewModel get _vm => widget.viewModel;
 
+  // App trở lại sau 0 giờ thì chuyển sang hôm nay mới ngay, không chờ hẹn giờ trễ khi app ở nền.
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     _vm.activate();
+    _lifecycle = AppLifecycleListener(onResume: () => _vm.refresh());
   }
 
   @override
   void didUpdateWidget(SupplementsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.viewModel, widget.viewModel)) _vm.activate();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   Future<void> _addProduct() => context.pushOnce<void>(AppRoutes.addProduct);

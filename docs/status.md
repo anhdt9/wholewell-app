@@ -18,6 +18,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 | | 9. Chỉ build `arm64-v8a` | Chờ chủ dự án quyết; hiện trạng và hai hướng ghi ở [ADR 0014](adr/0014-phat-hanh.md) |
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
 | [Kiểm giao diện 03/12/2026](audit-ui-2026-12-03.md) | Giảm số lần chạm khi ghi món, ghi bổ sung | Đổi luồng, cần đặc tả và thiết kế |
+| [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6 hiệu năng (tìm món, tab Bổ sung, log lỗi), 7 giao diện (máy tính bảng, Predictive Back, phân tầng bề mặt), 8 trải nghiệm (ghi nhiều món một bữa, gợi ý theo bữa, tổng kết 7 ngày, onboarding) | Lỗi thật đã sửa (mục 156); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết |
 
 [Rà soát logic 03/12/2026](audit-logic-quality-2026-12-03.md) mục 1–10: đã sửa hết (mục 94, 96, 97, 98). Kiểm toán 02/12/2026 A–E: đã sửa (mục 87), trừ dòng C2 ở trên.
 
@@ -877,6 +878,14 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Mục 4, cơm trắng:** sáu công thức dùng cơm nấu không muối `169757` thay `168935` (nấu có muối, 382 mg natri/100 g); bát cơm 150 g còn 1,5 mg natri thay 573 mg. `168935` đổi tên "Cơm gạo tẻ trắng nấu có muối". Thư viện món `2026.12.08-1`.
     - **Mục 5, chất xơ DSLD:** chỉ giữ dòng chất xơ đầu tiên như bộ đọc chữ (dòng tổng 5 g, không cộng dòng hòa tan 4 g).
     - **Mục 6, tải từ Drive:** `readBackupStream` dừng đọc ngay khi vượt 50 MiB (hoặc khi Drive báo trước cỡ tệp vượt), báo như tệp hỏng, không đọc hết vào RAM.
+156. **Sửa lỗi thật trong rà soát Flutter best practices 08/12/2026** ([báo cáo](audit-flutter-best-practices-2026-12-08.md); nhánh `fix/audit-flutter-best-0812`; sửa lỗi, không thêm màn hay chữ mới; test `app/test/audit_flutter_best_practices_2026_12_08_test.dart`, mỗi ca thất bại trên mã cũ).
+    - **Mục 4.2, tab Bổ sung qua 0 giờ:** tab được giữ trong cây nên trước đây vẫn hiện lịch, số đã uống, lần chưa đánh dấu và giới hạn an toàn của hôm qua. `SupplementsViewModel` hẹn giờ 0 giờ và làm mới khi app trở lại (`refresh`), chuyển các phần theo ngày sang hôm nay mới.
+    - **Mục 3.2, Sửa món và Chọn khẩu phần:** hai màn mở bằng `Navigator.push`, bên gọi hủy ViewModel khi màn bắt đầu đóng; `Navigator` cập nhật trong lúc đó (đổi giao diện, go_router đổi trang) thì dựng lại trang và đăng ký lại người nghe vào ViewModel đã hủy (bản debug báo lỗi). Gộp `Listenable.merge` một lần như `LabelFoodScreen`. Các chỗ còn lại trong báo cáo dùng ViewModel sống cùng màn (của route hoặc của màn cha), không bị.
+    - **Mục 4.1, bộ lọc vi chất rỗng:** chữ "Không có vi chất nào…" nằm trong danh sách được giữ lại nên đổi Sáng/Tối vẫn giữ màu cũ; tách thành widget tự đọc theme.
+    - **Mục 4.3 và 7.2, đệm đáy:** Android 15 trở lên vẽ app dưới thanh điều hướng; danh sách có `padding` riêng ở 17 màn không có thanh dưới (Nhật ký, Chi tiết chất, Nguồn, Quyền riêng tư, Chính sách, Thời gian biểu, Lần uống hôm nay, Lần chưa đánh dấu, Hộp, Chi tiết sản phẩm, Ghi bổ sung, Thêm sản phẩm, kết quả tìm DSLD, Ghi món, Nhắc giờ, Hiển thị, Sao lưu) không chừa phần này, nên khi dùng thanh 3 nút (48 dp) mục cuối bị che. `withSystemBottom(context)` (`ui/core/system_bar_padding.dart`) cộng phần thanh vào đệm đáy; màn dạng biểu mẫu đã có `SafeArea`.
+    - **Mục 4.4:** lần đặt chuông lỗi ở phần native giữ cờ đồng bộ bắt buộc và ghi log, lần đổi dữ liệu sau đồng bộ lại (trước đây lỗi thoát ra ngoài và mất cờ). Lúc mở app dọn ảnh nhãn tạm, tệp JSON tạm trước khi hỏi Drive (Drive lỗi thì trước đây không dọn).
+    - **Mục 3.1:** `AppBootstrap.dispose` đóng OCR và thư viện món như thư viện DSLD; thư viện mở xong sau khi đã hủy thì đóng luôn. App thật không gọi `dispose` (chỉ test), nên chỉ ảnh hưởng test.
+    - **Không phải lỗi (giữ nguyên):** `messenger.mounted` (app chỉ có một `ScaffoldMessenger` ở gốc); `state.extra` mất khi khôi phục (app không bật khôi phục trạng thái); danh sách đường dẫn của màn chính (đủ, có test); `didUpdateWidget` (ViewModel của route không đổi); `delete.clearResult` (`execute` tự xóa kết quả cũ); khóa dòng ở Xác nhận thành phần (dòng không có ô nhập); màu "Hơn mục tiêu" (đúng thiết kế đã duyệt, đạt AA); Predictive Back, máy tính bảng, hiệu năng (mục 6), giao diện (mục 7) và trải nghiệm (mục 8) là việc mới, cần đặc tả trước.
 
 ## Để sau MVP (giai đoạn 2)
 

@@ -24,6 +24,7 @@ import '../../core/nutrient_units.dart';
 import '../../core/push_once.dart';
 import '../../labels.dart';
 import '../view_models/supplement_dose_view_model.dart';
+import '../../core/system_bar_padding.dart';
 
 class SupplementDoseScreen extends StatefulWidget {
   const SupplementDoseScreen({super.key, required this.viewModel});
@@ -307,7 +308,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
       body: !vm.loaded
           ? const DelayedProgress()
           : ListView(
-              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+              padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
               children: [
                 if (vm.loggingDay case final day?) _LoggingDayLine(day, top: AppSpacing.sm),
                 if (products.isEmpty) ...[

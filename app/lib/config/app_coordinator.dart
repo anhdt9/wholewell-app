@@ -405,7 +405,13 @@ class AppCoordinator {
     try {
       do {
         _applyAgain = false;
-        await _applyOnce();
+        try {
+          await _applyOnce();
+        } on Object catch (e, st) {
+          // Phần native lỗi (vd. đặt chuông): ghi log; lần đổi dữ liệu sau đồng bộ lại (rà soát Flutter best practices
+          // 08/12/2026, mục 4.4).
+          ErrorReporter.report(e, st, source: 'app_coordinator');
+        }
       } while (_applyAgain && !_disposed);
     } finally {
       _applying = false;
@@ -428,8 +434,16 @@ class AppCoordinator {
     );
     if (_forceSync) _syncedLowKey = null;
     if (_forceSync || enabled != _syncedEnabled || !_sameSlots(slots, _syncedSlots)) {
+      // Xóa cờ trước khi chờ: yêu cầu đồng bộ mới đến trong lúc chờ không bị xóa theo. Lỗi thì đặt lại cờ để lần sau
+      // đồng bộ lại dù khung giờ không đổi.
       _forceSync = false;
-      final applied = await _reminders.sync(enabled: enabled, slots: slots);
+      final bool applied;
+      try {
+        applied = await _reminders.sync(enabled: enabled, slots: slots);
+      } on Object {
+        _forceSync = true;
+        rethrow;
+      }
       // Chưa có quyền thông báo: lần đổi dữ liệu sau thử lại.
       _syncedEnabled = applied ? enabled : null;
       _syncedSlots = applied ? slots : null;

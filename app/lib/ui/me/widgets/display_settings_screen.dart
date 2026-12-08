@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../view_models/me_view_model.dart';
+import '../../core/system_bar_padding.dart';
 
 /// Cài đặt Hiển thị (`Tôi -> Hiển thị`): công tắc Ẩn số calo, đơn vị vitamin D, các thẻ gợi ý ở màn Hôm nay.
 class DisplaySettingsScreen extends StatefulWidget {
@@ -56,7 +57,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
       body: ListenableBuilder(
         listenable: vm,
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm).withSystemBottom(context),
           children: [
             SwitchListTile(
               title: Text(l10n.displayHideCalories),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'design_system/tokens.dart';
 import 'privacy_policy_text.dart';
+import 'core/system_bar_padding.dart';
 
 /// Màn đọc toàn văn Chính sách quyền riêng tư trực tiếp trên máy (offline 100%, hiển thị tức thì).
 class PrivacyPolicyScreen extends StatelessWidget {
@@ -17,7 +18,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
       appBar: AppBar(title: Text(AppLocalizations.of(context).policyAppBarTitle)),
       body: SelectionArea(
         child: ListView.builder(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.lg).withSystemBottom(context),
           itemCount: lines.length,
           itemBuilder: (context, index) {
             final raw = lines[index].trimRight();

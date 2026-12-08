@@ -17,6 +17,7 @@ import '../../core/push_once.dart';
 import '../../labels.dart';
 import '../view_models/unmarked_doses_view_model.dart';
 import 'scheduled_dose_flow.dart';
+import '../../core/system_bar_padding.dart';
 
 class UnmarkedDosesScreen extends StatelessWidget {
   const UnmarkedDosesScreen({super.key, required this.viewModel});
@@ -38,7 +39,7 @@ class UnmarkedDosesScreen extends StatelessWidget {
           final t = Theme.of(context).textTheme;
           final cs = Theme.of(context).colorScheme;
           return ListView(
-            padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
+            padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
             children: [
               Gutter(
                 child: Text(l10n.unmarkedIntro, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),

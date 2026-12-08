@@ -35,6 +35,10 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
 
   FoodPortionViewModel get _vm => widget.viewModel;
 
+  /// Gộp một lần: màn mở bằng `Navigator.push`, bên gọi hủy ViewModel ngay khi màn bắt đầu đóng; màn còn dựng lại trong
+  /// lúc đóng (vd. bàn phím hạ) thì không đăng ký lại người nghe vào ViewModel đã hủy.
+  late final Listenable _changes = Listenable.merge([_vm, _vm.save]);
+
   @override
   void initState() {
     super.initState();
@@ -82,7 +86,7 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
 
   @override
   Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: Listenable.merge([_vm, _vm.save]), builder: (context, _) => _build(context));
+      ListenableBuilder(listenable: _changes, builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

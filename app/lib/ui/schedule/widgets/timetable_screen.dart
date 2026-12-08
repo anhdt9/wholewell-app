@@ -21,6 +21,7 @@ import '../view_models/timetable_view_model.dart';
 import 'edit_schedule_screen.dart';
 import 'schedule_set_dialog.dart';
 import 'time_slot_screen.dart';
+import '../../core/system_bar_padding.dart';
 
 class TimetableScreen extends StatefulWidget {
   const TimetableScreen({super.key, required this.viewModel});
@@ -145,7 +146,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
       NotificationListener<ScrollNotification>(
         onNotification: _fab.handle,
         child: ListView(
-          padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance),
+          padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance).withSystemBottom(context),
           children: [
             for (final (i, section) in sections.indexed) ..._setSection(context, l10n, section, first: i == 0),
           ],

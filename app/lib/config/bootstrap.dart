@@ -278,11 +278,12 @@ class AppBootstrap implements SessionLifecycle {
         },
       );
     });
-    await drive.checkState();
     // Ảnh nhãn tạm còn sót khi app bị đóng giữa luồng thêm sản phẩm (rà soát Flutter 08/12/2026, mục 2), tệp JSON tạm
-    // còn sót khi app bị đóng lúc bộ chọn nơi lưu đang mở (rà soát chất lượng 08/12/2026, mục 3).
+    // còn sót khi app bị đóng lúc bộ chọn nơi lưu đang mở (rà soát chất lượng 08/12/2026, mục 3). Dọn trước khi hỏi
+    // Drive: Drive lỗi (vd. máy không có dịch vụ Google) thì vẫn dọn (rà soát Flutter best practices 08/12/2026, mục 4.4).
     unawaited(ocr.purgeTempImages());
     unawaited(_backupFiles.purgeTempFiles());
+    await drive.checkState();
   }
 
   /// Phần ghi nền từ thông báo đang chạy (app được mở đúng lúc đó) thì chờ xong rồi mới mở CSDL, để không có hai kết
@@ -388,6 +389,7 @@ class AppBootstrap implements SessionLifecycle {
     dsld.dispose();
     drive.dispose();
     foodLibraryService.dispose();
+    unawaited(ocr.dispose());
     unawaited(notifications.dispose());
     sessionRepository.dispose();
     viewedDay.dispose();
