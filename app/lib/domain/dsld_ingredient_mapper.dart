@@ -66,9 +66,16 @@ class DsldIngredientMapper {
     var hasUnknownForm = false;
 
     final (facts, differing) = _factsForAdults(detail.facts);
+    var seenFiber = false;
     for (final f in facts) {
       final mapped = _mapFact(f, pack);
       if (mapped == null) continue;
+      // Dòng tổng ("Dietary Fiber") và dòng con ("Soluble Fiber"): chỉ giữ dòng chất xơ đầu tiên như bộ đọc nhãn
+      // (dòng tổng đứng trước theo 21 CFR 101.9), để không cộng hai lần (rà soát chất lượng 08/12/2026, mục 5).
+      if (mapped.nutrientId == 'fiber') {
+        if (seenFiber) continue;
+        seenFiber = true;
+      }
       if (mapped.nutrientId != null && mapped.form == NutrientForm.unknown) {
         hasUnknownForm = true;
       }

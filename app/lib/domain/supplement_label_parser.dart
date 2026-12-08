@@ -205,6 +205,10 @@ class SupplementLabelParser {
     ('boron', RegExp(r'^[^a-zA-ZÀ-ỹ0-9]*bo(?=\s*(?:$|[^a-zA-ZÀ-ỹ\s]))')),
     ('chromium', RegExp(r'^[^a-zA-ZÀ-ỹ0-9]*cr[oô]m(?![a-zA-ZÀ-ỹ])')),
     ('chloride', RegExp(r'^[^a-zA-ZÀ-ỹ0-9]*(?:chloride|clorua)(?![a-zA-ZÀ-ỹ])')),
+    // Natri (rà soát chất lượng 08/12/2026, mục 1): trước đó thành dòng tự do nên không cộng vào giới hạn 2.300 mg.
+    // Chỉ khi là tên đứng đầu dòng và không có chữ theo sau, nên tên muối ("Sodium Ascorbate", "Sodium Hyaluronate",
+    // "Sodium Chloride") không thành natri; "Sodium (as sodium chloride)" vẫn là natri.
+    ('sodium', RegExp(r'^[^a-zA-ZÀ-ỹ0-9]*(?:sodium|natri)(?=\s*(?:$|[^a-zA-ZÀ-ỹ\s]))')),
   ];
 
   /// Hợp chất khoáng có tỷ lệ nguyên tố trong gói: (form, chữ khớp đúng, chữ khớp gần, khoảng cách).

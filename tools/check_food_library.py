@@ -76,6 +76,34 @@ def main() -> int:
         elif got is not None:
             err(f"{rid}: chưa rõ đường bổ sung nhưng vẫn có dòng {got} g/100 g")
 
+    # Năng lượng (rà soát chất lượng 08/12/2026, mục 2): 0 kcal nguồn ghi rõ có dòng số 0; nguồn không có số thì không
+    # có dòng (app hiện "chưa rõ"). Công thức có năng lượng khi và chỉ khi mọi nguyên liệu có lượng đều có.
+    def energy(fid: str):
+        row = con.execute(
+            "SELECT amount FROM food_nutrients_per_100g WHERE food_id = ? AND nutrient_id = 'energyKcal'", (fid,)
+        ).fetchone()
+        return None if row is None else row[0]
+
+    if energy("usda:2710707") != 0:  # Water, tap (FNDDS): nguồn ghi 0 kcal
+        err(f"usda:2710707 (nước máy): năng lượng {energy('usda:2710707')}, mong 0 (nguồn ghi rõ)")
+    if energy("usda:748608") is not None:  # Oil, olive, extra virgin (Foundation): nguồn không có số năng lượng
+        err("usda:748608 (dầu ô liu): nguồn không có số năng lượng nhưng thư viện có dòng")
+    for rec in recipes:
+        rid = f"recipe:{rec['slug']}"
+        all_energy = all(energy(f"usda:{i['fdcId']}") is not None for i in rec["ingredients"] if i["grams"] > 0)
+        if (energy(rid) is not None) != all_energy:
+            err(f"{rid}: năng lượng {energy(rid)} nhưng nguyên liệu {'đều' if all_energy else 'không đều'} có số")
+
+    # Cơm trắng (rà soát chất lượng 08/12/2026, mục 4): dùng cơm nấu không muối; bát 150 g dưới 10 mg natri.
+    row = con.execute(
+        "SELECT amount FROM food_nutrients_per_100g WHERE food_id = 'recipe:com-trang' AND nutrient_id = 'sodium'"
+    ).fetchone()
+    if row is None or row[0] * 1.5 >= 10:
+        err(f"recipe:com-trang: natri {None if row is None else row[0]} mg/100 g, mong cơm nấu không muối")
+    for rec in recipes:
+        if any(i["fdcId"] == 168935 for i in rec["ingredients"]):
+            err(f"recipe:{rec['slug']}: dùng usda:168935 (cơm nấu có muối)")
+
     if errors:
         print("THƯ VIỆN MÓN LỖI:")
         for e in errors:

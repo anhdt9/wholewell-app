@@ -7,9 +7,11 @@ import 'dart:typed_data';
 
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:http/http.dart' as http;
+import 'package:journal_db/journal_db.dart' show BackupCodec, BackupCorruptedException;
 
 import 'drive_backup_files.dart';
 import 'google_auth.dart';
@@ -117,6 +119,24 @@ class GoogleSignInAuth implements GoogleAuth {
     final client = _account?.authorizationClient ?? GoogleSignIn.instance.authorizationClient;
     return client.authorizationHeaders(const [driveAppDataScope], promptIfNecessary: interactive);
   }
+}
+
+/// Đọc tệp sao lưu tải từ Drive, dừng ngay khi vượt [maxBytes] (cùng giới hạn với lúc giải mã) thay vì đọc hết vào RAM
+/// rồi mới kiểm (rà soát chất lượng 08/12/2026, mục 6). Vượt thì ném `BackupCorruptedException('too_large')` như bộ
+/// giải mã, nên người dùng thấy cùng lời báo.
+@visibleForTesting
+Future<Uint8List> readBackupStream(
+  Stream<List<int>> stream, {
+  int? declaredLength,
+  int maxBytes = BackupCodec.maxBackupFileBytes,
+}) async {
+  if (declaredLength != null && declaredLength > maxBytes) throw const BackupCorruptedException('too_large');
+  final builder = BytesBuilder(copy: false);
+  await for (final chunk in stream) {
+    if (builder.length + chunk.length > maxBytes) throw const BackupCorruptedException('too_large');
+    builder.add(chunk);
+  }
+  return builder.takeBytes();
 }
 
 class _GoogleAuthHttpClient extends http.BaseClient {
@@ -233,13 +253,7 @@ class GoogleDriveBackupFiles implements DriveBackupFiles {
     if (res is! drive.Media) {
       throw StateError('Không tải được dữ liệu tệp sao lưu.');
     }
-    final builder = BytesBuilder(copy: false);
-    await (() async {
-      await for (final chunk in res.stream) {
-        builder.add(chunk);
-      }
-    })().timeout(transferTimeout);
-    return builder.takeBytes();
+    return readBackupStream(res.stream, declaredLength: res.length).timeout(transferTimeout);
   });
 
   @override

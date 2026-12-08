@@ -81,12 +81,22 @@ void main() {
       expect(intakeItemsOfFood(f).map((i) => (i.energyKnown, i.macrosKnown)), [(false, false)]);
     });
 
-    test('món thư viện và công thức coi là đủ số liệu', () {
+    test('món thư viện và công thức: đạm, béo, bột đường coi là đủ; năng lượng theo dòng có trong món', () {
       for (final ref in ['usda:1', 'recipe:pho-bo']) {
-        final f = _food(4, Meal.lunch, [l('protein', 20)], foodRef: ref);
+        final f = _food(4, Meal.lunch, [l('energyKcal', 90), l('protein', 20)], foodRef: ref);
         expect(intakeItemsOfFood(f).map((i) => (i.energyKnown, i.macrosKnown)), [(true, true)], reason: ref);
       }
     });
+
+    test(
+      'món thư viện nguồn không có số năng lượng: "chưa rõ", khác 0 kcal nguồn ghi rõ (rà soát 08/12/2026, mục 2)',
+      () {
+        final oil = _food(4, Meal.lunch, [l('fat', 9.37)], foodRef: 'usda:748608');
+        expect(intakeItemsOfFood(oil).map((i) => (i.energyKnown, i.macrosKnown)), [(false, true)]);
+        final water = _food(4, Meal.lunch, [l('energyKcal', 0), l('sodium', 5)], foodRef: 'usda:2710707');
+        expect(intakeItemsOfFood(water).map((i) => i.energyKnown), [true]);
+      },
+    );
 
     test('món nhãn không có dòng nào vẫn được đếm là thiếu', () {
       final items = intakeItemsOfFood(_food(5, Meal.lunch, const [], addedSugarKnown: false));

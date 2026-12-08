@@ -240,7 +240,14 @@ class JournalBackupRepository implements BackupRepository {
 
   @override
   Future<Result<RestoreResult>> restoreFromDrive(String backupId, String secret) => _guard(() async {
-    final outcome = await _restore(await _drive.download(backupId), secret);
+    final Uint8List bytes;
+    try {
+      bytes = await _drive.download(backupId);
+    } on BackupCorruptedException {
+      // Tệp trên Drive vượt giới hạn: dừng tải ngay, báo như tệp hỏng (rà soát chất lượng 08/12/2026, mục 6).
+      return RestoreResult.wrongSecretOrCorrupted;
+    }
+    final outcome = await _restore(bytes, secret);
     if (outcome is RestoreSucceeded) unawaited(_drive.checkState());
     return _restoreResult(outcome);
   });

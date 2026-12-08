@@ -44,7 +44,7 @@
       {"id": "p_com_trang_bat_day", "label_vi": "Bát đầy", "grams": 200}
     ],
     "ingredients": [
-      {"fdcId": 168935, "grams": 150}
+      {"fdcId": 169757, "grams": 150}
     ]
   },
   {
@@ -56,7 +56,7 @@
       {"id": "p_com_tam_dia", "label_vi": "Đĩa", "grams": 410, "default": true}
     ],
     "ingredients": [
-      {"fdcId": 168935, "grams": 200},
+      {"fdcId": 169757, "grams": 200},
       {"fdcId": 167819, "grams": 100},
       {"fdcId": 323604, "grams": 50},
       {"fdcId": 2346406, "grams": 25},
@@ -75,7 +75,7 @@
       {"id": "p_com_ga_dia", "label_vi": "Đĩa", "grams": 340, "default": true}
     ],
     "ingredients": [
-      {"fdcId": 168935, "grams": 200},
+      {"fdcId": 169757, "grams": 200},
       {"fdcId": 171075, "grams": 100},
       {"fdcId": 790577, "grams": 20},
       {"fdcId": 169997, "grams": 10},
@@ -217,8 +217,8 @@
       {"fdcId": 169711, "grams": 150},
       {"fdcId": 174256, "grams": 35},
       {"fdcId": 172370, "grams": 10},
-      {"fdcId": 2727586, "grams": 4},
-      {"fdcId": 746775, "grams": 1}
+      {"fdcId": 170499, "grams": 4},
+      {"fdcId": 173468, "grams": 1}
     ]
   },
   {
@@ -230,7 +230,7 @@
       {"id": "p_chao_thit_bat", "label_vi": "Bát", "grams": 350, "default": true}
     ],
     "ingredients": [
-      {"fdcId": 168935, "grams": 270},
+      {"fdcId": 169757, "grams": 270},
       {"fdcId": 2514745, "grams": 60},
       {"fdcId": 790577, "grams": 12},
       {"fdcId": 172370, "grams": 5},
@@ -246,7 +246,7 @@
       {"id": "p_chao_ga_bat", "label_vi": "Bát", "grams": 360, "default": true}
     ],
     "ingredients": [
-      {"fdcId": 168935, "grams": 265},
+      {"fdcId": 169757, "grams": 265},
       {"fdcId": 171075, "grams": 70},
       {"fdcId": 790577, "grams": 15},
       {"fdcId": 169231, "grams": 5},
@@ -438,7 +438,7 @@
       {"fdcId": 169257, "grams": 100},
       {"fdcId": 2514745, "grams": 40},
       {"fdcId": 171609, "grams": 108},
-      {"fdcId": 746775, "grams": 2}
+      {"fdcId": 173468, "grams": 2}
     ]
   },
   {
@@ -471,7 +471,7 @@
       {"fdcId": 168517, "grams": 145},
       {"fdcId": 172370, "grams": 8},
       {"fdcId": 1104647, "grams": 5},
-      {"fdcId": 746775, "grams": 2}
+      {"fdcId": 173468, "grams": 2}
     ]
   },
   {
@@ -530,7 +530,7 @@
       {"fdcId": 174256, "grams": 45},
       {"fdcId": 2710258, "grams": 25},
       {"fdcId": 170172, "grams": 40},
-      {"fdcId": 168935, "grams": 110}
+      {"fdcId": 169757, "grams": 110}
     ]
   },
   {
@@ -545,7 +545,7 @@
       {"fdcId": 168914, "grams": 180},
       {"fdcId": 2514745, "grams": 45},
       {"fdcId": 1999629, "grams": 20},
-      {"fdcId": 2727586, "grams": 8},
+      {"fdcId": 170499, "grams": 8},
       {"fdcId": 172370, "grams": 7}
     ]
   }

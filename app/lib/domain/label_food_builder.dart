@@ -517,7 +517,8 @@ class LabelFoodBuilder {
     return out;
   }
 
-  /// [fromLabel]: món nhập theo nhãn, số không có dòng nào là "chưa rõ"; món thư viện coi là 0.
+  /// [fromLabel]: món nhập theo nhãn, đạm, béo, bột đường không có dòng nào là "chưa rõ"; món thư viện coi là 0.
+  /// Năng lượng không có dòng nào luôn là "chưa rõ" (thư viện món ghi cả 0 kcal nguồn ghi rõ).
   static FoodPortionPreview previewFromLines(
     List<IntakeLine> lines, {
     required bool sugarKnown,
@@ -525,9 +526,10 @@ class LabelFoodBuilder {
     bool fromLabel = false,
   }) {
     double sum(String key) => lines.fold(0, (s, l) => s + (l.amounts[key] ?? 0));
-    double? known(String key) => fromLabel && !lines.any((l) => l.amounts.containsKey(key)) ? null : sum(key);
+    bool has(String key) => lines.any((l) => l.amounts.containsKey(key));
+    double? known(String key) => fromLabel && !has(key) ? null : sum(key);
     return FoodPortionPreview(
-      kcal: known('energyKcal'),
+      kcal: has('energyKcal') ? sum('energyKcal') : null,
       protein: known('protein'),
       fat: known('fat'),
       carb: known('carbohydrate'),
@@ -567,7 +569,7 @@ class LabelFoodBuilder {
     return previewFromLines(lines, sugarKnown: f.addedSugarKnown, totalSugar: totalSugar);
   }
 
-  /// Calo của món đã ghi với khẩu phần mới; null khi món nhập theo nhãn chưa nhập năng lượng.
+  /// Calo của món đã ghi với khẩu phần mới; null khi món chưa có số năng lượng.
   static double? previewEditEntryKcal(
     FoodEntry entry, {
     required double qty,
@@ -577,8 +579,8 @@ class LabelFoodBuilder {
     if (libraryDetail != null) {
       final grams = libraryDetail.gramsForPortion(unitLabel, qty);
       if (grams != null) {
-        final per100 = libraryDetail.displayAmountPer100g('energyKcal') ?? 0;
-        return per100 * (grams / 100.0);
+        final per100 = libraryDetail.displayAmountPer100g('energyKcal');
+        return per100 == null ? null : per100 * (grams / 100.0);
       }
     }
     if (!entry.energyKnown) return null;
