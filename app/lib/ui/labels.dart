@@ -83,15 +83,6 @@ class CautionLabels {
   String get calorieGoalExplainer => caution ? l10n.calorieGoalExplainerCaution : l10n.calorieGoalExplainer;
 
   String get underTargetFilter => caution ? l10n.underTargetFilterCaution : l10n.underTargetFilter;
-
-  String get under19NoCalorieGoal => caution ? l10n.under19NoCalorieGoalCaution : l10n.under19NoCalorieGoal;
-
-  String recommendedGrams(String grams) => caution ? l10n.recommendedGramsCaution(grams) : l10n.recommendedGrams(grams);
-
-  String percentTarget(int pct, [String? amount]) {
-    final base = caution ? l10n.percentTargetCaution(pct) : l10n.percentTarget(pct);
-    return amount == null ? base : '$base $amount';
-  }
 }
 
 String unitLabel(String u) => switch (u) {

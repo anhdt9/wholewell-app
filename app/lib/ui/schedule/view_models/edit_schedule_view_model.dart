@@ -340,24 +340,10 @@ class EditScheduleViewModel extends ChangeNotifier {
     final ex = existing;
     final validTo = _endDay == null ? null : nextDay(_endDay!);
     if (ex == null) {
-      // Lịch mới luôn vào thời gian biểu đã chọn (mặc định cái đang chạy). Cái có sẵn không chạy thì bật nó trước (cái
-      // đang chạy tắt). "Thời gian biểu mới" khi đã có thời gian biểu: tạo cái mới, chạy ngay. Chưa có cái nào thì để kho
-      // dữ liệu tạo thời gian biểu mặc định.
-      var target = selectedSetId;
-      if (target != null) {
-        if (target != runningSet?.id) {
-          final enabled = await _schedules.setSetEnabled(target, true, today: today);
-          if (enabled is Err<void>) return enabled;
-        }
-      } else if (!noSets && _sets.loaded) {
-        final created = await _schedules.createSet(_freeSetName(), today: today);
-        switch (created) {
-          case Ok<int>(:final value):
-            target = value;
-          case Err<int>(:final error):
-            return Result.error(error);
-        }
-      }
+      // Lịch mới luôn vào thời gian biểu đã chọn (mặc định cái đang chạy). Cái có sẵn không chạy thì bật nó (cái đang
+      // chạy tắt). "Thời gian biểu mới" khi đã có thời gian biểu: tạo cái mới, chạy ngay. Chưa có cái nào thì để kho dữ
+      // liệu tạo thời gian biểu mặc định. Bật hay tạo cùng một giao dịch với lịch: lưu lỗi thì cái đang chạy vẫn chạy.
+      final target = selectedSetId;
       return _schedules.addSchedule(
         product.id,
         _timeOfDay,
@@ -368,6 +354,9 @@ class EditScheduleViewModel extends ChangeNotifier {
         anytime: _anytime,
         remind: _remind || !_anytime,
         setId: target,
+        enableSet: target != null && target != runningSet?.id,
+        newSetName: target == null && !noSets && _sets.loaded ? _freeSetName() : null,
+        today: today,
       );
     }
     final result = await _schedules.updateSchedule(

@@ -95,6 +95,10 @@ abstract interface class ScheduleRepository {
 
   /// Thêm lịch uống có hiệu lực từ [validFrom] (đến trước [validTo] nếu có). [weekdays]: mặt nạ 7 thứ; [anytime]:
   /// không giờ cố định, [timeOfDay] là giờ nhắc khi [remind] (đặc tả planner, đợt 3).
+  ///
+  /// Chọn thời gian biểu cho lịch, cùng một giao dịch với lịch mới (lỗi ở bước nào cũng không đổi gì, rà soát
+  /// 09/12/2026 mục 9.1): [enableSet] bật [setId] trước (cái đang chạy tắt); [newSetName] tạo thời gian biểu mới, chạy
+  /// ngay, rồi đặt lịch vào đó. Hai cách này cần [today].
   Future<Result<void>> addSchedule(
     int productId,
     int timeOfDay,
@@ -105,6 +109,9 @@ abstract interface class ScheduleRepository {
     bool anytime = false,
     bool remind = true,
     int? setId,
+    bool enableSet = false,
+    String? newSetName,
+    String? today,
   });
 
   /// Lịch một lần: chỉ hiệu lực đúng ngày [day] (đặc tả planner, đợt 2). Trả mã lịch để Hoàn tác bằng [endSchedule].
@@ -217,19 +224,30 @@ class CachedScheduleRepository implements ScheduleRepository {
     bool anytime = false,
     bool remind = true,
     int? setId,
+    bool enableSet = false,
+    String? newSetName,
+    String? today,
   }) => writeJournal(
     _db,
-    (j) => j.addSchedule(
-      productId,
-      timeOfDay,
-      servings,
-      validFrom: validFrom,
-      validTo: validTo,
-      weekdays: weekdays,
-      anytime: anytime,
-      remind: remind,
-      setId: setId,
-    ),
+    (j) => j.transaction(() async {
+      var set = setId;
+      if (newSetName != null) {
+        set = await j.createScheduleSet(newSetName, today: today!);
+      } else if (enableSet && setId != null) {
+        await j.setScheduleSetEnabled(setId, true, today: today!);
+      }
+      await j.addSchedule(
+        productId,
+        timeOfDay,
+        servings,
+        validFrom: validFrom,
+        validTo: validTo,
+        weekdays: weekdays,
+        anytime: anytime,
+        remind: remind,
+        setId: set,
+      );
+    }),
   );
 
   @override

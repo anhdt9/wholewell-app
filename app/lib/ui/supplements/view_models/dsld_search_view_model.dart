@@ -21,6 +21,9 @@ class DsldSearchViewModel extends ChangeNotifier {
   /// Chi tiết sản phẩm đã chọn (null khi không còn trong thư viện).
   late final Command1<DsldProductDetail?, int> pick;
 
+  /// ViewModel và các lệnh của màn, gộp một lần cho `ListenableBuilder` (rà soát 09/12/2026, mục 9.1).
+  late final Listenable changes = Listenable.merge([this, pick]);
+
   List<DsldProductSummary> _results = const [];
   bool _searching = false;
   bool _searched = false;

@@ -3719,22 +3719,6 @@
   "@todayWaterNone": {
     "description": "Hôm nay, thẻ Nước uống (gọn, dưới chữ Nước uống): chưa ghi nước trong ngày đang xem."
   },
-  "todayEmptyTitle": "Chưa có mục nào hôm nay",
-  "@todayEmptyTitle": {
-    "description": "Hôm nay: chưa ghi gì."
-  },
-  "todayEmptyBody": "Ghi bữa ăn đầu tiên hoặc thêm sản phẩm bổ sung để xem tổng kết trong ngày.",
-  "@todayEmptyBody": {
-    "description": "Hôm nay: chưa ghi gì."
-  },
-  "todayEmptyLogFood": "Ghi món ăn",
-  "@todayEmptyLogFood": {
-    "description": "Hôm nay: nút ghi món khi chưa ghi gì."
-  },
-  "todayEmptyAddSupplement": "Thêm bổ sung",
-  "@todayEmptyAddSupplement": {
-    "description": "Hôm nay: nút thêm sản phẩm khi chưa ghi gì."
-  },
   "todayEnergyHeader": "Năng lượng",
   "@todayEnergyHeader": {
     "description": "Hôm nay: nhóm năng lượng."
@@ -4380,42 +4364,6 @@
   "under19NoCalorieGoalCaution": "Chưa có mức calo tham chiếu cho người 18 tuổi.",
   "@under19NoCalorieGoalCaution": {
     "description": "Không có mục tiêu calo cho tuổi 18 (thận trọng)."
-  },
-  "recommendedGrams": "mức khuyến nghị {grams}",
-  "@recommendedGrams": {
-    "description": "Đa lượng: mức khuyến nghị theo gam.",
-    "placeholders": {
-      "grams": {
-        "type": "String"
-      }
-    }
-  },
-  "recommendedGramsCaution": "mức tham chiếu {grams}",
-  "@recommendedGramsCaution": {
-    "description": "Đa lượng: mức tham chiếu theo gam (thận trọng).",
-    "placeholders": {
-      "grams": {
-        "type": "String"
-      }
-    }
-  },
-  "percentTarget": "{pct}% mức khuyến nghị",
-  "@percentTarget": {
-    "description": "Phần trăm so với mức khuyến nghị.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "percentTargetCaution": "{pct}% mức tham chiếu",
-  "@percentTargetCaution": {
-    "description": "Phần trăm so với mức tham chiếu (thận trọng).",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      }
-    }
   },
   "reasonMissingGestationWeek": "Nhập tuần thai để tính mục tiêu calo.",
   "@reasonMissingGestationWeek": {
@@ -5149,10 +5097,6 @@
   "@timetableResumeFrom": {
     "description": "Ngày sản phẩm uống lại.",
     "placeholders": {"date": {"type": "String"}}
-  },
-  "timetableAddTime": "Thêm giờ",
-  "@timetableAddTime": {
-    "description": "Nút thêm một giờ uống."
   },
   "timetablePauseEntry": "Tạm dừng…",
   "@timetablePauseEntry": {

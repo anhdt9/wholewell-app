@@ -31,7 +31,7 @@ Màn Hôm nay mượt hơn khi ghi nước hay bấm "Đã uống" trên máy y�
   - `energy_macro_card.dart` (gồm bảng đạm, béo, bột đường và dòng chất xơ);
   - `warnings_box.dart` (khung cảnh báo, đường bổ sung quá mức);
   - `reminder_cards.dart` (nhắc trễ, nhắc sao lưu, tuổi đã cập nhật);
-  - `empty_today_hint_card.dart`.
+  - `empty_today_hint_card.dart` (đã bỏ cùng thẻ 09/12/2026).
 - **Cuộn:** `ListView(children: …)` chuyển thành `CustomScrollView` với `SliverList`. Mỗi thẻ là một phần tử và chỉ được dựng khi sắp hiện (vi chất ở dưới không dựng lúc mở màn). Vị trí cuộn, "Đã ghi hôm nay" và nút Ghi thu nhỏ khi cuộn vẫn như cũ.
 - **Kênh báo riêng cho từng thẻ:** `TodayViewModel` có thêm các `ValueListenable` theo phần, như `waterChanges` hiện có. Mỗi thẻ chỉ nghe phần của mình:
   - `doseChanges`: lần uống tới, khung giờ;

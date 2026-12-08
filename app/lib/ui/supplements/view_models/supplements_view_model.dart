@@ -18,10 +18,7 @@ import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
-import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
-
-export '../../../domain/timetable.dart' show PausedGroup, Timetable;
 
 /// Một dòng xem trước trên thẻ lịch uống ở tab Bổ sung: giờ (`timeOfDay` null là lịch không giờ cố định) và tên các
 /// sản phẩm của giờ đó, cách nhau bằng dấu phẩy.
@@ -50,7 +47,6 @@ class SupplementsViewModel extends ChangeNotifier {
 
   CacheHandle<SupplementCatalog>? _catalog;
   CacheHandle<ScheduleDay>? _today;
-  CacheHandle<List<Schedule>>? _upcoming;
   String _day = '';
   CacheHandle<List<UnmarkedDose>>? _unmarked;
   CacheHandle<SettingsData>? _settings;
@@ -72,7 +68,6 @@ class SupplementsViewModel extends ChangeNotifier {
   void _bindDay(DateTime now) {
     final today = _day = dayKey(now);
     _today = _schedulesRepo.watchDay(today, notifyListeners);
-    _upcoming = _schedulesRepo.watchFrom(today, notifyListeners);
     _unmarked = _schedulesRepo.watchUnmarked(today, notifyListeners);
     _journal = _journalDayRepo.watchDay(now, notifyListeners);
     _armMidnight(now);
@@ -84,8 +79,8 @@ class SupplementsViewModel extends ChangeNotifier {
     _midnight = Timer(DateTime(now.year, now.month, now.day + 1).difference(now), refresh);
   }
 
-  /// Qua 0 giờ (hẹn giờ, app trở lại): lịch, trạng thái từng lần, lần chưa đánh dấu, giới hạn an toàn và thời gian biểu
-  /// chuyển sang hôm nay mới (rà soát Flutter best practices 08/12/2026, mục 4.2). Chưa qua ngày thì chỉ hẹn lại.
+  /// Qua 0 giờ (hẹn giờ, app trở lại): lịch, trạng thái từng lần, lần chưa đánh dấu và giới hạn an toàn chuyển sang
+  /// hôm nay mới (rà soát Flutter best practices 08/12/2026, mục 4.2). Chưa qua ngày thì chỉ hẹn lại.
   void refresh() {
     if (_disposed || _catalog == null) return;
     final now = clock.now();
@@ -93,7 +88,7 @@ class SupplementsViewModel extends ChangeNotifier {
       _armMidnight(now);
       return;
     }
-    final old = [_today, _upcoming, _unmarked, _journal];
+    final old = [_today, _unmarked, _journal];
     _bindDay(now);
     for (final h in old) {
       h?.cancel();
@@ -110,9 +105,6 @@ class SupplementsViewModel extends ChangeNotifier {
 
   /// Lịch hôm nay của mọi sản phẩm.
   List<Schedule> get schedules => _today?.value.schedules ?? const [];
-
-  /// Thời gian biểu hằng ngày (giờ đang có lịch, lịch đang tạm dừng).
-  Timetable get timetable => buildTimetable(_upcoming?.value ?? const [], _day);
 
   /// Thời gian biểu đang chạy: tại một thời điểm chỉ một cái chạy, hoặc không cái nào (null).
   ScheduleSet? get runningSet {
@@ -211,7 +203,6 @@ class SupplementsViewModel extends ChangeNotifier {
     _midnight?.cancel();
     _catalog?.cancel();
     _today?.cancel();
-    _upcoming?.cancel();
     _unmarked?.cancel();
     _settings?.cancel();
     _sets?.cancel();

@@ -314,7 +314,7 @@ Thẻ lần uống kế tiếp ngoài khung giờ (chủ dự án yêu cầu 04/
 
 Viền phải của nút cách mép thẻ 16, như nút "Đã uống". Giờ uống không nằm trọn một dòng, hoặc tên sản phẩm quá hai dòng cạnh nút (chữ lớn, màn hẹp, tên dài): đuôi dòng là ▸, nút xuống dưới, viền trái thẳng lề chữ.
 
-Ngày chưa có gì: thay các thẻ giữa bằng một `┌ Chưa có mục nào hôm nay ┐` với `(Ghi món ăn)` và `‹Thêm bổ sung›`.
+Ngày chưa có gì: không có thẻ riêng, các thẻ số liệu hiện như mọi ngày, ghi bằng nút `＋ Ghi` (chủ dự án bỏ thẻ "Chưa có mục nào hôm nay" 09/12/2026 vì ít ý nghĩa).
 
 ### Ghi món
 
@@ -1065,7 +1065,7 @@ Mọi nút trong hộp thoại là nút chữ; "(lỗi)" là chữ màu lỗi.
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Hôm nay | Thẻ "Chưa có mục nào hôm nay" | Vòng quay sau 200 ms | ErrorState, Thử lại | NoticeCard cảnh báo trên đầu; chuông có số; thông báo tuổi cập nhật, chế độ thận trọng là NoticeCard thông tin |
+| Hôm nay | Không có thẻ riêng; thẻ Nước "Chưa ghi", ghi bằng nút nổi (bỏ thẻ "Chưa có mục nào hôm nay" 09/12/2026) | Vòng quay sau 200 ms | ErrorState, Thử lại | NoticeCard cảnh báo trên đầu; chuông có số; thông báo tuổi cập nhật, chế độ thận trọng là NoticeCard thông tin |
 | Nhật ký | "Chưa ghi gì trong ngày này." (ghi bằng nút nổi) | Vòng quay | ErrorState | |
 | Ghi món | "Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn." | Tìm: vòng quay ở ô tìm | "Không thấy “…”" ; lỗi đọc: thông báo nhỏ | Thư viện hỏng: NoticeCard |
 | Khẩu phần, Nhãn, Sửa món | | "Lưu" thành vòng quay | Lỗi dưới ô; hộp thoại khi lưu hỏng | NoticeCard khi số bất thường |

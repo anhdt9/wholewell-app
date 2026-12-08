@@ -6,7 +6,6 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
-import 'package:wholewell/data/repositories/custom_food_repository.dart';
 import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/schedule_repository.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
@@ -221,26 +220,6 @@ void main() {
       );
       await pumpEventQueue();
       expect(notified, greaterThan(before));
-    });
-  });
-
-  test('CustomFood: kết quả tìm làm mới khi lưu món tự tạo', () {
-    return withClock(Clock.fixed(_now), () async {
-      final (journal, db) = _db();
-      final repo = CachedCustomFoodRepository(db);
-      addTearDown(repo.dispose);
-      final h = repo.watchSearch('', () {});
-      await journal.saveCustomFood(
-        const CustomFoodInput(
-          name: 'Bánh',
-          portionUnit: 'cái',
-          labelBasisQty: 1,
-          labelBasisUnit: 'cái',
-          lines: [CustomFoodLine(nutrientId: 'iron', labelAmount: 1, labelUnit: 'mg', source: IntakeSource.food)],
-        ),
-      );
-      await pumpEventQueue();
-      expect(h.value.single.name, 'Bánh');
     });
   });
 

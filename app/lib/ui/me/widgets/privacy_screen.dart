@@ -58,10 +58,8 @@ class PrivacyScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([viewModel, viewModel.exportData, viewModel.wipeAll]),
-    builder: (context, _) => _build(context),
-  );
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: viewModel.changes, builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

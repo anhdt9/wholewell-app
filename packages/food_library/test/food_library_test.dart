@@ -183,4 +183,43 @@ void main() {
     expect(rrrVe.amounts['vitE'], 10);
     expect(rrrVe.ulAmounts, isNull);
   });
+
+  test(
+    'tìm trên thư viện thật: tính calo sau khi cắt N dòng cho kết quả như câu cũ (rà soát 09/12/2026, mục 9.2)',
+    () async {
+      const path = '../../app/assets/food_library.db';
+      final repo = await SqliteFoodLibraryRepository.openVerifiedPath(
+        path: path,
+        expectedSha256: 'test',
+        alreadyVerified: true,
+      );
+      addTearDown(repo.close);
+      final db = sqlite3.open(path, mode: OpenMode.readOnly);
+      addTearDown(db.close);
+      // Câu trước khi sửa: tính calo cho mọi món khớp rồi mới sắp xếp, cắt.
+      List<(String, double)> old(String query, int limit) {
+        const kcal = '''COALESCE((SELECT SUM(n.amount) FROM food_nutrients_per_100g n
+          WHERE n.food_id = f.id AND n.nutrient_id = 'energyKcal'), 0.0)''';
+        final fts = buildSafeFts5MatchQuery(query);
+        final rows = query.trim().isEmpty
+            ? db.select(
+                'SELECT f.id, $kcal AS kcal FROM foods f LEFT JOIN food_portions p ON p.id = f.default_portion_id '
+                "ORDER BY (f.kind = 'recipe') DESC, f.name_vi LIMIT ?",
+                [limit],
+              )
+            : db.select(
+                'SELECT f.id, $kcal AS kcal FROM foods_fts JOIN foods f ON f.rowid = foods_fts.rowid '
+                'LEFT JOIN food_portions p ON p.id = f.default_portion_id WHERE foods_fts MATCH ? '
+                "ORDER BY (f.kind = 'recipe') DESC, bm25(foods_fts, 10.0, 5.0, 8.0, 3.0), length(f.name_vi) LIMIT ?",
+                [fts, limit],
+              );
+        return [for (final r in rows) (r['id'] as String, (r['kcal'] as num).toDouble())];
+      }
+
+      for (final q in ['', 'c', 'a', 'com', 'cơm gà', 'thit bo', 'sua']) {
+        final now = await repo.search(q, limit: 50);
+        expect([for (final f in now) (f.id, f.energyKcalPer100g)], old(q, 50), reason: 'tìm "$q"');
+      }
+    },
+  );
 }

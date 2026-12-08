@@ -19,23 +19,6 @@ class NotificationAction {
   final String? day;
 
   const NotificationAction({required this.kind, this.timeOfDayMinutes, this.scheduleIds = const [], this.day});
-
-  factory NotificationAction.fromMap(Map<Object?, Object?> map) {
-    final kindStr = map['kind'] as String? ?? 'openTodayDoses';
-    final kind = switch (kindStr) {
-      'markTaken' => NotificationActionKind.markTaken,
-      'openUlAlerts' => NotificationActionKind.openUlAlerts,
-      'openSupplements' => NotificationActionKind.openSupplements,
-      _ => NotificationActionKind.openTodayDoses,
-    };
-    final rawIds = (map['scheduleIds'] as List?) ?? const [];
-    return NotificationAction(
-      kind: kind,
-      timeOfDayMinutes: (map['timeOfDayMinutes'] as num?)?.toInt(),
-      scheduleIds: [for (final id in rawIds) (id as num).toInt()],
-      day: map['day'] as String?,
-    );
-  }
 }
 
 /// Kết quả ghi từ nút "Đã uống" trên thông báo (đặc tả notification-log-dose).
@@ -93,14 +76,6 @@ class ReminderEntry {
 
   @override
   int get hashCode => Object.hash(scheduleId, validFrom, validTo, name, weekdays);
-
-  Map<String, Object?> toMap() => {
-    'scheduleId': scheduleId,
-    'validFrom': validFrom,
-    if (validTo != null) 'validTo': validTo,
-    if (name != null && name!.isNotEmpty) 'name': name,
-    'weekdays': weekdays,
-  };
 }
 
 /// Một sản phẩm sắp hết: `day` là ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); `text` là dòng
@@ -113,13 +88,6 @@ class ScheduledReminderSlot {
   final List<ReminderEntry> entries;
 
   const ScheduledReminderSlot({required this.timeOfDayMinutes, required this.entries});
-
-  List<int> get scheduleIds => [for (final e in entries) e.scheduleId];
-
-  Map<String, Object?> toMap() => {
-    'timeOfDayMinutes': timeOfDayMinutes,
-    'entries': [for (final e in entries) e.toMap()],
-  };
 }
 
 abstract interface class NotificationService {

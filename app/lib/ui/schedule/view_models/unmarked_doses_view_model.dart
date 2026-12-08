@@ -20,7 +20,6 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import 'scheduled_dose_actions.dart';
 
-export '../../../data/repositories/schedule_repository.dart' show UnmarkedDose;
 export '../../../data/repositories/supplement_dose_repository.dart' show DosePrefill;
 export 'scheduled_dose_actions.dart';
 

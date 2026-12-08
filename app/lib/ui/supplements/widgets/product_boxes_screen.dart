@@ -5,6 +5,7 @@ import 'package:app_core/app_core.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/listenable_memo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
@@ -138,6 +139,9 @@ class _BoxFormState extends State<_BoxForm> {
 
   ProductBoxesViewModel get _vm => widget.viewModel;
 
+  /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
+  final _changes = ListenableMemo();
+
   bool get _busy => _vm.saveBox.running || _vm.deleteBox.running;
 
   @override
@@ -193,7 +197,7 @@ class _BoxFormState extends State<_BoxForm> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_vm.saveBox, _vm.deleteBox]),
+    listenable: _changes([_vm.saveBox, _vm.deleteBox]),
     builder: (context, _) {
       final l10n = AppLocalizations.of(context);
       final box = widget.box;

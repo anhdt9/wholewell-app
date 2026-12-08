@@ -1,6 +1,7 @@
 # Rà soát sai khác so với Flutter Best Practices — WholeWell
 
-Ngày: 08/12/2026 · Nhánh kiểm tra: `docs/thu-may-ao-json-tam` tại `39dca42` (nối sau `main` tại `8ba2b2e`).
+Ngày: 08/12/2026 · Nhánh kiểm tra ban đầu: `docs/thu-may-ao-json-tam` tại `39dca42` (nối sau `main` tại `8ba2b2e`).
+Cập nhật rà soát lại: 09/12/2026 · `main` tại `9eb05c9` (sau khi gộp PR `#180`, `#181`, `#182`). Các điểm đã vá trong PR `#182` hoặc được chủ dự án chốt giữ nguyên ở [status.md](status.md#L881-L888) đã được chú thích lại; danh sách gọn mọi việc **còn chưa fix** nằm ở **Mục 9**, và đánh giá UX chi tiết từng nhóm màn hình nằm ở **Mục 10**.
 
 Báo cáo này rà toàn bộ mã nguồn (`app/`, 7 package trong `packages/`, cấu hình Android/Kotlin) đối chiếu trực tiếp với khuyến nghị chuẩn của Flutter/Dart về vòng đời tài nguyên, quản lý trạng thái (`ChangeNotifier`/`Command`), điều hướng (`go_router`), hiệu năng dựng widget, form/A11y và cấu hình build phát hành.
 
@@ -29,14 +30,14 @@ Báo cáo này rà toàn bộ mã nguồn (`app/`, 7 package trong `packages/`, 
 
 ## 3. Các điểm sai khác với Flutter Best Practices — Mức cao
 
-### 3.1. Bỏ sót giải phóng tài nguyên native và isolate khi hủy `AppBootstrap`
+### 3.1. Bỏ sót giải phóng tài nguyên native và isolate khi hủy `AppBootstrap` — **Đã sửa (PR `#182`)**
 
 - **Chỗ gặp:**
   - [MlKitOcrService.dispose](../app/lib/data/services/ocr_service.dart#L283) đóng native `TextRecognizer` và `DocumentScanner`, nhưng [AppBootstrap.dispose](../app/lib/config/bootstrap.dart#L387-L401) không gọi `unawaited(ocr.dispose())`.
   - [FoodLibraryService](../app/lib/data/services/food_library_service.dart#L13-L57) không override `dispose()` để gọi `_library?.close()` (trái với [DsldLibraryService.dispose](../app/lib/data/services/dsld_library_service.dart#L45)), khiến background SQLite isolate của thư viện món không được đóng khi `AppBootstrap.dispose()` chạy.
 - **Hướng sửa:** Gọi `unawaited(ocr.dispose())` trong `AppBootstrap.dispose()`, và override `dispose()` trên `FoodLibraryService` để đóng `_library?.close()`.
 
-### 3.2. Gọi `Listenable.merge([...])` trực tiếp trong `build()` ở 12 màn/widget
+### 3.2. Gọi `Listenable.merge([...])` trực tiếp trong `build()` ở 12 màn/widget — **Đã sửa phần rủi ro cao (PR `#182`)**
 
 - **Vấn đề:** Tạo instance `Listenable.merge` mới trên mỗi lần `build()` khiến `ListenableBuilder.didUpdateWidget` hủy và đăng ký lại listener liên tục. Nguy hiểm nhất là khi màn con được push bằng `Navigator.push` và bên gọi `vm.dispose()` trong `finally` ngay khi màn đóng: khung hình exit animation chạy thêm một nhịp `build()` sẽ đăng ký lại lên `ChangeNotifier` đã `dispose`, gây lỗi `A ChangeNotifier was used after being disposed`. Chính mã nguồn đã ghi chú sửa lỗi này tại [label_food_screen.dart](../app/lib/ui/food/widgets/label_food_screen.dart#L82-L83) và [schedule_pause_sheets.dart](../app/lib/ui/common/schedule_pause_sheets.dart#L63-L64).
 - **13 điểm `build()` còn lại (trong 12 tệp):**
@@ -44,7 +45,7 @@ Báo cáo này rà toàn bộ mã nguồn (`app/`, 7 package trong `packages/`, 
   - Các màn/widget khác còn tạo trong `build()`: [water_log_screen.dart](../app/lib/ui/log/widgets/water_log_screen.dart#L123), [workout_log_screen.dart](../app/lib/ui/log/widgets/workout_log_screen.dart#L121) và [#L341](../app/lib/ui/log/widgets/workout_log_screen.dart#L341), [day_times_screen.dart](../app/lib/ui/me/widgets/day_times_screen.dart#L55), [notification_settings_screen.dart](../app/lib/ui/me/widgets/notification_settings_screen.dart#L92), [privacy_screen.dart](../app/lib/ui/me/widgets/privacy_screen.dart#L61), [profile_screen.dart](../app/lib/ui/me/widgets/profile_screen.dart#L136), [today_doses_screen.dart](../app/lib/ui/schedule/widgets/today_doses_screen.dart#L514), [dsld_search_results.dart](../app/lib/ui/supplements/widgets/dsld_search_results.dart#L22), [product_boxes_screen.dart](../app/lib/ui/supplements/widgets/product_boxes_screen.dart#L195), [supplement_dose_screen.dart](../app/lib/ui/supplements/widgets/supplement_dose_screen.dart#L296).
 - **Hướng sửa:** Chuyển sang `late final Listenable _changes = Listenable.merge([...]);` trong `State` (cập nhật ở `didUpdateWidget` nếu `viewModel` đổi) hoặc cấp `Listenable` đã gộp sẵn từ ViewModel / hàm mở sheet.
 
-### 3.3. Gọi `notifyListeners()` sau `await` thiếu cờ `_disposed` & `StatefulWidget` thiếu `didUpdateWidget`
+### 3.3. Gọi `notifyListeners()` sau `await` thiếu cờ `_disposed` & `StatefulWidget` thiếu `didUpdateWidget` — **Đã sửa phần lớn (PR `#182`, còn `DriveService`)**
 
 - **Thiếu `_disposed` guard:**
   - [DriveService.checkState](../app/lib/data/services/drive_service.dart#L68), [DsldLibraryService.ensureOpen](../app/lib/data/services/dsld_library_service.dart#L40), [FoodLibraryService.attach](../app/lib/data/services/food_library_service.dart#L30) và [SupplementsViewModel.retry](../app/lib/ui/supplements/view_models/supplements_view_model.dart#L165-L171) gọi `notifyListeners()` sau `await` (hoặc sau khi `dispose()` có thể đã chạy) mà chưa kiểm `_disposed`.
@@ -52,7 +53,7 @@ Báo cáo này rà toàn bộ mã nguồn (`app/`, 7 package trong `packages/`, 
   - Chỉ 4 màn (`HomeScreen`, [TodayScreen](../app/lib/ui/today/widgets/today_screen.dart#L59), [SupplementsScreen](../app/lib/ui/supplements/widgets/supplements_screen.dart#L37), [SupplementDoseScreen](../app/lib/ui/supplements/widgets/supplement_dose_screen.dart#L74)) cập nhật listener khi `widget.viewModel` đổi.
   - Các `StatefulWidget` khác có gắn listener hoặc tạo trạng thái dẫn xuất từ `widget.viewModel` trong `initState` đều chưa có `didUpdateWidget`: `AddFoodScreen`, `EditFoodScreen`, `FoodPortionScreen`, `LabelFoodScreen`, `MeScreen`, `ProfileScreen`, `OnboardingFlow`, `BodyProfileScreen`, `ScanProductScreen`.
 
-### 3.4. Chưa kiểm `messenger.mounted` trước khi dùng `messenger.context` sau `await`
+### 3.4. Chưa kiểm `messenger.mounted` trước khi dùng `messenger.context` sau `await` — **Chốt giữ nguyên ([status.md](status.md#L888))**
 
 - **Chỗ gặp:** [AppFeedback.show](../app/lib/ui/common/common_widgets.dart#L60-L62) truy cập `messenger.context` để đọc `MediaQuery.accessibleNavigationOf`. [delete_undo.dart](../app/lib/ui/common/delete_undo.dart#L17) kiểm `if (!messenger.mounted) return;`, nhưng [today_screen.dart](../app/lib/ui/today/widgets/today_screen.dart#L86-L112) (`_quickAddWater`, `_undoQuickWater`, `_hideWarnings`) và [next_dose_card.dart](../app/lib/ui/today/widgets/next_dose_card.dart#L88-L97) (`_hide`) gọi `AppFeedback.show(messenger, ...)` sau `await` mà không kiểm. Nếu `ScaffoldMessengerState` đã unmount trong lúc chờ, truy cập `messenger.context` sẽ ném assertion error.
 - **Hướng sửa:** Đặt `if (!messenger.mounted) return;` ngay đầu `AppFeedback.show`.
@@ -68,12 +69,12 @@ Báo cáo này rà toàn bộ mã nguồn (`app/`, 7 package trong `packages/`, 
 
 ## 4. Các điểm sai khác với Flutter Best Practices — Mức trung bình
 
-### 4.1. Cache trực tiếp instance `Widget` trong `State`
+### 4.1. Cache trực tiếp instance `Widget` trong `State` — **Đã sửa nhánh chữ rỗng (PR `#182`), còn cache widget**
 
 - **Chỗ gặp:** [today_screen.dart](../app/lib/ui/today/widgets/today_screen.dart#L138-L165) giữ `_energy` (và `_lastBody` ở [#L188-L193](../app/lib/ui/today/widgets/today_screen.dart#L188-L193)); [nutrient_section.dart](../app/lib/ui/today/widgets/nutrient_section.dart#L36-L71) giữ `_list` theo tuple `_listKey = (groups, _filter, _openGroups, vm.pack, l10n)`.
 - **Sai khác & rủi ro:** Việc lưu `Widget` trong `State` đi ngược mô hình khai báo của Flutter và dễ bỏ sót `InheritedWidget`. Cụ thể trong `TodayNutrientSection`, `_listKey` **không gồm `Theme.of(context)`**; khi danh sách lọc rỗng (`groups.isEmpty`), màu `cs.onSurfaceVariant` đã gắn thẳng vào widget cache nên khi chuyển Sáng ↔ Tối mà dữ liệu/bộ lọc không đổi, màu chữ vẫn giữ nguyên theme cũ. Chuẩn Flutter là tách thành widget con / `ListenableBuilder` theo từng nhánh hẹp và để `StatelessWidget` / `const` xử lý phần dựng lại.
 
-### 4.2. Phạm vi `ListenableBuilder` rộng, `ListView` dựng háo hức & thiếu `Key`
+### 4.2. Phạm vi `ListenableBuilder` rộng, `ListView` dựng háo hức & thiếu `Key` — **Đã sửa `SupplementsViewModel` qua 0 giờ (PR `#182`)**
 
 - **Phạm vi dựng lại:** Đa số màn (`DiaryScreen`, `AddFoodScreen`, `WorkoutLogScreen`, `ProfileScreen`, `NotificationSettingsScreen`, `EditScheduleScreen`, `TimetableScreen`, `SupplementsScreen`, `SupplementDoseScreen`, `NutrientDetailScreen`...) đặt một `ListenableBuilder` ở gốc `build()`, dựng lại trọn `Scaffold`/`AppBar`/`FormDialog`/danh sách mỗi lần ViewModel báo đổi.
 - **Danh sách không lazy:** Ngoài `AddFoodScreen`, `DsldSearchResults`, `PrivacyPolicyScreen` dùng `ListView.builder`, phần lớn màn danh sách vẫn dùng `ListView(children: [...])` hoặc `SingleChildScrollView(child: Column(...))`.
@@ -82,12 +83,12 @@ Báo cáo này rà toàn bộ mã nguồn (`app/`, 7 package trong `packages/`, 
   - [next_dose_card.dart](../app/lib/ui/today/widgets/next_dose_card.dart#L105) hủy và tạo lại `Timer` bên trong `build()`.
   - [SupplementsViewModel](../app/lib/ui/supplements/view_models/supplements_view_model.dart#L61-L162) tính lại `timetable`, `todayPreview`, `overLimitNutrients`, `noticeProducts` mỗi lần getter được gọi và cố định `_day` tại `activate()` (chưa tự đổi ngày khi qua 0 giờ).
 
-### 4.3. Edge-to-edge bottom padding & Predictive Back (Android 14–15+)
+### 4.3. Edge-to-edge bottom padding & Predictive Back (Android 14–15+) — **Đã sửa đệm đáy 17 màn (PR `#182`), còn Predictive Back & 1 ô tìm**
 
 - **Thiếu đệm đáy khi đặt `padding` cứng cho `ListView`:** Các màn không có `bottomNavigationBar` nhưng truyền `padding:` trực tiếp vào `ListView` (như [nutrient_detail_screen.dart](../app/lib/ui/nutrient/widgets/nutrient_detail_screen.dart#L83), `DiaryScreen`, `SourcesScreen`, `PrivacyScreen`, `BackupRestoreScreen`) khiến Flutter không tự chèn `MediaQuery.padding.bottom`, dễ sát/chạm thanh điều hướng cử chỉ trên Android 15+.
 - **`canPop: false` tĩnh & thiếu `enableOnBackInvokedCallback`:** [UnsavedChangesScope](../app/lib/ui/core/unsaved_changes.dart#L43-L45) và [HomeScreen](../app/lib/ui/home/widgets/home_screen.dart#L186) đặt `canPop: false` kể cả khi form chưa có thay đổi; [AndroidManifest.xml](../app/android/app/src/main/AndroidManifest.xml) chưa bật `android:enableOnBackInvokedCallback="true"` nên không tận dụng được Predictive Back của Android 14+.
 
-### 4.4. Khởi động, xử lý lỗi bất đồng bộ, biến toàn cục & Form
+### 4.4. Khởi động, xử lý lỗi bất đồng bộ, biến toàn cục & Form — **Đã sửa đồng bộ nhắc giờ & dọn tệp tạm trước Drive (PR `#182`)**
 
 - **Khởi động trước `runApp()`:** [main.dart](../app/lib/main.dart#L24-L27) parse `reference_pack.json` và 2 manifest JSON trên main isolate trước khi gọi `runApp()`, làm chậm khung hình đầu; sau đó `unawaited(app.start())` không bọc `catch`.
 - **Mất cờ đồng bộ khi lỗi trong `AppCoordinator`:** [app_coordinator.dart](../app/lib/config/app_coordinator.dart#L399-L437) chạy `unawaited(_apply())` không có `try/catch` quanh `_applyOnce()`, và đặt `_forceSync = false` trước khi `await _reminders.sync(...)`.
@@ -101,7 +102,7 @@ Báo cáo này rà toàn bộ mã nguồn (`app/`, 7 package trong `packages/`, 
 
 ---
 
-## 5. Đề xuất thứ tự xử lý
+## 5. Đề xuất thứ tự xử lý *(lúc lập báo cáo; mục 1 đã xử lý xong ở PR `#182`, phần còn lại xem [Mục 9](#9-tổng-hợp-những-gì-còn-chưa-fix-tại-main-9eb05c9))*
 
 1. **Ngắn gọn, sửa ngay (ít rủi ro giao diện):**
    - Gọi `ocr.dispose()` trong `AppBootstrap.dispose()` và thêm `dispose()` đóng thư viện cho `FoodLibraryService`.
@@ -133,7 +134,7 @@ Báo cáo này rà toàn bộ mã nguồn (`app/`, 7 package trong `packages/`, 
    - **Nguyên nhân:** Dù `AddFoodViewModel.search` ([add_food_view_model.dart](../app/lib/ui/food/view_models/add_food_view_model.dart#L164-L209)) đã debounce 120 ms, [drift_repository.dart](../packages/journal_db/lib/src/drift_repository.dart#L877-L887) (`searchCustomFoods`) đọc toàn bộ `custom_foods WHERE archived = 0` về Dart rồi mới lọc `normalizeSearchAscii(name).contains(q)` ở mỗi lần tìm; [sqlite_repository.dart](../packages/food_library/lib/src/sqlite_repository.dart#L131-L138) chạy correlated subquery tính `energyKcal` cho từng kết quả + sort theo `length(f.name_vi)`; và [add_food_screen.dart](../app/lib/ui/food/widgets/add_food_screen.dart#L196-L267) đặt `ListenableBuilder(listenable: _vm)` ở cả màn gốc lẫn `_searchResults`, dựng mới danh sách tới 50 closure tile mỗi lần kết quả về.
 
 2. **Trung bình: Tab Bổ sung không memoize & dựng `ListView` háo hức:**
-   - [SupplementsViewModel](../app/lib/ui/supplements/view_models/supplements_view_model.dart#L81-L162) tính lại `timetable`, `todayPreview`, `overLimitNutrients`, `noticeProducts` từ đầu ở mỗi lần gọi getter.
+   - [SupplementsViewModel](../app/lib/ui/supplements/view_models/supplements_view_model.dart#L115-L198) tính lại `timetable`, `todayPreview`, `overLimitNutrients`, `noticeProducts` từ đầu ở mỗi lần gọi getter.
    - [SupplementsScreen](../app/lib/ui/supplements/widgets/supplements_screen.dart#L57-L109) + [`_TodayPlanCard`](../app/lib/ui/supplements/widgets/supplements_screen.dart#L151-L155) bọc `ListenableBuilder` ở gốc màn hình, dựng `ListView(children: [for (final s in items) ...])` thay vì `ListView.builder`.
 
 3. **Trung bình: Chi phí phụ trong `TodayViewModel`, `TodayScreen` và `NextDoseCard`:**
@@ -185,7 +186,7 @@ Báo cáo này rà toàn bộ mã nguồn (`app/`, 7 package trong `packages/`, 
 
 1. **Bố cục (Layout) & Tương thích thiết bị:**
    - **Chỉ tối ưu điện thoại dọc (compact-only):** Toàn bộ các màn không có giới hạn `maxWidth` (vd. `600–720 dp`) hay bố cục 2 cột / `NavigationRail` cho tablet, màn hình gập hoặc xoay ngang ([ui-dong-bo.md](design/ui-dong-bo.md#L15) đặt ngoài phạm vi).
-   - **Sót 4 màn `Scaffold` thiếu `.withSystemBottom(context)` trên Android 15+ edge-to-edge:** [notification_settings_screen.dart](../app/lib/ui/me/widgets/notification_settings_screen.dart#L102-L105), [product_boxes_screen.dart](../app/lib/ui/supplements/widgets/product_boxes_screen.dart#L72-L73) (có `ExtendedFab`), [product_detail_screen.dart](../app/lib/ui/supplements/widgets/product_detail_screen.dart#L230-L231), [supplement_dose_screen.dart](../app/lib/ui/supplements/widgets/supplement_dose_screen.dart#L309-L310).
+   - **Đệm đáy Android 15+ edge-to-edge:** Đã bổ sung `.withSystemBottom(context)` cho cả 17 màn ở PR `#182`; chỉ còn sót [_searchResults](../app/lib/ui/log/widgets/workout_log_screen.dart#L343) trong `WorkoutLogScreen` (vẫn dùng `EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom)` khi bàn phím đóng).
    - **Thiếu Predictive Back Android 14+:** chưa bật `enableOnBackInvokedCallback` trong `AndroidManifest.xml` và giữ `canPop: false` tĩnh ở `UnsavedChangesScope` / `HomeScreen` (xem mục 4.3).
 
 2. **Màu sắc & Dark Mode:**
@@ -247,3 +248,102 @@ Báo cáo này rà toàn bộ mã nguồn (`app/`, 7 package trong `packages/`, 
 1. **Giảm ma sát Ghi món:** Hỗ trợ ghi liên tiếp nhiều món trong một bữa, thêm gợi ý theo bữa / món ghim / chép lại bữa trước, và cho đổi nhanh khẩu phần từ danh sách gần đây.
 2. **Làm mượt Onboarding:** Cho xem trước màn mẫu hoặc vào giao diện chính sớm rồi mới yêu cầu hoàn thiện hồ sơ khi tính mục tiêu cá nhân; rút gọn phần đọc pháp lý lúc khởi động.
 3. **Tổng kết tuần & OCR nhãn:** Bổ sung thẻ tổng quan 7 ngày (trung tính, không phán xét) và báo tiến độ rõ khi OCR nhiều ảnh nhãn.
+
+---
+
+## 9. Tổng hợp những gì còn chưa fix tại `main` (`9eb05c9`)
+
+*(Đã loại trừ các lỗi đã sửa ở PR `#180`, `#182` và các điểm được chốt giữ nguyên tại [status.md](status.md#L888).)*
+
+### 9.1. Lỗi logic, biên dữ liệu & kẽ hở kỹ thuật (nên ưu tiên xử lý sớm)
+
+- [ ] **Cho sửa đơn vị đếm & khẩu phần sản phẩm đã có hộp/lịch:** [ProductInfoViewModel.save](../app/lib/ui/supplements/view_models/product_info_view_model.dart#L90-L103), [product_info_screen.dart](../app/lib/ui/supplements/widgets/product_info_screen.dart#L183-L204) và [DriftJournalRepository.updateProduct](../packages/journal_db/lib/src/drift_repository.dart#L1060-L1075) vẫn cho sửa tự do `countUnit` và `unitsPerServing` trên sản phẩm đang dùng. Đổi 2 trường này làm hộp cũ tự đổi sang đơn vị mới, sai dự báo kho và lệch hàm lượng thành phần theo viên. (Hướng sửa: khóa `countUnit` khi đã có hộp/lịch và cảnh báo hoặc quy đổi rõ khi đổi `unitsPerServing`.)
+- [ ] **Lưu lịch với Thời gian biểu khác/mới qua 2 giao dịch rời:** [EditScheduleViewModel._save](../app/lib/ui/schedule/view_models/edit_schedule_view_model.dart#L346-L372) chạy `setSetEnabled` / `createSet` (tắt bộ lịch đang chạy) trước khi gọi `addSchedule` ở giao dịch sau; nếu `addSchedule` lỗi, thời gian biểu cũ vẫn bị tắt.
+- [ ] **Đổi cân nặng làm lệch calo vận động quá khứ:** [workout_entries](../packages/journal_db/lib/src/schema.dart#L315-L322) không lưu `weight_kg` lúc tập, nên [dailyReport](../packages/health_engine/lib/src/assessment.dart#L398) gọi [workoutKcal](../packages/health_engine/lib/src/energy.dart#L66-L70) bằng cân nặng hiện tại cho mọi ngày lịch sử.
+- [ ] **Giới hạn cứng `8 giây` khi ghi nền từ thông báo lúc app bị kill:** [ReminderLogic.kt](../app/android/app/src/main/kotlin/vn/wholewell/app/ReminderLogic.kt#L63), [ReminderLogRunner.kt](../app/android/app/src/main/kotlin/vn/wholewell/app/ReminderLogRunner.kt#L37) và [LogReminderDosesUseCase](../app/lib/domain/use_cases/log_reminder_doses_use_case.dart#L70) giới hạn 8.000 ms cho cả quá trình cold-boot `FlutterEngine` + giải mã SQLCipher + ghi giao dịch trên máy tầm trung/yếu.
+- [ ] **Sót `.withSystemBottom(context)` ở ô tìm buổi tập:** `_searchResults` trong [workout_log_screen.dart](../app/lib/ui/log/widgets/workout_log_screen.dart#L343) mới cộng `viewInsetsOf(context).bottom`, chưa cộng `MediaQuery.paddingOf(context).bottom` khi bàn phím ẩn.
+- [ ] **Sót nhỏ trong vòng đời / đồng bộ & component trùng:**
+  - [DriveService](../app/lib/data/services/drive_service.dart#L68) chưa có `_disposed` guard khi `notifyListeners()` sau `await`.
+  - [EditFoodScreen](../app/lib/ui/food/widgets/edit_food_screen.dart#L37) chưa ghép `_vm.delete` vào `_changes` và `busy:` của `FormDialog` (dù code đã chặn double-tap).
+  - [data_status_screen.dart](../app/lib/ui/status/widgets/data_status_screen.dart#L79-L106) tự viết `_DelayedSpinner` với `SizedBox(width: 36, height: 36)` thay vì tái sử dụng `DelayedProgress`.
+  - 11 chỗ còn lại (trong 10 màn/widget: `water_log_screen`, `workout_log_screen` [2 chỗ], `day_times_screen`, `notification_settings_screen`, `privacy_screen`, `profile_screen`, `today_doses_screen`, `dsld_search_results`, `product_boxes_screen`, `supplement_dose_screen`) vẫn tạo `Listenable.merge` trong `build()` — an toàn vì VM sống cùng route/màn cha nhưng vẫn cấp phát thừa mỗi lần dựng lại.
+  - Chuẩn hóa đồng nhất form validation (`Form`/`TextFormField` vs cờ lỗi thủ công), `AlertDialog` viết tay ở 6 chỗ, dọn `Navigator.push` về `go_router` và bỏ file-global `_pushPending` ([push_once.dart](../app/lib/ui/core/push_once.dart#L8)).
+
+### 9.2. Hiệu năng & Đo kiểm còn mở
+
+- [ ] **Tối ưu gõ tìm món (`build_p99 = 10.195 µs` trên S24 ở số đo cũ):** Thêm chỉ mục / FTS5 cho `custom_foods` thay cho scan toàn bảng trong [searchCustomFoods](../packages/journal_db/lib/src/drift_repository.dart#L877-L887); bỏ correlated subquery `energyKcal` trong [sqlite_repository.dart](../packages/food_library/lib/src/sqlite_repository.dart#L131-L138); tách phạm vi `ListenableBuilder` ở [AddFoodScreen](../app/lib/ui/food/widgets/add_food_screen.dart#L196-L267).
+- [ ] **Memoize getter & dựng lazy ở tab Bổ sung / Hôm nay:** Memoize `timetable`, `todayPreview`, `overLimitNutrients`, `noticeProducts` trong [SupplementsViewModel](../app/lib/ui/supplements/view_models/supplements_view_model.dart#L115-L198) + dùng `ListView.builder` ở `SupplementsScreen`; memoize `pendingSchedules` / `scheduleNotices` và hoãn `watchRecentActivities` ở [TodayViewModel](../app/lib/ui/today/view_models/today_view_model.dart#L87); giữ `Timer` trong `NextDoseCardState` thay vì tạo lại mỗi `build()`; chuyển `TodayScreen` sang `CustomScrollView`/slivers (dài hạn).
+- [ ] **Bỏ I/O `flush: true` trên UI isolate & tối ưu ML Kit:** Đưa ghi tệp ở [error_log.dart](../app/lib/data/services/error_log.dart#L26-L41) khỏi luồng UI; tái sử dụng `MobileScannerController` trong [barcode_service.dart](../app/lib/data/services/barcode_service.dart#L92-L105) và tối ưu tiến độ/xử lý nhiều ảnh ở `OcrService`.
+- [ ] **Build release & đo thực tế trên thiết bị:** Đánh giá bật `isShrinkResources = true` (APK `release_arm64` ~97,9 MiB) và thay `checkReleaseBuilds = false` bằng lint baseline ở [build.gradle.kts](../app/android/app/build.gradle.kts#L68-L92); bổ sung kịch bản đo ghi nước, bấm "Đã uống", màn Hôm nay sau refactor vào [run_perf.py](../tools/perf/run_perf.py) và đo trên thiết bị Android tầm trung 60 Hz.
+
+### 9.3. Giao diện (UI), Trải nghiệm (UX) & Mở rộng thương mại hóa (cần đặc tả trước khi làm)
+
+- [ ] **Đa kích thước màn hình & Android 14+:** Giới hạn `maxWidth` (`600–720 dp`) / bố cục 2 cột / `NavigationRail` cho tablet, màn hình gập, xoay ngang; bật `enableOnBackInvokedCallback` + `canPop` động cho Predictive Back; thêm mục tiêu phát hành `app/ios/`.
+- [ ] **Hoàn thiện thẩm mỹ & đồng nhất bề mặt / component UX:**
+  - Sửa sai vai màu `ww.onWarningContainer` trên nền `surface` thành `ww.warning` ở cả `EnergyArcGauge` ([data_viz.dart](../app/lib/ui/common/data_viz.dart#L112-L116)) lẫn `NutrientDetailScreen` ([nutrient_detail_screen.dart](../app/lib/ui/nutrient/widgets/nutrient_detail_screen.dart#L178)); bỏ màu cứng `0x59000000` trong `_ShareBarPainter` ([data_viz.dart](../app/lib/ui/common/data_viz.dart#L285)) và 7 chỗ `TextStyle(color: ...)` trần.
+  - Sửa UX [SchedulePauseSheets](../app/lib/ui/common/schedule_pause_sheets.dart#L129-L156) (không để hàng chọn ngày bị làm mờ `Opacity(0.6)` mà vẫn bấm được; đồng nhất hướng ô tick `trailing` vs `leading`), thống nhất 3 kiểu thẻ cảnh báo UL giữa `UlBanner` / `_UlCard` / `ScheduleUlCard`, và nâng cấp hiển thị Markdown ở [PrivacyPolicyScreen](../app/lib/ui/privacy_policy_screen.dart#L38) thay vì xóa `**` thô.
+  - Thống nhất đóng khung nhóm (`Card` phân tầng nền theo [visual-refresh.md](design/visual-refresh.md#L45-L51)) cho `MeScreen`, `ProductDetailScreen`, `TimetableScreen`, `DiaryScreen`, giảm viền lặp ở `SupplementsScreen` và thu gọn chồng nút dọc ở `BackupRestoreScreen`; tận dụng trọng số `600 SemiBold` đã đóng gói cho Hero metrics; kiểm trực quan **Dark Mode + chữ 200% trên máy thật**; bổ sung minh họa `EmptyState`, chạm xem số cột 7 ngày ở `NutrientDetailScreen` và skeleton cho luồng tải chậm (`DSLD` / `Drive`).
+- [ ] **Giảm ma sát UX hằng ngày:** Hỗ trợ ghi liên tiếp nhiều món trong cùng một bữa ở `AddFoodScreen`, đặt lối "Nhập theo nhãn" không bị danh sách Gần đây đẩy trôi xuống dưới nếp gấp, gợi ý theo bữa / món ghim / chép bữa trước, chỉnh nhanh khẩu phần từ món gần đây; thu gọn số khối chồng dọc ở `TodayScreen` và làm mượt Onboarding; thêm thẻ **Tổng quan 7 ngày** và báo tiến độ OCR nhiều ảnh (`1/n`); cải thiện UX hướng dẫn lưu khóa sao lưu 24 ký tự.
+- [ ] **Dữ liệu & thực địa Việt Nam:** Mở rộng dữ liệu món Việt (hiện `food_library.db` mới có `34/7.553` món `recipe`); thiết kế cách hiển thị tránh gây nản với 10 vi chất thiếu số liệu từ thức ăn; thử nghiệm thực tế chuông + `"Đã uống"` lúc app bị kill trên máy OEM VN (Xiaomi/Oppo/Vivo/Samsung) và bộ đọc nhãn OCR không Gemini Nano trên 20–30 lọ bổ sung phổ biến tại nhà thuốc VN.
+
+### 9.4. Nợ kỹ thuật & kiểm thử khác
+
+- [ ] Theo bảng "Đang mở" của [status.md](status.md#L11-L21): thay `InMemoryJournalRepository` (~1.650 dòng) bằng `NativeDatabase.memory()`, chuẩn hóa tên test theo tính năng và bổ sung `integration_test` trong `release.yml`.
+- [ ] Chạy kiểm tra đầy đủ (phần chưa chạy ở lượt rà `09/12/2026`): toàn bộ suite `app` (`audit_chat_luong_2026_12_08_test.dart` + phần còn lại), test Kotlin JVM (`testProdDebugUnitTest`), và golden test trên Linux.
+
+---
+
+## 10. Đánh giá UX chi tiết tất cả các màn hình (UX Designer Review — 09/12/2026)
+
+*Tổng hợp từ góc độ UX Designer trên toàn bộ 10 nhóm màn hình hiện có tại `main` (`9eb05c9`). Đã lưu ý các nguyên tắc cốt lõi của app: dùng lời thường tiếng Việt (không hiện chữ viết tắt chuẩn Mỹ), không quảng cáo trong MVP, hỗ trợ cỡ chữ `200%` và không phán xét.*
+
+### 10.1. Nhận định UX tổng quát & các điểm xuyên suốt
+
+- **Nền tảng kỹ thuật UX vững:** Tuân thủ kỷ luật ngôn ngữ bấm được theo [ui-dong-bo.md](design/ui-dong-bo.md) (mũi tên `▸`, icon `edit`, nút viền trên nền lỗi/cảnh báo, `SelectableText` màu chữ thường cho URL không bấm); tự co giãn tốt ở cỡ chữ ≥ 130% và màn hẹp; phản hồi thông minh không spam modal ([FoodFeedbackSheet](../app/lib/ui/common/food_feedback_sheet.dart) chỉ bật sheet khi phát sinh chất **mới vượt** giới hạn an toàn).
+- **Vấn đề xuyên suốt khiến app còn mang dáng "công cụ kỹ thuật":**
+  1. **Lệch ngôn ngữ "Card vs List phẳng":** `Today`, `Supplements` (mỗi sản phẩm 1 `Card.outlined`), `BackupRestore` bọc viền; trong khi `Diary`, `ProductDetail`, `Timetable`, `Me`, `Privacy` dùng `ListTile` trải phẳng. Một phần nâng cấp phân tầng nền ở [visual-refresh.md](design/visual-refresh.md) chưa được triển khai đồng bộ.
+  2. **Phân cấp chữ bị nén:** Trọng lượng chữ nén về `w400`/`w500` dù gói sẵn `BeVietnamPro` `600`/`700` ([app/pubspec.yaml](../app/pubspec.yaml#L62-L72)), khiến số liệu chính trên thẻ ít nổi bật hơn nhãn phụ.
+  3. **Sai vai màu `onWarningContainer` trên nền `surface`:** Không chỉ `EnergyArcGauge` ([data_viz.dart](../app/lib/ui/common/data_viz.dart#L112-L116)) mà cả [NutrientDetailScreen](../app/lib/ui/nutrient/widgets/nutrient_detail_screen.dart#L178) đều dùng `ww.onWarningContainer` trên `Card.outlined`.
+  4. **Trạng thái trống/tải & báo lỗi biểu mẫu chưa đồng đều:** Mọi `EmptyState` ngoài `WelcomeView` chỉ có icon 48 dp + chữ; thiếu skeleton cho DSLD/Drive; nút Next ở một số bước (`EligibilityView`, `ConsentView`, `WaterAmountSheet`) bị khóa im lặng thay vì gợi ý ô còn thiếu; pha trộn `Form`/`TextFormField` với cờ lỗi thủ công.
+
+### 10.2. Đánh giá chi tiết từng nhóm màn hình
+
+1. **Chào mừng, Onboarding & Trạng thái** ([welcome_view.dart](../app/lib/ui/onboarding/widgets/welcome_view.dart), [eligibility_view.dart](../app/lib/ui/onboarding/widgets/eligibility_view.dart), [not_eligible_view.dart](../app/lib/ui/onboarding/widgets/not_eligible_view.dart), [consent_view.dart](../app/lib/ui/onboarding/widgets/consent_view.dart), [body_profile_screen.dart](../app/lib/ui/onboarding/widgets/body_profile_screen.dart), [data_status_screen.dart](../app/lib/ui/status/widgets/data_status_screen.dart), [restore_source_picker.dart](../app/lib/ui/common/restore_source_picker.dart)):
+   - *Tốt:* `WelcomeView` gọn, thẻ cam kết rõ, có sẵn lối Khôi phục; `StepScaffold` ghim CTA ổn định dưới đáy.
+   - *Chưa ổn:* Khối chữ điều kiện và 3 đoạn bullet ở `ConsentView` còn dài, buộc khai báo đủ bước trước khi thấy bất kỳ màn chính nào; nút tiếp tục disable im lặng khi thiếu tick; `DataStatusScreen` tự viết `_DelayedSpinner` 300 ms `36 dp` thay vì dùng `DelayedProgress` chung `200 ms`.
+
+2. **Khung chính, Hôm nay & Bảng nhanh** ([home_screen.dart](../app/lib/ui/home/widgets/home_screen.dart), [today_screen.dart](../app/lib/ui/today/widgets/today_screen.dart), [empty_today_hint_card.dart](../app/lib/ui/today/widgets/empty_today_hint_card.dart), [next_dose_card.dart](../app/lib/ui/today/widgets/next_dose_card.dart), [energy_macro_card.dart](../app/lib/ui/today/widgets/energy_macro_card.dart#L101-L115), [macro_table.dart](../app/lib/ui/today/widgets/macro_table.dart), [water_card.dart](../app/lib/ui/today/widgets/water_card.dart), [water_amount_sheet.dart](../app/lib/ui/today/widgets/water_amount_sheet.dart), [nutrient_section.dart](../app/lib/ui/today/widgets/nutrient_section.dart), [nutrient_group_list.dart](../app/lib/ui/today/widgets/nutrient_group_list.dart), [warnings_box.dart](../app/lib/ui/today/widgets/warnings_box.dart), [reminder_cards.dart](../app/lib/ui/today/widgets/reminder_cards.dart), [today_alerts_sheet.dart](../app/lib/ui/today/widgets/today_alerts_sheet.dart), [log_sheet.dart](../app/lib/ui/common/log_sheet.dart), [pending_drive_delete_card.dart](../app/lib/ui/common/pending_drive_delete_card.dart)):
+   - *Tốt:* Thanh đổi ngày + chuông `Badge` đỏ/hổ phách rất rõ; `LogSheet` 2×2 ô ≥ 96 dp kèm haptics; `WaterCard` bấm `+50 ml` 1 chạm; `WaterAmountSheet` autofocus bàn phím số.
+   - *Chưa ổn:* `TodayScreen` chồng tới 8–10 khối dọc khi có đủ banner/cảnh báo/thẻ → cuộn rất dài, đẩy `DiaryRecentSection` xuống quá sâu; cảnh báo UL dùng kiểu trình bày khác nhau giữa `UlBanner` (`warnings_box.dart#L111-L190`), `_UlCard` (`today_alerts_sheet.dart#L269-L280`) và `ScheduleUlCard`; `EnergyArcGauge` sai vai màu ở dòng vượt mục tiêu và `_ShareBarPainter` dùng `Color(0x59000000)` cứng.
+
+3. **Chi tiết chất** ([nutrient_detail_screen.dart](../app/lib/ui/nutrient/widgets/nutrient_detail_screen.dart)):
+   - *Tốt:* Tách thanh 2 đoạn thực phẩm vs bổ sung trực quan; biểu đồ 7 ngày làm mờ cột cũ, tô đậm ngày mới nhất, đường đứt nét mốc khuyến nghị/giới hạn an toàn, trục ngày co 2 dòng ở chữ to.
+   - *Chưa ổn:* Dòng chỉ số vượt giới hạn an toàn tại `#L178` dùng nhầm `ww.onWarningContainer` trên `Card.outlined`; cột biểu đồ 7 ngày chưa cho chạm để xem giá trị chính xác từng ngày.
+
+4. **Nhật ký** ([diary_day_screen.dart](../app/lib/ui/diary/widgets/diary_day_screen.dart), [diary_screen.dart](../app/lib/ui/diary/widgets/diary_screen.dart), [diary_recent_section.dart](../app/lib/ui/diary/widgets/diary_recent_section.dart), [diary_entry_tile.dart](../app/lib/ui/diary/widgets/diary_entry_tile.dart)):
+   - *Tốt:* Hàng chip lọc cuộn ngang + nút đổi cách sắp xếp neo phải gọn; `Dismissible` vuốt xóa kèm Hoàn tác thực và `CustomSemanticsAction`.
+   - *Chưa ổn:* Danh sách phẳng toàn tập thiếu nhịp nghỉ giữa các nhóm; `DiaryEntryTile` còn dùng `TextStyle(color: cs.onError)` trần ở nền xóa.
+
+5. **Món ăn** ([add_food_screen.dart](../app/lib/ui/food/widgets/add_food_screen.dart), [food_portion_screen.dart](../app/lib/ui/food/widgets/food_portion_screen.dart), [edit_food_screen.dart](../app/lib/ui/food/widgets/edit_food_screen.dart), [label_food_screen.dart](../app/lib/ui/food/widgets/label_food_screen.dart), [quantity_stepper.dart](../app/lib/ui/food/widgets/quantity_stepper.dart)):
+   - *Tốt:* `_NutritionPreviewCard` ghim đầu `FoodPortionScreen` nhảy calo/đa lượng tức thì theo `QuantityStepper`; `PortionChoices` tự đổi sang `RadioListTile` khi tên khẩu phần dài > 20 ký tự.
+   - *Chưa ổn:* `AddFoodScreen` đặt tối đa 8 món gần đây + món đã lưu phía trên nên đẩy nút "Nhập theo nhãn" xuống dưới nếp gấp; chọn xong 1 món là `pop` ngay khiến ghi bữa nhiều món phải lặp thao tác; `LabelFoodScreen` rất dài (8 chỉ số + danh sách vi chất).
+
+6. **Ghi nước & Buổi tập** ([water_log_screen.dart](../app/lib/ui/log/widgets/water_log_screen.dart), [workout_log_screen.dart](../app/lib/ui/log/widgets/workout_log_screen.dart)):
+   - *Tốt:* `WaterLogScreen` đưa chữ `ml` lên tiêu đề để chip số gọn trên 320 dp; `WorkoutLogScreen` ghim header phút/tìm/tóm tắt kcal+MET bên trên danh sách radio hoạt động.
+   - *Chưa ổn:* `_searchResults` (`workout_log_screen.dart#L343`) sót `.withSystemBottom(context)` và kiểm lỗi thủ công không đồng bộ kiểu `TextFormField`.
+
+7. **Bổ sung, Quét nhãn & Kho** ([supplements_screen.dart](../app/lib/ui/supplements/widgets/supplements_screen.dart), [scan_product_screen.dart](../app/lib/ui/supplements/widgets/scan_product_screen.dart), [dsld_search_results.dart](../app/lib/ui/supplements/widgets/dsld_search_results.dart), [confirm_ingredients_screen.dart](../app/lib/ui/supplements/widgets/confirm_ingredients_screen.dart), [edit_ingredient_screen.dart](../app/lib/ui/supplements/widgets/edit_ingredient_screen.dart), [product_info_screen.dart](../app/lib/ui/supplements/widgets/product_info_screen.dart), [product_detail_screen.dart](../app/lib/ui/supplements/widgets/product_detail_screen.dart), [product_boxes_screen.dart](../app/lib/ui/supplements/widgets/product_boxes_screen.dart), [supplement_dose_screen.dart](../app/lib/ui/supplements/widgets/supplement_dose_screen.dart)):
+   - *Tốt:* `_UlPreviewCard` ([supplement_dose_screen.dart](../app/lib/ui/supplements/widgets/supplement_dose_screen.dart#L440-L449)) cảnh báo vượt giới hạn ngay trước khi lưu liều; `ScanProductScreen` nối tìm DSLD sang chụp nhãn mạch lạc; `ConfirmIngredientsScreen` đếm số dòng đã xác nhận trên nút đáy.
+   - *Chưa ổn:* `SupplementsScreen` bọc từng sản phẩm bằng `Card.outlined` đầy ắp chữ/badge trong khi `ProductDetailScreen` kế tiếp lại trải phẳng; nút `Xác nhận tất cả` ở `ConfirmIngredientsScreen` khác cấp nút giữa nguồn DSLD (`FilledButton.tonalIcon`) và nguồn khác (`TextButton.icon`); `ProductInfoScreen` cho sửa đơn vị/khẩu phần sản phẩm đang dùng mà chưa có cảnh báo tác động.
+
+8. **Lịch uống & Nhắc nhở** ([today_doses_screen.dart](../app/lib/ui/schedule/widgets/today_doses_screen.dart), [unmarked_doses_screen.dart](../app/lib/ui/schedule/widgets/unmarked_doses_screen.dart), [timetable_screen.dart](../app/lib/ui/schedule/widgets/timetable_screen.dart), [time_slot_screen.dart](../app/lib/ui/schedule/widgets/time_slot_screen.dart), [edit_schedule_screen.dart](../app/lib/ui/schedule/widgets/edit_schedule_screen.dart), [schedule_set_dialog.dart](../app/lib/ui/schedule/widgets/schedule_set_dialog.dart), [reminder_confirm_sheet.dart](../app/lib/ui/schedule/widgets/reminder_confirm_sheet.dart), [schedule_pause_sheets.dart](../app/lib/ui/common/schedule_pause_sheets.dart), [schedule_ul_card.dart](../app/lib/ui/common/schedule_ul_card.dart), [ul_warning_sheet.dart](../app/lib/ui/common/ul_warning_sheet.dart)):
+   - *Tốt:* Timeline `TodayDosesScreen` rõ mốc giờ; `ShowUlWarningSheet` ([ul_warning_sheet.dart](../app/lib/ui/common/ul_warning_sheet.dart#L38-L44)) đảo nút chính thành `Quay lại` và hạ `Vẫn lưu` xuống `TextButton` để chống ấn nhầm; `ReminderConfirmSheet` cho tích hàng loạt và chỉnh giờ thực tế.
+   - *Chưa ổn:* [SchedulePauseSheets](../app/lib/ui/common/schedule_pause_sheets.dart#L129-L156) làm mờ `Opacity(0.6)` hàng chọn ngày nhưng vẫn cho chạm, và đảo hướng checkbox `trailing` -> `leading` ngay cạnh một `Divider`; `TimetableScreen` xếp nhiều cấp bộ lịch/khung giờ/quy tắc vào list phẳng chỉ cách nhau `Divider(height: 16)`.
+
+9. **Tôi, Cài đặt, Nguồn & Pháp lý** ([me_screen.dart](../app/lib/ui/me/widgets/me_screen.dart), [profile_screen.dart](../app/lib/ui/me/widgets/profile_screen.dart), [day_times_screen.dart](../app/lib/ui/me/widgets/day_times_screen.dart), [display_settings_screen.dart](../app/lib/ui/me/widgets/display_settings_screen.dart), [notification_settings_screen.dart](../app/lib/ui/me/widgets/notification_settings_screen.dart), [privacy_screen.dart](../app/lib/ui/me/widgets/privacy_screen.dart), [sources_screen.dart](../app/lib/ui/me/widgets/sources_screen.dart), [privacy_policy_screen.dart](../app/lib/ui/privacy_policy_screen.dart), [wipe_confirm_dialog.dart](../app/lib/ui/common/wipe_confirm_dialog.dart), [wipe_data_dialog.dart](../app/lib/ui/me/widgets/wipe_data_dialog.dart)):
+   - *Tốt:* `MeScreen` chọn theme Sáng/Tối/Hệ thống bằng icon vừa chữ 200%; `DayTimesScreen` tắt/bật bữa bằng checkbox rất trực quan; `WipeConfirmDialog` khóa nút xóa tới khi gõ đúng chữ và tự cuộn khi bật bàn phím.
+   - *Chưa ổn:* `PrivacyPolicyScreen` ([privacy_policy_screen.dart](../app/lib/ui/privacy_policy_screen.dart#L38)) xóa thô `**` và `` ` `` làm mất định dạng in đậm/danh sách; `SourcesScreen`, `PrivacyScreen`, `NotificationSettingsScreen` (trước khi đồng ý) trình bày nặng kiểu văn bản tài liệu.
+
+10. **Sao lưu & Khôi phục** ([backup_restore_screen.dart](../app/lib/ui/backup/widgets/backup_restore_screen.dart), [backup_secret_dialog.dart](../app/lib/ui/backup/widgets/backup_secret_dialog.dart), [create_backup_screen.dart](../app/lib/ui/backup/widgets/create_backup_screen.dart), [create_drive_backup_screen.dart](../app/lib/ui/backup/widgets/create_drive_backup_screen.dart), [drive_consent_screen.dart](../app/lib/ui/backup/widgets/drive_consent_screen.dart), [restore_backup_screen.dart](../app/lib/ui/backup/widgets/restore_backup_screen.dart), [restore_drive_backup_screen.dart](../app/lib/ui/backup/widgets/restore_drive_backup_screen.dart)):
+   - *Tốt:* `BackupSecretDialog` tách rõ Khóa khôi phục 24 ký tự monospace dễ chép và Mật khẩu ≥ 8 ký tự; màn khôi phục cảnh báo rõ việc ghi đè dữ liệu.
+   - *Chưa ổn:* [BackupRestoreScreen](../app/lib/ui/backup/widgets/backup_restore_screen.dart#L143-L182) xếp chồng nhiều nút toàn chiều rộng liên tiếp trong card (đặc biệt thẻ Drive gồm cả nút tonal, nút viền và nút chữ đỏ) tạo cảm giác nặng nề.

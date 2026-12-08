@@ -62,13 +62,6 @@ abstract interface class SessionRepository implements Listenable {
 
   void setStage(SessionStage next);
 
-  Future<Uint8List> exportBackup({
-    required String secret,
-    int memoryKiB = BackupCodec.defaultMemoryKiB,
-    int iterations = BackupCodec.defaultIterations,
-    int parallelism = BackupCodec.defaultParallelism,
-  });
-
   Future<RestoreOutcome> restoreFromBackup({
     required Uint8List backupBytes,
     required String secret,
@@ -184,14 +177,6 @@ class JournalSessionRepository extends ChangeNotifier implements SessionReposito
     _stage = next;
     notifyListeners();
   }
-
-  @override
-  Future<Uint8List> exportBackup({
-    required String secret,
-    int memoryKiB = BackupCodec.defaultMemoryKiB,
-    int iterations = BackupCodec.defaultIterations,
-    int parallelism = BackupCodec.defaultParallelism,
-  }) => _db.exportBackup(secret: secret, memoryKiB: memoryKiB, iterations: iterations, parallelism: parallelism);
 
   @override
   Future<RestoreOutcome> restoreFromBackup({

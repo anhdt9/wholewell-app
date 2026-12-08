@@ -186,7 +186,7 @@ Thứ tự thẻ ở Hôm nay (từ trên xuống)
 - **Vị trí:**
   - dòng thận trọng, thẻ xóa bản Drive đang chờ và thẻ tuổi tự cập nhật vẫn ở trên thẻ Nước;
   - xem ngày cũ thì thẻ Nước vẫn ở vị trí này;
-  - thẻ gợi ý lúc chưa ghi gì giữ vị trí cũ, ngay dưới thẻ Lần uống tới.
+  - thẻ gợi ý lúc chưa ghi gì giữ vị trí cũ, ngay dưới thẻ Lần uống tới (thẻ này đã bỏ 09/12/2026).
 - **Trình đọc màn hình:** "Nước uống, đã uống {ml} mililit, nút, mở Ghi nước".
 
 ### Tiêu đề "Hôm nay"

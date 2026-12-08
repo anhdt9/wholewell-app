@@ -4351,30 +4351,6 @@ abstract class AppLocalizations {
   /// **'Chưa ghi'**
   String get todayWaterNone;
 
-  /// Hôm nay: chưa ghi gì.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có mục nào hôm nay'**
-  String get todayEmptyTitle;
-
-  /// Hôm nay: chưa ghi gì.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ghi bữa ăn đầu tiên hoặc thêm sản phẩm bổ sung để xem tổng kết trong ngày.'**
-  String get todayEmptyBody;
-
-  /// Hôm nay: nút ghi món khi chưa ghi gì.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ghi món ăn'**
-  String get todayEmptyLogFood;
-
-  /// Hôm nay: nút thêm sản phẩm khi chưa ghi gì.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thêm bổ sung'**
-  String get todayEmptyAddSupplement;
-
   /// Hôm nay: nhóm năng lượng.
   ///
   /// In vi, this message translates to:
@@ -4992,30 +4968,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có mức calo tham chiếu cho người 18 tuổi.'**
   String get under19NoCalorieGoalCaution;
-
-  /// Đa lượng: mức khuyến nghị theo gam.
-  ///
-  /// In vi, this message translates to:
-  /// **'mức khuyến nghị {grams}'**
-  String recommendedGrams(String grams);
-
-  /// Đa lượng: mức tham chiếu theo gam (thận trọng).
-  ///
-  /// In vi, this message translates to:
-  /// **'mức tham chiếu {grams}'**
-  String recommendedGramsCaution(String grams);
-
-  /// Phần trăm so với mức khuyến nghị.
-  ///
-  /// In vi, this message translates to:
-  /// **'{pct}% mức khuyến nghị'**
-  String percentTarget(int pct);
-
-  /// Phần trăm so với mức tham chiếu (thận trọng).
-  ///
-  /// In vi, this message translates to:
-  /// **'{pct}% mức tham chiếu'**
-  String percentTargetCaution(int pct);
 
   /// Lý do chưa tính: thiếu tuần thai.
   ///
@@ -5802,12 +5754,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Uống lại từ {date}'**
   String timetableResumeFrom(String date);
-
-  /// Nút thêm một giờ uống.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thêm giờ'**
-  String get timetableAddTime;
 
   /// Dòng mở bảng tạm dừng.
   ///

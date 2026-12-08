@@ -24,8 +24,6 @@ import 'product_info_view_model.dart';
 
 export '../../../data/services/barcode_service.dart' show LivePreviewError, LiveScannerTorch, liveScanFrame;
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
-export '../../../domain/dsld_ingredient_mapper.dart' show DsldMappedProduct;
-export '../../../domain/supplement_label_parser.dart' show ParsedLabelPackage;
 
 /// Kết quả tra mã vạch.
 sealed class BarcodeLookup {

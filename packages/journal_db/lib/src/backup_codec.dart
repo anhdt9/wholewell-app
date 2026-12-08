@@ -31,14 +31,6 @@ class BackupTooLargeException implements Exception {
   String toString() => 'BackupTooLargeException($limit)';
 }
 
-class BackupSchemaTooNewException implements Exception {
-  final int foundVersion;
-  final int supportedVersion;
-  const BackupSchemaTooNewException(this.foundVersion, this.supportedVersion);
-  @override
-  String toString() => 'BackupSchemaTooNewException($foundVersion > $supportedVersion)';
-}
-
 class DecryptedBackupSnapshot {
   final Uint8List plainSqliteBytes;
   final int schemaVersion;

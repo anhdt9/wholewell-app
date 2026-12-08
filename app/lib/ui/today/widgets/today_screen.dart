@@ -23,7 +23,6 @@ import '../../core/push_once.dart';
 import 'next_dose_card.dart';
 import 'reminder_cards.dart';
 import 'water_card.dart';
-import 'empty_today_hint_card.dart';
 import 'energy_macro_card.dart';
 import 'warnings_box.dart';
 
@@ -216,7 +215,8 @@ class _TodayScreenState extends State<TodayScreen> {
       // Danh sách vi chất trải hết bề ngang; thẻ có lề 16. Đáy chừa cho nút nổi.
       padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.fabClearance),
       children: [
-        // Ba phần (chủ dự án chọn 08/12/2026). TOP: cảnh báo, nhắc, lần uống kế tiếp, gợi ý khi chưa ghi gì.
+        // Ba phần (chủ dự án chọn 08/12/2026). TOP: cảnh báo, nhắc, lần uống kế tiếp. Ngày chưa ghi gì không có thẻ gợi
+        // ý riêng, ghi bằng nút Ghi (chủ dự án bỏ thẻ "Chưa có mục nào hôm nay" 09/12/2026).
         // Khung "Cảnh báo hôm nay" luôn trên cùng (chủ dự án chọn 08/12/2026): mọi cảnh báo chưa đọc (mỗi chất vượt giới
         // hạn an toàn, chất vừa vượt gần nhất trước; đường bổ sung quá mức mỗi bữa). ✕ đóng cả khung, xem lại ở chuông;
         // có cảnh báo mới thì khung hiện lại với mục đó. Chỉ khi xem hôm nay (ui-fixes-batch-1, mục 7).
@@ -295,14 +295,6 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
         // Thẻ tự thêm lề: khi ẩn (chưa tới giờ) thì không chừa chỗ.
         if (isToday && vm.todaySchedules.isNotEmpty) NextDoseCard(viewModel: vm),
-        if (isToday && !hasFood && !vm.hasWater && !vm.hasWorkouts)
-          gutter(
-            EmptyTodayHintCard(
-              onLogFood: () => context.pushOnce<void>(AppRoutes.addFood),
-              onAddSupplement: () =>
-                  context.pushOnce<void>(vm.hasProducts ? AppRoutes.logSupplement : AppRoutes.addProduct),
-            ),
-          ),
         // CONTENT: nước uống, vitamin và khoáng chất, năng lượng, các lần ghi mới nhất.
         gutter(
           ListenableBuilder(

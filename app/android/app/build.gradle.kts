@@ -17,6 +17,15 @@ fun releaseKey(name: String, env: String): String? = System.getenv(env) ?: keyPr
 val releaseStoreFile = releaseKey("storeFile", "WW_KEYSTORE_PATH")
 val hasReleaseKey = releaseStoreFile != null && file(releaseStoreFile).exists()
 
+// ABI đóng gói = đúng ABI mà Flutter build libflutter.so, libapp.so (`-Ptarget-platform`: android-arm64 ở release.yml
+// và lệnh build bản prod, android-x64 khi chạy máy ảo). Plugin Flutter tự đặt abiFilters đủ cả ba ABI ngay khi áp
+// dụng, nên dòng `abiFilters += "arm64-v8a"` trước đây không có tác dụng: APK prod arm64 vẫn mang thư viện gốc của
+// ML Kit cho armeabi-v7a và x86_64 (~26 MiB) mà không có libflutter.so cho hai ABI đó; máy chỉ chạy 32 bit cài được
+// rồi lỗi ngay khi mở (rà soát 09/12/2026). Khi tách APK theo ABI (--split-per-abi) thì để Flutter tự cấu hình.
+val flutterAbis = mapOf("android-arm" to "armeabi-v7a", "android-arm64" to "arm64-v8a", "android-x64" to "x86_64")
+val targetAbis = findProperty("target-platform")?.toString()?.split(",")?.mapNotNull { flutterAbis[it.trim()] }.orEmpty()
+val splitPerAbi = findProperty("split-per-abi")?.toString()?.toBoolean() ?: false
+
 android {
     namespace = "vn.wholewell.app"
     compileSdk = flutter.compileSdkVersion
@@ -40,9 +49,11 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // Tạm chỉ đóng gói ABI arm64-v8a (Galaxy S24 Ultra) để build nhanh và nhẹ; gỡ khi hỗ trợ đa thiết bị.
-        ndk {
-            abiFilters += listOf("arm64-v8a")
+        if (targetAbis.isNotEmpty() && !splitPerAbi) {
+            ndk {
+                abiFilters.clear()
+                abiFilters += targetAbis
+            }
         }
     }
 

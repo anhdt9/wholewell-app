@@ -34,7 +34,9 @@ class FileErrorLog {
       }
       file.parent.createSync(recursive: true);
       if (file.existsSync() && file.lengthSync() > maxBytes) file.renameSync(rotated.path);
-      file.writeAsStringSync(b.toString(), mode: FileMode.append, flush: true);
+      // Không `flush`: đợi ghi xuống bộ nhớ flash có thể mất hàng chục ms trên luồng giao diện khi lỗi dồn dập (rà soát
+      // 09/12/2026, mục 9.2). Dòng đã vào bộ đệm của hệ điều hành vẫn còn khi app sập ngay sau đó.
+      file.writeAsStringSync(b.toString(), mode: FileMode.append);
     } on Object {
       // Không ghi được (hết chỗ, quyền): bỏ qua.
     }

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/listenable_memo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
@@ -79,8 +80,9 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
 
   LabelFoodViewModel get _vm => widget.viewModel;
 
-  /// Gộp một lần: màn còn dựng lại trong lúc đóng (ViewModel đã hủy) thì không đăng ký lại người nghe.
-  late final Listenable _changes = Listenable.merge([_vm, _vm.save]);
+  /// Gộp theo nguồn: màn mở bằng `Navigator.push`, bên gọi hủy ViewModel khi màn bắt đầu đóng; màn còn dựng lại trong
+  /// lúc đóng thì vẫn dùng bản gộp cũ, không đăng ký lại người nghe vào ViewModel đã hủy.
+  final _changes = ListenableMemo();
 
   /// Giá trị form lúc mở, để biết người dùng đã sửa chưa (hỏi "Bỏ thay đổi?", đặc tả audit-ux-2026-12, mục B).
   late final List<Object?> _initialForm;
@@ -228,7 +230,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
 
   @override
   Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: _changes, builder: (context, _) => _build(context));
+      ListenableBuilder(listenable: _changes([_vm, _vm.save]), builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

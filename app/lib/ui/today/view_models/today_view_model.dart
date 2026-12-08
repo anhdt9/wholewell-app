@@ -38,7 +38,6 @@ import '../../schedule/view_models/scheduled_dose_actions.dart';
 
 export '../../../domain/schedule_phase.dart';
 export '../../../domain/use_cases/daily_report_use_case.dart' show UlOtherKind, UlSourceSplit;
-export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
 export '../../schedule/view_models/scheduled_dose_actions.dart';
 export '../../../domain/water_quick_add.dart' show WaterQuickAdd, validWaterMl, waterQuickMl;
 export '../../../domain/nutrient_groups.dart'
@@ -46,16 +45,12 @@ export '../../../domain/nutrient_groups.dart'
         FoodNutrientSource,
         MultiNutrientGroupView,
         NutrientEntry,
-        NutrientGroupDef,
-        NutrientGroupView,
         NutrientGroupsView,
         NutrientListFilter,
         NutrientSource,
         SingleNutrientGroupView,
-        SodiumSummary,
         SupplementNutrientSource;
 export '../../../domain/number_format.dart' show fmtGrouped;
-export '../../../domain/added_sugar.dart' show addedSugarId;
 
 class TodayViewModel extends ChangeNotifier {
   TodayViewModel({
@@ -125,7 +120,7 @@ class TodayViewModel extends ChangeNotifier {
   CacheHandle<List<WaterRecord>>? _water;
   CacheHandle<ScheduleDay>? _schedules;
   final _waterChanges = _Notifier();
-  (bool, bool, bool) _waterStatus = (false, false, false);
+  (bool, bool) _waterStatus = (false, false);
 
   /// Báo khi nước của ngày đang xem đổi (thẻ Nước nghe riêng).
   Listenable get waterChanges => _waterChanges;
@@ -150,7 +145,7 @@ class TodayViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Nước đổi: chỉ báo thẻ Nước; báo cả màn khi trạng thái màn phụ thuộc đổi (đọc xong, đọc lỗi, có hay hết nước).
+  /// Nước đổi: chỉ báo thẻ Nước; báo cả màn khi trạng thái màn phụ thuộc đổi (đọc xong, đọc lỗi).
   void _onWater() {
     _waterChanges.notify();
     final status = _waterStatusNow();
@@ -160,9 +155,10 @@ class TodayViewModel extends ChangeNotifier {
     }
   }
 
-  /// (đã đọc xong, đọc lỗi, ngày có nước): [loaded], [readFailed] và thẻ gợi ý khi chưa ghi gì dựa vào ba giá trị này.
-  /// Nước có thể đọc xong sau cùng khi đổi ngày, nên "đọc xong" cũng phải báo cả màn (rà soát UX 04/12/2026).
-  (bool, bool, bool) _waterStatusNow() => (_water?.loaded ?? false, _water?.error != null, hasWater);
+  /// (đã đọc xong, đọc lỗi): [loaded] và [readFailed] dựa vào hai giá trị này. Có hay hết nước chỉ thẻ Nước cần biết
+  /// (màn không còn thẻ "Chưa có mục nào hôm nay", chủ dự án bỏ 09/12/2026). Nước có thể đọc xong sau cùng khi đổi
+  /// ngày, nên "đọc xong" cũng phải báo cả màn (rà soát UX 04/12/2026).
+  (bool, bool) _waterStatusNow() => (_water?.loaded ?? false, _water?.error != null);
 
   void _changed() {
     _reportFresh = false;
@@ -328,8 +324,6 @@ class TodayViewModel extends ChangeNotifier {
 
   /// Có món hoặc lần uống bổ sung trong ngày.
   bool get hasIntake => _data.foods.isNotEmpty || _data.doses.isNotEmpty;
-  bool get hasDoses => _data.doses.isNotEmpty;
-  bool get hasWorkouts => _data.workouts.isNotEmpty;
   List<WaterRecord> get _waters => _water?.value ?? const [];
   bool get hasWater => _waters.isNotEmpty;
   double get waterTotalMl => _waters.fold<double>(0, (s, w) => s + w.ml);
@@ -438,9 +432,6 @@ class TodayViewModel extends ChangeNotifier {
     };
   }
 
-  /// Kho đã có sản phẩm: "Thêm bổ sung" ở thẻ trống mở Ghi bổ sung thay vì Thêm sản phẩm.
-  bool get hasProducts => _catalog.value.products.isNotEmpty;
-
   List<ProductSummary>? _productsFor;
   Map<int, Product> _productById = const {};
 
@@ -509,17 +500,6 @@ class TodayViewModel extends ChangeNotifier {
       );
     }
     return _groupsView;
-  }
-
-  /// Natri của ngày đang xem cho thẻ Đường và muối; null khi chưa có hồ sơ.
-  SodiumSummary? get sodium {
-    final r = report;
-    if (r == null) return null;
-    return sodiumSummary(
-      status: r.nutrients.where((n) => n.nutrientId == 'sodium').firstOrNull,
-      overLimitIds: {for (final f in ulFlags) f.nutrientId},
-      foods: _data.foods,
-    );
   }
 
   /// Chất vượt giới hạn người dùng đã đọc hôm nay (mở Chi tiết chất, hoặc bảng phản hồi sau khi ghi; đặc tả

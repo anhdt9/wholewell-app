@@ -100,6 +100,11 @@ class SqliteFoodLibraryRepository implements FoodLibraryRepository {
     }
   }
 
+  /// Năng lượng /100 g của món ở bảng con `t`. Chỉ tính cho `limit` dòng đã chọn, không cho mọi món khớp (tìm một chữ
+  /// cái khớp hàng nghìn món; rà soát 09/12/2026 mục 9.2: nhanh hơn 20–60%, kết quả giữ nguyên).
+  static const _kcalOf = '''COALESCE((SELECT SUM(n.amount) FROM food_nutrients_per_100g n
+                         WHERE n.food_id = t.id AND n.nutrient_id = 'energyKcal'), 0.0)''';
+
   @override
   Future<List<FoodSummary>> search(String query, {int limit = 30}) async {
     if (limit <= 0) return const [];
@@ -108,15 +113,18 @@ class SqliteFoodLibraryRepository implements FoodLibraryRepository {
     if (trimmed.isEmpty) {
       rows = _db.select(
         '''
-        SELECT f.id, f.kind, f.name_vi, f.name_en, f.is_estimate, f.added_sugar_known,
-               f.default_portion_id,
-               p.label_vi AS portion_label, p.grams AS portion_grams,
-               COALESCE((SELECT SUM(n.amount) FROM food_nutrients_per_100g n
-                         WHERE n.food_id = f.id AND n.nutrient_id = 'energyKcal'), 0.0) AS kcal
-        FROM foods f
-        LEFT JOIN food_portions p ON p.id = f.default_portion_id
-        ORDER BY (f.kind = 'recipe') DESC, f.name_vi
-        LIMIT ?
+        SELECT t.*, $_kcalOf AS kcal
+        FROM (
+          SELECT f.id, f.kind, f.name_vi, f.name_en, f.is_estimate, f.added_sugar_known,
+                 f.default_portion_id,
+                 p.label_vi AS portion_label, p.grams AS portion_grams,
+                 (f.kind = 'recipe') AS is_recipe
+          FROM foods f
+          LEFT JOIN food_portions p ON p.id = f.default_portion_id
+          ORDER BY is_recipe DESC, f.name_vi
+          LIMIT ?
+        ) t
+        ORDER BY t.is_recipe DESC, t.name_vi
         ''',
         [limit],
       );
@@ -125,17 +133,22 @@ class SqliteFoodLibraryRepository implements FoodLibraryRepository {
       if (ftsQuery == null) return const [];
       rows = _db.select(
         '''
-        SELECT f.id, f.kind, f.name_vi, f.name_en, f.is_estimate, f.added_sugar_known,
-               f.default_portion_id,
-               p.label_vi AS portion_label, p.grams AS portion_grams,
-               COALESCE((SELECT SUM(n.amount) FROM food_nutrients_per_100g n
-                         WHERE n.food_id = f.id AND n.nutrient_id = 'energyKcal'), 0.0) AS kcal
-        FROM foods_fts
-        JOIN foods f ON f.rowid = foods_fts.rowid
-        LEFT JOIN food_portions p ON p.id = f.default_portion_id
-        WHERE foods_fts MATCH ?
-        ORDER BY (f.kind = 'recipe') DESC, bm25(foods_fts, 10.0, 5.0, 8.0, 3.0), length(f.name_vi)
-        LIMIT ?
+        SELECT t.*, $_kcalOf AS kcal
+        FROM (
+          SELECT f.id, f.kind, f.name_vi, f.name_en, f.is_estimate, f.added_sugar_known,
+                 f.default_portion_id,
+                 p.label_vi AS portion_label, p.grams AS portion_grams,
+                 (f.kind = 'recipe') AS is_recipe,
+                 bm25(foods_fts, 10.0, 5.0, 8.0, 3.0) AS rank,
+                 length(f.name_vi) AS name_len
+          FROM foods_fts
+          JOIN foods f ON f.rowid = foods_fts.rowid
+          LEFT JOIN food_portions p ON p.id = f.default_portion_id
+          WHERE foods_fts MATCH ?
+          ORDER BY is_recipe DESC, rank, name_len
+          LIMIT ?
+        ) t
+        ORDER BY t.is_recipe DESC, t.rank, t.name_len
         ''',
         [ftsQuery, limit],
       );

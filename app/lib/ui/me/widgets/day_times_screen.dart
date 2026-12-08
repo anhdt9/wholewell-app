@@ -6,6 +6,7 @@ library;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/listenable_memo.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart';
@@ -26,6 +27,9 @@ class DayTimesScreen extends StatefulWidget {
 
 class _DayTimesScreenState extends State<DayTimesScreen> {
   DayTimesViewModel get _vm => widget.viewModel;
+
+  /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
+  final _changes = ListenableMemo();
 
   Future<void> _pickTime(int current, DayTimesSettings Function(DayTimesSettings s, int minutes) apply) async {
     final picked = await showTimePicker(
@@ -52,7 +56,7 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
 
   @override
   Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: Listenable.merge([_vm, _vm.save]), builder: (context, _) => _build(context));
+      ListenableBuilder(listenable: _changes([_vm, _vm.save]), builder: (context, _) => _build(context));
 
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

@@ -26,9 +26,8 @@ import 'product_info_view_model.dart';
 
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
 export '../../../domain/omega3_purity.dart'
-    show Omega3OilSource, Omega3Purity, Omega3PurityIssue, Omega3PurityResult, Omega3PurityUnavailable;
+    show Omega3Purity, Omega3PurityIssue, Omega3PurityResult, Omega3PurityUnavailable;
 export '../../../domain/timetable.dart' show PausedGroup, ScheduleRowState, TimetableRow, canEditSchedule;
-export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
 export '../../common/view_models/schedule_pause_view_model.dart';
 
 class ProductDetailViewModel extends ChangeNotifier {

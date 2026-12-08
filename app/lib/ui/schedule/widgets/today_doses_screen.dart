@@ -10,6 +10,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/listenable_memo.dart';
 import '../../../domain/entry_time.dart';
 import '../../../domain/timetable.dart' show isOnlyToday;
 import '../../../l10n/app_localizations.dart';
@@ -419,6 +420,9 @@ class _DoseTileState extends State<_DoseTile> {
 
   TodayDosesViewModel get _vm => widget.viewModel;
 
+  /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
+  final _changes = ListenableMemo();
+
   Future<void> _runGuarded(Future<void> Function() action) async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -512,7 +516,7 @@ class _DoseTileState extends State<_DoseTile> {
 
     // Vòng quay chỉ khi đang ghi, không phải khi đang hỏi người dùng.
     return ListenableBuilder(
-      listenable: Listenable.merge([_vm.actions.take, _vm.skip, _vm.clearSkip]),
+      listenable: _changes([_vm.actions.take, _vm.skip, _vm.clearSkip]),
       builder: (context, _) {
         final takeRunning = _busy && _vm.actions.take.running;
         final markRunning = _busy && (_vm.skip.running || _vm.clearSkip.running);

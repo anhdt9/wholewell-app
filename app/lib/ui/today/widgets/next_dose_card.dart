@@ -32,12 +32,13 @@ class _NextDoseCardState extends State<NextDoseCard> {
   // Nút và trạng thái tự đổi khi tới giờ uống, qua mốc +2 giờ, qua nửa đêm hay khi app trở lại (rà soát 03/12, L1);
   // không dựa vào việc màn được dựng lại vì lý do khác.
   Timer? _tick;
+  DateTime? _tickAt;
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _lifecycle = AppLifecycleListener(onResume: _resync);
   }
 
   @override
@@ -51,9 +52,19 @@ class _NextDoseCardState extends State<NextDoseCard> {
     if (mounted) setState(() {});
   }
 
+  // Khi máy ngủ, bộ hẹn giờ (đếm theo đồng hồ đơn điệu) chạy trễ so với giờ thật: app trở lại thì đặt lại hẳn.
+  void _resync() {
+    _tickAt = null;
+    _refresh();
+  }
+
+  // Gọi trong mỗi lần dựng, nhưng chỉ đặt lại bộ hẹn giờ khi mốc kế tiếp đổi (rà soát 09/12/2026, mục 9.2).
   void _armTick(Iterable<int> times, DateTime now) {
+    final at = nextSchedulePhaseChange(times, now);
+    if (at == _tickAt && (_tick?.isActive ?? false)) return;
     _tick?.cancel();
-    final wait = nextSchedulePhaseChange(times, now).difference(now);
+    _tickAt = at;
+    final wait = at.difference(now);
     _tick = Timer(wait.isNegative ? Duration.zero : wait, _refresh);
   }
 

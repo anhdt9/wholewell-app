@@ -49,7 +49,7 @@ lib/
   config/app_coordinator.dart    # vòng đời app, thao tác từ thông báo, đồng bộ nhắc giờ
   data/services/                 # JournalDbService, NotificationService, OcrService, LabelAiService,
                                  # BarcodeService, DriveService, BackupFileService
-  data/repositories/             # SessionRepository, ViewedDayRepository, JournalDayRepository, CustomFoodRepository,
+  data/repositories/             # SessionRepository, ViewedDayRepository, JournalDayRepository,
                                  # SupplementRepository, ScheduleRepository, SettingsRepository, BackupRepository
   domain/use_cases/              # DailyReportUseCase, ScheduleSafetyUseCase, ReminderSyncUseCase, LogFoodUseCase…
   routing/                       # go_router; builder của route tạo ViewModel

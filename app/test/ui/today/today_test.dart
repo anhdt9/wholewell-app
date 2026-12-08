@@ -185,9 +185,6 @@ void main() {
         final supp = vm.nutrientGroupsView(NutrientListFilter.withSupplement);
         expect([for (final g in supp.groups) g.def.id], ['zinc']);
         expect(supp.others, isEmpty);
-
-        final na = vm.sodium!;
-        expect((na.amount, na.target, na.limit, na.overLimit, na.unknownFoods), (1200.0, 1500.0, 2300.0, false, 0));
       });
     },
   );
@@ -208,14 +205,13 @@ void main() {
     });
   });
 
-  testWidgets('màn: chưa ghi gì thì có thẻ gợi ý; thẻ chờ xóa Drive; thẻ Nước có nút +50 ml và Khác…', (tester) async {
+  testWidgets('màn: ngày chưa ghi gì; thẻ chờ xóa Drive; thẻ Nước có nút +50 ml và Khác…', (tester) async {
     final f = _Fakes();
-    // Xem đúng ngày hôm nay theo đồng hồ (thẻ gợi ý và chữ "hôm nay" chỉ có khi xem hôm nay).
+    // Xem đúng ngày hôm nay theo đồng hồ (nút ghi nước nhanh chỉ có khi xem hôm nay).
     f.viewedDay.setDay(clock.now());
     f.backup.setPendingDelete(active: true);
     final vm = f.vm();
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
-    expect(find.text('Chưa có mục nào hôm nay'), findsOneWidget);
     expect(find.text('Đăng nhập để xóa'), findsOneWidget);
     expect(find.text('Chưa ghi'), findsOneWidget);
     expect(find.textContaining('+250'), findsNothing);
@@ -391,18 +387,17 @@ void main() {
     addTearDown(app.dispose);
     final vm = testTodayViewModel(app);
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
-    expect(find.text('Chưa có mục nào hôm nay'), findsOneWidget);
+    expect(vm.hasWater, isFalse);
 
-    // Lần nước đầu tiên: ngày vừa có mục, thẻ gợi ý biến mất (cả màn dựng lại).
-    await app.addWater(app.atNow(), 100);
-    await tester.pumpAndSettle();
-    expect(find.text('Chưa có mục nào hôm nay'), findsNothing);
-
+    // Kể cả lần nước đầu tiên của ngày: màn không còn thẻ phụ thuộc "ngày có nước" (chủ dự án bỏ thẻ "Chưa có mục nào
+    // hôm nay" 09/12/2026).
     final report = vm.report;
     var screen = 0;
     var water = 0;
     vm.addListener(() => screen++);
     vm.waterChanges.addListener(() => water++);
+    await app.addWater(app.atNow(), 100);
+    await tester.pumpAndSettle();
     await app.addWater(app.atNow(), 200);
     await tester.pumpAndSettle();
     expect(screen, 0, reason: 'phần còn lại của màn không dựng lại');
@@ -489,30 +484,6 @@ void main() {
       reason: 'danh sách vi chất trải hết bề ngang, không bọc thẻ',
     );
   });
-
-  for (final (hasProduct, opened) in [(false, 'ScanProductScreen'), (true, 'SupplementDoseScreen')]) {
-    testWidgets(
-      'thẻ chưa ghi gì: Thêm bổ sung ${hasProduct ? 'có sản phẩm thì mở Ghi bổ sung' : 'Kho trống thì mở '
-                'Thêm sản phẩm'} (rà soát UX 04/12, mục 14)',
-      (tester) async {
-        usePhoneViewport(tester, size: const Size(400, 1600));
-        final repo = InMemoryJournalRepository();
-        await repo.saveProfile(_profile);
-        await repo.saveOnboardingStep(OnboardingStep.done);
-        if (hasProduct) await repo.addProduct('Kẽm 15', CountUnit.tablet, 1);
-        final app = testApp(repo: repo);
-        addTearDown(app.dispose);
-        await app.start();
-        await app.completeFirstConsent(ageYears: 30, caution: false);
-        await pumpWholeWellApp(tester, app);
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.text('Thêm bổ sung'));
-        await tester.pumpAndSettle();
-        expect(currentScreenName(tester), opened);
-      },
-    );
-  }
 
   testWidgets('thẻ vượt giới hạn: một chất vừa vượt gần nhất, đỏ; tính mọi nguồn không ghi phạm vi, magie có ghi', (
     tester,

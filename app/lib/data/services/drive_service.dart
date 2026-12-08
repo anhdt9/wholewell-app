@@ -24,6 +24,10 @@ class DriveService extends ChangeNotifier {
   final DriveBackupFiles _backups;
   final DrivePendingDeleteStore _pending;
 
+  /// Đã hủy (`AppBootstrap.dispose`): việc đang chờ Drive hay đăng nhập xong sau đó thì không báo đổi nữa (rà soát
+  /// 09/12/2026, mục 9.1).
+  bool _disposed = false;
+
   GoogleAuthAccount? _account;
 
   /// Tài khoản vừa đăng nhập để xóa theo cờ chưa ghi tài khoản, đang chờ người dùng xác nhận.
@@ -269,5 +273,16 @@ class DriveService extends ChangeNotifier {
       // Bỏ qua: không xóa gì trên tài khoản này.
     }
     _account = null;
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

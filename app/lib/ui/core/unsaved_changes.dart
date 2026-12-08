@@ -4,27 +4,19 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../common/common_widgets.dart';
 
 /// Hộp thoại "Bỏ thay đổi?": true khi người dùng chọn bỏ; "Ở lại", chạm ngoài hay Quay lại đều là false.
-Future<bool> confirmDiscardChanges(BuildContext context) async {
+Future<bool> confirmDiscardChanges(BuildContext context) {
   final l10n = AppLocalizations.of(context);
-  final discard = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      scrollable: true,
-      title: Text(l10n.discardChangesTitle),
-      content: Text(l10n.discardChangesBody),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.discardChangesStay)),
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error),
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(l10n.discardChangesConfirm),
-        ),
-      ],
-    ),
+  return showConfirmDialog(
+    context,
+    title: l10n.discardChangesTitle,
+    message: l10n.discardChangesBody,
+    cancelLabel: l10n.discardChangesStay,
+    confirmLabel: l10n.discardChangesConfirm,
+    destructive: true,
   );
-  return discard ?? false;
 }
 
 /// Bọc màn có form: Quay lại, vuốt từ mép hay nút ← mà form đã sửa ([hasChanges]) thì hỏi trước khi đóng; chưa sửa

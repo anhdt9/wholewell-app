@@ -147,10 +147,6 @@ class AddFoodViewModel extends ChangeNotifier {
     initialName: name,
   );
 
-  /// ViewModel của màn Sửa món (mở từ phản hồi sau khi ghi; màn hủy khi đóng).
-  EditFoodViewModel createEditFood(FoodEntry entry) =>
-      EditFoodViewModel(food: _food, settings: _settingsRepo, journalDay: _journalDay, entry: entry);
-
   final JournalDayRepository _journalDay;
 
   /// Hoàn tác và sửa món [foodId] vừa ghi từ bảng phản hồi. Màn đã đóng (ViewModel đã hủy) khi phản hồi hiện, nên đối

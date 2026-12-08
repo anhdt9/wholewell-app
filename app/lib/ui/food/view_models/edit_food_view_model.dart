@@ -16,8 +16,7 @@ import '../../../domain/entry_time.dart';
 import '../../../domain/label_food_builder.dart';
 import '../../../domain/portion_steps.dart';
 
-export '../../../data/repositories/food_repository.dart'
-    show FoodDetail, FoodLogFeedback, SaveFailedSummary, TextSummary;
+export '../../../data/repositories/food_repository.dart' show FoodDetail, FoodLogFeedback, TextSummary;
 
 class EditFoodViewModel extends ChangeNotifier {
   EditFoodViewModel({

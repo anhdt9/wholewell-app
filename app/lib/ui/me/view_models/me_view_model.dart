@@ -21,7 +21,7 @@ import '../../../domain/backup_status.dart';
 import '../../../domain/models/app_theme_mode.dart';
 import '../../../domain/use_cases/late_reminder_use_case.dart';
 
-export '../../../domain/backup_status.dart' show BackupPlace, BackupStatus;
+export '../../../domain/backup_status.dart' show BackupPlace;
 
 class MeViewModel extends ChangeNotifier {
   /// [journalDay]: đếm ngày có nhật ký để biết có cần nhắc sao lưu (không có thì không nhắc).
@@ -127,12 +127,6 @@ class MeViewModel extends ChangeNotifier {
 
   /// Mặc định IU; chỉ µg khi người dùng chọn.
   bool get vitaminDIu => _data.uiState[UiStateKeys.vitaminDUnit] != 'ug';
-
-  /// Lần sao lưu tệp gần nhất (giờ máy); null khi chưa sao lưu.
-  DateTime? get lastFileBackupAt {
-    final ms = int.tryParse(_data.uiState[UiStateKeys.lastFileBackupAt] ?? '');
-    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true).toLocal();
-  }
 
   @override
   void dispose() {
