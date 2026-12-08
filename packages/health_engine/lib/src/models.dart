@@ -128,7 +128,8 @@ class IntakeItem {
   final DateTime? at;
   final bool addedSugarKnown;
 
-  /// false khi món nhập theo nhãn chưa nhập năng lượng: [nutrients] không có phần này, không phải bằng 0.
+  /// false khi món chưa có số năng lượng (nhập theo nhãn chưa nhập, hay món thư viện mà nguồn không có số):
+  /// [nutrients] không có phần này, không phải bằng 0.
   final bool energyKnown;
 
   /// false khi món nhập theo nhãn chưa nhập đủ cả đạm, béo, bột đường.

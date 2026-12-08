@@ -28,8 +28,8 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.12.02-1"
-BUILT_AT = "2026-12-02"
+LIBRARY_VERSION = "2026.12.08-1"
+BUILT_AT = "2026-12-08"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
 
@@ -42,7 +42,9 @@ VIET_MAP = str.maketrans(
 
 # Từ điển ánh xạ một số thực phẩm phổ biến (fdcId -> (name_vi, aliases_vi)) để người Việt tìm nhanh.
 COMMON_VI_NAMES = {
-    168935: ("Cơm gạo tẻ trắng", "com trang gao te"),
+    # Cơm nấu không muối (rà soát chất lượng 08/12/2026, mục 4): 168935 là cơm nấu có muối (382 mg natri/100 g).
+    169757: ("Cơm gạo tẻ trắng", "com trang gao te"),
+    168935: ("Cơm gạo tẻ trắng nấu có muối", "com trang gao te co muoi"),
     169711: ("Xôi nếp trắng (chín)", "xoi nep gao nep"),
     168914: ("Bún / phở tươi chín", "bun tuoi banh pho mi gao"),
     172675: ("Bánh mì Pháp / ổ mì", "banh mi khong o banh mi"),
@@ -220,15 +222,17 @@ def extract_nutrients(food_obj: dict, added_sugar_g: float | None) -> tuple[list
 
     rows = []
 
-    def add_first(ids, key, unit):
+    def add_first(ids, key, unit, keep_zero=False):
         for nid in ids:
             if nid in by_id:
                 v = by_id[nid][0]
-                if v > 0:
+                if v > 0 or (keep_zero and v == 0):
                     rows.append((key, "food", None, v, None, unit))
                 return
 
-    add_first((1008, 2048, 2047), "energyKcal", "kcal")
+    # Năng lượng giữ cả số 0 nguồn ghi rõ (nước, trà, đồ uống ăn kiêng): không có dòng nào nghĩa là nguồn không có số,
+    # app hiện "chưa rõ" thay vì 0 kcal (rà soát chất lượng 08/12/2026, mục 2).
+    add_first((1008, 2048, 2047), "energyKcal", "kcal", keep_zero=True)
     add_first((1004, 1085), "fat", "g")
     add_first((1005, 1050), "carbohydrate", "g")
     add_first((2000, 1063), "totalSugar", "g")
@@ -325,6 +329,8 @@ def build_recipe_record(rec: dict, by_fdc: dict[str, list[tuple]], by_fdc_meta: 
     has_unsep_folate = False
     # Công thức chỉ "đã biết đường bổ sung" khi mọi nguyên liệu có lượng đều đã biết (FPED hoặc nguyên liệu thô 0 g).
     sugar_known = True
+    # Năng lượng chỉ biết khi mọi nguyên liệu có lượng đều có số năng lượng (kể cả 0 kcal nguồn ghi rõ).
+    energy_known = True
 
     for ing in rec["ingredients"]:
         fid = f"usda:{ing['fdcId']}"
@@ -335,6 +341,7 @@ def build_recipe_record(rec: dict, by_fdc: dict[str, list[tuple]], by_fdc_meta: 
             has_unsep_niacin |= n_unsep
             has_unsep_folate |= f_unsep
             sugar_known &= s_known
+            energy_known &= any(row[0] == "energyKcal" for row in by_fdc[fid])
         weight = ing["grams"] / total_grams
         for nid, src, form, amt, ul_amt, unit in by_fdc[fid]:
             key = (nid, src, form, unit)
@@ -375,6 +382,9 @@ def build_recipe_record(rec: dict, by_fdc: dict[str, list[tuple]], by_fdc_meta: 
         # Có nguyên liệu chưa rõ: không ghi tổng dở (app hiện "chưa rõ đường bổ sung").
         acc = {k: v for k, v in acc.items() if k[0] != "addedSugar"}
         ul_acc = {k: v for k, v in ul_acc.items() if k[0] != "addedSugar"}
+    if not energy_known:
+        # Không ghi tổng dở: app hiện "chưa rõ năng lượng".
+        acc = {k: v for k, v in acc.items() if k[0] != "energyKcal"}
     for (nid, src, form, unit), amt in acc.items():
         ul_v = ul_acc.get((nid, src, form, unit))
         nut_rows.append((food_id, nid, src, form, round(amt, 5), None if ul_v is None else round(ul_v, 5), unit))

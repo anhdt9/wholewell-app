@@ -1,7 +1,7 @@
 /// Toàn văn Chính sách quyền riêng tư nhúng tĩnh trong app (khớp 100% với docs/privacy-policy.md).
 const String kPrivacyPolicyMarkdown = r'''# Chính sách quyền riêng tư — WholeWell
 
-Cập nhật lần cuối: 02/12/2026  
+Cập nhật lần cuối: 08/12/2026  
 Nhà phát triển: Đặng Thế Anh  
 Email liên hệ: wholewell.apps@gmail.com
 
@@ -37,7 +37,7 @@ WholeWell **không** đọc dữ liệu từ Health Connect, Apple HealthKit, th
 Theo quy định về bảo vệ dữ liệu cá nhân (bao gồm dữ liệu sức khỏe là dữ liệu cá nhân nhạy cảm), bạn toàn quyền kiểm soát dữ liệu của mình ngay trong ứng dụng:
 
 - **Xem & sửa:** Xem và cập nhật thông tin cá nhân tại `Tôi → Hồ sơ`, hoặc chỉnh sửa từng mục nhật ký ăn, uống, vận động.
-- **Xuất dữ liệu đọc được:** Xuất toàn bộ nhật ký sang tệp `.json` tại `Tôi → Quyền riêng tư → Xuất dữ liệu` (ứng dụng luôn cảnh báo trước vì tệp JSON không được mã hóa).
+- **Xuất dữ liệu đọc được:** Xuất toàn bộ nhật ký sang tệp `.json` tại `Tôi → Quyền riêng tư → Xuất dữ liệu` (ứng dụng luôn cảnh báo trước vì tệp JSON không được mã hóa). Trong lúc bạn chọn nơi lưu, nội dung tệp nằm tạm trong thư mục bộ nhớ đệm riêng của ứng dụng; ứng dụng xóa tệp tạm ngay sau khi lưu xong hoặc bạn hủy, dọn tệp còn sót mỗi lần mở ứng dụng và khi bạn xóa toàn bộ dữ liệu.
 - **Rút đồng ý & Xóa toàn bộ:** Rút đồng ý xử lý dữ liệu hoặc xóa toàn bộ dữ liệu bất cứ lúc nào tại `Tôi → Quyền riêng tư`. Thao tác này xóa ngay khóa mã hóa và mọi tệp dữ liệu trên thiết bị.
 
 ## 5. Sao lưu tùy chọn (tệp mã hóa và Google Drive)

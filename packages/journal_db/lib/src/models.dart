@@ -151,12 +151,13 @@ class FoodEntry {
     required this.lines,
   });
 
-  /// Món nhập theo nhãn hoặc món đã lưu. Chỉ loại này có thể thiếu số: món thư viện (kể cả công thức) coi là đủ
-  /// (đặc tả audit-ux-2026-12-04, mục 3).
+  /// Món nhập theo nhãn hoặc món đã lưu. Đạm, béo, bột đường chỉ loại này có thể thiếu số: món thư viện (kể cả công
+  /// thức) coi là đủ (đặc tả audit-ux-2026-12-04, mục 3).
   bool get fromLabel => foodRef == null || foodRef!.startsWith('custom:');
 
-  /// false: chưa nhập năng lượng, khác 0 kcal.
-  bool get energyKnown => !fromLabel || _hasAmount('energyKcal');
+  /// false: chưa có số năng lượng, khác 0 kcal. Mọi loại món: thư viện món ghi cả 0 kcal nguồn ghi rõ, món nguồn không
+  /// có số năng lượng thì không có dòng (rà soát chất lượng 08/12/2026, mục 2).
+  bool get energyKnown => _hasAmount('energyKcal');
 
   /// false: chưa nhập đủ cả đạm, béo, bột đường.
   bool get macrosKnown => !fromLabel || const ['protein', 'fat', 'carbohydrate'].every(_hasAmount);

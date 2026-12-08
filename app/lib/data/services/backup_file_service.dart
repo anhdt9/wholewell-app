@@ -5,6 +5,7 @@ library;
 import 'dart:io' show Directory, File, FileMode, FileSystemException;
 import 'dart:typed_data' show BytesBuilder;
 
+import 'package:app_core/app_core.dart' show ErrorReporter;
 import 'package:flutter/services.dart';
 import 'package:journal_db/journal_db.dart' show BackupCodec;
 import 'package:path_provider/path_provider.dart';
@@ -33,6 +34,10 @@ abstract interface class BackupFileService {
 
   /// Mở bộ chọn tệp để đọc bản sao lưu. Trả về `null` nếu người dùng hủy.
   Future<PickedBackupFile?> pickFile();
+
+  /// Xóa tệp tạm của [saveStream] còn sót khi Android đóng app lúc bộ chọn đang mở (khối dọn của [saveStream] không
+  /// chạy). Gọi lúc mở app và khi xóa toàn bộ dữ liệu (rà soát chất lượng 08/12/2026, mục 3). Không báo lỗi.
+  Future<void> purgeTempFiles();
 }
 
 /// Cài đặt SAF trên Android qua plugin `platform_bridge`.
@@ -46,6 +51,11 @@ class PlatformBridgeBackupFileService implements BackupFileService {
   /// Cỡ khối mỗi lần ghi tệp tạm.
   static const writeBlockBytes = 256 * 1024;
 
+  /// Tên tệp tạm của [saveStream] (nội dung nhật ký đọc được, không mã hóa).
+  static const exportTempName = 'wholewell-export.tmp';
+
+  Future<File> _exportTemp() async => File('${(await _tempDir()).path}/$exportTempName');
+
   @override
   Future<String?> saveFile({required String suggestedName, required String mimeType, required Uint8List bytes}) =>
       FileAccessApi().saveFile(suggestedName, mimeType, bytes);
@@ -56,7 +66,7 @@ class PlatformBridgeBackupFileService implements BackupFileService {
     required String mimeType,
     required Stream<List<int>> content,
   }) async {
-    final tmp = File('${(await _tempDir()).path}/wholewell-export.tmp');
+    final tmp = await _exportTemp();
     try {
       final out = await tmp.open(mode: FileMode.write);
       try {
@@ -88,6 +98,16 @@ class PlatformBridgeBackupFileService implements BackupFileService {
     if (res == null) return null;
     return PickedBackupFile(name: res.name, bytes: res.bytes);
   }
+
+  @override
+  Future<void> purgeTempFiles() async {
+    try {
+      final tmp = await _exportTemp();
+      if (tmp.existsSync()) await tmp.delete();
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'backup_file_service');
+    }
+  }
 }
 
 /// Bản ghi lưu tệp giả trong test giao diện.
@@ -108,6 +128,9 @@ class FakeBackupFileService implements BackupFileService {
   PickedBackupFile? nextPickFile;
   Object? pickError;
   final List<SavedFakeFile> savedFiles = [];
+
+  /// Số lần gọi [purgeTempFiles].
+  int purgeCalls = 0;
 
   /// Cỡ từng phần của lần [saveStream] gần nhất (kiểm bên gọi không cắt nội dung thành mảnh nhỏ).
   final List<int> lastStreamEventSizes = [];
@@ -148,4 +171,7 @@ class FakeBackupFileService implements BackupFileService {
     if (pickError != null) Error.throwWithStackTrace(pickError!, StackTrace.current);
     return nextPickFile;
   }
+
+  @override
+  Future<void> purgeTempFiles() async => purgeCalls++;
 }
