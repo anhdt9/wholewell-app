@@ -68,7 +68,7 @@ void main() {
     expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsNothing);
 
     // Nhật ký: cũng "Sửa"; bấm mở bảng Ghi của ngày đang xem.
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Nhật ký')));
+    await openDiaryDay(tester);
     await tester.pumpAndSettle();
     expect(find.descendant(of: _fab, matching: find.text('Sửa')), findsOneWidget);
     await tester.tap(_fab);
@@ -183,11 +183,11 @@ void main() {
     });
   }
 
-  group('tab-return-today: rời Hôm nay/Nhật ký rồi quay lại thì về hôm nay', () {
+  group('tab-return-today: rời Hôm nay rồi quay lại thì về hôm nay', () {
     Finder tab(String label) => find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
-    for (final (other, back) in [('Bổ sung', 'Hôm nay'), ('Tôi', 'Nhật ký')]) {
-      testWidgets('qua $other rồi về $back', (tester) async {
+    for (final other in ['Bổ sung', 'Tôi']) {
+      testWidgets('qua $other rồi về Hôm nay', (tester) async {
         final state = await _makeState(pack);
         addTearDown(state.dispose);
         await pumpWholeWellApp(tester, state);
@@ -195,11 +195,10 @@ void main() {
         await state.setDay(clock.now().subtract(const Duration(days: 2)));
         await tester.pumpAndSettle();
 
-        // Giữa Hôm nay và Nhật ký: giữ ngày.
-        await tester.tap(tab('Nhật ký'));
-        await tester.pumpAndSettle();
+        // Hôm nay và Nhật ký ngày (màn con, today-diary-merge): giữ ngày.
+        await openDiaryDay(tester);
         expect(state.isViewingToday, isFalse);
-        await tester.tap(tab('Hôm nay'));
+        await pageBack(tester);
         await tester.pumpAndSettle();
         expect(state.isViewingToday, isFalse);
 
@@ -207,7 +206,7 @@ void main() {
         await tester.tap(tab(other));
         await tester.pumpAndSettle();
         expect(state.isViewingToday, isTrue);
-        await tester.tap(tab(back));
+        await tester.tap(tab('Hôm nay'));
         await tester.pumpAndSettle();
         expect(state.isViewingToday, isTrue);
         expect(find.textContaining('Hôm nay,'), findsOneWidget);

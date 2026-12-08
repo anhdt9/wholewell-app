@@ -11,8 +11,8 @@ import '../view_models/diary_view_model.dart';
 import 'diary_screen.dart';
 
 /// Nhật ký ngày: màn con mở từ "Đã ghi hôm nay" ở Hôm nay (đặc tả today-diary-merge). Thân là [DiaryScreen] (lọc, xếp
-/// theo bữa hoặc giờ, vuốt xóa); thanh trên có nút quay lại, ngày (chạm chọn ngày), ‹ ›; đổi ngày ở đây thì Hôm nay cũng
-/// đổi theo (ngày đang xem chung).
+/// theo bữa hoặc giờ, vuốt xóa); thanh trên có nút quay lại và ngày (chạm chọn ngày); đổi ngày ở đây thì Hôm nay cũng đổi
+/// theo (ngày đang xem chung).
 class DiaryDayScreen extends StatefulWidget {
   const DiaryDayScreen({super.key, required this.viewModel});
 
@@ -34,6 +34,7 @@ class _DiaryDayScreenState extends State<DiaryDayScreen> {
   Future<void> _pickDay() async {
     final vm = widget.viewModel;
     final picked = await pickDate(context, initial: vm.day, first: DateTime(2020), last: clock.now());
+    if (!mounted) return;
     if (picked != null) vm.setDay(picked);
   }
 
@@ -47,45 +48,37 @@ class _DiaryDayScreenState extends State<DiaryDayScreen> {
         final day = vm.day;
         final isToday = vm.viewingToday;
         final cs = Theme.of(context).colorScheme;
-        final titleStyle = tabularNumberStyle(Theme.of(context).textTheme.titleLarge?.copyWith(color: cs.onSurface));
+        // Cùng cỡ chữ với thanh ngày ở Hôm nay.
+        final titleStyle = tabularNumberStyle(
+          Theme.of(context).textTheme.titleMedium?.copyWith(color: cs.onSurface, fontWeight: FontWeight.w500),
+        );
         return Scaffold(
           appBar: AppBar(
             titleSpacing: 0,
-            title: TextButton(
-              onPressed: () => unawaited(_pickDay()),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm, end: AppSpacing.xs),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      l10n.diaryDayTitle(day.day, day.month),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: titleStyle,
+            // Chỉ ngày, chạm mở lịch; đổi từng ngày ở Hôm nay (chủ dự án chọn 08/12/2026: bỏ ‹ › và », bớt mũi tên).
+            title: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => unawaited(_pickDay()),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm, end: AppSpacing.xs),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        l10n.diaryDayTitle(day.day, day.month),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: titleStyle,
+                      ),
                     ),
-                  ),
-                  Icon(Symbols.arrow_drop_down, color: titleStyle.color),
-                ],
+                    Icon(Symbols.arrow_drop_down, color: titleStyle.color),
+                  ],
+                ),
               ),
             ),
-            actions: [
-              IconButton(
-                tooltip: l10n.homePrevDay,
-                icon: const Icon(Symbols.chevron_left),
-                onPressed: day.isAfter(DateTime(2020, 1, 2))
-                    ? () => vm.setDay(day.subtract(const Duration(days: 1)))
-                    : null,
-              ),
-              IconButton(
-                tooltip: l10n.homeNextDay,
-                icon: const Icon(Symbols.chevron_right),
-                onPressed: isToday ? null : () => vm.setDay(day.add(const Duration(days: 1))),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-            ],
           ),
           body: NotificationListener<ScrollNotification>(
             onNotification: _fab.handle,

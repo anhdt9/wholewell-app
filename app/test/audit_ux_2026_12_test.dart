@@ -139,7 +139,7 @@ void main() {
       addTearDown(state.dispose);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      for (final tab in ['Nhật ký', 'Tôi']) {
+      for (final tab in ['Bổ sung', 'Tôi']) {
         await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
         await tester.pumpAndSettle();
         expect(_tab(tester), isNot(0));

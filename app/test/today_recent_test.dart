@@ -47,6 +47,27 @@ Finder _section(String header) => find.ancestor(of: find.text(header), matching:
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
+  testWidgets('PR 2: thanh dưới còn 3 tab Hôm nay, Bổ sung, Tôi; không còn tab Nhật ký', (tester) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    final bar = find.byType(NavigationBar);
+    expect(find.descendant(of: bar, matching: find.byType(NavigationDestination)), findsNWidgets(3));
+    for (final label in ['Hôm nay', 'Bổ sung', 'Tôi']) {
+      expect(find.descendant(of: bar, matching: find.text(label)), findsOneWidget);
+    }
+    expect(find.descendant(of: bar, matching: find.text('Nhật ký')), findsNothing);
+    // Bổ sung có nút nổi thêm sản phẩm, Tôi không có nút nổi.
+    await tester.tap(find.descendant(of: bar, matching: find.text('Bổ sung')));
+    await tester.pumpAndSettle();
+    expect(find.text('Thêm sản phẩm'), findsOneWidget);
+    await tester.tap(find.descendant(of: bar, matching: find.text('Tôi')));
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('ngày chưa ghi gì: không có mục Đã ghi', (tester) async {
     final state = await _state(pack);
     addTearDown(state.dispose);
@@ -148,8 +169,21 @@ void main() {
     await tester.tap(find.text('Mở Nhật ký ngày'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Ngày trước'));
+    // Thanh trên chỉ có quay lại và ngày (chủ dự án chọn 08/12/2026): không ‹ › hay ».
+    expect(find.byTooltip('Ngày trước'), findsNothing);
+    expect(find.byTooltip('Ngày sau'), findsNothing);
+    expect(find.byTooltip('Về hôm nay'), findsNothing);
+    // Chạm ngày mở lịch, gõ ngày hôm qua.
+    await tester.tap(find.text('Nhật ký, ${_today.day}/${_today.month}'));
     await tester.pumpAndSettle();
+    expect(find.text('Chọn ngày'), findsOneWidget);
+    await tester.tap(find.byTooltip('Gõ ngày'));
+    await tester.pumpAndSettle();
+    final field = find.byType(TextField);
+    await tester.enterText(field, MaterialLocalizations.of(tester.element(field)).formatCompactDate(yesterday));
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Về hôm nay'), findsNothing);
     expect(find.text('Nhật ký, ${yesterday.day}/${yesterday.month}'), findsOneWidget);
     expect(find.text('Món hôm qua'), findsOneWidget);
     expect(find.descendant(of: find.byType(FloatingActionButton), matching: find.text('Sửa')), findsOneWidget);

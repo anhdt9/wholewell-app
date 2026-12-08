@@ -4087,12 +4087,6 @@ abstract class AppLocalizations {
   /// **'Hôm nay'**
   String get homeTabToday;
 
-  /// Màn chính: tab và tiêu đề Nhật ký.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhật ký'**
-  String get homeTabDiary;
-
   /// Màn chính: tab và tiêu đề Bổ sung.
   ///
   /// In vi, this message translates to:

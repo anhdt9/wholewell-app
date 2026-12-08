@@ -6,7 +6,7 @@ abstract final class UiStateKeys {
   /// Chất vượt giới hạn an toàn đã đọc hôm nay: "{ngày}|{chất},{chất}" (đặc tả alerts-improve-1, mục D).
   static const seenUlNutrients = 'seen_ul_nutrients';
 
-  /// Cách xếp tab Nhật ký: `meal` (mặc định) hoặc `time` (đặc tả diary-sort).
+  /// Cách xếp Nhật ký ngày: `meal` (mặc định) hoặc `time` (đặc tả diary-sort).
   static const diarySort = 'diary_sort';
 
   /// Đơn vị hiện vitamin D: `ug` (mặc định) hoặc `iu` (đặc tả ui-batch-3, mục C).

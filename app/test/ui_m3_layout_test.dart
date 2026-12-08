@@ -130,6 +130,8 @@ DataStatusViewModel _statusViewModel(_Seeded s, DataStatus status) {
 
 /// Các route của màn (tab nằm ở màn gốc).
 List<String> _routes(int productId) => [
+  // Nhật ký ngày: màn con thay cho tab Nhật ký cũ (đặc tả today-diary-merge).
+  AppRoutes.diary,
   AppRoutes.addFood,
   AppRoutes.todayDoses,
   AppRoutes.unmarkedDoses,
@@ -212,7 +214,7 @@ Map<String, Widget Function(_Seeded s)> _pushed() => {
   ]),
 };
 
-const _tabs = ['Hôm nay', 'Nhật ký', 'Bổ sung', 'Tôi'];
+const _tabs = ['Hôm nay', 'Bổ sung', 'Tôi'];
 
 /// Nhãn bị xuống dòng trong nút, thẻ chọn, mục thanh điều hướng.
 List<String> _wrappedLabels(WidgetTester tester) {

@@ -3452,10 +3452,6 @@
   "@homeTabToday": {
     "description": "Màn chính: tab và tiêu đề Hôm nay."
   },
-  "homeTabDiary": "Nhật ký",
-  "@homeTabDiary": {
-    "description": "Màn chính: tab và tiêu đề Nhật ký."
-  },
   "homeTabSupplements": "Bổ sung",
   "@homeTabSupplements": {
     "description": "Màn chính: tab và tiêu đề Bổ sung."

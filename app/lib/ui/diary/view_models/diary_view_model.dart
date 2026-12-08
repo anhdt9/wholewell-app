@@ -1,4 +1,4 @@
-/// ViewModel của tab Nhật ký (PR 6.4): món, lần uống bổ sung, nước, buổi tập của ngày đang xem.
+/// ViewModel của Nhật ký ngày và mục "Đã ghi hôm nay" (PR 6.4, today-diary-merge): món, lần uống bổ sung, nước, buổi tập của ngày đang xem.
 ///
 /// Ngày đọc từ `ViewedDayRepository`, dữ liệu từ cache của `JournalDayRepository` (đổi ngày thì nghe ngày mới), hồ sơ
 /// (tính calo buổi tập) từ cache cài đặt, sản phẩm (đơn vị của lượng uống) từ cache kho bổ sung. Chỉ bắt đầu nghe khi

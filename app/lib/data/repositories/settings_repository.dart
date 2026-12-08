@@ -149,7 +149,7 @@ abstract interface class SettingsRepository {
   /// [at] và, khi có, chữ ký bộ lưu ý lịch [noticeSignature], trong **một** giao dịch (rà soát chất lượng, P2-2).
   Future<Result<void>> markAlertsRead(DateTime at, Iterable<String> nutrientIds, {String? noticeSignature});
 
-  /// Lưu cách xếp tab Nhật ký: [byTime] true là theo giờ, false là theo bữa (đặc tả diary-sort).
+  /// Lưu cách xếp Nhật ký ngày: [byTime] true là theo giờ, false là theo bữa (đặc tả diary-sort).
   Future<Result<void>> setDiarySort({required bool byTime});
 
   /// Lưu đơn vị hiện vitamin D: [iu] true là IU, false là mcg (đặc tả ui-batch-3, mục C).

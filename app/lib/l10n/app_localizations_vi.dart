@@ -2286,9 +2286,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTabToday => 'Hôm nay';
 
   @override
-  String get homeTabDiary => 'Nhật ký';
-
-  @override
   String get homeTabSupplements => 'Bổ sung';
 
   @override
