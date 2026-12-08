@@ -3903,9 +3903,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get todaySugarSaltHeader => 'Đường và muối';
-
-  @override
   String get todaySodiumName => 'Muối (natri)';
 
   @override

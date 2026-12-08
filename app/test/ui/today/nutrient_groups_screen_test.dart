@@ -164,49 +164,60 @@ void main() {
     expect(find.text('Magie'), findsNothing, reason: 'nhóm không có chất khớp thì ẩn');
   });
 
-  testWidgets('thẻ Đường và muối chỉ hiện khi vượt, chỉ dòng đang vượt; natri ở Các chất khác, không tính là thiếu', (
-    tester,
-  ) async {
-    usePhoneViewport(tester, size: const Size(412, 3000));
-    final state = await _state();
-    await pumpApp(tester, state, testTodayScreen(state));
-    // Chủ dự án chọn 08/12/2026: không vượt thì không có thẻ.
-    expect(find.text('Đường và muối'), findsNothing);
+  testWidgets(
+    'cảnh báo đường, muối tách riêng, ở trên cùng, chỉ khi chất đó vượt; natri ở Các chất khác, không thiếu',
+    (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 3000));
+      final state = await _state();
+      await pumpApp(tester, state, testTodayScreen(state));
+      // Chủ dự án chọn 08/12/2026: không vượt thì không có thẻ.
+      expect(find.text('Muối (natri)'), findsNothing);
+      expect(find.text('Đường bổ sung'), findsNothing);
 
-    await _food(state, 'Phở', {'energyKcal': 450, 'sodium': 1000});
-    await tester.pumpAndSettle();
-    expect(find.text('Đường và muối'), findsNothing);
-    expect(find.textContaining('Dưới mức khuyến nghị 1.500'), findsNothing);
-    await _tapVisible(tester, find.textContaining('Các chất khác'));
-    expect(_semantics(r'Natri \(ước tính\), 1000/1500 mg'), findsOneWidget, reason: 'xem số ở Các chất khác');
-    await _tapVisible(tester, find.widgetWithText(FilterChip, 'Dưới mức khuyến nghị'));
-    expect(_semantics(r'Natri \(ước tính\), '), findsNothing, reason: 'natri dưới mức không tính là thiếu');
-    await _tapVisible(tester, find.widgetWithText(FilterChip, 'Tất cả'));
+      await _food(state, 'Phở', {'energyKcal': 450, 'sodium': 1000});
+      await tester.pumpAndSettle();
+      expect(find.text('Muối (natri)'), findsNothing);
+      expect(find.textContaining('Dưới mức khuyến nghị 1.500'), findsNothing);
+      await _tapVisible(tester, find.textContaining('Các chất khác'));
+      expect(_semantics(r'Natri \(ước tính\), 1000/1500 mg'), findsOneWidget, reason: 'xem số ở Các chất khác');
+      await _tapVisible(tester, find.widgetWithText(FilterChip, 'Dưới mức khuyến nghị'));
+      expect(_semantics(r'Natri \(ước tính\), '), findsNothing, reason: 'natri dưới mức không tính là thiếu');
+      await _tapVisible(tester, find.widgetWithText(FilterChip, 'Tất cả'));
 
-    await _food(state, 'Mì gói', {'energyKcal': 350, 'sodium': 1500});
-    await _food(state, 'Bánh theo nhãn', {'energyKcal': 200});
-    await tester.pumpAndSettle();
-    final card = find.ancestor(of: find.text('Đường và muối'), matching: find.byType(NoticeCard));
-    expect(tester.widget<NoticeCard>(card).tone, NoticeTone.warning);
-    expect(
-      tester.getTopLeft(find.text('Đường và muối')).dy,
-      lessThan(tester.getTopLeft(find.text('Năng lượng')).dy),
-      reason: 'thẻ ở đầu nhóm số liệu',
-    );
-    expect(find.text('2.500 / 2.300 mg'), findsOneWidget);
-    expect(find.text('Vượt giới hạn 200 mg'), findsOneWidget);
-    expect(find.text('Chưa tính natri của 1 món (nhãn không ghi).'), findsOneWidget);
-    expect(
-      find.descendant(of: card, matching: find.text('Đường bổ sung')),
-      findsNothing,
-      reason: 'đường chưa vượt',
-    );
-    // Cùng đường cảnh báo vượt giới hạn của engine: thẻ vượt giới hạn ở Hôm nay ghi natri.
-    final banner = find.ancestor(of: find.text('Vượt giới hạn an toàn'), matching: find.byType(NoticeCard)).first;
-    expect(find.descendant(of: banner, matching: find.text('Natri')), findsOneWidget);
-    await _tapVisible(tester, find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn'));
-    expect(_semantics(r'Natri \(ước tính\), 2500/1500 mg · 167%'), findsOneWidget);
-  });
+      // Natri vượt: thẻ vượt giới hạn đang ghi natri nên không thêm thẻ natri.
+      await _food(state, 'Mì gói', {'energyKcal': 350, 'sodium': 1500});
+      await _food(state, 'Bánh theo nhãn', {'energyKcal': 200});
+      await tester.pumpAndSettle();
+      final banner = find.ancestor(of: find.text('Vượt giới hạn an toàn'), matching: find.byType(NoticeCard)).first;
+      expect(find.descendant(of: banner, matching: find.text('Natri')), findsOneWidget);
+      expect(find.text('Muối (natri)'), findsNothing);
+
+      // Chất khác vượt sau (thẻ vượt giới hạn ghi kẽm): thẻ natri riêng hiện, ở trên cùng cùng các cảnh báo.
+      await state.recordDose('Kẽm', [_supp('zinc', 80)]);
+      // Đường: bữa trưa 18 g quá 10 g mỗi bữa.
+      await _food(state, 'Trà sữa', {'energyKcal': 300, 'addedSugar': 18});
+      await tester.pumpAndSettle();
+      final sodiumCard = find.ancestor(of: find.text('Muối (natri)'), matching: find.byType(NoticeCard));
+      expect(tester.widget<NoticeCard>(sodiumCard).tone, NoticeTone.warning);
+      expect(find.text('2.500 / 2.300 mg'), findsOneWidget);
+      expect(find.text('Vượt giới hạn 200 mg'), findsOneWidget);
+      expect(find.text('Chưa tính natri của 2 món (nhãn không ghi).'), findsOneWidget);
+      final sugarCard = find.ancestor(of: find.text('Đường bổ sung'), matching: find.byType(NoticeCard));
+      expect(tester.widget<NoticeCard>(sugarCard).tone, NoticeTone.warning);
+      expect(
+        find.descendant(of: sugarCard, matching: find.text('Muối (natri)')),
+        findsNothing,
+        reason: 'hai thẻ riêng',
+      );
+      double top(Finder f) => tester.getTopLeft(f).dy;
+      for (final card in [sugarCard, sodiumCard]) {
+        expect(top(card), lessThan(top(find.text('Nước uống'))), reason: 'cảnh báo ở trên cùng');
+      }
+      expect(top(banner), lessThan(top(sugarCard)));
+      await _tapVisible(tester, find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn'));
+      expect(_semantics(r'Natri \(ước tính\), 2500/1500 mg · 167%'), findsOneWidget);
+    },
+  );
 
   testWidgets('chữ 200% ở 360 dp: nhóm mở, chất khác mở, thẻ Đường và muối không tràn; vùng chạm đủ 48 dp', (
     tester,

@@ -5820,10 +5820,6 @@
       }
     }
   },
-  "todaySugarSaltHeader": "Đường và muối",
-  "@todaySugarSaltHeader": {
-    "description": "Hôm nay: tiêu đề thẻ đường bổ sung và muối (natri)."
-  },
   "todaySodiumName": "Muối (natri)",
   "@todaySodiumName": {
     "description": "Thẻ Đường và muối: tên dòng natri."

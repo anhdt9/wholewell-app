@@ -168,8 +168,8 @@ void main() {
       );
       await pumpWholeWellApp(tester, state, textScale: scale);
       await tester.pumpAndSettle();
-      // Biểu tượng cảnh báo của thẻ nằm giữa dòng tiêu đề (thẻ Đường và muối, đặc tả nutrient-groups).
-      final text = find.text('Đường và muối');
+      // Biểu tượng cảnh báo của thẻ nằm giữa dòng tiêu đề (thẻ cảnh báo đường bổ sung, đặc tả nutrient-groups).
+      final text = find.text('Đường bổ sung');
       await tester.scrollUntilVisible(text, 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
 

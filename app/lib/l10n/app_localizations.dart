@@ -6679,12 +6679,6 @@ abstract class AppLocalizations {
   /// **'{amount} mg · chưa có mức tham chiếu'**
   String todayEpaDhaValue(String amount);
 
-  /// Hôm nay: tiêu đề thẻ đường bổ sung và muối (natri).
-  ///
-  /// In vi, this message translates to:
-  /// **'Đường và muối'**
-  String get todaySugarSaltHeader;
-
   /// Thẻ Đường và muối: tên dòng natri.
   ///
   /// In vi, this message translates to:
