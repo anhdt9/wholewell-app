@@ -278,6 +278,8 @@ class AppBootstrap implements SessionLifecycle {
       );
     });
     await drive.checkState();
+    // Ảnh nhãn tạm còn sót khi app bị đóng giữa luồng thêm sản phẩm (rà soát Flutter 08/12/2026, mục 2).
+    unawaited(ocr.purgeTempImages());
   }
 
   /// Phần ghi nền từ thông báo đang chạy (app được mở đúng lúc đó) thì chờ xong rồi mới mở CSDL, để không có hai kết
@@ -344,6 +346,8 @@ class AppBootstrap implements SessionLifecycle {
   @override
   Future<void> clear() async {
     await notifications.syncSchedules(const []);
+    // Danh sách sắp hết (có thể có tên sản phẩm) nằm ngoài CSDL mã hóa: xóa cùng lúc (chính sách quyền riêng tư, mục 3).
+    await notifications.syncLowStock(enabled: false, entries: const [], lowProductIds: const []);
     await sessionRepository.startOver(onCleared: () {});
   }
 
