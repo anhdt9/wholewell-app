@@ -3,12 +3,15 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:app_core/app_core.dart';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
+import 'package:wholewell/data/repositories/backup_repository.dart';
 import 'package:wholewell/data/services/drive/google_drive.dart' show readBackupStream;
+import 'package:wholewell/data/services/drive_service.dart';
 import 'package:wholewell/domain/dose_lines.dart';
 import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
 import 'package:wholewell/domain/label_food_builder.dart';
@@ -256,6 +259,26 @@ void main() {
         maxBytes: 3,
       );
       expect(bytes, [1, 2, 3]);
+    });
+
+    test('khôi phục từ Drive khi tệp quá lớn: báo "sai mã hoặc tệp hỏng" như bộ giải mã, không lỗi lạ', () async {
+      final app = testApp(pack: pack);
+      addTearDown(app.dispose);
+      final drive = FakeDriveBackupFiles()..errorOnDownload = const BackupCorruptedException('too_large');
+      final driveService = DriveService(
+        auth: FakeGoogleAuth(),
+        backups: drive,
+        pending: InMemoryDrivePendingDeleteStore(),
+      );
+      addTearDown(driveService.dispose);
+      final repo = JournalBackupRepository(
+        db: app.journalDb,
+        files: FakeBackupFileService(),
+        drive: driveService,
+        lifecycle: app,
+      );
+      final r = await repo.restoreFromDrive('b1', 'secret-1234');
+      expect((r as Ok<RestoreResult>).value, RestoreResult.wrongSecretOrCorrupted);
     });
   });
 }
