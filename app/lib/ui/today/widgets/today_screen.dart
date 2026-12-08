@@ -213,6 +213,13 @@ class _TodayScreenState extends State<TodayScreen> {
             _WarningsBox(
               count: vm.warningUlFlags.length + (vm.sugarAlertUnseen ? 1 : 0),
               onClose: () => unawaited(_hideWarnings()),
+              // Câu khuyên ghi một lần cho cả khung (rà M3 08/12/2026): có chất có phần từ bổ sung thì khuyên xem lại
+              // liều, chỉ từ món ăn thì câu về món ăn.
+              footer: vm.warningUlFlags.isEmpty
+                  ? null
+                  : vm.warningUlFlags.any((f) => !ulFromFoodOnly(vm.ulSourceSplit(f)))
+                  ? l10n.todayUlFooter
+                  : l10n.todayUlFoodAdvice,
               children: [
                 for (final f in vm.warningUlFlags)
                   _UlBanner(
@@ -1430,44 +1437,60 @@ class _SugarOverCard extends StatelessWidget {
 
 /// Khung "Cảnh báo hôm nay": tiêu đề, số cảnh báo, ✕ đóng cả khung; bên trong là từng thẻ cảnh báo.
 class _WarningsBox extends StatelessWidget {
-  const _WarningsBox({required this.count, required this.onClose, required this.children});
+  const _WarningsBox({required this.count, required this.onClose, required this.children, this.footer});
 
   final int count;
   final VoidCallback onClose;
   final List<Widget> children;
 
+  /// Câu khuyên chung ở cuối khung; null: không có.
+  final String? footer;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    return Card.outlined(
+    final ww = context.wwColors;
+    final fg = ww.onWarningContainer;
+    // Một thẻ cảnh báo duy nhất (M3 không lồng card, rà soát 08/12/2026): các mục bên trong cùng nền nên phẳng, ngăn
+    // nhau bằng đường kẻ mảnh.
+    return Card.filled(
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.mediumRadius,
-        side: BorderSide(color: context.wwColors.warning),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, AppSpacing.xs, AppSpacing.xs, AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+      color: ww.warningContainer,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.xs, AppSpacing.xs, 0),
+            child: Row(
               children: [
                 Expanded(
-                  child: Semantics(header: true, child: Text(l10n.todayWarningsTitle(count), style: t.titleSmall)),
+                  child: Semantics(
+                    header: true,
+                    child: Text(l10n.todayWarningsTitle(count), style: t.titleSmall?.copyWith(color: fg)),
+                  ),
                 ),
-                IconButton(tooltip: l10n.todayAlertHideTooltip, icon: const Icon(Symbols.close), onPressed: onClose),
+                IconButton(
+                  tooltip: l10n.todayAlertHideTooltip,
+                  icon: const Icon(Symbols.close),
+                  color: fg,
+                  onPressed: onClose,
+                ),
               ],
             ),
-            for (final (i, c) in children.indexed) ...[
-              if (i > 0) const SizedBox(height: AppSpacing.sm),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-                child: c,
-              ),
-            ],
+          ),
+          for (final (i, c) in children.indexed) ...[
+            if (i > 0)
+              Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg, color: fg.withValues(alpha: 0.2)),
+            c,
           ],
-        ),
+          if (footer case final text?)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+              child: Text(text, style: t.bodySmall?.copyWith(color: fg)),
+            ),
+        ],
       ),
     );
   }
@@ -1548,7 +1571,6 @@ class _UlBanner extends StatelessWidget {
     return NoticeCard(
       tone: NoticeTone.warning,
       accentColor: red,
-      title: l10n.nutrientUlExceeded,
       actions: [
         TextButton.icon(
           onPressed: () => onOpenNutrient(f.nutrientId),
@@ -1558,7 +1580,6 @@ class _UlBanner extends StatelessWidget {
         ),
       ],
       children: [
-        const SizedBox(height: AppSpacing.xs),
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
@@ -1589,8 +1610,6 @@ class _UlBanner extends StatelessWidget {
         ],
         // Nguồn của lượng vượt; câu khuyên theo nguồn (đặc tả alerts-improve-1, mục A).
         if (source != null) ...[const SizedBox(height: AppSpacing.xs), Text(source, style: tabularNumberStyle(note))],
-        const SizedBox(height: AppSpacing.md),
-        Text(ulFromFoodOnly(split) ? l10n.todayUlFoodAdvice : l10n.todayUlFooter, style: note),
       ],
     );
   }

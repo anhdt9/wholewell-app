@@ -36,6 +36,10 @@ class NutrientUnits {
     return def == null ? '' : unit(def);
   }
 
+  /// Lượng kèm đơn vị, nối bằng khoảng trắng không ngắt để số và đơn vị không bị tách dòng ("200 mg", "35 mg NE").
+  String withUnit(ReferencePack pack, String nutrientId, double value) =>
+      '${text(nutrientId, value)}\u00a0${unitOf(pack, nutrientId).replaceAll(' ', '\u00a0')}';
+
   /// Đơn vị hiển thị đang dùng ở gần nhất trong cây; mặc định [standard].
   static NutrientUnits of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NutrientUnitsScope>()?.units ?? standard;

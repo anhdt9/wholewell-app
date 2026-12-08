@@ -312,7 +312,7 @@ void main() {
       await tester.tap(find.textContaining('Thành phần mỗi khẩu phần'));
       await tester.pumpAndSettle();
       expect(find.text('500 mg'), findsOneWidget);
-      expect(find.textContaining('Còn 30 viên'), findsOneWidget);
+      expect(find.textContaining('Còn 30\u00a0viên'), findsOneWidget);
 
       // Quay về Bổ sung -> bấm Thêm sản phẩm -> quét lại đúng mã vạch -> mở thẳng Chi tiết sản phẩm.
       await pageBack(tester);

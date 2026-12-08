@@ -124,8 +124,8 @@ void main() {
     await tester.dragUntilVisible(find.textContaining('Cơm trắng'), find.byType(ListView).first, const Offset(0, -200));
     expect(find.textContaining('Magie Citrat'), findsOneWidget);
     expect(find.textContaining('Cơm trắng'), findsOneWidget);
-    expect(find.textContaining('tính vào giới hạn'), findsWidgets);
-    expect(find.textContaining('không tính vào giới hạn'), findsWidgets);
+    expect(find.textContaining('tính giới hạn'), findsWidgets);
+    expect(find.textContaining('không tính giới hạn'), findsWidgets);
 
     // Chuyển sang 7 ngày.
     await tester.dragUntilVisible(find.text('7 ngày'), find.byType(ListView).first, const Offset(0, 200));
@@ -209,7 +209,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Gan gà'), findsOneWidget);
-    expect(find.textContaining('tính vào giới hạn'), findsWidgets);
-    expect(find.textContaining('không tính vào giới hạn'), findsNothing);
+    expect(find.textContaining('tính giới hạn'), findsWidgets);
+    expect(find.textContaining('không tính giới hạn'), findsNothing);
   });
 }

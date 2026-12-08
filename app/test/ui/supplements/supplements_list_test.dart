@@ -151,7 +151,7 @@ void main() {
     expect(find.text('Chưa có lịch uống. Mở một sản phẩm để đặt lịch.'), findsOneWidget);
     expect(find.text('Kẽm 15'), findsOneWidget);
     expect(find.text('Kho đã hết'), findsWidgets);
-    expect(find.text('Còn 30 viên'), findsWidgets);
+    expect(find.text('Còn 30\u00a0viên'), findsWidgets);
     expect(find.text('Sắp hết'), findsOneWidget);
     expect(find.text('HSD 05/2027'), findsOneWidget);
 
@@ -366,50 +366,61 @@ void main() {
     });
   });
 
-  testWidgets('thẻ sản phẩm: nhãn Sắp hết và HSD cùng dòng với dòng "Đủ đến hết" khi đủ chỗ, không đủ thì xuống dòng', (
-    tester,
-  ) async {
-    Future<(Rect, Rect)> rects(double width) async {
-      tester.view.physicalSize = Size(width, 1400);
-      tester.view.devicePixelRatio = 1;
-      final repo = FakeSupplementRepository((
-        products: [
-          const ProductSummary(
-            product: Product(4, 'Kẽm 15', CountUnit.tablet, 1),
-            validRemaining: 4,
-            expiredRemaining: 0,
-            nearestExpiryMonth: '2028-03',
-            estimatedDaysLeft: null,
-            isLowStock: true,
-            forecast: StockForecast(StockForecastKind.until, lastDay: '2026-12-10', daysAhead: 4),
-          ),
-        ],
-        ingredients: const {},
-      ));
-      final vm = SupplementsViewModel(
-        supplements: repo,
-        schedules: FakeScheduleRepository(),
-        settings: FakeSettingsRepository(SettingsData.empty),
-        journalDay: FakeJournalDayRepository(),
-        pack: testPack,
-      );
-      addTearDown(vm.dispose);
-      await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm)));
-      return (tester.getRect(find.textContaining('Đủ')), tester.getRect(find.text('Sắp hết')));
-    }
+  testWidgets(
+    'thẻ sản phẩm: tên một dòng; dưới là "Còn … · Đủ đến hết …", rồi thanh kho, rồi nhãn (rà M3 08/12/2026)',
+    (tester) async {
+      Future<void> pumpAt(double width) async {
+        tester.view.physicalSize = Size(width, 1400);
+        tester.view.devicePixelRatio = 1;
+        final repo = FakeSupplementRepository((
+          products: [
+            const ProductSummary(
+              product: Product(4, 'Kẽm 15', CountUnit.tablet, 1),
+              validRemaining: 4,
+              expiredRemaining: 0,
+              nearestExpiryMonth: '2028-03',
+              estimatedDaysLeft: null,
+              isLowStock: true,
+              forecast: StockForecast(StockForecastKind.until, lastDay: '2026-12-10', daysAhead: 4),
+            ),
+          ],
+          ingredients: const {},
+        ));
+        final vm = SupplementsViewModel(
+          supplements: repo,
+          schedules: FakeScheduleRepository(),
+          settings: FakeSettingsRepository(SettingsData.empty),
+          journalDay: FakeJournalDayRepository(),
+          pack: testPack,
+        );
+        addTearDown(vm.dispose);
+        await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm)));
+      }
 
-    addTearDown(tester.view.reset);
-    // Phông thử rộng gấp rưỡi chữ thật: dùng khung rộng để đủ chỗ cho dòng dự báo và hai nhãn.
-    final (forecast, tag) = await rects(900);
-    expect(tag.top, lessThan(forecast.bottom), reason: 'đủ chỗ: nhãn nằm cùng dòng với dòng dự báo');
-    expect(tag.left, greaterThan(forecast.right));
-    expect(find.text('HSD 03/2028'), findsOneWidget);
+      addTearDown(tester.view.reset);
+      // Phông thử rộng gấp rưỡi chữ thật: dùng khung rộng để "Còn … · Đủ đến hết …" vừa một dòng.
+      await pumpAt(900);
+      Rect r(Finder f) => tester.getRect(f);
+      final name = r(find.text('Kẽm 15'));
+      final stock = r(find.text('Còn 4\u00a0viên'));
+      final forecast = r(find.textContaining('Đủ'));
+      final bar = r(find.byType(LinearProgressIndicator));
+      final tag = r(find.text('Sắp hết'));
+      expect(stock.top, greaterThanOrEqualTo(name.bottom), reason: 'tên một dòng riêng');
+      expect(forecast.top, lessThan(stock.bottom), reason: 'số còn và dự báo cùng dòng');
+      expect(forecast.left, greaterThan(stock.right));
+      expect(bar.top, greaterThanOrEqualTo(stock.bottom), reason: 'thanh kho dưới dòng số còn');
+      expect(tag.top, greaterThanOrEqualTo(bar.bottom), reason: 'nhãn dưới thanh kho');
+      expect(find.text('HSD 03/2028'), findsOneWidget);
 
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final (forecast2, tag2) = await rects(360);
-    expect(tag2.top, greaterThanOrEqualTo(forecast2.bottom), reason: 'chữ 200%: không đủ chỗ thì nhãn xuống dòng dưới');
-  });
+      // Chữ 200%, 360 dp: dự báo xuống dòng cả cụm, không tràn.
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpAt(360);
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('Đủ'), findsOneWidget);
+    },
+  );
 
   test(
     'Tìm DSLD: dưới 2 ký tự thì xóa kết quả; chỉ giữ kết quả câu tìm mới nhất; thư viện chưa mở thì không tìm',

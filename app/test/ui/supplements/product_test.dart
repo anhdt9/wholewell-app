@@ -216,7 +216,7 @@ void main() {
     usePhoneViewport(tester, size: const Size(400, 1600));
     await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
     expect(find.text('Kẽm 15'), findsOneWidget);
-    expect(find.text('Còn 12 viên'), findsOneWidget);
+    expect(find.text('Còn 12\u00a0viên'), findsOneWidget);
     expect(find.text('Thành phần mỗi khẩu phần (1)'), findsOneWidget);
     expect(find.text('Mỗi ngày 1 viên lúc 08:00'), findsOneWidget);
     expect(find.text('Thêm lịch'), findsOneWidget);
@@ -311,7 +311,7 @@ void main() {
     addTearDown(vm.dispose);
     await pumpScreen(tester, ProductBoxesScreen(viewModel: vm));
 
-    await tester.tap(find.text('Còn 12 viên'));
+    await tester.tap(find.text('Còn 12\u00a0viên'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xóa'));
     await tester.pumpAndSettle();

@@ -1966,7 +1966,7 @@ abstract class AppLocalizations {
   /// Bảng cảnh báo lịch: lượng theo lịch.
   ///
   /// In vi, this message translates to:
-  /// **'{name} theo lịch: {amount} {unit}/ngày'**
+  /// **'{name} theo lịch: {amount} {unit}/ngày'**
   String scheduleUlAmount(String name, String amount, String unit);
 
   /// Bảng cảnh báo lịch: giới hạn.
@@ -2362,7 +2362,7 @@ abstract class AppLocalizations {
   /// Kho, hộp: số còn lại.
   ///
   /// In vi, this message translates to:
-  /// **'Còn {amount} {unit}'**
+  /// **'Còn {amount} {unit}'**
   String stockRemaining(String amount, String unit);
 
   /// Chi tiết sản phẩm: kho hết.
@@ -2380,7 +2380,7 @@ abstract class AppLocalizations {
   /// Chi tiết sản phẩm: số đã hết hạn.
   ///
   /// In vi, this message translates to:
-  /// **'Đã hết hạn: {amount} {unit}'**
+  /// **'Đã hết hạn: {amount} {unit}'**
   String stockExpired(String amount, String unit);
 
   /// Chi tiết sản phẩm: số hộp.
@@ -3898,13 +3898,13 @@ abstract class AppLocalizations {
   /// Chi tiết chất: mục tính vào giới hạn.
   ///
   /// In vi, this message translates to:
-  /// **'tính vào giới hạn'**
+  /// **'tính giới hạn'**
   String get nutrientCountsUl;
 
   /// Chi tiết chất: mục không tính vào giới hạn.
   ///
   /// In vi, this message translates to:
-  /// **'không tính vào giới hạn'**
+  /// **'không tính giới hạn'**
   String get nutrientNotCountsUl;
 
   /// Chi tiết chất: lần uống không có tên.
@@ -4282,7 +4282,7 @@ abstract class AppLocalizations {
   /// Thẻ Nước uống: mức tham chiếu tổng nước theo giới và tuổi; chỉ tham khảo, không so (đặc tả water-reference).
   ///
   /// In vi, this message translates to:
-  /// **'Tham chiếu {liters} L/ngày, tính cả thức ăn'**
+  /// **'Tham chiếu {liters} L/ngày (cả thức ăn)'**
   String todayWaterReference(String liters);
 
   /// Bảng chuông: tiêu đề (đặc tả today-alerts-bell).
@@ -4792,7 +4792,7 @@ abstract class AppLocalizations {
   /// Bảng cảnh báo sau khi ghi: số liệu.
   ///
   /// In vi, this message translates to:
-  /// **'Đã ghi: {amount} {unit} · Giới hạn: {ul} · Vượt: {excess} ({percent}%)'**
+  /// **'Đã ghi: {amount} {unit} · Giới hạn: {ul} · Vượt: {excess} ({percent}%)'**
   String feedbackUlAmounts(String amount, String unit, String ul, String excess, int percent);
 
   /// Bảng cảnh báo sau khi ghi: kho đã hết.
@@ -5194,31 +5194,31 @@ abstract class AppLocalizations {
   /// Thẻ vượt giới hạn: lượng đã nạp (đỏ, lớn).
   ///
   /// In vi, this message translates to:
-  /// **'{amount} {unit}'**
+  /// **'{amount} {unit}'**
   String todayUlAmount(String amount, String unit);
 
   /// Thẻ vượt giới hạn: phần giới hạn của dòng phụ (xám).
   ///
   /// In vi, this message translates to:
-  /// **'Giới hạn {ul} {unit} · '**
+  /// **'Giới hạn {ul} {unit} · '**
   String todayUlLimitPart(String ul, String unit);
 
   /// Bảng cảnh báo: phần vượt giới hạn của một chất, dòng riêng (đỏ).
   ///
   /// In vi, this message translates to:
-  /// **'Vượt {excess} {unit} ({pct}%)'**
+  /// **'Vượt {excess} {unit} ({pct}%)'**
   String todayUlSheetExcess(String excess, String unit, int pct);
 
   /// Bảng cảnh báo: giới hạn an toàn của chất, dòng riêng.
   ///
   /// In vi, this message translates to:
-  /// **'Giới hạn {ul} {unit}'**
+  /// **'Giới hạn {ul} {unit}'**
   String todayUlSheetLimit(String ul, String unit);
 
   /// Thẻ vượt giới hạn: phần vượt của dòng phụ (đỏ).
   ///
   /// In vi, this message translates to:
-  /// **'vượt {excess} {unit} ({pct}%)'**
+  /// **'vượt {excess} {unit} ({pct}%)'**
   String todayUlExcessPart(String excess, String unit, int pct);
 
   /// Thẻ vượt giới hạn: nút mở Chi tiết chất.
@@ -5248,13 +5248,13 @@ abstract class AppLocalizations {
   /// Cảnh báo vượt giới hạn: lượng từ bổ sung và từ món ăn (đặc tả alerts-improve-1, mục A).
   ///
   /// In vi, this message translates to:
-  /// **'Từ bổ sung {supplement} {unit} · từ món ăn {other} {unit}'**
+  /// **'Từ bổ sung {supplement} {unit} · từ món ăn {other} {unit}'**
   String todayUlSplit(String supplement, String other, String unit);
 
   /// Cảnh báo vượt giới hạn: chất chỉ tính dạng tổng hợp, lượng từ bổ sung và từ thực phẩm tăng cường.
   ///
   /// In vi, this message translates to:
-  /// **'Từ bổ sung {supplement} {unit} · từ thực phẩm tăng cường {other} {unit}'**
+  /// **'Từ bổ sung {supplement} {unit} · từ thực phẩm tăng cường {other} {unit}'**
   String todayUlSplitFortified(String supplement, String other, String unit);
 
   /// Cảnh báo vượt giới hạn: cả lượng đến từ món ăn.
@@ -5686,13 +5686,13 @@ abstract class AppLocalizations {
   /// Chi tiết: ngày đầu tiên không đủ trọn lịch còn lẻ.
   ///
   /// In vi, this message translates to:
-  /// **'Ngày {date} còn {amount} {unit}'**
+  /// **'Ngày {date} còn {amount} {unit}'**
   String forecastLeftOn(String date, String amount, String unit);
 
   /// Chi tiết: ngày mai không đủ trọn lịch còn lẻ.
   ///
   /// In vi, this message translates to:
-  /// **'Ngày mai còn {amount} {unit}'**
+  /// **'Ngày mai còn {amount} {unit}'**
   String forecastLeftTomorrow(String amount, String unit);
 
   /// Kho: không đủ cho lần còn lại hôm nay.
@@ -5734,7 +5734,7 @@ abstract class AppLocalizations {
   /// Chi tiết: phần quá hạn trước khi dùng tới.
   ///
   /// In vi, this message translates to:
-  /// **'{amount} {unit} sẽ quá hạn trước khi dùng tới'**
+  /// **'{amount} {unit} sẽ quá hạn trước khi dùng tới'**
   String forecastExpiring(String amount, String unit);
 
   /// Lựa chọn theo lịch khi lịch thuộc ngày trước của một ngày đã qua.

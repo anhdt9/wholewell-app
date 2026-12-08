@@ -92,8 +92,8 @@ class _UlWarningList extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 l10n.scheduleUlLimit(
-                  '${units.text(f.nutrientId, f.ul)} ${units.unitOf(pack, f.nutrientId)}',
-                  '${units.text(f.nutrientId, f.excess)} ${units.unitOf(pack, f.nutrientId)}',
+                  units.withUnit(pack, f.nutrientId, f.ul),
+                  units.withUnit(pack, f.nutrientId, f.excess),
                   f.percentOver.round(),
                 ),
                 style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),

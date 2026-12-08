@@ -1036,7 +1036,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String scheduleUlAmount(String name, String amount, String unit) {
-    return '$name theo lịch: $amount $unit/ngày';
+    return '$name theo lịch: $amount $unit/ngày';
   }
 
   @override
@@ -1268,7 +1268,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String stockRemaining(String amount, String unit) {
-    return 'Còn $amount $unit';
+    return 'Còn $amount $unit';
   }
 
   @override
@@ -1281,7 +1281,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String stockExpired(String amount, String unit) {
-    return 'Đã hết hạn: $amount $unit';
+    return 'Đã hết hạn: $amount $unit';
   }
 
   @override
@@ -2154,10 +2154,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get nutrientCountsUl => 'tính vào giới hạn';
+  String get nutrientCountsUl => 'tính giới hạn';
 
   @override
-  String get nutrientNotCountsUl => 'không tính vào giới hạn';
+  String get nutrientNotCountsUl => 'không tính giới hạn';
 
   @override
   String get nutrientDoseDefaultName => 'Bổ sung';
@@ -2402,7 +2402,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todayWaterReference(String liters) {
-    return 'Tham chiếu $liters L/ngày, tính cả thức ăn';
+    return 'Tham chiếu $liters L/ngày (cả thức ăn)';
   }
 
   @override
@@ -2725,7 +2725,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String feedbackUlAmounts(String amount, String unit, String ul, String excess, int percent) {
-    return 'Đã ghi: $amount $unit · Giới hạn: $ul · Vượt: $excess ($percent%)';
+    return 'Đã ghi: $amount $unit · Giới hạn: $ul · Vượt: $excess ($percent%)';
   }
 
   @override
@@ -2958,27 +2958,27 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todayUlAmount(String amount, String unit) {
-    return '$amount $unit';
+    return '$amount $unit';
   }
 
   @override
   String todayUlLimitPart(String ul, String unit) {
-    return 'Giới hạn $ul $unit · ';
+    return 'Giới hạn $ul $unit · ';
   }
 
   @override
   String todayUlSheetExcess(String excess, String unit, int pct) {
-    return 'Vượt $excess $unit ($pct%)';
+    return 'Vượt $excess $unit ($pct%)';
   }
 
   @override
   String todayUlSheetLimit(String ul, String unit) {
-    return 'Giới hạn $ul $unit';
+    return 'Giới hạn $ul $unit';
   }
 
   @override
   String todayUlExcessPart(String excess, String unit, int pct) {
-    return 'vượt $excess $unit ($pct%)';
+    return 'vượt $excess $unit ($pct%)';
   }
 
   @override
@@ -2997,12 +2997,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todayUlSplit(String supplement, String other, String unit) {
-    return 'Từ bổ sung $supplement $unit · từ món ăn $other $unit';
+    return 'Từ bổ sung $supplement $unit · từ món ăn $other $unit';
   }
 
   @override
   String todayUlSplitFortified(String supplement, String other, String unit) {
-    return 'Từ bổ sung $supplement $unit · từ thực phẩm tăng cường $other $unit';
+    return 'Từ bổ sung $supplement $unit · từ thực phẩm tăng cường $other $unit';
   }
 
   @override
@@ -3289,12 +3289,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String forecastLeftOn(String date, String amount, String unit) {
-    return 'Ngày $date còn $amount $unit';
+    return 'Ngày $date còn $amount $unit';
   }
 
   @override
   String forecastLeftTomorrow(String amount, String unit) {
-    return 'Ngày mai còn $amount $unit';
+    return 'Ngày mai còn $amount $unit';
   }
 
   @override
@@ -3317,7 +3317,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String forecastExpiring(String amount, String unit) {
-    return '$amount $unit sẽ quá hạn trước khi dùng tới';
+    return '$amount $unit sẽ quá hạn trước khi dùng tới';
   }
 
   @override

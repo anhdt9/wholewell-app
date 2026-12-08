@@ -137,13 +137,13 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      expect(find.text('Từ bổ sung 600 mg · từ món ăn 4196 mg'), findsOneWidget);
+      expect(find.text('Từ bổ sung 600\u00a0mg · từ món ăn 4196\u00a0mg'), findsOneWidget);
       expect(find.text(_supplementAdvice), findsOneWidget);
       expect(find.text(_foodAdvice), findsNothing);
 
       await tester.tap(_bell);
       await tester.pumpAndSettle();
-      expect(_inSheet(find.text('Từ bổ sung 600 mg · từ món ăn 4196 mg')), findsOneWidget);
+      expect(_inSheet(find.text('Từ bổ sung 600\u00a0mg · từ món ăn 4196\u00a0mg')), findsOneWidget);
       expect(_inSheet(find.text(_supplementAdvice)), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

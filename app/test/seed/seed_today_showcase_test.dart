@@ -134,6 +134,7 @@ void main() {
         DoseInput(
           at: at,
           productId: pid,
+          name: name,
           kind: scheduleId == null ? DoseKind.extra : DoseKind.scheduled,
           servings: 1,
           packVersion: pack.version,

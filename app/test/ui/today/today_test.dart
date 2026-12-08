@@ -459,8 +459,8 @@ void main() {
     final vm = testTodayViewModel(app);
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
 
-    expect(find.text('60 mg'), findsOneWidget, reason: 'thẻ vượt giới hạn: lượng sắt');
-    expect(find.textContaining('Giới hạn 45 mg'), findsOneWidget);
+    expect(find.text('60\u00a0mg'), findsOneWidget, reason: 'thẻ vượt giới hạn: lượng sắt');
+    expect(find.textContaining('Giới hạn 45\u00a0mg'), findsOneWidget);
     expect(
       find.text('kcal đã nạp'),
       findsOneWidget,
@@ -544,19 +544,28 @@ void main() {
     final vm = testTodayViewModel(app);
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
 
-    final banner = find.ancestor(of: find.text('Vượt giới hạn an toàn'), matching: find.byType(NoticeCard)).first;
+    // Mục đầu khung "Cảnh báo hôm nay": bắt đầu bằng tên chất, không lặp tiêu đề và câu khuyên (rà M3 08/12/2026).
+    final banner = find.ancestor(of: find.text('Xem chi tiết').first, matching: find.byType(NoticeCard)).first;
     Finder inBanner(Finder f) => find.descendant(of: banner, matching: f);
+    final box = find.ancestor(of: find.textContaining('Cảnh báo hôm nay ('), matching: find.byType(Card)).first;
     expect(inBanner(find.text('Kẽm')), findsOneWidget);
-    expect(inBanner(find.text('80 mg')), findsOneWidget);
-    expect(inBanner(find.textContaining('Giới hạn 40 mg')), findsOneWidget);
+    expect(inBanner(find.text('80\u00a0mg')), findsOneWidget);
+    expect(inBanner(find.textContaining('Giới hạn 40\u00a0mg')), findsOneWidget);
     expect(inBanner(find.text('Sắt')), findsNothing);
     expect(inBanner(find.textContaining('tính mọi nguồn')), findsNothing);
     final context = tester.element(banner);
     final ww = context.wwColors;
     expect(tester.widget<NoticeCard>(banner).tone, NoticeTone.warning, reason: 'nền hổ phách');
-    expect(tester.widget<Text>(inBanner(find.text('80 mg'))).style?.color, ww.scheme.error, reason: 'lượng màu đỏ');
-    final footer = tester.widget<Text>(inBanner(find.textContaining('Xem lại liều bổ sung')));
-    expect(footer.style?.color, ww.onWarningContainer, reason: 'lời khuyên màu chữ trên nền cảnh báo');
+    expect(
+      tester.widget<Text>(inBanner(find.text('80\u00a0mg'))).style?.color,
+      ww.scheme.error,
+      reason: 'lượng màu đỏ',
+    );
+    expect(inBanner(find.text('Vượt giới hạn an toàn')), findsNothing, reason: 'không lặp tiêu đề');
+    expect(inBanner(find.textContaining('Xem lại liều bổ sung')), findsNothing, reason: 'câu khuyên ghi ở cuối khung');
+    final footer = find.descendant(of: box, matching: find.textContaining('Xem lại liều bổ sung'));
+    expect(footer, findsOneWidget, reason: 'một câu khuyên cho cả khung');
+    expect(tester.widget<Text>(footer).style?.color, ww.onWarningContainer, reason: 'màu chữ trên nền cảnh báo');
     expect(inBanner(find.text('Xem chi tiết')), findsOneWidget);
 
     // Lọc "Vượt giới hạn an toàn" (mục 8): chỉ còn sắt, kẽm.
@@ -586,7 +595,7 @@ void main() {
     await dose('Magie', 3, 'magnesium', 500);
     await tester.pumpAndSettle();
     expect(inBanner(find.text('Magie')), findsOneWidget);
-    expect(inBanner(find.text('500 mg')), findsOneWidget);
+    expect(inBanner(find.text('500\u00a0mg')), findsOneWidget);
     expect(inBanner(find.text('Chỉ tính từ thuốc, thực phẩm bổ sung')), findsOneWidget);
   });
 }

@@ -98,8 +98,8 @@ void main() {
     final zinc = tester.getTopLeft(find.descendant(of: sheet, matching: find.text('Kẽm'))).dy;
     final iron = tester.getTopLeft(find.descendant(of: sheet, matching: find.text('Sắt'))).dy;
     expect(zinc, lessThan(iron), reason: '% vượt giảm dần');
-    expect(find.descendant(of: sheet, matching: find.text('80 mg')), findsOneWidget);
-    expect(find.descendant(of: sheet, matching: find.textContaining('Giới hạn 40 mg')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('80\u00a0mg')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.textContaining('Giới hạn 40\u00a0mg')), findsOneWidget);
     expect(find.descendant(of: sheet, matching: find.text('Lưu ý lịch hôm nay (1)')), findsOneWidget);
     expect(find.descendant(of: sheet, matching: find.text(_caNotice)), findsOneWidget);
     expect(find.descendant(of: sheet, matching: find.text('Canxi Carbonat 600 lúc 07:00')), findsOneWidget);
@@ -220,13 +220,13 @@ void main() {
       }
       final advice = find.descendant(of: sheet, matching: find.textContaining('Lượng này đến từ món ăn'));
       expect(tester.getTopLeft(advice).dx, tester.getTopLeft(inSheet('Canxi')).dx);
-      expect(inSheet('Vượt 400 mg (16%)'), findsOneWidget);
-      expect(inSheet('Giới hạn 2500 mg'), findsOneWidget);
+      expect(inSheet('Vượt 400\u00a0mg (16%)'), findsOneWidget);
+      expect(inSheet('Giới hạn 2500\u00a0mg'), findsOneWidget);
 
       // Chữ 100%: tên và lượng cùng hàng. Tiêu đề bảng không bị nút "Đánh dấu đã đọc" ép thành hai dòng.
       if (textScale <= 1) {
         expect(
-          tester.getCenter(inSheet('2900 mg')).dy,
+          tester.getCenter(inSheet('2900\u00a0mg')).dy,
           moreOrLessEquals(tester.getCenter(inSheet('Canxi')).dy, epsilon: 1),
         );
         expect(tester.getSize(inSheet('Cảnh báo hôm nay')).height, lessThan(36));

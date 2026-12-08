@@ -189,7 +189,7 @@ void main() {
       await _food(state, 'Bánh theo nhãn', {'energyKcal': 200});
       await tester.pumpAndSettle();
       expect(find.text('Cảnh báo hôm nay (1)'), findsOneWidget);
-      final banner = find.ancestor(of: find.text('Vượt giới hạn an toàn'), matching: find.byType(NoticeCard)).first;
+      final banner = find.ancestor(of: find.text('Xem chi tiết'), matching: find.byType(NoticeCard)).first;
       expect(find.descendant(of: banner, matching: find.text('Natri')), findsOneWidget);
 
       // Kẽm vượt sau, đường quá 10 g một bữa: thêm vào khung, chất vừa vượt trước; khung ở trên cùng.

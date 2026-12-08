@@ -62,6 +62,33 @@ Vitamin và khoáng chất
 - **Chất khác:** dòng gập mở "Các chất khác ({n})" cùng kiểu "Thành phần mỗi khẩu phần ({n})" ở Chi tiết sản phẩm (không viền, mũi tên ở đuôi, chạm cả dòng để mở hay đóng; chủ dự án yêu cầu 07/12/2026, thay nút "Hiện thêm {n} chất" và "Thu gọn"). Mở thì là danh sách phẳng như hiện nay.
 - Mặc định tất cả nhóm đóng. Khi bật bộ lọc (Thiếu, Vượt…) thì nhóm nhiều chất có chất khớp tự mở, chỉ hiện các chất khớp; nhóm một chất giữ đóng; chất khác khớp lọc hiện luôn, không có dòng gập.
 
+### Khung "Cảnh báo hôm nay" (thay thẻ Đường và muối)
+
+Chủ dự án chọn 08/12/2026; gọn lại sau rà M3 cùng ngày. Luôn ở trên cùng tab Hôm nay, chỉ khi xem hôm nay và còn mục chưa đọc.
+
+```
+┌──────────────────────────────────┐  nền hổ phách nhạt (thẻ phẳng)
+│ Cảnh báo hôm nay (3)          ✕  │
+│ ⚠ Kẽm                      30 mg │  tên chất, lượng đỏ
+│   Giới hạn 40 mg · vượt 10 mg (25%)│
+│   Từ bổ sung 30 mg · từ món ăn 0 mg│
+│                      Xem chi tiết │
+│ ──────────────────────────────── │
+│ ⚠ Natri                 2.900 mg │
+│   …                               │
+│ ──────────────────────────────── │
+│ ⚠ Đường bổ sung                   │
+│   Bữa phụ 32 g (quá 10 g)         │
+│ ──────────────────────────────── │
+│ Xem lại liều bổ sung…             │  câu khuyên một lần cho cả khung
+└──────────────────────────────────┘
+```
+
+- Mỗi mục bắt đầu bằng tên chất và lượng đỏ, **không** lặp tiêu đề "Vượt giới hạn an toàn" và không lặp câu khuyên ở từng mục.
+- Câu khuyên ghi một lần ở cuối khung: có chất có phần từ bổ sung thì "Xem lại liều bổ sung…", chỉ từ món ăn thì câu về món ăn. Chỉ có mục đường thì không có câu cuối.
+- Số và đơn vị nối bằng khoảng trắng không ngắt, không tách dòng giữa "200" và "mg".
+- ✕ đóng cả khung, xem lại ở chuông; có cảnh báo mới thì khung hiện lại.
+
 ### Thẻ Đường và muối
 
 **Từ 08/12/2026 (chủ dự án chọn):** thẻ chỉ hiện khi có gì vượt, là thẻ cảnh báo, chỉ có dòng đang vượt; không còn dòng "Dưới mức khuyến nghị", "Chưa có số liệu". Natri xem ở "Các chất khác". Wireframe dưới là bản cũ.
