@@ -120,8 +120,7 @@ void main() {
       addTearDown(state.dispose);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byType(MacroShareBar));
-      await tester.pumpAndSettle();
+      await scrollToTodayEnergy(tester);
 
       expect(find.text('Khuyến nghị'), findsOneWidget);
       expect(find.text('10–35%'), findsOneWidget);

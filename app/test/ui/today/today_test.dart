@@ -250,13 +250,16 @@ void main() {
       await withClock(Clock.fixed(_now), () async {
         final f = _Fakes();
         await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
-        final quick = find.widgetWithText(FilledButton, '50 ml');
+        final quick = find.widgetWithText(FilledButton, '50 ml', skipOffstage: false);
         await tester.ensureVisible(quick);
         await tester.tap(quick);
         await tester.pumpAndSettle();
         expect(find.text('Đã thêm 50 ml · tổng 50 ml'), findsOneWidget);
-        expect(find.text('50 ml'), findsNWidgets(2), reason: 'tổng trên thẻ và nhãn nút');
+        // Thẻ gợi ý "chưa ghi gì" (ở phần trên) mất khi đã có nước: danh sách đẩy lên, thẻ Nước có thể ra khỏi khung.
+        expect(find.text('50 ml', skipOffstage: false), findsNWidgets(2), reason: 'tổng trên thẻ và nhãn nút');
 
+        await tester.ensureVisible(quick);
+        await tester.pumpAndSettle();
         await tester.tap(quick);
         await tester.pumpAndSettle();
         expect(find.text('Đã thêm 50 ml · tổng 100 ml'), findsOneWidget);

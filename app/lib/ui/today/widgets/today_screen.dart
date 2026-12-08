@@ -204,6 +204,7 @@ class _TodayScreenState extends State<TodayScreen> {
       // Danh sách vi chất trải hết bề ngang; thẻ có lề 16. Đáy chừa cho nút nổi.
       padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.fabClearance),
       children: [
+        // Ba phần (chủ dự án chọn 08/12/2026). TOP: cảnh báo, nhắc, lần uống kế tiếp, gợi ý khi chưa ghi gì.
         // Khung "Cảnh báo hôm nay" luôn trên cùng (chủ dự án chọn 08/12/2026): mọi cảnh báo chưa đọc (mỗi chất vượt giới
         // hạn an toàn, chất vừa vượt gần nhất trước; đường bổ sung quá mức mỗi bữa). ✕ đóng cả khung, xem lại ở chuông;
         // có cảnh báo mới thì khung hiện lại với mục đó. Chỉ khi xem hôm nay (ui-fixes-batch-1, mục 7).
@@ -275,6 +276,15 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
         // Thẻ tự thêm lề: khi ẩn (chưa tới giờ) thì không chừa chỗ.
         if (isToday && vm.todaySchedules.isNotEmpty) _NextDoseCard(viewModel: vm),
+        if (isToday && !hasFood && !vm.hasWater && !vm.hasWorkouts)
+          gutter(
+            _EmptyTodayHintCard(
+              onLogFood: () => context.pushOnce<void>(AppRoutes.addFood),
+              onAddSupplement: () =>
+                  context.pushOnce<void>(vm.hasProducts ? AppRoutes.logSupplement : AppRoutes.addProduct),
+            ),
+          ),
+        // CONTENT: nước uống, vitamin và khoáng chất, năng lượng.
         gutter(
           ListenableBuilder(
             listenable: vm.waterChanges,
@@ -289,27 +299,6 @@ class _TodayScreenState extends State<TodayScreen> {
               onQuickAdd: isToday ? () => unawaited(_quickAddWater(waterQuickMl)) : null,
               onOtherAmount: isToday ? () => unawaited(_addOtherWater()) : null,
             ),
-          ),
-        ),
-        if (isToday && !hasFood && !vm.hasWater && !vm.hasWorkouts)
-          gutter(
-            _EmptyTodayHintCard(
-              onLogFood: () => context.pushOnce<void>(AppRoutes.addFood),
-              onAddSupplement: () =>
-                  context.pushOnce<void>(vm.hasProducts ? AppRoutes.logSupplement : AppRoutes.addProduct),
-            ),
-          ),
-        gutter(
-          _EnergyAndMacroCard(
-            report: r,
-            labels: cl,
-            hideCalories: vm.hideCalories,
-            hasFood: hasFood,
-            isToday: isToday,
-            // Chất xơ ngay dưới carb trong thẻ (chủ dự án chọn 07/12/2026; trước đây là dòng riêng dưới vitamin và
-            // khoáng chất, đặc tả fiber).
-            fiber: r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull,
-            onOpenFiber: () => context.pushOnce<void>(AppRoutes.nutrient('fiber')),
           ),
         ),
         SectionHeader(l10n.todayNutrientsHeader),
@@ -360,6 +349,20 @@ class _TodayScreenState extends State<TodayScreen> {
           },
         ),
         const SizedBox(height: AppSpacing.md),
+        gutter(
+          _EnergyAndMacroCard(
+            report: r,
+            labels: cl,
+            hideCalories: vm.hideCalories,
+            hasFood: hasFood,
+            isToday: isToday,
+            // Chất xơ ngay dưới carb trong thẻ (chủ dự án chọn 07/12/2026; trước đây là dòng riêng dưới vitamin và
+            // khoáng chất, đặc tả fiber).
+            fiber: r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull,
+            onOpenFiber: () => context.pushOnce<void>(AppRoutes.nutrient('fiber')),
+          ),
+        ),
+        // BOTTOM: "Bạn có biết", nhắc sao lưu, lưu ý cuối trang.
         if (tipRule != null)
           gutter(
             TipCard(

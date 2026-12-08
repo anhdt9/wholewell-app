@@ -103,6 +103,7 @@ void main() {
 
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
+    await scrollToTodayEnergy(tester);
 
     expect(find.byType(EnergyArcGauge), findsOneWidget);
     expect(find.byType(MacroShareBar), findsOneWidget);

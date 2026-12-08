@@ -598,3 +598,12 @@ Future<void> searchFor(WidgetTester tester, String query) async {
   await tester.pump(const Duration(milliseconds: 250));
   await tester.pumpAndSettle();
 }
+
+/// Cuộn tab Hôm nay tới thẻ Năng lượng (thẻ nằm dưới danh sách vitamin và khoáng chất từ 08/12/2026), đầu thẻ ở trên.
+Future<void> scrollToTodayEnergy(WidgetTester tester) async {
+  final header = find.text('Năng lượng đến từ');
+  await tester.scrollUntilVisible(header, 300, scrollable: find.byType(Scrollable).first);
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.ancestor(of: header, matching: find.byType(Card)).first);
+  await tester.pumpAndSettle();
+}

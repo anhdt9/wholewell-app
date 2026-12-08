@@ -283,13 +283,17 @@ void main() {
       final title = find.text('Lần uống 19:15');
       final water = find.ancestor(of: find.text('Nước uống'), matching: find.byType(Card)).first;
       final waterTop = tester.getTopLeft(water).dy;
-      final cardTop = tester.getTopLeft(find.ancestor(of: title, matching: find.byType(Card)).first).dy;
+      final cardHeight = tester.getSize(find.ancestor(of: title, matching: find.byType(Card)).first).height;
 
       expect(find.byTooltip('Ẩn tới giờ uống'), findsOneWidget);
       await tester.tap(_hide);
       await tester.pumpAndSettle();
       expect(title, findsNothing);
-      expect(tester.getTopLeft(water).dy, cardTop, reason: 'thẻ Nước lên đúng chỗ, không chừa lề');
+      expect(
+        tester.getTopLeft(water).dy,
+        waterTop - cardHeight - AppSpacing.md,
+        reason: 'các thẻ dưới lên đúng chỗ, không chừa lề',
+      );
       expect(find.text('Đã ẩn thẻ tới 19:15'), findsOneWidget);
 
       await tester.tap(find.text('Hoàn tác'));
