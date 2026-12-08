@@ -51,6 +51,15 @@ class _ThrowingOcrService implements OcrService {
   Future<void> openAppSettings() async {}
 
   @override
+  Future<List<String>> retrieveLostImages() async => const [];
+
+  @override
+  Future<void> deleteImages(Iterable<String> paths) async {}
+
+  @override
+  Future<void> purgeTempImages() async {}
+
+  @override
   Future<void> dispose() async {}
 }
 

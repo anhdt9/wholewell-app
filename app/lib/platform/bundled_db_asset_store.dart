@@ -40,7 +40,7 @@ class BundledDbAssetStore implements FoodLibraryAssetStore, DsldLibraryAssetStor
     AssetBundle? bundle,
   }) : bundle = bundle ?? rootBundle;
 
-  /// Thư viện món: `assets/food_library.db` (không nén).
+  /// Thư viện món: `assets/food_library.db` (không nén gz: APK đã nén deflate tệp này còn khoảng 3,8 MB).
   BundledDbAssetStore.foodLibrary({required Directory supportDir, AssetBundle? bundle})
     : this(
         supportDir: supportDir,
@@ -126,14 +126,22 @@ class BundledDbAssetStore implements FoodLibraryAssetStore, DsldLibraryAssetStor
       marker.writeAsString('$expected $length', flush: true);
 
   Future<void> _extract(File targetFile) async {
-    final data = await bundle.load(assetPath);
-    final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     final tmpPath = '${targetFile.path}.tmp';
-    if (assetPath.endsWith('.gz')) {
-      await Isolate.run(() => gunzipToFile(bytes, tmpPath));
-    } else {
-      await File(tmpPath).writeAsBytes(bytes, flush: true);
-    }
+    final gz = assetPath.endsWith('.gz');
+    // Chuyển byte sang isolate bằng TransferableTypedData (không chép lần nữa khi nhận), rồi bỏ tham chiếu tới asset ở
+    // luồng chính để GC thu hồi sớm: đỉnh RAM lần chạy đầu không giữ hai bản suốt lúc giải nén (rà soát Flutter
+    // 08/12/2026, mục 3).
+    var data = await bundle.load(assetPath);
+    final transferable = TransferableTypedData.fromList([Uint8List.sublistView(data)]);
+    data = ByteData(0);
+    await Isolate.run(() {
+      final bytes = transferable.materialize().asUint8List();
+      if (gz) {
+        gunzipToFile(bytes, tmpPath);
+      } else {
+        File(tmpPath).writeAsBytesSync(bytes, flush: true);
+      }
+    });
     if (await targetFile.exists()) await targetFile.delete();
     await File(tmpPath).rename(targetFile.path);
   }

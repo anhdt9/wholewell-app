@@ -7,6 +7,8 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app_core/app_core.dart';
+
 /// Cờ chờ xóa bản sao lưu Drive nằm ngoài CSDL đã mã hóa (đồng bộ khi xóa sạch cục bộ).
 abstract interface class DrivePendingDeleteStore {
   Future<bool> hasPendingDelete();
@@ -54,7 +56,8 @@ class FileDrivePendingDeleteStore implements DrivePendingDeleteStore {
     try {
       final decoded = jsonDecode(file.readAsStringSync());
       return decoded is Map && decoded['pendingDelete'] == true ? decoded : null;
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'drive_pending_delete_store');
       return null;
     }
   }

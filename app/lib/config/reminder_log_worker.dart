@@ -2,6 +2,7 @@
 /// diện chạy `reminderLogMain`. Mỗi lượt mở CSDL, ghi hết các yêu cầu đang chờ, đóng CSDL rồi báo hết việc.
 library;
 
+import 'package:app_core/app_core.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
@@ -41,7 +42,8 @@ Future<void> _drain(
           notifications: notifications,
         );
       }
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'reminder_log_worker');
       // Không mở được CSDL: mọi yêu cầu báo chưa ghi được.
     }
     for (
@@ -63,7 +65,8 @@ Future<void> _close(ScheduleRepository? schedules, JournalDbService? db) async {
     await schedules?.dispose();
     await db?.journal?.close();
     await db?.dispose();
-  } on Object {
+  } on Object catch (e, st) {
+    ErrorReporter.report(e, st, source: 'reminder_log_worker');
     // Tiến trình sắp kết thúc: SQLite chế độ WAL không mất dữ liệu đã ghi.
   }
 }

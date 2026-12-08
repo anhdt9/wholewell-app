@@ -8,6 +8,8 @@ library;
 import 'dart:async';
 import 'dart:isolate';
 
+import 'package:app_core/app_core.dart';
+
 typedef BackgroundCall<T, R> = FutureOr<R> Function(T target);
 
 class BackgroundHost<T> {
@@ -142,7 +144,8 @@ class _Failure {
     final trace = StackTrace.fromString(st.toString());
     try {
       port.send(_Failure(e, trace));
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'background_host');
       port.send(_Failure(StateError(e.toString()), trace));
     }
   }

@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Directory, File;
 
+import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter/foundation.dart';
@@ -278,6 +279,8 @@ class AppBootstrap implements SessionLifecycle {
       );
     });
     await drive.checkState();
+    // Ảnh nhãn tạm còn sót khi app bị đóng giữa luồng thêm sản phẩm (rà soát Flutter 08/12/2026, mục 2).
+    unawaited(ocr.purgeTempImages());
   }
 
   /// Phần ghi nền từ thông báo đang chạy (app được mở đúng lúc đó) thì chờ xong rồi mới mở CSDL, để không có hai kết
@@ -285,7 +288,8 @@ class AppBootstrap implements SessionLifecycle {
   Future<void> _waitForBackgroundLog() async {
     try {
       await notifications.waitForBackgroundLog().timeout(const Duration(seconds: 10));
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'bootstrap');
       // Không hỏi được hoặc quá lâu: vẫn mở app.
     }
   }
@@ -344,6 +348,8 @@ class AppBootstrap implements SessionLifecycle {
   @override
   Future<void> clear() async {
     await notifications.syncSchedules(const []);
+    // Danh sách sắp hết (có thể có tên sản phẩm) nằm ngoài CSDL mã hóa: xóa cùng lúc (chính sách quyền riêng tư, mục 3).
+    await notifications.syncLowStock(enabled: false, entries: const [], lowProductIds: const []);
     await sessionRepository.startOver(onCleared: () {});
   }
 
@@ -361,7 +367,8 @@ class AppBootstrap implements SessionLifecycle {
       final opening = _foodOpen = PerfProbe.step('food_library', () async {
         try {
           foodLibraryService.attach(await openFood());
-        } on Object {
+        } on Object catch (e, st) {
+          ErrorReporter.report(e, st, source: 'bootstrap');
           // Sai mã băm (`FoodLibraryIntegrityException`) hay lỗi mở khác: chỉ còn nhập theo nhãn.
           foodLibraryService.attach(null, broken: true);
         }

@@ -68,6 +68,22 @@ class ScanProductViewModel extends ChangeNotifier {
        _labelAi = labelAi,
        _barcode = barcode {
     _dsld.addListener(notifyListeners);
+    unawaited(_restoreLostImages());
+  }
+
+  /// Ảnh chụp bị mất khi Android đóng app lúc đang mở camera: mở lại Thêm sản phẩm thì ảnh có lại trong danh sách.
+  Future<void> _restoreLostImages() async {
+    final lost = await _ocr.retrieveLostImages();
+    if (lost.isEmpty) return;
+    if (_disposed) {
+      await _ocr.deleteImages(lost);
+      return;
+    }
+    _set(() {
+      _imagePaths.addAll(lost);
+      _addedCount = lost.length;
+      _status = ScanStatus.imagesAdded;
+    });
   }
 
   final SupplementRepository _supplements;
@@ -180,7 +196,8 @@ class ScanProductViewModel extends ChangeNotifier {
         _status = ScanStatus.notInLibrary;
       });
       return const BarcodeNotFound();
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'scan_product_view_model');
       return _lookupFailed();
     } finally {
       _set(() => _busy = false);
@@ -211,7 +228,10 @@ class ScanProductViewModel extends ChangeNotifier {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       if (_disposed) return null;
       final picked = fromCamera ? await _ocr.captureLabelImage() : await _ocr.pickLabelImageFromGallery();
-      if (_disposed) return null;
+      if (_disposed) {
+        unawaited(_ocr.deleteImages(picked.paths));
+        return null;
+      }
       if (picked.permissionDenied) {
         _set(() {
           _cameraDenied = fromCamera;
@@ -222,7 +242,10 @@ class ScanProductViewModel extends ChangeNotifier {
       if (picked.paths.isEmpty) return null;
       if (!fromCamera && _heldBarcode == null) {
         final detected = await _barcode.detectFromImages(picked.paths);
-        if (_disposed) return null;
+        if (_disposed) {
+          unawaited(_ocr.deleteImages(picked.paths));
+          return null;
+        }
         if (detected != null) {
           // Không báo thay đổi ở đây: [lookupBarcode] báo ngay khi bắt đầu tra. Camera vẫn tạm dừng trong lúc tra.
           _cameraDenied = false;
@@ -240,7 +263,8 @@ class ScanProductViewModel extends ChangeNotifier {
         _status = ScanStatus.imagesAdded;
       });
       return null;
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'scan_product_view_model');
       _set(() => _status = ScanStatus.pickFailed);
       return null;
     } finally {
@@ -256,7 +280,12 @@ class ScanProductViewModel extends ChangeNotifier {
     if (_scannerPaused && !_busy) _set(() => _scannerPaused = false);
   }
 
-  void removeImage(int index) => _set(() => _imagePaths.removeAt(index));
+  /// Bỏ một ảnh và xóa tệp ảnh (ảnh nhãn không mã hóa, không giữ lại; rà soát Flutter 08/12/2026, mục 2).
+  void removeImage(int index) {
+    final path = _imagePaths[index];
+    _set(() => _imagePaths.removeAt(index));
+    unawaited(_ocr.deleteImages([path]));
+  }
 
   /// Đọc chữ trên mọi ảnh và tách thành phần; null khi không đọc được (xem [status]).
   Future<ParsedLabelPackage?> analyzeImages() async {
@@ -280,7 +309,8 @@ class ScanProductViewModel extends ChangeNotifier {
       final aiJson = await _labelAi.extractLabelJson(ocr.lines);
       final ai = aiJson == null ? null : SupplementLabelParser.parseAiJson(aiJson, ocr.lines);
       return ai == null ? parsed : SupplementLabelParser.crossCheckAi(ai, parsed, ocr.lines);
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'scan_product_view_model');
       _set(() => _status = ScanStatus.readFailed);
       return null;
     } finally {
@@ -335,6 +365,9 @@ class ScanProductViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _dsld.removeListener(notifyListeners);
+    // Đóng luồng thêm sản phẩm (lưu xong hoặc hủy): xóa mọi ảnh nhãn đã chụp, chọn.
+    if (_imagePaths.isNotEmpty) unawaited(_ocr.deleteImages(List.of(_imagePaths)));
+    _imagePaths.clear();
     super.dispose();
   }
 }

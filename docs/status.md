@@ -1,14 +1,25 @@
 # Trạng thái dự án
 
-Cập nhật 05/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 08/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
-Rà soát Flutter toàn app ngày 08/12/2026 trên `8e3eafc` ghi nhận năm mục ưu tiên: không bắt lỗi Dart toàn cục, ảnh nhãn không bị xóa, dung lượng thư viện đóng gói, màn Hôm nay dựng lại toàn bộ, bản CSDL giả trong bộ nhớ lệch bản thật; kèm phần dọn của nhánh bỏ tab Nhật ký. Chi tiết, vị trí mã và ca nghiệm thu trong [báo cáo rà soát Flutter](audit-flutter-review-2026-12-08.md).
+## Đang mở
 
-Hai lượt rà soát ngày 03/12/2026 trên `29de4b4` ghi nhận bốn lỗi ưu tiên trước phát hành ở luồng sửa lần uống, nhập DSLD và khôi phục bản sao lưu. Các mục đang mở, kèm vị trí mã và ca nghiệm thu trong [báo cáo tổng hợp logic, hiệu năng và chất lượng mã](audit-logic-quality-2026-12-03.md).
+Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát (rà soát Flutter 08/12/2026, mục 10). Xong một mục thì xóa dòng ở đây, ghi việc đã làm vào "Đã xong".
 
-Kiểm toán kỹ thuật ngày 02/12/2026 ghi nhận lỗi trong đường nhập nhãn, thư viện món, xử lý gián đoạn CSDL và xóa bản sao lưu Drive. Các lỗi đang mở, kèm bằng chứng, thứ tự ưu tiên và ca nghiệm thu trong [báo cáo kiểm toán](audit-2026-12-02.md).
+| Báo cáo | Mục | Trạng thái |
+|---|---|---|
+| [Rà soát Flutter 08/12/2026](audit-flutter-review-2026-12-08.md) | 1. Xuất nhật ký lỗi cho người dùng (Tôi → Quyền riêng tư) | Phần ghi log đã làm (mục 152); nút xuất là màn mới, cần đặc tả và thiết kế |
+| | 3. Lọc DSLD chỉ giữ phần app dùng | Đổi dữ liệu, chờ chủ dự án duyệt; phần RAM đã làm (mục 152); gz thư viện món không cần (APK đã nén còn 3,8 MB) |
+| | 4. Màn Hôm nay dựng lại toàn bộ, logic giờ uống trong widget | [Đặc tả nháp](specs/today-screen-refactor.md), chờ duyệt |
+| | 5. Test app dùng drift thật thay bản CSDL giả | Chưa làm: chuyển `testApp()` sang `DbOpener` đổi trạng thái phiên của khoảng 70 chỗ test, cần kế hoạch theo đợt |
+| | 6. Đặt tên test theo tính năng, `integration_test` trong `release.yml` | Chưa làm |
+| | 9. Chỉ build `arm64-v8a` | Chờ chủ dự án quyết; hiện trạng và hai hướng ghi ở [ADR 0014](adr/0014-phat-hanh.md) |
+| [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
+| [Kiểm giao diện 03/12/2026](audit-ui-2026-12-03.md) | Giảm số lần chạm khi ghi món, ghi bổ sung | Đổi luồng, cần đặc tả và thiết kế |
+
+[Rà soát logic 03/12/2026](audit-logic-quality-2026-12-03.md) mục 1–10: đã sửa hết (mục 94, 96, 97, 98). Kiểm toán 02/12/2026 A–E: đã sửa (mục 87), trừ dòng C2 ở trên.
 
 ## Đã xong
 
@@ -848,6 +859,15 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 149. **Rà bố cục M3 từng thẻ, gọn lại** (chủ dự án duyệt 5 đề xuất 08/12/2026, cùng nhánh `feat/nhom-vi-chat`; sửa nhỏ, không đổi cách tính). (1) Khung "Cảnh báo hôm nay" là thẻ phẳng nền hổ phách, các mục cách bằng đường kẻ; mỗi mục bắt đầu bằng tên chất và lượng đỏ, bỏ tiêu đề "Vượt giới hạn an toàn" và câu khuyên lặp ở từng mục, câu khuyên ghi một lần ở cuối khung ([thiết kế](design/nutrient-groups.md)). (2) Thẻ Nước: "Tham chiếu 3,7 L/ngày (cả thức ăn)" vừa một dòng. (3) Thẻ sản phẩm ở Kho: tên một dòng riêng, dưới là "Còn 89 viên nang mềm · Đủ đến hết 07/03/2027", rồi thanh kho, rồi nhãn HSD, Sắp hết. (4) Số và đơn vị nối bằng khoảng trắng không ngắt ở các chuỗi giới hạn an toàn, số còn trong kho, dự báo kho (`NutrientUnits.withUnit`). (5) Chi tiết chất: "tính giới hạn", "không tính giới hạn" (bỏ chữ "vào"). Chi tiết sản phẩm: icon đầu cho Thành phần mỗi khẩu phần và hai mục nhãn. Dữ liệu mẫu ghi tên sản phẩm vào lần uống (Nhật ký không còn "Bổ sung"). Có test màn.
 150. **Gộp tab Hôm nay và Nhật ký, PR 1: mục "Đã ghi hôm nay" và màn Nhật ký ngày** (**đặc tả và thiết kế viết lại và đã duyệt 08/12/2026**: [đặc tả](specs/today-diary-merge.md), [thiết kế](design/today-diary-merge.md); nhánh `feat/gop-tab-hom-nay`). Các mục 141–149 đã gộp vào `main` qua PR #174. Cuối phần nội dung của Hôm nay (dưới thẻ Năng lượng): tối đa 6 lần ghi mới nhất của ngày đang xem, mới nhất ở trên, đủ món, bổ sung, nước, buổi tập; chạm sửa, vuốt xóa có Hoàn tác; nút "Xem tất cả ({n})" hoặc "Mở Nhật ký ngày" mở màn con `/diary` (`DiaryDayScreen`: thân là Nhật ký cũ, thanh trên có ngày chạm chọn, nút Ghi/Sửa; đổi ngày ở đây thì Hôm nay đổi theo). Ngày chưa ghi gì: không có mục; ngày khác: "Đã ghi ngày {d/m}". Dòng một lần ghi tách thành `DiaryEntryTile` dùng chung với Nhật ký; mục là `DiaryRecentSection`, màn chính ghép vào Hôm nay. Bỏ hàng "Cần chú ý" của bản nháp. Tab Nhật ký vẫn còn tới PR 2. Sửa kèm: dòng Chất xơ ở chữ 200%, màn 360 dp tràn 15 dp (tên giờ co lại được). Có test màn, ViewModel, điều hướng, chữ 200% ở 360 dp.
 151. **Gộp tab Hôm nay và Nhật ký, PR 2: bỏ tab Nhật ký** ([đặc tả](specs/today-diary-merge.md), [thiết kế](design/today-diary-merge.md), đã duyệt 08/12/2026; PR 1 là mục 150, đã gộp qua PR #175; nhánh `feat/bo-tab-nhat-ky`). Thanh dưới còn 3 tab: Hôm nay, Bổ sung, Tôi. Nhật ký chỉ còn là màn con "Nhật ký ngày" (mở từ cuối mục "Đã ghi hôm nay"). Chỉ số tab đổi (Bổ sung 1, Tôi 2); mở Bổ sung từ thông báo "Có sản phẩm sắp hết" đúng tab; rời Hôm nay sang Bổ sung hay Tôi thì ngày đang xem về hôm nay như trước; Quay lại ở Bổ sung, Tôi về Hôm nay. Bỏ chuỗi `homeTabDiary`. Test cũ chạm tab Nhật ký chuyển sang hàm thử `openDiaryDay` (mở `/diary`); kiểm bố cục M3 thêm màn `/diary`; thêm test thanh dưới 3 tab. Thanh trên của Nhật ký ngày chỉ còn nút quay lại và ngày (chạm mở lịch), bỏ ‹ › và » cho bớt mũi tên (chủ dự án chọn 08/12/2026). Dọn theo [rà soát Flutter 08/12/2026](audit-flutter-review-2026-12-08.md), phần B (mục 11–14): `mvp-overview.md` theo 3 tab, chú thích còn gọi "tab Nhật ký", chú thích `_selectTab`, câu tiêu chí mở tab từ thông báo, kiểm `mounted` sau khi chọn ngày.
+152. **Sửa theo rà soát Flutter 08/12/2026** ([báo cáo](audit-flutter-review-2026-12-08.md); nhánh `fix/ra-soat-flutter-0812`; sửa lỗi và hạ tầng, không đổi giao diện; mục 151 là PR bỏ tab Nhật ký, phần B của báo cáo làm ở đó). Mục còn mở ở bảng "Đang mở" đầu tệp.
+    - **Mục 1, nhật ký lỗi trên máy:** `FileErrorLog` (`data/services/error_log.dart`) gắn `FlutterError.onError` và `PlatformDispatcher.onError` từ `main` (cả điểm vào chạy nền), ghi `filesDir/logs/errors.log`, xoay vòng ở 256 KB sang `.1`. Mỗi lỗi chỉ ghi giờ, chỗ bắt, loại lỗi và khung ngăn xếp, không ghi lời báo lỗi (có thể chứa tên chất, sản phẩm). `ErrorReporter` trong `app_core`: 39 chỗ `on Object` bỏ qua lỗi có chủ đích nay ghi qua đây; `_loadJournalDays` chạy `unawaited` bắt lỗi. Chính sách quyền riêng tư thêm một câu. Chưa có nút xuất log (màn mới, cần đặc tả).
+    - **Mục 2, ảnh nhãn:** ảnh chụp, chọn được chuyển vào `cache/label_images`, xóa khi bỏ ảnh, khi rời luồng thêm sản phẩm (lưu xong hay hủy), dọn cả thư mục lúc mở app; chỉ xóa trong thư mục đó. `pickImage` giới hạn cạnh dài 2.500 px. `retrieveLostData`: ảnh chụp bị mất khi Android đóng app có lại khi mở Thêm sản phẩm. Chính sách quyền riêng tư nói rõ.
+    - **Mục 3, lần chạy đầu:** byte asset chuyển sang isolate bằng `TransferableTypedData`, ghi tệp trong isolate, bỏ tham chiếu asset ở luồng chính sớm. Không nén gz thư viện món: APK đã nén deflate tệp này còn 3,8 MB (đo `unzip -v` bản prod). Lọc DSLD chờ duyệt.
+    - **Mục 7:** chính sách quyền riêng tư nói dữ liệu nhắc giờ (giờ, mã lịch, tên sản phẩm khi bật hiện tên) nằm ngoài CSDL mã hóa; Xóa toàn bộ nay xóa cả danh sách sắp hết.
+    - **Mục 8:** `AppCoordinator` không import `material_ui` hay widget Lịch: bảng xác nhận "Đã uống" mở qua `presentReminderConfirm` ở `lib/routing`, ViewModel lấy phụ thuộc từ provider; xóa thông báo nổi khi dữ liệu bị thay do `main.dart` làm qua `scaffoldMessengerKey` (`journalReplaced`). Luật kiến trúc mới kiểm việc này.
+    - **Mục 9:** ghi hiện trạng chỉ `arm64-v8a`, hệ quả và hai hướng vào ADR 0014, chờ chủ dự án quyết.
+    - **Mục 10:** bảng "Đang mở" ở đầu tệp này.
+    - Test: `test/data/services/error_log_test.dart`, `test/ui/supplements/label_image_cleanup_test.dart`, ca Xóa toàn bộ trong `config/bootstrap_test.dart`, luật kiến trúc, `ErrorReporter` trong `app_core`.
 
 ## Để sau MVP (giai đoạn 2)
 

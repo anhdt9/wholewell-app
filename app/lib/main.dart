@@ -10,6 +10,7 @@ import 'config/bootstrap.dart';
 import 'config/dependencies.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/repositories/table_cache.dart';
+import 'data/services/error_log.dart';
 import 'domain/models/app_theme_mode.dart';
 import 'platform/perf_probe.dart';
 import 'routing/app_router.dart';
@@ -18,6 +19,8 @@ import 'ui/design_system/tokens.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   PerfProbe.start();
+  // Lỗi Dart ghi vào tệp log trên máy, app chạy tiếp (rà soát Flutter 08/12/2026, mục 1).
+  await installAppErrorLog();
   final app = await bootstrap();
   PerfProbe.mark('run_app');
   runApp(WholeWellApp(app: app));
@@ -29,6 +32,7 @@ Future<void> main() async {
 Future<void> reminderLogMain() async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
+  await installAppErrorLog();
   await runBackgroundReminderLog();
 }
 
@@ -43,6 +47,11 @@ class WholeWellApp extends StatefulWidget {
 class _WholeWellAppState extends State<WholeWellApp> {
   late GoRouter _router;
   late AppCoordinator _coordinator;
+
+  /// Thông báo nổi của app; dữ liệu bị thay (khôi phục, xóa) thì xóa các thông báo cũ.
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  void _clearSnackBars() => _messenger.currentState?.clearSnackBars();
 
   /// Giao diện người dùng chọn (Tôi → Hiển thị); đổi thì dựng lại app, các cài đặt khác không làm gì.
   late CacheHandle<SettingsData> _settings;
@@ -73,9 +82,11 @@ class _WholeWellAppState extends State<WholeWellApp> {
   void _buildRouterAndCoordinator() {
     _router = buildAppRouter(session: widget.app.sessionRepository, navigatorKey: GlobalKey<NavigatorState>());
     _coordinator = AppCoordinator.forApp(widget.app, _router)..start();
+    _coordinator.journalReplaced.addListener(_clearSnackBars);
   }
 
   void _disposeRouterAndCoordinator() {
+    _coordinator.journalReplaced.removeListener(_clearSnackBars);
     _coordinator.dispose();
     _router.dispose();
   }
@@ -112,6 +123,7 @@ class _WholeWellAppState extends State<WholeWellApp> {
     child: MaterialApp.router(
       title: 'WholeWell',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: _messenger,
       theme: buildWholeWellTheme(Brightness.light),
       darkTheme: buildWholeWellTheme(Brightness.dark),
       themeMode: _themeMode,

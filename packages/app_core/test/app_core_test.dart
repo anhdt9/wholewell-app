@@ -76,6 +76,17 @@ void main() {
     });
   });
 
+  test('ErrorReporter: chưa gắn thì không làm gì; nơi ghi hỏng không ném lỗi ra ngoài', () {
+    addTearDown(() => ErrorReporter.install(null));
+    ErrorReporter.report(StateError('x'), null, source: 'a');
+    final got = <String>[];
+    ErrorReporter.install((e, st, source) => got.add('$source:${e.runtimeType}'));
+    ErrorReporter.report(StateError('x'), StackTrace.current, source: 'b');
+    expect(got, ['b:StateError']);
+    ErrorReporter.install((e, st, source) => throw StateError('sink'));
+    ErrorReporter.report(StateError('x'), null, source: 'c');
+  });
+
   test('lib/ chỉ import flutter/foundation và tệp trong package (khung, không riêng WholeWell)', () {
     final directive = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''', multiLine: true);
     final bad = <String>[];

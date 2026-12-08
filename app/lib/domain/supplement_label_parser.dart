@@ -4,6 +4,7 @@ library;
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:app_core/app_core.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
@@ -843,7 +844,8 @@ class SupplementLabelParser {
         rawLines: rawLines,
         fromOnDeviceAi: true,
       );
-    } on Object {
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'supplement_label_parser');
       return null;
     }
   }

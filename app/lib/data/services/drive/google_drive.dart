@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
@@ -216,7 +217,8 @@ class GoogleDriveBackupFiles implements DriveBackupFiles {
         if (oldId != null && oldId != created.id) {
           try {
             await api.files.delete(oldId).timeout(requestTimeout);
-          } on Object {
+          } on Object catch (e, st) {
+            ErrorReporter.report(e, st, source: 'google_drive');
             // Không làm hỏng thao tác tải lên chính nếu dọn bản thừa thất bại nhẹ.
           }
         }
