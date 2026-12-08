@@ -1,0 +1,221 @@
+/// Thẻ Năng lượng ở Hôm nay: calo, tỷ lệ đạm, béo, bột đường.
+library;
+
+import 'package:health_engine/health_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../common/common_widgets.dart';
+import '../../labels.dart';
+import 'macro_table.dart';
+
+class EnergyAndMacroCard extends StatelessWidget {
+  final DailyReport report;
+  final CautionLabels labels;
+  final bool hideCalories;
+  final bool hasFood;
+  final bool isToday;
+
+  /// Chất xơ của ngày (null khi nhóm của hồ sơ không có mức): dòng cuối bảng đạm, béo, carb.
+  final NutrientStatus? fiber;
+  final VoidCallback onOpenFiber;
+
+  const EnergyAndMacroCard({
+    super.key,
+    required this.report,
+    required this.labels,
+    required this.hideCalories,
+    required this.hasFood,
+    required this.isToday,
+    required this.fiber,
+    required this.onOpenFiber,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final r = report;
+    final eer = r.eerKcal;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final l10n = AppLocalizations.of(context);
+
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: _content(context, textScale, l10n, t, cs, r, eer),
+      ),
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    double textScale,
+    AppLocalizations l10n,
+    TextTheme t,
+    ColorScheme cs,
+    DailyReport r,
+    int? eer,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (!hideCalories) ...[
+        Text(l10n.todayEnergyHeader, style: t.titleMedium),
+        const SizedBox(height: AppSpacing.md),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final stackGauge = textScale >= 1.3 || constraints.maxWidth < 320;
+            final gauge = EnergyArcGauge(
+              consumedKcal: r.energyInKcal,
+              targetKcal: (eer ?? 0).toDouble(),
+              size: 128,
+              hideCaloriesOverride: false,
+              showTarget: false,
+            );
+            final details = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _StatLine(label: labels.calorieGoalLabel, value: eer == null ? l10n.todayNoValue : l10n.todayKcal(eer)),
+                const SizedBox(height: AppSpacing.sm),
+                _StatLine(label: l10n.todayWorkoutBurn, value: l10n.todayKcal(r.energyOutWorkoutKcal.round())),
+                if (eer != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(labels.calorieGoalExplainer, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                ],
+                if (r.eerNotComputed != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.notComputedReason(r.eerNotComputed!, caution: labels.caution),
+                    style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ],
+              ],
+            );
+
+            if (stackGauge) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(child: gauge),
+                  const SizedBox(height: AppSpacing.md),
+                  details,
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                gauge,
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(child: details),
+              ],
+            );
+          },
+        ),
+        if (r.foodsMissingEnergy > 0) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.todayMissingEnergy(r.foodsMissingEnergy),
+            style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ],
+        const Divider(height: AppSpacing.xl),
+      ],
+      Text(l10n.todayMacroHeader, style: t.titleMedium),
+      const SizedBox(height: AppSpacing.md),
+      if (!hasFood)
+        Text(
+          isToday ? l10n.todayNoFood : l10n.todayNoFoodDay,
+          style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+        )
+      // Có món chưa nhập đủ số: không đánh giá tỷ lệ, chỉ nói lý do (đặc tả audit-ux-2026-12-04, mục 3).
+      else if (r.macroRatioNotComputed != null)
+        Text(l10n.todayMacroNotRated(r.foodsMissingMacros), style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
+      else
+        _MacroShareSection(
+          macros: r.macros,
+          // Chất xơ là một phần của carb: dòng thứ tư của bảng, theo gam so với mức ước tính (chủ dự án chọn 07/12/2026).
+          fiber: switch (fiber) {
+            NutrientStatus(:final totalAmount, target: final t?) => FiberLine(
+              grams: totalAmount,
+              target: t.value,
+              onTap: onOpenFiber,
+            ),
+            _ => null,
+          },
+        ),
+    ],
+  );
+}
+
+/// Chất xơ trong bảng đạm, béo, carb: số gam trong ngày so với mức ước tính (không có tỷ lệ năng lượng, không vào thanh
+/// "Năng lượng đến từ"); chạm mở Chi tiết chất.
+
+class _StatLine extends StatelessWidget {
+  final String label;
+  final String value;
+  const _StatLine({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: Text(value, key: ValueKey(value), style: tabularNumberStyle(t.titleMedium)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Thanh chồng "Năng lượng đến từ" và mỗi nhóm một dòng so với khoảng (đặc tả today-warnings-and-energy, mục 4).
+/// Chỉ dựng khi tỷ lệ được đánh giá (`DailyReport.macroRatioNotComputed` là null), nên phần trăm luôn có.
+class _MacroShareSection extends StatelessWidget {
+  final List<MacroShare> macros;
+  final FiberLine? fiber;
+  const _MacroShareSection({required this.macros, this.fiber});
+
+  static const _order = ['protein', 'fat', 'carbohydrate'];
+
+  @override
+  Widget build(BuildContext context) {
+    final ww = context.wwColors;
+    final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final sorted = [
+      for (final id in _order) ...macros.where((m) => m.macro == id),
+      ...macros.where((m) => !_order.contains(m.macro)),
+    ];
+    (Color, BarPattern) style(String macro) => switch (macro) {
+      'protein' => (ww.macroProtein, BarPattern.solid),
+      'fat' => (ww.macroFat, BarPattern.stripes),
+      'carbohydrate' => (ww.macroCarb, BarPattern.dots),
+      _ => (cs.primary, BarPattern.solid),
+    };
+    int pctOf(String id) => macros.where((m) => m.macro == id).firstOrNull?.percentEnergy?.round() ?? 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        MacroShareBar(
+          segments: [
+            for (final m in sorted)
+              ShareSegment(fraction: m.percentEnergy! / 100, color: style(m.macro).$1, pattern: style(m.macro).$2),
+          ],
+          semanticsLabel: l10n.todayMacroBarSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate')),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        MacroTable(shares: sorted, swatch: style, fiber: fiber),
+      ],
+    );
+  }
+}
+
+/// Đạm, béo, carb: mỗi nhóm một dòng, chia cột ô màu và tên · phần trăm · khoảng khuyến nghị · trạng thái;
+/// chữ lớn (> 130%) thì mỗi nhóm hai dòng (ui-fixes-batch-2, mục 5).
