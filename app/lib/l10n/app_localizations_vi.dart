@@ -3944,4 +3944,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String todayWarningsTitle(int count) {
     return 'Cảnh báo hôm nay ($count)';
   }
+
+  @override
+  String lowStockNotifLine(String name, String amount, String unit) {
+    return '$name: còn $amount $unit';
+  }
 }

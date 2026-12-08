@@ -6744,6 +6744,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cảnh báo hôm nay ({count})'**
   String todayWarningsTitle(int count);
+
+  /// Thông báo "Có sản phẩm sắp hết": một dòng mỗi sản phẩm, số còn lại dự kiến sáng ngày báo (chủ dự án yêu cầu 08/12/2026); chỉ khi bật hiện tên trên thông báo.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: còn {amount} {unit}'**
+  String lowStockNotifLine(String name, String amount, String unit);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

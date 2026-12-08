@@ -67,11 +67,13 @@ class PbReminderSlot {
   List<PbReminderEntry> entries;
 }
 
-/// Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay).
+/// Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); [text] là dòng
+/// "{tên}: còn {số} {đơn vị}" trên thông báo (chỉ khi người dùng bật hiện tên trên thông báo).
 class PbLowStockEntry {
-  PbLowStockEntry({required this.productId, required this.day});
+  PbLowStockEntry({required this.productId, required this.day, this.text});
   int productId;
   String day;
+  String? text;
 }
 
 /// Nhắc giờ uống bổ sung (AlarmManager, Notification).

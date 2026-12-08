@@ -5894,5 +5894,20 @@
         "type": "int"
       }
     }
+  },
+  "lowStockNotifLine": "{name}: còn {amount} {unit}",
+  "@lowStockNotifLine": {
+    "description": "Thông báo \"Có sản phẩm sắp hết\": một dòng mỗi sản phẩm, số còn lại dự kiến sáng ngày báo (chủ dự án yêu cầu 08/12/2026); chỉ khi bật hiện tên trên thông báo.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
   }
 }

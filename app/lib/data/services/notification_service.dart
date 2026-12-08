@@ -103,8 +103,9 @@ class ReminderEntry {
   };
 }
 
-/// Một sản phẩm sắp hết: `day` là ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay).
-typedef LowStockEntry = ({int productId, String day});
+/// Một sản phẩm sắp hết: `day` là ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); `text` là dòng
+/// "{tên}: còn {số} {đơn vị}" trên thông báo, null khi không hiện tên.
+typedef LowStockEntry = ({int productId, String day, String? text});
 
 /// Một khung giờ nhắc và các lịch chưa kết thúc ở giờ đó; phần native chọn lịch theo ngày chuông kêu.
 class ScheduledReminderSlot {
@@ -241,7 +242,7 @@ class PigeonNotificationService implements NotificationService {
     required List<LowStockEntry> entries,
     required List<int> lowProductIds,
   }) => _api.syncLowStock(enabled, [
-    for (final e in entries) PbLowStockEntry(productId: e.productId, day: e.day),
+    for (final e in entries) PbLowStockEntry(productId: e.productId, day: e.day, text: e.text),
   ], lowProductIds);
 
   @override

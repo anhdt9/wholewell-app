@@ -30,6 +30,8 @@ import '../data/services/drive_service.dart';
 import '../data/services/journal_db_service.dart';
 import '../data/services/session_lifecycle.dart';
 import '../domain/low_stock.dart';
+import '../l10n/app_localizations.dart';
+import '../ui/labels.dart';
 import '../domain/use_cases/log_reminder_doses_use_case.dart';
 import '../domain/use_cases/reminder_sync_use_case.dart';
 import '../data/services/notification_service.dart';
@@ -461,12 +463,32 @@ class AppCoordinator {
     final lowOn = (_syncedEnabled ?? false) && settings.value.uiState[UiStateKeys.lowStockNotice] != '0';
     final low = lowOn
         ? planLowStock(catalog.value.products, clock.now())
-        : (entries: const <LowStockEntry>[], lowProductIds: const <int>[]);
+        : (entries: const <LowStockItem>[], lowProductIds: const <int>[]);
+    // Tên và số còn lại trên thông báo chỉ khi bật "Hiện tên sản phẩm trên thông báo" (chủ dự án yêu cầu 08/12/2026).
+    final showNames = settings.value.dayTimes.reminderShowDetails;
+    final l10n = lookupAppLocalizations(const Locale('vi'));
+    final byId = {for (final p in catalog.value.products) p.product.id: p.product};
+    final lowEntries = <LowStockEntry>[
+      for (final e in low.entries)
+        (
+          productId: e.productId,
+          day: e.day,
+          text: switch (byId[e.productId]) {
+            final product? when showNames => l10n.lowStockNotifLine(
+              product.name.replaceAll(RegExp(r'\s+'), ' '),
+              fmt(e.remaining.roundToDouble()),
+              l10n.countUnit(product.countUnit),
+            ),
+            _ => null,
+          },
+        ),
+    ];
     final lowKey =
-        '$lowOn|${[for (final e in low.entries) '${e.productId}@${e.day}'].join(',')}|${low.lowProductIds.join(',')}';
+        '$lowOn|${[for (final e in lowEntries) '${e.productId}@${e.day}@${e.text}'].join(',')}|'
+        '${low.lowProductIds.join(',')}';
     if (lowKey != _syncedLowKey) {
       _syncedLowKey = lowKey;
-      await _notifications.syncLowStock(enabled: lowOn, entries: low.entries, lowProductIds: low.lowProductIds);
+      await _notifications.syncLowStock(enabled: lowOn, entries: lowEntries, lowProductIds: low.lowProductIds);
     }
     // Báo phần native các lịch đã đánh dấu hôm nay để chuông bỏ qua (chỉ khi nhắc giờ đang bật và đã đặt được).
     if (_syncedEnabled ?? false) {

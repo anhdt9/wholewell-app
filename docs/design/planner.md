@@ -639,7 +639,7 @@ Lúc 22:00, nếu chưa đánh dấu: hiện lại đúng thông báo trên (kê
 | Dòng ở Chi tiết sản phẩm | Chỉ hôm nay: {lượng} {đơn vị} lúc {giờ} |
 | Nút trên thông báo | Đã uống · Nhắc sau 30 phút · Mở app |
 | Thông báo hoãn | Sẽ nhắc lại lúc {giờ} |
-| Thông báo sắp hết | Có sản phẩm sắp hết / Mở app để xem kho. |
+| Thông báo sắp hết | Có sản phẩm sắp hết / mỗi sản phẩm một dòng "{tên}: còn {số} {đơn vị}" (số dự kiến sáng ngày báo; chủ dự án yêu cầu 08/12/2026); tắt "Hiện tên sản phẩm trên thông báo" thì "Mở app để xem kho." |
 | Kênh thông báo (cài đặt máy) | Kho sắp hết · Thông báo chung khi có sản phẩm sắp hết |
 | Công tắc | Báo khi sản phẩm sắp hết / Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm. |
 

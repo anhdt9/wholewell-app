@@ -335,16 +335,19 @@ class PbReminderSlot {
   }
 }
 
-/// Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay).
+/// Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); [text] là dòng
+/// "{tên}: còn {số} {đơn vị}" trên thông báo (chỉ khi người dùng bật hiện tên trên thông báo).
 class PbLowStockEntry {
-  PbLowStockEntry({required this.productId, required this.day});
+  PbLowStockEntry({required this.productId, required this.day, this.text});
 
   int productId;
 
   String day;
 
+  String? text;
+
   List<Object?> _toList() {
-    return <Object?>[productId, day];
+    return <Object?>[productId, day, text];
   }
 
   Object encode() {
@@ -353,7 +356,7 @@ class PbLowStockEntry {
 
   static PbLowStockEntry decode(Object result) {
     result as List<Object?>;
-    return PbLowStockEntry(productId: result[0]! as int, day: result[1]! as String);
+    return PbLowStockEntry(productId: result[0]! as int, day: result[1]! as String, text: result[2] as String?);
   }
 
   @override
@@ -365,7 +368,7 @@ class PbLowStockEntry {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(productId, other.productId) && _deepEquals(day, other.day);
+    return _deepEquals(productId, other.productId) && _deepEquals(day, other.day) && _deepEquals(text, other.text);
   }
 
   @override
@@ -374,7 +377,7 @@ class PbLowStockEntry {
 
   @override
   String toString() {
-    return 'PbLowStockEntry(productId: $productId, day: $day)';
+    return 'PbLowStockEntry(productId: $productId, day: $day, text: $text)';
   }
 }
 
