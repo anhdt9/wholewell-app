@@ -3949,4 +3949,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String lowStockNotifLine(String name, String amount, String unit) {
     return '$name: còn $amount $unit';
   }
+
+  @override
+  String get diaryRecentToday => 'Đã ghi hôm nay';
+
+  @override
+  String diaryRecentDay(int day, int month) {
+    return 'Đã ghi ngày $day/$month';
+  }
+
+  @override
+  String diaryRecentSeeAll(int count) {
+    return 'Xem tất cả ($count)';
+  }
+
+  @override
+  String get diaryRecentOpenDay => 'Mở Nhật ký ngày';
+
+  @override
+  String diaryDayTitle(int day, int month) {
+    return 'Nhật ký, $day/$month';
+  }
 }

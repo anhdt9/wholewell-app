@@ -1,0 +1,65 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../common/common_widgets.dart';
+import '../view_models/diary_view_model.dart';
+import 'diary_entry_tile.dart';
+
+/// Số lần ghi mới nhất hiện ở Hôm nay (đặc tả today-diary-merge).
+const int diaryRecentLimit = 6;
+
+/// Mục "Đã ghi hôm nay" ở cuối phần nội dung của Hôm nay: tối đa [diaryRecentLimit] lần ghi mới nhất của ngày đang xem,
+/// mới nhất ở trên; chạm sửa, vuốt xóa như Nhật ký; nút cuối mở Nhật ký ngày. Ngày chưa ghi gì thì không dựng.
+///
+/// Màn chính ghép mục này vào Hôm nay (tính năng không import nhau). Chỉ bắt đầu nghe nhật ký khi mục được dựng (cuộn
+/// tới), không thêm truy vấn lúc mở app.
+class DiaryRecentSection extends StatefulWidget {
+  const DiaryRecentSection({super.key, required this.viewModel, required this.onOpenAll});
+
+  final DiaryViewModel viewModel;
+
+  /// Mở Nhật ký ngày.
+  final VoidCallback onOpenAll;
+
+  @override
+  State<DiaryRecentSection> createState() => _DiaryRecentSectionState();
+}
+
+class _DiaryRecentSectionState extends State<DiaryRecentSection> {
+  @override
+  void initState() {
+    super.initState();
+    widget.viewModel.activate();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(listenable: widget.viewModel, builder: _build);
+
+  Widget _build(BuildContext context, Widget? _) {
+    final vm = widget.viewModel;
+    final count = vm.entryCount;
+    if (!vm.loaded || count == 0) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final day = vm.day;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(vm.viewingToday ? l10n.diaryRecentToday : l10n.diaryRecentDay(day.day, day.month)),
+        for (final it in vm.recent(diaryRecentLimit))
+          DiaryEntryTile(key: DiaryEntryTile.keyOf(it, vm), item: it, viewModel: vm, byTime: true),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm, bottom: AppSpacing.md),
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: widget.onOpenAll,
+              iconAlignment: IconAlignment.end,
+              icon: const Icon(Symbols.chevron_right),
+              label: Text(count > diaryRecentLimit ? l10n.diaryRecentSeeAll(count) : l10n.diaryRecentOpenDay),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

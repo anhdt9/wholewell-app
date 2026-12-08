@@ -10,6 +10,7 @@ import '../../common/form_dialog.dart';
 import '../../common/log_sheet.dart';
 import '../../design_system/tokens.dart';
 import '../../diary/view_models/diary_view_model.dart';
+import '../../diary/widgets/diary_recent_section.dart';
 import '../../diary/widgets/diary_screen.dart';
 import '../../me/view_models/me_view_model.dart';
 import '../../me/widgets/me_screen.dart';
@@ -18,7 +19,9 @@ import '../../supplements/widgets/supplements_screen.dart';
 import '../../today/view_models/today_view_model.dart';
 import '../../today/widgets/today_alerts_sheet.dart';
 import '../../today/widgets/today_screen.dart';
+import '../../core/push_once.dart';
 import '../../core/text_measure.dart';
+import '../../../routing/app_router.dart';
 
 /// Khung màn chính (route `/`): 4 tab, nút đổi ngày (Hôm nay, Nhật ký), nút Ghi.
 class HomeScreen extends StatefulWidget {
@@ -160,7 +163,13 @@ class _HomeScreenState extends State<HomeScreen> {
   final _visited = <int>{0};
 
   Widget _page(int i) => switch (i) {
-    0 => TodayScreen(viewModel: widget.todayViewModel),
+    0 => TodayScreen(
+      viewModel: widget.todayViewModel,
+      recentEntries: DiaryRecentSection(
+        viewModel: widget.diaryViewModel,
+        onOpenAll: () => context.pushOnce<void>(AppRoutes.diary),
+      ),
+    ),
     1 => DiaryScreen(viewModel: widget.diaryViewModel),
     2 => SupplementsScreen(viewModel: widget.supplementsViewModel),
     _ => MeScreen(viewModel: widget.meViewModel),
