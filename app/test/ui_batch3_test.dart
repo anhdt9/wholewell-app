@@ -56,7 +56,7 @@ void main() {
       await state.addWorkout(const WorkoutEntry(activityCode: '18265', minutes: 20));
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      await _openTab(tester, 'Nhật ký');
+      await openDiaryDay(tester);
       await tester.scrollUntilVisible(find.byIcon(Symbols.pool), 300, scrollable: find.byType(Scrollable).first);
       expect(find.byIcon(Symbols.directions_bike), findsOneWidget);
       expect(find.byIcon(Symbols.pool), findsOneWidget);

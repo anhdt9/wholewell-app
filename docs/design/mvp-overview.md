@@ -11,8 +11,8 @@ Tài liệu này chốt **khung giao diện** cho mọi màn của MVP: điều 
 |---|---|
 | Đối tượng | Màn Điều kiện trước màn Đồng ý: dưới 18 tuổi, mang thai, cho con bú thì Chưa dùng được; dùng thuốc theo chỉ định hoặc có bệnh mạn tính thì dùng ở chế độ thận trọng (plan, mục 1) |
 | Chế độ thận trọng | Dòng nhắc cố định ở Hôm nay (ngay sau thẻ cảnh báo), Chi tiết chất, Chi tiết cảnh báo. Chỉ đổi các chuỗi liệt kê ở Nội dung chữ, dòng "Chế độ thận trọng"; chuỗi khác giữ nguyên. Cảnh báo giữ nguyên. Ẩn ODA khi có ODA (giai đoạn 3; MVP không có ODA) |
-| Điều hướng | Thanh dưới 4 mục: **Hôm nay · Nhật ký · Bổ sung · Tôi**. Nút nổi **Ghi** ở Hôm nay và Nhật ký mở bảng chọn: Món ăn, Bổ sung, Nước, Buổi tập |
-| Ngày đang xem | Hôm nay và Nhật ký dùng chung một ngày đang xem; ghi mới vào ngày đó; tiêu đề bảng ghi luôn hiện ngày. Tự về hôm nay khi app nằm nền quá 5 phút hoặc khi qua nửa đêm, trừ khi đang mở màn ghi hoặc màn sửa; chạm lại tab Hôm nay cũng về hôm nay |
+| Điều hướng | Thanh dưới 3 mục: **Hôm nay · Bổ sung · Tôi** (bỏ tab Nhật ký 08/12/2026, [today-diary-merge](today-diary-merge.md)). Nhật ký ngày là màn con mở từ mục "Đã ghi hôm nay" cuối Hôm nay. Nút nổi **Ghi** ở Hôm nay và Nhật ký ngày mở bảng chọn: Món ăn, Bổ sung, Nước, Buổi tập |
+| Ngày đang xem | Hôm nay và Nhật ký ngày dùng chung một ngày đang xem; ghi mới vào ngày đó; tiêu đề bảng ghi luôn hiện ngày. Tự về hôm nay khi app nằm nền quá 5 phút hoặc khi qua nửa đêm, trừ khi đang mở màn ghi hoặc màn sửa; đổi tab cũng về hôm nay |
 | Cảnh báo | Thẻ cảnh báo luôn đứng đầu Hôm nay, còn vượt thì còn hiện; vừa ghi mà vượt thì mở bảng cảnh báo; lịch vượt thì báo trước khi lưu. Không chặn việc ghi hay lưu |
 | Ẩn số calo | Một công tắc chung (Tôi → Hiển thị, biểu tượng mắt trên thẻ Năng lượng); khi bật, không màn nào hiện số kcal, và thẻ Năng lượng bỏ cả thanh calo; đạm (g), tỷ lệ đạm béo bột đường, đường bổ sung vẫn hiện |
 | Mạng | Không màn nào cần mạng; chỉ sao lưu Google Drive có trạng thái mất mạng |
@@ -51,11 +51,11 @@ flowchart TD
   K --> H
   subgraph Thanh dưới
     H[Hôm nay]
-    N[Nhật ký]
     B[Bổ sung]
     T[Tôi]
   end
   H --> G{{Bảng Ghi}}
+  H -->|Đã ghi hôm nay| N[Nhật ký ngày]
   N --> G
   G --> GM[Ghi món] --> KP[Chọn khẩu phần]
   GM --> NL[Nhập theo nhãn]
@@ -66,7 +66,6 @@ flowchart TD
   H --> CC[Chi tiết chất]
   H --> CW[Chi tiết cảnh báo]
   H --> LU[Lần uống hôm nay]
-  H -->|thẻ Vận động| N
   N --> SM[Sửa mục]
   B --> LU
   B --> SP[Chi tiết sản phẩm] --> DL[Đặt lịch uống]
@@ -108,7 +107,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  H[Hôm nay / Nhật ký] -->|1: Ghi| G[Bảng Ghi] -->|2: Món ăn| M[Ghi món]
+  H[Hôm nay / Nhật ký ngày] -->|1: Ghi| G[Bảng Ghi] -->|2: Món ăn| M[Ghi món]
   M -->|3: món gần đây| S[Đã lưu · Sửa · Hoàn tác]
   M -->|tìm, chọn| KP[Chọn khẩu phần] --> S
   M -->|không thấy| NL[Nhập theo nhãn] --> S
@@ -176,14 +175,14 @@ Ba loại cờ và cách tính ở plan (mục Cảnh báo giới hạn an toàn
 | Hồ sơ cơ thể / Hồ sơ | Giới, chiều cao, cân nặng, mức vận động (Hồ sơ từ Tôi có thêm tuổi, câu thuốc và bệnh, dòng nhắc thai kỳ) | Đồng ý; Tôi | Hiển thị calo; Tôi |
 | Hiển thị calo | Hiện hay ẩn số calo | Hồ sơ cơ thể | Hôm nay |
 | **Hôm nay** | Cảnh báo, lưu ý, lần uống tới, năng lượng, vi chất, nước, vận động, Bạn có biết | Thanh dưới | Bảng Ghi, Chi tiết chất, Chi tiết cảnh báo, Lần uống hôm nay, Ghi nước (thẻ Nước), Nhật ký (thẻ Vận động) |
-| **Nhật ký** | Mục đã ghi của ngày đang xem, có bộ lọc | Thanh dưới; thẻ Vận động (lọc Buổi tập) | Bảng Ghi, Sửa mục |
+| **Nhật ký ngày** (màn con) | Mục đã ghi của ngày đang xem, có bộ lọc | Hôm nay, mục "Đã ghi hôm nay" | Bảng Ghi, Sửa mục |
 | **Bổ sung** | Lần uống hôm nay, kho | Thanh dưới | Lần uống hôm nay, Chi tiết sản phẩm, Thêm sản phẩm |
 | **Tôi** | Hồ sơ, cài đặt | Thanh dưới | Các màn cài đặt |
 | Bảng Ghi | Chọn loại cần ghi | Nút Ghi | 4 màn ghi |
 | Ghi món, Chọn khẩu phần, Nhập theo nhãn | Ghi món ăn | Bảng Ghi | Màn trước |
 | Ghi bổ sung, Ghi một lần | Ghi lần uống | Bảng Ghi | Màn trước; Bảng cảnh báo |
 | Ghi nước, Ghi buổi tập | Ghi nước, buổi tập | Bảng Ghi; thẻ Nước | Màn trước |
-| Sửa mục | Sửa, xóa mục đã ghi | Nhật ký; "Sửa" | Nhật ký |
+| Sửa mục | Sửa, xóa mục đã ghi | Nhật ký ngày, "Đã ghi hôm nay"; "Sửa" | Nhật ký ngày, Hôm nay |
 | Lần uống hôm nay | Đánh dấu từng loại | Hôm nay; Bổ sung; thông báo | Màn trước |
 | Chi tiết chất | So với mức khuyến nghị, giới hạn, đóng góp, 7 ngày | Hôm nay | Nguồn số liệu; Sửa mục |
 | Chi tiết cảnh báo, Bảng cảnh báo, Bảng cảnh báo lịch | Cờ vượt giới hạn | Thẻ; sau khi lưu; thông báo | Nhật ký; Đặt lịch; Nguồn số liệu |
@@ -349,7 +348,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 │ └──────────────────────────┘ │
 │                      [+ Ghi] │
 ├──────────────────────────────┤
-│ Hôm nay Nhật ký Bổ sung  Tôi │
+│   Hôm nay   Bổ sung   Tôi    │
 └──────────────────────────────┘
 ```
 
@@ -489,11 +488,11 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 
 - Cường độ nằm trong tên hoạt động. kcal qua `CalorieText`, ghi "khoảng"; không "đốt", không cộng vào mục tiêu calo.
 
-### Nhật ký, Sửa mục
+### Nhật ký ngày, Sửa mục
 
 ```
 ┌──────────────────────────────┐  ┌──────────────────────────────┐
-│ Nhật ký      ‹ 23/11 ›       │  │ ←  Phở bò                    │
+│ ←  Nhật ký, 23/11 ▾          │  │ ←  Phở bò                    │
 │ Lọc [ Tất cả ▾ ]             │  ├──────────────────────────────┤
 ├──────────────────────────────┤  │ Khẩu phần [Bát] [−] 1 [+]    │
 │ Sáng                         │  │ Bữa [Sáng✓][Trưa][Tối][Phụ]  │
@@ -509,8 +508,6 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 │ Buổi tập                     │
 │  Đi bộ nhanh · 30 phút 06:30 │
 │                      [+ Ghi] │
-├──────────────────────────────┤
-│ Hôm nay Nhật ký Bổ sung  Tôi │
 └──────────────────────────────┘
 ```
 
@@ -539,7 +536,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 │  ⚠ Lịch vượt giới hạn (magie)│
 │             [+ Thêm sản phẩm]│
 ├──────────────────────────────┤
-│ Hôm nay Nhật ký Bổ sung  Tôi │
+│   Hôm nay   Bổ sung   Tôi    │
 └──────────────────────────────┘
 ```
 
@@ -707,7 +704,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 │ Nguồn số liệu              › │  └──────────────────────────────┘
 │ Giới thiệu                 › │
 ├──────────────────────────────┤
-│ Hôm nay Nhật ký Bổ sung  Tôi │
+│   Hôm nay   Bổ sung   Tôi    │
 └──────────────────────────────┘
 ```
 
@@ -764,7 +761,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 |---|---|---|---|---|
 | Hôm nay | Chưa ghi: Năng lượng hiện mục tiêu calo (ẩn số calo thì chỉ "Chưa có món nào hôm nay"), Vi chất "Chưa có món nào hôm nay" + [Ghi món], Nước "Chưa ghi nước hôm nay" + [+250 ml]; 7 ngày: "Chưa có ngày nào được ghi trong 7 ngày qua." | Khung xám nếu >300 ms | `ErrorState` + [Thử lại] | `WarningCard` đầu màn; dòng đường bổ sung |
 | Hôm nay – không có mục tiêu calo | 18 tuổi: "Chưa có mục tiêu calo cho người 18 tuổi." | – | – | Vi chất, giới hạn vẫn đủ |
-| Nhật ký | "Chưa có gì trong ngày này." + [Ghi] | Khung xám | "Chưa lưu được. Thử lại" | – |
+| Nhật ký ngày | "Chưa có gì trong ngày này." + [Ghi] | Khung xám | "Chưa lưu được. Thử lại" | – |
 | Bổ sung | "Kho đang trống. Thêm sản phẩm để theo dõi lần uống và ngày hết." | – | – | Sắp hết, hết hạn, lịch vượt |
 | Ghi món | Chỉ ô tìm và [Nhập theo nhãn] | Vòng xoay trong ô tìm | "Không thấy “bánh đúc”. Thử tên khác hoặc nhập theo nhãn." | Bảng cảnh báo |
 | Nhập theo nhãn, Ghi một lần | – | – | Nghi sai đơn vị: nhắc dưới ô, chưa lưu tới khi xác nhận | Bảng cảnh báo |
@@ -780,7 +777,7 @@ Khung ~360 dp. `[ ]` nút, `( )` lựa chọn, `▓▒░` thanh tiến độ.
 
 | Vị trí | Chữ |
 |---|---|
-| Thanh dưới, nút nổi | Hôm nay · Nhật ký · Bổ sung · Tôi · Ghi |
+| Thanh dưới, nút nổi | Hôm nay · Bổ sung · Tôi · Ghi |
 | Chào mừng | So lượng vi chất bạn nạp từ bữa ăn và thực phẩm bổ sung với mức khuyến nghị. · Chỉ để tham khảo, không thay lời khuyên của bác sĩ · Dữ liệu chỉ nằm trên máy này, không gửi đi đâu · Không cần mạng |
 | Điều kiện | Vài câu để chọn mức tham chiếu phù hợp. · Đang mang thai hoặc cho con bú? · Đang dùng thuốc theo chỉ định của bác sĩ, hoặc có bệnh mạn tính (vd. thận, gan, tim, tiểu đường)? · Có · Không |
 | Chưa dùng được | WholeWell hiện dành cho người từ 18 tuổi, không mang thai, không cho con bú. Hãy hỏi bác sĩ hoặc dược sĩ về dinh dưỡng và thực phẩm bổ sung. · Quay lại |

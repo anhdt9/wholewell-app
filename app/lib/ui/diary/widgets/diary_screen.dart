@@ -11,7 +11,8 @@ import 'diary_entry_tile.dart';
 
 enum _DiaryFilter { all, food, supplement, water, workout }
 
-/// Tab Nhật ký: món, bổ sung, nước, buổi tập của ngày đang xem; chạm để sửa, vuốt để xóa bổ sung hoặc buổi tập.
+/// Thân màn Nhật ký ngày (màn con mở từ Hôm nay): món, bổ sung, nước, buổi tập của ngày đang xem; chạm để sửa, vuốt để
+/// xóa.
 class DiaryScreen extends StatefulWidget {
   const DiaryScreen({super.key, required this.viewModel});
 

@@ -79,7 +79,7 @@ ui/<feature>/widgets → ui/<feature>/view_models → (domain/use_cases) → dat
 - ViewModel chỉ phụ thuộc repository trừu tượng và use case; không import `material_ui`.
 - Widget và ViewModel import `package:journal_db/models.dart`, **không** import `package:journal_db/journal_db.dart`. Không re-export để lách luật, không chép lại model.
 - Widget không import `data/`, `mobile_scanner`, `google_mlkit_*`, `image_picker`, không dùng `MethodChannel`.
-- Feature không import feature khác; phần dùng chung đặt trong `ui/core`, `ui/common` hoặc `design_system`. Ngoại lệ duy nhất: `home` ghép bốn tab (`today`, `diary`, `supplements`, `me`) được dùng màn và ViewModel của các tab đó. Test kiểm cả import, export, đường tương đối và `package:wholewell/`.
+- Feature không import feature khác; phần dùng chung đặt trong `ui/core`, `ui/common` hoặc `design_system`. Ngoại lệ duy nhất: `home` ghép ba tab (`today`, `supplements`, `me`) và mục "Đã ghi hôm nay" của `diary` vào Hôm nay (đặc tả today-diary-merge), được dùng màn và ViewModel của các phần đó. Test kiểm cả import, export, đường tương đối và `package:wholewell/`.
 - Engine (`health_engine`) không gọi service, không I/O.
 
 **Test kiểm toán** [app/test/architecture_rules_test.dart](../app/test/architecture_rules_test.dart) giữ các luật đang áp được với code hiện tại, mỗi luật có danh sách vi phạm **chỉ được giảm**. Luật về `data/`, ViewModel, feature thêm vào test này khi thư mục tương ứng ra đời.

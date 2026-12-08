@@ -227,7 +227,7 @@ void main() {
       await state.addWater(clock.now(), 250);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Nhật ký')));
+      await openDiaryDay(tester);
       await tester.pumpAndSettle();
       return state;
     }

@@ -436,8 +436,8 @@ void main() {
       final yWaters = await repo.waterOn(dayKey(yesterday));
       expect(yWaters.single.ml, 150);
 
-      // Sang tab Nhật ký -> lọc Nước -> chạm sửa thành 350 ml -> xóa.
-      await tester.tap(find.text('Nhật ký'));
+      // Mở Nhật ký ngày -> lọc Nước -> chạm sửa thành 350 ml -> xóa.
+      await openDiaryDay(tester);
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: find.byType(DiaryScreen), matching: find.text('Nước')).first);
       await tester.pumpAndSettle();

@@ -44,7 +44,7 @@ Hôm nay (đạt gì) và Nhật ký (đã ghi gì) là hai mặt của cùng m�
 
 ## Tiêu chí đạt
 
-- [ ] Thanh dưới còn 3 tab; Back từ Bổ sung và Tôi về Hôm nay; mở Bổ sung, Tôi từ thông báo đúng tab.
+- [x] Thanh dưới còn 3 tab; Back từ Bổ sung và Tôi về Hôm nay; mở Bổ sung từ thông báo ("Có sản phẩm sắp hết") đúng tab (không thông báo nào mở tab Tôi).
 - [ ] "Đã ghi hôm nay" ở cuối phần nội dung, dưới thẻ Năng lượng, trên "Bạn có biết"; tối đa 6 lần ghi mới nhất của đúng ngày đang xem, mới nhất ở trên, đủ bốn loại.
 - [ ] Chạm một dòng mở đúng màn sửa; vuốt xóa có Hoàn tác, số liệu cả màn cập nhật.
 - [ ] "Xem tất cả ({n})" / "Mở Nhật ký ngày" mở Nhật ký ngày của đúng ngày, lọc và xếp như cũ; quay lại về Hôm nay đúng vị trí cuộn.
