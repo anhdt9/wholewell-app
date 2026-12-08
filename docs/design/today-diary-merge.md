@@ -3,12 +3,13 @@
 Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/today-diary-merge.md](../specs/today-diary-merge.md)
 
+Viết lại 08/12/2026 cho khớp màn Hôm nay hiện tại (khung "Cảnh báo hôm nay", bố cục ba phần); bỏ hàng "Cần chú ý" của bản 07/12.
+
 ## Luồng người dùng
 
 ```mermaid
 flowchart LR
-  T[Hôm nay] -- chạm mục Cần chú ý --> V[Vi chất: cuộn tới và mở chất đó]
-  T -- chạm dòng Đã ghi --> S[Sửa món, lần uống, nước, buổi tập]
+  T[Hôm nay] -- chạm dòng Đã ghi --> S[Sửa món, lần uống, nước, buổi tập]
   T -- vuốt dòng Đã ghi --> X[Xóa, Hoàn tác]
   T -- Xem tất cả --> N[Nhật ký ngày: lọc, xếp, sửa, xóa]
   T -- Ghi --> B[Bảng Ghi]
@@ -19,8 +20,8 @@ flowchart LR
 
 | Màn | Đổi gì | Vào từ | Ra tới |
 |---|---|---|---|
-| Hôm nay | Thêm hàng Cần chú ý và mục Đã ghi hôm nay; thứ tự phần mới | Tab | Mọi màn như hiện nay, Nhật ký ngày |
-| Nhật ký ngày | `DiaryScreen` hiện có, mở thành màn con của Hôm nay (không còn là tab) | Xem tất cả | Hôm nay |
+| Hôm nay | Thêm mục "Đã ghi hôm nay" cuối phần nội dung | Tab | Mọi màn như hiện nay, Nhật ký ngày |
+| Nhật ký ngày | `DiaryScreen` hiện có, thành màn con (không còn là tab) | Xem tất cả | Hôm nay |
 | Thanh dưới | Còn ba tab: Hôm nay, Bổ sung, Tôi | — | — |
 
 ## Wireframe
@@ -29,73 +30,84 @@ flowchart LR
 
 ```
 ┌──────────────────────────────────┐
-│ ‹  Hôm nay, 7/12 ▾  ›        🔔¹ │
+│ ‹  Hôm nay, 8/12 ▾  ›        🔔² │
 ├──────────────────────────────────┤
-│ Cần chú ý                        │
-│ Vượt: Kẽm, Natri · Thiếu: 6 chất │  ← chạm một mục: tới chất đó
+│ TRÊN (như hiện nay)              │
+│ ┌ Cảnh báo hôm nay (2)      ✕ ┐  │
+│ │ ⚠ Kẽm 46 mg …              │  │
+│ └────────────────────────────┘  │
+│ ⏰ Lần uống 12:00  [Uống sớm?] ✕ │
 ├──────────────────────────────────┤
-│ Đường và muối                    │  ← nutrient-groups
-│ 🍬 18 g · 🧂 2.450/2.300 mg ⚠    │
-├──────────────────────────────────┤
-│ ⏰ Lần uống tiếp theo 12:00     │
-├──────────────────────────────────┤
-│ Vitamin và khoáng chất           │  ← 7 nhóm gập mở
-│ [Tất cả][Có bổ sung][Thiếu][Vượt]│
-│ Magie ▾ · Canxi ▾ · D3 ▾ · …     │
-│ [ Hiện thêm 9 chất ⌄ ]           │
-├──────────────────────────────────┤
-│ Năng lượng và đa lượng           │
-│ 💧 Nước 450 ml  [+50] [Khác…]    │  ← water-quick-add
-├──────────────────────────────────┤
-│ Đã ghi hôm nay                   │
-│ 12:05  Cơm gà · 1 chén           │
-│ 11:40  Nước · 200 ml             │
-│ 09:00  Bluebonnet Magnesium      │
-│ 08:10  Phở bò                    │
+│ NỘI DUNG                         │
+│ 💧 Nước uống 800 ml [+50][Khác…] │
+│ Vitamin và khoáng chất           │
+│ [Tất cả][Dưới mức][Vượt]…        │
+│ Magie ▸ · Canxi ▸ · …            │
+│ Năng lượng                       │
+│ ◔ 1.240 / 2.400 kcal · đạm béo carb│
+│                                  │
+│ Đã ghi hôm nay                   │  ← MỚI
+│ 🍜 Trà sữa trân châu       10:25 │
+│    1 gói                         │
+│ 💊 Kẽm 15                  09:30 │
+│    1 viên                        │
+│ 💧 Nước                    09:40 │
+│    50 ml                         │
+│ 🍜 Phở bò                  07:20 │
+│    1 tô                          │
+│ 🏃 Đi bộ nhanh             06:00 │
+│    35 phút                       │
 │ …tối đa 6 dòng                   │
-│ [ Xem tất cả ]                   │
+│            Xem tất cả (14)  ›    │
+├──────────────────────────────────┤
+│ CUỐI (như hiện nay)              │
+│ Bạn có biết · nhắc sao lưu · lưu ý│
 └──────────────────────────────────┘
                          [＋ Ghi]
+┌────────┬────────┬────────┐
+│Hôm nay │Bổ sung │  Tôi   │
+└────────┴────────┴────────┘
 ```
 
-- **Cần chú ý:** một hàng tóm tắt, tối đa hai dòng chữ; chất vượt giới hạn tô màu cảnh báo; "Thiếu: {n} chất" là số chất chưa đủ mức đủ (không tính chất chưa có số thực phẩm); chạm "Thiếu" bật bộ lọc Thiếu ở Vi chất và cuộn tới. Không có chất nào cần chú ý: hàng ghi "Hôm nay chưa có gì cần chú ý" (chữ nhạt) hoặc ẩn khi chưa ghi gì.
-- **Đã ghi hôm nay:** mỗi dòng là một lần ghi, **mới nhất ở trên**, ghi đủ loại (món, bổ sung, nước, buổi tập) với biểu tượng nhỏ của loại. Chạm mở màn sửa đúng loại như ở Nhật ký hiện nay; vuốt sang trái xóa, có "Hoàn tác" (cùng cơ chế). Tối đa 6 dòng.
-- **Xem tất cả:** mở Nhật ký ngày của đúng ngày đang xem.
-- Nút nổi "Ghi" giữ như hiện nay (co thành nút tròn khi cuộn).
+- **Đã ghi hôm nay:** tiêu đề mục cùng kiểu "Vitamin và khoáng chất", "Năng lượng". Mỗi dòng là một lần ghi, **mới nhất ở trên**, cùng kiểu dòng ở Nhật ký (biểu tượng loại, tên, dòng phụ lượng, giờ bên phải). Chạm mở màn sửa đúng loại; vuốt sang trái xóa ngay, "Đã xóa {tên}" kèm "Hoàn tác". Tối đa 6 dòng.
+- **Nút cuối mục:** "Xem tất cả ({n})" khi ngày có hơn 6 lần ghi; "Mở Nhật ký ngày" khi từ 6 trở xuống. Nút chữ, căn phải, mũi tên ›.
+- **Ngày chưa ghi gì:** không có mục (thẻ gợi ý ở phần trên đã mời ghi).
+- **Ngày khác:** tiêu đề "Đã ghi ngày {d/m}".
+- Nút nổi "Ghi" (hôm nay) và "Sửa" (ngày cũ) giữ như hiện nay.
 
 ### Nhật ký ngày (màn con)
 
 ```
 ┌──────────────────────────────────┐
-│ ←  Nhật ký, 7/12             Ghi │
+│ ←   Nhật ký, 8/12 ▾   ›          │
 │ [Tất cả][Món][Bổ sung][Nước][Tập]│
 │ …như tab Nhật ký hiện nay…       │
 └──────────────────────────────────┘
+                         [＋ Ghi]
 ```
 
-- Giống hệt tab Nhật ký hiện nay (bộ lọc, xếp theo bữa hoặc giờ, vuốt xóa, nút nổi Ghi), thêm nút quay lại ở góc trái; không thanh dưới.
+- Giống tab Nhật ký hiện nay (bộ lọc, xếp theo bữa hoặc giờ, vuốt xóa, nút nổi Ghi/Sửa), thêm nút quay lại; không thanh dưới. Đổi ngày ở đây thì quay lại Hôm nay cũng là ngày đó.
 
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Hôm nay, Đã ghi | "Chưa ghi gì hôm nay" kèm nút Ghi | Khung chờ riêng từng phần, không chặn cả màn | Giữ thông báo lỗi đọc nhật ký hiện có | Chất vượt giới hạn ở Cần chú ý |
+| Hôm nay, Đã ghi | Không dựng mục | Chưa dựng mục tới khi có dữ liệu | Giữ thông báo lỗi đọc nhật ký hiện có; xóa lỗi thì dòng hiện lại kèm thông báo | Ở khung "Cảnh báo hôm nay" (không đổi) |
 | Nhật ký ngày | Như Nhật ký hiện nay | Như hiện nay | Như hiện nay | — |
 
 ## Nội dung chữ
 
 | Vị trí | Chữ hiển thị |
 |---|---|
-| Hàng tóm tắt | Cần chú ý · Vượt: {chất, chất} · Thiếu: {n} chất |
-| Không có gì cần chú ý | Hôm nay chưa có gì cần chú ý |
-| Mục | Đã ghi hôm nay · Xem tất cả |
-| Trống | Chưa ghi gì hôm nay |
+| Tiêu đề mục | Đã ghi hôm nay · Đã ghi ngày {d/m} |
+| Nút cuối mục | Xem tất cả ({n}) · Mở Nhật ký ngày |
+| Xóa | Đã xóa {tên} · Hoàn tác |
 | Tiêu đề màn con | Nhật ký, {ngày} |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
 - [ ] Lời lẽ đúng vai tham chiếu, không viết tắt chuẩn
 - [ ] Ẩn số calo được tôn trọng
-- [ ] Tối đa 3 lần chạm cho thao tác chính (ghi: 2 chạm; sửa một lần ghi: 2 chạm; xem chất vượt: 2 chạm)
+- [ ] Tối đa 3 lần chạm cho thao tác chính (ghi: 2 chạm; sửa một lần ghi gần đây: 1 chạm; xem cả ngày: 1 chạm)
 - [ ] Cỡ chữ 200%, vùng chạm 48 dp, tương phản AA
 - [ ] Không quảng cáo ở màn Hôm nay
