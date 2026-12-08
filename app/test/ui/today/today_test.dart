@@ -561,7 +561,7 @@ void main() {
     await tester.ensureVisible(chip);
     await tester.tap(chip);
     await tester.pumpAndSettle();
-    expect(find.text('Sắt'), findsOneWidget);
+    expect(find.text('Sắt'), findsNWidgets(2), reason: 'khung cảnh báo (mục thứ hai) và dòng trong danh sách');
     expect(inBanner(find.text('Kẽm')), findsOneWidget);
     expect(find.text('Kẽm'), findsNWidgets(2), reason: 'thẻ và dòng trong danh sách');
     expect(find.text('Vitamin tổng hợp'), findsNothing);
@@ -577,7 +577,7 @@ void main() {
     expect(find.textContaining('hôm nay'), findsNothing, reason: 'ngày khác không ghi "hôm nay"');
     await app.setDay(d);
     await tester.pumpAndSettle();
-    expect(find.text('Xem chi tiết'), findsOneWidget);
+    expect(find.text('Xem chi tiết'), findsNWidgets(2), reason: 'khung cảnh báo: kẽm, sắt');
 
     // Magie vượt sau cùng (giới hạn chỉ tính bổ sung): dòng vẫn ghi phạm vi.
     await dose('Magie', 3, 'magnesium', 500);

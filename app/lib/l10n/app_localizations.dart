@@ -6679,30 +6679,6 @@ abstract class AppLocalizations {
   /// **'{amount} mg · chưa có mức tham chiếu'**
   String todayEpaDhaValue(String amount);
 
-  /// Thẻ Đường và muối: tên dòng natri.
-  ///
-  /// In vi, this message translates to:
-  /// **'Muối (natri)'**
-  String get todaySodiumName;
-
-  /// Thẻ Đường và muối: natri trong ngày trên giới hạn.
-  ///
-  /// In vi, this message translates to:
-  /// **'{amount} / {limit} mg'**
-  String todaySodiumValueLimit(String amount, String limit);
-
-  /// Thẻ Đường và muối: natri vượt giới hạn, dòng phụ màu cảnh báo.
-  ///
-  /// In vi, this message translates to:
-  /// **'Vượt giới hạn {excess} mg'**
-  String todaySodiumOver(String excess);
-
-  /// Thẻ Đường và muối: món nhập theo nhãn chưa có số natri.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa tính natri của {count} món (nhãn không ghi).'**
-  String todaySodiumUnknown(int count);
-
   /// Thẻ Năng lượng: tên dòng chất xơ, dòng cuối bảng đạm, béo, carb (chủ dự án chọn 07/12/2026).
   ///
   /// In vi, this message translates to:
@@ -6744,6 +6720,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chất xơ tính theo gam, so với mức ước tính.'**
   String get todayFiberNote;
+
+  /// Hôm nay: nút ✕ ẩn thẻ cảnh báo đường hay natri (chủ dự án chọn 08/12/2026).
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn, xem lại ở chuông'**
+  String get todayAlertHideTooltip;
+
+  /// Hôm nay: thông báo sau khi ẩn thẻ cảnh báo đường hay natri.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ẩn. Xem lại ở chuông cảnh báo.'**
+  String get todayAlertHidden;
+
+  /// Bảng chuông: tiêu đề mục đường bổ sung quá giới hạn mỗi bữa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường bổ sung quá mức mỗi bữa'**
+  String get todayAlertsSugarSection;
+
+  /// Hôm nay: tiêu đề khung gom mọi cảnh báo chưa đọc, có ✕ đóng cả khung (chủ dự án chọn 08/12/2026).
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảnh báo hôm nay ({count})'**
+  String todayWarningsTitle(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

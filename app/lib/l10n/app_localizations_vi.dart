@@ -3903,24 +3903,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get todaySodiumName => 'Muối (natri)';
-
-  @override
-  String todaySodiumValueLimit(String amount, String limit) {
-    return '$amount / $limit mg';
-  }
-
-  @override
-  String todaySodiumOver(String excess) {
-    return 'Vượt giới hạn $excess mg';
-  }
-
-  @override
-  String todaySodiumUnknown(int count) {
-    return 'Chưa tính natri của $count món (nhãn không ghi).';
-  }
-
-  @override
   String get todayFiberName => 'Chất xơ';
 
   @override
@@ -3948,4 +3930,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayFiberNote => 'Chất xơ tính theo gam, so với mức ước tính.';
+
+  @override
+  String get todayAlertHideTooltip => 'Ẩn, xem lại ở chuông';
+
+  @override
+  String get todayAlertHidden => 'Đã ẩn. Xem lại ở chuông cảnh báo.';
+
+  @override
+  String get todayAlertsSugarSection => 'Đường bổ sung quá mức mỗi bữa';
+
+  @override
+  String todayWarningsTitle(int count) {
+    return 'Cảnh báo hôm nay ($count)';
+  }
 }

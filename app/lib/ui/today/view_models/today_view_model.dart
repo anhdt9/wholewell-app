@@ -26,6 +26,7 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
 import '../../../data/services/notification_service.dart';
+import '../../../domain/added_sugar.dart' show addedSugarId;
 import '../../../domain/nutrient_groups.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
 import '../../../domain/ul_seen.dart';
@@ -53,6 +54,7 @@ export '../../../domain/nutrient_groups.dart'
         SodiumSummary,
         SupplementNutrientSource;
 export '../../../domain/number_format.dart' show fmtGrouped;
+export '../../../domain/added_sugar.dart' show addedSugarId;
 
 class TodayViewModel extends ChangeNotifier {
   TodayViewModel({
@@ -518,7 +520,7 @@ class TodayViewModel extends ChangeNotifier {
   /// ý lịch hiện tại, chỉ các mục có lúc bấm. Ghi lỗi thì bỏ qua (huy hiệu còn, bấm lại được).
   Future<void> markAllAlertsRead() async {
     if (!viewingToday) return;
-    final ids = [for (final f in unseenUlFlags) f.nutrientId];
+    final ids = [for (final f in unseenUlFlags) f.nutrientId, if (sugarAlertUnseen) addedSugarId];
     final notices = unacknowledgedNotices.isEmpty ? const <ScheduleNotice>[] : scheduleNotices;
     if (ids.isEmpty && notices.isEmpty) return;
     // Một giao dịch: không ghi được nửa chừng, cài đặt chỉ nạp lại một lần (rà soát P2-2).
@@ -574,10 +576,41 @@ class TodayViewModel extends ChangeNotifier {
 
   /// Số trên huy hiệu chuông: chất vượt chưa đọc + lưu ý chưa "Đã hiểu" (đặc tả alerts-improve-1, mục D); 0 thì
   /// chuông không có huy hiệu.
-  int get alertsBadgeCount => viewingToday ? unseenUlFlags.length + unacknowledgedNotices.length : 0;
+  int get alertsBadgeCount =>
+      viewingToday ? unseenUlFlags.length + unacknowledgedNotices.length + (sugarAlertUnseen ? 1 : 0) : 0;
 
-  /// Chuông hiện khi xem hôm nay, đã đọc xong dữ liệu và có chất vượt hoặc lưu ý lịch, kể cả đã đọc.
-  bool get showAlertsBell => viewingToday && alertsLoaded && (ulFlags.isNotEmpty || scheduleNotices.isNotEmpty);
+  /// Có bữa quá giới hạn đường bổ sung trong ngày đang xem (thẻ cảnh báo đường, mục trong chuông).
+  bool get sugarOverLimit => report?.sugar.mealsOverLimit.isNotEmpty ?? false;
+
+  /// Cảnh báo đường hôm nay chưa đọc (chưa bấm ✕ hay "Đánh dấu đã đọc"); ngày khác luôn false.
+  bool get sugarAlertUnseen => viewingToday && sugarOverLimit && !_seenUl.contains(addedSugarId);
+
+  /// Chất vượt chưa đọc cho khung "Cảnh báo hôm nay": chất vừa vượt gần nhất trước, rồi theo % vượt.
+  List<UlFlag> get warningUlFlags {
+    final latest = latestUlFlag;
+    final unseen = unseenUlFlags;
+    if (latest == null) return unseen;
+    return [
+      latest,
+      for (final f in unseen)
+        if (f.nutrientId != latest.nutrientId) f,
+    ];
+  }
+
+  /// Khung cảnh báo có mục chưa đọc (chỉ hôm nay).
+  bool get hasTodayWarnings => viewingToday && (warningUlFlags.isNotEmpty || sugarAlertUnseen);
+
+  /// ✕ của khung cảnh báo: ghi đã đọc mọi chất vượt và cảnh báo đường đang có hôm nay (xem lại ở chuông). Lưu ý lịch
+  /// không đổi (có "Đã hiểu" riêng). Ghi lỗi thì bỏ qua.
+  Future<void> hideTodayWarnings() async {
+    if (!viewingToday) return;
+    final ids = [for (final f in unseenUlFlags) f.nutrientId, if (sugarAlertUnseen) addedSugarId];
+    if (ids.isEmpty) return;
+    await _settingsRepo.markUlSeen(clock.now(), ids);
+  }
+
+  bool get showAlertsBell =>
+      viewingToday && alertsLoaded && (ulFlags.isNotEmpty || scheduleNotices.isNotEmpty || sugarOverLimit);
 
   /// Bộ câu nhắc lịch hiện tại đã được thu gọn.
   bool noticesCollapsed(List<ScheduleNotice> notices) =>

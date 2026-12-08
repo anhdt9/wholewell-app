@@ -238,13 +238,16 @@ void main() {
       expect(spoken.where((l) => l == 'Uống sớm?'), hasLength(1), reason: '$spoken');
       handle.dispose();
 
-      for (final target in [title, button]) {
-        await tester.tap(target);
-        await tester.pumpAndSettle();
-        expect(find.byType(TodayDosesScreen), findsOneWidget);
-        await tester.tap(find.byType(BackButton));
-        await tester.pumpAndSettle();
-      }
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      expect(find.byType(TodayDosesScreen), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      // "Uống sớm?" ghi ngay lần theo lịch, không mở màn (chủ dự án chọn 08/12/2026).
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.byType(TodayDosesScreen), findsNothing);
+      expect((await state.dayData()).doses, hasLength(1));
       expect(tester.takeException(), isNull);
     });
   });

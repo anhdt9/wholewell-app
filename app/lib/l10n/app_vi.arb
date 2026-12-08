@@ -5820,40 +5820,6 @@
       }
     }
   },
-  "todaySodiumName": "Muối (natri)",
-  "@todaySodiumName": {
-    "description": "Thẻ Đường và muối: tên dòng natri."
-  },
-  "todaySodiumValueLimit": "{amount} / {limit} mg",
-  "@todaySodiumValueLimit": {
-    "description": "Thẻ Đường và muối: natri trong ngày trên giới hạn.",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "limit": {
-        "type": "String"
-      }
-    }
-  },
-  "todaySodiumOver": "Vượt giới hạn {excess} mg",
-  "@todaySodiumOver": {
-    "description": "Thẻ Đường và muối: natri vượt giới hạn, dòng phụ màu cảnh báo.",
-    "placeholders": {
-      "excess": {
-        "type": "String"
-      }
-    }
-  },
-  "todaySodiumUnknown": "Chưa tính natri của {count} món (nhãn không ghi).",
-  "@todaySodiumUnknown": {
-    "description": "Thẻ Đường và muối: món nhập theo nhãn chưa có số natri.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "todayFiberName": "Chất xơ",
   "@todayFiberName": {
     "description": "Thẻ Năng lượng: tên dòng chất xơ, dòng cuối bảng đạm, béo, carb (chủ dự án chọn 07/12/2026)."
@@ -5907,5 +5873,26 @@
   "todayFiberNote": "Chất xơ tính theo gam, so với mức ước tính.",
   "@todayFiberNote": {
     "description": "Thẻ Năng lượng: ghi chú dưới bảng đạm, béo, carb khi có dòng chất xơ."
+  },
+  "todayAlertHideTooltip": "Ẩn, xem lại ở chuông",
+  "@todayAlertHideTooltip": {
+    "description": "Hôm nay: nút ✕ ẩn thẻ cảnh báo đường hay natri (chủ dự án chọn 08/12/2026)."
+  },
+  "todayAlertHidden": "Đã ẩn. Xem lại ở chuông cảnh báo.",
+  "@todayAlertHidden": {
+    "description": "Hôm nay: thông báo sau khi ẩn thẻ cảnh báo đường hay natri."
+  },
+  "todayAlertsSugarSection": "Đường bổ sung quá mức mỗi bữa",
+  "@todayAlertsSugarSection": {
+    "description": "Bảng chuông: tiêu đề mục đường bổ sung quá giới hạn mỗi bữa."
+  },
+  "todayWarningsTitle": "Cảnh báo hôm nay ({count})",
+  "@todayWarningsTitle": {
+    "description": "Hôm nay: tiêu đề khung gom mọi cảnh báo chưa đọc, có ✕ đóng cả khung (chủ dự án chọn 08/12/2026).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

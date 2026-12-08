@@ -15,6 +15,7 @@ import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../core/nutrient_units.dart';
 import '../../core/text_measure.dart';
+import '../../labels.dart';
 import '../view_models/today_view_model.dart';
 import 'tile_avatar.dart';
 import 'ul_source_text.dart';
@@ -205,6 +206,22 @@ class _AlertsContent extends StatelessWidget {
             _UlCard(flag: f, split: vm.ulSourceSplit(f), pack: vm.pack, onTap: () => onOpenNutrient(f.nutrientId)),
           ],
           if (anySupplement) ...[const SizedBox(height: AppSpacing.sm), Text(l10n.todayUlFooter, style: grey)],
+        ],
+        // Đường bổ sung quá giới hạn mỗi bữa (chủ dự án chọn 08/12/2026): xem lại khi đã ẩn thẻ ở Hôm nay.
+        if (vm.report case final r? when vm.sugarOverLimit) ...[
+          const SizedBox(height: AppSpacing.xl),
+          _SectionTitle(icon: Symbols.warning, text: l10n.todayAlertsSugarSection, color: context.wwColors.warning),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.todaySugarMealsOver(
+              fmt(vm.pack.addedSugarMaxGramsPerMeal),
+              [
+                for (final a in r.sugar.mealsOverLimit)
+                  l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams)),
+              ].join(', '),
+            ),
+            style: tabularNumberStyle(t.bodyMedium),
+          ),
         ],
         // 2. Lưu ý lịch hôm nay (cả lưu ý đã "Đã hiểu"); không có thì ẩn cả mục (rà soát UX 04/12/2026, mục 25).
         if (notices.isNotEmpty) ...[

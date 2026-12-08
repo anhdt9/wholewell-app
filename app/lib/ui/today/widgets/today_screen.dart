@@ -122,6 +122,14 @@ class _TodayScreenState extends State<TodayScreen> {
     if (await _vm.undoQuickWater(done) is Err) AppFeedback.show(messenger, l10n.saveFailedSnack);
   }
 
+  /// ✕ của khung cảnh báo: ẩn mọi cảnh báo đang có hôm nay, báo chỗ xem lại.
+  Future<void> _hideWarnings() async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final l10n = AppLocalizations.of(context);
+    await _vm.hideTodayWarnings();
+    if (messenger != null) AppFeedback.show(messenger, l10n.todayAlertHidden);
+  }
+
   /// "Khác…": nhập một lượng rồi ghi như nút nhanh.
   Future<void> _addOtherWater() async {
     final ml = await showWaterAmountSheet(context);
@@ -196,31 +204,31 @@ class _TodayScreenState extends State<TodayScreen> {
       // Danh sách vi chất trải hết bề ngang; thẻ có lề 16. Đáy chừa cho nút nổi.
       padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.fabClearance),
       children: [
-        // Thẻ vượt giới hạn chỉ khi xem hôm nay (ui-fixes-batch-1, mục 7).
-        if (isToday && vm.latestUlFlag != null)
+        // Khung "Cảnh báo hôm nay" luôn trên cùng (chủ dự án chọn 08/12/2026): mọi cảnh báo chưa đọc (mỗi chất vượt giới
+        // hạn an toàn, chất vừa vượt gần nhất trước; đường bổ sung quá mức mỗi bữa). ✕ đóng cả khung, xem lại ở chuông;
+        // có cảnh báo mới thì khung hiện lại với mục đó. Chỉ khi xem hôm nay (ui-fixes-batch-1, mục 7).
+        if (isToday && vm.hasTodayWarnings)
           gutter(
-            _UlBanner(
-              flag: vm.latestUlFlag!,
-              split: vm.ulSourceSplit(vm.latestUlFlag!),
-              pack: pack,
-              // Xem chi tiết: ghi đã đọc, quay lại thì thẻ ẩn; xem lại qua chuông (alerts-improve-1, mục D).
-              onOpenNutrient: (id) {
-                unawaited(vm.markUlSeen(id));
-                unawaited(context.pushOnce<void>(AppRoutes.nutrient(id)));
-              },
+            _WarningsBox(
+              count: vm.warningUlFlags.length + (vm.sugarAlertUnseen ? 1 : 0),
+              onClose: () => unawaited(_hideWarnings()),
+              children: [
+                for (final f in vm.warningUlFlags)
+                  _UlBanner(
+                    flag: f,
+                    split: vm.ulSourceSplit(f),
+                    pack: pack,
+                    // Xem chi tiết: ghi đã đọc, quay lại thì mục ẩn; xem lại qua chuông (alerts-improve-1, mục D).
+                    onOpenNutrient: (id) {
+                      unawaited(vm.markUlSeen(id));
+                      unawaited(context.pushOnce<void>(AppRoutes.nutrient(id)));
+                    },
+                  ),
+                if (vm.sugarAlertUnseen)
+                  _SugarOverCard(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal, isToday: isToday),
+              ],
             ),
           ),
-        // Cảnh báo luôn ở trên cùng (chủ dự án chọn 08/12/2026). Đường, muối: mỗi chất một thẻ, chỉ khi chất đó vượt. Số trong ngày thường
-        // thấp hơn thực tế (gia vị nêm, nước chấm ít khi ghi), nên chỉ lúc vượt là đáng tin.
-        if (r.sugar.mealsOverLimit.isNotEmpty)
-          gutter(_SugarOverCard(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal, isToday: isToday)),
-        // Thẻ vượt giới hạn đang ghi natri thì không thêm thẻ natri (khỏi lặp).
-        if (vm.sodium case final na?
-            when na.overLimit &&
-                na.amount != null &&
-                na.limit != null &&
-                !(isToday && vm.latestUlFlag?.nutrientId == 'sodium'))
-          gutter(_SodiumOverCard(sodium: na, onOpen: () => context.pushOnce<void>(AppRoutes.nutrient('sodium')))),
         if (vm.caution) gutter(SafetyNote(message: l10n.cautionBanner)),
         if (vm.pendingDriveDelete)
           gutter(
@@ -420,10 +428,14 @@ class _NextDoseCardState extends State<_NextDoseCard> {
   Future<void> _markSlotTaken(List<Schedule> slotItems, String todayStr) async {
     if (_busy) return;
     // Giờ lúc chạm, không phải lúc dựng thẻ (rà soát 03/12, L1). Đã ra khỏi khung hay qua ngày thì chỉ làm mới thẻ.
+    // "Uống sớm?" (1 giờ trước giờ uống) cũng ghi ngay cho lần theo lịch (chủ dự án chọn 08/12/2026).
     final now = clock.now();
-    if (dayKey(now) != todayStr ||
-        classifyNextDosePhase(schedule: slotItems.first, scheduleDay: todayStr, now: now) !=
-            ScheduleWindowPhase.inWindow) {
+    final first = slotItems.first;
+    final phase = classifyNextDosePhase(schedule: first, scheduleDay: todayStr, now: now);
+    final allowed =
+        phase == ScheduleWindowPhase.inWindow ||
+        (phase == ScheduleWindowPhase.early && offersTakeEarly(schedule: first, scheduleDay: todayStr, now: now));
+    if (dayKey(now) != todayStr || !allowed) {
       _refresh();
       return;
     }
@@ -559,14 +571,15 @@ class _NextDoseCardState extends State<_NextDoseCard> {
     final inWindow = phase == ScheduleWindowPhase.inWindow;
     // Ngoài khung: quá giờ là "Đánh dấu"; trước giờ uống (thẻ chỉ hiện trong 1 giờ trước) là "Uống sớm?".
     final outsideLabel = upcoming ? l10n.todayTakeEarly : l10n.todayMark;
-    // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
+    // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được"). "Uống sớm?" ghi ngay lần
+    // theo lịch; "Đánh dấu" (quá giờ) mở Lần uống hôm nay để chọn giờ đã uống.
     Widget outsideButton(String label) => OutlinedButton(
       // Lề trong 12 cố định để ở 360 dp giờ uống còn nằm một dòng cạnh nút.
       style: OutlinedButton.styleFrom(
         foregroundColor: cs.onSecondaryContainer,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       ),
-      onPressed: openAll,
+      onPressed: upcoming ? (_busy ? null : () => _markSlotTaken(slotItems, todayStr)) : openAll,
       child: Text(label),
     );
     final close = upcoming
@@ -1408,33 +1421,47 @@ class _SugarOverCard extends StatelessWidget {
   }
 }
 
-/// Thẻ cảnh báo natri (đặc tả nutrient-groups): chỉ dựng khi natri trong ngày vượt giới hạn; chạm mở Chi tiết chất.
-class _SodiumOverCard extends StatelessWidget {
-  const _SodiumOverCard({required this.sodium, required this.onOpen});
+/// Khung "Cảnh báo hôm nay": tiêu đề, số cảnh báo, ✕ đóng cả khung; bên trong là từng thẻ cảnh báo.
+class _WarningsBox extends StatelessWidget {
+  const _WarningsBox({required this.count, required this.onClose, required this.children});
 
-  /// Đã vượt: [SodiumSummary.amount], [SodiumSummary.limit] khác null.
-  final SodiumSummary sodium;
-  final VoidCallback onOpen;
+  final int count;
+  final VoidCallback onClose;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final fg = context.wwColors.onWarningContainer;
     final l10n = AppLocalizations.of(context);
-    final small = t.bodySmall?.copyWith(color: fg);
-    final na = sodium;
-    return NoticeCard(
-      tone: NoticeTone.warning,
-      title: l10n.todaySodiumName,
-      onTap: onOpen,
-      children: [
-        Text(
-          l10n.todaySodiumValueLimit(fmtGrouped(na.amount!), fmtGrouped(na.limit!)),
-          style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg, fontWeight: FontWeight.w500)),
+    final t = Theme.of(context).textTheme;
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.mediumRadius,
+        side: BorderSide(color: context.wwColors.warning),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, AppSpacing.xs, AppSpacing.xs, AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(header: true, child: Text(l10n.todayWarningsTitle(count), style: t.titleSmall)),
+                ),
+                IconButton(tooltip: l10n.todayAlertHideTooltip, icon: const Icon(Symbols.close), onPressed: onClose),
+              ],
+            ),
+            for (final (i, c) in children.indexed) ...[
+              if (i > 0) const SizedBox(height: AppSpacing.sm),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+                child: c,
+              ),
+            ],
+          ],
         ),
-        Text(l10n.todaySodiumOver(fmtGrouped(na.excess)), style: tabularNumberStyle(small)),
-        if (na.unknownFoods > 0) Text(l10n.todaySodiumUnknown(na.unknownFoods), style: small),
-      ],
+      ),
     );
   }
 }

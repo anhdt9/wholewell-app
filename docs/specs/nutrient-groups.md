@@ -80,6 +80,8 @@ Chủ dự án mở app chủ yếu để **xem thiếu gì, vượt gì**, và 
 
 - **Thẻ Đường và muối chỉ hiện khi vượt (chủ dự án chọn 08/12/2026):** số đường và natri trong ngày thường thấp hơn thực tế (gia vị nêm, nước chấm, nhãn không tách đường bổ sung) nên lúc "chưa vượt" không đáng tin. Thẻ chỉ dựng khi có bữa quá 10 g đường bổ sung hoặc natri quá 2.300 mg, là thẻ cảnh báo và chỉ có dòng đang vượt. Bỏ dòng "Dưới mức khuyến nghị 1.500 mg" (1.500 mg là mức ước tính đủ, ăn dưới mức này hầu như luôn do ghi thiếu). Natri về lại "Các chất khác" để xem số; không bao giờ tính là "dưới mức" (lọc Dưới mức khuyến nghị, tóm tắt Thiếu).
 
+- **Khung "Cảnh báo hôm nay" (chủ dự án chọn 08/12/2026):** cảnh báo luôn ở trên cùng tab Hôm nay, trong một khung có ✕ đóng cả khung (xem lại ở chuông). Natri vượt là một mục như mọi chất vượt giới hạn; đường quá 10 g một bữa là một mục riêng và có trong chuông. Thay thẻ Đường và muối.
+
 ## Ngoài phạm vi
 
 - Màn cho người dùng tự thêm xóa nhóm (hàm đã chừa chỗ, chưa làm màn).
