@@ -48,6 +48,11 @@ class _WholeWellAppState extends State<WholeWellApp> {
   late GoRouter _router;
   late AppCoordinator _coordinator;
 
+  /// Thông báo nổi của app; dữ liệu bị thay (khôi phục, xóa) thì xóa các thông báo cũ.
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  void _clearSnackBars() => _messenger.currentState?.clearSnackBars();
+
   /// Giao diện người dùng chọn (Tôi → Hiển thị); đổi thì dựng lại app, các cài đặt khác không làm gì.
   late CacheHandle<SettingsData> _settings;
   late ThemeMode _themeMode;
@@ -77,9 +82,11 @@ class _WholeWellAppState extends State<WholeWellApp> {
   void _buildRouterAndCoordinator() {
     _router = buildAppRouter(session: widget.app.sessionRepository, navigatorKey: GlobalKey<NavigatorState>());
     _coordinator = AppCoordinator.forApp(widget.app, _router)..start();
+    _coordinator.journalReplaced.addListener(_clearSnackBars);
   }
 
   void _disposeRouterAndCoordinator() {
+    _coordinator.journalReplaced.removeListener(_clearSnackBars);
     _coordinator.dispose();
     _router.dispose();
   }
@@ -116,6 +123,7 @@ class _WholeWellAppState extends State<WholeWellApp> {
     child: MaterialApp.router(
       title: 'WholeWell',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: _messenger,
       theme: buildWholeWellTheme(Brightness.light),
       darkTheme: buildWholeWellTheme(Brightness.dark),
       themeMode: _themeMode,

@@ -169,6 +169,15 @@ void main() {
     expect(offenders, isEmpty, reason: 'Dùng testApp / testAppWithOpener / pumpApp trong test/helpers/pump_app.dart');
   });
 
+  test(
+    'AppCoordinator không import giao diện (material_ui, lib/ui); mở màn, bảng qua lib/routing (rà soát 08/12, mục 8)',
+    () {
+      final text = File('lib/config/app_coordinator.dart').readAsStringSync();
+      final imports = RegExp(r'''^import\s+'([^']+)';''', multiLine: true).allMatches(text).map((m) => m[1]!).toList();
+      expect(imports.where((i) => i.contains('material_ui') || i.contains('/ui/')), isEmpty);
+    },
+  );
+
   test('chỉ config/bootstrap.dart tạo kết nối CSDL và phiên (gốc lắp ghép duy nhất)', () {
     final created = RegExp(
       r'(=>?|return|\()\s*(DriftJournalDbService|MemoryJournalDbService|JournalSessionRepository)\(',

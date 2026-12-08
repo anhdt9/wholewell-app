@@ -56,6 +56,8 @@ import '../ui/me/widgets/notification_settings_screen.dart';
 import '../ui/me/widgets/privacy_screen.dart';
 import '../ui/me/widgets/profile_screen.dart';
 import '../ui/me/widgets/sources_screen.dart';
+import '../ui/schedule/view_models/reminder_confirm_view_model.dart';
+import '../ui/schedule/widgets/reminder_confirm_sheet.dart';
 import '../ui/nutrient/view_models/nutrient_detail_view_model.dart';
 import '../ui/nutrient/widgets/nutrient_detail_screen.dart';
 import '../ui/onboarding/view_models/onboarding_view_model.dart';
@@ -598,4 +600,35 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
       ),
     ],
   );
+}
+
+/// Bảng xác nhận "Đã uống" khi chạm nút trên thông báo lúc app đang mở (đặc tả schedule-reminders): mở trên navigator
+/// của [router], ViewModel lấy phụ thuộc từ provider. false khi chưa có navigator (bên gọi mở Lần uống hôm nay).
+///
+/// Ở tầng điều hướng để `AppCoordinator` không import widget của tính năng (rà soát Flutter 08/12/2026, mục 8).
+Future<bool> presentReminderConfirm(
+  GoRouter router, {
+  required int timeOfDay,
+  required List<int> scheduleIds,
+  required String? day,
+}) async {
+  final ctx = router.routerDelegate.navigatorKey.currentContext;
+  if (ctx == null || !ctx.mounted) return false;
+  final vm = ReminderConfirmViewModel(
+    schedules: ctx.read<ScheduleRepository>(),
+    supplements: ctx.read<SupplementRepository>(),
+    journalDay: ctx.read<JournalDayRepository>(),
+    doses: ctx.read<SupplementDoseRepository>(),
+    notifications: ctx.read<NotificationService>(),
+    pack: ctx.read<ReferencePack>(),
+    timeOfDay: timeOfDay,
+    scheduleIds: scheduleIds,
+    day: day,
+  );
+  try {
+    await showReminderConfirmSheet(ctx, vm);
+  } finally {
+    vm.dispose();
+  }
+  return true;
 }

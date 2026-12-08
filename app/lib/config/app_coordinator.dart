@@ -14,12 +14,9 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart' show JournalChange, JournalRepository;
 import 'package:journal_db/models.dart';
-import 'package:material_ui/material_ui.dart' show ScaffoldMessenger;
 
-import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -38,8 +35,6 @@ import '../domain/use_cases/reminder_sync_use_case.dart';
 import '../data/services/notification_service.dart';
 import '../platform/perf_probe.dart';
 import '../routing/app_router.dart';
-import '../ui/schedule/view_models/reminder_confirm_view_model.dart';
-import '../ui/schedule/widgets/reminder_confirm_sheet.dart';
 import 'bootstrap.dart';
 
 class AppCoordinator {
@@ -47,14 +42,12 @@ class AppCoordinator {
     required SessionLifecycle lifecycle,
     required ViewedDayRepository viewedDay,
     required DriveService drive,
-    required ReferencePack pack,
     required GoRouter router,
     required SessionRepository session,
     required NotificationService notifications,
     required ScheduleRepository schedules,
     required SupplementRepository supplements,
     required SettingsRepository settings,
-    required JournalDayRepository journalDay,
     required SupplementDoseRepository doses,
     required JournalDbService journalDb,
     @visibleForTesting bool Function()? atRootScreen,
@@ -62,15 +55,12 @@ class AppCoordinator {
        _journalDb = journalDb,
        _viewedDay = viewedDay,
        _drive = drive,
-       _pack = pack,
        _router = router,
        _session = session,
        _notifications = notifications,
        _schedules = schedules,
        _supplements = supplements,
        _settings = settings,
-       _journalDay = journalDay,
-       _doses = doses,
        _reminders = ReminderSyncUseCase(notifications),
        _logReminder = LogReminderDosesUseCase(schedules: schedules, doses: doses, notifications: notifications),
        _atRootOverride = atRootScreen;
@@ -84,14 +74,12 @@ class AppCoordinator {
     lifecycle: app,
     viewedDay: app.viewedDay,
     drive: app.drive,
-    pack: app.pack,
     router: router,
     session: app.sessionRepository,
     notifications: app.notifications,
     schedules: app.scheduleRepository,
     supplements: app.supplementRepository,
     settings: app.settingsRepository,
-    journalDay: app.journalDayRepository,
     doses: app.supplementDoseRepository,
     journalDb: app.journalDb,
     atRootScreen: atRootScreen,
@@ -101,15 +89,12 @@ class AppCoordinator {
   final SessionLifecycle _sessionLifecycle;
   final ViewedDayRepository _viewedDay;
   final DriveService _drive;
-  final ReferencePack _pack;
   final GoRouter _router;
   final SessionRepository _session;
   final NotificationService _notifications;
   final ScheduleRepository _schedules;
   final SupplementRepository _supplements;
   final SettingsRepository _settings;
-  final JournalDayRepository _journalDay;
-  final SupplementDoseRepository _doses;
   final JournalDbService _journalDb;
   final ReminderSyncUseCase _reminders;
   final LogReminderDosesUseCase _logReminder;
@@ -171,9 +156,14 @@ class AppCoordinator {
     if (identical(now, _journal)) return;
     final replaced = _journal != null;
     _journal = now;
-    final context = _router.routerDelegate.navigatorKey.currentContext;
-    if (replaced && context != null && context.mounted) ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
+    if (replaced) _journalReplaced.value++;
   }
+
+  final _journalReplaced = ValueNotifier<int>(0);
+
+  /// Tăng mỗi khi dữ liệu được thay (khôi phục, xóa): app xóa các thông báo nổi cũ (giao diện tự làm, coordinator không
+  /// import widget; rà soát Flutter 08/12/2026, mục 8).
+  ValueListenable<int> get journalReplaced => _journalReplaced;
 
   /// Như khi app vào nền (test không giả lập vòng đời).
   @visibleForTesting
@@ -238,27 +228,10 @@ class AppCoordinator {
     switch (action.kind) {
       case NotificationActionKind.markTaken:
         final tod = action.timeOfDayMinutes;
-        final ctx = _router.routerDelegate.navigatorKey.currentContext;
-        if (tod != null && ctx != null && ctx.mounted) {
-          final vm = ReminderConfirmViewModel(
-            schedules: _schedules,
-            supplements: _supplements,
-            journalDay: _journalDay,
-            doses: _doses,
-            notifications: _notifications,
-            pack: _pack,
-            timeOfDay: tod,
-            scheduleIds: action.scheduleIds,
-            day: action.day,
-          );
-          try {
-            await showReminderConfirmSheet(ctx, vm);
-          } finally {
-            vm.dispose();
-          }
-        } else {
-          unawaited(_router.push<void>(AppRoutes.todayDoses));
-        }
+        final shown =
+            tod != null &&
+            await presentReminderConfirm(_router, timeOfDay: tod, scheduleIds: action.scheduleIds, day: action.day);
+        if (!shown) unawaited(_router.push<void>(AppRoutes.todayDoses));
       case NotificationActionKind.openTodayDoses:
         unawaited(_router.push<void>(AppRoutes.todayDoses));
       case NotificationActionKind.openUlAlerts:
@@ -548,5 +521,6 @@ class AppCoordinator {
     _settingsData?.cancel();
     _ulAlerts.dispose();
     _openSupplements.dispose();
+    _journalReplaced.dispose();
   }
 }
