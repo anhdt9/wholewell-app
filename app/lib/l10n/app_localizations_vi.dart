@@ -2453,18 +2453,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayWaterNone => 'Chưa ghi';
 
   @override
-  String get todayEmptyTitle => 'Chưa có mục nào hôm nay';
-
-  @override
-  String get todayEmptyBody => 'Ghi bữa ăn đầu tiên hoặc thêm sản phẩm bổ sung để xem tổng kết trong ngày.';
-
-  @override
-  String get todayEmptyLogFood => 'Ghi món ăn';
-
-  @override
-  String get todayEmptyAddSupplement => 'Thêm bổ sung';
-
-  @override
   String get todayEnergyHeader => 'Năng lượng';
 
   @override

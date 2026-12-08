@@ -4351,30 +4351,6 @@ abstract class AppLocalizations {
   /// **'Chưa ghi'**
   String get todayWaterNone;
 
-  /// Hôm nay: chưa ghi gì.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có mục nào hôm nay'**
-  String get todayEmptyTitle;
-
-  /// Hôm nay: chưa ghi gì.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ghi bữa ăn đầu tiên hoặc thêm sản phẩm bổ sung để xem tổng kết trong ngày.'**
-  String get todayEmptyBody;
-
-  /// Hôm nay: nút ghi món khi chưa ghi gì.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ghi món ăn'**
-  String get todayEmptyLogFood;
-
-  /// Hôm nay: nút thêm sản phẩm khi chưa ghi gì.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thêm bổ sung'**
-  String get todayEmptyAddSupplement;
-
   /// Hôm nay: nhóm năng lượng.
   ///
   /// In vi, this message translates to:

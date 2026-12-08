@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 08/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 09/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -886,6 +886,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Mục 4.4:** lần đặt chuông lỗi ở phần native giữ cờ đồng bộ bắt buộc và ghi log, lần đổi dữ liệu sau đồng bộ lại (trước đây lỗi thoát ra ngoài và mất cờ). Lúc mở app dọn ảnh nhãn tạm, tệp JSON tạm trước khi hỏi Drive (Drive lỗi thì trước đây không dọn).
     - **Mục 3.1:** `AppBootstrap.dispose` đóng OCR và thư viện món như thư viện DSLD; thư viện mở xong sau khi đã hủy thì đóng luôn. App thật không gọi `dispose` (chỉ test), nên chỉ ảnh hưởng test.
     - **Không phải lỗi (giữ nguyên):** `messenger.mounted` (app chỉ có một `ScaffoldMessenger` ở gốc); `state.extra` mất khi khôi phục (app không bật khôi phục trạng thái); danh sách đường dẫn của màn chính (đủ, có test); `didUpdateWidget` (ViewModel của route không đổi); `delete.clearResult` (`execute` tự xóa kết quả cũ); khóa dòng ở Xác nhận thành phần (dòng không có ô nhập); màu "Hơn mục tiêu" (đúng thiết kế đã duyệt, đạt AA); Predictive Back, máy tính bảng, hiệu năng (mục 6), giao diện (mục 7) và trải nghiệm (mục 8) là việc mới, cần đặc tả trước.
+157. **Bỏ thẻ "Chưa có mục nào hôm nay"** (chủ dự án yêu cầu 09/12/2026: thẻ ít ý nghĩa; nhánh `fix/don-dep-0912`). Ngày chưa ghi gì không còn thẻ gợi ý, ghi bằng nút Ghi như mọi ngày. Xóa `EmptyTodayHintCard`, bốn chuỗi của thẻ, `TodayViewModel.hasWorkouts` và `hasProducts` (chỉ thẻ dùng). Lần ghi nước đầu tiên của ngày không còn dựng lại cả màn (trạng thái màn lấy từ nước chỉ còn "đọc xong", "đọc lỗi"). Thiết kế và đặc tả ghi đã bỏ: `design/ui-dong-bo.md` (wireframe, bảng trạng thái), `design/today-diary-merge.md`, `design/today-warnings-and-energy.md`, `specs/today-diary-merge.md`, `specs/today-screen-refactor.md`.
 
 ## Để sau MVP (giai đoạn 2)
 

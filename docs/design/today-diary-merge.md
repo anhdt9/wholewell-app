@@ -71,7 +71,7 @@ flowchart LR
 
 - **Đã ghi hôm nay:** tiêu đề mục cùng kiểu "Vitamin và khoáng chất", "Năng lượng". Mỗi dòng là một lần ghi, **mới nhất ở trên**, cùng kiểu dòng ở Nhật ký (biểu tượng loại, tên, dòng phụ lượng, giờ bên phải). Chạm mở màn sửa đúng loại; vuốt sang trái xóa ngay, "Đã xóa {tên}" kèm "Hoàn tác". Tối đa 6 dòng.
 - **Nút cuối mục:** "Xem tất cả ({n})" khi ngày có hơn 6 lần ghi; "Mở Nhật ký ngày" khi từ 6 trở xuống. Nút chữ, căn phải, mũi tên ›.
-- **Ngày chưa ghi gì:** không có mục (thẻ gợi ý ở phần trên đã mời ghi).
+- **Ngày chưa ghi gì:** không có mục (ghi bằng nút nổi "Ghi"; thẻ gợi ý ở phần trên đã bỏ 09/12/2026).
 - **Ngày khác:** tiêu đề "Đã ghi ngày {d/m}".
 - Nút nổi "Ghi" (hôm nay) và "Sửa" (ngày cũ) giữ như hiện nay.
 

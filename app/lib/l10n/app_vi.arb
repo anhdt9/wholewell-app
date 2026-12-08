@@ -3719,22 +3719,6 @@
   "@todayWaterNone": {
     "description": "Hôm nay, thẻ Nước uống (gọn, dưới chữ Nước uống): chưa ghi nước trong ngày đang xem."
   },
-  "todayEmptyTitle": "Chưa có mục nào hôm nay",
-  "@todayEmptyTitle": {
-    "description": "Hôm nay: chưa ghi gì."
-  },
-  "todayEmptyBody": "Ghi bữa ăn đầu tiên hoặc thêm sản phẩm bổ sung để xem tổng kết trong ngày.",
-  "@todayEmptyBody": {
-    "description": "Hôm nay: chưa ghi gì."
-  },
-  "todayEmptyLogFood": "Ghi món ăn",
-  "@todayEmptyLogFood": {
-    "description": "Hôm nay: nút ghi món khi chưa ghi gì."
-  },
-  "todayEmptyAddSupplement": "Thêm bổ sung",
-  "@todayEmptyAddSupplement": {
-    "description": "Hôm nay: nút thêm sản phẩm khi chưa ghi gì."
-  },
   "todayEnergyHeader": "Năng lượng",
   "@todayEnergyHeader": {
     "description": "Hôm nay: nhóm năng lượng."

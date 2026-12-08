@@ -125,7 +125,7 @@ class TodayViewModel extends ChangeNotifier {
   CacheHandle<List<WaterRecord>>? _water;
   CacheHandle<ScheduleDay>? _schedules;
   final _waterChanges = _Notifier();
-  (bool, bool, bool) _waterStatus = (false, false, false);
+  (bool, bool) _waterStatus = (false, false);
 
   /// Báo khi nước của ngày đang xem đổi (thẻ Nước nghe riêng).
   Listenable get waterChanges => _waterChanges;
@@ -150,7 +150,7 @@ class TodayViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Nước đổi: chỉ báo thẻ Nước; báo cả màn khi trạng thái màn phụ thuộc đổi (đọc xong, đọc lỗi, có hay hết nước).
+  /// Nước đổi: chỉ báo thẻ Nước; báo cả màn khi trạng thái màn phụ thuộc đổi (đọc xong, đọc lỗi).
   void _onWater() {
     _waterChanges.notify();
     final status = _waterStatusNow();
@@ -160,9 +160,10 @@ class TodayViewModel extends ChangeNotifier {
     }
   }
 
-  /// (đã đọc xong, đọc lỗi, ngày có nước): [loaded], [readFailed] và thẻ gợi ý khi chưa ghi gì dựa vào ba giá trị này.
-  /// Nước có thể đọc xong sau cùng khi đổi ngày, nên "đọc xong" cũng phải báo cả màn (rà soát UX 04/12/2026).
-  (bool, bool, bool) _waterStatusNow() => (_water?.loaded ?? false, _water?.error != null, hasWater);
+  /// (đã đọc xong, đọc lỗi): [loaded] và [readFailed] dựa vào hai giá trị này. Có hay hết nước chỉ thẻ Nước cần biết
+  /// (màn không còn thẻ "Chưa có mục nào hôm nay", chủ dự án bỏ 09/12/2026). Nước có thể đọc xong sau cùng khi đổi
+  /// ngày, nên "đọc xong" cũng phải báo cả màn (rà soát UX 04/12/2026).
+  (bool, bool) _waterStatusNow() => (_water?.loaded ?? false, _water?.error != null);
 
   void _changed() {
     _reportFresh = false;
@@ -329,7 +330,6 @@ class TodayViewModel extends ChangeNotifier {
   /// Có món hoặc lần uống bổ sung trong ngày.
   bool get hasIntake => _data.foods.isNotEmpty || _data.doses.isNotEmpty;
   bool get hasDoses => _data.doses.isNotEmpty;
-  bool get hasWorkouts => _data.workouts.isNotEmpty;
   List<WaterRecord> get _waters => _water?.value ?? const [];
   bool get hasWater => _waters.isNotEmpty;
   double get waterTotalMl => _waters.fold<double>(0, (s, w) => s + w.ml);
@@ -437,9 +437,6 @@ class TodayViewModel extends ChangeNotifier {
       _ => false,
     };
   }
-
-  /// Kho đã có sản phẩm: "Thêm bổ sung" ở thẻ trống mở Ghi bổ sung thay vì Thêm sản phẩm.
-  bool get hasProducts => _catalog.value.products.isNotEmpty;
 
   List<ProductSummary>? _productsFor;
   Map<int, Product> _productById = const {};

@@ -194,7 +194,7 @@ void main() {
   });
 
   group('L4: không nháy ngày trống khi đang tải', () {
-    testWidgets('Hôm nay: chờ nhật ký tải xong mới dựng, không hiện "Chưa có mục nào hôm nay" trước khi có số', (
+    testWidgets('Hôm nay: chờ nhật ký tải xong mới dựng, không dựng màn từ dữ liệu rỗng trước khi có số', (
       tester,
     ) async {
       final now = clock.now();
@@ -251,12 +251,11 @@ void main() {
       await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)), settle: false);
       await tester.pump();
       expect(vm.loaded, isFalse);
-      expect(find.text('Chưa có mục nào hôm nay'), findsNothing);
+      expect(find.byType(ListView), findsNothing);
 
       journal.finishLoading(today);
       await tester.pumpAndSettle();
       expect(vm.loaded, isTrue);
-      expect(find.text('Chưa có mục nào hôm nay'), findsNothing);
       expect(find.byType(ListView), findsOneWidget);
 
       // Lùi ngày, ngày mới chưa tải: giữ nội dung đang có, không dựng màn từ dữ liệu rỗng.
