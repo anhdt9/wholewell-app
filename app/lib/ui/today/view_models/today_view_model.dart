@@ -28,6 +28,7 @@ import '../../../data/repositories/viewed_day_repository.dart';
 import '../../../data/services/notification_service.dart';
 import '../../../domain/added_sugar.dart' show addedSugarId;
 import '../../../domain/nutrient_groups.dart';
+import '../../../domain/schedule_phase.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
 import '../../../domain/ul_seen.dart';
 import '../../../domain/use_cases/late_reminder_use_case.dart';
@@ -398,6 +399,45 @@ class TodayViewModel extends ChangeNotifier {
 
   static String _doseSlot(String day, int timeOfDay) => '$day|$timeOfDay';
 
+  /// Khung giờ của thẻ "Lần uống tới" lúc [now]: các lịch chưa đánh dấu cùng giờ sớm nhất hôm nay và pha của khung đó.
+  /// null khi không còn lịch có giờ chưa đánh dấu (đặc tả next-dose-card; đặc tả today-screen-refactor).
+  NextDoseSlot? nextDoseSlot(DateTime now) {
+    final pending = pendingSchedules;
+    if (pending.isEmpty) return null;
+    final time = pending.first.timeOfDay;
+    final items = [
+      for (final s in pending)
+        if (s.timeOfDay == time) s,
+    ];
+    final day = dayKey(this.day);
+    return (
+      items: items,
+      day: day,
+      timeOfDay: time,
+      phase: classifyNextDosePhase(schedule: items.first, scheduleDay: day, now: now),
+    );
+  }
+
+  /// Thẻ của [slot] ẩn lúc [now]: chưa tới giờ mà chưa vào 1 giờ trước giờ uống (lúc mời "Uống sớm?"), hoặc đã ẩn
+  /// (✕, Tôi → Hiển thị). Tới giờ uống thì thẻ luôn hiện (chủ dự án yêu cầu 07/12/2026).
+  bool nextDoseHidden(NextDoseSlot slot, DateTime now) =>
+      slot.phase == ScheduleWindowPhase.early &&
+      (!offersTakeEarly(schedule: slot.items.first, scheduleDay: slot.day, now: now) ||
+          hidesUpcomingDose(slot.day, slot.timeOfDay));
+
+  /// Chạm "Đã uống" hay "Uống sớm?" của [slot] lúc [now] (giờ lúc chạm, không phải lúc dựng thẻ; rà soát 03/12, L1):
+  /// true thì ghi ngay cả khung. Trong khung giờ, hoặc trong 1 giờ trước giờ uống ("Uống sớm?", chủ dự án chọn
+  /// 08/12/2026). Đã qua ngày hay ra khỏi khung thì false: thẻ chỉ làm mới.
+  bool canLogSlot(NextDoseSlot slot, DateTime now) {
+    if (dayKey(now) != slot.day) return false;
+    final first = slot.items.first;
+    return switch (classifyNextDosePhase(schedule: first, scheduleDay: slot.day, now: now)) {
+      ScheduleWindowPhase.inWindow => true,
+      ScheduleWindowPhase.early => offersTakeEarly(schedule: first, scheduleDay: slot.day, now: now),
+      _ => false,
+    };
+  }
+
   /// Kho đã có sản phẩm: "Thêm bổ sung" ở thẻ trống mở Ghi bổ sung thay vì Thêm sản phẩm.
   bool get hasProducts => _catalog.value.products.isNotEmpty;
 
@@ -684,3 +724,6 @@ class TodayViewModel extends ChangeNotifier {
 class _Notifier extends ChangeNotifier {
   void notify() => notifyListeners();
 }
+
+/// Khung giờ của thẻ "Lần uống tới": các lịch cùng giờ `timeOfDay` ngày `day` và pha lúc tính.
+typedef NextDoseSlot = ({List<Schedule> items, String day, int timeOfDay, ScheduleWindowPhase phase});

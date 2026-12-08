@@ -1,6 +1,6 @@
 # Đặc tả: tách màn Hôm nay (hiệu năng và bảo trì)
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: không cần (giao diện, chữ, thứ tự thẻ, hành vi giữ nguyên; xem "Ngoài phạm vi")
 Thứ tự MVP: rà soát Flutter 08/12/2026, mục 4 ([báo cáo](../audit-flutter-review-2026-12-08.md)); bảng "Đang mở" trong [status.md](../status.md)
 
@@ -64,6 +64,6 @@ Màn Hôm nay mượt hơn khi ghi nước hay bấm "Đã uống" trên máy y�
 - Tách `TodayViewModel` thành nhiều ViewModel. Lần này chỉ thêm kênh báo theo phần. Nếu đo xong vẫn chậm thì đề xuất ở đặc tả sau.
 - Màn khác (Bổ sung, Nhật ký ngày).
 
-## Câu hỏi còn mở
+## Quyết định
 
-- Chủ dự án có muốn chia làm hai PR không? Đề xuất: PR 1 tách tệp và chuyển logic giờ uống vào ViewModel, không đổi hiệu năng. PR 2 chuyển sang sliver và thêm kênh báo theo phần, có số đo hiệu năng.
+- Chủ dự án duyệt 08/12/2026, chia hai PR theo đề xuất. PR 1: tách tệp, logic giờ uống vào ViewModel (`nextDoseSlot`, `nextDoseHidden`, `canLogSlot`). Phần ghi (`logScheduledDoses`) đã chạy qua Command của ViewModel; widget chỉ hiện hỏi hộp hết hạn, phản hồi. PR 2: sliver, kênh báo theo thẻ, số đo hiệu năng.

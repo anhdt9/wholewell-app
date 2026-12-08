@@ -36,7 +36,7 @@ const _crossFeatureAllowed = <String>{
   'lib/ui/supplements/view_models/product_detail_view_model.dart -> lib/ui/schedule/view_models/edit_schedule_view_model.dart',
   'lib/ui/supplements/widgets/product_detail_screen.dart -> lib/ui/schedule/widgets/edit_schedule_screen.dart',
   'lib/ui/today/view_models/today_view_model.dart -> lib/ui/schedule/view_models/scheduled_dose_actions.dart',
-  'lib/ui/today/widgets/today_screen.dart -> lib/ui/schedule/widgets/scheduled_dose_flow.dart',
+  'lib/ui/today/widgets/next_dose_card.dart -> lib/ui/schedule/widgets/scheduled_dose_flow.dart',
 };
 
 final _importOrExport = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''', multiLine: true);
