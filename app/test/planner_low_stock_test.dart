@@ -156,11 +156,6 @@ void main() {
   });
 
   group('chạm thông báo', () {
-    test('"openSupplements" từ phần Android thành thao tác mở tab Bổ sung', () {
-      expect(NotificationAction.fromMap({'kind': 'openSupplements'}).kind, NotificationActionKind.openSupplements);
-      expect(NotificationAction.fromMap({'kind': 'openTodayDoses'}).kind, NotificationActionKind.openTodayDoses);
-    });
-
     testWidgets('màn chính chuyển sang tab Bổ sung khi có yêu cầu', (tester) async {
       final state = testApp();
       addTearDown(state.dispose);

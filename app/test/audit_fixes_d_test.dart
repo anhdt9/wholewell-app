@@ -28,9 +28,6 @@ class _PerAccountBackups implements DriveBackupFiles {
   Future<List<CloudBackupInfo>> listBackups() async => (await _current).listBackups();
 
   @override
-  Future<CloudBackupInfo?> latestBackup() async => (await _current).latestBackup();
-
-  @override
   Future<CloudBackupInfo> upload(Uint8List bytes) async => (await _current).upload(bytes);
 
   @override

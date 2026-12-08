@@ -5,7 +5,7 @@
 library;
 
 export '../../domain/models/journal_entry_ref.dart';
-export 'day_journal_data.dart' show DayJournalData, loadDayJournalData;
+export 'day_journal_data.dart' show DayJournalData;
 
 import 'package:app_core/app_core.dart';
 import 'package:health_engine/health_engine.dart';
@@ -80,9 +80,6 @@ abstract interface class JournalDayRepository {
 
   /// Trả lần uống về [snapshot]: giờ, khẩu phần, dòng chất, lần theo lịch, phần trừ từng hộp.
   Future<Result<void>> restoreDose(DoseSnapshot snapshot);
-
-  /// Xóa một buổi tập.
-  Future<Result<void>> deleteWorkout(int id);
 
   /// Ghi một lần uống nước; trả mã của nó (để hoàn tác).
   Future<Result<int>> addWater(DateTime at, double ml);
@@ -191,9 +188,6 @@ class CachedJournalDayRepository implements JournalDayRepository {
   );
 
   @override
-  Future<Result<void>> deleteWorkout(int id) => writeJournal(_db, (j) => j.deleteWorkout(id));
-
-  @override
   Future<Result<int>> addWater(DateTime at, double ml) => writeJournal(_db, (j) => j.addWater(at, ml));
 
   @override
@@ -260,9 +254,6 @@ class _UndoDelete implements UndoableDelete {
   final JournalDbService _db;
   final JournalRepository _journal;
   final DeletedEntry _deleted;
-
-  @override
-  JournalEntryRef get ref => (kind: _deleted.kind, id: _deleted.id);
 
   @override
   Future<Result<void>> undo() async {

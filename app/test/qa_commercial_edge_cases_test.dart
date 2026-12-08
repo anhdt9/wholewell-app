@@ -77,6 +77,12 @@ Future<AppBootstrap> _makeReadyState(
   return state;
 }
 
+/// Mọi trường gửi xuống phần Android cho một khung giờ nhắc (như `syncSchedules` dựng `PbReminderSlot`).
+String _payload(ScheduledReminderSlot s) => [
+  s.timeOfDayMinutes,
+  for (final e in s.entries) (e.scheduleId, e.validFrom, e.validTo, e.name, e.weekdays),
+].toString();
+
 void main() {
   late ReferencePack pack;
 
@@ -236,7 +242,7 @@ void main() {
         await pumpEventQueue();
 
         expect(scheduler.syncedSlots, hasLength(1));
-        final hidden = scheduler.syncedSlots.single.toMap().toString();
+        final hidden = _payload(scheduler.syncedSlots.single);
         expect(hidden, isNot(contains('Secret')));
         expect(hidden, isNot(contains('Vitamin')));
         expect(hidden, isNot(contains('1000')));
@@ -244,7 +250,7 @@ void main() {
         // Bật hiện tên (mặc định): chỉ thêm tên sản phẩm, không có tên chất hay liều lượng.
         await state.saveDayTimesSettings((await state.dayTimesSettings()).copyWith(reminderShowDetails: true));
         await pumpEventQueue();
-        final shown = scheduler.syncedSlots.single.toMap().toString();
+        final shown = _payload(scheduler.syncedSlots.single);
         expect(shown, contains('Biochemical Secret Vitamin C 1000'));
         expect(shown, isNot(contains('vitC')));
         expect(shown, isNot(contains('amount')));

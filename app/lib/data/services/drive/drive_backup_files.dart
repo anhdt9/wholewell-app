@@ -7,22 +7,15 @@ import 'package:flutter/foundation.dart';
 
 class CloudBackupInfo {
   final String id;
-  final String name;
   final DateTime modifiedAt;
   final int sizeBytes;
 
-  const CloudBackupInfo({
-    required this.id,
-    this.name = 'wholewell.wwbackup',
-    required this.modifiedAt,
-    required this.sizeBytes,
-  });
+  const CloudBackupInfo({required this.id, required this.modifiedAt, required this.sizeBytes});
 }
 
 /// Tệp sao lưu trong thư mục ẩn `appDataFolder` của Google Drive.
 abstract interface class DriveBackupFiles {
   Future<List<CloudBackupInfo>> listBackups();
-  Future<CloudBackupInfo?> latestBackup();
   Future<CloudBackupInfo> upload(Uint8List encryptedBackupBytes);
   Future<Uint8List> download(String id);
   Future<void> deleteAll();
@@ -45,11 +38,10 @@ class FakeDriveBackupFiles implements DriveBackupFiles {
   Object? errorOnDelete;
   int deleteAllCalls = 0;
 
-  void seedBackup({required Uint8List bytes, DateTime? modifiedAt, String? id, String? name}) {
+  void seedBackup({required Uint8List bytes, DateTime? modifiedAt, String? id}) {
     final idx = _seq++;
     final info = CloudBackupInfo(
       id: id ?? 'fake-cloud-$idx',
-      name: name ?? 'wholewell-backup-$idx.wwbackup',
       modifiedAt: modifiedAt ?? clock.now(),
       sizeBytes: bytes.length,
     );
@@ -64,19 +56,12 @@ class FakeDriveBackupFiles implements DriveBackupFiles {
   }
 
   @override
-  Future<CloudBackupInfo?> latestBackup() async {
-    final list = await listBackups();
-    return list.isEmpty ? null : list.first;
-  }
-
-  @override
   Future<CloudBackupInfo> upload(Uint8List encryptedBackupBytes) async {
     if (errorOnUpload != null) Error.throwWithStackTrace(errorOnUpload!, StackTrace.current);
     final copy = Uint8List.fromList(encryptedBackupBytes);
     final idx = _seq++;
     final info = CloudBackupInfo(
       id: 'fake-cloud-$idx',
-      name: 'wholewell-backup-$idx.wwbackup',
       modifiedAt: clock.now().add(Duration(milliseconds: idx)),
       sizeBytes: copy.length,
     );

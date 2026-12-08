@@ -18,8 +18,6 @@ class OcrImagePickResult {
   final List<String> paths;
   final bool permissionDenied;
   const OcrImagePickResult({this.paths = const [], this.permissionDenied = false});
-
-  String? get path => paths.isEmpty ? null : paths.first;
 }
 
 class OcrLabelResult {

@@ -16,10 +16,8 @@ abstract final class AppSpacing {
 /// Góc của thang hình dạng Material 3, cho phần tự vẽ (thành phần Flutter dùng mặc định của nó).
 abstract final class AppRadius {
   static const double small = 8;
-  static const double medium = 12;
 
   static const BorderRadius smallRadius = BorderRadius.all(Radius.circular(small));
-  static const BorderRadius mediumRadius = BorderRadius.all(Radius.circular(medium));
   static const BorderRadius pillRadius = BorderRadius.all(Radius.circular(999));
 }
 

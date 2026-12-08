@@ -213,8 +213,6 @@ class DiaryViewModel extends ChangeNotifier {
   /// Đổi ngày đang xem (Nhật ký ngày mở từ Hôm nay: đổi ở đây thì Hôm nay cũng đổi theo).
   void setDay(DateTime d) => _viewedDay.setDay(d);
 
-  void resetToToday() => _viewedDay.setDay(clock.now());
-
   /// Số lần ghi của ngày (mọi loại, trừ mục vừa vuốt xóa).
   int get entryCount => foods.length + doses.length + waters.length + workouts.length;
 

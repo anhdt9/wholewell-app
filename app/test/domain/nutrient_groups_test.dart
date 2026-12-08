@@ -278,7 +278,7 @@ void main() {
     expect(none.epaDhaMg, 0, reason: 'không lọc thì vẫn có dòng EPA + DHA');
   });
 
-  test('natri: có ở chất khác; vượt 2.300 mg thì có ở lọc Vượt và thẻ ghi lượng vượt', () {
+  test('natri: có ở chất khác; vượt 2.300 mg thì có ở lọc Vượt', () {
     final foods = [
       _food(1, 'Bún bò', {'sodium': 1800}),
     ];
@@ -288,33 +288,5 @@ void main() {
     expect(_ids(_build(foods, doses).others), contains('sodium'));
     final over = _build(foods, doses, filter: NutrientListFilter.overLimit);
     expect(_ids(over.others), ['sodium']);
-
-    final report = dailyReport(testPack, _profile, intakeItemsFor(foods, doses));
-    final ids = {for (final f in report.ulFlags) f.nutrientId};
-    final na = sodiumSummary(
-      status: report.nutrients.singleWhere((n) => n.nutrientId == 'sodium'),
-      overLimitIds: ids,
-      foods: foods,
-    );
-    expect((na.amount, na.target, na.limit, na.overLimit, na.excess), (2400, 1500, 2300, true, 100));
-  });
-
-  test('natri chưa có số khi chưa ghi món; món theo nhãn không ghi natri thì đếm, món thư viện thì không', () {
-    final status = dailyReport(testPack, _profile, const []).nutrients.singleWhere((n) => n.nutrientId == 'sodium');
-    final empty = sodiumSummary(status: status, overLimitIds: const {}, foods: const []);
-    expect((empty.amount, empty.overLimit, empty.unknownFoods), (null, false, 0));
-
-    final foods = [
-      _food(1, 'Bánh theo nhãn', {'energyKcal': 200}, foodRef: null),
-      _food(2, 'Cơm', {'energyKcal': 300}),
-      _food(3, 'Phở theo nhãn', {'sodium': 900}, foodRef: null),
-    ];
-    final s = dailyReport(
-      testPack,
-      _profile,
-      intakeItemsFor(foods, const []),
-    ).nutrients.singleWhere((n) => n.nutrientId == 'sodium');
-    final na = sodiumSummary(status: s, overLimitIds: const {}, foods: foods);
-    expect((na.amount, na.unknownFoods, na.overLimit, na.excess), (900, 1, false, 0));
   });
 }

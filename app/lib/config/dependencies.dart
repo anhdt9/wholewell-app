@@ -13,19 +13,16 @@ import 'package:health_engine/health_engine.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/backup_repository.dart';
-import '../data/repositories/custom_food_repository.dart';
 import '../data/repositories/dsld_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
 import '../data/repositories/schedule_repository.dart';
-import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
-import '../data/services/journal_db_service.dart';
 import '../data/services/label_ai_service.dart';
 import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
@@ -48,13 +45,10 @@ class AppDependencies extends StatelessWidget {
     providers: [
       Provider<ReferencePack>.value(value: app.pack),
       Provider<FoodDataCoverage>.value(value: app.foodDataCoverage),
-      Provider<JournalDbService>.value(value: app.journalDb),
-      ListenableProvider<SessionRepository>.value(value: app.sessionRepository),
       ListenableProvider<ViewedDayRepository>.value(value: app.viewedDay),
       Provider<JournalDayRepository>.value(value: app.journalDayRepository),
       Provider<ScheduleRepository>.value(value: app.scheduleRepository),
       Provider<SupplementRepository>.value(value: app.supplementRepository),
-      Provider<CustomFoodRepository>.value(value: app.customFoodRepository),
       Provider<SettingsRepository>.value(value: app.settingsRepository),
       ListenableProvider<BackupRepository>.value(value: app.backupRepository),
       Provider<OnboardingRepository>.value(value: app.onboardingRepository),

@@ -185,9 +185,6 @@ void main() {
         final supp = vm.nutrientGroupsView(NutrientListFilter.withSupplement);
         expect([for (final g in supp.groups) g.def.id], ['zinc']);
         expect(supp.others, isEmpty);
-
-        final na = vm.sodium!;
-        expect((na.amount, na.target, na.limit, na.overLimit, na.unknownFoods), (1200.0, 1500.0, 2300.0, false, 0));
       });
     },
   );

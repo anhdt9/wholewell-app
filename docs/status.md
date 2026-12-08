@@ -912,6 +912,33 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
         - Lưu cân nặng lúc tập: đổi cách tính calo của các ngày đã qua.
         - Mục 9.3 và 10.
         - Đo trên máy tầm trung (`run_perf.py`).
+159. **Dọn mã không dùng** (chủ dự án yêu cầu 09/12/2026: quét cả dự án, xóa những gì không dùng; nhánh `fix/don-dep-0912`; không đổi giao diện). Quét bằng analyzer (khai báo không nơi nào tham chiếu), chuỗi ARB, asset, phụ thuộc trong pubspec, Kotlin.
+    - **Xóa:**
+        - `CustomFoodRepository`: tìm món tự tạo đã đi qua `FoodRepository`.
+        - Provider `JournalDbService`, `SessionRepository`: không màn nào đọc.
+        - `SessionRepository.exportBackup`.
+        - `JournalDayRepository.deleteWorkout`: xóa đi qua `deleteEntry`.
+        - `DriveBackupFiles.latestBackup`.
+        - Cách đổi Map cũ của thông báo (`NotificationAction.fromMap`, `toMap`), cùng test của nó: phần Android nhận dữ liệu qua Pigeon. Test riêng tư nay kiểm đúng các trường gửi qua Pigeon.
+        - `SodiumSummary` và `TodayViewModel.sodium` của thẻ natri cũ.
+        - Lượt nghe lịch từ hôm nay của tab Bổ sung: chỉ dùng cho `timetable` mà không ai đọc, nên bớt một lượt đọc CSDL.
+        - `DiaryViewModel.resetToToday`, `AddFoodViewModel.createEditFood`, `TodayViewModel.hasDoses`.
+        - `MeViewModel.lastFileBackupAt`: đã có `backupStatus`.
+        - Ba nhãn của chế độ thận trọng và 5 chuỗi ARB không dùng.
+        - `UndoableDelete.ref`, `CloudBackupInfo.name`, `OcrImagePickResult.path`, `ScheduledReminderSlot.scheduleIds`, `DsldMappedProduct.hasUnknownForm`.
+        - Màu `belowTarget`, `AppRadius.medium`, `mediumRadius`.
+        - `BackupSchemaTooNewException`, `SqliteDsldLibraryRepository.open`.
+        - 7 hàm hỗ trợ test không dùng.
+        - 16 tên xuất lại (`export … show`) ở ViewModel và repository mà không tệp nào dùng.
+        - Phụ thuộc `path`: bỏ ở `food_library`; ở `dsld_library` chuyển sang phụ thuộc chỉ dùng khi test.
+    - **Giữ, lý do:**
+        - Bản giả và hàm chỉ test dùng để dựng hoặc kiểm trạng thái (`FakeX`, `AppBootstrap.withJournal`, `Timetable.stateOf`…).
+        - Trường ánh xạ dữ liệu của gói, của CSDL thư viện và kết quả engine: khớp với `reference_engine.py`, đổi thì phải đổi cả hai.
+        - Hàm `JournalRepository` có trong đặc tả (`moveFood`, `moveDose`…).
+        - Các lớp lỗi của ADR 0006.
+        - `TargetRangeBar`: nằm trong ảnh golden của design_system; xóa thì phải sinh lại golden bằng workflow chạy tay.
+        - Font SemiBold, Bold: widget Material có thể dùng, và mục 9.3 gợi ý dùng cho số lớn.
+    - Không có mã Kotlin, asset hay script trong `tools/` nào bị bỏ quên.
 
 ## Để sau MVP (giai đoạn 2)
 

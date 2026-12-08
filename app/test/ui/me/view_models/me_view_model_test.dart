@@ -54,7 +54,7 @@ void main() {
     expect(vm.hideCalories, isTrue);
     expect(vm.showTipCard, isFalse);
     expect(vm.notificationsEnabled, isTrue);
-    expect(vm.lastFileBackupAt, at.toLocal());
+    expect(vm.backupStatus.lastAt, at.toLocal());
   });
 
   test('chưa có dữ liệu: hiện số calo, thẻ Bạn có biết bật, chưa bật nhắc giờ, chưa sao lưu', () {
@@ -63,7 +63,7 @@ void main() {
     expect(vm.hideCalories, isFalse);
     expect(vm.showTipCard, isTrue);
     expect(vm.notificationsEnabled, isFalse);
-    expect(vm.lastFileBackupAt, isNull);
+    expect(vm.backupStatus.lastAt, isNull);
   });
 
   test('Command ghi: thành công thì dữ liệu mới báo về; lỗi thì trả StorageException, dữ liệu giữ nguyên', () async {

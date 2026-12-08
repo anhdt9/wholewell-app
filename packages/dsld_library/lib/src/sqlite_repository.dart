@@ -39,16 +39,6 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
 
   SqliteDsldLibraryRepository._(this._db, this.meta);
 
-  /// Chuẩn bị tệp qua [store], kiểm SHA-256 trên tệp cục bộ rồi mở chỉ đọc.
-  static Future<SqliteDsldLibraryRepository> open({
-    required DsldLibraryAssetStore store,
-    required String libraryVersion,
-    required String expectedSha256,
-  }) async {
-    final path = await store.prepareDatabaseFile(libraryVersion: libraryVersion, expectedSha256: expectedSha256);
-    return openVerifiedPath(path: path, expectedSha256: expectedSha256);
-  }
-
   /// Mở trực tiếp đường dẫn tệp sau khi xác minh SHA-256. [alreadyVerified]: bên gọi đã kiểm SHA-256 của tệp này (kho
   /// tệp ghi dấu sau lần kiểm đầu), không băm lại.
   static Future<SqliteDsldLibraryRepository> openVerifiedPath({

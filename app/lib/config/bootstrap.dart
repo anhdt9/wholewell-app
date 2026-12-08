@@ -18,7 +18,6 @@ import 'package:journal_db/journal_db.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../data/repositories/backup_repository.dart';
-import '../data/repositories/custom_food_repository.dart';
 import '../data/repositories/dsld_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
@@ -219,7 +218,6 @@ class AppBootstrap implements SessionLifecycle {
   late final JournalDayRepository journalDayRepository = CachedJournalDayRepository(journalDb);
   late final ScheduleRepository scheduleRepository = CachedScheduleRepository(journalDb);
   late final SupplementRepository supplementRepository = CachedSupplementRepository(journalDb);
-  late final CustomFoodRepository customFoodRepository = CachedCustomFoodRepository(journalDb);
   late final SettingsRepository settingsRepository = CachedSettingsRepository(journalDb);
   late final BackupRepository backupRepository = JournalBackupRepository(
     db: journalDb,
@@ -396,7 +394,6 @@ class AppBootstrap implements SessionLifecycle {
     unawaited(journalDayRepository.dispose());
     unawaited(scheduleRepository.dispose());
     unawaited(supplementRepository.dispose());
-    unawaited(customFoodRepository.dispose());
     unawaited(settingsRepository.dispose());
     unawaited(journalDb.dispose());
     journalLoads.dispose();

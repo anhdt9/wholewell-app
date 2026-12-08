@@ -4969,30 +4969,6 @@ abstract class AppLocalizations {
   /// **'Chưa có mức calo tham chiếu cho người 18 tuổi.'**
   String get under19NoCalorieGoalCaution;
 
-  /// Đa lượng: mức khuyến nghị theo gam.
-  ///
-  /// In vi, this message translates to:
-  /// **'mức khuyến nghị {grams}'**
-  String recommendedGrams(String grams);
-
-  /// Đa lượng: mức tham chiếu theo gam (thận trọng).
-  ///
-  /// In vi, this message translates to:
-  /// **'mức tham chiếu {grams}'**
-  String recommendedGramsCaution(String grams);
-
-  /// Phần trăm so với mức khuyến nghị.
-  ///
-  /// In vi, this message translates to:
-  /// **'{pct}% mức khuyến nghị'**
-  String percentTarget(int pct);
-
-  /// Phần trăm so với mức tham chiếu (thận trọng).
-  ///
-  /// In vi, this message translates to:
-  /// **'{pct}% mức tham chiếu'**
-  String percentTargetCaution(int pct);
-
   /// Lý do chưa tính: thiếu tuần thai.
   ///
   /// In vi, this message translates to:
@@ -5778,12 +5754,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Uống lại từ {date}'**
   String timetableResumeFrom(String date);
-
-  /// Nút thêm một giờ uống.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thêm giờ'**
-  String get timetableAddTime;
 
   /// Dòng mở bảng tạm dừng.
   ///

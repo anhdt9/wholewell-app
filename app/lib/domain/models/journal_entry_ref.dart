@@ -14,6 +14,4 @@ abstract interface class Undoable {
 }
 
 /// Một mục nhật ký vừa xóa, còn Hoàn tác được.
-abstract interface class UndoableDelete implements Undoable {
-  JournalEntryRef get ref;
-}
+abstract interface class UndoableDelete implements Undoable;

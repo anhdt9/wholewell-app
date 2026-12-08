@@ -12,7 +12,6 @@ dependencies:
   crypto: ^3.0.6
   health_engine:
     path: ../health_engine
-  path: 1.9.1
   sqlite3: 3.9.1
 
 dev_dependencies:

@@ -180,7 +180,6 @@ class GoogleDriveBackupFiles implements DriveBackupFiles {
 
   static CloudBackupInfo _toInfo(drive.File f) => CloudBackupInfo(
     id: f.id ?? '',
-    name: f.name ?? 'wholewell.wwbackup',
     modifiedAt: (f.modifiedTime ?? clock.now()).toLocal(),
     sizeBytes: int.tryParse(f.size ?? '') ?? 0,
   );
@@ -201,12 +200,6 @@ class GoogleDriveBackupFiles implements DriveBackupFiles {
         if (f.id != null) _toInfo(f),
     ];
   });
-
-  @override
-  Future<CloudBackupInfo?> latestBackup() async {
-    final all = await listBackups();
-    return all.isEmpty ? null : all.first;
-  }
 
   @override
   Future<CloudBackupInfo> upload(Uint8List encryptedBackupBytes) => _withDrive((api) async {

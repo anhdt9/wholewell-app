@@ -73,7 +73,7 @@ class FakeJournalDayRepository implements JournalDayRepository {
     final waterDays = Map.of(_waterByDay);
     final r = switch (ref.kind) {
       JournalEntryKind.dose => await deleteDose(ref.id),
-      JournalEntryKind.workout => await deleteWorkout(ref.id),
+      JournalEntryKind.workout => await _deleteWorkout(ref.id),
       JournalEntryKind.water => _deleteWater(ref.id),
       JournalEntryKind.food => _delete('food', ref.id, (d) {
         return DayJournalData(
@@ -89,7 +89,7 @@ class FakeJournalDayRepository implements JournalDayRepository {
       }),
     };
     if (r case Err(:final error)) return Result.error(error);
-    return Result.ok(_FakeUndo(ref, () async => _undo(ref, days, waterDays)));
+    return Result.ok(_FakeUndo(() async => _undo(ref, days, waterDays)));
   }
 
   Result<void> _deleteWater(int id) {
@@ -222,8 +222,7 @@ class FakeJournalDayRepository implements JournalDayRepository {
     );
   });
 
-  @override
-  Future<Result<void>> deleteWorkout(int id) async => _delete('workout', id, (d) {
+  Future<Result<void>> _deleteWorkout(int id) async => _delete('workout', id, (d) {
     return DayJournalData(
       foods: d.foods,
       doses: d.doses,
@@ -401,10 +400,8 @@ class _FakeHandle<V> implements CacheHandle<V> {
 }
 
 class _FakeUndo implements UndoableDelete {
-  _FakeUndo(this.ref, this._restore);
+  _FakeUndo(this._restore);
 
-  @override
-  final JournalEntryRef ref;
   final Future<Result<void>> Function() _restore;
 
   @override

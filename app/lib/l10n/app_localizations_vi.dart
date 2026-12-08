@@ -2825,26 +2825,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get under19NoCalorieGoalCaution => 'Chưa có mức calo tham chiếu cho người 18 tuổi.';
 
   @override
-  String recommendedGrams(String grams) {
-    return 'mức khuyến nghị $grams';
-  }
-
-  @override
-  String recommendedGramsCaution(String grams) {
-    return 'mức tham chiếu $grams';
-  }
-
-  @override
-  String percentTarget(int pct) {
-    return '$pct% mức khuyến nghị';
-  }
-
-  @override
-  String percentTargetCaution(int pct) {
-    return '$pct% mức tham chiếu';
-  }
-
-  @override
   String get reasonMissingGestationWeek => 'Nhập tuần thai để tính mục tiêu calo.';
 
   @override
@@ -3352,9 +3332,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String timetableResumeFrom(String date) {
     return 'Uống lại từ $date';
   }
-
-  @override
-  String get timetableAddTime => 'Thêm giờ';
 
   @override
   String get timetablePauseEntry => 'Tạm dừng…';

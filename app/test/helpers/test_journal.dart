@@ -58,9 +58,6 @@ extension TestJournal on AppBootstrap {
 
   Future<void> setHideCalories(bool v) => journal.saveHideCalories(v);
 
-  /// Xóa toàn bộ dữ liệu trên máy (không đụng Drive).
-  Future<void> startOver() => clear();
-
   Future<bool> withdrawConsentAndReset({bool deleteDriveBackup = false}) async =>
       switch (await onboardingRepository.withdrawConsentAndReset(deleteDriveBackup: deleteDriveBackup)) {
         Ok(:final value) => value,
@@ -130,11 +127,6 @@ extension TestJournal on AppBootstrap {
 
   Future<void> addWorkout(WorkoutEntry w) async => journal.addWorkout(atNow(), w);
 
-  Future<void> removeWorkout(int index) async {
-    final ws = (await dayData()).workouts;
-    if (index >= 0 && index < ws.length) await journal.deleteWorkout(ws[index].id);
-  }
-
   Future<int> addWater(DateTime at, double ml) => journal.addWater(at, ml);
 
   // ---- Sản phẩm, lịch, cài đặt ----
@@ -169,11 +161,6 @@ extension TestJournal on AppBootstrap {
     await journal.grantNotificationConsent(consentVersion);
     return granted;
   }
-
-  Future<void> hideTipCardForToday() => journal.setUiState(UiStateKeys.hiddenTipDay, dayKey(day));
-
-  Future<void> dismissScheduleNotices(String signature) =>
-      journal.setUiState(UiStateKeys.dismissedScheduleNoticeSig, signature);
 
   // ---- Sao lưu (Argon2id nhẹ cho test) ----
 
@@ -211,7 +198,6 @@ extension TestJournal on AppBootstrap {
 
   bool get drivePendingDeleteActive => drive.pendingDelete;
   bool get drivePendingDeleteNeedsReauth => drive.needsReauth;
-  GoogleAuthAccount? get driveAccount => drive.account;
 
   // ---- Thư viện món ----
 
@@ -231,16 +217,10 @@ extension TestJournal on AppBootstrap {
   Future<List<FoodEntry>> todayFoods() async => (await dayData()).foods;
   Future<List<WorkoutEntry>> todayWorkouts() async => [for (final w in (await dayData()).workouts) w.workout];
   Future<List<WaterRecord>> todayWaters() => journal.waterOn(dayKey(day));
-  Future<double> todayWaterTotalMl() async => (await todayWaters()).fold<double>(0, (s, w) => s + w.ml);
 
   Future<DailyReport?> report() async {
     final p = await journal.loadProfile();
     return p == null ? null : DailyReportUseCase(pack).daily(p, await dayData());
-  }
-
-  Future<PeriodReport?> periodReport7Days() async {
-    final p = await journal.loadProfile();
-    return p == null ? null : DailyReportUseCase(pack).period7(p, await dayData());
   }
 
   // ---- Đọc cài đặt ----

@@ -18,7 +18,6 @@ class DsldMappedProduct {
   /// Null khi nhãn ghi khẩu phần theo thìa hoặc muỗng mà không ghi số gam: người dùng tự nhập.
   final double? suggestedUnitsPerServing;
   final List<EditableIngredient> ingredients;
-  final bool hasUnknownForm;
 
   /// Khẩu phần theo thìa hoặc muỗng, không ghi số gam.
   bool get servingNeedsInput => suggestedUnitsPerServing == null;
@@ -29,7 +28,6 @@ class DsldMappedProduct {
     required this.suggestedCountUnit,
     required this.suggestedUnitsPerServing,
     required this.ingredients,
-    required this.hasUnknownForm,
   });
 }
 
@@ -63,7 +61,6 @@ class DsldIngredientMapper {
 
     final servingInfo = _parseServing(detail.servingSize, detail.supplementForm);
     final lines = <EditableIngredient>[];
-    var hasUnknownForm = false;
 
     final (facts, differing) = _factsForAdults(detail.facts);
     var seenFiber = false;
@@ -76,9 +73,6 @@ class DsldIngredientMapper {
         if (seenFiber) continue;
         seenFiber = true;
       }
-      if (mapped.nutrientId != null && mapped.form == NutrientForm.unknown) {
-        hasUnknownForm = true;
-      }
       if (differing.contains(_ingredientKey(f))) mapped.groupsDiffer = true;
       lines.add(mapped);
     }
@@ -89,7 +83,6 @@ class DsldIngredientMapper {
       suggestedCountUnit: servingInfo.$1,
       suggestedUnitsPerServing: servingInfo.$2,
       ingredients: lines,
-      hasUnknownForm: hasUnknownForm,
     );
   }
 

@@ -38,7 +38,6 @@ import '../../schedule/view_models/scheduled_dose_actions.dart';
 
 export '../../../domain/schedule_phase.dart';
 export '../../../domain/use_cases/daily_report_use_case.dart' show UlOtherKind, UlSourceSplit;
-export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
 export '../../schedule/view_models/scheduled_dose_actions.dart';
 export '../../../domain/water_quick_add.dart' show WaterQuickAdd, validWaterMl, waterQuickMl;
 export '../../../domain/nutrient_groups.dart'
@@ -46,16 +45,12 @@ export '../../../domain/nutrient_groups.dart'
         FoodNutrientSource,
         MultiNutrientGroupView,
         NutrientEntry,
-        NutrientGroupDef,
-        NutrientGroupView,
         NutrientGroupsView,
         NutrientListFilter,
         NutrientSource,
         SingleNutrientGroupView,
-        SodiumSummary,
         SupplementNutrientSource;
 export '../../../domain/number_format.dart' show fmtGrouped;
-export '../../../domain/added_sugar.dart' show addedSugarId;
 
 class TodayViewModel extends ChangeNotifier {
   TodayViewModel({
@@ -329,7 +324,6 @@ class TodayViewModel extends ChangeNotifier {
 
   /// Có món hoặc lần uống bổ sung trong ngày.
   bool get hasIntake => _data.foods.isNotEmpty || _data.doses.isNotEmpty;
-  bool get hasDoses => _data.doses.isNotEmpty;
   List<WaterRecord> get _waters => _water?.value ?? const [];
   bool get hasWater => _waters.isNotEmpty;
   double get waterTotalMl => _waters.fold<double>(0, (s, w) => s + w.ml);
@@ -506,17 +500,6 @@ class TodayViewModel extends ChangeNotifier {
       );
     }
     return _groupsView;
-  }
-
-  /// Natri của ngày đang xem cho thẻ Đường và muối; null khi chưa có hồ sơ.
-  SodiumSummary? get sodium {
-    final r = report;
-    if (r == null) return null;
-    return sodiumSummary(
-      status: r.nutrients.where((n) => n.nutrientId == 'sodium').firstOrNull,
-      overLimitIds: {for (final f in ulFlags) f.nutrientId},
-      foods: _data.foods,
-    );
   }
 
   /// Chất vượt giới hạn người dùng đã đọc hôm nay (mở Chi tiết chất, hoặc bảng phản hồi sau khi ghi; đặc tả

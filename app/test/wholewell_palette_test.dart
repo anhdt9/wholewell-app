@@ -56,7 +56,6 @@ void main() {
       expect(ww.macroCarb, c.supplement, reason: 'carb');
       expect(ww.macroFat, c.fat, reason: 'béo');
       expect(ww.inRange, c.inRange, reason: 'trong khoảng');
-      expect(ww.belowTarget, cs.onSurfaceVariant, reason: 'dưới mức');
       expect(ww.warning, c.warning, reason: 'cảnh báo');
       expect(ww.warningContainer, c.warningContainer, reason: 'nền cảnh báo');
       expect(ww.onWarningContainer, c.onWarningContainer, reason: 'chữ trên nền cảnh báo');
