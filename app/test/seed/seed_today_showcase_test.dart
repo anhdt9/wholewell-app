@@ -4,8 +4,8 @@
 //
 // Chỉ chạy khi có biến môi trường WW_SEED_TODAY_OUT (đường dẫn tệp ra); CI bỏ qua. Dữ liệu hoàn toàn giả lập, tên sản
 // phẩm chung chung. Giờ tính theo lúc chạy: chạy rồi khôi phục ngay trong ngày.
-//   WW_SEED_TODAY_OUT=<tệp.wwbackup> flutter test test/seed/seed_today_showcase_test.dart
-// Mã khôi phục in ra cuối test (chỉ dùng cho tệp thử này).
+//   WW_SEED_TODAY_OUT=<tệp.wwbackup> [WW_SEED_SECRET=<mật khẩu>] flutter test test/seed/seed_today_showcase_test.dart
+// Không đặt WW_SEED_SECRET thì sinh mã khôi phục; mã hay mật khẩu in ra cuối test (chỉ dùng cho tệp thử này).
 @Timeout(Duration(minutes: 10))
 library;
 
@@ -228,7 +228,7 @@ void main() {
       }
     }
 
-    final secret = BackupCodec.generateRecoveryKey();
+    final secret = Platform.environment['WW_SEED_SECRET'] ?? BackupCodec.generateRecoveryKey();
     final bytes = await opener.exportBackup(openRepository: j, secret: secret);
     File(out!).writeAsBytesSync(bytes);
     await j.close();
