@@ -118,8 +118,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ..ensureVisualUpdate();
   }
 
-  /// Mọi lần đổi tab đi qua đây. Rời Hôm nay sang Bổ sung, Tôi (1, 2) thì ngày đang xem về hôm nay, để màn mở từ hai tab
-  /// này không ghi vào ngày cũ (đặc tả tab-return-today).
+  /// Mọi lần đổi tab đi qua đây. Mỗi lần đổi tab (cả khi quay lại Hôm nay) ngày đang xem về hôm nay: màn mở từ Bổ sung,
+  /// Tôi không ghi vào ngày cũ, và qua nửa đêm khi đang ở tab khác thì quay lại Hôm nay thấy đúng ngày mới (đặc tả
+  /// tab-return-today).
   void _selectTab(int i) {
     if (i == _tab) return;
     widget.todayViewModel.resetToToday();

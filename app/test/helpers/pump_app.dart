@@ -238,7 +238,7 @@ OnboardingViewModel testOnboardingViewModel(AppBootstrap state, {bool upgrade = 
   return vm;
 }
 
-/// ViewModel của tab Nhật ký đọc repository của [state] (như builder của route `/`); tự hủy sau test.
+/// ViewModel của Nhật ký ngày đọc repository của [state] (như builder của route `/`); tự hủy sau test.
 DiaryViewModel testDiaryViewModel(AppBootstrap state) {
   final vm = DiaryViewModel(
     viewedDay: state.viewedDay,

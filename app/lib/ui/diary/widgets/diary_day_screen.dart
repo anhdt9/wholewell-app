@@ -34,6 +34,7 @@ class _DiaryDayScreenState extends State<DiaryDayScreen> {
   Future<void> _pickDay() async {
     final vm = widget.viewModel;
     final picked = await pickDate(context, initial: vm.day, first: DateTime(2020), last: clock.now());
+    if (!mounted) return;
     if (picked != null) vm.setDay(picked);
   }
 
