@@ -11,6 +11,7 @@ library;
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -202,6 +203,24 @@ class DiaryViewModel extends ChangeNotifier {
     });
     return [for (final (_, it) in indexed) it];
   }
+
+  /// Ngày đang xem (chung mọi màn).
+  DateTime get day => _viewedDay.day;
+
+  /// Đang xem hôm nay.
+  bool get viewingToday => dayKey(_viewedDay.day) == dayKey(clock.now());
+
+  /// Đổi ngày đang xem (Nhật ký ngày mở từ Hôm nay: đổi ở đây thì Hôm nay cũng đổi theo).
+  void setDay(DateTime d) => _viewedDay.setDay(d);
+
+  void resetToToday() => _viewedDay.setDay(clock.now());
+
+  /// Số lần ghi của ngày (mọi loại, trừ mục vừa vuốt xóa).
+  int get entryCount => foods.length + doses.length + waters.length + workouts.length;
+
+  /// [limit] lần ghi mới nhất của ngày, mới nhất trước (mục "Đã ghi hôm nay" ở Hôm nay, đặc tả today-diary-merge).
+  List<DiaryItem> recent(int limit) =>
+      timeline(food: true, supplement: true, water: true, workout: true).reversed.take(limit).toList();
 
   /// ViewModel của màn Sửa món (màn hủy khi đóng).
   EditFoodViewModel createEditFood(FoodEntry entry) =>

@@ -1,6 +1,6 @@
 # Đặc tả: Gộp tab Hôm nay và Nhật ký
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/today-diary-merge.md](../design/today-diary-merge.md)
 Thứ tự MVP: việc thêm, chủ dự án nêu ý định 07/12/2026. Phần thứ ba, **làm sau cùng**, của đợt gồm [water-quick-add](water-quick-add.md) (nước ghi nhanh) và [nutrient-groups](nutrient-groups.md) (vi chất theo nhóm, cảnh báo đường và muối); hai phần trước đã gộp (PR #174, 08/12/2026). Viết lại 08/12/2026 cho khớp màn Hôm nay hiện tại (khung "Cảnh báo hôm nay", bố cục ba phần).
 
@@ -36,7 +36,7 @@ Hôm nay (đạt gì) và Nhật ký (đã ghi gì) là hai mặt của cùng m�
 - **"Đã ghi hôm nay":** tối đa 6 lần ghi mới nhất của ngày đang xem, đủ loại (món, bổ sung, nước, buổi tập), mới nhất ở trên. Mỗi dòng như dòng ở Nhật ký (biểu tượng loại, tên, giờ và lượng); chạm mở màn sửa đúng loại; vuốt trái xóa ngay, "Đã xóa …" kèm Hoàn tác (cùng cơ chế `delete_undo`). Dưới cùng "Xem tất cả ({n})" khi ngày có hơn 6 lần ghi, hoặc "Mở Nhật ký ngày" khi ít hơn (vẫn cần để lọc, xếp theo bữa). Ngày chưa ghi gì: không dựng mục (thẻ gợi ý ở phần trên đã nói). Xem ngày khác: tiêu đề "Đã ghi ngày {d/m}".
 - **Nhật ký ngày:** giữ `DiaryScreen` và `DiaryViewModel` (lọc Tất cả, Món, Bổ sung, Nước, Tập; xếp theo bữa hoặc theo giờ; vuốt xóa, Hoàn tác; nút nổi Ghi/Sửa), mở như **màn con** qua `go_router` (route mới `AppRoutes.diary`, có nút quay lại, không thanh dưới), dùng ngày đang xem chung (`JournalDayRepository`), đổi ngày trong màn con thì Hôm nay cũng đổi theo.
 - **Thanh dưới:** bỏ tab Nhật ký; chỉ số tab đổi (Bổ sung 2 → 1, Tôi 3 → 2), sửa mọi chỗ chọn tab (mở Bổ sung, Tôi từ thông báo, Back về Hôm nay). Rời Hôm nay sang Bổ sung hay Tôi thì về hôm nay như hiện nay (tab-return-today).
-- **ViewModel:** `TodayViewModel` thêm `recentEntries` (≤ 6) và `entryCount` từ cùng nguồn nhật ký ngày mà `DiaryViewModel` đọc (`JournalDayRepository`), thêm `deleteEntry` dùng chung use case với Nhật ký. Không import ViewModel của nhau.
+- **Ghép (sửa khi làm PR 1, 08/12/2026):** mục "Đã ghi hôm nay" là widget `DiaryRecentSection` của tính năng Nhật ký, dùng `DiaryViewModel` (thêm `recent`, `entryCount`, `day`, `setDay`); màn chính ghép vào `TodayScreen` qua tham số `recentEntries`. Nhờ vậy dòng, sửa, vuốt xóa dùng đúng một mã với Nhật ký (`DiaryEntryTile`), `TodayViewModel` không đổi, hai tính năng không import nhau. Mục chỉ nghe nhật ký khi được dựng (cuộn tới).
 - **Lỗi và biên:** đang tải: mục chưa dựng (không khung chờ chặn màn); lỗi đọc: giữ thông báo lỗi hiện có của Hôm nay; xóa lỗi: dòng hiện lại kèm thông báo như Nhật ký.
 - **Chia PR (mỗi PR giữ toàn bộ test qua):**
   1. Chuyển dòng một lần ghi và vuốt xóa của Nhật ký sang `ui/common/` (không đổi hành vi); thêm mục "Đã ghi hôm nay" và nút mở Nhật ký ngày (route con); tab Nhật ký vẫn còn.

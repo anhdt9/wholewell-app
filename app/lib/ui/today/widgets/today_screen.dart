@@ -30,9 +30,12 @@ import '../../core/push_once.dart';
 
 /// Tổng kết ngày đang xem.
 class TodayScreen extends StatefulWidget {
-  const TodayScreen({super.key, required this.viewModel});
+  const TodayScreen({super.key, required this.viewModel, this.recentEntries});
 
   final TodayViewModel viewModel;
+
+  /// Mục "Đã ghi hôm nay" do màn chính ghép vào cuối phần nội dung (đặc tả today-diary-merge); null: không có.
+  final Widget? recentEntries;
 
   @override
   State<TodayScreen> createState() => _TodayScreenState();
@@ -291,7 +294,7 @@ class _TodayScreenState extends State<TodayScreen> {
                   context.pushOnce<void>(vm.hasProducts ? AppRoutes.logSupplement : AppRoutes.addProduct),
             ),
           ),
-        // CONTENT: nước uống, vitamin và khoáng chất, năng lượng.
+        // CONTENT: nước uống, vitamin và khoáng chất, năng lượng, các lần ghi mới nhất.
         gutter(
           ListenableBuilder(
             listenable: vm.waterChanges,
@@ -369,6 +372,8 @@ class _TodayScreenState extends State<TodayScreen> {
             onOpenFiber: () => context.pushOnce<void>(AppRoutes.nutrient('fiber')),
           ),
         ),
+        // Các lần ghi mới nhất của ngày, cuối phần nội dung (đặc tả today-diary-merge); tự ẩn khi ngày chưa ghi gì.
+        ?widget.recentEntries,
         // BOTTOM: "Bạn có biết", nhắc sao lưu, lưu ý cuối trang.
         if (tipRule != null)
           gutter(
@@ -1142,7 +1147,8 @@ class _MacroTable extends StatelessWidget {
     );
     // Ô rỗng viền mảnh cùng cỡ ô màu (chủ dự án chọn 07/12/2026): đồng bộ với ba dòng trên mà vẫn cho thấy chất xơ không
     // nằm trong thanh "Năng lượng đến từ". Không ngắt giữa hai chữ: cột tên không co hẹp hơn "Chất xơ".
-    Widget fiberName() => Row(
+    // Chữ lớn: tên co lại được (xuống dòng) để không tràn ở 360 dp; bảng chữ thường giữ một dòng.
+    Widget fiberName({bool shrink = false}) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         ExcludeSemantics(
@@ -1158,7 +1164,10 @@ class _MacroTable extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        IntrinsicWidth(child: Text(l10n.todayFiberName, style: t.bodyMedium)),
+        if (shrink)
+          Flexible(child: Text(l10n.todayFiberName, style: t.bodyMedium))
+        else
+          IntrinsicWidth(child: Text(l10n.todayFiberName, style: t.bodyMedium)),
       ],
     );
     Widget fiberValue(_FiberLine f) => Text(
@@ -1221,7 +1230,7 @@ class _MacroTable extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Expanded(child: fiberName()),
+                              Expanded(child: fiberName(shrink: true)),
                               const SizedBox(width: AppSpacing.sm),
                               fiberValue(fiber),
                             ],

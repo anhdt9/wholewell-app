@@ -32,7 +32,7 @@ const _uiShared = {'core', 'common', 'design_system'};
 /// về routing hoặc đưa phần dùng chung về ui/common, ui/core.
 const _crossFeatureAllowed = <String>{
   'lib/ui/diary/view_models/diary_view_model.dart -> lib/ui/food/view_models/edit_food_view_model.dart',
-  'lib/ui/diary/widgets/diary_screen.dart -> lib/ui/food/widgets/edit_food_screen.dart',
+  'lib/ui/diary/widgets/diary_entry_tile.dart -> lib/ui/food/widgets/edit_food_screen.dart',
   'lib/ui/supplements/view_models/product_detail_view_model.dart -> lib/ui/schedule/view_models/edit_schedule_view_model.dart',
   'lib/ui/supplements/widgets/product_detail_screen.dart -> lib/ui/schedule/widgets/edit_schedule_screen.dart',
   'lib/ui/today/view_models/today_view_model.dart -> lib/ui/schedule/view_models/scheduled_dose_actions.dart',

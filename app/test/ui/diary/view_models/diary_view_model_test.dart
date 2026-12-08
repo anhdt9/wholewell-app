@@ -73,6 +73,26 @@ void seed(
 }
 
 void main() {
+  test(
+    'recent: lần ghi mới nhất trước, tối đa n; entryCount đủ loại; đổi ngày qua ViewModel (today-diary-merge)',
+    () async {
+      final (:vm, :journal, :viewed) = _make();
+      seed(journal, doses: [dose(1)], workouts: [workout(5, '17200')]);
+      vm.activate();
+      await pumpEventQueue();
+      // Bổ sung 08:00, nước 09:00 và 10:00, buổi tập 18:00.
+      expect(vm.entryCount, 4);
+      final recent = vm.recent(3);
+      expect(recent, hasLength(3));
+      expect(recent[0], isA<DiaryWorkoutItem>());
+      expect((recent[1] as DiaryWaterItem).entry.id, 2);
+      expect((recent[2] as DiaryWaterItem).entry.id, 1);
+      expect(vm.day, _day);
+      vm.setDay(_day.subtract(const Duration(days: 1)));
+      expect(viewed.day, _day.subtract(const Duration(days: 1)));
+    },
+  );
+
   test('chỉ nghe sau activate; đổi ngày đang xem thì nghe ngày mới', () {
     final (:vm, :journal, :viewed) = _make();
     seed(journal, doses: [dose(1)]);

@@ -6750,6 +6750,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{name}: còn {amount} {unit}'**
   String lowStockNotifLine(String name, String amount, String unit);
+
+  /// Hôm nay: tiêu đề mục các lần ghi mới nhất (đặc tả today-diary-merge).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi hôm nay'**
+  String get diaryRecentToday;
+
+  /// Hôm nay khi xem ngày khác: tiêu đề mục các lần ghi mới nhất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi ngày {day}/{month}'**
+  String diaryRecentDay(int day, int month);
+
+  /// Cuối mục Đã ghi khi ngày có hơn 6 lần ghi: mở Nhật ký ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tất cả ({count})'**
+  String diaryRecentSeeAll(int count);
+
+  /// Cuối mục Đã ghi khi ngày có từ 6 lần ghi trở xuống: mở Nhật ký ngày (lọc, xếp theo bữa).
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở Nhật ký ngày'**
+  String get diaryRecentOpenDay;
+
+  /// Tiêu đề màn Nhật ký ngày (màn con mở từ Hôm nay); chạm mở chọn ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký, {day}/{month}'**
+  String diaryDayTitle(int day, int month);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

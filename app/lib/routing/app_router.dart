@@ -38,6 +38,7 @@ import '../ui/backup/widgets/restore_drive_backup_screen.dart';
 import '../ui/status/view_models/data_status_view_model.dart';
 import '../ui/status/widgets/data_status_screen.dart';
 import '../ui/diary/view_models/diary_view_model.dart';
+import '../ui/diary/widgets/diary_day_screen.dart';
 import '../ui/food/view_models/add_food_view_model.dart';
 import '../ui/food/widgets/add_food_screen.dart';
 import '../ui/home/widgets/home_screen.dart';
@@ -85,6 +86,9 @@ abstract final class AppRoutes {
   static const bodyProfile = '/body-profile';
 
   /// Lần uống hôm nay (route con của [home], mở từ thông báo).
+  /// Nhật ký ngày, màn con mở từ "Đã ghi hôm nay" (đặc tả today-diary-merge).
+  static const diary = '/diary';
+
   static const todayDoses = '/today-doses';
 
   /// Thời gian biểu uống hằng ngày (route con của [home]).
@@ -169,6 +173,7 @@ String rootLocationFor(DataStatus status, SessionStage stage) => switch (status)
 /// [path] nằm trong nhánh của màn chính (`/` và route con của nó).
 bool isHomeLocation(String path) =>
     path == AppRoutes.home ||
+    path == AppRoutes.diary ||
     path == AppRoutes.todayDoses ||
     path == AppRoutes.timetable ||
     path == AppRoutes.unmarkedDoses ||
@@ -291,6 +296,20 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
           ),
         ),
         routes: [
+          GoRoute(
+            path: AppRoutes.diary.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => DiaryViewModel(
+                viewedDay: context.read<ViewedDayRepository>(),
+                journalDay: context.read<JournalDayRepository>(),
+                settings: context.read<SettingsRepository>(),
+                supplements: context.read<SupplementRepository>(),
+                food: context.read<FoodRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+              builder: (context, _) => DiaryDayScreen(viewModel: context.read<DiaryViewModel>()),
+            ),
+          ),
           GoRoute(
             path: AppRoutes.todayDoses.substring(1),
             builder: (_, _) => ChangeNotifierProvider(

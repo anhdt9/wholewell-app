@@ -1,6 +1,6 @@
 # Thiết kế UX: Gộp tab Hôm nay và Nhật ký
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/today-diary-merge.md](../specs/today-diary-merge.md)
 
 Viết lại 08/12/2026 cho khớp màn Hôm nay hiện tại (khung "Cảnh báo hôm nay", bố cục ba phần); bỏ hàng "Cần chú ý" của bản 07/12.

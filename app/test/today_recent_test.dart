@@ -1,0 +1,182 @@
+// Gộp tab Hôm nay và Nhật ký, PR 1 (docs/specs/today-diary-merge.md): mục "Đã ghi hôm nay" và màn Nhật ký ngày.
+import 'dart:io';
+
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/diary/widgets/diary_day_screen.dart';
+import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
+
+import 'helpers/pump_app.dart';
+
+final _now = clock.now();
+final _today = DateTime(_now.year, _now.month, _now.day);
+DateTime _at(int h, [int m = 0]) => _today.add(Duration(hours: h, minutes: m));
+
+Future<AppBootstrap> _state(ReferencePack pack) async {
+  final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+  await state.start();
+  await state.completeFirstConsent(ageYears: 30, caution: false);
+  await state.saveOnboardingBodyProfile(
+    const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.active),
+  );
+  return state;
+}
+
+Future<void> _food(AppBootstrap state, String name, DateTime at) => state.addItem(
+  IntakeItem(
+    label: name,
+    source: IntakeSource.food,
+    meal: MealSlot.lunch,
+    at: at,
+    nutrients: const {'energyKcal': 200, 'protein': 5, 'fat': 5, 'carbohydrate': 30},
+  ),
+);
+
+/// Cuộn Hôm nay tới mục "Đã ghi …".
+Future<void> _scrollTo(WidgetTester tester, Finder f) async {
+  await tester.scrollUntilVisible(f, 300, scrollable: find.byType(Scrollable).first);
+  await tester.pumpAndSettle();
+}
+
+Finder _section(String header) => find.ancestor(of: find.text(header), matching: find.byType(Column)).first;
+
+void main() {
+  final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
+
+  testWidgets('ngày chưa ghi gì: không có mục Đã ghi', (tester) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã ghi hôm nay'), findsNothing);
+    expect(find.text('Mở Nhật ký ngày'), findsNothing);
+  });
+
+  testWidgets('6 lần ghi mới nhất, mới nhất trên; dưới thẻ Năng lượng; "Xem tất cả (8)" mở Nhật ký ngày', (
+    tester,
+  ) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    for (var i = 0; i < 6; i++) {
+      await _food(state, 'Món $i', _at(1 + i));
+    }
+    await state.addWater(_at(7, 30), 200);
+    await _food(state, 'Món mới nhất', _at(8));
+    await tester.binding.setSurfaceSize(const Size(412, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, find.text('Xem tất cả (8)'));
+
+    expect(find.text('Đã ghi hôm nay'), findsOneWidget);
+    final names = ['Món mới nhất', '200 ml', 'Món 5', 'Món 4', 'Món 3', 'Món 2'];
+    for (final n in names) {
+      expect(find.text(n), findsOneWidget, reason: n);
+    }
+    expect(find.text('Món 1'), findsNothing, reason: 'chỉ 6 lần mới nhất');
+    for (var i = 1; i < names.length; i++) {
+      expect(
+        tester.getTopLeft(find.text(names[i])).dy,
+        greaterThan(tester.getTopLeft(find.text(names[i - 1])).dy),
+        reason: 'mới nhất ở trên',
+      );
+    }
+    expect(find.text('Nước uống'), findsOneWidget, reason: 'dòng phụ cho biết là nước');
+    expect(
+      tester.getTopLeft(find.text('Đã ghi hôm nay')).dy,
+      greaterThan(tester.getTopLeft(find.text('Năng lượng đến từ', skipOffstage: false).first).dy),
+      reason: 'dưới thẻ Năng lượng',
+    );
+
+    await tester.tap(find.text('Xem tất cả (8)'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DiaryDayScreen), findsOneWidget);
+    expect(find.text('Nhật ký, ${_today.day}/${_today.month}'), findsOneWidget);
+    expect(find.text('Món 1'), findsOneWidget, reason: 'Nhật ký ngày có đủ');
+    expect(find.widgetWithText(FilterChip, 'Món ăn'), findsOneWidget);
+
+    await pageBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(DiaryDayScreen), findsNothing);
+    expect(find.text('Xem tất cả (8)'), findsOneWidget, reason: 'quay lại đúng vị trí cuộn');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ít lần ghi: "Mở Nhật ký ngày"; chạm dòng nước mở màn sửa; vuốt xóa có Hoàn tác', (tester) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await _food(state, 'Cơm gà', _at(1));
+    await state.addWater(_at(2), 300);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, find.text('Mở Nhật ký ngày'));
+    expect(find.descendant(of: _section('Đã ghi hôm nay'), matching: find.text('Cơm gà')), findsOneWidget);
+
+    await tester.tap(find.text('300 ml'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WaterLogScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(WaterLogScreen), findsNothing);
+
+    await tester.drag(find.text('Cơm gà'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Cơm gà'), findsNothing);
+    expect(find.textContaining('Đã xóa'), findsOneWidget);
+    await tester.tap(find.text('Hoàn tác'));
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, find.text('Cơm gà'));
+    expect(find.text('Cơm gà'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('đổi ngày ở Nhật ký ngày thì Hôm nay cũng đổi; tiêu đề mục ghi ngày', (tester) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    final yesterday = _today.subtract(const Duration(days: 1));
+    await _food(state, 'Món hôm nay', _at(1));
+    await _food(state, 'Món hôm qua', yesterday.add(const Duration(hours: 12)));
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, find.text('Mở Nhật ký ngày'));
+    await tester.tap(find.text('Mở Nhật ký ngày'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Ngày trước'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nhật ký, ${yesterday.day}/${yesterday.month}'), findsOneWidget);
+    expect(find.text('Món hôm qua'), findsOneWidget);
+    expect(find.descendant(of: find.byType(FloatingActionButton), matching: find.text('Sửa')), findsOneWidget);
+
+    await pageBack(tester);
+    await tester.pumpAndSettle();
+    expect(state.isViewingToday, isFalse);
+    await _scrollTo(tester, find.text('Đã ghi ngày ${yesterday.day}/${yesterday.month}'));
+    expect(find.text('Món hôm qua'), findsOneWidget);
+    expect(find.text('Món hôm nay'), findsNothing);
+  });
+
+  testWidgets('chữ 200% ở 360 dp: mục Đã ghi và Nhật ký ngày không tràn', (tester) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    for (var i = 0; i < 8; i++) {
+      await _food(state, 'Bún chả Hà Nội phần lớn $i', _at(1 + i));
+    }
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpWholeWellApp(tester, state, textScale: 2);
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, find.text('Xem tất cả (8)'));
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Xem tất cả (8)'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DiaryDayScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

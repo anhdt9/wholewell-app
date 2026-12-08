@@ -5909,5 +5909,46 @@
         "type": "String"
       }
     }
+  },
+  "diaryRecentToday": "Đã ghi hôm nay",
+  "@diaryRecentToday": {
+    "description": "Hôm nay: tiêu đề mục các lần ghi mới nhất (đặc tả today-diary-merge)."
+  },
+  "diaryRecentDay": "Đã ghi ngày {day}/{month}",
+  "@diaryRecentDay": {
+    "description": "Hôm nay khi xem ngày khác: tiêu đề mục các lần ghi mới nhất.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryRecentSeeAll": "Xem tất cả ({count})",
+  "@diaryRecentSeeAll": {
+    "description": "Cuối mục Đã ghi khi ngày có hơn 6 lần ghi: mở Nhật ký ngày.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryRecentOpenDay": "Mở Nhật ký ngày",
+  "@diaryRecentOpenDay": {
+    "description": "Cuối mục Đã ghi khi ngày có từ 6 lần ghi trở xuống: mở Nhật ký ngày (lọc, xếp theo bữa)."
+  },
+  "diaryDayTitle": "Nhật ký, {day}/{month}",
+  "@diaryDayTitle": {
+    "description": "Tiêu đề màn Nhật ký ngày (màn con mở từ Hôm nay); chạm mở chọn ngày.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
   }
 }
