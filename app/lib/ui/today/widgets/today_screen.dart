@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:go_router/go_router.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/pending_delete_outcome.dart';
@@ -15,7 +16,7 @@ import '../../common/pending_drive_delete_card.dart';
 import '../../common/common_widgets.dart';
 import '../../labels.dart';
 import '../view_models/today_view_model.dart';
-import 'nutrient_group_list.dart';
+import 'nutrient_section.dart';
 import 'ul_source_text.dart';
 import 'water_amount_sheet.dart';
 import '../../core/push_once.dart';
@@ -25,7 +26,6 @@ import 'water_card.dart';
 import 'empty_today_hint_card.dart';
 import 'energy_macro_card.dart';
 import 'warnings_box.dart';
-import 'two_segment_legend.dart';
 
 /// Tổng kết ngày đang xem.
 class TodayScreen extends StatefulWidget {
@@ -41,27 +41,6 @@ class TodayScreen extends StatefulWidget {
 }
 
 class _TodayScreenState extends State<TodayScreen> {
-  NutrientListFilter _nutrientFilter = NutrientListFilter.all;
-
-  /// Nhóm vi chất đang mở và phần "chất khác" đang mở: chỉ nhớ khi còn ở màn (đặc tả nutrient-groups).
-  Set<String> _openGroups = const {};
-  bool _othersOpen = false;
-
-  /// Đổi bộ lọc: không lọc thì mọi nhóm đóng; lọc thì nhóm nhiều chất tự mở, chỉ hiện chất khớp.
-  void _setFilter(NutrientListFilter filter) => setState(() {
-    _nutrientFilter = filter;
-    _openGroups = filter == NutrientListFilter.all
-        ? const {}
-        : {
-            for (final g in _vm.nutrientGroupDefs)
-              if (g.isMulti) g.id,
-          };
-  });
-
-  void _toggleGroup(String id) => setState(() {
-    _openGroups = _openGroups.contains(id) ? ({..._openGroups}..remove(id)) : {..._openGroups, id};
-  });
-
   TodayViewModel get _vm => widget.viewModel;
   bool _readFailedShown = false;
 
@@ -151,6 +130,37 @@ class _TodayScreenState extends State<TodayScreen> {
       action: SnackBarAction(label: l10n.retryAction, onPressed: () => unawaited(_vm.retryRead())),
       // Lỗi cần người dùng bấm "Thử lại": không tự đóng.
       keepOpen: true,
+    );
+  }
+
+  /// Thẻ Năng lượng đã dựng lần trước và đầu vào của nó: cài đặt, lịch, danh mục đổi mà báo cáo không tính lại thì trả
+  /// đúng widget cũ, Flutter bỏ qua cả thẻ (đặc tả today-screen-refactor).
+  Object? _energyKey;
+  Widget? _energy;
+
+  Widget _energyCard(
+    BuildContext context,
+    DailyReport r,
+    CautionLabels cl, {
+    required bool hasFood,
+    required bool isToday,
+  }) {
+    final key = (r, _vm.caution, _vm.hideCalories, hasFood, isToday, AppLocalizations.of(context));
+    if (key == _energyKey && _energy != null) return _energy!;
+    _energyKey = key;
+    return _energy = Gutter(
+      bottom: AppSpacing.md,
+      child: EnergyAndMacroCard(
+        report: r,
+        labels: cl,
+        hideCalories: _vm.hideCalories,
+        hasFood: hasFood,
+        isToday: isToday,
+        // Chất xơ ngay dưới carb trong thẻ (chủ dự án chọn 07/12/2026; trước đây là dòng riêng dưới vitamin và
+        // khoáng chất, đặc tả fiber).
+        fiber: r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull,
+        onOpenFiber: () => context.pushOnce<void>(AppRoutes.nutrient('fiber')),
+      ),
     );
   }
 
@@ -310,67 +320,11 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
           ),
         ),
-        SectionHeader(l10n.todayNutrientsHeader),
-        // Một hàng cuộn ngang như thẻ lọc ở Nhật ký (đặc tả diary-sort, mục C).
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Row(
-            spacing: AppSpacing.sm,
-            children: [
-              for (final (filter, label) in [
-                (NutrientListFilter.all, l10n.todayFilterAll),
-                (NutrientListFilter.withSupplement, l10n.todayFilterWithSupplement),
-                (NutrientListFilter.underTarget, cl.underTargetFilter),
-                (NutrientListFilter.overLimit, l10n.todayFilterOverLimit),
-              ])
-                FilterChip(
-                  label: Text(label),
-                  selected: _nutrientFilter == filter,
-                  onSelected: (_) => _setFilter(filter),
-                ),
-            ],
-          ),
-        ),
-        const Gutter(top: AppSpacing.sm, bottom: AppSpacing.xs, child: TwoSegmentLegend()),
-        // Bảy nhóm hay dùng gập mở, rồi các chất còn lại (đặc tả nutrient-groups).
-        Builder(
-          builder: (context) {
-            final groups = vm.nutrientGroupsView(_nutrientFilter);
-            if (groups.isEmpty) {
-              return Gutter(
-                top: AppSpacing.md,
-                bottom: AppSpacing.md,
-                child: Text(l10n.todayFilterEmpty, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-              );
-            }
-            return NutrientGroupList(
-              view: groups,
-              pack: pack,
-              filter: _nutrientFilter,
-              openGroups: _openGroups,
-              othersOpen: _othersOpen,
-              onToggleGroup: _toggleGroup,
-              // Dòng gập tự giữ trạng thái khi đang hiện; chỉ nhớ để mở sẵn khi dựng lại.
-              onOthersExpansionChanged: (open) => _othersOpen = open,
-              onOpenNutrient: (id) => context.pushOnce<void>(AppRoutes.nutrient(id)),
-            );
-          },
-        ),
+        // Vitamin và khoáng chất: bộ lọc và nhóm mở là trạng thái riêng của phần này (đặc tả today-screen-refactor).
+        // Key cố định: thẻ phía trên ẩn hay hiện làm đổi vị trí; không có key thì bộ lọc, nhóm mở bị đặt lại.
+        TodayNutrientSection(key: const ValueKey('today-nutrients'), viewModel: vm),
         const SizedBox(height: AppSpacing.md),
-        gutter(
-          EnergyAndMacroCard(
-            report: r,
-            labels: cl,
-            hideCalories: vm.hideCalories,
-            hasFood: hasFood,
-            isToday: isToday,
-            // Chất xơ ngay dưới carb trong thẻ (chủ dự án chọn 07/12/2026; trước đây là dòng riêng dưới vitamin và
-            // khoáng chất, đặc tả fiber).
-            fiber: r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull,
-            onOpenFiber: () => context.pushOnce<void>(AppRoutes.nutrient('fiber')),
-          ),
-        ),
+        _energyCard(context, r, cl, hasFood: hasFood, isToday: isToday),
         // Các lần ghi mới nhất của ngày, cuối phần nội dung (đặc tả today-diary-merge); tự ẩn khi ngày chưa ghi gì.
         ?widget.recentEntries,
         // BOTTOM: "Bạn có biết", nhắc sao lưu, lưu ý cuối trang.
