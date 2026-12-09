@@ -28,7 +28,7 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.12.09-1"
+LIBRARY_VERSION = "2026.12.09-2"
 BUILT_AT = "2026-12-09"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
@@ -321,8 +321,15 @@ def _grams_vi(g: float) -> str:
     return _num_vi(round(g)) if g >= 10 else _num_vi(round(g, 1))
 
 
-def portion_label_vi(desc: str, grams: float) -> str:
-    """Tên khẩu phần USDA ("1 cup, chopped", "3 (oz)", "1 serving (NLEA)") thành tiếng Việt kèm số gam."""
+# Khẩu phần mặc định là khẩu phần đầu tiên của USDA; riêng khi đó là thìa mà món có cỡ, miếng hay lát thì lấy
+# đơn vị đó theo thứ tự này (trứng "1 cỡ lớn" thay vì "1 thìa canh"; chủ dự án yêu cầu 09/12/2026). Không đổi cốc,
+# phần, gói vì thử thấy dễ sai hơn (trà sữa "1 cốc" thành "cỡ vừa 480 g", sốt "1 thìa" thành "1 gói").
+SPOON_UNITS = {"tablespoon", "tbsp", "teaspoon", "tsp"}
+NATURAL_DEFAULT_ORDER = ["medium", "large", "small", "piece", "slice"]
+
+
+def _portion_qty_head(desc: str) -> tuple[str, str]:
+    """"1 cup, chopped" → ("1", "cup"): số lượng kiểu Việt và đơn vị tiếng Anh viết thường."""
     qty = "1"
     rest = desc.strip()
     m = _QTY.match(rest)
@@ -331,7 +338,12 @@ def portion_label_vi(desc: str, grams: float) -> str:
         rest = m.group(2).strip()
     # "(cup)" → "cup"; bỏ phần mô tả thêm sau dấu phẩy hay trong ngoặc ("cup, chopped", "fl oz (no ice)").
     rest = re.sub(r"^\((.*)\)$", r"\1", rest).strip().lower()
-    head = re.split(r"[,(]", rest)[0].strip()
+    return qty, re.split(r"[,(]", rest)[0].strip()
+
+
+def portion_label_vi(desc: str, grams: float) -> str:
+    """Tên khẩu phần USDA ("1 cup, chopped", "3 (oz)", "1 serving (NLEA)") thành tiếng Việt kèm số gam."""
+    qty, head = _portion_qty_head(desc)
     unit = PORTION_UNITS_VI.get(head)
     if unit is None:
         return f"1 phần ({_grams_vi(grams)} g)"
@@ -340,6 +352,7 @@ def portion_label_vi(desc: str, grams: float) -> str:
 
 def extract_portions(food_id: str, food_obj: dict) -> tuple[list[tuple], str | None]:
     portions = []
+    heads: list[str] = []
     seen_labels = set()
     for idx, fp in enumerate(food_obj.get("foodPortions", [])):
         grams = fp.get("gramWeight")
@@ -369,9 +382,15 @@ def extract_portions(food_id: str, food_obj: dict) -> tuple[list[tuple], str | N
         seen_labels.add(label)
         pid = f"{food_id}:p{idx}"
         portions.append((pid, food_id, label, float(grams)))
+        heads.append(_portion_qty_head(desc)[1])
         if len(portions) >= 5:
             break
     default_id = portions[0][0] if portions else None
+    if heads and heads[0] in SPOON_UNITS:
+        for unit in NATURAL_DEFAULT_ORDER:
+            if unit in heads:
+                default_id = portions[heads.index(unit)][0]
+                break
     return portions, default_id
 
 

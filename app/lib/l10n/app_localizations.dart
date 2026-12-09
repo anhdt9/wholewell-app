@@ -1306,8 +1306,8 @@ abstract class AppLocalizations {
   /// Nhật ký: lượng và bữa của món.
   ///
   /// In vi, this message translates to:
-  /// **'{qty} {unit} · bữa {meal}'**
-  String diaryFoodSubtitle(String qty, String unit, String meal);
+  /// **'{portion} · bữa {meal}'**
+  String diaryFoodSubtitle(String portion, String meal);
 
   /// Nhật ký: bộ lọc.
   ///
@@ -1534,8 +1534,8 @@ abstract class AppLocalizations {
   /// Ghi món: món gần đây.
   ///
   /// In vi, this message translates to:
-  /// **'{name} · {qty} {unit}'**
-  String addFoodRecentTitle(String name, String qty, String unit);
+  /// **'{name} · {portion}'**
+  String addFoodRecentTitle(String name, String portion);
 
   /// Ghi món: món đã lưu.
   ///
@@ -4030,8 +4030,8 @@ abstract class AppLocalizations {
   /// Chi tiết chất: tên món và khẩu phần.
   ///
   /// In vi, this message translates to:
-  /// **'{name} · {qty} {unit}'**
-  String nutrientFoodTitle(String name, String qty, String unit);
+  /// **'{name} · {portion}'**
+  String nutrientFoodTitle(String name, String portion);
 
   /// Chi tiết chất: nguồn thực phẩm.
   ///

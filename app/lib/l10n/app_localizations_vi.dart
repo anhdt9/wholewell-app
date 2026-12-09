@@ -667,8 +667,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mealSnack => 'Bữa phụ';
 
   @override
-  String diaryFoodSubtitle(String qty, String unit, String meal) {
-    return '$qty $unit · bữa $meal';
+  String diaryFoodSubtitle(String portion, String meal) {
+    return '$portion · bữa $meal';
   }
 
   @override
@@ -805,8 +805,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addFoodUnsave => 'Bỏ lưu món này';
 
   @override
-  String addFoodRecentTitle(String name, String qty, String unit) {
-    return '$name · $qty $unit';
+  String addFoodRecentTitle(String name, String portion) {
+    return '$name · $portion';
   }
 
   @override
@@ -2241,8 +2241,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String nutrientFoodTitle(String name, String qty, String unit) {
-    return '$name · $qty $unit';
+  String nutrientFoodTitle(String name, String portion) {
+    return '$name · $portion';
   }
 
   @override

@@ -331,7 +331,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
         ].join(' · '),
       ),
       FoodContribution() => (
-        l10n.nutrientFoodTitle(c.name, portionQtyText(fmt(c.portionQty), c.portionUnit), c.portionUnit),
+        l10n.nutrientFoodTitle(c.name, portionLabel(fmt(c.portionQty), c.portionUnit)),
         c.fortified ? l10n.nutrientSourceFortified : l10n.nutrientSourceFood,
       ),
     };
@@ -416,8 +416,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                       final DoseContribution d => _doseTitle(l10n, fmtTime24(d.at), d),
                       final FoodContribution f => l10n.nutrientFoodTitle(
                         fmtTime24(f.at),
-                        portionQtyText(fmt(f.portionQty), f.portionUnit),
-                        f.portionUnit,
+                        portionLabel(fmt(f.portionQty), f.portionUnit),
                       ),
                     }, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
                   ),
