@@ -289,6 +289,8 @@ class JournalFoodRepository implements FoodRepository {
       summary: MealRepeatedSummary(ids.length, _slotOf(meal)),
       before: before,
       after: await _reportOf(j, at),
+      meal: _slotOf(meal),
+      at: at,
       addedLines: [for (final e in inputs) ...e.lines],
     );
     await markNewUlFlagsSeen(j, at, fb.newUlFlags);
@@ -403,6 +405,8 @@ class JournalFoodRepository implements FoodRepository {
       summary: SavedSummary(old.name, portionLabel(_qtyLabel(newQty), targetUnit)),
       before: before,
       after: await _reportOf(j, newAt),
+      meal: _slotOf(newMeal),
+      at: newAt,
       addedLines: lines,
     );
     await markNewUlFlagsSeen(j, newAt, fb.newUlFlags);
@@ -428,6 +432,8 @@ class JournalFoodRepository implements FoodRepository {
       summary: LoggedSummary(input.name, portion: portionLabel(_qtyLabel(input.portionQty), input.portionUnit)),
       before: before,
       after: await _reportOf(j, input.at),
+      meal: _slotOf(input.meal),
+      at: input.at,
       addedLines: input.lines,
     );
     // Bảng phản hồi báo chất mới vượt: tính là đã đọc (alerts-improve-1, mục D).
@@ -449,6 +455,8 @@ class JournalFoodRepository implements FoodRepository {
     required FeedbackSummary summary,
     required DailyReport? before,
     required DailyReport? after,
+    required MealSlot meal,
+    required DateTime at,
     required List<IntakeLine> addedLines,
   }) {
     if (after == null) return FoodLogFeedback(savedFoodId: savedFoodId, savedFoodIds: savedFoodIds, summary: summary);
@@ -463,9 +471,16 @@ class JournalFoodRepository implements FoodRepository {
       summary: summary,
       newUlFlags: newFlags,
       stillOverUl: newFlags.isEmpty ? stillOverUlOf(pack, after, addedLines) : const [],
-      mealsOverSugar: after.sugar.mealsOverLimit,
+      // Chỉ bữa vừa ghi (thiết kế mvp-overview: dòng đường "nếu bữa đó quá 10 g"); bữa phụ gom theo khoảng giờ.
+      mealsOverSugar: [
+        for (final m in after.sugar.mealsOverLimit)
+          if (m.meal == meal && _inWindow(at, m.startAt, m.endAt)) m,
+      ],
     );
   }
+
+  static bool _inWindow(DateTime at, DateTime? start, DateTime? end) =>
+      (start == null || !at.isBefore(start)) && (end == null || !at.isAfter(end));
 
   static String _qtyLabel(double v) {
     if ((v - v.roundToDouble()).abs() < 1e-6) return v.round().toString();

@@ -13,6 +13,7 @@ import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 import 'helpers/pump_app.dart';
 
 import 'package:wholewell/domain/label_food_builder.dart';
+import 'package:wholewell/domain/models/food_log_feedback.dart';
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
@@ -333,6 +334,38 @@ void main() {
         .ok;
     expect(editFb.newUlFlags.any((f) => f.nutrientId == 'retinol' && f.kind == UlFlagKind.daily), isTrue);
     expect(editFb.mealsOverSugar, isEmpty); // không lẫn đường bữa trưa 20g của ngày 23/11!
+  });
+
+  test('phản hồi ghi món chỉ báo đường của bữa vừa ghi, không báo bữa khác đã quá 10 g', () async {
+    final repo = InMemoryJournalRepository();
+    final state = testApp(pack: pack, repo: repo);
+    await state.start();
+    await state.saveProfile(profile);
+    await state.setDay(DateTime(2026, 11, 23));
+
+    Future<FoodLogFeedback> log(String name, Meal meal, DateTime at, double sugar) => state.foodRepository
+        .recordLabelFood(
+          LabelFoodDraft(
+            name: name,
+            meal: meal,
+            at: at,
+            labelBasisQty: 100,
+            labelBasisUnit: 'g',
+            usedQty: 100,
+            addedSugarG: sugar,
+          ),
+          saveForReuse: false,
+        )
+        .ok;
+
+    final breakfast = await log('Bánh ngọt', Meal.breakfast, DateTime(2026, 11, 23, 7), 17);
+    expect([for (final m in breakfast.mealsOverSugar) m.meal], [MealSlot.breakfast]);
+
+    final snackOk = await log('Sữa chua không đường', Meal.snack, DateTime(2026, 11, 23, 21), 0);
+    expect(snackOk.mealsOverSugar, isEmpty, reason: 'bữa sáng quá 10 g nhưng vừa ghi bữa phụ');
+
+    final snackOver = await log('Trà sữa', Meal.snack, DateTime(2026, 11, 23, 21, 5), 25);
+    expect([for (final m in snackOver.mealsOverSugar) m.meal], [MealSlot.snack]);
   });
 
   testWidgets('LabelFoodScreen đổi Vitamin E mg->IU, Folate mode không crash và tô đỏ inline vitA', (tester) async {
