@@ -2,10 +2,13 @@
 /// mở) hoặc sửa thông tin sản phẩm đang có.
 library;
 
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/models.dart';
 
+import '../../../data/repositories/dsld_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../domain/expiry_month.dart';
 
@@ -21,9 +24,30 @@ typedef ProductInfoInput = ({
   String boxExpiry,
 });
 
+/// Một hãng gợi ý dưới ô tên; phần khớp chữ đã gõ (`matchStart`, `matchLength`) in đậm.
+typedef BrandSuggestion = ({String brand, int matchStart, int matchLength});
+
+/// Chữ dùng để tìm hãng: từ đầu tên, tối đa [brandQueryMaxWords] từ, gộp khoảng trắng. `endsWithSpace`: người dùng đã
+/// gõ xong một từ (có dấu cách cuối) hoặc đã gõ quá số từ tìm.
+typedef BrandQuery = ({String query, bool endsWithSpace});
+
+const brandQueryMaxWords = 3;
+
+/// Chữ tìm hãng của tên [text]; null khi dưới 2 ký tự (đặc tả brand-suggest).
+BrandQuery? brandQueryOf(String text) {
+  final words = [
+    for (final w in text.trim().split(RegExp(r'\s+')))
+      if (w.isNotEmpty) w,
+  ];
+  final query = words.take(brandQueryMaxWords).join(' ');
+  if (query.length < 2) return null;
+  return (query: query, endsWithSpace: words.length > brandQueryMaxWords || RegExp(r'\s$').hasMatch(text));
+}
+
 class ProductInfoViewModel extends ChangeNotifier {
   ProductInfoViewModel({
     required SupplementRepository supplements,
+    DsldRepository? dsld,
     this.editing,
     this.ingredients = const [],
     this.initialName,
@@ -32,11 +56,15 @@ class ProductInfoViewModel extends ChangeNotifier {
     this.initialUnitsPerServing,
     this.initialCountUnit,
     this.servingNeedsInput = false,
-  }) : _supplements = supplements {
+  }) : _supplements = supplements,
+       _dsld = dsld {
     save = Command1(_save);
   }
 
   final SupplementRepository _supplements;
+
+  /// Thư viện DSLD để gợi ý tên hãng; null thì ô tên dùng như thường.
+  final DsldRepository? _dsld;
 
   /// Sản phẩm đang sửa; null khi thêm mới.
   final Product? editing;
@@ -117,8 +145,112 @@ class ProductInfoViewModel extends ChangeNotifier {
     };
   }
 
+  // ---- Gợi ý tên hãng (đặc tả brand-suggest) ----
+
+  /// Chờ sau lần gõ cuối rồi mới tìm.
+  static const brandSuggestDelay = Duration(milliseconds: 250);
+
+  /// Số hãng tối đa trong danh sách.
+  static const brandSuggestLimit = 6;
+
+  List<BrandSuggestion> _brandSuggestions = const [];
+  String? _nameText;
+  String? _dismissedText;
+  String? _chosenBrand;
+  Timer? _brandTimer;
+  int _brandSeq = 0;
+  bool _disposed = false;
+
+  /// Hãng gợi ý cho chữ đang có trong ô tên; rỗng thì không hiện danh sách.
+  List<BrandSuggestion> get brandSuggestions => _brandSuggestions;
+
+  /// Người dùng sửa ô tên: tìm hãng sau [brandSuggestDelay]. Chữ khác lúc đóng danh sách thì lại gợi ý.
+  void nameChanged(String text) {
+    if (_dsld == null || text == _nameText) return;
+    _nameText = text;
+    if (_dismissedText != null && text != _dismissedText) _dismissedText = null;
+    _scheduleBrandSearch(text);
+  }
+
+  /// Người dùng chạm vào ô tên: tên điền sẵn (từ ảnh nhãn, sản phẩm đang sửa) cũng được gợi ý, trừ khi danh sách vừa bị
+  /// đóng với đúng chữ này.
+  void nameFocused(String text) {
+    if (_dsld == null) return;
+    _nameText = null;
+    nameChanged(text);
+  }
+
+  /// Đóng danh sách (chạm ra ngoài, Back, ô mất tiêu điểm): không xổ lại tới khi chữ trong ô đổi.
+  void dismissBrandSuggestions() {
+    _cancelBrandSearch();
+    _dismissedText = _nameText;
+    _setBrandSuggestions(const []);
+  }
+
+  /// Chọn [brand]: trả chữ mới của ô ("{hãng} ") để gõ tiếp tên sản phẩm; không xổ lại khi đầu tên vẫn là hãng này.
+  String chooseBrand(String brand) {
+    _cancelBrandSearch();
+    _chosenBrand = brand;
+    final text = '$brand ';
+    _nameText = text;
+    _setBrandSuggestions(const []);
+    return text;
+  }
+
+  void _cancelBrandSearch() {
+    _brandTimer?.cancel();
+    _brandTimer = null;
+    _brandSeq++;
+  }
+
+  void _scheduleBrandSearch(String text) {
+    _cancelBrandSearch();
+    final query = brandQueryOf(text);
+    if (query == null || text == _dismissedText || _keepsChosenBrand(text)) {
+      _setBrandSuggestions(const []);
+      return;
+    }
+    final seq = _brandSeq;
+    _brandTimer = Timer(brandSuggestDelay, () => unawaited(_searchBrands(seq, query)));
+  }
+
+  /// Đầu tên vẫn là hãng vừa chọn (kèm dấu cách): không gợi ý. Người dùng sửa vào phần hãng thì bỏ ghi nhớ.
+  bool _keepsChosenBrand(String text) {
+    final chosen = _chosenBrand;
+    if (chosen == null) return false;
+    if (text.toLowerCase().startsWith('${chosen.toLowerCase()} ')) return true;
+    _chosenBrand = null;
+    return false;
+  }
+
+  Future<void> _searchBrands(int seq, BrandQuery query) async {
+    List<DsldBrandMatch> found;
+    try {
+      found = await _dsld!.searchBrands(query.query, limit: brandSuggestLimit);
+    } on Exception {
+      // Thư viện lỗi: không gợi ý, không báo; ô dùng như thường.
+      found = const [];
+    }
+    if (_disposed || seq != _brandSeq) return;
+    // Đầu tên đã trùng hẳn một hãng: người dùng đã gõ tiếp (dấu cách) hoặc không còn hãng dài hơn để gợi ý.
+    final typedBrand = found.any((m) => m.exact) && (query.endsWithSpace || found.every((m) => m.exact));
+    _setBrandSuggestions(
+      typedBrand
+          ? const []
+          : [for (final m in found) (brand: m.brand, matchStart: m.matchStart, matchLength: m.matchLength)],
+    );
+  }
+
+  void _setBrandSuggestions(List<BrandSuggestion> value) {
+    if (_disposed || listEquals(value, _brandSuggestions)) return;
+    _brandSuggestions = value;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
+    _disposed = true;
+    _brandTimer?.cancel();
     save.dispose();
     super.dispose();
   }

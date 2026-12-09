@@ -41,6 +41,11 @@ BackgroundCall<DsldLibraryRepository, List<DsldProductDetail>> _dsldBarcode(Stri
 BackgroundCall<DsldLibraryRepository, List<DsldProductSummary>> _dsldSearch(String query, int limit) =>
     (r) => r.searchByName(query, limit: limit);
 
+BackgroundCall<DsldLibraryRepository, List<DsldBrandMatch>> _dsldBrands(String query, int limit) =>
+    (r) => r.searchBrands(query, limit: limit);
+
+Future<void> _dsldPreloadBrands(DsldLibraryRepository r) => r.preloadBrands();
+
 BackgroundCall<DsldLibraryRepository, DsldProductDetail?> _dsldDetail(int id) =>
     (r) => r.getDetail(id);
 
@@ -118,7 +123,10 @@ class IsolateDsldLibraryRepository implements DsldLibraryRepository {
       _openDsld(path, expectedSha256, alreadyVerified),
       debugName: 'dsld_library',
     );
-    return IsolateDsldLibraryRepository._(host, await host.run(_dsldMeta));
+    final repo = IsolateDsldLibraryRepository._(host, await host.run(_dsldMeta));
+    // Đọc sẵn danh sách hãng trên isolate nền (khoảng nửa giây một lần) để gợi ý tên hãng hiện ngay ở lần gõ đầu.
+    unawaited(repo.preloadBrands().catchError((Object _) {}));
+    return repo;
   }
 
   @override
@@ -127,6 +135,14 @@ class IsolateDsldLibraryRepository implements DsldLibraryRepository {
   @override
   Future<List<DsldProductSummary>> searchByName(String query, {int limit = 30}) =>
       _host.runLatest(#search, _dsldSearch(query, limit), superseded: const []);
+
+  @override
+  Future<void> preloadBrands() => _host.run(_dsldPreloadBrands);
+
+  /// Gõ nhanh thì lời gọi đang chờ bị thay bằng lời gọi mới (như [searchByName]).
+  @override
+  Future<List<DsldBrandMatch>> searchBrands(String query, {int limit = 6}) =>
+      _host.runLatest(#brands, _dsldBrands(query, limit), superseded: const []);
 
   @override
   Future<DsldProductDetail?> getDetail(int dsldId) => _host.run(_dsldDetail(dsldId));

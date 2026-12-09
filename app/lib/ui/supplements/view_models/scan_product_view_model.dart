@@ -350,6 +350,7 @@ class ScanProductViewModel extends ChangeNotifier {
     bool servingNeedsInput = false,
   }) => ProductInfoViewModel(
     supplements: _supplements,
+    dsld: _dsld,
     ingredients: ingredients,
     initialBarcode: barcode,
     initialName: name,

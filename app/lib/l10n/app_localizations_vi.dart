@@ -1234,6 +1234,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productNameLabel => 'Tên sản phẩm';
 
   @override
+  String get brandSuggestSource => 'Tên hãng từ thư viện DSLD';
+
+  @override
+  String brandSuggestItemSemantics(String brand) {
+    return 'Chọn hãng $brand';
+  }
+
+  @override
   String get productBarcodeLabel => 'Mã vạch (tùy chọn)';
 
   @override

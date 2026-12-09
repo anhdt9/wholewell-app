@@ -2287,6 +2287,18 @@ abstract class AppLocalizations {
   /// **'Tên sản phẩm'**
   String get productNameLabel;
 
+  /// Sản phẩm mới: dòng cuối danh sách gợi ý tên hãng, cho biết nguồn (đặc tả brand-suggest).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên hãng từ thư viện DSLD'**
+  String get brandSuggestSource;
+
+  /// Sản phẩm mới: nhãn trình đọc màn hình của một dòng gợi ý tên hãng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn hãng {brand}'**
+  String brandSuggestItemSemantics(String brand);
+
   /// Thông tin sản phẩm: ô mã vạch.
   ///
   /// In vi, this message translates to:

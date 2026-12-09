@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import '../services/dsld_library_service.dart';
 
-export 'package:dsld_library/dsld_library.dart' show DsldProductDetail, DsldProductSummary;
+export 'package:dsld_library/dsld_library.dart' show DsldBrandMatch, DsldProductDetail, DsldProductSummary;
 
 /// Báo người nghe khi thư viện mở xong hoặc hỏng.
 abstract interface class DsldRepository implements Listenable {
@@ -32,6 +32,9 @@ abstract interface class DsldRepository implements Listenable {
 
   /// Chi tiết sản phẩm [dsldId]; null khi không có hoặc thư viện chưa mở.
   Future<DsldProductDetail?> detail(int dsldId);
+
+  /// Tên hãng khớp chữ đã gõ (đặc tả brand-suggest); rỗng khi thư viện chưa mở.
+  Future<List<DsldBrandMatch>> searchBrands(String query, {int limit = 6});
 }
 
 class LibraryDsldRepository implements DsldRepository {
@@ -68,4 +71,8 @@ class LibraryDsldRepository implements DsldRepository {
 
   @override
   Future<DsldProductDetail?> detail(int dsldId) async => _service.library?.getDetail(dsldId);
+
+  @override
+  Future<List<DsldBrandMatch>> searchBrands(String query, {int limit = 6}) async =>
+      await _service.library?.searchBrands(query, limit: limit) ?? const [];
 }

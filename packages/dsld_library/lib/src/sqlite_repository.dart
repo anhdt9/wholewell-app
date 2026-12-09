@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'brand_search.dart';
 import 'fake_repository.dart';
 import 'models.dart';
 import 'repository.dart';
@@ -117,6 +118,26 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
           supplementForm: r['supplement_form'] as String,
         ),
     ];
+  }
+
+  /// Danh sách hãng, đọc một lần ở lần tìm đầu (khoảng 3.500 tên) rồi lọc trong bộ nhớ: so khớp bỏ dấu và khớp đầu từ
+  /// mà `LIKE` của SQLite không làm được, mỗi lần gõ không phải quét bảng sản phẩm.
+  DsldBrandIndex? _brandIndex;
+
+  DsldBrandIndex _brands() => _brandIndex ??= DsldBrandIndex([
+    for (final r in _db.select("SELECT DISTINCT brand_name FROM products WHERE brand_name <> ''"))
+      r['brand_name'] as String,
+  ]);
+
+  @override
+  Future<void> preloadBrands() async {
+    _brands();
+  }
+
+  @override
+  Future<List<DsldBrandMatch>> searchBrands(String query, {int limit = 6}) async {
+    if (limit <= 0 || foldBrandQuery(query).length < 2) return const [];
+    return _brands().search(query, limit: limit);
   }
 
   @override

@@ -139,4 +139,103 @@ void main() {
     expect(await repo.searchByName('sports d3'), hasLength(1));
     expect(await repo.getDetail(1), isNotNull);
   });
+
+  group('gợi ý tên hãng (đặc tả brand-suggest)', () {
+    final index = DsldBrandIndex([
+      'Sports Research',
+      'SportsResearch',
+      'Sport Formula 99',
+      'Research Labs',
+      'Vitamin Research Products',
+      'NOW',
+      'Now',
+      'NOW Foods',
+      'MET-Rx',
+      'Met-RX',
+      'Nature’s Truth',
+      "Nature's Bounty",
+      'Global Healing',
+      '',
+      '  ',
+    ]);
+
+    List<String> brands(String q, {int limit = 6}) => [for (final m in index.search(q, limit: limit)) m.brand];
+
+    test('bỏ dấu giữ nguyên độ dài; nháy cong thành nháy thẳng', () {
+      expect(foldBrandText('Spórts ĐẠI'), 'sports dai');
+      expect(foldBrandText('Nature’s'), "nature's");
+      expect(foldBrandText('Spórts ĐẠI').length, 'Spórts ĐẠI'.length);
+      expect(foldBrandQuery('  SPORTS   research  '), 'sports research');
+      // Dấu rời (NFD): "o" + dấu sắc U+0301.
+      expect(foldBrandQuery('spórts'), 'sports');
+    });
+
+    test('không phân biệt hoa thường, dấu: đầu tên trước, rồi đầu một từ; mỗi nhóm theo bảng chữ cái', () {
+      for (final q in ['sports', 'SPORTS', 'spórts']) {
+        expect(brands(q), ['Sports Research', 'SportsResearch'], reason: q);
+      }
+      expect(brands('sport'), ['Sport Formula 99', 'Sports Research', 'SportsResearch']);
+      expect(brands('research'), ['Research Labs', 'Sports Research', 'Vitamin Research Products']);
+      expect(brands('sports res'), ['Sports Research']);
+      // Đầu từ sau dấu gạch: "rx" khớp "MET-Rx"; giữa từ thì không ("ealing" không ra "Global Healing").
+      expect(brands('rx'), ['MET-Rx']);
+      expect(brands('ealing'), isEmpty);
+    });
+
+    test('tên chỉ khác chữ hoa/thường giữ một; tên khác chữ giữ cả hai; bỏ tên rỗng', () {
+      expect(brands('now'), ['NOW', 'NOW Foods']);
+      expect(brands('met'), ['MET-Rx']);
+      expect(brands('nature'), ["Nature's Bounty", 'Nature’s Truth']);
+      expect(brands("nature's t"), ['Nature’s Truth'], reason: 'gõ nháy thẳng vẫn ra tên có nháy cong');
+      expect(index.length, 11);
+    });
+
+    test('vị trí phần khớp, trùng hẳn, giới hạn số dòng, dưới 2 ký tự', () {
+      final word = index.search('research').firstWhere((m) => m.brand == 'Sports Research');
+      expect((word.matchStart, word.matchLength, word.exact), (7, 8, false));
+      expect(word.brand.substring(word.matchStart, word.matchStart + word.matchLength), 'Research');
+      final exact = index.search('now').first;
+      expect((exact.brand, exact.matchStart, exact.exact), ('NOW', 0, true));
+      expect(index.search('now foods').single.exact, isTrue);
+      expect(brands('r', limit: 6), isEmpty);
+      expect(brands('  '), isEmpty);
+      expect(brands('research', limit: 2), ['Research Labs', 'Sports Research']);
+      expect(brands('khong co hang nay'), isEmpty);
+    });
+
+    test('SqliteDsldLibraryRepository.searchBrands đọc cột brand_name', () async {
+      final tmp = await Directory.systemTemp.createTemp('dsld_brand_test_');
+      addTearDown(() => tmp.delete(recursive: true));
+      final dbPath = await _createSampleDb(tmp.path);
+      final repo = await SqliteDsldLibraryRepository.openVerifiedPath(
+        path: dbPath,
+        expectedSha256: await computeDsldFileSha256(dbPath),
+      );
+      addTearDown(repo.close);
+      expect([for (final m in await repo.searchBrands('SPORTS')) m.brand], ['Sports Research']);
+      expect([for (final m in await repo.searchBrands('nature’s')) m.brand], ["Nature's Bounty"]);
+      expect(await repo.searchBrands('s'), isEmpty);
+      expect(await repo.searchBrands('sports', limit: 0), isEmpty);
+    });
+
+    test('FakeDsldLibraryRepository.searchBrands lấy hãng từ sản phẩm giả', () async {
+      final repo = FakeDsldLibraryRepository(
+        products: const [
+          DsldProductDetail(
+            dsldId: 1,
+            barcode: '1',
+            productName: 'Creatine',
+            brandName: 'Sports Research',
+            servingSize: '1 Scoop',
+            supplementForm: 'Powder',
+            netContents: '450 g',
+            suggestedUse: '',
+            otherIngredients: '',
+            facts: [],
+          ),
+        ],
+      );
+      expect([for (final m in await repo.searchBrands('research')) m.brand], ['Sports Research']);
+    });
+  });
 }

@@ -1,6 +1,7 @@
 /// Bản giả lập [DsldLibraryRepository] phục vụ test giao diện và unit test.
 library;
 
+import 'brand_search.dart';
 import 'models.dart';
 import 'repository.dart';
 
@@ -69,6 +70,14 @@ class FakeDsldLibraryRepository implements DsldLibraryRepository {
     }
     return out;
   }
+
+  late final DsldBrandIndex _brands = DsldBrandIndex([for (final p in _products) p.brandName]);
+
+  @override
+  Future<List<DsldBrandMatch>> searchBrands(String query, {int limit = 6}) async => _brands.search(query, limit: limit);
+
+  @override
+  Future<void> preloadBrands() async {}
 
   @override
   Future<DsldProductDetail?> getDetail(int dsldId) async {

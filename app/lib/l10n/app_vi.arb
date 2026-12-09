@@ -1766,6 +1766,19 @@
   "@productNameLabel": {
     "description": "Thông tin sản phẩm: ô tên."
   },
+  "brandSuggestSource": "Tên hãng từ thư viện DSLD",
+  "@brandSuggestSource": {
+    "description": "Sản phẩm mới: dòng cuối danh sách gợi ý tên hãng, cho biết nguồn (đặc tả brand-suggest)."
+  },
+  "brandSuggestItemSemantics": "Chọn hãng {brand}",
+  "@brandSuggestItemSemantics": {
+    "description": "Sản phẩm mới: nhãn trình đọc màn hình của một dòng gợi ý tên hãng.",
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
   "productBarcodeLabel": "Mã vạch (tùy chọn)",
   "@productBarcodeLabel": {
     "description": "Thông tin sản phẩm: ô mã vạch."

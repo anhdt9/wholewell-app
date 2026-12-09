@@ -14,6 +14,7 @@ import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/product_info_view_model.dart';
+import 'brand_suggest_field.dart';
 
 class ProductInfoScreen extends StatefulWidget {
   const ProductInfoScreen({super.key, required this.viewModel});
@@ -161,8 +162,10 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
           children: [
             Gutter(
               key: _fieldKeys[ProductInfoError.nameRequired],
-              child: TextField(
+              // Gõ phần đầu tên hãng thì gợi ý tên hãng từ thư viện DSLD (đặc tả brand-suggest).
+              child: BrandSuggestField(
                 controller: _name,
+                viewModel: _vm,
                 onChanged: (_) => _clearError(ProductInfoError.nameRequired),
                 decoration: InputDecoration(
                   labelText: l10n.productNameLabel,
