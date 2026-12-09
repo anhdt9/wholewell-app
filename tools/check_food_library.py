@@ -5,9 +5,11 @@ Chạy trong CI, không cần tải dữ liệu USDA:
   - Công thức chỉ "đã biết đường bổ sung" khi mọi nguyên liệu có lượng đều đã biết.
   - Công thức đã biết: lượng đường bổ sung mỗi 100 g bằng trung bình theo gam của nguyên liệu; chưa biết: không có dòng
     đường bổ sung (không ghi tổng dở).
+  - Tên khẩu phần USDA dạng "{số} {tên tiếng Việt} ({gam} g)", không còn NLEA, RACC.
 """
 import json
 import pathlib
+import re
 import sqlite3
 import sys
 
@@ -36,6 +38,12 @@ def main() -> int:
     sparse = nutrients_without_food_data(con, pack)
     if manifest.get("nutrientsWithoutFoodData") != sparse:
         err(f"manifest nutrientsWithoutFoodData={manifest.get('nutrientsWithoutFoodData')} nhưng đếm lại ra {sparse}")
+
+    # Tên khẩu phần USDA là tiếng Việt kèm số gam, không còn chữ viết tắt kỹ thuật (rà soát UX 09/12/2026, U4).
+    portion_re = re.compile(r"^\d+(?:,\d+)? .+ \(\d+(?:,\d)? g\)$")
+    for pid, label in con.execute("SELECT id, label_vi FROM food_portions WHERE food_id LIKE 'usda:%'"):
+        if not portion_re.match(label) or re.search(r"NLEA|RACC|NFS|serving|\bcup\b", label, re.IGNORECASE):
+            err(f"{pid}: tên khẩu phần {label!r} chưa đúng dạng '{{số}} {{tên}} ({{gam}} g)'")
 
     def food(fid: str):
         return con.execute("SELECT added_sugar_known FROM foods WHERE id = ?", (fid,)).fetchone()
