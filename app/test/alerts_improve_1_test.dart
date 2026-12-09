@@ -18,6 +18,7 @@ import 'package:wholewell/domain/use_cases/schedule_safety_use_case.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
+import 'package:wholewell/ui/today/widgets/warnings_box.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -129,7 +130,8 @@ void main() {
   });
 
   group('A. thẻ vượt giới hạn và bảng chuông', () {
-    testWidgets('có phần bổ sung: dòng nguồn và câu khuyên cũ', (tester) async {
+    // Khung cảnh báo trên Hôm nay bỏ dòng nguồn từ 09/12/2026 (đặc tả today-compact, quyết định 1); bảng chuông giữ.
+    testWidgets('có phần bổ sung: dòng nguồn chỉ ở bảng chuông; câu khuyên cũ ở cả hai', (tester) async {
       final state = await _state(pack);
       addTearDown(state.dispose);
       await _food(state, 'phosphorus', 4196);
@@ -137,7 +139,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      expect(find.text('Từ bổ sung 600\u00a0mg · từ món ăn 4196\u00a0mg'), findsOneWidget);
+      expect(find.text('Từ bổ sung 600\u00a0mg · từ món ăn 4196\u00a0mg'), findsNothing);
       expect(find.text(_supplementAdvice), findsOneWidget);
       expect(find.text(_foodAdvice), findsNothing);
 
@@ -148,14 +150,16 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('chỉ từ món ăn: "Tất cả từ món ăn", câu món ăn, không có câu về liều bổ sung', (tester) async {
+    testWidgets('chỉ từ món ăn: "Tất cả từ món ăn" chỉ ở bảng chuông; câu món ăn, không có câu về liều bổ sung', (
+      tester,
+    ) async {
       final state = await _state(pack);
       addTearDown(state.dispose);
       await _food(state, 'phosphorus', 4500);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      expect(find.text('Tất cả từ món ăn'), findsOneWidget);
+      expect(find.text('Tất cả từ món ăn'), findsNothing);
       expect(find.text(_foodAdvice), findsOneWidget);
       expect(find.text(_supplementAdvice), findsNothing);
 
@@ -378,7 +382,8 @@ void main() {
   });
 
   group('D. chất vượt đã đọc', () {
-    Finder seeDetail() => find.text('Xem chi tiết');
+    // Chạm cả mục trong khung cảnh báo (đặc tả today-compact, phần 1; trước đây là nút "Xem chi tiết").
+    Finder seeDetail() => find.byType(UlWarningRow);
 
     test('đã đọc chỉ tính trong ngày đã ghi', () {
       final raw = encodeSeenUl('2026-12-01', ['zinc', 'iron', 'zinc']);

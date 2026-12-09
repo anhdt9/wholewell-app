@@ -50,6 +50,7 @@ class NoticeCard extends StatelessWidget {
     this.onTap,
     this.margin = EdgeInsets.zero,
     this.accentColor,
+    this.firstLineStyle,
   });
 
   final NoticeTone tone;
@@ -71,6 +72,10 @@ class NoticeCard extends StatelessWidget {
   final VoidCallback? onTap;
   final EdgeInsetsGeometry margin;
 
+  /// Kiểu chữ của dòng đầu khi không có [title] mà dòng đầu nằm trong [children] với cỡ khác `bodyMedium` (vd. tên chất
+  /// cỡ `titleMedium`), để biểu tượng nằm giữa dòng đó. Mặc định: `titleSmall` khi có [title], không thì `bodyMedium`.
+  final TextStyle? firstLineStyle;
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -78,7 +83,7 @@ class NoticeCard extends StatelessWidget {
     final fg = colors.onContainer;
     final accent = accentColor ?? fg;
     // Biểu tượng nằm giữa dòng chữ đầu, kể cả chữ lớn.
-    final firstLine = title != null ? t.titleSmall : t.bodyMedium;
+    final firstLine = firstLineStyle ?? (title != null ? t.titleSmall : t.bodyMedium);
     final lineHeight = MediaQuery.textScalerOf(context).scale(firstLine?.fontSize ?? 14) * (firstLine?.height ?? 1.43);
     final iconTop = math.max<double>(0, (lineHeight - _noticeIconSize) / 2);
     final content = Padding(

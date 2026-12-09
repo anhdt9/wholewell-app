@@ -4520,6 +4520,37 @@
       }
     }
   },
+  "todayMacroAllWithin": "Cả ba trong khoảng khuyến nghị",
+  "@todayMacroAllWithin": {
+    "description": "Thẻ Năng lượng: dòng tóm tắt khi đạm, béo, carb đều trong khoảng; chạm mở hoặc thu bảng (đặc tả today-compact, phần 3)."
+  },
+  "todayMacroAllWithinSemantics": "Đạm {protein}%, béo {fat}%, carb {carb}%, cả ba trong khoảng khuyến nghị",
+  "@todayMacroAllWithinSemantics": {
+    "description": "Thẻ Năng lượng, trình đọc màn hình: nút tóm tắt khi đạm, béo, carb đều trong khoảng.",
+    "placeholders": {
+      "protein": {
+        "type": "int"
+      },
+      "fat": {
+        "type": "int"
+      },
+      "carb": {
+        "type": "int"
+      }
+    }
+  },
+  "todayMacroLegendItem": "{name} {pct}%",
+  "@todayMacroLegendItem": {
+    "description": "Thẻ Năng lượng: một mục của hàng chú thích khi bảng thu gọn, vd. Đạm 13%.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "todayMacroBarSemantics": "Năng lượng đến từ: đạm {protein}%, béo {fat}%, carb {carb}%",
   "@todayMacroBarSemantics": {
     "description": "Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng.",
@@ -4577,7 +4608,7 @@
   },
   "todayUlLimitPart": "Giới hạn {ul}\u00a0{unit} · ",
   "@todayUlLimitPart": {
-    "description": "Thẻ vượt giới hạn: phần giới hạn của dòng phụ (xám).",
+    "description": "Khung cảnh báo hôm nay: phần giới hạn ở dòng thứ hai của một chất.",
     "placeholders": {
       "ul": {
         "type": "String"
@@ -4614,14 +4645,35 @@
       }
     }
   },
-  "todayUlExcessPart": "vượt {excess}\u00a0{unit} ({pct}%)",
-  "@todayUlExcessPart": {
-    "description": "Thẻ vượt giới hạn: phần vượt của dòng phụ (đỏ).",
+  "todayUlExcessPct": "vượt {pct}%",
+  "@todayUlExcessPct": {
+    "description": "Khung cảnh báo hôm nay: phần trăm vượt giới hạn ở dòng thứ hai của một chất (đỏ; đặc tả today-compact, phần 1).",
     "placeholders": {
-      "excess": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "todayUlScopeAppend": " · {scope}",
+  "@todayUlScopeAppend": {
+    "description": "Khung cảnh báo hôm nay: nối phạm vi giới hạn (vd. chỉ tính từ thuốc, thực phẩm bổ sung) vào dòng thứ hai.",
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "todayUlRowSemantics": "{name}, {amount}, giới hạn {limit}, vượt {pct}%",
+  "@todayUlRowSemantics": {
+    "description": "Khung cảnh báo hôm nay: câu trình đọc màn hình đọc cho một chất vượt giới hạn (lượng và giới hạn đã kèm đơn vị).",
+    "placeholders": {
+      "name": {
         "type": "String"
       },
-      "unit": {
+      "amount": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "pct": {

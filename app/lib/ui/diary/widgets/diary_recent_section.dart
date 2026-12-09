@@ -5,8 +5,8 @@ import '../../common/common_widgets.dart';
 import '../view_models/diary_view_model.dart';
 import 'diary_entry_tile.dart';
 
-/// Số lần ghi mới nhất hiện ở Hôm nay (đặc tả today-diary-merge).
-const int diaryRecentLimit = 6;
+/// Số lần ghi mới nhất hiện ở Hôm nay (đặc tả today-diary-merge; 3 thay vì 6 từ đặc tả today-compact, phần 2).
+const int diaryRecentLimit = 3;
 
 /// Mục "Đã ghi hôm nay" ở cuối phần nội dung của Hôm nay: tối đa [diaryRecentLimit] lần ghi mới nhất của ngày đang xem,
 /// mới nhất ở trên; chạm sửa, vuốt xóa như Nhật ký; nút cuối mở Nhật ký ngày. Ngày chưa ghi gì thì không dựng.

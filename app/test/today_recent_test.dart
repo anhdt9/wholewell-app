@@ -79,7 +79,7 @@ void main() {
     expect(find.text('Mở Nhật ký ngày'), findsNothing);
   });
 
-  testWidgets('6 lần ghi mới nhất, mới nhất trên; dưới thẻ Năng lượng; "Xem tất cả (8)" mở Nhật ký ngày', (
+  testWidgets('3 lần ghi mới nhất, mới nhất trên; dưới thẻ Năng lượng; "Xem tất cả (8)" mở Nhật ký ngày', (
     tester,
   ) async {
     final state = await _state(pack);
@@ -96,11 +96,12 @@ void main() {
     await _scrollTo(tester, find.text('Xem tất cả (8)'));
 
     expect(find.text('Đã ghi hôm nay'), findsOneWidget);
-    final names = ['Món mới nhất', '200 ml', 'Món 5', 'Món 4', 'Món 3', 'Món 2'];
+    // 3 thay vì 6 từ đặc tả today-compact, phần 2.
+    final names = ['Món mới nhất', '200 ml', 'Món 5'];
     for (final n in names) {
       expect(find.text(n), findsOneWidget, reason: n);
     }
-    expect(find.text('Món 1'), findsNothing, reason: 'chỉ 6 lần mới nhất');
+    expect(find.text('Món 4'), findsNothing, reason: 'chỉ 3 lần mới nhất');
     for (var i = 1; i < names.length; i++) {
       expect(
         tester.getTopLeft(find.text(names[i])).dy,
