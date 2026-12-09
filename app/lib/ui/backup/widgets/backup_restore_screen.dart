@@ -27,39 +27,30 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   Future<void> _disconnectDrive() async {
     final l10n = AppLocalizations.of(context);
     var deleteRemote = false;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          scrollable: true,
-          title: Text(l10n.backupDisconnectTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.backupDisconnectBody),
-              const SizedBox(height: AppSpacing.sm),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: deleteRemote,
-                onChanged: (v) => setDialogState(() => deleteRemote = v ?? false),
-                title: Text(l10n.backupDisconnectDeleteRemote),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancelAction)),
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error),
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(l10n.backupDisconnectAction),
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.backupDisconnectTitle,
+      content: StatefulBuilder(
+        builder: (ctx, setDialogState) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.backupDisconnectBody),
+            const SizedBox(height: AppSpacing.sm),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: deleteRemote,
+              onChanged: (v) => setDialogState(() => deleteRemote = v ?? false),
+              title: Text(l10n.backupDisconnectDeleteRemote),
             ),
           ],
         ),
       ),
+      confirmLabel: l10n.backupDisconnectAction,
+      destructive: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _busy = true);
     try {

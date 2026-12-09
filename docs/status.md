@@ -12,13 +12,13 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 |---|---|---|
 | [Rà soát Flutter 08/12/2026](audit-flutter-review-2026-12-08.md) | 1. Xuất nhật ký lỗi cho người dùng (Tôi → Quyền riêng tư) | Phần ghi log đã làm (mục 152); nút xuất là màn mới, cần đặc tả và thiết kế |
 | | 3. Lọc DSLD chỉ giữ phần app dùng | Đổi dữ liệu, chờ chủ dự án duyệt; phần RAM đã làm (mục 152); gz thư viện món không cần (APK đã nén còn 3,8 MB) |
-| | 4. Màn Hôm nay: số khung hình trên máy | PR 1, PR 2 xong (mục 153, 154); còn đo trên máy: `run_perf.py` cần kịch bản ghi nước, bấm "Đã uống" |
+| | 4. Màn Hôm nay: số khung hình trên máy | PR 1, PR 2 xong (mục 153, 154); còn đo trên máy: `run_perf.py` cần kịch bản ghi nước, bấm "Đã uống" (kịch bản này ghi vào nhật ký, chờ chủ dự án quyết cách làm, mục 160) |
 | | 5. Test app dùng drift thật thay bản CSDL giả | Chưa làm: chuyển `testApp()` sang `DbOpener` đổi trạng thái phiên của khoảng 70 chỗ test, cần kế hoạch theo đợt |
 | | 6. Đặt tên test theo tính năng, `integration_test` trong `release.yml` | Chưa làm |
 | | 9. Chỉ build `arm64-v8a` | Chờ chủ dự án quyết có hỗ trợ máy 32 bit không; hiện trạng và hai hướng ghi ở [ADR 0014](adr/0014-phat-hanh.md). APK prod nay thật sự chỉ có `arm64-v8a` (mục 158) |
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
 | [Kiểm giao diện 03/12/2026](audit-ui-2026-12-03.md) | Giảm số lần chạm khi ghi món, ghi bổ sung | Đổi luồng, cần đặc tả và thiết kế |
-| [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6–8 (hiệu năng, giao diện, trải nghiệm); 9.1 sửa đơn vị đếm, khẩu phần của sản phẩm đã có hộp, lịch; 9.1 cân nặng lúc tập; 9.2 đo trên máy tầm trung; 9.3 và 10 (giao diện, trải nghiệm, máy tính bảng, Predictive Back, tổng quan 7 ngày, tiến độ OCR) | Lỗi thật đã sửa (mục 156, 158); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết (lý do từng mục ở mục 158) |
+| [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6–8 (hiệu năng, giao diện, trải nghiệm); 9.1 sửa đơn vị đếm, khẩu phần của sản phẩm đã có hộp, lịch; 9.1 cân nặng lúc tập; 9.2 đo trên máy tầm trung; 9.3 và 10 (giao diện, trải nghiệm, máy tính bảng, Predictive Back, tổng quan 7 ngày, tiến độ OCR) | Lỗi thật đã sửa (mục 156, 158, 160); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết (lý do từng mục ở mục 158, 160; màu dòng vượt ở 9.3 lệch thiết kế đã duyệt) |
 
 [Rà soát logic 03/12/2026](audit-logic-quality-2026-12-03.md) mục 1–10: đã sửa hết (mục 94, 96, 97, 98). Kiểm toán 02/12/2026 A–E: đã sửa (mục 87), trừ dòng C2 ở trên.
 
@@ -939,6 +939,17 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
         - `TargetRangeBar`: nằm trong ảnh golden của design_system; xóa thì phải sinh lại golden bằng workflow chạy tay.
         - Font SemiBold, Bold: widget Material có thể dùng, và mục 9.3 gợi ý dùng cho số lớn.
     - Không có mã Kotlin, asset hay script trong `tools/` nào bị bỏ quên.
+160. **Kiểm lại bản cập nhật rà soát Flutter best practices sau PR #183** (chủ dự án yêu cầu 09/12/2026; mục 9 của [báo cáo](audit-flutter-best-practices-2026-12-08.md) tại `ec1a355`; nhánh `fix/ra-soat-0912-hop-thoai`; không đổi giao diện).
+    - **Đối chiếu:** các mục báo cáo đánh dấu xong ở 9.1, 9.2 khớp với mã. Hai `Listenable.merge` còn lại ở bảng tạm dừng chỉ tạo một lần mỗi khi mở bảng, không nằm trong `build()`.
+    - **Sửa (9.1):** hộp xác nhận chung `showConfirmDialog` nhận thân là widget (`content`). Hộp ngắt Google Drive (có ô tích xóa bản trên Drive) và hộp "Kiểm tra lại đơn vị" của Nhập theo nhãn dùng hộp chung thay cho `AlertDialog` tự dựng; chữ, nút, màu giữ nguyên. Test trong `audit_flutter_best_practices_2026_12_09_test.dart`: ô tích giữ trạng thái tới khi xác nhận, hai nút trả đúng lựa chọn.
+    - **9.4, test Kotlin JVM và golden trên Linux:** đã chạy và qua trong CI của PR #183 (lần chạy 48158464931, bước "Test app (gồm golden…)" và "Test JVM phần Kotlin"). Mã của `ec1a355` trùng với đầu nhánh lúc đó.
+    - **Giữ, lý do:**
+        - Hộp đặt tên thời gian biểu (`schedule_set_dialog.dart`): là biểu mẫu (ô tên, chọn bản để chép, báo lỗi dưới ô, giữ hộp mở khi tên sai), đã là thành phần riêng; hộp xác nhận chung đóng ngay khi bấm nút.
+        - 10 chỗ `Navigator.push`: màn con nhận ViewModel do màn cha tạo; chuyển sang route của `go_router` thì phải truyền ViewModel qua `state.extra`, đúng điều mục 3.5 của báo cáo chê. Cần kế hoạch riêng (mục 158).
+        - 9.3, hàng ngày uống lại mờ mà vẫn chạm được: chủ ý, ghi trong mã (tích "Chưa biết ngày uống lại" thì dòng mờ đi, chạm vẫn chọn được ngày).
+    - **Cần chủ dự án quyết:**
+        - 9.3, đổi màu dòng vượt từ `onWarningContainer` sang `warning`: thiết kế đã duyệt ghi dòng "Hơn mục tiêu" dùng `onWarningContainer` ([today-warnings-and-energy.md](design/today-warnings-and-energy.md#L109)), còn bảng màu chung ghi số vượt giới hạn dùng `error` ([ui-dong-bo.md](design/ui-dong-bo.md#L96-L98)). Màu đang dùng tương phản 8,9:1 (sáng) và 14,3:1 (tối) trên nền; màu gợi ý 6,2:1 và 10,9:1. Không phải lỗi đọc, đổi là đổi thiết kế.
+        - 9.2, kịch bản đo ghi nước và bấm "Đã uống" trong `run_perf.py`: hai thao tác này ghi vào nhật ký, trái với cam kết hiện tại của script (không ghi gì khi đo); trên S24 (bản prod, có lịch uống thật) sẽ làm sai số đã uống và kho. Hướng đề xuất: chỉ chạy với bản dev và hoàn tác ngay sau mỗi lần ghi.
 
 ## Để sau MVP (giai đoạn 2)
 

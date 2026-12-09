@@ -183,7 +183,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     if (warnings.isNotEmpty) {
       setState(() => _flaggedNutrients = LabelFoodViewModel.flaggedRows(warnings));
       final proceed = await _confirmUnitWarnings(warnings);
-      if (proceed != true || !mounted) return;
+      if (!proceed || !mounted) return;
     }
 
     await vm.save.execute((draft: draft, saveForReuse: vm.saveForReuse));
@@ -200,31 +200,26 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     Navigator.of(context).pop(fb);
   }
 
-  Future<bool?> _confirmUnitWarnings(List<UnitPlausibilityWarning> warnings) {
+  Future<bool> _confirmUnitWarnings(List<UnitPlausibilityWarning> warnings) {
     final l10n = AppLocalizations.of(context);
-    return showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        scrollable: true,
-        title: Text(l10n.labelCheckUnits),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final w in warnings)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: Text(l10n.labelWarningLine(w.nutrientNameVi, fmt(w.displayAmount), unitLabel(w.displayUnit))),
-              ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(l10n.labelWarningBody),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.labelRecheck)),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.labelSaveAnyway)),
+    return showConfirmDialog(
+      context,
+      title: l10n.labelCheckUnits,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final w in warnings)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Text(l10n.labelWarningLine(w.nutrientNameVi, fmt(w.displayAmount), unitLabel(w.displayUnit))),
+            ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.labelWarningBody),
         ],
       ),
+      cancelLabel: l10n.labelRecheck,
+      confirmLabel: l10n.labelSaveAnyway,
     );
   }
 
