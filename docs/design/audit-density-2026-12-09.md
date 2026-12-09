@@ -138,3 +138,19 @@ D1 + D3 + D4 + D5 + D6 bớt khoảng **280–310 dp**, tức khoảng 0,7 khung
 2. **PR 2:** D5 (thẻ sao lưu, có chữ mới) và D7 nếu được duyệt (tab Bổ sung).
 
 Mỗi PR sửa test màn và đo chiều cao trước, sau trên máy ảo.
+
+## Ghi chú khi làm PR 1
+
+Đo trên máy ảo 720×1280 (360 dp), cùng dữ liệu, cùng cách đo với PR #188: màn Hôm nay từ 4.612 px (6,34 khung nhìn) còn 4.188 px (5,85), bớt khoảng 212 dp.
+
+Điều chỉnh nhỏ so với đề xuất:
+
+1. **D2, ngày của năm khác:** tiêu đề ghi năm ("2026") thay cho thứ, cụm giữa chỉ ghi "31/12".
+   - Lý do: ở 360 dp, "27/12/2026" làm cụm giữa rộng tới mức tên thứ bị cắt ("Chủ N…").
+   - Trình đọc màn hình vẫn đọc đủ "31/12/2026".
+2. **D2, ô cuối:** wireframe vẽ cả » và chuông khi xem ngày khác. Chuông vốn chỉ hiện khi xem hôm nay (đặc tả today-alerts-bell), nên hai nút vẫn dùng chung một ô.
+3. **D2, vị trí cụm giữa:** tên ngày thật rộng hơn ước tính ("Hôm nay" khoảng 94 dp, cụm giữa khoảng 178 dp). Ở 360 dp cụm dời sang phải khoảng 20 dp để cách tên ngày 4 dp. Từ khoảng 406 dp trở lên, cụm nằm đúng giữa.
+4. **D4:** dòng nhóm nhiều chất (vd. "Vitamin tổng hợp") cũng đệm dọc 8, trước đây 16, cho nhịp danh sách đều.
+5. **D6:** nút là nút chữ "Nguồn số liệu ›", dấu › nằm trong chữ như "Xem nguồn ›" của thẻ "Bạn có biết".
+   - Nút có biểu tượng rộng hơn khoảng 20 dp, làm câu lưu ý ở 360 dp xuống ba dòng.
+   - Trình đọc màn hình đọc "Nguồn số liệu".
