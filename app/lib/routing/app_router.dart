@@ -93,6 +93,9 @@ abstract final class AppRoutes {
 
   static const todayDoses = '/today-doses';
 
+  /// Lần uống hôm nay, cuộn sẵn tới giờ [timeOfDay] (phút trong ngày; rà soát UX 09/12/2026, U2).
+  static String todayDosesAt(int timeOfDay) => '$todayDoses?at=$timeOfDay';
+
   /// Thời gian biểu uống hằng ngày (route con của [home]).
   static const timetable = '/timetable';
 
@@ -316,7 +319,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
           ),
           GoRoute(
             path: AppRoutes.todayDoses.substring(1),
-            builder: (_, _) => ChangeNotifierProvider(
+            builder: (_, state) => ChangeNotifierProvider(
               create: (context) => TodayDosesViewModel(
                 schedules: context.read<ScheduleRepository>(),
                 supplements: context.read<SupplementRepository>(),
@@ -325,7 +328,10 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 doses: context.read<SupplementDoseRepository>(),
                 pack: context.read<ReferencePack>(),
               ),
-              builder: (context, _) => TodayDosesScreen(viewModel: context.read<TodayDosesViewModel>()),
+              builder: (context, _) => TodayDosesScreen(
+                viewModel: context.read<TodayDosesViewModel>(),
+                initialTime: int.tryParse(state.uri.queryParameters['at'] ?? ''),
+              ),
             ),
           ),
           GoRoute(

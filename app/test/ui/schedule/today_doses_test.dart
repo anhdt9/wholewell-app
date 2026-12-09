@@ -605,6 +605,29 @@ void main() {
     expect(f.notifications.ulAlertCount, 1);
   });
 
+  testWidgets('màn: mở với giờ uống thì khung giờ đó ở đầu vùng nhìn (rà soát UX 09/12/2026, U2)', (tester) async {
+    final f = _Fakes();
+    f.schedules.setDay(_today, (
+      schedules: [for (var h = 5; h <= 20; h++) _at(h, h.isEven ? 4 : 5, h * 60)],
+      occurrences: const [],
+    ));
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses(), initialTime: 12 * 60));
+    final listTop = tester.getTopLeft(find.byType(ListView)).dy;
+    expect(tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels, greaterThan(0));
+    expect(tester.getTopLeft(find.text('12:00')).dy - listTop, inInclusiveRange(0, 32));
+  });
+
+  testWidgets('màn: mở với giờ không còn trong lịch hôm nay thì mở ở đầu (U2)', (tester) async {
+    final f2 = _Fakes();
+    f2.schedules.setDay(_today, (
+      schedules: [for (var h = 5; h <= 20; h++) _at(h, h.isEven ? 4 : 5, h * 60)],
+      occurrences: const [],
+    ));
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f2.todayDoses(), initialTime: 19 * 60 + 15));
+    expect(tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels, 0);
+    expect(find.text('05:00'), findsOneWidget);
+  });
+
   testWidgets('màn: không hiện lưu ý lịch dưới từng giờ (đợt sửa lỗi 1, mục 1)', (tester) async {
     const calcium = ProductIngredient(
       id: 1,

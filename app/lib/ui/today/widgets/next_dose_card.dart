@@ -119,7 +119,9 @@ class _NextDoseCardState extends State<NextDoseCard> {
     final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
 
-    void openAll() => unawaited(context.pushOnce<void>(AppRoutes.todayDoses));
+    // Thẻ của một giờ uống mở Lần uống hôm nay ở đúng giờ đó (rà soát UX 09/12/2026, U2).
+    void openAll([int? at]) =>
+        unawaited(context.pushOnce<void>(at == null ? AppRoutes.todayDoses : AppRoutes.todayDosesAt(at)));
 
     // Hàng đầu như thẻ Nước uống: biểu tượng tròn 40 dp, hai dòng chữ; chạm mở Lần uống hôm nay (đặc tả
     // next-dose-card). Đuôi dòng là mũi tên ›, hoặc nút [action] khi lần uống ngoài khung giờ; chưa tới giờ thì có nút
@@ -132,6 +134,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
       Widget? action,
       Widget? close,
       Color? textColor,
+      int? at,
     }) => ListTile(
       // Viền nút cách mép thẻ 16 như nút "Đã uống" bên dưới; biểu tượng ✕ (nằm trong vùng chạm 48) cũng cách 16.
       contentPadding: close != null
@@ -149,7 +152,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
           : Row(mainAxisSize: MainAxisSize.min, children: [action, close]),
       textColor: textColor,
       iconColor: textColor,
-      onTap: openAll,
+      onTap: () => openAll(at),
     );
 
     if (pending.isEmpty && vm.pendingAnytime.isNotEmpty) {
@@ -209,7 +212,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
         foregroundColor: cs.onSecondaryContainer,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       ),
-      onPressed: upcoming ? (_busy ? null : () => _markSlotTaken(slot)) : openAll,
+      onPressed: upcoming ? (_busy ? null : () => _markSlotTaken(slot)) : () => openAll(firstTime),
       child: Text(label),
     );
     final close = upcoming
@@ -229,6 +232,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
       action: action,
       close: close,
       textColor: cs.onSecondaryContainer,
+      at: firstTime,
     );
 
     // Thẻ cần thao tác: nền secondaryContainer. Trong khung giờ có nút chính bên dưới; ngoài khung chỉ một dòng danh

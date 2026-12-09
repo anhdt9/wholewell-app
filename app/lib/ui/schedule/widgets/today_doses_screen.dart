@@ -35,9 +35,13 @@ const _rowPadding = EdgeInsetsDirectional.only(start: AppSpacing.md, end: AppSpa
 const _dotSize = 20.0;
 
 class TodayDosesScreen extends StatefulWidget {
-  const TodayDosesScreen({super.key, required this.viewModel});
+  const TodayDosesScreen({super.key, required this.viewModel, this.initialTime});
 
   final TodayDosesViewModel viewModel;
+
+  /// Giờ uống (phút trong ngày) cần thấy ngay khi mở, vd. từ thẻ lần uống trên Hôm nay: màn cuộn để khung giờ đó ở đầu
+  /// vùng nhìn (rà soát UX 09/12/2026, U2). Giờ không còn trong lịch hôm nay thì mở ở đầu như thường.
+  final int? initialTime;
 
   @override
   State<TodayDosesScreen> createState() => _TodayDosesScreenState();
@@ -48,6 +52,18 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
   late final AppLifecycleListener _lifecycle;
 
   TodayDosesViewModel get viewModel => widget.viewModel;
+
+  /// Khung giờ [TodayDosesScreen.initialTime]; cuộn tới một lần, khi danh sách đầu tiên có giờ đó.
+  final _initialSlotKey = GlobalKey();
+  bool _scrolledToInitial = false;
+
+  void _scrollToInitialSlot() {
+    _scrolledToInitial = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final slot = _initialSlotKey.currentContext;
+      if (slot != null && slot.mounted) Scrollable.ensureVisible(slot);
+    });
+  }
 
   @override
   void initState() {
@@ -119,11 +135,16 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
           }
           final now = vm.now;
           final times = vm.times;
+          final initialTime = widget.initialTime;
+          final scrollToInitial = !_scrolledToInitial && initialTime != null && times.contains(initialTime);
+          if (scrollToInitial) _scrollToInitialSlot();
           // Cột giờ nằm ngoài ListTile nên tự chừa vùng khuyết của màn khi xoay ngang.
           return SafeArea(
             top: false,
             bottom: false,
             child: ListView(
+              // Khung giờ cần cuộn tới phải được dựng sẵn dù nằm xa dưới vùng nhìn; danh sách một ngày ngắn.
+              scrollCacheExtent: scrollToInitial ? const ScrollCacheExtent.pixels(10000) : null,
               padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.lg).withSystemBottom(context),
               children: [
                 // Lịch hôm nay cộng lại vượt giới hạn an toàn: chi tiết ngay đầu nội dung (chủ dự án yêu cầu 06/12/2026).
@@ -145,7 +166,7 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
                 ],
                 for (final (i, time) in times.indexed)
                   _TimeSlot(
-                    key: ValueKey(time),
+                    key: time == initialTime ? _initialSlotKey : ValueKey(time),
                     time: time,
                     status: vm.slotStatusAt(time, now),
                     isFirst: i == 0,
