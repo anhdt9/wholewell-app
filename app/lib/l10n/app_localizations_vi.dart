@@ -80,15 +80,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get backupRemindNeverTitle => 'Chưa sao lưu nhật ký';
+  String get backupRemindNever => 'Chưa sao lưu. Dữ liệu chỉ nằm trên máy này.';
 
   @override
-  String backupRemindDaysTitle(int days) {
-    return 'Đã $days ngày chưa sao lưu';
+  String backupRemindDays(int days) {
+    return 'Đã $days ngày chưa sao lưu. Phần ghi mới chỉ nằm trên máy này.';
   }
-
-  @override
-  String get backupRemindBody => 'Dữ liệu chỉ nằm trên máy này. Sao lưu để không mất khi đổi hay mất máy.';
 
   @override
   String get backupRemindLater => 'Để sau';
@@ -3310,7 +3307,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String forecastUntil(String date) {
-    return 'Đủ đến hết $date';
+    return 'đến $date';
   }
 
   @override
@@ -3319,7 +3316,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get forecastToday => 'Đủ đến hết hôm nay';
+  String get forecastToday => 'đến hết hôm nay';
 
   @override
   String get forecastTodayDetail => 'Đủ uống đến hết hôm nay';
@@ -3335,19 +3332,19 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get forecastShortToday => 'Không đủ cho hôm nay';
+  String get forecastShortToday => 'không đủ cho hôm nay';
 
   @override
   String get forecastShortTodayDetail => 'Không đủ cho lịch hôm nay';
 
   @override
-  String get forecastWholeSchedule => 'Đủ tới khi hết lịch';
+  String get forecastWholeSchedule => 'đủ tới khi hết lịch';
 
   @override
   String get forecastWholeScheduleDetail => 'Đủ uống tới khi lịch kết thúc';
 
   @override
-  String get forecastBeyond => 'Đủ hơn 2 năm';
+  String get forecastBeyond => 'đủ hơn 2 năm';
 
   @override
   String get forecastBeyondDetail => 'Đủ uống hơn 2 năm theo lịch';

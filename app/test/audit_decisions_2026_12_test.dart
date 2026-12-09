@@ -12,6 +12,7 @@ import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/domain/backup_status.dart';
 import 'package:wholewell/domain/meal_times.dart';
+import 'package:wholewell/ui/common/common_widgets.dart' show NoticeCard;
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/today/view_models/today_view_model.dart';
@@ -157,25 +158,29 @@ void main() {
     }
 
     testWidgets('Hôm nay: thẻ nhắc khi đủ 3 ngày nhật ký và chưa sao lưu; Để sau ghi ẩn 14 ngày', (tester) async {
+      const reminder = 'Chưa sao lưu. Dữ liệu chỉ nằm trên máy này.';
       final settings = FakeSettingsRepository(const SettingsData(profile: _profile));
       final journal = FakeJournalDayRepository()..entryDays = 3;
       final vm = todayVm(settings, journal, clock.now());
       await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)), settle: false);
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Chưa sao lưu nhật ký'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Chưa sao lưu nhật ký'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(reminder), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text(reminder), findsOneWidget);
       expect(tester.getSize(find.widgetWithText(TextButton, 'Để sau')).height, greaterThanOrEqualTo(48));
+      // Rà mật độ 09/12/2026, D5: thẻ lưu ý một câu, không ô biểu tượng tròn; hai nút cùng hàng.
+      final card = find.ancestor(of: find.text(reminder), matching: find.byType(NoticeCard));
+      expect(card, findsOneWidget);
+      expect(
+        tester.getCenter(find.widgetWithText(TextButton, 'Để sau')).dy,
+        tester.getCenter(find.widgetWithText(TextButton, 'Sao lưu')).dy,
+      );
 
       await tester.ensureVisible(find.text('Để sau'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Để sau'));
       await tester.pumpAndSettle();
       expect(settings.writes, contains('snoozeBackup'));
-      expect(find.text('Chưa sao lưu nhật ký'), findsNothing);
+      expect(find.text(reminder), findsNothing);
       final until = int.parse(settings.data.uiState[UiStateKeys.backupReminderSnoozedUntil]!);
       final days = DateTime.fromMillisecondsSinceEpoch(until).difference(clock.now()).inDays;
       expect(days, inInclusiveRange(13, 14));
@@ -190,7 +195,7 @@ void main() {
       await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: few)), settle: false);
       await tester.pumpAndSettle();
       expect(few.showBackupReminder, isFalse);
-      expect(find.text('Chưa sao lưu nhật ký', skipOffstage: false), findsNothing);
+      expect(find.text('Chưa sao lưu. Dữ liệu chỉ nằm trên máy này.', skipOffstage: false), findsNothing);
 
       final past = todayVm(
         FakeSettingsRepository(const SettingsData(profile: _profile)),

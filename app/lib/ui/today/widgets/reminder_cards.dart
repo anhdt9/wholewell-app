@@ -47,7 +47,8 @@ class LateReminderCard extends StatelessWidget {
   }
 }
 
-/// Thẻ nhắc sao lưu: chưa sao lưu hoặc lâu chưa sao lưu; "Để sau" ẩn 14 ngày.
+/// Thẻ nhắc sao lưu: chưa sao lưu hoặc lâu chưa sao lưu; "Để sau" ẩn 14 ngày. Thẻ lưu ý một câu, hai nút cùng hàng,
+/// không ô biểu tượng tròn (rà mật độ 09/12/2026, D5).
 class BackupReminderCard extends StatelessWidget {
   const BackupReminderCard({super.key, required this.daysSince, required this.onBackup, required this.onLater});
 
@@ -59,10 +60,9 @@ class BackupReminderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final days = daysSince;
-    return _ReminderCard(
+    return NoticeCard(
       icon: Symbols.cloud_upload,
-      title: days == null ? l10n.backupRemindNeverTitle : l10n.backupRemindDaysTitle(days),
-      body: l10n.backupRemindBody,
+      message: days == null ? l10n.backupRemindNever : l10n.backupRemindDays(days),
       actions: [
         TextButton(onPressed: onLater, child: Text(l10n.backupRemindLater)),
         TextButton(onPressed: onBackup, child: Text(l10n.backupRemindAction)),

@@ -199,23 +199,17 @@ abstract class AppLocalizations {
   /// **'{ml} ml nước'**
   String deletedWaterName(String ml);
 
-  /// Thẻ nhắc sao lưu ở Hôm nay: tiêu đề khi chưa sao lưu lần nào.
+  /// Thẻ nhắc sao lưu ở Hôm nay khi chưa sao lưu lần nào: một câu, hai nút cùng hàng (rà mật độ 09/12/2026, D5).
   ///
   /// In vi, this message translates to:
-  /// **'Chưa sao lưu nhật ký'**
-  String get backupRemindNeverTitle;
+  /// **'Chưa sao lưu. Dữ liệu chỉ nằm trên máy này.'**
+  String get backupRemindNever;
 
-  /// Thẻ nhắc sao lưu ở Hôm nay: tiêu đề khi lần sao lưu gần nhất đã lâu.
+  /// Thẻ nhắc sao lưu ở Hôm nay khi lần sao lưu gần nhất đã lâu.
   ///
   /// In vi, this message translates to:
-  /// **'Đã {days} ngày chưa sao lưu'**
-  String backupRemindDaysTitle(int days);
-
-  /// Thẻ nhắc sao lưu ở Hôm nay: nội dung.
-  ///
-  /// In vi, this message translates to:
-  /// **'Dữ liệu chỉ nằm trên máy này. Sao lưu để không mất khi đổi hay mất máy.'**
-  String get backupRemindBody;
+  /// **'Đã {days} ngày chưa sao lưu. Phần ghi mới chỉ nằm trên máy này.'**
+  String backupRemindDays(int days);
 
   /// Thẻ nhắc sao lưu: nút ẩn 14 ngày.
   ///
@@ -5707,10 +5701,10 @@ abstract class AppLocalizations {
   /// **'Đã bỏ qua lần {time}'**
   String unmarkedSkipped(String time);
 
-  /// Kho: đủ lịch tới hết ngày.
+  /// Kho: đủ lịch tới hết ngày. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7).
   ///
   /// In vi, this message translates to:
-  /// **'Đủ đến hết {date}'**
+  /// **'đến {date}'**
   String forecastUntil(String date);
 
   /// Chi tiết sản phẩm: đủ lịch tới hết ngày.
@@ -5719,10 +5713,10 @@ abstract class AppLocalizations {
   /// **'Đủ uống đến hết {date}'**
   String forecastUntilDetail(String date);
 
-  /// Kho: chỉ đủ hôm nay.
+  /// Kho: chỉ đủ hôm nay. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7).
   ///
   /// In vi, this message translates to:
-  /// **'Đủ đến hết hôm nay'**
+  /// **'đến hết hôm nay'**
   String get forecastToday;
 
   /// Chi tiết sản phẩm: chỉ đủ hôm nay.
@@ -5743,10 +5737,10 @@ abstract class AppLocalizations {
   /// **'Ngày mai còn {amount} {unit}'**
   String forecastLeftTomorrow(String amount, String unit);
 
-  /// Kho: không đủ cho lần còn lại hôm nay.
+  /// Kho: không đủ cho lần còn lại hôm nay. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7).
   ///
   /// In vi, this message translates to:
-  /// **'Không đủ cho hôm nay'**
+  /// **'không đủ cho hôm nay'**
   String get forecastShortToday;
 
   /// Chi tiết: không đủ cho lần còn lại hôm nay.
@@ -5755,10 +5749,10 @@ abstract class AppLocalizations {
   /// **'Không đủ cho lịch hôm nay'**
   String get forecastShortTodayDetail;
 
-  /// Kho: lịch kết thúc trước khi hết hàng.
+  /// Kho: lịch kết thúc trước khi hết hàng. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7).
   ///
   /// In vi, this message translates to:
-  /// **'Đủ tới khi hết lịch'**
+  /// **'đủ tới khi hết lịch'**
   String get forecastWholeSchedule;
 
   /// Chi tiết: lịch kết thúc trước khi hết hàng.
@@ -5767,10 +5761,10 @@ abstract class AppLocalizations {
   /// **'Đủ uống tới khi lịch kết thúc'**
   String get forecastWholeScheduleDetail;
 
-  /// Kho: đủ hơn 2 năm.
+  /// Kho: đủ hơn 2 năm. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7).
   ///
   /// In vi, this message translates to:
-  /// **'Đủ hơn 2 năm'**
+  /// **'đủ hơn 2 năm'**
   String get forecastBeyond;
 
   /// Chi tiết: đủ hơn 2 năm.

@@ -154,3 +154,22 @@ Mỗi PR sửa test màn và đo chiều cao trước, sau trên máy ảo.
 5. **D6:** nút là nút chữ "Nguồn số liệu ›", dấu › nằm trong chữ như "Xem nguồn ›" của thẻ "Bạn có biết".
    - Nút có biểu tượng rộng hơn khoảng 20 dp, làm câu lưu ý ở 360 dp xuống ba dòng.
    - Trình đọc màn hình đọc "Nguồn số liệu".
+
+## Ghi chú khi làm PR 2
+
+Đo trên máy ảo 720×1280 (360 dp), cùng dữ liệu:
+
+- Thẻ nhắc sao lưu cao 152 dp còn 108 dp, bớt 44 dp.
+- Tab Bổ sung từ 2.082 px (3,41 khung nhìn) còn 1.618 px (2,87), bớt khoảng 232 dp cho 9 sản phẩm (khoảng 26 dp mỗi thẻ).
+
+Điều chỉnh nhỏ so với đề xuất:
+
+1. **D5:** thẻ dùng thẻ lưu ý chung của app (biểu tượng đám mây, câu, hai nút chữ cùng hàng bên dưới câu). Câu không đủ chỗ để chung hàng với hai nút ở 360 dp.
+   - Lâu chưa sao lưu thì ghi "Đã {n} ngày chưa sao lưu. Phần ghi mới chỉ nằm trên máy này."
+   - Lý do: bản sao lưu cũ vẫn còn, chỉ phần ghi sau lần đó là chưa có bản sao.
+2. **D7, nhãn:** báo cáo ghi nhãn "Sắp hết hạn", nhưng app chưa có trạng thái này. Các nhãn đang có ("Sắp hết", "Đã hết hạn: n viên", "Lưu ý lịch") lên hàng tên.
+   - Đủ chỗ thì nhãn nằm sát lề phải.
+   - Tên dài hoặc chữ lớn thì nhãn xuống dưới tên, để tên không bị bẻ giữa từ.
+3. **D7, dòng chữ:** dự báo ngắn viết thường vì nằm giữa dòng: "đến 11/12", "đến hết hôm nay", "đủ tới khi hết lịch", "đủ hơn 2 năm", "không đủ cho hôm nay".
+   - Dòng dài thì xuống dòng theo cụm.
+   - Dấu · dính vào cụm trước, nên không dòng nào mở đầu bằng dấu ·.
