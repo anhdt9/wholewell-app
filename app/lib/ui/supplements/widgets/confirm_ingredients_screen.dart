@@ -95,7 +95,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
               top: AppSpacing.md,
               child: NoticeCard(tone: NoticeTone.warning, message: l10n.confirmReviewCount(reviewCount)),
             )
-          else if (vm.fromDsld && lines.isNotEmpty && !allConfirmed)
+          else if (vm.fromDsld && lines.isNotEmpty && !allConfirmed && vm.quickConfirmAllowed)
             Gutter(
               top: AppSpacing.md,
               child: Align(

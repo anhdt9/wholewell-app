@@ -198,6 +198,23 @@ void main() {
     expect(sent?.single.nutrientId, 'vitC');
   });
 
+  testWidgets('DSLD có dòng số khá lớn: ẩn Xác nhận tất cả tới khi dòng đó được xác nhận riêng', (tester) async {
+    final vm = _confirm([
+      EditableIngredient(nutrientId: 'vitD', labelAmount: 10, labelUnit: LabelUnit.ug),
+      EditableIngredient(nutrientId: 'vitC', labelAmount: 3000, labelUnit: LabelUnit.mg),
+    ], fromDsld: true);
+    List<IngredientDraft>? sent;
+    await pumpScreen(tester, ConfirmIngredientsScreen(viewModel: vm, onConfirmed: (_, drafts) async => sent = drafts));
+    expect(find.text('Số này khá lớn so với mức thông thường, hãy kiểm lại đơn vị mg/µg trên nhãn.'), findsOneWidget);
+    expect(find.textContaining('Xác nhận tất cả'), findsNothing);
+
+    await tester.tap(find.byType(Checkbox).at(1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xác nhận tất cả (2)'));
+    await tester.pumpAndSettle();
+    expect(sent?.map((d) => d.nutrientId), ['vitD', 'vitC']);
+  });
+
   testWidgets('màn Thêm sản phẩm: mã không có trong thư viện thì giữ mã và báo; thư viện đang mở lần đầu', (
     tester,
   ) async {

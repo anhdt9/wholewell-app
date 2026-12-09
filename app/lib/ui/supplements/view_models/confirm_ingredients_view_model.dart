@@ -108,6 +108,10 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     folicAcidUg: l.folicAcidUg,
   ).sanity.hasWarning;
 
+  /// Nút "Xác nhận tất cả" (nguồn DSLD) chỉ hiện khi mọi dòng có số khá lớn đã được xác nhận riêng (thiết kế
+  /// dsld-library: không duyệt nhanh khi còn dòng vượt ngưỡng chưa kiểm).
+  bool get quickConfirmAllowed => !_lines.any((l) => !l.confirmed && largeAmountWarning(l));
+
   bool unitCompatible({
     required String? nutrientId,
     required String form,
