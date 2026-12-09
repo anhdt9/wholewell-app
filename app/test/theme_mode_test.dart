@@ -72,7 +72,7 @@ void main() {
       await pumpScreen(tester, DisplaySettingsScreen(viewModel: vm));
       expect(find.text('Giao diện'), findsNothing);
       expect(find.byType(RadioListTile<AppThemeMode>), findsNothing);
-      expect(find.text('Ẩn số calo'), findsOneWidget);
+      expect(find.text('Hiện số calo'), findsOneWidget);
     },
   );
 

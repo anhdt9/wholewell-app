@@ -217,10 +217,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get meSources => 'Nguồn số liệu';
 
   @override
-  String get displayHideCalories => 'Ẩn số calo';
+  String get displayShowCalories => 'Hiện số calo';
 
   @override
-  String get displayHideCaloriesHint => 'App vẫn tính, chỉ không hiện con số.';
+  String get displayShowCaloriesHint => 'Tắt thì app vẫn tính, chỉ không hiện con số calo ở mọi màn.';
 
   @override
   String get displayTodayCardsHeader => 'Thẻ ở màn Hôm nay';

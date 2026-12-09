@@ -6,7 +6,7 @@ import '../../common/common_widgets.dart';
 import '../view_models/me_view_model.dart';
 import '../../core/system_bar_padding.dart';
 
-/// Cài đặt Hiển thị (`Tôi -> Hiển thị`): công tắc Ẩn số calo, đơn vị vitamin D, các thẻ tắt được ở màn Hôm nay.
+/// Cài đặt Hiển thị (`Tôi -> Hiển thị`): các thẻ tắt được ở màn Hôm nay và công tắc Hiện số calo, rồi đơn vị vitamin D.
 class DisplaySettingsScreen extends StatefulWidget {
   const DisplaySettingsScreen({super.key, required this.viewModel});
 
@@ -65,31 +65,9 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm).withSystemBottom(context),
           children: [
-            SwitchListTile(
-              title: Text(l10n.displayHideCalories),
-              subtitle: Text(l10n.displayHideCaloriesHint),
-              value: vm.hideCalories,
-              onChanged: vm.setHideCalories.execute,
-            ),
-            // Đơn vị hiện vitamin D (đặc tả ui-batch-3, mục C); engine vẫn tính theo mcg.
-            Gutter(
-              top: AppSpacing.md,
-              child: Text(l10n.meVitaminDUnit, style: Theme.of(context).textTheme.bodyLarge),
-            ),
-            Gutter(
-              top: AppSpacing.sm,
-              child: SegmentedButton<bool>(
-                expandedInsets: EdgeInsets.zero,
-                segments: [
-                  ButtonSegment(value: false, label: Text(l10n.meVitaminDUnitUg)),
-                  ButtonSegment(value: true, label: Text(l10n.meVitaminDUnitIu)),
-                ],
-                selected: {vm.vitaminDIu},
-                onSelectionChanged: (s) => vm.setVitaminDIu.execute(s.first),
-              ),
-            ),
-            // Thẻ gợi ý và thẻ Nước, Năng lượng tắt được; cảnh báo vượt giới hạn và dòng thận trọng thì không (đặc tả
-            // next-dose-card). Xếp theo thứ tự thẻ trên Hôm nay (đặc tả today-compact, phần 4).
+            // Thẻ ở Hôm nay theo thứ tự trên màn (đặc tả today-compact, phần 4); thẻ gợi ý và thẻ Nước, Năng lượng tắt
+            // được, cảnh báo vượt giới hạn và dòng thận trọng thì không (đặc tả next-dose-card). "Hiện số calo" nằm cạnh
+            // "Năng lượng" (chủ dự án chọn 09/12/2026); công tắc bật là hiện, như các công tắc khác, dù áp cho mọi màn.
             SectionHeader(l10n.displayTodayCardsHeader),
             SwitchListTile(
               title: Text(l10n.displayShowUpcomingDose),
@@ -110,10 +88,33 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
               onChanged: vm.setShowEnergyCard.execute,
             ),
             SwitchListTile(
+              title: Text(l10n.displayShowCalories),
+              subtitle: Text(l10n.displayShowCaloriesHint),
+              value: !vm.hideCalories,
+              onChanged: (show) => vm.setHideCalories.execute(!show),
+            ),
+            SwitchListTile(
               title: Text(l10n.displayShowTipCard),
               subtitle: Text(l10n.displayShowTipCardHint),
               value: vm.showTipCard,
               onChanged: vm.setShowTipCard.execute,
+            ),
+            // Đơn vị hiện vitamin D (đặc tả ui-batch-3, mục C); engine vẫn tính theo mcg.
+            Gutter(
+              top: AppSpacing.lg,
+              child: Text(l10n.meVitaminDUnit, style: Theme.of(context).textTheme.bodyLarge),
+            ),
+            Gutter(
+              top: AppSpacing.sm,
+              child: SegmentedButton<bool>(
+                expandedInsets: EdgeInsets.zero,
+                segments: [
+                  ButtonSegment(value: false, label: Text(l10n.meVitaminDUnitUg)),
+                  ButtonSegment(value: true, label: Text(l10n.meVitaminDUnitIu)),
+                ],
+                selected: {vm.vitaminDIu},
+                onSelectionChanged: (s) => vm.setVitaminDIu.execute(s.first),
+              ),
             ),
           ],
         ),
