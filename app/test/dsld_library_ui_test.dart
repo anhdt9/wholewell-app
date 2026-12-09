@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show NavigationBar;
+import 'package:material_ui/material_ui.dart' show Checkbox, NavigationBar;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
@@ -105,9 +105,10 @@ DsldLibraryRepository _fakeDsld() => FakeDsldLibraryRepository(
 );
 
 void main() {
+  const largeAmount = 'Số này khá lớn so với mức thông thường, hãy kiểm lại đơn vị mg/µg trên nhãn.';
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
-  testWidgets('Quét mã vạch khớp DSLD điền sẵn, Xác nhận tất cả, lưu và hiện tá dược', (tester) async {
+  testWidgets('Quét mã vạch khớp DSLD điền sẵn, dòng số lớn xác nhận riêng, lưu và hiện tá dược', (tester) async {
     final state = await _makeReadyState(pack: pack, dsld: _fakeDsld(), scanBarcodeResult: '0 23249 01234 4');
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
@@ -120,9 +121,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Điền sẵn từ thư viện nhãn Mỹ (NIH DSLD)'), findsOneWidget);
-    expect(find.text('Xác nhận tất cả (1)'), findsOneWidget);
+    // Vitamin D3 125 mcg vượt giới hạn an toàn ngay một khẩu phần: chưa duyệt nhanh được, phải xác nhận riêng dòng
+    // đó trước (thiết kế dsld-library).
+    expect(find.text(largeAmount), findsOneWidget);
+    expect(find.textContaining('Xác nhận tất cả'), findsNothing);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Xác nhận tất cả (1)'));
+    await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
 
     // Sang màn Thông tin sản phẩm đã điền sẵn tên & mã vạch.
@@ -176,7 +182,8 @@ void main() {
     await tester.tap(find.text('Vitamin D3 + K2'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Xác nhận tất cả (1)'), findsOneWidget);
+    expect(find.textContaining('Điền sẵn từ thư viện nhãn Mỹ (NIH DSLD)'), findsOneWidget);
+    expect(find.text(largeAmount), findsOneWidget);
   });
 
   testWidgets('Chọn ảnh từ thư viện tự dò mã vạch trên ảnh và khớp DSLD', (tester) async {
@@ -198,6 +205,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Điền sẵn từ thư viện nhãn Mỹ (NIH DSLD)'), findsOneWidget);
-    expect(find.text('Xác nhận tất cả (1)'), findsOneWidget);
+    expect(find.text(largeAmount), findsOneWidget);
   });
 }
