@@ -9,6 +9,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/core/activity_icon.dart';
 import 'package:wholewell/ui/core/nutrient_units.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -23,7 +24,7 @@ Future<AppBootstrap> _state(ReferencePack pack) async {
 }
 
 Future<void> _openTab(WidgetTester tester, String label) async {
-  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+  await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text(label)));
   await tester.pumpAndSettle();
 }
 

@@ -19,6 +19,7 @@ import '../../supplements/widgets/supplements_screen.dart';
 import '../../today/view_models/today_view_model.dart';
 import '../../today/widgets/today_alerts_sheet.dart';
 import '../../today/widgets/today_screen.dart';
+import '../../core/floating_tab_bar.dart';
 import '../../core/push_once.dart';
 import '../../../routing/app_router.dart';
 
@@ -59,9 +60,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
-
-  /// Nút nổi thu thành nút tròn khi cuộn xuống (đặc tả ui-dong-bo).
-  final _fab = FabExtension();
 
   /// Thanh cuộn của từng tab: chạm lại tab đang mở thì cuộn lên đầu.
   final _scrolls = List.generate(3, (_) => ScrollController());
@@ -124,7 +122,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void _selectTab(int i) {
     if (i == _tab) return;
     widget.todayViewModel.resetToToday();
-    _fab.value = true;
     setState(() => _tab = i);
   }
 
@@ -140,7 +137,6 @@ class _HomeScreenState extends State<HomeScreen> {
       if (scroll.hasClients) {
         scroll.animateTo(0, duration: Durations.medium2, curve: Curves.easeInOutCubicEmphasized);
       }
-      _fab.value = true;
       return;
     }
     unawaited(HapticFeedback.selectionClick());
@@ -152,7 +148,6 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.ulAlertRequests?.removeListener(_onUlAlertRequest);
     widget.supplementsRequests?.removeListener(_onSupplementsRequest);
     widget.todayViewModel.removeListener(_openPendingAlerts);
-    _fab.dispose();
     for (final c in _scrolls) {
       c.dispose();
     }
@@ -193,63 +188,58 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _scaffold(BuildContext context, AppLocalizations l10n, TodayViewModel today) {
     return Scaffold(
+      // Nội dung chạy sau thanh tab nổi; danh sách các tab chừa đáy theo MediaQuery (thiết kế floating-nav).
+      extendBody: true,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
         child: _tab == 0
             ? ListenableBuilder(listenable: today, builder: (context, _) => _dateBar(context, today))
             : AppBar(key: ValueKey(_tab), title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe)),
       ),
-      body: NotificationListener<ScrollNotification>(
-        onNotification: _fab.handle,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            for (var i = 0; i < 3; i++)
-              if (_visited.contains(i))
-                Offstage(
-                  key: ValueKey(i),
-                  offstage: i != _tab,
-                  child: TickerMode(
-                    enabled: i == _tab,
-                    child: PrimaryScrollController(controller: _scrolls[i], child: _page(i)),
-                  ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          for (var i = 0; i < 3; i++)
+            if (_visited.contains(i))
+              Offstage(
+                key: ValueKey(i),
+                offstage: i != _tab,
+                child: TickerMode(
+                  enabled: i == _tab,
+                  child: PrimaryScrollController(controller: _scrolls[i], child: _page(i)),
                 ),
-          ],
-        ),
-      ),
-      floatingActionButton: _tab == 0
-          ? ListenableBuilder(
-              listenable: today,
-              builder: (context, _) {
-                final d = today.day;
-                return ExtendedFab(
-                  extension: _fab,
-                  heroTag: 'log_sheet',
-                  // Ngày khác hôm nay: "Sửa" với icon bút (ui-fixes-batch-2, mục 3).
-                  icon: today.viewingToday ? Symbols.add : Symbols.edit,
-                  label: today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction,
-                  onPressed: () => showLogSheet(context, day: d),
-                );
-              },
-            )
-          : _tab == 1
-          ? SupplementsAddProductFab(viewModel: widget.supplementsViewModel, extension: _fab)
-          : null,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: _onDestination,
-        destinations: [
-          _destination(Symbols.today, l10n.homeTabToday),
-          _destination(Symbols.pill, l10n.homeTabSupplements),
-          _destination(Symbols.person, l10n.homeTabMe),
+              ),
         ],
+      ),
+      bottomNavigationBar: FloatingTabBar(
+        selectedIndex: _tab,
+        onSelected: _onDestination,
+        items: [
+          FloatingTabItem(icon: Symbols.today, label: l10n.homeTabToday),
+          FloatingTabItem(icon: Symbols.pill, label: l10n.homeTabSupplements),
+          FloatingTabItem(icon: Symbols.person, label: l10n.homeTabMe),
+        ],
+        action: switch (_tab) {
+          0 => ListenableBuilder(
+            key: const ValueKey('action'),
+            listenable: today,
+            builder: (context, _) {
+              final d = today.day;
+              return FloatingTabAction(
+                heroTag: 'log_sheet',
+                // Ngày khác hôm nay: icon bút, lời nhắc "Sửa" (ui-fixes-batch-2, mục 3).
+                icon: today.viewingToday ? Symbols.add : Symbols.edit,
+                tooltip: today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction,
+                onPressed: () => showLogSheet(context, day: d),
+              );
+            },
+          ),
+          1 => SupplementsAddProductFab(key: const ValueKey('action'), viewModel: widget.supplementsViewModel),
+          _ => null,
+        },
       ),
     );
   }
-
-  /// Mục đang chọn dùng biểu tượng tô đặc.
-  static NavigationDestination _destination(IconData icon, String label) =>
-      NavigationDestination(icon: Icon(icon), selectedIcon: Icon(icon, fill: 1), label: label);
 
   /// Bề rộng mỗi bên của thanh ngày: nút › và ô ngoài cùng ở phải, chừa bằng thế ở trái để ngày nằm giữa màn.
   /// Thanh trên của Hôm nay (rà mật độ 09/12/2026, D2, phương án A): tên ngày ở lề trái cùng kiểu tiêu đề tab Bổ sung,

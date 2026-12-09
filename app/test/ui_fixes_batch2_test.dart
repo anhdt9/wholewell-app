@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -38,7 +39,7 @@ void main() {
 
     // Hôm nay: "Ghi" + dấu cộng; thẻ Nước không mũi tên (chủ dự án bỏ 07/12/2026) nhưng thân thẻ vẫn chạm được, có hai
     // nút ghi nhanh.
-    expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsOneWidget);
+    expect(find.byTooltip('Ghi'), findsOneWidget);
     expect(find.descendant(of: _fab, matching: find.byIcon(Symbols.add)), findsOneWidget);
     final waterCard = find.ancestor(of: find.text('Chưa ghi'), matching: find.byType(Card));
     expect(find.descendant(of: waterCard, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
@@ -66,9 +67,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(WaterLogScreen), findsNothing);
 
-    expect(find.descendant(of: _fab, matching: find.text('Sửa')), findsOneWidget);
+    expect(find.byTooltip('Sửa'), findsOneWidget);
     expect(find.descendant(of: _fab, matching: find.byIcon(Symbols.edit)), findsOneWidget);
-    expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsNothing);
+    expect(find.byTooltip('Ghi'), findsNothing);
 
     // Nhật ký: cũng "Sửa"; bấm mở bảng Ghi của ngày đang xem.
     await openDiaryDay(tester);
@@ -99,7 +100,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_todayTitle, findsOneWidget);
     expect(back, findsNothing);
-    expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsOneWidget);
+    expect(find.byTooltip('Ghi'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -187,7 +188,7 @@ void main() {
   }
 
   group('tab-return-today: rời Hôm nay rồi quay lại thì về hôm nay', () {
-    Finder tab(String label) => find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+    Finder tab(String label) => find.descendant(of: find.byType(FloatingTabBar), matching: find.text(label));
 
     for (final other in ['Bổ sung', 'Tôi']) {
       testWidgets('qua $other rồi về Hôm nay', (tester) async {
@@ -213,7 +214,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(state.isViewingToday, isTrue);
         expect(_todayTitle, findsOneWidget);
-        expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsOneWidget);
+        expect(find.byTooltip('Ghi'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

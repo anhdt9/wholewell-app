@@ -10,6 +10,7 @@ import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
+import '../../core/system_bar_padding.dart';
 import '../view_models/me_view_model.dart';
 import 'display_settings_screen.dart';
 
@@ -84,7 +85,8 @@ class _MeScreenState extends State<MeScreen> {
         final backup = vm.backupStatus;
         final lastBackup = backup.lastAt;
         return ListView(
-          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+          // Đáy chừa thanh tab nổi của màn chính (MediaQuery, thiết kế floating-nav).
+          padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
           children: [
             SectionHeader(l10n.meGroupProfile),
             _MeRow(

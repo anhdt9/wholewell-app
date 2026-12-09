@@ -393,7 +393,7 @@ void main() {
       expect(find.text('200 ml'), findsOneWidget);
 
       // Mở Bảng Ghi -> Nước -> kiểm lỗi 6000 ml -> chọn 150 ml -> Lưu.
-      await tester.tap(find.text('Ghi'));
+      await tester.tap(find.byTooltip('Ghi'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nước').last);
       await tester.pumpAndSettle();
@@ -423,8 +423,8 @@ void main() {
       await tester.tap(find.text('Chưa ghi'), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(find.byType(WaterLogScreen), findsNothing, reason: 'ngày cũ: thẻ Nước không mở Ghi nước');
-      expect(find.text('Ghi'), findsNothing);
-      await tester.tap(find.text('Sửa'));
+      expect(find.byTooltip('Ghi'), findsNothing);
+      await tester.tap(find.byTooltip('Sửa'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nước').last);
       await tester.pumpAndSettle();

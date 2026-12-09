@@ -16,6 +16,7 @@ import 'package:wholewell/ui/common/food_feedback_sheet.dart';
 import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/me/widgets/sources_screen.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -88,7 +89,7 @@ void main() {
     await _product(state, 'Vitamin C 500');
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
+    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
     await tester.pumpAndSettle();
 
     expect(_iconIn(_tileOf(find.text('Vitamin C 500')), Symbols.chevron_right), findsOneWidget);

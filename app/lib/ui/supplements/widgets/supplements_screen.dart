@@ -4,7 +4,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +11,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
+import '../../core/floating_tab_bar.dart';
+import '../../core/system_bar_padding.dart';
 import '../../labels.dart';
 import '../view_models/supplements_view_model.dart';
 import 'forecast_text.dart';
@@ -87,7 +88,8 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
 
     // Không lồng Scaffold trong thân của màn chính: nút Thêm sản phẩm là [SupplementsAddProductFab] (rà soát P2-3).
     return ListView(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance),
+      // Đáy chừa thanh tab nổi của màn chính (MediaQuery, thiết kế floating-nav).
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
       children: [
         Gutter(child: _TodayPlanCard(vm)),
         if (vm.unmarkedCount > 0)
@@ -122,24 +124,22 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
   }
 }
 
-/// Nút "Thêm sản phẩm" của tab Bổ sung, đặt ở Scaffold của màn chính. Chỉ hiện khi đã có sản phẩm (danh sách trống thì
-/// nút nằm trong màn trống), không hiện khi đang tải hoặc lỗi.
+/// Nút tròn "Thêm sản phẩm" của tab Bổ sung, cạnh thanh tab của màn chính (thiết kế floating-nav). Chỉ hiện khi đã có
+/// sản phẩm (danh sách trống thì nút nằm trong màn trống), không hiện khi đang tải hoặc lỗi.
 class SupplementsAddProductFab extends StatelessWidget {
-  const SupplementsAddProductFab({super.key, required this.viewModel, required this.extension});
+  const SupplementsAddProductFab({super.key, required this.viewModel});
 
   final SupplementsViewModel viewModel;
-  final ValueListenable<bool> extension;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: viewModel,
     builder: (context, _) {
       if (viewModel.failed || !viewModel.loaded || viewModel.products.isEmpty) return const SizedBox.shrink();
-      return ExtendedFab(
-        extension: extension,
+      return FloatingTabAction(
         heroTag: 'add_product',
         icon: Symbols.add,
-        label: AppLocalizations.of(context).supplementsAddProduct,
+        tooltip: AppLocalizations.of(context).supplementsAddProduct,
         onPressed: () => context.pushOnce<void>(AppRoutes.addProduct),
       );
     },

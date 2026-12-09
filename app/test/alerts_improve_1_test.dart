@@ -19,6 +19,7 @@ import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
 import 'package:wholewell/ui/today/widgets/warnings_box.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -236,7 +237,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      unawaited(GoRouter.of(tester.element(find.byType(NavigationBar))).push(AppRoutes.logSupplementFor(zinc50)));
+      unawaited(GoRouter.of(tester.element(find.byType(FloatingTabBar))).push(AppRoutes.logSupplementFor(zinc50)));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
@@ -447,7 +448,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(seeDetail(), findsOneWidget);
 
-      unawaited(GoRouter.of(tester.element(find.byType(NavigationBar))).push(AppRoutes.nutrient('zinc')));
+      unawaited(GoRouter.of(tester.element(find.byType(FloatingTabBar))).push(AppRoutes.nutrient('zinc')));
       await tester.pumpAndSettle();
       await pageBack(tester);
       await tester.pumpAndSettle();

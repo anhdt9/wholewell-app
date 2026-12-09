@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/diary/widgets/diary_day_screen.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -52,8 +53,8 @@ void main() {
     addTearDown(state.dispose);
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
-    final bar = find.byType(NavigationBar);
-    expect(find.descendant(of: bar, matching: find.byType(NavigationDestination)), findsNWidgets(3));
+    final bar = find.byType(FloatingTabBar);
+    expect(tester.widget<FloatingTabBar>(bar).items, hasLength(3));
     for (final label in ['Hôm nay', 'Bổ sung', 'Tôi']) {
       expect(find.descendant(of: bar, matching: find.text(label)), findsOneWidget);
     }

@@ -8,6 +8,7 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -21,7 +22,7 @@ Future<AppBootstrap> _state(ReferencePack pack) async {
   return state;
 }
 
-Finder _tab(String label) => find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+Finder _tab(String label) => find.descendant(of: find.byType(FloatingTabBar), matching: find.text(label));
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
