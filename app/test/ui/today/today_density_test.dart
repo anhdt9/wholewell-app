@@ -47,17 +47,15 @@ Future<AppBootstrap> _pumpToday(WidgetTester tester, {double width = 360, double
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('D1: danh sách Hôm nay đệm trên 8 như tab Bổ sung; đáy 16 cộng phần thanh tab (floating-nav)', (
-    tester,
-  ) async {
+  testWidgets('D1: danh sách Hôm nay đệm trên 8 như tab Bổ sung; đáy vẫn chừa cho nút nổi', (tester) async {
     await _pumpToday(tester);
     final list = tester.widget<ListView>(
       find.descendant(of: find.byType(TodayScreen), matching: find.byType(ListView)).first,
     );
     final padding = list.padding! as EdgeInsets;
     expect(padding.top, 8);
-    // Ngoài màn chính không có thanh tab nên MediaQuery đáy là 0; trong màn chính MediaQuery cộng chiều cao thanh.
-    expect(padding.bottom, 16);
+    // Trong màn chính MediaQuery cộng thêm chiều cao thanh tab (floating-nav).
+    expect(padding.bottom, greaterThanOrEqualTo(80), reason: 'chừa chỗ cho nút Ghi');
   });
 
   group('D3: vòng calo', () {

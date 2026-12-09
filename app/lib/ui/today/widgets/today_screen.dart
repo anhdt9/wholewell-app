@@ -222,8 +222,8 @@ class _TodayScreenState extends State<TodayScreen> {
     Widget gutter(Widget child) => Gutter(bottom: AppSpacing.md, child: child);
     return ListView(
       // Danh sách vi chất trải hết bề ngang; thẻ có lề 16. Đầu danh sách 8 như tab Bổ sung (rà mật độ 09/12/2026, D1).
-      // Đáy chừa thanh tab nổi của màn chính (MediaQuery, thiết kế floating-nav).
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
+      // Đáy chừa nút tròn và thanh tab nổi của màn chính (thanh tính trong MediaQuery, thiết kế floating-nav).
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance).withSystemBottom(context),
       children: [
         // Ba phần (chủ dự án chọn 08/12/2026). TOP: cảnh báo, nhắc, lần uống kế tiếp. Ngày chưa ghi gì không có thẻ gợi
         // ý riêng, ghi bằng nút Ghi (chủ dự án bỏ thẻ "Chưa có mục nào hôm nay" 09/12/2026).
