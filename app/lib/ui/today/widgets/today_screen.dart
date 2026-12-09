@@ -361,6 +361,8 @@ class _TodayScreenState extends State<TodayScreen> {
 }
 
 /// Câu lưu ý cuối trang và nút "Nguồn số liệu ›" trên cùng một hàng; chữ từ 130% trở lên thì nút xuống dưới, căn phải.
+/// Nút chữ thường, dấu › trong chữ như "Xem nguồn ›" của thẻ "Bạn có biết": hẹp hơn nút có biểu tượng, nên ở 360 dp câu
+/// lưu ý gọn trong hai dòng.
 class _Disclaimer extends StatelessWidget {
   const _Disclaimer({required this.text, required this.sourcesLabel, required this.onOpenSources});
 
@@ -373,21 +375,20 @@ class _Disclaimer extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final note = Text(text, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant));
-    final button = TextButton.icon(
+    final button = TextButton(
       onPressed: onOpenSources,
-      iconAlignment: IconAlignment.end,
-      icon: const Icon(Symbols.chevron_right),
-      label: Text(sourcesLabel),
+      child: Text('$sourcesLabel ›', semanticsLabel: sourcesLabel),
     );
     final stacked = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.xs),
+      // Lề phải 8 như nút "Xem tất cả" của mục "Đã ghi hôm nay" ngay phía trên.
+      padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.sm),
       child: stacked
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
+                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
                   child: note,
                 ),
                 Align(alignment: AlignmentDirectional.centerEnd, child: button),

@@ -97,34 +97,27 @@ void main() {
   });
 
   group('D6: lưu ý cuối trang', () {
-    testWidgets('chữ 100%: nút "Nguồn số liệu" cùng hàng; khối không cao hơn nút ở 360 dp, câu hai dòng ở 412 dp', (
-      tester,
-    ) async {
-      Future<(Rect, Rect)> measure(double width) async {
+    testWidgets('chữ 100%, 360 dp và 412 dp: câu lưu ý hai dòng, nút "Nguồn số liệu ›" cùng hàng', (tester) async {
+      for (final width in [360.0, 412.0]) {
         await _pumpToday(tester, width: width);
-        return (
-          tester.getRect(find.text(_disclaimer)),
-          tester.getRect(find.widgetWithText(TextButton, 'Nguồn số liệu')),
-        );
+        final note = tester.getRect(find.text(_disclaimer));
+        final button = tester.getRect(find.widgetWithText(TextButton, 'Nguồn số liệu ›'));
+        // bodySmall cao 16 dp mỗi dòng; trước đây bốn dòng có cả tên nguồn.
+        expect(note.height, lessThanOrEqualTo(2 * 16 + 0.5), reason: '$width dp');
+        expect(button.left, greaterThanOrEqualTo(note.right), reason: '$width dp');
+        expect(button.center.dy, moreOrLessEquals(note.center.dy, epsilon: 1), reason: '$width dp');
       }
-
-      // 360 dp: câu ba dòng chữ nhỏ cạnh nút, cao bằng vùng chạm 48 dp của nút (trước đây bốn dòng, 64 dp).
-      var (note, button) = await measure(360);
-      expect(note.height, lessThanOrEqualTo(button.height));
-      expect(button.left, greaterThanOrEqualTo(note.right));
-      expect(button.center.dy, moreOrLessEquals(note.center.dy, epsilon: 1));
       expect(find.textContaining('NASEM'), findsNothing, reason: 'tên nguồn đầy đủ ở màn Nguồn số liệu');
-
-      // 412 dp: câu hai dòng (bodySmall cao 16 dp mỗi dòng).
-      (note, button) = await measure(412);
-      expect(note.height, lessThanOrEqualTo(2 * 16 + 0.5));
-      expect(button.left, greaterThanOrEqualTo(note.right));
+      // Trình đọc màn hình đọc "Nguồn số liệu", không đọc dấu ›.
+      final semantics = tester.ensureSemantics();
+      expect(find.bySemanticsLabel('Nguồn số liệu'), findsOneWidget);
+      semantics.dispose();
     });
 
     testWidgets('360 dp, chữ 200%: nút xuống dưới câu lưu ý, không tràn', (tester) async {
       await _pumpToday(tester, textScale: 2);
       final note = tester.getRect(find.text(_disclaimer));
-      final button = tester.getRect(find.widgetWithText(TextButton, 'Nguồn số liệu'));
+      final button = tester.getRect(find.widgetWithText(TextButton, 'Nguồn số liệu ›'));
       expect(button.top, greaterThanOrEqualTo(note.bottom));
       expect(button.right, lessThanOrEqualTo(360));
       expect(tester.takeException(), isNull);
@@ -135,7 +128,7 @@ void main() {
       final state = await _state();
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      final button = find.widgetWithText(TextButton, 'Nguồn số liệu');
+      final button = find.widgetWithText(TextButton, 'Nguồn số liệu ›');
       await tester.scrollUntilVisible(button, 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
       await tester.tap(button);
