@@ -3610,7 +3610,11 @@
   "@todayFilterEmpty": {
     "description": "Hôm nay: lọc không ra vi chất nào."
   },
-  "todayDisclaimer": "Số liệu chỉ để tham khảo, không thay cho chẩn đoán hay tư vấn của bác sĩ. Nguồn: NASEM (qua NIH ODS), Dietary Guidelines 2025–2030, 2024 Adult Compendium.",
+  "todayDisclaimerSources": "Nguồn số liệu",
+  "@todayDisclaimerSources": {
+    "description": "Hôm nay, cuối trang: nút mở màn Nguồn số liệu, cạnh câu lưu ý (rà mật độ 09/12/2026, D6)."
+  },
+  "todayDisclaimer": "Chỉ để tham khảo, không thay chẩn đoán hay tư vấn của bác sĩ.",
   "@todayDisclaimer": {
     "description": "Hôm nay: dòng cuối màn."
   },

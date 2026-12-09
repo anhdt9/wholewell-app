@@ -209,8 +209,6 @@ class _TodayScreenState extends State<TodayScreen> {
     PerfProbe.markTodayReadyAfterNextFrame();
     final l10n = AppLocalizations.of(context);
     final pack = vm.pack;
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final hasFood = vm.hasIntake;
     final cl = CautionLabels(l10n, caution: vm.caution);
     final bumpedAge = vm.ageBumpedNotice;
@@ -222,8 +220,9 @@ class _TodayScreenState extends State<TodayScreen> {
 
     Widget gutter(Widget child) => Gutter(bottom: AppSpacing.md, child: child);
     return ListView(
-      // Danh sách vi chất trải hết bề ngang; thẻ có lề 16. Đáy chừa cho nút nổi.
-      padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.fabClearance),
+      // Danh sách vi chất trải hết bề ngang; thẻ có lề 16. Đầu danh sách 8 như tab Bổ sung (rà mật độ 09/12/2026, D1).
+      // Đáy chừa cho nút nổi.
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance),
       children: [
         // Ba phần (chủ dự án chọn 08/12/2026). TOP: cảnh báo, nhắc, lần uống kế tiếp. Ngày chưa ghi gì không có thẻ gợi
         // ý riêng, ghi bằng nút Ghi (chủ dự án bỏ thẻ "Chưa có mục nào hôm nay" 09/12/2026).
@@ -350,10 +349,56 @@ class _TodayScreenState extends State<TodayScreen> {
               onLater: () => unawaited(vm.snoozeBackupReminder()),
             ),
           ),
-        Gutter(
-          child: Text(l10n.todayDisclaimer, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        // Lưu ý cuối trang hai dòng, tên nguồn đầy đủ ở màn Nguồn số liệu (rà mật độ 09/12/2026, D6).
+        _Disclaimer(
+          text: l10n.todayDisclaimer,
+          sourcesLabel: l10n.todayDisclaimerSources,
+          onOpenSources: () => context.pushOnce<void>(AppRoutes.sources()),
         ),
       ],
+    );
+  }
+}
+
+/// Câu lưu ý cuối trang và nút "Nguồn số liệu ›" trên cùng một hàng; chữ từ 130% trở lên thì nút xuống dưới, căn phải.
+class _Disclaimer extends StatelessWidget {
+  const _Disclaimer({required this.text, required this.sourcesLabel, required this.onOpenSources});
+
+  final String text;
+  final String sourcesLabel;
+  final VoidCallback onOpenSources;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final note = Text(text, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant));
+    final button = TextButton.icon(
+      onPressed: onOpenSources,
+      iconAlignment: IconAlignment.end,
+      icon: const Icon(Symbols.chevron_right),
+      label: Text(sourcesLabel),
+    );
+    final stacked = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.xs),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
+                  child: note,
+                ),
+                Align(alignment: AlignmentDirectional.centerEnd, child: button),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(child: note),
+                button,
+              ],
+            ),
     );
   }
 }
