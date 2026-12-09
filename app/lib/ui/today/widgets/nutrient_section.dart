@@ -1,6 +1,7 @@
-/// Phần "Vitamin và khoáng chất" của Hôm nay: bộ lọc, chú thích, các nhóm gập mở (đặc tả nutrient-groups).
+/// Phần "Vitamin và khoáng chất" của Hôm nay: nút chọn ngày đang xem hay trung bình 7 ngày (đặc tả
+/// nutrients-7-day-view), bộ lọc, chú thích, các nhóm gập mở (đặc tả nutrient-groups).
 ///
-/// Giữ bộ lọc và nhóm đang mở trong trạng thái riêng: đổi bộ lọc, mở nhóm chỉ dựng lại phần này, không dựng lại cả
+/// Giữ chế độ, bộ lọc và nhóm đang mở trong trạng thái riêng: đổi bộ lọc, mở nhóm chỉ dựng lại phần này, không dựng lại cả
 /// màn. Danh sách chỉ dựng lại khi kết quả nhóm của ViewModel đổi (báo cáo, bộ lọc, danh mục) hay nhóm mở đổi (đặc tả
 /// today-screen-refactor).
 library;
@@ -27,6 +28,9 @@ class TodayNutrientSection extends StatefulWidget {
 
 class _TodayNutrientSectionState extends State<TodayNutrientSection> with AutomaticKeepAliveClientMixin {
   NutrientListFilter _filter = NutrientListFilter.all;
+
+  /// Xem trung bình 7 ngày thay cho ngày đang xem; nhớ khi app còn mở, như bộ lọc (đổi ngày vẫn giữ).
+  bool _sevenDays = false;
 
   /// Nhóm vi chất đang mở và phần "chất khác" đang mở: chỉ nhớ khi còn ở màn (đặc tả nutrient-groups).
   Set<String> _openGroups = const {};
@@ -63,8 +67,8 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
     final vm = _vm;
     final l10n = AppLocalizations.of(context);
     final cl = CautionLabels(l10n, caution: vm.caution);
-    final groups = vm.nutrientGroupsView(_filter);
-    final key = (groups, _filter, _openGroups, vm.pack, l10n);
+    final groups = vm.nutrientGroupsView(_filter, sevenDays: _sevenDays);
+    final key = (groups, _filter, _sevenDays, _openGroups, vm.pack, l10n);
     if (key != _listKey || _list == null) {
       _listKey = key;
       _list = _buildList(context, l10n, groups);
@@ -73,6 +77,31 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(l10n.todayNutrientsHeader),
+        // Nhãn phần thứ nhất theo ngày đang xem, như nút chọn ở Chi tiết chất.
+        Gutter(
+          bottom: AppSpacing.sm,
+          child: SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<bool>(
+              segments: [
+                ButtonSegment<bool>(
+                  value: false,
+                  label: Text(
+                    vm.viewingToday
+                        ? l10n.nutrientModeToday
+                        : vm.viewingYesterday
+                        ? l10n.homeDayYesterdayShort
+                        : l10n.homeDayOtherShort(vm.day.day, vm.day.month),
+                  ),
+                ),
+                ButtonSegment<bool>(value: true, label: Text(l10n.nutrientMode7Days)),
+              ],
+              selected: {_sevenDays},
+              onSelectionChanged: (sel) => setState(() => _sevenDays = sel.first),
+            ),
+          ),
+        ),
+        if (_sevenDays) _SevenDaysInfo(viewModel: vm),
         // Một hàng cuộn ngang như thẻ lọc ở Nhật ký (đặc tả diary-sort, mục C).
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -108,7 +137,34 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
       onToggleGroup: _toggleGroup,
       // Dòng gập tự giữ trạng thái khi đang hiện; chỉ nhớ để mở sẵn khi dựng lại.
       onOthersExpansionChanged: (open) => _othersOpen = open,
-      onOpenNutrient: (id) => context.pushOnce<void>(AppRoutes.nutrient(id)),
+      onOpenNutrient: (id) => context.pushOnce<void>(AppRoutes.nutrient(id, sevenDays: _sevenDays)),
+    );
+  }
+}
+
+/// Dòng dưới nút chọn ở chế độ 7 ngày: số ngày có ghi và khoảng 7 ngày kết thúc ở ngày đang xem.
+class _SevenDaysInfo extends StatelessWidget {
+  const _SevenDaysInfo({required this.viewModel});
+
+  final TodayViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final day = viewModel.day;
+    final from = DateTime(day.year, day.month, day.day - 6);
+    final fromText = l10n.homeDayOtherShort(from.day, from.month);
+    final toText = l10n.homeDayOtherShort(day.day, day.month);
+    final count = viewModel.period?.loggedDaysCount ?? 0;
+    return Gutter(
+      bottom: AppSpacing.sm,
+      child: Text(
+        count == 0
+            ? l10n.todayNutrients7DaysNone(fromText, toText)
+            : l10n.todayNutrients7DaysInfo(count, fromText, toText),
+        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      ),
     );
   }
 }

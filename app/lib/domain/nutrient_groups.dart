@@ -288,6 +288,8 @@ class NutrientGroupsView {
 ///   [MultiNutrientGroupView.shown] chỉ gồm chất khớp. Dòng EPA + DHA không có mức tham chiếu: chỉ khớp "Tất cả", và
 ///   "Có bổ sung" khi có lượng.
 /// - Chất còn lại: vitamin và khoáng chất (không gồm nhóm đa lượng, không lặp chất đã ở nhóm).
+/// - [sevenDays] ([statuses] là trung bình 7 ngày; đặc tả nutrients-7-day-view): không có dòng nguồn theo món, lần uống
+///   và dòng EPA + DHA, vì hai loại dòng này tính từ món và lần uống của một ngày; nhóm một chất chạm là mở Chi tiết chất.
 NutrientGroupsView buildNutrientGroups({
   required ReferencePack pack,
   required List<NutrientStatus> statuses,
@@ -298,6 +300,7 @@ NutrientGroupsView buildNutrientGroups({
   required List<FoodEntry> foods,
   required List<DoseEntry> doses,
   required String? Function(int productId) productName,
+  bool sevenDays = false,
 }) {
   NutrientEntry entryOf(NutrientStatus s) => NutrientEntry(
     status: s,
@@ -322,13 +325,15 @@ NutrientGroupsView buildNutrientGroups({
         SingleNutrientGroupView(
           g,
           entry: e,
-          sources: nutrientSources(pack, e.nutrientId, foods: foods, doses: doses, productName: productName),
+          sources: sevenDays
+              ? const []
+              : nutrientSources(pack, e.nutrientId, foods: foods, doses: doses, productName: productName),
         ),
       );
       continue;
     }
     double? free;
-    if (g.freeLines.contains(FreeNutrientLine.epaDha)) {
+    if (!sevenDays && g.freeLines.contains(FreeNutrientLine.epaDha)) {
       final mg = epaDha ??= epaDhaMgOf(doses);
       final show = switch (filter) {
         NutrientListFilter.all => true,

@@ -3775,7 +3775,7 @@ abstract class AppLocalizations {
   /// **'Hôm nay'**
   String get nutrientModeToday;
 
-  /// Chi tiết chất: chọn xem trung bình 7 ngày.
+  /// Chi tiết chất và mục vi chất ở Hôm nay: chọn xem trung bình 7 ngày.
   ///
   /// In vi, this message translates to:
   /// **'7 ngày'**
@@ -4206,6 +4206,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Vitamin và khoáng chất'**
   String get todayNutrientsHeader;
+
+  /// Hôm nay, mục vi chất ở chế độ 7 ngày: số ngày có ghi và khoảng 7 ngày kết thúc ở ngày đang xem (d/m) (đặc tả nutrients-7-day-view).
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình {count} ngày có ghi, {from}–{to}'**
+  String todayNutrients7DaysInfo(int count, String from, String to);
+
+  /// Hôm nay, mục vi chất ở chế độ 7 ngày khi 7 ngày đó không có ngày nào có ghi (đặc tả nutrients-7-day-view).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ngày nào có ghi, {from}–{to}'**
+  String todayNutrients7DaysNone(String from, String to);
 
   /// Hôm nay: lọc mọi vi chất.
   ///

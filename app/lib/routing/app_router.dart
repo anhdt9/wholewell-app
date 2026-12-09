@@ -121,8 +121,10 @@ abstract final class AppRoutes {
   static String product(int id) => '/product/$id';
   static String productBoxes(int id) => '/product/$id/boxes';
 
-  /// Chi tiết chất [nutrientId] (route con của [home], mở từ danh sách vi chất trên Hôm nay).
-  static String nutrient(String nutrientId) => '/nutrient/${Uri.encodeComponent(nutrientId)}';
+  /// Chi tiết chất [nutrientId] (route con của [home], mở từ danh sách vi chất trên Hôm nay); [sevenDays] mở sẵn chế độ
+  /// 7 ngày (`?mode=7d`, đặc tả nutrients-7-day-view).
+  static String nutrient(String nutrientId, {bool sevenDays = false}) =>
+      '/nutrient/${Uri.encodeComponent(nutrientId)}${sevenDays ? '?mode=7d' : ''}';
 
   /// Ghi món (route con của [home], mở từ nút Ghi và thẻ gợi ý trên Hôm nay).
   static const addFood = '/add-food';
@@ -481,7 +483,10 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   supplements: context.read<SupplementRepository>(),
                   foodDataCoverage: context.read<FoodDataCoverage>(),
                 ),
-                builder: (context, _) => NutrientDetailScreen(viewModel: context.read<NutrientDetailViewModel>()),
+                builder: (context, _) => NutrientDetailScreen(
+                  viewModel: context.read<NutrientDetailViewModel>(),
+                  initialSevenDays: state.uri.queryParameters['mode'] == '7d',
+                ),
               );
             },
           ),
