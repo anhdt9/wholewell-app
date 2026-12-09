@@ -1,6 +1,6 @@
 # Thiết kế UX: Ghi nhiều món trong một bữa
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/food-multi-log.md](../specs/food-multi-log.md)
 
 ## Luồng người dùng

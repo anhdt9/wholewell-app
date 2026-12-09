@@ -1,6 +1,6 @@
 # Thiết kế UX: Ghi lại một bữa đã ăn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/food-repeat-meal.md](../specs/food-repeat-meal.md)
 
 Dựa trên thiết kế [ghi nhiều món](food-multi-log.md): màn Ghi món ở lại sau khi ghi, có mục "Vừa ghi" và nút "Xong".

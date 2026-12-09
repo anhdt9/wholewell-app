@@ -1,6 +1,6 @@
 # Thiết kế UX: Xem vi chất trung bình 7 ngày ở Hôm nay
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/nutrients-7-day-view.md](../specs/nutrients-7-day-view.md)
 
 ## Luồng người dùng

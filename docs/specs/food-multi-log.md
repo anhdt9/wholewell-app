@@ -99,4 +99,4 @@ Không còn. Chủ dự án duyệt 09/12/2026, chốt cả bốn câu theo đ�
 1. **Sau mỗi lần ghi thì ở lại màn Ghi món.** Không dùng cách đóng về Hôm nay kèm nút "Ghi thêm món" trên thông báo, vì mục C1 của ui-dong-bo chỉ cho thông báo một nút, và nút đó là "Hoàn tác".
 2. **Có nút "Xong" trên thanh trên,** chỉ hiện khi đã ghi ít nhất một món. Nút quay lại vẫn làm cùng việc.
 3. **Mục "Vừa ghi" ở đầu danh sách,** trên Gần đây, mỗi món một dòng.
-4. **Món vừa ghi lên đầu Gần đây** như hiện nay; chạm lần nữa là ghi thêm một phần.
+4. **Món vừa ghi lên đầu Gần đây** như hiện nay; chạm lần nữa là ghi thêm một phần. *Thiết kế đã duyệt 09/12/2026 đổi câu này: Gần đây giữ thứ tự trong lần mở màn, lần mở sau mới xếp lại (xem [thiết kế](../design/food-multi-log.md), mục "Khác với đặc tả").*
