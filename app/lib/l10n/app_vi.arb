@@ -80,18 +80,14 @@
     "description": "Tên lần uống nước trong thông báo Đã xóa.",
     "placeholders": {"ml": {"type": "String"}}
   },
-  "backupRemindNeverTitle": "Chưa sao lưu nhật ký",
-  "@backupRemindNeverTitle": {
-    "description": "Thẻ nhắc sao lưu ở Hôm nay: tiêu đề khi chưa sao lưu lần nào."
+  "backupRemindNever": "Chưa sao lưu. Dữ liệu chỉ nằm trên máy này.",
+  "@backupRemindNever": {
+    "description": "Thẻ nhắc sao lưu ở Hôm nay khi chưa sao lưu lần nào: một câu, hai nút cùng hàng (rà mật độ 09/12/2026, D5)."
   },
-  "backupRemindDaysTitle": "Đã {days} ngày chưa sao lưu",
-  "@backupRemindDaysTitle": {
-    "description": "Thẻ nhắc sao lưu ở Hôm nay: tiêu đề khi lần sao lưu gần nhất đã lâu.",
+  "backupRemindDays": "Đã {days} ngày chưa sao lưu. Phần ghi mới chỉ nằm trên máy này.",
+  "@backupRemindDays": {
+    "description": "Thẻ nhắc sao lưu ở Hôm nay khi lần sao lưu gần nhất đã lâu.",
     "placeholders": {"days": {"type": "int"}}
-  },
-  "backupRemindBody": "Dữ liệu chỉ nằm trên máy này. Sao lưu để không mất khi đổi hay mất máy.",
-  "@backupRemindBody": {
-    "description": "Thẻ nhắc sao lưu ở Hôm nay: nội dung."
   },
   "backupRemindLater": "Để sau",
   "@backupRemindLater": {

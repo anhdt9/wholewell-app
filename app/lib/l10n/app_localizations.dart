@@ -199,23 +199,17 @@ abstract class AppLocalizations {
   /// **'{ml} ml nước'**
   String deletedWaterName(String ml);
 
-  /// Thẻ nhắc sao lưu ở Hôm nay: tiêu đề khi chưa sao lưu lần nào.
+  /// Thẻ nhắc sao lưu ở Hôm nay khi chưa sao lưu lần nào: một câu, hai nút cùng hàng (rà mật độ 09/12/2026, D5).
   ///
   /// In vi, this message translates to:
-  /// **'Chưa sao lưu nhật ký'**
-  String get backupRemindNeverTitle;
+  /// **'Chưa sao lưu. Dữ liệu chỉ nằm trên máy này.'**
+  String get backupRemindNever;
 
-  /// Thẻ nhắc sao lưu ở Hôm nay: tiêu đề khi lần sao lưu gần nhất đã lâu.
+  /// Thẻ nhắc sao lưu ở Hôm nay khi lần sao lưu gần nhất đã lâu.
   ///
   /// In vi, this message translates to:
-  /// **'Đã {days} ngày chưa sao lưu'**
-  String backupRemindDaysTitle(int days);
-
-  /// Thẻ nhắc sao lưu ở Hôm nay: nội dung.
-  ///
-  /// In vi, this message translates to:
-  /// **'Dữ liệu chỉ nằm trên máy này. Sao lưu để không mất khi đổi hay mất máy.'**
-  String get backupRemindBody;
+  /// **'Đã {days} ngày chưa sao lưu. Phần ghi mới chỉ nằm trên máy này.'**
+  String backupRemindDays(int days);
 
   /// Thẻ nhắc sao lưu: nút ẩn 14 ngày.
   ///

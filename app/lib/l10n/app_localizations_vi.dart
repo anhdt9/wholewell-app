@@ -80,15 +80,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get backupRemindNeverTitle => 'Chưa sao lưu nhật ký';
+  String get backupRemindNever => 'Chưa sao lưu. Dữ liệu chỉ nằm trên máy này.';
 
   @override
-  String backupRemindDaysTitle(int days) {
-    return 'Đã $days ngày chưa sao lưu';
+  String backupRemindDays(int days) {
+    return 'Đã $days ngày chưa sao lưu. Phần ghi mới chỉ nằm trên máy này.';
   }
-
-  @override
-  String get backupRemindBody => 'Dữ liệu chỉ nằm trên máy này. Sao lưu để không mất khi đổi hay mất máy.';
 
   @override
   String get backupRemindLater => 'Để sau';
