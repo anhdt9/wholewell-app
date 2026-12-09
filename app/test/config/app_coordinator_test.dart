@@ -243,8 +243,8 @@ void main() {
       expect(find.widgetWithText(AppBar, 'Bổ sung'), findsOneWidget);
       scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openUlAlerts));
       await tester.pumpAndSettle();
-      // Tab Hôm nay: thanh trên cùng là thanh chọn ngày, không còn chữ tiêu đề (đặc tả today-alerts-bell).
-      expect(find.descendant(of: find.byType(AppBar), matching: find.textContaining('Hôm nay,')), findsOneWidget);
+      // Tab Hôm nay: thanh trên có tên ngày "Hôm nay" ở lề trái và thanh chọn ngày (rà mật độ 09/12/2026, D2).
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text('Hôm nay')), findsOneWidget);
       expect(find.text('Cảnh báo hôm nay'), findsOneWidget);
     });
 
