@@ -18,7 +18,8 @@ import 'package:wholewell/ui/supplements/view_models/product_boxes_view_model.da
 import 'package:wholewell/ui/supplements/view_models/product_info_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/product_boxes_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
-import 'package:wholewell/ui/today/widgets/nutrient_section.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import '../testing/fakes/fake_backup_repository.dart';
 import '../testing/fakes/fake_onboarding_repository.dart';
@@ -272,11 +273,17 @@ void main() {
     await pumpWholeWellApp(tester, state, textScale: 2);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    // "Hôm nay" có cả ở thanh điều hướng (và nút chọn chế độ của mục vi chất, đặc tả nutrients-7-day-view); nhãn đầy
-    // đủ "Hôm nay, 3/12" không còn bị cắt.
+    // "Hôm nay" ở thanh tab; tên ngày trên thanh trên hiện trọn hoặc ẩn hẳn khi không vừa (D2, sửa 10/12/2026), không
+    // co "…"; nhãn đầy đủ "Hôm nay, 3/12" không bị cắt; trình đọc màn hình vẫn đọc ngày đầy đủ.
     expect(find.textContaining('Hôm nay,'), findsNothing);
-    final inNutrients = find.descendant(of: find.byType(TodayNutrientSection), matching: find.text('Hôm nay'));
-    expect(find.text('Hôm nay').evaluate().length - inNutrients.evaluate().length, 2);
+    expect(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Hôm nay')), findsOneWidget);
+    final title = find.descendant(of: find.byType(AppBar), matching: find.text('Hôm nay'));
+    if (title.evaluate().isNotEmpty) {
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: title, matching: find.byType(RichText)),
+      );
+      expect(paragraph.didExceedMaxLines, isFalse);
+    }
     expect(find.bySemanticsLabel(RegExp('^Hôm nay, ')), findsOneWidget);
   });
 }

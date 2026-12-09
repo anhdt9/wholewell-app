@@ -259,14 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
       title: CustomMultiChildLayout(
         delegate: _TodayBarLayout(),
         children: [
-          LayoutId(
-            id: _TodayBarSlot.title,
-            child: Semantics(
-              header: true,
-              namesRoute: true,
-              child: Text(_dayTitle(l10n, day), maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
-          ),
+          LayoutId(id: _TodayBarSlot.title, child: _DayTitle(_dayTitle(l10n, day))),
           LayoutId(
             id: _TodayBarSlot.dates,
             child: Row(
@@ -334,8 +327,33 @@ String _capitalized(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.subst
 
 enum _TodayBarSlot { title, dates, trailing }
 
+/// Tên ngày ở đầu thanh: chỉ hiện khi vừa trọn chỗ còn lại, không vừa (chữ lớn, ngày hai chữ số) thì ẩn hẳn chứ không co
+/// thành "H…" hay "…" (chủ dự án chọn 10/12/2026). Nút ngày vẫn đọc đủ "Hôm nay, 10/12" cho trình đọc màn hình.
+class _DayTitle extends StatelessWidget {
+  const _DayTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      // Cùng kiểu chữ, cỡ chữ với chữ sẽ vẽ (kiểu tiêu đề và giới hạn cỡ chữ của thanh trên).
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: DefaultTextStyle.of(context).style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final fits = painter.width <= constraints.maxWidth;
+      painter.dispose();
+      if (!fits) return const SizedBox.shrink();
+      return Semantics(header: true, namesRoute: true, child: Text(text, maxLines: 1));
+    },
+  );
+}
+
 /// Bố cục thanh trên của Hôm nay: tên ngày cách lề trái 16; cụm ngày giữa màn, dời sang phải khi tên ngày dài; ô cuối cách
-/// lề phải 4. Thiếu chỗ (chữ lớn) thì tên ngày co lại bằng "…", cụm ngày giữ nguyên vì là chỗ chuyển ngày.
+/// lề phải 4. Thiếu chỗ (chữ lớn) thì tên ngày ẩn hẳn ([_DayTitle]), cụm ngày giữ nguyên vì là chỗ chuyển ngày.
 class _TodayBarLayout extends MultiChildLayoutDelegate {
   /// Tiêu đề AppBar cho chiều cao không giới hạn; thanh lấy đúng chiều cao thanh công cụ.
   @override

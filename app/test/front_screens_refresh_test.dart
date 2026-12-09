@@ -6,6 +6,7 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 
 import 'helpers/pump_app.dart';
 
@@ -21,6 +22,14 @@ Future<AppBootstrap> _makeState(ReferencePack pack, {bool hideCalories = false})
   return state;
 }
 
+/// Tên ngày trên thanh trên ở chữ lớn: vừa trọn thì hiện, không vừa thì ẩn hẳn, không co "…" (sửa 10/12/2026, D2).
+void _expectTitleWholeOrHidden(WidgetTester tester, String label) {
+  final title = find.descendant(of: find.byType(AppBar), matching: find.text(label));
+  if (title.evaluate().isEmpty) return;
+  final paragraph = tester.renderObject<RenderParagraph>(find.descendant(of: title, matching: find.byType(RichText)));
+  expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+}
+
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
@@ -32,20 +41,21 @@ void main() {
     await pumpWholeWellApp(tester, state, textScale: 2.0);
     await tester.pumpAndSettle();
 
-    // Chữ 200% không đủ chỗ cho "Hôm nay, 3/12": nhãn ngắn đọc trọn, trình đọc màn hình vẫn đọc ngày đầy đủ
+    // Chữ 200%: tên ngày hiện trọn hoặc ẩn hẳn (D2, sửa 10/12/2026); trình đọc màn hình vẫn đọc ngày đầy đủ
     // (kiểm giao diện 03/12/2026).
     final appBar = find.byType(AppBar);
-    expect(find.descendant(of: appBar, matching: find.text('Hôm nay')), findsOneWidget);
+    _expectTitleWholeOrHidden(tester, 'Hôm nay');
     expect(find.bySemanticsLabel(RegExp('^Hôm nay, ')), findsOneWidget);
     expect(find.descendant(of: appBar, matching: find.byIcon(Symbols.arrow_drop_down)), findsOneWidget);
     await tester.tap(find.byTooltip('Ngày trước'));
     await tester.pumpAndSettle();
-    expect(find.descendant(of: appBar, matching: find.text('Hôm qua')), findsOneWidget);
+    _expectTitleWholeOrHidden(tester, 'Hôm qua');
     expect(find.bySemanticsLabel(RegExp('^Hôm qua, ')), findsOneWidget);
 
     await tester.tap(find.byTooltip('Ngày sau'));
     await tester.pumpAndSettle();
-    expect(find.descendant(of: appBar, matching: find.text('Hôm nay')), findsOneWidget);
+    _expectTitleWholeOrHidden(tester, 'Hôm nay');
+    expect(find.bySemanticsLabel(RegExp('^Hôm nay, ')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

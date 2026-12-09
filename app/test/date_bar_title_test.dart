@@ -17,8 +17,8 @@ import 'helpers/pump_app.dart';
 void main() {
   setUpAll(loadAppFonts);
 
-  Future<void> pumpToday(WidgetTester tester) async {
-    usePhoneViewport(tester);
+  Future<void> pumpToday(WidgetTester tester, {double? textScale, Size size = const Size(360, 800)}) async {
+    usePhoneViewport(tester, size: size);
     final state = testApp(repo: InMemoryJournalRepository());
     addTearDown(state.dispose);
     await state.start();
@@ -26,7 +26,7 @@ void main() {
     await state.saveOnboardingBodyProfile(
       const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.active),
     );
-    await pumpWholeWellApp(tester, state);
+    await pumpWholeWellApp(tester, state, textScale: textScale);
     await tester.pumpAndSettle();
   }
 
@@ -100,6 +100,38 @@ void main() {
       expect(find.bySemanticsLabel('31/12/2026'), findsOneWidget);
       expect(tester.takeException(), isNull);
       semantics.dispose();
+    });
+  });
+
+  testWidgets('chữ lớn: tên ngày hiện trọn hoặc ẩn hẳn, không co thành "…"; nút ngày vẫn đọc đủ ngày', (tester) async {
+    // 9/12 (một chữ số) và 10/12 (hai chữ số, cụm ngày rộng hơn): chủ dự án chọn ẩn tên ngày khi không vừa (10/12/2026).
+    for (final now in [DateTime(2026, 12, 9, 8), DateTime(2026, 12, 10, 8)]) {
+      for (final (scale, width) in [(1.3, 360.0), (2.0, 360.0), (2.0, 320.0)]) {
+        await withClock(Clock.fixed(now), () async {
+          final semantics = tester.ensureSemantics();
+          await pumpToday(tester, textScale: scale, size: Size(width, 800));
+          final why = '${now.day}/12, chữ ${(scale * 100).round()}%, $width dp';
+          final title = inBar(find.text('Hôm nay'));
+          if (title.evaluate().isNotEmpty) {
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find.descendant(of: title, matching: find.byType(RichText)),
+            );
+            expect(paragraph.didExceedMaxLines, isFalse, reason: why);
+          }
+          expect(inBar(find.textContaining('…')), findsNothing, reason: why);
+          expect(find.bySemanticsLabel('Hôm nay, ${now.day}/12'), findsOneWidget, reason: why);
+          expect(tester.takeException(), isNull, reason: why);
+          semantics.dispose();
+        });
+      }
+    }
+  });
+
+  testWidgets('màn hẹp, chữ 200%, ngày hai chữ số: không còn chỗ thì không có tên ngày', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 12, 10, 8)), () async {
+      await pumpToday(tester, textScale: 2, size: const Size(320, 800));
+      expect(inBar(find.text('Hôm nay')), findsNothing);
+      expect(inBar(find.text('10/12')), findsOneWidget);
     });
   });
 }
