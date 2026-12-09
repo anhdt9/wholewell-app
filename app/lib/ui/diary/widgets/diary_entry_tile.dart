@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +11,7 @@ import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
 import '../../common/food_feedback_sheet.dart';
+import '../../common/swipe_to_delete.dart';
 import '../../core/activity_icon.dart';
 import '../../core/push_once.dart';
 import '../../food/widgets/edit_food_screen.dart';
@@ -41,19 +41,6 @@ class DiaryEntryTile extends StatelessWidget {
   /// Danh sách theo giờ: món ghi kèm bữa, nước có dòng phụ "Nước"; theo bữa thì tiêu đề nhóm đã nói.
   final bool byTime;
 
-  /// Lượng và bữa; dưới tiêu đề bữa ([withMeal] false) chỉ ghi lượng (rà soát UX 04/12/2026, mục 24).
-  static String _foodSubtitle(AppLocalizations l10n, FoodEntry f, {required bool withMeal}) {
-    final qty = fmt(f.portionQty);
-    if (!withMeal) return portionLabel(qty, f.portionUnit);
-    final slot = switch (f.meal) {
-      Meal.breakfast => MealSlot.breakfast,
-      Meal.lunch => MealSlot.lunch,
-      Meal.dinner => MealSlot.dinner,
-      Meal.snack => MealSlot.snack,
-    };
-    return l10n.diaryFoodSubtitle(portionQtyText(qty, f.portionUnit), f.portionUnit, l10n.mealInSentence(slot));
-  }
-
   Future<void> _editFood(BuildContext context, FoodEntry f) async {
     final editVm = viewModel.createEditFood(f);
     final FoodLogFeedback? fb;
@@ -76,36 +63,12 @@ class DiaryEntryTile extends StatelessWidget {
   }
 
   /// Dòng vuốt sang trái để xóa (không hỏi), kèm thao tác trợ năng "Xóa" thay cho vuốt.
-  Widget _swipeToDelete(BuildContext context, JournalEntryKind kind, int id, String name, Widget child) {
-    final l10n = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
-    final ref = (kind: kind, id: id);
-    return Dismissible(
-      key: ValueKey('${kind.name}-$id-${viewModel.failedDeletes}'),
-      direction: DismissDirection.endToStart,
-      background: ColoredBox(
-        color: cs.error,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Text(l10n.swipeDeleteLabel, style: TextStyle(color: cs.onError)),
-              const SizedBox(width: AppSpacing.sm),
-              Icon(Symbols.delete, color: cs.onError),
-            ],
-          ),
-        ),
-      ),
-      onDismissed: (_) => unawaited(_delete(context, ref, name)),
-      child: Semantics(
-        customSemanticsActions: {
-          CustomSemanticsAction(label: l10n.swipeDeleteLabel): () => unawaited(_delete(context, ref, name)),
-        },
+  Widget _swipeToDelete(BuildContext context, JournalEntryKind kind, int id, String name, Widget child) =>
+      SwipeToDelete(
+        dismissKey: ValueKey('${kind.name}-$id-${viewModel.failedDeletes}'),
+        onDelete: () => unawaited(_delete(context, (kind: kind, id: id), name)),
         child: child,
-      ),
-    );
-  }
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +86,7 @@ class DiaryEntryTile extends StatelessWidget {
               ? Symbols.local_drink
               : Symbols.restaurant,
           title: f.name,
-          subtitle: _foodSubtitle(l10n, f, withMeal: byTime),
+          subtitle: l10n.foodEntrySubtitle(f, withMeal: byTime),
           timeText: fmtTime24(f.at),
           kcal: f.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
           isEstimate: f.foodRef?.startsWith('recipe:') ?? false,

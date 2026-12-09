@@ -751,6 +751,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addFoodNoMatch => 'Không thấy món?';
 
   @override
+  String get addFoodDone => 'Xong';
+
+  @override
+  String addFoodSessionHeader(int count) {
+    return 'Vừa ghi ($count)';
+  }
+
+  @override
   String get addFoodSelfEntered => 'tự nhập';
 
   @override

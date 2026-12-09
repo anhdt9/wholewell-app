@@ -4,6 +4,7 @@ import 'package:journal_db/models.dart';
 
 import '../domain/added_sugar.dart';
 import '../domain/number_format.dart';
+import '../domain/portion_label.dart';
 import '../l10n/app_localizations.dart';
 
 export '../domain/expiry_month.dart';
@@ -30,6 +31,22 @@ extension SharedLabels on AppLocalizations {
     MealSlot.dinner => mealInSentenceDinner,
     MealSlot.snack => mealInSentenceSnack,
   };
+
+  /// Tên bữa của một món trong nhật ký, viết thường trong câu.
+  String mealOfEntryInSentence(Meal m) => mealInSentence(switch (m) {
+    Meal.breakfast => MealSlot.breakfast,
+    Meal.lunch => MealSlot.lunch,
+    Meal.dinner => MealSlot.dinner,
+    Meal.snack => MealSlot.snack,
+  });
+
+  /// Dòng phụ của một món đã ghi: lượng, kèm bữa khi [withMeal] ("1 bát · bữa trưa"); dưới tiêu đề bữa chỉ ghi lượng
+  /// (rà soát UX 04/12/2026, mục 24).
+  String foodEntrySubtitle(FoodEntry f, {required bool withMeal}) {
+    final qty = fmt(f.portionQty);
+    if (!withMeal) return portionLabel(qty, f.portionUnit);
+    return diaryFoodSubtitle(portionQtyText(qty, f.portionUnit), f.portionUnit, mealOfEntryInSentence(f.meal));
+  }
 
   /// Tên đa lượng (`protein`, `fat`, `carbohydrate`); mã khác giữ nguyên.
   String macroName(String m) => switch (m) {

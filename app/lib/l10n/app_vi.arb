@@ -1033,6 +1033,19 @@
   "@addFoodNoMatch": {
     "description": "Ghi món: gợi ý nhập theo nhãn."
   },
+  "addFoodDone": "Xong",
+  "@addFoodDone": {
+    "description": "Ghi món: nút trên thanh trên khi đã ghi ít nhất một món, về màn trước như nút quay lại (đặc tả food-multi-log)."
+  },
+  "addFoodSessionHeader": "Vừa ghi ({count})",
+  "@addFoodSessionHeader": {
+    "description": "Ghi món: tiêu đề mục các món đã ghi trong lần mở màn này (đặc tả food-multi-log).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "addFoodSelfEntered": "tự nhập",
   "@addFoodSelfEntered": {
     "description": "Nhãn món tự nhập."
