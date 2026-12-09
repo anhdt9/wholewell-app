@@ -5161,6 +5161,24 @@ abstract class AppLocalizations {
   /// **'Năng lượng {consumed} trên {target} kilocalo, hơn mục tiêu {over} kilocalo'**
   String energyGaugeLabelOver(int consumed, int target, int over);
 
+  /// Thẻ Năng lượng: dòng tóm tắt khi đạm, béo, carb đều trong khoảng; chạm mở hoặc thu bảng (đặc tả today-compact, phần 3).
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả ba trong khoảng khuyến nghị'**
+  String get todayMacroAllWithin;
+
+  /// Thẻ Năng lượng, trình đọc màn hình: nút tóm tắt khi đạm, béo, carb đều trong khoảng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đạm {protein}%, béo {fat}%, carb {carb}%, cả ba trong khoảng khuyến nghị'**
+  String todayMacroAllWithinSemantics(int protein, int fat, int carb);
+
+  /// Thẻ Năng lượng: một mục của hàng chú thích khi bảng thu gọn, vd. Đạm 13%.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} {pct}%'**
+  String todayMacroLegendItem(String name, int pct);
+
   /// Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng.
   ///
   /// In vi, this message translates to:
@@ -5191,7 +5209,7 @@ abstract class AppLocalizations {
   /// **'{amount} {unit}'**
   String todayUlAmount(String amount, String unit);
 
-  /// Thẻ vượt giới hạn: phần giới hạn của dòng phụ (xám).
+  /// Khung cảnh báo hôm nay: phần giới hạn ở dòng thứ hai của một chất.
   ///
   /// In vi, this message translates to:
   /// **'Giới hạn {ul} {unit} · '**
@@ -5209,11 +5227,23 @@ abstract class AppLocalizations {
   /// **'Giới hạn {ul} {unit}'**
   String todayUlSheetLimit(String ul, String unit);
 
-  /// Thẻ vượt giới hạn: phần vượt của dòng phụ (đỏ).
+  /// Khung cảnh báo hôm nay: phần trăm vượt giới hạn ở dòng thứ hai của một chất (đỏ; đặc tả today-compact, phần 1).
   ///
   /// In vi, this message translates to:
-  /// **'vượt {excess} {unit} ({pct}%)'**
-  String todayUlExcessPart(String excess, String unit, int pct);
+  /// **'vượt {pct}%'**
+  String todayUlExcessPct(int pct);
+
+  /// Khung cảnh báo hôm nay: nối phạm vi giới hạn (vd. chỉ tính từ thuốc, thực phẩm bổ sung) vào dòng thứ hai.
+  ///
+  /// In vi, this message translates to:
+  /// **' · {scope}'**
+  String todayUlScopeAppend(String scope);
+
+  /// Khung cảnh báo hôm nay: câu trình đọc màn hình đọc cho một chất vượt giới hạn (lượng và giới hạn đã kèm đơn vị).
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}, {amount}, giới hạn {limit}, vượt {pct}%'**
+  String todayUlRowSemantics(String name, String amount, String limit, int pct);
 
   /// Thẻ vượt giới hạn: nút mở Chi tiết chất.
   ///

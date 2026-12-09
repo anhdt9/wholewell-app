@@ -8,8 +8,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../core/nutrient_units.dart';
 import '../../labels.dart';
-import '../view_models/today_view_model.dart';
-import 'ul_source_text.dart';
 
 class SugarOverCard extends StatelessWidget {
   const SugarOverCard({super.key, required this.sugar, required this.maxMeal, required this.isToday});
@@ -24,21 +22,36 @@ class SugarOverCard extends StatelessWidget {
     final fg = context.wwColors.onWarningContainer;
     final l10n = AppLocalizations.of(context);
     final small = t.bodySmall?.copyWith(color: fg);
+    final title = t.titleMedium?.copyWith(color: fg);
+    // Hai dòng như mục một chất (đặc tả today-compact, phần 1); không chạm được.
     return NoticeCard(
       tone: NoticeTone.warning,
-      title: l10n.todaySugarHeader,
+      firstLineStyle: title,
       children: [
-        Text(
-          isToday ? l10n.todaySugarTotal(fmt(sugar.addedSugarG)) : l10n.todaySugarTotalDay(fmt(sugar.addedSugarG)),
-          style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg, fontWeight: FontWeight.w500)),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(l10n.todaySugarHeader, style: title)),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: Text(
+                isToday
+                    ? l10n.todaySugarTotal(fmt(sugar.addedSugarG))
+                    : l10n.todaySugarTotalDay(fmt(sugar.addedSugarG)),
+                textAlign: TextAlign.end,
+                style: tabularNumberStyle(title),
+              ),
+            ),
+          ],
         ),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.todaySugarMealsOver(
             fmt(maxMeal),
             [for (final a in sugar.mealsOverLimit) l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams))]
                 .join(', '),
           ),
-          style: tabularNumberStyle(small),
+          style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
         ),
         if (sugar.unknownSugarFoods.isNotEmpty)
           Text(l10n.todaySugarUnknown(sugar.unknownSugarFoods.length), style: small),
@@ -108,21 +121,18 @@ class WarningsBox extends StatelessWidget {
   }
 }
 
-class UlBanner extends StatelessWidget {
-  final UlFlag flag;
-  final UlSourceSplit? split;
-  final ReferencePack pack;
-  final ValueChanged<String> onOpenNutrient;
-  const UlBanner({
-    super.key,
-    required this.flag,
-    required this.split,
-    required this.pack,
-    required this.onOpenNutrient,
-  });
+/// Một chất vượt giới hạn an toàn trong khung "Cảnh báo hôm nay" (đặc tả today-compact, phần 1): dòng đầu là tên chất và
+/// lượng đỏ, dòng sau là giới hạn và phần trăm vượt (kèm phạm vi khi giới hạn chỉ tính một phần). Chạm cả mục mở Chi tiết
+/// chất. Lượng từ bổ sung và từ món ăn chỉ còn ở bảng chuông và Chi tiết chất (quyết định 1).
+class UlWarningRow extends StatelessWidget {
+  const UlWarningRow({super.key, required this.flag, required this.pack, required this.onOpen});
 
-  static String _scope(AppLocalizations l10n, UlScope s) => switch (s) {
-    UlScope.total => l10n.todayUlScopeTotal,
+  final UlFlag flag;
+  final ReferencePack pack;
+  final VoidCallback onOpen;
+
+  static String? _scope(AppLocalizations l10n, UlScope s) => switch (s) {
+    UlScope.total => null,
     UlScope.supplement => l10n.todayUlScopeSupplement,
     UlScope.synthetic => l10n.todayUlScopeSynthetic,
   };
@@ -140,52 +150,53 @@ class UlBanner extends StatelessWidget {
     final nu = NutrientUnits.of(context);
     final unit = nu.unit(def);
     String n(double v) => nu.text(def.id, v);
+    final pct = f.percentOver.round();
+    final amount = l10n.todayUlAmount(n(f.amount), unit);
     final scope = _scope(l10n, f.scope);
-    final source = ulSourceLine(l10n, split, unit, format: n);
-    final note = t.bodySmall?.copyWith(color: fg);
-    return NoticeCard(
-      tone: NoticeTone.warning,
-      accentColor: red,
-      actions: [
-        TextButton.icon(
-          onPressed: () => onOpenNutrient(f.nutrientId),
-          iconAlignment: IconAlignment.end,
-          icon: const Icon(Symbols.chevron_right),
-          label: Text(l10n.todayUlSeeDetail),
-        ),
-      ],
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Expanded(
-              child: Text(def.nameVi, style: t.titleMedium?.copyWith(color: fg)),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Text(l10n.todayUlAmount(n(f.amount), unit), style: tabularNumberStyle(t.titleMedium?.copyWith(color: red))),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text.rich(
-          TextSpan(
+    final semantics = [
+      l10n.todayUlRowSemantics(def.nameVi, amount, l10n.todayUlAmount(n(f.ul), unit), pct),
+      ?scope,
+    ].join(', ');
+    // Mỗi mục một nút riêng (container): không gộp vào nhãn của cả khung.
+    return Semantics(
+      container: true,
+      button: true,
+      label: '$semantics. ${l10n.todayUlSeeDetail}',
+      onTap: onOpen,
+      excludeSemantics: true,
+      child: NoticeCard(
+        tone: NoticeTone.warning,
+        accentColor: red,
+        firstLineStyle: t.titleMedium,
+        onTap: onOpen,
+        children: [
+          Row(
             children: [
-              TextSpan(text: l10n.todayUlLimitPart(n(f.ul), unit)),
-              TextSpan(
-                text: l10n.todayUlExcessPart(n(f.excess), unit, f.percentOver.round()),
-                style: TextStyle(color: red, fontWeight: FontWeight.w500),
+              Expanded(
+                child: Text(def.nameVi, style: t.titleMedium?.copyWith(color: fg)),
               ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(amount, style: tabularNumberStyle(t.titleMedium?.copyWith(color: red))),
+              const SizedBox(width: AppSpacing.xs),
+              Icon(Symbols.chevron_right, size: 20, color: fg),
             ],
           ),
-          style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
-        ),
-        if (f.scope != UlScope.total) ...[
           const SizedBox(height: AppSpacing.xs),
-          Text(scope.isEmpty ? scope : scope[0].toUpperCase() + scope.substring(1), style: note),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: l10n.todayUlLimitPart(n(f.ul), unit)),
+                TextSpan(
+                  text: l10n.todayUlExcessPct(pct),
+                  style: TextStyle(color: red, fontWeight: FontWeight.w500),
+                ),
+                if (scope != null) TextSpan(text: l10n.todayUlScopeAppend(scope)),
+              ],
+            ),
+            style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
+          ),
         ],
-        // Nguồn của lượng vượt; câu khuyên theo nguồn (đặc tả alerts-improve-1, mục A).
-        if (source != null) ...[const SizedBox(height: AppSpacing.xs), Text(source, style: tabularNumberStyle(note))],
-      ],
+      ),
     );
   }
 }

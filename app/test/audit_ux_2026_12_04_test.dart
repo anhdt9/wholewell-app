@@ -225,7 +225,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Chưa gồm năng lượng'), findsNothing);
       expect(find.textContaining('Chưa đánh giá tỷ lệ'), findsNothing);
-      expect(find.text('Đạm'), findsWidgets);
+      // Bảng ("Đạm") hoặc, khi cả ba trong khoảng, hàng chú thích ("Đạm 20%"; đặc tả today-compact, phần 3).
+      expect(find.textContaining(RegExp(r'^Đạm')), findsWidgets);
     });
   });
 

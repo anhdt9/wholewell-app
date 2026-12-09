@@ -144,7 +144,15 @@ class _TodayScreenState extends State<TodayScreen> {
     required bool hasFood,
     required bool isToday,
   }) {
-    final key = (r, _vm.caution, _vm.hideCalories, hasFood, isToday, AppLocalizations.of(context));
+    final key = (
+      r,
+      _vm.caution,
+      _vm.hideCalories,
+      hasFood,
+      isToday,
+      _vm.macroTableExpanded,
+      AppLocalizations.of(context),
+    );
     if (key == _energyKey && _energy != null) return _energy!;
     _energyKey = key;
     return _energy = Gutter(
@@ -155,6 +163,8 @@ class _TodayScreenState extends State<TodayScreen> {
         hideCalories: _vm.hideCalories,
         hasFood: hasFood,
         isToday: isToday,
+        macroTableExpanded: _vm.macroTableExpanded,
+        onToggleMacroTable: _vm.toggleMacroTable,
         // Chất xơ ngay dưới carb trong thẻ (chủ dự án chọn 07/12/2026; trước đây là dòng riêng dưới vitamin và
         // khoáng chất, đặc tả fiber).
         fiber: r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull,
@@ -234,14 +244,15 @@ class _TodayScreenState extends State<TodayScreen> {
                   : l10n.todayUlFoodAdvice,
               children: [
                 for (final f in vm.warningUlFlags)
-                  UlBanner(
+                  UlWarningRow(
+                    key: ValueKey('ul-warning-${f.nutrientId}'),
                     flag: f,
-                    split: vm.ulSourceSplit(f),
                     pack: pack,
-                    // Xem chi tiết: ghi đã đọc, quay lại thì mục ẩn; xem lại qua chuông (alerts-improve-1, mục D).
-                    onOpenNutrient: (id) {
-                      unawaited(vm.markUlSeen(id));
-                      unawaited(context.pushOnce<void>(AppRoutes.nutrient(id)));
+                    // Chạm cả mục (đặc tả today-compact, phần 1): ghi đã đọc, quay lại thì mục ẩn; xem lại qua chuông
+                    // (alerts-improve-1, mục D).
+                    onOpen: () {
+                      unawaited(vm.markUlSeen(f.nutrientId));
+                      unawaited(context.pushOnce<void>(AppRoutes.nutrient(f.nutrientId)));
                     },
                   ),
                 if (vm.sugarAlertUnseen)

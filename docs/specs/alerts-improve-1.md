@@ -34,7 +34,7 @@ Cảnh báo đúng ngữ cảnh hơn, báo trước khi xảy ra, lưu ý lịch
   - `otherKind`: `food` (phạm vi mọi nguồn, gồm thực phẩm và thực phẩm tăng cường) hoặc `fortified` (phạm vi tổng hợp, chỉ thực phẩm tăng cường).
 
   Phạm vi chỉ tính bổ sung thì không tách (trả `null`). Chất có giới hạn riêng (retinol, axit folic) cũng tách được vì cờ mang id của chính chất giới hạn. Đã duyệt bản đầu dùng `NutrientStatus`; đổi sang `amountForUl` khi code vì `NutrientStatus` không có retinol, axit folic và tính theo lượng khuyến nghị, không theo lượng tính giới hạn.
-- **Thẻ vượt giới hạn** (tab Hôm nay) và **mỗi mục trong bảng chuông** thêm dòng xám "Từ bổ sung {a} · từ món ăn {b}" (hoặc "· từ thực phẩm tăng cường {b}"), khi tách được và cả hai phần lớn hơn 0. Chỉ một phần lớn hơn 0 thì ghi "Tất cả từ món ăn" hoặc "Tất cả từ bổ sung".
+- **Thẻ vượt giới hạn** (tab Hôm nay) và **mỗi mục trong bảng chuông** thêm dòng xám "Từ bổ sung {a} · từ món ăn {b}" (hoặc "· từ thực phẩm tăng cường {b}"), khi tách được và cả hai phần lớn hơn 0. Chỉ một phần lớn hơn 0 thì ghi "Tất cả từ món ăn" hoặc "Tất cả từ bổ sung". Từ 09/12/2026, khung "Cảnh báo hôm nay" trên Hôm nay bỏ dòng này; bảng chuông và Chi tiết chất giữ ([today-compact](today-compact.md), quyết định 1).
 - **Câu khuyên theo nguồn:**
   - có phần bổ sung lớn hơn 0: giữ câu cũ "Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.";
   - phần bổ sung bằng 0 (chỉ từ món ăn hoặc thực phẩm tăng cường): "Lượng này đến từ món ăn trong ngày. Giới hạn an toàn là mức nạp trung bình mỗi ngày, không phải mức cho một bữa.";

@@ -2942,6 +2942,19 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get todayMacroAllWithin => 'Cả ba trong khoảng khuyến nghị';
+
+  @override
+  String todayMacroAllWithinSemantics(int protein, int fat, int carb) {
+    return 'Đạm $protein%, béo $fat%, carb $carb%, cả ba trong khoảng khuyến nghị';
+  }
+
+  @override
+  String todayMacroLegendItem(String name, int pct) {
+    return '$name $pct%';
+  }
+
+  @override
   String todayMacroBarSemantics(int protein, int fat, int carb) {
     return 'Năng lượng đến từ: đạm $protein%, béo $fat%, carb $carb%';
   }
@@ -2980,8 +2993,18 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String todayUlExcessPart(String excess, String unit, int pct) {
-    return 'vượt $excess $unit ($pct%)';
+  String todayUlExcessPct(int pct) {
+    return 'vượt $pct%';
+  }
+
+  @override
+  String todayUlScopeAppend(String scope) {
+    return ' · $scope';
+  }
+
+  @override
+  String todayUlRowSemantics(String name, String amount, String limit, int pct) {
+    return '$name, $amount, giới hạn $limit, vượt $pct%';
   }
 
   @override

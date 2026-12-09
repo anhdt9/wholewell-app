@@ -13,6 +13,7 @@ import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/today/view_models/today_view_model.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
+import 'package:wholewell/ui/today/widgets/warnings_box.dart';
 
 import '../../../testing/fakes/fake_backup_repository.dart';
 import '../../../testing/fakes/fake_journal_day_repository.dart';
@@ -515,8 +516,9 @@ void main() {
     final vm = testTodayViewModel(app);
     await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
 
-    // Mục đầu khung "Cảnh báo hôm nay": bắt đầu bằng tên chất, không lặp tiêu đề và câu khuyên (rà M3 08/12/2026).
-    final banner = find.ancestor(of: find.text('Xem chi tiết').first, matching: find.byType(NoticeCard)).first;
+    // Mục đầu khung "Cảnh báo hôm nay": bắt đầu bằng tên chất, không lặp tiêu đề và câu khuyên (rà M3 08/12/2026);
+    // hai dòng, chạm cả mục (đặc tả today-compact, phần 1).
+    final banner = find.descendant(of: find.byType(UlWarningRow).first, matching: find.byType(NoticeCard));
     Finder inBanner(Finder f) => find.descendant(of: banner, matching: f);
     final box = find.ancestor(of: find.textContaining('Cảnh báo hôm nay ('), matching: find.byType(Card)).first;
     expect(inBanner(find.text('Kẽm')), findsOneWidget);
@@ -537,7 +539,10 @@ void main() {
     final footer = find.descendant(of: box, matching: find.textContaining('Xem lại liều bổ sung'));
     expect(footer, findsOneWidget, reason: 'một câu khuyên cho cả khung');
     expect(tester.widget<Text>(footer).style?.color, ww.onWarningContainer, reason: 'màu chữ trên nền cảnh báo');
-    expect(inBanner(find.text('Xem chi tiết')), findsOneWidget);
+    expect(inBanner(find.text('Giới hạn 40\u00a0mg · vượt 100%')), findsOneWidget);
+    expect(inBanner(find.text('Xem chi tiết')), findsNothing, reason: 'chạm cả mục, không có nút riêng');
+    expect(inBanner(find.byIcon(Symbols.chevron_right)), findsOneWidget);
+    expect(find.bySemanticsLabel('Kẽm, 80\u00a0mg, giới hạn 40\u00a0mg, vượt 100%. Xem chi tiết'), findsOneWidget);
 
     // Lọc "Vượt giới hạn an toàn" (mục 8): chỉ còn sắt, kẽm.
     final chip = find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn');
@@ -555,18 +560,22 @@ void main() {
     // Xem ngày khác (mục 7): không có thẻ vượt giới hạn; danh sách vẫn có chất vượt.
     await app.setDay(d.subtract(const Duration(days: 1)));
     await tester.pumpAndSettle();
-    expect(find.text('Xem chi tiết'), findsNothing, reason: 'không có thẻ vượt giới hạn');
+    expect(find.byType(UlWarningRow), findsNothing, reason: 'không có thẻ vượt giới hạn');
     expect(find.text('Chưa ghi'), findsOneWidget);
     expect(find.textContaining('hôm nay'), findsNothing, reason: 'ngày khác không ghi "hôm nay"');
     await app.setDay(d);
     await tester.pumpAndSettle();
-    expect(find.text('Xem chi tiết'), findsNWidgets(2), reason: 'khung cảnh báo: kẽm, sắt');
+    expect(find.byType(UlWarningRow), findsNWidgets(2), reason: 'khung cảnh báo: kẽm, sắt');
 
     // Magie vượt sau cùng (giới hạn chỉ tính bổ sung): dòng vẫn ghi phạm vi.
     await dose('Magie', 3, 'magnesium', 500);
     await tester.pumpAndSettle();
     expect(inBanner(find.text('Magie')), findsOneWidget);
     expect(inBanner(find.text('500\u00a0mg')), findsOneWidget);
-    expect(inBanner(find.text('Chỉ tính từ thuốc, thực phẩm bổ sung')), findsOneWidget);
+    expect(
+      inBanner(find.text('Giới hạn 350\u00a0mg · vượt 43% · chỉ tính từ thuốc, thực phẩm bổ sung')),
+      findsOneWidget,
+      reason: 'phạm vi nối vào dòng thứ hai',
+    );
   });
 }

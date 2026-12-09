@@ -318,6 +318,16 @@ class TodayViewModel extends ChangeNotifier {
 
   bool get hideCalories => _s.hideCalories ?? false;
 
+  /// Bảng đạm, béo, carb của thẻ Năng lượng đang mở khi cả ba nhóm trong khoảng (đặc tả today-compact, phần 3). Chỉ
+  /// nhớ trong lần mở app: đổi ngày, ghi thêm, sang tab khác vẫn giữ; không lưu CSDL.
+  bool get macroTableExpanded => _macroTableExpanded;
+  bool _macroTableExpanded = false;
+
+  void toggleMacroTable() {
+    _macroTableExpanded = !_macroTableExpanded;
+    notifyListeners();
+  }
+
   /// Tuổi mới sau khi app tự tăng tuổi (hiện dòng nhắc); null khi không nhắc.
   int? get ageBumpedNotice => _s.ageBumpedNotice;
 

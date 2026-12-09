@@ -24,7 +24,10 @@ class MacroTable extends StatelessWidget {
 
   /// Dòng chất xơ ở cuối (cùng cột tên, lượng, mức, trạng thái); null thì không có.
   final FiberLine? fiber;
-  const MacroTable({super.key, required this.shares, required this.swatch, this.fiber});
+
+  /// Hàng tiêu đề cột "Khuyến nghị"; tắt khi bảng thu gọn chỉ còn dòng chất xơ (đặc tả today-compact, phần 3).
+  final bool showHeader;
+  const MacroTable({super.key, required this.shares, required this.swatch, this.fiber, this.showHeader = true});
 
   /// Cỡ ô màu ([ShareSwatch]); ô rỗng của dòng chất xơ cùng cỡ để bốn tên thẳng lề (chủ dự án chọn 07/12/2026).
   static const _swatchSize = 12.0;
@@ -192,19 +195,20 @@ class MacroTable extends StatelessWidget {
         3: IntrinsicColumnWidth(),
       },
       children: [
-        TableRow(
-          children: [
-            const SizedBox.shrink(),
-            const SizedBox.shrink(),
-            quiet(
-              Padding(
-                padding: gap,
-                child: Text(l10n.todayMacroRangeHeader, style: grey),
+        if (showHeader)
+          TableRow(
+            children: [
+              const SizedBox.shrink(),
+              const SizedBox.shrink(),
+              quiet(
+                Padding(
+                  padding: gap,
+                  child: Text(l10n.todayMacroRangeHeader, style: grey),
+                ),
               ),
-            ),
-            const SizedBox.shrink(),
-          ],
-        ),
+              const SizedBox.shrink(),
+            ],
+          ),
         for (final s in shares)
           TableRow(
             children: [
@@ -264,7 +268,10 @@ class MacroTable extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(container: true, label: shares.map(semantics).join('\n'), child: table),
+        if (shares.isEmpty)
+          table
+        else
+          Semantics(container: true, label: shares.map(semantics).join('\n'), child: table),
         // Chất xơ theo gam và là mức ước tính (AI), khác ba dòng trên (tỷ lệ năng lượng, khoảng khuyến nghị).
         if (fiber != null) Text(l10n.todayFiberNote, style: grey),
       ],

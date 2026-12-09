@@ -20,6 +20,10 @@ class EnergyAndMacroCard extends StatelessWidget {
   final NutrientStatus? fiber;
   final VoidCallback onOpenFiber;
 
+  /// Bảng đạm, béo, carb đang mở khi cả ba nhóm trong khoảng (đặc tả today-compact, phần 3); ViewModel giữ trạng thái.
+  final bool macroTableExpanded;
+  final VoidCallback onToggleMacroTable;
+
   const EnergyAndMacroCard({
     super.key,
     required this.report,
@@ -29,6 +33,8 @@ class EnergyAndMacroCard extends StatelessWidget {
     required this.isToday,
     required this.fiber,
     required this.onOpenFiber,
+    this.macroTableExpanded = false,
+    required this.onToggleMacroTable,
   });
 
   @override
@@ -135,6 +141,8 @@ class EnergyAndMacroCard extends StatelessWidget {
       else
         _MacroShareSection(
           macros: r.macros,
+          expanded: macroTableExpanded,
+          onToggle: onToggleMacroTable,
           // Chất xơ là một phần của carb: dòng thứ tư của bảng, theo gam so với mức ước tính (chủ dự án chọn 07/12/2026).
           fiber: switch (fiber) {
             NutrientStatus(:final totalAmount, target: final t?) => FiberLine(
@@ -176,10 +184,16 @@ class _StatLine extends StatelessWidget {
 
 /// Thanh chồng "Năng lượng đến từ" và mỗi nhóm một dòng so với khoảng (đặc tả today-warnings-and-energy, mục 4).
 /// Chỉ dựng khi tỷ lệ được đánh giá (`DailyReport.macroRatioNotComputed` là null), nên phần trăm luôn có.
+///
+/// Cả ba nhóm trong khoảng (đặc tả today-compact, phần 3): bảng thu thành hàng chú thích và dòng "Cả ba trong khoảng
+/// khuyến nghị"; chạm dòng đó mở bảng đầy đủ (hàng chú thích ẩn vì bảng đã có ô màu), chạm lần nữa thu lại. Có nhóm
+/// ngoài khoảng thì luôn là bảng đầy đủ. Dòng chất xơ luôn có.
 class _MacroShareSection extends StatelessWidget {
   final List<MacroShare> macros;
   final FiberLine? fiber;
-  const _MacroShareSection({required this.macros, this.fiber});
+  final bool expanded;
+  final VoidCallback onToggle;
+  const _MacroShareSection({required this.macros, this.fiber, required this.expanded, required this.onToggle});
 
   static const _order = ['protein', 'fat', 'carbohydrate'];
 
@@ -199,6 +213,7 @@ class _MacroShareSection extends StatelessWidget {
       _ => (cs.primary, BarPattern.solid),
     };
     int pctOf(String id) => macros.where((m) => m.macro == id).firstOrNull?.percentEnergy?.round() ?? 0;
+    final allWithin = sorted.isNotEmpty && sorted.every((m) => m.status == RangeStatus.within);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,8 +226,95 @@ class _MacroShareSection extends StatelessWidget {
           semanticsLabel: l10n.todayMacroBarSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate')),
         ),
         const SizedBox(height: AppSpacing.md),
-        MacroTable(shares: sorted, swatch: style, fiber: fiber),
+        if (!allWithin)
+          MacroTable(shares: sorted, swatch: style, fiber: fiber)
+        else ...[
+          if (!expanded) _MacroLegend(shares: sorted, swatch: style),
+          _AllWithinToggle(
+            expanded: expanded,
+            semanticsLabel: l10n.todayMacroAllWithinSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate')),
+            onTap: onToggle,
+          ),
+          // Thu gọn: bảng chỉ còn dòng chất xơ (không có hàng tiêu đề "Khuyến nghị").
+          if (expanded || fiber != null)
+            MacroTable(shares: expanded ? sorted : const [], swatch: style, fiber: fiber, showHeader: expanded),
+        ],
       ],
+    );
+  }
+}
+
+/// Hàng chú thích khi bảng thu gọn: ô màu và "{nhóm} {phần trăm}" của từng nhóm, tự xuống dòng khi chữ lớn. Trình đọc
+/// màn hình đọc phần trăm ở dòng tóm tắt, nên hàng này không đọc.
+class _MacroLegend extends StatelessWidget {
+  const _MacroLegend({required this.shares, required this.swatch});
+
+  final List<MacroShare> shares;
+  final (Color, BarPattern) Function(String macro) swatch;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+    return ExcludeSemantics(
+      child: Wrap(
+        spacing: AppSpacing.lg,
+        runSpacing: AppSpacing.xs,
+        children: [
+          for (final s in shares)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ShareSwatch(color: swatch(s.macro).$1, pattern: swatch(s.macro).$2),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  l10n.todayMacroLegendItem(l10n.macroName(s.macro), s.percentEnergy!.round()),
+                  style: tabularNumberStyle(t.bodyMedium),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Dòng "✓ Cả ba trong khoảng khuyến nghị ⌄/⌃": một nút cao tối thiểu 48 dp, mở hoặc thu bảng đạm, béo, carb.
+class _AllWithinToggle extends StatelessWidget {
+  const _AllWithinToggle({required this.expanded, required this.semanticsLabel, required this.onTap});
+
+  final bool expanded;
+  final String semanticsLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final ww = context.wwColors;
+    // Nút riêng (container): không gộp vào nhãn của cả thẻ Năng lượng.
+    return Semantics(
+      container: true,
+      button: true,
+      expanded: expanded,
+      label: semanticsLabel,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+          child: Row(
+            children: [
+              Icon(Symbols.check_circle, size: 16, color: ww.inRange),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(AppLocalizations.of(context).todayMacroAllWithin, style: t.bodyMedium)),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(expanded ? Symbols.expand_less : Symbols.expand_more, color: cs.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
