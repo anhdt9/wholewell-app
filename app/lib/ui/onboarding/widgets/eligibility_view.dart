@@ -85,7 +85,22 @@ class EligibilityView extends StatelessWidget {
           Gutter(
             key: const ValueKey('caution'),
             top: AppSpacing.xl,
-            child: YesNoField(question: l10n.onbCautionQuestion, value: caution, onChanged: onCautionChanged),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                YesNoField(question: l10n.onbCautionQuestion, value: caution, onChanged: onCautionChanged),
+                // Chọn "Có" không bị loại: nói ngay là vẫn dùng được, ở chế độ thận trọng (rà soát UX 09/12/2026, U8).
+                if (caution ?? false)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: Text(
+                      l10n.onbCautionYesNote,
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),

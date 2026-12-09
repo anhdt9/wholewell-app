@@ -373,7 +373,7 @@
   "@backupDriveNever": {
     "description": "Chưa có bản sao lưu Drive."
   },
-  "backupDriveIntro": "Dữ liệu gửi lên thư mục ẩn (appDataFolder) trên Google Drive ở dạng đã mã hóa.",
+  "backupDriveIntro": "Bản sao được mã hóa rồi lưu trong thư mục riêng của ứng dụng trên Google Drive. Thư mục này không hiện trong Drive của bạn.",
   "@backupDriveIntro": {
     "description": "Màn Sao lưu: giới thiệu Drive."
   },
@@ -789,6 +789,10 @@
   "onbCautionQuestion": "Đang dùng thuốc theo chỉ định của bác sĩ, hoặc có bệnh mạn tính (vd. thận, gan, tim, tiểu đường)?",
   "@onbCautionQuestion": {
     "description": "Điều kiện: câu hỏi."
+  },
+  "onbCautionYesNote": "Bạn vẫn dùng được ứng dụng. App chỉ thêm dòng nhắc chung và không đổi các con số.",
+  "@onbCautionYesNote": {
+    "description": "Điều kiện: dòng phụ dưới câu hỏi thuốc hoặc bệnh mạn tính khi chọn Có (rà soát UX 09/12/2026, U8)."
   },
   "onbWipeAll": "Xóa toàn bộ dữ liệu",
   "@onbWipeAll": {
@@ -2684,24 +2688,21 @@
   "@workoutMinutesSuffix": {
     "description": "Thêm buổi tập: đuôi ô thời lượng."
   },
-  "workoutSummary": "{name}: khoảng {kcal} kcal, MET {met}",
+  "workoutSummary": "{name}: khoảng {kcal} kcal",
   "@workoutSummary": {
-    "description": "Thêm buổi tập: hoạt động đang chọn, calo rồi MET.",
+    "description": "Thêm buổi tập: hoạt động đang chọn và calo (không hiện MET; rà soát UX 09/12/2026, U6).",
     "placeholders": {
       "name": {
         "type": "String"
       },
       "kcal": {
         "type": "int"
-      },
-      "met": {
-        "type": "String"
       }
     }
   },
-  "workoutSummaryMet": "{name}: MET {met}",
+  "workoutSummaryMet": "{name}: gắng sức gấp {met} lần lúc ngồi yên",
   "@workoutSummaryMet": {
-    "description": "Thêm buổi tập: hoạt động đang chọn khi chưa tính được calo.",
+    "description": "Thêm buổi tập: hoạt động đang chọn khi không có calo (chưa nhập thời lượng hoặc tắt hiện số calo); {met} là MET nói bằng lời thường.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2711,21 +2712,18 @@
       }
     }
   },
-  "workoutEnergy": "Khoảng {kcal} kcal, MET {met}",
+  "workoutEnergy": "Khoảng {kcal} kcal",
   "@workoutEnergy": {
-    "description": "Sửa buổi tập: calo rồi MET của hoạt động đang chọn.",
+    "description": "Sửa buổi tập: calo của hoạt động đang chọn (không hiện MET; rà soát UX 09/12/2026, U6).",
     "placeholders": {
       "kcal": {
         "type": "int"
-      },
-      "met": {
-        "type": "String"
       }
     }
   },
-  "workoutMet": "MET {met}",
+  "workoutMet": "Gắng sức gấp {met} lần lúc ngồi yên",
   "@workoutMet": {
-    "description": "Sửa buổi tập: MET khi chưa tính được calo.",
+    "description": "Sửa buổi tập: khi không có calo; {met} là MET nói bằng lời thường.",
     "placeholders": {
       "met": {
         "type": "String"

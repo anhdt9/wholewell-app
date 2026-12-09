@@ -222,7 +222,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                       child: Text(
                         kcal == null
                             ? l10n.workoutSummaryMet(activityLabel(selected.nameVi), fmt(selected.met))
-                            : l10n.workoutSummary(activityLabel(selected.nameVi), kcal, fmt(selected.met)),
+                            : l10n.workoutSummary(activityLabel(selected.nameVi), kcal),
                         style: tabularNumberStyle(theme.textTheme.bodyMedium),
                       ),
                     ),
@@ -302,7 +302,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
           Gutter(
             top: AppSpacing.sm,
             child: Text(
-              kcal == null ? l10n.workoutMet(fmt(selected.met)) : l10n.workoutEnergy(kcal, fmt(selected.met)),
+              kcal == null ? l10n.workoutMet(fmt(selected.met)) : l10n.workoutEnergy(kcal),
               style: tabularNumberStyle(theme.textTheme.titleMedium),
             ),
           ),
