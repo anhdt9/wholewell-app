@@ -443,6 +443,9 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
           ),
           GoRoute(
             path: 'product/:id',
+            // Mã không phải số (đường dẫn sai): về màn gốc thay vì ném lỗi khi dựng (rà soát sâu 09/12/2026, P2-9). Màn
+            // con `boxes` cũng qua bước này.
+            redirect: (_, state) => int.tryParse(state.pathParameters['id'] ?? '') == null ? AppRoutes.home : null,
             builder: (_, state) {
               final id = int.parse(state.pathParameters['id']!);
               // Gắn khóa theo mã: đổi sản phẩm mà màn vẫn ở chỗ cũ trong cây thì tạo ViewModel mới.

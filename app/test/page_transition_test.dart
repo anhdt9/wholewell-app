@@ -148,6 +148,19 @@ void main() {
         .toList();
     expect(offenders, isEmpty);
   });
+
+  testWidgets('đường dẫn sản phẩm có mã không phải số: về màn chính, không ném lỗi (rà soát sâu 09/12/2026, P2-9)', (
+    tester,
+  ) async {
+    await _pumpHome(tester);
+    for (final path in ['/product/abc', '/product/abc/boxes']) {
+      unawaited(GoRouter.of(tester.element(find.byType(HomeScreen))).push<void>(path));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ProductBoxesScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    }
+  });
 }
 
 class _Root extends StatelessWidget {
