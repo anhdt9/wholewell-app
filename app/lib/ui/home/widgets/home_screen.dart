@@ -211,6 +211,24 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
         ],
       ),
+      // Nút tròn ở góc phải, Scaffold đặt ngay trên thanh tab; tab Tôi không có nút (thiết kế floating-nav).
+      floatingActionButton: switch (_tab) {
+        0 => ListenableBuilder(
+          listenable: today,
+          builder: (context, _) {
+            final d = today.day;
+            return FloatingTabAction(
+              heroTag: 'log_sheet',
+              // Ngày khác hôm nay: icon bút, lời nhắc "Sửa" (ui-fixes-batch-2, mục 3).
+              icon: today.viewingToday ? Symbols.add : Symbols.edit,
+              tooltip: today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction,
+              onPressed: () => showLogSheet(context, day: d),
+            );
+          },
+        ),
+        1 => SupplementsAddProductFab(viewModel: widget.supplementsViewModel),
+        _ => null,
+      },
       bottomNavigationBar: FloatingTabBar(
         selectedIndex: _tab,
         onSelected: _onDestination,
@@ -219,24 +237,6 @@ class _HomeScreenState extends State<HomeScreen> {
           FloatingTabItem(icon: Symbols.pill, label: l10n.homeTabSupplements),
           FloatingTabItem(icon: Symbols.person, label: l10n.homeTabMe),
         ],
-        action: switch (_tab) {
-          0 => ListenableBuilder(
-            key: const ValueKey('action'),
-            listenable: today,
-            builder: (context, _) {
-              final d = today.day;
-              return FloatingTabAction(
-                heroTag: 'log_sheet',
-                // Ngày khác hôm nay: icon bút, lời nhắc "Sửa" (ui-fixes-batch-2, mục 3).
-                icon: today.viewingToday ? Symbols.add : Symbols.edit,
-                tooltip: today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction,
-                onPressed: () => showLogSheet(context, day: d),
-              );
-            },
-          ),
-          1 => SupplementsAddProductFab(key: const ValueKey('action'), viewModel: widget.supplementsViewModel),
-          _ => null,
-        },
       ),
     );
   }

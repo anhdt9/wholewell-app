@@ -88,8 +88,8 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
 
     // Không lồng Scaffold trong thân của màn chính: nút Thêm sản phẩm là [SupplementsAddProductFab] (rà soát P2-3).
     return ListView(
-      // Đáy chừa thanh tab nổi của màn chính (MediaQuery, thiết kế floating-nav).
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
+      // Đáy chừa nút tròn và thanh tab nổi của màn chính (thanh tính trong MediaQuery, thiết kế floating-nav).
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance).withSystemBottom(context),
       children: [
         Gutter(child: _TodayPlanCard(vm)),
         if (vm.unmarkedCount > 0)

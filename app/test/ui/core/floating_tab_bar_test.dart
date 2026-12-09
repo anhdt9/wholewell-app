@@ -43,6 +43,7 @@ Future<void> _pumpBar(
         child: Scaffold(
           extendBody: true,
           body: const SizedBox.expand(),
+          floatingActionButton: FloatingTabAction(icon: Icons.add, tooltip: 'Ghi', onPressed: () {}),
           bottomNavigationBar: FloatingTabBar(
             selectedIndex: selected,
             onSelected: onSelected ?? (_) {},
@@ -51,7 +52,6 @@ Future<void> _pumpBar(
               FloatingTabItem(icon: Icons.medication, label: 'Bổ sung'),
               FloatingTabItem(icon: Icons.person, label: 'Tôi'),
             ],
-            action: FloatingTabAction(icon: Icons.add, tooltip: 'Ghi', onPressed: () {}),
           ),
         ),
       ),
@@ -64,29 +64,37 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final scale in [1.0, 1.3, 2.0]) {
-    testWidgets('360 dp, chữ ${(scale * 100).round()}%: đủ ba mục, không tràn, mục cao ≥ 48 dp', (tester) async {
+    testWidgets('360 dp, chữ ${(scale * 100).round()}%: ba mục chia đều, không tràn, mục cao ≥ 48 dp', (tester) async {
       await _pumpBar(tester, textScale: scale);
       expect(tester.takeException(), isNull);
-      final bar = tester.getRect(find.byType(FloatingTabBar));
+      final pill = tester.getRect(
+        find.descendant(of: find.byType(FloatingTabBar), matching: find.byType(Material)).first,
+      );
+      expect(pill.left, 16);
+      expect(pill.right, 360 - 16);
+      final widths = <double>{};
       for (final label in _labels) {
         expect(_item(label), findsOneWidget);
         final item = tester.getRect(find.ancestor(of: _item(label), matching: find.byType(InkWell)).first);
         expect(item.height, greaterThanOrEqualTo(48), reason: label);
-        expect(item.right, lessThanOrEqualTo(bar.right - FloatingTabBar.height), reason: '$label không đè nút tròn');
+        widths.add(item.width.roundToDouble());
       }
-      // Nút tròn sát mép phải 16 dp, cao 64 dp.
+      expect(widths, hasLength(1), reason: 'các mục rộng bằng nhau');
+      // Nút tròn 56 dp ở góc phải, nằm trên thanh.
       final action = tester.getRect(find.byType(FloatingActionButton));
-      expect(action.size, const Size(64, 64));
+      expect(action.size, const Size(56, 56));
       expect(action.right, 360 - 16);
+      expect(action.bottom, lessThanOrEqualTo(pill.top));
     });
   }
 
-  testWidgets('chữ 100%: mục đang chọn có biểu tượng; chữ 200%: bỏ biểu tượng cho vừa', (tester) async {
-    await _pumpBar(tester, textScale: 1);
-    expect(find.byIcon(Icons.today), findsOneWidget);
-    expect(find.byIcon(Icons.medication), findsNothing, reason: 'mục chưa chọn chỉ có chữ');
-    await _pumpBar(tester, textScale: 2);
-    expect(find.byIcon(Icons.today), findsNothing);
+  testWidgets('mọi mục có biểu tượng trên chữ, cả ở chữ 200%', (tester) async {
+    for (final scale in [1.0, 2.0]) {
+      await _pumpBar(tester, textScale: scale);
+      for (final (icon, label) in [(Icons.today, 'Hôm nay'), (Icons.medication, 'Bổ sung'), (Icons.person, 'Tôi')]) {
+        expect(tester.getRect(find.byIcon(icon)).bottom, lessThanOrEqualTo(tester.getRect(_item(label)).top));
+      }
+    }
   });
 
   testWidgets('chạm mục gọi onSelected; nhấn giữ nút tròn hiện lời nhắc', (tester) async {
@@ -112,9 +120,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(tester.widget<FloatingTabBar>(find.byType(FloatingTabBar)).selectedIndex, 2);
-    // Thanh không xê dịch khi nút ẩn: vẫn cách mép trái 16.
-    final pill = find.descendant(of: find.byType(FloatingTabBar), matching: find.byType(Material)).first;
-    expect(tester.getRect(pill).left, 16);
     // Đáy danh sách Tôi chừa cả thanh (64) và khoảng cách tới vùng cử chỉ (12).
     final list = tester.widget<ListView>(
       find.descendant(of: find.byType(MeScreen), matching: find.byType(ListView)).first,
