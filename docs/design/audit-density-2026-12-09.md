@@ -1,6 +1,6 @@
 # Rà mật độ thông tin toàn app (09/12/2026)
 
-Trạng thái: Báo cáo của agent, **đề xuất chờ chủ dự án duyệt**. Báo cáo không đổi mã nguồn.
+Trạng thái: Đã duyệt. Chủ dự án duyệt cả D1–D7 và chọn phương án **A** cho D2 (09/12/2026).
 
 Yêu cầu của chủ dự án (09/12/2026):
 - Rà toàn app xem khoảng cách giữa các mục có rút gọn được mà vẫn đúng M3 không.
@@ -35,7 +35,7 @@ Yêu cầu của chủ dự án (09/12/2026):
 - **Tab Tôi** (dòng 72 dp, tiêu đề nhóm) và các màn phụ: đúng M3; bớt nữa thì phải đổi cỡ dòng chuẩn, nên không đề xuất.
 - **Nguồn số liệu:** test đo được khoảng trống 96–156 dp giữa các nguồn. Lý do là chữ ở đó dùng kiểu chọn được, test không đếm kiểu chữ này. Đây không phải khoảng trống thật, chưa kiểm bằng mắt.
 
-## Đề xuất (chờ duyệt)
+## Đề xuất (đã duyệt 09/12/2026)
 
 Mức tiết kiệm ước tính theo dp ở 360 dp, chữ 100%. Khung nhìn của Hôm nay trên máy 720×1280 khoảng 432 dp.
 
