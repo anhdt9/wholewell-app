@@ -5,7 +5,6 @@ import 'dart:io';
 
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
-import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -16,6 +15,7 @@ import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/data/services/drive_service.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
+import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/core/expired_box_dialog.dart';
 import 'package:wholewell/ui/core/listenable_memo.dart';
 import 'package:wholewell/ui/food/view_models/edit_food_view_model.dart';
@@ -189,6 +189,56 @@ void main() {
     await tester.tap(find.text('Trừ'));
     await tester.pumpAndSettle();
     expect(picked, [ExpiredBoxChoice.deduct]);
+  });
+
+  // Bản cập nhật sau PR #183: hộp ngắt Google Drive (có ô tích) và hộp cảnh báo đơn vị của Nhập theo nhãn dùng hộp
+  // xác nhận chung thay vì tự dựng `AlertDialog`.
+  testWidgets('9.1: hộp xác nhận chung nhận thân là widget: ô tích giữ trạng thái tới khi xác nhận, trả lựa chọn', (
+    tester,
+  ) async {
+    final results = <(bool, bool)>[];
+    await pumpScreen(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              var ticked = false;
+              final ok = await showConfirmDialog(
+                context,
+                title: 'Tiêu đề',
+                content: StatefulBuilder(
+                  builder: (ctx, setDialogState) => CheckboxListTile(
+                    value: ticked,
+                    onChanged: (v) => setDialogState(() => ticked = v ?? false),
+                    title: const Text('Ô tích'),
+                  ),
+                ),
+                cancelLabel: 'Kiểm tra lại',
+                confirmLabel: 'Vẫn lưu',
+              );
+              results.add((ok, ticked));
+            },
+            child: const Text('mở'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('mở'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<AlertDialog>(find.byType(AlertDialog)).scrollable, isTrue);
+    await tester.tap(find.text('Ô tích'));
+    await tester.pump();
+    expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
+    await tester.tap(find.text('Vẫn lưu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+
+    await tester.tap(find.text('mở'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kiểm tra lại'));
+    await tester.pumpAndSettle();
+    expect(results, [(true, true), (false, false)]);
   });
 
   group('9.1: lưu lịch kèm đổi thời gian biểu là một giao dịch', () {

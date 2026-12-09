@@ -77,20 +77,25 @@ abstract final class AppFeedback {
 }
 
 /// Hộp thoại xác nhận cơ bản của Material 3: hai nút chữ, xác nhận ở cuối; việc phá hủy dùng màu lỗi.
+///
+/// Thân là một câu ([message]) hoặc, khi cần nhiều dòng hay ô tích, một widget ([content]); chỉ truyền một trong hai.
+/// Ô tích giữ trạng thái bằng `StatefulBuilder` và bên gọi đọc giá trị sau khi hộp thoại trả `true`.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   String? title,
   String? message,
+  Widget? content,
   String? cancelLabel,
   required String confirmLabel,
   bool destructive = false,
 }) async {
+  assert(message == null || content == null, 'message and content are mutually exclusive');
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       scrollable: true,
       title: title == null ? null : Text(title),
-      content: message == null ? null : Text(message),
+      content: content ?? (message == null ? null : Text(message)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
