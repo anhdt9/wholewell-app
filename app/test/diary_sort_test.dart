@@ -80,26 +80,29 @@ void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
   group('B. chữ khẩu phần', () {
-    test('tên khẩu phần bắt đầu bằng số thì có dấu ×', () {
-      expect(portionLabel('1', '1 (cup)'), '1 × 1 (cup)');
-      expect(portionLabel('2', '2 tablespoon'), '2 × 2 tablespoon');
+    test('tên khẩu phần bắt đầu bằng số thì có dấu ×; một phần thì chỉ ghi tên', () {
+      expect(portionLabel('1', '1 cỡ lớn (50 g)'), '1 cỡ lớn (50 g)');
+      expect(portionLabel('1', ' 5 tomatoes'), '5 tomatoes');
+      expect(portionLabel('2', '1 cốc (240 g)'), '2 × 1 cốc (240 g)');
+      expect(portionLabel('0,5', '2 tablespoon'), '0,5 × 2 tablespoon');
       expect(portionLabel('1', 'Tô'), '1 Tô');
       expect(portionLabel('150', 'Gram'), '150 Gram');
-      expect(portionLabel('1', ' 5 tomatoes'), '1 ×  5 tomatoes');
     });
 
-    testWidgets('Nhật ký: theo bữa ghi "1 × 1 (cup)"; theo giờ thêm bữa (rà soát UX 04/12, mục 24)', (tester) async {
+    testWidgets('Nhật ký: theo bữa ghi "1 (cup)", không "1 × 1 (cup)"; theo giờ thêm bữa (rà soát UX 04/12, mục 24)', (
+      tester,
+    ) async {
       final state = await _state(pack);
       addTearDown(state.dispose);
       await _seed(state);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
       await _openDiary(tester);
-      expect(find.text('1 × 1 (cup)'), findsOneWidget);
+      expect(find.text('1 (cup)'), findsOneWidget);
       expect(find.text('1 Tô'), findsOneWidget);
       expect(find.textContaining('· bữa'), findsNothing, reason: 'đã có tiêu đề bữa');
       await _toggleSort(tester);
-      expect(find.text('1 × 1 (cup) · bữa sáng'), findsOneWidget);
+      expect(find.text('1 (cup) · bữa sáng'), findsOneWidget);
       expect(find.text('1 Tô · bữa trưa'), findsOneWidget);
       expect(find.text('Nước uống'), findsOneWidget);
       expect(tester.takeException(), isNull);

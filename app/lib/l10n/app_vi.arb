@@ -886,14 +886,11 @@
   "@mealSnack": {
     "description": "Tên bữa."
   },
-  "diaryFoodSubtitle": "{qty} {unit} · bữa {meal}",
+  "diaryFoodSubtitle": "{portion} · bữa {meal}",
   "@diaryFoodSubtitle": {
     "description": "Nhật ký: lượng và bữa của món.",
     "placeholders": {
-      "qty": {
-        "type": "String"
-      },
-      "unit": {
+      "portion": {
         "type": "String"
       },
       "meal": {
@@ -1098,17 +1095,14 @@
   "@addFoodUnsave": {
     "description": "Ghi món: menu món đã lưu."
   },
-  "addFoodRecentTitle": "{name} · {qty} {unit}",
+  "addFoodRecentTitle": "{name} · {portion}",
   "@addFoodRecentTitle": {
     "description": "Ghi món: món gần đây.",
     "placeholders": {
       "name": {
         "type": "String"
       },
-      "qty": {
-        "type": "String"
-      },
-      "unit": {
+      "portion": {
         "type": "String"
       }
     }
@@ -3318,17 +3312,14 @@
       }
     }
   },
-  "nutrientFoodTitle": "{name} · {qty} {unit}",
+  "nutrientFoodTitle": "{name} · {portion}",
   "@nutrientFoodTitle": {
     "description": "Chi tiết chất: tên món và khẩu phần.",
     "placeholders": {
       "name": {
         "type": "String"
       },
-      "qty": {
-        "type": "String"
-      },
-      "unit": {
+      "portion": {
         "type": "String"
       }
     }

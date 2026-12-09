@@ -43,9 +43,9 @@ extension SharedLabels on AppLocalizations {
   /// Dòng phụ của một món đã ghi: lượng, kèm bữa khi [withMeal] ("1 bát · bữa trưa"); dưới tiêu đề bữa chỉ ghi lượng
   /// (rà soát UX 04/12/2026, mục 24).
   String foodEntrySubtitle(FoodEntry f, {required bool withMeal}) {
-    final qty = fmt(f.portionQty);
-    if (!withMeal) return portionLabel(qty, f.portionUnit);
-    return diaryFoodSubtitle(portionQtyText(qty, f.portionUnit), f.portionUnit, mealOfEntryInSentence(f.meal));
+    final portion = portionLabel(fmt(f.portionQty), f.portionUnit);
+    if (!withMeal) return portion;
+    return diaryFoodSubtitle(portion, mealOfEntryInSentence(f.meal));
   }
 
   /// Tên đa lượng (`protein`, `fat`, `carbohydrate`); mã khác giữ nguyên.

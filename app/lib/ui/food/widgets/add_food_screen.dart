@@ -398,7 +398,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         spacing: AppSpacing.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(l10n.addFoodRecentTitle(r.name, portionQtyText(fmt(r.portionQty), r.portionUnit), r.portionUnit)),
+          Text(l10n.addFoodRecentTitle(r.name, portionLabel(fmt(r.portionQty), r.portionUnit))),
           if (isRecipe) const EstimateChip(),
           if (isCustom) EstimateChip(label: l10n.addFoodSelfEntered),
         ],
