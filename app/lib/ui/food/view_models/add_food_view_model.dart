@@ -1,5 +1,5 @@
 /// ViewModel của màn Ghi món (PR 6.5a): bữa, món gần đây, món đã lưu, tìm trong thư viện, ghi lại món gần đây, mục
-/// "Vừa ghi" (đặc tả food-multi-log).
+/// "Vừa ghi" (đặc tả food-multi-log), ghi lại cả bữa đã ăn (đặc tả food-repeat-meal).
 ///
 /// Bữa mặc định theo giờ trong ngày người dùng đặt (cache cài đặt); ngày ghi là ngày đang xem.
 library;
@@ -22,7 +22,8 @@ import 'edit_food_view_model.dart';
 import 'food_portion_view_model.dart';
 import 'label_food_view_model.dart';
 
-export '../../../data/repositories/food_repository.dart' show FoodDetail, FoodLogFeedback, FoodSummary, TextSummary;
+export '../../../data/repositories/food_repository.dart'
+    show FoodDetail, FoodLogFeedback, FoodSummary, PreviousMeal, TextSummary;
 
 class AddFoodViewModel extends ChangeNotifier {
   AddFoodViewModel({
@@ -47,6 +48,7 @@ class AddFoodViewModel extends ChangeNotifier {
         at: defaultAtFor(_viewedDay.day, _meal, settings: dayTimes),
       ),
     );
+    logMealAgain = Command1(_logMealAgain);
     archiveCustom = Command1(_archiveCustom);
     libraryFood = Command1(_food.libraryFood);
     _onSettings();
@@ -63,6 +65,9 @@ class AddFoodViewModel extends ChangeNotifier {
 
   /// Ghi lại món gần đây vào bữa đang chọn.
   late final Command1<FoodLogFeedback, FoodEntry> logRecent;
+
+  /// Ghi lại cả bữa nguồn vào bữa đang chọn (đặc tả food-repeat-meal).
+  late final Command1<FoodLogFeedback, PreviousMeal> logMealAgain;
 
   /// Bỏ lưu món tự tạo (đối số: mã món); xong thì tải lại danh sách.
   late final Command1<void, int> archiveCustom;
@@ -87,6 +92,7 @@ class AddFoodViewModel extends ChangeNotifier {
   /// Bữa mặc định theo giờ đặt trong cài đặt, tới khi người dùng tự chọn bữa.
   void _onSettings() {
     if (!_mealChosen && _settings.loaded) _meal = defaultMealFor(clock.now(), dayTimes);
+    _requestPreviousMeal();
     notifyListeners();
   }
 
@@ -118,6 +124,7 @@ class AddFoodViewModel extends ChangeNotifier {
   void setMeal(Meal m) {
     _mealChosen = true;
     _meal = m;
+    _requestPreviousMeal();
     notifyListeners();
   }
 
@@ -156,10 +163,13 @@ class AddFoodViewModel extends ChangeNotifier {
 
   final JournalDayRepository _journalDay;
 
-  /// Hoàn tác và sửa món [foodId] vừa ghi từ bảng phản hồi. Thông báo nhỏ còn hiện sau khi màn đóng (chuyển sang màn
-  /// trước, ViewModel đã hủy), nên đối tượng này chỉ giữ repository, không giữ ViewModel (rà soát chất lượng
-  /// 02/12/2026, P1-1).
-  FoodLogFollowUp followUpFor(int foodId) => FoodLogFollowUp._(_food, _settingsRepo, _journalDay, foodId);
+  /// Hoàn tác và sửa lần ghi [fb] từ phản hồi. Thông báo nhỏ còn hiện sau khi màn đóng (chuyển sang màn trước,
+  /// ViewModel đã hủy), nên đối tượng này chỉ giữ repository, không giữ ViewModel (rà soát chất lượng 02/12/2026, P1-1).
+  /// Ghi lại cả bữa thì Hoàn tác gỡ cả bữa (đặc tả food-repeat-meal). Null khi lần ghi không lưu món nào.
+  FoodLogFollowUp? followUpOf(FoodLogFeedback fb) {
+    final ids = fb.savedFoodIds.isNotEmpty ? fb.savedFoodIds : [?fb.savedFoodId];
+    return ids.isEmpty ? null : FoodLogFollowUp._(_food, _settingsRepo, _journalDay, ids);
+  }
 
   /// ViewModel màn Sửa món cho một món đã ghi (dòng "Vừa ghi"); bên gọi hủy khi màn đóng.
   EditFoodViewModel createEditFood(FoodEntry entry) =>
@@ -210,11 +220,12 @@ class AddFoodViewModel extends ChangeNotifier {
   /// Ghi xong: thêm các món vừa ghi lên đầu mục "Vừa ghi" rồi chờ cache có các món đó, để danh sách không dịch chỗ sau
   /// khi các dòng đã bật lại. Ghi hỏng thì không làm gì.
   Future<void> addLogged(FoodLogFeedback fb) async {
-    final id = fb.savedFoodId;
-    if (fb.failed || id == null) return;
+    // Ghi lại cả bữa: các món lên đầu theo thứ tự của bữa nguồn (đặc tả food-repeat-meal).
+    final ids = fb.savedFoodIds.isNotEmpty ? fb.savedFoodIds : [?fb.savedFoodId];
+    if (fb.failed || ids.isEmpty) return;
     _sessionIds
-      ..remove(id)
-      ..insert(0, id);
+      ..removeWhere(ids.contains)
+      ..insertAll(0, ids);
     _sessionGen++;
     await _refreshDay();
     if (!_disposed) notifyListeners();
@@ -234,6 +245,61 @@ class AddFoodViewModel extends ChangeNotifier {
     if (r is Err) _failedDeletes++;
     _sessionGen++;
     notifyListeners();
+    return r;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Ghi lại cả bữa (đặc tả food-repeat-meal)
+
+  /// Bữa nguồn đã đọc, theo bữa: đổi chip qua lại không đọc lại (bữa nguồn ở trước ngày đang xem, ghi trên màn này
+  /// không đổi nó).
+  final Map<Meal, PreviousMeal> _previousMeals = {};
+  final Set<Meal> _previousRequested = {};
+
+  /// Mã các món của lần ghi lại bữa, theo bữa đích: dòng "Ghi lại bữa …" ẩn khi còn món nào trong nhật ký; Hoàn tác (xóa
+  /// cả bữa) thì dòng hiện lại.
+  final Map<Meal, List<int>> _repeatedIds = {};
+
+  void _requestPreviousMeal() {
+    final meal = _meal;
+    if (!_previousRequested.add(meal)) return;
+    unawaited(
+      _food.previousMeal(_viewedDay.day, meal).then((r) {
+        // Đọc lỗi thì không có dòng (thiết kế food-repeat-meal, bảng trạng thái).
+        if (_disposed || r is! Ok<PreviousMeal?>) return;
+        final value = r.value;
+        if (value == null || value.foods.isEmpty) return;
+        _previousMeals[meal] = value;
+        if (meal == _meal) notifyListeners();
+      }),
+    );
+  }
+
+  /// Bữa nguồn của bữa đang chọn: ngày gần nhất có bữa đó trong 7 ngày trước ngày đang xem; null khi không có, đang đọc,
+  /// hoặc vừa ghi lại bữa này trong lần mở màn.
+  PreviousMeal? get previousMeal {
+    final source = _previousMeals[_meal];
+    if (source == null) return null;
+    final ids = _repeatedIds[_meal];
+    if (ids != null) {
+      final inDay = {for (final f in _dayData.value.foods) f.id};
+      if (ids.any(inDay.contains)) return null;
+    }
+    return source;
+  }
+
+  /// [day] là hôm qua theo ngày thật, không theo ngày đang xem (thiết kế food-repeat-meal).
+  bool isYesterday(DateTime day) {
+    final now = clock.now();
+    return dayKey(day) == dayKey(DateTime(now.year, now.month, now.day - 1));
+  }
+
+  Future<Result<FoodLogFeedback>> _logMealAgain(PreviousMeal source) async {
+    final meal = _meal;
+    final r = await _food.logMealAgain(source.foods, meal: meal, at: defaultAt());
+    if (r case Ok(:final value) when !value.failed && value.savedFoodIds.isNotEmpty) {
+      _repeatedIds[meal] = value.savedFoodIds;
+    }
     return r;
   }
 
@@ -325,31 +391,46 @@ class AddFoodViewModel extends ChangeNotifier {
     _dayData.cancel();
     _food.removeListener(notifyListeners);
     logRecent.dispose();
+    logMealAgain.dispose();
     archiveCustom.dispose();
     libraryFood.dispose();
     super.dispose();
   }
 }
 
-/// Hoàn tác, sửa món vừa ghi sau khi màn thêm món đã đóng (xem [AddFoodViewModel.followUpFor]).
+/// Hoàn tác, sửa lần ghi sau khi màn Ghi món đã đóng (xem [AddFoodViewModel.followUpOf]).
 class FoodLogFollowUp {
-  FoodLogFollowUp._(this._food, this._settings, this._journalDay, this.foodId);
+  FoodLogFollowUp._(this._food, this._settings, this._journalDay, this.foodIds);
 
   final FoodRepository _food;
   final SettingsRepository _settings;
   final JournalDayRepository _journalDay;
-  final int foodId;
 
-  /// Xóa món vừa ghi (Hoàn tác).
+  /// Các món của lần ghi: một món, hoặc cả bữa vừa ghi lại theo thứ tự bữa nguồn.
+  final List<int> foodIds;
+
+  /// Sửa được khi lần ghi chỉ có một món.
+  bool get canEdit => foodIds.length == 1;
+
+  /// Xóa các món vừa ghi (Hoàn tác); cả bữa thì xóa trong một giao dịch.
   Future<void> undo() async {
-    await _food.deleteFood(foodId);
+    if (foodIds case [final id]) {
+      await _food.deleteFood(id);
+    } else {
+      await _food.deleteFoods(foodIds);
+    }
   }
 
-  /// Món vừa ghi; null khi không đọc được hoặc đã xóa.
-  Future<FoodEntry?> load() async => switch (await _food.foodById(foodId)) {
-    Ok<FoodEntry?>(:final value) => value,
-    _ => null,
-  };
+  /// Món vừa ghi khi lần ghi chỉ có một món; null khi ghi cả bữa, không đọc được hoặc đã xóa.
+  Future<FoodEntry?> load() async {
+    if (foodIds case [final id]) {
+      return switch (await _food.foodById(id)) {
+        Ok<FoodEntry?>(:final value) => value,
+        _ => null,
+      };
+    }
+    return null;
+  }
 
   /// ViewModel màn sửa món; bên gọi hủy khi màn đóng.
   EditFoodViewModel createEditFood(FoodEntry entry) =>

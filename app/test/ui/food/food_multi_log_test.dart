@@ -72,6 +72,9 @@ Future<void> _tapRecent(WidgetTester tester, [String title = 'Cơm trắng · 1 
   await tester.pumpAndSettle();
 }
 
+/// Tên món trong một dòng "Vừa ghi" (dòng vuốt xóa được); dòng "Ghi lại bữa …" cũng có tên món ở dòng phụ.
+Finder _loggedRow(String name) => find.descendant(of: find.byType(Dismissible), matching: find.text(name));
+
 /// Đóng thông báo nhỏ đang hiện (để thông báo sau dễ tìm).
 Future<void> _hideSnack(WidgetTester tester) async {
   ScaffoldMessenger.of(tester.element(find.byType(AddFoodScreen))).hideCurrentSnackBar();
@@ -135,7 +138,7 @@ void main() {
       expect(foods.every((f) => f.meal == Meal.lunch), isTrue);
       expect(foods.every((f) => f.day == dayKey(state.day)), isTrue);
       final y = [
-        for (final n in ['Bánh quy', 'Phở bò', 'Cơm trắng']) tester.getTopLeft(find.text(n)).dy,
+        for (final n in ['Bánh quy', 'Phở bò', 'Cơm trắng']) tester.getTopLeft(_loggedRow(n)).dy,
       ];
       expect(y, orderedEquals([...y]..sort()), reason: 'món mới nhất ở trên');
     },
@@ -233,7 +236,7 @@ void main() {
     await _tapRecent(tester);
     await _hideSnack(tester);
 
-    await tester.tap(find.text('Cơm trắng'));
+    await tester.tap(_loggedRow('Cơm trắng'));
     await tester.pumpAndSettle();
     expect(find.byType(EditFoodScreen), findsOneWidget);
     await tester.ensureVisible(find.text('Xóa khỏi nhật ký'));

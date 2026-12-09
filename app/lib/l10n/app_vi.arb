@@ -28,6 +28,11 @@
     "description": "Phản hồi sau khi ghi cả khung giờ (Đã uống cả N, Ghi đã chọn N).",
     "placeholders": {"count": {"type": "int"}}
   },
+  "feedbackMealRepeated": "Đã ghi {count} món vào bữa {meal}",
+  "@feedbackMealRepeated": {
+    "description": "Phản hồi sau khi ghi lại cả một bữa đã ăn; meal là tên bữa viết thường (sáng, trưa, tối, phụ) (đặc tả food-repeat-meal).",
+    "placeholders": {"count": {"type": "int"}, "meal": {"type": "String"}}
+  },
   "feedbackOutOfStock": "{summary} · Kho đã hết",
   "@feedbackOutOfStock": {
     "description": "Phản hồi sau khi ghi lần uống mà kho đã hết: câu tóm tắt rồi nhắc kho hết.",
@@ -1045,6 +1050,21 @@
         "type": "int"
       }
     }
+  },
+  "addFoodRepeatYesterday": "Ghi lại bữa {meal} hôm qua",
+  "@addFoodRepeatYesterday": {
+    "description": "Ghi món: dòng ghi lại cả bữa cùng loại của hôm qua (theo ngày thật); meal là tên bữa viết thường (đặc tả food-repeat-meal).",
+    "placeholders": {"meal": {"type": "String"}}
+  },
+  "addFoodRepeatDay": "Ghi lại bữa {meal} {day}/{month}",
+  "@addFoodRepeatDay": {
+    "description": "Ghi món: dòng ghi lại cả bữa cùng loại của một ngày trước (không phải hôm qua) (đặc tả food-repeat-meal).",
+    "placeholders": {"meal": {"type": "String"}, "day": {"type": "int"}, "month": {"type": "int"}}
+  },
+  "addFoodRepeatSemantics": "{title}, {count} món: {names}",
+  "@addFoodRepeatSemantics": {
+    "description": "Ghi món: nhãn trợ năng của dòng ghi lại bữa: tiêu đề dòng, số món, tên các món.",
+    "placeholders": {"title": {"type": "String"}, "count": {"type": "int"}, "names": {"type": "String"}}
   },
   "addFoodSelfEntered": "tự nhập",
   "@addFoodSelfEntered": {

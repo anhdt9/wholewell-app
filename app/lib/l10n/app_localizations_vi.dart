@@ -36,6 +36,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String feedbackMealRepeated(int count, String meal) {
+    return 'Đã ghi $count món vào bữa $meal';
+  }
+
+  @override
   String feedbackOutOfStock(String summary) {
     return '$summary · Kho đã hết';
   }
@@ -756,6 +761,21 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String addFoodSessionHeader(int count) {
     return 'Vừa ghi ($count)';
+  }
+
+  @override
+  String addFoodRepeatYesterday(String meal) {
+    return 'Ghi lại bữa $meal hôm qua';
+  }
+
+  @override
+  String addFoodRepeatDay(String meal, int day, int month) {
+    return 'Ghi lại bữa $meal $day/$month';
+  }
+
+  @override
+  String addFoodRepeatSemantics(String title, int count, String names) {
+    return '$title, $count món: $names';
   }
 
   @override
