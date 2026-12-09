@@ -477,8 +477,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   }
 
   Widget _buildSummaryTile(AppLocalizations l10n, FoodSummary s) {
-    final portionText = s.defaultPortionLabel != null && s.defaultPortionGrams != null
-        ? l10n.addFoodPortion(s.defaultPortionLabel!, fmt(s.defaultPortionGrams!))
+    final label = s.defaultPortionLabel;
+    final portionText = label != null && s.defaultPortionGrams != null
+        ? (portionLabelHasGrams(label) ? label : l10n.addFoodPortion(label, fmt(s.defaultPortionGrams!)))
         : l10n.addFoodPer100g;
     final displayKcal = s.defaultPortionGrams != null
         ? s.energyKcalPer100g * (s.defaultPortionGrams! / 100.0)

@@ -2,6 +2,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:food_library/food_library.dart' show FoodKind, FoodSummary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -277,6 +278,44 @@ void main() {
       expect(find.byType(AddFoodScreen), findsOneWidget);
       expect(find.byType(SearchBar).hitTestable(), findsOneWidget, reason: 'màn tìm đã đóng');
       expect(find.text('Đã ghi.'), findsOneWidget);
+    });
+
+    testWidgets('tên khẩu phần đã có số gam thì kết quả tìm không ghi số gam lần nữa (U4)', (tester) async {
+      final food = FakeFoodRepository()
+        ..libraryHits = const [
+          FoodSummary(
+            id: 'usda:1',
+            kind: FoodKind.usdaSr,
+            nameVi: 'Trứng gà luộc chín',
+            nameEn: 'Egg, whole, cooked, hard-boiled',
+            isEstimate: false,
+            addedSugarKnown: true,
+            defaultPortionId: 'usda:1:p0',
+            defaultPortionLabel: '1 cỡ lớn (50 g)',
+            defaultPortionGrams: 50,
+            energyKcalPer100g: 155,
+          ),
+          FoodSummary(
+            id: 'vn:1',
+            kind: FoodKind.recipe,
+            nameVi: 'Trứng rán',
+            isEstimate: true,
+            addedSugarKnown: true,
+            defaultPortionId: 'vn:1:p0',
+            defaultPortionLabel: 'Phần (2 quả)',
+            defaultPortionGrams: 110,
+            energyKcalPer100g: 190,
+          ),
+        ];
+      await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
+      await tester.tap(find.byType(SearchBar));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'trung');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('1 cỡ lớn (50 g)'), findsOneWidget);
+      expect(find.textContaining('(50 g) (50 g)'), findsNothing);
+      expect(find.textContaining('Phần (2 quả) (110 g)'), findsOneWidget);
     });
   });
 }
