@@ -28,8 +28,8 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.12.08-1"
-BUILT_AT = "2026-12-08"
+LIBRARY_VERSION = "2026.12.09-1"
+BUILT_AT = "2026-12-09"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
 
@@ -286,6 +286,58 @@ def extract_nutrients(food_obj: dict, added_sugar_g: float | None) -> tuple[list
     return rows, niacin_unsep, folate_unsep
 
 
+# Tên đơn vị khẩu phần USDA (tiếng Anh) đổi sang tiếng Việt: chỉ những từ chắc nghĩa (thiết kế audit-ux-2026-12-09, U4).
+# Khóa là chữ thường, đúng cả cụm đầu tên; khớp bảng thì ghi "{số} {tên} ({gam} g)", không khớp thì "1 phần ({gam} g)".
+PORTION_UNITS_VI = {
+    "cup": "cốc",
+    "tablespoon": "thìa canh",
+    "tbsp": "thìa canh",
+    "teaspoon": "thìa cà phê",
+    "tsp": "thìa cà phê",
+    "slice": "lát",
+    "piece": "miếng",
+    "large": "cỡ lớn",
+    "medium": "cỡ vừa",
+    "small": "cỡ nhỏ",
+    "fl oz": "fl oz",
+    "oz": "oz",
+    "can": "lon",
+    "bottle": "chai",
+    "packet": "gói",
+    "package": "gói",
+    "bar": "thanh",
+}
+
+_QTY = re.compile(r"^\s*(\d+(?:\.\d+)?)(?:\s+|(?=\())(.*)$")
+
+
+def _num_vi(v: float) -> str:
+    """Số kiểu Việt: bỏ ,0 thừa, dấu phẩy thập phân."""
+    s = f"{v:.1f}".rstrip("0").rstrip(".")
+    return s.replace(".", ",")
+
+
+def _grams_vi(g: float) -> str:
+    return _num_vi(round(g)) if g >= 10 else _num_vi(round(g, 1))
+
+
+def portion_label_vi(desc: str, grams: float) -> str:
+    """Tên khẩu phần USDA ("1 cup, chopped", "3 (oz)", "1 serving (NLEA)") thành tiếng Việt kèm số gam."""
+    qty = "1"
+    rest = desc.strip()
+    m = _QTY.match(rest)
+    if m:
+        qty = _num_vi(float(m.group(1)))
+        rest = m.group(2).strip()
+    # "(cup)" → "cup"; bỏ phần mô tả thêm sau dấu phẩy hay trong ngoặc ("cup, chopped", "fl oz (no ice)").
+    rest = re.sub(r"^\((.*)\)$", r"\1", rest).strip().lower()
+    head = re.split(r"[,(]", rest)[0].strip()
+    unit = PORTION_UNITS_VI.get(head)
+    if unit is None:
+        return f"1 phần ({_grams_vi(grams)} g)"
+    return f"{qty} {unit} ({_grams_vi(grams)} g)"
+
+
 def extract_portions(food_id: str, food_obj: dict) -> tuple[list[tuple], str | None]:
     portions = []
     seen_labels = set()
@@ -310,11 +362,13 @@ def extract_portions(food_id: str, food_obj: dict) -> tuple[list[tuple], str | N
             desc = " ".join(parts).strip()
         if not desc or "quantity not specified" in desc.lower():
             continue
-        if desc.lower() in seen_labels:
+        # Tên tiếng Việt kèm số gam; hai khẩu phần ra cùng tên (cùng đơn vị, cùng số gam) chỉ giữ một.
+        label = portion_label_vi(desc, float(grams))
+        if label in seen_labels:
             continue
-        seen_labels.add(desc.lower())
+        seen_labels.add(label)
         pid = f"{food_id}:p{idx}"
-        portions.append((pid, food_id, desc, float(grams)))
+        portions.append((pid, food_id, label, float(grams)))
         if len(portions) >= 5:
             break
     default_id = portions[0][0] if portions else None
