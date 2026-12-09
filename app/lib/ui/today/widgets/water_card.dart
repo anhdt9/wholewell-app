@@ -112,14 +112,13 @@ class WaterCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(tileAvatarTextInset, 0, AppSpacing.lg, AppSpacing.sm),
             child: Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: buttons),
           ),
-        // Chỉ tham khảo: không thanh, không phần trăm, không so với lượng đã uống.
+        // Chỉ tham khảo: không thanh, không phần trăm. Nước đã uống từ 90% mức tham chiếu thì dấu tích xanh ở đầu dòng,
+        // chữ cùng màu (chủ dự án 09/12/2026). Mức gồm cả nước trong thức ăn, nên riêng nước uống đã tới 90% thì tổng đã
+        // đủ; không có cảnh báo khi uống nhiều vì NASEM không đặt giới hạn cho nước.
         if (referenceLiters case final l?)
           Padding(
             padding: const EdgeInsets.fromLTRB(tileAvatarTextInset, 0, AppSpacing.lg, AppSpacing.sm),
-            child: Text(
-              l10n.todayWaterReference(fmt(l)),
-              style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-            ),
+            child: _ReferenceLine(text: l10n.todayWaterReference(fmt(l)), near: nearReference(totalMl, l)),
           ),
       ],
     );
@@ -130,6 +129,38 @@ class WaterCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: isToday ? InkWell(onTap: onOpenLog, child: content) : content,
+    );
+  }
+}
+
+/// Nước đã uống [totalMl] đạt từ 90% mức tham chiếu [referenceLiters] (L/ngày).
+bool nearReference(double totalMl, double referenceLiters) =>
+    referenceLiters > 0 && totalMl >= waterNearReferenceShare * referenceLiters * 1000;
+
+/// Ngưỡng hiện dấu tích xanh: quy tắc của app, không phải chuẩn (chủ dự án chọn 09/12/2026).
+const waterNearReferenceShare = 0.9;
+
+class _ReferenceLine extends StatelessWidget {
+  const _ReferenceLine({required this.text, required this.near});
+
+  final String text;
+  final bool near;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final color = near ? context.wwColors.inRange : Theme.of(context).colorScheme.onSurfaceVariant;
+    final line = Text(text, style: tabularNumberStyle(t.bodySmall?.copyWith(color: color)));
+    if (!near) return line;
+    return Semantics(
+      label: AppLocalizations.of(context).todayWaterNearReferenceSemantics,
+      child: Row(
+        children: [
+          Icon(Symbols.check_circle, size: 16, fill: 1, color: color),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(child: line),
+        ],
+      ),
     );
   }
 }

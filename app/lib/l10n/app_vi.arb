@@ -3006,17 +3006,22 @@
   "@sourcesAllHeader": {
     "description": "Nguồn số liệu: nhóm mọi nguồn."
   },
-  "sourcesRetrieved": "{url} (tra {date})",
-  "@sourcesRetrieved": {
-    "description": "Nguồn số liệu: link và ngày tra.",
+  "sourcesRetrievedDate": "Tra ngày {date}",
+  "@sourcesRetrievedDate": {
+    "description": "Nguồn số liệu: ngày tra, dưới đường dẫn.",
     "placeholders": {
-      "url": {
-        "type": "String"
-      },
       "date": {
         "type": "String"
       }
     }
+  },
+  "sourcesLinkFailed": "Không mở được trang này.",
+  "@sourcesLinkFailed": {
+    "description": "Nguồn số liệu: chạm đường dẫn mà máy không mở được."
+  },
+  "sourcesLinkCopied": "Đã chép đường dẫn.",
+  "@sourcesLinkCopied": {
+    "description": "Nguồn số liệu: nhấn giữ đường dẫn để chép."
   },
   "nutrientDetailTitle": "Chi tiết chất",
   "@nutrientDetailTitle": {
@@ -3582,11 +3587,6 @@
     "description": "Hôm nay, mục vi chất ở chế độ 7 ngày: số ngày có ghi và khoảng 7 ngày kết thúc ở ngày đang xem (d/m) (đặc tả nutrients-7-day-view).",
     "placeholders": {"count": {"type": "int"}, "from": {"type": "String"}, "to": {"type": "String"}}
   },
-  "todayNutrients7DaysNone": "Chưa có ngày nào có ghi, {from}–{to}",
-  "@todayNutrients7DaysNone": {
-    "description": "Hôm nay, mục vi chất ở chế độ 7 ngày khi 7 ngày đó không có ngày nào có ghi (đặc tả nutrients-7-day-view).",
-    "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}
-  },
   "todayFilterAll": "Tất cả",
   "@todayFilterAll": {
     "description": "Hôm nay: lọc mọi vi chất."
@@ -3683,6 +3683,10 @@
   "todayAgeBumpedClose": "Đóng",
   "@todayAgeBumpedClose": {
     "description": "Hôm nay: đóng dòng nhắc tuổi."
+  },
+  "todayWaterNearReferenceSemantics": "Đã uống từ 90% mức tham chiếu",
+  "@todayWaterNearReferenceSemantics": {
+    "description": "Thẻ Nước uống: nhãn trình đọc màn hình của dấu tích xanh khi nước đã uống đạt từ 90% mức tham chiếu."
   },
   "todayWaterReference": "Tham chiếu {liters}\u00a0L/ngày (cả thức ăn)",
   "@todayWaterReference": {
@@ -3914,7 +3918,7 @@
   "@todayLegendSupplement": {
     "description": "Hôm nay: chú thích phần bổ sung."
   },
-  "todayNutrientEstimate": "{name} (ước tính)",
+  "todayNutrientEstimate": "{name} · ước tính",
   "@todayNutrientEstimate": {
     "description": "Hôm nay: vi chất chỉ có mức ước tính.",
     "placeholders": {

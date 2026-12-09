@@ -3,6 +3,7 @@
 /// Chỉ đọc gói dữ liệu đi kèm bản cài nên không cần ViewModel.
 library;
 
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,9 +12,12 @@ import '../../common/common_widgets.dart';
 import '../../core/system_bar_padding.dart';
 
 class SourcesScreen extends StatelessWidget {
-  const SourcesScreen({super.key, required this.pack, this.highlightRuleId});
+  const SourcesScreen({super.key, required this.pack, this.highlightRuleId, this.openUrl});
 
   final ReferencePack pack;
+
+  /// Mở đường dẫn bằng trình duyệt của máy; false khi không mở được. Null thì đường dẫn chỉ để chép.
+  final Future<bool> Function(String url)? openUrl;
 
   /// Quy tắc được tô nổi (mở từ thẻ "Bạn có biết" trên Hôm nay).
   final String? highlightRuleId;
@@ -39,13 +43,26 @@ class SourcesScreen extends StatelessWidget {
               rule: r,
               sourceTitle: pack.sources[r.source]?.title ?? r.source,
               highlighted: r.id == highlightRuleId,
+              openUrl: openUrl,
             ),
           ],
           SectionHeader(l10n.sourcesAllHeader),
           for (final s in pack.sources.values)
-            ListTile(
-              title: Text(s.title),
-              subtitle: SelectableText(s.retrieved == null ? s.url : l10n.sourcesRetrieved(s.url, s.retrieved!)),
+            Gutter(
+              top: AppSpacing.sm,
+              bottom: AppSpacing.sm,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(s.title, style: t.bodyLarge),
+                  _SourceLink(url: s.url, openUrl: openUrl, style: t.bodySmall),
+                  if (s.retrieved case final date?)
+                    Text(
+                      l10n.sourcesRetrievedDate(date),
+                      style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                ],
+              ),
             ),
         ],
       ),
@@ -55,11 +72,12 @@ class SourcesScreen extends StatelessWidget {
 
 /// Một quy tắc lịch: câu quy tắc, nguồn và ngày tra, đường dẫn, câu trích gốc.
 class _RuleItem extends StatelessWidget {
-  const _RuleItem({required this.rule, required this.sourceTitle, required this.highlighted});
+  const _RuleItem({required this.rule, required this.sourceTitle, required this.highlighted, this.openUrl});
 
   final ScheduleRule rule;
   final String sourceTitle;
   final bool highlighted;
+  final Future<bool> Function(String url)? openUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -80,11 +98,67 @@ class _RuleItem extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(l10n.sourcesRuleSource(sourceTitle, rule.accessedDate), style: small),
             const SizedBox(height: AppSpacing.xs),
-            // Đường dẫn chỉ để đọc, chép: không dùng màu chính, kẻo tưởng bấm mở được.
-            SelectableText(rule.url, style: small),
+            _SourceLink(url: rule.url, openUrl: openUrl, style: small),
             const SizedBox(height: AppSpacing.xs),
             Text(l10n.sourcesQuote(rule.quote), style: small),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Đường dẫn nguồn: chạm mở bằng trình duyệt của máy (màu chính, gạch dưới); nhấn giữ chép đường dẫn. Không mở được thì
+/// báo bằng thông báo nhỏ (chủ dự án yêu cầu 09/12/2026).
+class _SourceLink extends StatelessWidget {
+  const _SourceLink({required this.url, required this.openUrl, this.style});
+
+  final String url;
+  final Future<bool> Function(String url)? openUrl;
+  final TextStyle? style;
+
+  Future<void> _open(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = AppLocalizations.of(context).sourcesLinkFailed;
+    final ok = await openUrl!(url);
+    if (!ok) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
+
+  Future<void> _copy(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final copied = AppLocalizations.of(context).sourcesLinkCopied;
+    await Clipboard.setData(ClipboardData(text: url));
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(copied)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    if (openUrl == null) return SelectableText(url, style: style);
+    return Semantics(
+      link: true,
+      child: InkWell(
+        onTap: () => _open(context),
+        onLongPress: () => _copy(context),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              url,
+              style: style?.copyWith(
+                color: cs.primary,
+                decoration: TextDecoration.underline,
+                decorationColor: cs.primary,
+              ),
+            ),
+          ),
         ),
       ),
     );

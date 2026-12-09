@@ -30,6 +30,7 @@ import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/backup_file_service.dart';
 import '../data/services/barcode_service.dart';
+import '../data/services/web_link_service.dart';
 import '../data/services/drive/drive_backup_files.dart';
 import '../data/services/drive/drive_pending_delete_store.dart';
 import '../data/services/drive/google_auth.dart';
@@ -82,6 +83,7 @@ Future<AppBootstrap> bootstrap() async {
     ocr: MlKitOcrService(),
     labelAi: PigeonLabelAiService(),
     barcodeService: const MobileScannerBarcodeService(),
+    webLinks: const PlatformBridgeWebLinkService(),
     notifications: PigeonNotificationService(),
     backupFiles: const PlatformBridgeBackupFileService(),
     googleAuth: googleAuth,
@@ -126,7 +128,9 @@ class AppBootstrap implements SessionLifecycle {
     required GoogleAuth googleAuth,
     required DriveBackupFiles driveBackupFiles,
     required DrivePendingDeleteStore drivePendingDeleteStore,
-  }) : _openFoodLibrary = openFoodLibrary,
+    WebLinkService? webLinks,
+  }) : webLinks = webLinks ?? FakeWebLinkService(),
+       _openFoodLibrary = openFoodLibrary,
        _openDsldLibrary = openDsldLibrary,
        _backupFiles = backupFiles,
        sessionRepository = JournalSessionRepository(journalDb, initialStatus: initialStatus),
@@ -205,6 +209,9 @@ class AppBootstrap implements SessionLifecycle {
   /// AI đọc nhãn trên máy (Gemini Nano), chỉ gợi ý; người dùng xác nhận từng dòng.
   final LabelAiService labelAi;
   final BarcodeService barcodeService;
+
+  /// Mở trang nguồn số liệu bằng trình duyệt; bản giả khi không truyền (test, nền tảng chưa hỗ trợ).
+  final WebLinkService webLinks;
   final NotificationService notifications;
   final BackupFileService _backupFiles;
   final Future<FoodLibraryRepository> Function()? _openFoodLibrary;

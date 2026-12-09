@@ -3775,11 +3775,23 @@ abstract class AppLocalizations {
   /// **'Tất cả nguồn chuẩn'**
   String get sourcesAllHeader;
 
-  /// Nguồn số liệu: link và ngày tra.
+  /// Nguồn số liệu: ngày tra, dưới đường dẫn.
   ///
   /// In vi, this message translates to:
-  /// **'{url} (tra {date})'**
-  String sourcesRetrieved(String url, String date);
+  /// **'Tra ngày {date}'**
+  String sourcesRetrievedDate(String date);
+
+  /// Nguồn số liệu: chạm đường dẫn mà máy không mở được.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được trang này.'**
+  String get sourcesLinkFailed;
+
+  /// Nguồn số liệu: nhấn giữ đường dẫn để chép.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chép đường dẫn.'**
+  String get sourcesLinkCopied;
 
   /// Chi tiết chất: tiêu đề khi chưa có dữ liệu.
   ///
@@ -4237,12 +4249,6 @@ abstract class AppLocalizations {
   /// **'Trung bình {count} ngày có ghi, {from}–{to}'**
   String todayNutrients7DaysInfo(int count, String from, String to);
 
-  /// Hôm nay, mục vi chất ở chế độ 7 ngày khi 7 ngày đó không có ngày nào có ghi (đặc tả nutrients-7-day-view).
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có ngày nào có ghi, {from}–{to}'**
-  String todayNutrients7DaysNone(String from, String to);
-
   /// Hôm nay: lọc mọi vi chất.
   ///
   /// In vi, this message translates to:
@@ -4350,6 +4356,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đóng'**
   String get todayAgeBumpedClose;
+
+  /// Thẻ Nước uống: nhãn trình đọc màn hình của dấu tích xanh khi nước đã uống đạt từ 90% mức tham chiếu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống từ 90% mức tham chiếu'**
+  String get todayWaterNearReferenceSemantics;
 
   /// Thẻ Nước uống: mức tham chiếu tổng nước theo giới và tuổi; chỉ tham khảo, không so (đặc tả water-reference).
   ///
@@ -4558,7 +4570,7 @@ abstract class AppLocalizations {
   /// Hôm nay: vi chất chỉ có mức ước tính.
   ///
   /// In vi, this message translates to:
-  /// **'{name} (ước tính)'**
+  /// **'{name} · ước tính'**
   String todayNutrientEstimate(String name);
 
   /// Hôm nay: lượng so với mức.

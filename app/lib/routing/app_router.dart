@@ -27,6 +27,7 @@ import '../data/services/barcode_service.dart';
 import '../data/services/label_ai_service.dart';
 import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
+import '../data/services/web_link_service.dart';
 import '../domain/models/food_data_coverage.dart';
 import '../ui/backup/view_models/backup_view_model.dart';
 import '../ui/backup/widgets/backup_restore_screen.dart';
@@ -560,8 +561,11 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
           ),
           GoRoute(
             path: 'me/sources',
-            builder: (context, state) =>
-                SourcesScreen(pack: context.read<ReferencePack>(), highlightRuleId: state.uri.queryParameters['rule']),
+            builder: (context, state) => SourcesScreen(
+              pack: context.read<ReferencePack>(),
+              highlightRuleId: state.uri.queryParameters['rule'],
+              openUrl: context.read<WebLinkService>().open,
+            ),
           ),
           GoRoute(
             path: AppRoutes.backup.substring(1),

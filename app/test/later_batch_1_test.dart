@@ -385,7 +385,7 @@ void main() {
       expect(FoodDataCoverage.fromManifest(const {'libraryVersion': 'x'}).lacksFoodData('fluoride'), isFalse);
     });
 
-    Finder fluorideRow(String value) => find.bySemanticsLabel(RegExp(RegExp.escape('Florua (ước tính), $value')));
+    Finder fluorideRow(String value) => find.bySemanticsLabel(RegExp(RegExp.escape('Florua · ước tính, $value')));
 
     testWidgets('Hôm nay: florua tổng 0 hiện "Chưa có số liệu từ món ăn", không có trong lọc dưới mức; có bổ sung thì '
         'hiện số', (tester) async {
@@ -416,7 +416,7 @@ void main() {
       ]);
       await tester.pumpAndSettle();
       expect(fluorideRow('Chưa có số liệu từ món ăn'), findsNothing);
-      expect(find.bySemanticsLabel(RegExp(RegExp.escape('Florua (ước tính), 1/3 mg · 33%'))), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(RegExp.escape('Florua · ước tính, 1/3 mg · 33%'))), findsOneWidget);
     });
 
     testWidgets('Hôm nay: không có danh sách (manifest cũ) thì hiện như cũ', (tester) async {
@@ -427,7 +427,7 @@ void main() {
       await tester.tap(find.textContaining('Các chất khác'));
       await tester.pumpAndSettle();
       expect(find.text('Chưa có số liệu từ món ăn'), findsNothing);
-      expect(find.bySemanticsLabel(RegExp(RegExp.escape('Florua (ước tính), 0/3 mg · 0%'))), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(RegExp.escape('Florua · ước tính, 0/3 mg · 0%'))), findsOneWidget);
     });
 
     testWidgets('Chi tiết chất: florua có ghi chú ở cả Hôm nay và 7 ngày; kẽm thì không', (tester) async {

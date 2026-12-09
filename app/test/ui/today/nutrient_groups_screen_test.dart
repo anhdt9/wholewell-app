@@ -127,7 +127,7 @@ void main() {
     await _tapVisible(tester, find.text('Vitamin tổng hợp'));
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('Vitamin B1 (thiamin)'), lessThan(top('Vitamin A')));
-    expect(top('Choline (ước tính)'), lessThan(top('Vitamin A')));
+    expect(top('Choline · ước tính'), lessThan(top('Vitamin A')));
     expect(find.text('Vitamin C'), findsOneWidget, reason: 'nhóm Vitamin C riêng, dòng nhóm luôn hiện');
     expect(find.textContaining('Vitamin D'), findsOneWidget, reason: 'không lặp vitamin D trong nhóm tổng hợp');
 
@@ -137,7 +137,7 @@ void main() {
     expect(find.text('900 mg · chưa có mức tham chiếu'), findsOneWidget);
     final epaRow = find.ancestor(of: find.text('EPA + DHA'), matching: find.byType(Padding)).first;
     expect(find.descendant(of: epaRow, matching: find.byType(TwoSegmentProgressBar)), findsNothing);
-    expect(find.text('Axit alpha-linolenic (omega-3) (ước tính)'), findsOneWidget);
+    expect(find.text('Axit alpha-linolenic (omega-3) · ước tính'), findsOneWidget);
     await expectA11yGuidelines(tester);
   });
 
@@ -180,9 +180,9 @@ void main() {
       expect(find.text('Muối (natri)'), findsNothing);
       expect(find.textContaining('Dưới mức khuyến nghị 1.500'), findsNothing);
       await _tapVisible(tester, find.textContaining('Các chất khác'));
-      expect(_semantics(r'Natri \(ước tính\), 1000/1500 mg'), findsOneWidget, reason: 'xem số ở Các chất khác');
+      expect(_semantics(r'Natri · ước tính, 1000/1500 mg'), findsOneWidget, reason: 'xem số ở Các chất khác');
       await _tapVisible(tester, find.widgetWithText(FilterChip, 'Dưới mức khuyến nghị'));
-      expect(_semantics(r'Natri \(ước tính\), '), findsNothing, reason: 'natri dưới mức không tính là thiếu');
+      expect(_semantics(r'Natri · ước tính, '), findsNothing, reason: 'natri dưới mức không tính là thiếu');
       await _tapVisible(tester, find.widgetWithText(FilterChip, 'Tất cả'));
 
       // Natri vượt: một mục trong khung "Cảnh báo hôm nay" (cùng đường vượt giới hạn của engine).
@@ -214,7 +214,7 @@ void main() {
       expect(vm.sugarOverLimit, isTrue, reason: 'chuông vẫn có mục đường');
 
       await _tapVisible(tester, find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn'));
-      expect(_semantics(r'Natri \(ước tính\), 2500/1500 mg · 167%'), findsOneWidget);
+      expect(_semantics(r'Natri · ước tính, 2500/1500 mg · 167%'), findsOneWidget);
     },
   );
 

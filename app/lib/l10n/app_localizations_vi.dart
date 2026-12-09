@@ -2076,9 +2076,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sourcesAllHeader => 'Tất cả nguồn chuẩn';
 
   @override
-  String sourcesRetrieved(String url, String date) {
-    return '$url (tra $date)';
+  String sourcesRetrievedDate(String date) {
+    return 'Tra ngày $date';
   }
+
+  @override
+  String get sourcesLinkFailed => 'Không mở được trang này.';
+
+  @override
+  String get sourcesLinkCopied => 'Đã chép đường dẫn.';
 
   @override
   String get nutrientDetailTitle => 'Chi tiết chất';
@@ -2382,11 +2388,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String todayNutrients7DaysNone(String from, String to) {
-    return 'Chưa có ngày nào có ghi, $from–$to';
-  }
-
-  @override
   String get todayFilterAll => 'Tất cả';
 
   @override
@@ -2449,6 +2450,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayAgeBumpedClose => 'Đóng';
+
+  @override
+  String get todayWaterNearReferenceSemantics => 'Đã uống từ 90% mức tham chiếu';
 
   @override
   String todayWaterReference(String liters) {
@@ -2588,7 +2592,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todayNutrientEstimate(String name) {
-    return '$name (ước tính)';
+    return '$name · ước tính';
   }
 
   @override

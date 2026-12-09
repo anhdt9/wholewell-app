@@ -590,12 +590,17 @@ interface FileAccessApi {
   }
 }
 /**
- * Mở màn cài đặt của app trong hệ thống.
+ * Mở màn cài đặt của app trong hệ thống; mở trang web bằng trình duyệt của máy.
  *
  * Generated interface from Pigeon that represents a handler of messages from Flutter.
  */
 interface SystemSettingsApi {
   fun openAppSettings()
+  /**
+   * Mở [url] (chỉ `https`) bằng ứng dụng mặc định của máy. Trả false khi không có ứng dụng mở được hoặc link không
+   * hợp lệ.
+   */
+  fun openWebPage(url: String): Boolean
 
   companion object {
     /** The codec used by SystemSettingsApi. */
@@ -613,6 +618,23 @@ interface SystemSettingsApi {
             val wrapped: List<Any?> = try {
               api.openAppSettings()
               listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.platform_bridge.SystemSettingsApi.openWebPage$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val urlArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.openWebPage(urlArg))
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
             }

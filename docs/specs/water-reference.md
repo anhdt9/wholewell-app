@@ -18,6 +18,7 @@ Người dùng thấy mức nước NASEM khuyến nghị cho giới và tuổi 
 - Số đã có trong gói: AI "Tổng nước" của NASEM theo nhóm tham chiếu (`water`, đơn vị L), gồm cả nhóm 14–18 cho người 18 tuổi.
 - **Vẫn không có mục tiêu**, thanh tiến độ, phần trăm hay cảnh báo thiếu nước. Lý do không đổi: mức này gồm cả nước trong thức ăn và thay đổi theo thời tiết, vận động. Đặc tả này sửa quyết định ở [eligibility-caution-water.md](eligibility-caution-water.md) ("không hiện mức") và dòng tương ứng trong [plan.md](../plan.md), mục 4: nay hiện mức để tham khảo, nhưng vẫn không so sánh.
 - Không hiện chữ "AI" hay tên chuẩn viết tắt.
+- **Sửa 09/12/2026 (chủ dự án quyết):** nước đã uống đạt từ 90% mức tham chiếu thì dòng tham chiếu có dấu tích xanh ở đầu và chữ cùng màu xanh. Đây là quy tắc của app, không phải chuẩn. Vẫn không có mục tiêu, thanh, phần trăm hay cảnh báo: uống nhiều hơn mức không có màu cảnh báo vì NASEM không đặt giới hạn cho nước. So riêng nước uống với mức gồm cả thức ăn là cách tính thận trọng: khi nước uống đã tới 90% thì tổng nước đã đủ. Xem [small-fixes-12-09](../design/small-fixes-12-09.md).
 
 ## Nguồn
 

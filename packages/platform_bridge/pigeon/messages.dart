@@ -73,8 +73,12 @@ abstract class FileAccessApi {
   PbPickedFile? pickFile(int maxBytes);
 }
 
-/// Mở màn cài đặt của app trong hệ thống.
+/// Mở màn cài đặt của app trong hệ thống; mở trang web bằng trình duyệt của máy.
 @HostApi()
 abstract class SystemSettingsApi {
   void openAppSettings();
+
+  /// Mở [url] (chỉ `https`) bằng ứng dụng mặc định của máy. Trả false khi không có ứng dụng mở được hoặc link không
+  /// hợp lệ.
+  bool openWebPage(String url);
 }
