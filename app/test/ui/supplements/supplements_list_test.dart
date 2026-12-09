@@ -255,7 +255,7 @@ void main() {
 
   for (final scale in const [1.0, 2.0]) {
     testWidgets(
-      'tab Bổ sung, chữ ${(scale * 100).round()}%: lịch vượt giới hạn là dòng đầu thẻ Lần uống hôm nay, một dòng; thẻ sản phẩm không có nhãn',
+      'tab Bổ sung, chữ ${(scale * 100).round()}%: lịch vượt giới hạn là dòng đầu thẻ Lần uống hôm nay, không cắt tên chất; thẻ sản phẩm không có nhãn',
       (tester) async {
         tester.view.physicalSize = const Size(360, 1400);
         tester.view.devicePixelRatio = 1;
@@ -312,9 +312,9 @@ void main() {
           const line = 'Lịch vượt giới hạn: Kẽm';
           expect(find.text(line), findsOneWidget);
           expect(find.textContaining('Lịch vượt giới hạn'), findsOneWidget, reason: 'không còn nhãn ở thẻ sản phẩm');
-          final paragraph = tester.renderObject<RenderParagraph>(find.text(line));
-          final boxes = paragraph.getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: line.length));
-          expect({for (final b in boxes) b.top.round()}, hasLength(1), reason: 'một dòng, cắt ... khi dài');
+          // Chật thì xuống dòng, không cắt "…" mất tên chất (rà soát UX 09/12/2026, U3).
+          final text = tester.widget<Text>(find.text(line));
+          expect((text.maxLines, text.overflow), (null, null));
           // Tiêu đề một dòng "Hôm nay (đã uống 0/1)", rồi dòng cảnh báo, rồi dòng xem trước giờ chưa uống kế tiếp.
           expect(find.text('Hôm nay (đã uống 0/1)'), findsOneWidget);
           expect(find.text('Lần uống hôm nay'), findsNothing);
