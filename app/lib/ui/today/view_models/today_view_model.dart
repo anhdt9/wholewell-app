@@ -318,6 +318,11 @@ class TodayViewModel extends ChangeNotifier {
 
   bool get hideCalories => _s.hideCalories ?? false;
 
+  /// Thẻ Nước uống, thẻ Năng lượng có hiện ở Hôm nay không (Tôi → Hiển thị; đặc tả today-compact, phần 4). Mặc định
+  /// hiện; tắt thì ẩn ở mọi ngày. Khung cảnh báo, dòng thận trọng không tắt được.
+  bool get showWaterCard => _s.uiState[UiStateKeys.todayWaterCard] != '0';
+  bool get showEnergyCard => _s.uiState[UiStateKeys.todayEnergyCard] != '0';
+
   /// Bảng đạm, béo, carb của thẻ Năng lượng đang mở khi cả ba nhóm trong khoảng (đặc tả today-compact, phần 3). Chỉ
   /// nhớ trong lần mở app: đổi ngày, ghi thêm, sang tab khác vẫn giữ; không lưu CSDL.
   bool get macroTableExpanded => _macroTableExpanded;

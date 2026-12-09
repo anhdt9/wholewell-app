@@ -232,6 +232,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get displayShowTipCardHint => 'Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.';
 
   @override
+  String get displayShowWaterCard => 'Nước uống';
+
+  @override
+  String get displayShowWaterCardHint => 'Lượng nước đã uống và nút thêm nhanh. Tắt thì vẫn ghi nước bằng nút Ghi.';
+
+  @override
+  String get displayShowEnergyCard => 'Năng lượng';
+
+  @override
+  String get displayShowEnergyCardHint =>
+      'Calo, đạm, béo, carb và chất xơ của ngày. Tắt thì app vẫn tính; cảnh báo vẫn hiện.';
+
+  @override
   String get displayShowUpcomingDose => 'Lần uống sắp tới';
 
   @override

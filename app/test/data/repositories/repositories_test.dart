@@ -259,6 +259,24 @@ void main() {
     expect(h.value.uiState.keys, isNot(contains(UiStateKeys.hiddenDoseSlot)));
   });
 
+  test('Settings: tắt thẻ Nước uống, Năng lượng ghi khóa "0"; bật lại thì xóa khóa (today-compact, phần 4)', () async {
+    final (_, db) = _db();
+    final repo = CachedSettingsRepository(db);
+    addTearDown(repo.dispose);
+    final h = repo.watch(() {});
+    expect(await repo.setShowWaterCard(false), isA<Ok<void>>());
+    expect(await repo.setShowEnergyCard(false), isA<Ok<void>>());
+    await pumpEventQueue();
+    expect(h.value.uiState[UiStateKeys.todayWaterCard], '0');
+    expect(h.value.uiState[UiStateKeys.todayEnergyCard], '0');
+
+    await repo.setShowWaterCard(true);
+    await repo.setShowEnergyCard(true);
+    await pumpEventQueue();
+    expect(h.value.uiState.keys, isNot(contains(UiStateKeys.todayWaterCard)));
+    expect(h.value.uiState.keys, isNot(contains(UiStateKeys.todayEnergyCard)));
+  });
+
   test('Settings: ghi ẩn calo, thẻ Bạn có biết trả Result; cache tự làm mới; chưa mở dữ liệu thì lỗi', () async {
     final (_, db) = _db();
     final repo = CachedSettingsRepository(db);

@@ -304,6 +304,22 @@
   "@displayShowTipCardHint": {
     "description": "Màn Hiển thị: giải thích công tắc thẻ Bạn có biết."
   },
+  "displayShowWaterCard": "Nước uống",
+  "@displayShowWaterCard": {
+    "description": "Tôi → Hiển thị: công tắc hiện thẻ Nước uống ở Hôm nay (đặc tả today-compact, phần 4)."
+  },
+  "displayShowWaterCardHint": "Lượng nước đã uống và nút thêm nhanh. Tắt thì vẫn ghi nước bằng nút Ghi.",
+  "@displayShowWaterCardHint": {
+    "description": "Tôi → Hiển thị: lời giải thích công tắc thẻ Nước uống."
+  },
+  "displayShowEnergyCard": "Năng lượng",
+  "@displayShowEnergyCard": {
+    "description": "Tôi → Hiển thị: công tắc hiện thẻ Năng lượng ở Hôm nay (đặc tả today-compact, phần 4)."
+  },
+  "displayShowEnergyCardHint": "Calo, đạm, béo, carb và chất xơ của ngày. Tắt thì app vẫn tính; cảnh báo vẫn hiện.",
+  "@displayShowEnergyCardHint": {
+    "description": "Tôi → Hiển thị: lời giải thích công tắc thẻ Năng lượng."
+  },
   "displayShowUpcomingDose": "Lần uống sắp tới",
   "@displayShowUpcomingDose": {
     "description": "Màn Hiển thị: công tắc thẻ lần uống khi chưa tới giờ."

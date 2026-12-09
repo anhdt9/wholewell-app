@@ -57,6 +57,18 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
+  Future<Result<void>> setShowWaterCard(bool show) async => _write(() {
+    writes.add('waterCard:${show ? 'show' : 'hide'}');
+    _setUi(UiStateKeys.todayWaterCard, show ? null : '0');
+  });
+
+  @override
+  Future<Result<void>> setShowEnergyCard(bool show) async => _write(() {
+    writes.add('energyCard:${show ? 'show' : 'hide'}');
+    _setUi(UiStateKeys.todayEnergyCard, show ? null : '0');
+  });
+
+  @override
   Future<Result<void>> setThemeMode(AppThemeMode mode) async => _write(() {
     writes.add('theme:${mode.name}');
     _setUi(UiStateKeys.themeMode, mode.stored);

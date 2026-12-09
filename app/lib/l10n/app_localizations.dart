@@ -469,6 +469,30 @@ abstract class AppLocalizations {
   /// **'Mỗi ngày một câu từ quy tắc lịch dùng sản phẩm trong kho.'**
   String get displayShowTipCardHint;
 
+  /// Tôi → Hiển thị: công tắc hiện thẻ Nước uống ở Hôm nay (đặc tả today-compact, phần 4).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nước uống'**
+  String get displayShowWaterCard;
+
+  /// Tôi → Hiển thị: lời giải thích công tắc thẻ Nước uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng nước đã uống và nút thêm nhanh. Tắt thì vẫn ghi nước bằng nút Ghi.'**
+  String get displayShowWaterCardHint;
+
+  /// Tôi → Hiển thị: công tắc hiện thẻ Năng lượng ở Hôm nay (đặc tả today-compact, phần 4).
+  ///
+  /// In vi, this message translates to:
+  /// **'Năng lượng'**
+  String get displayShowEnergyCard;
+
+  /// Tôi → Hiển thị: lời giải thích công tắc thẻ Năng lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Calo, đạm, béo, carb và chất xơ của ngày. Tắt thì app vẫn tính; cảnh báo vẫn hiện.'**
+  String get displayShowEnergyCardHint;
+
   /// Màn Hiển thị: công tắc thẻ lần uống khi chưa tới giờ.
   ///
   /// In vi, this message translates to:

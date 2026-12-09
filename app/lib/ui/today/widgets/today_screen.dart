@@ -306,28 +306,30 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
         // Thẻ tự thêm lề: khi ẩn (chưa tới giờ) thì không chừa chỗ.
         if (isToday && vm.todaySchedules.isNotEmpty) NextDoseCard(viewModel: vm),
-        // CONTENT: nước uống, vitamin và khoáng chất, năng lượng, các lần ghi mới nhất.
-        gutter(
-          ListenableBuilder(
-            listenable: vm.waterChanges,
-            builder: (context, _) => WaterCard(
-              totalMl: vm.waterTotalMl,
-              hasEntries: vm.hasWater,
-              // Chỉ hiện ở hôm nay (chủ dự án yêu cầu 01/12/2026).
-              referenceLiters: isToday ? vm.waterReferenceLiters : null,
-              isToday: isToday,
-              onOpenLog: () => context.pushOnce<void>(AppRoutes.logWater),
-              // Ghi nhanh chỉ cho hôm nay (đặc tả water-quick-add); ngày khác ghi qua nút Sửa như hiện nay.
-              onQuickAdd: isToday ? () => unawaited(_quickAddWater(waterQuickMl)) : null,
-              onOtherAmount: isToday ? () => unawaited(_addOtherWater()) : null,
+        // CONTENT: nước uống, vitamin và khoáng chất, năng lượng, các lần ghi mới nhất. Thẻ Nước và thẻ Năng lượng tắt
+        // được ở Tôi → Hiển thị (đặc tả today-compact, phần 4).
+        if (vm.showWaterCard)
+          gutter(
+            ListenableBuilder(
+              listenable: vm.waterChanges,
+              builder: (context, _) => WaterCard(
+                totalMl: vm.waterTotalMl,
+                hasEntries: vm.hasWater,
+                // Chỉ hiện ở hôm nay (chủ dự án yêu cầu 01/12/2026).
+                referenceLiters: isToday ? vm.waterReferenceLiters : null,
+                isToday: isToday,
+                onOpenLog: () => context.pushOnce<void>(AppRoutes.logWater),
+                // Ghi nhanh chỉ cho hôm nay (đặc tả water-quick-add); ngày khác ghi qua nút Sửa như hiện nay.
+                onQuickAdd: isToday ? () => unawaited(_quickAddWater(waterQuickMl)) : null,
+                onOtherAmount: isToday ? () => unawaited(_addOtherWater()) : null,
+              ),
             ),
           ),
-        ),
         // Vitamin và khoáng chất: bộ lọc và nhóm mở là trạng thái riêng của phần này (đặc tả today-screen-refactor).
         // Key cố định: thẻ phía trên ẩn hay hiện làm đổi vị trí; không có key thì bộ lọc, nhóm mở bị đặt lại.
         TodayNutrientSection(key: const ValueKey('today-nutrients'), viewModel: vm),
         const SizedBox(height: AppSpacing.md),
-        _energyCard(context, r, cl, hasFood: hasFood, isToday: isToday),
+        if (vm.showEnergyCard) _energyCard(context, r, cl, hasFood: hasFood, isToday: isToday),
         // Các lần ghi mới nhất của ngày, cuối phần nội dung (đặc tả today-diary-merge); tự ẩn khi ngày chưa ghi gì.
         ?widget.recentEntries,
         // BOTTOM: "Bạn có biết", nhắc sao lưu, lưu ý cuối trang.
