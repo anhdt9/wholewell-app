@@ -1,0 +1,121 @@
+# Thiết kế UX: Thanh tab nổi và nút tròn kiểu viên thuốc
+
+Trạng thái: Đã duyệt (chủ dự án 09/12/2026)  <!-- Nháp | Đã duyệt -->
+Đặc tả: không cần. Chỉ đổi cách trình bày thanh tab và nút nổi của màn chính; số tab, đích đến, hành động giữ nguyên.
+
+Chủ dự án yêu cầu (09/12/2026): thanh tab và nút nổi trông hiện đại hơn, theo kiểu Google Photos. Kiểu này gồm một thanh dạng viên thuốc nổi trên nội dung và một nút tròn riêng ở bên phải.
+
+## Hiện nay
+
+- **Thanh tab:** thanh điều hướng M3 cao 80 dp, sát đáy màn, phủ hết bề ngang, có 3 mục. Mỗi mục có biểu tượng và chữ; mục đang chọn tô biểu tượng đặc trong nền viên thuốc.
+- **Nút nổi:** nút "+ Ghi" có chữ, nằm phía trên thanh, cách mép phải 16 dp. Khi cuộn xuống, nút thu lại chỉ còn biểu tượng.
+  - Ở ngày cũ, nút đổi thành "✎ Sửa".
+  - Tab Bổ sung có nút "+ Thêm sản phẩm".
+  - Tab Tôi không có nút.
+
+## Đề xuất
+
+```
+Hôm nay (360 dp)
+┌──────────────────────────────────┐
+│ Hôm nay      ‹  9/12 ▾  ›     🔔 │
+│                                  │
+│  … nội dung cuộn, chạy sau thanh │
+│                                  │
+│  ╭──────────────────────────╮ ╭──╮│
+│  │╭───────────╮             │ │  ││
+│  ││ ◉ Hôm nay │ Bổ sung  Tôi│ │ +││
+│  │╰───────────╯             │ │  ││
+│  ╰──────────────────────────╯ ╰──╯│
+└──────────────────────────────────┘
+     12 dp trên vùng cử chỉ hệ thống
+```
+
+```
+Tab Tôi: không có nút tròn
+┌──────────────────────────────────┐
+│  ╭──────────────────────────╮    │
+│  │ Hôm nay  Bổ sung ╭──────╮│    │
+│  │                  │◉ Tôi ││    │
+│  │                  ╰──────╯│    │
+│  ╰──────────────────────────╯    │
+└──────────────────────────────────┘
+```
+
+### Thanh viên thuốc
+
+- **Kích thước:** cao 64 dp, bo tròn hết, nằm cách mép trái 16 dp và cách vùng cử chỉ hệ thống 12 dp. Thanh nổi trên nội dung, không còn dải nền sát đáy màn.
+- **Màu:** nền `surfaceContainerHigh` kèm bóng mức 3, để nổi lên trên nội dung ở cả chế độ sáng và tối.
+- **Mỗi mục:** chạm được cao 48 dp.
+  - Mục chưa chọn chỉ có chữ, màu `onSurfaceVariant`.
+  - Mục đang chọn có biểu tượng tô đặc và chữ, đặt trong viên thuốc màu `secondaryContainer`.
+- **Đổi tab:** viên thuốc trượt sang mục mới trong 200 ms, dùng đường cong chuẩn của M3; khi hệ thống tắt hiệu ứng thì không trượt.
+- **Hành vi giữ nguyên:**
+  - chạm tab đang mở thì cuộn lên đầu;
+  - quay về tab Hôm nay thì về hôm nay (theo [tab-return-today](tab-return-today.md));
+  - bấm nút Back.
+- **Khi chạm:** rung nhẹ như các nút chọn khác của app.
+
+### Nút tròn
+
+- **Kích thước và vị trí:** tròn 64 dp, cùng hàng và cùng chiều cao với thanh, cách thanh 8 dp, cách mép phải 16 dp. Màu `primaryContainer`, bóng mức 3.
+- **Chỉ có biểu tượng, không có chữ** (như kiểu Google Photos). Chữ chuyển thành lời nhắc khi nhấn giữ và nhãn cho trình đọc màn hình:
+
+  | Tab | Biểu tượng | Lời nhắc khi nhấn giữ | Hành động (giữ nguyên) |
+  |---|---|---|---|
+  | Hôm nay, xem hôm nay | + | Ghi | Mở bảng Ghi |
+  | Hôm nay, xem ngày khác | ✎ | Sửa | Mở bảng Ghi cho ngày đó |
+  | Bổ sung | + | Thêm sản phẩm | Như nút hiện nay |
+  | Tôi | không có nút | | |
+
+- **Hiện và ẩn theo tab:** ở tab Tôi, nút thu nhỏ rồi mờ đi trong 150 ms. Thanh giữ nguyên chỗ cạnh trái, không chạy ra giữa, để các mục không xê dịch khi đổi tab.
+- **Khi cuộn:** bỏ kiểu nút thu lại khi cuộn, vì nút đã gọn sẵn. Thanh và nút luôn hiện, không ẩn khi cuộn.
+
+### Nội dung phía sau
+
+- Nội dung cuộn chạy sau thanh. Mọi danh sách ở 3 tab có thêm khoảng trống cuối cao 64 + 12 + 16 dp cộng vùng cử chỉ, để mục cuối cuộn lên được phía trên thanh. Hiện nay danh sách đã chừa chỗ cho nút nổi; phần này đổi theo chiều cao mới.
+- Thông báo nhỏ (snackbar) nằm phía trên thanh, không đè lên thanh.
+- **Bàn phím mở** (ô tìm, ô nhập trong tab): thanh và nút ẩn đi, như thanh điều hướng hiện nay.
+
+### Bề ngang và cỡ chữ
+
+- Ở khung 360 dp, chữ 100%: 360 − 16 − 8 − 64 − 16 = 256 dp dành cho thanh.
+- **Điều chỉnh khi làm (09/12/2026, đo bằng phông thật):** ba mục cộng biểu tượng với đệm 16 dp rộng khoảng 282 dp, không vừa 256 dp như ước tính ban đầu. Vì vậy thêm bước co đệm:
+  1. Đệm hai bên mỗi mục 16 dp; chật thì co dần tới 10 dp. Mỗi mục rộng ít nhất 48 dp. Ở 360 dp, chữ 100%, đệm co còn khoảng 11 dp và vẫn giữ biểu tượng.
+  2. Đệm co hết mà vẫn chật thì bỏ biểu tượng của mục đang chọn.
+  3. Vẫn chật thì thu nhỏ chữ cho vừa. Không thu cả thanh, để mục giữ cao 56 dp và vùng chạm luôn đủ 48 dp. Không cắt chữ, không xuống dòng.
+- **Chữ trong thanh phóng tối đa 130%:** ở 200% ba mục không thể vừa 360 dp với vùng chạm đủ lớn.
+- Thanh chỉ rộng vừa đủ nội dung, không giãn hết chiều ngang; nút tròn luôn sát mép phải.
+
+### Ngoài phạm vi
+
+- **Nút nổi ở các màn con** (Nhật ký ngày, Thời gian biểu, Quản lý hộp): giữ kiểu "+ chữ" như hiện nay, vì các màn này không có thanh tab.
+- **Màn rộng hoặc máy tính bảng** (thanh bên): app hiện chưa có bố cục này.
+
+## Trạng thái
+
+| Trường hợp | Thanh | Nút tròn |
+|---|---|---|
+| Hôm nay, xem hôm nay | "Hôm nay" chọn | + (Ghi) |
+| Hôm nay, xem ngày khác | "Hôm nay" chọn | ✎ (Sửa) |
+| Bổ sung | "Bổ sung" chọn | + (Thêm sản phẩm) |
+| Tôi | "Tôi" chọn | ẩn |
+| Bàn phím mở | ẩn | ẩn |
+| Lần đầu mở app (chưa có hồ sơ) | chưa hiện, như hiện nay | chưa hiện, như hiện nay |
+
+## Nội dung chữ
+
+Không thêm chuỗi mới, dùng lại các chuỗi sẵn có: `homeTabToday`, `homeTabSupplements`, `homeTabMe`, `homeLogAction` ("Ghi"), `homeEditAction` ("Sửa"), `supplementsAddProduct` ("Thêm sản phẩm"). Ba chuỗi cuối dùng làm lời nhắc khi nhấn giữ và nhãn trình đọc màn hình của nút tròn.
+
+## Ghi chú khi làm
+
+- **Widget mới:** `ui/core/floating_tab_bar.dart`, gồm thanh và nút tròn. Màn chính đặt widget này vào `bottomNavigationBar`, nền trong suốt và `extendBody: true`; bỏ `floatingActionButton` của màn chính.
+- **Test:**
+  - đổi tab, chạm lại tab đang mở;
+  - nút tròn đổi biểu tượng theo ngày đang xem, ẩn ở tab Tôi;
+  - lời nhắc khi nhấn giữ;
+  - không tràn ở 360 dp với chữ 100% và 130%;
+  - mục cuối danh sách cuộn lên được trên thanh;
+  - `pumpApp` kiểm trợ năng.
+- **Golden** của màn chính sinh lại qua workflow CI.
+- **Ảnh máy ảo** trước và sau, sáng và tối.

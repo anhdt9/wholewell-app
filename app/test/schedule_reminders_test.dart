@@ -6,6 +6,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -51,7 +52,7 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
+    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Magie Cao'));
     await tester.pumpAndSettle();
@@ -124,7 +125,7 @@ void main() {
 
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
+    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kẽm 15'));
     await tester.pumpAndSettle();
@@ -329,7 +330,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(scheduler.syncedSlots, hasLength(1));
 
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
+    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hôm nay (đã uống 0/1)'));
     await tester.pumpAndSettle();

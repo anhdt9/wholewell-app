@@ -55,7 +55,7 @@ Finder _quick(String name) => find.bySemanticsLabel('Ghi 1 khẩu phần $name')
 
 /// Ghi → Bổ sung: tới bước chọn sản phẩm (2 lần chạm).
 Future<void> _openChooser(WidgetTester tester) async {
-  await tester.tap(find.text('Ghi'));
+  await tester.tap(find.byTooltip('Ghi'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Bổ sung').last);
   await tester.pumpAndSettle();

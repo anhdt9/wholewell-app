@@ -32,6 +32,7 @@ import 'package:wholewell/ui/onboarding/widgets/welcome_view.dart';
 import 'package:wholewell/ui/privacy_policy_screen.dart';
 import 'package:wholewell/ui/status/view_models/data_status_view_model.dart';
 import 'package:wholewell/ui/status/widgets/data_status_screen.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/a11y_exceptions.dart';
 import 'helpers/golden.dart';
@@ -218,7 +219,7 @@ const _tabs = ['Hôm nay', 'Bổ sung', 'Tôi'];
 
 /// Nhãn bị xuống dòng trong nút, thẻ chọn, mục thanh điều hướng.
 List<String> _wrappedLabels(WidgetTester tester) {
-  final hosts = find.byWidgetPredicate((w) => w is ButtonStyleButton || w is RawChip || w is NavigationDestination);
+  final hosts = find.byWidgetPredicate((w) => w is ButtonStyleButton || w is RawChip || w is FloatingTabBar);
   final wrapped = <String>[];
   for (final e in find.descendant(of: hosts, matching: find.byType(RichText)).evaluate()) {
     final paragraph = e.renderObject! as RenderParagraph;
@@ -393,11 +394,11 @@ void main() {
             final seeded = await _seeded(drive: drive);
             await pumpWholeWellApp(tester, seeded.state, textScale: textScale);
             await tester.pumpAndSettle();
-            final router = GoRouter.of(tester.element(find.byType(NavigationBar)));
+            final router = GoRouter.of(tester.element(find.byType(FloatingTabBar)));
 
             if (!drive) {
               for (final tab in _tabs) {
-                await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
+                await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text(tab)));
                 await tester.pumpAndSettle();
                 await check('tab $tab');
               }

@@ -13,6 +13,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/ui/home/widgets/home_screen.dart';
 import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -238,7 +239,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TodayDosesScreen), findsNothing);
 
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Bổ sung')));
+      await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, 'Bổ sung'), findsOneWidget);
       scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openUlAlerts));

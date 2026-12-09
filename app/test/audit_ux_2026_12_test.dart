@@ -13,6 +13,7 @@ import 'package:wholewell/ui/home/widgets/home_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
 import 'package:wholewell/ui/status/view_models/data_status_view_model.dart';
 import 'package:wholewell/ui/status/widgets/data_status_screen.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import '../testing/fakes/fake_backup_repository.dart';
 import '../testing/fakes/fake_onboarding_repository.dart';
@@ -52,7 +53,7 @@ Future<void> _scheduled(AppBootstrap state, String name, IngredientDraft ing, {S
   await state.addSchedule(pid, 8 * 60, 1, validFrom: '2026-11-01');
 }
 
-int _tab(WidgetTester tester) => tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+int _tab(WidgetTester tester) => tester.widget<FloatingTabBar>(find.byType(FloatingTabBar)).selectedIndex;
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
@@ -140,7 +141,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
       for (final tab in ['Bổ sung', 'Tôi']) {
-        await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
+        await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text(tab)));
         await tester.pumpAndSettle();
         expect(_tab(tester), isNot(0));
         await tester.binding.handlePopRoute();
@@ -175,7 +176,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Ghi'));
+      await tester.tap(find.byTooltip('Ghi'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Món ăn').last);
       await tester.pumpAndSettle();
