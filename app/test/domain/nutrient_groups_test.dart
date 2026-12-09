@@ -278,6 +278,40 @@ void main() {
     expect(none.epaDhaMg, 0, reason: 'không lọc thì vẫn có dòng EPA + DHA');
   });
 
+  test('chế độ 7 ngày: nhóm một chất không có nguồn (chạm mở Chi tiết chất), không có dòng EPA + DHA; số và dấu '
+      'vượt theo trung bình', () {
+    final foods = [
+      _food(1, 'Cơm gạo lứt', {'magnesium': 80}),
+    ];
+    final doses = [
+      _dose(1, [_supp('magnesium', 200), _free('EPA', 500, 'mg')], productId: 1),
+    ];
+    // Hai ngày có ghi: hôm nay (trên) và một ngày chỉ có 120 mg magie từ món ăn.
+    final period = averageReport(testPack, _profile, [
+      intakeItemsFor(foods, doses),
+      intakeItemsFor([
+        _food(2, 'Đậu đen', {'magnesium': 120}),
+      ], const []),
+    ]);
+    final v = buildNutrientGroups(
+      pack: testPack,
+      statuses: period.nutrients,
+      overLimitIds: {for (final f in period.ulFlags) f.nutrientId},
+      noFoodData: (_) => false,
+      groups: nutrientGroups(),
+      filter: NutrientListFilter.all,
+      foods: foods,
+      doses: doses,
+      productName: (_) => 'Magie',
+      sevenDays: true,
+    );
+    final mg = _single(v, 'magnesium');
+    expect(mg.sources, isEmpty);
+    expect(mg.expandable, isFalse);
+    expect(mg.entry.status.totalAmount, 200, reason: '(80 + 200 + 120) / 2 ngày có ghi');
+    expect(_multi(v, 'omega3').epaDhaMg, isNull);
+  });
+
   test('natri: có ở chất khác; vượt 2.300 mg thì có ở lọc Vượt', () {
     final foods = [
       _food(1, 'Bún bò', {'sodium': 1800}),

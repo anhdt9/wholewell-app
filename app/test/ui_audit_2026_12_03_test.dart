@@ -18,6 +18,7 @@ import 'package:wholewell/ui/supplements/view_models/product_boxes_view_model.da
 import 'package:wholewell/ui/supplements/view_models/product_info_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/product_boxes_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
+import 'package:wholewell/ui/today/widgets/nutrient_section.dart';
 
 import '../testing/fakes/fake_backup_repository.dart';
 import '../testing/fakes/fake_onboarding_repository.dart';
@@ -271,9 +272,11 @@ void main() {
     await pumpWholeWellApp(tester, state, textScale: 2);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    // "Hôm nay" có cả ở thanh điều hướng; nhãn đầy đủ "Hôm nay, 3/12" không còn bị cắt.
+    // "Hôm nay" có cả ở thanh điều hướng (và nút chọn chế độ của mục vi chất, đặc tả nutrients-7-day-view); nhãn đầy
+    // đủ "Hôm nay, 3/12" không còn bị cắt.
     expect(find.textContaining('Hôm nay,'), findsNothing);
-    expect(find.text('Hôm nay'), findsNWidgets(2));
+    final inNutrients = find.descendant(of: find.byType(TodayNutrientSection), matching: find.text('Hôm nay'));
+    expect(find.text('Hôm nay').evaluate().length - inNutrients.evaluate().length, 2);
     expect(find.bySemanticsLabel(RegExp('^Hôm nay, ')), findsOneWidget);
   });
 }

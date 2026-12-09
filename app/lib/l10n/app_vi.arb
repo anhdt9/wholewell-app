@@ -2995,7 +2995,7 @@
   },
   "nutrientMode7Days": "7 ngày",
   "@nutrientMode7Days": {
-    "description": "Chi tiết chất: chọn xem trung bình 7 ngày."
+    "description": "Chi tiết chất và mục vi chất ở Hôm nay: chọn xem trung bình 7 ngày."
   },
   "nutrientTotal": "Tổng mọi nguồn: {amount} {unit}",
   "@nutrientTotal": {
@@ -3542,6 +3542,16 @@
   "todayNutrientsHeader": "Vitamin và khoáng chất",
   "@todayNutrientsHeader": {
     "description": "Hôm nay: nhóm vi chất."
+  },
+  "todayNutrients7DaysInfo": "Trung bình {count} ngày có ghi, {from}–{to}",
+  "@todayNutrients7DaysInfo": {
+    "description": "Hôm nay, mục vi chất ở chế độ 7 ngày: số ngày có ghi và khoảng 7 ngày kết thúc ở ngày đang xem (d/m) (đặc tả nutrients-7-day-view).",
+    "placeholders": {"count": {"type": "int"}, "from": {"type": "String"}, "to": {"type": "String"}}
+  },
+  "todayNutrients7DaysNone": "Chưa có ngày nào có ghi, {from}–{to}",
+  "@todayNutrients7DaysNone": {
+    "description": "Hôm nay, mục vi chất ở chế độ 7 ngày khi 7 ngày đó không có ngày nào có ghi (đặc tả nutrients-7-day-view).",
+    "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}
   },
   "todayFilterAll": "Tất cả",
   "@todayFilterAll": {

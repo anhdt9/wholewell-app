@@ -2336,6 +2336,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayNutrientsHeader => 'Vitamin và khoáng chất';
 
   @override
+  String todayNutrients7DaysInfo(int count, String from, String to) {
+    return 'Trung bình $count ngày có ghi, $from–$to';
+  }
+
+  @override
+  String todayNutrients7DaysNone(String from, String to) {
+    return 'Chưa có ngày nào có ghi, $from–$to';
+  }
+
+  @override
   String get todayFilterAll => 'Tất cả';
 
   @override

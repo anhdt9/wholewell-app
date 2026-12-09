@@ -277,6 +277,12 @@ class TodayViewModel extends ChangeNotifier {
   DateTime get day => _viewedDay.day;
   bool get viewingToday => dayKey(_viewedDay.day) == dayKey(clock.now());
 
+  /// Ngày đang xem là hôm qua (nhãn "Hôm qua" của nút chọn chế độ ở mục vi chất).
+  bool get viewingYesterday {
+    final now = clock.now();
+    return dayKey(_viewedDay.day) == dayKey(DateTime(now.year, now.month, now.day - 1));
+  }
+
   /// Đổi ngày đang xem (không quá hôm nay).
   void setDay(DateTime d) => _viewedDay.setDay(d);
 
@@ -473,33 +479,58 @@ class TodayViewModel extends ChangeNotifier {
 
   DailyReport? _groupsFor;
   NutrientListFilter? _groupsFilter;
+  bool? _groupsSevenDays;
   List<ProductSummary>? _groupsProducts;
   NutrientGroupsView _groupsView = NutrientGroupsView.empty;
 
-  /// Vi chất của ngày đang xem theo nhóm, với bộ lọc [filter]. Tính lại khi báo cáo ngày, bộ lọc hoặc danh mục bổ sung
+  /// Vi chất của ngày đang xem theo nhóm, với bộ lọc [filter]; [sevenDays] thì theo trung bình 7 ngày ([period]), dấu vượt
+  /// theo cờ trung bình (đặc tả nutrients-7-day-view). Tính lại khi báo cáo ngày, bộ lọc, chế độ hoặc danh mục bổ sung
   /// (tên sản phẩm) đổi.
-  NutrientGroupsView nutrientGroupsView(NutrientListFilter filter) {
+  NutrientGroupsView nutrientGroupsView(NutrientListFilter filter, {bool sevenDays = false}) {
     final r = report;
     if (r == null) return NutrientGroupsView.empty;
     final products = _catalog.value.products;
-    if (!identical(r, _groupsFor) || filter != _groupsFilter || !identical(products, _groupsProducts)) {
+    if (!identical(r, _groupsFor) ||
+        filter != _groupsFilter ||
+        sevenDays != _groupsSevenDays ||
+        !identical(products, _groupsProducts)) {
       _groupsFor = r;
       _groupsFilter = filter;
+      _groupsSevenDays = sevenDays;
       _groupsProducts = products;
       final data = _data;
+      final avg = sevenDays ? period : null;
       _groupsView = buildNutrientGroups(
         pack: pack,
-        statuses: r.nutrients,
-        overLimitIds: {for (final f in ulFlags) f.nutrientId},
+        statuses: avg?.nutrients ?? r.nutrients,
+        overLimitIds: {for (final f in avg?.ulFlags ?? ulFlags) f.nutrientId},
         noFoodData: showsNoFoodData,
         groups: nutrientGroupDefs,
         filter: filter,
         foods: data.foods,
         doses: data.doses,
         productName: (id) => productOf(id)?.name,
+        sevenDays: avg != null,
       );
     }
     return _groupsView;
+  }
+
+  DailyReport? _periodFor;
+  PeriodReport? _period;
+
+  /// Trung bình mỗi ngày của các ngày có ghi trong 7 ngày kết thúc ở ngày đang xem (đặc tả nutrients-7-day-view); null
+  /// khi chưa có hồ sơ. Tính lười, chỉ khi người dùng chọn "7 ngày", và tính lại cùng lúc với [report] (nhật ký 7 ngày
+  /// đã đọc sẵn, đổi chế độ không đọc thêm CSDL).
+  PeriodReport? get period {
+    final r = report;
+    final p = _s.profile;
+    if (r == null || p == null) return null;
+    if (!identical(r, _periodFor)) {
+      _periodFor = r;
+      _period = _reports.period7(p, _data);
+    }
+    return _period;
   }
 
   /// Chất vượt giới hạn người dùng đã đọc hôm nay (mở Chi tiết chất, hoặc bảng phản hồi sau khi ghi; đặc tả

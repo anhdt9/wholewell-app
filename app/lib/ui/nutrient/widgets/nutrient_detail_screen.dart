@@ -19,9 +19,12 @@ import '../../core/text_measure.dart';
 import '../../core/system_bar_padding.dart';
 
 class NutrientDetailScreen extends StatefulWidget {
-  const NutrientDetailScreen({super.key, required this.viewModel});
+  const NutrientDetailScreen({super.key, required this.viewModel, this.initialSevenDays = false});
 
   final NutrientDetailViewModel viewModel;
+
+  /// Mở sẵn chế độ 7 ngày (mở từ mục vi chất của Hôm nay ở chế độ 7 ngày; đặc tả nutrients-7-day-view).
+  final bool initialSevenDays;
 
   @override
   State<NutrientDetailScreen> createState() => _NutrientDetailScreenState();
@@ -30,7 +33,7 @@ class NutrientDetailScreen extends StatefulWidget {
 class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
   /// Định dạng lượng theo đơn vị hiển thị, gán ở mỗi lần dựng.
   String Function(double) _amt = fmt;
-  bool _sevenDayMode = false;
+  late bool _sevenDayMode = widget.initialSevenDays;
 
   /// Nhóm đóng góp đang mở (theo khóa gộp); thu gọn khi đổi chế độ hay rời màn.
   final Set<Object> _expanded = {};
