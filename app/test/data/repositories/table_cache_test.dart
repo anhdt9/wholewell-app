@@ -1,5 +1,6 @@
 // TableCache (ADR 0015, refactor-plan 3.4, PR 5a-3b).
 import 'dart:async';
+import 'dart:io' show FileSystemException;
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,4 +166,35 @@ void main() {
     expect(await s.cache.read('k'), 1);
     expect(s.cache.entryCount, 0);
   });
+
+  test(
+    'lần đọc đầu lỗi: anyFirstLoadFailed báo lỗi; retryFailedLoads đọc lại; có giá trị cũ thì không coi là lỗi',
+    () async {
+      final journal = InMemoryJournalRepository();
+      final db = MemoryJournalDbService(journal);
+      var fail = true;
+      final cache = TableCache<String, int>(
+        db: db,
+        reads: {JournalTables.waterEntries},
+        load: (_, _) async => fail ? throw const FileSystemException('đọc lỗi') : 7,
+        empty: 0,
+      );
+      addTearDown(() async {
+        await cache.dispose();
+        await db.dispose();
+      });
+      final h = cache.listen('k', () {});
+      await _settle();
+      expect((h.loaded, anyFirstLoadFailed([h, null])), (false, true));
+
+      fail = false;
+      await retryFailedLoads([h]);
+      expect((h.loaded, h.value, anyFirstLoadFailed([h])), (true, 7, false));
+
+      fail = true;
+      await expectLater(h.refresh(), throwsA(isA<FileSystemException>()));
+      expect(h.error, isNotNull);
+      expect(anyFirstLoadFailed([h]), isFalse, reason: 'còn giá trị cũ thì vẫn hiện giá trị đó');
+    },
+  );
 }

@@ -48,6 +48,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
   Widget? _lastBody;
 
   Widget _build(BuildContext context) {
+    if (_vm.loadFailed) {
+      final l10n = AppLocalizations.of(context);
+      return ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: _vm.retryLoad);
+    }
     if (!_vm.loaded) return _lastBody ?? const SizedBox.shrink();
     return _lastBody = _buildLoaded(context);
   }

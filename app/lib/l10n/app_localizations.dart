@@ -283,6 +283,12 @@ abstract class AppLocalizations {
   /// **'Thử lại'**
   String get retryAction;
 
+  /// Màn không đọc được dữ liệu ở lần đầu (đi kèm nút Thử lại; rà soát sâu 09/12/2026, P1-1).
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được dữ liệu.'**
+  String get loadFailed;
+
   /// Tab Tôi: tiêu đề nhóm dòng.
   ///
   /// In vi, this message translates to:
@@ -4578,12 +4584,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{name}, {value}'**
   String todayNutrientSemantics(String name, String value);
-
-  /// Hôm nay: phạm vi giới hạn mọi nguồn.
-  ///
-  /// In vi, this message translates to:
-  /// **'tính mọi nguồn'**
-  String get todayUlScopeTotal;
 
   /// Hôm nay: phạm vi giới hạn chỉ bổ sung.
   ///

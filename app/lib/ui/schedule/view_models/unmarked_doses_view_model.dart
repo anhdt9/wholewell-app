@@ -63,6 +63,20 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
 
   bool get loaded => _unmarked.loaded && _catalog.loaded;
 
+  bool _disposed = false;
+
+  List<CacheHandle<Object?>?> get _loadHandles => [_unmarked, _catalog];
+
+  /// Lần đọc đầu lỗi: màn hiện lỗi kèm "Thử lại" thay vì vòng tải mãi (rà soát sâu 09/12/2026, P1-1).
+  bool get loadFailed => anyFirstLoadFailed(_loadHandles);
+
+  /// Đọc lại sau khi lỗi.
+  Future<void> retryLoad() async {
+    await retryFailedLoads(_loadHandles);
+    if (_disposed) return;
+    notifyListeners();
+  }
+
   List<UnmarkedDay> get days {
     final products = {for (final s in _catalog.value.products) s.product.id: s.product};
     final out = <UnmarkedDay>[];
@@ -97,6 +111,7 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _unmarked.cancel();
     _catalog.cancel();
     actions.take.removeListener(notifyListeners);

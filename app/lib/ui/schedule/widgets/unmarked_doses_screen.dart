@@ -33,6 +33,9 @@ class UnmarkedDosesScreen extends StatelessWidget {
         listenable: viewModel,
         builder: (context, _) {
           final vm = viewModel;
+          if (vm.loadFailed) {
+            return ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad);
+          }
           if (!vm.loaded) return const DelayedProgress();
           final days = vm.days;
           if (days.isEmpty) return EmptyState(icon: Symbols.check_circle, message: l10n.unmarkedEmpty);

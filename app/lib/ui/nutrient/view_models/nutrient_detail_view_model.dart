@@ -223,6 +223,20 @@ class NutrientDetailViewModel extends ChangeNotifier {
   /// Cache cài đặt và nhật ký đã đọc xong.
   bool get loaded => _settings.loaded && _dayData.loaded;
 
+  bool _disposed = false;
+
+  List<CacheHandle<Object?>?> get _loadHandles => [_settings, _dayData];
+
+  /// Lần đọc đầu lỗi: màn hiện lỗi kèm "Thử lại" thay vì vòng tải mãi (rà soát sâu 09/12/2026, P1-1).
+  bool get loadFailed => anyFirstLoadFailed(_loadHandles);
+
+  /// Đọc lại sau khi lỗi.
+  Future<void> retryLoad() async {
+    await retryFailedLoads(_loadHandles);
+    if (_disposed) return;
+    notifyListeners();
+  }
+
   /// null khi gói dữ liệu không có chất này.
   NutrientDef? get def => _pack.nutrients[nutrientId];
 
@@ -443,6 +457,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _settings.cancel();
     _dayData.cancel();
     _catalog?.cancel();

@@ -214,7 +214,9 @@ class ProductDetailScreen extends StatelessWidget {
     if (!vm.loaded || detail == null || summary == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.productDetailTitle)),
-        body: const DelayedProgress(),
+        body: vm.loadFailed
+            ? ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad)
+            : const DelayedProgress(),
       );
     }
     final p = detail.product;

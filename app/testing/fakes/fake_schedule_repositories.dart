@@ -13,20 +13,23 @@ import 'package:wholewell/domain/models/journal_entry_ref.dart';
 
 /// Người nghe giả của một giá trị trong bộ nhớ (đã đọc xong ngay).
 class FakeHandle<V> implements CacheHandle<V> {
-  FakeHandle(this._read, this.onChange, this._onCancel);
+  FakeHandle(this._read, this.onChange, this._onCancel, [this._error]);
 
   final V Function() _read;
   final VoidCallback onChange;
   final void Function(FakeHandle<V>) _onCancel;
 
+  /// Lỗi đọc giả lập (đọc lại lúc gọi); khác null thì handle chưa có giá trị.
+  final Object? Function()? _error;
+
   @override
   V get value => _read();
 
   @override
-  bool get loaded => true;
+  bool get loaded => error == null;
 
   @override
-  Object? get error => null;
+  Object? get error => _error?.call();
 
   @override
   Future<V> refresh() async => value;
@@ -43,6 +46,9 @@ class FakeScheduleRepository implements ScheduleRepository {
   final _unmarked = <UnmarkedDose>[];
   final _unmarkedHandles = <FakeHandle<List<UnmarkedDose>>>[];
   final _setsHandles = <FakeHandle<ScheduleSetsData>>[];
+
+  /// Lỗi giả lập khi đọc lịch của một ngày ([watchDay]); null là đọc được.
+  Object? dayReadError;
 
   /// Các thời gian biểu và lịch bị tắt; mặc định có thời gian biểu đầu tiên đang bật như CSDL mới.
   ScheduleSetsData _sets = (
@@ -180,7 +186,12 @@ class FakeScheduleRepository implements ScheduleRepository {
 
   @override
   CacheHandle<ScheduleDay> watchDay(String day, VoidCallback onChange) {
-    final h = FakeHandle<ScheduleDay>(() => _byDay[day] ?? emptyScheduleDay, onChange, (h) => _handles[day]?.remove(h));
+    final h = FakeHandle<ScheduleDay>(
+      () => _byDay[day] ?? emptyScheduleDay,
+      onChange,
+      (h) => _handles[day]?.remove(h),
+      () => dayReadError,
+    );
     (_handles[day] ??= []).add(h);
     return h;
   }

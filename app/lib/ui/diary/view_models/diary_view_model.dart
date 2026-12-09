@@ -145,6 +145,18 @@ class DiaryViewModel extends ChangeNotifier {
       (_settings?.loaded ?? false) &&
       (_catalog?.loaded ?? false);
 
+  List<CacheHandle<Object?>?> get _loadHandles => [_day, _water, _settings, _catalog];
+
+  /// Lần đọc đầu lỗi: màn hiện lỗi kèm "Thử lại" thay vì vòng tải mãi (rà soát sâu 09/12/2026, P1-1).
+  bool get loadFailed => anyFirstLoadFailed(_loadHandles);
+
+  /// Đọc lại sau khi lỗi.
+  Future<void> retryLoad() async {
+    await retryFailedLoads(_loadHandles);
+    if (_disposed) return;
+    notifyListeners();
+  }
+
   /// Sản phẩm [id] trong kho, kể cả đã cất; null khi không có.
   Product? product(int? id) => _catalog?.value.products.where((s) => s.product.id == id).firstOrNull?.product;
 

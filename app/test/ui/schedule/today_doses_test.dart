@@ -628,6 +628,22 @@ void main() {
     expect(find.text('05:00'), findsOneWidget);
   });
 
+  testWidgets('màn: đọc lịch lỗi thì báo lỗi kèm Thử lại, không quay vòng tải mãi (rà soát sâu 09/12, P1-1)', (
+    tester,
+  ) async {
+    final f = _Fakes()..schedules.dayReadError = Exception('đọc lỗi');
+    f.schedules.setDay(_today, (schedules: [_at(6, 4, 9 * 60)], occurrences: const []));
+    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+    expect(find.text('Không tải được dữ liệu.'), findsOneWidget);
+    expect(find.byType(DelayedProgress), findsNothing);
+
+    f.schedules.dayReadError = null;
+    await tester.tap(find.text('Thử lại'));
+    await tester.pumpAndSettle();
+    expect(find.text('Không tải được dữ liệu.'), findsNothing);
+    expect(find.text('09:00'), findsOneWidget);
+  });
+
   testWidgets('màn: không hiện lưu ý lịch dưới từng giờ (đợt sửa lỗi 1, mục 1)', (tester) async {
     const calcium = ProductIngredient(
       id: 1,
