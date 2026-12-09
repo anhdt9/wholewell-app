@@ -191,6 +191,39 @@ void main() {
         expect(dose.at, DateTime(2026, 11, 29, 8, 40));
       });
     });
+
+    testWidgets('thẻ lần uống quá giờ ở Hôm nay: Đánh dấu mở Lần uống hôm nay ở đúng giờ đó (rà soát UX 09/12, U2)', (
+      tester,
+    ) async {
+      await withClock(Clock.fixed(DateTime(2026, 11, 29, 10, 30)), () async {
+        final state = await _readyState(pack);
+        addTearDown(state.dispose);
+        final pid = await state.createProductWithIngredientsAndBox(
+          name: 'Kẽm 15',
+          countUnit: CountUnit.tablet,
+          unitsPerServing: 1,
+          ingredients: const [
+            IngredientDraft(
+              nutrientId: 'zinc',
+              amountPerServing: 15,
+              unit: 'mg',
+              labelAmount: 15,
+              labelUnit: 'mg',
+              origin: IngredientOrigin.manual,
+              confirmed: true,
+            ),
+          ],
+          initialBoxRemaining: 30,
+        );
+        await state.addSchedule(pid, 8 * 60, 1, validFrom: '2026-11-01');
+        await pumpWholeWellApp(tester, state);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(OutlinedButton, 'Đánh dấu'));
+        await tester.pumpAndSettle();
+        expect(tester.widget<TodayDosesScreen>(find.byType(TodayDosesScreen)).initialTime, 8 * 60);
+      });
+    });
   });
 
   group('L4: không nháy ngày trống khi đang tải', () {

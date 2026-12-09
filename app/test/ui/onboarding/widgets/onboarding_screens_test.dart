@@ -156,6 +156,29 @@ void main() {
     expect(repo.calls, ['first:30:male:false']);
   });
 
+  testWidgets('điều kiện: chọn Có ở câu thuốc hoặc bệnh mạn tính thì nói vẫn dùng được (rà soát UX 09/12, U8)', (
+    tester,
+  ) async {
+    const note = 'Bạn vẫn dùng được ứng dụng. App chỉ thêm dòng nhắc chung và không đổi các con số.';
+    final repo = FakeOnboardingRepository();
+    await _openEligibility(tester, repo);
+    await tester.enterText(find.widgetWithText(TextField, 'Tuổi'), '30');
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Nam'));
+    expect(find.text(note), findsNothing);
+
+    await _tap(tester, find.text('Có'));
+    expect(find.text(note), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text(note)).dy,
+      greaterThan(tester.getBottomLeft(find.byType(SegmentedButton<bool>).last).dy),
+      reason: 'ngay dưới lựa chọn',
+    );
+
+    await _tap(tester, find.text('Không'));
+    expect(find.text(note), findsNothing);
+  });
+
   testWidgets('điều kiện: Nữ phải trả lời câu mang thai; Có thì chưa dùng được; đổi sang Nam thì dùng được', (
     tester,
   ) async {

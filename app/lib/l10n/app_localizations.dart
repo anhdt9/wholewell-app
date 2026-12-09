@@ -568,7 +568,7 @@ abstract class AppLocalizations {
   /// Màn Sao lưu: giới thiệu Drive.
   ///
   /// In vi, this message translates to:
-  /// **'Dữ liệu gửi lên thư mục ẩn (appDataFolder) trên Google Drive ở dạng đã mã hóa.'**
+  /// **'Bản sao được mã hóa rồi lưu trong thư mục riêng của ứng dụng trên Google Drive. Thư mục này không hiện trong Drive của bạn.'**
   String get backupDriveIntro;
 
   /// Màn Sao lưu: tiêu đề phần tệp.
@@ -1158,6 +1158,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang dùng thuốc theo chỉ định của bác sĩ, hoặc có bệnh mạn tính (vd. thận, gan, tim, tiểu đường)?'**
   String get onbCautionQuestion;
+
+  /// Điều kiện: dòng phụ dưới câu hỏi thuốc hoặc bệnh mạn tính khi chọn Có (rà soát UX 09/12/2026, U8).
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn vẫn dùng được ứng dụng. App chỉ thêm dòng nhắc chung và không đổi các con số.'**
+  String get onbCautionYesNote;
 
   /// Chưa dùng được (nâng cấp): nút.
   ///
@@ -3379,28 +3385,28 @@ abstract class AppLocalizations {
   /// **'phút'**
   String get workoutMinutesSuffix;
 
-  /// Thêm buổi tập: hoạt động đang chọn, calo rồi MET.
+  /// Thêm buổi tập: hoạt động đang chọn và calo (không hiện MET; rà soát UX 09/12/2026, U6).
   ///
   /// In vi, this message translates to:
-  /// **'{name}: khoảng {kcal} kcal, MET {met}'**
-  String workoutSummary(String name, int kcal, String met);
+  /// **'{name}: khoảng {kcal} kcal'**
+  String workoutSummary(String name, int kcal);
 
-  /// Thêm buổi tập: hoạt động đang chọn khi chưa tính được calo.
+  /// Thêm buổi tập: hoạt động đang chọn khi không có calo (chưa nhập thời lượng hoặc tắt hiện số calo); {met} là MET nói bằng lời thường.
   ///
   /// In vi, this message translates to:
-  /// **'{name}: MET {met}'**
+  /// **'{name}: gắng sức gấp {met} lần lúc ngồi yên'**
   String workoutSummaryMet(String name, String met);
 
-  /// Sửa buổi tập: calo rồi MET của hoạt động đang chọn.
+  /// Sửa buổi tập: calo của hoạt động đang chọn (không hiện MET; rà soát UX 09/12/2026, U6).
   ///
   /// In vi, this message translates to:
-  /// **'Khoảng {kcal} kcal, MET {met}'**
-  String workoutEnergy(int kcal, String met);
+  /// **'Khoảng {kcal} kcal'**
+  String workoutEnergy(int kcal);
 
-  /// Sửa buổi tập: MET khi chưa tính được calo.
+  /// Sửa buổi tập: khi không có calo; {met} là MET nói bằng lời thường.
   ///
   /// In vi, this message translates to:
-  /// **'MET {met}'**
+  /// **'Gắng sức gấp {met} lần lúc ngồi yên'**
   String workoutMet(String met);
 
   /// Sửa buổi tập: dòng phụ của hoạt động đang chọn.

@@ -223,6 +223,10 @@ class AppCoordinator {
     });
   }
 
+  /// Lần uống hôm nay, cuộn sẵn tới giờ của lần nhắc khi thông báo có giờ (rà soát UX 09/12/2026, U2).
+  static String _todayDosesAt(int? timeOfDay) =>
+      timeOfDay == null ? AppRoutes.todayDoses : AppRoutes.todayDosesAt(timeOfDay);
+
   Future<void> _handleAction(NotificationAction action) async {
     if (_disposed || !_homeActive) return;
     switch (action.kind) {
@@ -231,9 +235,9 @@ class AppCoordinator {
         final shown =
             tod != null &&
             await presentReminderConfirm(_router, timeOfDay: tod, scheduleIds: action.scheduleIds, day: action.day);
-        if (!shown) unawaited(_router.push<void>(AppRoutes.todayDoses));
+        if (!shown) unawaited(_router.push<void>(_todayDosesAt(tod)));
       case NotificationActionKind.openTodayDoses:
-        unawaited(_router.push<void>(AppRoutes.todayDoses));
+        unawaited(_router.push<void>(_todayDosesAt(action.timeOfDayMinutes)));
       case NotificationActionKind.openUlAlerts:
         // Đặc tả schedule-reminders: chạm thì mở Chi tiết cảnh báo (rà soát UX 04/12/2026, mục 9).
         if (await _popToRoot() && !_disposed) _ulAlerts.value++;

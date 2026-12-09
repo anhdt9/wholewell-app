@@ -108,6 +108,9 @@ Finder _radio(Activity a) => find.byWidgetPredicate((w) => w is RadioListTile<St
 
 Finder get _anyMet => find.textContaining('MET');
 
+/// Lời thường thay chữ MET khi không có calo (rà soát UX 09/12/2026, U6).
+String _effort(String met) => 'gắng sức gấp $met lần lúc ngồi yên';
+
 ProfileViewModel _profileVm(FakeJournalDayRepository repo, FakeSettingsRepository settings) {
   final vm = ProfileViewModel(
     settings: settings,
@@ -267,28 +270,31 @@ void main() {
       expect(_radioCodes(tester).first, _acts[2].code);
     });
 
-    testWidgets('dòng danh sách chỉ có calo theo số phút; hoạt động đang chọn hiện calo rồi MET', (tester) async {
-      final a = _acts.first;
-      await pumpScreen(tester, WorkoutLogScreen(viewModel: _workoutVm(FakeJournalDayRepository())));
-      expect(find.descendant(of: _radio(a), matching: find.text('${_kcal(a, 30)} kcal')), findsOneWidget);
-      expect(_anyMet, findsNothing);
+    testWidgets(
+      'dòng danh sách chỉ có calo theo số phút; hoạt động đang chọn hiện calo, chưa có calo thì nói mức gắng sức',
+      (tester) async {
+        final a = _acts.first;
+        await pumpScreen(tester, WorkoutLogScreen(viewModel: _workoutVm(FakeJournalDayRepository())));
+        expect(find.descendant(of: _radio(a), matching: find.text('${_kcal(a, 30)} kcal')), findsOneWidget);
+        expect(_anyMet, findsNothing);
 
-      await tester.enterText(find.widgetWithText(TextField, 'Thời lượng'), '60');
-      await tester.pumpAndSettle();
-      expect(find.descendant(of: _radio(a), matching: find.text('${_kcal(a, 60)} kcal')), findsOneWidget);
+        await tester.enterText(find.widgetWithText(TextField, 'Thời lượng'), '60');
+        await tester.pumpAndSettle();
+        expect(find.descendant(of: _radio(a), matching: find.text('${_kcal(a, 60)} kcal')), findsOneWidget);
 
-      await tester.tap(_radio(a));
-      await tester.pumpAndSettle();
-      expect(find.text('${_name(a)}: khoảng ${_kcal(a, 60)} kcal, MET ${fmt(a.met)}'), findsOneWidget);
-      expect(_anyMet, findsOneWidget, reason: 'MET chỉ ở dòng đang chọn');
+        await tester.tap(_radio(a));
+        await tester.pumpAndSettle();
+        expect(find.text('${_name(a)}: khoảng ${_kcal(a, 60)} kcal'), findsOneWidget);
+        expect(_anyMet, findsNothing, reason: 'không hiện chữ MET');
 
-      await tester.enterText(find.widgetWithText(TextField, 'Thời lượng'), '');
-      await tester.pumpAndSettle();
-      expect(find.textContaining('kcal'), findsNothing);
-      expect(find.text('${_name(a)}: MET ${fmt(a.met)}'), findsOneWidget);
-    });
+        await tester.enterText(find.widgetWithText(TextField, 'Thời lượng'), '');
+        await tester.pumpAndSettle();
+        expect(find.textContaining('kcal'), findsNothing);
+        expect(find.text('${_name(a)}: ${_effort(fmt(a.met))}'), findsOneWidget);
+      },
+    );
 
-    testWidgets('ẩn calo: dòng danh sách không có phụ đề, hoạt động đang chọn chỉ còn MET', (tester) async {
+    testWidgets('ẩn calo: dòng danh sách không có phụ đề, hoạt động đang chọn chỉ còn mức gắng sức', (tester) async {
       final a = _acts.first;
       final vm = _workoutVm(
         FakeJournalDayRepository(),
@@ -298,7 +304,7 @@ void main() {
       expect(tester.widget<RadioListTile<String>>(_radio(a)).subtitle, isNull);
       await tester.tap(_radio(a));
       await tester.pumpAndSettle();
-      expect(find.text('${_name(a)}: MET ${fmt(a.met)}'), findsOneWidget);
+      expect(find.text('${_name(a)}: ${_effort(fmt(a.met))}'), findsOneWidget);
       expect(find.textContaining('kcal'), findsNothing);
     });
 
@@ -345,7 +351,7 @@ void main() {
       expect(find.widgetWithText(ListTile, _name(_acts.first)), findsOneWidget);
       expect(find.text('Hoạt động'), findsOneWidget);
       expect(find.widgetWithText(ListTile, '18:05'), findsOneWidget);
-      expect(find.text('MET ${fmt(_acts.first.met)}'), findsOneWidget);
+      expect(find.text('Gắng sức gấp ${fmt(_acts.first.met)} lần lúc ngồi yên'), findsOneWidget);
       expect(find.textContaining('kcal'), findsNothing);
       expect(find.text('Xóa khỏi nhật ký').hitTestable(), findsOneWidget);
     });
@@ -356,7 +362,7 @@ void main() {
         final repo = FakeJournalDayRepository()..recentActivities = [other.code, _acts.first.code];
         final vm = _workoutVm(repo, editing: record(DateTime(2026, 11, 20, 18, 5)));
         await pumpScreen(tester, WorkoutLogScreen(viewModel: vm));
-        expect(find.text('Khoảng ${_kcal(_acts.first, 30)} kcal, MET ${fmt(_acts.first.met)}'), findsOneWidget);
+        expect(find.text('Khoảng ${_kcal(_acts.first, 30)} kcal'), findsOneWidget);
 
         await tester.tap(find.text('Hoạt động'));
         await tester.pumpAndSettle();
@@ -376,7 +382,7 @@ void main() {
         await tester.tap(find.text('Giờ'));
         await tester.pumpAndSettle();
         await typePickedTime(tester, 7, 15);
-        expect(find.text('Khoảng ${_kcal(other, 45)} kcal, MET ${fmt(other.met)}'), findsOneWidget);
+        expect(find.text('Khoảng ${_kcal(other, 45)} kcal'), findsOneWidget);
         await tester.tap(find.text('Lưu'));
         await tester.pumpAndSettle();
         expect(repo.writes, ['workout:update:3:${other.code}:45.0@07:15']);

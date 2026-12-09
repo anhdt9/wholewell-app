@@ -1,6 +1,8 @@
 /// Tab Bổ sung: thẻ Lần uống hôm nay và kho từng sản phẩm (số còn lại, hạn dùng, lịch vượt giới hạn, lưu ý lịch).
 library;
 
+import 'dart:math' as math;
+
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:journal_db/models.dart';
@@ -242,7 +244,8 @@ class _PreviewLine extends StatelessWidget {
   }
 }
 
-/// Dòng cảnh báo lịch vượt giới hạn ở đầu thẻ "Lần uống hôm nay": biểu tượng và chữ màu cảnh báo, một dòng.
+/// Dòng cảnh báo lịch vượt giới hạn ở đầu thẻ "Lần uống hôm nay": biểu tượng và chữ màu cảnh báo. Chật thì xuống dòng,
+/// không cắt tên chất (rà soát UX 09/12/2026, U3); biểu tượng ngang dòng đầu.
 class _OverLimitLine extends StatelessWidget {
   const _OverLimitLine(this.text);
 
@@ -251,18 +254,18 @@ class _OverLimitLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = context.wwColors.warning;
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(color: color);
+    // Biểu tượng 16 dp giữa dòng chữ đầu (cao dòng theo cỡ chữ hệ thống).
+    final lineHeight = MediaQuery.textScalerOf(context).scale((style?.fontSize ?? 14) * (style?.height ?? 1.43));
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ExcludeSemantics(child: Icon(Symbols.warning, size: 16, color: color)),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color),
-          ),
+        Padding(
+          padding: EdgeInsets.only(top: math.max(0, (lineHeight - 16) / 2)),
+          child: ExcludeSemantics(child: Icon(Symbols.warning, size: 16, color: color)),
         ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(child: Text(text, style: style)),
       ],
     );
   }

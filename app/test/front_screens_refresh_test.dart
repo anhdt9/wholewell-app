@@ -141,4 +141,25 @@ void main() {
     expect(find.textContaining('Giới hạn an toàn (350 mg)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Chi tiết chất: cuộn khuất tên chất ở thân thì thanh trên ghi tên chất (rà soát UX 09/12/2026, U7)', (
+    tester,
+  ) async {
+    usePhoneViewport(tester, size: const Size(360, 400));
+    final state = await _makeState(pack);
+    addTearDown(state.dispose);
+    await pumpApp(tester, state, testNutrientDetailScreen(state, 'magnesium'));
+
+    final bar = find.byType(AppBar);
+    expect(find.descendant(of: bar, matching: find.text('Chi tiết chất')), findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.text('Magie')), findsNothing);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: bar, matching: find.text('Magie')), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: bar, matching: find.text('Chi tiết chất')), findsOneWidget);
+  });
 }

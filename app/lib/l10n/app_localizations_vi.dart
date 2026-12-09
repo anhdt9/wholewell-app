@@ -283,7 +283,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupDriveNever => 'Chưa sao lưu lên Drive';
 
   @override
-  String get backupDriveIntro => 'Dữ liệu gửi lên thư mục ẩn (appDataFolder) trên Google Drive ở dạng đã mã hóa.';
+  String get backupDriveIntro =>
+      'Bản sao được mã hóa rồi lưu trong thư mục riêng của ứng dụng trên Google Drive. Thư mục này không hiện trong Drive của bạn.';
 
   @override
   String get backupFileHeader => 'Tệp mã hóa trên máy';
@@ -589,6 +590,9 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get onbCautionQuestion =>
       'Đang dùng thuốc theo chỉ định của bác sĩ, hoặc có bệnh mạn tính (vd. thận, gan, tim, tiểu đường)?';
+
+  @override
+  String get onbCautionYesNote => 'Bạn vẫn dùng được ứng dụng. App chỉ thêm dòng nhắc chung và không đổi các con số.';
 
   @override
   String get onbWipeAll => 'Xóa toàn bộ dữ liệu';
@@ -1850,23 +1854,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get workoutMinutesSuffix => 'phút';
 
   @override
-  String workoutSummary(String name, int kcal, String met) {
-    return '$name: khoảng $kcal kcal, MET $met';
+  String workoutSummary(String name, int kcal) {
+    return '$name: khoảng $kcal kcal';
   }
 
   @override
   String workoutSummaryMet(String name, String met) {
-    return '$name: MET $met';
+    return '$name: gắng sức gấp $met lần lúc ngồi yên';
   }
 
   @override
-  String workoutEnergy(int kcal, String met) {
-    return 'Khoảng $kcal kcal, MET $met';
+  String workoutEnergy(int kcal) {
+    return 'Khoảng $kcal kcal';
   }
 
   @override
   String workoutMet(String met) {
-    return 'MET $met';
+    return 'Gắng sức gấp $met lần lúc ngồi yên';
   }
 
   @override
