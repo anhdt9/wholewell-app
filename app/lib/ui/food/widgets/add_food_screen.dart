@@ -1,17 +1,21 @@
-/// Màn Ghi món: chọn bữa, món gần đây, món đã lưu, tìm trong thư viện (màn tìm toàn màn hình) và chuyển sang Nhập theo
-/// nhãn (route `/add-food`).
+/// Màn Ghi món: chọn bữa, món vừa ghi, món gần đây, món đã lưu, tìm trong thư viện (màn tìm toàn màn hình) và chuyển
+/// sang Nhập theo nhãn (route `/add-food`). Ghi xong một món thì ở lại để ghi tiếp; phản hồi hiện trên màn này, món vào
+/// mục "Vừa ghi" (đặc tả food-multi-log).
 library;
 
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:health_engine/health_engine.dart' show IntakeSource;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../common/delete_undo.dart';
 import '../../common/food_feedback_sheet.dart';
+import '../../common/swipe_to_delete.dart';
 import '../../labels.dart';
 import '../view_models/add_food_view_model.dart';
 import '../view_models/food_portion_view_model.dart';
@@ -32,8 +36,8 @@ class AddFoodScreen extends StatefulWidget {
 class _AddFoodScreenState extends State<AddFoodScreen> {
   final _search = SearchController();
 
-  /// Route của màn tìm, ghi lại khi dựng thân màn tìm.
-  Route<Object?>? _searchRoute;
+  /// Danh sách chính: ghi xong từ màn khác (màn tìm, khẩu phần, nhãn) thì cuộn về đầu để thấy mục "Vừa ghi".
+  final _list = ScrollController();
 
   /// Món gần đây đang ghi: mọi dòng tắt, dòng này có vòng xoay (rà soát 03/12, T4).
   int? _loggingRecentId;
@@ -50,6 +54,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   void dispose() {
     _vm.archiveCustom.removeListener(_onWriteResult);
     _search.dispose();
+    _list.dispose();
     super.dispose();
   }
 
@@ -60,16 +65,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
   }
 
-  /// Đóng màn tìm nếu đang mở (để thấy báo lỗi trên màn này).
+  /// Đóng màn tìm nếu đang mở (để thấy báo lỗi, phản hồi và mục "Vừa ghi" trên màn này). Đóng thì xóa chữ đã gõ.
   void _closeSearch() {
     if (_search.isOpen) _search.closeView(null);
-  }
-
-  /// Ghi xong, sắp đóng màn Ghi món: gỡ màn tìm ngay (đóng có hoạt ảnh thì màn tìm còn dựng sau khi màn này đã hủy).
-  void _dropSearch() {
-    final route = _searchRoute;
-    if (route != null && route.isActive) route.navigator?.removeRoute(route);
-    _searchRoute = null;
   }
 
   void _onSearchClosed() {
@@ -77,59 +75,80 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     unawaited(_vm.clearSearch());
   }
 
-  Future<void> _finishWithFeedback(FoodLogFeedback fb) async {
+  /// Ghi xong từ màn tìm, màn khẩu phần hay Nhập theo nhãn: đóng màn tìm, cuộn về đầu để thấy món trong "Vừa ghi".
+  Future<void> _afterLogElsewhere(FoodLogFeedback fb) async {
+    _closeSearch();
+    await _vm.addLogged(fb);
+    if (!mounted) return;
+    if (_list.hasClients) _list.jumpTo(0);
+    await _presentFeedback(fb);
+  }
+
+  /// Phản hồi của một lần ghi, trên màn này (đặc tả food-multi-log): thông báo nhỏ có Hoàn tác, hoặc bảng cảnh báo khi
+  /// có chất mới vượt giới hạn. Thông báo nhỏ còn hiện sau khi rời màn, nên hoàn tác và sửa đi qua đối tượng chỉ giữ
+  /// repository.
+  Future<void> _presentFeedback(FoodLogFeedback fb) async {
     if (!mounted) return;
     final vm = _vm;
-    final pack = vm.pack;
-    final nav = Navigator.of(context);
-    nav.pop(fb);
-    if (!nav.mounted) return;
     final savedId = fb.savedFoodId;
-    // `nav.pop` hủy ViewModel của màn: hoàn tác và sửa đi qua đối tượng chỉ giữ repository.
     final followUp = savedId == null ? null : vm.followUpFor(savedId);
     await presentFoodFeedback(
-      nav.context,
+      context,
       feedback: fb,
-      pack: pack,
+      pack: vm.pack,
       onUndo: followUp?.undo,
       onEdit: followUp == null
           ? null
           : () async {
               final entry = await followUp.load();
-              if (entry != null && nav.mounted) {
-                final editVm = followUp.createEditFood(entry);
-                final FoodLogFeedback? editFb;
-                try {
-                  editFb = await nav.push<FoodLogFeedback>(
-                    MaterialPageRoute(builder: (_) => EditFoodScreen(viewModel: editVm)),
-                  );
-                } finally {
-                  editVm.dispose();
-                }
-                if (editFb != null && nav.mounted) {
-                  await presentFoodFeedback(nav.context, feedback: editFb, pack: pack);
-                }
-              }
+              if (entry != null && mounted) await _editLogged(entry);
             },
     );
   }
 
+  /// Sửa một món đã ghi (dòng "Vừa ghi" hoặc "Sửa" trên phản hồi); lưu xong thì phản hồi trên màn này.
+  Future<void> _editLogged(FoodEntry entry) async {
+    final editVm = _vm.createEditFood(entry);
+    final FoodLogFeedback? fb;
+    try {
+      fb = await Navigator.of(context)
+          .push<FoodLogFeedback>(MaterialPageRoute(builder: (_) => EditFoodScreen(viewModel: editVm)));
+    } finally {
+      editVm.dispose();
+    }
+    if (fb != null && mounted) await presentFoodFeedback(context, feedback: fb, pack: _vm.pack);
+  }
+
+  /// Vuốt xóa một dòng "Vừa ghi": xóa ngay, "Đã xóa …" kèm Hoàn tác như Nhật ký ngày.
+  Future<void> _deleteLogged(FoodEntry entry) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    showDeleteResult(messenger, l10n, entry.name, await _vm.deleteLogged(entry.id));
+  }
+
   Future<void> _tapRecent(FoodEntry e) async {
     if (_loggingRecentId != null) return;
-    _dropSearch();
+    final fromSearch = _search.isOpen;
     setState(() => _loggingRecentId = e.id);
     final failedText = AppLocalizations.of(context).saveFailedSnack;
+    late final FoodLogFeedback fb;
     try {
       await _vm.logRecent.execute(e);
-      final fb = switch (_vm.logRecent.result) {
+      fb = switch (_vm.logRecent.result) {
         Ok<FoodLogFeedback>(:final value) => value,
         _ => FoodLogFeedback(summary: TextSummary(failedText), failed: true),
       };
       if (!fb.failed) unawaited(HapticFeedback.lightImpact());
-      await _finishWithFeedback(fb);
+      if (fromSearch) {
+        _closeSearch();
+      }
+      // Các dòng chỉ bật lại khi mục "Vừa ghi" đã có món, để lần chạm sau không trúng dòng đang dịch chỗ.
+      await _vm.addLogged(fb);
     } finally {
       if (mounted) setState(() => _loggingRecentId = null);
     }
+    if (fromSearch && mounted && _list.hasClients) _list.jumpTo(0);
+    await _presentFeedback(fb);
   }
 
   Future<void> _openLibraryDetail(FoodSummary s) async {
@@ -153,7 +172,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   }
 
   /// Màn Chọn khẩu phần dùng ViewModel riêng, hủy khi màn đóng. Mở trên màn tìm (nếu đang mở): quay lại thì còn kết
-  /// quả, ghi xong thì đóng cả màn tìm.
+  /// quả, ghi xong thì đóng cả màn tìm và ở lại Ghi món.
   Future<void> _openPortion(FoodPortionViewModel portionVm) async {
     final FoodLogFeedback? fb;
     try {
@@ -163,8 +182,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       portionVm.dispose();
     }
     if (fb == null || !mounted) return;
-    _dropSearch();
-    await _finishWithFeedback(fb);
+    await _afterLogElsewhere(fb);
   }
 
   Future<void> _openLabelScreen() async {
@@ -178,8 +196,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       labelVm.dispose();
     }
     if (fb == null || !mounted) return;
-    _dropSearch();
-    await _finishWithFeedback(fb);
+    await _afterLogElsewhere(fb);
   }
 
   Future<void> _confirmArchiveCustom(CustomFood c) async {
@@ -200,9 +217,20 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
     final title = vm.isToday ? l10n.addFoodTitle : l10n.addFoodTitleDay(vm.day.day, vm.day.month);
+    final logged = vm.sessionLogged;
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          // Mọi món đã lưu khi ghi: "Xong" chỉ là lối thoát rõ ràng, làm như nút quay lại (đặc tả food-multi-log).
+          if (logged.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+              child: TextButton(onPressed: () => Navigator.of(context).maybePop(), child: Text(l10n.addFoodDone)),
+            ),
+        ],
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -224,7 +252,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
           ),
           Expanded(
             child: _LazyList(
+              controller: _list,
               rows: [
+                if (logged.isNotEmpty) ...[
+                  () => SectionHeader(l10n.addFoodSessionHeader(logged.length)),
+                  for (final f in logged) () => _buildLoggedTile(l10n, f),
+                ],
                 if (vm.recentsLoaded && vm.recents.isEmpty && vm.customs.isEmpty)
                   () => Gutter(top: AppSpacing.sm, bottom: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
                 ..._recentAndSavedRows(l10n, showMenu: true),
@@ -239,7 +272,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   /// Thân màn tìm: chưa gõ thì món gần đây và món đã lưu; gõ rồi thì món đã lưu và kết quả thư viện.
   Widget _searchResults(BuildContext context) {
-    _searchRoute = ModalRoute.of(context);
     return ListenableBuilder(
       listenable: _vm,
       builder: (context, _) {
@@ -310,6 +342,22 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       ],
     );
   }
+
+  /// Một món trong "Vừa ghi": cùng kiểu dòng "Đã ghi hôm nay"; chạm mở Sửa món, vuốt sang trái xóa ngay.
+  Widget _buildLoggedTile(AppLocalizations l10n, FoodEntry f) => SwipeToDelete(
+    dismissKey: ValueKey('logged-${f.id}-${_vm.failedDeletes}'),
+    onDelete: () => unawaited(_deleteLogged(f)),
+    child: EntryTile(
+      hideCalories: _vm.hideCalories,
+      leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified) ? Symbols.local_drink : Symbols.restaurant,
+      title: f.name,
+      subtitle: l10n.foodEntrySubtitle(f, withMeal: true),
+      timeText: fmtTime24(f.at),
+      kcal: f.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
+      isEstimate: f.foodRef?.startsWith('recipe:') ?? false,
+      onTap: () => unawaited(_editLogged(f)),
+    ),
+  );
 
   Widget _buildRecentTile(AppLocalizations l10n, FoodEntry r) {
     final kcal = r.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0));
@@ -404,12 +452,14 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
 /// Danh sách chỉ dựng các dòng đang hiện (cộng vùng đệm cuộn); mỗi dòng là một hàm dựng.
 class _LazyList extends StatelessWidget {
-  const _LazyList({required this.rows});
+  const _LazyList({required this.rows, this.controller});
 
   final List<Widget Function()> rows;
+  final ScrollController? controller;
 
   @override
   Widget build(BuildContext context) => ListView.builder(
+    controller: controller,
     padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
     itemCount: rows.length,
     itemBuilder: (context, i) => rows[i](),

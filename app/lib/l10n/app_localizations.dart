@@ -1447,6 +1447,18 @@ abstract class AppLocalizations {
   /// **'Không thấy món?'**
   String get addFoodNoMatch;
 
+  /// Ghi món: nút trên thanh trên khi đã ghi ít nhất một món, về màn trước như nút quay lại (đặc tả food-multi-log).
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get addFoodDone;
+
+  /// Ghi món: tiêu đề mục các món đã ghi trong lần mở màn này (đặc tả food-multi-log).
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa ghi ({count})'**
+  String addFoodSessionHeader(int count);
+
   /// Nhãn món tự nhập.
   ///
   /// In vi, this message translates to:

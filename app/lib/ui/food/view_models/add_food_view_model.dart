@@ -1,4 +1,5 @@
-/// ViewModel của màn Ghi món (PR 6.5a): bữa, món gần đây, món đã lưu, tìm trong thư viện, ghi lại món gần đây.
+/// ViewModel của màn Ghi món (PR 6.5a): bữa, món gần đây, món đã lưu, tìm trong thư viện, ghi lại món gần đây, mục
+/// "Vừa ghi" (đặc tả food-multi-log).
 ///
 /// Bữa mặc định theo giờ trong ngày người dùng đặt (cache cài đặt); ngày ghi là ngày đang xem.
 library;
@@ -36,6 +37,9 @@ class AddFoodViewModel extends ChangeNotifier {
        _viewedDay = viewedDay {
     _settings = settings.watch(_onSettings);
     _food.addListener(notifyListeners);
+    // Mục "Vừa ghi" đọc món của ngày đang xem từ cache chung với Hôm nay: sửa, xóa, hoàn tác ở đâu thì mục cũng tự cập
+    // nhật (đặc tả food-multi-log).
+    _dayData = journalDay.watchDay(viewedDay.day, _onDayData);
     logRecent = Command1(
       (e) => _food.logRecentFood(
         e,
@@ -101,6 +105,9 @@ class AddFoodViewModel extends ChangeNotifier {
   /// Đã đọc xong món gần đây và món tự tạo lần đầu: chỉ khi đó mới hiện gợi ý "chưa có món" (rà soát 03/12, L4).
   bool get recentsLoaded => _recentsLoaded;
   bool _recentsLoaded = false;
+
+  /// Đã đọc được món gần đây: giữ nguyên danh sách tới khi rời màn.
+  bool _recentsFrozen = false;
   List<CustomFood> get customs => _customs;
   List<FoodSummary> get libraryHits => _libraryHits;
   bool get loading => _loading;
@@ -149,9 +156,96 @@ class AddFoodViewModel extends ChangeNotifier {
 
   final JournalDayRepository _journalDay;
 
-  /// Hoàn tác và sửa món [foodId] vừa ghi từ bảng phản hồi. Màn đã đóng (ViewModel đã hủy) khi phản hồi hiện, nên đối
-  /// tượng này chỉ giữ repository, không giữ ViewModel (rà soát chất lượng 02/12/2026, P1-1).
+  /// Hoàn tác và sửa món [foodId] vừa ghi từ bảng phản hồi. Thông báo nhỏ còn hiện sau khi màn đóng (chuyển sang màn
+  /// trước, ViewModel đã hủy), nên đối tượng này chỉ giữ repository, không giữ ViewModel (rà soát chất lượng
+  /// 02/12/2026, P1-1).
   FoodLogFollowUp followUpFor(int foodId) => FoodLogFollowUp._(_food, _settingsRepo, _journalDay, foodId);
+
+  /// ViewModel màn Sửa món cho một món đã ghi (dòng "Vừa ghi"); bên gọi hủy khi màn đóng.
+  EditFoodViewModel createEditFood(FoodEntry entry) =>
+      EditFoodViewModel(food: _food, settings: _settingsRepo, journalDay: _journalDay, entry: entry);
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Mục "Vừa ghi" (đặc tả food-multi-log)
+
+  late final CacheHandle<DayJournalData> _dayData;
+
+  /// Mã các món ghi trong lần mở màn này, mới nhất ở đầu.
+  final List<int> _sessionIds = [];
+
+  /// Món đang xóa bằng vuốt: ẩn ngay tới khi cache bỏ món (như Nhật ký ngày).
+  final Set<int> _hiddenIds = {};
+  int _failedDeletes = 0;
+
+  /// Đổi mỗi khi danh sách mã hay món ẩn đổi; cùng danh sách món của cache quyết định có dựng lại [sessionLogged].
+  int _sessionGen = 0;
+  int _sessionViewGen = -1;
+  List<FoodEntry>? _sessionViewFoods;
+  List<FoodEntry> _sessionView = const [];
+
+  void _onDayData() {
+    if (_sessionIds.isNotEmpty) notifyListeners();
+  }
+
+  /// Món đã ghi trong lần mở màn này và còn trong nhật ký của ngày đang xem, mới nhất ở trên. Món bị xóa hay chuyển
+  /// sang ngày khác thì tự rời mục; hoàn tác xóa khôi phục món cùng mã nên món trở lại.
+  List<FoodEntry> get sessionLogged {
+    if (_sessionIds.isEmpty) return const [];
+    final foods = _dayData.value.foods;
+    if (!identical(foods, _sessionViewFoods) || _sessionGen != _sessionViewGen) {
+      _sessionViewFoods = foods;
+      _sessionViewGen = _sessionGen;
+      final byId = {for (final f in foods) f.id: f};
+      _sessionView = List.unmodifiable([
+        for (final id in _sessionIds)
+          if (!_hiddenIds.contains(id)) ?byId[id],
+      ]);
+    }
+    return _sessionView;
+  }
+
+  /// Số lần vuốt xóa hỏng: khóa dòng đổi theo, để dòng hiện lại là phần tử mới.
+  int get failedDeletes => _failedDeletes;
+
+  /// Ghi xong: thêm các món vừa ghi lên đầu mục "Vừa ghi" rồi chờ cache có các món đó, để danh sách không dịch chỗ sau
+  /// khi các dòng đã bật lại. Ghi hỏng thì không làm gì.
+  Future<void> addLogged(FoodLogFeedback fb) async {
+    final id = fb.savedFoodId;
+    if (fb.failed || id == null) return;
+    _sessionIds
+      ..remove(id)
+      ..insert(0, id);
+    _sessionGen++;
+    await _refreshDay();
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Vuốt xóa một món trong "Vừa ghi" (đặc tả ui-dong-bo: xóa ngay, có Hoàn tác): dòng ẩn tức thì. Kết quả là mục để
+  /// Hoàn tác (null khi món không còn); xóa hỏng thì dòng hiện lại.
+  Future<Result<UndoableDelete?>> deleteLogged(int foodId) async {
+    _hiddenIds.add(foodId);
+    _sessionGen++;
+    notifyListeners();
+    final r = await _journalDay.deleteEntry((kind: JournalEntryKind.food, id: foodId));
+    // Cache đã bỏ món rồi mới thôi ẩn; đọc lại hỏng thì vẫn ẩn.
+    if (r is Ok && !await _refreshDay()) return r;
+    if (_disposed) return r;
+    _hiddenIds.remove(foodId);
+    if (r is Err) _failedDeletes++;
+    _sessionGen++;
+    notifyListeners();
+    return r;
+  }
+
+  /// Đọc lại món của ngày đang xem; false khi đọc hỏng (giá trị cũ giữ nguyên, lần đọc sau sẽ sửa).
+  Future<bool> _refreshDay() async {
+    try {
+      await _dayData.refresh();
+      return true;
+    } on Exception {
+      return false;
+    }
+  }
 
   /// Gõ tìm: đợi 120 ms sau lần gõ cuối rồi mới tìm.
   ///
@@ -186,9 +280,15 @@ class AddFoodViewModel extends ChangeNotifier {
 
     final q = _query;
     if (q.isEmpty) {
-      final (recents, customs) = await (_food.recentFoods(limit: 8), _food.searchCustomFoods('', limit: 20)).wait;
+      // Gần đây đọc một lần mỗi lần mở màn và giữ thứ tự tới khi rời màn: ghi liên tiếp không làm dòng đổi chỗ dưới
+      // ngón tay; lần mở sau mới xếp lại (thiết kế food-multi-log, "Khác với đặc tả"). Đọc hỏng thì lần sau đọc lại.
+      final (recents, customs) = await (
+        _recentsFrozen ? Future.value(Result.ok(_recents)) : _food.recentFoods(limit: 8),
+        _food.searchCustomFoods('', limit: 20),
+      ).wait;
       if (_disposed || gen != _searchGen) return;
       _recents = _listOrEmpty(recents);
+      _recentsFrozen = recents is Ok;
       _customs = _listOrEmpty(customs);
       _libraryHits = const [];
       _recentsLoaded = true;
@@ -222,6 +322,7 @@ class AddFoodViewModel extends ChangeNotifier {
     _debounce?.cancel();
     _spinnerDelay?.cancel();
     _settings.cancel();
+    _dayData.cancel();
     _food.removeListener(notifyListeners);
     logRecent.dispose();
     archiveCustom.dispose();

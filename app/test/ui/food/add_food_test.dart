@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/repositories/day_journal_data.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/food/view_models/add_food_view_model.dart';
@@ -45,12 +46,17 @@ CustomFood _custom(int id, String name) => CustomFood(
   lines: const [],
 );
 
-AddFoodViewModel _vm(FakeFoodRepository food, {DateTime? day, SettingsData settings = SettingsData.empty}) {
+AddFoodViewModel _vm(
+  FakeFoodRepository food, {
+  DateTime? day,
+  SettingsData settings = SettingsData.empty,
+  FakeJournalDayRepository? journalDay,
+}) {
   final vm = AddFoodViewModel(
     food: food,
     settings: FakeSettingsRepository(settings),
     viewedDay: InMemoryViewedDayRepository(initialDay: day ?? _noon),
-    journalDay: FakeJournalDayRepository(),
+    journalDay: journalDay ?? FakeJournalDayRepository(),
     pack: testPack,
   );
   addTearDown(vm.dispose);
@@ -135,6 +141,42 @@ void main() {
       });
     });
 
+    test('Gần đây đọc một lần mỗi lần mở màn: đóng màn tìm, bỏ lưu không đọc lại (thiết kế food-multi-log)', () async {
+      final food = FakeFoodRepository()..recents = [_recent(1, 'Phở')];
+      final vm = _vm(food);
+      await pumpEventQueue();
+      food.recents = [_recent(2, 'Cơm'), _recent(1, 'Phở')];
+      await vm.refresh('cơm');
+      await vm.clearSearch();
+      await vm.archiveCustom.execute(7);
+      expect(food.calls.where((c) => c == 'recent'), hasLength(1));
+      expect(vm.recents.map((e) => e.name), ['Phở'], reason: 'thứ tự lúc mở màn');
+      expect(food.calls.where((c) => c == 'custom:'), hasLength(3), reason: 'món đã lưu vẫn đọc lại');
+    });
+
+    test('"Vừa ghi": món mới nhất ở đầu; món không còn trong ngày thì rời mục; ghi hỏng thì không thêm', () async {
+      final journal = FakeJournalDayRepository();
+      final vm = _vm(FakeFoodRepository(), journalDay: journal);
+      DayJournalData dayWith(List<FoodEntry> foods) =>
+          DayJournalData(foods: foods, doses: const [], workouts: const [], last7: const [], workouts7: const []);
+      expect(vm.sessionLogged, isEmpty);
+
+      journal.setDay(_noon, dayWith([_recent(5, 'Cơm')]));
+      await vm.addLogged(const FoodLogFeedback(summary: TextSummary('Đã ghi.'), savedFoodId: 5));
+      journal.setDay(_noon, dayWith([_recent(5, 'Cơm'), _recent(6, 'Canh')]));
+      await vm.addLogged(const FoodLogFeedback(summary: TextSummary('Đã ghi.'), savedFoodId: 6));
+      await vm.addLogged(const FoodLogFeedback(summary: TextSummary('Lỗi'), failed: true));
+      expect(vm.sessionLogged.map((f) => f.name), ['Canh', 'Cơm']);
+
+      var notified = 0;
+      vm.addListener(() => notified++);
+      journal.setDay(_noon, dayWith([_recent(6, 'Canh')]));
+      expect(notified, 1, reason: 'cache đổi thì màn dựng lại');
+      expect(vm.sessionLogged.map((f) => f.name), ['Canh'], reason: 'món đã xóa ở nơi khác rời mục');
+      journal.setDay(_noon, dayWith([_recent(5, 'Cơm'), _recent(6, 'Canh')]));
+      expect(vm.sessionLogged.map((f) => f.name), ['Canh', 'Cơm'], reason: 'hoàn tác xóa (cùng mã) thì trở lại');
+    });
+
     test('bỏ lưu: xong thì tải lại; lỗi thì Command báo lỗi', () async {
       final food = FakeFoodRepository();
       final vm = _vm(food);
@@ -208,7 +250,9 @@ void main() {
       expect(find.widgetWithText(ListTile, 'Nhập theo nhãn'), findsNWidgets(2));
     });
 
-    testWidgets('chọn món gần đây trong màn tìm: đóng màn tìm, ghi ngay', (tester) async {
+    testWidgets('chọn món gần đây trong màn tìm: đóng màn tìm, ghi ngay, ở lại Ghi món (đặc tả food-multi-log)', (
+      tester,
+    ) async {
       final food = FakeFoodRepository()..recents = [_recent(1, 'Phở')];
       await pumpScreen(
         tester,
@@ -230,7 +274,8 @@ void main() {
       await tester.tap(find.text('Phở · 1 bát').last);
       await tester.pumpAndSettle();
       expect(food.calls.where((c) => c.startsWith('log:1:')), hasLength(1));
-      expect(find.byType(AddFoodScreen), findsNothing);
+      expect(find.byType(AddFoodScreen), findsOneWidget);
+      expect(find.byType(SearchBar).hitTestable(), findsOneWidget, reason: 'màn tìm đã đóng');
       expect(find.text('Đã ghi.'), findsOneWidget);
     });
   });
