@@ -35,6 +35,7 @@ Sau khi dùng thử, chủ dự án thấy thanh ngắn lệch trái cạnh nút
 - **Thanh:** viên thuốc cao 64 dp, cách hai mép 16 dp, cách vùng cử chỉ 12 dp; nền `surfaceContainerHigh`, bóng mức 3. Ba mục rộng bằng nhau.
 - **Mỗi mục:** biểu tượng 24 dp trên nhãn (`labelMedium`). Mục đang chọn: nền viên thuốc `secondaryContainer` trượt sang mục mới trong 200 ms, biểu tượng tô đặc, chữ và biểu tượng màu `onSecondaryContainer`, chữ đậm 500. Mục khác: màu `onSurfaceVariant`, chữ 400.
 - **Cỡ chữ:** nhãn tối đa 130%; nhãn dài hơn ô thì thu nhỏ trong ô, không cắt, không xuống dòng. Không còn bước co đệm hay bỏ biểu tượng của kiểu trước.
+- **Chạm mục (sửa 10/12/2026, chủ dự án thấy thừa):** không gợn sóng, không lớp nhấn; chỉ nền viên thuốc trượt sang mục mới. Có tiêu điểm bàn phím thì mục vẫn được tô nhẹ.
 - **Nút tròn:** nút nổi chuẩn 56 dp, tròn, chỉ có biểu tượng, ở góc phải ngay trên thanh (chỗ mặc định của Scaffold). Biểu tượng, lời nhắc, ẩn ở tab Tôi: như bảng "Nút tròn" bên dưới. Khi đổi tab nút thu và hiện bằng hiệu ứng mặc định của Scaffold.
 - **Nội dung phía sau:** danh sách Hôm nay, Bổ sung chừa đáy cho nút nổi (88 dp) cộng chiều cao thanh; tab Tôi chừa 16 dp cộng chiều cao thanh.
 

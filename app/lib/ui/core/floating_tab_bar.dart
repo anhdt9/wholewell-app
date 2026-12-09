@@ -104,8 +104,14 @@ class _Item extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
+      // Không gợn sóng, không lớp nhấn khi chạm (chủ dự án thấy thừa, 10/12/2026): chỉ nền viên thuốc trượt sang mục
+      // mới. Giữ lớp tô khi có tiêu điểm bàn phím để vẫn thấy đang ở mục nào.
       child: InkWell(
         customBorder: const StadiumBorder(),
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.focused) ? cs.onSurface.withValues(alpha: 0.1) : Colors.transparent,
+        ),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),

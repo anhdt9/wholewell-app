@@ -71,6 +71,7 @@ Hôm nay:                                       Xem hôm qua:
   - cụm giữa khoảng 150 dp;
   - » và chuông 96 dp.
 - **Chữ lớn (130%, 200%):** tiêu đề co lại bằng dấu "…". Cụm giữa giữ nguyên vì là nơi chuyển ngày.
+  - **Sửa 10/12/2026 (chủ dự án chọn):** tiêu đề không vừa trọn thì **ẩn hẳn**, không co. Lý do: từ ngày 10 mỗi tháng, ngày có hai chữ số làm cụm giữa rộng hơn; ở chữ 200%, màn 360 dp, tiêu đề chỉ còn 54 dp nên co hẳn thành "…", không đọc được (test trợ năng cũng báo lỗi). Nút ngày vẫn đọc đủ "Hôm nay, 10/12" cho trình đọc màn hình.
 
 **Phương án B:** tiêu đề luôn là "Hôm nay" (tên tab, giống "Bổ sung" và "Tôi"); cụm giữa ghi ngày đang xem.
 
