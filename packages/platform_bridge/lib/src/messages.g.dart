@@ -413,7 +413,7 @@ class FileAccessApi {
   }
 }
 
-/// Mở màn cài đặt của app trong hệ thống.
+/// Mở màn cài đặt của app trong hệ thống; mở trang web bằng trình duyệt của máy.
 class SystemSettingsApi {
   /// Constructor for [SystemSettingsApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -438,5 +438,25 @@ class SystemSettingsApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Mở [url] (chỉ `https`) bằng ứng dụng mặc định của máy. Trả false khi không có ứng dụng mở được hoặc link không
+  /// hợp lệ.
+  Future<bool> openWebPage(String url) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_bridge.SystemSettingsApi.openWebPage$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[url]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
   }
 }

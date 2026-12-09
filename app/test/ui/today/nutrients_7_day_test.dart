@@ -171,17 +171,19 @@ void main() {
     expect(_semantics('Magie, 600/420 mg'), findsOneWidget);
   });
 
-  testWidgets('7 ngày, không có ngày nào có ghi: dòng "Chưa có ngày nào có ghi", danh sách chỉ có mục tiêu', (
-    tester,
-  ) async {
-    usePhoneViewport(tester, size: const Size(412, 3000));
-    final state = await _state();
-    await pumpApp(tester, state, testTodayScreen(state));
-    await _tapVisible(tester, _inSection(find.text('7 ngày')));
-    final d = state.day;
-    expect(find.text('Chưa có ngày nào có ghi, ${_dm(d, 6)}–${_dm(d)}'), findsOneWidget);
-    expect(_semantics('Magie, 0/420 mg'), findsOneWidget);
-  });
+  testWidgets(
+    '7 ngày, không có ngày nào có ghi: không có dòng số ngày (chủ dự án bỏ 09/12/2026), danh sách chỉ có mục tiêu',
+    (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 3000));
+      final state = await _state();
+      await pumpApp(tester, state, testTodayScreen(state));
+      await _tapVisible(tester, _inSection(find.text('7 ngày')));
+      final d = state.day;
+      expect(find.textContaining('${_dm(d, 6)}–${_dm(d)}'), findsNothing);
+      expect(find.textContaining('Chưa có ngày nào'), findsNothing);
+      expect(_semantics('Magie, 0/420 mg'), findsOneWidget);
+    },
+  );
 
   testWidgets('đổi chế độ không đọc thêm CSDL; chế độ thận trọng vẫn có dòng nhắc chung ở cả hai chế độ', (
     tester,

@@ -142,7 +142,8 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
   }
 }
 
-/// Dòng dưới nút chọn ở chế độ 7 ngày: số ngày có ghi và khoảng 7 ngày kết thúc ở ngày đang xem.
+/// Dòng dưới nút chọn ở chế độ 7 ngày: số ngày có ghi và khoảng 7 ngày kết thúc ở ngày đang xem. Chưa có ngày nào có ghi
+/// thì không hiện dòng (chủ dự án thấy thừa, 09/12/2026): các thanh 0% đã cho thấy điều đó.
 class _SevenDaysInfo extends StatelessWidget {
   const _SevenDaysInfo({required this.viewModel});
 
@@ -157,12 +158,11 @@ class _SevenDaysInfo extends StatelessWidget {
     final fromText = l10n.homeDayOtherShort(from.day, from.month);
     final toText = l10n.homeDayOtherShort(day.day, day.month);
     final count = viewModel.period?.loggedDaysCount ?? 0;
+    if (count == 0) return const SizedBox.shrink();
     return Gutter(
       bottom: AppSpacing.sm,
       child: Text(
-        count == 0
-            ? l10n.todayNutrients7DaysNone(fromText, toText)
-            : l10n.todayNutrients7DaysInfo(count, fromText, toText),
+        l10n.todayNutrients7DaysInfo(count, fromText, toText),
         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
       ),
     );
