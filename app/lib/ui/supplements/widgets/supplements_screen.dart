@@ -268,7 +268,7 @@ class _OverLimitLine extends StatelessWidget {
   }
 }
 
-/// Một sản phẩm trong kho: tên, số còn lại, thanh kho và nhãn trạng thái; chạm mở Chi tiết.
+/// Một sản phẩm trong kho: tên và nhãn trạng thái cùng hàng, dòng "Còn … · đến … · HSD …", thanh kho; chạm mở Chi tiết.
 class _ProductRow extends StatelessWidget {
   const _ProductRow({required this.summary, required this.hasNotice, required this.ratio});
 
@@ -289,16 +289,21 @@ class _ProductRow extends StatelessWidget {
     final stock = empty ? l10n.stockEmpty : l10n.stockRemaining(fmt(s.validRemaining), u);
     final tags = [
       if (s.isLowStock) StatusTag(l10n.stockLowPill, tone: NoticeTone.warning),
-      if (s.nearestExpiryMonth != null) StatusTag(l10n.boxExpiry(fmtExpiryMonth(s.nearestExpiryMonth!))),
       if (s.expiredRemaining > 0) StatusTag(l10n.stockExpired(fmt(s.expiredRemaining), u), tone: NoticeTone.error),
       if (hasNotice) StatusTag(l10n.scheduleNoticePill),
     ];
 
     final note = tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant));
-    // Tên một dòng riêng; dưới là "Còn … · Đủ đến hết …", rồi thanh kho, rồi các nhãn (rà M3 08/12/2026). Hai cụm chữ là
-    // hai widget trong Wrap: thiếu chỗ thì cả cụm dự báo xuống dòng, không ngắt giữa cụm.
+    final parts = [
+      Text(stock, style: empty ? note.copyWith(color: cs.error) : note),
+      if (s.forecast case final forecast?) Text(forecastShort(l10n, forecast, clock.now()), style: note),
+      if (s.nearestExpiryMonth case final month?) Text(l10n.boxExpiry(fmtExpiryMonth(month)), style: note),
+    ];
+    // Rà mật độ 09/12/2026, D7: nhãn trạng thái lên hàng tên, bên phải; HSD vào dòng chữ; bỏ hàng nhãn riêng. Các cụm
+    // chữ là các widget trong Wrap: thiếu chỗ thì cả cụm xuống dòng, không ngắt giữa cụm. Dấu · dính vào cụm trước, nên
+    // khi xuống dòng thì dấu nằm cuối dòng trên, không mở đầu dòng dưới.
     return ListTile(
-      title: Text(p.name),
+      title: tags.isEmpty ? Text(p.name) : _NameWithTags(name: p.name, tags: tags),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -307,11 +312,18 @@ class _ProductRow extends StatelessWidget {
             spacing: AppSpacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(stock, style: empty ? note.copyWith(color: cs.error) : note),
-              if (s.forecast case final forecast?) ...[
-                ExcludeSemantics(child: Text('·', style: note)),
-                Text(forecastShort(l10n, forecast, clock.now()), style: note),
-              ],
+              for (final (i, part) in parts.indexed)
+                if (i == parts.length - 1)
+                  part
+                else
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: part),
+                      const SizedBox(width: AppSpacing.xs),
+                      ExcludeSemantics(child: Text('·', style: note)),
+                    ],
+                  ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -325,14 +337,34 @@ class _ProductRow extends StatelessWidget {
               borderRadius: AppRadius.pillRadius,
             ),
           ),
-          if (tags.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: tags),
-          ],
         ],
       ),
       trailing: const Icon(Symbols.chevron_right),
       onTap: () => context.pushOnce<void>(AppRoutes.product(p.id)),
     );
   }
+}
+
+/// Tên sản phẩm và các nhãn trạng thái: đủ chỗ thì nhãn cùng hàng, sát lề phải; thiếu chỗ (tên dài, chữ lớn) thì nhãn
+/// xuống dưới tên, để tên luôn có cả bề ngang và không bị bẻ giữa từ.
+class _NameWithTags extends StatelessWidget {
+  const _NameWithTags({required this.name, required this.tags});
+
+  final String name;
+  final List<Widget> tags;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
+      children: [
+        Text(name),
+        Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: tags),
+      ],
+    ),
+  );
 }

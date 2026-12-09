@@ -5094,9 +5094,9 @@
     "description": "Thông báo nhỏ sau khi bỏ qua một lần của ngày trước.",
     "placeholders": {"time": {"type": "String"}}
   },
-  "forecastUntil": "Đủ đến hết {date}",
+  "forecastUntil": "đến {date}",
   "@forecastUntil": {
-    "description": "Kho: đủ lịch tới hết ngày.",
+    "description": "Kho: đủ lịch tới hết ngày. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7).",
     "placeholders": {"date": {"type": "String"}}
   },
   "forecastUntilDetail": "Đủ uống đến hết {date}",
@@ -5104,9 +5104,9 @@
     "description": "Chi tiết sản phẩm: đủ lịch tới hết ngày.",
     "placeholders": {"date": {"type": "String"}}
   },
-  "forecastToday": "Đủ đến hết hôm nay",
+  "forecastToday": "đến hết hôm nay",
   "@forecastToday": {
-    "description": "Kho: chỉ đủ hôm nay."
+    "description": "Kho: chỉ đủ hôm nay. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7)."
   },
   "forecastTodayDetail": "Đủ uống đến hết hôm nay",
   "@forecastTodayDetail": {
@@ -5122,25 +5122,25 @@
     "description": "Chi tiết: ngày mai không đủ trọn lịch còn lẻ.",
     "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}}
   },
-  "forecastShortToday": "Không đủ cho hôm nay",
+  "forecastShortToday": "không đủ cho hôm nay",
   "@forecastShortToday": {
-    "description": "Kho: không đủ cho lần còn lại hôm nay."
+    "description": "Kho: không đủ cho lần còn lại hôm nay. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7)."
   },
   "forecastShortTodayDetail": "Không đủ cho lịch hôm nay",
   "@forecastShortTodayDetail": {
     "description": "Chi tiết: không đủ cho lần còn lại hôm nay."
   },
-  "forecastWholeSchedule": "Đủ tới khi hết lịch",
+  "forecastWholeSchedule": "đủ tới khi hết lịch",
   "@forecastWholeSchedule": {
-    "description": "Kho: lịch kết thúc trước khi hết hàng."
+    "description": "Kho: lịch kết thúc trước khi hết hàng. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7)."
   },
   "forecastWholeScheduleDetail": "Đủ uống tới khi lịch kết thúc",
   "@forecastWholeScheduleDetail": {
     "description": "Chi tiết: lịch kết thúc trước khi hết hàng."
   },
-  "forecastBeyond": "Đủ hơn 2 năm",
+  "forecastBeyond": "đủ hơn 2 năm",
   "@forecastBeyond": {
-    "description": "Kho: đủ hơn 2 năm."
+    "description": "Kho: đủ hơn 2 năm. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7)."
   },
   "forecastBeyondDetail": "Đủ uống hơn 2 năm theo lịch",
   "@forecastBeyondDetail": {

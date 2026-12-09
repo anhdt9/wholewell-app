@@ -408,7 +408,7 @@ void main() {
         );
         addTearDown(vm.dispose);
         await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm)));
-        expect(find.text('Đủ đến hết 13/12'), findsOneWidget);
+        expect(find.text('đến 13/12'), findsOneWidget);
         expect(find.text('2 lần chưa đánh dấu'), findsOneWidget);
         expect(find.text('Trong 7 ngày trước hôm nay'), findsOneWidget);
         expect(find.text('Sắp hết'), findsNothing);

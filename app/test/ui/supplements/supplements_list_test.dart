@@ -367,7 +367,8 @@ void main() {
   });
 
   testWidgets(
-    'thẻ sản phẩm: tên một dòng; dưới là "Còn … · Đủ đến hết …", rồi thanh kho, rồi nhãn (rà M3 08/12/2026)',
+    'thẻ sản phẩm: tên và nhãn cùng hàng; dưới là "Còn … · đến … · HSD …", rồi thanh kho; không hàng nhãn riêng '
+    '(rà mật độ 09/12/2026, D7)',
     (tester) async {
       Future<void> pumpAt(double width) async {
         tester.view.physicalSize = Size(width, 1400);
@@ -398,29 +399,93 @@ void main() {
       }
 
       addTearDown(tester.view.reset);
-      // Phông thử rộng gấp rưỡi chữ thật: dùng khung rộng để "Còn … · Đủ đến hết …" vừa một dòng.
+      // Phông thử rộng gấp rưỡi chữ thật: dùng khung rộng để "Còn … · đến … · HSD …" vừa một dòng.
       await pumpAt(900);
       Rect r(Finder f) => tester.getRect(f);
       final name = r(find.text('Kẽm 15'));
       final stock = r(find.text('Còn 4\u00a0viên'));
-      final forecast = r(find.textContaining('Đủ'));
+      final forecast = r(find.text('đến 10/12'));
+      final expiry = r(find.text('HSD 03/2028'));
       final bar = r(find.byType(LinearProgressIndicator));
       final tag = r(find.text('Sắp hết'));
-      expect(stock.top, greaterThanOrEqualTo(name.bottom), reason: 'tên một dòng riêng');
-      expect(forecast.top, lessThan(stock.bottom), reason: 'số còn và dự báo cùng dòng');
+      expect(tag.left, greaterThan(name.right), reason: 'nhãn bên phải tên');
+      expect(tag.center.dy, moreOrLessEquals(name.center.dy, epsilon: 1), reason: 'nhãn cùng hàng tên');
+      expect(stock.top, greaterThanOrEqualTo(name.bottom), reason: 'dòng số còn dưới hàng tên');
+      expect(forecast.top, lessThan(stock.bottom), reason: 'số còn, dự báo, HSD cùng dòng');
+      expect(expiry.top, lessThan(stock.bottom));
       expect(forecast.left, greaterThan(stock.right));
+      expect(expiry.left, greaterThan(forecast.right));
       expect(bar.top, greaterThanOrEqualTo(stock.bottom), reason: 'thanh kho dưới dòng số còn');
-      expect(tag.top, greaterThanOrEqualTo(bar.bottom), reason: 'nhãn dưới thanh kho');
-      expect(find.text('HSD 03/2028'), findsOneWidget);
+      final card = r(find.ancestor(of: find.text('Kẽm 15'), matching: find.byType(Card)));
+      expect(card.bottom - bar.bottom, lessThan(24), reason: 'không còn hàng nhãn dưới thanh kho');
 
       // Chữ 200%, 360 dp: dự báo xuống dòng cả cụm, không tràn.
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpAt(360);
       expect(tester.takeException(), isNull);
-      expect(find.textContaining('Đủ'), findsOneWidget);
+      expect(find.text('đến 10/12'), findsOneWidget);
+      // Dấu · dính vào cụm trước: không dòng nào mở đầu bằng dấu ·.
+      final lineStart = tester.getRect(find.text('Còn 4\u00a0viên')).left;
+      final dots = find.text('·');
+      expect(dots, findsNWidgets(2));
+      for (var i = 0; i < 2; i++) {
+        expect(tester.getRect(dots.at(i)).left, greaterThan(lineStart + 1));
+      }
     },
   );
+
+  testWidgets('thẻ sản phẩm 360 dp: tên ngắn thì nhãn cùng hàng bên phải; tên dài, chữ 200% thì nhãn xuống dưới tên, '
+      'tên không bị bẻ giữa từ', (tester) async {
+    Future<void> pumpProduct(String name, double scale, {double expired = 3}) async {
+      tester.view.physicalSize = const Size(360, 1400);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      final repo = FakeSupplementRepository((
+        products: [
+          ProductSummary(
+            product: Product(5, name, CountUnit.tablet, 1),
+            validRemaining: 2,
+            expiredRemaining: expired,
+            nearestExpiryMonth: '2028-03',
+            estimatedDaysLeft: null,
+            isLowStock: true,
+            forecast: const StockForecast(StockForecastKind.until, lastDay: '2026-12-10', daysAhead: 4),
+          ),
+        ],
+        ingredients: const {},
+      ));
+      final vm = SupplementsViewModel(
+        supplements: repo,
+        schedules: FakeScheduleRepository(),
+        settings: FakeSettingsRepository(SettingsData.empty),
+        journalDay: FakeJournalDayRepository(),
+        pack: testPack,
+      );
+      addTearDown(vm.dispose);
+      await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm)));
+    }
+
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    // Phông thử rộng gấp rưỡi chữ thật: "Kẽm" và nhãn "Sắp hết" vừa một hàng ở 360 dp.
+    await pumpProduct('Kẽm', 1, expired: 0);
+    var name = tester.getRect(find.text('Kẽm'));
+    var low = tester.getRect(find.text('Sắp hết'));
+    expect(low.left, greaterThan(name.right), reason: 'nhãn bên phải tên');
+    expect(low.center.dy, moreOrLessEquals(name.center.dy, epsilon: 1), reason: 'cùng hàng');
+    final tile = tester.getRect(find.ancestor(of: find.text('Kẽm'), matching: find.byType(ListTile)));
+    expect(low.right, greaterThan(tile.right - 80), reason: 'nhãn sát lề phải (trước mũi tên)');
+
+    const longName = 'Canxi Carbonat và Vitamin D3 600 mg';
+    await pumpProduct(longName, 2);
+    expect(tester.takeException(), isNull);
+    name = tester.getRect(find.text(longName));
+    low = tester.getRect(find.text('Sắp hết'));
+    final expired = tester.getRect(find.text('Đã hết hạn: 3\u00a0viên'));
+    expect(low.top, greaterThanOrEqualTo(name.bottom), reason: 'thiếu chỗ: nhãn xuống dưới tên');
+    expect(expired.top, greaterThanOrEqualTo(name.bottom));
+  });
 
   test(
     'Tìm DSLD: dưới 2 ký tự thì xóa kết quả; chỉ giữ kết quả câu tìm mới nhất; thư viện chưa mở thì không tìm',
