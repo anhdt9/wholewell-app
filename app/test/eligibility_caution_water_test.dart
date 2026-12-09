@@ -151,14 +151,14 @@ void main() {
       await scrollToTodayEnergy(tester);
       expect(find.text('Năng lượng'), findsOneWidget);
 
-      // Mở Tôi -> Hiển thị -> bật Ẩn số calo, rồi tắt lại.
+      // Mở Tôi -> Hiển thị -> tắt Hiện số calo (ẩn), rồi bật lại.
       await tester.tap(find.text('Tôi'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hiển thị'));
       await tester.pumpAndSettle();
       // CSDL thật: chờ lần ghi qua SettingsRepository và lần nạp lại của DiaryController bằng thời gian thật.
       await tester.runAsync(() async {
-        await tester.tap(find.widgetWithText(SwitchListTile, 'Ẩn số calo'));
+        await tester.tap(find.widgetWithText(SwitchListTile, 'Hiện số calo'));
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pumpAndSettle();
@@ -175,7 +175,7 @@ void main() {
       await tester.pumpAndSettle();
       // CSDL thật: chờ lần ghi qua SettingsRepository và lần nạp lại của DiaryController bằng thời gian thật.
       await tester.runAsync(() async {
-        await tester.tap(find.widgetWithText(SwitchListTile, 'Ẩn số calo'));
+        await tester.tap(find.widgetWithText(SwitchListTile, 'Hiện số calo'));
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pumpAndSettle();

@@ -138,12 +138,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               value: vm.showDetails,
               onChanged: busy ? null : _toggleShowDetails,
             ),
-            // Cảnh báo nằm trong nhóm Nhắc uống, sát công tắc của nó; tiêu đề nhóm kế ngăn nó khỏi công tắc sau.
-            if (vm.showDetails)
-              Gutter(
-                top: AppSpacing.sm,
-                child: NoticeCard(tone: NoticeTone.warning, message: l10n.remindersShowDetailsWarning),
-              ),
+            // Không có thẻ cảnh báo khi bật: lời giải thích của công tắc đã nói màn hình khóa hiện gì (chủ dự án bỏ thẻ
+            // 09/12/2026).
             SectionHeader(l10n.remindersGroupOther),
             SwitchListTile(
               title: Text(l10n.remindersLowStock),

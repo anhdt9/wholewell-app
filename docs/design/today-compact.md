@@ -161,16 +161,13 @@ Khung 360 dp, chữ 100%. Lề và kiểu chữ giữ như hiện nay.
 
 ### Phần 4. Tôi → Hiển thị
 
+Sửa sau khi gộp (chủ dự án yêu cầu 09/12/2026): "Ẩn số calo" đổi thành "Hiện số calo" (bật là hiện), vào nhóm "Thẻ ở màn
+Hôm nay" ngay dưới "Năng lượng"; "Đơn vị vitamin D" xuống dưới nhóm.
+
 ```
 ┌──────────────────────────────────┐
 │ ←  Hiển thị                      │
 ├──────────────────────────────────┤
-│ Ẩn số calo                [   ●] │
-│ App vẫn tính, chỉ không hiện con │
-│ số.                              │
-│ Đơn vị vitamin D                 │
-│ [   µg    |    IU   ]            │
-│                                  │
 │ Thẻ ở màn Hôm nay                │
 │ Lần uống sắp tới          [●   ] │
 │ Hiện thẻ từ 1 giờ trước giờ uống.│
@@ -183,13 +180,19 @@ Khung 360 dp, chữ 100%. Lề và kiểu chữ giữ như hiện nay.
 │ Calo, đạm, béo, carb và chất xơ  │
 │ của ngày. Tắt thì app vẫn tính;  │
 │ cảnh báo vẫn hiện.               │
-│ Bạn có biết               [●   ] │  ← dời xuống cuối
+│ Hiện số calo              [●   ] │  ← thay "Ẩn số calo", bật là hiện
+│ Tắt thì app vẫn tính, chỉ không  │
+│ hiện con số calo ở mọi màn.      │
+│ Bạn có biết               [●   ] │  ← dời xuống cuối nhóm
 │ Mỗi ngày một câu từ quy tắc lịch │
 │ dùng sản phẩm trong kho.         │
+│                                  │
+│ Đơn vị vitamin D                 │  ← dưới nhóm thẻ
+│ [   µg    |    IU   ]            │
 └──────────────────────────────────┘
 ```
 
-- Bốn công tắc theo thứ tự thẻ trên Hôm nay, từ trên xuống. Mặc định đều bật.
+- Công tắc theo thứ tự thẻ trên Hôm nay, từ trên xuống; "Hiện số calo" cạnh "Năng lượng" (áp cho mọi màn). Mặc định đều bật.
 - Đổi công tắc thì Hôm nay đổi ngay, không cần quay lại.
 - **Hôm nay khi tắt "Nước uống":** không có thẻ Nước; mục "Vitamin và khoáng chất" lên ngay dưới phần trên.
 - **Hôm nay khi tắt "Năng lượng":** không có thẻ Năng lượng; "Đã ghi hôm nay" nằm ngay dưới mục vi chất. Khung cảnh báo, kể cả mục đường bổ sung, không đổi.

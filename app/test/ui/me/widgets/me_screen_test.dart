@@ -59,15 +59,15 @@ void main() {
     await pumpScreen(tester, DisplaySettingsScreen(viewModel: _vm(repo)));
 
     SwitchListTile tile(String title) => tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title));
-    expect(tile('Ẩn số calo').value, isFalse);
+    expect(tile('Hiện số calo').value, isTrue, reason: 'bật là hiện');
     expect(find.text('Thẻ ở màn Hôm nay'), findsOneWidget);
     expect(tile('Bạn có biết').value, isTrue);
     expect(tile('Lần uống sắp tới').value, isTrue);
 
-    await tester.tap(find.text('Ẩn số calo'));
+    await tester.tap(find.text('Hiện số calo'));
     await tester.pumpAndSettle();
-    expect(repo.data.hideCalories, isTrue);
-    expect(tile('Ẩn số calo').value, isTrue);
+    expect(repo.data.hideCalories, isTrue, reason: 'tắt Hiện số calo là ẩn');
+    expect(tile('Hiện số calo').value, isFalse);
 
     await tester.tap(find.text('Lần uống sắp tới'));
     await tester.pumpAndSettle();
@@ -99,10 +99,15 @@ void main() {
     );
 
     SwitchListTile tile(String title) => tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title));
-    const order = ['Lần uống sắp tới', 'Nước uống', 'Năng lượng', 'Bạn có biết'];
-    for (final t in order) {
+    const order = ['Lần uống sắp tới', 'Nước uống', 'Năng lượng', 'Hiện số calo', 'Bạn có biết', 'Đơn vị vitamin D'];
+    for (final t in order.take(5)) {
       expect(tile(t).value, isTrue, reason: t);
     }
+    expect(
+      tester.getTopLeft(find.text('Thẻ ở màn Hôm nay')).dy,
+      lessThan(tester.getTopLeft(find.text('Lần uống sắp tới')).dy),
+      reason: 'nhóm thẻ ở đầu màn',
+    );
     for (var i = 1; i < order.length; i++) {
       expect(
         tester.getTopLeft(find.text(order[i])).dy,

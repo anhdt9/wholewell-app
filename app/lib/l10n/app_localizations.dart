@@ -439,17 +439,17 @@ abstract class AppLocalizations {
   /// **'Nguồn số liệu'**
   String get meSources;
 
-  /// Màn Hiển thị: công tắc.
+  /// Màn Hiển thị: công tắc hiện số calo ở mọi màn (bật là hiện; trước 09/12/2026 là "Ẩn số calo", bật là ẩn).
   ///
   /// In vi, this message translates to:
-  /// **'Ẩn số calo'**
-  String get displayHideCalories;
+  /// **'Hiện số calo'**
+  String get displayShowCalories;
 
-  /// Màn Hiển thị: giải thích công tắc ẩn calo.
+  /// Màn Hiển thị: giải thích công tắc Hiện số calo.
   ///
   /// In vi, this message translates to:
-  /// **'App vẫn tính, chỉ không hiện con số.'**
-  String get displayHideCaloriesHint;
+  /// **'Tắt thì app vẫn tính, chỉ không hiện con số calo ở mọi màn.'**
+  String get displayShowCaloriesHint;
 
   /// Màn Hiển thị: tiêu đề nhóm công tắc các thẻ gợi ý ở Hôm nay.
   ///
@@ -3618,12 +3618,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\". Bật thì thêm tên, ví dụ \"Vitamin C 500 mg\".'**
   String get remindersShowDetailsExample;
-
-  /// Nhắc giờ: cảnh báo khi bật hiện tên sản phẩm.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tên sản phẩm bổ sung sẽ hiển thị trên thông báo và màn hình khóa. App vẫn không hiện tên chất hay liều lượng.'**
-  String get remindersShowDetailsWarning;
 
   /// Nhắc giờ: máy chưa cho quyền.
   ///

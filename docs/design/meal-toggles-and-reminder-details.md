@@ -135,6 +135,9 @@ Ghi món (khi tắt cả 3 bữa chính):
 └──────────────────────────────────┘
 ```
 
+- **Bỏ thẻ cảnh báo khi bật** (chủ dự án quyết 09/12/2026): lời giải thích của công tắc ("Mặc định màn hình khóa chỉ hiện
+  "Đến giờ uống". Bật thì thêm tên, ví dụ "Vitamin C 500 mg".") đã nói màn hình khóa hiện gì; thẻ hổ phách "Tên sản phẩm bổ
+  sung sẽ hiển thị trên thông báo và màn hình khóa…" lặp lại nên bỏ.
 - Thông báo Android khi **tắt** (mặc định):
   - Tiêu đề: `WholeWell · 07:00`
   - Nội dung: `Đến giờ uống` (hoặc `Đến giờ uống, 2 loại`)
@@ -149,7 +152,7 @@ Ghi món (khi tắt cả 3 bữa chính):
 | Onboarding `3/3` | Chưa chọn giới tính/vận động, nút `Xong` vô hiệu | Nút `Xong` hiện spinner | `"Chưa lưu được. Thử lại"` | Giữ cảnh báo mềm chiều cao/cân nặng |
 | Giờ trong ngày | Mặc định bật đủ 3 bữa (`07:00`, `12:00`, `19:00`) | Nút `Lưu` vô hiệu khi đang ghi | Không thoát màn nếu lưu lỗi | Khi tắt hết cả 3 bữa chính: ghi chú `"Đã tắt hết bữa chính — món mới ghi vào Phụ."` |
 | Ghi món / Nhập theo nhãn | Mặc định chọn bữa đang bật khớp giờ hoặc `Phụ` | Loading danh sách FTS5 | Snackbar nếu ghi lỗi | Cảnh báo đường bổ sung > 10 g/bữa như cũ |
-| Nhắc giờ | `Thông báo` tắt hoặc bật; `Hiện tên sản phẩm` mặc định Tắt | Khóa công tắc khi đang đồng bộ | Giữ nguyên trạng thái cũ | Hộp thông tin rõ rủi ro hiển thị trên màn hình khóa |
+| Nhắc giờ | `Thông báo` tắt hoặc bật; `Hiện tên sản phẩm` mặc định Tắt | Khóa công tắc khi đang đồng bộ | Giữ nguyên trạng thái cũ | Lời giải thích của công tắc nói màn hình khóa hiện gì (bỏ thẻ cảnh báo riêng 09/12/2026) |
 
 ## Nội dung chữ
 

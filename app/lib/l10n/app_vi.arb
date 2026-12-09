@@ -284,13 +284,13 @@
   "@meSources": {
     "description": "Tab Tôi: mục mở màn Nguồn số liệu."
   },
-  "displayHideCalories": "Ẩn số calo",
-  "@displayHideCalories": {
-    "description": "Màn Hiển thị: công tắc."
+  "displayShowCalories": "Hiện số calo",
+  "@displayShowCalories": {
+    "description": "Màn Hiển thị: công tắc hiện số calo ở mọi màn (bật là hiện; trước 09/12/2026 là \"Ẩn số calo\", bật là ẩn)."
   },
-  "displayHideCaloriesHint": "App vẫn tính, chỉ không hiện con số.",
-  "@displayHideCaloriesHint": {
-    "description": "Màn Hiển thị: giải thích công tắc ẩn calo."
+  "displayShowCaloriesHint": "Tắt thì app vẫn tính, chỉ không hiện con số calo ở mọi màn.",
+  "@displayShowCaloriesHint": {
+    "description": "Màn Hiển thị: giải thích công tắc Hiện số calo."
   },
   "displayTodayCardsHeader": "Thẻ ở màn Hôm nay",
   "@displayTodayCardsHeader": {
@@ -2890,10 +2890,6 @@
   "remindersShowDetailsExample": "Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\". Bật thì thêm tên, ví dụ \"Vitamin C 500 mg\".",
   "@remindersShowDetailsExample": {
     "description": "Nhắc giờ: ví dụ dưới công tắc hiện tên sản phẩm."
-  },
-  "remindersShowDetailsWarning": "Tên sản phẩm bổ sung sẽ hiển thị trên thông báo và màn hình khóa. App vẫn không hiện tên chất hay liều lượng.",
-  "@remindersShowDetailsWarning": {
-    "description": "Nhắc giờ: cảnh báo khi bật hiện tên sản phẩm."
   },
   "remindersNoPermission": "Chưa có quyền gửi thông báo trên máy này.",
   "@remindersNoPermission": {
