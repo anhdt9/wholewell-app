@@ -1,7 +1,7 @@
 # Đặc tả: Ghi lại một bữa đã ăn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/food-repeat-meal.md](../design/food-repeat-meal.md) (viết sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/food-repeat-meal.md](../design/food-repeat-meal.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 09/12/2026; mục 161 trong [docs/status.md](../status.md). Nguồn yêu cầu: [rà soát Flutter best practices 08/12/2026](../audit-flutter-best-practices-2026-12-08.md) ("chép lại bữa trước"). Làm sau [food-multi-log](food-multi-log.md): người dùng bỏ món không ăn lần này bằng mục "Vừa ghi" của đặc tả đó.
 
 ## Mục tiêu
@@ -81,11 +81,9 @@ Nhiều người ăn lặp lại: bữa sáng gần như ngày nào cũng giốn
 
 ## Câu hỏi còn mở
 
-1. **Một chạm ghi cả bữa, hay mở bảng chọn món trước?** Bảng chọn sẽ tích sẵn mọi món, rồi có nút "Ghi {n} món".
-   - Đề xuất: một chạm, rồi bỏ món không ăn ở mục "Vừa ghi". Bữa không đổi chỉ mất 3 lần chạm.
-   - Bảng chọn thêm một chạm mỗi lần ghi.
-2. **Tìm bữa nguồn trong bao lâu?** Đề xuất 7 ngày trước, khớp với cửa sổ 7 ngày đang dùng trong app. Cách khác là chỉ tìm hôm qua.
-3. **Ngày đang xem đã có món ở bữa đang chọn:**
-   - Đề xuất: vẫn hiện dòng; người dùng tự quyết.
-   - Cách khác: ẩn dòng để tránh ghi đôi.
-4. **Thêm lối vào ở Nhật ký ngày** để chép một bữa cũ sang hôm nay? Đề xuất để sau.
+Không còn. Chủ dự án duyệt 09/12/2026, chốt cả bốn câu theo đề xuất:
+
+1. **Một chạm ghi cả bữa,** không có bảng chọn món. Món không ăn lần này thì bỏ ở mục "Vừa ghi".
+2. **Tìm bữa nguồn trong 7 ngày trước** ngày đang xem.
+3. **Ngày đang xem đã có món ở bữa đang chọn thì vẫn hiện dòng;** người dùng tự quyết.
+4. **Lối vào ở Nhật ký ngày để sau.**

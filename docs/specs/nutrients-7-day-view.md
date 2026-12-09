@@ -1,7 +1,7 @@
 # Đặc tả: Xem vi chất trung bình 7 ngày ở Hôm nay
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/nutrients-7-day-view.md](../design/nutrients-7-day-view.md) (viết sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/nutrients-7-day-view.md](../design/nutrients-7-day-view.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 09/12/2026; mục 161 trong [docs/status.md](../status.md). Nguồn yêu cầu: [rà soát Flutter best practices 08/12/2026](../audit-flutter-best-practices-2026-12-08.md) ("tổng quan 7 ngày"). Độc lập với hai đặc tả ghi món cùng đợt.
 
 ## Mục tiêu
@@ -88,7 +88,9 @@ Chi tiết chất đã có chế độ "7 ngày", nhưng chỉ xem được từ
 
 ## Câu hỏi còn mở
 
-1. **Dùng nút chọn "Hôm nay | 7 ngày" trong mục vi chất, hay một thẻ "Tổng quan 7 ngày" riêng?** Đề xuất nút chọn: giống Chi tiết chất và không thêm thẻ vào Hôm nay.
-2. **Có áp cho thẻ Năng lượng không?** Đề xuất: lần này không làm. Calo là số người dùng xem theo ngày; trung bình calo cần tính riêng với "Ẩn số calo" và mục tiêu calo, nên để thành việc sau nếu cần.
-3. **Có nhớ chế độ đã chọn không?** Đề xuất: nhớ khi app còn mở, như bộ lọc hiện nay; mở lại app thì về ngày đang xem.
-4. **Có thêm một câu giải thích ngắn không?** Ví dụ: "Mức khuyến nghị là mức trung bình mỗi ngày." Nếu có, câu này phải đối chiếu định nghĩa trên NIH ODS bằng trình duyệt ở bước thiết kế, và không nói gì thêm ngoài định nghĩa đó.
+Không còn. Chủ dự án duyệt 09/12/2026, chốt câu 1–3 theo đề xuất:
+
+1. **Dùng nút chọn "Hôm nay | 7 ngày"** trong mục vi chất, không thêm thẻ "Tổng quan 7 ngày".
+2. **Thẻ Năng lượng giữ theo ngày** lần này.
+3. **Nhớ chế độ khi app còn mở,** như bộ lọc; mở lại app thì về ngày đang xem.
+4. **Không thêm câu giải thích.** Câu này đặc tả không có đề xuất; thiết kế chọn cách không thêm chữ nào cần kiểm nguồn, vì dòng "Trung bình {n} ngày có ghi trong 7 ngày" đã nói cách tính. Chủ dự án muốn thêm thì sửa thiết kế, và câu đó phải đối chiếu định nghĩa trên NIH ODS bằng trình duyệt trước.

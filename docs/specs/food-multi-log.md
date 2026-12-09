@@ -1,7 +1,7 @@
 # Đặc tả: Ghi nhiều món trong một bữa
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/food-multi-log.md](../design/food-multi-log.md) (viết sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/food-multi-log.md](../design/food-multi-log.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 09/12/2026; mục 161 trong [docs/status.md](../status.md). Nguồn yêu cầu: [kiểm giao diện 03/12/2026](../audit-ui-2026-12-03.md) ("giảm số lần chạm khi ghi món") và [rà soát Flutter best practices 08/12/2026](../audit-flutter-best-practices-2026-12-08.md) ("đứt luồng khi ghi nhiều món trong một bữa"). Làm trước [food-repeat-meal](food-repeat-meal.md), vì đặc tả đó dùng mục "Vừa ghi" ở đây.
 
 ## Mục tiêu
@@ -94,12 +94,9 @@ Một bữa ăn Việt thường có 3–5 món: cơm, canh, món mặn, rau, tr
 
 ## Câu hỏi còn mở
 
-1. **Sau mỗi lần ghi, ở lại màn Ghi món hay đóng như cũ?**
-   - Đề xuất: ở lại, như mô tả ở trên, vì bữa nhiều món là trường hợp hay gặp.
-   - Cách ít đổi hơn: vẫn đóng về Hôm nay, và thông báo nhỏ có thêm nút "Ghi thêm món". Nhưng mục C1 của ui-dong-bo quy định thông báo chỉ có một nút, và nút đó đang là "Hoàn tác". Cách này phải bỏ "Hoàn tác", hoặc thêm nút thứ hai, trái với thiết kế đã duyệt.
-2. **Có nút "Xong" trên thanh trên, hay chỉ dùng nút quay lại?** Đề xuất có "Xong", hiện khi đã ghi ít nhất một món, để người dùng biết món đã lưu và có lối thoát rõ ràng. Nút quay lại vẫn làm cùng việc.
-3. **Đặt mục "Vừa ghi" ở đâu?**
-   - Đề xuất: ở đầu danh sách, trên Gần đây, mỗi món một dòng.
-   - Cách khác: một thanh thu gọn ở cuối màn, ví dụ "Đã ghi 3 món".
-   - Thiết kế UX sẽ chốt.
-4. **Món vừa ghi có lên đầu Gần đây không?** Gần đây được đọc lại sau mỗi lần ghi, nên món vừa ghi sẽ lên đầu. Đề xuất giữ như vậy: chạm lần nữa là ghi thêm một phần, ví dụ thêm một bát cơm.
+Không còn. Chủ dự án duyệt 09/12/2026, chốt cả bốn câu theo đề xuất:
+
+1. **Sau mỗi lần ghi thì ở lại màn Ghi món.** Không dùng cách đóng về Hôm nay kèm nút "Ghi thêm món" trên thông báo, vì mục C1 của ui-dong-bo chỉ cho thông báo một nút, và nút đó là "Hoàn tác".
+2. **Có nút "Xong" trên thanh trên,** chỉ hiện khi đã ghi ít nhất một món. Nút quay lại vẫn làm cùng việc.
+3. **Mục "Vừa ghi" ở đầu danh sách,** trên Gần đây, mỗi món một dòng.
+4. **Món vừa ghi lên đầu Gần đây** như hiện nay; chạm lần nữa là ghi thêm một phần.
