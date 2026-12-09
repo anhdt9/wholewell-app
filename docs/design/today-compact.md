@@ -1,6 +1,6 @@
 # Thiết kế UX: Màn Hôm nay gọn hơn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/today-compact.md](../specs/today-compact.md) (đã duyệt 09/12/2026)
 
 ## Luồng người dùng
