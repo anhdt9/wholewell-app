@@ -1987,10 +1987,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\". Bật thì thêm tên, ví dụ \"Vitamin C 500 mg\".';
 
   @override
-  String get remindersShowDetailsWarning =>
-      'Tên sản phẩm bổ sung sẽ hiển thị trên thông báo và màn hình khóa. App vẫn không hiện tên chất hay liều lượng.';
-
-  @override
   String get remindersNoPermission => 'Chưa có quyền gửi thông báo trên máy này.';
 
   @override

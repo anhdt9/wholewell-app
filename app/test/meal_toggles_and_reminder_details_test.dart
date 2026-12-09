@@ -257,12 +257,14 @@ void main() {
       expect(detailTile, findsOneWidget);
       expect(tester.widget<SwitchListTile>(detailTile).value, isFalse);
 
-      // Bật hiện tên sản phẩm -> hiện cảnh báo màn hình khóa & đồng bộ detailText chỉ gồm tên sản phẩm.
+      // Bật hiện tên sản phẩm -> đồng bộ detailText chỉ gồm tên sản phẩm; không có thẻ cảnh báo (chủ dự án bỏ 09/12/2026,
+      // lời giải thích của công tắc đã nói màn hình khóa).
       await tester.tap(detailTile);
       await tester.pumpAndSettle();
 
       expect((await state.dayTimesSettings()).reminderShowDetails, isTrue);
-      expect(find.textContaining('Tên sản phẩm bổ sung sẽ hiển thị trên thông báo'), findsOneWidget);
+      expect(find.textContaining('Tên sản phẩm bổ sung sẽ hiển thị trên thông báo'), findsNothing);
+      expect(find.textContaining('Mặc định màn hình khóa chỉ hiện'), findsOneWidget);
       expect(scheduler.syncedSlots.single.entries.single.name, 'Vitamin C 500 mg');
 
       // Tắt lại -> xóa ngay tên sản phẩm khỏi syncedSlots.

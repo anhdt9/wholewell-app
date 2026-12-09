@@ -327,11 +327,11 @@ void main() {
         top('Nhắc uống'),
         top('Thông báo nhắc giờ'),
         top('Hiện tên sản phẩm trên thông báo'),
-        top('Tên sản phẩm bổ sung sẽ hiển thị'),
         top('Khác'),
         top('Báo khi sản phẩm sắp hết'),
       ];
-      expect(order, [...order]..sort(), reason: 'thứ tự: nhóm, hai công tắc, cảnh báo, nhóm Khác, sắp hết');
+      expect(order, [...order]..sort(), reason: 'thứ tự: nhóm, hai công tắc, nhóm Khác, sắp hết');
+      expect(find.textContaining('Tên sản phẩm bổ sung sẽ hiển thị'), findsNothing, reason: 'không có thẻ cảnh báo');
     },
   );
 

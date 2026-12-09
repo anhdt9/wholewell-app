@@ -3619,12 +3619,6 @@ abstract class AppLocalizations {
   /// **'Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\". Bật thì thêm tên, ví dụ \"Vitamin C 500 mg\".'**
   String get remindersShowDetailsExample;
 
-  /// Nhắc giờ: cảnh báo khi bật hiện tên sản phẩm.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tên sản phẩm bổ sung sẽ hiển thị trên thông báo và màn hình khóa. App vẫn không hiện tên chất hay liều lượng.'**
-  String get remindersShowDetailsWarning;
-
   /// Nhắc giờ: máy chưa cho quyền.
   ///
   /// In vi, this message translates to:
