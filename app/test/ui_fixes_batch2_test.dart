@@ -24,6 +24,9 @@ Future<AppBootstrap> _makeState(ReferencePack pack) async {
 
 Finder get _fab => find.byType(FloatingActionButton);
 
+/// Tên ngày "Hôm nay" ở lề trái thanh trên (rà mật độ 09/12/2026, D2): chỉ có khi đang xem hôm nay.
+Finder get _todayTitle => find.descendant(of: find.byType(AppBar), matching: find.text('Hôm nay'));
+
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
@@ -89,12 +92,12 @@ void main() {
 
     await state.setDay(clock.now().subtract(const Duration(days: 5)));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Hôm nay,'), findsNothing);
+    expect(_todayTitle, findsNothing);
     expect(tester.getCenter(back).dx, greaterThan(tester.getCenter(find.byTooltip('Ngày sau')).dx));
 
     await tester.tap(back);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Hôm nay,'), findsOneWidget);
+    expect(_todayTitle, findsOneWidget);
     expect(back, findsNothing);
     expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -209,7 +212,7 @@ void main() {
         await tester.tap(tab('Hôm nay'));
         await tester.pumpAndSettle();
         expect(state.isViewingToday, isTrue);
-        expect(find.textContaining('Hôm nay,'), findsOneWidget);
+        expect(_todayTitle, findsOneWidget);
         expect(find.descendant(of: _fab, matching: find.text('Ghi')), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
@@ -229,7 +232,7 @@ void main() {
       requests.value++;
       await tester.pumpAndSettle();
       expect(state.isViewingToday, isTrue);
-      expect(find.textContaining('Hôm nay,'), findsOneWidget);
+      expect(_todayTitle, findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

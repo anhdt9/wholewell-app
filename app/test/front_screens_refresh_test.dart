@@ -49,7 +49,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tab Hôm nay: không chữ tiêu đề, thanh chọn ngày ở giữa ở cả hôm nay và ngày cũ; chữ ngày đậm/mờ', (
+  testWidgets('tab Hôm nay: tên ngày ở lề trái, cụm ‹ ngày › ở giữa ở cả hôm nay và ngày cũ; chữ ngày đậm/mờ', (
     tester,
   ) async {
     final state = await _makeState(pack);
@@ -57,34 +57,35 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
+    // Rà mật độ 09/12/2026, D2, phương án A: tên ngày ở lề trái như tiêu đề tab Bổ sung, Tôi.
     final appBar = find.byType(AppBar);
     expect(
       find.descendant(of: appBar, matching: find.text('Hôm nay')),
-      findsNothing,
-      reason: 'không còn chữ tiêu đề',
+      findsOneWidget,
+      reason: 'tên ngày bên trái',
     );
     final screenCenter = tester.getSize(find.byType(Scaffold).first).width / 2;
     Finder dateButton() => find.descendant(of: appBar, matching: find.byType(TextButton));
-    double dateCenter() => tester.getCenter(dateButton()).dx;
-    expect(dateCenter(), closeTo(screenCenter, 1));
+    double groupCenter() =>
+        (tester.getRect(find.byTooltip('Ngày trước')).left + tester.getRect(find.byTooltip('Ngày sau')).right) / 2;
+    expect(groupCenter(), closeTo(screenCenter, 1));
 
     await tester.tap(find.byTooltip('Ngày trước'));
     await tester.tap(find.byTooltip('Ngày trước'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Hôm nay,'), findsNothing);
-    expect(dateCenter(), closeTo(screenCenter, 1), reason: 'ngày cũ: ngày vẫn ở giữa');
+    expect(find.descendant(of: appBar, matching: find.text('Hôm nay')), findsNothing);
+    expect(groupCenter(), closeTo(screenCenter, 1), reason: 'ngày cũ: cụm ngày vẫn ở giữa');
 
     // Ngày khác hôm nay: chữ ngày trên thanh màu mờ (ui-fixes-batch-1, mục 7).
     final cs = Theme.of(tester.element(appBar)).colorScheme;
-    final dateText = tester.widget<Text>(find.descendant(of: dateButton(), matching: find.byType(Text)));
-    expect(dateText.style?.color, cs.onSurfaceVariant);
-    expect(dateText.style?.fontWeight, FontWeight.w400);
+    Text dateText() => tester.widget<Text>(find.descendant(of: dateButton(), matching: find.byType(Text)));
+    expect(dateText().style?.color, cs.onSurfaceVariant);
+    expect(dateText().style?.fontWeight, FontWeight.w400);
 
     await tester.tap(find.byTooltip('Về hôm nay'));
     await tester.pumpAndSettle();
-    final todayText = tester.widget<Text>(find.textContaining('Hôm nay,'));
-    expect(todayText.style?.color, cs.onSurface);
-    expect(todayText.style?.fontWeight, FontWeight.w500, reason: 'hôm nay chữ đậm vừa (titleMedium)');
+    expect(dateText().style?.color, cs.onSurface);
+    expect(dateText().style?.fontWeight, FontWeight.w500, reason: 'hôm nay chữ đậm vừa (titleMedium)');
     expect(tester.takeException(), isNull);
   });
 

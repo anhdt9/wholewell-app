@@ -4255,10 +4255,16 @@ abstract class AppLocalizations {
   /// **'Không có vi chất nào thuộc mục lọc này.'**
   String get todayFilterEmpty;
 
+  /// Hôm nay, cuối trang: nút mở màn Nguồn số liệu, cạnh câu lưu ý (rà mật độ 09/12/2026, D6).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn số liệu'**
+  String get todayDisclaimerSources;
+
   /// Hôm nay: dòng cuối màn.
   ///
   /// In vi, this message translates to:
-  /// **'Số liệu chỉ để tham khảo, không thay cho chẩn đoán hay tư vấn của bác sĩ. Nguồn: NASEM (qua NIH ODS), Dietary Guidelines 2025–2030, 2024 Adult Compendium.'**
+  /// **'Chỉ để tham khảo, không thay chẩn đoán hay tư vấn của bác sĩ.'**
   String get todayDisclaimer;
 
   /// Hôm nay: thẻ lần uống khi đã xong.

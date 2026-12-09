@@ -95,11 +95,12 @@ class NutrientRow extends StatelessWidget {
       child: Padding(
         // Mũi tên ở đuôi: dòng mở Chi tiết chất (ui-dong-bo, "Nhận ra chỗ bấm được"); dòng gập mở dùng mũi tên lên,
         // xuống. Lề phải 16 bằng lề trái và bằng mọi `ListTile` của app (chủ dự án góp ý 06/12/2026).
+        // Đệm dọc 8 (rà mật độ 09/12/2026, D4): hai dòng cách nhau 16; dòng vẫn cao hơn 48 dp.
         padding: EdgeInsetsDirectional.fromSTEB(
           inset ? AppSpacing.xxl : AppSpacing.lg,
-          AppSpacing.md,
+          AppSpacing.sm,
           AppSpacing.lg,
-          AppSpacing.md,
+          AppSpacing.sm,
         ),
         child: Row(
           children: [
@@ -237,7 +238,8 @@ class _MultiGroupRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        // Đệm dọc 8 như dòng chất (rà mật độ 09/12/2026, D4), để nhịp danh sách đều.
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
         child: Row(
           children: [
             Expanded(

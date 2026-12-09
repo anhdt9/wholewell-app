@@ -71,11 +71,13 @@ class EnergyAndMacroCard extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         LayoutBuilder(
           builder: (context, constraints) {
-            final stackGauge = textScale >= 1.3 || constraints.maxWidth < 320;
+            // Màn 360 dp (thẻ rộng 296): vòng 104 đặt cạnh số; chỉ xếp dọc khi chữ lớn hoặc thật hẹp (rà mật độ
+            // 09/12/2026, D3).
+            final stackGauge = textScale >= 1.3 || constraints.maxWidth < 260;
             final gauge = EnergyArcGauge(
               consumedKcal: r.energyInKcal,
               targetKcal: (eer ?? 0).toDouble(),
-              size: 128,
+              size: constraints.maxWidth < 320 ? 104 : 128,
               hideCaloriesOverride: false,
               showTarget: false,
             );

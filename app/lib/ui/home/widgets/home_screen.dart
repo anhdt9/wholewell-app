@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -19,7 +20,6 @@ import '../../today/view_models/today_view_model.dart';
 import '../../today/widgets/today_alerts_sheet.dart';
 import '../../today/widgets/today_screen.dart';
 import '../../core/push_once.dart';
-import '../../core/text_measure.dart';
 import '../../../routing/app_router.dart';
 
 /// Khung màn chính (route `/`): 3 tab (Hôm nay, Bổ sung, Tôi; đặc tả today-diary-merge), thanh ngày và nút Ghi ở Hôm
@@ -252,10 +252,9 @@ class _HomeScreenState extends State<HomeScreen> {
       NavigationDestination(icon: Icon(icon), selectedIcon: Icon(icon, fill: 1), label: label);
 
   /// Bề rộng mỗi bên của thanh ngày: nút › và ô ngoài cùng ở phải, chừa bằng thế ở trái để ngày nằm giữa màn.
-  static const double _dateBarSide = AppSpacing.xs + 48 + 48;
-
-  /// Hôm nay: ‹ ngày › và một ô ngoài cùng (đặc tả today-alerts-bell): xem hôm nay là chuông cảnh báo (khi
-  /// có), xem ngày khác là nút » về hôm nay (chủ dự án duyệt 05/12/2026). Ô luôn chừa để thanh ngày không xê dịch.
+  /// Thanh trên của Hôm nay (rà mật độ 09/12/2026, D2, phương án A): tên ngày ở lề trái cùng kiểu tiêu đề tab Bổ sung,
+  /// Tôi; cụm "‹ ngày ▾ ›" giữa màn, sát nhau; ô cuối là chuông (xem hôm nay, khi có cảnh báo) hoặc » về hôm nay (xem
+  /// ngày khác; đặc tả today-alerts-bell). Ô cuối luôn chừa để cụm giữa không xê dịch.
   PreferredSizeWidget _dateBar(BuildContext context, TodayViewModel today) {
     final l10n = AppLocalizations.of(context);
     final day = today.day;
@@ -264,45 +263,62 @@ class _HomeScreenState extends State<HomeScreen> {
     return AppBar(
       key: ValueKey(_tab),
       automaticallyImplyLeading: false,
-      leadingWidth: _dateBarSide,
-      leading: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
-          child: IconButton(
-            tooltip: l10n.homePrevDay,
-            icon: const Icon(Symbols.chevron_left),
-            onPressed: canPrev ? () => today.setDay(day.subtract(const Duration(days: 1))) : null,
-          ),
-        ),
-      ),
-      centerTitle: true,
+      // Chỉ tên ngày là tiêu đề; các nút trong cụm giữa không nằm trong nút tiêu đề.
+      excludeHeaderSemantics: true,
       titleSpacing: 0,
-      title: _DateTitle(day: day, isToday: isToday, onTap: () => unawaited(_pickDay(context, today))),
-      actions: [
-        IconButton(
-          tooltip: l10n.homeNextDay,
-          icon: const Icon(Symbols.chevron_right),
-          onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
-        ),
-        // Chuông chỉ hiện khi xem hôm nay, nên hai nút dùng chung một ô.
-        SizedBox.square(
-          dimension: kMinInteractiveDimension,
-          child: !isToday
-              // Nền tonal để » không lạc xa nút › (chủ dự án chọn 05/12/2026); Center giữ nền đúng cỡ 40 dp của M3.
-              ? Center(
-                  child: IconButton.filledTonal(
-                    tooltip: l10n.homeBackToToday,
-                    icon: const Icon(Symbols.keyboard_double_arrow_right),
-                    onPressed: today.resetToToday,
-                  ),
-                )
-              : today.showAlertsBell
-              ? TodayAlertsBell(viewModel: today)
-              : null,
-        ),
-        const SizedBox(width: AppSpacing.xs),
-      ],
+      title: CustomMultiChildLayout(
+        delegate: _TodayBarLayout(),
+        children: [
+          LayoutId(
+            id: _TodayBarSlot.title,
+            child: Semantics(
+              header: true,
+              namesRoute: true,
+              child: Text(_dayTitle(l10n, day), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ),
+          LayoutId(
+            id: _TodayBarSlot.dates,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: l10n.homePrevDay,
+                  icon: const Icon(Symbols.chevron_left),
+                  onPressed: canPrev ? () => today.setDay(day.subtract(const Duration(days: 1))) : null,
+                ),
+                Flexible(
+                  child: _DateButton(day: day, isToday: isToday, onTap: () => unawaited(_pickDay(context, today))),
+                ),
+                IconButton(
+                  tooltip: l10n.homeNextDay,
+                  icon: const Icon(Symbols.chevron_right),
+                  onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
+                ),
+              ],
+            ),
+          ),
+          LayoutId(
+            id: _TodayBarSlot.trailing,
+            // Chuông chỉ hiện khi xem hôm nay, nên hai nút dùng chung một ô.
+            child: SizedBox.square(
+              dimension: kMinInteractiveDimension,
+              child: !isToday
+                  // Nền tonal để » không lạc xa nút › (chủ dự án chọn 05/12/2026); Center giữ nền đúng cỡ 40 dp của M3.
+                  ? Center(
+                      child: IconButton.filledTonal(
+                        tooltip: l10n.homeBackToToday,
+                        icon: const Icon(Symbols.keyboard_double_arrow_right),
+                        onPressed: today.resetToToday,
+                      ),
+                    )
+                  : today.showAlertsBell
+                  ? TodayAlertsBell(viewModel: today)
+                  : null,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -312,10 +328,61 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// Ngày đang xem giữa thanh ngày; chạm mở chọn ngày. Hôm nay đậm, màu thường; ngày khác chữ thường, mờ
-/// (ui-fixes-batch-1, mục 7).
-class _DateTitle extends StatelessWidget {
-  const _DateTitle({required this.day, required this.isToday, required this.onTap});
+/// Tên ngày ở đầu thanh Hôm nay: "Hôm nay", "Hôm qua", thứ trong tuần viết hoa từng chữ như lịch của máy ("Thứ Hai",
+/// "Chủ Nhật"; rà mật độ 09/12/2026, D2). Ngày của năm khác thì ghi năm ("2025"): cụm giữa chỉ ghi ngày, tháng nên vừa
+/// chỗ ở 360 dp.
+String _dayTitle(AppLocalizations l10n, DateTime day) {
+  final now = clock.now();
+  final daysAgo = DateUtils.dateOnly(now).difference(DateUtils.dateOnly(day)).inDays;
+  if (daysAgo == 0) return l10n.homeDayTodayShort;
+  if (daysAgo == 1) return l10n.homeDayYesterdayShort;
+  if (day.year != now.year) return '${day.year}';
+  return l10n.weekdayName('d${day.weekday}').split(' ').map(_capitalized).join(' ');
+}
+
+String _capitalized(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
+enum _TodayBarSlot { title, dates, trailing }
+
+/// Bố cục thanh trên của Hôm nay: tên ngày cách lề trái 16; cụm ngày giữa màn, dời sang phải khi tên ngày dài; ô cuối cách
+/// lề phải 4. Thiếu chỗ (chữ lớn) thì tên ngày co lại bằng "…", cụm ngày giữ nguyên vì là chỗ chuyển ngày.
+class _TodayBarLayout extends MultiChildLayoutDelegate {
+  /// Tiêu đề AppBar cho chiều cao không giới hạn; thanh lấy đúng chiều cao thanh công cụ.
+  @override
+  Size getSize(BoxConstraints constraints) => constraints.constrain(Size(constraints.maxWidth, kToolbarHeight));
+
+  @override
+  void performLayout(Size size) {
+    const start = AppSpacing.lg;
+    const end = AppSpacing.xs;
+    const gap = AppSpacing.xs;
+    final trailing = layoutChild(_TodayBarSlot.trailing, BoxConstraints.loose(size));
+    final trailingLeft = size.width - end - trailing.width;
+    final dates = layoutChild(
+      _TodayBarSlot.dates,
+      BoxConstraints.loose(Size(math.max(0, trailingLeft - start), size.height)),
+    );
+    final title = layoutChild(
+      _TodayBarSlot.title,
+      BoxConstraints.loose(Size(math.max(0, trailingLeft - dates.width - gap - start), size.height)),
+    );
+    final minLeft = start + title.width + gap;
+    final datesLeft = ((size.width - dates.width) / 2)
+        .clamp(minLeft, math.max(minLeft, trailingLeft - dates.width))
+        .toDouble();
+    positionChild(_TodayBarSlot.title, Offset(start, (size.height - title.height) / 2));
+    positionChild(_TodayBarSlot.dates, Offset(datesLeft, (size.height - dates.height) / 2));
+    positionChild(_TodayBarSlot.trailing, Offset(trailingLeft, (size.height - trailing.height) / 2));
+  }
+
+  @override
+  bool shouldRelayout(_TodayBarLayout oldDelegate) => false;
+}
+
+/// Ngày đang xem giữa thanh trên: "9/12" (năm khác thì năm nằm ở tiêu đề) và ▾; chạm mở chọn ngày. Hôm nay đậm, màu
+/// thường; ngày khác chữ thường, mờ (ui-fixes-batch-1, mục 7). Trình đọc màn hình đọc đủ "Hôm nay, 9/12", "9/12/2025".
+class _DateButton extends StatelessWidget {
+  const _DateButton({required this.day, required this.isToday, required this.onTap});
 
   final DateTime day;
   final bool isToday;
@@ -324,17 +391,10 @@ class _DateTitle extends StatelessWidget {
   /// Số ngày từ [day] tới hôm nay.
   int get _daysAgo => DateUtils.dateOnly(clock.now()).difference(DateUtils.dateOnly(day)).inDays;
 
-  String _label(AppLocalizations l10n) => switch (_daysAgo) {
+  String _semantics(AppLocalizations l10n) => switch (_daysAgo) {
     0 => l10n.homeDayToday(day.day, day.month),
     1 => l10n.homeDayYesterday(day.day, day.month),
     _ => l10n.homeDayOther(day.day, day.month, '${day.year}'),
-  };
-
-  /// Nhãn ngắn khi chữ lớn không đủ chỗ cho nhãn đầy đủ: "Hôm nay", "Hôm qua", "3/12".
-  String _shortLabel(AppLocalizations l10n) => switch (_daysAgo) {
-    0 => l10n.homeDayTodayShort,
-    1 => l10n.homeDayYesterdayShort,
-    _ => l10n.homeDayOtherShort(day.day, day.month),
   };
 
   @override
@@ -347,42 +407,26 @@ class _DateTitle extends StatelessWidget {
         fontWeight: isToday ? FontWeight.w500 : FontWeight.w400,
       ),
     );
-    final full = _label(l10n);
+    final label = l10n.homeDayOtherShort(day.day, day.month);
     return TextButton(
       onPressed: onTap,
-      // Lề ngang hẹp hơn mặc định: có ▾ mà ngày dài nhất ("Hôm qua, 24/10") vẫn đọc trọn ở màn 360 dp.
       style: TextButton.styleFrom(
         padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm, end: AppSpacing.xs),
+        minimumSize: const Size(kMinInteractiveDimension, kMinInteractiveDimension),
       ),
       // ▾: ngày trên thanh chạm được, mở chọn ngày (ui-dong-bo, "Nhận ra chỗ bấm được").
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final scaler = MediaQuery.textScalerOf(context);
-                final fits =
-                    scaler.scale(1) <= 1 ||
-                    measureTextWidth(full, style, scaler: scaler, direction: Directionality.of(context)) <=
-                        constraints.maxWidth;
-                // Chữ lớn không đủ chỗ: nhãn ngắn đọc trọn ("Hôm nay") thay cho "Hôm nay, 3…"; trình đọc màn hình vẫn
-                // đọc ngày đầy đủ (kiểm giao diện 03/12/2026).
-                return Semantics(
-                  label: full,
-                  excludeSemantics: true,
-                  child: Text(
-                    fits ? full : _shortLabel(l10n),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: style,
-                  ),
-                );
-              },
+      child: Semantics(
+        label: _semantics(l10n),
+        excludeSemantics: true,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
             ),
-          ),
-          Icon(Symbols.arrow_drop_down, color: style.color),
-        ],
+            Icon(Symbols.arrow_drop_down, color: style.color),
+          ],
+        ),
       ),
     );
   }

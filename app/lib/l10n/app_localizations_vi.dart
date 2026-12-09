@@ -2392,8 +2392,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayFilterEmpty => 'Không có vi chất nào thuộc mục lọc này.';
 
   @override
-  String get todayDisclaimer =>
-      'Số liệu chỉ để tham khảo, không thay cho chẩn đoán hay tư vấn của bác sĩ. Nguồn: NASEM (qua NIH ODS), Dietary Guidelines 2025–2030, 2024 Adult Compendium.';
+  String get todayDisclaimerSources => 'Nguồn số liệu';
+
+  @override
+  String get todayDisclaimer => 'Chỉ để tham khảo, không thay chẩn đoán hay tư vấn của bác sĩ.';
 
   @override
   String get todayDosesDoneTitle => 'Lần uống hôm nay';
