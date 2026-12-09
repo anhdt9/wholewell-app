@@ -80,4 +80,58 @@ void main() {
     expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
     expect(tile('Bạn có biết').value, isTrue);
   });
+
+  testWidgets('Hiển thị: công tắc thẻ Nước uống, Năng lượng (today-compact, phần 4): bốn công tắc theo thứ tự thẻ trên '
+      'Hôm nay, mặc định bật; tắt thì ghi khóa; ghi lỗi thì báo, công tắc giữ nguyên; chữ 200% ở 360 dp không tràn', (
+    tester,
+  ) async {
+    usePhoneViewport(tester, size: const Size(360, 3000));
+    final repo = FakeSettingsRepository();
+    final vm = _vm(repo);
+    await pumpScreen(
+      tester,
+      Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
+          child: DisplaySettingsScreen(viewModel: vm),
+        ),
+      ),
+    );
+
+    SwitchListTile tile(String title) => tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title));
+    const order = ['Lần uống sắp tới', 'Nước uống', 'Năng lượng', 'Bạn có biết'];
+    for (final t in order) {
+      expect(tile(t).value, isTrue, reason: t);
+    }
+    for (var i = 1; i < order.length; i++) {
+      expect(
+        tester.getTopLeft(find.text(order[i])).dy,
+        greaterThan(tester.getTopLeft(find.text(order[i - 1])).dy),
+        reason: '${order[i]} dưới ${order[i - 1]}',
+      );
+    }
+    expect(find.text('Lượng nước đã uống và nút thêm nhanh. Tắt thì vẫn ghi nước bằng nút Ghi.'), findsOneWidget);
+    expect(
+      find.text('Calo, đạm, béo, carb và chất xơ của ngày. Tắt thì app vẫn tính; cảnh báo vẫn hiện.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Nước uống'));
+    await tester.pumpAndSettle();
+    expect(repo.writes, contains('waterCard:hide'));
+    expect(tile('Nước uống').value, isFalse);
+    expect(vm.showWaterCard, isFalse);
+
+    await tester.tap(find.text('Năng lượng'));
+    await tester.pumpAndSettle();
+    expect(repo.writes, contains('energyCard:hide'));
+    expect(tile('Năng lượng').value, isFalse);
+
+    repo.nextWriteError = const StorageException('lỗi ghi');
+    await tester.tap(find.text('Nước uống'));
+    await tester.pump();
+    expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+    expect(tile('Nước uống').value, isFalse, reason: 'ghi lỗi: giữ trạng thái cũ');
+    expect(tester.takeException(), isNull);
+  });
 }

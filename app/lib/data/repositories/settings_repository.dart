@@ -62,6 +62,8 @@ Future<SettingsData> loadSettings(JournalRepository journal, void _) async {
     UiStateKeys.backupReminderSnoozedUntil,
     UiStateKeys.lateReminderNoticeHidden,
     UiStateKeys.upcomingDoseCard,
+    UiStateKeys.todayWaterCard,
+    UiStateKeys.todayEnergyCard,
     UiStateKeys.hiddenDoseSlot,
     UiStateKeys.lowStockNotice,
     UiStateKeys.themeMode,
@@ -106,6 +108,12 @@ abstract interface class SettingsRepository {
 
   /// Hiện hay ẩn thẻ lần uống trên Hôm nay khi chưa tới giờ uống.
   Future<Result<void>> setShowUpcomingDose(bool show);
+
+  /// Hiện hay ẩn thẻ Nước uống trên Hôm nay (đặc tả today-compact, phần 4).
+  Future<Result<void>> setShowWaterCard(bool show);
+
+  /// Hiện hay ẩn thẻ Năng lượng trên Hôm nay (đặc tả today-compact, phần 4).
+  Future<Result<void>> setShowEnergyCard(bool show);
 
   /// Bật hay tắt thông báo chung "Có sản phẩm sắp hết" (đặc tả planner, đợt 2).
   Future<Result<void>> setLowStockNotice(bool on);
@@ -186,6 +194,16 @@ class CachedSettingsRepository implements SettingsRepository {
     _db,
     (j) => show ? j.deleteUiState(UiStateKeys.upcomingDoseCard) : j.setUiState(UiStateKeys.upcomingDoseCard, '0'),
   );
+
+  @override
+  Future<Result<void>> setShowWaterCard(bool show) => _setCardShown(UiStateKeys.todayWaterCard, show);
+
+  @override
+  Future<Result<void>> setShowEnergyCard(bool show) => _setCardShown(UiStateKeys.todayEnergyCard, show);
+
+  /// Bật: xóa khóa (mặc định là hiện); tắt: ghi `0`.
+  Future<Result<void>> _setCardShown(String key, bool show) =>
+      writeJournal(_db, (j) => show ? j.deleteUiState(key) : j.setUiState(key, '0'));
 
   @override
   Future<Result<void>> setThemeMode(AppThemeMode mode) => writeJournal(

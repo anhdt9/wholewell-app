@@ -6,7 +6,7 @@ import '../../common/common_widgets.dart';
 import '../view_models/me_view_model.dart';
 import '../../core/system_bar_padding.dart';
 
-/// Cài đặt Hiển thị (`Tôi -> Hiển thị`): công tắc Ẩn số calo, đơn vị vitamin D, các thẻ gợi ý ở màn Hôm nay.
+/// Cài đặt Hiển thị (`Tôi -> Hiển thị`): công tắc Ẩn số calo, đơn vị vitamin D, các thẻ tắt được ở màn Hôm nay.
 class DisplaySettingsScreen extends StatefulWidget {
   const DisplaySettingsScreen({super.key, required this.viewModel});
 
@@ -24,12 +24,16 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.setHideCalories.addListener(_onHideCaloriesResult);
     widget.viewModel.setShowTipCard.addListener(_onShowTipCardResult);
     widget.viewModel.setShowUpcomingDose.addListener(_onUpcomingDoseResult);
+    widget.viewModel.setShowWaterCard.addListener(_onWaterCardResult);
+    widget.viewModel.setShowEnergyCard.addListener(_onEnergyCardResult);
     widget.viewModel.setVitaminDIu.addListener(_onVitaminDResult);
   }
 
   void _onHideCaloriesResult() => _showErrorOnce(widget.viewModel.setHideCalories);
   void _onShowTipCardResult() => _showErrorOnce(widget.viewModel.setShowTipCard);
   void _onUpcomingDoseResult() => _showErrorOnce(widget.viewModel.setShowUpcomingDose);
+  void _onWaterCardResult() => _showErrorOnce(widget.viewModel.setShowWaterCard);
+  void _onEnergyCardResult() => _showErrorOnce(widget.viewModel.setShowEnergyCard);
   void _onVitaminDResult() => _showErrorOnce(widget.viewModel.setVitaminDIu);
 
   /// Ghi lỗi: báo bằng snack như mọi lần ghi khác, rồi xóa kết quả để không báo lại.
@@ -44,6 +48,8 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.setHideCalories.removeListener(_onHideCaloriesResult);
     widget.viewModel.setShowTipCard.removeListener(_onShowTipCardResult);
     widget.viewModel.setShowUpcomingDose.removeListener(_onUpcomingDoseResult);
+    widget.viewModel.setShowWaterCard.removeListener(_onWaterCardResult);
+    widget.viewModel.setShowEnergyCard.removeListener(_onEnergyCardResult);
     widget.viewModel.setVitaminDIu.removeListener(_onVitaminDResult);
     super.dispose();
   }
@@ -82,19 +88,32 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
                 onSelectionChanged: (s) => vm.setVitaminDIu.execute(s.first),
               ),
             ),
-            // Thẻ gợi ý tắt được; cảnh báo vượt giới hạn và dòng thận trọng thì không (đặc tả next-dose-card).
+            // Thẻ gợi ý và thẻ Nước, Năng lượng tắt được; cảnh báo vượt giới hạn và dòng thận trọng thì không (đặc tả
+            // next-dose-card). Xếp theo thứ tự thẻ trên Hôm nay (đặc tả today-compact, phần 4).
             SectionHeader(l10n.displayTodayCardsHeader),
-            SwitchListTile(
-              title: Text(l10n.displayShowTipCard),
-              subtitle: Text(l10n.displayShowTipCardHint),
-              value: vm.showTipCard,
-              onChanged: vm.setShowTipCard.execute,
-            ),
             SwitchListTile(
               title: Text(l10n.displayShowUpcomingDose),
               subtitle: Text(l10n.displayShowUpcomingDoseHint),
               value: vm.showUpcomingDose,
               onChanged: vm.setShowUpcomingDose.execute,
+            ),
+            SwitchListTile(
+              title: Text(l10n.displayShowWaterCard),
+              subtitle: Text(l10n.displayShowWaterCardHint),
+              value: vm.showWaterCard,
+              onChanged: vm.setShowWaterCard.execute,
+            ),
+            SwitchListTile(
+              title: Text(l10n.displayShowEnergyCard),
+              subtitle: Text(l10n.displayShowEnergyCardHint),
+              value: vm.showEnergyCard,
+              onChanged: vm.setShowEnergyCard.execute,
+            ),
+            SwitchListTile(
+              title: Text(l10n.displayShowTipCard),
+              subtitle: Text(l10n.displayShowTipCardHint),
+              value: vm.showTipCard,
+              onChanged: vm.setShowTipCard.execute,
             ),
           ],
         ),

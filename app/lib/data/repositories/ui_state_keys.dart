@@ -25,6 +25,12 @@ abstract final class UiStateKeys {
   /// next-dose-card).
   static const upcomingDoseCard = 'upcoming_dose_card';
 
+  /// `0`: đã tắt thẻ Nước uống ở Tôi → Hiển thị; không có khóa là bật (đặc tả today-compact, phần 4).
+  static const todayWaterCard = 'today_water_card';
+
+  /// `0`: đã tắt thẻ Năng lượng ở Tôi → Hiển thị; không có khóa là bật (đặc tả today-compact, phần 4).
+  static const todayEnergyCard = 'today_energy_card';
+
   /// `0`: đã tắt "Báo khi sản phẩm sắp hết" ở Tôi → Nhắc giờ; không có khóa là bật (đặc tả planner, đợt 2).
   static const lowStockNotice = 'low_stock_notice';
 

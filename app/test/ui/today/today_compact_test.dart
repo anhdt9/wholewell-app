@@ -1,6 +1,7 @@
 // Màn Hôm nay gọn hơn (docs/specs/today-compact.md). Phần 1: mục đường bổ sung hai dòng, chữ 200% của khung cảnh báo
 // (mục một chất kiểm ở today_test, alerts_improve_1_test, alerts_mark_all_read_test). Phần 2 ở today_recent_test.
-// Phần 3: thẻ Năng lượng thu bảng đạm, béo, carb khi cả ba trong khoảng.
+// Phần 3: thẻ Năng lượng thu bảng đạm, béo, carb khi cả ba trong khoảng. Phần 4: tắt thẻ Nước, Năng lượng (màn
+// Hiển thị kiểm ở me_screen_test, repository ở repositories_test).
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
@@ -183,6 +184,49 @@ void main() {
       expect(find.text('Trong khoảng'), findsNWidgets(3));
       expect(tester.takeException(), isNull);
       await expectA11yGuidelines(tester);
+    });
+  });
+
+  group('phần 4: tắt thẻ ở Tôi → Hiển thị', () {
+    testWidgets('tắt Nước uống và Năng lượng: hai thẻ mất ở hôm nay và ngày khác; khung cảnh báo (mục đường) vẫn '
+        'hiện; mục vi chất còn; bật lại thì hiện lại', (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 4000));
+      final state = await _state();
+      await state.addItem(
+        const IntakeItem(
+          label: 'Trà sữa',
+          source: IntakeSource.food,
+          meal: MealSlot.lunch,
+          nutrients: {'energyKcal': 1000, 'protein': 50, 'fat': 30, 'carbohydrate': 132.5, 'addedSugar': 18},
+        ),
+      );
+      await pumpApp(tester, state, testTodayScreen(state));
+      expect(find.text('Nước uống'), findsOneWidget);
+      expect(find.text('Năng lượng đến từ'), findsOneWidget);
+
+      await state.settingsRepository.setShowWaterCard(false);
+      await state.settingsRepository.setShowEnergyCard(false);
+      await tester.pumpAndSettle();
+      expect(find.text('Nước uống'), findsNothing, reason: 'không có thẻ Nước');
+      expect(find.text('Năng lượng đến từ'), findsNothing, reason: 'không có thẻ Năng lượng');
+      expect(find.text('Mục tiêu calo'), findsNothing);
+      expect(find.text('Cảnh báo hôm nay (1)'), findsOneWidget, reason: 'cảnh báo không tắt được');
+      expect(find.text('Đường bổ sung'), findsOneWidget);
+      expect(find.text('Vitamin và khoáng chất'), findsOneWidget);
+
+      await state.setDay(clock.now().subtract(const Duration(days: 1)));
+      await tester.pumpAndSettle();
+      expect(find.text('Nước uống'), findsNothing, reason: 'ngày khác cũng ẩn');
+      expect(find.text('Năng lượng đến từ'), findsNothing);
+      await state.setDay(clock.now());
+      await tester.pumpAndSettle();
+
+      await state.settingsRepository.setShowWaterCard(true);
+      await state.settingsRepository.setShowEnergyCard(true);
+      await tester.pumpAndSettle();
+      expect(find.text('Nước uống'), findsOneWidget);
+      expect(find.text('Năng lượng đến từ'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }
