@@ -68,6 +68,12 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     final statusToday = vm.todayStatus;
     // Thanh tiêu đề ngắn; tên chất ở thân (tên dài được xuống dòng). Cuộn khuất tên ở thân thì thanh trên ghi tên chất.
     final appBar = AppBar(title: Text(_nameScrolledAway && def != null ? def.nameVi : l10n.nutrientDetailTitle));
+    if (vm.loadFailed) {
+      return Scaffold(
+        appBar: appBar,
+        body: ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad),
+      );
+    }
     if (!vm.loaded) {
       return Scaffold(appBar: appBar, body: const DelayedProgress());
     }

@@ -138,6 +138,10 @@
   "@retryAction": {
     "description": "Nút thử lại trên snack."
   },
+  "loadFailed": "Không tải được dữ liệu.",
+  "@loadFailed": {
+    "description": "Màn không đọc được dữ liệu ở lần đầu (đi kèm nút Thử lại; rà soát sâu 09/12/2026, P1-1)."
+  },
   "meGroupProfile": "Hồ sơ và lịch sinh hoạt",
   "@meGroupProfile": {
     "description": "Tab Tôi: tiêu đề nhóm dòng."
@@ -3973,10 +3977,6 @@
         "type": "String"
       }
     }
-  },
-  "todayUlScopeTotal": "tính mọi nguồn",
-  "@todayUlScopeTotal": {
-    "description": "Hôm nay: phạm vi giới hạn mọi nguồn."
   },
   "todayUlScopeSupplement": "chỉ tính từ thuốc, thực phẩm bổ sung",
   "@todayUlScopeSupplement": {

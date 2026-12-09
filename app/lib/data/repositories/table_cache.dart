@@ -227,3 +227,20 @@ class _Entry<K, V> {
     );
   }
 }
+
+/// Lần đọc đầu của một trong [handles] bị lỗi (chưa có giá trị nào để hiện): màn hiện lỗi kèm "Thử lại" thay vì vòng
+/// tải mãi (rà soát sâu 09/12/2026, P1-1). Handle đã có giá trị cũ thì vẫn hiện giá trị đó.
+bool anyFirstLoadFailed(Iterable<CacheHandle<Object?>?> handles) =>
+    handles.any((h) => h != null && !h.loaded && h.error != null);
+
+/// Đọc lại các handle đang lỗi trong [handles]; lỗi mới giữ trong handle, màn vẫn hiện "Thử lại".
+Future<void> retryFailedLoads(Iterable<CacheHandle<Object?>?> handles) async {
+  for (final h in handles) {
+    if (h == null || h.error == null) continue;
+    try {
+      await h.refresh();
+    } on Exception {
+      // Giữ trong `h.error`.
+    }
+  }
+}

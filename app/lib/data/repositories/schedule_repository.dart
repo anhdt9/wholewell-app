@@ -25,21 +25,27 @@ Future<List<UnmarkedDose>> loadUnmarkedDoses(JournalRepository journal, String t
   final days = [for (var i = 1; i <= unmarkedDays; i++) dayKey(DateTime(t.year, t.month, t.day - i, 12))];
   final (schedules, products) = await (journal.schedulesFrom(days.last), journal.listProducts()).wait;
   final active = {for (final p in products) p.product.id};
-  final out = <UnmarkedDose>[];
-  for (final day in days) {
-    final due = [
-      for (final s in schedules)
-        // Lịch không giờ cố định không có giờ để so nên không vào danh sách chưa đánh dấu.
-        if (active.contains(s.productId) && s.runsOn(day) && !s.anytime) s,
-    ];
-    if (due.isEmpty) continue;
-    final marked = {for (final o in await journal.occurrencesOn(day)) o.scheduleId};
-    out.addAll([
-      for (final s in due.reversed)
-        if (!marked.contains(s.id)) (schedule: s, day: day),
-    ]);
-  }
-  return out;
+  final dueByDay = [
+    for (final day in days)
+      (
+        day: day,
+        due: [
+          for (final s in schedules)
+            // Lịch không giờ cố định không có giờ để so nên không vào danh sách chưa đánh dấu.
+            if (active.contains(s.productId) && s.runsOn(day) && !s.anytime) s,
+        ],
+      ),
+  ].where((d) => d.due.isNotEmpty).toList();
+  // Các ngày đọc song song thay vì lần lượt (rà soát sâu 09/12/2026, P2-8).
+  final occurrences = await Future.wait([for (final d in dueByDay) journal.occurrencesOn(d.day)]);
+  final marked = [
+    for (final os in occurrences) {for (final o in os) o.scheduleId},
+  ];
+  return [
+    for (final (i, d) in dueByDay.indexed)
+      for (final s in d.due.reversed)
+        if (!marked[i].contains(s.id)) (schedule: s, day: d.day),
+  ];
 }
 
 /// Các thời gian biểu chưa xóa và các lịch bị tắt của chúng (đặc tả timetables).

@@ -95,6 +95,9 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
         listenable: viewModel,
         builder: (context, _) {
           final vm = viewModel;
+          if (vm.loadFailed) {
+            return ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad);
+          }
           if (!vm.loaded) return const DelayedProgress();
           if (vm.schedules.isEmpty) {
             if (vm.hasNoProducts) {

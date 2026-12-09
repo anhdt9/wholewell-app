@@ -122,6 +122,19 @@ class TodayDosesViewModel extends ChangeNotifier {
 
   DateTime get now => _now();
   bool get loaded => _schedules.loaded;
+
+  List<CacheHandle<Object?>?> get _loadHandles => [_schedules];
+
+  /// Lần đọc đầu lỗi: màn hiện lỗi kèm "Thử lại" thay vì vòng tải mãi (rà soát sâu 09/12/2026, P1-1).
+  bool get loadFailed => anyFirstLoadFailed(_loadHandles);
+
+  /// Đọc lại sau khi lỗi.
+  Future<void> retryLoad() async {
+    await retryFailedLoads(_loadHandles);
+    if (_disposed) return;
+    notifyListeners();
+  }
+
   List<Schedule> get schedules => _schedules.value.schedules;
 
   /// Chất vượt giới hạn an toàn trong ngày hôm nay (không tính thức ăn), vượt nhiều nhất trước: các lần bổ sung đã ghi

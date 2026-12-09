@@ -82,6 +82,18 @@ class ProductDetailViewModel extends ChangeNotifier {
 
   bool get loaded => _detail.loaded;
 
+  List<CacheHandle<Object?>?> get _loadHandles => [_detail];
+
+  /// Lần đọc đầu lỗi: màn hiện lỗi kèm "Thử lại" thay vì vòng tải mãi (rà soát sâu 09/12/2026, P1-1).
+  bool get loadFailed => anyFirstLoadFailed(_loadHandles);
+
+  /// Đọc lại sau khi lỗi.
+  Future<void> retryLoad() async {
+    await retryFailedLoads(_loadHandles);
+    if (_disposed) return;
+    notifyListeners();
+  }
+
   /// null khi chưa đọc xong hoặc sản phẩm không còn.
   ProductDetail? get detail => _detail.value;
 

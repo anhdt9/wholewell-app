@@ -43,6 +43,8 @@ void main() {
       final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
       expect(manifest, contains('android:allowBackup="false"'));
       expect(manifest, contains('android:fullBackupContent="false"'));
+      // Sao lưu Drive cần mạng: khai rõ, không dựa vào plugin gộp vào (rà soát sâu 09/12/2026, P2-6).
+      expect(manifest, contains('<uses-permission android:name="android.permission.INTERNET" />'));
       for (final forbiddenPerm in [
         'READ_EXTERNAL_STORAGE',
         'WRITE_EXTERNAL_STORAGE',

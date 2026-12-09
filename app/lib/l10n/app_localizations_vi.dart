@@ -127,6 +127,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get retryAction => 'Thử lại';
 
   @override
+  String get loadFailed => 'Không tải được dữ liệu.';
+
+  @override
   String get meGroupProfile => 'Hồ sơ và lịch sinh hoạt';
 
   @override
@@ -2605,9 +2608,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String todayNutrientSemantics(String name, String value) {
     return '$name, $value';
   }
-
-  @override
-  String get todayUlScopeTotal => 'tính mọi nguồn';
 
   @override
   String get todayUlScopeSupplement => 'chỉ tính từ thuốc, thực phẩm bổ sung';
