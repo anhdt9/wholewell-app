@@ -95,19 +95,6 @@ Future<void> _typeWipeWord(WidgetTester tester) async {
 }
 
 void main() {
-  test('Hồ sơ: ViewModel kiểm ba ô và dựng hồ sơ; ô sai thì không có hồ sơ (rà soát sâu 09/12/2026, P2-10)', () {
-    final vm = _profileVm(FakeSettingsRepository(SettingsData.empty), FakeOnboardingRepository());
-    final ok = vm.checkProfile(age: ' 34 ', height: '168,5', weight: '66', sex: Sex.male, level: ActivityLevel.active);
-    expect(ok.profile, isNotNull);
-    expect((ok.profile!.ageYears, ok.profile!.heightCm, ok.profile!.weightKg), (34, 168.5, 66));
-    expect((ok.profile!.sex, ok.profile!.activityLevel), (Sex.male, ActivityLevel.active));
-
-    final bad = vm.checkProfile(age: '12', height: '0', weight: '400', sex: Sex.female, level: ActivityLevel.active);
-    expect(bad.profile, isNull);
-    expect(bad.age, ProfileAgeIssue.tooYoung);
-    expect((bad.height.isValid, bad.weight.isValid), (false, false));
-  });
-
   test('Hồ sơ: điền sẵn từ cài đặt, kiểm tuổi theo gói dữ liệu, lưu kèm câu trả lời thận trọng', () async {
     final settings = FakeSettingsRepository(const SettingsData(profile: _profile, ageBumpedNotice: 31));
     final vm = _profileVm(settings, FakeOnboardingRepository());

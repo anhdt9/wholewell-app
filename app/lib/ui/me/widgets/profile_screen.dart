@@ -91,23 +91,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _save() async {
     if (!_vm.loaded || _vm.busy) return;
-    final check = _vm.checkProfile(
-      age: _ageCtl.text,
-      height: _heightCtl.text,
-      weight: _weightCtl.text,
-      sex: _sex,
-      level: _level,
-    );
+    final ageIssue = _vm.ageIssue(_ageCtl.text);
+    final hc = BodyMeasureValidation.validateHeight(_heightCtl.text);
+    final wc = BodyMeasureValidation.validateWeight(_weightCtl.text);
     setState(() {
-      _ageIssue = check.age;
-      _heightCheck = check.height;
-      _weightCheck = check.weight;
+      _ageIssue = ageIssue;
+      _heightCheck = hc;
+      _weightCheck = wc;
     });
-    final profile = check.profile;
-    if (profile == null) {
-      _reveal(check.age != null ? _ageKey : _bodyKey);
+    if (ageIssue != null || !hc.isValid || !wc.isValid) {
+      _reveal(ageIssue != null ? _ageKey : _bodyKey);
       return;
     }
+
+    final profile = Profile(
+      ageYears: int.parse(_ageCtl.text.trim()),
+      sex: _sex,
+      heightCm: hc.value!,
+      weightKg: wc.value!,
+      activityLevel: _level,
+    );
     final saved = AppLocalizations.of(context).profileSaved;
     await _vm.save.execute((profile: profile, caution: _caution));
     if (!mounted || _vm.save.result == null) return;
@@ -145,9 +148,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onConfirm: _save,
       busy: busy,
       hasChanges: () => _snapshot() != _initial,
-      body: _vm.loadFailed
-          ? ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: _vm.retryLoad)
-          : !_vm.loaded
+      body: !_vm.loaded
           ? const DelayedProgress()
           : SingleChildScrollView(
               padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
