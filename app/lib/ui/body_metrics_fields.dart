@@ -1,12 +1,13 @@
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/body_measure_validation.dart';
 import '../l10n/app_localizations.dart';
 import 'common/common_widgets.dart';
 import 'labels.dart';
 
-export '../domain/body_measure_validation.dart';
+/// Kiểm tra và hiển thị thông báo chặn (`<= 0`, trống, `> 300`) hoặc nhắc nhẹ ngoài khoảng hợp lý.
+/// Lời nhắn của ô chiều cao, cân nặng (chữ lấy từ ARB khi hiển thị).
+enum BodyMeasureMessage { heightInvalid, heightCheck, weightInvalid, weightCheck }
 
 extension on BodyMeasureMessage {
   String text(AppLocalizations l10n) => switch (this) {
@@ -15,6 +16,40 @@ extension on BodyMeasureMessage {
     BodyMeasureMessage.weightInvalid => l10n.bodyWeightInvalid,
     BodyMeasureMessage.weightCheck => l10n.bodyWeightCheck,
   };
+}
+
+class BodyMeasureValidation {
+  final double? value;
+  final BodyMeasureMessage? blockingError;
+  final BodyMeasureMessage? softWarning;
+
+  const BodyMeasureValidation({this.value, this.blockingError, this.softWarning});
+
+  bool get isValid => value != null && blockingError == null;
+
+  static BodyMeasureValidation validateHeight(String raw) {
+    final t = raw.trim().replaceAll(',', '.');
+    final v = double.tryParse(t);
+    if (v == null || !v.isFinite || v <= 0 || v > 300) {
+      return const BodyMeasureValidation(blockingError: BodyMeasureMessage.heightInvalid);
+    }
+    if (v < 120 || v > 220) {
+      return BodyMeasureValidation(value: v, softWarning: BodyMeasureMessage.heightCheck);
+    }
+    return BodyMeasureValidation(value: v);
+  }
+
+  static BodyMeasureValidation validateWeight(String raw) {
+    final t = raw.trim().replaceAll(',', '.');
+    final v = double.tryParse(t);
+    if (v == null || !v.isFinite || v <= 0 || v > 300) {
+      return const BodyMeasureValidation(blockingError: BodyMeasureMessage.weightInvalid);
+    }
+    if (v < 30 || v > 250) {
+      return BodyMeasureValidation(value: v, softWarning: BodyMeasureMessage.weightCheck);
+    }
+    return BodyMeasureValidation(value: v);
+  }
 }
 
 /// Giới tính sinh học: thanh chia hai ô, dùng ở bước Điều kiện, 3/3 và Hồ sơ; chưa chọn thì không ô nào được đánh dấu.
