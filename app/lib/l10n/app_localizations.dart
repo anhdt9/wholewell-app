@@ -127,6 +127,12 @@ abstract class AppLocalizations {
   /// **'Đã ghi {count} lần uống'**
   String feedbackLoggedGroup(int count);
 
+  /// Phản hồi sau khi ghi lại cả một bữa đã ăn; meal là tên bữa viết thường (sáng, trưa, tối, phụ) (đặc tả food-repeat-meal).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {count} món vào bữa {meal}'**
+  String feedbackMealRepeated(int count, String meal);
+
   /// Phản hồi sau khi ghi lần uống mà kho đã hết: câu tóm tắt rồi nhắc kho hết.
   ///
   /// In vi, this message translates to:
@@ -1458,6 +1464,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Vừa ghi ({count})'**
   String addFoodSessionHeader(int count);
+
+  /// Ghi món: dòng ghi lại cả bữa cùng loại của hôm qua (theo ngày thật); meal là tên bữa viết thường (đặc tả food-repeat-meal).
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi lại bữa {meal} hôm qua'**
+  String addFoodRepeatYesterday(String meal);
+
+  /// Ghi món: dòng ghi lại cả bữa cùng loại của một ngày trước (không phải hôm qua) (đặc tả food-repeat-meal).
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi lại bữa {meal} {day}/{month}'**
+  String addFoodRepeatDay(String meal, int day, int month);
+
+  /// Ghi món: nhãn trợ năng của dòng ghi lại bữa: tiêu đề dòng, số món, tên các món.
+  ///
+  /// In vi, this message translates to:
+  /// **'{title}, {count} món: {names}'**
+  String addFoodRepeatSemantics(String title, int count, String names);
 
   /// Nhãn món tự nhập.
   ///

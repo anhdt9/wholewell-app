@@ -74,7 +74,7 @@ void main() {
         journalDay: FakeJournalDayRepository(),
         pack: testPack,
       );
-      final followUp = vm.followUpFor(42);
+      final followUp = vm.followUpOf(const FoodLogFeedback(savedFoodId: 42, summary: TextSummary('Đã ghi.')))!;
       vm.dispose(); // như `nav.pop` hủy ViewModel của route
       await followUp.undo();
       expect(food.calls, contains('delete:42'));

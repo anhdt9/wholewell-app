@@ -41,6 +41,13 @@ class ScheduledGroupSummary extends FeedbackSummary {
   const ScheduledGroupSummary(this.count, {this.outOfStock = false});
 }
 
+/// Ghi lại cả một bữa đã ăn: "Đã ghi {count} món vào bữa {meal}" (đặc tả food-repeat-meal).
+class MealRepeatedSummary extends FeedbackSummary {
+  final int count;
+  final MealSlot meal;
+  const MealRepeatedSummary(this.count, this.meal);
+}
+
 /// "Đã lưu {name}, {portion}" (sửa món).
 class SavedSummary extends FeedbackSummary {
   final String name;
@@ -79,6 +86,9 @@ class StillOverUl {
 
 class FoodLogFeedback {
   final int? savedFoodId;
+
+  /// Các món vừa ghi khi ghi lại cả bữa, theo thứ tự của bữa nguồn (Hoàn tác gỡ cả bữa); rỗng khi ghi một món.
+  final List<int> savedFoodIds;
   final int? savedDoseId;
 
   /// Các lần uống vừa ghi khi ghi cả nhóm (Hoàn tác gỡ cả nhóm); rỗng khi ghi một lần.
@@ -93,6 +103,7 @@ class FoodLogFeedback {
 
   const FoodLogFeedback({
     this.savedFoodId,
+    this.savedFoodIds = const [],
     this.savedDoseId,
     this.savedDoseIds = const [],
     this.stockShortfall = 0,

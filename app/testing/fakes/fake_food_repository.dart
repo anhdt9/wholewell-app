@@ -58,8 +58,33 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
     return Result.ok(logFeedback);
   }
 
+  /// Bữa nguồn của [previousMeal], theo bữa.
+  Map<Meal, PreviousMeal> previousMeals = {};
+
+  @override
+  Future<Result<PreviousMeal?>> previousMeal(DateTime day, Meal meal) async {
+    calls.add('previousMeal:${meal.name}');
+    return Result.ok(previousMeals[meal]);
+  }
+
+  /// Kết quả của lần ghi lại bữa kế tiếp.
+  Result<FoodLogFeedback> mealAgainResult = const Result.ok(FoodLogFeedback(summary: TextSummary('Đã ghi.')));
+
+  @override
+  Future<Result<FoodLogFeedback>> logMealAgain(
+    List<FoodEntry> sources, {
+    required Meal meal,
+    required DateTime at,
+  }) async {
+    calls.add('logMealAgain:${sources.map((s) => s.id).join(',')}:${meal.name}');
+    return mealAgainResult;
+  }
+
   @override
   Future<Result<void>> deleteFood(int id) async => _write('delete:$id');
+
+  @override
+  Future<Result<void>> deleteFoods(List<int> ids) async => _write('deleteFoods:${ids.join(',')}');
 
   @override
   Future<Result<void>> archiveCustomFood(int id) async => _write('archive:$id');

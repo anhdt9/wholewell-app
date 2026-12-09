@@ -1,6 +1,7 @@
 /// Màn Ghi món: chọn bữa, món vừa ghi, món gần đây, món đã lưu, tìm trong thư viện (màn tìm toàn màn hình) và chuyển
 /// sang Nhập theo nhãn (route `/add-food`). Ghi xong một món thì ở lại để ghi tiếp; phản hồi hiện trên màn này, món vào
-/// mục "Vừa ghi" (đặc tả food-multi-log).
+/// mục "Vừa ghi" (đặc tả food-multi-log). Dòng "Ghi lại bữa …" ghi cả bữa cùng loại gần nhất trong 7 ngày trước bằng
+/// một chạm (đặc tả food-repeat-meal).
 library;
 
 import 'dart:async';
@@ -41,6 +42,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   /// Món gần đây đang ghi: mọi dòng tắt, dòng này có vòng xoay (rà soát 03/12, T4).
   int? _loggingRecentId;
+
+  /// Đang ghi lại cả bữa: dòng "Ghi lại bữa …" có vòng xoay, các dòng ghi ngay khác tắt.
+  bool _repeatingMeal = false;
+
+  /// Đang ghi một món gần đây hoặc cả bữa: chạm thêm không ghi đôi.
+  bool get _busy => _loggingRecentId != null || _repeatingMeal;
 
   AddFoodViewModel get _vm => widget.viewModel;
 
@@ -90,14 +97,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   Future<void> _presentFeedback(FoodLogFeedback fb) async {
     if (!mounted) return;
     final vm = _vm;
-    final savedId = fb.savedFoodId;
-    final followUp = savedId == null ? null : vm.followUpFor(savedId);
+    final followUp = vm.followUpOf(fb);
     await presentFoodFeedback(
       context,
       feedback: fb,
       pack: vm.pack,
       onUndo: followUp?.undo,
-      onEdit: followUp == null
+      onEdit: followUp == null || !followUp.canEdit
           ? null
           : () async {
               final entry = await followUp.load();
@@ -126,8 +132,29 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     showDeleteResult(messenger, l10n, entry.name, await _vm.deleteLogged(entry.id));
   }
 
+  /// Ghi lại cả bữa nguồn: một phản hồi cho cả bữa, các món vào "Vừa ghi" (đặc tả food-repeat-meal).
+  Future<void> _tapRepeatMeal(PreviousMeal source) async {
+    if (_busy) return;
+    setState(() => _repeatingMeal = true);
+    final failedText = AppLocalizations.of(context).saveFailedSnack;
+    late final FoodLogFeedback fb;
+    try {
+      await _vm.logMealAgain.execute(source);
+      fb = switch (_vm.logMealAgain.result) {
+        Ok<FoodLogFeedback>(:final value) => value,
+        _ => FoodLogFeedback(summary: TextSummary(failedText), failed: true),
+      };
+      if (!fb.failed) unawaited(HapticFeedback.lightImpact());
+      // Dòng chỉ ẩn khi mục "Vừa ghi" đã có các món, để danh sách không dịch chỗ khi các dòng bật lại.
+      await _vm.addLogged(fb);
+    } finally {
+      if (mounted) setState(() => _repeatingMeal = false);
+    }
+    await _presentFeedback(fb);
+  }
+
   Future<void> _tapRecent(FoodEntry e) async {
-    if (_loggingRecentId != null) return;
+    if (_busy) return;
     final fromSearch = _search.isOpen;
     setState(() => _loggingRecentId = e.id);
     final failedText = AppLocalizations.of(context).saveFailedSnack;
@@ -258,6 +285,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   () => SectionHeader(l10n.addFoodSessionHeader(logged.length)),
                   for (final f in logged) () => _buildLoggedTile(l10n, f),
                 ],
+                if (vm.previousMeal case final source?) () => _buildRepeatMealTile(l10n, source),
                 if (vm.recentsLoaded && vm.recents.isEmpty && vm.customs.isEmpty)
                   () => Gutter(top: AppSpacing.sm, bottom: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
                 ..._recentAndSavedRows(l10n, showMenu: true),
@@ -378,7 +406,37 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       trailing: _loggingRecentId == r.id
           ? const ButtonSpinner()
           : (kcal > 0 ? CalorieText(kcal, hide: _vm.hideCalories) : null),
-      onTap: _loggingRecentId != null ? null : () => _tapRecent(r),
+      onTap: _busy ? null : () => _tapRecent(r),
+    );
+  }
+
+  /// Dòng "Ghi lại bữa {bữa} hôm qua" (hoặc "{d/m}"): ⊕ vì chạm là ghi ngay cả bữa; dòng phụ là tên các món, tối đa hai
+  /// dòng (thiết kế food-repeat-meal).
+  Widget _buildRepeatMealTile(AppLocalizations l10n, PreviousMeal source) {
+    final vm = _vm;
+    final meal = l10n.mealOfEntryInSentence(vm.meal);
+    final title = vm.isYesterday(source.day)
+        ? l10n.addFoodRepeatYesterday(meal)
+        : l10n.addFoodRepeatDay(meal, source.day.day, source.day.month);
+    final names = source.foods.map((f) => f.name).join(', ');
+    final kcal = source.foods.fold<double>(
+      0,
+      (sum, f) => f.lines.fold<double>(sum, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
+    );
+    final onTap = _busy ? null : () => unawaited(_tapRepeatMeal(source));
+    return Semantics(
+      label: l10n.addFoodRepeatSemantics(title, source.foods.length, names),
+      button: true,
+      enabled: onTap != null,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: ListTile(
+        leading: const Icon(Symbols.add_circle),
+        title: Text(title),
+        subtitle: Text(names, maxLines: 2, overflow: TextOverflow.ellipsis),
+        trailing: _repeatingMeal ? const ButtonSpinner() : (kcal > 0 ? CalorieText(kcal, hide: vm.hideCalories) : null),
+        onTap: onTap,
+      ),
     );
   }
 

@@ -23,6 +23,9 @@ export 'package:food_library/food_library.dart' show FoodDetail, FoodSummary;
 export '../../domain/label_food_builder.dart' show FoodPortionPreview;
 export '../../domain/models/food_log_feedback.dart';
 
+/// Bữa nguồn để ghi lại cả bữa (đặc tả food-repeat-meal): ngày của bữa và các món theo giờ ghi.
+typedef PreviousMeal = ({DateTime day, List<FoodEntry> foods});
+
 /// Báo người nghe khi trạng thái thư viện món đổi (mở xong hoặc hỏng).
 abstract interface class FoodRepository implements Listenable {
   /// Thư viện món hỏng (tệp sai mã băm): chỉ còn nhập theo nhãn.
@@ -43,7 +46,18 @@ abstract interface class FoodRepository implements Listenable {
   /// Ghi lại một món gần đây vào bữa [meal] lúc [at].
   Future<Result<FoodLogFeedback>> logRecentFood(FoodEntry sample, {required Meal meal, required DateTime at});
 
+  /// Bữa nguồn để ghi lại (đặc tả food-repeat-meal): mọi món của bữa [meal] trong ngày gần nhất có bữa đó, từ ngày
+  /// trước [day] về 7 ngày trước [day], xếp theo giờ ghi; null khi không có.
+  Future<Result<PreviousMeal?>> previousMeal(DateTime day, Meal meal);
+
+  /// Ghi lại cả bữa [sources] vào bữa [meal] lúc [at] trong một giao dịch, mỗi món như [logRecentFood]; một phản hồi cho
+  /// cả bữa. Một món lỗi thì không món nào được ghi.
+  Future<Result<FoodLogFeedback>> logMealAgain(List<FoodEntry> sources, {required Meal meal, required DateTime at});
+
   Future<Result<void>> deleteFood(int id);
+
+  /// Xóa các món [ids] trong một giao dịch (Hoàn tác cả bữa vừa ghi lại).
+  Future<Result<void>> deleteFoods(List<int> ids);
 
   /// Bỏ lưu món tự tạo khỏi danh sách (món đã ghi giữ nguyên).
   Future<Result<void>> archiveCustomFood(int id);
@@ -131,6 +145,16 @@ class JournalFoodRepository implements FoodRepository {
   Future<Result<void>> deleteFood(int id) => writeJournal(_db, (j) => j.deleteFood(id));
 
   @override
+  Future<Result<void>> deleteFoods(List<int> ids) => writeJournal(
+    _db,
+    (j) => j.transaction(() async {
+      for (final id in ids) {
+        await j.deleteFood(id);
+      }
+    }),
+  );
+
+  @override
   Future<Result<void>> archiveCustomFood(int id) => writeJournal(_db, (j) => j.archiveCustomFood(id));
 
   @override
@@ -149,30 +173,52 @@ class JournalFoodRepository implements FoodRepository {
     final fl = await _library.ready();
     if (fl == null) return const Result.ok(_failed);
     return _record(
-      FoodEntryInput(
-        at: at,
-        meal: meal,
-        name: food.nameVi,
-        foodRef: food.id,
-        portionUnit: portionUnit,
-        portionQty: portionQty,
-        addedSugarKnown: food.addedSugarKnown,
-        packVersion: pack.version,
-        lines: fl.computeLines(food, grams, pack: pack),
-      ),
+      _libraryInput(fl, food, portionUnit: portionUnit, portionQty: portionQty, grams: grams, meal: meal, at: at),
     );
   }
+
+  FoodEntryInput _libraryInput(
+    FoodLibraryRepository fl,
+    FoodDetail food, {
+    required String portionUnit,
+    required double portionQty,
+    required double grams,
+    required Meal meal,
+    required DateTime at,
+  }) => FoodEntryInput(
+    at: at,
+    meal: meal,
+    name: food.nameVi,
+    foodRef: food.id,
+    portionUnit: portionUnit,
+    portionQty: portionQty,
+    addedSugarKnown: food.addedSugarKnown,
+    packVersion: pack.version,
+    lines: fl.computeLines(food, grams, pack: pack),
+  );
 
   @override
   Future<Result<FoodLogFeedback>> logRecentFood(FoodEntry sample, {required Meal meal, required DateTime at}) async {
     final fl = await _library.ready();
+    return _record(await _repeatInput(fl, sample, meal: meal, at: at));
+  }
+
+  /// Bản ghi lại của [sample] vào bữa [meal] lúc [at]: món thư viện tính lại theo gói hiện tại; món nhãn, món đã lưu, món
+  /// không còn trong thư viện hoặc khẩu phần không đổi được ra gam thì giữ nguyên dòng chất đã ghi.
+  Future<FoodEntryInput> _repeatInput(
+    FoodLibraryRepository? fl,
+    FoodEntry sample, {
+    required Meal meal,
+    required DateTime at,
+  }) async {
     final ref = sample.foodRef;
     if (ref != null && !ref.startsWith('custom:') && fl != null) {
       final detail = await fl.getById(ref);
       final grams = detail?.gramsForPortion(sample.portionUnit, sample.portionQty);
       if (detail != null && grams != null && grams > 0) {
-        return recordLibraryFood(
-          food: detail,
+        return _libraryInput(
+          fl,
+          detail,
           portionUnit: sample.portionUnit,
           portionQty: sample.portionQty,
           grams: grams,
@@ -181,23 +227,80 @@ class JournalFoodRepository implements FoodRepository {
         );
       }
     }
-    // Món nhãn, món đã lưu hoặc món không còn trong thư viện: giữ nguyên dòng chất đã ghi.
-    return _record(
-      FoodEntryInput(
-        at: at,
-        meal: meal,
-        name: sample.name,
-        foodRef: sample.foodRef,
-        portionUnit: sample.portionUnit,
-        portionQty: sample.portionQty,
-        labelBasisQty: sample.labelBasisQty,
-        labelBasisUnit: sample.labelBasisUnit,
-        addedSugarKnown: sample.addedSugarKnown,
-        packVersion: sample.packVersion,
-        lines: sample.lines,
-      ),
+    return FoodEntryInput(
+      at: at,
+      meal: meal,
+      name: sample.name,
+      foodRef: sample.foodRef,
+      portionUnit: sample.portionUnit,
+      portionQty: sample.portionQty,
+      labelBasisQty: sample.labelBasisQty,
+      labelBasisUnit: sample.labelBasisUnit,
+      addedSugarKnown: sample.addedSugarKnown,
+      packVersion: sample.packVersion,
+      lines: sample.lines,
     );
   }
+
+  @override
+  Future<Result<PreviousMeal?>> previousMeal(DateTime day, Meal meal) => _read<PreviousMeal?>(null, (j) async {
+    final foods = await j.foodsBetween(
+      dayKey(DateTime(day.year, day.month, day.day - 7)),
+      dayKey(DateTime(day.year, day.month, day.day - 1)),
+    );
+    String? latest;
+    for (final f in foods) {
+      if (f.meal == meal && (latest == null || f.day.compareTo(latest) > 0)) latest = f.day;
+    }
+    if (latest == null) return null;
+    final picked = [
+      for (final f in foods)
+        if (f.meal == meal && f.day == latest) f,
+    ]..sort((a, b) => a.at != b.at ? a.at.compareTo(b.at) : a.id.compareTo(b.id));
+    final d = DateTime.parse(latest);
+    return (day: DateTime(d.year, d.month, d.day), foods: List<FoodEntry>.unmodifiable(picked));
+  });
+
+  @override
+  Future<Result<FoodLogFeedback>> logMealAgain(
+    List<FoodEntry> sources, {
+    required Meal meal,
+    required DateTime at,
+  }) async {
+    final j = _db.journal;
+    if (j == null || sources.isEmpty) return const Result.ok(_failed);
+    final fl = await _library.ready();
+    final List<FoodEntryInput> inputs;
+    try {
+      inputs = [for (final s in sources) await _repeatInput(fl, s, meal: meal, at: at)];
+    } on Exception {
+      return const Result.ok(_failed);
+    }
+    final before = await _reportOf(j, at);
+    // Một giao dịch cho cả bữa: một món lỗi thì không món nào được ghi.
+    final res = await writeJournal(_db, (j) => j.transaction(() async => [for (final e in inputs) await j.addFood(e)]));
+    final ids = switch (res) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+    if (ids == null) return const Result.ok(_failed);
+    final fb = _feedback(
+      savedFoodIds: ids,
+      summary: MealRepeatedSummary(ids.length, _slotOf(meal)),
+      before: before,
+      after: await _reportOf(j, at),
+      addedLines: [for (final e in inputs) ...e.lines],
+    );
+    await markNewUlFlagsSeen(j, at, fb.newUlFlags);
+    return Result.ok(fb);
+  }
+
+  static MealSlot _slotOf(Meal m) => switch (m) {
+    Meal.breakfast => MealSlot.breakfast,
+    Meal.lunch => MealSlot.lunch,
+    Meal.dinner => MealSlot.dinner,
+    Meal.snack => MealSlot.snack,
+  };
 
   @override
   Future<Result<FoodLogFeedback>> recordCustomFood(
@@ -341,13 +444,14 @@ class JournalFoodRepository implements FoodRepository {
   }
 
   FoodLogFeedback _feedback({
-    required int savedFoodId,
+    int? savedFoodId,
+    List<int> savedFoodIds = const [],
     required FeedbackSummary summary,
     required DailyReport? before,
     required DailyReport? after,
     required List<IntakeLine> addedLines,
   }) {
-    if (after == null) return FoodLogFeedback(savedFoodId: savedFoodId, summary: summary);
+    if (after == null) return FoodLogFeedback(savedFoodId: savedFoodId, savedFoodIds: savedFoodIds, summary: summary);
     final prevKeys = {for (final f in before?.ulFlags ?? const <UlFlag>[]) (f.nutrientId, f.kind)};
     final newFlags = [
       for (final f in after.ulFlags)
@@ -355,6 +459,7 @@ class JournalFoodRepository implements FoodRepository {
     ];
     return FoodLogFeedback(
       savedFoodId: savedFoodId,
+      savedFoodIds: savedFoodIds,
       summary: summary,
       newUlFlags: newFlags,
       stillOverUl: newFlags.isEmpty ? stillOverUlOf(pack, after, addedLines) : const [],
