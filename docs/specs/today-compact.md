@@ -1,7 +1,7 @@
 # Đặc tả: Màn Hôm nay gọn hơn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/today-compact.md](../design/today-compact.md) (viết sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/today-compact.md](../design/today-compact.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 09/12/2026; mục 162 trong [docs/status.md](../status.md).
 
 ## Mục tiêu
@@ -194,11 +194,13 @@ Làm cả bốn phần mà không tắt thẻ nào thì màn mẫu còn khoảng
 - Thanh tóm tắt trên đầu, nút nhảy tới phần, tab con, gập mọi phần.
 - Bảng chuông và Chi tiết chất: không đổi.
 
-## Câu hỏi còn mở
+## Quyết định
 
-1. **Bỏ dòng nguồn ở khung cảnh báo trên Hôm nay?** Dòng nguồn vẫn ở chuông và Chi tiết chất. Việc này sửa một phần mục A của alerts-improve-1. **Đề xuất: bỏ.** Nếu giữ, mỗi mục có ba dòng và chỉ bớt được hàng nút, khoảng 0,1 thay vì 0,2–0,3 chiều cao màn hình.
-2. **Thẻ Năng lượng gọn có cho mở bảng không?** **Đề xuất: có**, để vẫn xem được khoảng khuyến nghị.
-3. **"Đã ghi hôm nay" mấy dòng?** **Đề xuất: 3.**
-4. **Xếp công tắc ở Hiển thị theo thứ tự thẻ trên Hôm nay?** Việc này dời "Bạn có biết" xuống cuối. **Đề xuất: có.**
-5. **Chia PR thế nào?** **Đề xuất: hai PR.** Phần 1–3 chung một PR vì chỉ sửa widget ở Hôm nay; phần 4 một PR vì sửa cài đặt, repository và màn Hiển thị.
-6. **Lời giải thích công tắc "Năng lượng" có nói "Hôm nay không còn tổng calo và chất xơ" không?** **Đề xuất: không**, vì câu đầu của lời giải thích đã kể calo và chất xơ là nội dung của thẻ.
+Chủ dự án duyệt đặc tả ngày 09/12/2026 và chốt cả sáu câu hỏi theo đề xuất:
+
+1. **Bỏ dòng nguồn ở khung cảnh báo trên Hôm nay.** Dòng nguồn vẫn có ở bảng chuông và Chi tiết chất. Quyết định này sửa một phần mục A của [alerts-improve-1](alerts-improve-1.md).
+2. **Thẻ Năng lượng gọn cho mở bảng** bằng cách chạm dòng tóm tắt.
+3. **"Đã ghi hôm nay" hiện 3 dòng.**
+4. **Công tắc ở Hiển thị xếp theo thứ tự thẻ trên Hôm nay**, nên "Bạn có biết" xuống cuối.
+5. **Hai PR:** phần 1–3 chung một PR, phần 4 một PR.
+6. **Lời giải thích công tắc "Năng lượng"** không ghi thêm câu "Hôm nay không còn tổng calo và chất xơ".
