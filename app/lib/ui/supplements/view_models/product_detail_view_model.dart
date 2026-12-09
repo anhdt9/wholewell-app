@@ -191,7 +191,8 @@ class ProductDetailViewModel extends ChangeNotifier {
   }
 
   /// Màn Sửa thông tin sản phẩm. Bên gọi hủy ViewModel khi màn đóng.
-  ProductInfoViewModel createEditInfo() => ProductInfoViewModel(supplements: _supplements, editing: detail!.product);
+  ProductInfoViewModel createEditInfo() =>
+      ProductInfoViewModel(supplements: _supplements, dsld: _dsld, editing: detail!.product);
 
   /// Màn Sửa thành phần với thành phần đang lưu. Bên gọi hủy ViewModel khi màn đóng.
   ConfirmIngredientsViewModel createEditIngredients() => ConfirmIngredientsViewModel(

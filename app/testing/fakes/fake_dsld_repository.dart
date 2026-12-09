@@ -1,6 +1,7 @@
 /// Bản giả của `DsldRepository` (refactor-plan 3.6): sản phẩm trong bộ nhớ theo mã vạch và mã DSLD.
 library;
 
+import 'package:dsld_library/dsld_library.dart' show DsldBrandIndex;
 import 'package:flutter/foundation.dart';
 import 'package:wholewell/data/repositories/dsld_repository.dart';
 
@@ -44,4 +45,21 @@ class FakeDsldRepository extends ChangeNotifier implements DsldRepository {
 
   @override
   Future<DsldProductDetail?> detail(int dsldId) async => details[dsldId];
+
+  /// Tên hãng để gợi ý; tìm bằng cùng cách khớp của thư viện thật.
+  List<String> brands = const [];
+
+  /// Chữ đã tìm hãng, theo thứ tự.
+  final brandQueries = <String>[];
+
+  /// Lỗi ném ra khi tìm hãng (thư viện hỏng giữa chừng).
+  Exception? brandError;
+
+  @override
+  Future<List<DsldBrandMatch>> searchBrands(String query, {int limit = 6}) async {
+    brandQueries.add(query);
+    if (brandError case final e?) throw e;
+    if (!available) return const [];
+    return DsldBrandIndex(brands).search(query, limit: limit);
+  }
 }
