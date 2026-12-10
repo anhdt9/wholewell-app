@@ -11,6 +11,11 @@ import 'tokens.dart';
 /// Biểu tượng hai tông: lớp nền và lớp nét, vẽ bằng [DuotoneIcon].
 typedef DuotoneIconData = PhosphorDuotoneIconData;
 
+/// Hai kiểu Phosphor app không dùng. Phông không có biểu tượng nào được dùng thì Flutter đóng nguyên tệp vào APK (Light và
+/// Thin: 420 KB nén); giữ một biểu tượng của mỗi kiểu thì bước build rút phông còn khoảng 1 KB.
+@pragma('vm:entry-point')
+const unusedFontProbe = <IconData>[PhosphorIconsLight.x, PhosphorIconsThin.x];
+
 /// Biểu tượng nét thường, dùng với [Icon]: mũi tên, biểu tượng trong nút, trong menu, dấu nhỏ trong dòng chữ.
 abstract final class AppIcons {
   // Điều hướng.

@@ -283,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: IconButton(
               iconSize: AppSize.barIcon,
               tooltip: l10n.homeNextDay,
-              icon: const Chevron(),
+              icon: const Icon(AppIcons.chevronRight),
               onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
             ),
           ),

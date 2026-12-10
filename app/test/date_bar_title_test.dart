@@ -70,6 +70,10 @@ void main() {
       // ngày, › bắt đầu 4 dp trước mép phải nút ngày (ngay sau ▾).
       expect(prev.size, const Size.square(AppSize.iconButton));
       expect(next.size, const Size.square(AppSize.iconButton));
+      // Hai mũi tên cùng cỡ biểu tượng của thanh trên.
+      for (final icon in [AppIcons.chevronLeft, AppIcons.chevronRight]) {
+        expect(tester.getSize(inBar(find.byIcon(icon))), const Size.square(AppSize.barIcon), reason: '$icon');
+      }
       expect(label.left, moreOrLessEquals(date.left, epsilon: 0.5));
       expect(prev.right, moreOrLessEquals(label.left, epsilon: 0.5));
       expect(next.left, moreOrLessEquals(date.right - 4, epsilon: 0.5));
