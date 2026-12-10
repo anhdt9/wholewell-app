@@ -59,7 +59,8 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _ProductName(product.name),
+                const SizedBox(height: AppSpacing.sm),
+                ObjectHeader(product.name),
                 Expanded(
                   child: EmptyState(
                     message: l10n.boxesEmpty,
@@ -72,9 +73,12 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
           : NotificationListener<ScrollNotification>(
               onNotification: _fab.handle,
               child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.fabClearance).withSystemBottom(context),
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.sm,
+                  bottom: AppSpacing.fabClearance,
+                ).withSystemBottom(context),
                 children: [
-                  _ProductName(product.name),
+                  ObjectHeader(product.name),
                   if (vm.validBoxes.isNotEmpty) ...[
                     SectionHeader.aboveCard(l10n.boxesValid),
                     Gutter(child: GroupCard(children: [for (final b in vm.validBoxes) _boxTile(l10n, product, b)])),
@@ -105,19 +109,6 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
     subtitle: b.expiryMonth == null ? l10n.boxNoExpiry : l10n.boxExpiry(fmtExpiryMonth(b.expiryMonth!)),
     trailing: const Icon(Symbols.chevron_right),
     onTap: () => _openBox(product, b),
-  );
-}
-
-/// Tên sản phẩm ở đầu thân màn (tên dài xuống dòng, không đưa lên thanh tiêu đề).
-class _ProductName extends StatelessWidget {
-  const _ProductName(this.name);
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => Gutter(
-    top: AppSpacing.sm,
-    child: Text(name, style: Theme.of(context).textTheme.titleLarge),
   );
 }
 
@@ -215,9 +206,9 @@ class _BoxFormState extends State<_BoxForm> {
         busy: _busy,
         hasChanges: () => (_remaining.text, _expiry.text) != _initial,
         body: ListView(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+          padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
           children: [
-            _ProductName(widget.product.name),
+            ObjectHeader(widget.product.name),
             Gutter(
               top: AppSpacing.lg,
               child: TextField(
@@ -248,13 +239,7 @@ class _BoxFormState extends State<_BoxForm> {
                 },
               ),
             ),
-            if (box != null)
-              Gutter(
-                top: AppSpacing.xl,
-                child: GroupCard(
-                  children: [DestructiveTile(label: l10n.deleteAction, onPressed: () => _delete(box))],
-                ),
-              ),
+            if (box != null) DestructiveCard(label: l10n.deleteAction, onPressed: () => _delete(box)),
           ],
         ),
       );

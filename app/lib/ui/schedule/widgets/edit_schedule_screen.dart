@@ -204,10 +204,8 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         children: [
-          Gutter(
-            bottom: AppSpacing.xs,
-            child: Text(vm.product.name, style: Theme.of(context).textTheme.titleLarge),
-          ),
+          ObjectHeader(vm.product.name),
+          const SizedBox(height: AppSpacing.xs),
           // Lịch mới luôn đính vào một thời gian biểu và hiện rõ ở ô này (chủ dự án 07/12/2026): mặc định cái đang chạy; chọn
           // cái khác hay "Thời gian biểu mới" thì cái đó chạy và cái đang chạy tắt (đặc tả timetables, quyết định 8).
           if (vm.showsSetChoice) ...[
@@ -337,13 +335,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
                 detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(notice), notice.timesOfDay),
               ),
             ),
-          if (vm.isEdit)
-            Gutter(
-              top: AppSpacing.xl,
-              child: GroupCard(
-                children: [DestructiveTile(label: l10n.scheduleDelete, onPressed: _delete)],
-              ),
-            ),
+          if (vm.isEdit) DestructiveCard(label: l10n.scheduleDelete, onPressed: _delete),
         ],
       ),
     );

@@ -231,7 +231,6 @@ class ProductDetailScreen extends StatelessWidget {
     final label = vm.label;
     final schedules = vm.schedules;
     final t = Theme.of(context).textTheme;
-    final muted = t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
 
     const chevron = Icon(Symbols.chevron_right);
     final supplement = context.dsColors.series2;
@@ -244,11 +243,7 @@ class ProductDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
         children: [
-          Gutter(child: Text(p.name, style: t.titleLarge)),
-          Gutter(
-            top: AppSpacing.xs,
-            child: Text(l10n.scheduleServingHelper(fmt(p.unitsPerServing), unit), style: muted),
-          ),
+          ObjectHeader(p.name, subtitle: l10n.scheduleServingHelper(fmt(p.unitsPerServing), unit)),
           SectionHeader.aboveCard(l10n.productSchedules),
           Gutter(
             child: GroupCard(
