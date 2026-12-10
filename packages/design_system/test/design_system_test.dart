@@ -643,7 +643,7 @@ void main() {
     Widget rows() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader.aboveCard('Nhóm'),
+        SectionHeader.aboveCard('Nhóm'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: GroupCard(
@@ -738,7 +738,7 @@ void main() {
       );
       expect(tester.getSize(find.byType(PillSegmented<String>)).height, AppSize.segmented);
       expect(find.byIcon(Icons.check), findsNothing);
-      expect(tester.getSemantics(find.text('Hôm nay')), containsSemantics(isSelected: true, isButton: true));
+      expect(tester.getSemantics(find.text('Hôm nay')), isSemantics(isSelected: true, isButton: true));
       await tester.tap(find.text('7 ngày'));
       await tester.pumpAndSettle();
       expect(picked, 'b');
@@ -774,6 +774,93 @@ void main() {
       await tester.pump();
       expect(on, isTrue);
       expect(tester.getSize(find.byType(FilledButton)).height, AppSize.smallButton);
+    });
+
+    testWidgets('dòng công tắc, ô chọn, nút radio: chạm cả dòng là đổi, đọc một nút có trạng thái', (tester) async {
+      _phone(tester);
+      var on = true;
+      var checked = false;
+      String? picked = 'a';
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) => RadioGroup<String>(
+              groupValue: picked,
+              onChanged: (v) => setState(() => picked = v),
+              child: GroupCard(
+                children: [
+                  SwitchRow(
+                    title: 'Công tắc',
+                    subtitle: 'Dòng phụ',
+                    value: on,
+                    onChanged: (v) => setState(() => on = v),
+                  ),
+                  CheckboxRow(
+                    title: 'Đồng ý',
+                    subtitle: checked ? null : 'Cần đánh dấu',
+                    isError: !checked,
+                    value: checked,
+                    onChanged: (v) => setState(() => checked = v),
+                  ),
+                  const RadioRow(value: 'a', title: 'Mục A'),
+                  const RadioRow(value: 'b', title: 'Mục B'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSemantics(find.text('Công tắc')), isSemantics(isToggled: true, label: 'Công tắc\nDòng phụ'));
+      final error = tester.renderObject<RenderParagraph>(find.text('Cần đánh dấu')).text.style!;
+      expect(error.color, testPalette.light.danger.text);
+
+      await tester.tap(find.text('Công tắc'));
+      await tester.tap(find.text('Đồng ý'));
+      await tester.tap(find.text('Mục B'));
+      await tester.pumpAndSettle();
+      expect((on, checked, picked), (false, true, 'b'));
+      expect(tester.getSemantics(find.text('Công tắc')), isSemantics(isToggled: false));
+      expect(tester.getSemantics(find.text('Đồng ý')), isSemantics(isChecked: true));
+      await expectLater(tester, meetsGuideline(_tapTarget));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
+
+    testWidgets('dòng nút chọn: đủ chỗ thì cạnh tên, cao 52; chật thì xuống dưới hết bề ngang, dòng phụ ghi giá trị', (
+      tester,
+    ) async {
+      Widget row() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        child: GroupCard(
+          children: [
+            PickerRow<bool>(
+              title: 'Đơn vị',
+              segments: const [
+                PillSegment(value: false, label: 'µg'),
+                PillSegment(value: true, label: 'IU'),
+              ],
+              selected: true,
+              onChanged: (_) {},
+              selectedLabel: 'IU đang chọn',
+            ),
+          ],
+        ),
+      );
+      _phone(tester);
+      await tester.pumpWidget(app(row()));
+      final beside = tester.getRect(find.byType(PillSegmented<bool>));
+      expect(tester.getSize(find.byType(ListTile)).height, 52);
+      expect(beside.right, 360 - 16 - 12);
+      expect(find.text('IU đang chọn'), findsNothing);
+
+      _phone(tester, const Size(200, 800));
+      await tester.pumpWidget(app(row(), scale: 2));
+      final below = tester.getRect(find.byType(PillSegmented<bool>));
+      expect(below.top, greaterThanOrEqualTo(tester.getRect(find.text('Đơn vị')).bottom));
+      expect(below.width, 200 - 2 * 16 - 2 * 12);
+      expect(find.text('IU đang chọn'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('thẻ nội dung đệm 12; ô biểu tượng 32 và 48; thẻ lưu ý nguy hiểm có viền đỏ', (tester) async {

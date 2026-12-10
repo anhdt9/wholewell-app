@@ -74,7 +74,11 @@ class AppCard extends StatelessWidget {
     final header = Row(
       children: [
         if (icon != null) ...[icon!, const SizedBox(width: AppSize.rowGap)],
-        Expanded(child: title == null ? const SizedBox.shrink() : Text(title!, style: t.titleSmall)),
+        Expanded(
+          child: title == null
+              ? const SizedBox.shrink()
+              : Semantics(header: true, child: Text(title!, style: t.titleSmall)),
+        ),
         if (trailing != null) ...[const SizedBox(width: AppSpacing.sm), trailing!],
       ],
     );
