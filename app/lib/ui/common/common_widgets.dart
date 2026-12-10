@@ -140,13 +140,10 @@ class MealChips extends StatelessWidget {
     ];
     return Wrap(
       spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
       children: [
         for (final (meal, label) in meals)
-          FilterChip(
-            label: Text(label),
-            selected: meal == selected,
-            onSelected: enabled ? (_) => onSelected(meal) : null,
-          ),
+          PillChip(label: label, selected: meal == selected, onSelected: enabled ? (_) => onSelected(meal) : null),
       ],
     );
   }
@@ -463,19 +460,13 @@ class YesNoField extends StatelessWidget {
       children: [
         Text(question, style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: AppSpacing.sm),
-        SegmentedButton<bool>(
-          expandedInsets: EdgeInsets.zero,
-          emptySelectionAllowed: true,
+        PillSegmented<bool>(
           segments: [
-            ButtonSegment(value: true, label: Text(l10n.yesAction)),
-            ButtonSegment(value: false, label: Text(l10n.noAction)),
+            PillSegment(value: true, label: l10n.yesAction),
+            PillSegment(value: false, label: l10n.noAction),
           ],
-          selected: {?value},
-          onSelectionChanged: changed == null
-              ? null
-              : (s) {
-                  if (s.isNotEmpty) changed(s.first);
-                },
+          selected: value,
+          onChanged: changed,
         ),
       ],
     );
@@ -574,13 +565,46 @@ class BottomActions extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final canvas = Theme.of(context).scaffoldBackgroundColor;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // Dải mờ 24 dp phía trên (thiết kế dai-tu-giao-dien): nội dung cuộn mờ dần vào nền, dòng cuối không dính sát nút.
+        Positioned(
+          left: 0,
+          right: 0,
+          top: -AppSpacing.xl,
+          height: AppSpacing.xl,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [canvas, canvas.withValues(alpha: 0)],
+                ),
+              ),
+            ),
+          ),
+        ),
+        ColoredBox(
+          color: canvas,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.md),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Khung chuẩn các bước thiết lập (`1/3`..`3/3`, nâng cấp): nút chính ghim đáy, luôn thấy khi bàn phím mở. [body] trải
