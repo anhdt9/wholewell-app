@@ -44,7 +44,11 @@ class _DiaryRecentSectionState extends State<DiaryRecentSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader.aboveCard(vm.viewingToday ? l10n.diaryRecentToday : l10n.diaryRecentDay(day.day, day.month)),
+        SectionHeader.aboveCard(
+          vm.viewingToday ? l10n.diaryRecentToday : l10n.diaryRecentDay(day.day, day.month),
+          // Thẻ phía trên (Năng lượng, danh sách vi chất) đã chừa 12.
+          top: AppSpacing.lg - AppSpacing.md,
+        ),
         Gutter(
           bottom: AppSpacing.md,
           child: GroupCard(

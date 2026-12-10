@@ -80,7 +80,8 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
         // Tiêu đề và nút chọn cùng hàng khi đủ chỗ, không thì nút xuống dưới, hết bề ngang (thiết kế
         // nutrient-picker-inline). Nút không có ✓: phần đang chọn tô nền, như nút "Giao diện" ở Tôi.
         Gutter(
-          top: AppSpacing.lg,
+          // Thẻ phía trên đã chừa 12: tiêu đề nhóm cách thẻ 16 như ở các màn khác.
+          top: AppSpacing.lg - AppSpacing.md,
           bottom: AppSpacing.sm,
           child: BesideOrBelow(
             // Nút ngữ nghĩa riêng: cả phần là một mục danh sách, không có nút riêng thì trình đọc màn hình gộp tiêu đề với

@@ -60,6 +60,18 @@ void main() {
     expect(padding.bottom, greaterThanOrEqualTo(80), reason: 'chừa chỗ cho nút Ghi');
   });
 
+  testWidgets('tiêu đề "Vi chất", "Đã ghi hôm nay" cách thẻ phía trên 16 như ở các màn khác', (tester) async {
+    usePhoneViewport(tester, size: const Size(360, 4000));
+    final state = await _state();
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    final water = tester.getRect(cardOf(find.text('Nước uống')));
+    final energy = tester.getRect(cardOf(find.text('Năng lượng')));
+    // Hàng "Vi chất" cao bằng nút chọn (36), chữ tiêu đề ở giữa hàng.
+    expect(tester.getRect(find.byType(PillSegmented<bool>)).top - water.bottom, 16);
+    expect(tester.getRect(find.text('Đã ghi hôm nay')).top - energy.bottom, 16);
+  });
+
   group('D3: vòng calo', () {
     Rect gauge(WidgetTester tester) => tester.getRect(find.byType(EnergyArcGauge));
     Rect goal(WidgetTester tester) => tester.getRect(find.text('Mục tiêu calo'));
