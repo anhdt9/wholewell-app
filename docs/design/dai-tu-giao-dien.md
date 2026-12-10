@@ -80,7 +80,7 @@ Bản nháp trước dùng #24312C (tối) và #E6F4EE (sáng) cho nền chọn.
 | Vai | Tối | Sáng (thanh, biểu đồ, nền nhạt) | Sáng (chữ, biểu tượng) | Dùng cho |
 |---|---|---|---|---|
 | Thương hiệu, thực phẩm | #34D399 | #059669 | #047857 | nút chính, phần thực phẩm của thanh vi chất, cài đặt chung |
-| Bổ sung | #60A5FA | #2563EB | #2563EB | sản phẩm, lịch, lần uống, kho, nhắc giờ; phần bổ sung của thanh vi chất |
+| Bổ sung | #60A5FA | #2563EB | #2563EB | sản phẩm, lịch, lần uống, kho, nhắc giờ trong màn lịch; phần bổ sung của thanh vi chất |
 | Nước | #38BDF8 | #0284C7 | #0369A1 | thẻ, biểu đồ, biểu tượng nước |
 | Năng lượng | #FB923C | #EA580C | #C2410C | thẻ Năng lượng, calo |
 | Tập luyện | #FB7185 | #E11D48 | #BE123C | buổi tập, tiêu hao |
@@ -221,11 +221,11 @@ Màn trong `app/lib/ui/<tính năng>/` chỉ ghép các widget này. Cột "Thay
 **Màu ô biểu tượng** (theo nghĩa, không tô cho vui):
 - Dòng thuộc trụ cột nào lấy màu trụ cột đó:
   - món, thực phẩm, vi chất: thương hiệu;
-  - sản phẩm, lịch, lần uống, kho, nhắc giờ: bổ sung;
+  - sản phẩm, lịch, lần uống, kho, nhắc giờ trong màn lịch: bổ sung;
   - nước: nước;
   - năng lượng, calo: năng lượng;
   - buổi tập: tập luyện.
-- Cài đặt chung (hồ sơ, giờ trong ngày, hiển thị, giao diện, sao lưu, quyền riêng tư, nguồn số liệu): thương hiệu.
+- Mọi dòng ở tab Tôi (hồ sơ, giờ trong ngày, nhắc giờ, hiển thị, giao diện, sao lưu, quyền riêng tư, nguồn số liệu): thương hiệu.
 - Quản lý (sửa, lưu trữ) và thông tin phụ: trung tính.
 - Trạng thái đè màu:
   - kho sắp hết hoặc đã hết: hổ phách;
@@ -328,7 +328,7 @@ Ký hiệu: `[▣]` ô biểu tượng; `[Nút]` nút chính; `(Nút)` nút ph�
 │ ╰──────────────────────────────────╯ │
 │   Nhắc giờ và hiển thị               │
 │ ╭──────────────────────────────────╮ │
-│ │ [▣] Nhắc giờ                   › │ │  ô bổ sung
+│ │ [▣] Nhắc giờ                   › │ │  ô thương hiệu, như mọi dòng của tab
 │ │     ──────────────────────────── │ │
 │ │ [▣] Hiển thị                   › │ │
 │ │     ──────────────────────────── │ │
@@ -794,6 +794,9 @@ PR 3 (biểu tượng và các phần còn thiếu của thiết kế, 10/12/202
   - thẻ lịch uống ở tab Bổ sung không có mốc giờ dạng viên thuốc: hai dòng xem trước có tên sản phẩm (07/12/2026) cho biết nhiều hơn;
   - bộ chọn ngày, giờ của Flutter còn vài biểu tượng Material bên trong (mũi tên tháng, bàn phím).
 - **Cỡ APK prod arm64:** 74,16 MB, nhỏ hơn trước 0,1 MB. Gói có sáu phông; hai phông app không dùng được rút còn 1 KB.
+
+Sau khi xong đợt (chủ dự án góp ý):
+- **Nhắc giờ ở tab Tôi** đổi từ xanh dương sang màu thương hiệu, để mọi ô biểu tượng của tab cùng một màu (10/12/2026). Nút nhắc trong màn đặt lịch vẫn xanh dương như các dòng khác của màn đó.
 
 ## Rủi ro
 
