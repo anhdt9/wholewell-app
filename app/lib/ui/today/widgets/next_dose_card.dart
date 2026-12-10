@@ -17,6 +17,9 @@ import '../view_models/today_view_model.dart';
 import 'tile_avatar.dart';
 import '../../core/push_once.dart';
 
+/// Lề phải của dòng có nút ✕: biểu tượng ✕ (24 dp, giữa nút [AppSize.iconButton]) cách mép thẻ 16 như viền nút.
+const double _closeEndPadding = AppSpacing.lg - (AppSize.iconButton - 24) / 2;
+
 class NextDoseCard extends StatefulWidget {
   const NextDoseCard({super.key, required this.viewModel});
 
@@ -136,9 +139,9 @@ class _NextDoseCardState extends State<NextDoseCard> {
       Color? textColor,
       int? at,
     }) => ListTile(
-      // Viền nút cách mép thẻ 16 như nút "Đã uống" bên dưới; biểu tượng ✕ (nằm trong vùng chạm 48) cũng cách 16.
+      // Viền nút cách mép thẻ 16 như nút "Đã uống" bên dưới; biểu tượng ✕ (giữa nút 36 dp) cũng cách 16.
       contentPadding: close != null
-          ? const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.xs)
+          ? const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: _closeEndPadding)
           : action == null
           ? null
           : const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -304,8 +307,8 @@ class _NextDoseCardState extends State<NextDoseCard> {
     final direction = Directionality.of(context);
     final actionWidth = measureTextWidth(action, t.labelLarge, scaler: scaler, direction: direction);
     // Trừ lề trái và biểu tượng, khoảng cách 16 của `ListTile`, nút viền (lề trong 12 mỗi bên), rồi lề phải 16 hoặc
-    // nút ✕ 48 với lề phải 4.
-    final end = closable ? kMinInteractiveDimension + AppSpacing.xs : AppSpacing.lg;
+    // nút ✕ 36 với lề phải của nó.
+    final end = closable ? AppSize.iconButton + _closeEndPadding : AppSpacing.lg;
     final room = width - tileAvatarTextInset - AppSpacing.lg - end - actionWidth - 2 * AppSpacing.md;
     return measureTextWidth(title, tabularNumberStyle(t.bodyLarge), scaler: scaler, direction: direction) <= room &&
         measureTextLines(names, t.bodyMedium, maxWidth: room, scaler: scaler, direction: direction) <= 2;

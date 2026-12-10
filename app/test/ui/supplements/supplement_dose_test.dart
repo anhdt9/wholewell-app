@@ -10,6 +10,7 @@ import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/supplements/view_models/supplement_dose_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/supplement_dose_screen.dart';
 
@@ -285,7 +286,7 @@ void main() {
       await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
       expect(find.byIcon(Symbols.chevron_right), findsOneWidget, reason: 'chỉ còn ở lối Ghi một lần');
       final button = find.widgetWithText(FilledButton, 'Ghi');
-      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(AppSize.minTarget));
 
       await tester.tap(button);
       await tester.pump();

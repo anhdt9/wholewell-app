@@ -23,6 +23,12 @@ import 'schedule_set_dialog.dart';
 import 'time_slot_screen.dart';
 import '../../core/system_bar_padding.dart';
 
+/// Đệm quanh biểu tượng ba chấm 24 dp để nút đúng cỡ nút biểu tượng [AppSize.iconButton].
+const double _menuButtonPadding = (AppSize.iconButton - 24) / 2;
+
+/// Lề phải của dòng tên thời gian biểu: tâm nút ba chấm cách mép như tâm biểu tượng 24 dp cuối dòng (lề 16).
+const double _menuEndPadding = AppSpacing.lg + 24 / 2 - AppSize.iconButton / 2;
+
 class TimetableScreen extends StatefulWidget {
   const TimetableScreen({super.key, required this.viewModel});
 
@@ -255,10 +261,10 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final summary = section.enabled
         ? l10n.setSummary(section.hourCount, section.productCount)
         : l10n.setSummaryOff(section.hourCount, section.productCount);
-    // Nút ba chấm rộng 48 dp, biểu tượng 24 dp nằm giữa: lùi lề phải bớt 12 dp thì tâm ba chấm thẳng cột với mũi tên gập
-    // nhóm và mũi tên của các dòng giờ bên dưới (chủ dự án 07/12/2026).
+    // Nút ba chấm cỡ nút biểu tượng, biểu tượng 24 dp nằm giữa: lề phải [_menuEndPadding] thì tâm ba chấm thẳng cột với
+    // mũi tên gập nhóm và mũi tên của các dòng giờ bên dưới (chủ dự án 07/12/2026).
     return ListTile(
-      contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.xs),
+      contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: _menuEndPadding),
       title: Text(set.name, style: theme.textTheme.titleMedium),
       subtitle: Text(summary),
       trailing: Row(
@@ -269,6 +275,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
             child: Switch(value: section.enabled, onChanged: (v) => _toggleSet(set, v)),
           ),
           PopupMenuButton<_SetAction>(
+            padding: const EdgeInsets.all(_menuButtonPadding),
             tooltip: l10n.setMenuTooltip,
             onSelected: (a) => switch (a) {
               _SetAction.rename => _renameSet(set),

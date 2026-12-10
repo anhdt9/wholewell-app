@@ -80,7 +80,7 @@ void main() {
     expect(tester.getTopLeft(button).dx, tester.getTopLeft(card).dx + 16, reason: 'nút rộng cả thẻ, lề 16');
     expect(tester.getTopRight(button).dx, tester.getTopRight(card).dx - 16);
     expect(tester.getTopLeft(title).dx, tester.getTopLeft(find.text('Nước uống')).dx, reason: 'cùng lề với thẻ Nước');
-    expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(AppSize.button));
     expect(find.textContaining('Xem tất cả'), findsNothing);
 
     await tester.tap(title);
@@ -196,7 +196,7 @@ void main() {
 
       final button = find.widgetWithText(OutlinedButton, 'Uống sớm?');
       final card = find.ancestor(of: button, matching: find.byType(Card)).first;
-      expect(tester.getSize(card).height, 72, reason: 'một dòng danh sách, không chừa hàng riêng cho nút');
+      expect(tester.getSize(card).height, 56, reason: 'một dòng danh sách hai hàng, không chừa hàng riêng cho nút');
       expect(tester.getCenter(button).dy, moreOrLessEquals(tester.getCenter(card).dy, epsilon: 1));
       expect(tester.getRect(button).right, lessThanOrEqualTo(tester.getRect(_hide).left));
       expect(tester.takeException(), isNull);
@@ -221,7 +221,7 @@ void main() {
       expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
       expect(tester.getTopLeft(button).dx, moreOrLessEquals(tester.getTopLeft(title).dx, epsilon: 1));
       expect(tester.getTopLeft(button).dy, greaterThanOrEqualTo(tester.getBottomLeft(find.text('Vitamin C 500')).dy));
-      expect(tester.getSize(_hide).shortestSide, greaterThanOrEqualTo(48));
+      expect(tester.getSize(_hide).shortestSide, greaterThanOrEqualTo(AppSize.minTarget));
       expect(
         tester.getRect(find.byIcon(Symbols.close)).right,
         moreOrLessEquals(tester.getRect(card).right - 16, epsilon: 1),

@@ -301,7 +301,7 @@ Future<void> _check(
   if (saves.evaluate().length > 1) problems.add('$screen: ${saves.evaluate().length} nút "Lưu"');
   if (a11y) {
     final handle = tester.ensureSemantics();
-    for (final g in [A11yGuideline.androidTapTarget, A11yGuideline.labeledTapTarget]) {
+    for (final g in [A11yGuideline.tapTarget, A11yGuideline.labeledTapTarget]) {
       final result = await g.guideline.evaluate(tester);
       if (!result.passed) problems.add('$screen: ${g.name}: ${result.reason}');
     }

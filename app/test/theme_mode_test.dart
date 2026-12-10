@@ -106,10 +106,11 @@ void main() {
     });
   }
 
-  testWidgets('tab Tôi, 360 dp, chữ 200%: tên không đủ chỗ cạnh ba nút thì như trước, ba nút hết bề ngang bên dưới', (
+  // 360 dp chữ 200% nay vừa một dòng (khoảng đầu dòng 12, chữ 15 sp; thiết kế dai-tu-giao-dien), nên thử ở 320 dp.
+  testWidgets('tab Tôi, 320 dp, chữ 200%: tên không đủ chỗ cạnh ba nút thì như trước, ba nút hết bề ngang bên dưới', (
     tester,
   ) async {
-    usePhoneViewport(tester, size: const Size(360, 2400));
+    usePhoneViewport(tester, size: const Size(320, 2400));
     final vm = _vm(FakeSettingsRepository())..activate();
     await pumpScreen(
       tester,
@@ -124,7 +125,7 @@ void main() {
     final picker = tester.getRect(_picker);
     expect(find.text('Theo hệ thống'), findsOneWidget, reason: 'giá trị đang chọn ở dòng phụ');
     expect(picker.top, greaterThan(title.bottom));
-    expect(picker.width, 360 - 32);
+    expect(picker.width, 320 - 32);
     expect(tester.takeException(), isNull);
   });
 

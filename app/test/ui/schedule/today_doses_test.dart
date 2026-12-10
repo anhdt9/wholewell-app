@@ -202,7 +202,7 @@ void main() {
 
     // Cụm giờ và dấu vừa đúng hai dòng chữ của dòng danh sách, nên cách đều mép trên và mép dưới.
     final dot = find.ancestor(of: find.byIcon(Symbols.check), matching: find.byType(Container)).first;
-    expect(tester.getSize(dot), const Size.square(20));
+    expect(tester.getSize(dot), const Size.square(18), reason: 'dấu cao bằng một dòng phụ (13/18)');
     final row = tester.getRect(find.byType(ListTile).first);
     expect(
       tester.getTopLeft(names.first).dy - row.top,
@@ -806,7 +806,7 @@ void main() {
         expect({for (final b in boxes) b.top.round()}, hasLength(1), reason: '$label một dòng');
         expect(
           tester.getSize(find.ancestor(of: find.text(label), matching: find.byType(FilledButton))).height,
-          greaterThanOrEqualTo(48),
+          greaterThanOrEqualTo(AppSize.minTarget),
         );
       }
     });

@@ -10,6 +10,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/today/widgets/warnings_box.dart';
 
+import 'helpers/a11y_exceptions.dart';
 import 'helpers/pump_app.dart';
 
 /// Nhật ký trong bộ nhớ mà lần ghi trạng thái giao diện có thể bị lỗi (giả lập ghi "đã đọc" lỗi).
@@ -210,7 +211,7 @@ void main() {
     final button = tester.getRect(_markAll);
     expect(button.top, greaterThanOrEqualTo(title.bottom - 1), reason: 'nút nằm dưới tiêu đề');
     final handle = tester.ensureSemantics();
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(appTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();
     expect(tester.takeException(), isNull);

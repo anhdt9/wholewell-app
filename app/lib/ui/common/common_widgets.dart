@@ -301,6 +301,7 @@ class TipCard extends StatelessWidget {
             OverflowBar(
               alignment: MainAxisAlignment.end,
               overflowAlignment: OverflowBarAlignment.end,
+              overflowSpacing: AppSpacing.sm,
               children: [
                 TextButton(onPressed: onViewSource, child: Text(l10n.tipCardViewSource)),
                 TextButton(onPressed: onHide, child: Text(l10n.hideAction)),

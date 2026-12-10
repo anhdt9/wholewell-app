@@ -48,6 +48,10 @@ const double _listCheckStart = AppSpacing.lg + (_iconSize - _checkboxSize) / 2;
 /// Dòng ô tích của danh sách sản phẩm: hình vuông cùng cột với biểu tượng lịch, chữ cùng cột với chữ "Uống lại từ".
 const _listCheckPadding = EdgeInsetsDirectional.only(start: _listCheckStart, end: AppSpacing.lg);
 
+/// Khoảng từ ô tích đến chữ: chữ dòng ngày bắt đầu sau biểu tượng 24 dp và khoảng [AppSize.rowGap]; ô tích rộng hơn
+/// biểu tượng nên khoảng ngắn lại phần ô tích thò ra bên phải.
+const double _listCheckGap = AppSize.rowGap - (_checkboxSize - _iconSize) / 2;
+
 Widget _sheetTitle(BuildContext context, String text) => Gutter(
   bottom: AppSpacing.sm,
   child: Text(text, style: Theme.of(context).textTheme.titleLarge),
@@ -152,7 +156,7 @@ class _PauseForm extends StatelessWidget {
         CheckboxListTile(
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: _listCheckPadding,
-          horizontalTitleGap: AppSpacing.sm,
+          horizontalTitleGap: _listCheckGap,
           title: Text(l10n.pauseAll),
           value: vm.allSelected,
           onChanged: (v) => vm.selectAll(v ?? false),
@@ -161,7 +165,7 @@ class _PauseForm extends StatelessWidget {
           CheckboxListTile(
             controlAffinity: ListTileControlAffinity.leading,
             contentPadding: _listCheckPadding,
-            horizontalTitleGap: AppSpacing.sm,
+            horizontalTitleGap: _listCheckGap,
             title: Text(p.name),
             value: vm.isSelected(p.id),
             onChanged: (v) => vm.setSelected(p.id, v ?? false),

@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/dose_lines.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -194,7 +195,7 @@ void main() {
     expect((await state.dayData()).doses, isEmpty);
   });
 
-  testWidgets('chữ 200%, màn 360 dp: không tràn, nút ghi nhanh ≥ 48 dp và nằm dưới tên', (tester) async {
+  testWidgets('chữ 200%, màn 360 dp: không tràn, nút ghi nhanh đủ vùng chạm và nằm dưới tên', (tester) async {
     tester.view
       ..physicalSize = const Size(360, 800)
       ..devicePixelRatio = 1;
@@ -209,8 +210,8 @@ void main() {
     expect(tester.takeException(), isNull);
     final button = find.widgetWithText(FilledButton, 'Ghi');
     final size = tester.getSize(button);
-    expect(size.height, greaterThanOrEqualTo(48));
-    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(AppSize.minTarget));
+    expect(size.width, greaterThanOrEqualTo(AppSize.minTarget));
     final name = find.text('Vitamin tổng hợp cho người lớn loại dài');
     expect(tester.getTopLeft(button).dy, greaterThan(tester.getBottomLeft(name).dy - 1));
     final nameBox = tester.renderObject<RenderParagraph>(name);
