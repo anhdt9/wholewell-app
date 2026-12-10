@@ -206,7 +206,8 @@ enum class PbNotificationActionKind(val raw: Int) {
   MARK_TAKEN(0),
   OPEN_TODAY_DOSES(1),
   OPEN_UL_ALERTS(2),
-  OPEN_SUPPLEMENTS(3);
+  OPEN_SUPPLEMENTS(3),
+  OPEN_WATER_SCHEDULE(4);
 
   companion object {
     private val pigeonValues = values()
@@ -295,7 +296,9 @@ data class PbReminderLogRequest (
   val timeOfDayMinutes: Long,
   val scheduleIds: List<Long>,
   val tappedAtMillis: Long,
-  val deadlineMillis: Long
+  val deadlineMillis: Long,
+  /** Giờ uống nước cần ghi (đặc tả water-schedule); null: lần uống bổ sung, theo [scheduleIds]. */
+  val waterSlotId: Long? = null
 )
  {
   companion object {
@@ -306,7 +309,8 @@ data class PbReminderLogRequest (
       val scheduleIds = pigeonVar_list[3] as List<Long>
       val tappedAtMillis = pigeonVar_list[4] as Long
       val deadlineMillis = pigeonVar_list[5] as Long
-      return PbReminderLogRequest(id, day, timeOfDayMinutes, scheduleIds, tappedAtMillis, deadlineMillis)
+      val waterSlotId = pigeonVar_list[6] as Long?
+      return PbReminderLogRequest(id, day, timeOfDayMinutes, scheduleIds, tappedAtMillis, deadlineMillis, waterSlotId)
     }
   }
   fun toList(): List<Any?> {
@@ -317,6 +321,7 @@ data class PbReminderLogRequest (
       scheduleIds,
       tappedAtMillis,
       deadlineMillis,
+      waterSlotId,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -327,7 +332,7 @@ data class PbReminderLogRequest (
       return true
     }
     val other = other as PbReminderLogRequest
-    return MessagesPigeonUtils.deepEquals(this.id, other.id) && MessagesPigeonUtils.deepEquals(this.day, other.day) && MessagesPigeonUtils.deepEquals(this.timeOfDayMinutes, other.timeOfDayMinutes) && MessagesPigeonUtils.deepEquals(this.scheduleIds, other.scheduleIds) && MessagesPigeonUtils.deepEquals(this.tappedAtMillis, other.tappedAtMillis) && MessagesPigeonUtils.deepEquals(this.deadlineMillis, other.deadlineMillis)
+    return MessagesPigeonUtils.deepEquals(this.id, other.id) && MessagesPigeonUtils.deepEquals(this.day, other.day) && MessagesPigeonUtils.deepEquals(this.timeOfDayMinutes, other.timeOfDayMinutes) && MessagesPigeonUtils.deepEquals(this.scheduleIds, other.scheduleIds) && MessagesPigeonUtils.deepEquals(this.tappedAtMillis, other.tappedAtMillis) && MessagesPigeonUtils.deepEquals(this.deadlineMillis, other.deadlineMillis) && MessagesPigeonUtils.deepEquals(this.waterSlotId, other.waterSlotId)
   }
 
   override fun hashCode(): Int {
@@ -338,10 +343,11 @@ data class PbReminderLogRequest (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.scheduleIds)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.tappedAtMillis)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.deadlineMillis)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.waterSlotId)
     return result
   }
   override fun toString(): String {
-    return "PbReminderLogRequest(id=$id, day=$day, timeOfDayMinutes=$timeOfDayMinutes, scheduleIds=$scheduleIds, tappedAtMillis=$tappedAtMillis, deadlineMillis=$deadlineMillis)"
+    return "PbReminderLogRequest(id=$id, day=$day, timeOfDayMinutes=$timeOfDayMinutes, scheduleIds=$scheduleIds, tappedAtMillis=$tappedAtMillis, deadlineMillis=$deadlineMillis, waterSlotId=$waterSlotId)"
   }
 }
 
@@ -450,6 +456,60 @@ data class PbReminderSlot (
 }
 
 /**
+ * Một giờ uống nước cần nhắc (đặc tả water-schedule): mã giờ, phút trong ngày, lượng đã định dạng ("200 ml", để hiện
+ * trên thông báo), ngày đầu tiên giờ có hiệu lực (`YYYY-MM-DD`).
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PbWaterSlot (
+  val slotId: Long,
+  val timeOfDayMinutes: Long,
+  val amountText: String,
+  val startsOn: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PbWaterSlot {
+      val slotId = pigeonVar_list[0] as Long
+      val timeOfDayMinutes = pigeonVar_list[1] as Long
+      val amountText = pigeonVar_list[2] as String
+      val startsOn = pigeonVar_list[3] as String
+      return PbWaterSlot(slotId, timeOfDayMinutes, amountText, startsOn)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      slotId,
+      timeOfDayMinutes,
+      amountText,
+      startsOn,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PbWaterSlot
+    return MessagesPigeonUtils.deepEquals(this.slotId, other.slotId) && MessagesPigeonUtils.deepEquals(this.timeOfDayMinutes, other.timeOfDayMinutes) && MessagesPigeonUtils.deepEquals(this.amountText, other.amountText) && MessagesPigeonUtils.deepEquals(this.startsOn, other.startsOn)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.slotId)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.timeOfDayMinutes)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.amountText)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.startsOn)
+    return result
+  }
+  override fun toString(): String {
+    return "PbWaterSlot(slotId=$slotId, timeOfDayMinutes=$timeOfDayMinutes, amountText=$amountText, startsOn=$startsOn)"
+  }
+}
+
+/**
  * Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); [text] là dòng
  * "{tên}: còn {số} {đơn vị}" trên thông báo (chỉ khi người dùng bật hiện tên trên thông báo).
  *
@@ -533,6 +593,11 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       }
       135.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          PbWaterSlot.fromList(it)
+        }
+      }
+      136.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           PbLowStockEntry.fromList(it)
         }
       }
@@ -565,8 +630,12 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is PbLowStockEntry -> {
+      is PbWaterSlot -> {
         stream.write(135)
+        writeValue(stream, value.toList())
+      }
+      is PbLowStockEntry -> {
+        stream.write(136)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -596,6 +665,12 @@ interface ReminderHostApi {
    * Chuông 9 giờ sáng; mỗi sản phẩm một lần mỗi đợt sắp hết. [enabled] false: hủy chuông và xóa danh sách.
    */
   fun syncLowStock(enabled: Boolean, entries: List<PbLowStockEntry>, lowProductIds: List<Long>)
+  /**
+   * Nhắc uống nước (đặc tả water-schedule): thay toàn bộ các giờ, kèm các giờ đã đánh dấu (uống hoặc bỏ qua) trong
+   * ngày [day]. Mỗi lúc một thông báo, kênh riêng; giờ đã đánh dấu không kêu, thông báo đang hiện của nó bị hủy.
+   * [enabled] false: hủy chuông, thông báo, lần nhắc lại.
+   */
+  fun syncWater(enabled: Boolean, slots: List<PbWaterSlot>, day: String, handledSlotIds: List<Long>)
   /** Hủy thông báo đang hiện của khung giờ (đã xử lý). */
   fun cancelWindow(timeOfDayMinutes: Long)
   /**
@@ -735,6 +810,27 @@ interface ReminderHostApi {
             val lowProductIdsArg = args[2] as List<Long>
             val wrapped: List<Any?> = try {
               api.syncLowStock(enabledArg, entriesArg, lowProductIdsArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderHostApi.syncWater$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val slotsArg = args[1] as List<PbWaterSlot>
+            val dayArg = args[2] as String
+            val handledSlotIdsArg = args[3] as List<Long>
+            val wrapped: List<Any?> = try {
+              api.syncWater(enabledArg, slotsArg, dayArg, handledSlotIdsArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)

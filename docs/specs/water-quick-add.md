@@ -50,7 +50,7 @@ Thực tế người dùng uống nước **lẻ tẻ**, không theo mức 100, 
 
 ## Ngoài phạm vi
 
-- Mục tiêu nước hằng ngày, thanh tiến độ, nhắc uống nước.
+- Mục tiêu nước hằng ngày, thanh tiến độ (nhắc uống nước: [thời gian biểu uống nước](water-schedule.md), 10/12/2026).
 - Chọn mức nhanh khác 50 ml trong cài đặt.
 
 ## Câu hỏi còn mở

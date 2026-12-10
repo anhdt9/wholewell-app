@@ -8,7 +8,7 @@ import 'package:journal_db/models.dart' show allWeekdays;
 
 import '../../platform/messages.g.dart';
 
-enum NotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements }
+enum NotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule }
 
 class NotificationAction {
   final NotificationActionKind kind;
@@ -35,6 +35,9 @@ class ReminderLogRequest {
   final DateTime tappedAt;
   final DateTime deadline;
 
+  /// Giờ uống nước trên thông báo "Đến giờ uống nước" (đặc tả water-schedule); null: lần uống bổ sung.
+  final int? waterSlotId;
+
   const ReminderLogRequest({
     required this.id,
     required this.day,
@@ -42,6 +45,7 @@ class ReminderLogRequest {
     required this.scheduleIds,
     required this.tappedAt,
     required this.deadline,
+    this.waterSlotId,
   });
 }
 
@@ -82,6 +86,10 @@ class ReminderEntry {
 /// "{tên}: còn {số} {đơn vị}" trên thông báo, null khi không hiện tên.
 typedef LowStockEntry = ({int productId, String day, String? text});
 
+/// Một giờ uống nước cần nhắc (đặc tả water-schedule): mã giờ, phút trong ngày, lượng đã định dạng ("200 ml"), ngày đầu
+/// tiên giờ có hiệu lực (`YYYY-MM-DD`).
+typedef WaterReminderSlot = ({int slotId, int timeOfDayMinutes, String amountText, String startsOn});
+
 /// Một khung giờ nhắc và các lịch chưa kết thúc ở giờ đó; phần native chọn lịch theo ngày chuông kêu.
 class ScheduledReminderSlot {
   final int timeOfDayMinutes;
@@ -107,6 +115,15 @@ abstract interface class NotificationService {
     required bool enabled,
     required List<LowStockEntry> entries,
     required List<int> lowProductIds,
+  });
+
+  /// Nhắc uống nước (đặc tả water-schedule): thay toàn bộ các giờ và các giờ đã đánh dấu (uống hoặc bỏ qua) trong [day].
+  /// Kênh riêng, mỗi lúc một thông báo. [enabled] false: hủy chuông, thông báo và lần nhắc lại.
+  Future<void> syncWater({
+    required bool enabled,
+    required List<WaterReminderSlot> slots,
+    required String day,
+    required List<int> handledSlotIds,
   });
 
   Future<void> cancelWindow(int timeOfDayMinutes);
@@ -165,6 +182,7 @@ class PigeonNotificationService implements NotificationService {
       PbNotificationActionKind.openUlAlerts => NotificationActionKind.openUlAlerts,
       PbNotificationActionKind.openTodayDoses => NotificationActionKind.openTodayDoses,
       PbNotificationActionKind.openSupplements => NotificationActionKind.openSupplements,
+      PbNotificationActionKind.openWaterSchedule => NotificationActionKind.openWaterSchedule,
     },
     timeOfDayMinutes: a.timeOfDayMinutes,
     scheduleIds: a.scheduleIds,
@@ -214,6 +232,27 @@ class PigeonNotificationService implements NotificationService {
   ], lowProductIds);
 
   @override
+  Future<void> syncWater({
+    required bool enabled,
+    required List<WaterReminderSlot> slots,
+    required String day,
+    required List<int> handledSlotIds,
+  }) => _api.syncWater(
+    enabled,
+    [
+      for (final s in slots)
+        PbWaterSlot(
+          slotId: s.slotId,
+          timeOfDayMinutes: s.timeOfDayMinutes,
+          amountText: s.amountText,
+          startsOn: s.startsOn,
+        ),
+    ],
+    day,
+    handledSlotIds,
+  );
+
+  @override
   Future<void> markHandled(String day, List<int> scheduleIds) => _api.markHandled(day, scheduleIds);
 
   @override
@@ -248,6 +287,7 @@ class PigeonNotificationService implements NotificationService {
       scheduleIds: r.scheduleIds,
       tappedAt: DateTime.fromMillisecondsSinceEpoch(r.tappedAtMillis),
       deadline: DateTime.fromMillisecondsSinceEpoch(r.deadlineMillis),
+      waterSlotId: r.waterSlotId,
     );
   }
 
@@ -296,6 +336,10 @@ class FakeNotificationService implements NotificationService {
   /// Lần [syncLowStock] gần nhất (null: chưa gọi).
   ({bool enabled, List<LowStockEntry> entries, List<int> lowProductIds})? lowStock;
   final List<int> canceledWindows = [];
+
+  /// Lần [syncWater] gần nhất (null: chưa gọi) và số lần đã gọi.
+  ({bool enabled, List<WaterReminderSlot> slots, String day, List<int> handledSlotIds})? water;
+  int waterSyncs = 0;
 
   /// Lần gọi [markHandled] gần nhất (null: chưa gọi).
   ({String day, List<int> scheduleIds})? handled;
@@ -371,6 +415,22 @@ class FakeNotificationService implements NotificationService {
     required List<int> lowProductIds,
   }) async {
     lowStock = (enabled: enabled, entries: List.unmodifiable(entries), lowProductIds: List.unmodifiable(lowProductIds));
+  }
+
+  @override
+  Future<void> syncWater({
+    required bool enabled,
+    required List<WaterReminderSlot> slots,
+    required String day,
+    required List<int> handledSlotIds,
+  }) async {
+    waterSyncs++;
+    water = (
+      enabled: enabled,
+      slots: List.unmodifiable(slots),
+      day: day,
+      handledSlotIds: List.unmodifiable(handledSlotIds),
+    );
   }
 
   @override

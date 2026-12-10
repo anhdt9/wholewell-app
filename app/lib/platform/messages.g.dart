@@ -97,7 +97,7 @@ int _deepHash(Object? value) {
 }
 
 /// Thao tác từ thông báo nhắc giờ.
-enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements }
+enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule }
 
 /// Kết quả ghi từ nút "Đã uống" trên thông báo (đặc tả notification-log-dose).
 enum PbReminderLogResult { logged, nothingToLog, needsExpiredChoice, failed }
@@ -167,6 +167,7 @@ class PbReminderLogRequest {
     required this.scheduleIds,
     required this.tappedAtMillis,
     required this.deadlineMillis,
+    this.waterSlotId,
   });
 
   int id;
@@ -181,8 +182,11 @@ class PbReminderLogRequest {
 
   int deadlineMillis;
 
+  /// Giờ uống nước cần ghi (đặc tả water-schedule); null: lần uống bổ sung, theo [scheduleIds].
+  int? waterSlotId;
+
   List<Object?> _toList() {
-    return <Object?>[id, day, timeOfDayMinutes, scheduleIds, tappedAtMillis, deadlineMillis];
+    return <Object?>[id, day, timeOfDayMinutes, scheduleIds, tappedAtMillis, deadlineMillis, waterSlotId];
   }
 
   Object encode() {
@@ -198,6 +202,7 @@ class PbReminderLogRequest {
       scheduleIds: (result[3]! as List<Object?>).cast<int>(),
       tappedAtMillis: result[4]! as int,
       deadlineMillis: result[5]! as int,
+      waterSlotId: result[6] as int?,
     );
   }
 
@@ -215,7 +220,8 @@ class PbReminderLogRequest {
         _deepEquals(timeOfDayMinutes, other.timeOfDayMinutes) &&
         _deepEquals(scheduleIds, other.scheduleIds) &&
         _deepEquals(tappedAtMillis, other.tappedAtMillis) &&
-        _deepEquals(deadlineMillis, other.deadlineMillis);
+        _deepEquals(deadlineMillis, other.deadlineMillis) &&
+        _deepEquals(waterSlotId, other.waterSlotId);
   }
 
   @override
@@ -224,7 +230,7 @@ class PbReminderLogRequest {
 
   @override
   String toString() {
-    return 'PbReminderLogRequest(id: $id, day: $day, timeOfDayMinutes: $timeOfDayMinutes, scheduleIds: $scheduleIds, tappedAtMillis: $tappedAtMillis, deadlineMillis: $deadlineMillis)';
+    return 'PbReminderLogRequest(id: $id, day: $day, timeOfDayMinutes: $timeOfDayMinutes, scheduleIds: $scheduleIds, tappedAtMillis: $tappedAtMillis, deadlineMillis: $deadlineMillis, waterSlotId: $waterSlotId)';
   }
 }
 
@@ -335,6 +341,62 @@ class PbReminderSlot {
   }
 }
 
+/// Một giờ uống nước cần nhắc (đặc tả water-schedule): mã giờ, phút trong ngày, lượng đã định dạng ("200 ml", để hiện
+/// trên thông báo), ngày đầu tiên giờ có hiệu lực (`YYYY-MM-DD`).
+class PbWaterSlot {
+  PbWaterSlot({required this.slotId, required this.timeOfDayMinutes, required this.amountText, required this.startsOn});
+
+  int slotId;
+
+  int timeOfDayMinutes;
+
+  String amountText;
+
+  String startsOn;
+
+  List<Object?> _toList() {
+    return <Object?>[slotId, timeOfDayMinutes, amountText, startsOn];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PbWaterSlot decode(Object result) {
+    result as List<Object?>;
+    return PbWaterSlot(
+      slotId: result[0]! as int,
+      timeOfDayMinutes: result[1]! as int,
+      amountText: result[2]! as String,
+      startsOn: result[3]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PbWaterSlot || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(slotId, other.slotId) &&
+        _deepEquals(timeOfDayMinutes, other.timeOfDayMinutes) &&
+        _deepEquals(amountText, other.amountText) &&
+        _deepEquals(startsOn, other.startsOn);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PbWaterSlot(slotId: $slotId, timeOfDayMinutes: $timeOfDayMinutes, amountText: $amountText, startsOn: $startsOn)';
+  }
+}
+
 /// Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); [text] là dòng
 /// "{tên}: còn {số} {đơn vị}" trên thông báo (chỉ khi người dùng bật hiện tên trên thông báo).
 class PbLowStockEntry {
@@ -406,8 +468,11 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PbReminderSlot) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is PbLowStockEntry) {
+    } else if (value is PbWaterSlot) {
       buffer.putUint8(135);
+      writeValue(buffer, value.encode());
+    } else if (value is PbLowStockEntry) {
+      buffer.putUint8(136);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -432,6 +497,8 @@ class _PigeonCodec extends StandardMessageCodec {
       case 134:
         return PbReminderSlot.decode(readValue(buffer)!);
       case 135:
+        return PbWaterSlot.decode(readValue(buffer)!);
+      case 136:
         return PbLowStockEntry.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -561,6 +628,22 @@ class ReminderHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled, entries, lowProductIds]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Nhắc uống nước (đặc tả water-schedule): thay toàn bộ các giờ, kèm các giờ đã đánh dấu (uống hoặc bỏ qua) trong
+  /// ngày [day]. Mỗi lúc một thông báo, kênh riêng; giờ đã đánh dấu không kêu, thông báo đang hiện của nó bị hủy.
+  /// [enabled] false: hủy chuông, thông báo, lần nhắc lại.
+  Future<void> syncWater(bool enabled, List<PbWaterSlot> slots, String day, List<int> handledSlotIds) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderHostApi.syncWater$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled, slots, day, handledSlotIds]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }

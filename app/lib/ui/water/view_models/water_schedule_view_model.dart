@@ -2,6 +2,8 @@
 /// của hôm nay kèm dấu và pha, bật tắt, xóa và Hoàn tác, đánh dấu từng giờ.
 library;
 
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
@@ -12,6 +14,7 @@ import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/water_schedule_repository.dart';
+import '../../../data/services/notification_service.dart';
 import '../../../domain/schedule_phase.dart';
 import '../../../domain/water_schedule.dart';
 
@@ -24,8 +27,10 @@ class WaterScheduleViewModel extends ChangeNotifier {
     required JournalDayRepository journalDay,
     required SettingsRepository settings,
     required this.pack,
+    NotificationService? notifications,
   }) : _repo = waterSchedule,
        _journalDay = journalDay,
+       _notifications = notifications,
        _now = clock.now() {
     _settings = settings.watch(notifyListeners);
     _listenDay();
@@ -35,10 +40,12 @@ class WaterScheduleViewModel extends ChangeNotifier {
     take = Command1(_take);
     skip = Command1((slotId) => _repo.skip(slotId, day));
     clearSkip = Command1((slotId) => _repo.clearSkip(slotId, day));
+    unawaited(refreshPermissions());
   }
 
   final WaterScheduleRepository _repo;
   final JournalDayRepository _journalDay;
+  final NotificationService? _notifications;
   final ReferencePack pack;
   late final CacheHandle<SettingsData> _settings;
   CacheHandle<WaterScheduleDay>? _day;
@@ -139,6 +146,40 @@ class WaterScheduleViewModel extends ChangeNotifier {
 
   /// Nhắc giờ ở tab Tôi đã bật (đã đồng ý nhận thông báo).
   bool get remindersOn => _settings.value.notificationConsent != null;
+
+  bool _hasPermission = true;
+  bool _exactAlarmsOk = true;
+
+  /// Nhắc giờ đã bật nhưng máy chặn thông báo của app: tới giờ không hiện gì. Trước khi đọc xong quyền thì coi là được, để
+  /// không nháy thẻ báo.
+  bool get notificationsBlocked => enabled && remindersOn && !_hasPermission;
+
+  /// Nhắc giờ đã bật, có quyền thông báo nhưng máy chưa cho đặt báo thức đúng giờ: tới giờ có thể kêu trễ.
+  bool get needsExactAlarms => enabled && remindersOn && _hasPermission && !_exactAlarmsOk;
+
+  /// Đọc lại quyền thông báo và báo thức đúng giờ (lúc mở màn, lúc quay lại app từ cài đặt máy).
+  Future<void> refreshPermissions() async {
+    final service = _notifications;
+    if (service == null) return;
+    final hasPerm = await service.hasPermission();
+    final exactOk = await service.canScheduleExactAlarms();
+    if (_disposed || (hasPerm == _hasPermission && exactOk == _exactAlarmsOk)) return;
+    _hasPermission = hasPerm;
+    _exactAlarmsOk = exactOk;
+    notifyListeners();
+  }
+
+  /// Mở cài đặt thông báo của máy; quay lại thì đọc lại quyền.
+  Future<void> openSystemSettings() async {
+    await _notifications?.openNotificationSettings();
+    await refreshPermissions();
+  }
+
+  /// Mở màn cho phép báo thức đúng giờ của máy; quay lại thì đọc lại quyền.
+  Future<void> openExactAlarmSettings() async {
+    await _notifications?.openExactAlarmSettings();
+    await refreshPermissions();
+  }
 
   bool get caution => _settings.value.caution;
 

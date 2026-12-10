@@ -12,7 +12,7 @@ Thứ tự MVP: việc thêm, chủ dự án yêu cầu và duyệt 05/12/2026; 
 
 1. Hai chiều đặt lịch uống: đang có là từ sản phẩm rồi điền giờ; thêm chiều lập lịch hằng ngày gồm các giờ, mỗi giờ uống những sản phẩm nào.
 2. Sản phẩm bổ sung, buổi tập, món ăn: đặt lịch định kỳ hoặc không định kỳ.
-3. Nước: khó biết trước uống lúc nào, bao nhiêu, nên giữ nguyên, không đặt lịch.
+3. Nước: khó biết trước uống lúc nào, bao nhiêu, nên giữ nguyên, không đặt lịch. (Thay 10/12/2026 bởi [thời gian biểu uống nước](water-schedule.md): chủ dự án yêu cầu đặt giờ và nhắc uống nước, tách riêng khỏi lịch này.)
 4. Uống đột xuất một sản phẩm trong kho: số lượng và ngày hết phải cập nhật ngay.
 5. Thực tế khác dự kiến: buổi tập, bữa ăn sửa được cả sau khi đã qua; kho và mọi tổng đồng bộ theo thực tế.
 6. Kiểu định kỳ: hằng ngày và theo thứ, có ngày kết thúc; chưa làm "cách ngày".
@@ -192,7 +192,7 @@ Mỗi lần đến hạn đánh dấu riêng: đã làm thì ghi vào nhật ký
 
 ## Ngoài phạm vi
 
-- Đặt lịch hay nhắc uống nước; không đổi cách ghi nước.
+- Đặt lịch hay nhắc uống nước (làm riêng ở [thời gian biểu uống nước](water-schedule.md), 10/12/2026); không đổi cách ghi nước.
 - Gợi ý liều, giáo án (bài, hiệp, mức tạ), thực đơn; mục tiêu giảm cân.
 - Tự đánh dấu đã uống, đã tập, đã ăn.
 - Đồng bộ Google Calendar, Health Connect, đồng hồ.

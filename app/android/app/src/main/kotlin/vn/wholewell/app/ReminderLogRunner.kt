@@ -29,10 +29,20 @@ object ReminderLogRunner {
     private var app: ReminderFlutterApi? = null
     private var background: FlutterEngine? = null
 
-    /** Nhận một lần bấm; [finish] được gọi đúng một lần, khi có kết quả hoặc quá hạn (trả PendingResult). */
-    fun submit(context: Context, day: String, timeOfDayMinutes: Int, scheduleIds: List<Int>, finish: () -> Unit) {
+    /**
+     * Nhận một lần bấm; [finish] được gọi đúng một lần, khi có kết quả hoặc quá hạn (trả PendingResult). [water]: lần
+     * bấm ở thông báo uống nước.
+     */
+    fun submit(
+        context: Context,
+        day: String,
+        timeOfDayMinutes: Int,
+        scheduleIds: List<Int>,
+        water: WaterLogTarget? = null,
+        finish: () -> Unit,
+    ) {
         val ctx = context.applicationContext
-        val job = queue.add(day, timeOfDayMinutes, scheduleIds, System.currentTimeMillis())
+        val job = queue.add(day, timeOfDayMinutes, scheduleIds, System.currentTimeMillis(), water)
         finishers[job.id] = finish
         handler.postDelayed({ expire(ctx, job.id) }, ReminderLogic.LOG_TIMEOUT_MILLIS)
         dispatch(ctx)
@@ -55,6 +65,18 @@ object ReminderLogRunner {
     fun complete(context: Context, id: Long, result: PbReminderLogResult, confirmCount: Int) {
         val (job, notice) = queue.complete(id, result, confirmCount) ?: return
         val ctx = context.applicationContext
+        val water = job.water
+        if (water != null) {
+            when (notice) {
+                LogNotice.CLOSE -> WaterReminderScheduler.closeNotice(ctx, water)
+                LogNotice.CONFIRM -> WaterReminderScheduler.confirmLogged(ctx, water)
+                LogNotice.NOT_LOGGED, LogNotice.EXPIRED_BOX ->
+                    WaterReminderScheduler.showNotLogged(ctx, job.timeOfDayMinutes, water)
+                LogNotice.KEEP -> Unit
+            }
+            finishers.remove(id)?.invoke()
+            return
+        }
         when (notice) {
             LogNotice.CLOSE -> ReminderScheduler.cancelNotice(ctx, job.timeOfDayMinutes)
             LogNotice.CONFIRM -> ReminderScheduler.showLoggedToast(ctx, job.timeOfDayMinutes, confirmCount)
@@ -87,7 +109,12 @@ object ReminderLogRunner {
 
     private fun expire(context: Context, id: Long) {
         val job = queue.expire(id) ?: return
-        ReminderScheduler.showNotLoggedNotice(context, job, expiredBox = false)
+        val water = job.water
+        if (water != null) {
+            WaterReminderScheduler.showNotLogged(context, job.timeOfDayMinutes, water)
+        } else {
+            ReminderScheduler.showNotLoggedNotice(context, job, expiredBox = false)
+        }
         finishers.remove(id)?.invoke()
     }
 

@@ -44,12 +44,20 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
 
   Timer? _tick;
   final _changes = ListenableMemo();
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _vm.addListener(_armTick);
     _armTick();
+    // Quay lại từ cài đặt máy (cho phép báo thức đúng giờ) thì đọc lại quyền; máy ngủ lâu thì đọc lại giờ.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _vm.tick();
+        unawaited(_vm.refreshPermissions());
+      },
+    );
   }
 
   @override
@@ -64,6 +72,7 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _tick?.cancel();
     _vm.removeListener(_armTick);
     super.dispose();
@@ -304,6 +313,34 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
               ],
             ),
           ),
+        if (vm.notificationsBlocked)
+          Gutter(
+            top: AppSpacing.md,
+            child: NoticeCard(
+              tone: NoticeTone.warning,
+              message: l10n.remindersNoPermission,
+              actions: [
+                OutlinedButton(
+                  onPressed: () => unawaited(vm.openSystemSettings()),
+                  child: Text(l10n.openSettingsAction),
+                ),
+              ],
+            ),
+          ),
+        if (vm.needsExactAlarms)
+          Gutter(
+            top: AppSpacing.md,
+            child: NoticeCard(
+              tone: NoticeTone.warning,
+              message: l10n.remindersInexact,
+              actions: [
+                OutlinedButton(
+                  onPressed: () => unawaited(vm.openExactAlarmSettings()),
+                  child: Text(l10n.remindersAllowExact),
+                ),
+              ],
+            ),
+          ),
         if (enabled)
           Gutter(
             top: AppSpacing.md,
@@ -334,7 +371,7 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
     title: l10n.waterScheduleSummary(schedule.slots.length, fmtWaterMl(schedule.totalMl)),
     subtitle: !enabled
         ? l10n.waterScheduleOffHint
-        : _vm.remindersOn
+        : _vm.remindersOn && !_vm.notificationsBlocked
         ? l10n.waterScheduleOnHint
         : l10n.waterScheduleNoNotices,
     trailingOverhang: AppSize.iconButtonInset,

@@ -162,6 +162,7 @@ Hết các giờ của hôm nay
 - **Thẻ báo ở đầu màn**, dưới dòng đầu, chỉ khi thời gian biểu đang bật:
   - Nhắc giờ ở tab Tôi chưa bật: "Nhắc giờ đang tắt nên tới giờ không có thông báo. Vẫn đánh dấu được ở đây." Nút "Bật nhắc giờ" mở Tôi → Nhắc giờ. Dòng phụ của dòng đầu là "Không có thông báo".
   - Máy chưa cho nhắc đúng giờ: thẻ đang có ở Nhắc giờ, nút "Cho phép nhắc đúng giờ".
+  - Máy chặn thông báo của app (thêm khi làm PR 3): thẻ đang có ở Nhắc giờ, nút "Mở cài đặt"; dòng phụ của dòng đầu là "Không có thông báo".
 - Chế độ thận trọng: dòng nhắc chung ở đầu màn như các màn khác.
 - **Lời cuối màn**, ở cả hai mục: mức tham chiếu như thẻ Nước, kèm "Lượng mỗi giờ do bạn chọn." Không so sánh tổng với mức tham chiếu. Chưa có mức tham chiếu (thiếu hồ sơ) thì chỉ còn câu sau.
 
@@ -324,7 +325,7 @@ Hết các giờ của hôm nay
 - Kênh riêng "Nhắc uống nước": có chuông như nhắc uống bổ sung, tắt tiếng riêng được trong cài đặt máy. Không phải báo thức toàn màn hình.
 - Màn hình khóa hiện đủ giờ và lượng: không nói gì về sức khỏe hay sản phẩm (đặc tả đã chốt).
 - "Đã uống": ghi nền, không mở app (Android 12 trở lên cần mở khóa máy); ghi xong thông báo mất, Toast "Đã ghi {ml} ml nước". Ghi lỗi hoặc quá 8 giây: thông báo đổi thành "Chưa ghi được lần uống nước. Chạm để ghi trong app."
-- "Nhắc sau 30 phút": thông báo mất, 30 phút sau hiện lại.
+- "Nhắc sau 30 phút": thông báo đổi thành "Sẽ nhắc lại lúc {giờ}" rồi mất sau 5 giây (như nhắc uống bổ sung), 30 phút sau hiện lại. Quá 2 giờ sau giờ hẹn thì không có nút này.
 - Mỗi lúc chỉ một thông báo nước: giờ sau thay giờ trước chưa bấm; tự mất sau 2 giờ.
 - Chạm thông báo: mở màn thời gian biểu, mục Hôm nay.
 
@@ -356,7 +357,8 @@ Hết các giờ của hôm nay
 | Hôm nay, hết giờ | "Hôm nay không còn giờ nào. Từ mai nhắc đủ {n} giờ." |
 | Các giờ | "{giờ}", "{ml} ml"; "Thêm giờ"; đủ 24: "Tối đa 24 giờ một ngày." |
 | Lời cuối màn | "Tham chiếu {lít} L/ngày (cả thức ăn). Lượng mỗi giờ do bạn chọn." |
-| Thẻ báo | "Nhắc giờ đang tắt nên tới giờ không có thông báo. Vẫn đánh dấu được ở đây.", nút "Bật nhắc giờ" |
+| Thẻ báo | "Nhắc giờ đang tắt nên tới giờ không có thông báo. Vẫn đánh dấu được ở đây.", nút "Bật nhắc giờ"; "Chưa có quyền gửi thông báo trên máy này.", nút "Mở cài đặt" |
+| Lời mời bật nhắc giờ (sửa khi làm PR 3) | "Nhận thông báo khi tới giờ uống bổ sung, uống nước."; thêm ý "Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa." |
 | Tạo | "Tạo thời gian biểu", "Tạo"; "Từ", "Đến"; "Cách nhau": "1 giờ", "1,5 giờ", "2 giờ", "3 giờ"; "Mỗi lần, chọn nhanh (ml)"; "Số khác"; "Xem trước"; "{n} giờ · {tổng} ml/ngày" |
 | Tạo, lời | "Hôm nay nhắc từ {giờ}; các giờ đã qua tính từ ngày mai. Tạo xong vẫn sửa được từng giờ."; "Các giờ này hôm nay đã qua, nhắc từ ngày mai." |
 | Tạo, lỗi | "Giờ “Đến” sớm hơn giờ “Từ”." |

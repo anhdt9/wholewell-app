@@ -24,6 +24,7 @@ import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/table_cache.dart';
 import '../data/repositories/viewed_day_repository.dart';
+import '../data/repositories/water_schedule_repository.dart';
 import '../data/services/drive_service.dart';
 import '../data/services/journal_db_service.dart';
 import '../data/services/session_lifecycle.dart';
@@ -31,6 +32,7 @@ import '../domain/low_stock.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/labels.dart';
 import '../domain/use_cases/log_reminder_doses_use_case.dart';
+import '../domain/use_cases/log_reminder_water_use_case.dart';
 import '../domain/use_cases/reminder_sync_use_case.dart';
 import '../data/services/notification_service.dart';
 import '../platform/perf_probe.dart';
@@ -49,6 +51,7 @@ class AppCoordinator {
     required SupplementRepository supplements,
     required SettingsRepository settings,
     required SupplementDoseRepository doses,
+    required WaterScheduleRepository water,
     required JournalDbService journalDb,
     @visibleForTesting bool Function()? atRootScreen,
   }) : _sessionLifecycle = lifecycle,
@@ -63,6 +66,8 @@ class AppCoordinator {
        _settings = settings,
        _reminders = ReminderSyncUseCase(notifications),
        _logReminder = LogReminderDosesUseCase(schedules: schedules, doses: doses, notifications: notifications),
+       _waterRepo = water,
+       _logWater = LogReminderWaterUseCase(water: water),
        _atRootOverride = atRootScreen;
 
   /// Lấy mọi phụ thuộc từ gốc lắp ghép [app].
@@ -81,6 +86,7 @@ class AppCoordinator {
     supplements: app.supplementRepository,
     settings: app.settingsRepository,
     doses: app.supplementDoseRepository,
+    water: app.waterScheduleRepository,
     journalDb: app.journalDb,
     atRootScreen: atRootScreen,
   );
@@ -98,6 +104,8 @@ class AppCoordinator {
   final JournalDbService _journalDb;
   final ReminderSyncUseCase _reminders;
   final LogReminderDosesUseCase _logReminder;
+  final WaterScheduleRepository _waterRepo;
+  final LogReminderWaterUseCase _logWater;
   final bool Function()? _atRootOverride;
 
   AppLifecycleListener? _lifecycle;
@@ -244,6 +252,11 @@ class AppCoordinator {
       case NotificationActionKind.openSupplements:
         // Đặc tả planner, đợt 2: "Có sản phẩm sắp hết" mở tab Bổ sung.
         if (await _popToRoot() && !_disposed) _openSupplements.value++;
+      case NotificationActionKind.openWaterSchedule:
+        // Đặc tả water-schedule: chạm thông báo "Đến giờ uống nước" mở thời gian biểu, mục Hôm nay. Đang ở màn đó rồi thì
+        // không mở thêm màn trùng.
+        final top = _router.routerDelegate.currentConfiguration.lastOrNull?.matchedLocation;
+        if (top != AppRoutes.waterSchedule) unawaited(_router.push<void>(AppRoutes.waterSchedule));
     }
   }
 
@@ -288,7 +301,7 @@ class AppCoordinator {
         while (!_disposed && _session.status == DataStatus.ready && _journalDb.journal != null) {
           final request = await _notifications.takeReminderLogRequest();
           if (request == null) break;
-          final outcome = await _logReminder.log(request);
+          final outcome = request.waterSlotId == null ? await _logReminder.log(request) : await _logWater.log(request);
           await _notifications.completeReminderLogRequest(
             request.id,
             outcome.result,
@@ -314,6 +327,12 @@ class AppCoordinator {
   String? _reminderDay;
   CacheHandle<SupplementCatalog>? _catalog;
   CacheHandle<SettingsData>? _settingsData;
+
+  /// Thời gian biểu uống nước và dấu của [_reminderDay] (đặc tả water-schedule).
+  CacheHandle<WaterScheduleDay>? _water;
+
+  /// Khóa của lần đồng bộ nhắc uống nước gần nhất; null: chưa đồng bộ (hoặc cần đồng bộ lại).
+  String? _syncedWaterKey;
 
   /// Đồng bộ ở lần tính kế tiếp dù khung giờ không đổi (vừa nạp nhật ký, vừa qua 0 giờ).
   bool _forceSync = false;
@@ -342,6 +361,7 @@ class AppCoordinator {
       _upcoming = _schedules.watchFrom(_reminderDay!, _onReminderData);
       _catalog = _supplements.watchCatalog(_onReminderData);
       _settingsData = _settings.watch(_onReminderData);
+      _water = _waterRepo.watchDay(_reminderDay!, _onReminderData);
       _forceSync = true;
     } else {
       unawaited(_refreshReminderData());
@@ -352,13 +372,20 @@ class AppCoordinator {
 
   Future<void> _refreshReminderData() async {
     try {
-      await Future.wait([_today!.refresh(), _upcoming!.refresh(), _catalog!.refresh(), _settingsData!.refresh()]);
+      await Future.wait([
+        _today!.refresh(),
+        _upcoming!.refresh(),
+        _catalog!.refresh(),
+        _settingsData!.refresh(),
+        ?_water?.refresh(),
+      ]);
     } on Object catch (e, st) {
       ErrorReporter.report(e, st, source: 'app_coordinator');
       // Đọc lỗi: giữ giá trị cũ, lần ghi sau sẽ đọc lại.
     }
     if (_disposed) return;
     _forceSync = true;
+    _syncedWaterKey = null;
     _onReminderData();
   }
 
@@ -373,8 +400,12 @@ class AppCoordinator {
     _forceSync = true;
     _today = _schedules.watchDay(today, _onReminderData);
     _upcoming = _schedules.watchFrom(today, _onReminderData);
+    _syncedWaterKey = null;
+    final oldWater = _water;
+    _water = _waterRepo.watchDay(today, _onReminderData);
     old.cancel();
     oldUpcoming?.cancel();
+    oldWater?.cancel();
   }
 
   void _armMidnight() {
@@ -422,7 +453,33 @@ class AppCoordinator {
     }
   }
 
+  /// Nhắc uống nước: chuông cho các giờ của thời gian biểu đang bật khi đã đồng ý nhắc giờ; giờ đã đánh dấu hôm nay thì
+  /// không kêu. Lỗi ở đây không chặn nhắc uống bổ sung.
+  Future<void> _applyWater() async {
+    final water = _water;
+    final settings = _settingsData;
+    final day = _reminderDay;
+    if (_disposed || water == null || settings == null || day == null || !water.loaded || !settings.loaded) return;
+    final schedule = water.value.schedule;
+    final enabled = settings.value.notificationConsent != null && schedule != null && schedule.enabled;
+    final l10n = lookupAppLocalizations(const Locale('vi'));
+    final slots = enabled
+        ? waterReminderSlots(schedule, amountText: (ml) => l10n.todayWaterTotal(fmtWaterMl(ml)))
+        : const <WaterReminderSlot>[];
+    final handled = enabled ? waterHandledIds(water.value.occurrences, day) : const <int>[];
+    final key = '$enabled|$day|${slots.join(';')}|${handled.join(',')}';
+    if (key == _syncedWaterKey) return;
+    _syncedWaterKey = key;
+    try {
+      await _notifications.syncWater(enabled: enabled, slots: slots, day: day, handledSlotIds: handled);
+    } on Object catch (e, st) {
+      _syncedWaterKey = null;
+      ErrorReporter.report(e, st, source: 'app_coordinator');
+    }
+  }
+
   Future<void> _applyOnce() async {
+    await _applyWater();
     final day = _today;
     final upcoming = _upcoming;
     final catalog = _catalog;
@@ -537,6 +594,7 @@ class AppCoordinator {
     _upcoming?.cancel();
     _catalog?.cancel();
     _settingsData?.cancel();
+    _water?.cancel();
     _ulAlerts.dispose();
     _openSupplements.dispose();
     _journalReplaced.dispose();

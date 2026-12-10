@@ -14,3 +14,18 @@ String fmtGrouped(double v) {
   if (v < 1000) return s;
   return s.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => '.');
 }
+
+/// Định dạng lượng nước `ml` theo chuẩn số Việt Nam (dấu chấm hàng nghìn, vd. `1.250`).
+String fmtWaterMl(double ml) {
+  if ((ml - ml.roundToDouble()).abs() < 0.05) {
+    final s = ml.round().toString();
+    final buf = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      final posFromRight = s.length - i;
+      if (i > 0 && posFromRight % 3 == 0 && s[i - 1] != '-') buf.write('.');
+      buf.write(s[i]);
+    }
+    return buf.toString();
+  }
+  return ml.toStringAsFixed(1).replaceAll('.', ',');
+}

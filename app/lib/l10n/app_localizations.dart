@@ -3586,13 +3586,13 @@ abstract class AppLocalizations {
   /// Nhắc giờ: giới thiệu.
   ///
   /// In vi, this message translates to:
-  /// **'Nhận thông báo khi tới giờ uống bổ sung.'**
+  /// **'Nhận thông báo khi tới giờ uống bổ sung, uống nước.'**
   String get remindersIntro;
 
   /// Nhắc giờ: lưu ý quyền riêng tư.
   ///
   /// In vi, this message translates to:
-  /// **'• Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\", không hiện tên chất hay sản phẩm.\n• Nếu bật hiện tên sản phẩm, tên sản phẩm có thể thấy trên màn hình khóa; app vẫn không hiện tên chất hay liều lượng.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
+  /// **'• Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\", không hiện tên chất hay sản phẩm.\n• Nếu bật hiện tên sản phẩm, tên sản phẩm có thể thấy trên màn hình khóa; app vẫn không hiện tên chất hay liều lượng.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
   String get remindersPrivacyNotes;
 
   /// Nhắc giờ: ô đồng ý.

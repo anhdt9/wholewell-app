@@ -32,8 +32,9 @@ class NotificationSettingsViewModel extends ChangeNotifier {
     unawaited(refreshPermissions());
   }
 
-  /// Bản nội dung của đồng ý nhận thông báo.
-  static const consentVersion = 'notif-1';
+  /// Bản nội dung của đồng ý nhận thông báo. `notif-2` (10/12/2026): thêm nhắc uống nước, hiện giờ và lượng nước trên màn
+  /// hình khóa; ai đã đồng ý `notif-1` thì giữ nguyên.
+  static const consentVersion = 'notif-2';
 
   final SettingsRepository _settingsRepo;
   final NotificationService _notifications;

@@ -25,6 +25,13 @@ class ReminderReceiver : BroadcastReceiver() {
             ACTION_SNOOZE -> snooze(context, intent)
             ACTION_SNOOZE_TRIGGER -> remindAgain(context, intent)
             ACTION_LOW_STOCK -> ReminderScheduler.fireLowStock(context)
+            WaterReminderScheduler.ACTION_TRIGGER -> WaterReminderScheduler.onTrigger(context, intent)
+            WaterReminderScheduler.ACTION_SNOOZE -> WaterReminderScheduler.onSnooze(context, intent)
+            WaterReminderScheduler.ACTION_SNOOZE_TRIGGER -> WaterReminderScheduler.onSnoozeTrigger(context, intent)
+            WaterReminderScheduler.ACTION_LOG -> {
+                val pending = goAsync()
+                WaterReminderScheduler.onLog(context, intent) { pending.finish() }
+            }
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
@@ -40,6 +47,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 // Báo thức bị xóa khi tắt máy: đặt lại các lần "Nhắc sau 30 phút" còn trong khung 2 giờ.
                 ReminderScheduler.rearmSnoozes(context)
                 ReminderScheduler.armLowStock(context)
+                WaterReminderScheduler.rearmAll(context)
             }
         }
     }

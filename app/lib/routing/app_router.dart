@@ -377,6 +377,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 journalDay: context.read<JournalDayRepository>(),
                 settings: context.read<SettingsRepository>(),
                 pack: context.read<ReferencePack>(),
+                notifications: context.read<NotificationService>(),
               ),
               builder: (context, _) => WaterScheduleScreen(viewModel: context.read<WaterScheduleViewModel>()),
             ),

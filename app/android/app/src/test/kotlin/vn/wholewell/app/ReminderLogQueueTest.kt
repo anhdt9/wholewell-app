@@ -24,6 +24,16 @@ class ReminderLogQueueTest {
     }
 
     @Test
+    fun lanBamUongNuocMangGioVaLuong() {
+        // Thông báo uống nước (đặc tả water-schedule): không có lịch nào, chỉ có giờ uống nước và lượng trên thông báo.
+        val water = WaterLogTarget(7, "200 ml")
+        val job = queue.add("2026-12-10", 600, emptyList(), 1_000L, water)
+        assertEquals(water, queue.take()!!.water)
+        assertEquals(job to LogNotice.CONFIRM, queue.complete(job.id, PbReminderLogResult.LOGGED, 1))
+        assertNull("lần uống bổ sung không mang giờ nước", add().water)
+    }
+
+    @Test
     fun ketQuaTrongHan() {
         // Kết quả, số lần vừa ghi cần báo, việc làm với thông báo.
         val cases = listOf(
