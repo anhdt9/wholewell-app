@@ -1,6 +1,6 @@
 # Thiết kế UX: Sản phẩm đã lưu trữ
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (11/12/2026, chủ dự án duyệt)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/archived-products.md](../specs/archived-products.md)
 
 Ảnh mẫu dựng bằng chính thành phần giao diện của app:
@@ -9,7 +9,7 @@ Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
 
 ![Lưu trữ hết, nền tối, máy hẹp 320 dp, chữ 200%](archived-products/kiem-co-chu.png)
 
-## Khác đặc tả, cần duyệt
+## Khác đặc tả bản đầu (chủ dự án duyệt 11/12/2026, đã ghi vào đặc tả)
 
 1. **Dòng phụ trong danh sách là "Uống lần cuối 28/11"**, không phải "Kho đã hết". Sản phẩm lưu trữ hầu như đều đã hết kho nên dòng nào cũng sẽ ghi giống nhau. Còn kho thì ghi thêm "còn 12 viên".
 2. **Chi tiết có dòng "Đã uống 88 lần · Từ 01/09 đến 28/11".** Đặc tả có mục tiêu xem lại lịch sử đã uống nhưng chưa nói hiện ở đâu.

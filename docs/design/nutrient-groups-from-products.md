@@ -1,6 +1,6 @@
 # Thiết kế UX: Chất của sản phẩm đang dùng lên danh sách vi chất
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (11/12/2026, chủ dự án duyệt)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/nutrient-groups-from-products.md](../specs/nutrient-groups-from-products.md)
 
 Ảnh mẫu dựng bằng chính danh sách vi chất của app, số do engine tính. Kho giả: magie glycinate, vitamin tổng hợp, creatine.
@@ -9,7 +9,7 @@ Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
 
 ![Máy hẹp 320 dp, chữ 200%](nutrient-groups-from-products/kiem-co-chu.png)
 
-## Khác đặc tả, cần duyệt
+## Khác đặc tả bản đầu (chủ dự án duyệt 11/12/2026, đã ghi vào đặc tả)
 
 1. **Chất không có mức khuyến nghị (creatine, inositol, CoQ10…) cũng lên danh sách**, gom vào một dòng gập "Không có mức khuyến nghị (n)". Đặc tả bỏ qua các chất này. Làm đúng đặc tả thì thêm creatine vào kho, danh sách không hiện gì, trái với yêu cầu liệt kê tất cả những chất sẽ uống.
    - Tên và lượng trong ngày hiện ngay ở dòng phụ, không cần mở.
