@@ -1,6 +1,6 @@
 # Thiết kế UX: Hoạt động tự thêm
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (11/12/2026, chủ dự án duyệt)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/custom-activity.md](../specs/custom-activity.md)
 
 Ảnh mẫu dựng bằng chính thành phần của app (biểu mẫu toàn màn hình, dòng chọn, công tắc). Số calo trong ảnh là ví dụ.
@@ -11,7 +11,7 @@ Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
 
 ![Máy hẹp 320 dp, chữ 200%](custom-activity/kiem-co-chu.png)
 
-## Khác đặc tả (chờ chủ dự án duyệt)
+## Khác đặc tả (chủ dự án duyệt 11/12/2026, đã ghi vào đặc tả)
 
 1. **Chỗ đặt "Thêm hoạt động":** dòng này là dòng cuối của nhóm **"Hoạt động của bạn"**, nằm ngay dưới "Gần đây", không nằm ở cuối cả màn.
    - Đặc tả ghi "cuối danh sách". Nhưng danh sách có 57 hoạt động, đặt ở cuối thì phải cuộn rất xa mới thấy.

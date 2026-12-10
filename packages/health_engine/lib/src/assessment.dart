@@ -395,7 +395,11 @@ DailyReport dailyReport(
     energyInKcal: _sum(today, 'energyKcal'),
     eerKcal: eer,
     eerNotComputed: why,
-    energyOutWorkoutKcal: workouts.fold(0.0, (s, w) => s + workoutKcal(pack, p, w)),
+    // Hoạt động tự thêm không có số calo thì không cộng (đặc tả custom-activity).
+    energyOutWorkoutKcal: workouts.fold(
+      0.0,
+      (s, w) => w.custom != null && w.custom!.kcalPerHour == null ? s : s + workoutKcal(pack, p, w),
+    ),
     macros: _computeMacros(pack, p, [today], average: false),
     macroRatioNotComputed: _macroRatioNotComputed([today]),
     foodsMissingMacros: _entriesWhere(today, (it) => !it.macrosKnown),

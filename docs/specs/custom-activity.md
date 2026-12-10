@@ -51,10 +51,11 @@ Không có con số mới. Ngưỡng vừa, mạnh và cách đếm phút tươn
 - **App:**
   - `journal_db` có thêm các hàm `customActivities()`, `addCustomActivity()`, `updateCustomActivity()`, `archiveCustomActivity()`.
   - Repository buổi tập đọc thư viện cùng danh sách hoạt động tự thêm. ViewModel của màn Thêm buổi tập có thêm nhóm "Hoạt động của bạn".
-- **Màn Thêm buổi tập (chủ dự án gợi ý 11/12/2026):**
-  - Cuối danh sách có dòng "Thêm hoạt động".
+- **Màn Thêm buổi tập (chủ dự án gợi ý 11/12/2026; chỗ đặt chốt ở thiết kế UX, duyệt 11/12/2026):**
+  - Dòng "Thêm hoạt động" là dòng cuối của nhóm "Hoạt động của bạn" (nhóm luôn hiện, ngay dưới "Gần đây"), không ở cuối cả màn.
   - Tìm không thấy thì màn tìm có nút "Thêm “{chữ đang gõ}”", mở biểu mẫu điền sẵn tên.
   - Hoạt động tự thêm nằm trong nhóm "Hoạt động của bạn", ngay dưới "Gần đây".
+  - Đang bật "Ẩn số calo": biểu mẫu không có ô calo, danh sách không hiện số calo (thiết kế UX, duyệt 11/12/2026).
 - **Biểu mẫu thêm, sửa:**
   - Các ô: tên, mức gắng sức (Nhẹ, Vừa, Mạnh, kèm một dòng giải thích mỗi mức), số kcal của 1 giờ (không bắt buộc), "Tập tăng cơ" (bật/tắt).
   - Lưu xong thì quay lại màn Thêm buổi tập, hoạt động mới được chọn sẵn.

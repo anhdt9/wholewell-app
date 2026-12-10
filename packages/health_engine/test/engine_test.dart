@@ -65,6 +65,14 @@ List<WorkoutEntry> workoutsOf(List<dynamic> j) => [
       activityCode: w['code'] as String,
       minutes: (w['minutes'] as num).toDouble(),
       day: w['day'] as String?,
+      custom: switch (w['custom']) {
+        final Map<String, dynamic> c => CustomActivityParams(
+          kcalPerHour: (c['kcalPerHour'] as num?)?.toDouble(),
+          intensity: WorkoutIntensity.values.byName(c['intensity'] as String),
+          muscleStrengthening: c['muscleStrengthening'] as bool? ?? false,
+        ),
+        _ => null,
+      },
     ),
 ];
 
@@ -563,6 +571,35 @@ void main() {
       });
       expectStatusesMatch(r.nutrients, w['nutrients'] as List);
       expect(r.activity7Days.strengthDays, (w['activity7Days'] as Map)['strengthDays']);
+    });
+
+    test('hoạt động tự thêm (đặc tả custom-activity): calo theo số người dùng nhập, không theo cân nặng; mức gắng sức '
+        'người dùng chọn; buổi không có số calo không cộng', () {
+      final customWs = workoutsOf((cases['workoutSets'] as Map<String, dynamic>)['custom'] as List);
+      for (final name in ['man30', 'man45_active']) {
+        final p = profileOf(profiles[name]!);
+        final r = dailyReport(
+          pack,
+          p,
+          dayOf(days['balanced']!),
+          workouts: customWs,
+          last7Days: [dayOf(days['balanced']!)],
+          workouts7: customWs,
+        );
+        final w = (expect_['dailyReport'] as Map<String, dynamic>)['$name|custom_workouts'] as Map<String, dynamic>;
+        expect(r.energyOutWorkoutKcal, closeTo((w['energyOutWorkoutKcal'] as num).toDouble(), 1e-9));
+        final a = w['activity7Days'] as Map<String, dynamic>;
+        expect(r.activity7Days.moderateMinutes, a['moderateMinutes']);
+        expect(r.activity7Days.vigorousMinutes, a['vigorousMinutes']);
+        expect(r.activity7Days.strengthDays, a['strengthDays']);
+        expect(r.activity7Days.suggestedLevel.name, a['suggestedLevel']);
+        // 400 kcal/giờ × 90 phút = 600 ở mọi cân nặng.
+        expect(workoutKcal(pack, p, customWs.first), 600);
+      }
+      expect(
+        () => workoutKcal(pack, profileOf(profiles['man30']!), customWs[1]),
+        throwsA(isA<NotComputed>().having((e) => e.reason, 'reason', NotComputedReason.customActivityNoKcal)),
+      );
     });
 
     test('averageReport tính trung bình đúng số ngày có ghi và trường rỗng', () {
