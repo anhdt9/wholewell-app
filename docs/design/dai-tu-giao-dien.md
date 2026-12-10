@@ -69,7 +69,7 @@ Nguồn ý tưởng: tài liệu đại tu giao diện chủ dự án đưa ngà
 | Viền mờ | trắng 7% | đen 6% | viền thẻ, vạch chia |
 | Viền ô nhập | #8E9B95 | #5E6B66 | viền ô nhập, nút viền, công tắc tắt (đạt 3:1) |
 | Chữ chính | #F2F5F3 | #111815 | tên, tiêu đề, số |
-| Chữ phụ | #8E9B95 | #5E6B66 | dòng phụ, mức ("/420 mg"), mô tả, chú thích; cả chất dưới mức khuyến nghị |
+| Chữ phụ | #96A39D | #52605B | dòng phụ, mức ("/420 mg"), mô tả, chú thích; cả chất dưới mức khuyến nghị |
 | Tiêu đề nhóm | #8FA89E | #52665E | Lịch, Kho, Quản lý, Sao lưu… |
 | Nền thông báo nhỏ | #F2F5F3 | #1E2623 | thông báo nhỏ (chữ ngược màu nền) |
 
@@ -660,7 +660,7 @@ Làm sau khi PR #205, #206 gộp. Mỗi PR có test đi kèm và cài bản dev 
 ## Điều chỉnh khi làm
 
 PR 1 (nền móng, 10/12/2026):
-- **Chữ phụ và viền ô nhập ở chế độ sáng: #5E6B66** (thay #64726C). #64726C chỉ đạt 4,4:1 trên rãnh (nhãn "ước tính", thẻ lưu ý thông tin).
+- **Chữ phụ và viền ô nhập ở chế độ sáng: #5E6B66** (thay #64726C). #64726C chỉ đạt 4,4:1 trên rãnh (nhãn "ước tính", thẻ lưu ý thông tin). Chữ phụ đổi tiếp ở PR 4b, xem bên dưới.
 - **Nền nhạt ở chế độ tối: 14%** (thay 16%). Số đỏ trên nền hổ phách 16% chỉ đạt 4,45:1.
 - **Nút không đặt đệm ngang cố định:** giữ đệm tự thu của Flutter, vì đệm cố định làm "Thêm dòng thành phần", "Đánh dấu cả 2" xuống dòng ở chữ 200%.
 - **Đuôi dòng mặc định là giá trị phụ 13/18 chữ phụ:** hai dòng giờ và kcal ở Nhật ký vừa dòng hai hàng cao 56.
@@ -736,6 +736,7 @@ PR 4b (Bổ sung và lịch uống, 10/12/2026):
   - tay kéo bảng đáy cách đỉnh 8; ✕ nằm cùng hàng tiêu đề khi bảng mở hết màn;
   - nút cuối thanh trên thẳng lề 16;
   - danh sách thả cao 44 như ô nhập (trước 48).
+- **Chữ phụ đậm hơn một chút: #52605B ở chế độ sáng, #96A39D ở chế độ tối** (trước là #5E6B66, #8E9B95; viền ô nhập giữ nguyên). Nhãn ngắn, mảnh như "µg" trên rãnh của nút chọn bị khử răng cưa làm nhạt đi, chỉ còn 4,0:1. Màu mới đạt 5,4:1 trở lên trên mọi nền, nên phần bị nhạt vẫn trên 4,5:1.
 - **Nút nhỏ ở chữ 200% đệm ngang 8** (chữ 100% vẫn 12), để "Đánh dấu cả N" một dòng ở 360 dp.
 - **Luật kiểm tính thêm** danh sách thả, menu, dòng gập mở và công tắc của Flutter. Cả app còn 63 chỗ trong 20 tệp.
 
