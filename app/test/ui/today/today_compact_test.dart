@@ -9,6 +9,7 @@ import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository, Onbo
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/today/widgets/macro_table.dart';
 import 'package:wholewell/ui/today/widgets/warnings_box.dart';
 
 import '../../helpers/pump_app.dart';
@@ -55,7 +56,12 @@ Future<void> _tapVisible(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
-Finder get _summary => find.text('Cả ba trong khoảng khuyến nghị');
+Finder get _summary => find.text('Trong khoảng khuyến nghị');
+
+/// Trạng thái mỗi dòng của bảng đạm, béo, carb chỉ còn biểu tượng (chủ dự án 10/12/2026): ✓ trong khoảng, ↑ cao hơn, ↓
+/// thấp hơn.
+Finder _status(IconData icon) => find.descendant(of: find.byType(MacroTable), matching: find.byIcon(icon));
+const _statusWords = ['Trong khoảng', 'Cao hơn', 'Thấp hơn', 'Đủ'];
 const _summaryLabel = 'Đạm 20%, béo 27%, carb 53%, cả ba trong khoảng khuyến nghị';
 
 void main() {
@@ -73,7 +79,7 @@ void main() {
         expect(find.text(legend), findsOneWidget, reason: legend);
       }
       expect(find.text('Khuyến nghị'), findsNothing, reason: 'thu gọn: không có cột khoảng');
-      expect(find.text('Trong khoảng'), findsNothing);
+      expect(_status(Symbols.check_circle), findsNothing, reason: 'thu gọn: chỉ còn dòng chất xơ, chưa đủ');
       expect(find.text('Chất xơ'), findsOneWidget, reason: 'dòng chất xơ luôn có');
       expect(find.text('Chất xơ tính theo gam, so với mức ước tính.'), findsOneWidget);
       expect(
@@ -84,7 +90,10 @@ void main() {
 
       await _tapVisible(tester, _summary);
       expect(find.text('Khuyến nghị'), findsOneWidget, reason: 'mở: bảng đầy đủ');
-      expect(find.text('Trong khoảng'), findsNWidgets(3));
+      expect(_status(Symbols.check_circle), findsNWidgets(3));
+      for (final word in _statusWords) {
+        expect(find.text(word), findsNothing, reason: 'chỉ có biểu tượng, không ghi "$word"');
+      }
       expect(find.text('Đạm 20%'), findsNothing, reason: 'mở: hàng chú thích ẩn, bảng đã có ô màu');
       expect(_summary, findsOneWidget, reason: 'dòng tóm tắt giữ chỗ để thu lại');
       expect(find.text('Chất xơ'), findsOneWidget);
@@ -118,8 +127,11 @@ void main() {
 
       expect(_summary, findsNothing);
       expect(find.text('Khuyến nghị'), findsOneWidget);
-      expect(find.text('Cao hơn'), findsOneWidget);
-      expect(find.text('Thấp hơn'), findsWidgets);
+      expect(_status(Symbols.arrow_upward), findsOneWidget, reason: 'béo cao hơn');
+      expect(_status(Symbols.arrow_downward), findsWidgets, reason: 'đạm thấp hơn');
+      for (final word in _statusWords) {
+        expect(find.text(word), findsNothing, reason: 'chỉ có biểu tượng, không ghi "$word"');
+      }
       expect(tester.takeException(), isNull);
     });
   });
@@ -181,7 +193,7 @@ void main() {
 
       await _tapVisible(tester, _summary);
       // Chữ lớn: bảng mỗi nhóm hai dòng, khoảng ghi trong dòng (không có cột "Khuyến nghị").
-      expect(find.text('Trong khoảng'), findsNWidgets(3));
+      expect(_status(Symbols.check_circle), findsNWidgets(3));
       expect(tester.takeException(), isNull);
       await expectA11yGuidelines(tester);
     });

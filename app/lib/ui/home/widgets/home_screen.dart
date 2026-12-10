@@ -21,6 +21,7 @@ import '../../today/widgets/today_alerts_sheet.dart';
 import '../../today/widgets/today_screen.dart';
 import '../../core/floating_tab_bar.dart';
 import '../../core/push_once.dart';
+import '../../core/text_measure.dart';
 import '../../../routing/app_router.dart';
 
 /// Khung màn chính (route `/`): 3 tab (Hôm nay, Bổ sung, Tôi; đặc tả today-diary-merge), thanh ngày và nút Ghi ở Hôm
@@ -241,10 +242,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Bề rộng mỗi bên của thanh ngày: nút › và ô ngoài cùng ở phải, chừa bằng thế ở trái để ngày nằm giữa màn.
   /// Thanh trên của Hôm nay (rà mật độ 09/12/2026, D2, phương án A): tên ngày ở lề trái cùng kiểu tiêu đề tab Bổ sung,
-  /// Tôi; cụm "‹ ngày ▾ ›" giữa màn, sát nhau; ô cuối là chuông (xem hôm nay, khi có cảnh báo) hoặc » về hôm nay (xem
-  /// ngày khác; đặc tả today-alerts-bell). Ô cuối luôn chừa để cụm giữa không xê dịch.
+  /// Tôi; cụm "‹ ngày ▾ ›" sát nhau, nằm bên phải sát ô cuối (chủ dự án 10/12/2026: để tên ngày có chỗ ở màn hẹp); ô cuối
+  /// là chuông (xem hôm nay, khi có cảnh báo) hoặc » về hôm nay (xem ngày khác; đặc tả today-alerts-bell). Ô cuối luôn
+  /// chừa để cụm ngày không xê dịch khi » hiện ra (chạm ‹ liền tay không trúng nút khác).
   PreferredSizeWidget _dateBar(BuildContext context, TodayViewModel today) {
     final l10n = AppLocalizations.of(context);
     final day = today.day;
@@ -327,8 +328,9 @@ String _capitalized(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.subst
 
 enum _TodayBarSlot { title, dates, trailing }
 
-/// Tên ngày ở đầu thanh: chỉ hiện khi vừa trọn chỗ còn lại, không vừa (chữ lớn, ngày hai chữ số) thì ẩn hẳn chứ không co
-/// thành "H…" hay "…" (chủ dự án chọn 10/12/2026). Nút ngày vẫn đọc đủ "Hôm nay, 10/12" cho trình đọc màn hình.
+/// Tên ngày ở đầu thanh: chỉ hiện khi vừa trọn chỗ còn lại, không co thành "H…" hay "…" (chủ dự án chọn 10/12/2026).
+/// Không vừa ở cỡ tiêu đề thì thử nhỏ một bậc (cỡ `titleMedium`, vd. màn 320 dp; chủ dự án 10/12/2026: không mất chữ
+/// "Hôm nay"); vẫn không vừa (chữ lớn) thì ẩn hẳn. Nút ngày vẫn đọc đủ "Hôm nay, 10/12" cho trình đọc màn hình.
 class _DayTitle extends StatelessWidget {
   const _DayTitle(this.text);
 
@@ -338,22 +340,24 @@ class _DayTitle extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       // Cùng kiểu chữ, cỡ chữ với chữ sẽ vẽ (kiểu tiêu đề và giới hạn cỡ chữ của thanh trên).
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: DefaultTextStyle.of(context).style),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      final fits = painter.width <= constraints.maxWidth;
-      painter.dispose();
-      if (!fits) return const SizedBox.shrink();
-      return Semantics(header: true, namesRoute: true, child: Text(text, maxLines: 1));
+      final title = DefaultTextStyle.of(context).style;
+      final smaller = Theme.of(context).textTheme.titleMedium
+          ?.copyWith(color: title.color, fontWeight: title.fontWeight);
+      final scaler = MediaQuery.textScalerOf(context);
+      final direction = Directionality.of(context);
+      for (final style in [title, smaller]) {
+        if (measureTextWidth(text, style, scaler: scaler, direction: direction) <= constraints.maxWidth) {
+          return Semantics(header: true, namesRoute: true, child: Text(text, maxLines: 1, style: style));
+        }
+      }
+      return const SizedBox.shrink();
     },
   );
 }
 
-/// Bố cục thanh trên của Hôm nay: tên ngày cách lề trái 16; cụm ngày giữa màn, dời sang phải khi tên ngày dài; ô cuối cách
-/// lề phải 4. Thiếu chỗ (chữ lớn) thì tên ngày ẩn hẳn ([_DayTitle]), cụm ngày giữ nguyên vì là chỗ chuyển ngày.
+/// Bố cục thanh trên của Hôm nay: tên ngày cách lề trái 16; cụm ngày sát ô cuối bên phải; ô cuối cách lề phải 4. Tên ngày
+/// lấy hết phần còn lại bên trái; thiếu chỗ thì nhỏ một bậc rồi mới ẩn ([_DayTitle]), cụm ngày giữ nguyên vì là chỗ chuyển
+/// ngày.
 class _TodayBarLayout extends MultiChildLayoutDelegate {
   /// Tiêu đề AppBar cho chiều cao không giới hạn; thanh lấy đúng chiều cao thanh công cụ.
   @override
@@ -370,14 +374,11 @@ class _TodayBarLayout extends MultiChildLayoutDelegate {
       _TodayBarSlot.dates,
       BoxConstraints.loose(Size(math.max(0, trailingLeft - start), size.height)),
     );
+    final datesLeft = math.max(start, trailingLeft - dates.width);
     final title = layoutChild(
       _TodayBarSlot.title,
-      BoxConstraints.loose(Size(math.max(0, trailingLeft - dates.width - gap - start), size.height)),
+      BoxConstraints.loose(Size(math.max(0, datesLeft - gap - start), size.height)),
     );
-    final minLeft = start + title.width + gap;
-    final datesLeft = ((size.width - dates.width) / 2)
-        .clamp(minLeft, math.max(minLeft, trailingLeft - dates.width))
-        .toDouble();
     positionChild(_TodayBarSlot.title, Offset(start, (size.height - title.height) / 2));
     positionChild(_TodayBarSlot.dates, Offset(datesLeft, (size.height - dates.height) / 2));
     positionChild(_TodayBarSlot.trailing, Offset(trailingLeft, (size.height - trailing.height) / 2));
@@ -387,8 +388,10 @@ class _TodayBarLayout extends MultiChildLayoutDelegate {
   bool shouldRelayout(_TodayBarLayout oldDelegate) => false;
 }
 
-/// Ngày đang xem giữa thanh trên: "9/12" (năm khác thì năm nằm ở tiêu đề) và ▾; chạm mở chọn ngày. Hôm nay đậm, màu
-/// thường; ngày khác chữ thường, mờ (ui-fixes-batch-1, mục 7). Trình đọc màn hình đọc đủ "Hôm nay, 9/12", "9/12/2025".
+/// Ngày đang xem trong cụm "‹ ngày ▾ ›": "9/12" (năm khác thì năm nằm ở tiêu đề) và ▾; chạm mở chọn ngày. Hôm nay đậm,
+/// màu thường; ngày khác chữ thường, mờ (ui-fixes-batch-1, mục 7). Trình đọc màn hình đọc đủ "Hôm nay, 9/12", "9/12/2025".
+/// Sát hai nút ‹ › (chủ dự án 10/12/2026: bỏ khoảng trống thừa trong cụm): lề trái 4 dp cho cân với khoảng trống quanh ▾
+/// bên phải, ▾ nhỏ hơn biểu tượng thường.
 class _DateButton extends StatelessWidget {
   const _DateButton({required this.day, required this.isToday, required this.onTap});
 
@@ -419,7 +422,7 @@ class _DateButton extends StatelessWidget {
     return TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(
-        padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm, end: AppSpacing.xs),
+        padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
         minimumSize: const Size(kMinInteractiveDimension, kMinInteractiveDimension),
       ),
       // ▾: ngày trên thanh chạm được, mở chọn ngày (ui-dong-bo, "Nhận ra chỗ bấm được").
@@ -432,7 +435,7 @@ class _DateButton extends StatelessWidget {
             Flexible(
               child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
             ),
-            Icon(Symbols.arrow_drop_down, color: style.color),
+            Icon(Symbols.arrow_drop_down, size: 20, color: style.color),
           ],
         ),
       ),

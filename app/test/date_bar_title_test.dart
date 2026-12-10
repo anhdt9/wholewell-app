@@ -1,8 +1,7 @@
-// Thanh trên của Hôm nay (rà mật độ 09/12/2026, D2, phương án A): tên ngày ở lề trái, cụm "‹ ngày ▾ ›" giữa màn, ô cuối
-// là chuông hoặc » về hôm nay. Ở màn 360 dp, chữ 100%, tên ngày dài nhất và ngày dài nhất vẫn đọc trọn. Đo bằng phông
-// thật của app nên để riêng một tệp: phông nạp rồi thì giữ cho mọi test sau trong tệp.
-import 'dart:math' as math;
-
+// Thanh trên của Hôm nay (rà mật độ 09/12/2026, D2, phương án A): tên ngày ở lề trái, cụm "‹ ngày ▾ ›" sát ô cuối bên
+// phải (chủ dự án 10/12/2026), ô cuối là chuông hoặc » về hôm nay. Ở màn 360 dp, chữ 100%, tên ngày dài nhất và ngày dài
+// nhất vẫn đọc trọn; ở 320 dp tên ngày nhỏ một bậc chứ không mất. Đo bằng phông thật của app nên để riêng một tệp: phông
+// nạp rồi thì giữ cho mọi test sau trong tệp.
 import 'package:clock/clock.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +38,12 @@ void main() {
     expect(paragraph.didExceedMaxLines, isFalse, reason: label);
   }
 
+  double? titleFontSize(WidgetTester tester, String label) => tester
+      .renderObject<RenderParagraph>(find.descendant(of: inBar(find.text(label)), matching: find.byType(RichText)))
+      .text
+      .style
+      ?.fontSize;
+
   Future<void> prevDay(WidgetTester tester) async {
     await tester.tap(find.byTooltip('Ngày trước'));
     await tester.pumpAndSettle();
@@ -63,9 +68,17 @@ void main() {
       final next = tester.getRect(find.byTooltip('Ngày sau')).inflate(4);
       expect(date.left, moreOrLessEquals(prev.right, epsilon: 0.5));
       expect(next.left, moreOrLessEquals(date.right, epsilon: 0.5));
-      // Cụm ngày ở giữa màn; màn hẹp thì dời sang phải vừa đủ để cách tên ngày 4 dp.
-      final groupWidth = next.right - prev.left;
-      expect(prev.left, moreOrLessEquals(math.max((360 - groupWidth) / 2, title.right + 4), epsilon: 0.5));
+      // Cụm ngày sát ô cuối 48 dp, ô cuối cách lề phải 4 dp (ô cuối luôn chừa, kể cả khi trống).
+      expect(next.right, moreOrLessEquals(360 - 4 - 48, epsilon: 0.5));
+      expect(prev.left, greaterThan(title.right));
+      // Nút ngày gọn: lề trái 4 dp, không lề phải (bỏ khoảng trống thừa trong cụm).
+      final label = tester.getRect(inBar(find.text('27/10')));
+      expect(label.left - date.left, moreOrLessEquals(4, epsilon: 0.5));
+      // Tiêu đề cỡ thường khi đủ chỗ.
+      expect(
+        titleFontSize(tester, 'Hôm nay'),
+        Theme.of(tester.element(find.byType(AppBar))).textTheme.titleLarge!.fontSize,
+      );
 
       await prevDay(tester);
       expectWhole(tester, 'Hôm qua');
@@ -125,6 +138,20 @@ void main() {
         });
       }
     }
+  });
+
+  testWidgets('320 dp, chữ 100%: tên ngày nhỏ một bậc nhưng vẫn hiện trọn, kể cả tên thứ dài nhất', (tester) async {
+    // Chủ dự án 10/12/2026: ở 320 dp mất chữ "Hôm nay". 27/10/2026 là thứ ba: lùi hai, ba ngày là chủ nhật, thứ bảy.
+    await withClock(Clock.fixed(DateTime(2026, 10, 27, 8)), () async {
+      await pumpToday(tester, size: const Size(320, 800));
+      final smaller = Theme.of(tester.element(find.byType(AppBar))).textTheme.titleMedium!.fontSize;
+      for (final name in ['Hôm nay', 'Hôm qua', 'Chủ Nhật', 'Thứ Bảy']) {
+        expectWhole(tester, name);
+        expect(titleFontSize(tester, name), smaller, reason: name);
+        await prevDay(tester);
+      }
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testWidgets('màn hẹp, chữ 200%, ngày hai chữ số: không còn chỗ thì không có tên ngày', (tester) async {

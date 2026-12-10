@@ -59,7 +59,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tab Hôm nay: tên ngày ở lề trái, cụm ‹ ngày › ở giữa ở cả hôm nay và ngày cũ; chữ ngày đậm/mờ', (
+  testWidgets('tab Hôm nay: tên ngày ở lề trái, cụm ‹ ngày › bên phải ở cả hôm nay và ngày cũ; chữ ngày đậm/mờ', (
     tester,
   ) async {
     final state = await _makeState(pack);
@@ -74,17 +74,18 @@ void main() {
       findsOneWidget,
       reason: 'tên ngày bên trái',
     );
-    final screenCenter = tester.getSize(find.byType(Scaffold).first).width / 2;
+    // Cụm ngày sát ô cuối 48 dp (chuông hoặc »), ô cuối cách lề phải 4 dp (chủ dự án 10/12/2026); ô chạm của › rộng
+    // hơn phần nhìn thấy 4 dp mỗi bên.
+    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 4 - 48;
     Finder dateButton() => find.descendant(of: appBar, matching: find.byType(TextButton));
-    double groupCenter() =>
-        (tester.getRect(find.byTooltip('Ngày trước')).left + tester.getRect(find.byTooltip('Ngày sau')).right) / 2;
-    expect(groupCenter(), closeTo(screenCenter, 1));
+    double groupRight() => tester.getRect(find.byTooltip('Ngày sau')).right + 4;
+    expect(groupRight(), closeTo(groupEnd, 1));
 
     await tester.tap(find.byTooltip('Ngày trước'));
     await tester.tap(find.byTooltip('Ngày trước'));
     await tester.pumpAndSettle();
     expect(find.descendant(of: appBar, matching: find.text('Hôm nay')), findsNothing);
-    expect(groupCenter(), closeTo(screenCenter, 1), reason: 'ngày cũ: cụm ngày vẫn ở giữa');
+    expect(groupRight(), closeTo(groupEnd, 1), reason: 'ngày cũ: cụm ngày không xê dịch');
 
     // Ngày khác hôm nay: chữ ngày trên thanh màu mờ (ui-fixes-batch-1, mục 7).
     final cs = Theme.of(tester.element(appBar)).colorScheme;

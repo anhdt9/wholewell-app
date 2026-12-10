@@ -62,7 +62,6 @@ class MacroTable extends StatelessWidget {
     final grey = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
     final ww = context.wwColors;
     final fiber = this.fiber;
-    final fiberStatus = fiber == null ? '' : (fiber.met ? l10n.todayFiberMet : l10n.todayMacroBelow);
     String fiberSemantics(FiberLine f) => l10n.todayFiberSemantics(
       fmt(f.grams.roundToDouble()),
       fmt(f.target),
@@ -99,11 +98,9 @@ class MacroTable extends StatelessWidget {
       textAlign: TextAlign.right,
       style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
     );
-    Widget fiberStatusLabel(FiberLine f) => _StatusLabel(
+    Widget fiberStatusLabel(FiberLine f) => _StatusIcon(
       icon: f.met ? Symbols.check_circle : Symbols.arrow_downward,
       color: f.met ? ww.inRange : ww.warning,
-      text: fiberStatus,
-      emphasize: !f.met,
     );
 
     if (large) {
@@ -187,8 +184,8 @@ class MacroTable extends StatelessWidget {
     final table = Table(
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       columnWidths: const {
-        // Thừa chỗ: cột tên giãn. Thiếu chỗ: cột khoảng co trước (tiêu đề cột xuống dòng, ở 360 dp là đủ),
-        // sau đó cột trạng thái xuống dòng giữa các từ. Tên không bao giờ hẹp hơn chữ.
+        // Thừa chỗ: cột tên giãn. Thiếu chỗ: cột khoảng co trước (tiêu đề cột xuống dòng, ở 360 dp là đủ). Cột trạng
+        // thái chỉ có biểu tượng. Tên không bao giờ hẹp hơn chữ.
         0: IntrinsicColumnWidth(flex: 1),
         1: IntrinsicColumnWidth(),
         2: IntrinsicColumnWidth(flex: 0.001),
@@ -298,40 +295,21 @@ class _MacroStatus extends StatelessWidget {
       RangeStatus.above => (Symbols.arrow_upward, ww.warning),
       RangeStatus.below => (Symbols.arrow_downward, ww.warning),
     };
-    return _StatusLabel(
-      icon: icon,
-      color: color,
-      text: _statusText(AppLocalizations.of(context), status),
-      emphasize: status != RangeStatus.within,
-    );
+    return _StatusIcon(icon: icon, color: color);
   }
 }
 
-/// Biểu tượng nhỏ và chữ trạng thái của một dòng trong bảng đạm, béo, carb; [emphasize] (ngoài khoảng) chữ đậm màu hơn.
-class _StatusLabel extends StatelessWidget {
-  const _StatusLabel({required this.icon, required this.color, required this.text, required this.emphasize});
+/// Trạng thái của một dòng trong bảng đạm, béo, carb chỉ bằng biểu tượng, không kèm chữ "Trong khoảng", "Cao hơn",
+/// "Thấp hơn", "Đủ" (chủ dự án 10/12/2026). Biểu tượng khác hình (✓, ↑, ↓) nên không chỉ dựa vào màu; trình đọc màn hình
+/// đọc trạng thái trong nhãn của dòng.
+class _StatusIcon extends StatelessWidget {
+  const _StatusIcon({required this.icon, required this.color});
 
   final IconData icon;
   final Color color;
-  final String text;
-  final bool emphasize;
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: AppSpacing.xs),
-        // Màn hẹp (360 dp): chữ xuống dòng thay vì tràn.
-        Flexible(
-          child: Text(text, style: t.bodySmall?.copyWith(color: emphasize ? cs.onSurface : cs.onSurfaceVariant)),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Icon(icon, size: 18, color: color);
 }
 
 /// Thẻ cảnh báo đường bổ sung (đặc tả nutrient-groups): chỉ dựng khi có bữa quá giới hạn mỗi bữa.

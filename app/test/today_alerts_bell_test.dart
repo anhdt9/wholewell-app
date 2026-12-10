@@ -61,15 +61,15 @@ void main() {
   // Bố cục bảng chọn theo bề rộng chữ: đo bằng phông thật của app.
   setUpAll(loadAppFonts);
 
-  testWidgets('không có chất vượt và lưu ý: không có chuông; ngày vẫn ở giữa', (tester) async {
+  testWidgets('không có chất vượt và lưu ý: không có chuông; cụm ngày vẫn sát ô cuối chừa sẵn', (tester) async {
     final state = await _state(pack);
     addTearDown(state.dispose);
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
     expect(_bell, findsNothing);
-    final center = tester.getSize(find.byType(Scaffold).first).width / 2;
-    final date = find.descendant(of: find.byType(AppBar), matching: find.byType(TextButton));
-    expect(tester.getCenter(date).dx, closeTo(center, 1));
+    // Ô cuối 48 dp luôn chừa (chủ dự án 10/12/2026: cụm ngày sát ô cuối), cách lề phải 4 dp.
+    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 4 - 48;
+    expect(tester.getRect(find.byTooltip('Ngày sau')).right + 4, closeTo(groupEnd, 1));
     expect(tester.takeException(), isNull);
   });
 
@@ -124,8 +124,8 @@ void main() {
     );
     final jump = tester.getSize(find.widgetWithIcon(IconButton, Symbols.keyboard_double_arrow_right));
     expect(jump.shortestSide, greaterThanOrEqualTo(48), reason: 'nền tonal 40 dp nhưng vùng chạm vẫn 48 dp');
-    final date = find.descendant(of: find.byType(AppBar), matching: find.byType(TextButton));
-    expect(tester.getCenter(date).dx, closeTo(tester.getSize(find.byType(Scaffold).first).width / 2, 1));
+    // Cụm ngày sát ô của » (ô chuông khi xem hôm nay).
+    expect(tester.getRect(find.byTooltip('Ngày sau')).right + 4, closeTo(tester.getRect(back).left - 4, 1));
     expect(tester.takeException(), isNull);
   });
 
