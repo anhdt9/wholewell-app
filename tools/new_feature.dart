@@ -235,7 +235,7 @@ class ${name}Screen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.${camel}Title)),
+      appBar: DsAppBar(title: Text(l10n.${camel}Title)),
       body: ListenableBuilder(
         listenable: viewModel,
         builder: (context, _) {
@@ -247,8 +247,9 @@ class ${name}Screen extends StatelessWidget {
               onAction: vm.load.execute,
             );
           }
-          if (vm.loading || vm.data == null) return const Center(child: CircularProgressIndicator());
-          // Dựng nội dung theo thiết kế đã duyệt thay cho trạng thái trống này.
+          if (vm.loading || vm.data == null) return const DelayedProgress();
+          // Dựng nội dung theo thiết kế đã duyệt thay cho trạng thái trống này, ghép từ thành phần của design_system
+          // (SectionHeader, GroupCard, ListRow, AppCard…).
           return EmptyState(message: l10n.${camel}Empty);
         },
       ),
