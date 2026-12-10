@@ -301,30 +301,32 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
               _numField(_totalSugar, l10n.labelTotalSugar, unit: 'g'),
               _numField(_addedSugar, l10n.labelAddedSugar, unit: 'g', helper: l10n.labelAddedSugarHelp),
               _numField(_sodium, l10n.labelSodium, unit: 'mg'),
-              SectionHeader(l10n.labelOtherMicros),
+              SectionHeader.aboveCard(l10n.labelOtherMicros),
               for (final row in _micros)
                 Gutter(key: ObjectKey(row), bottom: AppSpacing.md, child: _microCard(l10n, row, large)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: SearchViewButton(
-                    hint: l10n.labelSearchNutrient,
-                    clearTooltip: l10n.searchClearTooltip,
-                    anchor: (context, open) => TextButton.icon(
-                      onPressed: open,
-                      icon: const Icon(Symbols.add),
-                      label: Text(l10n.labelAddMicro),
+              Gutter(
+                child: GroupCard(
+                  children: [
+                    SearchViewButton(
+                      hint: l10n.labelSearchNutrient,
+                      clearTooltip: l10n.searchClearTooltip,
+                      anchor: (context, open) => ListRow(
+                        leading: IconBadge(const Icon(Symbols.add), tone: context.dsColors.brand),
+                        title: l10n.labelAddMicro,
+                        onTap: open,
+                      ),
+                      results: _nutrientResults,
                     ),
-                    results: _nutrientResults,
-                  ),
+                  ],
                 ),
               ),
-              CheckboxListTile(
-                controlAffinity: ListTileControlAffinity.leading,
-                value: vm.saveForReuse,
-                onChanged: (v) => vm.setSaveForReuse(v ?? false),
-                title: Text(l10n.labelSaveForReuse),
+              Gutter(
+                top: AppSpacing.md,
+                child: GroupCard(
+                  children: [
+                    CheckboxRow(title: l10n.labelSaveForReuse, value: vm.saveForReuse, onChanged: vm.setSaveForReuse),
+                  ],
+                ),
               ),
             ],
           ),
@@ -389,9 +391,9 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     }
     return [
       for (final d in shown)
-        ListTile(
-          title: Text(d.nameVi),
-          subtitle: d.group == 'mineral' ? Text(l10n.labelMineralHint) : null,
+        ListRow(
+          title: d.nameVi,
+          subtitle: d.group == 'mineral' ? l10n.labelMineralHint : null,
           onTap: () {
             close();
             setState(() => _micros.add(_MicroFormRow(d.id, defaultUnit: _vm.defaultUnit(d.id))));
@@ -411,75 +413,62 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     final isMineral = def.group == 'mineral';
     final theme = Theme.of(context);
 
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    isMineral ? l10n.labelMineralName(def.nameVi) : def.nameVi,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => _removeMicro(row),
-                  icon: const Icon(Symbols.close),
-                  tooltip: l10n.labelRemoveRow,
-                ),
+    return AppCard(
+      title: isMineral ? l10n.labelMineralName(def.nameVi) : def.nameVi,
+      trailingOverhang: AppSize.iconButtonInset,
+      trailing: IconButton(
+        onPressed: () => _removeMicro(row),
+        icon: const Icon(Symbols.close),
+        tooltip: l10n.labelRemoveRow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (row.nutrientId == 'folate') ...[
+            DsDropdown<LabelFolateMode>(
+              label: l10n.labelFolateMode,
+              value: row.folateMode ?? LabelFolateMode.folateGeneral,
+              entries: [
+                (value: LabelFolateMode.folicAcidOnly, label: l10n.labelFolicAcid),
+                (value: LabelFolateMode.folateWithFolicAcid, label: l10n.labelFolateWithFolic),
+                (value: LabelFolateMode.folateGeneral, label: l10n.labelFolate),
               ],
+              onSelected: (m) => setState(() => row.setFolateMode(m)),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            if (row.nutrientId == 'folate') ...[
-              DsDropdown<LabelFolateMode>(
-                label: l10n.labelFolateMode,
-                value: row.folateMode ?? LabelFolateMode.folateGeneral,
-                entries: [
-                  (value: LabelFolateMode.folicAcidOnly, label: l10n.labelFolicAcid),
-                  (value: LabelFolateMode.folateWithFolicAcid, label: l10n.labelFolateWithFolic),
-                  (value: LabelFolateMode.folateGeneral, label: l10n.labelFolate),
-                ],
-                onSelected: (m) => setState(() => row.setFolateMode(m)),
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
-            _pair(
-              large,
-              TextFormField(
-                controller: row.amount,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: l10n.labelAmount,
-                  errorText: _flaggedNutrients.contains(row.nutrientId) ? l10n.labelCheckMgUg : null,
-                ),
-                validator: _validateNonNeg,
-              ),
-              _unitSelector(l10n, row),
-            ),
-            if (row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateWithFolicAcid) ...[
-              const SizedBox(height: AppSpacing.md),
-              TextFormField(
-                controller: row.secondaryFolicAcid,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: l10n.labelFolicPart),
-                validator: _validateNonNeg,
-              ),
-            ],
-            if (_needsForm(row)) ...[const SizedBox(height: AppSpacing.md), _formSelector(l10n, row)],
-            if (isMineral)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: Text(
-                  l10n.labelMineralHint,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ),
+            const SizedBox(height: AppSpacing.md),
           ],
-        ),
+          _pair(
+            large,
+            TextFormField(
+              controller: row.amount,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.labelAmount,
+                errorText: _flaggedNutrients.contains(row.nutrientId) ? l10n.labelCheckMgUg : null,
+              ),
+              validator: _validateNonNeg,
+            ),
+            _unitSelector(l10n, row),
+          ),
+          if (row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateWithFolicAcid) ...[
+            const SizedBox(height: AppSpacing.md),
+            TextFormField(
+              controller: row.secondaryFolicAcid,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: l10n.labelFolicPart),
+              validator: _validateNonNeg,
+            ),
+          ],
+          if (_needsForm(row)) ...[const SizedBox(height: AppSpacing.md), _formSelector(l10n, row)],
+          if (isMineral)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Text(
+                l10n.labelMineralHint,
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
+        ],
       ),
     );
   }
