@@ -4006,6 +4006,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayGroupFormUnknown => 'Dạng chưa rõ';
 
   @override
+  String todayNoTargetTitle(int count) {
+    return 'Không có mức khuyến nghị ($count)';
+  }
+
+  @override
+  String todayNoTargetItem(String name, String value) {
+    return '$name $value';
+  }
+
+  @override
+  String todayNoTargetLimit(String amount, String unit) {
+    return 'Giới hạn $amount $unit/ngày';
+  }
+
+  @override
   String todayOthersTitle(int count) {
     return 'Các chất khác ($count)';
   }

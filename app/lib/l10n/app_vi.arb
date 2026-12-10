@@ -5969,6 +5969,39 @@
   "@todayGroupFormUnknown": {
     "description": "Hôm nay: dòng phụ của hàng sản phẩm khi nhãn không rõ dạng (giới hạn tính thận trọng nhất)."
   },
+  "todayNoTargetTitle": "Không có mức khuyến nghị ({count})",
+  "@todayNoTargetTitle": {
+    "description": "Hôm nay: dòng gập mở gom chất của sản phẩm không có mức khuyến nghị (creatine, bo…; đặc tả nutrient-groups-from-products).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayNoTargetItem": "{name} {value}",
+  "@todayNoTargetItem": {
+    "description": "Hôm nay: một chất trong dòng phụ của \"Không có mức khuyến nghị\", vd. \"Creatine 5 g\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "todayNoTargetLimit": "Giới hạn {amount} {unit}/ngày",
+  "@todayNoTargetLimit": {
+    "description": "Hôm nay: dòng phụ của bo, niken, vanadi trong \"Không có mức khuyến nghị\" (chỉ có giới hạn an toàn).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "todayOthersTitle": "Các chất khác ({count})",
   "@todayOthersTitle": {
     "description": "Hôm nay: dòng gập mở các vi chất ngoài nhóm, cùng kiểu \"Thành phần mỗi khẩu phần\" ở Chi tiết sản phẩm (chủ dự án yêu cầu 07/12/2026).",

@@ -2,11 +2,16 @@
 ///
 /// Danh sách nhóm hay dùng nằm ở **một nơi** ([nutrientGroups]): thêm hay bớt nhóm chỉ sửa danh sách đó, màn không
 /// đổi. Nhóm chỉ đổi cách hiện: tổng, mức khuyến nghị, giới hạn an toàn vẫn do engine tính riêng cho từng chất.
+///
+/// Chất của sản phẩm đang có trong kho (đặc tả nutrient-groups-from-products, chủ dự án duyệt 10–11/12/2026): chất có
+/// mức khuyến nghị thành nhóm một chất ([productNutrientGroups]); chất không có mức khuyến nghị gom vào dòng
+/// "Không có mức khuyến nghị" ([NutrientGroupsView.noTarget]).
 library;
 
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import 'fold_text.dart';
 import 'omega3_purity.dart' show isEpaOrDhaName, massInMg;
 
 /// Dòng tên tự do (chất chưa có trong gói dữ liệu, không có mức tham chiếu) gom vào một nhóm.
@@ -74,6 +79,27 @@ List<NutrientGroupDef> nutrientGroups({Set<String> hidden = const {}, List<Nutri
     if (!hidden.contains(g.id)) g,
   ...extra,
 ];
+
+/// Nhóm thêm cho chất của kho (đặc tả nutrient-groups-from-products): mỗi chất trong [productNutrientIds] (thành phần
+/// các sản phẩm chưa lưu trữ) có mức khuyến nghị ([withTarget]), chưa thuộc nhóm nào của [base], thành một nhóm một
+/// chất. Thứ tự theo gói dữ liệu, như "Các chất khác". Không gồm nhóm đa lượng và natri (ở thẻ Đường và muối).
+List<NutrientGroupDef> productNutrientGroups(
+  ReferencePack pack, {
+  required Set<String> productNutrientIds,
+  required Set<String> withTarget,
+  List<NutrientGroupDef> base = defaultNutrientGroups,
+}) {
+  final grouped = {for (final g in base) ...g.nutrientIds};
+  return [
+    for (final MapEntry(key: id, value: def) in pack.nutrients.entries)
+      if (productNutrientIds.contains(id) &&
+          withTarget.contains(id) &&
+          !grouped.contains(id) &&
+          def.group != 'macro' &&
+          id != 'sodium')
+        NutrientGroupDef(id: id, titleVi: def.nameVi, nutrientIds: [id]),
+  ];
+}
 
 /// Chất không bao giờ tính là "dưới mức": natri dưới mức ước tính hầu như luôn do món chưa ghi đủ (gia vị nêm, nước chấm),
 /// không phải ăn thiếu (chủ dự án chọn 08/12/2026).
@@ -222,6 +248,84 @@ double epaDhaMgOf(List<DoseEntry> doses) {
   return sum;
 }
 
+/// Mã của dòng gập "Không có mức khuyến nghị" trong tập nhóm đang mở của màn.
+const noTargetGroupId = 'noTarget';
+
+/// Một dòng của "Không có mức khuyến nghị (n)" (đặc tả nutrient-groups-from-products, chủ dự án duyệt 11/12/2026).
+sealed class NoTargetLine {
+  const NoTargetLine();
+}
+
+/// Chất ghi theo tên trên nhãn (creatine, inositol…): tổng các lần uống bổ sung trong ngày, theo đơn vị trên nhãn. Chuẩn
+/// Mỹ không có mức nào cho các chất này: chỉ hiện lượng.
+final class FreeNameLine extends NoTargetLine {
+  const FreeNameLine({required this.name, required this.amount, required this.unit});
+
+  /// Tên như trên nhãn của dòng gặp đầu tiên.
+  final String name;
+  final double amount;
+
+  /// Đơn vị trên nhãn của dòng gặp đầu tiên (vd. `g`, `mg`, `ug`).
+  final String unit;
+}
+
+/// Chất của gói dữ liệu chỉ có giới hạn an toàn, không có mức khuyến nghị (bo, niken, vanadi): số của engine.
+final class LimitOnlyLine extends NoTargetLine {
+  const LimitOnlyLine(this.entry);
+
+  final NutrientEntry entry;
+}
+
+/// Dòng ghi theo tên của kho [productIngredients] và của các lần uống [doses] trong ngày (đặc tả
+/// nutrient-groups-from-products). Cùng tên (không phân biệt hoa thường, dấu) thì gộp; lượng là tổng các lần uống, đổi
+/// về đơn vị của dòng gặp đầu tiên (đổi được giữa µg, mg, g; đơn vị khác chỉ cộng khi trùng). Bỏ EPA, DHA (đã ở
+/// Omega-3), dòng calo, chất béo, đường, cholesterol và dòng không ghi lượng. Xếp theo tên.
+List<FreeNameLine> freeNameLines(List<ProductIngredient> productIngredients, List<DoseEntry> doses) {
+  final byKey = <String, _FreeTotal>{};
+  void add(String? name, double? amount, String? unit, {required bool taken}) {
+    final trimmed = name?.trim() ?? '';
+    final u = unit?.trim() ?? '';
+    if (trimmed.isEmpty || u.isEmpty || amount == null || !amount.isFinite || amount < 0) return;
+    final key = foldVietnamese(trimmed);
+    if (isEpaOrDhaName(trimmed) || _notSupplementLine.hasMatch(key)) return;
+    final total = byKey.putIfAbsent(key, () => _FreeTotal(trimmed, u));
+    if (taken) total.amount += _convertLabelAmount(amount, u, total.unit) ?? 0;
+  }
+
+  for (final i in productIngredients) {
+    if (i.nutrientId == null) add(i.freeName, i.labelAmount, i.labelUnit, taken: false);
+  }
+  for (final d in doses) {
+    for (final l in d.lines) {
+      if (l.nutrientId == null) add(l.freeName, l.labelAmount, l.labelUnit, taken: true);
+    }
+  }
+  final keys = byKey.keys.toList()..sort();
+  return List.unmodifiable([
+    for (final k in keys) FreeNameLine(name: byKey[k]!.name, amount: byKey[k]!.amount, unit: byKey[k]!.unit),
+  ]);
+}
+
+class _FreeTotal {
+  _FreeTotal(this.name, this.unit);
+  final String name;
+  final String unit;
+  double amount = 0;
+}
+
+/// Dòng năng lượng và chất béo, đường, cholesterol trên nhãn (tên đã bỏ dấu, chữ thường): không phải chất người dùng uống.
+final _notSupplementLine = RegExp(
+  r'calor|kcal|nang luong|(^|[^a-z])fats?([^a-z]|$)|chat beo|sugar|(^|[^a-z])duong([^a-z]|$)|cholesterol',
+);
+
+/// [amount] theo đơn vị [from] đổi sang [to]; null khi không đổi được.
+double? _convertLabelAmount(double amount, String from, String to) {
+  if (foldVietnamese(from) == foldVietnamese(to)) return amount;
+  final mg = massInMg(amount, from);
+  final perUnit = massInMg(1, to);
+  return mg == null || perUnit == null ? null : mg / perUnit;
+}
+
 /// Một nhóm đã gom số của ngày.
 sealed class NutrientGroupView {
   const NutrientGroupView(this.def);
@@ -268,16 +372,22 @@ final class MultiNutrientGroupView extends NutrientGroupView {
   bool get overLimit => over > 0;
 }
 
-/// Danh sách vi chất của ngày: các nhóm theo thứ tự, rồi các chất còn lại.
+/// Danh sách vi chất của ngày: các nhóm theo thứ tự, dòng "Không có mức khuyến nghị", rồi các chất còn lại.
 class NutrientGroupsView {
-  const NutrientGroupsView({required this.groups, required this.others});
+  const NutrientGroupsView({required this.groups, required this.others, this.noTarget = const []});
 
   static const empty = NutrientGroupsView(groups: [], others: []);
 
   final List<NutrientGroupView> groups;
+
+  /// Dòng của "Không có mức khuyến nghị (n)" (đã lọc): chất ghi theo tên, rồi chất chỉ có giới hạn.
+  final List<NoTargetLine> noTarget;
   final List<NutrientEntry> others;
 
-  bool get isEmpty => groups.isEmpty && others.isEmpty;
+  bool get isEmpty => groups.isEmpty && noTarget.isEmpty && others.isEmpty;
+
+  /// Có chất vượt giới hạn trong dòng "Không có mức khuyến nghị".
+  bool get noTargetOverLimit => noTarget.any((l) => l is LimitOnlyLine && l.entry.overLimit);
 }
 
 /// Gom [statuses] (báo cáo ngày của engine) theo [groups] với bộ lọc [filter].
@@ -287,9 +397,13 @@ class NutrientGroupsView {
 /// - Nhóm một chất hiện khi chất khớp bộ lọc. Nhóm nhiều dòng hiện khi có ít nhất một dòng khớp;
 ///   [MultiNutrientGroupView.shown] chỉ gồm chất khớp. Dòng EPA + DHA không có mức tham chiếu: chỉ khớp "Tất cả", và
 ///   "Có bổ sung" khi có lượng.
-/// - Chất còn lại: vitamin và khoáng chất (không gồm nhóm đa lượng, không lặp chất đã ở nhóm).
-/// - [sevenDays] ([statuses] là trung bình 7 ngày; đặc tả nutrients-7-day-view): không có dòng nguồn theo món, lần uống
-///   và dòng EPA + DHA, vì hai loại dòng này tính từ món và lần uống của một ngày; nhóm một chất chạm là mở Chi tiết chất.
+/// - Dòng "Không có mức khuyến nghị" (đặc tả nutrient-groups-from-products): chất ghi theo tên của kho
+///   [productIngredients] và của lần uống trong ngày ([freeNameLines]; khớp "Tất cả", và "Có bổ sung" khi có lượng), rồi
+///   chất chỉ có giới hạn (bo, niken, vanadi) khi có trong kho, có lượng hoặc vượt giới hạn, lọc như mọi chất.
+/// - Chất còn lại: vitamin và khoáng chất (không gồm nhóm đa lượng, không lặp chất đã ở nhóm hay ở dòng trên).
+/// - [sevenDays] ([statuses] là trung bình 7 ngày; đặc tả nutrients-7-day-view): không có dòng nguồn theo món, lần uống,
+///   dòng EPA + DHA và chất ghi theo tên, vì các dòng này tính từ món và lần uống của một ngày; nhóm một chất chạm là mở
+///   Chi tiết chất.
 NutrientGroupsView buildNutrientGroups({
   required ReferencePack pack,
   required List<NutrientStatus> statuses,
@@ -300,6 +414,7 @@ NutrientGroupsView buildNutrientGroups({
   required List<FoodEntry> foods,
   required List<DoseEntry> doses,
   required String? Function(int productId) productName,
+  List<ProductIngredient> productIngredients = const [],
   bool sevenDays = false,
 }) {
   NutrientEntry entryOf(NutrientStatus s) => NutrientEntry(
@@ -352,10 +467,40 @@ NutrientGroupsView buildNutrientGroups({
     );
   }
 
+  // Chất chỉ có giới hạn: có trong kho, có lượng hoặc vượt giới hạn.
+  final inProducts = {for (final i in productIngredients) ?i.nutrientId};
+  final limitOnly = [
+    for (final s in statuses)
+      if (s.target == null &&
+          s.ul != null &&
+          !grouped.contains(s.nutrientId) &&
+          pack.nutrients[s.nutrientId]?.group != 'macro')
+        if (entryOf(s) case final e when inProducts.contains(s.nutrientId) || s.totalAmount > 0 || e.overLimit) e,
+  ];
+  final limitOnlyIds = {for (final e in limitOnly) e.nutrientId};
+  final noTarget = <NoTargetLine>[
+    if (!sevenDays)
+      for (final l in freeNameLines(productIngredients, doses))
+        if (switch (filter) {
+          NutrientListFilter.all => true,
+          NutrientListFilter.withSupplement => l.amount > 0,
+          NutrientListFilter.underTarget || NutrientListFilter.overLimit => false,
+        })
+          l,
+    for (final e in limitOnly)
+      if (e.matches(filter)) LimitOnlyLine(e),
+  ];
+
   final others = [
     for (final s in statuses)
-      if (!grouped.contains(s.nutrientId) && pack.nutrients[s.nutrientId]?.group != 'macro')
+      if (!grouped.contains(s.nutrientId) &&
+          !limitOnlyIds.contains(s.nutrientId) &&
+          pack.nutrients[s.nutrientId]?.group != 'macro')
         if (entries[s.nutrientId] case final e? when e.matches(filter)) e,
   ];
-  return NutrientGroupsView(groups: List.unmodifiable(views), others: List.unmodifiable(others));
+  return NutrientGroupsView(
+    groups: List.unmodifiable(views),
+    noTarget: List.unmodifiable(noTarget),
+    others: List.unmodifiable(others),
+  );
 }

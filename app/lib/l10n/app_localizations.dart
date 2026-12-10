@@ -6829,6 +6829,24 @@ abstract class AppLocalizations {
   /// **'Dạng chưa rõ'**
   String get todayGroupFormUnknown;
 
+  /// Hôm nay: dòng gập mở gom chất của sản phẩm không có mức khuyến nghị (creatine, bo…; đặc tả nutrient-groups-from-products).
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có mức khuyến nghị ({count})'**
+  String todayNoTargetTitle(int count);
+
+  /// Hôm nay: một chất trong dòng phụ của "Không có mức khuyến nghị", vd. "Creatine 5 g".
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} {value}'**
+  String todayNoTargetItem(String name, String value);
+
+  /// Hôm nay: dòng phụ của bo, niken, vanadi trong "Không có mức khuyến nghị" (chỉ có giới hạn an toàn).
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới hạn {amount} {unit}/ngày'**
+  String todayNoTargetLimit(String amount, String unit);
+
   /// Hôm nay: dòng gập mở các vi chất ngoài nhóm, cùng kiểu "Thành phần mỗi khẩu phần" ở Chi tiết sản phẩm (chủ dự án yêu cầu 07/12/2026).
   ///
   /// In vi, this message translates to:

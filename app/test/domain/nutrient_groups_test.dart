@@ -93,6 +93,71 @@ MultiNutrientGroupView _multi(NutrientGroupsView v, String id) =>
 
 List<String> _ids(Iterable<NutrientEntry> entries) => [for (final e in entries) e.nutrientId];
 
+/// Thành phần của một sản phẩm trong kho (chất của gói dữ liệu, hoặc dòng ghi theo tên trên nhãn).
+ProductIngredient _ing({String? id, String? free, double? amount, String? unit, int productId = 1}) =>
+    ProductIngredient(
+      id: 0,
+      productId: productId,
+      nutrientId: id,
+      freeName: free,
+      form: NutrientForm.unknown,
+      amountPerServing: null,
+      unit: null,
+      labelAmount: amount,
+      labelUnit: unit,
+      isCompound: false,
+      origin: IngredientOrigin.manual,
+      confirmed: true,
+    );
+
+/// Như ViewModel: nhóm thêm theo chất của kho [kho], rồi gom.
+NutrientGroupsView _buildWithProducts(
+  List<ProductIngredient> kho, {
+  List<FoodEntry> foods = const [],
+  List<DoseEntry> doses = const [],
+  NutrientListFilter filter = NutrientListFilter.all,
+  bool sevenDays = false,
+}) {
+  final report = dailyReport(testPack, _profile, intakeItemsFor(foods, doses));
+  return buildNutrientGroups(
+    pack: testPack,
+    statuses: report.nutrients,
+    overLimitIds: {
+      for (final f in report.ulFlags)
+        if (f.kind == UlFlagKind.daily) f.nutrientId,
+    },
+    noFoodData: (s) => false,
+    groups: _defsFor(kho, report),
+    filter: filter,
+    foods: foods,
+    doses: doses,
+    productName: (id) => null,
+    productIngredients: kho,
+    sevenDays: sevenDays,
+  );
+}
+
+List<NutrientGroupDef> _defsFor(List<ProductIngredient> kho, DailyReport report) => nutrientGroups(
+  extra: productNutrientGroups(
+    testPack,
+    productNutrientIds: {for (final i in kho) ?i.nutrientId},
+    withTarget: {
+      for (final s in report.nutrients)
+        if (s.target != null) s.nutrientId,
+    },
+  ),
+);
+
+List<String> _extraIds(NutrientGroupsView v) => [for (final g in v.groups.skip(defaultNutrientGroups.length)) g.def.id];
+
+List<(String, double, String)> _freeLines(NutrientGroupsView v) => [
+  for (final l in v.noTarget.whereType<FreeNameLine>()) (l.name, l.amount, l.unit),
+];
+
+List<String> _limitOnly(NutrientGroupsView v) => [
+  for (final l in v.noTarget.whereType<LimitOnlyLine>()) l.entry.nutrientId,
+];
+
 void main() {
   test('bảy nhóm mặc định đúng thứ tự; Vitamin tổng hợp nhóm B trước, không có C, D', () {
     final defs = nutrientGroups();
@@ -322,5 +387,194 @@ void main() {
     expect(_ids(_build(foods, doses).others), contains('sodium'));
     final over = _build(foods, doses, filter: NutrientListFilter.overLimit);
     expect(_ids(over.others), ['sodium']);
+  });
+
+  group('chất của sản phẩm trong kho (đặc tả nutrient-groups-from-products)', () {
+    test('kho chỉ có canxi, vitamin D: bảy nhóm như trước, không nhóm thêm, không dòng Không có mức khuyến nghị', () {
+      final kho = [_ing(id: 'calcium'), _ing(id: 'vitD')];
+      final v = _buildWithProducts(kho);
+      expect([for (final g in v.groups) g.def.id], [for (final g in defaultNutrientGroups) g.id]);
+      expect(v.noTarget, isEmpty);
+      expect(_ids(v.others), _ids(_build(const [], const []).others));
+    });
+
+    test(
+      'sắt, selen thành nhóm riêng sau bảy nhóm, theo thứ tự của Các chất khác; Các chất khác bớt đúng hai chất',
+      () {
+        final before = _ids(_build(const [], const []).others);
+        // Thứ tự nhập ngược với thứ tự của gói: nhóm thêm vẫn theo gói (như Các chất khác).
+        final kho = [_ing(id: 'selenium'), _ing(id: 'iron', productId: 2)];
+        final v = _buildWithProducts(kho);
+        expect(_extraIds(v), ['iron', 'selenium']);
+        expect(before.indexOf('iron'), lessThan(before.indexOf('selenium')));
+        expect(_ids(v.others), [
+          for (final id in before)
+            if (id != 'iron' && id != 'selenium') id,
+        ]);
+        // Chưa uống: nhóm vẫn hiện, số 0.
+        expect(_single(v, 'iron').entry.status.totalAmount, 0);
+      },
+    );
+
+    test('chất đã thuộc bảy nhóm (kẽm, B12, axit folic), natri và chất đa lượng không thành nhóm thêm', () {
+      final kho = [
+        _ing(id: 'zinc'),
+        _ing(id: 'vitB12'),
+        _ing(id: 'folicAcid'),
+        _ing(id: 'sodium'),
+        _ing(id: 'protein'),
+        _ing(id: 'fiber'),
+      ];
+      final v = _buildWithProducts(kho);
+      expect(_extraIds(v), isEmpty);
+      expect(_ids(v.others), contains('sodium'), reason: 'natri giữ chỗ cũ');
+    });
+
+    test('tổng và cờ vượt giới hạn không đổi: nhóm thêm cùng số với dòng ở Các chất khác trước đây', () {
+      final doses = [
+        _dose(1, [_supp('iron', 60)], productId: 2, name: 'Sắt'),
+      ];
+      final foods = [
+        _food(1, 'Thịt bò', {'iron': 3}),
+      ];
+      final before = _build(foods, doses).others.singleWhere((e) => e.nutrientId == 'iron');
+      final after = _single(
+        _buildWithProducts(
+          [_ing(id: 'iron', productId: 2)],
+          foods: foods,
+          doses: doses,
+        ),
+        'iron',
+      );
+      expect(after.entry.status.totalAmount, before.status.totalAmount);
+      expect(after.entry.overLimit, before.overLimit);
+      expect(after.entry.overLimit, isTrue);
+      // Hai nguồn: mở ra từng nguồn như Magie.
+      expect(after.expandable, isTrue);
+    });
+
+    test(
+      'creatine: dòng Không có mức khuyến nghị ghi 0 g khi chưa uống, 5 g sau khi uống; cùng tên thì cộng, đổi đơn vị',
+      () {
+        final kho = [_ing(free: 'Creatine', amount: 5, unit: 'g')];
+        expect(_freeLines(_buildWithProducts(kho)), [('Creatine', 0.0, 'g')]);
+
+        final taken = _buildWithProducts(
+          kho,
+          doses: [
+            _dose(1, [_free('Creatine', 5, 'g')], productId: 1),
+          ],
+        );
+        expect(_freeLines(taken), [('Creatine', 5.0, 'g')]);
+        expect(taken.groups.whereType<SingleNutrientGroupView>().where((g) => g.def.id == 'creatine'), isEmpty);
+
+        final twoProducts = _buildWithProducts(
+          [...kho, _ing(free: 'creatine ', amount: 3000, unit: 'mg', productId: 2)],
+          doses: [
+            _dose(1, [_free('Creatine', 5, 'g')], productId: 1),
+            _dose(2, [_free('creatine', 3000, 'mg')], productId: 2),
+          ],
+        );
+        expect(_freeLines(twoProducts), [('Creatine', 8.0, 'g')]);
+      },
+    );
+
+    test('lần uống có chất ghi theo tên mà kho không còn: vẫn hiện lượng trong ngày; xếp theo tên', () {
+      final v = _buildWithProducts(
+        [_ing(free: 'Inositol', amount: 50, unit: 'mg')],
+        doses: [
+          _dose(1, [_free('Coenzyme Q10', 100, 'mg')], name: 'CoQ10'),
+        ],
+      );
+      expect(_freeLines(v), [('Coenzyme Q10', 100.0, 'mg'), ('Inositol', 0.0, 'mg')]);
+    });
+
+    test('không gồm EPA, DHA, dòng calo, chất béo, đường, cholesterol và dòng không ghi lượng', () {
+      final kho = [
+        _ing(free: 'EPA', amount: 400, unit: 'mg'),
+        _ing(free: 'Docosahexaenoic Acid', amount: 200, unit: 'mg'),
+        _ing(free: 'Calories', amount: 10, unit: 'kcal'),
+        _ing(free: 'Total Fat', amount: 1, unit: 'g'),
+        _ing(free: 'Saturated Fat', amount: 0.5, unit: 'g'),
+        _ing(free: 'Chất béo', amount: 1, unit: 'g'),
+        _ing(free: 'Total Sugars', amount: 2, unit: 'g'),
+        _ing(free: 'Đường', amount: 2, unit: 'g'),
+        _ing(free: 'Cholesterol', amount: 5, unit: 'mg'),
+        _ing(free: 'Năng lượng', amount: 10, unit: 'kcal'),
+        _ing(free: 'Proprietary Blend'),
+        _ing(free: 'Fish Oil', amount: 1000, unit: 'mg'),
+      ];
+      expect(_freeLines(_buildWithProducts(kho)), [('Fish Oil', 0.0, 'mg')]);
+    });
+
+    test('bo trong kho: nằm trong dòng Không có mức khuyến nghị kèm giới hạn; vượt thì có trong lọc Vượt, '
+        'không còn ở Các chất khác', () {
+      final kho = [_ing(id: 'boron')];
+      final notTaken = _buildWithProducts(kho);
+      expect(_limitOnly(notTaken), ['boron']);
+      final line = notTaken.noTarget.whereType<LimitOnlyLine>().single;
+      expect(line.entry.status.ul, isNotNull);
+      expect(line.entry.overLimit, isFalse);
+      expect(notTaken.noTargetOverLimit, isFalse);
+      expect(_extraIds(notTaken), isEmpty, reason: 'bo không có mức khuyến nghị');
+
+      final doses = [
+        _dose(1, [_supp('boron', 25)], productId: 1, name: 'Bo'),
+      ];
+      final over = _buildWithProducts(kho, doses: doses);
+      expect(over.noTargetOverLimit, isTrue);
+      expect(_ids(over.others), isNot(contains('boron')));
+      final overFilter = _buildWithProducts(kho, doses: doses, filter: NutrientListFilter.overLimit);
+      expect(_limitOnly(overFilter), ['boron']);
+      expect(_freeLines(overFilter), isEmpty);
+
+      // Không có trong kho nhưng vượt giới hạn (vd. lần uống lẻ): vẫn hiện, chỉ ở dòng này.
+      final notInKho = _buildWithProducts(const [], doses: doses);
+      expect(_limitOnly(notInKho), ['boron']);
+      expect(_ids(notInKho.others), isNot(contains('boron')));
+      // Không có trong kho, không có lượng: không hiện.
+      expect(_limitOnly(_buildWithProducts(const [])), isEmpty);
+    });
+
+    test('bộ lọc: Có bổ sung chỉ chất có lượng hôm nay; Dưới mức không hiện dòng này', () {
+      final kho = [
+        _ing(free: 'Creatine', amount: 5, unit: 'g'),
+        _ing(free: 'Inositol', amount: 50, unit: 'mg'),
+        _ing(id: 'boron'),
+        _ing(id: 'nickel'),
+      ];
+      final doses = [
+        _dose(1, [_free('Creatine', 5, 'g'), _supp('boron', 1)], productId: 1),
+      ];
+      final supp = _buildWithProducts(kho, doses: doses, filter: NutrientListFilter.withSupplement);
+      expect(_freeLines(supp), [('Creatine', 5.0, 'g')]);
+      expect(_limitOnly(supp), ['boron']);
+      final under = _buildWithProducts(kho, doses: doses, filter: NutrientListFilter.underTarget);
+      expect(under.noTarget, isEmpty);
+      final all = _buildWithProducts(kho, doses: doses);
+      expect(_freeLines(all).map((l) => l.$1), ['Creatine', 'Inositol']);
+      expect(_limitOnly(all), ['boron', 'nickel']);
+    });
+
+    test('7 ngày: chất ghi theo tên không hiện; bo, niken, vanadi vẫn hiện', () {
+      final kho = [_ing(free: 'Creatine', amount: 5, unit: 'g'), _ing(id: 'vanadium')];
+      final v = _buildWithProducts(
+        kho,
+        doses: [
+          _dose(1, [_free('Creatine', 5, 'g')], productId: 1),
+        ],
+        sevenDays: true,
+      );
+      expect(_freeLines(v), isEmpty);
+      expect(_limitOnly(v), ['vanadium']);
+    });
+
+    test('lưu trữ sản phẩm (kho không còn chất đó): sắt về lại Các chất khác', () {
+      final withIron = _buildWithProducts([_ing(id: 'iron')]);
+      expect(_extraIds(withIron), ['iron']);
+      final archived = _buildWithProducts(const []);
+      expect(_extraIds(archived), isEmpty);
+      expect(_ids(archived.others), contains('iron'));
+    });
   });
 }

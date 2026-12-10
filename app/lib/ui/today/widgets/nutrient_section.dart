@@ -55,6 +55,7 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
         : {
             for (final g in _vm.nutrientGroupDefs)
               if (g.isMulti) g.id,
+            noTargetGroupId,
           };
   });
 
