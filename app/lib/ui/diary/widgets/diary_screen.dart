@@ -80,14 +80,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final showWater = _filter == _DiaryFilter.all || _filter == _DiaryFilter.water;
     final showWorkout = _filter == _DiaryFilter.all || _filter == _DiaryFilter.workout;
 
-    final foodsByMeal = <Meal, List<FoodEntry>>{
-      for (final m in Meal.values)
-        m: [
-          for (final f in foods)
-            if (f.meal == m) f,
-        ],
-    };
-
     // Thẻ lọc một hàng cuộn ngang; nút sắp xếp đứng yên ở lề phải (đặc tả diary-sort).
     final filterRow = Row(
       children: [
@@ -165,9 +157,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
       sections = [
         if (showFood) ...[
           if (foods.isEmpty) ...section(l10n.diaryFood, const [], empty: l10n.diaryNoFood),
-          for (final meal in Meal.values)
-            if (foodsByMeal[meal]!.isNotEmpty)
-              ...section(_mealSectionTitle(l10n, meal), [for (final f in foodsByMeal[meal]!) foodTile(f)]),
+          for (final (meal, mealFoods) in vm.foodsByMeal)
+            ...section(_mealSectionTitle(l10n, meal), [for (final f in mealFoods) foodTile(f)]),
         ],
         if (showSupplement)
           ...section(l10n.diarySupplement, [for (final d in doses) doseTile(d)], empty: l10n.diaryNone),

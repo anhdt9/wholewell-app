@@ -62,7 +62,7 @@ Dưới tiêu đề bữa, dòng phụ món chỉ ghi lượng; nước dưới 
 ```
 
 - Một thẻ liền, không tiêu đề nhóm. Mỗi dòng y như ở "Theo bữa" (chạm sửa, vuốt xóa ở lần uống và buổi tập).
-- Ở cả hai chế độ, mục mới nhất ở trên (chủ dự án yêu cầu 10/12/2026; trước đây sớm trước). "Theo bữa": trong mỗi nhóm mới nhất ở trên, thứ tự các nhóm giữ nguyên.
+- Ở cả hai chế độ, mục mới nhất ở trên (chủ dự án yêu cầu 10/12/2026; trước đây sớm trước). "Theo bữa": trong mỗi nhóm mới nhất ở trên; các bữa xếp theo món ghi gần nhất, bữa mới nhất ở trên, kể cả bữa phụ (chủ dự án chọn 11/12/2026; trước đây Sáng, Trưa, Tối, Phụ). Bổ sung, Nước, Buổi tập vẫn dưới phần món ăn.
 
 ### Nút ⇅ (bật/tắt)
 
