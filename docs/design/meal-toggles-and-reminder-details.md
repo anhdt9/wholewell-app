@@ -71,7 +71,7 @@ flowchart LR
 │ ← Giờ trong ngày                 │
 ├──────────────────────────────────┤
 │ Dùng để tự chọn bữa ăn và gợi ý  │
-│ xếp lịch vitamin D, canxi.       │
+│ xếp lịch.                        │
 │                                  │
 │ Thức dậy                [06:00]  │
 │ ──────────────────────────────── │

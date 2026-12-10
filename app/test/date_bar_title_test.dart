@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/design_system/tokens.dart' show AppIcons, AppSize;
 
 import 'helpers/golden.dart';
@@ -16,7 +17,7 @@ import 'helpers/pump_app.dart';
 void main() {
   setUpAll(loadAppFonts);
 
-  Future<void> pumpToday(WidgetTester tester, {double? textScale, Size size = const Size(360, 800)}) async {
+  Future<AppBootstrap> pumpToday(WidgetTester tester, {double? textScale, Size size = const Size(360, 800)}) async {
     usePhoneViewport(tester, size: size);
     final state = testApp(repo: InMemoryJournalRepository());
     addTearDown(state.dispose);
@@ -27,6 +28,7 @@ void main() {
     );
     await pumpWholeWellApp(tester, state, textScale: textScale);
     await tester.pumpAndSettle();
+    return state;
   }
 
   Finder inBar(Finder f) => find.descendant(of: find.byType(AppBar), matching: f);
@@ -179,6 +181,27 @@ void main() {
       await pumpToday(tester, textScale: 2, size: const Size(280, 800));
       expect(inBar(find.text('Hôm nay')), findsNothing);
       expect(inBar(find.text('10/12')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  // Tiêu đề Nhật ký ghi ngày như thanh trên của Hôm nay (chủ dự án yêu cầu 10/12/2026). 1/12/2026 là thứ ba: 29/11 là chủ
+  // nhật, 28/11 là thứ bảy (hai tên thứ dài nhất, ngày hai chữ số).
+  testWidgets('Nhật ký, 320 dp, chữ 100%: tiêu đề ghi hôm nay, hôm qua, thứ và ngày, không bị cắt', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 12, 1, 8)), () async {
+      final state = await pumpToday(tester, size: const Size(320, 800));
+      await openDiaryDay(tester);
+      for (final (day, title) in [
+        (DateTime(2026, 12, 1), 'Nhật ký, hôm nay 1/12'),
+        (DateTime(2026, 11, 30), 'Nhật ký, hôm qua 30/11'),
+        (DateTime(2026, 11, 29), 'Nhật ký, chủ nhật 29/11'),
+        (DateTime(2026, 11, 28), 'Nhật ký, thứ bảy 28/11'),
+        (DateTime(2025, 11, 28), 'Nhật ký, 28/11/2025'),
+      ]) {
+        state.viewedDay.setDay(day);
+        await tester.pumpAndSettle();
+        expectWhole(tester, title);
+      }
       expect(tester.takeException(), isNull);
     });
   });

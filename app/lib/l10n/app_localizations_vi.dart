@@ -1945,7 +1945,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get wipeFailedSnack => 'Chưa xóa được dữ liệu. Thử lại';
 
   @override
-  String get dayTimesIntro => 'Dùng để tự chọn bữa ăn và gợi ý xếp lịch vitamin D, canxi.';
+  String get dayTimesIntro => 'Dùng để tự chọn bữa ăn và gợi ý xếp lịch.';
 
   @override
   String get dayTimesWake => 'Thức dậy';
@@ -4022,7 +4022,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get diaryRecentOpenDay => 'Mở Nhật ký ngày';
 
   @override
-  String diaryDayTitle(int day, int month) {
-    return 'Nhật ký, $day/$month';
+  String diaryDayTitleToday(int day, int month) {
+    return 'Nhật ký, hôm nay $day/$month';
+  }
+
+  @override
+  String diaryDayTitleYesterday(int day, int month) {
+    return 'Nhật ký, hôm qua $day/$month';
+  }
+
+  @override
+  String diaryDayTitleWeekday(String weekday, int day, int month) {
+    return 'Nhật ký, $weekday $day/$month';
+  }
+
+  @override
+  String diaryDayTitleOtherYear(int day, int month, String year) {
+    return 'Nhật ký, $day/$month/$year';
   }
 }

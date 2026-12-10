@@ -35,10 +35,10 @@ flowchart LR
 │ Món ăn                                     │
 │ Bữa sáng                                   │
 │ ┌────────────────────────────────────────┐ │
+│ │ 🍴 Bún chả  ước tính          07:12    │ │  ← mới nhất ở trên
+│ │    1 Suất                   734 kcal   │ │
 │ │ 🍴 Rau chân vịt luộc          07:00    │ │
 │ │    1 × 1 (cup)               41 kcal   │ │  ← sửa B: "1 × 1 (cup)" thay "1 1 (cup)"
-│ │ 🍴 Bún chả  ước tính          07:12    │ │
-│ │    1 Suất                   734 kcal   │ │
 │ └────────────────────────────────────────┘ │
 │ Bổ sung …  Nước …  Buổi tập …              │
 ```
@@ -50,18 +50,19 @@ Dưới tiêu đề bữa, dòng phụ món chỉ ghi lượng; nước dưới 
 ```
 │ [✓ Tất cả] [Món ăn] [Bổ sung] [Nư…  │ (⇅) │  ← ⇅ nền màu nhấn
 │ ┌────────────────────────────────────────┐ │
-│ │ 🍴 Rau chân vịt luộc          07:00    │ │
-│ │    1 × 1 (cup) · bữa sáng    41 kcal   │ │
-│ │ 💊 Sản phẩm thử 1             07:30    │ │
-│ │    1 khẩu phần · 4 chất                │ │
+│ │ 👣 Đi bộ nhanh                17:00    │ │  ← mới nhất ở trên
+│ │    30 phút                  120 kcal   │ │
 │ │ 💧 250 ml                     08:05    │ │
 │ │    Nước uống                           │ │
-│ │ 👣 Đi bộ nhanh                17:00    │ │
-│ │    30 phút                  120 kcal   │ │
+│ │ 💊 Sản phẩm thử 1             07:30    │ │
+│ │    1 khẩu phần · 4 chất                │ │
+│ │ 🍴 Rau chân vịt luộc          07:00    │ │
+│ │    1 × 1 (cup) · bữa sáng    41 kcal   │ │
 │ └────────────────────────────────────────┘ │
 ```
 
 - Một thẻ liền, không tiêu đề nhóm. Mỗi dòng y như ở "Theo bữa" (chạm sửa, vuốt xóa ở lần uống và buổi tập).
+- Ở cả hai chế độ, mục mới nhất ở trên (chủ dự án yêu cầu 10/12/2026; trước đây sớm trước). "Theo bữa": trong mỗi nhóm mới nhất ở trên, thứ tự các nhóm giữ nguyên.
 
 ### Nút ⇅ (bật/tắt)
 

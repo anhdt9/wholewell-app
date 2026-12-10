@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.text('Xem tất cả (8)'));
     await tester.pumpAndSettle();
     expect(find.byType(DiaryDayScreen), findsOneWidget);
-    expect(find.text('Nhật ký, ${_today.day}/${_today.month}'), findsOneWidget);
+    expect(find.text('Nhật ký, hôm nay ${_today.day}/${_today.month}'), findsOneWidget);
     expect(find.text('Món 1'), findsOneWidget, reason: 'Nhật ký ngày có đủ');
     expect(find.widgetWithText(PillChip, 'Món ăn'), findsOneWidget);
 
@@ -180,7 +180,7 @@ void main() {
     expect(find.byTooltip('Ngày sau'), findsNothing);
     expect(find.byTooltip('Về hôm nay'), findsNothing);
     // Chạm ngày mở lịch, gõ ngày hôm qua.
-    await tester.tap(find.text('Nhật ký, ${_today.day}/${_today.month}'));
+    await tester.tap(find.text('Nhật ký, hôm nay ${_today.day}/${_today.month}'));
     await tester.pumpAndSettle();
     expect(find.text('Chọn ngày'), findsOneWidget);
     await tester.tap(find.byTooltip('Gõ ngày'));
@@ -190,7 +190,7 @@ void main() {
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Về hôm nay'), findsNothing);
-    expect(find.text('Nhật ký, ${yesterday.day}/${yesterday.month}'), findsOneWidget);
+    expect(find.text('Nhật ký, hôm qua ${yesterday.day}/${yesterday.month}'), findsOneWidget);
     expect(find.text('Món hôm qua'), findsOneWidget);
     expect(find.descendant(of: find.byType(FloatingActionButton), matching: find.text('Sửa')), findsOneWidget);
 
