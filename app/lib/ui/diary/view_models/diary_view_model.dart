@@ -167,6 +167,17 @@ class DiaryViewModel extends ChangeNotifier {
     for (final f in _data.foods)
       if (_shown(JournalEntryKind.food, f.id)) f,
   ], (f) => (f.at, f.id));
+
+  /// Món theo bữa cho chế độ "Theo bữa": bữa có món ghi gần nhất trước, kể cả bữa phụ (chủ dự án chọn 11/12/2026);
+  /// trong bữa mới nhất trước. Bữa không có món thì không có trong danh sách.
+  List<(Meal, List<FoodEntry>)> get foodsByMeal {
+    final byMeal = <Meal, List<FoodEntry>>{};
+    for (final f in foods) {
+      (byMeal[f.meal] ??= []).add(f);
+    }
+    return [for (final MapEntry(:key, :value) in byMeal.entries) (key, value)];
+  }
+
   List<DoseEntry> get doses => _newestFirst([
     for (final d in _data.doses)
       if (_shown(JournalEntryKind.dose, d.id)) d,
