@@ -1,17 +1,21 @@
-/// Phần "Vitamin và khoáng chất" của Hôm nay: nút chọn ngày đang xem hay trung bình 7 ngày (đặc tả
-/// nutrients-7-day-view), bộ lọc, chú thích, các nhóm gập mở (đặc tả nutrient-groups).
+/// Phần "Vi chất" của Hôm nay: tiêu đề và nút chọn ngày đang xem hay trung bình 7 ngày, cùng hàng khi đủ chỗ (đặc tả
+/// nutrients-7-day-view, thiết kế nutrient-picker-inline), bộ lọc, chú thích, các nhóm gập mở (đặc tả nutrient-groups).
 ///
 /// Giữ chế độ, bộ lọc và nhóm đang mở trong trạng thái riêng: đổi bộ lọc, mở nhóm chỉ dựng lại phần này, không dựng lại cả
 /// màn. Danh sách chỉ dựng lại khi kết quả nhóm của ViewModel đổi (báo cáo, bộ lọc, danh mục) hay nhóm mở đổi (đặc tả
 /// today-screen-refactor).
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../core/beside_or_below.dart';
 import '../../core/push_once.dart';
+import '../../core/text_measure.dart';
 import '../../labels.dart';
 import '../view_models/today_view_model.dart';
 import 'nutrient_group_list.dart';
@@ -76,22 +80,31 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(l10n.todayNutrientsHeader),
-        // Nhãn phần thứ nhất theo ngày đang xem, như nút chọn ở Chi tiết chất.
+        // Tiêu đề và nút chọn cùng hàng khi đủ chỗ, không thì nút xuống dưới, hết bề ngang (thiết kế
+        // nutrient-picker-inline). Nút không có ✓: phần đang chọn tô nền, như nút "Giao diện" ở Tôi.
         Gutter(
+          top: AppSpacing.lg,
           bottom: AppSpacing.sm,
-          child: SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<bool>(
+          child: BesideOrBelow(
+            // Nút ngữ nghĩa riêng: cả phần là một mục danh sách, không có nút riêng thì trình đọc màn hình gộp tiêu đề với
+            // chữ chú thích bên dưới ("Thực phẩm", "Bổ sung") thành một tiêu đề.
+            leading: Semantics(
+              container: true,
+              child: SectionHeader(l10n.todayNutrientsHeader, padding: EdgeInsets.zero),
+            ),
+            trailing: SegmentedButton<bool>(
+              showSelectedIcon: false,
               segments: [
+                // Nhãn phần thứ nhất theo ngày đang xem, như nút chọn ở Chi tiết chất.
                 ButtonSegment<bool>(
                   value: false,
-                  label: Text(
+                  label: _DayLabel(
                     vm.viewingToday
                         ? l10n.nutrientModeToday
                         : vm.viewingYesterday
                         ? l10n.homeDayYesterdayShort
                         : l10n.homeDayOtherShort(vm.day.day, vm.day.month),
+                    reserve: [l10n.nutrientModeToday, l10n.homeDayYesterdayShort],
                   ),
                 ),
                 ButtonSegment<bool>(value: true, label: Text(l10n.nutrientMode7Days)),
@@ -138,6 +151,30 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
       // Dòng gập tự giữ trạng thái khi đang hiện; chỉ nhớ để mở sẵn khi dựng lại.
       onOthersExpansionChanged: (open) => _othersOpen = open,
       onOpenNutrient: (id) => context.pushOnce<void>(AppRoutes.nutrient(id, sevenDays: _sevenDays)),
+    );
+  }
+}
+
+/// Nhãn phần ngày của nút chọn, rộng ít nhất bằng nhãn dài nhất trong [reserve] (đo bằng kiểu chữ của nút): đổi ngày
+/// ("Hôm nay", "Hôm qua", "{d/m}") không làm nút đổi bề rộng, nên không nhảy giữa cạnh tiêu đề và dưới tiêu đề.
+class _DayLabel extends StatelessWidget {
+  const _DayLabel(this.label, {required this.reserve});
+
+  final String label;
+  final List<String> reserve;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style;
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final width = [
+      label,
+      ...reserve,
+    ].map((text) => measureTextWidth(text, style, scaler: scaler, direction: direction)).reduce(math.max);
+    return ConstrainedBox(
+      constraints: BoxConstraints(minWidth: width.ceilToDouble()),
+      child: Text(label, textAlign: TextAlign.center),
     );
   }
 }

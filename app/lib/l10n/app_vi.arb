@@ -3591,7 +3591,7 @@
       }
     }
   },
-  "todayNutrientsHeader": "Vitamin và khoáng chất",
+  "todayNutrientsHeader": "Vi chất",
   "@todayNutrientsHeader": {
     "description": "Hôm nay: nhóm vi chất."
   },
