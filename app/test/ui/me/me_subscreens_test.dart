@@ -260,6 +260,14 @@ void main() {
     final vm = NotificationSettingsViewModel(settings: FakeSettingsRepository(), notifications: scheduler);
     addTearDown(vm.dispose);
     await pumpScreen(tester, NotificationSettingsScreen(viewModel: vm));
+    expect(find.text('Bật nhắc giờ'), findsOneWidget);
+    expect(find.text('Chưa có quyền gửi thông báo trên máy này.'), findsNothing, reason: 'app chưa xin quyền lần nào');
+
+    // Đồng ý rồi mà máy không cho quyền thì mới báo.
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bật nhắc giờ'));
+    await tester.pumpAndSettle();
     expect(find.text('Chưa có quyền gửi thông báo trên máy này.'), findsOneWidget);
     // Trên thẻ cảnh báo là nút viền: nút chữ trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
     expect(find.widgetWithText(OutlinedButton, 'Mở cài đặt'), findsOneWidget);

@@ -179,7 +179,9 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               ),
             ),
           ],
-          if (!vm.hasPermission)
+          // Chưa bật thì app chưa xin quyền lần nào: nút "Bật nhắc giờ" sẽ xin, không báo trước (chủ dự án duyệt
+          // 10/12/2026).
+          if (vm.enabled && !vm.hasPermission)
             Gutter(
               top: AppSpacing.md,
               child: NoticeCard(

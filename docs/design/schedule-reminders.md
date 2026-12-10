@@ -78,7 +78,7 @@ flowchart LR
 ```
 
 - **Màn Nhắc giờ:** lần đầu đặt lịch hoặc khi chưa từng đồng ý (`consents.kind = 'notifications'`), checkbox đồng ý **không đánh sẵn**, nút `[ Bật nhắc giờ ]` chỉ bật sau khi người dùng đánh dấu. Khi đã có đồng ý và mở từ `Tôi → Nhắc giờ`, hiển thị công tắc bật/tắt nhắc giờ.
-- Khi chưa cấp quyền `POST_NOTIFICATIONS` (Android 13+): hiện thẻ trung tính `"Chưa có quyền gửi thông báo trên máy này."` + nút `[ Mở cài đặt ]`.
+- Khi nhắc giờ đã bật mà máy chưa cấp quyền `POST_NOTIFICATIONS` (Android 13+): hiện thẻ cảnh báo `"Chưa có quyền gửi thông báo trên máy này."` + nút `[ Mở cài đặt ]`. Lúc chưa bật thì không hiện: app chưa xin quyền lần nào, nút `[ Bật nhắc giờ ]` sẽ xin (chủ dự án duyệt 10/12/2026).
 - Khi thiếu quyền `SCHEDULE_EXACT_ALARM` (Android 14+ mặc định chưa cấp; thiếu thì Android được hoãn báo thức, app đã đóng có khi tới lúc mở mới hiện): thẻ cảnh báo `"Máy chưa cho WholeWell nhắc đúng giờ. Khi app đã đóng, thông báo có thể trễ cả giờ, có khi tới lúc mở app mới hiện."` + nút `[ Cho phép nhắc đúng giờ ]` mở màn "Báo thức và lời nhắc" của app (vẫn dùng được nhắc giờ gần đúng khi chưa cấp). Cấp xong hệ thống báo cho app, app đặt lại chuông đúng giờ ngay.
 - Lần đầu bật (từ Đặt lịch) mà chưa có quyền này thì ở lại màn để xin luôn; cấp xong quay lại thì màn tự đóng (sửa lỗi chủ dự án báo 04/12/2026):
 
