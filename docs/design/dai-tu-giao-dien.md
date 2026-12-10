@@ -740,6 +740,22 @@ PR 4b (Bổ sung và lịch uống, 10/12/2026):
 - **Nút nhỏ ở chữ 200% đệm ngang 8** (chữ 100% vẫn 12), để "Đánh dấu cả N" một dòng ở 360 dp.
 - **Luật kiểm tính thêm** danh sách thả, menu, dòng gập mở và công tắc của Flutter. Cả app còn 63 chỗ trong 20 tệp.
 
+PR 4c (các màn ghi và Nhật ký ngày, 10/12/2026):
+- **Khuôn dùng chung thêm vào:**
+  - `ObjectHeader`: tên đối tượng ở đầu thân trang con, kèm nhãn và dòng phụ;
+  - `GroupCardSlice`: thẻ nhóm dựng dần cho danh sách dài (hơn 50 hoạt động, món đã lưu, nhật ký). Nhìn như thẻ nhóm thường nhưng chỉ dựng các dòng đang hiện;
+  - nhãn ngay sau tên dòng ("ước tính", "tự nhập");
+  - dòng xóa trong thẻ riêng cuối biểu mẫu (`DestructiveCard`); dòng báo lỗi ngoài ô nhập có biểu tượng (`FieldErrorText`).
+- **Bảng Ghi:** ô biểu tượng và tên cùng hàng, mỗi thẻ cao 56 (trước ít nhất 96), đúng bố cục mẫu.
+- **Ghi món:** "Không thấy món?" thành dòng phụ của "Nhập theo nhãn", bỏ vạch chia riêng. Trong màn tìm vẫn là dòng trải ngang.
+- **Nhật ký ngày:** mỗi bữa, mỗi nhóm một thẻ; nhóm chưa có gì chỉ ghi một câu dưới tiêu đề, không có thẻ trống.
+- **"Đã ghi hôm nay" ở Hôm nay:** "Xem tất cả" là dòng cuối của thẻ, thay nút chữ ở góc phải.
+- **Khẩu phần có nhãn dài:** danh sách nút radio nằm trong thẻ.
+- **Nhập theo nhãn, Ghi một lần:** mỗi vi chất một thẻ nội dung; "Thêm vi chất", "Thêm chất" là dòng trong thẻ.
+- **"Sau lần này sẽ vượt giới hạn"** chuyển sang thẻ lưu ý mức nguy hiểm.
+- **Màu ô biểu tượng theo trụ cột ở mọi dòng giờ:** món xanh lá, bổ sung xanh dương, nước xanh trời, buổi tập đỏ hồng.
+- Các màn của PR này không còn chỗ tự dựng thành phần; cả app còn 33 chỗ trong 11 tệp, đều ở Hôm nay và Chi tiết chất.
+
 ## Rủi ro
 
 - **Vùng chạm nhỏ hơn (32–36 dp)** khó chạm hơn với ngón tay to. Giữ khoảng cách ít nhất 8 dp giữa hai chỗ chạm cạnh nhau.
