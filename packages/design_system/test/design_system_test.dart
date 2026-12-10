@@ -738,7 +738,7 @@ void main() {
       );
       expect(tester.getSize(find.byType(PillSegmented<String>)).height, AppSize.segmented);
       expect(find.byIcon(Icons.check), findsNothing);
-      expect(tester.getSemantics(find.text('Hôm nay')), containsSemantics(isSelected: true, isButton: true));
+      expect(tester.getSemantics(find.text('Hôm nay')), isSemantics(isSelected: true, isButton: true));
       await tester.tap(find.text('7 ngày'));
       await tester.pumpAndSettle();
       expect(picked, 'b');
