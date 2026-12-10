@@ -49,6 +49,10 @@ export '../../../domain/nutrient_groups.dart'
         NutrientEntry,
         NutrientGroupsView,
         NutrientListFilter,
+        FreeNameLine,
+        LimitOnlyLine,
+        NoTargetLine,
+        noTargetGroupId,
         NutrientSource,
         SingleNutrientGroupView,
         SupplementNutrientSource;
@@ -561,30 +565,61 @@ class TodayViewModel extends ChangeNotifier {
   // ---------------------------------------------------------------------------------------------------------------
   // Vi chất theo nhóm, đường và muối (đặc tả nutrient-groups)
 
-  /// Nhóm vi chất hiện ở Hôm nay; thêm bớt nhóm ở `domain/nutrient_groups.dart`.
-  final List<NutrientGroupDef> nutrientGroupDefs = nutrientGroups();
+  /// Nhóm vi chất hiện ở Hôm nay: bảy nhóm mặc định, rồi mỗi chất có mức khuyến nghị của sản phẩm chưa lưu trữ một
+  /// nhóm (đặc tả nutrient-groups-from-products). Tính lại khi kho hoặc báo cáo ngày (mức khuyến nghị theo hồ sơ) đổi.
+  List<NutrientGroupDef> get nutrientGroupDefs {
+    final ingredients = _catalog.value.ingredients;
+    final r = report;
+    if (_defs == null || !identical(ingredients, _defsIngredients) || !identical(r, _defsFor)) {
+      _defsIngredients = ingredients;
+      _defsFor = r;
+      _defs = nutrientGroups(
+        extra: productNutrientGroups(
+          pack,
+          productNutrientIds: {
+            for (final list in ingredients.values)
+              for (final i in list) ?i.nutrientId,
+          },
+          withTarget: {
+            for (final s in r?.nutrients ?? const <NutrientStatus>[])
+              if (s.target != null) s.nutrientId,
+          },
+        ),
+      );
+    }
+    return _defs!;
+  }
+
+  Map<int, List<ProductIngredient>>? _defsIngredients;
+  DailyReport? _defsFor;
+  List<NutrientGroupDef>? _defs;
 
   DailyReport? _groupsFor;
   NutrientListFilter? _groupsFilter;
   bool? _groupsSevenDays;
   List<ProductSummary>? _groupsProducts;
+  Map<int, List<ProductIngredient>>? _groupsIngredients;
   NutrientGroupsView _groupsView = NutrientGroupsView.empty;
 
   /// Vi chất của ngày đang xem theo nhóm, với bộ lọc [filter]; [sevenDays] thì theo trung bình 7 ngày ([period]), dấu vượt
   /// theo cờ trung bình (đặc tả nutrients-7-day-view). Tính lại khi báo cáo ngày, bộ lọc, chế độ hoặc danh mục bổ sung
-  /// (tên sản phẩm) đổi.
+  /// (tên sản phẩm, thành phần của kho) đổi.
   NutrientGroupsView nutrientGroupsView(NutrientListFilter filter, {bool sevenDays = false}) {
     final r = report;
     if (r == null) return NutrientGroupsView.empty;
-    final products = _catalog.value.products;
+    final catalog = _catalog.value;
+    final products = catalog.products;
+    final ingredients = catalog.ingredients;
     if (!identical(r, _groupsFor) ||
         filter != _groupsFilter ||
         sevenDays != _groupsSevenDays ||
-        !identical(products, _groupsProducts)) {
+        !identical(products, _groupsProducts) ||
+        !identical(ingredients, _groupsIngredients)) {
       _groupsFor = r;
       _groupsFilter = filter;
       _groupsSevenDays = sevenDays;
       _groupsProducts = products;
+      _groupsIngredients = ingredients;
       final data = _data;
       final avg = sevenDays ? period : null;
       _groupsView = buildNutrientGroups(
@@ -597,6 +632,7 @@ class TodayViewModel extends ChangeNotifier {
         foods: data.foods,
         doses: data.doses,
         productName: (id) => productOf(id)?.name,
+        productIngredients: [for (final list in ingredients.values) ...list],
         sevenDays: avg != null,
       );
     }

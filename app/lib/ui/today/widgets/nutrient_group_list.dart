@@ -1,6 +1,7 @@
-/// Danh sách vi chất theo nhóm ở Hôm nay (đặc tả nutrient-groups): các nhóm hay dùng gập mở, rồi các chất còn lại
-/// trong dòng gập mở "Các chất khác ({n})". Cả danh sách nằm trong một thẻ, không vạch chia: thanh của mỗi dòng đã ngăn
-/// các dòng (thiết kế dai-tu-giao-dien).
+/// Danh sách vi chất theo nhóm ở Hôm nay (đặc tả nutrient-groups): các nhóm hay dùng gập mở, chất của sản phẩm trong
+/// kho, dòng gập "Không có mức khuyến nghị ({n})" (đặc tả nutrient-groups-from-products), rồi các chất còn lại trong dòng
+/// gập mở "Các chất khác ({n})". Cả danh sách nằm trong một thẻ, không vạch chia: thanh của mỗi dòng đã ngăn các dòng
+/// (thiết kế dai-tu-giao-dien).
 library;
 
 import 'package:health_engine/health_engine.dart';
@@ -9,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../core/nutrient_units.dart';
+import '../../labels.dart' show unitLabel;
 import '../view_models/today_view_model.dart';
 
 /// Khung một dòng của danh sách: đệm ngang như mọi dòng trong thẻ, đệm dọc 4 (thanh tự chừa thêm 3 mỗi phía cho vạch
@@ -221,6 +223,25 @@ class NutrientGroupList extends StatelessWidget {
       }
     }
 
+    final noTarget = view.noTarget;
+    if (noTarget.isNotEmpty) {
+      final open = openGroups.contains(noTargetGroupId);
+      final items = [for (final l in noTarget) _NoTargetItem.of(context, l, pack)];
+      rows.add(
+        _NoTargetGroupRow(
+          items: items,
+          overLimit: view.noTargetOverLimit,
+          open: open,
+          onTap: () => onToggleGroup(noTargetGroupId),
+        ),
+      );
+      if (open) {
+        for (final i in items) {
+          rows.add(_NoTargetRow(item: i));
+        }
+      }
+    }
+
     final others = view.others;
     if (others.isNotEmpty) {
       if (filter == NutrientListFilter.all) {
@@ -371,4 +392,137 @@ class _ViewDetailRow extends StatelessWidget {
     padding: const EdgeInsetsDirectional.fromSTEB(ListSubRow.nestedIndent, AppSpacing.xs, AppSpacing.md, AppSpacing.sm),
     children: [OutlinedButton(onPressed: onTap, child: Text(AppLocalizations.of(context).todayUlSeeDetail))],
   );
+}
+
+/// Chữ của một dòng trong "Không có mức khuyến nghị": tên, lượng, giới hạn (bo, niken, vanadi), vượt giới hạn.
+class _NoTargetItem {
+  const _NoTargetItem({required this.name, required this.value, this.limit, this.overLimit = false});
+
+  factory _NoTargetItem.of(BuildContext context, NoTargetLine line, ReferencePack pack) {
+    final l10n = AppLocalizations.of(context);
+    switch (line) {
+      case FreeNameLine(:final name, :final amount, :final unit):
+        return _NoTargetItem(name: name, value: l10n.todayNutrientValue(fmtGrouped(amount), unitLabel(unit)));
+      case LimitOnlyLine(:final entry):
+        final def = pack.nutrients[entry.nutrientId]!;
+        final nu = NutrientUnits.of(context);
+        final unit = nu.unit(def);
+        final ul = entry.status.ul;
+        return _NoTargetItem(
+          name: def.nameVi,
+          value: l10n.todayNutrientValue(nu.text(def.id, entry.status.totalAmount), unit),
+          limit: ul == null ? null : l10n.todayNoTargetLimit(nu.text(def.id, ul), unit),
+          overLimit: entry.overLimit,
+        );
+    }
+  }
+
+  final String name;
+  final String value;
+  final String? limit;
+  final bool overLimit;
+}
+
+/// Dòng gập "Không có mức khuyến nghị ({n})": tên và lượng từng chất ở dòng phụ (tối đa hai dòng chữ), nhãn "Vượt" khi
+/// có chất vượt giới hạn; không thanh, không phần trăm (chuẩn Mỹ không có mức khuyến nghị cho các chất này).
+class _NoTargetGroupRow extends StatelessWidget {
+  const _NoTargetGroupRow({required this.items, required this.overLimit, required this.open, required this.onTap});
+
+  final List<_NoTargetItem> items;
+  final bool overLimit;
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final ds = context.dsColors;
+    final title = l10n.todayNoTargetTitle(items.length);
+    final summary = [for (final i in items) l10n.todayNoTargetItem(i.name, i.value)].join(' · ');
+    return _NutrientRowFrame(
+      onTap: onTap,
+      expanded: open,
+      child: Semantics(
+        label: l10n.todayGroupSemantics(
+          overLimit ? '$title, ${l10n.todayNutrientOverTag}' : title,
+          summary,
+          open ? l10n.todayGroupOpen : l10n.todayGroupClosed,
+        ),
+        excludeSemantics: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(title, style: ListRow.titleStyle(context)),
+                if (overLimit) StatusTag(l10n.todayNutrientOverTag, tone: NoticeTone.error),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Text(
+                summary,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Một chất khi mở "Không có mức khuyến nghị": tên, giới hạn ở dòng phụ, lượng bên phải (đỏ kèm nhãn "Vượt" khi vượt
+/// giới hạn). Bố cục như [ListSubRow]; chạm không mở gì.
+class _NoTargetRow extends StatelessWidget {
+  const _NoTargetRow({required this.item});
+
+  final _NoTargetItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ds = context.dsColors;
+    final t = Theme.of(context).textTheme;
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final strong = tabularNumberStyle(ListSubRow.titleStyle(context));
+    final value = Text(item.value, style: item.overLimit ? strong.copyWith(color: ds.danger.text) : strong);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        ListSubRow.nestedIndent,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(item.name, style: strong),
+                    if (item.overLimit) StatusTag(l10n.todayNutrientOverTag, tone: NoticeTone.error),
+                  ],
+                ),
+                if (item.limit case final limit?)
+                  Text(limit, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary))),
+                if (large) value,
+              ],
+            ),
+          ),
+          if (!large) ...[const SizedBox(width: AppSpacing.sm), value],
+        ],
+      ),
+    );
+  }
 }
