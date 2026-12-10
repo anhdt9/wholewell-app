@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 
-/// Khung hộp thoại toàn màn hình của Material 3 cho biểu mẫu: ✕ bên trái, tiêu đề, nút chữ xác nhận bên phải. Nút xác
+/// Khung biểu mẫu toàn màn hình (K3): ✕ bên trái, tiêu đề, nút chữ xác nhận bên phải. Nút xác
 /// nhận bấm được cả khi thiếu hay sai (biểu mẫu báo lỗi dưới ô), ẩn khi [showConfirm] false (vd. chưa có gì để lưu),
 /// tắt khi [confirmEnabled] false (vd. chưa chọn gì); đang xử lý thì thành vòng quay và ✕ tắt. ✕ đi qua `Navigator.maybePop`, nên `PopScope` của biểu mẫu hỏi trước
 /// khi bỏ thay đổi.

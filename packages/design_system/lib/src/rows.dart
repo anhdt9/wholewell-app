@@ -4,12 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'cards.dart';
 import 'ds_colors.dart';
 import 'pills.dart';
+import 'text_size.dart';
 import 'tokens.dart';
 
 /// Thẻ nhóm (thiết kế dai-tu-giao-dien, mục Nhóm, dòng): các dòng của một nhóm trong một thẻ (nền thẻ, bo 20, viền mờ),
 /// không đệm; vạch chia 1 px giữa các dòng, từ đầu chữ tới mép phải thẻ. [ListRow] bên trong tự đệm ngang 12.
 class GroupCard extends StatelessWidget {
-  const GroupCard({super.key, required this.children, this.dividerInset = iconRowTextInset});
+  const GroupCard({super.key, required this.children, this.dividerInset = iconRowTextInset, this.tone});
 
   /// Đầu chữ của dòng có đầu dòng (ô biểu tượng, ô chọn): đệm 12, cột 32, khoảng 12.
   static const double iconRowTextInset = AppSpacing.md + AppSize.iconBadge + AppSize.rowGap;
@@ -22,18 +23,22 @@ class GroupCard extends StatelessWidget {
   /// Lề trái của vạch chia: [iconRowTextInset] hoặc [textRowTextInset].
   final double dividerInset;
 
+  /// Thẻ cảnh báo gồm nhiều mục: nền nhạt, viền và vạch chia theo màu mức (như `NoticeCard`); null: thẻ thường.
+  final DsTone? tone;
+
   /// Widget nằm trong một [GroupCard] (dòng đệm 12 thay 16).
   static bool contains(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_InGroupCard>() != null;
 
   @override
   Widget build(BuildContext context) {
     final ds = context.dsColors;
+    final line = tone?.color.withValues(alpha: 0.3) ?? ds.borderSubtle;
     return _InGroupCard(
       child: Material(
-        color: ds.card,
+        color: tone?.container ?? ds.card,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.cardRadius,
-          side: BorderSide(color: ds.borderSubtle),
+          side: BorderSide(color: line),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -41,7 +46,7 @@ class GroupCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (i, child) in children.indexed) ...[
-              if (i > 0) Divider(height: 1, thickness: 1, indent: dividerInset, color: ds.borderSubtle),
+              if (i > 0) Divider(height: 1, thickness: 1, indent: dividerInset, color: line),
               child,
             ],
           ],
@@ -135,6 +140,7 @@ class ListRow extends StatelessWidget {
     super.key,
     this.leading,
     required this.title,
+    this.titleSemanticLabel,
     this.titleMaxLines,
     this.tags = const [],
     this.subtitle,
@@ -154,9 +160,16 @@ class ListRow extends StatelessWidget {
   /// Đệm trên dưới của dòng.
   static const double verticalPadding = AppSpacing.sm;
 
+  /// Kiểu chữ của tên dòng (15/22 đậm 500), cho dòng có bố cục riêng trong thẻ (dòng vi chất, thẻ sản phẩm).
+  static TextStyle titleStyle(BuildContext context) =>
+      Theme.of(context).listTileTheme.titleTextStyle ?? Theme.of(context).textTheme.bodyLarge!;
+
   /// Ô biểu tượng (`IconBadge`), ô chọn hay nút radio; đặt giữa cột 32 dp.
   final Widget? leading;
   final String title;
+
+  /// Trình đọc màn hình đọc thay [title] (vd. câu gồm cả dòng phụ và nơi sẽ mở).
+  final String? titleSemanticLabel;
 
   /// null: tên dài thì xuống dòng; đặt số hàng thì phần thừa cắt "…".
   final int? titleMaxLines;
@@ -200,6 +213,7 @@ class ListRow extends StatelessWidget {
     final horizontal = flush ? 0.0 : (GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg);
     final name = Text(
       title,
+      semanticsLabel: titleSemanticLabel,
       style: tabularNumberStyle(destructive ? TextStyle(color: ds.danger.text) : null),
       maxLines: titleMaxLines,
       overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
@@ -297,9 +311,17 @@ class ListSubRow extends StatelessWidget {
   final String? subtitle;
   final String? value;
 
-  /// Lề trái: đầu chữ của dòng cha (56 khi dòng cha có đầu dòng, 28 khi không).
+  /// Lề trái: đầu chữ của dòng cha (56 khi dòng cha có đầu dòng, [nestedIndent] khi không).
   final double indent;
   final VoidCallback? onTap;
+
+  /// Lề của dòng con khi dòng cha không có đầu dòng: thụt 16 so với chữ của dòng cha.
+  static const double nestedIndent = GroupCard.textRowTextInset + AppSpacing.lg;
+
+  /// Kiểu chữ của tên dòng con (13/18 đậm 500), cho dòng con có bố cục riêng.
+  static TextStyle titleStyle(BuildContext context) =>
+      Theme.of(context).textTheme.bodyMedium!
+          .copyWith(color: context.dsColors.textPrimary, fontWeight: FontWeight.w500);
 
   @override
   Widget build(BuildContext context) {
@@ -307,7 +329,7 @@ class ListSubRow extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final end = GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg;
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
-    final strong = tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textPrimary, fontWeight: FontWeight.w500));
+    final strong = tabularNumberStyle(titleStyle(context));
     final amount = value == null || value!.isEmpty ? null : Text(value!, style: strong);
     final row = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(indent, AppSpacing.sm, end, AppSpacing.sm),
@@ -573,20 +595,6 @@ class PickerRow<T> extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final theme = Theme.of(context);
-      final scaler = MediaQuery.textScalerOf(context);
-      final direction = Directionality.of(context);
-      double width(String text, TextStyle? style) {
-        final painter = TextPainter(
-          text: TextSpan(text: text, style: style),
-          textDirection: direction,
-          textScaler: scaler,
-          maxLines: 1,
-        )..layout();
-        final w = painter.width;
-        painter.dispose();
-        return w;
-      }
-
       // Bề rộng nút chọn theo từng ô (chữ đo ở độ đậm của ô đang chọn).
       final label = theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600);
       var picker = 0.0;
@@ -594,16 +602,15 @@ class PickerRow<T> extends StatelessWidget {
         picker += PillSegmented.cellWidth(
           hasIcon: s.icon != null,
           hasLabel: s.label != null,
-          labelWidth: s.label == null ? 0 : width(s.label!, label),
+          labelWidth: s.label == null ? 0 : dsTextWidth(context, s.label!, label).ceilToDouble(),
         );
       }
       final pad = GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg;
       final lead = leading == null ? 0.0 : AppSize.iconBadge + AppSize.rowGap;
       final room = box.maxWidth - pad - lead - AppSize.rowGap - picker - pad;
-      final titleStyle = theme.listTileTheme.titleTextStyle ?? theme.textTheme.bodyLarge;
       PillSegmented<T> pills({required bool expand}) =>
           PillSegmented<T>(expand: expand, segments: segments, selected: selected, onChanged: onChanged);
-      if (width(title, titleStyle) <= room) {
+      if (dsTextWidth(context, title, ListRow.titleStyle(context)) <= room) {
         return ListRow(
           leading: leading,
           title: title,

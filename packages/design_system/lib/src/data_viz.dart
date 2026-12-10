@@ -1,4 +1,4 @@
-/// Biểu đồ nhỏ dùng chung; màu theo vai màu Material 3 và [DsColors].
+/// Biểu đồ nhỏ dùng chung và chú giải của chúng; màu theo [DsColors].
 library;
 
 import 'dart:math' as math;
@@ -6,6 +6,57 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
+import 'tokens.dart';
+
+/// Dấu của một mục chú giải: chấm tròn (phần của thanh), gạch (vạch mức trên biểu đồ), cột (phần tô trong cột).
+enum LegendMark { dot, dash, column }
+
+/// Một mục chú giải dưới thanh, biểu đồ: dấu màu, cách 8, chữ 12/16 chữ phụ, chữ số đều. Nhiều mục xếp bằng [Legend].
+class LegendItem extends StatelessWidget {
+  const LegendItem({super.key, required this.color, required this.text, this.mark = LegendMark.dot});
+
+  final Color color;
+  final String text;
+  final LegendMark mark;
+
+  @override
+  Widget build(BuildContext context) {
+    final (double width, double height) = switch (mark) {
+      LegendMark.dot => (8, 8),
+      LegendMark.dash => (14, 2),
+      LegendMark.column => (8, 12),
+    };
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(mark == LegendMark.dot ? 4 : 1)),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Flexible(
+          child: Text(
+            text,
+            style: tabularNumberStyle(
+              Theme.of(context).textTheme.bodySmall?.copyWith(color: context.dsColors.textSecondary),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Các mục chú giải trên một hàng, cách 16; hết chỗ thì xuống hàng.
+class Legend extends StatelessWidget {
+  const Legend({super.key, required this.items});
+
+  final List<LegendItem> items;
+
+  @override
+  Widget build(BuildContext context) => Wrap(spacing: AppSpacing.lg, runSpacing: AppSpacing.xs, children: items);
+}
 
 /// Thanh tiến độ hai đoạn (Thực phẩm vs Bổ sung) vẽ bằng [CustomPainter]. Hai đoạn liền nhau, chỉ đổi màu; khi tổng
 /// vượt [targetAmount], vạch mốc 100% nhô lên và xuống [markerOverhang] để không lẫn với chỗ đổi màu (đặc tả
@@ -45,7 +96,7 @@ class TwoSegmentProgressBar extends StatelessWidget {
           targetAmount: targetAmount.isFinite ? math.max(0, targetAmount) : 0,
           overLimit: overLimit,
           trackColor: cs.surfaceContainerHighest,
-          foodColor: cs.primary,
+          foodColor: ds.brand.color,
           supplementColor: ds.series2.color,
           // Vạch mốc: màu chữ trên nền, viền màu nền để tách khỏi đoạn tô ở cả sáng và tối.
           markerColor: cs.onSurface,

@@ -3,7 +3,7 @@ import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Trạng thái mở rộng của nút nổi theo hướng cuộn (Material 3): cuộn xuống thu thành nút tròn, cuộn lên mở lại.
+/// Trạng thái mở rộng của nút nổi theo hướng cuộn: cuộn xuống thu thành nút tròn, cuộn lên mở lại.
 class FabExtension extends ValueNotifier<bool> {
   FabExtension() : super(true);
 
@@ -51,7 +51,7 @@ class ExtendedFab extends StatelessWidget {
   );
 }
 
-/// Ô tìm của Material 3: thanh tìm, chạm thì mở màn tìm toàn màn hình (←, ô gõ, ✕ xóa chữ). [results] dựng thân màn
+/// Ô tìm (khung K7): thanh tìm, chạm thì mở màn tìm toàn màn hình (←, ô gõ, ✕ xóa chữ). [results] dựng thân màn
 /// tìm; tự nghe dữ liệu của mình để cập nhật khi kết quả về.
 class SearchViewBar extends StatelessWidget {
   const SearchViewBar({
