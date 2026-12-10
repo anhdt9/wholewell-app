@@ -1,6 +1,6 @@
 # Thiết kế UX: Tiêu đề "Vi chất" và nút chọn "Hôm nay · 7 ngày" cùng hàng
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án 10/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/nutrients-7-day-view.md](../specs/nutrients-7-day-view.md) (không đổi: chỉ đổi bố cục và chữ tiêu đề, không đổi số hay hành vi)
 
 Yêu cầu của chủ dự án (10/12/2026):
@@ -96,7 +96,7 @@ Kết quả theo máy:
 
 ## Kiểm khi làm
 
-- **Cùng hàng:** 360 dp chữ 100% và 150%, 411 dp chữ 100%, 320 dp chữ 130%.
+- **Cùng hàng:** 360 dp chữ 100% và 150%, 411 dp chữ 100%, 320 dp chữ 115%.
   - Tiêu đề một dòng, nút chọn sát lề phải, cùng tâm dọc; hàng cao 48 dp.
 - **Xuống dưới, hết bề ngang:** 360 dp chữ 200%, 320 dp chữ 150%.
 - **Đổi chế độ, đổi ngày** (hôm qua, ngày khác): nút chọn giữ vị trí và kích thước; bố cục không đổi giữa cạnh và dưới.
@@ -121,3 +121,10 @@ Kết quả theo máy:
 
 - Chi tiết chất giữ nút chọn hết bề ngang, có ✓, như hiện nay.
 - Các mục khác của tài liệu đại tu (thẻ nhóm, bảng màu, bộ icon, phông, mật độ chạm dưới 48 dp) không làm; lý do ở lần rà ngày 10/12/2026.
+
+## Điều chỉnh khi làm
+
+1. **Trình đọc màn hình đọc riêng tiêu đề.** Trước đây (đã có trên `main`), cả mục là một mục danh sách. Vì vậy trình đọc màn hình gộp tiêu đề với chữ chú thích bên dưới thành một tiêu đề: "Vitamin và khoáng chất, Thực phẩm, Bổ sung". Nay tiêu đề có nút ngữ nghĩa riêng, chỉ đọc "Vi chất".
+2. **Bố cục dùng widget chung `BesideOrBelow`** (`app/lib/ui/core/`). Widget đo bề rộng tự nhiên của tiêu đề và nút chọn ngay lúc dựng, nên đổi phông, cỡ chữ hay nhãn vẫn đúng quy tắc.
+3. **Nhãn phần ngày giữ chỗ** bằng nhãn dài nhất trong "Hôm nay" và "Hôm qua", đo bằng kiểu chữ của nút. Nhãn "{d/m}" ngắn hơn nên nằm giữa phần đó.
+4. **Test cùng hàng ở 320 dp dùng chữ 115%**, không dùng 130%. Ở chữ 130% chỉ dư 2 dp, test dễ hỏng vì lệch nhỏ; quy tắc đo vẫn cho cùng hàng ở 130%.

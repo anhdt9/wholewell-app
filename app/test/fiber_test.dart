@@ -129,7 +129,7 @@ void main() {
       expect(find.text('Chất xơ tính theo gam, so với mức ước tính.'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('^Chất xơ 15 g, mức ước tính từ 25 g, Thấp hơn')), findsOneWidget);
       // Thẻ Năng lượng nằm dưới danh sách vitamin (bố cục ba phần, chủ dự án chọn 08/12/2026).
-      expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(find.text('Vitamin và khoáng chất')).dy));
+      expect(tester.getTopLeft(row).dy, greaterThan(tester.getTopLeft(find.text('Vi chất')).dy));
 
       // Bộ lọc "Vượt giới hạn an toàn" không ẩn chất xơ (nằm ở thẻ Năng lượng).
       await tester.ensureVisible(find.text('Vượt giới hạn an toàn'));

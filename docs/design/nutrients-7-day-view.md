@@ -3,6 +3,8 @@
 Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/nutrients-7-day-view.md](../specs/nutrients-7-day-view.md)
 
+Sửa 10/12/2026: tiêu đề mục đổi thành "Vi chất"; nút chọn nằm cạnh tiêu đề khi đủ chỗ và bỏ ✓ ([nutrient-picker-inline](nutrient-picker-inline.md)). Các wireframe dưới đây giữ như lúc duyệt.
+
 ## Luồng người dùng
 
 ```mermaid

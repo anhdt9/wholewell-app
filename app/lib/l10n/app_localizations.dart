@@ -4252,7 +4252,7 @@ abstract class AppLocalizations {
   /// Hôm nay: nhóm vi chất.
   ///
   /// In vi, this message translates to:
-  /// **'Vitamin và khoáng chất'**
+  /// **'Vi chất'**
   String get todayNutrientsHeader;
 
   /// Hôm nay, mục vi chất ở chế độ 7 ngày: số ngày có ghi và khoảng 7 ngày kết thúc ở ngày đang xem (d/m) (đặc tả nutrients-7-day-view).
