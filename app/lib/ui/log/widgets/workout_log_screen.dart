@@ -153,30 +153,15 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
 
   Widget _timeTile(AppLocalizations l10n) => ValueTile(
     icon: Symbols.schedule,
+    tone: context.dsColors.series5,
     label: l10n.workoutTime,
     value: fmtTime24(_vm.at),
     onTap: _pickTime,
     errorText: _vm.timeNotYet ? l10n.entryTimeNotYet : null,
   );
 
-  Widget _pickErrorLine(AppLocalizations l10n, ColorScheme cs) => Gutter(
-    bottom: AppSpacing.sm,
-    child: Semantics(
-      liveRegion: true,
-      child: Row(
-        children: [
-          Icon(Symbols.error, size: 18, color: cs.error),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              l10n.workoutPickRequired,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: cs.error),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+  Widget _pickErrorLine(AppLocalizations l10n) =>
+      Gutter(bottom: AppSpacing.sm, child: FieldErrorText(l10n.workoutPickRequired));
 
   Widget _addList(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -226,7 +211,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                         style: tabularNumberStyle(theme.textTheme.bodyMedium),
                       ),
                     ),
-                  if (_pickError) _pickErrorLine(l10n, theme.colorScheme),
+                  if (_pickError) _pickErrorLine(l10n),
                 ],
               ),
             ),
@@ -235,17 +220,18 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 controller: _scroll,
                 padding: const EdgeInsets.only(bottom: AppSpacing.xl),
                 children: [
-                  _timeTile(l10n),
+                  Gutter(child: GroupCard(children: [_timeTile(l10n)])),
                   // Chờ nhóm "Gần đây" rồi mới dựng danh sách, để không chèn dòng vào giữa lúc đang xem.
                   if (!vm.recentLoaded)
                     const DelayedProgress()
-                  else if (vm.recent.isEmpty)
-                    for (final a in vm.others) _radioTile(l10n, a)
-                  else ...[
-                    SectionHeader(l10n.workoutRecent),
-                    for (final a in vm.recent) _radioTile(l10n, a),
-                    SectionHeader(l10n.workoutOthers),
-                    for (final a in vm.others) _radioTile(l10n, a),
+                  else if (vm.recent.isEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    ..._radioCard(l10n, vm.others),
+                  ] else ...[
+                    SectionHeader.aboveCard(l10n.workoutRecent),
+                    ..._radioCard(l10n, vm.recent),
+                    SectionHeader.aboveCard(l10n.workoutOthers),
+                    ..._radioCard(l10n, vm.others),
                   ],
                 ],
               ),
@@ -256,17 +242,21 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     );
   }
 
-  Widget? _kcalLine(AppLocalizations l10n, Activity a) {
+  String? _kcalLine(AppLocalizations l10n, Activity a) {
     final kcal = _kcal(a);
-    return kcal == null ? null : Text(l10n.todayKcal(kcal), style: tabularNumberStyle(null));
+    return kcal == null ? null : l10n.todayKcal(kcal);
   }
 
-  Widget _radioTile(AppLocalizations l10n, Activity a) => RadioListTile<String>(
-    value: a.code,
-    secondary: Icon(activityIcon(a.code)),
-    title: Text(activityLabel(a.nameVi)),
-    subtitle: _kcalLine(l10n, a),
-  );
+  /// Hơn 50 hoạt động: thẻ nhóm dựng dần theo chỗ đang xem.
+  List<Widget> _radioCard(AppLocalizations l10n, List<Activity> activities) => GroupCardSlice.of([
+    for (final a in activities)
+      RadioRow<String>(
+        value: a.code,
+        title: activityLabel(a.nameVi),
+        subtitle: _kcalLine(l10n, a),
+        trailing: Icon(activityIcon(a.code)),
+      ),
+  ]);
 
   /// Biểu mẫu ngắn: hoạt động, thời lượng, giờ, calo, xóa.
   Widget _editForm(BuildContext context) {
@@ -278,36 +268,43 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     return ListView(
       padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
       children: [
-        SearchViewButton(
-          hint: l10n.workoutSearch,
-          clearTooltip: l10n.searchClearTooltip,
-          anchor: (context, open) => ListTile(
-            leading: Icon(activityIcon(_code ?? '')),
-            title: Text(activityLabel(selected?.nameVi ?? _vm.editingName)),
-            subtitle: Text(l10n.workoutActivity),
-            trailing: const Icon(Symbols.chevron_right),
-            onTap: open,
+        Gutter(
+          bottom: AppSpacing.md,
+          child: GroupCard(
+            children: [
+              SearchViewButton(
+                hint: l10n.workoutSearch,
+                clearTooltip: l10n.searchClearTooltip,
+                anchor: (context, open) => ListRow(
+                  leading: IconBadge(Icon(activityIcon(_code ?? '')), tone: context.dsColors.series5),
+                  title: activityLabel(selected?.nameVi ?? _vm.editingName),
+                  subtitle: l10n.workoutActivity,
+                  trailing: const Icon(Symbols.chevron_right),
+                  onTap: open,
+                ),
+                results: (context, query, close) => _resultTiles(context, query, (code) {
+                  close();
+                  _select(code);
+                }),
+              ),
+            ],
           ),
-          results: (context, query, close) => _resultTiles(context, query, (code) {
-            close();
-            _select(code);
-          }),
         ),
-        if (_pickError) _pickErrorLine(l10n, theme.colorScheme),
-        const SizedBox(height: AppSpacing.sm),
+        if (_pickError) _pickErrorLine(l10n),
         _minutesField(l10n),
-        const SizedBox(height: AppSpacing.sm),
-        _timeTile(l10n),
+        Gutter(
+          top: AppSpacing.md,
+          child: GroupCard(children: [_timeTile(l10n)]),
+        ),
         if (selected != null)
           Gutter(
-            top: AppSpacing.sm,
+            top: AppSpacing.md,
             child: Text(
               kcal == null ? l10n.workoutMet(fmt(selected.met)) : l10n.workoutEnergy(kcal),
               style: tabularNumberStyle(theme.textTheme.titleMedium),
             ),
           ),
-        const SizedBox(height: AppSpacing.sm),
-        DestructiveTile(label: l10n.removeFromDiary, onPressed: _delete),
+        DestructiveCard(label: l10n.removeFromDiary, onPressed: _delete),
       ],
     );
   }
@@ -316,13 +313,16 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   /// là chọn ([onPick]).
   List<Widget> _resultTiles(BuildContext context, String query, ValueChanged<String> onPick) {
     final l10n = AppLocalizations.of(context);
-    Widget tile(Activity a) => ListTile(
-      leading: Icon(activityIcon(a.code)),
-      title: Text(activityLabel(a.nameVi)),
-      subtitle: _kcalLine(l10n, a),
+    final tone = context.dsColors.series5;
+    Widget tile(Activity a) => Semantics(
       selected: a.code == _code,
-      trailing: a.code == _code ? const Icon(Symbols.check) : null,
-      onTap: () => onPick(a.code),
+      child: ListRow(
+        leading: IconBadge(Icon(activityIcon(a.code)), tone: tone),
+        title: activityLabel(a.nameVi),
+        subtitle: _kcalLine(l10n, a),
+        trailing: a.code == _code ? Icon(Symbols.check, color: context.dsColors.brand.text) : null,
+        onTap: () => onPick(a.code),
+      ),
     );
     if (query.isEmpty && _vm.recent.isNotEmpty) {
       return [
@@ -358,7 +358,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   );
 }
 
-/// Phần ghim dưới thanh tiêu đề: khi danh sách [list] cuộn bên dưới thì đổi nền cùng thanh tiêu đề (M3, "scrolled under").
+/// Phần ghim dưới thanh tiêu đề: khi danh sách [list] cuộn bên dưới thì đổi sang nền nổi cùng thanh tiêu đề.
 class _PinnedHeader extends StatelessWidget {
   const _PinnedHeader({required this.list, required this.children});
 
@@ -367,15 +367,15 @@ class _PinnedHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final ds = context.dsColors;
     return ListenableBuilder(
       listenable: list,
       builder: (context, child) {
         final under = list.hasClients && list.position.extentBefore > 0;
-        return Material(color: under ? cs.surfaceContainer : cs.surface, child: child);
+        return Material(color: under ? ds.raised : ds.canvas, child: child);
       },
       child: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: AppSpacing.lg),
+        padding: const EdgeInsets.only(top: AppSpacing.sm),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
       ),
     );

@@ -8,6 +8,7 @@ import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/log/view_models/water_log_view_model.dart';
 import 'package:wholewell/ui/log/view_models/workout_log_view_model.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
@@ -186,8 +187,8 @@ void main() {
     await pumpScreen(tester, WorkoutLogScreen(viewModel: _workout(FakeJournalDayRepository())));
     final field = find.widgetWithText(TextField, 'Thời lượng');
     final search = find.byType(SearchBar);
-    final firstCode = tester.widget<RadioListTile<String>>(find.byType(RadioListTile<String>).first).value;
-    final first = find.byWidgetPredicate((w) => w is RadioListTile<String> && w.value == firstCode);
+    final firstCode = tester.widget<RadioRow<String>>(find.byType(RadioRow<String>).first).value;
+    final first = find.byWidgetPredicate((w) => w is RadioRow<String> && w.value == firstCode);
     final before = (tester.getRect(field), tester.getRect(search));
     expect(first.hitTestable(), findsOneWidget);
 

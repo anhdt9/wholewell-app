@@ -258,13 +258,7 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
                         detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(notice), notice.timesOfDay),
                       ),
                     ),
-                  if (vm.isEdit)
-                    Gutter(
-                      top: AppSpacing.xl,
-                      child: GroupCard(
-                        children: [DestructiveTile(label: l10n.slotRemove, onPressed: _remove)],
-                      ),
-                    ),
+                  if (vm.isEdit) DestructiveCard(label: l10n.slotRemove, onPressed: _remove),
                 ],
               ),
             ),

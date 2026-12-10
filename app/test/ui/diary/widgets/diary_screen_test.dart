@@ -5,6 +5,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 
@@ -52,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kẽm 1'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Nước'));
+    await tester.tap(find.widgetWithText(PillChip, 'Nước'));
     await tester.pumpAndSettle();
     expect(find.text('Kẽm 1'), findsNothing);
     expect(find.text('250 ml'), findsOneWidget);

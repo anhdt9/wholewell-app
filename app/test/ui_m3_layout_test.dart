@@ -22,7 +22,7 @@ import 'package:wholewell/domain/models/editable_ingredient.dart';
 import 'package:wholewell/domain/models/pending_delete_outcome.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/ui/common/pending_drive_delete_card.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show AppSpacing;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, AppSpacing;
 import 'package:wholewell/ui/me/widgets/display_settings_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/body_profile_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/consent_view.dart';
@@ -334,9 +334,10 @@ void main() {
     final scrollable = find.ancestor(of: workout, matching: find.byType(Scrollable)).first;
     expect(tester.state<ScrollableState>(scrollable).position.maxScrollExtent, 0, reason: 'không phải cuộn');
     for (final label in ['Món ăn', 'Bổ sung', 'Nước', 'Buổi tập']) {
-      final card = find.ancestor(of: find.text(label), matching: find.byType(Card)).first;
+      final card = find.ancestor(of: find.text(label), matching: find.byType(AppCard)).first;
       expect(tester.getRect(card).bottom, lessThanOrEqualTo(592), reason: label);
-      expect(tester.getSize(card).height, greaterThanOrEqualTo(96), reason: '$label ≥ 96 dp');
+      // Ô biểu tượng 32 và đệm 12 trên dưới, tên cùng hàng (thiết kế dai-tu-giao-dien, K4).
+      expect(tester.getSize(card).height, 56, reason: label);
     }
   });
 

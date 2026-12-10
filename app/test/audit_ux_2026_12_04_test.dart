@@ -102,10 +102,10 @@ int _kcal(Activity a, double minutes) =>
     workoutKcal(testPack, _profile, WorkoutEntry(activityCode: a.code, minutes: minutes)).round();
 
 List<String> _radioCodes(WidgetTester tester) => [
-  for (final t in tester.widgetList<RadioListTile<String>>(find.byType(RadioListTile<String>))) t.value,
+  for (final t in tester.widgetList<RadioRow<String>>(find.byType(RadioRow<String>))) t.value,
 ];
 
-Finder _radio(Activity a) => find.byWidgetPredicate((w) => w is RadioListTile<String> && w.value == a.code);
+Finder _radio(Activity a) => find.byWidgetPredicate((w) => w is RadioRow<String> && w.value == a.code);
 
 Finder get _anyMet => find.textContaining('MET');
 
@@ -264,7 +264,7 @@ void main() {
         ..recentActivitiesLoading = true;
       await pumpScreen(tester, WorkoutLogScreen(viewModel: _workoutVm(repo)), settle: false);
       await tester.pump();
-      expect(find.byType(RadioListTile<String>), findsNothing);
+      expect(find.byType(RadioRow<String>), findsNothing);
       repo.finishRecentActivitiesLoading();
       await tester.pumpAndSettle();
       expect(find.text('Gần đây'), findsOneWidget);
@@ -302,7 +302,7 @@ void main() {
         settings: const SettingsData(profile: _profile, hideCalories: true),
       );
       await pumpScreen(tester, WorkoutLogScreen(viewModel: vm));
-      expect(tester.widget<RadioListTile<String>>(_radio(a)).subtitle, isNull);
+      expect(tester.widget<RadioRow<String>>(_radio(a)).subtitle, isNull);
       await tester.tap(_radio(a));
       await tester.pumpAndSettle();
       expect(find.text('${_name(a)}: ${_effort(fmt(a.met))}'), findsOneWidget);
@@ -348,7 +348,7 @@ void main() {
         settings: const SettingsData(profile: _profile, hideCalories: true),
       );
       await pumpScreen(tester, WorkoutLogScreen(viewModel: vm));
-      expect(find.byType(RadioListTile<String>), findsNothing);
+      expect(find.byType(RadioRow<String>), findsNothing);
       expect(find.widgetWithText(ListTile, _name(_acts.first)), findsOneWidget);
       expect(find.text('Hoạt động'), findsOneWidget);
       expect(find.widgetWithText(ListTile, '18:05'), findsOneWidget);

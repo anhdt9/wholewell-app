@@ -140,15 +140,9 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
         children: [
-          Gutter(
-            child: Wrap(
-              spacing: AppSpacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Semantics(header: true, child: Text(entry.name, style: t.headlineSmall)),
-                if (detail?.isEstimate ?? (entry.foodRef?.startsWith('recipe:') ?? false)) const EstimateChip(),
-              ],
-            ),
+          ObjectHeader(
+            entry.name,
+            tags: [if (detail?.isEstimate ?? (entry.foodRef?.startsWith('recipe:') ?? false)) const EstimateChip()],
           ),
           if (detail != null)
             PortionChoices(
@@ -184,30 +178,31 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
               top: AppSpacing.md,
               child: SafetyNote(message: l10n.editMissingFromLibrary),
             ),
-          Gutter(
-            top: AppSpacing.lg,
-            bottom: AppSpacing.sm,
-            child: Text(l10n.editMeal, style: t.titleSmall),
-          ),
+          SectionHeader(l10n.editMeal),
           Gutter(
             child: MealChips(selected: vm.meal, settings: vm.dayTimes, alwaysInclude: vm.meal, onSelected: vm.setMeal),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          ValueTile(
-            icon: Symbols.calendar_today,
-            label: l10n.editDate,
-            value: fmtShortDay(l10n, vm.at),
-            onTap: _pickDate,
+          Gutter(
+            top: AppSpacing.lg,
+            child: GroupCard(
+              children: [
+                ValueTile(
+                  icon: Symbols.calendar_today,
+                  label: l10n.editDate,
+                  value: fmtShortDay(l10n, vm.at),
+                  onTap: _pickDate,
+                ),
+                ValueTile(
+                  icon: Symbols.schedule,
+                  label: l10n.editTime,
+                  value: fmtTime24(vm.at),
+                  onTap: _pickTime,
+                  errorText: vm.timeNotYet ? l10n.entryTimeNotYet : null,
+                ),
+              ],
+            ),
           ),
-          ValueTile(
-            icon: Symbols.schedule,
-            label: l10n.editTime,
-            value: fmtTime24(vm.at),
-            onTap: _pickTime,
-            errorText: vm.timeNotYet ? l10n.entryTimeNotYet : null,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          DestructiveTile(label: l10n.editDeleteFromDiary, onPressed: _delete),
+          DestructiveCard(label: l10n.editDeleteFromDiary, onPressed: _delete),
         ],
       ),
     );

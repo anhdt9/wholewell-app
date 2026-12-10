@@ -141,7 +141,7 @@ ProductSummary _summary(Product p) => ProductSummary(
 void main() {
   group('mục 1: màn Ghi nước', () {
     bool isSelected(WidgetTester tester, String label) =>
-        tester.widget<FilterChip>(find.widgetWithText(FilterChip, label)).selected;
+        tester.widget<PillChip>(find.widgetWithText(PillChip, label)).selected;
 
     for (final scale in [1.0, 2.0]) {
       testWidgets(
@@ -155,11 +155,11 @@ void main() {
 
           expect(tester.getCenter(find.widgetWithText(TextButton, 'Lưu')).dy, lessThan(100), reason: 'Lưu trên thanh');
           expect(
-            tester.getTopLeft(find.widgetWithText(FilterChip, '50')).dx,
+            tester.getTopLeft(find.widgetWithText(PillChip, '50')).dx,
             closeTo(tester.getTopLeft(find.byType(TextField)).dx, 0.5),
           );
           // Bốn mức 50, 100, 150, 200 (đặc tả water-quick-add).
-          expect(find.byType(FilterChip), findsNWidgets(4));
+          expect(find.byType(PillChip), findsNWidgets(4));
           for (final l in ['50', '100', '150', '200']) {
             expect(tester.getSize(find.text(l)).height, lessThan(30 * scale), reason: 'nhãn "$l" một dòng');
           }

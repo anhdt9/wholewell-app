@@ -280,14 +280,18 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               controller: _list,
               rows: [
                 if (logged.isNotEmpty) ...[
-                  () => SectionHeader(l10n.addFoodSessionHeader(logged.length)),
-                  for (final f in logged) () => _buildLoggedTile(l10n, f),
+                  () => SectionHeader.aboveCard(l10n.addFoodSessionHeader(logged.length)),
+                  ..._card([for (final f in logged) () => _buildLoggedTile(l10n, f)]),
                 ],
-                if (vm.previousMeal case final source?) () => _buildRepeatMealTile(l10n, source),
+                if (vm.previousMeal case final source?) ...[
+                  () => const SizedBox(height: AppSpacing.md),
+                  ..._card([() => _buildRepeatMealTile(l10n, source)]),
+                ],
                 if (vm.recentsLoaded && vm.recents.isEmpty && vm.customs.isEmpty)
-                  () => Gutter(top: AppSpacing.sm, bottom: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
-                ..._recentAndSavedRows(l10n, showMenu: true),
-                () => _labelEntry(context, l10n),
+                  () => Gutter(top: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
+                ..._recentAndSavedRows(l10n, inCards: true),
+                () => const SizedBox(height: AppSpacing.md),
+                ..._card([() => _labelEntry(l10n)]),
               ],
             ),
           ),
@@ -307,7 +311,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         return _LazyList(
           rows: [
             if (vm.showSpinner) () => const _SearchSpinner(),
-            if (query.isEmpty) ..._recentAndSavedRows(l10n, showMenu: false),
+            if (query.isEmpty) ..._recentAndSavedRows(l10n, inCards: false),
             if (query.isNotEmpty) ...[
               for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: false),
               // Thư viện món hỏng: món tự tạo, Nhập theo nhãn vẫn dùng được; chỗ kết quả thư viện là dải báo lỗi (đặc tả
@@ -319,24 +323,33 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               if (!vm.libraryBroken && vm.customs.isEmpty && vm.libraryHits.isEmpty && !vm.loading)
                 () => Gutter(top: AppSpacing.lg, bottom: AppSpacing.lg, child: Text(l10n.addFoodNotFound(query))),
             ],
-            () => _labelEntry(context, l10n),
+            () => _labelEntry(l10n),
           ],
         );
       },
     );
   }
 
-  List<Widget Function()> _recentAndSavedRows(AppLocalizations l10n, {required bool showMenu}) {
+  /// Các dòng của một thẻ nhóm trong danh sách dựng dần.
+  static List<Widget Function()> _card(List<Widget Function()> rows) => [
+    for (final (i, row) in rows.indexed) () => GroupCardSlice(first: i == 0, last: i == rows.length - 1, child: row()),
+  ];
+
+  /// "Gần đây" và "Món bạn đã lưu": ở màn chính mỗi nhóm một thẻ, món đã lưu có nút ba chấm; trong màn tìm là dòng trải
+  /// ngang.
+  List<Widget Function()> _recentAndSavedRows(AppLocalizations l10n, {required bool inCards}) {
     final vm = _vm;
+    List<Widget Function()> group(String title, List<Widget Function()> rows) => [
+      if (rows.isNotEmpty) ...[
+        () => inCards ? SectionHeader.aboveCard(title) : SectionHeader(title),
+        ...inCards ? _card(rows) : rows,
+      ],
+    ];
     return [
-      if (vm.recents.isNotEmpty) ...[
-        () => SectionHeader(l10n.addFoodRecent),
-        for (final r in vm.recents) () => _buildRecentTile(l10n, r),
-      ],
-      if (vm.customs.isNotEmpty) ...[
-        () => SectionHeader(l10n.addFoodSavedFoods),
-        for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: showMenu),
-      ],
+      ...group(l10n.addFoodRecent, [for (final r in vm.recents) () => _buildRecentTile(l10n, r)]),
+      ...group(l10n.addFoodSavedFoods, [
+        for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: inCards),
+      ]),
     ];
   }
 
@@ -346,28 +359,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     margin: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
   );
 
-  Widget _labelEntry(BuildContext context, AppLocalizations l10n) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Divider(),
-        Gutter(
-          top: AppSpacing.sm,
-          child: Text(
-            l10n.addFoodNoMatch,
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-        ),
-        ListTile(
-          leading: const Icon(Symbols.edit),
-          title: Text(l10n.addFoodByLabel),
-          trailing: const Icon(Symbols.chevron_right),
-          onTap: _openLabelScreen,
-        ),
-      ],
-    );
-  }
+  Widget _labelEntry(AppLocalizations l10n) => ListRow(
+    leading: IconBadge(const Icon(Symbols.edit), tone: context.dsColors.brand),
+    title: l10n.addFoodByLabel,
+    subtitle: l10n.addFoodNoMatch,
+    trailing: const Icon(Symbols.chevron_right),
+    onTap: _openLabelScreen,
+  );
 
   /// Một món trong "Vừa ghi": cùng kiểu dòng "Đã ghi hôm nay"; chạm mở Sửa món, vuốt sang trái xóa ngay.
   Widget _buildLoggedTile(AppLocalizations l10n, FoodEntry f) => SwipeToDelete(
@@ -376,6 +374,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     child: EntryTile(
       hideCalories: _vm.hideCalories,
       leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified) ? Symbols.local_drink : Symbols.restaurant,
+      tone: context.dsColors.brand,
       title: f.name,
       subtitle: l10n.foodEntrySubtitle(f, withMeal: true),
       timeText: fmtTime24(f.at),
@@ -389,24 +388,24 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final kcal = r.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0));
     final isRecipe = r.foodRef?.startsWith('recipe:') ?? false;
     final isCustom = r.foodRef?.startsWith('custom:') ?? r.labelBasisQty != null;
-    return ListTile(
-      // Chạm là ghi ngay, không mở màn nào: ⊕ đầu dòng (ui-dong-bo, "Nhận ra chỗ bấm được").
-      leading: const Icon(Symbols.add_circle),
-      title: Wrap(
-        spacing: AppSpacing.sm,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(l10n.addFoodRecentTitle(r.name, portionLabel(fmt(r.portionQty), r.portionUnit))),
-          if (isRecipe) const EstimateChip(),
-          if (isCustom) EstimateChip(label: l10n.addFoodSelfEntered),
-        ],
-      ),
+    return ListRow(
+      // Chạm là ghi ngay, không mở màn nào: ⊕ đầu dòng, không mũi tên (ui-dong-bo, "Nhận ra chỗ bấm được").
+      leading: _logNowBadge(context),
+      title: l10n.addFoodRecentTitle(r.name, portionLabel(fmt(r.portionQty), r.portionUnit)),
+      tags: [
+        if (isRecipe) const EstimateChip(),
+        if (isCustom) EstimateChip(label: l10n.addFoodSelfEntered),
+      ],
       trailing: _loggingRecentId == r.id
           ? const ButtonSpinner()
           : (kcal > 0 ? CalorieText(kcal, hide: _vm.hideCalories) : null),
+      enabled: !_busy || _loggingRecentId == r.id,
       onTap: _busy ? null : () => _tapRecent(r),
     );
   }
+
+  static Widget _logNowBadge(BuildContext context) =>
+      IconBadge(const Icon(Symbols.add_circle), tone: context.dsColors.brand);
 
   /// Dòng "Ghi lại bữa {bữa} hôm qua" (hoặc "{d/m}"): ⊕ vì chạm là ghi ngay cả bữa; dòng phụ là tên các món, tối đa hai
   /// dòng (thiết kế food-repeat-meal).
@@ -428,51 +427,39 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       enabled: onTap != null,
       onTap: onTap,
       excludeSemantics: true,
-      child: ListTile(
-        leading: const Icon(Symbols.add_circle),
-        title: Text(title),
-        subtitle: Text(names, maxLines: 2, overflow: TextOverflow.ellipsis),
+      child: ListRow(
+        leading: _logNowBadge(context),
+        title: title,
+        subtitle: names,
         trailing: _repeatingMeal ? const ButtonSpinner() : (kcal > 0 ? CalorieText(kcal, hide: vm.hideCalories) : null),
         onTap: onTap,
       ),
     );
   }
 
-  Widget _buildCustomTile(AppLocalizations l10n, CustomFood c, {required bool showMenu}) {
-    return ListTile(
-      title: Wrap(
-        spacing: AppSpacing.sm,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(l10n.addFoodCustomTitle(c.name, fmt(c.labelBasisQty), c.labelBasisUnit)),
-          EstimateChip(label: l10n.addFoodSelfEntered),
-        ],
-      ),
-      trailing: showMenu
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                MenuAnchor(
-                  menuChildren: [
-                    MenuItemButton(
-                      leadingIcon: const Icon(Symbols.bookmark_remove),
-                      onPressed: () => _confirmArchiveCustom(c),
-                      child: Text(l10n.addFoodUnsave),
-                    ),
-                  ],
-                  builder: (context, menu, _) => IconButton(
-                    tooltip: l10n.addFoodOptions,
-                    icon: const Icon(Symbols.more_vert),
-                    onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-                  ),
-                ),
-                const Icon(Symbols.chevron_right),
-              ],
-            )
-          : const Icon(Symbols.chevron_right),
-      onTap: () => _openCustomPortion(c),
-    );
-  }
+  Widget _buildCustomTile(AppLocalizations l10n, CustomFood c, {required bool showMenu}) => ListRow(
+    leading: IconBadge(const Icon(Symbols.bookmark), tone: context.dsColors.brand),
+    title: l10n.addFoodCustomTitle(c.name, fmt(c.labelBasisQty), c.labelBasisUnit),
+    tags: [EstimateChip(label: l10n.addFoodSelfEntered)],
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showMenu)
+          RowMenuButton(
+            tooltip: l10n.addFoodOptions,
+            items: [
+              RowMenuItem(
+                icon: Symbols.bookmark_remove,
+                label: l10n.addFoodUnsave,
+                onPressed: () => _confirmArchiveCustom(c),
+              ),
+            ],
+          ),
+        const Icon(Symbols.chevron_right),
+      ],
+    ),
+    onTap: () => _openCustomPortion(c),
+  );
 
   Widget _buildSummaryTile(AppLocalizations l10n, FoodSummary s) {
     final label = s.defaultPortionLabel;
@@ -483,15 +470,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         ? s.energyKcalPer100g * (s.defaultPortionGrams! / 100.0)
         : s.energyKcalPer100g;
 
-    return ListTile(
-      title: Wrap(
-        spacing: AppSpacing.sm,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [Text(s.nameVi), if (s.isEstimate) const EstimateChip()],
-      ),
-      subtitle: Text(
-        s.nameEn != null && s.nameEn != s.nameVi ? l10n.addFoodLibrarySubtitle(s.nameEn!, portionText) : portionText,
-      ),
+    return ListRow(
+      title: s.nameVi,
+      tags: [if (s.isEstimate) const EstimateChip()],
+      subtitle: s.nameEn != null && s.nameEn != s.nameVi
+          ? l10n.addFoodLibrarySubtitle(s.nameEn!, portionText)
+          : portionText,
+      subtitleMaxLines: null,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -1103,6 +1103,108 @@ void main() {
       expect(value, isNull);
     });
 
+    testWidgets('thẻ nhóm dựng dần: các dòng liền nhau thành một thẻ như GroupCard, chỉ dựng dòng đang hiện', (
+      tester,
+    ) async {
+      _phone(tester);
+      final built = <int>{};
+      final rows = [
+        for (var i = 0; i < 60; i++)
+          Builder(
+            key: ValueKey(i),
+            builder: (context) {
+              built.add(i);
+              return ListRow(leading: const IconBadge(Icon(Icons.run_circle)), title: 'Dòng $i', onTap: () {});
+            },
+          ),
+      ];
+      Widget list(List<Widget> rows) => SizedBox(
+        height: 600,
+        child: ListView(padding: EdgeInsets.zero, children: GroupCardSlice.of(rows)),
+      );
+      await tester.pumpWidget(app(list(rows)));
+      expect(built.length, lessThan(60), reason: 'dòng ngoài màn chưa dựng');
+      Rect slice(int i) =>
+          tester.getRect(find.ancestor(of: find.text('Dòng $i'), matching: find.byType(GroupCardSlice)));
+      Material material(int i) =>
+          tester.widget<Material>(find.ancestor(of: find.text('Dòng $i'), matching: find.byType(Material)).first);
+      // Cùng số đo với thẻ nhóm thường: lề 16, dòng đệm 12 và cao 48, vạch chia 1 từ đầu chữ.
+      expect(tester.getRect(find.byType(IconBadge).first).left, AppSpacing.lg + AppSpacing.md);
+      expect(slice(0).height, 48);
+      expect(slice(1).top, slice(0).bottom, reason: 'các dòng liền nhau');
+      expect(slice(1).height, 49);
+      expect(tester.widget<Divider>(find.byType(Divider).first).indent, GroupCard.iconRowTextInset);
+      const round = Radius.circular(AppRadius.card);
+      expect(material(0).borderRadius, const BorderRadius.vertical(top: round), reason: 'chỉ bo góc trên ở dòng đầu');
+      expect(material(1).borderRadius, BorderRadius.zero);
+      await tester.scrollUntilVisible(
+        find.text('Dòng 59'),
+        500,
+        scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)),
+      );
+      expect(material(59).borderRadius, const BorderRadius.vertical(bottom: round));
+
+      // Một dòng: bo cả bốn góc, viền đủ.
+      await tester.pumpWidget(app(list([rows.first])));
+      expect(material(0).borderRadius, const BorderRadius.all(round));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('tên đối tượng đầu thân và nhãn sau tên dòng; nhãn hết chỗ thì xuống dưới tên', (tester) async {
+      Widget body(double width) => SizedBox(
+        width: width,
+        child: const Column(
+          children: [
+            ObjectHeader('Phở bò', tags: [StatusTag('ước tính')], subtitle: 'Beef noodle soup'),
+            ListRow(title: 'Sữa chua', tags: [StatusTag('tự nhập')]),
+          ],
+        ),
+      );
+      _phone(tester);
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(app(Align(alignment: Alignment.topLeft, child: body(360))));
+      Rect r(String text) => tester.getRect(find.text(text));
+      expect(r('Phở bò').left, AppSpacing.lg);
+      expect(r('Beef noodle soup').left, AppSpacing.lg);
+      expect(tester.getSemantics(find.text('Phở bò')), isSemantics(isHeader: true));
+      for (final (name, tag) in [('Phở bò', 'ước tính'), ('Sữa chua', 'tự nhập')]) {
+        expect(r(tag).left, greaterThan(r(name).right), reason: '$tag sau $name');
+        expect(r(tag).center.dy, moreOrLessEquals(r(name).center.dy, epsilon: 1), reason: name);
+      }
+      await tester.pumpWidget(app(Align(alignment: Alignment.topLeft, child: body(180))));
+      expect(r('tự nhập').top, greaterThanOrEqualTo(r('Sữa chua').bottom - 1));
+      expect(tester.takeException(), isNull);
+      handle.dispose();
+    });
+
+    testWidgets('đầu thẻ có nút biểu tượng: biểu tượng thẳng mép nội dung thẻ; thẻ lọc đọc nhãn riêng', (tester) async {
+      _phone(tester);
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          Column(
+            children: [
+              AppCard(
+                title: 'Vitamin A',
+                trailingOverhang: AppSize.iconButtonInset,
+                trailing: IconButton(tooltip: 'Xóa dòng', icon: const Icon(Symbols.close), onPressed: () {}),
+                child: const SizedBox(key: ValueKey('body'), width: double.infinity, height: 20),
+              ),
+              PillChip(label: '50', semanticLabel: '50 ml', selected: false, onSelected: (_) {}),
+            ],
+          ),
+        ),
+      );
+      final card = tester.getRect(find.byType(AppCard));
+      final body = tester.getRect(find.byKey(const ValueKey('body')));
+      expect(tester.getRect(find.byIcon(Symbols.close)).right, body.right);
+      expect((body.left - card.left, card.right - body.right, card.bottom - body.bottom), (12.0, 12.0, 12.0));
+      expect(tester.getRect(find.text('Vitamin A')).left, body.left);
+      expect(find.bySemanticsLabel('50 ml'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(_tapTarget));
+      handle.dispose();
+    });
+
     testWidgets('dòng nút chọn: đủ chỗ thì cạnh tên, cao 52; chật thì xuống dưới hết bề ngang, dòng phụ ghi giá trị', (
       tester,
     ) async {

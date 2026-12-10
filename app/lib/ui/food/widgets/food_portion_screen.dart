@@ -92,8 +92,6 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final lib = vm.libraryFood;
     final cus = vm.customFood;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
@@ -119,22 +117,14 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
     );
 
     final form = <Widget>[
-      Gutter(
-        child: Wrap(
-          spacing: AppSpacing.sm,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Semantics(header: true, child: Text(lib?.nameVi ?? cus!.name, style: t.headlineSmall)),
-            if (lib != null && lib.isEstimate) const EstimateChip(),
-            if (vm.isCustom) EstimateChip(label: l10n.addFoodSelfEntered),
-          ],
-        ),
+      ObjectHeader(
+        lib?.nameVi ?? cus!.name,
+        tags: [
+          if (lib != null && lib.isEstimate) const EstimateChip(),
+          if (vm.isCustom) EstimateChip(label: l10n.addFoodSelfEntered),
+        ],
+        subtitle: (lib?.nameEn ?? '').isEmpty ? null : lib!.nameEn,
       ),
-      if (lib?.nameEn != null && lib!.nameEn!.isNotEmpty)
-        Gutter(
-          top: AppSpacing.xs,
-          child: Text(lib.nameEn!, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-        ),
       if (lib != null)
         PortionChoices(
           options: [
@@ -203,52 +193,48 @@ class _NutritionPreviewCard extends StatelessWidget {
     final totalSugar = p.totalSugar;
     String grams(double? v) => v == null ? l10n.valueUnknown : l10n.previewGrams(fmt(v));
 
-    return Card.filled(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: AnimatedSwitcher(
-          duration: Durations.short4,
-          layoutBuilder: (current, previous) =>
-              Stack(alignment: AlignmentDirectional.topStart, children: [...previous, ?current]),
-          child: Column(
-            key: ValueKey('${summaryKey}_$hideCalories'),
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!hideCalories) ...[
-                if (p.kcal == null)
-                  Text(l10n.previewEnergyUnknown, style: t.titleMedium)
-                else
-                  CalorieText(
-                    p.kcal,
-                    hide: hideCalories,
-                    prefix: l10n.kcalApproxPrefix,
-                    suffix: l10n.kcalSuffix,
-                    style: tabularNumberStyle(t.titleMedium),
-                  ),
-                const SizedBox(height: AppSpacing.xs),
-              ],
-              Text(
-                l10n.previewMacros(grams(p.protein), grams(p.fat), grams(p.carb)),
-                style: tabularNumberStyle(t.bodyMedium),
-              ),
-              if (p.fiber > 0) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(l10n.previewFiber(fmt(p.fiber)), style: tabularNumberStyle(t.bodyMedium)),
-              ],
-              if (p.sugarKnown) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(l10n.previewAddedSugar(fmt(p.addedSugar)), style: tabularNumberStyle(t.bodyMedium)),
-              ],
-              if (totalSugar != null && (!p.sugarKnown || (totalSugar - p.addedSugar).abs() > 0.05)) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.previewTotalSugar(fmt(totalSugar)),
-                  style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+    return AppCard(
+      child: AnimatedSwitcher(
+        duration: Durations.short4,
+        layoutBuilder: (current, previous) =>
+            Stack(alignment: AlignmentDirectional.topStart, children: [...previous, ?current]),
+        child: Column(
+          key: ValueKey('${summaryKey}_$hideCalories'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!hideCalories) ...[
+              if (p.kcal == null)
+                Text(l10n.previewEnergyUnknown, style: t.titleMedium)
+              else
+                CalorieText(
+                  p.kcal,
+                  hide: hideCalories,
+                  prefix: l10n.kcalApproxPrefix,
+                  suffix: l10n.kcalSuffix,
+                  style: tabularNumberStyle(t.titleMedium),
                 ),
-              ],
+              const SizedBox(height: AppSpacing.xs),
             ],
-          ),
+            Text(
+              l10n.previewMacros(grams(p.protein), grams(p.fat), grams(p.carb)),
+              style: tabularNumberStyle(t.bodyMedium),
+            ),
+            if (p.fiber > 0) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(l10n.previewFiber(fmt(p.fiber)), style: tabularNumberStyle(t.bodyMedium)),
+            ],
+            if (p.sugarKnown) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(l10n.previewAddedSugar(fmt(p.addedSugar)), style: tabularNumberStyle(t.bodyMedium)),
+            ],
+            if (totalSugar != null && (!p.sugarKnown || (totalSugar - p.addedSugar).abs() > 0.05)) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.previewTotalSugar(fmt(totalSugar)),
+                style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              ),
+            ],
+          ],
         ),
       ),
     );

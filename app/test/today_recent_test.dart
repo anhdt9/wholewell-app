@@ -7,6 +7,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/diary/widgets/diary_day_screen.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
@@ -122,7 +123,7 @@ void main() {
     expect(find.byType(DiaryDayScreen), findsOneWidget);
     expect(find.text('Nhật ký, ${_today.day}/${_today.month}'), findsOneWidget);
     expect(find.text('Món 1'), findsOneWidget, reason: 'Nhật ký ngày có đủ');
-    expect(find.widgetWithText(FilterChip, 'Món ăn'), findsOneWidget);
+    expect(find.widgetWithText(PillChip, 'Món ăn'), findsOneWidget);
 
     await pageBack(tester);
     await tester.pumpAndSettle();

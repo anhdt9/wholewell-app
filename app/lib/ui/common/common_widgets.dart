@@ -309,6 +309,9 @@ class TipCard extends StatelessWidget {
 /// Dòng mục đã ghi (chạm mở sửa, tôn trọng Ẩn số calo và cỡ chữ 200%).
 class EntryTile extends StatelessWidget {
   final IconData leadingIcon;
+
+  /// Màu ô biểu tượng theo trụ cột (món, bổ sung, nước, buổi tập).
+  final DsTone tone;
   final String title;
 
   /// null: không có dòng phụ (vd. nước dưới tiêu đề "Nước").
@@ -324,6 +327,7 @@ class EntryTile extends StatelessWidget {
   const EntryTile({
     super.key,
     required this.leadingIcon,
+    required this.tone,
     required this.title,
     this.subtitle,
     required this.timeText,
@@ -339,24 +343,20 @@ class EntryTile extends StatelessWidget {
     final hasKcal = kcal != null && kcal! > 0;
     final meta = [Text(timeText, style: tabularNumberStyle(null)), if (hasKcal) CalorieText(kcal, hide: hideCalories)];
     final note = subtitle;
-    return ListTile(
-      leading: Icon(leadingIcon),
-      title: Wrap(
-        spacing: AppSpacing.sm,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [Text(title), if (isEstimate) const EstimateChip()],
-      ),
-      subtitle: large
-          ? Column(
+    return ListRow(
+      leading: IconBadge(Icon(leadingIcon), tone: tone),
+      title: title,
+      tags: [if (isEstimate) const EstimateChip()],
+      subtitle: large ? null : note,
+      subtitleWidget: !large
+          ? null
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (note != null) ...[Text(note), const SizedBox(height: AppSpacing.xs)],
                 Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.xs, children: meta),
               ],
-            )
-          : note == null
-          ? null
-          : Text(note),
+            ),
       trailing: large
           ? null
           : Column(
@@ -428,6 +428,22 @@ class ValueTile extends StatelessWidget {
   }
 }
 
+/// [DestructiveTile] trong thẻ riêng ở cuối biểu mẫu, cách khối trên 24 (xóa khỏi nhật ký, bỏ cả giờ, xóa hộp…).
+class DestructiveCard extends StatelessWidget {
+  const DestructiveCard({super.key, required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Gutter(
+    top: AppSpacing.xl,
+    child: GroupCard(
+      children: [DestructiveTile(label: label, onPressed: onPressed)],
+    ),
+  );
+}
+
 /// Lề ngang của nội dung trong màn trải hết bề ngang (ô nhập, đoạn chữ, nhóm thẻ).
 class Gutter extends StatelessWidget {
   const Gutter({super.key, this.top = 0, this.bottom = 0, required this.child});
@@ -473,8 +489,8 @@ class YesNoField extends StatelessWidget {
   }
 }
 
-/// Dòng báo lỗi cho chỗ không phải ô nhập (nút chọn tệp, ô chọn, danh sách): như chữ lỗi dưới ô của M3, được trình
-/// đọc màn hình đọc ngay khi hiện.
+/// Dòng báo lỗi cho chỗ không phải ô nhập (nút chọn tệp, ô chọn, danh sách): biểu tượng và chữ 12/16 màu nguy hiểm, được
+/// trình đọc màn hình đọc ngay khi hiện.
 class FieldErrorText extends StatelessWidget {
   const FieldErrorText(this.message, {super.key});
 
@@ -482,10 +498,25 @@ class FieldErrorText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final color = context.dsColors.danger.text;
     return Semantics(
       liveRegion: true,
-      child: Text(message, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Biểu tượng 14 giữa dòng chữ 16.
+          ExcludeSemantics(
+            child: SizedBox.square(
+              dimension: AppSpacing.lg,
+              child: Icon(Symbols.error, size: 14, color: color),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(message, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color)),
+          ),
+        ],
+      ),
     );
   }
 }

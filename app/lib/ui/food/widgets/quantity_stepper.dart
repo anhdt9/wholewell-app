@@ -22,34 +22,40 @@ class PortionChoices extends StatelessWidget {
     if (options.length <= 1) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final longLabels = options.any((o) => o.label.length > _maxChipLabel);
+    // Nhãn dài: danh sách nút radio trong thẻ; ngắn: hàng thẻ lọc trên lề 16.
+    if (longLabels) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader.aboveCard(l10n.portionHeader),
+          Gutter(
+            child: RadioGroup<String>(
+              groupValue: selected,
+              onChanged: (id) {
+                if (id != null) onSelected(id);
+              },
+              child: GroupCard(
+                children: [for (final o in options) RadioRow<String>(value: o.id, title: o.label)],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SectionHeader(l10n.portionHeader),
         Gutter(
-          top: AppSpacing.lg,
-          bottom: AppSpacing.sm,
-          child: Text(l10n.portionHeader, style: Theme.of(context).textTheme.titleSmall),
-        ),
-        if (longLabels)
-          RadioGroup<String>(
-            groupValue: selected,
-            onChanged: (id) {
-              if (id != null) onSelected(id);
-            },
-            child: Column(
-              children: [for (final o in options) RadioListTile<String>(value: o.id, title: Text(o.label))],
-            ),
-          )
-        else
-          Gutter(
-            child: Wrap(
-              spacing: AppSpacing.sm,
-              children: [
-                for (final o in options)
-                  FilterChip(label: Text(o.label), selected: o.id == selected, onSelected: (_) => onSelected(o.id)),
-              ],
-            ),
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final o in options)
+                PillChip(label: o.label, selected: o.id == selected, onSelected: (_) => onSelected(o.id)),
+            ],
           ),
+        ),
       ],
     );
   }
@@ -79,10 +85,16 @@ class QuantityStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // Nút canh giữa ô nhập (cao 56), không theo dòng chữ giúp bên dưới.
+    final ds = context.dsColors;
+    // Nút 36 canh giữa ô nhập cao 44, không theo dòng chữ giúp bên dưới; nền rãnh.
     Widget button(IconData icon, String tooltip, int direction) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xs),
-      child: IconButton.filledTonal(tooltip: tooltip, icon: Icon(icon), onPressed: () => onStep(direction)),
+      padding: const EdgeInsets.only(top: (AppSize.field - AppSize.iconButton) / 2),
+      child: IconButton(
+        style: IconButton.styleFrom(backgroundColor: ds.track, foregroundColor: ds.textPrimary),
+        tooltip: tooltip,
+        icon: Icon(icon),
+        onPressed: () => onStep(direction),
+      ),
     );
     return Gutter(
       top: AppSpacing.lg,

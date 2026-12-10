@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/config/bootstrap.dart';
@@ -126,7 +127,7 @@ void main() {
       await pumpApp(tester, state, testWorkoutLogScreen(state));
 
       // Chọn hoạt động đầu tiên.
-      await tester.tap(find.byType(RadioListTile<String>).first);
+      await tester.tap(find.byType(RadioRow<String>).first);
       await tester.pumpAndSettle();
 
       final minutesField = find.widgetWithText(TextField, 'Thời lượng');

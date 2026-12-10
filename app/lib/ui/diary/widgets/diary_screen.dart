@@ -64,7 +64,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final waters = vm.waters;
     final ws = vm.workouts;
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final ds = context.dsColors;
     final byTime = vm.sortByTime;
 
     // Từng dòng, dùng chung cho "Theo bữa", "Theo giờ" và mục "Đã ghi hôm nay" của Hôm nay: chạm sửa, vuốt xóa.
@@ -106,8 +106,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 ])
                   Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.sm),
-                    child: FilterChip(
-                      label: Text(label),
+                    child: PillChip(
+                      label: label,
                       selected: _filter == filter,
                       onSelected: (_) => setState(() => _filter = filter),
                     ),
@@ -116,14 +116,19 @@ class _DiaryScreenState extends State<DiaryScreen> {
             ),
           ),
         ),
+        const SizedBox(width: AppSpacing.sm),
         // Nút bật/tắt hai trạng thái, chạm là đổi; không menu (chủ dự án góp ý 01/12/2026).
-        IconButton.filledTonal(
+        IconButton(
           tooltip: byTime ? l10n.diarySortTimeOn : l10n.diarySortTimeOff,
           isSelected: byTime,
+          style: IconButton.styleFrom(
+            backgroundColor: byTime ? ds.selected : ds.track,
+            foregroundColor: byTime ? ds.brand.text : ds.textSecondary,
+          ),
           icon: const Icon(Symbols.swap_vert),
           onPressed: () => unawaited(vm.setSortByTime(!byTime)),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.lg),
       ],
     );
 
@@ -142,46 +147,43 @@ class _DiaryScreenState extends State<DiaryScreen> {
       );
     }
 
-    Widget emptyLine(String text) => Gutter(
-      bottom: AppSpacing.sm,
-      child: Text(text, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+    // Nhóm chưa có gì: một câu dưới tiêu đề, thẳng chữ tiêu đề.
+    Widget emptyLine(String text) => Padding(
+      padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg + AppSpacing.md, end: AppSpacing.lg),
+      child: Text(text, style: t.bodyMedium?.copyWith(color: ds.textSecondary)),
     );
+
+    /// Một nhóm: tiêu đề rồi các lần ghi trong một thẻ, hoặc câu [empty] khi chưa có.
+    List<Widget> section(String title, List<Widget> rows, {String? empty}) => [
+      SectionHeader.aboveCard(title),
+      if (rows.isEmpty) emptyLine(empty!) else ...GroupCardSlice.of(rows),
+    ];
 
     final List<Widget> sections;
     if (byTime) {
       final items = vm.timeline(food: showFood, supplement: showSupplement, water: showWater, workout: showWorkout);
       sections = [
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         if (items.isEmpty) emptyLine(l10n.diaryTimelineEmpty),
-        for (final it in items) tile(it),
+        ...GroupCardSlice.of([for (final it in items) tile(it)]),
       ];
     } else {
       sections = [
         if (showFood) ...[
-          if (foods.isEmpty) ...[SectionHeader(l10n.diaryFood), emptyLine(l10n.diaryNoFood)],
+          if (foods.isEmpty) ...section(l10n.diaryFood, const [], empty: l10n.diaryNoFood),
           for (final meal in Meal.values)
-            if (foodsByMeal[meal]!.isNotEmpty) ...[
-              SectionHeader(_mealSectionTitle(l10n, meal)),
-              for (final f in foodsByMeal[meal]!) foodTile(f),
-            ],
+            if (foodsByMeal[meal]!.isNotEmpty)
+              ...section(_mealSectionTitle(l10n, meal), [for (final f in foodsByMeal[meal]!) foodTile(f)]),
         ],
-        if (showSupplement) ...[
-          SectionHeader(l10n.diarySupplement),
-          if (doses.isEmpty) emptyLine(l10n.diaryNone),
-          for (final d in doses) doseTile(d),
-        ],
-        if (showWater) ...[
-          SectionHeader(
+        if (showSupplement)
+          ...section(l10n.diarySupplement, [for (final d in doses) doseTile(d)], empty: l10n.diaryNone),
+        if (showWater)
+          ...section(
             waters.isEmpty ? l10n.diaryWater : l10n.diaryWaterHeader(fmtWaterMl(vm.waterTotalMl), waters.length),
+            [for (final w in waters) waterTile(w)],
+            empty: _filter == _DiaryFilter.water ? l10n.diaryNoWaterDay : l10n.diaryNoWater,
           ),
-          if (waters.isEmpty) emptyLine(_filter == _DiaryFilter.water ? l10n.diaryNoWaterDay : l10n.diaryNoWater),
-          for (final w in waters) waterTile(w),
-        ],
-        if (showWorkout) ...[
-          SectionHeader(l10n.diaryWorkout),
-          if (ws.isEmpty) emptyLine(l10n.diaryNone),
-          for (final w in ws) workoutTile(w),
-        ],
+        if (showWorkout) ...section(l10n.diaryWorkout, [for (final w in ws) workoutTile(w)], empty: l10n.diaryNone),
       ];
     }
 
@@ -190,7 +192,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
       children: [
         filterRow,
         Gutter(
-          child: Text(l10n.diaryHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+          top: AppSpacing.sm,
+          child: Text(l10n.diaryHint, style: t.bodySmall?.copyWith(color: ds.textSecondary)),
         ),
         ...sections,
       ],

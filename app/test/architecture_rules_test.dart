@@ -439,17 +439,8 @@ int _rawComponents(String code) => _rawComponentPatterns.fold(0, (n, r) => n + r
 
 /// Số chỗ tự dựng thành phần còn lại mỗi tệp (đếm ngày 10/12/2026). Chỉ được giảm.
 const _rawComponentAllowance = <String, int>{
-  'lib/ui/diary/widgets/diary_day_screen.dart': 1,
-  'lib/ui/diary/widgets/diary_screen.dart': 1,
-  'lib/ui/food/widgets/add_food_screen.dart': 7,
-  'lib/ui/food/widgets/food_portion_screen.dart': 1,
-  'lib/ui/food/widgets/label_food_screen.dart': 3,
-  'lib/ui/food/widgets/quantity_stepper.dart': 2,
   'lib/ui/home/widgets/home_screen.dart': 2,
-  'lib/ui/log/widgets/water_log_screen.dart': 1,
-  'lib/ui/log/widgets/workout_log_screen.dart': 3,
   'lib/ui/nutrient/widgets/nutrient_detail_screen.dart': 9,
-  'lib/ui/supplements/widgets/supplement_dose_screen.dart': 11,
   'lib/ui/today/widgets/energy_macro_card.dart': 2,
   'lib/ui/today/widgets/macro_table.dart': 2,
   'lib/ui/today/widgets/next_dose_card.dart': 4,

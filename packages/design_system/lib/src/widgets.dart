@@ -302,6 +302,36 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
+/// Tên đối tượng ở đầu thân trang con, biểu mẫu (thiết kế dai-tu-giao-dien, K2, K3): 20/26 đậm 700 trên lề 16, nhãn trạng
+/// thái ([tags]) ngay sau tên, dòng phụ 13/18 dưới tên. Khối sau cách 16.
+class ObjectHeader extends StatelessWidget {
+  const ObjectHeader(this.title, {super.key, this.tags = const [], this.subtitle});
+
+  final String title;
+  final List<Widget> tags;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final name = Semantics(header: true, child: Text(title, style: theme.textTheme.titleLarge));
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (tags.isEmpty)
+            name
+          else
+            Wrap(spacing: AppSpacing.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [name, ...tags]),
+          if (subtitle case final subtitle?)
+            Text(subtitle, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ],
+      ),
+    );
+  }
+}
+
 /// Trạng thái trống: biểu tượng, một câu, một nút.
 class EmptyState extends StatelessWidget {
   const EmptyState({

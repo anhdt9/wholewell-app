@@ -138,16 +138,21 @@ class _WaterFormState extends State<_WaterForm> {
         padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
         children: [
           if (!_vm.isEditing && !_vm.viewingToday) LoggingDayNote(_vm.viewedDay),
-          SectionHeader(l10n.waterQuickPick, padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 0)),
+          SectionHeader(
+            l10n.waterQuickPick,
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
+          ),
           Gutter(
             child: Wrap(
               spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
               children: [
                 // Bốn mức chỉ ghi số (đơn vị ở tiêu đề nhóm) để vừa một hàng cả trên máy hẹp 320 dp (chủ dự án yêu cầu
                 // 05/12/2026); trình đọc màn hình vẫn đọc "50 ml".
                 for (final preset in WaterLogViewModel.presets)
-                  FilterChip(
-                    label: Text('${preset.round()}', semanticsLabel: l10n.waterPresetMl(preset.round())),
+                  PillChip(
+                    label: '${preset.round()}',
+                    semanticLabel: l10n.waterPresetMl(preset.round()),
                     selected: _presetMl == preset,
                     onSelected: (_) => setState(() {
                       _presetMl = preset;
@@ -160,7 +165,6 @@ class _WaterFormState extends State<_WaterForm> {
           ),
           Gutter(
             top: AppSpacing.md,
-            bottom: AppSpacing.sm,
             child: TextField(
               controller: _customCtl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -171,14 +175,22 @@ class _WaterFormState extends State<_WaterForm> {
               }),
             ),
           ),
-          ValueTile(
-            icon: Symbols.schedule,
-            label: l10n.waterTime,
-            value: fmtTime24(_at),
-            onTap: _pickTime,
-            errorText: _vm.timeNotYet(_at) ? l10n.entryTimeNotYet : null,
+          Gutter(
+            top: AppSpacing.md,
+            child: GroupCard(
+              children: [
+                ValueTile(
+                  icon: Symbols.schedule,
+                  tone: context.dsColors.series4,
+                  label: l10n.waterTime,
+                  value: fmtTime24(_at),
+                  onTap: _pickTime,
+                  errorText: _vm.timeNotYet(_at) ? l10n.entryTimeNotYet : null,
+                ),
+              ],
+            ),
           ),
-          if (_vm.isEditing) DestructiveTile(label: l10n.removeFromDiary, onPressed: _delete),
+          if (_vm.isEditing) DestructiveCard(label: l10n.removeFromDiary, onPressed: _delete),
         ],
       ),
     );
