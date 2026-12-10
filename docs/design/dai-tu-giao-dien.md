@@ -1,180 +1,586 @@
 # Thiết kế UX: Đại tu giao diện, mật độ cao (bỏ khuôn Material 3)
 
 Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Đặc tả: không có đặc tả tính năng. Chỉ đổi hình thức: không đổi tính năng, số liệu, chữ hay luồng. Phần kỹ thuật và thứ tự làm nằm ở cuối tệp.
+Đặc tả: không có đặc tả tính năng. Chỉ đổi hình thức, không đổi tính năng, số liệu, chữ, luồng hay số lần chạm. Phần kỹ thuật và thứ tự làm nằm ở cuối tệp.
 
-Nguồn ý tưởng: tài liệu đại tu giao diện chủ dự án đưa ngày 10/12/2026, chỉnh theo các quyết định bên dưới. Không chép mã mẫu của tài liệu, vì mã đó dùng `package:flutter/material.dart` và bỏ vùng chạm.
+Nguồn ý tưởng: tài liệu đại tu giao diện chủ dự án đưa ngày 10/12/2026, chỉnh theo các quyết định bên dưới. Tài liệu đó chỉ tả ba màn (Hôm nay, Chi tiết sản phẩm, Tôi). Tệp này mở ra **mọi màn** và chốt số đo cho từng thành phần. Không chép mã mẫu của tài liệu, vì mã đó dùng `package:flutter/material.dart` và bỏ vùng chạm.
 
 ## Quyết định của chủ dự án (10/12/2026)
 
 1. **Không theo Material 3 nữa.** App cần hiện nhiều thông tin, nên dùng mật độ cao.
 2. **Vùng chạm 32–36 dp** theo tài liệu, không còn tối thiểu 48 dp. Mức này vẫn trên mức tối thiểu 24 dp của WCAG 2.2 AA (tiêu chí 2.5.8).
-3. **Bộ icon Phosphor, kiểu hai tông** (duotone). Giấy phép MIT, không cần ghi công.
-4. **Bảng màu của tài liệu.** Ở chế độ sáng, chỗ nào màu dùng cho chữ thì lấy tông đậm hơn để đạt tương phản 4,5:1.
-5. **Vi chất dưới mức khuyến nghị giữ màu trung tính.** Hổ phách chỉ dùng cho "sắp hết" kho; đỏ dùng cho vượt giới hạn an toàn và hết hạn.
+3. **Bộ icon Phosphor, kiểu hai tông** (duotone). Giấy phép MIT; Flutter tự gom thông báo giấy phép của gói vào bản build.
+4. **Bảng màu của tài liệu.** Ở chế độ sáng, chữ và biểu tượng dùng tông đậm hơn để đạt tương phản.
+5. **Vi chất dưới mức khuyến nghị giữ màu trung tính** (không tô hổ phách hay đỏ).
+6. **Một bộ thành phần dùng chung cho mọi màn.** Chủ dự án yêu cầu: "tái sử dụng widget nếu nhiều màn dùng; margin, padding, item, sub item, header… phải chuẩn".
+   - Màn chỉ ghép các thành phần ở mục "Thành phần dùng chung".
+   - Lề, đệm, cỡ chữ, màu, bo góc lấy từ token; màn không tự đặt số.
 
-Các quyết định này thay những quyết định cũ sau:
+**Các quyết định này thay:**
 - [README thiết kế](README.md): "Material 3 qua `package:material_ui`, màu gốc teal" và "vùng chạm tối thiểu 48 dp".
 - [ui-dong-bo](ui-dong-bo.md) (03/12/2026):
+  - toàn bộ mục "Chuẩn chung": chữ, màu, khoảng cách và hình dạng, bảng thành phần, biểu tượng (C11), vùng chạm 48 dp;
   - danh sách toàn chiều rộng, không bọc thẻ;
   - chữ chỉ đậm 400 và 500;
   - nút chọn có dấu ✓.
+- [floating-nav](floating-nav.md): thanh tab cao 64 dp, nay 60 dp.
 - Mốc M3 của [rà M3 06/12](audit-m3-2026-12-06.md) và [rà mật độ 09/12](audit-density-2026-12-09.md); việc bỏ bản đại tu ngày 09/12/2026.
+
+**Giữ nguyên:**
+- Của ui-dong-bo:
+  - khung K1–K8 (hành vi);
+  - các thay đổi C1–C10 và C12, mục "Nhận ra chỗ bấm được";
+  - bảng hộp thoại, bảng trạng thái, nội dung chữ.
+- Bố cục của các thiết kế sau đó (floating-nav, today-compact, nutrient-groups, next-dose-card, timetables, PR #205, PR #206). Chỉ đổi hình thức.
+
+## Phạm vi
+
+- **Mọi màn, bảng đáy, hộp thoại, thông báo nhỏ** của app. Từng màn ghi ở bảng "Áp vào từng màn".
+- Đổi: token (màu, chữ, khoảng cách, cỡ, bo góc), thành phần, biểu tượng; bọc nhóm dòng vào thẻ.
+- Không đổi: luồng, chữ, số liệu, số lần chạm, thứ tự nội dung trên màn.
 
 ## Nguyên tắc
 
-1. **Phân lớp bằng sắc nền thay cho đổ bóng.** Nền màn tối hơn (chế độ tối) hoặc xám hơn (chế độ sáng) nền thẻ; thẻ có viền 1 px mờ; không đổ bóng dày.
-2. **Mật độ cao trên lưới 4/8 dp.** Bỏ phần đệm ẩn quanh chip, nút chọn; dòng danh sách gọn.
-3. **Mỗi trụ cột một màu**, dùng cho icon, thanh tiến độ, biểu đồ: thực phẩm và vi chất (mint, màu thương hiệu), bổ sung (xanh dương), nước (xanh da trời), năng lượng (cam), tập luyện (hồng).
-4. **Bo góc đồng tâm:** góc ngoài bằng góc trong cộng đệm (vd. thẻ bo 20, đệm 10 thì phần tử con bo 10).
+1. **Phân lớp bằng sắc nền thay cho đổ bóng.** Nền màn tối hơn (chế độ tối) hoặc xám hơn (chế độ sáng) nền thẻ; thẻ có viền 1 px mờ; không đổ bóng.
+2. **Mật độ cao trên lưới 4 dp.** Bỏ phần đệm ẩn quanh chip, nút chọn, nút; dòng danh sách gọn.
+3. **Mỗi trụ cột một màu**, dùng cho ô biểu tượng, thanh tiến độ, biểu đồ:
+   - thực phẩm và vi chất: mint (màu thương hiệu);
+   - bổ sung: xanh dương;
+   - nước: xanh da trời;
+   - năng lượng: cam;
+   - tập luyện: hồng.
+4. **Bo góc đồng tâm.** Góc ngoài bằng góc trong cộng đệm: thẻ bo 20, đệm 12, nên phần tử trong thẻ bo 8.
+5. **Một chỗ định nghĩa.**
+   - Mỗi kiểu (dòng, dòng phụ, dòng con, thẻ, tiêu đề nhóm, nút…) là một widget dùng chung.
+   - Mỗi số đo là một token.
+   - Hai màn có cùng kiểu thì giống nhau tới từng dp.
 
-## Màu
+## Token
 
-### Bề mặt
+### Màu bề mặt
 
 | Vai | Tối | Sáng | Dùng cho |
 |---|---|---|---|
 | Nền màn | #0B0E0D | #F4F6F5 | nền chính |
-| Nền thẻ | #151B19 | #FFFFFF | thẻ nhóm, thẻ vi chất |
-| Nền nổi | #1E2623 | #FFFFFF | thanh tab nổi, bảng đáy, nút chọn viên thuốc |
-| Phần đang chọn | #24312C | #E6F4EE | nền phần đang chọn của nút chọn, mục tab |
-| Viền mờ | trắng 7% | đen 6% | viền 1 px, vạch chia |
-| Chữ chính | #F2F5F3 | #111815 | tiêu đề, tên chất, số chính |
-| Chữ phụ | #8E9B95 | #64726C | nhãn phụ, mức ("/420 mg"), mô tả; cả chất dưới mức khuyến nghị |
+| Nền thẻ | #151B19 | #FFFFFF | thẻ nhóm, thẻ nội dung, ô nhập |
+| Nền nổi | #1E2623 | #FFFFFF | thanh tab nổi, bảng đáy, hộp thoại, menu |
+| Nền chọn | #1F4236 | #E0F1EA | mục tab đang chọn, ô đang chọn của nút chọn, thẻ lọc đang chọn, nút phụ |
+| Rãnh | trắng 8% | đen 6% | khung nút chọn, rãnh thanh tiến độ, nhãn trung tính, ô biểu tượng trung tính |
+| Viền mờ | trắng 7% | đen 6% | viền thẻ, vạch chia |
+| Viền ô nhập | #8E9B95 | #64726C | viền ô nhập, nút viền, công tắc tắt (đạt 3:1) |
+| Chữ chính | #F2F5F3 | #111815 | tên, tiêu đề, số |
+| Chữ phụ | #8E9B95 | #64726C | dòng phụ, mức ("/420 mg"), mô tả, chú thích; cả chất dưới mức khuyến nghị |
 | Tiêu đề nhóm | #8FA89E | #52665E | Lịch, Kho, Quản lý, Sao lưu… |
+| Nền thông báo nhỏ | #F2F5F3 | #1E2623 | thông báo nhỏ (chữ ngược màu nền) |
 
-### Trụ cột và trạng thái
+Bản nháp trước dùng #24312C (tối) và #E6F4EE (sáng) cho nền chọn. Màu tối đó gần như trùng nền nổi (1,1:1), nên thanh tab không thấy mục đang chọn; đã thay bằng #1F4236 (1,4:1 so với nền nổi).
 
-| Vai | Tối | Sáng (icon, thanh, nền) | Sáng (chữ) | Dùng cho |
+### Màu trụ cột và trạng thái
+
+| Vai | Tối | Sáng (thanh, biểu đồ, nền nhạt) | Sáng (chữ, biểu tượng) | Dùng cho |
 |---|---|---|---|---|
-| Thương hiệu, thực phẩm | #34D399 | #059669 | #047857 | nút chính, phần thực phẩm của thanh vi chất |
-| Bổ sung | #60A5FA | #2563EB | #2563EB | phần bổ sung của thanh vi chất |
-| Nước | #38BDF8 | #0284C7 | #0369A1 | thẻ, biểu đồ, icon nước |
-| Năng lượng | #FB923C | #EA580C | #C2410C | thẻ Năng lượng, đạm béo carb |
+| Thương hiệu, thực phẩm | #34D399 | #059669 | #047857 | nút chính, phần thực phẩm của thanh vi chất, cài đặt chung |
+| Bổ sung | #60A5FA | #2563EB | #2563EB | sản phẩm, lịch, lần uống, kho, nhắc giờ; phần bổ sung của thanh vi chất |
+| Nước | #38BDF8 | #0284C7 | #0369A1 | thẻ, biểu đồ, biểu tượng nước |
+| Năng lượng | #FB923C | #EA580C | #C2410C | thẻ Năng lượng, calo |
 | Tập luyện | #FB7185 | #E11D48 | #BE123C | buổi tập, tiêu hao |
-| Sắp hết | #FBBF24 | #D97706 | #B45309 | kho sắp hết |
-| Vượt giới hạn, hết hạn | #F87171 | #DC2626 | #B91C1C | vượt giới hạn an toàn, quá hạn dùng |
+| Chú ý (hổ phách) | #FBBF24 | #D97706 | #B45309 | kho sắp hết, đã hết; nhắc sao lưu |
+| Nguy hiểm (đỏ) | #F87171 | #DC2626 | #B91C1C | vượt giới hạn an toàn, hết hạn, lỗi, xóa |
 
-Tông chữ ở chế độ sáng đạt từ 4,6:1 trở lên trên cả nền thẻ (#FFFFFF) lẫn nền màn (#F4F6F5). Chế độ tối dùng một màu cho cả hình và chữ, đạt từ 6,3:1 trên nền thẻ.
+- **Nút chính:**
+  - chế độ sáng: nền #047857, chữ trắng (5,5:1);
+  - chế độ tối: nền #34D399, chữ #0B0E0D (10:1).
+- **Nền nhạt theo màu:**
+  - ô biểu tượng: 10% (sáng), 14% (tối);
+  - thẻ lưu ý và nhãn trạng thái: 8% (sáng), 16% (tối).
+- **Tương phản**, tính ngày 10/12/2026:
+  - chữ từ 4,5:1 trở lên; thấp nhất 4,6:1 (chữ phụ trên nền màn sáng, nhãn hổ phách, chữ thương hiệu trên nền chọn);
+  - viền ô nhập và biểu tượng trong ô từ 3:1 trở lên.
+- Chế độ tối dùng một màu cho cả hình và chữ.
 
-## Chữ
+### Chữ
 
-Phông Be Vietnam Pro (đã có). Mọi số đo dùng số thẳng hàng (đã có).
+Phông Be Vietnam Pro (đã có đủ bốn độ đậm 400, 500, 600, 700). Mọi số đo dùng chữ số đều bề rộng (đã có). Màn không đặt cỡ chữ, độ đậm hay màu chữ: chọn vai trong bảng, hoặc dùng thành phần đã gắn sẵn vai.
 
-| Vai | Cỡ | Đậm | Màu |
-|---|---|---|---|
-| Tiêu đề màn | 22 sp | 700 | chữ chính |
-| Tiêu đề nhóm | 13 sp | 600 | tiêu đề nhóm |
-| Tên dòng, tên chất | 15 sp | 500 | chữ chính |
-| Chữ phụ, mô tả | 13 sp | 400 | chữ phụ |
-| Số nổi bật | 28 sp | 700 | chữ chính |
+| Vai | Cỡ / dòng | Đậm | Màu | Vai trong theme |
+|---|---|---|---|---|
+| Số nổi bật | 28 / 34 | 700 | chữ chính | `displaySmall` |
+| Tiêu đề trang tab | 22 / 28 | 700 | chữ chính | `headlineSmall` |
+| Tên trong thân (món, sản phẩm, chất) | 20 / 26 | 700 | chữ chính | `titleLarge` |
+| Tiêu đề thanh trang con, bảng đáy, hộp thoại; mục văn bản dài | 17 / 24 | 600 | chữ chính | `titleMedium` |
+| Tiêu đề thẻ; số trong dòng | 15 / 22 | 600 | chữ chính | `titleSmall` |
+| Tên dòng | 15 / 22 | 500 | chữ chính | gắn trong thành phần dòng |
+| Đoạn văn, chữ trong ô nhập | 15 / 22 | 400 | chữ chính | `bodyLarge` |
+| Nút | 14 / 20 | 600 | theo nút | `labelLarge` |
+| Dòng phụ, mô tả, mức | 13 / 18 | 400 | chữ phụ | `bodyMedium` |
+| Tiêu đề nhóm | 13 / 18 | 600 | tiêu đề nhóm | `labelMedium` |
+| Chú thích, nguồn, chữ giúp, lỗi | 12 / 16 | 400 | chữ phụ (lỗi: đỏ) | `bodySmall` |
+| Nhãn trạng thái, nhãn tab, chữ trục biểu đồ | 11 / 14 | 600 | theo nhãn | `labelSmall` |
 
-## Khoảng cách và cỡ
+Dòng cao hơn chữ chừng 1,4 lần vì dấu tiếng Việt chồng nhau (Ẩ, ỗ) cần chỗ.
 
-| Thành phần | Giá trị |
+### Khoảng cách (lưới 4 dp)
+
+| Token | dp | Dùng cho |
+|---|---|---|
+| `xs` | 4 | chữ giúp dưới ô; tên chất đến thanh; biểu tượng đến chữ trong nút; đệm khung nút chọn |
+| `sm` | 8 | đệm dọc của dòng; tiêu đề nhóm đến thẻ; giữa hai thẻ lọc, hai nút cạnh nhau; giữa các thẻ sản phẩm; khối đầu trang đến thanh trên |
+| `md` | 12 | đệm trong thẻ; đệm ngang của dòng; ô biểu tượng đến chữ; giữa hai thẻ; giữa hai dòng vi chất; giữa hai ô nhập |
+| `lg` | 16 | lề màn; trên tiêu đề nhóm; đệm ngang bảng đáy và danh sách không bọc thẻ |
+| `xl` | 24 | đệm hộp thoại; trên mục văn bản dài; dải mờ trên nút ghim đáy |
+
+- Đáy danh sách chừa thanh tab và nút tròn (giữ cách tính hiện nay); màn có nút ghim đáy chừa cao nút + 24 + 12.
+- Khối đầu trang cách thanh trên 8; tiêu đề nhóm đầu trang cũng chỉ cách 8.
+- Ngoài lưới chỉ có hai chỗ, đều trong cụm chữ: tên đến dòng phụ 0 (khoảng dòng đã đủ); dòng vi chất đệm dọc 6 để hai dòng cách nhau 12.
+
+### Cỡ
+
+| Thành phần | Cỡ |
 |---|---|
-| Lề màn | 16 dp (giữ) |
-| Giữa các nhóm | 16 dp |
-| Tiêu đề nhóm đến thẻ | 8 dp |
-| Bo góc thẻ nhóm | 20 dp |
-| Đệm trong thẻ, trong dòng | dọc 10 dp, ngang 14 dp |
-| Giữa các dòng vi chất | 10–12 dp |
-| Tên chất đến thanh | 6 dp; thanh cao 8 dp, bo tròn hai đầu |
-| Chip, nút chọn | cao 32–36 dp |
-| Thanh tab nổi | cao 60 dp, cách đáy 12 dp, bo tròn hết |
-| Đáy danh sách | chừa thanh tab và nút tròn (giữ cách tính hiện nay) |
+| Vùng chạm | tối thiểu 32 dp; nút biểu tượng đứng riêng 36 |
+| Ô biểu tượng | 32, biểu tượng 18; bản lớn (trạng thái trống, lỗi) 48, biểu tượng 24 |
+| Biểu tượng trần | 20 trong thân; 22 ở thanh trên và thanh tab |
+| Mũi tên cuối dòng | 16, chữ phụ |
+| Nút | cao 40; nút nhỏ trong dòng, trong thẻ 32 |
+| Thẻ lọc | cao 32 |
+| Nút chọn | cao 36 (ô trong cao 28) |
+| Ô nhập, ô tìm | cao 44 |
+| Nhãn trạng thái | cao 20; mốc giờ cao 24 |
+| Thanh tiến độ | 8 ở dòng vi chất và Chi tiết chất; 6 ở thẻ kho, thanh tỷ lệ đạm béo carb; 4 ở thanh bước và tiến trình quét |
+| Thanh trên | 56 ở trang tab; 52 ở trang con, biểu mẫu |
+| Thanh tab nổi | cao 60, lề 16, cách vùng cử chỉ 12 |
+| Tay kéo bảng đáy | 32 × 4 |
+| Công tắc | 40 × 24, nút tròn 18 |
+| Ô chọn, nút radio | 18 |
 
-## Thành phần
+### Bo góc
 
-1. **Thẻ nhóm.**
-   - Nền thẻ, bo 20 dp, viền 1 px mờ; vạch chia 1 px giữa các dòng, lùi 60 dp.
-   - Dùng cho: tab Tôi, Chi tiết sản phẩm (Lịch, Kho, Quản lý), Nhắc giờ, Hiển thị, Sao lưu.
-2. **Ô biểu tượng.**
-   - Ô 36×36 dp, bo 10 dp, nền cùng màu icon ở độ mờ 12–15%; icon Phosphor hai tông 20 dp.
-   - Danh sách cài đặt và chi tiết không còn icon trần màu xám.
-3. **Nút chọn viên thuốc** (thay nút chọn đoạn hiện nay):
-   - khung nền thẻ, bo tròn hết, đệm 3–4 dp, cao 36 dp;
-   - phần đang chọn là khối nền "phần đang chọn", chữ đậm 600;
-   - không ✓, không viền ngoài;
-   - trình đọc màn hình vẫn đọc phần đang chọn là "đã chọn".
-4. **Thẻ lọc viên thuốc** (thay thẻ lọc hiện nay):
-   - cao 32 dp, bo tròn hết, không ✓;
-   - đang chọn: nền màu thương hiệu 18%, chữ màu thương hiệu (tông chữ);
-   - thường: nền thẻ, chữ phụ, viền mờ.
-5. **Dòng vi chất.**
-   - Thanh hai đoạn thực phẩm (mint) và bổ sung (xanh dương) trên rãnh trắng 8% (tối) hoặc đen 6% (sáng).
-   - Số bên phải: phần đã đạt ("140") đậm, sáng; phần mức ("/420 mg · 33%") mờ 55%.
-   - Chất vượt giới hạn vẫn đánh dấu màu nguy hiểm và chữ như hiện nay.
-6. **Bảng đáy:** giữ bảng hiện có (đã có tay kéo, cao theo nội dung), bo góc trên 28 dp.
-7. **Rung nhẹ:** giữ như hiện nay (đổi tab, ghi lần uống, ghi món); thêm khi đổi bộ lọc.
+| Bo | Dùng cho |
+|---|---|
+| 20 | thẻ nhóm, thẻ nội dung, thẻ lưu ý |
+| 8 | phần tử trong thẻ: ô biểu tượng, khung máy quét, ảnh |
+| 12 | ô nhập, thông báo nhỏ, menu; ô biểu tượng lớn |
+| 28 | bảng đáy (góc trên), hộp thoại |
+| tròn hết | nút, thẻ lọc, nút chọn, nhãn trạng thái, ô tìm, thanh tab, thanh tiến độ |
 
-## Màn hình
+## Thành phần dùng chung
 
-### Hôm nay
+Mỗi thành phần là **một** widget:
+- phần không mang màu, chữ của app ở `packages/design_system`;
+- phần mang màu, chữ của app ở `app/lib/ui/core/`.
 
-- Nút chọn "Hôm nay · 7 ngày" cùng hàng tiêu đề "Vi chất" đã làm ở PR #205; đổi sang kiểu viên thuốc.
-- Thẻ lọc kiểu viên thuốc, một hàng cuộn ngang (đã cuộn ngang).
-- Dòng vi chất cách nhau 10–12 dp, số nhấn phần đã đạt.
-- Thẻ Nước, Năng lượng, Lần uống tới: nền thẻ, viền mờ, bo 20 dp; icon trong ô biểu tượng theo màu trụ cột.
+Màn trong `app/lib/ui/<tính năng>/` chỉ ghép các widget này. Cột "Thay cho" là thứ đang dùng rải rác sẽ đổi sang widget đó; tên widget chốt lúc làm.
+
+### Nhóm, dòng, dòng phụ, dòng con
+
+```
+   Hồ sơ và lịch sinh hoạt              ← tiêu đề nhóm: lùi 12, cách thẻ 8
+ ╭──────────────────────────────────╮   ← thẻ nhóm: lề 16, bo 20, viền mờ
+ │ [▣] Hồ sơ                      › │   ← dòng hai hàng: cao 56
+ │     Nam · 35 tuổi · 170 cm       │   ← dòng phụ: 13 sp, chữ phụ
+ │     ──────────────────────────── │   ← vạch chia: từ đầu chữ tới mép thẻ
+ │ [▣] Giờ trong ngày             › │   ← dòng một hàng: cao 48
+ │     ──────────────────────────── │
+ │ [▣] Thành phần (2)             ⌄ │   ← dòng gập mở
+ │     Magie               250 mg   │   ← dòng con: thẳng đầu chữ, cao 34
+ │     Kẽm                  15 mg   │
+ ╰──────────────────────────────────╯
+                                        ↕ 16 tới tiêu đề nhóm sau
+
+ │◄12►[▣ 32]◄12►Tên dòng ……◄8►›◄12►│    số đo ngang trong một dòng
+```
+
+| Widget | Thay cho | Quy cách |
+|---|---|---|
+| Tiêu đề nhóm (`SectionHeader`) | `SectionHeader` hiện có | 13/18, đậm 600, màu tiêu đề nhóm. Trên 16, dưới 8. **Nằm trên thẻ: lùi 12** vào trong (thẳng ô biểu tượng, chữ trong thẻ); nằm trên nội dung không bọc thẻ (hàng thẻ lọc, đoạn chữ): thẳng lề 16. Có phần đuôi (vd. nút chọn "Hôm nay · 7 ngày"): cùng hàng, thiếu chỗ thì xuống dưới (như PR #205) |
+| Thẻ nhóm (`GroupCard`) | `ListTile` trải ngang dưới tiêu đề nhóm | nền thẻ, bo 20, viền mờ; không đệm, các dòng tự đệm; tự kẻ vạch chia giữa các dòng |
+| Dòng (`ListRow`) | `ListTile`, `ValueTile`, `EntryTile`, `SwitchListTile`, `CheckboxListTile`, `RadioListTile` | Đệm dọc 8, ngang 12. **Đầu dòng** (một trong): ô biểu tượng 32; ô chọn hoặc nút radio đặt trong cột 32 (chữ thẳng các dòng có ô biểu tượng); không có gì. **Tên**: 15/22, đậm 500. **Dòng phụ**: 13/18, chữ phụ, tối đa 2 hàng (chỗ thiết kế cho phép thì nhiều hơn, vd. Nguồn số liệu). **Đuôi** (một trong): mũi tên ›; giá trị 15/22 số đều (giá trị phụ 13/18 chữ phụ); bút ✎ (sửa giá trị tại chỗ); công tắc; nút nhỏ 32. Chữ cách đuôi 8. Chữ 200% hoặc chật: giá trị xuống dưới tên (như `ValueTile` hiện nay) |
+| Dòng con (`ListRow.sub`) | dòng thụt trong nhóm gập mở, nguồn của một chất, thành phần trong Sản phẩm | Không đầu dòng; thẳng đầu chữ của dòng cha (56 từ mép thẻ khi cha có ô biểu tượng; 28 khi không); tên 13/18 đậm 500; giá trị 13/18 số đều; đệm dọc 8 |
+| Vạch chia | `Divider` | 1 px viền mờ; từ đầu chữ (56, hoặc 12 khi dòng không có đầu dòng) tới mép phải thẻ; không có trên dòng đầu, dưới dòng cuối |
+| Dòng phá hủy (`DestructiveTile`) | `DestructiveTile` | một dòng: ô biểu tượng đỏ, tên đỏ (tông chữ), không mũi tên; nằm trong thẻ nhóm cuối trang |
+| Dòng trải ngang | dòng ở màn tìm, bảng đáy | như dòng, đệm ngang 16 (không bọc thẻ); chỉ dùng ở màn tìm (K7) và bảng đáy (K4) |
+
+| Dòng | Cao |
+|---|---|
+| Một hàng, có ô biểu tượng | 48 |
+| Một hàng, không đầu dòng | tối thiểu 40 |
+| Hai hàng (tên + dòng phụ) | 56 |
+| Ba hàng | 74 |
+| Dòng con | 34 |
+
+### Thẻ, lưu ý, nhãn, ô biểu tượng
+
+| Widget | Thay cho | Quy cách |
+|---|---|---|
+| Thẻ nội dung (`AppCard`) | `Card`, `Card.outlined`, khung tự vẽ ở Hôm nay, Bổ sung, Sao lưu | Nền thẻ, bo 20, viền mờ, đệm 12. Đầu thẻ (khi có): ô biểu tượng 32, tiêu đề thẻ 15/22 đậm 600, đuôi (mũi tên, nút nhỏ). Đầu thẻ cách thân 8. Cả thẻ chạm được thì mũi tên ở đầu thẻ. Hai thẻ cách nhau 12; thẻ cùng loại xếp thành danh sách (sản phẩm ở Kho) cách nhau 8 |
+| Số trong thẻ | số lớn ở Nước, Năng lượng | Số 28/34 đậm 700 số đều; đơn vị 13/18 chữ phụ, cách số 4 |
+| Thẻ lưu ý (`NoticeCard`) | `NoticeCard`, `SafetyNote`, thẻ "Bạn có biết", thẻ nhắc sao lưu | Bo 20, đệm 12. Biểu tượng mức 20 ở đầu; tiêu đề 15/22 đậm 600; thân 13/18 chữ chính; số vượt đỏ (tông chữ) đậm 600; nút là nút nhỏ viền theo màu mức. **Ba mức:** thông tin (nền rãnh, biểu tượng chữ phụ); chú ý (hổ phách 8% hoặc 16%); nguy hiểm (đỏ 8% hoặc 16%, viền đỏ 30%) |
+| Nhãn trạng thái (`StatusTag`) | `StatusTag`, `EstimateChip` | Cao 20, đệm ngang 8, tròn hết, 11/14 đậm 600, luôn có chữ. Trung tính (rãnh, chữ phụ): "ước tính", "HSD 06/27". Hổ phách: "Sắp hết", "Kho đã hết". Đỏ: "Đã hết hạn", "Vượt" |
+| Ô biểu tượng (`IconBadge`) | `TileAvatar`, biểu tượng trần đầu dòng, vòng tròn màu ở Bảng Ghi | 32, bo 8 (lớn: 48, bo 12); nền màu 10% (sáng) hoặc 14% (tối); biểu tượng Phosphor hai tông 18 (lớn: 24), tông chữ ở chế độ sáng |
+
+**Màu ô biểu tượng** (theo nghĩa, không tô cho vui):
+- Dòng thuộc trụ cột nào lấy màu trụ cột đó:
+  - món, thực phẩm, vi chất: thương hiệu;
+  - sản phẩm, lịch, lần uống, kho, nhắc giờ: bổ sung;
+  - nước: nước;
+  - năng lượng, calo: năng lượng;
+  - buổi tập: tập luyện.
+- Cài đặt chung (hồ sơ, giờ trong ngày, hiển thị, giao diện, sao lưu, quyền riêng tư, nguồn số liệu): thương hiệu.
+- Quản lý (sửa, lưu trữ) và thông tin phụ: trung tính.
+- Trạng thái đè màu:
+  - kho sắp hết hoặc đã hết: hổ phách;
+  - hết hạn: đỏ;
+  - dòng phá hủy: đỏ.
+
+### Chọn, nhập
+
+| Widget | Thay cho | Quy cách |
+|---|---|---|
+| Nút chọn (`PillSegmented`) | `SegmentedButton`, `YesNoField` | Khung rãnh, tròn hết, cao 36, đệm 4. Ô chia đều, hoặc theo chữ khi đặt cạnh tiêu đề. Ô đang chọn: nền chọn, chữ thương hiệu (tông chữ) 13/18 đậm 600. Ô thường: chữ phụ, đậm 500. Không ✓, không viền. Ô chỉ có biểu tượng: biểu tượng 18 và tên cho trình đọc màn hình. Trình đọc màn hình đọc "đã chọn" |
+| Thẻ lọc (`PillChip`, hàng thẻ lọc) | `FilterChip`, `MealChips` | Cao 32, đệm ngang 12, tròn hết, 13/18. Đang chọn: nền chọn, chữ thương hiệu đậm 600. Thường: không nền, viền mờ, chữ phụ đậm 500. Hai thẻ cách 8. Hàng thẻ cuộn ngang, thẻ đầu thẳng lề 16 |
+| Công tắc | `Switch` | 40 × 24, nút tròn 18. Bật: nền thương hiệu, nút trắng. Tắt: rãnh, viền ô nhập. Cả dòng là vùng chạm |
+| Ô chọn, nút radio | `Checkbox`, `Radio` | 18 (ô chọn bo 4); chọn: thương hiệu; đặt ở đầu dòng |
+| Ô nhập | `TextField`, `TextFormField` | Cao 44, bo 12, nền thẻ. Viền 1 px viền ô nhập; đang gõ 2 px thương hiệu; lỗi 2 px đỏ. Nhãn trong ô 15/22 chữ phụ, nổi lên viền 12/16 khi có chữ. Đơn vị ở đuôi, chữ phụ. Chữ giúp, lỗi 12/16, cách ô 4; lỗi có biểu tượng. Hai ô xếp dọc cách 12; hai ô cạnh nhau cách 8 |
+| Danh sách thả | `DsDropdown` | như ô nhập, đuôi mũi tên xuống 18; menu: nền nổi, bo 12, dòng cao 40 |
+| Ô tìm | `SearchViewBar`, `SearchViewButton` | Cao 44, tròn hết, nền thẻ, viền mờ; kính lúp 18 chữ phụ; chữ gợi ý 15/22 chữ phụ |
+| Bước số (− số +) | Khẩu phần, Sửa món | hai nút biểu tượng 36 (nền rãnh, tròn) hai bên ô nhập, cách ô 8 |
+
+### Nút
+
+| Widget | Thay cho | Quy cách |
+|---|---|---|
+| Nút chính | `FilledButton` | Cao 40, tròn hết, đệm ngang 20, 14/20 đậm 600, nền thương hiệu. Tối đa một nút chính mỗi màn |
+| Nút phụ | `FilledButton.tonal` | như nút chính; nền chọn, chữ thương hiệu |
+| Nút viền | `OutlinedButton` | như nút chính; không nền, viền 1 px viền ô nhập, chữ chính. Trong thẻ lưu ý: viền và chữ theo màu mức |
+| Nút chữ | `TextButton`, `StandaloneTextButton` | Cao 36, đệm ngang 12, 14/20 đậm 600, chữ thương hiệu. Có biểu tượng đầu nút 18, cách chữ 4 (giữ "Nhận ra chỗ bấm được"); trừ các chỗ ui-dong-bo giữ nút chữ không biểu tượng (hộp thoại, "Lưu" trên thanh, nút phụ dưới nút chính, "Để sau", "Đã hiểu", "Hoàn tác"…) |
+| Nút nhỏ | "Đã uống", "Bỏ qua", "＋ Ghi", "Uống sớm?", nút trong thẻ lưu ý | Cao 32, đệm ngang 12, 13/18 đậm 600. Kiểu phụ hoặc viền, không dùng nút chính vì lặp trên nhiều dòng |
+| Nút biểu tượng | `IconButton` | Vùng chạm 36; biểu tượng 20 (thanh trên 22); luôn có tên cho trình đọc màn hình |
+| Nút ghim đáy (`BottomActions`) | `BottomActions` | Nút chính trải ngang, lề 16, cách vùng cử chỉ 12. Phía trên có dải mờ 24 dp từ nền màn sang trong suốt, để dòng cuối không dính sát nút |
+| Nút tròn (Ghi) | `FloatingTabAction` | Giữ cỡ và chỗ; nền thương hiệu, biểu tượng Plus (ngày khác: PencilSimple) màu chữ trên nền |
+| Việc phá hủy | | Trong hộp thoại: nút chữ đỏ. Cuối trang: dòng phá hủy |
+
+### Khung màn (K1–K8 của ui-dong-bo, đổi hình thức)
+
+| Khung | Quy cách |
+|---|---|
+| K1 Trang tab | Thanh trên 56, nền màn. Tiêu đề 22/28 đậm 700, thẳng lề 16; nút biểu tượng bên phải. Hôm nay dùng thanh ngày (bố cục PR #206). Nội dung cuộn dưới thanh thì đáy thanh có vạch 1 px viền mờ (thay việc đổi màu nền của M3) |
+| K2 Trang con | Thanh trên 52: ← (36), tiêu đề 17/24 đậm 600, tối đa hai nút. Tên đối tượng ở đầu thân 20/26 đậm 700; dòng phụ 13/18 dưới tên; khối sau cách 16 |
+| K3 Biểu mẫu toàn màn | Như K2; ✕ thay ←; "Lưu" (hoặc động từ) là nút chữ bên phải thanh, không biểu tượng. Ô nhập xếp dọc cách 12 |
+| K4 Bảng đáy | Nền nổi, bo trên 28; tay kéo 32 × 4 cách đỉnh 8. Tiêu đề 17/24 đậm 600, lề 16. Dòng trải ngang, đệm 16. Nút ghim đáy bảng như nút ghim đáy |
+| K5 Hộp thoại | Nền nổi, bo 28, đệm 24. Tiêu đề 17/24 đậm 600; thân 15/22 chữ phụ. Nút chữ căn phải, cách nhau 8; việc phá hủy đỏ. Ô nhập trong hộp thoại như ô nhập chuẩn |
+| K6 Thông báo nhỏ | Nền thông báo nhỏ, bo 12, cao tối thiểu 44, lề 16, cách thanh tab hoặc nút ghim 8. Chữ 14/20; nút chữ màu thương hiệu của chế độ ngược lại (#34D399 trên nền tối, #047857 trên nền sáng); ✕ 20 |
+| K7 Màn tìm | Thanh trên: ← và ô tìm 44. Kết quả là dòng trải ngang; tiêu đề nhóm thẳng lề 16 |
+| K8 Chọn ngày, chọn giờ | Bộ chọn của Flutter theo token: nền nổi; ngày đang chọn nền tròn thương hiệu; hôm nay viền thương hiệu; chữ theo thang trên |
+| Khung từng bước (thiết lập ban đầu) | Như K2 kèm nút ghim đáy; thanh bước cao 4, tròn hết (bước xong: thương hiệu; chưa: rãnh) |
+| Văn bản dài (chính sách, chi tiết đồng ý) | Không bọc thẻ. Mục 17/24 đậm 600, cách trên 24; đoạn 15/22, cách nhau 12; lề 16 |
+
+### Điều hướng, dữ liệu, trạng thái
+
+| Widget | Thay cho | Quy cách |
+|---|---|---|
+| Thanh tab nổi | `FloatingTabBar` | Cao 60, lề 16, cách vùng cử chỉ 12; nền nổi, viền mờ, tròn hết. Mục: biểu tượng 22 trên nhãn 11/14 đậm 600. Mục đang chọn: khối nền chọn trượt sang (như nay), biểu tượng bản tô đặc, chữ thương hiệu |
+| Thanh ngày (Hôm nay, Nhật ký ngày) | | Giữ bố cục PR #206. ‹ › » đổi sang CaretLeft, CaretRight, CaretDoubleRight. Chữ ngày 17/24 đậm 600 |
+| Dòng vi chất (`NutrientRow`) | `NutrientRow` | Mọi dòng nằm trong **một** thẻ nhóm. Đệm ngang 12, dọc 6 (hai dòng cách 12). Tên 15/22 đậm 500. Số: phần đã đạt ("140") 15/22 đậm 600 chữ chính; phần mức ("/420 mg · 33%") 13/18 chữ phụ. Thanh hai đoạn 8, cách tên 4. Vượt giới hạn: số đỏ đậm 600 và nhãn "Vượt". Dòng nhóm gập mở có mũi tên lên, xuống 16; chất trong nhóm là dòng con |
+| Thanh hai đoạn, thanh tiến độ | `TwoSegmentProgressBar`, `TargetRangeBar` | Rãnh, bo tròn hai đầu; thực phẩm thương hiệu, bổ sung xanh dương; vạch giới hạn đỏ 2 dp |
+| Biểu đồ 7 ngày | `data_viz` | Cột bo 4 ở đầu trên, màu như thanh; vạch mức khuyến nghị nét đứt chữ phụ; vạch giới hạn đỏ; chữ trục 11/14 chữ phụ; lưới ngang viền mờ |
+| Vòng năng lượng | `EnergyArcGauge` | Nét 8 trên rãnh, màu năng lượng; số giữa 28/34 đậm 700 |
+| Thanh tỷ lệ đạm, béo, carb | `MacroShareBar` | Cao 6; đạm thương hiệu, béo năng lượng, carb bổ sung |
+| Dòng thời gian (Lần uống hôm nay) | dòng thời gian tự dựng | Trong một thẻ nhóm. Cột giờ 15/22 đậm 600 số đều. Dấu 20: đã uống (thương hiệu, ✓); đến giờ (nền chọn, đồng hồ); chưa tới (vòng viền); bỏ qua (rãnh, gạch). Đường nối 2 dp viền mờ. Nút nhỏ 32 |
+| Mốc giờ (thẻ lịch uống ở Bổ sung) | thẻ nhỏ mỗi giờ | Như nhãn trạng thái nhưng cao 24, chữ 13/18 số đều, dấu trạng thái 14 ở đầu |
+| Trống | `EmptyState` | Ô biểu tượng lớn theo trụ cột; câu 15/22 chữ phụ canh giữa, cách 12; một nút chính |
+| Lỗi tải | `ErrorState` | Ô biểu tượng lớn đỏ; câu; nút phụ "Thử lại" |
+| Đang tải | `DelayedProgress`, `ButtonSpinner` | Vòng quay 24, nét 3, thương hiệu, hiện sau 200 ms (màn chờ mở dữ liệu giữ mốc 300 ms); trong nút: 16, màu chữ nút; quét, nhận chữ: thanh tiến trình 4 |
+| Lỗi ngoài ô nhập | `FieldErrorText` | 12/16 đỏ, biểu tượng WarningCircle 14 |
+
+## Kiểm soát dùng chung
+
+- **Luật trong `app/test/architecture_rules_test.dart`**, áp cho `app/lib/ui/<tính năng>/` (trừ `ui/core/`, `ui/common/`):
+  - không tạo trực tiếp:
+    - `ListTile`, `SwitchListTile`, `CheckboxListTile`, `RadioListTile`;
+    - `Card`, `Divider`;
+    - `SegmentedButton`, `FilterChip`, `ChoiceChip`;
+    - `AlertDialog`, `showDialog`, `showModalBottomSheet`;
+  - không `fontWeight:`, `Color(0x…)`, `Colors.`, `BorderRadius.circular(`.
+  - Đã có sẵn: cấm `fontSize:`, cấm số viết tay trong `EdgeInsets`, `SizedBox`.
+- **Danh sách ngoại lệ** ghi các chỗ đang có (đếm ngày 10/12/2026: 82 dòng kiểu `ListTile`, 21 `Card` trong các thư mục tính năng), chỉ được giảm. Mỗi PR màn hình xóa phần của mình; xong PR 4 danh sách rỗng.
+- **Test bộ thành phần:**
+  - dựng mỗi widget ở chế độ sáng và tối, chữ 100% và 200%, bề ngang 320 và 360 dp;
+  - đo các số trong tệp này (cao dòng 48 và 56, lùi 12 của tiêu đề nhóm, vạch chia từ 56, đệm 12…);
+  - sửa token mà làm lệch số đo thì test báo.
+
+## Bố cục mẫu
+
+Ký hiệu: `[▣]` ô biểu tượng; `[Nút]` nút chính; `(Nút)` nút phụ; `{Nút}` nút viền hoặc nút nhỏ; `›` mũi tên; `⌄` gập mở; `─` vạch chia.
+
+### Tôi
+
+```
+┌──────────────────────────────────────┐
+│ Tôi                                  │  thanh trên 56; tiêu đề 22 sp, đậm 700
+├──────────────────────────────────────┤
+│   Hồ sơ và lịch sinh hoạt            │  tiêu đề nhóm
+│ ╭──────────────────────────────────╮ │
+│ │ [▣] Hồ sơ                      › │ │  ô thương hiệu
+│ │     Nam · 35 tuổi · 170 cm       │ │
+│ │     ──────────────────────────── │ │
+│ │ [▣] Giờ trong ngày             › │ │
+│ ╰──────────────────────────────────╯ │
+│   Nhắc giờ và hiển thị               │
+│ ╭──────────────────────────────────╮ │
+│ │ [▣] Nhắc giờ                   › │ │  ô bổ sung
+│ │     ──────────────────────────── │ │
+│ │ [▣] Hiển thị                   › │ │
+│ │     ──────────────────────────── │ │
+│ │ [▣] Giao diện      ( ◐ │ ☀ │ ☾ ) │ │  nút chọn 36, ô chỉ có biểu tượng
+│ ╰──────────────────────────────────╯ │
+│   Sao lưu                            │
+│ ╭──────────────────────────────────╮ │
+│ │ [▣] Sao lưu và khôi phục       › │ │
+│ │     Lần gần nhất: 09/12 · Tệp    │ │  cần nhắc: dòng phụ hổ phách
+│ ╰──────────────────────────────────╯ │
+│   Thông tin                          │
+│ ╭──────────────────────────────────╮ │
+│ │ [▣] Quyền riêng tư             › │ │
+│ │     ──────────────────────────── │ │
+│ │ [▣] Nguồn số liệu              › │ │
+│ ╰──────────────────────────────────╯ │
+│ ╭──────────────────────────────╮ (+) │  thanh tab nổi 60, nút tròn
+└──────────────────────────────────────┘
+```
 
 ### Chi tiết sản phẩm
 
 ```
 ┌──────────────────────────────────────┐
-│ ← Vitamin C 500                    ⋮ │
+│ ←  Sản phẩm                          │  thanh trên 52; 17 sp, đậm 600
 ├──────────────────────────────────────┤
-│ Lịch                                 │  ← tiêu đề nhóm 13 sp, đậm 600
+│ Vitamin C 500                        │  tên 20 sp, đậm 700
+│ 1 khẩu phần = 1 viên                 │  dòng phụ 13 sp
+│   Lịch                               │
 │ ╭──────────────────────────────────╮ │
-│ │ [▣] 12:00 · 1 viên mỗi ngày    › │ │  ← [▣] ô biểu tượng xanh dương
+│ │ [▣] Mỗi ngày 1 viên lúc 12:00  › │ │  ô bổ sung
+│ │     ──────────────────────────── │ │
+│ │ [▣] Thêm lịch                  › │ │
+│ ╰──────────────────────────────────╯ │
+│   Kho                                │
+│ ╭──────────────────────────────────╮ │
+│ │ [▣] Còn 3 viên · HSD 06/2028   › │ │  ô bổ sung; sắp hết: hổ phách
+│ │     1 hộp                        │ │
+│ ╰──────────────────────────────────╯ │
+│ ╭──────────────────────────────────╮ │
+│ │ Thành phần mỗi khẩu phần (1)   ⌄ │ │  dòng gập mở, không đầu dòng
+│ │   Vitamin C              500 mg  │ │  dòng con
 │ │ ──────────────────────────────── │ │
-│ │ [▣] Thêm giờ uống              › │ │
+│ │ Cách dùng trên nhãn            ⌄ │ │
 │ ╰──────────────────────────────────╯ │
-│ Kho                                  │
+│   Quản lý                            │
 │ ╭──────────────────────────────────╮ │
-│ │ [▣] Còn 3 viên · HSD 06/2028   › │ │  ← ô biểu tượng hổ phách
+│ │ [▣] Sửa thông tin sản phẩm     › │ │  ô trung tính
+│ │     ──────────────────────────── │ │
+│ │ [▣] Sửa thành phần             › │ │
+│ │     ──────────────────────────── │ │
+│ │ [▣] Lưu trữ sản phẩm             │ │  mở hộp thoại: không mũi tên
 │ ╰──────────────────────────────────╯ │
-│ Quản lý                              │
-│ ╭──────────────────────────────────╮ │
-│ │ [▣] Sửa thông tin              › │ │  ← ô biểu tượng trung tính
-│ │ [▣] Lưu trữ sản phẩm             │ │
-│ ╰──────────────────────────────────╯ │
-│░░░░░░░░ dải mờ từ nền lên ░░░░░░░░░░░│
-│ [          Ghi lần uống           ]  │
+│░░░░░░░░░░░░ dải mờ 24 dp ░░░░░░░░░░░░│
+│ [          Ghi lần uống            ] │  nút chính 40, ghim đáy
 └──────────────────────────────────────┘
 ```
 
-- Nội dung chừa đáy cho nút "Ghi lần uống". Dải mờ từ màu nền lên trong suốt, nên dòng cuối không dính sát nút.
-
-### Tôi
+### Hôm nay
 
 ```
-Tôi                                      ← tiêu đề màn 22 sp, đậm 700
-Hồ sơ và lịch sinh hoạt
-╭────────────────────────────────────╮
-│ [▣] Hồ sơ                        › │
-│     Nam · 35 tuổi · 170 cm · 65 kg │
-│ ────────────────────────────────── │
-│ [▣] Giờ trong ngày               › │
-╰────────────────────────────────────╯
-Nhắc giờ và hiển thị
-╭────────────────────────────────────╮
-│ [▣] Nhắc giờ                     › │
-│ [▣] Hiển thị                     › │
-│ [▣] Giao diện   ( ◐ | ☀ | ☾ )      │  ← nút chọn viên thuốc cao 36 dp
-╰────────────────────────────────────╯
-Sao lưu
-╭────────────────────────────────────╮
-│ [▣] Sao lưu và khôi phục         › │
-╰────────────────────────────────────╯
+┌──────────────────────────────────────┐
+│ Hôm nay        ‹ 10/12 ▾ › »      🔔 │  thanh ngày (bố cục PR #206)
+├──────────────────────────────────────┤
+│ ╭──────────────────────────────────╮ │
+│ │ ⚠ Vượt giới hạn an toàn          │ │  thẻ lưu ý mức nguy hiểm
+│ │ Magie                600/350 mg  │ │
+│ │                  {Xem chi tiết›} │ │
+│ ╰──────────────────────────────────╯ │
+│ ╭──────────────────────────────────╮ │  hai thẻ cách 12
+│ │ [▣] Lần uống 21:30  {Uống sớm?}  │ │  ô bổ sung; nút nhỏ 32
+│ │     Magie 250 mg                 │ │
+│ ╰──────────────────────────────────╯ │
+│ ╭──────────────────────────────────╮ │
+│ │ [▣] Nước uống                  › │ │  ô nước
+│ │     830 ml                       │ │  số 28 sp, đơn vị 13 sp
+│ ╰──────────────────────────────────╯ │
+│ ╭──────────────────────────────────╮ │
+│ │ [▣] Năng lượng                   │ │  ô năng lượng; nội dung như nay
+│ ╰──────────────────────────────────╯ │
+│ Vi chất             (Hôm nay│7 ngày) │  tiêu đề nhóm + nút chọn (PR #205)
+│ (Tất cả) (Có bổ sung) (Dưới mức) …   │  thẻ lọc 32, cuộn ngang
+│ ● Thực phẩm  ● Bổ sung               │
+│ ╭──────────────────────────────────╮ │
+│ │ Vitamin A       1331/900 µg·148% │ │  "1331" đậm; phần sau chữ phụ
+│ │ ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮ │ │  thanh 8, cách tên 4
+│ │ Vitamin C         252/90 mg·280% │ │  hai dòng cách 12
+│ │ ▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮ │ │
+│ │ Nhóm B                         ⌄ │ │  nhóm gập mở; chất trong nhóm là dòng con
+│ ╰──────────────────────────────────╯ │
+└──────────────────────────────────────┘
 ```
 
-### Bổ sung, Nhật ký và các màn khác
+Tiêu đề "Vi chất" nằm trên hàng thẻ lọc (nội dung không bọc thẻ) nên thẳng lề 16.
 
-Dùng màu, chữ, khoảng cách và thành phần ở trên; không đổi bố cục, trừ việc bọc nhóm dòng vào thẻ nhóm.
+### Bổ sung
 
-## Icon chính (Phosphor, hai tông)
+```
+┌──────────────────────────────────────┐
+│ Bổ sung                              │  tiêu đề 22 sp
+├──────────────────────────────────────┤
+│ ╭──────────────────────────────────╮ │
+│ │ [▣] Lần uống hôm nay           › │ │  thẻ lịch uống: một thẻ, hai hàng
+│ │     Đã uống 4/6 lần              │ │
+│ │     ✓08:00  ✓10:00  ⏰12:00      │ │  mốc giờ cao 24
+│ │     ──────────────────────────── │ │
+│ │ [▣] Thời gian biểu uống        › │ │
+│ ╰──────────────────────────────────╯ │
+│   Kho                                │
+│ ╭──────────────────────────────────╮ │
+│ │ Vitamin C 1000 mg  Kho đã hết  › │ │  mỗi sản phẩm một thẻ, cách 8
+│ │ ▮▯▯▯▯▯▯▯  Sắp hết · HSD 06/27    │ │  thanh 6; hai nhãn trạng thái
+│ ╰──────────────────────────────────╯ │
+│ ╭──────────────────────────────────╮ │
+│ │ Magie 250 mg        Còn 3 viên › │ │
+│ ╰──────────────────────────────────╯ │
+└──────────────────────────────────────┘
+```
 
-Đây là ánh xạ dự kiến; tên chốt lúc làm. Các icon còn lại thay bằng icon Phosphor tương đương.
+### Biểu mẫu (K3): Ghi lần uống
+
+```
+┌──────────────────────────────────────┐
+│ ✕  Ghi lần uống                 Lưu  │  thanh trên 52
+├──────────────────────────────────────┤
+│ Vitamin D3 1000 IU                   │  tên 20 sp
+│ ╭──────────────────────────────────╮ │
+│ │ [▣] Giờ uống            20:02  ✎ │ │  dòng giá trị
+│ ╰──────────────────────────────────╯ │
+│ ┌ Số khẩu phần ───────────────── 1 ┐ │  ô nhập 44, bo 12
+│   1 khẩu phần = 1 viên nang mềm      │  chữ giúp 12 sp, cách ô 4
+│ ╭──────────────────────────────────╮ │
+│ │ ⚠ Sau lần này sẽ vượt giới hạn   │ │  thẻ lưu ý mức nguy hiểm
+│ │ Magie 850/350 mg (vượt 143%)     │ │
+│ ╰──────────────────────────────────╯ │
+│ ╭──────────────────────────────────╮ │
+│ │ [▣] Xóa khỏi nhật ký             │ │  dòng phá hủy, chỉ khi sửa
+│ ╰──────────────────────────────────╯ │
+└──────────────────────────────────────┘
+```
+
+### Bảng đáy (K4): Bảng Ghi; hộp thoại (K5)
+
+```
+┌────────────────── ▬ ─────────────────┐  tay kéo 32 × 4; bo trên 28
+│ Ghi cho hôm nay, 10/12               │  17 sp, đậm 600
+│ ╭───────────────╮  ╭───────────────╮ │
+│ │ [▣] Món ăn    │  │ [▣] Bổ sung   │ │  ô theo trụ cột
+│ ╰───────────────╯  ╰───────────────╯ │
+│ ╭───────────────╮  ╭───────────────╮ │
+│ │ [▣] Nước      │  │ [▣] Buổi tập  │ │
+│ ╰───────────────╯  ╰───────────────╯ │
+└──────────────────────────────────────┘
+
+    ╭──────────────────────────────╮
+    │ Lưu trữ sản phẩm?            │      17 sp, đậm 600; đệm 24; bo 28
+    │ Ẩn sản phẩm khỏi danh sách…  │      15 sp, chữ phụ
+    │                 Hủy  Lưu trữ │      nút chữ, cách 8
+    ╰──────────────────────────────╯
+```
+
+## Áp vào từng màn
+
+Màn nào cũng nhận token (màu, chữ, mật độ) qua theme từ PR 1. Cột "Thành phần" là các widget dùng chung màn đó ghép; cột "Đổi bố cục" chỉ ghi chỗ khác hiện nay ngoài việc thay thành phần.
+
+**Màn chính, Hôm nay**
+
+| Màn | Khung | Thành phần | Đổi bố cục |
+|---|---|---|---|
+| Hôm nay | K1, thanh ngày | thẻ lưu ý (cảnh báo, lưu ý lịch, nhắc sao lưu, Bạn có biết), thẻ nội dung (lần uống tới, Nước, Năng lượng, Đường bổ sung), tiêu đề nhóm + nút chọn, thẻ lọc, dòng vi chất | danh sách vi chất vào một thẻ |
+| Bảng Ghi | K4 | bốn thẻ nội dung nhỏ có ô biểu tượng theo trụ cột | |
+| Cảnh báo hôm nay | K4 | thẻ lưu ý nguy hiểm cho từng chất, nút chữ | |
+| Cảnh báo sau khi ghi | K4 | thẻ lưu ý nguy hiểm, dòng trải ngang ("Đã ghi…", "Kho đã hết") kèm nút nhỏ, nút ghim đáy, nút chữ | |
+| Ghi nước nhanh | K4 | thẻ lọc, nút chính | |
+| Nhật ký ngày | K2, thanh ngày | thẻ lọc, tiêu đề nhóm + thẻ nhóm cho mỗi bữa hoặc nhóm, dòng (ô theo trụ cột, giờ và số ở đuôi), vuốt xóa | mỗi nhóm vào một thẻ |
+| Chi tiết chất | K2 | tên, nút chọn, thẻ nội dung tổng (thanh hai đoạn, nhãn), biểu đồ trong thẻ nội dung, thẻ nhóm "Đóng góp" (dòng, dòng con), dòng "Nguồn số liệu" | phần đóng góp vào thẻ |
+| Chọn ngày | K8 | | |
+
+**Ghi**
+
+| Màn | Khung | Thành phần | Đổi bố cục |
+|---|---|---|---|
+| Ghi món | K2 | thẻ lọc (bữa), ô tìm, thẻ nhóm "Gần đây" và "Món bạn đã lưu" (dòng ⊕), thẻ nhóm "Nhập theo nhãn" | danh sách vào thẻ |
+| Tìm món, Tìm hoạt động, Chọn vi chất | K7 | dòng trải ngang, trống, đang tải | |
+| Khẩu phần | K3 | thẻ nội dung tóm tắt (thay thẻ tô), tên, thẻ lọc khẩu phần, bước số, thẻ lưu ý thông tin | |
+| Sửa món | K3 | tên, thẻ lọc, bước số, thẻ nhóm (Ngày, Giờ: dòng giá trị), dòng phá hủy | ngày, giờ vào thẻ |
+| Nhập theo nhãn | K3 | ô nhập, danh sách thả, nút chữ, dòng có ô chọn | |
+| Ghi nước, Sửa lần uống nước | K3 | thẻ lọc, ô nhập, thẻ nhóm (Giờ), dòng phá hủy | giờ vào thẻ |
+| Thêm, Sửa buổi tập | K3 | ô nhập, ô tìm, thẻ nhóm danh sách hoạt động (dòng có nút radio), dòng phá hủy | danh sách vào thẻ |
+| Ghi bổ sung (chọn sản phẩm) | K2 | thẻ nhóm sản phẩm (dòng + nút nhỏ "＋ Ghi"), dòng "Ghi một lần" | danh sách vào thẻ |
+| Ghi, Sửa lần uống | K3 | tên, thẻ nhóm (Giờ uống), ô nhập, thẻ lưu ý nguy hiểm, dòng phá hủy | giờ vào thẻ |
+| Uống sớm | K4 | dòng trải ngang | |
+| Đến giờ uống | K4 | dòng có ô chọn, dòng giá trị, nút ghim đáy, nút chữ | |
+
+**Bổ sung**
+
+| Màn | Khung | Thành phần | Đổi bố cục |
+|---|---|---|---|
+| Bổ sung | K1 | thẻ nội dung lịch uống (mốc giờ), tiêu đề nhóm "Kho", thẻ nội dung cho mỗi sản phẩm (thanh 6, nhãn), trống | |
+| Lần uống hôm nay | K2 | thẻ lưu ý nguy hiểm (lịch vượt), dòng thời gian trong thẻ nhóm, nút nhỏ | dòng thời gian vào thẻ |
+| Chưa đánh dấu | K2 | tiêu đề nhóm theo ngày + thẻ nhóm, dòng + nút nhỏ | vào thẻ |
+| Thời gian biểu uống | K2 | tiêu đề nhóm theo giờ + thẻ nhóm, dòng, thẻ lưu ý | vào thẻ |
+| Thêm giờ uống, Sửa giờ | K3 | thẻ nhóm (giờ: dòng giá trị), thẻ lọc, thẻ nhóm sản phẩm (dòng có ô chọn, ô nhập lượng) | vào thẻ |
+| Chi tiết sản phẩm | K2, nút ghim đáy | tên, thẻ nhóm Lịch, Kho, nhãn (gập mở, dòng con), Quản lý; dải mờ | theo bố cục mẫu |
+| Hộp | K2 | tiêu đề nhóm theo hạn + thẻ nhóm, dòng + nhãn, trống | vào thẻ |
+| Thêm, Sửa hộp | K3 | ô nhập, dòng phá hủy | |
+| Đặt lịch, Sửa lịch | K3 | thẻ nhóm (Giờ uống), thẻ lọc mốc bữa, ô nhập, thẻ lưu ý, dòng phá hủy | giờ vào thẻ |
+| Thêm sản phẩm | K2 | ô tìm, nút chính "Quét mã vạch", khung quét trong thẻ nội dung, thẻ nhóm "Cách khác" | danh sách vào thẻ |
+| Tìm trong thư viện | K7 | dòng trải ngang | |
+| Xác nhận thành phần | K2, nút ghim đáy | thẻ lưu ý, thẻ nhóm dòng thành phần (ô chọn, nút ✎ và 🗑), nút chữ | danh sách vào thẻ |
+| Sửa dòng thành phần | K3 | ô nhập, danh sách thả, thẻ lưu ý | |
+| Sản phẩm mới, Sửa sản phẩm | K3 | ô nhập (có gợi ý tên hãng), danh sách thả | |
+| Tạm dừng lịch, Lịch vượt giới hạn, Chọn phiên bản nhãn | K4 | dòng trải ngang, thẻ lưu ý nguy hiểm, nút ghim đáy, nút chữ | |
+
+**Tôi, sao lưu**
+
+| Màn | Khung | Thành phần | Đổi bố cục |
+|---|---|---|---|
+| Tôi | K1 | tiêu đề nhóm + bốn thẻ nhóm, dòng có ô biểu tượng; Giao diện: dòng + nút chọn | theo bố cục mẫu |
+| Hồ sơ | K3 | ô nhập, nút chọn (Nam · Nữ; Có · Không), danh sách thả | |
+| Giờ trong ngày | K3 | thẻ nhóm: dòng có ô chọn bữa, giờ ở đuôi, ✎ | vào thẻ |
+| Nhắc giờ | K2 | chưa bật: đoạn chữ, dòng có ô chọn, nút chính; đã bật: tiêu đề nhóm + thẻ nhóm dòng công tắc, thẻ lưu ý, nút viền | vào thẻ |
+| Hiển thị | K2 | thẻ nhóm dòng công tắc; dòng + nút chọn µg · IU | vào thẻ |
+| Quyền riêng tư | K2 | tiêu đề nhóm + bốn thẻ nhóm, dòng phá hủy | vào thẻ |
+| Nguồn số liệu | K2 | tiêu đề nhóm + thẻ nhóm, dòng nhiều hàng (dòng phụ không giới hạn) | vào thẻ |
+| Chính sách riêng tư | văn bản dài | | |
+| Sao lưu và khôi phục | K2 | thẻ nội dung Tệp và Drive (ô biểu tượng; nút chính, phụ, viền xếp dọc), thẻ lưu ý (bản chờ xóa) | |
+| Tạo tệp sao lưu, Sao lưu lên Drive | K3 | thẻ lưu ý thông tin, thẻ nhóm dòng radio, ô mã (chữ số đều), dòng có ô chọn | |
+| Khôi phục từ tệp, từ Drive | K3 | nút phụ chọn tệp, ô mật khẩu, thẻ lưu ý, thẻ nhóm dòng radio (bản trên Drive) | |
+| Đồng ý Google Drive | K2, nút ghim đáy | đoạn chữ, dòng có ô chọn | |
+
+**Thiết lập ban đầu, trạng thái**
+
+| Màn | Khung | Thành phần | Đổi bố cục |
+|---|---|---|---|
+| Chào mừng | khung từng bước | thẻ nội dung ba ý (ô biểu tượng), nút ghim đáy, nút chữ | |
+| Điều kiện | khung từng bước | ô nhập, nút chọn Có · Không | |
+| Chưa hỗ trợ | khung từng bước | ô biểu tượng lớn, đoạn chữ, nút chính | |
+| Đồng ý, Đồng ý bản mới | khung từng bước | đoạn chữ, thẻ nhóm (Đọc đầy đủ, Chính sách), dòng có ô chọn | vào thẻ |
+| Hồ sơ cơ thể | khung từng bước | ô nhập, nút chọn, danh sách thả | |
+| Trạng thái dữ liệu | K2 | lỗi tải, nút chính, nút chữ đỏ | |
+| Chọn nguồn khôi phục, Chi tiết đồng ý | K4 | dòng trải ngang; văn bản dài | |
+
+**Hộp thoại, thông báo nhỏ:** mọi hộp thoại (xác nhận, lưu hỏng, khôi phục hỏng, gõ XÓA, hộp hết hạn, kiểm đơn vị, đặt tên bộ lịch, thêm dòng, mã sao lưu) dùng một kiểu K5; chữ và nút theo bảng hộp thoại của ui-dong-bo. Mọi thông báo nhỏ dùng một kiểu K6.
+
+## Biểu tượng (Phosphor)
+
+- **Kiểu:**
+  - hai tông trong ô biểu tượng và đầu dòng;
+  - thường (nét) cho mũi tên, ✕, ←, nút biểu tượng;
+  - thanh tab: thường khi chưa chọn, tô đặc khi đang chọn.
+- **Cỡ** theo bảng Cỡ.
+- Bảng dưới là các biểu tượng chính; tên chốt lúc làm. Các biểu tượng còn lại thay bằng biểu tượng Phosphor cùng nghĩa.
 
 | Chỗ | Hiện nay (Material Symbols) | Phosphor |
 |---|---|---|
@@ -197,7 +603,9 @@ Dùng màu, chữ, khoảng cách và thành phần ở trên; không đổi b�
 
 ## Trạng thái
 
-Nội dung các trạng thái không đổi. Khung "Cảnh báo hôm nay" và dấu vượt giới hạn dùng màu vượt giới hạn, vẫn nổi bật nhất màn; nền thẻ mới không làm cảnh báo nhạt đi.
+- Nội dung các trạng thái không đổi (bảng "Trạng thái" của ui-dong-bo).
+- Hình thức theo các mục "Điều hướng, dữ liệu, trạng thái" và "Thẻ, lưu ý, nhãn, ô biểu tượng".
+- Khung "Cảnh báo hôm nay" và dấu vượt giới hạn dùng màu nguy hiểm, vẫn nổi bật nhất màn. Nền thẻ mới không làm cảnh báo nhạt đi.
 
 ## Nội dung chữ
 
@@ -209,36 +617,50 @@ Không có chữ mới.
 - [x] Ẩn số calo được tôn trọng: không đổi.
 - [x] Tối đa 3 lần chạm cho thao tác chính: không đổi.
 - [x] Cỡ chữ 200%, vùng chạm, tương phản:
-  - vẫn kiểm chữ 200% ở 360 dp;
+  - vẫn kiểm chữ 200% ở 360 dp; kiểm thêm 320 dp ở chữ 100%;
   - vùng chạm tối thiểu 32 dp (quyết định 2);
-  - tương phản AA nhờ tông chữ đậm ở chế độ sáng (quyết định 4).
+  - tương phản AA đã tính cho mọi cặp chữ và nền ở mục Màu.
 - [x] Không chỉ dùng màu:
-  - nút chọn và thẻ lọc không có ✓, nên phần đang chọn khác cả nền lẫn độ đậm chữ;
-  - trình đọc màn hình đọc "đã chọn".
+  - nút chọn và thẻ lọc không có ✓, nên phần đang chọn khác cả nền, màu chữ lẫn độ đậm;
+  - trình đọc màn hình đọc "đã chọn"; nhãn trạng thái luôn có chữ.
 - [x] Không quảng cáo ở màn cảnh báo: không có quảng cáo.
 
 ## Kỹ thuật và thứ tự làm
 
-Làm sau khi PR #205, #206 gộp. Mỗi PR có test đi kèm và cài bản dev lên máy ảo để chủ dự án xem.
+Làm sau khi PR #205, #206 gộp. Mỗi PR có test đi kèm và cài bản dev lên máy ảo để chủ dự án xem. Ảnh golden sinh lại bằng workflow CI chạy tay ở PR nào làm đổi ảnh.
 
-1. **PR 1, nền móng:**
-   - `design_system`:
-     - token màu (bề mặt, trụ cột, trạng thái, tông chữ chế độ sáng), thang chữ, khoảng cách, bo góc;
-     - `ThemeData` mật độ cao: `materialTapTargetSize` thu gọn, mật độ dọc âm, kiểu thẻ, vạch chia, dòng danh sách, chip, nút chọn.
-   - App: bảng màu mới thay hạt màu teal; `WholeWellColors` (trong khoảng, cảnh báo, nguồn bổ sung…) trỏ sang token mới.
-   - Test: phần kiểm trợ năng đổi ngưỡng vùng chạm từ 48 dp xuống 32 dp; sửa các test đo cỡ.
+1. **PR 1, nền móng.** Xong PR này mọi màn đã đổi màu, chữ, mật độ; bố cục chưa đổi.
+   - `design_system`: token màu, chữ, khoảng cách, cỡ, bo góc.
+   - `ThemeData` mật độ cao: mọi thành phần Flutter nhận token qua theme (dòng, thẻ, chip, nút, ô nhập, hộp thoại, bảng đáy, thông báo nhỏ, công tắc, bộ chọn ngày giờ).
+   - App: bảng màu mới thay hạt màu teal; `WholeWellColors` trỏ sang token mới.
+   - Test:
+     - phần kiểm trợ năng đổi ngưỡng vùng chạm từ 48 xuống 32 dp;
+     - sửa các test đo cỡ.
    - Tài liệu: README thiết kế và AGENTS bỏ "Material 3 làm chuẩn"; các thiết kế cũ bị thay ghi chú trỏ về tệp này.
-2. **PR 2, icon:**
-   - Thêm một gói Phosphor (giấy phép MIT, chạy được với Flutter 3.50, chọn lúc làm).
-   - Thay icon theo bảng ánh xạ.
-   - Thêm thành phần ô biểu tượng.
+2. **PR 2, biểu tượng.**
+   - Thêm một gói Phosphor: giấy phép MIT, chạy được với Flutter 3.50; chọn lúc làm, hỏi chủ dự án trước khi tải.
+   - Thay mọi biểu tượng.
+   - Thêm ô biểu tượng.
    - Kiểm cỡ APK không vượt ngân sách của `release.yml`.
-3. **PR 3, thành phần:** thẻ nhóm, nút chọn viên thuốc, thẻ lọc viên thuốc, dòng vi chất (số nhấn phần đã đạt).
-4. **PR 4, màn hình:** Tôi, Chi tiết sản phẩm, Nhắc giờ, Hiển thị, Sao lưu, Bổ sung, Hôm nay. Sinh lại ảnh golden.
+3. **PR 3, thành phần.**
+   - Các widget ở mục "Thành phần dùng chung" chưa có, hoặc sửa cái đang có:
+     - thẻ nhóm, dòng (gồm dòng con), thẻ nội dung;
+     - thẻ lưu ý ba mức, nhãn trạng thái;
+     - nút chọn, thẻ lọc, nút nhỏ;
+     - nút ghim đáy có dải mờ;
+     - trống, lỗi tải.
+   - Test bộ thành phần.
+   - Luật kiểm soát kèm danh sách ngoại lệ.
+4. **PR 4, màn hình, chia theo nhóm.** Mỗi PR xóa phần ngoại lệ của mình.
+   - 4a: Tôi và các màn cài đặt, sao lưu, thiết lập ban đầu, trạng thái dữ liệu (ít rủi ro nhất, làm trước).
+   - 4b: Bổ sung, Chi tiết sản phẩm, Hộp, Thêm sản phẩm, Xác nhận thành phần, Sửa dòng, Thông tin sản phẩm, Đặt lịch, Thêm giờ uống, Thời gian biểu, Lần uống hôm nay, Chưa đánh dấu, các bảng đáy lịch.
+   - 4c: Bảng Ghi, Ghi món, các màn tìm, Khẩu phần, Sửa món, Nhập theo nhãn, Ghi nước, Buổi tập, Ghi bổ sung, Ghi lần uống, Nhật ký ngày.
+   - 4d: Hôm nay, Chi tiết chất, Cảnh báo hôm nay, Cảnh báo sau khi ghi, Ghi nước nhanh. Xong 4d danh sách ngoại lệ rỗng.
 
 ## Rủi ro
 
 - **Vùng chạm nhỏ hơn (32–36 dp)** khó chạm hơn với ngón tay to. Giữ khoảng cách ít nhất 8 dp giữa hai chỗ chạm cạnh nhau.
+- **Thẻ ăn bề ngang.** Danh sách bọc thẻ mất 24 dp (đệm 12 mỗi bên). Ở 320 dp, dòng vi chất và thẻ Nước xuống hàng sớm hơn. Kiểm ở 320 dp chữ 100% và 360 dp chữ 200%; chật thì giá trị xuống dưới tên như hiện nay, không cắt "…".
 - **Đổi toàn bộ hình thức:** nhiều test đo cỡ, vị trí phải sửa; ảnh golden phải sinh lại.
 - **Thêm thư viện icon:** thêm phụ thuộc và tăng cỡ APK (biểu tượng được lược bớt khi build).
 
@@ -246,4 +668,5 @@ Làm sau khi PR #205, #206 gộp. Mỗi PR có test đi kèm và cài bản dev 
 
 - Icon nhiều màu (Fluent), thẻ lớn ở màn tổng quan (app không có màn này).
 - Đổi phông chữ.
-- Đổi chữ, số, luồng thao tác.
+- Đổi chữ, số, luồng thao tác, thứ tự nội dung.
+- Máy tính bảng.
