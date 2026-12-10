@@ -38,22 +38,23 @@ Không có con số hay quy tắc mới. Mức khuyến nghị, giới hạn l�
   - bo, niken, vanadi: gói dữ liệu chỉ có giới hạn, hiện lượng kèm giới hạn mỗi ngày, vượt thì báo như mọi chất.
   - Không gồm EPA, DHA (đã ở Omega-3), dòng calo, chất béo, đường, cholesterol trên nhãn, và dòng nhãn không ghi lượng.
 - **Cách hiện:** dòng nhóm thêm giống dòng Magie, Kẽm: tổng, thanh, mở ra từng nguồn (món ăn, từng sản phẩm). Bộ lọc (Tất cả, Có bổ sung, Dưới mức, Vượt) áp như mọi nhóm.
+- **Đã làm thêm khi code (11/12/2026):** chất ghi theo tên của lần uống trong ngày mà kho không còn (sản phẩm đã lưu trữ, ghi một lần) vẫn hiện lượng trong dòng này; bo, niken, vanadi không có trong kho mà có lượng hay vượt giới hạn cũng nằm ở dòng này (trước đây nằm ở "Các chất khác" khi vượt), nên không mất cảnh báo nào.
 - **Tính ở đâu:** hàm thuần trong `domain/nutrient_groups.dart` nhận các nhóm mặc định và chất của kho, trả nhóm thêm. ViewModel của Hôm nay lấy chất của kho từ cache kho bổ sung đang nghe (thành phần sản phẩm chưa lưu trữ), truyền vào `nutrientGroups(extra: …)`.
 - **Màn 7 ngày và Chi tiết chất:** cùng danh sách nhóm như Hôm nay.
 
 ## Tiêu chí đạt
 
-- [ ] Kho chỉ có sản phẩm canxi, vitamin D: danh sách như hiện nay (bảy nhóm, không nhóm thêm).
-- [ ] Thêm sản phẩm có sắt và selen: "Sắt", "Selen" có dòng riêng sau bảy nhóm, theo thứ tự của "Các chất khác"; "Các chất khác" bớt đúng hai chất đó.
-- [ ] Sản phẩm chưa có lịch, hay kho đã hết, vẫn tính.
-- [ ] Lưu trữ sản phẩm đó: hai chất về lại "Các chất khác".
-- [ ] Chất đã thuộc bảy nhóm (vd. kẽm, vitamin B12) không thành nhóm thêm.
-- [ ] Natri không thành nhóm thêm.
-- [ ] Sản phẩm có creatine: dòng "Không có mức khuyến nghị (1)" ghi "Creatine 0 g" lúc chưa uống, "Creatine 5 g" sau khi ghi; không có thanh, phần trăm.
-- [ ] Sản phẩm có bo: nằm trong dòng đó kèm giới hạn; vượt giới hạn thì báo đỏ và có trong bộ lọc "Vượt giới hạn an toàn".
-- [ ] EPA, DHA, dòng calo, chất béo, đường, cholesterol, dòng không ghi lượng: không nằm trong dòng đó.
-- [ ] 7 ngày: chất ghi theo tên không hiện; bo, niken, vanadi hiện trung bình.
-- [ ] Tổng và cảnh báo vượt giới hạn của mọi chất không đổi so với trước.
+- [x] Kho chỉ có sản phẩm canxi, vitamin D: danh sách như hiện nay (bảy nhóm, không nhóm thêm).
+- [x] Thêm sản phẩm có sắt và selen: "Sắt", "Selen" có dòng riêng sau bảy nhóm, theo thứ tự của "Các chất khác"; "Các chất khác" bớt đúng hai chất đó.
+- [x] Sản phẩm chưa có lịch, hay kho đã hết, vẫn tính.
+- [x] Lưu trữ sản phẩm đó: hai chất về lại "Các chất khác".
+- [x] Chất đã thuộc bảy nhóm (vd. kẽm, vitamin B12) không thành nhóm thêm.
+- [x] Natri không thành nhóm thêm.
+- [x] Sản phẩm có creatine: dòng "Không có mức khuyến nghị (1)" ghi "Creatine 0 g" lúc chưa uống, "Creatine 5 g" sau khi ghi; không có thanh, phần trăm.
+- [x] Sản phẩm có bo: nằm trong dòng đó kèm giới hạn; vượt giới hạn thì báo đỏ và có trong bộ lọc "Vượt giới hạn an toàn".
+- [x] EPA, DHA, dòng calo, chất béo, đường, cholesterol, dòng không ghi lượng: không nằm trong dòng đó.
+- [x] 7 ngày: chất ghi theo tên không hiện; bo, niken, vanadi hiện trung bình.
+- [x] Tổng và cảnh báo vượt giới hạn của mọi chất không đổi so với trước.
 
 ## Ngoài phạm vi
 
