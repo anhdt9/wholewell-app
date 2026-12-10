@@ -299,6 +299,7 @@ Màn trong `app/lib/ui/<tính năng>/` chỉ ghép các widget này. Cột "Thay
     - `ListTile`, `SwitchListTile`, `CheckboxListTile`, `RadioListTile`;
     - `Card`, `Divider`;
     - `SegmentedButton`, `FilterChip`, `ChoiceChip`;
+    - `DropdownMenu`, `PopupMenuButton`, `MenuAnchor`, `ExpansionTile`, `Switch` (thêm ở PR 4b);
     - `AlertDialog`, `showDialog`, `showModalBottomSheet`;
   - không `fontWeight:`, `Color(0x…)`, `Colors.`, `BorderRadius.circular(`.
   - Đã có sẵn: cấm `fontSize:`, cấm số viết tay trong `EdgeInsets`, `SizedBox`.
@@ -713,6 +714,30 @@ PR 4a (Tôi, cài đặt, sao lưu, thiết lập ban đầu, trạng thái dữ
 - **Dòng phá hủy** (xóa toàn bộ, rút đồng ý, xóa khỏi nhật ký…) đổi ở mọi màn, vì là widget dùng chung.
 - **Quyền riêng tư:** dòng "Google Drive: chưa bật" thành một dòng có ô biểu tượng trong thẻ riêng.
 - Các màn của PR này không còn chỗ tự dựng thành phần; cả app còn 118 chỗ trong 33 tệp.
+
+PR 4b (Bổ sung và lịch uống, 10/12/2026):
+- **Khuôn dùng chung thêm vào `design_system`:**
+  - dòng: `ExpandRow` (gập mở), `RowActions` (hàng nút nhỏ dưới tên), `RowMenuButton` (nút ba chấm), `DsSwitch`; `ListSubRow` có thêm dòng phụ;
+  - tiêu đề nhóm gập mở được (`SectionHeader.aboveCard`);
+  - bảng đáy: `SheetTitle`, `SheetMessage`, `SheetActions`;
+  - hộp thoại: `DsDialog`, `DsDialogAction`, `showDsDialog`. Mọi hộp thoại của app đã đổi sang khuôn này.
+- **Đuôi dòng thẳng một cột.** Mũi tên, bút chì, công tắc, ô chọn ở đuôi và nút ba chấm cùng sát đệm 12, dù ô chạm của chúng to nhỏ khác nhau.
+- **Việc phụ dùng nút viền nhỏ**, thay nút chữ có biểu tượng: "Bỏ qua", "Uống sớm?", "Hủy bỏ qua", "Sửa". "Đã uống", "Đánh dấu" là nút phụ.
+- **Chưa đánh dấu dùng cùng kiểu dòng với Lần uống hôm nay:** giờ ở cột trái, nút dưới tên, thứ tự "Đã uống", "Bỏ qua", "Sửa".
+- **Thời gian biểu uống:**
+  - "Thêm giờ", "Tạm dừng…" là hai dòng trong một thẻ, như ở Chi tiết sản phẩm;
+  - lịch không giờ cố định: mỗi sản phẩm một dòng, các thứ ở dòng phụ (trước là khối có tiêu đề riêng);
+  - các thời gian biểu đang tắt gom vào một thẻ dưới cùng, ô biểu tượng trung tính.
+- **Bảng Tạm dừng:** chữ "Chưa biết ngày uống lại" về thẳng cột chữ; ô chọn vẫn thẳng cột bút chì.
+- **"Thêm dòng thành phần"** là dòng cuối của thẻ, thay nút chữ (nút xuống dòng ở chữ 200%).
+- **Lịch vượt giới hạn chuyển sang mức nguy hiểm (đỏ):** thẻ ở Lần uống hôm nay, dòng ở tab Bổ sung, bảng cảnh báo trước khi lưu lịch. Thẻ có mũi tên vì chạm được.
+- **Màu kho:** thanh kho xanh dương của bổ sung; sắp hết và đã hết màu hổ phách; hết hạn màu đỏ.
+- **Áp cho mọi màn:**
+  - tay kéo bảng đáy cách đỉnh 8; ✕ nằm cùng hàng tiêu đề khi bảng mở hết màn;
+  - nút cuối thanh trên thẳng lề 16;
+  - danh sách thả cao 44 như ô nhập (trước 48).
+- **Nút nhỏ ở chữ 200% đệm ngang 8** (chữ 100% vẫn 12), để "Đánh dấu cả N" một dòng ở 360 dp.
+- **Luật kiểm tính thêm** danh sách thả, menu, dòng gập mở và công tắc của Flutter. Cả app còn 63 chỗ trong 20 tệp.
 
 ## Rủi ro
 
