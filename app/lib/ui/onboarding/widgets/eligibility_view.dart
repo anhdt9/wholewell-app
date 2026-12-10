@@ -68,14 +68,14 @@ class EligibilityView extends StatelessWidget {
             ),
           ),
           Gutter(
-            top: AppSpacing.xl,
+            top: AppSpacing.lg,
             child: SexField(value: sex, onChanged: onSexChanged),
           ),
           // Có khóa riêng: câu mang thai hiện, ẩn mà ô của câu dưới không bị dựng lại từ trạng thái của nó.
           if (askPregnancy)
             Gutter(
               key: const ValueKey('pregnancy'),
-              top: AppSpacing.xl,
+              top: AppSpacing.lg,
               child: YesNoField(
                 question: l10n.onbPregnantQuestion,
                 value: pregnantOrLactating,
@@ -84,7 +84,7 @@ class EligibilityView extends StatelessWidget {
             ),
           Gutter(
             key: const ValueKey('caution'),
-            top: AppSpacing.xl,
+            top: AppSpacing.lg,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -151,7 +151,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: !_vm.loaded
           ? const DelayedProgress()
           : SingleChildScrollView(
-              padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+              padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -166,7 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   Padding(
                     key: _bodyKey,
-                    padding: const EdgeInsets.only(top: AppSpacing.lg),
+                    padding: const EdgeInsets.only(top: AppSpacing.md),
                     child: BodyMetricsFields(
                       sex: _sex,
                       onSexChanged: (s) => setState(() => _sex = s),
@@ -195,13 +195,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       top: AppSpacing.xl,
                       child: NoticeCard(message: l10n.profilePregnancyNote),
                     ),
-                  Padding(
-                    padding: EdgeInsets.only(top: _sex == Sex.female ? AppSpacing.sm : AppSpacing.xl),
-                    child: DestructiveTile(
-                      label: l10n.wipeAllAction,
-                      onPressed: busy
-                          ? null
-                          : () => confirmAndWipeAllData(context, driveEnabled: _vm.driveEnabled, wipe: _vm.wipeAll),
+                  // Dòng phá hủy trong thẻ nhóm cuối trang (thiết kế dai-tu-giao-dien).
+                  Gutter(
+                    top: _sex == Sex.female ? AppSpacing.md : AppSpacing.xl,
+                    child: GroupCard(
+                      children: [
+                        DestructiveTile(
+                          label: l10n.wipeAllAction,
+                          onPressed: busy
+                              ? null
+                              : () => confirmAndWipeAllData(context, driveEnabled: _vm.driveEnabled, wipe: _vm.wipeAll),
+                        ),
+                      ],
                     ),
                   ),
                 ],

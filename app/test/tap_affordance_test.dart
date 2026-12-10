@@ -4,6 +4,7 @@
 // (ui/supplements/scan_and_confirm_test), Chi tiết chất (nutrient_detail_filter_test), Khôi phục từ Drive
 // (ui/backup/widgets/backup_screens_test), bảng chuông (alerts_mark_all_read_test).
 import 'package:clock/clock.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
@@ -236,8 +237,9 @@ void main() {
     final tile = find.widgetWithText(ListTile, 'Xóa khỏi nhật ký');
     expect(_iconIn(tile, Symbols.delete), findsOneWidget);
     final error = Theme.of(tester.element(tile)).colorScheme.error;
-    expect(tester.widget<ListTile>(tile).textColor, error);
-    expect(tester.widget<ListTile>(tile).iconColor, error);
+    final title = tester.renderObject<RenderParagraph>(find.text('Xóa khỏi nhật ký'));
+    expect(title.text.style!.color, error);
+    expect(IconTheme.of(tester.element(_iconIn(tile, Symbols.delete))).color, error, reason: 'ô biểu tượng màu lỗi');
     expect(tester.takeException(), isNull);
   });
 }

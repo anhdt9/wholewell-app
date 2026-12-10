@@ -7,7 +7,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/me/view_models/day_times_view_model.dart';
 import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dart';
 import 'package:wholewell/ui/me/view_models/privacy_view_model.dart';
@@ -80,7 +80,7 @@ Future<bool? Function()> _enableForFirstTime(WidgetTester tester, FakeNotificati
   );
   await tester.tap(find.text('Mở'));
   await tester.pumpAndSettle();
-  await tester.tap(find.byType(CheckboxListTile));
+  await tester.tap(find.byType(CheckboxRow));
   await tester.pump();
   await tester.tap(find.widgetWithText(FilledButton, 'Bật nhắc giờ'));
   await tester.pumpAndSettle();
@@ -392,7 +392,7 @@ void main() {
     expect(find.descendant(of: withdraw, matching: find.byIcon(Symbols.remove_moderator)), findsOneWidget);
     await tester.tap(withdraw);
     await tester.pumpAndSettle();
-    expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
+    expect(tester.widget<CheckboxRow>(find.byType(CheckboxRow)).value, isTrue);
     await tester.tap(_dialogButton('Rút đồng ý'));
     await tester.pumpAndSettle();
     expect(onboarding.calls, isEmpty, reason: 'chưa gõ XÓA thì nút chưa bật');
@@ -413,7 +413,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(ListTile, 'Rút đồng ý'));
     await tester.pumpAndSettle();
-    expect(find.byType(CheckboxListTile), findsNothing);
+    expect(find.byType(CheckboxRow), findsNothing);
     await _typeWipeWord(tester);
     await tester.tap(_dialogButton('Rút đồng ý'));
     await tester.pumpAndSettle();

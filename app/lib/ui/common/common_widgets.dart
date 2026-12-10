@@ -527,17 +527,13 @@ class DestructiveTile extends StatelessWidget {
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) {
-    final error = Theme.of(context).colorScheme.error;
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      textColor: error,
-      iconColor: error,
-      enabled: onPressed != null,
-      onTap: onPressed,
-    );
-  }
+  Widget build(BuildContext context) => ListRow(
+    leading: IconBadge(Icon(icon), tone: context.dsColors.danger),
+    title: label,
+    destructive: true,
+    enabled: onPressed != null,
+    onTap: onPressed,
+  );
 }
 
 /// Nút chữ đứng riêng một dòng trong màn trải hết bề ngang: biểu tượng đầu nút, thẳng lề nội dung.

@@ -107,45 +107,66 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     return Scaffold(
       appBar: AppBar(title: Text(l10n.meReminders)),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm).withSystemBottom(context),
+        padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
         children: [
           // Chưa bật: lời giới thiệu và ba lưu ý quyền riêng tư là lời người dùng đọc trước khi đồng ý. Đã bật: ba ý này
           // nằm ở dòng phụ từng công tắc, không nói lặp ở đầu màn (chủ dự án thấy lộn xộn 06/12/2026).
           if (!vm.enabled) ...[
-            Gutter(top: AppSpacing.sm, child: Text(l10n.remindersIntro)),
+            Gutter(
+              top: AppSpacing.sm,
+              child: Text(l10n.remindersIntro, style: t.bodyLarge),
+            ),
             Gutter(
               top: AppSpacing.md,
               bottom: AppSpacing.md,
               child: Text(l10n.remindersPrivacyNotes, style: t.bodySmall),
             ),
-            CheckboxListTile(
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _checked,
-              onChanged: busy ? null : (v) => setState(() => _checked = v ?? false),
-              title: Text(l10n.remindersConsent),
+            Gutter(
+              child: GroupCard(
+                children: [
+                  CheckboxRow(
+                    value: _checked,
+                    onChanged: busy ? null : (v) => setState(() => _checked = v),
+                    title: l10n.remindersConsent,
+                  ),
+                ],
+              ),
             ),
           ] else ...[
-            SectionHeader(l10n.remindersGroupReminder),
-            SwitchListTile(
-              title: Text(l10n.remindersSwitch),
-              subtitle: Text(l10n.remindersSwitchHint),
-              value: true,
-              onChanged: busy ? null : _toggle,
-            ),
-            SwitchListTile(
-              title: Text(l10n.remindersShowDetails),
-              subtitle: Text(l10n.remindersShowDetailsExample),
-              value: vm.showDetails,
-              onChanged: busy ? null : _toggleShowDetails,
+            SectionHeader.aboveCard(l10n.remindersGroupReminder, top: AppSpacing.sm),
+            Gutter(
+              child: GroupCard(
+                dividerInset: GroupCard.textRowTextInset,
+                children: [
+                  SwitchRow(
+                    title: l10n.remindersSwitch,
+                    subtitle: l10n.remindersSwitchHint,
+                    value: true,
+                    onChanged: busy ? null : _toggle,
+                  ),
+                  SwitchRow(
+                    title: l10n.remindersShowDetails,
+                    subtitle: l10n.remindersShowDetailsExample,
+                    value: vm.showDetails,
+                    onChanged: busy ? null : _toggleShowDetails,
+                  ),
+                ],
+              ),
             ),
             // Không có thẻ cảnh báo khi bật: lời giải thích của công tắc đã nói màn hình khóa hiện gì (chủ dự án bỏ thẻ
             // 09/12/2026).
-            SectionHeader(l10n.remindersGroupOther),
-            SwitchListTile(
-              title: Text(l10n.remindersLowStock),
-              subtitle: Text(l10n.remindersLowStockHint),
-              value: vm.lowStockNotice,
-              onChanged: busy ? null : _toggleLowStock,
+            SectionHeader.aboveCard(l10n.remindersGroupOther),
+            Gutter(
+              child: GroupCard(
+                children: [
+                  SwitchRow(
+                    title: l10n.remindersLowStock,
+                    subtitle: l10n.remindersLowStockHint,
+                    value: vm.lowStockNotice,
+                    onChanged: busy ? null : _toggleLowStock,
+                  ),
+                ],
+              ),
             ),
           ],
           if (!vm.hasPermission)

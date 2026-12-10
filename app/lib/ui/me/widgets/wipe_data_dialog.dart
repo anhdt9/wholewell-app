@@ -83,13 +83,7 @@ class _DriveCheckbox extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          value: value,
-          onChanged: (v) => onChanged(v ?? false),
-          title: Text(l10n.backupDisconnectDeleteRemote),
-        ),
+        CheckboxRow(flush: true, value: value, onChanged: onChanged, title: l10n.backupDisconnectDeleteRemote),
         Text(l10n.wipeExportedFilesNote, style: Theme.of(context).textTheme.bodySmall),
       ],
     );

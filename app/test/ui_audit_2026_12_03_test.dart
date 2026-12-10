@@ -11,6 +11,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/backup/widgets/backup_secret_dialog.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/wipe_confirm_dialog.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/onboarding/widgets/consent_view.dart';
 import 'package:wholewell/ui/status/view_models/data_status_view_model.dart';
 import 'package:wholewell/ui/status/widgets/data_status_screen.dart';
@@ -233,8 +234,8 @@ void main() {
     addTearDown(state.dispose);
     await pumpApp(tester, state, testProfileScreen(state), textScale: 2, settle: false);
     await tester.pumpAndSettle();
-    expect(find.byType(RadioListTile<ActivityLevel>), findsNWidgets(4));
-    final veryActive = find.widgetWithText(RadioListTile<ActivityLevel>, 'Vận động nhiều');
+    expect(find.byType(RadioRow<ActivityLevel>), findsNWidgets(4));
+    final veryActive = find.widgetWithText(RadioRow<ActivityLevel>, 'Vận động nhiều');
     await tester.ensureVisible(veryActive);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

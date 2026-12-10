@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/domain/low_stock.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dart';
 import 'package:wholewell/ui/me/widgets/notification_settings_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
@@ -206,10 +207,7 @@ void main() {
       await tester.tap(find.text('Báo khi sản phẩm sắp hết'));
       await tester.pumpAndSettle();
       expect(vm.lowStockNotice, isFalse);
-      expect(
-        tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Báo khi sản phẩm sắp hết')).value,
-        isFalse,
-      );
+      expect(tester.widget<SwitchRow>(find.widgetWithText(SwitchRow, 'Báo khi sản phẩm sắp hết')).value, isFalse);
     });
   });
 }

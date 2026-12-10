@@ -7,6 +7,7 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/meal_times.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
@@ -253,9 +254,9 @@ void main() {
 
       await pumpApp(tester, state, testNotificationSettingsScreen(state));
 
-      final detailTile = find.widgetWithText(SwitchListTile, 'Hiện tên sản phẩm trên thông báo');
+      final detailTile = find.widgetWithText(SwitchRow, 'Hiện tên sản phẩm trên thông báo');
       expect(detailTile, findsOneWidget);
-      expect(tester.widget<SwitchListTile>(detailTile).value, isFalse);
+      expect(tester.widget<SwitchRow>(detailTile).value, isFalse);
 
       // Bật hiện tên sản phẩm -> đồng bộ detailText chỉ gồm tên sản phẩm; không có thẻ cảnh báo (chủ dự án bỏ 09/12/2026,
       // lời giải thích của công tắc đã nói màn hình khóa).

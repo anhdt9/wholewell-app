@@ -12,6 +12,7 @@ import 'package:wholewell/data/repositories/backup_repository.dart' show Restore
 import 'package:wholewell/config/app_coordinator.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/status/widgets/data_status_screen.dart';
 import 'package:wholewell/ui/common/pending_drive_delete_card.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
@@ -468,8 +469,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Màn đồng ý riêng: ô không đánh sẵn.
-      final cb = find.byType(CheckboxListTile);
-      expect(tester.widget<CheckboxListTile>(cb).value, isFalse);
+      final cb = find.byType(CheckboxRow);
+      expect(tester.widget<CheckboxRow>(cb).value, isFalse);
       final nextBtn = find.widgetWithText(FilledButton, 'Tiếp tục với Google');
       expect(tester.widget<FilledButton>(nextBtn).onPressed, isNull);
 
@@ -650,14 +651,14 @@ void main() {
         // Kiểm tra hộp thoại Xóa toàn bộ: ô Xóa cả bản Drive KHÔNG đánh sẵn.
         await tester.tap(find.text('Xóa toàn bộ dữ liệu'));
         await tester.pumpAndSettle();
-        expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isFalse);
+        expect(tester.widget<CheckboxRow>(find.byType(CheckboxRow)).value, isFalse);
         await tester.tap(find.text('Hủy'));
         await tester.pumpAndSettle();
 
         // Kiểm tra hộp thoại Rút đồng ý: ô Xóa cả bản Drive ĐÁNH SẴN.
         await tester.tap(find.widgetWithText(ListTile, 'Rút đồng ý'));
         await tester.pumpAndSettle();
-        expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
+        expect(tester.widget<CheckboxRow>(find.byType(CheckboxRow)).value, isTrue);
         expect(find.text('Tệp sao lưu bạn đã xuất ra ngoài thì app không xóa được.'), findsOneWidget);
 
         await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)), 'XÓA');

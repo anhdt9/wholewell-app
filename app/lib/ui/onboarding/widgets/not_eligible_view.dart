@@ -25,6 +25,7 @@ class NotEligibleView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
     return StepScaffold(
       primaryLabel: l10n.backAction,
       busy: busy,
@@ -35,11 +36,21 @@ class NotEligibleView extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Gutter(top: AppSpacing.xl, child: Text(mentionPregnancy ? l10n.onbNotEligible : l10n.onbNotEligibleMale)),
+          const Gutter(
+            top: AppSpacing.xl,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: IconBadge(Icon(Symbols.info), large: true),
+            ),
+          ),
+          Gutter(
+            top: AppSpacing.md,
+            child: Text(mentionPregnancy ? l10n.onbNotEligible : l10n.onbNotEligibleMale, style: t.bodyLarge),
+          ),
           if (isUpgrade)
             Gutter(
-              top: AppSpacing.lg,
-              child: Text(l10n.onbOldDataRemains, style: TextStyle(color: cs.onSurfaceVariant)),
+              top: AppSpacing.md,
+              child: Text(l10n.onbOldDataRemains, style: t.bodyLarge?.copyWith(color: cs.onSurfaceVariant)),
             ),
         ],
       ),

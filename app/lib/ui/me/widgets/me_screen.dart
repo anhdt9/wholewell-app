@@ -11,7 +11,6 @@ import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
-import '../../core/text_measure.dart';
 import '../view_models/me_view_model.dart';
 import 'display_settings_screen.dart';
 
@@ -82,6 +81,7 @@ class _MeScreenState extends State<MeScreen> {
     return ListenableBuilder(
       listenable: vm,
       builder: (context, _) {
+        final ds = context.dsColors;
         // Lần sao lưu gần nhất của cả tệp và Drive (đặc tả audit-decisions-2026-12, T1).
         final backup = vm.backupStatus;
         final lastBackup = backup.lastAt;
@@ -89,146 +89,130 @@ class _MeScreenState extends State<MeScreen> {
           // Đáy chừa thanh tab nổi của màn chính (MediaQuery, thiết kế floating-nav).
           padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
           children: [
-            SectionHeader(l10n.meGroupProfile),
-            _MeRow(
-              icon: Symbols.person,
-              title: l10n.meProfile,
-              subtitle: _profileSummary(l10n, vm.profile),
-              onTap: () => push(AppRoutes.profile),
-            ),
-            _MeRow(
-              icon: Symbols.schedule,
-              title: l10n.meDayTimes,
-              subtitle: _mealSummary(l10n, vm.dayTimes),
-              onTap: () => push(AppRoutes.dayTimes),
-            ),
-            SectionHeader(l10n.meGroupReminders),
-            _MeRow(
-              icon: Symbols.notifications,
-              title: l10n.meReminders,
-              subtitle: !vm.notificationsEnabled
-                  ? l10n.meRemindersOff
-                  : vm.remindersMayBeLate
-                  ? l10n.meRemindersMayBeLate
-                  : l10n.meRemindersOn,
-              onTap: () => push(AppRoutes.reminders),
-            ),
-            _MeRow(
-              icon: Symbols.visibility,
-              title: l10n.meDisplay,
-              subtitle: vm.hideCalories ? l10n.meCaloriesHidden : l10n.meCaloriesShown,
-              onTap: () => pushScreen(DisplaySettingsScreen(viewModel: vm)),
-            ),
-            // Giao diện ra ngoài, một chạm: theo máy, sáng hay tối (chủ dự án yêu cầu 06/12/2026).
-            _ThemeRow(mode: vm.themeMode, onChanged: vm.setThemeMode.execute),
-            SectionHeader(l10n.meGroupBackup),
-            _MeRow(
-              icon: Symbols.backup,
-              title: l10n.meBackup,
-              subtitle: lastBackup == null
-                  ? l10n.meBackupNone
-                  : l10n.meBackupLastAt(
-                      fmtBackupDateTime(lastBackup),
-                      backup.place == BackupPlace.drive ? l10n.meBackupPlaceDrive : l10n.meBackupPlaceFile,
-                    ),
-              warning: backup.shouldRemind,
-              onTap: () => push(AppRoutes.backup),
-            ),
-            SectionHeader(l10n.meGroupPrivacy),
-            _MeRow(icon: Symbols.lock, title: l10n.mePrivacy, onTap: () => push(AppRoutes.privacy)),
-            _MeRow(icon: Symbols.menu_book, title: l10n.meSources, onTap: () => push(AppRoutes.sources())),
+            // Nhóm đầu trang cách thanh trên 8 (thiết kế dai-tu-giao-dien, khung K1).
+            SectionHeader.aboveCard(l10n.meGroupProfile, top: AppSpacing.sm),
+            _group([
+              _MeRow(
+                icon: Symbols.person,
+                tone: ds.brand,
+                title: l10n.meProfile,
+                subtitle: _profileSummary(l10n, vm.profile),
+                onTap: () => push(AppRoutes.profile),
+              ),
+              _MeRow(
+                icon: Symbols.schedule,
+                tone: ds.brand,
+                title: l10n.meDayTimes,
+                subtitle: _mealSummary(l10n, vm.dayTimes),
+                onTap: () => push(AppRoutes.dayTimes),
+              ),
+            ]),
+            SectionHeader.aboveCard(l10n.meGroupReminders),
+            _group([
+              _MeRow(
+                icon: Symbols.notifications,
+                tone: ds.series2,
+                title: l10n.meReminders,
+                subtitle: !vm.notificationsEnabled
+                    ? l10n.meRemindersOff
+                    : vm.remindersMayBeLate
+                    ? l10n.meRemindersMayBeLate
+                    : l10n.meRemindersOn,
+                onTap: () => push(AppRoutes.reminders),
+              ),
+              _MeRow(
+                icon: Symbols.visibility,
+                tone: ds.brand,
+                title: l10n.meDisplay,
+                subtitle: vm.hideCalories ? l10n.meCaloriesHidden : l10n.meCaloriesShown,
+                onTap: () => pushScreen(DisplaySettingsScreen(viewModel: vm)),
+              ),
+              // Giao diện ra ngoài, một chạm: theo máy, sáng hay tối (chủ dự án yêu cầu 06/12/2026).
+              _ThemeRow(mode: vm.themeMode, onChanged: vm.setThemeMode.execute),
+            ]),
+            SectionHeader.aboveCard(l10n.meGroupBackup),
+            _group([
+              _MeRow(
+                icon: Symbols.backup,
+                tone: ds.brand,
+                title: l10n.meBackup,
+                subtitle: lastBackup == null
+                    ? l10n.meBackupNone
+                    : l10n.meBackupLastAt(
+                        fmtBackupDateTime(lastBackup),
+                        backup.place == BackupPlace.drive ? l10n.meBackupPlaceDrive : l10n.meBackupPlaceFile,
+                      ),
+                warning: backup.shouldRemind,
+                onTap: () => push(AppRoutes.backup),
+              ),
+            ]),
+            SectionHeader.aboveCard(l10n.meGroupPrivacy),
+            _group([
+              _MeRow(icon: Symbols.lock, tone: ds.brand, title: l10n.mePrivacy, onTap: () => push(AppRoutes.privacy)),
+              _MeRow(
+                icon: Symbols.menu_book,
+                tone: ds.brand,
+                title: l10n.meSources,
+                onTap: () => push(AppRoutes.sources()),
+              ),
+            ]),
           ],
         );
       },
     );
   }
+
+  /// Một nhóm dòng trong thẻ nhóm, cách lề màn 16.
+  static Widget _group(List<Widget> rows) => Gutter(child: GroupCard(children: rows));
 }
 
-/// Dòng Giao diện ngay ở tab Tôi: tên và ba nút biểu tượng (theo máy, sáng, tối) chọn bằng một chạm. Nút chỉ có biểu
-/// tượng nên chữ 200% không làm xuống dòng; mỗi nút có tên đọc cho trình đọc màn hình.
-///
-/// Đủ chỗ thì ba nút nằm cùng dòng với tên, sát lề phải, mỗi nút đúng vùng chạm 48 dp (chủ dự án 10/12/2026: một dòng);
-/// nút đang chọn tô nền nên không cần dòng phụ ghi giá trị. Không đủ chỗ cho tên trên một dòng (chữ lớn) thì như trước:
-/// tên, giá trị đang chọn ở dòng phụ, ba nút hết bề ngang bên dưới.
+/// Dòng Giao diện ngay ở tab Tôi: nút chọn viên thuốc ba ô chỉ có biểu tượng (theo máy, sáng, tối), chọn bằng một chạm;
+/// mỗi ô có tên đọc cho trình đọc màn hình. Đủ chỗ thì nút chọn cùng dòng với tên (chủ dự án 10/12/2026: một dòng);
+/// không đủ (chữ lớn) thì nút chọn xuống dưới, dòng phụ ghi giá trị đang chọn.
 class _ThemeRow extends StatelessWidget {
   const _ThemeRow({required this.mode, required this.onChanged});
 
   final AppThemeMode mode;
   final ValueChanged<AppThemeMode> onChanged;
 
-  static const _besidePickerWidth = 3 * kMinInteractiveDimension;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final current = switch (mode) {
-      AppThemeMode.system => l10n.displayThemeSystem,
-      AppThemeMode.light => l10n.displayThemeLight,
-      AppThemeMode.dark => l10n.displayThemeDark,
-    };
-    ButtonSegment<AppThemeMode> segment(AppThemeMode value, IconData icon, String name) =>
-        ButtonSegment(value: value, icon: Icon(icon), tooltip: name);
-    final picker = SegmentedButton<AppThemeMode>(
-      showSelectedIcon: false,
-      expandedInsets: EdgeInsets.zero,
+    PillSegment<AppThemeMode> segment(AppThemeMode value, IconData icon, String name) =>
+        PillSegment(value: value, icon: Icon(icon), semanticLabel: name);
+    return PickerRow<AppThemeMode>(
+      leading: IconBadge(const Icon(Symbols.contrast), tone: context.dsColors.brand),
+      title: l10n.displayThemeHeader,
       segments: [
         segment(AppThemeMode.system, Symbols.brightness_auto, l10n.displayThemeSystem),
         segment(AppThemeMode.light, Symbols.light_mode, l10n.displayThemeLight),
         segment(AppThemeMode.dark, Symbols.dark_mode, l10n.displayThemeDark),
       ],
-      selected: {mode},
-      onSelectionChanged: (s) => onChanged(s.first),
-    );
-    const leading = Icon(Symbols.contrast);
-    return LayoutBuilder(
-      builder: (context, box) {
-        // Đo bằng đúng kiểu chữ tên dòng của theme (15 sp, đậm 500).
-        final theme = Theme.of(context);
-        final title = measureTextWidth(
-          l10n.displayThemeHeader,
-          theme.listTileTheme.titleTextStyle ?? theme.textTheme.bodyLarge,
-          scaler: MediaQuery.textScalerOf(context),
-          direction: Directionality.of(context),
-        );
-        // Phần tên là dòng danh sách của app (lề 16, biểu tượng, khoảng `AppSize.rowGap` trước tên); sau tên cách 8 rồi ba nút, lề 16.
-        // Khoảng 8 thay cho 16 của dòng danh sách để màn 320 dp vẫn đủ chỗ cho "Giao diện".
-        final iconSize = IconTheme.of(context).size ?? 24;
-        final room =
-            box.maxWidth -
-            (AppSpacing.lg + iconSize + AppSize.rowGap) -
-            (AppSpacing.sm + _besidePickerWidth + AppSpacing.lg);
-        if (title <= room) {
-          return Row(
-            children: [
-              Expanded(
-                child: ListTile(
-                  contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.sm),
-                  leading: leading,
-                  title: Text(l10n.displayThemeHeader),
-                ),
-              ),
-              SizedBox(width: _besidePickerWidth, child: picker),
-              const SizedBox(width: AppSpacing.lg),
-            ],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListTile(leading: leading, title: Text(l10n.displayThemeHeader), subtitle: Text(current)),
-            Gutter(bottom: AppSpacing.sm, child: picker),
-          ],
-        );
+      selected: mode,
+      onChanged: onChanged,
+      selectedLabel: switch (mode) {
+        AppThemeMode.system => l10n.displayThemeSystem,
+        AppThemeMode.light => l10n.displayThemeLight,
+        AppThemeMode.dark => l10n.displayThemeDark,
       },
     );
   }
 }
 
-/// Một dòng mở màn con. Dòng phụ cần nhắc (vd. lâu chưa sao lưu) có biểu tượng và màu cảnh báo.
+/// Một dòng mở màn con: ô biểu tượng theo màu [tone], mũi tên ở đuôi. Dòng phụ cần nhắc (vd. lâu chưa sao lưu) có
+/// biểu tượng và màu chú ý.
 class _MeRow extends StatelessWidget {
-  const _MeRow({required this.icon, required this.title, this.subtitle, this.warning = false, required this.onTap});
+  const _MeRow({
+    required this.icon,
+    required this.tone,
+    required this.title,
+    this.subtitle,
+    this.warning = false,
+    required this.onTap,
+  });
 
   final IconData icon;
+  final DsTone tone;
   final String title;
   final String? subtitle;
   final bool warning;
@@ -236,25 +220,12 @@ class _MeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = subtitle;
-    final color = context.wwColors.warning;
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: text == null
-          ? null
-          : !warning
-          ? Text(text, style: tabularNumberStyle(null))
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ExcludeSemantics(child: Icon(Symbols.warning, size: 16, color: color)),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(text, style: tabularNumberStyle(null).copyWith(color: color)),
-                ),
-              ],
-            ),
+    return ListRow(
+      leading: IconBadge(Icon(icon), tone: tone),
+      title: title,
+      subtitle: subtitle,
+      subtitleStyle: warning ? TextStyle(color: context.wwColors.warning) : null,
+      subtitleIcon: warning ? const Icon(Symbols.warning) : null,
       trailing: const Icon(Symbols.chevron_right),
       onTap: onTap,
     );

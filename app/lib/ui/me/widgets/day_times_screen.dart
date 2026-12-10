@@ -63,7 +63,12 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
     final s = _vm.draft;
 
     Widget time(String label, IconData icon, int minutes, DayTimesSettings Function(DayTimesSettings s, int m) apply) =>
-        _TimeRow(leading: Icon(icon), label: label, minutes: minutes, onTap: () => _pickTime(minutes, apply));
+        _TimeRow(
+          leading: IconBadge(Icon(icon), tone: context.dsColors.brand),
+          label: label,
+          minutes: minutes,
+          onTap: () => _pickTime(minutes, apply),
+        );
 
     Widget meal(
       String label,
@@ -90,34 +95,43 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
       body: !_vm.loaded
           ? const DelayedProgress()
           : SingleChildScrollView(
-              padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+              padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Gutter(bottom: AppSpacing.sm, child: Text(l10n.dayTimesIntro)),
-                  time(l10n.dayTimesWake, Symbols.alarm, s.wake, (s, v) => s.copyWith(wake: v)),
-                  meal(
-                    l10n.dayTimesBreakfast,
-                    s.hasBreakfast,
-                    s.breakfast,
-                    (s, v) => s.copyWith(hasBreakfast: v),
-                    (s, v) => s.copyWith(breakfast: v),
+                  Gutter(
+                    bottom: AppSpacing.md,
+                    child: Text(l10n.dayTimesIntro, style: Theme.of(context).textTheme.bodyLarge),
                   ),
-                  meal(
-                    l10n.dayTimesLunch,
-                    s.hasLunch,
-                    s.lunch,
-                    (s, v) => s.copyWith(hasLunch: v),
-                    (s, v) => s.copyWith(lunch: v),
+                  Gutter(
+                    child: GroupCard(
+                      children: [
+                        time(l10n.dayTimesWake, Symbols.alarm, s.wake, (s, v) => s.copyWith(wake: v)),
+                        meal(
+                          l10n.dayTimesBreakfast,
+                          s.hasBreakfast,
+                          s.breakfast,
+                          (s, v) => s.copyWith(hasBreakfast: v),
+                          (s, v) => s.copyWith(breakfast: v),
+                        ),
+                        meal(
+                          l10n.dayTimesLunch,
+                          s.hasLunch,
+                          s.lunch,
+                          (s, v) => s.copyWith(hasLunch: v),
+                          (s, v) => s.copyWith(lunch: v),
+                        ),
+                        meal(
+                          l10n.dayTimesDinner,
+                          s.hasDinner,
+                          s.dinner,
+                          (s, v) => s.copyWith(hasDinner: v),
+                          (s, v) => s.copyWith(dinner: v),
+                        ),
+                        time(l10n.dayTimesSleep, Symbols.bedtime, s.sleep, (s, v) => s.copyWith(sleep: v)),
+                      ],
+                    ),
                   ),
-                  meal(
-                    l10n.dayTimesDinner,
-                    s.hasDinner,
-                    s.dinner,
-                    (s, v) => s.copyWith(hasDinner: v),
-                    (s, v) => s.copyWith(dinner: v),
-                  ),
-                  time(l10n.dayTimesSleep, Symbols.bedtime, s.sleep, (s, v) => s.copyWith(sleep: v)),
                   if (_vm.allMealsOff)
                     Gutter(
                       top: AppSpacing.md,
@@ -130,8 +144,8 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
   }
 }
 
-/// Một dòng giờ: biểu tượng hoặc ô chọn ở đầu (cùng một cột, canh theo lề danh sách M3), nhãn, giờ ở đuôi (chữ lớn thì
-/// giờ xuống dòng dưới). [onTap] null thì giờ mờ và không bấm được.
+/// Một dòng giờ trong thẻ nhóm: ô biểu tượng hoặc ô chọn ở đầu (cùng cột 32 dp), nhãn, giờ ở đuôi (chữ lớn thì giờ
+/// xuống dòng phụ). [onTap] null thì giờ mờ và không bấm được.
 class _TimeRow extends StatelessWidget {
   const _TimeRow({required this.leading, required this.label, required this.minutes, required this.onTap});
 
@@ -151,15 +165,10 @@ class _TimeRow extends StatelessWidget {
     );
     // Giờ mờ được báo là đang tắt cho trình đọc màn hình.
     final value = onTap == null ? Semantics(container: true, enabled: false, child: time) : time;
-    return ListTile(
-      contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.xs, end: AppSpacing.lg),
-      horizontalTitleGap: AppSpacing.xs,
-      leading: SizedBox(
-        width: kMinInteractiveDimension,
-        child: Center(child: leading),
-      ),
-      title: Text(label),
-      subtitle: large ? value : null,
+    return ListRow(
+      leading: leading,
+      title: label,
+      subtitleWidget: large ? value : null,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

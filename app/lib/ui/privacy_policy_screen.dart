@@ -38,7 +38,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
             final clean = raw.replaceAll('**', '').replaceAll('`', '');
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: Text(clean, style: t.bodyMedium),
+              child: Text(clean, style: t.bodyLarge),
             );
           },
         ),
