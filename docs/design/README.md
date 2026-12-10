@@ -13,7 +13,7 @@ Mọi thiết kế trong `docs/design/` tuân các nguyên tắc dưới đây. 
 
 - Cảnh báo vượt giới hạn an toàn là thông tin quan trọng nhất trên màn hình: nổi bật nhưng bình tĩnh, nói rõ chất nào, bao nhiêu, tính từ nguồn nào (bổ sung, thực phẩm tăng cường), và gợi ý hỏi bác sĩ hoặc dược sĩ.
 - Có tùy chọn **ẩn số calo** ở mọi màn hình. Không có mục tiêu giảm cân; không hiện "được ăn thêm vì đã tập".
-- Thông báo trên màn hình khóa chỉ hiện nội dung chung ("Đến giờ uống · 07:00", "2 loại"), không hiện tên chất.
+- Thông báo trên màn hình khóa chỉ hiện nội dung chung ("Đến giờ uống · 07:00", "2 loại"), không hiện tên chất. Nhắc uống nước hiện giờ và lượng nước ("Đến giờ uống nước · 10:00", "200 ml"; đặc tả water-schedule).
 - Mọi dòng do OCR đọc phải được người dùng xác nhận trước khi lưu.
 
 ## Quảng cáo (khi đã bật)

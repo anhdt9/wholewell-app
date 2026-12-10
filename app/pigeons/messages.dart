@@ -13,7 +13,7 @@ import 'package:pigeon/pigeon.dart';
   ),
 )
 /// Thao tác từ thông báo nhắc giờ.
-enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements }
+enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule }
 
 class PbNotificationAction {
   PbNotificationAction({required this.kind, this.timeOfDayMinutes, required this.scheduleIds, this.day});
@@ -38,6 +38,7 @@ class PbReminderLogRequest {
     required this.scheduleIds,
     required this.tappedAtMillis,
     required this.deadlineMillis,
+    this.waterSlotId,
   });
   int id;
   String day;
@@ -45,6 +46,9 @@ class PbReminderLogRequest {
   List<int> scheduleIds;
   int tappedAtMillis;
   int deadlineMillis;
+
+  /// Giờ uống nước cần ghi (đặc tả water-schedule); null: lần uống bổ sung, theo [scheduleIds].
+  int? waterSlotId;
 }
 
 /// Một lịch trong khung giờ nhắc: mã lịch, ngày hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`), tên sản phẩm (chỉ khi
@@ -65,6 +69,21 @@ class PbReminderSlot {
   PbReminderSlot({required this.timeOfDayMinutes, required this.entries});
   int timeOfDayMinutes;
   List<PbReminderEntry> entries;
+}
+
+/// Một giờ uống nước cần nhắc (đặc tả water-schedule): mã giờ, phút trong ngày, lượng đã định dạng ("200 ml", để hiện
+/// trên thông báo), ngày đầu tiên giờ có hiệu lực (`YYYY-MM-DD`).
+class PbWaterSlot {
+  PbWaterSlot({
+    required this.slotId,
+    required this.timeOfDayMinutes,
+    required this.amountText,
+    required this.startsOn,
+  });
+  int slotId;
+  int timeOfDayMinutes;
+  String amountText;
+  String startsOn;
 }
 
 /// Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); [text] là dòng
@@ -99,6 +118,11 @@ abstract class ReminderHostApi {
   /// kèm ngày bắt đầu; [lowProductIds] là các sản phẩm đang sắp hết (để quên sản phẩm đã nhập thêm hàng, báo được lại).
   /// Chuông 9 giờ sáng; mỗi sản phẩm một lần mỗi đợt sắp hết. [enabled] false: hủy chuông và xóa danh sách.
   void syncLowStock(bool enabled, List<PbLowStockEntry> entries, List<int> lowProductIds);
+
+  /// Nhắc uống nước (đặc tả water-schedule): thay toàn bộ các giờ, kèm các giờ đã đánh dấu (uống hoặc bỏ qua) trong
+  /// ngày [day]. Mỗi lúc một thông báo, kênh riêng; giờ đã đánh dấu không kêu, thông báo đang hiện của nó bị hủy.
+  /// [enabled] false: hủy chuông, thông báo, lần nhắc lại.
+  void syncWater(bool enabled, List<PbWaterSlot> slots, String day, List<int> handledSlotIds);
 
   /// Hủy thông báo đang hiện của khung giờ (đã xử lý).
   void cancelWindow(int timeOfDayMinutes);

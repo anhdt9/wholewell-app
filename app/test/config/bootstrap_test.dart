@@ -140,7 +140,7 @@ void main() {
     expect(await repo.loadAgeBumpedNotice(), 36);
   });
 
-  test('xóa dữ liệu: hủy mọi nhắc giờ và danh sách sắp hết, đóng nhật ký, về Chào mừng', () async {
+  test('xóa dữ liệu: hủy mọi nhắc giờ, nhắc uống nước và danh sách sắp hết, đóng nhật ký, về Chào mừng', () async {
     final notifications = FakeNotificationService();
     final s = testApp(pack: pack, notifications: notifications);
     addTearDown(s.dispose);
@@ -153,6 +153,8 @@ void main() {
     expect(low.enabled, isFalse);
     expect(low.entries, isEmpty);
     expect(low.lowProductIds, isEmpty);
+    expect(notifications.water!.enabled, isFalse);
+    expect(notifications.water!.slots, isEmpty);
     expect(s.journalDb.journal, isNull);
     expect((s.status, s.stage), (DataStatus.welcome, SessionStage.welcome));
   });

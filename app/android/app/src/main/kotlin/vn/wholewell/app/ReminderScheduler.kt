@@ -143,7 +143,7 @@ class ReminderScheduler(
         }
 
         /** Đặt báo thức đúng giờ khi được phép, không thì gần đúng giờ. */
-        private fun arm(am: AlarmManager, triggerAt: Long, pi: PendingIntent) {
+        internal fun arm(am: AlarmManager, triggerAt: Long, pi: PendingIntent) {
             try {
                 if (canScheduleExact(am)) {
                     am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi)
@@ -496,12 +496,15 @@ class ReminderScheduler(
         if (timeOfDay != null && (kind == "markTaken" || kind == "openTodayDoses")) {
             cancelNotice(context, timeOfDay)
         }
+        // Nút trên thông báo không tự đóng thông báo như khi chạm thân.
+        if (kind == "openWaterSchedule") WaterReminderScheduler.cancelNotice(context)
 
         val payload = PbNotificationAction(
             kind = when (kind) {
                 "markTaken" -> PbNotificationActionKind.MARK_TAKEN
                 "openUlAlerts" -> PbNotificationActionKind.OPEN_UL_ALERTS
                 "openSupplements" -> PbNotificationActionKind.OPEN_SUPPLEMENTS
+                "openWaterSchedule" -> PbNotificationActionKind.OPEN_WATER_SCHEDULE
                 else -> PbNotificationActionKind.OPEN_TODAY_DOSES
             },
             timeOfDayMinutes = timeOfDay?.toLong(),
@@ -632,6 +635,16 @@ class ReminderScheduler(
         armLowStock(context)
     }
 
+    override fun syncWater(enabled: Boolean, slots: List<PbWaterSlot>, day: String, handledSlotIds: List<Long>) {
+        WaterReminderScheduler.sync(
+            context,
+            enabled,
+            slots.map { WaterSlotEntry(it.slotId.toInt(), it.timeOfDayMinutes.toInt(), it.amountText, it.startsOn) },
+            day,
+            handledSlotIds.map { it.toInt() }.toSet(),
+        )
+    }
+
     override fun markHandled(day: String, scheduleIds: List<Long>) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
             .putString(KEY_HANDLED, ReminderLogic.encodeHandled(HandledDay(day, scheduleIds.map { it.toInt() }.toSet())))
@@ -681,6 +694,7 @@ class ReminderScheduler(
             scheduleIds = job.scheduleIds.map { it.toLong() },
             tappedAtMillis = job.tappedAtMillis,
             deadlineMillis = job.deadlineMillis,
+            waterSlotId = job.water?.slotId?.toLong(),
         )
     }
 

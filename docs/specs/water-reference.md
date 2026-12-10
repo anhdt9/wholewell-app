@@ -48,5 +48,5 @@ Người dùng thấy mức nước NASEM khuyến nghị cho giới và tuổi 
 
 ## Ngoài phạm vi
 
-- Mục tiêu uống nước, nhắc uống nước, ước tính nước trong thức ăn.
+- Mục tiêu uống nước, ước tính nước trong thức ăn (nhắc uống nước: [thời gian biểu uống nước](water-schedule.md), 10/12/2026).
 - Hiện mức tham chiếu ở màn Ghi nước hay Nhật ký.

@@ -1,6 +1,12 @@
 package vn.wholewell.app
 
-/** Một lần bấm "Đã uống": các lịch trên thông báo của giờ nhắc [timeOfDayMinutes] ngày [day], lúc bấm, hạn ghi. */
+/** Giờ uống nước trên thông báo "Đến giờ uống nước": mã giờ và lượng hiện trên thông báo. */
+data class WaterLogTarget(val slotId: Int, val amountText: String)
+
+/**
+ * Một lần bấm "Đã uống": các lịch trên thông báo của giờ nhắc [timeOfDayMinutes] ngày [day], lúc bấm, hạn ghi. [water]:
+ * lần bấm ở thông báo uống nước (đặc tả water-schedule), khi đó không có lịch nào.
+ */
 data class ReminderLogJob(
     val id: Long,
     val day: String,
@@ -8,6 +14,7 @@ data class ReminderLogJob(
     val scheduleIds: List<Int>,
     val tappedAtMillis: Long,
     val deadlineMillis: Long,
+    val water: WaterLogTarget? = null,
 )
 
 /** Việc cần làm với thông báo của giờ nhắc khi có kết quả ghi (CONFIRM: đóng thông báo và hiện Toast đã ghi). */
@@ -23,7 +30,13 @@ class ReminderLogQueue {
     private val jobs = HashMap<Long, ReminderLogJob>()
     private val expired = HashSet<Long>()
 
-    fun add(day: String, timeOfDayMinutes: Int, scheduleIds: List<Int>, tappedAtMillis: Long): ReminderLogJob {
+    fun add(
+        day: String,
+        timeOfDayMinutes: Int,
+        scheduleIds: List<Int>,
+        tappedAtMillis: Long,
+        water: WaterLogTarget? = null,
+    ): ReminderLogJob {
         val job = ReminderLogJob(
             id = nextId++,
             day = day,
@@ -31,6 +44,7 @@ class ReminderLogQueue {
             scheduleIds = scheduleIds,
             tappedAtMillis = tappedAtMillis,
             deadlineMillis = tappedAtMillis + ReminderLogic.LOG_TIMEOUT_MILLIS,
+            water = water,
         )
         jobs[job.id] = job
         waiting.add(job.id)
