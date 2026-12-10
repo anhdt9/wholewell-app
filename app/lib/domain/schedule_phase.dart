@@ -7,6 +7,11 @@ import 'package:journal_db/models.dart';
 
 enum ScheduleWindowPhase { early, inWindow, overdue, taken, skipped }
 
+/// Trạng thái chung của một giờ uống, cho dấu trên dòng thời gian: [due] có lần đang đến giờ hoặc quá giờ chưa đánh
+/// dấu; [upcoming] còn lần chưa tới giờ; [settled] đã đánh dấu hết nhưng có lần bỏ qua; [taken] đã uống hết. Dùng cho
+/// lịch uống bổ sung và thời gian biểu uống nước.
+enum DoseSlotStatus { due, upcoming, settled, taken }
+
 ScheduleWindowPhase classifySchedulePhase({
   required Schedule schedule,
   required String scheduleDay,

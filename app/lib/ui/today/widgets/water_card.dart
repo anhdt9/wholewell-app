@@ -14,7 +14,15 @@ class WaterCard extends StatelessWidget {
   final double totalMl;
   final bool hasEntries;
   final bool isToday;
-  final VoidCallback onOpenLog;
+
+  /// Chạm thẻ (trừ các nút): mở thời gian biểu uống nước (đặc tả water-schedule).
+  final VoidCallback onOpen;
+
+  /// Đuôi tiêu đề cạnh mũi tên khi thời gian biểu đang bật ("Lần tới 13:00", "Đã uống 7/8"); null thì không có.
+  final String? tail;
+
+  /// Giờ uống nước đang tới: dòng "Đến giờ … · … ml" và nút "Đã uống" thay dòng tham chiếu; null thì không có.
+  final WaterCardDue? due;
 
   /// Mức tham chiếu tổng nước (L/ngày); null thì không hiện dòng tham chiếu.
   final double? referenceLiters;
@@ -24,7 +32,9 @@ class WaterCard extends StatelessWidget {
     required this.totalMl,
     required this.hasEntries,
     required this.isToday,
-    required this.onOpenLog,
+    required this.onOpen,
+    this.tail,
+    this.due,
     this.referenceLiters,
     this.onQuickAdd,
     this.onOtherAmount,
@@ -77,10 +87,13 @@ class WaterCard extends StatelessWidget {
             ],
           );
 
-    // Hôm nay chạm thân thẻ mở Ghi nước đầy đủ. Ngày khác hôm nay: không chạm được, ghi nước qua nút Sửa
-    // (ui-fixes-batch-2, mục 2).
+    final grey = tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary));
+    final tail = this.tail;
+    final due = this.due;
+    // Hôm nay chạm thân thẻ mở thời gian biểu uống nước (đặc tả water-schedule; Ghi nước có chọn giờ vào bằng ＋ → Nước).
+    // Ngày khác hôm nay: không chạm được, ghi nước qua nút Sửa (ui-fixes-batch-2, mục 2).
     return AppCard(
-      onTap: isToday ? onOpenLog : null,
+      onTap: isToday ? onOpen : null,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -90,10 +103,21 @@ class WaterCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Đuôi cạnh mũi tên; chữ lớn không đủ chỗ thì đuôi xuống dòng dưới tên, tên không bị bẻ giữa từ.
                 Row(
                   children: [
-                    Expanded(child: Text(l10n.todayWaterTitle, style: t.titleSmall)),
-                    if (isToday) const Chevron(),
+                    Expanded(
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpacing.sm,
+                        children: [
+                          Text(l10n.todayWaterTitle, style: t.titleSmall),
+                          if (tail != null) Text(tail, style: grey),
+                        ],
+                      ),
+                    ),
+                    if (isToday) ...[const SizedBox(width: AppSpacing.xs), const Chevron()],
                   ],
                 ),
                 Wrap(
@@ -106,7 +130,39 @@ class WaterCard extends StatelessWidget {
                 // Chỉ tham khảo: không thanh, không phần trăm. Nước đã uống từ 90% mức tham chiếu thì dấu tích xanh ở đầu
                 // dòng, chữ cùng màu (chủ dự án 09/12/2026). Mức gồm cả nước trong thức ăn, nên riêng nước uống đã tới
                 // 90% thì tổng đã đủ; không có cảnh báo khi uống nhiều vì NASEM không đặt giới hạn cho nước.
-                if (referenceLiters case final l?)
+                if (due != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        Semantics(
+                          label: l10n.waterDueSemantics(due.time, due.ml),
+                          excludeSemantics: true,
+                          child: Text.rich(
+                            TextSpan(
+                              text: l10n.waterDueAt(due.time),
+                              children: [TextSpan(text: ' · ${l10n.todayWaterTotal(due.ml)}', style: grey)],
+                            ),
+                            style: tabularNumberStyle(t.labelMedium?.copyWith(color: ds.series4.text)),
+                          ),
+                        ),
+                        RowActions(
+                          padding: EdgeInsets.zero,
+                          children: [
+                            FilledButton(
+                              onPressed: due.onTake,
+                              child: BusyLabel(l10n.doseTaken, busy: due.busy),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  )
+                else if (referenceLiters case final l?)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
                     child: _ReferenceLine(text: l10n.todayWaterReference(fmt(l)), near: nearReference(totalMl, l)),
@@ -150,4 +206,14 @@ class _ReferenceLine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Giờ uống nước đang tới trên thẻ Nước: giờ, lượng (chữ đã định dạng), bấm "Đã uống", đang ghi.
+class WaterCardDue {
+  const WaterCardDue({required this.time, required this.ml, required this.onTake, this.busy = false});
+
+  final String time;
+  final String ml;
+  final VoidCallback onTake;
+  final bool busy;
 }

@@ -7,17 +7,24 @@ library;
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
+import 'package:journal_db/models.dart' show WaterSchedule, dayKey;
 
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
+import '../../../data/repositories/water_schedule_repository.dart';
 import '../../../data/services/notification_service.dart';
 
 class NotificationSettingsViewModel extends ChangeNotifier {
-  NotificationSettingsViewModel({required SettingsRepository settings, required NotificationService notifications})
-    : _settingsRepo = settings,
-      _notifications = notifications {
+  NotificationSettingsViewModel({
+    required SettingsRepository settings,
+    required NotificationService notifications,
+    WaterScheduleRepository? waterSchedule,
+  }) : _settingsRepo = settings,
+       _notifications = notifications {
     _settings = settings.watch(notifyListeners);
+    _water = waterSchedule?.watchDay(dayKey(clock.now()), notifyListeners);
     enable = Command0(_enable);
     disable = Command0(_disable);
     setShowDetails = Command1(_setShowDetails);
@@ -31,6 +38,7 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   final SettingsRepository _settingsRepo;
   final NotificationService _notifications;
   late final CacheHandle<SettingsData> _settings;
+  CacheHandle<WaterScheduleDay>? _water;
   bool _disposed = false;
   bool _hasPermission = true;
   bool _exactAlarmsOk = true;
@@ -48,6 +56,12 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   late final Command1<void, bool> setLowStock;
 
   bool get enabled => _settings.value.notificationConsent != null;
+
+  /// Có dòng "Thời gian biểu uống nước" (đặc tả water-schedule): khi app có thời gian biểu uống nước để mở.
+  bool get hasWaterSchedule => _water != null;
+
+  /// Thời gian biểu uống nước (dòng phụ "Đang bật · n giờ mỗi ngày", "Đang tắt", "Chưa có"); null khi chưa tạo.
+  WaterSchedule? get waterSchedule => _water?.value.schedule;
 
   /// Thông báo "Có sản phẩm sắp hết" đang bật (mặc định bật; chỉ có tác dụng khi nhắc giờ bật).
   bool get lowStockNotice => _settings.value.uiState[UiStateKeys.lowStockNotice] != '0';
@@ -112,6 +126,7 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _settings.cancel();
+    _water?.cancel();
     enable.dispose();
     disable.dispose();
     setShowDetails.dispose();

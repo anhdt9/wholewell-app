@@ -4,8 +4,10 @@ library;
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
 import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart' show WaterRecord, WaterSlot;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/pending_delete_outcome.dart';
@@ -19,6 +21,7 @@ import '../view_models/today_view_model.dart';
 import 'nutrient_section.dart';
 import 'ul_source_text.dart';
 import 'water_amount_sheet.dart';
+import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
 import 'next_dose_card.dart';
@@ -96,6 +99,37 @@ class _TodayScreenState extends State<TodayScreen> {
       case Err():
         AppFeedback.show(messenger, l10n.saveFailedSnack);
     }
+  }
+
+  /// "Đã uống" trên thẻ Nước (đặc tả water-schedule): ghi lượng của giờ đang tới; báo như ghi nhanh, kèm Hoàn tác.
+  bool _takingWater = false;
+
+  Future<void> _takeWaterSlot(WaterSlot slot) async {
+    if (_takingWater) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final before = _vm.waterTotalMl;
+    setState(() => _takingWater = true);
+    final result = await _vm.takeWaterSlot(slot);
+    if (mounted) setState(() => _takingWater = false);
+    if (messenger == null) return;
+    switch (result) {
+      case Ok(:final value?):
+        AppFeedback.show(
+          messenger,
+          l10n.waterQuickAddedSnack(fmtWaterMl(value.ml), fmtWaterMl(before + value.ml)),
+          action: SnackBarAction(label: l10n.undoAction, onPressed: () => unawaited(_undoWaterSlot(messenger, value))),
+        );
+      case Ok():
+        break;
+      case Err():
+        AppFeedback.show(messenger, l10n.saveFailedSnack);
+    }
+  }
+
+  Future<void> _undoWaterSlot(ScaffoldMessengerState messenger, WaterRecord record) async {
+    final l10n = AppLocalizations.of(messenger.context);
+    if (await _vm.undoWaterSlot(record) is Err) AppFeedback.show(messenger, l10n.saveFailedSnack);
   }
 
   Future<void> _undoQuickWater(ScaffoldMessengerState messenger, WaterQuickAdd done) async {
@@ -311,19 +345,39 @@ class _TodayScreenState extends State<TodayScreen> {
         // được ở Tôi → Hiển thị (đặc tả today-compact, phần 4).
         if (vm.showWaterCard)
           gutter(
-            ListenableBuilder(
-              listenable: vm.waterChanges,
-              builder: (context, _) => WaterCard(
-                totalMl: vm.waterTotalMl,
-                hasEntries: vm.hasWater,
-                // Chỉ hiện ở hôm nay (chủ dự án yêu cầu 01/12/2026).
-                referenceLiters: isToday ? vm.waterReferenceLiters : null,
-                isToday: isToday,
-                onOpenLog: () => context.pushOnce<void>(AppRoutes.logWater),
-                // Ghi nhanh chỉ cho hôm nay (đặc tả water-quick-add); ngày khác ghi qua nút Sửa như hiện nay.
-                onQuickAdd: isToday ? () => unawaited(_quickAddWater(waterQuickMl)) : null,
-                onOtherAmount: isToday ? () => unawaited(_addOtherWater()) : null,
-              ),
+            _WaterCardTicker(
+              viewModel: vm,
+              enabled: isToday,
+              builder: (context, now) {
+                // Thời gian biểu uống nước (chỉ hôm nay): đuôi "Lần tới …" hay "Đã uống …/…", giờ đang tới có "Đã uống".
+                final plan = isToday ? vm.waterPlan(now) : null;
+                final next = plan?.next;
+                final due = plan?.due;
+                return WaterCard(
+                  totalMl: vm.waterTotalMl,
+                  hasEntries: vm.hasWater,
+                  // Chỉ hiện ở hôm nay (chủ dự án yêu cầu 01/12/2026).
+                  referenceLiters: isToday ? vm.waterReferenceLiters : null,
+                  isToday: isToday,
+                  onOpen: () => context.pushOnce<void>(AppRoutes.waterSchedule),
+                  tail: plan == null
+                      ? null
+                      : next != null
+                      ? l10n.waterNextAt(formatMinutesHhMm(next))
+                      : l10n.waterTakenCount(plan.taken, plan.total),
+                  due: due == null
+                      ? null
+                      : WaterCardDue(
+                          time: formatMinutesHhMm(due.timeOfDay),
+                          ml: fmtWaterMl(due.ml),
+                          onTake: () => unawaited(_takeWaterSlot(due)),
+                          busy: _takingWater,
+                        ),
+                  // Ghi nhanh chỉ cho hôm nay (đặc tả water-quick-add); ngày khác ghi qua nút Sửa như hiện nay.
+                  onQuickAdd: isToday ? () => unawaited(_quickAddWater(waterQuickMl)) : null,
+                  onOtherAmount: isToday ? () => unawaited(_addOtherWater()) : null,
+                );
+              },
             ),
           ),
         // Vi chất: bộ lọc và nhóm mở là trạng thái riêng của phần này (đặc tả today-screen-refactor).
@@ -365,6 +419,67 @@ class _TodayScreenState extends State<TodayScreen> {
 /// Câu lưu ý cuối trang và nút "Nguồn số liệu ›" trên cùng một hàng; chữ từ 130% trở lên thì nút xuống dưới, căn phải.
 /// Nút chữ thường, dấu › trong chữ như "Xem nguồn ›" của thẻ "Bạn có biết": hẹp hơn nút có biểu tượng, nên ở 360 dp câu
 /// lưu ý gọn trong hai dòng.
+/// Dựng lại thẻ Nước khi nước hay thời gian biểu uống nước đổi, và ở mốc đổi pha của giờ uống nước (đúng giờ, 2 giờ
+/// sau, nửa đêm) khi đang xem hôm nay và thời gian biểu đang bật.
+class _WaterCardTicker extends StatefulWidget {
+  const _WaterCardTicker({required this.viewModel, required this.enabled, required this.builder});
+
+  final TodayViewModel viewModel;
+  final bool enabled;
+  final Widget Function(BuildContext context, DateTime now) builder;
+
+  @override
+  State<_WaterCardTicker> createState() => _WaterCardTickerState();
+}
+
+class _WaterCardTickerState extends State<_WaterCardTicker> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.viewModel.waterChanges.addListener(_changed);
+    _arm();
+  }
+
+  @override
+  void didUpdateWidget(_WaterCardTicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.viewModel, widget.viewModel)) {
+      oldWidget.viewModel.waterChanges.removeListener(_changed);
+      widget.viewModel.waterChanges.addListener(_changed);
+    }
+    _arm();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    widget.viewModel.waterChanges.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    if (!mounted) return;
+    setState(() {});
+    _arm();
+  }
+
+  void _arm() {
+    _timer?.cancel();
+    _timer = null;
+    final now = clock.now();
+    if (!widget.enabled || widget.viewModel.waterPlan(now) == null) return;
+    final wait = widget.viewModel.nextWaterPhaseChange(now).difference(now);
+    _timer = Timer(wait.isNegative ? Duration.zero : wait + const Duration(milliseconds: 50), () {
+      if (mounted) widget.viewModel.tickWater();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, clock.now());
+}
+
 class _Disclaimer extends StatelessWidget {
   const _Disclaimer({required this.text, required this.sourcesLabel, required this.onOpenSources});
 

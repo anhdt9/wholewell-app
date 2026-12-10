@@ -10,6 +10,7 @@ import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/me/widgets/profile_screen.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
+import 'package:wholewell/ui/water/widgets/water_schedule_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -363,7 +364,9 @@ void main() {
       expect(find.text('Tuổi trong hồ sơ đã được cập nhật thành 36.'), findsNothing);
     });
 
-    testWidgets('nước: chạm thẻ Nước mở Ghi nước, Bảng Ghi, ghi cho ngày cũ, lọc/sửa/xóa ở Nhật ký', (tester) async {
+    testWidgets('nước: chạm thẻ Nước mở thời gian biểu, Bảng Ghi, ghi cho ngày cũ, lọc/sửa/xóa ở Nhật ký', (
+      tester,
+    ) async {
       final repo = InMemoryJournalRepository();
       await repo.saveProfile(const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65));
       await repo.saveHideCalories(false);
@@ -381,8 +384,18 @@ void main() {
       expect(find.text('Chưa ghi'), findsOneWidget);
       expect(find.textContaining('+200'), findsNothing, reason: 'không còn nút nước nhanh');
 
-      // Chạm thẻ Nước -> Ghi nước -> 200 ml -> Lưu.
+      // Chạm thẻ Nước -> thời gian biểu uống nước (đặc tả water-schedule, chủ dự án duyệt 10/12/2026) -> quay lại.
       await tester.tap(find.text('Chưa ghi'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WaterScheduleScreen), findsOneWidget);
+      expect(find.byType(WaterLogScreen), findsNothing);
+      Navigator.of(tester.element(find.byType(WaterScheduleScreen))).pop();
+      await tester.pumpAndSettle();
+
+      // Ghi nước có chọn giờ: Bảng Ghi -> Nước -> 200 ml -> Lưu.
+      await tester.tap(find.byTooltip('Ghi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nước').last);
       await tester.pumpAndSettle();
       expect(find.byType(WaterLogScreen), findsOneWidget);
       await tester.tap(find.widgetWithText(PillChip, '200'));
@@ -423,7 +436,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Chưa ghi'), warnIfMissed: false);
       await tester.pumpAndSettle();
-      expect(find.byType(WaterLogScreen), findsNothing, reason: 'ngày cũ: thẻ Nước không mở Ghi nước');
+      expect(find.byType(WaterLogScreen), findsNothing);
+      expect(find.byType(WaterScheduleScreen), findsNothing, reason: 'ngày cũ: thẻ Nước không chạm được');
       expect(find.byTooltip('Ghi'), findsNothing);
       await tester.tap(find.byTooltip('Sửa'));
       await tester.pumpAndSettle();

@@ -6876,6 +6876,396 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhật ký, {day}/{month}/{year}'**
   String diaryDayTitleOtherYear(int day, int month, String year);
+
+  /// Thẻ Nước, đuôi tiêu đề: giờ uống nước chưa đánh dấu kế tiếp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần tới {time}'**
+  String waterNextAt(String time);
+
+  /// Thẻ Nước, đuôi tiêu đề sau giờ cuối của ngày: số giờ đã uống trên số giờ của hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống {taken}/{total}'**
+  String waterTakenCount(int taken, int total);
+
+  /// Thẻ Nước khi tới giờ uống nước (từ đúng giờ tới 2 giờ sau), trước lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến giờ {time}'**
+  String waterDueAt(String time);
+
+  /// Trình đọc màn hình: dòng tới giờ của thẻ Nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến giờ uống nước {time}, {ml} mililit'**
+  String waterDueSemantics(String time, String ml);
+
+  /// Trình đọc màn hình: nút Đã uống của thẻ Nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống {ml} mililit nước lúc {time}'**
+  String waterTakeSemantics(String ml, String time);
+
+  /// Tiêu đề màn thời gian biểu uống nước; tên dòng ở Tôi → Nhắc giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian biểu uống nước'**
+  String get waterScheduleTitle;
+
+  /// Màn thời gian biểu uống nước khi chưa có.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt các giờ uống nước trong ngày. Tới giờ máy nhắc, bạn chạm một lần là ghi.'**
+  String get waterScheduleEmpty;
+
+  /// Nút chính khi chưa có thời gian biểu uống nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo nhanh'**
+  String get waterScheduleQuickCreate;
+
+  /// Nút phụ khi chưa có thời gian biểu uống nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm từng giờ'**
+  String get waterScheduleAddEach;
+
+  /// Dòng đầu màn thời gian biểu uống nước: số giờ và tổng lượng mỗi ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giờ · {total} ml/ngày'**
+  String waterScheduleSummary(int count, String total);
+
+  /// Dòng phụ khi thời gian biểu uống nước đang bật và nhắc giờ đang bật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tới giờ máy nhắc'**
+  String get waterScheduleOnHint;
+
+  /// Dòng phụ khi thời gian biểu uống nước đang bật mà nhắc giờ ở tab Tôi chưa bật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có thông báo'**
+  String get waterScheduleNoNotices;
+
+  /// Dòng phụ khi thời gian biểu uống nước đang tắt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tắt, không nhắc'**
+  String get waterScheduleOffHint;
+
+  /// Trình đọc màn hình: công tắc của thời gian biểu uống nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật thời gian biểu uống nước'**
+  String get waterScheduleToggleSemantics;
+
+  /// Nút ba chấm của thời gian biểu uống nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tùy chọn thời gian biểu'**
+  String get waterScheduleMenuTooltip;
+
+  /// Menu ba chấm: thay mọi giờ bằng Tạo nhanh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo lại nhanh'**
+  String get waterScheduleRecreate;
+
+  /// Menu ba chấm: xóa thời gian biểu uống nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa thời gian biểu'**
+  String get waterScheduleDelete;
+
+  /// Thông báo nhỏ khi bật thời gian biểu uống nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bật. Hôm nay nhắc từ {time}'**
+  String waterScheduleOnFrom(String time);
+
+  /// Thông báo nhỏ khi bật mà hôm nay hết giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bật. Nhắc từ ngày mai'**
+  String get waterScheduleOnTomorrow;
+
+  /// Thông báo nhỏ khi tắt thời gian biểu uống nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tắt thời gian biểu uống nước'**
+  String get waterScheduleOffSnack;
+
+  /// Mục của màn thời gian biểu uống nước: các giờ của hôm nay để đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get waterScheduleTabToday;
+
+  /// Mục của màn thời gian biểu uống nước: danh sách giờ để sửa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các giờ'**
+  String get waterScheduleTabSlots;
+
+  /// Mục Hôm nay khi mọi giờ chỉ có từ ngày mai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay không còn giờ nào. Từ mai nhắc đủ {count} giờ.'**
+  String waterScheduleNoneToday(int count);
+
+  /// Dòng thêm một giờ uống nước; tiêu đề màn thêm giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm giờ'**
+  String get waterScheduleAddSlot;
+
+  /// Thay dòng Thêm giờ khi đã đủ 24 giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa 24 giờ một ngày.'**
+  String get waterScheduleMaxSlots;
+
+  /// Lời cuối màn thời gian biểu uống nước, không so sánh tổng với mức tham chiếu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tham chiếu {liters} L/ngày (cả thức ăn). Lượng mỗi giờ do bạn chọn.'**
+  String waterScheduleNote(String liters);
+
+  /// Lời cuối màn thời gian biểu uống nước khi chưa có mức tham chiếu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng mỗi giờ do bạn chọn.'**
+  String get waterScheduleOwnAmounts;
+
+  /// Thẻ báo ở đầu màn thời gian biểu uống nước khi nhắc giờ ở tab Tôi chưa bật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc giờ đang tắt nên tới giờ không có thông báo. Vẫn đánh dấu được ở đây.'**
+  String get waterScheduleRemindersOff;
+
+  /// Màn thời gian biểu uống nước khi đọc lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được thời gian biểu'**
+  String get waterScheduleLoadFailed;
+
+  /// Tiêu đề màn Tạo nhanh thời gian biểu uống nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo thời gian biểu'**
+  String get waterCreateTitle;
+
+  /// Nút lưu của màn Tạo nhanh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo'**
+  String get waterCreateAction;
+
+  /// Tiêu đề màn Tạo lại nhanh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo lại thời gian biểu'**
+  String get waterRecreateTitle;
+
+  /// Nút lưu của màn Tạo lại nhanh; nút xác nhận thay các giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo lại'**
+  String get waterRecreateAction;
+
+  /// Tạo nhanh: giờ đầu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ'**
+  String get waterCreateFrom;
+
+  /// Tạo nhanh: giờ cuối.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến'**
+  String get waterCreateTo;
+
+  /// Tạo nhanh: khoảng cách giữa hai giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách nhau'**
+  String get waterCreateInterval;
+
+  /// Tạo nhanh: một mức cách nhau, vd. "1,5 giờ".
+  ///
+  /// In vi, this message translates to:
+  /// **'{hours} giờ'**
+  String waterIntervalHours(String hours);
+
+  /// Tạo nhanh, Thêm giờ, Sửa giờ: các mức chọn nhanh như màn Ghi nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi lần, chọn nhanh (ml)'**
+  String get waterCreateAmount;
+
+  /// Tạo nhanh: tiêu đề phần xem trước các giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước'**
+  String get waterCreatePreview;
+
+  /// Tạo nhanh: xem trước khi chưa chọn lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} giờ'**
+  String waterCreatePreviewCount(int count);
+
+  /// Tạo nhanh: có giờ đã qua lúc này.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay nhắc từ {time}; các giờ đã qua tính từ ngày mai. Tạo xong vẫn sửa được từng giờ.'**
+  String waterCreatePastNote(String time);
+
+  /// Tạo nhanh: mọi giờ đã qua lúc này.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các giờ này hôm nay đã qua, nhắc từ ngày mai.'**
+  String get waterCreateAllPastNote;
+
+  /// Tạo nhanh: lỗi dưới dòng Đến.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ “Đến” sớm hơn giờ “Từ”.'**
+  String get waterCreateToBeforeFrom;
+
+  /// Thông báo nhỏ sau khi tạo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo thời gian biểu uống nước. Hôm nay nhắc từ {time}.'**
+  String waterCreatedFrom(String time);
+
+  /// Thông báo nhỏ sau khi tạo mà hôm nay hết giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo thời gian biểu uống nước. Nhắc từ ngày mai.'**
+  String get waterCreatedTomorrow;
+
+  /// Hộp hỏi trước khi Tạo lại nhanh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay các giờ hiện có?'**
+  String get waterRecreateConfirmTitle;
+
+  /// Hộp hỏi trước khi Tạo lại nhanh.
+  ///
+  /// In vi, this message translates to:
+  /// **'{old} giờ hiện có được thay bằng {count} giờ mới. Nước đã ghi vẫn ở Nhật ký.'**
+  String waterRecreateConfirmBody(int old, int count);
+
+  /// Thông báo nhỏ sau khi tạo lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo lại thời gian biểu. Hôm nay nhắc từ {time}.'**
+  String waterRecreatedFrom(String time);
+
+  /// Thông báo nhỏ sau khi tạo lại mà hôm nay hết giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo lại thời gian biểu. Nhắc từ ngày mai.'**
+  String get waterRecreatedTomorrow;
+
+  /// Nút lưu của màn Thêm giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm'**
+  String get waterSlotAddAction;
+
+  /// Tiêu đề màn sửa một giờ uống nước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa giờ {time}'**
+  String waterSlotEditTitle(String time);
+
+  /// Thêm giờ, Sửa giờ: dòng giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ uống'**
+  String get waterSlotTime;
+
+  /// Thêm giờ: giờ chưa chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn giờ'**
+  String get waterSlotPickTime;
+
+  /// Thêm giờ, Sửa giờ: lỗi trùng giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có giờ {time}.'**
+  String waterSlotDuplicate(String time);
+
+  /// Thêm giờ, Sửa giờ: giờ mới đã qua lúc này.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time} hôm nay đã qua, tính từ ngày mai.'**
+  String waterSlotPastNote(String time);
+
+  /// Sửa giờ: nút bỏ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ giờ này'**
+  String get waterSlotRemove;
+
+  /// Hộp hỏi trước khi bỏ một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ giờ {time}?'**
+  String waterSlotRemoveTitle(String time);
+
+  /// Hộp hỏi trước khi bỏ một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ hôm nay không còn giờ này. Nước đã ghi vẫn ở Nhật ký.'**
+  String get waterSlotRemoveBody;
+
+  /// Nút xác nhận bỏ một giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ giờ'**
+  String get waterSlotRemoveAction;
+
+  /// Hộp hỏi trước khi xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa thời gian biểu uống nước?'**
+  String get waterDeleteTitle;
+
+  /// Hộp hỏi trước khi xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các giờ và dấu đã uống bị xóa. Nước đã ghi vẫn ở Nhật ký.'**
+  String get waterDeleteBody;
+
+  /// Thông báo nhỏ sau khi xóa, kèm Hoàn tác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xóa thời gian biểu uống nước'**
+  String get waterDeletedSnack;
+
+  /// Tôi → Nhắc giờ, dòng thời gian biểu uống nước khi đang bật.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật · {count} giờ mỗi ngày'**
+  String remindersWaterOn(int count);
+
+  /// Tôi → Nhắc giờ, dòng thời gian biểu uống nước khi đang tắt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tắt'**
+  String get remindersWaterOff;
+
+  /// Tôi → Nhắc giờ, dòng thời gian biểu uống nước khi chưa tạo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có'**
+  String get remindersWaterNone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

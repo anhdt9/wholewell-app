@@ -4040,4 +4040,239 @@ class AppLocalizationsVi extends AppLocalizations {
   String diaryDayTitleOtherYear(int day, int month, String year) {
     return 'Nhật ký, $day/$month/$year';
   }
+
+  @override
+  String waterNextAt(String time) {
+    return 'Lần tới $time';
+  }
+
+  @override
+  String waterTakenCount(int taken, int total) {
+    return 'Đã uống $taken/$total';
+  }
+
+  @override
+  String waterDueAt(String time) {
+    return 'Đến giờ $time';
+  }
+
+  @override
+  String waterDueSemantics(String time, String ml) {
+    return 'Đến giờ uống nước $time, $ml mililit';
+  }
+
+  @override
+  String waterTakeSemantics(String ml, String time) {
+    return 'Đã uống $ml mililit nước lúc $time';
+  }
+
+  @override
+  String get waterScheduleTitle => 'Thời gian biểu uống nước';
+
+  @override
+  String get waterScheduleEmpty => 'Đặt các giờ uống nước trong ngày. Tới giờ máy nhắc, bạn chạm một lần là ghi.';
+
+  @override
+  String get waterScheduleQuickCreate => 'Tạo nhanh';
+
+  @override
+  String get waterScheduleAddEach => 'Thêm từng giờ';
+
+  @override
+  String waterScheduleSummary(int count, String total) {
+    return '$count giờ · $total ml/ngày';
+  }
+
+  @override
+  String get waterScheduleOnHint => 'Tới giờ máy nhắc';
+
+  @override
+  String get waterScheduleNoNotices => 'Không có thông báo';
+
+  @override
+  String get waterScheduleOffHint => 'Đang tắt, không nhắc';
+
+  @override
+  String get waterScheduleToggleSemantics => 'Bật thời gian biểu uống nước';
+
+  @override
+  String get waterScheduleMenuTooltip => 'Tùy chọn thời gian biểu';
+
+  @override
+  String get waterScheduleRecreate => 'Tạo lại nhanh';
+
+  @override
+  String get waterScheduleDelete => 'Xóa thời gian biểu';
+
+  @override
+  String waterScheduleOnFrom(String time) {
+    return 'Đã bật. Hôm nay nhắc từ $time';
+  }
+
+  @override
+  String get waterScheduleOnTomorrow => 'Đã bật. Nhắc từ ngày mai';
+
+  @override
+  String get waterScheduleOffSnack => 'Đã tắt thời gian biểu uống nước';
+
+  @override
+  String get waterScheduleTabToday => 'Hôm nay';
+
+  @override
+  String get waterScheduleTabSlots => 'Các giờ';
+
+  @override
+  String waterScheduleNoneToday(int count) {
+    return 'Hôm nay không còn giờ nào. Từ mai nhắc đủ $count giờ.';
+  }
+
+  @override
+  String get waterScheduleAddSlot => 'Thêm giờ';
+
+  @override
+  String get waterScheduleMaxSlots => 'Tối đa 24 giờ một ngày.';
+
+  @override
+  String waterScheduleNote(String liters) {
+    return 'Tham chiếu $liters L/ngày (cả thức ăn). Lượng mỗi giờ do bạn chọn.';
+  }
+
+  @override
+  String get waterScheduleOwnAmounts => 'Lượng mỗi giờ do bạn chọn.';
+
+  @override
+  String get waterScheduleRemindersOff => 'Nhắc giờ đang tắt nên tới giờ không có thông báo. Vẫn đánh dấu được ở đây.';
+
+  @override
+  String get waterScheduleLoadFailed => 'Chưa đọc được thời gian biểu';
+
+  @override
+  String get waterCreateTitle => 'Tạo thời gian biểu';
+
+  @override
+  String get waterCreateAction => 'Tạo';
+
+  @override
+  String get waterRecreateTitle => 'Tạo lại thời gian biểu';
+
+  @override
+  String get waterRecreateAction => 'Tạo lại';
+
+  @override
+  String get waterCreateFrom => 'Từ';
+
+  @override
+  String get waterCreateTo => 'Đến';
+
+  @override
+  String get waterCreateInterval => 'Cách nhau';
+
+  @override
+  String waterIntervalHours(String hours) {
+    return '$hours giờ';
+  }
+
+  @override
+  String get waterCreateAmount => 'Mỗi lần, chọn nhanh (ml)';
+
+  @override
+  String get waterCreatePreview => 'Xem trước';
+
+  @override
+  String waterCreatePreviewCount(int count) {
+    return '$count giờ';
+  }
+
+  @override
+  String waterCreatePastNote(String time) {
+    return 'Hôm nay nhắc từ $time; các giờ đã qua tính từ ngày mai. Tạo xong vẫn sửa được từng giờ.';
+  }
+
+  @override
+  String get waterCreateAllPastNote => 'Các giờ này hôm nay đã qua, nhắc từ ngày mai.';
+
+  @override
+  String get waterCreateToBeforeFrom => 'Giờ “Đến” sớm hơn giờ “Từ”.';
+
+  @override
+  String waterCreatedFrom(String time) {
+    return 'Đã tạo thời gian biểu uống nước. Hôm nay nhắc từ $time.';
+  }
+
+  @override
+  String get waterCreatedTomorrow => 'Đã tạo thời gian biểu uống nước. Nhắc từ ngày mai.';
+
+  @override
+  String get waterRecreateConfirmTitle => 'Thay các giờ hiện có?';
+
+  @override
+  String waterRecreateConfirmBody(int old, int count) {
+    return '$old giờ hiện có được thay bằng $count giờ mới. Nước đã ghi vẫn ở Nhật ký.';
+  }
+
+  @override
+  String waterRecreatedFrom(String time) {
+    return 'Đã tạo lại thời gian biểu. Hôm nay nhắc từ $time.';
+  }
+
+  @override
+  String get waterRecreatedTomorrow => 'Đã tạo lại thời gian biểu. Nhắc từ ngày mai.';
+
+  @override
+  String get waterSlotAddAction => 'Thêm';
+
+  @override
+  String waterSlotEditTitle(String time) {
+    return 'Sửa giờ $time';
+  }
+
+  @override
+  String get waterSlotTime => 'Giờ uống';
+
+  @override
+  String get waterSlotPickTime => 'Chọn giờ';
+
+  @override
+  String waterSlotDuplicate(String time) {
+    return 'Đã có giờ $time.';
+  }
+
+  @override
+  String waterSlotPastNote(String time) {
+    return '$time hôm nay đã qua, tính từ ngày mai.';
+  }
+
+  @override
+  String get waterSlotRemove => 'Bỏ giờ này';
+
+  @override
+  String waterSlotRemoveTitle(String time) {
+    return 'Bỏ giờ $time?';
+  }
+
+  @override
+  String get waterSlotRemoveBody => 'Từ hôm nay không còn giờ này. Nước đã ghi vẫn ở Nhật ký.';
+
+  @override
+  String get waterSlotRemoveAction => 'Bỏ giờ';
+
+  @override
+  String get waterDeleteTitle => 'Xóa thời gian biểu uống nước?';
+
+  @override
+  String get waterDeleteBody => 'Các giờ và dấu đã uống bị xóa. Nước đã ghi vẫn ở Nhật ký.';
+
+  @override
+  String get waterDeletedSnack => 'Đã xóa thời gian biểu uống nước';
+
+  @override
+  String remindersWaterOn(int count) {
+    return 'Đang bật · $count giờ mỗi ngày';
+  }
+
+  @override
+  String get remindersWaterOff => 'Đang tắt';
+
+  @override
+  String get remindersWaterNone => 'Chưa có';
 }

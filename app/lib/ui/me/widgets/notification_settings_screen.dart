@@ -7,7 +7,9 @@ import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/listenable_memo.dart';
+import '../../core/push_once.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../view_models/notification_settings_view_model.dart';
 import '../../core/system_bar_padding.dart';
@@ -145,6 +147,19 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     value: vm.showDetails,
                     onChanged: _toggleShowDetails,
                   ),
+                  // Thời gian biểu uống nước dùng chung công tắc nhắc giờ (đặc tả water-schedule): vào được cả khi đã tắt
+                  // thẻ Nước ở Hiển thị.
+                  if (vm.hasWaterSchedule)
+                    ListRow(
+                      title: l10n.waterScheduleTitle,
+                      subtitle: switch (vm.waterSchedule) {
+                        null => l10n.remindersWaterNone,
+                        final w when w.enabled => l10n.remindersWaterOn(w.slots.length),
+                        _ => l10n.remindersWaterOff,
+                      },
+                      trailing: const Chevron(),
+                      onTap: () => context.pushOnce<void>(AppRoutes.waterSchedule),
+                    ),
                 ],
               ),
             ),

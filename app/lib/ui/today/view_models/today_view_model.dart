@@ -25,6 +25,7 @@ import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
+import '../../../data/repositories/water_schedule_repository.dart';
 import '../../../data/services/notification_service.dart';
 import '../../../domain/added_sugar.dart' show addedSugarId;
 import '../../../domain/nutrient_groups.dart';
@@ -34,6 +35,7 @@ import '../../../domain/ul_seen.dart';
 import '../../../domain/use_cases/late_reminder_use_case.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../../domain/water_quick_add.dart';
+import '../../../domain/water_schedule.dart';
 import '../../schedule/view_models/scheduled_dose_actions.dart';
 
 export '../../../domain/schedule_phase.dart';
@@ -64,7 +66,9 @@ class TodayViewModel extends ChangeNotifier {
     required NotificationService notifications,
     required this.pack,
     FoodDataCoverage foodDataCoverage = FoodDataCoverage.none,
+    WaterScheduleRepository? waterSchedule,
   }) : _viewedDay = viewedDay,
+       _waterScheduleRepo = waterSchedule,
        _coverage = foodDataCoverage,
        _journalDay = journalDay,
        _scheduleRepo = schedules,
@@ -122,6 +126,11 @@ class TodayViewModel extends ChangeNotifier {
   final _waterChanges = _Notifier();
   (bool, bool) _waterStatus = (false, false);
 
+  /// Thời gian biểu uống nước của hôm nay thật (thẻ Nước chỉ hỏi ở hôm nay; đặc tả water-schedule).
+  final WaterScheduleRepository? _waterScheduleRepo;
+  CacheHandle<WaterScheduleDay>? _waterPlan;
+  String? _waterPlanDay;
+
   /// Báo khi nước của ngày đang xem đổi (thẻ Nước nghe riêng).
   Listenable get waterChanges => _waterChanges;
 
@@ -136,6 +145,7 @@ class TodayViewModel extends ChangeNotifier {
     _journal = _journalDay.watchDay(day, _changed);
     _water = _journalDay.watchWater(day, _onWater);
     _schedules = _scheduleRepo.watchDay(dayKey(day), notifyListeners);
+    _watchWaterPlan();
     _reportFresh = false;
     _waterStatus = _waterStatusNow();
   }
@@ -144,6 +154,43 @@ class TodayViewModel extends ChangeNotifier {
     _watchDay();
     notifyListeners();
   }
+
+  /// Nghe thời gian biểu uống nước của hôm nay thật; đã sang ngày mới thì nghe ngày mới.
+  void _watchWaterPlan() {
+    final repo = _waterScheduleRepo;
+    final today = dayKey(clock.now());
+    if (repo == null || _waterPlanDay == today) return;
+    _waterPlan?.cancel();
+    _waterPlanDay = today;
+    _waterPlan = repo.watchDay(today, _waterChanges.notify);
+  }
+
+  /// Thẻ Nước tới mốc đổi pha (đúng giờ, 2 giờ sau, nửa đêm): đọc lại ngày và dựng lại thẻ.
+  void tickWater() {
+    _watchWaterPlan();
+    _waterChanges.notify();
+  }
+
+  /// Thời gian biểu uống nước cho thẻ Nước lúc [now] (đặc tả water-schedule): giờ chưa uống kế tiếp, số giờ đã uống
+  /// trên số giờ của hôm nay, giờ đang tới cần hỏi. null khi chưa tạo, đang tắt hay hôm nay không có giờ nào.
+  WaterCardPlan? waterPlan(DateTime now) {
+    final handle = _waterPlan;
+    final schedule = handle?.value.schedule;
+    if (handle == null || schedule == null || !schedule.enabled) return null;
+    final states = waterSlotStates(schedule, handle.value.occurrences, dayKey(now), now);
+    if (states.isEmpty) return null;
+    return (
+      next: waterSlotNext(states)?.slot.timeOfDay,
+      taken: states.where((s) => s.phase == ScheduleWindowPhase.taken).length,
+      total: states.length,
+      due: waterSlotDue(states)?.slot,
+    );
+  }
+
+  /// Mốc gần nhất mà thẻ Nước đổi (giờ của hôm nay, 2 giờ sau, nửa đêm).
+  DateTime nextWaterPhaseChange(DateTime now) => nextSchedulePhaseChange([
+    for (final s in _waterPlan?.value.schedule?.slotsOn(dayKey(now)) ?? const <WaterSlot>[]) s.timeOfDay,
+  ], now);
 
   /// Nước đổi: chỉ báo thẻ Nước; báo cả màn khi trạng thái màn phụ thuộc đổi (đọc xong, đọc lỗi).
   void _onWater() {
@@ -356,6 +403,31 @@ class TodayViewModel extends ChangeNotifier {
   /// phút. Chỉ ghi cho hôm nay (màn chỉ có nút khi đang xem hôm nay). Các lần chạm chạy lần lượt, không lần nào mất.
   Future<Result<WaterQuickAdd>> quickAddWater([double ml = waterQuickMl]) {
     final run = _waterQueue.then((_) => _journalDay.quickAddWater(ml, clock.now()));
+    _waterQueue = run.then((_) {});
+    return run;
+  }
+
+  /// "Đã uống" trên thẻ Nước: ghi lượng của giờ đang tới lúc bấm (lần nước và dấu); kết quả là lần nước để Hoàn tác,
+  /// null khi giờ đó đã đánh dấu. Chạy sau các lần ghi nhanh đang chờ.
+  Future<Result<WaterRecord?>> takeWaterSlot(WaterSlot slot) {
+    final repo = _waterScheduleRepo;
+    if (repo == null) return Future.value(const Result.ok(null));
+    final now = clock.now();
+    final run = _waterQueue
+        .then((_) => repo.logSlot(slot.id, day: dayKey(now), at: now))
+        .then<Result<WaterRecord?>>(
+          (r) => switch (r) {
+            Ok(:final value) => Result.ok(value == null ? null : WaterRecord(value, now, slot.ml, scheduled: true)),
+            Err(:final error) => Result.error(error),
+          },
+        );
+    _waterQueue = run.then((_) {});
+    return run;
+  }
+
+  /// Hoàn tác "Đã uống" của thẻ Nước: xóa lần nước đó, giờ trở lại chưa đánh dấu.
+  Future<Result<void>> undoWaterSlot(WaterRecord record) {
+    final run = _waterQueue.then((_) => _journalDay.deleteWater(record.id));
     _waterQueue = run.then((_) {});
     return run;
   }
@@ -736,6 +808,7 @@ class TodayViewModel extends ChangeNotifier {
     _journal?.cancel();
     _water?.cancel();
     _schedules?.cancel();
+    _waterPlan?.cancel();
     _waterChanges.dispose();
     _backup.removeListener(notifyListeners);
     _viewedDay.removeListener(_onDayChanged);
@@ -753,3 +826,7 @@ class _Notifier extends ChangeNotifier {
 
 /// Khung giờ của thẻ "Lần uống tới": các lịch cùng giờ `timeOfDay` ngày `day` và pha lúc tính.
 typedef NextDoseSlot = ({List<Schedule> items, String day, int timeOfDay, ScheduleWindowPhase phase});
+
+/// Thời gian biểu uống nước trên thẻ Nước: giờ chưa uống kế tiếp (`next`, phút trong ngày), số giờ đã uống trên số giờ
+/// của hôm nay, giờ đang tới cần hỏi "Đã uống" (`due`).
+typedef WaterCardPlan = ({int? next, int taken, int total, WaterSlot? due});

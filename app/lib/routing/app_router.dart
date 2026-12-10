@@ -14,12 +14,13 @@ import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
 import '../data/repositories/schedule_repository.dart';
+import '../data/repositories/water_schedule_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 
-import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WorkoutRecord;
+import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WaterSlot, WorkoutRecord;
 
 import '../data/repositories/viewed_day_repository.dart';
 import '../config/app_coordinator.dart';
@@ -65,6 +66,12 @@ import '../ui/onboarding/view_models/onboarding_view_model.dart';
 import '../ui/onboarding/widgets/body_profile_screen.dart';
 import '../ui/onboarding/widgets/onboarding_flow.dart';
 import '../ui/schedule/view_models/timetable_view_model.dart';
+import '../ui/water/view_models/water_create_view_model.dart';
+import '../ui/water/view_models/water_schedule_view_model.dart';
+import '../ui/water/view_models/water_slot_view_model.dart';
+import '../ui/water/widgets/water_create_screen.dart';
+import '../ui/water/widgets/water_schedule_screen.dart';
+import '../ui/water/widgets/water_slot_screen.dart';
 import '../ui/schedule/view_models/today_doses_view_model.dart';
 import '../ui/schedule/view_models/unmarked_doses_view_model.dart';
 import '../ui/supplements/view_models/product_boxes_view_model.dart';
@@ -99,6 +106,18 @@ abstract final class AppRoutes {
 
   /// Thời gian biểu uống hằng ngày (route con của [home]).
   static const timetable = '/timetable';
+
+  /// Thời gian biểu uống nước (route con của [home]; đặc tả water-schedule).
+  static const waterSchedule = '/water-schedule';
+
+  /// Tạo nhanh thời gian biểu uống nước; trả `true` khi đã tạo.
+  static const waterScheduleCreate = '$waterSchedule/create';
+
+  /// Tạo lại nhanh: thay mọi giờ (hỏi trước); trả `true` khi đã thay.
+  static const waterScheduleRecreate = '$waterScheduleCreate?replace=1';
+
+  /// Thêm giờ, hoặc Sửa giờ khi `extra` là `WaterSlot`; trả `true` khi đã lưu.
+  static const waterSlot = '$waterSchedule/slot';
 
   /// Lần theo lịch các ngày trước chưa đánh dấu (route con của [home]).
   static const unmarkedDoses = '/unmarked-doses';
@@ -184,6 +203,8 @@ bool isHomeLocation(String path) =>
     path == AppRoutes.diary ||
     path == AppRoutes.todayDoses ||
     path == AppRoutes.timetable ||
+    path == AppRoutes.waterSchedule ||
+    path.startsWith('${AppRoutes.waterSchedule}/') ||
     path == AppRoutes.unmarkedDoses ||
     path == AppRoutes.addFood ||
     path == AppRoutes.backup ||
@@ -290,6 +311,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   notifications: context.read<NotificationService>(),
                   pack: context.read<ReferencePack>(),
                   foodDataCoverage: context.read<FoodDataCoverage>(),
+                  waterSchedule: context.read<WaterScheduleRepository>(),
                 ),
               ),
             ],
@@ -346,6 +368,47 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               ),
               builder: (context, _) => TimetableScreen(viewModel: context.read<TimetableViewModel>()),
             ),
+          ),
+          GoRoute(
+            path: AppRoutes.waterSchedule.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => WaterScheduleViewModel(
+                waterSchedule: context.read<WaterScheduleRepository>(),
+                journalDay: context.read<JournalDayRepository>(),
+                settings: context.read<SettingsRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+              builder: (context, _) => WaterScheduleScreen(viewModel: context.read<WaterScheduleViewModel>()),
+            ),
+            routes: [
+              GoRoute(
+                path: 'create',
+                builder: (_, state) {
+                  final replace = state.uri.queryParameters['replace'] == '1';
+                  return ChangeNotifierProvider(
+                    key: ValueKey(replace),
+                    create: (context) => WaterCreateViewModel(
+                      waterSchedule: context.read<WaterScheduleRepository>(),
+                      settings: context.read<SettingsRepository>(),
+                      replace: replace,
+                    ),
+                    builder: (context, _) => WaterCreateScreen(viewModel: context.read<WaterCreateViewModel>()),
+                  );
+                },
+              ),
+              GoRoute(
+                path: 'slot',
+                builder: (_, state) {
+                  final editing = state.extra is WaterSlot ? state.extra! as WaterSlot : null;
+                  return ChangeNotifierProvider(
+                    key: ValueKey(editing?.id),
+                    create: (context) =>
+                        WaterSlotViewModel(waterSchedule: context.read<WaterScheduleRepository>(), editing: editing),
+                    builder: (context, _) => WaterSlotScreen(viewModel: context.read<WaterSlotViewModel>()),
+                  );
+                },
+              ),
+            ],
           ),
           GoRoute(
             path: AppRoutes.unmarkedDoses.substring(1),
@@ -541,6 +604,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               create: (context) => NotificationSettingsViewModel(
                 settings: context.read<SettingsRepository>(),
                 notifications: context.read<NotificationService>(),
+                waterSchedule: context.read<WaterScheduleRepository>(),
               ),
               builder: (context, _) => NotificationSettingsScreen(
                 viewModel: context.read<NotificationSettingsViewModel>(),

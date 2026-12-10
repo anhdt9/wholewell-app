@@ -14,7 +14,7 @@ void main() {
     Future<void> pumpWater(WidgetTester tester, double ml) => pumpScreen(
       tester,
       Scaffold(
-        body: WaterCard(totalMl: ml, hasEntries: ml > 0, isToday: true, onOpenLog: () {}, referenceLiters: 3.7),
+        body: WaterCard(totalMl: ml, hasEntries: ml > 0, isToday: true, onOpen: () {}, referenceLiters: 3.7),
       ),
     );
 
