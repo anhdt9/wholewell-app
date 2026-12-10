@@ -1,6 +1,6 @@
 # Thiết kế UX: Đại tu giao diện, mật độ cao (bỏ khuôn Material 3)
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (10/12/2026, chủ dự án duyệt)  <!-- Nháp | Đã duyệt -->
 Đặc tả: không có đặc tả tính năng. Chỉ đổi hình thức, không đổi tính năng, số liệu, chữ, luồng hay số lần chạm. Phần kỹ thuật và thứ tự làm nằm ở cuối tệp.
 
 Nguồn ý tưởng: tài liệu đại tu giao diện chủ dự án đưa ngày 10/12/2026, chỉnh theo các quyết định bên dưới. Tài liệu đó chỉ tả ba màn (Hôm nay, Chi tiết sản phẩm, Tôi). Tệp này mở ra **mọi màn** và chốt số đo cho từng thành phần. Không chép mã mẫu của tài liệu, vì mã đó dùng `package:flutter/material.dart` và bỏ vùng chạm.
