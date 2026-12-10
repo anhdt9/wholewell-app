@@ -385,7 +385,7 @@ void main() {
       await tester.tap(find.text('Chưa ghi'));
       await tester.pumpAndSettle();
       expect(find.byType(WaterLogScreen), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilterChip, '200'));
+      await tester.tap(find.widgetWithText(PillChip, '200'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
@@ -405,7 +405,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Nhập lượng nước từ 1 đến 5.000 ml.'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilterChip, '150'));
+      await tester.tap(find.widgetWithText(PillChip, '150'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
@@ -430,7 +430,7 @@ void main() {
       await tester.tap(find.text('Nước').last);
       await tester.pumpAndSettle();
       expect(find.byType(WaterLogScreen), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilterChip, '150'));
+      await tester.tap(find.widgetWithText(PillChip, '150'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();

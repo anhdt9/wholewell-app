@@ -83,9 +83,9 @@ void main() {
     }
     expect(screen, findsOneWidget);
     expect(find.byType(DelayedProgress, skipOffstage: false), findsNothing);
-    final chip = find.widgetWithText(FilterChip, '50', skipOffstage: false);
-    expect(tester.widget<FilterChip>(chip).selected, isTrue);
-    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, '150', skipOffstage: false)).selected, isFalse);
+    final chip = find.widgetWithText(PillChip, '50', skipOffstage: false);
+    expect(tester.widget<PillChip>(chip).selected, isTrue);
+    expect(tester.widget<PillChip>(find.widgetWithText(PillChip, '150', skipOffstage: false)).selected, isFalse);
     await tester.pumpAndSettle();
   });
 

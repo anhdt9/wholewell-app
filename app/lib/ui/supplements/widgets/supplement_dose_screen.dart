@@ -296,40 +296,49 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
       body: !vm.loaded
           ? const DelayedProgress()
           : ListView(
-              padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
+              padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
               children: [
-                if (vm.loggingDay case final day?) _LoggingDayLine(day, top: AppSpacing.sm),
-                if (products.isEmpty) ...[
-                  Gutter(top: AppSpacing.lg, bottom: AppSpacing.sm, child: Text(l10n.doseNoProducts)),
-                  ListTile(
-                    leading: const Icon(Symbols.add),
-                    title: Text(l10n.supplementsAddProduct),
-                    trailing: const Icon(Symbols.chevron_right),
-                    onTap: () => context.pushOnce<void>(AppRoutes.addProduct),
-                  ),
-                ] else ...[
-                  SectionHeader(l10n.doseChooseProduct),
-                  for (final s in products)
-                    _ProductChoiceRow(
-                      name: s.product.name,
-                      stock: s.validRemaining > 0
-                          ? l10n.stockRemaining(fmt(s.validRemaining), l10n.countUnit(s.product.countUnit))
-                          : l10n.stockEmpty,
-                      quickLogLabel: l10n.doseQuickLog,
-                      quickLogSemantics: l10n.doseQuickLogSemantics(s.product.name),
-                      canQuickLog: vm.canQuickLog(s.product.id),
-                      busy: vm.quickLog.running,
-                      loading: vm.quickLoggingProductId == s.product.id,
-                      onOpen: () => vm.pickProduct(s.product.id),
-                      onQuickLog: () => _quickLog(s.product.id),
-                    ),
-                  const Divider(),
+                if (vm.loggingDay case final day?) _LoggingDayLine(day),
+                if (products.isEmpty)
+                  Gutter(bottom: AppSpacing.md, child: Text(l10n.doseNoProducts))
+                else ...[
+                  SectionHeader.aboveCard(l10n.doseChooseProduct, top: AppSpacing.sm),
+                  ...GroupCardSlice.of([
+                    for (final s in products)
+                      _ProductChoiceRow(
+                        name: s.product.name,
+                        stock: s.validRemaining > 0
+                            ? l10n.stockRemaining(fmt(s.validRemaining), l10n.countUnit(s.product.countUnit))
+                            : l10n.stockEmpty,
+                        quickLogLabel: l10n.doseQuickLog,
+                        quickLogSemantics: l10n.doseQuickLogSemantics(s.product.name),
+                        canQuickLog: vm.canQuickLog(s.product.id),
+                        busy: vm.quickLog.running,
+                        loading: vm.quickLoggingProductId == s.product.id,
+                        onOpen: () => vm.pickProduct(s.product.id),
+                        onQuickLog: () => _quickLog(s.product.id),
+                      ),
+                  ]),
+                  const SizedBox(height: AppSpacing.md),
                 ],
-                ListTile(
-                  leading: const Icon(Symbols.edit_document),
-                  title: Text(l10n.doseOneOffOption),
-                  trailing: const Icon(Symbols.chevron_right),
-                  onTap: vm.startOneOff,
+                Gutter(
+                  child: GroupCard(
+                    children: [
+                      if (products.isEmpty)
+                        ListRow(
+                          leading: IconBadge(const Icon(Symbols.add), tone: context.dsColors.series2),
+                          title: l10n.supplementsAddProduct,
+                          trailing: const Icon(Symbols.chevron_right),
+                          onTap: () => context.pushOnce<void>(AppRoutes.addProduct),
+                        ),
+                      ListRow(
+                        leading: IconBadge(const Icon(Symbols.edit_document), tone: context.dsColors.series2),
+                        title: l10n.doseOneOffOption,
+                        trailing: const Icon(Symbols.chevron_right),
+                        onTap: vm.startOneOff,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -356,18 +365,26 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (product != null) Gutter(child: Text(product.name, style: t.headlineSmall)),
+                  if (product != null) ObjectHeader(product.name),
                   if (vm.loggingDay case final day?) _LoggingDayLine(day),
-                  ValueTile(
-                    icon: Symbols.schedule,
-                    label: l10n.scheduleTime,
-                    value: formatMinutesHhMm(vm.minutes),
-                    onTap: _pickTime,
-                    errorText: vm.timeNotYet && !vm.remindsInstead ? l10n.entryTimeNotYet : null,
+                  Gutter(
+                    top: product == null ? 0 : AppSpacing.lg,
+                    child: GroupCard(
+                      children: [
+                        ValueTile(
+                          icon: Symbols.schedule,
+                          tone: context.dsColors.series2,
+                          label: l10n.scheduleTime,
+                          value: formatMinutesHhMm(vm.minutes),
+                          onTap: _pickTime,
+                          errorText: vm.timeNotYet && !vm.remindsInstead ? l10n.entryTimeNotYet : null,
+                        ),
+                      ],
+                    ),
                   ),
                   if (vm.remindsInstead)
                     Gutter(
-                      top: AppSpacing.xs,
+                      top: AppSpacing.sm,
                       child: Text(
                         l10n.reminderNote(formatMinutesHhMm(vm.minutes)),
                         style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
@@ -375,7 +392,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                     ),
                   if (product != null) ...[
                     Gutter(
-                      top: AppSpacing.sm,
+                      top: AppSpacing.md,
                       child: TextField(
                         controller: _amountCtrl,
                         onChanged: (v) {
@@ -396,7 +413,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                       if (vm.linkCandidate case final candidate?) _LinkChoice(vm, candidate, product),
                   ] else ...[
                     Gutter(
-                      top: AppSpacing.sm,
+                      top: AppSpacing.md,
                       child: TextField(
                         controller: _nameCtrl,
                         decoration: InputDecoration(labelText: l10n.doseNameField),
@@ -406,24 +423,30 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                       top: AppSpacing.md,
                       child: Text(l10n.doseOneOffHint, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
                     ),
-                    for (final line in vm.lines) _OneOffLineFields(key: ObjectKey(line), viewModel: vm, line: line),
-                    if (_linesError) _ErrorLine(l10n.doseNoLines),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: SearchViewButton(
-                          hint: l10n.labelSearchNutrient,
-                          clearTooltip: l10n.searchClearTooltip,
-                          anchor: (context, open) => TextButton.icon(
-                            onPressed: open,
-                            icon: const Icon(Symbols.add),
-                            label: Text(l10n.doseAddNutrient),
+                    for (final line in vm.lines)
+                      Gutter(
+                        key: ObjectKey(line),
+                        top: AppSpacing.md,
+                        child: _OneOffLineFields(viewModel: vm, line: line),
+                      ),
+                    Gutter(
+                      top: AppSpacing.md,
+                      child: GroupCard(
+                        children: [
+                          SearchViewButton(
+                            hint: l10n.labelSearchNutrient,
+                            clearTooltip: l10n.searchClearTooltip,
+                            anchor: (context, open) => ListRow(
+                              leading: IconBadge(const Icon(Symbols.add), tone: context.dsColors.series2),
+                              title: l10n.doseAddNutrient,
+                              onTap: open,
+                            ),
+                            results: _nutrientResults,
                           ),
-                          results: _nutrientResults,
-                        ),
+                        ],
                       ),
                     ),
+                    if (_linesError) Gutter(top: AppSpacing.sm, child: FieldErrorText(l10n.doseNoLines)),
                   ],
                   AnimatedSize(
                     duration: Durations.short4,
@@ -435,11 +458,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                             child: _UlPreviewCard(flags: vm.ulPreview, pack: vm.pack),
                           ),
                   ),
-                  if (vm.isEditing)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.md),
-                      child: DestructiveTile(label: l10n.removeFromDiary, onPressed: _deleteExisting),
-                    ),
+                  if (vm.isEditing) DestructiveCard(label: l10n.removeFromDiary, onPressed: _deleteExisting),
                 ],
               ),
             ),
@@ -464,8 +483,8 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     }
     return [
       for (final d in shown)
-        ListTile(
-          title: Text(d.nameVi),
+        ListRow(
+          title: d.nameVi,
           trailing: Text(unitLabel(d.unit)),
           onTap: () {
             close();
@@ -479,17 +498,16 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
 
 /// "Ghi cho {thứ ngày}": lần uống mới sẽ ghi vào ngày khác hôm nay.
 class _LoggingDayLine extends StatelessWidget {
-  const _LoggingDayLine(this.day, {this.top = 0});
+  const _LoggingDayLine(this.day);
 
   final String day;
-  final double top;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Gutter(
-      top: top,
+      bottom: AppSpacing.sm,
       child: Text(
         l10n.doseLoggingDay(dayWithWeekdayInline(l10n, day, clock.now())),
         style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -514,31 +532,31 @@ class _LinkChoice extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(l10n.doseLinkTitle),
-        RadioGroup<bool>(
-          groupValue: vm.countsAsScheduled,
-          onChanged: (v) {
-            if (v != null) vm.chooseLink(scheduled: v);
-          },
-          child: Column(
-            children: [
-              RadioListTile<bool>(
-                value: true,
-                title: Text(switch (vm.candidateDay) {
-                  CandidateDay.same => l10n.doseEarlyScheduled(time),
-                  CandidateDay.yesterday => l10n.doseLinkYesterday(time),
-                  CandidateDay.dayBefore => l10n.doseLinkDayBefore(time),
-                }),
-                subtitle: Text(l10n.doseLinkScheduledSub(amount, l10n.countUnit(product.countUnit))),
-              ),
-              RadioListTile<bool>(
-                value: false,
-                title: Text(l10n.doseEarlyExtra),
-                subtitle: Text(
-                  vm.candidateWaiting ? l10n.doseLinkExtraWaiting(time) : l10n.doseLinkExtraUnmarked(time),
+        SectionHeader.aboveCard(l10n.doseLinkTitle),
+        Gutter(
+          child: RadioGroup<bool>(
+            groupValue: vm.countsAsScheduled,
+            onChanged: (v) {
+              if (v != null) vm.chooseLink(scheduled: v);
+            },
+            child: GroupCard(
+              children: [
+                RadioRow<bool>(
+                  value: true,
+                  title: switch (vm.candidateDay) {
+                    CandidateDay.same => l10n.doseEarlyScheduled(time),
+                    CandidateDay.yesterday => l10n.doseLinkYesterday(time),
+                    CandidateDay.dayBefore => l10n.doseLinkDayBefore(time),
+                  },
+                  subtitle: l10n.doseLinkScheduledSub(amount, l10n.countUnit(product.countUnit)),
                 ),
-              ),
-            ],
+                RadioRow<bool>(
+                  value: false,
+                  title: l10n.doseEarlyExtra,
+                  subtitle: vm.candidateWaiting ? l10n.doseLinkExtraWaiting(time) : l10n.doseLinkExtraUnmarked(time),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -546,9 +564,9 @@ class _LinkChoice extends StatelessWidget {
   }
 }
 
-/// Ô nhập của một chất khi ghi một lần: lượng, đơn vị (µg/mg hay IU), dạng vitamin E, dạng vitamin A.
+/// Thẻ của một chất khi ghi một lần: lượng, đơn vị (µg/mg hay IU), dạng vitamin E, dạng vitamin A.
 class _OneOffLineFields extends StatelessWidget {
-  const _OneOffLineFields({super.key, required this.viewModel, required this.line});
+  const _OneOffLineFields({required this.viewModel, required this.line});
 
   final SupplementDoseViewModel viewModel;
   final OneOffLine line;
@@ -560,37 +578,35 @@ class _OneOffLineFields extends StatelessWidget {
     final l = line;
     final def = vm.pack.nutrients[l.nutrientId]!;
     final iuCapable = vm.iuCapable(l.nutrientId);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeader(def.nameVi),
-        Gutter(
-          child: TextFormField(
+    return AppCard(
+      title: def.nameVi,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextFormField(
             initialValue: l.amountText,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(labelText: l10n.doseAmountField, suffixText: l.iu ? 'IU' : unitLabel(def.unit)),
             onChanged: (v) => vm.updateLine(l, (x) => x.amountText = v),
           ),
-        ),
-        if (iuCapable)
-          Gutter(
-            top: AppSpacing.sm,
-            child: Align(
+          if (iuCapable) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
               alignment: AlignmentDirectional.centerStart,
-              child: SegmentedButton<bool>(
+              child: PillSegmented<bool>(
+                expand: false,
                 segments: [
-                  ButtonSegment(value: false, label: Text(unitLabel(def.unit))),
-                  const ButtonSegment(value: true, label: Text('IU')),
+                  PillSegment(value: false, label: unitLabel(def.unit)),
+                  const PillSegment(value: true, label: 'IU'),
                 ],
-                selected: {l.iu},
-                onSelectionChanged: (s) => vm.updateLine(l, (x) => x.iu = s.single),
+                selected: l.iu,
+                onChanged: (iu) => vm.updateLine(l, (x) => x.iu = iu),
               ),
             ),
-          ),
-        if (l.nutrientId == 'vitE')
-          Gutter(
-            top: AppSpacing.md,
-            child: DsDropdown<OneOffVitEForm>(
+          ],
+          if (l.nutrientId == 'vitE') ...[
+            const SizedBox(height: AppSpacing.md),
+            DsDropdown<OneOffVitEForm>(
               label: l10n.vitEFormLabel,
               value: l.eForm,
               entries: [
@@ -600,42 +616,16 @@ class _OneOffLineFields extends StatelessWidget {
               ],
               onSelected: (f) => vm.updateLine(l, (x) => x.eForm = f),
             ),
-          ),
-        if (l.nutrientId == 'vitA')
-          CheckboxListTile(
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(l10n.doseVitAPreformed),
-            subtitle: Text(l10n.doseVitABetaHint),
-            value: l.vitAPreformed,
-            onChanged: (v) => vm.updateLine(l, (x) => x.vitAPreformed = v ?? false),
-          ),
-      ],
-    );
-  }
-}
-
-/// Lỗi của cả nhóm (chưa có chất nào): biểu tượng và câu màu lỗi, trình đọc màn hình đọc ngay.
-class _ErrorLine extends StatelessWidget {
-  const _ErrorLine(this.message);
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.error;
-    return Gutter(
-      top: AppSpacing.md,
-      child: Semantics(
-        liveRegion: true,
-        child: Row(
-          children: [
-            Icon(Symbols.error, size: 18, color: color),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color)),
-            ),
           ],
-        ),
+          if (l.nutrientId == 'vitA')
+            CheckboxRow(
+              flush: true,
+              title: l10n.doseVitAPreformed,
+              subtitle: l10n.doseVitABetaHint,
+              value: l.vitAPreformed,
+              onChanged: (v) => vm.updateLine(l, (x) => x.vitAPreformed = v),
+            ),
+        ],
       ),
     );
   }
@@ -652,18 +642,16 @@ class _UlPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    final fg = context.wwColors.onWarningContainer;
-    final over = TextStyle(color: cs.error, fontWeight: FontWeight.w500);
+    final over = t.labelMedium?.copyWith(color: context.dsColors.danger.text);
     final units = NutrientUnits.of(context);
     return NoticeCard(
-      tone: NoticeTone.warning,
-      accentColor: cs.error,
+      tone: NoticeTone.error,
+      icon: Symbols.warning,
       title: l10n.dosePreviewTitle,
       children: [
-        for (final f in flags) ...[
-          const SizedBox(height: AppSpacing.xs),
+        for (final (i, f) in flags.indexed) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.xs),
           Text.rich(
             TextSpan(
               children: [
@@ -679,7 +667,7 @@ class _UlPreviewCard extends StatelessWidget {
                 TextSpan(text: l10n.dosePreviewOver(f.percentOver.round()), style: over),
               ],
             ),
-            style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
+            style: tabularNumberStyle(t.bodyMedium),
           ),
         ],
       ],
@@ -718,10 +706,12 @@ class _ProductChoiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final badge = IconBadge(const Icon(Symbols.pill), tone: context.dsColors.series2);
     if (!canQuickLog) {
-      return ListTile(
-        title: Text(name),
-        subtitle: Text(stock),
+      return ListRow(
+        leading: badge,
+        title: name,
+        subtitle: stock,
         trailing: const Icon(Symbols.chevron_right),
         onTap: onOpen,
       );
@@ -733,24 +723,26 @@ class _ProductChoiceRow extends StatelessWidget {
       excludeSemantics: true,
       onTap: busy ? null : onQuickLog,
       child: FilledButton.tonalIcon(
+        style: DsButtonStyles.small(context),
         onPressed: busy ? null : onQuickLog,
         icon: loading ? const ButtonSpinner() : const Icon(Symbols.add),
         label: Text(quickLogLabel),
       ),
     );
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
-    return ListTile(
-      title: Text(name),
-      subtitle: large
+    return ListRow(
+      leading: badge,
+      title: name,
+      subtitle: large ? null : stock,
+      subtitleWidget: large
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(stock),
-                const SizedBox(height: AppSpacing.xs),
-                button,
+                RowActions(children: [button]),
               ],
             )
-          : Text(stock),
+          : null,
       trailing: large ? null : button,
       onTap: onOpen,
     );

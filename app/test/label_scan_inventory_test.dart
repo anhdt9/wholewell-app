@@ -7,6 +7,7 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/labels.dart';
 
 import 'helpers/pump_app.dart';
@@ -427,7 +428,7 @@ void main() {
 
       // Khôi phục đúng dạng Vitamin E tổng hợp và Vitamin A beta-caroten (ô chọn retinol chưa đánh dấu).
       expect(find.text('Dạng tổng hợp (dl-alpha)'), findsOneWidget);
-      final vitABox = tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
+      final vitABox = tester.widget<CheckboxRow>(find.byType(CheckboxRow));
       expect(vitABox.value, isFalse);
 
       // Đổi tên mới -> Lưu -> Nhật ký hiện tên mới.

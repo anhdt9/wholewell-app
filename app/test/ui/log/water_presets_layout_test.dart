@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 
 import '../../helpers/golden.dart';
 import '../../helpers/pump_app.dart';
@@ -18,7 +19,7 @@ void main() {
     await state.start();
     await pumpApp(tester, state, testWaterLogScreen(state));
 
-    final chips = find.byType(FilterChip);
+    final chips = find.byType(PillChip);
     expect(chips, findsNWidgets(4));
     expect({for (var i = 0; i < 4; i++) tester.getTopLeft(chips.at(i)).dy}, hasLength(1), reason: 'một hàng');
   });
