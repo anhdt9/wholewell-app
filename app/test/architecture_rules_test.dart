@@ -265,7 +265,7 @@ void main() {
     expect(_importOrExport.firstMatch("export '../../food/y.dart';")?.group(1), '../../food/y.dart');
   });
 
-  group('giao diện theo Material 3 (đặc tả ui-dong-bo)', () {
+  group('giao diện theo thiết kế dai-tu-giao-dien (trước đó ui-dong-bo)', () {
     final uiDirs = ['lib', '../packages/design_system/lib'];
 
     test('không dùng thành phần ngoài Material 3 hoặc đã thay', () {
@@ -299,7 +299,7 @@ void main() {
       expect(offenders, isEmpty);
     });
 
-    test('màn không đặt cỡ chữ: kiểu chữ lấy từ thang chữ Material 3', () {
+    test('màn không đặt cỡ chữ: kiểu chữ lấy từ thang chữ của design_system', () {
       final offenders = _violations('lib/ui', (s) => RegExp(r'\bfontSize\s*:').hasMatch(_code(s)));
       expect(offenders, isEmpty);
     });
@@ -315,6 +315,31 @@ void main() {
         'lib/ui/nutrient/widgets/nutrient_detail_screen.dart': 1,
         'lib/ui/onboarding/widgets/welcome_view.dart': 1,
       });
+    });
+
+    test('màn chỉ ghép thành phần dùng chung: chỗ tự dựng thành phần, màu, độ đậm, bo góc chỉ được giảm', () {
+      // Thiết kế dai-tu-giao-dien, quyết định 6: màn trong lib/ui/<tính năng>/ dùng GroupCard, ListRow, AppCard,
+      // PillSegmented, PillChip, hộp thoại và bảng đáy dùng chung; màu, độ đậm, bo góc lấy từ theme và token. Mỗi PR màn
+      // hình (PR 4a–4d) xóa phần của mình; xong thì danh sách rỗng.
+      final found = <String, int>{};
+      for (final f in _dartFiles('lib/ui')) {
+        final path = _rel(f);
+        final parts = path.split('/');
+        if (parts.length >= 4 && _uiShared.contains(parts[2])) continue;
+        final n = _rawComponents(_code(f.readAsStringSync()));
+        if (n > 0) found[path] = n;
+      }
+      expect(found, _rawComponentAllowance);
+    });
+
+    test('đếm chỗ tự dựng thành phần nhận đúng lời gọi', () {
+      expect(_rawComponents('ListTile(title: x)'), 1);
+      expect(_rawComponents('SegmentedButton<bool>(segments: s)'), 1);
+      expect(_rawComponents('Card.outlined(child: x); Card(child: y)'), 2);
+      expect(_rawComponents('VerticalDivider(); AppCard(child: x); GroupCard(children: c); PillChip(label: l)'), 0);
+      expect(_rawComponents('TextStyle(fontWeight: FontWeight.w500, color: Colors.red)'), 2);
+      expect(_rawComponents('BorderRadius.circular(8); const Color(0xFF000000)'), 2);
+      expect(_rawComponents('showDialog<void>(context: c); showModalBottomSheet(context: c)'), 2);
     });
 
     test('đếm khoảng cách viết tay nhận đúng lời gọi', () {
@@ -391,3 +416,72 @@ List<String> _topLevelArgs(String s) {
       if (a.isNotEmpty) a,
   ];
 }
+
+/// Chỗ tự dựng thành phần trong màn (thiết kế dai-tu-giao-dien, quyết định 6): dòng, thẻ, vạch chia, nút chọn, thẻ lọc,
+/// hộp thoại, bảng đáy của Flutter; màu, độ đậm, bo góc viết tay.
+final _rawComponentPatterns = [
+  RegExp(
+    r'\b(?:ListTile|SwitchListTile|CheckboxListTile|RadioListTile|Divider|SegmentedButton|FilterChip|ChoiceChip|'
+    r'AlertDialog)\s*(?:<[^>()]*>)?\s*\(',
+  ),
+  RegExp(r'\bCard(?:\.\w+)?\s*\('),
+  RegExp(r'\bshowDialog\b'),
+  RegExp(r'\bshowModalBottomSheet\b'),
+  RegExp(r'\bfontWeight\s*:'),
+  RegExp(r'\bColor\(0x'),
+  RegExp(r'\bColors\.'),
+  RegExp(r'\bBorderRadius\.circular\('),
+];
+
+int _rawComponents(String code) => _rawComponentPatterns.fold(0, (n, r) => n + r.allMatches(code).length);
+
+/// Số chỗ tự dựng thành phần còn lại mỗi tệp (đếm ngày 10/12/2026). Chỉ được giảm.
+const _rawComponentAllowance = <String, int>{
+  'lib/ui/backup/widgets/backup_restore_screen.dart': 2,
+  'lib/ui/backup/widgets/backup_secret_dialog.dart': 4,
+  'lib/ui/backup/widgets/drive_consent_screen.dart': 1,
+  'lib/ui/backup/widgets/restore_drive_backup_screen.dart': 1,
+  'lib/ui/body_metrics_fields.dart': 2,
+  'lib/ui/diary/widgets/diary_day_screen.dart': 1,
+  'lib/ui/diary/widgets/diary_screen.dart': 1,
+  'lib/ui/food/widgets/add_food_screen.dart': 6,
+  'lib/ui/food/widgets/food_portion_screen.dart': 1,
+  'lib/ui/food/widgets/label_food_screen.dart': 3,
+  'lib/ui/food/widgets/quantity_stepper.dart': 2,
+  'lib/ui/home/widgets/home_screen.dart': 2,
+  'lib/ui/log/widgets/water_log_screen.dart': 1,
+  'lib/ui/log/widgets/workout_log_screen.dart': 3,
+  'lib/ui/me/widgets/day_times_screen.dart': 1,
+  'lib/ui/me/widgets/display_settings_screen.dart': 6,
+  'lib/ui/me/widgets/me_screen.dart': 4,
+  'lib/ui/me/widgets/notification_settings_screen.dart': 4,
+  'lib/ui/me/widgets/privacy_screen.dart': 4,
+  'lib/ui/me/widgets/sources_screen.dart': 2,
+  'lib/ui/me/widgets/wipe_data_dialog.dart': 1,
+  'lib/ui/nutrient/widgets/nutrient_detail_screen.dart': 9,
+  'lib/ui/onboarding/widgets/consent_view.dart': 3,
+  'lib/ui/onboarding/widgets/welcome_view.dart': 2,
+  'lib/ui/schedule/widgets/edit_schedule_screen.dart': 3,
+  'lib/ui/schedule/widgets/reminder_confirm_sheet.dart': 2,
+  'lib/ui/schedule/widgets/repeat_section.dart': 2,
+  'lib/ui/schedule/widgets/schedule_set_dialog.dart': 3,
+  'lib/ui/schedule/widgets/time_slot_screen.dart': 2,
+  'lib/ui/schedule/widgets/timetable_screen.dart': 7,
+  'lib/ui/schedule/widgets/today_doses_screen.dart': 3,
+  'lib/ui/supplements/widgets/brand_suggest_field.dart': 2,
+  'lib/ui/supplements/widgets/dsld_search_results.dart': 2,
+  'lib/ui/supplements/widgets/product_boxes_screen.dart': 1,
+  'lib/ui/supplements/widgets/product_detail_screen.dart': 11,
+  'lib/ui/supplements/widgets/scan_product_screen.dart': 11,
+  'lib/ui/supplements/widgets/supplement_dose_screen.dart': 11,
+  'lib/ui/supplements/widgets/supplements_screen.dart': 8,
+  'lib/ui/today/widgets/energy_macro_card.dart': 2,
+  'lib/ui/today/widgets/macro_table.dart': 2,
+  'lib/ui/today/widgets/next_dose_card.dart': 4,
+  'lib/ui/today/widgets/nutrient_group_list.dart': 2,
+  'lib/ui/today/widgets/nutrient_section.dart': 2,
+  'lib/ui/today/widgets/reminder_cards.dart': 2,
+  'lib/ui/today/widgets/today_alerts_sheet.dart': 3,
+  'lib/ui/today/widgets/warnings_box.dart': 3,
+  'lib/ui/today/widgets/water_card.dart': 1,
+};

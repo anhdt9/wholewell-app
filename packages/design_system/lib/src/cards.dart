@@ -1,0 +1,116 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'ds_colors.dart';
+import 'tokens.dart';
+
+/// Ô biểu tượng (thiết kế dai-tu-giao-dien, mục Thẻ, lưu ý, nhãn, ô biểu tượng): ô 32 dp bo 8, nền màu [tone] nhạt
+/// (10% sáng, 14% tối), biểu tượng 18 dp màu chữ của [tone]; [tone] null là ô trung tính (nền rãnh, biểu tượng chữ phụ).
+/// [large]: ô 48 dp bo 12, biểu tượng 24 dp, cho trạng thái trống và lỗi. Chỉ để nhìn: trình đọc màn hình bỏ qua.
+class IconBadge extends StatelessWidget {
+  const IconBadge(this.icon, {super.key, this.tone, this.large = false});
+
+  /// Biểu tượng; cỡ và màu lấy từ `IconTheme` của ô.
+  final Widget icon;
+  final DsTone? tone;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.dsColors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final tone = this.tone;
+    final background = tone == null ? ds.track : tone.color.withValues(alpha: dark ? 0.14 : 0.10);
+    final foreground = tone == null ? ds.textSecondary : tone.text;
+    final size = large ? AppSize.iconBadgeLarge : AppSize.iconBadge;
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: large ? AppRadius.fieldRadius : AppRadius.smallRadius,
+          ),
+          child: Center(
+            child: IconTheme(
+              data: IconThemeData(size: large ? 24 : 18, color: foreground),
+              child: icon,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Thẻ nội dung (thiết kế dai-tu-giao-dien): nền thẻ, bo 20, viền mờ, đệm 12. Đầu thẻ (khi có [title]): [icon] (thường
+/// là [IconBadge]), tiêu đề 15/22 đậm 600, [trailing] (mũi tên, nút nhỏ); đầu thẻ cách thân 8. [onTap]: cả thẻ chạm được.
+class AppCard extends StatelessWidget {
+  const AppCard({
+    super.key,
+    this.icon,
+    this.title,
+    this.trailing,
+    this.child,
+    this.onTap,
+    this.color,
+    this.padding = const EdgeInsets.all(AppSpacing.md),
+  });
+
+  final Widget? icon;
+  final String? title;
+  final Widget? trailing;
+  final Widget? child;
+  final VoidCallback? onTap;
+
+  /// Nền khác nền thẻ (vd. thẻ cần thao tác).
+  final Color? color;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.dsColors;
+    final t = Theme.of(context).textTheme;
+    final hasHeader = title != null || icon != null || trailing != null;
+    final header = Row(
+      children: [
+        if (icon != null) ...[icon!, const SizedBox(width: AppSize.rowGap)],
+        Expanded(child: title == null ? const SizedBox.shrink() : Text(title!, style: t.titleSmall)),
+        if (trailing != null) ...[const SizedBox(width: AppSpacing.sm), trailing!],
+      ],
+    );
+    final body = Padding(
+      padding: padding,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (hasHeader) header,
+          if (hasHeader && child != null) const SizedBox(height: AppSpacing.sm),
+          ?child,
+        ],
+      ),
+    );
+    return Material(
+      color: color ?? ds.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.cardRadius,
+        side: BorderSide(color: ds.borderSubtle),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null ? body : InkWell(onTap: onTap, child: body),
+    );
+  }
+}
+
+/// Kiểu nút dùng chung ngoài theme (thiết kế dai-tu-giao-dien, mục Nút).
+abstract final class DsButtonStyles {
+  /// Nút nhỏ trong dòng, trong thẻ ("Đã uống", "Bỏ qua", "＋ Ghi"): cao 32, đệm ngang 12, chữ 13/18 đậm 600. Dùng với
+  /// nút phụ (`FilledButton.tonal`) hoặc nút viền, không dùng nút chính vì lặp trên nhiều dòng.
+  static ButtonStyle small(BuildContext context) => ButtonStyle(
+    minimumSize: const WidgetStatePropertyAll(Size(48, AppSize.smallButton)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: AppSpacing.md)),
+    textStyle: WidgetStatePropertyAll(Theme.of(context).textTheme.labelMedium),
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    visualDensity: VisualDensity.standard,
+  );
+}

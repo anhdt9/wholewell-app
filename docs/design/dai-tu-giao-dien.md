@@ -194,7 +194,7 @@ Màn trong `app/lib/ui/<tính năng>/` chỉ ghép các widget này. Cột "Thay
 |---|---|---|
 | Tiêu đề nhóm (`SectionHeader`) | `SectionHeader` hiện có | 13/18, đậm 600, màu tiêu đề nhóm. Trên 16, dưới 8. **Nằm trên thẻ: lùi 12** vào trong (thẳng ô biểu tượng, chữ trong thẻ); nằm trên nội dung không bọc thẻ (hàng thẻ lọc, đoạn chữ): thẳng lề 16. Có phần đuôi (vd. nút chọn "Hôm nay · 7 ngày"): cùng hàng, thiếu chỗ thì xuống dưới (như PR #205) |
 | Thẻ nhóm (`GroupCard`) | `ListTile` trải ngang dưới tiêu đề nhóm | nền thẻ, bo 20, viền mờ; không đệm, các dòng tự đệm; tự kẻ vạch chia giữa các dòng |
-| Dòng (`ListRow`) | `ListTile`, `ValueTile`, `EntryTile`, `SwitchListTile`, `CheckboxListTile`, `RadioListTile` | Đệm dọc 8, ngang 12. **Đầu dòng** (một trong): ô biểu tượng 32; ô chọn hoặc nút radio đặt trong cột 32 (chữ thẳng các dòng có ô biểu tượng); không có gì. **Tên**: 15/22, đậm 500. **Dòng phụ**: 13/18, chữ phụ, tối đa 2 hàng (chỗ thiết kế cho phép thì nhiều hơn, vd. Nguồn số liệu). **Đuôi** (một trong): mũi tên ›; giá trị 15/22 số đều (giá trị phụ 13/18 chữ phụ); bút ✎ (sửa giá trị tại chỗ); công tắc; nút nhỏ 32. Chữ cách đuôi 8. Chữ 200% hoặc chật: giá trị xuống dưới tên (như `ValueTile` hiện nay) |
+| Dòng (`ListRow`) | `ListTile`, `ValueTile`, `EntryTile`, `SwitchListTile`, `CheckboxListTile`, `RadioListTile` | Đệm dọc 8, ngang 12. **Đầu dòng** (một trong): ô biểu tượng 32; ô chọn hoặc nút radio đặt trong cột 32 (chữ thẳng các dòng có ô biểu tượng); không có gì. **Tên**: 15/22, đậm 500. **Dòng phụ**: 13/18, chữ phụ, tối đa 2 hàng (chỗ thiết kế cho phép thì nhiều hơn, vd. Nguồn số liệu). **Đuôi** (một trong): mũi tên ›; giá trị 15/22 số đều (giá trị phụ 13/18 chữ phụ); bút ✎ (sửa giá trị tại chỗ); công tắc; nút nhỏ 32. Chữ cách đuôi 12. Chữ 200% hoặc chật: giá trị xuống dưới tên (như `ValueTile` hiện nay) |
 | Dòng con (`ListRow.sub`) | dòng thụt trong nhóm gập mở, nguồn của một chất, thành phần trong Sản phẩm | Không đầu dòng; thẳng đầu chữ của dòng cha (56 từ mép thẻ khi cha có ô biểu tượng; 28 khi không); tên 13/18 đậm 500; giá trị 13/18 số đều; đệm dọc 8 |
 | Vạch chia | `Divider` | 1 px viền mờ; từ đầu chữ (56, hoặc 12 khi dòng không có đầu dòng) tới mép phải thẻ; không có trên dòng đầu, dưới dòng cuối |
 | Dòng phá hủy (`DestructiveTile`) | `DestructiveTile` | một dòng: ô biểu tượng đỏ, tên đỏ (tông chữ), không mũi tên; nằm trong thẻ nhóm cuối trang |
@@ -237,7 +237,7 @@ Màn trong `app/lib/ui/<tính năng>/` chỉ ghép các widget này. Cột "Thay
 | Widget | Thay cho | Quy cách |
 |---|---|---|
 | Nút chọn (`PillSegmented`) | `SegmentedButton`, `YesNoField` | Khung rãnh, tròn hết, cao 36, đệm 4. Ô chia đều, hoặc theo chữ khi đặt cạnh tiêu đề. Ô đang chọn: nền chọn, chữ thương hiệu (tông chữ) 13/18 đậm 600. Ô thường: chữ phụ, đậm 500. Không ✓, không viền. Ô chỉ có biểu tượng: biểu tượng 18 và tên cho trình đọc màn hình. Trình đọc màn hình đọc "đã chọn" |
-| Thẻ lọc (`PillChip`, hàng thẻ lọc) | `FilterChip`, `MealChips` | Cao 32, đệm ngang 12, tròn hết, 13/18. Đang chọn: nền chọn, chữ thương hiệu đậm 600. Thường: không nền, viền mờ, chữ phụ đậm 500. Hai thẻ cách 8. Hàng thẻ cuộn ngang, thẻ đầu thẳng lề 16 |
+| Thẻ lọc (`PillChip`, hàng thẻ lọc) | `FilterChip`, `MealChips` | Cao 32, đệm ngang 12, tròn hết, 13/18. Đang chọn: nền chọn, chữ thương hiệu đậm 600. Thường: nền thẻ, viền mờ, chữ phụ đậm 500. Hai thẻ cách 8. Hàng thẻ cuộn ngang, thẻ đầu thẳng lề 16 |
 | Công tắc | `Switch` | 40 × 24, nút tròn 18. Bật: nền thương hiệu, nút trắng. Tắt: rãnh, viền ô nhập. Cả dòng là vùng chạm |
 | Ô chọn, nút radio | `Checkbox`, `Radio` | 18 (ô chọn bo 4); chọn: thương hiệu; đặt ở đầu dòng |
 | Ô nhập | `TextField`, `TextFormField` | Cao 44, bo 12, nền thẻ. Viền 1 px viền ô nhập; đang gõ 2 px thương hiệu; lỗi 2 px đỏ. Nhãn trong ô 15/22 chữ phụ, nổi lên viền 12/16 khi có chữ. Đơn vị ở đuôi, chữ phụ. Chữ giúp, lỗi 12/16, cách ô 4; lỗi có biểu tượng. Hai ô xếp dọc cách 12; hai ô cạnh nhau cách 8 |
@@ -637,20 +637,19 @@ Làm sau khi PR #205, #206 gộp. Mỗi PR có test đi kèm và cài bản dev 
      - phần kiểm trợ năng đổi ngưỡng vùng chạm từ 48 xuống 32 dp;
      - sửa các test đo cỡ.
    - Tài liệu: README thiết kế và AGENTS bỏ "Material 3 làm chuẩn"; các thiết kế cũ bị thay ghi chú trỏ về tệp này.
-2. **PR 2, biểu tượng.**
-   - Thêm một gói Phosphor: giấy phép MIT, chạy được với Flutter 3.50; chọn lúc làm, hỏi chủ dự án trước khi tải.
-   - Thay mọi biểu tượng.
-   - Thêm ô biểu tượng.
-   - Kiểm cỡ APK không vượt ngân sách của `release.yml`.
-3. **PR 3, thành phần.**
+2. **PR 2, thành phần** (đổi chỗ với biểu tượng ngày 10/12/2026 vì gói biểu tượng chờ chủ dự án cho tải).
    - Các widget ở mục "Thành phần dùng chung" chưa có, hoặc sửa cái đang có:
-     - thẻ nhóm, dòng (gồm dòng con), thẻ nội dung;
+     - thẻ nhóm, dòng (gồm dòng con), thẻ nội dung, ô biểu tượng;
      - thẻ lưu ý ba mức, nhãn trạng thái;
      - nút chọn, thẻ lọc, nút nhỏ;
      - nút ghim đáy có dải mờ;
      - trống, lỗi tải.
    - Test bộ thành phần.
    - Luật kiểm soát kèm danh sách ngoại lệ.
+3. **PR 3, biểu tượng.**
+   - Thêm một gói Phosphor: giấy phép MIT, chạy được với Flutter 3.50; hỏi chủ dự án trước khi tải.
+   - Thay mọi biểu tượng; ô biểu tượng nhận biểu tượng hai tông.
+   - Kiểm cỡ APK không vượt ngân sách của `release.yml`.
 4. **PR 4, màn hình, chia theo nhóm.** Mỗi PR xóa phần ngoại lệ của mình.
    - 4a: Tôi và các màn cài đặt, sao lưu, thiết lập ban đầu, trạng thái dữ liệu (ít rủi ro nhất, làm trước).
    - 4b: Bổ sung, Chi tiết sản phẩm, Hộp, Thêm sản phẩm, Xác nhận thành phần, Sửa dòng, Thông tin sản phẩm, Đặt lịch, Thêm giờ uống, Thời gian biểu, Lần uống hôm nay, Chưa đánh dấu, các bảng đáy lịch.
@@ -677,10 +676,30 @@ PR 1 (nền móng, 10/12/2026):
 - **Lần uống hôm nay:** dấu 18 (bằng một dòng phụ) và lề dòng 8 để cụm giờ, dấu vẫn nằm giữa dòng; cột giờ 14/20 đậm 600 để "Đánh dấu cả N" một dòng ở chữ 200%, 360 dp.
 - **Thẻ cảnh báo vượt giới hạn ở Hôm nay:** tên chất và lượng dùng cỡ tiêu đề thẻ lưu ý (15/22). Cỡ 17 cũ tràn 6 px ở chữ 200%.
 - **Nút xuống hàng trong thẻ lưu ý, thẻ "Bạn có biết", thẻ nhắc cách nhau 8.** Trước đây vùng chạm 48 tự tạo khoảng này.
-- **Chưa đổi ở PR 1, để PR 3 và PR 4:**
+- **Chưa đổi ở PR 1, để PR 2 trở đi:**
   - thanh tab nổi (vẫn cao 64);
   - dấu ✓ của nút chọn, thẻ lọc;
   - màu theo nghĩa ở từng chỗ: cảnh báo vượt giới hạn vẫn nền hổ phách, số đỏ; mũi tên đạm béo carb vẫn hổ phách.
+
+PR 2 (thành phần, 10/12/2026):
+- **Widget mới** trong `design_system`:
+  - `GroupCard`, `ListRow`, `ListSubRow`;
+  - `AppCard`, `IconBadge`;
+  - `PillSegmented`, `PillChip`;
+  - `DsButtonStyles.small`;
+  - `SectionHeader.aboveCard`.
+- **`ListRow` dựng trên `ListTile`** để giữ trợ năng, tiêu điểm, trạng thái tắt.
+  - `ListTile` dùng cùng một khoảng cho đầu dòng–chữ và chữ–đuôi, nên chữ cách đuôi 12 (thiết kế ghi 8).
+  - `ListTile` không tự cao theo đầu dòng, nên dòng có đầu dòng đặt cao tối thiểu 48.
+- **Thẻ lọc ở trạng thái thường có nền thẻ** (thiết kế ghi "không nền"), để trên nền màn vẫn thấy là chạm được; giống tài liệu gốc của chủ dự án.
+- **Nút chọn:** mỗi ô cao 36 là vùng chạm; khối đang chọn lùi 4 dp trong khung.
+- **Áp ngay cho widget dùng chung đang có**, nên mọi màn dùng chúng đổi theo:
+  - thẻ lưu ý: đệm 12, thân chữ chính, mức nguy hiểm viền đỏ 30%;
+  - trạng thái trống, lỗi: ô biểu tượng lớn 48, câu 15/22;
+  - nút ghim đáy: dải mờ 24 dp phía trên, cách đáy 12;
+  - chọn bữa (`MealChips`): thẻ lọc viên thuốc;
+  - câu Có/Không (`YesNoField`): nút chọn viên thuốc.
+- **Luật kiểm trong `architecture_rules_test`:** đếm ngày 10/12/2026 có 155 chỗ tự dựng trong 47 tệp. Danh sách chỉ được giảm.
 
 ## Rủi ro
 

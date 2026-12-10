@@ -629,6 +629,229 @@ void main() {
     expect(extended(), isTrue);
   });
 
+  group('thành phần dùng chung (thiết kế dai-tu-giao-dien)', () {
+    Widget app(Widget body, {Brightness b = Brightness.light, double scale = 1}) => MaterialApp(
+      theme: _theme(b),
+      home: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+          child: Scaffold(body: SingleChildScrollView(child: body)),
+        ),
+      ),
+    );
+
+    Widget rows() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionHeader.aboveCard('Nhóm'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: GroupCard(
+            children: [
+              ListRow(
+                leading: const IconBadge(Icon(Icons.person)),
+                title: 'Hồ sơ',
+                subtitle: 'Nam · 35 tuổi',
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {},
+              ),
+              ListRow(leading: const IconBadge(Icon(Icons.alarm)), title: 'Giờ trong ngày', onTap: () {}),
+              const ListSubRow(title: 'Magie', value: '250 mg'),
+            ],
+          ),
+        ),
+        const SectionHeader('Trải ngang'),
+        ListRow(title: 'Không đầu dòng', onTap: () {}),
+      ],
+    );
+
+    testWidgets('dòng: một hàng có ô biểu tượng 48, hai hàng 56, không đầu dòng 40; dòng con 34', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(app(rows()));
+      double h(String title) =>
+          tester.getSize(find.ancestor(of: find.text(title), matching: find.byType(ListTile))).height;
+      expect(h('Hồ sơ'), 56);
+      expect(h('Giờ trong ngày'), 48);
+      expect(h('Không đầu dòng'), 40);
+      expect(tester.getSize(find.ancestor(of: find.text('Magie'), matching: find.byType(Padding)).first).height, 34);
+    });
+
+    testWidgets('thẻ nhóm: lề 16, dòng đệm 12, ô biểu tượng 32, chữ cách 12; tiêu đề nhóm lùi 12 thẳng ô biểu tượng', (
+      tester,
+    ) async {
+      _phone(tester);
+      await tester.pumpWidget(app(rows()));
+      final card = tester.getRect(find.byType(GroupCard));
+      expect(card.left, 16);
+      final badge = tester.getRect(find.byType(IconBadge).first);
+      expect(badge.size, const Size.square(AppSize.iconBadge));
+      expect(badge.left - card.left, AppSpacing.md);
+      expect(tester.getRect(find.text('Hồ sơ')).left - card.left, GroupCard.iconRowTextInset);
+      expect(tester.getRect(find.text('Nhóm')).left, badge.left, reason: 'tiêu đề nhóm thẳng ô biểu tượng');
+      expect(tester.getRect(find.text('Magie')).left - card.left, GroupCard.iconRowTextInset, reason: 'dòng con');
+      // Trải ngang: đệm 16 như lề màn.
+      expect(tester.getRect(find.text('Không đầu dòng')).left, AppSpacing.lg);
+      expect(tester.getRect(find.text('Trải ngang')).left, AppSpacing.lg);
+      // Vạch chia giữa các dòng, từ đầu chữ.
+      final dividers = find.descendant(of: find.byType(GroupCard), matching: find.byType(Divider));
+      expect(dividers, findsNWidgets(2));
+      expect(tester.widget<Divider>(dividers.first).indent, GroupCard.iconRowTextInset);
+    });
+
+    testWidgets('nút chọn viên thuốc: cao 36, không ✓, đọc "đã chọn"; ô chỉ có biểu tượng có tên', (tester) async {
+      _phone(tester);
+      String? picked = 'a';
+      late StateSetter rebuild;
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) {
+              rebuild = setState;
+              return Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  children: [
+                    PillSegmented<String>(
+                      segments: const [
+                        PillSegment(value: 'a', label: 'Hôm nay'),
+                        PillSegment(value: 'b', label: '7 ngày'),
+                      ],
+                      selected: picked,
+                      onChanged: (v) => setState(() => picked = v),
+                    ),
+                    PillSegmented<int>(
+                      expand: false,
+                      segments: const [
+                        PillSegment(value: 0, icon: Icon(Icons.brightness_auto), semanticLabel: 'Theo hệ thống'),
+                        PillSegment(value: 1, icon: Icon(Icons.light_mode), semanticLabel: 'Sáng'),
+                      ],
+                      selected: null,
+                      onChanged: (_) {},
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(PillSegmented<String>)).height, AppSize.segmented);
+      expect(find.byIcon(Icons.check), findsNothing);
+      expect(tester.getSemantics(find.text('Hôm nay')), isSemantics(isSelected: true, isButton: true));
+      await tester.tap(find.text('7 ngày'));
+      await tester.pumpAndSettle();
+      expect(picked, 'b');
+      rebuild(() {});
+      expect(find.bySemanticsLabel('Theo hệ thống'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(_tapTarget));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
+
+    testWidgets('thẻ lọc viên thuốc: cao 32, không ✓, chạm đổi chọn; nút nhỏ cao 32', (tester) async {
+      _phone(tester);
+      var on = false;
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) => Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  PillChip(label: 'Sáng', selected: on, onSelected: (v) => setState(() => on = v)),
+                  FilledButton.tonal(style: DsButtonStyles.small(context), onPressed: () {}, child: const Text('Ghi')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(PillChip)).height, AppSize.smallButton);
+      expect(find.byIcon(Icons.check), findsNothing);
+      await tester.tap(find.text('Sáng'));
+      await tester.pump();
+      expect(on, isTrue);
+      expect(tester.getSize(find.byType(FilledButton)).height, AppSize.smallButton);
+    });
+
+    testWidgets('thẻ nội dung đệm 12; ô biểu tượng 32 và 48; thẻ lưu ý nguy hiểm có viền đỏ', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                children: [
+                  AppCard(
+                    icon: IconBadge(const Icon(Icons.water_drop), tone: context.dsColors.series4),
+                    title: 'Nước uống',
+                    child: const Text('830 ml'),
+                  ),
+                  const IconBadge(Icon(Icons.inbox), large: true),
+                  const NoticeCard(tone: NoticeTone.error, title: 'Vượt', message: 'Một câu.'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final card = tester.getRect(find.byType(AppCard));
+      expect(tester.getRect(find.byType(IconBadge).first).topLeft - card.topLeft, const Offset(12, 12));
+      expect(tester.getSize(find.byType(IconBadge).last), const Size.square(AppSize.iconBadgeLarge));
+      final notice = tester.widget<Card>(find.descendant(of: find.byType(NoticeCard), matching: find.byType(Card)));
+      final side = (notice.shape! as RoundedRectangleBorder).side;
+      expect(side.color, _theme().colorScheme.error.withValues(alpha: 0.3));
+    });
+
+    for (final b in Brightness.values) {
+      for (final (width, scale) in [(320.0, 1.0), (360.0, 2.0)]) {
+        testWidgets('$b, ${width.round()} dp, chữ ${(scale * 100).round()}%: không tràn, đạt trợ năng', (tester) async {
+          _phone(tester, Size(width, 1600));
+          final handle = tester.ensureSemantics();
+          await tester.pumpWidget(
+            app(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  rows(),
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: PillSegmented<bool>(
+                      segments: const [
+                        PillSegment(value: true, label: 'Có'),
+                        PillSegment(value: false, label: 'Không'),
+                      ],
+                      selected: true,
+                      onChanged: (_) {},
+                    ),
+                  ),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      for (final l in ['Sáng', 'Trưa', 'Tối', 'Phụ'])
+                        PillChip(label: l, selected: l == 'Sáng', onSelected: (_) {}),
+                    ],
+                  ),
+                ],
+              ),
+              b: b,
+              scale: scale,
+            ),
+          );
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(_tapTarget));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          handle.dispose();
+        });
+      }
+    }
+  });
+
   group('golden', () {
     for (final b in Brightness.values) {
       for (final scale in [1.0, 2.0]) {

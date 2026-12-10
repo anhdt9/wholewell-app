@@ -3,12 +3,15 @@
 /// `DsPalette` và chuỗi vào.
 library;
 
+export 'src/cards.dart';
 export 'src/data_viz.dart';
 export 'src/date_picker.dart';
 export 'src/dialog_scaffold.dart';
 export 'src/dropdown.dart';
 export 'src/ds_colors.dart';
 export 'src/fab_and_search.dart';
+export 'src/pills.dart';
+export 'src/rows.dart';
 export 'src/sheet.dart';
 export 'src/theme.dart';
 export 'src/tokens.dart';

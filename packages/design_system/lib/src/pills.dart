@@ -1,0 +1,178 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'ds_colors.dart';
+import 'tokens.dart';
+
+/// Một ô của [PillSegmented]: chữ, biểu tượng, hoặc cả hai. Ô chỉ có biểu tượng cần [semanticLabel].
+@immutable
+class PillSegment<T> {
+  const PillSegment({required this.value, this.label, this.icon, this.semanticLabel})
+    : assert(label != null || icon != null, 'PillSegment needs a label or an icon');
+
+  final T value;
+  final String? label;
+  final Widget? icon;
+
+  /// Tên đọc cho trình đọc màn hình (bắt buộc khi ô chỉ có biểu tượng).
+  final String? semanticLabel;
+}
+
+/// Nút chọn kiểu viên thuốc (thiết kế dai-tu-giao-dien, thay `SegmentedButton`). Khung rãnh tròn hết cao 36; ô đang
+/// chọn là khối nền chọn lùi 4 dp trong khung, chữ thương hiệu đậm 600; ô thường chữ phụ đậm 500. Không ✓, không viền.
+///
+/// Chọn một; [selected] null khi chưa chọn ô nào. [expand]: các ô chia đều bề ngang (mặc định); không thì mỗi ô rộng
+/// theo chữ (vd. đặt cạnh tiêu đề). Cả ô cao 36 là vùng chạm; trình đọc màn hình đọc ô đang chọn là "đã chọn".
+class PillSegmented<T> extends StatelessWidget {
+  const PillSegmented({
+    super.key,
+    required this.segments,
+    required this.selected,
+    required this.onChanged,
+    this.expand = true,
+  });
+
+  final List<PillSegment<T>> segments;
+  final T? selected;
+
+  /// null: cả nút tắt.
+  final ValueChanged<T>? onChanged;
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.dsColors;
+    final cells = [
+      for (final s in segments)
+        _PillCell(
+          label: s.label,
+          icon: s.icon,
+          semanticLabel: s.semanticLabel,
+          selected: s.value == selected,
+          onTap: onChanged == null ? null : () => onChanged!(s.value),
+        ),
+    ];
+    return DecoratedBox(
+      decoration: BoxDecoration(color: ds.track, borderRadius: AppRadius.pillRadius),
+      child: IntrinsicHeight(
+        child: Row(
+          mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [for (final c in cells) expand ? Expanded(child: c) : c],
+        ),
+      ),
+    );
+  }
+}
+
+class _PillCell extends StatelessWidget {
+  const _PillCell({
+    required this.label,
+    required this.icon,
+    required this.semanticLabel,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String? label;
+  final Widget? icon;
+  final String? semanticLabel;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  /// Khung cao [AppSize.segmented], ô trong lùi [AppSpacing.xs] mỗi phía.
+  static const double _innerHeight = AppSize.segmented - 2 * AppSpacing.xs;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.dsColors;
+    final enabled = onTap != null;
+    final fg = selected ? ds.brand.text : ds.textSecondary;
+    final color = enabled ? fg : fg.withValues(alpha: 0.38);
+    final style = Theme.of(context).textTheme.labelMedium
+        ?.copyWith(color: color, fontWeight: selected ? FontWeight.w600 : FontWeight.w500);
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (icon != null)
+          IconTheme(
+            data: IconThemeData(size: 18, color: color),
+            child: icon!,
+          ),
+        if (icon != null && label != null) const SizedBox(width: AppSpacing.xs),
+        if (label != null)
+          Flexible(
+            child: Text(label!, style: style, textAlign: TextAlign.center),
+          ),
+      ],
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      enabled: enabled,
+      label: semanticLabel,
+      excludeSemantics: semanticLabel != null,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xs),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            constraints: const BoxConstraints(minHeight: _innerHeight, minWidth: _innerHeight),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? ds.selected : ds.selected.withValues(alpha: 0),
+              borderRadius: AppRadius.pillRadius,
+            ),
+            child: content,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Thẻ lọc kiểu viên thuốc (thiết kế dai-tu-giao-dien, thay `FilterChip`): cao 32, đệm ngang 12, tròn hết, không ✓.
+/// Đang chọn: nền chọn, chữ thương hiệu đậm 600. Thường: nền thẻ, viền mờ, chữ phụ đậm 500. Hai thẻ cách nhau 8.
+class PillChip extends StatelessWidget {
+  const PillChip({super.key, required this.label, required this.selected, required this.onSelected});
+
+  final String label;
+  final bool selected;
+
+  /// Nhận giá trị chọn mới (ngược [selected]); null: thẻ tắt.
+  final ValueChanged<bool>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.dsColors;
+    final enabled = onSelected != null;
+    final fg = selected ? ds.brand.text : ds.textSecondary;
+    final color = enabled ? fg : fg.withValues(alpha: 0.38);
+    final style = Theme.of(context).textTheme.labelMedium
+        ?.copyWith(color: color, fontWeight: selected ? FontWeight.w600 : FontWeight.w500);
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      child: Material(
+        color: selected ? ds.selected : ds.card,
+        shape: StadiumBorder(side: selected ? BorderSide.none : BorderSide(color: ds.borderSubtle)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: enabled ? () => onSelected!(!selected) : null,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSize.smallButton, minWidth: AppSize.smallButton),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Center(widthFactor: 1, child: Text(label, style: style)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

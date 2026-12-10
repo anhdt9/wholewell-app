@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/onboarding/view_models/onboarding_view_model.dart';
 import 'package:wholewell/ui/onboarding/widgets/body_profile_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
@@ -67,8 +68,9 @@ Set<Sex> _selectedSex(WidgetTester tester) =>
     tester.widget<SegmentedButton<Sex>>(find.byType(SegmentedButton<Sex>)).selected;
 
 /// Câu trả lời của thanh Có/Không đầu tiên (câu mang thai khi đang chọn Nữ).
-Set<bool> _firstYesNo(WidgetTester tester) =>
-    tester.widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>).first).selected;
+Set<bool> _firstYesNo(WidgetTester tester) => {
+  ?tester.widget<PillSegmented<bool>>(find.byType(PillSegmented<bool>).first).selected,
+};
 
 Future<void> _openEligibility(WidgetTester tester, FakeOnboardingRepository repo) async {
   await pumpScreen(tester, OnboardingFlow(viewModel: _vm(repo)));
@@ -171,7 +173,7 @@ void main() {
     expect(find.text(note), findsOneWidget);
     expect(
       tester.getTopLeft(find.text(note)).dy,
-      greaterThan(tester.getBottomLeft(find.byType(SegmentedButton<bool>).last).dy),
+      greaterThan(tester.getBottomLeft(find.byType(PillSegmented<bool>).last).dy),
       reason: 'ngay dưới lựa chọn',
     );
 

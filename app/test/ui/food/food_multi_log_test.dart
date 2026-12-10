@@ -7,6 +7,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/food/widgets/edit_food_screen.dart';
 import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
@@ -63,7 +64,7 @@ Future<AppBootstrap> _state({
 
 Future<void> _pumpAddFood(WidgetTester tester, AppBootstrap state) async {
   await pumpApp(tester, state, AddFoodScreen(viewModel: testAddFoodViewModel(state)));
-  await tester.tap(find.widgetWithText(FilterChip, 'Trưa'));
+  await tester.tap(find.widgetWithText(PillChip, 'Trưa'));
   await tester.pumpAndSettle();
 }
 
@@ -148,7 +149,7 @@ void main() {
     final state = await _state();
     await _pumpAddFood(tester, state);
     await _tapRecent(tester);
-    await tester.tap(find.widgetWithText(FilterChip, 'Tối'));
+    await tester.tap(find.widgetWithText(PillChip, 'Tối'));
     await tester.pumpAndSettle();
     await _tapRecent(tester);
 
@@ -296,7 +297,7 @@ void main() {
     for (final leave in ['Xong', 'back']) {
       await tester.tap(find.text('Mở'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilterChip, 'Trưa'));
+      await tester.tap(find.widgetWithText(PillChip, 'Trưa'));
       await tester.pumpAndSettle();
       await _tapRecent(tester);
       if (leave == 'Xong') {

@@ -64,7 +64,7 @@ Future<AppBootstrap> _state({List<IntakeLine> extra = const []}) async {
 
 Future<void> _pumpAddFood(WidgetTester tester, AppBootstrap state, {String meal = 'Trưa'}) async {
   await pumpApp(tester, state, AddFoodScreen(viewModel: testAddFoodViewModel(state)));
-  await tester.tap(find.widgetWithText(FilterChip, meal));
+  await tester.tap(find.widgetWithText(PillChip, meal));
   await tester.pumpAndSettle();
 }
 
@@ -150,24 +150,24 @@ void main() {
     await _pumpAddFood(tester, state);
     expect(_repeatRow, findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Sáng'));
+    await tester.tap(find.widgetWithText(PillChip, 'Sáng'));
     await tester.pumpAndSettle();
     expect(_repeatRow, findsNothing);
     expect(find.text('Ghi lại bữa sáng ${threeDaysAgo.day}/${threeDaysAgo.month}'), findsOneWidget);
     expect(find.text('Bánh mì trứng'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Tối'));
+    await tester.tap(find.widgetWithText(PillChip, 'Tối'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Ghi lại bữa'), findsNothing, reason: 'bữa tối chỉ có cách hơn 7 ngày');
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Trưa'));
+    await tester.tap(find.widgetWithText(PillChip, 'Trưa'));
     await tester.pumpAndSettle();
     await tester.tap(_repeatRow);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Sáng'));
+    await tester.tap(find.widgetWithText(PillChip, 'Sáng'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Ghi lại bữa sáng'), findsOneWidget, reason: 'bữa khác vẫn có dòng của nó');
-    await tester.tap(find.widgetWithText(FilterChip, 'Trưa'));
+    await tester.tap(find.widgetWithText(PillChip, 'Trưa'));
     await tester.pumpAndSettle();
     expect(_repeatRow, findsNothing, reason: 'bữa trưa vừa ghi lại: vẫn ẩn tới khi rời màn');
   });
@@ -252,7 +252,7 @@ void main() {
       final state = testApp(repo: InMemoryJournalRepository());
       addTearDown(state.dispose);
       await pumpApp(tester, state, AddFoodScreen(viewModel: vm));
-      await tester.tap(find.widgetWithText(FilterChip, 'Trưa'));
+      await tester.tap(find.widgetWithText(PillChip, 'Trưa'));
       await tester.pumpAndSettle();
       return food;
     }
