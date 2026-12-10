@@ -47,11 +47,8 @@ class _DiaryDayScreenState extends State<DiaryDayScreen> {
       builder: (context, _) {
         final day = vm.day;
         final isToday = vm.viewingToday;
-        final cs = Theme.of(context).colorScheme;
-        // Cùng cỡ chữ với thanh ngày ở Hôm nay.
-        final titleStyle = tabularNumberStyle(
-          Theme.of(context).textTheme.titleMedium?.copyWith(color: cs.onSurface, fontWeight: FontWeight.w500),
-        );
+        // Cùng kiểu với tiêu đề thanh trên của trang con, chữ số đều.
+        final titleStyle = tabularNumberStyle(Theme.of(context).appBarTheme.titleTextStyle);
         return Scaffold(
           appBar: AppBar(
             titleSpacing: 0,

@@ -44,19 +44,21 @@ class _DiaryRecentSectionState extends State<DiaryRecentSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(vm.viewingToday ? l10n.diaryRecentToday : l10n.diaryRecentDay(day.day, day.month)),
-        for (final it in vm.recent(diaryRecentLimit))
-          DiaryEntryTile(key: DiaryEntryTile.keyOf(it, vm), item: it, viewModel: vm, byTime: true),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm, bottom: AppSpacing.md),
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton.icon(
-              onPressed: widget.onOpenAll,
-              iconAlignment: IconAlignment.end,
-              icon: const Icon(Symbols.chevron_right),
-              label: Text(count > diaryRecentLimit ? l10n.diaryRecentSeeAll(count) : l10n.diaryRecentOpenDay),
-            ),
+        SectionHeader.aboveCard(vm.viewingToday ? l10n.diaryRecentToday : l10n.diaryRecentDay(day.day, day.month)),
+        Gutter(
+          bottom: AppSpacing.md,
+          child: GroupCard(
+            children: [
+              for (final it in vm.recent(diaryRecentLimit))
+                DiaryEntryTile(key: DiaryEntryTile.keyOf(it, vm), item: it, viewModel: vm, byTime: true),
+              // Dòng cuối mở Nhật ký ngày: ô trung tính, tên thẳng cột các dòng trên.
+              ListRow(
+                leading: const IconBadge(Icon(Symbols.list_alt)),
+                title: count > diaryRecentLimit ? l10n.diaryRecentSeeAll(count) : l10n.diaryRecentOpenDay,
+                trailing: const Icon(Symbols.chevron_right),
+                onTap: widget.onOpenAll,
+              ),
+            ],
           ),
         ),
       ],

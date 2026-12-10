@@ -74,6 +74,7 @@ class DiaryEntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = viewModel;
+    final ds = context.dsColors;
     return switch (item) {
       DiaryFoodItem(entry: final f) => _swipeToDelete(
         context,
@@ -85,6 +86,7 @@ class DiaryEntryTile extends StatelessWidget {
           leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified)
               ? Symbols.local_drink
               : Symbols.restaurant,
+          tone: ds.brand,
           title: f.name,
           subtitle: l10n.foodEntrySubtitle(f, withMeal: byTime),
           timeText: fmtTime24(f.at),
@@ -101,6 +103,7 @@ class DiaryEntryTile extends StatelessWidget {
         EntryTile(
           hideCalories: vm.hideCalories,
           leadingIcon: Symbols.pill,
+          tone: ds.series2,
           title: d.name ?? l10n.diarySupplement,
           subtitle: [
             ?l10n.doseAmount(d.servings, productId: d.productId, product: vm.product(d.productId)),
@@ -118,6 +121,7 @@ class DiaryEntryTile extends StatelessWidget {
         EntryTile(
           hideCalories: vm.hideCalories,
           leadingIcon: Symbols.water_drop,
+          tone: ds.series4,
           title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
           // Theo bữa, nước có tiêu đề riêng; theo giờ thì dòng phụ nói đây là nước.
           subtitle: byTime ? l10n.diaryWaterSubtitle : null,
@@ -133,6 +137,7 @@ class DiaryEntryTile extends StatelessWidget {
         EntryTile(
           hideCalories: vm.hideCalories,
           leadingIcon: activityIcon(w.workout.activityCode),
+          tone: ds.series5,
           title: activityLabel(vm.activityName(w.workout.activityCode)),
           subtitle: l10n.diaryWorkoutMinutes(fmt(w.workout.minutes)),
           timeText: fmtTime24(w.startAt),
