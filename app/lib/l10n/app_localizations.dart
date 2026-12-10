@@ -3532,7 +3532,7 @@ abstract class AppLocalizations {
   /// Giờ trong ngày: giới thiệu.
   ///
   /// In vi, this message translates to:
-  /// **'Dùng để tự chọn bữa ăn và gợi ý xếp lịch vitamin D, canxi.'**
+  /// **'Dùng để tự chọn bữa ăn và gợi ý xếp lịch.'**
   String get dayTimesIntro;
 
   /// Giờ trong ngày: giờ thức.
@@ -6853,11 +6853,29 @@ abstract class AppLocalizations {
   /// **'Mở Nhật ký ngày'**
   String get diaryRecentOpenDay;
 
-  /// Tiêu đề màn Nhật ký ngày (màn con mở từ Hôm nay); chạm mở chọn ngày.
+  /// Tiêu đề màn Nhật ký ngày (màn con mở từ Hôm nay) khi xem hôm nay; chạm mở chọn ngày. Ghi ngày như thanh trên của Hôm nay (chủ dự án yêu cầu 10/12/2026).
   ///
   /// In vi, this message translates to:
-  /// **'Nhật ký, {day}/{month}'**
-  String diaryDayTitle(int day, int month);
+  /// **'Nhật ký, hôm nay {day}/{month}'**
+  String diaryDayTitleToday(int day, int month);
+
+  /// Tiêu đề màn Nhật ký ngày khi xem hôm qua.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký, hôm qua {day}/{month}'**
+  String diaryDayTitleYesterday(int day, int month);
+
+  /// Tiêu đề màn Nhật ký ngày khi xem một ngày khác trong năm nay; weekday là thứ viết thường (weekdayName), vd. "Nhật ký, thứ ba 8/12".
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký, {weekday} {day}/{month}'**
+  String diaryDayTitleWeekday(String weekday, int day, int month);
+
+  /// Tiêu đề màn Nhật ký ngày khi xem một ngày của năm khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký, {day}/{month}/{year}'**
+  String diaryDayTitleOtherYear(int day, int month, String year);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

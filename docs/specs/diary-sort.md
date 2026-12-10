@@ -28,8 +28,8 @@ Thứ tự MVP: mục 81 trong docs/status.md
 ### A. Xếp theo giờ
 
 - **Hàng lọc:** các chip lọc (Tất cả, Món ăn, Bổ sung, Nước, Buổi tập) thành **một hàng cuộn ngang** (hiện xuống 2 hàng). Nút **⇅** (`LucideIcons.arrowDownUp`, vùng chạm 48 dp) đứng yên ở lề phải hàng, không cuộn theo.
-- **Chạm ⇅:** nút bật/tắt hai trạng thái, chạm là đổi ngay giữa "Theo bữa" (mặc định, như hiện nay) và "Theo giờ" (sớm trước); không menu, không bảng (chủ dự án góp ý 01/12/2026). Đang "Theo giờ" thì nút tô màu nhấn (nền `secondaryContainer`). Nhãn trợ năng: "Đang xếp theo bữa. Chạm để xếp theo giờ" / "Đang xếp theo giờ. Chạm để xếp theo bữa".
-- **Chế độ "Theo giờ":** một danh sách liền (một thẻ), mọi mục đang hiện theo bộ lọc, xếp theo giờ tăng dần (món: giờ ghi; bổ sung: giờ uống; nước: giờ ghi; buổi tập: giờ bắt đầu). Cùng giờ thì theo thứ tự món, bổ sung, nước, buổi tập, rồi theo thứ tự ghi.
+- **Chạm ⇅:** nút bật/tắt hai trạng thái, chạm là đổi ngay giữa "Theo bữa" (mặc định, như hiện nay) và "Theo giờ" (mới nhất trước); không menu, không bảng (chủ dự án góp ý 01/12/2026). Đang "Theo giờ" thì nút tô màu nhấn (nền `secondaryContainer`). Nhãn trợ năng: "Đang xếp theo bữa. Chạm để xếp theo giờ" / "Đang xếp theo giờ. Chạm để xếp theo bữa".
+- **Chế độ "Theo giờ":** một danh sách liền (một thẻ), mọi mục đang hiện theo bộ lọc, mới nhất ở trên (món: giờ ghi; bổ sung: giờ uống; nước: giờ ghi; buổi tập: giờ bắt đầu). Cùng giờ thì theo thứ tự buổi tập, nước, bổ sung, món, rồi mục ghi sau trước. Chủ dự án đổi ngày 10/12/2026: ở mọi chế độ, mục mới nhất ở trên (trước đây sớm trước); ở "Theo bữa", trong mỗi nhóm cũng mới nhất ở trên, thứ tự các nhóm giữ nguyên.
   - Mỗi dòng giữ nguyên như ở chế độ "Theo bữa": icon, chữ, giờ, kcal, chạm để sửa, vuốt để xóa (ở loại đang vuốt được).
   - Không có tiêu đề nhóm (Món ăn, Bữa sáng…). Dòng món vẫn ghi bữa trong dòng phụ ("… · bữa sáng").
   - Bộ lọc vẫn áp dụng: lọc "Món ăn" + "Theo giờ" là các món xếp theo giờ, không chia bữa.
@@ -67,4 +67,4 @@ Thứ tự MVP: mục 81 trong docs/status.md
 
 ## Câu hỏi còn mở
 
-- Không (chủ dự án chốt theo đề xuất 01/12/2026: chỉ sớm trước, nhớ lựa chọn, lọc vẫn áp dụng khi xếp theo giờ, sửa chữ khẩu phần cách A).
+- Không (chủ dự án chốt theo đề xuất 01/12/2026: chỉ sớm trước, đổi thành mới nhất trước ngày 10/12/2026; nhớ lựa chọn, lọc vẫn áp dụng khi xếp theo giờ, sửa chữ khẩu phần cách A).

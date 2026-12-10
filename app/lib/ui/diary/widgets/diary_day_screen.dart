@@ -65,7 +65,7 @@ class _DiaryDayScreenState extends State<DiaryDayScreen> {
                   children: [
                     Flexible(
                       child: Text(
-                        l10n.diaryDayTitle(day.day, day.month),
+                        diaryDayTitle(l10n, day, clock.now()),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: titleStyle,
@@ -94,4 +94,14 @@ class _DiaryDayScreenState extends State<DiaryDayScreen> {
       },
     );
   }
+}
+
+/// Tiêu đề Nhật ký của [day], ghi ngày như thanh trên của Hôm nay (chủ dự án yêu cầu 10/12/2026): "Nhật ký, hôm nay
+/// 10/12", "Nhật ký, hôm qua 9/12", "Nhật ký, thứ ba 8/12"; ngày của năm khác thì "Nhật ký, 8/12/2025".
+String diaryDayTitle(AppLocalizations l10n, DateTime day, DateTime now) {
+  bool same(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+  if (same(day, now)) return l10n.diaryDayTitleToday(day.day, day.month);
+  if (same(day, DateTime(now.year, now.month, now.day - 1))) return l10n.diaryDayTitleYesterday(day.day, day.month);
+  if (day.year != now.year) return l10n.diaryDayTitleOtherYear(day.day, day.month, '${day.year}');
+  return l10n.diaryDayTitleWeekday(l10n.weekdayName('d${day.weekday}'), day.day, day.month);
 }

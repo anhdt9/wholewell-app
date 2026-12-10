@@ -124,7 +124,7 @@ void main() {
 
     expect((await undo.undo()) is Ok, isTrue);
     expect(journal.restored, ['dose:1']);
-    expect(vm.doses.map((d) => d.id), [1, 2]);
+    expect(vm.doses.map((d) => d.id), [2, 1], reason: 'mới nhất trước; cùng giờ thì mục ghi sau trước');
 
     journal.nextDeleteError = const StorageException('đầy', full: true);
     expect((await vm.deleteEntry((kind: JournalEntryKind.workout, id: 5))) is Err, isTrue);
