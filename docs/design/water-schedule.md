@@ -1,6 +1,6 @@
 # Thiết kế UX: Thời gian biểu uống nước
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (10/12/2026, chủ dự án duyệt)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/water-schedule.md](../specs/water-schedule.md)
 
 Ảnh mẫu dựng bằng widget thật của app (`design_system`, khung đại tu giao diện), số liệu giả, lúc 12:05:
