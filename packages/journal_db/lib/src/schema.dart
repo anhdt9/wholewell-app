@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 7;
+const currentSchemaVersion = 8;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -44,7 +44,42 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       db.execute(sql);
     }
   },
+  7: (db) {
+    for (final sql in waterScheduleSchema) {
+      db.execute(sql);
+    }
+  },
 };
+
+/// Thời gian biểu uống nước (v8; đặc tả water-schedule), chỉ thêm bảng. `water_schedule` có nhiều nhất một dòng (chưa
+/// có dòng là chưa tạo). `water_slots`: mỗi giờ một lượng (ml), giờ không trùng; `starts_on` là ngày đầu tiên giờ đó có
+/// hiệu lực (giờ đã qua lúc tạo, sửa, bật thì từ ngày mai). `water_occurrences`: dấu của một giờ trong một ngày, cùng
+/// khuôn với `dose_occurrences`; xóa giờ hay xóa lần nước thì dấu mất theo.
+const waterScheduleSchema = <String>[
+  '''
+CREATE TABLE water_schedule (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1))
+)''',
+  '''
+CREATE TABLE water_slots (
+  id INTEGER PRIMARY KEY,
+  time_of_day INTEGER NOT NULL UNIQUE CHECK (time_of_day BETWEEN 0 AND 1439),
+  ml REAL NOT NULL CHECK (ml > 0),
+  starts_on TEXT NOT NULL
+)''',
+  '''
+CREATE TABLE water_occurrences (
+  slot_id INTEGER NOT NULL REFERENCES water_slots (id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('taken', 'skipped')),
+  water_entry_id INTEGER UNIQUE REFERENCES water_entries (id) ON DELETE CASCADE,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (slot_id, day),
+  CHECK ((status = 'taken') = (water_entry_id IS NOT NULL))
+)''',
+  'CREATE INDEX water_occurrences_day ON water_occurrences (day)',
+];
 
 /// Lượng axit folic (µg mỗi khẩu phần) nhãn ghi kèm dòng folate µg DFE, vd. "Folate 1700 mcg DFE (1020 mcg folic acid)"
 /// (v5; tái kiểm 03/12/2026, A3): phần tính giới hạn lấy đúng số này thay cho số suy ra từ DFE (làm tròn trên nhãn có
@@ -90,7 +125,7 @@ const hotQueryIndexes = <String>[
   'CREATE INDEX IF NOT EXISTS schedules_valid ON schedules (valid_to, valid_from)',
 ];
 
-/// Các câu tạo lược đồ mới nhất (v7), chạy trong một giao dịch khi tạo CSDL mới.
+/// Các câu tạo lược đồ mới nhất (v8), chạy trong một giao dịch khi tạo CSDL mới.
 List<String> get schemaCurrent => [
   ...schemaV1.map((s) {
     if (s.contains('CREATE TABLE products (')) {
@@ -131,6 +166,7 @@ CREATE TABLE settings (
   ingredientsFolicAcidColumn,
   ...schedulesKindColumns,
   ...scheduleSetsSchema,
+  ...waterScheduleSchema,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

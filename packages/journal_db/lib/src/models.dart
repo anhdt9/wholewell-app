@@ -716,7 +716,90 @@ class WaterRecord {
   final int id;
   final DateTime at;
   final double ml;
-  const WaterRecord(this.id, this.at, this.ml);
+
+  /// Ghi theo thời gian biểu uống nước (đã đánh dấu một giờ): ghi nhanh không gộp vào lần này.
+  final bool scheduled;
+  const WaterRecord(this.id, this.at, this.ml, {this.scheduled = false});
+}
+
+/// Số giờ tối đa của thời gian biểu uống nước (đặc tả water-schedule).
+const maxWaterSlots = 24;
+
+/// Thời gian biểu uống nước (đặc tả water-schedule): chỉ có một, bật hoặc tắt; mỗi giờ một lượng, lặp mỗi ngày.
+class WaterSchedule {
+  final bool enabled;
+
+  /// Các giờ, xếp theo giờ.
+  final List<WaterSlot> slots;
+  const WaterSchedule({required this.enabled, required this.slots});
+
+  /// Tổng lượng của các giờ (ml mỗi ngày).
+  double get totalMl => slots.fold(0, (sum, s) => sum + s.ml);
+
+  /// Các giờ có hiệu lực vào [day], xếp theo giờ.
+  List<WaterSlot> slotsOn(String day) => [
+    for (final s in slots)
+      if (s.runsOn(day)) s,
+  ];
+}
+
+/// Một giờ uống nước.
+class WaterSlot {
+  final int id;
+
+  /// Giờ uống (phút trong ngày).
+  final int timeOfDay;
+  final double ml;
+
+  /// Ngày đầu tiên giờ này có hiệu lực (`YYYY-MM-DD`): giờ đã qua lúc tạo, sửa hay bật thì tính từ ngày mai.
+  final String startsOn;
+  const WaterSlot(this.id, this.timeOfDay, this.ml, this.startsOn);
+
+  bool runsOn(String day) => startsOn.compareTo(day) <= 0;
+}
+
+/// Một giờ uống nước cần lưu (tạo, tạo lại nhanh).
+typedef WaterSlotInput = ({int timeOfDay, double ml});
+
+/// Ngày đầu tiên giờ uống nước [timeOfDay] (phút trong ngày) có hiệu lực khi lưu lúc [now]: giờ đã qua thì từ ngày mai,
+/// chưa qua thì từ hôm nay, để không hiện một loạt giờ "chưa đánh dấu" (đặc tả water-schedule).
+String waterSlotStartsOn(int timeOfDay, DateTime now) {
+  final local = now.toLocal();
+  final today = dayKey(local);
+  return timeOfDay < local.hour * 60 + local.minute ? nextDay(today) : today;
+}
+
+/// Kiểm một giờ uống nước: giờ trong ngày, lượng lớn hơn 0 (`ArgumentError` khi sai).
+void checkWaterSlot(int timeOfDay, double ml) {
+  if (timeOfDay < 0 || timeOfDay > 1439) throw ArgumentError.value(timeOfDay, 'timeOfDay');
+  if (!ml.isFinite || ml <= 0) throw ArgumentError.value(ml, 'ml');
+}
+
+/// Kiểm các giờ cần lưu (tạo, tạo lại nhanh): 1 tới [maxWaterSlots] giờ, mỗi giờ hợp lệ, không trùng giờ.
+void checkWaterSlotInputs(List<WaterSlotInput> slots) {
+  if (slots.isEmpty || slots.length > maxWaterSlots) throw ArgumentError.value(slots.length, 'slots');
+  final seen = <int>{};
+  for (final s in slots) {
+    checkWaterSlot(s.timeOfDay, s.ml);
+    if (!seen.add(s.timeOfDay)) throw ArgumentError.value(s.timeOfDay, 'slots', 'Trùng giờ');
+  }
+}
+
+/// Dấu của một giờ uống nước trong một ngày: đã uống (kèm lần nước đã ghi) hoặc bỏ qua.
+class WaterOccurrence {
+  final int slotId;
+  final String day;
+  final OccurrenceStatus status;
+  final int? waterEntryId;
+  const WaterOccurrence(this.slotId, this.day, this.status, this.waterEntryId);
+}
+
+/// Dữ liệu để Hoàn tác việc xóa thời gian biểu uống nước: trạng thái bật tắt, các giờ và các dấu lúc xóa.
+class WaterScheduleDeletion {
+  final bool enabled;
+  final List<WaterSlot> slots;
+  final List<WaterOccurrence> occurrences;
+  const WaterScheduleDeletion({required this.enabled, required this.slots, required this.occurrences});
 }
 
 class CustomFoodLine {

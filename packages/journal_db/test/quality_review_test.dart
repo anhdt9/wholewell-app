@@ -28,7 +28,7 @@ void main() {
     await repo.close();
     final db = _raw(DbFiles(dir), keys);
     addTearDown(db.close);
-    expect(currentSchemaVersion, 7);
+    expect(currentSchemaVersion, 8);
     expect(_indexNames(db), containsAll(_indexes));
     final plan = db
         .select('EXPLAIN QUERY PLAN SELECT * FROM food_entries ORDER BY at DESC, id DESC LIMIT 20')
@@ -59,6 +59,9 @@ void main() {
     db.execute('ALTER TABLE schedules DROP COLUMN weekdays');
     db.execute('ALTER TABLE schedules DROP COLUMN anytime');
     db.execute('ALTER TABLE schedules DROP COLUMN remind');
+    for (final sql in dropWaterScheduleTables) {
+      db.execute(sql);
+    }
     db.execute('UPDATE meta SET schema_version = 3 WHERE id = 1');
     db.close();
 
@@ -98,6 +101,9 @@ void main() {
     db.execute('ALTER TABLE schedules DROP COLUMN weekdays');
     db.execute('ALTER TABLE schedules DROP COLUMN anytime');
     db.execute('ALTER TABLE schedules DROP COLUMN remind');
+    for (final sql in dropWaterScheduleTables) {
+      db.execute(sql);
+    }
     db.execute('UPDATE meta SET schema_version = 4 WHERE id = 1');
     db.close();
 

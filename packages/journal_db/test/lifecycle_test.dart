@@ -120,6 +120,9 @@ void main() {
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');
+    for (final sql in dropWaterScheduleTables) {
+      await repo.db.customStatement(sql);
+    }
     await repo.db.customStatement('UPDATE meta SET schema_version = 1');
     await repo.close();
 
@@ -155,6 +158,9 @@ void main() {
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');
+    for (final sql in dropWaterScheduleTables) {
+      await repo.db.customStatement(sql);
+    }
     await repo.db.customStatement('UPDATE meta SET schema_version = 2');
     await repo.close();
 
@@ -182,6 +188,9 @@ void main() {
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');
+    for (final sql in dropWaterScheduleTables) {
+      await repo.db.customStatement(sql);
+    }
     await repo.db.customStatement('UPDATE meta SET schema_version = 5');
     await repo.close();
 
@@ -193,6 +202,26 @@ void main() {
       final s = (await migrated.schedulesOn(day)).single;
       expect((s.weekdays, s.anytime, s.remind, s.daily), (allWeekdays, false, true, true), reason: day);
     }
+  });
+
+  test('nâng v7 lên v8 (thời gian biểu uống nước): dữ liệu cũ giữ nguyên, chưa có thời gian biểu, tạo được', () async {
+    final dir = tempDir();
+    final o = testOpener(dir, FakeSecureKeyStore());
+    final repo = await createdRepo(o);
+    await repo.addWater(testNow(), 300);
+    for (final sql in dropWaterScheduleTables) {
+      await repo.db.customStatement(sql);
+    }
+    await repo.db.customStatement('UPDATE meta SET schema_version = 7');
+    await repo.close();
+
+    final migrated = await reopened(o);
+    final v = await migrated.db.customSelect('SELECT schema_version FROM meta').getSingle();
+    expect(v.data['schema_version'], 8);
+    expect(await migrated.waterSchedule(), isNull);
+    expect((await migrated.waterOn(dayKey(testNow()))).single.ml, 300);
+    await migrated.createWaterSchedule(const [(timeOfDay: 600, ml: 200)], now: testNow());
+    expect((await migrated.waterSchedule())!.slots.single.ml, 200);
   });
 
   test('lược đồ mới hơn bản app (cài bản cũ hơn): Cần cập nhật, tệp không đổi', () async {

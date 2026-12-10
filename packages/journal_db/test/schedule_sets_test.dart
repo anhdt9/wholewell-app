@@ -402,6 +402,7 @@ void main() {
       'ALTER TABLE schedules DROP COLUMN suspended',
       'ALTER TABLE schedules DROP COLUMN suspended_to',
       'DROP TABLE schedule_sets',
+      ...dropWaterScheduleTables,
       'UPDATE meta SET schema_version = 6',
     ]) {
       await repo.db.customStatement(sql);

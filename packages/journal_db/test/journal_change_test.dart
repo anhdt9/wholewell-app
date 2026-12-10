@@ -280,8 +280,54 @@ Future<void> _scenario(_Recorder r) async {
   await r.step('addSchedule:tự tạo thời gian biểu', () => repo.addSchedule(product, 600, 1, validFrom: today));
   await r.step('archiveProduct', () => repo.archiveProduct(product));
 
+  // Thời gian biểu uống nước (đặc tả water-schedule): tạo lúc 6 giờ (mọi giờ còn ở hôm nay), thêm, sửa, đánh dấu; lần
+  // nước ghi theo lịch bị dời ngày, xóa, xóa ngay rồi Hoàn tác thì dấu đổi theo; tắt, bật lúc 21 giờ (giờ đã qua chưa
+  // đánh dấu dời sang mai); bỏ giờ đã đánh dấu, xóa thời gian biểu có dấu, Hoàn tác, tạo lại nhanh.
+  final early = DateTime(now.year, now.month, now.day, 6);
+  await r.step(
+    'createWaterSchedule',
+    () => repo.createWaterSchedule(const [
+      (timeOfDay: 420, ml: 250),
+      (timeOfDay: 600, ml: 250),
+      (timeOfDay: 1200, ml: 250),
+    ], now: early),
+  );
+  final waterSlots = (await repo.waterSchedule())!.slots;
+  final at7 = waterSlots[0].id;
+  final at10 = waterSlots[1].id;
+  final added = await r.step('addWaterSlot', () => repo.addWaterSlot(780, 200, now: now));
+  await r.step('updateWaterSlot', () => repo.updateWaterSlot(added, timeOfDay: 840, ml: 200, now: now));
+  final sip = await r.step('logScheduledWater', () => repo.logScheduledWater(at7, day: today, at: now));
+  await r.step('logScheduledWater:đã uống', () => repo.logScheduledWater(at7, day: today, at: now));
+  await r.step('skipWaterSlot', () => repo.skipWaterSlot(at10, today));
+  await r.step('clearWaterSkip', () => repo.clearWaterSkip(at10, today));
+  await r.step(
+    'updateWater:dời ngày',
+    () => repo.updateWater(sip!, at: now.subtract(const Duration(days: 2)), ml: 250),
+  );
+  final sip2 = await r.step('logScheduledWater', () => repo.logScheduledWater(at7, day: today, at: now));
+  await r.step('deleteWater:theo lịch', () => repo.deleteWater(sip2!));
+  final sip3 = await r.step('logScheduledWater', () => repo.logScheduledWater(at7, day: today, at: now));
+  final goneSip = await r.step('deleteEntry(water):theo lịch', () => repo.deleteEntry(JournalEntryKind.water, sip3!));
+  await r.step('restoreEntry(water):theo lịch', () => repo.restoreEntry(goneSip!));
+  await r.step('setWaterScheduleEnabled', () => repo.setWaterScheduleEnabled(false, now: now));
+  await r.step(
+    'setWaterScheduleEnabled:bật',
+    () => repo.setWaterScheduleEnabled(true, now: DateTime(now.year, now.month, now.day, 21)),
+  );
+  await r.step('removeWaterSlot', () => repo.removeWaterSlot(at7));
+  await r.step('skipWaterSlot', () => repo.skipWaterSlot(at10, today));
+  final waterDeletion = await r.step('deleteWaterSchedule', repo.deleteWaterSchedule);
+  await r.step('deleteWaterSchedule:không có', repo.deleteWaterSchedule);
+  await r.step('undoDeleteWaterSchedule', () => repo.undoDeleteWaterSchedule(waterDeletion!));
+  await r.step('replaceWaterSlots', () => repo.replaceWaterSlots(const [(timeOfDay: 480, ml: 300)], now: now));
+
   // Ghi lỗi: không phát, không tăng seq.
   await r.failingStep('updateSchedule:không có lịch', () => repo.updateSchedule(9999, today: today));
+  await r.failingStep(
+    'createWaterSchedule:đã có',
+    () => repo.createWaterSchedule(const [(timeOfDay: 480, ml: 300)], now: now),
+  );
 }
 
 void main() {
@@ -307,8 +353,8 @@ void main() {
     // `deleteEntry(food)`, `deleteEntry(water)`… là một hàm ghi, báo bảng theo loại mục.
     expect(
       {for (final k in r.reportedByMethod.keys) k.split('(').first},
-      hasLength(53),
-      reason: 'đủ 53 hàm ghi của JournalRepository',
+      hasLength(64),
+      reason: 'đủ 64 hàm ghi của JournalRepository',
     );
   });
 
@@ -335,6 +381,6 @@ void main() {
     expect(repo.lastChangeSeq, 1);
     await pumpEventQueue();
     expect(events.single.seq, 1);
-    expect(JournalTables.all, hasLength(19));
+    expect(JournalTables.all, hasLength(22));
   });
 }

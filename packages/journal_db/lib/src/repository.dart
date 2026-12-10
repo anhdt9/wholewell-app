@@ -74,11 +74,63 @@ abstract interface class JournalRepository {
   Future<void> clearAgeBumpedNotice();
 
   Future<int> addWater(DateTime at, double ml);
+
+  /// Sửa lần nước. Lần ghi theo thời gian biểu dời sang ngày khác (khác cả ngày cũ lẫn ngày của giờ hẹn) thì giờ đó trở
+  /// lại chưa đánh dấu (đặc tả water-schedule).
   Future<void> updateWater(int id, {required DateTime at, required double ml});
+
+  /// Xóa lần nước; lần ghi theo thời gian biểu thì giờ đó trở lại chưa đánh dấu.
   Future<void> deleteWater(int id);
   Future<List<WaterRecord>> waterOn(String day);
   Future<List<WaterRecord>> waterBetween(String fromDay, String toDay);
   Future<double?> lastWaterMl();
+
+  /// Thời gian biểu uống nước (đặc tả water-schedule); null khi chưa tạo.
+  Future<WaterSchedule?> waterSchedule();
+
+  /// Tạo thời gian biểu uống nước, đang bật, với các giờ [slots] (1 tới [maxWaterSlots] giờ, không trùng giờ, lượng lớn
+  /// hơn 0; sai thì `ArgumentError`). Giờ đã qua lúc [now] tính từ ngày mai. `StateError` khi đã có thời gian biểu.
+  Future<void> createWaterSchedule(List<WaterSlotInput> slots, {required DateTime now});
+
+  /// Tạo lại nhanh: thay mọi giờ bằng [slots] (cùng quy tắc như [createWaterSchedule]), giữ trạng thái bật tắt. Dấu của
+  /// các giờ cũ mất theo; lần nước đã ghi vẫn ở nhật ký. `StateError` khi chưa có thời gian biểu.
+  Future<void> replaceWaterSlots(List<WaterSlotInput> slots, {required DateTime now});
+
+  /// Bật hoặc tắt. Bật: giờ đã qua lúc [now] mà hôm nay chưa đánh dấu thì tính từ ngày mai. `StateError` khi chưa có.
+  Future<void> setWaterScheduleEnabled(bool enabled, {required DateTime now});
+
+  /// Thêm một giờ (giờ đã qua lúc [now] tính từ ngày mai), trả mã. `StateError` khi chưa có thời gian biểu, trùng giờ
+  /// hoặc đã đủ [maxWaterSlots] giờ; `ArgumentError` khi giờ hay lượng sai.
+  Future<int> addWaterSlot(int timeOfDay, double ml, {required DateTime now});
+
+  /// Đổi giờ và lượng của giờ [id]. Đổi giờ mà hôm nay chưa đánh dấu: giờ mới đã qua lúc [now] thì tính từ ngày mai,
+  /// chưa qua thì từ hôm nay. Chỉ đổi lượng thì giữ ngày bắt đầu. `StateError` khi không còn giờ này hoặc trùng giờ khác.
+  Future<void> updateWaterSlot(int id, {required int timeOfDay, required double ml, required DateTime now});
+
+  /// Bỏ giờ [id] cùng các dấu của nó; lần nước đã ghi vẫn ở nhật ký.
+  Future<void> removeWaterSlot(int id);
+
+  /// Xóa thời gian biểu uống nước cùng các giờ và dấu (lần nước đã ghi vẫn ở nhật ký); trả dữ liệu cho
+  /// [undoDeleteWaterSchedule], null khi chưa có thời gian biểu.
+  Future<WaterScheduleDeletion?> deleteWaterSchedule();
+
+  /// Hoàn tác [deleteWaterSchedule]: trả đúng trạng thái bật tắt, các giờ và các dấu (dấu đã uống mà lần nước không còn
+  /// thì bỏ). `StateError` khi trong lúc chờ đã có thời gian biểu khác.
+  Future<void> undoDeleteWaterSchedule(WaterScheduleDeletion deletion);
+
+  /// Dấu của các giờ uống nước trong [day].
+  Future<List<WaterOccurrence>> waterOccurrencesOn(String day);
+
+  /// Ghi lượng của giờ [slotId] cho ngày [day] lúc [at]: lần nước và dấu đã uống trong một giao dịch; trả mã lần nước.
+  /// Giờ đó đã đánh dấu đã uống thì không ghi thêm, trả null; đã bỏ qua thì đổi thành đã uống. `StateError` khi không
+  /// còn giờ này.
+  Future<int?> logScheduledWater(int slotId, {required String day, required DateTime at});
+
+  /// Bỏ qua giờ [slotId] của [day]; đã uống thì giữ nguyên. `StateError` khi không còn giờ này.
+  Future<void> skipWaterSlot(int slotId, String day);
+
+  /// Hủy bỏ qua giờ [slotId] của [day] (chỉ xóa dấu bỏ qua, không đụng lần đã uống).
+  Future<void> clearWaterSkip(int slotId, String day);
 
   /// Số ngày khác nhau có ít nhất một mục (món, lần uống, nước, buổi tập), đếm tối đa tới [atMost] (nhắc sao lưu chỉ
   /// cần biết đã đủ vài ngày chưa). [fromDay], [toDay] (YYYY-MM-DD, tính cả hai đầu): chỉ đếm trong khoảng này.
@@ -290,6 +342,11 @@ class InMemoryJournalRepository implements JournalRepository {
   final _doses = <DoseEntry>[];
   final _workouts = <WorkoutRecord>[];
   final _waters = <WaterRecord>[];
+
+  /// Thời gian biểu uống nước: null khi chưa tạo, không thì đang bật hay tắt.
+  bool? _waterEnabled;
+  final _waterSlots = <WaterSlot>[];
+  final _waterOccurrences = <WaterOccurrence>[];
   int _nextId = 1;
 
   /// Mặc định khởi tạo sẵn đồng ý [mvpConsentVersion] để tương thích các test giao diện/state cũ.
@@ -509,14 +566,20 @@ class InMemoryJournalRepository implements JournalRepository {
   @override
   Future<void> updateWater(int id, {required DateTime at, required double ml}) async {
     final idx = _waters.indexWhere((w) => w.id == id);
-    if (idx >= 0) _waters[idx] = WaterRecord(id, at, ml);
-    _changed(JournalWrites.water);
+    if (idx >= 0) {
+      final oldDay = dayKey(_waters[idx].at);
+      final newDay = dayKey(at);
+      _waterOccurrences.removeWhere((o) => o.waterEntryId == id && o.day != newDay && oldDay != newDay);
+      _waters[idx] = WaterRecord(id, at, ml);
+    }
+    _changed(JournalWrites.waterEdit);
   }
 
   @override
   Future<void> deleteWater(int id) async {
     _waters.removeWhere((w) => w.id == id);
-    _changed(JournalWrites.water);
+    _waterOccurrences.removeWhere((o) => o.waterEntryId == id);
+    _changed(JournalWrites.waterEdit);
   }
 
   @override
@@ -533,11 +596,15 @@ class InMemoryJournalRepository implements JournalRepository {
     return n < atMost ? n : atMost;
   }
 
+  /// Lần nước kèm cờ ghi theo lịch (có dấu đã uống trỏ tới nó).
+  WaterRecord _withScheduled(WaterRecord w) =>
+      WaterRecord(w.id, w.at, w.ml, scheduled: _waterOccurrences.any((o) => o.waterEntryId == w.id));
+
   @override
   Future<List<WaterRecord>> waterOn(String day) async =>
       [
         for (final w in _waters)
-          if (dayKey(w.at) == day) w,
+          if (dayKey(w.at) == day) _withScheduled(w),
       ]..sort((a, b) {
         final c = a.at.compareTo(b.at);
         return c != 0 ? c : a.id.compareTo(b.id);
@@ -547,7 +614,7 @@ class InMemoryJournalRepository implements JournalRepository {
   Future<List<WaterRecord>> waterBetween(String fromDay, String toDay) async =>
       [
         for (final w in _waters)
-          if (dayKey(w.at).compareTo(fromDay) >= 0 && dayKey(w.at).compareTo(toDay) <= 0) w,
+          if (dayKey(w.at).compareTo(fromDay) >= 0 && dayKey(w.at).compareTo(toDay) <= 0) _withScheduled(w),
       ]..sort((a, b) {
         final d = dayKey(a.at).compareTo(dayKey(b.at));
         if (d != 0) return d;
@@ -567,9 +634,168 @@ class InMemoryJournalRepository implements JournalRepository {
   }
 
   @override
+  Future<WaterSchedule?> waterSchedule() async {
+    final enabled = _waterEnabled;
+    if (enabled == null) return null;
+    return WaterSchedule(enabled: enabled, slots: [..._waterSlots]..sort((a, b) => a.timeOfDay - b.timeOfDay));
+  }
+
+  int _waterSlotIndex(int id) {
+    final i = _waterSlots.indexWhere((s) => s.id == id);
+    if (i < 0) throw StateError('Không có giờ uống nước $id');
+    return i;
+  }
+
+  void _addWaterSlots(List<WaterSlotInput> slots, DateTime now) {
+    for (final s in slots) {
+      _waterSlots.add(WaterSlot(_nextId++, s.timeOfDay, s.ml, waterSlotStartsOn(s.timeOfDay, now)));
+    }
+  }
+
+  @override
+  Future<void> createWaterSchedule(List<WaterSlotInput> slots, {required DateTime now}) async {
+    checkWaterSlotInputs(slots);
+    if (_waterEnabled != null) throw StateError('Đã có thời gian biểu uống nước');
+    _waterEnabled = true;
+    _addWaterSlots(slots, now);
+    _changed(JournalWrites.waterSchedule);
+  }
+
+  @override
+  Future<void> replaceWaterSlots(List<WaterSlotInput> slots, {required DateTime now}) async {
+    checkWaterSlotInputs(slots);
+    if (_waterEnabled == null) throw StateError('Chưa có thời gian biểu uống nước');
+    _waterSlots.clear();
+    _waterOccurrences.clear();
+    _addWaterSlots(slots, now);
+    _changed(JournalWrites.waterSlots);
+  }
+
+  @override
+  Future<void> setWaterScheduleEnabled(bool enabled, {required DateTime now}) async {
+    final was = _waterEnabled;
+    if (was == null) throw StateError('Chưa có thời gian biểu uống nước');
+    if (enabled && !was) {
+      final today = dayKey(now.toLocal());
+      final marked = {
+        for (final o in _waterOccurrences)
+          if (o.day == today) o.slotId,
+      };
+      for (var i = 0; i < _waterSlots.length; i++) {
+        final s = _waterSlots[i];
+        final from = waterSlotStartsOn(s.timeOfDay, now);
+        if (!marked.contains(s.id) && from.compareTo(s.startsOn) > 0) {
+          _waterSlots[i] = WaterSlot(s.id, s.timeOfDay, s.ml, from);
+        }
+      }
+    }
+    _waterEnabled = enabled;
+    _changed(JournalWrites.waterSchedule);
+  }
+
+  @override
+  Future<int> addWaterSlot(int timeOfDay, double ml, {required DateTime now}) async {
+    checkWaterSlot(timeOfDay, ml);
+    if (_waterEnabled == null) throw StateError('Chưa có thời gian biểu uống nước');
+    if (_waterSlots.length >= maxWaterSlots) throw StateError('Đã đủ $maxWaterSlots giờ');
+    if (_waterSlots.any((s) => s.timeOfDay == timeOfDay)) throw StateError('Đã có giờ $timeOfDay');
+    final id = _nextId++;
+    _waterSlots.add(WaterSlot(id, timeOfDay, ml, waterSlotStartsOn(timeOfDay, now)));
+    _changed(JournalWrites.waterSlot);
+    return id;
+  }
+
+  @override
+  Future<void> updateWaterSlot(int id, {required int timeOfDay, required double ml, required DateTime now}) async {
+    checkWaterSlot(timeOfDay, ml);
+    final i = _waterSlotIndex(id);
+    if (_waterSlots.any((s) => s.id != id && s.timeOfDay == timeOfDay)) throw StateError('Đã có giờ $timeOfDay');
+    final old = _waterSlots[i];
+    final today = dayKey(now.toLocal());
+    final markedToday = _waterOccurrences.any((o) => o.slotId == id && o.day == today);
+    final startsOn = timeOfDay == old.timeOfDay || markedToday ? old.startsOn : waterSlotStartsOn(timeOfDay, now);
+    _waterSlots[i] = WaterSlot(id, timeOfDay, ml, startsOn);
+    _changed(JournalWrites.waterSlot);
+  }
+
+  @override
+  Future<void> removeWaterSlot(int id) async {
+    _waterSlots.removeWhere((s) => s.id == id);
+    _waterOccurrences.removeWhere((o) => o.slotId == id);
+    _changed(JournalWrites.waterSlots);
+  }
+
+  @override
+  Future<WaterScheduleDeletion?> deleteWaterSchedule() async {
+    final enabled = _waterEnabled;
+    WaterScheduleDeletion? deletion;
+    if (enabled != null) {
+      deletion = WaterScheduleDeletion(
+        enabled: enabled,
+        slots: [..._waterSlots]..sort((a, b) => a.timeOfDay - b.timeOfDay),
+        occurrences: [..._waterOccurrences],
+      );
+      _waterEnabled = null;
+      _waterSlots.clear();
+      _waterOccurrences.clear();
+    }
+    _changed(JournalWrites.deleteWaterSchedule);
+    return deletion;
+  }
+
+  @override
+  Future<void> undoDeleteWaterSchedule(WaterScheduleDeletion deletion) async {
+    if (_waterEnabled != null) throw StateError('Đã có thời gian biểu uống nước');
+    _waterEnabled = deletion.enabled;
+    _waterSlots.addAll(deletion.slots);
+    _waterOccurrences.addAll([
+      for (final o in deletion.occurrences)
+        if (o.waterEntryId == null || _waters.any((w) => w.id == o.waterEntryId)) o,
+    ]);
+    _changed(JournalWrites.deleteWaterSchedule);
+  }
+
+  @override
+  Future<List<WaterOccurrence>> waterOccurrencesOn(String day) async => [
+    for (final o in _waterOccurrences)
+      if (o.day == day) o,
+  ];
+
+  @override
+  Future<int?> logScheduledWater(int slotId, {required String day, required DateTime at}) async {
+    final slot = _waterSlots[_waterSlotIndex(slotId)];
+    final i = _waterOccurrences.indexWhere((o) => o.slotId == slotId && o.day == day);
+    int? id;
+    if (i < 0 || _waterOccurrences[i].status != OccurrenceStatus.taken) {
+      if (i >= 0) _waterOccurrences.removeAt(i);
+      id = _nextId++;
+      _waters.add(WaterRecord(id, at, slot.ml));
+      _waterOccurrences.add(WaterOccurrence(slotId, day, OccurrenceStatus.taken, id));
+    }
+    _changed(JournalWrites.logScheduledWater);
+    return id;
+  }
+
+  @override
+  Future<void> skipWaterSlot(int slotId, String day) async {
+    _waterSlotIndex(slotId);
+    if (!_waterOccurrences.any((o) => o.slotId == slotId && o.day == day)) {
+      _waterOccurrences.add(WaterOccurrence(slotId, day, OccurrenceStatus.skipped, null));
+    }
+    _changed(JournalWrites.waterOccurrence);
+  }
+
+  @override
+  Future<void> clearWaterSkip(int slotId, String day) async {
+    _waterOccurrences.removeWhere((o) => o.slotId == slotId && o.day == day && o.status == OccurrenceStatus.skipped);
+    _changed(JournalWrites.waterOccurrence);
+  }
+
+  @override
   Future<DeletedEntry?> deleteEntry(JournalEntryKind kind, int id) async {
     final Object? entry;
     Occurrence? occurrence;
+    WaterOccurrence? waterOccurrence;
     switch (kind) {
       case JournalEntryKind.food:
         entry = _take<FoodEntry>(_foods, (f) => f.id == id);
@@ -582,11 +808,14 @@ class InMemoryJournalRepository implements JournalRepository {
         entry = dose;
       case JournalEntryKind.water:
         entry = _take<WaterRecord>(_waters, (w) => w.id == id);
+        if (entry != null) waterOccurrence = _take(_waterOccurrences, (o) => o.waterEntryId == id);
       case JournalEntryKind.workout:
         entry = _take<WorkoutRecord>(_workouts, (w) => w.id == id);
     }
     _changed(JournalWrites.entry(kind));
-    return entry == null ? null : _MemoryDeletedEntry(this, kind, id, entry, occurrence);
+    return entry == null
+        ? null
+        : _MemoryDeletedEntry(this, kind, id, entry, occurrence, waterOccurrence: waterOccurrence);
   }
 
   static T? _take<T>(List<T> list, bool Function(T) test) {
@@ -609,6 +838,16 @@ class InMemoryJournalRepository implements JournalRepository {
         _addDeletedDose(dose, deleted.occurrence);
       case final WaterRecord water:
         _waters.add(water);
+        // Gắn lại dấu đã uống, trừ khi giờ đó không còn hay đã có lần khác đánh dấu.
+        if (deleted.waterOccurrence case final o?
+            when _waterSlots.any((s) => s.id == o.slotId) &&
+                !_waterOccurrences.any(
+                  (x) => x.slotId == o.slotId && x.day == o.day && x.status == OccurrenceStatus.taken,
+                )) {
+          _waterOccurrences
+            ..removeWhere((x) => x.slotId == o.slotId && x.day == o.day)
+            ..add(o);
+        }
       case final WorkoutRecord workout:
         _workouts.add(workout);
     }
@@ -1881,7 +2120,7 @@ final class _MemoryDeletedBox implements DeletedBox {
 }
 
 final class _MemoryDeletedEntry implements DeletedEntry {
-  _MemoryDeletedEntry(this.owner, this.kind, this.id, this.entry, this.occurrence);
+  _MemoryDeletedEntry(this.owner, this.kind, this.id, this.entry, this.occurrence, {this.waterOccurrence});
 
   final InMemoryJournalRepository owner;
 
@@ -1894,6 +2133,9 @@ final class _MemoryDeletedEntry implements DeletedEntry {
   /// `FoodEntry`, `DoseEntry`, `WaterRecord` hoặc `WorkoutRecord`.
   final Object entry;
   final Occurrence? occurrence;
+
+  /// Dấu đã uống của giờ uống nước trỏ tới lần nước này (nếu ghi theo lịch).
+  final WaterOccurrence? waterOccurrence;
   bool restored = false;
 }
 

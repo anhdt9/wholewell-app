@@ -40,10 +40,32 @@ ScheduleWindowPhase classifyNextDosePhase({
 
 /// Thẻ lần uống kế tiếp ở Hôm nay chỉ mời "Uống sớm?" trong 1 giờ trước giờ uống (chủ dự án yêu cầu 05/12/2026);
 /// sớm hơn thì thẻ không có nút.
-bool offersTakeEarly({required Schedule schedule, required String scheduleDay, required DateTime now}) {
-  final at = _scheduledAt(scheduleDay, schedule.timeOfDay);
-  return now.isBefore(at) && !now.isBefore(at.subtract(const Duration(hours: 1)));
+bool offersTakeEarly({required Schedule schedule, required String scheduleDay, required DateTime now}) =>
+    _offersEarly(_scheduledAt(scheduleDay, schedule.timeOfDay), now);
+
+bool _offersEarly(DateTime at, DateTime now) =>
+    now.isBefore(at) && !now.isBefore(at.subtract(const Duration(hours: 1)));
+
+/// Pha của một giờ uống nước (đặc tả water-schedule, mục Đánh dấu), tính theo giờ hẹn [timeOfDay] của ngày [day]: đã có
+/// dấu thì đã uống hay đã bỏ qua; trước giờ hẹn là còn sớm ("Uống sớm?" chỉ trong 1 giờ trước, [offersWaterEarly]); từ
+/// đúng giờ tới 2 giờ sau là trong khung ("Đã uống"); sau đó là quá giờ ("Đánh dấu"). Cùng mốc với thẻ lần uống kế tiếp.
+ScheduleWindowPhase classifyWaterPhase({
+  required int timeOfDay,
+  required String day,
+  required DateTime now,
+  WaterOccurrence? occurrence,
+}) {
+  if (occurrence != null) {
+    return occurrence.status == OccurrenceStatus.taken ? ScheduleWindowPhase.taken : ScheduleWindowPhase.skipped;
+  }
+  final at = _scheduledAt(day, timeOfDay);
+  if (now.isBefore(at)) return ScheduleWindowPhase.early;
+  return now.difference(at).inMinutes <= 120 ? ScheduleWindowPhase.inWindow : ScheduleWindowPhase.overdue;
 }
+
+/// Giờ uống nước chưa tới chỉ mời "Uống sớm?" trong 1 giờ trước giờ hẹn; sớm hơn thì chỉ có "Bỏ qua".
+bool offersWaterEarly({required int timeOfDay, required String day, required DateTime now}) =>
+    _offersEarly(_scheduledAt(day, timeOfDay), now);
 
 DateTime _scheduledAt(String day, int timeOfDay) {
   final p = day.split('-');

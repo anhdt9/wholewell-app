@@ -11,6 +11,9 @@ const testConsent = ConsentInput(contentVersion: 'test-1', ageYears: 35, caution
 
 const testPack = 'test-pack-1';
 
+/// Bỏ ba bảng của thời gian biểu uống nước (v8), để giả lập CSDL cũ hơn v8.
+const dropWaterScheduleTables = ['DROP TABLE water_occurrences', 'DROP TABLE water_slots', 'DROP TABLE water_schedule'];
+
 Directory tempDir() {
   final d = Directory.systemTemp.createTempSync('journal_db_');
   addTearDown(() {

@@ -42,8 +42,8 @@ abstract interface class JournalDayRepository {
     JournalTables.workoutEntries,
   };
 
-  /// Bảng mà [watchWater] đọc.
-  static const waterReads = {JournalTables.waterEntries};
+  /// Bảng mà [watchWater] đọc (dấu của thời gian biểu uống nước cho biết lần nào ghi theo lịch).
+  static const waterReads = {JournalTables.waterEntries, JournalTables.waterOccurrences};
 
   /// Bảng mà [watchActivityWeek] đọc.
   static const activityWeekReads = {

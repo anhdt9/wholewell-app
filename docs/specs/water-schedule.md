@@ -96,7 +96,7 @@ Giống lịch uống vi chất, tính theo giờ hẹn:
 Lược đồ v8, chỉ thêm bảng, không đổi bảng cũ:
 
 - `water_schedule`: một dòng duy nhất (`CHECK (id = 1)`), có `enabled`. Không có dòng nào là chưa tạo.
-- `water_slots`: `time_of_day` (duy nhất), `ml`, `starts_at` (lúc giờ này bắt đầu có hiệu lực).
+- `water_slots`: `time_of_day` (duy nhất), `ml`, `starts_on` (ngày đầu tiên giờ này có hiệu lực, `YYYY-MM-DD`; tên cột sửa khi làm PR 1 cho khớp kiểu ngày của lược đồ).
 - `water_occurrences`: khóa (`slot_id`, `day`), `status` là `taken` hoặc `skipped`, `water_entry_id` trỏ tới `water_entries`, xóa lần nước thì dấu mất theo. Cùng khuôn với `dose_occurrences`.
 
 Bản sao lưu cũ khôi phục vào app mới thì được nâng lên v8 như mọi lần; "Bắt đầu lại" xóa cả ba bảng.

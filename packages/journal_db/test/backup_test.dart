@@ -392,6 +392,7 @@ void main() {
       expect(driftJson['app'], 'WholeWell');
       expect(driftJson['schemaVersion'], currentSchemaVersion);
       final tables = driftJson['tables']! as Map<String, Object?>;
+      expect(tables.keys.toSet(), JournalTables.all, reason: 'xuất đủ mọi bảng của nhật ký');
       expect((tables['water_entries']! as List).length, 1);
       expect((tables['products']! as List).length, 1);
       expect((tables['ingredients']! as List).length, 1);
@@ -488,6 +489,7 @@ void main() {
       expect(dayTimes.hasLunch, isTrue);
       expect(dayTimes.hasDinner, isTrue);
       expect(dayTimes.reminderShowDetails, isTrue, reason: 'sao lưu cũ chưa có tùy chọn này: theo mặc định (bật)');
+      expect(await repo.waterSchedule(), isNull, reason: 'nâng tới v8: chưa có thời gian biểu uống nước');
     });
 
     test('drive consent: latestDriveConsent, grantDriveConsent, withdrawDriveConsent trên cả Drift và InMemory và bảo toàn khi khôi phục', () async {
