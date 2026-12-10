@@ -1,7 +1,7 @@
 # Đặc tả: Thời gian biểu uống nước
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: docs/design/water-schedule.md (làm sau khi duyệt đặc tả này)
+Trạng thái: Đã duyệt (10/12/2026, chủ dự án duyệt)  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/water-schedule.md](../design/water-schedule.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 10/12/2026
 
 ## Mục tiêu
@@ -14,6 +14,13 @@ Thứ tự MVP: việc thêm, chủ dự án yêu cầu 10/12/2026
 2. Chỉ có **một** thời gian biểu uống nước. Tạo, sửa, xóa được; bật, tắt được.
 3. Bật thì tới từng giờ có chuông nhắc uống.
 4. Cách đánh dấu đã uống giống bên vi chất.
+5. **Tách riêng**, không nằm trong thời gian biểu uống ở tab Bổ sung:
+   - bên đó mỗi lúc chỉ một thời gian biểu chạy, nên đổi bộ vi chất sẽ tắt luôn lịch nước;
+   - nước nhiều lần một ngày, trộn vào thì lấn các giờ uống vi chất và làm sai con số "đã uống 2/7";
+   - lịch bên đó gắn với sản phẩm, kho và giới hạn an toàn, còn nước không có.
+6. Chạm chỗ nào trên thẻ Nước (trừ các nút) cũng mở thời gian biểu. "Ghi nước" có chọn giờ vào bằng nút ＋ → Nước.
+7. Nước ghi tay ("+50 ml", "Khác…", Ghi nước) không tự tính là đã uống giờ hẹn, giống vi chất.
+8. Có "Tạo nhanh": chọn khoảng giờ, cách nhau bao lâu, mỗi lần bao nhiêu ml.
 
 ## Quyết định cũ bị thay
 
@@ -142,6 +149,4 @@ Bản sao lưu cũ khôi phục vào app mới thì được nâng lên v8 như 
 
 ## Câu hỏi còn mở
 
-1. **Chạm vào phần còn lại của thẻ Nước thì mở gì?** Hiện cả thẻ mở "Ghi nước" (chọn giờ, lượng). Đề xuất: cả thẻ cùng mở thời gian biểu như mũi tên, để một thẻ chỉ dẫn tới một chỗ; "Ghi nước" vào bằng nút ＋ → Nước. Cách khác: chỉ vùng mũi tên mở thời gian biểu, phần còn lại vẫn mở "Ghi nước".
-2. **Ghi tay sát giờ hẹn có tính là đã uống giờ đó không?** Đề xuất: không, giống vi chất; muốn đánh dấu thì bấm "Đã uống" của giờ đó.
-3. **Có cần "Tạo nhanh" không?** Đề xuất: có, vì một ngày thường 6 đến 8 giờ, thêm từng giờ rất lâu.
+Không còn. Ba câu hỏi của bản nháp đã chốt ở mục Đã chốt 6, 7, 8.
