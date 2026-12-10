@@ -1,6 +1,6 @@
 // Thiết kế nutrient-picker-inline (chủ dự án duyệt 10/12/2026): tiêu đề "Vi chất" một dòng; nút chọn "Hôm nay · 7 ngày"
 // cạnh tiêu đề khi đủ chỗ, không thì xuống dưới, hết bề ngang; nút không có ✓; đổi chế độ, đổi ngày không làm nút xê
-// dịch. Đo bằng phông thật của app; `pumpApp` kiểm trợ năng (vùng chạm 48 dp, nhãn, tương phản) ở mọi trường hợp.
+// dịch. Đo bằng phông thật của app; `pumpApp` kiểm trợ năng (vùng chạm, nhãn, tương phản) ở mọi trường hợp.
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
@@ -29,7 +29,7 @@ Future<AppBootstrap> _pumpToday(WidgetTester tester, double width, double textSc
 
 Finder _inSection(Finder finder) => find.descendant(of: find.byType(TodayNutrientSection), matching: finder);
 final _title = _inSection(find.text('Vi chất'));
-final _picker = _inSection(find.byType(SegmentedButton<bool>));
+final _picker = _inSection(find.byType(PillSegmented<bool>));
 bool _beside(WidgetTester tester) =>
     tester.renderObject<RenderBesideOrBelow>(_inSection(find.byType(BesideOrBelow))).beside;
 
@@ -77,7 +77,7 @@ void main() {
     expect(_inSection(find.byIcon(Symbols.check)), findsNothing);
     await tester.tap(_inSection(find.text('7 ngày')));
     await tester.pumpAndSettle();
-    expect(tester.widget<SegmentedButton<bool>>(_picker).selected, {true});
+    expect(tester.widget<PillSegmented<bool>>(_picker).selected, isTrue);
     expect(inRow(), at, reason: 'đổi chế độ');
     expect(_inSection(find.byIcon(Symbols.check)), findsNothing);
     final today = state.day;

@@ -12,6 +12,7 @@ import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/today/view_models/today_view_model.dart';
+import 'package:wholewell/ui/today/widgets/nutrient_group_list.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
 import 'package:wholewell/ui/today/widgets/warnings_box.dart';
 
@@ -216,8 +217,8 @@ void main() {
     expect(find.text('Đăng nhập để xóa'), findsOneWidget);
     expect(find.text('Chưa ghi'), findsOneWidget);
     expect(find.textContaining('+250'), findsNothing);
-    expect(find.widgetWithText(FilledButton, '50 ml'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Khác…'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '+50 ml'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Khác…'), findsOneWidget);
   });
 
   group('ghi nước nhanh (đặc tả water-quick-add)', () {
@@ -247,13 +248,13 @@ void main() {
       await withClock(Clock.fixed(_now), () async {
         final f = _Fakes();
         await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
-        final quick = find.widgetWithText(FilledButton, '50 ml', skipOffstage: false);
+        final quick = find.widgetWithText(FilledButton, '+50 ml', skipOffstage: false);
         await tester.ensureVisible(quick);
         await tester.tap(quick);
         await tester.pumpAndSettle();
         expect(find.text('Đã thêm 50 ml · tổng 50 ml'), findsOneWidget);
         // Thẻ gợi ý "chưa ghi gì" (ở phần trên) mất khi đã có nước: danh sách đẩy lên, thẻ Nước có thể ra khỏi khung.
-        expect(find.text('50 ml', skipOffstage: false), findsNWidgets(2), reason: 'tổng trên thẻ và nhãn nút');
+        expect(find.text('50 ml', skipOffstage: false), findsOneWidget, reason: 'tổng trên thẻ');
 
         await tester.ensureVisible(quick);
         await tester.pumpAndSettle();
@@ -273,7 +274,7 @@ void main() {
       await withClock(Clock.fixed(_now), () async {
         final f = _Fakes();
         await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
-        final other = find.widgetWithText(TextButton, 'Khác…');
+        final other = find.widgetWithText(OutlinedButton, 'Khác…');
         await tester.ensureVisible(other);
         await tester.tap(other);
         await tester.pumpAndSettle();
@@ -297,32 +298,33 @@ void main() {
       });
     });
 
-    testWidgets('màn: thẻ Nước gọn, không mũi tên; tên, lượng và hai nút cùng một hàng; dòng tham chiếu dưới', (
+    testWidgets('màn: thẻ Nước: tên và mũi tên, rồi lượng và hai nút cùng một hàng, dòng tham chiếu dưới cùng', (
       tester,
     ) async {
       await withClock(Clock.fixed(_now), () async {
-        usePhoneViewport(tester, size: const Size(392, 800));
+        // Phông của test rộng hơn phông thật: 360 dp kiểm bằng phông thật ở today_density_test.
+        usePhoneViewport(tester, size: const Size(520, 800));
         final f = _Fakes();
         f.journal.setWater(_now, [WaterRecord(1, _now, 300)]);
         await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
-        final card = find.ancestor(of: find.text('Nước uống'), matching: find.byType(Card));
+        final card = cardOf(find.text('Nước uống'));
         await tester.ensureVisible(card);
         await tester.pumpAndSettle();
-        expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
-
         final title = tester.getRect(find.text('Nước uống'));
+        final chevron = tester.getRect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)));
+        expect(chevron.center.dy, closeTo(title.center.dy, 1), reason: 'mũi tên cùng hàng tên');
+        expect(chevron.right, closeTo(tester.getRect(card).right - 12, 0.5), reason: 'thẳng cột mũi tên thẻ khác');
         final total = tester.getRect(find.text('300 ml'));
-        final quick = tester.getRect(find.widgetWithText(FilledButton, '50 ml'));
-        final other = tester.getRect(find.widgetWithText(TextButton, 'Khác…'));
+        final quick = tester.getRect(find.widgetWithText(FilledButton, '+50 ml'));
+        final other = tester.getRect(find.widgetWithText(OutlinedButton, 'Khác…'));
         final reference = tester.getRect(find.textContaining('Tham chiếu'));
-        expect(total.top, greaterThan(title.top), reason: 'lượng dưới chữ Nước uống');
+        expect(total.top, greaterThanOrEqualTo(title.bottom), reason: 'lượng dưới chữ Nước uống');
         for (final button in [quick, other]) {
-          expect(button.center.dy, inInclusiveRange(title.top, total.bottom), reason: 'nút cùng hàng với tên, lượng');
-          expect(button.left, greaterThan(title.right), reason: 'nút bên phải tên');
+          expect(button.center.dy, closeTo(total.center.dy, 1), reason: 'nút cùng hàng với lượng');
+          expect(button.left, greaterThan(total.right), reason: 'nút bên phải lượng');
         }
         expect(reference.top, greaterThanOrEqualTo(quick.bottom - 1), reason: 'tham chiếu dưới hàng chính');
         expect(reference.left, closeTo(title.left, 0.5), reason: 'tham chiếu thẳng lề chữ Nước uống');
-        expect(tester.getSize(card).height, lessThanOrEqualTo(100), reason: 'gọn, trước đây gần 190 dp');
       });
     });
 
@@ -331,7 +333,7 @@ void main() {
         final f = _Fakes();
         f.viewedDay.setDay(_now.subtract(const Duration(days: 2)));
         await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
-        expect(find.widgetWithText(FilledButton, '50 ml'), findsNothing);
+        expect(find.widgetWithText(FilledButton, '+50 ml'), findsNothing);
         expect(find.text('Khác…'), findsNothing);
       });
     });
@@ -343,7 +345,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final f = _Fakes();
         await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
-        await tester.ensureVisible(find.widgetWithText(TextButton, 'Khác…'));
+        await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Khác…'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });
@@ -472,7 +474,6 @@ void main() {
     expect(find.text('Năng lượng đến từ'), findsOneWidget);
     expect(find.textContaining('Carb'), findsWidgets);
     expect(find.textContaining('so với mức khuyến nghị hằng ngày'), findsNothing);
-    expect(find.textContaining('+'), findsNothing, reason: 'không còn nút nước nhanh');
     expect(
       tester.getTopLeft(find.text('Nước uống')).dy,
       lessThan(tester.getTopLeft(find.text('Năng lượng')).dy),
@@ -480,9 +481,9 @@ void main() {
     );
     expect(find.text('Magie'), findsOneWidget);
     expect(
-      find.ancestor(of: find.text('Magie'), matching: find.byType(Card)),
-      findsNothing,
-      reason: 'danh sách vi chất trải hết bề ngang, không bọc thẻ',
+      find.descendant(of: find.byType(NutrientGroupList), matching: find.byType(GroupCard)),
+      findsOneWidget,
+      reason: 'cả danh sách vi chất trong một thẻ',
     );
   });
 
@@ -518,34 +519,29 @@ void main() {
 
     // Mục đầu khung "Cảnh báo hôm nay": bắt đầu bằng tên chất, không lặp tiêu đề và câu khuyên (rà M3 08/12/2026);
     // hai dòng, chạm cả mục (đặc tả today-compact, phần 1).
-    final banner = find.descendant(of: find.byType(UlWarningRow).first, matching: find.byType(NoticeCard));
+    final banner = find.byType(UlWarningRow).first;
     Finder inBanner(Finder f) => find.descendant(of: banner, matching: f);
-    final box = find.ancestor(of: find.textContaining('Cảnh báo hôm nay ('), matching: find.byType(Card)).first;
+    final box = cardOf(find.textContaining('Cảnh báo hôm nay ('));
     expect(inBanner(find.text('Kẽm')), findsOneWidget);
     expect(inBanner(find.text('80\u00a0mg')), findsOneWidget);
     expect(inBanner(find.textContaining('Giới hạn 40\u00a0mg')), findsOneWidget);
     expect(inBanner(find.text('Sắt')), findsNothing);
     expect(inBanner(find.textContaining('tính mọi nguồn')), findsNothing);
     final context = tester.element(banner);
-    final ww = context.wwColors;
-    expect(tester.widget<NoticeCard>(banner).tone, NoticeTone.warning, reason: 'nền hổ phách');
-    expect(
-      tester.widget<Text>(inBanner(find.text('80\u00a0mg'))).style?.color,
-      ww.scheme.error,
-      reason: 'lượng màu đỏ',
-    );
+    final danger = context.dsColors.danger;
+    expect(tester.widget<GroupCard>(box).tone, danger, reason: 'cả khung mức nguy hiểm');
+    expect(tester.widget<Text>(inBanner(find.text('80\u00a0mg'))).style?.color, danger.text, reason: 'lượng màu đỏ');
     expect(inBanner(find.text('Vượt giới hạn an toàn')), findsNothing, reason: 'không lặp tiêu đề');
     expect(inBanner(find.textContaining('Xem lại liều bổ sung')), findsNothing, reason: 'câu khuyên ghi ở cuối khung');
     final footer = find.descendant(of: box, matching: find.textContaining('Xem lại liều bổ sung'));
     expect(footer, findsOneWidget, reason: 'một câu khuyên cho cả khung');
-    expect(tester.widget<Text>(footer).style?.color, ww.onWarningContainer, reason: 'màu chữ trên nền cảnh báo');
     expect(inBanner(find.text('Giới hạn 40\u00a0mg · vượt 100%')), findsOneWidget);
     expect(inBanner(find.text('Xem chi tiết')), findsNothing, reason: 'chạm cả mục, không có nút riêng');
     expect(inBanner(find.byIcon(Symbols.chevron_right)), findsOneWidget);
     expect(find.bySemanticsLabel('Kẽm, 80\u00a0mg, giới hạn 40\u00a0mg, vượt 100%. Xem chi tiết'), findsOneWidget);
 
     // Lọc "Vượt giới hạn an toàn" (mục 8): chỉ còn sắt, kẽm.
-    final chip = find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn');
+    final chip = find.widgetWithText(PillChip, 'Vượt giới hạn an toàn');
     await tester.ensureVisible(chip);
     await tester.tap(chip);
     await tester.pumpAndSettle();
@@ -553,7 +549,7 @@ void main() {
     expect(inBanner(find.text('Kẽm')), findsOneWidget);
     expect(find.text('Kẽm'), findsNWidgets(2), reason: 'thẻ và dòng trong danh sách');
     expect(find.text('Vitamin tổng hợp'), findsNothing);
-    await tester.tap(find.widgetWithText(FilterChip, 'Tất cả'));
+    await tester.tap(find.widgetWithText(PillChip, 'Tất cả'));
     await tester.pumpAndSettle();
     expect(find.text('Vitamin tổng hợp'), findsOneWidget);
 

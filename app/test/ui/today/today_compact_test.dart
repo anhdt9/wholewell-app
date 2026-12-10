@@ -86,7 +86,7 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel(_summaryLabel)),
         isSemantics(isButton: true, hasExpandedState: true, isExpanded: false, hasTapAction: true),
       );
-      expect(tester.getSize(find.bySemanticsLabel(_summaryLabel)).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(find.bySemanticsLabel(_summaryLabel)).height, greaterThanOrEqualTo(AppSize.row));
 
       await _tapVisible(tester, _summary);
       expect(find.text('Khuyến nghị'), findsOneWidget, reason: 'mở: bảng đầy đủ');
@@ -150,13 +150,13 @@ void main() {
       );
       await pumpApp(tester, state, testTodayScreen(state));
 
-      final box = find.ancestor(of: find.text('Cảnh báo hôm nay (1)'), matching: find.byType(Card)).first;
+      final box = cardOf(find.text('Cảnh báo hôm nay (1)'));
       Finder inBox(Finder f) => find.descendant(of: box, matching: f);
       expect(inBox(find.text('Đường bổ sung')), findsOneWidget);
       expect(inBox(find.text('18 g hôm nay')), findsOneWidget);
       expect(
-        tester.getTopLeft(inBox(find.text('18 g hôm nay'))).dy,
-        tester.getTopLeft(inBox(find.text('Đường bổ sung'))).dy,
+        tester.getCenter(inBox(find.text('18 g hôm nay'))).dy,
+        moreOrLessEquals(tester.getCenter(inBox(find.text('Đường bổ sung'))).dy, epsilon: 1),
         reason: 'tên và lượng cùng một hàng',
       );
       expect(inBox(find.text('Vượt 10 g mỗi bữa: bữa trưa 18 g')), findsOneWidget);

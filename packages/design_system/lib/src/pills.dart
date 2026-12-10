@@ -1,12 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
+import 'text_size.dart';
 import 'tokens.dart';
 
 /// Một ô của [PillSegmented]: chữ, biểu tượng, hoặc cả hai. Ô chỉ có biểu tượng cần [semanticLabel].
 @immutable
 class PillSegment<T> {
-  const PillSegment({required this.value, this.label, this.icon, this.semanticLabel})
+  const PillSegment({required this.value, this.label, this.icon, this.semanticLabel, this.reserve = const []})
     : assert(label != null || icon != null, 'PillSegment needs a label or an icon');
 
   final T value;
@@ -15,6 +18,10 @@ class PillSegment<T> {
 
   /// Tên đọc cho trình đọc màn hình (bắt buộc khi ô chỉ có biểu tượng).
   final String? semanticLabel;
+
+  /// Các nhãn khác có thể thay vào ô này (vd. "Hôm nay", "Hôm qua", "8/12"): ô luôn đủ rộng cho nhãn dài nhất, nên đổi
+  /// nhãn không làm nút xê dịch.
+  final List<String> reserve;
 }
 
 /// Nút chọn kiểu viên thuốc (thiết kế dai-tu-giao-dien, thay `SegmentedButton`). Khung rãnh tròn hết cao 36; ô đang
@@ -52,10 +59,15 @@ class PillSegmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ds = context.dsColors;
+    // Ô rộng theo chữ ở độ đậm của ô đang chọn, kể cả khi chưa chọn: đổi lựa chọn không làm nút xê dịch.
+    final measured = Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600);
     final cells = [
       for (final s in segments)
         _PillCell(
           label: s.label,
+          minLabelWidth: s.label == null
+              ? 0
+              : [s.label!, ...s.reserve].map((l) => dsTextWidth(context, l, measured)).reduce(math.max).ceilToDouble(),
           icon: s.icon,
           semanticLabel: s.semanticLabel,
           selected: s.value == selected,
@@ -78,6 +90,7 @@ class PillSegmented<T> extends StatelessWidget {
 class _PillCell extends StatelessWidget {
   const _PillCell({
     required this.label,
+    required this.minLabelWidth,
     required this.icon,
     required this.semanticLabel,
     required this.selected,
@@ -85,6 +98,7 @@ class _PillCell extends StatelessWidget {
   });
 
   final String? label;
+  final double minLabelWidth;
   final Widget? icon;
   final String? semanticLabel;
   final bool selected;
@@ -116,7 +130,10 @@ class _PillCell extends StatelessWidget {
         if (icon != null && label != null) const SizedBox(width: AppSpacing.xs),
         if (label != null)
           Flexible(
-            child: Text(label!, style: style, textAlign: TextAlign.center),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: minLabelWidth),
+              child: Text(label!, style: style, textAlign: TextAlign.center),
+            ),
           ),
       ],
     );

@@ -271,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
       titleSpacing: 0,
       title: CustomMultiChildLayout(
         delegate: _TodayBarLayout(),
-        // Thứ tự vẽ: nút ngày dưới hai mũi tên, mũi tên dưới ô cuối; chỗ ô chạm chồng nhau thuộc nút vẽ sau.
+        // Thứ tự vẽ: nút ngày dưới hai mũi tên; phần › lấn vào nút ngày thuộc ›.
         children: [
           LayoutId(id: _TodayBarSlot.title, child: _DayTitle(_dayTitle(l10n, day))),
           LayoutId(
@@ -281,7 +281,6 @@ class _HomeScreenState extends State<HomeScreen> {
           LayoutId(
             id: _TodayBarSlot.prev,
             child: IconButton(
-              style: _barButtonStyle,
               tooltip: l10n.homePrevDay,
               icon: const Icon(Symbols.chevron_left),
               onPressed: canPrev ? () => today.setDay(day.subtract(const Duration(days: 1))) : null,
@@ -290,7 +289,6 @@ class _HomeScreenState extends State<HomeScreen> {
           LayoutId(
             id: _TodayBarSlot.next,
             child: IconButton(
-              style: _barButtonStyle,
               tooltip: l10n.homeNextDay,
               icon: const Icon(Symbols.chevron_right),
               onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
@@ -300,16 +298,13 @@ class _HomeScreenState extends State<HomeScreen> {
             id: _TodayBarSlot.trailing,
             // Chuông chỉ hiện khi xem hôm nay, nên hai nút dùng chung một ô.
             child: SizedBox.square(
-              dimension: kMinInteractiveDimension,
+              dimension: AppSize.iconButton,
               child: !isToday
-                  // Nền tonal để » không lạc xa nút › (chủ dự án chọn 05/12/2026); Center giữ nền đúng cỡ 40 dp của M3.
-                  ? Center(
-                      child: IconButton.filledTonal(
-                        style: _barButtonStyle,
-                        tooltip: l10n.homeBackToToday,
-                        icon: const Icon(Symbols.keyboard_double_arrow_right),
-                        onPressed: today.resetToToday,
-                      ),
+                  // Nền tonal để » không lạc xa nút › (chủ dự án chọn 05/12/2026).
+                  ? IconButton.filledTonal(
+                      tooltip: l10n.homeBackToToday,
+                      icon: const Icon(Symbols.keyboard_double_arrow_right),
+                      onPressed: today.resetToToday,
                     )
                   : today.showAlertsBell
                   ? TodayAlertsBell(viewModel: today)
@@ -341,14 +336,6 @@ String _dayTitle(AppLocalizations l10n, DateTime day) {
 
 String _capitalized(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
-/// Nút của thanh ngày giữ cỡ của bố cục PR #206 (phần nhìn thấy 40 dp, vùng chạm 48 dp; cách tính chồng ô chạm dựa vào
-/// đó) tới khi làm lại thanh theo thiết kế dai-tu-giao-dien (PR 4d); theme mới để nút biểu tượng 36 dp.
-final ButtonStyle _barButtonStyle = IconButton.styleFrom(
-  minimumSize: const Size.square(kMinInteractiveDimension - AppSpacing.sm),
-  padding: const EdgeInsets.all(AppSpacing.sm),
-  tapTargetSize: MaterialTapTargetSize.padded,
-);
-
 enum _TodayBarSlot { title, date, prev, next, trailing }
 
 /// Tên ngày ở đầu thanh: chỉ hiện khi vừa trọn chỗ còn lại, không co thành "H…" hay "…" (chủ dự án chọn 10/12/2026).
@@ -364,8 +351,7 @@ class _DayTitle extends StatelessWidget {
     builder: (context, constraints) {
       // Cùng kiểu chữ, cỡ chữ với chữ sẽ vẽ (kiểu tiêu đề và giới hạn cỡ chữ của thanh trên).
       final title = DefaultTextStyle.of(context).style;
-      final smaller = Theme.of(context).textTheme.titleMedium
-          ?.copyWith(color: title.color, fontWeight: title.fontWeight);
+      final smaller = Theme.of(context).textTheme.titleMedium?.copyWith(color: title.color);
       final scaler = MediaQuery.textScalerOf(context);
       final direction = Directionality.of(context);
       for (final style in [title, smaller]) {
@@ -378,16 +364,15 @@ class _DayTitle extends StatelessWidget {
   );
 }
 
-/// Bố cục thanh trên của Hôm nay: tên ngày cách lề trái 16; cụm "‹ ngày ▾ ›" sát ô cuối bên phải; ô cuối cách lề phải 4.
-/// Tên ngày lấy hết phần còn lại bên trái; thiếu chỗ thì nhỏ một bậc rồi mới ẩn ([_DayTitle]), cụm ngày giữ nguyên vì là
-/// chỗ chuyển ngày.
+/// Bố cục thanh trên của Hôm nay: tên ngày cách lề trái 16; cụm "‹ ngày ▾ ›" sát ô cuối bên phải; biểu tượng ở ô cuối
+/// thẳng lề 16. Tên ngày lấy hết phần còn lại bên trái; thiếu chỗ thì nhỏ một bậc rồi mới ẩn ([_DayTitle]), cụm ngày giữ
+/// nguyên vì là chỗ chuyển ngày.
 ///
-/// Các nút sát nhau theo phần nhìn thấy (chủ dự án 10/12/2026): ô chạm 48 dp của ‹ và › chồng lên nút ngày, của › chồng lên
-/// ô cuối (» hoặc chuông), mỗi chỗ [_touchOverlap] (phần đệm 4 dp quanh phần nhìn thấy 40 dp của mỗi bên). Nhờ vậy vòng
-/// tròn 40 dp của ‹ chạm đầu chữ ngày, của › chạm ▾ và chạm nút ở ô cuối. Chỗ chồng thuộc nút vẽ sau; mỗi nút vẫn đủ ô chạm
-/// 48 dp, nút ngày còn hơn 48 dp chạm được.
+/// Các nút sát nhau theo phần nhìn thấy (chủ dự án 10/12/2026): nút biểu tượng 36 dp có vùng chạm bằng phần nhìn thấy, nên
+/// đặt liền nhau là vòng tròn của ‹ chạm đầu chữ ngày, của › chạm nút ở ô cuối. Riêng › lấn [_dateOverlap] vào khoảng trống
+/// bên phải ▾ của nút ngày.
 class _TodayBarLayout extends MultiChildLayoutDelegate {
-  static const _touchOverlap = 2 * AppSpacing.xs;
+  static const _dateOverlap = AppSpacing.xs;
 
   /// Tiêu đề AppBar cho chiều cao không giới hạn; thanh lấy đúng chiều cao thanh công cụ.
   @override
@@ -396,19 +381,19 @@ class _TodayBarLayout extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
     const start = AppSpacing.lg;
-    const end = AppSpacing.xs;
+    const end = AppSpacing.lg - AppSize.iconButtonInset;
     const gap = AppSpacing.xs;
     final loose = BoxConstraints.loose(size);
     final trailing = layoutChild(_TodayBarSlot.trailing, loose);
     final trailingLeft = size.width - end - trailing.width;
     final next = layoutChild(_TodayBarSlot.next, loose);
-    final nextLeft = trailingLeft + _touchOverlap - next.width;
+    final nextLeft = trailingLeft - next.width;
     final prev = layoutChild(_TodayBarSlot.prev, loose);
-    // Nút ngày nằm giữa hai mũi tên, chồng mỗi bên [_touchOverlap]; màn quá hẹp thì nút ngày co (chữ ngày rút gọn).
-    final dateRoom = nextLeft + _touchOverlap - (start + prev.width - _touchOverlap);
+    // Nút ngày nằm giữa hai mũi tên; màn quá hẹp thì nút ngày co (chữ ngày rút gọn).
+    final dateRoom = nextLeft + _dateOverlap - (start + prev.width);
     final date = layoutChild(_TodayBarSlot.date, BoxConstraints.loose(Size(math.max(0, dateRoom), size.height)));
-    final dateLeft = nextLeft + _touchOverlap - date.width;
-    final prevLeft = math.max(start, dateLeft + _touchOverlap - prev.width);
+    final dateLeft = nextLeft + _dateOverlap - date.width;
+    final prevLeft = math.max(start, dateLeft - prev.width);
     final title = layoutChild(
       _TodayBarSlot.title,
       BoxConstraints.loose(Size(math.max(0, prevLeft - gap - start), size.height)),
@@ -425,10 +410,9 @@ class _TodayBarLayout extends MultiChildLayoutDelegate {
   bool shouldRelayout(_TodayBarLayout oldDelegate) => false;
 }
 
-/// Ngày đang xem trong cụm "‹ ngày ▾ ›": "9/12" (năm khác thì năm nằm ở tiêu đề) và ▾; chạm mở chọn ngày. Hôm nay đậm,
-/// màu thường; ngày khác chữ thường, mờ (ui-fixes-batch-1, mục 7). Trình đọc màn hình đọc đủ "Hôm nay, 9/12", "9/12/2025".
-/// Sát hai nút ‹ › (chủ dự án 10/12/2026: bỏ khoảng trống thừa trong cụm): lề trái 4 dp cho cân với khoảng trống quanh ▾
-/// bên phải, ▾ nhỏ hơn biểu tượng thường.
+/// Ngày đang xem trong cụm "‹ ngày ▾ ›": "9/12" (năm khác thì năm nằm ở tiêu đề) và ▾; chạm mở chọn ngày. Hôm nay màu chữ
+/// chính, ngày khác màu chữ phụ (ui-fixes-batch-1, mục 7). Trình đọc màn hình đọc đủ "Hôm nay, 9/12", "9/12/2025".
+/// Sát hai nút ‹ › (chủ dự án 10/12/2026: bỏ khoảng trống thừa trong cụm): không đệm ngang, ▾ nhỏ hơn biểu tượng thường.
 class _DateButton extends StatelessWidget {
   const _DateButton({required this.day, required this.isToday, required this.onTap});
 
@@ -450,17 +434,14 @@ class _DateButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final style = tabularNumberStyle(
-      Theme.of(context).textTheme.titleMedium?.copyWith(
-        color: isToday ? cs.onSurface : cs.onSurfaceVariant,
-        fontWeight: isToday ? FontWeight.w500 : FontWeight.w400,
-      ),
+      Theme.of(context).textTheme.titleMedium?.copyWith(color: isToday ? cs.onSurface : cs.onSurfaceVariant),
     );
     final label = l10n.homeDayOtherShort(day.day, day.month);
     return TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(
-        padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
-        minimumSize: const Size(kMinInteractiveDimension, kMinInteractiveDimension),
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(AppSize.iconButton, AppSize.iconButton),
       ),
       // ▾: ngày trên thanh chạm được, mở chọn ngày (ui-dong-bo, "Nhận ra chỗ bấm được").
       child: Semantics(

@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppSize, Symbols;
 
 import 'helpers/golden.dart';
 import 'helpers/pump_app.dart';
@@ -62,21 +62,21 @@ void main() {
       // Tên ngày sát lề trái 16 dp, trước cụm ngày.
       final title = tester.getRect(inBar(find.text('Hôm nay')));
       expect(title.left, moreOrLessEquals(16, epsilon: 0.5));
-      // Tooltip bọc phần nhìn thấy 40 dp của nút biểu tượng; ô chạm 48 dp rộng hơn 4 dp mỗi bên.
-      final prevSeen = tester.getRect(find.byTooltip('Ngày trước'));
-      final nextSeen = tester.getRect(find.byTooltip('Ngày sau'));
+      final prev = tester.getRect(find.byTooltip('Ngày trước'));
+      final next = tester.getRect(find.byTooltip('Ngày sau'));
       final date = tester.getRect(inBar(find.byType(TextButton)));
       final label = tester.getRect(inBar(find.text('27/10')));
-      // Nút ngày gọn: lề trái 4 dp, không lề phải. Chữ ngày sát hai mũi tên theo phần nhìn thấy (chủ dự án 10/12/2026):
-      // vòng tròn của ‹ chạm đầu chữ ngày, vòng của › bắt đầu 4 dp trước mép phải nút ngày (ngay sau ▾).
-      expect(label.left - date.left, moreOrLessEquals(4, epsilon: 0.5));
-      expect(prevSeen.right, moreOrLessEquals(label.left, epsilon: 0.5));
-      expect(nextSeen.left, moreOrLessEquals(date.right - 4, epsilon: 0.5));
-      expect(date.width - 2 * 8, greaterThanOrEqualTo(48), reason: 'nút ngày vẫn còn 48 dp không bị mũi tên đè');
-      // Cụm ngày sát ô cuối 48 dp, ô cuối cách lề phải 4 dp (ô cuối luôn chừa, kể cả khi trống); ô chạm của › chồng 8 dp
-      // lên ô cuối để phần nhìn thấy của › và » chạm nhau.
-      expect(nextSeen.inflate(4).right, moreOrLessEquals(360 - 4 - 48 + 8, epsilon: 0.5));
-      expect(prevSeen.inflate(4).left, greaterThan(title.right));
+      // Vùng chạm của ‹ › bằng phần nhìn thấy (36 dp). Chữ ngày sát hai mũi tên (chủ dự án 10/12/2026): ‹ chạm đầu chữ
+      // ngày, › bắt đầu 4 dp trước mép phải nút ngày (ngay sau ▾).
+      expect(prev.size, const Size.square(AppSize.iconButton));
+      expect(next.size, const Size.square(AppSize.iconButton));
+      expect(label.left, moreOrLessEquals(date.left, epsilon: 0.5));
+      expect(prev.right, moreOrLessEquals(label.left, epsilon: 0.5));
+      expect(next.left, moreOrLessEquals(date.right - 4, epsilon: 0.5));
+      expect(date.width - 4, greaterThanOrEqualTo(AppSize.iconButton), reason: 'phần nút ngày không bị › đè');
+      // Cụm ngày sát ô cuối 36 dp, ô cuối cách mép phải 10 để biểu tượng thẳng lề 16 (ô cuối luôn chừa, kể cả khi trống).
+      expect(next.right, moreOrLessEquals(360 - 10 - 36, epsilon: 0.5));
+      expect(prev.left, greaterThan(title.right));
       // Tiêu đề cỡ thường của trang tab (22 sp, khung K1 của thiết kế dai-tu-giao-dien) khi đủ chỗ.
       expect(
         titleFontSize(tester, 'Hôm nay'),
@@ -146,7 +146,7 @@ void main() {
   // Chủ dự án 10/12/2026: ở 320 dp mất chữ "Hôm nay". 27/10/2026 là thứ ba: lùi hai, ba ngày là chủ nhật, thứ bảy.
   for (final (scale, needsSmaller) in [(1.0, false), (1.15, true)]) {
     testWidgets('320 dp, chữ ${(scale * 100).round()}%: tên ngày hiện trọn, kể cả tên thứ dài nhất'
-        '${needsSmaller ? ' (nhỏ một bậc khi không vừa cỡ thường)' : ''}', (tester) async {
+        '${needsSmaller ? ' (tên không vừa cỡ thường thì nhỏ một bậc)' : ''}', (tester) async {
       await withClock(Clock.fixed(DateTime(2026, 10, 27, 8)), () async {
         await pumpToday(tester, textScale: scale, size: const Size(320, 800));
         final textTheme = Theme.of(tester.element(find.byType(AppBar))).textTheme;
@@ -156,10 +156,13 @@ void main() {
           sizes[name] = titleFontSize(tester, name);
           await prevDay(tester);
         }
+        final normal = textTheme.headlineSmall!.fontSize;
+        final smaller = textTheme.titleMedium!.fontSize;
         if (needsSmaller) {
-          expect(sizes.values, everyElement(textTheme.titleMedium!.fontSize), reason: '$sizes');
+          expect(sizes.values, everyElement(anyOf(normal, smaller)), reason: '$sizes');
+          expect(sizes['Chủ Nhật'], smaller, reason: '$sizes');
         } else {
-          expect(sizes.values, everyElement(textTheme.headlineSmall!.fontSize), reason: '$sizes');
+          expect(sizes.values, everyElement(normal), reason: '$sizes');
         }
         expect(tester.takeException(), isNull);
       });

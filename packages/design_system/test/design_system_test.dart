@@ -1271,6 +1271,150 @@ void main() {
       expect(side.color, _theme().colorScheme.error.withValues(alpha: 0.3));
     });
 
+    testWidgets('thẻ nhóm theo mức: nền, viền, vạch chia theo màu mức; vạch chia trong thẻ nội dung cách hai phần 12', (
+      tester,
+    ) async {
+      _phone(tester);
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GroupCard(
+                  tone: context.dsColors.danger,
+                  dividerInset: GroupCard.textRowTextInset,
+                  children: const [
+                    ListRow(title: 'Kẽm'),
+                    ListRow(title: 'Magie'),
+                  ],
+                ),
+                const AppCard(
+                  child: Column(
+                    children: [
+                      SizedBox(key: ValueKey('above'), height: 20),
+                      CardDivider(),
+                      SizedBox(key: ValueKey('below'), height: 20),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final danger = testPalette.light.danger;
+      final line = danger.color.withValues(alpha: 0.3);
+      final card = tester.widget<Material>(
+        find.descendant(of: find.byType(GroupCard), matching: find.byType(Material)).first,
+      );
+      expect(card.color, danger.container);
+      expect((card.shape! as RoundedRectangleBorder).side.color, line);
+      final divider = tester.widget<Divider>(
+        find.descendant(of: find.byType(GroupCard), matching: find.byType(Divider)),
+      );
+      expect((divider.color, divider.indent), (line, GroupCard.textRowTextInset));
+      final above = tester.getRect(find.byKey(const ValueKey('above')));
+      final below = tester.getRect(find.byKey(const ValueKey('below')));
+      expect(below.top - above.bottom, 12 + 1 + 12);
+    });
+
+    testWidgets('số lớn kèm đơn vị; giữ chỗ cho số dài nhất thì phần bên cạnh đứng yên', (tester) async {
+      _phone(tester);
+      Widget body(String value) => Builder(
+        builder: (context) {
+          final longest = BigNumber.sizeOf(context, '8.888', unit: 'ml');
+          return Row(
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(minWidth: longest.width, minHeight: longest.height),
+                child: BigNumber(value, unit: 'ml'),
+              ),
+              const SizedBox(key: ValueKey('next'), width: 10, height: 10),
+            ],
+          );
+        },
+      );
+      await tester.pumpWidget(app(body('50')));
+      final number = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.byType(BigNumber), matching: find.byType(RichText)),
+      );
+      final spans = <TextStyle>[];
+      number.text.visitChildren((span) {
+        if (span.style case final s?) spans.add(s);
+        return true;
+      });
+      final t = _theme().textTheme;
+      expect((spans.first.fontSize, spans.first.fontWeight), (t.displaySmall!.fontSize, FontWeight.w700));
+      expect((spans.last.fontSize, spans.last.color), (t.bodyMedium!.fontSize, testPalette.light.textSecondary));
+      final at = tester.getTopLeft(find.byKey(const ValueKey('next')));
+      await tester.pumpWidget(app(body('1.250')));
+      expect(tester.getTopLeft(find.byKey(const ValueKey('next'))), at);
+      expect(tester.getSize(find.byType(BigNumber)).height, t.displaySmall!.fontSize! * t.displaySmall!.height!);
+    });
+
+    testWidgets('câu dưới tiêu đề nhóm thẳng chữ tiêu đề; chú giải cách 16, hết chỗ thì xuống hàng', (tester) async {
+      _phone(tester, const Size(220, 800));
+      Widget body(double width) => Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: width,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionHeader.aboveCard('Nhóm'),
+              const SectionNote('Chưa có gì.'),
+              const Legend(
+                items: [
+                  LegendItem(color: Colors.green, text: 'Ăn'),
+                  LegendItem(color: Colors.red, text: 'Uống', mark: LegendMark.dash),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpWidget(app(body(220)));
+      Rect r(String text) => tester.getRect(find.text(text));
+      Rect mark(int i) =>
+          tester.getRect(find.descendant(of: find.byType(LegendItem).at(i), matching: find.byType(Container)).first);
+      expect(r('Chưa có gì.').left, r('Nhóm').left);
+      expect(mark(0).size, const Size(8, 8));
+      expect(mark(1).size, const Size(14, 2));
+      expect(r('Ăn').left - mark(0).right, 8);
+      expect(mark(1).left - r('Ăn').right, 16);
+      expect(r('Uống').center.dy, moreOrLessEquals(r('Ăn').center.dy, epsilon: 1));
+      await tester.pumpWidget(app(body(90)));
+      expect(r('Uống').top, greaterThanOrEqualTo(r('Ăn').bottom));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('nút chọn theo chữ: chừa chỗ cho nhãn dài nhất nên đổi nhãn, đổi ô chọn không đổi bề rộng', (
+      tester,
+    ) async {
+      _phone(tester);
+      Widget picker(String label, {required bool selected}) => Align(
+        alignment: Alignment.topLeft,
+        child: PillSegmented<bool>(
+          expand: false,
+          segments: [
+            PillSegment(value: false, label: label, reserve: const ['Hôm nay', 'Hôm qua']),
+            const PillSegment(value: true, label: '7 ngày'),
+          ],
+          selected: selected,
+          onChanged: (_) {},
+        ),
+      );
+      await tester.pumpWidget(app(picker('Hôm nay', selected: false)));
+      final width = tester.getSize(find.byType(PillSegmented<bool>)).width;
+      expect(width, lessThan(360));
+      for (final (label, selected) in [('Hôm qua', false), ('8/12', false), ('8/12', true)]) {
+        await tester.pumpWidget(app(picker(label, selected: selected)));
+        await tester.pumpAndSettle();
+        expect(tester.getSize(find.byType(PillSegmented<bool>)).width, width, reason: '$label $selected');
+      }
+    });
+
     for (final b in Brightness.values) {
       for (final (width, scale) in [(320.0, 1.0), (360.0, 2.0)]) {
         testWidgets('$b, ${width.round()} dp, chữ ${(scale * 100).round()}%: không tràn, đạt trợ năng', (tester) async {

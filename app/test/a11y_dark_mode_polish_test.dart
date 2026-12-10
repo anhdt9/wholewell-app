@@ -42,7 +42,7 @@ void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
   group('PR 5 A11y 200% & Dark Mode', () {
-    testWidgets('HomeScreen DaySwitcher >= 40x44 và TodayScreen trống không tràn ở 360dp 200% Light & Dark', (
+    testWidgets('HomeScreen nút ‹ › đủ 36 dp và TodayScreen trống không tràn ở 360dp 200% Light & Dark', (
       tester,
     ) async {
       usePhoneViewport(tester);
@@ -53,13 +53,10 @@ void main() {
         await pumpApp(tester, state, testHomeScreen(state), brightness: brightness, textScale: 2.0);
 
         expect(tester.takeException(), isNull);
-        // Nút biểu tượng Material 3: khung 40 dp trong vùng chạm 48 dp.
-        final prevSize = tester.getSize(find.widgetWithIcon(IconButton, Symbols.chevron_left));
-        final nextSize = tester.getSize(find.widgetWithIcon(IconButton, Symbols.chevron_right));
-        expect(prevSize.width, greaterThanOrEqualTo(40));
-        expect(prevSize.height, greaterThanOrEqualTo(44));
-        expect(nextSize.width, greaterThanOrEqualTo(40));
-        expect(nextSize.height, greaterThanOrEqualTo(44));
+        // Nút biểu tượng: vùng chạm bằng phần nhìn thấy (thiết kế dai-tu-giao-dien).
+        for (final icon in [Symbols.chevron_left, Symbols.chevron_right]) {
+          expect(tester.getSize(find.widgetWithIcon(IconButton, icon)), const Size.square(AppSize.iconButton));
+        }
       }
     });
 

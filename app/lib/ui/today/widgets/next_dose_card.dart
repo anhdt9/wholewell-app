@@ -14,11 +14,7 @@ import '../../core/date_time_format.dart';
 import '../../core/text_measure.dart';
 import '../../schedule/widgets/scheduled_dose_flow.dart';
 import '../view_models/today_view_model.dart';
-import 'tile_avatar.dart';
 import '../../core/push_once.dart';
-
-/// Lề phải của dòng có nút ✕: biểu tượng ✕ (24 dp, giữa nút [AppSize.iconButton]) cách mép thẻ 16 như viền nút.
-const double _closeEndPadding = AppSpacing.lg - (AppSize.iconButton - 24) / 2;
 
 class NextDoseCard extends StatefulWidget {
   const NextDoseCard({super.key, required this.viewModel});
@@ -119,74 +115,33 @@ class _NextDoseCardState extends State<NextDoseCard> {
     _armTick([for (final s in vm.pendingSchedules) s.timeOfDay], now);
     final todayStr = dayKey(vm.day);
     final pending = vm.pendingSchedules;
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
+    final ds = context.dsColors;
 
     // Thẻ của một giờ uống mở Lần uống hôm nay ở đúng giờ đó (rà soát UX 09/12/2026, U2).
     void openAll([int? at]) =>
         unawaited(context.pushOnce<void>(at == null ? AppRoutes.todayDoses : AppRoutes.todayDosesAt(at)));
 
-    // Hàng đầu như thẻ Nước uống: biểu tượng tròn 40 dp, hai dòng chữ; chạm mở Lần uống hôm nay (đặc tả
-    // next-dose-card). Đuôi dòng là mũi tên ›, hoặc nút [action] khi lần uống ngoài khung giờ; chưa tới giờ thì có nút
-    // ✕ [close] thay mũi tên.
-    Widget header({
-      required IconData icon,
-      required Color iconColor,
-      required Widget title,
-      required Widget body,
-      Widget? action,
-      Widget? close,
-      Color? textColor,
-      int? at,
-    }) => ListTile(
-      // Viền nút cách mép thẻ 16 như nút "Đã uống" bên dưới; biểu tượng ✕ (giữa nút 36 dp) cũng cách 16.
-      contentPadding: close != null
-          ? const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: _closeEndPadding)
-          : action == null
-          ? null
-          : const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      leading: TileAvatar(icon: icon, color: iconColor),
-      title: title,
-      subtitle: body,
-      trailing: close == null
-          ? action ?? const Icon(Symbols.chevron_right)
-          : action == null
-          ? close
-          : Row(mainAxisSize: MainAxisSize.min, children: [action, close]),
-      textColor: textColor,
-      iconColor: textColor,
-      onTap: () => openAll(at),
-    );
-
     if (pending.isEmpty && vm.pendingAnytime.isNotEmpty) {
       // Chỉ còn lịch không giờ chưa uống: thẻ riêng, chạm mở Lần uống hôm nay, không có nút "Uống sớm?".
       return _spaced(
-        Card.filled(
-          margin: EdgeInsets.zero,
-          color: cs.secondaryContainer,
-          clipBehavior: Clip.antiAlias,
-          child: header(
-            icon: Symbols.pill,
-            iconColor: cs.primary,
-            title: Text(l10n.todayAnytimeTitle),
-            body: Text(l10n.todayAnytimeBody(vm.pendingAnytime.length)),
-            textColor: cs.onSecondaryContainer,
-          ),
+        ListRow(
+          leading: IconBadge(const Icon(Symbols.pill), tone: ds.series2),
+          title: l10n.todayAnytimeTitle,
+          subtitle: l10n.todayAnytimeBody(vm.pendingAnytime.length),
+          trailing: const Icon(Symbols.chevron_right),
+          onTap: openAll,
         ),
       );
     }
 
     if (pending.isEmpty) {
       return _spaced(
-        Card.outlined(
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
-          child: header(
-            icon: Symbols.check_circle,
-            iconColor: ww.inRange,
-            title: Text(l10n.todayDosesDoneTitle),
-            body: Text(l10n.todayDosesDoneBody, maxLines: 2, overflow: TextOverflow.ellipsis),
-          ),
+        ListRow(
+          leading: IconBadge(const Icon(Symbols.check_circle), tone: ds.positive),
+          title: l10n.todayDosesDoneTitle,
+          subtitle: l10n.todayDosesDoneBody,
+          trailing: const Icon(Symbols.chevron_right),
+          onTap: openAll,
         ),
       );
     }
@@ -205,95 +160,86 @@ class _NextDoseCardState extends State<NextDoseCard> {
     final time = formatMinutesHhMm(firstTime);
     final title = l10n.todayNextDoseAt(time);
     final inWindow = phase == ScheduleWindowPhase.inWindow;
-    // Ngoài khung: quá giờ là "Đánh dấu"; trước giờ uống (thẻ chỉ hiện trong 1 giờ trước) là "Uống sớm?".
+    // Ngoài khung: quá giờ là "Đánh dấu"; trước giờ uống (thẻ chỉ hiện trong 1 giờ trước) là "Uống sớm?". "Uống sớm?"
+    // ghi ngay lần theo lịch; "Đánh dấu" mở Lần uống hôm nay để chọn giờ đã uống.
     final outsideLabel = upcoming ? l10n.todayTakeEarly : l10n.todayMark;
-    // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được"). "Uống sớm?" ghi ngay lần
-    // theo lịch; "Đánh dấu" (quá giờ) mở Lần uống hôm nay để chọn giờ đã uống.
-    Widget outsideButton(String label) => OutlinedButton(
-      // Lề trong 12 cố định để ở 360 dp giờ uống còn nằm một dòng cạnh nút.
-      style: OutlinedButton.styleFrom(
-        foregroundColor: cs.onSecondaryContainer,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-      ),
-      onPressed: upcoming ? (_busy ? null : () => _markSlotTaken(slot)) : () => openAll(firstTime),
-      child: Text(label),
+    final outsideButton = RowActions(
+      padding: EdgeInsets.zero,
+      children: [
+        OutlinedButton(
+          onPressed: upcoming ? (_busy ? null : () => _markSlotTaken(slot)) : () => openAll(firstTime),
+          child: Text(outsideLabel),
+        ),
+      ],
     );
     final close = upcoming
         ? IconButton(
             tooltip: l10n.todayHideDoseTooltip,
             icon: const Icon(Symbols.close),
-            color: cs.onSecondaryContainer,
             onPressed: () => unawaited(_hide(todayStr, firstTime)),
           )
         : null;
-    Widget nextDose({Widget? action}) => header(
-      icon: Symbols.pill,
-      iconColor: cs.primary,
-      // Cả hàng đọc một câu: giờ, tên sản phẩm, chạm thì mở đâu. Nút ở đuôi đọc riêng.
-      title: Text(title, style: tabularNumberStyle(null), semanticsLabel: l10n.todayNextDoseSemantics(time, names)),
-      body: ExcludeSemantics(child: Text(names, maxLines: 2, overflow: TextOverflow.ellipsis)),
-      action: action,
-      close: close,
-      textColor: cs.onSecondaryContainer,
-      at: firstTime,
-    );
 
-    // Thẻ cần thao tác: nền secondaryContainer. Trong khung giờ có nút chính bên dưới; ngoài khung chỉ một dòng danh
-    // sách, nút viền ở đuôi. Chữ không đủ chỗ cạnh nút (chữ lớn, màn hẹp, tên dài) thì nút xuống dưới, viền thẳng lề
-    // chữ (ui-dong-bo, Hôm nay).
+    // Hàng đầu: ô biểu tượng, giờ, tên sản phẩm (tối đa hai dòng); chạm mở Lần uống hôm nay (đặc tả next-dose-card).
+    // Ngoài khung giờ: nút viền nhỏ ở đuôi, chưa tới giờ thì thêm ✕. Chữ không đủ chỗ cạnh nút (chữ lớn, màn hẹp, tên
+    // dài) thì nút xuống dưới tên, thẳng lề chữ. Trong khung giờ: mũi tên ở đuôi, nút chính bên dưới.
     return _spaced(
-      Card.filled(
-        margin: EdgeInsets.zero,
-        color: cs.secondaryContainer,
-        clipBehavior: Clip.antiAlias,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            if (!inWindow) {
-              if (_fitsBeside(
-                context,
-                box.maxWidth,
-                title: title,
-                names: names,
-                action: outsideLabel,
-                closable: upcoming,
-              )) {
-                return nextDose(action: outsideButton(outsideLabel));
-              }
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      LayoutBuilder(
+        builder: (context, box) {
+          final beside =
+              !inWindow &&
+              _fitsBeside(context, box.maxWidth, title: title, names: names, action: outsideLabel, closable: upcoming);
+          final below = !inWindow && !beside;
+          final header = ListRow(
+            leading: IconBadge(const Icon(Symbols.pill), tone: ds.series2),
+            title: title,
+            // Cả hàng đọc một câu: giờ, tên sản phẩm, chạm thì mở đâu. Nút ở đuôi đọc riêng.
+            titleSemanticLabel: l10n.todayNextDoseSemantics(time, names),
+            subtitleWidget: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                nextDose(),
-                if (inWindow)
+                ExcludeSemantics(child: Text(names, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                if (below)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.md),
-                    child: FilledButton.icon(
-                      onPressed: _busy ? null : () => _markSlotTaken(slot),
-                      icon: const Icon(Symbols.done_all),
-                      label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
-                    ),
-                  )
-                else
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: tileAvatarTextInset,
-                      end: AppSpacing.lg,
-                      bottom: AppSpacing.sm,
-                    ),
-                    child: Align(alignment: AlignmentDirectional.centerStart, child: outsideButton(outsideLabel)),
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: outsideButton,
                   ),
               ],
-            );
-          },
-        ),
+            ),
+            trailing: beside
+                ? Row(mainAxisSize: MainAxisSize.min, children: [outsideButton, ?close])
+                : close ?? (below ? null : const Icon(Symbols.chevron_right)),
+            trailingOverhang: close == null ? 0 : AppSize.iconButtonInset,
+            onTap: () => openAll(firstTime),
+          );
+          if (!inWindow) return header;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              header,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
+                child: FilledButton.icon(
+                  onPressed: _busy ? null : () => _markSlotTaken(slot),
+                  icon: const Icon(Symbols.done_all),
+                  label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  static Widget _spaced(Widget card) => Gutter(bottom: AppSpacing.md, child: card);
+  /// Thẻ một dòng, tự thêm lề và khoảng cách dưới (ẩn thẻ thì không chừa chỗ).
+  static Widget _spaced(Widget row) => Gutter(
+    bottom: AppSpacing.md,
+    child: GroupCard(children: [row]),
+  );
 
   /// Cạnh nút [action] (và nút ✕ khi [closable]) trong thẻ rộng [width], giờ uống còn nằm một dòng và tên sản phẩm
-  /// không quá hai dòng.
+  /// không quá hai dòng. Chữ từ 130% thì luôn để nút xuống dưới.
   static bool _fitsBeside(
     BuildContext context,
     double width, {
@@ -302,15 +248,22 @@ class _NextDoseCardState extends State<NextDoseCard> {
     required String action,
     required bool closable,
   }) {
-    final t = Theme.of(context).textTheme;
     final scaler = MediaQuery.textScalerOf(context);
+    if (scaler.scale(1) >= 1.3) return false;
+    final t = Theme.of(context).textTheme;
     final direction = Directionality.of(context);
-    final actionWidth = measureTextWidth(action, t.labelLarge, scaler: scaler, direction: direction);
-    // Trừ lề trái và biểu tượng, khoảng cách 16 của `ListTile`, nút viền (lề trong 12 mỗi bên), rồi lề phải 16 hoặc
-    // nút ✕ 36 với lề phải của nó.
-    final end = closable ? AppSize.iconButton + _closeEndPadding : AppSpacing.lg;
-    final room = width - tileAvatarTextInset - AppSpacing.lg - end - actionWidth - 2 * AppSpacing.md;
-    return measureTextWidth(title, tabularNumberStyle(t.bodyLarge), scaler: scaler, direction: direction) <= room &&
+    // Nút nhỏ: chữ và đệm 12 hai bên, viền 1.
+    final actionWidth =
+        measureTextWidth(action, t.labelMedium, scaler: scaler, direction: direction) + 2 * AppSpacing.md + 2;
+    final end = closable ? AppSize.iconButton + AppSpacing.md - AppSize.iconButtonInset : AppSpacing.md;
+    final room = width - GroupCard.iconRowTextInset - AppSize.rowGap - actionWidth - end;
+    return measureTextWidth(
+              title,
+              tabularNumberStyle(ListRow.titleStyle(context)),
+              scaler: scaler,
+              direction: direction,
+            ) <=
+            room &&
         measureTextLines(names, t.bodyMedium, maxWidth: room, scaler: scaler, direction: direction) <= 2;
   }
 }

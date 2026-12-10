@@ -306,7 +306,7 @@ void main() {
       expect(names, {'Kẽm Gluconat 15': 2, null: 1});
     });
 
-    testWidgets('màn: nhóm hiện số lần và tổng, chạm mở từng lần, chạm lại thu gọn; nhóm một lần như cũ; không kẻ', (
+    testWidgets('màn: nhóm hiện số lần và tổng, chạm mở từng lần, chạm lại thu gọn; nhóm một lần như cũ; một thẻ', (
       tester,
     ) async {
       final beef = [
@@ -333,12 +333,10 @@ void main() {
       expect(find.text('90 mg'), findsOneWidget);
       expect(find.text('Thịt bò · 1 bát'), findsOneWidget);
       expect(find.text('thực phẩm'), findsOneWidget);
-      // Danh sách đóng góp không kẻ đường giữa các nhóm.
-      final header = tester.getTopLeft(find.text('Đóng góp hôm nay')).dy;
-      expect(
-        find.byType(Divider).evaluate().where((e) => tester.getTopLeft(find.byWidget(e.widget)).dy > header),
-        isEmpty,
-      );
+      // Các nhóm đóng góp trong một thẻ, vạch chia giữa hai nhóm; từng lần mở ra là dòng con, không có vạch.
+      final card = find.ancestor(of: find.text('Kẽm 15'), matching: find.byType(GroupCard));
+      expect(find.descendant(of: card, matching: find.text('Thịt bò · 1 bát')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.byType(Divider)), findsOneWidget);
       expect(find.text('07:00 · 2 viên'), findsNothing);
 
       await tester.tap(find.text('Kẽm 15'));
@@ -351,6 +349,7 @@ void main() {
       }
       expect(tester.getTopLeft(times.first).dy, lessThan(tester.getTopLeft(times.last).dy));
       expect(find.text('15 mg'), findsNWidgets(6));
+      expect(find.descendant(of: card, matching: find.byType(Divider)), findsOneWidget);
 
       await tester.tap(find.text('Kẽm 15'));
       await tester.pumpAndSettle();

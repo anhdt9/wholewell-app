@@ -317,19 +317,19 @@ void main() {
       });
     });
 
-    test('màn chỉ ghép thành phần dùng chung: chỗ tự dựng thành phần, màu, độ đậm, bo góc chỉ được giảm', () {
-      // Thiết kế dai-tu-giao-dien, quyết định 6: màn trong lib/ui/<tính năng>/ dùng GroupCard, ListRow, AppCard,
-      // PillSegmented, PillChip, hộp thoại và bảng đáy dùng chung; màu, độ đậm, bo góc lấy từ theme và token. Mỗi PR màn
-      // hình (PR 4a–4d) xóa phần của mình; xong thì danh sách rỗng.
+    test('màn chỉ ghép thành phần dùng chung: không tự dựng thành phần, màu, độ đậm, bo góc', () {
+      // Thiết kế dai-tu-giao-dien, quyết định 6: màn, bảng đáy, thẻ trong lib/ui/ dùng GroupCard, ListRow, AppCard,
+      // PillSegmented, PillChip, hộp thoại và bảng đáy dùng chung; màu, độ đậm, bo góc lấy từ theme và token.
       final found = <String, int>{};
       for (final f in _dartFiles('lib/ui')) {
         final path = _rel(f);
-        final parts = path.split('/');
-        if (parts.length >= 4 && _uiShared.contains(parts[2])) continue;
+        // Nơi khai màu của app.
+        if (path == 'lib/ui/design_system/tokens.dart') continue;
         final n = _rawComponents(_code(f.readAsStringSync()));
         if (n > 0) found[path] = n;
       }
-      expect(found, _rawComponentAllowance);
+      // Còn lại: ô mẫu màu và họa tiết tự vẽ của thanh tỷ lệ; vạch ngăn hai phần của bảng Tạm dừng. Không thêm.
+      expect(found, const {'lib/ui/common/data_viz.dart': 2, 'lib/ui/common/schedule_pause_sheets.dart': 1});
     });
 
     test('đếm chỗ tự dựng thành phần nhận đúng lời gọi', () {
@@ -436,18 +436,3 @@ final _rawComponentPatterns = [
 ];
 
 int _rawComponents(String code) => _rawComponentPatterns.fold(0, (n, r) => n + r.allMatches(code).length);
-
-/// Số chỗ tự dựng thành phần còn lại mỗi tệp (đếm ngày 10/12/2026). Chỉ được giảm.
-const _rawComponentAllowance = <String, int>{
-  'lib/ui/home/widgets/home_screen.dart': 2,
-  'lib/ui/nutrient/widgets/nutrient_detail_screen.dart': 9,
-  'lib/ui/today/widgets/energy_macro_card.dart': 2,
-  'lib/ui/today/widgets/macro_table.dart': 2,
-  'lib/ui/today/widgets/next_dose_card.dart': 4,
-  'lib/ui/today/widgets/nutrient_group_list.dart': 3,
-  'lib/ui/today/widgets/nutrient_section.dart': 2,
-  'lib/ui/today/widgets/reminder_cards.dart': 2,
-  'lib/ui/today/widgets/today_alerts_sheet.dart': 3,
-  'lib/ui/today/widgets/warnings_box.dart': 3,
-  'lib/ui/today/widgets/water_card.dart': 1,
-};

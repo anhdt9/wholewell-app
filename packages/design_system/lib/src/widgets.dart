@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'cards.dart';
 import 'ds_colors.dart';
+import 'text_size.dart';
 import 'tokens.dart';
 
 /// Mức của thẻ lưu ý và nhãn trạng thái.
@@ -302,6 +303,53 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
+/// Câu chữ phụ 13/18 của một nhóm, thẳng chữ tiêu đề nhóm: thay thẻ khi nhóm chưa có gì (không dựng thẻ trống), hoặc lời
+/// nhắc chung dưới các thẻ.
+class SectionNote extends StatelessWidget {
+  const SectionNote(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg + AppSpacing.md, end: AppSpacing.lg),
+    child: Text(
+      message,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.dsColors.textSecondary),
+    ),
+  );
+}
+
+/// Số nổi bật trong thẻ (thiết kế dai-tu-giao-dien): 28/34 đậm 700 chữ số đều; đơn vị 13/18 chữ phụ ngay sau số.
+class BigNumber extends StatelessWidget {
+  const BigNumber(this.value, {super.key, this.unit});
+
+  final String value;
+  final String? unit;
+
+  /// Cỡ của [value] kèm [unit] trên một dòng: giữ chỗ cho số dài nhất thì phần bên cạnh không xê dịch khi số đổi.
+  static Size sizeOf(BuildContext context, String value, {String? unit}) =>
+      dsSpanSize(context, _span(context, value, unit));
+
+  static TextSpan _span(BuildContext context, String value, String? unit) {
+    final t = Theme.of(context).textTheme;
+    return TextSpan(
+      text: value,
+      style: tabularNumberStyle(t.displaySmall),
+      children: [
+        if (unit != null)
+          TextSpan(
+            text: ' $unit',
+            style: t.bodyMedium?.copyWith(color: context.dsColors.textSecondary),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Text.rich(_span(context, value, unit));
+}
+
 /// Tên đối tượng ở đầu thân trang con, biểu mẫu (thiết kế dai-tu-giao-dien, K2, K3): 20/26 đậm 700 trên lề 16, nhãn trạng
 /// thái ([tags]) ngay sau tên, dòng phụ 13/18 dưới tên. Khối sau cách 16.
 class ObjectHeader extends StatelessWidget {
@@ -455,7 +503,7 @@ class _CenteredState extends StatelessWidget {
   }
 }
 
-/// Vòng quay khi tải: chỉ hiện sau [delay], tải nhanh thì không nháy (Material 3).
+/// Vòng quay khi tải: chỉ hiện sau [delay], tải nhanh thì không nháy.
 class DelayedProgress extends StatefulWidget {
   const DelayedProgress({super.key, this.semanticsLabel, this.delay = defaultDelay});
 

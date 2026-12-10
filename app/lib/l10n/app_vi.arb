@@ -2645,6 +2645,11 @@
   "@waterInvalid": {
     "description": "Ghi nước: lỗi lượng."
   },
+  "waterQuickAdd": "+{ml} ml",
+  "@waterQuickAdd": {
+    "description": "Hôm nay, thẻ Nước: nút ghi nhanh một lượng.",
+    "placeholders": {"ml": {"type": "int"}}
+  },
   "waterQuickAddSemantics": "Thêm {ml} mililit nước",
   "@waterQuickAddSemantics": {
     "description": "Hôm nay, thẻ Nước: tên đọc của nút ghi nhanh.",
@@ -3969,6 +3974,10 @@
         "type": "String"
       }
     }
+  },
+  "todayNutrientOverTag": "Vượt",
+  "@todayNutrientOverTag": {
+    "description": "Nhãn đỏ sau tên chất vượt giới hạn an toàn trong danh sách vi chất ở Hôm nay"
   },
   "todayNutrientNoFoodData": "Chưa có số liệu từ món ăn",
   "@todayNutrientNoFoodData": {

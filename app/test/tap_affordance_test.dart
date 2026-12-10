@@ -14,7 +14,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/label_food_builder.dart';
 import 'package:wholewell/domain/models/food_log_feedback.dart';
 import 'package:wholewell/ui/common/food_feedback_sheet.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, Symbols;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, AppSize, AppSpacing, Symbols;
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/me/widgets/sources_screen.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
@@ -59,12 +59,6 @@ Future<int> _product(AppBootstrap state, String name) => state.createProductWith
 Finder _tileOf(Finder text) => find.ancestor(of: text, matching: find.byType(ListTile)).first;
 
 Finder _iconIn(Finder of, IconData icon) => find.descendant(of: of, matching: find.byIcon(icon));
-
-void _expectButtonIcon(String label, IconData icon) {
-  final button = find.ancestor(of: find.text(label), matching: find.bySubtype<ButtonStyleButton>());
-  expect(button, findsOneWidget, reason: label);
-  expect(_iconIn(button, icon), findsOneWidget, reason: label);
-}
 
 void main() {
   testWidgets('Hôm nay: dòng vitamin, khoáng chất có mũi tên', (tester) async {
@@ -180,7 +174,7 @@ void main() {
     });
   });
 
-  testWidgets('bảng cảnh báo sau khi ghi: "Sửa", "Thêm hộp" có biểu tượng', (tester) async {
+  testWidgets('bảng cảnh báo sau khi ghi: "Sửa", "Thêm hộp" là nút viền nhỏ ở đuôi dòng', (tester) async {
     usePhoneViewport(tester);
     final state = await _state();
     addTearDown(state.dispose);
@@ -209,8 +203,11 @@ void main() {
     await tester.tap(find.text('Hiện'));
     await tester.pumpAndSettle();
 
-    _expectButtonIcon('Sửa', Symbols.edit);
-    _expectButtonIcon('Thêm hộp', Symbols.add);
+    for (final label in ['Sửa', 'Thêm hộp']) {
+      final button = find.widgetWithText(OutlinedButton, label);
+      expect(tester.getSize(button).height, AppSize.smallButton, reason: label);
+      expect(tester.getRect(button).right, 360 - AppSpacing.lg, reason: 'thẳng lề bảng: $label');
+    }
     expect(tester.takeException(), isNull);
   });
 

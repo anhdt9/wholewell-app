@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/nutrient/view_models/nutrient_detail_view_model.dart';
 import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
 
@@ -245,7 +246,7 @@ void main() {
       usePhoneViewport(tester, size: const Size(400, 2000));
       await pumpScreen(tester, NutrientDetailScreen(viewModel: vm));
       final today = find.textContaining(RegExp('[Hh]ôm nay'));
-      expect(find.descendant(of: find.byType(SegmentedButton<bool>), matching: find.text(segment)), findsOneWidget);
+      expect(find.descendant(of: find.byType(PillSegmented<bool>), matching: find.text(segment)), findsOneWidget);
       expect(find.text(contributions), findsOneWidget);
       if (!vm.isToday) expect(today, findsNothing);
 

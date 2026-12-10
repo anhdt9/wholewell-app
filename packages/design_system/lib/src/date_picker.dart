@@ -20,7 +20,7 @@ class DatePickerStrings {
   final String calendarModeTooltip;
 }
 
-/// Chọn một ngày toàn màn hình (Material 3, điện thoại): ✕, nút xác nhận, ngày đang chọn ở đầu, đổi giữa lịch và gõ
+/// Chọn một ngày toàn màn hình (khung K8): ✕, nút xác nhận, ngày đang chọn ở đầu, đổi giữa lịch và gõ
 /// ngày. Trả null khi đóng.
 Future<DateTime?> showFullScreenDatePicker({
   required BuildContext context,

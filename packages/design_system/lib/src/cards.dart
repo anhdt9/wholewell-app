@@ -124,6 +124,15 @@ class AppCard extends StatelessWidget {
   }
 }
 
+/// Vạch chia hai phần của một [AppCard]: 1 px viền mờ, cách mỗi phần 12.
+class CardDivider extends StatelessWidget {
+  const CardDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Divider(height: 2 * AppSpacing.md + 1, thickness: 1, color: context.dsColors.borderSubtle);
+}
+
 /// Kiểu nút dùng chung ngoài theme (thiết kế dai-tu-giao-dien, mục Nút).
 abstract final class DsButtonStyles {
   /// Nút nhỏ trong dòng, trong thẻ ("Đã uống", "Bỏ qua", "＋ Ghi"): cao 32, đệm ngang 12 (chữ 200% còn 8, như đệm tự thu

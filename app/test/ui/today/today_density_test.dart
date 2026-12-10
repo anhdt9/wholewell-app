@@ -1,12 +1,14 @@
 // Rà mật độ thông tin 09/12/2026 (docs/design/audit-density-2026-12-09.md), PR 1 ở màn Hôm nay: D1 lề trên danh sách 8,
-// D3 vòng calo cạnh số ở 360 dp, D4 dòng vi chất đệm dọc 8, D6 lưu ý cuối trang hai dòng kèm nút "Nguồn số liệu". D2
-// (thanh trên) kiểm ở date_bar_title_test, front_screens_refresh_test. Đo bằng phông thật của app (số dòng, bề ngang).
+// D3 vòng calo cạnh số ở 360 dp, D4 dòng vi chất (nay trong một thẻ, hai dòng cách nhau 12: thiết kế dai-tu-giao-dien),
+// D6 lưu ý cuối trang hai dòng kèm nút "Nguồn số liệu". D2 (thanh trên) kiểm ở date_bar_title_test,
+// front_screens_refresh_test. Đo bằng phông thật của app (số dòng, bề ngang).
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository, OnboardingStep;
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
-import 'package:wholewell/ui/common/data_viz.dart';
+import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/me/widgets/sources_screen.dart';
 import 'package:wholewell/ui/today/widgets/nutrient_group_list.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
@@ -58,13 +60,25 @@ void main() {
     expect(padding.bottom, greaterThanOrEqualTo(80), reason: 'chừa chỗ cho nút Ghi');
   });
 
+  testWidgets('tiêu đề "Vi chất", "Đã ghi hôm nay" cách thẻ phía trên 16 như ở các màn khác', (tester) async {
+    usePhoneViewport(tester, size: const Size(360, 4000));
+    final state = await _state();
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    final water = tester.getRect(cardOf(find.text('Nước uống')));
+    final energy = tester.getRect(cardOf(find.text('Năng lượng')));
+    // Hàng "Vi chất" cao bằng nút chọn (36), chữ tiêu đề ở giữa hàng.
+    expect(tester.getRect(find.byType(PillSegmented<bool>)).top - water.bottom, 16);
+    expect(tester.getRect(find.text('Đã ghi hôm nay')).top - energy.bottom, 16);
+  });
+
   group('D3: vòng calo', () {
     Rect gauge(WidgetTester tester) => tester.getRect(find.byType(EnergyArcGauge));
     Rect goal(WidgetTester tester) => tester.getRect(find.text('Mục tiêu calo'));
 
-    testWidgets('360 dp, chữ 100%: vòng 104 dp đặt cạnh số', (tester) async {
+    testWidgets('360 dp, chữ 100%: vòng 112 dp đặt cạnh số', (tester) async {
       await _pumpToday(tester);
-      expect(tester.widget<EnergyArcGauge>(find.byType(EnergyArcGauge)).size, 104);
+      expect(tester.widget<EnergyArcGauge>(find.byType(EnergyArcGauge)).size, 112);
       expect(goal(tester).left, greaterThan(gauge(tester).right), reason: 'số bên phải vòng');
       expect(goal(tester).top, lessThan(gauge(tester).bottom), reason: 'cùng hàng với vòng');
       expect(tester.takeException(), isNull);
@@ -83,18 +97,43 @@ void main() {
     });
   });
 
-  testWidgets('D4: dòng chất và dòng nhóm đệm dọc 8; dòng vẫn cao từ 48 dp', (tester) async {
-    await _pumpToday(tester);
-    void expectRow(Finder row, Finder name, String reason) {
-      final r = tester.getRect(row);
-      expect(tester.getRect(name).top - r.top, moreOrLessEquals(8, epsilon: 0.5), reason: reason);
-      expect(r.height, greaterThanOrEqualTo(48), reason: reason);
+  testWidgets('thẻ Nước ở 360 dp: hai nút ghi nhanh cùng hàng với lượng và đứng yên khi lượng thêm chữ số', (
+    tester,
+  ) async {
+    usePhoneViewport(tester, size: const Size(360, 4000));
+    final state = await _state();
+    await pumpApp(tester, state, testTodayScreen(state));
+    final card = cardOf(find.text('Nước uống'));
+    final quick = find.widgetWithText(FilledButton, '+50 ml');
+    final other = find.widgetWithText(OutlinedButton, 'Khác…');
+    final (height, at) = (tester.getSize(card).height, tester.getRect(quick));
+    expect(height, lessThanOrEqualTo(104), reason: 'ba hàng sát nhau trong đệm 12');
+    expect(tester.getRect(other).right, 360 - 16 - 12, reason: 'sát đệm phải của thẻ, thẳng mũi tên');
+    // 950 ml rồi thêm 300 ml: qua mốc 1.000 ml, nút không được nhảy xuống hàng dưới.
+    for (final (added, total) in [(950.0, '950 ml'), (300.0, '1.250 ml')]) {
+      await state.addWater(clock.now(), added);
+      await tester.pumpAndSettle();
+      final amount = tester.getRect(find.text(total));
+      expect(amount.right, lessThan(tester.getRect(quick).left), reason: total);
+      expect(tester.getRect(other).center.dy, moreOrLessEquals(amount.center.dy, epsilon: 1), reason: total);
+      expect(tester.getRect(quick), at, reason: total);
+      expect(tester.getSize(card).height, height, reason: total);
     }
+  });
 
-    final nutrientRow = find.byType(NutrientRow).first;
-    expectRow(nutrientRow, find.descendant(of: nutrientRow, matching: find.byType(Text)).first, 'dòng chất');
-    final groupName = find.text('Vitamin tổng hợp');
-    expectRow(find.ancestor(of: groupName, matching: find.byType(InkWell)).first, groupName, 'dòng nhóm');
+  testWidgets('D4: mọi dòng trong một thẻ, chữ cách mép thẻ 12; hai dòng chất cách nhau 12', (tester) async {
+    await _pumpToday(tester);
+    final list = find.byType(NutrientGroupList);
+    final card = tester.getRect(find.descendant(of: list, matching: find.byType(GroupCard)));
+    expect(card.left, 16);
+    final rows = find.byType(NutrientRow);
+    Rect nameOf(int i) => tester.getRect(find.descendant(of: rows.at(i), matching: find.byType(Text)).first);
+    expect(nameOf(0).left, card.left + 12);
+    expect(nameOf(1).left, card.left + 12);
+    expect(tester.getTopLeft(find.text('Vitamin tổng hợp')).dx, card.left + 12, reason: 'dòng nhóm thẳng cột');
+    // Thanh 8 dp nằm giữa khung 14 (chừa 3 mỗi phía cho vạch mốc).
+    final bar = tester.getRect(find.descendant(of: rows.at(0), matching: find.byType(TwoSegmentProgressBar)));
+    expect(nameOf(1).top - (bar.bottom - 3), moreOrLessEquals(12, epsilon: 1), reason: 'hai dòng cách nhau 12');
   });
 
   group('D6: lưu ý cuối trang', () {

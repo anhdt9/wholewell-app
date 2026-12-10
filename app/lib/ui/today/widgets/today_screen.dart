@@ -234,6 +234,7 @@ class _TodayScreenState extends State<TodayScreen> {
           gutter(
             WarningsBox(
               count: vm.warningUlFlags.length + (vm.sugarAlertUnseen ? 1 : 0),
+              danger: vm.warningUlFlags.isNotEmpty,
               onClose: () => unawaited(_hideWarnings()),
               // Câu khuyên ghi một lần cho cả khung (rà M3 08/12/2026): có chất có phần từ bổ sung thì khuyên xem lại
               // liều, chỉ từ món ăn thì câu về món ăn.
@@ -256,7 +257,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     },
                   ),
                 if (vm.sugarAlertUnseen)
-                  SugarOverCard(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal, isToday: isToday),
+                  SugarOverRow(sugar: r.sugar, maxMeal: pack.addedSugarMaxGramsPerMeal, isToday: isToday),
               ],
             ),
           ),

@@ -6,8 +6,6 @@
 /// today-screen-refactor).
 library;
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -15,7 +13,6 @@ import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../core/beside_or_below.dart';
 import '../../core/push_once.dart';
-import '../../core/text_measure.dart';
 import '../../labels.dart';
 import '../view_models/today_view_model.dart';
 import 'nutrient_group_list.dart';
@@ -83,7 +80,8 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
         // Tiêu đề và nút chọn cùng hàng khi đủ chỗ, không thì nút xuống dưới, hết bề ngang (thiết kế
         // nutrient-picker-inline). Nút không có ✓: phần đang chọn tô nền, như nút "Giao diện" ở Tôi.
         Gutter(
-          top: AppSpacing.lg,
+          // Thẻ phía trên đã chừa 12: tiêu đề nhóm cách thẻ 16 như ở các màn khác.
+          top: AppSpacing.lg - AppSpacing.md,
           bottom: AppSpacing.sm,
           child: BesideOrBelow(
             // Nút ngữ nghĩa riêng: cả phần là một mục danh sách, không có nút riêng thì trình đọc màn hình gộp tiêu đề với
@@ -92,25 +90,23 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
               container: true,
               child: SectionHeader(l10n.todayNutrientsHeader, padding: EdgeInsets.zero),
             ),
-            trailing: SegmentedButton<bool>(
-              showSelectedIcon: false,
+            trailing: PillSegmented<bool>(
               segments: [
-                // Nhãn phần thứ nhất theo ngày đang xem, như nút chọn ở Chi tiết chất.
-                ButtonSegment<bool>(
+                // Nhãn phần thứ nhất theo ngày đang xem, như nút chọn ở Chi tiết chất; ô giữ chỗ cho nhãn dài nhất nên đổi
+                // ngày không làm nút nhảy giữa cạnh tiêu đề và dưới tiêu đề.
+                PillSegment(
                   value: false,
-                  label: _DayLabel(
-                    vm.viewingToday
-                        ? l10n.nutrientModeToday
-                        : vm.viewingYesterday
-                        ? l10n.homeDayYesterdayShort
-                        : l10n.homeDayOtherShort(vm.day.day, vm.day.month),
-                    reserve: [l10n.nutrientModeToday, l10n.homeDayYesterdayShort],
-                  ),
+                  label: vm.viewingToday
+                      ? l10n.nutrientModeToday
+                      : vm.viewingYesterday
+                      ? l10n.homeDayYesterdayShort
+                      : l10n.homeDayOtherShort(vm.day.day, vm.day.month),
+                  reserve: [l10n.nutrientModeToday, l10n.homeDayYesterdayShort],
                 ),
-                ButtonSegment<bool>(value: true, label: Text(l10n.nutrientMode7Days)),
+                PillSegment(value: true, label: l10n.nutrientMode7Days),
               ],
-              selected: {_sevenDays},
-              onSelectionChanged: (sel) => setState(() => _sevenDays = sel.first),
+              selected: _sevenDays,
+              onChanged: (sevenDays) => setState(() => _sevenDays = sevenDays),
             ),
           ),
         ),
@@ -128,11 +124,11 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
                 (NutrientListFilter.underTarget, cl.underTargetFilter),
                 (NutrientListFilter.overLimit, l10n.todayFilterOverLimit),
               ])
-                FilterChip(label: Text(label), selected: _filter == filter, onSelected: (_) => _setFilter(filter)),
+                PillChip(label: label, selected: _filter == filter, onSelected: (_) => _setFilter(filter)),
             ],
           ),
         ),
-        const Gutter(top: AppSpacing.sm, bottom: AppSpacing.xs, child: TwoSegmentLegend()),
+        const Gutter(top: AppSpacing.sm, bottom: AppSpacing.sm, child: TwoSegmentLegend()),
         // Bảy nhóm hay dùng gập mở, rồi các chất còn lại (đặc tả nutrient-groups).
         _list!,
       ],
@@ -151,30 +147,6 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
       // Dòng gập tự giữ trạng thái khi đang hiện; chỉ nhớ để mở sẵn khi dựng lại.
       onOthersExpansionChanged: (open) => _othersOpen = open,
       onOpenNutrient: (id) => context.pushOnce<void>(AppRoutes.nutrient(id, sevenDays: _sevenDays)),
-    );
-  }
-}
-
-/// Nhãn phần ngày của nút chọn, rộng ít nhất bằng nhãn dài nhất trong [reserve] (đo bằng kiểu chữ của nút): đổi ngày
-/// ("Hôm nay", "Hôm qua", "{d/m}") không làm nút đổi bề rộng, nên không nhảy giữa cạnh tiêu đề và dưới tiêu đề.
-class _DayLabel extends StatelessWidget {
-  const _DayLabel(this.label, {required this.reserve});
-
-  final String label;
-  final List<String> reserve;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = DefaultTextStyle.of(context).style;
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    final width = [
-      label,
-      ...reserve,
-    ].map((text) => measureTextWidth(text, style, scaler: scaler, direction: direction)).reduce(math.max);
-    return ConstrainedBox(
-      constraints: BoxConstraints(minWidth: width.ceilToDouble()),
-      child: Text(label, textAlign: TextAlign.center),
     );
   }
 }
