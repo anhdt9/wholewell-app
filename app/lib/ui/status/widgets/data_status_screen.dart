@@ -39,7 +39,7 @@ class DataStatusScreen extends StatelessWidget {
         [
           FilledButton(onPressed: restoreRoute, child: Text(l10n.restoreDataAction)),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+            style: DsButtonStyles.destructive(context),
             onPressed: () => _confirmStartOver(context),
             child: Text(l10n.dataStatusStartOver),
           ),

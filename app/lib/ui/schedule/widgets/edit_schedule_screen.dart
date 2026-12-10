@@ -194,6 +194,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
       if (settings.hasDinner) (settings.dinner, l10n.meMealDinner(formatMinutesHhMm(settings.dinner))),
     ];
 
+    final tone = context.dsColors.series2;
     return FormDialog(
       title: vm.isEdit ? l10n.scheduleEditTitle : l10n.scheduleAddTitle,
       onConfirm: _save,
@@ -203,21 +204,23 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         children: [
-          Gutter(child: Text(vm.product.name, style: Theme.of(context).textTheme.headlineSmall)),
+          Gutter(
+            bottom: AppSpacing.xs,
+            child: Text(vm.product.name, style: Theme.of(context).textTheme.titleLarge),
+          ),
           // Lịch mới luôn đính vào một thời gian biểu và hiện rõ ở ô này (chủ dự án 07/12/2026): mặc định cái đang chạy; chọn
           // cái khác hay "Thời gian biểu mới" thì cái đó chạy và cái đang chạy tắt (đặc tả timetables, quyết định 8).
           if (vm.showsSetChoice) ...[
             Gutter(
               top: AppSpacing.md,
-              child: DropdownMenu<int?>(
+              child: DsDropdown<int?>(
                 key: ValueKey('set-${vm.selectedSetId}'),
-                expandedInsets: EdgeInsets.zero,
-                label: Text(l10n.setPickLabel),
-                initialSelection: vm.selectedSetId,
+                label: l10n.setPickLabel,
+                value: vm.selectedSetId,
                 onSelected: vm.chooseSet,
-                dropdownMenuEntries: [
-                  DropdownMenuEntry<int?>(value: null, label: l10n.setPickNew),
-                  for (final s in vm.choiceSets) DropdownMenuEntry<int?>(value: s.id, label: s.name),
+                entries: [
+                  (value: null, label: l10n.setPickNew),
+                  for (final s in vm.choiceSets) (value: s.id, label: s.name),
                 ],
               ),
             ),
@@ -227,60 +230,90 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
                 child: Text(hint, style: Theme.of(context).textTheme.bodySmall),
               ),
           ],
-          RepeatSection(
-            weekly: vm.weekly,
-            weekdays: vm.weekdays,
-            weekdaysMissing: vm.weekdaysMissing,
-            onWeekly: vm.setWeekly,
-            onToggleWeekday: vm.toggleWeekday,
-          ),
-          if (!vm.isEdit)
-            ValueTile(
-              icon: Symbols.event,
-              label: l10n.scheduleStart,
-              value: vm.startDay == dayKey(clock.now())
-                  ? l10n.scheduleStartToday
-                  : dayWithWeekdayInline(l10n, vm.startDay, clock.now()),
-              onTap: _pickStart,
-            ),
-          ValueTile(
-            icon: Symbols.event_busy,
-            label: l10n.scheduleEnd,
-            value: vm.endDay == null ? l10n.scheduleEndNone : dayWithWeekdayInline(l10n, vm.endDay!, clock.now()),
-            onTap: _pickEnd,
-            errorText: vm.endBeforeStart ? l10n.scheduleEndBeforeStart : null,
-          ),
-          CheckboxListTile(
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(l10n.scheduleAnytime),
-            value: vm.anytime,
-            onChanged: (v) => vm.setAnytime(v ?? false),
-          ),
-          if (vm.anytime) SwitchListTile(title: Text(l10n.scheduleRemind), value: vm.remind, onChanged: vm.setRemind),
-          if (!vm.anytime || vm.remind) ...[
-            ValueTile(
-              icon: Symbols.schedule,
-              label: vm.anytime ? l10n.scheduleRemindTime : l10n.scheduleTime,
-              value: formatMinutesHhMm(vm.timeOfDay),
-              onTap: _pickTime,
-            ),
-            if (mealTimes.isNotEmpty && !vm.anytime)
-              Gutter(
-                child: Wrap(
-                  spacing: AppSpacing.sm,
-                  children: [
-                    for (final (minutes, label) in mealTimes)
-                      FilterChip(
-                        label: Text(label),
-                        selected: vm.timeOfDay == minutes,
-                        onSelected: (selected) {
-                          if (selected) vm.setTimeOfDay(minutes);
-                        },
-                      ),
-                  ],
+          Gutter(
+            top: AppSpacing.md,
+            child: GroupCard(
+              children: [
+                RepeatSection(
+                  weekly: vm.weekly,
+                  weekdays: vm.weekdays,
+                  weekdaysMissing: vm.weekdaysMissing,
+                  onWeekly: vm.setWeekly,
+                  onToggleWeekday: vm.toggleWeekday,
                 ),
-              ),
-          ],
+                if (!vm.isEdit)
+                  ValueTile(
+                    icon: Symbols.event,
+                    tone: tone,
+                    label: l10n.scheduleStart,
+                    value: vm.startDay == dayKey(clock.now())
+                        ? l10n.scheduleStartToday
+                        : dayWithWeekdayInline(l10n, vm.startDay, clock.now()),
+                    onTap: _pickStart,
+                  ),
+                ValueTile(
+                  icon: Symbols.event_busy,
+                  tone: tone,
+                  label: l10n.scheduleEnd,
+                  value: vm.endDay == null ? l10n.scheduleEndNone : dayWithWeekdayInline(l10n, vm.endDay!, clock.now()),
+                  onTap: _pickEnd,
+                  errorText: vm.endBeforeStart ? l10n.scheduleEndBeforeStart : null,
+                ),
+              ],
+            ),
+          ),
+          Gutter(
+            top: AppSpacing.md,
+            child: GroupCard(
+              children: [
+                CheckboxRow(title: l10n.scheduleAnytime, value: vm.anytime, onChanged: vm.setAnytime),
+                if (vm.anytime)
+                  SwitchRow(
+                    leading: IconBadge(const Icon(Symbols.notifications), tone: tone),
+                    title: l10n.scheduleRemind,
+                    value: vm.remind,
+                    onChanged: vm.setRemind,
+                  ),
+                if (!vm.anytime || vm.remind)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ValueTile(
+                        icon: Symbols.schedule,
+                        tone: tone,
+                        label: vm.anytime ? l10n.scheduleRemindTime : l10n.scheduleTime,
+                        value: formatMinutesHhMm(vm.timeOfDay),
+                        onTap: _pickTime,
+                      ),
+                      // Giờ các bữa: chọn nhanh, thẳng đầu chữ của dòng giờ.
+                      if (mealTimes.isNotEmpty && !vm.anytime)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            GroupCard.iconRowTextInset,
+                            0,
+                            AppSpacing.md,
+                            AppSpacing.md,
+                          ),
+                          child: Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: [
+                              for (final (minutes, label) in mealTimes)
+                                PillChip(
+                                  label: label,
+                                  selected: vm.timeOfDay == minutes,
+                                  onSelected: (selected) {
+                                    if (selected) vm.setTimeOfDay(minutes);
+                                  },
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
           Gutter(
             top: AppSpacing.lg,
             child: TextField(
@@ -305,9 +338,11 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
               ),
             ),
           if (vm.isEdit)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: DestructiveTile(label: l10n.scheduleDelete, onPressed: _delete),
+            Gutter(
+              top: AppSpacing.xl,
+              child: GroupCard(
+                children: [DestructiveTile(label: l10n.scheduleDelete, onPressed: _delete)],
+              ),
             ),
         ],
       ),

@@ -7,7 +7,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, Symbols;
 import 'package:wholewell/ui/supplements/view_models/dsld_search_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/supplements_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/dsld_search_results.dart';
@@ -416,7 +416,7 @@ void main() {
       expect(forecast.left, greaterThan(stock.right));
       expect(expiry.left, greaterThan(forecast.right));
       expect(bar.top, greaterThanOrEqualTo(stock.bottom), reason: 'thanh kho dưới dòng số còn');
-      final card = r(find.ancestor(of: find.text('Kẽm 15'), matching: find.byType(Card)));
+      final card = r(find.ancestor(of: find.text('Kẽm 15'), matching: find.byType(AppCard)));
       expect(card.bottom - bar.bottom, lessThan(24), reason: 'không còn hàng nhãn dưới thanh kho');
 
       // Chữ 200%, 360 dp: dự báo xuống dòng cả cụm, không tràn.
@@ -474,7 +474,7 @@ void main() {
     var low = tester.getRect(find.text('Sắp hết'));
     expect(low.left, greaterThan(name.right), reason: 'nhãn bên phải tên');
     expect(low.center.dy, moreOrLessEquals(name.center.dy, epsilon: 1), reason: 'cùng hàng');
-    final tile = tester.getRect(find.ancestor(of: find.text('Kẽm'), matching: find.byType(ListTile)));
+    final tile = tester.getRect(find.ancestor(of: find.text('Kẽm'), matching: find.byType(AppCard)));
     expect(low.right, greaterThan(tile.right - 80), reason: 'nhãn sát lề phải (trước mũi tên)');
 
     const longName = 'Canxi Carbonat và Vitamin D3 600 mg';

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/supplements/view_models/product_detail_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
 
@@ -128,9 +129,9 @@ void main() {
     final header = tester.getRect(find.text('Không có mức tham chiếu'));
     expect(tester.getRect(find.text('Vitamin C')).top, lessThan(header.top), reason: 'chất có mức tham chiếu trước');
     for (final name in ['Total Fat', 'Eicosapentaenoic Acid', 'Docosahexaenoic Acid']) {
-      final tile = find.widgetWithText(ListTile, name);
+      final tile = find.widgetWithText(ListSubRow, name);
       expect(tester.getRect(tile).top, greaterThan(header.top), reason: '$name dưới tiêu đề');
-      expect(tester.widget<ListTile>(tile).subtitle, isNull, reason: '$name một dòng');
+      expect(tester.widget<ListSubRow>(tile).subtitle, isNull, reason: '$name một dòng');
     }
   });
 

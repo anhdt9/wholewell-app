@@ -164,7 +164,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                     if (vm.driveEnabled) ...[
                       const SizedBox(height: AppSpacing.sm),
                       TextButton(
-                        style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+                        style: DsButtonStyles.destructive(context),
                         onPressed: _busy ? null : _disconnectDrive,
                         child: Text(l10n.backupDisconnectAction),
                       ),

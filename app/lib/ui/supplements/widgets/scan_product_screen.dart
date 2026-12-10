@@ -88,29 +88,18 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
   Future<DsldProductDetail?> _pickDsldVersion(List<DsldProductDetail> matches) => showDsBottomSheet<DsldProductDetail>(
     context: context,
     padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-    header: (ctx) {
-      final l10n = AppLocalizations.of(ctx);
-      return Gutter(
-        bottom: AppSpacing.sm,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.scanPickVersionTitle, style: Theme.of(ctx).textTheme.titleLarge),
-            const SizedBox(height: AppSpacing.xs),
-            Text(l10n.scanPickVersionBody(matches.first.barcode, matches.length)),
-          ],
-        ),
-      );
-    },
+    header: (ctx) => SheetTitle(AppLocalizations.of(ctx).scanPickVersionTitle),
     builder: (ctx) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SheetMessage(AppLocalizations.of(ctx).scanPickVersionBody(matches.first.barcode, matches.length)),
         for (final m in matches)
-          ListTile(
-            title: Text(m.productName),
-            subtitle: Text(
-              [if (m.brandName.isNotEmpty) m.brandName, if (m.servingSize.isNotEmpty) m.servingSize].join(' · '),
-            ),
+          ListRow(
+            title: m.productName,
+            subtitle: [
+              if (m.brandName.isNotEmpty) m.brandName,
+              if (m.servingSize.isNotEmpty) m.servingSize,
+            ].join(' · '),
             trailing: const Icon(Symbols.chevron_right),
             onTap: () => Navigator.pop(ctx, m),
           ),
@@ -337,15 +326,11 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
           : FilledButton.tonalIcon(onPressed: onPressed, icon: icon, label: label);
     }
     if (livePreview == null || !vm.hasLivePreview) {
-      return Card.outlined(
-        margin: EdgeInsets.zero,
+      return AppCard(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 112),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Center(
-              child: Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
-            ),
+          constraints: const BoxConstraints(minHeight: 88),
+          child: Center(
+            child: Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
           ),
         ),
       );
@@ -354,9 +339,8 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     // 03/12, T5); quay lại thì camera chạy lại. Camera tạm dừng (đang chọn ảnh, đang tra mã) cũng giữ đúng chiều cao
     // khung quét, không nhảy bố cục (rà soát P2-4).
     // Một thẻ: khung camera tràn hết bề rộng thẻ, câu gợi ý ở dưới (đặc tả ui-dong-bo, chủ dự án đổi 04/12/2026).
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -380,7 +364,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                   ),
           ),
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Text(l10n.scanHint, textAlign: TextAlign.center, style: hintStyle),
           ),
         ],
@@ -396,10 +380,10 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     final library = _libraryEntry(l10n);
     final result = _resultCard(l10n);
 
-    Widget option(IconData icon, String label, VoidCallback onTap) => ListTile(
+    Widget option(IconData icon, String label, VoidCallback onTap) => ListRow(
       enabled: !busy,
-      leading: Icon(icon),
-      title: Text(label),
+      leading: IconBadge(Icon(icon), tone: context.dsColors.series2),
+      title: label,
       trailing: const Icon(Symbols.chevron_right),
       onTap: onTap,
     );
@@ -410,25 +394,31 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
         children: [
           // 1. Thư viện nhãn.
-          if (library != null) Gutter(bottom: AppSpacing.lg, child: library),
+          if (library != null) Gutter(bottom: AppSpacing.md, child: library),
           // 2. Quét mã vạch và kết quả quét.
           Gutter(child: _scanArea(l10n)),
-          if (result != null) Gutter(top: AppSpacing.lg, child: result),
+          if (result != null) Gutter(top: AppSpacing.md, child: result),
           // 3. Ảnh đã chọn và nút đọc ảnh.
           if (images.isNotEmpty) ...[
-            SectionHeader(l10n.scanImagesTitle(images.length)),
-            for (var i = 0; i < images.length; i++)
-              ListTile(
-                leading: const Icon(Symbols.image),
-                title: Text(l10n.scanImageItem(i + 1)),
-                trailing: IconButton(
-                  tooltip: l10n.scanRemoveImage,
-                  icon: const Icon(Symbols.close),
-                  onPressed: busy ? null : () => vm.removeImage(i),
-                ),
-              ),
+            SectionHeader.aboveCard(l10n.scanImagesTitle(images.length)),
             Gutter(
-              top: AppSpacing.sm,
+              child: GroupCard(
+                children: [
+                  for (var i = 0; i < images.length; i++)
+                    ListRow(
+                      leading: IconBadge(const Icon(Symbols.image), tone: context.dsColors.series2),
+                      title: l10n.scanImageItem(i + 1),
+                      trailing: IconButton(
+                        tooltip: l10n.scanRemoveImage,
+                        icon: const Icon(Symbols.close),
+                        onPressed: busy ? null : () => vm.removeImage(i),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Gutter(
+              top: AppSpacing.md,
               child: FilledButton.icon(
                 onPressed: busy ? null : _analyzeImages,
                 icon: const Icon(Symbols.document_scanner),
@@ -437,18 +427,24 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
             ),
           ],
           // 4. Cách khác.
-          SectionHeader(l10n.scanOtherWays),
-          option(
-            Symbols.photo_camera,
-            images.isEmpty ? l10n.scanCapture : l10n.scanCaptureMore,
-            () => _addImage(fromCamera: true),
+          SectionHeader.aboveCard(l10n.scanOtherWays),
+          Gutter(
+            child: GroupCard(
+              children: [
+                option(
+                  Symbols.photo_camera,
+                  images.isEmpty ? l10n.scanCapture : l10n.scanCaptureMore,
+                  () => _addImage(fromCamera: true),
+                ),
+                option(
+                  Symbols.image,
+                  images.isEmpty ? l10n.scanPickGallery : l10n.scanPickGalleryMore,
+                  () => _addImage(fromCamera: false),
+                ),
+                option(Symbols.edit_document, l10n.scanManual, _manual),
+              ],
+            ),
           ),
-          option(
-            Symbols.image,
-            images.isEmpty ? l10n.scanPickGallery : l10n.scanPickGalleryMore,
-            () => _addImage(fromCamera: false),
-          ),
-          option(Symbols.edit_document, l10n.scanManual, _manual),
         ],
       ),
     );
@@ -524,8 +520,8 @@ class _ScanOverlay extends StatelessWidget {
                   child: IconButton(
                     style: IconButton.styleFrom(
                       minimumSize: const Size(48, 48),
-                      backgroundColor: on ? Colors.white : Colors.black54,
-                      foregroundColor: on ? Colors.black87 : Colors.white,
+                      backgroundColor: on ? AppCameraColors.light : AppCameraColors.control,
+                      foregroundColor: on ? AppCameraColors.onLight : AppCameraColors.light,
                     ),
                     onPressed: () => unawaited(torch.toggle()),
                     icon: Icon(on ? Symbols.flashlight_on : Symbols.flashlight_off),
@@ -551,11 +547,11 @@ class _ScanFramePainter extends CustomPainter {
       ..addRect(Offset.zero & size)
       ..addRRect(frame);
     canvas
-      ..drawPath(outside, Paint()..color = Colors.black.withValues(alpha: 0.4))
+      ..drawPath(outside, Paint()..color = AppCameraColors.shade)
       ..drawRRect(
         frame,
         Paint()
-          ..color = Colors.white
+          ..color = AppCameraColors.light
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2,
       );

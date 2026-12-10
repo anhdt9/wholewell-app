@@ -34,29 +34,6 @@ String pauseDoneText(AppLocalizations l10n, String day) =>
 /// Từ chừng này sản phẩm có thể tạm dừng trở lên thì bảng Tạm dừng mở sẵn dạng hết màn.
 const _expandFromProducts = 4;
 
-/// Ô tích của Material rộng 40 dp, hình vuông thấy được 18 dp nằm giữa; biểu tượng của dòng ngày rộng 24 dp.
-const double _checkboxSize = 40;
-const double _checkboxBox = 18;
-const double _iconSize = 24;
-
-/// Phần thừa mỗi bên của hình vuông trong ô tích: lùi lề phải chừng này thì hình vuông thẳng hàng với cây bút.
-const double _checkboxInset = (_checkboxSize - _checkboxBox) / 2;
-
-/// Lề trái của dòng ô tích trong danh sách: tâm hình vuông trùng tâm biểu tượng lịch ở dòng ngày (chủ dự án 07/12/2026).
-const double _listCheckStart = AppSpacing.lg + (_iconSize - _checkboxSize) / 2;
-
-/// Dòng ô tích của danh sách sản phẩm: hình vuông cùng cột với biểu tượng lịch, chữ cùng cột với chữ "Uống lại từ".
-const _listCheckPadding = EdgeInsetsDirectional.only(start: _listCheckStart, end: AppSpacing.lg);
-
-/// Khoảng từ ô tích đến chữ: chữ dòng ngày bắt đầu sau biểu tượng 24 dp và khoảng [AppSize.rowGap]; ô tích rộng hơn
-/// biểu tượng nên khoảng ngắn lại phần ô tích thò ra bên phải.
-const double _listCheckGap = AppSize.rowGap - (_checkboxSize - _iconSize) / 2;
-
-Widget _sheetTitle(BuildContext context, String text) => Gutter(
-  bottom: AppSpacing.sm,
-  child: Text(text, style: Theme.of(context).textTheme.titleLarge),
-);
-
 /// Mở bảng tạm dừng với [preselected] đã tích; tạm dừng xong thì báo ngày uống lại.
 Future<void> showPauseSheet(
   BuildContext context,
@@ -72,7 +49,7 @@ Future<void> showPauseSheet(
     // Từ chừng này sản phẩm trở lên bảng nửa màn sẽ giấu bớt danh sách: mở sẵn dạng hết màn để thấy đủ ngay (chủ dự án
     // 07/12/2026, thay thanh cuộn luôn hiện vì bảng có hai chế độ nên thanh cuộn không giúp được gì).
     initiallyExpanded: viewModel.pausable.length >= _expandFromProducts,
-    header: (ctx) => _sheetTitle(ctx, AppLocalizations.of(ctx).pauseTitle),
+    header: (ctx) => SheetTitle(AppLocalizations.of(ctx).pauseTitle),
     builder: (ctx) => ListenableBuilder(
       listenable: changes,
       builder: (ctx, _) => AbsorbPointer(absorbing: viewModel.pause.running, child: _PauseForm(viewModel)),
@@ -119,61 +96,36 @@ class _PauseForm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Gutter(
-          bottom: AppSpacing.sm,
-          child: Text(l10n.pauseBody, style: muted),
-        ),
+        SheetMessage(l10n.pauseBody),
         // Ngày uống lại đứng trên danh sách: bảng mở nửa màn, danh sách dài đẩy dòng này ra ngoài tầm nhìn.
-        // Tích "Chưa biết ngày uống lại": dòng ngày mờ đi và ghi "Chưa rõ", chạm vào vẫn chọn được ngày.
+        // Chọn "Chưa biết ngày uống lại": dòng ngày mờ đi và ghi "Chưa rõ", chạm vào vẫn chọn được ngày.
         Opacity(
           opacity: vm.resumeUnknown ? 0.6 : 1,
           child: ValueTile(
             icon: Symbols.event,
+            tone: context.dsColors.series2,
             label: l10n.pauseResumeDate,
             value: resumeDayText(l10n, vm.resumeDay),
             onTap: () => _pickDate(context),
           ),
         ),
-        // Ngay dưới ngày uống lại, tách khỏi danh sách sản phẩm (nó là tùy chọn của ngày, không phải một sản phẩm): chữ rồi ô
-        // tích, neo lề phải sao cho hình vuông ô tích thẳng hàng với cây bút ở dòng trên.
-        CheckboxListTile(
-          controlAffinity: ListTileControlAffinity.trailing,
-          visualDensity: VisualDensity.compact,
-          contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.lg - _checkboxInset),
-          title: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Text(l10n.pauseResumeUnknown, style: muted),
-          ),
+        // Tùy chọn của dòng ngày, không phải một sản phẩm: ô chọn ở đuôi, thẳng cột bút chì của dòng trên (chủ dự án
+        // 07/12/2026).
+        CheckboxRow(
+          atEnd: true,
+          title: l10n.pauseResumeUnknown,
           value: vm.resumeUnknown,
-          onChanged: (v) => vm.setResumeUnknown(v ?? false),
+          onChanged: vm.setResumeUnknown,
         ),
         const Divider(height: 1),
-        CheckboxListTile(
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: _listCheckPadding,
-          horizontalTitleGap: _listCheckGap,
-          title: Text(l10n.pauseAll),
-          value: vm.allSelected,
-          onChanged: (v) => vm.selectAll(v ?? false),
-        ),
+        CheckboxRow(title: l10n.pauseAll, value: vm.allSelected, onChanged: vm.selectAll),
         for (final p in vm.pausable)
-          CheckboxListTile(
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: _listCheckPadding,
-            horizontalTitleGap: _listCheckGap,
-            title: Text(p.name),
-            value: vm.isSelected(p.id),
-            onChanged: (v) => vm.setSelected(p.id, v ?? false),
-          ),
-        Gutter(
-          top: AppSpacing.sm,
-          child: Text(l10n.pauseTodayNote, style: muted),
-        ),
+          CheckboxRow(title: p.name, value: vm.isSelected(p.id), onChanged: (v) => vm.setSelected(p.id, v)),
+        const SizedBox(height: AppSpacing.sm),
+        SheetMessage(l10n.pauseTodayNote),
       ],
     );
   }
@@ -186,7 +138,7 @@ Future<void> showPausedSheet(BuildContext context, SchedulePauseViewModel viewMo
   final message = await showDsBottomSheet<String>(
     context: context,
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    header: (ctx) => _sheetTitle(ctx, name),
+    header: (_) => SheetTitle(name),
     builder: (ctx) =>
         ListenableBuilder(listenable: changes, builder: (ctx, _) => _PausedActions(viewModel, group, name)),
   );
@@ -271,28 +223,22 @@ class _PausedActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final tone = context.dsColors.series2;
     return AbsorbPointer(
       absorbing: _busy,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Gutter(
-            bottom: AppSpacing.sm,
-            child: Text(
-              pausedUntilText(l10n, group.resumeDay),
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Symbols.play_arrow),
-            title: Text(l10n.resumeToday),
+          SheetMessage(pausedUntilText(l10n, group.resumeDay)),
+          ListRow(
+            leading: IconBadge(const Icon(Symbols.play_arrow), tone: tone),
+            title: l10n.resumeToday,
             trailing: _busy ? const ButtonSpinner() : null,
             onTap: () => _resume(context),
           ),
-          ListTile(
-            leading: const Icon(Symbols.event),
-            title: Text(isIndefiniteResume(group.resumeDay) ? l10n.resumeSetDate : l10n.resumeChangeDate),
+          ListRow(
+            leading: IconBadge(const Icon(Symbols.event), tone: tone),
+            title: isIndefiniteResume(group.resumeDay) ? l10n.resumeSetDate : l10n.resumeChangeDate,
             onTap: () => _reschedule(context),
           ),
           DestructiveTile(label: l10n.scheduleEndAction, onPressed: () => _delete(context)),

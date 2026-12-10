@@ -337,6 +337,8 @@ void main() {
       expect(_rawComponents('SegmentedButton<bool>(segments: s)'), 1);
       expect(_rawComponents('Card.outlined(child: x); Card(child: y)'), 2);
       expect(_rawComponents('VerticalDivider(); AppCard(child: x); GroupCard(children: c); PillChip(label: l)'), 0);
+      expect(_rawComponents('DropdownMenu<int>(); MenuAnchor(); PopupMenuButton<A>(); ExpansionTile(); Switch()'), 5);
+      expect(_rawComponents('DsDropdown<int?>(); RowMenuButton(); ExpandRow(); DsSwitch(); switch (x) {}'), 0);
       expect(_rawComponents('TextStyle(fontWeight: FontWeight.w500, color: Colors.red)'), 2);
       expect(_rawComponents('BorderRadius.circular(8); const Color(0xFF000000)'), 2);
       expect(_rawComponents('showDialog<void>(context: c); showModalBottomSheet(context: c)'), 2);
@@ -418,11 +420,11 @@ List<String> _topLevelArgs(String s) {
 }
 
 /// Chỗ tự dựng thành phần trong màn (thiết kế dai-tu-giao-dien, quyết định 6): dòng, thẻ, vạch chia, nút chọn, thẻ lọc,
-/// hộp thoại, bảng đáy của Flutter; màu, độ đậm, bo góc viết tay.
+/// danh sách thả, menu, dòng gập mở, công tắc, hộp thoại, bảng đáy của Flutter; màu, độ đậm, bo góc viết tay.
 final _rawComponentPatterns = [
   RegExp(
     r'\b(?:ListTile|SwitchListTile|CheckboxListTile|RadioListTile|Divider|SegmentedButton|FilterChip|ChoiceChip|'
-    r'AlertDialog)\s*(?:<[^>()]*>)?\s*\(',
+    r'DropdownMenu|PopupMenuButton|MenuAnchor|ExpansionTile|Switch|AlertDialog)\s*(?:<[^>()]*>)?\s*\(',
   ),
   RegExp(r'\bCard(?:\.\w+)?\s*\('),
   RegExp(r'\bshowDialog\b'),
@@ -439,7 +441,7 @@ int _rawComponents(String code) => _rawComponentPatterns.fold(0, (n, r) => n + r
 const _rawComponentAllowance = <String, int>{
   'lib/ui/diary/widgets/diary_day_screen.dart': 1,
   'lib/ui/diary/widgets/diary_screen.dart': 1,
-  'lib/ui/food/widgets/add_food_screen.dart': 6,
+  'lib/ui/food/widgets/add_food_screen.dart': 7,
   'lib/ui/food/widgets/food_portion_screen.dart': 1,
   'lib/ui/food/widgets/label_food_screen.dart': 3,
   'lib/ui/food/widgets/quantity_stepper.dart': 2,
@@ -447,24 +449,11 @@ const _rawComponentAllowance = <String, int>{
   'lib/ui/log/widgets/water_log_screen.dart': 1,
   'lib/ui/log/widgets/workout_log_screen.dart': 3,
   'lib/ui/nutrient/widgets/nutrient_detail_screen.dart': 9,
-  'lib/ui/schedule/widgets/edit_schedule_screen.dart': 3,
-  'lib/ui/schedule/widgets/reminder_confirm_sheet.dart': 2,
-  'lib/ui/schedule/widgets/repeat_section.dart': 2,
-  'lib/ui/schedule/widgets/schedule_set_dialog.dart': 3,
-  'lib/ui/schedule/widgets/time_slot_screen.dart': 2,
-  'lib/ui/schedule/widgets/timetable_screen.dart': 7,
-  'lib/ui/schedule/widgets/today_doses_screen.dart': 3,
-  'lib/ui/supplements/widgets/brand_suggest_field.dart': 2,
-  'lib/ui/supplements/widgets/dsld_search_results.dart': 2,
-  'lib/ui/supplements/widgets/product_boxes_screen.dart': 1,
-  'lib/ui/supplements/widgets/product_detail_screen.dart': 11,
-  'lib/ui/supplements/widgets/scan_product_screen.dart': 11,
   'lib/ui/supplements/widgets/supplement_dose_screen.dart': 11,
-  'lib/ui/supplements/widgets/supplements_screen.dart': 8,
   'lib/ui/today/widgets/energy_macro_card.dart': 2,
   'lib/ui/today/widgets/macro_table.dart': 2,
   'lib/ui/today/widgets/next_dose_card.dart': 4,
-  'lib/ui/today/widgets/nutrient_group_list.dart': 2,
+  'lib/ui/today/widgets/nutrient_group_list.dart': 3,
   'lib/ui/today/widgets/nutrient_section.dart': 2,
   'lib/ui/today/widgets/reminder_cards.dart': 2,
   'lib/ui/today/widgets/today_alerts_sheet.dart': 3,

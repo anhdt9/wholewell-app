@@ -94,30 +94,26 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
         Gutter(child: _TodayPlanCard(vm)),
         if (vm.unmarkedCount > 0)
           Gutter(
-            top: AppSpacing.sm,
-            child: Card.outlined(
-              margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                leading: const Icon(Symbols.pending),
-                title: Text(l10n.unmarkedCount(vm.unmarkedCount)),
-                subtitle: Text(l10n.unmarkedWindow),
-                trailing: const Icon(Symbols.chevron_right),
-                onTap: () => context.pushOnce<void>(AppRoutes.unmarkedDoses),
-              ),
+            top: AppSpacing.md,
+            child: GroupCard(
+              children: [
+                ListRow(
+                  leading: IconBadge(const Icon(Symbols.pending), tone: context.dsColors.series2),
+                  title: l10n.unmarkedCount(vm.unmarkedCount),
+                  subtitle: l10n.unmarkedWindow,
+                  trailing: const Icon(Symbols.chevron_right),
+                  onTap: () => context.pushOnce<void>(AppRoutes.unmarkedDoses),
+                ),
+              ],
             ),
           ),
-        SectionHeader(l10n.supplementsStock),
-        // Mỗi sản phẩm một thẻ viền, cách nhau 8: dòng trải ngang sát nhau thì không thấy ranh giữa các sản phẩm (chủ dự
-        // án góp ý 06/12/2026; M3: dùng khoảng hở để chia nhóm trong danh sách có khung). Cùng kiểu hai thẻ phía trên.
-        for (final s in items)
+        SectionHeader.aboveCard(l10n.supplementsStock),
+        // Mỗi sản phẩm một thẻ, cách nhau 8: dòng sát nhau thì không thấy ranh giữa các sản phẩm (chủ dự án góp ý
+        // 06/12/2026).
+        for (final (i, s) in items.indexed)
           Gutter(
-            top: AppSpacing.sm,
-            child: Card.outlined(
-              margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
-              child: _ProductRow(summary: s, hasNotice: withNotice.contains(s.product.id), ratio: _stockBarRatio(s)),
-            ),
+            top: i == 0 ? 0 : AppSpacing.sm,
+            child: _ProductCard(summary: s, hasNotice: withNotice.contains(s.product.id), ratio: _stockBarRatio(s)),
           ),
       ],
     );
@@ -168,44 +164,43 @@ class _TodayPlanCard extends StatelessWidget {
     // Hàng trên chỉ một dòng: tên thời gian biểu đang chạy, hoặc "Chưa có thời gian biểu nào đang chạy" (cả khi chưa có
     // thời gian biểu nào); không dòng phụ (chủ dự án 07/12/2026).
     final planTitle = running?.name ?? l10n.setNoneRunning;
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            leading: const Icon(Symbols.calendar_clock),
-            title: Text(planTitle),
-            trailing: const Icon(Symbols.chevron_right),
-            onTap: () => context.pushOnce<void>(AppRoutes.timetable),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Symbols.schedule),
-            // Một dòng "Hôm nay (đã uống 1/5)", chật thì tự xuống dòng (chủ dự án 07/12/2026); chưa có số lần theo
-            // lịch thì giữ tên "Lần uống hôm nay" cho dòng phụ giải thích.
-            title: planned > 0
-                ? Text(l10n.supplementsTodayCount(vm.takenToday, planned), style: tabularNumberStyle(null))
-                : Text(l10n.todayDosesTitle),
-            subtitle: schedules.isEmpty
-                ? Text(running == null && vm.hasSets ? l10n.todayDosesNoRunning : l10n.todayDosesEmpty)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (overLimit.isNotEmpty) ...[
-                        _OverLimitLine(l10n.supplementsOverLimitLine(overLimit.join(', '))),
-                        const SizedBox(height: AppSpacing.xs),
-                      ],
-                      if (preview.taken case final line?) _PreviewLine(line, taken: true),
-                      if (preview.next case final line?) _PreviewLine(line, taken: false),
+    final tone = context.dsColors.series2;
+    return GroupCard(
+      children: [
+        ListRow(
+          leading: IconBadge(const Icon(Symbols.calendar_clock), tone: tone),
+          title: planTitle,
+          trailing: const Icon(Symbols.chevron_right),
+          onTap: () => context.pushOnce<void>(AppRoutes.timetable),
+        ),
+        ListRow(
+          leading: IconBadge(const Icon(Symbols.schedule), tone: tone),
+          // Một dòng "Hôm nay (đã uống 1/5)", chật thì tự xuống dòng (chủ dự án 07/12/2026); chưa có số lần theo lịch
+          // thì giữ tên "Lần uống hôm nay" cho dòng phụ giải thích.
+          title: planned > 0 ? l10n.supplementsTodayCount(vm.takenToday, planned) : l10n.todayDosesTitle,
+          subtitleMaxLines: null,
+          subtitle: schedules.isNotEmpty
+              ? null
+              : running == null && vm.hasSets
+              ? l10n.todayDosesNoRunning
+              : l10n.todayDosesEmpty,
+          subtitleWidget: schedules.isEmpty
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (overLimit.isNotEmpty) ...[
+                      _OverLimitLine(l10n.supplementsOverLimitLine(overLimit.join(', '))),
+                      const SizedBox(height: AppSpacing.xs),
                     ],
-                  ),
-            trailing: const Icon(Symbols.chevron_right),
-            onTap: () => context.pushOnce<void>(AppRoutes.todayDoses),
-          ),
-        ],
-      ),
+                    if (preview.taken case final line?) _PreviewLine(line, taken: true),
+                    if (preview.next case final line?) _PreviewLine(line, taken: false),
+                  ],
+                ),
+          trailing: const Icon(Symbols.chevron_right),
+          onTap: () => context.pushOnce<void>(AppRoutes.todayDoses),
+        ),
+      ],
     );
   }
 }
@@ -244,7 +239,7 @@ class _PreviewLine extends StatelessWidget {
   }
 }
 
-/// Dòng cảnh báo lịch vượt giới hạn ở đầu thẻ "Lần uống hôm nay": biểu tượng và chữ màu cảnh báo. Chật thì xuống dòng,
+/// Dòng cảnh báo lịch vượt giới hạn ở đầu hàng "Lần uống hôm nay": biểu tượng và chữ màu nguy hiểm. Chật thì xuống dòng,
 /// không cắt tên chất (rà soát UX 09/12/2026, U3); biểu tượng ngang dòng đầu.
 class _OverLimitLine extends StatelessWidget {
   const _OverLimitLine(this.text);
@@ -253,7 +248,7 @@ class _OverLimitLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.wwColors.warning;
+    final color = Theme.of(context).colorScheme.error;
     final style = Theme.of(context).textTheme.bodyMedium?.copyWith(color: color);
     // Biểu tượng 16 dp giữa dòng chữ đầu (cao dòng theo cỡ chữ hệ thống).
     final lineHeight = MediaQuery.textScalerOf(context).scale((style?.fontSize ?? 14) * (style?.height ?? 1.43));
@@ -271,9 +266,10 @@ class _OverLimitLine extends StatelessWidget {
   }
 }
 
-/// Một sản phẩm trong kho: tên và nhãn trạng thái cùng hàng, dòng "Còn … · đến … · HSD …", thanh kho; chạm mở Chi tiết.
-class _ProductRow extends StatelessWidget {
-  const _ProductRow({required this.summary, required this.hasNotice, required this.ratio});
+/// Thẻ một sản phẩm trong kho: tên và nhãn trạng thái cùng hàng, dòng "Còn … · đến … · HSD …", thanh kho; chạm mở Chi
+/// tiết.
+class _ProductCard extends StatelessWidget {
+  const _ProductCard({required this.summary, required this.hasNotice, required this.ratio});
 
   final ProductSummary summary;
   final bool hasNotice;
@@ -298,54 +294,68 @@ class _ProductRow extends StatelessWidget {
 
     final note = tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant));
     final parts = [
-      Text(stock, style: empty ? note.copyWith(color: cs.error) : note),
+      // Hết kho là việc cần để ý (mua thêm), không nguy hiểm: màu chú ý.
+      Text(stock, style: empty ? note.copyWith(color: ww.warning) : note),
       if (s.forecast case final forecast?) Text(forecastShort(l10n, forecast, clock.now()), style: note),
       if (s.nearestExpiryMonth case final month?) Text(l10n.boxExpiry(fmtExpiryMonth(month)), style: note),
     ];
     // Rà mật độ 09/12/2026, D7: nhãn trạng thái lên hàng tên, bên phải; HSD vào dòng chữ; bỏ hàng nhãn riêng. Các cụm
     // chữ là các widget trong Wrap: thiếu chỗ thì cả cụm xuống dòng, không ngắt giữa cụm. Dấu · dính vào cụm trước, nên
     // khi xuống dòng thì dấu nằm cuối dòng trên, không mở đầu dòng dưới.
-    return ListTile(
-      title: tags.isEmpty ? Text(p.name) : _NameWithTags(name: p.name, tags: tags),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return AppCard(
+      onTap: () => context.pushOnce<void>(AppRoutes.product(p.id)),
+      child: Row(
         children: [
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              for (final (i, part) in parts.indexed)
-                if (i == parts.length - 1)
-                  part
-                else
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(child: part),
-                      const SizedBox(width: AppSpacing.xs),
-                      ExcludeSemantics(child: Text('·', style: note)),
-                    ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DefaultTextStyle.merge(
+                  style: Theme.of(context).listTileTheme.titleTextStyle,
+                  child: tags.isEmpty ? Text(p.name) : _NameWithTags(name: p.name, tags: tags),
+                ),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final (i, part) in parts.indexed)
+                      if (i == parts.length - 1)
+                        part
+                      else
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(child: part),
+                            const SizedBox(width: AppSpacing.xs),
+                            ExcludeSemantics(child: Text('·', style: note)),
+                          ],
+                        ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                // Thanh kho chỉ để nhìn: số còn lại đã có chữ ở dòng trên. Đây là mức, không phải tiến trình đang chạy.
+                ExcludeSemantics(
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: _stockBarHeight,
+                    trackGap: 0,
+                    stopIndicatorRadius: 0,
+                    color: s.isLowStock || empty ? ww.warning : ww.supplementSource,
+                    borderRadius: AppRadius.pillRadius,
                   ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          // Thanh kho chỉ để nhìn: số còn lại đã có chữ ở dòng trên. Đây là mức, không phải tiến trình đang chạy.
-          ExcludeSemantics(
-            child: LinearProgressIndicator(
-              value: ratio,
-              trackGap: 0,
-              stopIndicatorRadius: 0,
-              color: s.isLowStock || empty ? ww.warning : ww.foodSource,
-              borderRadius: AppRadius.pillRadius,
+                ),
+              ],
             ),
           ),
+          const SizedBox(width: AppSize.rowGap),
+          Icon(Symbols.chevron_right, color: cs.onSurfaceVariant),
         ],
       ),
-      trailing: const Icon(Symbols.chevron_right),
-      onTap: () => context.pushOnce<void>(AppRoutes.product(p.id)),
     );
   }
+
+  /// Thanh kho cao 6 (thiết kế dai-tu-giao-dien, mục Cỡ).
+  static const double _stockBarHeight = 6;
 }
 
 /// Tên sản phẩm và các nhãn trạng thái: đủ chỗ thì nhãn cùng hàng, sát lề phải; thiếu chỗ (tên dài, chữ lớn) thì nhãn

@@ -1,5 +1,5 @@
 /// Hộp thoại xóa dữ liệu bằng cách gõ chữ xác nhận (Tôi, Quyền riêng tư, nâng cấp đồng ý, Trạng thái dữ liệu): một bản
-/// duy nhất, nút xóa chỉ bật khi gõ đúng (hộp thoại cơ bản của Material 3).
+/// duy nhất, nút xóa chỉ bật khi gõ đúng.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +17,7 @@ Future<bool> showWipeConfirmDialog(
   bool showInstruction = true,
   Widget Function(BuildContext context, StateSetter setState)? options,
 }) async {
-  final ok = await showDialog<bool>(
+  final ok = await showDsDialog<bool>(
     context: context,
     builder: (_) => _WipeConfirmDialog(
       title: title,
@@ -65,9 +65,8 @@ class _WipeConfirmDialogState extends State<_WipeConfirmDialog> {
     final options = widget.options;
     // Tiêu đề và nội dung cuộn trong phần còn lại khi bàn phím mở, chữ 200%; hai nút luôn ở dưới (kiểm giao diện
     // 03/12/2026, luồng 3).
-    return AlertDialog(
-      scrollable: true,
-      title: Text(widget.title ?? l10n.wipeTitle),
+    return DsDialog(
+      title: widget.title ?? l10n.wipeTitle,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,11 +88,11 @@ class _WipeConfirmDialogState extends State<_WipeConfirmDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancelAction)),
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+        DsDialogAction(l10n.cancelAction, onPressed: () => Navigator.of(context).pop(false)),
+        DsDialogAction(
+          widget.confirmLabel ?? l10n.wipeConfirmAction,
+          destructive: true,
           onPressed: _text.text.trim() == l10n.wipeConfirmWord ? () => Navigator.of(context).pop(true) : null,
-          child: Text(widget.confirmLabel ?? l10n.wipeConfirmAction),
         ),
       ],
     );

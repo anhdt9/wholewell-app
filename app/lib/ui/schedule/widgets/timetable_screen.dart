@@ -23,12 +23,6 @@ import 'schedule_set_dialog.dart';
 import 'time_slot_screen.dart';
 import '../../core/system_bar_padding.dart';
 
-/// Đệm quanh biểu tượng ba chấm 24 dp để nút đúng cỡ nút biểu tượng [AppSize.iconButton].
-const double _menuButtonPadding = (AppSize.iconButton - 24) / 2;
-
-/// Lề phải của dòng tên thời gian biểu: tâm nút ba chấm cách mép như tâm biểu tượng 24 dp cuối dòng (lề 16).
-const double _menuEndPadding = AppSpacing.lg + 24 / 2 - AppSize.iconButton / 2;
-
 class TimetableScreen extends StatefulWidget {
   const TimetableScreen({super.key, required this.viewModel});
 
@@ -148,53 +142,60 @@ class _TimetableScreenState extends State<TimetableScreen> {
     );
   }
 
-  Widget _list(BuildContext context, AppLocalizations l10n, List<ScheduleSetSection> sections) =>
-      NotificationListener<ScrollNotification>(
-        onNotification: _fab.handle,
-        child: ListView(
-          padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance).withSystemBottom(context),
-          children: [
-            for (final (i, section) in sections.indexed) ..._setSection(context, l10n, section, first: i == 0),
-          ],
-        ),
-      );
+  /// Thời gian biểu đang chạy (nhiều nhất một) với các giờ của nó, rồi các thời gian biểu đang tắt: mỗi cái chỉ một
+  /// dòng, gom vào một thẻ dưới cùng.
+  Widget _list(BuildContext context, AppLocalizations l10n, List<ScheduleSetSection> sections) {
+    final off = [
+      for (final s in sections)
+        if (!s.enabled) s,
+    ];
+    return NotificationListener<ScrollNotification>(
+      onNotification: _fab.handle,
+      child: ListView(
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance).withSystemBottom(context),
+        children: [
+          for (final s in sections)
+            if (s.enabled) ..._runningSet(l10n, s),
+          if (off.isNotEmpty)
+            Gutter(
+              top: off.length == sections.length ? 0 : AppSpacing.xl,
+              child: GroupCard(children: [for (final s in off) _setRow(l10n, s)]),
+            ),
+        ],
+      ),
+    );
+  }
 
-  /// Một thời gian biểu, gom thành một phân đoạn riêng: dòng đầu (tên, công tắc, menu), rồi các giờ của nó, nút "Thêm
-  /// giờ", lịch đang tạm dừng theo sản phẩm, nút "Tạm dừng…" và các lưu ý theo lịch hôm nay. Chỉ thời gian biểu đang chạy
-  /// có nội dung; cái đang tắt chỉ còn dòng đầu.
-  List<Widget> _setSection(
-    BuildContext context,
-    AppLocalizations l10n,
-    ScheduleSetSection section, {
-    required bool first,
-  }) {
+  /// Thời gian biểu đang chạy: dòng đầu (tên, công tắc, menu), các giờ theo nhóm, việc thêm giờ và tạm dừng, lịch đang
+  /// tạm dừng theo sản phẩm, rồi các lưu ý theo lịch hôm nay.
+  List<Widget> _runningSet(AppLocalizations l10n, ScheduleSetSection section) {
     final timetable = section.timetable;
     final id = section.set.id;
-    final shown =
-        timetable.slots.isNotEmpty ||
-        timetable.weekly.isNotEmpty ||
-        timetable.anytime.isNotEmpty ||
-        timetable.onlyToday.isNotEmpty;
+    final empty =
+        timetable.slots.isEmpty && timetable.weekly.isEmpty && timetable.anytime.isEmpty && timetable.onlyToday.isEmpty;
+    final tone = context.dsColors.series2;
+    const chevron = Icon(Symbols.chevron_right);
     return [
-      if (!first) const Divider(height: AppSpacing.lg),
-      _setHeader(context, l10n, section),
-      if (section.enabled) ...[
-        if (!shown) Gutter(bottom: AppSpacing.sm, child: Text(l10n.setEmpty)),
-        if (timetable.slots.isNotEmpty) _foldHeader(l10n.timetableDaily, '$id:daily'),
-        if (!_folded.contains('$id:daily'))
-          ..._divided([for (final slot in timetable.slots) _slotRow(context, l10n, slot, id)]),
-        if (timetable.weekly.isNotEmpty) _foldHeader(l10n.timetableWeekly, '$id:weekly'),
-        if (!_folded.contains('$id:weekly'))
-          ..._divided([
-            for (final slot in timetable.weekly)
-              _slotRow(context, l10n, (timeOfDay: slot.timeOfDay!, rows: slot.rows), id, weekdays: slot.weekdays),
-          ]),
-        if (timetable.anytime.isNotEmpty) SectionHeader(l10n.timetableAnytime),
-        ..._divided([for (final slot in timetable.anytime) _anytimeBlock(context, l10n, slot)]),
-        if (timetable.onlyToday.isNotEmpty) SectionHeader(l10n.scheduleOnlyToday),
-        ..._divided([
+      Gutter(child: GroupCard(children: [_setRow(l10n, section)])),
+      if (timetable.slots.isNotEmpty)
+        ..._foldable('$id:daily', l10n.timetableDaily, [for (final slot in timetable.slots) _slotRow(l10n, slot, id)]),
+      if (timetable.weekly.isNotEmpty)
+        ..._foldable('$id:weekly', l10n.timetableWeekly, [
+          for (final slot in timetable.weekly)
+            _slotRow(l10n, (timeOfDay: slot.timeOfDay!, rows: slot.rows), id, weekdays: slot.weekdays),
+        ]),
+      if (timetable.anytime.isNotEmpty) ...[
+        SectionHeader.aboveCard(l10n.timetableAnytime),
+        _rows([
+          for (final slot in timetable.anytime)
+            for (final row in slot.rows) _anytimeRow(l10n, slot.weekdays, row),
+        ]),
+      ],
+      if (timetable.onlyToday.isNotEmpty) ...[
+        SectionHeader.aboveCard(l10n.scheduleOnlyToday),
+        _rows([
           for (final time in {for (final r in timetable.onlyToday) r.schedule.timeOfDay})
-            _slotRow(context, l10n, (
+            _slotRow(l10n, (
               timeOfDay: time,
               rows: [
                 for (final r in timetable.onlyToday)
@@ -202,93 +203,89 @@ class _TimetableScreenState extends State<TimetableScreen> {
               ],
             ), id),
         ]),
+      ],
+      Gutter(
+        top: AppSpacing.md,
+        child: GroupCard(
+          children: [
+            ListRow(
+              leading: IconBadge(const Icon(Symbols.add), tone: tone),
+              title: l10n.setAddTime,
+              subtitle: empty ? l10n.setEmpty : null,
+              trailing: chevron,
+              onTap: () => _openSlot(null, id),
+            ),
+            if (timetable.runningProducts.isNotEmpty)
+              ListRow(
+                leading: IconBadge(const Icon(Symbols.pause), tone: tone),
+                title: l10n.timetablePauseEntry,
+                trailing: chevron,
+                onTap: _openPause,
+              ),
+          ],
+        ),
+      ),
+      if (timetable.paused.isNotEmpty) ...[
+        SectionHeader.aboveCard(l10n.timetablePausedSection),
+        Gutter(child: GroupCard(children: [for (final group in timetable.paused) _pausedRow(l10n, group)])),
+      ],
+      for (final n in _vm.notices)
         Gutter(
           top: AppSpacing.md,
-          bottom: AppSpacing.sm,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FilledButton.tonalIcon(
-              onPressed: () => _openSlot(null, id),
-              icon: const Icon(Symbols.add),
-              label: Text(l10n.setAddTime),
-            ),
+          child: ScheduleRuleNote(
+            message: n.messageVi,
+            detail: scheduleNoticeDetailText(l10n, _vm.noticeDetail(n), n.timesOfDay),
           ),
         ),
-        if (timetable.paused.isNotEmpty) SectionHeader(l10n.timetablePausedSection),
-        for (final group in timetable.paused) _pausedTile(l10n, group),
-        if (timetable.runningProducts.isNotEmpty)
-          ListTile(
-            leading: const Icon(Symbols.pause),
-            title: Text(l10n.timetablePauseEntry),
-            trailing: const Icon(Symbols.chevron_right),
-            onTap: _openPause,
-          ),
-        for (final n in _vm.notices)
-          Gutter(
-            top: AppSpacing.sm,
-            child: ScheduleRuleNote(
-              message: n.messageVi,
-              detail: scheduleNoticeDetailText(l10n, _vm.noticeDetail(n), n.timesOfDay),
-            ),
-          ),
-      ],
     ];
   }
 
-  /// Các dòng của một nhóm, ngăn nhau bằng đường kẻ mảnh (không viền thẻ; chủ dự án 07/12/2026).
-  List<Widget> _divided(List<Widget> rows) => [
-    for (final (i, row) in rows.indexed) ...[
-      if (i > 0) const Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg),
-      row,
-    ],
-  ];
+  /// Các dòng không có đầu dòng, trong một thẻ nhóm.
+  Widget _rows(List<Widget> children) => Gutter(
+    child: GroupCard(dividerInset: GroupCard.textRowTextInset, children: children),
+  );
 
-  /// Tiêu đề nhóm Mỗi ngày, Theo thứ: chạm gập hoặc mở các dòng của nhóm ([key] là mã nhóm trong [_folded]).
-  Widget _foldHeader(String title, String key) {
+  /// Nhóm Mỗi ngày, Theo thứ: chạm tiêu đề để gập hoặc mở các dòng ([key] là mã nhóm trong [_folded]).
+  List<Widget> _foldable(String key, String title, List<Widget> rows) {
     final folded = _folded.contains(key);
-    return Semantics(
-      expanded: !folded,
-      child: InkWell(
+    return [
+      SectionHeader.aboveCard(
+        title,
+        expanded: !folded,
         onTap: () => setState(() => folded ? _folded.remove(key) : _folded.add(key)),
-        child: SectionHeader(title, trailing: Icon(folded ? Symbols.expand_more : Symbols.expand_less)),
       ),
-    );
+      if (!folded) _rows(rows),
+    ];
   }
 
-  Widget _setHeader(BuildContext context, AppLocalizations l10n, ScheduleSetSection section) {
+  /// Dòng tên của một thời gian biểu: số giờ và sản phẩm, công tắc, nút ba chấm thẳng cột mũi tên của các dòng bên dưới
+  /// (chủ dự án 07/12/2026).
+  Widget _setRow(AppLocalizations l10n, ScheduleSetSection section) {
     final set = section.set;
-    final theme = Theme.of(context);
-    final summary = section.enabled
-        ? l10n.setSummary(section.hourCount, section.productCount)
-        : l10n.setSummaryOff(section.hourCount, section.productCount);
-    // Nút ba chấm cỡ nút biểu tượng, biểu tượng 24 dp nằm giữa: lề phải [_menuEndPadding] thì tâm ba chấm thẳng cột với
-    // mũi tên gập nhóm và mũi tên của các dòng giờ bên dưới (chủ dự án 07/12/2026).
-    return ListTile(
-      contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: _menuEndPadding),
-      title: Text(set.name, style: theme.textTheme.titleMedium),
-      subtitle: Text(summary),
+    return ListRow(
+      // Đang tắt: ô trung tính.
+      leading: IconBadge(const Icon(Symbols.calendar_clock), tone: section.enabled ? context.dsColors.series2 : null),
+      title: set.name,
+      subtitle: section.enabled
+          ? l10n.setSummary(section.hourCount, section.productCount)
+          : l10n.setSummaryOff(section.hourCount, section.productCount),
+      trailingOverhang: AppSize.iconButtonInset,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Semantics(
             label: l10n.setToggleSemantics(set.name),
-            child: Switch(value: section.enabled, onChanged: (v) => _toggleSet(set, v)),
+            child: DsSwitch(value: section.enabled, onChanged: (v) => _toggleSet(set, v)),
           ),
-          PopupMenuButton<_SetAction>(
-            padding: const EdgeInsets.all(_menuButtonPadding),
+          RowMenuButton(
             tooltip: l10n.setMenuTooltip,
-            onSelected: (a) => switch (a) {
-              _SetAction.rename => _renameSet(set),
-              _SetAction.copy => _newSet(copyFrom: set.id),
-              _SetAction.delete => _deleteSet(set),
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: _SetAction.rename, child: Text(l10n.setMenuRename)),
-              PopupMenuItem(value: _SetAction.copy, child: Text(l10n.setMenuCopy)),
-              PopupMenuItem(
-                value: _SetAction.delete,
-                child: Text(l10n.setMenuDelete, style: TextStyle(color: theme.colorScheme.error)),
+            items: [
+              RowMenuItem(label: l10n.setMenuRename, onPressed: () => _renameSet(set)),
+              RowMenuItem(
+                label: l10n.setMenuCopy,
+                onPressed: () => _newSet(copyFrom: set.id),
               ),
+              RowMenuItem(label: l10n.setMenuDelete, destructive: true, onPressed: () => _deleteSet(set)),
             ],
           ),
         ],
@@ -375,9 +372,17 @@ class _TimetableScreenState extends State<TimetableScreen> {
     return (fmt(doseUnits(s.servings, product.unitsPerServing)), l10n.countUnit(product.countUnit));
   }
 
+  /// "Magie 250 mg · 1 viên".
+  String _productText(AppLocalizations l10n, Schedule s) {
+    final (amount, unit) = _amountOf(l10n, s);
+    return l10n.timetableRow(_vm.productOf(s.productId)?.name ?? '', amount, unit);
+  }
+
   /// Dòng ghi chú của một lịch: ngày kết thúc, nhắc giờ của lịch không giờ, đổi từ ngày mai.
-  List<Widget> _notes(AppLocalizations l10n, TimetableRow row, TextStyle? muted, {bool remind = true}) {
+  List<Widget> _notes(AppLocalizations l10n, TimetableRow row, {bool remind = true}) {
     final s = row.schedule;
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return [
       if (s.validTo != null && row.state == ScheduleRowState.current)
         Text(l10n.scheduleUntil(fmtDayMonth(_previousDay(s.validTo!), clock.now())), style: muted),
@@ -392,72 +397,33 @@ class _TimetableScreenState extends State<TimetableScreen> {
     return dayKey(DateTime(p[0], p[1], p[2] - 1));
   }
 
-  /// Khối lịch không giờ cố định (một khối cho mỗi nhóm thứ): tiêu đề, rồi mỗi dòng sản phẩm chạm được để sửa lịch đó ở
-  /// màn Sửa lịch, vì màn Sửa giờ chỉ dành cho lịch có giờ.
-  Widget _anytimeBlock(BuildContext context, AppLocalizations l10n, KindSlot slot) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final title = l10n.timetableAnytimeDays(weekdaysSummary(l10n, slot.weekdays));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
-          child: Text(title, style: tabularNumberStyle(theme.textTheme.titleMedium)),
-        ),
-        for (final row in slot.rows)
-          ListTile(
-            visualDensity: VisualDensity.compact,
-            title: Text(() {
-              final (amount, unit) = _amountOf(l10n, row.schedule);
-              return l10n.timetableRow(_vm.productOf(row.schedule.productId)?.name ?? '', amount, unit);
-            }()),
-            subtitle: _notes(l10n, row, muted).isEmpty
-                ? null
-                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: _notes(l10n, row, muted)),
-            trailing: canEditSchedule(row, _vm.today) ? const Icon(Symbols.chevron_right) : null,
-            onTap: canEditSchedule(row, _vm.today) ? () => _editSchedule(row.schedule) : null,
-          ),
-      ],
+  /// Dòng một lịch không giờ cố định: sản phẩm, các thứ, ghi chú; chạm mở Sửa lịch của lịch đó, vì màn Sửa giờ chỉ dành
+  /// cho lịch có giờ.
+  Widget _anytimeRow(AppLocalizations l10n, int weekdays, TimetableRow row) {
+    final editable = canEditSchedule(row, _vm.today);
+    return ListRow(
+      title: _productText(l10n, row.schedule),
+      subtitleWidget: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [Text(l10n.timetableAnytimeDays(weekdaysSummary(l10n, weekdays))), ..._notes(l10n, row)],
+      ),
+      trailing: editable ? const Icon(Symbols.chevron_right) : null,
+      onTap: editable ? () => _editSchedule(row.schedule) : null,
     );
   }
 
-  /// Dòng một giờ, phẳng, không viền: giờ (các thứ nối thêm bằng chữ nhạt nếu không phải mỗi ngày) và các dòng sản phẩm
-  /// bên dưới; chạm cả dòng mở Sửa giờ của đúng giờ và thứ đó. Mỗi ngày và Theo thứ dùng chung bố cục (chủ dự án
-  /// 07/12/2026).
-  Widget _slotRow(BuildContext context, AppLocalizations l10n, TimeSlot slot, int setId, {int weekdays = allWeekdays}) {
-    final theme = Theme.of(context);
+  /// Dòng một giờ: giờ (kèm các thứ nếu không phải mỗi ngày), bên dưới là các sản phẩm của giờ đó; chạm cả dòng mở Sửa
+  /// giờ của đúng giờ và thứ đó. Mỗi ngày và Theo thứ dùng chung bố cục (chủ dự án 07/12/2026).
+  Widget _slotRow(AppLocalizations l10n, TimeSlot slot, int setId, {int weekdays = allWeekdays}) {
     final time = formatMinutesHhMm(slot.timeOfDay);
-    final title = weekdays == allWeekdays ? time : l10n.timetableWeeklyCard(time, weekdaysSummary(l10n, weekdays));
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     // Giờ chỉ còn lịch đến hết hôm nay thì không sửa được nữa.
     final editable = slot.rows.any(isEditableRow);
-    return ListTile(
-      visualDensity: VisualDensity.compact,
-      minVerticalPadding: AppSpacing.sm,
-      title: Text.rich(
-        TextSpan(
-          text: time,
-          children: [
-            if (title.length > time.length)
-              TextSpan(
-                text: title.substring(time.length),
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-          ],
-        ),
-        style: tabularNumberStyle(theme.textTheme.titleMedium),
-      ),
-      subtitle: Column(
+    return ListRow(
+      title: weekdays == allWeekdays ? time : l10n.timetableWeeklyCard(time, weekdaysSummary(l10n, weekdays)),
+      subtitleWidget: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final (:schedule, :state) in slot.rows) ...[
-            Text(() {
-              final (amount, unit) = _amountOf(l10n, schedule);
-              return l10n.timetableRow(_vm.productOf(schedule.productId)?.name ?? '', amount, unit);
-            }()),
-            ..._notes(l10n, (schedule: schedule, state: state), muted, remind: false),
-          ],
+          for (final row in slot.rows) ...[Text(_productText(l10n, row.schedule)), ..._notes(l10n, row, remind: false)],
         ],
       ),
       trailing: editable ? const Icon(Symbols.chevron_right) : null,
@@ -465,10 +431,10 @@ class _TimetableScreenState extends State<TimetableScreen> {
     );
   }
 
-  Widget _pausedTile(AppLocalizations l10n, PausedGroup group) => ListTile(
-    leading: const Icon(Symbols.pause_circle),
-    title: Text(_vm.productOf(group.productId)?.name ?? ''),
-    subtitle: Column(
+  Widget _pausedRow(AppLocalizations l10n, PausedGroup group) => ListRow(
+    leading: const IconBadge(Icon(Symbols.pause_circle)),
+    title: _vm.productOf(group.productId)?.name ?? '',
+    subtitleWidget: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final s in group.schedules)
@@ -483,6 +449,3 @@ class _TimetableScreenState extends State<TimetableScreen> {
     onTap: () => _openPause(group),
   );
 }
-
-/// Việc trong menu của một thời gian biểu.
-enum _SetAction { rename, copy, delete }

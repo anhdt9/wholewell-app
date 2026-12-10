@@ -22,25 +22,23 @@ class ScheduleUlCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final fg = context.wwColors.onWarningContainer;
     final units = NutrientUnits.of(context);
     return NoticeCard(
-      tone: NoticeTone.warning,
-      accentColor: cs.error,
+      tone: NoticeTone.error,
       icon: Symbols.warning,
       title: l10n.scheduleUlTodayTitle,
+      trailing: const Icon(Symbols.chevron_right),
       onTap: () => showUlWarningSheet(context, flags: flags, pack: pack, caution: caution),
       children: [
-        for (final f in flags) ...[
-          const SizedBox(height: AppSpacing.sm),
+        for (final (i, f) in flags.indexed) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.sm),
           Text(
             l10n.scheduleUlAmount(
               pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
               units.text(f.nutrientId, f.amount),
               units.unitOf(pack, f.nutrientId),
             ),
-            style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg, fontWeight: FontWeight.w500)),
+            style: tabularNumberStyle(t.labelMedium),
           ),
           Text(
             // Có đơn vị ở giới hạn và mức vượt: "35 mg NE/ngày · Vượt: 21 mg NE", không để số trần.
@@ -49,7 +47,7 @@ class ScheduleUlCard extends StatelessWidget {
               units.withUnit(pack, f.nutrientId, f.excess),
               f.percentOver.round(),
             ),
-            style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
+            style: tabularNumberStyle(t.bodyMedium),
           ),
         ],
       ],

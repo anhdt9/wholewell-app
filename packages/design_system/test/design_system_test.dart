@@ -4,6 +4,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Bảng màu thử, không phải màu của app nào (package phải đứng độc lập).
@@ -825,6 +826,281 @@ void main() {
       await expectLater(tester, meetsGuideline(_tapTarget));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       handle.dispose();
+    });
+
+    testWidgets('dòng con có dòng phụ và giá trị; chữ lớn thì giá trị xuống dưới tên; chạm được khi có onTap', (
+      tester,
+    ) async {
+      var tapped = 0;
+      Widget card() => GroupCard(
+        children: [ListSubRow(title: 'Magie', subtitle: 'nhãn 250 mg', value: '250 mg', onTap: () => tapped++)],
+      );
+      _phone(tester);
+      await tester.pumpWidget(app(card()));
+      Rect r(String text) => tester.getRect(find.text(text));
+      expect(r('250 mg').right, 360 - AppSpacing.md);
+      expect(r('250 mg').center.dy, moreOrLessEquals(r('Magie').center.dy, epsilon: 0.5));
+      expect(r('nhãn 250 mg').left, r('Magie').left);
+      await tester.tap(find.text('nhãn 250 mg'));
+      expect(tapped, 1);
+      await tester.pumpWidget(app(card(), scale: 2));
+      expect(r('250 mg').left, r('Magie').left);
+      expect(r('250 mg').top, greaterThanOrEqualTo(r('nhãn 250 mg').bottom));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('dòng gập mở: mũi tên thẳng cột mũi tên của dòng khác, chạm mở và gập, báo trạng thái', (tester) async {
+      _phone(tester);
+      final changes = <bool>[];
+      await tester.pumpWidget(
+        app(
+          GroupCard(
+            children: [
+              ListRow(
+                leading: const IconBadge(Icon(Icons.edit)),
+                title: 'Sửa',
+                trailing: const Icon(Symbols.chevron_right),
+                onTap: () {},
+              ),
+              ExpandRow(
+                leading: const IconBadge(Icon(Icons.list)),
+                title: 'Thành phần',
+                onExpansionChanged: changes.add,
+                children: const [ListSubRow(title: 'Kẽm')],
+              ),
+            ],
+          ),
+        ),
+      );
+      final chevron = tester.getRect(find.byIcon(Symbols.chevron_right));
+      expect(tester.getRect(find.byIcon(Symbols.expand_more)).center.dx, chevron.center.dx);
+      expect(tester.getRect(find.text('Thành phần')).left, tester.getRect(find.text('Sửa')).left);
+      expect(find.text('Kẽm'), findsNothing);
+      await tester.tap(find.text('Thành phần'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Symbols.expand_less), findsOneWidget);
+      expect(tester.getRect(find.text('Kẽm')).left, tester.getRect(find.text('Sửa')).left);
+      await tester.tap(find.text('Thành phần'));
+      await tester.pumpAndSettle();
+      expect(changes, [true, false]);
+      expect(find.text('Kẽm'), findsNothing);
+    });
+
+    testWidgets('đuôi dòng thẳng cột: mũi tên, nút ba chấm, công tắc, ô chọn ở đuôi, tiêu đề nhóm gập mở', (
+      tester,
+    ) async {
+      _phone(tester);
+      final handle = tester.ensureSemantics();
+      final picked = <String>[];
+      var folded = false;
+      await tester.pumpWidget(
+        app(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionHeader.aboveCard('Mỗi ngày', expanded: true, onTap: () => folded = true),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: GroupCard(
+                  children: [
+                    ListRow(title: 'Mở', trailing: const Icon(Symbols.chevron_right), onTap: () {}),
+                    ListRow(
+                      title: 'Menu',
+                      trailingOverhang: AppSize.iconButtonInset,
+                      trailing: RowMenuButton(
+                        tooltip: 'Tùy chọn',
+                        items: [
+                          RowMenuItem(label: 'Đổi tên', onPressed: () => picked.add('rename')),
+                          RowMenuItem(label: 'Xóa', destructive: true, onPressed: () => picked.add('delete')),
+                        ],
+                      ),
+                    ),
+                    SwitchRow(title: 'Công tắc', value: true, onChanged: (_) {}),
+                    CheckboxRow(atEnd: true, title: 'Chưa biết', value: false, onChanged: (_) {}),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      final arrow = tester.getRect(find.byIcon(Symbols.chevron_right));
+      expect(tester.getRect(find.byIcon(Symbols.expand_less)).center.dx, arrow.center.dx);
+      expect(tester.getRect(find.byIcon(Symbols.more_vert)).center.dx, arrow.center.dx);
+      // Công tắc 52 và hình vuông 18 của ô chọn sát đúng đệm cuối, như mép biểu tượng.
+      expect(tester.getSize(find.byType(DsSwitch)).width, 52);
+      expect(tester.getRect(find.byType(DsSwitch)).right, arrow.right);
+      expect(tester.getRect(find.byType(Checkbox)).center.dx + 9, arrow.right);
+
+      await tester.tap(find.byTooltip('Tùy chọn'));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(MenuItemButton).first).height, AppSize.row);
+      final delete = tester.renderObject<RenderParagraph>(find.text('Xóa')).text.style!;
+      expect(delete.color, testPalette.light.danger.text);
+      await tester.tap(find.text('Đổi tên'));
+      await tester.pumpAndSettle();
+      expect(picked, ['rename']);
+
+      expect(tester.getSemantics(find.text('Mỗi ngày')), isSemantics(isExpanded: true));
+      await tester.tap(find.text('Mỗi ngày'));
+      expect(folded, isTrue);
+      await expectLater(tester, meetsGuideline(_tapTarget));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
+
+    testWidgets('hàng nút nhỏ dưới tên dòng: cao 32, cách tên 4; chữ 200% đệm nút thu lại', (tester) async {
+      Widget row(double scale) => app(
+        GroupCard(
+          children: [
+            ListRow(
+              title: 'Magie',
+              subtitleWidget: RowActions(
+                children: [
+                  FilledButton.tonal(onPressed: () {}, child: const Text('Đã uống')),
+                  OutlinedButton(onPressed: () {}, child: const Text('Bỏ qua')),
+                ],
+              ),
+            ),
+          ],
+        ),
+        scale: scale,
+      );
+      _phone(tester);
+      await tester.pumpWidget(row(1));
+      final filled = tester.getRect(find.byType(FilledButton));
+      final outlined = tester.getRect(find.byType(OutlinedButton));
+      expect((filled.height, outlined.height), (AppSize.smallButton, AppSize.smallButton));
+      expect(filled.top - tester.getRect(find.text('Magie')).bottom, AppSpacing.xs);
+      expect(outlined.left - filled.right, AppSpacing.sm);
+      expect(tester.getRect(find.text('Đã uống')).left - filled.left, AppSpacing.md);
+      await tester.pumpWidget(row(2));
+      expect(tester.getRect(find.text('Đã uống')).left - tester.getRect(find.byType(FilledButton)).left, AppSpacing.sm);
+    });
+
+    testWidgets('hộp thoại: tiêu đề, thân, nút chữ; việc phá hủy đỏ; nút xuống hàng cách nhau 8', (tester) async {
+      _phone(tester);
+      bool? answer;
+      await _pumpHome(
+        tester,
+        (context) => TextButton(
+          onPressed: () async => answer = await showDsDialog<bool>(
+            context: context,
+            builder: (ctx) => DsDialog(
+              title: 'Xóa sản phẩm?',
+              message: 'Lần uống đã ghi vẫn giữ.',
+              actions: [
+                DsDialogAction('Giữ lại sản phẩm này', onPressed: () => Navigator.pop(ctx, false)),
+                DsDialogAction('Xóa khỏi Kho', destructive: true, onPressed: () => Navigator.pop(ctx, true)),
+              ],
+            ),
+          ),
+          child: const Text('Mở'),
+        ),
+      );
+      await tester.tap(find.text('Mở'));
+      await tester.pumpAndSettle();
+      final keep = tester.getRect(find.widgetWithText(TextButton, 'Giữ lại sản phẩm này'));
+      final delete = tester.getRect(find.widgetWithText(TextButton, 'Xóa khỏi Kho'));
+      expect(delete.top - keep.bottom, AppSpacing.sm);
+      expect(
+        tester.renderObject<RenderParagraph>(find.text('Xóa khỏi Kho')).text.style!.color,
+        testPalette.light.danger.text,
+      );
+      await tester.tap(find.text('Xóa khỏi Kho'));
+      await tester.pumpAndSettle();
+      expect(answer, isTrue);
+    });
+
+    testWidgets('bảng đáy: tiêu đề, câu dẫn lề 16; mở hết màn thì ✕ cùng hàng tiêu đề, thẳng lề 16', (tester) async {
+      _phone(tester);
+      await _pumpHome(
+        tester,
+        (context) => TextButton(
+          onPressed: () => showDsBottomSheet<void>(
+            context: context,
+            initiallyExpanded: true,
+            padding: EdgeInsets.zero,
+            header: (_) => const SheetTitle('Tạm dừng'),
+            builder: (_) => const Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [SheetMessage('Trong thời gian này không có lần uống.')],
+            ),
+            actions: (_) => SheetActions(
+              primary: FilledButton(onPressed: () {}, child: const Text('Đồng ý')),
+              secondary: TextButton(onPressed: () {}, child: const Text('Để sau')),
+            ),
+          ),
+          child: const Text('Mở'),
+        ),
+      );
+      await tester.tap(find.text('Mở'));
+      await tester.pumpAndSettle();
+      final title = tester.getRect(find.text('Tạm dừng'));
+      final close = tester.getRect(find.byIcon(Symbols.close));
+      expect(title.left, AppSpacing.lg);
+      expect(tester.getRect(find.text('Trong thời gian này không có lần uống.')).left, AppSpacing.lg);
+      expect(close.right, 360 - AppSpacing.lg);
+      expect(close.center.dy, moreOrLessEquals(title.center.dy, epsilon: 0.5));
+      final primary = tester.getRect(find.byType(FilledButton));
+      expect(primary.width, 360 - 2 * AppSpacing.lg);
+      expect(tester.getRect(find.widgetWithText(TextButton, 'Để sau')).top - primary.bottom, AppSpacing.sm);
+    });
+
+    testWidgets('thẻ lưu ý chạm được: mũi tên cùng hàng tiêu đề, thân rộng hết thẻ, đọc là một nút', (tester) async {
+      _phone(tester);
+      final handle = tester.ensureSemantics();
+      var opened = 0;
+      await tester.pumpWidget(
+        app(
+          Align(
+            alignment: Alignment.topCenter,
+            child: NoticeCard(
+              tone: NoticeTone.error,
+              title: 'Vượt giới hạn',
+              trailing: const Icon(Symbols.chevron_right),
+              onTap: () => opened++,
+              children: const [SizedBox(key: ValueKey('body'), width: double.infinity, height: 10)],
+            ),
+          ),
+        ),
+      );
+      final arrow = tester.getRect(find.byIcon(Symbols.chevron_right));
+      expect(arrow.center.dy, moreOrLessEquals(tester.getRect(find.text('Vượt giới hạn')).center.dy, epsilon: 1));
+      expect(tester.getRect(find.byKey(const ValueKey('body'))).right, arrow.right);
+      expect(tester.getSemantics(find.text('Vượt giới hạn')), isSemantics(isButton: true));
+      await tester.tap(find.text('Vượt giới hạn'));
+      expect(opened, 1);
+      handle.dispose();
+    });
+
+    testWidgets('danh sách thả cao bằng ô nhập (44); nhận mục null khi T cho phép', (tester) async {
+      _phone(tester);
+      int? value = 3;
+      await _pumpHome(
+        tester,
+        (context) => StatefulBuilder(
+          builder: (context, setState) => Column(
+            children: [
+              const TextField(decoration: InputDecoration(labelText: 'Tên')),
+              DsDropdown<int?>(
+                label: 'Sao chép từ',
+                value: value,
+                entries: const [(value: null, label: 'Không sao chép'), (value: 3, label: 'Bộ cũ')],
+                onSelected: (v) => setState(() => value = v),
+              ),
+            ],
+          ),
+        ),
+      );
+      final fields = find.byType(InputDecorator);
+      expect(tester.getSize(fields.first).height, AppSize.field);
+      expect(tester.getSize(fields.last).height, AppSize.field);
+      await tester.tap(find.byType(TextField).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Không sao chép').last);
+      await tester.pumpAndSettle();
+      expect(value, isNull);
     });
 
     testWidgets('dòng nút chọn: đủ chỗ thì cạnh tên, cao 52; chật thì xuống dưới hết bề ngang, dòng phụ ghi giá trị', (

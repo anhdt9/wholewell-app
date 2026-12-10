@@ -69,7 +69,7 @@ Nguồn ý tưởng: tài liệu đại tu giao diện chủ dự án đưa ngà
 | Viền mờ | trắng 7% | đen 6% | viền thẻ, vạch chia |
 | Viền ô nhập | #8E9B95 | #5E6B66 | viền ô nhập, nút viền, công tắc tắt (đạt 3:1) |
 | Chữ chính | #F2F5F3 | #111815 | tên, tiêu đề, số |
-| Chữ phụ | #8E9B95 | #5E6B66 | dòng phụ, mức ("/420 mg"), mô tả, chú thích; cả chất dưới mức khuyến nghị |
+| Chữ phụ | #96A39D | #52605B | dòng phụ, mức ("/420 mg"), mô tả, chú thích; cả chất dưới mức khuyến nghị |
 | Tiêu đề nhóm | #8FA89E | #52665E | Lịch, Kho, Quản lý, Sao lưu… |
 | Nền thông báo nhỏ | #F2F5F3 | #1E2623 | thông báo nhỏ (chữ ngược màu nền) |
 
@@ -299,6 +299,7 @@ Màn trong `app/lib/ui/<tính năng>/` chỉ ghép các widget này. Cột "Thay
     - `ListTile`, `SwitchListTile`, `CheckboxListTile`, `RadioListTile`;
     - `Card`, `Divider`;
     - `SegmentedButton`, `FilterChip`, `ChoiceChip`;
+    - `DropdownMenu`, `PopupMenuButton`, `MenuAnchor`, `ExpansionTile`, `Switch` (thêm ở PR 4b);
     - `AlertDialog`, `showDialog`, `showModalBottomSheet`;
   - không `fontWeight:`, `Color(0x…)`, `Colors.`, `BorderRadius.circular(`.
   - Đã có sẵn: cấm `fontSize:`, cấm số viết tay trong `EdgeInsets`, `SizedBox`.
@@ -659,7 +660,7 @@ Làm sau khi PR #205, #206 gộp. Mỗi PR có test đi kèm và cài bản dev 
 ## Điều chỉnh khi làm
 
 PR 1 (nền móng, 10/12/2026):
-- **Chữ phụ và viền ô nhập ở chế độ sáng: #5E6B66** (thay #64726C). #64726C chỉ đạt 4,4:1 trên rãnh (nhãn "ước tính", thẻ lưu ý thông tin).
+- **Chữ phụ và viền ô nhập ở chế độ sáng: #5E6B66** (thay #64726C). #64726C chỉ đạt 4,4:1 trên rãnh (nhãn "ước tính", thẻ lưu ý thông tin). Chữ phụ đổi tiếp ở PR 4b, xem bên dưới.
 - **Nền nhạt ở chế độ tối: 14%** (thay 16%). Số đỏ trên nền hổ phách 16% chỉ đạt 4,45:1.
 - **Nút không đặt đệm ngang cố định:** giữ đệm tự thu của Flutter, vì đệm cố định làm "Thêm dòng thành phần", "Đánh dấu cả 2" xuống dòng ở chữ 200%.
 - **Đuôi dòng mặc định là giá trị phụ 13/18 chữ phụ:** hai dòng giờ và kcal ở Nhật ký vừa dòng hai hàng cao 56.
@@ -713,6 +714,31 @@ PR 4a (Tôi, cài đặt, sao lưu, thiết lập ban đầu, trạng thái dữ
 - **Dòng phá hủy** (xóa toàn bộ, rút đồng ý, xóa khỏi nhật ký…) đổi ở mọi màn, vì là widget dùng chung.
 - **Quyền riêng tư:** dòng "Google Drive: chưa bật" thành một dòng có ô biểu tượng trong thẻ riêng.
 - Các màn của PR này không còn chỗ tự dựng thành phần; cả app còn 118 chỗ trong 33 tệp.
+
+PR 4b (Bổ sung và lịch uống, 10/12/2026):
+- **Khuôn dùng chung thêm vào `design_system`:**
+  - dòng: `ExpandRow` (gập mở), `RowActions` (hàng nút nhỏ dưới tên), `RowMenuButton` (nút ba chấm), `DsSwitch`; `ListSubRow` có thêm dòng phụ;
+  - tiêu đề nhóm gập mở được (`SectionHeader.aboveCard`);
+  - bảng đáy: `SheetTitle`, `SheetMessage`, `SheetActions`;
+  - hộp thoại: `DsDialog`, `DsDialogAction`, `showDsDialog`. Mọi hộp thoại của app đã đổi sang khuôn này.
+- **Đuôi dòng thẳng một cột.** Mũi tên, bút chì, công tắc, ô chọn ở đuôi và nút ba chấm cùng sát đệm 12, dù ô chạm của chúng to nhỏ khác nhau.
+- **Việc phụ dùng nút viền nhỏ**, thay nút chữ có biểu tượng: "Bỏ qua", "Uống sớm?", "Hủy bỏ qua", "Sửa". "Đã uống", "Đánh dấu" là nút phụ.
+- **Chưa đánh dấu dùng cùng kiểu dòng với Lần uống hôm nay:** giờ ở cột trái, nút dưới tên, thứ tự "Đã uống", "Bỏ qua", "Sửa".
+- **Thời gian biểu uống:**
+  - "Thêm giờ", "Tạm dừng…" là hai dòng trong một thẻ, như ở Chi tiết sản phẩm;
+  - lịch không giờ cố định: mỗi sản phẩm một dòng, các thứ ở dòng phụ (trước là khối có tiêu đề riêng);
+  - các thời gian biểu đang tắt gom vào một thẻ dưới cùng, ô biểu tượng trung tính.
+- **Bảng Tạm dừng:** chữ "Chưa biết ngày uống lại" về thẳng cột chữ; ô chọn vẫn thẳng cột bút chì.
+- **"Thêm dòng thành phần"** là dòng cuối của thẻ, thay nút chữ (nút xuống dòng ở chữ 200%).
+- **Lịch vượt giới hạn chuyển sang mức nguy hiểm (đỏ):** thẻ ở Lần uống hôm nay, dòng ở tab Bổ sung, bảng cảnh báo trước khi lưu lịch. Thẻ có mũi tên vì chạm được.
+- **Màu kho:** thanh kho xanh dương của bổ sung; sắp hết và đã hết màu hổ phách; hết hạn màu đỏ.
+- **Áp cho mọi màn:**
+  - tay kéo bảng đáy cách đỉnh 8; ✕ nằm cùng hàng tiêu đề khi bảng mở hết màn;
+  - nút cuối thanh trên thẳng lề 16;
+  - danh sách thả cao 44 như ô nhập (trước 48).
+- **Chữ phụ đậm hơn một chút: #52605B ở chế độ sáng, #96A39D ở chế độ tối** (trước là #5E6B66, #8E9B95; viền ô nhập giữ nguyên). Nhãn ngắn, mảnh như "µg" trên rãnh của nút chọn bị khử răng cưa làm nhạt đi, chỉ còn 4,0:1. Màu mới đạt 5,4:1 trở lên trên mọi nền, nên phần bị nhạt vẫn trên 4,5:1.
+- **Nút nhỏ ở chữ 200% đệm ngang 8** (chữ 100% vẫn 12), để "Đánh dấu cả N" một dòng ở 360 dp.
+- **Luật kiểm tính thêm** danh sách thả, menu, dòng gập mở và công tắc của Flutter. Cả app còn 63 chỗ trong 20 tệp.
 
 ## Rủi ro
 

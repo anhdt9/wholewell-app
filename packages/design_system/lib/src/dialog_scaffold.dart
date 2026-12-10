@@ -32,6 +32,9 @@ class FullScreenDialogScaffold extends StatelessWidget {
   /// Nhãn trợ năng của vòng quay khi [busy].
   final String? busyLabel;
 
+  /// Đệm cuối thanh khi nút cuối là nút chữ: chữ (nút tự đệm 12) thẳng lề 16.
+  static const textActionPadding = EdgeInsetsDirectional.only(end: AppSpacing.xs);
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
@@ -42,17 +45,15 @@ class FullScreenDialogScaffold extends StatelessWidget {
         onPressed: busy ? null : () => Navigator.maybePop(context),
       ),
       title: Text(title),
+      actionsPadding: textActionPadding,
       actions: [
-        if (busy || showConfirm)
+        if (busy)
           Padding(
-            padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-            child: busy
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                    child: Center(child: ButtonSpinner(semanticsLabel: busyLabel)),
-                  )
-                : TextButton(onPressed: confirmEnabled ? onConfirm : null, child: Text(confirmLabel)),
-          ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Center(child: ButtonSpinner(semanticsLabel: busyLabel)),
+          )
+        else if (showConfirm)
+          TextButton(onPressed: confirmEnabled ? onConfirm : null, child: Text(confirmLabel)),
       ],
     ),
     body: SafeArea(top: false, child: body),

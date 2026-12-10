@@ -130,25 +130,35 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
                 style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
             ),
-          for (var i = 0; i < lines.length; i++) _buildLine(l10n, i, lines[i]),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: _saving ? null : _editOrAddLine,
-                icon: const Icon(Symbols.add),
-                label: Text(l10n.confirmAddLine),
-              ),
+          Gutter(
+            child: GroupCard(
+              children: [
+                for (final (i, l) in lines.indexed) _buildLine(l10n, i, l),
+                ListRow(
+                  leading: IconBadge(const Icon(Symbols.add), tone: context.dsColors.series2),
+                  title: l10n.confirmAddLine,
+                  enabled: !_saving,
+                  onTap: _saving ? null : _editOrAddLine,
+                ),
+              ],
             ),
           ),
           if (vm.rawOcrLines.isNotEmpty)
-            ExpansionTile(
-              title: Text(l10n.confirmOcrText(vm.rawOcrLines.length)),
-              childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
-              expandedAlignment: Alignment.centerLeft,
-              children: [SelectableText(vm.rawOcrLines.join('\n'))],
+            Gutter(
+              top: AppSpacing.md,
+              child: GroupCard(
+                children: [
+                  ExpandRow(
+                    title: l10n.confirmOcrText(vm.rawOcrLines.length),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+                        child: SelectableText(vm.rawOcrLines.join('\n')),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
         ],
       ),
@@ -223,11 +233,11 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       onChanged: reason == null ? (v) => _vm.setConfirmed(index, v ?? false) : null,
     );
     final heading = Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: t.bodyLarge),
+          Text(title, style: Theme.of(context).listTileTheme.titleTextStyle),
           if (subtitle.isNotEmpty)
             Text(subtitle, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))),
         ],
@@ -243,23 +253,40 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
     ];
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
 
-    // Câu cần kiểm trải hết bề ngang dưới dòng, thụt bằng ô chọn.
+    // Cùng số đo với dòng danh sách trong thẻ: ô chọn trong cột 32, chữ cách 12; nút biểu tượng tự có đệm nên lề phải 4.
+    // Câu cần kiểm trải hết bề ngang dưới dòng, thẳng đầu chữ.
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, AppSpacing.xs, AppSpacing.xs, AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (reason == null) checkbox else Semantics(label: l10n.reviewSemantics, child: checkbox),
-              Expanded(child: heading),
+              Expanded(
+                // Trình đọc màn hình đọc ô chọn kèm tên chất và lượng.
+                child: MergeSemantics(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: AppSize.iconBadge,
+                        child: Center(
+                          child: reason == null ? checkbox : Semantics(label: l10n.reviewSemantics, child: checkbox),
+                        ),
+                      ),
+                      const SizedBox(width: AppSize.rowGap),
+                      Expanded(child: heading),
+                    ],
+                  ),
+                ),
+              ),
               if (!large) ...actions,
             ],
           ),
           if (note != null)
             Padding(
-              padding: const EdgeInsetsDirectional.only(start: kMinInteractiveDimension, end: AppSpacing.md),
+              padding: const EdgeInsetsDirectional.only(start: AppSize.iconBadge + AppSize.rowGap, end: AppSpacing.sm),
               child: note,
             ),
           if (large) Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),

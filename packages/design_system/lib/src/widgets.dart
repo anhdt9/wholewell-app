@@ -53,7 +53,8 @@ class NoticeCard extends StatelessWidget {
     this.margin = EdgeInsets.zero,
     this.accentColor,
     this.firstLineStyle,
-  });
+    this.trailing,
+  }) : assert(trailing == null || title != null, 'trailing sits on the title line');
 
   final NoticeTone tone;
 
@@ -72,6 +73,9 @@ class NoticeCard extends StatelessWidget {
   /// thẻ cảnh báo, lỗi.
   final List<Widget> actions;
   final VoidCallback? onTap;
+
+  /// Đuôi ở hàng tiêu đề: mũi tên khi chạm cả thẻ ([onTap]) mở màn hay bảng khác. Thân thẻ vẫn rộng hết thẻ.
+  final Widget? trailing;
   final EdgeInsetsGeometry margin;
 
   /// Kiểu chữ của dòng đầu khi không có [title] mà dòng đầu nằm trong [children] với cỡ khác `bodyMedium` (vd. tên chất
@@ -123,7 +127,22 @@ class NoticeCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (title != null) Text(title!, style: t.titleSmall?.copyWith(color: accent)),
+                      if (title != null)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(title!, style: t.titleSmall?.copyWith(color: accent)),
+                            ),
+                            if (trailing != null) ...[
+                              const SizedBox(width: AppSpacing.sm),
+                              IconTheme.merge(
+                                data: IconThemeData(color: accent),
+                                child: trailing!,
+                              ),
+                            ],
+                          ],
+                        ),
                       if (title != null && (message != null || children.isNotEmpty))
                         const SizedBox(height: AppSpacing.xs),
                       if (message != null) Text(message!),
@@ -149,7 +168,14 @@ class NoticeCard extends StatelessWidget {
           color: tone == NoticeTone.error ? cs.error.withValues(alpha: 0.3) : context.dsColors.borderSubtle,
         ),
       ),
-      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
+      // Cả thẻ là một nút cho trình đọc màn hình, nhãn gồm chữ trong thẻ.
+      child: onTap == null
+          ? content
+          : Semantics(
+              container: true,
+              button: true,
+              child: InkWell(onTap: onTap, child: content),
+            ),
     );
   }
 
@@ -205,21 +231,43 @@ class SectionHeader extends StatelessWidget {
     this.title, {
     super.key,
     this.trailing,
+    this.expanded,
+    this.onTap,
     this.padding = const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
   });
 
   /// Tiêu đề nằm trên thẻ nhóm, thẻ nội dung: lùi 12 vào trong (thẳng ô biểu tượng, chữ trong thẻ). [top]: 16 giữa hai
   /// nhóm; tiêu đề đầu trang cách thanh trên 8.
-  factory SectionHeader.aboveCard(String title, {Key? key, Widget? trailing, double top = AppSpacing.lg}) =>
-      SectionHeader(
-        title,
-        key: key,
-        trailing: trailing,
-        padding: EdgeInsetsDirectional.fromSTEB(AppSpacing.lg + AppSpacing.md, top, AppSpacing.lg, AppSpacing.sm),
-      );
+  ///
+  /// [expanded] khác null: tiêu đề gập mở được nhóm bên dưới ([onTap]), đuôi là mũi tên lên xuống thẳng cột mũi tên của
+  /// các dòng trong thẻ.
+  factory SectionHeader.aboveCard(
+    String title, {
+    Key? key,
+    Widget? trailing,
+    bool? expanded,
+    VoidCallback? onTap,
+    double top = AppSpacing.lg,
+  }) => SectionHeader(
+    title,
+    key: key,
+    trailing: trailing,
+    expanded: expanded,
+    onTap: onTap,
+    padding: EdgeInsetsDirectional.fromSTEB(
+      AppSpacing.lg + AppSpacing.md,
+      top,
+      expanded == null ? AppSpacing.lg : AppSpacing.lg + AppSpacing.md,
+      AppSpacing.sm,
+    ),
+  );
 
   final String title;
   final Widget? trailing;
+
+  /// Nhóm bên dưới đang mở hay gập; null: không gập được.
+  final bool? expanded;
+  final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -231,16 +279,25 @@ class SectionHeader extends StatelessWidget {
         style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.dsColors.sectionTitle),
       ),
     );
-    return Padding(
+    final expanded = this.expanded;
+    final tail = expanded == null
+        ? trailing
+        : Icon(expanded ? Symbols.expand_less : Symbols.expand_more, color: context.dsColors.textSecondary);
+    final row = Padding(
       padding: padding,
-      child: trailing == null
+      child: tail == null
           ? Align(alignment: AlignmentDirectional.centerStart, child: text)
           : Row(
               children: [
                 Expanded(child: text),
-                trailing!,
+                tail,
               ],
             ),
+    );
+    if (expanded == null) return row;
+    return Semantics(
+      expanded: expanded,
+      child: InkWell(onTap: onTap, child: row),
     );
   }
 }

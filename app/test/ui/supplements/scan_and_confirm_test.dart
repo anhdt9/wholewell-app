@@ -15,7 +15,7 @@ import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_mo
 import 'package:wholewell/ui/supplements/view_models/scan_product_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
 import 'package:wholewell/config/app_locale.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show Symbols, buildWholeWellTheme;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, Symbols, buildWholeWellTheme;
 import 'package:wholewell/ui/supplements/widgets/scan_product_screen.dart';
 
 import '../../../testing/fakes/fake_dsld_repository.dart';
@@ -275,7 +275,7 @@ void main() {
       ),
     );
     final hint = find.text('Đưa mã vạch vào khung để tìm sản phẩm đã lưu hoặc trong thư viện nhãn.');
-    final card = find.ancestor(of: hint, matching: find.byType(Card));
+    final card = find.ancestor(of: hint, matching: find.byType(AppCard));
     expect(card, findsOneWidget);
     // Camera giả: nền đen phủ cả khung camera.
     final camera = find.descendant(
@@ -433,7 +433,7 @@ void main() {
       expect(find.text('Cách khác'), findsOneWidget);
       for (final r in ['Chụp ảnh nhãn (tên, thành phần)', 'Chọn ảnh từ thư viện', 'Nhập tay từng dòng']) {
         expect(
-          find.ancestor(of: find.text(r), matching: find.byType(Card)),
+          find.ancestor(of: find.text(r), matching: find.byType(AppCard)),
           findsNothing,
           reason: r,
         );

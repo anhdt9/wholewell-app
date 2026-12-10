@@ -148,7 +148,7 @@ Future<void> _openTimetable(WidgetTester tester, _Fakes f) async {
   await pumpScreen(tester, TimetableScreen(viewModel: f.timetable()));
 }
 
-Finder _tile(String title) => find.widgetWithText(CheckboxListTile, title);
+Finder _tile(String title) => find.widgetWithText(CheckboxRow, title);
 
 bool _saveEnabled(WidgetTester tester) =>
     tester.widget<TextButton>(find.widgetWithText(TextButton, 'Lưu')).onPressed != null;
@@ -541,15 +541,15 @@ void main() {
       await _openTimetable(tester, f);
       await tester.tap(find.text('Tạm dừng…'));
       await tester.pumpAndSettle();
-      final unknown = find.widgetWithText(CheckboxListTile, 'Chưa biết ngày uống lại');
+      final unknown = find.widgetWithText(CheckboxRow, 'Chưa biết ngày uống lại');
       await tester.tap(unknown);
       await tester.pumpAndSettle();
-      expect(tester.widget<CheckboxListTile>(unknown).value, isTrue);
+      expect(tester.widget<CheckboxRow>(unknown).value, isTrue);
 
       await tester.tap(find.text('Uống lại từ'));
       await tester.pumpAndSettle();
       expect(find.text('Chọn ngày'), findsOneWidget);
-      expect(tester.widget<CheckboxListTile>(unknown).value, isFalse, reason: 'ngày thật thắng, bỏ tích');
+      expect(tester.widget<CheckboxRow>(unknown).value, isFalse, reason: 'ngày thật thắng, bỏ tích');
     });
 
     testWidgets('Tạm dừng…: bố cục căn lề: ô tích danh sách thẳng cột biểu tượng lịch, ô Chưa biết thẳng cột cây bút', (
@@ -563,7 +563,7 @@ void main() {
       final calendar = tester.getRect(find.byIcon(Symbols.event));
       final pencil = tester.getRect(find.byIcon(Symbols.edit));
       final label = tester.getRect(find.text('Uống lại từ'));
-      final unknownTile = find.widgetWithText(CheckboxListTile, 'Chưa biết ngày uống lại');
+      final unknownTile = find.widgetWithText(CheckboxRow, 'Chưa biết ngày uống lại');
       final unknownBox = tester.getRect(find.descendant(of: unknownTile, matching: find.byType(Checkbox)));
       final unknownText = tester.getRect(find.text('Chưa biết ngày uống lại'));
       Rect box(String name) => tester.getRect(find.descendant(of: _tile(name), matching: find.byType(Checkbox)));
@@ -734,8 +734,8 @@ void main() {
 
       await tester.tap(find.text('Tạm dừng sản phẩm này'));
       await tester.pumpAndSettle();
-      expect(tester.widget<CheckboxListTile>(_tile('Sản phẩm A')).value, isTrue);
-      expect(tester.widget<CheckboxListTile>(_tile('Sản phẩm B')).value, isFalse);
+      expect(tester.widget<CheckboxRow>(_tile('Sản phẩm A')).value, isTrue);
+      expect(tester.widget<CheckboxRow>(_tile('Sản phẩm B')).value, isFalse);
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
@@ -879,8 +879,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(EditScheduleScreen), findsOneWidget);
       expect(find.text('Sửa lịch'), findsWidgets);
-      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'T2')).selected, isTrue);
-      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'T3')).selected, isFalse);
+      expect(tester.widget<PillChip>(find.widgetWithText(PillChip, 'T2')).selected, isTrue);
+      expect(tester.widget<PillChip>(find.widgetWithText(PillChip, 'T3')).selected, isFalse);
     });
 
     testWidgets('Chi tiết sản phẩm: dòng lịch ghi kiểu lặp; Sửa thành phần nằm trong Quản lý (mục 118A)', (
@@ -958,12 +958,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sửa giờ 07:00 · Thứ 2, 4, 6'), findsOneWidget);
       expect(find.byType(EditScheduleScreen), findsNothing);
-      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'T2')).selected, isTrue);
-      expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'T3')).selected, isFalse);
+      expect(tester.widget<PillChip>(find.widgetWithText(PillChip, 'T2')).selected, isTrue);
+      expect(tester.widget<PillChip>(find.widgetWithText(PillChip, 'T3')).selected, isFalse);
       // Chỉ sản phẩm B của đúng giờ và thứ này đã tích; A (mỗi ngày) và C (thứ 3, 5) không.
-      expect(tester.widget<CheckboxListTile>(_tile('Sản phẩm B')).value, isTrue);
-      expect(tester.widget<CheckboxListTile>(_tile('Sản phẩm A')).value, isFalse);
-      expect(tester.widget<CheckboxListTile>(_tile('Sản phẩm C')).value, isFalse);
+      expect(tester.widget<CheckboxRow>(_tile('Sản phẩm B')).value, isTrue);
+      expect(tester.widget<CheckboxRow>(_tile('Sản phẩm A')).value, isFalse);
+      expect(tester.widget<CheckboxRow>(_tile('Sản phẩm C')).value, isFalse);
 
       await tester.tap(find.text('T3'));
       await tester.pumpAndSettle();
@@ -999,7 +999,7 @@ void main() {
       tester,
     ) async {
       await _openTimetable(tester, _Fakes(schedules: [_s(1, _a, 420)]));
-      final dots = tester.getRect(find.byIcon(Icons.more_vert).first);
+      final dots = tester.getRect(find.byIcon(Symbols.more_vert).first);
       final fold = tester.getRect(find.byIcon(Symbols.expand_less).first);
       final row = tester.getRect(find.byIcon(Symbols.chevron_right).first);
       expect(dots.center.dx, closeTo(fold.center.dx, 0.5), reason: 'ba chấm thẳng cột mũi tên gập nhóm');

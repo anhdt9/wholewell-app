@@ -101,20 +101,39 @@ class AppCard extends StatelessWidget {
         side: BorderSide(color: ds.borderSubtle),
       ),
       clipBehavior: Clip.antiAlias,
-      child: onTap == null ? body : InkWell(onTap: onTap, child: body),
+      // Cả thẻ là một nút cho trình đọc màn hình, nhãn gồm chữ trong thẻ.
+      child: onTap == null
+          ? body
+          : Semantics(
+              container: true,
+              button: true,
+              child: InkWell(onTap: onTap, child: body),
+            ),
     );
   }
 }
 
 /// Kiểu nút dùng chung ngoài theme (thiết kế dai-tu-giao-dien, mục Nút).
 abstract final class DsButtonStyles {
-  /// Nút nhỏ trong dòng, trong thẻ ("Đã uống", "Bỏ qua", "＋ Ghi"): cao 32, đệm ngang 12, chữ 13/18 đậm 600. Dùng với
-  /// nút phụ (`FilledButton.tonal`) hoặc nút viền, không dùng nút chính vì lặp trên nhiều dòng.
+  /// Nút nhỏ trong dòng, trong thẻ ("Đã uống", "Bỏ qua", "＋ Ghi"): cao 32, đệm ngang 12 (chữ 200% còn 8, như đệm tự thu
+  /// của các nút khác), chữ 13/18 đậm 600. Dùng với nút phụ (`FilledButton.tonal`) hoặc nút viền, không dùng nút chính
+  /// vì lặp trên nhiều dòng.
   static ButtonStyle small(BuildContext context) => ButtonStyle(
     minimumSize: const WidgetStatePropertyAll(Size(48, AppSize.smallButton)),
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: AppSpacing.md)),
+    padding: WidgetStatePropertyAll(
+      ButtonStyleButton.scaledPadding(
+        const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+        MediaQuery.textScalerOf(context).scale(1),
+      ),
+    ),
     textStyle: WidgetStatePropertyAll(Theme.of(context).textTheme.labelMedium),
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     visualDensity: VisualDensity.standard,
   );
+
+  /// Nút chữ của việc phá hủy (xóa, bỏ, ngắt): chữ màu nguy hiểm.
+  static ButtonStyle destructive(BuildContext context) =>
+      TextButton.styleFrom(foregroundColor: context.dsColors.danger.text);
 }

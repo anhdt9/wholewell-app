@@ -152,7 +152,7 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
       onConfirm: _submit,
       hasChanges: _changed,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -198,7 +198,7 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(flex: 3, child: amount),
-                        const SizedBox(width: AppSpacing.md),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(flex: 2, child: unit),
                       ],
                     ),

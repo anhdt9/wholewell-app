@@ -171,7 +171,7 @@ void main() {
       final list = tester.getRect(find.ancestor(of: sourceLine(), matching: find.byType(Material)).first);
       expect(list.top, greaterThanOrEqualTo(field.bottom));
       expect(list.width, field.width);
-      // "Sports" (phần khớp) đậm 500, phần còn lại 400.
+      // "Sports" (phần khớp) đậm 600, phần còn lại 400.
       final paragraph = tester.renderObject<RenderParagraph>(
         find.byWidgetPredicate((w) => w is RichText && w.text.toPlainText() == 'Sports Research'),
       );
@@ -180,7 +180,7 @@ void main() {
         if (span is TextSpan && (span.text ?? '').isNotEmpty) spans[span.text!] = span.style?.fontWeight;
         return true;
       });
-      expect(spans['Sports'], FontWeight.w500);
+      expect(spans['Sports'], FontWeight.w600);
       expect(spans[' Research'], isNull, reason: 'theo kiểu chung 400');
       expect(tester.takeException(), isNull);
     });

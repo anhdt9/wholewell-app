@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
-/// Mở bảng đáy modal theo Material 3: cao theo nội dung, lúc mở tối đa nửa màn; cuộn nội dung dài, kéo hay chạm tay kéo
-/// thì mở hết màn (khi đó có ✕). Nội dung cuộn trong bảng; [header] ghim trên (màn thấp thì cuộn cùng nội dung),
-/// [actions] ghim ở đáy bảng. Màn thấp (xoay ngang) hoặc bàn phím mở thì bảng mở hết chỗ còn lại, trên bàn phím.
+/// Mở bảng đáy (thiết kế dai-tu-giao-dien, K4): cao theo nội dung, lúc mở tối đa nửa màn; cuộn nội dung dài, kéo hay
+/// chạm tay kéo thì mở hết màn (khi đó có ✕, cùng hàng tiêu đề). Nội dung cuộn trong bảng; [header] (thường là
+/// [SheetTitle]) ghim trên (màn thấp thì cuộn cùng nội dung), [actions] ghim ở đáy bảng. Màn thấp (xoay ngang) hoặc bàn
+/// phím mở thì bảng mở hết chỗ còn lại, trên bàn phím.
 /// [initiallyExpanded]: mở sẵn ở dạng hết màn (có ✕) thay vì nửa màn, cho bảng có danh sách dài mà mọi mục cần thấy ngay.
 Future<T?> showDsBottomSheet<T>({
   required BuildContext context,
@@ -28,6 +29,54 @@ Future<T?> showDsBottomSheet<T>({
     initiallyExpanded: initiallyExpanded,
   ),
 );
+
+/// Tiêu đề bảng đáy: 17/24 đậm 600, lề 16, cách nội dung 8.
+class SheetTitle extends StatelessWidget {
+  const SheetTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
+    child: Semantics(header: true, child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
+  );
+}
+
+/// Câu dẫn, ghi chú trong bảng đáy: 13/18 chữ phụ, lề 16, cách các dòng trên dưới 8. Đặt trong nội dung cuộn, không
+/// trong tiêu đề ghim: chữ lớn thì câu dài chiếm hết nửa màn.
+class SheetMessage extends StatelessWidget {
+  const SheetMessage(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
+      child: Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+    );
+  }
+}
+
+/// Nút ghim đáy bảng: nút chính trải ngang, nút chữ phụ (khi có) ở giữa bên dưới, cách 8.
+class SheetActions extends StatelessWidget {
+  const SheetActions({super.key, required this.primary, this.secondary});
+
+  final Widget primary;
+  final Widget? secondary;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      primary,
+      if (secondary != null) ...[const SizedBox(height: AppSpacing.sm), Center(child: secondary)],
+    ],
+  );
+}
 
 class _AdaptiveSheet extends StatefulWidget {
   const _AdaptiveSheet({
@@ -96,6 +145,7 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
     final header = widget.header;
     final actions = widget.actions;
     final pinHeader = header != null && cap >= _pinHeaderFrom;
+    final pinned = pinHeader ? Builder(builder: header) : null;
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
       child: ConstrainedBox(
@@ -108,18 +158,28 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
             children: [
               _DragHandle(onTap: _toggle, onDragUp: _expand, onDragDown: _collapseOrClose),
               if (_full)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-                    child: IconButton(
-                      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                      icon: const Icon(Symbols.close),
-                      onPressed: () => Navigator.maybePop(context),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Nút ✕ 36 cao hơn dòng tiêu đề 24: tiêu đề lùi xuống để hai bên cùng một dòng.
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: AppSize.iconButtonInset),
+                        child: pinned,
+                      ),
                     ),
-                  ),
-                ),
-              if (pinHeader) Builder(builder: header),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: AppSpacing.lg - AppSize.iconButtonInset),
+                      child: IconButton(
+                        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                        icon: const Icon(Symbols.close),
+                        onPressed: () => Navigator.maybePop(context),
+                      ),
+                    ),
+                  ],
+                )
+              else
+                ?pinned,
               Flexible(
                 fit: _full ? FlexFit.tight : FlexFit.loose,
                 child: NotificationListener<UserScrollNotification>(
@@ -160,7 +220,8 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
   }
 }
 
-/// Tay kéo 32 × 4 dp trong vùng chạm 48 dp: chạm để mở hết hoặc thu, kéo lên mở hết, kéo xuống thu hoặc đóng.
+/// Tay kéo 32 × 4 dp cách đỉnh bảng 8, trong vùng chạm cao 32 dp: chạm để mở hết hoặc thu, kéo lên mở hết, kéo xuống thu
+/// hoặc đóng.
 class _DragHandle extends StatelessWidget {
   const _DragHandle({required this.onTap, required this.onDragUp, required this.onDragDown});
 
@@ -186,11 +247,13 @@ class _DragHandle extends StatelessWidget {
         }
       },
       child: SizedBox(
-        height: 48,
-        child: Center(
+        height: AppSize.minTarget,
+        child: Align(
+          alignment: Alignment.topCenter,
           child: Container(
-            width: 32,
-            height: 4,
+            margin: const EdgeInsets.only(top: AppSpacing.sm),
+            width: AppSpacing.xxl,
+            height: AppSpacing.xs,
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               borderRadius: AppRadius.pillRadius,

@@ -36,10 +36,7 @@ class ConsentView extends StatelessWidget {
     unawaited(
       showDsBottomSheet<void>(
         context: context,
-        header: (ctx) => Gutter(
-          bottom: AppSpacing.md,
-          child: Text(l10n.onbConsentDetailsTitle, style: Theme.of(ctx).textTheme.titleLarge),
-        ),
+        header: (_) => SheetTitle(l10n.onbConsentDetailsTitle),
         builder: (_) => Text(l10n.onbConsentDetailsBody),
       ),
     );

@@ -11,7 +11,7 @@ void main() {
       canvas: Color(0xFFF4F6F5),
       card: Color(0xFFFFFFFF),
       selected: Color(0xFFE0F1EA),
-      textSecondary: Color(0xFF5E6B66),
+      textSecondary: Color(0xFF52605B),
       primary: Color(0xFF047857),
       food: Color(0xFF059669),
       supplement: Color(0xFF2563EB),
@@ -25,7 +25,7 @@ void main() {
       canvas: Color(0xFF0B0E0D),
       card: Color(0xFF151B19),
       selected: Color(0xFF1F4236),
-      textSecondary: Color(0xFF8E9B95),
+      textSecondary: Color(0xFF96A39D),
       primary: Color(0xFF34D399),
       food: Color(0xFF34D399),
       supplement: Color(0xFF60A5FA),
@@ -90,6 +90,12 @@ void main() {
         ]) {
           expect(contrastRatio(color, bg), greaterThanOrEqualTo(4.5), reason: '$name trên $bg');
         }
+      }
+      // Nhãn ngắn, mảnh 13 sp ("µg", "IU" ở nút chọn): khử răng cưa làm nét chữ chỉ còn khoảng 90% màu; vẫn phải đạt 4,5:1.
+      // Nút chọn đặt chữ phụ trên rãnh; màu đạt sát ngưỡng thì phần kiểm trợ năng trên Linux đo hỏng (CI, 10/12/2026).
+      for (final bg in [ds.canvas, ds.card, ds.raised, ds.track]) {
+        final thin = Color.lerp(bg, ds.textSecondary, 0.9)!;
+        expect(contrastRatio(thin, bg), greaterThanOrEqualTo(4.5), reason: 'chữ phụ mảnh trên $bg');
       }
       for (final MapEntry(:key, :value) in tones.entries) {
         if (value == ds.warning) continue;

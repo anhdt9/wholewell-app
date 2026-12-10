@@ -3,7 +3,6 @@
 library;
 
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -19,20 +18,12 @@ import '../../common/common_widgets.dart';
 import '../../common/schedule_pause_sheets.dart' show resumeDayText;
 import '../../common/schedule_ul_card.dart';
 import '../../core/date_time_format.dart';
-import '../../core/text_measure.dart';
 import '../../labels.dart';
 import '../view_models/today_doses_view_model.dart';
+import 'dose_time_slot.dart';
 import 'scheduled_dose_flow.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
-
-/// Lề trên dưới của dòng lần uống: đệm dọc của dòng danh sách (dòng hai hàng cao 56 dp, thiết kế dai-tu-giao-dien). Cột giờ
-/// bắt đầu cùng mức, nên dòng đặt cao tối thiểu 0 để [ListTile] không tự canh giữa chữ.
-const _rowTop = AppSpacing.sm;
-const _rowPadding = EdgeInsetsDirectional.only(start: AppSpacing.md, end: AppSpacing.lg);
-
-/// Cỡ dấu trạng thái (bằng cao một dòng phụ 13/18), cũng là bề rộng tối thiểu của cột giờ.
-const _dotSize = 18.0;
 
 class TodayDosesScreen extends StatefulWidget {
   const TodayDosesScreen({super.key, required this.viewModel, this.initialTime});
@@ -141,44 +132,64 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
           final initialTime = widget.initialTime;
           final scrollToInitial = !_scrolledToInitial && initialTime != null && times.contains(initialTime);
           if (scrollToInitial) _scrollToInitialSlot();
-          // Cột giờ nằm ngoài ListTile nên tự chừa vùng khuyết của màn khi xoay ngang.
+          // Cột giờ nằm ngoài dòng danh sách nên tự chừa vùng khuyết của màn khi xoay ngang.
           return SafeArea(
             top: false,
             bottom: false,
             child: ListView(
               // Khung giờ cần cuộn tới phải được dựng sẵn dù nằm xa dưới vùng nhìn; danh sách một ngày ngắn.
               scrollCacheExtent: scrollToInitial ? const ScrollCacheExtent.pixels(10000) : null,
-              padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.lg).withSystemBottom(context),
+              padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
               children: [
                 // Lịch hôm nay cộng lại vượt giới hạn an toàn: chi tiết ngay đầu nội dung (chủ dự án yêu cầu 06/12/2026).
                 if (vm.ulFlags.isNotEmpty)
                   Gutter(
-                    bottom: AppSpacing.sm,
+                    bottom: AppSpacing.md,
                     child: ScheduleUlCard(flags: vm.ulFlags, pack: vm.pack, caution: vm.caution),
                   ),
                 if (vm.anytimeSchedules.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.lg),
-                    child: SectionHeader(l10n.timetableAnytimeCard),
-                  ),
-                  for (final s in vm.anytimeSchedules)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg),
-                      child: _DoseTile(key: ValueKey(s.id), viewModel: vm, schedule: s, phase: vm.phaseOf(s, now)),
+                  SectionHeader.aboveCard(l10n.timetableAnytimeCard, top: 0),
+                  Gutter(
+                    bottom: AppSpacing.md,
+                    child: GroupCard(
+                      dividerInset: GroupCard.textRowTextInset,
+                      children: [
+                        for (final s in vm.anytimeSchedules)
+                          _DoseTile(key: ValueKey(s.id), viewModel: vm, schedule: s, phase: vm.phaseOf(s, now)),
+                      ],
                     ),
+                  ),
                 ],
-                for (final (i, time) in times.indexed)
-                  _TimeSlot(
-                    key: time == initialTime ? _initialSlotKey : ValueKey(time),
-                    time: time,
-                    status: vm.slotStatusAt(time, now),
-                    isFirst: i == 0,
-                    isLast: i == times.length - 1,
-                    doses: [
-                      for (final s in vm.schedulesAt(time))
-                        _DoseTile(key: ValueKey(s.id), viewModel: vm, schedule: s, phase: vm.phaseOf(s, now)),
-                    ],
-                    bulk: _bulkOf(vm, time, now),
+                // Dòng thời gian trong một thẻ: các giờ nối nhau bằng đường nối, không vạch chia.
+                if (times.isNotEmpty)
+                  Gutter(
+                    child: GroupCard(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, time) in times.indexed)
+                              DoseTimeSlot(
+                                key: time == initialTime ? _initialSlotKey : ValueKey(time),
+                                time: time,
+                                status: vm.slotStatusAt(time, now),
+                                lineAbove: i > 0,
+                                lineBelow: i < times.length - 1,
+                                children: [
+                                  for (final s in vm.schedulesAt(time))
+                                    _DoseTile(
+                                      key: ValueKey(s.id),
+                                      viewModel: vm,
+                                      schedule: s,
+                                      phase: vm.phaseOf(s, now),
+                                    ),
+                                  ?_bulkOf(vm, time, now),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
               ],
             ),
@@ -220,126 +231,6 @@ Widget? _bulkOf(TodayDosesViewModel vm, int time, DateTime now) {
   }
   if (phase == null || items.length < 2) return null;
   return (phase: phase, count: items.length, items: items);
-}
-
-/// Một giờ uống trên dòng thời gian: cột trái là giờ, dấu trạng thái và đường nối xuống giờ sau; bên phải là các lần
-/// uống của giờ đó. Cột trái cao theo các dòng bên phải nhờ [Stack]. Không dùng [IntrinsicHeight]: [ListTile] tính
-/// thiếu chiều cao nội tại khi tên xuống dòng, làm hai giờ đè lên nhau.
-class _TimeSlot extends StatelessWidget {
-  const _TimeSlot({
-    super.key,
-    required this.time,
-    required this.status,
-    required this.isFirst,
-    required this.isLast,
-    required this.doses,
-    this.bulk,
-  });
-
-  final int time;
-  final DoseSlotStatus status;
-  final bool isFirst;
-  final bool isLast;
-  final List<Widget> doses;
-
-  /// Nút ghi cả giờ, đặt dưới dòng cuối của giờ này.
-  final Widget? bulk;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final scaler = MediaQuery.textScalerOf(context);
-    // Giờ 14 sp đậm 600 (vai nút): cột hẹp đủ để "Đánh dấu cả N" một dòng ở chữ 200%, 360 dp.
-    final timeStyle = tabularNumberStyle(t.labelLarge);
-    // Cột rộng theo chữ giờ ở cỡ chữ hệ thống; chữ số rộng bằng nhau nên các giờ thẳng cột.
-    final columnWidth = math.max(
-      _dotSize,
-      measureTextWidth('00:00', timeStyle, scaler: scaler, direction: Directionality.of(context)).ceilToDouble(),
-    );
-    final nameStyle = t.bodyLarge!;
-    return Stack(
-      children: [
-        Padding(
-          padding: EdgeInsetsDirectional.only(start: AppSpacing.lg + columnWidth, bottom: isLast ? 0 : AppSpacing.sm),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...doses, ?bulk]),
-        ),
-        PositionedDirectional(
-          start: AppSpacing.lg,
-          top: 0,
-          bottom: 0,
-          width: columnWidth,
-          child: Column(
-            children: [
-              // Phần cuối của đường nối từ giờ trước, dừng ngay trên giờ này.
-              SizedBox(
-                height: _rowTop,
-                child: isFirst
-                    ? null
-                    : const Padding(
-                        padding: EdgeInsets.only(bottom: AppSpacing.xs),
-                        child: _Connector(),
-                      ),
-              ),
-              // Giờ canh giữa dòng tên đầu tiên; dấu ngay dưới, ngang dòng phụ. Cụm hai thứ vừa đúng hai dòng chữ nên
-              // nằm giữa dòng danh sách (chủ dự án yêu cầu 04/12/2026).
-              ConstrainedBox(
-                constraints: BoxConstraints(minHeight: scaler.scale(nameStyle.fontSize!) * nameStyle.height!),
-                child: Center(
-                  child: Semantics(header: true, child: Text(formatMinutesHhMm(time), style: timeStyle)),
-                ),
-              ),
-              // Chỉ để nhìn: trạng thái từng lần đã có chữ hoặc nút ở dòng.
-              ExcludeSemantics(child: _SlotDot(status)),
-              if (!isLast)
-                const Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: AppSpacing.xs),
-                    child: _Connector(),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Đường nối các giờ trên dòng thời gian.
-class _Connector extends StatelessWidget {
-  const _Connector();
-
-  @override
-  Widget build(BuildContext context) => const VerticalDivider(width: 2, thickness: 2);
-}
-
-/// Dấu trạng thái của một giờ uống: ✓ đã uống hết, đồng hồ cần uống, — đã xong có lần bỏ qua, vòng viền chưa tới giờ.
-class _SlotDot extends StatelessWidget {
-  const _SlotDot(this.status);
-
-  final DoseSlotStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final ww = context.wwColors;
-    final (Color? fill, IconData? icon, Color? ink) = switch (status) {
-      DoseSlotStatus.taken => (ww.inRange, Symbols.check, ww.onInRange),
-      DoseSlotStatus.due => (cs.primaryContainer, Symbols.schedule, cs.onPrimaryContainer),
-      DoseSlotStatus.settled => (cs.surfaceContainerHighest, Symbols.remove, cs.onSurfaceVariant),
-      DoseSlotStatus.upcoming => (null, null, null),
-    };
-    return Container(
-      width: _dotSize,
-      height: _dotSize,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: fill,
-        border: fill == null ? Border.all(color: cs.outline, width: 2) : null,
-      ),
-      child: icon == null ? null : Icon(icon, size: 14, color: ink),
-    );
-  }
 }
 
 /// Nút ghi cả giờ dưới dòng cuối của giờ: trong khung "Đã uống" thì "Đã uống cả N" ghi giờ lúc chạm (như thẻ ở Hôm
@@ -413,16 +304,15 @@ class _SlotBulkButtonState extends State<_SlotBulkButton> {
         : l10n.todayTakeAll(widget.count);
     return ListenableBuilder(
       listenable: _vm.actions.takeGroup,
-      builder: (context, _) => Padding(
-        padding: const EdgeInsetsDirectional.only(start: AppSpacing.md, end: AppSpacing.lg, bottom: AppSpacing.xs),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          // Nút tô tonal như "Đã uống" của từng dòng, không biểu tượng: chữ 200% ở 360 dp vẫn một dòng.
-          child: FilledButton.tonal(
+      // Nút phụ nhỏ như "Đã uống" của từng dòng, thẳng đầu chữ của dòng.
+      builder: (context, _) => RowActions(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+        children: [
+          FilledButton.tonal(
             onPressed: _busy ? null : _run,
             child: BusyLabel(label, busy: _busy && _vm.actions.takeGroup.running),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -507,33 +397,31 @@ class _DoseTileState extends State<_DoseTile> {
     final l10n = AppLocalizations.of(context);
     final schedule = widget.schedule;
     final product = _vm.productOf(schedule.productId);
-    final t = Theme.of(context).textTheme;
     final name = product?.name ?? l10n.doseProductFallback('${schedule.productId}');
     final doseLabel = product == null
         ? l10n.doseServings(fmt(schedule.servings))
         : '${fmt(schedule.servings * product.unitsPerServing)} ${l10n.countUnit(product.countUnit)}';
-    final title = Text('$name · $doseLabel', style: tabularNumberStyle(t.bodyLarge));
+    final title = '$name · $doseLabel';
     // Lịch một lần (đặt nhắc ở Ghi lần uống): ghi rõ để biết hôm sau không còn. Lịch không giờ có nhắc: nói giờ nhắc.
-    final muted = t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
-    final onlyToday = isOnlyToday(schedule, dayKey(_vm.now))
-        ? Text(l10n.scheduleOnlyToday, style: muted)
-        : (schedule.anytime && schedule.remind
-              ? Text(l10n.timetableRemindAt(formatMinutesHhMm(schedule.timeOfDay)), style: muted)
-              : null);
+    final note = isOnlyToday(schedule, dayKey(_vm.now))
+        ? l10n.scheduleOnlyToday
+        : schedule.anytime && schedule.remind
+        ? l10n.timetableRemindAt(formatMinutesHhMm(schedule.timeOfDay))
+        : null;
 
     if (widget.phase == ScheduleWindowPhase.taken) {
       final dose = _vm.doseOf(schedule);
-      final takenText = Text(
-        dose == null ? l10n.doseTaken : l10n.doseTakenAt(formatMinutesHhMm(dose.at.hour * 60 + dose.at.minute)),
-      );
-      return ListTile(
-        contentPadding: _rowPadding,
-        minTileHeight: 0,
-        minVerticalPadding: _rowTop,
+      return ListRow(
         title: title,
-        subtitle: onlyToday == null
-            ? takenText
-            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [takenText, onlyToday]),
+        subtitleWidget: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              dose == null ? l10n.doseTaken : l10n.doseTakenAt(formatMinutesHhMm(dose.at.hour * 60 + dose.at.minute)),
+            ),
+            if (note != null) Text(note),
+          ],
+        ),
         trailing: dose == null ? null : const Icon(Symbols.chevron_right),
         onTap: dose == null ? null : () => context.pushOnce<void>(AppRoutes.logSupplement, extra: dose),
       );
@@ -545,20 +433,18 @@ class _DoseTileState extends State<_DoseTile> {
       builder: (context, _) {
         final takeRunning = _busy && _vm.actions.take.running;
         final markRunning = _busy && (_vm.skip.running || _vm.clearSkip.running);
-        // Nút chữ cạnh nội dung có biểu tượng đầu nút (ui-dong-bo, "Nhận ra chỗ bấm được").
-        final skip = TextButton.icon(
+        // Việc chính của lần này là nút phụ (nền nhạt), việc còn lại là nút viền.
+        final skip = OutlinedButton(
           onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.skip)),
-          icon: const Icon(Symbols.skip_next),
-          label: BusyLabel(l10n.doseSkip, busy: markRunning),
+          child: BusyLabel(l10n.doseSkip, busy: markRunning),
         );
         final (String? status, List<Widget> actions) = switch (widget.phase) {
           ScheduleWindowPhase.skipped => (
             l10n.doseSkipped,
             [
-              TextButton.icon(
+              OutlinedButton(
                 onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.clearSkip)),
-                icon: const Icon(Symbols.undo),
-                label: BusyLabel(l10n.doseUnskip, busy: markRunning),
+                child: BusyLabel(l10n.doseUnskip, busy: markRunning),
               ),
             ],
           ),
@@ -592,27 +478,22 @@ class _DoseTileState extends State<_DoseTile> {
             [
               // "Uống sớm?" chỉ trong 1 giờ trước giờ uống; sớm hơn thì chỉ có "Bỏ qua".
               if (offersTakeEarly(schedule: schedule, scheduleDay: _vm.day, now: _vm.now))
-                TextButton.icon(
+                OutlinedButton(
                   onPressed: _busy ? null : () => _runGuarded(_takeEarly),
-                  icon: const Icon(Symbols.schedule),
-                  label: BusyLabel(l10n.doseEarly, busy: takeRunning),
+                  child: BusyLabel(l10n.doseEarly, busy: takeRunning),
                 ),
               skip,
             ],
           ),
         };
-        return ListTile(
-          contentPadding: _rowPadding,
-          minTileHeight: 0,
-          minVerticalPadding: _rowTop,
+        return ListRow(
           title: title,
-          subtitle: Column(
+          subtitleWidget: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (status != null) Text(status),
-              ?onlyToday,
-              const SizedBox(height: AppSpacing.xs),
-              Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.xs, children: actions),
+              if (note != null) Text(note),
+              RowActions(children: actions),
             ],
           ),
         );
@@ -625,27 +506,19 @@ class _DoseTileState extends State<_DoseTile> {
 Future<bool?> _showEarlyDoseSheet(BuildContext context, String time) => showDsBottomSheet<bool>(
   context: context,
   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+  header: (ctx) => SheetTitle(AppLocalizations.of(ctx).doseEarlyTitle),
   builder: (ctx) {
     final l10n = AppLocalizations.of(ctx);
-    final t = Theme.of(ctx).textTheme;
     // Chạm cả dòng là ghi ngay, không mở màn nào: không đặt mũi tên › ở đuôi.
-    Widget option(IconData icon, String label, {required bool asExtra}) =>
-        ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(ctx, asExtra));
+    Widget option(IconData icon, String label, {required bool asExtra}) => ListRow(
+      leading: IconBadge(Icon(icon), tone: ctx.dsColors.series2),
+      title: label,
+      onTap: () => Navigator.pop(ctx, asExtra),
+    );
     return Column(
-      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(header: true, child: Text(l10n.doseEarlyTitle, style: t.titleLarge)),
-              const SizedBox(height: AppSpacing.sm),
-              Text(l10n.doseEarlyQuestion(time), style: t.bodyMedium),
-            ],
-          ),
-        ),
+        SheetMessage(l10n.doseEarlyQuestion(time)),
         option(Symbols.schedule, l10n.doseEarlyScheduled(time), asExtra: false),
         option(Symbols.add, l10n.doseEarlyExtra, asExtra: true),
       ],

@@ -102,15 +102,14 @@ bool validateAndReveal(GlobalKey<FormState> form) {
 }
 
 /// Lưu hỏng ở hộp thoại toàn màn hình: giữ nguyên biểu mẫu, báo bằng hộp thoại một nút "Đóng".
-Future<void> showSaveFailedDialog(BuildContext context, {String? title, String? message}) => showDialog<void>(
+Future<void> showSaveFailedDialog(BuildContext context, {String? title, String? message}) => showDsDialog<void>(
   context: context,
   builder: (ctx) {
     final l10n = AppLocalizations.of(ctx);
-    return AlertDialog(
-      scrollable: true,
-      title: Text(title ?? l10n.saveFailedDialogTitle),
-      content: message == null ? null : Text(message),
-      actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l10n.closeAction))],
+    return DsDialog(
+      title: title ?? l10n.saveFailedDialogTitle,
+      message: message,
+      actions: [DsDialogAction(l10n.closeAction, onPressed: () => Navigator.of(ctx).pop())],
     );
   },
 );

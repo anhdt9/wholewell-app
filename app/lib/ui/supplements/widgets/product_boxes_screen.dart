@@ -76,12 +76,16 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
                 children: [
                   _ProductName(product.name),
                   if (vm.validBoxes.isNotEmpty) ...[
-                    SectionHeader(l10n.boxesValid),
-                    for (final b in vm.validBoxes) _boxTile(l10n, product, b),
+                    SectionHeader.aboveCard(l10n.boxesValid),
+                    Gutter(child: GroupCard(children: [for (final b in vm.validBoxes) _boxTile(l10n, product, b)])),
                   ],
                   if (vm.expiredBoxes.isNotEmpty) ...[
-                    SectionHeader(l10n.boxesExpired),
-                    for (final b in vm.expiredBoxes) _boxTile(l10n, product, b),
+                    SectionHeader.aboveCard(l10n.boxesExpired),
+                    Gutter(
+                      child: GroupCard(
+                        children: [for (final b in vm.expiredBoxes) _boxTile(l10n, product, b, expired: true)],
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -92,9 +96,13 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
     );
   }
 
-  Widget _boxTile(AppLocalizations l10n, Product product, StockBox b) => ListTile(
-    title: Text(l10n.stockRemaining(fmt(b.remaining), l10n.countUnit(product.countUnit))),
-    subtitle: Text(b.expiryMonth == null ? l10n.boxNoExpiry : l10n.boxExpiry(fmtExpiryMonth(b.expiryMonth!))),
+  Widget _boxTile(AppLocalizations l10n, Product product, StockBox b, {bool expired = false}) => ListRow(
+    leading: IconBadge(
+      const Icon(Symbols.package_2),
+      tone: expired ? context.dsColors.danger : context.dsColors.series2,
+    ),
+    title: l10n.stockRemaining(fmt(b.remaining), l10n.countUnit(product.countUnit)),
+    subtitle: b.expiryMonth == null ? l10n.boxNoExpiry : l10n.boxExpiry(fmtExpiryMonth(b.expiryMonth!)),
     trailing: const Icon(Symbols.chevron_right),
     onTap: () => _openBox(product, b),
   );
@@ -109,7 +117,7 @@ class _ProductName extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Gutter(
     top: AppSpacing.sm,
-    child: Text(name, style: Theme.of(context).textTheme.headlineSmall),
+    child: Text(name, style: Theme.of(context).textTheme.titleLarge),
   );
 }
 
@@ -225,8 +233,7 @@ class _BoxFormState extends State<_BoxForm> {
               ),
             ),
             Gutter(
-              top: AppSpacing.lg,
-              bottom: AppSpacing.sm,
+              top: AppSpacing.md,
               child: TextField(
                 controller: _expiry,
                 keyboardType: TextInputType.number,
@@ -241,7 +248,13 @@ class _BoxFormState extends State<_BoxForm> {
                 },
               ),
             ),
-            if (box != null) DestructiveTile(label: l10n.deleteAction, onPressed: () => _delete(box)),
+            if (box != null)
+              Gutter(
+                top: AppSpacing.xl,
+                child: GroupCard(
+                  children: [DestructiveTile(label: l10n.deleteAction, onPressed: () => _delete(box))],
+                ),
+              ),
           ],
         ),
       );

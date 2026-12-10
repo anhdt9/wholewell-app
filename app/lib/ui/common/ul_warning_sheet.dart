@@ -24,25 +24,15 @@ Future<bool> showUlWarningSheet(
 }) async {
   final ok = await showDsBottomSheet<bool>(
     context: context,
-    header: (ctx) => Gutter(
-      bottom: AppSpacing.md,
-      child: Text(AppLocalizations.of(ctx).scheduleUlTitle, style: Theme.of(ctx).textTheme.titleLarge),
-    ),
+    header: (ctx) => SheetTitle(AppLocalizations.of(ctx).scheduleUlTitle),
     builder: (ctx) => _UlWarningList(flags: flags, pack: pack, caution: caution, flagDays: flagDays),
     actions: (ctx) {
       final l10n = AppLocalizations.of(ctx);
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FilledButton(onPressed: () => Navigator.pop(ctx, false), child: Text(backLabel ?? l10n.closeAction)),
-          if (confirmLabel != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Center(
-              child: TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(confirmLabel)),
-            ),
-          ],
-        ],
+      return SheetActions(
+        primary: FilledButton(onPressed: () => Navigator.pop(ctx, false), child: Text(backLabel ?? l10n.closeAction)),
+        secondary: confirmLabel == null
+            ? null
+            : TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(confirmLabel)),
       );
     },
   );
@@ -63,9 +53,7 @@ class _UlWarningList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
-    final fg = context.wwColors.onWarningContainer;
     final units = NutrientUnits.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,8 +62,8 @@ class _UlWarningList extends StatelessWidget {
         for (final (i, f) in flags.indexed) ...[
           if (i > 0) const SizedBox(height: AppSpacing.md),
           NoticeCard(
-            tone: NoticeTone.warning,
-            accentColor: cs.error,
+            tone: NoticeTone.error,
+            icon: Symbols.warning,
             title: l10n.scheduleUlAmount(
               pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
               units.text(f.nutrientId, f.amount),
@@ -83,27 +71,23 @@ class _UlWarningList extends StatelessWidget {
             ),
             children: [
               if (flagDays[f.nutrientId] case final mask? when mask != allWeekdays) ...[
+                Text(l10n.scheduleUlOnDays(weekdaysSummary(l10n, mask).toLowerCase())),
                 const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.scheduleUlOnDays(weekdaysSummary(l10n, mask).toLowerCase()),
-                  style: t.bodyMedium?.copyWith(color: fg),
-                ),
               ],
-              const SizedBox(height: AppSpacing.xs),
               Text(
                 l10n.scheduleUlLimit(
                   units.withUnit(pack, f.nutrientId, f.ul),
                   units.withUnit(pack, f.nutrientId, f.excess),
                   f.percentOver.round(),
                 ),
-                style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
+                style: tabularNumberStyle(t.bodyMedium),
               ),
               if (f.scope == UlScope.total) ...[
                 const SizedBox(height: AppSpacing.xs),
-                Text(l10n.scheduleUlFoodNote, style: t.bodySmall?.copyWith(color: fg)),
+                Text(l10n.scheduleUlFoodNote, style: t.bodySmall),
               ],
               const SizedBox(height: AppSpacing.xs),
-              Text(l10n.scheduleAskDoctor, style: t.bodySmall?.copyWith(color: fg)),
+              Text(l10n.scheduleAskDoctor, style: t.bodySmall),
             ],
           ),
         ],

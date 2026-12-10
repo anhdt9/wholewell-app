@@ -8,6 +8,7 @@ import 'package:health_engine/health_engine.dart' show ActivityLevel, Profile, S
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/schedule/view_models/edit_schedule_view_model.dart';
 import 'package:wholewell/ui/schedule/view_models/timetable_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/edit_schedule_screen.dart';
@@ -314,7 +315,7 @@ void main() {
       await tester.tap(find.text('Thêm giờ'));
       await tester.pumpAndSettle();
       expect(find.text('Thêm giờ uống'), findsOneWidget);
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Sản phẩm B'));
+      await tester.tap(find.widgetWithText(CheckboxRow, 'Sản phẩm B'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();

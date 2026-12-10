@@ -1,6 +1,7 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dialog_scaffold.dart';
 import 'tokens.dart';
 
 /// Chữ của [showFullScreenDatePicker] (app truyền chuỗi của mình).
@@ -93,12 +94,8 @@ class _DatePickerPageState extends State<_DatePickerPage> {
           icon: const Icon(Symbols.close),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        actions: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-            child: TextButton(onPressed: _confirm, child: Text(s.confirm)),
-          ),
-        ],
+        actionsPadding: FullScreenDialogScaffold.textActionPadding,
+        actions: [TextButton(onPressed: _confirm, child: Text(s.confirm))],
       ),
       body: SafeArea(
         top: false,
