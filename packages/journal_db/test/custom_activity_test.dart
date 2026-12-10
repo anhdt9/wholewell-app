@@ -70,6 +70,7 @@ void main() {
           (400.0, WorkoutIntensity.moderate, false),
         );
         expect(ws.singleWhere((w) => w.workout.activityCode == '12050').workout.custom, isNull);
+        expect([for (final w in ws) w.customName], unorderedEquals(['Pickleball', null]));
 
         await repo.updateCustomActivity(
           id,
@@ -90,10 +91,8 @@ void main() {
         await repo.setCustomActivityArchived(id, true);
         expect(await repo.customActivities(), isEmpty);
         expect((await repo.customActivities(includeArchived: true)).single.archived, isTrue);
-        expect(
-          (await repo.workoutsOn(day)).firstWhere((w) => w.workout.custom != null).workout.custom!.kcalPerHour,
-          500,
-        );
+        final archived = (await repo.workoutsOn(day)).firstWhere((w) => w.workout.custom != null);
+        expect((archived.workout.custom!.kcalPerHour, archived.customName), (500, 'Pickleball'));
 
         await repo.setCustomActivityArchived(id, false);
         expect((await repo.customActivities()).single.name, 'Pickleball');

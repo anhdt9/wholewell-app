@@ -2346,7 +2346,7 @@ class DriftJournalRepository implements JournalRepository {
     () async => [
       // Kèm số của hoạt động tự thêm (kể cả đã ẩn): sửa số calo thì buổi tập cũ tính theo số mới.
       for (final r in await _select(
-        'SELECT w.*, c.id AS c_id, c.kcal_per_hour AS c_kcal, c.intensity AS c_intensity, '
+        'SELECT w.*, c.id AS c_id, c.name AS c_name, c.kcal_per_hour AS c_kcal, c.intensity AS c_intensity, '
         'c.muscle_strengthening AS c_strength FROM workout_entries w '
         "LEFT JOIN custom_activities c ON w.activity_code = '$customActivityCodePrefix' || c.id "
         'WHERE w.day >= ? AND w.day <= ? ORDER BY w.day, w.start_at, w.id',
@@ -2368,6 +2368,7 @@ class DriftJournalRepository implements JournalRepository {
                     muscleStrengthening: r['c_strength'] == 1,
                   ),
           ),
+          customName: r['c_name'] as String?,
         ),
     ],
   );

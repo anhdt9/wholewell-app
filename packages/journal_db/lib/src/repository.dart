@@ -2122,6 +2122,7 @@ class InMemoryJournalRepository implements JournalRepository {
       w.startAt,
       w.day,
       WorkoutEntry(activityCode: w.workout.activityCode, minutes: w.workout.minutes, day: w.day, custom: c?.params),
+      customName: c?.name,
     );
   }
 

@@ -798,7 +798,10 @@ class WorkoutRecord {
   final DateTime startAt;
   final String day;
   final WorkoutEntry workout;
-  const WorkoutRecord(this.id, this.startAt, this.day, this.workout);
+
+  /// Tên hoạt động tự thêm (kể cả đã xóa), đọc cùng buổi tập; null với hoạt động của thư viện.
+  final String? customName;
+  const WorkoutRecord(this.id, this.startAt, this.day, this.workout, {this.customName});
 }
 
 class WaterRecord {

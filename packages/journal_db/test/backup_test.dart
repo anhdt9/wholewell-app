@@ -196,6 +196,9 @@ void main() {
         const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 52, activityLevel: ActivityLevel.active),
       );
       await repo1.addWater(testNow(), 350);
+      await repo1.addCustomActivity(
+        const CustomActivityInput(name: 'Pickleball', kcalPerHour: 400, intensity: WorkoutIntensity.moderate),
+      );
 
       final backupBytes = await opener.exportBackup(
         openRepository: repo1,
@@ -236,6 +239,8 @@ void main() {
       final waters = await repo2.waterOn(dayKey(testNow()));
       expect(waters.length, 1);
       expect(waters.first.ml, 350);
+      final custom = (await repo2.customActivities()).single;
+      expect((custom.name, custom.kcalPerHour), ('Pickleball', 400.0), reason: 'giữ hoạt động tự thêm');
       expect(looksLikePlainSqlite(opener.files.db), isFalse);
       expect(opener.files.restoreTmp.existsSync(), isFalse);
     });
@@ -490,6 +495,7 @@ void main() {
       expect(dayTimes.hasDinner, isTrue);
       expect(dayTimes.reminderShowDetails, isTrue, reason: 'sao lưu cũ chưa có tùy chọn này: theo mặc định (bật)');
       expect(await repo.waterSchedule(), isNull, reason: 'nâng tới v8: chưa có thời gian biểu uống nước');
+      expect(await repo.customActivities(), isEmpty, reason: 'nâng tới v9: chưa có hoạt động tự thêm');
     });
 
     test('drive consent: latestDriveConsent, grantDriveConsent, withdrawDriveConsent trên cả Drift và InMemory và bảo toàn khi khôi phục', () async {
