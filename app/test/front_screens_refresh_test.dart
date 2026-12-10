@@ -59,7 +59,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tab Hôm nay: tên ngày ở lề trái, cụm ‹ ngày › bên phải ở cả hôm nay và ngày cũ; chữ ngày đậm/mờ', (
+  testWidgets('tab Hôm nay: tên ngày ở lề trái, cụm ‹ ngày › bên phải ở cả hôm nay và ngày cũ; chữ ngày cũ màu mờ', (
     tester,
   ) async {
     final state = await _makeState(pack);
@@ -74,11 +74,11 @@ void main() {
       findsOneWidget,
       reason: 'tên ngày bên trái',
     );
-    // Cụm ngày sát ô cuối 48 dp (chuông hoặc »), ô cuối cách lề phải 4 dp (chủ dự án 10/12/2026); ô chạm của › rộng
-    // hơn phần nhìn thấy 4 dp mỗi bên và chồng 8 dp lên ô cuối.
-    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 4 - 48 + 8;
+    // Cụm ngày sát ô cuối 36 dp (chuông hoặc »), ô cuối cách mép phải 10 để biểu tượng thẳng lề 16 (chủ dự án
+    // 10/12/2026).
+    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 10 - 36;
     Finder dateButton() => find.descendant(of: appBar, matching: find.byType(TextButton));
-    double groupRight() => tester.getRect(find.byTooltip('Ngày sau')).right + 4;
+    double groupRight() => tester.getRect(find.byTooltip('Ngày sau')).right;
     expect(groupRight(), closeTo(groupEnd, 1));
 
     await tester.tap(find.byTooltip('Ngày trước'));
@@ -91,12 +91,10 @@ void main() {
     final cs = Theme.of(tester.element(appBar)).colorScheme;
     Text dateText() => tester.widget<Text>(find.descendant(of: dateButton(), matching: find.byType(Text)));
     expect(dateText().style?.color, cs.onSurfaceVariant);
-    expect(dateText().style?.fontWeight, FontWeight.w400);
 
     await tester.tap(find.byTooltip('Về hôm nay'));
     await tester.pumpAndSettle();
     expect(dateText().style?.color, cs.onSurface);
-    expect(dateText().style?.fontWeight, FontWeight.w500, reason: 'hôm nay chữ đậm vừa (titleMedium)');
     expect(tester.takeException(), isNull);
   });
 

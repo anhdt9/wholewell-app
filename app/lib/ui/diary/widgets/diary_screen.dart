@@ -147,16 +147,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
       );
     }
 
-    // Nhóm chưa có gì: một câu dưới tiêu đề, thẳng chữ tiêu đề.
-    Widget emptyLine(String text) => Padding(
-      padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg + AppSpacing.md, end: AppSpacing.lg),
-      child: Text(text, style: t.bodyMedium?.copyWith(color: ds.textSecondary)),
-    );
-
     /// Một nhóm: tiêu đề rồi các lần ghi trong một thẻ, hoặc câu [empty] khi chưa có.
     List<Widget> section(String title, List<Widget> rows, {String? empty}) => [
       SectionHeader.aboveCard(title),
-      if (rows.isEmpty) emptyLine(empty!) else ...GroupCardSlice.of(rows),
+      if (rows.isEmpty) SectionNote(empty!) else ...GroupCardSlice.of(rows),
     ];
 
     final List<Widget> sections;
@@ -164,7 +158,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       final items = vm.timeline(food: showFood, supplement: showSupplement, water: showWater, workout: showWorkout);
       sections = [
         const SizedBox(height: AppSpacing.md),
-        if (items.isEmpty) emptyLine(l10n.diaryTimelineEmpty),
+        if (items.isEmpty) SectionNote(l10n.diaryTimelineEmpty),
         ...GroupCardSlice.of([for (final it in items) tile(it)]),
       ];
     } else {

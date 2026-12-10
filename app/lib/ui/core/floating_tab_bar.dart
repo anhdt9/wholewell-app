@@ -15,16 +15,16 @@ class FloatingTabItem {
 }
 
 /// Thanh viên thuốc cao [height] dp, cách hai mép 16 dp và cách vùng cử chỉ hệ thống 12 dp. Các mục chia đều bề ngang,
-/// biểu tượng trên chữ; mục đang chọn có nền `secondaryContainer` trượt sang mục mới, biểu tượng tô đặc. Đặt vào
+/// biểu tượng trên chữ; mục đang chọn có nền chọn trượt sang mục mới, biểu tượng tô đặc, chữ thương hiệu. Đặt vào
 /// `Scaffold.bottomNavigationBar` kèm `extendBody: true`: nội dung chạy sau thanh, danh sách chừa đáy bằng
 /// `MediaQuery.paddingOf(context).bottom`; nút tròn ([FloatingTabAction]) là `floatingActionButton`, Scaffold đặt nó
 /// ở góc phải ngay trên thanh.
 class FloatingTabBar extends StatelessWidget {
   const FloatingTabBar({super.key, required this.items, required this.selectedIndex, required this.onSelected});
 
-  static const double height = 64;
+  static const double height = 60;
 
-  /// Cỡ chữ tối đa của nhãn (so với cỡ chuẩn): giữ biểu tượng và nhãn vừa thanh cao 64 dp.
+  /// Cỡ chữ tối đa của nhãn (so với cỡ chuẩn): giữ biểu tượng và nhãn vừa thanh.
   static const double maxTextScale = 1.3;
 
   final List<FloatingTabItem> items;
@@ -33,7 +33,7 @@ class FloatingTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final ds = context.dsColors;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final animate = !MediaQuery.disableAnimationsOf(context);
     final duration = animate ? Durations.short4 : Duration.zero;
@@ -43,10 +43,8 @@ class FloatingTabBar extends StatelessWidget {
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: maxTextScale,
         child: Material(
-          color: cs.surfaceContainerHigh,
-          elevation: 3,
-          shadowColor: cs.shadow,
-          shape: const StadiumBorder(),
+          color: ds.raised,
+          shape: StadiumBorder(side: BorderSide(color: ds.borderSubtle)),
           child: SizedBox(
             height: height,
             child: Padding(
@@ -64,7 +62,7 @@ class FloatingTabBar extends StatelessWidget {
                         bottom: 0,
                         width: itemWidth,
                         child: DecoratedBox(
-                          decoration: ShapeDecoration(color: cs.secondaryContainer, shape: const StadiumBorder()),
+                          decoration: ShapeDecoration(color: ds.selected, shape: const StadiumBorder()),
                         ),
                       ),
                       Row(
@@ -100,7 +98,7 @@ class _Item extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final color = selected ? cs.onSecondaryContainer : cs.onSurfaceVariant;
+    final color = selected ? context.dsColors.brand.text : context.dsColors.textSecondary;
     return Semantics(
       button: true,
       selected: selected,
@@ -110,7 +108,7 @@ class _Item extends StatelessWidget {
         customBorder: const StadiumBorder(),
         splashFactory: NoSplash.splashFactory,
         overlayColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.focused) ? cs.onSurface.withValues(alpha: 0.1) : Colors.transparent,
+          (states) => cs.onSurface.withValues(alpha: states.contains(WidgetState.focused) ? 0.1 : 0),
         ),
         onTap: onTap,
         child: Padding(
@@ -118,19 +116,12 @@ class _Item extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(item.icon, size: 24, fill: selected ? 1 : 0, color: color),
+              Icon(item.icon, size: 22, fill: selected ? 1 : 0, color: color),
               const SizedBox(height: AppSpacing.xs),
               // Nhãn dài hơn ô (chữ lớn, máy hẹp) thì thu nhỏ, không cắt, không xuống dòng.
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  item.label,
-                  maxLines: 1,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: color,
-                    fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
-                  ),
-                ),
+                child: Text(item.label, maxLines: 1, style: theme.textTheme.labelSmall?.copyWith(color: color)),
               ),
             ],
           ),

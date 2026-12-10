@@ -139,8 +139,8 @@ void main() {
     for (final label in _labels) {
       final ink = tester.widget<InkWell>(find.ancestor(of: _item(label), matching: find.byType(InkWell)).first);
       expect(ink.splashFactory, same(NoSplash.splashFactory), reason: label);
-      expect(ink.overlayColor?.resolve({WidgetState.pressed}), Colors.transparent, reason: label);
-      expect(ink.overlayColor?.resolve({WidgetState.hovered}), Colors.transparent, reason: label);
+      expect(ink.overlayColor?.resolve({WidgetState.pressed})?.a, 0, reason: label);
+      expect(ink.overlayColor?.resolve({WidgetState.hovered})?.a, 0, reason: label);
       expect(ink.overlayColor?.resolve({WidgetState.focused})?.a, greaterThan(0), reason: label);
     }
   });
