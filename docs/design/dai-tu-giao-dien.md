@@ -67,9 +67,9 @@ Nguồn ý tưởng: tài liệu đại tu giao diện chủ dự án đưa ngà
 | Nền chọn | #1F4236 | #E0F1EA | mục tab đang chọn, ô đang chọn của nút chọn, thẻ lọc đang chọn, nút phụ |
 | Rãnh | trắng 8% | đen 6% | khung nút chọn, rãnh thanh tiến độ, nhãn trung tính, ô biểu tượng trung tính |
 | Viền mờ | trắng 7% | đen 6% | viền thẻ, vạch chia |
-| Viền ô nhập | #8E9B95 | #64726C | viền ô nhập, nút viền, công tắc tắt (đạt 3:1) |
+| Viền ô nhập | #8E9B95 | #5E6B66 | viền ô nhập, nút viền, công tắc tắt (đạt 3:1) |
 | Chữ chính | #F2F5F3 | #111815 | tên, tiêu đề, số |
-| Chữ phụ | #8E9B95 | #64726C | dòng phụ, mức ("/420 mg"), mô tả, chú thích; cả chất dưới mức khuyến nghị |
+| Chữ phụ | #8E9B95 | #5E6B66 | dòng phụ, mức ("/420 mg"), mô tả, chú thích; cả chất dưới mức khuyến nghị |
 | Tiêu đề nhóm | #8FA89E | #52665E | Lịch, Kho, Quản lý, Sao lưu… |
 | Nền thông báo nhỏ | #F2F5F3 | #1E2623 | thông báo nhỏ (chữ ngược màu nền) |
 
@@ -92,9 +92,9 @@ Bản nháp trước dùng #24312C (tối) và #E6F4EE (sáng) cho nền chọn.
   - chế độ tối: nền #34D399, chữ #0B0E0D (10:1).
 - **Nền nhạt theo màu:**
   - ô biểu tượng: 10% (sáng), 14% (tối);
-  - thẻ lưu ý và nhãn trạng thái: 8% (sáng), 16% (tối).
+  - thẻ lưu ý và nhãn trạng thái: 8% (sáng), 14% (tối).
 - **Tương phản**, tính ngày 10/12/2026:
-  - chữ từ 4,5:1 trở lên; thấp nhất 4,6:1 (chữ phụ trên nền màn sáng, nhãn hổ phách, chữ thương hiệu trên nền chọn);
+  - chữ từ 4,5:1 trở lên; thấp nhất 4,6:1 (nhãn hổ phách, chữ thương hiệu trên nền chọn);
   - viền ô nhập và biểu tượng trong ô từ 3:1 trở lên.
 - Chế độ tối dùng một màu cho cả hình và chữ.
 
@@ -214,7 +214,7 @@ Màn trong `app/lib/ui/<tính năng>/` chỉ ghép các widget này. Cột "Thay
 |---|---|---|
 | Thẻ nội dung (`AppCard`) | `Card`, `Card.outlined`, khung tự vẽ ở Hôm nay, Bổ sung, Sao lưu | Nền thẻ, bo 20, viền mờ, đệm 12. Đầu thẻ (khi có): ô biểu tượng 32, tiêu đề thẻ 15/22 đậm 600, đuôi (mũi tên, nút nhỏ). Đầu thẻ cách thân 8. Cả thẻ chạm được thì mũi tên ở đầu thẻ. Hai thẻ cách nhau 12; thẻ cùng loại xếp thành danh sách (sản phẩm ở Kho) cách nhau 8 |
 | Số trong thẻ | số lớn ở Nước, Năng lượng | Số 28/34 đậm 700 số đều; đơn vị 13/18 chữ phụ, cách số 4 |
-| Thẻ lưu ý (`NoticeCard`) | `NoticeCard`, `SafetyNote`, thẻ "Bạn có biết", thẻ nhắc sao lưu | Bo 20, đệm 12. Biểu tượng mức 20 ở đầu; tiêu đề 15/22 đậm 600; thân 13/18 chữ chính; số vượt đỏ (tông chữ) đậm 600; nút là nút nhỏ viền theo màu mức. **Ba mức:** thông tin (nền rãnh, biểu tượng chữ phụ); chú ý (hổ phách 8% hoặc 16%); nguy hiểm (đỏ 8% hoặc 16%, viền đỏ 30%) |
+| Thẻ lưu ý (`NoticeCard`) | `NoticeCard`, `SafetyNote`, thẻ "Bạn có biết", thẻ nhắc sao lưu | Bo 20, đệm 12. Biểu tượng mức 20 ở đầu; tiêu đề 15/22 đậm 600; thân 13/18 chữ chính; số vượt đỏ (tông chữ) đậm 600; nút là nút nhỏ viền theo màu mức. **Ba mức:** thông tin (nền rãnh, biểu tượng chữ phụ); chú ý (hổ phách 8% hoặc 14%); nguy hiểm (đỏ 8% hoặc 14%, viền đỏ 30%) |
 | Nhãn trạng thái (`StatusTag`) | `StatusTag`, `EstimateChip` | Cao 20, đệm ngang 8, tròn hết, 11/14 đậm 600, luôn có chữ. Trung tính (rãnh, chữ phụ): "ước tính", "HSD 06/27". Hổ phách: "Sắp hết", "Kho đã hết". Đỏ: "Đã hết hạn", "Vượt" |
 | Ô biểu tượng (`IconBadge`) | `TileAvatar`, biểu tượng trần đầu dòng, vòng tròn màu ở Bảng Ghi | 32, bo 8 (lớn: 48, bo 12); nền màu 10% (sáng) hoặc 14% (tối); biểu tượng Phosphor hai tông 18 (lớn: 24), tông chữ ở chế độ sáng |
 
@@ -249,10 +249,10 @@ Màn trong `app/lib/ui/<tính năng>/` chỉ ghép các widget này. Cột "Thay
 
 | Widget | Thay cho | Quy cách |
 |---|---|---|
-| Nút chính | `FilledButton` | Cao 40, tròn hết, đệm ngang 20, 14/20 đậm 600, nền thương hiệu. Tối đa một nút chính mỗi màn |
+| Nút chính | `FilledButton` | Cao 40, tròn hết, 14/20 đậm 600, nền thương hiệu. Đệm ngang tự thu theo cỡ chữ (24 ở chữ 100%, 12 ở 200%) để nhãn không xuống dòng. Tối đa một nút chính mỗi màn |
 | Nút phụ | `FilledButton.tonal` | như nút chính; nền chọn, chữ thương hiệu |
 | Nút viền | `OutlinedButton` | như nút chính; không nền, viền 1 px viền ô nhập, chữ chính. Trong thẻ lưu ý: viền và chữ theo màu mức |
-| Nút chữ | `TextButton`, `StandaloneTextButton` | Cao 36, đệm ngang 12, 14/20 đậm 600, chữ thương hiệu. Có biểu tượng đầu nút 18, cách chữ 4 (giữ "Nhận ra chỗ bấm được"); trừ các chỗ ui-dong-bo giữ nút chữ không biểu tượng (hộp thoại, "Lưu" trên thanh, nút phụ dưới nút chính, "Để sau", "Đã hiểu", "Hoàn tác"…) |
+| Nút chữ | `TextButton`, `StandaloneTextButton` | Cao 36, đệm ngang tự thu (12 ở chữ 100%), 14/20 đậm 600, chữ thương hiệu. Có biểu tượng đầu nút 18, cách chữ 4 (giữ "Nhận ra chỗ bấm được"); trừ các chỗ ui-dong-bo giữ nút chữ không biểu tượng (hộp thoại, "Lưu" trên thanh, nút phụ dưới nút chính, "Để sau", "Đã hiểu", "Hoàn tác"…) |
 | Nút nhỏ | "Đã uống", "Bỏ qua", "＋ Ghi", "Uống sớm?", nút trong thẻ lưu ý | Cao 32, đệm ngang 12, 13/18 đậm 600. Kiểu phụ hoặc viền, không dùng nút chính vì lặp trên nhiều dòng |
 | Nút biểu tượng | `IconButton` | Vùng chạm 36; biểu tượng 20 (thanh trên 22); luôn có tên cho trình đọc màn hình |
 | Nút ghim đáy (`BottomActions`) | `BottomActions` | Nút chính trải ngang, lề 16, cách vùng cử chỉ 12. Phía trên có dải mờ 24 dp từ nền màn sang trong suốt, để dòng cuối không dính sát nút |
@@ -285,7 +285,7 @@ Màn trong `app/lib/ui/<tính năng>/` chỉ ghép các widget này. Cột "Thay
 | Biểu đồ 7 ngày | `data_viz` | Cột bo 4 ở đầu trên, màu như thanh; vạch mức khuyến nghị nét đứt chữ phụ; vạch giới hạn đỏ; chữ trục 11/14 chữ phụ; lưới ngang viền mờ |
 | Vòng năng lượng | `EnergyArcGauge` | Nét 8 trên rãnh, màu năng lượng; số giữa 28/34 đậm 700 |
 | Thanh tỷ lệ đạm, béo, carb | `MacroShareBar` | Cao 6; đạm thương hiệu, béo năng lượng, carb bổ sung |
-| Dòng thời gian (Lần uống hôm nay) | dòng thời gian tự dựng | Trong một thẻ nhóm. Cột giờ 15/22 đậm 600 số đều. Dấu 20: đã uống (thương hiệu, ✓); đến giờ (nền chọn, đồng hồ); chưa tới (vòng viền); bỏ qua (rãnh, gạch). Đường nối 2 dp viền mờ. Nút nhỏ 32 |
+| Dòng thời gian (Lần uống hôm nay) | dòng thời gian tự dựng | Trong một thẻ nhóm. Cột giờ 14/20 đậm 600 số đều. Dấu 18 (cao bằng một dòng phụ): đã uống (thương hiệu, ✓); đến giờ (nền chọn, đồng hồ); chưa tới (vòng viền); bỏ qua (rãnh, gạch). Đường nối 2 dp viền mờ. Nút nhỏ 32 |
 | Mốc giờ (thẻ lịch uống ở Bổ sung) | thẻ nhỏ mỗi giờ | Như nhãn trạng thái nhưng cao 24, chữ 13/18 số đều, dấu trạng thái 14 ở đầu |
 | Trống | `EmptyState` | Ô biểu tượng lớn theo trụ cột; câu 15/22 chữ phụ canh giữa, cách 12; một nút chính |
 | Lỗi tải | `ErrorState` | Ô biểu tượng lớn đỏ; câu; nút phụ "Thử lại" |
@@ -656,6 +656,31 @@ Làm sau khi PR #205, #206 gộp. Mỗi PR có test đi kèm và cài bản dev 
    - 4b: Bổ sung, Chi tiết sản phẩm, Hộp, Thêm sản phẩm, Xác nhận thành phần, Sửa dòng, Thông tin sản phẩm, Đặt lịch, Thêm giờ uống, Thời gian biểu, Lần uống hôm nay, Chưa đánh dấu, các bảng đáy lịch.
    - 4c: Bảng Ghi, Ghi món, các màn tìm, Khẩu phần, Sửa món, Nhập theo nhãn, Ghi nước, Buổi tập, Ghi bổ sung, Ghi lần uống, Nhật ký ngày.
    - 4d: Hôm nay, Chi tiết chất, Cảnh báo hôm nay, Cảnh báo sau khi ghi, Ghi nước nhanh. Xong 4d danh sách ngoại lệ rỗng.
+
+## Điều chỉnh khi làm
+
+PR 1 (nền móng, 10/12/2026):
+- **Chữ phụ và viền ô nhập ở chế độ sáng: #5E6B66** (thay #64726C). #64726C chỉ đạt 4,4:1 trên rãnh (nhãn "ước tính", thẻ lưu ý thông tin).
+- **Nền nhạt ở chế độ tối: 14%** (thay 16%). Số đỏ trên nền hổ phách 16% chỉ đạt 4,45:1.
+- **Nút không đặt đệm ngang cố định:** giữ đệm tự thu của Flutter, vì đệm cố định làm "Thêm dòng thành phần", "Đánh dấu cả 2" xuống dòng ở chữ 200%.
+- **Đuôi dòng mặc định là giá trị phụ 13/18 chữ phụ:** hai dòng giờ và kcal ở Nhật ký vừa dòng hai hàng cao 56.
+- **Khoảng đầu dòng đến chữ là token `AppSize.rowGap` (12).** Các chỗ tự canh theo khoảng này tính lại theo token:
+  - thẻ Nước và Lần uống tới;
+  - câu món ăn ở bảng cảnh báo;
+  - ô tích ở bảng Tạm dừng;
+  - nút ba chấm ở Thời gian biểu;
+  - phần mở ra ở Chi tiết sản phẩm;
+  - dòng Giao diện ở tab Tôi.
+- **Khung K1 làm ngay:** tiêu đề ba tab 22 sp đậm 700, thanh 56.
+- **Thanh ngày ở Hôm nay giữ cỡ nút của PR #206** (vùng chạm 48, phần nhìn thấy 40) tới PR 4d, vì cách tính chồng ô chạm dựa vào đó.
+- **Nút ✕ ở thẻ Lần uống tới:** nút 36 dp; lề phải tính để biểu tượng vẫn cách mép thẻ 16.
+- **Lần uống hôm nay:** dấu 18 (bằng một dòng phụ) và lề dòng 8 để cụm giờ, dấu vẫn nằm giữa dòng; cột giờ 14/20 đậm 600 để "Đánh dấu cả N" một dòng ở chữ 200%, 360 dp.
+- **Thẻ cảnh báo vượt giới hạn ở Hôm nay:** tên chất và lượng dùng cỡ tiêu đề thẻ lưu ý (15/22). Cỡ 17 cũ tràn 6 px ở chữ 200%.
+- **Nút xuống hàng trong thẻ lưu ý, thẻ "Bạn có biết", thẻ nhắc cách nhau 8.** Trước đây vùng chạm 48 tự tạo khoảng này.
+- **Chưa đổi ở PR 1, để PR 3 và PR 4:**
+  - thanh tab nổi (vẫn cao 64);
+  - dấu ✓ của nút chọn, thẻ lọc;
+  - màu theo nghĩa ở từng chỗ: cảnh báo vượt giới hạn vẫn nền hổ phách, số đỏ; mũi tên đạm béo carb vẫn hổ phách.
 
 ## Rủi ro
 

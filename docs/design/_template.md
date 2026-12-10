@@ -45,5 +45,5 @@ flowchart LR
 - [ ] Lời lẽ đúng vai tham chiếu, không viết tắt chuẩn
 - [ ] Ẩn số calo được tôn trọng
 - [ ] Tối đa 3 lần chạm cho thao tác chính
-- [ ] Cỡ chữ 200%, vùng chạm 48 dp, tương phản AA
+- [ ] Cỡ chữ 200%, vùng chạm 32 dp, tương phản AA
 - [ ] Không quảng cáo ở màn cảnh báo
