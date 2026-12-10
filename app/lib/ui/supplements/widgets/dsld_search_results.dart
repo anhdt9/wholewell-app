@@ -45,9 +45,9 @@ class DsldSearchResults extends StatelessWidget {
       itemCount: results.length + 1,
       itemBuilder: (context, i) {
         if (i == results.length) {
-          return ListTile(
-            leading: const Icon(Symbols.photo_camera),
-            title: Text(l10n.dsldNotFoundScan),
+          return ListRow(
+            leading: IconBadge(const Icon(Symbols.photo_camera), tone: context.dsColors.series2),
+            title: l10n.dsldNotFoundScan,
             trailing: const Icon(Symbols.chevron_right),
             onTap: onScanLabel,
           );
@@ -57,9 +57,9 @@ class DsldSearchResults extends StatelessWidget {
           if (item.brandName.isNotEmpty) item.brandName,
           if (item.servingSize.isNotEmpty) item.servingSize,
         ].join(' · ');
-        return ListTile(
-          title: Text(item.productName),
-          subtitle: sub.isEmpty ? null : Text(sub),
+        return ListRow(
+          title: item.productName,
+          subtitle: sub.isEmpty ? null : sub,
           trailing: const Icon(Symbols.chevron_right),
           onTap: () => onPick(item),
         );

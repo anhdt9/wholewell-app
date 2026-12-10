@@ -205,7 +205,6 @@ class _BrandRow extends StatelessWidget {
     final s = suggestion;
     final end = math.min(s.brand.length, s.matchStart + s.matchLength);
     final start = math.min(s.matchStart, end);
-    final style = theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w400);
     return Semantics(
       button: true,
       label: AppLocalizations.of(context).brandSuggestItemSemantics(s.brand),
@@ -213,20 +212,21 @@ class _BrandRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+          constraints: const BoxConstraints(minHeight: AppSize.row),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               // Tên dài thì xuống dòng, không cắt (chữ lớn).
               child: Text.rich(
                 TextSpan(
-                  style: style,
+                  style: theme.textTheme.bodyLarge,
                   children: [
                     TextSpan(text: s.brand.substring(0, start)),
                     TextSpan(
                       text: s.brand.substring(start, end),
-                      style: const TextStyle(fontWeight: FontWeight.w500),
+                      // Phần khớp chữ đang gõ: cùng cỡ, đậm 600.
+                      style: theme.textTheme.titleSmall,
                     ),
                     TextSpan(text: s.brand.substring(end)),
                   ],

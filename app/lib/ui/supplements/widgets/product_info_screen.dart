@@ -156,7 +156,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
       busy: _saving,
       hasChanges: () => _hasUnsavedChanges,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -261,7 +261,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: remaining),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(child: expiry),
       ],
     );
