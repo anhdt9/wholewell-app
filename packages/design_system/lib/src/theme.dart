@@ -83,6 +83,9 @@ ThemeData buildAppTheme({
     focusedBorder: outline(cs.primary, 2),
     errorBorder: outline(cs.error, 2),
     focusedErrorBorder: outline(cs.error, 2),
+    // Mặc định 48 làm ô có biểu tượng ở đuôi (danh sách thả, xóa chữ) cao hơn ô thường.
+    prefixIconConstraints: const BoxConstraints(minWidth: AppSize.iconButton, minHeight: AppSize.iconButton),
+    suffixIconConstraints: const BoxConstraints(minWidth: AppSize.iconButton, minHeight: AppSize.iconButton),
     // Lời dẫn và lỗi dài thì xuống dòng thay vì bị cắt (chữ lớn).
     helperMaxLines: 10,
     errorMaxLines: 5,
@@ -93,7 +96,6 @@ ThemeData buildAppTheme({
       color: states.contains(WidgetState.disabled) ? ds.fieldBorder.withValues(alpha: 0.38) : ds.fieldBorder,
     ),
   );
-  const iconSize = 24.0;
 
   return base.copyWith(
     appBarTheme: AppBarTheme(
@@ -106,6 +108,8 @@ ThemeData buildAppTheme({
       elevation: 0,
       scrolledUnderElevation: 0,
       toolbarHeight: AppSize.appBar,
+      // Biểu tượng của nút cuối thanh thẳng lề 16.
+      actionsPadding: const EdgeInsetsDirectional.only(end: AppSpacing.lg - AppSize.iconButtonInset),
       titleTextStyle: t.titleMedium?.copyWith(color: ds.textPrimary),
     ),
     cardTheme: CardThemeData(
@@ -158,7 +162,7 @@ ThemeData buildAppTheme({
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
         minimumSize: const Size.square(AppSize.iconButton),
-        padding: const EdgeInsets.all((AppSize.iconButton - iconSize) / 2),
+        padding: const EdgeInsets.all(AppSize.iconButtonInset),
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -188,6 +192,16 @@ ThemeData buildAppTheme({
         backgroundColor: WidgetStatePropertyAll(ds.raised),
         surfaceTintColor: const WidgetStatePropertyAll(_transparent),
         shape: const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: AppRadius.fieldRadius)),
+      ),
+    ),
+    // Dòng menu cao 40 (danh sách thả, menu ba chấm).
+    menuButtonTheme: MenuButtonThemeData(
+      style: MenuItemButton.styleFrom(
+        minimumSize: const Size(48, AppSize.row),
+        textStyle: t.bodyLarge,
+        foregroundColor: ds.textPrimary,
+        iconColor: ds.textSecondary,
+        visualDensity: VisualDensity.standard,
       ),
     ),
     menuTheme: MenuThemeData(

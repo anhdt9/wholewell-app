@@ -1,8 +1,8 @@
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Ô chọn trong danh sách thả của Material 3 (DropdownMenu): chỉ chọn, không gõ; rộng bằng chỗ chứa; giá trị dài hay
-/// chữ lớn thì xuống dòng; lỗi và lời dẫn dưới ô.
+/// Danh sách thả: như ô nhập (cao 44), chỉ chọn, không gõ; rộng bằng chỗ chứa; giá trị dài hay chữ lớn thì xuống dòng;
+/// lỗi và lời dẫn dưới ô. [T] có thể nhận null khi "không chọn gì" là một mục trong danh sách (`DsDropdown<int?>`).
 class DsDropdown<T> extends StatefulWidget {
   const DsDropdown({
     super.key,
@@ -68,7 +68,7 @@ class _DsDropdownState<T> extends State<DsDropdown<T>> {
     selectedTrailingIcon: const Icon(Symbols.arrow_drop_up),
     dropdownMenuEntries: [for (final e in widget.entries) DropdownMenuEntry<T>(value: e.value, label: e.label)],
     onSelected: (v) {
-      if (v != null) widget.onSelected(v);
+      if (v is T) widget.onSelected(v);
     },
   );
 }

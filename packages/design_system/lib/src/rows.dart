@@ -1,5 +1,7 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cards.dart';
 import 'ds_colors.dart';
 import 'pills.dart';
 import 'tokens.dart';
@@ -65,8 +67,10 @@ class ListRow extends StatelessWidget {
     super.key,
     this.leading,
     required this.title,
+    this.titleMaxLines,
     this.subtitle,
     this.trailing,
+    this.trailingOverhang = 0,
     this.onTap,
     this.enabled = true,
     this.subtitleMaxLines = 2,
@@ -78,11 +82,21 @@ class ListRow extends StatelessWidget {
     this.minHeight,
   });
 
+  /// Đệm trên dưới của dòng.
+  static const double verticalPadding = AppSpacing.sm;
+
   /// Ô biểu tượng (`IconBadge`), ô chọn hay nút radio; đặt giữa cột 32 dp.
   final Widget? leading;
   final String title;
+
+  /// null: tên dài thì xuống dòng; đặt số hàng thì phần thừa cắt "…".
+  final int? titleMaxLines;
   final String? subtitle;
   final Widget? trailing;
+
+  /// Phần trong suốt ở mép cuối của đuôi (ô chạm lớn hơn hình: [AppSize.iconButtonInset], [AppSize.checkboxInset]): đuôi
+  /// lấn vào đệm cuối chừng này để hình thẳng cột với mũi tên của dòng khác.
+  final double trailingOverhang;
   final VoidCallback? onTap;
   final bool enabled;
 
@@ -113,12 +127,12 @@ class ListRow extends StatelessWidget {
     final ds = context.dsColors;
     final horizontal = flush ? 0.0 : (GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg);
     return ListTile(
-      contentPadding: EdgeInsetsDirectional.symmetric(horizontal: horizontal),
+      contentPadding: EdgeInsetsDirectional.only(start: horizontal, end: horizontal - trailingOverhang),
       minLeadingWidth: AppSize.iconBadge,
       horizontalTitleGap: AppSize.rowGap,
-      minVerticalPadding: AppSpacing.sm,
+      minVerticalPadding: verticalPadding,
       // Một hàng có đầu dòng: ô 32 và đệm 8 trên dưới (48); không đầu dòng tối thiểu 40 (theme).
-      minTileHeight: minHeight ?? (leading == null ? null : AppSize.iconBadge + 2 * AppSpacing.sm),
+      minTileHeight: minHeight ?? (leading == null ? null : AppSize.iconBadge + 2 * verticalPadding),
       visualDensity: const VisualDensity(vertical: VisualDensity.minimumDensity),
       enabled: enabled,
       onTap: onTap,
@@ -128,7 +142,12 @@ class ListRow extends StatelessWidget {
               width: AppSize.iconBadge,
               child: Center(child: leading),
             ),
-      title: Text(title, style: tabularNumberStyle(destructive ? TextStyle(color: ds.danger.text) : null)),
+      title: Text(
+        title,
+        style: tabularNumberStyle(destructive ? TextStyle(color: ds.danger.text) : null),
+        maxLines: titleMaxLines,
+        overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
+      ),
       subtitle: subtitleWidget ?? (subtitle == null ? null : _subtitle()),
       trailing: trailing,
     );
@@ -161,12 +180,46 @@ extension on ListRow {
   }
 }
 
+/// Hàng nút nhỏ dưới chữ của một dòng (đặt trong `ListRow.subtitleWidget`): cách chữ 4, hai nút cách 8, hết chỗ thì xuống
+/// hàng. Mọi nút bên trong nhận kiểu nhỏ ([DsButtonStyles.small]).
+class RowActions extends StatelessWidget {
+  const RowActions({super.key, required this.children, this.padding = const EdgeInsets.only(top: AppSpacing.xs)});
+
+  final List<Widget> children;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final small = DsButtonStyles.small(context);
+    return FilledButtonTheme(
+      data: FilledButtonThemeData(style: small.merge(theme.filledButtonTheme.style)),
+      child: OutlinedButtonTheme(
+        data: OutlinedButtonThemeData(style: small.merge(theme.outlinedButtonTheme.style)),
+        child: Padding(
+          padding: padding,
+          child: Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: children),
+        ),
+      ),
+    );
+  }
+}
+
 /// Dòng con (thiết kế dai-tu-giao-dien, mục Nhóm, dòng): không đầu dòng, thẳng đầu chữ của dòng cha ([indent]); tên
-/// 13/18 đậm 500, giá trị 13/18 số đều bên phải; đệm dọc 8 (cao 34).
+/// 13/18 đậm 500, dòng phụ 13/18 chữ phụ, giá trị 13/18 đậm 500 số đều bên phải; đệm dọc 8 (một hàng cao 34). Chữ lớn
+/// thì giá trị xuống dưới tên, để tên có cả bề ngang.
 class ListSubRow extends StatelessWidget {
-  const ListSubRow({super.key, required this.title, this.value, this.indent = GroupCard.iconRowTextInset, this.onTap});
+  const ListSubRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.value,
+    this.indent = GroupCard.iconRowTextInset,
+    this.onTap,
+  });
 
   final String title;
+  final String? subtitle;
   final String? value;
 
   /// Lề trái: đầu chữ của dòng cha (56 khi dòng cha có đầu dòng, 28 khi không).
@@ -178,26 +231,111 @@ class ListSubRow extends StatelessWidget {
     final ds = context.dsColors;
     final t = Theme.of(context).textTheme;
     final end = GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg;
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final strong = tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textPrimary, fontWeight: FontWeight.w500));
+    final amount = value == null || value!.isEmpty ? null : Text(value!, style: strong);
     final row = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(indent, AppSpacing.sm, end, AppSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(
-              title,
-              style: t.bodyMedium?.copyWith(color: ds.textPrimary, fontWeight: FontWeight.w500),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: strong),
+                if (subtitle != null && subtitle!.isNotEmpty)
+                  Text(subtitle!, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary))),
+                if (large && amount != null) amount,
+              ],
             ),
           ),
-          if (value != null) ...[
-            const SizedBox(width: AppSpacing.sm),
-            Text(value!, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textPrimary))),
-          ],
+          if (!large && amount != null) ...[const SizedBox(width: AppSpacing.sm), amount],
         ],
       ),
     );
     return onTap == null ? row : InkWell(onTap: onTap, child: row);
   }
+}
+
+/// Dòng gập mở (thiết kế dai-tu-giao-dien, mục Nhóm, dòng; thay `ExpansionTile` đặt trong màn): tên như [ListRow], mũi
+/// tên lên xuống ở đuôi; [children] là dòng con ([ListSubRow]) hay đoạn chữ, không có vạch chia.
+class ExpandRow extends StatefulWidget {
+  const ExpandRow({
+    super.key,
+    this.leading,
+    required this.title,
+    required this.children,
+    this.initiallyExpanded = false,
+    this.onExpansionChanged,
+  });
+
+  final Widget? leading;
+  final String title;
+  final List<Widget> children;
+  final bool initiallyExpanded;
+  final ValueChanged<bool>? onExpansionChanged;
+
+  /// Đoạn chữ bên trong dòng gập mở, thẳng đầu chữ của dòng cha có đầu dòng.
+  static const EdgeInsetsGeometry textPadding = EdgeInsetsDirectional.fromSTEB(
+    GroupCard.iconRowTextInset,
+    0,
+    AppSpacing.md,
+    AppSpacing.md,
+  );
+
+  @override
+  State<ExpandRow> createState() => _ExpandRowState();
+}
+
+class _ExpandRowState extends State<ExpandRow> {
+  late bool _expanded = widget.initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final leading = widget.leading;
+    final horizontal = GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg;
+    return ExpansionTile(
+      tilePadding: EdgeInsetsDirectional.symmetric(horizontal: horizontal),
+      minTileHeight: leading == null ? null : AppSize.iconBadge + 2 * ListRow.verticalPadding,
+      visualDensity: const VisualDensity(vertical: VisualDensity.minimumDensity),
+      leading: leading == null
+          ? null
+          : SizedBox(
+              width: AppSize.iconBadge,
+              child: Center(child: leading),
+            ),
+      title: Text(widget.title, style: tabularNumberStyle(null)),
+      // Cùng mũi tên với tiêu đề nhóm gập mở (`SectionHeader`).
+      trailing: Icon(_expanded ? Symbols.expand_less : Symbols.expand_more, color: context.dsColors.textSecondary),
+      // Không kẻ đường trên, dưới khi mở: vạch chia do thẻ nhóm kẻ giữa các dòng.
+      shape: const Border(),
+      collapsedShape: const Border(),
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      initiallyExpanded: widget.initiallyExpanded,
+      onExpansionChanged: (expanded) {
+        setState(() => _expanded = expanded);
+        widget.onExpansionChanged?.call(expanded);
+      },
+      children: widget.children,
+    );
+  }
+}
+
+/// Công tắc đúng cỡ hình 52 × 32: `Switch` của Flutter rộng 60, thừa 4 trong suốt mỗi bên, nên để nguyên thì không thẳng
+/// cột đuôi của dòng khác và chiếm chỗ của tên dòng.
+class DsSwitch extends StatelessWidget {
+  const DsSwitch({super.key, required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    widthFactor: 52 / 60,
+    heightFactor: 1,
+    child: Switch(value: value, onChanged: onChanged),
+  );
 }
 
 /// Dòng có công tắc ở đuôi (thay `SwitchListTile`): chạm cả dòng là bật tắt; trình đọc màn hình đọc một nút gồm tên,
@@ -231,14 +369,15 @@ class SwitchRow extends StatelessWidget {
         subtitleMaxLines: null,
         enabled: changed != null,
         onTap: changed == null ? null : () => changed(!value),
-        trailing: Switch(value: value, onChanged: changed),
+        trailing: DsSwitch(value: value, onChanged: changed),
       ),
     );
   }
 }
 
 /// Dòng có ô chọn ở đầu dòng (thay `CheckboxListTile`): ô chọn trong cột 32 dp nên chữ thẳng các dòng có ô biểu tượng;
-/// chạm cả dòng là đổi.
+/// chạm cả dòng là đổi. [atEnd]: ô chọn ở đuôi, cạnh ngoài thẳng cột biểu tượng đuôi của dòng khác, chữ vẫn thẳng cột
+/// chữ; dùng khi ô chọn là tùy chọn của dòng trên nó, không phải một mục trong danh sách.
 class CheckboxRow extends StatelessWidget {
   const CheckboxRow({
     super.key,
@@ -247,12 +386,14 @@ class CheckboxRow extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.trailing,
+    this.atEnd = false,
     this.flush = false,
     this.isError = false,
-  });
+  }) : assert(!atEnd || trailing == null, 'the checkbox takes the trailing slot');
 
   final String title;
   final String? subtitle;
+  final bool atEnd;
 
   /// Không đệm ngang (trong hộp thoại).
   final bool flush;
@@ -269,19 +410,21 @@ class CheckboxRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final changed = onChanged;
     void toggle() => changed?.call(!(value ?? false));
+    final checkbox = Checkbox(
+      value: value,
+      isError: isError,
+      tristate: value == null,
+      onChanged: changed == null ? null : (_) => toggle(),
+    );
     return MergeSemantics(
       child: ListRow(
-        leading: Checkbox(
-          value: value,
-          isError: isError,
-          tristate: value == null,
-          onChanged: changed == null ? null : (_) => toggle(),
-        ),
+        leading: atEnd ? const SizedBox.shrink() : checkbox,
         title: title,
         subtitle: subtitle,
         subtitleStyle: isError ? TextStyle(color: context.dsColors.danger.text) : null,
         subtitleMaxLines: null,
-        trailing: trailing,
+        trailing: atEnd ? checkbox : trailing,
+        trailingOverhang: atEnd ? AppSize.checkboxInset : 0,
         flush: flush,
         enabled: changed != null,
         onTap: changed == null ? null : toggle,

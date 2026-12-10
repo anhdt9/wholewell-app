@@ -45,8 +45,17 @@ abstract final class AppSize {
   /// Vùng chạm tối thiểu.
   static const double minTarget = 32;
 
+  /// Biểu tượng đuôi dòng, trong nút biểu tượng.
+  static const double icon = 24;
+
   /// Nút biểu tượng đứng riêng.
   static const double iconButton = 36;
+
+  /// Phần trong suốt mỗi bên của nút biểu tượng quanh biểu tượng của nó.
+  static const double iconButtonInset = (iconButton - icon) / 2;
+
+  /// Phần trong suốt mỗi bên của ô chọn (ô chạm 40, hình vuông 18).
+  static const double checkboxInset = (40 - 18) / 2;
 
   /// Nút chính, phụ, viền.
   static const double button = 40;
@@ -69,11 +78,27 @@ abstract final class AppSize {
   /// Khoảng từ đầu dòng (ô biểu tượng, biểu tượng, ô chọn) đến chữ của dòng danh sách.
   static const double rowGap = AppSpacing.md;
 
+  /// Dòng một hàng không có đầu dòng.
+  static const double row = 40;
+
   /// Ô biểu tượng đầu dòng (biểu tượng 18 bên trong); cũng là bề rộng cột đầu dòng.
   static const double iconBadge = 32;
 
   /// Ô biểu tượng lớn của trạng thái trống, lỗi (biểu tượng 24 bên trong).
   static const double iconBadgeLarge = 48;
+}
+
+/// Màu vẽ trên ảnh camera (khung ngắm, nút đèn): không theo chế độ sáng tối vì nền là ảnh, không phải màn.
+abstract final class AppCameraColors {
+  /// Nét khung ngắm, biểu tượng nút đèn khi tắt, nền nút đèn khi bật.
+  static const Color light = Color(0xFFFFFFFF);
+
+  /// Vùng tối ngoài khung ngắm.
+  static const Color shade = Color(0x66000000);
+
+  /// Nền nút đèn khi tắt; biểu tượng khi bật.
+  static const Color control = Color(0x8A000000);
+  static const Color onLight = Color(0xDD000000);
 }
 
 /// Kiểu chữ số thẳng hàng cho số đo (kcal, mg, %, giờ…).
