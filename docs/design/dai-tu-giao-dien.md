@@ -756,6 +756,29 @@ PR 4c (các màn ghi và Nhật ký ngày, 10/12/2026):
 - **Màu ô biểu tượng theo trụ cột ở mọi dòng giờ:** món xanh lá, bổ sung xanh dương, nước xanh trời, buổi tập đỏ hồng.
 - Các màn của PR này không còn chỗ tự dựng thành phần; cả app còn 33 chỗ trong 11 tệp, đều ở Hôm nay và Chi tiết chất.
 
+PR 4d (Hôm nay, Chi tiết chất, các bảng cảnh báo, 10/12/2026):
+- **Khuôn dùng chung thêm vào `design_system`:**
+  - `GroupCard` theo mức: thẻ cảnh báo gồm nhiều mục, vạch chia cùng màu mức;
+  - `CardDivider`: vạch ngăn hai phần của một thẻ nội dung;
+  - `BigNumber`: số lớn kèm đơn vị;
+  - `SectionNote`: câu chữ phụ dưới tiêu đề nhóm hoặc dưới thẻ;
+  - `Legend`: chú giải của thanh và biểu đồ;
+  - nút chọn chừa chỗ cho nhãn dài nhất, nên đổi ngày không làm nút xê dịch.
+- **Khung "Cảnh báo hôm nay":** một thẻ, mỗi cảnh báo một dòng có vạch chia (trước là các thẻ lồng trong thẻ). Có chất vượt giới hạn thì thẻ đỏ; chỉ có đường bổ sung thì thẻ hổ phách.
+- **Thẻ Nước:**
+  - có lại mũi tên theo bố cục mẫu (chủ dự án bỏ ngày 07/12/2026, trước thiết kế này), vì chạm thẻ mở Ghi nước;
+  - số 28 và hai nút ghi nhanh cùng hàng. Nút ghi "+50 ml" bằng chữ, bỏ biểu tượng ＋, để bốn chữ số vẫn vừa một hàng ở 360 dp;
+  - luôn chừa chỗ cho bốn chữ số: chạm liền tay qua mốc 1.000 ml thì nút và cỡ thẻ đứng yên.
+- **Danh sách vi chất:** một thẻ, không vạch chia, vì thanh của mỗi dòng đã ngăn các dòng. Đệm dọc 4 thay 6: khung thanh đã chừa 3 mỗi phía cho vạch mốc, nên hai dòng vẫn cách nhau 12.
+- **Nhãn đỏ "Vượt"** sau tên chất vượt giới hạn là chữ mới duy nhất, theo bảng Thành phần ở trên.
+- **Đạm, béo, carb ngoài khoảng:** mũi tên lên, xuống màu chữ phụ thay hổ phách, vì không phải cảnh báo (quyết định 5).
+- **Thanh ngày:** nút 36, vùng chạm bằng phần nhìn thấy, đặt liền nhau nên không cần chồng ô chạm. Chuông và » thẳng lề 16. Ngày khác hôm nay chỉ khác màu chữ, không khác độ đậm.
+- **Thanh tab nổi:** cao 60, viền mờ thay đổ bóng.
+- **Bảng Cảnh báo hôm nay:** tiêu đề mục dùng tiêu đề nhóm chuẩn (trước là kiểu riêng có biểu tượng và màu); đường bổ sung thành thẻ lưu ý hổ phách.
+- **Cảnh báo sau khi ghi:** "Sửa", "Thêm hộp" là nút viền nhỏ ở đuôi dòng.
+- **Chi tiết chất:** phần đóng góp vào một thẻ, từng lần là dòng con; biểu đồ có lưới ngang, cột bo đầu trên, vạch giới hạn đỏ.
+- **Không còn chỗ tự dựng thành phần.** Luật kiểm nay áp cho cả `ui/common`, `ui/core`; chỉ giữ ba chỗ cố ý: ô mẫu màu, họa tiết của thanh tỷ lệ, vạch ngăn ở bảng Tạm dừng.
+
 ## Rủi ro
 
 - **Vùng chạm nhỏ hơn (32–36 dp)** khó chạm hơn với ngón tay to. Giữ khoảng cách ít nhất 8 dp giữa hai chỗ chạm cạnh nhau.
