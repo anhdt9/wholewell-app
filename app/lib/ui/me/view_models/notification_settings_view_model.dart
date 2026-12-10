@@ -62,6 +62,7 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   /// Đã bật nhắc giờ và có quyền thông báo nhưng chưa được đặt báo thức chính xác: cần xin thêm.
   bool get needsExactAlarms => enabled && _hasPermission && !_exactAlarmsOk;
 
+  /// Đang lưu một thay đổi bất kỳ của màn (bật, tắt, một công tắc): chạm thêm vào công tắc thì bỏ qua.
   bool get busy => enable.running || disable.running || setShowDetails.running || setLowStock.running;
 
   /// Đọc lại quyền gửi thông báo và báo thức chính xác.
