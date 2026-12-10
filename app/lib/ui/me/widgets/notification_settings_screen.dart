@@ -67,30 +67,25 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     }
   }
 
-  Future<void> _toggle(bool on) async {
-    final cmd = on ? _vm.enable : _vm.disable;
-    await cmd.execute();
+  /// Lưu một công tắc. Đang lưu thì chạm thêm ở công tắc nào cũng bỏ qua, nhưng không công tắc nào mờ đi: lưu chỉ mất
+  /// một thoáng, mờ rồi sáng lại trông như nháy (chủ dự án báo 10/12/2026).
+  Future<void> _save(Command<Object?> cmd, Future<void> Function() execute) async {
+    if (_vm.busy) return;
+    await execute();
     if (!mounted) return;
     final failed = cmd.error;
     cmd.clearResult();
     if (failed) AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
   }
 
-  Future<void> _toggleShowDetails(bool v) async {
-    await _vm.setShowDetails.execute(v);
-    if (!mounted) return;
-    final failed = _vm.setShowDetails.error;
-    _vm.setShowDetails.clearResult();
-    if (failed) AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
+  Future<void> _toggle(bool on) {
+    final cmd = on ? _vm.enable : _vm.disable;
+    return _save(cmd, cmd.execute);
   }
 
-  Future<void> _toggleLowStock(bool on) async {
-    await _vm.setLowStock.execute(on);
-    if (!mounted) return;
-    final failed = _vm.setLowStock.error;
-    _vm.setLowStock.clearResult();
-    if (failed) AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
-  }
+  Future<void> _toggleShowDetails(bool v) => _save(_vm.setShowDetails, () => _vm.setShowDetails.execute(v));
+
+  Future<void> _toggleLowStock(bool on) => _save(_vm.setLowStock, () => _vm.setLowStock.execute(on));
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -101,7 +96,6 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
-    final busy = vm.busy;
     final t = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -126,7 +120,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 children: [
                   CheckboxRow(
                     value: _checked,
-                    onChanged: busy ? null : (v) => setState(() => _checked = v),
+                    onChanged: vm.enable.running ? null : (v) => setState(() => _checked = v),
                     title: l10n.remindersConsent,
                   ),
                 ],
@@ -141,14 +135,15 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                   SwitchRow(
                     title: l10n.remindersSwitch,
                     subtitle: l10n.remindersSwitchHint,
-                    value: true,
-                    onChanged: busy ? null : _toggle,
+                    // Tắt: gạt sang tắt ngay trong lúc hủy lịch nhắc, xong thì màn đổi sang lời mời bật.
+                    value: !vm.disable.running,
+                    onChanged: _toggle,
                   ),
                   SwitchRow(
                     title: l10n.remindersShowDetails,
                     subtitle: l10n.remindersShowDetailsExample,
                     value: vm.showDetails,
-                    onChanged: busy ? null : _toggleShowDetails,
+                    onChanged: _toggleShowDetails,
                   ),
                 ],
               ),
@@ -163,7 +158,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     title: l10n.remindersLowStock,
                     subtitle: l10n.remindersLowStockHint,
                     value: vm.lowStockNotice,
-                    onChanged: busy ? null : _toggleLowStock,
+                    onChanged: _toggleLowStock,
                   ),
                 ],
               ),
@@ -198,16 +193,17 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   }
 
   /// Nút ghim đáy. Chưa bật: nút bật, khóa tới khi tích đồng ý. Lần đầu bật mà máy chưa cho nhắc đúng giờ: xin thêm.
+  /// Chỉ khóa trong lúc đang bật: lúc lưu công tắc hay lúc tắt nhắc giờ sắp xong (màn đã đổi), nút không mờ đi rồi sáng lại.
   Widget? _bottomActions(AppLocalizations l10n) {
     final vm = _vm;
-    final busy = vm.busy;
+    final enabling = vm.enable.running;
     if (!vm.enabled) {
       return BottomActions(
         children: [
-          FilledButton(onPressed: _checked && !busy ? _enableFirstTime : null, child: Text(l10n.remindersEnable)),
+          FilledButton(onPressed: _checked && !enabling ? _enableFirstTime : null, child: Text(l10n.remindersEnable)),
           if (widget.firstSetupFlow)
             TextButton(
-              onPressed: busy ? null : () => Navigator.of(context).pop(false),
+              onPressed: enabling ? null : () => Navigator.of(context).pop(false),
               child: Text(l10n.reminderLater),
             ),
         ],
@@ -216,8 +212,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     if (!widget.firstSetupFlow || !vm.needsExactAlarms) return null;
     return BottomActions(
       children: [
-        FilledButton(onPressed: busy ? null : vm.openExactAlarmSettings, child: Text(l10n.remindersAllowExact)),
-        TextButton(onPressed: busy ? null : () => Navigator.of(context).pop(true), child: Text(l10n.reminderLater)),
+        FilledButton(onPressed: vm.openExactAlarmSettings, child: Text(l10n.remindersAllowExact)),
+        TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.reminderLater)),
       ],
     );
   }

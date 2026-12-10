@@ -626,7 +626,7 @@ Lúc 22:00, nếu chưa đánh dấu: hiện lại đúng thông báo trên (kê
 | Ghi lần uống, giờ chưa tới | — | "Đặt nhắc" quay như "Lưu" | "Chưa lưu được" như hiện nay; lượng sai: "Nhập lượng lớn hơn 0." | Thẻ báo trước vượt giới hạn |
 | Thời gian biểu, Chi tiết sản phẩm | Không có lịch một lần: không có nhóm, không có dòng | Như hiện nay | Như hiện nay | Như hiện nay |
 | Thông báo nhắc giờ | — | — | Hoãn không đặt được (máy chặn báo thức): thông báo giữ nguyên, không đổi | — |
-| Nhắc giờ, công tắc sắp hết | Nhắc giờ tắt: không có công tắc | Công tắc khóa trong lúc ghi | "Chưa lưu được" như hiện nay | — |
+| Nhắc giờ, công tắc sắp hết | Nhắc giờ tắt: không có công tắc | Đang ghi: chạm thêm thì bỏ qua, công tắc không mờ đi (chủ dự án báo nháy 10/12/2026) | "Chưa lưu được" như hiện nay | — |
 
 ### Nội dung chữ
 

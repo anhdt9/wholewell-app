@@ -19,6 +19,9 @@ class FakeSettingsRepository implements SettingsRepository {
   /// Lỗi trả cho lần ghi kế tiếp (null: ghi được).
   Exception? nextWriteError;
 
+  /// Có thì mọi lần ghi chờ tới khi xong, để test trạng thái "đang lưu".
+  Future<void>? writeGate;
+
   /// Số người đang nghe.
   int get watchers => _handles.length;
 
@@ -197,7 +200,8 @@ class FakeSettingsRepository implements SettingsRepository {
     data = _copy(clearAgeBumped: true);
   });
 
-  Result<void> _write(void Function() apply) {
+  Future<Result<void>> _write(void Function() apply) async {
+    if (writeGate case final gate?) await gate;
     final e = nextWriteError;
     if (e != null) {
       nextWriteError = null;

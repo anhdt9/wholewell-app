@@ -1,6 +1,8 @@
 // Màn con của tab Tôi (PR 6.8b): Hồ sơ, Giờ trong ngày, Nhắc giờ, Quyền riêng tư, Nguồn số liệu; ViewModel và màn
 // dùng bản giả repository. Luồng thật (mở từ tab Tôi, nút Sửa trên Hôm nay) nằm ở
 // test/meal_toggles_and_reminder_details_test.dart, test/eligibility_caution_water_test.dart.
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
@@ -362,6 +364,57 @@ void main() {
     expect(result(), isTrue);
     expect(scheduler.openedExactAlarmSettingsCount, 0);
   });
+
+  testWidgets(
+    'màn Nhắc giờ: đang lưu một công tắc thì công tắc khác không mờ, chạm thêm thì bỏ qua (chủ dự án báo nháy '
+    '10/12/2026)',
+    (tester) async {
+      final settings = FakeSettingsRepository(SettingsData(notificationConsent: _notifications));
+      final vm = NotificationSettingsViewModel(settings: settings, notifications: FakeNotificationService());
+      addTearDown(vm.dispose);
+      await pumpScreen(tester, NotificationSettingsScreen(viewModel: vm));
+      const reminders = 'Thông báo nhắc giờ';
+      const details = 'Hiện tên sản phẩm trên thông báo';
+      const lowStock = 'Báo khi sản phẩm sắp hết';
+      Switch switchOf(String title) => tester.widget<Switch>(
+        find.descendant(of: find.widgetWithText(SwitchRow, title), matching: find.byType(Switch)),
+      );
+      void expectNoneDimmed(String when) {
+        for (final title in [reminders, details, lowStock]) {
+          expect(switchOf(title).onChanged, isNotNull, reason: '$title không mờ $when');
+        }
+      }
+
+      var gate = Completer<void>();
+      settings.writeGate = gate.future;
+      await tester.tap(find.text(lowStock));
+      await tester.pump();
+      expect(vm.setLowStock.running, isTrue);
+      expectNoneDimmed('khi đang lưu "sắp hết"');
+      await tester.tap(find.text(details));
+      await tester.pump();
+      expect(vm.setShowDetails.running, isFalse, reason: 'đang lưu thì chạm thêm bỏ qua');
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(settings.writes, ['lowStock:off']);
+      expect(switchOf(lowStock).value, isFalse);
+      expect(switchOf(details).value, isTrue, reason: 'mặc định bật; lần chạm lúc đang lưu không đổi gì');
+
+      // Tắt nhắc giờ: công tắc gạt sang tắt ngay trong lúc hủy lịch, hai công tắc kia vẫn sáng.
+      gate = Completer<void>();
+      settings.writeGate = gate.future;
+      await tester.tap(find.text(reminders));
+      await tester.pump();
+      expect(vm.disable.running, isTrue);
+      expect(switchOf(reminders).value, isFalse);
+      expectNoneDimmed('khi đang tắt nhắc giờ');
+      gate.complete();
+      settings.writeGate = null;
+      await tester.pumpAndSettle();
+      expect(vm.enabled, isFalse);
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).onChanged, isNotNull, reason: 'ô đồng ý không mờ');
+    },
+  );
 
   testWidgets('màn Quyền riêng tư: Drive, xuất dữ liệu, rút đồng ý đánh sẵn ô xóa bản trên Drive', (tester) async {
     final settings = FakeSettingsRepository(
