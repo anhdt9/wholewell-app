@@ -31,7 +31,7 @@ sealed class DiaryItem {
   /// Giờ dùng để xếp (món, nước: giờ ghi; bổ sung: giờ uống; buổi tập: giờ bắt đầu).
   DateTime get at;
 
-  /// Thứ tự khi cùng giờ: món, bổ sung, nước, buổi tập.
+  /// Thứ tự loại: món, bổ sung, nước, buổi tập. Danh sách mới nhất trước xếp ngược thứ tự này khi cùng giờ.
   int get _kindOrder;
 }
 
@@ -162,23 +162,32 @@ class DiaryViewModel extends ChangeNotifier {
 
   /// Đang bật "Ẩn số calo".
   bool get hideCalories => _settings?.value.hideCalories ?? false;
-  List<FoodEntry> get foods => [
+  // Các mục mới nhất trước, ở mọi chế độ của Nhật ký (chủ dự án yêu cầu 10/12/2026); cùng giờ thì mục ghi sau trước.
+  List<FoodEntry> get foods => _newestFirst([
     for (final f in _data.foods)
       if (_shown(JournalEntryKind.food, f.id)) f,
-  ];
-  List<DoseEntry> get doses => [
+  ], (f) => (f.at, f.id));
+  List<DoseEntry> get doses => _newestFirst([
     for (final d in _data.doses)
       if (_shown(JournalEntryKind.dose, d.id)) d,
-  ];
-  List<WaterRecord> get waters => [
+  ], (d) => (d.at, d.id));
+  List<WaterRecord> get waters => _newestFirst([
     for (final w in _water?.value ?? const <WaterRecord>[])
       if (_shown(JournalEntryKind.water, w.id)) w,
-  ];
+  ], (w) => (w.at, w.id));
   double get waterTotalMl => waters.fold<double>(0, (s, w) => s + w.ml);
-  List<WorkoutRecord> get workouts => [
+  List<WorkoutRecord> get workouts => _newestFirst([
     for (final w in _data.workouts)
       if (_shown(JournalEntryKind.workout, w.id)) w,
-  ];
+  ], (w) => (w.startAt, w.id));
+
+  static List<T> _newestFirst<T>(List<T> items, (DateTime, int) Function(T) key) => items
+    ..sort((a, b) {
+      final (atA, idA) = key(a);
+      final (atB, idB) = key(b);
+      final c = atB.compareTo(atA);
+      return c != 0 ? c : idB.compareTo(idA);
+    });
 
   bool? _sortOverride;
 
@@ -193,8 +202,8 @@ class DiaryViewModel extends ChangeNotifier {
     await _settingsRepo.setDiarySort(byTime: byTime);
   }
 
-  /// Các mục đang hiện theo bộ lọc, xếp theo giờ tăng dần; cùng giờ thì món, bổ sung, nước, buổi tập, rồi theo thứ
-  /// tự ghi.
+  /// Các mục đang hiện theo bộ lọc, mới nhất trước (chủ dự án yêu cầu 10/12/2026); cùng giờ thì buổi tập, nước, bổ
+  /// sung, món, rồi mục ghi sau trước.
   List<DiaryItem> timeline({required bool food, required bool supplement, required bool water, required bool workout}) {
     final items = <DiaryItem>[
       if (food)
@@ -208,9 +217,9 @@ class DiaryViewModel extends ChangeNotifier {
     ];
     final indexed = [for (var i = 0; i < items.length; i++) (i, items[i])];
     indexed.sort((a, b) {
-      final c = a.$2.at.compareTo(b.$2.at);
+      final c = b.$2.at.compareTo(a.$2.at);
       if (c != 0) return c;
-      final k = a.$2._kindOrder.compareTo(b.$2._kindOrder);
+      final k = b.$2._kindOrder.compareTo(a.$2._kindOrder);
       return k != 0 ? k : a.$1.compareTo(b.$1);
     });
     return [for (final (_, it) in indexed) it];
@@ -230,7 +239,7 @@ class DiaryViewModel extends ChangeNotifier {
 
   /// [limit] lần ghi mới nhất của ngày, mới nhất trước (mục "Đã ghi hôm nay" ở Hôm nay, đặc tả today-diary-merge).
   List<DiaryItem> recent(int limit) =>
-      timeline(food: true, supplement: true, water: true, workout: true).reversed.take(limit).toList();
+      timeline(food: true, supplement: true, water: true, workout: true).take(limit).toList();
 
   /// ViewModel của màn Sửa món (màn hủy khi đóng).
   EditFoodViewModel createEditFood(FoodEntry entry) =>

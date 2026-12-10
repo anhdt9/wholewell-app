@@ -79,7 +79,7 @@ flowchart LR
 
 ```
 ┌──────────────────────────────────┐
-│ ←  Nhật ký, 8/12 ▾               │
+│ ←  Nhật ký, hôm nay 8/12 ▾       │
 │ [Tất cả][Món][Bổ sung][Nước][Tập]│
 │ …như tab Nhật ký hiện nay…       │
 └──────────────────────────────────┘
@@ -102,7 +102,7 @@ flowchart LR
 | Tiêu đề mục | Đã ghi hôm nay · Đã ghi ngày {d/m} |
 | Nút cuối mục | Xem tất cả ({n}) · Mở Nhật ký ngày |
 | Xóa | Đã xóa {tên} · Hoàn tác |
-| Tiêu đề màn con | Nhật ký, {ngày} |
+| Tiêu đề màn con | Nhật ký, hôm nay {d/m} · Nhật ký, hôm qua {d/m} · Nhật ký, {thứ} {d/m} (vd. "Nhật ký, thứ ba 8/12") · năm khác: Nhật ký, {d/m/yyyy}. Ghi ngày như thanh trên của Hôm nay (chủ dự án yêu cầu 10/12/2026) |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

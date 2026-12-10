@@ -7,9 +7,12 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/portion_label.dart';
+import 'package:wholewell/l10n/app_localizations.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
 import 'package:wholewell/ui/design_system/tokens.dart';
+import 'package:wholewell/ui/diary/widgets/diary_day_screen.dart';
+import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -136,11 +139,12 @@ void main() {
       expect(find.byTooltip('Đang xếp theo giờ. Chạm để xếp theo bữa'), findsOneWidget);
       expect(find.text('Bữa sáng'), findsNothing);
       expect(find.text('Buổi tập'), findsOneWidget, reason: 'chỉ còn chip Buổi tập, không tiêu đề nhóm');
+      // Mới nhất ở trên (chủ dự án yêu cầu 10/12/2026).
       expect(_rowTitles(tester, ['Rau luộc', 'Viên kẽm', '250 ml', 'Phở bò']), [
-        'Rau luộc',
-        'Viên kẽm',
-        '250 ml',
         'Phở bò',
+        '250 ml',
+        'Viên kẽm',
+        'Rau luộc',
       ]);
       final toggle = tester.widget<IconButton>(find.ancestor(of: _sortButton, matching: find.byType(IconButton)));
       expect(toggle.isSelected, isTrue);
@@ -165,6 +169,38 @@ void main() {
       expect(find.text('Bữa sáng'), findsOneWidget);
       expect(await state.journal.getUiState('diary_sort'), 'meal');
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Theo bữa: trong từng nhóm, mục mới nhất ở trên (chủ dự án yêu cầu 10/12/2026)', (tester) async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _seed(state);
+      await _food(state, 'Bánh mì', _at(state, 7, 40), Meal.breakfast, 'ổ');
+      await state.journal.addWater(_at(state, 10, 0), 150);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await _openDiary(tester);
+      expect(find.text('Bữa sáng'), findsOneWidget, reason: 'mặc định theo bữa');
+      expect(_rowTitles(tester, ['Rau luộc', 'Bánh mì']), ['Bánh mì', 'Rau luộc']);
+      await tester.scrollUntilVisible(
+        find.text('250 ml'),
+        100,
+        scrollable: find.descendant(of: find.byType(DiaryScreen), matching: find.byType(Scrollable)).first,
+      );
+      expect(_rowTitles(tester, ['250 ml', '150 ml']), ['150 ml', '250 ml']);
+      expect(tester.takeException(), isNull);
+    });
+
+    test('tiêu đề Nhật ký: hôm nay, hôm qua, thứ trong tuần, năm khác (chủ dự án yêu cầu 10/12/2026)', () {
+      final l10n = lookupAppLocalizations(const Locale('vi'));
+      // 10/12/2026 là thứ năm.
+      final now = DateTime(2026, 12, 10, 9);
+      expect(diaryDayTitle(l10n, DateTime(2026, 12, 10), now), 'Nhật ký, hôm nay 10/12');
+      expect(diaryDayTitle(l10n, DateTime(2026, 12, 9), now), 'Nhật ký, hôm qua 9/12');
+      expect(diaryDayTitle(l10n, DateTime(2026, 12, 8), now), 'Nhật ký, thứ ba 8/12');
+      expect(diaryDayTitle(l10n, DateTime(2026, 12, 6), now), 'Nhật ký, chủ nhật 6/12');
+      expect(diaryDayTitle(l10n, DateTime(2026, 12, 31), DateTime(2027, 1, 1, 7)), 'Nhật ký, hôm qua 31/12');
+      expect(diaryDayTitle(l10n, DateTime(2025, 12, 8), now), 'Nhật ký, 8/12/2025');
     });
 
     testWidgets('Theo giờ: chạm dòng mở màn sửa; vuốt xóa lần uống vẫn được', (tester) async {

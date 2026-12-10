@@ -2825,7 +2825,7 @@
   "@wipeFailedSnack": {
     "description": "Snack khi xóa toàn bộ dữ liệu lỗi."
   },
-  "dayTimesIntro": "Dùng để tự chọn bữa ăn và gợi ý xếp lịch vitamin D, canxi.",
+  "dayTimesIntro": "Dùng để tự chọn bữa ăn và gợi ý xếp lịch.",
   "@dayTimesIntro": {
     "description": "Giờ trong ngày: giới thiệu."
   },
@@ -6001,15 +6001,57 @@
   "@diaryRecentOpenDay": {
     "description": "Cuối mục Đã ghi khi ngày có từ 6 lần ghi trở xuống: mở Nhật ký ngày (lọc, xếp theo bữa)."
   },
-  "diaryDayTitle": "Nhật ký, {day}/{month}",
-  "@diaryDayTitle": {
-    "description": "Tiêu đề màn Nhật ký ngày (màn con mở từ Hôm nay); chạm mở chọn ngày.",
+  "diaryDayTitleToday": "Nhật ký, hôm nay {day}/{month}",
+  "@diaryDayTitleToday": {
+    "description": "Tiêu đề màn Nhật ký ngày (màn con mở từ Hôm nay) khi xem hôm nay; chạm mở chọn ngày. Ghi ngày như thanh trên của Hôm nay (chủ dự án yêu cầu 10/12/2026).",
     "placeholders": {
       "day": {
         "type": "int"
       },
       "month": {
         "type": "int"
+      }
+    }
+  },
+  "diaryDayTitleYesterday": "Nhật ký, hôm qua {day}/{month}",
+  "@diaryDayTitleYesterday": {
+    "description": "Tiêu đề màn Nhật ký ngày khi xem hôm qua.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryDayTitleWeekday": "Nhật ký, {weekday} {day}/{month}",
+  "@diaryDayTitleWeekday": {
+    "description": "Tiêu đề màn Nhật ký ngày khi xem một ngày khác trong năm nay; weekday là thứ viết thường (weekdayName), vd. \"Nhật ký, thứ ba 8/12\".",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryDayTitleOtherYear": "Nhật ký, {day}/{month}/{year}",
+  "@diaryDayTitleOtherYear": {
+    "description": "Tiêu đề màn Nhật ký ngày khi xem một ngày của năm khác.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "String"
       }
     }
   }

@@ -60,7 +60,7 @@ flowchart LR
 │ ←  Giờ trong ngày            │  │ ←  Nhắc giờ                  │
 ├──────────────────────────────┤  ├──────────────────────────────┤
 │ Dùng để tự chọn bữa ăn và gợi│  │ Nhận thông báo khi tới giờ   │
-│ ý xếp lịch vitamin D, canxi. │  │ uống bổ sung.                │
+│ ý xếp lịch.                  │  │ uống bổ sung.                │
 │                              │  │ • Màn hình khóa chỉ hiện     │
 │ Thức dậy           [ 06:00 ] │  │   "Đến giờ uống", không hiện │
 │ Bữa sáng           [ 07:00 ] │  │   tên chất hay sản phẩm.     │
