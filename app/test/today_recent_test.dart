@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/diary/widgets/diary_day_screen.dart';
+import 'package:wholewell/ui/diary/widgets/diary_recent_section.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
@@ -100,18 +101,20 @@ void main() {
     expect(find.text('Đã ghi hôm nay'), findsOneWidget);
     // 3 thay vì 6 từ đặc tả today-compact, phần 2.
     final names = ['Món mới nhất', '200 ml', 'Món 5'];
+    // Chỉ tìm trong mục này: thẻ Nước phía trên cũng ghi "200 ml".
+    Finder inRecent(String text) => find.descendant(of: find.byType(DiaryRecentSection), matching: find.text(text));
     for (final n in names) {
-      expect(find.text(n), findsOneWidget, reason: n);
+      expect(inRecent(n), findsOneWidget, reason: n);
     }
-    expect(find.text('Món 4'), findsNothing, reason: 'chỉ 3 lần mới nhất');
+    expect(inRecent('Món 4'), findsNothing, reason: 'chỉ 3 lần mới nhất');
     for (var i = 1; i < names.length; i++) {
       expect(
-        tester.getTopLeft(find.text(names[i])).dy,
-        greaterThan(tester.getTopLeft(find.text(names[i - 1])).dy),
+        tester.getTopLeft(inRecent(names[i])).dy,
+        greaterThan(tester.getTopLeft(inRecent(names[i - 1])).dy),
         reason: 'mới nhất ở trên',
       );
     }
-    expect(find.text('Nước uống'), findsOneWidget, reason: 'dòng phụ cho biết là nước');
+    expect(inRecent('Nước uống'), findsOneWidget, reason: 'dòng phụ cho biết là nước');
     expect(
       tester.getTopLeft(find.text('Đã ghi hôm nay')).dy,
       greaterThan(tester.getTopLeft(find.text('Năng lượng đến từ', skipOffstage: false).first).dy),
