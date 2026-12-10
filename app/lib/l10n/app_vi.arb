@@ -1867,13 +1867,60 @@
   "@productEditInfo": {
     "description": "Sản phẩm: dòng mở hộp thoại sửa thông tin."
   },
-  "productArchiveBody": "Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Hiện chưa lấy lại được sản phẩm đã lưu trữ.",
+  "productArchiveBody": "Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Xem lại hay dùng lại ở mục Đã lưu trữ, cuối tab Bổ sung.",
   "@productArchiveBody": {
     "description": "Chi tiết sản phẩm: hỏi lưu trữ."
   },
   "productArchiveAction": "Lưu trữ",
   "@productArchiveAction": {
     "description": "Chi tiết sản phẩm: nút xác nhận lưu trữ."
+  },
+  "productArchivedTag": "Đã lưu trữ",
+  "@productArchivedTag": {
+    "description": "Chi tiết sản phẩm đã lưu trữ: nhãn cạnh tên (đặc tả archived-products)."
+  },
+  "productDoseCount": "Đã uống {count} lần",
+  "@productDoseCount": {
+    "description": "Chi tiết sản phẩm đã lưu trữ: số lần đã ghi uống.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productDoseRange": "Từ {from} đến {to}",
+  "@productDoseRange": {
+    "description": "Chi tiết sản phẩm đã lưu trữ: ngày uống đầu và cuối.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "productDoseOneDay": "Ngày {date}",
+  "@productDoseOneDay": {
+    "description": "Chi tiết sản phẩm đã lưu trữ: chỉ uống trong một ngày.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "productUnarchive": "Dùng lại",
+  "@productUnarchive": {
+    "description": "Chi tiết sản phẩm đã lưu trữ: nút đưa sản phẩm về danh sách."
+  },
+  "productUnarchived": "Đã đưa {name} về danh sách",
+  "@productUnarchived": {
+    "description": "Chi tiết sản phẩm: thông báo nhỏ sau \"Dùng lại\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "stockRemaining": "Còn {amount}\u00a0{unit}",
   "@stockRemaining": {
@@ -2090,6 +2137,64 @@
   "@supplementsStock": {
     "description": "Tab Bổ sung: nhóm kho."
   },
+  "supplementsArchivedRow": "Đã lưu trữ ({count})",
+  "@supplementsArchivedRow": {
+    "description": "Tab Bổ sung: dòng cuối danh sách, mở danh sách sản phẩm đã lưu trữ.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "supplementsAllArchived": "Không có sản phẩm nào đang dùng.",
+  "@supplementsAllArchived": {
+    "description": "Tab Bổ sung: mọi sản phẩm đã lưu trữ."
+  },
+  "supplementsViewArchived": "Xem {count} sản phẩm đã lưu trữ",
+  "@supplementsViewArchived": {
+    "description": "Tab Bổ sung: nút phụ của màn trống khi mọi sản phẩm đã lưu trữ.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archivedProductsTitle": "Sản phẩm đã lưu trữ",
+  "@archivedProductsTitle": {
+    "description": "Màn sản phẩm đã lưu trữ: tiêu đề."
+  },
+  "archivedProductsEmpty": "Không còn sản phẩm nào đã lưu trữ.",
+  "@archivedProductsEmpty": {
+    "description": "Màn sản phẩm đã lưu trữ: đã dùng lại hết."
+  },
+  "archivedLastTaken": "Uống lần cuối {date}",
+  "@archivedLastTaken": {
+    "description": "Sản phẩm đã lưu trữ: ngày uống lần cuối.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "archivedNeverTaken": "Chưa uống lần nào",
+  "@archivedNeverTaken": {
+    "description": "Sản phẩm đã lưu trữ: chưa ghi lần uống nào."
+  },
+  "archivedWithStock": "{taken} · còn {amount} {unit}",
+  "@archivedWithStock": {
+    "description": "Sản phẩm đã lưu trữ: dòng phụ kèm số còn lại khi còn kho.",
+    "placeholders": {
+      "taken": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "stockLowPill": "Sắp hết",
   "@stockLowPill": {
     "description": "Tab Bổ sung: nhãn sắp hết."
@@ -2154,6 +2259,10 @@
   "scanFoundSaved": "Đã tìm thấy sản phẩm đã lưu.",
   "@scanFoundSaved": {
     "description": "Thêm sản phẩm: mã vạch trùng sản phẩm đã lưu."
+  },
+  "scanFoundArchived": "Sản phẩm này đã lưu trữ.",
+  "@scanFoundArchived": {
+    "description": "Thêm sản phẩm: mã vạch chỉ trùng sản phẩm đã lưu trữ; mở chi tiết để dùng lại."
   },
   "scanNotInLibrary": "Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.",
   "@scanNotInLibrary": {

@@ -1,5 +1,6 @@
 /// Màn Sản phẩm (K2): tên, kho, thành phần mỗi khẩu phần, cách dùng trên nhãn, lịch uống, quản lý; nút "Ghi lần
-/// uống" ghim đáy.
+/// uống" ghim đáy. Sản phẩm đã lưu trữ (đặc tả archived-products): nhãn "Đã lưu trữ", số lần đã uống thay nhóm Lịch,
+/// không có "Lưu trữ sản phẩm"; nút ghim đáy là "Dùng lại".
 library;
 
 import 'package:clock/clock.dart';
@@ -51,6 +52,33 @@ class ProductDetailScreen extends StatelessWidget {
     } else {
       AppFeedback.showSnack(context, l10n.saveFailedSnack);
     }
+  }
+
+  /// "Dùng lại": đưa về danh sách; màn đổi ngay thành chi tiết thường. Đang lưu thì chạm thêm bỏ qua.
+  Future<void> _unarchive(BuildContext context) async {
+    final cmd = viewModel.unarchive;
+    if (cmd.running) return;
+    final l10n = AppLocalizations.of(context);
+    final name = viewModel.detail?.product.name ?? '';
+    await cmd.execute();
+    if (!context.mounted) return;
+    AppFeedback.showSnack(context, cmd.completed ? l10n.productUnarchived(name) : l10n.saveFailedSnack);
+    cmd.clearResult();
+  }
+
+  /// Số lần đã uống của sản phẩm đã lưu trữ, từ ngày nào đến ngày nào.
+  Widget _historyRow(BuildContext context, AppLocalizations l10n, ArchivedProduct info) {
+    final now = clock.now();
+    final (first, last) = (info.firstDay, info.lastDay);
+    return ListRow(
+      leading: IconBadge(AppDuotone.checkCircle, tone: context.dsColors.series2),
+      title: info.doseCount == 0 ? l10n.archivedNeverTaken : l10n.productDoseCount(info.doseCount),
+      subtitle: first == null || last == null
+          ? null
+          : first == last
+          ? l10n.productDoseOneDay(fmtDayMonth(first, now))
+          : l10n.productDoseRange(fmtDayMonth(first, now), fmtDayMonth(last, now)),
+    );
   }
 
   Future<void> _editIngredients(BuildContext context) async {
@@ -207,6 +235,59 @@ class ProductDetailScreen extends StatelessWidget {
     return dayKey(DateTime(p[0], p[1], p[2] - 1));
   }
 
+  /// Nhóm Lịch (sản phẩm đang dùng): các lịch, lần chưa đánh dấu, đặt hay thêm lịch, tạm dừng; rồi lưu ý theo lịch.
+  List<Widget> _scheduleSection(
+    BuildContext context,
+    AppLocalizations l10n,
+    ProductDetailViewModel vm,
+    List<TimetableRow> schedules,
+    String unit,
+    Widget chevron,
+    DsTone supplement,
+  ) {
+    final p = vm.detail!.product;
+    return [
+      SectionHeader.aboveCard(l10n.productSchedules),
+      Gutter(
+        child: GroupCard(
+          children: [
+            for (final row in schedules) _scheduleTile(context, l10n, vm, row, unit),
+            if (vm.unmarkedCount > 0)
+              ListRow(
+                leading: IconBadge(AppDuotone.unmarked, tone: supplement),
+                title: l10n.unmarkedCount(vm.unmarkedCount),
+                subtitle: l10n.unmarkedWindow,
+                trailing: chevron,
+                onTap: () => context.pushOnce<void>(AppRoutes.unmarkedDosesFor(p.id)),
+              ),
+            ListRow(
+              leading: IconBadge(AppDuotone.add, tone: supplement),
+              title: schedules.isEmpty ? l10n.productSetSchedule : l10n.productAddSchedule,
+              subtitle: schedules.isEmpty ? l10n.productNoSchedule : null,
+              trailing: chevron,
+              onTap: () => _openSchedule(context),
+            ),
+            if (vm.canPause)
+              ListRow(
+                leading: IconBadge(AppDuotone.pause, tone: supplement),
+                title: l10n.productPause,
+                trailing: chevron,
+                onTap: () => _openPause(context),
+              ),
+          ],
+        ),
+      ),
+      for (final n in vm.notices)
+        Gutter(
+          top: AppSpacing.md,
+          child: ScheduleRuleNote(
+            message: n.messageVi,
+            detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(n), n.timesOfDay),
+          ),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) =>
       ListenableBuilder(listenable: viewModel, builder: (context, _) => _build(context));
@@ -230,6 +311,8 @@ class ProductDetailScreen extends StatelessWidget {
     final expiry = summary.nearestExpiryMonth;
     final label = vm.label;
     final schedules = vm.schedules;
+    final archived = vm.archived;
+    final history = vm.archivedInfo;
     final t = Theme.of(context).textTheme;
 
     const chevron = Chevron();
@@ -243,44 +326,17 @@ class ProductDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
         children: [
-          ObjectHeader(p.name, subtitle: l10n.scheduleServingHelper(fmt(p.unitsPerServing), unit)),
-          SectionHeader.aboveCard(l10n.productSchedules),
-          Gutter(
-            child: GroupCard(
-              children: [
-                for (final row in schedules) _scheduleTile(context, l10n, vm, row, unit),
-                if (vm.unmarkedCount > 0)
-                  ListRow(
-                    leading: IconBadge(AppDuotone.unmarked, tone: supplement),
-                    title: l10n.unmarkedCount(vm.unmarkedCount),
-                    subtitle: l10n.unmarkedWindow,
-                    trailing: chevron,
-                    onTap: () => context.pushOnce<void>(AppRoutes.unmarkedDosesFor(p.id)),
-                  ),
-                ListRow(
-                  leading: IconBadge(AppDuotone.add, tone: supplement),
-                  title: schedules.isEmpty ? l10n.productSetSchedule : l10n.productAddSchedule,
-                  subtitle: schedules.isEmpty ? l10n.productNoSchedule : null,
-                  trailing: chevron,
-                  onTap: () => _openSchedule(context),
-                ),
-                if (vm.canPause)
-                  ListRow(
-                    leading: IconBadge(AppDuotone.pause, tone: supplement),
-                    title: l10n.productPause,
-                    trailing: chevron,
-                    onTap: () => _openPause(context),
-                  ),
-              ],
-            ),
+          ObjectHeader(
+            p.name,
+            tags: [if (archived) StatusTag(l10n.productArchivedTag)],
+            subtitle: l10n.scheduleServingHelper(fmt(p.unitsPerServing), unit),
           ),
-          for (final n in vm.notices)
+          if (!archived)
+            ..._scheduleSection(context, l10n, vm, schedules, unit, chevron, supplement)
+          else if (history != null)
             Gutter(
-              top: AppSpacing.md,
-              child: ScheduleRuleNote(
-                message: n.messageVi,
-                detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(n), n.timesOfDay),
-              ),
+              top: AppSpacing.lg,
+              child: GroupCard(children: [_historyRow(context, l10n, history)]),
             ),
           SectionHeader.aboveCard(l10n.supplementsStock),
           Gutter(
@@ -377,11 +433,12 @@ class ProductDetailScreen extends StatelessWidget {
                   onTap: () => _editIngredients(context),
                 ),
                 // Mở hộp thoại, không mở màn mới: không mũi tên (rà soát UX 04/12/2026, mục 28).
-                ListRow(
-                  leading: const IconBadge(AppDuotone.archive),
-                  title: l10n.productArchive,
-                  onTap: () => _archive(context),
-                ),
+                if (!archived)
+                  ListRow(
+                    leading: const IconBadge(AppDuotone.archive),
+                    title: l10n.productArchive,
+                    onTap: () => _archive(context),
+                  ),
               ],
             ),
           ),
@@ -389,10 +446,22 @@ class ProductDetailScreen extends StatelessWidget {
       ),
       bottomNavigationBar: BottomActions(
         children: [
-          FilledButton(
-            onPressed: () => context.pushOnce<void>(AppRoutes.logSupplementFor(p.id)),
-            child: Text(l10n.productLogDose),
-          ),
+          if (archived)
+            // Đang lưu: nút giữ màu, chữ thành vòng quay, chạm thêm bỏ qua (không mờ đi rồi sáng lại).
+            ListenableBuilder(
+              listenable: vm.unarchive,
+              builder: (context, _) => FilledButton(
+                onPressed: () => _unarchive(context),
+                child: vm.unarchive.running
+                    ? ButtonSpinner(semanticsLabel: l10n.productUnarchive)
+                    : Text(l10n.productUnarchive),
+              ),
+            )
+          else
+            FilledButton(
+              onPressed: () => context.pushOnce<void>(AppRoutes.logSupplementFor(p.id)),
+              child: Text(l10n.productLogDose),
+            ),
         ],
       ),
     );

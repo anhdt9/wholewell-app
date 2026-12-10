@@ -372,6 +372,17 @@ class FakeSupplementRepository implements SupplementRepository {
   @override
   CacheHandle<ProductDetail?> watchProduct(int id, VoidCallback onChange) => _handle(() => _details[id], onChange);
 
+  /// Sản phẩm đã lưu trữ; đặt lại bằng [setArchived] để báo người nghe.
+  List<ArchivedProduct> archived = const [];
+
+  void setArchived(List<ArchivedProduct> products) {
+    archived = products;
+    _notifyAll();
+  }
+
+  @override
+  CacheHandle<List<ArchivedProduct>> watchArchived(VoidCallback onChange) => _handle(() => archived, onChange);
+
   /// Sản phẩm đã lưu theo mã vạch.
   final byBarcode = <String, Product>{};
 
@@ -418,6 +429,9 @@ class FakeSupplementRepository implements SupplementRepository {
 
   @override
   Future<Result<void>> archiveProduct(int id) async => _write('archive:$id', null);
+
+  @override
+  Future<Result<void>> unarchiveProduct(int id) async => _write('unarchive:$id', null);
 
   @override
   Future<Result<void>> addBox(int productId, {required double remaining, String? expiryMonth}) async =>

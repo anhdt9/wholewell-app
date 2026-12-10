@@ -74,11 +74,13 @@ import '../ui/water/widgets/water_schedule_screen.dart';
 import '../ui/water/widgets/water_slot_screen.dart';
 import '../ui/schedule/view_models/today_doses_view_model.dart';
 import '../ui/schedule/view_models/unmarked_doses_view_model.dart';
+import '../ui/supplements/view_models/archived_products_view_model.dart';
 import '../ui/supplements/view_models/product_boxes_view_model.dart';
 import '../ui/supplements/view_models/product_detail_view_model.dart';
 import '../ui/supplements/view_models/scan_product_view_model.dart';
 import '../ui/supplements/view_models/supplement_dose_view_model.dart';
 import '../ui/supplements/view_models/supplements_view_model.dart';
+import '../ui/supplements/widgets/archived_products_screen.dart';
 import '../ui/supplements/widgets/product_boxes_screen.dart';
 import '../ui/today/view_models/today_view_model.dart';
 import '../ui/supplements/widgets/product_detail_screen.dart';
@@ -139,6 +141,9 @@ abstract final class AppRoutes {
 
   /// Ghi lần uống của sản phẩm [productId].
   static String logSupplementFor(int productId) => '$logSupplement?product=$productId';
+
+  /// Sản phẩm đã lưu trữ (route con của [home], mở từ cuối tab Bổ sung; đặc tả archived-products).
+  static const archivedProducts = '/archived-products';
 
   /// Chi tiết sản phẩm bổ sung và Quản lý hộp của nó (route con của [home]).
   static String product(int id) => '/product/$id';
@@ -210,6 +215,7 @@ bool isHomeLocation(String path) =>
     path == AppRoutes.backup ||
     path.startsWith('${AppRoutes.backup}/') ||
     path == AppRoutes.addProduct ||
+    path == AppRoutes.archivedProducts ||
     path == AppRoutes.logSupplement ||
     path == AppRoutes.logWater ||
     path == AppRoutes.logWorkout ||
@@ -505,6 +511,13 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 builder: (context, _) => SupplementDoseScreen(viewModel: context.read<SupplementDoseViewModel>()),
               );
             },
+          ),
+          GoRoute(
+            path: AppRoutes.archivedProducts.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => ArchivedProductsViewModel(supplements: context.read<SupplementRepository>()),
+              builder: (context, _) => ArchivedProductsScreen(viewModel: context.read<ArchivedProductsViewModel>()),
+            ),
           ),
           GoRoute(
             path: 'product/:id',

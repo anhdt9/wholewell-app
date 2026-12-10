@@ -883,9 +883,66 @@ void main() {
         expect((await repo.productDetail(pid)).product.name, 'Canxi D3 Mới');
         await repo.archiveProduct(pid);
         expect(await repo.listProducts(), isEmpty);
-        expect(await repo.productByBarcode('999'), isNull);
+        expect((await repo.productByBarcode('999'))?.archived, isTrue, reason: 'mua lại, quét mã: thấy sản phẩm cũ');
         await repo.close();
       }
+    });
+
+    test('sản phẩm đã lưu trữ (đặc tả archived-products): số còn lại, lần đã uống; dùng lại thì lịch không chạy lại; '
+        'mã vạch ưu tiên sản phẩm đang dùng', () async {
+      final now = DateTime(2026, 11, 25, 10, 0);
+      final repos = <JournalRepository>[
+        InMemoryJournalRepository(),
+        await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now)),
+      ];
+      await withClock(Clock.fixed(now), () async {
+        for (final repo in repos) {
+          expect(await repo.archivedProducts(), isEmpty);
+          final d3 = await repo.addProduct('Vitamin D3', CountUnit.softgel, 1, barcode: '111');
+          final b = await repo.addProduct('Vitamin B', CountUnit.tablet, 1);
+          final zinc = await repo.addProduct('Kẽm', CountUnit.tablet, 1, barcode: '111');
+          await repo.addBox(d3, 12, expiryMonth: '2027-08');
+          await repo.addBox(d3, 5, expiryMonth: '2026-09');
+          await repo.addSchedule(d3, 480, 1, validFrom: '2026-11-20');
+          for (final day in [3, 1, 28]) {
+            await repo.recordDose(
+              DoseInput(
+                at: DateTime(2026, day == 28 ? 10 : 11, day, 8),
+                productId: d3,
+                kind: DoseKind.extra,
+                servings: 1,
+                packVersion: testPack,
+                lines: const [],
+              ),
+            );
+          }
+          await repo.archiveProduct(d3);
+          await repo.archiveProduct(b);
+
+          final archived = await repo.archivedProducts();
+          expect([for (final a in archived) a.product.name], ['Vitamin D3', 'Vitamin B']);
+          final first = archived.first;
+          expect(
+            (first.product.archived, first.doseCount, first.firstDay, first.lastDay),
+            (true, 3, '2026-10-28', '2026-11-03'),
+          );
+          expect(first.validRemaining, 9, reason: '12 viên còn hạn, đã uống 3; hộp hết hạn không tính');
+          expect((archived.last.doseCount, archived.last.firstDay, archived.last.lastDay), (0, null, null));
+
+          expect((await repo.productByBarcode('111'))?.id, zinc, reason: 'đang dùng trước');
+          await repo.archiveProduct(zinc);
+          expect((await repo.productByBarcode('111'))?.id, zinc, reason: 'cùng đã lưu trữ thì mới thêm trước');
+
+          await repo.unarchiveProduct(d3);
+          expect([for (final p in await repo.listProducts()) p.product.name], ['Vitamin D3']);
+          expect((await repo.archivedProducts()).map((a) => a.product.id), isNot(contains(d3)));
+          expect((await repo.productByBarcode('111'))?.id, d3);
+          expect(await repo.schedulesOn('2026-11-25'), isEmpty, reason: 'lịch đã kết thúc lúc lưu trữ');
+          expect((await repo.schedulesFrom('2026-11-25')).where((s) => scheduleNotEnded(s, '2026-11-25')), isEmpty);
+          await expectLater(repo.unarchiveProduct(9999), throwsStateError);
+          await repo.close();
+        }
+      });
     });
 
     test('archiveProduct trên Drift đóng lịch đang mở bằng valid_to = today', () async {

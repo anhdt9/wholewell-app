@@ -279,6 +279,7 @@ Future<void> _scenario(_Recorder r) async {
   await r.step('deleteScheduleSet:bộ mới', () => repo.deleteScheduleSet(extraSet, today: today));
   await r.step('addSchedule:tự tạo thời gian biểu', () => repo.addSchedule(product, 600, 1, validFrom: today));
   await r.step('archiveProduct', () => repo.archiveProduct(product));
+  await r.step('unarchiveProduct', () => repo.unarchiveProduct(product));
 
   // Thời gian biểu uống nước (đặc tả water-schedule): tạo lúc 6 giờ (mọi giờ còn ở hôm nay), thêm, sửa, đánh dấu; lần
   // nước ghi theo lịch bị dời ngày, xóa, xóa ngay rồi Hoàn tác thì dấu đổi theo; tắt, bật lúc 21 giờ (giờ đã qua chưa
@@ -353,8 +354,8 @@ void main() {
     // `deleteEntry(food)`, `deleteEntry(water)`… là một hàm ghi, báo bảng theo loại mục.
     expect(
       {for (final k in r.reportedByMethod.keys) k.split('(').first},
-      hasLength(64),
-      reason: 'đủ 64 hàm ghi của JournalRepository',
+      hasLength(65),
+      reason: 'đủ 65 hàm ghi của JournalRepository',
     );
   });
 
