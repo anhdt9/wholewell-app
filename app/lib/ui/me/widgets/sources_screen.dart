@@ -28,7 +28,7 @@ class SourcesScreen extends StatelessWidget {
     final t = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.meSources)),
+      appBar: DsAppBar(title: Text(l10n.meSources)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
         children: [

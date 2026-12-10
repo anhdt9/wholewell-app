@@ -105,7 +105,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     final t = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.meReminders)),
+      appBar: DsAppBar(title: Text(l10n.meReminders)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
         children: [

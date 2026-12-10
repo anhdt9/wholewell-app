@@ -29,7 +29,7 @@ class UnmarkedDosesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.unmarkedTitle)),
+      appBar: DsAppBar(title: Text(l10n.unmarkedTitle)),
       body: ListenableBuilder(
         listenable: viewModel,
         builder: (context, _) {
@@ -39,7 +39,7 @@ class UnmarkedDosesScreen extends StatelessWidget {
           }
           if (!vm.loaded) return const DelayedProgress();
           final days = vm.days;
-          if (days.isEmpty) return EmptyState(icon: Symbols.check_circle, message: l10n.unmarkedEmpty);
+          if (days.isEmpty) return EmptyState(icon: AppDuotone.checkCircle, message: l10n.unmarkedEmpty);
           final t = Theme.of(context).textTheme;
           final cs = Theme.of(context).colorScheme;
           return ListView(

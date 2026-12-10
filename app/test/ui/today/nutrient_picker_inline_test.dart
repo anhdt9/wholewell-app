@@ -74,12 +74,12 @@ void main() {
     // So với đầu hàng tiêu đề: xem ngày khác thì thẻ phía trên có thể ẩn, cả mục dời lên.
     Rect inRow() => tester.getRect(_picker).shift(-tester.getTopLeft(_inSection(find.byType(BesideOrBelow))));
     final at = inRow();
-    expect(_inSection(find.byIcon(Symbols.check)), findsNothing);
+    expect(_inSection(find.byIcon(AppIcons.check)), findsNothing);
     await tester.tap(_inSection(find.text('7 ngày')));
     await tester.pumpAndSettle();
     expect(tester.widget<PillSegmented<bool>>(_picker).selected, isTrue);
     expect(inRow(), at, reason: 'đổi chế độ');
-    expect(_inSection(find.byIcon(Symbols.check)), findsNothing);
+    expect(_inSection(find.byIcon(AppIcons.check)), findsNothing);
     final today = state.day;
     final other = DateTime(today.year, today.month, today.day - 3);
     for (final (day, label) in [

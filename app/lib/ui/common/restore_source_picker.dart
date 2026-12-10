@@ -19,12 +19,12 @@ Future<void> showRestoreSourcePicker(BuildContext context, {required String base
       return Column(
         children: [
           ListRow(
-            leading: IconBadge(const Icon(Symbols.folder_open), tone: tone),
+            leading: IconBadge(AppDuotone.file, tone: tone),
             title: l10n.restorePickerFile,
             onTap: () => Navigator.of(ctx).pop(AppRoutes.restoreFile(base)),
           ),
           ListRow(
-            leading: IconBadge(const Icon(Symbols.cloud_download), tone: tone),
+            leading: IconBadge(AppDuotone.restore, tone: tone),
             title: l10n.restorePickerDrive,
             onTap: () => Navigator.of(ctx).pop(AppRoutes.restoreDrive(base)),
           ),

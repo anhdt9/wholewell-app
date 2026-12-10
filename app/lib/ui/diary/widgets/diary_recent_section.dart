@@ -57,9 +57,9 @@ class _DiaryRecentSectionState extends State<DiaryRecentSection> {
                 DiaryEntryTile(key: DiaryEntryTile.keyOf(it, vm), item: it, viewModel: vm, byTime: true),
               // Dòng cuối mở Nhật ký ngày: ô trung tính, tên thẳng cột các dòng trên.
               ListRow(
-                leading: const IconBadge(Icon(Symbols.list_alt)),
+                leading: const IconBadge(AppDuotone.list),
                 title: count > diaryRecentLimit ? l10n.diaryRecentSeeAll(count) : l10n.diaryRecentOpenDay,
-                trailing: const Icon(Symbols.chevron_right),
+                trailing: const Chevron(),
                 onTap: widget.onOpenAll,
               ),
             ],

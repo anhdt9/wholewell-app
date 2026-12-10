@@ -179,11 +179,11 @@ class ProductDetailScreen extends StatelessWidget {
     final paused = state == ScheduleRowState.paused;
     return ListRow(
       leading: IconBadge(
-        Icon(switch (state) {
-          ScheduleRowState.paused => Symbols.pause_circle,
-          ScheduleRowState.onlyToday => Symbols.notifications,
-          _ => Symbols.schedule,
-        }),
+        switch (state) {
+          ScheduleRowState.paused => AppDuotone.paused,
+          ScheduleRowState.onlyToday => AppDuotone.reminder,
+          _ => AppDuotone.time,
+        },
         // Lịch đang tạm dừng: ô trung tính.
         tone: paused ? null : context.dsColors.series2,
       ),
@@ -192,7 +192,7 @@ class ProductDetailScreen extends StatelessWidget {
           ? null
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final n in notes) Text(n)]),
       // Lịch đã kết thúc (chỉ còn hôm nay) không sửa được nữa.
-      trailing: editable || paused ? const Icon(Symbols.chevron_right) : null,
+      trailing: editable || paused ? const Chevron() : null,
       onTap: paused
           ? () => _openPause(context, vm.pausedGroupOf(s.id))
           : editable
@@ -218,7 +218,7 @@ class ProductDetailScreen extends StatelessWidget {
     final summary = vm.summary;
     if (!vm.loaded || detail == null || summary == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.productDetailTitle)),
+        appBar: DsAppBar(title: Text(l10n.productDetailTitle)),
         body: vm.loadFailed
             ? ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad)
             : const DelayedProgress(),
@@ -232,13 +232,13 @@ class ProductDetailScreen extends StatelessWidget {
     final schedules = vm.schedules;
     final t = Theme.of(context).textTheme;
 
-    const chevron = Icon(Symbols.chevron_right);
+    const chevron = Chevron();
     final supplement = context.dsColors.series2;
     // Kho sắp hết hay đã hết: ô màu chú ý.
     final stockTone = summary.isLowStock || summary.validRemaining <= 0 ? context.dsColors.warning : supplement;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.productDetailTitle)),
+      appBar: DsAppBar(title: Text(l10n.productDetailTitle)),
       // Đáy chừa dải mờ 24 dp phía trên nút ghim.
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
@@ -251,14 +251,14 @@ class ProductDetailScreen extends StatelessWidget {
                 for (final row in schedules) _scheduleTile(context, l10n, vm, row, unit),
                 if (vm.unmarkedCount > 0)
                   ListRow(
-                    leading: IconBadge(const Icon(Symbols.pending), tone: supplement),
+                    leading: IconBadge(AppDuotone.unmarked, tone: supplement),
                     title: l10n.unmarkedCount(vm.unmarkedCount),
                     subtitle: l10n.unmarkedWindow,
                     trailing: chevron,
                     onTap: () => context.pushOnce<void>(AppRoutes.unmarkedDosesFor(p.id)),
                   ),
                 ListRow(
-                  leading: IconBadge(const Icon(Symbols.add), tone: supplement),
+                  leading: IconBadge(AppDuotone.add, tone: supplement),
                   title: schedules.isEmpty ? l10n.productSetSchedule : l10n.productAddSchedule,
                   subtitle: schedules.isEmpty ? l10n.productNoSchedule : null,
                   trailing: chevron,
@@ -266,7 +266,7 @@ class ProductDetailScreen extends StatelessWidget {
                 ),
                 if (vm.canPause)
                   ListRow(
-                    leading: IconBadge(const Icon(Symbols.pause), tone: supplement),
+                    leading: IconBadge(AppDuotone.pause, tone: supplement),
                     title: l10n.productPause,
                     trailing: chevron,
                     onTap: () => _openPause(context),
@@ -287,7 +287,7 @@ class ProductDetailScreen extends StatelessWidget {
             child: GroupCard(
               children: [
                 ListRow(
-                  leading: IconBadge(const Icon(Symbols.package_2), tone: stockTone),
+                  leading: IconBadge(AppDuotone.stock, tone: stockTone),
                   title: expiry == null ? stock : l10n.stockWithExpiry(stock, fmtExpiryMonth(expiry)),
                   subtitleWidget: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,10 +312,10 @@ class ProductDetailScreen extends StatelessWidget {
             child: GroupCard(
               children: [
                 if (detail.ingredients.isEmpty)
-                  ListRow(leading: const IconBadge(Icon(Symbols.list_alt)), title: l10n.productIngredientsTitle(0))
+                  ListRow(leading: const IconBadge(AppDuotone.list), title: l10n.productIngredientsTitle(0))
                 else
                   ExpandRow(
-                    leading: const IconBadge(Icon(Symbols.list_alt)),
+                    leading: const IconBadge(AppDuotone.list),
                     title: l10n.productIngredientsTitle(detail.ingredients.length),
                     children: [
                       // Chất có mức tham chiếu trước; chất không có mức tham chiếu gom xuống cuối dưới một tiêu đề, thay
@@ -349,10 +349,10 @@ class ProductDetailScreen extends StatelessWidget {
                 // phần đang thu gọn để thấy ngay (đặc tả omega3-purity).
                 if (vm.fishOilPurity case final purity?) _FishOilPurityRow(purity),
                 if (label != null && label.suggestedUse.isNotEmpty)
-                  _LabelSection(icon: Symbols.description, title: l10n.productSuggestedUse, text: label.suggestedUse),
+                  _LabelSection(icon: AppDuotone.document, title: l10n.productSuggestedUse, text: label.suggestedUse),
                 if (label != null && label.otherIngredients.isNotEmpty)
                   _LabelSection(
-                    icon: Symbols.category,
+                    icon: AppDuotone.otherIngredients,
                     title: l10n.productOtherIngredients,
                     text: label.otherIngredients,
                   ),
@@ -364,21 +364,21 @@ class ProductDetailScreen extends StatelessWidget {
             child: GroupCard(
               children: [
                 ListRow(
-                  leading: const IconBadge(Icon(Symbols.edit)),
+                  leading: const IconBadge(AppDuotone.edit),
                   title: l10n.productEditInfo,
                   trailing: chevron,
                   onTap: () => _editInfo(context),
                 ),
                 // Chuyển từ giữa màn xuống Quản lý (mục 118, phương án A); mở đúng màn sửa thành phần hiện có.
                 ListRow(
-                  leading: const IconBadge(Icon(Symbols.edit)),
+                  leading: const IconBadge(AppDuotone.edit),
                   title: l10n.productEditIngredients,
                   trailing: chevron,
                   onTap: () => _editIngredients(context),
                 ),
                 // Mở hộp thoại, không mở màn mới: không mũi tên (rà soát UX 04/12/2026, mục 28).
                 ListRow(
-                  leading: const IconBadge(Icon(Symbols.archive)),
+                  leading: const IconBadge(AppDuotone.archive),
                   title: l10n.productArchive,
                   onTap: () => _archive(context),
                 ),
@@ -432,7 +432,7 @@ class _FishOilPurityRow extends StatelessWidget {
       Omega3PurityUnavailable(issue: Omega3PurityIssue.mismatch) => (l10n.omega3PurityLineMismatch(name), null),
       Omega3PurityUnavailable() => (l10n.omega3PurityLineNoData(name), null),
     };
-    final row = ListRow(leading: const IconBadge(Icon(Symbols.opacity)), title: text, titleMaxLines: 1);
+    final row = ListRow(leading: const IconBadge(AppDuotone.oil), title: text, titleMaxLines: 1);
     return semantics == null ? row : Semantics(label: semantics, excludeSemantics: true, child: row);
   }
 }
@@ -441,13 +441,13 @@ class _FishOilPurityRow extends StatelessWidget {
 class _LabelSection extends StatelessWidget {
   const _LabelSection({required this.icon, required this.title, required this.text});
 
-  final IconData icon;
+  final DuotoneIconData icon;
   final String title;
   final String text;
 
   @override
   Widget build(BuildContext context) => ExpandRow(
-    leading: IconBadge(Icon(icon)),
+    leading: IconBadge(icon),
     title: title,
     children: [Padding(padding: ExpandRow.textPadding, child: Text(text))],
   );

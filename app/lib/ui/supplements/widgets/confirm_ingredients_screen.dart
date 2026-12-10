@@ -71,7 +71,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
     final submitLabel = vm.editing ? l10n.saveAction : l10n.confirmContinue;
 
     return Scaffold(
-      appBar: AppBar(title: Text(vm.editing ? l10n.productEditIngredients : l10n.confirmTitle)),
+      appBar: DsAppBar(title: Text(vm.editing ? l10n.productEditIngredients : l10n.confirmTitle)),
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
         children: [
@@ -102,7 +102,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.tonalIcon(
                   onPressed: _saving ? null : _confirmAllAndSubmit,
-                  icon: const Icon(Symbols.done_all),
+                  icon: const Icon(AppIcons.checkAll),
                   label: Text(l10n.confirmAll(lines.length)),
                 ),
               ),
@@ -114,7 +114,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton.icon(
                   onPressed: _saving ? null : () => vm.setAllConfirmed(!allConfirmed),
-                  icon: Icon(allConfirmed ? Symbols.cancel : Symbols.done_all),
+                  icon: Icon(allConfirmed ? AppIcons.uncheckAll : AppIcons.checkAll),
                   label: Text(allConfirmed ? l10n.confirmDeselectAll : l10n.confirmSelectAll(lines.length)),
                 ),
               ),
@@ -135,7 +135,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
               children: [
                 for (final (i, l) in lines.indexed) _buildLine(l10n, i, l),
                 ListRow(
-                  leading: IconBadge(const Icon(Symbols.add), tone: context.dsColors.series2),
+                  leading: IconBadge(AppDuotone.add, tone: context.dsColors.series2),
                   title: l10n.confirmAddLine,
                   enabled: !_saving,
                   onTap: _saving ? null : _editOrAddLine,
@@ -244,10 +244,10 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       ),
     );
     final actions = [
-      IconButton(tooltip: l10n.editAction, icon: const Icon(Symbols.edit), onPressed: () => _editOrAddLine(index)),
+      IconButton(tooltip: l10n.editAction, icon: const Icon(AppIcons.edit), onPressed: () => _editOrAddLine(index)),
       IconButton(
         tooltip: l10n.removeLineTooltip,
-        icon: const Icon(Symbols.delete),
+        icon: const Icon(AppIcons.delete),
         onPressed: () => _vm.removeLine(index),
       ),
     ];
@@ -311,7 +311,7 @@ class _LineNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ExcludeSemantics(child: Icon(error ? Symbols.error : Symbols.warning, size: 16, color: color)),
+          ExcludeSemantics(child: Icon(error ? AppIcons.error : AppIcons.warning, size: 16, color: color)),
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(message, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color)),

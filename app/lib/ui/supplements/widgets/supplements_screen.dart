@@ -98,10 +98,10 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
             child: GroupCard(
               children: [
                 ListRow(
-                  leading: IconBadge(const Icon(Symbols.pending), tone: context.dsColors.series2),
+                  leading: IconBadge(AppDuotone.unmarked, tone: context.dsColors.series2),
                   title: l10n.unmarkedCount(vm.unmarkedCount),
                   subtitle: l10n.unmarkedWindow,
-                  trailing: const Icon(Symbols.chevron_right),
+                  trailing: const Chevron(),
                   onTap: () => context.pushOnce<void>(AppRoutes.unmarkedDoses),
                 ),
               ],
@@ -134,7 +134,7 @@ class SupplementsAddProductFab extends StatelessWidget {
       if (viewModel.failed || !viewModel.loaded || viewModel.products.isEmpty) return const SizedBox.shrink();
       return FloatingTabAction(
         heroTag: 'add_product',
-        icon: Symbols.add,
+        icon: AppIcons.add,
         tooltip: AppLocalizations.of(context).supplementsAddProduct,
         onPressed: () => context.pushOnce<void>(AppRoutes.addProduct),
       );
@@ -168,13 +168,13 @@ class _TodayPlanCard extends StatelessWidget {
     return GroupCard(
       children: [
         ListRow(
-          leading: IconBadge(const Icon(Symbols.calendar_clock), tone: tone),
+          leading: IconBadge(AppDuotone.timetable, tone: tone),
           title: planTitle,
-          trailing: const Icon(Symbols.chevron_right),
+          trailing: const Chevron(),
           onTap: () => context.pushOnce<void>(AppRoutes.timetable),
         ),
         ListRow(
-          leading: IconBadge(const Icon(Symbols.schedule), tone: tone),
+          leading: IconBadge(AppDuotone.time, tone: tone),
           // Một dòng "Hôm nay (đã uống 1/5)", chật thì tự xuống dòng (chủ dự án 07/12/2026); chưa có số lần theo lịch
           // thì giữ tên "Lần uống hôm nay" cho dòng phụ giải thích.
           title: planned > 0 ? l10n.supplementsTodayCount(vm.takenToday, planned) : l10n.todayDosesTitle,
@@ -197,7 +197,7 @@ class _TodayPlanCard extends StatelessWidget {
                     if (preview.next case final line?) _PreviewLine(line, taken: false),
                   ],
                 ),
-          trailing: const Icon(Symbols.chevron_right),
+          trailing: const Chevron(),
           onTap: () => context.pushOnce<void>(AppRoutes.todayDoses),
         ),
       ],
@@ -225,7 +225,7 @@ class _PreviewLine extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            taken ? Symbols.check_box : Symbols.check_box_outline_blank,
+            taken ? AppIcons.checkbox : AppIcons.checkboxEmpty,
             size: 18,
             color: taken ? cs.primary : cs.onSurfaceVariant,
           ),
@@ -257,7 +257,7 @@ class _OverLimitLine extends StatelessWidget {
       children: [
         Padding(
           padding: EdgeInsets.only(top: math.max(0, (lineHeight - 16) / 2)),
-          child: ExcludeSemantics(child: Icon(Symbols.warning, size: 16, color: color)),
+          child: ExcludeSemantics(child: Icon(AppIcons.warning, size: 16, color: color)),
         ),
         const SizedBox(width: AppSpacing.xs),
         Expanded(child: Text(text, style: style)),
@@ -348,7 +348,7 @@ class _ProductCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSize.rowGap),
-          Icon(Symbols.chevron_right, color: cs.onSurfaceVariant),
+          const Chevron(),
         ],
       ),
     );

@@ -268,9 +268,9 @@ void main() {
   group('giao diện theo thiết kế dai-tu-giao-dien (trước đó ui-dong-bo)', () {
     final uiDirs = ['lib', '../packages/design_system/lib'];
 
-    test('không dùng thành phần ngoài Material 3 hoặc đã thay', () {
-      // Thay bằng: Card, DropdownMenu (DsDropdown), FilterChip hay SegmentedButton, chọn ngày toàn màn hình (pickDate),
-      // vòng quay sau 200 ms (DelayedProgress), biểu tượng Material Symbols.
+    test('không dùng thành phần đã thay', () {
+      // Thay bằng: AppCard, DsDropdown, PillChip hay PillSegmented, chọn ngày toàn màn hình (pickDate), vòng quay sau
+      // 200 ms (DelayedProgress), biểu tượng khai ở design_system/lib/src/icons.dart.
       final banned = RegExp(
         r'\b(SurfaceCard|DropdownButtonFormField|ChoiceChip|showDatePicker|LoadingSkeletonBox|LucideIcons)\b',
       );
@@ -281,8 +281,20 @@ void main() {
       };
       expect(offenders, isEmpty);
       for (final pubspec in ['pubspec.yaml', '../packages/design_system/pubspec.yaml']) {
-        expect(File(pubspec).readAsStringSync(), isNot(contains('lucide_icons')), reason: pubspec);
+        final deps = File(pubspec).readAsStringSync();
+        expect(deps, isNot(anyOf(contains('lucide_icons'), contains('material_symbols_icons'))), reason: pubspec);
       }
+    });
+
+    test('biểu tượng khai một chỗ: màn dùng AppIcons, AppDuotone, không dùng thẳng bộ biểu tượng', () {
+      final raw = RegExp(r'\b(?:Icons|Symbols|PhosphorIcons\w*)\.|\bPhosphorIcon\(');
+      final offenders = {
+        for (final dir in uiDirs)
+          for (final f in _dartFiles(dir))
+            if (!_rel(f).endsWith('design_system/lib/src/icons.dart') && raw.hasMatch(_code(f.readAsStringSync())))
+              _rel(f),
+      };
+      expect(offenders, isEmpty);
     });
 
     test('hộp thoại chỉ dùng nút chữ: không FilledButton trong AlertDialog', () {
@@ -337,6 +349,8 @@ void main() {
       expect(_rawComponents('SegmentedButton<bool>(segments: s)'), 1);
       expect(_rawComponents('Card.outlined(child: x); Card(child: y)'), 2);
       expect(_rawComponents('VerticalDivider(); AppCard(child: x); GroupCard(children: c); PillChip(label: l)'), 0);
+      expect(_rawComponents('AppBar(title: t)'), 1);
+      expect(_rawComponents('DsAppBar(title: t); DsAppBar.tab(title: t)'), 0);
       expect(_rawComponents('DropdownMenu<int>(); MenuAnchor(); PopupMenuButton<A>(); ExpansionTile(); Switch()'), 5);
       expect(_rawComponents('DsDropdown<int?>(); RowMenuButton(); ExpandRow(); DsSwitch(); switch (x) {}'), 0);
       expect(_rawComponents('TextStyle(fontWeight: FontWeight.w500, color: Colors.red)'), 2);
@@ -420,11 +434,11 @@ List<String> _topLevelArgs(String s) {
 }
 
 /// Chỗ tự dựng thành phần trong màn (thiết kế dai-tu-giao-dien, quyết định 6): dòng, thẻ, vạch chia, nút chọn, thẻ lọc,
-/// danh sách thả, menu, dòng gập mở, công tắc, hộp thoại, bảng đáy của Flutter; màu, độ đậm, bo góc viết tay.
+/// danh sách thả, menu, dòng gập mở, công tắc, hộp thoại, bảng đáy, thanh trên của Flutter; màu, độ đậm, bo góc viết tay.
 final _rawComponentPatterns = [
   RegExp(
     r'\b(?:ListTile|SwitchListTile|CheckboxListTile|RadioListTile|Divider|SegmentedButton|FilterChip|ChoiceChip|'
-    r'DropdownMenu|PopupMenuButton|MenuAnchor|ExpansionTile|Switch|AlertDialog)\s*(?:<[^>()]*>)?\s*\(',
+    r'DropdownMenu|PopupMenuButton|MenuAnchor|ExpansionTile|Switch|AlertDialog|AppBar)\s*(?:<[^>()]*>)?\s*\(',
   ),
   RegExp(r'\bCard(?:\.\w+)?\s*\('),
   RegExp(r'\bshowDialog\b'),

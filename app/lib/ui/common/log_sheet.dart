@@ -17,7 +17,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day}) {
     header: (_) => SheetTitle(l10n.logSheetTitle(fmtShortDay(l10n, day))),
     builder: (ctx) {
       final ds = ctx.dsColors;
-      Widget tile(IconData icon, DsTone tone, String label, String location) => Expanded(
+      Widget tile(DuotoneIconData icon, DsTone tone, String label, String location) => Expanded(
         child: AppCard(
           onTap: () {
             unawaited(HapticFeedback.selectionClick());
@@ -26,7 +26,7 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day}) {
           },
           child: Row(
             children: [
-              IconBadge(Icon(icon), tone: tone),
+              IconBadge(icon, tone: tone),
               const SizedBox(width: AppSize.rowGap),
               Expanded(child: Text(label, style: Theme.of(ctx).textTheme.titleSmall)),
             ],
@@ -48,13 +48,13 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day}) {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           pair(
-            tile(Symbols.restaurant, ds.brand, l10n.logSheetFood, AppRoutes.addFood),
-            tile(Symbols.pill, ds.series2, l10n.logSheetSupplement, AppRoutes.logSupplement),
+            tile(AppDuotone.food, ds.brand, l10n.logSheetFood, AppRoutes.addFood),
+            tile(AppDuotone.supplement, ds.series2, l10n.logSheetSupplement, AppRoutes.logSupplement),
           ),
           const SizedBox(height: AppSpacing.md),
           pair(
-            tile(Symbols.water_drop, ds.series4, l10n.logSheetWater, AppRoutes.logWater),
-            tile(Symbols.steps, ds.series5, l10n.logSheetWorkout, AppRoutes.logWorkout),
+            tile(AppDuotone.water, ds.series4, l10n.logSheetWater, AppRoutes.logWater),
+            tile(AppDuotone.workout, ds.series5, l10n.logSheetWorkout, AppRoutes.logWorkout),
           ),
         ],
       );

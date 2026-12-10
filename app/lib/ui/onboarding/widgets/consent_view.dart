@@ -48,7 +48,7 @@ class ConsentView extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final error = errorText;
     final brand = context.dsColors.brand;
-    const chevron = Icon(Symbols.chevron_right);
+    const chevron = Chevron();
     return StepScaffold(
       stepLabel: stepLabel,
       title: title,
@@ -86,14 +86,14 @@ class ConsentView extends StatelessWidget {
             child: GroupCard(
               children: [
                 ListRow(
-                  leading: IconBadge(const Icon(Symbols.description), tone: brand),
+                  leading: IconBadge(AppDuotone.document, tone: brand),
                   title: l10n.onbReadFull,
                   trailing: chevron,
                   enabled: !busy,
                   onTap: () => _showFullDetails(context),
                 ),
                 ListRow(
-                  leading: IconBadge(const Icon(Symbols.verified_user), tone: brand),
+                  leading: IconBadge(AppDuotone.consent, tone: brand),
                   title: l10n.onbPrivacyPolicy,
                   trailing: chevron,
                   enabled: !busy,

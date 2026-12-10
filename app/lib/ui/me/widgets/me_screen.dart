@@ -93,14 +93,14 @@ class _MeScreenState extends State<MeScreen> {
             SectionHeader.aboveCard(l10n.meGroupProfile, top: AppSpacing.sm),
             _group([
               _MeRow(
-                icon: Symbols.person,
+                icon: AppDuotone.profile,
                 tone: ds.brand,
                 title: l10n.meProfile,
                 subtitle: _profileSummary(l10n, vm.profile),
                 onTap: () => push(AppRoutes.profile),
               ),
               _MeRow(
-                icon: Symbols.schedule,
+                icon: AppDuotone.time,
                 tone: ds.brand,
                 title: l10n.meDayTimes,
                 subtitle: _mealSummary(l10n, vm.dayTimes),
@@ -110,7 +110,7 @@ class _MeScreenState extends State<MeScreen> {
             SectionHeader.aboveCard(l10n.meGroupReminders),
             _group([
               _MeRow(
-                icon: Symbols.notifications,
+                icon: AppDuotone.reminder,
                 tone: ds.series2,
                 title: l10n.meReminders,
                 subtitle: !vm.notificationsEnabled
@@ -121,7 +121,7 @@ class _MeScreenState extends State<MeScreen> {
                 onTap: () => push(AppRoutes.reminders),
               ),
               _MeRow(
-                icon: Symbols.visibility,
+                icon: AppDuotone.display,
                 tone: ds.brand,
                 title: l10n.meDisplay,
                 subtitle: vm.hideCalories ? l10n.meCaloriesHidden : l10n.meCaloriesShown,
@@ -133,7 +133,7 @@ class _MeScreenState extends State<MeScreen> {
             SectionHeader.aboveCard(l10n.meGroupBackup),
             _group([
               _MeRow(
-                icon: Symbols.backup,
+                icon: AppDuotone.backup,
                 tone: ds.brand,
                 title: l10n.meBackup,
                 subtitle: lastBackup == null
@@ -148,9 +148,14 @@ class _MeScreenState extends State<MeScreen> {
             ]),
             SectionHeader.aboveCard(l10n.meGroupPrivacy),
             _group([
-              _MeRow(icon: Symbols.lock, tone: ds.brand, title: l10n.mePrivacy, onTap: () => push(AppRoutes.privacy)),
               _MeRow(
-                icon: Symbols.menu_book,
+                icon: AppDuotone.privacy,
+                tone: ds.brand,
+                title: l10n.mePrivacy,
+                onTap: () => push(AppRoutes.privacy),
+              ),
+              _MeRow(
+                icon: AppDuotone.sources,
                 tone: ds.brand,
                 title: l10n.meSources,
                 onTap: () => push(AppRoutes.sources()),
@@ -181,12 +186,12 @@ class _ThemeRow extends StatelessWidget {
     PillSegment<AppThemeMode> segment(AppThemeMode value, IconData icon, String name) =>
         PillSegment(value: value, icon: Icon(icon), semanticLabel: name);
     return PickerRow<AppThemeMode>(
-      leading: IconBadge(const Icon(Symbols.contrast), tone: context.dsColors.brand),
+      leading: IconBadge(AppDuotone.appearance, tone: context.dsColors.brand),
       title: l10n.displayThemeHeader,
       segments: [
-        segment(AppThemeMode.system, Symbols.brightness_auto, l10n.displayThemeSystem),
-        segment(AppThemeMode.light, Symbols.light_mode, l10n.displayThemeLight),
-        segment(AppThemeMode.dark, Symbols.dark_mode, l10n.displayThemeDark),
+        segment(AppThemeMode.system, AppIcons.themeSystem, l10n.displayThemeSystem),
+        segment(AppThemeMode.light, AppIcons.themeLight, l10n.displayThemeLight),
+        segment(AppThemeMode.dark, AppIcons.themeDark, l10n.displayThemeDark),
       ],
       selected: mode,
       onChanged: onChanged,
@@ -211,7 +216,7 @@ class _MeRow extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final DuotoneIconData icon;
   final DsTone tone;
   final String title;
   final String? subtitle;
@@ -221,12 +226,12 @@ class _MeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListRow(
-      leading: IconBadge(Icon(icon), tone: tone),
+      leading: IconBadge(icon, tone: tone),
       title: title,
       subtitle: subtitle,
       subtitleStyle: warning ? TextStyle(color: context.wwColors.warning) : null,
-      subtitleIcon: warning ? const Icon(Symbols.warning) : null,
-      trailing: const Icon(Symbols.chevron_right),
+      subtitleIcon: warning ? const Icon(AppIcons.warning) : null,
+      trailing: const Chevron(),
       onTap: onTap,
     );
   }

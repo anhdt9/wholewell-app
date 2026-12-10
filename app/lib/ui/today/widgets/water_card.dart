@@ -84,21 +84,17 @@ class WaterCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconBadge(const Icon(Symbols.water_drop), tone: ds.series4),
+          IconBadge(AppDuotone.water, tone: ds.series4),
           const SizedBox(width: AppSize.rowGap),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Cao bằng mũi tên kể cả khi không có (ngày khác): tên không xê dịch khi đổi ngày.
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: AppSize.icon),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(l10n.todayWaterTitle, style: t.titleSmall)),
-                      if (isToday) Icon(Symbols.chevron_right, color: ds.textSecondary),
-                    ],
-                  ),
+                Row(
+                  children: [
+                    Expanded(child: Text(l10n.todayWaterTitle, style: t.titleSmall)),
+                    if (isToday) const Chevron(),
+                  ],
                 ),
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
@@ -147,7 +143,7 @@ class _ReferenceLine extends StatelessWidget {
       label: AppLocalizations.of(context).todayWaterNearReferenceSemantics,
       child: Row(
         children: [
-          Icon(Symbols.check_circle, size: 16, fill: 1, color: color),
+          Icon(AppIcons.checkCircleFill, size: 16, color: color),
           const SizedBox(width: AppSpacing.xs),
           Flexible(child: line),
         ],

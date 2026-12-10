@@ -150,7 +150,7 @@ class _WarningContent extends StatelessWidget {
         for (final f in feedback.newUlFlags) ...[
           NoticeCard(
             tone: NoticeTone.error,
-            icon: Symbols.warning,
+            icon: AppDuotone.warning,
             title: l10n.feedbackUlTitle(
               pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
               f.isSevenDayAverage ? l10n.todayUlAverage(f.dayCount ?? 0) : '',
@@ -177,7 +177,7 @@ class _WarningContent extends StatelessWidget {
         // Dòng trải ngang: lề do bảng đáy chừa.
         ListRow(
           flush: true,
-          leading: IconBadge(const Icon(Symbols.check), tone: ds.positive),
+          leading: IconBadge(AppDuotone.check, tone: ds.positive),
           title: feedbackSummaryText(l10n, feedback.summary),
           trailing: onEdit == null
               ? null
@@ -193,13 +193,13 @@ class _WarningContent extends StatelessWidget {
         for (final s in feedback.mealsOverSugar)
           ListRow(
             flush: true,
-            leading: IconBadge(const Icon(Symbols.warning), tone: ds.warning),
+            leading: IconBadge(AppDuotone.warning, tone: ds.warning),
             title: _sugarOverMeal(l10n, pack, s),
           ),
         if (feedback.stockShortfall > 0)
           ListRow(
             flush: true,
-            leading: IconBadge(const Icon(Symbols.package_2), tone: ds.warning),
+            leading: IconBadge(AppDuotone.stock, tone: ds.warning),
             title: l10n.feedbackStockOut,
             trailing: onAddBox == null
                 ? null

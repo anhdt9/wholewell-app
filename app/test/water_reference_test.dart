@@ -71,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final title = find.text('Nước uống');
-    final icon = find.byIcon(Symbols.water_drop);
+    final icon = find.byIcon(AppDuotone.water.secondary);
     final todayCard = tester.getRect(cardOf(title));
     final todayIconTop = tester.getRect(icon).top - todayCard.top;
     final todayTitleTop = tester.getRect(title).top - todayCard.top;

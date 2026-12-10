@@ -125,10 +125,10 @@ class _NextDoseCardState extends State<NextDoseCard> {
       // Chỉ còn lịch không giờ chưa uống: thẻ riêng, chạm mở Lần uống hôm nay, không có nút "Uống sớm?".
       return _spaced(
         ListRow(
-          leading: IconBadge(const Icon(Symbols.pill), tone: ds.series2),
+          leading: IconBadge(AppDuotone.supplement, tone: ds.series2),
           title: l10n.todayAnytimeTitle,
           subtitle: l10n.todayAnytimeBody(vm.pendingAnytime.length),
-          trailing: const Icon(Symbols.chevron_right),
+          trailing: const Chevron(),
           onTap: openAll,
         ),
       );
@@ -137,10 +137,10 @@ class _NextDoseCardState extends State<NextDoseCard> {
     if (pending.isEmpty) {
       return _spaced(
         ListRow(
-          leading: IconBadge(const Icon(Symbols.check_circle), tone: ds.positive),
+          leading: IconBadge(AppDuotone.checkCircle, tone: ds.positive),
           title: l10n.todayDosesDoneTitle,
           subtitle: l10n.todayDosesDoneBody,
-          trailing: const Icon(Symbols.chevron_right),
+          trailing: const Chevron(),
           onTap: openAll,
         ),
       );
@@ -175,7 +175,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
     final close = upcoming
         ? IconButton(
             tooltip: l10n.todayHideDoseTooltip,
-            icon: const Icon(Symbols.close),
+            icon: const Icon(AppIcons.close),
             onPressed: () => unawaited(_hide(todayStr, firstTime)),
           )
         : null;
@@ -191,7 +191,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
               _fitsBeside(context, box.maxWidth, title: title, names: names, action: outsideLabel, closable: upcoming);
           final below = !inWindow && !beside;
           final header = ListRow(
-            leading: IconBadge(const Icon(Symbols.pill), tone: ds.series2),
+            leading: IconBadge(AppDuotone.supplement, tone: ds.series2),
             title: title,
             // Cả hàng đọc một câu: giờ, tên sản phẩm, chạm thì mở đâu. Nút ở đuôi đọc riêng.
             titleSemanticLabel: l10n.todayNextDoseSemantics(time, names),
@@ -208,7 +208,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
             ),
             trailing: beside
                 ? Row(mainAxisSize: MainAxisSize.min, children: [outsideButton, ?close])
-                : close ?? (below ? null : const Icon(Symbols.chevron_right)),
+                : close ?? (below ? null : const Chevron()),
             trailingOverhang: close == null ? 0 : AppSize.iconButtonInset,
             onTap: () => openAll(firstTime),
           );
@@ -221,7 +221,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
                 padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
                 child: FilledButton.icon(
                   onPressed: _busy ? null : () => _markSlotTaken(slot),
-                  icon: const Icon(Symbols.done_all),
+                  icon: const Icon(AppIcons.checkAll),
                   label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
                 ),
               ),

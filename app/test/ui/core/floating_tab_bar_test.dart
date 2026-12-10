@@ -6,7 +6,7 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show buildWholeWellTheme;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppIcons, buildWholeWellTheme;
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 
 import '../../helpers/golden.dart' show loadAppFonts;
@@ -43,14 +43,18 @@ Future<void> _pumpBar(
         child: Scaffold(
           extendBody: true,
           body: const SizedBox.expand(),
-          floatingActionButton: FloatingTabAction(icon: Icons.add, tooltip: 'Ghi', onPressed: () {}),
+          floatingActionButton: FloatingTabAction(icon: AppIcons.add, tooltip: 'Ghi', onPressed: () {}),
           bottomNavigationBar: FloatingTabBar(
             selectedIndex: selected,
             onSelected: onSelected ?? (_) {},
             items: const [
-              FloatingTabItem(icon: Icons.today, label: 'Hôm nay'),
-              FloatingTabItem(icon: Icons.medication, label: 'Bổ sung'),
-              FloatingTabItem(icon: Icons.person, label: 'Tôi'),
+              FloatingTabItem(icon: AppIcons.tabToday, selectedIcon: AppIcons.tabTodaySelected, label: 'Hôm nay'),
+              FloatingTabItem(
+                icon: AppIcons.tabSupplements,
+                selectedIcon: AppIcons.tabSupplementsSelected,
+                label: 'Bổ sung',
+              ),
+              FloatingTabItem(icon: AppIcons.tabMe, selectedIcon: AppIcons.tabMeSelected, label: 'Tôi'),
             ],
           ),
         ),
@@ -91,7 +95,12 @@ void main() {
   testWidgets('mọi mục có biểu tượng trên chữ, cả ở chữ 200%', (tester) async {
     for (final scale in [1.0, 2.0]) {
       await _pumpBar(tester, textScale: scale);
-      for (final (icon, label) in [(Icons.today, 'Hôm nay'), (Icons.medication, 'Bổ sung'), (Icons.person, 'Tôi')]) {
+      // Mục đang chọn (Hôm nay) tô đặc, mục khác nét thường.
+      for (final (icon, label) in [
+        (AppIcons.tabTodaySelected, 'Hôm nay'),
+        (AppIcons.tabSupplements, 'Bổ sung'),
+        (AppIcons.tabMe, 'Tôi'),
+      ]) {
         expect(tester.getRect(find.byIcon(icon)).bottom, lessThanOrEqualTo(tester.getRect(_item(label)).top));
       }
     }

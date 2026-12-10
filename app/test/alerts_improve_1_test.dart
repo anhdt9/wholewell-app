@@ -68,7 +68,7 @@ Future<int> _product(AppBootstrap state, String name, IngredientDraft ing) => st
 IntakeLine _zincLine(double mg) =>
     IntakeLine(nutrientId: 'zinc', source: IntakeSource.supplement, amounts: {'zinc': mg});
 
-Finder get _bell => find.byIcon(Symbols.notifications);
+Finder get _bell => find.byIcon(AppIcons.reminder);
 Finder get _badge => find.descendant(of: find.byType(AppBar), matching: find.byType(Badge));
 Finder _inSheet(Finder f) => find.descendant(of: find.byType(BottomSheet), matching: f);
 

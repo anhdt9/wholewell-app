@@ -33,20 +33,16 @@ void main() {
 
   group('B. icon buổi tập', () {
     test('theo mã và nhóm mã; mã lạ dùng icon chung', () {
-      expect(activityIcon('17190'), Symbols.steps);
-      expect(activityIcon('17080'), Symbols.hiking);
-      expect(activityIcon('01020'), Symbols.directions_bike);
-      expect(activityIcon('12050'), Symbols.sprint);
-      expect(activityIcon('18265'), Symbols.pool);
-      expect(activityIcon('02050'), Symbols.fitness_center);
-      expect(activityIcon('15720'), Symbols.sports_volleyball);
-      expect(activityIcon('99999'), Symbols.directions_run);
+      expect(activityIcon('17190'), AppDuotone.walk);
+      expect(activityIcon('17080'), AppDuotone.hike);
+      expect(activityIcon('01020'), AppDuotone.bike);
+      expect(activityIcon('12050'), AppDuotone.run);
+      expect(activityIcon('18265'), AppDuotone.swim);
+      expect(activityIcon('02050'), AppDuotone.workout);
+      expect(activityIcon('15720'), AppDuotone.volleyball);
+      expect(activityIcon('99999'), AppDuotone.run);
       for (final code in pack.activities.keys) {
-        expect(
-          activityIcon(code),
-          isNot(Symbols.directions_run),
-          reason: 'mọi hoạt động trong gói có icon riêng: $code',
-        );
+        expect(activityIcon(code), isNot(AppDuotone.run), reason: 'mọi hoạt động trong gói có icon riêng: $code');
       }
     });
 
@@ -58,9 +54,13 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
       await openDiaryDay(tester);
-      await tester.scrollUntilVisible(find.byIcon(Symbols.pool), 300, scrollable: find.byType(Scrollable).first);
-      expect(find.byIcon(Symbols.directions_bike), findsOneWidget);
-      expect(find.byIcon(Symbols.pool), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byIcon(AppDuotone.swim.secondary),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byIcon(AppDuotone.bike.secondary), findsOneWidget);
+      expect(find.byIcon(AppDuotone.swim.secondary), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

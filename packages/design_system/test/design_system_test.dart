@@ -4,7 +4,6 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Bảng màu thử, không phải màu của app nào (package phải đứng độc lập).
@@ -237,7 +236,7 @@ void main() {
                 ListTile(
                   leading: const Icon(Icons.home),
                   title: const Text('Một'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(AppIcons.chevronRight),
                   onTap: () {},
                 ),
                 SwitchListTile(title: const Text('Hai'), value: true, onChanged: (_) {}),
@@ -248,7 +247,7 @@ void main() {
       );
       final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
       expect(tester.getRect(find.byIcon(Icons.home)).left, 16);
-      expect(width - tester.getRect(find.byIcon(Icons.chevron_right)).right, 16);
+      expect(width - tester.getRect(find.byIcon(AppIcons.chevronRight)).right, 16);
       final track = tester.getRect(find.byType(Switch));
       expect(width - track.right, lessThanOrEqualTo(16 + 2), reason: 'công tắc cũng cách mép phải 16 (vùng chạm 48)');
     });
@@ -615,7 +614,7 @@ void main() {
             onNotification: extension.handle,
             child: ListView(children: [for (var i = 0; i < 40; i++) ListTile(title: Text('Dòng $i'))]),
           ),
-          floatingActionButton: ExtendedFab(extension: extension, icon: Icons.add, label: 'Ghi', onPressed: () {}),
+          floatingActionButton: ExtendedFab(extension: extension, icon: AppIcons.add, label: 'Ghi', onPressed: () {}),
         ),
       ),
     );
@@ -650,13 +649,13 @@ void main() {
           child: GroupCard(
             children: [
               ListRow(
-                leading: const IconBadge(Icon(Icons.person)),
+                leading: const IconBadge(AppDuotone.profile),
                 title: 'Hồ sơ',
                 subtitle: 'Nam · 35 tuổi',
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const Icon(AppIcons.chevronRight),
                 onTap: () {},
               ),
-              ListRow(leading: const IconBadge(Icon(Icons.alarm)), title: 'Giờ trong ngày', onTap: () {}),
+              ListRow(leading: const IconBadge(AppDuotone.wakeUp), title: 'Giờ trong ngày', onTap: () {}),
               const ListSubRow(title: 'Magie', value: '250 mg'),
             ],
           ),
@@ -724,8 +723,8 @@ void main() {
                     PillSegmented<int>(
                       expand: false,
                       segments: const [
-                        PillSegment(value: 0, icon: Icon(Icons.brightness_auto), semanticLabel: 'Theo hệ thống'),
-                        PillSegment(value: 1, icon: Icon(Icons.light_mode), semanticLabel: 'Sáng'),
+                        PillSegment(value: 0, icon: Icon(AppIcons.themeSystem), semanticLabel: 'Theo hệ thống'),
+                        PillSegment(value: 1, icon: Icon(AppIcons.themeLight), semanticLabel: 'Sáng'),
                       ],
                       selected: null,
                       onChanged: (_) {},
@@ -738,7 +737,7 @@ void main() {
         ),
       );
       expect(tester.getSize(find.byType(PillSegmented<String>)).height, AppSize.segmented);
-      expect(find.byIcon(Icons.check), findsNothing);
+      expect(find.byIcon(AppIcons.check), findsNothing);
       expect(tester.getSemantics(find.text('Hôm nay')), isSemantics(isSelected: true, isButton: true));
       await tester.tap(find.text('7 ngày'));
       await tester.pumpAndSettle();
@@ -770,7 +769,7 @@ void main() {
         ),
       );
       expect(tester.getSize(find.byType(PillChip)).height, AppSize.smallButton);
-      expect(find.byIcon(Icons.check), findsNothing);
+      expect(find.byIcon(AppIcons.check), findsNothing);
       await tester.tap(find.text('Sáng'));
       await tester.pump();
       expect(on, isTrue);
@@ -856,14 +855,9 @@ void main() {
         app(
           GroupCard(
             children: [
-              ListRow(
-                leading: const IconBadge(Icon(Icons.edit)),
-                title: 'Sửa',
-                trailing: const Icon(Symbols.chevron_right),
-                onTap: () {},
-              ),
+              ListRow(leading: const IconBadge(AppDuotone.edit), title: 'Sửa', trailing: const Chevron(), onTap: () {}),
               ExpandRow(
-                leading: const IconBadge(Icon(Icons.list)),
+                leading: const IconBadge(AppDuotone.list),
                 title: 'Thành phần',
                 onExpansionChanged: changes.add,
                 children: const [ListSubRow(title: 'Kẽm')],
@@ -872,13 +866,13 @@ void main() {
           ),
         ),
       );
-      final chevron = tester.getRect(find.byIcon(Symbols.chevron_right));
-      expect(tester.getRect(find.byIcon(Symbols.expand_more)).center.dx, chevron.center.dx);
+      final chevron = tester.getRect(find.byIcon(AppIcons.chevronRight));
+      expect(tester.getRect(find.byIcon(AppIcons.chevronDown)).center.dx, chevron.center.dx);
       expect(tester.getRect(find.text('Thành phần')).left, tester.getRect(find.text('Sửa')).left);
       expect(find.text('Kẽm'), findsNothing);
       await tester.tap(find.text('Thành phần'));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Symbols.expand_less), findsOneWidget);
+      expect(find.byIcon(AppIcons.chevronUp), findsOneWidget);
       expect(tester.getRect(find.text('Kẽm')).left, tester.getRect(find.text('Sửa')).left);
       await tester.tap(find.text('Thành phần'));
       await tester.pumpAndSettle();
@@ -903,7 +897,7 @@ void main() {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 child: GroupCard(
                   children: [
-                    ListRow(title: 'Mở', trailing: const Icon(Symbols.chevron_right), onTap: () {}),
+                    ListRow(title: 'Mở', trailing: const Chevron(), onTap: () {}),
                     ListRow(
                       title: 'Menu',
                       trailingOverhang: AppSize.iconButtonInset,
@@ -924,13 +918,13 @@ void main() {
           ),
         ),
       );
-      final arrow = tester.getRect(find.byIcon(Symbols.chevron_right));
-      expect(tester.getRect(find.byIcon(Symbols.expand_less)).center.dx, arrow.center.dx);
-      expect(tester.getRect(find.byIcon(Symbols.more_vert)).center.dx, arrow.center.dx);
-      // Công tắc 52 và hình vuông 18 của ô chọn sát đúng đệm cuối, như mép biểu tượng.
+      final arrow = tester.getRect(find.byIcon(AppIcons.chevronRight));
+      expect(tester.getRect(find.byIcon(AppIcons.chevronUp)).center.dx, arrow.center.dx);
+      expect(tester.getRect(find.byIcon(AppIcons.more)).center.dx, arrow.center.dx);
+      expect(tester.getRect(find.byType(Checkbox)).center.dx, arrow.center.dx);
+      // Công tắc 52 sát đúng đệm cuối, như mép mũi tên.
       expect(tester.getSize(find.byType(DsSwitch)).width, 52);
       expect(tester.getRect(find.byType(DsSwitch)).right, arrow.right);
-      expect(tester.getRect(find.byType(Checkbox)).center.dx + 9, arrow.right);
 
       await tester.tap(find.byTooltip('Tùy chọn'));
       await tester.pumpAndSettle();
@@ -1037,10 +1031,10 @@ void main() {
       await tester.tap(find.text('Mở'));
       await tester.pumpAndSettle();
       final title = tester.getRect(find.text('Tạm dừng'));
-      final close = tester.getRect(find.byIcon(Symbols.close));
+      final close = tester.getRect(find.byIcon(AppIcons.close));
       expect(title.left, AppSpacing.lg);
       expect(tester.getRect(find.text('Trong thời gian này không có lần uống.')).left, AppSpacing.lg);
-      expect(close.right, 360 - AppSpacing.lg);
+      expect(close.center.dx, 360 - AppSpacing.lg - AppSize.chevron / 2, reason: 'thẳng cột mũi tên của các dòng');
       expect(close.center.dy, moreOrLessEquals(title.center.dy, epsilon: 0.5));
       final primary = tester.getRect(find.byType(FilledButton));
       expect(primary.width, 360 - 2 * AppSpacing.lg);
@@ -1058,14 +1052,14 @@ void main() {
             child: NoticeCard(
               tone: NoticeTone.error,
               title: 'Vượt giới hạn',
-              trailing: const Icon(Symbols.chevron_right),
+              trailing: const Icon(AppIcons.chevronRight),
               onTap: () => opened++,
               children: const [SizedBox(key: ValueKey('body'), width: double.infinity, height: 10)],
             ),
           ),
         ),
       );
-      final arrow = tester.getRect(find.byIcon(Symbols.chevron_right));
+      final arrow = tester.getRect(find.byIcon(AppIcons.chevronRight));
       expect(arrow.center.dy, moreOrLessEquals(tester.getRect(find.text('Vượt giới hạn')).center.dy, epsilon: 1));
       expect(tester.getRect(find.byKey(const ValueKey('body'))).right, arrow.right);
       expect(tester.getSemantics(find.text('Vượt giới hạn')), isSemantics(isButton: true));
@@ -1114,7 +1108,7 @@ void main() {
             key: ValueKey(i),
             builder: (context) {
               built.add(i);
-              return ListRow(leading: const IconBadge(Icon(Icons.run_circle)), title: 'Dòng $i', onTap: () {});
+              return ListRow(leading: const IconBadge(AppDuotone.run), title: 'Dòng $i', onTap: () {});
             },
           ),
       ];
@@ -1177,7 +1171,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('đầu thẻ có nút biểu tượng: biểu tượng thẳng mép nội dung thẻ; thẻ lọc đọc nhãn riêng', (tester) async {
+    testWidgets('đầu thẻ có nút biểu tượng: thẳng cột mũi tên của các dòng; thẻ lọc đọc nhãn riêng', (tester) async {
       _phone(tester);
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
@@ -1187,7 +1181,7 @@ void main() {
               AppCard(
                 title: 'Vitamin A',
                 trailingOverhang: AppSize.iconButtonInset,
-                trailing: IconButton(tooltip: 'Xóa dòng', icon: const Icon(Symbols.close), onPressed: () {}),
+                trailing: IconButton(tooltip: 'Xóa dòng', icon: const Icon(AppIcons.close), onPressed: () {}),
                 child: const SizedBox(key: ValueKey('body'), width: double.infinity, height: 20),
               ),
               PillChip(label: '50', semanticLabel: '50 ml', selected: false, onSelected: (_) {}),
@@ -1197,7 +1191,7 @@ void main() {
       );
       final card = tester.getRect(find.byType(AppCard));
       final body = tester.getRect(find.byKey(const ValueKey('body')));
-      expect(tester.getRect(find.byIcon(Symbols.close)).right, body.right);
+      expect(tester.getRect(find.byIcon(AppIcons.close)).center.dx, body.right - AppSize.chevron / 2);
       expect((body.left - card.left, card.right - body.right, card.bottom - body.bottom), (12.0, 12.0, 12.0));
       expect(tester.getRect(find.text('Vitamin A')).left, body.left);
       expect(find.bySemanticsLabel('50 ml'), findsOneWidget);
@@ -1251,11 +1245,11 @@ void main() {
               child: Column(
                 children: [
                   AppCard(
-                    icon: IconBadge(const Icon(Icons.water_drop), tone: context.dsColors.series4),
+                    icon: IconBadge(AppDuotone.water, tone: context.dsColors.series4),
                     title: 'Nước uống',
                     child: const Text('830 ml'),
                   ),
-                  const IconBadge(Icon(Icons.inbox), large: true),
+                  const IconBadge(AppDuotone.empty, large: true),
                   const NoticeCard(tone: NoticeTone.error, title: 'Vượt', message: 'Một câu.'),
                 ],
               ),
@@ -1270,6 +1264,106 @@ void main() {
       final side = (notice.shape! as RoundedRectangleBorder).side;
       expect(side.color, _theme().colorScheme.error.withValues(alpha: 0.3));
     });
+
+    testWidgets('thanh trên: nền không đổi; cuộn dọc dưới thanh thì có vạch 1 px ở đáy, cuộn ngang thì không', (
+      tester,
+    ) async {
+      Future<void> pump(PreferredSizeWidget bar) => tester.pumpWidget(
+        MaterialApp(
+          theme: _theme(),
+          home: Scaffold(
+            appBar: bar,
+            body: ListView(
+              children: [
+                SizedBox(
+                  height: 60,
+                  child: ListView(
+                    key: const ValueKey('chips'),
+                    scrollDirection: Axis.horizontal,
+                    children: const [SizedBox(width: 2000)],
+                  ),
+                ),
+                const SizedBox(height: 3000),
+              ],
+            ),
+          ),
+        ),
+      );
+      _phone(tester);
+      await pump(
+        DsAppBar(
+          title: const Text('Hộp'),
+          actions: [IconButton(tooltip: 'Sắp xếp', icon: const Icon(AppIcons.sort), onPressed: () {})],
+        ),
+      );
+      AppBar bar() => tester.widget<AppBar>(find.byType(AppBar));
+      Color? background() => tester
+          .widget<Material>(find.descendant(of: find.byType(AppBar), matching: find.byType(Material)).first)
+          .color;
+      expect(tester.getSize(find.byType(AppBar)).height, 52);
+      expect(bar().shape, isNull);
+      expect(background(), testPalette.light.canvas);
+      // Nút ở thanh trên: ô 36, biểu tượng 22 thẳng lề 16.
+      expect(tester.getSize(find.byType(IconButton)), const Size.square(AppSize.iconButton));
+      expect(tester.getRect(find.byIcon(AppIcons.sort)).size, const Size.square(AppSize.barIcon));
+      expect(tester.getRect(find.byIcon(AppIcons.sort)).right, 360 - 16);
+
+      await tester.drag(find.byKey(const ValueKey('chips')), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      expect(bar().shape, isNull, reason: 'cuộn ngang');
+      await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect((bar().shape! as Border).bottom.color, testPalette.light.borderSubtle);
+      expect(background(), testPalette.light.canvas);
+      await tester.drag(find.byType(ListView).first, const Offset(0, 800));
+      await tester.pumpAndSettle();
+      expect(bar().shape, isNull, reason: 'về đầu trang');
+
+      await pump(const DsAppBar.tab(title: Text('Tôi')));
+      expect(tester.getSize(find.byType(AppBar)).height, 56);
+      final title = tester.renderObject<RenderParagraph>(find.text('Tôi')).text.style!;
+      expect((title.fontSize, title.fontWeight), (22, FontWeight.w700));
+    });
+
+    testWidgets(
+      'biểu tượng hai tông: lớp nền 20% dưới lớp nét cùng màu; mũi tên đuôi dòng 16 chữ phụ; nút 36 hình 20',
+      (tester) async {
+        _phone(tester);
+        await tester.pumpWidget(
+          app(
+            Builder(
+              builder: (context) => Column(
+                children: [
+                  IconBadge(AppDuotone.water, tone: context.dsColors.series4),
+                  const IconBadge(AppDuotone.empty, large: true),
+                  const Chevron(),
+                  const Chevron.expand(expanded: true),
+                  const Chevron.expand(expanded: false),
+                  IconButton(tooltip: 'Sửa', icon: const Icon(AppIcons.edit), onPressed: () {}),
+                  const DelayedProgress(delay: Duration.zero),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 1));
+        Icon layer(IconData data) => tester.widget<Icon>(find.byIcon(data));
+        final water = testPalette.light.series4.text;
+        expect(layer(AppDuotone.water.primary).color, water.withValues(alpha: DuotoneIcon.fillOpacity));
+        expect(layer(AppDuotone.water.secondary).color, water);
+        expect(tester.getSize(find.byIcon(AppDuotone.water.secondary)), const Size.square(18));
+        expect(tester.getSize(find.byIcon(AppDuotone.empty.secondary)), const Size.square(24));
+        for (final icon in [AppIcons.chevronRight, AppIcons.chevronUp, AppIcons.chevronDown]) {
+          expect(tester.getSize(find.byIcon(icon)), const Size.square(AppSize.chevron));
+          expect(layer(icon).color, testPalette.light.textSecondary);
+        }
+        expect(tester.getSize(find.byType(IconButton)), const Size.square(AppSize.iconButton));
+        expect(tester.getSize(find.byIcon(AppIcons.edit)), const Size.square(AppSize.icon));
+        expect(tester.getSize(find.byType(CircularProgressIndicator)), const Size.square(AppSize.spinner));
+        // Hết vòng quay trước khi gỡ cây.
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
 
     testWidgets('thẻ nhóm theo mức: nền, viền, vạch chia theo màu mức; vạch chia trong thẻ nội dung cách hai phần 12', (
       tester,
@@ -1482,8 +1576,8 @@ void main() {
     }
   });
 
-  test('lib/ không import gì riêng của app (chỉ Flutter, material_ui, Material Symbols và tệp trong package)', () {
-    const allowed = {'package:flutter/', 'package:material_ui/', 'package:material_symbols_icons/', 'dart:'};
+  test('lib/ không import gì riêng của app (chỉ Flutter, material_ui, gói biểu tượng và tệp trong package)', () {
+    const allowed = {'package:flutter/', 'package:material_ui/', 'package:phosphoricons_flutter/', 'dart:'};
     final directive = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''', multiLine: true);
     final bad = <String>[];
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {

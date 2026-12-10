@@ -59,7 +59,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     final vm = widget.viewModel;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.meDisplay)),
+      appBar: DsAppBar(title: Text(l10n.meDisplay)),
       body: ListenableBuilder(
         listenable: vm,
         builder: (context, _) => ListView(

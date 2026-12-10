@@ -84,8 +84,8 @@ class DiaryEntryTile extends StatelessWidget {
         EntryTile(
           hideCalories: vm.hideCalories,
           leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified)
-              ? Symbols.local_drink
-              : Symbols.restaurant,
+              ? AppDuotone.fortifiedFood
+              : AppDuotone.food,
           tone: ds.brand,
           title: f.name,
           subtitle: l10n.foodEntrySubtitle(f, withMeal: byTime),
@@ -102,7 +102,7 @@ class DiaryEntryTile extends StatelessWidget {
         d.name ?? l10n.diarySupplement,
         EntryTile(
           hideCalories: vm.hideCalories,
-          leadingIcon: Symbols.pill,
+          leadingIcon: AppDuotone.supplement,
           tone: ds.series2,
           title: d.name ?? l10n.diarySupplement,
           subtitle: [
@@ -120,7 +120,7 @@ class DiaryEntryTile extends StatelessWidget {
         l10n.deletedWaterName(fmtWaterMl(w.ml)),
         EntryTile(
           hideCalories: vm.hideCalories,
-          leadingIcon: Symbols.water_drop,
+          leadingIcon: AppDuotone.water,
           tone: ds.series4,
           title: l10n.diaryWaterMl(fmtWaterMl(w.ml)),
           // Theo bữa, nước có tiêu đề riêng; theo giờ thì dòng phụ nói đây là nước.

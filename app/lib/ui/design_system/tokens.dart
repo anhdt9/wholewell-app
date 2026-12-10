@@ -8,7 +8,6 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:design_system/design_system.dart';
-export 'package:material_symbols_icons/symbols.dart';
 
 /// Bảng màu của WholeWell (thiết kế dai-tu-giao-dien, mục Màu; tương phản tính ngày 10/12/2026). Chế độ sáng: chữ và
 /// biểu tượng dùng tông đậm (`text`), thanh và biểu đồ dùng tông thường (`color`); nền nhạt 8% (sáng), 14% (tối).

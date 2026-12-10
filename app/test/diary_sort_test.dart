@@ -60,7 +60,7 @@ Future<void> _seed(AppBootstrap s) async {
   await s.journal.addWorkout(_at(s, 17, 0), const WorkoutEntry(activityCode: '17190', minutes: 30));
 }
 
-Finder get _sortButton => find.byIcon(Symbols.swap_vert);
+Finder get _sortButton => find.byIcon(AppIcons.sort);
 
 Future<void> _openDiary(WidgetTester tester) async {
   await openDiaryDay(tester);

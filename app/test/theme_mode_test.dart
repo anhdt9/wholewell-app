@@ -74,7 +74,7 @@ void main() {
       semantics.dispose();
       expect(tester.widget<PillSegmented<AppThemeMode>>(_picker).selected, AppThemeMode.system);
 
-      await tester.tap(find.byIcon(Symbols.dark_mode));
+      await tester.tap(find.byIcon(AppIcons.themeDark));
       await tester.pumpAndSettle();
       expect(settings.writes, ['theme:dark']);
       expect(vm.themeMode, AppThemeMode.dark);

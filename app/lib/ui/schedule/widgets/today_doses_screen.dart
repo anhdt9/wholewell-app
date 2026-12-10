@@ -72,12 +72,12 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
+      appBar: DsAppBar(
         title: Text(l10n.todayDosesTitle),
         actions: [
           IconButton(
             tooltip: l10n.timetableTitle,
-            icon: const Icon(Symbols.calendar_clock),
+            icon: const Icon(AppIcons.timetable),
             onPressed: () => unawaited(context.pushOnce<void>(AppRoutes.timetable)),
           ),
         ],
@@ -93,7 +93,7 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
           if (vm.schedules.isEmpty) {
             if (vm.hasNoProducts) {
               return EmptyState(
-                icon: Symbols.schedule,
+                icon: AppDuotone.time,
                 message: l10n.todayDosesEmpty,
                 actionLabel: l10n.supplementsAddProduct,
                 onAction: () => unawaited(context.pushOnce<void>(AppRoutes.addProduct)),
@@ -101,7 +101,7 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
             }
             if (vm.noneRunning) {
               return EmptyState(
-                icon: Symbols.schedule,
+                icon: AppDuotone.time,
                 message: l10n.setNoneRunning,
                 actionLabel: l10n.timetableOpen,
                 onAction: () => unawaited(context.pushOnce<void>(AppRoutes.timetable)),
@@ -109,7 +109,7 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
             }
             if (vm.noneToday) {
               return EmptyState(
-                icon: Symbols.schedule,
+                icon: AppDuotone.time,
                 message: l10n.todayDosesNoneToday,
                 actionLabel: l10n.timetableOpen,
                 onAction: () => unawaited(context.pushOnce<void>(AppRoutes.timetable)),
@@ -117,7 +117,7 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
             }
             final resumeDay = vm.allPausedUntil;
             return EmptyState(
-              icon: Symbols.schedule,
+              icon: AppDuotone.time,
               message: resumeDay == null
                   ? l10n.timetableEmpty
                   : isIndefiniteResume(resumeDay)
@@ -422,7 +422,7 @@ class _DoseTileState extends State<_DoseTile> {
             if (note != null) Text(note),
           ],
         ),
-        trailing: dose == null ? null : const Icon(Symbols.chevron_right),
+        trailing: dose == null ? null : const Chevron(),
         onTap: dose == null ? null : () => context.pushOnce<void>(AppRoutes.logSupplement, extra: dose),
       );
     }
@@ -510,8 +510,8 @@ Future<bool?> _showEarlyDoseSheet(BuildContext context, String time) => showDsBo
   builder: (ctx) {
     final l10n = AppLocalizations.of(ctx);
     // Chạm cả dòng là ghi ngay, không mở màn nào: không đặt mũi tên › ở đuôi.
-    Widget option(IconData icon, String label, {required bool asExtra}) => ListRow(
-      leading: IconBadge(Icon(icon), tone: ctx.dsColors.series2),
+    Widget option(DuotoneIconData icon, String label, {required bool asExtra}) => ListRow(
+      leading: IconBadge(icon, tone: ctx.dsColors.series2),
       title: label,
       onTap: () => Navigator.pop(ctx, asExtra),
     );
@@ -519,8 +519,8 @@ Future<bool?> _showEarlyDoseSheet(BuildContext context, String time) => showDsBo
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SheetMessage(l10n.doseEarlyQuestion(time)),
-        option(Symbols.schedule, l10n.doseEarlyScheduled(time), asExtra: false),
-        option(Symbols.add, l10n.doseEarlyExtra, asExtra: true),
+        option(AppDuotone.time, l10n.doseEarlyScheduled(time), asExtra: false),
+        option(AppDuotone.add, l10n.doseEarlyExtra, asExtra: true),
       ],
     );
   },

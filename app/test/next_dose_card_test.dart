@@ -52,10 +52,10 @@ Future<void> _scheduleAt(AppBootstrap state, int timeOfDay, {String name = 'Vita
   await state.addSchedule(id, timeOfDay, 1, validFrom: dayKey(state.day));
 }
 
-Finder _badgeOf(IconData icon) => find.ancestor(of: find.byIcon(icon), matching: find.byType(IconBadge));
+Finder _badgeOf(DuotoneIconData icon) => find.byWidgetPredicate((w) => w is IconBadge && w.icon == icon);
 
 /// Nút ✕ "Ẩn tới giờ uống" của thẻ khi chưa tới giờ.
-Finder get _hide => find.widgetWithIcon(IconButton, Symbols.close);
+Finder get _hide => find.widgetWithIcon(IconButton, AppIcons.close);
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
@@ -72,8 +72,8 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      expect(tester.getSize(_badgeOf(Symbols.pill)), tester.getSize(_badgeOf(Symbols.water_drop)));
-      expect(tester.getTopLeft(_badgeOf(Symbols.pill)).dx, tester.getTopLeft(_badgeOf(Symbols.water_drop)).dx);
+      expect(tester.getSize(_badgeOf(AppDuotone.supplement)), tester.getSize(_badgeOf(AppDuotone.water)));
+      expect(tester.getTopLeft(_badgeOf(AppDuotone.supplement)).dx, tester.getTopLeft(_badgeOf(AppDuotone.water)).dx);
       final title = find.textContaining('Lần uống ');
       final name = find.text('Vitamin C 500');
       final button = find.widgetWithText(FilledButton, 'Đã uống');
@@ -136,7 +136,7 @@ void main() {
     expect((await state.dayData()).doses, hasLength(1));
 
     expect(find.text('Đã hoàn tất các lần uống theo lịch hôm nay.'), findsOneWidget);
-    expect(tester.getSize(_badgeOf(Symbols.check_circle)), tester.getSize(_badgeOf(Symbols.water_drop)));
+    expect(tester.getSize(_badgeOf(AppDuotone.checkCircle)), tester.getSize(_badgeOf(AppDuotone.water)));
     expect(tester.getTopLeft(find.text('Lần uống hôm nay')).dx, tester.getTopLeft(find.text('Nước uống')).dx);
     expect(tester.takeException(), isNull);
   });
@@ -221,15 +221,15 @@ void main() {
       // Nút viền: nút chữ trên thẻ tô trông như chữ thường (ui-dong-bo, "Nhận ra chỗ bấm được").
       final button = find.widgetWithText(OutlinedButton, 'Uống sớm?');
       final card = cardOf(title);
-      expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+      expect(find.descendant(of: card, matching: find.byIcon(AppIcons.chevronRight)), findsNothing);
       expect(tester.getCenter(button).dy, moreOrLessEquals(tester.getCenter(card).dy, epsilon: 1));
       expect(tester.getRect(button).left, greaterThan(tester.getRect(title).right));
       expect(tester.getRect(button).right, lessThanOrEqualTo(tester.getRect(_hide).left));
       expect(tester.getSize(_hide), const Size.square(AppSize.iconButton));
       expect(
-        tester.getRect(find.byIcon(Symbols.close)).right,
-        moreOrLessEquals(tester.getRect(card).right - 12, epsilon: 1),
-        reason: 'biểu tượng ✕ cách mép thẻ 12, thẳng cột mũi tên của thẻ khác',
+        tester.getRect(find.byIcon(AppIcons.close)).center.dx,
+        moreOrLessEquals(tester.getRect(card).right - 12 - AppSize.chevron / 2, epsilon: 0.5),
+        reason: 'biểu tượng ✕ thẳng cột mũi tên của thẻ khác',
       );
 
       final handle = tester.ensureSemantics();

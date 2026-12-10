@@ -1,7 +1,7 @@
 import 'package:flutter/rendering.dart' show ScrollDirection;
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'icons.dart';
 import 'tokens.dart';
 
 /// Mở bảng đáy (thiết kế dai-tu-giao-dien, K4): cao theo nội dung, lúc mở tối đa nửa màn; cuộn nội dung dài, kéo hay
@@ -164,7 +164,7 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
                     // Nút ✕ 36 cao hơn dòng tiêu đề 24: tiêu đề lùi xuống để hai bên cùng một dòng.
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.only(top: AppSize.iconButtonInset),
+                        padding: const EdgeInsets.only(top: (AppSize.iconButton - 24) / 2),
                         child: pinned,
                       ),
                     ),
@@ -172,7 +172,7 @@ class _AdaptiveSheetState extends State<_AdaptiveSheet> {
                       padding: const EdgeInsetsDirectional.only(end: AppSpacing.lg - AppSize.iconButtonInset),
                       child: IconButton(
                         tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                        icon: const Icon(Symbols.close),
+                        icon: const Icon(AppIcons.close),
                         onPressed: () => Navigator.maybePop(context),
                       ),
                     ),

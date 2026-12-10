@@ -47,7 +47,7 @@ class EnergyAndMacroCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return AppCard(
-      icon: IconBadge(const Icon(Symbols.local_fire_department), tone: context.dsColors.series3),
+      icon: IconBadge(AppDuotone.energy, tone: context.dsColors.series3),
       title: hideCalories ? l10n.todayMacroHeader : l10n.todayEnergyHeader,
       child: _content(context, textScale, l10n, t, cs, r, eer),
     );
@@ -285,7 +285,6 @@ class _AllWithinToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
     // Nút riêng (container): không gộp vào nhãn của cả thẻ Năng lượng.
     return Semantics(
@@ -301,11 +300,11 @@ class _AllWithinToggle extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: AppSize.row),
           child: Row(
             children: [
-              Icon(Symbols.check_circle, size: 16, color: ww.inRange),
+              Icon(AppIcons.checkCircle, size: 16, color: ww.inRange),
               const SizedBox(width: AppSpacing.sm),
               Expanded(child: Text(AppLocalizations.of(context).todayMacroAllWithin, style: t.bodyMedium)),
               const SizedBox(width: AppSpacing.sm),
-              Icon(expanded ? Symbols.expand_less : Symbols.expand_more, color: cs.onSurfaceVariant),
+              Chevron.expand(expanded: expanded),
             ],
           ),
         ),

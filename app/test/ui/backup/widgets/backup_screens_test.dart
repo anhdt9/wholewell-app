@@ -177,7 +177,7 @@ void main() {
     await pumpScreen(tester, RestoreDriveBackupScreen(viewModel: _vm(backup), hasExistingData: false));
     expect(backup.calls, ['listDriveBackups']);
     expect(find.text('29/11/2026 08:05 (3 KB)'), findsOneWidget);
-    _expectTextButtonIcon('Đổi tài khoản', Symbols.switch_account);
+    _expectTextButtonIcon('Đổi tài khoản', AppIcons.switchAccount);
 
     backup.listResult = const Result.ok([]);
     await tester.tap(find.text('Đổi tài khoản'));
@@ -191,7 +191,7 @@ void main() {
       ..driveAccount = const GoogleAuthAccount(id: 'u1', email: 'a@example.com')
       ..listResult = const Result.error(UnknownException('x'));
     await pumpScreen(tester, RestoreDriveBackupScreen(viewModel: _vm(backup), hasExistingData: false));
-    _expectTextButtonIcon('Thử lại', Symbols.refresh);
+    _expectTextButtonIcon('Thử lại', AppIcons.retry);
   });
 
   testWidgets('Khôi phục từ Drive: đổi tài khoản mà tải hỏng thì bỏ danh sách của tài khoản cũ, "Thử lại" tải lại', (

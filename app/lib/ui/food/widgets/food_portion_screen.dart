@@ -105,7 +105,7 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
     } on FormatException {
       // Món đã lưu có đơn vị không đọc được (chỉ khi dữ liệu hỏng): báo lỗi, không đoán đơn vị.
       return Scaffold(
-        appBar: AppBar(leading: const CloseButton(), title: Text(l10n.portionHeader)),
+        appBar: DsAppBar(leading: const CloseButton(), title: Text(l10n.portionHeader)),
         body: ErrorState(message: l10n.portionReadFailed),
       );
     }

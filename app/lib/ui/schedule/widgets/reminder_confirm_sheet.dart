@@ -43,7 +43,7 @@ Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewM
                   '${it.product == null ? l10n.reminderUnitFallback : l10n.countUnit(it.product!.countUnit)}',
             ),
           ValueTile(
-            icon: Symbols.schedule,
+            icon: AppDuotone.time,
             tone: context.dsColors.series2,
             label: l10n.reminderTimeLabel,
             value: formatMinutesHhMm(vm.pickedMinutes),

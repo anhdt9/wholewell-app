@@ -77,8 +77,8 @@ void main() {
 
     // Kẽm chỉ một nguồn: không mũi tên mở, đuôi là mũi tên sang phải như dòng chất cũ.
     final zincRow = find.ancestor(of: find.text('Kẽm'), matching: find.byType(InkWell)).first;
-    expect(find.descendant(of: zincRow, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
-    expect(find.descendant(of: zincRow, matching: find.byIcon(Symbols.expand_more)), findsNothing);
+    expect(find.descendant(of: zincRow, matching: find.byIcon(AppIcons.chevronRight)), findsOneWidget);
+    expect(find.descendant(of: zincRow, matching: find.byIcon(AppIcons.chevronDown)), findsNothing);
   });
 
   testWidgets('Xem chi tiết ở cuối nhóm đang mở thì sang Chi tiết chất', (tester) async {

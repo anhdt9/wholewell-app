@@ -122,22 +122,22 @@ class _TimetableScreenState extends State<TimetableScreen> {
       body = const DelayedProgress();
     } else if (!vm.hasProducts) {
       body = EmptyState(
-        icon: Symbols.schedule,
+        icon: AppDuotone.time,
         message: l10n.timetableNoProducts,
         actionLabel: l10n.supplementsAddProduct,
         onAction: () => context.pushOnce<void>(AppRoutes.addProduct),
       );
     } else if (sections.isEmpty) {
-      body = EmptyState(icon: Symbols.schedule, message: l10n.setNoneYet, actionLabel: l10n.setAdd, onAction: _newSet);
+      body = EmptyState(icon: AppDuotone.time, message: l10n.setNoneYet, actionLabel: l10n.setAdd, onAction: _newSet);
     } else {
       body = _list(context, l10n, sections);
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.timetableTitle)),
+      appBar: DsAppBar(title: Text(l10n.timetableTitle)),
       body: body,
       floatingActionButton: ready && sections.isNotEmpty
-          ? ExtendedFab(extension: _fab, icon: Symbols.add, label: l10n.setAdd, onPressed: _newSet)
+          ? ExtendedFab(extension: _fab, icon: AppIcons.add, label: l10n.setAdd, onPressed: _newSet)
           : null,
     );
   }
@@ -174,7 +174,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final empty =
         timetable.slots.isEmpty && timetable.weekly.isEmpty && timetable.anytime.isEmpty && timetable.onlyToday.isEmpty;
     final tone = context.dsColors.series2;
-    const chevron = Icon(Symbols.chevron_right);
+    const chevron = Chevron();
     return [
       Gutter(child: GroupCard(children: [_setRow(l10n, section)])),
       if (timetable.slots.isNotEmpty)
@@ -209,7 +209,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
         child: GroupCard(
           children: [
             ListRow(
-              leading: IconBadge(const Icon(Symbols.add), tone: tone),
+              leading: IconBadge(AppDuotone.add, tone: tone),
               title: l10n.setAddTime,
               subtitle: empty ? l10n.setEmpty : null,
               trailing: chevron,
@@ -217,7 +217,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
             ),
             if (timetable.runningProducts.isNotEmpty)
               ListRow(
-                leading: IconBadge(const Icon(Symbols.pause), tone: tone),
+                leading: IconBadge(AppDuotone.pause, tone: tone),
                 title: l10n.timetablePauseEntry,
                 trailing: chevron,
                 onTap: _openPause,
@@ -264,7 +264,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final set = section.set;
     return ListRow(
       // Đang tắt: ô trung tính.
-      leading: IconBadge(const Icon(Symbols.calendar_clock), tone: section.enabled ? context.dsColors.series2 : null),
+      leading: IconBadge(AppDuotone.timetable, tone: section.enabled ? context.dsColors.series2 : null),
       title: set.name,
       subtitle: section.enabled
           ? l10n.setSummary(section.hourCount, section.productCount)
@@ -407,7 +407,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [Text(l10n.timetableAnytimeDays(weekdaysSummary(l10n, weekdays))), ..._notes(l10n, row)],
       ),
-      trailing: editable ? const Icon(Symbols.chevron_right) : null,
+      trailing: editable ? const Chevron() : null,
       onTap: editable ? () => _editSchedule(row.schedule) : null,
     );
   }
@@ -426,13 +426,13 @@ class _TimetableScreenState extends State<TimetableScreen> {
           for (final row in slot.rows) ...[Text(_productText(l10n, row.schedule)), ..._notes(l10n, row, remind: false)],
         ],
       ),
-      trailing: editable ? const Icon(Symbols.chevron_right) : null,
+      trailing: editable ? const Chevron() : null,
       onTap: editable ? () => _openSlot(slot.timeOfDay, setId, weekdays) : null,
     );
   }
 
   Widget _pausedRow(AppLocalizations l10n, PausedGroup group) => ListRow(
-    leading: const IconBadge(Icon(Symbols.pause_circle)),
+    leading: const IconBadge(AppDuotone.paused),
     title: _vm.productOf(group.productId)?.name ?? '',
     subtitleWidget: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -445,7 +445,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
         Text(resumeFromText(l10n, group.resumeDay)),
       ],
     ),
-    trailing: const Icon(Symbols.chevron_right),
+    trailing: const Chevron(),
     onTap: () => _openPause(group),
   );
 }

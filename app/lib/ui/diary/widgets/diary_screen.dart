@@ -125,7 +125,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
             backgroundColor: byTime ? ds.selected : ds.track,
             foregroundColor: byTime ? ds.brand.text : ds.textSecondary,
           ),
-          icon: const Icon(Symbols.swap_vert),
+          icon: const Icon(AppIcons.sort),
           onPressed: () => unawaited(vm.setSortByTime(!byTime)),
         ),
         const SizedBox(width: AppSpacing.lg),
@@ -141,7 +141,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
             child: filterRow,
           ),
           Expanded(
-            child: EmptyState(icon: Symbols.restaurant, message: l10n.diaryTimelineEmpty),
+            child: EmptyState(icon: AppDuotone.food, message: l10n.diaryTimelineEmpty),
           ),
         ],
       );

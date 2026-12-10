@@ -1,7 +1,7 @@
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
+import 'icons.dart';
 import 'tokens.dart';
 
 const _transparent = Color(0x00000000);
@@ -97,19 +97,23 @@ ThemeData buildAppTheme({
     ),
   );
 
+  // Biểu tượng ở thanh trên lớn hơn trong thân một bậc.
+  final barIcons = IconThemeData(size: AppSize.barIcon, color: ds.textPrimary);
+
   return base.copyWith(
+    iconTheme: IconThemeData(size: AppSize.icon, color: ds.textPrimary),
     appBarTheme: AppBarTheme(
-      // Cuộn dưới thanh: thanh đổi sang nền nổi để tách khỏi nội dung, không đổ bóng.
-      backgroundColor: WidgetStateColor.resolveWith(
-        (states) => states.contains(WidgetState.scrolledUnder) ? ds.raised : ds.canvas,
-      ),
+      // Không đổi màu, không đổ bóng khi cuộn: `DsAppBar` hiện vạch 1 px ở đáy thanh.
+      backgroundColor: ds.canvas,
       foregroundColor: ds.textPrimary,
       surfaceTintColor: _transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       toolbarHeight: AppSize.appBar,
+      iconTheme: barIcons,
+      actionsIconTheme: barIcons,
       // Biểu tượng của nút cuối thanh thẳng lề 16.
-      actionsPadding: const EdgeInsetsDirectional.only(end: AppSpacing.lg - AppSize.iconButtonInset),
+      actionsPadding: const EdgeInsetsDirectional.only(end: AppSpacing.lg - AppSize.barIconInset),
       titleTextStyle: t.titleMedium?.copyWith(color: ds.textPrimary),
     ),
     cardTheme: CardThemeData(
@@ -158,11 +162,12 @@ ThemeData buildAppTheme({
         textStyle: t.labelLarge,
       ),
     ),
-    // Nút biểu tượng 36 dp, vùng chạm bằng phần nhìn thấy.
+    // Nút biểu tượng 36 dp, vùng chạm bằng phần nhìn thấy; đệm nhỏ để biểu tượng 20 hay 22 thì nút vẫn 36.
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
+        iconSize: AppSize.icon,
         minimumSize: const Size.square(AppSize.iconButton),
-        padding: const EdgeInsets.all(AppSize.iconButtonInset),
+        padding: const EdgeInsets.all(AppSpacing.xs),
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -172,9 +177,11 @@ ThemeData buildAppTheme({
       focusElevation: 0,
       hoverElevation: 0,
       highlightElevation: 0,
+      // Nút có chữ cũng tròn hết như mọi nút.
+      shape: const StadiumBorder(),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
-      selectedIcon: const Icon(Symbols.check),
+      selectedIcon: const Icon(AppIcons.check),
       style: SegmentedButton.styleFrom(visualDensity: const VisualDensity(vertical: -1), textStyle: t.labelMedium),
     ),
     chipTheme: ChipThemeData(
@@ -201,6 +208,7 @@ ThemeData buildAppTheme({
         textStyle: t.bodyLarge,
         foregroundColor: ds.textPrimary,
         iconColor: ds.textSecondary,
+        iconSize: AppSize.icon,
         visualDensity: VisualDensity.standard,
       ),
     ),
@@ -222,6 +230,7 @@ ThemeData buildAppTheme({
       elevation: const WidgetStatePropertyAll(0),
       shape: WidgetStatePropertyAll(StadiumBorder(side: BorderSide(color: ds.borderSubtle))),
       constraints: const BoxConstraints(minHeight: AppSize.field),
+      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: AppSpacing.md)),
       textStyle: WidgetStatePropertyAll(t.bodyLarge?.copyWith(color: ds.textPrimary)),
       hintStyle: WidgetStatePropertyAll(t.bodyLarge?.copyWith(color: ds.textSecondary)),
     ),
@@ -247,6 +256,8 @@ ThemeData buildAppTheme({
       actionTextColor: ds.snackAction,
       closeIconColor: ds.snackForeground,
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.fieldRadius),
+      // Lề 16, cách thanh tab hay nút ghim đáy 8.
+      insetPadding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.sm),
     ),
     datePickerTheme: DatePickerThemeData(
       backgroundColor: ds.raised,
@@ -257,13 +268,20 @@ ThemeData buildAppTheme({
       backgroundColor: ds.raised,
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetRadius),
     ),
-    // Bản tiến trình mới nhất của Material 3 (cập nhật 12/2023), cờ cũ của Flutter vẫn bật mặc định.
-    // ignore: deprecated_member_use
-    progressIndicatorTheme: ProgressIndicatorThemeData(year2023: false, linearTrackColor: ds.track),
-    // Nút quay lại, đóng do Flutter tự dựng cũng dùng Material Symbols.
+    // Vòng quay 24, nét 3 (thiết kế dai-tu-giao-dien).
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      // Kiểu tiến trình mới; cờ cũ của Flutter vẫn bật mặc định.
+      // ignore: deprecated_member_use
+      year2023: false,
+      linearTrackColor: ds.track,
+      strokeWidth: 3,
+      constraints: const BoxConstraints.tightFor(width: AppSize.spinner, height: AppSize.spinner),
+      circularTrackPadding: EdgeInsets.zero,
+    ),
+    // Nút quay lại, đóng do Flutter tự dựng cũng dùng biểu tượng của app.
     actionIconTheme: ActionIconThemeData(
-      backButtonIconBuilder: (_) => const Icon(Symbols.arrow_back),
-      closeButtonIconBuilder: (_) => const Icon(Symbols.close),
+      backButtonIconBuilder: (_) => const Icon(AppIcons.back),
+      closeButtonIconBuilder: (_) => const Icon(AppIcons.close),
     ),
   );
 }

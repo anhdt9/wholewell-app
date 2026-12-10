@@ -178,9 +178,9 @@ void main() {
     // 05:00 đã uống, 06:00 bỏ qua, 08:00 đến giờ; 21:00 chưa tới giờ là vòng viền, không biểu tượng.
     // Dấu trên dòng thời gian cỡ 14, khác biểu tượng đầu nút ("Uống sớm?" cũng dùng đồng hồ).
     Finder mark(IconData icon) => find.byWidgetPredicate((w) => w is Icon && w.icon == icon && w.size == 14);
-    expect(mark(Symbols.check), findsOneWidget);
-    expect(mark(Symbols.remove), findsOneWidget);
-    expect(mark(Symbols.schedule), findsOneWidget);
+    expect(mark(AppIcons.markDone), findsOneWidget);
+    expect(mark(AppIcons.markSkipped), findsOneWidget);
+    expect(mark(AppIcons.markDue), findsOneWidget);
     // Đường nối liền giữa hai giờ: đoạn dưới dấu của giờ này tiếp đoạn ngay trên giờ sau.
     final lines = find.byType(VerticalDivider);
     expect(lines, findsNWidgets(6));
@@ -201,7 +201,7 @@ void main() {
     }
 
     // Cụm giờ và dấu vừa đúng hai dòng chữ của dòng danh sách, nên cách đều mép trên và mép dưới.
-    final dot = find.ancestor(of: find.byIcon(Symbols.check), matching: find.byType(Container)).first;
+    final dot = find.ancestor(of: find.byIcon(AppIcons.markDone), matching: find.byType(Container)).first;
     expect(tester.getSize(dot), const Size.square(18), reason: 'dấu cao bằng một dòng phụ (13/18)');
     final row = tester.getRect(find.byType(ListTile).first);
     expect(
@@ -287,7 +287,7 @@ void main() {
     // Chạm dòng là ghi ngay: không có mũi tên › như dòng mở màn khác.
     final sheet = find.byType(BottomSheet);
     expect(find.descendant(of: sheet, matching: find.byType(ListTile)), findsNWidgets(2));
-    expect(find.descendant(of: sheet, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+    expect(find.descendant(of: sheet, matching: find.byIcon(AppIcons.chevronRight)), findsNothing);
     // Đóng bảng thì không ghi.
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();

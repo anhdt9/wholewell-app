@@ -38,11 +38,7 @@ class _NutrientRowFrame extends StatelessWidget {
         children: [
           Expanded(child: child),
           const SizedBox(width: AppSpacing.sm),
-          Icon(switch (expanded) {
-            null => Symbols.chevron_right,
-            true => Symbols.expand_less,
-            false => Symbols.expand_more,
-          }, color: context.dsColors.textSecondary),
+          expanded == null ? const Chevron() : Chevron.expand(expanded: expanded!),
         ],
       ),
     ),

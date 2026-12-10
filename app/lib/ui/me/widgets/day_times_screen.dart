@@ -62,13 +62,17 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
     final l10n = AppLocalizations.of(context);
     final s = _vm.draft;
 
-    Widget time(String label, IconData icon, int minutes, DayTimesSettings Function(DayTimesSettings s, int m) apply) =>
-        _TimeRow(
-          leading: IconBadge(Icon(icon), tone: context.dsColors.brand),
-          label: label,
-          minutes: minutes,
-          onTap: () => _pickTime(minutes, apply),
-        );
+    Widget time(
+      String label,
+      DuotoneIconData icon,
+      int minutes,
+      DayTimesSettings Function(DayTimesSettings s, int m) apply,
+    ) => _TimeRow(
+      leading: IconBadge(icon, tone: context.dsColors.brand),
+      label: label,
+      minutes: minutes,
+      onTap: () => _pickTime(minutes, apply),
+    );
 
     Widget meal(
       String label,
@@ -106,7 +110,7 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
                   Gutter(
                     child: GroupCard(
                       children: [
-                        time(l10n.dayTimesWake, Symbols.alarm, s.wake, (s, v) => s.copyWith(wake: v)),
+                        time(l10n.dayTimesWake, AppDuotone.wakeUp, s.wake, (s, v) => s.copyWith(wake: v)),
                         meal(
                           l10n.dayTimesBreakfast,
                           s.hasBreakfast,
@@ -128,7 +132,7 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
                           (s, v) => s.copyWith(hasDinner: v),
                           (s, v) => s.copyWith(dinner: v),
                         ),
-                        time(l10n.dayTimesSleep, Symbols.bedtime, s.sleep, (s, v) => s.copyWith(sleep: v)),
+                        time(l10n.dayTimesSleep, AppDuotone.sleep, s.sleep, (s, v) => s.copyWith(sleep: v)),
                       ],
                     ),
                   ),
@@ -175,9 +179,10 @@ class _TimeRow extends StatelessWidget {
           if (!large) value,
           const SizedBox(width: AppSpacing.sm),
           // Chạm mở bộ chọn giờ, không mở màn khác: bút chì thay mũi tên (chủ dự án góp ý 06/12/2026).
-          Icon(Symbols.edit, size: 20, color: color),
+          Icon(AppIcons.edit, color: color),
         ],
       ),
+      trailingOverhang: AppSize.iconInset,
       onTap: onTap,
     );
   }

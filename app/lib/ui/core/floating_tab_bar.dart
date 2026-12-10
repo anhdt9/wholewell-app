@@ -8,9 +8,12 @@ import '../design_system/tokens.dart';
 
 /// Một mục của [FloatingTabBar].
 class FloatingTabItem {
-  const FloatingTabItem({required this.icon, required this.label});
+  const FloatingTabItem({required this.icon, required this.selectedIcon, required this.label});
 
   final IconData icon;
+
+  /// Bản tô đặc của [icon], khi mục đang chọn.
+  final IconData selectedIcon;
   final String label;
 }
 
@@ -116,7 +119,7 @@ class _Item extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(item.icon, size: 22, fill: selected ? 1 : 0, color: color),
+              Icon(selected ? item.selectedIcon : item.icon, size: AppSize.barIcon, color: color),
               const SizedBox(height: AppSpacing.xs),
               // Nhãn dài hơn ô (chữ lớn, máy hẹp) thì thu nhỏ, không cắt, không xuống dòng.
               FittedBox(

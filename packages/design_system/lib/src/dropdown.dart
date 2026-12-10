@@ -1,5 +1,6 @@
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'icons.dart';
 
 /// Danh sách thả: như ô nhập (cao 44), chỉ chọn, không gõ; rộng bằng chỗ chứa; giá trị dài hay chữ lớn thì xuống dòng;
 /// lỗi và lời dẫn dưới ô. [T] có thể nhận null khi "không chọn gì" là một mục trong danh sách (`DsDropdown<int?>`).
@@ -64,8 +65,8 @@ class _DsDropdownState<T> extends State<DsDropdown<T>> {
     selectOnly: true,
     maxLines: null,
     expandedInsets: EdgeInsets.zero,
-    trailingIcon: const Icon(Symbols.arrow_drop_down),
-    selectedTrailingIcon: const Icon(Symbols.arrow_drop_up),
+    trailingIcon: const Icon(AppIcons.chevronDown, size: 18),
+    selectedTrailingIcon: const Icon(AppIcons.chevronUp, size: 18),
     dropdownMenuEntries: [for (final e in widget.entries) DropdownMenuEntry<T>(value: e.value, label: e.label)],
     onSelected: (v) {
       if (v is T) widget.onSelected(v);

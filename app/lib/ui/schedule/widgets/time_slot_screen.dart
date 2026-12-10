@@ -194,7 +194,7 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             ValueTile(
-                              icon: Symbols.schedule,
+                              icon: AppDuotone.time,
                               tone: context.dsColors.series2,
                               label: l10n.scheduleTime,
                               value: formatMinutesHhMm(vm.timeOfDay),

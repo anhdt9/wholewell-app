@@ -1,6 +1,7 @@
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_bar.dart';
+import 'icons.dart';
 import 'tokens.dart';
 import 'widgets.dart';
 
@@ -37,11 +38,11 @@ class FullScreenDialogScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
+    appBar: DsAppBar(
       automaticallyImplyLeading: false,
       leading: IconButton(
         tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-        icon: const Icon(Symbols.close),
+        icon: const Icon(AppIcons.close),
         onPressed: busy ? null : () => Navigator.maybePop(context),
       ),
       title: Text(title),

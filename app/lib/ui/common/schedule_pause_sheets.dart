@@ -105,7 +105,7 @@ class _PauseForm extends StatelessWidget {
         Opacity(
           opacity: vm.resumeUnknown ? 0.6 : 1,
           child: ValueTile(
-            icon: Symbols.event,
+            icon: AppDuotone.calendar,
             tone: context.dsColors.series2,
             label: l10n.pauseResumeDate,
             value: resumeDayText(l10n, vm.resumeDay),
@@ -231,13 +231,13 @@ class _PausedActions extends StatelessWidget {
         children: [
           SheetMessage(pausedUntilText(l10n, group.resumeDay)),
           ListRow(
-            leading: IconBadge(const Icon(Symbols.play_arrow), tone: tone),
+            leading: IconBadge(AppDuotone.resume, tone: tone),
             title: l10n.resumeToday,
             trailing: _busy ? const ButtonSpinner() : null,
             onTap: () => _resume(context),
           ),
           ListRow(
-            leading: IconBadge(const Icon(Symbols.event), tone: tone),
+            leading: IconBadge(AppDuotone.calendar, tone: tone),
             title: isIndefiniteResume(group.resumeDay) ? l10n.resumeSetDate : l10n.resumeChangeDate,
             onTap: () => _reschedule(context),
           ),

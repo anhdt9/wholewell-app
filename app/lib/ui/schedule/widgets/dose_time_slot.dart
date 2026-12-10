@@ -114,9 +114,9 @@ class _StatusMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.dsColors;
     final (Color? fill, IconData? icon, Color? ink) = switch (status) {
-      DoseSlotStatus.taken => (ds.brand.text, Symbols.check, ds.brand.onColor),
-      DoseSlotStatus.due => (ds.selected, Symbols.schedule, ds.brand.text),
-      DoseSlotStatus.settled => (ds.track, Symbols.remove, ds.textSecondary),
+      DoseSlotStatus.taken => (ds.brand.text, AppIcons.markDone, ds.brand.onColor),
+      DoseSlotStatus.due => (ds.selected, AppIcons.markDue, ds.brand.text),
+      DoseSlotStatus.settled => (ds.track, AppIcons.markSkipped, ds.textSecondary),
       DoseSlotStatus.upcoming => (null, null, null),
     };
     return Container(

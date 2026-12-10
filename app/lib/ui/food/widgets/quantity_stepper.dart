@@ -101,7 +101,7 @@ class QuantityStepper extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          button(Symbols.remove, l10n.foodPortionDecrease, -1),
+          button(AppIcons.minus, l10n.foodPortionDecrease, -1),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: TextField(
@@ -119,7 +119,7 @@ class QuantityStepper extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          button(Symbols.add, l10n.foodPortionIncrease, 1),
+          button(AppIcons.add, l10n.foodPortionIncrease, 1),
         ],
       ),
     );

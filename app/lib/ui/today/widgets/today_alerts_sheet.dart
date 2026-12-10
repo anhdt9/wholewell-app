@@ -38,6 +38,7 @@ class TodayAlertsBell extends StatelessWidget {
       label: l10n.todayAlertsBellSemantics(vm.ulFlags.length, vm.groupedScheduleNotices.length, count),
       excludeSemantics: true,
       child: IconButton(
+        iconSize: AppSize.barIcon,
         onPressed: () {
           unawaited(HapticFeedback.selectionClick());
           unawaited(showTodayAlertsSheet(context, vm));
@@ -47,7 +48,7 @@ class TodayAlertsBell extends StatelessWidget {
           label: Text('$count'),
           backgroundColor: hasUl ? ww.scheme.error : ww.warning,
           textColor: hasUl ? ww.scheme.onError : ww.onWarning,
-          child: const Icon(Symbols.notifications),
+          child: const Icon(AppIcons.reminder),
         ),
       ),
     );
@@ -116,7 +117,7 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
       excludeSemantics: true,
       child: TextButton.icon(
         onPressed: _busy ? null : _markAll,
-        icon: const Icon(Symbols.done_all),
+        icon: const Icon(AppIcons.checkAll),
         label: Text(l10n.todayAlertsMarkAllRead, textAlign: TextAlign.end),
       ),
     );
@@ -263,14 +264,14 @@ class _UlCard extends StatelessWidget {
     final detail = tabularNumberStyle(t.bodySmall);
     return NoticeCard(
       tone: NoticeTone.error,
-      icon: Symbols.warning,
+      icon: AppDuotone.warning,
       title: def.nameVi,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(l10n.todayUlAmount(n(f.amount), unit), style: tabularNumberStyle(t.titleSmall?.copyWith(color: red))),
           const SizedBox(width: AppSpacing.xs),
-          const Icon(Symbols.chevron_right),
+          const Chevron(),
         ],
       ),
       onTap: onTap,

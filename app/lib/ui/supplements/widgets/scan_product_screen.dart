@@ -100,7 +100,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
               if (m.brandName.isNotEmpty) m.brandName,
               if (m.servingSize.isNotEmpty) m.servingSize,
             ].join(' · '),
-            trailing: const Icon(Symbols.chevron_right),
+            trailing: const Chevron(),
             onTap: () => Navigator.pop(ctx, m),
           ),
       ],
@@ -319,7 +319,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     final onTop = ModalRoute.of(context)?.isCurrent ?? true;
     if (vm.hasScanButton) {
       final onPressed = vm.busy ? null : () async => _handleLookup(await vm.scanOnce());
-      const icon = Icon(Symbols.barcode_scanner);
+      const icon = Icon(AppIcons.scanBarcode);
       final label = Text(l10n.scanBarcodeButton);
       return vm.imagePaths.isEmpty
           ? FilledButton.icon(onPressed: onPressed, icon: icon, label: label)
@@ -359,7 +359,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                 : ColoredBox(
                     color: theme.colorScheme.surfaceContainerHighest,
                     child: Center(
-                      child: Icon(Symbols.barcode_scanner, size: 32, color: theme.colorScheme.onSurfaceVariant),
+                      child: Icon(AppIcons.scanBarcode, size: 32, color: theme.colorScheme.onSurfaceVariant),
                     ),
                   ),
           ),
@@ -380,16 +380,16 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     final library = _libraryEntry(l10n);
     final result = _resultCard(l10n);
 
-    Widget option(IconData icon, String label, VoidCallback onTap) => ListRow(
+    Widget option(DuotoneIconData icon, String label, VoidCallback onTap) => ListRow(
       enabled: !busy,
-      leading: IconBadge(Icon(icon), tone: context.dsColors.series2),
+      leading: IconBadge(icon, tone: context.dsColors.series2),
       title: label,
-      trailing: const Icon(Symbols.chevron_right),
+      trailing: const Chevron(),
       onTap: onTap,
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.supplementsAddProduct)),
+      appBar: DsAppBar(title: Text(l10n.supplementsAddProduct)),
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
         children: [
@@ -406,11 +406,11 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
                 children: [
                   for (var i = 0; i < images.length; i++)
                     ListRow(
-                      leading: IconBadge(const Icon(Symbols.image), tone: context.dsColors.series2),
+                      leading: IconBadge(AppDuotone.photo, tone: context.dsColors.series2),
                       title: l10n.scanImageItem(i + 1),
                       trailing: IconButton(
                         tooltip: l10n.scanRemoveImage,
-                        icon: const Icon(Symbols.close),
+                        icon: const Icon(AppIcons.close),
                         onPressed: busy ? null : () => vm.removeImage(i),
                       ),
                     ),
@@ -421,7 +421,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
               top: AppSpacing.md,
               child: FilledButton.icon(
                 onPressed: busy ? null : _analyzeImages,
-                icon: const Icon(Symbols.document_scanner),
+                icon: const Icon(AppIcons.scanText),
                 label: Text(l10n.scanAnalyze(images.length)),
               ),
             ),
@@ -432,16 +432,16 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
             child: GroupCard(
               children: [
                 option(
-                  Symbols.photo_camera,
+                  AppDuotone.camera,
                   images.isEmpty ? l10n.scanCapture : l10n.scanCaptureMore,
                   () => _addImage(fromCamera: true),
                 ),
                 option(
-                  Symbols.image,
+                  AppDuotone.photo,
                   images.isEmpty ? l10n.scanPickGallery : l10n.scanPickGalleryMore,
                   () => _addImage(fromCamera: false),
                 ),
-                option(Symbols.edit_document, l10n.scanManual, _manual),
+                option(AppDuotone.manualEntry, l10n.scanManual, _manual),
               ],
             ),
           ),
@@ -479,7 +479,7 @@ class _LivePreviewErrorView extends StatelessWidget {
               if (denied)
                 TextButton.icon(
                   onPressed: onOpenSettings,
-                  icon: const Icon(Symbols.settings),
+                  icon: const Icon(AppIcons.settings),
                   label: Text(l10n.openSettingsAction),
                 ),
             ],
@@ -524,7 +524,7 @@ class _ScanOverlay extends StatelessWidget {
                       foregroundColor: on ? AppCameraColors.onLight : AppCameraColors.light,
                     ),
                     onPressed: () => unawaited(torch.toggle()),
-                    icon: Icon(on ? Symbols.flashlight_on : Symbols.flashlight_off),
+                    icon: Icon(on ? AppIcons.torchOn : AppIcons.torchOff),
                   ),
                 ),
               ),
