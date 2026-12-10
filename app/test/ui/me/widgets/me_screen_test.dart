@@ -53,6 +53,15 @@ void main() {
     expect(find.text('Đang hiện số calo'), findsOneWidget);
   });
 
+  testWidgets('mọi ô biểu tượng ở tab Tôi cùng màu thương hiệu, kể cả Nhắc giờ (chủ dự án 10/12/2026)', (tester) async {
+    usePhoneViewport(tester, size: const Size(360, 2000));
+    await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: _vm(FakeSettingsRepository()))));
+    final badges = tester.widgetList<IconBadge>(find.byType(IconBadge));
+    expect(badges, hasLength(8), reason: 'đủ mọi dòng của tab');
+    final brand = tester.element(find.byType(MeScreen)).dsColors.brand;
+    expect(badges.map((b) => b.tone), everyElement(brand));
+  });
+
   testWidgets('Hiển thị: bật tắt ghi qua Command; ghi lỗi thì báo snack và công tắc giữ nguyên', (tester) async {
     // Nhóm Giao diện (ba lựa chọn) ở đầu màn đẩy các công tắc xuống: dựng màn cao.
     usePhoneViewport(tester, size: const Size(400, 1400));

@@ -81,7 +81,6 @@ class _MeScreenState extends State<MeScreen> {
     return ListenableBuilder(
       listenable: vm,
       builder: (context, _) {
-        final ds = context.dsColors;
         // Lần sao lưu gần nhất của cả tệp và Drive (đặc tả audit-decisions-2026-12, T1).
         final backup = vm.backupStatus;
         final lastBackup = backup.lastAt;
@@ -94,14 +93,12 @@ class _MeScreenState extends State<MeScreen> {
             _group([
               _MeRow(
                 icon: AppDuotone.profile,
-                tone: ds.brand,
                 title: l10n.meProfile,
                 subtitle: _profileSummary(l10n, vm.profile),
                 onTap: () => push(AppRoutes.profile),
               ),
               _MeRow(
                 icon: AppDuotone.time,
-                tone: ds.brand,
                 title: l10n.meDayTimes,
                 subtitle: _mealSummary(l10n, vm.dayTimes),
                 onTap: () => push(AppRoutes.dayTimes),
@@ -111,7 +108,6 @@ class _MeScreenState extends State<MeScreen> {
             _group([
               _MeRow(
                 icon: AppDuotone.reminder,
-                tone: ds.series2,
                 title: l10n.meReminders,
                 subtitle: !vm.notificationsEnabled
                     ? l10n.meRemindersOff
@@ -122,7 +118,6 @@ class _MeScreenState extends State<MeScreen> {
               ),
               _MeRow(
                 icon: AppDuotone.display,
-                tone: ds.brand,
                 title: l10n.meDisplay,
                 subtitle: vm.hideCalories ? l10n.meCaloriesHidden : l10n.meCaloriesShown,
                 onTap: () => pushScreen(DisplaySettingsScreen(viewModel: vm)),
@@ -134,7 +129,6 @@ class _MeScreenState extends State<MeScreen> {
             _group([
               _MeRow(
                 icon: AppDuotone.backup,
-                tone: ds.brand,
                 title: l10n.meBackup,
                 subtitle: lastBackup == null
                     ? l10n.meBackupNone
@@ -148,18 +142,8 @@ class _MeScreenState extends State<MeScreen> {
             ]),
             SectionHeader.aboveCard(l10n.meGroupPrivacy),
             _group([
-              _MeRow(
-                icon: AppDuotone.privacy,
-                tone: ds.brand,
-                title: l10n.mePrivacy,
-                onTap: () => push(AppRoutes.privacy),
-              ),
-              _MeRow(
-                icon: AppDuotone.sources,
-                tone: ds.brand,
-                title: l10n.meSources,
-                onTap: () => push(AppRoutes.sources()),
-              ),
+              _MeRow(icon: AppDuotone.privacy, title: l10n.mePrivacy, onTap: () => push(AppRoutes.privacy)),
+              _MeRow(icon: AppDuotone.sources, title: l10n.meSources, onTap: () => push(AppRoutes.sources())),
             ]),
           ],
         );
@@ -204,20 +188,12 @@ class _ThemeRow extends StatelessWidget {
   }
 }
 
-/// Một dòng mở màn con: ô biểu tượng theo màu [tone], mũi tên ở đuôi. Dòng phụ cần nhắc (vd. lâu chưa sao lưu) có
-/// biểu tượng và màu chú ý.
+/// Một dòng mở màn con: ô biểu tượng màu thương hiệu như mọi dòng của tab (chủ dự án 10/12/2026: kể cả Nhắc giờ, cho đồng
+/// bộ), mũi tên ở đuôi. Dòng phụ cần nhắc (vd. lâu chưa sao lưu) có biểu tượng và màu chú ý.
 class _MeRow extends StatelessWidget {
-  const _MeRow({
-    required this.icon,
-    required this.tone,
-    required this.title,
-    this.subtitle,
-    this.warning = false,
-    required this.onTap,
-  });
+  const _MeRow({required this.icon, required this.title, this.subtitle, this.warning = false, required this.onTap});
 
   final DuotoneIconData icon;
-  final DsTone tone;
   final String title;
   final String? subtitle;
   final bool warning;
@@ -226,7 +202,7 @@ class _MeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListRow(
-      leading: IconBadge(icon, tone: tone),
+      leading: IconBadge(icon, tone: context.dsColors.brand),
       title: title,
       subtitle: subtitle,
       subtitleStyle: warning ? TextStyle(color: context.wwColors.warning) : null,
