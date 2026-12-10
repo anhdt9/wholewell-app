@@ -1,6 +1,6 @@
 # Đặc tả: Hoạt động tự thêm
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (11/12/2026, chủ dự án duyệt)  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/custom-activity.md](../design/custom-activity.md) (làm sau khi đặc tả được duyệt)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 11/12/2026
 
