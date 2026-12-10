@@ -259,27 +259,27 @@ class _HomeScreenState extends State<HomeScreen> {
       titleSpacing: 0,
       title: CustomMultiChildLayout(
         delegate: _TodayBarLayout(),
+        // Thứ tự vẽ: nút ngày dưới hai mũi tên, mũi tên dưới ô cuối; chỗ ô chạm chồng nhau thuộc nút vẽ sau.
         children: [
           LayoutId(id: _TodayBarSlot.title, child: _DayTitle(_dayTitle(l10n, day))),
           LayoutId(
-            id: _TodayBarSlot.dates,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: l10n.homePrevDay,
-                  icon: const Icon(Symbols.chevron_left),
-                  onPressed: canPrev ? () => today.setDay(day.subtract(const Duration(days: 1))) : null,
-                ),
-                Flexible(
-                  child: _DateButton(day: day, isToday: isToday, onTap: () => unawaited(_pickDay(context, today))),
-                ),
-                IconButton(
-                  tooltip: l10n.homeNextDay,
-                  icon: const Icon(Symbols.chevron_right),
-                  onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
-                ),
-              ],
+            id: _TodayBarSlot.date,
+            child: _DateButton(day: day, isToday: isToday, onTap: () => unawaited(_pickDay(context, today))),
+          ),
+          LayoutId(
+            id: _TodayBarSlot.prev,
+            child: IconButton(
+              tooltip: l10n.homePrevDay,
+              icon: const Icon(Symbols.chevron_left),
+              onPressed: canPrev ? () => today.setDay(day.subtract(const Duration(days: 1))) : null,
+            ),
+          ),
+          LayoutId(
+            id: _TodayBarSlot.next,
+            child: IconButton(
+              tooltip: l10n.homeNextDay,
+              icon: const Icon(Symbols.chevron_right),
+              onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
             ),
           ),
           LayoutId(
@@ -326,7 +326,7 @@ String _dayTitle(AppLocalizations l10n, DateTime day) {
 
 String _capitalized(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
-enum _TodayBarSlot { title, dates, trailing }
+enum _TodayBarSlot { title, date, prev, next, trailing }
 
 /// Tên ngày ở đầu thanh: chỉ hiện khi vừa trọn chỗ còn lại, không co thành "H…" hay "…" (chủ dự án chọn 10/12/2026).
 /// Không vừa ở cỡ tiêu đề thì thử nhỏ một bậc (cỡ `titleMedium`, vd. màn 320 dp; chủ dự án 10/12/2026: không mất chữ
@@ -355,12 +355,14 @@ class _DayTitle extends StatelessWidget {
   );
 }
 
-/// Bố cục thanh trên của Hôm nay: tên ngày cách lề trái 16; cụm ngày sát ô cuối bên phải; ô cuối cách lề phải 4. Tên ngày
-/// lấy hết phần còn lại bên trái; thiếu chỗ thì nhỏ một bậc rồi mới ẩn ([_DayTitle]), cụm ngày giữ nguyên vì là chỗ chuyển
-/// ngày.
+/// Bố cục thanh trên của Hôm nay: tên ngày cách lề trái 16; cụm "‹ ngày ▾ ›" sát ô cuối bên phải; ô cuối cách lề phải 4.
+/// Tên ngày lấy hết phần còn lại bên trái; thiếu chỗ thì nhỏ một bậc rồi mới ẩn ([_DayTitle]), cụm ngày giữ nguyên vì là
+/// chỗ chuyển ngày.
 ///
-/// › và nút ở ô cuối (» hoặc chuông) sát nhau theo phần nhìn thấy 40 dp (chủ dự án 10/12/2026): ô chạm 48 dp của hai nút
-/// chồng lên nhau [_touchOverlap] (phần đệm 4 dp mỗi nút). Ô cuối vẽ sau nên phần chồng thuộc ô cuối; mỗi nút vẫn đủ 48 dp.
+/// Các nút sát nhau theo phần nhìn thấy (chủ dự án 10/12/2026): ô chạm 48 dp của ‹ và › chồng lên nút ngày, của › chồng lên
+/// ô cuối (» hoặc chuông), mỗi chỗ [_touchOverlap] (phần đệm 4 dp quanh phần nhìn thấy 40 dp của mỗi bên). Nhờ vậy vòng
+/// tròn 40 dp của ‹ chạm đầu chữ ngày, của › chạm ▾ và chạm nút ở ô cuối. Chỗ chồng thuộc nút vẽ sau; mỗi nút vẫn đủ ô chạm
+/// 48 dp, nút ngày còn hơn 48 dp chạm được.
 class _TodayBarLayout extends MultiChildLayoutDelegate {
   static const _touchOverlap = 2 * AppSpacing.xs;
 
@@ -373,21 +375,27 @@ class _TodayBarLayout extends MultiChildLayoutDelegate {
     const start = AppSpacing.lg;
     const end = AppSpacing.xs;
     const gap = AppSpacing.xs;
-    final trailing = layoutChild(_TodayBarSlot.trailing, BoxConstraints.loose(size));
+    final loose = BoxConstraints.loose(size);
+    final trailing = layoutChild(_TodayBarSlot.trailing, loose);
     final trailingLeft = size.width - end - trailing.width;
-    final datesEnd = trailingLeft + _touchOverlap;
-    final dates = layoutChild(
-      _TodayBarSlot.dates,
-      BoxConstraints.loose(Size(math.max(0, datesEnd - start), size.height)),
-    );
-    final datesLeft = math.max(start, datesEnd - dates.width);
+    final next = layoutChild(_TodayBarSlot.next, loose);
+    final nextLeft = trailingLeft + _touchOverlap - next.width;
+    final prev = layoutChild(_TodayBarSlot.prev, loose);
+    // Nút ngày nằm giữa hai mũi tên, chồng mỗi bên [_touchOverlap]; màn quá hẹp thì nút ngày co (chữ ngày rút gọn).
+    final dateRoom = nextLeft + _touchOverlap - (start + prev.width - _touchOverlap);
+    final date = layoutChild(_TodayBarSlot.date, BoxConstraints.loose(Size(math.max(0, dateRoom), size.height)));
+    final dateLeft = nextLeft + _touchOverlap - date.width;
+    final prevLeft = math.max(start, dateLeft + _touchOverlap - prev.width);
     final title = layoutChild(
       _TodayBarSlot.title,
-      BoxConstraints.loose(Size(math.max(0, datesLeft - gap - start), size.height)),
+      BoxConstraints.loose(Size(math.max(0, prevLeft - gap - start), size.height)),
     );
-    positionChild(_TodayBarSlot.title, Offset(start, (size.height - title.height) / 2));
-    positionChild(_TodayBarSlot.dates, Offset(datesLeft, (size.height - dates.height) / 2));
-    positionChild(_TodayBarSlot.trailing, Offset(trailingLeft, (size.height - trailing.height) / 2));
+    double middle(Size child) => (size.height - child.height) / 2;
+    positionChild(_TodayBarSlot.title, Offset(start, middle(title)));
+    positionChild(_TodayBarSlot.prev, Offset(prevLeft, middle(prev)));
+    positionChild(_TodayBarSlot.date, Offset(dateLeft, middle(date)));
+    positionChild(_TodayBarSlot.next, Offset(nextLeft, middle(next)));
+    positionChild(_TodayBarSlot.trailing, Offset(trailingLeft, middle(trailing)));
   }
 
   @override
