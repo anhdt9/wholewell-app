@@ -3,6 +3,8 @@
 Trạng thái: Đã duyệt (03/12/2026: chủ dự án yêu cầu "làm full luôn, đúng chuẩn m3 cho tôi không có ngoại lệ")  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/ui-dong-bo.md](../specs/ui-dong-bo.md)
 
+> Từ 10/12/2026, mục "Chuẩn chung" (chữ, màu, khoảng cách và hình dạng, bảng thành phần, biểu tượng, vùng chạm 48 dp) và quy tắc danh sách không bọc thẻ được thay bằng [dai-tu-giao-dien](dai-tu-giao-dien.md). Khung K1–K8, các thay đổi C1–C10, C12, bảng hộp thoại, bảng trạng thái và nội dung chữ vẫn giữ.
+
 Ảnh mẫu, dựng thử ở 360 dp bằng thành phần Flutter thật và dữ liệu giả lập. Biểu tượng Material có sẵn đang thay tạm Material Symbols. Chữ trong ảnh là minh họa; chữ thật giữ như app (vd. "Lưu trữ sản phẩm", không phải "Ngừng dùng"; hộp thoại hộp hết hạn là "Không trừ" · "Trừ"), chỗ đổi ghi ở "Nội dung chữ". Ảnh dựng trước khi bỏ bảng ngoại lệ: chọn bữa nay là thẻ lọc, ô tìm mở màn tìm toàn màn hình, thanh chia ô có dấu chọn; chỗ ảnh khác wireframe thì theo wireframe.
 
 ![Hôm nay, Ghi món, Sửa món, Sản phẩm](ui-dong-bo/mau-1.png)

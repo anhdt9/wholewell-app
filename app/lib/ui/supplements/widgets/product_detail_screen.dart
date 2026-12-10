@@ -435,8 +435,8 @@ class _FishOilPurityRow extends StatelessWidget {
 }
 
 /// Đoạn chữ trên nhãn (cách dùng, thành phần khác) thu gọn được.
-/// Lề chữ của dòng danh sách có biểu tượng đầu (lề 16, biểu tượng 24, khoảng 16): nội dung mở ra thẳng lề tiêu đề.
-const double _iconTileTextInset = AppSpacing.lg + 24 + AppSpacing.lg;
+/// Lề chữ của dòng danh sách có biểu tượng đầu (lề 16, biểu tượng 24, khoảng `AppSize.rowGap`): nội dung mở ra thẳng lề tiêu đề.
+const double _iconTileTextInset = AppSpacing.lg + 24 + AppSize.rowGap;
 
 class _LabelSection extends StatelessWidget {
   const _LabelSection({required this.icon, required this.title, required this.text});

@@ -99,6 +99,7 @@ class _ReminderCard extends StatelessWidget {
           child: OverflowBar(
             alignment: MainAxisAlignment.end,
             overflowAlignment: OverflowBarAlignment.end,
+            overflowSpacing: AppSpacing.sm,
             children: actions,
           ),
         ),

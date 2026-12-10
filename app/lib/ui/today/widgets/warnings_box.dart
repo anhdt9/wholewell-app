@@ -167,16 +167,17 @@ class UlWarningRow extends StatelessWidget {
       child: NoticeCard(
         tone: NoticeTone.warning,
         accentColor: red,
-        firstLineStyle: t.titleMedium,
+        // Tên chất, lượng: cỡ tiêu đề thẻ lưu ý (15/22 đậm 600, thiết kế dai-tu-giao-dien).
+        firstLineStyle: t.titleSmall,
         onTap: onOpen,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(def.nameVi, style: t.titleMedium?.copyWith(color: fg)),
+                child: Text(def.nameVi, style: t.titleSmall?.copyWith(color: fg)),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Text(amount, style: tabularNumberStyle(t.titleMedium?.copyWith(color: red))),
+              Text(amount, style: tabularNumberStyle(t.titleSmall?.copyWith(color: red))),
               const SizedBox(width: AppSpacing.xs),
               Icon(Symbols.chevron_right, size: 20, color: fg),
             ],

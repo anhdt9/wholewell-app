@@ -200,7 +200,7 @@ class TargetRangeBar extends StatelessWidget {
     final inRange = safePct >= safeMin && safePct <= safeMax;
 
     final baseAccent = activeColor ?? ds.positive.color;
-    final dotColor = inRange ? baseAccent : (safePct > safeMax ? ds.warning.color : cs.onSurfaceVariant);
+    final dotColor = inRange ? baseAccent : (safePct > safeMax ? ds.warning.text : cs.onSurfaceVariant);
 
     final bar = SizedBox(
       width: double.infinity,

@@ -5,10 +5,10 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository, OnboardingStep;
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/core/beside_or_below.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/today/widgets/nutrient_section.dart';
 
 import '../../helpers/golden.dart';
@@ -51,7 +51,7 @@ void main() {
       );
       expect(picker.right, width - 16, reason: 'nút sát lề phải');
       expect(picker.left - title.right, greaterThanOrEqualTo(8));
-      expect(picker.height, 48);
+      expect(picker.height, AppSize.segmented);
       expect(picker.center.dy, moreOrLessEquals(title.center.dy, epsilon: 1), reason: 'cùng tâm dọc');
     });
   }

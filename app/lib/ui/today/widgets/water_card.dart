@@ -99,7 +99,8 @@ class WaterCard extends StatelessWidget {
             child: Row(
               children: [
                 TileAvatar(icon: Symbols.water_drop, color: cs.primary),
-                const SizedBox(width: AppSpacing.lg),
+                // Cùng khoảng đầu dòng đến chữ với dòng danh sách (thẻ Lần uống tới), để tiêu đề hai thẻ thẳng lề.
+                const SizedBox(width: AppSize.rowGap),
                 Expanded(child: texts),
                 if (!large)
                   for (final b in buttons) ...[const SizedBox(width: AppSpacing.xs), b],

@@ -26,13 +26,13 @@ import 'scheduled_dose_flow.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
 
-/// Lề trên dưới của dòng lần uống (dòng hai chữ cao 72 dp như Material 3). Cột giờ bắt đầu cùng mức, nên dòng đặt cao
-/// tối thiểu 0 để [ListTile] không tự canh giữa chữ.
-const _rowTop = 14.0;
+/// Lề trên dưới của dòng lần uống: đệm dọc của dòng danh sách (dòng hai hàng cao 56 dp, thiết kế dai-tu-giao-dien). Cột giờ
+/// bắt đầu cùng mức, nên dòng đặt cao tối thiểu 0 để [ListTile] không tự canh giữa chữ.
+const _rowTop = AppSpacing.sm;
 const _rowPadding = EdgeInsetsDirectional.only(start: AppSpacing.md, end: AppSpacing.lg);
 
-/// Cỡ dấu trạng thái (bằng cao một dòng phụ), cũng là bề rộng tối thiểu của cột giờ.
-const _dotSize = 20.0;
+/// Cỡ dấu trạng thái (bằng cao một dòng phụ 13/18), cũng là bề rộng tối thiểu của cột giờ.
+const _dotSize = 18.0;
 
 class TodayDosesScreen extends StatefulWidget {
   const TodayDosesScreen({super.key, required this.viewModel, this.initialTime});
@@ -249,7 +249,8 @@ class _TimeSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final scaler = MediaQuery.textScalerOf(context);
-    final timeStyle = tabularNumberStyle(t.titleSmall);
+    // Giờ 14 sp đậm 600 (vai nút): cột hẹp đủ để "Đánh dấu cả N" một dòng ở chữ 200%, 360 dp.
+    final timeStyle = tabularNumberStyle(t.labelLarge);
     // Cột rộng theo chữ giờ ở cỡ chữ hệ thống; chữ số rộng bằng nhau nên các giờ thẳng cột.
     final columnWidth = math.max(
       _dotSize,

@@ -187,6 +187,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Tiêu đề trang tab (khung K1 của thiết kế dai-tu-giao-dien): 22 sp, đậm 700, thanh cao 56; trang con dùng thanh 52,
+  /// chữ 17 của theme.
+  static TextStyle? _tabTitleStyle(BuildContext context) =>
+      Theme.of(context).textTheme.headlineSmall?.copyWith(color: Theme.of(context).colorScheme.onSurface);
+
   Widget _scaffold(BuildContext context, AppLocalizations l10n, TodayViewModel today) {
     return Scaffold(
       // Nội dung chạy sau thanh tab nổi; danh sách các tab chừa đáy theo MediaQuery (thiết kế floating-nav).
@@ -195,7 +200,12 @@ class _HomeScreenState extends State<HomeScreen> {
         preferredSize: const Size.fromHeight(kToolbarHeight),
         child: _tab == 0
             ? ListenableBuilder(listenable: today, builder: (context, _) => _dateBar(context, today))
-            : AppBar(key: ValueKey(_tab), title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe)),
+            : AppBar(
+                key: ValueKey(_tab),
+                toolbarHeight: kToolbarHeight,
+                titleTextStyle: _tabTitleStyle(context),
+                title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe),
+              ),
       ),
       body: Stack(
         fit: StackFit.expand,
@@ -253,6 +263,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final canPrev = day.isAfter(DateTime(2020, 1, 2));
     return AppBar(
       key: ValueKey(_tab),
+      toolbarHeight: kToolbarHeight,
+      titleTextStyle: _tabTitleStyle(context),
       automaticallyImplyLeading: false,
       // Chỉ tên ngày là tiêu đề; các nút trong cụm giữa không nằm trong nút tiêu đề.
       excludeHeaderSemantics: true,
@@ -269,6 +281,7 @@ class _HomeScreenState extends State<HomeScreen> {
           LayoutId(
             id: _TodayBarSlot.prev,
             child: IconButton(
+              style: _barButtonStyle,
               tooltip: l10n.homePrevDay,
               icon: const Icon(Symbols.chevron_left),
               onPressed: canPrev ? () => today.setDay(day.subtract(const Duration(days: 1))) : null,
@@ -277,6 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
           LayoutId(
             id: _TodayBarSlot.next,
             child: IconButton(
+              style: _barButtonStyle,
               tooltip: l10n.homeNextDay,
               icon: const Icon(Symbols.chevron_right),
               onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
@@ -291,6 +305,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   // Nền tonal để » không lạc xa nút › (chủ dự án chọn 05/12/2026); Center giữ nền đúng cỡ 40 dp của M3.
                   ? Center(
                       child: IconButton.filledTonal(
+                        style: _barButtonStyle,
                         tooltip: l10n.homeBackToToday,
                         icon: const Icon(Symbols.keyboard_double_arrow_right),
                         onPressed: today.resetToToday,
@@ -325,6 +340,14 @@ String _dayTitle(AppLocalizations l10n, DateTime day) {
 }
 
 String _capitalized(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
+/// Nút của thanh ngày giữ cỡ của bố cục PR #206 (phần nhìn thấy 40 dp, vùng chạm 48 dp; cách tính chồng ô chạm dựa vào
+/// đó) tới khi làm lại thanh theo thiết kế dai-tu-giao-dien (PR 4d); theme mới để nút biểu tượng 36 dp.
+final ButtonStyle _barButtonStyle = IconButton.styleFrom(
+  minimumSize: const Size.square(kMinInteractiveDimension - AppSpacing.sm),
+  padding: const EdgeInsets.all(AppSpacing.sm),
+  tapTargetSize: MaterialTapTargetSize.padded,
+);
 
 enum _TodayBarSlot { title, date, prev, next, trailing }
 

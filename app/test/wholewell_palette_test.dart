@@ -1,4 +1,4 @@
-// Màu của WholeWell sinh từ một hạt teal theo Material 3 (đặc tả ui-dong-bo); giá trị theo bảng màu của thiết kế.
+// Bảng màu của WholeWell theo thiết kế dai-tu-giao-dien (mục Màu); tương phản tính ngày 10/12/2026.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/ui/design_system/tokens.dart';
@@ -8,26 +8,32 @@ import 'helpers/contrast.dart';
 void main() {
   const expected = {
     Brightness.light: (
-      surface: Color(0xFFF5FBF7),
-      primary: Color(0xFF076B5B),
-      error: Color(0xFFBA1A1A),
-      supplement: Color(0xFF425E91),
-      fat: Color(0xFF805610),
-      inRange: Color(0xFF266A4A),
-      warning: Color(0xFF855317),
-      warningContainer: Color(0xFFFFDCBD),
-      onWarningContainer: Color(0xFF693C00),
+      canvas: Color(0xFFF4F6F5),
+      card: Color(0xFFFFFFFF),
+      selected: Color(0xFFE0F1EA),
+      textSecondary: Color(0xFF5E6B66),
+      primary: Color(0xFF047857),
+      food: Color(0xFF059669),
+      supplement: Color(0xFF2563EB),
+      energy: Color(0xFFEA580C),
+      water: Color(0xFF0284C7),
+      exercise: Color(0xFFE11D48),
+      warning: Color(0xFFB45309),
+      error: Color(0xFFB91C1C),
     ),
     Brightness.dark: (
-      surface: Color(0xFF0E1513),
-      primary: Color(0xFF84D6C2),
-      error: Color(0xFFFFB4AB),
-      supplement: Color(0xFFACC7FF),
-      fat: Color(0xFFF4BD6F),
-      inRange: Color(0xFF91D5AD),
-      warning: Color(0xFFFCB974),
-      warningContainer: Color(0xFF693C00),
-      onWarningContainer: Color(0xFFFFDCBD),
+      canvas: Color(0xFF0B0E0D),
+      card: Color(0xFF151B19),
+      selected: Color(0xFF1F4236),
+      textSecondary: Color(0xFF8E9B95),
+      primary: Color(0xFF34D399),
+      food: Color(0xFF34D399),
+      supplement: Color(0xFF60A5FA),
+      energy: Color(0xFFFB923C),
+      water: Color(0xFF38BDF8),
+      exercise: Color(0xFFFB7185),
+      warning: Color(0xFFFBBF24),
+      error: Color(0xFFF87171),
     ),
   };
 
@@ -47,38 +53,63 @@ void main() {
       );
       final cs = Theme.of(context).colorScheme;
       final ww = context.wwColors;
-      expect(cs.surface, c.surface, reason: 'surface');
-      expect(cs.primary, c.primary, reason: 'primary');
-      expect(cs.error, c.error, reason: 'error');
-      expect(ww.foodSource, cs.primary, reason: 'thực phẩm theo màu chính');
-      expect(ww.macroProtein, cs.primary, reason: 'đạm theo màu chính');
+      final ds = ww.ds;
+      expect(cs.surface, c.canvas, reason: 'nền màn');
+      expect(cs.surfaceContainerLow, c.card, reason: 'nền thẻ');
+      expect(cs.secondaryContainer, c.selected, reason: 'nền chọn');
+      expect(cs.onSurfaceVariant, c.textSecondary, reason: 'chữ phụ');
+      expect(cs.primary, c.primary, reason: 'thương hiệu (chữ)');
+      expect(cs.error, c.error, reason: 'nguy hiểm (chữ)');
+      expect(ww.foodSource, c.food, reason: 'thực phẩm');
+      expect(ww.macroProtein, c.food, reason: 'đạm');
       expect(ww.supplementSource, c.supplement, reason: 'bổ sung');
       expect(ww.macroCarb, c.supplement, reason: 'carb');
-      expect(ww.macroFat, c.fat, reason: 'béo');
-      expect(ww.inRange, c.inRange, reason: 'trong khoảng');
-      expect(ww.warning, c.warning, reason: 'cảnh báo');
-      expect(ww.warningContainer, c.warningContainer, reason: 'nền cảnh báo');
-      expect(ww.onWarningContainer, c.onWarningContainer, reason: 'chữ trên nền cảnh báo');
-      expect(
-        contrastRatio(cs.error, ww.warningContainer),
-        greaterThanOrEqualTo(4.5),
-        reason: 'số vượt trên nền cảnh báo',
-      );
-      expect(contrastRatio(ww.onWarning, ww.warning), greaterThanOrEqualTo(4.5), reason: 'chữ trên huy hiệu cảnh báo');
-      // Các cặp còn lại của bảng màu trong thiết kế: chữ đạt 4,5:1, đồ họa (mũi tên, vạch, thanh trên đường ray) 3:1.
-      for (final (name, color) in [
-        ('chính', cs.primary),
-        ('bổ sung', ww.supplementSource),
-        ('béo', ww.macroFat),
-        ('trong khoảng', ww.inRange),
-        ('cảnh báo', ww.warning),
-        ('xóa, vượt', cs.error),
-      ]) {
-        expect(contrastRatio(color, cs.surface), greaterThanOrEqualTo(4.5), reason: '$name trên nền');
-        expect(contrastRatio(color, cs.surfaceContainerHighest), greaterThanOrEqualTo(3), reason: '$name trên ray');
+      expect(ww.macroFat, c.energy, reason: 'béo');
+      expect(ww.energy.color, c.energy, reason: 'năng lượng');
+      expect(ww.water.color, c.water, reason: 'nước');
+      expect(ww.exercise.color, c.exercise, reason: 'tập luyện');
+      expect(ww.warning, c.warning, reason: 'chú ý (chữ)');
+
+      final tones = {
+        'thương hiệu': ds.brand,
+        'bổ sung': ds.series2,
+        'năng lượng': ds.series3,
+        'nước': ds.series4,
+        'tập luyện': ds.series5,
+        'trong khoảng': ds.positive,
+        'chú ý': ds.warning,
+        'nguy hiểm': ds.danger,
+      };
+      // Chữ đạt 4,5:1 trên nền màn, nền thẻ, nền nổi; đồ họa 3:1 trên nền thẻ và rãnh.
+      for (final bg in [ds.canvas, ds.card, ds.raised]) {
+        for (final (name, color) in [
+          ('chữ chính', cs.onSurface),
+          ('chữ phụ', cs.onSurfaceVariant),
+          ('tiêu đề nhóm', ds.sectionTitle),
+          for (final MapEntry(:key, :value) in tones.entries) ('$key (chữ)', value.text),
+        ]) {
+          expect(contrastRatio(color, bg), greaterThanOrEqualTo(4.5), reason: '$name trên $bg');
+        }
       }
-      expect(contrastRatio(cs.onSecondaryContainer, cs.secondaryContainer), greaterThanOrEqualTo(4.5));
-      expect(contrastRatio(ww.onWarningContainer, ww.warningContainer), greaterThanOrEqualTo(4.5));
+      for (final MapEntry(:key, :value) in tones.entries) {
+        if (value == ds.warning) continue;
+        expect(contrastRatio(value.color, ds.card), greaterThanOrEqualTo(3), reason: '$key (hình) trên nền thẻ');
+        expect(contrastRatio(value.color, ds.track), greaterThanOrEqualTo(3), reason: '$key (hình) trên rãnh');
+        expect(contrastRatio(value.onContainer, value.container), greaterThanOrEqualTo(4.5), reason: '$key nền nhạt');
+        expect(contrastRatio(value.onColor, value.text), greaterThanOrEqualTo(4.5), reason: '$key nền đặc');
+      }
+      // Chú ý: hình nhỏ (chấm, mũi tên) dùng tông chữ vì tông hình hổ phách chỉ 3:1 trên nền trắng.
+      expect(contrastRatio(ds.warning.text, ds.track), greaterThanOrEqualTo(3));
+      expect(contrastRatio(ds.warning.onContainer, ds.warning.container), greaterThanOrEqualTo(4.5));
+      expect(contrastRatio(ds.warning.onColor, ds.warning.text), greaterThanOrEqualTo(4.5));
+      // Số vượt (đỏ) trên nền chú ý: thẻ cảnh báo hiện nay.
+      expect(contrastRatio(cs.error, ww.warningContainer), greaterThanOrEqualTo(4.5));
+      expect(contrastRatio(cs.onSecondaryContainer, cs.secondaryContainer), greaterThanOrEqualTo(4.5), reason: 'chọn');
+      expect(contrastRatio(cs.onSurfaceVariant, cs.surfaceContainerHighest), greaterThanOrEqualTo(4.5), reason: 'rãnh');
+      expect(contrastRatio(cs.onInverseSurface, cs.inverseSurface), greaterThanOrEqualTo(4.5), reason: 'thông báo');
+      expect(contrastRatio(cs.inversePrimary, cs.inverseSurface), greaterThanOrEqualTo(4.5), reason: 'nút thông báo');
+      expect(contrastRatio(cs.onPrimary, cs.primary), greaterThanOrEqualTo(4.5), reason: 'nút chính');
+      expect(contrastRatio(cs.outline, ds.card), greaterThanOrEqualTo(3), reason: 'viền ô nhập');
     });
   }
 

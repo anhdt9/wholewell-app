@@ -2,6 +2,8 @@
 
 Trạng thái: Đã duyệt. Chủ dự án duyệt cả D1–D7 và chọn phương án **A** cho D2 (09/12/2026).
 
+> Ghi chú 10/12/2026: các mốc Material 3 trong tệp này (vùng chạm 48 dp, dòng 56/72 dp, thang chữ, màu) được thay bằng [dai-tu-giao-dien](dai-tu-giao-dien.md).
+
 Yêu cầu của chủ dự án (09/12/2026):
 - Rà toàn app xem khoảng cách giữa các mục có rút gọn được mà vẫn đúng M3 không.
 - Bỏ những thành phần không cần, để mỗi màn hiện được nhiều thông tin hơn.

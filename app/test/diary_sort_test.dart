@@ -9,6 +9,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/portion_label.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -111,7 +112,7 @@ void main() {
   });
 
   group('A. xếp theo giờ', () {
-    testWidgets('chip một hàng, nút sắp xếp 48 dp; Theo giờ xếp đúng thứ tự, không tiêu đề nhóm; nhớ lựa chọn', (
+    testWidgets('chip một hàng, nút sắp xếp 36 dp; Theo giờ xếp đúng thứ tự, không tiêu đề nhóm; nhớ lựa chọn', (
       tester,
     ) async {
       final state = await _state(pack);
@@ -125,7 +126,7 @@ void main() {
       final chipYs = {for (final e in find.byType(FilterChip).evaluate()) tester.getCenter(find.byWidget(e.widget)).dy};
       expect(chipYs, hasLength(1));
       final btn = tester.getSize(find.ancestor(of: _sortButton, matching: find.byType(IconButton)));
-      expect(btn.width, greaterThanOrEqualTo(48));
+      expect(btn.width, AppSize.iconButton);
       expect(find.text('Bữa sáng'), findsOneWidget, reason: 'mặc định theo bữa');
 
       expect(find.byTooltip('Đang xếp theo bữa. Chạm để xếp theo giờ'), findsOneWidget);

@@ -77,10 +77,10 @@ void main() {
       // lên ô cuối để phần nhìn thấy của › và » chạm nhau.
       expect(nextSeen.inflate(4).right, moreOrLessEquals(360 - 4 - 48 + 8, epsilon: 0.5));
       expect(prevSeen.inflate(4).left, greaterThan(title.right));
-      // Tiêu đề cỡ thường khi đủ chỗ.
+      // Tiêu đề cỡ thường của trang tab (22 sp, khung K1 của thiết kế dai-tu-giao-dien) khi đủ chỗ.
       expect(
         titleFontSize(tester, 'Hôm nay'),
-        Theme.of(tester.element(find.byType(AppBar))).textTheme.titleLarge!.fontSize,
+        Theme.of(tester.element(find.byType(AppBar))).textTheme.headlineSmall!.fontSize,
       );
 
       await prevDay(tester);
@@ -159,7 +159,7 @@ void main() {
         if (needsSmaller) {
           expect(sizes.values, everyElement(textTheme.titleMedium!.fontSize), reason: '$sizes');
         } else {
-          expect(sizes.values, everyElement(textTheme.titleLarge!.fontSize), reason: '$sizes');
+          expect(sizes.values, everyElement(textTheme.headlineSmall!.fontSize), reason: '$sizes');
         }
         expect(tester.takeException(), isNull);
       });

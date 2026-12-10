@@ -1,4 +1,4 @@
-/// Widget dùng chung không phụ thuộc trạng thái app, theo Material 3 (đặc tả ui-dong-bo).
+/// Widget dùng chung không phụ thuộc trạng thái app (thiết kế dai-tu-giao-dien; trước đó ui-dong-bo).
 library;
 
 import 'dart:async';
@@ -144,10 +144,12 @@ class NoticeCard extends StatelessWidget {
     );
   }
 
+  // Nút xuống hàng thì cách nhau 8 dp (vùng chạm không còn đệm lên 48 dp nên nút không tự cách).
   Widget _actionBar({double spacing = 0}) => OverflowBar(
     alignment: MainAxisAlignment.end,
     overflowAlignment: OverflowBarAlignment.end,
     spacing: spacing,
+    overflowSpacing: AppSpacing.sm,
     children: actions,
   );
 
@@ -178,17 +180,17 @@ class StatusTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = noticeColors(context, tone);
+    // Cao 20 dp: chữ 11/14 và đệm dọc 3.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
-      decoration: BoxDecoration(color: colors.container, borderRadius: AppRadius.smallRadius),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+      decoration: BoxDecoration(color: colors.container, borderRadius: AppRadius.pillRadius),
       child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onContainer)),
     );
   }
 }
 
-/// Tiêu đề nhóm trong danh sách (list subheader): `titleMedium` (16, đậm vừa) màu chính. Lớn hơn dòng phụ (14) và khác
-/// màu với tên dòng và dòng phụ (chữ trắng), để nhìn ra là tiêu đề (chủ dự án góp ý 06/12/2026: màu chữ phụ thì như dòng
-/// phụ, màu chữ chính cỡ 14 thì ngang chữ thường). Không bấm được và không có biểu tượng, khác nút chữ.
+/// Tiêu đề nhóm trong danh sách: `labelMedium` (13, đậm 600) màu tiêu đề nhóm (thiết kế dai-tu-giao-dien). Đậm hơn
+/// dòng phụ cùng cỡ và khác màu chữ phụ, để nhìn ra là tiêu đề. Không bấm được và không có biểu tượng, khác nút chữ.
 class SectionHeader extends StatelessWidget {
   const SectionHeader(
     this.title, {
@@ -203,10 +205,12 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final text = Semantics(
       header: true,
-      child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: cs.primary)),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.dsColors.sectionTitle),
+      ),
     );
     return Padding(
       padding: padding,

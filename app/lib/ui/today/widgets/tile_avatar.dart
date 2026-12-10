@@ -8,8 +8,8 @@ import '../../common/common_widgets.dart';
 /// Bề rộng biểu tượng tròn.
 const double tileAvatarSize = 40;
 
-/// Khoảng cách chữ tới mép trái thẻ trong dòng có biểu tượng tròn (lề 16, biểu tượng 40, cách 16 của `ListTile`).
-const double tileAvatarTextInset = AppSpacing.lg + tileAvatarSize + AppSpacing.lg;
+/// Khoảng cách chữ tới mép trái thẻ trong dòng có biểu tượng tròn (lề 16, biểu tượng 40, khoảng `AppSize.rowGap` của dòng danh sách).
+const double tileAvatarTextInset = AppSpacing.lg + tileAvatarSize + AppSize.rowGap;
 
 class TileAvatar extends StatelessWidget {
   const TileAvatar({super.key, required this.icon, required this.color, this.background});

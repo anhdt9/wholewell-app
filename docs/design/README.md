@@ -24,12 +24,12 @@ Mọi thiết kế trong `docs/design/` tuân các nguyên tắc dưới đây. 
 ## Dễ dùng
 
 - Ghi một món hoặc một lần uống trong **tối đa 3 lần chạm** từ màn chính.
-- Chữ đọc được khi phóng to cỡ chữ hệ thống tới 200%; vùng chạm tối thiểu 48 dp; độ tương phản đạt WCAG AA; không dùng chỉ màu để truyền nghĩa.
+- Chữ đọc được khi phóng to cỡ chữ hệ thống tới 200%; vùng chạm tối thiểu 32 dp (chủ dự án quyết 10/12/2026, trên mức 24 dp của WCAG 2.2 AA); độ tương phản đạt WCAG AA; không dùng chỉ màu để truyền nghĩa.
 - Chạy được hoàn toàn không cần mạng.
 - Mỗi màn có đủ trạng thái: trống (lần đầu), có dữ liệu, đang xử lý, lỗi, cảnh báo.
 
 ## Hệ thống thiết kế
 
-- Material 3 qua `package:material_ui`, màu gốc một màu (hiện là teal), hỗ trợ chế độ tối.
-- Bộ thành phần dùng chung đặt trong `app/lib/ui/common/` khi bắt đầu làm lại giao diện: thẻ chỉ số, thanh tiến độ có nhãn, thẻ cảnh báo, dòng vi chất.
+- Mật độ cao theo [dai-tu-giao-dien](dai-tu-giao-dien.md) (chủ dự án duyệt 10/12/2026, thay khuôn Material 3): token màu, chữ, khoảng cách, cỡ, bo góc nằm trong `packages/design_system`; dựng trên thành phần của `package:material_ui`; hỗ trợ chế độ tối.
+- Mỗi kiểu thành phần là một widget dùng chung (`packages/design_system`, `app/lib/ui/core/`); màn chỉ ghép các widget này, không tự đặt lề, đệm, cỡ chữ, màu, bo góc.
 - Mockup trực quan (nếu cần) làm ở Figma hoặc Claude Design; tệp thiết kế trong repo vẫn là bản chính (wireframe + nội dung chữ).

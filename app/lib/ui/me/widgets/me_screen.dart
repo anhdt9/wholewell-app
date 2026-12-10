@@ -182,18 +182,20 @@ class _ThemeRow extends StatelessWidget {
     const leading = Icon(Symbols.contrast);
     return LayoutBuilder(
       builder: (context, box) {
+        // Đo bằng đúng kiểu chữ tên dòng của theme (15 sp, đậm 500).
+        final theme = Theme.of(context);
         final title = measureTextWidth(
           l10n.displayThemeHeader,
-          Theme.of(context).textTheme.bodyLarge,
+          theme.listTileTheme.titleTextStyle ?? theme.textTheme.bodyLarge,
           scaler: MediaQuery.textScalerOf(context),
           direction: Directionality.of(context),
         );
-        // Phần tên là dòng danh sách của app (lề 16, biểu tượng, khoảng 16 trước tên); sau tên cách 8 rồi ba nút, lề 16.
+        // Phần tên là dòng danh sách của app (lề 16, biểu tượng, khoảng `AppSize.rowGap` trước tên); sau tên cách 8 rồi ba nút, lề 16.
         // Khoảng 8 thay cho 16 của dòng danh sách để màn 320 dp vẫn đủ chỗ cho "Giao diện".
         final iconSize = IconTheme.of(context).size ?? 24;
         final room =
             box.maxWidth -
-            (AppSpacing.lg + iconSize + AppSpacing.lg) -
+            (AppSpacing.lg + iconSize + AppSize.rowGap) -
             (AppSpacing.sm + _besidePickerWidth + AppSpacing.lg);
         if (title <= room) {
           return Row(

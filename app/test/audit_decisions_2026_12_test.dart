@@ -12,7 +12,7 @@ import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/domain/backup_status.dart';
 import 'package:wholewell/domain/meal_times.dart';
-import 'package:wholewell/ui/common/common_widgets.dart' show NoticeCard;
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/today/view_models/today_view_model.dart';
@@ -166,7 +166,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text(reminder), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text(reminder), findsOneWidget);
-      expect(tester.getSize(find.widgetWithText(TextButton, 'Để sau')).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(find.widgetWithText(TextButton, 'Để sau')).height, greaterThanOrEqualTo(AppSize.minTarget));
       // Rà mật độ 09/12/2026, D5: thẻ lưu ý một câu, không ô biểu tượng tròn; hai nút cùng hàng.
       final card = find.ancestor(of: find.text(reminder), matching: find.byType(NoticeCard));
       expect(card, findsOneWidget);

@@ -4,15 +4,24 @@
 /// `maxA11yExceptions`; test kiểm toán chặn việc thêm.
 library;
 
+import 'dart:ui' show Size;
+
 import 'package:flutter_test/flutter_test.dart';
 
+/// Vùng chạm tối thiểu của app: 32 dp (thiết kế dai-tu-giao-dien, chủ dự án quyết 10/12/2026), thay 48 dp của
+/// Android. Vẫn trên mức 24 dp của WCAG 2.2 AA (tiêu chí 2.5.8).
+const AccessibilityGuideline appTapTargetGuideline = MinimumTapTargetGuideline(
+  size: Size(32, 32),
+  link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html',
+);
+
 enum A11yGuideline {
-  androidTapTarget,
+  tapTarget,
   labeledTapTarget,
   textContrast;
 
   AccessibilityGuideline get guideline => switch (this) {
-    A11yGuideline.androidTapTarget => androidTapTargetGuideline,
+    A11yGuideline.tapTarget => appTapTargetGuideline,
     A11yGuideline.labeledTapTarget => labeledTapTargetGuideline,
     A11yGuideline.textContrast => textContrastGuideline,
   };
