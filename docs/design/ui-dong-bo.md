@@ -869,6 +869,12 @@ Bo, vanadi (chủ dự án duyệt 05/12/2026) cũng có ô "Dạng trên nhãn"
 └────────────────────────────────────┘
 ```
 
+Sửa 10/12/2026 (chủ dự án yêu cầu): đủ chỗ thì ba nút của dòng Giao diện nằm cùng dòng với tên, sát lề phải, mỗi nút đúng vùng chạm 48 dp; không còn dòng phụ "Theo hệ thống" vì nút đang chọn đã tô nền. Tên cách ba nút 8 dp để màn 320 dp vẫn vừa. Chữ lớn (tên không vừa một dòng cạnh ba nút) thì như wireframe trên.
+
+```
+│ ◐ Giao diện        ( ◐ | ☀ | ☾ ) │
+```
+
 ### Hồ sơ, Giờ trong ngày (K3)
 
 ```
