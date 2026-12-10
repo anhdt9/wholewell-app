@@ -1,7 +1,7 @@
 /// ViewModel của tab Bổ sung (PR 6.7b): kho từng sản phẩm, lần uống theo lịch hôm nay, tóm tắt thời gian biểu, sản phẩm
 /// có lịch vượt giới hạn hoặc có lưu ý theo lịch.
 ///
-/// Sản phẩm (không gồm đã lưu trữ) và thành phần đọc từ `SupplementRepository`, lịch hôm nay thật từ
+/// Sản phẩm (không gồm đã lưu trữ), thành phần, số sản phẩm đã lưu trữ đọc từ `SupplementRepository`, lịch hôm nay thật từ
 /// `ScheduleRepository`, hồ sơ và giờ trong ngày từ cache cài đặt. Chỉ bắt đầu nghe khi tab mở (`activate`). Tab được giữ
 /// trong cây cả ngày nên qua 0 giờ thì tự chuyển sang hôm nay mới (`refresh`).
 library;
@@ -46,6 +46,7 @@ class SupplementsViewModel extends ChangeNotifier {
   final ScheduleSafetyUseCase _safety;
 
   CacheHandle<SupplementCatalog>? _catalog;
+  CacheHandle<List<ArchivedProduct>>? _archived;
   CacheHandle<ScheduleDay>? _today;
   String _day = '';
   CacheHandle<List<UnmarkedDose>>? _unmarked;
@@ -59,6 +60,7 @@ class SupplementsViewModel extends ChangeNotifier {
   void activate() {
     if (_catalog != null || _disposed) return;
     _catalog = _supplementsRepo.watchCatalog(notifyListeners);
+    _archived = _supplementsRepo.watchArchived(notifyListeners);
     _settings = _settingsRepo.watch(notifyListeners);
     _sets = _schedulesRepo.watchSets(notifyListeners);
     _bindDay(clock.now());
@@ -96,12 +98,16 @@ class SupplementsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get loaded => _catalog?.loaded ?? false;
+  /// Chờ cả danh sách đã lưu trữ (đọc lỗi thì thôi) để màn trống không đổi câu ngay sau khi hiện.
+  bool get loaded => (_catalog?.loaded ?? false) && ((_archived?.loaded ?? false) || _archived?.error != null);
 
   /// Đọc danh sách sản phẩm lỗi.
   bool get failed => _catalog?.error != null;
 
   List<ProductSummary> get products => _catalog?.value.products ?? const [];
+
+  /// Số sản phẩm đã lưu trữ (dòng "Đã lưu trữ" ở cuối danh sách; đặc tả archived-products).
+  int get archivedCount => _archived?.value.length ?? 0;
 
   /// Lịch hôm nay của mọi sản phẩm.
   List<Schedule> get schedules => _today?.value.schedules ?? const [];
@@ -202,6 +208,7 @@ class SupplementsViewModel extends ChangeNotifier {
     _disposed = true;
     _midnight?.cancel();
     _catalog?.cancel();
+    _archived?.cancel();
     _today?.cancel();
     _unmarked?.cancel();
     _settings?.cancel();

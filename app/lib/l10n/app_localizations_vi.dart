@@ -1314,10 +1314,36 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get productArchiveBody =>
-      'Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Hiện chưa lấy lại được sản phẩm đã lưu trữ.';
+      'Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Xem lại hay dùng lại ở mục Đã lưu trữ, cuối tab Bổ sung.';
 
   @override
   String get productArchiveAction => 'Lưu trữ';
+
+  @override
+  String get productArchivedTag => 'Đã lưu trữ';
+
+  @override
+  String productDoseCount(int count) {
+    return 'Đã uống $count lần';
+  }
+
+  @override
+  String productDoseRange(String from, String to) {
+    return 'Từ $from đến $to';
+  }
+
+  @override
+  String productDoseOneDay(String date) {
+    return 'Ngày $date';
+  }
+
+  @override
+  String get productUnarchive => 'Dùng lại';
+
+  @override
+  String productUnarchived(String name) {
+    return 'Đã đưa $name về danh sách';
+  }
 
   @override
   String stockRemaining(String amount, String unit) {
@@ -1452,6 +1478,38 @@ class AppLocalizationsVi extends AppLocalizations {
   String get supplementsStock => 'Kho';
 
   @override
+  String supplementsArchivedRow(int count) {
+    return 'Đã lưu trữ ($count)';
+  }
+
+  @override
+  String get supplementsAllArchived => 'Không có sản phẩm nào đang dùng.';
+
+  @override
+  String supplementsViewArchived(int count) {
+    return 'Xem $count sản phẩm đã lưu trữ';
+  }
+
+  @override
+  String get archivedProductsTitle => 'Sản phẩm đã lưu trữ';
+
+  @override
+  String get archivedProductsEmpty => 'Không còn sản phẩm nào đã lưu trữ.';
+
+  @override
+  String archivedLastTaken(String date) {
+    return 'Uống lần cuối $date';
+  }
+
+  @override
+  String get archivedNeverTaken => 'Chưa uống lần nào';
+
+  @override
+  String archivedWithStock(String taken, String amount, String unit) {
+    return '$taken · còn $amount $unit';
+  }
+
+  @override
   String get stockLowPill => 'Sắp hết';
 
   @override
@@ -1500,6 +1558,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scanFoundSaved => 'Đã tìm thấy sản phẩm đã lưu.';
+
+  @override
+  String get scanFoundArchived => 'Sản phẩm này đã lưu trữ.';
 
   @override
   String get scanNotInLibrary => 'Chưa thấy trong thư viện nhãn. Hãy chụp bảng thành phần hoặc nhập tay.';

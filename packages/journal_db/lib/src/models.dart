@@ -290,6 +290,25 @@ class Product {
   const Product(this.id, this.name, this.countUnit, this.unitsPerServing, {this.barcode, this.archived = false});
 }
 
+/// Một sản phẩm đã lưu trữ (đặc tả archived-products): số còn lại chưa hết hạn và các lần đã uống.
+class ArchivedProduct {
+  const ArchivedProduct({
+    required this.product,
+    required this.validRemaining,
+    this.doseCount = 0,
+    this.firstDay,
+    this.lastDay,
+  });
+
+  final Product product;
+  final double validRemaining;
+
+  /// Số lần uống đã ghi; ngày đầu, ngày cuối (`YYYY-MM-DD`) null khi chưa uống lần nào.
+  final int doseCount;
+  final String? firstDay;
+  final String? lastDay;
+}
+
 class IngredientDraft {
   final String? nutrientId;
   final String? freeName;

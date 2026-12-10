@@ -1,4 +1,5 @@
-/// Tab Bổ sung: thẻ Lần uống hôm nay và kho từng sản phẩm (số còn lại, hạn dùng, lịch vượt giới hạn, lưu ý lịch).
+/// Tab Bổ sung: thẻ Lần uống hôm nay và kho từng sản phẩm (số còn lại, hạn dùng, lịch vượt giới hạn, lưu ý lịch); cuối
+/// danh sách là dòng mở các sản phẩm đã lưu trữ (đặc tả archived-products).
 library;
 
 import 'dart:math' as math;
@@ -54,6 +55,8 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
 
   Future<void> _addProduct() => context.pushOnce<void>(AppRoutes.addProduct);
 
+  Future<void> _openArchived() => context.pushOnce<void>(AppRoutes.archivedProducts);
+
   static double _stockBarRatio(ProductSummary s) {
     if (s.validRemaining <= 0) return 0;
     // Lịch kết thúc trước khi hết hàng, hoặc đủ hơn 2 năm: thanh đầy.
@@ -80,8 +83,18 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
       return const DelayedProgress();
     }
     final items = vm.products;
+    final archived = vm.archivedCount;
     if (items.isEmpty) {
-      return EmptyState(message: l10n.supplementsEmpty, actionLabel: l10n.supplementsAddProduct, onAction: _addProduct);
+      // Đã lưu trữ hết: vẫn có lối vào danh sách đã lưu trữ (thiết kế archived-products).
+      return archived == 0
+          ? EmptyState(message: l10n.supplementsEmpty, actionLabel: l10n.supplementsAddProduct, onAction: _addProduct)
+          : EmptyState(
+              message: l10n.supplementsAllArchived,
+              actionLabel: l10n.supplementsAddProduct,
+              onAction: _addProduct,
+              secondaryLabel: l10n.supplementsViewArchived(archived),
+              onSecondary: _openArchived,
+            );
     }
 
     final withNotice = vm.noticeProducts;
@@ -114,6 +127,20 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
           Gutter(
             top: i == 0 ? 0 : AppSpacing.sm,
             child: _ProductCard(summary: s, hasNotice: withNotice.contains(s.product.id), ratio: _stockBarRatio(s)),
+          ),
+        if (archived > 0)
+          Gutter(
+            top: AppSpacing.md,
+            child: GroupCard(
+              children: [
+                ListRow(
+                  leading: const IconBadge(AppDuotone.archive),
+                  title: l10n.supplementsArchivedRow(archived),
+                  trailing: const Chevron(),
+                  onTap: _openArchived,
+                ),
+              ],
+            ),
           ),
       ],
     );

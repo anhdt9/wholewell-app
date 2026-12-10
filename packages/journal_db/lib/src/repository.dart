@@ -170,8 +170,14 @@ abstract interface class JournalRepository {
 
   Future<int> addProduct(String name, CountUnit unit, double unitsPerServing, {String? barcode});
   Future<Product> productById(int id);
+
+  /// Sản phẩm có mã vạch [barcode]: sản phẩm đang dùng trước (mới thêm trước), không có thì sản phẩm đã lưu trữ
+  /// (`Product.archived`); null khi không có.
   Future<Product?> productByBarcode(String barcode);
   Future<List<ProductSummary>> listProducts({bool includeArchived = false});
+
+  /// Các sản phẩm đã lưu trữ, kèm số còn lại và các lần đã uống (đặc tả archived-products), theo thứ tự thêm.
+  Future<List<ArchivedProduct>> archivedProducts();
   Future<Map<int, List<ProductIngredient>>> allProductIngredients();
   Future<ProductDetail> productDetail(int productId);
   Future<void> updateProduct(
@@ -181,7 +187,13 @@ abstract interface class JournalRepository {
     required double unitsPerServing,
     String? barcode,
   });
+
+  /// Ẩn sản phẩm khỏi danh sách và kết thúc mọi lịch của nó từ hôm nay; lần đã uống, hộp giữ nguyên.
   Future<void> archiveProduct(int id);
+
+  /// "Dùng lại": đưa sản phẩm đã lưu trữ về danh sách. Lịch đã kết thúc lúc lưu trữ không chạy lại. `StateError` khi
+  /// không còn sản phẩm này.
+  Future<void> unarchiveProduct(int id);
   Future<void> saveProductIngredients(int productId, List<IngredientDraft> items);
 
   Future<int> addBox(int productId, double remaining, {String? expiryMonth});
@@ -1148,10 +1160,41 @@ class InMemoryJournalRepository implements JournalRepository {
 
   @override
   Future<Product?> productByBarcode(String barcode) async {
-    for (final p in _products) {
-      if (!p.archived && p.barcode == barcode) return p;
-    }
-    return null;
+    final found = [
+      for (final p in _products)
+        if (p.barcode == barcode) p,
+    ]..sort((a, b) => a.archived == b.archived ? b.id - a.id : (a.archived ? 1 : -1));
+    return found.firstOrNull;
+  }
+
+  @override
+  Future<List<ArchivedProduct>> archivedProducts() async {
+    final now = clock.now();
+    return [
+      for (final p in _products)
+        if (p.archived)
+          () {
+            final days = [
+              for (final d in _doses)
+                if (d.productId == p.id) d.day,
+            ]..sort();
+            return ArchivedProduct(
+              product: p,
+              validRemaining: summarizeProduct(
+                product: p,
+                boxes: [
+                  for (final b in _boxes)
+                    if (b.productId == p.id) b,
+                ],
+                recentDoses14Days: const [],
+                now: now,
+              ).validRemaining,
+              doseCount: days.length,
+              firstDay: days.firstOrNull,
+              lastDay: days.lastOrNull,
+            );
+          }(),
+    ];
   }
 
   @override
@@ -1224,8 +1267,7 @@ class InMemoryJournalRepository implements JournalRepository {
     _changed(JournalWrites.product);
   }
 
-  @override
-  Future<void> archiveProduct(int id) async {
+  void _setArchived(int id, {required bool archived}) {
     final idx = _products.indexWhere((p) => p.id == id);
     if (idx < 0) throw StateError('Không có sản phẩm $id');
     final old = _products[idx];
@@ -1235,8 +1277,19 @@ class InMemoryJournalRepository implements JournalRepository {
       old.countUnit,
       old.unitsPerServing,
       barcode: old.barcode,
-      archived: true,
+      archived: archived,
     );
+  }
+
+  @override
+  Future<void> unarchiveProduct(int id) async {
+    _setArchived(id, archived: false);
+    _changed(JournalWrites.product);
+  }
+
+  @override
+  Future<void> archiveProduct(int id) async {
+    _setArchived(id, archived: true);
     final today = dayKey(clock.now());
     for (var i = 0; i < _schedules.length; i++) {
       final s = _schedules[i];

@@ -7,6 +7,8 @@ library;
 
 import 'package:journal_db/models.dart';
 
+import 'fold_text.dart';
+
 /// Vì sao không tính được.
 enum Omega3PurityIssue {
   /// Nhãn không có dòng dầu cá hay tổng chất béo.
@@ -58,22 +60,6 @@ final class Omega3PurityUnavailable extends Omega3PurityResult {
   final Omega3PurityIssue issue;
 }
 
-/// Bỏ dấu tiếng Việt, chữ thường, gộp khoảng trắng (để nhận tên dòng viết tiếng Anh hay tiếng Việt).
-String _fold(String s) {
-  const from = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
-  const to = 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
-  final lower = s.toLowerCase();
-  final out = StringBuffer();
-  for (final ch in lower.split('')) {
-    final i = from.indexOf(ch);
-    out.write(i < 0 ? ch : to[i]);
-  }
-  // Chữ có dấu rời (NFD, vd. từ OCR) thì bỏ luôn các dấu kết hợp U+0300 đến U+036F.
-  return out.toString().replaceAll(_combiningMarks, '').replaceAll(RegExp(r'\s+'), ' ').trim();
-}
-
-final _combiningMarks = RegExp(r'[\u0300-\u036f]');
-
 final _epa = RegExp(r'(^|[^a-z])epa([^a-z]|$)|eicosapentaenoic');
 final _dha = RegExp(r'(^|[^a-z])dha([^a-z]|$)|docosahexaenoic');
 final _fishOil = RegExp(r'fish oil|dau ca');
@@ -81,14 +67,14 @@ final _totalFat = RegExp(r'total fat|tong chat beo|chat beo tong|^chat beo$|^fat
 
 /// Tên dòng là EPA hay DHA (kể cả dòng ghi chung "EPA + DHA"), viết tiếng Anh hay tiếng Việt.
 bool isEpaOrDhaName(String name) {
-  final folded = _fold(name);
+  final folded = foldVietnamese(name);
   return _epa.hasMatch(folded) || _dha.hasMatch(folded);
 }
 
 /// Lượng [amount] theo đơn vị khối lượng [unit] (g, mg, µg) đổi ra mg; null khi không có lượng hay đơn vị lạ.
 double? massInMg(double? amount, String? unit) {
   if (amount == null || !amount.isFinite || amount < 0) return null;
-  return switch (_fold(unit ?? '')) {
+  return switch (foldVietnamese(unit ?? '')) {
     'mg' => amount,
     'g' => amount * 1000,
     'ug' || 'µg' || 'mcg' => amount / 1000,
@@ -117,7 +103,7 @@ Omega3PurityResult? omega3Purity(List<ProductIngredient> lines) {
   for (final line in lines) {
     final name = line.freeName;
     if (name == null || line.nutrientId != null) continue;
-    final folded = _fold(name);
+    final folded = foldVietnamese(name);
     final isEpa = _epa.hasMatch(folded);
     final isDha = _dha.hasMatch(folded);
     if (isEpa || isDha) {

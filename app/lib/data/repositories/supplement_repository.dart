@@ -7,6 +7,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../../domain/fold_text.dart';
 import '../../domain/models/journal_entry_ref.dart';
 import '../services/journal_db_service.dart';
 import 'journal_write.dart';
@@ -26,6 +27,13 @@ Future<SupplementCatalog> loadSupplementCatalog(JournalRepository journal, bool 
   return (products: products, ingredients: {for (final p in products) p.product.id: all[p.product.id] ?? const []});
 }
 
+/// Sản phẩm đã lưu trữ, xếp theo tên (không phân biệt dấu, hoa thường).
+Future<List<ArchivedProduct>> loadArchivedProducts(JournalRepository journal, void _) async {
+  final keyed = [for (final a in await journal.archivedProducts()) (key: foldVietnamese(a.product.name), product: a)];
+  keyed.sort((a, b) => a.key.compareTo(b.key));
+  return [for (final k in keyed) k.product];
+}
+
 /// Chi tiết sản phẩm [id] (thành phần, hộp); null khi không còn sản phẩm đó.
 Future<ProductDetail?> loadProductDetail(JournalRepository journal, int id) async {
   try {
@@ -39,6 +47,9 @@ Future<ProductDetail?> loadProductDetail(JournalRepository journal, int id) asyn
 abstract interface class SupplementRepository {
   /// Bảng mà chi tiết sản phẩm đọc.
   static const detailReads = {JournalTables.products, JournalTables.ingredients, JournalTables.boxes};
+
+  /// Bảng mà danh sách sản phẩm đã lưu trữ đọc.
+  static const archivedReads = {JournalTables.products, JournalTables.boxes, JournalTables.doseEntries};
 
   static const reads = {
     JournalTables.products,
@@ -58,7 +69,11 @@ abstract interface class SupplementRepository {
   /// Nghe chi tiết sản phẩm [id].
   CacheHandle<ProductDetail?> watchProduct(int id, VoidCallback onChange);
 
-  /// Sản phẩm đã lưu có mã vạch [barcode] (đọc một lần); null khi chưa có.
+  /// Nghe các sản phẩm đã lưu trữ, kèm số còn lại và lần đã uống, xếp theo tên (đặc tả archived-products).
+  CacheHandle<List<ArchivedProduct>> watchArchived(VoidCallback onChange);
+
+  /// Sản phẩm đã lưu có mã vạch [barcode] (đọc một lần): đang dùng trước, không có thì sản phẩm đã lưu trữ
+  /// (`Product.archived`); null khi chưa có.
   Future<Result<Product?>> productByBarcode(String barcode);
 
   /// Thêm sản phẩm với thành phần và hộp đang mở (nếu có); trả mã sản phẩm.
@@ -86,6 +101,9 @@ abstract interface class SupplementRepository {
   /// Ẩn sản phẩm khỏi danh sách và kết thúc lịch của nó từ hôm nay (lịch sử đã uống giữ nguyên).
   Future<Result<void>> archiveProduct(int id);
 
+  /// "Dùng lại": đưa sản phẩm đã lưu trữ về danh sách; lịch đã kết thúc lúc lưu trữ không chạy lại.
+  Future<Result<void>> unarchiveProduct(int id);
+
   /// [expiryMonth]: `YYYY-MM`.
   Future<Result<void>> addBox(int productId, {required double remaining, String? expiryMonth});
 
@@ -106,11 +124,18 @@ class CachedSupplementRepository implements SupplementRepository {
         load: loadSupplementCatalog,
         empty: emptySupplementCatalog,
       ),
-      _details = TableCache(db: db, reads: SupplementRepository.detailReads, load: loadProductDetail, empty: null);
+      _details = TableCache(db: db, reads: SupplementRepository.detailReads, load: loadProductDetail, empty: null),
+      _archived = TableCache(
+        db: db,
+        reads: SupplementRepository.archivedReads,
+        load: loadArchivedProducts,
+        empty: const [],
+      );
 
   final JournalDbService _db;
   final TableCache<bool, SupplementCatalog> _cache;
   final TableCache<int, ProductDetail?> _details;
+  final TableCache<void, List<ArchivedProduct>> _archived;
 
   @override
   CacheHandle<SupplementCatalog> watchCatalog(VoidCallback onChange, {bool includeArchived = false}) =>
@@ -121,6 +146,9 @@ class CachedSupplementRepository implements SupplementRepository {
 
   @override
   CacheHandle<ProductDetail?> watchProduct(int id, VoidCallback onChange) => _details.listen(id, onChange);
+
+  @override
+  CacheHandle<List<ArchivedProduct>> watchArchived(VoidCallback onChange) => _archived.listen(null, onChange);
 
   @override
   Future<Result<Product?>> productByBarcode(String barcode) async {
@@ -174,6 +202,9 @@ class CachedSupplementRepository implements SupplementRepository {
   Future<Result<void>> archiveProduct(int id) => writeJournal(_db, (j) => j.archiveProduct(id));
 
   @override
+  Future<Result<void>> unarchiveProduct(int id) => writeJournal(_db, (j) => j.unarchiveProduct(id));
+
+  @override
   Future<Result<void>> addBox(int productId, {required double remaining, String? expiryMonth}) =>
       writeJournal(_db, (j) => j.addBox(productId, remaining, expiryMonth: expiryMonth));
 
@@ -191,6 +222,7 @@ class CachedSupplementRepository implements SupplementRepository {
   Future<void> dispose() async {
     await _cache.dispose();
     await _details.dispose();
+    await _archived.dispose();
   }
 }
 

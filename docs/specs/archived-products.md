@@ -36,19 +36,19 @@ Không có con số hay quy tắc mới.
 - **Quét mã vạch:** mã trùng sản phẩm đang dùng thì mở sản phẩm đó như hiện nay. Không có, mà trùng sản phẩm đã lưu trữ thì mở chi tiết của sản phẩm đã lưu trữ (trước đây app coi là sản phẩm mới, nhập lại thành hai sản phẩm trùng).
 - **"Dùng lại":** bỏ lưu trữ, sản phẩm về danh sách chính. Lịch đã dừng lúc lưu trữ không tự chạy lại, đặt lại ở Thời gian biểu. Xong có thông báo nhỏ "Đã đưa {tên} về danh sách".
 - **Hộp thoại lưu trữ:** câu "Hiện chưa lấy lại được sản phẩm đã lưu trữ." đổi thành "Xem lại hay dùng lại ở mục Đã lưu trữ, cuối tab Bổ sung."
-- **journal_db:** thêm `unarchiveProduct(int id)` ở bản CSDL và bản bộ nhớ, báo bảng `products`; `productDoseHistory()` trả số lần, ngày đầu, ngày cuối đã uống của từng sản phẩm đã lưu trữ; `productByBarcode` tìm cả sản phẩm đã lưu trữ, sản phẩm đang dùng được ưu tiên. Đọc danh sách dùng `listProducts(includeArchived: true)` đã có.
-- **App:** `ArchivedProductsViewModel`, màn `ArchivedProductsScreen`, route `/supplements/archived`. `SupplementRepository` thêm `unarchiveProduct`; cache kho đã có `includeArchived`.
+- **journal_db:** thêm `unarchiveProduct(int id)` ở bản CSDL và bản bộ nhớ, báo bảng `products`; `archivedProducts()` trả các sản phẩm đã lưu trữ kèm số còn lại (hộp chưa hết hạn), số lần, ngày đầu, ngày cuối đã uống; `productByBarcode` tìm cả sản phẩm đã lưu trữ, sản phẩm đang dùng được ưu tiên.
+- **App:** `ArchivedProductsViewModel`, màn `ArchivedProductsScreen`, route `/archived-products` (route con của màn chính như các màn khác). `SupplementRepository` thêm `watchArchived` (xếp theo tên, không phân biệt dấu) và `unarchiveProduct`.
 
 ## Tiêu chí đạt
 
-- [ ] Chưa có sản phẩm lưu trữ: không có dòng "Đã lưu trữ".
-- [ ] Lưu trữ một sản phẩm: dòng "Đã lưu trữ (1)", màn liệt kê đúng sản phẩm đó, dòng phụ đúng ngày uống lần cuối, có số còn lại khi còn kho.
-- [ ] Lưu trữ hết sản phẩm: màn trống có lối vào danh sách đã lưu trữ.
-- [ ] Chạm sản phẩm đã lưu trữ: chi tiết có "Đã lưu trữ", số lần đã uống và "Dùng lại"; không có nhóm Lịch, "Lưu trữ sản phẩm", "Ghi lần uống".
-- [ ] Quét mã của sản phẩm đã lưu trữ: mở chi tiết của nó; có sản phẩm đang dùng cùng mã thì mở sản phẩm đang dùng.
-- [ ] "Dùng lại": sản phẩm về danh sách chính, biến khỏi "Đã lưu trữ"; lịch cũ không tự chạy lại.
-- [ ] Nhật ký, chi tiết chất vẫn hiện đúng tên sản phẩm đã lưu trữ.
-- [ ] Chữ 200% ở 360 dp, chữ 100% ở 320 dp không tràn.
+- [x] Chưa có sản phẩm lưu trữ: không có dòng "Đã lưu trữ".
+- [x] Lưu trữ một sản phẩm: dòng "Đã lưu trữ (1)", màn liệt kê đúng sản phẩm đó, dòng phụ đúng ngày uống lần cuối, có số còn lại khi còn kho.
+- [x] Lưu trữ hết sản phẩm: màn trống có lối vào danh sách đã lưu trữ.
+- [x] Chạm sản phẩm đã lưu trữ: chi tiết có "Đã lưu trữ", số lần đã uống và "Dùng lại"; không có nhóm Lịch, "Lưu trữ sản phẩm", "Ghi lần uống".
+- [x] Quét mã của sản phẩm đã lưu trữ: mở chi tiết của nó; có sản phẩm đang dùng cùng mã thì mở sản phẩm đang dùng.
+- [x] "Dùng lại": sản phẩm về danh sách chính, biến khỏi "Đã lưu trữ"; lịch cũ không tự chạy lại.
+- [x] Nhật ký, chi tiết chất vẫn hiện đúng tên sản phẩm đã lưu trữ.
+- [x] Chữ 200% ở 360 dp, chữ 100% ở 320 dp không tràn.
 
 ## Ngoài phạm vi
 

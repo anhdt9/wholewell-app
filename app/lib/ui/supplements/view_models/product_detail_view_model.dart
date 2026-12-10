@@ -45,12 +45,14 @@ class ProductDetailViewModel extends ChangeNotifier {
        _safety = ScheduleSafetyUseCase(pack) {
     _detail = supplements.watchProduct(productId, _onDetail);
     _catalog = supplements.watchCatalog(notifyListeners, includeArchived: true);
+    _archived = supplements.watchArchived(notifyListeners);
     final today = dayKey(clock.now());
     _today = schedules.watchDay(today, notifyListeners);
     _upcoming = schedules.watchFrom(today, notifyListeners);
     _unmarked = schedules.watchUnmarked(today, notifyListeners);
     _settings = settings.watch(notifyListeners);
     archive = Command0(() => supplements.archiveProduct(productId));
+    unarchive = Command0(() => supplements.unarchiveProduct(productId));
     saveIngredients = Command1((items) => supplements.saveIngredients(productId, items));
     _onDetail();
   }
@@ -65,6 +67,7 @@ class ProductDetailViewModel extends ChangeNotifier {
 
   late final CacheHandle<ProductDetail?> _detail;
   late final CacheHandle<SupplementCatalog> _catalog;
+  late final CacheHandle<List<ArchivedProduct>> _archived;
   late final CacheHandle<ScheduleDay> _today;
   late final CacheHandle<List<Schedule>> _upcoming;
   late final CacheHandle<List<UnmarkedDose>> _unmarked;
@@ -73,6 +76,9 @@ class ProductDetailViewModel extends ChangeNotifier {
   /// Ẩn sản phẩm khỏi danh sách.
   late final Command0<void> archive;
 
+  /// "Dùng lại" sản phẩm đã lưu trữ: về lại danh sách.
+  late final Command0<void> unarchive;
+
   /// Thay thành phần của sản phẩm.
   late final Command1<void, List<IngredientDraft>> saveIngredients;
 
@@ -80,7 +86,20 @@ class ProductDetailViewModel extends ChangeNotifier {
   DsldProductDetail? _label;
   bool _disposed = false;
 
-  bool get loaded => _detail.loaded;
+  /// Sản phẩm đã lưu trữ thì chờ cả lần đã uống (đọc lỗi thì thôi), để dòng đó không hiện sau làm nhảy màn.
+  bool get loaded => _detail.loaded && (!archived || _archived.loaded || _archived.error != null);
+
+  /// Sản phẩm đã lưu trữ: chỉ xem lại và "Dùng lại", không có lịch, không ghi lần uống (đặc tả archived-products).
+  bool get archived => detail?.product.archived ?? false;
+
+  /// Các lần đã uống của sản phẩm đã lưu trữ; null khi sản phẩm đang dùng.
+  ArchivedProduct? get archivedInfo {
+    if (!archived) return null;
+    for (final a in _archived.value) {
+      if (a.product.id == productId) return a;
+    }
+    return null;
+  }
 
   List<CacheHandle<Object?>?> get _loadHandles => [_detail];
 
@@ -217,11 +236,13 @@ class ProductDetailViewModel extends ChangeNotifier {
     _disposed = true;
     _detail.cancel();
     _catalog.cancel();
+    _archived.cancel();
     _today.cancel();
     _upcoming.cancel();
     _unmarked.cancel();
     _settings.cancel();
     archive.dispose();
+    unarchive.dispose();
     saveIngredients.dispose();
     super.dispose();
   }

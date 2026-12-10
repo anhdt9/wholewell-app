@@ -2428,7 +2428,7 @@ abstract class AppLocalizations {
   /// Chi tiết sản phẩm: hỏi lưu trữ.
   ///
   /// In vi, this message translates to:
-  /// **'Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Hiện chưa lấy lại được sản phẩm đã lưu trữ.'**
+  /// **'Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Xem lại hay dùng lại ở mục Đã lưu trữ, cuối tab Bổ sung.'**
   String get productArchiveBody;
 
   /// Chi tiết sản phẩm: nút xác nhận lưu trữ.
@@ -2436,6 +2436,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lưu trữ'**
   String get productArchiveAction;
+
+  /// Chi tiết sản phẩm đã lưu trữ: nhãn cạnh tên (đặc tả archived-products).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu trữ'**
+  String get productArchivedTag;
+
+  /// Chi tiết sản phẩm đã lưu trữ: số lần đã ghi uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống {count} lần'**
+  String productDoseCount(int count);
+
+  /// Chi tiết sản phẩm đã lưu trữ: ngày uống đầu và cuối.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {from} đến {to}'**
+  String productDoseRange(String from, String to);
+
+  /// Chi tiết sản phẩm đã lưu trữ: chỉ uống trong một ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày {date}'**
+  String productDoseOneDay(String date);
+
+  /// Chi tiết sản phẩm đã lưu trữ: nút đưa sản phẩm về danh sách.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng lại'**
+  String get productUnarchive;
+
+  /// Chi tiết sản phẩm: thông báo nhỏ sau "Dùng lại".
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đưa {name} về danh sách'**
+  String productUnarchived(String name);
 
   /// Kho, hộp: số còn lại.
   ///
@@ -2665,6 +2701,54 @@ abstract class AppLocalizations {
   /// **'Kho'**
   String get supplementsStock;
 
+  /// Tab Bổ sung: dòng cuối danh sách, mở danh sách sản phẩm đã lưu trữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu trữ ({count})'**
+  String supplementsArchivedRow(int count);
+
+  /// Tab Bổ sung: mọi sản phẩm đã lưu trữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có sản phẩm nào đang dùng.'**
+  String get supplementsAllArchived;
+
+  /// Tab Bổ sung: nút phụ của màn trống khi mọi sản phẩm đã lưu trữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem {count} sản phẩm đã lưu trữ'**
+  String supplementsViewArchived(int count);
+
+  /// Màn sản phẩm đã lưu trữ: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm đã lưu trữ'**
+  String get archivedProductsTitle;
+
+  /// Màn sản phẩm đã lưu trữ: đã dùng lại hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn sản phẩm nào đã lưu trữ.'**
+  String get archivedProductsEmpty;
+
+  /// Sản phẩm đã lưu trữ: ngày uống lần cuối.
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống lần cuối {date}'**
+  String archivedLastTaken(String date);
+
+  /// Sản phẩm đã lưu trữ: chưa ghi lần uống nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa uống lần nào'**
+  String get archivedNeverTaken;
+
+  /// Sản phẩm đã lưu trữ: dòng phụ kèm số còn lại khi còn kho.
+  ///
+  /// In vi, this message translates to:
+  /// **'{taken} · còn {amount} {unit}'**
+  String archivedWithStock(String taken, String amount, String unit);
+
   /// Tab Bổ sung: nhãn sắp hết.
   ///
   /// In vi, this message translates to:
@@ -2760,6 +2844,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã tìm thấy sản phẩm đã lưu.'**
   String get scanFoundSaved;
+
+  /// Thêm sản phẩm: mã vạch chỉ trùng sản phẩm đã lưu trữ; mở chi tiết để dùng lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm này đã lưu trữ.'**
+  String get scanFoundArchived;
 
   /// Thêm sản phẩm: mã chưa có ở đâu.
   ///

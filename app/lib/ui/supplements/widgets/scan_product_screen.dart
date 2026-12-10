@@ -72,7 +72,9 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     if (!mounted || lookup == null) return;
     switch (lookup) {
       case SavedProductFound(:final product):
-        AppFeedback.showSnack(context, AppLocalizations.of(context).scanFoundSaved);
+        // Mã chỉ trùng sản phẩm đã lưu trữ: mở chi tiết để "Dùng lại", không nhập lại thành sản phẩm trùng.
+        final l10n = AppLocalizations.of(context);
+        AppFeedback.showSnack(context, product.archived ? l10n.scanFoundArchived : l10n.scanFoundSaved);
         final router = GoRouter.of(context);
         Navigator.of(context).pop();
         await router.push<void>(AppRoutes.product(product.id));

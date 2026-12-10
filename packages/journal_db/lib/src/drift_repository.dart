@@ -974,10 +974,48 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<Product?> productByBarcode(String barcode) => _guard(() async {
-    final rows = await _select('SELECT * FROM products WHERE barcode = ? AND archived = 0 ORDER BY id DESC LIMIT 1', [
+    final rows = await _select('SELECT * FROM products WHERE barcode = ? ORDER BY archived, id DESC LIMIT 1', [
       barcode,
     ]);
     return rows.isEmpty ? null : _productFromRow(rows.first);
+  });
+
+  @override
+  Future<List<ArchivedProduct>> archivedProducts() => _guard(() async {
+    final products = [
+      for (final r in await _select('SELECT * FROM products WHERE archived = 1 ORDER BY id')) _productFromRow(r),
+    ];
+    if (products.isEmpty) return const <ArchivedProduct>[];
+    final boxes = <int, List<StockBox>>{};
+    for (final r in await _select(
+      'SELECT b.* FROM boxes b JOIN products p ON p.id = b.product_id WHERE p.archived = 1 ORDER BY b.id',
+    )) {
+      final pid = r['product_id']! as int;
+      (boxes[pid] ??= []).add(StockBox(r['id']! as int, pid, _d(r['remaining']), r['expiry_month'] as String?));
+    }
+    final doses = {
+      for (final r in await _select(
+        'SELECT product_id, COUNT(*) AS n, MIN(day) AS first_day, MAX(day) AS last_day FROM dose_entries '
+        'WHERE product_id IN (SELECT id FROM products WHERE archived = 1) GROUP BY product_id',
+      ))
+        r['product_id']! as int: r,
+    };
+    final now = _now();
+    return [
+      for (final p in products)
+        ArchivedProduct(
+          product: p,
+          validRemaining: summarizeProduct(
+            product: p,
+            boxes: boxes[p.id] ?? const [],
+            recentDoses14Days: const [],
+            now: now,
+          ).validRemaining,
+          doseCount: doses[p.id]?['n'] as int? ?? 0,
+          firstDay: doses[p.id]?['first_day'] as String?,
+          lastDay: doses[p.id]?['last_day'] as String?,
+        ),
+    ];
   });
 
   @override
@@ -1094,6 +1132,15 @@ class DriftJournalRepository implements JournalRepository {
         'UPDATE schedules SET valid_to = MAX(valid_from, ?) WHERE product_id = ? AND (valid_to IS NULL OR valid_to > ?)',
         [today, id, today],
       );
+    }),
+  );
+
+  @override
+  Future<void> unarchiveProduct(int id) => _guard(
+    writes: JournalWrites.product,
+    () => db.transaction(() async {
+      await _product(id);
+      await _update('UPDATE products SET archived = 0 WHERE id = ?', [id]);
     }),
   );
 

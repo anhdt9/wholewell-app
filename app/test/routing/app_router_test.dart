@@ -22,6 +22,7 @@ void main() {
     expect(isHomeLocation(AppRoutes.product(4)), isTrue);
     expect(isHomeLocation(AppRoutes.productBoxes(4)), isTrue);
     expect(isHomeLocation(AppRoutes.addProduct), isTrue);
+    expect(isHomeLocation(AppRoutes.archivedProducts), isTrue);
     expect(isHomeLocation(AppRoutes.logSupplement), isTrue);
     expect(isHomeLocation(AppRoutes.welcome), isFalse);
     expect(isHomeLocation(AppRoutes.status(DataStatus.loading)), isFalse);
