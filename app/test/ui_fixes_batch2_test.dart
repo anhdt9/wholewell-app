@@ -130,8 +130,11 @@ void main() {
       expect(find.text('10–35%'), findsOneWidget);
       expect(find.text('20–35%'), findsOneWidget);
       expect(find.text('45–65%'), findsOneWidget);
-      expect(find.text('Cao hơn'), findsOneWidget);
-      expect(find.text('Thấp hơn'), findsNWidgets(3), reason: 'đạm, carb và chất xơ (dòng cuối bảng, chưa ăn xơ)');
+      // Trạng thái chỉ còn biểu tượng (chủ dự án 10/12/2026): ↑ béo; ↓ đạm, carb và chất xơ (chưa ăn xơ).
+      expect(find.text('Cao hơn'), findsNothing);
+      expect(find.text('Thấp hơn'), findsNothing);
+      expect(find.byIcon(Symbols.arrow_upward), findsOneWidget);
+      expect(find.byIcon(Symbols.arrow_downward), findsNWidgets(3), reason: 'đạm, carb và chất xơ (dòng cuối bảng)');
       expect(find.textContaining('khoảng 10'), findsNothing, reason: 'bỏ chữ cũ');
       expect(find.byIcon(Symbols.info), findsNothing, reason: 'bỏ icon ⓘ');
       expect(find.byType(ShareSwatch), findsNWidgets(3), reason: 'mỗi dòng một ô màu; không còn hàng chú giải');

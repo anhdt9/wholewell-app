@@ -352,7 +352,9 @@ void main() {
         if ((e.renderObject! as RenderParagraph).text.toPlainText() case final text when text.runes.length > 1)
           (text: text, paragraph: e.renderObject! as RenderParagraph),
     ];
-    expect(cells.map((c) => c.text), containsAll(['Trong khoảng', 'Cao hơn', 'Thấp hơn', 'Carb']));
+    // Trạng thái chỉ còn biểu tượng (chủ dự án 10/12/2026), không còn ô chữ "Trong khoảng", "Cao hơn", "Thấp hơn".
+    expect(cells.map((c) => c.text), containsAll(['Đạm', 'Béo', 'Carb', 'Khuyến nghị']));
+    expect(cells.map((c) => c.text), isNot(anyOf(contains('Trong khoảng'), contains('Cao hơn'), contains('Thấp hơn'))));
     final problems = <String>[];
     for (final c in cells.where((c) => c.text != 'Khuyến nghị')) {
       final length = c.text.length;

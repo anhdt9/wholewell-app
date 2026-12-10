@@ -72,6 +72,11 @@ Hôm nay:                                       Xem hôm qua:
   - » và chuông 96 dp.
 - **Chữ lớn (130%, 200%):** tiêu đề co lại bằng dấu "…". Cụm giữa giữ nguyên vì là nơi chuyển ngày.
   - **Sửa 10/12/2026 (chủ dự án chọn):** tiêu đề không vừa trọn thì **ẩn hẳn**, không co. Lý do: từ ngày 10 mỗi tháng, ngày có hai chữ số làm cụm giữa rộng hơn; ở chữ 200%, màn 360 dp, tiêu đề chỉ còn 54 dp nên co hẳn thành "…", không đọc được (test trợ năng cũng báo lỗi). Nút ngày vẫn đọc đủ "Hôm nay, 10/12" cho trình đọc màn hình.
+  - **Sửa 10/12/2026, lần 2 (chủ dự án yêu cầu):** ở 320 dp mất hẳn chữ "Hôm nay".
+    - Cụm "‹ ngày ▾ ›" nằm sát ô cuối bên phải (ô chuông hoặc »), không còn ở giữa màn. Ô cuối vẫn luôn chừa, để cụm không xê dịch khi » hiện ra.
+    - Nút ngày gọn hơn: lề trái 4 dp, không lề phải, ▾ 20 dp. Khoảng trống hai bên chữ ngày gần bằng nhau.
+    - Các nút sát nhau theo phần nhìn thấy 40 dp: ô chạm 48 dp của ‹ và › chồng lên nút ngày 8 dp mỗi bên, của › chồng lên ô cuối (» hoặc chuông) 8 dp. Vòng tròn của ‹ chạm đầu chữ ngày, của › chạm ngay sau ▾ và chạm nút ở ô cuối. Chỗ chồng thuộc nút vẽ sau (mũi tên trên nút ngày, ô cuối trên ›); mỗi nút vẫn đủ ô chạm 48 dp, nút ngày còn hơn 48 dp chạm được.
+    - Tên ngày lấy hết phần còn lại bên trái; không vừa ở cỡ tiêu đề thì nhỏ một bậc (cỡ `titleMedium`) rồi mới ẩn. Ở 320 dp, chữ 100%: "Hôm nay", "Hôm qua", "Chủ Nhật", "Thứ Bảy" đều hiện trọn ở cỡ nhỏ; từ 360 dp giữ cỡ tiêu đề thường.
 
 **Phương án B:** tiêu đề luôn là "Hôm nay" (tên tab, giống "Bổ sung" và "Tôi"); cụm giữa ghi ngày đang xem.
 

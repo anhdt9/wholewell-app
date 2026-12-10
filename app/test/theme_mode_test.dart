@@ -1,6 +1,7 @@
 /// Giao diện sáng, tối hay theo máy (Tôi → Hiển thị, 06/12/2026): lưu, đọc, màn chọn và áp vào cả app.
 library;
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
@@ -12,6 +13,7 @@ import 'package:wholewell/ui/me/widgets/me_screen.dart';
 
 import '../testing/fakes/fake_schedule_repositories.dart';
 import '../testing/fakes/fake_settings_repository.dart';
+import 'helpers/golden.dart';
 import 'helpers/pump_app.dart';
 
 MeViewModel _vm(FakeSettingsRepository settings) {
@@ -24,7 +26,12 @@ MeViewModel _vm(FakeSettingsRepository settings) {
   return vm;
 }
 
+Finder get _picker => find.byType(SegmentedButton<AppThemeMode>);
+
 void main() {
+  // Dòng Giao diện chọn bố cục theo bề rộng chữ: đo bằng phông thật của app.
+  setUpAll(loadAppFonts);
+
   test('AppThemeMode: đọc giá trị lưu; thiếu hay lạ thì theo máy; theo máy thì xóa khóa', () {
     expect(AppThemeMode.fromStored(null), AppThemeMode.system);
     expect(AppThemeMode.fromStored('light'), AppThemeMode.light);
@@ -56,17 +63,19 @@ void main() {
       final vm = _vm(settings)..activate();
       await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: vm)));
       expect(find.text('Giao diện'), findsOneWidget);
-      expect(find.text('Theo hệ thống'), findsOneWidget, reason: 'giá trị đang chọn nằm ở dòng phụ');
+      // Đủ chỗ: ba nút cùng dòng với tên, sát lề phải; nút đang chọn tô nền nên không có dòng phụ (chủ dự án 10/12/2026).
+      expect(find.text('Theo hệ thống'), findsNothing, reason: 'không có dòng phụ khi ba nút cùng dòng');
       // Nút chỉ có biểu tượng: tên nằm ở chú thích (đọc cho trình đọc màn hình).
       for (final name in ['Theo hệ thống', 'Sáng', 'Tối']) {
         expect(find.byTooltip(name), findsOneWidget, reason: name);
       }
+      expect(tester.widget<SegmentedButton<AppThemeMode>>(_picker).selected, {AppThemeMode.system});
 
       await tester.tap(find.byTooltip('Tối'));
       await tester.pumpAndSettle();
       expect(settings.writes, ['theme:dark']);
       expect(vm.themeMode, AppThemeMode.dark);
-      expect(find.text('Tối'), findsOneWidget, reason: 'dòng phụ đổi theo');
+      expect(tester.widget<SegmentedButton<AppThemeMode>>(_picker).selected, {AppThemeMode.dark});
 
       // Màn Hiển thị chỉ còn các tùy chọn về số liệu và thẻ ở Hôm nay.
       await pumpScreen(tester, DisplaySettingsScreen(viewModel: vm));
@@ -75,6 +84,49 @@ void main() {
       expect(find.text('Hiện số calo'), findsOneWidget);
     },
   );
+
+  for (final width in [320.0, 400.0]) {
+    testWidgets('tab Tôi, ${width.round()} dp, chữ 100%: Giao diện một dòng, ba nút 48 dp sát lề phải', (tester) async {
+      usePhoneViewport(tester, size: Size(width, 1400));
+      final vm = _vm(FakeSettingsRepository())..activate();
+      await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: vm)));
+      final title = tester.getRect(find.text('Giao diện'));
+      final picker = tester.getRect(_picker);
+      expect(picker.width, 3 * 48, reason: 'mỗi nút đúng vùng chạm 48 dp');
+      expect(picker.right, width - 16, reason: 'sát lề phải như mũi tên của các dòng khác');
+      expect(picker.left, greaterThan(title.right));
+      expect(picker.center.dy, moreOrLessEquals(title.center.dy, epsilon: 1), reason: 'cùng một dòng');
+      final paragraph = tester.renderObject<RenderParagraph>(find.text('Giao diện'));
+      expect(
+        paragraph.size.height,
+        moreOrLessEquals(paragraph.getMaxIntrinsicHeight(double.infinity)),
+        reason: 'tên một dòng',
+      );
+      await expectA11yGuidelines(tester);
+    });
+  }
+
+  testWidgets('tab Tôi, 360 dp, chữ 200%: tên không đủ chỗ cạnh ba nút thì như trước, ba nút hết bề ngang bên dưới', (
+    tester,
+  ) async {
+    usePhoneViewport(tester, size: const Size(360, 2400));
+    final vm = _vm(FakeSettingsRepository())..activate();
+    await pumpScreen(
+      tester,
+      Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
+          child: Scaffold(body: MeScreen(viewModel: vm)),
+        ),
+      ),
+    );
+    final title = tester.getRect(find.text('Giao diện'));
+    final picker = tester.getRect(_picker);
+    expect(find.text('Theo hệ thống'), findsOneWidget, reason: 'giá trị đang chọn ở dòng phụ');
+    expect(picker.top, greaterThan(title.bottom));
+    expect(picker.width, 360 - 32);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('cả app: chọn tối hay sáng thắng cài đặt của máy; theo máy thì đi theo máy', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;

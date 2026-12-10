@@ -11,6 +11,7 @@ import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
+import '../../core/text_measure.dart';
 import '../view_models/me_view_model.dart';
 import 'display_settings_screen.dart';
 
@@ -143,13 +144,19 @@ class _MeScreenState extends State<MeScreen> {
   }
 }
 
-/// Dòng Giao diện ngay ở tab Tôi: tên, giá trị đang chọn, và ba nút biểu tượng (theo máy, sáng, tối) chọn bằng một chạm.
-/// Nút chỉ có biểu tượng nên chữ 200% không làm xuống dòng; mỗi nút có tên đọc cho trình đọc màn hình.
+/// Dòng Giao diện ngay ở tab Tôi: tên và ba nút biểu tượng (theo máy, sáng, tối) chọn bằng một chạm. Nút chỉ có biểu
+/// tượng nên chữ 200% không làm xuống dòng; mỗi nút có tên đọc cho trình đọc màn hình.
+///
+/// Đủ chỗ thì ba nút nằm cùng dòng với tên, sát lề phải, mỗi nút đúng vùng chạm 48 dp (chủ dự án 10/12/2026: một dòng);
+/// nút đang chọn tô nền nên không cần dòng phụ ghi giá trị. Không đủ chỗ cho tên trên một dòng (chữ lớn) thì như trước:
+/// tên, giá trị đang chọn ở dòng phụ, ba nút hết bề ngang bên dưới.
 class _ThemeRow extends StatelessWidget {
   const _ThemeRow({required this.mode, required this.onChanged});
 
   final AppThemeMode mode;
   final ValueChanged<AppThemeMode> onChanged;
+
+  static const _besidePickerWidth = 3 * kMinInteractiveDimension;
 
   @override
   Widget build(BuildContext context) {
@@ -161,25 +168,56 @@ class _ThemeRow extends StatelessWidget {
     };
     ButtonSegment<AppThemeMode> segment(AppThemeMode value, IconData icon, String name) =>
         ButtonSegment(value: value, icon: Icon(icon), tooltip: name);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListTile(leading: const Icon(Symbols.contrast), title: Text(l10n.displayThemeHeader), subtitle: Text(current)),
-        Gutter(
-          bottom: AppSpacing.sm,
-          child: SegmentedButton<AppThemeMode>(
-            showSelectedIcon: false,
-            expandedInsets: EdgeInsets.zero,
-            segments: [
-              segment(AppThemeMode.system, Symbols.brightness_auto, l10n.displayThemeSystem),
-              segment(AppThemeMode.light, Symbols.light_mode, l10n.displayThemeLight),
-              segment(AppThemeMode.dark, Symbols.dark_mode, l10n.displayThemeDark),
-            ],
-            selected: {mode},
-            onSelectionChanged: (s) => onChanged(s.first),
-          ),
-        ),
+    final picker = SegmentedButton<AppThemeMode>(
+      showSelectedIcon: false,
+      expandedInsets: EdgeInsets.zero,
+      segments: [
+        segment(AppThemeMode.system, Symbols.brightness_auto, l10n.displayThemeSystem),
+        segment(AppThemeMode.light, Symbols.light_mode, l10n.displayThemeLight),
+        segment(AppThemeMode.dark, Symbols.dark_mode, l10n.displayThemeDark),
       ],
+      selected: {mode},
+      onSelectionChanged: (s) => onChanged(s.first),
+    );
+    const leading = Icon(Symbols.contrast);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final title = measureTextWidth(
+          l10n.displayThemeHeader,
+          Theme.of(context).textTheme.bodyLarge,
+          scaler: MediaQuery.textScalerOf(context),
+          direction: Directionality.of(context),
+        );
+        // Phần tên là dòng danh sách của app (lề 16, biểu tượng, khoảng 16 trước tên); sau tên cách 8 rồi ba nút, lề 16.
+        // Khoảng 8 thay cho 16 của dòng danh sách để màn 320 dp vẫn đủ chỗ cho "Giao diện".
+        final iconSize = IconTheme.of(context).size ?? 24;
+        final room =
+            box.maxWidth -
+            (AppSpacing.lg + iconSize + AppSpacing.lg) -
+            (AppSpacing.sm + _besidePickerWidth + AppSpacing.lg);
+        if (title <= room) {
+          return Row(
+            children: [
+              Expanded(
+                child: ListTile(
+                  contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.sm),
+                  leading: leading,
+                  title: Text(l10n.displayThemeHeader),
+                ),
+              ),
+              SizedBox(width: _besidePickerWidth, child: picker),
+              const SizedBox(width: AppSpacing.lg),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(leading: leading, title: Text(l10n.displayThemeHeader), subtitle: Text(current)),
+            Gutter(bottom: AppSpacing.sm, child: picker),
+          ],
+        );
+      },
     );
   }
 }

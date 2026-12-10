@@ -65,7 +65,8 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm).withSystemBottom(context),
           children: [
-            // Thẻ ở Hôm nay theo thứ tự trên màn (đặc tả today-compact, phần 4); thẻ gợi ý và thẻ Nước, Năng lượng tắt
+            // Thẻ ở Hôm nay theo độ quan trọng giảm dần (chủ dự án 10/12/2026, thay thứ tự trên màn của đặc tả
+            // today-compact, phần 4): lịch uống bổ sung, năng lượng, nước, gợi ý. Thẻ gợi ý và thẻ Nước, Năng lượng tắt
             // được, cảnh báo vượt giới hạn và dòng thận trọng thì không (đặc tả next-dose-card). "Hiện số calo" nằm cạnh
             // "Năng lượng" (chủ dự án chọn 09/12/2026); công tắc bật là hiện, như các công tắc khác, dù áp cho mọi màn.
             SectionHeader(l10n.displayTodayCardsHeader),
@@ -74,12 +75,6 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
               subtitle: Text(l10n.displayShowUpcomingDoseHint),
               value: vm.showUpcomingDose,
               onChanged: vm.setShowUpcomingDose.execute,
-            ),
-            SwitchListTile(
-              title: Text(l10n.displayShowWaterCard),
-              subtitle: Text(l10n.displayShowWaterCardHint),
-              value: vm.showWaterCard,
-              onChanged: vm.setShowWaterCard.execute,
             ),
             SwitchListTile(
               title: Text(l10n.displayShowEnergyCard),
@@ -92,6 +87,12 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
               subtitle: Text(l10n.displayShowCaloriesHint),
               value: !vm.hideCalories,
               onChanged: (show) => vm.setHideCalories.execute(!show),
+            ),
+            SwitchListTile(
+              title: Text(l10n.displayShowWaterCard),
+              subtitle: Text(l10n.displayShowWaterCardHint),
+              value: vm.showWaterCard,
+              onChanged: vm.setShowWaterCard.execute,
             ),
             SwitchListTile(
               title: Text(l10n.displayShowTipCard),

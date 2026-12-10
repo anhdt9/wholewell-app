@@ -3,6 +3,11 @@
 Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/today-compact.md](../specs/today-compact.md) (đã duyệt 09/12/2026)
 
+Sửa 10/12/2026 (chủ dự án yêu cầu), các wireframe dưới đây giữ như lúc duyệt:
+- **Dòng tóm tắt** của thẻ Năng lượng: "Trong khoảng khuyến nghị" thay cho "Cả ba trong khoảng khuyến nghị". Trình đọc màn hình vẫn đọc "… cả ba trong khoảng khuyến nghị" sau ba tỷ lệ.
+- **Cột trạng thái** của bảng đạm, béo, carb và dòng chất xơ: chỉ còn biểu tượng (✓ xanh, ↑ ↓ hổ phách), bỏ chữ "Trong khoảng", "Cao hơn", "Thấp hơn", "Đủ". Biểu tượng khác hình nên không chỉ dựa vào màu; trình đọc màn hình đọc trạng thái trong nhãn của dòng như trước.
+- **Tôi → Hiển thị:** công tắc theo độ quan trọng giảm dần, không theo thứ tự trên màn: Lần uống sắp tới, Năng lượng, Hiện số calo (vẫn cạnh Năng lượng), Nước uống, Bạn có biết; đơn vị vitamin D vẫn ở cuối.
+
 ## Luồng người dùng
 
 ```mermaid

@@ -81,8 +81,8 @@ void main() {
     expect(tile('Bạn có biết').value, isTrue);
   });
 
-  testWidgets('Hiển thị: công tắc thẻ Nước uống, Năng lượng (today-compact, phần 4): bốn công tắc theo thứ tự thẻ trên '
-      'Hôm nay, mặc định bật; tắt thì ghi khóa; ghi lỗi thì báo, công tắc giữ nguyên; chữ 200% ở 360 dp không tràn', (
+  testWidgets('Hiển thị: công tắc thẻ Nước uống, Năng lượng (today-compact, phần 4): công tắc theo độ quan trọng giảm '
+      'dần, mặc định bật; tắt thì ghi khóa; ghi lỗi thì báo, công tắc giữ nguyên; chữ 200% ở 360 dp không tràn', (
     tester,
   ) async {
     usePhoneViewport(tester, size: const Size(360, 3000));
@@ -99,7 +99,8 @@ void main() {
     );
 
     SwitchListTile tile(String title) => tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title));
-    const order = ['Lần uống sắp tới', 'Nước uống', 'Năng lượng', 'Hiện số calo', 'Bạn có biết', 'Đơn vị vitamin D'];
+    // Chủ dự án 10/12/2026: theo độ quan trọng giảm dần (thay thứ tự thẻ trên màn); đơn vị vitamin D vẫn ở cuối.
+    const order = ['Lần uống sắp tới', 'Năng lượng', 'Hiện số calo', 'Nước uống', 'Bạn có biết', 'Đơn vị vitamin D'];
     for (final t in order.take(5)) {
       expect(tile(t).value, isTrue, reason: t);
     }

@@ -2966,7 +2966,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get todayMacroAllWithin => 'Cả ba trong khoảng khuyến nghị';
+  String get todayMacroAllWithin => 'Trong khoảng khuyến nghị';
 
   @override
   String todayMacroAllWithinSemantics(int protein, int fat, int carb) {

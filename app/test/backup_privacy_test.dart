@@ -14,6 +14,7 @@ import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/status/widgets/data_status_screen.dart';
 import 'package:wholewell/ui/common/pending_drive_delete_card.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
 
 import 'helpers/pump_app.dart';
@@ -24,6 +25,16 @@ Future<void> _drainUntil(WidgetTester tester, FutureOr<bool> Function() ready) a
     if (await tester.runAsync(() async => ready()) ?? false) break;
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
   }
+  await tester.pumpAndSettle();
+}
+
+/// Cuộn tới [row] và để dòng nằm trên thanh tab nổi: thanh nổi đè lên đáy danh sách, nên dòng "thấy được" trong khung
+/// vẫn có thể bị thanh che (vd. tab Tôi ngắn đi khi ba nút Giao diện lên cùng dòng với tên).
+Future<void> _scrollAboveTabBar(WidgetTester tester, Finder row) async {
+  await tester.scrollUntilVisible(row, 200);
+  final overlap = tester.getRect(row).bottom - tester.getTopLeft(find.byType(FloatingTabBar)).dy;
+  if (overlap <= 0) return;
+  await tester.drag(find.ancestor(of: row, matching: find.byType(Scrollable)).first, Offset(0, -overlap - 16));
   await tester.pumpAndSettle();
 }
 
@@ -303,8 +314,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tôi'));
       await tester.pumpAndSettle();
-      // Dòng Giao diện làm tab Tôi dài hơn: cuộn tới dòng Sao lưu.
-      await tester.scrollUntilVisible(find.text('Sao lưu và khôi phục'), 200);
+      await _scrollAboveTabBar(tester, find.text('Sao lưu và khôi phục'));
       await tester.tap(find.text('Sao lưu và khôi phục'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Khôi phục từ tệp'));
@@ -449,8 +459,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tôi'));
       await tester.pumpAndSettle();
-      // Dòng Giao diện làm tab Tôi dài hơn: cuộn tới dòng Sao lưu.
-      await tester.scrollUntilVisible(find.text('Sao lưu và khôi phục'), 200);
+      await _scrollAboveTabBar(tester, find.text('Sao lưu và khôi phục'));
       await tester.tap(find.text('Sao lưu và khôi phục'));
       await tester.pumpAndSettle();
 

@@ -5212,7 +5212,7 @@ abstract class AppLocalizations {
   /// Thẻ Năng lượng: dòng tóm tắt khi đạm, béo, carb đều trong khoảng; chạm mở hoặc thu bảng (đặc tả today-compact, phần 3).
   ///
   /// In vi, this message translates to:
-  /// **'Cả ba trong khoảng khuyến nghị'**
+  /// **'Trong khoảng khuyến nghị'**
   String get todayMacroAllWithin;
 
   /// Thẻ Năng lượng, trình đọc màn hình: nút tóm tắt khi đạm, béo, carb đều trong khoảng.
