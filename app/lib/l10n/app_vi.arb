@@ -6054,5 +6054,380 @@
         "type": "String"
       }
     }
+  },
+  "waterNextAt": "Lần tới {time}",
+  "@waterNextAt": {
+    "description": "Thẻ Nước, đuôi tiêu đề: giờ uống nước chưa đánh dấu kế tiếp.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waterTakenCount": "Đã uống {taken}/{total}",
+  "@waterTakenCount": {
+    "description": "Thẻ Nước, đuôi tiêu đề sau giờ cuối của ngày: số giờ đã uống trên số giờ của hôm nay.",
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "waterDueAt": "Đến giờ {time}",
+  "@waterDueAt": {
+    "description": "Thẻ Nước khi tới giờ uống nước (từ đúng giờ tới 2 giờ sau), trước lượng.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waterDueSemantics": "Đến giờ uống nước {time}, {ml} mililit",
+  "@waterDueSemantics": {
+    "description": "Trình đọc màn hình: dòng tới giờ của thẻ Nước.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "ml": {
+        "type": "String"
+      }
+    }
+  },
+  "waterTakeSemantics": "Đã uống {ml} mililit nước lúc {time}",
+  "@waterTakeSemantics": {
+    "description": "Trình đọc màn hình: nút Đã uống của thẻ Nước.",
+    "placeholders": {
+      "ml": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waterScheduleTitle": "Thời gian biểu uống nước",
+  "@waterScheduleTitle": {
+    "description": "Tiêu đề màn thời gian biểu uống nước; tên dòng ở Tôi → Nhắc giờ."
+  },
+  "waterScheduleEmpty": "Đặt các giờ uống nước trong ngày. Tới giờ máy nhắc, bạn chạm một lần là ghi.",
+  "@waterScheduleEmpty": {
+    "description": "Màn thời gian biểu uống nước khi chưa có."
+  },
+  "waterScheduleQuickCreate": "Tạo nhanh",
+  "@waterScheduleQuickCreate": {
+    "description": "Nút chính khi chưa có thời gian biểu uống nước."
+  },
+  "waterScheduleAddEach": "Thêm từng giờ",
+  "@waterScheduleAddEach": {
+    "description": "Nút phụ khi chưa có thời gian biểu uống nước."
+  },
+  "waterScheduleSummary": "{count} giờ · {total} ml/ngày",
+  "@waterScheduleSummary": {
+    "description": "Dòng đầu màn thời gian biểu uống nước: số giờ và tổng lượng mỗi ngày.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "waterScheduleOnHint": "Tới giờ máy nhắc",
+  "@waterScheduleOnHint": {
+    "description": "Dòng phụ khi thời gian biểu uống nước đang bật và nhắc giờ đang bật."
+  },
+  "waterScheduleNoNotices": "Không có thông báo",
+  "@waterScheduleNoNotices": {
+    "description": "Dòng phụ khi thời gian biểu uống nước đang bật mà nhắc giờ ở tab Tôi chưa bật."
+  },
+  "waterScheduleOffHint": "Đang tắt, không nhắc",
+  "@waterScheduleOffHint": {
+    "description": "Dòng phụ khi thời gian biểu uống nước đang tắt."
+  },
+  "waterScheduleToggleSemantics": "Bật thời gian biểu uống nước",
+  "@waterScheduleToggleSemantics": {
+    "description": "Trình đọc màn hình: công tắc của thời gian biểu uống nước."
+  },
+  "waterScheduleMenuTooltip": "Tùy chọn thời gian biểu",
+  "@waterScheduleMenuTooltip": {
+    "description": "Nút ba chấm của thời gian biểu uống nước."
+  },
+  "waterScheduleRecreate": "Tạo lại nhanh",
+  "@waterScheduleRecreate": {
+    "description": "Menu ba chấm: thay mọi giờ bằng Tạo nhanh."
+  },
+  "waterScheduleDelete": "Xóa thời gian biểu",
+  "@waterScheduleDelete": {
+    "description": "Menu ba chấm: xóa thời gian biểu uống nước."
+  },
+  "waterScheduleOnFrom": "Đã bật. Hôm nay nhắc từ {time}",
+  "@waterScheduleOnFrom": {
+    "description": "Thông báo nhỏ khi bật thời gian biểu uống nước.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waterScheduleOnTomorrow": "Đã bật. Nhắc từ ngày mai",
+  "@waterScheduleOnTomorrow": {
+    "description": "Thông báo nhỏ khi bật mà hôm nay hết giờ."
+  },
+  "waterScheduleOffSnack": "Đã tắt thời gian biểu uống nước",
+  "@waterScheduleOffSnack": {
+    "description": "Thông báo nhỏ khi tắt thời gian biểu uống nước."
+  },
+  "waterScheduleTabToday": "Hôm nay",
+  "@waterScheduleTabToday": {
+    "description": "Mục của màn thời gian biểu uống nước: các giờ của hôm nay để đánh dấu."
+  },
+  "waterScheduleTabSlots": "Các giờ",
+  "@waterScheduleTabSlots": {
+    "description": "Mục của màn thời gian biểu uống nước: danh sách giờ để sửa."
+  },
+  "waterScheduleNoneToday": "Hôm nay không còn giờ nào. Từ mai nhắc đủ {count} giờ.",
+  "@waterScheduleNoneToday": {
+    "description": "Mục Hôm nay khi mọi giờ chỉ có từ ngày mai.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waterScheduleAddSlot": "Thêm giờ",
+  "@waterScheduleAddSlot": {
+    "description": "Dòng thêm một giờ uống nước; tiêu đề màn thêm giờ."
+  },
+  "waterScheduleMaxSlots": "Tối đa 24 giờ một ngày.",
+  "@waterScheduleMaxSlots": {
+    "description": "Thay dòng Thêm giờ khi đã đủ 24 giờ."
+  },
+  "waterScheduleNote": "Tham chiếu {liters} L/ngày (cả thức ăn). Lượng mỗi giờ do bạn chọn.",
+  "@waterScheduleNote": {
+    "description": "Lời cuối màn thời gian biểu uống nước, không so sánh tổng với mức tham chiếu.",
+    "placeholders": {
+      "liters": {
+        "type": "String"
+      }
+    }
+  },
+  "waterScheduleOwnAmounts": "Lượng mỗi giờ do bạn chọn.",
+  "@waterScheduleOwnAmounts": {
+    "description": "Lời cuối màn thời gian biểu uống nước khi chưa có mức tham chiếu."
+  },
+  "waterScheduleRemindersOff": "Nhắc giờ đang tắt nên tới giờ không có thông báo. Vẫn đánh dấu được ở đây.",
+  "@waterScheduleRemindersOff": {
+    "description": "Thẻ báo ở đầu màn thời gian biểu uống nước khi nhắc giờ ở tab Tôi chưa bật."
+  },
+  "waterScheduleLoadFailed": "Chưa đọc được thời gian biểu",
+  "@waterScheduleLoadFailed": {
+    "description": "Màn thời gian biểu uống nước khi đọc lỗi."
+  },
+  "waterCreateTitle": "Tạo thời gian biểu",
+  "@waterCreateTitle": {
+    "description": "Tiêu đề màn Tạo nhanh thời gian biểu uống nước."
+  },
+  "waterCreateAction": "Tạo",
+  "@waterCreateAction": {
+    "description": "Nút lưu của màn Tạo nhanh."
+  },
+  "waterRecreateTitle": "Tạo lại thời gian biểu",
+  "@waterRecreateTitle": {
+    "description": "Tiêu đề màn Tạo lại nhanh."
+  },
+  "waterRecreateAction": "Tạo lại",
+  "@waterRecreateAction": {
+    "description": "Nút lưu của màn Tạo lại nhanh; nút xác nhận thay các giờ."
+  },
+  "waterCreateFrom": "Từ",
+  "@waterCreateFrom": {
+    "description": "Tạo nhanh: giờ đầu."
+  },
+  "waterCreateTo": "Đến",
+  "@waterCreateTo": {
+    "description": "Tạo nhanh: giờ cuối."
+  },
+  "waterCreateInterval": "Cách nhau",
+  "@waterCreateInterval": {
+    "description": "Tạo nhanh: khoảng cách giữa hai giờ."
+  },
+  "waterIntervalHours": "{hours} giờ",
+  "@waterIntervalHours": {
+    "description": "Tạo nhanh: một mức cách nhau, vd. \"1,5 giờ\".",
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "waterCreateAmount": "Mỗi lần, chọn nhanh (ml)",
+  "@waterCreateAmount": {
+    "description": "Tạo nhanh, Thêm giờ, Sửa giờ: các mức chọn nhanh như màn Ghi nước."
+  },
+  "waterCreatePreview": "Xem trước",
+  "@waterCreatePreview": {
+    "description": "Tạo nhanh: tiêu đề phần xem trước các giờ."
+  },
+  "waterCreatePreviewCount": "{count} giờ",
+  "@waterCreatePreviewCount": {
+    "description": "Tạo nhanh: xem trước khi chưa chọn lượng.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waterCreatePastNote": "Hôm nay nhắc từ {time}; các giờ đã qua tính từ ngày mai. Tạo xong vẫn sửa được từng giờ.",
+  "@waterCreatePastNote": {
+    "description": "Tạo nhanh: có giờ đã qua lúc này.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waterCreateAllPastNote": "Các giờ này hôm nay đã qua, nhắc từ ngày mai.",
+  "@waterCreateAllPastNote": {
+    "description": "Tạo nhanh: mọi giờ đã qua lúc này."
+  },
+  "waterCreateToBeforeFrom": "Giờ “Đến” sớm hơn giờ “Từ”.",
+  "@waterCreateToBeforeFrom": {
+    "description": "Tạo nhanh: lỗi dưới dòng Đến."
+  },
+  "waterCreatedFrom": "Đã tạo thời gian biểu uống nước. Hôm nay nhắc từ {time}.",
+  "@waterCreatedFrom": {
+    "description": "Thông báo nhỏ sau khi tạo.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waterCreatedTomorrow": "Đã tạo thời gian biểu uống nước. Nhắc từ ngày mai.",
+  "@waterCreatedTomorrow": {
+    "description": "Thông báo nhỏ sau khi tạo mà hôm nay hết giờ."
+  },
+  "waterRecreateConfirmTitle": "Thay các giờ hiện có?",
+  "@waterRecreateConfirmTitle": {
+    "description": "Hộp hỏi trước khi Tạo lại nhanh."
+  },
+  "waterRecreateConfirmBody": "{old} giờ hiện có được thay bằng {count} giờ mới. Nước đã ghi vẫn ở Nhật ký.",
+  "@waterRecreateConfirmBody": {
+    "description": "Hộp hỏi trước khi Tạo lại nhanh.",
+    "placeholders": {
+      "old": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waterRecreatedFrom": "Đã tạo lại thời gian biểu. Hôm nay nhắc từ {time}.",
+  "@waterRecreatedFrom": {
+    "description": "Thông báo nhỏ sau khi tạo lại.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waterRecreatedTomorrow": "Đã tạo lại thời gian biểu. Nhắc từ ngày mai.",
+  "@waterRecreatedTomorrow": {
+    "description": "Thông báo nhỏ sau khi tạo lại mà hôm nay hết giờ."
+  },
+  "waterSlotAddAction": "Thêm",
+  "@waterSlotAddAction": {
+    "description": "Nút lưu của màn Thêm giờ."
+  },
+  "waterSlotEditTitle": "Sửa giờ {time}",
+  "@waterSlotEditTitle": {
+    "description": "Tiêu đề màn sửa một giờ uống nước.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waterSlotTime": "Giờ uống",
+  "@waterSlotTime": {
+    "description": "Thêm giờ, Sửa giờ: dòng giờ."
+  },
+  "waterSlotPickTime": "Chọn giờ",
+  "@waterSlotPickTime": {
+    "description": "Thêm giờ: giờ chưa chọn."
+  },
+  "waterSlotDuplicate": "Đã có giờ {time}.",
+  "@waterSlotDuplicate": {
+    "description": "Thêm giờ, Sửa giờ: lỗi trùng giờ.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waterSlotPastNote": "{time} hôm nay đã qua, tính từ ngày mai.",
+  "@waterSlotPastNote": {
+    "description": "Thêm giờ, Sửa giờ: giờ mới đã qua lúc này.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waterSlotRemove": "Bỏ giờ này",
+  "@waterSlotRemove": {
+    "description": "Sửa giờ: nút bỏ."
+  },
+  "waterSlotRemoveTitle": "Bỏ giờ {time}?",
+  "@waterSlotRemoveTitle": {
+    "description": "Hộp hỏi trước khi bỏ một giờ.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waterSlotRemoveBody": "Từ hôm nay không còn giờ này. Nước đã ghi vẫn ở Nhật ký.",
+  "@waterSlotRemoveBody": {
+    "description": "Hộp hỏi trước khi bỏ một giờ."
+  },
+  "waterSlotRemoveAction": "Bỏ giờ",
+  "@waterSlotRemoveAction": {
+    "description": "Nút xác nhận bỏ một giờ."
+  },
+  "waterDeleteTitle": "Xóa thời gian biểu uống nước?",
+  "@waterDeleteTitle": {
+    "description": "Hộp hỏi trước khi xóa."
+  },
+  "waterDeleteBody": "Các giờ và dấu đã uống bị xóa. Nước đã ghi vẫn ở Nhật ký.",
+  "@waterDeleteBody": {
+    "description": "Hộp hỏi trước khi xóa."
+  },
+  "waterDeletedSnack": "Đã xóa thời gian biểu uống nước",
+  "@waterDeletedSnack": {
+    "description": "Thông báo nhỏ sau khi xóa, kèm Hoàn tác."
+  },
+  "remindersWaterOn": "Đang bật · {count} giờ mỗi ngày",
+  "@remindersWaterOn": {
+    "description": "Tôi → Nhắc giờ, dòng thời gian biểu uống nước khi đang bật.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersWaterOff": "Đang tắt",
+  "@remindersWaterOff": {
+    "description": "Tôi → Nhắc giờ, dòng thời gian biểu uống nước khi đang tắt."
+  },
+  "remindersWaterNone": "Chưa có",
+  "@remindersWaterNone": {
+    "description": "Tôi → Nhắc giờ, dòng thời gian biểu uống nước khi chưa tạo."
   }
 }

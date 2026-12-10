@@ -27,6 +27,7 @@ import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
+import '../data/repositories/water_schedule_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/backup_file_service.dart';
 import '../data/services/barcode_service.dart';
@@ -224,6 +225,7 @@ class AppBootstrap implements SessionLifecycle {
   final InMemoryViewedDayRepository viewedDay = InMemoryViewedDayRepository();
   late final JournalDayRepository journalDayRepository = CachedJournalDayRepository(journalDb);
   late final ScheduleRepository scheduleRepository = CachedScheduleRepository(journalDb);
+  late final WaterScheduleRepository waterScheduleRepository = CachedWaterScheduleRepository(journalDb);
   late final SupplementRepository supplementRepository = CachedSupplementRepository(journalDb);
   late final SettingsRepository settingsRepository = CachedSettingsRepository(journalDb);
   late final BackupRepository backupRepository = JournalBackupRepository(
@@ -400,6 +402,7 @@ class AppBootstrap implements SessionLifecycle {
     viewedDay.dispose();
     unawaited(journalDayRepository.dispose());
     unawaited(scheduleRepository.dispose());
+    unawaited(waterScheduleRepository.dispose());
     unawaited(supplementRepository.dispose());
     unawaited(settingsRepository.dispose());
     unawaited(journalDb.dispose());

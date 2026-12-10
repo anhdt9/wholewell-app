@@ -18,6 +18,7 @@ import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
 import '../data/repositories/schedule_repository.dart';
+import '../data/repositories/water_schedule_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
@@ -49,6 +50,7 @@ class AppDependencies extends StatelessWidget {
       ListenableProvider<ViewedDayRepository>.value(value: app.viewedDay),
       Provider<JournalDayRepository>.value(value: app.journalDayRepository),
       Provider<ScheduleRepository>.value(value: app.scheduleRepository),
+      Provider<WaterScheduleRepository>.value(value: app.waterScheduleRepository),
       Provider<SupplementRepository>.value(value: app.supplementRepository),
       Provider<SettingsRepository>.value(value: app.settingsRepository),
       ListenableProvider<BackupRepository>.value(value: app.backupRepository),

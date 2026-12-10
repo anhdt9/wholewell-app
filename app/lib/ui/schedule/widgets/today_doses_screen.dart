@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/dose_time_slot.dart';
 import '../../core/listenable_memo.dart';
 import '../../../domain/entry_time.dart';
 import '../../../domain/timetable.dart' show isOnlyToday;
@@ -20,7 +21,6 @@ import '../../common/schedule_ul_card.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/today_doses_view_model.dart';
-import 'dose_time_slot.dart';
 import 'scheduled_dose_flow.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';

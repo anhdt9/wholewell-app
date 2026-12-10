@@ -27,10 +27,6 @@ import 'scheduled_dose_actions.dart';
 export '../../../domain/schedule_phase.dart';
 export 'scheduled_dose_actions.dart';
 
-/// Trạng thái chung của một giờ uống, cho dấu trên dòng thời gian: [due] có lần đang đến giờ hoặc quá giờ chưa đánh
-/// dấu; [upcoming] còn lần chưa tới giờ; [settled] đã đánh dấu hết nhưng có lần bỏ qua; [taken] đã uống hết.
-enum DoseSlotStatus { due, upcoming, settled, taken }
-
 class TodayDosesViewModel extends ChangeNotifier {
   TodayDosesViewModel({
     required ScheduleRepository schedules,

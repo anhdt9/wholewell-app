@@ -12,11 +12,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../core/dose_time_slot.dart';
 import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../labels.dart';
 import '../view_models/unmarked_doses_view_model.dart';
-import 'dose_time_slot.dart';
 import 'scheduled_dose_flow.dart';
 import '../../core/system_bar_padding.dart';
 

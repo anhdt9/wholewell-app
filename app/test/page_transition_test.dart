@@ -16,6 +16,7 @@ import 'package:wholewell/routing/root_page.dart';
 import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/home/widgets/home_screen.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
+import 'package:wholewell/ui/water/widgets/water_schedule_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_boxes_screen.dart';
 
 import 'helpers/pump_app.dart';
@@ -48,7 +49,7 @@ Future<AppBootstrap> _pumpHome(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('chạm thẻ Nước ở Hôm nay: Hôm nay lùi và mờ đi ngay, không đứng yên dưới màn Ghi nước', (tester) async {
+  testWidgets('chạm thẻ Nước ở Hôm nay: Hôm nay lùi và mờ đi ngay, không đứng yên dưới màn mới', (tester) async {
     await _pumpHome(tester);
     final card = find.text('Chưa ghi');
     await tester.ensureVisible(card);
@@ -58,24 +59,41 @@ void main() {
     await tester.tap(card);
     await tester.pump();
     await tester.pump(_midTransition);
-    expect(find.byType(WaterLogScreen), findsOneWidget);
+    // Chạm thẻ Nước mở thời gian biểu uống nước (đặc tả water-schedule, chủ dự án duyệt 10/12/2026).
+    expect(find.byType(WaterScheduleScreen), findsOneWidget);
     expect(_opacityOf(tester, HomeScreen), lessThan(0.05));
     await tester.pumpAndSettle();
   });
 
   // Chuyển màn Material trượt bằng ảnh chụp khung hình đầu: khung đó còn đang đọc dữ liệu thì người dùng thấy màn
   // trống tới hết hiệu ứng, tưởng màn mở chậm (chủ dự án báo 04/12/2026).
-  testWidgets('chạm thẻ Nước: Ghi nước có ô nhập ngay khung hình đầu, điền sẵn 50 ml (đặc tả water-quick-add)', (
+  testWidgets('chạm thẻ Nước: thời gian biểu uống nước có nội dung ngay khung hình đầu', (tester) async {
+    await _pumpHome(tester);
+    final card = find.text('Chưa ghi');
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+
+    await tester.tap(card);
+    final screen = find.byType(WaterScheduleScreen, skipOffstage: false);
+    for (var i = 0; i < 5 && screen.evaluate().isEmpty; i++) {
+      await tester.pump();
+    }
+    expect(screen, findsOneWidget);
+    expect(find.byType(DelayedProgress, skipOffstage: false), findsNothing);
+    expect(find.text('Tạo nhanh', skipOffstage: false), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('＋ → Nước: Ghi nước có ô nhập ngay khung hình đầu, điền sẵn 50 ml (đặc tả water-quick-add)', (
     tester,
   ) async {
     final state = await _pumpHome(tester);
     await state.journalDayRepository.addWater(clock.now(), 150);
     await tester.pumpAndSettle();
-    final card = find.text('150 ml');
-    await tester.ensureVisible(card);
+    await tester.tap(find.byTooltip('Ghi'));
     await tester.pumpAndSettle();
 
-    await tester.tap(card);
+    await tester.tap(find.text('Nước').last);
     // Khung đầu tiên có màn mới (còn offstage để đo trước khi chạy hiệu ứng); router có thể cần vài lượt mới tới đó.
     final screen = find.byType(WaterLogScreen, skipOffstage: false);
     for (var i = 0; i < 5 && screen.evaluate().isEmpty; i++) {

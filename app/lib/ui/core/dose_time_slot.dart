@@ -1,14 +1,14 @@
-/// Một giờ uống có cột giờ bên trái, dùng chung cho Lần uống hôm nay và Chưa đánh dấu.
+/// Một giờ uống có cột giờ bên trái, dùng chung cho Lần uống hôm nay, Chưa đánh dấu và thời gian biểu uống nước.
 library;
 
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../common/common_widgets.dart';
-import '../../core/date_time_format.dart';
-import '../../core/text_measure.dart';
-import '../view_models/today_doses_view_model.dart' show DoseSlotStatus;
+import '../../domain/schedule_phase.dart' show DoseSlotStatus;
+import '../common/common_widgets.dart';
+import 'date_time_format.dart';
+import 'text_measure.dart';
 
 /// Giờ uống ở cột trái, các dòng của giờ đó ([children], dòng danh sách) bên phải; đặt trong thẻ nhóm. Có [status] thì
 /// dưới giờ là dấu trạng thái; [lineAbove], [lineBelow] nối các giờ thành dòng thời gian.

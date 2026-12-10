@@ -10,6 +10,9 @@ const double waterQuickMl = 50;
 /// Lần chạm cách lần ghi nước mới nhất của hôm nay không quá chừng này thì gộp vào lần đó.
 const waterMergeWindow = Duration(minutes: 5);
 
+/// Các mức chọn nhanh (ml) của màn Ghi nước, dùng lại ở thời gian biểu uống nước: app không đưa thêm con số nào.
+const waterPresetsMl = [waterQuickMl, 100.0, 150.0, 200.0];
+
 /// Lượng tối đa của một lần ghi nước (như màn Ghi nước).
 const double waterMaxMl = 5000;
 

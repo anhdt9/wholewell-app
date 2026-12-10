@@ -30,7 +30,7 @@ class WaterLogViewModel extends ChangeNotifier {
 
   /// Lượng chọn nhanh (ml), theo một lần uống; uống lẻ tẻ nên bắt đầu từ 50 ml (đặc tả water-quick-add). Các ô nằm trong
   /// `Wrap`, máy hẹp hay chữ lớn thì tự xuống dòng.
-  static const presets = [waterQuickMl, 100.0, 150.0, 200.0];
+  static const presets = waterPresetsMl;
 
   /// Ghi (kết quả là mã lần mới, để hoàn tác) hoặc sửa (kết quả null) với lượng ml và giờ.
   late final Command1<int?, ({double ml, DateTime at})> save;
