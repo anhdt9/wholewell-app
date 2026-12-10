@@ -187,34 +187,54 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ValueTile(
-                    icon: Symbols.schedule,
-                    label: l10n.scheduleTime,
-                    value: formatMinutesHhMm(vm.timeOfDay),
-                    onTap: _pickTime,
-                  ),
-                  if (mealTimes.isNotEmpty)
-                    Gutter(
-                      child: Wrap(
-                        spacing: AppSpacing.sm,
-                        children: [
-                          for (final (minutes, label) in mealTimes)
-                            FilterChip(
-                              label: Text(label),
-                              selected: vm.timeOfDay == minutes,
-                              onSelected: (selected) {
-                                if (selected) vm.setTimeOfDay(minutes);
-                              },
+                  Gutter(
+                    child: GroupCard(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ValueTile(
+                              icon: Symbols.schedule,
+                              tone: context.dsColors.series2,
+                              label: l10n.scheduleTime,
+                              value: formatMinutesHhMm(vm.timeOfDay),
+                              onTap: _pickTime,
                             ),
-                        ],
-                      ),
+                            // Giờ các bữa: chọn nhanh, thẳng đầu chữ của dòng giờ.
+                            if (mealTimes.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.fromSTEB(
+                                  GroupCard.iconRowTextInset,
+                                  0,
+                                  AppSpacing.md,
+                                  AppSpacing.md,
+                                ),
+                                child: Wrap(
+                                  spacing: AppSpacing.sm,
+                                  runSpacing: AppSpacing.sm,
+                                  children: [
+                                    for (final (minutes, label) in mealTimes)
+                                      PillChip(
+                                        label: label,
+                                        selected: vm.timeOfDay == minutes,
+                                        onSelected: (selected) {
+                                          if (selected) vm.setTimeOfDay(minutes);
+                                        },
+                                      ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                        RepeatSection(
+                          weekly: vm.weekly,
+                          weekdays: vm.weekdays,
+                          weekdaysMissing: vm.weekdaysMissing,
+                          onWeekly: vm.setWeekly,
+                          onToggleWeekday: vm.toggleWeekday,
+                        ),
+                      ],
                     ),
-                  RepeatSection(
-                    weekly: vm.weekly,
-                    weekdays: vm.weekdays,
-                    weekdaysMissing: vm.weekdaysMissing,
-                    onWeekly: vm.setWeekly,
-                    onToggleWeekday: vm.toggleWeekday,
                   ),
                   if (vm.mergesIntoSlot)
                     Gutter(
@@ -228,8 +248,8 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
                               ),
                       ),
                     ),
-                  SectionHeader(l10n.slotProducts),
-                  for (var i = 0; i < vm.rows.length; i++) _row(l10n, i),
+                  SectionHeader.aboveCard(l10n.slotProducts),
+                  Gutter(child: GroupCard(children: [for (var i = 0; i < vm.rows.length; i++) _row(l10n, i)])),
                   for (final (:notice, :suggestion) in vm.notices())
                     Gutter(
                       top: AppSpacing.md,
@@ -239,9 +259,11 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
                       ),
                     ),
                   if (vm.isEdit)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.md),
-                      child: DestructiveTile(label: l10n.slotRemove, onPressed: _remove),
+                    Gutter(
+                      top: AppSpacing.xl,
+                      child: GroupCard(
+                        children: [DestructiveTile(label: l10n.slotRemove, onPressed: _remove)],
+                      ),
                     ),
                 ],
               ),
@@ -259,15 +281,10 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
       key: _rowKeys[i] ??= GlobalKey(),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CheckboxListTile(
-          controlAffinity: ListTileControlAffinity.leading,
-          title: Text(product.name),
-          value: ticked,
-          onChanged: (v) => vm.setTicked(i, v ?? false),
-        ),
+        CheckboxRow(title: product.name, value: ticked, onChanged: (v) => vm.setTicked(i, v)),
         if (ticked)
-          Gutter(
-            bottom: AppSpacing.sm,
+          Padding(
+            padding: _detailPadding,
             child: TextField(
               key: ValueKey('slot-amount-$i'),
               controller: _amount(i),
@@ -283,8 +300,8 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
             ),
           ),
         if (duplicate != null)
-          Gutter(
-            bottom: AppSpacing.sm,
+          Padding(
+            padding: _detailPadding,
             child: _Note(
               l10n.slotDuplicate(
                 fmt(doseUnits(duplicate.servings, product.unitsPerServing)),
@@ -294,8 +311,8 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
             ),
           ),
         if (resumeDay != null)
-          Gutter(
-            bottom: AppSpacing.sm,
+          Padding(
+            padding: _detailPadding,
             child: _Note(
               isIndefiniteResume(resumeDay)
                   ? l10n.slotPausedUnknown
@@ -306,6 +323,9 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
     );
   }
 }
+
+/// Ô lượng và ghi chú của một sản phẩm: thẳng đầu chữ của dòng ô chọn phía trên.
+const _detailPadding = EdgeInsetsDirectional.fromSTEB(GroupCard.iconRowTextInset, 0, AppSpacing.md, AppSpacing.md);
 
 /// Dòng ghi chú dưới một ô: gộp giờ, uống hai lần, sản phẩm đang tạm dừng.
 class _Note extends StatelessWidget {

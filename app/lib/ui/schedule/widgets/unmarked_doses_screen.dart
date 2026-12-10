@@ -1,5 +1,5 @@
-/// Màn Chưa đánh dấu: lần theo lịch của 7 ngày trước hôm nay, nhóm theo ngày; mỗi dòng "Bỏ qua", "Sửa", "Đã uống"
-/// (docs/design/planner.md, đợt 0).
+/// Màn Chưa đánh dấu: lần theo lịch của 7 ngày trước hôm nay, mỗi ngày một thẻ nhóm; dòng như ở Lần uống hôm nay, các
+/// nút "Đã uống", "Bỏ qua", "Sửa" dưới tên (docs/design/planner.md, đợt 0; thiết kế dai-tu-giao-dien).
 library;
 
 import 'dart:async';
@@ -16,6 +16,7 @@ import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../labels.dart';
 import '../view_models/unmarked_doses_view_model.dart';
+import 'dose_time_slot.dart';
 import 'scheduled_dose_flow.dart';
 import '../../core/system_bar_padding.dart';
 
@@ -48,9 +49,16 @@ class UnmarkedDosesScreen extends StatelessWidget {
                 child: Text(l10n.unmarkedIntro, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
               ),
               for (final day in days) ...[
-                SectionHeader(dayWithWeekdayTitle(l10n, day.day, clock.now())),
-                for (final row in day.rows)
-                  _Row(key: ValueKey((row.dose.schedule.id, row.dose.day)), viewModel: vm, row: row),
+                SectionHeader.aboveCard(dayWithWeekdayTitle(l10n, day.day, clock.now())),
+                Gutter(
+                  child: GroupCard(
+                    dividerInset: GroupCard.textRowTextInset,
+                    children: [
+                      for (final row in day.rows)
+                        _Row(key: ValueKey((row.dose.schedule.id, row.dose.day)), viewModel: vm, row: row),
+                    ],
+                  ),
+                ),
               ],
             ],
           );
@@ -120,51 +128,23 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
     final s = row.dose.schedule;
     final p = row.product;
     final writing = viewModel.writing;
     final busy = writing != null && writing.schedule.id == s.id && writing.day == row.dose.day;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return DoseTimeSlot(
+      time: s.timeOfDay,
       children: [
-        Gutter(
-          top: AppSpacing.sm,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ListRow(
+          title: l10n.unmarkedRow(p.name, fmt(doseUnits(s.servings, p.unitsPerServing)), l10n.countUnit(p.countUnit)),
+          subtitleWidget: RowActions(
             children: [
-              Text(formatMinutesHhMm(s.timeOfDay), style: tabularNumberStyle(t.bodyLarge)),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  l10n.unmarkedRow(p.name, fmt(doseUnits(s.servings, p.unitsPerServing)), l10n.countUnit(p.countUnit)),
-                  style: tabularNumberStyle(t.bodyLarge),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-          child: Wrap(
-            alignment: WrapAlignment.end,
-            spacing: AppSpacing.xs,
-            children: [
-              TextButton.icon(
-                onPressed: busy ? null : () => unawaited(_skip(context)),
-                icon: const Icon(Symbols.skip_next),
-                label: Text(l10n.doseSkip),
-              ),
-              TextButton.icon(
-                onPressed: busy ? null : () => _edit(context),
-                icon: const Icon(Symbols.edit),
-                label: Text(l10n.editAction),
-              ),
-              TextButton.icon(
+              FilledButton.tonal(
                 onPressed: busy ? null : () => unawaited(_take(context)),
-                icon: busy ? const ButtonSpinner() : const Icon(Symbols.check),
-                label: Text(l10n.doseTaken),
+                child: BusyLabel(l10n.doseTaken, busy: busy),
               ),
+              OutlinedButton(onPressed: busy ? null : () => unawaited(_skip(context)), child: Text(l10n.doseSkip)),
+              OutlinedButton(onPressed: busy ? null : () => _edit(context), child: Text(l10n.editAction)),
             ],
           ),
         ),

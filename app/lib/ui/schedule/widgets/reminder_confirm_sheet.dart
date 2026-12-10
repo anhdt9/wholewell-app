@@ -29,40 +29,24 @@ Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewM
   final confirmed = await showDsBottomSheet<bool>(
     context: context,
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    header: (_) => listening(
-      (context, l10n) => Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
-        child: Semantics(
-          header: true,
-          child: Text(
-            l10n.reminderSheetTitle(formatMinutesHhMm(vm.timeOfDay)),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-        ),
-      ),
-    ),
+    header: (_) => listening((_, l10n) => SheetTitle(l10n.reminderSheetTitle(formatMinutesHhMm(vm.timeOfDay)))),
     builder: (_) => listening(
       (context, l10n) => Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
           for (final it in vm.items)
-            CheckboxListTile(
-              controlAffinity: ListTileControlAffinity.leading,
+            CheckboxRow(
               value: vm.isSelected(it.schedule),
-              onChanged: (v) => vm.setSelected(it.schedule, v ?? false),
-              title: Text(it.product?.name ?? l10n.doseProductFallback('${it.schedule.productId}')),
-              subtitle: Text(
-                '${fmt(it.schedule.servings * (it.product?.unitsPerServing ?? 1))} '
-                '${it.product == null ? l10n.reminderUnitFallback : l10n.countUnit(it.product!.countUnit)}',
-              ),
+              onChanged: (v) => vm.setSelected(it.schedule, v),
+              title: it.product?.name ?? l10n.doseProductFallback('${it.schedule.productId}'),
+              subtitle:
+                  '${fmt(it.schedule.servings * (it.product?.unitsPerServing ?? 1))} '
+                  '${it.product == null ? l10n.reminderUnitFallback : l10n.countUnit(it.product!.countUnit)}',
             ),
-          ListTile(
-            leading: const Icon(Symbols.schedule),
-            title: Text(l10n.reminderTimeLabel),
-            trailing: Text(
-              formatMinutesHhMm(vm.pickedMinutes),
-              style: tabularNumberStyle(Theme.of(context).textTheme.bodyLarge),
-            ),
+          ValueTile(
+            icon: Symbols.schedule,
+            tone: context.dsColors.series2,
+            label: l10n.reminderTimeLabel,
+            value: formatMinutesHhMm(vm.pickedMinutes),
             onTap: () async {
               final m = vm.pickedMinutes;
               final t = await showTimePicker(
@@ -78,16 +62,12 @@ Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewM
     // Nút ghim đáy bảng; bảng thấp (xoay ngang, chữ lớn) thì danh sách cuộn.
     actions: (_) => listening((context, l10n) {
       final count = vm.selectedCount;
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FilledButton(
-            onPressed: count > 0 ? () => Navigator.pop(context, true) : null,
-            child: Text(l10n.reminderLogSelected(count)),
-          ),
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.reminderLater)),
-        ],
+      return SheetActions(
+        primary: FilledButton(
+          onPressed: count > 0 ? () => Navigator.pop(context, true) : null,
+          child: Text(l10n.reminderLogSelected(count)),
+        ),
+        secondary: TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.reminderLater)),
       );
     }),
   );

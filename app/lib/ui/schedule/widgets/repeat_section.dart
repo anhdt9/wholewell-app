@@ -36,47 +36,45 @@ class RepeatSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Gutter(
-          top: AppSpacing.md,
-          child: Text(l10n.scheduleRepeat, style: theme.textTheme.titleSmall),
+        PickerRow<bool>(
+          leading: IconBadge(const Icon(Symbols.repeat), tone: context.dsColors.series2),
+          title: l10n.scheduleRepeat,
+          segments: [
+            PillSegment(value: false, label: l10n.scheduleRepeatDaily),
+            PillSegment(value: true, label: l10n.scheduleRepeatWeekly),
+          ],
+          selected: weekly,
+          onChanged: onWeekly,
         ),
-        Gutter(
-          top: AppSpacing.xs,
-          child: SegmentedButton<bool>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(value: false, label: Text(l10n.scheduleRepeatDaily)),
-              ButtonSegment(value: true, label: Text(l10n.scheduleRepeatWeekly)),
-            ],
-            selected: {weekly},
-            onSelectionChanged: (s) => onWeekly(s.first),
-          ),
-        ),
-        if (weekly) ...[
-          Gutter(
-            top: AppSpacing.sm,
-            child: Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xs,
+        if (weekly)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = 0; i < 7; i++)
-                  FilterChip(
-                    label: Text(weekdayShortLabel(l10n, i)),
-                    selected: (weekdays >> i) & 1 == 1,
-                    onSelected: (_) => onToggleWeekday(i),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (var i = 0; i < 7; i++)
+                      PillChip(
+                        label: weekdayShortLabel(l10n, i),
+                        selected: (weekdays >> i) & 1 == 1,
+                        onSelected: (_) => onToggleWeekday(i),
+                      ),
+                  ],
+                ),
+                if (weekdaysMissing)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(
+                      l10n.scheduleWeekdaysNone,
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+                    ),
                   ),
               ],
             ),
           ),
-          if (weekdaysMissing)
-            Gutter(
-              top: AppSpacing.xs,
-              child: Text(
-                l10n.scheduleWeekdaysNone,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
-              ),
-            ),
-        ],
       ],
     );
   }

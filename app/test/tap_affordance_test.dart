@@ -14,7 +14,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/label_food_builder.dart';
 import 'package:wholewell/domain/models/food_log_feedback.dart';
 import 'package:wholewell/ui/common/food_feedback_sheet.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, Symbols;
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/me/widgets/sources_screen.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
@@ -93,7 +93,8 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
     await tester.pumpAndSettle();
 
-    expect(_iconIn(_tileOf(find.text('Vitamin C 500')), Symbols.chevron_right), findsOneWidget);
+    final card = find.ancestor(of: find.text('Vitamin C 500'), matching: find.byType(AppCard));
+    expect(_iconIn(card, Symbols.chevron_right), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -159,7 +160,7 @@ void main() {
     expect(url.style?.color, cs.onSurface);
   });
 
-  testWidgets('Lần uống hôm nay: "Uống sớm?", "Bỏ qua", "Hủy bỏ qua" có biểu tượng', (tester) async {
+  testWidgets('Lần uống hôm nay: "Uống sớm?", "Bỏ qua", "Hủy bỏ qua" là nút viền', (tester) async {
     await withClock(Clock.fixed(DateTime(2026, 11, 29, 8)), () async {
       usePhoneViewport(tester);
       final state = await _state();
@@ -169,11 +170,12 @@ void main() {
       await state.addSchedule(id, 8 * 60 + 30, 1, validFrom: dayKey(state.day));
       await pumpApp(tester, state, testTodayDosesScreen(state));
 
-      _expectButtonIcon('Uống sớm?', Symbols.schedule);
-      _expectButtonIcon('Bỏ qua', Symbols.skip_next);
+      for (final label in ['Uống sớm?', 'Bỏ qua']) {
+        expect(find.widgetWithText(OutlinedButton, label), findsOneWidget, reason: label);
+      }
       await tester.tap(find.text('Bỏ qua'));
       await tester.pumpAndSettle();
-      _expectButtonIcon('Hủy bỏ qua', Symbols.undo);
+      expect(find.widgetWithText(OutlinedButton, 'Hủy bỏ qua'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
