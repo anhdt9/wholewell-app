@@ -40,7 +40,8 @@ enum NoticeTone {
 const double _noticeIconSize = 20;
 
 /// Thẻ lưu ý (thiết kế dai-tu-giao-dien): bo 20, đệm 12, nền theo mức; biểu tượng mức 20 dp ở đầu, tiêu đề 15/22 đậm
-/// 600 màu mức, thân 13/18 chữ chính, nút viền theo màu mức. Mức nguy hiểm ([NoticeTone.error]) có thêm viền đỏ 30%.
+/// 600 màu mức, thân 13/18 chữ chính, nút nhỏ viền theo màu mức (cao 32, cách chữ 8). Mức nguy hiểm ([NoticeTone.error])
+/// có thêm viền đỏ 30%.
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
     super.key,
@@ -93,12 +94,14 @@ class NoticeCard extends StatelessWidget {
     final firstLine = firstLineStyle ?? (title != null ? t.titleSmall : t.bodyMedium);
     final lineHeight = MediaQuery.textScalerOf(context).scale(firstLine?.fontSize ?? 14) * (firstLine?.height ?? 1.43);
     final iconTop = math.max<double>(0, (lineHeight - _noticeIconSize) / 2);
+    // Nút chữ (thẻ thông tin) đã có đệm trong nút nên mép dưới thu còn 4; nút viền thấy rõ mép nút nên giữ đủ 12.
+    final textButtons = actions.isNotEmpty && tone == NoticeTone.info;
     final content = Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.md,
         AppSpacing.md,
         AppSpacing.md,
-        actions.isEmpty ? AppSpacing.md : AppSpacing.xs,
+        textButtons ? AppSpacing.xs : AppSpacing.md,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,8 +151,12 @@ class NoticeCard extends StatelessWidget {
               ),
             ],
           ),
-          if (actions.isNotEmpty)
-            if (tone == NoticeTone.info) _actionBar() else _onToneButtons(fg, _actionBar(spacing: AppSpacing.sm)),
+          if (textButtons)
+            _actionBar()
+          else if (actions.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _onToneButtons(context, fg, _actionBar(spacing: AppSpacing.sm)),
+          ],
         ],
       ),
     );
@@ -184,14 +191,16 @@ class NoticeCard extends StatelessWidget {
   );
 
   /// Trên nền cảnh báo, lỗi: chữ nút và viền theo chữ của nền để đạt tương phản. Việc cần bấm trên các nền này dùng
-  /// nút viền, vì nút chữ cùng màu chữ nền trông như chữ thường.
-  static Widget _onToneButtons(Color fg, Widget child) => TextButtonTheme(
+  /// nút viền cỡ nhỏ ([DsButtonStyles.small]), vì nút chữ cùng màu chữ nền trông như chữ thường.
+  static Widget _onToneButtons(BuildContext context, Color fg, Widget child) => TextButtonTheme(
     data: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: fg)),
     child: OutlinedButtonTheme(
       data: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(foregroundColor: fg).copyWith(
-          side: WidgetStateProperty.resolveWith(
-            (states) => BorderSide(color: states.contains(WidgetState.disabled) ? fg.withValues(alpha: 0.12) : fg),
+        style: DsButtonStyles.small(context).merge(
+          OutlinedButton.styleFrom(foregroundColor: fg).copyWith(
+            side: WidgetStateProperty.resolveWith(
+              (states) => BorderSide(color: states.contains(WidgetState.disabled) ? fg.withValues(alpha: 0.12) : fg),
+            ),
           ),
         ),
       ),

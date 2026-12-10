@@ -263,10 +263,14 @@ void main() {
                 body: Builder(
                   builder: (context) {
                     fg = noticeColors(context, tone).onContainer;
-                    return NoticeCard(
-                      tone: tone,
-                      message: 'Một câu.',
-                      actions: [OutlinedButton(onPressed: () {}, child: const Text('Mở'))],
+                    return ListView(
+                      children: [
+                        NoticeCard(
+                          tone: tone,
+                          message: 'Một câu.\nHai câu.',
+                          actions: [OutlinedButton(onPressed: () {}, child: const Text('Mở'))],
+                        ),
+                      ],
                     );
                   },
                 ),
@@ -279,6 +283,12 @@ void main() {
             find.descendant(of: find.byType(OutlinedButton), matching: find.byType(Material)),
           );
           expect((material.shape! as OutlinedBorder).side.color, fg, reason: '$b $tone viền');
+          // Nút nhỏ cao 32, cách chữ 8, cách mép phải và mép dưới của thẻ đủ đệm 12 (chủ dự án 10/12/2026).
+          final card = tester.getRect(find.byType(NoticeCard));
+          final button = tester.getRect(find.byType(OutlinedButton));
+          expect(button.height, AppSize.smallButton, reason: '$b $tone');
+          expect(button.top - tester.getRect(find.textContaining('Hai câu.')).bottom, AppSpacing.sm);
+          expect(card.bottomRight - button.bottomRight, const Offset(AppSpacing.md, AppSpacing.md));
         }
       }
     });
