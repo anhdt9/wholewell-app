@@ -170,6 +170,9 @@ abstract final class AppDuotone {
   static const DuotoneIconData football = PhosphorIconsDuotone.soccerBall;
   static const DuotoneIconData basketball = PhosphorIconsDuotone.basketball;
   static const DuotoneIconData volleyball = PhosphorIconsDuotone.volleyball;
+
+  /// Hoạt động chưa có biểu tượng riêng.
+  static const DuotoneIconData otherActivity = PhosphorIconsDuotone.personSimple;
 }
 
 /// Vẽ một biểu tượng hai tông: lớp nền đậm [fillOpacity] dưới lớp nét, cùng màu. Cỡ, màu lấy từ [IconTheme] như [Icon].

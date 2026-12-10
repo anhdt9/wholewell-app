@@ -48,7 +48,7 @@ DuotoneIconData activityIcon(String code) {
     '12' => AppDuotone.run,
     '01' => AppDuotone.bike,
     '18' => AppDuotone.swim,
-    _ => AppDuotone.run,
+    _ => AppDuotone.otherActivity,
   };
 }
 

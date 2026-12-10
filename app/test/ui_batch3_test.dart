@@ -40,9 +40,19 @@ void main() {
       expect(activityIcon('18265'), AppDuotone.swim);
       expect(activityIcon('02050'), AppDuotone.workout);
       expect(activityIcon('15720'), AppDuotone.volleyball);
-      expect(activityIcon('99999'), AppDuotone.run);
+      // Trước PR 3 của đợt đại tu: cầu lông dùng quả bóng đá, bóng đá dùng cờ đích.
+      for (final racquet in ['15020', '15030', '15675', '15660']) {
+        expect(activityIcon(racquet), AppDuotone.racquet, reason: racquet);
+      }
+      expect(activityIcon('15610'), AppDuotone.football);
+      expect(activityIcon('15055'), AppDuotone.basketball);
+      expect(activityIcon('99999'), AppDuotone.otherActivity);
       for (final code in pack.activities.keys) {
-        expect(activityIcon(code), isNot(AppDuotone.run), reason: 'mọi hoạt động trong gói có icon riêng: $code');
+        expect(
+          activityIcon(code),
+          isNot(AppDuotone.otherActivity),
+          reason: 'mọi hoạt động trong gói có icon riêng: $code',
+        );
       }
     });
 
