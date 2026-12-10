@@ -249,13 +249,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
+        actionsPadding: FullScreenDialogScaffold.textActionPadding,
         actions: [
           // Mọi món đã lưu khi ghi: "Xong" chỉ là lối thoát rõ ràng, làm như nút quay lại (đặc tả food-multi-log).
           if (logged.isNotEmpty)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-              child: TextButton(onPressed: () => Navigator.of(context).maybePop(), child: Text(l10n.addFoodDone)),
-            ),
+            TextButton(onPressed: () => Navigator.of(context).maybePop(), child: Text(l10n.addFoodDone)),
         ],
       ),
       body: Column(

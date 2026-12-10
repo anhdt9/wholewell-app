@@ -76,7 +76,7 @@ abstract final class AppFeedback {
   }
 }
 
-/// Hộp thoại xác nhận cơ bản của Material 3: hai nút chữ, xác nhận ở cuối; việc phá hủy dùng màu lỗi.
+/// Hộp thoại xác nhận ([DsDialog]): hai nút chữ, xác nhận ở cuối; việc phá hủy dùng màu nguy hiểm.
 ///
 /// Thân là một câu ([message]) hoặc, khi cần nhiều dòng hay ô tích, một widget ([content]); chỉ truyền một trong hai.
 /// Ô tích giữ trạng thái bằng `StatefulBuilder` và bên gọi đọc giá trị sau khi hộp thoại trả `true`.
@@ -89,23 +89,18 @@ Future<bool> showConfirmDialog(
   required String confirmLabel,
   bool destructive = false,
 }) async {
-  assert(message == null || content == null, 'message and content are mutually exclusive');
-  final ok = await showDialog<bool>(
+  final ok = await showDsDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      scrollable: true,
-      title: title == null ? null : Text(title),
-      content: content ?? (message == null ? null : Text(message)),
+    builder: (ctx) => DsDialog(
+      title: title,
+      message: message,
+      content: content,
       actions: [
-        TextButton(
+        DsDialogAction(
+          cancelLabel ?? AppLocalizations.of(ctx).cancelAction,
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: Text(cancelLabel ?? AppLocalizations.of(ctx).cancelAction),
         ),
-        TextButton(
-          style: destructive ? TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error) : null,
-          onPressed: () => Navigator.of(ctx).pop(true),
-          child: Text(confirmLabel),
-        ),
+        DsDialogAction(confirmLabel, destructive: destructive, onPressed: () => Navigator.of(ctx).pop(true)),
       ],
     ),
   );
@@ -375,8 +370,9 @@ class EntryTile extends StatelessWidget {
   }
 }
 
-/// Dòng chọn giờ, ngày hay một giá trị: biểu tượng, nhãn, giá trị ở đuôi (chữ lớn thì giá trị xuống dòng dưới); chạm
-/// mở bộ chọn. Đuôi là bút chì (sửa giá trị, không sang màn khác) giống màn Giờ trong ngày (chủ dự án 07/12/2026).
+/// Dòng chọn giờ, ngày hay một giá trị, đặt trong thẻ nhóm: ô biểu tượng màu trụ cột [tone], nhãn, giá trị ở đuôi (chữ
+/// lớn thì giá trị xuống dòng dưới); chạm mở bộ chọn. Đuôi là bút chì (sửa giá trị, không sang màn khác) giống màn Giờ
+/// trong ngày (chủ dự án 07/12/2026).
 class ValueTile extends StatelessWidget {
   const ValueTile({
     super.key,
@@ -384,10 +380,14 @@ class ValueTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
+    this.tone,
     this.errorText,
   });
 
   final IconData icon;
+
+  /// Màu ô biểu tượng; null: màu chính của app.
+  final DsTone? tone;
   final String label;
   final String value;
   final VoidCallback? onTap;
@@ -409,10 +409,10 @@ class ValueTile extends StatelessWidget {
           child: Text(error, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
         ),
     ];
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      subtitle: below.isEmpty
+    return ListRow(
+      leading: IconBadge(Icon(icon), tone: tone ?? context.dsColors.brand),
+      title: label,
+      subtitleWidget: below.isEmpty
           ? null
           : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: below),
       trailing: Row(
@@ -658,6 +658,7 @@ class StepScaffold extends StatelessWidget {
                 onPressed: busy ? null : onBack,
               ),
         title: title != null ? Text(title!) : null,
+        actionsPadding: EdgeInsets.zero,
         actions: [
           if (stepLabel != null)
             Padding(
@@ -691,9 +692,7 @@ class StepScaffold extends StatelessWidget {
                 if (secondaryLabel != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   TextButton(
-                    style: secondaryDestructive
-                        ? TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error)
-                        : null,
+                    style: secondaryDestructive ? DsButtonStyles.destructive(context) : null,
                     onPressed: busy ? null : onSecondary,
                     child: Text(secondaryLabel!),
                   ),

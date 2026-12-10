@@ -13,25 +13,24 @@ Future<void> showRestoreSourcePicker(BuildContext context, {required String base
   final location = await showDsBottomSheet<String>(
     context: context,
     padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-    header: (ctx) => Gutter(
-      bottom: AppSpacing.sm,
-      child: Text(l10n.restoreTitle, style: Theme.of(ctx).textTheme.titleLarge),
-    ),
-    builder: (ctx) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListTile(
-          leading: const Icon(Symbols.folder_open),
-          title: Text(l10n.restorePickerFile),
-          onTap: () => Navigator.of(ctx).pop(AppRoutes.restoreFile(base)),
-        ),
-        ListTile(
-          leading: const Icon(Symbols.cloud_download),
-          title: Text(l10n.restorePickerDrive),
-          onTap: () => Navigator.of(ctx).pop(AppRoutes.restoreDrive(base)),
-        ),
-      ],
-    ),
+    header: (_) => SheetTitle(l10n.restoreTitle),
+    builder: (ctx) {
+      final tone = ctx.dsColors.brand;
+      return Column(
+        children: [
+          ListRow(
+            leading: IconBadge(const Icon(Symbols.folder_open), tone: tone),
+            title: l10n.restorePickerFile,
+            onTap: () => Navigator.of(ctx).pop(AppRoutes.restoreFile(base)),
+          ),
+          ListRow(
+            leading: IconBadge(const Icon(Symbols.cloud_download), tone: tone),
+            title: l10n.restorePickerDrive,
+            onTap: () => Navigator.of(ctx).pop(AppRoutes.restoreDrive(base)),
+          ),
+        ],
+      );
+    },
   );
   if (location == null || !context.mounted) return;
   await context.pushOnce<void>(location);
