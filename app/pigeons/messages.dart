@@ -74,12 +74,7 @@ class PbReminderSlot {
 /// Một giờ uống nước cần nhắc (đặc tả water-schedule): mã giờ, phút trong ngày, lượng đã định dạng ("200 ml", để hiện
 /// trên thông báo), ngày đầu tiên giờ có hiệu lực (`YYYY-MM-DD`).
 class PbWaterSlot {
-  PbWaterSlot({
-    required this.slotId,
-    required this.timeOfDayMinutes,
-    required this.amountText,
-    required this.startsOn,
-  });
+  PbWaterSlot({required this.slotId, required this.timeOfDayMinutes, required this.amountText, required this.startsOn});
   int slotId;
   int timeOfDayMinutes;
   String amountText;
