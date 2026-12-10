@@ -153,9 +153,18 @@ class _PillCell extends StatelessWidget {
 /// Thẻ lọc kiểu viên thuốc (thiết kế dai-tu-giao-dien, thay `FilterChip`): cao 32, đệm ngang 12, tròn hết, không ✓.
 /// Đang chọn: nền chọn, chữ thương hiệu đậm 600. Thường: nền thẻ, viền mờ, chữ phụ đậm 500. Hai thẻ cách nhau 8.
 class PillChip extends StatelessWidget {
-  const PillChip({super.key, required this.label, required this.selected, required this.onSelected});
+  const PillChip({
+    super.key,
+    required this.label,
+    this.semanticLabel,
+    required this.selected,
+    required this.onSelected,
+  });
 
   final String label;
+
+  /// Trình đọc màn hình đọc thay [label] (vd. "50 ml" cho thẻ chỉ ghi "50").
+  final String? semanticLabel;
   final bool selected;
 
   /// Nhận giá trị chọn mới (ngược [selected]); null: thẻ tắt.
@@ -183,7 +192,10 @@ class PillChip extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: AppSize.smallButton, minWidth: AppSize.smallButton),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: Center(widthFactor: 1, child: Text(label, style: style)),
+              child: Center(
+                widthFactor: 1,
+                child: Text(label, semanticsLabel: semanticLabel, style: style),
+              ),
             ),
           ),
         ),

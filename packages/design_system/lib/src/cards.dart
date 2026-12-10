@@ -50,6 +50,7 @@ class AppCard extends StatelessWidget {
     this.icon,
     this.title,
     this.trailing,
+    this.trailingOverhang = 0,
     this.child,
     this.onTap,
     this.color,
@@ -59,6 +60,10 @@ class AppCard extends StatelessWidget {
   final Widget? icon;
   final String? title;
   final Widget? trailing;
+
+  /// Phần trong suốt ở mép cuối của [trailing] (vd. [AppSize.iconButtonInset] khi là nút biểu tượng): đuôi lấn vào đệm
+  /// thẻ chừng này để biểu tượng thẳng mép nội dung, như `ListRow.trailingOverhang`.
+  final double trailingOverhang;
   final Widget? child;
   final VoidCallback? onTap;
 
@@ -82,17 +87,23 @@ class AppCard extends StatelessWidget {
         if (trailing != null) ...[const SizedBox(width: AppSpacing.sm), trailing!],
       ],
     );
-    final body = Padding(
-      padding: padding,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (hasHeader) header,
-          if (hasHeader && child != null) const SizedBox(height: AppSpacing.sm),
-          ?child,
-        ],
-      ),
+    final inner = padding.resolve(Directionality.of(context));
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (hasHeader)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: inner.left,
+              top: inner.top,
+              end: inner.right - trailingOverhang,
+              bottom: child == null ? inner.bottom : AppSpacing.sm,
+            ),
+            child: header,
+          ),
+        if (child != null) Padding(padding: hasHeader ? inner.copyWith(top: 0) : inner, child: child),
+      ],
     );
     return Material(
       color: color ?? ds.card,

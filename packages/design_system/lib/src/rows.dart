@@ -51,6 +51,74 @@ class GroupCard extends StatelessWidget {
   }
 }
 
+/// Một dòng của thẻ nhóm dựng dần: các dòng xếp liền nhau trong `ListView` trông như một [GroupCard], mà chỉ dựng các
+/// dòng đang hiện (danh sách hoạt động, món đã lưu, nhật ký ngày). Tự có lề màn 16 hai bên. Danh sách có sẵn mọi dòng thì
+/// dùng [GroupCardSlice.of].
+class GroupCardSlice extends StatelessWidget {
+  const GroupCardSlice({
+    super.key,
+    required this.first,
+    required this.last,
+    this.dividerInset = GroupCard.iconRowTextInset,
+    required this.child,
+  });
+
+  /// [rows] thành các phần tử liền nhau của danh sách; khóa của dòng chuyển cho phần tử để xóa, thêm dòng không lẫn.
+  static List<Widget> of(List<Widget> rows, {double dividerInset = GroupCard.iconRowTextInset}) => [
+    for (final (i, row) in rows.indexed)
+      GroupCardSlice(
+        key: row.key == null ? null : ValueKey(row.key),
+        first: i == 0,
+        last: i == rows.length - 1,
+        dividerInset: dividerInset,
+        child: row,
+      ),
+  ];
+
+  final bool first;
+  final bool last;
+  final double dividerInset;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.dsColors;
+    const round = Radius.circular(AppRadius.card);
+    final radius = BorderRadius.vertical(top: first ? round : Radius.zero, bottom: last ? round : Radius.zero);
+    final side = BorderSide(color: ds.borderSubtle);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: _InGroupCard(
+        child: Material(
+          color: ds.card,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border(
+                left: side,
+                right: side,
+                top: first ? side : BorderSide.none,
+                bottom: last ? side : BorderSide.none,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!first) Divider(height: 1, thickness: 1, indent: dividerInset, color: ds.borderSubtle),
+                child,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _InGroupCard extends InheritedWidget {
   const _InGroupCard({required super.child});
 
@@ -68,6 +136,7 @@ class ListRow extends StatelessWidget {
     this.leading,
     required this.title,
     this.titleMaxLines,
+    this.tags = const [],
     this.subtitle,
     this.trailing,
     this.trailingOverhang = 0,
@@ -91,6 +160,9 @@ class ListRow extends StatelessWidget {
 
   /// null: tên dài thì xuống dòng; đặt số hàng thì phần thừa cắt "…".
   final int? titleMaxLines;
+
+  /// Nhãn trạng thái (`StatusTag`) ngay sau tên; hết chỗ thì xuống dưới tên.
+  final List<Widget> tags;
   final String? subtitle;
   final Widget? trailing;
 
@@ -126,6 +198,12 @@ class ListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.dsColors;
     final horizontal = flush ? 0.0 : (GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg);
+    final name = Text(
+      title,
+      style: tabularNumberStyle(destructive ? TextStyle(color: ds.danger.text) : null),
+      maxLines: titleMaxLines,
+      overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
+    );
     return ListTile(
       contentPadding: EdgeInsetsDirectional.only(start: horizontal, end: horizontal - trailingOverhang),
       minLeadingWidth: AppSize.iconBadge,
@@ -142,12 +220,9 @@ class ListRow extends StatelessWidget {
               width: AppSize.iconBadge,
               child: Center(child: leading),
             ),
-      title: Text(
-        title,
-        style: tabularNumberStyle(destructive ? TextStyle(color: ds.danger.text) : null),
-        maxLines: titleMaxLines,
-        overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
-      ),
+      title: tags.isEmpty
+          ? name
+          : Wrap(spacing: AppSpacing.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [name, ...tags]),
       subtitle: subtitleWidget ?? (subtitle == null ? null : _subtitle()),
       trailing: trailing,
     );
