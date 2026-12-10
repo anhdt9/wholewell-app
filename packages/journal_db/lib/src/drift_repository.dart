@@ -2344,8 +2344,12 @@ class DriftJournalRepository implements JournalRepository {
   @override
   Future<List<WorkoutRecord>> workoutsBetween(String fromDay, String toDay) => _guard(
     () async => [
+      // Kèm số của hoạt động tự thêm (kể cả đã ẩn): sửa số calo thì buổi tập cũ tính theo số mới.
       for (final r in await _select(
-        'SELECT * FROM workout_entries WHERE day >= ? AND day <= ? ORDER BY day, start_at, id',
+        'SELECT w.*, c.id AS c_id, c.kcal_per_hour AS c_kcal, c.intensity AS c_intensity, '
+        'c.muscle_strengthening AS c_strength FROM workout_entries w '
+        "LEFT JOIN custom_activities c ON w.activity_code = '$customActivityCodePrefix' || c.id "
+        'WHERE w.day >= ? AND w.day <= ? ORDER BY w.day, w.start_at, w.id',
         [fromDay, toDay],
       ))
         WorkoutRecord(
@@ -2356,10 +2360,70 @@ class DriftJournalRepository implements JournalRepository {
             activityCode: r['activity_code']! as String,
             minutes: _d(r['minutes']),
             day: r['day']! as String,
+            custom: r['c_id'] == null
+                ? null
+                : CustomActivityParams(
+                    kcalPerHour: r['c_kcal'] == null ? null : _d(r['c_kcal']),
+                    intensity: WorkoutIntensity.values.byName(r['c_intensity']! as String),
+                    muscleStrengthening: r['c_strength'] == 1,
+                  ),
           ),
         ),
     ],
   );
+
+  CustomActivity _customActivityOf(Map<String, Object?> r) => CustomActivity(
+    id: r['id']! as int,
+    name: r['name']! as String,
+    kcalPerHour: r['kcal_per_hour'] == null ? null : _d(r['kcal_per_hour']),
+    intensity: WorkoutIntensity.values.byName(r['intensity']! as String),
+    muscleStrengthening: r['muscle_strengthening'] == 1,
+    archived: r['archived'] == 1,
+  );
+
+  @override
+  Future<List<CustomActivity>> customActivities({bool includeArchived = false}) => _guard(
+    () async => [
+      for (final r in await _select(
+        includeArchived
+            ? 'SELECT * FROM custom_activities ORDER BY id'
+            : 'SELECT * FROM custom_activities WHERE archived = 0 ORDER BY id',
+      ))
+        _customActivityOf(r),
+    ],
+  );
+
+  @override
+  Future<int> addCustomActivity(CustomActivityInput input) async {
+    checkCustomActivityInput(input);
+    return _guard(
+      writes: JournalWrites.customActivity,
+      () => _insert(
+        'INSERT INTO custom_activities (name, kcal_per_hour, intensity, muscle_strengthening, created_at) '
+        'VALUES (?, ?, ?, ?, ?)',
+        [input.name.trim(), input.kcalPerHour, input.intensity.name, input.muscleStrengthening ? 1 : 0, _nowMs],
+      ),
+    );
+  }
+
+  @override
+  Future<void> updateCustomActivity(int id, CustomActivityInput input) async {
+    checkCustomActivityInput(input);
+    return _guard(writes: JournalWrites.customActivity, () async {
+      final n = await _update(
+        'UPDATE custom_activities SET name = ?, kcal_per_hour = ?, intensity = ?, muscle_strengthening = ? WHERE id = ?',
+        [input.name.trim(), input.kcalPerHour, input.intensity.name, input.muscleStrengthening ? 1 : 0, id],
+      );
+      if (n == 0) throw StateError('Không còn hoạt động $id');
+    });
+  }
+
+  @override
+  Future<void> setCustomActivityArchived(int id, bool archived) =>
+      _guard(writes: JournalWrites.customActivity, () async {
+        final n = await _update('UPDATE custom_activities SET archived = ? WHERE id = ?', [archived ? 1 : 0, id]);
+        if (n == 0) throw StateError('Không còn hoạt động $id');
+      });
 
   @override
   Future<List<String>> recentActivityCodes({int limit = 5}) => _guard(
@@ -2427,6 +2491,7 @@ class DriftJournalRepository implements JournalRepository {
     ('water_slots', null),
     ('water_occurrences', 'slot_id, day'),
     ('workout_entries', null),
+    ('custom_activities', null),
     ('ui_state', 'key'),
   ];
 

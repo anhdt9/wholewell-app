@@ -281,6 +281,23 @@ Future<void> _scenario(_Recorder r) async {
   await r.step('archiveProduct', () => repo.archiveProduct(product));
   await r.step('unarchiveProduct', () => repo.unarchiveProduct(product));
 
+  // Hoạt động tự thêm (đặc tả custom-activity): thêm, sửa, ẩn, Hoàn tác.
+  final activity = await r.step(
+    'addCustomActivity',
+    () => repo.addCustomActivity(
+      const CustomActivityInput(name: 'Pickleball', kcalPerHour: 400, intensity: WorkoutIntensity.moderate),
+    ),
+  );
+  await r.step(
+    'updateCustomActivity',
+    () => repo.updateCustomActivity(
+      activity,
+      const CustomActivityInput(name: 'Pickleball', kcalPerHour: 500, intensity: WorkoutIntensity.vigorous),
+    ),
+  );
+  await r.step('setCustomActivityArchived', () => repo.setCustomActivityArchived(activity, true));
+  await r.step('setCustomActivityArchived:hoàn tác', () => repo.setCustomActivityArchived(activity, false));
+
   // Thời gian biểu uống nước (đặc tả water-schedule): tạo lúc 6 giờ (mọi giờ còn ở hôm nay), thêm, sửa, đánh dấu; lần
   // nước ghi theo lịch bị dời ngày, xóa, xóa ngay rồi Hoàn tác thì dấu đổi theo; tắt, bật lúc 21 giờ (giờ đã qua chưa
   // đánh dấu dời sang mai); bỏ giờ đã đánh dấu, xóa thời gian biểu có dấu, Hoàn tác, tạo lại nhanh.
@@ -354,8 +371,8 @@ void main() {
     // `deleteEntry(food)`, `deleteEntry(water)`… là một hàm ghi, báo bảng theo loại mục.
     expect(
       {for (final k in r.reportedByMethod.keys) k.split('(').first},
-      hasLength(65),
-      reason: 'đủ 65 hàm ghi của JournalRepository',
+      hasLength(68),
+      reason: 'đủ 68 hàm ghi của JournalRepository',
     );
   });
 
@@ -382,6 +399,6 @@ void main() {
     expect(repo.lastChangeSeq, 1);
     await pumpEventQueue();
     expect(events.single.seq, 1);
-    expect(JournalTables.all, hasLength(22));
+    expect(JournalTables.all, hasLength(23));
   });
 }

@@ -26,6 +26,7 @@ abstract final class JournalTables {
   static const waterSlots = 'water_slots';
   static const waterOccurrences = 'water_occurrences';
   static const workoutEntries = 'workout_entries';
+  static const customActivities = 'custom_activities';
   static const uiState = 'ui_state';
 
   /// Mọi bảng: dùng khi thay kết nối, khôi phục, xóa toàn bộ.
@@ -51,6 +52,7 @@ abstract final class JournalTables {
     waterSlots,
     waterOccurrences,
     workoutEntries,
+    customActivities,
     uiState,
   };
 }
@@ -88,6 +90,10 @@ abstract final class JournalWrites {
   /// Sửa, xóa lần nước: lần đã ghi theo lịch mất dấu khi bị xóa hay dời sang ngày khác.
   static const waterEdit = {JournalTables.waterEntries, JournalTables.waterOccurrences};
   static const workout = {JournalTables.workoutEntries};
+
+  /// Thêm, sửa, xóa (ẩn) và Hoàn tác hoạt động tự thêm (đặc tả custom-activity). Buổi tập đọc ra kèm số của hoạt
+  /// động, nên nơi đọc buổi tập nghe cả bảng này.
+  static const customActivity = {JournalTables.customActivities};
 
   /// Thời gian biểu uống nước (đặc tả water-schedule): tạo; bật, tắt (bật có thể dời giờ đã qua sang ngày mai).
   static const waterSchedule = {JournalTables.waterSchedule, JournalTables.waterSlots};
