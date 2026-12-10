@@ -9,62 +9,20 @@ import '../../common/common_widgets.dart';
 import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 
-class SugarOverCard extends StatelessWidget {
-  const SugarOverCard({super.key, required this.sugar, required this.maxMeal, required this.isToday});
-
-  final SugarCheck sugar;
-  final double maxMeal;
-  final bool isToday;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final fg = context.wwColors.onWarningContainer;
-    final l10n = AppLocalizations.of(context);
-    final small = t.bodySmall?.copyWith(color: fg);
-    final title = t.titleMedium?.copyWith(color: fg);
-    // Hai dòng như mục một chất (đặc tả today-compact, phần 1); không chạm được.
-    return NoticeCard(
-      tone: NoticeTone.warning,
-      firstLineStyle: title,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: Text(l10n.todaySugarHeader, style: title)),
-            const SizedBox(width: AppSpacing.sm),
-            Flexible(
-              child: Text(
-                isToday
-                    ? l10n.todaySugarTotal(fmt(sugar.addedSugarG))
-                    : l10n.todaySugarTotalDay(fmt(sugar.addedSugarG)),
-                textAlign: TextAlign.end,
-                style: tabularNumberStyle(title),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          l10n.todaySugarMealsOver(
-            fmt(maxMeal),
-            [for (final a in sugar.mealsOverLimit) l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams))]
-                .join(', '),
-          ),
-          style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
-        ),
-        if (sugar.unknownSugarFoods.isNotEmpty)
-          Text(l10n.todaySugarUnknown(sugar.unknownSugarFoods.length), style: small),
-      ],
-    );
-  }
-}
-
-/// Khung "Cảnh báo hôm nay": tiêu đề, số cảnh báo, ✕ đóng cả khung; bên trong là từng thẻ cảnh báo.
+/// Khung "Cảnh báo hôm nay": một thẻ nhóm nền nhạt, mỗi cảnh báo một dòng; tiêu đề có số cảnh báo, ✕ đóng cả khung. Có
+/// chất vượt giới hạn an toàn ([danger]) thì màu nguy hiểm, chỉ có đường bổ sung thì màu chú ý.
 class WarningsBox extends StatelessWidget {
-  const WarningsBox({super.key, required this.count, required this.onClose, required this.children, this.footer});
+  const WarningsBox({
+    super.key,
+    required this.count,
+    required this.danger,
+    required this.onClose,
+    required this.children,
+    this.footer,
+  });
 
   final int count;
+  final bool danger;
   final VoidCallback onClose;
   final List<Widget> children;
 
@@ -75,48 +33,45 @@ class WarningsBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final ww = context.wwColors;
-    final fg = ww.onWarningContainer;
-    // Một thẻ cảnh báo duy nhất (M3 không lồng card, rà soát 08/12/2026): các mục bên trong cùng nền nên phẳng, ngăn
-    // nhau bằng đường kẻ mảnh.
-    return Card.filled(
-      margin: EdgeInsets.zero,
-      color: ww.warningContainer,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.xs, AppSpacing.xs, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(l10n.todayWarningsTitle(count), style: t.titleSmall?.copyWith(color: fg)),
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.todayAlertHideTooltip,
-                  icon: const Icon(Symbols.close),
-                  color: fg,
-                  onPressed: onClose,
-                ),
-              ],
-            ),
+    final ds = context.dsColors;
+    final tone = danger ? ds.danger : ds.warning;
+    return GroupCard(
+      tone: tone,
+      dividerInset: GroupCard.textRowTextInset,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.md,
+            AppSpacing.xs,
+            AppSpacing.md - AppSize.iconButtonInset,
+            AppSpacing.xs,
           ),
-          for (final (i, c) in children.indexed) ...[
-            if (i > 0)
-              Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg, color: fg.withValues(alpha: 0.2)),
-            c,
-          ],
-          if (footer case final text?)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
-              child: Text(text, style: t.bodySmall?.copyWith(color: fg)),
-            ),
-        ],
-      ),
+          child: Row(
+            children: [
+              ExcludeSemantics(child: Icon(Symbols.warning, size: 20, color: tone.onContainer)),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(l10n.todayWarningsTitle(count), style: t.titleSmall?.copyWith(color: tone.onContainer)),
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.todayAlertHideTooltip,
+                icon: const Icon(Symbols.close),
+                color: tone.onContainer,
+                onPressed: onClose,
+              ),
+            ],
+          ),
+        ),
+        ...children,
+        if (footer case final text?)
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Text(text, style: t.bodySmall),
+          ),
+      ],
     );
   }
 }
@@ -139,10 +94,7 @@ class UlWarningRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ww = context.wwColors;
-    // Chữ đỏ trên nền hổ phách: đạt 4,5:1 cả giao diện tối (kiểm giao diện 03/12/2026).
-    final red = ww.scheme.error;
-    final fg = ww.onWarningContainer;
+    final red = context.dsColors.danger.text;
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
     final f = flag;
@@ -164,43 +116,109 @@ class UlWarningRow extends StatelessWidget {
       label: '$semantics. ${l10n.todayUlSeeDetail}',
       onTap: onOpen,
       excludeSemantics: true,
-      child: NoticeCard(
-        tone: NoticeTone.warning,
-        accentColor: red,
-        // Tên chất, lượng: cỡ tiêu đề thẻ lưu ý (15/22 đậm 600, thiết kế dai-tu-giao-dien).
-        firstLineStyle: t.titleSmall,
+      child: InkWell(
         onTap: onOpen,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(def.nameVi, style: t.titleSmall?.copyWith(color: fg)),
+        child: _WarningLines(
+          title: def.nameVi,
+          amount: amount,
+          amountColor: red,
+          chevron: true,
+          details: [
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: l10n.todayUlLimitPart(n(f.ul), unit)),
+                  TextSpan(
+                    text: l10n.todayUlExcessPct(pct),
+                    style: t.labelMedium?.copyWith(color: red),
+                  ),
+                  if (scope != null) TextSpan(text: l10n.todayUlScopeAppend(scope)),
+                ],
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(amount, style: tabularNumberStyle(t.titleSmall?.copyWith(color: red))),
-              const SizedBox(width: AppSpacing.xs),
-              Icon(Symbols.chevron_right, size: 20, color: fg),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: l10n.todayUlLimitPart(n(f.ul), unit)),
-                TextSpan(
-                  text: l10n.todayUlExcessPct(pct),
-                  style: TextStyle(color: red, fontWeight: FontWeight.w500),
-                ),
-                if (scope != null) TextSpan(text: l10n.todayUlScopeAppend(scope)),
-              ],
             ),
-            style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bố cục một mục trong khung cảnh báo: tên và lượng cùng hàng (chữ lớn thì lượng xuống dưới), các câu bên dưới rộng hết
+/// thẻ; mũi tên ở đuôi khi mục mở được.
+class _WarningLines extends StatelessWidget {
+  const _WarningLines({
+    required this.title,
+    required this.amount,
+    required this.amountColor,
+    required this.details,
+    this.chevron = false,
+  });
+
+  final String title;
+  final String amount;
+  final Color amountColor;
+  final List<Widget> details;
+  final bool chevron;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(
+            child: DefaultTextStyle.merge(
+              style: tabularNumberStyle(t.bodyMedium),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ResponsiveStatRow(
+                    leading: Text(title, style: ListRow.titleStyle(context)),
+                    trailing: Text(amount, style: tabularNumberStyle(t.titleSmall?.copyWith(color: amountColor))),
+                  ),
+                  ...details,
+                ],
+              ),
+            ),
           ),
+          if (chevron) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Icon(Symbols.chevron_right, color: context.dsColors.textSecondary),
+          ],
         ],
       ),
     );
   }
 }
 
-/// Nhắc giờ có thể trễ vì máy chưa cho đặt báo thức chính xác (đặc tả exact-reminder-notice). Không dùng màu cảnh báo
-/// để không tranh chỗ với thẻ vượt giới hạn an toàn.
+/// Đường bổ sung quá mức mỗi bữa trong khung "Cảnh báo hôm nay": hai dòng như mục một chất (đặc tả today-compact, phần 1);
+/// không chạm được.
+class SugarOverRow extends StatelessWidget {
+  const SugarOverRow({super.key, required this.sugar, required this.maxMeal, required this.isToday});
+
+  final SugarCheck sugar;
+  final double maxMeal;
+  final bool isToday;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _WarningLines(
+      title: l10n.todaySugarHeader,
+      amount: isToday ? l10n.todaySugarTotal(fmt(sugar.addedSugarG)) : l10n.todaySugarTotalDay(fmt(sugar.addedSugarG)),
+      amountColor: context.dsColors.warning.text,
+      details: [
+        Text(
+          l10n.todaySugarMealsOver(
+            fmt(maxMeal),
+            [for (final a in sugar.mealsOverLimit) l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams))]
+                .join(', '),
+          ),
+        ),
+        if (sugar.unknownSugarFoods.isNotEmpty)
+          Text(l10n.todaySugarUnknown(sugar.unknownSugarFoods.length), style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+  }
+}

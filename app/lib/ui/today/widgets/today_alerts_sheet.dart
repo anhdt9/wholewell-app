@@ -17,11 +17,10 @@ import '../../core/nutrient_units.dart';
 import '../../core/text_measure.dart';
 import '../../labels.dart';
 import '../view_models/today_view_model.dart';
-import 'tile_avatar.dart';
 import 'ul_source_text.dart';
 import '../../core/push_once.dart';
 
-/// Nút chuông 48 dp có huy hiệu: đỏ khi còn chất vượt chưa đọc, hổ phách khi chỉ còn lưu ý chưa hiểu; đọc hết thì
+/// Nút chuông có huy hiệu: đỏ khi còn chất vượt chưa đọc, hổ phách khi chỉ còn lưu ý chưa hiểu; đọc hết thì
 /// không huy hiệu. Nhãn trợ năng nói mọi chất vượt, lưu ý đang có và số mục chưa đọc.
 class TodayAlertsBell extends StatelessWidget {
   final TodayViewModel viewModel;
@@ -39,7 +38,6 @@ class TodayAlertsBell extends StatelessWidget {
       label: l10n.todayAlertsBellSemantics(vm.ulFlags.length, vm.groupedScheduleNotices.length, count),
       excludeSemantics: true,
       child: IconButton(
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         onPressed: () {
           unawaited(HapticFeedback.selectionClick());
           unawaited(showTodayAlertsSheet(context, vm));
@@ -60,6 +58,8 @@ class TodayAlertsBell extends StatelessWidget {
 /// Chạm một chất: ghi đã đọc rồi mở Chi tiết chất.
 Future<void> showTodayAlertsSheet(BuildContext context, TodayViewModel vm) => showDsBottomSheet<void>(
   context: context,
+  // Tiêu đề nhóm, thẻ tự có lề màn.
+  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
   header: (ctx) => ListenableBuilder(
     listenable: vm,
     builder: (ctx, _) => _AlertsHeader(viewModel: vm),
@@ -107,7 +107,7 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final title = Semantics(header: true, child: Text(l10n.todayAlertsTitle, style: t.titleLarge));
+    final title = Semantics(header: true, child: Text(l10n.todayAlertsTitle, style: t.titleMedium));
     final showButton = widget.viewModel.alertsBadgeCount > 0;
     if (showButton) _buttonShown = true;
     final visibleButton = Semantics(
@@ -130,9 +130,9 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.sm, AppSpacing.sm),
       child: !_buttonShown
-          // Cao bằng hàng có nút (48 dp), để tiêu đề cùng chỗ dù có nút hay không.
+          // Cao bằng hàng có nút, để tiêu đề cùng chỗ dù có nút hay không.
           ? ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: const BoxConstraints(minHeight: AppSize.textButton),
               child: Align(alignment: AlignmentDirectional.centerStart, child: title),
             )
           : LayoutBuilder(
@@ -163,7 +163,7 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
     double measure(String text, TextStyle? style) =>
         measureTextWidth(text, style, scaler: scaler, direction: direction);
     const buttonChrome = AppSpacing.md + 18 + AppSpacing.sm + AppSpacing.lg;
-    return measure(l10n.todayAlertsTitle, t.titleLarge) +
+    return measure(l10n.todayAlertsTitle, t.titleMedium) +
             measure(l10n.todayAlertsMarkAllRead, t.labelLarge) +
             buttonChrome <=
         width;
@@ -178,12 +178,9 @@ class _AlertsContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = viewModel;
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     final flags = vm.ulFlags;
     final notices = vm.groupedScheduleNotices;
-    final grey = t.bodyMedium?.copyWith(color: cs.onSurfaceVariant);
     // Câu khuyên chung về liều bổ sung chỉ khi có ít nhất một chất có phần từ bổ sung (mục A).
     final anySupplement = flags.any((f) => !ulFromFoodOnly(vm.ulSourceSplit(f)));
 
@@ -192,80 +189,54 @@ class _AlertsContent extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         // 1. Vượt giới hạn an toàn.
-        _SectionTitle(
-          icon: Symbols.warning,
-          text: l10n.todayAlertsUlSection(flags.length),
-          color: flags.isEmpty ? cs.onSurface : cs.error,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        if (flags.isEmpty)
-          Text(l10n.todayAlertsUlEmpty, style: grey)
-        else ...[
-          for (final (i, f) in flags.indexed) ...[
-            if (i > 0) const SizedBox(height: AppSpacing.sm),
-            _UlCard(flag: f, split: vm.ulSourceSplit(f), pack: vm.pack, onTap: () => onOpenNutrient(f.nutrientId)),
-          ],
-          if (anySupplement) ...[const SizedBox(height: AppSpacing.sm), Text(l10n.todayUlFooter, style: grey)],
-        ],
+        SectionHeader.aboveCard(l10n.todayAlertsUlSection(flags.length), top: AppSpacing.sm),
+        if (flags.isEmpty) SectionNote(l10n.todayAlertsUlEmpty),
+        for (final (i, f) in flags.indexed)
+          Gutter(
+            top: i == 0 ? 0 : AppSpacing.sm,
+            child: _UlCard(
+              flag: f,
+              split: vm.ulSourceSplit(f),
+              pack: vm.pack,
+              onTap: () => onOpenNutrient(f.nutrientId),
+            ),
+          ),
+        if (anySupplement) ...[const SizedBox(height: AppSpacing.sm), SectionNote(l10n.todayUlFooter)],
         // Đường bổ sung quá giới hạn mỗi bữa (chủ dự án chọn 08/12/2026): xem lại khi đã ẩn thẻ ở Hôm nay.
         if (vm.report case final r? when vm.sugarOverLimit) ...[
-          const SizedBox(height: AppSpacing.xl),
-          _SectionTitle(icon: Symbols.warning, text: l10n.todayAlertsSugarSection, color: context.wwColors.warning),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.todaySugarMealsOver(
-              fmt(vm.pack.addedSugarMaxGramsPerMeal),
-              [
-                for (final a in r.sugar.mealsOverLimit)
-                  l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams)),
-              ].join(', '),
+          SectionHeader.aboveCard(l10n.todayAlertsSugarSection),
+          Gutter(
+            child: NoticeCard(
+              tone: NoticeTone.warning,
+              message: l10n.todaySugarMealsOver(
+                fmt(vm.pack.addedSugarMaxGramsPerMeal),
+                [
+                  for (final a in r.sugar.mealsOverLimit)
+                    l10n.todaySugarMealItem(l10n.mealInSentence(a.meal), fmt(a.grams)),
+                ].join(', '),
+              ),
             ),
-            style: tabularNumberStyle(t.bodyMedium),
           ),
         ],
         // 2. Lưu ý lịch hôm nay (cả lưu ý đã "Đã hiểu"); không có thì ẩn cả mục (rà soát UX 04/12/2026, mục 25).
         if (notices.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.xl),
-          _SectionTitle(icon: Symbols.info, text: l10n.todayAlertsNoticeSection(notices.length), color: cs.onSurface),
-          const SizedBox(height: AppSpacing.sm),
-          for (final (i, n) in notices.indexed) ...[
-            if (i > 0) const SizedBox(height: AppSpacing.sm),
-            ScheduleRuleNote(
-              message: n.messageVi,
-              detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(n), n.timesOfDay),
+          SectionHeader.aboveCard(l10n.todayAlertsNoticeSection(notices.length)),
+          for (final (i, n) in notices.indexed)
+            Gutter(
+              top: i == 0 ? 0 : AppSpacing.sm,
+              child: ScheduleRuleNote(
+                message: n.messageVi,
+                detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(n), n.timesOfDay),
+              ),
             ),
-          ],
         ],
       ],
     );
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.icon, required this.text, required this.color});
-
-  final IconData icon;
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Icon(icon, size: 20, color: color),
-      const SizedBox(width: AppSpacing.sm),
-      Expanded(
-        child: Semantics(
-          header: true,
-          child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color)),
-        ),
-      ),
-    ],
-  );
-}
-
-/// Một chất vượt: dòng danh sách trên thẻ cảnh báo, biểu tượng tròn và mũi tên › canh giữa dòng. Tên và lượng đã nạp ở
-/// dòng đầu; dưới là phần vượt (đỏ), giới hạn, phạm vi nếu khác mọi nguồn, nguồn của lượng. Câu về món ăn là phần chân,
-/// thẳng lề chữ và rộng hết thẻ. Chạm mở Chi tiết chất.
+/// Một chất vượt: thẻ lưu ý mức nguy hiểm. Tên, lượng đã nạp và mũi tên › ở hàng đầu; dưới là phần vượt (đỏ), giới hạn,
+/// phạm vi nếu khác mọi nguồn, nguồn của lượng, câu về món ăn khi lượng vượt chỉ từ món ăn. Chạm mở Chi tiết chất.
 class _UlCard extends StatelessWidget {
   final UlFlag flag;
   final UlSourceSplit? split;
@@ -276,8 +247,7 @@ class _UlCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final colors = noticeColors(context, NoticeTone.warning);
+    final red = context.dsColors.danger.text;
     final l10n = AppLocalizations.of(context);
     final f = flag;
     final def = pack.nutrients[f.nutrientId]!;
@@ -290,57 +260,30 @@ class _UlCard extends StatelessWidget {
       UlScope.synthetic => l10n.todayUlScopeSynthetic,
     };
     final source = ulSourceLine(l10n, split, unit, format: n);
-    final detail = tabularNumberStyle(t.bodySmall?.copyWith(color: colors.onContainer));
-    final row = ListTile(
-      titleAlignment: ListTileTitleAlignment.center,
-      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      minVerticalPadding: AppSpacing.md,
-      textColor: colors.onContainer,
-      iconColor: colors.onContainer,
-      leading: TileAvatar(icon: Symbols.warning, color: cs.error, background: cs.surface),
-      title: ResponsiveStatRow(
-        leading: Text(def.nameVi, style: t.titleMedium?.copyWith(color: colors.onContainer)),
-        trailing: Text(
-          l10n.todayUlAmount(n(f.amount), unit),
-          style: tabularNumberStyle(t.titleMedium?.copyWith(color: cs.error)),
-        ),
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final detail = tabularNumberStyle(t.bodySmall);
+    return NoticeCard(
+      tone: NoticeTone.error,
+      icon: Symbols.warning,
+      title: def.nameVi,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.todayUlSheetExcess(n(f.excess), unit, f.percentOver.round()),
-            style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.error, fontWeight: FontWeight.w500)),
-          ),
-          Text(l10n.todayUlSheetLimit(n(f.ul), unit), style: detail),
-          if (scope != null && scope.isNotEmpty) Text(scope[0].toUpperCase() + scope.substring(1), style: detail),
-          if (source != null) Text(source, style: detail),
+          Text(l10n.todayUlAmount(n(f.amount), unit), style: tabularNumberStyle(t.titleSmall?.copyWith(color: red))),
+          const SizedBox(width: AppSpacing.xs),
+          const Icon(Symbols.chevron_right),
         ],
       ),
-      trailing: const Icon(Symbols.chevron_right),
-    );
-    return Card.filled(
-      margin: EdgeInsets.zero,
-      color: colors.container,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Semantics(
-          button: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              row,
-              if (ulFromFoodOnly(split))
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(tileAvatarTextInset, 0, AppSpacing.lg, AppSpacing.md),
-                  child: Text(l10n.todayUlFoodAdvice, style: detail),
-                ),
-            ],
-          ),
+      onTap: onTap,
+      children: [
+        Text(
+          l10n.todayUlSheetExcess(n(f.excess), unit, f.percentOver.round()),
+          style: tabularNumberStyle(t.labelMedium?.copyWith(color: red)),
         ),
-      ),
+        Text(l10n.todayUlSheetLimit(n(f.ul), unit), style: detail),
+        if (scope != null && scope.isNotEmpty) Text(scope[0].toUpperCase() + scope.substring(1), style: detail),
+        if (source != null) Text(source, style: detail),
+        if (ulFromFoodOnly(split)) Text(l10n.todayUlFoodAdvice, style: detail),
+      ],
     );
   }
 }

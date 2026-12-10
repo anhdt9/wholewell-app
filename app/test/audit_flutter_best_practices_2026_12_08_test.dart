@@ -311,7 +311,7 @@ void main() {
     final home = testTodayScreen(state);
     await tester.pumpWidget(wrapApp(state, home));
     await tester.pumpAndSettle();
-    final chip = find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn');
+    final chip = find.widgetWithText(PillChip, 'Vượt giới hạn an toàn');
     await tester.ensureVisible(chip);
     await tester.tap(chip);
     await tester.pumpAndSettle();

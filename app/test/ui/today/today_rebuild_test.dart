@@ -8,6 +8,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -61,7 +62,7 @@ void main() {
 
   testWidgets('ghi thêm nước: chỉ thẻ Nước dựng lại', (tester) async {
     await _pump(tester, pack);
-    final counts = await _rebuilds(tester, () => tester.tap(find.widgetWithText(FilledButton, '50 ml')));
+    final counts = await _rebuilds(tester, () => tester.tap(find.widgetWithText(FilledButton, '+50 ml')));
     expect(counts, {
       'ListView': 0,
       'TodayNutrientSection': 0,
@@ -73,7 +74,7 @@ void main() {
 
   testWidgets('đổi bộ lọc vi chất: chỉ danh sách vi chất dựng lại, không dựng lại cả màn', (tester) async {
     await _pump(tester, pack);
-    final counts = await _rebuilds(tester, () => tester.tap(find.widgetWithText(FilterChip, 'Có bổ sung')));
+    final counts = await _rebuilds(tester, () => tester.tap(find.widgetWithText(PillChip, 'Có bổ sung')));
     expect(counts['ListView'], 0);
     expect(counts['EnergyAndMacroCard'], 0);
     expect(counts['WaterCard'], 0);
@@ -112,7 +113,7 @@ void main() {
     await _pump(tester, pack);
     await tester.binding.setSurfaceSize(const Size(412, 700));
     await tester.pumpAndSettle();
-    final chip = find.widgetWithText(FilterChip, 'Có bổ sung');
+    final chip = find.widgetWithText(PillChip, 'Có bổ sung');
     await tester.scrollUntilVisible(chip, 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(chip);
     await tester.pumpAndSettle();
@@ -121,6 +122,6 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 6000));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(chip, 200, scrollable: find.byType(Scrollable).first);
-    expect(tester.widget<FilterChip>(chip).selected, isTrue);
+    expect(tester.widget<PillChip>(chip).selected, isTrue);
   });
 }

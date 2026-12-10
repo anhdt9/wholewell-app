@@ -46,12 +46,10 @@ class EnergyAndMacroCard extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final l10n = AppLocalizations.of(context);
 
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: _content(context, textScale, l10n, t, cs, r, eer),
-      ),
+    return AppCard(
+      icon: IconBadge(const Icon(Symbols.local_fire_department), tone: context.dsColors.series3),
+      title: hideCalories ? l10n.todayMacroHeader : l10n.todayEnergyHeader,
+      child: _content(context, textScale, l10n, t, cs, r, eer),
     );
   }
 
@@ -67,17 +65,15 @@ class EnergyAndMacroCard extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       if (!hideCalories) ...[
-        Text(l10n.todayEnergyHeader, style: t.titleMedium),
-        const SizedBox(height: AppSpacing.md),
         LayoutBuilder(
           builder: (context, constraints) {
-            // Màn 360 dp (thẻ rộng 296): vòng 104 đặt cạnh số; chỉ xếp dọc khi chữ lớn hoặc thật hẹp (rà mật độ
+            // Màn 360 dp (trong thẻ còn 304): vòng 112 đặt cạnh số; chỉ xếp dọc khi chữ lớn hoặc thật hẹp (rà mật độ
             // 09/12/2026, D3).
             final stackGauge = textScale >= 1.3 || constraints.maxWidth < 260;
             final gauge = EnergyArcGauge(
               consumedKcal: r.energyInKcal,
               targetKcal: (eer ?? 0).toDouble(),
-              size: constraints.maxWidth < 320 ? 104 : 128,
+              size: constraints.maxWidth < 320 ? 112 : 128,
               hideCaloriesOverride: false,
               showTarget: false,
             );
@@ -128,10 +124,10 @@ class EnergyAndMacroCard extends StatelessWidget {
             style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],
-        const Divider(height: AppSpacing.xl),
+        const CardDivider(),
+        Text(l10n.todayMacroHeader, style: t.titleSmall),
+        const SizedBox(height: AppSpacing.sm),
       ],
-      Text(l10n.todayMacroHeader, style: t.titleMedium),
-      const SizedBox(height: AppSpacing.md),
       if (!hasFood)
         Text(
           isToday ? l10n.todayNoFood : l10n.todayNoFoodDay,
@@ -158,9 +154,6 @@ class EnergyAndMacroCard extends StatelessWidget {
     ],
   );
 }
-
-/// Chất xơ trong bảng đạm, béo, carb: số gam trong ngày so với mức ước tính (không có tỷ lệ năng lượng, không vào thanh
-/// "Năng lượng đến từ"); chạm mở Chi tiết chất.
 
 class _StatLine extends StatelessWidget {
   final String label;
@@ -281,7 +274,7 @@ class _MacroLegend extends StatelessWidget {
   }
 }
 
-/// Dòng "✓ Cả ba trong khoảng khuyến nghị ⌄/⌃": một nút cao tối thiểu 48 dp, mở hoặc thu bảng đạm, béo, carb.
+/// Dòng "✓ Cả ba trong khoảng khuyến nghị ⌄/⌃": một nút cao 40 dp, mở hoặc thu bảng đạm, béo, carb.
 class _AllWithinToggle extends StatelessWidget {
   const _AllWithinToggle({required this.expanded, required this.semanticsLabel, required this.onTap});
 
@@ -305,7 +298,7 @@ class _AllWithinToggle extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+          constraints: const BoxConstraints(minHeight: AppSize.row),
           child: Row(
             children: [
               Icon(Symbols.check_circle, size: 16, color: ww.inRange),
@@ -320,6 +313,3 @@ class _AllWithinToggle extends StatelessWidget {
     );
   }
 }
-
-/// Đạm, béo, carb: mỗi nhóm một dòng, chia cột ô màu và tên · phần trăm · khoảng khuyến nghị · trạng thái;
-/// chữ lớn (> 130%) thì mỗi nhóm hai dòng (ui-fixes-batch-2, mục 5).

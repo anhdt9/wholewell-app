@@ -1,4 +1,4 @@
-/// Thành phần giao diện dùng chung có chữ của app, dựng trên Material 3 và `design_system` (đặc tả ui-dong-bo).
+/// Thành phần giao diện dùng chung có chữ của app, dựng trên `design_system` (thiết kế dai-tu-giao-dien).
 library;
 
 import 'package:clock/clock.dart';
@@ -47,7 +47,7 @@ class ResponsiveStatRow extends StatelessWidget {
 /// Thông báo có "Hoàn tác" (hay "Sửa") sau khi ghi, sau khi xóa tự đóng sau chừng này (chủ dự án chọn 04/12/2026).
 const actionSnackDuration = Duration(seconds: 3);
 
-/// Thông báo nhỏ của Material 3 (đặc tả ui-dong-bo, K6): một lần một thông báo; không nút thì tự đóng sau 4 giây. Có
+/// Thông báo nhỏ (khung K6 của thiết kế dai-tu-giao-dien): một lần một thông báo; không nút thì tự đóng sau 4 giây. Có
 /// nút thì kèm ✕ và tự đóng sau [actionSnackDuration]; ở lại tới khi bấm, đóng hoặc có thông báo khác nếu trình đọc
 /// màn hình đang bật (để kịp bấm) hoặc người gọi đặt `keepOpen` (vd. "Thử lại" khi đọc lỗi).
 abstract final class AppFeedback {
@@ -278,30 +278,15 @@ class TipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.tipCardTitle, style: t.titleSmall),
-            const SizedBox(height: AppSpacing.xs),
-            Text(text, style: t.bodyMedium),
-            OverflowBar(
-              alignment: MainAxisAlignment.end,
-              overflowAlignment: OverflowBarAlignment.end,
-              overflowSpacing: AppSpacing.sm,
-              children: [
-                TextButton(onPressed: onViewSource, child: Text(l10n.tipCardViewSource)),
-                TextButton(onPressed: onHide, child: Text(l10n.hideAction)),
-              ],
-            ),
-          ],
-        ),
-      ),
+    return NoticeCard(
+      icon: Symbols.lightbulb,
+      title: l10n.tipCardTitle,
+      message: text,
+      actions: [
+        TextButton(onPressed: onViewSource, child: Text(l10n.tipCardViewSource)),
+        TextButton(onPressed: onHide, child: Text(l10n.hideAction)),
+      ],
     );
   }
 }

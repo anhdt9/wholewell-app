@@ -1822,6 +1822,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get waterInvalid => 'Nhập lượng nước từ 1 đến 5.000 ml.';
 
   @override
+  String waterQuickAdd(int ml) {
+    return '+$ml ml';
+  }
+
+  @override
   String waterQuickAddSemantics(int ml) {
     return 'Thêm $ml mililit nước';
   }
@@ -2612,6 +2617,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String todayNutrientValue(String amount, String unit) {
     return '$amount $unit';
   }
+
+  @override
+  String get todayNutrientOverTag => 'Vượt';
 
   @override
   String get todayNutrientNoFoodData => 'Chưa có số liệu từ món ăn';

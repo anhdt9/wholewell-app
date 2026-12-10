@@ -28,7 +28,7 @@ class EnergyArcGauge extends StatelessWidget {
     required this.consumedKcal,
     required this.targetKcal,
     this.size = 148,
-    this.strokeWidth = 10,
+    this.strokeWidth = 8,
     this.hideCaloriesOverride,
     this.centerChild,
     this.showTarget = true,
@@ -54,14 +54,14 @@ class EnergyArcGauge extends StatelessWidget {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('${safeConsumed.round()}', style: tabularNumberStyle(t.headlineSmall)),
+            Text('${safeConsumed.round()}', style: tabularNumberStyle(t.displaySmall)),
             Text(
               !showTarget
                   ? l10n.energyConsumedUnit
                   : safeTarget > 0
                   ? '/ ${safeTarget.round()} kcal'
                   : 'kcal',
-              style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
             ),
           ],
         );
@@ -85,14 +85,14 @@ class EnergyArcGauge extends StatelessWidget {
                 progress: animatedRatio,
                 strokeWidth: strokeWidth,
                 trackColor: ww.scheme.surfaceContainerHighest,
-                activeColor: cs.primary,
+                activeColor: ww.energy.color,
                 overColor: ww.warning,
               ),
               child: child,
             );
           },
           child: Padding(
-            padding: EdgeInsets.all(strokeWidth + AppSpacing.md),
+            padding: EdgeInsets.all(strokeWidth + AppSpacing.sm),
             child: Center(
               child: FittedBox(fit: BoxFit.scaleDown, child: innerContent),
             ),
@@ -213,7 +213,7 @@ class ShareSegment {
 
 /// Thanh chồng các phần cộng lại 100% (vd. năng lượng từ đạm, béo, carb); mỗi đoạn có màu và họa tiết riêng.
 class MacroShareBar extends StatelessWidget {
-  const MacroShareBar({super.key, required this.segments, required this.semanticsLabel, this.height = 14});
+  const MacroShareBar({super.key, required this.segments, required this.semanticsLabel, this.height = 6});
 
   final List<ShareSegment> segments;
   final String semanticsLabel;
@@ -226,7 +226,7 @@ class MacroShareBar extends StatelessWidget {
       label: semanticsLabel,
       child: ExcludeSemantics(
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(height / 2),
+          borderRadius: AppRadius.pillRadius,
           child: SizedBox(
             height: height,
             width: double.infinity,

@@ -227,20 +227,20 @@ void main() {
     await _seed(state);
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
-    final all = find.widgetWithText(FilterChip, 'Tất cả');
+    final all = find.widgetWithText(PillChip, 'Tất cả');
     await tester.scrollUntilVisible(all, 300, scrollable: find.byType(Scrollable).first);
     final chips = find.ancestor(of: all, matching: find.byType(Row)).first;
     final ys = {
-      for (final e in find.descendant(of: chips, matching: find.byType(FilterChip)).evaluate())
+      for (final e in find.descendant(of: chips, matching: find.byType(PillChip)).evaluate())
         tester.getCenter(find.byWidget(e.widget)).dy,
     };
     expect(ys, hasLength(1));
-    final last = find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn');
+    final last = find.widgetWithText(PillChip, 'Vượt giới hạn an toàn');
     await tester.ensureVisible(last);
     await tester.pumpAndSettle();
     await tester.tap(last);
     await tester.pumpAndSettle();
-    expect(tester.widget<FilterChip>(last).selected, isTrue);
+    expect(tester.widget<PillChip>(last).selected, isTrue);
     expect(tester.takeException(), isNull);
   });
 

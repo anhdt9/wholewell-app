@@ -150,16 +150,17 @@ void main() {
 
     final others = testTodayViewModel(state).nutrientGroupsView(NutrientListFilter.all).others.length;
     expect(find.text('Sắt'), findsNothing);
-    final tile = find.widgetWithText(ExpansionTile, 'Các chất khác ($others)');
+    // Cùng kiểu dòng gập mở với "Thành phần mỗi khẩu phần", trong thẻ danh sách vi chất.
+    final tile = find.widgetWithText(ExpandRow, 'Các chất khác ($others)');
     expect(tile, findsOneWidget);
-    expect(tester.widget<ExpansionTile>(tile).shape, const Border(), reason: 'không viền, như Thành phần');
+    expect(find.ancestor(of: tile, matching: find.byType(GroupCard)), findsOneWidget);
     await _tapVisible(tester, find.text('Các chất khác ($others)'));
     expect(find.text('Sắt'), findsOneWidget);
     expect(find.text('Thu gọn'), findsNothing);
     await _tapVisible(tester, find.text('Các chất khác ($others)'));
     expect(find.text('Sắt'), findsNothing);
 
-    await _tapVisible(tester, find.widgetWithText(FilterChip, 'Có bổ sung'));
+    await _tapVisible(tester, find.widgetWithText(PillChip, 'Có bổ sung'));
     expect(find.text('Sắt'), findsOneWidget);
     expect(find.textContaining('Các chất khác'), findsNothing);
     expect(find.text('Magie'), findsNothing, reason: 'nhóm không có chất khớp thì ẩn');
@@ -181,9 +182,9 @@ void main() {
       expect(find.textContaining('Dưới mức khuyến nghị 1.500'), findsNothing);
       await _tapVisible(tester, find.textContaining('Các chất khác'));
       expect(_semantics(r'Natri · ước tính, 1000/1500 mg'), findsOneWidget, reason: 'xem số ở Các chất khác');
-      await _tapVisible(tester, find.widgetWithText(FilterChip, 'Dưới mức khuyến nghị'));
+      await _tapVisible(tester, find.widgetWithText(PillChip, 'Dưới mức khuyến nghị'));
       expect(_semantics(r'Natri · ước tính, '), findsNothing, reason: 'natri dưới mức không tính là thiếu');
-      await _tapVisible(tester, find.widgetWithText(FilterChip, 'Tất cả'));
+      await _tapVisible(tester, find.widgetWithText(PillChip, 'Tất cả'));
 
       // Natri vượt: một mục trong khung "Cảnh báo hôm nay" (cùng đường vượt giới hạn của engine).
       await _food(state, 'Mì gói', {'energyKcal': 350, 'sodium': 1500});
@@ -198,11 +199,11 @@ void main() {
       await _food(state, 'Trà sữa', {'energyKcal': 300, 'addedSugar': 18});
       await tester.pumpAndSettle();
       expect(find.text('Cảnh báo hôm nay (3)'), findsOneWidget);
-      final box = find.ancestor(of: find.text('Cảnh báo hôm nay (3)'), matching: find.byType(Card)).first;
+      final box = cardOf(find.text('Cảnh báo hôm nay (3)'));
       double top(Finder f) => tester.getTopLeft(f).dy;
       expect(top(find.text('Kẽm').first), lessThan(top(find.text('Natri').first)), reason: 'chất vừa vượt trước');
-      final sugarCard = find.ancestor(of: find.text('Đường bổ sung'), matching: find.byType(NoticeCard));
-      expect(find.descendant(of: box, matching: sugarCard), findsOneWidget);
+      final sugar = find.ancestor(of: find.text('Đường bổ sung'), matching: find.byType(SugarOverRow));
+      expect(find.descendant(of: box, matching: sugar), findsOneWidget);
       expect(top(box), lessThan(top(find.text('Nước uống'))), reason: 'cảnh báo ở trên cùng');
 
       // ✕ đóng cả khung; chuông vẫn có đủ (xem lại).
@@ -213,12 +214,12 @@ void main() {
       expect(vm.hasTodayWarnings, isFalse);
       expect(vm.sugarOverLimit, isTrue, reason: 'chuông vẫn có mục đường');
 
-      await _tapVisible(tester, find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn'));
+      await _tapVisible(tester, find.widgetWithText(PillChip, 'Vượt giới hạn an toàn'));
       expect(_semantics(r'Natri · ước tính, 2500/1500 mg · 167%'), findsOneWidget);
     },
   );
 
-  testWidgets('chữ 200% ở 360 dp: nhóm mở, chất khác mở, thẻ Đường và muối không tràn; vùng chạm đủ 48 dp', (
+  testWidgets('chữ 200% ở 360 dp: nhóm mở, chất khác mở, thẻ Đường và muối không tràn; đạt chuẩn trợ năng', (
     tester,
   ) async {
     usePhoneViewport(tester, size: const Size(360, 6000));

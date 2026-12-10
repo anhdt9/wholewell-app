@@ -67,9 +67,9 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
     expect(_bell, findsNothing);
-    // Ô cuối 48 dp luôn chừa (chủ dự án 10/12/2026: cụm ngày sát ô cuối), cách lề phải 4 dp; ô chạm của › chồng 8 dp.
-    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 4 - 48 + 8;
-    expect(tester.getRect(find.byTooltip('Ngày sau')).right + 4, closeTo(groupEnd, 1));
+    // Ô cuối 36 dp luôn chừa (chủ dự án 10/12/2026: cụm ngày sát ô cuối), cách mép phải 10 để biểu tượng thẳng lề 16.
+    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 10 - 36;
+    expect(tester.getRect(find.byTooltip('Ngày sau')).right, closeTo(groupEnd, 1));
     expect(tester.takeException(), isNull);
   });
 
@@ -123,7 +123,7 @@ void main() {
       reason: 'nút » dùng đúng ô chuông',
     );
     final jump = tester.getSize(find.widgetWithIcon(IconButton, Symbols.keyboard_double_arrow_right));
-    expect(jump.shortestSide, greaterThanOrEqualTo(48), reason: 'nền tonal 40 dp nhưng vùng chạm vẫn 48 dp');
+    expect(jump, const Size.square(AppSize.iconButton), reason: 'vùng chạm bằng phần nhìn thấy');
     // › và » sát nhau theo phần nhìn thấy (chủ dự án 10/12/2026); » ở đúng ô chuông khi xem hôm nay.
     expect(tester.getRect(find.byTooltip('Ngày sau')).right, closeTo(tester.getRect(back).left, 1));
     expect(tester.takeException(), isNull);
@@ -194,62 +194,71 @@ void main() {
   });
 
   for (final textScale in const [1.0, 2.0]) {
-    testWidgets('bảng cảnh báo 360 dp, chữ ${(textScale * 100).round()}%: mỗi chất một dòng danh sách cân, câu món ăn '
-        'thẳng lề chữ', (tester) async {
-      usePhoneViewport(tester);
-      final state = await _state(pack);
-      addTearDown(state.dispose);
-      await _dose(state, 'iron', 108);
-      await state.addItem(
-        const IntakeItem(label: 'Sữa và phô mai', source: IntakeSource.food, nutrients: {'calcium': 2900}),
-      );
-      await pumpWholeWellApp(tester, state, textScale: textScale);
-      await tester.pumpAndSettle();
-      await tester.tap(_bell);
-      await tester.pumpAndSettle();
-      final sheet = find.byType(BottomSheet);
-      Finder inSheet(String text) => find.descendant(of: sheet, matching: find.text(text));
-
-      // Chất từ món ăn: biểu tượng và mũi tên canh giữa dòng; câu về món ăn dưới dòng, thẳng lề tên chất.
-      await tester.ensureVisible(inSheet('Canxi'));
-      await tester.pumpAndSettle();
-      final row = find.ancestor(of: inSheet('Canxi'), matching: find.byType(ListTile));
-      final center = tester.getCenter(row).dy;
-      for (final part in [find.byIcon(Symbols.chevron_right), find.byType(CircleAvatar)]) {
-        expect(tester.getCenter(find.descendant(of: row, matching: part)).dy, moreOrLessEquals(center, epsilon: 1));
-      }
-      final advice = find.descendant(of: sheet, matching: find.textContaining('Lượng này đến từ món ăn'));
-      expect(tester.getTopLeft(advice).dx, tester.getTopLeft(inSheet('Canxi')).dx);
-      expect(inSheet('Vượt 400\u00a0mg (16%)'), findsOneWidget);
-      expect(inSheet('Giới hạn 2500\u00a0mg'), findsOneWidget);
-
-      // Chữ 100%: tên và lượng cùng hàng. Tiêu đề bảng không bị nút "Đánh dấu đã đọc" ép thành hai dòng.
-      if (textScale <= 1) {
-        expect(
-          tester.getCenter(inSheet('2900\u00a0mg')).dy,
-          moreOrLessEquals(tester.getCenter(inSheet('Canxi')).dy, epsilon: 1),
+    testWidgets(
+      'bảng cảnh báo 360 dp, chữ ${(textScale * 100).round()}%: mỗi chất một thẻ lưu ý, mũi tên ở hàng tên, câu '
+      'món ăn thẳng lề chữ',
+      (tester) async {
+        usePhoneViewport(tester);
+        final state = await _state(pack);
+        addTearDown(state.dispose);
+        await _dose(state, 'iron', 108);
+        await state.addItem(
+          const IntakeItem(label: 'Sữa và phô mai', source: IntakeSource.food, nutrients: {'calcium': 2900}),
         );
-        expect(tester.getSize(inSheet('Cảnh báo hôm nay')).height, lessThan(36));
-      }
-      expect(tester.takeException(), isNull);
+        await pumpWholeWellApp(tester, state, textScale: textScale);
+        await tester.pumpAndSettle();
+        await tester.tap(_bell);
+        await tester.pumpAndSettle();
+        final sheet = find.byType(BottomSheet);
+        Finder inSheet(String text) => find.descendant(of: sheet, matching: find.text(text));
 
-      await tester.ensureVisible(advice);
-      await tester.pumpAndSettle();
-      await tester.tap(advice);
-      await tester.pumpAndSettle();
-      expect(find.byType(NutrientDetailScreen), findsOneWidget, reason: 'cả thẻ chạm được, kể cả phần chân');
-    });
+        // Chất từ món ăn: biểu tượng mức và mũi tên ở hàng tên; câu về món ăn ở cuối thẻ, thẳng lề tên chất.
+        await tester.ensureVisible(inSheet('Canxi'));
+        await tester.pumpAndSettle();
+        final card = find.ancestor(of: inSheet('Canxi'), matching: find.byType(NoticeCard));
+        expect(tester.widget<NoticeCard>(card).tone, NoticeTone.error);
+        final nameLine = tester.getCenter(inSheet('Canxi')).dy;
+        for (final icon in [Symbols.warning, Symbols.chevron_right]) {
+          final at = tester.getCenter(find.descendant(of: card, matching: find.byIcon(icon))).dy;
+          expect(at, moreOrLessEquals(nameLine, epsilon: 1), reason: '$icon');
+        }
+        final advice = find.descendant(of: sheet, matching: find.textContaining('Lượng này đến từ món ăn'));
+        expect(tester.getTopLeft(advice).dx, tester.getTopLeft(inSheet('Canxi')).dx);
+        expect(inSheet('Vượt 400\u00a0mg (16%)'), findsOneWidget);
+        expect(inSheet('Giới hạn 2500\u00a0mg'), findsOneWidget);
+
+        // Tiêu đề mục thẳng lề chữ trong thẻ như ở các màn. Chữ 100%: tên và lượng cùng hàng, tiêu đề bảng không bị nút
+        // "Đánh dấu đã đọc" ép thành hai dòng.
+        expect(
+          tester.getTopLeft(inSheet('Vượt giới hạn an toàn (2)')).dx,
+          tester.getTopLeft(find.descendant(of: card, matching: find.byIcon(Symbols.warning))).dx,
+        );
+        if (textScale <= 1) {
+          expect(
+            tester.getCenter(inSheet('2900\u00a0mg')).dy,
+            moreOrLessEquals(tester.getCenter(inSheet('Canxi')).dy, epsilon: 1),
+          );
+          expect(tester.getSize(inSheet('Cảnh báo hôm nay')).height, lessThan(36));
+        }
+        expect(tester.takeException(), isNull);
+
+        await tester.ensureVisible(advice);
+        await tester.pumpAndSettle();
+        await tester.tap(advice);
+        await tester.pumpAndSettle();
+        expect(find.byType(NutrientDetailScreen), findsOneWidget, reason: 'cả thẻ chạm được, kể cả phần chân');
+      },
+    );
   }
 
-  testWidgets('cỡ chữ 200%: thanh trên cùng không tràn, chuông ≥ 48 dp', (tester) async {
+  testWidgets('cỡ chữ 200%: thanh trên cùng không tràn, chuông giữ nguyên cỡ', (tester) async {
     final state = await _state(pack);
     addTearDown(state.dispose);
     await _dose(state, 'zinc', 80);
     await pumpWholeWellApp(tester, state, textScale: 2);
     await tester.pumpAndSettle();
     final size = tester.getSize(find.ancestor(of: _bell, matching: find.byType(IconButton)));
-    expect(size.width, greaterThanOrEqualTo(48));
-    expect(size.height, greaterThanOrEqualTo(48));
+    expect(size, const Size.square(AppSize.iconButton));
     expect(tester.takeException(), isNull);
   });
 }

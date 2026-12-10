@@ -57,7 +57,7 @@ class MacroTable extends StatelessWidget {
     Widget pctCell(MacroShare s) => Text(
       l10n.todayPercent(s.percentEnergy!.round()),
       textAlign: TextAlign.right,
-      style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+      style: tabularNumberStyle(t.labelMedium),
     );
     final grey = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
     final ww = context.wwColors;
@@ -96,11 +96,11 @@ class MacroTable extends StatelessWidget {
       // Gam nguyên (vd. "3 g", không "2,54 g"): số lẻ làm cột lượng rộng ra, chữ trạng thái xuống dòng ở 360 dp.
       l10n.todayFiberGrams(fmt(f.grams.roundToDouble())),
       textAlign: TextAlign.right,
-      style: tabularNumberStyle(t.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
+      style: tabularNumberStyle(t.labelMedium),
     );
     Widget fiberStatusLabel(FiberLine f) => _StatusIcon(
       icon: f.met ? Symbols.check_circle : Symbols.arrow_downward,
-      color: f.met ? ww.inRange : ww.warning,
+      color: f.met ? ww.inRange : cs.onSurfaceVariant,
     );
 
     if (large) {
@@ -139,7 +139,7 @@ class MacroTable extends StatelessWidget {
             InkWell(
               onTap: fiber.onTap,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+                constraints: const BoxConstraints(minHeight: AppSize.row),
                 child: Semantics(
                   label: fiberSemantics(fiber),
                   child: ExcludeSemantics(
@@ -239,9 +239,9 @@ class MacroTable extends StatelessWidget {
                 child: Semantics(
                   label: fiberSemantics(fiber),
                   child: ExcludeSemantics(
-                    // Dòng cao đủ 48 dp để chạm.
+                    // Dòng cao 40 dp để chạm.
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+                      constraints: const BoxConstraints(minHeight: AppSize.row),
                       child: Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: fiberName()),
                     ),
                   ),
@@ -282,18 +282,19 @@ String _statusText(AppLocalizations l10n, RangeStatus status) => switch (status)
   RangeStatus.above => l10n.todayMacroAbove,
 };
 
-/// Trạng thái so với khoảng khuyến nghị: ✓ xanh trong khoảng; ↑/↓ hổ phách ngoài khoảng (không dùng đỏ).
+/// Trạng thái so với khoảng khuyến nghị: ✓ xanh trong khoảng; ↑/↓ trung tính ngoài khoảng (không phải giới hạn an toàn nên
+/// không dùng màu chú ý hay đỏ).
 class _MacroStatus extends StatelessWidget {
   final RangeStatus status;
   const _MacroStatus({required this.status});
 
   @override
   Widget build(BuildContext context) {
-    final ww = context.wwColors;
+    final ds = context.dsColors;
     final (icon, color) = switch (status) {
-      RangeStatus.within => (Symbols.check_circle, ww.inRange),
-      RangeStatus.above => (Symbols.arrow_upward, ww.warning),
-      RangeStatus.below => (Symbols.arrow_downward, ww.warning),
+      RangeStatus.within => (Symbols.check_circle, ds.positive.text),
+      RangeStatus.above => (Symbols.arrow_upward, ds.textSecondary),
+      RangeStatus.below => (Symbols.arrow_downward, ds.textSecondary),
     };
     return _StatusIcon(icon: icon, color: color);
   }

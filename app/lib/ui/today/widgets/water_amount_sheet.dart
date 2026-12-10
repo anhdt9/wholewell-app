@@ -16,10 +16,7 @@ double? parseWaterMl(String raw) {
 /// Mở bảng nhập lượng nước; trả lượng (ml) khi bấm Thêm, null khi đóng bảng.
 Future<double?> showWaterAmountSheet(BuildContext context) => showDsBottomSheet<double>(
   context: context,
-  header: (ctx) => Gutter(
-    bottom: AppSpacing.sm,
-    child: Text(AppLocalizations.of(ctx).waterAddSheetTitle, style: Theme.of(ctx).textTheme.titleLarge),
-  ),
+  header: (ctx) => SheetTitle(AppLocalizations.of(ctx).waterAddSheetTitle),
   builder: (_) => const _WaterAmountForm(),
 );
 

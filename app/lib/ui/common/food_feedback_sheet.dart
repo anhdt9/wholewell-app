@@ -89,24 +89,17 @@ Future<void> presentFoodFeedback(
     await showDsBottomSheet<void>(
       context: context,
       builder: (ctx) => _WarningContent(feedback: feedback, pack: pack, onEdit: onEdit, onAddBox: onAddBox),
-      actions: (ctx) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.gotItAction)),
-          if (onUndo != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Center(
-              child: TextButton(
+      actions: (ctx) => SheetActions(
+        primary: FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.gotItAction)),
+        secondary: onUndo == null
+            ? null
+            : TextButton(
                 onPressed: () {
                   Navigator.pop(ctx);
                   onUndo();
                 },
                 child: Text(l10n.feedbackUndoLog),
               ),
-            ),
-          ],
-        ],
       ),
     );
     return;
@@ -147,23 +140,22 @@ class _WarningContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final fg = context.wwColors.onWarningContainer;
+    final ds = context.dsColors;
     final units = NutrientUnits.of(context);
+    final small = DsButtonStyles.small(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final f in feedback.newUlFlags) ...[
           NoticeCard(
-            tone: NoticeTone.warning,
-            accentColor: cs.error,
+            tone: NoticeTone.error,
+            icon: Symbols.warning,
             title: l10n.feedbackUlTitle(
               pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
               f.isSevenDayAverage ? l10n.todayUlAverage(f.dayCount ?? 0) : '',
             ),
             children: [
-              const SizedBox(height: AppSpacing.xs),
               Text(
                 l10n.feedbackUlAmounts(
                   units.text(f.nutrientId, f.amount),
@@ -172,54 +164,53 @@ class _WarningContent extends StatelessWidget {
                   units.text(f.nutrientId, f.excess),
                   f.percentOver.round(),
                 ),
-                style: tabularNumberStyle(t.bodyMedium?.copyWith(color: fg)),
+                style: tabularNumberStyle(t.bodyMedium),
               ),
               const SizedBox(height: AppSpacing.xs),
-              Text(_ulScopeText(l10n, f.scope), style: t.bodySmall?.copyWith(color: fg)),
+              Text(_ulScopeText(l10n, f.scope), style: t.bodySmall),
               const SizedBox(height: AppSpacing.xs),
-              Text(l10n.scheduleAskDoctor, style: t.bodySmall?.copyWith(color: fg)),
+              Text(l10n.scheduleAskDoctor, style: t.bodySmall),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        Row(
-          children: [
-            Expanded(child: Text(feedbackSummaryText(l10n, feedback.summary), style: t.bodyMedium)),
-            if (onEdit != null)
-              TextButton.icon(
-                onPressed: () {
-                  Navigator.pop(context);
-                  onEdit!();
-                },
-                icon: const Icon(Symbols.edit),
-                label: Text(l10n.editAction),
-              ),
-          ],
+        // Dòng trải ngang: lề do bảng đáy chừa.
+        ListRow(
+          flush: true,
+          leading: IconBadge(const Icon(Symbols.check), tone: ds.positive),
+          title: feedbackSummaryText(l10n, feedback.summary),
+          trailing: onEdit == null
+              ? null
+              : OutlinedButton(
+                  style: small,
+                  onPressed: () {
+                    Navigator.pop(context);
+                    onEdit!();
+                  },
+                  child: Text(l10n.editAction),
+                ),
         ),
         for (final s in feedback.mealsOverSugar)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: Text(_sugarOverMeal(l10n, pack, s), style: t.bodyMedium),
+          ListRow(
+            flush: true,
+            leading: IconBadge(const Icon(Symbols.warning), tone: ds.warning),
+            title: _sugarOverMeal(l10n, pack, s),
           ),
         if (feedback.stockShortfall > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: Row(
-              children: [
-                const Icon(Symbols.package_2, size: 20),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(child: Text(l10n.feedbackStockOut, style: t.bodyMedium)),
-                if (onAddBox != null)
-                  TextButton.icon(
+          ListRow(
+            flush: true,
+            leading: IconBadge(const Icon(Symbols.package_2), tone: ds.warning),
+            title: l10n.feedbackStockOut,
+            trailing: onAddBox == null
+                ? null
+                : OutlinedButton(
+                    style: small,
                     onPressed: () {
                       Navigator.pop(context);
                       onAddBox!();
                     },
-                    icon: const Icon(Symbols.add),
-                    label: Text(l10n.boxAdd),
+                    child: Text(l10n.boxAdd),
                   ),
-              ],
-            ),
           ),
       ],
     );

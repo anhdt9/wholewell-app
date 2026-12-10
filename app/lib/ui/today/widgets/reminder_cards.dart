@@ -1,11 +1,10 @@
-/// Các thẻ nhắc ở Hôm nay: tuổi đã cập nhật, nhắc giờ có thể trễ, nhắc sao lưu.
+/// Các thẻ nhắc ở Hôm nay: tuổi đã cập nhật, nhắc giờ có thể trễ, nhắc sao lưu. Đều là thẻ lưu ý mức thông tin.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
-import 'tile_avatar.dart';
 
 class AgeBumpedBanner extends StatelessWidget {
   final int age;
@@ -35,10 +34,10 @@ class LateReminderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return _ReminderCard(
+    return NoticeCard(
       icon: Symbols.schedule,
       title: l10n.todayLateReminderTitle,
-      body: l10n.todayLateReminderBody,
+      message: l10n.todayLateReminderBody,
       actions: [
         TextButton(onPressed: onLater, child: Text(l10n.todayLateReminderLater)),
         TextButton(onPressed: onAllow, child: Text(l10n.remindersAllowExact)),
@@ -47,8 +46,8 @@ class LateReminderCard extends StatelessWidget {
   }
 }
 
-/// Thẻ nhắc sao lưu: chưa sao lưu hoặc lâu chưa sao lưu; "Để sau" ẩn 14 ngày. Thẻ lưu ý một câu, hai nút cùng hàng,
-/// không ô biểu tượng tròn (rà mật độ 09/12/2026, D5).
+/// Thẻ nhắc sao lưu: chưa sao lưu hoặc lâu chưa sao lưu; "Để sau" ẩn 14 ngày. Một câu, hai nút cùng hàng (rà mật độ
+/// 09/12/2026, D5).
 class BackupReminderCard extends StatelessWidget {
   const BackupReminderCard({super.key, required this.daysSince, required this.onBackup, required this.onLater});
 
@@ -69,41 +68,4 @@ class BackupReminderCard extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Thẻ viền nhắc một việc nên làm: biểu tượng tròn, tiêu đề, nội dung, các nút chữ canh phải (không đủ chỗ trên một
-/// hàng thì xếp dọc).
-class _ReminderCard extends StatelessWidget {
-  const _ReminderCard({required this.icon, required this.title, required this.body, required this.actions});
-
-  final IconData icon;
-  final String title;
-  final String body;
-  final List<Widget> actions;
-
-  @override
-  Widget build(BuildContext context) => Card.outlined(
-    margin: EdgeInsets.zero,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListTile(
-          leading: ExcludeSemantics(
-            child: TileAvatar(icon: icon, color: Theme.of(context).colorScheme.primary),
-          ),
-          title: Text(title),
-          subtitle: Text(body),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.sm, 0, AppSpacing.sm, AppSpacing.xs),
-          child: OverflowBar(
-            alignment: MainAxisAlignment.end,
-            overflowAlignment: OverflowBarAlignment.end,
-            overflowSpacing: AppSpacing.sm,
-            children: actions,
-          ),
-        ),
-      ],
-    ),
-  );
 }

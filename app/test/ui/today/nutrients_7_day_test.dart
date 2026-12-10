@@ -71,8 +71,9 @@ Finder _semantics(String pattern) => find.bySemanticsLabel(RegExp(pattern));
 
 Finder _inSection(Finder f) => find.descendant(of: find.byType(TodayNutrientSection), matching: f);
 
-Set<bool> _selected(WidgetTester tester, Finder within) => tester
-    .widget<SegmentedButton<bool>>(find.descendant(of: within, matching: find.byType(SegmentedButton<bool>)))
+/// Nút chọn trong [within] đang ở "7 ngày".
+bool? _week(WidgetTester tester, Finder within) => tester
+    .widget<PillSegmented<bool>>(find.descendant(of: within, matching: find.byType(PillSegmented<bool>)))
     .selected;
 
 Future<void> _tapVisible(WidgetTester tester, Finder f) async {
@@ -96,15 +97,14 @@ void main() {
     await pumpApp(tester, state, testTodayScreen(state));
 
     final section = find.byType(TodayNutrientSection);
-    // DEBUG
-    expect(_selected(tester, section), {false});
+    expect(_week(tester, section), isFalse);
     expect(_inSection(find.text('Hôm nay')), findsOneWidget);
     expect(_semantics('Magie, 150/420 mg · 36%, đang đóng'), findsOneWidget, reason: 'hai nguồn: nhóm mở được');
     expect(find.textContaining('ngày có ghi'), findsNothing);
 
     await _tapVisible(tester, _inSection(find.text('7 ngày')));
 
-    expect(_selected(tester, section), {true});
+    expect(_week(tester, section), isTrue);
     final d = state.day;
     expect(find.text('Trung bình 3 ngày có ghi, ${_dm(d, 6)}–${_dm(d)}'), findsOneWidget);
     // (150 + 400 + 600) / 3 ngày có ghi; bốn ngày không ghi không tính.
@@ -133,9 +133,9 @@ void main() {
     final warnings = find.descendant(of: find.byType(WarningsBox), matching: find.textContaining('Sắt'));
     expect(warnings, findsWidgets);
 
-    await _tapVisible(tester, find.widgetWithText(FilterChip, 'Dưới mức khuyến nghị'));
+    await _tapVisible(tester, find.widgetWithText(PillChip, 'Dưới mức khuyến nghị'));
     expect(_inSection(find.text('Kẽm')), findsOneWidget);
-    await _tapVisible(tester, find.widgetWithText(FilterChip, 'Vượt giới hạn an toàn'));
+    await _tapVisible(tester, find.widgetWithText(PillChip, 'Vượt giới hạn an toàn'));
     expect(_inSection(find.text('Sắt')), findsOneWidget);
     expect(_inSection(find.text('Kẽm')), findsNothing);
 
@@ -144,7 +144,7 @@ void main() {
     expect(_inSection(find.text('Sắt')), findsNothing, reason: 'một ngày vượt nhưng trung bình không vượt');
     expect(warnings, findsWidgets, reason: 'khung cảnh báo của ngày giữ nguyên');
 
-    await _tapVisible(tester, find.widgetWithText(FilterChip, 'Dưới mức khuyến nghị'));
+    await _tapVisible(tester, find.widgetWithText(PillChip, 'Dưới mức khuyến nghị'));
     expect(_inSection(find.text('Kẽm')), findsNothing, reason: 'thiếu hôm nay nhưng trung bình không thiếu');
   });
 
@@ -166,7 +166,7 @@ void main() {
 
     await state.setDay(DateTime(viewed.year, viewed.month, viewed.day - 1));
     await tester.pumpAndSettle();
-    expect(_selected(tester, find.byType(TodayNutrientSection)), {true});
+    expect(_week(tester, find.byType(TodayNutrientSection)), isTrue);
     expect(find.text('Trung bình 2 ngày có ghi, ${_dm(viewed, 7)}–${_dm(viewed, 1)}'), findsOneWidget);
     expect(_semantics('Magie, 600/420 mg'), findsOneWidget);
   });
@@ -220,7 +220,7 @@ void main() {
 
     final detail = find.byType(NutrientDetailScreen);
     expect(detail, findsOneWidget);
-    expect(_selected(tester, detail), {true});
+    expect(_week(tester, detail), isTrue);
     expect(find.text('Trung bình 2 ngày có ghi: 300 mg/ngày'), findsOneWidget);
 
     await _tapVisible(tester, find.descendant(of: detail, matching: find.text('Hôm nay')));

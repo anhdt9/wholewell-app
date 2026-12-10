@@ -3325,6 +3325,12 @@ abstract class AppLocalizations {
   /// **'Nhập lượng nước từ 1 đến 5.000 ml.'**
   String get waterInvalid;
 
+  /// Hôm nay, thẻ Nước: nút ghi nhanh một lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'+{ml} ml'**
+  String waterQuickAdd(int ml);
+
   /// Hôm nay, thẻ Nước: tên đọc của nút ghi nhanh.
   ///
   /// In vi, this message translates to:
@@ -4596,6 +4602,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{amount} {unit}'**
   String todayNutrientValue(String amount, String unit);
+
+  /// Nhãn đỏ sau tên chất vượt giới hạn an toàn trong danh sách vi chất ở Hôm nay
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt'**
+  String get todayNutrientOverTag;
 
   /// Dòng vi chất ở Hôm nay khi thư viện món hầu như không có số liệu chất này và tổng trong ngày bằng 0 (later-batch-1, mục 4).
   ///

@@ -9,6 +9,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
+import 'package:wholewell/ui/today/widgets/warnings_box.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -37,12 +38,12 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    // Hôm nay: "Ghi" + dấu cộng; thẻ Nước không mũi tên (chủ dự án bỏ 07/12/2026) nhưng thân thẻ vẫn chạm được, có hai
-    // nút ghi nhanh.
+    // Hôm nay: "Ghi" + dấu cộng; thẻ Nước chạm được nên có mũi tên (bố cục mẫu của thiết kế dai-tu-giao-dien), có hai nút
+    // ghi nhanh.
     expect(find.byTooltip('Ghi'), findsOneWidget);
     expect(find.descendant(of: _fab, matching: find.byIcon(Symbols.add)), findsOneWidget);
-    final waterCard = find.ancestor(of: find.text('Chưa ghi'), matching: find.byType(Card));
-    expect(find.descendant(of: waterCard, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+    final waterCard = cardOf(find.text('Chưa ghi'));
+    expect(find.descendant(of: waterCard, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
     expect(
       tester.widgetList<InkWell>(find.descendant(of: waterCard, matching: find.byType(InkWell))).map((w) => w.onTap),
       contains(isNotNull),
@@ -52,7 +53,7 @@ void main() {
     // Ngày cũ.
     await state.setDay(clock.now().subtract(const Duration(days: 2)));
     await tester.pumpAndSettle();
-    final oldCard = find.ancestor(of: find.text('Chưa ghi'), matching: find.byType(Card));
+    final oldCard = cardOf(find.text('Chưa ghi'));
     expect(find.descendant(of: oldCard, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
     expect(
       find.descendant(of: oldCard, matching: find.text('Khác…')),
@@ -139,9 +140,10 @@ void main() {
       expect(find.byIcon(Symbols.info), findsNothing, reason: 'bỏ icon ⓘ');
       expect(find.byType(ShareSwatch), findsNWidgets(3), reason: 'mỗi dòng một ô màu; không còn hàng chú giải');
 
-      final ww = tester.element(find.byType(MacroShareBar)).wwColors;
-      expect(tester.widget<Icon>(find.byIcon(Symbols.arrow_upward)).color, ww.warning);
-      expect(tester.widget<Icon>(find.byIcon(Symbols.arrow_downward).first).color, ww.warning);
+      // Ngoài khoảng không phải cảnh báo: mũi tên màu chữ phụ (quyết định 5 của thiết kế dai-tu-giao-dien).
+      final secondary = tester.element(find.byType(MacroShareBar)).dsColors.textSecondary;
+      expect(tester.widget<Icon>(find.byIcon(Symbols.arrow_upward)).color, secondary);
+      expect(tester.widget<Icon>(find.byIcon(Symbols.arrow_downward).first).color, secondary);
       expect(tester.takeException(), isNull);
     });
 
@@ -161,7 +163,7 @@ void main() {
   });
 
   for (final scale in [1.0, 2.0]) {
-    testWidgets('thẻ đường bổ sung: icon cảnh báo nằm giữa dòng chữ đầu (chữ x$scale)', (tester) async {
+    testWidgets('khung cảnh báo có đường bổ sung: biểu tượng nằm giữa dòng tiêu đề (chữ x$scale)', (tester) async {
       final state = await _makeState(pack);
       addTearDown(state.dispose);
       await state.addItem(
@@ -174,8 +176,8 @@ void main() {
       );
       await pumpWholeWellApp(tester, state, textScale: scale);
       await tester.pumpAndSettle();
-      // Biểu tượng cảnh báo của thẻ nằm giữa dòng tiêu đề (thẻ cảnh báo đường bổ sung, đặc tả nutrient-groups).
-      final text = find.text('Đường bổ sung');
+      expect(find.byType(SugarOverRow), findsOneWidget);
+      final text = find.text('Cảnh báo hôm nay (1)');
       await tester.scrollUntilVisible(text, 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
 
