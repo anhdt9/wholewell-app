@@ -2388,7 +2388,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get todayNutrientsHeader => 'Vitamin và khoáng chất';
+  String get todayNutrientsHeader => 'Vi chất';
 
   @override
   String todayNutrients7DaysInfo(int count, String from, String to) {

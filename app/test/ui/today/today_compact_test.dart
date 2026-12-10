@@ -212,7 +212,7 @@ void main() {
       expect(find.text('Mục tiêu calo'), findsNothing);
       expect(find.text('Cảnh báo hôm nay (1)'), findsOneWidget, reason: 'cảnh báo không tắt được');
       expect(find.text('Đường bổ sung'), findsOneWidget);
-      expect(find.text('Vitamin và khoáng chất'), findsOneWidget);
+      expect(find.text('Vi chất'), findsOneWidget);
 
       await state.setDay(clock.now().subtract(const Duration(days: 1)));
       await tester.pumpAndSettle();

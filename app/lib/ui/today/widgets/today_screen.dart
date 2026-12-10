@@ -325,7 +325,7 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
             ),
           ),
-        // Vitamin và khoáng chất: bộ lọc và nhóm mở là trạng thái riêng của phần này (đặc tả today-screen-refactor).
+        // Vi chất: bộ lọc và nhóm mở là trạng thái riêng của phần này (đặc tả today-screen-refactor).
         // Key cố định: thẻ phía trên ẩn hay hiện làm đổi vị trí; không có key thì bộ lọc, nhóm mở bị đặt lại.
         TodayNutrientSection(key: const ValueKey('today-nutrients'), viewModel: vm),
         const SizedBox(height: AppSpacing.md),
