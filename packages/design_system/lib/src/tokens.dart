@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Lưới 4 dp. Lề màn [lg]; giữa các nhóm [xl]; giữa các thẻ [md]; trong thẻ [lg].
+/// Lưới 4 dp (thiết kế dai-tu-giao-dien, mục Khoảng cách). Lề màn [lg]; trên tiêu đề nhóm [lg]; giữa hai thẻ, đệm trong
+/// thẻ [md]; đệm dọc của dòng, tiêu đề nhóm đến thẻ [sm]; đệm hộp thoại [xl].
 abstract final class AppSpacing {
   static const double xs = 4;
   static const double sm = 8;
@@ -13,12 +14,60 @@ abstract final class AppSpacing {
   static const double fabClearance = 88;
 }
 
-/// Góc của thang hình dạng Material 3, cho phần tự vẽ (thành phần Flutter dùng mặc định của nó).
+/// Bo góc (thiết kế dai-tu-giao-dien, mục Bo góc). Góc ngoài bằng góc trong cộng đệm: thẻ bo [card], đệm 12, phần tử
+/// trong thẻ bo [inner].
 abstract final class AppRadius {
-  static const double small = 8;
+  /// Phần tử trong thẻ: ô biểu tượng, khung máy quét, ảnh.
+  static const double inner = 8;
+
+  /// Thẻ nhóm, thẻ nội dung, thẻ lưu ý.
+  static const double card = 20;
+
+  /// Ô nhập, thông báo nhỏ, menu.
+  static const double field = 12;
+
+  /// Bảng đáy (góc trên), hộp thoại.
+  static const double sheet = 28;
+
+  /// Giữ tên cũ cho phần tự vẽ đang dùng ([inner]).
+  static const double small = inner;
 
   static const BorderRadius smallRadius = BorderRadius.all(Radius.circular(small));
+  static const BorderRadius cardRadius = BorderRadius.all(Radius.circular(card));
+  static const BorderRadius fieldRadius = BorderRadius.all(Radius.circular(field));
+  static const BorderRadius sheetRadius = BorderRadius.all(Radius.circular(sheet));
   static const BorderRadius pillRadius = BorderRadius.all(Radius.circular(999));
+}
+
+/// Cỡ của thành phần (thiết kế dai-tu-giao-dien, mục Cỡ). Vùng chạm tối thiểu [minTarget], không còn 48 dp của
+/// Material 3 (chủ dự án quyết 10/12/2026).
+abstract final class AppSize {
+  /// Vùng chạm tối thiểu.
+  static const double minTarget = 32;
+
+  /// Nút biểu tượng đứng riêng.
+  static const double iconButton = 36;
+
+  /// Nút chính, phụ, viền.
+  static const double button = 40;
+
+  /// Nút chữ.
+  static const double textButton = 36;
+
+  /// Nút nhỏ trong dòng, trong thẻ; thẻ lọc.
+  static const double smallButton = 32;
+
+  /// Nút chọn.
+  static const double segmented = 36;
+
+  /// Ô nhập, ô tìm.
+  static const double field = 44;
+
+  /// Thanh trên của trang con, biểu mẫu.
+  static const double appBar = 52;
+
+  /// Khoảng từ đầu dòng (ô biểu tượng, biểu tượng, ô chọn) đến chữ của dòng danh sách.
+  static const double rowGap = AppSpacing.md;
 }
 
 /// Kiểu chữ số thẳng hàng cho số đo (kcal, mg, %, giờ…).

@@ -4,39 +4,252 @@ import 'package:material_ui/material_ui.dart';
 import 'ds_colors.dart';
 import 'tokens.dart';
 
-/// Ô nhập viền của Material 3; lời dẫn và lỗi dài thì xuống dòng thay vì bị cắt (chữ lớn).
-const _inputTheme = InputDecorationThemeData(border: OutlineInputBorder(), helperMaxLines: 10, errorMaxLines: 5);
+const _transparent = Color(0x00000000);
 
-/// Tạo [ThemeData] Material 3 cho chế độ [brightness] từ màu gốc [palette] của app (ADR 0001, PR 3b).
+/// Thang chữ (thiết kế dai-tu-giao-dien, mục Chữ): cỡ / dòng / độ đậm. Dòng cao chừng 1,4 lần chữ vì dấu tiếng Việt
+/// chồng nhau cần chỗ. Màu để theme đặt (chữ chính); thành phần tự tô chữ phụ khi cần.
+TextStyle _style(double size, double line, FontWeight weight) =>
+    TextStyle(fontSize: size, height: line / size, fontWeight: weight, letterSpacing: 0);
+
+final _textTheme = TextTheme(
+  displayLarge: _style(36, 44, FontWeight.w700),
+  displayMedium: _style(32, 40, FontWeight.w700),
+  // Số nổi bật.
+  displaySmall: _style(28, 34, FontWeight.w700),
+  headlineLarge: _style(26, 32, FontWeight.w700),
+  headlineMedium: _style(24, 30, FontWeight.w700),
+  // Tiêu đề trang tab.
+  headlineSmall: _style(22, 28, FontWeight.w700),
+  // Tên trong thân (món, sản phẩm, chất).
+  titleLarge: _style(20, 26, FontWeight.w700),
+  // Tiêu đề thanh trang con, bảng đáy, hộp thoại.
+  titleMedium: _style(17, 24, FontWeight.w600),
+  // Tiêu đề thẻ, số trong dòng.
+  titleSmall: _style(15, 22, FontWeight.w600),
+  // Đoạn văn, chữ trong ô nhập (tên dòng: cùng cỡ, đậm 500, đặt ở theme dòng).
+  bodyLarge: _style(15, 22, FontWeight.w400),
+  // Dòng phụ, mô tả.
+  bodyMedium: _style(13, 18, FontWeight.w400),
+  // Chú thích, nguồn, chữ giúp.
+  bodySmall: _style(12, 16, FontWeight.w400),
+  // Nút.
+  labelLarge: _style(14, 20, FontWeight.w600),
+  // Tiêu đề nhóm.
+  labelMedium: _style(13, 18, FontWeight.w600),
+  // Nhãn trạng thái, nhãn tab, chữ trục biểu đồ.
+  labelSmall: _style(11, 14, FontWeight.w600),
+);
+
+/// Tạo [ThemeData] mật độ cao cho chế độ [brightness] từ bảng màu [palette] của app (thiết kế dai-tu-giao-dien; bỏ
+/// khuôn Material 3 theo quyết định chủ dự án 10/12/2026).
 ///
-/// Hình dạng, kích thước, kiểu chữ, màu của thành phần theo mặc định Material 3 (đặc tả ui-dong-bo): theme chỉ đặt
-/// bảng màu, phông, biểu tượng và chọn biến thể M3 (ô nhập viền, thông báo nhỏ nổi, tiến trình bản mới).
-/// [extensions] thêm ThemeExtension riêng của app.
+/// Màu, thang chữ, cỡ và bo góc của mọi thành phần Flutter lấy từ token ([AppSpacing], [AppRadius], [AppSize]): vùng
+/// chạm không đệm lên 48 dp, nút cao 40, ô nhập 44, dòng danh sách gọn (một hàng 40, hai hàng 56), thẻ bo 20 có viền
+/// mờ, không đổ bóng, không phủ màu theo độ nổi. [extensions] thêm ThemeExtension riêng của app.
 ThemeData buildAppTheme({
   required Brightness brightness,
   required DsPalette palette,
   String? fontFamily,
   Iterable<ThemeExtension<dynamic>> extensions = const [],
-}) => ThemeData(
-  colorScheme: ColorScheme.fromSeed(seedColor: palette.seed, brightness: brightness),
-  fontFamily: fontFamily,
-  inputDecorationTheme: _inputTheme,
-  // DropdownMenu không lấy kiểu ô nhập của theme: đặt riêng cùng kiểu.
-  dropdownMenuTheme: const DropdownMenuThemeData(inputDecorationTheme: _inputTheme),
-  snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-  // Dòng danh sách đệm hai đầu bằng nhau (16). Mặc định M3 là đầu 16, cuối 24; chủ dự án thấy mũi tên và công tắc cuối
-  // dòng cách mép phải xa hơn lề trái (06/12/2026), nên chọn 16 hai đầu (lệch spec M3 có chủ ý, ghi ở ui-dong-bo).
-  listTileTheme: const ListTileThemeData(
-    contentPadding: EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.lg),
-  ),
-  // Bản tiến trình mới nhất của Material 3 (cập nhật 12/2023), cờ cũ của Flutter vẫn bật mặc định.
-  // ignore: deprecated_member_use
-  progressIndicatorTheme: const ProgressIndicatorThemeData(year2023: false),
-  segmentedButtonTheme: const SegmentedButtonThemeData(selectedIcon: Icon(Symbols.check)),
-  // Nút quay lại, đóng do Flutter tự dựng cũng dùng Material Symbols.
-  actionIconTheme: ActionIconThemeData(
-    backButtonIconBuilder: (_) => const Icon(Symbols.arrow_back),
-    closeButtonIconBuilder: (_) => const Icon(Symbols.close),
-  ),
-  extensions: [palette.colors(brightness), ...extensions],
-);
+}) {
+  final ds = palette.colors(brightness);
+  final cs = ds.scheme(brightness);
+  final base = ThemeData(
+    colorScheme: cs,
+    fontFamily: fontFamily,
+    textTheme: _textTheme,
+    scaffoldBackgroundColor: ds.canvas,
+    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    visualDensity: VisualDensity.standard,
+    extensions: [ds, ...extensions],
+  );
+  final t = base.textTheme;
+
+  // Ô nhập cao [AppSize.field]: đệm dọc lấy phần còn lại sau một dòng chữ.
+  final fieldLine = (t.bodyLarge?.fontSize ?? 15) * (t.bodyLarge?.height ?? 22 / 15);
+  final fieldPadding = EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: (AppSize.field - fieldLine) / 2);
+  OutlineInputBorder outline(Color color, [double width = 1]) => OutlineInputBorder(
+    borderRadius: AppRadius.fieldRadius,
+    borderSide: BorderSide(color: color, width: width),
+  );
+  final inputTheme = InputDecorationThemeData(
+    filled: true,
+    fillColor: ds.card,
+    isDense: true,
+    contentPadding: fieldPadding,
+    border: outline(ds.fieldBorder),
+    enabledBorder: outline(ds.fieldBorder),
+    disabledBorder: outline(ds.fieldBorder.withValues(alpha: 0.38)),
+    focusedBorder: outline(cs.primary, 2),
+    errorBorder: outline(cs.error, 2),
+    focusedErrorBorder: outline(cs.error, 2),
+    // Lời dẫn và lỗi dài thì xuống dòng thay vì bị cắt (chữ lớn).
+    helperMaxLines: 10,
+    errorMaxLines: 5,
+  );
+
+  final outlineSide = WidgetStateProperty.resolveWith<BorderSide>(
+    (states) => BorderSide(
+      color: states.contains(WidgetState.disabled) ? ds.fieldBorder.withValues(alpha: 0.38) : ds.fieldBorder,
+    ),
+  );
+  const iconSize = 24.0;
+
+  return base.copyWith(
+    appBarTheme: AppBarTheme(
+      // Cuộn dưới thanh: thanh đổi sang nền nổi để tách khỏi nội dung, không đổ bóng.
+      backgroundColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.scrolledUnder) ? ds.raised : ds.canvas,
+      ),
+      foregroundColor: ds.textPrimary,
+      surfaceTintColor: _transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      toolbarHeight: AppSize.appBar,
+      titleTextStyle: t.titleMedium?.copyWith(color: ds.textPrimary),
+    ),
+    cardTheme: CardThemeData(
+      color: ds.card,
+      surfaceTintColor: _transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.cardRadius,
+        side: BorderSide(color: ds.borderSubtle),
+      ),
+    ),
+    // Dòng danh sách gọn: hai hàng cao 56 (Material 3: 72), một hàng tối thiểu 40; đệm hai đầu 16 như lề màn.
+    listTileTheme: ListTileThemeData(
+      contentPadding: const EdgeInsetsDirectional.only(start: AppSpacing.lg, end: AppSpacing.lg),
+      horizontalTitleGap: AppSize.rowGap,
+      minVerticalPadding: AppSpacing.sm,
+      visualDensity: const VisualDensity(vertical: VisualDensity.minimumDensity),
+      titleTextStyle: t.bodyLarge?.copyWith(fontWeight: FontWeight.w500, color: ds.textPrimary),
+      subtitleTextStyle: t.bodyMedium?.copyWith(color: ds.textSecondary),
+      // Đuôi dòng mặc định là giá trị phụ (13/18 chữ phụ): hai dòng (giờ, kcal) vừa dòng hai hàng.
+      leadingAndTrailingTextStyle: t.bodyMedium?.copyWith(color: ds.textSecondary),
+      iconColor: ds.textSecondary,
+    ),
+    dividerTheme: DividerThemeData(color: ds.borderSubtle, thickness: 1),
+    // Nút không đặt đệm ngang: giữ đệm tự thu theo cỡ chữ của Flutter (24 ở chữ 100%, 12 ở 200%; nút chữ 12 → 8), để
+    // nhãn không xuống dòng ở chữ 200%.
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(64, AppSize.button),
+        shape: const StadiumBorder(),
+        textStyle: t.labelLarge,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(64, AppSize.button),
+        shape: const StadiumBorder(),
+        foregroundColor: ds.textPrimary,
+        textStyle: t.labelLarge,
+      ).copyWith(side: outlineSide),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, AppSize.textButton),
+        shape: const StadiumBorder(),
+        textStyle: t.labelLarge,
+      ),
+    ),
+    // Nút biểu tượng 36 dp, vùng chạm bằng phần nhìn thấy.
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(
+        minimumSize: const Size.square(AppSize.iconButton),
+        padding: const EdgeInsets.all((AppSize.iconButton - iconSize) / 2),
+      ),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: cs.primary,
+      foregroundColor: cs.onPrimary,
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      selectedIcon: const Icon(Symbols.check),
+      style: SegmentedButton.styleFrom(visualDensity: const VisualDensity(vertical: -1), textStyle: t.labelMedium),
+    ),
+    chipTheme: ChipThemeData(
+      shape: StadiumBorder(side: BorderSide(color: ds.borderSubtle)),
+      labelStyle: t.labelMedium,
+    ),
+    checkboxTheme: const CheckboxThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppSpacing.xs))),
+    ),
+    inputDecorationTheme: inputTheme,
+    // DropdownMenu không lấy kiểu ô nhập của theme: đặt riêng cùng kiểu.
+    dropdownMenuTheme: DropdownMenuThemeData(
+      inputDecorationTheme: inputTheme,
+      menuStyle: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(ds.raised),
+        surfaceTintColor: const WidgetStatePropertyAll(_transparent),
+        shape: const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: AppRadius.fieldRadius)),
+      ),
+    ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(ds.raised),
+        surfaceTintColor: const WidgetStatePropertyAll(_transparent),
+        shape: const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: AppRadius.fieldRadius)),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: ds.raised,
+      surfaceTintColor: _transparent,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.fieldRadius),
+    ),
+    searchBarTheme: SearchBarThemeData(
+      backgroundColor: WidgetStatePropertyAll(ds.card),
+      surfaceTintColor: const WidgetStatePropertyAll(_transparent),
+      elevation: const WidgetStatePropertyAll(0),
+      shape: WidgetStatePropertyAll(StadiumBorder(side: BorderSide(color: ds.borderSubtle))),
+      constraints: const BoxConstraints(minHeight: AppSize.field),
+      textStyle: WidgetStatePropertyAll(t.bodyLarge?.copyWith(color: ds.textPrimary)),
+      hintStyle: WidgetStatePropertyAll(t.bodyLarge?.copyWith(color: ds.textSecondary)),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: ds.raised,
+      surfaceTintColor: _transparent,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetRadius),
+      titleTextStyle: t.titleMedium?.copyWith(color: ds.textPrimary),
+      contentTextStyle: t.bodyLarge?.copyWith(color: ds.textSecondary),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: ds.raised,
+      modalBackgroundColor: ds.raised,
+      surfaceTintColor: _transparent,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
+      dragHandleColor: ds.textSecondary,
+      dragHandleSize: const Size(AppSpacing.xxl, AppSpacing.xs),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: ds.snackBackground,
+      contentTextStyle: t.labelLarge?.copyWith(fontWeight: FontWeight.w400, color: ds.snackForeground),
+      actionTextColor: ds.snackAction,
+      closeIconColor: ds.snackForeground,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.fieldRadius),
+    ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: ds.raised,
+      surfaceTintColor: _transparent,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetRadius),
+    ),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: ds.raised,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetRadius),
+    ),
+    // Bản tiến trình mới nhất của Material 3 (cập nhật 12/2023), cờ cũ của Flutter vẫn bật mặc định.
+    // ignore: deprecated_member_use
+    progressIndicatorTheme: ProgressIndicatorThemeData(year2023: false, linearTrackColor: ds.track),
+    // Nút quay lại, đóng do Flutter tự dựng cũng dùng Material Symbols.
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) => const Icon(Symbols.arrow_back),
+      closeButtonIconBuilder: (_) => const Icon(Symbols.close),
+    ),
+  );
+}

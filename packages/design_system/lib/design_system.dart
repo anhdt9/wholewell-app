@@ -1,6 +1,6 @@
-/// Khung giao diện dùng chung theo Material 3 (refactor-plan 3.1, PR 3b; đặc tả ui-dong-bo): token, màu riêng
-/// `DsColors`, hàm dựng theme `buildAppTheme`, thành phần và biểu đồ nhỏ. Không chứa màu hay chữ riêng của app: app
-/// truyền `DsPalette` và chuỗi vào.
+/// Khung giao diện dùng chung (refactor-plan 3.1, PR 3b; thiết kế dai-tu-giao-dien, mật độ cao): token, màu `DsColors`,
+/// hàm dựng theme `buildAppTheme`, thành phần và biểu đồ nhỏ. Không chứa màu hay chữ riêng của app: app truyền
+/// `DsPalette` và chuỗi vào.
 library;
 
 export 'src/data_viz.dart';

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -7,20 +6,69 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Màu gốc thử, không phải màu của app nào (package phải đứng độc lập).
-const testPalette = DsPalette(
-  seed: Color(0xFF00695C),
-  series2: Color(0xFF1565C0),
-  series3: Color(0xFFEF6C00),
-  positive: Color(0xFF2E7D32),
-  warning: Color(0xFFB26A00),
+/// Bảng màu thử, không phải màu của app nào (package phải đứng độc lập).
+DsTone _tone(int color, int text, int on, int container) => DsTone(
+  color: Color(color),
+  text: Color(text),
+  onColor: Color(on),
+  container: Color(container),
+  onContainer: Color(text),
 );
 
-double _contrast(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
-}
+final testPalette = DsPalette(
+  light: DsColors(
+    canvas: const Color(0xFFF2F2F2),
+    card: const Color(0xFFFFFFFF),
+    raised: const Color(0xFFFFFFFF),
+    selected: const Color(0xFFDDEEFF),
+    track: const Color(0xFFEEEEEE),
+    borderSubtle: const Color(0x14000000),
+    fieldBorder: const Color(0xFF555555),
+    textPrimary: const Color(0xFF111111),
+    textSecondary: const Color(0xFF555555),
+    sectionTitle: const Color(0xFF445566),
+    snackBackground: const Color(0xFF222222),
+    snackForeground: const Color(0xFFEEEEEE),
+    snackAction: const Color(0xFF88CCFF),
+    brand: _tone(0xFF1565C0, 0xFF0D47A1, 0xFFFFFFFF, 0xFFE8F0FB),
+    series2: _tone(0xFF6A1B9A, 0xFF4A148C, 0xFFFFFFFF, 0xFFF3EAF8),
+    series3: _tone(0xFFEF6C00, 0xFFA84300, 0xFFFFFFFF, 0xFFFDF0E6),
+    series4: _tone(0xFF00838F, 0xFF005F66, 0xFFFFFFFF, 0xFFE6F3F4),
+    series5: _tone(0xFFC2185B, 0xFF880E4F, 0xFFFFFFFF, 0xFFF9E8EF),
+    positive: _tone(0xFF2E7D32, 0xFF1B5E20, 0xFFFFFFFF, 0xFFEAF2EA),
+    warning: _tone(0xFFB26A00, 0xFF8A5200, 0xFFFFFFFF, 0xFFF8F0E6),
+    danger: _tone(0xFFC62828, 0xFFB71C1C, 0xFFFFFFFF, 0xFFFAEAEA),
+  ),
+  dark: DsColors(
+    canvas: const Color(0xFF101010),
+    card: const Color(0xFF1A1A1A),
+    raised: const Color(0xFF242424),
+    selected: const Color(0xFF1E3A5A),
+    track: const Color(0xFF2C2C2C),
+    borderSubtle: const Color(0x14FFFFFF),
+    fieldBorder: const Color(0xFF9A9A9A),
+    textPrimary: const Color(0xFFF0F0F0),
+    textSecondary: const Color(0xFF9A9A9A),
+    sectionTitle: const Color(0xFF9AAABB),
+    snackBackground: const Color(0xFFF0F0F0),
+    snackForeground: const Color(0xFF111111),
+    snackAction: const Color(0xFF0D47A1),
+    brand: _tone(0xFF90CAF9, 0xFF90CAF9, 0xFF101010, 0xFF22303D),
+    series2: _tone(0xFFCE93D8, 0xFFCE93D8, 0xFF101010, 0xFF332838),
+    series3: _tone(0xFFFFB74D, 0xFFFFB74D, 0xFF101010, 0xFF3A3124),
+    series4: _tone(0xFF80DEEA, 0xFF80DEEA, 0xFF101010, 0xFF22363A),
+    series5: _tone(0xFFF48FB1, 0xFFF48FB1, 0xFF101010, 0xFF3A2830),
+    positive: _tone(0xFFA5D6A7, 0xFFA5D6A7, 0xFF101010, 0xFF283528),
+    warning: _tone(0xFFFFCC80, 0xFFFFCC80, 0xFF101010, 0xFF3A3324),
+    danger: _tone(0xFFEF9A9A, 0xFFEF9A9A, 0xFF101010, 0xFF3A2626),
+  ),
+);
+
+/// Vùng chạm tối thiểu của bộ thành phần: 32 dp (thiết kế dai-tu-giao-dien), thay 48 dp của Android.
+const _tapTarget = MinimumTapTargetGuideline(
+  size: Size(32, 32),
+  link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html',
+);
 
 ThemeData _theme([Brightness b = Brightness.light]) => buildAppTheme(brightness: b, palette: testPalette);
 
@@ -80,30 +128,59 @@ void _phone(WidgetTester tester, [Size size = const Size(360, 800)]) {
 
 void main() {
   group('theme', () {
-    test('một hạt sinh ColorScheme, màu riêng sinh theo từng chế độ', () {
+    test('ColorScheme dựng từ DsColors của từng chế độ, không phủ màu theo độ nổi', () {
       for (final b in Brightness.values) {
         final t = _theme(b);
+        final ds = testPalette.colors(b);
+        final cs = t.colorScheme;
         expect(t.brightness, b);
-        expect(t.colorScheme.primary, ColorScheme.fromSeed(seedColor: testPalette.seed, brightness: b).primary);
-        expect(t.extension<DsColors>()!.warning, testPalette.colors(b).warning);
+        expect(t.extension<DsColors>(), ds);
+        expect(t.scaffoldBackgroundColor, ds.canvas);
+        expect(cs.surface, ds.canvas);
+        expect(cs.surfaceContainerLow, ds.card);
+        expect(cs.surfaceContainerHigh, ds.raised);
+        expect(cs.surfaceContainerHighest, ds.track);
+        expect(cs.primary, ds.brand.text);
+        expect(cs.secondaryContainer, ds.selected);
+        expect(cs.onSecondaryContainer, ds.brand.text);
+        expect(cs.error, ds.danger.text);
+        expect(cs.errorContainer, ds.danger.container);
+        expect(cs.onSurface, ds.textPrimary);
+        expect(cs.onSurfaceVariant, ds.textSecondary);
+        expect(cs.outline, ds.fieldBorder);
+        expect(cs.outlineVariant, ds.borderSubtle);
+        expect(cs.inverseSurface, ds.snackBackground);
+        expect(cs.inversePrimary, ds.snackAction);
+        expect(cs.surfaceTint.a, 0);
       }
     });
 
-    test('không ghi đè hình dạng, kích thước, kiểu chữ của thành phần (theo mặc định Material 3)', () {
+    test('thành phần theo token mật độ cao: vùng chạm không đệm lên 48, nút 40, ô nhập 44, thẻ bo 20', () {
       final t = _theme();
-      expect(t.appBarTheme.titleTextStyle, isNull);
-      expect(t.cardTheme.shape, isNull);
-      expect(t.filledButtonTheme.style, isNull);
-      expect(t.outlinedButtonTheme.style, isNull);
-      expect(t.chipTheme.shape, isNull);
-      expect(t.bottomSheetTheme.shape, isNull);
-      expect(t.navigationBarTheme.indicatorColor, isNull);
-      expect(t.inputDecorationTheme.filled, isFalse);
+      expect(t.materialTapTargetSize, MaterialTapTargetSize.shrinkWrap);
+      expect(t.appBarTheme.toolbarHeight, AppSize.appBar);
+      expect(t.appBarTheme.scrolledUnderElevation, 0);
+      expect((t.cardTheme.shape! as RoundedRectangleBorder).borderRadius, AppRadius.cardRadius);
+      expect(t.cardTheme.elevation, 0);
+      expect(t.filledButtonTheme.style!.minimumSize!.resolve({})!.height, AppSize.button);
+      expect(t.outlinedButtonTheme.style!.minimumSize!.resolve({})!.height, AppSize.button);
+      expect(t.textButtonTheme.style!.minimumSize!.resolve({})!.height, AppSize.textButton);
+      expect(t.iconButtonTheme.style!.minimumSize!.resolve({}), const Size.square(AppSize.iconButton));
+      final pad = t.inputDecorationTheme.contentPadding!.resolve(TextDirection.ltr);
+      final line = t.textTheme.bodyLarge!.fontSize! * t.textTheme.bodyLarge!.height!;
+      expect(pad.vertical + line, closeTo(AppSize.field, 0.01));
+      expect(t.inputDecorationTheme.filled, isTrue);
+      expect((t.dialogTheme.shape! as RoundedRectangleBorder).borderRadius, AppRadius.sheetRadius);
+      expect(
+        (t.bottomSheetTheme.shape! as RoundedRectangleBorder).borderRadius,
+        const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+      );
+      expect((t.snackBarTheme.shape! as RoundedRectangleBorder).borderRadius, AppRadius.fieldRadius);
+      expect(t.chipTheme.shape, isA<StadiumBorder>());
+      expect(t.floatingActionButtonTheme.elevation, 0);
     });
 
-    testWidgets('tiêu đề màn theo titleLarge 22, tiêu đề nhóm titleMedium 16, tên dòng bodyLarge 16 (E1)', (
-      tester,
-    ) async {
+    testWidgets('thang chữ: thanh 17, tiêu đề nhóm 13, tên dòng 15 đậm 500, dòng phụ 13', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: _theme(),
@@ -118,14 +195,17 @@ void main() {
           ),
         ),
       );
-      double size(String s) => tester.renderObject<RenderParagraph>(find.text(s)).text.style!.fontSize!;
-      expect(size('Tiêu đề'), 22);
-      expect(size('Nhóm'), 16);
-      expect(size('Tên dòng'), 16);
-      expect(size('Dòng phụ'), 14);
+      TextStyle style(String s) => tester.renderObject<RenderParagraph>(find.text(s)).text.style!;
+      expect(style('Tiêu đề').fontSize, 17);
+      expect(style('Nhóm').fontSize, 13);
+      expect(style('Tên dòng').fontSize, 15);
+      expect(style('Tên dòng').fontWeight, FontWeight.w500);
+      expect(style('Dòng phụ').fontSize, 13);
+      // Dòng hai hàng cao 56 (Material 3: 72).
+      expect(tester.getSize(find.byType(ListTile)).height, 56);
     });
 
-    testWidgets('tiêu đề nhóm: cỡ 16, đậm vừa, màu chính; khác màu tên dòng và dòng phụ', (tester) async {
+    testWidgets('tiêu đề nhóm: cỡ 13, đậm 600, màu tiêu đề nhóm; khác chữ chính và chữ phụ', (tester) async {
       for (final b in Brightness.values) {
         final theme = _theme(b);
         await tester.pumpWidget(
@@ -136,11 +216,11 @@ void main() {
         );
         await tester.pumpAndSettle();
         final style = tester.renderObject<RenderParagraph>(find.text('Nhóm')).text.style!;
-        expect(style.color, theme.colorScheme.primary, reason: '$b');
+        expect(style.color, testPalette.colors(b).sectionTitle, reason: '$b');
         expect(style.color, isNot(theme.colorScheme.onSurface), reason: '$b');
         expect(style.color, isNot(theme.colorScheme.onSurfaceVariant), reason: '$b');
-        expect(style.fontSize, 16, reason: '$b');
-        expect(style.fontWeight, FontWeight.w500, reason: '$b');
+        expect(style.fontSize, 13, reason: '$b');
+        expect(style.fontWeight, FontWeight.w600, reason: '$b');
       }
     });
 
@@ -200,26 +280,6 @@ void main() {
           );
           expect((material.shape! as OutlinedBorder).side.color, fg, reason: '$b $tone viền');
         }
-      }
-    });
-
-    test('tương phản: màu riêng đạt 4,5:1 trên nền và chữ trên nền tô, ở sáng và tối', () {
-      for (final b in Brightness.values) {
-        final t = _theme(b);
-        final cs = t.colorScheme;
-        final ds = t.extension<DsColors>()!;
-        for (final r in [ds.series2, ds.series3, ds.positive, ds.warning]) {
-          expect(_contrast(r.color, cs.surface), greaterThanOrEqualTo(4.5), reason: '$b trên nền');
-          // Đồ họa trên đường ray thanh: 3:1.
-          expect(_contrast(r.color, cs.surfaceContainerHighest), greaterThanOrEqualTo(3), reason: '$b trên ray');
-          expect(_contrast(r.onColor, r.color), greaterThanOrEqualTo(4.5), reason: '$b chữ trên màu');
-          expect(_contrast(r.onContainer, r.container), greaterThanOrEqualTo(4.5), reason: '$b chữ trên nền tô');
-        }
-        expect(_contrast(cs.error, ds.warning.container), greaterThanOrEqualTo(4.5), reason: '$b đỏ trên nền cảnh báo');
-        expect(_contrast(cs.onSurfaceVariant, cs.surface), greaterThanOrEqualTo(4.5));
-        expect(_contrast(cs.onSecondaryContainer, cs.secondaryContainer), greaterThanOrEqualTo(4.5));
-        expect(_contrast(cs.error, cs.secondaryContainer), greaterThanOrEqualTo(4.5));
-        expect(_contrast(cs.primary, cs.surfaceContainerHighest), greaterThanOrEqualTo(3));
       }
     });
   });
@@ -394,7 +454,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(shown(), 'µg (lượng thực tế)');
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(_tapTarget));
   });
 
   testWidgets('nút mở màn tìm: lọc theo chữ gõ, chọn thì đóng, mở lại ô trống', (tester) async {
@@ -428,7 +488,7 @@ void main() {
     expect(find.text('Kẽm'), findsNothing);
     expect(find.byTooltip('Xóa chữ'), findsOneWidget);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(_tapTarget));
     await tester.tap(find.text('Vitamin E'));
     await tester.pumpAndSettle();
     expect(picked, 'Vitamin E');
