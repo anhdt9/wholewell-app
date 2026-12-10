@@ -68,6 +68,12 @@ abstract final class AppSize {
 
   /// Khoảng từ đầu dòng (ô biểu tượng, biểu tượng, ô chọn) đến chữ của dòng danh sách.
   static const double rowGap = AppSpacing.md;
+
+  /// Ô biểu tượng đầu dòng (biểu tượng 18 bên trong); cũng là bề rộng cột đầu dòng.
+  static const double iconBadge = 32;
+
+  /// Ô biểu tượng lớn của trạng thái trống, lỗi (biểu tượng 24 bên trong).
+  static const double iconBadgeLarge = 48;
 }
 
 /// Kiểu chữ số thẳng hàng cho số đo (kcal, mg, %, giờ…).

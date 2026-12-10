@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cards.dart';
 import 'ds_colors.dart';
 import 'tokens.dart';
 
@@ -37,7 +38,8 @@ enum NoticeTone {
 
 const double _noticeIconSize = 20;
 
-/// Thẻ lưu ý, cảnh báo, lỗi: thẻ tô (filled card) có biểu tượng đầu, tiêu đề, nội dung và nút.
+/// Thẻ lưu ý (thiết kế dai-tu-giao-dien): bo 20, đệm 12, nền theo mức; biểu tượng mức 20 dp ở đầu, tiêu đề 15/22 đậm
+/// 600 màu mức, thân 13/18 chữ chính, nút viền theo màu mức. Mức nguy hiểm ([NoticeTone.error]) có thêm viền đỏ 30%.
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
     super.key,
@@ -88,10 +90,10 @@ class NoticeCard extends StatelessWidget {
     final iconTop = math.max<double>(0, (lineHeight - _noticeIconSize) / 2);
     final content = Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        actions.isEmpty ? AppSpacing.lg : AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        actions.isEmpty ? AppSpacing.md : AppSpacing.xs,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,7 +119,7 @@ class NoticeCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: DefaultTextStyle.merge(
-                  style: t.bodyMedium?.copyWith(color: fg),
+                  style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurface),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -137,9 +139,16 @@ class NoticeCard extends StatelessWidget {
         ],
       ),
     );
+    final cs = Theme.of(context).colorScheme;
     return Card.filled(
       margin: margin,
       color: colors.container,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.cardRadius,
+        side: BorderSide(
+          color: tone == NoticeTone.error ? cs.error.withValues(alpha: 0.3) : context.dsColors.borderSubtle,
+        ),
+      ),
       child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );
   }
@@ -199,6 +208,15 @@ class SectionHeader extends StatelessWidget {
     this.padding = const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
   });
 
+  /// Tiêu đề nằm trên thẻ nhóm, thẻ nội dung: lùi 12 vào trong (thẳng ô biểu tượng, chữ trong thẻ).
+  const SectionHeader.aboveCard(this.title, {super.key, this.trailing})
+    : padding = const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.lg + AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      );
+
   final String title;
   final Widget? trailing;
   final EdgeInsetsGeometry padding;
@@ -238,9 +256,13 @@ class EmptyState extends StatelessWidget {
     this.tonal = false,
     this.secondaryLabel,
     this.onSecondary,
+    this.tone,
   });
 
   final IconData icon;
+
+  /// Màu của ô biểu tượng (trụ cột của màn); null: trung tính.
+  final DsTone? tone;
   final String? title;
   final String message;
   final String? actionLabel;
@@ -254,7 +276,7 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _CenteredState(
     icon: icon,
-    iconColor: Theme.of(context).colorScheme.onSurfaceVariant,
+    tone: tone,
     title: title,
     message: message,
     actions: [
@@ -290,7 +312,7 @@ class ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _CenteredState(
     icon: Symbols.warning,
-    iconColor: Theme.of(context).colorScheme.error,
+    tone: context.dsColors.danger,
     title: title,
     message: message,
     actions: [
@@ -303,14 +325,14 @@ class ErrorState extends StatelessWidget {
 class _CenteredState extends StatelessWidget {
   const _CenteredState({
     required this.icon,
-    required this.iconColor,
+    required this.tone,
     required this.title,
     required this.message,
     required this.actions,
   });
 
   final IconData icon;
-  final Color iconColor;
+  final DsTone? tone;
   final String? title;
   final String message;
   final List<Widget> actions;
@@ -325,15 +347,15 @@ class _CenteredState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ExcludeSemantics(child: Icon(icon, size: 48, color: iconColor)),
-            const SizedBox(height: AppSpacing.lg),
+            IconBadge(Icon(icon), tone: tone, large: true),
+            const SizedBox(height: AppSpacing.md),
             if (title != null) ...[
               Text(title!, style: t.titleMedium, textAlign: TextAlign.center),
               const SizedBox(height: AppSpacing.xs),
             ],
             Text(
               message,
-              style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              style: t.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
             if (actions.isNotEmpty) const SizedBox(height: AppSpacing.xl),
