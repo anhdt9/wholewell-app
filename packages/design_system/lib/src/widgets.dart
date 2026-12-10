@@ -208,13 +208,14 @@ class SectionHeader extends StatelessWidget {
     this.padding = const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
   });
 
-  /// Tiêu đề nằm trên thẻ nhóm, thẻ nội dung: lùi 12 vào trong (thẳng ô biểu tượng, chữ trong thẻ).
-  const SectionHeader.aboveCard(this.title, {super.key, this.trailing})
-    : padding = const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.lg + AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.sm,
+  /// Tiêu đề nằm trên thẻ nhóm, thẻ nội dung: lùi 12 vào trong (thẳng ô biểu tượng, chữ trong thẻ). [top]: 16 giữa hai
+  /// nhóm; tiêu đề đầu trang cách thanh trên 8.
+  factory SectionHeader.aboveCard(String title, {Key? key, Widget? trailing, double top = AppSpacing.lg}) =>
+      SectionHeader(
+        title,
+        key: key,
+        trailing: trailing,
+        padding: EdgeInsetsDirectional.fromSTEB(AppSpacing.lg + AppSpacing.md, top, AppSpacing.lg, AppSpacing.sm),
       );
 
   final String title;

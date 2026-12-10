@@ -63,17 +63,14 @@ class WelcomeView extends StatelessWidget {
           ),
           Gutter(
             top: AppSpacing.lg,
-            child: Card.outlined(
-              margin: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  for (final c in commitments)
-                    ListTile(
-                      leading: Icon(c.icon, color: cs.primary),
-                      title: Text(c.text),
-                    ),
-                ],
-              ),
+            child: GroupCard(
+              children: [
+                for (final c in commitments)
+                  ListRow(
+                    leading: IconBadge(Icon(c.icon), tone: context.dsColors.brand),
+                    title: c.text,
+                  ),
+              ],
             ),
           ),
           if (pending != null) Gutter(top: AppSpacing.lg, child: pending),

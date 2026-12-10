@@ -118,23 +118,25 @@ class _BackupSecretDialogState extends State<BackupSecretDialog> {
       // Đã gõ mật khẩu hay đã đánh dấu lưu mã khôi phục: đóng thì hỏi "Bỏ thay đổi?" (đặc tả audit-ux-2026-12, mục B).
       hasChanges: () => _confirmedSaved || _passCtl.text.isNotEmpty || _confirmCtl.text.isNotEmpty,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Gutter(child: NoticeCard(message: widget.noticeText ?? l10n.backupSecretNotice)),
-            SectionHeader(l10n.backupProtectionHeader),
-            RadioGroup<BackupSecretMode>(
-              groupValue: _mode,
-              onChanged: (v) => setState(() {
-                _mode = v ?? _mode;
-                _submitted = false;
-              }),
-              child: Column(
-                children: [
-                  RadioListTile(value: BackupSecretMode.recoveryKey, title: Text(l10n.backupModeRecoveryKey)),
-                  RadioListTile(value: BackupSecretMode.customPassword, title: Text(l10n.backupModePassword)),
-                ],
+            SectionHeader.aboveCard(l10n.backupProtectionHeader),
+            Gutter(
+              child: RadioGroup<BackupSecretMode>(
+                groupValue: _mode,
+                onChanged: (v) => setState(() {
+                  _mode = v ?? _mode;
+                  _submitted = false;
+                }),
+                child: GroupCard(
+                  children: [
+                    RadioRow(value: BackupSecretMode.recoveryKey, title: l10n.backupModeRecoveryKey),
+                    RadioRow(value: BackupSecretMode.customPassword, title: l10n.backupModePassword),
+                  ],
+                ),
               ),
             ),
             ...switch (_mode) {
@@ -152,45 +154,46 @@ class _BackupSecretDialogState extends State<BackupSecretDialog> {
     final missing = _submitted && !_confirmedSaved;
     return [
       Gutter(
-        top: AppSpacing.sm,
-        child: Card.outlined(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xs),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Vùng nhấn giữ để chọn mã cao ít nhất 48 dp (kiểm giao diện 03/12/2026).
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
-                  child: SelectableText(
-                    widget.recoveryKey,
-                    style: theme.textTheme.titleMedium?.copyWith(fontFamily: 'monospace'),
-                  ),
+        top: AppSpacing.md,
+        child: AppCard(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Vùng nhấn giữ để chọn mã cao ít nhất 48 dp (kiểm giao diện 03/12/2026).
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+                child: SelectableText(
+                  widget.recoveryKey,
+                  style: theme.textTheme.titleMedium?.copyWith(fontFamily: 'monospace'),
                 ),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton.icon(
-                    onPressed: _copyKey,
-                    icon: const Icon(Symbols.content_copy),
-                    label: Text(l10n.backupCopy),
-                  ),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  onPressed: _copyKey,
+                  icon: const Icon(Symbols.content_copy),
+                  label: Text(l10n.backupCopy),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
-      CheckboxListTile(
-        key: _savedKey,
-        controlAffinity: ListTileControlAffinity.leading,
-        isError: missing,
-        value: _confirmedSaved,
-        onChanged: (v) => setState(() => _confirmedSaved = v ?? false),
-        title: Text(l10n.backupKeySavedConfirm),
-        subtitle: missing
-            ? Text(l10n.backupKeyConfirmRequired, style: TextStyle(color: theme.colorScheme.error))
-            : null,
+      Gutter(
+        top: AppSpacing.md,
+        child: GroupCard(
+          children: [
+            CheckboxRow(
+              key: _savedKey,
+              isError: missing,
+              value: _confirmedSaved,
+              onChanged: (v) => setState(() => _confirmedSaved = v),
+              title: l10n.backupKeySavedConfirm,
+              subtitle: missing ? l10n.backupKeyConfirmRequired : null,
+            ),
+          ],
+        ),
       ),
     ];
   }

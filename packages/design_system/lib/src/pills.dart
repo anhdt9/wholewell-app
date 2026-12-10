@@ -31,6 +31,17 @@ class PillSegmented<T> extends StatelessWidget {
     this.expand = true,
   });
 
+  /// Cỡ biểu tượng trong ô.
+  static const double iconSize = 18;
+
+  /// Bề rộng một ô khi không chia đều: đệm 4 hai bên, đệm ngang trong ô, biểu tượng và chữ ([labelWidth] đã đo).
+  static double cellWidth({required bool hasIcon, required bool hasLabel, double labelWidth = 0}) =>
+      2 * AppSpacing.xs +
+      2 * _PillCell.horizontalPadding(hasLabel: hasLabel) +
+      (hasIcon ? iconSize : 0) +
+      (hasIcon && hasLabel ? AppSpacing.xs : 0) +
+      labelWidth;
+
   final List<PillSegment<T>> segments;
   final T? selected;
 
@@ -82,6 +93,9 @@ class _PillCell extends StatelessWidget {
   /// Khung cao [AppSize.segmented], ô trong lùi [AppSpacing.xs] mỗi phía.
   static const double _innerHeight = AppSize.segmented - 2 * AppSpacing.xs;
 
+  /// Đệm ngang trong ô: 12 khi có chữ, 8 khi chỉ có biểu tượng.
+  static double horizontalPadding({required bool hasLabel}) => hasLabel ? AppSpacing.md : AppSpacing.sm;
+
   @override
   Widget build(BuildContext context) {
     final ds = context.dsColors;
@@ -96,7 +110,7 @@ class _PillCell extends StatelessWidget {
       children: [
         if (icon != null)
           IconTheme(
-            data: IconThemeData(size: 18, color: color),
+            data: IconThemeData(size: PillSegmented.iconSize, color: color),
             child: icon!,
           ),
         if (icon != null && label != null) const SizedBox(width: AppSpacing.xs),
@@ -121,7 +135,8 @@ class _PillCell extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             constraints: const BoxConstraints(minHeight: _innerHeight, minWidth: _innerHeight),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            // Ô chỉ có biểu tượng đệm 8, ô có chữ đệm 12.
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding(hasLabel: label != null)),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: selected ? ds.selected : ds.selected.withValues(alpha: 0),

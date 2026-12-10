@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
+import 'pills.dart';
 import 'tokens.dart';
 
 /// Thẻ nhóm (thiết kế dai-tu-giao-dien, mục Nhóm, dòng): các dòng của một nhóm trong một thẻ (nền thẻ, bo 20, viền mờ),
@@ -69,7 +70,12 @@ class ListRow extends StatelessWidget {
     this.onTap,
     this.enabled = true,
     this.subtitleMaxLines = 2,
+    this.subtitleStyle,
+    this.subtitleIcon,
+    this.subtitleWidget,
     this.destructive = false,
+    this.flush = false,
+    this.minHeight,
   });
 
   /// Ô biểu tượng (`IconBadge`), ô chọn hay nút radio; đặt giữa cột 32 dp.
@@ -83,20 +89,36 @@ class ListRow extends StatelessWidget {
   /// null: không giới hạn (vd. Nguồn số liệu).
   final int? subtitleMaxLines;
 
+  /// Ghép vào kiểu dòng phụ của theme (vd. màu chú ý). Tên dòng và dòng phụ luôn dùng chữ số đều.
+  final TextStyle? subtitleStyle;
+
+  /// Biểu tượng nhỏ trước dòng phụ (vd. ⚠ khi cần nhắc).
+  final Widget? subtitleIcon;
+
+  /// Dòng phụ tự dựng, thay [subtitle] (vd. giá trị xuống dòng khi chữ lớn, có ngữ nghĩa riêng); vẫn nhận kiểu chữ
+  /// dòng phụ của theme.
+  final Widget? subtitleWidget;
+
   /// Dòng xóa, rút đồng ý ở cuối trang: tên màu nguy hiểm.
   final bool destructive;
+
+  /// Không đệm ngang: dòng nằm trong vùng đã có lề (vd. nội dung hộp thoại).
+  final bool flush;
+
+  /// Cao tối thiểu khi đuôi dòng cao hơn thường (vd. nút chọn); mặc định 48 khi có đầu dòng, 40 khi không.
+  final double? minHeight;
 
   @override
   Widget build(BuildContext context) {
     final ds = context.dsColors;
-    final horizontal = GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg;
+    final horizontal = flush ? 0.0 : (GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg);
     return ListTile(
       contentPadding: EdgeInsetsDirectional.symmetric(horizontal: horizontal),
       minLeadingWidth: AppSize.iconBadge,
       horizontalTitleGap: AppSize.rowGap,
       minVerticalPadding: AppSpacing.sm,
       // Một hàng có đầu dòng: ô 32 và đệm 8 trên dưới (48); không đầu dòng tối thiểu 40 (theme).
-      minTileHeight: leading == null ? null : AppSize.iconBadge + 2 * AppSpacing.sm,
+      minTileHeight: minHeight ?? (leading == null ? null : AppSize.iconBadge + 2 * AppSpacing.sm),
       visualDensity: const VisualDensity(vertical: VisualDensity.minimumDensity),
       enabled: enabled,
       onTap: onTap,
@@ -106,15 +128,35 @@ class ListRow extends StatelessWidget {
               width: AppSize.iconBadge,
               child: Center(child: leading),
             ),
-      title: Text(title, style: destructive ? TextStyle(color: ds.danger.text) : null),
-      subtitle: subtitle == null
-          ? null
-          : Text(
-              subtitle!,
-              maxLines: subtitleMaxLines,
-              overflow: subtitleMaxLines == null ? null : TextOverflow.ellipsis,
-            ),
+      title: Text(title, style: tabularNumberStyle(destructive ? TextStyle(color: ds.danger.text) : null)),
+      subtitle: subtitleWidget ?? (subtitle == null ? null : _subtitle()),
       trailing: trailing,
+    );
+  }
+}
+
+extension on ListRow {
+  Widget _subtitle() {
+    final text = Text(
+      subtitle!,
+      style: tabularNumberStyle(subtitleStyle),
+      maxLines: subtitleMaxLines,
+      overflow: subtitleMaxLines == null ? null : TextOverflow.ellipsis,
+    );
+    final icon = subtitleIcon;
+    if (icon == null) return text;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: IconTheme.merge(
+            data: IconThemeData(size: 16, color: subtitleStyle?.color),
+            child: icon,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(child: text),
+      ],
     );
   }
 }
@@ -156,4 +198,209 @@ class ListSubRow extends StatelessWidget {
     );
     return onTap == null ? row : InkWell(onTap: onTap, child: row);
   }
+}
+
+/// Dòng có công tắc ở đuôi (thay `SwitchListTile`): chạm cả dòng là bật tắt; trình đọc màn hình đọc một nút gồm tên,
+/// dòng phụ và trạng thái bật tắt.
+class SwitchRow extends StatelessWidget {
+  const SwitchRow({
+    super.key,
+    this.leading,
+    required this.title,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final Widget? leading;
+  final String title;
+  final String? subtitle;
+  final bool value;
+
+  /// null: dòng tắt.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final changed = onChanged;
+    return MergeSemantics(
+      child: ListRow(
+        leading: leading,
+        title: title,
+        subtitle: subtitle,
+        subtitleMaxLines: null,
+        enabled: changed != null,
+        onTap: changed == null ? null : () => changed(!value),
+        trailing: Switch(value: value, onChanged: changed),
+      ),
+    );
+  }
+}
+
+/// Dòng có ô chọn ở đầu dòng (thay `CheckboxListTile`): ô chọn trong cột 32 dp nên chữ thẳng các dòng có ô biểu tượng;
+/// chạm cả dòng là đổi.
+class CheckboxRow extends StatelessWidget {
+  const CheckboxRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+    this.trailing,
+    this.flush = false,
+    this.isError = false,
+  });
+
+  final String title;
+  final String? subtitle;
+
+  /// Không đệm ngang (trong hộp thoại).
+  final bool flush;
+
+  /// Thiếu lựa chọn bắt buộc: ô chọn và dòng phụ (câu lỗi) màu nguy hiểm.
+  final bool isError;
+
+  /// null: chưa chọn hết (ô chọn ba trạng thái).
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final changed = onChanged;
+    void toggle() => changed?.call(!(value ?? false));
+    return MergeSemantics(
+      child: ListRow(
+        leading: Checkbox(
+          value: value,
+          isError: isError,
+          tristate: value == null,
+          onChanged: changed == null ? null : (_) => toggle(),
+        ),
+        title: title,
+        subtitle: subtitle,
+        subtitleStyle: isError ? TextStyle(color: context.dsColors.danger.text) : null,
+        subtitleMaxLines: null,
+        trailing: trailing,
+        flush: flush,
+        enabled: changed != null,
+        onTap: changed == null ? null : toggle,
+      ),
+    );
+  }
+}
+
+/// Dòng có nút radio ở đầu dòng (thay `RadioListTile`), đặt trong `RadioGroup<T>`: chạm cả dòng là chọn [value].
+class RadioRow<T> extends StatelessWidget {
+  const RadioRow({
+    super.key,
+    required this.value,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.enabled = true,
+    this.flush = false,
+  });
+
+  final T value;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final bool enabled;
+
+  /// Không đệm ngang (trong hộp thoại).
+  final bool flush;
+
+  @override
+  Widget build(BuildContext context) {
+    final group = RadioGroup.maybeOf<T>(context);
+    return MergeSemantics(
+      child: ListRow(
+        leading: Radio<T>(value: value, enabled: enabled),
+        title: title,
+        subtitle: subtitle,
+        subtitleMaxLines: null,
+        trailing: trailing,
+        flush: flush,
+        enabled: enabled,
+        onTap: !enabled || group == null ? null : () => group.onChanged(value),
+      ),
+    );
+  }
+}
+
+/// Dòng có nút chọn viên thuốc (thiết kế dai-tu-giao-dien): nút chọn cạnh tên, sát mép phải khi đủ chỗ; không đủ (chữ
+/// lớn, màn hẹp) thì nút chọn hết bề ngang dưới tên và dòng phụ ghi [selectedLabel].
+class PickerRow<T> extends StatelessWidget {
+  const PickerRow({
+    super.key,
+    this.leading,
+    required this.title,
+    required this.segments,
+    required this.selected,
+    required this.onChanged,
+    this.selectedLabel,
+  });
+
+  final Widget? leading;
+  final String title;
+  final List<PillSegment<T>> segments;
+  final T? selected;
+  final ValueChanged<T>? onChanged;
+
+  /// Giá trị đang chọn, hiện ở dòng phụ khi nút chọn xuống dưới.
+  final String? selectedLabel;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final theme = Theme.of(context);
+      final scaler = MediaQuery.textScalerOf(context);
+      final direction = Directionality.of(context);
+      double width(String text, TextStyle? style) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: direction,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        final w = painter.width;
+        painter.dispose();
+        return w;
+      }
+
+      // Bề rộng nút chọn theo từng ô (chữ đo ở độ đậm của ô đang chọn).
+      final label = theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600);
+      var picker = 0.0;
+      for (final s in segments) {
+        picker += PillSegmented.cellWidth(
+          hasIcon: s.icon != null,
+          hasLabel: s.label != null,
+          labelWidth: s.label == null ? 0 : width(s.label!, label),
+        );
+      }
+      final pad = GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg;
+      final lead = leading == null ? 0.0 : AppSize.iconBadge + AppSize.rowGap;
+      final room = box.maxWidth - pad - lead - AppSize.rowGap - picker - pad;
+      final titleStyle = theme.listTileTheme.titleTextStyle ?? theme.textTheme.bodyLarge;
+      PillSegmented<T> pills({required bool expand}) =>
+          PillSegmented<T>(expand: expand, segments: segments, selected: selected, onChanged: onChanged);
+      if (width(title, titleStyle) <= room) {
+        return ListRow(
+          leading: leading,
+          title: title,
+          trailing: pills(expand: false),
+          // Nút chọn 36 cách mép dòng 8.
+          minHeight: AppSize.segmented + 2 * AppSpacing.sm,
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListRow(leading: leading, title: title, subtitle: selectedLabel),
+          Padding(padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.md), child: pills(expand: true)),
+        ],
+      );
+    },
+  );
 }

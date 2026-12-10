@@ -63,58 +63,66 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
       body: ListenableBuilder(
         listenable: vm,
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm).withSystemBottom(context),
+          padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
           children: [
             // Thẻ ở Hôm nay theo độ quan trọng giảm dần (chủ dự án 10/12/2026, thay thứ tự trên màn của đặc tả
             // today-compact, phần 4): lịch uống bổ sung, năng lượng, nước, gợi ý. Thẻ gợi ý và thẻ Nước, Năng lượng tắt
             // được, cảnh báo vượt giới hạn và dòng thận trọng thì không (đặc tả next-dose-card). "Hiện số calo" nằm cạnh
             // "Năng lượng" (chủ dự án chọn 09/12/2026); công tắc bật là hiện, như các công tắc khác, dù áp cho mọi màn.
-            SectionHeader(l10n.displayTodayCardsHeader),
-            SwitchListTile(
-              title: Text(l10n.displayShowUpcomingDose),
-              subtitle: Text(l10n.displayShowUpcomingDoseHint),
-              value: vm.showUpcomingDose,
-              onChanged: vm.setShowUpcomingDose.execute,
-            ),
-            SwitchListTile(
-              title: Text(l10n.displayShowEnergyCard),
-              subtitle: Text(l10n.displayShowEnergyCardHint),
-              value: vm.showEnergyCard,
-              onChanged: vm.setShowEnergyCard.execute,
-            ),
-            SwitchListTile(
-              title: Text(l10n.displayShowCalories),
-              subtitle: Text(l10n.displayShowCaloriesHint),
-              value: !vm.hideCalories,
-              onChanged: (show) => vm.setHideCalories.execute(!show),
-            ),
-            SwitchListTile(
-              title: Text(l10n.displayShowWaterCard),
-              subtitle: Text(l10n.displayShowWaterCardHint),
-              value: vm.showWaterCard,
-              onChanged: vm.setShowWaterCard.execute,
-            ),
-            SwitchListTile(
-              title: Text(l10n.displayShowTipCard),
-              subtitle: Text(l10n.displayShowTipCardHint),
-              value: vm.showTipCard,
-              onChanged: vm.setShowTipCard.execute,
+            SectionHeader.aboveCard(l10n.displayTodayCardsHeader, top: AppSpacing.sm),
+            Gutter(
+              child: GroupCard(
+                dividerInset: GroupCard.textRowTextInset,
+                children: [
+                  SwitchRow(
+                    title: l10n.displayShowUpcomingDose,
+                    subtitle: l10n.displayShowUpcomingDoseHint,
+                    value: vm.showUpcomingDose,
+                    onChanged: vm.setShowUpcomingDose.execute,
+                  ),
+                  SwitchRow(
+                    title: l10n.displayShowEnergyCard,
+                    subtitle: l10n.displayShowEnergyCardHint,
+                    value: vm.showEnergyCard,
+                    onChanged: vm.setShowEnergyCard.execute,
+                  ),
+                  SwitchRow(
+                    title: l10n.displayShowCalories,
+                    subtitle: l10n.displayShowCaloriesHint,
+                    value: !vm.hideCalories,
+                    onChanged: (show) => vm.setHideCalories.execute(!show),
+                  ),
+                  SwitchRow(
+                    title: l10n.displayShowWaterCard,
+                    subtitle: l10n.displayShowWaterCardHint,
+                    value: vm.showWaterCard,
+                    onChanged: vm.setShowWaterCard.execute,
+                  ),
+                  SwitchRow(
+                    title: l10n.displayShowTipCard,
+                    subtitle: l10n.displayShowTipCardHint,
+                    value: vm.showTipCard,
+                    onChanged: vm.setShowTipCard.execute,
+                  ),
+                ],
+              ),
             ),
             // Đơn vị hiện vitamin D (đặc tả ui-batch-3, mục C); engine vẫn tính theo mcg.
             Gutter(
               top: AppSpacing.lg,
-              child: Text(l10n.meVitaminDUnit, style: Theme.of(context).textTheme.bodyLarge),
-            ),
-            Gutter(
-              top: AppSpacing.sm,
-              child: SegmentedButton<bool>(
-                expandedInsets: EdgeInsets.zero,
-                segments: [
-                  ButtonSegment(value: false, label: Text(l10n.meVitaminDUnitUg)),
-                  ButtonSegment(value: true, label: Text(l10n.meVitaminDUnitIu)),
+              child: GroupCard(
+                children: [
+                  PickerRow<bool>(
+                    title: l10n.meVitaminDUnit,
+                    segments: [
+                      PillSegment(value: false, label: l10n.meVitaminDUnitUg),
+                      PillSegment(value: true, label: l10n.meVitaminDUnitIu),
+                    ],
+                    selected: vm.vitaminDIu,
+                    onChanged: vm.setVitaminDIu.execute,
+                    selectedLabel: vm.vitaminDIu ? l10n.meVitaminDUnitIu : l10n.meVitaminDUnitUg,
+                  ),
                 ],
-                selected: {vm.vitaminDIu},
-                onSelectionChanged: (s) => vm.setVitaminDIu.execute(s.first),
               ),
             ),
           ],

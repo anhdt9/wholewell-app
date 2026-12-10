@@ -64,7 +64,7 @@ class PrivacyScreen extends StatelessWidget {
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = viewModel;
-    final error = Theme.of(context).colorScheme.error;
+    final ds = context.dsColors;
     final busy = vm.busy;
     final consentAt = vm.healthConsentAt;
     final driveText = vm.driveEnabled
@@ -76,23 +76,36 @@ class PrivacyScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
         children: [
-          SectionHeader(l10n.privacyConsentsHeader),
-          ListTile(
-            title: Text(l10n.privacyHealthConsent),
-            subtitle: Text(
-              consentAt == null ? l10n.privacyNoInfo : fmtBackupDateTime(consentAt),
-              style: tabularNumberStyle(null),
+          SectionHeader.aboveCard(l10n.privacyConsentsHeader, top: AppSpacing.sm),
+          Gutter(
+            child: GroupCard(
+              children: [
+                ListRow(
+                  leading: IconBadge(const Icon(Symbols.verified_user), tone: ds.brand),
+                  title: l10n.privacyHealthConsent,
+                  subtitle: consentAt == null ? l10n.privacyNoInfo : fmtBackupDateTime(consentAt),
+                ),
+                DestructiveTile(
+                  icon: Symbols.remove_moderator,
+                  label: l10n.privacyWithdraw,
+                  onPressed: busy
+                      ? null
+                      : () => confirmAndWithdrawConsent(context, driveEnabled: vm.driveEnabled, wipe: vm.wipeAll),
+                ),
+              ],
             ),
           ),
-          DestructiveTile(
-            icon: Symbols.remove_moderator,
-            label: l10n.privacyWithdraw,
-            onPressed: busy
-                ? null
-                : () => confirmAndWithdrawConsent(context, driveEnabled: vm.driveEnabled, wipe: vm.wipeAll),
+          SectionHeader.aboveCard(l10n.privacyCloudHeader),
+          Gutter(
+            child: GroupCard(
+              children: [
+                ListRow(
+                  leading: IconBadge(const Icon(Symbols.cloud), tone: ds.brand),
+                  title: driveText,
+                ),
+              ],
+            ),
           ),
-          SectionHeader(l10n.privacyCloudHeader),
-          Gutter(child: Text(driveText)),
           if (vm.pendingDriveDelete)
             Gutter(
               top: AppSpacing.md,
@@ -104,29 +117,39 @@ class PrivacyScreen extends StatelessWidget {
                 onDismiss: () => vm.resolvePendingDriveDelete.execute(false),
               ),
             ),
-          SectionHeader(l10n.privacyDocsHeader),
-          ListTile(
-            leading: const Icon(Symbols.description),
-            title: Text(l10n.onbPrivacyPolicy),
-            trailing: const Icon(Symbols.chevron_right),
-            onTap: () =>
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
+          SectionHeader.aboveCard(l10n.privacyDocsHeader),
+          Gutter(
+            child: GroupCard(
+              children: [
+                ListRow(
+                  leading: IconBadge(const Icon(Symbols.description), tone: ds.brand),
+                  title: l10n.onbPrivacyPolicy,
+                  trailing: const Icon(Symbols.chevron_right),
+                  onTap: () =>
+                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
+                ),
+              ],
+            ),
           ),
-          SectionHeader(l10n.privacyDataHeader),
+          SectionHeader.aboveCard(l10n.privacyDataHeader),
           // Hai dòng mở hộp thoại, không mở màn mới: không mũi tên (rà soát UX 04/12/2026, mục 28).
-          ListTile(
-            leading: const Icon(Symbols.download),
-            title: Text(l10n.privacyExport),
-            enabled: !busy,
-            onTap: () => _exportData(context),
-          ),
-          ListTile(
-            leading: const Icon(Symbols.delete),
-            title: Text(l10n.wipeAllAction),
-            textColor: error,
-            iconColor: error,
-            enabled: !busy,
-            onTap: () => confirmAndWipeAllData(context, driveEnabled: vm.driveEnabled, wipe: vm.wipeAll),
+          Gutter(
+            child: GroupCard(
+              children: [
+                ListRow(
+                  leading: IconBadge(const Icon(Symbols.download), tone: ds.brand),
+                  title: l10n.privacyExport,
+                  enabled: !busy,
+                  onTap: () => _exportData(context),
+                ),
+                DestructiveTile(
+                  label: l10n.wipeAllAction,
+                  onPressed: busy
+                      ? null
+                      : () => confirmAndWipeAllData(context, driveEnabled: vm.driveEnabled, wipe: vm.wipeAll),
+                ),
+              ],
+            ),
           ),
         ],
       ),

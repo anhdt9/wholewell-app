@@ -437,11 +437,6 @@ int _rawComponents(String code) => _rawComponentPatterns.fold(0, (n, r) => n + r
 
 /// Số chỗ tự dựng thành phần còn lại mỗi tệp (đếm ngày 10/12/2026). Chỉ được giảm.
 const _rawComponentAllowance = <String, int>{
-  'lib/ui/backup/widgets/backup_restore_screen.dart': 2,
-  'lib/ui/backup/widgets/backup_secret_dialog.dart': 4,
-  'lib/ui/backup/widgets/drive_consent_screen.dart': 1,
-  'lib/ui/backup/widgets/restore_drive_backup_screen.dart': 1,
-  'lib/ui/body_metrics_fields.dart': 2,
   'lib/ui/diary/widgets/diary_day_screen.dart': 1,
   'lib/ui/diary/widgets/diary_screen.dart': 1,
   'lib/ui/food/widgets/add_food_screen.dart': 6,
@@ -451,16 +446,7 @@ const _rawComponentAllowance = <String, int>{
   'lib/ui/home/widgets/home_screen.dart': 2,
   'lib/ui/log/widgets/water_log_screen.dart': 1,
   'lib/ui/log/widgets/workout_log_screen.dart': 3,
-  'lib/ui/me/widgets/day_times_screen.dart': 1,
-  'lib/ui/me/widgets/display_settings_screen.dart': 6,
-  'lib/ui/me/widgets/me_screen.dart': 4,
-  'lib/ui/me/widgets/notification_settings_screen.dart': 4,
-  'lib/ui/me/widgets/privacy_screen.dart': 4,
-  'lib/ui/me/widgets/sources_screen.dart': 2,
-  'lib/ui/me/widgets/wipe_data_dialog.dart': 1,
   'lib/ui/nutrient/widgets/nutrient_detail_screen.dart': 9,
-  'lib/ui/onboarding/widgets/consent_view.dart': 3,
-  'lib/ui/onboarding/widgets/welcome_view.dart': 2,
   'lib/ui/schedule/widgets/edit_schedule_screen.dart': 3,
   'lib/ui/schedule/widgets/reminder_confirm_sheet.dart': 2,
   'lib/ui/schedule/widgets/repeat_section.dart': 2,

@@ -50,6 +50,7 @@ class ConsentView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     final error = errorText;
+    final brand = context.dsColors.brand;
     const chevron = Icon(Symbols.chevron_right);
     return StepScaffold(
       stepLabel: stepLabel,
@@ -67,30 +68,51 @@ class ConsentView extends StatelessWidget {
             top: AppSpacing.sm,
             child: Text(l10n.onbConsentHeader, style: t.headlineSmall),
           ),
-          Gutter(top: AppSpacing.md, child: Text(l10n.onbConsentIntro)),
-          Gutter(top: AppSpacing.md, child: Text(l10n.onbConsentPointEncrypted)),
-          Gutter(top: AppSpacing.sm, child: Text(l10n.onbConsentPointNoShare)),
-          Gutter(top: AppSpacing.sm, bottom: AppSpacing.md, child: Text(l10n.onbConsentPointControl)),
-          ListTile(
-            leading: const Icon(Symbols.description),
-            title: Text(l10n.onbReadFull),
-            trailing: chevron,
-            enabled: !busy,
-            onTap: () => _showFullDetails(context),
+          Gutter(
+            top: AppSpacing.md,
+            child: Text(l10n.onbConsentIntro, style: t.bodyLarge),
           ),
-          ListTile(
-            leading: const Icon(Symbols.verified_user),
-            title: Text(l10n.onbPrivacyPolicy),
-            trailing: chevron,
-            enabled: !busy,
-            onTap: () =>
-                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
+          Gutter(
+            top: AppSpacing.md,
+            child: Text(l10n.onbConsentPointEncrypted, style: t.bodyLarge),
           ),
-          CheckboxListTile(
-            value: agreed,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(l10n.onbConsentAgree),
-            onChanged: busy ? null : (v) => onAgreedChanged(v == true),
+          Gutter(
+            top: AppSpacing.sm,
+            child: Text(l10n.onbConsentPointNoShare, style: t.bodyLarge),
+          ),
+          Gutter(
+            top: AppSpacing.sm,
+            bottom: AppSpacing.md,
+            child: Text(l10n.onbConsentPointControl, style: t.bodyLarge),
+          ),
+          Gutter(
+            child: GroupCard(
+              children: [
+                ListRow(
+                  leading: IconBadge(const Icon(Symbols.description), tone: brand),
+                  title: l10n.onbReadFull,
+                  trailing: chevron,
+                  enabled: !busy,
+                  onTap: () => _showFullDetails(context),
+                ),
+                ListRow(
+                  leading: IconBadge(const Icon(Symbols.verified_user), tone: brand),
+                  title: l10n.onbPrivacyPolicy,
+                  trailing: chevron,
+                  enabled: !busy,
+                  onTap: () =>
+                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
+                ),
+              ],
+            ),
+          ),
+          Gutter(
+            top: AppSpacing.md,
+            child: GroupCard(
+              children: [
+                CheckboxRow(value: agreed, title: l10n.onbConsentAgree, onChanged: busy ? null : onAgreedChanged),
+              ],
+            ),
           ),
           if (error != null) Gutter(top: AppSpacing.sm, child: FieldErrorText(error)),
         ],

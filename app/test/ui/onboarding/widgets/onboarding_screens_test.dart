@@ -64,8 +64,9 @@ Future<void> _answer(
 bool _canTap(WidgetTester tester, String label) =>
     tester.widget<FilledButton>(find.widgetWithText(FilledButton, label)).onPressed != null;
 
-Set<Sex> _selectedSex(WidgetTester tester) =>
-    tester.widget<SegmentedButton<Sex>>(find.byType(SegmentedButton<Sex>)).selected;
+Set<Sex> _selectedSex(WidgetTester tester) => {
+  ?tester.widget<PillSegmented<Sex>>(find.byType(PillSegmented<Sex>)).selected,
+};
 
 /// Câu trả lời của thanh Có/Không đầu tiên (câu mang thai khi đang chọn Nữ).
 Set<bool> _firstYesNo(WidgetTester tester) => {
@@ -91,7 +92,7 @@ Future<void> _fillBody(WidgetTester tester) async {
   await tester.enterText(find.widgetWithText(TextField, 'Chiều cao'), '170');
   await tester.enterText(find.widgetWithText(TextField, 'Cân nặng'), '65');
   await tester.pumpAndSettle();
-  await _tap(tester, find.widgetWithText(RadioListTile<ActivityLevel>, 'Vận động nhẹ'));
+  await _tap(tester, find.widgetWithText(RadioRow<ActivityLevel>, 'Vận động nhẹ'));
 }
 
 void main() {
@@ -153,7 +154,7 @@ void main() {
     expect(find.text(_pregnantQuestion), findsNothing);
     await _tap(tester, find.text('Tiếp tục'));
     expect(find.text('2/3'), findsOneWidget);
-    await _tap(tester, find.byType(CheckboxListTile));
+    await _tap(tester, find.byType(CheckboxRow));
     await _tap(tester, find.text('Đồng ý và tiếp tục'));
     expect(repo.calls, ['first:30:male:false']);
   });
@@ -251,7 +252,7 @@ void main() {
         viewModel: _vm(repo, settings: _consented(age: 30, sex: Sex.male)),
       ),
     );
-    expect(find.byType(SegmentedButton<Sex>), findsNothing);
+    expect(find.byType(PillSegmented<Sex>), findsNothing);
     expect(find.text('Giới tính sinh học'), findsNothing);
 
     await _fillBody(tester);

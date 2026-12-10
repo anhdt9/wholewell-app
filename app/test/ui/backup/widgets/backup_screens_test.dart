@@ -8,13 +8,13 @@ import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/domain/models/pending_delete_outcome.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
 import 'package:wholewell/ui/backup/view_models/backup_view_model.dart';
 import 'package:wholewell/ui/backup/widgets/backup_restore_screen.dart';
 import 'package:wholewell/ui/backup/widgets/create_backup_screen.dart';
 import 'package:wholewell/ui/backup/widgets/drive_consent_screen.dart';
 import 'package:wholewell/ui/backup/widgets/restore_backup_screen.dart';
 import 'package:wholewell/ui/backup/widgets/restore_drive_backup_screen.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 
 import '../../../../testing/fakes/fake_backup_repository.dart';
 import '../../../../testing/fakes/fake_settings_repository.dart';
@@ -41,7 +41,7 @@ void main() {
     tester,
   ) async {
     await pumpScreen(tester, BackupRestoreScreen(viewModel: _vm(FakeBackupRepository())));
-    Finder cardOf(String text) => find.ancestor(of: find.text(text), matching: find.byType(Card));
+    Finder cardOf(String text) => find.ancestor(of: find.text(text), matching: find.byType(AppCard));
     final local = cardOf('Tệp mã hóa trên máy');
     final cloud = cardOf('Google Drive (tùy chọn)');
     expect(local, findsOneWidget);

@@ -247,7 +247,8 @@ List<String> _filledButtons(WidgetTester tester) => [
       ].join(' '),
 ];
 
-/// Từ bị bẻ làm hai dòng (vd. "Car / b"). Chỗ được ngắt: khoảng trắng, gạch nối, gạch chéo, dấu chấm; riêng
+/// Từ bị bẻ làm hai dòng (vd. "Car / b"). Chỗ được ngắt: khoảng trắng, gạch nối, gạch chéo, dấu chấm, ký tự ngắt
+/// không thấy được \u200B (đường dẫn dài ở Nguồn số liệu); riêng
 /// đơn vị "km/h" không được ngắt.
 List<String> _brokenWords(WidgetTester tester) {
   final broken = <String>[];
@@ -255,7 +256,7 @@ List<String> _brokenWords(WidgetTester tester) {
     final paragraph = e.renderObject! as RenderParagraph;
     // Địa chỉ thư không có chỗ ngắt tự nhiên, được phép ngắt bất kỳ đâu.
     final text = paragraph.text.toPlainText().replaceAllMapped(RegExp(r'\S+@\S+'), (m) => ' ' * m[0]!.length);
-    for (final word in RegExp(r'km⁠?/⁠?h|[^\s\-–—/.]{2,}').allMatches(text)) {
+    for (final word in RegExp(r'km⁠?/⁠?h|[^\s\-–—/.\u200B]{2,}').allMatches(text)) {
       final boxes = paragraph.getBoxesForSelection(TextSelection(baseOffset: word.start, extentOffset: word.end));
       if (boxes.length < 2) continue;
       final centers = [for (final b in boxes) (b.top + b.bottom) / 2];

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/me/widgets/profile_screen.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
@@ -95,7 +96,7 @@ void main() {
       expect(keys.key, isNull);
 
       // Đánh dấu đồng ý -> tạo CSDL với mvp-1 và sang 3/3.
-      await tester.tap(find.byType(CheckboxListTile));
+      await tester.tap(find.byType(CheckboxRow));
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
         await tester.tap(find.text('Đồng ý và tiếp tục'));
@@ -106,7 +107,7 @@ void main() {
       expect(find.text('3/3'), findsOneWidget);
       expect(find.text('Xong'), findsOneWidget);
       // Giới tính đã chọn ở 1/3: lưu cùng đồng ý, 3/3 không hỏi lại.
-      expect(find.byType(SegmentedButton<Sex>), findsNothing);
+      expect(find.byType(PillSegmented<Sex>), findsNothing);
       expect((await tester.runAsync(state.journalDb.journal!.loadConsentProfile))?.sex, Sex.male);
       expect(keys.key, isNotNull);
       expect(dir.listSync(), isNotEmpty);
@@ -123,7 +124,7 @@ void main() {
       await pumpWholeWellApp(tester, state2);
       await tester.pumpAndSettle();
       expect(find.text('3/3'), findsOneWidget);
-      expect(find.byType(SegmentedButton<Sex>), findsNothing);
+      expect(find.byType(PillSegmented<Sex>), findsNothing);
 
       // Nhập sai chiều cao (= 0) -> chặn; nhập 110 -> nhắc nhẹ nhưng bấm Xong vào thẳng Hôm nay (mặc định hiện số calo).
       await tester.enterText(find.widgetWithText(TextField, 'Chiều cao'), '0');
@@ -134,7 +135,7 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'Chiều cao'), '110');
       await tester.pumpAndSettle();
       expect(find.text('Kiểm tra lại chiều cao.'), findsOneWidget);
-      final lowActive = find.widgetWithText(RadioListTile<ActivityLevel>, 'Vận động nhẹ');
+      final lowActive = find.widgetWithText(RadioRow<ActivityLevel>, 'Vận động nhẹ');
       await tester.ensureVisible(lowActive);
       await tester.pumpAndSettle();
       await tester.tap(lowActive);
@@ -158,7 +159,7 @@ void main() {
       await tester.pumpAndSettle();
       // CSDL thật: chờ lần ghi qua SettingsRepository và lần nạp lại của DiaryController bằng thời gian thật.
       await tester.runAsync(() async {
-        await tester.tap(find.widgetWithText(SwitchListTile, 'Hiện số calo'));
+        await tester.tap(find.widgetWithText(SwitchRow, 'Hiện số calo'));
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pumpAndSettle();
@@ -175,7 +176,7 @@ void main() {
       await tester.pumpAndSettle();
       // CSDL thật: chờ lần ghi qua SettingsRepository và lần nạp lại của DiaryController bằng thời gian thật.
       await tester.runAsync(() async {
-        await tester.tap(find.widgetWithText(SwitchListTile, 'Hiện số calo'));
+        await tester.tap(find.widgetWithText(SwitchRow, 'Hiện số calo'));
         await Future<void>.delayed(const Duration(milliseconds: 50));
       });
       await tester.pumpAndSettle();
@@ -232,7 +233,7 @@ void main() {
       expect(find.text('Xác nhận điều kiện'), findsOneWidget);
       expect(find.text('35'), findsOneWidget);
       // Giới tính trong hồ sơ cũ được điền sẵn.
-      expect(tester.widget<SegmentedButton<Sex>>(find.byType(SegmentedButton<Sex>)).selected, {Sex.female});
+      expect(tester.widget<PillSegmented<Sex>>(find.byType(PillSegmented<Sex>)).selected, Sex.female);
       // Chọn Không mang thai, Có bệnh mạn tính -> Đồng ý.
       await tester.tap(find.text('Không').first);
       await tester.tap(find.text('Có').last);
@@ -241,7 +242,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Xác nhận đồng ý'), findsOneWidget);
-      await tester.tap(find.byType(CheckboxListTile));
+      await tester.tap(find.byType(CheckboxRow));
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
         await tester.tap(find.text('Đồng ý và tiếp tục'));

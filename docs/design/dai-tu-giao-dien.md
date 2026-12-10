@@ -150,7 +150,7 @@ Dòng cao hơn chữ chừng 1,4 lần vì dấu tiếng Việt chồng nhau (�
 | Thanh trên | 56 ở trang tab; 52 ở trang con, biểu mẫu |
 | Thanh tab nổi | cao 60, lề 16, cách vùng cử chỉ 12 |
 | Tay kéo bảng đáy | 32 × 4 |
-| Công tắc | 40 × 24, nút tròn 18 |
+| Công tắc | 52 × 32 (cỡ của Flutter) |
 | Ô chọn, nút radio | 18 |
 
 ### Bo góc
@@ -238,7 +238,7 @@ Màn trong `app/lib/ui/<tính năng>/` chỉ ghép các widget này. Cột "Thay
 |---|---|---|
 | Nút chọn (`PillSegmented`) | `SegmentedButton`, `YesNoField` | Khung rãnh, tròn hết, cao 36, đệm 4. Ô chia đều, hoặc theo chữ khi đặt cạnh tiêu đề. Ô đang chọn: nền chọn, chữ thương hiệu (tông chữ) 13/18 đậm 600. Ô thường: chữ phụ, đậm 500. Không ✓, không viền. Ô chỉ có biểu tượng: biểu tượng 18 và tên cho trình đọc màn hình. Trình đọc màn hình đọc "đã chọn" |
 | Thẻ lọc (`PillChip`, hàng thẻ lọc) | `FilterChip`, `MealChips` | Cao 32, đệm ngang 12, tròn hết, 13/18. Đang chọn: nền chọn, chữ thương hiệu đậm 600. Thường: nền thẻ, viền mờ, chữ phụ đậm 500. Hai thẻ cách 8. Hàng thẻ cuộn ngang, thẻ đầu thẳng lề 16 |
-| Công tắc | `Switch` | 40 × 24, nút tròn 18. Bật: nền thương hiệu, nút trắng. Tắt: rãnh, viền ô nhập. Cả dòng là vùng chạm |
+| Công tắc | `Switch` | Cỡ của Flutter, 52 × 32 (thiết kế ban đầu 40 × 24, xem Điều chỉnh khi làm). Bật: nền thương hiệu, nút trắng. Tắt: rãnh, viền ô nhập. Cả dòng là vùng chạm |
 | Ô chọn, nút radio | `Checkbox`, `Radio` | 18 (ô chọn bo 4); chọn: thương hiệu; đặt ở đầu dòng |
 | Ô nhập | `TextField`, `TextFormField` | Cao 44, bo 12, nền thẻ. Viền 1 px viền ô nhập; đang gõ 2 px thương hiệu; lỗi 2 px đỏ. Nhãn trong ô 15/22 chữ phụ, nổi lên viền 12/16 khi có chữ. Đơn vị ở đuôi, chữ phụ. Chữ giúp, lỗi 12/16, cách ô 4; lỗi có biểu tượng. Hai ô xếp dọc cách 12; hai ô cạnh nhau cách 8 |
 | Danh sách thả | `DsDropdown` | như ô nhập, đuôi mũi tên xuống 18; menu: nền nổi, bo 12, dòng cao 40 |
@@ -646,7 +646,7 @@ Làm sau khi PR #205, #206 gộp. Mỗi PR có test đi kèm và cài bản dev 
      - trống, lỗi tải.
    - Test bộ thành phần.
    - Luật kiểm soát kèm danh sách ngoại lệ.
-3. **PR 3, biểu tượng.**
+3. **PR 3, biểu tượng** (làm sau cùng, sau PR 4d: đổi biểu tượng của mọi màn một lượt; chủ dự án đã cho tải gói `phosphoricons_flutter` 1.1.1 ngày 10/12/2026).
    - Thêm một gói Phosphor: giấy phép MIT, chạy được với Flutter 3.50; hỏi chủ dự án trước khi tải.
    - Thay mọi biểu tượng; ô biểu tượng nhận biểu tượng hai tông.
    - Kiểm cỡ APK không vượt ngân sách của `release.yml`.
@@ -700,6 +700,19 @@ PR 2 (thành phần, 10/12/2026):
   - chọn bữa (`MealChips`): thẻ lọc viên thuốc;
   - câu Có/Không (`YesNoField`): nút chọn viên thuốc.
 - **Luật kiểm trong `architecture_rules_test`:** đếm ngày 10/12/2026 có 155 chỗ tự dựng trong 47 tệp. Danh sách chỉ được giảm.
+
+PR 4a (Tôi, cài đặt, sao lưu, thiết lập ban đầu, trạng thái dữ liệu, 10/12/2026):
+- **Widget dòng thêm vào `design_system`**, vì nhiều màn cần:
+  - `SwitchRow`, `CheckboxRow`, `RadioRow`: chạm cả dòng là đổi, trình đọc màn hình đọc thành một mục có trạng thái;
+  - `PickerRow`: nút chọn cạnh tên khi đủ chỗ; chật thì xuống dưới, hết bề ngang, dòng phụ ghi giá trị đang chọn. Dòng cao 52 để nút 36 cách mép 8.
+- **Công tắc giữ cỡ của Flutter (52 × 32).** Flutter không cho đổi cỡ công tắc; tự vẽ lại thì mất trợ năng sẵn có.
+- **Ô chỉ có biểu tượng của nút chọn đệm ngang 8** (ô có chữ đệm 12), nên ba nút Giao diện vẫn cùng dòng với tên ở 320 dp.
+- **Dòng phụ của dòng cài đặt không giới hạn số hàng**, vì là lời giải thích cần đọc hết.
+- **Đoạn văn cần đọc trước khi đồng ý, lời giới thiệu đầu màn:** 15/22. Ghi chú, nguồn vẫn 12/16.
+- **Đường dẫn ở Nguồn số liệu** xuống dòng ở các dấu / _ - . để không bị bẻ giữa từ trong thẻ; mở, chép và trình đọc màn hình vẫn dùng đường dẫn gốc.
+- **Dòng phá hủy** (xóa toàn bộ, rút đồng ý, xóa khỏi nhật ký…) đổi ở mọi màn, vì là widget dùng chung.
+- **Quyền riêng tư:** dòng "Google Drive: chưa bật" thành một dòng có ô biểu tượng trong thẻ riêng.
+- Các màn của PR này không còn chỗ tự dựng thành phần; cả app còn 118 chỗ trong 33 tệp.
 
 ## Rủi ro
 

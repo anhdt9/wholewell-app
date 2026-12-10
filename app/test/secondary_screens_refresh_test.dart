@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/log_sheet.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import 'package:wholewell/ui/onboarding/widgets/onboarding_flow.dart';
@@ -212,8 +213,8 @@ void main() {
     await pumpApp(tester, state, OnboardingFlow(viewModel: testOnboardingViewModel(state)));
 
     expect(find.byType(CustomPaint), findsWidgets);
-    // Ba cam kết trong một thẻ viền, mỗi cam kết một dòng danh sách.
-    expect(find.descendant(of: find.byType(Card), matching: find.byType(ListTile)), findsNWidgets(3));
+    // Ba cam kết trong một thẻ nhóm, mỗi cam kết một dòng có ô biểu tượng.
+    expect(find.descendant(of: find.byType(GroupCard), matching: find.byType(ListRow)), findsNWidgets(3));
 
     await tester.tap(find.text('Bắt đầu'));
     await tester.pumpAndSettle();

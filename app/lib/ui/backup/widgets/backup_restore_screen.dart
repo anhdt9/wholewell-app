@@ -37,12 +37,11 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
           children: [
             Text(l10n.backupDisconnectBody),
             const SizedBox(height: AppSpacing.sm),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
+            CheckboxRow(
+              flush: true,
               value: deleteRemote,
-              onChanged: (v) => setDialogState(() => deleteRemote = v ?? false),
-              title: Text(l10n.backupDisconnectDeleteRemote),
+              onChanged: (v) => setDialogState(() => deleteRemote = v),
+              title: l10n.backupDisconnectDeleteRemote,
             ),
           ],
         ),
@@ -190,33 +189,9 @@ class _BackupPlaceCard extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card.outlined(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: theme.colorScheme.primaryContainer,
-                  foregroundColor: theme.colorScheme.onPrimaryContainer,
-                  child: Icon(icon),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Semantics(header: true, child: Text(title, style: theme.textTheme.titleMedium)),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            ...children,
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppCard(
+    icon: IconBadge(Icon(icon), tone: context.dsColors.brand),
+    title: title,
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+  );
 }

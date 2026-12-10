@@ -5,6 +5,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/me/widgets/display_settings_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
@@ -58,7 +59,7 @@ void main() {
     final repo = FakeSettingsRepository();
     await pumpScreen(tester, DisplaySettingsScreen(viewModel: _vm(repo)));
 
-    SwitchListTile tile(String title) => tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title));
+    SwitchRow tile(String title) => tester.widget<SwitchRow>(find.widgetWithText(SwitchRow, title));
     expect(tile('Hiện số calo').value, isTrue, reason: 'bật là hiện');
     expect(find.text('Thẻ ở màn Hôm nay'), findsOneWidget);
     expect(tile('Bạn có biết').value, isTrue);
@@ -98,7 +99,7 @@ void main() {
       ),
     );
 
-    SwitchListTile tile(String title) => tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title));
+    SwitchRow tile(String title) => tester.widget<SwitchRow>(find.widgetWithText(SwitchRow, title));
     // Chủ dự án 10/12/2026: theo độ quan trọng giảm dần (thay thứ tự thẻ trên màn); đơn vị vitamin D vẫn ở cuối.
     const order = ['Lần uống sắp tới', 'Năng lượng', 'Hiện số calo', 'Nước uống', 'Bạn có biết', 'Đơn vị vitamin D'];
     for (final t in order.take(5)) {

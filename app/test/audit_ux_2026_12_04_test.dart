@@ -13,6 +13,7 @@ import 'package:wholewell/domain/label_food_builder.dart';
 import 'package:wholewell/domain/number_format.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/core/activity_icon.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/log/view_models/workout_log_view_model.dart';
 import 'package:wholewell/ui/log/widgets/workout_log_screen.dart';
 import 'package:wholewell/ui/me/view_models/profile_view_model.dart';
@@ -428,7 +429,7 @@ void main() {
       usePhoneViewport(tester, size: const Size(400, 1800));
       final vm = _profileVm(FakeJournalDayRepository(), FakeSettingsRepository(const SettingsData(profile: _profile)));
       await pumpScreen(tester, ProfileScreen(viewModel: vm));
-      expect(find.byType(RadioListTile<ActivityLevel>), findsNWidgets(4));
+      expect(find.byType(RadioRow<ActivityLevel>), findsNWidgets(4));
       for (final text in [
         'Dưới 30 phút vận động vừa mỗi ngày',
         '30–59 phút vận động vừa mỗi ngày',

@@ -70,19 +70,13 @@ class SexField extends StatelessWidget {
       children: [
         Text(l10n.bodySexTitle, style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: AppSpacing.sm),
-        SegmentedButton<Sex>(
-          expandedInsets: EdgeInsets.zero,
-          emptySelectionAllowed: true,
+        PillSegmented<Sex>(
           segments: [
-            ButtonSegment(value: Sex.male, label: Text(l10n.sexMale)),
-            ButtonSegment(value: Sex.female, label: Text(l10n.sexFemale)),
+            PillSegment(value: Sex.male, label: l10n.sexMale),
+            PillSegment(value: Sex.female, label: l10n.sexFemale),
           ],
-          selected: {?value},
-          onSelectionChanged: changed == null
-              ? null
-              : (s) {
-                  if (s.isNotEmpty) changed(s.first);
-                },
+          selected: value,
+          onChanged: changed,
         ),
       ],
     );
@@ -138,29 +132,31 @@ class BodyMetricsFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Gutter(child: _measures(l10n)),
+        // Mức vận động: tiêu đề nhóm trên thẻ nhóm, mỗi mức một dòng có nút radio (thiết kế dai-tu-giao-dien).
+        SectionHeader.aboveCard(l10n.bodyActivityLevel),
         Gutter(
-          top: AppSpacing.lg,
-          child: Semantics(header: true, child: Text(l10n.bodyActivityLevel, style: t.bodyLarge)),
-        ),
-        RadioGroup<ActivityLevel>(
-          groupValue: level,
-          onChanged: (l) {
-            if (l != null) onLevelChanged(l);
-          },
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final l in ActivityLevel.values)
-                RadioListTile<ActivityLevel>(
-                  value: l,
-                  enabled: enabled,
-                  title: Text(l10n.activityLevel(l)),
-                  subtitle: Text(_description(l10n, l)),
-                ),
-            ],
+          child: RadioGroup<ActivityLevel>(
+            groupValue: level,
+            onChanged: (l) {
+              if (l != null) onLevelChanged(l);
+            },
+            child: GroupCard(
+              children: [
+                for (final l in ActivityLevel.values)
+                  RadioRow<ActivityLevel>(
+                    value: l,
+                    enabled: enabled,
+                    title: l10n.activityLevel(l),
+                    subtitle: _description(l10n, l),
+                  ),
+              ],
+            ),
           ),
         ),
-        Gutter(child: Text(l10n.bodyActivityNote, style: t.bodySmall)),
+        Gutter(
+          top: AppSpacing.sm,
+          child: Text(l10n.bodyActivityNote, style: t.bodySmall),
+        ),
         if (suggested != null)
           Gutter(
             top: AppSpacing.md,

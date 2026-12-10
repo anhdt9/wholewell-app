@@ -30,40 +30,52 @@ class SourcesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.meSources)),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm).withSystemBottom(context),
+        padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
         children: [
           Gutter(
             top: AppSpacing.sm,
             child: Text(l10n.sourcesPackVersion(pack.version), style: t.bodySmall),
           ),
-          SectionHeader(l10n.sourcesRulesHeader),
-          for (final (i, r) in pack.scheduleRules.indexed) ...[
-            if (i > 0) const Divider(),
-            _RuleItem(
-              rule: r,
-              sourceTitle: pack.sources[r.source]?.title ?? r.source,
-              highlighted: r.id == highlightRuleId,
-              openUrl: openUrl,
+          // Mỗi nhóm một thẻ nhóm, mỗi mục là dòng nhiều hàng (thiết kế dai-tu-giao-dien, Nguồn số liệu).
+          SectionHeader.aboveCard(l10n.sourcesRulesHeader),
+          Gutter(
+            child: GroupCard(
+              dividerInset: GroupCard.textRowTextInset,
+              children: [
+                for (final r in pack.scheduleRules)
+                  _RuleItem(
+                    rule: r,
+                    sourceTitle: pack.sources[r.source]?.title ?? r.source,
+                    highlighted: r.id == highlightRuleId,
+                    openUrl: openUrl,
+                  ),
+              ],
             ),
-          ],
-          SectionHeader(l10n.sourcesAllHeader),
-          for (final s in pack.sources.values)
-            Gutter(
-              top: AppSpacing.sm,
-              bottom: AppSpacing.sm,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(s.title, style: t.bodyLarge),
-                  _SourceLink(url: s.url, openUrl: openUrl, style: t.bodySmall),
-                  if (s.retrieved case final date?)
-                    Text(
-                      l10n.sourcesRetrievedDate(date),
-                      style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+          SectionHeader.aboveCard(l10n.sourcesAllHeader),
+          Gutter(
+            child: GroupCard(
+              dividerInset: GroupCard.textRowTextInset,
+              children: [
+                for (final s in pack.sources.values)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(s.title, style: t.bodyLarge),
+                        _SourceLink(url: s.url, openUrl: openUrl, style: t.bodySmall),
+                        if (s.retrieved case final date?)
+                          Text(
+                            l10n.sourcesRetrievedDate(date),
+                            style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          ),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );
@@ -86,11 +98,10 @@ class _RuleItem extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final color = highlighted ? cs.onSecondaryContainer : cs.onSurface;
     final small = t.bodySmall?.copyWith(color: color);
-    return ColoredBox(
-      color: highlighted ? cs.secondaryContainer : Colors.transparent,
-      child: Gutter(
-        top: AppSpacing.sm,
-        bottom: AppSpacing.sm,
+    return DecoratedBox(
+      decoration: BoxDecoration(color: highlighted ? cs.secondaryContainer : null),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -137,21 +148,31 @@ class _SourceLink extends StatelessWidget {
       ..showSnackBar(SnackBar(content: Text(copied)));
   }
 
+  /// Đường dẫn để hiện: thêm chỗ ngắt dòng không thấy được sau / _ - . nên đường dẫn dài không bị bẻ giữa từ trong thẻ
+  /// hẹp. Mở và chép vẫn dùng [url] gốc.
+  static String _breakable(String url) => url.replaceAllMapped(RegExp('[/_.-]'), (m) => '${m[0]}\u200B');
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    if (openUrl == null) return SelectableText(url, style: style);
+    if (openUrl == null) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSize.minTarget),
+        child: SelectableText(url, style: style),
+      );
+    }
     return Semantics(
       link: true,
       child: InkWell(
         onTap: () => _open(context),
         onLongPress: () => _copy(context),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+          constraints: const BoxConstraints(minHeight: AppSize.minTarget),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: Text(
-              url,
+              _breakable(url),
+              semanticsLabel: url,
               style: style?.copyWith(
                 color: cs.primary,
                 decoration: TextDecoration.underline,

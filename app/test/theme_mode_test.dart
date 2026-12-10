@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/ui_state_keys.dart';
 import 'package:wholewell/domain/models/app_theme_mode.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/me/view_models/me_view_model.dart';
 import 'package:wholewell/ui/me/widgets/display_settings_screen.dart';
 import 'package:wholewell/ui/me/widgets/me_screen.dart';
@@ -26,7 +27,7 @@ MeViewModel _vm(FakeSettingsRepository settings) {
   return vm;
 }
 
-Finder get _picker => find.byType(SegmentedButton<AppThemeMode>);
+Finder get _picker => find.byType(PillSegmented<AppThemeMode>);
 
 void main() {
   // Dòng Giao diện chọn bố cục theo bề rộng chữ: đo bằng phông thật của app.
@@ -65,17 +66,19 @@ void main() {
       expect(find.text('Giao diện'), findsOneWidget);
       // Đủ chỗ: ba nút cùng dòng với tên, sát lề phải; nút đang chọn tô nền nên không có dòng phụ (chủ dự án 10/12/2026).
       expect(find.text('Theo hệ thống'), findsNothing, reason: 'không có dòng phụ khi ba nút cùng dòng');
-      // Nút chỉ có biểu tượng: tên nằm ở chú thích (đọc cho trình đọc màn hình).
+      // Ô chỉ có biểu tượng: tên đọc cho trình đọc màn hình.
+      final semantics = tester.ensureSemantics();
       for (final name in ['Theo hệ thống', 'Sáng', 'Tối']) {
-        expect(find.byTooltip(name), findsOneWidget, reason: name);
+        expect(find.bySemanticsLabel(name), findsOneWidget, reason: name);
       }
-      expect(tester.widget<SegmentedButton<AppThemeMode>>(_picker).selected, {AppThemeMode.system});
+      semantics.dispose();
+      expect(tester.widget<PillSegmented<AppThemeMode>>(_picker).selected, AppThemeMode.system);
 
-      await tester.tap(find.byTooltip('Tối'));
+      await tester.tap(find.byIcon(Symbols.dark_mode));
       await tester.pumpAndSettle();
       expect(settings.writes, ['theme:dark']);
       expect(vm.themeMode, AppThemeMode.dark);
-      expect(tester.widget<SegmentedButton<AppThemeMode>>(_picker).selected, {AppThemeMode.dark});
+      expect(tester.widget<PillSegmented<AppThemeMode>>(_picker).selected, AppThemeMode.dark);
 
       // Màn Hiển thị chỉ còn các tùy chọn về số liệu và thẻ ở Hôm nay.
       await pumpScreen(tester, DisplaySettingsScreen(viewModel: vm));
@@ -86,14 +89,17 @@ void main() {
   );
 
   for (final width in [320.0, 400.0]) {
-    testWidgets('tab Tôi, ${width.round()} dp, chữ 100%: Giao diện một dòng, ba nút 48 dp sát lề phải', (tester) async {
+    testWidgets('tab Tôi, ${width.round()} dp, chữ 100%: Giao diện một dòng, nút chọn sát mép phải thẻ', (
+      tester,
+    ) async {
       usePhoneViewport(tester, size: Size(width, 1400));
       final vm = _vm(FakeSettingsRepository())..activate();
       await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: vm)));
       final title = tester.getRect(find.text('Giao diện'));
       final picker = tester.getRect(_picker);
-      expect(picker.width, 3 * 48, reason: 'mỗi nút đúng vùng chạm 48 dp');
-      expect(picker.right, width - 16, reason: 'sát lề phải như mũi tên của các dòng khác');
+      expect(picker.height, AppSize.segmented);
+      // Thẻ cách lề màn 16, dòng đệm 12 (thiết kế dai-tu-giao-dien).
+      expect(picker.right, width - 16 - 12, reason: 'sát mép phải như mũi tên của các dòng khác');
       expect(picker.left, greaterThan(title.right));
       expect(picker.center.dy, moreOrLessEquals(title.center.dy, epsilon: 1), reason: 'cùng một dòng');
       final paragraph = tester.renderObject<RenderParagraph>(find.text('Giao diện'));
@@ -125,7 +131,7 @@ void main() {
     final picker = tester.getRect(_picker);
     expect(find.text('Theo hệ thống'), findsOneWidget, reason: 'giá trị đang chọn ở dòng phụ');
     expect(picker.top, greaterThan(title.bottom));
-    expect(picker.width, 320 - 32);
+    expect(picker.width, 320 - 32 - 24, reason: 'hết bề ngang trong thẻ (lề 16, đệm 12)');
     expect(tester.takeException(), isNull);
   });
 

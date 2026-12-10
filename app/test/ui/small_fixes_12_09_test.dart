@@ -52,7 +52,8 @@ void main() {
 
       await pumpScreen(tester, SourcesScreen(pack: testPack, openUrl: links.open));
       final url = testPack.scheduleRules.first.url;
-      final link = find.text(url).first;
+      // Chữ hiện có thêm chỗ ngắt dòng không thấy được; trình đọc màn hình vẫn đọc đúng đường dẫn gốc.
+      final link = find.byWidgetPredicate((w) => w is Text && w.semanticsLabel == url).first;
       expect(
         find.ancestor(of: link, matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.link == true)),
         findsOneWidget,

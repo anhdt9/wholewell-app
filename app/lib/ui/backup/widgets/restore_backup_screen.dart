@@ -157,11 +157,11 @@ class _RestoreBackupScreenState extends State<RestoreBackupScreen> {
       busyMessage: l10n.restoreDecrypting,
       hasChanges: () => _picked != null || _secretCtl.text.isNotEmpty,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Gutter(child: Text(l10n.restoreFileIntro)),
+            Gutter(child: Text(l10n.restoreFileIntro, style: Theme.of(context).textTheme.bodyLarge)),
             Gutter(
               top: AppSpacing.lg,
               child: FilledButton.tonalIcon(

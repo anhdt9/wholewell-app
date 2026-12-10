@@ -141,7 +141,7 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
         busyMessage: l10n.driveDownloading,
         hasChanges: () => _secretCtl.text.isNotEmpty,
         body: SingleChildScrollView(
-          padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
+          padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _body(l10n)),
         ),
       ),
@@ -183,28 +183,27 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
       else if (backups.isEmpty)
         Gutter(top: AppSpacing.sm, child: Text(l10n.driveNoBackups))
       else ...[
-        SectionHeader(l10n.driveChooseBackup),
-        RadioGroup<String>(
-          groupValue: _selectedId,
-          onChanged: (id) => setState(() {
-            _selectedId = id;
-            _secretError = null;
-          }),
-          child: Column(
-            children: [
-              for (final b in backups)
-                RadioListTile(
-                  value: b.id,
-                  title: Text(
-                    l10n.driveBackupItem(fmtBackupDateTime(b.modifiedAt), (b.sizeBytes / 1024).ceil()),
-                    style: tabularNumberStyle(null),
+        SectionHeader.aboveCard(l10n.driveChooseBackup),
+        Gutter(
+          child: RadioGroup<String>(
+            groupValue: _selectedId,
+            onChanged: (id) => setState(() {
+              _selectedId = id;
+              _secretError = null;
+            }),
+            child: GroupCard(
+              children: [
+                for (final b in backups)
+                  RadioRow(
+                    value: b.id,
+                    title: l10n.driveBackupItem(fmtBackupDateTime(b.modifiedAt), (b.sizeBytes / 1024).ceil()),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
         Gutter(
-          top: AppSpacing.sm,
+          top: AppSpacing.md,
           child: RestoreSecretField(
             controller: _secretCtl,
             errorText: _secretError,
