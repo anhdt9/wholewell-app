@@ -220,8 +220,8 @@ void main() {
     final vm = DayTimesViewModel(settings: FakeSettingsRepository());
     addTearDown(vm.dispose);
     await pumpScreen(tester, DayTimesScreen(viewModel: vm));
-    expect(find.byIcon(Symbols.edit), findsNWidgets(5), reason: 'thức dậy, ba bữa, đi ngủ');
-    expect(find.byIcon(Symbols.chevron_right), findsNothing);
+    expect(find.byIcon(AppIcons.edit), findsNWidgets(5), reason: 'thức dậy, ba bữa, đi ngủ');
+    expect(find.byIcon(AppIcons.chevronRight), findsNothing);
   });
 
   test('Nhắc giờ: bật xin quyền rồi lưu đồng ý; tắt hủy lịch rồi rút đồng ý; hiện tên sản phẩm', () async {
@@ -389,7 +389,7 @@ void main() {
     expect(find.text('Chưa xuất được dữ liệu. Thử lại, hoặc chọn chỗ lưu khác.'), findsOneWidget);
 
     final withdraw = find.widgetWithText(ListTile, 'Rút đồng ý');
-    expect(find.descendant(of: withdraw, matching: find.byIcon(Symbols.remove_moderator)), findsOneWidget);
+    expect(find.descendant(of: withdraw, matching: find.byIcon(AppDuotone.withdrawConsent.secondary)), findsOneWidget);
     await tester.tap(withdraw);
     await tester.pumpAndSettle();
     expect(tester.widget<CheckboxRow>(find.byType(CheckboxRow)).value, isTrue);

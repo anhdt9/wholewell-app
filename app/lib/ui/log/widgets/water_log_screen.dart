@@ -180,7 +180,7 @@ class _WaterFormState extends State<_WaterForm> {
             child: GroupCard(
               children: [
                 ValueTile(
-                  icon: Symbols.schedule,
+                  icon: AppDuotone.time,
                   tone: context.dsColors.series4,
                   label: l10n.waterTime,
                   value: fmtTime24(_at),

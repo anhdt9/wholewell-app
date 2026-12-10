@@ -187,13 +187,13 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
             child: GroupCard(
               children: [
                 ValueTile(
-                  icon: Symbols.calendar_today,
+                  icon: AppDuotone.calendar,
                   label: l10n.editDate,
                   value: fmtShortDay(l10n, vm.at),
                   onTap: _pickDate,
                 ),
                 ValueTile(
-                  icon: Symbols.schedule,
+                  icon: AppDuotone.time,
                   label: l10n.editTime,
                   value: fmtTime24(vm.at),
                   onTap: _pickTime,

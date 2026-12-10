@@ -24,9 +24,9 @@ class WelcomeView extends StatelessWidget {
     final pending = pendingDeleteCard;
 
     final commitments = [
-      (icon: Symbols.verified_user, text: l10n.onbCommitReference),
-      (icon: Symbols.smartphone, text: l10n.onbCommitOnDevice),
-      (icon: Symbols.wifi_off, text: l10n.onbCommitOffline),
+      (icon: AppDuotone.consent, text: l10n.onbCommitReference),
+      (icon: AppDuotone.device, text: l10n.onbCommitOnDevice),
+      (icon: AppDuotone.offline, text: l10n.onbCommitOffline),
     ];
 
     return StepScaffold(
@@ -67,7 +67,7 @@ class WelcomeView extends StatelessWidget {
               children: [
                 for (final c in commitments)
                   ListRow(
-                    leading: IconBadge(Icon(c.icon), tone: context.dsColors.brand),
+                    leading: IconBadge(c.icon, tone: context.dsColors.brand),
                     title: c.text,
                   ),
               ],

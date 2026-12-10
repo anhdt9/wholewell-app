@@ -37,7 +37,7 @@ class RepeatSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PickerRow<bool>(
-          leading: IconBadge(const Icon(Symbols.repeat), tone: context.dsColors.series2),
+          leading: IconBadge(AppDuotone.repeat, tone: context.dsColors.series2),
           title: l10n.scheduleRepeat,
           segments: [
             PillSegment(value: false, label: l10n.scheduleRepeatDaily),

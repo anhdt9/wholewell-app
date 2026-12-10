@@ -247,7 +247,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final logged = vm.sessionLogged;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: DsAppBar(
         title: Text(title),
         actionsPadding: FullScreenDialogScaffold.textActionPadding,
         actions: [
@@ -360,10 +360,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   );
 
   Widget _labelEntry(AppLocalizations l10n) => ListRow(
-    leading: IconBadge(const Icon(Symbols.edit), tone: context.dsColors.brand),
+    leading: IconBadge(AppDuotone.edit, tone: context.dsColors.brand),
     title: l10n.addFoodByLabel,
     subtitle: l10n.addFoodNoMatch,
-    trailing: const Icon(Symbols.chevron_right),
+    trailing: const Chevron(),
     onTap: _openLabelScreen,
   );
 
@@ -373,7 +373,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     onDelete: () => unawaited(_deleteLogged(f)),
     child: EntryTile(
       hideCalories: _vm.hideCalories,
-      leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified) ? Symbols.local_drink : Symbols.restaurant,
+      leadingIcon: f.lines.any((l) => l.source == IntakeSource.fortified) ? AppDuotone.fortifiedFood : AppDuotone.food,
       tone: context.dsColors.brand,
       title: f.name,
       subtitle: l10n.foodEntrySubtitle(f, withMeal: true),
@@ -404,8 +404,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     );
   }
 
-  static Widget _logNowBadge(BuildContext context) =>
-      IconBadge(const Icon(Symbols.add_circle), tone: context.dsColors.brand);
+  static Widget _logNowBadge(BuildContext context) => IconBadge(AppDuotone.addCircle, tone: context.dsColors.brand);
 
   /// Dòng "Ghi lại bữa {bữa} hôm qua" (hoặc "{d/m}"): ⊕ vì chạm là ghi ngay cả bữa; dòng phụ là tên các món, tối đa hai
   /// dòng (thiết kế food-repeat-meal).
@@ -438,7 +437,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   }
 
   Widget _buildCustomTile(AppLocalizations l10n, CustomFood c, {required bool showMenu}) => ListRow(
-    leading: IconBadge(const Icon(Symbols.bookmark), tone: context.dsColors.brand),
+    leading: IconBadge(AppDuotone.savedFood, tone: context.dsColors.brand),
     title: l10n.addFoodCustomTitle(c.name, fmt(c.labelBasisQty), c.labelBasisUnit),
     tags: [EstimateChip(label: l10n.addFoodSelfEntered)],
     trailing: Row(
@@ -448,14 +447,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
           RowMenuButton(
             tooltip: l10n.addFoodOptions,
             items: [
-              RowMenuItem(
-                icon: Symbols.bookmark_remove,
-                label: l10n.addFoodUnsave,
-                onPressed: () => _confirmArchiveCustom(c),
-              ),
+              RowMenuItem(icon: AppIcons.unsave, label: l10n.addFoodUnsave, onPressed: () => _confirmArchiveCustom(c)),
             ],
           ),
-        const Icon(Symbols.chevron_right),
+        const Chevron(),
       ],
     ),
     onTap: () => _openCustomPortion(c),
@@ -484,7 +479,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             CalorieText(displayKcal, hide: _vm.hideCalories),
             const SizedBox(width: AppSpacing.sm),
           ],
-          const Icon(Symbols.chevron_right),
+          const Chevron(),
         ],
       ),
       onTap: () => _openLibraryDetail(s),

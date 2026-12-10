@@ -7,7 +7,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, Symbols;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, AppIcons;
 import 'package:wholewell/ui/supplements/view_models/dsld_search_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/supplements_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/dsld_search_results.dart';
@@ -357,8 +357,8 @@ void main() {
       const next = '09:00 $longName';
       expect(find.text('07:00 Kẽm 15'), findsOneWidget);
       expect(find.text(next), findsOneWidget);
-      expect(find.byIcon(Symbols.check_box), findsOneWidget);
-      expect(find.byIcon(Symbols.check_box_outline_blank), findsOneWidget);
+      expect(find.byIcon(AppIcons.checkbox), findsOneWidget);
+      expect(find.byIcon(AppIcons.checkboxEmpty), findsOneWidget);
       // Dòng đầu (đã uống) ở trên dòng sau (chưa uống); mỗi dòng một dòng chữ, dài thì cắt.
       expect(tester.getTopLeft(find.text('07:00 Kẽm 15')).dy, lessThan(tester.getTopLeft(find.text(next)).dy));
       expect(tester.renderObject<RenderParagraph>(find.text(next)).didExceedMaxLines, isTrue);

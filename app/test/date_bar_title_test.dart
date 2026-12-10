@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show AppSize, Symbols;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppIcons, AppSize;
 
 import 'helpers/golden.dart';
 import 'helpers/pump_app.dart';
@@ -56,7 +56,7 @@ void main() {
     await withClock(Clock.fixed(DateTime(2026, 10, 27, 8)), () async {
       await pumpToday(tester);
 
-      expect(inBar(find.byIcon(Symbols.arrow_drop_down)), findsOneWidget);
+      expect(inBar(find.byIcon(AppIcons.dropDown)), findsOneWidget);
       expectWhole(tester, 'Hôm nay');
       expectWhole(tester, '27/10');
       // Tên ngày sát lề trái 16 dp, trước cụm ngày.
@@ -70,12 +70,16 @@ void main() {
       // ngày, › bắt đầu 4 dp trước mép phải nút ngày (ngay sau ▾).
       expect(prev.size, const Size.square(AppSize.iconButton));
       expect(next.size, const Size.square(AppSize.iconButton));
+      // Hai mũi tên cùng cỡ biểu tượng của thanh trên.
+      for (final icon in [AppIcons.chevronLeft, AppIcons.chevronRight]) {
+        expect(tester.getSize(inBar(find.byIcon(icon))), const Size.square(AppSize.barIcon), reason: '$icon');
+      }
       expect(label.left, moreOrLessEquals(date.left, epsilon: 0.5));
       expect(prev.right, moreOrLessEquals(label.left, epsilon: 0.5));
       expect(next.left, moreOrLessEquals(date.right - 4, epsilon: 0.5));
       expect(date.width - 4, greaterThanOrEqualTo(AppSize.iconButton), reason: 'phần nút ngày không bị › đè');
-      // Cụm ngày sát ô cuối 36 dp, ô cuối cách mép phải 10 để biểu tượng thẳng lề 16 (ô cuối luôn chừa, kể cả khi trống).
-      expect(next.right, moreOrLessEquals(360 - 10 - 36, epsilon: 0.5));
+      // Cụm ngày sát ô cuối 36 dp, ô cuối cách mép phải 9 để biểu tượng 22 thẳng lề 16 (ô cuối luôn chừa, kể cả khi trống).
+      expect(next.right, moreOrLessEquals(360 - 9 - 36, epsilon: 0.5));
       expect(prev.left, greaterThan(title.right));
       // Tiêu đề cỡ thường của trang tab (22 sp, khung K1 của thiết kế dai-tu-giao-dien) khi đủ chỗ.
       expect(

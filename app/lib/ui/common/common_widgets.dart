@@ -252,7 +252,7 @@ class _CollapsibleScheduleNoteState extends State<CollapsibleScheduleNote> {
         if (hidden > 0)
           TextButton.icon(
             onPressed: () => setState(() => _showAll = !_showAll),
-            icon: Icon(_showAll ? Symbols.expand_less : Symbols.expand_more),
+            icon: Icon(_showAll ? AppIcons.chevronUp : AppIcons.chevronDown),
             label: Text(_showAll ? l10n.scheduleNoteShowLess : l10n.scheduleNoteShowMore(hidden)),
           ),
         TextButton(onPressed: widget.onAcknowledge, child: Text(l10n.gotItAction)),
@@ -280,7 +280,7 @@ class TipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return NoticeCard(
-      icon: Symbols.lightbulb,
+      icon: AppDuotone.tip,
       title: l10n.tipCardTitle,
       message: text,
       actions: [
@@ -293,7 +293,7 @@ class TipCard extends StatelessWidget {
 
 /// Dòng mục đã ghi (chạm mở sửa, tôn trọng Ẩn số calo và cỡ chữ 200%).
 class EntryTile extends StatelessWidget {
-  final IconData leadingIcon;
+  final DuotoneIconData leadingIcon;
 
   /// Màu ô biểu tượng theo trụ cột (món, bổ sung, nước, buổi tập).
   final DsTone tone;
@@ -329,7 +329,7 @@ class EntryTile extends StatelessWidget {
     final meta = [Text(timeText, style: tabularNumberStyle(null)), if (hasKcal) CalorieText(kcal, hide: hideCalories)];
     final note = subtitle;
     return ListRow(
-      leading: IconBadge(Icon(leadingIcon), tone: tone),
+      leading: IconBadge(leadingIcon, tone: tone),
       title: title,
       tags: [if (isEstimate) const EstimateChip()],
       subtitle: large ? null : note,
@@ -369,7 +369,7 @@ class ValueTile extends StatelessWidget {
     this.errorText,
   });
 
-  final IconData icon;
+  final DuotoneIconData icon;
 
   /// Màu ô biểu tượng; null: màu chính của app.
   final DsTone? tone;
@@ -395,7 +395,7 @@ class ValueTile extends StatelessWidget {
         ),
     ];
     return ListRow(
-      leading: IconBadge(Icon(icon), tone: tone ?? context.dsColors.brand),
+      leading: IconBadge(icon, tone: tone ?? context.dsColors.brand),
       title: label,
       subtitleWidget: below.isEmpty
           ? null
@@ -404,9 +404,10 @@ class ValueTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (!large) valueText,
-          if (onTap != null) ...[const SizedBox(width: AppSpacing.sm), const Icon(Symbols.edit, size: 20)],
+          if (onTap != null) ...[const SizedBox(width: AppSpacing.sm), const Icon(AppIcons.edit)],
         ],
       ),
+      trailingOverhang: onTap == null ? 0 : AppSize.iconInset,
       enabled: onTap != null,
       onTap: onTap,
     );
@@ -493,7 +494,7 @@ class FieldErrorText extends StatelessWidget {
           ExcludeSemantics(
             child: SizedBox.square(
               dimension: AppSpacing.lg,
-              child: Icon(Symbols.error, size: 14, color: color),
+              child: Icon(AppIcons.error, size: 14, color: color),
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -519,7 +520,7 @@ class LoggingDayNote extends StatelessWidget {
       bottom: AppSpacing.md,
       child: Row(
         children: [
-          Icon(Symbols.calendar_today, size: 18, color: color),
+          Icon(AppIcons.calendar, size: 18, color: color),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
@@ -536,15 +537,15 @@ class LoggingDayNote extends StatelessWidget {
 /// Dòng xóa, rút đồng ý ở cuối trang: màu lỗi, biểu tượng đầu dòng để thấy là bấm được (ui-dong-bo, "Nhận ra chỗ bấm
 /// được"). Mở hộp thoại hoặc làm ngay, không mở màn mới nên không có mũi tên.
 class DestructiveTile extends StatelessWidget {
-  const DestructiveTile({super.key, required this.label, required this.onPressed, this.icon = Symbols.delete});
+  const DestructiveTile({super.key, required this.label, required this.onPressed, this.icon = AppDuotone.delete});
 
   final String label;
   final VoidCallback? onPressed;
-  final IconData icon;
+  final DuotoneIconData icon;
 
   @override
   Widget build(BuildContext context) => ListRow(
-    leading: IconBadge(Icon(icon), tone: context.dsColors.danger),
+    leading: IconBadge(icon, tone: context.dsColors.danger),
     title: label,
     destructive: true,
     enabled: onPressed != null,
@@ -664,15 +665,11 @@ class StepScaffold extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final progress = _parseStepProgress(stepLabel);
     return Scaffold(
-      appBar: AppBar(
+      appBar: DsAppBar(
         automaticallyImplyLeading: false,
         leading: onBack == null
             ? null
-            : IconButton(
-                tooltip: l10n.backAction,
-                icon: const Icon(Symbols.arrow_back),
-                onPressed: busy ? null : onBack,
-              ),
+            : IconButton(tooltip: l10n.backAction, icon: const Icon(AppIcons.back), onPressed: busy ? null : onBack),
         title: title != null ? Text(title!) : null,
         actionsPadding: EdgeInsets.zero,
         actions: [

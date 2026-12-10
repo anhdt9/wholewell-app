@@ -5,7 +5,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show Symbols;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppDuotone, AppIcons;
 import 'package:wholewell/ui/me/widgets/sources_screen.dart';
 
 import 'helpers/pump_app.dart';
@@ -141,8 +141,8 @@ void main() {
     await tester.dragUntilVisible(sources, find.byType(ListView).first, const Offset(0, -300));
     await tester.ensureVisible(sources);
     await tester.pumpAndSettle();
-    expect(find.descendant(of: sources, matching: find.byIcon(Symbols.menu_book)), findsOneWidget);
-    expect(find.descendant(of: sources, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+    expect(find.descendant(of: sources, matching: find.byIcon(AppDuotone.sources.secondary)), findsOneWidget);
+    expect(find.descendant(of: sources, matching: find.byIcon(AppIcons.chevronRight)), findsOneWidget);
     await tester.tap(sources);
     await tester.pumpAndSettle();
     expect(find.byType(SourcesScreen), findsOneWidget);

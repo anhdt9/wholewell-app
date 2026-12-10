@@ -66,7 +66,7 @@ Future<void> _twoNotices(AppBootstrap state) async {
   await state.addSchedule(fe, 435, 1, validFrom: dayKey(state.day));
 }
 
-Finder get _bell => find.byIcon(Symbols.notifications);
+Finder get _bell => find.byIcon(AppIcons.reminder);
 Finder get _badge => find.descendant(of: find.byType(AppBar), matching: find.byType(Badge));
 Finder _inSheet(Finder f) => find.descendant(of: find.byType(BottomSheet), matching: f);
 Finder get _markAll => _inSheet(find.text('Đánh dấu đã đọc'));
@@ -114,7 +114,7 @@ void main() {
     expect(_markAll, findsOneWidget);
     expect(find.bySemanticsLabel('Đánh dấu đã đọc mọi cảnh báo và lưu ý hôm nay'), findsOneWidget);
     expect(
-      find.descendant(of: _inSheet(find.bySubtype<TextButton>()), matching: find.byIcon(Symbols.done_all)),
+      find.descendant(of: _inSheet(find.bySubtype<TextButton>()), matching: find.byIcon(AppIcons.checkAll)),
       findsOneWidget,
       reason: 'nút chữ cạnh tiêu đề có biểu tượng',
     );

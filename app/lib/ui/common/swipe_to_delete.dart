@@ -35,7 +35,7 @@ class SwipeToDelete extends StatelessWidget {
             children: [
               Text(l10n.swipeDeleteLabel, style: TextStyle(color: cs.onError)),
               const SizedBox(width: AppSpacing.sm),
-              Icon(Symbols.delete, color: cs.onError),
+              Icon(AppIcons.delete, color: cs.onError),
             ],
           ),
         ),

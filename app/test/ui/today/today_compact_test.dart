@@ -79,7 +79,7 @@ void main() {
         expect(find.text(legend), findsOneWidget, reason: legend);
       }
       expect(find.text('Khuyến nghị'), findsNothing, reason: 'thu gọn: không có cột khoảng');
-      expect(_status(Symbols.check_circle), findsNothing, reason: 'thu gọn: chỉ còn dòng chất xơ, chưa đủ');
+      expect(_status(AppIcons.checkCircle), findsNothing, reason: 'thu gọn: chỉ còn dòng chất xơ, chưa đủ');
       expect(find.text('Chất xơ'), findsOneWidget, reason: 'dòng chất xơ luôn có');
       expect(find.text('Chất xơ tính theo gam, so với mức ước tính.'), findsOneWidget);
       expect(
@@ -90,7 +90,7 @@ void main() {
 
       await _tapVisible(tester, _summary);
       expect(find.text('Khuyến nghị'), findsOneWidget, reason: 'mở: bảng đầy đủ');
-      expect(_status(Symbols.check_circle), findsNWidgets(3));
+      expect(_status(AppIcons.checkCircle), findsNWidgets(3));
       for (final word in _statusWords) {
         expect(find.text(word), findsNothing, reason: 'chỉ có biểu tượng, không ghi "$word"');
       }
@@ -127,8 +127,8 @@ void main() {
 
       expect(_summary, findsNothing);
       expect(find.text('Khuyến nghị'), findsOneWidget);
-      expect(_status(Symbols.arrow_upward), findsOneWidget, reason: 'béo cao hơn');
-      expect(_status(Symbols.arrow_downward), findsWidgets, reason: 'đạm thấp hơn');
+      expect(_status(AppIcons.arrowUp), findsOneWidget, reason: 'béo cao hơn');
+      expect(_status(AppIcons.arrowDown), findsWidgets, reason: 'đạm thấp hơn');
       for (final word in _statusWords) {
         expect(find.text(word), findsNothing, reason: 'chỉ có biểu tượng, không ghi "$word"');
       }
@@ -160,7 +160,7 @@ void main() {
         reason: 'tên và lượng cùng một hàng',
       );
       expect(inBox(find.text('Vượt 10 g mỗi bữa: bữa trưa 18 g')), findsOneWidget);
-      expect(inBox(find.byIcon(Symbols.chevron_right)), findsNothing, reason: 'mục đường không mở được');
+      expect(inBox(find.byIcon(AppIcons.chevronRight)), findsNothing, reason: 'mục đường không mở được');
       expect(find.byType(UlWarningRow), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -193,7 +193,7 @@ void main() {
 
       await _tapVisible(tester, _summary);
       // Chữ lớn: bảng mỗi nhóm hai dòng, khoảng ghi trong dòng (không có cột "Khuyến nghị").
-      expect(_status(Symbols.check_circle), findsNWidgets(3));
+      expect(_status(AppIcons.checkCircle), findsNWidgets(3));
       expect(tester.takeException(), isNull);
       await expectA11yGuidelines(tester);
     });

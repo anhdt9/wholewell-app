@@ -48,7 +48,7 @@ class WarningsBox extends StatelessWidget {
           ),
           child: Row(
             children: [
-              ExcludeSemantics(child: Icon(Symbols.warning, size: 20, color: tone.onContainer)),
+              ExcludeSemantics(child: DuotoneIcon(AppDuotone.warning, size: 20, color: tone.onContainer)),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Semantics(
@@ -58,7 +58,7 @@ class WarningsBox extends StatelessWidget {
               ),
               IconButton(
                 tooltip: l10n.todayAlertHideTooltip,
-                icon: const Icon(Symbols.close),
+                icon: const Icon(AppIcons.close),
                 color: tone.onContainer,
                 onPressed: onClose,
               ),
@@ -182,10 +182,7 @@ class _WarningLines extends StatelessWidget {
               ),
             ),
           ),
-          if (chevron) ...[
-            const SizedBox(width: AppSpacing.sm),
-            Icon(Symbols.chevron_right, color: context.dsColors.textSecondary),
-          ],
+          if (chevron) ...[const SizedBox(width: AppSpacing.sm), const Chevron()],
         ],
       ),
     );

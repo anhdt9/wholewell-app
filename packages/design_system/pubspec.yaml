@@ -13,7 +13,8 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.11.1
-  material_symbols_icons: 4.2960.0
+  # Biểu tượng Phosphor (MIT): chỉ dùng hằng số và phông của gói; mọi biểu tượng khai ở lib/src/icons.dart.
+  phosphoricons_flutter: 1.1.1
 
 dev_dependencies:
   flutter_test:

@@ -109,7 +109,7 @@ class EnergyArcGauge extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Symbols.warning, size: 14, color: ww.onWarningContainer),
+              Icon(AppIcons.warning, size: 14, color: ww.onWarningContainer),
               const SizedBox(width: AppSpacing.xs),
               Text(
                 l10n.energyOverTarget(overKcal),

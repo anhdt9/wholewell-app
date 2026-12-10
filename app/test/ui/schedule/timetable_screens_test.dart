@@ -368,7 +368,7 @@ void main() {
       expect(find.text('Thêm giờ'), findsOneWidget);
 
       final ending = find.widgetWithText(ListTile, '22:00');
-      expect(find.descendant(of: ending, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+      expect(find.descendant(of: ending, matching: find.byIcon(AppIcons.chevronRight)), findsNothing);
       await tester.tap(find.text('22:00'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Sửa giờ'), findsNothing);
@@ -479,7 +479,7 @@ void main() {
         await tester.tap(find.text('Tạm dừng…'));
         await tester.pumpAndSettle();
         // Từ 4 sản phẩm trở lên bảng mở sẵn dạng hết màn (có ✕): vài sản phẩm đầu thấy ngay, không phải kéo lên.
-        expect(find.byIcon(Symbols.close), findsOneWidget);
+        expect(find.byIcon(AppIcons.close), findsOneWidget);
         for (final p in products.take(5)) {
           expect(find.text(p.name).hitTestable(), findsOneWidget, reason: p.name);
         }
@@ -560,15 +560,15 @@ void main() {
       await tester.tap(find.text('Tạm dừng…'));
       await tester.pumpAndSettle();
 
-      final calendar = tester.getRect(find.byIcon(Symbols.event));
-      final pencil = tester.getRect(find.byIcon(Symbols.edit));
+      final calendar = tester.getRect(find.byIcon(AppDuotone.calendar.secondary));
+      final pencil = tester.getRect(find.byIcon(AppIcons.edit));
       final label = tester.getRect(find.text('Uống lại từ'));
       final unknownTile = find.widgetWithText(CheckboxRow, 'Chưa biết ngày uống lại');
       final unknownBox = tester.getRect(find.descendant(of: unknownTile, matching: find.byType(Checkbox)));
       final unknownText = tester.getRect(find.text('Chưa biết ngày uống lại'));
       Rect box(String name) => tester.getRect(find.descendant(of: _tile(name), matching: find.byType(Checkbox)));
 
-      // Hình vuông 18 dp nằm giữa ô tích 40 dp: tâm ô tích trùng tâm biểu tượng, cạnh phải hình vuông trùng cạnh phải cây bút.
+      // Tâm ô tích trùng tâm biểu tượng lịch ở đầu dòng, trùng tâm cây bút ở đuôi dòng.
       for (final name in ['Cả lịch uống', 'Sản phẩm A', 'Sản phẩm B']) {
         expect(box(name).center.dx, closeTo(calendar.center.dx, 0.5), reason: '$name: ô tích cùng cột biểu tượng lịch');
         expect(
@@ -577,7 +577,7 @@ void main() {
           reason: '$name: chữ cùng cột "Uống lại từ"',
         );
       }
-      expect(unknownBox.center.dx + 9, closeTo(pencil.right, 0.5), reason: 'cạnh phải ô tích thẳng cây bút');
+      expect(unknownBox.center.dx, closeTo(pencil.center.dx, 0.5), reason: 'ô tích thẳng cột cây bút');
       expect(unknownText.right, lessThan(unknownBox.left + 1), reason: 'chữ đứng trước ô tích');
 
       // Thứ tự dọc: dòng ngày, rồi Chưa biết ngày uống lại, rồi danh sách sản phẩm (tách khỏi danh sách).
@@ -694,7 +694,7 @@ void main() {
       expect(find.text('Chỉ hôm nay'), findsOneWidget);
       final card = find.widgetWithText(ListTile, '21:30');
       expect(card, findsOneWidget);
-      expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+      expect(find.descendant(of: card, matching: find.byIcon(AppIcons.chevronRight)), findsNothing);
       expect(find.descendant(of: card, matching: find.text('Còn đến hết hôm nay')), findsNothing);
       await tester.tap(card);
       await tester.pumpAndSettle();
@@ -714,7 +714,7 @@ void main() {
       await pumpScreen(tester, ProductDetailScreen(viewModel: _Fakes(schedules: [_s(1, _a, 420), once]).detail(_a)));
       final row = find.widgetWithText(ListTile, 'Chỉ hôm nay: 1 viên lúc 21:30');
       expect(row, findsOneWidget);
-      expect(find.descendant(of: row, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+      expect(find.descendant(of: row, matching: find.byIcon(AppIcons.chevronRight)), findsNothing);
     });
   });
 
@@ -873,7 +873,7 @@ void main() {
       // Thẻ theo thứ chỉ gồm lịch có ngày kết thúc: không sửa được ở đây, như thẻ Mỗi ngày (không mũi tên).
       final ending = find.widgetWithText(ListTile, '07:00 · Thứ 2, 4, 6');
       expect(tester.widget<ListTile>(ending).onTap, isNull);
-      expect(find.descendant(of: ending, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+      expect(find.descendant(of: ending, matching: find.byIcon(AppIcons.chevronRight)), findsNothing);
 
       await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm C · 1 gói'));
       await tester.pumpAndSettle();
@@ -984,7 +984,7 @@ void main() {
       // Cùng bố cục: giờ ở tiêu đề, các dòng sản phẩm ở dòng phụ, đúng một mũi tên cho cả thẻ (không mũi tên từng dòng).
       for (final card in [daily, weeklyCard]) {
         expect(tester.widget<ListTile>(card).subtitle, isNotNull);
-        expect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+        expect(find.descendant(of: card, matching: find.byIcon(AppIcons.chevronRight)), findsOneWidget);
       }
       expect(find.descendant(of: weeklyCard, matching: find.text('Sản phẩm B · 1 viên')), findsOneWidget);
       expect(find.descendant(of: weeklyCard, matching: find.text('Sản phẩm C · 1 gói')), findsOneWidget);
@@ -999,9 +999,9 @@ void main() {
       tester,
     ) async {
       await _openTimetable(tester, _Fakes(schedules: [_s(1, _a, 420)]));
-      final dots = tester.getRect(find.byIcon(Symbols.more_vert).first);
-      final fold = tester.getRect(find.byIcon(Symbols.expand_less).first);
-      final row = tester.getRect(find.byIcon(Symbols.chevron_right).first);
+      final dots = tester.getRect(find.byIcon(AppIcons.more).first);
+      final fold = tester.getRect(find.byIcon(AppIcons.chevronUp).first);
+      final row = tester.getRect(find.byIcon(AppIcons.chevronRight).first);
       expect(dots.center.dx, closeTo(fold.center.dx, 0.5), reason: 'ba chấm thẳng cột mũi tên gập nhóm');
       expect(dots.center.dx, closeTo(row.center.dx, 0.5), reason: 'ba chấm thẳng cột mũi tên dòng giờ');
     });
@@ -1010,13 +1010,13 @@ void main() {
       await _openTimetable(tester, _Fakes(schedules: [_s(1, _a, 480), weekly(2, _b, 420, 1 | 4 | 16)]));
       expect(find.text('08:00'), findsOneWidget);
       expect(find.text('07:00 · Thứ 2, 4, 6'), findsOneWidget);
-      expect(find.byIcon(Symbols.expand_less), findsNWidgets(2), reason: 'mặc định mở cả hai nhóm');
+      expect(find.byIcon(AppIcons.chevronUp), findsNWidgets(2), reason: 'mặc định mở cả hai nhóm');
 
       await tester.tap(find.text('Mỗi ngày'));
       await tester.pumpAndSettle();
       expect(find.text('08:00'), findsNothing);
       expect(find.text('07:00 · Thứ 2, 4, 6'), findsOneWidget, reason: 'nhóm kia vẫn mở');
-      expect(find.byIcon(Symbols.expand_more), findsOneWidget);
+      expect(find.byIcon(AppIcons.chevronDown), findsOneWidget);
 
       await tester.tap(find.text('Theo thứ'));
       await tester.pumpAndSettle();

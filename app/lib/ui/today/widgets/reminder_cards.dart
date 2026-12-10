@@ -19,7 +19,7 @@ class AgeBumpedBanner extends StatelessWidget {
       message: l10n.todayAgeBumped(age),
       actions: [
         TextButton(onPressed: onEdit, child: Text(l10n.todayAgeBumpedEdit)),
-        IconButton(tooltip: l10n.todayAgeBumpedClose, icon: const Icon(Symbols.close), onPressed: onDismiss),
+        IconButton(tooltip: l10n.todayAgeBumpedClose, icon: const Icon(AppIcons.close), onPressed: onDismiss),
       ],
     );
   }
@@ -35,7 +35,7 @@ class LateReminderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return NoticeCard(
-      icon: Symbols.schedule,
+      icon: AppDuotone.time,
       title: l10n.todayLateReminderTitle,
       message: l10n.todayLateReminderBody,
       actions: [
@@ -60,7 +60,7 @@ class BackupReminderCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final days = daysSince;
     return NoticeCard(
-      icon: Symbols.cloud_upload,
+      icon: AppDuotone.backup,
       message: days == null ? l10n.backupRemindNever : l10n.backupRemindDays(days),
       actions: [
         TextButton(onPressed: onLater, child: Text(l10n.backupRemindLater)),

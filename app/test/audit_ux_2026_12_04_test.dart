@@ -369,7 +369,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Gần đây'), findsOneWidget);
         expect(find.text('Hoạt động khác'), findsOneWidget);
-        expect(find.widgetWithIcon(ListTile, Symbols.check), findsOneWidget);
+        expect(find.widgetWithIcon(ListTile, AppIcons.check), findsOneWidget);
         await tester.enterText(find.byType(TextField).last, 'không có hoạt động này');
         await tester.pumpAndSettle();
         expect(find.text('Không có hoạt động khớp.'), findsOneWidget);

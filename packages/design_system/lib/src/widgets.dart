@@ -4,11 +4,11 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'cards.dart';
 import 'ds_colors.dart';
+import 'icons.dart';
 import 'text_size.dart';
 import 'tokens.dart';
 
@@ -63,7 +63,7 @@ class NoticeCard extends StatelessWidget {
   final Color? accentColor;
 
   /// Biểu tượng đầu thẻ; mặc định theo [tone].
-  final IconData? icon;
+  final DuotoneIconData? icon;
   final String? title;
   final String? message;
 
@@ -109,12 +109,12 @@ class NoticeCard extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.only(top: iconTop),
                 child: ExcludeSemantics(
-                  child: Icon(
+                  child: DuotoneIcon(
                     icon ??
                         switch (tone) {
-                          NoticeTone.info => Symbols.info,
-                          NoticeTone.warning => Symbols.warning,
-                          NoticeTone.error => Symbols.error,
+                          NoticeTone.info => AppDuotone.info,
+                          NoticeTone.warning => AppDuotone.warning,
+                          NoticeTone.error => AppDuotone.error,
                         },
                     size: _noticeIconSize,
                     color: accent,
@@ -135,13 +135,7 @@ class NoticeCard extends StatelessWidget {
                             Expanded(
                               child: Text(title!, style: t.titleSmall?.copyWith(color: accent)),
                             ),
-                            if (trailing != null) ...[
-                              const SizedBox(width: AppSpacing.sm),
-                              IconTheme.merge(
-                                data: IconThemeData(color: accent),
-                                child: trailing!,
-                              ),
-                            ],
+                            if (trailing != null) ...[const SizedBox(width: AppSpacing.sm), trailing!],
                           ],
                         ),
                       if (title != null && (message != null || children.isNotEmpty))
@@ -281,9 +275,7 @@ class SectionHeader extends StatelessWidget {
       ),
     );
     final expanded = this.expanded;
-    final tail = expanded == null
-        ? trailing
-        : Icon(expanded ? Symbols.expand_less : Symbols.expand_more, color: context.dsColors.textSecondary);
+    final tail = expanded == null ? trailing : Chevron.expand(expanded: expanded);
     final row = Padding(
       padding: padding,
       child: tail == null
@@ -384,7 +376,7 @@ class ObjectHeader extends StatelessWidget {
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
-    this.icon = Symbols.inbox,
+    this.icon = AppDuotone.empty,
     this.title,
     required this.message,
     this.actionLabel,
@@ -395,7 +387,7 @@ class EmptyState extends StatelessWidget {
     this.tone,
   });
 
-  final IconData icon;
+  final DuotoneIconData icon;
 
   /// Màu của ô biểu tượng (trụ cột của màn); null: trung tính.
   final DsTone? tone;
@@ -447,7 +439,7 @@ class ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _CenteredState(
-    icon: Symbols.warning,
+    icon: AppDuotone.warning,
     tone: context.dsColors.danger,
     title: title,
     message: message,
@@ -467,7 +459,7 @@ class _CenteredState extends StatelessWidget {
     required this.actions,
   });
 
-  final IconData icon;
+  final DuotoneIconData icon;
   final DsTone? tone;
   final String? title;
   final String message;
@@ -483,7 +475,7 @@ class _CenteredState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconBadge(Icon(icon), tone: tone, large: true),
+            IconBadge(icon, tone: tone, large: true),
             const SizedBox(height: AppSpacing.md),
             if (title != null) ...[
               Text(title!, style: t.titleMedium, textAlign: TextAlign.center),
@@ -570,7 +562,7 @@ class ButtonSpinner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-    dimension: 18,
+    dimension: AppSize.buttonSpinner,
     child: CircularProgressIndicator(
       strokeWidth: 2,
       color: IconTheme.of(context).color,

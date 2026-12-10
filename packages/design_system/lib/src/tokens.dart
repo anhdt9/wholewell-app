@@ -45,17 +45,28 @@ abstract final class AppSize {
   /// Vùng chạm tối thiểu.
   static const double minTarget = 32;
 
-  /// Biểu tượng đuôi dòng, trong nút biểu tượng.
-  static const double icon = 24;
+  /// Biểu tượng trần trong thân, trong nút biểu tượng.
+  static const double icon = 20;
+
+  /// Biểu tượng ở thanh trên, thanh tab nổi.
+  static const double barIcon = 22;
+
+  /// Mũi tên ở đuôi dòng, đuôi thẻ.
+  static const double chevron = 16;
 
   /// Nút biểu tượng đứng riêng.
   static const double iconButton = 36;
 
-  /// Phần trong suốt mỗi bên của nút biểu tượng quanh biểu tượng của nó.
-  static const double iconButtonInset = (iconButton - icon) / 2;
+  /// Đuôi dòng thẳng một cột: nút biểu tượng ở đuôi lấn vào đệm cuối chừng này thì tâm biểu tượng trùng tâm mũi tên
+  /// ([chevron]) của dòng khác. [iconInset]: như vậy cho biểu tượng trần [icon] (bút chì của dòng giá trị).
+  static const double iconButtonInset = (iconButton - chevron) / 2;
+  static const double iconInset = (icon - chevron) / 2;
 
-  /// Phần trong suốt mỗi bên của ô chọn (ô chạm 40, hình vuông 18).
-  static const double checkboxInset = (40 - 18) / 2;
+  /// Phần trong suốt mỗi bên của nút ở thanh trên: lấn chừng này thì biểu tượng thẳng lề màn.
+  static const double barIconInset = (iconButton - barIcon) / 2;
+
+  /// Như [iconButtonInset], cho ô chọn ở đuôi dòng (ô chạm 40).
+  static const double checkboxInset = (40 - chevron) / 2;
 
   /// Nút chính, phụ, viền.
   static const double button = 40;
@@ -86,6 +97,10 @@ abstract final class AppSize {
 
   /// Ô biểu tượng lớn của trạng thái trống, lỗi (biểu tượng 24 bên trong).
   static const double iconBadgeLarge = 48;
+
+  /// Vòng quay khi tải (nét 3) và trong nút đang xử lý (nét 2).
+  static const double spinner = 24;
+  static const double buttonSpinner = 16;
 }
 
 /// Màu vẽ trên ảnh camera (khung ngắm, nút đèn): không theo chế độ sáng tối vì nền là ảnh, không phải màn.

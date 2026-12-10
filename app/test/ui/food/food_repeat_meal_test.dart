@@ -79,7 +79,7 @@ void main() {
     expect(_repeatRow, findsOneWidget);
     expect(find.text('Cơm trắng, Canh chua cá, Cá kho tộ'), findsOneWidget);
     expect(find.descendant(of: _repeatRow, matching: find.text('495 kcal')), findsOneWidget);
-    expect(find.descendant(of: _repeatRow, matching: find.byIcon(Symbols.add_circle)), findsOneWidget);
+    expect(find.descendant(of: _repeatRow, matching: find.byIcon(AppDuotone.addCircle.secondary)), findsOneWidget);
     expect(
       find.bySemanticsLabel('Ghi lại bữa trưa hôm qua, 3 món: Cơm trắng, Canh chua cá, Cá kho tộ'),
       findsOneWidget,

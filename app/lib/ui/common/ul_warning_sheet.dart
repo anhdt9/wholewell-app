@@ -63,7 +63,7 @@ class _UlWarningList extends StatelessWidget {
           if (i > 0) const SizedBox(height: AppSpacing.md),
           NoticeCard(
             tone: NoticeTone.error,
-            icon: Symbols.warning,
+            icon: AppDuotone.warning,
             title: l10n.scheduleUlAmount(
               pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
               units.text(f.nutrientId, f.amount),

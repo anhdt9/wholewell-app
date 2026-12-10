@@ -193,12 +193,12 @@ void main() {
 
     final old = find.widgetWithText(ListTile, 'Mỗi ngày 1 viên lúc 08:00');
     expect(find.descendant(of: old, matching: find.text('Còn đến hết hôm nay')), findsOneWidget);
-    expect(find.descendant(of: old, matching: find.byIcon(Symbols.chevron_right)), findsNothing);
+    expect(find.descendant(of: old, matching: find.byIcon(AppIcons.chevronRight)), findsNothing);
     expect(tester.widget<ListTile>(old).onTap, isNull);
 
     final next = find.widgetWithText(ListTile, 'Mỗi ngày 1 viên lúc 09:00');
     expect(find.descendant(of: next, matching: find.text('Từ ngày mai')), findsOneWidget);
-    expect(find.descendant(of: next, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+    expect(find.descendant(of: next, matching: find.byIcon(AppIcons.chevronRight)), findsOneWidget);
     expect(tester.widget<ListTile>(next).onTap, isNotNull);
     expect(find.text('Thêm lịch'), findsOneWidget);
   });
@@ -224,8 +224,8 @@ void main() {
 
     // "Sửa thành phần" là dòng bấm được có biểu tượng và mũi tên, không là nút chữ trông giống tiêu đề nhóm.
     final edit = find.widgetWithText(ListTile, 'Sửa thành phần');
-    expect(find.descendant(of: edit, matching: find.byIcon(Symbols.edit)), findsOneWidget);
-    expect(find.descendant(of: edit, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
+    expect(find.descendant(of: edit, matching: find.byIcon(AppDuotone.edit.secondary)), findsOneWidget);
+    expect(find.descendant(of: edit, matching: find.byIcon(AppIcons.chevronRight)), findsOneWidget);
     await tester.tap(edit);
     await tester.pumpAndSettle();
     expect(find.byType(ConfirmIngredientsScreen), findsOneWidget);
@@ -254,8 +254,8 @@ void main() {
     expect(section, findsOneWidget);
     expect(label, findsOneWidget);
     // Không còn là tiêu đề nhóm trơn: có mũi tên thu gọn như mục nhãn.
-    expect(find.descendant(of: section, matching: find.byIcon(Symbols.expand_more)), findsOneWidget);
-    expect(find.descendant(of: label, matching: find.byIcon(Symbols.expand_more)), findsOneWidget);
+    expect(find.descendant(of: section, matching: find.byIcon(AppIcons.chevronDown)), findsOneWidget);
+    expect(find.descendant(of: label, matching: find.byIcon(AppIcons.chevronDown)), findsOneWidget);
     // Không kẻ đường trên, dưới khi mở (như hai mục nhãn lúc thu gọn).
     for (final tile in [section, label]) {
       expect(tester.widget<ExpansionTile>(tile).shape, const Border());

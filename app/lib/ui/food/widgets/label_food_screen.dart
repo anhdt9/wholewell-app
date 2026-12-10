@@ -311,7 +311,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                       hint: l10n.labelSearchNutrient,
                       clearTooltip: l10n.searchClearTooltip,
                       anchor: (context, open) => ListRow(
-                        leading: IconBadge(const Icon(Symbols.add), tone: context.dsColors.brand),
+                        leading: IconBadge(AppDuotone.add, tone: context.dsColors.brand),
                         title: l10n.labelAddMicro,
                         onTap: open,
                       ),
@@ -418,7 +418,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
       trailingOverhang: AppSize.iconButtonInset,
       trailing: IconButton(
         onPressed: () => _removeMicro(row),
-        icon: const Icon(Symbols.close),
+        icon: const Icon(AppIcons.close),
         tooltip: l10n.labelRemoveRow,
       ),
       child: Column(

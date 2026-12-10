@@ -50,7 +50,7 @@ class _DiaryDayScreenState extends State<DiaryDayScreen> {
         // Cùng kiểu với tiêu đề thanh trên của trang con, chữ số đều.
         final titleStyle = tabularNumberStyle(Theme.of(context).appBarTheme.titleTextStyle);
         return Scaffold(
-          appBar: AppBar(
+          appBar: DsAppBar(
             titleSpacing: 0,
             // Chỉ ngày, chạm mở lịch; đổi từng ngày ở Hôm nay (chủ dự án chọn 08/12/2026: bỏ ‹ › và », bớt mũi tên).
             title: Align(
@@ -71,7 +71,8 @@ class _DiaryDayScreenState extends State<DiaryDayScreen> {
                         style: titleStyle,
                       ),
                     ),
-                    Icon(Symbols.arrow_drop_down, color: titleStyle.color),
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(AppIcons.dropDown, size: 12, color: titleStyle.color),
                   ],
                 ),
               ),
@@ -85,7 +86,7 @@ class _DiaryDayScreenState extends State<DiaryDayScreen> {
             extension: _fab,
             heroTag: 'diary_day_log_sheet',
             // Ngày khác hôm nay: "Sửa" với icon bút, như ở Hôm nay (ui-fixes-batch-2, mục 3).
-            icon: isToday ? Symbols.add : Symbols.edit,
+            icon: isToday ? AppIcons.add : AppIcons.edit,
             label: isToday ? l10n.homeLogAction : l10n.homeEditAction,
             onPressed: () => showLogSheet(context, day: day),
           ),

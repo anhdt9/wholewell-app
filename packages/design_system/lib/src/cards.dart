@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
+import 'icons.dart';
 import 'tokens.dart';
 
 /// Ô biểu tượng (thiết kế dai-tu-giao-dien, mục Thẻ, lưu ý, nhãn, ô biểu tượng): ô 32 dp bo 8, nền màu [tone] nhạt
-/// (10% sáng, 14% tối), biểu tượng 18 dp màu chữ của [tone]; [tone] null là ô trung tính (nền rãnh, biểu tượng chữ phụ).
-/// [large]: ô 48 dp bo 12, biểu tượng 24 dp, cho trạng thái trống và lỗi. Chỉ để nhìn: trình đọc màn hình bỏ qua.
+/// (10% sáng, 14% tối), biểu tượng hai tông 18 dp màu chữ của [tone]; [tone] null là ô trung tính (nền rãnh, biểu tượng
+/// chữ phụ). [large]: ô 48 dp bo 12, biểu tượng 24 dp, cho trạng thái trống và lỗi. Chỉ để nhìn: trình đọc màn hình bỏ qua.
 class IconBadge extends StatelessWidget {
   const IconBadge(this.icon, {super.key, this.tone, this.large = false});
 
-  /// Biểu tượng; cỡ và màu lấy từ `IconTheme` của ô.
-  final Widget icon;
+  final DuotoneIconData icon;
   final DsTone? tone;
   final bool large;
 
@@ -31,10 +31,7 @@ class IconBadge extends StatelessWidget {
             borderRadius: large ? AppRadius.fieldRadius : AppRadius.smallRadius,
           ),
           child: Center(
-            child: IconTheme(
-              data: IconThemeData(size: large ? 24 : 18, color: foreground),
-              child: icon,
-            ),
+            child: DuotoneIcon(icon, size: large ? 24 : 18, color: foreground),
           ),
         ),
       ),

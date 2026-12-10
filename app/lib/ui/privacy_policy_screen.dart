@@ -15,7 +15,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
     final lines = kPrivacyPolicyMarkdown.split('\n');
     return Scaffold(
       // Tên đầy đủ không vừa thanh ở 360 dp; đầu thân vẫn ghi đủ.
-      appBar: AppBar(title: Text(AppLocalizations.of(context).policyAppBarTitle)),
+      appBar: DsAppBar(title: Text(AppLocalizations.of(context).policyAppBarTitle)),
       body: SelectionArea(
         child: ListView.builder(
           padding: const EdgeInsets.all(AppSpacing.lg).withSystemBottom(context),

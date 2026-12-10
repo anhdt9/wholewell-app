@@ -79,6 +79,7 @@ Cấu trúc đích (thêm `app_core`, `design_system`, `platform_bridge`; `app/l
 
 - **MVVM:** View → ViewModel (`ChangeNotifier`, `Command`, `Result<T>`) → (use case) → Repository → Service → package. DI bằng `provider`, điều hướng bằng `go_router`, model viết tay, không codegen cho model.
 - **Luật phụ thuộc:** repository không import repository khác; service không import repository; ViewModel không import `material_ui`; widget và ViewModel chỉ import `package:journal_db/models.dart`, không import `journal_db.dart`; widget không import `data/`, `mobile_scanner`, `google_mlkit_*`, `image_picker`, không dùng `MethodChannel`; feature không import feature khác. Test kiểm toán `app/test/architecture_rules_test.dart`: danh sách vi phạm chỉ được giảm, không thêm.
+- **Giao diện:** màn chỉ ghép thành phần của `packages/design_system`, `ui/common`, `ui/core`; không dùng thẳng `ListTile`, `Card`, `AppBar`, `SegmentedButton`… của Flutter, không viết tay màu, cỡ chữ, độ đậm, bo góc. Biểu tượng lấy từ `AppIcons`, `AppDuotone`, khai một chỗ ở `packages/design_system/lib/src/icons.dart`. Thiếu thành phần thì thêm vào `design_system` kèm test. Cùng test kiểm toán trên kiểm các luật này.
 - **Đặt tên:** `XViewModel` (`x_view_model.dart`), `XScreen` (`x_screen.dart`), `XRepository`, `XService`, `XUseCase`; widget dùng chung ở `ui/core/`; không trùng tên lớp đã có trong package.
 
 ## Lệnh

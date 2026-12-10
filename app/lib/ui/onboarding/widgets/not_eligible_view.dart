@@ -38,10 +38,7 @@ class NotEligibleView extends StatelessWidget {
         children: [
           const Gutter(
             top: AppSpacing.xl,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: IconBadge(Icon(Symbols.info), large: true),
-            ),
+            child: Align(alignment: AlignmentDirectional.centerStart, child: IconBadge(AppDuotone.info, large: true)),
           ),
           Gutter(
             top: AppSpacing.md,

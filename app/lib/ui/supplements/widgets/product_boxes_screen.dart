@@ -50,7 +50,7 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
     final ready = vm.loaded && product != null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.boxesTitle)),
+      appBar: DsAppBar(title: Text(l10n.boxesTitle)),
       body: !ready
           ? vm.failed
                 ? ErrorState(message: l10n.boxesLoadFailed, actionLabel: l10n.retryAction, onAction: vm.retry)
@@ -95,19 +95,16 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
               ),
             ),
       floatingActionButton: ready && vm.boxes.isNotEmpty
-          ? ExtendedFab(extension: _fab, icon: Symbols.add, label: l10n.boxAdd, onPressed: () => _openBox(product))
+          ? ExtendedFab(extension: _fab, icon: AppIcons.add, label: l10n.boxAdd, onPressed: () => _openBox(product))
           : null,
     );
   }
 
   Widget _boxTile(AppLocalizations l10n, Product product, StockBox b, {bool expired = false}) => ListRow(
-    leading: IconBadge(
-      const Icon(Symbols.package_2),
-      tone: expired ? context.dsColors.danger : context.dsColors.series2,
-    ),
+    leading: IconBadge(AppDuotone.stock, tone: expired ? context.dsColors.danger : context.dsColors.series2),
     title: l10n.stockRemaining(fmt(b.remaining), l10n.countUnit(product.countUnit)),
     subtitle: b.expiryMonth == null ? l10n.boxNoExpiry : l10n.boxExpiry(fmtExpiryMonth(b.expiryMonth!)),
-    trailing: const Icon(Symbols.chevron_right),
+    trailing: const Chevron(),
     onTap: () => _openBox(product, b),
   );
 }

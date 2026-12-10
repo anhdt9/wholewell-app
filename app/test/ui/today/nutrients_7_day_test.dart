@@ -113,8 +113,8 @@ void main() {
     expect(period.loggedDaysCount, 3);
     expect(period.nutrients.firstWhere((n) => n.nutrientId == 'magnesium').totalAmount, closeTo(1150 / 3, 1e-9));
     final magnesiumRow = find.ancestor(of: find.text('Magie'), matching: find.byType(InkWell)).first;
-    expect(find.descendant(of: magnesiumRow, matching: find.byIcon(Symbols.chevron_right)), findsOneWidget);
-    expect(find.descendant(of: magnesiumRow, matching: find.byIcon(Symbols.expand_more)), findsNothing);
+    expect(find.descendant(of: magnesiumRow, matching: find.byIcon(AppIcons.chevronRight)), findsOneWidget);
+    expect(find.descendant(of: magnesiumRow, matching: find.byIcon(AppIcons.chevronDown)), findsNothing);
     await expectA11yGuidelines(tester);
 
     await _tapVisible(tester, _inSection(find.text('Hôm nay')));

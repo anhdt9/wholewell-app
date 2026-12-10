@@ -88,7 +88,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     final secondary = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.meBackup)),
+      appBar: DsAppBar(title: Text(l10n.meBackup)),
       body: ListenableBuilder(
         listenable: vm,
         builder: (context, _) {
@@ -123,7 +123,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
               // Hai nơi giữ bản sao, mỗi nơi một thẻ (chủ dự án yêu cầu 04/12/2026: thấy rõ phần trên máy và đám mây).
               Gutter(
                 child: _BackupPlaceCard(
-                  icon: Symbols.smartphone,
+                  icon: AppDuotone.device,
                   title: l10n.backupFileHeader,
                   children: [
                     Text(l10n.backupFileIntro),
@@ -145,7 +145,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
               Gutter(
                 top: AppSpacing.lg,
                 child: _BackupPlaceCard(
-                  icon: Symbols.cloud,
+                  icon: AppDuotone.drive,
                   title: l10n.backupDriveHeader,
                   children: [
                     Text(driveStatus, style: tabularNumberStyle(null)),
@@ -184,13 +184,13 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
 class _BackupPlaceCard extends StatelessWidget {
   const _BackupPlaceCard({required this.icon, required this.title, required this.children});
 
-  final IconData icon;
+  final DuotoneIconData icon;
   final String title;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) => AppCard(
-    icon: IconBadge(Icon(icon), tone: context.dsColors.brand),
+    icon: IconBadge(icon, tone: context.dsColors.brand),
     title: title,
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
   );

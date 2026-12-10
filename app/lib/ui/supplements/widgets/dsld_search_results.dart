@@ -35,7 +35,7 @@ class DsldSearchResults extends StatelessWidget {
         l10n.dsldNoResults,
         action: TextButton.icon(
           onPressed: onScanLabel,
-          icon: const Icon(Symbols.photo_camera),
+          icon: const Icon(AppIcons.camera),
           label: Text(l10n.dsldScanLabel),
         ),
       );
@@ -46,9 +46,9 @@ class DsldSearchResults extends StatelessWidget {
       itemBuilder: (context, i) {
         if (i == results.length) {
           return ListRow(
-            leading: IconBadge(const Icon(Symbols.photo_camera), tone: context.dsColors.series2),
+            leading: IconBadge(AppDuotone.camera, tone: context.dsColors.series2),
             title: l10n.dsldNotFoundScan,
-            trailing: const Icon(Symbols.chevron_right),
+            trailing: const Chevron(),
             onTap: onScanLabel,
           );
         }
@@ -60,7 +60,7 @@ class DsldSearchResults extends StatelessWidget {
         return ListRow(
           title: item.productName,
           subtitle: sub.isEmpty ? null : sub,
-          trailing: const Icon(Symbols.chevron_right),
+          trailing: const Chevron(),
           onTap: () => onPick(item),
         );
       },

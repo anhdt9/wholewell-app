@@ -108,7 +108,7 @@ void main() {
           builder: (ctx) => FloatingActionButton(
             tooltip: 'Ghi',
             onPressed: () => unawaited(showLogSheet(ctx, day: state.viewedDay.day)),
-            child: const Icon(Symbols.add),
+            child: const Icon(AppIcons.add),
           ),
         ),
       ),

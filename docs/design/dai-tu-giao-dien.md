@@ -779,6 +779,22 @@ PR 4d (Hôm nay, Chi tiết chất, các bảng cảnh báo, 10/12/2026):
 - **Chi tiết chất:** phần đóng góp vào một thẻ, từng lần là dòng con; biểu đồ có lưới ngang, cột bo đầu trên, vạch giới hạn đỏ.
 - **Không còn chỗ tự dựng thành phần.** Luật kiểm nay áp cho cả `ui/common`, `ui/core`; chỉ giữ ba chỗ cố ý: ô mẫu màu, họa tiết của thanh tỷ lệ, vạch ngăn ở bảng Tạm dừng.
 
+PR 3 (biểu tượng và các phần còn thiếu của thiết kế, 10/12/2026):
+- **Biểu tượng khai một chỗ:** `packages/design_system/lib/src/icons.dart`, đặt tên theo nghĩa. `AppIcons` là nét thường (mũi tên, nút, menu, dấu nhỏ); `AppDuotone` là hai tông (ô biểu tượng, đầu thẻ lưu ý). Màn không dùng thẳng tên của Phosphor; `architecture_rules_test` kiểm.
+- **Hai ngoại lệ về kiểu:**
+  - dấu cộng và dấu tích trong ô biểu tượng dùng nét thường, vì bản hai tông có nền hình vuông, nằm trong ô thành ô lồng ô;
+  - dấu 14 dp trong vòng tròn ở Lần uống hôm nay dùng nét đậm, vì nét thường ở cỡ này quá mảnh.
+- **Đuôi dòng vẫn thẳng một cột:** tâm bút chì, ba chấm, ✕, ô chọn trùng tâm mũi tên 16.
+- **Buổi tập có biểu tượng đúng môn.** Trước đây cầu lông, quần vợt, bóng bàn, bóng rổ dùng quả bóng đá, còn bóng đá dùng lá cờ; nay có vợt, bóng rổ, bóng đá, cầu thang.
+- **"Bỏ lưu" món** dùng dấu trang rỗng: Phosphor không có dấu trang gạch bỏ.
+- **Thanh trên dùng chung (`DsAppBar`):** nền không đổi khi cuộn, đáy thanh hiện vạch 1 px viền mờ như khung K1. Các PR trước vẫn đổi nền kiểu Material 3.
+- **Làm nốt cho đúng bảng:** vòng quay 24 nét 3, trong nút 16; thông báo nhỏ lề 16, cách thanh tab 8; nút nổi có chữ tròn hết; ô tìm đệm 12, kính lúp màu chữ phụ.
+- **Khác bảng, giữ nguyên:**
+  - biểu tượng trong nút cách chữ 8 (bảng ghi 4): Flutter đặt cứng khoảng này, chữ 200% mới còn 4;
+  - thẻ lịch uống ở tab Bổ sung không có mốc giờ dạng viên thuốc: hai dòng xem trước có tên sản phẩm (07/12/2026) cho biết nhiều hơn;
+  - bộ chọn ngày, giờ của Flutter còn vài biểu tượng Material bên trong (mũi tên tháng, bàn phím).
+- **Cỡ APK prod arm64:** 74,16 MB, nhỏ hơn trước 0,1 MB. Gói có sáu phông; hai phông app không dùng được rút còn 1 KB.
+
 ## Rủi ro
 
 - **Vùng chạm nhỏ hơn (32–36 dp)** khó chạm hơn với ngón tay to. Giữ khoảng cách ít nhất 8 dp giữa hai chỗ chạm cạnh nhau.

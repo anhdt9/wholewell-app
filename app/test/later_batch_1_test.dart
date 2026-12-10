@@ -200,7 +200,7 @@ void main() {
       expect(line, findsOneWidget);
       expect(tester.widget<Text>(line).style?.fontWeight, isNot(FontWeight.bold));
       final row = find.ancestor(of: line, matching: find.byType(Row)).first;
-      expect(find.descendant(of: row, matching: find.byIcon(Symbols.calendar_today)), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.byIcon(AppIcons.calendar)), findsOneWidget);
     });
   });
 

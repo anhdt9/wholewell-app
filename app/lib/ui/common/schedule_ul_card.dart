@@ -25,9 +25,9 @@ class ScheduleUlCard extends StatelessWidget {
     final units = NutrientUnits.of(context);
     return NoticeCard(
       tone: NoticeTone.error,
-      icon: Symbols.warning,
+      icon: AppDuotone.warning,
       title: l10n.scheduleUlTodayTitle,
-      trailing: const Icon(Symbols.chevron_right),
+      trailing: const Chevron(),
       onTap: () => showUlWarningSheet(context, flags: flags, pack: pack, caution: caution),
       children: [
         for (final (i, f) in flags.indexed) ...[

@@ -15,7 +15,7 @@ import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_mo
 import 'package:wholewell/ui/supplements/view_models/scan_product_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
 import 'package:wholewell/config/app_locale.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, Symbols, buildWholeWellTheme;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, AppDuotone, AppIcons, buildWholeWellTheme;
 import 'package:wholewell/ui/supplements/widgets/scan_product_screen.dart';
 
 import '../../../testing/fakes/fake_dsld_repository.dart';
@@ -407,7 +407,7 @@ void main() {
   testWidgets('các cách khác: biểu tượng thẳng một lề trái (chụp ảnh, chọn ảnh, nhập tay)', (tester) async {
     final s = _scan();
     await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
-    final icons = [Symbols.photo_camera, Symbols.image, Symbols.edit_document];
+    final icons = [AppDuotone.camera.secondary, AppDuotone.photo.secondary, AppDuotone.manualEntry.secondary];
     final xs = {for (final ic in icons) tester.getTopLeft(find.byIcon(ic)).dx};
     expect(xs, hasLength(1), reason: 'icon các dòng cùng lề trái');
   });
@@ -440,7 +440,7 @@ void main() {
         expect(
           find.descendant(
             of: find.ancestor(of: find.text(r), matching: find.byType(ListTile)),
-            matching: find.byIcon(Symbols.chevron_right),
+            matching: find.byIcon(AppIcons.chevronRight),
           ),
           findsOneWidget,
           reason: r,

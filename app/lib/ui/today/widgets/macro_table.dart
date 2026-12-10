@@ -99,7 +99,7 @@ class MacroTable extends StatelessWidget {
       style: tabularNumberStyle(t.labelMedium),
     );
     Widget fiberStatusLabel(FiberLine f) => _StatusIcon(
-      icon: f.met ? Symbols.check_circle : Symbols.arrow_downward,
+      icon: f.met ? AppIcons.checkCircle : AppIcons.arrowDown,
       color: f.met ? ww.inRange : cs.onSurfaceVariant,
     );
 
@@ -292,9 +292,9 @@ class _MacroStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.dsColors;
     final (icon, color) = switch (status) {
-      RangeStatus.within => (Symbols.check_circle, ds.positive.text),
-      RangeStatus.above => (Symbols.arrow_upward, ds.textSecondary),
-      RangeStatus.below => (Symbols.arrow_downward, ds.textSecondary),
+      RangeStatus.within => (AppIcons.checkCircle, ds.positive.text),
+      RangeStatus.above => (AppIcons.arrowUp, ds.textSecondary),
+      RangeStatus.below => (AppIcons.arrowDown, ds.textSecondary),
     };
     return _StatusIcon(icon: icon, color: color);
   }

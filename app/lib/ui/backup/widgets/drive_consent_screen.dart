@@ -62,7 +62,7 @@ class _DriveConsentScreenState extends State<DriveConsentScreen> {
     // Đoạn văn đọc trước khi đồng ý: cỡ đoạn văn 15/22 (thiết kế dai-tu-giao-dien, Văn bản dài).
     final body = Theme.of(context).textTheme.bodyLarge;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.driveConsentTitle)),
+      appBar: DsAppBar(title: Text(l10n.driveConsentTitle)),
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
         children: [

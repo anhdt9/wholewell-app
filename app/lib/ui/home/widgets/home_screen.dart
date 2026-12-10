@@ -187,11 +187,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Tiêu đề trang tab (khung K1 của thiết kế dai-tu-giao-dien): 22 sp, đậm 700, thanh cao 56; trang con dùng thanh 52,
-  /// chữ 17 của theme.
-  static TextStyle? _tabTitleStyle(BuildContext context) =>
-      Theme.of(context).textTheme.headlineSmall?.copyWith(color: Theme.of(context).colorScheme.onSurface);
-
   Widget _scaffold(BuildContext context, AppLocalizations l10n, TodayViewModel today) {
     return Scaffold(
       // Nội dung chạy sau thanh tab nổi; danh sách các tab chừa đáy theo MediaQuery (thiết kế floating-nav).
@@ -200,12 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
         preferredSize: const Size.fromHeight(kToolbarHeight),
         child: _tab == 0
             ? ListenableBuilder(listenable: today, builder: (context, _) => _dateBar(context, today))
-            : AppBar(
-                key: ValueKey(_tab),
-                toolbarHeight: kToolbarHeight,
-                titleTextStyle: _tabTitleStyle(context),
-                title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe),
-              ),
+            : DsAppBar.tab(key: ValueKey(_tab), title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe)),
       ),
       body: Stack(
         fit: StackFit.expand,
@@ -231,7 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
             return FloatingTabAction(
               heroTag: 'log_sheet',
               // Ngày khác hôm nay: icon bút, lời nhắc "Sửa" (ui-fixes-batch-2, mục 3).
-              icon: today.viewingToday ? Symbols.add : Symbols.edit,
+              icon: today.viewingToday ? AppIcons.add : AppIcons.edit,
               tooltip: today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction,
               onPressed: () => showLogSheet(context, day: d),
             );
@@ -244,9 +234,13 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: _tab,
         onSelected: _onDestination,
         items: [
-          FloatingTabItem(icon: Symbols.today, label: l10n.homeTabToday),
-          FloatingTabItem(icon: Symbols.pill, label: l10n.homeTabSupplements),
-          FloatingTabItem(icon: Symbols.person, label: l10n.homeTabMe),
+          FloatingTabItem(icon: AppIcons.tabToday, selectedIcon: AppIcons.tabTodaySelected, label: l10n.homeTabToday),
+          FloatingTabItem(
+            icon: AppIcons.tabSupplements,
+            selectedIcon: AppIcons.tabSupplementsSelected,
+            label: l10n.homeTabSupplements,
+          ),
+          FloatingTabItem(icon: AppIcons.tabMe, selectedIcon: AppIcons.tabMeSelected, label: l10n.homeTabMe),
         ],
       ),
     );
@@ -261,11 +255,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final day = today.day;
     final isToday = today.viewingToday;
     final canPrev = day.isAfter(DateTime(2020, 1, 2));
-    return AppBar(
+    return DsAppBar.tab(
       key: ValueKey(_tab),
-      toolbarHeight: kToolbarHeight,
-      titleTextStyle: _tabTitleStyle(context),
-      automaticallyImplyLeading: false,
       // Chỉ tên ngày là tiêu đề; các nút trong cụm giữa không nằm trong nút tiêu đề.
       excludeHeaderSemantics: true,
       titleSpacing: 0,
@@ -281,16 +272,18 @@ class _HomeScreenState extends State<HomeScreen> {
           LayoutId(
             id: _TodayBarSlot.prev,
             child: IconButton(
+              iconSize: AppSize.barIcon,
               tooltip: l10n.homePrevDay,
-              icon: const Icon(Symbols.chevron_left),
+              icon: const Icon(AppIcons.chevronLeft),
               onPressed: canPrev ? () => today.setDay(day.subtract(const Duration(days: 1))) : null,
             ),
           ),
           LayoutId(
             id: _TodayBarSlot.next,
             child: IconButton(
+              iconSize: AppSize.barIcon,
               tooltip: l10n.homeNextDay,
-              icon: const Icon(Symbols.chevron_right),
+              icon: const Icon(AppIcons.chevronRight),
               onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
             ),
           ),
@@ -302,8 +295,9 @@ class _HomeScreenState extends State<HomeScreen> {
               child: !isToday
                   // Nền tonal để » không lạc xa nút › (chủ dự án chọn 05/12/2026).
                   ? IconButton.filledTonal(
+                      iconSize: AppSize.barIcon,
                       tooltip: l10n.homeBackToToday,
-                      icon: const Icon(Symbols.keyboard_double_arrow_right),
+                      icon: const Icon(AppIcons.chevronDoubleRight),
                       onPressed: today.resetToToday,
                     )
                   : today.showAlertsBell
@@ -381,7 +375,7 @@ class _TodayBarLayout extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
     const start = AppSpacing.lg;
-    const end = AppSpacing.lg - AppSize.iconButtonInset;
+    const end = AppSpacing.lg - AppSize.barIconInset;
     const gap = AppSpacing.xs;
     final loose = BoxConstraints.loose(size);
     final trailing = layoutChild(_TodayBarSlot.trailing, loose);
@@ -453,7 +447,8 @@ class _DateButton extends StatelessWidget {
             Flexible(
               child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
             ),
-            Icon(Symbols.arrow_drop_down, size: 20, color: style.color),
+            const SizedBox(width: AppSpacing.xs),
+            Icon(AppIcons.dropDown, size: 12, color: style.color),
           ],
         ),
       ),

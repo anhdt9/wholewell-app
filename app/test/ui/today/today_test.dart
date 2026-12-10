@@ -311,7 +311,7 @@ void main() {
         await tester.ensureVisible(card);
         await tester.pumpAndSettle();
         final title = tester.getRect(find.text('Nước uống'));
-        final chevron = tester.getRect(find.descendant(of: card, matching: find.byIcon(Symbols.chevron_right)));
+        final chevron = tester.getRect(find.descendant(of: card, matching: find.byIcon(AppIcons.chevronRight)));
         expect(chevron.center.dy, closeTo(title.center.dy, 1), reason: 'mũi tên cùng hàng tên');
         expect(chevron.right, closeTo(tester.getRect(card).right - 12, 0.5), reason: 'thẳng cột mũi tên thẻ khác');
         final total = tester.getRect(find.text('300 ml'));
@@ -537,7 +537,7 @@ void main() {
     expect(footer, findsOneWidget, reason: 'một câu khuyên cho cả khung');
     expect(inBanner(find.text('Giới hạn 40\u00a0mg · vượt 100%')), findsOneWidget);
     expect(inBanner(find.text('Xem chi tiết')), findsNothing, reason: 'chạm cả mục, không có nút riêng');
-    expect(inBanner(find.byIcon(Symbols.chevron_right)), findsOneWidget);
+    expect(inBanner(find.byIcon(AppIcons.chevronRight)), findsOneWidget);
     expect(find.bySemanticsLabel('Kẽm, 80\u00a0mg, giới hạn 40\u00a0mg, vượt 100%. Xem chi tiết'), findsOneWidget);
 
     // Lọc "Vượt giới hạn an toàn" (mục 8): chỉ còn sắt, kẽm.

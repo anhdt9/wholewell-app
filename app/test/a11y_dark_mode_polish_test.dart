@@ -54,7 +54,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         // Nút biểu tượng: vùng chạm bằng phần nhìn thấy (thiết kế dai-tu-giao-dien).
-        for (final icon in [Symbols.chevron_left, Symbols.chevron_right]) {
+        for (final icon in [AppIcons.chevronLeft, AppIcons.chevronRight]) {
           expect(tester.getSize(find.widgetWithIcon(IconButton, icon)), const Size.square(AppSize.iconButton));
         }
       }
@@ -233,7 +233,7 @@ void main() {
             builder: (ctx) => FloatingActionButton(
               tooltip: 'Ghi',
               onPressed: () => unawaited(showLogSheet(ctx, day: state.viewedDay.day)),
-              child: const Icon(Symbols.add),
+              child: const Icon(AppIcons.add),
             ),
           ),
         ),

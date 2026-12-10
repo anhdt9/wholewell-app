@@ -1,8 +1,8 @@
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'cards.dart';
 import 'ds_colors.dart';
+import 'icons.dart';
 import 'pills.dart';
 import 'text_size.dart';
 import 'tokens.dart';
@@ -404,7 +404,7 @@ class _ExpandRowState extends State<ExpandRow> {
             ),
       title: Text(widget.title, style: tabularNumberStyle(null)),
       // Cùng mũi tên với tiêu đề nhóm gập mở (`SectionHeader`).
-      trailing: Icon(_expanded ? Symbols.expand_less : Symbols.expand_more, color: context.dsColors.textSecondary),
+      trailing: Chevron.expand(expanded: _expanded),
       // Không kẻ đường trên, dưới khi mở: vạch chia do thẻ nhóm kẻ giữa các dòng.
       shape: const Border(),
       collapsedShape: const Border(),

@@ -46,7 +46,7 @@ void main() {
     final appBar = find.byType(AppBar);
     _expectTitleWholeOrHidden(tester, 'Hôm nay');
     expect(find.bySemanticsLabel(RegExp('^Hôm nay, ')), findsOneWidget);
-    expect(find.descendant(of: appBar, matching: find.byIcon(Symbols.arrow_drop_down)), findsOneWidget);
+    expect(find.descendant(of: appBar, matching: find.byIcon(AppIcons.dropDown)), findsOneWidget);
     await tester.tap(find.byTooltip('Ngày trước'));
     await tester.pumpAndSettle();
     _expectTitleWholeOrHidden(tester, 'Hôm qua');
@@ -74,9 +74,9 @@ void main() {
       findsOneWidget,
       reason: 'tên ngày bên trái',
     );
-    // Cụm ngày sát ô cuối 36 dp (chuông hoặc »), ô cuối cách mép phải 10 để biểu tượng thẳng lề 16 (chủ dự án
+    // Cụm ngày sát ô cuối 36 dp (chuông hoặc »), ô cuối cách mép phải 9 để biểu tượng 22 thẳng lề 16 (chủ dự án
     // 10/12/2026).
-    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 10 - 36;
+    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 9 - 36;
     Finder dateButton() => find.descendant(of: appBar, matching: find.byType(TextButton));
     double groupRight() => tester.getRect(find.byTooltip('Ngày sau')).right;
     expect(groupRight(), closeTo(groupEnd, 1));

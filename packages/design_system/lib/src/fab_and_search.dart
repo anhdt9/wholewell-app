@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart' show ScrollDirection;
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'ds_colors.dart';
+import 'icons.dart';
 
 /// Trạng thái mở rộng của nút nổi theo hướng cuộn: cuộn xuống thu thành nút tròn, cuộn lên mở lại.
 class FabExtension extends ValueNotifier<bool> {
@@ -97,7 +99,7 @@ class SearchViewBar extends StatelessWidget {
         child: SearchBar(
           controller: c,
           hintText: hint,
-          leading: const Icon(Symbols.search),
+          leading: Icon(AppIcons.search, size: 18, color: context.dsColors.textSecondary),
           onTap: c.openView,
           onChanged: (text) {
             c.openView();
@@ -177,7 +179,7 @@ class _ClearQueryButton extends StatelessWidget {
         : TextFieldTapRegion(
             child: IconButton(
               tooltip: tooltip,
-              icon: const Icon(Symbols.close),
+              icon: const Icon(AppIcons.close),
               onPressed: () {
                 controller.clear();
                 onCleared?.call('');

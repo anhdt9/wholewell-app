@@ -292,7 +292,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     final vm = _vm;
     final products = vm.products;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.doseLogTitle)),
+      appBar: DsAppBar(title: Text(l10n.doseLogTitle)),
       body: !vm.loaded
           ? const DelayedProgress()
           : ListView(
@@ -326,15 +326,15 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                     children: [
                       if (products.isEmpty)
                         ListRow(
-                          leading: IconBadge(const Icon(Symbols.add), tone: context.dsColors.series2),
+                          leading: IconBadge(AppDuotone.add, tone: context.dsColors.series2),
                           title: l10n.supplementsAddProduct,
-                          trailing: const Icon(Symbols.chevron_right),
+                          trailing: const Chevron(),
                           onTap: () => context.pushOnce<void>(AppRoutes.addProduct),
                         ),
                       ListRow(
-                        leading: IconBadge(const Icon(Symbols.edit_document), tone: context.dsColors.series2),
+                        leading: IconBadge(AppDuotone.manualEntry, tone: context.dsColors.series2),
                         title: l10n.doseOneOffOption,
-                        trailing: const Icon(Symbols.chevron_right),
+                        trailing: const Chevron(),
                         onTap: vm.startOneOff,
                       ),
                     ],
@@ -372,7 +372,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                     child: GroupCard(
                       children: [
                         ValueTile(
-                          icon: Symbols.schedule,
+                          icon: AppDuotone.time,
                           tone: context.dsColors.series2,
                           label: l10n.scheduleTime,
                           value: formatMinutesHhMm(vm.minutes),
@@ -437,7 +437,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                             hint: l10n.labelSearchNutrient,
                             clearTooltip: l10n.searchClearTooltip,
                             anchor: (context, open) => ListRow(
-                              leading: IconBadge(const Icon(Symbols.add), tone: context.dsColors.series2),
+                              leading: IconBadge(AppDuotone.add, tone: context.dsColors.series2),
                               title: l10n.doseAddNutrient,
                               onTap: open,
                             ),
@@ -647,7 +647,7 @@ class _UlPreviewCard extends StatelessWidget {
     final units = NutrientUnits.of(context);
     return NoticeCard(
       tone: NoticeTone.error,
-      icon: Symbols.warning,
+      icon: AppDuotone.warning,
       title: l10n.dosePreviewTitle,
       children: [
         for (final (i, f) in flags.indexed) ...[
@@ -706,15 +706,9 @@ class _ProductChoiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badge = IconBadge(const Icon(Symbols.pill), tone: context.dsColors.series2);
+    final badge = IconBadge(AppDuotone.supplement, tone: context.dsColors.series2);
     if (!canQuickLog) {
-      return ListRow(
-        leading: badge,
-        title: name,
-        subtitle: stock,
-        trailing: const Icon(Symbols.chevron_right),
-        onTap: onOpen,
-      );
+      return ListRow(leading: badge, title: name, subtitle: stock, trailing: const Chevron(), onTap: onOpen);
     }
     final button = Semantics(
       container: true,
@@ -725,7 +719,7 @@ class _ProductChoiceRow extends StatelessWidget {
       child: FilledButton.tonalIcon(
         style: DsButtonStyles.small(context),
         onPressed: busy ? null : onQuickLog,
-        icon: loading ? const ButtonSpinner() : const Icon(Symbols.add),
+        icon: loading ? const ButtonSpinner() : const Icon(AppIcons.add),
         label: Text(quickLogLabel),
       ),
     );

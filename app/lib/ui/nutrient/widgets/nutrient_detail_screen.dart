@@ -67,7 +67,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     final group = vm.group;
     final statusToday = vm.todayStatus;
     // Thanh tiêu đề ngắn; tên chất ở thân (tên dài được xuống dòng). Cuộn khuất tên ở thân thì thanh trên ghi tên chất.
-    final appBar = AppBar(title: Text(_nameScrolledAway && def != null ? def.nameVi : l10n.nutrientDetailTitle));
+    final appBar = DsAppBar(title: Text(_nameScrolledAway && def != null ? def.nameVi : l10n.nutrientDetailTitle));
     if (vm.loadFailed) {
       return Scaffold(
         appBar: appBar,
@@ -224,7 +224,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Symbols.info, size: 16, color: cs.onSurfaceVariant),
+                    Icon(AppIcons.info, size: 16, color: cs.onSurfaceVariant),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
@@ -281,9 +281,9 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
               child: GroupCard(
                 children: [
                   ListRow(
-                    leading: IconBadge(const Icon(Symbols.menu_book), tone: context.dsColors.brand),
+                    leading: IconBadge(AppDuotone.sources, tone: context.dsColors.brand),
                     title: l10n.nutrientSourcesLink,
-                    trailing: const Icon(Symbols.chevron_right),
+                    trailing: const Chevron(),
                     onTap: () => context.pushOnce<void>(AppRoutes.sources()),
                   ),
                 ],
@@ -377,10 +377,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('${_amt(g.amount)} $u', style: tabularNumberStyle(t.titleSmall)),
-          if (expandable) ...[
-            const SizedBox(width: AppSpacing.xs),
-            Icon(expanded ? Symbols.expand_less : Symbols.expand_more),
-          ],
+          if (expandable) ...[const SizedBox(width: AppSpacing.xs), Chevron.expand(expanded: expanded)],
         ],
       ),
       onTap: expandable ? () => setState(() => expanded ? _expanded.remove(g.key) : _expanded.add(g.key)) : null,

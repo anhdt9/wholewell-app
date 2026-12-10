@@ -172,7 +172,7 @@ class _BackupSecretDialogState extends State<BackupSecretDialog> {
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton.icon(
                   onPressed: _copyKey,
-                  icon: const Icon(Symbols.content_copy),
+                  icon: const Icon(AppIcons.copy),
                   label: Text(l10n.backupCopy),
                 ),
               ),
@@ -213,7 +213,7 @@ class _BackupSecretDialogState extends State<BackupSecretDialog> {
             suffixIcon: IconButton(
               tooltip: _obscurePass ? l10n.showAction : l10n.hideAction,
               onPressed: () => setState(() => _obscurePass = !_obscurePass),
-              icon: Icon(_obscurePass ? Symbols.visibility : Symbols.visibility_off),
+              icon: Icon(_obscurePass ? AppIcons.show : AppIcons.hide),
             ),
           ),
           onChanged: (_) => setState(() {}),

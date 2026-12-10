@@ -72,7 +72,7 @@ class PrivacyScreen extends StatelessWidget {
         : l10n.privacyDriveOff;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.mePrivacy)),
+      appBar: DsAppBar(title: Text(l10n.mePrivacy)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
         children: [
@@ -81,12 +81,12 @@ class PrivacyScreen extends StatelessWidget {
             child: GroupCard(
               children: [
                 ListRow(
-                  leading: IconBadge(const Icon(Symbols.verified_user), tone: ds.brand),
+                  leading: IconBadge(AppDuotone.consent, tone: ds.brand),
                   title: l10n.privacyHealthConsent,
                   subtitle: consentAt == null ? l10n.privacyNoInfo : fmtBackupDateTime(consentAt),
                 ),
                 DestructiveTile(
-                  icon: Symbols.remove_moderator,
+                  icon: AppDuotone.withdrawConsent,
                   label: l10n.privacyWithdraw,
                   onPressed: busy
                       ? null
@@ -100,7 +100,7 @@ class PrivacyScreen extends StatelessWidget {
             child: GroupCard(
               children: [
                 ListRow(
-                  leading: IconBadge(const Icon(Symbols.cloud), tone: ds.brand),
+                  leading: IconBadge(AppDuotone.drive, tone: ds.brand),
                   title: driveText,
                 ),
               ],
@@ -122,9 +122,9 @@ class PrivacyScreen extends StatelessWidget {
             child: GroupCard(
               children: [
                 ListRow(
-                  leading: IconBadge(const Icon(Symbols.description), tone: ds.brand),
+                  leading: IconBadge(AppDuotone.document, tone: ds.brand),
                   title: l10n.onbPrivacyPolicy,
-                  trailing: const Icon(Symbols.chevron_right),
+                  trailing: const Chevron(),
                   onTap: () =>
                       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
                 ),
@@ -137,7 +137,7 @@ class PrivacyScreen extends StatelessWidget {
             child: GroupCard(
               children: [
                 ListRow(
-                  leading: IconBadge(const Icon(Symbols.download), tone: ds.brand),
+                  leading: IconBadge(AppDuotone.export, tone: ds.brand),
                   title: l10n.privacyExport,
                   enabled: !busy,
                   onTap: () => _exportData(context),

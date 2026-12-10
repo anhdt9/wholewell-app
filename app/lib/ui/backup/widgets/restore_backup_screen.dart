@@ -59,7 +59,7 @@ class _RestoreSecretFieldState extends State<RestoreSecretField> {
         suffixIcon: IconButton(
           tooltip: _obscure ? l10n.showAction : l10n.hideAction,
           onPressed: () => setState(() => _obscure = !_obscure),
-          icon: Icon(_obscure ? Symbols.visibility : Symbols.visibility_off),
+          icon: Icon(_obscure ? AppIcons.show : AppIcons.hide),
         ),
       ),
       onChanged: (_) => widget.onChanged(),
@@ -166,7 +166,7 @@ class _RestoreBackupScreenState extends State<RestoreBackupScreen> {
               top: AppSpacing.lg,
               child: FilledButton.tonalIcon(
                 onPressed: _pickFile,
-                icon: const Icon(Symbols.folder_open),
+                icon: const Icon(AppIcons.file),
                 label: Text(l10n.restorePickFile),
               ),
             ),

@@ -14,7 +14,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/label_food_builder.dart';
 import 'package:wholewell/domain/models/food_log_feedback.dart';
 import 'package:wholewell/ui/common/food_feedback_sheet.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, AppSize, AppSpacing, Symbols;
+import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, AppDuotone, AppIcons, AppSize, AppSpacing;
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/me/widgets/sources_screen.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
@@ -71,9 +71,9 @@ void main() {
     // Dòng chất một nguồn (hoặc chưa có) mở Chi tiết chất: mũi tên sang phải. Dòng nhóm gập mở: mũi tên xuống
     // (đặc tả nutrient-groups).
     final row = find.ancestor(of: find.text('Vitamin C'), matching: find.byType(InkWell)).first;
-    expect(_iconIn(row, Symbols.chevron_right), findsOneWidget);
+    expect(_iconIn(row, AppIcons.chevronRight), findsOneWidget);
     final group = find.ancestor(of: find.text('Vitamin tổng hợp'), matching: find.byType(InkWell)).first;
-    expect(_iconIn(group, Symbols.expand_more), findsOneWidget);
+    expect(_iconIn(group, AppIcons.chevronDown), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -88,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final card = find.ancestor(of: find.text('Vitamin C 500'), matching: find.byType(AppCard));
-    expect(_iconIn(card, Symbols.chevron_right), findsOneWidget);
+    expect(_iconIn(card, AppIcons.chevronRight), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -131,15 +131,15 @@ void main() {
     await pumpApp(tester, state, AddFoodScreen(viewModel: testAddFoodViewModel(state)));
 
     final recent = _tileOf(find.text('Sữa chua · 180 ml'));
-    expect(_iconIn(recent, Symbols.add_circle), findsOneWidget);
-    expect(_iconIn(recent, Symbols.chevron_right), findsNothing);
+    expect(_iconIn(recent, AppDuotone.addCircle.secondary), findsOneWidget);
+    expect(_iconIn(recent, AppIcons.chevronRight), findsNothing);
     final saved = _tileOf(find.text('Sữa chua (100 ml)'));
-    expect(_iconIn(saved, Symbols.more_vert), findsOneWidget);
-    expect(_iconIn(saved, Symbols.chevron_right), findsOneWidget);
+    expect(_iconIn(saved, AppIcons.more), findsOneWidget);
+    expect(_iconIn(saved, AppIcons.chevronRight), findsOneWidget);
 
     await searchFor(tester, 'pho');
     final hit = _tileOf(find.text('Phở bò'));
-    expect(_iconIn(hit, Symbols.chevron_right), findsOneWidget);
+    expect(_iconIn(hit, AppIcons.chevronRight), findsOneWidget);
     expect(find.descendant(of: hit, matching: find.textContaining('450 kcal')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -234,11 +234,15 @@ void main() {
     await tester.scrollUntilVisible(find.text('Xóa khỏi nhật ký'), 200, scrollable: find.byType(Scrollable).first);
 
     final tile = find.widgetWithText(ListTile, 'Xóa khỏi nhật ký');
-    expect(_iconIn(tile, Symbols.delete), findsOneWidget);
+    expect(_iconIn(tile, AppDuotone.delete.secondary), findsOneWidget);
     final error = Theme.of(tester.element(tile)).colorScheme.error;
     final title = tester.renderObject<RenderParagraph>(find.text('Xóa khỏi nhật ký'));
     expect(title.text.style!.color, error);
-    expect(IconTheme.of(tester.element(_iconIn(tile, Symbols.delete))).color, error, reason: 'ô biểu tượng màu lỗi');
+    expect(
+      tester.widget<Icon>(_iconIn(tile, AppDuotone.delete.secondary)).color,
+      error,
+      reason: 'ô biểu tượng màu lỗi',
+    );
     expect(tester.takeException(), isNull);
   });
 }

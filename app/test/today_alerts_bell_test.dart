@@ -53,7 +53,7 @@ Future<void> _dose(AppBootstrap state, String nutrient, double amount) => state.
   IntakeLine(nutrientId: nutrient, source: IntakeSource.supplement, amounts: {nutrient: amount}),
 ]);
 
-Finder get _bell => find.byIcon(Symbols.notifications);
+Finder get _bell => find.byIcon(AppIcons.reminder);
 Finder get _badge => find.descendant(of: find.byType(AppBar), matching: find.byType(Badge));
 
 void main() {
@@ -67,8 +67,8 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
     expect(_bell, findsNothing);
-    // Ô cuối 36 dp luôn chừa (chủ dự án 10/12/2026: cụm ngày sát ô cuối), cách mép phải 10 để biểu tượng thẳng lề 16.
-    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 10 - 36;
+    // Ô cuối 36 dp luôn chừa (chủ dự án 10/12/2026: cụm ngày sát ô cuối), cách mép phải 9 để biểu tượng 22 thẳng lề 16.
+    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 9 - 36;
     expect(tester.getRect(find.byTooltip('Ngày sau')).right, closeTo(groupEnd, 1));
     expect(tester.takeException(), isNull);
   });
@@ -122,7 +122,7 @@ void main() {
       offsetMoreOrLessEquals(bellCenter, epsilon: 0.5),
       reason: 'nút » dùng đúng ô chuông',
     );
-    final jump = tester.getSize(find.widgetWithIcon(IconButton, Symbols.keyboard_double_arrow_right));
+    final jump = tester.getSize(find.widgetWithIcon(IconButton, AppIcons.chevronDoubleRight));
     expect(jump, const Size.square(AppSize.iconButton), reason: 'vùng chạm bằng phần nhìn thấy');
     // › và » sát nhau theo phần nhìn thấy (chủ dự án 10/12/2026); » ở đúng ô chuông khi xem hôm nay.
     expect(tester.getRect(find.byTooltip('Ngày sau')).right, closeTo(tester.getRect(back).left, 1));
@@ -218,7 +218,7 @@ void main() {
         final card = find.ancestor(of: inSheet('Canxi'), matching: find.byType(NoticeCard));
         expect(tester.widget<NoticeCard>(card).tone, NoticeTone.error);
         final nameLine = tester.getCenter(inSheet('Canxi')).dy;
-        for (final icon in [Symbols.warning, Symbols.chevron_right]) {
+        for (final icon in [AppDuotone.warning.secondary, AppIcons.chevronRight]) {
           final at = tester.getCenter(find.descendant(of: card, matching: find.byIcon(icon))).dy;
           expect(at, moreOrLessEquals(nameLine, epsilon: 1), reason: '$icon');
         }
@@ -231,7 +231,7 @@ void main() {
         // "Đánh dấu đã đọc" ép thành hai dòng.
         expect(
           tester.getTopLeft(inSheet('Vượt giới hạn an toàn (2)')).dx,
-          tester.getTopLeft(find.descendant(of: card, matching: find.byIcon(Symbols.warning))).dx,
+          tester.getTopLeft(find.descendant(of: card, matching: find.byIcon(AppDuotone.warning.secondary))).dx,
         );
         if (textScale <= 1) {
           expect(

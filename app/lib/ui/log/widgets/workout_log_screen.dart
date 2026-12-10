@@ -152,7 +152,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   );
 
   Widget _timeTile(AppLocalizations l10n) => ValueTile(
-    icon: Symbols.schedule,
+    icon: AppDuotone.time,
     tone: context.dsColors.series5,
     label: l10n.workoutTime,
     value: fmtTime24(_vm.at),
@@ -254,7 +254,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         value: a.code,
         title: activityLabel(a.nameVi),
         subtitle: _kcalLine(l10n, a),
-        trailing: Icon(activityIcon(a.code)),
+        trailing: DuotoneIcon(activityIcon(a.code)),
       ),
   ]);
 
@@ -276,10 +276,10 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 hint: l10n.workoutSearch,
                 clearTooltip: l10n.searchClearTooltip,
                 anchor: (context, open) => ListRow(
-                  leading: IconBadge(Icon(activityIcon(_code ?? '')), tone: context.dsColors.series5),
+                  leading: IconBadge(activityIcon(_code ?? ''), tone: context.dsColors.series5),
                   title: activityLabel(selected?.nameVi ?? _vm.editingName),
                   subtitle: l10n.workoutActivity,
-                  trailing: const Icon(Symbols.chevron_right),
+                  trailing: const Chevron(),
                   onTap: open,
                 ),
                 results: (context, query, close) => _resultTiles(context, query, (code) {
@@ -317,10 +317,10 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     Widget tile(Activity a) => Semantics(
       selected: a.code == _code,
       child: ListRow(
-        leading: IconBadge(Icon(activityIcon(a.code)), tone: tone),
+        leading: IconBadge(activityIcon(a.code), tone: tone),
         title: activityLabel(a.nameVi),
         subtitle: _kcalLine(l10n, a),
-        trailing: a.code == _code ? Icon(Symbols.check, color: context.dsColors.brand.text) : null,
+        trailing: a.code == _code ? Icon(AppIcons.check, color: context.dsColors.brand.text) : null,
         onTap: () => onPick(a.code),
       ),
     );

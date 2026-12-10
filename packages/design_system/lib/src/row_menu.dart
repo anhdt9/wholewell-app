@@ -1,7 +1,7 @@
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
+import 'icons.dart';
 import 'tokens.dart';
 
 /// Một việc trong [RowMenuButton].
@@ -38,7 +38,7 @@ class RowMenuButton extends StatelessWidget {
       ],
       builder: (context, menu, _) => IconButton(
         tooltip: tooltip,
-        icon: const Icon(Symbols.more_vert),
+        icon: const Icon(AppIcons.more),
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),
       ),
     );

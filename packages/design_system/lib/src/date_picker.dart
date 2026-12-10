@@ -1,7 +1,8 @@
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_bar.dart';
 import 'dialog_scaffold.dart';
+import 'icons.dart';
 import 'tokens.dart';
 
 /// Chữ của [showFullScreenDatePicker] (app truyền chuỗi của mình).
@@ -87,11 +88,11 @@ class _DatePickerPageState extends State<_DatePickerPage> {
     final cs = Theme.of(context).colorScheme;
     final s = widget.strings;
     return Scaffold(
-      appBar: AppBar(
+      appBar: DsAppBar(
         automaticallyImplyLeading: false,
         leading: IconButton(
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          icon: const Icon(Symbols.close),
+          icon: const Icon(AppIcons.close),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actionsPadding: FullScreenDialogScaffold.textActionPadding,
@@ -118,7 +119,7 @@ class _DatePickerPageState extends State<_DatePickerPage> {
                       ),
                       IconButton(
                         tooltip: _input ? s.calendarModeTooltip : s.inputModeTooltip,
-                        icon: Icon(_input ? Symbols.calendar_month : Symbols.edit),
+                        icon: Icon(_input ? AppIcons.calendar : AppIcons.edit),
                         onPressed: _toggleMode,
                       ),
                     ],

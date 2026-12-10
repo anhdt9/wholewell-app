@@ -2,49 +2,53 @@
 /// của 2024 Adult Compendium có trong gói; mã không có trong bảng dùng icon chung.
 library;
 
-import 'package:flutter/widgets.dart' show IconData;
+import '../design_system/tokens.dart' show AppDuotone, DuotoneIconData;
 
-import '../design_system/tokens.dart' show Symbols;
-
-const _byCode = <String, IconData>{
-  '17080': Symbols.hiking,
-  '02050': Symbols.fitness_center,
-  '02054': Symbols.fitness_center,
-  '02020': Symbols.exercise,
-  '02022': Symbols.exercise,
-  '02024': Symbols.exercise,
-  '02150': Symbols.accessibility_new,
-  '02160': Symbols.accessibility_new,
-  '02105': Symbols.accessibility_new,
-  '02101': Symbols.accessibility_new,
-  '15670': Symbols.self_improvement,
-  '02048': Symbols.bolt,
-  '02035': Symbols.bolt,
-  '02040': Symbols.bolt,
-  '02210': Symbols.bolt,
-  '02214': Symbols.bolt,
-  '02071': Symbols.rowing,
-  '02068': Symbols.repeat,
-  '15605': Symbols.sports_score,
-  '15610': Symbols.sports_score,
-  '15720': Symbols.sports_volleyball,
-  '15020': Symbols.sports_soccer,
-  '15030': Symbols.sports_soccer,
-  '15675': Symbols.sports_soccer,
-  '15660': Symbols.sports_soccer,
-  '15055': Symbols.sports_soccer,
+const _byCode = <String, DuotoneIconData>{
+  // Leo núi, leo cầu thang.
+  '17080': AppDuotone.hike,
+  '17131': AppDuotone.stairs,
+  // Tập tạ, thể lực với sức nặng cơ thể.
+  '02050': AppDuotone.workout,
+  '02054': AppDuotone.workout,
+  '02020': AppDuotone.bodyweight,
+  '02022': AppDuotone.bodyweight,
+  '02024': AppDuotone.bodyweight,
+  // Yoga, Pilates, giãn cơ, thái cực quyền.
+  '02150': AppDuotone.yoga,
+  '02160': AppDuotone.yoga,
+  '02105': AppDuotone.yoga,
+  '02101': AppDuotone.yoga,
+  '15670': AppDuotone.taiChi,
+  // Máy elliptical, circuit, HIIT, chèo thuyền, nhảy dây.
+  '02048': AppDuotone.intense,
+  '02035': AppDuotone.intense,
+  '02040': AppDuotone.intense,
+  '02210': AppDuotone.intense,
+  '02214': AppDuotone.intense,
+  '02071': AppDuotone.rowing,
+  '02068': AppDuotone.repeat,
+  // Bóng: đá, rổ, chuyền; cầu lông, quần vợt, bóng bàn.
+  '15605': AppDuotone.football,
+  '15610': AppDuotone.football,
+  '15055': AppDuotone.basketball,
+  '15720': AppDuotone.volleyball,
+  '15020': AppDuotone.racquet,
+  '15030': AppDuotone.racquet,
+  '15675': AppDuotone.racquet,
+  '15660': AppDuotone.racquet,
 };
 
 /// Icon của hoạt động [code]: theo mã, rồi theo nhóm hai chữ số đầu (đi bộ, chạy, đạp xe, bơi), còn lại icon chung.
-IconData activityIcon(String code) {
+DuotoneIconData activityIcon(String code) {
   final exact = _byCode[code];
   if (exact != null) return exact;
   return switch (code.length >= 2 ? code.substring(0, 2) : code) {
-    '17' => Symbols.steps,
-    '12' => Symbols.sprint,
-    '01' => Symbols.directions_bike,
-    '18' => Symbols.pool,
-    _ => Symbols.directions_run,
+    '17' => AppDuotone.walk,
+    '12' => AppDuotone.run,
+    '01' => AppDuotone.bike,
+    '18' => AppDuotone.swim,
+    _ => AppDuotone.otherActivity,
   };
 }
 

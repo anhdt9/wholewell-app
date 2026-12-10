@@ -241,7 +241,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
                 ),
                 if (!vm.isEdit)
                   ValueTile(
-                    icon: Symbols.event,
+                    icon: AppDuotone.calendar,
                     tone: tone,
                     label: l10n.scheduleStart,
                     value: vm.startDay == dayKey(clock.now())
@@ -250,7 +250,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
                     onTap: _pickStart,
                   ),
                 ValueTile(
-                  icon: Symbols.event_busy,
+                  icon: AppDuotone.endDate,
                   tone: tone,
                   label: l10n.scheduleEnd,
                   value: vm.endDay == null ? l10n.scheduleEndNone : dayWithWeekdayInline(l10n, vm.endDay!, clock.now()),
@@ -267,7 +267,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
                 CheckboxRow(title: l10n.scheduleAnytime, value: vm.anytime, onChanged: vm.setAnytime),
                 if (vm.anytime)
                   SwitchRow(
-                    leading: IconBadge(const Icon(Symbols.notifications), tone: tone),
+                    leading: IconBadge(AppDuotone.reminder, tone: tone),
                     title: l10n.scheduleRemind,
                     value: vm.remind,
                     onChanged: vm.setRemind,
@@ -277,7 +277,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       ValueTile(
-                        icon: Symbols.schedule,
+                        icon: AppDuotone.time,
                         tone: tone,
                         label: vm.anytime ? l10n.scheduleRemindTime : l10n.scheduleTime,
                         value: formatMinutesHhMm(vm.timeOfDay),
