@@ -2861,11 +2861,11 @@
   "@dayTimesSaved": {
     "description": "Giờ trong ngày: thông báo sau khi lưu."
   },
-  "remindersIntro": "Nhận thông báo khi tới giờ uống bổ sung.",
+  "remindersIntro": "Nhận thông báo khi tới giờ uống bổ sung, uống nước.",
   "@remindersIntro": {
     "description": "Nhắc giờ: giới thiệu."
   },
-  "remindersPrivacyNotes": "• Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\", không hiện tên chất hay sản phẩm.\n• Nếu bật hiện tên sản phẩm, tên sản phẩm có thể thấy trên màn hình khóa; app vẫn không hiện tên chất hay liều lượng.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.",
+  "remindersPrivacyNotes": "• Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\", không hiện tên chất hay sản phẩm.\n• Nếu bật hiện tên sản phẩm, tên sản phẩm có thể thấy trên màn hình khóa; app vẫn không hiện tên chất hay liều lượng.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.",
   "@remindersPrivacyNotes": {
     "description": "Nhắc giờ: lưu ý quyền riêng tư."
   },

@@ -68,8 +68,8 @@ object ReminderLogRunner {
         val water = job.water
         if (water != null) {
             when (notice) {
-                LogNotice.CLOSE -> WaterReminderScheduler.cancelNotice(ctx)
-                LogNotice.CONFIRM -> WaterReminderScheduler.confirmLogged(ctx, water.amountText)
+                LogNotice.CLOSE -> WaterReminderScheduler.closeNotice(ctx, water)
+                LogNotice.CONFIRM -> WaterReminderScheduler.confirmLogged(ctx, water)
                 LogNotice.NOT_LOGGED, LogNotice.EXPIRED_BOX ->
                     WaterReminderScheduler.showNotLogged(ctx, job.timeOfDayMinutes, water)
                 LogNotice.KEEP -> Unit

@@ -123,22 +123,22 @@ Bản sao lưu cũ khôi phục vào app mới thì được nâng lên v8 như 
 
 ## Tiêu chí đạt
 
-- [ ] Nâng v7 lên v8 giữ nguyên dữ liệu cũ; chưa có thời gian biểu nước nào. Bản sao lưu v7 khôi phục được.
-- [ ] Tạo nhanh 07:00 đến 21:00, cách 2 giờ, 250 ml: ra 8 giờ, tổng 2.000 ml; lưu xong là bật.
-- [ ] Thêm, đổi giờ, đổi lượng, bỏ một giờ; trùng giờ thì báo lỗi.
-- [ ] Không tạo được thời gian biểu thứ hai.
-- [ ] Tạo lúc 15:00: các giờ trước 15:00 không hiện "chưa đánh dấu" trong hôm nay, từ mai có đủ.
-- [ ] "Đã uống" lúc 10:05 cho giờ 10:00: nhật ký có 250 ml lúc 10:05, tổng trong ngày tăng 250; bấm lần hai không ghi thêm; "Hoàn tác" bỏ cả hai.
-- [ ] Chưa đánh dấu thì lượng nước trong ngày không đổi.
-- [ ] Nút đúng theo bảng ở các mốc: 61 phút trước, 60 phút trước, đúng giờ, 120 phút sau, 121 phút sau.
-- [ ] Xóa lần nước trong Nhật ký: giờ đó trở lại chưa đánh dấu.
-- [ ] "+50 ml" ngay sau khi đánh dấu: thành lần ghi riêng, lượng của lịch giữ nguyên.
-- [ ] Tắt: không nhắc, thẻ Nước như cũ; bật lại đủ các giờ. Xóa rồi "Hoàn tác": đủ giờ, đủ dấu của hôm nay.
-- [ ] App đã đóng: tới giờ có thông báo; "Đã uống" trên thông báo ghi đúng và không mở app; giờ đã đánh dấu thì không kêu (test Kotlin, thử trên máy ảo).
-- [ ] Hai giờ liền nhau chưa bấm: chỉ còn một thông báo nước.
-- [ ] Chưa bật Nhắc giờ: bật thời gian biểu thì được mời; từ chối vẫn đánh dấu được trong app.
-- [ ] Màn không có mục tiêu, phần trăm, màu chê trách; chế độ thận trọng có dòng nhắc chung.
-- [ ] Chữ 200% ở 360 dp và chữ 100% ở 320 dp không tràn; có nhãn cho trình đọc màn hình.
+- [x] Nâng v7 lên v8 giữ nguyên dữ liệu cũ; chưa có thời gian biểu nước nào. Bản sao lưu v7 khôi phục được.
+- [x] Tạo nhanh 07:00 đến 21:00, cách 2 giờ, 250 ml: ra 8 giờ, tổng 2.000 ml; lưu xong là bật.
+- [x] Thêm, đổi giờ, đổi lượng, bỏ một giờ; trùng giờ thì báo lỗi.
+- [x] Không tạo được thời gian biểu thứ hai.
+- [x] Tạo lúc 15:00: các giờ trước 15:00 không hiện "chưa đánh dấu" trong hôm nay, từ mai có đủ.
+- [x] "Đã uống" lúc 10:05 cho giờ 10:00: nhật ký có 250 ml lúc 10:05, tổng trong ngày tăng 250; bấm lần hai không ghi thêm; "Hoàn tác" bỏ cả hai.
+- [x] Chưa đánh dấu thì lượng nước trong ngày không đổi.
+- [x] Nút đúng theo bảng ở các mốc: 61 phút trước, 60 phút trước, đúng giờ, 120 phút sau, 121 phút sau.
+- [x] Xóa lần nước trong Nhật ký: giờ đó trở lại chưa đánh dấu.
+- [x] "+50 ml" ngay sau khi đánh dấu: thành lần ghi riêng, lượng của lịch giữ nguyên.
+- [x] Tắt: không nhắc, thẻ Nước như cũ; bật lại đủ các giờ. Xóa rồi "Hoàn tác": đủ giờ, đủ dấu của hôm nay.
+- [x] App đã đóng: tới giờ có thông báo; "Đã uống" trên thông báo ghi đúng và không mở app; giờ đã đánh dấu thì không kêu (test Kotlin, thử trên máy ảo).
+- [x] Hai giờ liền nhau chưa bấm: chỉ còn một thông báo nước.
+- [x] Chưa bật Nhắc giờ: bật thời gian biểu thì được mời; từ chối vẫn đánh dấu được trong app.
+- [x] Màn không có mục tiêu, phần trăm, màu chê trách; chế độ thận trọng có dòng nhắc chung.
+- [x] Chữ 200% ở 360 dp và chữ 100% ở 320 dp không tràn; có nhãn cho trình đọc màn hình.
 
 ## Ngoài phạm vi
 

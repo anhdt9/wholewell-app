@@ -313,6 +313,20 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
               ],
             ),
           ),
+        if (vm.notificationsBlocked)
+          Gutter(
+            top: AppSpacing.md,
+            child: NoticeCard(
+              tone: NoticeTone.warning,
+              message: l10n.remindersNoPermission,
+              actions: [
+                OutlinedButton(
+                  onPressed: () => unawaited(vm.openSystemSettings()),
+                  child: Text(l10n.openSettingsAction),
+                ),
+              ],
+            ),
+          ),
         if (vm.needsExactAlarms)
           Gutter(
             top: AppSpacing.md,
@@ -357,7 +371,7 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
     title: l10n.waterScheduleSummary(schedule.slots.length, fmtWaterMl(schedule.totalMl)),
     subtitle: !enabled
         ? l10n.waterScheduleOffHint
-        : _vm.remindersOn
+        : _vm.remindersOn && !_vm.notificationsBlocked
         ? l10n.waterScheduleOnHint
         : l10n.waterScheduleNoNotices,
     trailingOverhang: AppSize.iconButtonInset,

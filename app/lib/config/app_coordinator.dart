@@ -253,8 +253,10 @@ class AppCoordinator {
         // Đặc tả planner, đợt 2: "Có sản phẩm sắp hết" mở tab Bổ sung.
         if (await _popToRoot() && !_disposed) _openSupplements.value++;
       case NotificationActionKind.openWaterSchedule:
-        // Đặc tả water-schedule: chạm thông báo "Đến giờ uống nước" mở thời gian biểu, mục Hôm nay.
-        unawaited(_router.push<void>(AppRoutes.waterSchedule));
+        // Đặc tả water-schedule: chạm thông báo "Đến giờ uống nước" mở thời gian biểu, mục Hôm nay. Đang ở màn đó rồi thì
+        // không mở thêm màn trùng.
+        final top = _router.routerDelegate.currentConfiguration.lastOrNull?.matchedLocation;
+        if (top != AppRoutes.waterSchedule) unawaited(_router.push<void>(AppRoutes.waterSchedule));
     }
   }
 

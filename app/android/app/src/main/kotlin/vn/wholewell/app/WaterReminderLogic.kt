@@ -62,7 +62,7 @@ object WaterReminderLogic {
 
     /**
      * Có hiện thông báo của [slot] cho ngày [day] lúc [nowMillis]: giờ còn trong danh sách và có hiệu lực, chưa đánh dấu,
-     * chưa quá 2 giờ sau giờ hẹn (chuông tới trễ, vd. máy vừa bật lại).
+     * đã tới giờ (giờ vừa bị dời muộn hơn thì chưa) và chưa quá 2 giờ sau giờ hẹn (chuông tới trễ, vd. máy vừa bật lại).
      */
     fun shouldShow(
         slot: WaterSlotEntry?,
@@ -73,6 +73,7 @@ object WaterReminderLogic {
     ): Boolean = slot != null &&
         slot.startsOn <= day &&
         !isHandled(slot.slotId, day, handled) &&
+        nowMillis >= dayTimeMillis(day, slot.timeOfDayMinutes, timeZone) &&
         nowMillis <= ReminderLogic.snoozeWindowEndMillis(slot.timeOfDayMinutes, day, timeZone)
 
     /** Lần nhắc lại còn đáng đặt lại sau khi máy khởi động lại: trong khung 2 giờ của giờ đó. */

@@ -107,6 +107,29 @@ void main() {
     });
   });
 
+  testWidgets('chế độ thận trọng có dòng nhắc chung; màn không có phần trăm hay thanh tiến độ', (tester) async {
+    await withClock(Clock.fixed(_noon), () async {
+      final env = _Env(
+        settings: const SettingsData(
+          consentProfile: (
+            ageYears: 30,
+            ageEnteredOn: '2026-12-01',
+            sex: null,
+            caution: true,
+            cautionAnsweredOn: '2026-12-01',
+          ),
+        ),
+      );
+      await env.seedNoon();
+      final vm = env.scheduleVm();
+      addTearDown(vm.dispose);
+      await pumpScreen(tester, WaterScheduleScreen(viewModel: vm));
+      expect(find.textContaining('Các mức trong app dành cho người khỏe mạnh.'), findsOneWidget);
+      expect(find.textContaining('%'), findsNothing);
+      expect(find.byWidgetPredicate((w) => w is ProgressIndicator), findsNothing);
+    });
+  });
+
   testWidgets('"Đã uống" ghi đúng lúc bấm, không phải lúc mở màn', (tester) async {
     var now = DateTime(2026, 12, 10, 11, 5);
     await withClock(Clock(() => now), () async {

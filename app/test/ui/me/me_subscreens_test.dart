@@ -247,7 +247,7 @@ void main() {
     await vm.disable.execute();
     expect(scheduler.syncedSlots, isEmpty);
     expect(vm.enabled, isFalse);
-    expect(settings.writes, ['notifications:grant:notif-1', 'dayTimes', 'notifications:withdraw']);
+    expect(settings.writes, ['notifications:grant:notif-2', 'dayTimes', 'notifications:withdraw']);
 
     await vm.openSystemSettings();
     expect(scheduler.openedSettingsCount, 1);
@@ -307,7 +307,8 @@ void main() {
       );
       addTearDown(off.dispose);
       await pumpScreen(tester, NotificationSettingsScreen(viewModel: off));
-      expect(find.text('Nhận thông báo khi tới giờ uống bổ sung.'), findsOneWidget);
+      expect(find.text('Nhận thông báo khi tới giờ uống bổ sung, uống nước.'), findsOneWidget);
+      expect(find.textContaining('Nhắc uống nước hiện giờ và lượng nước'), findsOneWidget);
       expect(find.textContaining('Mặc định màn hình khóa chỉ hiện'), findsOneWidget);
       expect(find.text('Nhắc uống'), findsNothing);
 
@@ -318,7 +319,7 @@ void main() {
       );
       addTearDown(on.dispose);
       await pumpScreen(tester, NotificationSettingsScreen(viewModel: on));
-      expect(find.text('Nhận thông báo khi tới giờ uống bổ sung.'), findsNothing);
+      expect(find.text('Nhận thông báo khi tới giờ uống bổ sung, uống nước.'), findsNothing);
       expect(find.textContaining('• '), findsNothing);
       expect(find.text('Bấm "Đã uống" trên thông báo cần mở khóa máy trước khi ghi.'), findsOneWidget);
       await on.setShowDetails.execute(true);

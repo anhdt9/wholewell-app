@@ -71,13 +71,16 @@ object WaterReminderScheduler {
         shown(ctx)?.let { (slotId, slotDay, amount) ->
             val slot = slots.firstOrNull { it.slotId == slotId }
             when {
+                // Đã đánh dấu, đã bỏ, hay vừa dời sang giờ muộn hơn.
                 !stillDue(slotId, slotDay) -> cancelNotice(ctx)
-                // Vừa sửa lượng của giờ đang nhắc: hiện lại cho đúng lượng sẽ ghi, không kêu lần nữa.
-                slot != null && slot.amountText != amount -> show(ctx, slot, slotDay, quiet = true)
+                // Vừa sửa lượng của giờ đang nhắc: hiện lại cho đúng lượng sẽ ghi, không kêu lần nữa. Đã vuốt bỏ thì thôi.
+                slot != null && slot.amountText != amount && noticeVisible(ctx) -> show(ctx, slot, slotDay, quiet = true)
             }
         }
+        // Giờ của lần nhắc lại bị dời muộn hơn thì nhắc theo giờ mới, không theo lần hoãn cũ.
         loadSnooze(ctx)?.let { if (!stillDue(it.slotId, it.day)) cancelSnooze(ctx) }
-        arm(ctx)
+        // Cập nhật app xóa báo thức của app: đặt lại cả lần "Nhắc sau 30 phút" còn trong khung 2 giờ.
+        rearmAll(ctx)
     }
 
     /** Đặt chuông cho giờ kế tiếp; không còn giờ nào thì hủy chuông. */
@@ -118,7 +121,7 @@ object WaterReminderScheduler {
             // Giờ mới thay lần nhắc lại của giờ trước: mỗi lúc chỉ một thông báo nước.
             cancelSnooze(ctx)
             // Trùng giờ với nhắc uống bổ sung: hai thông báo, chỉ thông báo bổ sung kêu.
-            show(ctx, slot!!, day, silent = doseReminderAt(ctx, slot.timeOfDayMinutes, day))
+            show(ctx, slot!!, day, silent = doseReminderRings(ctx, slot.timeOfDayMinutes, day))
         }
         arm(ctx)
     }
@@ -175,9 +178,16 @@ object WaterReminderScheduler {
     }
 
     /** Ghi xong: đóng thông báo, Toast "Đã ghi 200 ml nước". Gọi trên luồng chính. */
-    fun confirmLogged(ctx: Context, amountText: String) {
-        cancelNotice(ctx)
-        Toast.makeText(ctx.applicationContext, WaterReminderLogic.loggedToast(amountText), Toast.LENGTH_SHORT).show()
+    fun confirmLogged(ctx: Context, target: WaterLogTarget) {
+        closeNotice(ctx, target)
+        Toast.makeText(ctx.applicationContext, WaterReminderLogic.loggedToast(target.amountText), Toast.LENGTH_SHORT)
+            .show()
+    }
+
+    /** Đóng thông báo của giờ [target]; giờ sau vừa thay thông báo đó thì để yên. */
+    fun closeNotice(ctx: Context, target: WaterLogTarget) {
+        val current = shown(ctx)
+        if (current == null || current.first == target.slotId) cancelNotice(ctx)
     }
 
     /** Chưa ghi được: thay thông báo, có chuông, không tự mất; chạm mở thời gian biểu uống nước. */
@@ -224,7 +234,7 @@ object WaterReminderScheduler {
         val builder = base(ctx, slot)
             .setContentText(slot.amountText)
             .setTimeoutAfter(
-                if (repeat) {
+                if (repeat || quiet) {
                     ReminderLogic.repeatTimeoutMillis(slot.timeOfDayMinutes, day, now)
                 } else {
                     ReminderLogic.TIMEOUT_MILLIS
@@ -236,7 +246,6 @@ object WaterReminderScheduler {
             val snooze = actionIntent(ctx, ACTION_SNOOZE, REQUEST_BASE + 3, slot, day)
             builder.addAction(Notification.Action.Builder(null, ReminderLogic.TEXT_SNOOZE, snooze).build())
         }
-        builder.addAction(Notification.Action.Builder(null, ReminderLogic.TEXT_OPEN_APP, open).build())
         if (silent) {
             builder.setGroup(SILENT_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
         }
@@ -266,13 +275,19 @@ object WaterReminderScheduler {
         )
     }
 
-    private fun doseReminderAt(ctx: Context, timeOfDayMinutes: Int, day: String): Boolean =
-        ReminderScheduler.loadSlots(ctx).any {
+    /** Nhắc uống bổ sung có kêu ở đúng giờ này không: còn lịch chưa đánh dấu và người dùng không tắt tiếng kênh đó. */
+    private fun doseReminderRings(ctx: Context, timeOfDayMinutes: Int, day: String): Boolean {
+        val channel = notifications(ctx).getNotificationChannel(ReminderScheduler.NOTIF_CHANNEL_ID)
+        if (channel != null && channel.importance < NotificationManager.IMPORTANCE_DEFAULT) return false
+        return ReminderScheduler.loadSlots(ctx).any {
             it.timeOfDayMinutes == timeOfDayMinutes &&
                 ReminderLogic.dueEntries(it, day, ReminderScheduler.loadHandled(ctx)).isNotEmpty()
         }
+    }
 
-    /** Giờ của thông báo đang hiện: mã, ngày, lượng ghi trên thông báo. */
+    private fun noticeVisible(ctx: Context): Boolean = notifications(ctx).activeNotifications.any { it.id == NOTIF_ID }
+
+    /** Giờ của thông báo hiện gần nhất: mã, ngày, lượng ghi trên thông báo (người dùng có thể đã vuốt bỏ). */
     private fun shown(ctx: Context): Triple<Int, String, String>? {
         val parts = prefs(ctx).getString(KEY_SHOWN, null)?.split('|', limit = 3) ?: return null
         return if (parts.size == 3) Triple(parts[0].toIntOrNull() ?: return null, parts[1], parts[2]) else null
@@ -288,6 +303,8 @@ object WaterReminderScheduler {
             this.action = action
             putExtra(EXTRA_SLOT_ID, slot.slotId)
             putExtra(ReminderScheduler.EXTRA_DAY, day)
+            // Ghi ngay: ưu tiên như nút "Đã uống" của nhắc uống bổ sung để kịp hạn 8 giây.
+            if (action == ACTION_LOG) addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
         }
 
     private fun actionIntent(ctx: Context, action: String, requestCode: Int, slot: WaterSlotEntry, day: String) =

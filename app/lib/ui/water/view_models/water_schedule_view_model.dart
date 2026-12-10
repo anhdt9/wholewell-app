@@ -150,8 +150,11 @@ class WaterScheduleViewModel extends ChangeNotifier {
   bool _hasPermission = true;
   bool _exactAlarmsOk = true;
 
-  /// Nhắc giờ đã bật, có quyền thông báo nhưng máy chưa cho đặt báo thức đúng giờ: tới giờ có thể kêu trễ. Trước khi đọc
-  /// xong thì coi là được, để không nháy thẻ báo.
+  /// Nhắc giờ đã bật nhưng máy chặn thông báo của app: tới giờ không hiện gì. Trước khi đọc xong quyền thì coi là được, để
+  /// không nháy thẻ báo.
+  bool get notificationsBlocked => enabled && remindersOn && !_hasPermission;
+
+  /// Nhắc giờ đã bật, có quyền thông báo nhưng máy chưa cho đặt báo thức đúng giờ: tới giờ có thể kêu trễ.
   bool get needsExactAlarms => enabled && remindersOn && _hasPermission && !_exactAlarmsOk;
 
   /// Đọc lại quyền thông báo và báo thức đúng giờ (lúc mở màn, lúc quay lại app từ cài đặt máy).
@@ -164,6 +167,12 @@ class WaterScheduleViewModel extends ChangeNotifier {
     _hasPermission = hasPerm;
     _exactAlarmsOk = exactOk;
     notifyListeners();
+  }
+
+  /// Mở cài đặt thông báo của máy; quay lại thì đọc lại quyền.
+  Future<void> openSystemSettings() async {
+    await _notifications?.openNotificationSettings();
+    await refreshPermissions();
   }
 
   /// Mở màn cho phép báo thức đúng giờ của máy; quay lại thì đọc lại quyền.

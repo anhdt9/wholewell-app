@@ -57,6 +57,10 @@ class WaterReminderLogicTest {
         assertTrue(show(at(10, 9)))
         assertTrue("đúng 2 giờ sau vẫn hiện", show(at(10, 11)))
         assertFalse("quá 2 giờ", show(at(10, 11, 1)))
+        // Đang nhắc 09:00 thì dời sang 09:30: thông báo cũ và lần nhắc lại cũ không còn đúng giờ.
+        val moved = slots[0].copy(timeOfDayMinutes = 9 * 60 + 30)
+        assertFalse("giờ vừa dời muộn hơn", show(at(10, 9, 5), slot = moved))
+        assertTrue("tới giờ mới thì hiện", show(at(10, 9, 30), slot = moved))
         assertFalse("đã đánh dấu", show(at(10, 9), HandledDay(day, setOf(1))))
         assertFalse("giờ đã bỏ", show(at(10, 9), slot = null))
         assertFalse("giờ chỉ có từ ngày 11", show(at(10, 15), slot = slots[2]))

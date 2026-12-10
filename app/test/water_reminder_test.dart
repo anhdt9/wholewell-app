@@ -170,6 +170,14 @@ void main() {
       n.emitAction(const NotificationAction(kind: NotificationActionKind.openWaterSchedule));
       await tester.pumpAndSettle();
       expect(find.byType(WaterScheduleScreen), findsOneWidget);
+
+      n.emitAction(const NotificationAction(kind: NotificationActionKind.openWaterSchedule));
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(WaterScheduleScreen, skipOffstage: false),
+        findsOneWidget,
+        reason: 'đang ở màn đó rồi thì không mở thêm màn trùng',
+      );
     });
   });
 
@@ -230,6 +238,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(n.openedExactAlarmSettingsCount, 1);
       expect(find.text('Cho phép nhắc đúng giờ'), findsNothing);
+    });
+  });
+
+  testWidgets('máy chặn thông báo của app: không ghi "Tới giờ máy nhắc", có nút mở cài đặt; cho lại thì hết', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(_noon), () async {
+      final journal = InMemoryJournalRepository();
+      await journal.createWaterSchedule(_every2h(), now: DateTime(2026, 12, 10, 6));
+      final db = MemoryJournalDbService(journal);
+      final n = FakeNotificationService(granted: false);
+      final vm = WaterScheduleViewModel(
+        waterSchedule: CachedWaterScheduleRepository(db),
+        journalDay: CachedJournalDayRepository(db),
+        settings: FakeSettingsRepository(
+          SettingsData(notificationConsent: HealthConsentStatus('notif-1', DateTime(2026, 12))),
+        ),
+        pack: testPack,
+        notifications: n,
+      );
+      addTearDown(vm.dispose);
+      await pumpScreen(tester, WaterScheduleScreen(viewModel: vm));
+      expect(find.text('Tới giờ máy nhắc'), findsNothing);
+      expect(find.text('Không có thông báo'), findsOneWidget);
+      n.granted = true;
+      await tester.tap(find.text('Mở cài đặt'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tới giờ máy nhắc'), findsOneWidget);
+      expect(find.text('Mở cài đặt'), findsNothing);
     });
   });
 }

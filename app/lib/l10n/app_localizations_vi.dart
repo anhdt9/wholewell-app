@@ -1972,11 +1972,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dayTimesSaved => 'Đã lưu giờ trong ngày.';
 
   @override
-  String get remindersIntro => 'Nhận thông báo khi tới giờ uống bổ sung.';
+  String get remindersIntro => 'Nhận thông báo khi tới giờ uống bổ sung, uống nước.';
 
   @override
   String get remindersPrivacyNotes =>
-      '• Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\", không hiện tên chất hay sản phẩm.\n• Nếu bật hiện tên sản phẩm, tên sản phẩm có thể thấy trên màn hình khóa; app vẫn không hiện tên chất hay liều lượng.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
+      '• Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\", không hiện tên chất hay sản phẩm.\n• Nếu bật hiện tên sản phẩm, tên sản phẩm có thể thấy trên màn hình khóa; app vẫn không hiện tên chất hay liều lượng.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
 
   @override
   String get remindersConsent => 'Tôi đồng ý bật thông báo nhắc giờ trên máy này';
