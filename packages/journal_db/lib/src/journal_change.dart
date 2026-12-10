@@ -22,6 +22,9 @@ abstract final class JournalTables {
   static const customFoodLines = 'custom_food_lines';
   static const intakeLines = 'intake_lines';
   static const waterEntries = 'water_entries';
+  static const waterSchedule = 'water_schedule';
+  static const waterSlots = 'water_slots';
+  static const waterOccurrences = 'water_occurrences';
   static const workoutEntries = 'workout_entries';
   static const uiState = 'ui_state';
 
@@ -44,6 +47,9 @@ abstract final class JournalTables {
     customFoodLines,
     intakeLines,
     waterEntries,
+    waterSchedule,
+    waterSlots,
+    waterOccurrences,
     workoutEntries,
     uiState,
   };
@@ -78,7 +84,32 @@ abstract final class JournalWrites {
   static const uiState = {JournalTables.uiState};
 
   static const water = {JournalTables.waterEntries};
+
+  /// Sửa, xóa lần nước: lần đã ghi theo lịch mất dấu khi bị xóa hay dời sang ngày khác.
+  static const waterEdit = {JournalTables.waterEntries, JournalTables.waterOccurrences};
   static const workout = {JournalTables.workoutEntries};
+
+  /// Thời gian biểu uống nước (đặc tả water-schedule): tạo; bật, tắt (bật có thể dời giờ đã qua sang ngày mai).
+  static const waterSchedule = {JournalTables.waterSchedule, JournalTables.waterSlots};
+
+  /// Thêm, sửa một giờ uống nước.
+  static const waterSlot = {JournalTables.waterSlots};
+
+  /// Bỏ một giờ, thay các giờ (tạo lại): dấu của giờ bị bỏ mất theo.
+  static const waterSlots = {JournalTables.waterSlots, JournalTables.waterOccurrences};
+
+  /// Xóa thời gian biểu uống nước và Hoàn tác.
+  static const deleteWaterSchedule = {
+    JournalTables.waterSchedule,
+    JournalTables.waterSlots,
+    JournalTables.waterOccurrences,
+  };
+
+  /// Ghi nước theo lịch: lần nước và dấu đã uống.
+  static const logScheduledWater = {JournalTables.waterEntries, JournalTables.waterOccurrences};
+
+  /// Bỏ qua, hủy bỏ qua một giờ uống nước.
+  static const waterOccurrence = {JournalTables.waterOccurrences};
 
   /// Ghi, sửa, dời, xóa món (xóa món xóa dòng chất theo khóa ngoại).
   static const food = _foodWithLines;
@@ -129,7 +160,7 @@ abstract final class JournalWrites {
   static Set<String> entry(JournalEntryKind kind) => switch (kind) {
     JournalEntryKind.food => food,
     JournalEntryKind.dose => dose,
-    JournalEntryKind.water => water,
+    JournalEntryKind.water => waterEdit,
     JournalEntryKind.workout => workout,
   };
 }

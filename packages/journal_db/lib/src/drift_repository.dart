@@ -224,7 +224,11 @@ class DriftJournalRepository implements JournalRepository {
         deductions: isDose
             ? await _select('SELECT * FROM dose_box_deductions WHERE dose_entry_id = ?', [id])
             : const [],
-        occurrences: isDose ? await _select('SELECT * FROM dose_occurrences WHERE dose_entry_id = ?', [id]) : const [],
+        occurrences: switch (kind) {
+          JournalEntryKind.dose => await _select('SELECT * FROM dose_occurrences WHERE dose_entry_id = ?', [id]),
+          JournalEntryKind.water => await _select('SELECT * FROM water_occurrences WHERE water_entry_id = ?', [id]),
+          _ => const [],
+        },
       );
       if (isDose) {
         await _deleteDoseTx(id);
@@ -270,16 +274,21 @@ class DriftJournalRepository implements JournalRepository {
       await _update('UPDATE boxes SET remaining = ROUND(remaining - ?, 6) WHERE id = ?', [amount, x['box_id']]);
       await _insertRow(JournalTables.doseBoxDeductions, {...x, 'dose_entry_id': id, 'amount': amount});
     }
+    // Gắn lại dấu đã uống của lần theo lịch (lần uống bổ sung hay lần nước), trừ khi lịch, giờ không còn hay đã có lần
+    // khác đánh dấu.
+    final (occurrences, owners, ownerColumn, entryColumn) = deleted.kind == JournalEntryKind.water
+        ? (JournalTables.waterOccurrences, JournalTables.waterSlots, 'slot_id', 'water_entry_id')
+        : (JournalTables.doseOccurrences, JournalTables.schedules, 'schedule_id', 'dose_entry_id');
     for (final o in deleted.occurrences) {
-      final slot = [o['schedule_id'], o['day']];
-      final schedule = await _select('SELECT 1 FROM schedules WHERE id = ?', [o['schedule_id']]);
+      final slot = [o[ownerColumn], o['day']];
+      final owner = await _select('SELECT 1 FROM $owners WHERE id = ?', [o[ownerColumn]]);
       final taken = await _select(
-        "SELECT 1 FROM dose_occurrences WHERE schedule_id = ? AND day = ? AND status = 'taken'",
+        "SELECT 1 FROM $occurrences WHERE $ownerColumn = ? AND day = ? AND status = 'taken'",
         slot,
       );
-      if (schedule.isEmpty || taken.isNotEmpty) continue;
-      await _update('DELETE FROM dose_occurrences WHERE schedule_id = ? AND day = ?', slot);
-      await _insertRow(JournalTables.doseOccurrences, {...o, 'dose_entry_id': id});
+      if (owner.isEmpty || taken.isNotEmpty) continue;
+      await _update('DELETE FROM $occurrences WHERE $ownerColumn = ? AND day = ?', slot);
+      await _insertRow(occurrences, {...o, entryColumn: id});
     }
     return id;
   }
@@ -1965,20 +1974,29 @@ class DriftJournalRepository implements JournalRepository {
   Future<void> updateWater(int id, {required DateTime at, required double ml}) {
     final (ms, tz, day) = _when(at);
     return _guard(
-      writes: JournalWrites.water,
-      () => _update('UPDATE water_entries SET at = ?, tz_offset = ?, day = ?, ml = ? WHERE id = ?', [
-        ms,
-        tz,
-        day,
-        ml,
-        id,
-      ]),
+      writes: JournalWrites.waterEdit,
+      () => db.transaction(() async {
+        // Lần ghi theo lịch dời sang ngày khác (khác ngày cũ lẫn ngày của giờ hẹn): giờ đó trở lại chưa đánh dấu.
+        await _update(
+          'DELETE FROM water_occurrences WHERE water_entry_id = ? AND day <> ? '
+          'AND (SELECT day FROM water_entries WHERE id = ?) <> ?',
+          [id, day, id, day],
+        );
+        await _update('UPDATE water_entries SET at = ?, tz_offset = ?, day = ?, ml = ? WHERE id = ?', [
+          ms,
+          tz,
+          day,
+          ml,
+          id,
+        ]);
+      }),
     );
   }
 
+  /// Dấu đã uống trỏ tới lần nước mất theo khóa ngoại.
   @override
   Future<void> deleteWater(int id) =>
-      _guard(writes: JournalWrites.water, () => _update('DELETE FROM water_entries WHERE id = ?', [id]));
+      _guard(writes: JournalWrites.waterEdit, () => _update('DELETE FROM water_entries WHERE id = ?', [id]));
 
   @override
   Future<List<WaterRecord>> waterOn(String day) => waterBetween(day, day);
@@ -1986,11 +2004,12 @@ class DriftJournalRepository implements JournalRepository {
   @override
   Future<List<WaterRecord>> waterBetween(String fromDay, String toDay) => _guard(
     () async => [
-      for (final r in await _select('SELECT * FROM water_entries WHERE day >= ? AND day <= ? ORDER BY day, at, id', [
-        fromDay,
-        toDay,
-      ]))
-        WaterRecord(r['id']! as int, _at(r['at']), _d(r['ml'])),
+      for (final r in await _select(
+        'SELECT w.*, EXISTS (SELECT 1 FROM water_occurrences o WHERE o.water_entry_id = w.id) AS scheduled '
+        'FROM water_entries w WHERE w.day >= ? AND w.day <= ? ORDER BY w.day, w.at, w.id',
+        [fromDay, toDay],
+      ))
+        WaterRecord(r['id']! as int, _at(r['at']), _d(r['ml']), scheduled: r['scheduled'] == 1),
     ],
   );
 
@@ -2008,6 +2027,241 @@ class DriftJournalRepository implements JournalRepository {
     final rows = await _select('SELECT ml FROM water_entries ORDER BY at DESC, id DESC LIMIT 1');
     return rows.isEmpty ? null : _d(rows.first['ml']);
   });
+
+  // ---------------------------------------------------------------- thời gian biểu uống nước (đặc tả water-schedule)
+
+  @override
+  Future<WaterSchedule?> waterSchedule() => _guard(() async {
+    final rows = await _select('SELECT enabled FROM water_schedule WHERE id = 1');
+    if (rows.isEmpty) return null;
+    return WaterSchedule(enabled: rows.single['enabled'] == 1, slots: await _waterSlots());
+  });
+
+  Future<List<WaterSlot>> _waterSlots() async => [
+    for (final r in await _select('SELECT * FROM water_slots ORDER BY time_of_day'))
+      WaterSlot(r['id']! as int, r['time_of_day']! as int, _d(r['ml']), r['starts_on']! as String),
+  ];
+
+  static WaterOccurrence _waterOccurrence(Map<String, Object?> r) => WaterOccurrence(
+    r['slot_id']! as int,
+    r['day']! as String,
+    OccurrenceStatus.values.byName(r['status']! as String),
+    r['water_entry_id'] as int?,
+  );
+
+  Future<bool> _hasWaterSchedule() async => (await _select('SELECT 1 FROM water_schedule WHERE id = 1')).isNotEmpty;
+
+  Future<void> _insertWaterSlots(List<WaterSlotInput> slots, DateTime now) async {
+    for (final s in slots) {
+      await _insert('INSERT INTO water_slots (time_of_day, ml, starts_on) VALUES (?, ?, ?)', [
+        s.timeOfDay,
+        s.ml,
+        waterSlotStartsOn(s.timeOfDay, now),
+      ]);
+    }
+  }
+
+  @override
+  Future<void> createWaterSchedule(List<WaterSlotInput> slots, {required DateTime now}) async {
+    checkWaterSlotInputs(slots);
+    await _guard(
+      writes: JournalWrites.waterSchedule,
+      () => db.transaction(() async {
+        if (await _hasWaterSchedule()) throw StateError('Đã có thời gian biểu uống nước');
+        await _insert('INSERT INTO water_schedule (id, enabled) VALUES (1, 1)', const []);
+        await _insertWaterSlots(slots, now);
+      }),
+    );
+  }
+
+  @override
+  Future<void> replaceWaterSlots(List<WaterSlotInput> slots, {required DateTime now}) async {
+    checkWaterSlotInputs(slots);
+    await _guard(
+      writes: JournalWrites.waterSlots,
+      () => db.transaction(() async {
+        if (!await _hasWaterSchedule()) throw StateError('Chưa có thời gian biểu uống nước');
+        // Dấu của các giờ cũ mất theo khóa ngoại; lần nước đã ghi giữ nguyên. Có WHERE để SQLite xóa từng dòng (update
+        // hook thấy), không xóa nhanh cả bảng.
+        await _update('DELETE FROM water_slots WHERE id > 0', const []);
+        await _insertWaterSlots(slots, now);
+      }),
+    );
+  }
+
+  @override
+  Future<void> setWaterScheduleEnabled(bool enabled, {required DateTime now}) => _guard(
+    writes: JournalWrites.waterSchedule,
+    () => db.transaction(() async {
+      final rows = await _select('SELECT enabled FROM water_schedule WHERE id = 1');
+      if (rows.isEmpty) throw StateError('Chưa có thời gian biểu uống nước');
+      if ((rows.single['enabled'] == 1) == enabled) return;
+      if (enabled) {
+        // Giờ đã qua mà hôm nay chưa đánh dấu thì tính từ ngày mai.
+        final local = now.toLocal();
+        final today = dayKey(local);
+        await _update(
+          'UPDATE water_slots SET starts_on = ? WHERE time_of_day < ? AND starts_on <= ? '
+          'AND id NOT IN (SELECT slot_id FROM water_occurrences WHERE day = ?)',
+          [nextDay(today), local.hour * 60 + local.minute, today, today],
+        );
+      }
+      await _update('UPDATE water_schedule SET enabled = ? WHERE id = 1', [enabled]);
+    }),
+  );
+
+  @override
+  Future<int> addWaterSlot(int timeOfDay, double ml, {required DateTime now}) async {
+    checkWaterSlot(timeOfDay, ml);
+    return _guard(
+      writes: JournalWrites.waterSlot,
+      () => db.transaction(() async {
+        if (!await _hasWaterSchedule()) throw StateError('Chưa có thời gian biểu uống nước');
+        final times = [for (final r in await _select('SELECT time_of_day FROM water_slots')) r['time_of_day']];
+        if (times.length >= maxWaterSlots) throw StateError('Đã đủ $maxWaterSlots giờ');
+        if (times.contains(timeOfDay)) throw StateError('Đã có giờ $timeOfDay');
+        return _insert('INSERT INTO water_slots (time_of_day, ml, starts_on) VALUES (?, ?, ?)', [
+          timeOfDay,
+          ml,
+          waterSlotStartsOn(timeOfDay, now),
+        ]);
+      }),
+    );
+  }
+
+  @override
+  Future<void> updateWaterSlot(int id, {required int timeOfDay, required double ml, required DateTime now}) async {
+    checkWaterSlot(timeOfDay, ml);
+    await _guard(
+      writes: JournalWrites.waterSlot,
+      () => db.transaction(() async {
+        final rows = await _select('SELECT time_of_day, starts_on FROM water_slots WHERE id = ?', [id]);
+        if (rows.isEmpty) throw StateError('Không có giờ uống nước $id');
+        final clash = await _select('SELECT 1 FROM water_slots WHERE time_of_day = ? AND id <> ?', [timeOfDay, id]);
+        if (clash.isNotEmpty) throw StateError('Đã có giờ $timeOfDay');
+        var startsOn = rows.single['starts_on']! as String;
+        if (rows.single['time_of_day'] != timeOfDay) {
+          final marked = await _select('SELECT 1 FROM water_occurrences WHERE slot_id = ? AND day = ?', [
+            id,
+            dayKey(now.toLocal()),
+          ]);
+          if (marked.isEmpty) startsOn = waterSlotStartsOn(timeOfDay, now);
+        }
+        await _update('UPDATE water_slots SET time_of_day = ?, ml = ?, starts_on = ? WHERE id = ?', [
+          timeOfDay,
+          ml,
+          startsOn,
+          id,
+        ]);
+      }),
+    );
+  }
+
+  /// Dấu của giờ này mất theo khóa ngoại.
+  @override
+  Future<void> removeWaterSlot(int id) =>
+      _guard(writes: JournalWrites.waterSlots, () => _update('DELETE FROM water_slots WHERE id = ?', [id]));
+
+  @override
+  Future<WaterScheduleDeletion?> deleteWaterSchedule() => _guard(
+    writes: JournalWrites.deleteWaterSchedule,
+    () => db.transaction(() async {
+      final rows = await _select('SELECT enabled FROM water_schedule WHERE id = 1');
+      if (rows.isEmpty) return null;
+      final deletion = WaterScheduleDeletion(
+        enabled: rows.single['enabled'] == 1,
+        slots: await _waterSlots(),
+        occurrences: [
+          for (final r in await _select('SELECT * FROM water_occurrences ORDER BY slot_id, day')) _waterOccurrence(r),
+        ],
+      );
+      await _update('DELETE FROM water_slots WHERE id > 0', const []);
+      await _update('DELETE FROM water_schedule WHERE id = 1', const []);
+      return deletion;
+    }),
+  );
+
+  @override
+  Future<void> undoDeleteWaterSchedule(WaterScheduleDeletion deletion) => _guard(
+    writes: JournalWrites.deleteWaterSchedule,
+    () => db.transaction(() async {
+      if (await _hasWaterSchedule()) throw StateError('Đã có thời gian biểu uống nước');
+      await _insert('INSERT INTO water_schedule (id, enabled) VALUES (1, ?)', [deletion.enabled]);
+      for (final s in deletion.slots) {
+        await _insert('INSERT INTO water_slots (id, time_of_day, ml, starts_on) VALUES (?, ?, ?, ?)', [
+          s.id,
+          s.timeOfDay,
+          s.ml,
+          s.startsOn,
+        ]);
+      }
+      for (final o in deletion.occurrences) {
+        final entry = o.waterEntryId;
+        // Lần nước đã bị xóa trong lúc chờ: bỏ dấu đã uống của nó.
+        if (entry != null && (await _select('SELECT 1 FROM water_entries WHERE id = ?', [entry])).isEmpty) continue;
+        await _insert(
+          'INSERT INTO water_occurrences (slot_id, day, status, water_entry_id, updated_at) VALUES (?, ?, ?, ?, ?)',
+          [o.slotId, o.day, o.status.name, entry, _nowMs],
+        );
+      }
+    }),
+  );
+
+  @override
+  Future<List<WaterOccurrence>> waterOccurrencesOn(String day) => _guard(
+    () async => [
+      for (final r in await _select('SELECT * FROM water_occurrences WHERE day = ? ORDER BY slot_id', [day]))
+        _waterOccurrence(r),
+    ],
+  );
+
+  @override
+  Future<int?> logScheduledWater(int slotId, {required String day, required DateTime at}) {
+    final (ms, tz, entryDay) = _when(at);
+    return _guard(
+      writes: JournalWrites.logScheduledWater,
+      () => db.transaction(() async {
+        final slot = await _select('SELECT ml FROM water_slots WHERE id = ?', [slotId]);
+        if (slot.isEmpty) throw StateError('Không có giờ uống nước $slotId');
+        final mark = await _select('SELECT status FROM water_occurrences WHERE slot_id = ? AND day = ?', [slotId, day]);
+        if (mark.isNotEmpty && mark.single['status'] == 'taken') return null;
+        final id = await _insert('INSERT INTO water_entries (at, tz_offset, day, ml) VALUES (?, ?, ?, ?)', [
+          ms,
+          tz,
+          entryDay,
+          _d(slot.single['ml']),
+        ]);
+        await _update('DELETE FROM water_occurrences WHERE slot_id = ? AND day = ?', [slotId, day]);
+        await _insert(
+          "INSERT INTO water_occurrences (slot_id, day, status, water_entry_id, updated_at) VALUES (?, ?, 'taken', ?, ?)",
+          [slotId, day, id, _nowMs],
+        );
+        return id;
+      }),
+    );
+  }
+
+  @override
+  Future<void> skipWaterSlot(int slotId, String day) => _guard(
+    writes: JournalWrites.waterOccurrence,
+    () => db.transaction(() async {
+      if ((await _select('SELECT 1 FROM water_slots WHERE id = ?', [slotId])).isEmpty) {
+        throw StateError('Không có giờ uống nước $slotId');
+      }
+      // Đã có dấu (đã uống hay đã bỏ qua) thì giữ nguyên.
+      await _update(
+        'INSERT OR IGNORE INTO water_occurrences (slot_id, day, status, water_entry_id, updated_at) '
+        "VALUES (?, ?, 'skipped', NULL, ?)",
+        [slotId, day, _nowMs],
+      );
+    }),
+  );
+
+  @override
+  Future<void> clearWaterSkip(int slotId, String day) => _guard(
+    writes: JournalWrites.waterOccurrence,
+    () => _update("DELETE FROM water_occurrences WHERE slot_id = ? AND day = ? AND status = 'skipped'", [slotId, day]),
+  );
 
   @override
   Future<int> addWorkout(DateTime startAt, WorkoutEntry w) {
@@ -2113,6 +2367,7 @@ class DriftJournalRepository implements JournalRepository {
     ('ingredients', null),
     ('boxes', null),
     ('schedules', null),
+    ('schedule_sets', null),
     ('dose_entries', null),
     ('dose_occurrences', 'schedule_id, day'),
     ('dose_box_deductions', 'dose_entry_id, box_id'),
@@ -2121,6 +2376,9 @@ class DriftJournalRepository implements JournalRepository {
     ('custom_food_lines', 'custom_food_id, nutrient_id'),
     ('intake_lines', null),
     ('water_entries', null),
+    ('water_schedule', null),
+    ('water_slots', null),
+    ('water_occurrences', 'slot_id, day'),
     ('workout_entries', null),
     ('ui_state', 'key'),
   ];

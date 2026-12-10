@@ -16,11 +16,14 @@ const double waterMaxMl = 5000;
 /// Lượng hợp lệ của một lần ghi: trên 0 và không quá [waterMaxMl].
 bool validWaterMl(double? ml) => ml != null && ml.isFinite && ml > 0 && ml <= waterMaxMl;
 
-/// Lần ghi để gộp [ml] vào khi chạm lúc [now], trong các lần ghi nước [records] của ngày đó: lần **mới nhất** theo giờ,
-/// không ở sau [now], cách [now] không quá [waterMergeWindow], và gộp xong không quá [waterMaxMl]. null: ghi lần mới.
+/// Lần ghi để gộp [ml] vào khi chạm lúc [now], trong các lần ghi nước [records] của ngày đó: lần **mới nhất** theo giờ
+/// trong các lần ghi tay, không ở sau [now], cách [now] không quá [waterMergeWindow], và gộp xong không quá
+/// [waterMaxMl]. null: ghi lần mới. Lần ghi theo thời gian biểu uống nước không bao giờ được gộp vào, để lượng của lịch
+/// giữ nguyên (đặc tả water-schedule).
 WaterRecord? waterMergeTarget(List<WaterRecord> records, DateTime now, double ml) {
   WaterRecord? latest;
   for (final r in records) {
+    if (r.scheduled) continue;
     if (latest == null || r.at.isAfter(latest.at) || (r.at == latest.at && r.id > latest.id)) latest = r;
   }
   if (latest == null) return null;
