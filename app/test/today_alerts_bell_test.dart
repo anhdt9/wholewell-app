@@ -67,8 +67,8 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
     expect(_bell, findsNothing);
-    // Ô cuối 48 dp luôn chừa (chủ dự án 10/12/2026: cụm ngày sát ô cuối), cách lề phải 4 dp.
-    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 4 - 48;
+    // Ô cuối 48 dp luôn chừa (chủ dự án 10/12/2026: cụm ngày sát ô cuối), cách lề phải 4 dp; ô chạm của › chồng 8 dp.
+    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 4 - 48 + 8;
     expect(tester.getRect(find.byTooltip('Ngày sau')).right + 4, closeTo(groupEnd, 1));
     expect(tester.takeException(), isNull);
   });
@@ -124,8 +124,8 @@ void main() {
     );
     final jump = tester.getSize(find.widgetWithIcon(IconButton, Symbols.keyboard_double_arrow_right));
     expect(jump.shortestSide, greaterThanOrEqualTo(48), reason: 'nền tonal 40 dp nhưng vùng chạm vẫn 48 dp');
-    // Cụm ngày sát ô của » (ô chuông khi xem hôm nay).
-    expect(tester.getRect(find.byTooltip('Ngày sau')).right + 4, closeTo(tester.getRect(back).left - 4, 1));
+    // › và » sát nhau theo phần nhìn thấy (chủ dự án 10/12/2026); » ở đúng ô chuông khi xem hôm nay.
+    expect(tester.getRect(find.byTooltip('Ngày sau')).right, closeTo(tester.getRect(back).left, 1));
     expect(tester.takeException(), isNull);
   });
 

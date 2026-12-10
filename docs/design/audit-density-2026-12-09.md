@@ -75,6 +75,7 @@ Hôm nay:                                       Xem hôm qua:
   - **Sửa 10/12/2026, lần 2 (chủ dự án yêu cầu):** ở 320 dp mất hẳn chữ "Hôm nay".
     - Cụm "‹ ngày ▾ ›" nằm sát ô cuối bên phải (ô chuông hoặc »), không còn ở giữa màn. Ô cuối vẫn luôn chừa, để cụm không xê dịch khi » hiện ra.
     - Nút ngày gọn hơn: lề trái 4 dp, không lề phải, ▾ 20 dp. Khoảng trống hai bên chữ ngày gần bằng nhau.
+    - › và nút ở ô cuối (» hoặc chuông) sát nhau theo phần nhìn thấy 40 dp: ô chạm 48 dp của hai nút chồng nhau 8 dp, phần chồng thuộc ô cuối. Mỗi nút vẫn đủ vùng chạm 48 dp.
     - Tên ngày lấy hết phần còn lại bên trái; không vừa ở cỡ tiêu đề thì nhỏ một bậc (cỡ `titleMedium`) rồi mới ẩn. Ở 320 dp, chữ 100%: "Hôm nay", "Hôm qua", "Chủ Nhật", "Thứ Bảy" đều hiện trọn ở cỡ nhỏ; từ 360 dp giữ cỡ tiêu đề thường.
 
 **Phương án B:** tiêu đề luôn là "Hôm nay" (tên tab, giống "Bổ sung" và "Tôi"); cụm giữa ghi ngày đang xem.

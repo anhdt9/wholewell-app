@@ -75,8 +75,8 @@ void main() {
       reason: 'tên ngày bên trái',
     );
     // Cụm ngày sát ô cuối 48 dp (chuông hoặc »), ô cuối cách lề phải 4 dp (chủ dự án 10/12/2026); ô chạm của › rộng
-    // hơn phần nhìn thấy 4 dp mỗi bên.
-    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 4 - 48;
+    // hơn phần nhìn thấy 4 dp mỗi bên và chồng 8 dp lên ô cuối.
+    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 4 - 48 + 8;
     Finder dateButton() => find.descendant(of: appBar, matching: find.byType(TextButton));
     double groupRight() => tester.getRect(find.byTooltip('Ngày sau')).right + 4;
     expect(groupRight(), closeTo(groupEnd, 1));

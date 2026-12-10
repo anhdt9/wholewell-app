@@ -358,7 +358,12 @@ class _DayTitle extends StatelessWidget {
 /// Bố cục thanh trên của Hôm nay: tên ngày cách lề trái 16; cụm ngày sát ô cuối bên phải; ô cuối cách lề phải 4. Tên ngày
 /// lấy hết phần còn lại bên trái; thiếu chỗ thì nhỏ một bậc rồi mới ẩn ([_DayTitle]), cụm ngày giữ nguyên vì là chỗ chuyển
 /// ngày.
+///
+/// › và nút ở ô cuối (» hoặc chuông) sát nhau theo phần nhìn thấy 40 dp (chủ dự án 10/12/2026): ô chạm 48 dp của hai nút
+/// chồng lên nhau [_touchOverlap] (phần đệm 4 dp mỗi nút). Ô cuối vẽ sau nên phần chồng thuộc ô cuối; mỗi nút vẫn đủ 48 dp.
 class _TodayBarLayout extends MultiChildLayoutDelegate {
+  static const _touchOverlap = 2 * AppSpacing.xs;
+
   /// Tiêu đề AppBar cho chiều cao không giới hạn; thanh lấy đúng chiều cao thanh công cụ.
   @override
   Size getSize(BoxConstraints constraints) => constraints.constrain(Size(constraints.maxWidth, kToolbarHeight));
@@ -370,11 +375,12 @@ class _TodayBarLayout extends MultiChildLayoutDelegate {
     const gap = AppSpacing.xs;
     final trailing = layoutChild(_TodayBarSlot.trailing, BoxConstraints.loose(size));
     final trailingLeft = size.width - end - trailing.width;
+    final datesEnd = trailingLeft + _touchOverlap;
     final dates = layoutChild(
       _TodayBarSlot.dates,
-      BoxConstraints.loose(Size(math.max(0, trailingLeft - start), size.height)),
+      BoxConstraints.loose(Size(math.max(0, datesEnd - start), size.height)),
     );
-    final datesLeft = math.max(start, trailingLeft - dates.width);
+    final datesLeft = math.max(start, datesEnd - dates.width);
     final title = layoutChild(
       _TodayBarSlot.title,
       BoxConstraints.loose(Size(math.max(0, datesLeft - gap - start), size.height)),

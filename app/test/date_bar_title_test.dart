@@ -68,8 +68,9 @@ void main() {
       final next = tester.getRect(find.byTooltip('Ngày sau')).inflate(4);
       expect(date.left, moreOrLessEquals(prev.right, epsilon: 0.5));
       expect(next.left, moreOrLessEquals(date.right, epsilon: 0.5));
-      // Cụm ngày sát ô cuối 48 dp, ô cuối cách lề phải 4 dp (ô cuối luôn chừa, kể cả khi trống).
-      expect(next.right, moreOrLessEquals(360 - 4 - 48, epsilon: 0.5));
+      // Cụm ngày sát ô cuối 48 dp, ô cuối cách lề phải 4 dp (ô cuối luôn chừa, kể cả khi trống); ô chạm của › chồng 8 dp
+      // lên ô cuối để phần nhìn thấy của › và » chạm nhau.
+      expect(next.right, moreOrLessEquals(360 - 4 - 48 + 8, epsilon: 0.5));
       expect(prev.left, greaterThan(title.right));
       // Nút ngày gọn: lề trái 4 dp, không lề phải (bỏ khoảng trống thừa trong cụm).
       final label = tester.getRect(inBar(find.text('27/10')));
@@ -89,10 +90,10 @@ void main() {
       await prevDay(tester);
       expectWhole(tester, 'Thứ Bảy');
       expectWhole(tester, '24/10');
-      // Xem ngày khác: » về hôm nay ở ô cuối, bên phải ›.
+      // Xem ngày khác: » về hôm nay ở ô cuối, sát ngay bên phải › theo phần nhìn thấy (chủ dự án 10/12/2026).
       expect(
         tester.getRect(find.byTooltip('Về hôm nay')).left,
-        greaterThan(tester.getRect(find.byTooltip('Ngày sau')).right),
+        moreOrLessEquals(tester.getRect(find.byTooltip('Ngày sau')).right, epsilon: 0.5),
       );
       expect(tester.takeException(), isNull);
     });
@@ -144,12 +145,15 @@ void main() {
     // Chủ dự án 10/12/2026: ở 320 dp mất chữ "Hôm nay". 27/10/2026 là thứ ba: lùi hai, ba ngày là chủ nhật, thứ bảy.
     await withClock(Clock.fixed(DateTime(2026, 10, 27, 8)), () async {
       await pumpToday(tester, size: const Size(320, 800));
-      final smaller = Theme.of(tester.element(find.byType(AppBar))).textTheme.titleMedium!.fontSize;
+      final textTheme = Theme.of(tester.element(find.byType(AppBar))).textTheme;
+      final sizes = <String, double?>{};
       for (final name in ['Hôm nay', 'Hôm qua', 'Chủ Nhật', 'Thứ Bảy']) {
         expectWhole(tester, name);
-        expect(titleFontSize(tester, name), smaller, reason: name);
+        sizes[name] = titleFontSize(tester, name);
+        expect([textTheme.titleLarge!.fontSize, textTheme.titleMedium!.fontSize], contains(sizes[name]), reason: name);
         await prevDay(tester);
       }
+      expect(sizes.values, contains(textTheme.titleMedium!.fontSize), reason: 'tên dài nhất phải nhỏ một bậc: $sizes');
       expect(tester.takeException(), isNull);
     });
   });
