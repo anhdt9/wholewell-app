@@ -45,6 +45,7 @@ export '../../../domain/water_quick_add.dart' show WaterQuickAdd, validWaterMl, 
 export '../../../domain/nutrient_groups.dart'
     show
         FoodNutrientSource,
+        defaultNutrientGroups,
         MultiNutrientGroupView,
         NutrientEntry,
         NutrientGroupsView,

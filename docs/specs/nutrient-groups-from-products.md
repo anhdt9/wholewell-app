@@ -4,6 +4,8 @@ Trạng thái: Đã duyệt (10/12/2026, chủ dự án duyệt theo các đề 
 Thiết kế UX: [docs/design/nutrient-groups-from-products.md](../design/nutrient-groups-from-products.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 10/12/2026
 
+> **Đổi 11/12/2026 (chủ dự án yêu cầu):** màn Hôm nay chỉ hiện thẳng bảy nhóm mặc định. Khi không lọc, mọi dòng sau Omega-3 (chất của kho, "Không có mức khuyến nghị", chất còn lại) nằm trong dòng gập "Các chất khác ({n})", theo đúng thứ tự trong tệp này; {n} đếm mọi chất bên trong. Khi lọc thì vẫn hiện thẳng như cũ. Phần dưới giữ nguyên để tra lịch sử.
+
 ## Mục tiêu
 
 Khi thêm một sản phẩm vào kho, app đã biết người dùng sẽ uống những chất nào. Chất nào chưa có dòng riêng ở danh sách vi chất (Hôm nay) thì tự có dòng riêng, không nằm lẫn trong "Các chất khác".
