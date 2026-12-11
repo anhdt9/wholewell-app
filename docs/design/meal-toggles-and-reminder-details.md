@@ -3,6 +3,8 @@
 Trạng thái: Đã duyệt (27/11/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/meal-toggles-and-reminder-details.md](../specs/meal-toggles-and-reminder-details.md)
 
+> **Đổi 11/12/2026 (chủ dự án quyết):** bỏ công tắc "Hiện tên sản phẩm trên thông báo". Thông báo nhắc uống bổ sung luôn kèm tên sản phẩm (không tên chất, không liều lượng), thông báo "Có sản phẩm sắp hết" luôn nêu tên và số còn lại. Giá trị cũ của công tắc (`reminder_show_details`) vẫn lưu trong CSDL và bản sao lưu nhưng app không đọc nữa. Phần dưới giữ để tra lịch sử.
+
 ## Luồng người dùng
 
 ```mermaid

@@ -27,14 +27,14 @@ class NotificationSettingsViewModel extends ChangeNotifier {
     _water = waterSchedule?.watchDay(dayKey(clock.now()), notifyListeners);
     enable = Command0(_enable);
     disable = Command0(_disable);
-    setShowDetails = Command1(_setShowDetails);
     setLowStock = Command1(_settingsRepo.setLowStockNotice);
     unawaited(refreshPermissions());
   }
 
   /// Bản nội dung của đồng ý nhận thông báo. `notif-2` (10/12/2026): thêm nhắc uống nước, hiện giờ và lượng nước trên màn
-  /// hình khóa; ai đã đồng ý `notif-1` thì giữ nguyên.
-  static const consentVersion = 'notif-2';
+  /// hình khóa. `notif-3` (11/12/2026): luôn hiện tên sản phẩm, thông báo sắp hết nêu tên và số còn lại. Ai đã đồng ý bản
+  /// cũ thì giữ nguyên.
+  static const consentVersion = 'notif-3';
 
   final SettingsRepository _settingsRepo;
   final NotificationService _notifications;
@@ -50,9 +50,6 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   /// Tắt nhắc giờ.
   late final Command0<void> disable;
 
-  /// Hiện hay ẩn tên sản phẩm trên thông báo.
-  late final Command1<void, bool> setShowDetails;
-
   /// Bật hay tắt thông báo "Có sản phẩm sắp hết" (đặc tả planner, đợt 2).
   late final Command1<void, bool> setLowStock;
 
@@ -66,7 +63,6 @@ class NotificationSettingsViewModel extends ChangeNotifier {
 
   /// Thông báo "Có sản phẩm sắp hết" đang bật (mặc định bật; chỉ có tác dụng khi nhắc giờ bật).
   bool get lowStockNotice => _settings.value.uiState[UiStateKeys.lowStockNotice] != '0';
-  bool get showDetails => _settings.value.dayTimes.reminderShowDetails;
 
   /// Máy cho quyền gửi thông báo (trước khi đọc xong thì coi là có, để không nháy cảnh báo).
   bool get hasPermission => _hasPermission;
@@ -78,7 +74,7 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   bool get needsExactAlarms => enabled && _hasPermission && !_exactAlarmsOk;
 
   /// Đang lưu một thay đổi bất kỳ của màn (bật, tắt, một công tắc): chạm thêm vào công tắc thì bỏ qua.
-  bool get busy => enable.running || disable.running || setShowDetails.running || setLowStock.running;
+  bool get busy => enable.running || disable.running || setLowStock.running;
 
   /// Đọc lại quyền gửi thông báo và báo thức chính xác.
   Future<void> refreshPermissions() async {
@@ -120,9 +116,6 @@ class NotificationSettingsViewModel extends ChangeNotifier {
     return res;
   }
 
-  Future<Result<void>> _setShowDetails(bool show) =>
-      _settingsRepo.saveDayTimes(_settings.value.dayTimes.copyWith(reminderShowDetails: show));
-
   @override
   void dispose() {
     _disposed = true;
@@ -130,7 +123,6 @@ class NotificationSettingsViewModel extends ChangeNotifier {
     _water?.cancel();
     enable.dispose();
     disable.dispose();
-    setShowDetails.dispose();
     setLowStock.dispose();
     super.dispose();
   }

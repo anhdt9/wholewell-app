@@ -36,8 +36,6 @@ Future<AppBootstrap> _readyState(FakeNotificationService scheduler) async {
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(_profile);
   await state.grantNotificationConsent('notif-1');
-  // Các test ở đây kiểm ngày hiệu lực và giờ nhắc, không kiểm tên sản phẩm (mặc định bật hiện tên từ 07/12/2026).
-  await state.saveDayTimesSettings((await state.dayTimesSettings()).copyWith(reminderShowDetails: false));
   return state;
 }
 
@@ -93,7 +91,9 @@ void main() {
 
         final coordinator = startTestCoordinator(state);
         async.flushMicrotasks();
-        expect(scheduler.syncedSlots.single.entries, [ReminderEntry(scheduleId: sid, validFrom: tomorrow)]);
+        expect(scheduler.syncedSlots.single.entries, [
+          ReminderEntry(scheduleId: sid, validFrom: tomorrow, name: 'Kẽm'),
+        ]);
         final callsBefore = scheduler.syncCalls;
         expect(callsBefore, greaterThan(0));
 
@@ -167,7 +167,7 @@ void main() {
         expect(scheduler.syncedSlots[0].entries.single.validTo, tomorrow);
         expect(
           scheduler.syncedSlots[1].entries.single,
-          ReminderEntry(scheduleId: change.newScheduleId, validFrom: tomorrow),
+          ReminderEntry(scheduleId: change.newScheduleId, validFrom: tomorrow, name: 'Magie'),
         );
         expect(scheduler.syncedSlots[2].entries.single.validTo, tomorrow);
         coordinator.dispose();

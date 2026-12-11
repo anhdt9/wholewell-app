@@ -2132,7 +2132,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get remindersPrivacyNotes =>
-      '• Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\", không hiện tên chất hay sản phẩm.\n• Nếu bật hiện tên sản phẩm, tên sản phẩm có thể thấy trên màn hình khóa; app vẫn không hiện tên chất hay liều lượng.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
+      '• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
 
   @override
   String get remindersConsent => 'Tôi đồng ý bật thông báo nhắc giờ trên máy này';
@@ -2144,20 +2144,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get remindersSwitch => 'Thông báo nhắc giờ';
 
   @override
-  String get remindersSwitchHint => 'Bấm \"Đã uống\" trên thông báo cần mở khóa máy trước khi ghi.';
+  String get remindersSwitchHint =>
+      'Thông báo hiện tên sản phẩm, cả trên màn hình khóa. Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
 
   @override
   String get remindersGroupReminder => 'Nhắc uống';
 
   @override
   String get remindersGroupOther => 'Khác';
-
-  @override
-  String get remindersShowDetails => 'Hiện tên sản phẩm trên thông báo';
-
-  @override
-  String get remindersShowDetailsExample =>
-      'Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\". Bật thì thêm tên, ví dụ \"Vitamin C 500 mg\".';
 
   @override
   String get remindersNoPermission => 'Chưa có quyền gửi thông báo trên máy này.';
@@ -3769,7 +3763,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get remindersLowStock => 'Báo khi sản phẩm sắp hết';
 
   @override
-  String get remindersLowStockHint => 'Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm.';
+  String get remindersLowStockHint => 'Một thông báo lúc 9 giờ sáng, nêu tên sản phẩm và số còn lại.';
 
   @override
   String get scheduleRepeat => 'Lặp lại';

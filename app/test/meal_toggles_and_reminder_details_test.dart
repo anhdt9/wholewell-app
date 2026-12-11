@@ -219,8 +219,8 @@ void main() {
     });
   });
 
-  group('#28 Tùy chọn Hiện tên sản phẩm trên thông báo (mặc định tắt)', () {
-    testWidgets('Mặc định không gửi detailText; bật công tắc đồng bộ tên SP, tắt lập tức xóa sạch', (tester) async {
+  group('#28 Tên sản phẩm trên thông báo (luôn hiện từ 11/12/2026, chủ dự án bỏ công tắc)', () {
+    testWidgets('dữ liệu cũ đã tắt hiện tên vẫn gửi tên sản phẩm; màn Nhắc giờ không còn công tắc', (tester) async {
       final scheduler = FakeNotificationService();
       final state = await _makeReadyState(pack, scheduler: scheduler);
       addTearDown(state.dispose);
@@ -250,30 +250,12 @@ void main() {
       await tester.pump();
 
       expect(scheduler.syncedSlots, hasLength(1));
-      expect(scheduler.syncedSlots.single.entries.single.name, isNull);
-
-      await pumpApp(tester, state, testNotificationSettingsScreen(state));
-
-      final detailTile = find.widgetWithText(SwitchRow, 'Hiện tên sản phẩm trên thông báo');
-      expect(detailTile, findsOneWidget);
-      expect(tester.widget<SwitchRow>(detailTile).value, isFalse);
-
-      // Bật hiện tên sản phẩm -> đồng bộ detailText chỉ gồm tên sản phẩm; không có thẻ cảnh báo (chủ dự án bỏ 09/12/2026,
-      // lời giải thích của công tắc đã nói màn hình khóa).
-      await tester.tap(detailTile);
-      await tester.pumpAndSettle();
-
-      expect((await state.dayTimesSettings()).reminderShowDetails, isTrue);
-      expect(find.textContaining('Tên sản phẩm bổ sung sẽ hiển thị trên thông báo'), findsNothing);
-      expect(find.textContaining('Mặc định màn hình khóa chỉ hiện'), findsOneWidget);
       expect(scheduler.syncedSlots.single.entries.single.name, 'Vitamin C 500 mg');
 
-      // Tắt lại -> xóa ngay tên sản phẩm khỏi syncedSlots.
-      await tester.tap(detailTile);
-      await tester.pumpAndSettle();
-
-      expect((await state.dayTimesSettings()).reminderShowDetails, isFalse);
-      expect(scheduler.syncedSlots.single.entries.single.name, isNull);
+      await pumpApp(tester, state, testNotificationSettingsScreen(state));
+      expect(find.text('Hiện tên sản phẩm trên thông báo'), findsNothing);
+      expect(find.textContaining('Thông báo hiện tên sản phẩm, cả trên màn hình khóa'), findsOneWidget);
+      expect(find.text('Một thông báo lúc 9 giờ sáng, nêu tên sản phẩm và số còn lại.'), findsOneWidget);
       coordinator.dispose(); // hủy hẹn giờ 0 giờ trước khi testWidgets kiểm Timer còn chờ
     });
   });

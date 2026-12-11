@@ -1,5 +1,5 @@
 /// Đồng bộ nhắc giờ uống (ADR 0015, PR 5a-3c): Schedule (lịch hôm nay thật) + Supplement (tên sản phẩm) + Settings
-/// (đồng ý, tùy chọn hiện tên). Không giữ state; `AppCoordinator` gọi (PR 5d).
+/// (đồng ý). Không giữ state; `AppCoordinator` gọi (PR 5d).
 library;
 
 import 'package:journal_db/journal_db.dart';
@@ -12,18 +12,17 @@ class ReminderSyncUseCase {
   final NotificationService _scheduler;
 
   /// Khung giờ nhắc từ mọi lịch chưa kết thúc ([schedules], `schedulesFrom(hôm nay)`): gom theo giờ, mỗi lịch kèm
-  /// ngày hiệu lực; tên sản phẩm chỉ kèm khi người dùng bật [showDetails].
+  /// ngày hiệu lực và tên sản phẩm (luôn kèm từ 11/12/2026, chủ dự án bỏ công tắc ẩn tên).
   static List<ScheduledReminderSlot> slots({
     required List<Schedule> schedules,
     required List<ProductSummary> products,
-    required bool showDetails,
   }) {
     final prodNames = {for (final p in products) p.product.id: p.product.name};
     final byTime = <int, List<ReminderEntry>>{};
     for (final s in [...schedules]..sort((a, b) => a.id.compareTo(b.id))) {
       // Lịch không giờ cố định mà không nhắc thì không có chuông.
       if (s.anytime && !s.remind) continue;
-      final name = showDetails ? prodNames[s.productId]?.trim() : null;
+      final name = prodNames[s.productId]?.trim();
       (byTime[s.timeOfDay] ??= []).add(
         ReminderEntry(
           scheduleId: s.id,
