@@ -222,6 +222,13 @@ class _TimetableScreenState extends State<TimetableScreen> {
                 trailing: chevron,
                 onTap: _openPause,
               ),
+            if (!empty)
+              ListRow(
+                leading: IconBadge(AppDuotone.checkCircle, tone: tone),
+                title: l10n.adherenceTitle,
+                trailing: chevron,
+                onTap: () => context.pushOnce<void>(AppRoutes.doseAdherence),
+              ),
           ],
         ),
       ),
