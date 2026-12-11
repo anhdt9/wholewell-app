@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +8,15 @@ import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart';
 
 enum BackupSecretMode { recoveryKey, customPassword }
+
+/// Bảo vệ mã khôi phục khi đang hiện (rà soát tổng hợp trước MVP 11/12/2026, mục 5.3): chặn chụp màn hình và ảnh xem
+/// trước ở danh sách app gần đây, chép có đánh dấu nhạy cảm. Router lấy từ service của nền tảng; màn không gọi plugin.
+class SecretScreenGuard {
+  const SecretScreenGuard({required this.setSecure, required this.copy});
+
+  final Future<void> Function(bool secure) setSecure;
+  final Future<void> Function(String text) copy;
+}
 
 /// Hộp thoại toàn màn hình (K3) chọn mã khôi phục 24 ký tự hoặc mật khẩu tự đặt, dùng chung cho sao lưu tệp và Drive.
 ///
@@ -20,6 +31,7 @@ class BackupSecretDialog extends StatefulWidget {
     required this.recoveryKey,
     this.noticeText,
     required this.onSubmit,
+    this.guard,
   });
 
   final String title;
@@ -32,6 +44,9 @@ class BackupSecretDialog extends StatefulWidget {
   /// null: lời nhắc mặc định về việc chỉ người dùng giữ khóa.
   final String? noticeText;
   final Future<String?> Function(String secret) onSubmit;
+
+  /// null (test, nền tảng chưa hỗ trợ): không chặn chụp màn hình, chép như chữ thường.
+  final SecretScreenGuard? guard;
 
   @override
   State<BackupSecretDialog> createState() => _BackupSecretDialogState();
@@ -56,7 +71,14 @@ class _BackupSecretDialogState extends State<BackupSecretDialog> {
   final _confirmKey = GlobalKey();
 
   @override
+  void initState() {
+    super.initState();
+    unawaited(widget.guard?.setSecure(true));
+  }
+
+  @override
   void dispose() {
+    unawaited(widget.guard?.setSecure(false));
     _passCtl.dispose();
     _confirmCtl.dispose();
     super.dispose();
@@ -101,7 +123,12 @@ class _BackupSecretDialogState extends State<BackupSecretDialog> {
 
   Future<void> _copyKey() async {
     final copied = AppLocalizations.of(context).backupKeyCopied;
-    await Clipboard.setData(ClipboardData(text: widget.recoveryKey));
+    final guard = widget.guard;
+    if (guard != null) {
+      await guard.copy(widget.recoveryKey);
+    } else {
+      await Clipboard.setData(ClipboardData(text: widget.recoveryKey));
+    }
     if (!mounted) return;
     AppFeedback.showSnack(context, copied);
   }

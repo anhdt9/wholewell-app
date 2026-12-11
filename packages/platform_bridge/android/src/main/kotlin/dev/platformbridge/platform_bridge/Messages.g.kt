@@ -647,3 +647,66 @@ interface SystemSettingsApi {
     }
   }
 }
+/**
+ * Bảo vệ chữ bí mật đang hiện (vd. mã khôi phục bản sao lưu): chặn chụp màn hình và ảnh xem trước ở danh sách app gần
+ * đây, chép vào bộ nhớ tạm có đánh dấu nhạy cảm. Gắn với activity đang chạy.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface ScreenPrivacyApi {
+  /** Bật, tắt `FLAG_SECURE` cho cửa sổ hiện tại. */
+  fun setSecureScreen(secure: Boolean)
+  /**
+   * Chép [text] vào bộ nhớ tạm, đánh dấu `EXTRA_IS_SENSITIVE` (Android 13 trở lên không hiện chữ trong ô xem trước
+   * khi chép). Lỗi `no_clipboard` khi không có dịch vụ bộ nhớ tạm.
+   */
+  fun copySensitiveText(text: String)
+
+  companion object {
+    /** The codec used by ScreenPrivacyApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+    /** Sets up an instance of `ScreenPrivacyApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: ScreenPrivacyApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.platform_bridge.ScreenPrivacyApi.setSecureScreen$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val secureArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setSecureScreen(secureArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.platform_bridge.ScreenPrivacyApi.copySensitiveText$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val textArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.copySensitiveText(textArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}

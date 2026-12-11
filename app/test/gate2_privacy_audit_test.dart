@@ -77,6 +77,12 @@ void main() {
           'DbKeyRules.kt',
           'SecureKeyHost.kt',
           'PlatformBridgePlugin.kt',
+          // Nhắc uống nước, ghi "Đã uống" khi app đóng, chặn chụp màn hình (rà soát tổng hợp trước MVP 11/12/2026).
+          'WaterReminderScheduler.kt',
+          'WaterReminderLogic.kt',
+          'ReminderLogRunner.kt',
+          'ReminderLogQueue.kt',
+          'ScreenPrivacyHost.kt',
         ]),
       );
 
@@ -105,6 +111,8 @@ void main() {
           'access_fine_location',
           'read_contacts',
           'read_phone_state',
+          // PendingIntent sửa được nội dung: app khác có thể đổi intent của thông báo (rà soát 11/12/2026, mục 5.4).
+          'flag_mutable',
         ]) {
           expect(codeOnly.contains(forbidden), isFalse, reason: '${file.path} không được chứa $forbidden');
         }

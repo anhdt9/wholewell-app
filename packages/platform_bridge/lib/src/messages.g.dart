@@ -460,3 +460,48 @@ class SystemSettingsApi {
     return pigeonVar_replyValue! as bool;
   }
 }
+
+/// Bảo vệ chữ bí mật đang hiện (vd. mã khôi phục bản sao lưu): chặn chụp màn hình và ảnh xem trước ở danh sách app gần
+/// đây, chép vào bộ nhớ tạm có đánh dấu nhạy cảm. Gắn với activity đang chạy.
+class ScreenPrivacyApi {
+  /// Constructor for [ScreenPrivacyApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  ScreenPrivacyApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Bật, tắt `FLAG_SECURE` cho cửa sổ hiện tại.
+  Future<void> setSecureScreen(bool secure) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_bridge.ScreenPrivacyApi.setSecureScreen$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[secure]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Chép [text] vào bộ nhớ tạm, đánh dấu `EXTRA_IS_SENSITIVE` (Android 13 trở lên không hiện chữ trong ô xem trước
+  /// khi chép). Lỗi `no_clipboard` khi không có dịch vụ bộ nhớ tạm.
+  Future<void> copySensitiveText(String text) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_bridge.ScreenPrivacyApi.copySensitiveText$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[text]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+}

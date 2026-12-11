@@ -93,49 +93,56 @@ class NutrientRow extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final ds = context.dsColors;
     final open = expanded;
+    // Một nhãn trợ năng cho cả dòng (như dòng nhóm): trước đây chữ trên dòng và nhãn của thanh tiến độ cùng được đọc,
+    // nên tên và số đọc hai lần (thử trên S24 11/12/2026).
+    final spokenValue = overLimit ? '$valueText, ${l10n.todayNutrientOverTag}' : valueText;
+    final semanticsLabel = open == null
+        ? l10n.todayNutrientSemantics(name, spokenValue)
+        : l10n.todayGroupSemantics(name, spokenValue, open ? l10n.todayGroupOpen : l10n.todayGroupClosed);
 
     return _NutrientRowFrame(
       onTap: onTap,
       inset: inset,
       expanded: open,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ResponsiveStatRow(
-            leading: Wrap(
-              spacing: AppSpacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(name, style: inset ? ListSubRow.titleStyle(context) : ListRow.titleStyle(context)),
-                if (overLimit) StatusTag(l10n.todayNutrientOverTag, tone: NoticeTone.error),
-              ],
-            ),
-            trailing: Text.rich(
-              TextSpan(
+      child: Semantics(
+        label: semanticsLabel,
+        excludeSemantics: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ResponsiveStatRow(
+              leading: Wrap(
+                spacing: AppSpacing.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  TextSpan(
-                    text: amount,
-                    style: (inset ? t.labelMedium : t.titleSmall)?.copyWith(
-                      color: overLimit ? ds.danger.text : ds.textPrimary,
-                    ),
-                  ),
-                  // Chuỗi bắt đầu bằng lượng đã đạt; phần sau (mức, đơn vị, phần trăm) là chữ phụ.
-                  TextSpan(text: valueText.substring(amount.length)),
+                  Text(name, style: inset ? ListSubRow.titleStyle(context) : ListRow.titleStyle(context)),
+                  if (overLimit) StatusTag(l10n.todayNutrientOverTag, tone: NoticeTone.error),
                 ],
               ),
-              style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary)),
+              trailing: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: amount,
+                      style: (inset ? t.labelMedium : t.titleSmall)?.copyWith(
+                        color: overLimit ? ds.danger.text : ds.textPrimary,
+                      ),
+                    ),
+                    // Chuỗi bắt đầu bằng lượng đã đạt; phần sau (mức, đơn vị, phần trăm) là chữ phụ.
+                    TextSpan(text: valueText.substring(amount.length)),
+                  ],
+                ),
+                style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary)),
+              ),
             ),
-          ),
-          TwoSegmentProgressBar(
-            foodAmount: status.foodAmount + status.fortifiedAmount,
-            supplementAmount: status.supplementAmount,
-            targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
-            overLimit: overLimit,
-            semanticsLabel: open == null
-                ? l10n.todayNutrientSemantics(name, valueText)
-                : l10n.todayGroupSemantics(name, valueText, open ? l10n.todayGroupOpen : l10n.todayGroupClosed),
-          ),
-        ],
+            TwoSegmentProgressBar(
+              foodAmount: status.foodAmount + status.fortifiedAmount,
+              supplementAmount: status.supplementAmount,
+              targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
+              overLimit: overLimit,
+            ),
+          ],
+        ),
       ),
     );
   }

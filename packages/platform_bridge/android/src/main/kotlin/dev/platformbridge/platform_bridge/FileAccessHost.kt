@@ -54,7 +54,7 @@ class FileAccessHost(private val activity: Activity) : FileAccessApi, PluginRegi
 
     override suspend fun saveFileFromPath(suggestedName: String, mimeType: String, sourcePath: String): String? {
         val source = File(sourcePath)
-        if (!source.isFile) throw FlutterError("write_failed", "source")
+        if (!source.isFile || !isInAppDir(source)) throw FlutterError("write_failed", "source")
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = mimeType
@@ -71,6 +71,15 @@ class FileAccessHost(private val activity: Activity) : FileAccessApi, PluginRegi
             } catch (e: Exception) {
                 throw FlutterError("write_failed", e.message)
             }
+        }
+    }
+
+    /** Chỉ chép tệp trong thư mục riêng của app (cache, files, no_backup): không cho đường dẫn đi ra ngoài qua `..`, link. */
+    private fun isInAppDir(file: File): Boolean {
+        val path = file.canonicalPath
+        return listOfNotNull(activity.cacheDir, activity.filesDir, activity.noBackupFilesDir).any { dir ->
+            val root = dir.canonicalPath
+            path.startsWith(root + File.separator)
         }
     }
 
