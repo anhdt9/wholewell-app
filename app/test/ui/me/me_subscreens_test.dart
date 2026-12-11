@@ -502,6 +502,10 @@ void main() {
     await pumpScreen(tester, SourcesScreen(pack: testPack, highlightRuleId: rule.id));
     expect(find.text('Phiên bản gói dữ liệu: ${testPack.version}'), findsOneWidget);
     expect(find.text(rule.messageVi), findsOneWidget);
+    // Ngày tra ghi kiểu dd/MM/yyyy, không để nguyên "YYYY-MM-DD" của gói (thử trên máy 11/12/2026).
+    final p = rule.accessedDate.split('-');
+    expect(find.textContaining('Tra ngày ${p[2]}/${p[1]}/${p[0]}'), findsWidgets);
+    expect(find.textContaining('Tra ngày ${rule.accessedDate}'), findsNothing);
     await tester.scrollUntilVisible(find.text('Tất cả nguồn chuẩn'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Tất cả nguồn chuẩn'), findsOneWidget);
   });

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../core/date_time_format.dart';
 import '../../core/system_bar_padding.dart';
 
 class SourcesScreen extends StatelessWidget {
@@ -67,7 +68,7 @@ class SourcesScreen extends StatelessWidget {
                         _SourceLink(url: s.url, openUrl: openUrl, style: t.bodySmall),
                         if (s.retrieved case final date?)
                           Text(
-                            l10n.sourcesRetrievedDate(date),
+                            l10n.sourcesRetrievedDate(fmtIsoDate(date)),
                             style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                       ],
@@ -107,7 +108,7 @@ class _RuleItem extends StatelessWidget {
           children: [
             Text(rule.messageVi, style: t.titleSmall?.copyWith(color: color)),
             const SizedBox(height: AppSpacing.xs),
-            Text(l10n.sourcesRuleSource(sourceTitle, rule.accessedDate), style: small),
+            Text(l10n.sourcesRuleSource(sourceTitle, fmtIsoDate(rule.accessedDate)), style: small),
             const SizedBox(height: AppSpacing.xs),
             _SourceLink(url: rule.url, openUrl: openUrl, style: small),
             const SizedBox(height: AppSpacing.xs),

@@ -414,7 +414,13 @@ class SupplementLabelParser {
   );
   static final _folicAcidWordRe = RegExp(r'\bfolic\s+acid\b');
 
-  static String? _matchNutrientId(String lower) {
+  /// OCR đọc liền "VitaminC", "VitaminB12" (thiếu dấu cách): tách thành "vitamin c" để khớp tên chất, nếu không dòng
+  /// thành tên tự do và không kiểm giới hạn (thử trên máy 11/12/2026). Không tách "Vitamina C", "Vitamine C" (tiếng
+  /// Tây Ban Nha, Pháp): chữ cái ngay sau "vitamin" ở đó không phải tên chất.
+  static final _joinedVitaminRe = RegExp(r'\bvitamin([abcdek](?:-?\d{1,2})?)\b(?!\s+[a-k]\d{0,2}\b)');
+
+  static String? _matchNutrientId(String raw) {
+    final lower = raw.replaceAllMapped(_joinedVitaminRe, (m) => 'vitamin ${m[1]}');
     if (lower.contains('dfe') || _methylFolateRe.hasMatch(lower)) return 'folate';
     // "Chất (as nguồn)": chất đứng trước ngoặc là chất của dòng (21 CFR 101.36(d)), vd. "Manganese (as manganese
     // ascorbate)" là mangan, không phải vitamin C của chữ "ascorbate".
@@ -1056,8 +1062,15 @@ class SupplementLabelParser {
     }
   }
 
+  static final _leadingPercentRe = RegExp(r'^\s*(?:\d+(?:[.,]\d+)?\s*%\s*)+');
+
   static String? _extractName(String line, int matchStart) {
-    final prefix = line.substring(0, matchStart).replaceAll(RegExp(r'[:\-–()]+$'), '').trim();
+    final prefix = line
+        .substring(0, matchStart)
+        .replaceAll(RegExp(r'[:\-–()]+$'), '')
+        // Số %DV của dòng trên dính vào đầu tên khi OCR ghép cột, vd. "125% Chloride" (thử trên máy 11/12/2026).
+        .replaceFirst(_leadingPercentRe, '')
+        .trim();
     return prefix.isEmpty ? null : prefix;
   }
 }
