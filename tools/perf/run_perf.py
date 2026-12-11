@@ -3,9 +3,10 @@
 Cách dùng (từ gốc repo, máy đã kết nối adb):
 
     python tools/perf/run_perf.py --flutter <đường dẫn flutter> [--device <serial>] [--runs 10] [--skip-build]
-        [--flavor prod|dev] [--target-platform android-arm64|android-x64]
+        [--flavor dev|prod] [--target-platform android-arm64|android-x64]
 
-Mặc định đo flavor prod (`vn.wholewell.app`, cần hồ sơ đã xong onboarding để tới màn Hôm nay).
+Mặc định đo flavor dev (`vn.wholewell.app.dev`, dữ liệu riêng, không đụng bản thật; AGENTS.md). Cần hồ sơ đã xong
+onboarding để tới màn Hôm nay. Đo bản prod phải ghi rõ `--flavor prod`.
 
 Kết quả ghi vào docs/perf/<ngày>-<nhánh>.json.
 
@@ -26,7 +27,10 @@ vì hai lệnh này tự gỡ bản cũ khi cài đè thất bại. App không g
 - Khung hình 5 giây đầu sau khởi động nguội (gồm lúc chuẩn bị thư viện DSLD) và khi cuộn Hôm nay:
   log `WW_PERF frames` in lúc app vào nền.
 - Khung hình khi gõ tìm ở màn Ghi món (`--typing-rounds`, mặc định 3 lượt): gõ từng chữ, xóa bớt, gõ tiếp; chỉ
-  đọc thư viện, không ghi món. Tìm nút bằng `uiautomator dump` theo chữ trên màn (Ghi, Món ăn, ô "Tìm món...").
+  đọc thư viện, không ghi món. Tìm nút bằng `uiautomator dump` theo chữ hoặc nhãn trợ năng trên màn (nút tròn "Ghi",
+  "Món ăn", nút "Tìm món" mở ô nhập).
+- Chờ theo điều kiện (tiến trình đã tắt, mốc trong logcat, chữ đã hiện trên màn), không chờ cố định; chỉ giữ khoảng nghỉ
+  cố ý giữa các lần vuốt, lần gõ (nhịp thao tác được đo).
 - Kích thước APK arm64 (bản profile và, nếu có, bản release đã build).
 """
 from __future__ import annotations
@@ -73,6 +77,57 @@ class Adb:
 
     def shell(self, cmd: str, check: bool = True) -> str:
         return self(*['shell', cmd], check=check)
+
+
+def wait_until(what: str, check, timeout: float = 20.0, interval: float = 0.3):
+    """Gọi [check] tới khi trả giá trị khác None/False; quá [timeout] giây thì dừng đo và báo [what]."""
+    deadline = time.monotonic() + timeout
+    while True:
+        value = check()
+        if value:
+            return value
+        if time.monotonic() > deadline:
+            sys.exit(f'Quá {timeout:.0f} s chờ {what}, dừng đo.')
+        time.sleep(interval)
+
+
+def force_stop(adb: Adb) -> None:
+    adb.shell(f'am force-stop {PKG}')
+    wait_until('app tắt hẳn', lambda: not adb.shell(f'pidof {PKG}', check=False).strip())
+
+
+def wait_log(adb: Adb, pattern: str, what: str, timeout: float = 20.0) -> str:
+    """Chờ logcat (từ lần xóa gần nhất) có dòng khớp [pattern]; trả cả log."""
+    def check():
+        log = adb('logcat', '-d', '-v', 'time', check=False)
+        return log if re.search(pattern, log) else None
+    return wait_until(what, check, timeout=timeout)
+
+
+def _logged_frames(adb: Adb) -> list[dict]:
+    return parse_perf(adb('logcat', '-d', '-v', 'time', check=False))['frames']
+
+
+def in_front(adb: Adb) -> bool:
+    return PKG in adb.shell('dumpsys window | grep mCurrentFocus', check=False)
+
+
+def to_background(adb: Adb) -> list[dict]:
+    """Vào nền, chờ app in thêm một nhóm khung hình (`WW_PERF frames` in lúc vào nền, rồi app xóa danh sách) và trả các
+    nhóm trong log, nhóm mới nhất ở cuối. Đếm số nhóm trước khi bấm, không dựa vào `logcat -c` (dòng cũ có thể còn)."""
+    before = len(_logged_frames(adb))
+    adb.shell('input keyevent KEYCODE_HOME')
+
+    def check():
+        frames = _logged_frames(adb)
+        return frames if len(frames) > before else None
+
+    return wait_until('khung hình lúc vào nền', check)
+
+
+def bring_to_front(adb: Adb) -> None:
+    adb.shell(f'am start -n {ACTIVITY}')
+    wait_until('app lên trước', lambda: in_front(adb))
 
 
 def _ts(line: str) -> float:
@@ -125,8 +180,7 @@ def summary(values: list[int]) -> dict:
 def cold_start(adb: Adb, runs: int) -> dict:
     total, to_today, steps_all, marks_all, lag_max, lag_blocked = [], [], {}, {}, [], []
     for i in range(runs):
-        adb.shell(f'am force-stop {PKG}')
-        time.sleep(1.5)
+        force_stop(adb)
         adb('logcat', '-c')
         out = adb.shell(f'am start -W -n {ACTIVITY}')
         m = re.search(r'TotalTime: (\d+)', out)
@@ -166,14 +220,13 @@ def cold_start(adb: Adb, runs: int) -> dict:
 
 def startup_frames(adb: Adb) -> dict:
     """Khởi động nguội, chờ 5 s (thư viện DSLD chuẩn bị xong), vào nền: khung hình của 5 s đầu."""
-    adb.shell(f'am force-stop {PKG}')
-    time.sleep(1.5)
+    force_stop(adb)
     adb('logcat', '-c')
     adb.shell(f'am start -W -n {ACTIVITY}')
+    wait_log(adb, r'WW_PERF mark today_ready', 'màn Hôm nay')
+    # Giữ đủ 5 s từ lúc mở: khung hình lúc thư viện DSLD chuẩn bị (cùng khoảng đo với số cũ trong docs/perf/).
     time.sleep(5.0)
-    adb.shell('input keyevent KEYCODE_HOME')
-    time.sleep(1.5)
-    frames = parse_perf(adb('logcat', '-d', '-v', 'brief', check=False))['frames']
+    frames = to_background(adb)
     return frames[-1] if frames else {}
 
 
@@ -183,20 +236,17 @@ def scroll_today(adb: Adb, swipes: int = 8) -> dict:
     x = w // 2
     y_top, y_bottom = int(h * 0.3), int(h * 0.75)
     # App đang mở sau lần đo cuối: vào nền để xóa khung hình lúc khởi động, rồi quay lại.
-    adb.shell('input keyevent KEYCODE_HOME')
-    time.sleep(1.5)
-    adb.shell(f'am start -n {ACTIVITY}')
-    time.sleep(2.0)
-    adb('logcat', '-c')
+    # Lần đo trước để app ở nền (đã in và xóa khung hình); còn ở trước thì vào nền để bỏ khung hình cũ.
+    if in_front(adb):
+        to_background(adb)
+    bring_to_front(adb)
     for i in range(swipes):
         if i % 2 == 0:
             adb.shell(f'input swipe {x} {y_bottom} {x} {y_top} 250')
         else:
             adb.shell(f'input swipe {x} {y_top} {x} {y_bottom} 250')
-        time.sleep(0.6)
-    adb.shell('input keyevent KEYCODE_HOME')
-    time.sleep(1.5)
-    frames = parse_perf(adb('logcat', '-d', '-v', 'brief', check=False))['frames']
+        time.sleep(0.6)  # nhịp vuốt (được đo)
+    frames = to_background(adb)
     return frames[-1] if frames else {}
 
 
@@ -225,11 +275,17 @@ def _ui_center(adb: Adb, *, text: str | None = None, hint: str | None = None) ->
 
 
 def _tap(adb: Adb, what: str, **kw: str) -> None:
-    pos = _ui_center(adb, **kw)
-    if pos is None:
-        sys.exit(f'Không thấy {what} trên màn hình, dừng đo gõ tìm.')
+    """Chờ [what] hiện trên màn (theo chữ hoặc nhãn trợ năng) rồi chạm."""
+    pos = wait_until(what, lambda: _ui_center(adb, **kw), timeout=15.0, interval=0.5)
     adb.shell(f'input tap {pos[0]} {pos[1]}')
-    time.sleep(1.2)
+
+
+def _has_focused_edit(adb: Adb) -> bool:
+    adb.shell('uiautomator dump /sdcard/ww_perf_ui.xml', check=False)
+    xml = adb.shell('cat /sdcard/ww_perf_ui.xml', check=False)
+    return any(
+        'class="android.widget.EditText"' in n and 'focused="true"' in n for n in re.findall(r'<node [^>]*>', xml)
+    )
 
 
 SEARCH_TYPED = 'ca kho to sua chua'
@@ -240,30 +296,29 @@ def type_search(adb: Adb, rounds: int) -> dict:
     """Gõ từng chữ trong ô tìm của màn Ghi món, xóa bớt rồi gõ tiếp: khung hình lúc gõ (chỉ đọc, không ghi gì)."""
     per_round = []
     for _ in range(rounds):
-        adb.shell(f'am force-stop {PKG}')
-        time.sleep(1.5)
+        force_stop(adb)
+        adb('logcat', '-c')
         adb.shell(f'am start -W -n {ACTIVITY}')
-        time.sleep(6.0)  # thư viện món và DSLD chuẩn bị xong
+        wait_log(adb, r'WW_PERF step dsld_library ', 'thư viện DSLD chuẩn bị xong', timeout=30.0)
+        # Nút tròn "+" của màn Hôm nay: nhãn trợ năng (tooltip) là "Ghi".
         _tap(adb, 'nút Ghi', text='Ghi')
         _tap(adb, 'mục Món ăn', text='Món ăn')
+        wait_until('màn Ghi món', lambda: _ui_center(adb, text='Tìm món'), timeout=15.0, interval=0.5)
         # Vào nền để xóa khung hình lúc khởi động và chuyển màn, rồi quay lại màn Ghi món.
-        adb.shell('input keyevent KEYCODE_HOME')
-        time.sleep(1.5)
-        adb.shell(f'am start -n {ACTIVITY}')
-        time.sleep(1.5)
-        adb('logcat', '-c')
-        _tap(adb, 'ô tìm món', hint='Tìm món...')
+        to_background(adb)
+        bring_to_front(adb)
+        # "Tìm món" là nút mở ô nhập (thanh tìm), không phải ô nhập.
+        _tap(adb, 'nút Tìm món', text='Tìm món')
+        wait_until('ô tìm món nhận chữ', lambda: _has_focused_edit(adb), timeout=10.0, interval=0.5)
         for ch in SEARCH_TYPED:
             adb.shell(f'input text {"%s" if ch == " " else ch}')
-        time.sleep(0.8)
+        time.sleep(0.8)  # nghỉ giữa hai lượt gõ (được đo)
         for _ in range(len('sua chua')):
             adb.shell('input keyevent KEYCODE_DEL')
         for ch in SEARCH_RETYPED:
             adb.shell(f'input text {"%s" if ch == " " else ch}')
-        time.sleep(1.5)
-        adb.shell('input keyevent KEYCODE_HOME')
-        time.sleep(1.5)
-        frames = parse_perf(adb('logcat', '-d', '-v', 'brief', check=False))['frames']
+        time.sleep(1.5)  # chờ kết quả tìm của chữ cuối vẽ xong (được đo)
+        frames = to_background(adb)
         if frames:
             per_round.append(frames[-1])
             print(f'  lượt {len(per_round)}: {frames[-1]}')
@@ -282,7 +337,7 @@ def main() -> None:
     ap.add_argument('--runs', type=int, default=10)
     ap.add_argument('--skip-build', action='store_true')
     ap.add_argument('--out')
-    ap.add_argument('--flavor', choices=['prod', 'dev'], default='prod')
+    ap.add_argument('--flavor', choices=['dev', 'prod'], default='dev')
     ap.add_argument('--target-platform', choices=['android-arm64', 'android-x64'], default='android-arm64')
     ap.add_argument('--typing-rounds', type=int, default=3, help='số lượt đo gõ tìm món (0: bỏ qua)')
     args = ap.parse_args()
