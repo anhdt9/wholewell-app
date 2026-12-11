@@ -373,6 +373,9 @@ class TodayViewModel extends ChangeNotifier {
   /// Thẻ Nước uống, thẻ Năng lượng có hiện ở Hôm nay không (Tôi → Hiển thị; đặc tả today-compact, phần 4). Mặc định
   /// hiện; tắt thì ẩn ở mọi ngày. Khung cảnh báo, dòng thận trọng không tắt được.
   bool get showWaterCard => _s.uiState[UiStateKeys.todayWaterCard] != '0';
+
+  /// Nút tròn của màn chính ở bên trái (Tôi → Hiển thị); mặc định bên phải.
+  bool get fabLeft => _s.uiState[UiStateKeys.fabSide] == 'left';
   bool get showEnergyCard => _s.uiState[UiStateKeys.todayEnergyCard] != '0';
 
   /// Bảng đạm, béo, carb của thẻ Năng lượng đang mở khi cả ba nhóm trong khoảng (đặc tả today-compact, phần 3). Chỉ

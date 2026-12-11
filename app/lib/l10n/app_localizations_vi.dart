@@ -3285,6 +3285,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get meVitaminDUnitIu => 'IU';
 
   @override
+  String get displayFabSide => 'Nút ghi';
+
+  @override
+  String get displayFabLeft => 'Bên trái';
+
+  @override
+  String get displayFabRight => 'Bên phải';
+
+  @override
+  String get displayFabSideHint => 'Nút tròn ghi món, thêm sản phẩm. Đặt bên trái nếu bạn thuận tay trái.';
+
+  @override
   String scanNotInLibraryCode(String barcode) {
     return 'Mã $barcode chưa có trong thư viện nhãn.';
   }

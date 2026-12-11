@@ -68,28 +68,32 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final scale in [1.0, 1.3, 2.0]) {
-    testWidgets('360 dp, chữ ${(scale * 100).round()}%: ba mục chia đều, không tràn, mục cao ≥ 48 dp', (tester) async {
-      await _pumpBar(tester, textScale: scale);
-      expect(tester.takeException(), isNull);
-      final pill = tester.getRect(
-        find.descendant(of: find.byType(FloatingTabBar), matching: find.byType(Material)).first,
-      );
-      expect(pill.left, 16);
-      expect(pill.right, 360 - 16);
-      final widths = <double>{};
-      for (final label in _labels) {
-        expect(_item(label), findsOneWidget);
-        final item = tester.getRect(find.ancestor(of: _item(label), matching: find.byType(InkWell)).first);
-        expect(item.height, greaterThanOrEqualTo(48), reason: label);
-        widths.add(item.width.roundToDouble());
-      }
-      expect(widths, hasLength(1), reason: 'các mục rộng bằng nhau');
-      // Nút tròn 56 dp ở góc phải, nằm trên thanh.
-      final action = tester.getRect(find.byType(FloatingActionButton));
-      expect(action.size, const Size(56, 56));
-      expect(action.right, 360 - 16);
-      expect(action.bottom, lessThanOrEqualTo(pill.top));
-    });
+    testWidgets(
+      '360 dp, chữ ${(scale * 100).round()}%: thanh vừa đủ ở giữa, ba mục chia đều, không tràn, mục cao ≥ 48 dp',
+      (tester) async {
+        await _pumpBar(tester, textScale: scale);
+        expect(tester.takeException(), isNull);
+        final pill = tester.getRect(
+          find.descendant(of: find.byType(FloatingTabBar), matching: find.byType(Material)).first,
+        );
+        // Rộng vừa đủ ba mục, nằm giữa (chủ dự án duyệt 11/12/2026).
+        expect(pill.width, 2 * 4 + 3 * FloatingTabBar.itemWidth);
+        expect(pill.center.dx, 180);
+        final widths = <double>{};
+        for (final label in _labels) {
+          expect(_item(label), findsOneWidget);
+          final item = tester.getRect(find.ancestor(of: _item(label), matching: find.byType(InkWell)).first);
+          expect(item.height, greaterThanOrEqualTo(48), reason: label);
+          widths.add(item.width.roundToDouble());
+        }
+        expect(widths, hasLength(1), reason: 'các mục rộng bằng nhau');
+        // Nút tròn 56 dp ở góc phải, nằm trên thanh.
+        final action = tester.getRect(find.byType(FloatingActionButton));
+        expect(action.size, const Size(56, 56));
+        expect(action.right, 360 - 16);
+        expect(action.bottom, lessThanOrEqualTo(pill.top));
+      },
+    );
   }
 
   testWidgets('mọi mục có biểu tượng trên chữ, cả ở chữ 200%', (tester) async {
@@ -138,6 +142,46 @@ void main() {
     await tester.tap(_item('Hôm nay'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Ghi'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Tôi → Hiển thị: "Nút ghi" Bên trái đưa nút tròn sang trái ở Hôm nay và Bổ sung; mặc định bên phải', (
+    tester,
+  ) async {
+    usePhoneViewport(tester);
+    final state = await _state();
+    addTearDown(state.dispose);
+    // Tab Bổ sung chỉ có nút tròn khi kho có sản phẩm.
+    await state.createProductWithIngredientsAndBox(
+      name: 'Kẽm',
+      countUnit: CountUnit.tablet,
+      unitsPerServing: 1,
+      ingredients: const [],
+    );
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    Rect fab() => tester.getRect(find.byType(FloatingActionButton));
+    expect(fab().right, moreOrLessEquals(width - 16), reason: 'mặc định bên phải');
+
+    await tester.tap(_item('Tôi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hiển thị'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nút tròn ghi món, thêm sản phẩm. Đặt bên trái nếu bạn thuận tay trái.'), findsOneWidget);
+    await tester.ensureVisible(find.text('Bên trái'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bên trái'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Quay lại'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(_item('Hôm nay'));
+    await tester.pumpAndSettle();
+    expect(fab().left, moreOrLessEquals(16), reason: 'Hôm nay: bên trái');
+    await tester.tap(_item('Bổ sung'));
+    await tester.pumpAndSettle();
+    expect(fab().left, moreOrLessEquals(16), reason: 'Bổ sung: bên trái');
     expect(tester.takeException(), isNull);
   });
 

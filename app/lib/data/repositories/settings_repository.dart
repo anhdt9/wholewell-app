@@ -67,6 +67,7 @@ Future<SettingsData> loadSettings(JournalRepository journal, void _) async {
     UiStateKeys.hiddenDoseSlot,
     UiStateKeys.lowStockNotice,
     UiStateKeys.themeMode,
+    UiStateKeys.fabSide,
   ];
   final (profile, hide, consentProfile, dayTimes, health, notifications, drive, ageBumped, ui) = await (
     journal.loadProfile(),
@@ -162,6 +163,9 @@ abstract interface class SettingsRepository {
 
   /// Lưu đơn vị hiện vitamin D: [iu] true là IU, false là mcg (đặc tả ui-batch-3, mục C).
   Future<Result<void>> setVitaminDUnit({required bool iu});
+
+  /// Lưu bên đặt nút tròn ghi món, thêm sản phẩm: [left] true là bên trái, false là bên phải (mặc định).
+  Future<Result<void>> setFabLeft({required bool left});
 
   /// Bỏ dòng nhắc "tuổi trong hồ sơ đã được cập nhật".
   Future<Result<void>> dismissAgeBumpedNotice();
@@ -286,6 +290,10 @@ class CachedSettingsRepository implements SettingsRepository {
   @override
   Future<Result<void>> setVitaminDUnit({required bool iu}) =>
       writeJournal(_db, (j) => j.setUiState(UiStateKeys.vitaminDUnit, iu ? 'iu' : 'ug'));
+
+  @override
+  Future<Result<void>> setFabLeft({required bool left}) =>
+      writeJournal(_db, (j) => left ? j.setUiState(UiStateKeys.fabSide, 'left') : j.deleteUiState(UiStateKeys.fabSide));
 
   @override
   Future<Result<void>> setDiarySort({required bool byTime}) =>

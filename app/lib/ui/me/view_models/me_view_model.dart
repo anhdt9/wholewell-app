@@ -41,6 +41,7 @@ class MeViewModel extends ChangeNotifier {
     setShowEnergyCard = Command1<void, bool>(_settings.setShowEnergyCard);
     setVitaminDIu = Command1<void, bool>((iu) => _settings.setVitaminDUnit(iu: iu));
     setThemeMode = Command1<void, AppThemeMode>(_settings.setThemeMode);
+    setFabLeft = Command1<void, bool>((left) => _settings.setFabLeft(left: left));
   }
 
   final SettingsRepository _settings;
@@ -66,6 +67,9 @@ class MeViewModel extends ChangeNotifier {
 
   /// Đổi giao diện: theo máy, sáng hay tối.
   late final Command1<void, AppThemeMode> setThemeMode;
+
+  /// Đặt nút tròn ghi món, thêm sản phẩm bên trái (true) hay bên phải (false).
+  late final Command1<void, bool> setFabLeft;
 
   /// Bắt đầu nghe cài đặt (gọi lại không sao).
   void activate() {
@@ -136,6 +140,9 @@ class MeViewModel extends ChangeNotifier {
   /// Mặc định IU; chỉ µg khi người dùng chọn.
   bool get vitaminDIu => _data.uiState[UiStateKeys.vitaminDUnit] != 'ug';
 
+  /// Nút tròn ở bên trái; mặc định bên phải.
+  bool get fabLeft => _data.uiState[UiStateKeys.fabSide] == 'left';
+
   @override
   void dispose() {
     _disposed = true;
@@ -148,6 +155,7 @@ class MeViewModel extends ChangeNotifier {
     setShowEnergyCard.dispose();
     setVitaminDIu.dispose();
     setThemeMode.dispose();
+    setFabLeft.dispose();
     super.dispose();
   }
 }

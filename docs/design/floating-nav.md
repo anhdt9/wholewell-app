@@ -3,6 +3,10 @@
 Trạng thái: Đã duyệt (chủ dự án 09/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: không cần. Chỉ đổi cách trình bày thanh tab và nút nổi của màn chính; số tab, đích đến, hành động giữ nguyên.
 
+> **Đổi 11/12/2026 (chủ dự án duyệt ảnh mẫu):**
+> - **Thanh rộng vừa đủ, nằm giữa:** mỗi mục 76 dp, thanh 2 × 4 + 3 × 76 = 236 dp, cao 60 dp, cách vùng cử chỉ 12 dp; màn hẹp thì co lại, luôn cách hai mép ít nhất 16 dp. Nền chọn vẫn trượt giữa các mục. Thay "các mục chia đều bề ngang" (cách hai mép 16 dp) của mục "Đổi kiểu" bên dưới. Lần thanh ngắn trước (09/12) lệch trái cạnh nút tròn nên trông lệch; nay nút tròn ở trên thanh nên thanh giữa màn cân.
+> - **Nút ghi bên trái hay phải:** Tôi → Hiển thị thêm một thẻ có dòng chọn "Nút ghi: Bên trái | Bên phải" (mặc định Bên phải), dưới thẻ ghi chú "Nút tròn ghi món, thêm sản phẩm. Đặt bên trái nếu bạn thuận tay trái." Áp cho nút tròn ở Hôm nay và Bổ sung (cách mép 16 dp, ngay trên thanh). Nút có chữ ở màn con không đổi. Lưu ở `ui_state` khóa `fab_side` (`left`; không có khóa là bên phải).
+
 Chủ dự án yêu cầu (09/12/2026): thanh tab và nút nổi trông hiện đại hơn, theo kiểu Google Photos. Kiểu này gồm một thanh dạng viên thuốc nổi trên nội dung và một nút tròn riêng ở bên phải.
 
 ## Hiện nay

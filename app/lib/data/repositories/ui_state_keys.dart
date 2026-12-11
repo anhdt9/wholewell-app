@@ -37,6 +37,10 @@ abstract final class UiStateKeys {
   /// Giao diện: `light` hoặc `dark`; không có khóa là theo máy (Tôi → Hiển thị, 06/12/2026).
   static const themeMode = 'theme_mode';
 
+  /// `left`: nút tròn ghi món, thêm sản phẩm ở bên trái (Tôi → Hiển thị, chủ dự án duyệt 11/12/2026); không có khóa là
+  /// bên phải.
+  static const fabSide = 'fab_side';
+
   /// Lần uống đã ẩn thẻ bằng ✕ khi chưa tới giờ: "{ngày}|{phút trong ngày}" (đặc tả next-dose-card).
   static const hiddenDoseSlot = 'hidden_dose_slot';
 }
