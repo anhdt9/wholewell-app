@@ -14,6 +14,7 @@ import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/edit_food_view_model.dart';
 import 'quantity_stepper.dart';
+import '../../../domain/home_recipe_food.dart' show isEstimateFoodRef;
 
 class EditFoodScreen extends StatefulWidget {
   const EditFoodScreen({super.key, required this.viewModel});
@@ -142,7 +143,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
         children: [
           ObjectHeader(
             entry.name,
-            tags: [if (detail?.isEstimate ?? (entry.foodRef?.startsWith('recipe:') ?? false)) const EstimateChip()],
+            tags: [if (detail?.isEstimate ?? isEstimateFoodRef(entry.foodRef)) const EstimateChip()],
           ),
           if (detail != null)
             PortionChoices(

@@ -8376,6 +8376,186 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ngày giờ,Hoạt động,Phút,Mức gắng sức,Tăng cơ'**
   String get reportCsvWorkoutsHeader;
+
+  /// Món nhà nấu (đặc tả home-recipes): dòng ở Ghi món và tiêu đề màn tạo
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo món nhà nấu'**
+  String get homeRecipeCreate;
+
+  /// Món nhà nấu (đặc tả home-recipes): tiêu đề màn sửa
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa món nhà nấu'**
+  String get homeRecipeEditTitle;
+
+  /// Món nhà nấu (đặc tả home-recipes): ô tên món
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên món'**
+  String get homeRecipeName;
+
+  /// Món nhà nấu (đặc tả home-recipes): lỗi tên trống
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên món.'**
+  String get homeRecipeNameRequired;
+
+  /// Món nhà nấu (đặc tả home-recipes): tiêu đề nhóm nguyên liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguyên liệu ({count})'**
+  String homeRecipeIngredients(int count);
+
+  /// Món nhà nấu (đặc tả home-recipes): lượng của một nguyên liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'{grams} g'**
+  String homeRecipeGrams(String grams);
+
+  /// Món nhà nấu (đặc tả home-recipes): dòng thêm nguyên liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm nguyên liệu'**
+  String get homeRecipeAddIngredient;
+
+  /// Món nhà nấu (đặc tả home-recipes): chưa có nguyên liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ít nhất một nguyên liệu.'**
+  String get homeRecipeNeedIngredient;
+
+  /// Món nhà nấu (đặc tả home-recipes): tổng gam nguyên liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng {grams} g nguyên liệu sống'**
+  String homeRecipeTotalGrams(String grams);
+
+  /// Món nhà nấu (đặc tả home-recipes): ô số phần
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia mấy phần'**
+  String get homeRecipeServings;
+
+  /// Món nhà nấu (đặc tả home-recipes): lỗi số phần
+  ///
+  /// In vi, this message translates to:
+  /// **'Số phần từ 0,5 đến 50.'**
+  String get homeRecipeServingsInvalid;
+
+  /// Món nhà nấu (đặc tả home-recipes): lỗi gam
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng từ 1 đến 10.000 g.'**
+  String get homeRecipeGramsInvalid;
+
+  /// Món nhà nấu (đặc tả home-recipes): quá nhiều nguyên liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa 40 nguyên liệu.'**
+  String get homeRecipeTooMany;
+
+  /// Món nhà nấu (đặc tả home-recipes): tiêu đề xem trước một phần
+  ///
+  /// In vi, this message translates to:
+  /// **'Một phần ({grams} g)'**
+  String homeRecipePreviewHeader(String grams);
+
+  /// Món nhà nấu (đặc tả home-recipes): dòng năng lượng trong xem trước
+  ///
+  /// In vi, this message translates to:
+  /// **'Năng lượng'**
+  String get homeRecipeEnergy;
+
+  /// Món nhà nấu (đặc tả home-recipes): số năng lượng
+  ///
+  /// In vi, this message translates to:
+  /// **'{kcal} kcal'**
+  String homeRecipeKcal(String kcal);
+
+  /// Món nhà nấu (đặc tả home-recipes): ghi chú cách tính
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tính từ nguyên liệu sống trong thư viện, chưa tính thay đổi khi nấu.'**
+  String get homeRecipeRawNote;
+
+  /// Món nhà nấu (đặc tả home-recipes): ô tìm nguyên liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm nguyên liệu'**
+  String get homeRecipeSearchHint;
+
+  /// Món nhà nấu (đặc tả home-recipes): tìm không thấy
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thấy nguyên liệu nào khớp.'**
+  String get homeRecipeNoMatch;
+
+  /// Món nhà nấu (đặc tả home-recipes): ô gam trong bảng thêm nguyên liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng'**
+  String get homeRecipeAmount;
+
+  /// Món nhà nấu (đặc tả home-recipes): chọn khẩu phần của nguyên liệu, đổi ra gam
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoặc theo khẩu phần'**
+  String get homeRecipeByPortion;
+
+  /// Món nhà nấu (đặc tả home-recipes): một khẩu phần của nguyên liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'{label} ({grams} g)'**
+  String homeRecipePortionGrams(String label, String grams);
+
+  /// Món nhà nấu (đặc tả home-recipes): nút thêm nguyên liệu
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm'**
+  String get homeRecipeAddAction;
+
+  /// Món nhà nấu (đặc tả home-recipes): nhóm kết quả ở Ghi món
+  ///
+  /// In vi, this message translates to:
+  /// **'Món nhà nấu'**
+  String get homeRecipeGroup;
+
+  /// Món nhà nấu (đặc tả home-recipes): nhóm kết quả thư viện khi có món nhà nấu
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư viện'**
+  String get homeRecipeLibraryGroup;
+
+  /// Món nhà nấu (đặc tả home-recipes): dòng phụ của món nhà nấu
+  ///
+  /// In vi, this message translates to:
+  /// **'{servings} phần'**
+  String homeRecipeRowSubtitle(String servings);
+
+  /// Món nhà nấu (đặc tả home-recipes): món có nguyên liệu bị bỏ khỏi thư viện
+  ///
+  /// In vi, this message translates to:
+  /// **'Có nguyên liệu không còn trong thư viện: {names}. Sửa món để ghi tiếp.'**
+  String homeRecipeMissing(String names);
+
+  /// Món nhà nấu (đặc tả home-recipes): mở màn sửa món
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa món'**
+  String get homeRecipeEditAction;
+
+  /// Món nhà nấu (đặc tả home-recipes): dòng phụ của nguyên liệu bị bỏ khỏi thư viện
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn trong thư viện'**
+  String get homeRecipeMissingItem;
+
+  /// Món nhà nấu (đặc tả home-recipes): chữ phụ khi ghi món nhà nấu
+  ///
+  /// In vi, this message translates to:
+  /// **'1 phần = {grams} g nguyên liệu sống'**
+  String homeRecipeServingNote(String grams);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -974,6 +974,60 @@ class CustomFood {
   bool get addedSugarKnown => lines.any((l) => l.nutrientId == 'addedSugar');
 }
 
+/// Nguyên liệu của món nhà nấu (đặc tả home-recipes): món trong thư viện ([foodRef] `usda:<id>` hoặc `recipe:<slug>`)
+/// theo gam nguyên liệu sống. [nameSnapshot] là tên lúc thêm, để hiện khi thư viện không còn món đó.
+class HomeRecipeItem {
+  final String foodRef;
+  final String nameSnapshot;
+  final double grams;
+
+  const HomeRecipeItem({required this.foodRef, required this.nameSnapshot, required this.grams});
+}
+
+/// Món nhà nấu: ghép từ nguyên liệu trong thư viện, nồi chia [servings] phần. Ghi món dùng `foodRef = home:<id>`; dòng
+/// chất lưu sẵn lúc ghi, nên sửa món không đổi lần ghi cũ. Bỏ lưu là ẩn ([archived]), không xóa.
+class HomeRecipe {
+  final int id;
+  final String name;
+  final double servings;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final bool archived;
+  final List<HomeRecipeItem> items;
+
+  const HomeRecipe({
+    required this.id,
+    required this.name,
+    required this.servings,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.archived,
+    required this.items,
+  });
+
+  /// Mã món khi ghi vào nhật ký.
+  String get foodRef => homeRecipeRef(id);
+
+  /// Tổng gam nguyên liệu sống.
+  double get totalGrams => items.fold(0, (s, i) => s + i.grams);
+}
+
+/// Dữ liệu để tạo hay sửa món nhà nấu.
+class HomeRecipeInput {
+  final String name;
+  final double servings;
+  final List<HomeRecipeItem> items;
+
+  const HomeRecipeInput({required this.name, required this.servings, required this.items});
+}
+
+/// Mã `home:<id>` của món nhà nấu trong `food_entries.food_ref`.
+String homeRecipeRef(int id) => 'home:$id';
+
+/// Số id của mã `home:<id>`; null khi không phải món nhà nấu.
+int? homeRecipeIdOf(String? foodRef) =>
+    foodRef != null && foodRef.startsWith('home:') ? int.tryParse(foodRef.substring(5)) : null;
+
 /// Hết dung lượng: "Chưa lưu được. Thử lại". Giao dịch đã hoàn tác.
 class StorageFullException implements Exception {
   const StorageFullException();

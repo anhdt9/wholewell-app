@@ -28,6 +28,8 @@ abstract final class JournalTables {
   static const workoutEntries = 'workout_entries';
   static const customActivities = 'custom_activities';
   static const uiState = 'ui_state';
+  static const homeRecipes = 'home_recipes';
+  static const homeRecipeItems = 'home_recipe_items';
 
   /// Mọi bảng: dùng khi thay kết nối, khôi phục, xóa toàn bộ.
   static const all = {
@@ -54,6 +56,8 @@ abstract final class JournalTables {
     workoutEntries,
     customActivities,
     uiState,
+    homeRecipes,
+    homeRecipeItems,
   };
 }
 
@@ -121,6 +125,10 @@ abstract final class JournalWrites {
   static const food = _foodWithLines;
   static const saveCustomFood = {JournalTables.customFoods, JournalTables.customFoodLines};
   static const archiveCustomFood = {JournalTables.customFoods};
+
+  /// Tạo, sửa món nhà nấu (sửa thay toàn bộ nguyên liệu).
+  static const saveHomeRecipe = {JournalTables.homeRecipes, JournalTables.homeRecipeItems};
+  static const archiveHomeRecipe = {JournalTables.homeRecipes};
 
   static const product = {JournalTables.products};
 

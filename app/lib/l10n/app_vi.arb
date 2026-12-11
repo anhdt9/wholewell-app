@@ -7629,5 +7629,173 @@
   "reportCsvWorkoutsHeader": "Ngày giờ,Hoạt động,Phút,Mức gắng sức,Tăng cơ",
   "@reportCsvWorkoutsHeader": {
     "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 5 cột"
+  },
+  "homeRecipeCreate": "Tạo món nhà nấu",
+  "@homeRecipeCreate": {
+    "description": "Món nhà nấu (đặc tả home-recipes): dòng ở Ghi món và tiêu đề màn tạo"
+  },
+  "homeRecipeEditTitle": "Sửa món nhà nấu",
+  "@homeRecipeEditTitle": {
+    "description": "Món nhà nấu (đặc tả home-recipes): tiêu đề màn sửa"
+  },
+  "homeRecipeName": "Tên món",
+  "@homeRecipeName": {
+    "description": "Món nhà nấu (đặc tả home-recipes): ô tên món"
+  },
+  "homeRecipeNameRequired": "Nhập tên món.",
+  "@homeRecipeNameRequired": {
+    "description": "Món nhà nấu (đặc tả home-recipes): lỗi tên trống"
+  },
+  "homeRecipeIngredients": "Nguyên liệu ({count})",
+  "@homeRecipeIngredients": {
+    "description": "Món nhà nấu (đặc tả home-recipes): tiêu đề nhóm nguyên liệu",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRecipeGrams": "{grams} g",
+  "@homeRecipeGrams": {
+    "description": "Món nhà nấu (đặc tả home-recipes): lượng của một nguyên liệu",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRecipeAddIngredient": "Thêm nguyên liệu",
+  "@homeRecipeAddIngredient": {
+    "description": "Món nhà nấu (đặc tả home-recipes): dòng thêm nguyên liệu"
+  },
+  "homeRecipeNeedIngredient": "Thêm ít nhất một nguyên liệu.",
+  "@homeRecipeNeedIngredient": {
+    "description": "Món nhà nấu (đặc tả home-recipes): chưa có nguyên liệu"
+  },
+  "homeRecipeTotalGrams": "Tổng {grams} g nguyên liệu sống",
+  "@homeRecipeTotalGrams": {
+    "description": "Món nhà nấu (đặc tả home-recipes): tổng gam nguyên liệu",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRecipeServings": "Chia mấy phần",
+  "@homeRecipeServings": {
+    "description": "Món nhà nấu (đặc tả home-recipes): ô số phần"
+  },
+  "homeRecipeServingsInvalid": "Số phần từ 0,5 đến 50.",
+  "@homeRecipeServingsInvalid": {
+    "description": "Món nhà nấu (đặc tả home-recipes): lỗi số phần"
+  },
+  "homeRecipeGramsInvalid": "Lượng từ 1 đến 10.000 g.",
+  "@homeRecipeGramsInvalid": {
+    "description": "Món nhà nấu (đặc tả home-recipes): lỗi gam"
+  },
+  "homeRecipeTooMany": "Tối đa 40 nguyên liệu.",
+  "@homeRecipeTooMany": {
+    "description": "Món nhà nấu (đặc tả home-recipes): quá nhiều nguyên liệu"
+  },
+  "homeRecipePreviewHeader": "Một phần ({grams} g)",
+  "@homeRecipePreviewHeader": {
+    "description": "Món nhà nấu (đặc tả home-recipes): tiêu đề xem trước một phần",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRecipeEnergy": "Năng lượng",
+  "@homeRecipeEnergy": {
+    "description": "Món nhà nấu (đặc tả home-recipes): dòng năng lượng trong xem trước"
+  },
+  "homeRecipeKcal": "{kcal} kcal",
+  "@homeRecipeKcal": {
+    "description": "Món nhà nấu (đặc tả home-recipes): số năng lượng",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRecipeRawNote": "Số tính từ nguyên liệu sống trong thư viện, chưa tính thay đổi khi nấu.",
+  "@homeRecipeRawNote": {
+    "description": "Món nhà nấu (đặc tả home-recipes): ghi chú cách tính"
+  },
+  "homeRecipeSearchHint": "Tìm nguyên liệu",
+  "@homeRecipeSearchHint": {
+    "description": "Món nhà nấu (đặc tả home-recipes): ô tìm nguyên liệu"
+  },
+  "homeRecipeNoMatch": "Không thấy nguyên liệu nào khớp.",
+  "@homeRecipeNoMatch": {
+    "description": "Món nhà nấu (đặc tả home-recipes): tìm không thấy"
+  },
+  "homeRecipeAmount": "Lượng",
+  "@homeRecipeAmount": {
+    "description": "Món nhà nấu (đặc tả home-recipes): ô gam trong bảng thêm nguyên liệu"
+  },
+  "homeRecipeByPortion": "Hoặc theo khẩu phần",
+  "@homeRecipeByPortion": {
+    "description": "Món nhà nấu (đặc tả home-recipes): chọn khẩu phần của nguyên liệu, đổi ra gam"
+  },
+  "homeRecipePortionGrams": "{label} ({grams} g)",
+  "@homeRecipePortionGrams": {
+    "description": "Món nhà nấu (đặc tả home-recipes): một khẩu phần của nguyên liệu",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRecipeAddAction": "Thêm",
+  "@homeRecipeAddAction": {
+    "description": "Món nhà nấu (đặc tả home-recipes): nút thêm nguyên liệu"
+  },
+  "homeRecipeGroup": "Món nhà nấu",
+  "@homeRecipeGroup": {
+    "description": "Món nhà nấu (đặc tả home-recipes): nhóm kết quả ở Ghi món"
+  },
+  "homeRecipeLibraryGroup": "Thư viện",
+  "@homeRecipeLibraryGroup": {
+    "description": "Món nhà nấu (đặc tả home-recipes): nhóm kết quả thư viện khi có món nhà nấu"
+  },
+  "homeRecipeRowSubtitle": "{servings} phần",
+  "@homeRecipeRowSubtitle": {
+    "description": "Món nhà nấu (đặc tả home-recipes): dòng phụ của món nhà nấu",
+    "placeholders": {
+      "servings": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRecipeMissing": "Có nguyên liệu không còn trong thư viện: {names}. Sửa món để ghi tiếp.",
+  "@homeRecipeMissing": {
+    "description": "Món nhà nấu (đặc tả home-recipes): món có nguyên liệu bị bỏ khỏi thư viện",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRecipeEditAction": "Sửa món",
+  "@homeRecipeEditAction": {
+    "description": "Món nhà nấu (đặc tả home-recipes): mở màn sửa món"
+  },
+  "homeRecipeMissingItem": "Không còn trong thư viện",
+  "@homeRecipeMissingItem": {
+    "description": "Món nhà nấu (đặc tả home-recipes): dòng phụ của nguyên liệu bị bỏ khỏi thư viện"
+  },
+  "homeRecipeServingNote": "1 phần = {grams} g nguyên liệu sống",
+  "@homeRecipeServingNote": {
+    "description": "Món nhà nấu (đặc tả home-recipes): chữ phụ khi ghi món nhà nấu",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
   }
 }

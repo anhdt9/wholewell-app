@@ -95,6 +95,7 @@ abstract final class AppDuotone {
   static const DuotoneIconData food = PhosphorIconsDuotone.forkKnife;
   static const DuotoneIconData fortifiedFood = PhosphorIconsDuotone.pintGlass;
   static const DuotoneIconData savedFood = PhosphorIconsDuotone.bookmarkSimple;
+  static const DuotoneIconData homeRecipe = PhosphorIconsDuotone.cookingPot;
   static const DuotoneIconData supplement = PhosphorIconsDuotone.pill;
   static const DuotoneIconData water = PhosphorIconsDuotone.drop;
   static const DuotoneIconData energy = PhosphorIconsDuotone.flame;

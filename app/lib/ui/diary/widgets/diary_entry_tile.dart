@@ -17,6 +17,7 @@ import '../../core/push_once.dart';
 import '../../food/widgets/edit_food_screen.dart';
 import '../../labels.dart';
 import '../view_models/diary_view_model.dart';
+import '../../../domain/home_recipe_food.dart' show isEstimateFoodRef;
 
 /// Một lần ghi (món, bổ sung, nước, buổi tập): chạm mở màn sửa đúng loại, vuốt sang trái xóa ngay kèm Hoàn tác. Dùng ở
 /// Nhật ký ngày và mục "Đã ghi hôm nay" của Hôm nay (đặc tả today-diary-merge).
@@ -91,7 +92,7 @@ class DiaryEntryTile extends StatelessWidget {
           subtitle: l10n.foodEntrySubtitle(f, withMeal: byTime),
           timeText: fmtTime24(f.at),
           kcal: f.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
-          isEstimate: f.foodRef?.startsWith('recipe:') ?? false,
+          isEstimate: isEstimateFoodRef(f.foodRef),
           onTap: () => _editFood(context, f),
         ),
       ),

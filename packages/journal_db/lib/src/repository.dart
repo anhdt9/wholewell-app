@@ -168,6 +168,18 @@ abstract interface class JournalRepository {
   Future<List<CustomFood>> searchCustomFoods(String query, {int limit = 30});
   Future<void> archiveCustomFood(int id);
 
+  /// Tạo món nhà nấu ([id] null) hoặc sửa món [id] (thay tên, số phần và toàn bộ nguyên liệu); trả id.
+  Future<int> saveHomeRecipe(HomeRecipeInput input, {int? id});
+
+  /// Món nhà nấu chưa bỏ lưu, mới sửa trước; [query] lọc theo tên (không dấu, như món tự lưu).
+  Future<List<HomeRecipe>> homeRecipes({String query = '', int limit = 30});
+
+  /// Món nhà nấu [id], kể cả đã bỏ lưu; null khi không có.
+  Future<HomeRecipe?> homeRecipeById(int id);
+
+  /// Bỏ lưu món nhà nấu (ẩn khỏi danh sách, lần ghi cũ giữ nguyên).
+  Future<void> archiveHomeRecipe(int id);
+
   Future<int> addProduct(String name, CountUnit unit, double unitsPerServing, {String? barcode});
   Future<Product> productById(int id);
 
@@ -360,6 +372,7 @@ class InMemoryJournalRepository implements JournalRepository {
   final _foods = <FoodEntry>[];
   final _customFoods = <CustomFood>[];
   final _customActivities = <CustomActivity>[];
+  final _homeRecipes = <HomeRecipe>[];
   final _products = <Product>[];
   final _ingredients = <ProductIngredient>[];
   final _boxes = <StockBox>[];
@@ -1144,6 +1157,60 @@ class InMemoryJournalRepository implements JournalRepository {
       }
     }
     return out;
+  }
+
+  @override
+  Future<int> saveHomeRecipe(HomeRecipeInput input, {int? id}) async {
+    final now = clock.now();
+    final i = id == null ? -1 : _homeRecipes.indexWhere((r) => r.id == id);
+    if (id != null && i < 0) throw StateError('Không có món nhà nấu $id');
+    final recipe = HomeRecipe(
+      id: id ?? _nextId++,
+      name: input.name,
+      servings: input.servings,
+      createdAt: i < 0 ? now : _homeRecipes[i].createdAt,
+      updatedAt: now,
+      archived: false,
+      items: List.unmodifiable(input.items),
+    );
+    if (i < 0) {
+      _homeRecipes.add(recipe);
+    } else {
+      _homeRecipes[i] = recipe;
+    }
+    _changed(JournalWrites.saveHomeRecipe);
+    return recipe.id;
+  }
+
+  @override
+  Future<List<HomeRecipe>> homeRecipes({String query = '', int limit = 30}) async {
+    final q = normalizeSearchAscii(query);
+    final active = [
+      for (final r in _homeRecipes)
+        if (!r.archived && (q.isEmpty || normalizeSearchAscii(r.name).contains(q))) r,
+    ]..sort((a, b) => b.updatedAt != a.updatedAt ? b.updatedAt.compareTo(a.updatedAt) : b.id.compareTo(a.id));
+    return active.take(limit).toList();
+  }
+
+  @override
+  Future<HomeRecipe?> homeRecipeById(int id) async => _homeRecipes.where((r) => r.id == id).firstOrNull;
+
+  @override
+  Future<void> archiveHomeRecipe(int id) async {
+    final i = _homeRecipes.indexWhere((r) => r.id == id);
+    if (i >= 0) {
+      final r = _homeRecipes[i];
+      _homeRecipes[i] = HomeRecipe(
+        id: r.id,
+        name: r.name,
+        servings: r.servings,
+        createdAt: r.createdAt,
+        updatedAt: r.updatedAt,
+        archived: true,
+        items: r.items,
+      );
+    }
+    _changed(JournalWrites.archiveHomeRecipe);
   }
 
   @override

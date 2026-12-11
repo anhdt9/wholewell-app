@@ -20,10 +20,11 @@ import '../../../data/repositories/viewed_day_repository.dart';
 import '../../../domain/meal_times.dart';
 import 'edit_food_view_model.dart';
 import 'food_portion_view_model.dart';
+import 'home_recipe_view_model.dart';
 import 'label_food_view_model.dart';
 
 export '../../../data/repositories/food_repository.dart'
-    show FoodDetail, FoodLogFeedback, FoodSummary, PreviousMeal, TextSummary;
+    show FoodDetail, FoodLogFeedback, FoodSummary, HomeRecipeFood, PreviousMeal, TextSummary;
 
 class AddFoodViewModel extends ChangeNotifier {
   AddFoodViewModel({
@@ -50,6 +51,8 @@ class AddFoodViewModel extends ChangeNotifier {
     );
     logMealAgain = Command1(_logMealAgain);
     archiveCustom = Command1(_archiveCustom);
+    archiveHome = Command1(_archiveHome);
+    homeFood = Command1(_food.homeRecipeFood);
     libraryFood = Command1(_food.libraryFood);
     _onSettings();
     unawaited(refresh(''));
@@ -75,12 +78,19 @@ class AddFoodViewModel extends ChangeNotifier {
   /// Chi tiết món thư viện trước khi chọn khẩu phần.
   late final Command1<FoodDetail?, String> libraryFood;
 
+  /// Bỏ lưu món nhà nấu (đối số: mã món); xong thì tải lại danh sách.
+  late final Command1<void, int> archiveHome;
+
+  /// Đọc nguyên liệu của món nhà nấu và dựng món để ghi (đặc tả home-recipes).
+  late final Command1<HomeRecipeFood, HomeRecipe> homeFood;
+
   Meal _meal = defaultMealFor(clock.now());
   bool _mealChosen = false;
 
   String _query = '';
   List<FoodEntry> _recents = const [];
   List<CustomFood> _customs = const [];
+  List<HomeRecipe> _homes = const [];
   List<FoodSummary> _libraryHits = const [];
   bool _loading = false;
   bool _showSpinner = false;
@@ -115,6 +125,9 @@ class AddFoodViewModel extends ChangeNotifier {
   /// Đã đọc được món gần đây: giữ nguyên danh sách tới khi rời màn.
   bool _recentsFrozen = false;
   List<CustomFood> get customs => _customs;
+
+  /// Món nhà nấu chưa bỏ lưu (khớp ô tìm khi đang tìm), mới sửa trước.
+  List<HomeRecipe> get homes => _homes;
   List<FoodSummary> get libraryHits => _libraryHits;
   bool get loading => _loading;
 
@@ -150,6 +163,23 @@ class AddFoodViewModel extends ChangeNotifier {
     meal: _meal,
     at: defaultAt(),
   );
+
+  /// ViewModel của màn Tạo món nhà nấu (màn hủy khi đóng).
+  HomeRecipeViewModel createHomeRecipe() =>
+      HomeRecipeViewModel.create(food: _food, settings: _settingsRepo, pack: pack);
+
+  /// ViewModel của màn Sửa món nhà nấu [recipe] (màn hủy khi đóng).
+  HomeRecipeViewModel editHomeRecipe(HomeRecipe recipe) =>
+      HomeRecipeViewModel.edit(food: _food, settings: _settingsRepo, pack: pack, recipe: recipe);
+
+  /// Món nhà nấu [id] sau khi tải lại danh sách (vd. vừa tạo); null khi không thấy.
+  Future<HomeRecipe?> reloadHome(int id) async {
+    await refresh(_query);
+    return switch (await _food.homeRecipes('', limit: 200)) {
+      Ok(:final value) => value.where((h) => h.id == id).firstOrNull,
+      Err() => null,
+    };
+  }
 
   /// ViewModel của màn Nhập theo nhãn với bữa đang chọn; [name] là chữ ở ô tìm (màn hủy khi đóng).
   LabelFoodViewModel createLabelFood(String? name) => LabelFoodViewModel(
@@ -348,20 +378,27 @@ class AddFoodViewModel extends ChangeNotifier {
     if (q.isEmpty) {
       // Gần đây đọc một lần mỗi lần mở màn và giữ thứ tự tới khi rời màn: ghi liên tiếp không làm dòng đổi chỗ dưới
       // ngón tay; lần mở sau mới xếp lại (thiết kế food-multi-log, "Khác với đặc tả"). Đọc hỏng thì lần sau đọc lại.
-      final (recents, customs) = await (
+      final (recents, customs, homes) = await (
         _recentsFrozen ? Future.value(Result.ok(_recents)) : _food.recentFoods(limit: 8),
         _food.searchCustomFoods('', limit: 20),
+        _food.homeRecipes('', limit: 20),
       ).wait;
       if (_disposed || gen != _searchGen) return;
       _recents = _listOrEmpty(recents);
       _recentsFrozen = recents is Ok;
       _customs = _listOrEmpty(customs);
+      _homes = _listOrEmpty(homes);
       _libraryHits = const [];
       _recentsLoaded = true;
     } else {
-      final (customs, hits) = await (_food.searchCustomFoods(q, limit: 20), _food.searchLibrary(q, limit: 30)).wait;
+      final (customs, hits, homes) = await (
+        _food.searchCustomFoods(q, limit: 20),
+        _food.searchLibrary(q, limit: 30),
+        _food.homeRecipes(q, limit: 20),
+      ).wait;
       if (_disposed || gen != _searchGen) return;
       _customs = _listOrEmpty(customs);
+      _homes = _listOrEmpty(homes);
       _libraryHits = _listOrEmpty(hits);
     }
     _loading = false;
@@ -382,6 +419,12 @@ class AddFoodViewModel extends ChangeNotifier {
     return r;
   }
 
+  Future<Result<void>> _archiveHome(int id) async {
+    final r = await _food.archiveHomeRecipe(id);
+    if (r is Ok<void>) await refresh(_query);
+    return r;
+  }
+
   @override
   void dispose() {
     _disposed = true;
@@ -393,6 +436,8 @@ class AddFoodViewModel extends ChangeNotifier {
     logRecent.dispose();
     logMealAgain.dispose();
     archiveCustom.dispose();
+    archiveHome.dispose();
+    homeFood.dispose();
     libraryFood.dispose();
     super.dispose();
   }

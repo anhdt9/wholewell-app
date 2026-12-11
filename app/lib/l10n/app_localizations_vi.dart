@@ -4966,4 +4966,112 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reportCsvWorkoutsHeader => 'Ngày giờ,Hoạt động,Phút,Mức gắng sức,Tăng cơ';
+
+  @override
+  String get homeRecipeCreate => 'Tạo món nhà nấu';
+
+  @override
+  String get homeRecipeEditTitle => 'Sửa món nhà nấu';
+
+  @override
+  String get homeRecipeName => 'Tên món';
+
+  @override
+  String get homeRecipeNameRequired => 'Nhập tên món.';
+
+  @override
+  String homeRecipeIngredients(int count) {
+    return 'Nguyên liệu ($count)';
+  }
+
+  @override
+  String homeRecipeGrams(String grams) {
+    return '$grams g';
+  }
+
+  @override
+  String get homeRecipeAddIngredient => 'Thêm nguyên liệu';
+
+  @override
+  String get homeRecipeNeedIngredient => 'Thêm ít nhất một nguyên liệu.';
+
+  @override
+  String homeRecipeTotalGrams(String grams) {
+    return 'Tổng $grams g nguyên liệu sống';
+  }
+
+  @override
+  String get homeRecipeServings => 'Chia mấy phần';
+
+  @override
+  String get homeRecipeServingsInvalid => 'Số phần từ 0,5 đến 50.';
+
+  @override
+  String get homeRecipeGramsInvalid => 'Lượng từ 1 đến 10.000 g.';
+
+  @override
+  String get homeRecipeTooMany => 'Tối đa 40 nguyên liệu.';
+
+  @override
+  String homeRecipePreviewHeader(String grams) {
+    return 'Một phần ($grams g)';
+  }
+
+  @override
+  String get homeRecipeEnergy => 'Năng lượng';
+
+  @override
+  String homeRecipeKcal(String kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String get homeRecipeRawNote => 'Số tính từ nguyên liệu sống trong thư viện, chưa tính thay đổi khi nấu.';
+
+  @override
+  String get homeRecipeSearchHint => 'Tìm nguyên liệu';
+
+  @override
+  String get homeRecipeNoMatch => 'Không thấy nguyên liệu nào khớp.';
+
+  @override
+  String get homeRecipeAmount => 'Lượng';
+
+  @override
+  String get homeRecipeByPortion => 'Hoặc theo khẩu phần';
+
+  @override
+  String homeRecipePortionGrams(String label, String grams) {
+    return '$label ($grams g)';
+  }
+
+  @override
+  String get homeRecipeAddAction => 'Thêm';
+
+  @override
+  String get homeRecipeGroup => 'Món nhà nấu';
+
+  @override
+  String get homeRecipeLibraryGroup => 'Thư viện';
+
+  @override
+  String homeRecipeRowSubtitle(String servings) {
+    return '$servings phần';
+  }
+
+  @override
+  String homeRecipeMissing(String names) {
+    return 'Có nguyên liệu không còn trong thư viện: $names. Sửa món để ghi tiếp.';
+  }
+
+  @override
+  String get homeRecipeEditAction => 'Sửa món';
+
+  @override
+  String get homeRecipeMissingItem => 'Không còn trong thư viện';
+
+  @override
+  String homeRecipeServingNote(String grams) {
+    return '1 phần = $grams g nguyên liệu sống';
+  }
 }

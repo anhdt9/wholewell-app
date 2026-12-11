@@ -12,6 +12,7 @@ import 'package:health_engine/health_engine.dart' show IntakeSource;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/home_recipe_food.dart' show isEstimateFoodRef;
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
@@ -22,6 +23,7 @@ import '../view_models/add_food_view_model.dart';
 import '../view_models/food_portion_view_model.dart';
 import 'edit_food_screen.dart';
 import 'food_portion_screen.dart';
+import 'home_recipe_screen.dart';
 import 'label_food_screen.dart';
 import '../../core/system_bar_padding.dart';
 
@@ -55,11 +57,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   void initState() {
     super.initState();
     _vm.archiveCustom.addListener(_onWriteResult);
+    _vm.archiveHome.addListener(_onWriteResult);
   }
 
   @override
   void dispose() {
     _vm.archiveCustom.removeListener(_onWriteResult);
+    _vm.archiveHome.removeListener(_onWriteResult);
     _search.dispose();
     _list.dispose();
     super.dispose();
@@ -67,8 +71,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   /// Bỏ lưu lỗi: báo như mọi lần ghi khác.
   void _onWriteResult() {
-    if (!_vm.archiveCustom.error || !mounted) return;
+    if (!(_vm.archiveCustom.error || _vm.archiveHome.error) || !mounted) return;
     _vm.archiveCustom.clearResult();
+    _vm.archiveHome.clearResult();
     AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
   }
 
@@ -226,6 +231,77 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     await _afterLogElsewhere(fb);
   }
 
+  /// Ghi món nhà nấu: đọc nguyên liệu trong thư viện rồi mở màn khẩu phần (phần · g). Có nguyên liệu không còn trong
+  /// thư viện thì báo và mời sửa món, không ghi.
+  Future<void> _openHome(HomeRecipe h) async {
+    final l10n = AppLocalizations.of(context);
+    final vm = _vm;
+    if (vm.homeFood.running) return;
+    await vm.homeFood.execute(h);
+    if (!mounted) return;
+    final result = vm.homeFood.result;
+    vm.homeFood.clearResult();
+    final loaded = switch (result) {
+      Ok(:final value) => value,
+      _ => null,
+    };
+    final food = loaded?.food;
+    if (loaded == null || (food == null && loaded.missing.isEmpty)) {
+      _closeSearch();
+      AppFeedback.showSnack(context, l10n.addFoodReadFailed);
+      return;
+    }
+    if (food == null) {
+      final edit = await showConfirmDialog(
+        context,
+        title: h.name,
+        message: l10n.homeRecipeMissing(loaded.missing.join(', ')),
+        confirmLabel: l10n.homeRecipeEditAction,
+      );
+      if (edit && mounted) await _editHome(h);
+      return;
+    }
+    await _openPortion(vm.createLibraryPortion(food));
+  }
+
+  /// Tạo món nhà nấu; lưu xong thì mở luôn màn ghi món vừa tạo (thiết kế home-recipes).
+  Future<void> _createHome() async {
+    final editor = _vm.createHomeRecipe();
+    final int? id;
+    try {
+      id = await Navigator.of(context)
+          .push<int>(MaterialPageRoute(builder: (_) => HomeRecipeScreen(viewModel: editor)));
+    } finally {
+      editor.dispose();
+    }
+    if (id == null || !mounted) return;
+    final created = await _vm.reloadHome(id);
+    if (created != null && mounted) await _openHome(created);
+  }
+
+  Future<void> _editHome(HomeRecipe h) async {
+    final editor = _vm.editHomeRecipe(h);
+    final int? id;
+    try {
+      id = await Navigator.of(context)
+          .push<int>(MaterialPageRoute(builder: (_) => HomeRecipeScreen(viewModel: editor)));
+    } finally {
+      editor.dispose();
+    }
+    if (id != null && mounted) await _vm.refresh(_vm.query);
+  }
+
+  Future<void> _confirmArchiveHome(HomeRecipe h) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showConfirmDialog(
+      context,
+      title: l10n.addFoodArchiveTitle(h.name),
+      confirmLabel: l10n.addFoodArchive,
+    );
+    if (!ok || !mounted) return;
+    await _vm.archiveHome.execute(h.id);
+  }
+
   Future<void> _confirmArchiveCustom(CustomFood c) async {
     final l10n = AppLocalizations.of(context);
     final ok = await showConfirmDialog(
@@ -287,11 +363,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   () => const SizedBox(height: AppSpacing.md),
                   ..._card([() => _buildRepeatMealTile(l10n, source)]),
                 ],
-                if (vm.recentsLoaded && vm.recents.isEmpty && vm.customs.isEmpty)
+                if (vm.recentsLoaded && vm.recents.isEmpty && vm.customs.isEmpty && vm.homes.isEmpty)
                   () => Gutter(top: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
                 ..._recentAndSavedRows(l10n, inCards: true),
                 () => const SizedBox(height: AppSpacing.md),
-                ..._card([() => _labelEntry(l10n)]),
+                ..._card([() => _homeCreateEntry(l10n), () => _labelEntry(l10n)]),
               ],
             ),
           ),
@@ -313,6 +389,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             if (vm.showSpinner) () => const _SearchSpinner(),
             if (query.isEmpty) ..._recentAndSavedRows(l10n, inCards: false),
             if (query.isNotEmpty) ...[
+              // Món nhà nấu khớp: nhóm riêng đứng đầu (thiết kế home-recipes).
+              if (vm.homes.isNotEmpty) ...[
+                () => SectionHeader(l10n.homeRecipeGroup),
+                for (final h in vm.homes) () => _buildHomeTile(l10n, h, showMenu: false),
+                if (vm.customs.isNotEmpty || vm.libraryHits.isNotEmpty)
+                  () => SectionHeader(l10n.homeRecipeLibraryGroup),
+              ],
               for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: false),
               // Thư viện món hỏng: món tự tạo, Nhập theo nhãn vẫn dùng được; chỗ kết quả thư viện là dải báo lỗi (đặc tả
               // audit-ux-2026-12, mục D).
@@ -320,9 +403,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 () => _libraryBrokenNotice(l10n)
               else
                 for (final s in vm.libraryHits) () => _buildSummaryTile(l10n, s),
-              if (!vm.libraryBroken && vm.customs.isEmpty && vm.libraryHits.isEmpty && !vm.loading)
+              if (!vm.libraryBroken && vm.homes.isEmpty && vm.customs.isEmpty && vm.libraryHits.isEmpty && !vm.loading)
                 () => Gutter(top: AppSpacing.lg, bottom: AppSpacing.lg, child: Text(l10n.addFoodNotFound(query))),
             ],
+            () => _homeCreateEntry(l10n),
             () => _labelEntry(l10n),
           ],
         );
@@ -347,7 +431,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     ];
     return [
       ...group(l10n.addFoodRecent, [for (final r in vm.recents) () => _buildRecentTile(l10n, r)]),
+      // Món nhà nấu đứng trước món tự nhập trong "Món bạn đã lưu" (thiết kế home-recipes).
       ...group(l10n.addFoodSavedFoods, [
+        for (final h in vm.homes) () => _buildHomeTile(l10n, h, showMenu: inCards),
         for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: inCards),
       ]),
     ];
@@ -357,6 +443,40 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     tone: NoticeTone.warning,
     message: l10n.addFoodLibraryBroken,
     margin: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+  );
+
+  Widget _homeCreateEntry(AppLocalizations l10n) => ListRow(
+    leading: IconBadge(AppDuotone.homeRecipe, tone: context.dsColors.brand),
+    title: l10n.homeRecipeCreate,
+    trailing: const Chevron(),
+    onTap: () => unawaited(_createHome()),
+  );
+
+  /// Món nhà nấu: "{tên}", "{n} phần" và nhãn ước tính; ở màn chính có ⋮ (Sửa món · Bỏ lưu món này).
+  Widget _buildHomeTile(AppLocalizations l10n, HomeRecipe h, {required bool showMenu}) => ListRow(
+    leading: IconBadge(AppDuotone.homeRecipe, tone: context.dsColors.brand),
+    title: h.name,
+    subtitle: l10n.homeRecipeRowSubtitle(fmt(h.servings)),
+    tags: const [EstimateChip()],
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showMenu)
+          RowMenuButton(
+            tooltip: l10n.addFoodOptions,
+            items: [
+              RowMenuItem(
+                icon: AppIcons.edit,
+                label: l10n.homeRecipeEditAction,
+                onPressed: () => unawaited(_editHome(h)),
+              ),
+              RowMenuItem(icon: AppIcons.unsave, label: l10n.addFoodUnsave, onPressed: () => _confirmArchiveHome(h)),
+            ],
+          ),
+        const Chevron(),
+      ],
+    ),
+    onTap: () => unawaited(_openHome(h)),
   );
 
   Widget _labelEntry(AppLocalizations l10n) => ListRow(
@@ -379,14 +499,14 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       subtitle: l10n.foodEntrySubtitle(f, withMeal: true),
       timeText: fmtTime24(f.at),
       kcal: f.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
-      isEstimate: f.foodRef?.startsWith('recipe:') ?? false,
+      isEstimate: isEstimateFoodRef(f.foodRef),
       onTap: () => unawaited(_editLogged(f)),
     ),
   );
 
   Widget _buildRecentTile(AppLocalizations l10n, FoodEntry r) {
     final kcal = r.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0));
-    final isRecipe = r.foodRef?.startsWith('recipe:') ?? false;
+    final isRecipe = isEstimateFoodRef(r.foodRef);
     final isCustom = r.foodRef?.startsWith('custom:') ?? r.labelBasisQty != null;
     return ListRow(
       // Chạm là ghi ngay, không mở màn nào: ⊕ đầu dòng, không mũi tên (ui-dong-bo, "Nhận ra chỗ bấm được").
