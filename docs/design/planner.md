@@ -3,6 +3,8 @@
 Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt; mỗi đợt duyệt riêng, đợt chưa duyệt ghi rõ ở mục của nó -->
 Đặc tả: [docs/specs/planner.md](../specs/planner.md)
 
+> **Đổi 11/12/2026 (chủ dự án quyết):** bỏ công tắc "Hiện tên sản phẩm trên thông báo". Thông báo nhắc uống bổ sung luôn kèm tên sản phẩm (không tên chất, không liều lượng), thông báo "Có sản phẩm sắp hết" luôn nêu tên và số còn lại. Giá trị cũ của công tắc (`reminder_show_details`) vẫn lưu trong CSDL và bản sao lưu nhưng app không đọc nữa. Phần dưới giữ để tra lịch sử.
+
 ## Đợt 0. Kho đúng theo thực tế
 
 Trạng thái đợt 0: Đã duyệt (chủ dự án 05/12/2026)

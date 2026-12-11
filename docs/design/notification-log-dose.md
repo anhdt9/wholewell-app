@@ -3,6 +3,8 @@
 Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/notification-log-dose.md](../specs/notification-log-dose.md)
 
+> **Đổi 11/12/2026 (chủ dự án quyết):** bỏ công tắc "Hiện tên sản phẩm trên thông báo". Thông báo nhắc uống bổ sung luôn kèm tên sản phẩm (không tên chất, không liều lượng), thông báo "Có sản phẩm sắp hết" luôn nêu tên và số còn lại. Giá trị cũ của công tắc (`reminder_show_details`) vẫn lưu trong CSDL và bản sao lưu nhưng app không đọc nữa. Phần dưới giữ để tra lịch sử.
+
 Thay đường "Đã uống" → bảng "Đến giờ uống" trong [thiết kế lịch uống](schedule-reminders.md), và bỏ chữ "WholeWell" bị lặp trên thông báo (chủ dự án góp ý 04/12/2026). Thêm thông báo xác nhận sau khi ghi (chủ dự án duyệt 05/12/2026). Không thêm màn trong app; chữ trong app chỉ đổi dòng ví dụ ở màn Nhắc giờ.
 
 ## Luồng người dùng

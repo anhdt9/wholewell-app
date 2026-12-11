@@ -19,7 +19,7 @@ Cập nhật: 26/11/2026 · Áp dụng cho MVP Android (`wholewell-app`, `mvpCon
 - **Tác động & Biện pháp giảm thiểu rủi ro:**
   - *Rò rỉ từ thiết bị mất/bị truy cập trái phép:* Mã hóa toàn bộ CSDL bằng ChaCha20; khóa chỉ mở khi thiết bị đã mở khóa (`minSdk 28`, `setUnlockedDeviceRequired`).
   - *Rò rỉ qua sao lưu đám mây hệ điều hành:* Tắt `android:allowBackup="false"`, `fullBackupContent="false"`, `dataExtractionRules` chặn cả cloud backup lẫn chuyển máy.
-  - *Rò rỉ qua thông báo màn hình khóa:* Mặc định `ReminderLogic.kt` chỉ hiển thị số loại đến giờ (`"Đến giờ uống, X loại"`), không ghi tên chất hay tên sản phẩm. Tùy chọn `"Hiện tên sản phẩm trên thông báo"` (`reminder_show_details`) **bật mặc định từ 07/12/2026 theo quyết định của chủ dự án** (trước đó tắt mặc định); bật thì chỉ kèm tên sản phẩm (không bao giờ hiện tên chất hay liều lượng) và màn Nhắc giờ có cảnh báo về màn hình khóa; người dùng tắt được bất cứ lúc nào. Dữ liệu cũ đã có giá trị thì giữ nguyên, không tự đổi.
+  - *Rò rỉ qua thông báo màn hình khóa:* Mặc định `ReminderLogic.kt` chỉ hiển thị số loại đến giờ (`"Đến giờ uống, X loại"`), không ghi tên chất hay tên sản phẩm. Tùy chọn `"Hiện tên sản phẩm trên thông báo"` (`reminder_show_details`) bật mặc định từ 07/12/2026, rồi **bỏ hẳn từ 11/12/2026 theo quyết định của chủ dự án**: thông báo luôn kèm tên sản phẩm (không bao giờ hiện tên chất hay liều lượng), thông báo sắp hết nêu tên và số còn lại; kể cả người đã tắt trước đó. Lời đồng ý (bản `notif-3`) và dòng phụ của công tắc nhắc giờ nói rõ tên sản phẩm hiện cả trên màn hình khóa; người dùng ẩn được bằng cài đặt màn hình khóa của điện thoại hoặc tắt nhắc giờ.
   - *Rò rỉ qua Google Drive:* Chỉ dùng phạm vi `drive.appdata` ẩn danh mục, dữ liệu mã hóa Argon2id trước khi rời máy bằng mã do người dùng tự giữ.
 
 ## 2. Nghị định 98/2021/NĐ-CP & Phân định công cụ tham chiếu
@@ -54,7 +54,7 @@ Cập nhật: 26/11/2026 · Áp dụng cho MVP Android (`wholewell-app`, `mvpCon
 | **M3** Insecure Authentication / Authorization | Dữ liệu sức khỏe dùng khóa thiết bị (`isDeviceUnlocked` + `setUnlockedDeviceRequired`); Drive dùng OAuth2 `google_sign_in` chuẩn | Đạt |
 | **M4** Insufficient Input / Output Validation | Kiểm tra hợp lý thành phần (`checkIngredientSanity`), ràng buộc SQLite `CHECK`, xác nhận từng dòng OCR trước khi ghi DB, kiểm header + AEAD + `PRAGMA integrity_check` trước khi thay DB khôi phục | Đạt |
 | **M5** Insecure Communication | App offline trừ Google Drive API dùng HTTPS chính thức với Bearer token ngắn hạn | Đạt |
-| **M6** Inadequate Privacy Controls | Tắt `allowBackup`, che tên sản phẩm/chất trên thông báo khóa, không log câu SQL/giá trị nhạy cảm trong `JournalStorageException`, không SDK bên thứ ba | Đạt |
+| **M6** Inadequate Privacy Controls | Tắt `allowBackup`, không hiện tên chất, liều lượng trên thông báo khóa (tên sản phẩm có hiện, đã nói trong lời đồng ý), không log câu SQL/giá trị nhạy cảm trong `JournalStorageException`, không SDK bên thứ ba | Đạt |
 | **M7** Insufficient Binary Protections | Tệp CSDL kiểm `PRAGMA cipher` & header, gói thư viện kiểm SHA-256 trước khi mở | Đạt |
 | **M8** Security Misconfiguration | `AndroidManifest.xml` bỏ quyền bộ nhớ ngoài (`READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE`), dùng Android SAF | Đạt |
 | **M9** Insecure Data Storage | SQLite3MultipleCiphers ChaCha20; tệp tạm `backupTmp`/`restoreTmp`/`creating` được dọn tự động ở `_open()` và `wipeAll()` | Đạt |

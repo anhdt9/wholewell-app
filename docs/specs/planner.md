@@ -4,6 +4,8 @@ Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/planner.md](../design/planner.md) (mỗi đợt một phần, duyệt riêng)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu và duyệt 05/12/2026; mục 116 trong [docs/status.md](../status.md)
 
+> **Đổi 11/12/2026 (chủ dự án quyết):** bỏ công tắc "Hiện tên sản phẩm trên thông báo". Thông báo nhắc uống bổ sung luôn kèm tên sản phẩm (không tên chất, không liều lượng), thông báo "Có sản phẩm sắp hết" luôn nêu tên và số còn lại. Giá trị cũ của công tắc (`reminder_show_details`) vẫn lưu trong CSDL và bản sao lưu nhưng app không đọc nữa. Phần dưới giữ để tra lịch sử.
+
 ## Mục tiêu
 
 Đặt lịch uống bổ sung được **hai chiều**: từ sản phẩm (như hiện nay), và lập thời gian biểu hằng ngày "giờ nào uống sản phẩm nào". Sản phẩm bổ sung, buổi tập và món ăn đều đặt lịch được **định kỳ hoặc không định kỳ**. Đến lúc đó một chạm là thành nhật ký; thực tế khác dự kiến thì mọi số, kể cả kho, theo thực tế. Nước giữ nguyên như hiện nay.
