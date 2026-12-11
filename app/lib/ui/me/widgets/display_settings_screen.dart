@@ -146,7 +146,6 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
                 ],
               ),
             ),
-            Gutter(top: AppSpacing.sm, child: SectionNote(l10n.displayFabSideHint)),
           ],
         ),
       ),

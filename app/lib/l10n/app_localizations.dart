@@ -5725,12 +5725,6 @@ abstract class AppLocalizations {
   /// **'Bên phải'**
   String get displayFabRight;
 
-  /// Tôi → Hiển thị: ghi chú dưới dòng chọn bên đặt nút tròn.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nút tròn ghi món, thêm sản phẩm. Đặt bên trái nếu bạn thuận tay trái.'**
-  String get displayFabSideHint;
-
   /// Thêm sản phẩm, thẻ kết quả: mã vừa quét không có trong sản phẩm đã lưu và thư viện nhãn (đặc tả scan-screen-layout).
   ///
   /// In vi, this message translates to:
