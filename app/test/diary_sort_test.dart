@@ -191,6 +191,24 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('Theo bữa: bữa có món ghi gần nhất ở trên, kể cả bữa phụ (chủ dự án chọn 11/12/2026)', (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 3000));
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _seed(state);
+      await _food(state, 'Sữa chua', _at(state, 15, 30), Meal.snack, 'hộp');
+      // Món của bữa sáng ghi muộn hơn bữa trưa: bữa sáng lên trên bữa trưa.
+      await _food(state, 'Bánh bao', _at(state, 13, 0), Meal.breakfast, 'cái');
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await _openDiary(tester);
+      expect(_rowTitles(tester, ['Bữa sáng', 'Bữa trưa', 'Bữa phụ']), ['Bữa phụ', 'Bữa sáng', 'Bữa trưa']);
+      expect(_rowTitles(tester, ['Bánh bao', 'Rau luộc']), ['Bánh bao', 'Rau luộc']);
+      // Các nhóm khác vẫn dưới phần món ăn.
+      expect(_rowTitles(tester, ['Bữa trưa', 'Viên kẽm']), ['Bữa trưa', 'Viên kẽm']);
+      expect(tester.takeException(), isNull);
+    });
+
     test('tiêu đề Nhật ký: hôm nay, hôm qua, thứ trong tuần, năm khác (chủ dự án yêu cầu 10/12/2026)', () {
       final l10n = lookupAppLocalizations(const Locale('vi'));
       // 10/12/2026 là thứ năm.
