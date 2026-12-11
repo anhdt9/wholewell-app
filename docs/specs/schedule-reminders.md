@@ -44,7 +44,7 @@ Tất cả 5 quy tắc lịch lấy từ fact sheet Health Professional của **
 - 4 loại `type` tổng quát chạy bằng dữ liệu:
   - `single_dose_max` (quy tắc 1: tổng `calcium` bổ sung trong một khung giờ / một lần > 500 mg → lưu ý).
   - `take_with_meal` (quy tắc 2: `calcium` dạng `calcium_carbonate` → gợi ý xếp vào ±60 phút quanh `breakfast`/`lunch`/`dinner`; quy tắc 5: `vitD` → gợi ý nhẹ xếp vào bữa).
-  - `co_timing_caution` (quy tắc 3: `calcium` + `iron` bổ sung chênh lệch ≤ 60 phút, `uncertain: true` → lưu ý `"chưa chắc chắn"`).
+  - `co_timing_caution` (quy tắc 3: `calcium` + `iron` bổ sung chênh lệch ≤ 60 phút, `uncertain: true` → lưu ý `"chưa chắc chắn"`). Hai chất trong cùng một sản phẩm (vd. viên tổng hợp) thì không nhắc, vì không tách giờ được (thêm 11/12/2026).
   - `co_timing_threshold` (quy tắc 4: `iron` bổ sung ≥ 25 mg + `zinc` bổ sung chênh lệch ≤ 60 phút → lưu ý).
 - Cập nhật `verify_pack.py` để kiểm mọi phần tử trong `scheduleRules` có đủ `source` hợp lệ trong `SOURCES`, `url`, `quote`, `accessedDate`, `messageVi`, `tipVi`.
 

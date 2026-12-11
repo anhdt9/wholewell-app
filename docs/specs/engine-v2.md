@@ -226,6 +226,7 @@ Với các chất đổi đơn vị mét trước khi nhân tỷ lệ hoặc gá
 | 1 | Axit folic `x` µg (`supplement` hoặc `fortified`, `form: folic_acid` hoặc mặc định cho axit folic) | `folate: x × 1,7`, `folicAcid: x` | `null` | `false` |
 | 2 | Folate `d` µg DFE kèm `secondaryFolicAcidUg = x`; hoặc `form: natural_folate` (tự nhiên) | Kèm `x`: `folate: d`, `folicAcid: x`; `natural_folate`: `folate: d` (không tính thành `folicAcid`) | `null` | `false` |
 | 3 | Folate `d` µg DFE, `form: unknown` | `folate: d`, `folicAcid: d ÷ 1,7` | `null` | `true` |
+| 3b | Folate `m` µg (hay mg) theo khối lượng, dạng khác `folic_acid` và `natural_folate` (thêm 11/12/2026, rà soát dinh dưỡng thể thao mục 1) | `folate: m`, `folicAcid: m` (giới hạn tính thận trọng nhất) | `null` | `true` |
 | 4 | Vitamin A `form: retinol` (`x` µg RAE hoặc `IU × 0,3`) | `vitA: rae`, `retinol: rae` | `null` | `false` |
 | 5 | Vitamin A `form: beta_carotene`: (a) `ugRae` (mọi nguồn) hoặc `iu` của `supplement` (`× 0,3`); (b) `iu` của `food`/`fortified` | (a) `vitA: rae`; (b) có `vitA_food_betacarotene_IU_to_ug_RAE` → `vitA: iu × hệ_số`; chưa có → `{}` + `missingFoodBetaCaroteneFactor` | `null` | `false` |
 | 6 | Vitamin A `x` µg RAE, `form: unknown` | `vitA: x`, `retinol: x` | `null` | `true` |
