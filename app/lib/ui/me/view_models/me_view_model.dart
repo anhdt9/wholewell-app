@@ -39,6 +39,7 @@ class MeViewModel extends ChangeNotifier {
     setShowUpcomingDose = Command1<void, bool>(_settings.setShowUpcomingDose);
     setShowWaterCard = Command1<void, bool>(_settings.setShowWaterCard);
     setShowEnergyCard = Command1<void, bool>(_settings.setShowEnergyCard);
+    setShowActivityCard = Command1<void, bool>(_settings.setShowActivityCard);
     setVitaminDIu = Command1<void, bool>((iu) => _settings.setVitaminDUnit(iu: iu));
     setThemeMode = Command1<void, AppThemeMode>(_settings.setThemeMode);
     setFabLeft = Command1<void, bool>((left) => _settings.setFabLeft(left: left));
@@ -61,6 +62,9 @@ class MeViewModel extends ChangeNotifier {
   /// Hiện hay ẩn thẻ Nước uống, thẻ Năng lượng ở Hôm nay (đặc tả today-compact, phần 4).
   late final Command1<void, bool> setShowWaterCard;
   late final Command1<void, bool> setShowEnergyCard;
+
+  /// Hiện hay ẩn thẻ Vận động tuần này ở Hôm nay (đặc tả activity-weekly); mặc định tắt.
+  late final Command1<void, bool> setShowActivityCard;
 
   /// Hiện vitamin D theo IU (true) hay mcg (false) (đặc tả ui-batch-3, mục C).
   late final Command1<void, bool> setVitaminDIu;
@@ -133,6 +137,7 @@ class MeViewModel extends ChangeNotifier {
   bool get showUpcomingDose => _data.uiState[UiStateKeys.upcomingDoseCard] != '0';
   bool get showWaterCard => _data.uiState[UiStateKeys.todayWaterCard] != '0';
   bool get showEnergyCard => _data.uiState[UiStateKeys.todayEnergyCard] != '0';
+  bool get showActivityCard => _data.uiState[UiStateKeys.todayActivityCard] == '1';
 
   /// Giao diện đang chọn; mặc định theo máy.
   AppThemeMode get themeMode => AppThemeMode.fromStored(_data.uiState[UiStateKeys.themeMode]);
@@ -153,6 +158,7 @@ class MeViewModel extends ChangeNotifier {
     setShowUpcomingDose.dispose();
     setShowWaterCard.dispose();
     setShowEnergyCard.dispose();
+    setShowActivityCard.dispose();
     setVitaminDIu.dispose();
     setThemeMode.dispose();
     setFabLeft.dispose();

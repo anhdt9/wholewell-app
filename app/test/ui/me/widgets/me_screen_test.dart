@@ -143,6 +143,17 @@ void main() {
     expect(repo.writes, contains('energyCard:hide'));
     expect(tile('Năng lượng').value, isFalse);
 
+    // Thẻ Vận động tuần này (đặc tả activity-weekly): mặc định tắt, nằm dưới "Hiện số calo".
+    expect(tile('Vận động tuần này').value, isFalse);
+    expect(
+      tester.getTopLeft(find.text('Vận động tuần này')).dy,
+      greaterThan(tester.getTopLeft(find.text('Hiện số calo')).dy),
+    );
+    await tester.tap(find.text('Vận động tuần này'));
+    await tester.pumpAndSettle();
+    expect(repo.writes, contains('activityCard:show'));
+    expect(tile('Vận động tuần này').value, isTrue);
+
     repo.nextWriteError = const StorageException('lỗi ghi');
     await tester.tap(find.text('Nước uống'));
     await tester.pump();

@@ -116,7 +116,7 @@ flowchart LR
 | Tiêu đề màn | Vận động |
 | Tuần này | Tuần này · {d/m}–{d/m} |
 | Chi tiết phút | Vừa {a} phút · Mạnh {b} phút |
-| Câu mức khuyến nghị | Mức khuyến nghị cho người lớn: {150}–{300} phút vận động vừa mỗi tuần, hoặc {75}–{150} phút vận động mạnh. 1 phút mạnh tính bằng 2 phút vừa. Tập tăng cơ từ {2} ngày mỗi tuần. (chờ đối chiếu nguồn) |
+| Câu mức khuyến nghị | Mức khuyến nghị cho người lớn: {150}–{300} phút vận động vừa mỗi tuần, hoặc {75}–{150} phút vận động mạnh, hoặc kết hợp hai mức tương đương. 1 phút mạnh tính bằng 2 phút vừa. Tập tăng cơ từ {2} ngày mỗi tuần. (đã đối chiếu 12/12/2026, xem đặc tả, mục Nguồn; thêm "hoặc kết hợp hai mức tương đương" theo câu gốc) |
 | Danh sách buổi | Buổi tập tuần này · {thứ} {d/m}  {hoạt động} · {n} phút · {nhẹ/vừa/mạnh}{ · tăng cơ} |
 | Buổi nhẹ | nhẹ · không tính vào phút |
 | Tuần trước | 4 tuần trước · {d/m}–{d/m}  {x} phút · tăng cơ {k} · (không có buổi tập) |

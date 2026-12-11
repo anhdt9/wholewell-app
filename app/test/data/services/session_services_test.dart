@@ -8,6 +8,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:wholewell/data/repositories/dsld_repository.dart';
 import 'package:wholewell/data/repositories/onboarding_repository.dart';
+import 'package:wholewell/data/repositories/ui_state_keys.dart';
 import 'package:wholewell/data/services/drive_service.dart';
 import 'package:wholewell/data/services/dsld_library_service.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
@@ -139,6 +140,8 @@ void main() {
     expect(await repo.saveBodyProfile(profile), isA<Ok<void>>());
     expect((await journal.loadProfile())?.heightCm, 170);
     expect(await journal.loadHideCalories(), isFalse);
+    // Người cài mới: thẻ Vận động tuần này bật sẵn (đặc tả activity-weekly, câu hỏi 2).
+    expect(await journal.getUiState(UiStateKeys.todayActivityCard), '1');
 
     final wiped = await repo.withdrawConsentAndReset(deleteDriveBackup: true);
     expect((wiped as Ok<bool>).value, isTrue);

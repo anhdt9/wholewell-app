@@ -27,6 +27,7 @@ import '../../core/system_bar_padding.dart';
 import 'next_dose_card.dart';
 import 'reminder_cards.dart';
 import 'water_card.dart';
+import 'activity_week_card.dart';
 import 'energy_macro_card.dart';
 import 'warnings_box.dart';
 
@@ -389,6 +390,16 @@ class _TodayScreenState extends State<TodayScreen> {
         TodayNutrientSection(key: const ValueKey('today-nutrients'), viewModel: vm),
         const SizedBox(height: AppSpacing.md),
         if (vm.showEnergyCard) _energyCard(context, r, cl, hasFood: hasFood, isToday: isToday),
+        // Vận động tuần này (đặc tả activity-weekly): mặc định tắt với người đã cài; đọc lỗi thì ẩn thẻ.
+        if (vm.showActivityCard && (vm.activityLoading || vm.activityWeek != null))
+          Gutter(
+            bottom: AppSpacing.md,
+            child: ActivityWeekCard(
+              week: vm.activityWeek,
+              isThisWeek: vm.activityIsThisWeek,
+              onOpen: () => context.pushOnce<void>(AppRoutes.activity),
+            ),
+          ),
         // Các lần ghi mới nhất của ngày, cuối phần nội dung (đặc tả today-diary-merge); tự ẩn khi ngày chưa ghi gì.
         ?widget.recentEntries,
         // BOTTOM: "Bạn có biết", nhắc sao lưu, lưu ý cuối trang.

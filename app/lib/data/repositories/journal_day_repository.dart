@@ -12,6 +12,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../../domain/activity_weeks.dart' show activityWeeksRange, mondayOf;
 import '../../domain/models/journal_entry_ref.dart';
 import '../../domain/water_quick_add.dart';
 import '../services/journal_db_service.dart';
@@ -90,6 +91,9 @@ abstract interface class JournalDayRepository {
   /// Bảng mà [watchRecentActivities] đọc.
   static const recentActivityReads = {JournalTables.workoutEntries};
 
+  /// Bảng mà [watchActivityWeeks] đọc (buổi tập kèm số của hoạt động tự thêm).
+  static const activityWeeksReads = {JournalTables.workoutEntries, JournalTables.customActivities};
+
   /// Nghe món, lần uống, buổi tập của [day] (chỉ ngày) và 7 ngày tới [day].
   CacheHandle<DayJournalData> watchDay(DateTime day, VoidCallback onChange);
 
@@ -141,6 +145,10 @@ abstract interface class JournalDayRepository {
   /// audit-ux-2026-12-04, mục 17).
   CacheHandle<ActivityWeek> watchActivityWeek(DateTime today, VoidCallback onChange);
 
+  /// Nghe buổi tập của [weeks] tuần lịch (thứ hai tới chủ nhật) tới hết tuần chứa [day], một truy vấn (đặc tả
+  /// activity-weekly). Chia tuần bằng `activityWeeks`.
+  CacheHandle<List<WorkoutRecord>> watchActivityWeeks(DateTime day, int weeks, VoidCallback onChange);
+
   /// Ghi một buổi tập bắt đầu lúc [startAt].
   Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout);
 
@@ -169,6 +177,15 @@ class CachedJournalDayRepository implements JournalDayRepository {
       load: _loadActivityWeek,
       empty: _noActivityWeek,
     );
+    _activityWeeks = TableCache(
+      db: db,
+      reads: JournalDayRepository.activityWeeksReads,
+      load: (j, key) {
+        final (from, to) = activityWeeksRange(key.$1, key.$2);
+        return j.workoutsBetween(dayKey(from), dayKey(to));
+      },
+      empty: const [],
+    );
     _recentActivities = TableCache(
       db: db,
       reads: JournalDayRepository.recentActivityReads,
@@ -182,6 +199,7 @@ class CachedJournalDayRepository implements JournalDayRepository {
   late final TableCache<DateTime, List<WaterRecord>> _water;
   late final TableCache<void, List<String>> _recentActivities;
   late final TableCache<DateTime, ActivityWeek> _activityWeek;
+  late final TableCache<(DateTime, int), List<WorkoutRecord>> _activityWeeks;
 
   @override
   Future<Result<UndoableDelete?>> deleteEntry(JournalEntryRef ref) => writeJournal(_db, (j) async {
@@ -277,6 +295,10 @@ class CachedJournalDayRepository implements JournalDayRepository {
       _activityWeek.listen(_dateOnly(today), onChange);
 
   @override
+  CacheHandle<List<WorkoutRecord>> watchActivityWeeks(DateTime day, int weeks, VoidCallback onChange) =>
+      _activityWeeks.listen((mondayOf(day), weeks), onChange);
+
+  @override
   Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout) =>
       writeJournal(_db, (j) => j.addWorkout(startAt, workout));
 
@@ -290,6 +312,7 @@ class CachedJournalDayRepository implements JournalDayRepository {
     await _water.dispose();
     await _recentActivities.dispose();
     await _activityWeek.dispose();
+    await _activityWeeks.dispose();
   }
 }
 

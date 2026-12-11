@@ -15,6 +15,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/backup_repository.dart';
+import '../../../domain/activity_weeks.dart';
 import '../../../domain/backup_status.dart';
 import '../../../domain/models/food_data_coverage.dart';
 import '../../../domain/models/pending_delete_outcome.dart';
@@ -38,6 +39,7 @@ import '../../../domain/water_quick_add.dart';
 import '../../../domain/water_schedule.dart';
 import '../../schedule/view_models/scheduled_dose_actions.dart';
 
+export '../../../domain/activity_weeks.dart' show ActivityWeekView;
 export '../../../domain/schedule_phase.dart';
 export '../../../domain/use_cases/daily_report_use_case.dart' show UlOtherKind, UlSourceSplit;
 export '../../schedule/view_models/scheduled_dose_actions.dart';
@@ -90,6 +92,7 @@ class TodayViewModel extends ChangeNotifier {
     // Đọc sẵn hoạt động ghi gần đây cho màn buổi tập; Hôm nay không hiện.
     _recentActivities = journalDay.watchRecentActivities(() {});
     _watchDay();
+    _syncActivity();
     unawaited(_loadJournalDays());
     resolvePendingDriveDelete = Command1(
       (interactive) => _backup.resolvePendingDriveDelete(interactiveSignIn: interactive),
@@ -157,8 +160,52 @@ class TodayViewModel extends ChangeNotifier {
 
   void _onDayChanged() {
     _watchDay();
+    _syncActivity();
     notifyListeners();
   }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Thẻ Vận động tuần này (đặc tả activity-weekly)
+
+  CacheHandle<List<WorkoutRecord>>? _activity;
+  DateTime? _activityMonday;
+  ActivityWeekView? _activityWeek;
+
+  /// Thẻ Vận động tuần này đang bật (Tôi → Hiển thị); không có khóa là tắt.
+  bool get showActivityCard => _s.uiState[UiStateKeys.todayActivityCard] == '1';
+
+  /// Nghe buổi tập của tuần chứa ngày đang xem khi thẻ bật; tắt thì thôi nghe, không đọc buổi tập cho thẻ.
+  void _syncActivity() {
+    if (!showActivityCard) {
+      _activity?.cancel();
+      _activity = null;
+      _activityMonday = null;
+      _activityWeek = null;
+      return;
+    }
+    final monday = mondayOf(_viewedDay.day);
+    if (_activity != null && _activityMonday == monday) return;
+    _activity?.cancel();
+    _activityMonday = monday;
+    _activityWeek = null;
+    _activity = _journalDay.watchActivityWeeks(monday, 1, () {
+      _activityWeek = null;
+      notifyListeners();
+    });
+  }
+
+  /// Thẻ bật nhưng lần đọc đầu chưa xong: thẻ chỉ có tiêu đề.
+  bool get activityLoading => _activity != null && !_activity!.loaded;
+
+  /// Tuần chứa ngày đang xem; null khi thẻ tắt, chưa đọc xong hay đọc lỗi (thẻ ẩn).
+  ActivityWeekView? get activityWeek {
+    final h = _activity;
+    if (h == null || !h.loaded || h.error != null) return null;
+    return _activityWeek ??= activityWeeks(pack, h.value, _activityMonday!, 1).single;
+  }
+
+  /// Tuần của thẻ là tuần này (theo giờ máy).
+  bool get activityIsThisWeek => _activityMonday == mondayOf(clock.now());
 
   /// Nghe thời gian biểu uống nước của hôm nay thật; đã sang ngày mới thì nghe ngày mới.
   void _watchWaterPlan() {
@@ -285,6 +332,7 @@ class TodayViewModel extends ChangeNotifier {
   /// (vd. mở Chi tiết chất ghi "đã xem cờ vượt") (rà soát 03/12, H4).
   void _onSettings() {
     if (_profileKey(_s.profile) != _reportProfileKey) _reportFresh = false;
+    _syncActivity();
     notifyListeners();
   }
 
@@ -856,6 +904,7 @@ class TodayViewModel extends ChangeNotifier {
     _water?.cancel();
     _schedules?.cancel();
     _waterPlan?.cancel();
+    _activity?.cancel();
     _waterChanges.dispose();
     _backup.removeListener(notifyListeners);
     _viewedDay.removeListener(_onDayChanged);

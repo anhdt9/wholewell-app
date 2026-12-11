@@ -7797,5 +7797,191 @@
         "type": "String"
       }
     }
+  },
+  "activityCardTitle": "Vận động tuần này · {range}",
+  "@activityCardTitle": {
+    "description": "Thẻ Vận động ở Hôm nay khi đang xem tuần này (activity-weekly); range là \"08/12–14/12\".",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "activityCardTitleOther": "Vận động · {range}",
+  "@activityCardTitleOther": {
+    "description": "Thẻ Vận động khi đang xem ngày của tuần khác.",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "activityModerateEquivalent": "{minutes} phút vận động vừa (tương đương)",
+  "@activityModerateEquivalent": {
+    "description": "Số chính: phút vừa cộng phút mạnh tính gấp đôi.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStrengthDays": "Tập tăng cơ {days} / {target} ngày",
+  "@activityStrengthDays": {
+    "description": "Số ngày có buổi tập tăng cơ trong tuần so với mức khuyến nghị.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "activityCardEmpty": "Chưa ghi buổi tập nào tuần này.",
+  "@activityCardEmpty": {
+    "description": "Thẻ Vận động khi tuần chưa có buổi tập."
+  },
+  "activityBarSemantics": "{minutes} phút vận động vừa tương đương, mức khuyến nghị {low} đến {high} phút mỗi tuần",
+  "@activityBarSemantics": {
+    "description": "Trình đọc màn hình đọc thanh phút vận động.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "activityScreenTitle": "Vận động",
+  "@activityScreenTitle": {
+    "description": "Tiêu đề màn Vận động theo tuần."
+  },
+  "activityThisWeek": "Tuần này · {range}",
+  "@activityThisWeek": {
+    "description": "Đầu phần tuần này ở màn Vận động.",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "activityMinutesDetail": "Vừa {moderate} phút · Mạnh {vigorous} phút",
+  "@activityMinutesDetail": {
+    "description": "Phút vừa và phút mạnh của tuần.",
+    "placeholders": {
+      "moderate": {
+        "type": "String"
+      },
+      "vigorous": {
+        "type": "String"
+      }
+    }
+  },
+  "activityGuideline": "Mức khuyến nghị cho người lớn: {moderateLow}–{moderateHigh} phút vận động vừa mỗi tuần, hoặc {vigorousLow}–{vigorousHigh} phút vận động mạnh, hoặc kết hợp hai mức tương đương. 1 phút mạnh tính bằng 2 phút vừa. Tập tăng cơ từ {days} ngày mỗi tuần.",
+  "@activityGuideline": {
+    "description": "Câu mức khuyến nghị theo Physical Activity Guidelines bản 2; số đọc từ gói dữ liệu.",
+    "placeholders": {
+      "moderateLow": {
+        "type": "String"
+      },
+      "moderateHigh": {
+        "type": "String"
+      },
+      "vigorousLow": {
+        "type": "String"
+      },
+      "vigorousHigh": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "activityWorkoutsThisWeek": "Buổi tập tuần này",
+  "@activityWorkoutsThisWeek": {
+    "description": "Đầu danh sách buổi tập của tuần này."
+  },
+  "activityWorkoutDate": "{weekday} {date}",
+  "@activityWorkoutDate": {
+    "description": "Thứ và ngày của buổi tập, vd. \"T2 08/12\".",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "activityWorkoutMinutes": "{minutes} phút",
+  "@activityWorkoutMinutes": {
+    "description": "Số phút của buổi tập.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "activityIntensityLight": "nhẹ · không tính vào phút",
+  "@activityIntensityLight": {
+    "description": "Buổi tập nhẹ: không tính vào phút vận động."
+  },
+  "activityIntensityModerate": "vừa",
+  "@activityIntensityModerate": {
+    "description": "Mức gắng sức vừa."
+  },
+  "activityIntensityVigorous": "mạnh",
+  "@activityIntensityVigorous": {
+    "description": "Mức gắng sức mạnh."
+  },
+  "activityStrengthTag": "tăng cơ",
+  "@activityStrengthTag": {
+    "description": "Buổi tập tăng cơ."
+  },
+  "activityPastWeeks": "{count} tuần trước",
+  "@activityPastWeeks": {
+    "description": "Đầu phần các tuần trước ở màn Vận động.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityPastWeekSummary": "{minutes} phút · tăng cơ {days}",
+  "@activityPastWeekSummary": {
+    "description": "Tóm tắt một tuần trước: phút vừa tương đương và số ngày tập tăng cơ.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "activityPastWeekNone": "Không có buổi tập",
+  "@activityPastWeekNone": {
+    "description": "Tuần trước không có buổi tập."
+  },
+  "activityScreenEmpty": "Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi.",
+  "@activityScreenEmpty": {
+    "description": "Màn Vận động khi 5 tuần chưa có buổi tập."
+  },
+  "activityLoadFailed": "Chưa đọc được buổi tập.",
+  "@activityLoadFailed": {
+    "description": "Màn Vận động đọc lỗi."
+  },
+  "displayShowActivityCard": "Vận động tuần này",
+  "@displayShowActivityCard": {
+    "description": "Công tắc thẻ Vận động ở Tôi → Hiển thị."
+  },
+  "displayShowActivityCardHint": "Phút vận động vừa trong tuần và số ngày tập tăng cơ.",
+  "@displayShowActivityCardHint": {
+    "description": "Mô tả công tắc thẻ Vận động."
   }
 }

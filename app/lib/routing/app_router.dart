@@ -33,6 +33,8 @@ import '../data/services/notification_service.dart';
 import '../data/services/screen_privacy_service.dart';
 import '../data/services/web_link_service.dart';
 import '../domain/models/food_data_coverage.dart';
+import '../ui/activity/view_models/activity_weekly_view_model.dart';
+import '../ui/activity/widgets/activity_weekly_screen.dart';
 import '../ui/backup/view_models/backup_view_model.dart';
 import '../ui/backup/widgets/backup_restore_screen.dart';
 import '../ui/backup/widgets/backup_secret_dialog.dart' show SecretScreenGuard;
@@ -177,6 +179,9 @@ abstract final class AppRoutes {
   /// Màn Kho: cả kho một lần (route con của [home]; đặc tả stock-overview-expiry).
   static const stock = '/stock';
 
+  /// Màn Vận động: tuần này và 4 tuần trước (route con của [home]; đặc tả activity-weekly).
+  static const activity = '/activity';
+
   /// Chi tiết chất [nutrientId] (route con của [home], mở từ danh sách vi chất trên Hôm nay); [sevenDays] mở sẵn chế độ
   /// 7 ngày (`?mode=7d`, đặc tả nutrients-7-day-view), [thirtyDays] mở sẵn lịch sử 30 ngày (`?mode=30d`, đặc tả
   /// nutrient-history-30d).
@@ -255,6 +260,7 @@ bool isHomeLocation(String path) =>
     path == AppRoutes.addProduct ||
     path == AppRoutes.archivedProducts ||
     path == AppRoutes.stock ||
+    path == AppRoutes.activity ||
     path == AppRoutes.logSupplement ||
     path == AppRoutes.logWater ||
     path == AppRoutes.logWorkout ||
@@ -486,6 +492,17 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             builder: (_, _) => ChangeNotifierProvider(
               create: (context) => StockOverviewViewModel(supplements: context.read<SupplementRepository>()),
               builder: (context, _) => StockOverviewScreen(viewModel: context.read<StockOverviewViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.activity.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => ActivityWeeklyViewModel(
+                journalDay: context.read<JournalDayRepository>(),
+                settings: context.read<SettingsRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+              builder: (context, _) => ActivityWeeklyScreen(viewModel: context.read<ActivityWeeklyViewModel>()),
             ),
           ),
           GoRoute(

@@ -12,6 +12,7 @@ import '../services/drive_service.dart';
 import '../services/journal_db_service.dart';
 import '../services/session_lifecycle.dart';
 import 'journal_write.dart';
+import 'ui_state_keys.dart';
 
 abstract interface class OnboardingRepository {
   /// Tuổi tối thiểu tạo hồ sơ, đọc từ gói dữ liệu.
@@ -74,6 +75,8 @@ class JournalOnboardingRepository implements OnboardingRepository {
       (j) => j.transaction(() async {
         await j.saveProfile(profile);
         if (await j.loadHideCalories() == null) await j.saveHideCalories(false);
+        // Người cài mới: thẻ Vận động tuần này bật sẵn (đặc tả activity-weekly, câu hỏi 2).
+        await j.setUiState(UiStateKeys.todayActivityCard, '1');
         await j.saveOnboardingStep(OnboardingStep.done);
       }),
     );

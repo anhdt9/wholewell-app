@@ -7,6 +7,13 @@ String fmtDayMonth(String day, DateTime now) {
   return p[0] == '${now.year}'.padLeft(4, '0') ? short : '$short/${p[0]}';
 }
 
+/// Khoảng ngày "08/12–14/12" từ [start] tới [end] (chỉ ngày); ngày khác năm của [now] ghi cả năm.
+String activityRangeLabel(DateTime start, DateTime end, DateTime now) {
+  String key(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  return '${fmtDayMonth(key(start), now)}–${fmtDayMonth(key(end), now)}';
+}
+
 /// "Hôm qua, thứ sáu 04/12" hoặc "Thứ năm 03/12": đầu nhóm ngày của [day] (`YYYY-MM-DD`).
 String dayWithWeekdayTitle(AppLocalizations l10n, String day, DateTime now) {
   final d = DateTime.parse(day);
