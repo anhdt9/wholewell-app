@@ -2,6 +2,8 @@
 /// (vitamin E, vitamin A). Nút "Xác nhận" trả dòng đã sửa (đã xác nhận); đóng trả null.
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -263,7 +265,7 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
 
   void _submit() {
     final l10n = AppLocalizations.of(context);
-    final amt = double.tryParse(_amountCtrl.text.trim().replaceAll(',', '.'));
+    final amt = parseNumberInput(_amountCtrl.text);
     final amountOk = amt != null && amt.isFinite && amt > 0;
     final unit = _unit;
     final nutrientMissing = !_isFree && _nutrientId == null;

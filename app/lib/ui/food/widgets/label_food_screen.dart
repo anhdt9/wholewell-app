@@ -1,6 +1,8 @@
 /// Màn Nhập theo nhãn: hộp thoại toàn màn hình (đặc tả ui-dong-bo, K3; theo `docs/design/food-library.md`).
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
@@ -124,21 +126,19 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   }
 
   double? _parseOpt(TextEditingController c) {
-    final s = c.text.trim().replaceAll(',', '.');
-    if (s.isEmpty) return null;
-    final v = double.tryParse(s);
+    final v = parseNumberInput(c.text);
     return (v != null && v.isFinite) ? v : null;
   }
 
   String? _validateNonNeg(String? s) {
     if (s == null || s.trim().isEmpty) return null;
-    final v = double.tryParse(s.trim().replaceAll(',', '.'));
+    final v = parseNumberInput(s);
     if (v == null || !v.isFinite || v < 0) return AppLocalizations.of(context).labelInvalidNonNeg;
     return null;
   }
 
   String? _validatePos(String? s) {
-    final v = double.tryParse((s ?? '').trim().replaceAll(',', '.'));
+    final v = parseNumberInput(s ?? '');
     if (v == null || !v.isFinite || v <= 0) return AppLocalizations.of(context).labelInvalidPos;
     return null;
   }

@@ -168,6 +168,14 @@ void main() {
     expect(a.strengthDays, 1);
   });
 
+  testWidgets('Calo gõ "1.200" là 1.200 kcal/giờ, không phải 1,2', (tester) async {
+    final state = await _ready();
+    await _openWorkout(tester, state);
+    await _addActivity(tester, name: 'Pickleball', kcal: '1.200');
+    await _setMinutes(tester, '30');
+    expect(find.text('Pickleball: 600 kcal (số bạn nhập)'), findsOneWidget);
+  });
+
   testWidgets('Tên trống, trùng thư viện hay trùng hoạt động khác (không phân biệt hoa thường, dấu), calo sai: báo '
       'dưới ô, không lưu', (tester) async {
     final state = await _ready();

@@ -2,6 +2,8 @@
 /// water-schedule): từ, đến, cách nhau, mỗi lần; xem trước các giờ và tổng; lưu.
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
@@ -124,9 +126,9 @@ class WaterCreateViewModel extends ChangeNotifier {
 
   /// Gõ số khác: bỏ chọn mức chọn nhanh; chữ trống là chưa chọn.
   void setCustomText(String text) {
-    final raw = text.trim().replaceAll(',', '.');
+    final raw = text.trim();
     _presetMl = null;
-    _customMl = raw.isEmpty ? null : double.tryParse(raw);
+    _customMl = parseNumberInput(raw);
     _customInvalid = raw.isNotEmpty && !validWaterMl(_customMl);
     notifyListeners();
   }

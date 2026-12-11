@@ -1,16 +1,17 @@
 /// Bảng "Thêm nước" (đặc tả water-quick-add): nhập một lượng khác 50 ml để ghi ngay lúc bấm Thêm.
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../view_models/today_view_model.dart' show validWaterMl;
 
-/// Lượng gõ trong ô (chấp nhận dấu phẩy thập phân); null khi trống hoặc không phải số.
+/// Lượng gõ trong ô (dấu phẩy thập phân, dấu chấm hàng nghìn); null khi trống hoặc không phải số.
 double? parseWaterMl(String raw) {
-  final text = raw.trim().replaceAll(',', '.');
-  return text.isEmpty ? null : double.tryParse(text);
+  return parseNumberInput(raw);
 }
 
 /// Mở bảng nhập lượng nước; trả lượng (ml) khi bấm Thêm, null khi đóng bảng.

@@ -1,6 +1,8 @@
 /// Ghi nước mới hoặc sửa/xóa một lần uống nước đã ghi: hộp thoại toàn màn hình (đặc tả ui-dong-bo, K3).
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -72,9 +74,7 @@ class _WaterFormState extends State<_WaterForm> {
 
   double? _parsedMl() {
     if (_presetMl != null) return _presetMl;
-    final raw = _customCtl.text.trim().replaceAll(',', '.');
-    if (raw.isEmpty) return null;
-    return double.tryParse(raw);
+    return parseNumberInput(_customCtl.text);
   }
 
   Future<void> _pickTime() async {

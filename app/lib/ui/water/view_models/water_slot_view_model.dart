@@ -2,6 +2,8 @@
 /// giờ thì báo; bỏ giờ (giờ cuối cùng thì xóa cả thời gian biểu).
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
@@ -74,9 +76,9 @@ class WaterSlotViewModel extends ChangeNotifier {
   }
 
   void setCustomText(String text) {
-    final raw = text.trim().replaceAll(',', '.');
+    final raw = text.trim();
     _presetMl = null;
-    _customMl = raw.isEmpty ? null : double.tryParse(raw);
+    _customMl = parseNumberInput(raw);
     _customInvalid = raw.isNotEmpty && !validWaterMl(_customMl);
     notifyListeners();
   }
