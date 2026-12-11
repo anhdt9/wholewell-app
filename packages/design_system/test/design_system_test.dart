@@ -1649,6 +1649,76 @@ void main() {
     }
   });
 
+  group('DayStatusGrid (dose-adherence)', () {
+    const labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+    testWidgets('mỗi ô một nhãn trình đọc; chỉ ô có chạm là nút; ô trống không có nhãn', (tester) async {
+      final handle = tester.ensureSemantics();
+      final tapped = <int>[];
+      await _pumpHome(
+        tester,
+        (_) => DayStatusGrid(
+          columnLabels: labels,
+          cells: [
+            null,
+            null,
+            const DayStatusCell(kind: DayStatusKind.done, semanticsLabel: 'T4 2/12: đã uống'),
+            const DayStatusCell(kind: DayStatusKind.skipped, semanticsLabel: 'T5 3/12: bỏ qua'),
+            DayStatusCell(
+              kind: DayStatusKind.open,
+              semanticsLabel: 'T6 4/12: chưa đánh dấu, chạm để đánh dấu',
+              onTap: () => tapped.add(4),
+            ),
+            const DayStatusCell(kind: DayStatusKind.notDue, semanticsLabel: 'T7 5/12: không đến hạn'),
+            null,
+          ],
+        ),
+      );
+      expect(find.bySemanticsLabel('T4 2/12: đã uống'), findsOneWidget);
+      expect(find.bySemanticsLabel('T7 5/12: không đến hạn'), findsOneWidget);
+      final open = tester.getSemantics(find.bySemanticsLabel(RegExp('T6 4/12')));
+      expect(open.flagsCollection.isButton, isTrue);
+      expect(tester.getSemantics(find.bySemanticsLabel('T5 3/12: bỏ qua')).flagsCollection.isButton, isFalse);
+      await tester.tap(find.bySemanticsLabel(RegExp('T6 4/12')));
+      expect(tapped, [4]);
+      await expectLater(tester, meetsGuideline(_tapTarget));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    });
+
+    for (final b in Brightness.values) {
+      testWidgets('lưới 30 ngày và chú giải dựng được ở 320 dp, chữ 200%, ${b.name}', (tester) async {
+        _phone(tester, const Size(320, 800));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: _theme(b),
+            home: MediaQuery(
+              data: const MediaQueryData(size: Size(320, 800), textScaler: TextScaler.linear(2)),
+              child: Scaffold(
+                body: Column(
+                  children: [
+                    DayStatusGrid(
+                      columnLabels: labels,
+                      cells: [
+                        for (var i = 0; i < 35; i++)
+                          i < 2 || i > 31
+                              ? null
+                              : DayStatusCell(kind: DayStatusKind.values[i % 4], semanticsLabel: 'Ngày $i'),
+                      ],
+                    ),
+                    const DayStatusLegend(labels: ['Đã uống', 'Bỏ qua', 'Chưa đánh dấu', 'Không đến hạn']),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byType(DayStatusMark), findsNWidgets(30 + 4));
+      });
+    }
+  });
+
   group('golden', () {
     for (final b in Brightness.values) {
       for (final scale in [1.0, 2.0]) {

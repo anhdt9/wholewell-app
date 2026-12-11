@@ -7,12 +7,14 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../../domain/models/adherence_data.dart';
 import '../../domain/models/dose_link.dart';
 import '../../domain/models/schedule_edit.dart';
 import '../services/journal_db_service.dart';
 import 'journal_write.dart';
 import 'table_cache.dart';
 
+export '../../domain/models/adherence_data.dart';
 export '../../domain/models/dose_link.dart' show UnmarkedDose;
 export '../../domain/models/schedule_edit.dart';
 
@@ -40,6 +42,23 @@ Future<List<UnmarkedDose>> loadUnmarkedDoses(JournalRepository journal, String t
     ]);
   }
   return out;
+}
+
+/// Số ngày đọc cho màn Xem lại lịch uống (đặc tả dose-adherence): khoảng dài nhất là 30 ngày trước hôm nay.
+const adherenceDays = 30;
+
+/// Dữ liệu của màn Xem lại lịch uống: lịch còn hiệu lực từ [adherenceDays] ngày trước [today], lần đã đánh dấu và lần
+/// uống từ ngày đó tới hôm nay, sản phẩm chưa lưu trữ (đặc tả dose-adherence).
+Future<AdherenceData> loadAdherenceData(JournalRepository journal, String today) async {
+  final t = DateTime.parse(today);
+  final from = dayKey(DateTime(t.year, t.month, t.day - adherenceDays, 12));
+  final (schedules, occurrences, doses, products) = await (
+    journal.schedulesFrom(from),
+    journal.occurrencesBetween(from, today),
+    journal.dosesBetween(from, today),
+    journal.listProducts(),
+  ).wait;
+  return (schedules: schedules, occurrences: occurrences, doses: doses, products: products);
 }
 
 /// Các thời gian biểu chưa xóa và các lịch bị tắt của chúng (đặc tả timetables).
@@ -75,6 +94,9 @@ abstract interface class ScheduleRepository {
 
   /// Nghe các lần theo lịch trong [unmarkedDays] ngày trước [today] chưa đánh dấu ([loadUnmarkedDoses]).
   CacheHandle<List<UnmarkedDose>> watchUnmarked(String today, VoidCallback onChange);
+
+  /// Nghe dữ liệu của màn Xem lại lịch uống ([adherenceDays] ngày trước [today] tới hôm nay).
+  CacheHandle<AdherenceData> watchAdherence(String today, VoidCallback onChange);
 
   /// Nghe các thời gian biểu và lịch bị tắt của chúng.
   CacheHandle<ScheduleSetsData> watchSets(VoidCallback onChange);
@@ -170,6 +192,17 @@ class CachedScheduleRepository implements ScheduleRepository {
         reads: const {JournalTables.scheduleSets, JournalTables.schedules},
         load: loadScheduleSets,
         empty: emptyScheduleSets,
+      ),
+      _adherenceCache = TableCache(
+        db: db,
+        reads: const {
+          JournalTables.schedules,
+          JournalTables.doseOccurrences,
+          JournalTables.doseEntries,
+          JournalTables.products,
+        },
+        load: loadAdherenceData,
+        empty: emptyAdherenceData,
       );
 
   final JournalDbService _db;
@@ -177,6 +210,7 @@ class CachedScheduleRepository implements ScheduleRepository {
   final TableCache<String, List<Schedule>> _fromCache;
   final TableCache<String, List<UnmarkedDose>> _unmarkedCache;
   final TableCache<void, ScheduleSetsData> _setsCache;
+  final TableCache<String, AdherenceData> _adherenceCache;
 
   @override
   CacheHandle<ScheduleDay> watchDay(String day, VoidCallback onChange) => _cache.listen(day, onChange);
@@ -190,6 +224,10 @@ class CachedScheduleRepository implements ScheduleRepository {
   @override
   CacheHandle<List<UnmarkedDose>> watchUnmarked(String today, VoidCallback onChange) =>
       _unmarkedCache.listen(today, onChange);
+
+  @override
+  CacheHandle<AdherenceData> watchAdherence(String today, VoidCallback onChange) =>
+      _adherenceCache.listen(today, onChange);
 
   @override
   CacheHandle<ScheduleSetsData> watchSets(VoidCallback onChange) => _setsCache.listen(null, onChange);

@@ -279,6 +279,10 @@ abstract interface class JournalRepository {
   /// theo giờ rồi mã (cho nhắc giờ ở phần native biết ngày hiệu lực).
   Future<List<Schedule>> schedulesFrom(String day);
   Future<List<Occurrence>> occurrencesOn(String day);
+
+  /// Mọi lần theo lịch đã đánh dấu (đã uống, bỏ qua) từ [fromDay] tới [toDay] (`YYYY-MM-DD`, tính cả hai đầu), theo ngày
+  /// rồi mã lịch (đặc tả dose-adherence).
+  Future<List<Occurrence>> occurrencesBetween(String fromDay, String toDay);
   Future<void> skipOccurrence(OccurrenceRef o);
   Future<void> clearOccurrence(OccurrenceRef o);
   Future<void> relinkDoseOccurrence(int doseId, OccurrenceRef? newOccurrence);
@@ -1833,6 +1837,16 @@ class InMemoryJournalRepository implements JournalRepository {
     for (final o in _occurrences)
       if (o.day == day) o,
   ];
+
+  @override
+  Future<List<Occurrence>> occurrencesBetween(String fromDay, String toDay) async =>
+      [
+        for (final o in _occurrences)
+          if (o.day.compareTo(fromDay) >= 0 && o.day.compareTo(toDay) <= 0) o,
+      ]..sort((a, b) {
+        final c = a.day.compareTo(b.day);
+        return c != 0 ? c : a.scheduleId.compareTo(b.scheduleId);
+      });
 
   @override
   Future<void> skipOccurrence(OccurrenceRef o) async {

@@ -7782,6 +7782,144 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Sau món này sẽ vượt giới hạn an toàn:'**
   String get foodPreviewTitle;
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): tiêu đề màn và dòng lối vào ở Thời gian biểu, tab Bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lại lịch uống'**
+  String get adherenceTitle;
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): nút chọn khoảng 30 ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'30 ngày'**
+  String get adherence30Days;
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): khoảng ngày đang xem (d/m).
+  ///
+  /// In vi, this message translates to:
+  /// **'{from}–{to} · tính tới hôm qua'**
+  String adherenceRange(String from, String to);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): tổng của khoảng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống {taken} / {due} lần đến hạn ({percent}%)'**
+  String adherenceTotal(int taken, int due, int percent);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): dòng phụ dưới tổng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua {skipped} · Chưa đánh dấu {unmarked}'**
+  String adherenceSub(int skipped, int unmarked);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): số lần uống ghi ngoài lịch trong khoảng (không tính vào đến hạn).
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngoài lịch: {count} lần'**
+  String adherenceExtra(int count);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): hôm nay tính riêng, không vào tỷ lệ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay: {marked} / {due} lần đã đánh dấu'**
+  String adherenceToday(int marked, int due);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): tiêu đề mục các lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo lịch'**
+  String get adherenceBySchedule;
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): số của một lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống {taken} · Bỏ qua {skipped} · Chưa {unmarked}'**
+  String adherenceRowCounts(int taken, int skipped, int unmarked);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): lịch đã kết thúc trong khoảng (d/m).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết thúc {day}'**
+  String adherenceEnded(String day);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): khoảng tạm dừng trong khoảng xem (d/m).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm dừng {from}–{to}'**
+  String adherencePaused(String from, String to);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): lịch đang tạm dừng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạm dừng'**
+  String get adherencePausedNow;
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): chú giải ô đã uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống'**
+  String get adherenceLegendTaken;
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): chú giải ô bỏ qua.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get adherenceLegendSkipped;
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): chú giải ô chưa đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đánh dấu'**
+  String get adherenceLegendUnmarked;
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): chú giải ô không đến hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không đến hạn'**
+  String get adherenceLegendNotDue;
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): trình đọc màn hình, một ô; day là "thứ d/m".
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}: đã uống'**
+  String adherenceCellTaken(String day);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): trình đọc màn hình, một ô.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}: bỏ qua'**
+  String adherenceCellSkipped(String day);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): trình đọc màn hình, ô không chạm được (quá 7 ngày hoặc lịch không giờ cố định).
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}: chưa đánh dấu'**
+  String adherenceCellUnmarked(String day);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): trình đọc màn hình, ô chạm được.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}: chưa đánh dấu, chạm để đánh dấu'**
+  String adherenceCellUnmarkedTap(String day);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): trình đọc màn hình, một ô.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}: không đến hạn'**
+  String adherenceCellNotDue(String day);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): trạng thái trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lịch uống nào trong {days} ngày qua.'**
+  String adherenceEmpty(int days);
+
+  /// Xem lại lịch uống (đặc tả dose-adherence): lỗi đọc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được lịch uống.'**
+  String get adherenceLoadFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

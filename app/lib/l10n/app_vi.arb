@@ -7027,5 +7027,191 @@
   "foodPreviewTitle": "Sau món này sẽ vượt giới hạn an toàn:",
   "@foodPreviewTitle": {
     "description": "Chọn khẩu phần: thẻ báo trước khi món làm tổng ngày vượt giới hạn."
+  },
+  "adherenceTitle": "Xem lại lịch uống",
+  "@adherenceTitle": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): tiêu đề màn và dòng lối vào ở Thời gian biểu, tab Bổ sung."
+  },
+  "adherence30Days": "30 ngày",
+  "@adherence30Days": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): nút chọn khoảng 30 ngày."
+  },
+  "adherenceRange": "{from}–{to} · tính tới hôm qua",
+  "@adherenceRange": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): khoảng ngày đang xem (d/m).",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "adherenceTotal": "Đã uống {taken} / {due} lần đến hạn ({percent}%)",
+  "@adherenceTotal": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): tổng của khoảng.",
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "due": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "adherenceSub": "Bỏ qua {skipped} · Chưa đánh dấu {unmarked}",
+  "@adherenceSub": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): dòng phụ dưới tổng.",
+    "placeholders": {
+      "skipped": {
+        "type": "int"
+      },
+      "unmarked": {
+        "type": "int"
+      }
+    }
+  },
+  "adherenceExtra": "Ngoài lịch: {count} lần",
+  "@adherenceExtra": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): số lần uống ghi ngoài lịch trong khoảng (không tính vào đến hạn).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adherenceToday": "Hôm nay: {marked} / {due} lần đã đánh dấu",
+  "@adherenceToday": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): hôm nay tính riêng, không vào tỷ lệ.",
+    "placeholders": {
+      "marked": {
+        "type": "int"
+      },
+      "due": {
+        "type": "int"
+      }
+    }
+  },
+  "adherenceBySchedule": "Theo lịch",
+  "@adherenceBySchedule": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): tiêu đề mục các lịch."
+  },
+  "adherenceRowCounts": "Đã uống {taken} · Bỏ qua {skipped} · Chưa {unmarked}",
+  "@adherenceRowCounts": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): số của một lịch.",
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "unmarked": {
+        "type": "int"
+      }
+    }
+  },
+  "adherenceEnded": "Đã kết thúc {day}",
+  "@adherenceEnded": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): lịch đã kết thúc trong khoảng (d/m).",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "adherencePaused": "Tạm dừng {from}–{to}",
+  "@adherencePaused": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): khoảng tạm dừng trong khoảng xem (d/m).",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "adherencePausedNow": "Đang tạm dừng",
+  "@adherencePausedNow": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): lịch đang tạm dừng."
+  },
+  "adherenceLegendTaken": "Đã uống",
+  "@adherenceLegendTaken": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): chú giải ô đã uống."
+  },
+  "adherenceLegendSkipped": "Bỏ qua",
+  "@adherenceLegendSkipped": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): chú giải ô bỏ qua."
+  },
+  "adherenceLegendUnmarked": "Chưa đánh dấu",
+  "@adherenceLegendUnmarked": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): chú giải ô chưa đánh dấu."
+  },
+  "adherenceLegendNotDue": "Không đến hạn",
+  "@adherenceLegendNotDue": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): chú giải ô không đến hạn."
+  },
+  "adherenceCellTaken": "{day}: đã uống",
+  "@adherenceCellTaken": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): trình đọc màn hình, một ô; day là \"thứ d/m\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "adherenceCellSkipped": "{day}: bỏ qua",
+  "@adherenceCellSkipped": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): trình đọc màn hình, một ô.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "adherenceCellUnmarked": "{day}: chưa đánh dấu",
+  "@adherenceCellUnmarked": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): trình đọc màn hình, ô không chạm được (quá 7 ngày hoặc lịch không giờ cố định).",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "adherenceCellUnmarkedTap": "{day}: chưa đánh dấu, chạm để đánh dấu",
+  "@adherenceCellUnmarkedTap": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): trình đọc màn hình, ô chạm được.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "adherenceCellNotDue": "{day}: không đến hạn",
+  "@adherenceCellNotDue": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): trình đọc màn hình, một ô.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "adherenceEmpty": "Chưa có lịch uống nào trong {days} ngày qua.",
+  "@adherenceEmpty": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): trạng thái trống.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "adherenceLoadFailed": "Chưa đọc được lịch uống.",
+  "@adherenceLoadFailed": {
+    "description": "Xem lại lịch uống (đặc tả dose-adherence): lỗi đọc."
   }
 }
