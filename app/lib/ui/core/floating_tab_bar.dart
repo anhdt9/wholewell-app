@@ -1,5 +1,6 @@
 /// Thanh tab nổi của màn chính và nút tròn phía trên (thiết kế floating-nav; chủ dự án đổi kiểu 09/12/2026 theo ảnh mẫu:
-/// thanh rộng, các mục chia đều, biểu tượng trên chữ; nút tròn ở góc phải, trên thanh).
+/// các mục chia đều, biểu tượng trên chữ; nút tròn ở góc phải hoặc trái, trên thanh). Từ 11/12/2026 thanh rộng vừa đủ
+/// ba mục, nằm giữa màn (chủ dự án duyệt).
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -17,8 +18,8 @@ class FloatingTabItem {
   final String label;
 }
 
-/// Thanh viên thuốc cao [height] dp, cách hai mép 16 dp và cách vùng cử chỉ hệ thống 12 dp. Các mục chia đều bề ngang,
-/// biểu tượng trên chữ; mục đang chọn có nền chọn trượt sang mục mới, biểu tượng tô đặc, chữ thương hiệu. Đặt vào
+/// Thanh viên thuốc cao [height] dp, rộng vừa đủ các mục (mỗi mục [itemWidth] dp), nằm giữa màn, cách vùng cử chỉ hệ
+/// thống 12 dp; màn hẹp thì co lại, luôn cách hai mép ít nhất 16 dp. Biểu tượng trên chữ; mục đang chọn có nền chọn trượt sang mục mới, biểu tượng tô đặc, chữ thương hiệu. Đặt vào
 /// `Scaffold.bottomNavigationBar` kèm `extendBody: true`: nội dung chạy sau thanh, danh sách chừa đáy bằng
 /// `MediaQuery.paddingOf(context).bottom`; nút tròn ([FloatingTabAction]) là `floatingActionButton`, Scaffold đặt nó
 /// ở góc phải ngay trên thanh.
@@ -26,6 +27,9 @@ class FloatingTabBar extends StatelessWidget {
   const FloatingTabBar({super.key, required this.items, required this.selectedIndex, required this.onSelected});
 
   static const double height = 60;
+
+  /// Bề rộng một mục (chủ dự án duyệt ảnh mẫu 11/12/2026: ba mục, thanh khoảng 236 dp).
+  static const double itemWidth = 76;
 
   /// Cỡ chữ tối đa của nhãn (so với cỡ chuẩn): giữ biểu tượng và nhãn vừa thanh.
   static const double maxTextScale = 1.3;
@@ -43,49 +47,58 @@ class FloatingTabBar extends StatelessWidget {
     const curve = Easing.standard;
     return Padding(
       padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md + bottom),
-      child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: maxTextScale,
-        child: Material(
-          color: ds.raised,
-          shape: StadiumBorder(side: BorderSide(color: ds.borderSubtle)),
-          child: SizedBox(
-            height: height,
-            child: Padding(
-              padding: const EdgeInsets.all(_pad),
-              child: LayoutBuilder(
-                builder: (context, c) {
-                  final itemWidth = c.maxWidth / items.length;
-                  return Stack(
-                    children: [
-                      AnimatedPositioned(
-                        duration: duration,
-                        curve: curve,
-                        left: itemWidth * selectedIndex,
-                        top: 0,
-                        bottom: 0,
-                        width: itemWidth,
-                        child: DecoratedBox(
-                          decoration: ShapeDecoration(color: ds.selected, shape: const StadiumBorder()),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          for (var i = 0; i < items.length; i++)
-                            Expanded(
-                              child: _Item(item: items[i], selected: i == selectedIndex, onTap: () => onSelected(i)),
-                            ),
-                        ],
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 2 * _pad + items.length * itemWidth),
+          child: _bar(ds, duration, curve),
         ),
       ),
     );
   }
+
+  Widget _bar(DsColors ds, Duration duration, Curve curve) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: maxTextScale,
+    child: Material(
+      color: ds.raised,
+      shape: StadiumBorder(side: BorderSide(color: ds.borderSubtle)),
+      child: SizedBox(
+        height: height,
+        child: Padding(
+          padding: const EdgeInsets.all(_pad),
+          child: LayoutBuilder(
+            builder: (context, c) {
+              final cell = c.maxWidth / items.length;
+              return Stack(
+                children: [
+                  AnimatedPositioned(
+                    duration: duration,
+                    curve: curve,
+                    left: cell * selectedIndex,
+                    top: 0,
+                    bottom: 0,
+                    width: cell,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(color: ds.selected, shape: const StadiumBorder()),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        Expanded(
+                          child: _Item(item: items[i], selected: i == selectedIndex, onTap: () => onSelected(i)),
+                        ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 const _pad = AppSpacing.xs;

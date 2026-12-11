@@ -5117,6 +5117,22 @@
   "@meVitaminDUnitIu": {
     "description": "Tôi → Hiển thị: vitamin D theo IU (1 IU = 0,025 mcg)."
   },
+  "displayFabSide": "Nút ghi",
+  "@displayFabSide": {
+    "description": "Tôi → Hiển thị: chọn bên đặt nút tròn ghi món, thêm sản phẩm (chủ dự án duyệt 11/12/2026)."
+  },
+  "displayFabLeft": "Bên trái",
+  "@displayFabLeft": {
+    "description": "Tôi → Hiển thị: nút tròn bên trái."
+  },
+  "displayFabRight": "Bên phải",
+  "@displayFabRight": {
+    "description": "Tôi → Hiển thị: nút tròn bên phải (mặc định)."
+  },
+  "displayFabSideHint": "Nút tròn ghi món, thêm sản phẩm. Đặt bên trái nếu bạn thuận tay trái.",
+  "@displayFabSideHint": {
+    "description": "Tôi → Hiển thị: ghi chú dưới dòng chọn bên đặt nút tròn."
+  },
   "scanNotInLibraryCode": "Mã {barcode} chưa có trong thư viện nhãn.",
   "@scanNotInLibraryCode": {
     "description": "Thêm sản phẩm, thẻ kết quả: mã vừa quét không có trong sản phẩm đã lưu và thư viện nhãn (đặc tả scan-screen-layout).",

@@ -27,6 +27,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.setShowWaterCard.addListener(_onWaterCardResult);
     widget.viewModel.setShowEnergyCard.addListener(_onEnergyCardResult);
     widget.viewModel.setVitaminDIu.addListener(_onVitaminDResult);
+    widget.viewModel.setFabLeft.addListener(_onFabLeftResult);
   }
 
   void _onHideCaloriesResult() => _showErrorOnce(widget.viewModel.setHideCalories);
@@ -35,6 +36,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
   void _onWaterCardResult() => _showErrorOnce(widget.viewModel.setShowWaterCard);
   void _onEnergyCardResult() => _showErrorOnce(widget.viewModel.setShowEnergyCard);
   void _onVitaminDResult() => _showErrorOnce(widget.viewModel.setVitaminDIu);
+  void _onFabLeftResult() => _showErrorOnce(widget.viewModel.setFabLeft);
 
   /// Ghi lỗi: báo bằng snack như mọi lần ghi khác, rồi xóa kết quả để không báo lại.
   void _showErrorOnce(Command<void> command) {
@@ -51,6 +53,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.setShowWaterCard.removeListener(_onWaterCardResult);
     widget.viewModel.setShowEnergyCard.removeListener(_onEnergyCardResult);
     widget.viewModel.setVitaminDIu.removeListener(_onVitaminDResult);
+    widget.viewModel.setFabLeft.removeListener(_onFabLeftResult);
     super.dispose();
   }
 
@@ -125,6 +128,25 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
                 ],
               ),
             ),
+            // Bên đặt nút tròn ghi món, thêm sản phẩm; mặc định bên phải (chủ dự án duyệt 11/12/2026).
+            Gutter(
+              top: AppSpacing.lg,
+              child: GroupCard(
+                children: [
+                  PickerRow<bool>(
+                    title: l10n.displayFabSide,
+                    segments: [
+                      PillSegment(value: true, label: l10n.displayFabLeft),
+                      PillSegment(value: false, label: l10n.displayFabRight),
+                    ],
+                    selected: vm.fabLeft,
+                    onChanged: vm.setFabLeft.execute,
+                    selectedLabel: vm.fabLeft ? l10n.displayFabLeft : l10n.displayFabRight,
+                  ),
+                ],
+              ),
+            ),
+            Gutter(top: AppSpacing.sm, child: SectionNote(l10n.displayFabSideHint)),
           ],
         ),
       ),

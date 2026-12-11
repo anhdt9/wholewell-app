@@ -5707,6 +5707,30 @@ abstract class AppLocalizations {
   /// **'IU'**
   String get meVitaminDUnitIu;
 
+  /// Tôi → Hiển thị: chọn bên đặt nút tròn ghi món, thêm sản phẩm (chủ dự án duyệt 11/12/2026).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nút ghi'**
+  String get displayFabSide;
+
+  /// Tôi → Hiển thị: nút tròn bên trái.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bên trái'**
+  String get displayFabLeft;
+
+  /// Tôi → Hiển thị: nút tròn bên phải (mặc định).
+  ///
+  /// In vi, this message translates to:
+  /// **'Bên phải'**
+  String get displayFabRight;
+
+  /// Tôi → Hiển thị: ghi chú dưới dòng chọn bên đặt nút tròn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nút tròn ghi món, thêm sản phẩm. Đặt bên trái nếu bạn thuận tay trái.'**
+  String get displayFabSideHint;
+
   /// Thêm sản phẩm, thẻ kết quả: mã vừa quét không có trong sản phẩm đã lưu và thư viện nhãn (đặc tả scan-screen-layout).
   ///
   /// In vi, this message translates to:

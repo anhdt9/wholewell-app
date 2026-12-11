@@ -70,6 +70,16 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     widget.ulAlertRequests?.addListener(_onUlAlertRequest);
     widget.supplementsRequests?.addListener(_onSupplementsRequest);
+    widget.todayViewModel.addListener(_onFabSide);
+    _fabLeft = widget.todayViewModel.fabLeft;
+  }
+
+  /// Nút tròn ở bên trái (Tôi → Hiển thị). Chỉ dựng lại màn khi giá trị đổi, không theo mọi thay đổi của Hôm nay.
+  bool _fabLeft = false;
+
+  void _onFabSide() {
+    final left = widget.todayViewModel.fabLeft;
+    if (left != _fabLeft && mounted) setState(() => _fabLeft = left);
   }
 
   void _onSupplementsRequest() {
@@ -86,6 +96,11 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!identical(old.ulAlertRequests, widget.ulAlertRequests)) {
       old.ulAlertRequests?.removeListener(_onUlAlertRequest);
       widget.ulAlertRequests?.addListener(_onUlAlertRequest);
+    }
+    if (!identical(old.todayViewModel, widget.todayViewModel)) {
+      old.todayViewModel.removeListener(_onFabSide);
+      widget.todayViewModel.addListener(_onFabSide);
+      _fabLeft = widget.todayViewModel.fabLeft;
     }
   }
 
@@ -149,6 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.ulAlertRequests?.removeListener(_onUlAlertRequest);
     widget.supplementsRequests?.removeListener(_onSupplementsRequest);
     widget.todayViewModel.removeListener(_openPendingAlerts);
+    widget.todayViewModel.removeListener(_onFabSide);
     for (final c in _scrolls) {
       c.dispose();
     }
@@ -212,7 +228,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
         ],
       ),
-      // Nút tròn ở góc phải, Scaffold đặt ngay trên thanh tab; tab Tôi không có nút (thiết kế floating-nav).
+      // Nút tròn ở góc phải (hoặc trái, theo Tôi → Hiển thị), Scaffold đặt ngay trên thanh tab; tab Tôi không có nút
+      // (thiết kế floating-nav).
+      floatingActionButtonLocation: _fabLeft
+          ? FloatingActionButtonLocation.startFloat
+          : FloatingActionButtonLocation.endFloat,
       floatingActionButton: switch (_tab) {
         0 => ListenableBuilder(
           listenable: today,
