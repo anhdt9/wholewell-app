@@ -222,6 +222,13 @@ class _TimetableScreenState extends State<TimetableScreen> {
                 trailing: chevron,
                 onTap: _openPause,
               ),
+            if (_vm.overlapCount case final n when n > 0)
+              ListRow(
+                leading: IconBadge(AppDuotone.list, tone: tone),
+                title: l10n.timetableOverlapRow(n),
+                trailing: chevron,
+                onTap: () => context.pushOnce<void>(AppRoutes.supplementOverlap),
+              ),
           ],
         ),
       ),

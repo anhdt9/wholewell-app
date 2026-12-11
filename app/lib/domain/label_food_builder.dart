@@ -21,6 +21,9 @@ class FoodPortionPreview {
   final double? totalSugar;
   final bool sugarKnown;
 
+  /// Dòng chất của món với khẩu phần này (để báo trước vượt giới hạn an toàn).
+  final List<IntakeLine> lines;
+
   const FoodPortionPreview({
     required this.kcal,
     required this.protein,
@@ -30,6 +33,7 @@ class FoodPortionPreview {
     required this.addedSugar,
     this.totalSugar,
     required this.sugarKnown,
+    this.lines = const [],
   });
 }
 
@@ -539,6 +543,7 @@ class LabelFoodBuilder {
       addedSugar: sum('addedSugar'),
       totalSugar: totalSugar,
       sugarKnown: sugarKnown,
+      lines: lines,
     );
   }
 

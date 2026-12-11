@@ -12,6 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/food_feedback_sheet.dart';
 import '../../common/form_dialog.dart';
+import '../../common/ul_preview_card.dart';
 import '../../labels.dart';
 import '../view_models/food_portion_view_model.dart';
 import 'quantity_stepper.dart';
@@ -145,6 +146,17 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
       if (!preview.sugarKnown) _note(l10n.portionSugarUnknown),
       if (lib != null && lib.folateUnseparated) _note(l10n.portionFolateNote),
       if (lib != null && lib.niacinFortifiedUnseparated) _note(l10n.portionNiacinNote),
+      // Báo trước vượt giới hạn an toàn, cùng chỗ và cách viết với màn ghi lần uống; không chặn Lưu.
+      AnimatedSize(
+        duration: Durations.short4,
+        alignment: Alignment.topCenter,
+        child: vm.ulPreview.isEmpty
+            ? const SizedBox(width: double.infinity)
+            : Gutter(
+                top: AppSpacing.md,
+                child: UlPreviewCard(title: l10n.foodPreviewTitle, flags: vm.ulPreview, pack: vm.pack),
+              ),
+      ),
     ];
 
     return FormDialog(

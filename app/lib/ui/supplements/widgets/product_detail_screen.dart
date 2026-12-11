@@ -13,6 +13,7 @@ import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../common/schedule_pause_sheets.dart';
 import '../../core/date_time_format.dart';
+import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 import '../../schedule/widgets/edit_schedule_screen.dart';
 import '../view_models/product_detail_view_model.dart';
@@ -424,6 +425,18 @@ class ProductDetailScreen extends StatelessWidget {
               ],
             ),
           ),
+          // Chất cũng có trong sản phẩm khác đang có lịch (đặc tả overlap-and-food-preview): chỉ liệt kê, không đánh dấu.
+          if (vm.overlaps case final overlaps when overlaps.isNotEmpty) ...[
+            SectionHeader.aboveCard(l10n.productOverlapTitle),
+            SectionNote(l10n.productOverlapNote),
+            Gutter(
+              top: AppSpacing.sm,
+              child: GroupCard(
+                dividerInset: GroupCard.textRowTextInset,
+                children: [for (final o in overlaps) _OverlapRow(overlap: o, pack: vm.pack)],
+              ),
+            ),
+          ],
           SectionHeader.aboveCard(l10n.productManage),
           Gutter(
             child: GroupCard(
@@ -529,4 +542,34 @@ class _LabelSection extends StatelessWidget {
     title: title,
     children: [Padding(padding: ExpandRow.textPadding, child: Text(text))],
   );
+}
+
+/// Một chất của sản phẩm cũng có trong sản phẩm khác: tên chất, rồi mỗi sản phẩm khác một dòng con kèm lượng mỗi khẩu
+/// phần; chạm dòng con mở sản phẩm đó.
+class _OverlapRow extends StatelessWidget {
+  const _OverlapRow({required this.overlap, required this.pack});
+
+  final ProductOverlap overlap;
+  final ReferencePack pack;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final units = NutrientUnits.of(context);
+    final id = overlap.nutrientId;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListRow(title: pack.nutrients[id]?.nameVi ?? id),
+        for (final other in overlap.others)
+          ListSubRow(
+            key: ValueKey('overlap-$id-${other.productId}'),
+            title: l10n.productOverlapOther(other.name, units.text(id, other.perServing), units.unitOf(pack, id)),
+            indent: GroupCard.textRowTextInset,
+            onTap: () => context.pushOnce<void>(AppRoutes.product(other.productId)),
+          ),
+        const SizedBox(height: AppSpacing.xs),
+      ],
+    );
+  }
 }

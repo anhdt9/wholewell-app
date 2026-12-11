@@ -20,9 +20,9 @@ import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
 import '../../common/food_feedback_sheet.dart';
 import '../../common/form_dialog.dart';
+import '../../common/ul_preview_card.dart';
 import '../../core/date_time_format.dart';
 import '../../core/expired_box_dialog.dart';
-import '../../core/nutrient_units.dart';
 import '../../core/push_once.dart';
 import '../../labels.dart';
 import '../view_models/supplement_dose_view_model.dart';
@@ -455,7 +455,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                         ? const SizedBox(width: double.infinity)
                         : Gutter(
                             top: AppSpacing.md,
-                            child: _UlPreviewCard(flags: vm.ulPreview, pack: vm.pack),
+                            child: UlPreviewCard(title: l10n.dosePreviewTitle, flags: vm.ulPreview, pack: vm.pack),
                           ),
                   ),
                   if (vm.isEditing) DestructiveCard(label: l10n.removeFromDiary, onPressed: _deleteExisting),
@@ -627,50 +627,6 @@ class _OneOffLineFields extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// Thẻ báo trước: "Sau lần này sẽ vượt giới hạn an toàn:" và mỗi chất một dòng "Kẽm 80 / 40 mg (vượt 100%)", số và
-/// cụm vượt màu lỗi.
-class _UlPreviewCard extends StatelessWidget {
-  const _UlPreviewCard({required this.flags, required this.pack});
-
-  final List<UlFlag> flags;
-  final ReferencePack pack;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
-    final over = t.labelMedium?.copyWith(color: context.dsColors.danger.text);
-    final units = NutrientUnits.of(context);
-    return NoticeCard(
-      tone: NoticeTone.error,
-      icon: AppDuotone.warning,
-      title: l10n.dosePreviewTitle,
-      children: [
-        for (final (i, f) in flags.indexed) ...[
-          if (i > 0) const SizedBox(height: AppSpacing.xs),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: '${pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId} '),
-                TextSpan(
-                  text: l10n.dosePreviewAmount(
-                    units.text(f.nutrientId, f.amount),
-                    units.text(f.nutrientId, f.ul),
-                    units.unitOf(pack, f.nutrientId),
-                  ),
-                  style: over,
-                ),
-                TextSpan(text: l10n.dosePreviewOver(f.percentOver.round()), style: over),
-              ],
-            ),
-            style: tabularNumberStyle(t.bodyMedium),
-          ),
-        ],
-      ],
     );
   }
 }

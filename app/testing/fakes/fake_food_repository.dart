@@ -3,6 +3,7 @@ library;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart' show IntakeLine, UlFlag;
 import 'package:journal_db/models.dart';
 import 'package:wholewell/data/repositories/food_repository.dart';
 import 'package:wholewell/domain/label_food_builder.dart';
@@ -90,9 +91,22 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
   Future<Result<void>> archiveCustomFood(int id) async => _write('archive:$id');
 
   /// Xem trước món thư viện (bản giả: kcal theo gam, không dòng chất).
+  /// Dòng chất của món thư viện theo gam (mặc định không có dòng nào).
+  List<IntakeLine> Function(FoodDetail food, double grams) libraryLines = (_, _) => const [];
+
   @override
   FoodPortionPreview previewLibraryFood(FoodDetail food, {required double grams}) =>
-      LabelFoodBuilder.previewFromLines(const [], sugarKnown: food.addedSugarKnown);
+      LabelFoodBuilder.previewFromLines(libraryLines(food, grams), sugarKnown: food.addedSugarKnown);
+
+  /// Kết quả của `previewUl` và các lần gọi (dòng chất đã gửi).
+  Result<List<UlFlag>> previewUlResult = const Result.ok([]);
+  final previewUlCalls = <List<IntakeLine>>[];
+
+  @override
+  Future<Result<List<UlFlag>>> previewUl({required DateTime at, required List<IntakeLine> lines}) async {
+    previewUlCalls.add(lines);
+    return previewUlResult;
+  }
 
   /// Kết quả của lần ghi hoặc sửa món kế tiếp.
   Result<FoodLogFeedback> recordResult = const Result.ok(FoodLogFeedback(summary: TextSummary('Đã ghi.')));
