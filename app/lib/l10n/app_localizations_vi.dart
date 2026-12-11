@@ -3294,9 +3294,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get displayFabRight => 'Bên phải';
 
   @override
-  String get displayFabSideHint => 'Nút tròn ghi món, thêm sản phẩm. Đặt bên trái nếu bạn thuận tay trái.';
-
-  @override
   String scanNotInLibraryCode(String barcode) {
     return 'Mã $barcode chưa có trong thư viện nhãn.';
   }

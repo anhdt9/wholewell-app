@@ -168,7 +168,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hiển thị'));
     await tester.pumpAndSettle();
-    expect(find.text('Nút tròn ghi món, thêm sản phẩm. Đặt bên trái nếu bạn thuận tay trái.'), findsOneWidget);
+    expect(find.textContaining('thuận tay trái'), findsNothing, reason: 'chủ dự án bỏ ghi chú 11/12/2026');
     await tester.ensureVisible(find.text('Bên trái'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bên trái'));
