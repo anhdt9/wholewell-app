@@ -38,6 +38,7 @@ Theo quy định về bảo vệ dữ liệu cá nhân (bao gồm dữ liệu s�
 
 - **Xem & sửa:** Xem và cập nhật thông tin cá nhân tại `Tôi → Hồ sơ`, hoặc chỉnh sửa từng mục nhật ký ăn, uống, vận động.
 - **Xuất dữ liệu đọc được:** Xuất toàn bộ nhật ký sang tệp `.json` tại `Tôi → Quyền riêng tư → Xuất dữ liệu` (ứng dụng luôn cảnh báo trước vì tệp JSON không được mã hóa). Trong lúc bạn chọn nơi lưu, nội dung tệp nằm tạm trong thư mục bộ nhớ đệm riêng của ứng dụng; ứng dụng xóa tệp tạm ngay sau khi lưu xong hoặc bạn hủy, dọn tệp còn sót mỗi lần mở ứng dụng và khi bạn xóa toàn bộ dữ liệu.
+- **Xuất báo cáo:** Xuất số liệu của một khoảng ngày (tối đa 30 ngày) sang tệp `.csv` tại `Tôi → Quyền riêng tư → Xuất báo cáo`, để mở bằng bảng tính. Tệp không có tên bạn nhưng có số liệu sức khỏe và không được mã hóa; ứng dụng cảnh báo trước mỗi lần xuất và xử lý tệp tạm như khi xuất dữ liệu.
 - **Rút đồng ý & Xóa toàn bộ:** Rút đồng ý xử lý dữ liệu hoặc xóa toàn bộ dữ liệu bất cứ lúc nào tại `Tôi → Quyền riêng tư`. Thao tác này xóa ngay khóa mã hóa và mọi tệp dữ liệu trên thiết bị.
 
 ## 5. Sao lưu tùy chọn (tệp mã hóa và Google Drive)

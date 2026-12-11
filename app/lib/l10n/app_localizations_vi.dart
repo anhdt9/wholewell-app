@@ -4536,4 +4536,178 @@ class AppLocalizationsVi extends AppLocalizations {
   String nutrientHistorySummaryOver(int count) {
     return ' $count ngày vượt giới hạn an toàn.';
   }
+
+  @override
+  String get reportExport => 'Xuất báo cáo';
+
+  @override
+  String get reportExportSubtitle => 'Tệp CSV theo khoảng ngày, mở bằng bảng tính.';
+
+  @override
+  String get reportRangeHeader => 'Khoảng ngày';
+
+  @override
+  String get reportRange7 => '7 ngày';
+
+  @override
+  String get reportRange14 => '14 ngày';
+
+  @override
+  String get reportRange30 => '30 ngày';
+
+  @override
+  String get reportRangeCustom => 'Tự chọn';
+
+  @override
+  String reportRangeLine(String from, String to, int count) {
+    return '$from – $to ($count ngày)';
+  }
+
+  @override
+  String get reportFromDate => 'Từ ngày';
+
+  @override
+  String get reportToDate => 'Tới ngày';
+
+  @override
+  String get reportMaxDaysNote => 'Tối đa 30 ngày.';
+
+  @override
+  String get reportNoLoggedDays => 'Không có ngày nào được ghi trong khoảng này.';
+
+  @override
+  String get reportContentsHeader => 'Tệp gồm';
+
+  @override
+  String get reportContentsNutrients => 'Vi chất theo ngày, so với mức khuyến nghị và giới hạn an toàn';
+
+  @override
+  String get reportContentsAverage => 'Trung bình các ngày có ghi';
+
+  @override
+  String get reportContentsEnergy => 'Năng lượng, đạm, béo, carb';
+
+  @override
+  String get reportContentsMacros => 'Đạm, béo, carb';
+
+  @override
+  String get reportContentsDosesFoods => 'Lần uống bổ sung, món đã ghi';
+
+  @override
+  String get reportContentsWaterWorkouts => 'Nước uống, buổi tập';
+
+  @override
+  String get reportNoName => 'Không có tên bạn trong tệp.';
+
+  @override
+  String get reportExcelHint =>
+      'Mở bằng Excel tiếng Việt mà số bị lệch cột: dùng Dữ liệu → Từ văn bản, chọn dấu phẩy ngăn cột.';
+
+  @override
+  String get reportExportAction => 'Xuất CSV';
+
+  @override
+  String get reportExportDialogTitle => 'Xuất báo cáo?';
+
+  @override
+  String get reportSaved => 'Đã lưu báo cáo.';
+
+  @override
+  String get reportSaveFailed => 'Chưa lưu được báo cáo. Thử lại, hoặc chọn chỗ lưu khác.';
+
+  @override
+  String get reportLoadFailed => 'Chưa đọc được nhật ký. Thử lại.';
+
+  @override
+  String get reportCsvTitle => 'Báo cáo WholeWell';
+
+  @override
+  String get reportCsvExportedOn => 'Ngày xuất';
+
+  @override
+  String get reportCsvPackVersion => 'Phiên bản dữ liệu';
+
+  @override
+  String get reportCsvReferenceGroup => 'Nhóm tham chiếu';
+
+  @override
+  String get reportCsvCautionMode => 'Chế độ thận trọng';
+
+  @override
+  String get reportCsvSources => 'Nguồn';
+
+  @override
+  String get reportCsvSourcesValue => 'NASEM; Dietary Guidelines 2025–2030; Physical Activity Guidelines, bản 2';
+
+  @override
+  String get reportCsvYes => 'Có';
+
+  @override
+  String get reportCsvNo => 'Không';
+
+  @override
+  String get reportCsvAdult => 'Người lớn';
+
+  @override
+  String reportCsvAgeRange(int min, int max) {
+    return '$min–$max tuổi';
+  }
+
+  @override
+  String reportCsvAgeFrom(int min) {
+    return 'từ $min tuổi';
+  }
+
+  @override
+  String get reportCsvDailyTitle => 'Vi chất theo ngày';
+
+  @override
+  String get reportCsvDailyHeader =>
+      'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức khuyến nghị,% mức khuyến nghị,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn';
+
+  @override
+  String get reportCsvDailyHeaderCaution =>
+      'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức tham chiếu,% mức tham chiếu,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn';
+
+  @override
+  String get reportCsvAverageHeader => 'Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn';
+
+  @override
+  String get reportCsvEnergyTitle => 'Năng lượng và đa lượng theo ngày';
+
+  @override
+  String get reportCsvEnergyHeader => 'Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g)';
+
+  @override
+  String get reportCsvDosesTitle => 'Lần uống bổ sung';
+
+  @override
+  String get reportCsvDosesHeader => 'Ngày giờ,Sản phẩm,Số khẩu phần,Loại';
+
+  @override
+  String get reportCsvDoseScheduled => 'Theo lịch';
+
+  @override
+  String get reportCsvDoseExtra => 'Uống thêm';
+
+  @override
+  String get reportCsvDoseOneOff => 'Ngoài lịch';
+
+  @override
+  String get reportCsvFoodsTitle => 'Món đã ghi';
+
+  @override
+  String get reportCsvFoodsHeader => 'Ngày giờ,Bữa,Món,Lượng,Đơn vị,Ước tính';
+
+  @override
+  String get reportCsvWaterTitle => 'Nước uống';
+
+  @override
+  String get reportCsvWaterHeader => 'Ngày,Tổng (ml)';
+
+  @override
+  String get reportCsvWorkoutsTitle => 'Buổi tập';
+
+  @override
+  String get reportCsvWorkoutsHeader => 'Ngày giờ,Hoạt động,Phút,Mức gắng sức,Tăng cơ';
 }
