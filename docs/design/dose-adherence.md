@@ -1,6 +1,6 @@
 # Thiết kế UX: Xem lại lịch uống
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/dose-adherence.md](../specs/dose-adherence.md)
 
 ## Luồng người dùng

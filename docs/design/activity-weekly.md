@@ -1,6 +1,6 @@
 # Thiết kế UX: Vận động theo tuần
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/activity-weekly.md](../specs/activity-weekly.md)
 
 ## Luồng người dùng

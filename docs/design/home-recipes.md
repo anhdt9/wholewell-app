@@ -1,6 +1,6 @@
 # Thiết kế UX: Món nhà nấu ghép từ nguyên liệu
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/home-recipes.md](../specs/home-recipes.md)
 
 ## Luồng người dùng

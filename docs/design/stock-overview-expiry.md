@@ -1,6 +1,6 @@
 # Thiết kế UX: Màn Kho, nhắc hạn dùng, lịch sử hộp
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/stock-overview-expiry.md](../specs/stock-overview-expiry.md)
 
 ## Luồng người dùng

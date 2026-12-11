@@ -1,6 +1,6 @@
 # Thiết kế UX: Lịch sử 30 ngày của từng chất
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/nutrient-history-30d.md](../specs/nutrient-history-30d.md)
 
 ## Luồng người dùng

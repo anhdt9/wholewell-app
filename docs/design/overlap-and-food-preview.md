@@ -1,6 +1,6 @@
 # Thiết kế UX: Chất trùng giữa các sản phẩm, báo trước khi ghi món
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/overlap-and-food-preview.md](../specs/overlap-and-food-preview.md)
 
 ## Luồng người dùng
