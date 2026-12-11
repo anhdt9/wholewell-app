@@ -81,6 +81,30 @@ void main() {
         expect(folate.single.folicAcidUg, isNotNull, reason: 'DSLD $id');
       }
     });
+
+    test(
+      'dòng DSLD methylfolate ghi µg DFE (Metafolin, Quatrefolic…): dạng folate tự nhiên, không vào giới hạn',
+      () async {
+        final ids = [
+          for (final r in raw.select('''
+          SELECT DISTINCT dsld_id FROM facts
+          WHERE lower(unit) = 'mcg dfe' AND CAST(amount AS REAL) > 0
+            AND (lower(ingredient) LIKE '%metafolin%' OR lower(ingredient) LIKE '%quatrefolic%'
+              OR lower(ingredient) LIKE '%methylfolate%')
+            AND lower(ingredient) NOT LIKE '%folic acid%'
+          LIMIT 100'''))
+            r['dsld_id'] as int,
+        ];
+        expect(ids, isNotEmpty);
+        for (final id in ids) {
+          final m = DsldIngredientMapper.mapProduct((await lib.getDetail(id))!, testPack);
+          final methyl = m.ingredients.where(
+            (i) => i.nutrientId == 'folate' && i.labelUnit == LabelUnit.ugDfe && i.form == NutrientForm.naturalFolate,
+          );
+          expect(methyl, isNotEmpty, reason: 'DSLD $id');
+        }
+      },
+    );
   });
   group('folate ghi theo khối lượng (rà soát dinh dưỡng thể thao, mục 1)', () {
     ConvertedIntakeLine parsed(String label) {
@@ -113,17 +137,37 @@ void main() {
       expect(c.uncertain, isTrue);
     });
 
-    test('"Folate 400 mcg DFE (as methylfolate)" không vào giới hạn axit folic', () {
-      final c = UnitConverter(testPack).convertIntakeLine(
-        const IntakeLineInput(
-          nutrientId: 'folate',
-          source: IntakeSource.supplement,
-          form: NutrientForm.naturalFolate,
-          amount: 400,
-          unit: LabelUnit.ugDfe,
-        ),
-      );
-      expect(c.amounts['folicAcid'], isNull);
+    test('methylfolate ghi µg DFE, không kèm axit folic: qua bộ đọc nhãn, không vào giới hạn axit folic', () {
+      for (final label in [
+        'Folate 400 mcg DFE (as methylfolate)',
+        'Folate 680 mcg DFE (as L-5-MTHF)',
+        'Folate 400 mcg DFE (as (6S)-5-methyltetrahydrofolic acid, glucosamine salt)',
+        'Metafolin 400 mcg DFE',
+        'Quatrefolic 680 mcg DFE',
+      ]) {
+        final p = SupplementLabelParser.parseLines([label]).single;
+        expect(p.nutrientId, 'folate', reason: label);
+        expect(p.form, NutrientForm.naturalFolate, reason: label);
+        final c = parsed(label);
+        expect(c.amounts['folicAcid'], isNull, reason: label);
+        expect(c.amounts['folate'], greaterThan(0), reason: label);
+      }
+    });
+
+    test('methylfolate kèm axit folic, hoặc ghi theo khối lượng: giữ cách tính thận trọng', () {
+      // Kèm axit folic: lượng axit folic trong ngoặc vào giới hạn.
+      final mixed = SupplementLabelParser.parseLines(['Folate 1360 mcg DFE (as methylfolate and 400 mcg folic acid)'])
+          .single;
+      expect(mixed.form, isNot(NutrientForm.naturalFolate));
+      // Theo khối lượng: chưa có hệ số đổi sang DFE có nguồn, cả lượng vào giới hạn, đánh dấu chưa chắc.
+      for (final label in ['L-Methylfolate 400 mcg', 'L-5-MTHF 400 mcg', 'Folate (as L-methylfolate) 400 mcg']) {
+        final p = SupplementLabelParser.parseLines([label]).single;
+        expect(p.nutrientId, 'folate', reason: label);
+        expect(p.form, NutrientForm.unknown, reason: label);
+        final c = parsed(label);
+        expect(c.amounts['folicAcid'], closeTo(400, 1e-9), reason: label);
+        expect(c.uncertain, isTrue, reason: label);
+      }
     });
   });
 
