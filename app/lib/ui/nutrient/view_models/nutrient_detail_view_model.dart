@@ -1,5 +1,6 @@
 /// ViewModel của màn Chi tiết chất (PR 6.8c), route `/nutrient/:id`: hai tổng (mức khuyến nghị và giới hạn an toàn)
-/// của ngày đang xem hoặc trung bình 7 ngày, đóng góp từng mục trong ngày, cột 7 ngày.
+/// của ngày đang xem hoặc trung bình 7 ngày, đóng góp từng mục trong ngày, cột 7 ngày; lịch sử 30 ngày đọc lười khi
+/// người dùng chọn (đặc tả nutrient-history-30d).
 ///
 /// Ngày là ngày đang xem lúc mở màn (màn mở từ Hôm nay, không đổi ngày khi màn đang mở). Báo cáo tính lại khi cache
 /// nhật ký hoặc cài đặt đổi.
@@ -10,10 +11,11 @@ library;
 
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
-import 'package:journal_db/models.dart' show Product, dayKey;
+import 'package:journal_db/models.dart' show DoseEntry, FoodEntry, Product, dayKey;
 
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -23,6 +25,10 @@ import '../../../data/repositories/viewed_day_repository.dart';
 import '../../../domain/models/food_data_coverage.dart';
 import '../../../domain/supplement_label_parser.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
+import '../../../domain/use_cases/nutrient_history_use_case.dart';
+
+export '../../../domain/use_cases/nutrient_history_use_case.dart'
+    show NutrientHistory, NutrientHistoryDay, nutrientHistoryDays;
 
 /// Một mục trong ngày góp vào chất đang xem.
 sealed class NutrientContribution {
@@ -144,11 +150,13 @@ class NutrientDetailViewModel extends ChangeNotifier {
   }) : _pack = pack,
        _coverage = foodDataCoverage,
        _reports = DailyReportUseCase(pack),
+       _historyUseCase = NutrientHistoryUseCase(pack),
+       _journalDay = journalDay,
        _settingsRepo = settings,
        day = viewedDay.day,
        openedAt = clock.now() {
     _settings = settings.watch(_changed);
-    _dayData = journalDay.watchDay(day, _changed);
+    _dayData = journalDay.watchDay(day, _journalChanged);
     _catalog = supplements?.watchCatalog(_changed, includeArchived: true);
     _markSeenOnce();
   }
@@ -205,6 +213,120 @@ class NutrientDetailViewModel extends ChangeNotifier {
     _reportsFresh = false;
     notifyListeners();
     _markSeenOnce();
+  }
+
+  /// Nhật ký đổi: tính lại ngày đang xem, và đọc lại 30 ngày nếu đã mở chế độ đó.
+  void _journalChanged() {
+    _changed();
+    if (_historyWanted) unawaited(_readHistory());
+  }
+
+  // ---- Lịch sử 30 ngày (đặc tả nutrient-history-30d) ----
+
+  final JournalDayRepository _journalDay;
+  final NutrientHistoryUseCase _historyUseCase;
+  bool _historyWanted = false;
+  bool _historyReading = false;
+  bool _historyRereadPending = false;
+  List<DayIntake>? _window;
+  Object? _historyError;
+
+  /// Đang đọc lần đầu (chưa có dữ liệu 30 ngày).
+  bool get historyLoading => _historyWanted && _window == null && _historyError == null;
+
+  /// Lần đọc gần nhất lỗi và chưa có dữ liệu cũ để hiện.
+  bool get historyFailed => _historyError != null && _window == null;
+
+  /// Mở chế độ 30 ngày: đọc một lần (các lần đổi nhật ký sau đó tự đọc lại).
+  Future<void> loadHistory() async {
+    if (_historyWanted && _window != null) return;
+    _historyWanted = true;
+    _historyError = null;
+    notifyListeners();
+    await _readHistory();
+  }
+
+  Future<void> _readHistory() async {
+    if (_historyReading) {
+      _historyRereadPending = true;
+      return;
+    }
+    _historyReading = true;
+    try {
+      do {
+        _historyRereadPending = false;
+        final r = await _journalDay.readIntakeWindow(day, nutrientHistoryDays);
+        if (_disposed) return;
+        switch (r) {
+          case Ok(:final value):
+            _window = value;
+            _historyError = null;
+          case Err(:final error):
+            _historyError = error;
+        }
+      } while (_historyRereadPending && !_disposed);
+    } finally {
+      _historyReading = false;
+    }
+    if (!_disposed) notifyListeners();
+  }
+
+  List<DayIntake>? _historyFor;
+  Object? _historyProfileFor;
+  NutrientHistory? _history;
+
+  /// Lịch sử 30 ngày tới ngày đang xem; null khi chưa đọc xong hoặc chưa có hồ sơ.
+  NutrientHistory? get history {
+    final w = _window;
+    final p = _settings.value.profile;
+    if (w == null || p == null) return null;
+    if (!identical(w, _historyFor) || !identical(p, _historyProfileFor)) {
+      _historyFor = w;
+      _historyProfileFor = p;
+      _history = _historyUseCase.build(p, nutrientId, [for (final d in w) (day: d.day, items: d.items)]);
+    }
+    return _history;
+  }
+
+  int? _selectedHistoryIndex;
+
+  /// Cột đang chọn trong biểu đồ 30 ngày; null: chưa chọn.
+  int? get selectedHistoryIndex => _selectedHistoryIndex;
+
+  /// Chọn cột [index]; chọn lại cột đang chọn thì bỏ chọn.
+  void selectHistoryDay(int? index) {
+    _selectedHistoryIndex = index == _selectedHistoryIndex ? null : index;
+    notifyListeners();
+  }
+
+  /// Chọn đúng ngày [day] (từ danh sách ngày vượt), không bỏ chọn khi đã chọn.
+  void showHistoryDay(DateTime day) {
+    final i = _window?.indexWhere((d) => dayKey(d.day) == dayKey(day)) ?? -1;
+    if (i < 0) return;
+    _selectedHistoryIndex = i;
+    notifyListeners();
+  }
+
+  List<DayIntake>? _selectedGroupsWindow;
+  int? _selectedGroupsIndex;
+  SupplementCatalog? _selectedGroupsCatalog;
+  List<ContributionGroup> _selectedGroups = const [];
+
+  /// Đóng góp của ngày đang chọn trong biểu đồ 30 ngày, gộp như đóng góp trong ngày.
+  List<ContributionGroup> get selectedDayGroups {
+    final w = _window;
+    final i = _selectedHistoryIndex;
+    if (w == null || i == null || i >= w.length) return const [];
+    final catalog = _catalog?.value;
+    if (!identical(w, _selectedGroupsWindow) ||
+        i != _selectedGroupsIndex ||
+        !identical(catalog, _selectedGroupsCatalog)) {
+      _selectedGroupsWindow = w;
+      _selectedGroupsIndex = i;
+      _selectedGroupsCatalog = catalog;
+      _selectedGroups = List.unmodifiable(_computeGroups(_computeContributions(w[i].foods, w[i].doses), catalog));
+    }
+    return _selectedGroups;
   }
 
   void _ensureReports() {
@@ -332,7 +454,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
     final data = _dayData.value;
     if (!identical(data, _contributionsFor)) {
       _contributionsFor = data;
-      _contributions = List.unmodifiable(_computeContributions(data));
+      _contributions = List.unmodifiable(_computeContributions(data.foods, data.doses));
     }
     return _contributions;
   }
@@ -399,12 +521,12 @@ class NutrientDetailViewModel extends ChangeNotifier {
     return groups;
   }
 
-  List<NutrientContribution> _computeContributions(DayJournalData data) {
+  List<NutrientContribution> _computeContributions(List<FoodEntry> foods, List<DoseEntry> doses) {
     final d = def;
     if (d == null) return const [];
     final list = <NutrientContribution>[];
 
-    for (final dose in data.doses) {
+    for (final dose in doses) {
       for (final l in dose.lines) {
         final amt = l.amounts[d.id] ?? 0;
         if (amt <= 0) continue;
@@ -428,7 +550,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
       }
     }
 
-    for (final f in data.foods) {
+    for (final f in foods) {
       var sum = 0.0;
       var countsUl = false;
       var fortified = false;

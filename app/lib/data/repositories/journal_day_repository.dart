@@ -24,6 +24,37 @@ typedef ActivityWeek = ({List<WorkoutEntry> workouts, int loggedDays});
 
 const ActivityWeek _noActivityWeek = (workouts: [], loggedDays: 0);
 
+/// Món, lần uống và các mục engine của một ngày (lịch sử nhiều ngày, đặc tả nutrient-history-30d).
+typedef DayIntake = ({DateTime day, List<FoodEntry> foods, List<DoseEntry> doses, List<IntakeItem> items});
+
+/// Đọc [days] ngày tới [endDay] (2 truy vấn), cũ trước, đủ mọi ngày kể cả ngày không ghi.
+Future<List<DayIntake>> loadIntakeWindow(JournalRepository journal, DateTime endDay, int days) async {
+  final end = DateTime(endDay.year, endDay.month, endDay.day);
+  final start = DateTime(end.year, end.month, end.day - (days - 1));
+  final fromDay = dayKey(start);
+  final toDay = dayKey(end);
+  final foods = await journal.foodsBetween(fromDay, toDay);
+  final doses = await journal.dosesBetween(fromDay, toDay);
+  final foodsByDay = <String, List<FoodEntry>>{};
+  for (final f in foods) {
+    (foodsByDay[f.day] ??= []).add(f);
+  }
+  final dosesByDay = <String, List<DoseEntry>>{};
+  for (final d in doses) {
+    (dosesByDay[d.day] ??= []).add(d);
+  }
+  return [
+    for (var i = 0; i < days; i++)
+      () {
+        final d = DateTime(start.year, start.month, start.day + i);
+        final k = dayKey(d);
+        final f = foodsByDay[k] ?? const <FoodEntry>[];
+        final ds = dosesByDay[k] ?? const <DoseEntry>[];
+        return (day: d, foods: f, doses: ds, items: intakeItemsFor(f, ds));
+      }(),
+  ];
+}
+
 Future<ActivityWeek> _loadActivityWeek(JournalRepository journal, DateTime day) async {
   final toDay = dayKey(day);
   final fromDay = dayKey(DateTime(day.year, day.month, day.day - 6));
@@ -67,6 +98,9 @@ abstract interface class JournalDayRepository {
 
   /// Đọc một lần, không vào cache (vd. báo cáo của ngày khác khi dời món sang ngày đó).
   Future<DayJournalData> readDay(DateTime day);
+
+  /// Đọc một lần [days] ngày tới [endDay], cũ trước, không vào cache (lịch sử 30 ngày của chất).
+  Future<Result<List<DayIntake>>> readIntakeWindow(DateTime endDay, int days);
 
   /// Xóa ngay một mục (đặc tả ui-dong-bo: xóa ngay, có Hoàn tác): kết quả là mục để Hoàn tác, null khi mục không còn.
   Future<Result<UndoableDelete?>> deleteEntry(JournalEntryRef ref);
@@ -164,6 +198,17 @@ class CachedJournalDayRepository implements JournalDayRepository {
 
   @override
   Future<DayJournalData> readDay(DateTime day) => _cache.read(_dateOnly(day));
+
+  @override
+  Future<Result<List<DayIntake>>> readIntakeWindow(DateTime endDay, int days) async {
+    final j = _db.journal;
+    if (j == null) return const Result.error(StorageException('Chưa mở dữ liệu.'));
+    try {
+      return Result.ok(await loadIntakeWindow(j, endDay, days));
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
+  }
 
   @override
   Future<Result<void>> deleteDose(int id) => writeJournal(_db, (j) => j.deleteDose(id));
