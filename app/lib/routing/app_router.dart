@@ -71,6 +71,7 @@ import '../ui/nutrient/widgets/nutrient_detail_screen.dart';
 import '../ui/onboarding/view_models/onboarding_view_model.dart';
 import '../ui/onboarding/widgets/body_profile_screen.dart';
 import '../ui/onboarding/widgets/onboarding_flow.dart';
+import '../ui/schedule/view_models/dose_adherence_view_model.dart';
 import '../ui/schedule/view_models/timetable_view_model.dart';
 import '../ui/schedule/view_models/supplement_overlap_view_model.dart';
 import '../ui/water/view_models/water_create_view_model.dart';
@@ -93,6 +94,7 @@ import '../ui/today/view_models/today_view_model.dart';
 import '../ui/supplements/widgets/product_detail_screen.dart';
 import '../ui/supplements/widgets/scan_product_screen.dart';
 import '../ui/supplements/widgets/supplement_dose_screen.dart';
+import '../ui/schedule/widgets/dose_adherence_screen.dart';
 import '../ui/schedule/widgets/supplement_overlap_screen.dart';
 import '../ui/schedule/widgets/timetable_screen.dart';
 import '../ui/schedule/widgets/today_doses_screen.dart';
@@ -116,6 +118,10 @@ abstract final class AppRoutes {
 
   /// Thời gian biểu uống hằng ngày (route con của [home]).
   static const timetable = '/timetable';
+
+  /// Xem lại lịch uống 7 hoặc 30 ngày qua (route con của [home], mở từ Thời gian biểu và tab Bổ sung; đặc tả
+  /// dose-adherence).
+  static const doseAdherence = '/dose-adherence';
 
   /// Chất có trong nhiều sản phẩm đang có lịch (route con của [home], mở từ Thời gian biểu; đặc tả
   /// overlap-and-food-preview).
@@ -228,6 +234,7 @@ bool isHomeLocation(String path) =>
     path == AppRoutes.diary ||
     path == AppRoutes.todayDoses ||
     path == AppRoutes.timetable ||
+    path == AppRoutes.doseAdherence ||
     path == AppRoutes.supplementOverlap ||
     path == AppRoutes.waterSchedule ||
     path.startsWith('${AppRoutes.waterSchedule}/') ||
@@ -400,6 +407,13 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 pack: context.read<ReferencePack>(),
               ),
               builder: (context, _) => TimetableScreen(viewModel: context.read<TimetableViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.doseAdherence.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => DoseAdherenceViewModel(schedules: context.read<ScheduleRepository>()),
+              builder: (context, _) => DoseAdherenceScreen(viewModel: context.read<DoseAdherenceViewModel>()),
             ),
           ),
           GoRoute(
