@@ -406,8 +406,16 @@ class SupplementLabelParser {
   /// Chú thích dạng axit folic của dòng folate: "(as folic acid)", "pteroylmonoglutamic acid".
   static final _asFolicAcidRe = RegExp(r'\bas\s+folic\s+acid\b|pteroylmonoglutamic');
 
+  /// Dạng methylfolate (5-MTHF), kể cả tên thương mại trong NIH DSLD: không phải axit folic, nên không thuộc giới hạn
+  /// an toàn của folate (NASEM chỉ đặt giới hạn cho axit folic).
+  static final _methylFolateRe = RegExp(
+    r'methyl\s*-?\s*folate|methyl\s*-?\s*tetra\s*-?\s*(?:hydro\s*-?\s*)?fol|\b(?:l-?|6s-?|5-?)*mthf\b|quatrefolic|metafolin'
+    r'|methylated\s+folate',
+  );
+  static final _folicAcidWordRe = RegExp(r'\bfolic\s+acid\b');
+
   static String? _matchNutrientId(String lower) {
-    if (lower.contains('dfe') || lower.contains('methylfolate')) return 'folate';
+    if (lower.contains('dfe') || _methylFolateRe.hasMatch(lower)) return 'folate';
     // "Chất (as nguồn)": chất đứng trước ngoặc là chất của dòng (21 CFR 101.36(d)), vd. "Manganese (as manganese
     // ascorbate)" là mangan, không phải vitamin C của chữ "ascorbate".
     final paren = lower.indexOf('(');
@@ -749,6 +757,14 @@ class SupplementLabelParser {
         // "Folate (as folic acid) 400 mcg": ghi theo khối lượng axit folic, 1 µg = 1,7 µg DFE (rà soát dinh dưỡng thể
         // thao 11/12/2026, mục 1). Dòng ghi theo µg DFE giữ lượng axit folic trong ngoặc như cũ.
         form = NutrientForm.folicAcid;
+      } else if (matchedNid == 'folate' &&
+          unit == LabelUnit.ugDfe &&
+          _methylFolateRe.hasMatch(lower) &&
+          !_folicAcidWordRe.hasMatch(lower)) {
+        // "Folate 400 mcg DFE (as methylfolate)", DSLD "Metafolin 400 mcg DFE": ghi theo µg DFE và nói rõ methylfolate,
+        // không kèm axit folic, thì không tính vào giới hạn axit folic (chủ dự án duyệt 11/12/2026). Ghi theo khối lượng
+        // (vd. "L-5-MTHF 400 mcg") vẫn là dạng chưa rõ, giới hạn tính thận trọng.
+        form = NutrientForm.naturalFolate;
       }
 
       final rawIndex = indexed[i].$2;
