@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../data/repositories/activity_repository.dart';
 import '../data/repositories/backup_repository.dart';
 import '../data/repositories/dsld_repository.dart';
+import '../data/repositories/report_export_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
@@ -59,6 +60,8 @@ import '../ui/me/view_models/profile_view_model.dart';
 import '../ui/me/widgets/day_times_screen.dart';
 import '../ui/me/widgets/notification_settings_screen.dart';
 import '../ui/me/widgets/privacy_screen.dart';
+import '../ui/report_export/view_models/report_export_view_model.dart';
+import '../ui/report_export/widgets/report_export_screen.dart';
 import '../ui/me/widgets/profile_screen.dart';
 import '../ui/me/widgets/sources_screen.dart';
 import '../ui/schedule/view_models/reminder_confirm_view_model.dart';
@@ -199,6 +202,9 @@ abstract final class AppRoutes {
   /// Nhắc giờ ở màn xin đồng ý lần đầu sau khi đặt lịch (có "Để sau"; bật được thì trả `true`).
   static const remindersFirstSetup = '$reminders?first=1';
   static const privacy = '$me/privacy';
+
+  /// Xuất báo cáo CSV (mở từ Quyền riêng tư).
+  static const reportExport = '$privacy/report';
 
   /// Nguồn số liệu; [highlightRuleId] tô nổi một quy tắc lịch.
   static String sources({String? highlightRuleId}) =>
@@ -722,6 +728,18 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               ),
               builder: (context, _) => PrivacyScreen(viewModel: context.read<PrivacyViewModel>()),
             ),
+            routes: [
+              GoRoute(
+                path: 'report',
+                builder: (_, _) => ChangeNotifierProvider(
+                  create: (context) => ReportExportViewModel(
+                    repository: context.read<ReportExportRepository>(),
+                    pack: context.read<ReferencePack>(),
+                  ),
+                  builder: (context, _) => ReportExportScreen(viewModel: context.read<ReportExportViewModel>()),
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: 'me/sources',

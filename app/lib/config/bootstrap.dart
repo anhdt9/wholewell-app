@@ -23,6 +23,7 @@ import '../data/repositories/dsld_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
+import '../data/repositories/report_export_repository.dart';
 import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -259,6 +260,10 @@ class AppBootstrap implements SessionLifecycle {
     pack: pack,
   );
   late final DsldRepository dsldRepository = LibraryDsldRepository(dsld);
+  late final ReportExportRepository reportExportRepository = JournalReportExportRepository(
+    db: journalDb,
+    files: _backupFiles,
+  );
 
   /// Sao lưu với tham số Argon2id riêng (test dùng tham số nhẹ).
   @visibleForTesting

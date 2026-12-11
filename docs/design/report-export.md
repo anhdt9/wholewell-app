@@ -50,8 +50,8 @@ flowchart LR
 │ • Vi chất theo ngày, so với mức       │
 │   khuyến nghị và giới hạn an toàn     │
 │ • Trung bình các ngày có ghi          │
-│ • Năng lượng, đạm, béo, bột đường     │  ← không có dòng này khi tắt "Hiện số calo":
-│                                       │     thay bằng "Đạm, béo, bột đường"
+│ • Năng lượng, đạm, béo, carb          │  ← không có dòng này khi tắt "Hiện số calo":
+│                                       │     thay bằng "Đạm, béo, carb"
 │ • Lần uống bổ sung, món đã ghi        │
 │ • Nước uống, buổi tập                 │
 │ Không có tên bạn trong tệp.           │  ← SectionNote
@@ -108,7 +108,7 @@ Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt 
 …
 
 Năng lượng và đa lượng theo ngày
-Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Bột đường (g),Chất xơ (g)
+Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g)
 …
 
 Lần uống bổ sung
@@ -150,7 +150,7 @@ Ngày giờ,Hoạt động,Phút,Mức gắng sức,Tăng cơ
 | Dòng khoảng | {d/m/yyyy} – {d/m/yyyy} ({n} ngày) |
 | Quá 30 ngày | Tối đa 30 ngày. |
 | Không có ghi | Không có ngày nào được ghi trong khoảng này. |
-| Tệp gồm | Tệp gồm · Vi chất theo ngày, so với mức khuyến nghị và giới hạn an toàn · Trung bình các ngày có ghi · Năng lượng, đạm, béo, bột đường (tắt calo: Đạm, béo, bột đường) · Lần uống bổ sung, món đã ghi · Nước uống, buổi tập |
+| Tệp gồm | Tệp gồm · Vi chất theo ngày, so với mức khuyến nghị và giới hạn an toàn · Trung bình các ngày có ghi · Năng lượng, đạm, béo, carb (tắt calo: Đạm, béo, carb) · Lần uống bổ sung, món đã ghi · Nước uống, buổi tập |
 | Ghi chú | Không có tên bạn trong tệp. |
 | Hướng dẫn Excel | Mở bằng Excel tiếng Việt mà số bị lệch cột: dùng Dữ liệu → Từ văn bản, chọn dấu phẩy ngăn cột. |
 | Nút | Xuất CSV |

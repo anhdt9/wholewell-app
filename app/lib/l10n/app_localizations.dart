@@ -8046,6 +8046,336 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{name} · hạn {month}'**
   String expiryNotifLine(String name, String month);
+
+  /// Xuất báo cáo CSV: dòng ở Quyền riêng tư và tiêu đề màn
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất báo cáo'**
+  String get reportExport;
+
+  /// Xuất báo cáo CSV: dòng phụ ở Quyền riêng tư
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp CSV theo khoảng ngày, mở bằng bảng tính.'**
+  String get reportExportSubtitle;
+
+  /// Xuất báo cáo CSV: tiêu đề nhóm chọn khoảng; cũng là nhãn dòng khoảng ngày trong tệp
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoảng ngày'**
+  String get reportRangeHeader;
+
+  /// Xuất báo cáo CSV: thẻ chọn 7 ngày tới hôm nay
+  ///
+  /// In vi, this message translates to:
+  /// **'7 ngày'**
+  String get reportRange7;
+
+  /// Xuất báo cáo CSV: thẻ chọn 14 ngày tới hôm nay
+  ///
+  /// In vi, this message translates to:
+  /// **'14 ngày'**
+  String get reportRange14;
+
+  /// Xuất báo cáo CSV: thẻ chọn 30 ngày tới hôm nay
+  ///
+  /// In vi, this message translates to:
+  /// **'30 ngày'**
+  String get reportRange30;
+
+  /// Xuất báo cáo CSV: thẻ tự chọn ngày đầu, ngày cuối
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự chọn'**
+  String get reportRangeCustom;
+
+  /// Xuất báo cáo CSV: khoảng đang chọn
+  ///
+  /// In vi, this message translates to:
+  /// **'{from} – {to} ({count} ngày)'**
+  String reportRangeLine(String from, String to, int count);
+
+  /// Xuất báo cáo CSV: dòng chọn ngày đầu (tự chọn)
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ ngày'**
+  String get reportFromDate;
+
+  /// Xuất báo cáo CSV: dòng chọn ngày cuối (tự chọn)
+  ///
+  /// In vi, this message translates to:
+  /// **'Tới ngày'**
+  String get reportToDate;
+
+  /// Xuất báo cáo CSV: khi chọn quá 30 ngày, đầu kia tự dời
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa 30 ngày.'**
+  String get reportMaxDaysNote;
+
+  /// Xuất báo cáo CSV: khoảng không có ghi; cũng ghi trong tệp
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có ngày nào được ghi trong khoảng này.'**
+  String get reportNoLoggedDays;
+
+  /// Xuất báo cáo CSV: tiêu đề nhóm nội dung tệp
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp gồm'**
+  String get reportContentsHeader;
+
+  /// Xuất báo cáo CSV: nội dung tệp
+  ///
+  /// In vi, this message translates to:
+  /// **'Vi chất theo ngày, so với mức khuyến nghị và giới hạn an toàn'**
+  String get reportContentsNutrients;
+
+  /// Xuất báo cáo CSV: nội dung tệp; cũng là tiêu đề phần trong tệp
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình các ngày có ghi'**
+  String get reportContentsAverage;
+
+  /// Xuất báo cáo CSV: nội dung tệp khi hiện số calo
+  ///
+  /// In vi, this message translates to:
+  /// **'Năng lượng, đạm, béo, carb'**
+  String get reportContentsEnergy;
+
+  /// Xuất báo cáo CSV: nội dung tệp khi ẩn số calo
+  ///
+  /// In vi, this message translates to:
+  /// **'Đạm, béo, carb'**
+  String get reportContentsMacros;
+
+  /// Xuất báo cáo CSV: nội dung tệp
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần uống bổ sung, món đã ghi'**
+  String get reportContentsDosesFoods;
+
+  /// Xuất báo cáo CSV: nội dung tệp
+  ///
+  /// In vi, this message translates to:
+  /// **'Nước uống, buổi tập'**
+  String get reportContentsWaterWorkouts;
+
+  /// Xuất báo cáo CSV: ghi chú dưới nội dung tệp
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có tên bạn trong tệp.'**
+  String get reportNoName;
+
+  /// Xuất báo cáo CSV: hướng dẫn mở tệp
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bằng Excel tiếng Việt mà số bị lệch cột: dùng Dữ liệu → Từ văn bản, chọn dấu phẩy ngăn cột.'**
+  String get reportExcelHint;
+
+  /// Xuất báo cáo CSV: nút xuất
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất CSV'**
+  String get reportExportAction;
+
+  /// Xuất báo cáo CSV: tiêu đề hộp thoại tệp không mã hóa
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất báo cáo?'**
+  String get reportExportDialogTitle;
+
+  /// Xuất báo cáo CSV: thanh báo sau khi lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu báo cáo.'**
+  String get reportSaved;
+
+  /// Xuất báo cáo CSV: thanh báo lỗi ghi
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được báo cáo. Thử lại, hoặc chọn chỗ lưu khác.'**
+  String get reportSaveFailed;
+
+  /// Xuất báo cáo CSV: đọc nhật ký lỗi
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được nhật ký. Thử lại.'**
+  String get reportLoadFailed;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: dòng đầu
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo WholeWell'**
+  String get reportCsvTitle;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: nhãn
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày xuất'**
+  String get reportCsvExportedOn;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: nhãn
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bản dữ liệu'**
+  String get reportCsvPackVersion;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: nhãn
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm tham chiếu'**
+  String get reportCsvReferenceGroup;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: nhãn
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ thận trọng'**
+  String get reportCsvCautionMode;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: nhãn
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn'**
+  String get reportCsvSources;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tên tổ chức nguồn (giữ nguyên tên riêng)
+  ///
+  /// In vi, this message translates to:
+  /// **'NASEM; Dietary Guidelines 2025–2030; Physical Activity Guidelines, bản 2'**
+  String get reportCsvSourcesValue;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: giá trị Có
+  ///
+  /// In vi, this message translates to:
+  /// **'Có'**
+  String get reportCsvYes;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: giá trị Không
+  ///
+  /// In vi, this message translates to:
+  /// **'Không'**
+  String get reportCsvNo;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: nhóm tham chiếu không theo giới
+  ///
+  /// In vi, this message translates to:
+  /// **'Người lớn'**
+  String get reportCsvAdult;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tuổi của nhóm tham chiếu
+  ///
+  /// In vi, this message translates to:
+  /// **'{min}–{max} tuổi'**
+  String reportCsvAgeRange(int min, int max);
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tuổi của nhóm tham chiếu không có mốc trên
+  ///
+  /// In vi, this message translates to:
+  /// **'từ {min} tuổi'**
+  String reportCsvAgeFrom(int min);
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần
+  ///
+  /// In vi, this message translates to:
+  /// **'Vi chất theo ngày'**
+  String get reportCsvDailyTitle;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, ngăn bằng dấu phẩy, đúng 12 cột
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức khuyến nghị,% mức khuyến nghị,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn'**
+  String get reportCsvDailyHeader;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột ở chế độ thận trọng, đúng 12 cột
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức tham chiếu,% mức tham chiếu,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn'**
+  String get reportCsvDailyHeaderCaution;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 5 cột
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn'**
+  String get reportCsvAverageHeader;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần
+  ///
+  /// In vi, this message translates to:
+  /// **'Năng lượng và đa lượng theo ngày'**
+  String get reportCsvEnergyTitle;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 6 cột, cột thứ hai là năng lượng
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g)'**
+  String get reportCsvEnergyHeader;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần uống bổ sung'**
+  String get reportCsvDosesTitle;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 4 cột
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày giờ,Sản phẩm,Số khẩu phần,Loại'**
+  String get reportCsvDosesHeader;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: loại lần uống
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo lịch'**
+  String get reportCsvDoseScheduled;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: loại lần uống
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống thêm'**
+  String get reportCsvDoseExtra;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: loại lần uống
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngoài lịch'**
+  String get reportCsvDoseOneOff;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần
+  ///
+  /// In vi, this message translates to:
+  /// **'Món đã ghi'**
+  String get reportCsvFoodsTitle;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 6 cột
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày giờ,Bữa,Món,Lượng,Đơn vị,Ước tính'**
+  String get reportCsvFoodsHeader;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần
+  ///
+  /// In vi, this message translates to:
+  /// **'Nước uống'**
+  String get reportCsvWaterTitle;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 2 cột
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày,Tổng (ml)'**
+  String get reportCsvWaterHeader;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi tập'**
+  String get reportCsvWorkoutsTitle;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 5 cột
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày giờ,Hoạt động,Phút,Mức gắng sức,Tăng cơ'**
+  String get reportCsvWorkoutsHeader;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

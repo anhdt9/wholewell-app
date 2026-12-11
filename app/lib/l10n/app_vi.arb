@@ -7385,5 +7385,249 @@
         "type": "String"
       }
     }
+  },
+  "reportExport": "Xuất báo cáo",
+  "@reportExport": {
+    "description": "Xuất báo cáo CSV: dòng ở Quyền riêng tư và tiêu đề màn"
+  },
+  "reportExportSubtitle": "Tệp CSV theo khoảng ngày, mở bằng bảng tính.",
+  "@reportExportSubtitle": {
+    "description": "Xuất báo cáo CSV: dòng phụ ở Quyền riêng tư"
+  },
+  "reportRangeHeader": "Khoảng ngày",
+  "@reportRangeHeader": {
+    "description": "Xuất báo cáo CSV: tiêu đề nhóm chọn khoảng; cũng là nhãn dòng khoảng ngày trong tệp"
+  },
+  "reportRange7": "7 ngày",
+  "@reportRange7": {
+    "description": "Xuất báo cáo CSV: thẻ chọn 7 ngày tới hôm nay"
+  },
+  "reportRange14": "14 ngày",
+  "@reportRange14": {
+    "description": "Xuất báo cáo CSV: thẻ chọn 14 ngày tới hôm nay"
+  },
+  "reportRange30": "30 ngày",
+  "@reportRange30": {
+    "description": "Xuất báo cáo CSV: thẻ chọn 30 ngày tới hôm nay"
+  },
+  "reportRangeCustom": "Tự chọn",
+  "@reportRangeCustom": {
+    "description": "Xuất báo cáo CSV: thẻ tự chọn ngày đầu, ngày cuối"
+  },
+  "reportRangeLine": "{from} – {to} ({count} ngày)",
+  "@reportRangeLine": {
+    "description": "Xuất báo cáo CSV: khoảng đang chọn",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportFromDate": "Từ ngày",
+  "@reportFromDate": {
+    "description": "Xuất báo cáo CSV: dòng chọn ngày đầu (tự chọn)"
+  },
+  "reportToDate": "Tới ngày",
+  "@reportToDate": {
+    "description": "Xuất báo cáo CSV: dòng chọn ngày cuối (tự chọn)"
+  },
+  "reportMaxDaysNote": "Tối đa 30 ngày.",
+  "@reportMaxDaysNote": {
+    "description": "Xuất báo cáo CSV: khi chọn quá 30 ngày, đầu kia tự dời"
+  },
+  "reportNoLoggedDays": "Không có ngày nào được ghi trong khoảng này.",
+  "@reportNoLoggedDays": {
+    "description": "Xuất báo cáo CSV: khoảng không có ghi; cũng ghi trong tệp"
+  },
+  "reportContentsHeader": "Tệp gồm",
+  "@reportContentsHeader": {
+    "description": "Xuất báo cáo CSV: tiêu đề nhóm nội dung tệp"
+  },
+  "reportContentsNutrients": "Vi chất theo ngày, so với mức khuyến nghị và giới hạn an toàn",
+  "@reportContentsNutrients": {
+    "description": "Xuất báo cáo CSV: nội dung tệp"
+  },
+  "reportContentsAverage": "Trung bình các ngày có ghi",
+  "@reportContentsAverage": {
+    "description": "Xuất báo cáo CSV: nội dung tệp; cũng là tiêu đề phần trong tệp"
+  },
+  "reportContentsEnergy": "Năng lượng, đạm, béo, carb",
+  "@reportContentsEnergy": {
+    "description": "Xuất báo cáo CSV: nội dung tệp khi hiện số calo"
+  },
+  "reportContentsMacros": "Đạm, béo, carb",
+  "@reportContentsMacros": {
+    "description": "Xuất báo cáo CSV: nội dung tệp khi ẩn số calo"
+  },
+  "reportContentsDosesFoods": "Lần uống bổ sung, món đã ghi",
+  "@reportContentsDosesFoods": {
+    "description": "Xuất báo cáo CSV: nội dung tệp"
+  },
+  "reportContentsWaterWorkouts": "Nước uống, buổi tập",
+  "@reportContentsWaterWorkouts": {
+    "description": "Xuất báo cáo CSV: nội dung tệp"
+  },
+  "reportNoName": "Không có tên bạn trong tệp.",
+  "@reportNoName": {
+    "description": "Xuất báo cáo CSV: ghi chú dưới nội dung tệp"
+  },
+  "reportExcelHint": "Mở bằng Excel tiếng Việt mà số bị lệch cột: dùng Dữ liệu → Từ văn bản, chọn dấu phẩy ngăn cột.",
+  "@reportExcelHint": {
+    "description": "Xuất báo cáo CSV: hướng dẫn mở tệp"
+  },
+  "reportExportAction": "Xuất CSV",
+  "@reportExportAction": {
+    "description": "Xuất báo cáo CSV: nút xuất"
+  },
+  "reportExportDialogTitle": "Xuất báo cáo?",
+  "@reportExportDialogTitle": {
+    "description": "Xuất báo cáo CSV: tiêu đề hộp thoại tệp không mã hóa"
+  },
+  "reportSaved": "Đã lưu báo cáo.",
+  "@reportSaved": {
+    "description": "Xuất báo cáo CSV: thanh báo sau khi lưu"
+  },
+  "reportSaveFailed": "Chưa lưu được báo cáo. Thử lại, hoặc chọn chỗ lưu khác.",
+  "@reportSaveFailed": {
+    "description": "Xuất báo cáo CSV: thanh báo lỗi ghi"
+  },
+  "reportLoadFailed": "Chưa đọc được nhật ký. Thử lại.",
+  "@reportLoadFailed": {
+    "description": "Xuất báo cáo CSV: đọc nhật ký lỗi"
+  },
+  "reportCsvTitle": "Báo cáo WholeWell",
+  "@reportCsvTitle": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: dòng đầu"
+  },
+  "reportCsvExportedOn": "Ngày xuất",
+  "@reportCsvExportedOn": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: nhãn"
+  },
+  "reportCsvPackVersion": "Phiên bản dữ liệu",
+  "@reportCsvPackVersion": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: nhãn"
+  },
+  "reportCsvReferenceGroup": "Nhóm tham chiếu",
+  "@reportCsvReferenceGroup": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: nhãn"
+  },
+  "reportCsvCautionMode": "Chế độ thận trọng",
+  "@reportCsvCautionMode": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: nhãn"
+  },
+  "reportCsvSources": "Nguồn",
+  "@reportCsvSources": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: nhãn"
+  },
+  "reportCsvSourcesValue": "NASEM; Dietary Guidelines 2025–2030; Physical Activity Guidelines, bản 2",
+  "@reportCsvSourcesValue": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên tổ chức nguồn (giữ nguyên tên riêng)"
+  },
+  "reportCsvYes": "Có",
+  "@reportCsvYes": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: giá trị Có"
+  },
+  "reportCsvNo": "Không",
+  "@reportCsvNo": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: giá trị Không"
+  },
+  "reportCsvAdult": "Người lớn",
+  "@reportCsvAdult": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: nhóm tham chiếu không theo giới"
+  },
+  "reportCsvAgeRange": "{min}–{max} tuổi",
+  "@reportCsvAgeRange": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tuổi của nhóm tham chiếu",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "reportCsvAgeFrom": "từ {min} tuổi",
+  "@reportCsvAgeFrom": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tuổi của nhóm tham chiếu không có mốc trên",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "reportCsvDailyTitle": "Vi chất theo ngày",
+  "@reportCsvDailyTitle": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần"
+  },
+  "reportCsvDailyHeader": "Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức khuyến nghị,% mức khuyến nghị,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn",
+  "@reportCsvDailyHeader": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, ngăn bằng dấu phẩy, đúng 12 cột"
+  },
+  "reportCsvDailyHeaderCaution": "Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức tham chiếu,% mức tham chiếu,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn",
+  "@reportCsvDailyHeaderCaution": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột ở chế độ thận trọng, đúng 12 cột"
+  },
+  "reportCsvAverageHeader": "Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn",
+  "@reportCsvAverageHeader": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 5 cột"
+  },
+  "reportCsvEnergyTitle": "Năng lượng và đa lượng theo ngày",
+  "@reportCsvEnergyTitle": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần"
+  },
+  "reportCsvEnergyHeader": "Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g)",
+  "@reportCsvEnergyHeader": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 6 cột, cột thứ hai là năng lượng"
+  },
+  "reportCsvDosesTitle": "Lần uống bổ sung",
+  "@reportCsvDosesTitle": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần"
+  },
+  "reportCsvDosesHeader": "Ngày giờ,Sản phẩm,Số khẩu phần,Loại",
+  "@reportCsvDosesHeader": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 4 cột"
+  },
+  "reportCsvDoseScheduled": "Theo lịch",
+  "@reportCsvDoseScheduled": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: loại lần uống"
+  },
+  "reportCsvDoseExtra": "Uống thêm",
+  "@reportCsvDoseExtra": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: loại lần uống"
+  },
+  "reportCsvDoseOneOff": "Ngoài lịch",
+  "@reportCsvDoseOneOff": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: loại lần uống"
+  },
+  "reportCsvFoodsTitle": "Món đã ghi",
+  "@reportCsvFoodsTitle": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần"
+  },
+  "reportCsvFoodsHeader": "Ngày giờ,Bữa,Món,Lượng,Đơn vị,Ước tính",
+  "@reportCsvFoodsHeader": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 6 cột"
+  },
+  "reportCsvWaterTitle": "Nước uống",
+  "@reportCsvWaterTitle": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần"
+  },
+  "reportCsvWaterHeader": "Ngày,Tổng (ml)",
+  "@reportCsvWaterHeader": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 2 cột"
+  },
+  "reportCsvWorkoutsTitle": "Buổi tập",
+  "@reportCsvWorkoutsTitle": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần"
+  },
+  "reportCsvWorkoutsHeader": "Ngày giờ,Hoạt động,Phút,Mức gắng sức,Tăng cơ",
+  "@reportCsvWorkoutsHeader": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 5 cột"
   }
 }

@@ -39,7 +39,7 @@ App đã có "Xuất dữ liệu" ra tệp `.json` (toàn bộ nhật ký, cho m
   1. **Thông tin:** khoảng ngày, ngày xuất, phiên bản gói dữ liệu, nhóm tham chiếu (tuổi, giới), chế độ thận trọng có hay không. Không có tên người dùng (app không lưu tên).
   2. **Vi chất theo ngày:** ngày, chất, tổng mọi nguồn, từ thực phẩm, từ bổ sung, mục tiêu, % mục tiêu, phần tính giới hạn, giới hạn, vượt (có/không).
   3. **Trung bình:** mỗi chất, trung bình các ngày có ghi, số ngày có ghi, số ngày vượt giới hạn.
-  4. **Năng lượng và đạm, béo, bột đường theo ngày** (theo tùy chọn "Hiện số calo": tắt thì không xuất số calo).
+  4. **Năng lượng và đạm, béo, carb theo ngày** (theo tùy chọn "Hiện số calo": tắt thì không xuất số calo).
   5. **Lần uống bổ sung:** ngày giờ, sản phẩm, số khẩu phần, theo lịch hay ngoài lịch.
   6. **Món đã ghi:** ngày giờ, bữa, tên món, khẩu phần, ước tính hay không.
   7. **Nước:** ngày, tổng ml. **Buổi tập:** ngày, hoạt động, phút, mức gắng sức.

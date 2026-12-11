@@ -6,6 +6,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../common/pending_drive_delete_card.dart';
 import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
+import '../../core/push_once.dart';
+import '../../../routing/app_router.dart';
 import '../../privacy_policy_screen.dart';
 import '../view_models/privacy_view_model.dart';
 import 'wipe_data_dialog.dart';
@@ -132,10 +134,18 @@ class PrivacyScreen extends StatelessWidget {
             ),
           ),
           SectionHeader.aboveCard(l10n.privacyDataHeader),
-          // Hai dòng mở hộp thoại, không mở màn mới: không mũi tên (rà soát UX 04/12/2026, mục 28).
+          // "Xuất báo cáo" mở màn mới (mũi tên); hai dòng dưới mở hộp thoại: không mũi tên (rà soát UX 04/12/2026, mục 28).
           Gutter(
             child: GroupCard(
               children: [
+                ListRow(
+                  leading: IconBadge(AppDuotone.report, tone: ds.brand),
+                  title: l10n.reportExport,
+                  subtitle: l10n.reportExportSubtitle,
+                  trailing: const Chevron(),
+                  enabled: !busy,
+                  onTap: () => context.pushOnce<void>(AppRoutes.reportExport),
+                ),
                 ListRow(
                   leading: IconBadge(AppDuotone.export, tone: ds.brand),
                   title: l10n.privacyExport,
