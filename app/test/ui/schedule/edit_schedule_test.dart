@@ -185,6 +185,15 @@ void main() {
       final old = Schedule(9, 4, 480, 1, '2026-11-01', tomorrow);
       final next = Schedule(10, 4, 540, 1, tomorrow, null);
       expect(rows(_make(existing: next, today: [old], upcoming: [old, next]).vm), week(tomorrow, [(10, 540)]));
+
+      // Lịch mới bắt đầu sau 3 ngày: xem trước từ ngày bắt đầu, lịch hết hạn trước đó không tính (rà soát dinh dưỡng
+      // thể thao 11/12/2026, mục 5).
+      final start = nextDay(nextDay(nextDay(_today)));
+      final ending = Schedule(11, 4, 480, 1, '2026-11-01', start);
+      final later = _make(today: [ending], upcoming: [ending]).vm
+        ..setStartDay(start)
+        ..setTimeOfDay(1260);
+      expect(rows(later), week(start, [(-1, 1260)]));
     });
   });
 
