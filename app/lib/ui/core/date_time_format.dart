@@ -26,6 +26,12 @@ String dayWithWeekdayInline(AppLocalizations l10n, String day, DateTime now) {
   return '${text.substring(0, 1).toLowerCase()}${text.substring(1)}';
 }
 
+/// Ngày `YYYY-MM-DD` của gói dữ liệu (ngày tra nguồn) thành `dd/MM/yyyy`; chuỗi khác cách ghi này giữ nguyên.
+String fmtIsoDate(String iso) {
+  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(iso.trim());
+  return m == null ? iso : '${m[3]}/${m[2]}/${m[1]}';
+}
+
 /// Ngày giờ dạng `dd/MM/yyyy HH:mm` theo giờ máy (lần sao lưu, ngày đồng ý).
 String fmtBackupDateTime(DateTime t) {
   final l = t.toLocal();
