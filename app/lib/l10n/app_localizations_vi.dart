@@ -4538,6 +4538,74 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get overlapTitle => 'Chất có trong nhiều sản phẩm';
+
+  @override
+  String get overlapNote => 'Theo lịch đang chạy. Chưa tính thức ăn.';
+
+  @override
+  String overlapPerDay(String amount, String unit) {
+    return '$amount $unit/ngày';
+  }
+
+  @override
+  String overlapTotal(String value) {
+    return 'Tổng theo lịch $value';
+  }
+
+  @override
+  String overlapMaxDay(String value) {
+    return '$value (ngày nhiều nhất)';
+  }
+
+  @override
+  String overlapLimit(String ul) {
+    return 'Giới hạn an toàn $ul';
+  }
+
+  @override
+  String overlapLimitOver(String ul, int percent) {
+    return 'Vượt giới hạn an toàn $ul (vượt $percent%)';
+  }
+
+  @override
+  String get overlapScopeSupplement => 'chỉ tính bổ sung';
+
+  @override
+  String get overlapScopeSynthetic => 'chỉ tính bổ sung và thực phẩm tăng cường';
+
+  @override
+  String get overlapScopeRetinol => 'chỉ tính retinol';
+
+  @override
+  String get overlapScopeFolicAcid => 'chỉ tính axit folic';
+
+  @override
+  String get overlapEmpty => 'Không có chất nào có trong nhiều sản phẩm đang có lịch.';
+
+  @override
+  String get overlapLoadFailed => 'Chưa đọc được lịch uống.';
+
+  @override
+  String timetableOverlapRow(int count) {
+    return 'Chất có trong nhiều sản phẩm ($count)';
+  }
+
+  @override
+  String get productOverlapTitle => 'Cũng có trong sản phẩm khác';
+
+  @override
+  String get productOverlapNote => 'Chỉ xét sản phẩm đang có lịch uống.';
+
+  @override
+  String productOverlapOther(String name, String amount, String unit) {
+    return '$name · $amount $unit/khẩu phần';
+  }
+
+  @override
+  String get foodPreviewTitle => 'Sau món này sẽ vượt giới hạn an toàn:';
+
+  @override
   String get reportExport => 'Xuất báo cáo';
 
   @override

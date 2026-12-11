@@ -6909,6 +6909,125 @@
       }
     }
   },
+  "overlapTitle": "Chất có trong nhiều sản phẩm",
+  "@overlapTitle": {
+    "description": "Màn Chất trùng: tiêu đề (đặc tả overlap-and-food-preview)."
+  },
+  "overlapNote": "Theo lịch đang chạy. Chưa tính thức ăn.",
+  "@overlapNote": {
+    "description": "Màn Chất trùng: ghi chú đầu màn."
+  },
+  "overlapPerDay": "{amount} {unit}/ngày",
+  "@overlapPerDay": {
+    "description": "Màn Chất trùng: lượng theo lịch mỗi ngày.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "overlapTotal": "Tổng theo lịch {value}",
+  "@overlapTotal": {
+    "description": "Màn Chất trùng: dòng tổng; value là \"45 mg/ngày\" hoặc kèm \"(ngày nhiều nhất)\".",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "overlapMaxDay": "{value} (ngày nhiều nhất)",
+  "@overlapMaxDay": {
+    "description": "Màn Chất trùng: lịch theo thứ, tổng mỗi ngày khác nhau; số là của ngày nhiều nhất.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "overlapLimit": "Giới hạn an toàn {ul}",
+  "@overlapLimit": {
+    "description": "Màn Chất trùng: giới hạn khi tổng chưa vượt; ul gồm đơn vị.",
+    "placeholders": {
+      "ul": {
+        "type": "String"
+      }
+    }
+  },
+  "overlapLimitOver": "Vượt giới hạn an toàn {ul} (vượt {percent}%)",
+  "@overlapLimitOver": {
+    "description": "Màn Chất trùng: tổng theo lịch vượt giới hạn; ul gồm đơn vị.",
+    "placeholders": {
+      "ul": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "overlapScopeSupplement": "chỉ tính bổ sung",
+  "@overlapScopeSupplement": {
+    "description": "Màn Chất trùng: phạm vi giới hạn (magie)."
+  },
+  "overlapScopeSynthetic": "chỉ tính bổ sung và thực phẩm tăng cường",
+  "@overlapScopeSynthetic": {
+    "description": "Màn Chất trùng: phạm vi giới hạn (niacin, vitamin E)."
+  },
+  "overlapScopeRetinol": "chỉ tính retinol",
+  "@overlapScopeRetinol": {
+    "description": "Màn Chất trùng: phạm vi giới hạn của vitamin A."
+  },
+  "overlapScopeFolicAcid": "chỉ tính axit folic",
+  "@overlapScopeFolicAcid": {
+    "description": "Màn Chất trùng: phạm vi giới hạn của folate."
+  },
+  "overlapEmpty": "Không có chất nào có trong nhiều sản phẩm đang có lịch.",
+  "@overlapEmpty": {
+    "description": "Màn Chất trùng: trạng thái trống."
+  },
+  "overlapLoadFailed": "Chưa đọc được lịch uống.",
+  "@overlapLoadFailed": {
+    "description": "Màn Chất trùng: lỗi đọc."
+  },
+  "timetableOverlapRow": "Chất có trong nhiều sản phẩm ({count})",
+  "@timetableOverlapRow": {
+    "description": "Thời gian biểu: dòng mở màn Chất trùng.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productOverlapTitle": "Cũng có trong sản phẩm khác",
+  "@productOverlapTitle": {
+    "description": "Chi tiết sản phẩm: tiêu đề mục chất trùng."
+  },
+  "productOverlapNote": "Chỉ xét sản phẩm đang có lịch uống.",
+  "@productOverlapNote": {
+    "description": "Chi tiết sản phẩm: ghi chú mục chất trùng."
+  },
+  "productOverlapOther": "{name} · {amount} {unit}/khẩu phần",
+  "@productOverlapOther": {
+    "description": "Chi tiết sản phẩm: một sản phẩm khác cũng có chất này.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "foodPreviewTitle": "Sau món này sẽ vượt giới hạn an toàn:",
+  "@foodPreviewTitle": {
+    "description": "Chọn khẩu phần: thẻ báo trước khi món làm tổng ngày vượt giới hạn."
+  },
   "reportExport": "Xuất báo cáo",
   "@reportExport": {
     "description": "Xuất báo cáo CSV: dòng ở Quyền riêng tư và tiêu đề màn"
