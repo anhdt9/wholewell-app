@@ -344,3 +344,297 @@ class _TargetRangePainter extends CustomPainter {
         dotHaloColor != oldDelegate.dotHaloColor;
   }
 }
+
+/// Một cột của [DailyBarChart]. [primary] null: ngày không ghi, không vẽ cột (khác ngày có ghi mà bằng 0).
+class DailyBar {
+  const DailyBar({required this.primary, this.secondary = 0, this.flagged = false, required this.semanticsLabel});
+
+  /// Phần dưới của cột (vd. thực phẩm); null khi ngày không ghi.
+  final double? primary;
+
+  /// Phần trên của cột (vd. bổ sung).
+  final double secondary;
+
+  /// Có dấu cảnh báo ở đỉnh cột (vd. ngày vượt giới hạn); không chỉ dựa vào màu.
+  final bool flagged;
+
+  /// Chữ trình đọc màn hình đọc cho cột này.
+  final String semanticsLabel;
+
+  bool get present => primary != null;
+  double get total => (primary ?? 0) + secondary;
+}
+
+/// Biểu đồ cột theo ngày (đặc tả nutrient-history-30d): mỗi cột hai phần ([DailyBar.primary] màu thương hiệu,
+/// [DailyBar.secondary] màu chuỗi thứ hai; [singleSeries] thì một màu), vạch mức [targetValue] (liền) và [limitValue]
+/// (gạch đứt, màu nguy hiểm). Thang đo theo mức lớn nhất trong hai vạch, nhiều nhất gấp 3 lần mức đó: cột cao hơn bị cắt
+/// ở đỉnh và có vạch ngắt. Chạm một cột (cả chiều cao, chạm lệch thì chọn cột gần nhất) gọi [onSelected]; cột đang chọn
+/// có viền. Nhãn trục dưới chỉ ở các vị trí trong [axisLabels].
+class DailyBarChart extends StatelessWidget {
+  const DailyBarChart({
+    super.key,
+    required this.bars,
+    this.targetValue,
+    this.limitValue,
+    this.selectedIndex,
+    this.onSelected,
+    this.axisLabels = const {},
+    this.height = defaultHeight,
+    this.singleSeries = false,
+    this.semanticsSummary,
+  });
+
+  /// Chiều cao mặc định của vùng vẽ.
+  static const double defaultHeight = 160;
+
+  final List<DailyBar> bars;
+  final double? targetValue;
+  final double? limitValue;
+  final int? selectedIndex;
+  final ValueChanged<int>? onSelected;
+  final Map<int, String> axisLabels;
+  final double height;
+  final bool singleSeries;
+
+  /// Tóm tắt dạng chữ cho trình đọc màn hình (đọc trước các cột).
+  final String? semanticsSummary;
+
+  /// Đỉnh thang đo của [bars] với hai vạch mức.
+  static double scaleMaxOf(List<DailyBar> bars, double? target, double? limit) {
+    final maxTotal = bars.fold<double>(0, (m, b) => math.max(m, b.total));
+    final ref = math.max(target ?? 0, limit ?? 0);
+    if (ref <= 0) return maxTotal <= 0 ? 1 : maxTotal * 1.1;
+    return math.max(ref * 1.25, math.min(maxTotal * 1.05, ref * 3));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.dsColors;
+    final scaleMax = scaleMaxOf(bars, targetValue, limitValue);
+    final chart = SizedBox(
+      height: height,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _DailyBarPainter(
+                bars: bars,
+                scaleMax: scaleMax,
+                targetValue: targetValue,
+                limitValue: limitValue,
+                selectedIndex: selectedIndex,
+                primaryColor: ds.brand.color,
+                secondaryColor: singleSeries ? ds.brand.color : ds.series2.color,
+                gridColor: ds.borderSubtle,
+                targetColor: ds.textSecondary,
+                limitColor: ds.danger.color,
+                flagColor: ds.danger.color,
+                flagOnColor: ds.danger.onColor,
+                selectedColor: ds.textPrimary,
+                breakColor: ds.card,
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: Row(
+              children: [
+                for (var i = 0; i < bars.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      button: onSelected != null,
+                      selected: selectedIndex == i,
+                      label: bars[i].semanticsLabel,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onSelected == null ? null : () => onSelected!(i),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    final style = tabularNumberStyle(Theme.of(context).textTheme.labelSmall?.copyWith(color: ds.textSecondary));
+    final n = bars.length;
+    final axis = ExcludeSemantics(
+      child: Stack(
+        children: [
+          for (final MapEntry(key: i, value: text) in axisLabels.entries)
+            if (i >= 0 && i < n)
+              Align(
+                alignment: Alignment(n <= 1 ? 0 : -1 + 2 * i / (n - 1), 0),
+                child: Text(text, style: style, softWrap: false),
+              ),
+        ],
+      ),
+    );
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        chart,
+        if (axisLabels.isNotEmpty) ...[const SizedBox(height: AppSpacing.xs), axis],
+      ],
+    );
+    if (semanticsSummary == null) return body;
+    return Semantics(container: true, label: semanticsSummary, child: body);
+  }
+}
+
+class _DailyBarPainter extends CustomPainter {
+  const _DailyBarPainter({
+    required this.bars,
+    required this.scaleMax,
+    required this.targetValue,
+    required this.limitValue,
+    required this.selectedIndex,
+    required this.primaryColor,
+    required this.secondaryColor,
+    required this.gridColor,
+    required this.targetColor,
+    required this.limitColor,
+    required this.flagColor,
+    required this.flagOnColor,
+    required this.selectedColor,
+    required this.breakColor,
+  });
+
+  final List<DailyBar> bars;
+  final double scaleMax;
+  final double? targetValue;
+  final double? limitValue;
+  final int? selectedIndex;
+  final Color primaryColor;
+  final Color secondaryColor;
+  final Color gridColor;
+  final Color targetColor;
+  final Color limitColor;
+  final Color flagColor;
+  final Color flagOnColor;
+  final Color selectedColor;
+  final Color breakColor;
+
+  /// Chỗ trên đỉnh cho dấu cảnh báo.
+  static const double _flagRoom = 14;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (bars.isEmpty || size.width <= 0 || size.height <= _flagRoom) return;
+    final base = size.height;
+    final plotH = size.height - _flagRoom;
+    double yOf(double v) => base - plotH * (v / scaleMax).clamp(0.0, 1.0);
+
+    final grid = Paint()
+      ..color = gridColor
+      ..strokeWidth = 1;
+    canvas.drawLine(Offset(0, base - 0.5), Offset(size.width, base - 0.5), grid);
+
+    final slotW = size.width / bars.length;
+    final barW = math.max(2.0, math.min(20.0, slotW * 0.64));
+    for (var i = 0; i < bars.length; i++) {
+      final b = bars[i];
+      final cx = slotW * i + slotW / 2;
+      final left = cx - barW / 2;
+      if (b.present) {
+        final total = b.total;
+        final clipped = total > scaleMax;
+        final pTop = total <= 0 ? base - 2 : yOf(b.primary!);
+        canvas.drawRect(
+          Rect.fromLTRB(left, total <= 0 ? base - 2 : pTop, left + barW, base),
+          Paint()..color = primaryColor,
+        );
+        if (b.secondary > 0) {
+          final sTop = yOf(total);
+          canvas.drawRect(Rect.fromLTRB(left, sTop, left + barW, pTop), Paint()..color = secondaryColor);
+        }
+        final top = total <= 0 ? base - 2 : yOf(total);
+        if (clipped) {
+          // Vạch ngắt: cột vượt thang đo.
+          final y = top + 6;
+          canvas.drawLine(
+            Offset(left - 1, y + 2),
+            Offset(left + barW + 1, y - 2),
+            Paint()
+              ..color = breakColor
+              ..strokeWidth = 2.5,
+          );
+        }
+        if (b.flagged) _drawFlag(canvas, Offset(cx, top - 2));
+        if (selectedIndex == i) {
+          canvas.drawRect(
+            Rect.fromLTRB(left - 2, top - 2, left + barW + 2, base),
+            Paint()
+              ..color = selectedColor
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.5,
+          );
+        }
+      } else if (selectedIndex == i) {
+        canvas.drawRect(
+          Rect.fromLTRB(left - 2, base - 6, left + barW + 2, base),
+          Paint()
+            ..color = selectedColor
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
+      }
+    }
+
+    final target = targetValue;
+    if (target != null && target > 0) {
+      canvas.drawLine(
+        Offset(0, yOf(target)),
+        Offset(size.width, yOf(target)),
+        Paint()
+          ..color = targetColor
+          ..strokeWidth = 1.5,
+      );
+    }
+    final limit = limitValue;
+    if (limit != null && limit > 0) {
+      final y = yOf(limit);
+      final p = Paint()
+        ..color = limitColor
+        ..strokeWidth = 1.5;
+      for (var x = 0.0; x < size.width; x += 9) {
+        canvas.drawLine(Offset(x, y), Offset(math.min(size.width, x + 5), y), p);
+      }
+    }
+  }
+
+  /// Tam giác cảnh báo nhỏ có dấu chấm than, đáy ở [bottom].
+  void _drawFlag(Canvas canvas, Offset bottom) {
+    const w = 10.0;
+    const h = 9.0;
+    final path = Path()
+      ..moveTo(bottom.dx, bottom.dy - h)
+      ..lineTo(bottom.dx + w / 2, bottom.dy)
+      ..lineTo(bottom.dx - w / 2, bottom.dy)
+      ..close();
+    canvas.drawPath(path, Paint()..color = flagColor);
+    final mark = Paint()
+      ..color = flagOnColor
+      ..strokeWidth = 1.2;
+    canvas
+      ..drawLine(Offset(bottom.dx, bottom.dy - h + 3), Offset(bottom.dx, bottom.dy - 3.2), mark)
+      ..drawCircle(Offset(bottom.dx, bottom.dy - 1.6), 0.7, mark);
+  }
+
+  @override
+  bool shouldRepaint(covariant _DailyBarPainter old) =>
+      !identical(bars, old.bars) ||
+      scaleMax != old.scaleMax ||
+      targetValue != old.targetValue ||
+      limitValue != old.limitValue ||
+      selectedIndex != old.selectedIndex ||
+      primaryColor != old.primaryColor ||
+      secondaryColor != old.secondaryColor ||
+      gridColor != old.gridColor ||
+      targetColor != old.targetColor ||
+      limitColor != old.limitColor ||
+      flagColor != old.flagColor ||
+      selectedColor != old.selectedColor ||
+      breakColor != old.breakColor;
+}

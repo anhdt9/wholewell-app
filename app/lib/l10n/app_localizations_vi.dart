@@ -4459,6 +4459,85 @@ class AppLocalizationsVi extends AppLocalizations {
   String get remindersWaterNone => 'Chưa có';
 
   @override
+  String get nutrientMode30Days => '30 ngày';
+
+  @override
+  String nutrientHistoryAverageRange(int count, String from, String to) {
+    return 'Trung bình $count ngày có ghi, $from–$to';
+  }
+
+  @override
+  String nutrientHistoryNoneRange(String from, String to) {
+    return 'Chưa có ngày nào có ghi, $from–$to';
+  }
+
+  @override
+  String nutrientPerDay(String amount, String unit) {
+    return '$amount $unit/ngày';
+  }
+
+  @override
+  String nutrientHistoryOverDays(int count) {
+    return 'Vượt giới hạn an toàn $count ngày';
+  }
+
+  @override
+  String get nutrientHistoryNoOverDays => 'Không ngày nào vượt giới hạn an toàn';
+
+  @override
+  String get nutrient30DaysHeader => '30 ngày qua';
+
+  @override
+  String nutrient30DaysHeaderDay(String day) {
+    return '30 ngày đến $day';
+  }
+
+  @override
+  String get nutrientHistoryTotalTitle => 'Tổng mọi nguồn';
+
+  @override
+  String get nutrientHistoryUlTitle => 'Phần tính vào giới hạn an toàn';
+
+  @override
+  String get nutrientHistoryOverListTitle => 'Ngày vượt giới hạn an toàn';
+
+  @override
+  String nutrientHistoryOverRow(String amount, String ul, String unit, int percent) {
+    return '$amount / $ul $unit · vượt $percent%';
+  }
+
+  @override
+  String get nutrientHistoryLoadFailed => 'Chưa đọc được nhật ký 30 ngày.';
+
+  @override
+  String nutrientHistoryBarSemantics(String day, String amount, String unit, String food, String supplement) {
+    return '$day: $amount $unit, thực phẩm $food, bổ sung $supplement';
+  }
+
+  @override
+  String get nutrientHistoryBarOver => ', vượt giới hạn an toàn';
+
+  @override
+  String nutrientHistoryBarEmpty(String day) {
+    return '$day: không ghi';
+  }
+
+  @override
+  String nutrientHistoryUlBarSemantics(String day, String amount, String unit) {
+    return '$day: tính vào giới hạn $amount $unit';
+  }
+
+  @override
+  String nutrientHistorySummary(String average, String unit, String max, String day) {
+    return 'Biểu đồ 30 ngày. Trung bình $average $unit. Cao nhất $max $unit ngày $day.';
+  }
+
+  @override
+  String nutrientHistorySummaryOver(int count) {
+    return ' $count ngày vượt giới hạn an toàn.';
+  }
+
+  @override
   String get supplementsProductsHeader => 'Sản phẩm';
 
   @override
