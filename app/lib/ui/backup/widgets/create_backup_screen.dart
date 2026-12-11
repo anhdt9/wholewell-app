@@ -10,9 +10,12 @@ import 'backup_secret_dialog.dart';
 
 /// Tạo tệp sao lưu mã hóa (`.wwbackup`), hộp thoại toàn màn hình, route `/backup/create`.
 class CreateBackupScreen extends StatefulWidget {
-  const CreateBackupScreen({super.key, required this.viewModel});
+  const CreateBackupScreen({super.key, required this.viewModel, this.guard});
 
   final BackupViewModel viewModel;
+
+  /// Chặn chụp màn hình, chép mã khôi phục có đánh dấu nhạy cảm.
+  final SecretScreenGuard? guard;
 
   @override
   State<CreateBackupScreen> createState() => _CreateBackupScreenState();
@@ -52,6 +55,7 @@ class _CreateBackupScreenState extends State<CreateBackupScreen> {
       busyMessage: l10n.backupEncrypting,
       recoveryKey: _recoveryKey,
       onSubmit: _submit,
+      guard: widget.guard,
     );
   }
 }

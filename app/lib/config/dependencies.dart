@@ -28,6 +28,7 @@ import '../data/services/barcode_service.dart';
 import '../data/services/label_ai_service.dart';
 import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
+import '../data/services/screen_privacy_service.dart';
 import '../data/services/web_link_service.dart';
 import '../domain/models/food_data_coverage.dart';
 import 'app_coordinator.dart';
@@ -64,6 +65,7 @@ class AppDependencies extends StatelessWidget {
       Provider<LabelAiService>.value(value: app.labelAi),
       Provider<BarcodeService>.value(value: app.barcodeService),
       Provider<WebLinkService>.value(value: app.webLinks),
+      Provider<ScreenPrivacyService>.value(value: app.screenPrivacy),
       // Nhắc giờ (giao diện cũ `NotificationService`, tới khi có `NotificationService`).
       Provider<NotificationService>.value(value: app.notifications),
       Provider<AppCoordinator?>.value(value: coordinator),

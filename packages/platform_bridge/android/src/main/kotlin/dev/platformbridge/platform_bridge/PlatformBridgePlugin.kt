@@ -10,7 +10,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.BinaryMessenger
 
-/** Cầu nối nền tảng dùng chung (ADR 0009): khóa an toàn, lưu/chọn tệp, mở cài đặt. */
+/** Cầu nối nền tảng dùng chung (ADR 0009): khóa an toàn, lưu/chọn tệp, mở cài đặt, bảo vệ chữ bí mật trên màn. */
 class PlatformBridgePlugin : FlutterPlugin, ActivityAware {
     private var messenger: BinaryMessenger? = null
     private var fileAccess: FileAccessHost? = null
@@ -33,12 +33,18 @@ class PlatformBridgePlugin : FlutterPlugin, ActivityAware {
         fileAccess = host
         activityBinding = binding
         binding.addActivityResultListener(host)
-        messenger?.let { FileAccessApi.setUp(it, host) }
+        messenger?.let {
+            FileAccessApi.setUp(it, host)
+            ScreenPrivacyApi.setUp(it, ScreenPrivacyHost(binding.activity))
+        }
     }
 
     override fun onDetachedFromActivity() {
         fileAccess?.let { activityBinding?.removeActivityResultListener(it) }
-        messenger?.let { FileAccessApi.setUp(it, null) }
+        messenger?.let {
+            FileAccessApi.setUp(it, null)
+            ScreenPrivacyApi.setUp(it, null)
+        }
         fileAccess?.dispose()
         fileAccess = null
         activityBinding = null

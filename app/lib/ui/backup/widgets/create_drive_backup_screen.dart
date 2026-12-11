@@ -11,9 +11,12 @@ import 'backup_secret_dialog.dart';
 /// Tạo bản sao lưu mã hóa và tải lên Google Drive `appDataFolder`, hộp thoại toàn màn hình, route
 /// `/backup/drive-create`.
 class CreateDriveBackupScreen extends StatefulWidget {
-  const CreateDriveBackupScreen({super.key, required this.viewModel});
+  const CreateDriveBackupScreen({super.key, required this.viewModel, this.guard});
 
   final BackupViewModel viewModel;
+
+  /// Chặn chụp màn hình, chép mã khôi phục có đánh dấu nhạy cảm.
+  final SecretScreenGuard? guard;
 
   @override
   State<CreateDriveBackupScreen> createState() => _CreateDriveBackupScreenState();
@@ -45,6 +48,7 @@ class _CreateDriveBackupScreenState extends State<CreateDriveBackupScreen> {
       recoveryKey: _recoveryKey,
       noticeText: [if (email != null) l10n.backupDriveAccount(email), l10n.driveBackupNotice].join('\n'),
       onSubmit: _submit,
+      guard: widget.guard,
     );
   }
 }

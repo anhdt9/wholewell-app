@@ -17,7 +17,7 @@ Cập nhật: 26/11/2026 · Tổng hợp từ `docs/plan.md` mục 6–7 và `do
 - [ ] **"Đã uống" khi app đã đóng hẳn (Android 12+):** bấm trên thông báo → màn hình đang khóa thì đòi mở khóa → thông báo `"Đang ghi lần uống…"` rồi đóng, app không hiện lên; mở app thấy lần uống ghi đúng giờ bấm và kho đã trừ. Thử thêm: sản phẩm chỉ còn hộp hết hạn (thông báo mời mở app, chạm thì hỏi trừ hộp), lần ghi vượt giới hạn (`"Có thông tin mới cần xem"`), bấm lúc app đang ở nền. Android 9 tới 11: bấm thì mở app và bảng "Đến giờ uống".
 - [ ] **Reboot & Đổi múi giờ:** Khởi động lại máy (`BOOT_COMPLETED`), đổi múi giờ/giờ hệ thống (`TIME_SET` / `TIMEZONE_CHANGED`) → kiểm tra `ReminderReceiver` lập lại đầy đủ lịch nhắc.
 - [ ] **Đúng giờ khi app đã đóng (Android 14+):** Chưa cấp "Báo thức và lời nhắc" → màn Nhắc giờ hiện thẻ cảnh báo và nút `"Cho phép nhắc đúng giờ"`; cấp rồi, vuốt app khỏi danh sách gần đây, để màn hình tắt ≥1 giờ → thông báo tới đúng giờ.
-- [ ] **Tiết kiệm pin hãng (Samsung/Xiaomi):** Kiểm tra hành vi khi bị hạn chế nền (báo gần đúng thay exact alarm nếu chưa cấp quyền) và thông báo màn hình khóa **không** hiện tên chất hay tên sản phẩm.
+- [ ] **Tiết kiệm pin hãng (Samsung/Xiaomi):** Kiểm tra hành vi khi bị hạn chế nền (báo gần đúng thay exact alarm nếu chưa cấp quyền) và thông báo màn hình khóa **không** hiện tên chất hay liều lượng (tên sản phẩm có hiện, theo quyết định của chủ dự án 11/12/2026, đã nói trong lời đồng ý và chính sách quyền riêng tư).
 
 ### Sao lưu tệp & Google Drive thật
 - [ ] **Xuất & khôi phục `.wwbackup` qua Android SAF:** Xuất sang thư mục Downloads / Google Drive app, xóa dữ liệu, khôi phục lại từ `Chào mừng`, kiểm tra sai mật khẩu giữ nguyên dữ liệu cũ.

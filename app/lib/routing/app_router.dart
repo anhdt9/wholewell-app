@@ -29,10 +29,12 @@ import '../data/services/barcode_service.dart';
 import '../data/services/label_ai_service.dart';
 import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
+import '../data/services/screen_privacy_service.dart';
 import '../data/services/web_link_service.dart';
 import '../domain/models/food_data_coverage.dart';
 import '../ui/backup/view_models/backup_view_model.dart';
 import '../ui/backup/widgets/backup_restore_screen.dart';
+import '../ui/backup/widgets/backup_secret_dialog.dart' show SecretScreenGuard;
 import '../ui/backup/widgets/create_backup_screen.dart';
 import '../ui/backup/widgets/create_drive_backup_screen.dart';
 import '../ui/backup/widgets/drive_consent_screen.dart';
@@ -229,6 +231,12 @@ bool _inBranch(String loc, String root) =>
     root == AppRoutes.home ? isHomeLocation(loc) : loc == root || loc.startsWith('$root/');
 
 /// ViewModel của tính năng Sao lưu, tạo trong builder của route (ADR 3).
+/// Bảo vệ mã khôi phục ở màn tạo bản sao lưu (chặn chụp màn hình, chép nhạy cảm).
+SecretScreenGuard _secretGuard(BuildContext context) {
+  final privacy = context.read<ScreenPrivacyService>();
+  return SecretScreenGuard(setSecure: privacy.setSecure, copy: privacy.copySensitive);
+}
+
 Widget _backup(Widget Function(BackupViewModel vm) screen) => ChangeNotifierProvider(
   create: (context) =>
       BackupViewModel(backup: context.read<BackupRepository>(), settings: context.read<SettingsRepository>()),
@@ -657,7 +665,8 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             routes: [
               GoRoute(
                 path: 'create',
-                builder: (_, _) => _backup((vm) => CreateBackupScreen(viewModel: vm)),
+                builder: (context, _) =>
+                    _backup((vm) => CreateBackupScreen(viewModel: vm, guard: _secretGuard(context))),
               ),
               GoRoute(
                 path: 'drive-consent',
@@ -665,7 +674,8 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               ),
               GoRoute(
                 path: 'drive-create',
-                builder: (_, _) => _backup((vm) => CreateDriveBackupScreen(viewModel: vm)),
+                builder: (context, _) =>
+                    _backup((vm) => CreateDriveBackupScreen(viewModel: vm, guard: _secretGuard(context))),
               ),
               ..._restoreRoutes(hasExistingData: true),
             ],
