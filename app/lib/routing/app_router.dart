@@ -153,9 +153,14 @@ abstract final class AppRoutes {
   static String productBoxes(int id) => '/product/$id/boxes';
 
   /// Chi tiết chất [nutrientId] (route con của [home], mở từ danh sách vi chất trên Hôm nay); [sevenDays] mở sẵn chế độ
-  /// 7 ngày (`?mode=7d`, đặc tả nutrients-7-day-view).
-  static String nutrient(String nutrientId, {bool sevenDays = false}) =>
-      '/nutrient/${Uri.encodeComponent(nutrientId)}${sevenDays ? '?mode=7d' : ''}';
+  /// 7 ngày (`?mode=7d`, đặc tả nutrients-7-day-view), [thirtyDays] mở sẵn lịch sử 30 ngày (`?mode=30d`, đặc tả
+  /// nutrient-history-30d).
+  static String nutrient(String nutrientId, {bool sevenDays = false, bool thirtyDays = false}) =>
+      '/nutrient/${Uri.encodeComponent(nutrientId)}${thirtyDays
+          ? '?mode=30d'
+          : sevenDays
+          ? '?mode=7d'
+          : ''}';
 
   /// Ghi món (route con của [home], mở từ nút Ghi và thẻ gợi ý trên Hôm nay).
   static const addFood = '/add-food';
@@ -586,7 +591,11 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 ),
                 builder: (context, _) => NutrientDetailScreen(
                   viewModel: context.read<NutrientDetailViewModel>(),
-                  initialSevenDays: state.uri.queryParameters['mode'] == '7d',
+                  initialMode: switch (state.uri.queryParameters['mode']) {
+                    '7d' => NutrientDetailMode.sevenDays,
+                    '30d' => NutrientDetailMode.thirtyDays,
+                    _ => NutrientDetailMode.day,
+                  },
                 ),
               );
             },

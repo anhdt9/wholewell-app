@@ -3,8 +3,8 @@ library;
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:health_engine/health_engine.dart' show WorkoutEntry;
-import 'package:journal_db/models.dart' show DoseSnapshot, JournalEntryKind, WaterRecord;
+import 'package:health_engine/health_engine.dart' show IntakeItem, WorkoutEntry;
+import 'package:journal_db/models.dart' show DoseEntry, DoseSnapshot, FoodEntry, JournalEntryKind, WaterRecord;
 import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
 import 'package:wholewell/domain/water_quick_add.dart';
@@ -167,6 +167,45 @@ class FakeJournalDayRepository implements JournalDayRepository {
 
   @override
   Future<DayJournalData> readDay(DateTime day) async => dataOf(day);
+
+  /// Món, lần uống, mục engine theo ngày cho [readIntakeWindow]; ngày không có thì trống.
+  final intakeByDay = <DateTime, DayIntake>{};
+
+  /// Số lần gọi [readIntakeWindow].
+  int intakeWindowReads = 0;
+
+  /// Lỗi trả cho lần đọc cửa sổ kế tiếp.
+  Exception? nextWindowError;
+
+  /// Đặt mục của [day] cho [readIntakeWindow] (không báo người nghe; dùng [notifyIntakeChanged] khi cần).
+  void setIntake(
+    DateTime day, {
+    List<FoodEntry> foods = const [],
+    List<DoseEntry> doses = const [],
+    required List<IntakeItem> items,
+  }) {
+    final d = _dateOnly(day);
+    intakeByDay[d] = (day: d, foods: foods, doses: doses, items: items);
+  }
+
+  /// Báo người nghe mọi ngày như khi bảng nhật ký bị ghi.
+  void notifyIntakeChanged() => _notifyAll();
+
+  @override
+  Future<Result<List<DayIntake>>> readIntakeWindow(DateTime endDay, int days) async {
+    intakeWindowReads++;
+    final e = nextWindowError;
+    if (e != null) {
+      nextWindowError = null;
+      return Result.error(e);
+    }
+    final end = _dateOnly(endDay);
+    return Result.ok([
+      for (var i = days - 1; i >= 0; i--)
+        intakeByDay[DateTime(end.year, end.month, end.day - i)] ??
+            (day: DateTime(end.year, end.month, end.day - i), foods: const [], doses: const [], items: const []),
+    ]);
+  }
 
   /// Mã lần uống đã trả về bản chụp, theo thứ tự.
   final restoredDoses = <int>[];
