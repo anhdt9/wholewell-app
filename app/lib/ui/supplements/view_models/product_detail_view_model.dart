@@ -19,6 +19,7 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../domain/omega3_purity.dart';
 import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import '../../../domain/use_cases/supplement_overlap_use_case.dart';
 import '../../common/view_models/schedule_pause_view_model.dart';
 import '../../schedule/view_models/edit_schedule_view_model.dart';
 import 'confirm_ingredients_view_model.dart';
@@ -27,6 +28,7 @@ import 'product_info_view_model.dart';
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
 export '../../../domain/omega3_purity.dart'
     show Omega3Purity, Omega3PurityIssue, Omega3PurityResult, Omega3PurityUnavailable;
+export '../../../domain/use_cases/supplement_overlap_use_case.dart' show OverlapOther, ProductOverlap;
 export '../../../domain/timetable.dart' show PausedGroup, ScheduleRowState, TimetableRow, canEditSchedule;
 export '../../common/view_models/schedule_pause_view_model.dart';
 
@@ -42,7 +44,8 @@ class ProductDetailViewModel extends ChangeNotifier {
        _schedulesRepo = schedules,
        _settingsRepo = settings,
        _dsld = dsld,
-       _safety = ScheduleSafetyUseCase(pack) {
+       _safety = ScheduleSafetyUseCase(pack),
+       _overlap = SupplementOverlapUseCase(pack) {
     _detail = supplements.watchProduct(productId, _onDetail);
     _catalog = supplements.watchCatalog(notifyListeners, includeArchived: true);
     _archived = supplements.watchArchived(notifyListeners);
@@ -64,6 +67,7 @@ class ProductDetailViewModel extends ChangeNotifier {
   final SettingsRepository _settingsRepo;
   final DsldRepository _dsld;
   final ScheduleSafetyUseCase _safety;
+  final SupplementOverlapUseCase _overlap;
 
   late final CacheHandle<ProductDetail?> _detail;
   late final CacheHandle<SupplementCatalog> _catalog;
@@ -88,6 +92,38 @@ class ProductDetailViewModel extends ChangeNotifier {
 
   /// Sản phẩm đã lưu trữ thì chờ cả lần đã uống (đọc lỗi thì thôi), để dòng đó không hiện sau làm nhảy màn.
   bool get loaded => _detail.loaded && (!archived || _archived.loaded || _archived.error != null);
+
+  List<Schedule>? _overlapSchedules;
+  SupplementCatalog? _overlapCatalog;
+  Profile? _overlapProfile;
+  List<ProductOverlap> _overlaps = const [];
+
+  /// Chất của sản phẩm này cũng có trong sản phẩm khác đang có lịch (đặc tả overlap-and-food-preview); rỗng khi sản
+  /// phẩm không có lịch hoặc không có chất trùng. Sản phẩm đã lưu trữ không tính.
+  List<ProductOverlap> get overlaps {
+    final schedules = _upcoming.value;
+    final catalog = _catalog.value;
+    final profile = _settings.value.profile;
+    if (identical(schedules, _overlapSchedules) &&
+        identical(catalog, _overlapCatalog) &&
+        identical(profile, _overlapProfile)) {
+      return _overlaps;
+    }
+    _overlapSchedules = schedules;
+    _overlapCatalog = catalog;
+    _overlapProfile = profile;
+    return _overlaps = _overlap.forProduct(
+      productId: productId,
+      profile: profile,
+      schedules: schedules,
+      products: [
+        for (final p in catalog.products)
+          if (!p.product.archived) p,
+      ],
+      ingredients: catalog.ingredients,
+      today: dayKey(clock.now()),
+    );
+  }
 
   /// Sản phẩm đã lưu trữ: chỉ xem lại và "Dùng lại", không có lịch, không ghi lần uống (đặc tả archived-products).
   bool get archived => detail?.product.archived ?? false;
