@@ -1,3 +1,5 @@
+import '../domain/number_input.dart';
+
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,8 +30,7 @@ class BodyMeasureValidation {
   bool get isValid => value != null && blockingError == null;
 
   static BodyMeasureValidation validateHeight(String raw) {
-    final t = raw.trim().replaceAll(',', '.');
-    final v = double.tryParse(t);
+    final v = parseNumberInput(raw);
     if (v == null || !v.isFinite || v <= 0 || v > 300) {
       return const BodyMeasureValidation(blockingError: BodyMeasureMessage.heightInvalid);
     }
@@ -40,8 +41,7 @@ class BodyMeasureValidation {
   }
 
   static BodyMeasureValidation validateWeight(String raw) {
-    final t = raw.trim().replaceAll(',', '.');
-    final v = double.tryParse(t);
+    final v = parseNumberInput(raw);
     if (v == null || !v.isFinite || v <= 0 || v > 300) {
       return const BodyMeasureValidation(blockingError: BodyMeasureMessage.weightInvalid);
     }

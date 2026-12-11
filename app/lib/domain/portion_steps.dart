@@ -1,6 +1,8 @@
 /// Bước của nút − / + khi chọn số lượng món (màn Khẩu phần, Sửa món). Hàm thuần, giữ đúng bước cũ của hai màn.
 library;
 
+import 'number_input.dart';
+
 /// Gram hoặc ml: dưới 100 bước 10, từ 100 bước 50; không xuống dưới 10 (và không xuống dưới 100 khi đang trên 100).
 double stepGramQty(double qty, int dir) {
   if (dir > 0) return qty < 100 ? qty + 10 : qty + 50;
@@ -24,6 +26,6 @@ double stepLabelQty(double qty, int dir, {required String unit, required double 
 
 /// Số lượng gõ tay: dấu phẩy thập phân được; không hợp lệ hoặc ≤ 0 thì 0 (nút Lưu khóa).
 double parseQty(String raw) {
-  final v = double.tryParse(raw.trim().replaceAll(',', '.'));
+  final v = parseNumberInput(raw);
   return (v != null && v.isFinite && v > 0) ? v : 0;
 }

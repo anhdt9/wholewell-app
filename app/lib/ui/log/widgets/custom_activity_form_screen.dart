@@ -2,6 +2,8 @@
 /// bắt buộc), tập tăng cơ; khi sửa có "Xóa hoạt động". Mở từ màn Thêm buổi tập, đóng lại trả mã hoạt động đã lưu.
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'package:app_core/app_core.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -67,7 +69,7 @@ class _CustomActivityFormScreenState extends State<CustomActivityFormScreen> {
   (bool, double?) get _parsedKcal {
     final text = _kcal.text.trim();
     if (text.isEmpty) return (true, null);
-    final v = double.tryParse(text.replaceAll(',', '.'));
+    final v = parseNumberInput(text);
     final ok = v != null && v.isFinite && v > 0 && v <= customActivityKcalPerHourMax;
     return (ok, ok ? v : null);
   }

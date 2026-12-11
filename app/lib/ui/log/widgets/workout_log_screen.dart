@@ -3,6 +3,8 @@
 /// "Thêm hoạt động", đặc tả custom-activity). Sửa: biểu mẫu ngắn.
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
@@ -69,7 +71,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
 
   /// Số phút hợp lệ (lớn hơn 0), null khi trống hay sai.
   double? get _parsedMinutes {
-    final v = double.tryParse(_minutes.text.trim().replaceAll(',', '.'));
+    final v = parseNumberInput(_minutes.text);
     return v != null && v.isFinite && v > 0 ? v : null;
   }
 

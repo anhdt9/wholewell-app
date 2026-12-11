@@ -133,6 +133,17 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '300');
   });
 
+  testWidgets('màn Ghi nước: "1.500" là 1.500 ml, không phải 1,5 ml (dấu chấm hàng nghìn như số app hiện)', (
+    tester,
+  ) async {
+    final repo = FakeJournalDayRepository();
+    await pumpScreen(tester, WaterLogScreen(viewModel: _water(repo)));
+    await tester.enterText(find.byType(TextField), '1.500');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(repo.writes.single, startsWith('water:add:1500.0@'));
+  });
+
   testWidgets('màn Ghi nước: giờ chưa tới thì báo dưới ô Giờ và không lưu (rà soát UX 04/12, mục 5)', (tester) async {
     await withClock(Clock.fixed(_now), () async {
       final repo = FakeJournalDayRepository();

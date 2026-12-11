@@ -2,6 +2,8 @@
 /// (đặc tả planner, đợt 1).
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'package:app_core/app_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:journal_db/models.dart' show allWeekdays, doseUnits, isIndefiniteResume;
@@ -63,7 +65,7 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
       _vm.setServings(row, r.initialServings);
       return;
     }
-    final v = double.tryParse(text.trim().replaceAll(',', '.'));
+    final v = parseNumberInput(text);
     _vm.setServings(row, v == null || !v.isFinite || v <= 0 ? null : v / r.product.unitsPerServing);
   }
 

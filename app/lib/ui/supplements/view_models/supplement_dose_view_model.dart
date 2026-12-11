@@ -10,6 +10,8 @@
 /// ghi một lần), chờ 300 ms rồi hỏi repository lần uống này có làm vượt giới hạn không; kết quả trong `ulPreview`.
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
@@ -506,7 +508,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
   }
 
   static double? _parse(String raw) {
-    final v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    final v = parseNumberInput(raw);
     return v == null || !v.isFinite || v <= 0 ? null : v;
   }
 

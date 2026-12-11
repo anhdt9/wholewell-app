@@ -1,6 +1,8 @@
 /// Đặt lịch, Sửa lịch: hộp thoại toàn màn hình (K3); lịch vượt giới hạn thì bảng cảnh báo (K4) trước khi lưu.
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'package:clock/clock.dart';
 import 'package:go_router/go_router.dart';
 import 'package:journal_db/models.dart' show dayKey, doseUnits;
@@ -58,7 +60,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
   /// Số khẩu phần ứng với lượng trong ô (theo đơn vị của sản phẩm); ô chưa đổi thì giữ đúng số đang lưu.
   double? get _parsedServings {
     if (_amountCtrl.text == _initialAmount) return _openServings;
-    final v = double.tryParse(_amountCtrl.text.trim().replaceAll(',', '.'));
+    final v = parseNumberInput(_amountCtrl.text);
     if (v == null || !v.isFinite || v <= 0) return null;
     return v / _vm.product.unitsPerServing;
   }

@@ -2,6 +2,8 @@
 /// mở) hoặc sửa thông tin sản phẩm đang có.
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
@@ -86,7 +88,7 @@ class ProductInfoViewModel extends ChangeNotifier {
   bool get isEdit => editing != null;
 
   static double? _parse(String raw) {
-    final v = double.tryParse(raw.trim().replaceAll(',', '.'));
+    final v = parseNumberInput(raw);
     return v == null || !v.isFinite ? null : v;
   }
 

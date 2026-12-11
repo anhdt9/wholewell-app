@@ -1,6 +1,8 @@
 /// Màn Hộp của một sản phẩm (K2): số còn lại, hạn dùng; thêm, sửa, xóa hộp trong hộp thoại toàn màn hình (K3).
 library;
 
+import '../../../domain/number_input.dart';
+
 import 'package:app_core/app_core.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -155,7 +157,7 @@ class _BoxFormState extends State<_BoxForm> {
 
   Future<void> _save() async {
     if (_busy) return;
-    final rem = double.tryParse(_remaining.text.trim().replaceAll(',', '.'));
+    final rem = parseNumberInput(_remaining.text);
     final remOk = rem != null && rem.isFinite && rem >= 0;
     final parsed = parseExpiryMmYyyy(_expiry.text);
     setState(() {
