@@ -26,6 +26,7 @@ import '../../../domain/models/food_data_coverage.dart';
 import '../../../domain/supplement_label_parser.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
 import '../../../domain/use_cases/nutrient_history_use_case.dart';
+import '../../../domain/home_recipe_food.dart' show isEstimateFoodRef;
 
 export '../../../domain/use_cases/nutrient_history_use_case.dart'
     show NutrientHistory, NutrientHistoryDay, nutrientHistoryDays;
@@ -87,9 +88,13 @@ class FoodContribution extends NutrientContribution {
     required this.portionQty,
     required this.portionUnit,
     required this.fortified,
+    this.estimate = false,
     required super.amount,
     required super.countsTowardUl,
   });
+
+  /// Món là ước tính (công thức mẫu, món nhà nấu).
+  final bool estimate;
 
   final int entryId;
   final String name;
@@ -570,6 +575,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
           portionQty: f.portionQty,
           portionUnit: f.portionUnit,
           fortified: fortified,
+          estimate: isEstimateFoodRef(f.foodRef),
           amount: sum,
           countsTowardUl: countsUl,
         ),

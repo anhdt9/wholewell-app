@@ -90,6 +90,43 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
   @override
   Future<Result<void>> archiveCustomFood(int id) async => _write('archive:$id');
 
+  /// Món nhà nấu đã lưu (lọc theo tên chứa [homeRecipes] query, không phân biệt hoa thường).
+  List<HomeRecipe> homes = [];
+
+  /// Kết quả đọc món nhà nấu, theo id; không có thì món không có nguyên liệu nào còn.
+  Map<int, HomeRecipeFood> homeFoods = {};
+
+  /// Lần lưu món nhà nấu: (id khi sửa, dữ liệu).
+  final savedHomes = <(int?, HomeRecipeInput)>[];
+
+  @override
+  Future<Result<List<HomeRecipe>>> homeRecipes(String query, {int limit = 30}) async {
+    calls.add('home:$query');
+    final q = query.trim().toLowerCase();
+    return Result.ok([
+      for (final h in homes)
+        if (!h.archived && (q.isEmpty || h.name.toLowerCase().contains(q))) h,
+    ]);
+  }
+
+  @override
+  Future<Result<HomeRecipeFood>> homeRecipeFood(HomeRecipe recipe) async =>
+      Result.ok(homeFoods[recipe.id] ?? HomeRecipeFood(recipe: recipe, food: null, missing: const []));
+
+  @override
+  Future<Result<int>> saveHomeRecipe(HomeRecipeInput input, {int? id}) async {
+    final e = nextWriteError;
+    if (e != null) {
+      nextWriteError = null;
+      return Result.error(e);
+    }
+    savedHomes.add((id, input));
+    return Result.ok(id ?? 100 + savedHomes.length);
+  }
+
+  @override
+  Future<Result<void>> archiveHomeRecipe(int id) async => _write('archiveHome:$id');
+
   /// Xem trước món thư viện (bản giả: kcal theo gam, không dòng chất).
   /// Dòng chất của món thư viện theo gam (mặc định không có dòng nào).
   List<IntakeLine> Function(FoodDetail food, double grams) libraryLines = (_, _) => const [];

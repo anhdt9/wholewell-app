@@ -9,6 +9,7 @@ import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../../domain/home_recipe_food.dart';
 import '../../domain/label_food_builder.dart';
 import '../../domain/models/food_log_feedback.dart';
 import '../../domain/portion_label.dart';
@@ -21,6 +22,7 @@ import 'ul_seen_store.dart';
 
 export 'package:food_library/food_library.dart' show FoodDetail, FoodSummary;
 
+export '../../domain/home_recipe_food.dart' show HomeIngredient, HomeRecipeFood;
 export '../../domain/label_food_builder.dart' show FoodPortionPreview;
 export '../../domain/models/food_log_feedback.dart';
 
@@ -62,6 +64,19 @@ abstract interface class FoodRepository implements Listenable {
 
   /// Bỏ lưu món tự tạo khỏi danh sách (món đã ghi giữ nguyên).
   Future<Result<void>> archiveCustomFood(int id);
+
+  /// Món nhà nấu chưa bỏ lưu, mới sửa trước; [query] lọc theo tên (không dấu).
+  Future<Result<List<HomeRecipe>>> homeRecipes(String query, {int limit = 30});
+
+  /// Đọc nguyên liệu của món nhà nấu trong thư viện và dựng món để ghi (đặc tả home-recipes); nguyên liệu không còn thì
+  /// có tên trong `missing` và không có món để ghi.
+  Future<Result<HomeRecipeFood>> homeRecipeFood(HomeRecipe recipe);
+
+  /// Tạo ([id] null) hoặc sửa món nhà nấu; trả id. Lần ghi cũ giữ số cũ.
+  Future<Result<int>> saveHomeRecipe(HomeRecipeInput input, {int? id});
+
+  /// Bỏ lưu món nhà nấu (ẩn khỏi danh sách, lần ghi cũ giữ nguyên).
+  Future<Result<void>> archiveHomeRecipe(int id);
 
   /// Dinh dưỡng xem trước của [grams] gam món thư viện (cùng cách tính với lúc ghi).
   FoodPortionPreview previewLibraryFood(FoodDetail food, {required double grams});
@@ -161,6 +176,45 @@ class JournalFoodRepository implements FoodRepository {
 
   @override
   Future<Result<void>> archiveCustomFood(int id) => writeJournal(_db, (j) => j.archiveCustomFood(id));
+
+  @override
+  Future<Result<List<HomeRecipe>>> homeRecipes(String query, {int limit = 30}) =>
+      _read(const [], (j) => j.homeRecipes(query: query, limit: limit));
+
+  @override
+  Future<Result<HomeRecipeFood>> homeRecipeFood(HomeRecipe recipe) => _guard(() async {
+    final fl = await _library.ready();
+    if (fl == null) throw const FoodLibraryIntegrityException('Thư viện món không mở được');
+    final found = <HomeIngredient>[];
+    final missing = <String>[];
+    for (final it in recipe.items) {
+      final d = await fl.getById(it.foodRef);
+      if (d == null) {
+        missing.add(it.nameSnapshot);
+      } else {
+        found.add((food: d, grams: it.grams));
+      }
+    }
+    return HomeRecipeFood(
+      recipe: recipe,
+      missing: missing,
+      food: missing.isNotEmpty || found.isEmpty
+          ? null
+          : buildHomeRecipeFood(
+              foodRef: recipe.foodRef,
+              name: recipe.name,
+              servings: recipe.servings,
+              ingredients: found,
+            ),
+    );
+  });
+
+  @override
+  Future<Result<int>> saveHomeRecipe(HomeRecipeInput input, {int? id}) =>
+      writeJournal(_db, (j) => j.saveHomeRecipe(input, id: id));
+
+  @override
+  Future<Result<void>> archiveHomeRecipe(int id) => writeJournal(_db, (j) => j.archiveHomeRecipe(id));
 
   @override
   Future<Result<List<UlFlag>>> previewUl({required DateTime at, required List<IntakeLine> lines}) async {

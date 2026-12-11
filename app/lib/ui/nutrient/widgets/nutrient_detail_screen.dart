@@ -651,6 +651,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     };
     return ListRow(
       title: title,
+      tags: [if (c is FoodContribution && c.estimate) const EstimateChip()],
       subtitle: [detail, if (scopedUl) c.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl].join(' · '),
       subtitleMaxLines: null,
       trailing: Text('${_amt(c.amount)} $u', style: tabularNumberStyle(t.titleSmall)),

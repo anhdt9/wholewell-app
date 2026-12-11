@@ -7,6 +7,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
 import 'csv.dart';
+import 'home_recipe_food.dart' show isEstimateFoodRef;
 
 /// Khoảng dài nhất của một báo cáo.
 const reportMaxDays = 30;
@@ -272,7 +273,7 @@ String buildReportCsv({
     ..row(l.foodsHeader);
   for (final f in [...journal.foods]..sort((a, b) => a.at.compareTo(b.at))) {
     if (!inRange(f.day)) continue;
-    final estimate = f.foodRef?.startsWith('recipe:') ?? false;
+    final estimate = isEstimateFoodRef(f.foodRef);
     w.row([_dateTime(f.at), l.meal(f.meal), f.name, f.portionQty, f.portionUnit, estimate ? l.yes : l.no]);
   }
 
