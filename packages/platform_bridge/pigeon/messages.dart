@@ -82,3 +82,15 @@ abstract class SystemSettingsApi {
   /// hợp lệ.
   bool openWebPage(String url);
 }
+
+/// Bảo vệ chữ bí mật đang hiện (vd. mã khôi phục bản sao lưu): chặn chụp màn hình và ảnh xem trước ở danh sách app gần
+/// đây, chép vào bộ nhớ tạm có đánh dấu nhạy cảm. Gắn với activity đang chạy.
+@HostApi()
+abstract class ScreenPrivacyApi {
+  /// Bật, tắt `FLAG_SECURE` cho cửa sổ hiện tại.
+  void setSecureScreen(bool secure);
+
+  /// Chép [text] vào bộ nhớ tạm, đánh dấu `EXTRA_IS_SENSITIVE` (Android 13 trở lên không hiện chữ trong ô xem trước
+  /// khi chép). Lỗi `no_clipboard` khi không có dịch vụ bộ nhớ tạm.
+  void copySensitiveText(String text);
+}

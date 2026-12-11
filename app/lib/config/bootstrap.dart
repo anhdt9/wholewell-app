@@ -32,6 +32,7 @@ import '../data/repositories/water_schedule_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/backup_file_service.dart';
 import '../data/services/barcode_service.dart';
+import '../data/services/screen_privacy_service.dart';
 import '../data/services/web_link_service.dart';
 import '../data/services/drive/drive_backup_files.dart';
 import '../data/services/drive/drive_pending_delete_store.dart';
@@ -86,6 +87,7 @@ Future<AppBootstrap> bootstrap() async {
     labelAi: PigeonLabelAiService(),
     barcodeService: const MobileScannerBarcodeService(),
     webLinks: const PlatformBridgeWebLinkService(),
+    screenPrivacy: const PlatformBridgeScreenPrivacyService(),
     notifications: PigeonNotificationService(),
     backupFiles: const PlatformBridgeBackupFileService(),
     googleAuth: googleAuth,
@@ -131,7 +133,9 @@ class AppBootstrap implements SessionLifecycle {
     required DriveBackupFiles driveBackupFiles,
     required DrivePendingDeleteStore drivePendingDeleteStore,
     WebLinkService? webLinks,
+    ScreenPrivacyService? screenPrivacy,
   }) : webLinks = webLinks ?? FakeWebLinkService(),
+       screenPrivacy = screenPrivacy ?? FakeScreenPrivacyService(),
        _openFoodLibrary = openFoodLibrary,
        _openDsldLibrary = openDsldLibrary,
        _backupFiles = backupFiles,
@@ -214,6 +218,9 @@ class AppBootstrap implements SessionLifecycle {
 
   /// Mở trang nguồn số liệu bằng trình duyệt; bản giả khi không truyền (test, nền tảng chưa hỗ trợ).
   final WebLinkService webLinks;
+
+  /// Chặn chụp màn hình, chép có đánh dấu nhạy cảm khi hiện mã khôi phục; bản giả khi không truyền.
+  final ScreenPrivacyService screenPrivacy;
   final NotificationService notifications;
   final BackupFileService _backupFiles;
   final Future<FoodLibraryRepository> Function()? _openFoodLibrary;
