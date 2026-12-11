@@ -359,6 +359,15 @@ class ProductDetailScreen extends StatelessWidget {
                   trailing: chevron,
                   onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
                 ),
+                // Lịch sử hộp, chỉ khi có hộp đã dùng hết (đặc tả stock-overview-expiry).
+                if (detail.boxes.where((b) => b.remaining <= 0).length case final n when n > 0)
+                  ListRow(
+                    key: const ValueKey('finished-boxes-row'),
+                    leading: const IconBadge(AppDuotone.archive),
+                    title: l10n.finishedBoxesRow(n),
+                    trailing: chevron,
+                    onTap: () => context.pushOnce<void>(AppRoutes.finishedBoxes(p.id)),
+                  ),
               ],
             ),
           ),

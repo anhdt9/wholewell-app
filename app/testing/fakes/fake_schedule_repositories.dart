@@ -355,16 +355,19 @@ class FakeSupplementRepository implements SupplementRepository {
     }
   }
 
-  FakeHandle<V> _handle<V>(V Function() read, VoidCallback onChange) {
+  FakeHandle<V> _handle<V>(V Function() read, VoidCallback onChange, [Object? Function()? error]) {
     late final FakeHandle<V> h;
-    h = FakeHandle<V>(read, onChange, (_) => _handles.remove(h));
+    h = FakeHandle<V>(read, onChange, (_) => _handles.remove(h), error);
     _handles.add(h);
     return h;
   }
 
+  /// Lỗi đọc danh sách sản phẩm giả lập (khác null thì handle chưa có giá trị).
+  Object? catalogError;
+
   @override
   CacheHandle<SupplementCatalog> watchCatalog(VoidCallback onChange, {bool includeArchived = false}) =>
-      _handle(() => catalog, onChange);
+      _handle(() => catalog, onChange, () => catalogError);
 
   @override
   Future<SupplementCatalog> readCatalog({bool includeArchived = false}) async => catalog;

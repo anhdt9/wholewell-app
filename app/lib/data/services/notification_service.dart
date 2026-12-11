@@ -8,7 +8,7 @@ import 'package:journal_db/models.dart' show allWeekdays;
 
 import '../../platform/messages.g.dart';
 
-enum NotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule }
+enum NotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule, openStock }
 
 class NotificationAction {
   final NotificationActionKind kind;
@@ -86,6 +86,10 @@ class ReminderEntry {
 /// "{tên}: còn {số} {đơn vị}" trên thông báo, null khi không hiện tên.
 typedef LowStockEntry = ({int productId, String day, String? text});
 
+/// Một hộp tới tháng hết hạn (đặc tả stock-overview-expiry): `day` là ngày nhắc (`YYYY-MM-DD`, ngày 1 của tháng hết
+/// hạn); `text` là dòng "{tên} · hạn {MM/yyyy}" trên thông báo.
+typedef ExpiryEntry = ({int boxId, String day, String? text});
+
 /// Một giờ uống nước cần nhắc (đặc tả water-schedule): mã giờ, phút trong ngày, lượng đã định dạng ("200 ml"), ngày đầu
 /// tiên giờ có hiệu lực (`YYYY-MM-DD`).
 typedef WaterReminderSlot = ({int slotId, int timeOfDayMinutes, String amountText, String startsOn});
@@ -116,6 +120,11 @@ abstract interface class NotificationService {
     required List<LowStockEntry> entries,
     required List<int> lowProductIds,
   });
+
+  /// Thông báo chung "Có hộp tới tháng hết hạn" lúc 9 giờ sáng (đặc tả stock-overview-expiry), cùng kênh với "sắp hết":
+  /// [entries] là hộp còn số có hạn dùng từ tháng này trở đi, [dueBoxIds] là hộp đã tới ngày nhắc; mỗi hộp một lần.
+  /// [enabled] false: hủy chuông và xóa danh sách.
+  Future<void> syncExpiry({required bool enabled, required List<ExpiryEntry> entries, required List<int> dueBoxIds});
 
   /// Nhắc uống nước (đặc tả water-schedule): thay toàn bộ các giờ và các giờ đã đánh dấu (uống hoặc bỏ qua) trong [day].
   /// Kênh riêng, mỗi lúc một thông báo. [enabled] false: hủy chuông, thông báo và lần nhắc lại.
@@ -183,6 +192,7 @@ class PigeonNotificationService implements NotificationService {
       PbNotificationActionKind.openTodayDoses => NotificationActionKind.openTodayDoses,
       PbNotificationActionKind.openSupplements => NotificationActionKind.openSupplements,
       PbNotificationActionKind.openWaterSchedule => NotificationActionKind.openWaterSchedule,
+      PbNotificationActionKind.openStock => NotificationActionKind.openStock,
     },
     timeOfDayMinutes: a.timeOfDayMinutes,
     scheduleIds: a.scheduleIds,
@@ -230,6 +240,12 @@ class PigeonNotificationService implements NotificationService {
   }) => _api.syncLowStock(enabled, [
     for (final e in entries) PbLowStockEntry(productId: e.productId, day: e.day, text: e.text),
   ], lowProductIds);
+
+  @override
+  Future<void> syncExpiry({required bool enabled, required List<ExpiryEntry> entries, required List<int> dueBoxIds}) =>
+      _api.syncExpiry(enabled, [
+        for (final e in entries) PbExpiryEntry(boxId: e.boxId, day: e.day, text: e.text),
+      ], dueBoxIds);
 
   @override
   Future<void> syncWater({
@@ -335,6 +351,9 @@ class FakeNotificationService implements NotificationService {
 
   /// Lần [syncLowStock] gần nhất (null: chưa gọi).
   ({bool enabled, List<LowStockEntry> entries, List<int> lowProductIds})? lowStock;
+
+  /// Lần [syncExpiry] gần nhất (null: chưa gọi).
+  ({bool enabled, List<ExpiryEntry> entries, List<int> dueBoxIds})? expiry;
   final List<int> canceledWindows = [];
 
   /// Lần [syncWater] gần nhất (null: chưa gọi) và số lần đã gọi.
@@ -415,6 +434,15 @@ class FakeNotificationService implements NotificationService {
     required List<int> lowProductIds,
   }) async {
     lowStock = (enabled: enabled, entries: List.unmodifiable(entries), lowProductIds: List.unmodifiable(lowProductIds));
+  }
+
+  @override
+  Future<void> syncExpiry({
+    required bool enabled,
+    required List<ExpiryEntry> entries,
+    required List<int> dueBoxIds,
+  }) async {
+    expiry = (enabled: enabled, entries: List.unmodifiable(entries), dueBoxIds: List.unmodifiable(dueBoxIds));
   }
 
   @override

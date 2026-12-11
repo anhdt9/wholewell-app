@@ -18,6 +18,7 @@ import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
+import '../../../domain/use_cases/stock_overview_use_case.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 
 /// Một dòng xem trước trên thẻ lịch uống ở tab Bổ sung: giờ (`timeOfDay` null là lịch không giờ cố định) và tên các
@@ -105,6 +106,20 @@ class SupplementsViewModel extends ChangeNotifier {
   bool get failed => _catalog?.error != null;
 
   List<ProductSummary> get products => _catalog?.value.products ?? const [];
+
+  List<ProductSummary>? _overviewOf;
+  StockOverview _overview = StockOverview.empty;
+
+  /// Nhóm của màn Kho, cho dòng "Kho · 2 sắp hết · 1 sắp hết hạn" (đặc tả stock-overview-expiry); tính lại khi danh sách
+  /// sản phẩm đổi.
+  StockOverview get stockOverviewSummary {
+    final list = products;
+    if (!identical(list, _overviewOf)) {
+      _overviewOf = list;
+      _overview = stockOverview(list, clock.now());
+    }
+    return _overview;
+  }
 
   /// Số sản phẩm đã lưu trữ (dòng "Đã lưu trữ" ở cuối danh sách; đặc tả archived-products).
   int get archivedCount => _archived?.value.length ?? 0;

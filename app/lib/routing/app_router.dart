@@ -78,16 +78,20 @@ import '../ui/water/widgets/water_slot_screen.dart';
 import '../ui/schedule/view_models/today_doses_view_model.dart';
 import '../ui/schedule/view_models/unmarked_doses_view_model.dart';
 import '../ui/supplements/view_models/archived_products_view_model.dart';
+import '../ui/supplements/view_models/finished_boxes_view_model.dart';
 import '../ui/supplements/view_models/product_boxes_view_model.dart';
 import '../ui/supplements/view_models/product_detail_view_model.dart';
 import '../ui/supplements/view_models/scan_product_view_model.dart';
+import '../ui/supplements/view_models/stock_overview_view_model.dart';
 import '../ui/supplements/view_models/supplement_dose_view_model.dart';
 import '../ui/supplements/view_models/supplements_view_model.dart';
 import '../ui/supplements/widgets/archived_products_screen.dart';
+import '../ui/supplements/widgets/finished_boxes_screen.dart';
 import '../ui/supplements/widgets/product_boxes_screen.dart';
 import '../ui/today/view_models/today_view_model.dart';
 import '../ui/supplements/widgets/product_detail_screen.dart';
 import '../ui/supplements/widgets/scan_product_screen.dart';
+import '../ui/supplements/widgets/stock_overview_screen.dart';
 import '../ui/supplements/widgets/supplement_dose_screen.dart';
 import '../ui/schedule/widgets/timetable_screen.dart';
 import '../ui/schedule/widgets/today_doses_screen.dart';
@@ -151,6 +155,12 @@ abstract final class AppRoutes {
   /// Chi tiết sản phẩm bổ sung và Quản lý hộp của nó (route con của [home]).
   static String product(int id) => '/product/$id';
   static String productBoxes(int id) => '/product/$id/boxes';
+
+  /// Hộp đã dùng hết của sản phẩm (đặc tả stock-overview-expiry).
+  static String finishedBoxes(int id) => '/product/$id/finished-boxes';
+
+  /// Màn Kho: cả kho một lần (route con của [home]; đặc tả stock-overview-expiry).
+  static const stock = '/stock';
 
   /// Chi tiết chất [nutrientId] (route con của [home], mở từ danh sách vi chất trên Hôm nay); [sevenDays] mở sẵn chế độ
   /// 7 ngày (`?mode=7d`, đặc tả nutrients-7-day-view).
@@ -219,6 +229,7 @@ bool isHomeLocation(String path) =>
     path.startsWith('${AppRoutes.backup}/') ||
     path == AppRoutes.addProduct ||
     path == AppRoutes.archivedProducts ||
+    path == AppRoutes.stock ||
     path == AppRoutes.logSupplement ||
     path == AppRoutes.logWater ||
     path == AppRoutes.logWorkout ||
@@ -427,6 +438,13 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             ],
           ),
           GoRoute(
+            path: AppRoutes.stock.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => StockOverviewViewModel(supplements: context.read<SupplementRepository>()),
+              builder: (context, _) => StockOverviewScreen(viewModel: context.read<StockOverviewViewModel>()),
+            ),
+          ),
+          GoRoute(
             path: AppRoutes.unmarkedDoses.substring(1),
             builder: (_, state) {
               final productId = int.tryParse(state.uri.queryParameters['product'] ?? '');
@@ -560,6 +578,18 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                     create: (context) =>
                         ProductBoxesViewModel(supplements: context.read<SupplementRepository>(), productId: id),
                     builder: (context, _) => ProductBoxesScreen(viewModel: context.read<ProductBoxesViewModel>()),
+                  );
+                },
+              ),
+              GoRoute(
+                path: 'finished-boxes',
+                builder: (_, state) {
+                  final id = int.parse(state.pathParameters['id']!);
+                  return ChangeNotifierProvider(
+                    key: ValueKey(id),
+                    create: (context) =>
+                        FinishedBoxesViewModel(supplements: context.read<SupplementRepository>(), productId: id),
+                    builder: (context, _) => FinishedBoxesScreen(viewModel: context.read<FinishedBoxesViewModel>()),
                   );
                 },
               ),

@@ -40,6 +40,10 @@ class ReminderScheduler(
         const val KEY_LOW_ENTRIES = "low_stock_entries"
         const val KEY_LOW_FIRED = "low_stock_fired"
         const val LOW_STOCK_NOTIF_ID = 9002
+        const val KEY_EXPIRY_ON = "expiry_on"
+        const val KEY_EXPIRY_ENTRIES = "expiry_entries"
+        const val KEY_EXPIRY_FIRED = "expiry_fired"
+        const val EXPIRY_NOTIF_ID = 9003
         const val REQUEST_CODE_PERMISSION = 4201
         const val UL_ALERT_NOTIF_ID = 9001
         /** Nhóm không có bản tóm tắt, chỉ để thông báo không kêu. */
@@ -57,6 +61,7 @@ class ReminderScheduler(
         private const val SNOOZE_ACTION_BASE = 200_000
         private const val SNOOZE_TRIGGER_BASE = 300_000
         private const val LOW_STOCK_REQUEST = 400_000
+        private const val EXPIRY_REQUEST = 410_000
 
         fun notificationIdForTime(minutesOfDay: Int): Int = 1000 + (minutesOfDay and 0x7FFF)
 
@@ -254,9 +259,67 @@ class ReminderScheduler(
                 .setStyle(Notification.BigTextStyle().bigText(body))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
-                .setContentIntent(activityIntent(ctx, "openSupplements", LOW_STOCK_REQUEST + 1, 0, emptyList(), ""))
+                // Đặc tả stock-overview-expiry: chạm mở màn Kho.
+                .setContentIntent(activityIntent(ctx, "openStock", LOW_STOCK_REQUEST + 1, 0, emptyList(), ""))
                 .build()
             notificationManager(ctx).notify(LOW_STOCK_NOTIF_ID, notif)
+        }
+
+        private fun expiryPendingIntent(ctx: Context, flags: Int): PendingIntent? {
+            val intent = Intent(ctx, ReminderReceiver::class.java).apply { action = ReminderReceiver.ACTION_EXPIRY }
+            return PendingIntent.getBroadcast(ctx, EXPIRY_REQUEST, intent, flags or PendingIntent.FLAG_IMMUTABLE)
+        }
+
+        /** Đặt (hoặc hủy) chuông "tới tháng hết hạn" kế tiếp theo danh sách đã lưu (mỗi mục là một hộp). */
+        fun armExpiry(ctx: Context) {
+            val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val at = if (prefs.getBoolean(KEY_EXPIRY_ON, false)) {
+                ReminderLogic.nextLowStockAlarmMillis(
+                    ReminderLogic.decodeLowStock(prefs.getString(KEY_EXPIRY_ENTRIES, null)),
+                    ReminderLogic.decodeIds(prefs.getString(KEY_EXPIRY_FIRED, null)),
+                    System.currentTimeMillis(),
+                )
+            } else {
+                null
+            }
+            if (at == null) {
+                expiryPendingIntent(ctx, PendingIntent.FLAG_NO_CREATE)?.let {
+                    am.cancel(it)
+                    it.cancel()
+                }
+                return
+            }
+            expiryPendingIntent(ctx, PendingIntent.FLAG_UPDATE_CURRENT)?.let { arm(am, at, it) }
+        }
+
+        /** Chuông "tới tháng hết hạn" tới: báo các hộp đã tới ngày nhắc mà chưa báo, ghi nhớ, rồi đặt chuông kế tiếp. */
+        fun fireExpiry(ctx: Context) {
+            val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            if (prefs.getBoolean(KEY_EXPIRY_ON, false)) {
+                val entries = ReminderLogic.decodeLowStock(prefs.getString(KEY_EXPIRY_ENTRIES, null))
+                val fired = ReminderLogic.decodeIds(prefs.getString(KEY_EXPIRY_FIRED, null))
+                val due = ReminderLogic.lowStockDue(entries, fired, today())
+                if (due.isNotEmpty()) {
+                    showExpiryNotice(ctx, ReminderLogic.lowStockBody(due))
+                    prefs.edit().putString(KEY_EXPIRY_FIRED, ReminderLogic.encodeIds(fired + due.map { it.productId })).apply()
+                }
+            }
+            armExpiry(ctx)
+        }
+
+        private fun showExpiryNotice(ctx: Context, body: String) {
+            ensureChannels(ctx)
+            val notif = Notification.Builder(ctx, NOTIF_LOW_STOCK_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_wholewell)
+                .setContentTitle(ReminderLogic.TEXT_EXPIRY_TITLE)
+                .setContentText(body)
+                .setStyle(Notification.BigTextStyle().bigText(body))
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setContentIntent(activityIntent(ctx, "openStock", EXPIRY_REQUEST + 1, 0, emptyList(), ""))
+                .build()
+            notificationManager(ctx).notify(EXPIRY_NOTIF_ID, notif)
         }
 
         /** Máy khởi động lại hay đổi giờ: đặt lại các lần nhắc lại còn trong khung 2 giờ. */
@@ -505,6 +568,7 @@ class ReminderScheduler(
                 "openUlAlerts" -> PbNotificationActionKind.OPEN_UL_ALERTS
                 "openSupplements" -> PbNotificationActionKind.OPEN_SUPPLEMENTS
                 "openWaterSchedule" -> PbNotificationActionKind.OPEN_WATER_SCHEDULE
+                "openStock" -> PbNotificationActionKind.OPEN_STOCK
                 else -> PbNotificationActionKind.OPEN_TODAY_DOSES
             },
             timeOfDayMinutes = timeOfDay?.toLong(),
@@ -633,6 +697,26 @@ class ReminderScheduler(
             .apply()
         if (!enabled) notificationManager(context).cancel(LOW_STOCK_NOTIF_ID)
         armLowStock(context)
+    }
+
+    override fun syncExpiry(enabled: Boolean, entries: List<PbExpiryEntry>, dueBoxIds: List<Long>) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        // Hộp không còn tới ngày nhắc (đổi hạn dùng sang tháng sau, dùng hết, xóa) thì quên, để hạn mới nhắc được lại.
+        val fired = if (enabled) {
+            ReminderLogic.pruneFired(
+                ReminderLogic.decodeIds(prefs.getString(KEY_EXPIRY_FIRED, null)),
+                dueBoxIds.map { it.toInt() }.toSet(),
+            )
+        } else {
+            emptySet()
+        }
+        prefs.edit()
+            .putBoolean(KEY_EXPIRY_ON, enabled)
+            .putString(KEY_EXPIRY_ENTRIES, ReminderLogic.encodeLowStock(if (enabled) entries.map { LowStockEntry(it.boxId.toInt(), it.day, it.text) } else emptyList()))
+            .putString(KEY_EXPIRY_FIRED, ReminderLogic.encodeIds(fired))
+            .apply()
+        if (!enabled) notificationManager(context).cancel(EXPIRY_NOTIF_ID)
+        armExpiry(context)
     }
 
     override fun syncWater(enabled: Boolean, slots: List<PbWaterSlot>, day: String, handledSlotIds: List<Long>) {

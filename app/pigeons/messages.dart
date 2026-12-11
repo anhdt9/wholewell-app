@@ -13,7 +13,7 @@ import 'package:pigeon/pigeon.dart';
   ),
 )
 /// Thao tác từ thông báo nhắc giờ.
-enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule }
+enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule, openStock }
 
 class PbNotificationAction {
   PbNotificationAction({required this.kind, this.timeOfDayMinutes, required this.scheduleIds, this.day});
@@ -90,6 +90,15 @@ class PbLowStockEntry {
   String? text;
 }
 
+/// Một hộp tới tháng hết hạn (đặc tả stock-overview-expiry): mã hộp, ngày nhắc (`YYYY-MM-DD`, ngày 1 của tháng hết
+/// hạn) và [text] là dòng "{tên} · hạn {MM/yyyy}" trên thông báo.
+class PbExpiryEntry {
+  PbExpiryEntry({required this.boxId, required this.day, this.text});
+  int boxId;
+  String day;
+  String? text;
+}
+
 /// Nhắc giờ uống bổ sung (AlarmManager, Notification).
 @HostApi()
 abstract class ReminderHostApi {
@@ -113,6 +122,11 @@ abstract class ReminderHostApi {
   /// kèm ngày bắt đầu; [lowProductIds] là các sản phẩm đang sắp hết (để quên sản phẩm đã nhập thêm hàng, báo được lại).
   /// Chuông 9 giờ sáng; mỗi sản phẩm một lần mỗi đợt sắp hết. [enabled] false: hủy chuông và xóa danh sách.
   void syncLowStock(bool enabled, List<PbLowStockEntry> entries, List<int> lowProductIds);
+
+  /// Thông báo chung "Có hộp tới tháng hết hạn" (đặc tả stock-overview-expiry): [entries] là các hộp còn số có hạn dùng
+  /// từ tháng này trở đi; [dueBoxIds] là các hộp đã tới ngày nhắc (để quên hộp đã đổi hạn dùng, nhắc được lại). Chuông 9
+  /// giờ sáng, cùng kênh với "sắp hết"; mỗi hộp một lần. [enabled] false: hủy chuông và xóa danh sách.
+  void syncExpiry(bool enabled, List<PbExpiryEntry> entries, List<int> dueBoxIds);
 
   /// Nhắc uống nước (đặc tả water-schedule): thay toàn bộ các giờ, kèm các giờ đã đánh dấu (uống hoặc bỏ qua) trong
   /// ngày [day]. Mỗi lúc một thông báo, kênh riêng; giờ đã đánh dấu không kêu, thông báo đang hiện của nó bị hủy.

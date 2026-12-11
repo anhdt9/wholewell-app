@@ -207,7 +207,8 @@ enum class PbNotificationActionKind(val raw: Int) {
   OPEN_TODAY_DOSES(1),
   OPEN_UL_ALERTS(2),
   OPEN_SUPPLEMENTS(3),
-  OPEN_WATER_SCHEDULE(4);
+  OPEN_WATER_SCHEDULE(4),
+  OPEN_STOCK(5);
 
   companion object {
     private val pigeonValues = values()
@@ -558,6 +559,56 @@ data class PbLowStockEntry (
     return "PbLowStockEntry(productId=$productId, day=$day, text=$text)"
   }
 }
+
+/**
+ * Một hộp tới tháng hết hạn (đặc tả stock-overview-expiry): mã hộp, ngày nhắc (`YYYY-MM-DD`, ngày 1 của tháng hết
+ * hạn) và [text] là dòng "{tên} · hạn {MM/yyyy}" trên thông báo.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PbExpiryEntry (
+  val boxId: Long,
+  val day: String,
+  val text: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PbExpiryEntry {
+      val boxId = pigeonVar_list[0] as Long
+      val day = pigeonVar_list[1] as String
+      val text = pigeonVar_list[2] as String?
+      return PbExpiryEntry(boxId, day, text)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      boxId,
+      day,
+      text,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PbExpiryEntry
+    return MessagesPigeonUtils.deepEquals(this.boxId, other.boxId) && MessagesPigeonUtils.deepEquals(this.day, other.day) && MessagesPigeonUtils.deepEquals(this.text, other.text)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.boxId)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.day)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.text)
+    return result
+  }
+  override fun toString(): String {
+    return "PbExpiryEntry(boxId=$boxId, day=$day, text=$text)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -601,6 +652,11 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
           PbLowStockEntry.fromList(it)
         }
       }
+      137.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PbExpiryEntry.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -638,6 +694,10 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(136)
         writeValue(stream, value.toList())
       }
+      is PbExpiryEntry -> {
+        stream.write(137)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -665,6 +725,12 @@ interface ReminderHostApi {
    * Chuông 9 giờ sáng; mỗi sản phẩm một lần mỗi đợt sắp hết. [enabled] false: hủy chuông và xóa danh sách.
    */
   fun syncLowStock(enabled: Boolean, entries: List<PbLowStockEntry>, lowProductIds: List<Long>)
+  /**
+   * Thông báo chung "Có hộp tới tháng hết hạn" (đặc tả stock-overview-expiry): [entries] là các hộp còn số có hạn dùng
+   * từ tháng này trở đi; [dueBoxIds] là các hộp đã tới ngày nhắc (để quên hộp đã đổi hạn dùng, nhắc được lại). Chuông 9
+   * giờ sáng, cùng kênh với "sắp hết"; mỗi hộp một lần. [enabled] false: hủy chuông và xóa danh sách.
+   */
+  fun syncExpiry(enabled: Boolean, entries: List<PbExpiryEntry>, dueBoxIds: List<Long>)
   /**
    * Nhắc uống nước (đặc tả water-schedule): thay toàn bộ các giờ, kèm các giờ đã đánh dấu (uống hoặc bỏ qua) trong
    * ngày [day]. Mỗi lúc một thông báo, kênh riêng; giờ đã đánh dấu không kêu, thông báo đang hiện của nó bị hủy.
@@ -810,6 +876,26 @@ interface ReminderHostApi {
             val lowProductIdsArg = args[2] as List<Long>
             val wrapped: List<Any?> = try {
               api.syncLowStock(enabledArg, entriesArg, lowProductIdsArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderHostApi.syncExpiry$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val entriesArg = args[1] as List<PbExpiryEntry>
+            val dueBoxIdsArg = args[2] as List<Long>
+            val wrapped: List<Any?> = try {
+              api.syncExpiry(enabledArg, entriesArg, dueBoxIdsArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
