@@ -1008,6 +1008,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Hôm nay:** chỉ có buổi tập là hoạt động tự thêm để trống calo thì "Tiêu hao khi tập" ghi "Chưa có số calo" (theo [custom-activity](specs/custom-activity.md)), không ghi 0 kcal; có cả buổi đã có số thì ghi chú "Chưa gồm 1 buổi tập chưa có số calo."
     - **Không sửa:** giới hạn vanadi ở tuổi 18 lấy 1,8 mg là quy tắc đã duyệt ("12 tháng trước mốc tuổi lấy mức thấp hơn", [engine-v2](specs/engine-v2.md)). Niacin, vitamin E trên nhãn thực phẩm tính là tăng cường là cố ý (quy tắc 3, dạng chưa rõ tính thận trọng).
     - **Chờ chủ dự án quyết:** niacin món tăng cường của thư viện; chữ "Thiếu"; mẫu số tỷ lệ đạm, béo, bột đường; phút tập tạ; tuổi ngoài 19–59 của bảng MET; khối lượng món cháo, món nước; chọn dạng folate khi sửa thành phần; đường từ bổ sung theo bữa; este vitamin E; hiện chỉ số vận động 7 ngày.
+202. **Tóm tắt nhóm chất ở Hôm nay bỏ chữ "Thiếu"** (chủ dự án duyệt 11/12/2026 theo rà soát an toàn dinh dưỡng, mục 4; [thiết kế nutrient-groups](design/nutrient-groups.md); nhánh `fix/chu-duoi-muc-tham-chieu`). "Đủ 6/12 · Thiếu 5 · Vượt 1" thành "Đủ 6/12 · 5 dưới mức · Vượt 1": app chỉ biết lượng đã ghi, chưa đủ để nói thiếu chất. Nhãn trợ năng của nhóm đọc theo cùng câu.
 
 ## Để sau MVP (giai đoạn 2)
 

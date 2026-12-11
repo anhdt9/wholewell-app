@@ -6985,10 +6985,10 @@ abstract class AppLocalizations {
   /// **'Đủ {count}/{total}'**
   String todayGroupAdequate(int count, int total);
 
-  /// Hôm nay: tóm tắt nhóm nhiều chất, số chất dưới mức khuyến nghị.
+  /// Hôm nay: tóm tắt nhóm nhiều chất, số chất có lượng đã ghi dưới mức khuyến nghị hoặc mức tham chiếu. Không dùng chữ "Thiếu": app chỉ biết lượng đã ghi, chưa đủ để kết luận thiếu chất (chủ dự án duyệt 11/12/2026).
   ///
   /// In vi, this message translates to:
-  /// **'Thiếu {count}'**
+  /// **'{count} dưới mức'**
   String todayGroupUnder(int count);
 
   /// Hôm nay: tóm tắt nhóm nhiều chất, số chất vượt giới hạn an toàn.

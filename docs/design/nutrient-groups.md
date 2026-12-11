@@ -29,7 +29,7 @@ flowchart LR
 
 ```
 Vitamin và khoáng chất
-[Tất cả][Có bổ sung][Thiếu][Vượt]            ← bộ lọc như hiện nay
+[Tất cả][Có bổ sung][Dưới mức][Vượt]            ← bộ lọc như hiện nay
 ┌──────────────────────────────────┐
 │ Magie                  350 / 420 ⌄│  ← nhóm đóng: tổng, thanh, mũi tên mở
 │ ▓▓▓▓▓▓▓▓░░                       │
@@ -45,12 +45,12 @@ Vitamin và khoáng chất
 ├──────────────────────────────────┤
 │ Vitamin D3            50 / 15 µg ⌄│
 │ Vitamin tổng hợp                 ⌄│
-│ Đủ 6/12 · Thiếu 5 · Vượt 1       │  ← tóm tắt dưới tên (khi làm, 07/12)
+│ Đủ 6/12 · 5 dưới mức · Vượt 1    │  ← tóm tắt dưới tên (khi làm, 07/12; "Thiếu" đổi thành "dưới mức" 11/12)
 │ ▮▮▮▮▮▮▯▯▯▯▯▮                     │  ← mỗi chất một ô: đủ xanh, vượt đỏ
 │ Vitamin C                ...     ›│  ← một nguồn: không mở, sang Chi tiết chất
 │ Kẽm                      ...     ⌄│
 │ Omega-3                          ⌄│
-│ Đủ 0/1 · Thiếu 1 · EPA + DHA 600 mg│
+│ Đủ 0/1 · 1 dưới mức · EPA + DHA 600 mg│
 └──────────────────────────────────┘
 │ Các chất khác (11)               ⌄│  ← dòng gập mở như "Thành phần mỗi khẩu phần"
 ```
@@ -60,7 +60,7 @@ Vitamin và khoáng chất
 - **Vitamin tổng hợp** mở ra từng chất, nhóm B trước: B1, B2, B3, B5, B6, B7, B9, B12, choline, rồi A, retinol, E, K. Mỗi chất một dòng như dòng chất hiện nay, chạm mở Chi tiết chất.
 - **Omega-3** mở ra: ALA (có thanh) và dòng "EPA + DHA {lượng} · chưa có mức tham chiếu" (không thanh).
 - **Chất khác:** dòng gập mở "Các chất khác ({n})" cùng kiểu "Thành phần mỗi khẩu phần ({n})" ở Chi tiết sản phẩm (không viền, mũi tên ở đuôi, chạm cả dòng để mở hay đóng; chủ dự án yêu cầu 07/12/2026, thay nút "Hiện thêm {n} chất" và "Thu gọn"). Mở thì là danh sách phẳng như hiện nay.
-- Mặc định tất cả nhóm đóng. Khi bật bộ lọc (Thiếu, Vượt…) thì nhóm nhiều chất có chất khớp tự mở, chỉ hiện các chất khớp; nhóm một chất giữ đóng; chất khác khớp lọc hiện luôn, không có dòng gập.
+- Mặc định tất cả nhóm đóng. Khi bật bộ lọc (Dưới mức, Vượt…) thì nhóm nhiều chất có chất khớp tự mở, chỉ hiện các chất khớp; nhóm một chất giữ đóng; chất khác khớp lọc hiện luôn, không có dòng gập.
 
 ### Khung "Cảnh báo hôm nay" (thay thẻ Đường và muối)
 
@@ -119,7 +119,7 @@ Chủ dự án chọn 08/12/2026; gọn lại sau rà M3 cùng ngày. Luôn ở 
 | Vị trí | Chữ hiển thị |
 |---|---|
 | Nhóm | Magie · Canxi · Vitamin D3 · Vitamin tổng hợp · Vitamin C · Kẽm · Omega-3 |
-| Tóm tắt nhóm nhiều chất | Đủ {a}/{n} · Thiếu {b} · Vượt {c} |
+| Tóm tắt nhóm nhiều chất | Đủ {a}/{n} · {b} dưới mức · Vượt {c} |
 | Hàng thực phẩm | Từ thực phẩm |
 | Hàng sản phẩm | {tên sản phẩm}; dòng phụ: tên dạng trong gói, hoặc "Dạng chưa rõ" |
 | Dạng chưa rõ | Dạng chưa rõ |
