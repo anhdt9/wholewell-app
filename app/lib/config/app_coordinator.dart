@@ -488,11 +488,7 @@ class AppCoordinator {
     if (_disposed || day == null || upcoming == null || catalog == null || settings == null) return;
     if (!day.loaded || !upcoming.loaded || !catalog.loaded || !settings.loaded || reminderDay == null) return;
     final enabled = settings.value.notificationConsent != null;
-    final slots = ReminderSyncUseCase.slots(
-      schedules: upcoming.value,
-      products: catalog.value.products,
-      showDetails: settings.value.dayTimes.reminderShowDetails,
-    );
+    final slots = ReminderSyncUseCase.slots(schedules: upcoming.value, products: catalog.value.products);
     if (_forceSync) _syncedLowKey = null;
     if (_forceSync || enabled != _syncedEnabled || !_sameSlots(slots, _syncedSlots)) {
       // Xóa cờ trước khi chờ: yêu cầu đồng bộ mới đến trong lúc chờ không bị xóa theo. Lỗi thì đặt lại cờ để lần sau
@@ -515,8 +511,7 @@ class AppCoordinator {
     final low = lowOn
         ? planLowStock(catalog.value.products, clock.now())
         : (entries: const <LowStockItem>[], lowProductIds: const <int>[]);
-    // Tên và số còn lại trên thông báo chỉ khi bật "Hiện tên sản phẩm trên thông báo" (chủ dự án yêu cầu 08/12/2026).
-    final showNames = settings.value.dayTimes.reminderShowDetails;
+    // Tên và số còn lại của từng sản phẩm (chủ dự án yêu cầu 08/12/2026; luôn hiện từ 11/12/2026).
     final l10n = lookupAppLocalizations(const Locale('vi'));
     final byId = {for (final p in catalog.value.products) p.product.id: p.product};
     final lowEntries = <LowStockEntry>[
@@ -525,12 +520,12 @@ class AppCoordinator {
           productId: e.productId,
           day: e.day,
           text: switch (byId[e.productId]) {
-            final product? when showNames => l10n.lowStockNotifLine(
+            final product? => l10n.lowStockNotifLine(
               product.name.replaceAll(RegExp(r'\s+'), ' '),
               fmt(e.remaining.roundToDouble()),
               l10n.countUnit(product.countUnit),
             ),
-            _ => null,
+            null => null,
           },
         ),
     ];

@@ -125,7 +125,7 @@ void main() {
           {low: 'Magie: còn 8 viên', plenty: 'Kẽm: còn 32 viên'},
         );
 
-        // Tắt "Hiện tên sản phẩm trên thông báo": chỉ câu chung, không tên.
+        // Dữ liệu cũ đã tắt hiện tên: vẫn nêu tên và số còn lại (chủ dự án bỏ công tắc 11/12/2026).
         unawaited(
           (() async {
             final dayTimes = (await state.settingsRepository.read()).dayTimes;
@@ -133,7 +133,10 @@ void main() {
           })(),
         );
         async.flushMicrotasks();
-        expect([for (final e in scheduler.lowStock!.entries) e.text], [null, null]);
+        expect(
+          {for (final e in scheduler.lowStock!.entries) e.productId: e.text},
+          {low: 'Magie: còn 8 viên', plenty: 'Kẽm: còn 32 viên'},
+        );
 
         // Tắt công tắc riêng: hủy.
         unawaited(state.settingsRepository.setLowStockNotice(false));
@@ -203,7 +206,7 @@ void main() {
 
       final vm = await open(consent);
       expect(find.text('Báo khi sản phẩm sắp hết'), findsOneWidget);
-      expect(find.text('Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm.'), findsOneWidget);
+      expect(find.text('Một thông báo lúc 9 giờ sáng, nêu tên sản phẩm và số còn lại.'), findsOneWidget);
       await tester.tap(find.text('Báo khi sản phẩm sắp hết'));
       await tester.pumpAndSettle();
       expect(vm.lowStockNotice, isFalse);

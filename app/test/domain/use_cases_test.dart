@@ -228,7 +228,7 @@ void main() {
   });
 
   group('ReminderSync', () {
-    test('khung giờ: gom theo giờ, sắp theo giờ, mỗi lịch kèm ngày hiệu lực; chỉ kèm tên khi bật', () {
+    test('khung giờ: gom theo giờ, sắp theo giờ, mỗi lịch kèm ngày hiệu lực và tên sản phẩm', () {
       return withClock(Clock.fixed(_now), () async {
         final journal = InMemoryJournalRepository();
         final a = await journal.addProduct('Vitamin D', CountUnit.tablet, 1);
@@ -240,16 +240,13 @@ void main() {
         final schedules = await journal.schedulesFrom(today);
         final products = await journal.listProducts();
 
-        final shown = ReminderSyncUseCase.slots(schedules: schedules, products: products, showDetails: true);
+        final shown = ReminderSyncUseCase.slots(schedules: schedules, products: products);
         expect([for (final s in shown) s.timeOfDayMinutes], [480, 1200]);
         expect(shown[0].entries, [
           ReminderEntry(scheduleId: sa1, validFrom: today, name: 'Vitamin D'),
           ReminderEntry(scheduleId: sa2, validFrom: today, name: 'Vitamin D'),
         ]);
         expect(shown[1].entries, [ReminderEntry(scheduleId: sb, validFrom: today, name: 'Magie')]);
-        final hidden = ReminderSyncUseCase.slots(schedules: schedules, products: products, showDetails: false);
-        expect(hidden.expand((s) => s.entries).every((e) => e.name == null), isTrue);
-        expect(hidden.toString(), isNot(contains('Vitamin')));
       });
     });
 
@@ -269,11 +266,13 @@ void main() {
         final slots = ReminderSyncUseCase.slots(
           schedules: await journal.schedulesFrom(today),
           products: await journal.listProducts(),
-          showDetails: false,
         );
         expect([for (final s in slots) s.timeOfDayMinutes], [420, 480, 1200]);
         expect(slots[0].entries.single.validTo, tomorrow, reason: '7:00 chỉ tới hết hôm nay');
-        expect(slots[1].entries.single, ReminderEntry(scheduleId: change.newScheduleId, validFrom: tomorrow));
+        expect(
+          slots[1].entries.single,
+          ReminderEntry(scheduleId: change.newScheduleId, validFrom: tomorrow, name: 'Magie'),
+        );
         expect(slots[2].entries.single.validTo, tomorrow, reason: 'lịch đã kết thúc: hết từ mai');
         expect(ReminderSyncUseCase.handledIds(await journal.occurrencesOn(today)), [stop, move]..sort());
       });

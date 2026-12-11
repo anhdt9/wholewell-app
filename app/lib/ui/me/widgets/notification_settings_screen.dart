@@ -85,13 +85,11 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     return _save(cmd, cmd.execute);
   }
 
-  Future<void> _toggleShowDetails(bool v) => _save(_vm.setShowDetails, () => _vm.setShowDetails.execute(v));
-
   Future<void> _toggleLowStock(bool on) => _save(_vm.setLowStock, () => _vm.setLowStock.execute(on));
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _changes([_vm, _vm.enable, _vm.disable, _vm.setShowDetails, _vm.setLowStock]),
+    listenable: _changes([_vm, _vm.enable, _vm.disable, _vm.setLowStock]),
     builder: (context, _) => _build(context),
   );
 
@@ -140,12 +138,6 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     // Tắt: gạt sang tắt ngay trong lúc hủy lịch nhắc, xong thì màn đổi sang lời mời bật.
                     value: !vm.disable.running,
                     onChanged: _toggle,
-                  ),
-                  SwitchRow(
-                    title: l10n.remindersShowDetails,
-                    subtitle: l10n.remindersShowDetailsExample,
-                    value: vm.showDetails,
-                    onChanged: _toggleShowDetails,
                   ),
                   // Thời gian biểu uống nước dùng chung công tắc nhắc giờ (đặc tả water-schedule): vào được cả khi đã tắt
                   // thẻ Nước ở Hiển thị.

@@ -3850,7 +3850,7 @@ abstract class AppLocalizations {
   /// Nhắc giờ: lưu ý quyền riêng tư.
   ///
   /// In vi, this message translates to:
-  /// **'• Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\", không hiện tên chất hay sản phẩm.\n• Nếu bật hiện tên sản phẩm, tên sản phẩm có thể thấy trên màn hình khóa; app vẫn không hiện tên chất hay liều lượng.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
+  /// **'• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
   String get remindersPrivacyNotes;
 
   /// Nhắc giờ: ô đồng ý.
@@ -3874,7 +3874,7 @@ abstract class AppLocalizations {
   /// Nhắc giờ: dòng phụ dưới công tắc nhắc giờ.
   ///
   /// In vi, this message translates to:
-  /// **'Bấm \"Đã uống\" trên thông báo cần mở khóa máy trước khi ghi.'**
+  /// **'Thông báo hiện tên sản phẩm, cả trên màn hình khóa. Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
   String get remindersSwitchHint;
 
   /// Nhắc giờ: tiêu đề nhóm công tắc nhắc uống.
@@ -3888,18 +3888,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Khác'**
   String get remindersGroupOther;
-
-  /// Nhắc giờ: công tắc hiện tên sản phẩm.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hiện tên sản phẩm trên thông báo'**
-  String get remindersShowDetails;
-
-  /// Nhắc giờ: ví dụ dưới công tắc hiện tên sản phẩm.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mặc định màn hình khóa chỉ hiện \"Đến giờ uống\". Bật thì thêm tên, ví dụ \"Vitamin C 500 mg\".'**
-  String get remindersShowDetailsExample;
 
   /// Nhắc giờ: máy chưa cho quyền.
   ///
@@ -6454,7 +6442,7 @@ abstract class AppLocalizations {
   /// Nhắc giờ: giải thích công tắc thông báo sắp hết.
   ///
   /// In vi, this message translates to:
-  /// **'Một thông báo chung lúc 9 giờ sáng, không nêu tên sản phẩm.'**
+  /// **'Một thông báo lúc 9 giờ sáng, nêu tên sản phẩm và số còn lại.'**
   String get remindersLowStockHint;
 
   /// Đặt lịch: tiêu đề nhóm kiểu lặp.
@@ -7105,7 +7093,7 @@ abstract class AppLocalizations {
   /// **'Cảnh báo hôm nay ({count})'**
   String todayWarningsTitle(int count);
 
-  /// Thông báo "Có sản phẩm sắp hết": một dòng mỗi sản phẩm, số còn lại dự kiến sáng ngày báo (chủ dự án yêu cầu 08/12/2026); chỉ khi bật hiện tên trên thông báo.
+  /// Thông báo "Có sản phẩm sắp hết": một dòng mỗi sản phẩm, số còn lại dự kiến sáng ngày báo (chủ dự án yêu cầu 08/12/2026); luôn hiện (chủ dự án bỏ công tắc ẩn tên 11/12/2026).
   ///
   /// In vi, this message translates to:
   /// **'{name}: còn {amount} {unit}'**

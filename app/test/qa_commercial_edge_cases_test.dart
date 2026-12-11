@@ -236,21 +236,12 @@ void main() {
         );
         expect(pid, isNotNull);
         await state.addSchedule(pid, 7 * 60, 1.0, validFrom: dayKey(clock.now()));
-        // Tắt hiện tên: payload không mang tên sản phẩm lẫn chất.
-        await state.saveDayTimesSettings((await state.dayTimesSettings()).copyWith(reminderShowDetails: false));
+        // Thông báo luôn kèm tên sản phẩm (chủ dự án bỏ công tắc 11/12/2026), không có tên chất hay liều lượng.
         startTestCoordinator(state);
         await state.enableNotifications(consentVersion: 'notif-1');
         await pumpEventQueue();
 
         expect(scheduler.syncedSlots, hasLength(1));
-        final hidden = _payload(scheduler.syncedSlots.single);
-        expect(hidden, isNot(contains('Secret')));
-        expect(hidden, isNot(contains('Vitamin')));
-        expect(hidden, isNot(contains('1000')));
-
-        // Bật hiện tên (mặc định): chỉ thêm tên sản phẩm, không có tên chất hay liều lượng.
-        await state.saveDayTimesSettings((await state.dayTimesSettings()).copyWith(reminderShowDetails: true));
-        await pumpEventQueue();
         final shown = _payload(scheduler.syncedSlots.single);
         expect(shown, contains('Biochemical Secret Vitamin C 1000'));
         expect(shown, isNot(contains('vitC')));

@@ -369,10 +369,6 @@ void main() {
         final scheduler = _FlakyScheduler();
         final state = _wait(async, _readyState(notifications: scheduler));
         _wait(async, state.grantNotificationConsent('notif-1'));
-        _wait(
-          async,
-          state.dayTimesSettings().then((d) => state.saveDayTimesSettings(d.copyWith(reminderShowDetails: false))),
-        );
         final pid = _wait(
           async,
           state.createProductWithIngredientsAndBox(

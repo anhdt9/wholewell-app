@@ -329,7 +329,6 @@ void main() {
           _s(4, time: 1260, anytime: true, weekdays: 2),
         ],
         products: const [],
-        showDetails: false,
       );
       expect([for (final s in slots) s.timeOfDayMinutes], [420, 1260]);
       expect([for (final e in slots.first.entries) (e.scheduleId, e.weekdays)], [(1, _mwf), (2, allWeekdays)]);

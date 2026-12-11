@@ -241,13 +241,10 @@ void main() {
     expect((vm.enable.result! as Ok<bool>).value, isFalse, reason: 'máy chưa cho quyền');
     expect(vm.enabled, isTrue, reason: 'đồng ý vẫn lưu như màn cũ');
 
-    await vm.setShowDetails.execute(true);
-    expect(vm.showDetails, isTrue);
-
     await vm.disable.execute();
     expect(scheduler.syncedSlots, isEmpty);
     expect(vm.enabled, isFalse);
-    expect(settings.writes, ['notifications:grant:notif-2', 'dayTimes', 'notifications:withdraw']);
+    expect(settings.writes, ['notifications:grant:notif-3', 'notifications:withdraw']);
 
     await vm.openSystemSettings();
     expect(scheduler.openedSettingsCount, 1);
@@ -317,7 +314,11 @@ void main() {
       await pumpScreen(tester, NotificationSettingsScreen(viewModel: off));
       expect(find.text('Nhận thông báo khi tới giờ uống bổ sung, uống nước.'), findsOneWidget);
       expect(find.textContaining('Nhắc uống nước hiện giờ và lượng nước'), findsOneWidget);
-      expect(find.textContaining('Mặc định màn hình khóa chỉ hiện'), findsOneWidget);
+      expect(
+        find.textContaining('Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Thông báo sắp hết hiện tên sản phẩm và số còn lại'), findsOneWidget);
       expect(find.text('Nhắc uống'), findsNothing);
 
       // Đã bật: không còn đoạn giới thiệu và gạch đầu dòng ở đầu màn; ý của chúng nằm ở dòng phụ từng công tắc.
@@ -329,19 +330,15 @@ void main() {
       await pumpScreen(tester, NotificationSettingsScreen(viewModel: on));
       expect(find.text('Nhận thông báo khi tới giờ uống bổ sung, uống nước.'), findsNothing);
       expect(find.textContaining('• '), findsNothing);
-      expect(find.text('Bấm "Đã uống" trên thông báo cần mở khóa máy trước khi ghi.'), findsOneWidget);
-      await on.setShowDetails.execute(true);
-      await tester.pumpAndSettle();
+      expect(
+        find.text('Thông báo hiện tên sản phẩm, cả trên màn hình khóa. Bấm "Đã uống" cần mở khóa máy trước khi ghi.'),
+        findsOneWidget,
+      );
+      expect(find.text('Hiện tên sản phẩm trên thông báo'), findsNothing, reason: 'chủ dự án bỏ công tắc 11/12/2026');
 
       double top(String text) => tester.getTopLeft(find.textContaining(text)).dy;
-      final order = [
-        top('Nhắc uống'),
-        top('Thông báo nhắc giờ'),
-        top('Hiện tên sản phẩm trên thông báo'),
-        top('Khác'),
-        top('Báo khi sản phẩm sắp hết'),
-      ];
-      expect(order, [...order]..sort(), reason: 'thứ tự: nhóm, hai công tắc, nhóm Khác, sắp hết');
+      final order = [top('Nhắc uống'), top('Thông báo nhắc giờ'), top('Khác'), top('Báo khi sản phẩm sắp hết')];
+      expect(order, [...order]..sort(), reason: 'thứ tự: nhóm, công tắc, nhóm Khác, sắp hết');
       expect(find.textContaining('Tên sản phẩm bổ sung sẽ hiển thị'), findsNothing, reason: 'không có thẻ cảnh báo');
     },
   );
@@ -383,13 +380,12 @@ void main() {
       addTearDown(vm.dispose);
       await pumpScreen(tester, NotificationSettingsScreen(viewModel: vm));
       const reminders = 'Thông báo nhắc giờ';
-      const details = 'Hiện tên sản phẩm trên thông báo';
       const lowStock = 'Báo khi sản phẩm sắp hết';
       Switch switchOf(String title) => tester.widget<Switch>(
         find.descendant(of: find.widgetWithText(SwitchRow, title), matching: find.byType(Switch)),
       );
       void expectNoneDimmed(String when) {
-        for (final title in [reminders, details, lowStock]) {
+        for (final title in [reminders, lowStock]) {
           expect(switchOf(title).onChanged, isNotNull, reason: '$title không mờ $when');
         }
       }
@@ -400,16 +396,16 @@ void main() {
       await tester.pump();
       expect(vm.setLowStock.running, isTrue);
       expectNoneDimmed('khi đang lưu "sắp hết"');
-      await tester.tap(find.text(details));
+      await tester.tap(find.text(reminders));
       await tester.pump();
-      expect(vm.setShowDetails.running, isFalse, reason: 'đang lưu thì chạm thêm bỏ qua');
+      expect(vm.disable.running, isFalse, reason: 'đang lưu thì chạm thêm bỏ qua');
       gate.complete();
       await tester.pumpAndSettle();
       expect(settings.writes, ['lowStock:off']);
       expect(switchOf(lowStock).value, isFalse);
-      expect(switchOf(details).value, isTrue, reason: 'mặc định bật; lần chạm lúc đang lưu không đổi gì');
+      expect(vm.enabled, isTrue, reason: 'lần chạm lúc đang lưu không đổi gì');
 
-      // Tắt nhắc giờ: công tắc gạt sang tắt ngay trong lúc hủy lịch, hai công tắc kia vẫn sáng.
+      // Tắt nhắc giờ: công tắc gạt sang tắt ngay trong lúc hủy lịch, công tắc kia vẫn sáng.
       gate = Completer<void>();
       settings.writeGate = gate.future;
       await tester.tap(find.text(reminders));
