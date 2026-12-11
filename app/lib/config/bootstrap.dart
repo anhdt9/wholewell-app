@@ -374,6 +374,7 @@ class AppBootstrap implements SessionLifecycle {
     await notifications.syncSchedules(const []);
     // Danh sách sắp hết (có thể có tên sản phẩm) nằm ngoài CSDL mã hóa: xóa cùng lúc (chính sách quyền riêng tư, mục 3).
     await notifications.syncLowStock(enabled: false, entries: const [], lowProductIds: const []);
+    await notifications.syncExpiry(enabled: false, entries: const [], dueBoxIds: const []);
     await notifications.syncWater(enabled: false, slots: const [], day: dayKey(clock.now()), handledSlotIds: const []);
     // Tệp tạm ngoài CSDL mã hóa: ảnh nhãn, bản xuất JSON đọc được (rà soát chất lượng 08/12/2026, mục 3).
     await ocr.purgeTempImages();

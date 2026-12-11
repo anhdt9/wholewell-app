@@ -2132,7 +2132,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get remindersPrivacyNotes =>
-      '• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
+      '• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
 
   @override
   String get remindersConsent => 'Tôi đồng ý bật thông báo nhắc giờ trên máy này';
@@ -4701,6 +4701,97 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get adherenceLoadFailed => 'Chưa đọc được lịch uống.';
+
+  @override
+  String get supplementsProductsHeader => 'Sản phẩm';
+
+  @override
+  String stockOverviewLowCount(int count) {
+    return '$count sắp hết';
+  }
+
+  @override
+  String stockOverviewExpiringCount(int count) {
+    return '$count sắp hết hạn';
+  }
+
+  @override
+  String stockGroupLow(int count) {
+    return 'Sắp hết ($count)';
+  }
+
+  @override
+  String stockGroupExpiring(int count) {
+    return 'Sắp hết hạn ($count)';
+  }
+
+  @override
+  String stockGroupExpired(int count) {
+    return 'Đã hết hạn ($count)';
+  }
+
+  @override
+  String stockGroupEnough(int count) {
+    return 'Đủ dùng ($count)';
+  }
+
+  @override
+  String stockLineWithForecast(String stock, String forecast) {
+    return '$stock · $forecast';
+  }
+
+  @override
+  String get stockNoSchedule => 'chưa có lịch';
+
+  @override
+  String get stockNoBoxes => 'Chưa có hộp';
+
+  @override
+  String stockExpiryGroupLine(int count, String amount, String unit, String month) {
+    return '$count hộp còn $amount $unit · hạn $month';
+  }
+
+  @override
+  String get stockOverviewEmpty => 'Chưa có sản phẩm nào trong kho.';
+
+  @override
+  String get stockOverviewLoadFailed => 'Chưa đọc được kho.';
+
+  @override
+  String finishedBoxesRow(int count) {
+    return 'Hộp đã dùng hết ($count)';
+  }
+
+  @override
+  String get finishedBoxesTitle => 'Hộp đã dùng hết';
+
+  @override
+  String finishedBoxAdded(String added, String finished) {
+    return 'Thêm $added · dùng hết $finished';
+  }
+
+  @override
+  String finishedBoxAddedUnknown(String added) {
+    return 'Thêm $added · chưa rõ ngày dùng hết';
+  }
+
+  @override
+  String finishedBoxDays(int days) {
+    return '$days ngày';
+  }
+
+  @override
+  String finishedBoxExpiry(String month) {
+    return 'hạn $month';
+  }
+
+  @override
+  String get finishedBoxesLoadFailed => 'Chưa đọc được danh sách hộp.';
+
+  @override
+  String expiryNotifLine(String name, String month) {
+    return '$name · hạn $month';
+  }
 
   @override
   String get reportExport => 'Xuất báo cáo';

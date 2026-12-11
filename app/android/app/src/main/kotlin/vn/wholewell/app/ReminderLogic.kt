@@ -36,6 +36,10 @@ data class HandledDay(val day: String, val scheduleIds: Set<Int>)
  * Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); [text] là dòng
  * "{tên}: còn {số} {đơn vị}" trên thông báo, null khi người dùng tắt hiện tên.
  */
+/**
+ * Một mục của chuông 9 giờ sáng: [productId] là mã sản phẩm với "sắp hết", mã hộp với nhắc hạn dùng (cùng cách lưu, cùng
+ * cách tính lần chuông kế tiếp).
+ */
 data class LowStockEntry(val productId: Int, val day: String, val text: String? = null)
 
 /** Một lần "Nhắc sau 30 phút" đang chờ: nhắc lại giờ [timeOfDayMinutes] của ngày [day] lúc [atMillis]. */
@@ -78,6 +82,9 @@ object ReminderLogic {
     const val LOW_STOCK_HOUR = 9
     const val TEXT_LOW_STOCK_TITLE = "Có sản phẩm sắp hết"
     const val TEXT_LOW_STOCK_BODY = "Mở app để xem kho."
+
+    /** Thông báo "Có hộp tới tháng hết hạn" (đặc tả stock-overview-expiry): cùng giờ, cùng câu chung với "sắp hết". */
+    const val TEXT_EXPIRY_TITLE = "Có hộp tới tháng hết hạn"
 
     // Chữ trên thông báo (thiết kế notification-log-dose).
     const val TEXT_SNOOZE = "Nhắc sau 30 phút"

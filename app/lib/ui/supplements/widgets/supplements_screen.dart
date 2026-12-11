@@ -8,6 +8,7 @@ import 'package:clock/clock.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/use_cases/stock_overview_use_case.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
@@ -120,7 +121,23 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
               ],
             ),
           ),
-        SectionHeader.aboveCard(l10n.supplementsStock),
+        // Lối vào màn Kho; phần đếm chỉ khi có (đặc tả stock-overview-expiry).
+        Gutter(
+          top: AppSpacing.md,
+          child: GroupCard(
+            children: [
+              ListRow(
+                key: const ValueKey('stock-overview-row'),
+                leading: const IconBadge(AppDuotone.stock),
+                title: l10n.supplementsStock,
+                subtitle: _stockCounts(l10n, vm.stockOverviewSummary),
+                trailing: const Chevron(),
+                onTap: () => context.pushOnce<void>(AppRoutes.stock),
+              ),
+            ],
+          ),
+        ),
+        SectionHeader.aboveCard(l10n.supplementsProductsHeader),
         // Mỗi sản phẩm một thẻ, cách nhau 8: dòng sát nhau thì không thấy ranh giữa các sản phẩm (chủ dự án góp ý
         // 06/12/2026).
         for (final (i, s) in items.indexed)
@@ -145,6 +162,17 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
       ],
     );
   }
+}
+
+/// "2 sắp hết · 1 sắp hết hạn" trên dòng Kho; không có gì đáng chú ý thì null (dòng chỉ có chữ "Kho").
+String? _stockCounts(AppLocalizations l10n, StockOverview o) {
+  final low = o.low.length;
+  final expiring = o.expiringProductCount;
+  final parts = [
+    if (low > 0) l10n.stockOverviewLowCount(low),
+    if (expiring > 0) l10n.stockOverviewExpiringCount(expiring),
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
 }
 
 /// Nút tròn "Thêm sản phẩm" của tab Bổ sung, cạnh thanh tab của màn chính (thiết kế floating-nav). Chỉ hiện khi đã có

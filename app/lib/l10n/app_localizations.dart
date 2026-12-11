@@ -3850,7 +3850,7 @@ abstract class AppLocalizations {
   /// Nhắc giờ: lưu ý quyền riêng tư.
   ///
   /// In vi, this message translates to:
-  /// **'• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
+  /// **'• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
   String get remindersPrivacyNotes;
 
   /// Nhắc giờ: ô đồng ý.
@@ -7920,6 +7920,132 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa đọc được lịch uống.'**
   String get adherenceLoadFailed;
+
+  /// Tab Bổ sung: tiêu đề danh sách sản phẩm (dòng "Kho" ở trên mở màn Kho; đặc tả stock-overview-expiry).
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm'**
+  String get supplementsProductsHeader;
+
+  /// Tab Bổ sung, dòng "Kho": số sản phẩm sắp hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} sắp hết'**
+  String stockOverviewLowCount(int count);
+
+  /// Tab Bổ sung, dòng "Kho": số sản phẩm có hộp hạn tháng này hoặc tháng sau.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} sắp hết hạn'**
+  String stockOverviewExpiringCount(int count);
+
+  /// Màn Kho (đặc tả stock-overview-expiry): nhóm sản phẩm sắp hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp hết ({count})'**
+  String stockGroupLow(int count);
+
+  /// Màn Kho (đặc tả stock-overview-expiry): nhóm hộp hạn tháng này hoặc tháng sau.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp hết hạn ({count})'**
+  String stockGroupExpiring(int count);
+
+  /// Màn Kho (đặc tả stock-overview-expiry): nhóm hộp còn số đã qua tháng hết hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hết hạn ({count})'**
+  String stockGroupExpired(int count);
+
+  /// Màn Kho (đặc tả stock-overview-expiry): nhóm sản phẩm còn lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ dùng ({count})'**
+  String stockGroupEnough(int count);
+
+  /// Màn Kho (đặc tả stock-overview-expiry): dòng hai của sản phẩm: số còn và dự kiến (chuỗi dự kiến có sẵn).
+  ///
+  /// In vi, this message translates to:
+  /// **'{stock} · {forecast}'**
+  String stockLineWithForecast(String stock, String forecast);
+
+  /// Màn Kho (đặc tả stock-overview-expiry): sản phẩm chưa có lịch nên chưa có dự kiến.
+  ///
+  /// In vi, this message translates to:
+  /// **'chưa có lịch'**
+  String get stockNoSchedule;
+
+  /// Màn Kho (đặc tả stock-overview-expiry): sản phẩm chưa thêm hộp nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hộp'**
+  String get stockNoBoxes;
+
+  /// Màn Kho (đặc tả stock-overview-expiry): dòng hai của nhóm hạn dùng: số hộp cùng tháng hết hạn, tổng số còn, tháng (MM/yyyy).
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} hộp còn {amount} {unit} · hạn {month}'**
+  String stockExpiryGroupLine(int count, String amount, String unit, String month);
+
+  /// Màn Kho (đặc tả stock-overview-expiry): chưa có sản phẩm nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có sản phẩm nào trong kho.'**
+  String get stockOverviewEmpty;
+
+  /// Màn Kho (đặc tả stock-overview-expiry): đọc kho lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được kho.'**
+  String get stockOverviewLoadFailed;
+
+  /// Chi tiết sản phẩm, mục Kho: mở danh sách hộp đã dùng hết (đặc tả stock-overview-expiry).
+  ///
+  /// In vi, this message translates to:
+  /// **'Hộp đã dùng hết ({count})'**
+  String finishedBoxesRow(int count);
+
+  /// Tiêu đề màn lịch sử hộp (đặc tả stock-overview-expiry).
+  ///
+  /// In vi, this message translates to:
+  /// **'Hộp đã dùng hết'**
+  String get finishedBoxesTitle;
+
+  /// Màn Hộp đã dùng hết: ngày thêm (dd/MM/yyyy) và ngày dùng hết (dd/MM).
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {added} · dùng hết {finished}'**
+  String finishedBoxAdded(String added, String finished);
+
+  /// Màn Hộp đã dùng hết: hộp cũ chưa có ngày dùng hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {added} · chưa rõ ngày dùng hết'**
+  String finishedBoxAddedUnknown(String added);
+
+  /// Màn Hộp đã dùng hết: số ngày dùng một hộp.
+  ///
+  /// In vi, this message translates to:
+  /// **'{days} ngày'**
+  String finishedBoxDays(int days);
+
+  /// Màn Hộp đã dùng hết: tháng hết hạn (MM/yyyy).
+  ///
+  /// In vi, this message translates to:
+  /// **'hạn {month}'**
+  String finishedBoxExpiry(String month);
+
+  /// Màn Hộp đã dùng hết: đọc lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được danh sách hộp.'**
+  String get finishedBoxesLoadFailed;
+
+  /// Thông báo "Có hộp tới tháng hết hạn": một dòng mỗi hộp, tên sản phẩm và tháng hết hạn (MM/yyyy); luôn hiện tên như thông báo sắp hết (quyết định 11/12/2026).
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · hạn {month}'**
+  String expiryNotifLine(String name, String month);
 
   /// Xuất báo cáo CSV: dòng ở Quyền riêng tư và tiêu đề màn
   ///

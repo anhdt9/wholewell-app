@@ -28,6 +28,7 @@ import '../data/repositories/water_schedule_repository.dart';
 import '../data/services/drive_service.dart';
 import '../data/services/journal_db_service.dart';
 import '../data/services/session_lifecycle.dart';
+import '../domain/expiry_reminders.dart';
 import '../domain/low_stock.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/labels.dart';
@@ -252,6 +253,12 @@ class AppCoordinator {
       case NotificationActionKind.openSupplements:
         // Đặc tả planner, đợt 2: "Có sản phẩm sắp hết" mở tab Bổ sung.
         if (await _popToRoot() && !_disposed) _openSupplements.value++;
+      case NotificationActionKind.openStock:
+        // Đặc tả stock-overview-expiry: "Có sản phẩm sắp hết" và "Có hộp tới tháng hết hạn" mở màn Kho, trên tab Bổ sung.
+        if (await _popToRoot() && !_disposed) {
+          _openSupplements.value++;
+          unawaited(_router.push<void>(AppRoutes.stock));
+        }
       case NotificationActionKind.openWaterSchedule:
         // Đặc tả water-schedule: chạm thông báo "Đến giờ uống nước" mở thời gian biểu, mục Hôm nay. Đang ở màn đó rồi thì
         // không mở thêm màn trùng.
@@ -341,6 +348,9 @@ class AppCoordinator {
 
   /// Khóa của lần đồng bộ "sắp hết" gần nhất ([planLowStock]); null: chưa đồng bộ.
   String? _syncedLowKey;
+
+  /// Khóa của lần đồng bộ "tới tháng hết hạn" gần nhất ([planExpiryReminders]); null: chưa đồng bộ.
+  String? _syncedExpiryKey;
 
   /// Khung giờ đã xử lý hết của [_reminderDay] ở lần tính trước; null: chưa có mốc so.
   Set<int>? _handledWindows;
@@ -535,6 +545,26 @@ class AppCoordinator {
     if (lowKey != _syncedLowKey) {
       _syncedLowKey = lowKey;
       await _notifications.syncLowStock(enabled: lowOn, entries: lowEntries, lowProductIds: low.lowProductIds);
+    }
+    // Thông báo "Có hộp tới tháng hết hạn" (đặc tả stock-overview-expiry): khi nhắc giờ đang bật và đã đặt được.
+    final expiryOn = _syncedEnabled ?? false;
+    final expiry = expiryOn
+        ? planExpiryReminders(catalog.value.products, clock.now())
+        : (entries: const <ExpiryItem>[], dueBoxIds: const <int>[]);
+    final expiryEntries = <ExpiryEntry>[
+      for (final e in expiry.entries)
+        (
+          boxId: e.boxId,
+          day: e.day,
+          text: l10n.expiryNotifLine(e.productName.replaceAll(RegExp(r'\s+'), ' '), fmtExpiryMonth(e.expiryMonth)),
+        ),
+    ];
+    final expiryKey =
+        '$expiryOn|${[for (final e in expiryEntries) '${e.boxId}@${e.day}@${e.text}'].join(',')}|'
+        '${expiry.dueBoxIds.join(',')}';
+    if (expiryKey != _syncedExpiryKey) {
+      _syncedExpiryKey = expiryKey;
+      await _notifications.syncExpiry(enabled: expiryOn, entries: expiryEntries, dueBoxIds: expiry.dueBoxIds);
     }
     // Báo phần native các lịch đã đánh dấu hôm nay để chuông bỏ qua (chỉ khi nhắc giờ đang bật và đã đặt được).
     if (_syncedEnabled ?? false) {

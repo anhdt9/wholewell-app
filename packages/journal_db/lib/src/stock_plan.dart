@@ -86,13 +86,13 @@ StockPlan planStockDeduction({
 }
 
 /// [boxes] sau khi trừ theo [deductions] (để xem trước nhiều lần uống liền nhau).
-List<StockBox> applyStockDeductions(List<StockBox> boxes, List<BoxDeduction> deductions) {
+List<StockBox> applyStockDeductions(List<StockBox> boxes, List<BoxDeduction> deductions, {DateTime? at}) {
   final byBox = <int, double>{};
   for (final d in deductions) {
     byBox[d.boxId] = (byBox[d.boxId] ?? 0) + d.amount;
   }
   return [
     for (final b in boxes)
-      byBox.containsKey(b.id) ? StockBox(b.id, b.productId, roundUnits(b.remaining - byBox[b.id]!), b.expiryMonth) : b,
+      byBox.containsKey(b.id) ? b.withRemaining(roundUnits(b.remaining - byBox[b.id]!), at: at) : b,
   ];
 }

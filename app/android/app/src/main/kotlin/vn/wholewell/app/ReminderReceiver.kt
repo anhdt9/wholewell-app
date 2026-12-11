@@ -14,6 +14,8 @@ class ReminderReceiver : BroadcastReceiver() {
         const val ACTION_SNOOZE = "vn.wholewell.app.ACTION_REMINDER_SNOOZE"
         /** Chuông "Có sản phẩm sắp hết" lúc 9 giờ sáng. */
         const val ACTION_LOW_STOCK = "vn.wholewell.app.ACTION_LOW_STOCK"
+        /** Chuông "Có hộp tới tháng hết hạn" lúc 9 giờ sáng. */
+        const val ACTION_EXPIRY = "vn.wholewell.app.ACTION_EXPIRY"
         /** Chuông nhắc lại sau khi hoãn. */
         const val ACTION_SNOOZE_TRIGGER = "vn.wholewell.app.ACTION_REMINDER_SNOOZE_TRIGGER"
     }
@@ -25,6 +27,7 @@ class ReminderReceiver : BroadcastReceiver() {
             ACTION_SNOOZE -> snooze(context, intent)
             ACTION_SNOOZE_TRIGGER -> remindAgain(context, intent)
             ACTION_LOW_STOCK -> ReminderScheduler.fireLowStock(context)
+            ACTION_EXPIRY -> ReminderScheduler.fireExpiry(context)
             WaterReminderScheduler.ACTION_TRIGGER -> WaterReminderScheduler.onTrigger(context, intent)
             WaterReminderScheduler.ACTION_SNOOZE -> WaterReminderScheduler.onSnooze(context, intent)
             WaterReminderScheduler.ACTION_SNOOZE_TRIGGER -> WaterReminderScheduler.onSnoozeTrigger(context, intent)
@@ -47,6 +50,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 // Báo thức bị xóa khi tắt máy: đặt lại các lần "Nhắc sau 30 phút" còn trong khung 2 giờ.
                 ReminderScheduler.rearmSnoozes(context)
                 ReminderScheduler.armLowStock(context)
+                ReminderScheduler.armExpiry(context)
                 WaterReminderScheduler.rearmAll(context)
             }
         }
