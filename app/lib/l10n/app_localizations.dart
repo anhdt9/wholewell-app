@@ -7561,6 +7561,120 @@ abstract class AppLocalizations {
   /// **'Chưa có'**
   String get remindersWaterNone;
 
+  /// Chi tiết chất: phần thứ ba của nút chọn chế độ (đặc tả nutrient-history-30d).
+  ///
+  /// In vi, this message translates to:
+  /// **'30 ngày'**
+  String get nutrientMode30Days;
+
+  /// Chi tiết chất, 30 ngày: dòng cách tính dưới nút chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình {count} ngày có ghi, {from}–{to}'**
+  String nutrientHistoryAverageRange(int count, String from, String to);
+
+  /// Chi tiết chất, 30 ngày: không có ngày nào có ghi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ngày nào có ghi, {from}–{to}'**
+  String nutrientHistoryNoneRange(String from, String to);
+
+  /// Chi tiết chất, 30 ngày: số trung bình mỗi ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} {unit}/ngày'**
+  String nutrientPerDay(String amount, String unit);
+
+  /// Chi tiết chất, 30 ngày: số ngày vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt giới hạn an toàn {count} ngày'**
+  String nutrientHistoryOverDays(int count);
+
+  /// Chi tiết chất, 30 ngày: chất có giới hạn nhưng không ngày nào vượt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ngày nào vượt giới hạn an toàn'**
+  String get nutrientHistoryNoOverDays;
+
+  /// Chi tiết chất: tiêu đề biểu đồ 30 ngày khi đang xem hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'30 ngày qua'**
+  String get nutrient30DaysHeader;
+
+  /// Chi tiết chất: tiêu đề biểu đồ 30 ngày khi xem ngày khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'30 ngày đến {day}'**
+  String nutrient30DaysHeaderDay(String day);
+
+  /// Chi tiết chất, 30 ngày: tiêu đề biểu đồ tổng khi có biểu đồ phần tính giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng mọi nguồn'**
+  String get nutrientHistoryTotalTitle;
+
+  /// Chi tiết chất, 30 ngày: tiêu đề biểu đồ phần tính giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phần tính vào giới hạn an toàn'**
+  String get nutrientHistoryUlTitle;
+
+  /// Chi tiết chất, 30 ngày: tiêu đề danh sách ngày vượt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày vượt giới hạn an toàn'**
+  String get nutrientHistoryOverListTitle;
+
+  /// Chi tiết chất, 30 ngày: một dòng ngày vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} / {ul} {unit} · vượt {percent}%'**
+  String nutrientHistoryOverRow(String amount, String ul, String unit, int percent);
+
+  /// Chi tiết chất, 30 ngày: đọc lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được nhật ký 30 ngày.'**
+  String get nutrientHistoryLoadFailed;
+
+  /// Chi tiết chất, 30 ngày: nhãn trợ năng của một cột.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}: {amount} {unit}, thực phẩm {food}, bổ sung {supplement}'**
+  String nutrientHistoryBarSemantics(String day, String amount, String unit, String food, String supplement);
+
+  /// Chi tiết chất, 30 ngày: đuôi nhãn trợ năng của cột vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **', vượt giới hạn an toàn'**
+  String get nutrientHistoryBarOver;
+
+  /// Chi tiết chất, 30 ngày: nhãn trợ năng của ngày không ghi.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}: không ghi'**
+  String nutrientHistoryBarEmpty(String day);
+
+  /// Chi tiết chất, 30 ngày: nhãn trợ năng của cột phần tính giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day}: tính vào giới hạn {amount} {unit}'**
+  String nutrientHistoryUlBarSemantics(String day, String amount, String unit);
+
+  /// Chi tiết chất, 30 ngày: tóm tắt biểu đồ cho trình đọc màn hình.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biểu đồ 30 ngày. Trung bình {average} {unit}. Cao nhất {max} {unit} ngày {day}.'**
+  String nutrientHistorySummary(String average, String unit, String max, String day);
+
+  /// Chi tiết chất, 30 ngày: đuôi tóm tắt khi có ngày vượt.
+  ///
+  /// In vi, this message translates to:
+  /// **' {count} ngày vượt giới hạn an toàn.'**
+  String nutrientHistorySummaryOver(int count);
+
   /// Xem lại lịch uống (đặc tả dose-adherence): tiêu đề màn và dòng lối vào ở Thời gian biểu, tab Bổ sung.
   ///
   /// In vi, this message translates to:

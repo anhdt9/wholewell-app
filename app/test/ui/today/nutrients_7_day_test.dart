@@ -220,7 +220,14 @@ void main() {
 
     final detail = find.byType(NutrientDetailScreen);
     expect(detail, findsOneWidget);
-    expect(_week(tester, detail), isTrue);
+    expect(
+      tester
+          .widget<PillSegmented<NutrientDetailMode>>(
+            find.descendant(of: detail, matching: find.byType(PillSegmented<NutrientDetailMode>)),
+          )
+          .selected,
+      NutrientDetailMode.sevenDays,
+    );
     expect(find.text('Trung bình 2 ngày có ghi: 300 mg/ngày'), findsOneWidget);
 
     await _tapVisible(tester, find.descendant(of: detail, matching: find.text('Hôm nay')));

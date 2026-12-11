@@ -6730,6 +6730,185 @@
   "@remindersWaterNone": {
     "description": "Tôi → Nhắc giờ, dòng thời gian biểu uống nước khi chưa tạo."
   },
+  "nutrientMode30Days": "30 ngày",
+  "@nutrientMode30Days": {
+    "description": "Chi tiết chất: phần thứ ba của nút chọn chế độ (đặc tả nutrient-history-30d)."
+  },
+  "nutrientHistoryAverageRange": "Trung bình {count} ngày có ghi, {from}–{to}",
+  "@nutrientHistoryAverageRange": {
+    "description": "Chi tiết chất, 30 ngày: dòng cách tính dưới nút chọn.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientHistoryNoneRange": "Chưa có ngày nào có ghi, {from}–{to}",
+  "@nutrientHistoryNoneRange": {
+    "description": "Chi tiết chất, 30 ngày: không có ngày nào có ghi.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientPerDay": "{amount} {unit}/ngày",
+  "@nutrientPerDay": {
+    "description": "Chi tiết chất, 30 ngày: số trung bình mỗi ngày.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientHistoryOverDays": "Vượt giới hạn an toàn {count} ngày",
+  "@nutrientHistoryOverDays": {
+    "description": "Chi tiết chất, 30 ngày: số ngày vượt giới hạn.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutrientHistoryNoOverDays": "Không ngày nào vượt giới hạn an toàn",
+  "@nutrientHistoryNoOverDays": {
+    "description": "Chi tiết chất, 30 ngày: chất có giới hạn nhưng không ngày nào vượt."
+  },
+  "nutrient30DaysHeader": "30 ngày qua",
+  "@nutrient30DaysHeader": {
+    "description": "Chi tiết chất: tiêu đề biểu đồ 30 ngày khi đang xem hôm nay."
+  },
+  "nutrient30DaysHeaderDay": "30 ngày đến {day}",
+  "@nutrient30DaysHeaderDay": {
+    "description": "Chi tiết chất: tiêu đề biểu đồ 30 ngày khi xem ngày khác.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientHistoryTotalTitle": "Tổng mọi nguồn",
+  "@nutrientHistoryTotalTitle": {
+    "description": "Chi tiết chất, 30 ngày: tiêu đề biểu đồ tổng khi có biểu đồ phần tính giới hạn."
+  },
+  "nutrientHistoryUlTitle": "Phần tính vào giới hạn an toàn",
+  "@nutrientHistoryUlTitle": {
+    "description": "Chi tiết chất, 30 ngày: tiêu đề biểu đồ phần tính giới hạn."
+  },
+  "nutrientHistoryOverListTitle": "Ngày vượt giới hạn an toàn",
+  "@nutrientHistoryOverListTitle": {
+    "description": "Chi tiết chất, 30 ngày: tiêu đề danh sách ngày vượt."
+  },
+  "nutrientHistoryOverRow": "{amount} / {ul} {unit} · vượt {percent}%",
+  "@nutrientHistoryOverRow": {
+    "description": "Chi tiết chất, 30 ngày: một dòng ngày vượt giới hạn.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "ul": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "nutrientHistoryLoadFailed": "Chưa đọc được nhật ký 30 ngày.",
+  "@nutrientHistoryLoadFailed": {
+    "description": "Chi tiết chất, 30 ngày: đọc lỗi."
+  },
+  "nutrientHistoryBarSemantics": "{day}: {amount} {unit}, thực phẩm {food}, bổ sung {supplement}",
+  "@nutrientHistoryBarSemantics": {
+    "description": "Chi tiết chất, 30 ngày: nhãn trợ năng của một cột.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      },
+      "supplement": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientHistoryBarOver": ", vượt giới hạn an toàn",
+  "@nutrientHistoryBarOver": {
+    "description": "Chi tiết chất, 30 ngày: đuôi nhãn trợ năng của cột vượt giới hạn."
+  },
+  "nutrientHistoryBarEmpty": "{day}: không ghi",
+  "@nutrientHistoryBarEmpty": {
+    "description": "Chi tiết chất, 30 ngày: nhãn trợ năng của ngày không ghi.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientHistoryUlBarSemantics": "{day}: tính vào giới hạn {amount} {unit}",
+  "@nutrientHistoryUlBarSemantics": {
+    "description": "Chi tiết chất, 30 ngày: nhãn trợ năng của cột phần tính giới hạn.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientHistorySummary": "Biểu đồ 30 ngày. Trung bình {average} {unit}. Cao nhất {max} {unit} ngày {day}.",
+  "@nutrientHistorySummary": {
+    "description": "Chi tiết chất, 30 ngày: tóm tắt biểu đồ cho trình đọc màn hình.",
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "nutrientHistorySummaryOver": " {count} ngày vượt giới hạn an toàn.",
+  "@nutrientHistorySummaryOver": {
+    "description": "Chi tiết chất, 30 ngày: đuôi tóm tắt khi có ngày vượt.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adherenceTitle": "Xem lại lịch uống",
   "@adherenceTitle": {
     "description": "Xem lại lịch uống (đặc tả dose-adherence): tiêu đề màn và dòng lối vào ở Thời gian biểu, tab Bổ sung."

@@ -327,6 +327,79 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  group('DailyBarChart (nutrient-history-30d)', () {
+    List<DailyBar> bars() => [
+      const DailyBar(primary: 5, secondary: 3, semanticsLabel: 'ngày 1'),
+      const DailyBar(primary: null, semanticsLabel: 'ngày 2: không ghi'),
+      const DailyBar(primary: 10, secondary: 45, flagged: true, semanticsLabel: 'ngày 3, vượt'),
+      const DailyBar(primary: 0, semanticsLabel: 'ngày 4'),
+    ];
+
+    test('thang đo: theo vạch lớn nhất, nhiều nhất gấp 3; không có vạch thì theo cột cao nhất', () {
+      expect(DailyBarChart.scaleMaxOf(bars(), 11, 40), 55 * 1.05);
+      expect(DailyBarChart.scaleMaxOf([const DailyBar(primary: 500, semanticsLabel: '')], 11, 40), 120);
+      expect(DailyBarChart.scaleMaxOf([const DailyBar(primary: 1, semanticsLabel: '')], 11, 40), 50);
+      expect(DailyBarChart.scaleMaxOf(bars(), null, null), closeTo(55 * 1.1, 1e-9));
+      expect(DailyBarChart.scaleMaxOf(const [], null, null), 1);
+    });
+
+    testWidgets('mỗi cột một nút cho trình đọc màn hình; chạm lệch vẫn chọn cột gần nhất', (tester) async {
+      final semantics = tester.ensureSemantics();
+      int? tapped;
+      await _pumpHome(
+        tester,
+        (_) => Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 200,
+            child: DailyBarChart(
+              bars: bars(),
+              targetValue: 11,
+              limitValue: 40,
+              selectedIndex: 2,
+              onSelected: (i) => tapped = i,
+              axisLabels: const {0: '1/12', 3: '4/12'},
+              semanticsSummary: 'Biểu đồ 4 ngày',
+            ),
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('ngày 2: không ghi'), findsOneWidget);
+      expect(find.bySemanticsLabel('Biểu đồ 4 ngày'), findsOneWidget);
+      expect(find.text('1/12'), findsOneWidget);
+      final box = tester.getRect(find.byType(DailyBarChart));
+      // Cột thứ 2 (chỉ số 1) chiếm 50–100 trong 200: chạm sát mép trái của nó.
+      await tester.tapAt(Offset(box.left + 52, box.top + 20));
+      expect(tapped, 1);
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    });
+
+    testWidgets('dựng ở sáng/tối, 30 cột trên 320 dp, chữ 200% không tràn', (tester) async {
+      _phone(tester, const Size(320, 800));
+      for (final b in Brightness.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: _theme(b),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: Scaffold(
+                body: DailyBarChart(
+                  bars: [
+                    for (var i = 0; i < 30; i++) DailyBar(primary: i.isEven ? null : i * 2.0, semanticsLabel: '$i'),
+                  ],
+                  targetValue: 20,
+                  axisLabels: const {0: '11/11', 10: '21/11', 20: '1/12', 29: '10/12'},
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
+  });
+
   testWidgets('widget dựng được ở sáng/tối, cỡ chữ 200% mà không tràn', (tester) async {
     _phone(tester, const Size(360, 1200));
     for (final b in Brightness.values) {
