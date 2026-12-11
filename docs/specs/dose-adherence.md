@@ -1,7 +1,7 @@
 # Đặc tả: Xem lại việc uống theo lịch
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/dose-adherence.md](../design/dose-adherence.md) (chưa viết)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/dose-adherence.md](../design/dose-adherence.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 11/12/2026 (mở rộng tính năng có sẵn, hướng 3/7); mục 207 trong [docs/status.md](../status.md).
 
 ## Mục tiêu
@@ -33,12 +33,11 @@ App đã ghi từng lần uống theo lịch là "đã uống", "bỏ qua" hay c
 - **Interface:**
   - **`DoseAdherenceUseCase`** (mới): nhận lịch, lần uống đến hạn và `Occurrence` trong khoảng, trả:
     - theo lịch: `{scheduleId, sản phẩm, giờ, đến hạn, đã uống, bỏ qua, chưa đánh dấu}`;
-    - theo khung giờ (sáng, trưa, chiều, tối theo giờ ăn đã đặt trong hồ sơ): cùng ba số;
     - tổng: ba số và tỷ lệ "đã uống / đến hạn".
   - **`DoseAdherenceViewModel`**, màn `DoseAdherenceScreen` ở `ui/schedule/`.
 - **Luồng xử lý:**
   1. Lối vào: ở màn Thời gian biểu (và mục Bổ sung), dòng "Xem lại lịch uống".
-  2. Nút chọn "7 ngày | 30 ngày". Khoảng kết thúc ở **hôm qua** (đề xuất câu hỏi 1); hôm nay hiện riêng "Hôm nay: {x}/{y} lần đã đánh dấu".
+  2. Nút chọn "7 ngày | 30 ngày". Khoảng kết thúc ở **hôm qua** (câu hỏi 1, đã chốt); hôm nay hiện riêng "Hôm nay: {x}/{y} lần đã đánh dấu".
   3. Phần đầu: "Đã uống {a} / {n} lần đến hạn ({p}%) · Bỏ qua {b} · Chưa đánh dấu {c}".
   4. Danh sách theo lịch, sắp theo giờ; mỗi dòng ba số và thanh ba đoạn.
   5. Lưới ngày (7 hoặc 30 ô) cho mỗi lịch: ô đã uống, bỏ qua, chưa đánh dấu, không đến hạn; phân biệt bằng hình và chữ, không chỉ bằng màu.
@@ -47,9 +46,9 @@ App đã ghi từng lần uống theo lịch là "đã uống", "bỏ qua" hay c
   - **Lịch bắt đầu giữa khoảng:** chỉ đếm từ ngày bắt đầu.
   - **Lịch đã kết thúc trong khoảng:** vẫn hiện, đếm tới ngày kết thúc; ghi "Đã kết thúc {ngày}".
   - **Tạm dừng:** ngày tạm dừng không đến hạn (đúng như "không tính vào ngày đủ uống" hiện nay).
-  - **Lịch "Không có giờ cố định":** vào khung "Không có giờ cố định", không vào khung sáng, trưa…
+  - **Lịch "Không có giờ cố định":** đứng cuối danh sách theo lịch.
   - **Lần uống ghi ngoài lịch** (`DoseKind.extra`, `oneOff`): không tính vào đến hạn; hiện riêng "Ngoài lịch: {k} lần".
-  - **Sửa lịch** (lịch mới áp dụng từ ngày mai): lịch cũ và lịch mới là hai dòng, như CSDL đang lưu; thiết kế có thể gộp theo sản phẩm (câu hỏi 2).
+  - **Sửa lịch** (lịch mới áp dụng từ ngày mai): lịch cũ và lịch mới là hai dòng, như CSDL đang lưu; màn này gộp các lịch của cùng sản phẩm cùng giờ thành một dòng (câu hỏi 2, đã chốt).
   - **Không có lịch nào trong khoảng:** chữ "Chưa có lịch uống nào trong {7/30} ngày qua".
 
 ## Tiêu chí đạt
@@ -72,6 +71,8 @@ App đã ghi từng lần uống theo lịch là "đã uống", "bỏ qua" hay c
 
 ## Câu hỏi còn mở
 
-1. **Khoảng tính:** đề xuất kết thúc ở hôm qua (hôm nay chưa hết ngày nên tỷ lệ sẽ thấp giả). Hôm nay hiện riêng.
-2. **Sửa lịch tạo dòng mới:** đề xuất gộp các lịch của cùng sản phẩm cùng giờ thành một dòng.
-3. **Có xem lại thời gian biểu uống nước không:** đề xuất không trong lần này.
+Không còn. Chủ dự án duyệt 11/12/2026, chốt theo đề xuất:
+
+1. **Khoảng tính:** kết thúc ở hôm qua; hôm nay hiện riêng.
+2. **Sửa lịch tạo dòng mới:** gộp các lịch của cùng sản phẩm cùng giờ thành một dòng.
+3. **Thời gian biểu uống nước:** không xem lại trong lần này.
