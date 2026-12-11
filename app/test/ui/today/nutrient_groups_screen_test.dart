@@ -95,51 +95,52 @@ void main() {
     expect(find.text('Tổng mọi nguồn: 280 mg'), findsOneWidget);
   });
 
-  testWidgets('Vitamin tổng hợp: tóm tắt Đủ/Thiếu/Vượt, mở ra nhóm B trước; Omega-3 có dòng EPA + DHA không thanh', (
-    tester,
-  ) async {
-    usePhoneViewport(tester, size: const Size(412, 3000));
-    final state = await _state();
-    await state.recordDose('Multi', [
-      _supp('thiamin', 2),
-      const IntakeLine(
-        nutrientId: 'vitA',
-        source: IntakeSource.supplement,
-        form: NutrientForm.retinol,
-        amounts: {'vitA': 3500, 'retinol': 3500},
-      ),
-    ]);
-    await state.recordDose('Dầu cá', [_free('Eicosapentaenoic Acid', 643), _free('Docosahexaenoic Acid', 257)]);
-    await pumpApp(tester, state, testTodayScreen(state));
+  testWidgets(
+    'Vitamin tổng hợp: tóm tắt Đủ, dưới mức, Vượt, mở ra nhóm B trước; Omega-3 có dòng EPA + DHA không thanh',
+    (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 3000));
+      final state = await _state();
+      await state.recordDose('Multi', [
+        _supp('thiamin', 2),
+        const IntakeLine(
+          nutrientId: 'vitA',
+          source: IntakeSource.supplement,
+          form: NutrientForm.retinol,
+          amounts: {'vitA': 3500, 'retinol': 3500},
+        ),
+      ]);
+      await state.recordDose('Dầu cá', [_free('Eicosapentaenoic Acid', 643), _free('Docosahexaenoic Acid', 257)]);
+      await pumpApp(tester, state, testTodayScreen(state));
 
-    final vm = testTodayViewModel(state);
-    final multi = vm.nutrientGroupsView(NutrientListFilter.all).groups.whereType<MultiNutrientGroupView>().first;
-    final summary = 'Đủ ${multi.adequate}/${multi.total} · Thiếu ${multi.under} · Vượt 1';
-    expect(multi.adequate, 1);
-    expect(find.text(summary), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.text(summary)).style?.color,
-      Theme.of(tester.element(find.text(summary))).colorScheme.error,
-    );
-    expect(_semantics('Vitamin tổng hợp, ${RegExp.escape(summary)}, đang đóng'), findsOneWidget);
-    expect(find.text('Vitamin B1 (thiamin)'), findsNothing);
+      final vm = testTodayViewModel(state);
+      final multi = vm.nutrientGroupsView(NutrientListFilter.all).groups.whereType<MultiNutrientGroupView>().first;
+      final summary = 'Đủ ${multi.adequate}/${multi.total} · ${multi.under} dưới mức · Vượt 1';
+      expect(multi.adequate, 1);
+      expect(find.text(summary), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text(summary)).style?.color,
+        Theme.of(tester.element(find.text(summary))).colorScheme.error,
+      );
+      expect(_semantics('Vitamin tổng hợp, ${RegExp.escape(summary)}, đang đóng'), findsOneWidget);
+      expect(find.text('Vitamin B1 (thiamin)'), findsNothing);
 
-    await _tapVisible(tester, find.text('Vitamin tổng hợp'));
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('Vitamin B1 (thiamin)'), lessThan(top('Vitamin A')));
-    expect(top('Choline · ước tính'), lessThan(top('Vitamin A')));
-    expect(find.text('Vitamin C'), findsOneWidget, reason: 'nhóm Vitamin C riêng, dòng nhóm luôn hiện');
-    expect(find.textContaining('Vitamin D'), findsOneWidget, reason: 'không lặp vitamin D trong nhóm tổng hợp');
+      await _tapVisible(tester, find.text('Vitamin tổng hợp'));
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Vitamin B1 (thiamin)'), lessThan(top('Vitamin A')));
+      expect(top('Choline · ước tính'), lessThan(top('Vitamin A')));
+      expect(find.text('Vitamin C'), findsOneWidget, reason: 'nhóm Vitamin C riêng, dòng nhóm luôn hiện');
+      expect(find.textContaining('Vitamin D'), findsOneWidget, reason: 'không lặp vitamin D trong nhóm tổng hợp');
 
-    expect(find.text('Đủ 0/1 · Thiếu 1 · EPA + DHA 900 mg'), findsOneWidget);
-    await _tapVisible(tester, find.text('Omega-3'));
-    expect(find.text('EPA + DHA'), findsOneWidget);
-    expect(find.text('900 mg · chưa có mức tham chiếu'), findsOneWidget);
-    final epaRow = find.ancestor(of: find.text('EPA + DHA'), matching: find.byType(Padding)).first;
-    expect(find.descendant(of: epaRow, matching: find.byType(TwoSegmentProgressBar)), findsNothing);
-    expect(find.text('Axit alpha-linolenic (omega-3) · ước tính'), findsOneWidget);
-    await expectA11yGuidelines(tester);
-  });
+      expect(find.text('Đủ 0/1 · 1 dưới mức · EPA + DHA 900 mg'), findsOneWidget);
+      await _tapVisible(tester, find.text('Omega-3'));
+      expect(find.text('EPA + DHA'), findsOneWidget);
+      expect(find.text('900 mg · chưa có mức tham chiếu'), findsOneWidget);
+      final epaRow = find.ancestor(of: find.text('EPA + DHA'), matching: find.byType(Padding)).first;
+      expect(find.descendant(of: epaRow, matching: find.byType(TwoSegmentProgressBar)), findsNothing);
+      expect(find.text('Axit alpha-linolenic (omega-3) · ước tính'), findsOneWidget);
+      await expectA11yGuidelines(tester);
+    },
+  );
 
   testWidgets('chất khác gập mặc định trong dòng "Các chất khác (n)" như Thành phần mỗi khẩu phần; khi lọc thì chất '
       'khớp hiện luôn, không có dòng gập', (tester) async {

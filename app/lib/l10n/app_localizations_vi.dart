@@ -4092,7 +4092,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todayGroupUnder(int count) {
-    return 'Thiếu $count';
+    return '$count dưới mức';
   }
 
   @override
