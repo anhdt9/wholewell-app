@@ -177,6 +177,14 @@ class FakeScheduleRepository implements ScheduleRepository {
     }
   }
 
+  /// Dữ liệu của màn Xem lại lịch uống do test đặt; [adherenceError] làm handle báo lỗi.
+  AdherenceData adherence = emptyAdherenceData;
+  Object? adherenceError;
+
+  @override
+  CacheHandle<AdherenceData> watchAdherence(String today, VoidCallback onChange) =>
+      FakeHandle<AdherenceData>(() => adherence, onChange, (_) {}, () => adherenceError);
+
   @override
   CacheHandle<List<UnmarkedDose>> watchUnmarked(String today, VoidCallback onChange) {
     final h = FakeHandle<List<UnmarkedDose>>(() => List.of(_unmarked), onChange, _unmarkedHandles.remove);

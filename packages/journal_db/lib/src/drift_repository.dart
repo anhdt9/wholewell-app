@@ -1705,6 +1705,22 @@ class DriftJournalRepository implements JournalRepository {
     ],
   );
 
+  @override
+  Future<List<Occurrence>> occurrencesBetween(String fromDay, String toDay) => _guard(
+    () async => [
+      for (final r in await _select(
+        'SELECT * FROM dose_occurrences WHERE day >= ? AND day <= ? ORDER BY day, schedule_id',
+        [fromDay, toDay],
+      ))
+        Occurrence(
+          r['schedule_id']! as int,
+          r['day']! as String,
+          OccurrenceStatus.values.byName(r['status']! as String),
+          r['dose_entry_id'] as int?,
+        ),
+    ],
+  );
+
   /// [Bỏ qua] một lần theo lịch.
   @override
   Future<void> skipOccurrence(OccurrenceRef o) => _guard(

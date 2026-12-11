@@ -255,6 +255,14 @@ class _TodayPlanCard extends StatelessWidget {
           trailing: const Chevron(),
           onTap: () => context.pushOnce<void>(AppRoutes.todayDoses),
         ),
+        // Xem lại lịch uống 7 hoặc 30 ngày qua (đặc tả dose-adherence).
+        if (vm.hasSets)
+          ListRow(
+            leading: IconBadge(AppDuotone.checkCircle, tone: tone),
+            title: l10n.adherenceTitle,
+            trailing: const Chevron(),
+            onTap: () => context.pushOnce<void>(AppRoutes.doseAdherence),
+          ),
       ],
     );
   }

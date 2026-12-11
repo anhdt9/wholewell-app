@@ -4606,6 +4606,103 @@ class AppLocalizationsVi extends AppLocalizations {
   String get foodPreviewTitle => 'Sau món này sẽ vượt giới hạn an toàn:';
 
   @override
+  String get adherenceTitle => 'Xem lại lịch uống';
+
+  @override
+  String get adherence30Days => '30 ngày';
+
+  @override
+  String adherenceRange(String from, String to) {
+    return '$from–$to · tính tới hôm qua';
+  }
+
+  @override
+  String adherenceTotal(int taken, int due, int percent) {
+    return 'Đã uống $taken / $due lần đến hạn ($percent%)';
+  }
+
+  @override
+  String adherenceSub(int skipped, int unmarked) {
+    return 'Bỏ qua $skipped · Chưa đánh dấu $unmarked';
+  }
+
+  @override
+  String adherenceExtra(int count) {
+    return 'Ngoài lịch: $count lần';
+  }
+
+  @override
+  String adherenceToday(int marked, int due) {
+    return 'Hôm nay: $marked / $due lần đã đánh dấu';
+  }
+
+  @override
+  String get adherenceBySchedule => 'Theo lịch';
+
+  @override
+  String adherenceRowCounts(int taken, int skipped, int unmarked) {
+    return 'Đã uống $taken · Bỏ qua $skipped · Chưa $unmarked';
+  }
+
+  @override
+  String adherenceEnded(String day) {
+    return 'Đã kết thúc $day';
+  }
+
+  @override
+  String adherencePaused(String from, String to) {
+    return 'Tạm dừng $from–$to';
+  }
+
+  @override
+  String get adherencePausedNow => 'Đang tạm dừng';
+
+  @override
+  String get adherenceLegendTaken => 'Đã uống';
+
+  @override
+  String get adherenceLegendSkipped => 'Bỏ qua';
+
+  @override
+  String get adherenceLegendUnmarked => 'Chưa đánh dấu';
+
+  @override
+  String get adherenceLegendNotDue => 'Không đến hạn';
+
+  @override
+  String adherenceCellTaken(String day) {
+    return '$day: đã uống';
+  }
+
+  @override
+  String adherenceCellSkipped(String day) {
+    return '$day: bỏ qua';
+  }
+
+  @override
+  String adherenceCellUnmarked(String day) {
+    return '$day: chưa đánh dấu';
+  }
+
+  @override
+  String adherenceCellUnmarkedTap(String day) {
+    return '$day: chưa đánh dấu, chạm để đánh dấu';
+  }
+
+  @override
+  String adherenceCellNotDue(String day) {
+    return '$day: không đến hạn';
+  }
+
+  @override
+  String adherenceEmpty(int days) {
+    return 'Chưa có lịch uống nào trong $days ngày qua.';
+  }
+
+  @override
+  String get adherenceLoadFailed => 'Chưa đọc được lịch uống.';
+
+  @override
   String get supplementsProductsHeader => 'Sản phẩm';
 
   @override
