@@ -1010,6 +1010,9 @@ def evaluate_schedule_rules(meal_times, scheduled_doses, pack=PACK):
             seen_clusters = set()
             for da in list_a:
                 for db in list_b:
+                    # Cùng một sản phẩm thì không tách giờ được (rà soát dinh dưỡng thể thao 11/12/2026, mục 5).
+                    if da["productId"] == db["productId"]:
+                        continue
                     if _clock_diff_minutes(da["timeOfDay"], db["timeOfDay"]) <= window:
                         t_key = (min(da["timeOfDay"], db["timeOfDay"]), max(da["timeOfDay"], db["timeOfDay"]))
                         if t_key in seen_clusters:
@@ -1153,6 +1156,27 @@ SCHEDULE_RULE_CASES = [
                 "scheduleId": 8, "productId": 32, "timeOfDay": 720,
                 "nutrients": [
                     {"nutrientId": "calcium", "form": "calcium_carbonate", "amount": 300.0},
+                ],
+            },
+        ],
+    ),
+    (
+        # Viên tổng hợp có cả canxi và sắt, uống hai lần cách 30 phút: cùng sản phẩm, không nhắc tách giờ.
+        "multi_with_ca_and_iron_no_self_co_timing",
+        {"breakfast": 420, "lunch": 720, "dinner": 1140},
+        [
+            {
+                "scheduleId": 9, "productId": 40, "timeOfDay": 480,
+                "nutrients": [
+                    {"nutrientId": "calcium", "form": "calcium_carbonate", "amount": 200.0},
+                    {"nutrientId": "iron", "form": "ferrous_fumarate", "amount": 18.0},
+                ],
+            },
+            {
+                "scheduleId": 10, "productId": 40, "timeOfDay": 510,
+                "nutrients": [
+                    {"nutrientId": "calcium", "form": "calcium_carbonate", "amount": 200.0},
+                    {"nutrientId": "iron", "form": "ferrous_fumarate", "amount": 18.0},
                 ],
             },
         ],

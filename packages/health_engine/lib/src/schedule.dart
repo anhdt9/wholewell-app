@@ -162,6 +162,9 @@ List<ScheduleNotice> evaluateScheduleRules(ReferencePack pack, MealTimes mealTim
         final seen = <(int, int)>{};
         for (final da in listA) {
           for (final db in listB) {
+            // Cùng một sản phẩm (vd. viên tổng hợp có cả canxi và sắt) thì không tách giờ được: bỏ qua (rà soát dinh
+            // dưỡng thể thao 11/12/2026, mục 5).
+            if (da.productId == db.productId) continue;
             if (_clockDiffMinutes(da.timeOfDay, db.timeOfDay) <= window) {
               final lo = da.timeOfDay < db.timeOfDay ? da.timeOfDay : db.timeOfDay;
               final hi = da.timeOfDay < db.timeOfDay ? db.timeOfDay : da.timeOfDay;
