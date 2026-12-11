@@ -246,7 +246,10 @@ void main() {
       usePhoneViewport(tester, size: const Size(400, 2000));
       await pumpScreen(tester, NutrientDetailScreen(viewModel: vm));
       final today = find.textContaining(RegExp('[Hh]ôm nay'));
-      expect(find.descendant(of: find.byType(PillSegmented<bool>), matching: find.text(segment)), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(PillSegmented<NutrientDetailMode>), matching: find.text(segment)),
+        findsOneWidget,
+      );
       expect(find.text(contributions), findsOneWidget);
       if (!vm.isToday) expect(today, findsNothing);
 
