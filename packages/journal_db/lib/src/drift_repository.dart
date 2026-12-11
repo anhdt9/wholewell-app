@@ -938,6 +938,96 @@ class DriftJournalRepository implements JournalRepository {
   });
 
   @override
+  Future<int> saveHomeRecipe(HomeRecipeInput input, {int? id}) => _guard(
+    writes: JournalWrites.saveHomeRecipe,
+    () => db.transaction(() async {
+      final now = _nowMs;
+      final int rid;
+      if (id == null) {
+        rid = await _insert('INSERT INTO home_recipes (name, servings, created_at, updated_at) VALUES (?, ?, ?, ?)', [
+          input.name,
+          input.servings,
+          now,
+          now,
+        ]);
+      } else {
+        rid = id;
+        final n = await _update('UPDATE home_recipes SET name = ?, servings = ?, updated_at = ? WHERE id = ?', [
+          input.name,
+          input.servings,
+          now,
+          id,
+        ]);
+        if (n == 0) throw StateError('Không có món nhà nấu $id');
+        await _update('DELETE FROM home_recipe_items WHERE recipe_id = ?', [id]);
+      }
+      for (var i = 0; i < input.items.length; i++) {
+        final it = input.items[i];
+        await _insert(
+          'INSERT INTO home_recipe_items (recipe_id, position, food_ref, name_snapshot, grams) VALUES (?, ?, ?, ?, ?)',
+          [rid, i, it.foodRef, it.nameSnapshot, it.grams],
+        );
+      }
+      return rid;
+    }),
+  );
+
+  @override
+  Future<List<HomeRecipe>> homeRecipes({String query = '', int limit = 30}) => _guard(() async {
+    final q = normalizeSearchAscii(query);
+    final rows = await _select('SELECT * FROM home_recipes WHERE archived = 0 ORDER BY updated_at DESC, id DESC');
+    final matched = [
+      for (final r in rows)
+        if (q.isEmpty || normalizeSearchAscii(r['name']! as String).contains(q)) r,
+    ].take(limit).toList();
+    return _homeRecipesOf(matched);
+  });
+
+  @override
+  Future<HomeRecipe?> homeRecipeById(int id) => _guard(() async {
+    final rows = await _select('SELECT * FROM home_recipes WHERE id = ?', [id]);
+    return rows.isEmpty ? null : (await _homeRecipesOf(rows)).single;
+  });
+
+  Future<List<HomeRecipe>> _homeRecipesOf(List<Map<String, Object?>> rows) async {
+    if (rows.isEmpty) return const [];
+    final ids = [for (final r in rows) r['id']! as int];
+    final marks = List.filled(ids.length, '?').join(',');
+    final itemRows = await _select(
+      'SELECT * FROM home_recipe_items WHERE recipe_id IN ($marks) ORDER BY recipe_id, position',
+      ids,
+    );
+    final byId = <int, List<HomeRecipeItem>>{};
+    for (final r in itemRows) {
+      (byId[r['recipe_id']! as int] ??= []).add(
+        HomeRecipeItem(
+          foodRef: r['food_ref']! as String,
+          nameSnapshot: r['name_snapshot']! as String,
+          grams: _d(r['grams']),
+        ),
+      );
+    }
+    return [
+      for (final r in rows)
+        HomeRecipe(
+          id: r['id']! as int,
+          name: r['name']! as String,
+          servings: _d(r['servings']),
+          createdAt: _at(r['created_at']),
+          updatedAt: _at(r['updated_at']),
+          archived: r['archived'] == 1,
+          items: List.unmodifiable(byId[r['id']! as int] ?? const <HomeRecipeItem>[]),
+        ),
+    ];
+  }
+
+  @override
+  Future<void> archiveHomeRecipe(int id) => _guard(
+    writes: JournalWrites.archiveHomeRecipe,
+    () => _update('UPDATE home_recipes SET archived = 1 WHERE id = ?', [id]),
+  );
+
+  @override
   Future<void> archiveCustomFood(int id) => _guard(
     writes: JournalWrites.archiveCustomFood,
     () => _update('UPDATE custom_foods SET archived = 1 WHERE id = ?', [id]),
@@ -2525,6 +2615,8 @@ class DriftJournalRepository implements JournalRepository {
     ('food_entries', null),
     ('custom_foods', null),
     ('custom_food_lines', 'custom_food_id, nutrient_id'),
+    ('home_recipes', null),
+    ('home_recipe_items', 'recipe_id, position'),
     ('intake_lines', null),
     ('water_entries', null),
     ('water_schedule', null),

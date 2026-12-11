@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 10;
+const currentSchemaVersion = 11;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -59,7 +59,35 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       db.execute(sql);
     }
   },
+  10: (db) {
+    for (final sql in homeRecipesSchema) {
+      db.execute(sql);
+    }
+  },
 };
+
+/// Món nhà nấu (v11; đặc tả home-recipes), chỉ thêm bảng. Lần ghi món dùng `food_entries.food_ref = 'home:<id>'` và lưu
+/// sẵn dòng chất như mọi món. Bỏ lưu là ẩn (`archived`), không xóa dòng. Nguyên liệu xóa theo món.
+const homeRecipesSchema = <String>[
+  '''
+CREATE TABLE home_recipes (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  servings REAL NOT NULL CHECK (servings > 0),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1))
+)''',
+  '''
+CREATE TABLE home_recipe_items (
+  recipe_id INTEGER NOT NULL REFERENCES home_recipes (id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  food_ref TEXT NOT NULL,
+  name_snapshot TEXT NOT NULL,
+  grams REAL NOT NULL CHECK (grams > 0),
+  PRIMARY KEY (recipe_id, position)
+)''',
+];
 
 /// Lúc hộp dùng hết (v10; đặc tả stock-overview-expiry): mili giây UTC lúc số còn lại về 0, `NULL` khi hộp còn số dương
 /// hay không rõ. Hộp cũ đang về 0 lấy lúc ghi của lần uống cuối có trừ vào hộp; không có thì để `NULL`.
@@ -206,6 +234,7 @@ CREATE TABLE settings (
   ...waterScheduleSchema,
   ...customActivitiesSchema,
   ...boxesFinishedAtSchema,
+  ...homeRecipesSchema,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

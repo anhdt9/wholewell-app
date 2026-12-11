@@ -207,6 +207,14 @@ Future<void> _scenario(_Recorder r) async {
     ),
   );
   await r.step('archiveCustomFood', () => repo.archiveCustomFood(custom));
+  const soup = HomeRecipeInput(
+    name: 'Canh',
+    servings: 2,
+    items: [HomeRecipeItem(foodRef: 'usda:1', nameSnapshot: 'Cà chua', grams: 100)],
+  );
+  final home = await r.step('saveHomeRecipe', () => repo.saveHomeRecipe(soup));
+  await r.step('saveHomeRecipe:sửa', () => repo.saveHomeRecipe(soup, id: home));
+  await r.step('archiveHomeRecipe', () => repo.archiveHomeRecipe(home));
 
   // Sản phẩm, kho, lịch.
   final product = await r.step('addProduct', () => repo.addProduct('Vitamin D', CountUnit.tablet, 1));
@@ -371,7 +379,7 @@ void main() {
     // `deleteEntry(food)`, `deleteEntry(water)`… là một hàm ghi, báo bảng theo loại mục.
     expect(
       {for (final k in r.reportedByMethod.keys) k.split('(').first},
-      hasLength(68),
+      hasLength(70),
       reason: 'đủ 68 hàm ghi của JournalRepository',
     );
   });
@@ -399,6 +407,6 @@ void main() {
     expect(repo.lastChangeSeq, 1);
     await pumpEventQueue();
     expect(events.single.seq, 1);
-    expect(JournalTables.all, hasLength(23));
+    expect(JournalTables.all, hasLength(25));
   });
 }
