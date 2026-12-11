@@ -1,6 +1,7 @@
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/number_format.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../body_metrics_fields.dart';
 import '../../common/common_widgets.dart';
@@ -50,8 +51,8 @@ class _OnboardingBodyProfileScreenState extends State<OnboardingBodyProfileScree
     if (p == null) return;
     setState(() {
       _level = p.activityLevel;
-      _heightCtl.text = '${p.heightCm.round()}';
-      _weightCtl.text = '${p.weightKg.round()}';
+      _heightCtl.text = fmtInput(p.heightCm);
+      _weightCtl.text = fmtInput(p.weightKg);
       _heightCheck = BodyMeasureValidation.validateHeight(_heightCtl.text);
       _weightCheck = BodyMeasureValidation.validateWeight(_weightCtl.text);
     });

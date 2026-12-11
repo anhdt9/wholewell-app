@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wholewell/domain/number_format.dart';
 import 'package:wholewell/domain/number_input.dart';
 
 void main() {
@@ -52,5 +53,16 @@ void main() {
     }
     expect(parseNumberInput('-10'), -10);
     expect(parseNumberInput('-1.500'), -1500);
+  });
+
+  test('số điền sẵn để sửa giữ phần lẻ và đọc lại đúng số đã lưu', () {
+    expect(fmtInput(54.6), '54,6');
+    expect(fmtInput(170.5), '170,5');
+    expect(fmtInput(170), '170');
+    expect(fmtInput(100), '100');
+    expect(fmtInput(50.1), '50,1');
+    for (final v in [54.6, 170.5, 170.0, 100.0, 1000.5, 1500.0, 45.25]) {
+      expect(parseNumberInput(fmtInput(v)), v, reason: '$v');
+    }
   });
 }

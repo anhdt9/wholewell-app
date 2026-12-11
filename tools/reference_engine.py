@@ -545,6 +545,11 @@ def convert_intake_line(inp, pack=PACK):
                     "ulAmounts": None, "uncertain": False, "amountsNotComputed": None}
         if form == "natural_folate":
             return {"amounts": {"folate": dfe}, "ulAmounts": None, "uncertain": False, "amountsNotComputed": None}
+        # Dạng chưa rõ ghi theo khối lượng: giới hạn tính như thể toàn bộ là axit folic (cách thận trọng nhất).
+        if form != "folic_acid" and _UNIT_ALIAS.get(unit, unit) in METRIC_FACTOR_TO_UG:
+            ug = _to_target_unit(amt, unit, "ug")
+            return {"amounts": {"folate": ug, "folicAcid": ug},
+                    "ulAmounts": None, "uncertain": True, "amountsNotComputed": None}
         if form == "folic_acid":
             return {"amounts": {"folate": dfe, "folicAcid": dfe / uc["folicAcid_ug_to_ug_DFE"]},
                     "ulAmounts": None, "uncertain": False, "amountsNotComputed": None}
@@ -857,6 +862,7 @@ LINE_CASES = [
     ("row1_folate_folic_mg", False, {"nutrientId": "folate", "source": "supplement", "form": "folic_acid", "amount": 0.4, "unit": "mg"}),
     ("row2_dfe_with_folic", False, {"nutrientId": "folate", "source": "fortified", "form": "folic_acid", "amount": 500, "unit": "ugDfe", "secondaryFolicAcidUg": 200}),
     ("row2_natural_folate", False, {"nutrientId": "folate", "source": "food", "form": "natural_folate", "amount": 300, "unit": "ugDfe"}),
+    ("row3b_folate_mass_unknown", False, {"nutrientId": "folate", "source": "supplement", "form": "unknown", "amount": 400, "unit": "ug"}),
     ("row3_dfe_unknown", False, {"nutrientId": "folate", "source": "supplement", "form": "unknown", "amount": 680, "unit": "ugDfe"}),
     ("row4_vitA_retinol_iu", False, {"nutrientId": "vitA", "source": "supplement", "form": "retinol", "amount": 5000, "unit": "iu"}),
     ("row5a_vitA_bc_supp_iu", False, {"nutrientId": "vitA", "source": "supplement", "form": "beta_carotene", "amount": 5000, "unit": "iu"}),
@@ -1004,6 +1010,9 @@ def evaluate_schedule_rules(meal_times, scheduled_doses, pack=PACK):
             seen_clusters = set()
             for da in list_a:
                 for db in list_b:
+                    # Cùng một sản phẩm thì không tách giờ được (rà soát dinh dưỡng thể thao 11/12/2026, mục 5).
+                    if da["productId"] == db["productId"]:
+                        continue
                     if _clock_diff_minutes(da["timeOfDay"], db["timeOfDay"]) <= window:
                         t_key = (min(da["timeOfDay"], db["timeOfDay"]), max(da["timeOfDay"], db["timeOfDay"]))
                         if t_key in seen_clusters:
@@ -1147,6 +1156,27 @@ SCHEDULE_RULE_CASES = [
                 "scheduleId": 8, "productId": 32, "timeOfDay": 720,
                 "nutrients": [
                     {"nutrientId": "calcium", "form": "calcium_carbonate", "amount": 300.0},
+                ],
+            },
+        ],
+    ),
+    (
+        # Viên tổng hợp có cả canxi và sắt, uống hai lần cách 30 phút: cùng sản phẩm, không nhắc tách giờ.
+        "multi_with_ca_and_iron_no_self_co_timing",
+        {"breakfast": 420, "lunch": 720, "dinner": 1140},
+        [
+            {
+                "scheduleId": 9, "productId": 40, "timeOfDay": 480,
+                "nutrients": [
+                    {"nutrientId": "calcium", "form": "calcium_carbonate", "amount": 200.0},
+                    {"nutrientId": "iron", "form": "ferrous_fumarate", "amount": 18.0},
+                ],
+            },
+            {
+                "scheduleId": 10, "productId": 40, "timeOfDay": 510,
+                "nutrients": [
+                    {"nutrientId": "calcium", "form": "calcium_carbonate", "amount": 200.0},
+                    {"nutrientId": "iron", "form": "ferrous_fumarate", "amount": 18.0},
                 ],
             },
         ],

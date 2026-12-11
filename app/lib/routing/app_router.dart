@@ -559,8 +559,12 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
           ),
           GoRoute(
             path: 'nutrient/:id',
-            builder: (_, state) {
-              final id = state.pathParameters['id']!;
+            builder: (context, state) {
+              // Cờ vượt giới hạn của retinol, axit folic mang mã giới hạn; mở màn của chất mẹ (vitamin A, folate) vì
+              // hai mã này không có màn riêng (rà soát dinh dưỡng thể thao 11/12/2026, mục 2).
+              final raw = state.pathParameters['id']!;
+              final id =
+                  context.read<ReferencePack>().nutrients.values.where((d) => d.ulKey == raw).firstOrNull?.id ?? raw;
               return ChangeNotifierProvider(
                 key: ValueKey(id),
                 create: (context) => NutrientDetailViewModel(

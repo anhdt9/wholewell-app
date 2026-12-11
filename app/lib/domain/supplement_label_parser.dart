@@ -403,6 +403,9 @@ class SupplementLabelParser {
     return close >= 0 && close < m.start;
   }
 
+  /// Chú thích dạng axit folic của dòng folate: "(as folic acid)", "pteroylmonoglutamic acid".
+  static final _asFolicAcidRe = RegExp(r'\bas\s+folic\s+acid\b|pteroylmonoglutamic');
+
   static String? _matchNutrientId(String lower) {
     if (lower.contains('dfe') || lower.contains('methylfolate')) return 'folate';
     // "Chất (as nguồn)": chất đứng trước ngoặc là chất của dòng (21 CFR 101.36(d)), vd. "Manganese (as manganese
@@ -741,6 +744,10 @@ class SupplementLabelParser {
       } else if (matchedNid == 'vitA') {
         form = _vitAFormOf(rawLines[indexed[i].$2], lower, amount, unit, sameNutrientContext);
       } else if (matchedNid == 'folicAcid') {
+        form = NutrientForm.folicAcid;
+      } else if (matchedNid == 'folate' && unit != LabelUnit.ugDfe && _asFolicAcidRe.hasMatch(lower)) {
+        // "Folate (as folic acid) 400 mcg": ghi theo khối lượng axit folic, 1 µg = 1,7 µg DFE (rà soát dinh dưỡng thể
+        // thao 11/12/2026, mục 1). Dòng ghi theo µg DFE giữ lượng axit folic trong ngoặc như cũ.
         form = NutrientForm.folicAcid;
       }
 

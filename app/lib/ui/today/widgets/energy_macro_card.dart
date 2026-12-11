@@ -22,6 +22,11 @@ class EnergyAndMacroCard extends StatelessWidget {
 
   /// Bảng đạm, béo, carb đang mở khi cả ba nhóm trong khoảng (đặc tả today-compact, phần 3); ViewModel giữ trạng thái.
   final bool macroTableExpanded;
+
+  /// Số buổi tập chưa có số calo, và ngày có buổi đã có số: chỉ toàn buổi chưa có số thì ghi "Chưa có số calo" thay vì
+  /// 0 kcal (rà soát an toàn dinh dưỡng 11/12/2026, mục 8).
+  final int workoutsMissingKcal;
+  final bool hasWorkoutWithKcal;
   final VoidCallback onToggleMacroTable;
 
   const EnergyAndMacroCard({
@@ -35,6 +40,8 @@ class EnergyAndMacroCard extends StatelessWidget {
     required this.onOpenFiber,
     this.macroTableExpanded = false,
     required this.onToggleMacroTable,
+    this.workoutsMissingKcal = 0,
+    this.hasWorkoutWithKcal = false,
   });
 
   @override
@@ -82,7 +89,12 @@ class EnergyAndMacroCard extends StatelessWidget {
               children: [
                 _StatLine(label: labels.calorieGoalLabel, value: eer == null ? l10n.todayNoValue : l10n.todayKcal(eer)),
                 const SizedBox(height: AppSpacing.sm),
-                _StatLine(label: l10n.todayWorkoutBurn, value: l10n.todayKcal(r.energyOutWorkoutKcal.round())),
+                _StatLine(
+                  label: l10n.todayWorkoutBurn,
+                  value: workoutsMissingKcal > 0 && !hasWorkoutWithKcal
+                      ? l10n.workoutNoKcal
+                      : l10n.todayKcal(r.energyOutWorkoutKcal.round()),
+                ),
                 if (eer != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(labels.calorieGoalExplainer, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
@@ -121,6 +133,13 @@ class EnergyAndMacroCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Text(
             l10n.todayMissingEnergy(r.foodsMissingEnergy),
+            style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ],
+        if (workoutsMissingKcal > 0 && hasWorkoutWithKcal) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.todayWorkoutMissingKcal(workoutsMissingKcal),
             style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],

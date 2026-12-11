@@ -4366,8 +4366,8 @@ abstract class AppLocalizations {
   /// Chi tiết chất: nhãn trợ năng của một cột khi giới hạn chỉ tính một phần nguồn.
   ///
   /// In vi, this message translates to:
-  /// **'{day}/{month}: {amount} {unit}, tính vào giới hạn {limitAmount} {unit}'**
-  String nutrientDayUlSemantics(int day, int month, String amount, String unit, String limitAmount);
+  /// **'{day}/{month}: {amount} {unit}, tính vào giới hạn {limitAmount} {limitUnit}'**
+  String nutrientDayUlSemantics(int day, int month, String amount, String unit, String limitAmount, String limitUnit);
 
   /// Chi tiết chất: chú thích phần cột 7 ngày được so với giới hạn an toàn.
   ///
@@ -4728,6 +4728,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tiêu hao khi tập'**
   String get todayWorkoutBurn;
+
+  /// Hôm nay, dưới vòng năng lượng: có buổi tập là hoạt động tự thêm để trống calo, cộng với buổi đã có số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gồm {count} buổi tập chưa có số calo.'**
+  String todayWorkoutMissingKcal(int count);
 
   /// Hôm nay, dưới vòng năng lượng: có món nhập theo nhãn chưa nhập năng lượng.
   ///

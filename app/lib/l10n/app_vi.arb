@@ -3661,7 +3661,7 @@
       }
     }
   },
-  "nutrientDayUlSemantics": "{day}/{month}: {amount} {unit}, tính vào giới hạn {limitAmount} {unit}",
+  "nutrientDayUlSemantics": "{day}/{month}: {amount} {unit}, tính vào giới hạn {limitAmount} {limitUnit}",
   "@nutrientDayUlSemantics": {
     "description": "Chi tiết chất: nhãn trợ năng của một cột khi giới hạn chỉ tính một phần nguồn.",
     "placeholders": {
@@ -3669,7 +3669,8 @@
       "month": {"type": "int"},
       "amount": {"type": "String"},
       "unit": {"type": "String"},
-      "limitAmount": {"type": "String"}
+      "limitAmount": {"type": "String"},
+      "limitUnit": {"type": "String"}
     }
   },
   "nutrientUlPartLegend": "Phần tính vào giới hạn",
@@ -4050,6 +4051,15 @@
   "todayWorkoutBurn": "Tiêu hao khi tập",
   "@todayWorkoutBurn": {
     "description": "Hôm nay: năng lượng tiêu hao khi tập."
+  },
+  "todayWorkoutMissingKcal": "Chưa gồm {count} buổi tập chưa có số calo.",
+  "@todayWorkoutMissingKcal": {
+    "description": "Hôm nay, dưới vòng năng lượng: có buổi tập là hoạt động tự thêm để trống calo, cộng với buổi đã có số.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "todayMissingEnergy": "Chưa gồm năng lượng của {count} món chưa nhập.",
   "@todayMissingEnergy": {

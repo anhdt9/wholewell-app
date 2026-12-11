@@ -2452,8 +2452,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String nutrientDayUlSemantics(int day, int month, String amount, String unit, String limitAmount) {
-    return '$day/$month: $amount $unit, tính vào giới hạn $limitAmount $unit';
+  String nutrientDayUlSemantics(int day, int month, String amount, String unit, String limitAmount, String limitUnit) {
+    return '$day/$month: $amount $unit, tính vào giới hạn $limitAmount $limitUnit';
   }
 
   @override
@@ -2685,6 +2685,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayWorkoutBurn => 'Tiêu hao khi tập';
+
+  @override
+  String todayWorkoutMissingKcal(int count) {
+    return 'Chưa gồm $count buổi tập chưa có số calo.';
+  }
 
   @override
   String todayMissingEnergy(int count) {

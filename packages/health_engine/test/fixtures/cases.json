@@ -839,6 +839,17 @@
    }
   },
   {
+   "name": "row3b_folate_mass_unknown",
+   "extended": false,
+   "input": {
+    "nutrientId": "folate",
+    "source": "supplement",
+    "form": "unknown",
+    "amount": 400,
+    "unit": "ug"
+   }
+  },
+  {
    "name": "row3_dfe_unknown",
    "extended": false,
    "input": {
@@ -11968,6 +11979,15 @@
     "uncertain": false,
     "amountsNotComputed": null
    },
+   "row3b_folate_mass_unknown": {
+    "amounts": {
+     "folate": 400,
+     "folicAcid": 400
+    },
+    "ulAmounts": null,
+    "uncertain": true,
+    "amountsNotComputed": null
+   },
    "row3_dfe_unknown": {
     "amounts": {
      "folate": 680,
@@ -12353,15 +12373,6 @@
      "uncertain": false
     },
     {
-     "ruleId": "ca_iron_co_timing",
-     "severity": "notice",
-     "timeOfDay": 540,
-     "productIds": [
-      20
-     ],
-     "uncertain": true
-    },
-    {
      "ruleId": "vitd_with_meal",
      "severity": "suggestion",
      "timeOfDay": 540,
@@ -12389,6 +12400,17 @@
      "timeOfDay": 720,
      "productIds": [
       32
+     ],
+     "uncertain": false
+    }
+   ],
+   "multi_with_ca_and_iron_no_self_co_timing": [
+    {
+     "ruleId": "ca_carbonate_with_meal",
+     "severity": "suggestion",
+     "timeOfDay": 510,
+     "productIds": [
+      40
      ],
      "uncertain": false
     }
@@ -12714,6 +12736,50 @@
        "nutrientId": "calcium",
        "form": "calcium_carbonate",
        "amount": 300.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "multi_with_ca_and_iron_no_self_co_timing",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 9,
+     "productId": 40,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "calcium",
+       "form": "calcium_carbonate",
+       "amount": 200.0
+      },
+      {
+       "nutrientId": "iron",
+       "form": "ferrous_fumarate",
+       "amount": 18.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 10,
+     "productId": 40,
+     "timeOfDay": 510,
+     "nutrients": [
+      {
+       "nutrientId": "calcium",
+       "form": "calcium_carbonate",
+       "amount": 200.0
+      },
+      {
+       "nutrientId": "iron",
+       "form": "ferrous_fumarate",
+       "amount": 18.0
       }
      ]
     }

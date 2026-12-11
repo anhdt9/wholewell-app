@@ -245,11 +245,11 @@ class EditScheduleViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Ngày thay đổi bắt đầu nếu lưu, theo quy tắc của CSDL: lịch mới từ hôm nay; lịch đang sửa mà hôm nay đã đánh dấu
+  /// Ngày thay đổi bắt đầu nếu lưu, theo quy tắc của CSDL: lịch mới từ ngày bắt đầu đã chọn; lịch đang sửa mà hôm nay đã đánh dấu
   /// thì từ ngày mai; lịch chưa bắt đầu thì không sớm hơn ngày bắt đầu.
   String _effectiveDay(String today) {
     final ex = existing;
-    if (ex == null) return today;
+    if (ex == null) return _start.compareTo(today) > 0 ? _start : today;
     final marked = _today.value.occurrences.any((o) => o.scheduleId == ex.id && o.day == today);
     final from = marked ? nextDay(today) : today;
     return from.compareTo(ex.validFrom) < 0 ? ex.validFrom : from;

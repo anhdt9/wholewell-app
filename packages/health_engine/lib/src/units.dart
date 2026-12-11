@@ -129,6 +129,13 @@ class UnitConverter {
       if (form == NutrientForm.naturalFolate) {
         return ConvertedIntakeLine(amounts: {'folate': dfe});
       }
+      // Dạng chưa rõ ghi theo khối lượng (vd. "Folate 400 mcg"): có thể là folate tự nhiên hoặc axit folic. Giới hạn tính
+      // theo cách thận trọng nhất (toàn bộ là axit folic); lượng folate để so mức khuyến nghị giữ đúng số trên nhãn
+      // (rà soát dinh dưỡng thể thao 11/12/2026, mục 1).
+      if (form != NutrientForm.folicAcid && _metricFactorToUg.containsKey(unit)) {
+        final ug = _toTargetUnit(amt, unit, 'ug');
+        return ConvertedIntakeLine(amounts: {'folate': ug, 'folicAcid': ug}, uncertain: true);
+      }
       final folicEq = dfe / _c['folicAcid_ug_to_ug_DFE']!;
       return ConvertedIntakeLine(
         amounts: {'folate': dfe, 'folicAcid': folicEq},

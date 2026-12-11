@@ -8,6 +8,10 @@ String fmt(double v) {
   return v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
 }
 
+/// Số điền sẵn vào ô nhập để sửa: giữ phần lẻ đã lưu (tối đa 2 chữ số, dấu phẩy thập phân), không làm tròn, không dấu
+/// ngăn hàng nghìn (vd. `54,6`, `170,5`, `170`).
+String fmtInput(double v) => v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+
 /// Như [fmt], thêm dấu chấm ngăn hàng nghìn cho số từ 1.000 trở lên (vd. `2.450`).
 String fmtGrouped(double v) {
   final s = fmt(v);
