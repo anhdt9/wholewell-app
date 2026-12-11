@@ -280,17 +280,20 @@ void main() {
         ageYears: 30,
         sex: Sex.female,
         heightCm: 160,
-        weightKg: 55,
+        weightKg: 54.6,
         activityLevel: ActivityLevel.lowActive,
       ),
     );
     await pumpScreen(tester, OnboardingBodyProfileScreen(viewModel: _vm(repo, settings: settings)));
     expect(find.text('3/3'), findsOneWidget);
     expect(find.widgetWithText(TextField, '160'), findsOneWidget);
+    // Phần lẻ đã lưu giữ nguyên, không làm tròn thành 55 (rà soát dinh dưỡng thể thao, mục 6).
+    expect(find.widgetWithText(TextField, '54,6'), findsOneWidget);
 
     await tester.tap(find.text('Xong'));
     await tester.pumpAndSettle();
     expect(repo.savedProfile?.heightCm, 160);
+    expect(repo.savedProfile?.weightKg, 54.6);
     expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
   });
 }

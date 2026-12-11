@@ -146,6 +146,25 @@ void main() {
     expect(find.text('Chưa xóa được bản trên Google Drive. App sẽ thử lại khi có mạng.'), findsOneWidget);
   });
 
+  testWidgets('màn Hồ sơ: điền sẵn chiều cao, cân nặng giữ phần lẻ đã lưu (rà soát dinh dưỡng thể thao, mục 6)', (
+    tester,
+  ) async {
+    final settings = FakeSettingsRepository(
+      const SettingsData(
+        profile: Profile(
+          ageYears: 30,
+          sex: Sex.male,
+          heightCm: 170.5,
+          weightKg: 54.6,
+          activityLevel: ActivityLevel.active,
+        ),
+      ),
+    );
+    await pumpScreen(tester, ProfileScreen(viewModel: _profileVm(settings, FakeOnboardingRepository())));
+    expect(find.widgetWithText(TextField, '170,5', skipOffstage: false), findsOneWidget);
+    expect(find.widgetWithText(TextField, '54,6', skipOffstage: false), findsOneWidget);
+  });
+
   testWidgets('màn Hồ sơ: khung nhắc mang thai chỉ hiện khi giới tính đang chọn là nữ', (tester) async {
     final settings = FakeSettingsRepository(const SettingsData(profile: _profile));
     await pumpScreen(tester, ProfileScreen(viewModel: _profileVm(settings, FakeOnboardingRepository())));
